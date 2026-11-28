@@ -169,7 +169,8 @@ reservas. `npm run datos:al-dia` avisa por `src/hitos/`.
 2.583 triángulos más (convento 1.400, solar de 1889 590, mercado 593): con `main` (`fab5b25`, que ya trae La
 Candelaria), 646.757 antes de 1946 y 1.126.130 en total; con Las Mercedes (#316) y San Pablo (#317), 649.096 y 1.128.469. Los
 topes unitarios suben de 647.000 a 650.000 y de 1.127.000 a 1.130.000. Build: workers +3,3 kB (176,9 contra 173,6
-de `main` en `fab5b25`); con los otros dos templos, 178,8 kB, y el tope de workers sube de 176 a 180. La medición de carga y de cuadro, con dos llamadas de dibujo de más que no se explicaron, en
+de `main` en `fab5b25`); con los otros dos templos, 178,8 kB, y el tope de workers sube de 176 a 180. La medición de carga y de cuadro, con dos llamadas de dibujo más (una malla de casas de segundo pase en la
+baldosa del centro, por las casas a las que la reserva les cambia la vida), en
 [`mediciones/san-jacinto-245`](mediciones/san-jacinto-245/README.md).
 
 ## Capturas
@@ -180,6 +181,10 @@ rama, misma cámara, en las seis épocas, con los datos completos
 
 ## Pendiente
 
+- **El mercado queda a caballo de la manzana (R13) y corrido unos 13 m al sur y 8 m al oeste de su contorno de
+  1936**, y el solar de 1889 usa esa misma huella de 1897 llevada hacia atrás (Mestre pinta un cuadro de unos 60 m
+  con una franja libre hacia la plaza). Las dos cosas se arreglan con una manzana por época en el generador; hasta
+  entonces son un límite declarado, no un resultado.
 - El estudio de Virginia Vivas (Fundapatrimonio, 1997) y los de fray Antonio Bueno (2004, 1998): con ellos se
   cotejan la orientación, las medidas en varas del plano de Lutowsky y la visita de Martí.
 - La manzana por época: desde 1889 la cuadra debería ser la del plano de 1936 (plaza al oeste, mercado al este,

@@ -139,6 +139,8 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
 
     test('reserva el mismo solar que el mercado de 1897', () => {
       expect(h.suprime).toEqual(mercadoSanJacinto.suprime)
+      // 83 × 44 m: la cifra que la ficha de 1889 declara como llevada hacia atrás
+      expect(m2(h.suprime)).toBeCloseTo(83 * 44, 0)
       expect(zonasDe(h).every((z) => z.desde === 3 && z.hasta === 4)).toBe(true)
     })
   })
@@ -248,6 +250,8 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(textos.get(2)).toMatch(/no se halló cuándo se reparó/)
       expect(textos.get(2)).toMatch(/va dibujado igual que en 1772/)
       expect(textos.get(3)).toMatch(/no se dibuja ningún edificio/)
+      expect(textos.get(3)).toMatch(/el del mercado de 1897 \(83 × 44 m\) llevado hacia atrás/)
+      expect(textos.get(3)).toMatch(/un cuadro de unos 60 m de lado, con una franja libre/)
       expect(textos.get(4)).toMatch(/septiembre de 1897/)
       expect(textos.get(4)).toMatch(/Pérez Gallego/)
       expect(textos.get(4)).toMatch(/solo se dibuja el cuerpo norte/)
