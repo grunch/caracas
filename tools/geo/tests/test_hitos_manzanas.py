@@ -1,5 +1,6 @@
+import pytest
 from copy import deepcopy
-from hitos_manzanas import decidir, solapes, CABE, OCUPA_BUENA_PARTE, ROCE
+from hitos_manzanas import decidir, solapes, CABE, MAYOR, OCUPA_BUENA_PARTE, ROCE
 
 METRO = .5  # 100 m = 200 px
 
@@ -59,6 +60,28 @@ def test_un_hito_mayor_que_las_manzanas_que_abarca_las_retira_salvo_las_que_roza
     assert d['A']['hitos'] == [{'hito': 'hospital', 'clase': 'grande'}]
     assert d['B']['retirar']
     assert not d['C']['retirar'] and d['C']['hitos'] == [{'hito': 'hospital', 'clase': 'roce'}]
+
+
+def test_un_hito_del_tamaño_de_la_manzana_vecina_no_la_retira_por_pisarla_en_un_15_por_ciento():
+    # Arrange: el Cuartel San Carlos y U1843-0051-A0 (#248). Un recinto de 101 × 101 m (1,02 veces la manzana de
+    # 100 × 100 m) que la pisa en una franja de 15 m: el resto de la manzana no es del hito
+    ms = [manzana('vecina', 0, 0)]
+    hs = [hito('cuartel', cuadro(-172, 0, 202, 202))]
+    # Act
+    d = decision(ms, hs)['vecina']
+    # Assert
+    assert 1 < 202*202/(200*200) < MAYOR
+    assert not d['retirar']
+    assert d['hitos'] == [{'hito': 'cuartel', 'clase': 'a caballo'}]
+
+
+def test_el_mismo_cruce_con_un_recinto_claramente_mayor_si_retira_la_manzana():
+    # un recinto de 130 × 101 m (1,31 veces la manzana) con la misma franja de 15 m sobre ella
+    ms = [manzana('vecina', 0, 0)]
+    hs = [hito('recinto', cuadro(-230, 0, 260, 202))]
+    d = decision(ms, hs)['vecina']
+    assert 260*202/(200*200) > MAYOR
+    assert d['retirar'] and d['motivo'] == 'el hito es mayor que la manzana'
 
 
 def test_un_hito_chico_a_caballo_del_borde_no_retira_la_manzana():
@@ -135,4 +158,19 @@ def test_no_toca_la_entrada():
 
 
 def test_los_umbrales_son_los_documentados():
-    assert (OCUPA_BUENA_PARTE, CABE, ROCE) == (.5, .75, .1)
+    assert (OCUPA_BUENA_PARTE, CABE, ROCE, MAYOR) == (.5, .75, .1, 1.25)
+
+
+@pytest.mark.parametrize('veces, retira', [(1.24, False), (1.25, False), (1.26, True)])
+def test_el_umbral_de_mayor_que_la_manzana_es_estricto(veces, retira):
+    # Arrange: una manzana de 100 × 100 m y un recinto de `veces` su área que la pisa en una franja de 15 m
+    # (lado 400 px de alto para que 1,25 veces sea exacto: 500 × 400 px contra 400 × 400)
+    ms = [manzana('vecina', 0, 0, 400, 400)]
+    ancho = round(400*veces)
+    hs = [hito('recinto', cuadro(60-ancho, 0, ancho, 400))]
+    # Act
+    d = decision(ms, hs)['vecina']
+    # Assert
+    assert abs(ancho*400/(400*400)-veces) < 1e-9
+    assert abs(d['ocupacion']-.15) < 1e-9
+    assert d['retirar'] is retira

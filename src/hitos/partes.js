@@ -20,12 +20,11 @@ import { sanFrancisco } from './san-francisco.js'
 import { miraflores } from './miraflores.js'
 import { puente } from './puente.js'
 import { MAT } from './lienzo.js'
-import { TONO, losa, zocalo, verja, escalinata, cuerpo } from './piezas.js'
+import { TONO, losa, zocalo, verja, escalinata, cuerpo, frontonDeVolutas, tronco } from './piezas.js'
 import { farol, estatuaEcuestre, puesto, tramoDeGaleria, portada } from './objetos.js'
 import { torre, fachadaBarroca, portadaLateral, cupulaConTambor, ventanas, iglesia } from './iglesias.js'
 import { palacio, portico, remateConEscudo, frenteNeogotico } from './palacios.js'
 import { temploDeNaves } from './templo-naves.js'
-import { tronco } from './piezas.js'
 import { palacioMunicipal } from './palacio-municipal.js'
 
 const ALTO_LOSA_M = 0.25
@@ -102,6 +101,9 @@ export const PARTES = Object.freeze({
 
   /** Fachada barroca de columnas pareadas y frontón de volutas, centrada en (a, b) y mirando a `mira`. */
   fachadaBarroca(p, { a, b, mira, ...medidas }) { fachadaBarroca(frente(p, { a, b, mira }), medidas) },
+
+  /** Frontón de volutas (el remate curvo neobarroco) a la altura h de un frente. */
+  frontonDeVolutas(p, { a, b, h, mira, ...medidas }) { frontonDeVolutas(frente(p, { a, b, h, mira }), medidas) },
 
   /** Portada lateral de columnas y frontón sobre un muro. */
   portadaLateral(p, { a, b, mira, ...medidas }) { portadaLateral(frente(p, { a, b, mira }), medidas) },
