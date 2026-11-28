@@ -1,6 +1,6 @@
 # Cuartel San Carlos: fases, huella e instalación (#248)
 
-Tarea T82.SC del plan, para el [issue #248](https://github.com/grunch/caracas/issues/248). En `main` (`b482621`)
+Tarea T82.CSC del plan, para el [issue #248](https://github.com/grunch/caracas/issues/248). En `main` (`b482621`)
 el cuartel era una marca sin hito: un nombre sobre una manzana de casas genéricas (D4 de `specs/13`).
 
 ## Qué se hizo y con qué
