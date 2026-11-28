@@ -115,6 +115,8 @@ describe('construirHitos', () => {
     // San Mauricio (1.322) y la Santa Capilla por etapas (de 756 a 1.846), #253: +2.412; con San Pablo (988, #246), medido 648.925 y 1.128.298;
     // con el Palacio Municipal, 651.701 y 1.131.074: los topes suben a 660.000 y 1.140.000, con margen para #319, #318 y
     // #322, que suman 3.057.
+    // San Jacinto (#245): convento (1.400), solar de 1889 (590) y mercado (593) suman 2.583: medido 654.284 antes de 1946 y
+    // 1.133.657 en total, dentro de los topes de 660.000 y 1.140.000.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(660_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).

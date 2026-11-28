@@ -24,6 +24,7 @@ import { sanPablo } from './datos/san-pablo.js'
 import { conventoSanFrancisco } from './datos/convento-san-francisco.js'
 import { palacioMunicipal } from './datos/palacio-municipal.js'
 import { sanMauricio } from './datos/santa-capilla.js'
+import { sanJacintoYMercado } from './datos/san-jacinto.js'
 import { casaNatal } from './datos/casa-natal.js'
 
 // Triángulos de las crujías de planta baja: conservan los huecos reales y el
@@ -38,7 +39,7 @@ const bloquesSilencio = silencio.filter(h => h.id.startsWith('silencio-bloque-')
   }),
 }))
 
-export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, casaNatal]
+export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal]
   .flatMap(h=>{
    const comun={id:h.id,nace:h.nace,muere:h.muere,suprime:h.suprime??[],transitable:h.transitable,patio:h.patio}
    const fijas=h.planta?.length?[{...comun,planta:h.planta}]:[]
