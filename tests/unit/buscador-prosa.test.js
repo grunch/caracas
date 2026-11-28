@@ -92,10 +92,12 @@ describe('responder', () => {
   })
 
   test('un hito que todavía no existe en la época elegida no se da por hecho', () => {
-    // Santa Teresa está modelada desde 1889 (el Capitolio y la Santa Capilla ya no sirven de ejemplo: en 1772 tienen
-    // en su lugar el convento y la iglesia de San Mauricio, #253)
-    expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).toBe('La cuadra al sureste de donde esta reconstrucción pone después la basílica de Santa Teresa. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
-    expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra al sureste de la basílica de Santa Teresa\./)
+    // El Teatro Nacional está modelado desde 1911 (#256) y es el hito más cercano a esa cuadra; antes lo era Santa
+    // Teresa, modelada desde 1889. El Capitolio y la Santa Capilla ya no sirven de ejemplo: en 1772 tienen en su lugar
+    // el convento y la iglesia de San Mauricio (#253)
+    expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).toBe('La cuadra al noreste de donde esta reconstrucción pone después el Teatro Nacional. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
+    expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra al noreste de donde esta reconstrucción pone después el Teatro Nacional\./)
+    expect(responde('De Santa Teresa a Cipreses', ctx(4)).texto).toMatch(/^La cuadra al noreste del Teatro Nacional\./)
     expect(responde('De Padre Sierra a La Bolsa', ctx(1)).texto).toMatch(/^La cuadra (que pasa junto al|al \w+ del) Capitolio\./)
   })
 
