@@ -139,7 +139,9 @@ por `src/hitos/`.
 
 ## Rendimiento
 
-237 triángulos más. La medición de carga, cuadro y build está en
+237 triángulos más: con `main` hasta #318, 654.995 antes de 1946 y 1.134.368 en total, dentro de los topes de
+660.000 y 1.140.000. Workers del build: 189,7 kB, dentro del tope de 190. Ningún tope se toca. La medición de carga
+y de cuadro, hecha con la máquina muy cargada, está en
 [`mediciones/teatros-256`](mediciones/teatros-256/README.md).
 
 ## Capturas
