@@ -91,5 +91,11 @@ jobs:
           cache: pip
           cache-dependency-path: tools/geo/requirements.txt
       - run: pip install -r tools/geo/requirements.txt
+      # la guardia de los tejados de los hitos (test_techos_de_hitos_union.py) arma los hitos con el código del sitio
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Tests (todos con imágenes sintéticas)
         run: python -m pytest tools/geo/tests -q
