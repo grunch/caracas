@@ -23,6 +23,7 @@ import { sanJacintoYMercado } from './san-jacinto.js'
 import { casaNatal } from './casa-natal.js'
 import { sanCarlos } from './san-carlos.js'
 import { esquinaDeCarmelitas } from './carmelitas.js'
+import { museos } from './museos.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -36,6 +37,7 @@ export const HITOS = Object.freeze([
   casaNatal,
   sanCarlos,
   ...esquinaDeCarmelitas, // #255: el convento (1772 y 1843) y Correos (desde 1936)
+  ...museos, // #261: Bellas Artes desde 1936 y el Museo de Ciencias desde 1946
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

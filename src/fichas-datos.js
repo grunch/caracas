@@ -381,10 +381,16 @@ export const FICHAS = Object.freeze({
 
   'bellas-artes': {
     textos: [
-      [5, 'El plano DCN de 1936 dibuja y rotula la nueva sede del Museo de Bellas Artes junto a Los Caobos. La institución existía desde 1917 en otra sede. Según el Diccionario de Historia de Venezuela, el edificio de Villanueva se terminó en 1936, pero su inauguración oficial esperó hasta 1938.'],
-      [6, 'Esta sede del Museo de Bellas Artes fue inaugurada el 20 de febrero de 1938. En la vista de 1946 ya corresponde a un museo abierto al público.'],
+      [5, 'El plano DCN de 1936 dibuja y rotula la nueva sede del Museo de Bellas Artes junto a Los Caobos. La institución existía desde 1917 en otra sede. Según el Diccionario de Historia de Venezuela, el proyecto se contrató con Carlos Raúl Villanueva en 1936 y la obra se terminó ese mismo año, pero su inauguración oficial esperó hasta 1938. Lo que ves es la planta de ese plano levantada a una altura estimada: un anillo de salas alrededor del patio en abanico. El pórtico de cuatro columnas, las columnatas laterales y los relieves de Francisco Narváez no se dibujan. El mismo plano dibuja ya, al otro lado de la plaza, el «Museo de Arqueología» (el futuro Museo de Ciencias), que la guía CCS fecha en 1938: el mapa no lo levanta hasta 1946.'],
+      [6, 'Esta sede del Museo de Bellas Artes fue inaugurada el 20 de febrero de 1938. En la vista de 1946 ya corresponde a un museo abierto al público, frente al Museo de Ciencias, en la plaza que el plano de ese año llama «Plaza Los Museos». La ampliación de 1952 es posterior y no está.'],
     ],
-    dudas: 'No se deduce el estado exacto de la obra en cada mes de 1936 a partir del plano anual. La marca distingue la sede física de la inauguración del museo.',
+    dudas: 'No se deduce el estado exacto de la obra en cada mes de 1936: el plano se restituyó de fotos de marzo y pudo dibujar el proyecto. Ninguna altura está publicada (los 8 m son una estimación, ±2 m). La marca distingue la sede física de la inauguración del museo.',
+  },
+  'museo-ciencias': {
+    textos: [
+      [6, 'El Museo de Ciencias, de Carlos Raúl Villanueva: la guía CCS fecha el edificio en 1938 y el Diccionario de Historia de Venezuela pone su inauguración el 24 de julio de 1940. Los planos de 1936 y de 1946 lo rotulan «Museo de Arqueología». Lo que ves es su planta levantada a una altura estimada para las dos plantas que le da la guía: el frente curvo, que sigue la plaza circular, y dos cuerpos detrás. La columnata curva, los tres relieves de Francisco Narváez y el lucernario no se dibujan.'],
+    ],
+    dudas: 'El plano de 1936 ya dibuja este contorno, antes de la fecha que las fuentes dan al edificio: no se sabe si es el proyecto o una obra empezada, y en 1936 el mapa no lo levanta. Ninguna altura está publicada (los 11 m son una estimación, ±3 m). No se halló cuándo dejó de llamarse Museo de Arqueología.',
   },
 
   // --- el este ---

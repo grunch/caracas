@@ -26,6 +26,7 @@ import { torre, fachadaBarroca, portadaLateral, cupulaConTambor, ventanas, igles
 import { palacio, portico, remateConEscudo, frenteNeogotico } from './palacios.js'
 import { temploDeNaves } from './templo-naves.js'
 import { palacioMunicipal } from './palacio-municipal.js'
+import { prismas } from './prisma.js'
 
 const ALTO_LOSA_M = 0.25
 const MARGEN_TOLDO_M = 0.7 // lo que un toldo pasa de su largo: el alero y el giro
@@ -119,6 +120,9 @@ export const PARTES = Object.freeze({
 
   /** El Palacio Municipal de 1906: cuerpos de dos pisos alrededor de un patio descentrado (src/hitos/palacio-municipal.js). */
   palacioMunicipal(p, medidas) { palacioMunicipal(p, medidas) },
+
+  /** Plantas convexas levantadas a una altura, con techo plano: la envolvente de un contorno del plano (src/hitos/prisma.js). */
+  prismas(p, medidas) { prismas(p, medidas) },
 
   /** Palacio de crujías alrededor de un patio, centrado en (a, b). */
   palacio(p, { a = 0, b = 0, ...medidas }) { palacio(p.en(a, 0, b), medidas) },
