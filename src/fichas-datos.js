@@ -52,16 +52,23 @@ export const FICHAS = Object.freeze({
   },
   calvario: {
     textos: [
-      [1, 'El cerro al oeste de la ciudad. Desde este lado se dibujó la vista de 1839: la ciudad baja, la torre de la Catedral y el Ávila al fondo.'],
-      [3, 'El paseo de El Calvario fue inaugurado en 1873. El plano de 1889 dibuja sus caminos en la cima y cuenta su capilla entre los templos (XII, «el Calvario»).'],
-      [4, 'El Arco de la Federación, construido en 1895 por Juan Hurtado Manrique con Alejandro Chataing, forma parte de los accesos al paseo.'],
-      [5, 'El plano de 1936 lo rotula «Paseo Independencia» y marca la «Capilla del Calvario».'],
+      [1, 'El cerro al oeste de la ciudad. El plano de 1772 dibuja una cruz en la cima y ningún edificio. Desde este lado se dibujó la vista de 1839: la ciudad baja, la torre de la Catedral y el Ávila al fondo.'],
+      [3, 'El paseo de El Calvario fue inaugurado en 1873, con diseño de Luciano y Eleazar Urdaneta según Arturo Almandoz. El plano de 1889 lo rotula «Paseo El Calvario»: dibuja sus caminos en zigzag, los jardines redondos de la cima, una escalinata en abanico al este y la capilla (templo XIII, «Nª Srª de Lourdes»). En el mapa solo la capilla tiene volumen: terrazas, caminos, escalinata y estatuas no se modelan, porque ninguna fuente con licencia da su diseño en esa fecha.'],
+      [4, 'El Arco de la Federación, inaugurado en 1895, se levanta en el borde norte del cerro. El plano de 1911 escribe «El Calvario» y «Paseo Independencia» y cambia el trazado de los caminos; el mapa no los modela.'],
+      [5, 'El plano de 1936 lo rotula «Paseo Independencia» y marca la «Capilla del Calvario», la escalinata hacia El Silencio y la calle El Túnel, que pasa bajo el cerro. De todo eso, el mapa levanta la capilla y el arco.'],
     ],
-    dudas: 'Las fuentes consultadas difieren sobre el año del cambio de nombre a Independencia; se mantiene la denominación descriptiva del paseo en 1889.',
+    dudas: 'No se halló la fecha del cambio de nombre a Independencia: el plano de 1911 ya lo escribe; se mantiene la denominación descriptiva del paseo en 1889 y 1911. El trazado de los caminos difiere entre los planos de 1889, 1911, 1936 y 1946 y no se modela ninguno. La guía CCS (ficha 47) habla de terrazas, balaustradas, un lago que servía al acueducto y una escalinata de 110 peldaños, sin fecharlos.',
+  },
+  'capilla-lourdes': {
+    textos: [
+      [3, 'La capilla neogótica de Nuestra Señora de Lourdes, en lo alto del paseo. Arturo Almandoz la da por obra de Juan Hurtado Manrique, de 1883; la guía CCS la fecha en 1885 en una ficha y en 1896 en otra. El plano de 1889 ya la dibuja (templo XIII). La planta que ves es la del plano de 1936 llevada hacia atrás, sin prueba de que no cambió; los muros de 9 m son los que publica la guía CCS para el edificio actual.'],
+      [5, 'El plano de 1936 la rotula «Capilla del Calvario» y dibuja sus tres cuerpos: nave, crucero y cabecera. El viaducto Unión llega a su pie desde el norte.'],
+    ],
+    dudas: 'Fecha en disputa (1883, 1885 o 1896). La aguja y su lugar, sobre la cabecera, salen de fotos actuales (2013 a 2016), que no prueban el aspecto antiguo. No se dibujan ojivas, rosetones, pináculos ni contrafuertes.',
   },
   'arco-federacion': {
-    textos: [[4, 'El Arco de la Federación se construyó en 1895 en El Calvario, con proyecto de Juan Hurtado Manrique y colaboración de Alejandro Chataing. Es posterior al paseo de 1873 y no corresponde a la vista de 1889.']],
-    dudas: 'La ubicación de la marca es aproximada; el monumento todavía no tiene un modelo arquitectónico propio.',
+    textos: [[4, 'El Arco de la Federación fue inaugurado el 28 de octubre de 1895 por Joaquín Crespo; se atribuye a Juan Hurtado Manrique con Alejandro Chataing. Es posterior al paseo de 1873 y no corresponde a la vista de 1889. Lo que ves es su silueta: un vano de medio punto, cornisa y ático, con el ancho que dibuja el plano de 1936 y las alturas tomadas por proporción de una foto de hacia 1903. El grupo escultórico del remate, las dos figuras del pie, los relieves y la inscripción «FEDERACION» no se dibujan.']],
+    dudas: 'Ninguna medida del arco está publicada: el ancho (12,9 m) se lee en el plano de 1936 y la altura (unos 18 m) sale de la foto, con una tolerancia de ±3,5 m. El plano de 1936 no lo rotula y el de 1911 no lo dibuja: el lugar se identifica con el nodo de OpenStreetMap, a 6 m.',
   },
   catuche: {
     textos: [

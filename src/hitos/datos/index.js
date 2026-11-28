@@ -22,6 +22,7 @@ import { sanMauricio } from './santa-capilla.js'
 import { sanJacintoYMercado } from './san-jacinto.js'
 import { casaNatal } from './casa-natal.js'
 import { sanCarlos } from './san-carlos.js'
+import { calvario } from './calvario.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -34,6 +35,7 @@ export const HITOS = Object.freeze([
   ...sanJacintoYMercado,
   casaNatal,
   sanCarlos,
+  ...calvario, // #251: la capilla de Lourdes desde 1889 y el Arco de la Federación desde 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

@@ -128,7 +128,7 @@ function trazarVano(forma, x0, ancho, alto, arco) {
  * Arquería: un muro de `largo` × `alto` y `espesor` de fondo, calado por `arcos` vanos de medio punto que
  * llegan al piso. Va de x = 0 a x = largo, en el plano xy, con el frente en z = espesor.
  */
-export function arqueria(p, { largo, alto, arcos, luz, altoArco, espesor = 0.6, color = TONO.CAL, arco = true }) {
+export function arqueria(p, { largo, alto, arcos, luz, altoArco, espesor = 0.6, color = TONO.CAL, arco = true, mat = MAT.LISO }) {
   const paso = largo / arcos
   if (!(luz < paso)) throw new Error('arquería: la luz del arco no entra en su tramo')
   const forma = new Shape()
@@ -137,7 +137,7 @@ export function arqueria(p, { largo, alto, arcos, luz, altoArco, espesor = 0.6, 
   forma.lineTo(largo, 0)
   forma.lineTo(largo, alto)
   forma.lineTo(0, alto)
-  p.geo(new ExtrudeGeometry(forma, { depth: espesor, bevelEnabled: false, curveSegments: SEGMENTOS_ARCO }), { color })
+  p.geo(new ExtrudeGeometry(forma, { depth: espesor, bevelEnabled: false, curveSegments: SEGMENTOS_ARCO }), { color, mat })
 }
 
 /** Un vano pintado (puerta, ventana, nicho): calcomanía oscura apenas delante del plano xy, centrada en x. */
