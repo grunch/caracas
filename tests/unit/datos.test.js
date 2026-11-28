@@ -207,3 +207,11 @@ test('un calzado1946 nuevo invalida el índice de planos aunque los demás calce
  tiempos['fuentes/derivados/1946/calzado.json']=3
  expect(pendientes([paso],tiempos)).toEqual(['planos-epocas'])
 })
+
+test('los pasos que unen plantas o tejados de hitos dependen de la unión robusta',async()=>{
+ const {PASOS}=await import('../../tools/datos-pasos.mjs')
+ const usan=['tools/geo/manzanas_completas.py','tools/geo/retiro_moderno.py','tools/geo/hitos_manzanas.py']
+ const pasos=PASOS.filter(p=>p.codigo.some(r=>usan.includes(r)))
+ expect(pasos.map(p=>p.id)).toEqual(expect.arrayContaining(['manzanas-1772','manzanas-1843','manzanas-1889','retiro-1772','retiro-1889','retiro-1946']))
+ for(const p of pasos)expect(p.codigo.filter(r=>r==='tools/geo/union_robusta.py'),p.id).toHaveLength(1)
+})

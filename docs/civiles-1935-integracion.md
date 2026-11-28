@@ -132,8 +132,8 @@ los árboles genéricos que pisan cada solar. `npm run datos:al-dia` avisa por `
 
 ## Rendimiento
 
-479 triángulos más (Gobernación 62, Fomento 417): con `main` hasta #326, 656.498 antes de 1946 y 1.135.871 en
-total, dentro de los topes de 660.000 y 1.140.000. Workers del build: 194,4 kB, dentro del tope de 196. Ningún tope
+479 triángulos más (Gobernación 62, Fomento 417): con `main` hasta #327, 656.735 antes de 1946 y 1.136.108 en
+total, dentro de los topes de 660.000 y 1.140.000. Workers del build: 195,5 kB, dentro del tope de 196. Ningún tope
 se toca. La medición de carga y de cuadro, hecha con la máquina muy cargada, está en
 [`mediciones/civiles-260`](mediciones/civiles-260/README.md).
 

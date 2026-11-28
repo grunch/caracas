@@ -37,7 +37,7 @@ Triángulos de los hitos (`construirHitos`): Gobernación 62 y Fomento 417; 479 
 656.498 antes de 1946 y 1.135.871 en total, dentro de los topes de 660.000 y 1.140.000, que no se tocan.
 
 Build (`npx vite build` y `node tools/rendimiento/presupuesto-build.mjs`), con `main` hasta #326: entrada 335,7 kB
-y workers 194,4 kB, dentro del tope de 196, que este PR no toca. El PR #327 (teatros) suma 1,1 kB: juntos medirán
-unos 195,5, todavía bajo el tope.
+y workers 194,4 kB, dentro del tope de 196, que este PR no toca. Con #327 (teatros) y #331 fusionados después de
+medir: 338,5 y 195,5 kB, y 656.735 y 1.136.108 triángulos. Quedan 0,5 kB de margen en los workers.
 
 **No se midió**: el sitio construido, una máquina en reposo, un teléfono, ni el render por software.
