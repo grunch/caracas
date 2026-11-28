@@ -5,7 +5,6 @@
  * diseño fechado. Lo que no tiene fuente no se dibuja y queda en `verificar`.
  */
 import { rectanguloPx } from './marco.js'
-import { TONO } from '../piezas.js'
 
 const P36 = 'planta del plano DCN de 1936, contrastada con el de 1946'
 const CCS_CAPILLA = 'CCS Guía de arquitectura, ficha 48 «Capilla Nuestra Señora de Lourdes»: https://guiaccs.com/en/obras/nuestra-senora-de-lourdes-chapel/'
@@ -85,7 +84,7 @@ export const arcoFederacion = Object.freeze({
   planta: [rectanguloPx(arco, MEDIDAS_ARCO.ancho, MEDIDAS_ARCO.fondo)],
   suprime: recintoArco, sinArboles: recintoArco, solarCompleto: true,
   // La silueta de piedra: sin el grupo escultórico, las figuras al pie, los relieves ni la inscripción.
-  partes: [{ tipo: 'arcoDeTriunfo', ...MEDIDAS_ARCO, color: TONO.PIEDRA_CLARA }],
+  partes: [{ tipo: 'arcoDeTriunfo', ...MEDIDAS_ARCO }],
   fuente: `${FOTO_ARCO} (un vano de medio punto entre dos machones, cornisa con la inscripción «FEDERACION», ático, grupo escultórico y dos figuras al pie); https://es.wikipedia.org/wiki/Arco_de_la_Federación (inaugurado el 28 de octubre de 1895 por Joaquín Crespo; cita a Veloso Saad, 1976, y a Schael, 1985, que no se leyeron); Fundación Arquitectura y Ciudad, «Algo más sobre la postal n.º 279» (2021): https://fundaayc.com/2021/10/03/algo-mas-sobre-la-postal-no-279/ (1895; Alejandro Chataing con Juan Hurtado Manrique); ${P36}; posición contrastada con el nodo «Arco de la Federación» de OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), a 6 m`,
   verificar: [
     'Ninguna medida del arco está publicada. El ancho de 12,9 m es el del rectángulo interior que dibuja el plano de 1936; el exterior mide 18 × 6,9 m y se toma por el basamento. Si el cuerpo fuera el rectángulo exterior, todo el arco sería un 40 % mayor. Con 12,9 m las figuras del pie miden unos 3 m en la foto; con 18 m, más de 4.',
