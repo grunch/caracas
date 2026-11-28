@@ -113,10 +113,11 @@ dibuja pasa por el vano, como en la foto.
 ## Rendimiento
 
 Los dos hitos van en la malla única de los hitos: **ninguna llamada de dibujo más**. Suman 319 triángulos (203 la
-capilla, 116 el arco): con `main` hasta #326, 656.338 hasta 1936 y 1.135.711 con 1946, dentro de los topes
+capilla, 116 el arco): con `main` hasta #327, 656.575 hasta 1936 y 1.135.948 con 1946, dentro de los topes
 (660.000 y 1.140.000). Como la reserva no esconde casas ni árboles, no cambia la vida de ninguna casa vecina.
 En el build suman 2,5 kB de workers (las dos definiciones y la parte `arcoDeTriunfo`) y unos 3,5 kB al abrir
-(fichas y marcas): medido 335,3 / 194,6 kB con `main` hasta #326 (331,8 / 192,1), dentro del tope de 196.
+(fichas y marcas): medido 338,3 / 195,9 kB con `main` hasta #327; el tope de workers sube de 196 a 198 (lo
+medido más 2 kB).
 
 `node tests/e2e/medir-rendimiento.mjs <url> --gpu --epoca 1946`, una pasada por lado, datos completos, servidor
 de desarrollo (informes en [`mediciones/calvario-251/`](mediciones/calvario-251)): las llamadas no cambian (238 en
