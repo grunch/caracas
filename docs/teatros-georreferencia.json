@@ -1,0 +1,33 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio), contrastado con los planos calzados de 1889, 1911 y 1946 (public/plano/<año>) y con las leyendas de los originales de 1889 y 1911",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel",
+  "certeza": "lectura a ojo sobre ampliaciones con rejilla de 10 px; el trazo de 1936 mide 1 a 2 px. No es mensura catastral.",
+  "teatro-nacional": {
+    "manzana_del_mapa": { "id": "U1772-0077", "limite_px": [[8840, 8015], [8646, 7979], [8698, 7720], [8889, 7760]], "nota": "la misma en los informes de retiro de 1889 a 1946; la comparte con el hito de Santa Teresa" },
+    "recuadro_rayado_1936_px": {
+      "rotulo": "TEATRO NACIONAL",
+      "esquinas": { "noroeste": [8743, 7929], "noreste": [8837, 7950], "sureste": [8827, 7999], "suroeste": [8732, 7978] },
+      "lados_m": { "norte": 48.2, "este": 25.0, "sur": 48.6, "oeste": 25.1 },
+      "al_este": "unos 7 m en blanco hasta la línea de la avenida Sur (atrio)",
+      "al_sur": "la calle, pegada al recuadro",
+      "al_norte": "la Plaza Henry Clay"
+    },
+    "plano_1911": "recuadro rojo sin número en el mismo lugar, bajo un jardín con un monumento; leyenda «Teatros y locales de espectáculos»: «Teatro Nacional — Av. Sur — Esquina Los Cipreses»",
+    "plano_1946": "el mismo recuadro",
+    "modelo": { "origen_del_hito_px": [8832, 7974.5], "eje": [-0.9764, -0.2161], "largo_m": 48.4, "ancho_m": 25, "nota": "el origen es el medio del lado este (la fachada); el recuadro queda en su lugar del plano, a 7,9 m del lado este y de 6,7 a 8,4 m del lado sur de la manzana del mapa" }
+  },
+  "teatro-caracas": {
+    "manzana_del_mapa": { "id": "U1772-0096", "limite_px": [[9391, 6529], [9143, 6484], [9196, 6238], [9442, 6278]] },
+    "plano_1889": "35 «Teatro Caracas»: recuadro rosado de (9243, 6440) a (9305, 6498), unos 30 × 30 m, sobre la acera norte de la Este 1",
+    "plano_1911": "recuadro rojo de (9258, 6425) a (9300, 6490), unos 21 × 33 m; leyenda: «Teatro Caracas — E. 1 — Veroes á Ibarra»",
+    "plano_1936": "sin recuadro ni rótulo",
+    "solar_escrito": "83 pies ingleses de frente por 116 de fondo (25,3 × 35,4 m), según Tacconi",
+    "marca_px": [9279, 6470]
+  },
+  "teatro-principal": {
+    "manzana_del_mapa": { "id": "U1772-0205", "limite_px": [[8874, 6710], [8636, 6662], [8688, 6417], [8930, 6464]] },
+    "plano_1936": "sin rótulo ni rayado; el solar del ángulo noroeste de la esquina Principal va de (8832, 6703) a (8890, 6705), con la esquina sureste redondeada en (8890, 6700): unos 29 m de frente",
+    "nota": "la esquina de la manzana del mapa, (8874, 6710), queda unos 8 m al oeste de la del plano",
+    "marca_px": [8858, 6686]
+  }
+}
