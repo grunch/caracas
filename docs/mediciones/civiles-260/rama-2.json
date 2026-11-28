@@ -1,0 +1,129 @@
+{
+  "url": "http://localhost:5258/",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2060/PCIe/SSE2, OpenGL ES 3.2)",
+  "conGpu": true,
+  "liviano": false,
+  "ventana": [
+    1280,
+    800
+  ],
+  "año": 1946,
+  "hitos": {
+    "lineaDeTiempo": 3706,
+    "arboles": 13047,
+    "listo": 14876,
+    "casas": 14878,
+    "primerasCasas": 14878
+  },
+  "tareas": {
+    "cuantas": 14,
+    "sumaMs": 3782,
+    "mayorMs": 723
+  },
+  "pedidos": {
+    "cuantos": 173,
+    "bytes": 29824333,
+    "mayores": [
+      {
+        "url": "datos/ciudad.pak",
+        "bytes": 6374860
+      },
+      {
+        "url": "node_modules/.vite/deps/three.module-DHArJV33.js?v=c58ae5fe",
+        "bytes": 6000000
+      },
+      {
+        "url": "plano/suelo-manzanas-modernas.png",
+        "bytes": 4458712
+      },
+      {
+        "url": "datos/relieve.bin",
+        "bytes": 1376690
+      },
+      {
+        "url": "plano/suelo-2k.webp",
+        "bytes": 1357654
+      },
+      {
+        "url": "datos/arboles.bin",
+        "bytes": 911052
+      },
+      {
+        "url": "plano/crece.png",
+        "bytes": 899872
+      },
+      {
+        "url": "plano/suelo-manzanas.png",
+        "bytes": 828185
+      }
+    ]
+  },
+  "segundaVisita": null,
+  "memoria": {
+    "heapMB": 273,
+    "geometriaEnJsMB": 205.9,
+    "vertices": 5242209,
+    "mallas": 743,
+    "geometrias": 429,
+    "texturas": 20
+  },
+  "cuadro": {
+    "centro": {
+      "llamadas": 238,
+      "triangulos": 8605112,
+      "medianaMs": 21.5,
+      "p90Ms": 44.2
+    },
+    "valle": {
+      "llamadas": 611,
+      "triangulos": 7074215,
+      "medianaMs": 18,
+      "p90Ms": 23.1
+    },
+    "cerca": {
+      "llamadas": 151,
+      "triangulos": 7953931,
+      "medianaMs": 16,
+      "p90Ms": 33.8
+    }
+  },
+  "detalleCasas": null,
+  "presupuesto": [
+    {
+      "clave": "casasMs",
+      "valor": 14878,
+      "tope": 5000,
+      "pasa": false
+    },
+    {
+      "clave": "tareaMasLargaMs",
+      "valor": 723,
+      "tope": 200,
+      "pasa": false
+    },
+    {
+      "clave": "bytesAlAbrir",
+      "valor": 29824333,
+      "tope": 8000000,
+      "pasa": false
+    },
+    {
+      "clave": "heapMB",
+      "valor": 273,
+      "tope": 250,
+      "pasa": false
+    },
+    {
+      "clave": "triangulosCentro",
+      "valor": 8605112,
+      "tope": 2000000,
+      "pasa": false
+    },
+    {
+      "clave": "msPorCuadroCentro",
+      "valor": 21.5,
+      "tope": 16.6,
+      "pasa": false
+    }
+  ]
+}

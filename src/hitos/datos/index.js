@@ -23,6 +23,8 @@ import { sanJacintoYMercado } from './san-jacinto.js'
 import { casaNatal } from './casa-natal.js'
 import { sanCarlos } from './san-carlos.js'
 import { esquinaDeCarmelitas } from './carmelitas.js'
+import { teatroNacional } from './teatro-nacional.js'
+import { civiles1935 } from './civiles-1935.js'
 import { maternidadConcepcionPalacios } from './maternidad.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
@@ -37,6 +39,8 @@ export const HITOS = Object.freeze([
   casaNatal,
   sanCarlos,
   ...esquinaDeCarmelitas, // #255: el convento (1772 y 1843) y Correos (desde 1936)
+  teatroNacional, // #256: desde 1911
+  ...civiles1935, // #260: la Gobernación y Fomento, desde 1936
   maternidadConcepcionPalacios, // #263: el cuerpo original de 1938, en 1946
 ])
 
