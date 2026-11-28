@@ -126,7 +126,9 @@ Sobre `ciudad.pak` y los `arboles*.bin` publicados, lo que la reserva esconde **
 ## Rendimiento
 
 Los dos hitos van en la malla única de los hitos: **ninguna llamada de dibujo más**. Suman 160 triángulos (60
-Bellas Artes, 100 Ciencias). Las cifras medidas, en el PR y en [`mediciones/museos-261/`](mediciones/museos-261).
+Bellas Artes, 100 Ciencias). Las cifras medidas, en el PR y en [`mediciones/museos-261/`](mediciones/museos-261). Con `main`
+hasta #329 el build mide 341,1 kB al abrir y 197,7 kB de workers: el tope de workers queda en 200 (lo medido más
+2 kB).
 
 ## Qué queda abierto de #261
 

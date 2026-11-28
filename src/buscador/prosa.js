@@ -57,14 +57,18 @@ const respectoDe = (px, lugar, ctx) => { const p = partes(px, lugar, ctx); retur
 
 const enPie = (lugar, ctx) => { const e = epocaDe(ctx); return e === null || vivo(lugar.nace, lugar.muere, e) >= 0.5 ? 1 : 0 }
 
-/** El hito a menos de 150 m, si hay; si no, la plaza (el primer lugar del índice que se llame así, o el origen). */
+/**
+ * El hito a menos de 150 m, si hay; si no, la plaza (el primer lugar del índice que se llame así, o el origen).
+ * Entre los que están a mano, primero el que está en pie en la época elegida y, entre esos, el más cercano: un
+ * hito que todavía no existe (o que ya no) solo sirve de referencia si no hay ninguno en pie cerca, y entonces
+ * va el que aparece antes (Santa Teresa, de 1889, antes que el Teatro Nacional, de 1911).
+ */
 function referencia(px, ctx, excepto = null) {
   const cerca = ctx.indice.lugares
     .filter((l) => l !== excepto)
     .map((l) => ({ l, m: ctx.indice.metros({ px }, l) }))
     .filter((c) => c.m <= RADIO_HITO_M)
-    // a igual distancia (dos hitos sucesivos en el mismo lugar: San Mauricio y la Santa Capilla), el que está en pie
-    .sort((p, q) => p.m - q.m || enPie(q.l, ctx) - enPie(p.l, ctx))[0]
+    .sort((p, q) => enPie(q.l, ctx) - enPie(p.l, ctx) || (enPie(p.l, ctx) ? 0 : p.l.nace - q.l.nace) || p.m - q.m)[0]
   return cerca?.l ?? { nombre: 'la Plaza Bolívar', corto: 'la Plaza Bolívar', px: ctx.indice.plaza, nace: 0, muere: 0 }
 }
 

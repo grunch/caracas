@@ -8,6 +8,7 @@ from shapely.geometry import Polygon, Point
 from shapely.affinity import scale
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
+from union_robusta import unir
 
 
 def transformar_ciudad(datos, epoca, buscar, matrices):
@@ -76,7 +77,7 @@ def generar_matrices(base,clases,ampliacion,obstaculos,metro,caras=()):
         k=buscar(p.representative_point())
         if k is not None:
             grupos.setdefault(k,[]).append(p);asignaciones[original.wkb]=k
-    hitos=unary_union([Polygon(p) for p in obstaculos]);matrices={};limites=[]
+    hitos=unir([Polygon(p) for p in obstaculos]);matrices={};limites=[]
     for k,casas in grupos.items():
         if k[0]=='cara':p=caras[k[1]]
         elif k[0]=='1946':p=extras[k[1]]
