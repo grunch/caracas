@@ -35,8 +35,9 @@ máquina**.
   con los datos completos y siguen sin pasar en la rama: **no se tocaron**.
 
 Triángulos de los hitos (`construirHitos`): iglesia y claustro 456, celdas y huerta 150, Correos 655; 1.261 en
-total. Con `main` en `10ac597`: 655.545 antes de 1946 y 1.134.918 en total, dentro de los topes de 660.000 y
-1.140.000, que no se tocan.
+total. Con `main` en `10ac597`: 655.545 antes de 1946 y 1.134.918 en total; con la Casa Natal (#319, 310
+triángulos) fusionada después de medir, 655.855 y 1.135.228, dentro de los topes de 660.000 y 1.140.000, que no se
+tocan.
 
 Build (`npx vite build` y `node tools/rendimiento/presupuesto-build.mjs`): entrada 321,9 kB en `main` y 327,0
 en la rama; workers 185,0 kB en `main` y 188,5 en la rama (+3,5). Con la Casa Natal (#319) fusionada después de medir, 330,0 y 190,7 kB: el tope de workers sube de 190 a 194. Los textos de `fuente` y
