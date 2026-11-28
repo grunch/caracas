@@ -159,12 +159,16 @@ describe('La esquina de Carmelitas: el convento y Correos (#255)', () => {
       expect(cubierta.largo * cubierta.ancho).toBeGreaterThan(255)
       expect(cubierta.largo * cubierta.ancho).toBeLessThan(265)
       expect(cubierta.alto + cubierta.altoTecho).toBeGreaterThan(13.5) // el vidrio asoma sobre la azotea
-      expect(m2(correos.planta)).toBeCloseTo(31 * 37.5 - cubierta.largo * cubierta.ancho - 4.1 * 4.1, 0) // sin el patio ni la ochava
+      expect(m2(correos.planta)).toBeCloseTo(31 * 37.5 - cubierta.largo * cubierta.ancho - (4.1 * 4.1) / 2, 0) // sin el patio ni el triángulo que corta la ochava
     })
 
     test('la esquina va en ochava hacia el cruce, con la portada y el frontón de volutas en lo más alto', () => {
       const esquina = solar[1]
       expect(correos.planta.some((r) => puntoEnPoligono([esquina[0] - 1.5, esquina[1] + 1.5], r))).toBe(false)
+      // …y el cuerpo de la ochava sí choca a pie: su triángulo está en la planta, 3 m adentro del ángulo por cada lado
+      const ochava = correos.planta.at(-1)
+      expect(ochava).toHaveLength(3)
+      expect(puntoEnPoligono([esquina[0] - 6.6, esquina[1] + 4.6], ochava)).toBe(true)
       const [portada, fronton] = ['portadaLateral', 'frontonDeVolutas'].map((t) => correos.partes.find((p) => p.tipo === t))
       for (const p of [portada, fronton]) {
         expect(p.mira[0]).toBeCloseTo(Math.SQRT1_2, 5)

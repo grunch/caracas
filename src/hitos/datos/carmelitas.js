@@ -191,10 +191,14 @@ const hileras = Array.from({ length: K.pisos }, (_, piso) => {
   ]
 }).flat()
 const solarCorreos = [rectDe([-W2, W2, 0, F])]
+/** Un punto (a, b) del marco de Correos, en píxeles del plano. */
+const pxCorreos = (a, b) => [correosMarco.x + 2 * (a * ESTE_CORREOS[0] - b * ESTE_CORREOS[1]), correosMarco.y + 2 * (a * ESTE_CORREOS[1] + b * ESTE_CORREOS[0])]
+// el cuerpo de la ochava también choca a pie: el triángulo entre la crujía del norte, el relleno y el chaflán
+const plantaOchava = [pxCorreos(W2 - O, 0), pxCorreos(W2, O), pxCorreos(W2 - O, O)]
 
 export const correos = Object.freeze({
   id: 'correos', nombre: 'Oficina Principal de Correos (Carmelitas)', ...correosMarco, nace: 5, muere: 0,
-  planta: cajas.map(rectDe), suprime: solarCorreos, sinArboles: solarCorreos, solarCompleto: true,
+  planta: [...cajas.map(rectDe), plantaOchava], suprime: solarCorreos, sinArboles: solarCorreos, solarCompleto: true,
   partes: [
     ...cajas.map((c) => cuerpoDe(c, ALTO)),
     // «patio central […] cubierto por una estructura de vidrio y metal»
