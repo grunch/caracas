@@ -72,7 +72,7 @@ describe('Los teatros Nacional, Caracas y Principal (#256)', () => {
       expect(Math.min(...xs)).toBeLessThan(origen.x - 45)
       expect(h.eje[0]).toBeLessThan(-0.95)
       const deFrente = h.partes.filter((p) => p.mira && p.mira[0] === -1)
-      expect(deFrente.map((p) => p.tipo)).toEqual(['ventanas', 'ventanas', 'portico', 'portico', 'remateConEscudo'])
+      expect(deFrente.map((p) => p.tipo)).toEqual(['ventanas', 'ventanas', 'remateConEscudo'])
     })
 
     test('la fachada del IPC: tres puertas de medio punto, tres vanos adintelados, dos pares de columnas y el escudo', () => {
@@ -80,16 +80,17 @@ describe('Los teatros Nacional, Caracas y Principal (#256)', () => {
       expect(puertas).toMatchObject({ n: 3, y: 0, arco: true })
       expect(altos).toMatchObject({ n: 3, arco: false })
       expect(altos.y).toBeGreaterThan(TEATRO_NACIONAL.altoNivel)
-      const pares = h.partes.filter((p) => p.tipo === 'portico')
-      expect(pares).toHaveLength(2)
-      expect(pares.every((p) => p.columnas === 2 && p.conFronton === false)).toBe(true)
-      expect(pares[0].b).toBe(-pares[1].b) // uno a cada lado de las puertas
-      expect(Math.abs(pares[0].b)).toBeGreaterThan(puertas.largo / 2)
+      // las cuatro columnas, de a dos a cada lado de las puertas, delante de la fachada y sin más vanos que los seis
+      const columnas = h.partes.filter((p) => p.tipo === 'cuerpo' && p.largo < 1)
+      expect(columnas.map((p) => p.b)).toEqual([-6.9, -5.5, 5.5, 6.9])
+      expect(columnas.every((p) => p.a < 0 && p.alto === 2 * TEATRO_NACIONAL.altoNivel)).toBe(true)
+      expect(Math.abs(columnas[1].b)).toBeGreaterThan(puertas.largo / 2)
+      expect(h.partes.filter((p) => p.tipo === 'portico')).toEqual([])
       expect(h.partes.find((p) => p.tipo === 'remateConEscudo').h).toBe(2 * TEATRO_NACIONAL.altoNivel)
     })
 
     test('tres cuerpos en dos volúmenes: el vestíbulo de dos pisos y azotea, y la sala de tres niveles con su cubierta', () => {
-      const [vestibulo, sala] = h.partes.filter((p) => p.tipo === 'cuerpo')
+      const [vestibulo, sala] = h.partes.filter((p) => p.tipo === 'cuerpo' && p.largo > 1)
       expect(vestibulo).toMatchObject({ techo: 'plano', alto: 2 * TEATRO_NACIONAL.altoNivel })
       expect(sala.alto).toBe(3 * TEATRO_NACIONAL.altoNivel)
       expect(sala.largo).toBeGreaterThan(TEATRO_NACIONAL.patio + 10) // el patio de 15 m, con el escenario detrás

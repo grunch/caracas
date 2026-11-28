@@ -52,7 +52,7 @@ export const teatroNacional = Object.freeze({
     { tipo: 'ventanas', a: 0, b: 0, mira: AFUERA, largo: 9, n: 3, y: 0, ancho: 2, alto: T.altoNivel * 0.82, arco: true },
     { tipo: 'ventanas', a: 0, b: 0, mira: AFUERA, largo: 9, n: 3, y: T.altoNivel + 0.9, ancho: 1.6, alto: T.altoNivel * 0.6, arco: false },
     // …entre «dos pares de columnas pareadas» sobre un podio, que llevan los mascarones (no se modelan)
-    ...[-1, 1].map((s) => ({ tipo: 'portico', a: 0, b: s * 6.2, mira: AFUERA, ancho: 2.2, alto: ALTO_VESTIBULO, columnas: 2, fondo: 1, conFronton: false })),
+    ...[-6.9, -5.5, 5.5, 6.9].map((b) => ({ tipo: 'cuerpo', a: -0.45, b, largo: 0.8, ancho: 0.8, alto: ALTO_VESTIBULO, techo: 'plano' })),
     // «rematando al centro en un relieve que representa el escudo de Venezuela»
     { tipo: 'remateConEscudo', a: 0, b: 0, h: ALTO_VESTIBULO, mira: AFUERA, ancho: 6, alto: 2.2 },
     // los costados: dos pisos de vanos adintelados
@@ -66,7 +66,7 @@ export const teatroNacional = Object.freeze({
     'Lugar: el del recuadro de 1936, que cae entero dentro de la manzana del mapa (U1772-0077). El frente sur de esa manzana queda unos 6 m al sur del que dibuja el plano: la reserva llega hasta él para que no queden casas entre el teatro y la calle.',
     'El reparto en vestíbulo (8 m) y sala con escenario no está medido: la Guía solo da el diámetro del patio (15 m). La sala y el escenario van bajo un solo tejado, sin torre de tramoya; el color de zinc es interpretación de «armaduras metálicas».',
     'El descrito es el edificio de hoy, restaurado en 2011. Que la fachada sea la de 1905 no está probado con una vista fechada y con licencia; la marquesina de hierro y vidrio que el IPC describe y la restauración quitó no se modela, porque no se halló desde cuándo estuvo.',
-    'Los mascarones (Ángel Cabré), las balaustradas, las pilastras y el podio no se modelan; las columnas van de a dos en pórticos sueltos. Color: la cal de los demás hitos; Wikipedia, sin cita, dice que el original era crema.',
+    'Los mascarones (Ángel Cabré), las balaustradas, las pilastras y el podio no se modelan; las columnas van como pilares cuadrados, de a dos. Color: la cal de los demás hitos; Wikipedia, sin cita, dice que el original era crema.',
     'Va igual en 1911, 1936 y 1946: no se halló ninguna reforma anterior a 1949.',
   ],
 })
