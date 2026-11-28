@@ -5,6 +5,7 @@ import sys
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
+from union_robusta import unir
 
 AÑOS = (1772, 1843, 1889, 1911, 1936, 1946)  # épocas 1 a 6
 
@@ -26,8 +27,8 @@ def hitos_de_epoca(hitos, epoca):
             porId.setdefault(h['id'], []).append(h)
     salida = []
     for id, etapas in porId.items():
-        huella = unary_union([Polygon(p).buffer(0) for h in etapas for p in h.get('planta', [])])
-        recinto = unary_union([huella, *[Polygon(p).buffer(0) for h in etapas for p in h.get('suprime') or []]])
+        huella = unir([Polygon(p).buffer(0) for h in etapas for p in h.get('planta', [])])
+        recinto = unir([huella, *[Polygon(p).buffer(0) for h in etapas for p in h.get('suprime') or []]])
         if not recinto.is_empty:
             salida.append({'id': id, 'huella': huella, 'recinto': recinto,
                            'transitable': any(h.get('transitable') for h in etapas)})
