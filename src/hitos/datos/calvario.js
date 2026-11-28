@@ -77,11 +77,14 @@ export const MEDIDAS_ARCO = Object.freeze({
   altoAtico: Math.round((ANCHO_ARCO_M * (PROPORCIONES_ARCO.cima - PROPORCIONES_ARCO.cornisa) - ALTO_LOSA_ARCO_M) * 10) / 10,
 })
 const recintoArco = [rectanguloPx(arco, BASAMENTO_ARCO_M.ancho, BASAMENTO_ARCO_M.fondo)]
+// La colisión son los dos machones: el vano queda libre y se cruza a pie, como el camino de la foto
+const ANCHO_MACHON_M = (MEDIDAS_ARCO.ancho - MEDIDAS_ARCO.luz) / 2
+const machonesArco = [-1, 1].map((lado) => rectanguloPx(arco, ANCHO_MACHON_M, MEDIDAS_ARCO.fondo, (lado * (MEDIDAS_ARCO.luz + ANCHO_MACHON_M)) / 2, 0))
 
 export const arcoFederacion = Object.freeze({
   // Inaugurado el 28 de octubre de 1895: no existe en 1889. Nace en 1911, la primera época posterior.
   id: 'arco-federacion', nombre: 'Arco de la Federación', ...arco, nace: 4, muere: 0,
-  planta: [rectanguloPx(arco, MEDIDAS_ARCO.ancho, MEDIDAS_ARCO.fondo)],
+  planta: machonesArco,
   suprime: recintoArco, sinArboles: recintoArco, solarCompleto: true,
   // La silueta de piedra: sin el grupo escultórico, las figuras al pie, los relieves ni la inscripción.
   partes: [{ tipo: 'arcoDeTriunfo', ...MEDIDAS_ARCO }],

@@ -125,7 +125,7 @@ describe('Arco de la Federación', () => {
     for (const epoca of [1, 2, 3]) {
       expect(verticesEn('arco-federacion', epoca)).toEqual([])
       expect(reservadoEn(arcoFederacion, [arcoFederacion.x, arcoFederacion.y], epoca)).toBe(false)
-      expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, 5, 0), epoca)).toBe(false)
+      expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, 4.4, 0), epoca)).toBe(false)
     }
     const n = verticesEn('arco-federacion', 4).length
     expect(n).toBeGreaterThan(0)
@@ -168,10 +168,20 @@ describe('Arco de la Federación', () => {
     expect(MEDIDAS_ARCO.fondo).toBeLessThan(BASAMENTO_ARCO_M.fondo)
   })
 
-  test('el camino pasa por el vano: no choca en el medio y sí en los machones', () => {
-    // la planta de colisión es el cuerpo entero (el modo a pie no atraviesa hitos): se declara, no se finge
-    expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, ANCHO_ARCO_M / 2 - 1, 0), 5)).toBe(true)
-    expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, ANCHO_ARCO_M / 2 + 1, 0), 5)).toBe(false)
+  test('el camino pasa por el vano: a pie se cruza por el medio y se choca con los dos machones', () => {
+    // Arrange
+    const { ancho, luz, fondo } = MEDIDAS_ARCO
+    const medioDelMachon = (luz / 2 + ancho / 2) / 2
+
+    // Assert: libre todo el ancho de la luz, de lado a lado del fondo
+    for (const a of [0, luz / 2 - 0.2, -luz / 2 + 0.2]) for (const b of [0, fondo / 2 - 0.1, -fondo / 2 + 0.1]) expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, a, b), 5), `vano ${a}, ${b}`).toBe(false)
+    for (const lado of [-1, 1]) {
+      expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, lado * medioDelMachon, 0), 5)).toBe(true)
+      expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, lado * (luz / 2 + 0.2), 0), 5)).toBe(true)
+      expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, lado * (ancho / 2 - 0.2), 0), 5)).toBe(true)
+      expect(chocaEn('arco-federacion', aPixeles(arcoFederacion, lado * (ancho / 2 + 1), 0), 5)).toBe(false)
+    }
+    expect(arcoFederacion.planta).toHaveLength(2)
   })
 
   test('declara que el plano no lo rotula, cómo se lo identificó y lo que no se modela', () => {
