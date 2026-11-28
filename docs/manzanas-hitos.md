@@ -23,7 +23,7 @@ Por cada hito de `hitosConPlanta()` en pie en la época y cada manzana que compa
 Una manzana se **retira entera** en la época (casas, árboles y suelo de manzana) si:
 
 1. la ocupación es **≥ 50 %** (los hitos ocupan la mayor parte), o
-2. la pisa en **≥ 10 %** un hito cuyo recinto es **claramente mayor que la manzana**: al menos 1,25 veces su área
+2. la pisa en **≥ 10 %** un hito cuyo recinto es **claramente mayor que la manzana**: más de 1,25 veces su área
    (no puede estar «dentro» de ella: la abarca).
 
 Si no, se conserva, y el cruce queda en una de tres clases: **chico** (≥ 75 % del recinto cae en la manzana: el

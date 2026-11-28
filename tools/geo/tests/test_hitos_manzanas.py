@@ -1,3 +1,4 @@
+import pytest
 from copy import deepcopy
 from hitos_manzanas import decidir, solapes, CABE, MAYOR, OCUPA_BUENA_PARTE, ROCE
 
@@ -157,4 +158,19 @@ def test_no_toca_la_entrada():
 
 
 def test_los_umbrales_son_los_documentados():
-    assert (OCUPA_BUENA_PARTE, CABE, ROCE) == (.5, .75, .1)
+    assert (OCUPA_BUENA_PARTE, CABE, ROCE, MAYOR) == (.5, .75, .1, 1.25)
+
+
+@pytest.mark.parametrize('veces, retira', [(1.24, False), (1.25, False), (1.26, True)])
+def test_el_umbral_de_mayor_que_la_manzana_es_estricto(veces, retira):
+    # Arrange: una manzana de 100 × 100 m y un recinto de `veces` su área que la pisa en una franja de 15 m
+    # (lado 400 px de alto para que 1,25 veces sea exacto: 500 × 400 px contra 400 × 400)
+    ms = [manzana('vecina', 0, 0, 400, 400)]
+    ancho = round(400*veces)
+    hs = [hito('recinto', cuadro(60-ancho, 0, ancho, 400))]
+    # Act
+    d = decision(ms, hs)['vecina']
+    # Assert
+    assert abs(ancho*400/(400*400)-veces) < 1e-9
+    assert abs(d['ocupacion']-.15) < 1e-9
+    assert d['retirar'] is retira
