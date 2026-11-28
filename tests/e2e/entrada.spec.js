@@ -24,6 +24,7 @@ test('sin bienvenida: se pone en color, la ciudad se levanta y la cámara vuela 
   // Act
   await page.goto(`/?${LIGERO}`)
   await page.waitForFunction(() => window.lab?.ready === true)
+  await page.waitForFunction(() => window.__pitchDePartida !== undefined)
 
   // Assert: arranca desde arriba y en color
   expect(await page.evaluate(() => window.__pitchDePartida)).toBeGreaterThan(1.4)
