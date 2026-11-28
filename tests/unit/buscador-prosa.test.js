@@ -96,7 +96,17 @@ describe('responder', () => {
     // en su lugar el convento y la iglesia de San Mauricio, #253)
     expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).toBe('La cuadra al sureste de donde esta reconstrucción pone después la basílica de Santa Teresa. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
     expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra al sureste de la basílica de Santa Teresa\./)
+    // el Teatro Nacional (#256), más cerca de esa cuadra, solo es la referencia desde que existe (1911)
+    expect(responde('De Santa Teresa a Cipreses', ctx(4)).texto).toMatch(/^La cuadra al noreste del Teatro Nacional\./)
     expect(responde('De Padre Sierra a La Bolsa', ctx(1)).texto).toMatch(/^La cuadra (que pasa junto al|al \w+ del) Capitolio\./)
+  })
+
+  test('entre los hitos a mano, la referencia es el que está en pie en la época; si ninguno lo está, el que aparece antes', () => {
+    // en 1889 Santa Teresa (a unos 130 m) está en pie y el Teatro Nacional (más cerca) todavía no
+    expect(responde('Cipreses', ctx(3)).texto).not.toMatch(/Teatro Nacional/)
+    expect(responde('Cipreses', ctx(4)).texto).toMatch(/Teatro Nacional/)
+    // en 1772 no está ninguno de los dos: va Santa Teresa, que llega antes
+    expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).not.toMatch(/Teatro Nacional/)
   })
 
   test('lejos de todo hito, la referencia es la Plaza Bolívar', () => {
