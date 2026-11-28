@@ -164,8 +164,9 @@ desde 1936), y fuera de ellas esas casas vuelven. `npm run datos:al-dia` avisa p
 ## Rendimiento
 
 1.261 triángulos más (iglesia y claustro 456, celdas y huerta 150, Correos 655): 655.545 antes de 1946 y
-1.134.918 en total con `main` en `10ac597`, y 655.855 y 1.135.228 con la Casa Natal (#319) fusionada, dentro de los
-topes de 660.000 y 1.140.000, que no se tocan. El tope de workers del build sube de 190 a 194 kB. La medición de carga, cuadro y
+1.134.918 en total con `main` en `10ac597`, y 656.019 y 1.135.392 con la Casa Natal (#319) y el Cuartel San Carlos (#318)
+fusionados, dentro de los topes de 660.000 y 1.140.000, que no se tocan. El tope de workers del build sube de 190 a
+196 kB. La medición de carga, cuadro y
 build está en [`mediciones/carmelitas-255`](mediciones/carmelitas-255/README.md).
 
 ## Capturas
