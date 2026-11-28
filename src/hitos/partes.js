@@ -20,7 +20,7 @@ import { sanFrancisco } from './san-francisco.js'
 import { miraflores } from './miraflores.js'
 import { puente } from './puente.js'
 import { MAT } from './lienzo.js'
-import { TONO, losa, zocalo, verja, escalinata, cuerpo, frontonDeVolutas } from './piezas.js'
+import { TONO, losa, zocalo, verja, escalinata, cuerpo, frontonDeVolutas, tronco } from './piezas.js'
 import { farol, estatuaEcuestre, puesto, tramoDeGaleria, portada } from './objetos.js'
 import { torre, fachadaBarroca, portadaLateral, cupulaConTambor, ventanas, iglesia } from './iglesias.js'
 import { palacio, portico, remateConEscudo, frenteNeogotico } from './palacios.js'
@@ -92,6 +92,9 @@ export const PARTES = Object.freeze({
     cuerpo(q, medidas)
     if (v) for (const s of [-1, 1]) ventanas(q.mirando(0, 0, (s * medidas.ancho) / 2, 0, s), { largo: medidas.largo * 0.86, ...v })
   },
+
+  /** Un tronco (cilindro o prisma de `lados` caras) con el centro en (a, b): una esquina curva, un torreón. */
+  tronco(p, { a = 0, b = 0, ...medidas }) { tronco(p.en(a, 0, b), medidas) },
 
   /** Torre de cuerpos apilados con su remate, con el centro en (a, b). */
   torre(p, { a = 0, b = 0, ...medidas }) { torre(p.en(a, 0, b), medidas) },

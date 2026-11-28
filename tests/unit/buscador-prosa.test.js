@@ -109,6 +109,14 @@ describe('responder', () => {
     expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).not.toMatch(/Teatro Nacional/)
   })
 
+  test('los hitos de la esquina de Carmelitas y Fomento se encuentran por su nombre corto, y los dos del convento no se confunden', () => {
+    expect(resolver(indice, 'correos')).toMatchObject({ tipo: 'lugar', lugar: { id: 'correos' } })
+    expect(resolver(indice, 'fomento')).toMatchObject({ tipo: 'lugar', lugar: { id: 'fomento' } })
+    expect(resolver(indice, 'gobernación')).toMatchObject({ tipo: 'lugar', lugar: { id: 'gobernacion' } })
+    const cortos = ['carmelitas', 'carmelitas-celdas'].map((id) => indice.lugares.find((l) => l.id === id).corto)
+    expect(cortos).toEqual(['el convento de las Carmelitas', 'las celdas del convento de las Carmelitas'])
+  })
+
   test('lejos de todo hito, la referencia es la Plaza Bolívar', () => {
     const lejos = indice.esquinas.find((e) => e.aLaPlaza > 1500 && indice.vecinas(e).length)
     const r = responder(resolver(indice, `De ${lejos.nombre} a ${indice.vecinas(lejos)[0].nombre}`), ctx(1))
