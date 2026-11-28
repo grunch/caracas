@@ -1,6 +1,6 @@
 # El Calvario: capilla de Lourdes y Arco de la Federación (#251)
 
-Tarea T82.CV del plan, para el [issue #251](https://github.com/grunch/caracas/issues/251). En `main` (`82f4cd1`)
+Tarea T82.CAL del plan, para el [issue #251](https://github.com/grunch/caracas/issues/251). En `main` (`82f4cd1`)
 El Calvario eran dos marcas sin hito: «Paseo de El Calvario» y «Arco de la Federación», esta con una coordenada de
 Wikipedia redondeada al segundo.
 
