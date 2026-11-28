@@ -35,6 +35,9 @@ La lectura de los planos, con las coordenadas, está en [`calvario-georreferenci
 | Planos del catálogo (`fuentes/mapas/`): 1772, Jesurún 1843, Mestre 1889, Razetti 1911, DCN 1936 y 1946 | Presencia, nombre y contorno por época | Ver la tabla de etapas |
 | Fotos actuales de la capilla en Commons: «Capilla Nuestra Señora de Lourdes (Parte posterior).JPG» y «(Lateral izquierdo).JPG», Edprada, 28-9-2013, CC BY-SA 3.0; «Capilla de Lourdes, Frontal…png», Alexrosales5577, 14-9-2014, CC BY 4.0; «…Caracas 01.jpg», Luvilu67, 24-3-2016, CC BY-SA 4.0 | Dónde va la aguja (sobre la cabecera) y su proporción con el muro | **Fotos actuales**: no prueban el aspecto antiguo. Solo consultadas; no entran al paquete de fotos |
 
+Las dos fichas de la guía CCS y la página de El Archivo se leyeron a través de un resumen automático de cada página
+(no se copió su texto): las cifras de la capilla se cotejaron con el plano.
+
 EcuRed (<https://www.ecured.cu/Arco_de_la_Federaci%C3%B3n>) dice que el arco fue reconstruido en su sitio y
 reinaugurado en 1997, y da un decreto de febrero de 1895 con Evaristo Padillo y Chataing como constructores: no
 se cotejó con otra fuente y no entra en las fichas. No hallé ninguna medida publicada del arco ni vista de la
@@ -114,6 +117,12 @@ capilla, 116 el arco): de 654.758 a 655.077 hasta 1936 y de 1.134.131 a 1.134.45
 (660.000 y 1.140.000). Como la reserva no esconde casas ni árboles, no cambia la vida de ninguna casa vecina.
 El build pasa de 326,9 a 332,7 kB al abrir (fichas y marcas) y de 188,5 a 191,0 kB de workers (las dos
 definiciones y la parte `arcoDeTriunfo`): el tope de workers sube de 190 a 196.
+
+`node tests/e2e/medir-rendimiento.mjs <url> --gpu --epoca 1946`, una pasada por lado, datos completos, servidor
+de desarrollo (informes en [`mediciones/calvario-251/`](mediciones/calvario-251)): las llamadas no cambian (238 en
+el centro, 611 en el valle, 151 de cerca), los vértices pasan de 5.237.841 a 5.238.510 y los triángulos de la
+vista del centro, de 8.603.120 a 8.603.758 (+638: los 319 de los dos hitos, que se dibujan también en la pasada
+de sombras). Los tiempos no sirven para comparar: la máquina tenía una carga media de 45 a 70.
 
 ## Qué queda abierto de #251
 

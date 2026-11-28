@@ -47,25 +47,26 @@ const pixelesDelHito = (page, id, vista, epoca) => page.evaluate(([id, vista, ep
   }
 }, [id, vista, epoca])
 
-test('la capilla se dibuja desde 1889 y el arco desde 1911, y ninguno antes', async ({ page }) => {
-  test.setTimeout(300_000)
-  const errores = []
-  page.on('pageerror', (e) => errores.push(e.message))
-  page.on('console', (m) => { if (m.type() === 'error' && /shader|relieve|WebGLProgram/i.test(m.text())) errores.push(m.text()) })
-  await page.goto('/?sinintro&capture&sinsw')
-  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.hitos?.userData?.rangos)
+// un test por hito: cada uno recorre las seis épocas y dibuja dos veces por época
+for (const [id, { nace, vista }] of Object.entries(HITOS)) {
+  test(`${id} se dibuja desde la época ${nace} y no antes`, async ({ page }) => {
+    test.setTimeout(300_000)
+    const errores = []
+    page.on('pageerror', (e) => errores.push(e.message))
+    page.on('console', (m) => { if (m.type() === 'error' && /shader|relieve|WebGLProgram/i.test(m.text())) errores.push(m.text()) })
+    await page.goto('/?sinintro&capture&sinsw')
+    await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.hitos?.userData?.rangos)
 
-  for (const epoca of [1, 2, 3, 4, 5, 6]) {
-    await page.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
-    await page.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e, epoca)
-    for (const [id, { nace, vista }] of Object.entries(HITOS)) {
+    for (const epoca of [1, 2, 3, 4, 5, 6]) {
+      await page.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
+      await page.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e, epoca)
       const cambiados = await pixelesDelHito(page, id, vista, epoca)
       if (epoca < nace) expect(cambiados, `${id} no existe en la época ${epoca}`).toBe(0)
       else expect(cambiados, `${id} se ve en la época ${epoca}`).toBeGreaterThan(40)
     }
-  }
-  expect(errores).toEqual([])
-})
+    expect(errores).toEqual([])
+  })
+}
 
 test('las marcas salen de sus hitos y cada ficha dice lo que el mapa muestra y lo que no', async ({ page }) => {
   await page.goto('/?sinintro&capture&sinsw')
