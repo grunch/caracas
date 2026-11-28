@@ -116,7 +116,9 @@ otro de la calzada).
 
 El hito va en la malla de lo que nace en 1946 (la de El Silencio), que se arma al llegar a esa época: **ninguna
 llamada de dibujo más**. Suma 40 triángulos. Las cifras medidas, en el PR y en
-[`mediciones/maternidad-263/`](mediciones/maternidad-263).
+[`mediciones/maternidad-263/`](mediciones/maternidad-263). Con `main` hasta #330 el build mide 346,5 kB al abrir
+y 201,4 kB de workers: los topes suben a 349 y 204 (lo medido más 2 kB, redondeado). Triángulos: 657.114 hasta
+1936 y 1.136.627 en total, dentro de los topes.
 
 ## Qué queda abierto de #263
 

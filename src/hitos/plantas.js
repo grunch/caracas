@@ -30,6 +30,8 @@ import { sanCarlos } from './datos/san-carlos.js'
 import { esquinaDeCarmelitas } from './datos/carmelitas.js'
 import { teatroNacional } from './datos/teatro-nacional.js'
 import { civiles1935 } from './datos/civiles-1935.js'
+import { calvario } from './datos/calvario.js'
+import { museos } from './datos/museos.js'
 import { maternidadConcepcionPalacios } from './datos/maternidad.js'
 
 // Triángulos de las crujías de planta baja: conservan los huecos reales y el
@@ -44,7 +46,7 @@ const bloquesSilencio = silencio.filter(h => h.id.startsWith('silencio-bloque-')
   }),
 }))
 
-export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, maternidadConcepcionPalacios]
+export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios]
   .flatMap(h=>{
    const comun={id:h.id,nace:h.nace,muere:h.muere,suprime:h.suprime??[],transitable:h.transitable,patio:h.patio}
    const fijas=h.planta?.length?[{...comun,planta:h.planta}]:[]

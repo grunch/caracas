@@ -26,6 +26,7 @@ import { torre, fachadaBarroca, portadaLateral, cupulaConTambor, ventanas, igles
 import { palacio, portico, remateConEscudo, frenteNeogotico } from './palacios.js'
 import { temploDeNaves } from './templo-naves.js'
 import { palacioMunicipal } from './palacio-municipal.js'
+import { arcoDeTriunfo } from './arco-triunfo.js'
 import { prismas } from './prisma.js'
 
 const ALTO_LOSA_M = 0.25
@@ -123,6 +124,9 @@ export const PARTES = Object.freeze({
 
   /** El Palacio Municipal de 1906: cuerpos de dos pisos alrededor de un patio descentrado (src/hitos/palacio-municipal.js). */
   palacioMunicipal(p, medidas) { palacioMunicipal(p, medidas) },
+
+  /** Arco de triunfo de un vano, centrado en (a, b): el ancho va a lo largo del eje y el vano lo cruza (src/hitos/arco-triunfo.js). */
+  arcoDeTriunfo(p, { a = 0, b = 0, ...medidas }) { arcoDeTriunfo(p.en(a, 0, b), medidas) },
 
   /** Plantas convexas levantadas a una altura, con techo plano: la envolvente de un contorno del plano (src/hitos/prisma.js). */
   prismas(p, medidas) { prismas(p, medidas) },

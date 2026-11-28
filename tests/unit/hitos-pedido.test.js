@@ -61,15 +61,17 @@ describe('los hitos fuera del hilo de la página', { timeout: 60_000 }, () => {
   })
 })
 
-it('El Silencio y Concordia se construyen aparte del arranque histórico',()=>{
+it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Maternidad) se construye aparte del arranque histórico',()=>{
  expect(referencia.rangos.some(r=>r.id.startsWith('silencio-'))).toBe(false)
  const futuro=datosDeHitos(plano,true)
  expect(referencia.rangos.some(r=>r.id==='concordia')).toBe(false)
- // los diez de El Silencio, Concordia y la Maternidad (#263)
+ // los diez de El Silencio, Concordia y el Museo de Ciencias (#261)
  expect(futuro.rangos.filter(r=>r.id.startsWith('silencio-'))).toHaveLength(10)
- expect(futuro.rangos.filter(r=>r.id==='maternidad')).toHaveLength(1)
+ expect(futuro.rangos.filter(r=>r.id==='museo-ciencias')).toHaveLength(1)
+ expect(futuro.rangos.filter(r=>r.id==='maternidad')).toHaveLength(1) // #263
+ expect(referencia.rangos.some(r=>r.id==='museo-ciencias')).toBe(false)
  expect(referencia.rangos.some(r=>r.id==='maternidad')).toBe(false)
  expect(futuro.rangos.filter(r=>r.id==='concordia')).toHaveLength(1)
- expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='concordia'||r.id==='maternidad')).toBe(true)
+ expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad')).toBe(true)
  expect(futuro.indices.length/3).toBeLessThan(500_000)
 },15000)
