@@ -38,6 +38,6 @@ y 1.134.368 en total, dentro de los topes de 660.000 y 1.140.000, que no se toca
 
 Build (`npx vite build` y `node tools/rendimiento/presupuesto-build.mjs`), con `main` hasta #318 fusionada: entrada
 329,8 kB y workers 189,7 kB, dentro del tope de 190, que este PR no toca. Antes de fusionar #318, la rama medía
-327,9 y 188,5. El PR #326 (Carmelitas) sube ese tope a 196; juntos medirán unos 193.
+327,9 y 188,5. Con #326 (Carmelitas) fusionada después, que sube ese tope a 196: 334,7 y 193,3 kB, y 656.256 y 1.135.629 triángulos.
 
 **No se midió**: el sitio construido, una máquina en reposo, un teléfono, ni el render por software.
