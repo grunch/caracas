@@ -166,11 +166,11 @@ reservas. `npm run datos:al-dia` avisa por `src/hitos/`.
 
 ## Rendimiento
 
-2.583 triángulos más (convento 1.400, solar de 1889 590, mercado 593): con `main` (`fab5b25`, que ya trae La
-Candelaria), 646.757 antes de 1946 y 1.126.130 en total; con Las Mercedes (#316) y San Pablo (#317), 649.096 y 1.128.469. Los
-topes unitarios suben de 647.000 a 650.000 y de 1.127.000 a 1.130.000. Build: workers +3,3 kB (176,9 contra 173,6
-de `main` en `fab5b25`); con los otros dos templos, 178,8 kB, y el tope de workers sube de 176 a 180. La medición de carga y de cuadro, con dos llamadas de dibujo más (una malla de casas de segundo pase en la
-baldosa del centro, por las casas a las que la reserva les cambia la vida), en
+2.583 triángulos más (convento 1.400, solar de 1889 590, mercado 593). Con `main` hasta #320 (Santa Capilla) y #321
+(Palacio Municipal): 654.284 antes de 1946 y 1.133.657 en total, dentro de los topes que dejó #320 (660.000 y
+1.140.000), que no se tocan. Build: workers +3,3 kB (176,9 contra 173,6 de `main` en `fab5b25`); con todo lo
+fusionado, 185,0 kB (tope de 190, sin tocar). La medición de carga y de cuadro, con dos llamadas de dibujo más (una
+malla de casas de segundo pase en la baldosa del centro, por las casas a las que la reserva les cambia la vida), en
 [`mediciones/san-jacinto-245`](mediciones/san-jacinto-245/README.md).
 
 ## Capturas
