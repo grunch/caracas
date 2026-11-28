@@ -56,7 +56,14 @@ Certeza: **alta** = el documento lo dice o lo dibuja; **media** = fuente secunda
 
 ### Contradicciones y dudas que siguen abiertas
 
-- **Inicio de la obra de la Gobernación**: 1933 (Wikipedia) o 1934 (IPC por el blog). No cambia el mapa.
+- **Inicio de la obra de la Gobernación**: 1933 ([Wikipedia](https://es.wikipedia.org/wiki/Gustavo_Wallis_Leg%C3%B3rburu), sin
+  cita) o 1934 (IPC por el blog). No cambia el mapa.
+- **Quién ocupa hoy la Gobernación**: no se halló en una fuente escrita; Wikimedia Commons cataloga sus fotos como
+  [«Palacio de Gobierno del Distrito Capital (Caracas)»](https://commons.wikimedia.org/wiki/Category:Palacio_de_Gobierno_del_Distrito_Capital_(Caracas)).
+- **Fecha del decreto de Fomento (19-12-1933) y esculturas de Bianchini**: solo en la nota de la FAC, firmada HVH y
+  sin bibliografía. La ficha lo dice así.
+- **Demolición del Banco**: la FAC la da como «muy seguramente» de 1983; Wikipedia (Alejandro Chataing) lo lista
+  como «Destruido», sin cita. Ni el hecho ni el año están documentados; la ficha no lo afirma.
 - **Pisos de la Gobernación**: el IPC, leído en el blog que lo transcribe, dice «tres pisos». No se vio el catálogo.
 - **Quién ocupa hoy Fomento**: Relaciones Exteriores (FAC), Relaciones Interiores (Guía, Wikipedia) o la
   Vicepresidencia (IPC por IAM). La ficha no lo afirma.

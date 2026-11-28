@@ -119,6 +119,16 @@ describe('La Gobernación, Fomento y el Banco de Venezuela (#260)', () => {
       const fuera = vertices('fomento', 5).filter((v) => Math.hypot(v.x - enAngulo.x, v.z - enAngulo.z) < 1)
       expect(fuera).toEqual([])
       expect(Math.hypot(centro.x - enAngulo.x, centro.z - enAngulo.z)).toBeCloseTo(4 * Math.SQRT2, 1)
+      // …y es una curva de 4 m de radio, no un chaflán: entre el centro y el ángulo, a 4 m del centro, pasa la pared.
+      // Un chaflán recto pasaría a 2,83 m del centro y sus vértices más cercanos a ese punto quedarían a 3 m.
+      const hacia = [(enAngulo.x - centro.x) / (4 * Math.SQRT2), (enAngulo.z - centro.z) / (4 * Math.SQRT2)]
+      const medioArco = { x: centro.x + 4 * hacia[0], z: centro.z + 4 * hacia[1] }
+      const vs = vertices('fomento', 5)
+      expect(Math.min(...vs.map((v) => Math.hypot(v.x - medioArco.x, v.z - medioArco.z)))).toBeLessThan(0.85)
+      // los vértices del cuadrante del ángulo están todos a 4 m del centro (ninguno más afuera) y son más que los dos extremos
+      const delCuadrante = vs.filter((v) => (v.x - centro.x) * hacia[0] + (v.z - centro.z) * hacia[1] > 4 * Math.SQRT1_2 + 0.05)
+      expect(new Set(delCuadrante.map((v) => `${v.x.toFixed(2)},${v.z.toFixed(2)}`)).size).toBeGreaterThanOrEqual(3)
+      for (const v of delCuadrante) expect(Math.hypot(v.x - centro.x, v.z - centro.z)).toBeCloseTo(4, 1)
     })
 
     test('semisótano y tres pisos de azotea, con cuatro columnas y la entrada en el frente norte', () => {
@@ -177,10 +187,13 @@ describe('La Gobernación, Fomento y el Banco de Venezuela (#260)', () => {
       expect(g.get(5)).toMatch(/describe el edificio de hoy, no una vista de 1935/)
       expect(FICHAS.gobernacion.dudas).toMatch(/unos 5 m al oeste/)
       const f = new Map(FICHAS.fomento.textos)
-      expect(f.get(5)).toMatch(/19 de diciembre de 1933/)
       expect(f.get(5)).toMatch(/la avenida Urdaneta es de 1953/)
       expect(f.get(5)).toMatch(/Ninguna altura está medida/)
       expect(f.get(5)).toMatch(/describe el edificio de hoy/)
+      expect(f.get(5)).toMatch(/Según la Fundación, en una nota sin bibliografía, se decretó el 19 de diciembre de 1933/)
+      expect(f.get(5)).toMatch(/según la Fundación Arquitectura y Ciudad, que no cita fuente, cuatro columnas llevan esculturas/)
+      expect(FICHAS.gobernacion.hoy).toMatch(/commons\.wikimedia\.org\/wiki\/Category:Palacio_de_Gobierno_del_Distrito_Capital/)
+      expect(FICHAS['banco-venezuela'].hoy).toMatch(/ni la demolición ni el año constan/)
       const b = new Map(FICHAS['banco-venezuela'].textos)
       expect([...b.keys()]).toEqual([4, 5])
       for (const e of [4, 5]) expect(b.get(e), `${e}`).toMatch(/no se dibuja/)
