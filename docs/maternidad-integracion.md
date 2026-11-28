@@ -29,9 +29,31 @@ La lectura de los planos, con las coordenadas, está en
 | Plano DCN de 1936 (`fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1` y `hoja2`): fotografiado en marzo y restituido de marzo a diciembre de 1936 | El rótulo «Casa de Maternidad» sobre un bloque rayado, en el mismo lugar | El rayado es **anterior a la obra** y tiene otra forma (ver decisiones) |
 | OpenStreetMap, way 216686973 «Maternidad Concepción Palacios» (amenity=hospital), © OpenStreetMap contributors, ODbL 1.0: <https://www.openstreetmap.org/way/216686973> | El solar del hospital de hoy, para identificar el edificio sin rótulo del plano de 1946 | Es el conjunto actual, con las ampliaciones: no se toma ninguna forma de él |
 
-La página de Docomomo se leyó a través de un resumen automático con citas breves; no se copió su texto. **No
-hallé ninguna imagen del edificio anterior a los años cincuenta con licencia identificada** ni un plano medido:
-el criterio del issue sobre referencias visuales de época queda sin cumplir.
+La página de Docomomo se leyó a través de un resumen automático con citas breves; no se copió su texto.
+
+### Referencias visuales (solo enlace: licencia no establecida, no se redistribuyen)
+
+El registro de Docomomo trae veinte imágenes con pie. Las anteriores a los años cincuenta, **según sus pies** (no
+las abrí ni tomé de ellas ninguna forma ni medida: se anotan para quien haga el estudio):
+
+| Imagen (pie del registro) | Fecha del pie | Crédito del pie | Licencia |
+|---|---|---|---|
+| IMG_01 «Maternidad Concepción Palacios, c. 1930s» | años treinta | maternidadconcepcionpalacios.com | no establecida |
+| IMG_04 a IMG_09: obra (columnas y cimientos de concreto armado, muros portantes de ladrillo, techos) | hacia 1936 | ídem | no establecida |
+| IMG_11 e IMG_17 «Maternidad Concepción Palacios (c. 1936)» | hacia 1936 | ídem | no establecida |
+| IMG_12 «courtyard (c. 1936)»: el patio | hacia 1936 | ídem | no establecida |
+| IMG_14 «corridors (c. 1936)»; IMG_15 e IMG_16 «interior (c. 1936)» | hacia 1936 | ídem | no establecida |
+| IMG_02 «Maternidad Concepción Palacios.» | sin fecha | Gasparini y Posani, *Caracas a través de su arquitectura* (1969) | derechos reservados |
+| IMG_13 «corridors in 1950» | 1950 | Plinio Apuleyo Mendoza, *Así es Caracas* (1951) | derechos reservados |
+| IMG_10 «Location» | sin fecha | «bifmu 3986», Instituto del Patrimonio Cultural / Fundación de la Memoria Urbana | no establecida |
+
+Todas están en <https://docomomovenezuela.blogspot.com/2011/06/docomomo-iscregisters_2334.html>. Los pies fechan
+«c. 1936» vistas del edificio y del patio terminados, cuando el mismo registro pone el inicio de la obra en
+noviembre de 1936 y la inauguración en diciembre de 1938: **esas fechas de pie no son fiables** y las fotos deben
+de ser de 1938 o posteriores. Las posteriores (IMG_18, patio en 2009; IMG_19, ampliación de los cincuenta; IMG_20,
+Google Maps, 2011) no sirven para 1946. **Sigue faltando** una imagen o un plano de época con licencia que permita
+incorporarlo al paquete de fotos o medir el alzado: el criterio del issue queda cumplido solo en la parte de
+identificar y enlazar.
 
 ## Ficha de evidencias por etapa
 
