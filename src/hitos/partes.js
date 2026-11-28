@@ -25,6 +25,7 @@ import { farol, estatuaEcuestre, puesto, tramoDeGaleria, portada } from './objet
 import { torre, fachadaBarroca, portadaLateral, cupulaConTambor, ventanas, iglesia } from './iglesias.js'
 import { palacio, portico, remateConEscudo, frenteNeogotico } from './palacios.js'
 import { temploDeNaves } from './templo-naves.js'
+import { tronco } from './piezas.js'
 import { palacioMunicipal } from './palacio-municipal.js'
 
 const ALTO_LOSA_M = 0.25
@@ -92,6 +93,9 @@ export const PARTES = Object.freeze({
     cuerpo(q, medidas)
     if (v) for (const s of [-1, 1]) ventanas(q.mirando(0, 0, (s * medidas.ancho) / 2, 0, s), { largo: medidas.largo * 0.86, ...v })
   },
+
+  /** Un tronco (cilindro o prisma de `lados` caras) con el centro en (a, b): una esquina curva, un torreón. */
+  tronco(p, { a = 0, b = 0, ...medidas }) { tronco(p.en(a, 0, b), medidas) },
 
   /** Torre de cuerpos apilados con su remate, con el centro en (a, b). */
   torre(p, { a = 0, b = 0, ...medidas }) { torre(p.en(a, 0, b), medidas) },
