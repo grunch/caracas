@@ -184,7 +184,16 @@ export const FICHAS = Object.freeze({
     textos: [[5, 'El plano de 1936 rotula aquí la «Ofic. Principal de Correos», en la esquina de Carmelitas. En 1889 el correo estaba al norte de la plaza (número 10 del plano de ese año).']],
   },
   'teatro-caracas': {
-    textos: [[3, 'El plano de 1889 lo numera 35, en la esquina de Veroes. El de 1936 ya no lo rotula.']],
+    textos: [
+      [3, 'El Teatro Caracas, el «Coliseo de Veroes», se inauguró el 22 de octubre de 1854 con Hernani (Leonardo Azparren Giménez, que cita el Diario de Avisos). Lo construyeron el ingeniero inglés Hugh Wilson, el alarife Victorio Ponce y N. P. B. Ulstrup, según Manuel Landaeta Rosales (1898), transcrito por el blog Ciudad Escrita; el solar medía 83 pies ingleses de frente por 116 de fondo, unos 25 × 35 m (Bruno Tacconi Botter, Argus-a, 2014). El plano de 1889 lo numera 35, en la acera norte de la calle. De su exterior solo se halló que era «modesto y vistoso»: no se dibuja, y lo que se ve son casas genéricas.'],
+      [4, 'El plano de 1911 lo pone en «E. 1, Veroes á Ibarra». Desde abril de 1918 fue solo cine (Schael, citado por Gerónimo Yerena Cabrera) y se incendió el martes 1 de abril de 1919, durante una función: quedaron «las paredes calcinadas» (El Universal, según el blog de María F. Sigillo). No se reconstruyó en ese lugar. Sigue sin fuente de su forma: no se dibuja.'],
+    ],
+    dudas: 'Las fuentes no coinciden: el incendio fue el 1 de abril de 1919 (El Universal vía Sigillo; Cortina vía Yerena; Azparren, 2020) o el 2 (Azparren, 2019); la capacidad, 1.200 o 1.500 espectadores; la reforma, de 1884 (Peñín) o reabierto en 1886 (Yerena). Las citas de Landaeta, Schael, Cortina y El Universal son de segunda mano. No se halló qué se hizo en el solar después de 1919; el plano de 1936 ya no lo dibuja.',
+  },
+  'teatro-principal': {
+    textos: [[5, 'El Teatro Principal se inauguró el 18 de abril de 1931, proyecto de Gustavo Wallis de 1928, en el ángulo noroeste de la esquina de su nombre (Fundación Arquitectura y Ciudad). Según la Guía de arquitectura y paisaje de Caracas, su composición tiene basamento, cuerpo y cornisa, y la esquina es una curva, la parte más alta, con una marquesina sobre la entrada; la estructura es de acero. El plano de 1936 dibuja ese solar con la esquina redondeada, sin rótulo. Ninguna fuente dice cuántos pisos tenía: no se dibuja, y lo que se ve son casas genéricas.']],
+    hoy: 'el Teatro Principal, restaurado y reabierto en 2011.',
+    dudas: 'El lugar no sale de un rótulo. El aforo original no coincide entre fuentes (760 o 1.370). Fue remodelado en 1953 y, según la Guía, sufrió un incendio en los años noventa: no se halló si la fachada de hoy es la de 1931. Qué había antes en el solar, tampoco.',
   },
 
   // --- San Jacinto y el sur ---
@@ -234,8 +243,12 @@ export const FICHAS = Object.freeze({
     dudas: 'Antes hubo en el lugar un oratorio (dato general: San Felipe Neri), que no se marca. La leyenda del plano de 1843 nombra un «Oratorio de San Felipe» (Q): que estuviera aquí, falta verlo en la letra del plano.',
   },
   'teatro-nacional': {
-    textos: [[4, 'El plano de 1936 lo rotula «Teatro Nacional».']],
-    dudas: 'Inaugurado en 1905 (dato general): por eso aparece desde 1911.',
+    textos: [
+      [4, 'El Teatro Nacional se inauguró el 11 de junio de 1905 con la zarzuela El relámpago; lo proyectó Alejandro Chataing (Fundación Arquitectura y Ciudad). Según el catálogo del IPC, citado por IAM Venezuela, es de planta rectangular y tres niveles, con la platea en herradura; en la fachada, dos pares de columnas pareadas llevan los mascarones de la tragedia y la comedia, hay tres puertas de medio punto abajo y tres vanos adintelados arriba, y el antepecho remata en el escudo. La Guía de arquitectura y paisaje de Caracas le da tres cuerpos y un patio de 15 m de diámetro. El plano de 1911 lo pone sobre la avenida Sur, en la esquina de Los Cipreses. Ninguna altura está medida.'],
+      [5, 'El plano de 1936 lo rotula «Teatro Nacional» y dibuja su recuadro de unos 48 × 25 m, al sur de la Plaza Henry Clay; el de 1946 lo repite. No se halló ninguna reforma anterior a 1949.'],
+    ],
+    hoy: 'el Teatro Nacional, Monumento Nacional desde 1979, restaurado y reabierto en 2011.',
+    dudas: 'Lo descrito es el edificio de hoy; que la fachada sea la de 1905 no está probado con una vista de época. Que mire al este sale del plano, no de una fuente escrita. La marquesina, los mascarones y las balaustradas no se dibujan. Las fuentes no coinciden en el escultor (Ángel o Miguel Ángel Cabré) ni en los niveles («tres niveles» según el IPC, «tres cuerpos y dos niveles» según la Guía).',
   },
   rotunda: {
     textos:[[3,'La cárcel de La Rotunda, al sur del Cuartel del Hoyo. Construida entre 1844 y 1854, tenía celdas en dos niveles alrededor de un patio circular; en 1881 se proyectó un segundo recinto al norte. El modelo representa los dos recintos, con fecha de conclusión de la ampliación no comprobada.'],[4,'El plano de Razetti de 1911 la identifica con el 39; el 40 contiguo es el Cuartel del Hoyo, fuera de la reserva de la cárcel.']],
