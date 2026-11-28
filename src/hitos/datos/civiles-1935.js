@@ -57,7 +57,7 @@ export const gobernacion = Object.freeze({
   verificar: [
     'Alturas sin fuente: ninguna está medida. Los tres pisos son los del IPC, leído en un blog que lo transcribe y no en el catálogo; los 4,5 m por piso, proporción.',
     'Planta de 30 × 20,5 m: el rectángulo medio del recuadro del plano de 1936 (un cuadrilátero de lados 30,6, 22,8, 29,7 y 18 m), sin el patio chico que el plano abre en su lado norte.',
-    'Lugar: pegado a la esquina suroeste de la manzana del mapa (U1772-0081), que queda unos 7 m al oeste de la esquina que dibuja el plano de 1936. El edificio va corrido esos 7 m para no dejar un hueco entre él y la calle; el frente sobre la plaza coincide a menos de 3 m.',
+    'Lugar: pegado a la esquina suroeste de la manzana del mapa (U1772-0081), que queda unos 7 m al oeste de la esquina que dibuja el plano de 1936. El edificio va corrido unos 5 m al oeste (de 3,9 a 5,2 m en cada esquina) para no dejar un hueco entre él y la calle; el frente sobre la plaza coincide a menos de 3 m.',
     'El frente principal mira al sur, a la plaza: lo dicen el IPC («ubicado en el frente norte de la plaza Bolívar») y la Guía. Los vanos del costado oeste son interpretación; los lados norte y este van ciegos (medianeras).',
     'La «ancha cornisa», las pilastras, los balcones, el escudo y el asta no se modelan. Color: la cal de los demás hitos, sin fuente.',
     'Antes de 1936 no se dibuja nada propio: en el solar estuvo el edificio de dos plantas del Telégrafo Nacional (Fundación Arquitectura y Ciudad), sin planta ni descripción halladas. El plano de 1889 pone ahí «Correos» (10) y «Telégrafo» (11).',

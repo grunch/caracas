@@ -71,10 +71,10 @@ describe('La Gobernación, Fomento y el Banco de Venezuela (#260)', () => {
       expect(aLaRecta(solar[3], ...oeste)).toBeLessThan(2)
     })
 
-    test('queda corrido unos 7 m al oeste del recuadro del plano, y no más: cada esquina a menos de 9 m y el frente a menos de 3', () => {
-      RECUADRO_GOBERNACION.forEach((p, i) => expect(lado(p, solar[i]), `esquina ${i}`).toBeLessThan(9))
+    test('queda corrido unos 5 m al oeste del recuadro del plano, y no más: cada esquina a menos de 6 m y el frente a menos de 3', () => {
+      RECUADRO_GOBERNACION.forEach((p, i) => expect(lado(p, solar[i]), `esquina ${i}`).toBeLessThan(6))
       const corrimientos = RECUADRO_GOBERNACION.map((p, i) => (p[0] - solar[i][0]) * PLANO.metro)
-      for (const c of corrimientos) { expect(c).toBeGreaterThan(3); expect(c).toBeLessThan(9) } // todo hacia el oeste
+      for (const c of corrimientos) { expect(c).toBeGreaterThan(3); expect(c).toBeLessThan(6) } // todo hacia el oeste
       for (const p of [solar[2], solar[3]]) expect(aLaRecta(p, RECUADRO_GOBERNACION[3], RECUADRO_GOBERNACION[2])).toBeLessThan(3)
     })
 
@@ -138,7 +138,7 @@ describe('La Gobernación, Fomento y el Banco de Venezuela (#260)', () => {
   test('cada hito trae sus fuentes con enlace y declara lo que no está medido y de dónde sale cada cita', () => {
     expect(gobernacion.fuente).toMatch(/IPC \(p\. 90\), citado por el blog Portal de la historia de Caracas/)
     expect(gobernacion.fuente).toMatch(/guiaccs\.com\/obras\/palacio-de-la-gobernacion-de-caracas/)
-    expect(gobernacion.verificar.join(' ')).toMatch(/unos 7 m al oeste/)
+    expect(gobernacion.verificar.join(' ')).toMatch(/unos 5 m al oeste/)
     expect(fomento.fuente).toMatch(/IPC, citado por IAM Venezuela/)
     expect(fomento.fuente).toMatch(/guiaccs\.com\/obras\/ministerio-de-fomento/)
     expect(fomento.verificar.join(' ')).toMatch(/avenida Urdaneta \(1953\) no existe en ninguna época del mapa/)
@@ -174,7 +174,7 @@ describe('La Gobernación, Fomento y el Banco de Venezuela (#260)', () => {
       expect(g.get(5)).toMatch(/1935/)
       expect(g.get(5)).toMatch(/catálogo del IPC, citado por el blog Portal de la historia de Caracas/)
       expect(g.get(5)).toMatch(/Ninguna altura está medida/)
-      expect(FICHAS.gobernacion.dudas).toMatch(/unos 7 m al oeste/)
+      expect(FICHAS.gobernacion.dudas).toMatch(/unos 5 m al oeste/)
       const f = new Map(FICHAS.fomento.textos)
       expect(f.get(5)).toMatch(/19 de diciembre de 1933/)
       expect(f.get(5)).toMatch(/la avenida Urdaneta es de 1953/)

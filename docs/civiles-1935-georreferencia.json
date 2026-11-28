@@ -1,0 +1,38 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio), contrastado con los planos calzados de 1889, 1911 y 1946 (public/plano/<año>) y con las leyendas de los originales de 1889 y 1911",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel",
+  "certeza": "lectura a ojo sobre ampliaciones con rejilla de 10 px; el trazo de 1936 mide 1 a 2 px. No es mensura catastral.",
+  "gobernacion": {
+    "manzana_del_mapa": { "id": "U1772-0081", "limite_px": [[9081, 6745], [8890, 6713], [8946, 6467], [9124, 6497]] },
+    "recuadro_rayado_1936_px": {
+      "rotulo": "PALACIO DE LA GOBERNACIÓN",
+      "esquinas": { "noroeste": [8908, 6680], "noreste": [8969, 6684], "sureste": [8962, 6729], "suroeste": [8904, 6716] },
+      "lados_m": { "norte": 30.6, "este": 22.8, "sur": 29.7, "oeste": 18.0 },
+      "patio": "un hueco en blanco en el lado norte, de (8932, 6682) a (8950, 6698): no se modela"
+    },
+    "plano_1946": "un recuadro más largo, de (8912, 6658) a (9000, 6722): incluye lo vecino; no se usó",
+    "planos_1889_y_1911": "1889: 10 «Correos» y 11 «Telégrafo» al norte de la plaza; 1911: 14 «Dirección General de Correos — Av. O., esquina Principal» y 23 «Museo Boliviano — Av. O., Torres á Principal»",
+    "modelo": { "origen_del_hito_px": [8926.5, 6697.3], "eje": [0.9863, 0.1652], "ancho_m": 30, "fondo_m": 20.5, "solar_px": [[8900, 6672], [8959, 6682], [8953, 6722], [8894, 6713]], "nota": "pegado a la esquina suroeste de la manzana del mapa, que queda unos 7 m al oeste de la esquina del recuadro; con el retiro por el lado oblicuo de la manzana, el edificio va corrido de 4 a 5 m al oeste en cada esquina, y su frente, a menos de 3 m del frente leído" }
+  },
+  "fomento": {
+    "manzana_del_mapa": { "id": "U1772-0205", "limite_px": [[8874, 6710], [8636, 6662], [8688, 6417], [8930, 6464]] },
+    "recuadro_rayado_1936_px": {
+      "rotulo": "MIN. DE FOMENTO",
+      "ochava_noroeste": [[8693, 6427], [8702, 6419]],
+      "frente_norte": [[8698, 6420], [8808, 6442]],
+      "lindero_este": [[8808, 6442], [8800, 6505]],
+      "lado_oeste": [[8693, 6427], [8685, 6468]],
+      "medidas_m": { "frente": 56, "fondo_al_oeste": 21, "fondo_al_este": 32 },
+      "patio": "franja en blanco de (8720, 6477) a (8785, 6488), con un brazo hacia (8722, 6455)",
+      "saliente": "al sureste, de (8785, 6490) a (8800, 6505): no se modela"
+    },
+    "plano_1946": "el mismo contorno, sin rótulo",
+    "planos_1889_y_1911": "el Ministerio de Fomento estaba en otro lugar: 12 «Mº de Fomento, Imprenta nacional» (1889) y 8 «Ministerio de Fomento (Imprenta Nacional) esquina del Conde» (1911). En 1889 el ángulo sureste de Carmelitas no lleva número",
+    "modelo": { "origen_del_hito_px": [8743.4, 6430.6], "eje": [0.9817, 0.1907], "ancho_m": 56, "fondo_m": 23, "radio_m": 4, "solar_px": [[8688, 6420], [8798, 6441], [8790, 6486], [8680, 6465]], "nota": "pegado a la esquina noroeste de la manzana del mapa; queda unos 5 m al oeste del frente leído" }
+  },
+  "banco-venezuela": {
+    "plano_1911": "46 «Banco de Venezuela — E. 4 — Sociedad á Traposos»: recuadro rojo de (9103, 7171) a (9164, 7241), sobre la acera norte de la Este 4",
+    "plano_1936": "«Bco. de Venezuela»: dos cuerpos rayados, uno sobre la calle, de (9097, 7160) a (9170, 7250), y otro detrás, hacia (9135–9230, 7135–7180), junto a la Casa Natal",
+    "marca_px": [9133, 7205]
+  }
+}
