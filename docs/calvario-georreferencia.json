@@ -1,0 +1,60 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio, fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1 y hoja2), contrastado con el plano de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn) y, para el arco, con OpenStreetMap",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "lectura a ojo sobre ampliaciones del mosaico (20 y 25 aumentos, rejilla de 5 px); el trazo del plano mide de 1 a 2 px (0,5 a 1 m). No es mensura catastral.",
+  "capilla": {
+    "rotulo_1936": "CAPILLA DEL CALVARIO",
+    "origen_px": [7366.4, 6944.4],
+    "eje": [0.191, -0.982],
+    "marco": "a = metros desde el pie de la cabecera (sur) hacia la fachada (norte); b = metros a la derecha del eje (este)",
+    "contorno_leido_px": {
+      "fachada_noroeste": [7366, 6911],
+      "fachada_noreste": [7379.5, 6913],
+      "portico_norte": "de (7371, 6908) a (7378, 6911): unos 3,5 × 1,5 m, no modelado",
+      "brazo_oeste": { "norte": [7356, 6927.5], "sur": [7355.5, 6934.5] },
+      "brazo_este": { "norte": [7382.5, 6932.5], "sur": [7380, 6940] },
+      "cabecera_suroeste": [7361, 6943],
+      "cabecera_sureste": [7374, 6945]
+    },
+    "medidas_m": { "largo": 16.5, "nave": { "a": [8, 16.5], "ancho": 7 }, "crucero": { "a": [4, 8], "ancho": 13.5 }, "cabecera": { "a": [0, 4], "ancho": 7 } },
+    "guia_ccs_m": { "largo": 20, "ancho_crucero": 14, "alto_desde_el_piso_de_la_nave": 9 },
+    "terraplen_1936": "el plano dibuja además un contorno abierto al sur de la capilla, hasta y = 6965: no es edificio y no se reserva",
+    "otros_planos": {
+      "1772": "una cruz en la cima del cerro, hacia (7160, 6975), 110 m al oeste; ningún edificio",
+      "1843": "nada dibujado en este lugar (calce de 12,4 m RMS)",
+      "1889": "templo XIII «Nª Srª de Lourdes», cuadro con cruz de unos 14 × 16 m centrado en (7385, 6885): unos 25 m al norte (calce de 7,6 m RMS)",
+      "1911": "edificio rojo con el n.º 14, centrado hacia (7390, 6885): unos 20 m al norte",
+      "1946": "contorno en ojo de cerradura en el mismo lugar que en 1936 (nivel de 8192 px para 18.600: 1,1 m por píxel)"
+    }
+  },
+  "arco": {
+    "rotulo_1936": null,
+    "origen_px": [7568.5, 6834.7],
+    "eje": [0.986, -0.167],
+    "marco": "el origen es el centro de la planta; a = metros a lo largo del frente (hacia el este); b = metros a través (hacia el sur), por donde pasa el camino",
+    "rectangulo_exterior_px": { "noroeste": [7549.5, 6831], "noreste": [7585, 6825], "sureste": [7587, 6838.5], "suroeste": [7552, 6844.5] },
+    "rectangulo_interior_px": { "oeste": [7556, 6836.8], "este": [7581.5, 6832.2], "ancho_px": 4 },
+    "medidas_m": { "exterior": [18, 6.9], "interior": [12.9, 2] },
+    "identificacion": {
+      "osm": { "nodo": 2303138554, "nombre": "Arco de la Federación", "lat": 10.5060759, "lon": -66.921008, "px": [7574.6, 6824.5], "distancia_al_centro_m": 6, "licencia": "© OpenStreetMap contributors, ODbL 1.0" },
+      "wikipedia": { "coordenada": "10°30′21″N 66°55′15″O (redondeada al segundo)", "px": [7613, 6878], "distancia_al_centro_m": 31 },
+      "control": "el extremo sur de la «Calle La Federación» de OSM (el Viaducto Unión; 10.5060073, -66.9218732) cae en (7385, 6840), a 3 m del que dibuja el plano de 1936",
+      "foto_1903": "la foto de Detroit Publishing mira al norte: el Ávila y la ciudad se ven por el vano, como corresponde al borde norte del cerro"
+    },
+    "proporciones_foto_1903": {
+      "nota": "medidas en píxeles sobre la copia de 3840 px (fuentes/imagenes/1903-commons-arco-de-la-federacion), como fracción del ancho del cuerpo entre los paramentos de los machones",
+      "luz_del_vano": 0.36, "clave_del_vano": 0.81, "cornisa": 1.04, "cima_del_atico": 1.4, "cima_del_grupo_escultorico": 1.87, "figuras_del_pie": 0.24
+    },
+    "otros_planos": {
+      "1889": "no existe (es de 1895): el plano de Mestre dibuja ahí la ladera con un camino",
+      "1911": "el plano de Razetti no dibuja nada en el lugar; rotula «TUNEL» al lado",
+      "1946": "el mismo doble rectángulo, centrado hacia (7577, 6827), sin rótulo"
+    }
+  },
+  "paseo_no_modelado": {
+    "1889": "rótulo «Paseo El Calvario»; caminos en zigzag, jardines redondos en la cima con un cuadro central en (7150, 7060), escalinata en abanico al este hacia (7740, 6990), Viaducto Unión",
+    "1911": "rótulos «EL CALVARIO» y «PASEO INDEPENDENCIA»; otro trazado de caminos; «TUNEL»",
+    "1936": "rótulo «Paseo Independencia»; escalinata en abanico hacia (7780, 6940), calle «El Túnel» bajo el cerro, un edificio suelto en (7385, 7005), canteros",
+    "1946": "rótulo «EL CALVARIO»; caminos y arbolado dibujados"
+  }
+}
