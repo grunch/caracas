@@ -21,6 +21,7 @@ import { palacioMunicipal } from './palacio-municipal.js'
 import { sanMauricio } from './santa-capilla.js'
 import { sanJacintoYMercado } from './san-jacinto.js'
 import { casaNatal } from './casa-natal.js'
+import { sanCarlos } from './san-carlos.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -32,6 +33,7 @@ export const HITOS = Object.freeze([
   sanMauricio, // #253: la antecesora de la Santa Capilla, de 1772 a 1889
   ...sanJacintoYMercado,
   casaNatal,
+  sanCarlos,
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

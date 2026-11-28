@@ -1,4 +1,5 @@
 import {describe,it,expect} from 'vitest'
+import {readFileSync} from 'node:fs'
 import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar} from '../../tools/hitos-manzanas-lib.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 import {arbolesParaManzanas} from '../../tools/manzanas-arboles-lib.mjs'
@@ -107,5 +108,17 @@ describe('una época en que todo lo heredado se retira',()=>{
  it('sigue siendo un error si no hay nada generado en la época anterior',()=>{
   const d={...datos(),vida:[[0,0]],paletas:[0]}
   expect(()=>integrarManzanasEpoca(d,[],4,{retiradas:[{limite:cuadro(0,0),huecos:[]}]})).toThrow(/Faltan las manzanas/)
+ })
+})
+
+describe('los umbrales de la regla, en un solo lugar',()=>{
+ it('la tabla escribe el mismo «mayor que la manzana» que usa la medición (tools/geo/hitos_manzanas.py)',()=>{
+  const leer=ruta=>readFileSync(new URL(`../../${ruta}`,import.meta.url),'utf8')
+  const enPython=Number(leer('tools/geo/hitos_manzanas.py').match(/^MAYOR = ([\d.]+)$/m)[1])
+  const enTabla=JSON.parse(leer('tools/hitos-manzanas-tabla.mjs').match(/"umbrales":(\{[^}]*\})/)[1])
+  const enDatos=JSON.parse(leer('docs/manzanas-hitos.json')).umbrales
+  expect(enPython).toBe(1.25)
+  expect(enTabla.mayor).toBe(enPython)
+  expect(enDatos).toEqual(enTabla)
  })
 })
