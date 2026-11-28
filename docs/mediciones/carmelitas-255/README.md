@@ -39,7 +39,7 @@ total. Con `main` en `10ac597`: 655.545 antes de 1946 y 1.134.918 en total, dent
 1.140.000, que no se tocan.
 
 Build (`npx vite build` y `node tools/rendimiento/presupuesto-build.mjs`): entrada 321,9 kB en `main` y 327,0
-en la rama; workers 185,0 kB en `main` y 188,5 en la rama (+3,5; el tope sube de 190 a 194 para que quepan los PR de hitos que faltan). Los textos de `fuente` y
+en la rama; workers 185,0 kB en `main` y 188,5 en la rama (+3,5). Con la Casa Natal (#319) fusionada después de medir, 330,0 y 190,7 kB: el tope de workers sube de 190 a 194. Los textos de `fuente` y
 `verificar` viajan en los dos workers.
 
 **No se midió**: el sitio construido, una máquina en reposo, un teléfono, ni el render por software.
