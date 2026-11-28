@@ -11,6 +11,7 @@ from shapely.geometry import Polygon, Point
 from shapely.ops import unary_union, polylabel
 from shapely.strtree import STRtree
 from shapely.geometry.polygon import orient
+from union_robusta import unir
 
 
 def partes(g):
@@ -166,11 +167,11 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
         ms = deepcopy(ms)
     plantas = [Polygon(p).buffer(0) for p in obstaculos_hitos]
     indice = STRtree(plantas) if indexar_hitos else None
-    edificios = None if indexar_hitos else unary_union(plantas)
+    edificios = None if indexar_hitos else unir(plantas)
     for m in ms:
         limite = Polygon(m.get('limite', m['poligono']),m.get('huecos',[])).buffer(0)
         if indice is not None:
-            edificios = unary_union([plantas[int(i)] for i in indice.query(limite)])
+            edificios = unir([plantas[int(i)] for i in indice.query(limite)])
         casas = []
         for c in m['casas']:
             inter = Polygon(c['huella']).intersection(limite)
