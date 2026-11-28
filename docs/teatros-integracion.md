@@ -27,9 +27,9 @@ Certeza: **alta** = el documento lo dice o lo dibuja; **media** = fuente secunda
 |---|---|---|---|---|
 | 1853 | Contrato con N. B. P. Ulstrup y H. Wilson (27-4-1853); solar de 83 × 116 pies ingleses en la calle de Margarita, entre Veroes e Ibarras | Leonardo Azparren Giménez, [Trópico Absoluto, 2019](https://tropicoabsoluto.com/2019/08/24/panorama-del-teatro-venezolano-en-el-siglo-xix-i/), que cita El Diario de Avisos; Bruno Tacconi Botter, [Argus-a, 2014](https://argus-a.org/archivos-dinamicas/los-edificios-teatrales-en-la-caracas.pdf) | media | — |
 | 1854 | Inaugurado el domingo 22-10-1854 con *Hernani* | Azparren (2019), que cita el Diario de Avisos del 25-10-1854; coincide José Peñín ([Cuadernos de Música Iberoamericana](https://revistas.ucm.es/index.php/CMIB/article/download/61301/4564456547968/4564456554501)) | alta | no hay época entre 1843 y 1889 |
-| 1854 | Constructores: «el ingeniero Mr. Wilson (inglés), el Alarife Victorio Ponce y Mr. N. P. B. Ulstrup» | Manuel Landaeta Rosales (1898), **transcrito por** el blog [Ciudad Escrita](http://ciudadescrita.blogspot.com/2010/09/teatros-en-caracas-en-mas-de-tres.html) | media: de segunda mano | — |
+| 1854 | Constructores: «el ingeniero Mr. Wilson (inglés), el Alarife Victorio Ponce y Mr. N. P. B. Ulstrup» (Landaeta); «el ingeniero inglés Hugh Wilson» (Tacconi); «H. Wilson» (Azparren) | Manuel Landaeta Rosales (1898), **transcrito por** el blog [Ciudad Escrita](http://ciudadescrita.blogspot.com/2010/09/teatros-en-caracas-en-mas-de-tres.html); Tacconi; Azparren | media: de segunda mano | — |
 | — | Exterior: «un edificio modesto y vistoso en su exterior». Interior: platea en forma de lira, 200 luces de gas, 1.200 espectadores; «toda su construcción era en su mayor parte de madera» | crónica de época citada por Tacconi; Peñín; Cortina, *La ciudad que se nos fue* (1994), **citado por** Gerónimo Yerena Cabrera ([blog](http://venelib-antao.blogspot.com/2014/10/teatro-caracas-o-coliseo-de-veroes.html)) | baja para el exterior: **ni pisos, ni pórtico, ni vanos** | — |
-| 1857 | Se derrumba el techo, de armadura de hierro; lo repone Alberto Lutowski | Azparren (2019); Landaeta vía Ciudad Escrita | media | — |
+| 1857 | Se derrumba el techo, de armadura de hierro; lo repone «Alberto Loutuwsky» (así en la transcripción) | Azparren (2019); Landaeta vía Ciudad Escrita | media | — |
 | 1884 / 1886 | Reforma (Peñín: 1884; Yerena: reabre el 14-3-1886); últimas reformas de Juan Hurtado Manrique (Landaeta) | Peñín; Yerena; Landaeta vía Ciudad Escrita | media; el año, en disputa | — |
 | 1889 | 35 «Teatro Caracas»: recuadro de unos 30 × 30 m en la acera norte de la Este 1 | Plano de Mestre (leyenda leída en el original) | alta | **sin geometría**; marca |
 | 1911 | «Teatro Caracas — E. 1 — Veroes á Ibarra»: recuadro de unos 21 × 33 m | Plano de Razetti (leyenda leída en el original) | alta | **sin geometría**; marca |
@@ -64,7 +64,8 @@ Certeza: **alta** = el documento lo dice o lo dibuja; **media** = fuente secunda
   o 2 de abril (Azparren 2019). Va el 1, que fue martes. La causa no está establecida.
 - **Capacidad del Caracas**: 1.200 (Peñín, Azparren) o 1.500 (cuadro de Tacconi). **Reforma**: 1884 (Peñín) o
   reapertura en 1886 (Yerena).
-- **Qué se hizo en el solar del Caracas después de 1919**: no se halló.
+- **Qué se hizo en el solar del Caracas después de 1919**: no se halló. Yerena dice solo que el teatro «no volvió a
+  ser reconstruido en su lugar de origen».
 - **Hacia dónde mira el Nacional**: ninguna fuente escrita lo dice. Va al este por el plano (recuadro largo de
   este a oeste, atrio de unos 7 m del lado de la avenida Sur) y por la leyenda de 1911.
 - **Niveles del Nacional**: «tres niveles» (IPC) o «tres cuerpos y dos niveles» (Guía). Acá: frente de dos pisos y

@@ -5,7 +5,7 @@ import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { teatroNacional, TEATRO_NACIONAL } from '../../src/hitos/datos/teatro-nacional.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
-import { normalizarMarcas, nombreEn } from '../../src/marcas.js'
+import { normalizarMarcas, nombreEn, vivaEn } from '../../src/marcas.js'
 import { crearCoords } from '../../src/coords.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
@@ -131,6 +131,7 @@ describe('Los teatros Nacional, Caracas y Principal (#256)', () => {
       const m = marca('teatro-caracas')
       expect([m.hito, m.nace, m.muere]).toEqual([null, 3, 5])
       expect(HITOS.some((x) => x.id === 'teatro-caracas')).toBe(false)
+      expect(EPOCAS.map((e) => Boolean(vivaEn(m, e)))).toEqual([false, false, true, true, false, false]) // ni en 1936 ni en 1946
       expect(puntoEnPoligono(punto(m), MANZANA_CARACAS)).toBe(true)
       expect(m.fuente).toMatch(/1-4-1919/)
       expect(m.dudas).toMatch(/no se dibuja/)
@@ -158,6 +159,9 @@ describe('Los teatros Nacional, Caracas y Principal (#256)', () => {
       expect([...caracas.keys()]).toEqual([3, 4])
       expect(caracas.get(3)).toMatch(/22 de octubre de 1854/)
       expect(caracas.get(3)).toMatch(/Landaeta Rosales \(1898\), transcrito por/)
+      expect(caracas.get(3)).toMatch(/«el ingeniero Mr\. Wilson \(inglés\)/)
+      expect(caracas.get(4)).toMatch(/qué se hizo después en el solar no se halló/)
+      expect(nacional.get(4)).toMatch(/descripción del edificio de hoy, restaurado en 2011, no una de 1905/)
       expect(caracas.get(4)).toMatch(/1 de abril de 1919/)
       for (const e of [3, 4]) expect(caracas.get(e), `${e}`).toMatch(/no se dibuja/)
       expect(FICHAS['teatro-caracas'].dudas).toMatch(/segunda mano/)
