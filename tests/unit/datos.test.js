@@ -215,3 +215,11 @@ test('los pasos que unen plantas o tejados de hitos dependen de la unión robust
  expect(pasos.map(p=>p.id)).toEqual(expect.arrayContaining(['manzanas-1772','manzanas-1843','manzanas-1889','retiro-1772','retiro-1889','retiro-1946']))
  for(const p of pasos)expect(p.codigo.filter(r=>r==='tools/geo/union_robusta.py'),p.id).toHaveLength(1)
 })
+
+test('los pasos que arman manzanas dependen de la regla de hitos y manzanas: completar cuenta el solar del hito chico',async()=>{
+ // tools/geo/manzanas_completas.py importa hitos_manzanas.py (el recinto de cada hito y el umbral de R13)
+ const {PASOS}=await import('../../tools/datos-pasos.mjs')
+ const pasos=PASOS.filter(p=>p.codigo.includes('tools/geo/manzanas_completas.py'))
+ expect(pasos.map(p=>p.id)).toEqual(expect.arrayContaining(['manzanas-1772','manzanas-1843','referencia-1889','manzanas-1889','retiro-1772']))
+ for(const p of pasos)expect(p.codigo.filter(r=>r==='tools/geo/hitos_manzanas.py'),p.id).toHaveLength(1)
+})
