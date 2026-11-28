@@ -15,7 +15,7 @@ const GOBERNACION = { x: -21, z: -71 }
 const FOMENTO = { x: -113, z: -194 }
 const VISTAS = {
   'gobernacion-arriba': { ...GOBERNACION, dist: 150, yaw: 0, pitch: 1.1 },
-  'gobernacion-costado': { ...GOBERNACION, dist: 95, yaw: -0.6, pitch: 0.42 },
+  'gobernacion-costado': { ...GOBERNACION, dist: 105, yaw: -0.6, pitch: 0.62 },
   'fomento-arriba': { ...FOMENTO, dist: 170, yaw: 0, pitch: 1.1 },
   'fomento-costado': { ...FOMENTO, dist: 110, yaw: Math.PI + 0.7, pitch: 0.45 },
 }

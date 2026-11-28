@@ -14,6 +14,8 @@ const APODOS = Object.freeze({
   'la-pastora': { corto: 'la iglesia de La Pastora', alias: ['Iglesia La Pastora'] },
   panteon: { corto: 'el Panteón Nacional', alias: [] },
   'casa-amarilla': { corto: 'la Casa Amarilla', alias: [] },
+  gobernacion: { corto: 'el Palacio de la Gobernación', alias: ['Gobernación'] },
+  fomento: { corto: 'el Ministerio de Fomento', alias: [] },
   capitolio: { corto: 'el Capitolio', alias: ['Capitolio', 'Palacio Federal', 'Palacio Legislativo'] },
   'palacio-arzobispal': { corto: 'el Palacio Arzobispal', alias: ['Palacio Episcopal', 'Arzobispado'] },
   universidad: { corto: 'la Universidad', alias: ['Universidad', 'Universidad Central'] },
