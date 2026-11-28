@@ -5,7 +5,7 @@ T82.CV del plan.
 
 ## Qué había y qué se hizo
 
-En `main` (`3bfcdb9`) la Gobernación y el Banco de Venezuela eran dos marcas de 1936 sin ficha, sobre casas
+En `main` (`2a40559`) la Gobernación y el Banco de Venezuela eran dos marcas de 1936 sin ficha, sobre casas
 genéricas; Fomento no tenía marca, ficha ni hito. No hay estudio en `grunch/miraflores`. Lo que se hizo acá:
 
 - **El Palacio de la Gobernación y el Ministerio de Fomento son hitos desde 1936**: la planta es su recuadro rayado
@@ -81,7 +81,9 @@ que cada vértice de las plantas y de las reservas esté dentro del `limite` de 
 | Gobernación | `U1772-0081`, ángulo suroeste | 30 × 20,5 m (615 m²): el rectángulo medio de un recuadro de lados 30,6, 22,8, 29,7 y 18 m | **unos 5 m al oeste** (de 3,9 a 5,2 m en cada esquina): la esquina de la manzana del mapa queda unos 7 m al oeste de la del plano. El frente sobre la plaza, a menos de 3 m |
 | Fomento | `U1772-0205`, ángulo noroeste | 56 × 23 m con la esquina curva de 4 m (1.288 m²): el frente del recuadro y un fondo medio (21 m al oeste, 32 al este) | unos 5 m al oeste; el frente, 1,4 m adentro de la línea de la manzana para que las columnas no pisen la calle |
 
-Las reservas (`suprime`, `sinArboles`) son esos rectángulos, desde 1936. La colisión a pie son los cuerpos, con el
+Las reservas (`suprime`, `sinArboles`) son esos rectángulos, desde 1936. Al este de la Gobernación queda, con los
+datos de hoy, una franja libre de unos 5 m: la casa genérica que pisaba el solar se esconde entera. Se cierra al
+regenerar. La colisión a pie son los cuerpos, con el
 triángulo de la esquina curva de Fomento.
 
 ### R13: ningún edificio sobre una manzana
@@ -130,14 +132,17 @@ los árboles genéricos que pisan cada solar. `npm run datos:al-dia` avisa por `
 
 ## Rendimiento
 
-479 triángulos más (Gobernación 62, Fomento 417). La medición de carga, cuadro y build está en
+479 triángulos más (Gobernación 62, Fomento 417): con `main` hasta #326, 656.498 antes de 1946 y 1.135.871 en
+total, dentro de los topes de 660.000 y 1.140.000. Workers del build: 194,4 kB, dentro del tope de 196. Ningún tope
+se toca. La medición de carga y de cuadro, hecha con la máquina muy cargada, está en
 [`mediciones/civiles-260`](mediciones/civiles-260/README.md).
 
 ## Capturas
 
 `docs/capturas/civiles-260/civiles-<antes|despues>-<año>-<gobernacion|fomento>-<arriba|costado>.webp`: `main`
-(`3bfcdb9`) y esta rama, misma cámara, en las seis épocas, con los datos completos
-(`node tests/e2e/capturas-civiles-1935.mjs`). Del Banco no hay capturas: en el mapa solo cambia su marca.
+(`2a40559`) y esta rama, misma cámara, en las seis épocas, con los datos completos y con la GPU
+(`CIVILES_GPU=1 node tests/e2e/capturas-civiles-1935.mjs`). De 1772 a 1911 las de antes y las de después difieren
+en un píxel como mucho. Del Banco no hay capturas: en el mapa solo cambia su marca.
 
 ## Pendiente
 
