@@ -69,10 +69,9 @@ export const FONDO_CIENCIAS_PX = Object.freeze({
 })
 const CUERPOS_CIENCIAS_PX = [...TRAMOS_FRENTE_PX, FONDO_CIENCIAS_PX.medio, FONDO_CIENCIAS_PX.fondo]
 export const ALTO_CIENCIAS_M = 11 // estimado: «dos plantas» según la guía CCS; sin medida publicada
-// lo que el hito reserva: el frente (de punta a punta, con la cuerda que cierra su lado cóncavo, que es plaza) y los
-// dos cuerpos de atrás, sin holgura: al oeste hay un quiosco suelto de 23 m² que no es del museo
-const FRENTE_ENTERO_PX = [TRAMOS_FRENTE_PX[0][0], ...TRAMOS_FRENTE_PX.map((t) => t[1]), TRAMOS_FRENTE_PX.at(-1)[2], TRAMOS_FRENTE_PX.at(-1)[3]]
-const recintoCiencias = [FRENTE_ENTERO_PX, FONDO_CIENCIAS_PX.medio, FONDO_CIENCIAS_PX.fondo]
+// lo que el hito reserva: cada tramo del frente y los dos cuerpos de atrás, sin holgura. No se cierra el lado cóncavo
+// con una cuerda (esa franja es plaza) y al oeste hay un quiosco suelto de 23 m² que no es del museo
+const recintoCiencias = CUERPOS_CIENCIAS_PX
 
 export const museoCiencias = Object.freeze({
   // Nace en 1946. El plano de 1936 ya dibuja este contorno, rayado, con el rótulo «Museo de Arqueología»; pero la

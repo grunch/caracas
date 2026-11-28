@@ -95,7 +95,7 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
 |---|---|---|---:|---:|---:|---|---|
 | 1772 a 1911 | — | | | | | sin cruces | |
 | 1936, 1946 | Bellas Artes | `M5-4653-A0` | 2.353 | 77,2 % | 89,7 % | grande | **retirar** |
-| 1946 | Ciencias | `M5-4807-A0` | 969 | 95,2 % | 96,3 % | grande | **retirar** |
+| 1946 | Ciencias | `M5-4807-A0` | 969 | 95,2 % | 95,2 % | grande | **retirar** |
 | 1946 | Ciencias | `M5-4817-A0` | 236 | 90,1 % | 90,1 % | grande | **retirar** |
 
 - Las tres son **las manzanas del propio museo**: el generador las sacó del mismo rayado (cada una es el
@@ -104,6 +104,9 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
   a `M5-4866-A0`, un quiosco suelto de 23 m² al oeste del Museo de Ciencias, y la regla lo retiraba. **Se
   corrigió antes de seguir**: la reserva es ahora el contorno mismo, sin holgura, y el quiosco queda fuera (hay
   un test). `M5-4916-A0`, otro edificio suelto de 52 m², tampoco se toca.
+- La reserva de Ciencias son **los tramos del frente y los dos cuerpos**, nada más: una versión intermedia cerraba el
+  lado cóncavo del frente con una cuerda y dejaba reservada una franja de plaza de hasta 10 m (lo marcó la
+  revisión); se quitó, con un test en esa franja.
 - El ala oeste de Bellas Artes sobresale unos 5 m del rectángulo de `M5-4653-A0`: el plano y el modelo no
   discrepan (la manzana es una caja alrededor del mismo dibujo); como la manzana se retira entera, no hay
   límite que el edificio pueda pasar.

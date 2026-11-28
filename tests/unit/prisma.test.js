@@ -65,6 +65,16 @@ describe('prismas: plantas convexas levantadas a una altura, con techo plano', (
     expect(() => prismas(p, { poligonos: [CUADRO], alto: 0 })).toThrow(/alto/)
   })
 
+  test('rechaza un polígono cóncavo o sin área: el techo en abanico solo vale para convexos', () => {
+    const p = crearLienzo().hito({ origen: { x: 0, z: 0 } })
+    const ele = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]]
+    expect(() => prismas(p, { poligonos: [ele], alto: 3 })).toThrow(/convexos/)
+    expect(() => prismas(p, { poligonos: [[...ele].reverse()], alto: 3 })).toThrow(/convexos/)
+    expect(() => prismas(p, { poligonos: [[[0, 0], [5, 0], [10, 0]]], alto: 3 })).toThrow(/convexos/)
+    // un vértice alineado en un lado no lo vuelve cóncavo
+    expect(() => prismas(p, { poligonos: [[[0, 0], [5, 0], [10, 0], [10, 6], [0, 6]]], alto: 3 })).not.toThrow()
+  })
+
   test('está registrado como tipo de parte', () => {
     const d = dibujar((p) => parteDe('prismas')(p, { poligonos: [CUADRO], alto: 3 }))
     expect(d.triangulos).toBe(10)

@@ -148,6 +148,24 @@ describe('Museo de Ciencias', () => {
     for (const punto of Object.values(RAYADO_CIENCIAS_PX)) expect(reservadoEn(museoCiencias, punto, 6)).toBe(true)
   })
 
+  test('la reserva es la planta: no toma la franja de plaza que queda entre el frente curvo y su cuerda', () => {
+    // Arrange: la cuerda que une las dos puntas del arco de adentro pasa a radio · cos(medio ángulo) del centro
+    const { radioInterior, desdeGrados, hastaGrados } = FRENTE_CIENCIAS
+    const [medioAngulo, eje] = [((hastaGrados - desdeGrados) / 2) * (Math.PI / 180), ((hastaGrados + desdeGrados) / 2) * (Math.PI / 180)]
+    const cuerda = radioInterior * Math.cos(medioAngulo)
+    const sobreElEje = (radio) => [PLAZA_PX[0] + radio * Math.cos(eje), PLAZA_PX[1] + radio * Math.sin(eje)]
+
+    // Assert: entre la cuerda y el arco de adentro (hasta unos 10 m de ancho) no hay reserva ni colisión
+    expect(radioInterior - cuerda).toBeGreaterThan(15) // en píxeles: la franja existe y mide más de 7 m
+    for (const radio of [cuerda + 2, (cuerda + radioInterior) / 2, radioInterior - 2]) {
+      expect(reservadoEn(museoCiencias, sobreElEje(radio), 6), `radio ${radio}`).toBe(false)
+      expect(chocaEn('museo-ciencias', sobreElEje(radio), 6)).toBe(false)
+    }
+    // y apenas pasado el arco de adentro, sí
+    expect(reservadoEn(museoCiencias, sobreElEje(radioInterior + 2), 6)).toBe(true)
+    expect(zonasDeSupresion([museoCiencias]).map((z) => z.poligono)).toEqual(museoCiencias.planta)
+  })
+
   test('los dos cuerpos de atrás van detrás del frente, sin pisarlo más de 3 m', () => {
     const { radioExterior } = FRENTE_CIENCIAS
     for (const cuerpo of Object.values(FONDO_CIENCIAS_PX)) {
