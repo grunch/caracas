@@ -387,6 +387,13 @@ export const FICHAS = Object.freeze({
     dudas: 'No se deduce el estado exacto de la obra en cada mes de 1936 a partir del plano anual. La marca distingue la sede física de la inauguración del museo.',
   },
 
+  maternidad: {
+    textos: [
+      [6, 'La Maternidad Concepción Palacios, sobre la avenida San Martín. Según el registro de Docomomo Venezuela, el proyecto del ingeniero Willy Ossott ganó el concurso el 16 de julio de 1936, la obra empezó en noviembre de ese año y se inauguró el 17 de diciembre de 1938, con el nombre de «Casa de Maternidad Modelo». El plano de 1936 ya raya ahí una «Casa de Maternidad», de otra forma: era el proyecto, y por eso el mapa no la muestra en esa época. Lo que ves es el cuerpo principal como lo dibuja el plano de 1946, con su patio, levantado a los tres niveles que le da Docomomo con una altura estimada. El escalonado hacia el eje central, la marquesina y los corredores de columnas no se dibujan; tampoco el ala de pabellones que el plano trae al suroeste, de la que ninguna fuente dice qué era.'],
+    ],
+    dudas: 'Ninguna altura está publicada: los 12 m son tres niveles de 4 m estimados (±3 m). El plano de 1946 no rotula el edificio. El bloque de diez pisos de los años cincuenta es posterior y no está. La autoría de Ossott sale de Docomomo, sin cotejar con otra fuente.',
+  },
+
   // --- el este ---
   candelaria: {
     textos: [

@@ -201,6 +201,7 @@ export const MARCAS = Object.freeze([
     nota: 'La urbanización impulsada desde 1939, dibujada en el plano de 1946.',
     fuente: 'Plano DCN basado en fotografías aéreas de 1946, rótulo «San Bernardino»; Fundación Arquitectura y Ciudad: https://fundaayc.com/2016/11/04/1939-constitucion-de-la-empresa-que-construira-san-bernardino/',
     dudas: 'Marca de sector, no de un edificio. La hacienda anterior no se confunde con la urbanización. No se atribuye la misma fecha a todas sus casas.' },
+  { id: 'maternidad', hito: 'maternidad', nombre: 'Maternidad Concepción Palacios', nace: 6, nivel: 3, alto: 14, nota: 'Inaugurada en 1938, sobre la avenida San Martín.', fuente: 'plano DCN de 1946 (edificio con patio, sin rótulo); plano DCN de 1936 (rótulo «Casa de Maternidad» sobre un contorno rayado anterior a la obra); Valeria Ragonne, registro Docomomo Venezuela (2011): https://docomomovenezuela.blogspot.com/2011/06/docomomo-iscregisters_2334.html', dudas: 'El plano de 1946 no la rotula: se identifica por el lugar (el solar del hospital actual en OpenStreetMap) y por el rótulo del plano de 1936. Alturas sin fuente; el ala de pabellones del suroeste no se modela (docs/maternidad-integracion.md).' },
   { id: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2, fuente: `${P36} («Parque Los Caobos»)` },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
