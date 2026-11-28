@@ -181,14 +181,23 @@ export const FICHAS = Object.freeze({
   },
   carmelitas: {
     textos: [
-      [1, 'El convento de las Carmelitas, que dio nombre a la esquina.'],
-      [2, 'La leyenda del plano de 1843 nombra el «Convento de Carmelitas» (H).'],
-      [3, 'En la esquina de Carmelitas el plano de 1889 pone el Ministerio de Hacienda (18), y el de 1936 lo mantiene.'],
+      [1, 'El convento de las carmelitas descalzas, que dio nombre a la esquina. Lo fundó Josefa Melchora de Ponte y Aguirre; las monjas lo ocuparon en 1736, todavía en obra, según la Fundación CIEV (sin autor ni fuentes citadas). El dibujo sigue los planos de 1736 del Archivo General de Indias, que publica redibujados la Fundación CIEV: la iglesia de una nave sobre la calle del sur, con dos puertas y el coro en la esquina; detrás, el claustro, las celdas en el piso alto, el claustro de los lavaderos, los corrales y la huerta. La lámina no trae escala: el tamaño puede errar un 10 %. Ninguna altura está medida.'],
+      [2, 'La leyenda del plano de 1843 nombra el «Convento de Carmelitas» (H) y deja en blanco, sobre la calle del sur, un recuadro del largo de la nave. Según la Fundación CIEV, el terremoto de 1812 dejó el monasterio en ruinas y las monjas volvieron cuando terminaron las reparaciones; no se halló cuándo ni cómo quedó: va dibujado igual que en 1772.'],
+      [3, 'Guzmán Blanco decretó la exclaustración en mayo de 1874 y, según la Fundación CIEV, tres años después el edificio pasó a ser sede del Ministerio de Hacienda; Wikipedia dice que el convento fue «destruido». El plano de 1889 numera aquí el «Mº de Hacienda» (18). De lo que quedaba en pie no se halló descripción: no se dibuja, y lo que se ve son casas genéricas.'],
+      [4, 'En 1907 Alejandro Chataing levantó el palacio del Ministerio de Hacienda «sobre los muros del antiguo edificio», según Leszek Zawisza (Diccionario de Historia de Venezuela); el plano de 1911 lo numera 6. No se halló ninguna fuente escrita de sus pisos ni de su fachada: no se dibuja, y lo que se ve son casas genéricas.'],
+      [5, 'El plano de 1936 rotula «Minist. de Hacienda» un recuadro de unos 70 m de lado con dos patios; el de 1946 repite el contorno, sin rótulo. Según la Fundación Arquitectura y Ciudad, el edificio alojó después al Banco Central y fue demolido en 1953. Sigue sin fuente escrita de su volumen: no se dibuja.'],
     ],
-    dudas: `El convento, en 1772, es un dato general: ${SIN_LEYENDA}. La leyenda del plano de 1843 ya lo nombra.`,
+    hoy: 'la sede del Banco Central de Venezuela; del convento solo queda el nombre de la esquina.',
+    dudas: `La lámina del convento no trae escala: se ajustó entre el recuadro del plano de 1889 y el lindero de Altagracia en el de 1936, que no coinciden, y no se cotejó con el original del Archivo General de Indias. Su rosa de los vientos contradice su propio texto; el dibujo sigue el texto y los planos de 1772 y 1843, que ponen la iglesia sobre la calle del sur. Las fechas no coinciden entre fuentes: las monjas llegaron en 1731 (Fundación CIEV) o en 1732 (Wikipedia); el convento fue transformado (CIEV), «destruido» en 1874 (Wikipedia) o demolido en 1907 (CIEV), mientras Zawisza dice que el palacio de 1907 se hizo sobre sus muros y la Fundación Arquitectura y Ciudad habla de una remodelación. En 1772, ${SIN_LEYENDA}.`,
   },
   correos: {
-    textos: [[5, 'El plano de 1936 rotula aquí la «Ofic. Principal de Correos», en la esquina de Carmelitas. En 1889 el correo estaba al norte de la plaza (número 10 del plano de ese año).']],
+    textos: [
+      [3, 'En el ángulo suroeste de la esquina de Carmelitas, el plano de 1889 numera 17 la «Comandancia de armas»; el correo estaba entonces al norte de la plaza (10). Según la Fundación Arquitectura y Ciudad, era una casa colonial de 1781; la Guía de arquitectura y paisaje de Caracas la llama la casa del conde Martín de Tovar. De esa casa no se halló planta ni descripción: no se dibuja, y lo que se ve son casas genéricas.'],
+      [4, 'El plano de 1911 pone aquí el Ministerio de Guerra y Marina (7) y la Dirección General de Correos, en la esquina Principal (14). La casa sigue sin fuente de su forma: no se dibuja.'],
+      [5, 'En 1932 Luis Eduardo Chataing reformó la casa por encargo de Juan Vicente Gómez. Según la Guía de arquitectura y paisaje de Caracas (González Viso, Peña y Vegas), quedó un edificio de concreto armado de tres pisos, con un patio central de 260 m² cubierto con vidrio y metal y el acceso en la esquina, bajo un frontispicio más alto rematado por un frontón de volutas; conservó muros y las fachadas este y norte. El plano de 1936 lo rotula «Ofic. Principal de Correos» y dibuja la esquina en ochava; el de 1946 repite el recuadro. Ninguna altura está medida.'],
+    ],
+    hoy: 'el edificio de Correos de Carmelitas, Monumento Histórico Nacional desde 1984, frente al Banco Central.',
+    dudas: 'La planta es el rectángulo medio del recuadro del plano de 1936; el patio va al centro porque solo se conoce su área. La Guía pone la casa en el ángulo «sureste» de la esquina y el plano, en el suroeste: va donde el plano. La fecha de 1781 la da la Fundación Arquitectura y Ciudad sin citar fuente, y Wikipedia, sin cita, dice que la reforma añadió el tercer piso y llama «neogótica» la fachada que la Guía describe con un frontón neobarroco. Cuándo pasó a Correos no se halló: en 1911 era ministerio y en 1936 ya era correo.',
   },
   'teatro-caracas': {
     textos: [[3, 'El plano de 1889 lo numera 35, en la esquina de Veroes. El de 1936 ya no lo rotula.']],

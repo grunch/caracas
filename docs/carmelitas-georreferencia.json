@@ -1,0 +1,52 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio), contrastado con los planos calzados de 1772, 1843, 1889, 1911 y 1946 (public/plano/<año>) y con las leyendas de los originales de 1889 y 1911; planos de 1736 del convento (Archivo General de Indias), en el redibujo de la Fundación CIEV",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel",
+  "certeza": "lectura a ojo sobre ampliaciones con rejilla de 10 px; el trazo de 1936 mide 1 a 2 px. Los planos de 1772 (18,7 m RMS) y 1843 (12,4 m RMS) solo sirven para el orden de las cosas, no para medir.",
+  "correos": {
+    "manzana_del_mapa": { "id": "U1772-0199", "limite_px": [[8620, 6659], [8368, 6612], [8422, 6368], [8672, 6414]], "nota": "la misma en los informes de retiro de las seis épocas" },
+    "recuadro_rayado_1936_px": {
+      "rotulo": "OFIC. PRINCIPAL DE CORREOS",
+      "esquinas": { "noroeste": [8604, 6402], "noreste_antes_de_la_ochava": [8660, 6410], "noreste_despues_de_la_ochava": [8666, 6420], "sureste": [8654, 6487], "suroeste": [8591, 6473] },
+      "lados_m": { "norte": 28.3, "ochava": 5.8, "este": 34.0, "sur": 32.3, "oeste": 36.1 }
+    },
+    "recuadro_1946_px": { "rotulo": "1 (sin leyenda transcrita)", "esquinas": [[8600, 6410], [8662, 6420], [8648, 6487], [8586, 6472]], "nota": "esquina noreste redondeada; coincide con el de 1936 a 2–4 m" },
+    "modelo": { "ancho_m": 31, "fondo_m": 37.5, "ochava_m": 4.1, "origen_del_hito_px": [8638.4, 6408.8], "eje": [0.9835, 0.181], "nota": "rectángulo medio, medido desde la esquina noreste de la manzana del mapa con 0,5 m de borde al norte y 1,5 m al este (el lado este de la manzana no es perpendicular al norte)" },
+    "otros_planos": {
+      "1889": "17 «Comandancia de armas»: recuadro rosado en el mismo ángulo, unos 45 × 45 m",
+      "1911": "7 «Ministerio de Guerra y Marina — N. 4 y O. 1, esquina Carmelitas»: recuadro rojo de unos 50 × 40 m",
+      "1843": "sin letra en la leyenda",
+      "1772": "cuadra entera en rojo"
+    }
+  },
+  "convento": {
+    "manzana_del_mapa": { "id": "U1772-0067", "limite_px": [[8933, 6449], [8691, 6402], [8738, 6149], [8985, 6196]], "nota": "la misma en los informes de retiro de las seis épocas; la comparte con el hito de Altagracia" },
+    "plano_1736": {
+      "titulo": "Planos altos y bajos del convento de religiosas carmelitas descalzas, construido en la ciudad de Caracas de la provincia de Venezuela con orden y disposición de José Félix Valverde, obispo de esa diócesis con permiso de su majestad, 1736",
+      "procedencia": "«Tomado de: Archivo General de Indias, Sevilla (actualizado por Fundación CIEV)»",
+      "imagen": "https://cdn.hashnode.com/res/hashnode/image/upload/v1676916724208/1d6a885b-1e5e-4971-bdb7-840e649a7e28.jpeg (4169 × 3008 px), en https://fundacionciev.com/convento-carmelitas-descalzas-caracas",
+      "licencia": "no declarada para el redibujo: solo se consultó, no se incorpora al repo",
+      "escala": { "adoptada_m_por_px": 0.04, "si_el_ancho_es_el_del_recuadro_18_de_1889": 0.043, "si_el_fondo_llega_al_lindero_de_Altagracia_de_1936": 0.035, "nota": "la lámina no trae escala gráfica" },
+      "lecturas_px_de_la_imagen": {
+        "cercado": { "x": [275, 1690], "y": [615, 2495] },
+        "iglesia": { "x": [275, 1400], "y": [2280, 2495], "reja_del_coro_x": 520, "fin_de_la_capilla_mayor_x": 1270, "puertas_x": [626, 838] },
+        "claustro_procesional": { "corredores_x": [450, 940], "corredores_y": [1790, 2280], "patio_x": [530, 860], "patio_y": [1880, 2190] },
+        "ala_oeste_x": [275, 450],
+        "ala_este_x": [940, 1090],
+        "casa_del_capellan": { "x": [1320, 1460], "y": [1700, 2280] },
+        "cuerpo_de_celdas": { "y": [1620, 1790], "alas_hasta_y": 1150, "ala_central_x": [600, 900] },
+        "claustro_de_los_lavaderos_x_hasta": 1200,
+        "huerta_desde_y": 1680
+      },
+      "contradiccion": "la lámina rotula «Av. Urdaneta» a la izquierda y su rosa pone el norte a la derecha; el texto de la misma página pone las puertas de la iglesia sobre la calle del sur y la portería sobre la Norte 4, lo que equivale a leer la lámina con el norte arriba. Se siguió el texto, que coincide con los planos de 1772 y 1843."
+    },
+    "planos": {
+      "1772": "símbolo de iglesia en un recuadro blanco sobre el frente sur, entre (8775, 6375) y (8838, 6425): signo convencional, no planta",
+      "1843": "letra H dentro de la cuadra; recuadro blanco sobre el frente sur, de (8715, 6400) a (8772, 6420): unos 28 × 8 m, a unos 10 m de la esquina",
+      "1889": "18 «Mº de Hacienda»: recuadro rosado con esquinas (8700, 6398), (8725, 6275), (8845, 6300) y (8825, 6415), unos 62 × 62 m",
+      "1911": "6 «Ministerio de Hacienda — Norte 4, esquina Carmelitas»: recuadro rojo de unos 57 × 60 m",
+      "1936": "recuadro rayado «MINIST. DE HACIENDA» de unos 70 × 70 m, de (8700, 6270) a (8840, 6410), con dos patios en (8735, 6360) y (8800, 6372); el lindero con la iglesia de Altagracia, hacia y = 6268",
+      "1946": "el mismo contorno, sin rótulo"
+    },
+    "modelo": { "origen_carmelitas_px": [8732.2, 6371.5], "origen_carmelitas_celdas_px": [8726.4, 6298.2], "eje": [0.9817, 0.1907], "nota": "medido desde la esquina suroeste de la manzana del mapa, con 0,5 m de borde; el frente sur de esa manzana queda de 2 a 5 m al sur del que dibuja el plano de 1936" }
+  }
+}
