@@ -110,6 +110,17 @@ describe('volumen y reserva', () => {
     expect(Math.max(...verticesEn('hotel-avila', 6))).toBeCloseTo(ALTO_HOTEL_AVILA_M, 0)
   })
 
+  test('los prismas caen donde dice la planta: el eje no gira dos veces', () => {
+    const { desde, hasta } = datos.rangos.find((r) => r.id === 'hotel-avila')
+    const construidos = []
+    for (let i = desde; i < hasta; i++) construidos.push([datos.posiciones[i * 3], datos.posiciones[i * 3 + 2]])
+    for (const [px, py] of hotelAvila.planta.flat()) {
+      const { x, z } = coords.aMundo(px, py)
+      const cerca = Math.min(...construidos.map(([cx, cz]) => Math.hypot(cx - x, cz - z)))
+      expect(cerca, `esquina ${px},${py}`).toBeLessThan(0.1)
+    }
+  })
+
   test('reserva su huella y nada más: ni la Quinta de Anauco ni el acceso', () => {
     expect(hotelAvila.suprime).toEqual(PIEZAS_HOTEL_AVILA_PX)
     expect(hotelAvila.sinArboles).toEqual(hotelAvila.suprime)
