@@ -28,6 +28,7 @@ import { civiles1935 } from './civiles-1935.js'
 import { calvario } from './calvario.js'
 import { museos } from './museos.js'
 import { maternidadConcepcionPalacios } from './maternidad.js'
+import { hipodromo } from './hipodromo.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -46,6 +47,7 @@ export const HITOS = Object.freeze([
   ...calvario, // #251: la capilla de Lourdes desde 1889 y el Arco de la Federación desde 1911
   ...museos, // #261: Bellas Artes desde 1936 y el Museo de Ciencias desde 1946
   maternidadConcepcionPalacios, // #263: el cuerpo original de 1938, en 1946
+  hipodromo, // #266: la pista del hipódromo de El Paraíso, por plano, desde 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
