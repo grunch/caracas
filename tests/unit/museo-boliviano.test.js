@@ -73,7 +73,12 @@ describe('el Museo Boliviano se marca, pero no se modela (#367)', () => {
     expect(texto(5)).toMatch(/PALACIO DE LA GOBERNACION|Gobernación/)
     expect(texto(6)).toMatch(/Prefectura/)
     expect(ficha.dudas).toMatch(/1899/)
-    expect(ficha.dudas).toMatch(/sin verificar|no se pudo verificar/)
+    // la mudanza del museo en 1936 la nombra el issue, no una fuente: ni el hecho ni la fecha se dan por ciertos
+    expect(ficha.dudas).toMatch(/no se halló fuente/)
+    expect(ficha.dudas).toMatch(/ni el hecho ni la fecha/)
+    expect(marca().dudas).toMatch(/no se halló fuente/)
+    const texto1936 = ficha.textos.find(([desde]) => desde === 5)[1]
+    expect(texto1936).toMatch(/ninguna fuente leída la documenta/)
     expect(ficha.hoy).toMatch(/conserva/)
   })
 })
