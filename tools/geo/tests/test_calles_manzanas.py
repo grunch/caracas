@@ -152,3 +152,20 @@ def test_una_tira_mas_angosta_que_el_error_del_calce_no_es_una_parte(ancho_px, p
     ms = [manzana('A', 0, 0, 200+8+ancho_px, 200)]
     r = partir(ms, [calle(200, -10, 8, 220)])
     assert bool(r['manzanas']) is parte
+
+
+# --- hilo de Codex en #423 ---
+
+def test_la_franja_en_anillo_conserva_su_hueco_y_no_mata_las_casas_de_la_manzana_de_adentro():
+    # Arrange: un circuito de calles dentro de una cuadra grande deja una manzana adentro y otra alrededor
+    ms = [manzana('A', 0, 0, 400, 400)]
+    anillo = calle(100, 100, 200, 200, huecos=[cuadro(108, 108, 184, 184)])
+    # Act
+    r = partir(ms, [anillo])
+    # Assert: dos partes, y la franja guarda como hueco la manzana de adentro
+    assert {m['id'] for m in r['manzanas']} == {'A', 'A-R1'}
+    [franja] = r['aperturas']
+    assert abs(franja['areaM2'] - (200*200 - 184*184)*METRO*METRO) < 1e-6
+    assert len(franja['huecos']) == 1
+    adentro, sobre_la_calle = cuadro(180, 180, 40, 20), cuadro(96, 180, 40, 20)
+    assert casas_sobre_franjas([[1, adentro], [2, sobre_la_calle]], r['aperturas']) == [2]

@@ -40,7 +40,7 @@ def _es_parte(p, metro):
 
 def partir_por_calles(manzanas, calzada, metro, salvo=()):
     """{manzanas: las que se parten (la parte mayor con su id y las demás con `recortadaDe`),
-    aperturas: [{manzana, poligono, areaM2}]}. `calzada`: [{poligono, huecos}] en px. `salvo`: ids de las manzanas
+    aperturas: [{manzana, poligono, huecos, areaM2}]}. `calzada`: [{poligono, huecos}] en px. `salvo`: ids de las manzanas
     que no se parten (las que levantó el propio plano de 1936: sus casas son el dato)."""
     m2 = metro*metro
     nucleo = unary_union([_poligono(c) for c in calzada])
@@ -60,7 +60,8 @@ def partir_por_calles(manzanas, calzada, metro, salvo=()):
             continue  # la calle no la cruza: el roce del borde es ruido del calce
         for f in _partes(contorno.intersection(nucleo))+[p for p in trozos if not _es_parte(p, metro)]:
             if f.area > 0:
-                aperturas.append({'manzana': m['id'], 'poligono': _anillo(f), 'areaM2': f.area*m2})
+                # con sus huecos: lo que un circuito de calles encierra dentro de la cuadra no es franja
+                aperturas.append({'manzana': m['id'], 'poligono': _anillo(f), 'huecos': [[list(v) for v in h.coords[:-1]] for h in f.interiors], 'areaM2': f.area*m2})
         salida.append(_con_contorno(deepcopy(m), quedan[0], m2))
         for q in quedan[1:]:
             nuevo = id_libre(m['id'], usados)
@@ -71,8 +72,8 @@ def partir_por_calles(manzanas, calzada, metro, salvo=()):
 
 def casas_sobre_franjas(huellas, franjas, roce=ROCE):
     """Los índices de las casas con `roce` o más de su huella sobre las franjas. `huellas`: [[índice, anillo]];
-    `franjas`: anillos (los `poligono` de las aperturas)."""
-    abierto = unary_union([Polygon(f).buffer(0) for f in franjas])
+    `franjas`: las aperturas ({poligono, huecos}) o anillos sueltos."""
+    abierto = unary_union([_poligono(f) for f in franjas])
     if abierto.is_empty:
         return []
     salida = []
@@ -86,5 +87,5 @@ def casas_sobre_franjas(huellas, franjas, roce=ROCE):
 if __name__ == '__main__':
     entrada = json.load(sys.stdin)
     resultado = partir_por_calles(entrada['manzanas'], entrada['calzada'], entrada['metro'], entrada.get('salvo', ()))
-    resultado['casas'] = casas_sobre_franjas(entrada.get('huellas', ()), [a['poligono'] for a in resultado['aperturas']])
+    resultado['casas'] = casas_sobre_franjas(entrada.get('huellas', ()), resultado['aperturas'])
     json.dump(resultado, sys.stdout, separators=(',', ':'))

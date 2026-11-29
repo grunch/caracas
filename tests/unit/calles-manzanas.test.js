@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest'
-import {partirPorCalles,franjasComoRecortes,resumenDePartidas,esDelPlano,huellasHeredadas,CALLE_1936,EPOCA_DEL_PLANO} from '../../tools/calles-manzanas.mjs'
+import {partirPorCalles,franjasComoRecortes,zonasDeFranjas,resumenDePartidas,esDelPlano,huellasHeredadas,CALLE_1936,EPOCA_DEL_PLANO} from '../../tools/calles-manzanas.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 
 const cuadro=(x,y,l=100)=>[[x,y],[x+l,y],[x+l,y+l],[x,y+l]]
@@ -28,6 +28,11 @@ describe('en 1936 y 1946 ninguna manzana heredada pisa una calle del plano de 19
  it('las franjas toman la forma de los recortes, con la calle como quien abre',()=>{
   const franjas=[{manzana:'U1772-0051',poligono:cuadro(0,0),areaM2:722}]
   expect(franjasComoRecortes(franjas)).toEqual([{manzana:'U1772-0051',hito:CALLE_1936,poligono:cuadro(0,0),areaM2:722}])
+ })
+
+ it('las zonas sin árboles de las franjas conservan sus huecos',()=>{
+  const franjas=[{manzana:'A',poligono:cuadro(0,0),huecos:[cuadro(10,10,80)],areaM2:900},{manzana:'B',poligono:cuadro(200,0),areaM2:2500}]
+  expect(zonasDeFranjas(franjas)).toEqual([{id:'A',hito:CALLE_1936,poligono:cuadro(0,0),huecos:[cuadro(10,10,80)]},{id:'B',hito:CALLE_1936,poligono:cuadro(200,0),huecos:[]}])
  })
 
  it('el resumen agrupa las partes nuevas por la manzana de la que salen',()=>{

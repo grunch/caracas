@@ -15,6 +15,9 @@ export const esDelPlano=m=>{const e=/^M(\d)-/.exec(m.recortadaDe??m.id);return !
 /** Las franjas con la forma de los recortes que aplicarAjustes y casaEnZonas esperan. */
 export const franjasComoRecortes=aperturas=>aperturas.map(a=>({manzana:a.manzana,hito:CALLE_1936,poligono:a.poligono,areaM2:a.areaM2}))
 
+/** Las franjas como zonas sin árboles, con sus huecos: lo que un circuito de calles encierra no es franja. */
+export const zonasDeFranjas=aperturas=>aperturas.map(a=>({id:a.manzana,hito:CALLE_1936,poligono:a.poligono,huecos:a.huecos??[]}))
+
 /** { manzana: [partes nuevas] } de las manzanas partidas, para el resumen del paso. */
 export const resumenDePartidas=manzanas=>Object.fromEntries(Object.entries(Object.groupBy(manzanas.filter(m=>m.recortadaDe),m=>m.recortadaDe)).map(([id,partes])=>[id,partes.map(p=>p.id)]))
 
@@ -43,6 +46,6 @@ export function partirPorCalles(manzanas,calzada,metro,epoca,{huellas=[]}={}){
  const r=spawnSync(PY,[SCRIPT],{input:JSON.stringify({manzanas:paraMedir(manzanas),calzada,metro,salvo:manzanas.filter(esDelPlano).map(m=>m.id),huellas}),encoding:'utf8',maxBuffer:256*1024*1024})
  if(r.error||r.status!==0)throw new Error(r.error?.message??r.stderr)
  const a=JSON.parse(r.stdout)
- const {manzanas:salida,zonas}=aplicarAjustes(manzanas,{manzanas:a.manzanas,recortes:franjasComoRecortes(a.aperturas),solares:[],ocupados:[]})
- return {manzanas:salida,zonas,aperturas:a.aperturas,partidas:resumenDePartidas(a.manzanas),casas:new Set(a.casas)}
+ const {manzanas:salida}=aplicarAjustes(manzanas,{manzanas:a.manzanas,recortes:franjasComoRecortes(a.aperturas),solares:[],ocupados:[]})
+ return {manzanas:salida,zonas:zonasDeFranjas(a.aperturas),aperturas:a.aperturas,partidas:resumenDePartidas(a.manzanas),casas:new Set(a.casas)}
 }
