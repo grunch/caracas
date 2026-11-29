@@ -11,6 +11,7 @@ import {codificarArboles} from './arboles-lib.mjs'
 import {retirarPorHitos,devolverPorHitos} from './hitos-manzanas.mjs'
 import {sueloOcupadoParaAmpliar,resumenDeRetiradas,resumenDeDevueltas,resumenDeSolares,solaresQueActuan,zonasDeArbolado,zonasSinArboles} from './hitos-manzanas-lib.mjs'
 import {ajustarAlSolar,nucleosDeCalzada} from './solar-hitos.mjs'
+import {partirPorCalles,huellasHeredadas} from './calles-manzanas.mjs'
 
 const [añoTxt,anterior,salida]=process.argv.slice(2),año=Number(añoTxt)
 const años=[1772,1843,1889,1911,1936,1946],epoca=años.indexOf(año)+1,previo=años[epoca-2]
@@ -20,7 +21,12 @@ const [datos,heredado,meta,tramos]=await Promise.all([leer(`${anterior}/ciudad.j
 const calzada=nucleosDeCalzada(tramos.tramos,meta.metro)
 // Ningún hito sobre una manzana (specs/13, R13): la que un hito ocupa en esta época se retira entera, sea heredada o nueva.
 // Las heredadas se retiran antes de ampliar: lo que el plano de la época dibuje en su lugar se mide de nuevo.
-const heredadas=retirarPorHitos(heredado.manzanas,epoca,meta.metro)
+// En 1936 y 1946 las calles del plano de 1936 que cruzan una manzana heredada la parten (R13; mecanismo 3 de #245): la que una calle
+// cruza se parte por el núcleo de calzada antes de medirla, así cada parte se mide sola (la del Teatro Municipal queda
+// retirada por su hito). Los árboles heredados de la franja mueren acá, y las casas heredadas con un décimo o más de la
+// huella sobre ella también: no queda ninguna atravesada en la calle.
+const calles=partirPorCalles(heredado.manzanas,calzada,meta.metro,epoca,{huellas:huellasHeredadas(datos,epoca)})
+const heredadas=retirarPorHitos(calles.manzanas,epoca,meta.metro)
 // Las que un hito retiró en épocas anteriores: si sigue en pie, siguen retiradas y su suelo no vuelve a edificarse; si
 // ya ningún hito las retira, vuelven como manzanas, sin casas (nada dice qué se levantó en el solar).
 const {siguen:previas,vuelven:devueltas}=devolverPorHitos(heredado.retiradasPorHito??[],epoca,meta.metro)
@@ -46,17 +52,17 @@ for(const m of propias.quedan){
  m.semilla=`${año}-${m.id}`;m.casas=casasDeManzana(m,{metro:meta.metro})
 }
 const nuevas=espacial('recortar',{manzanas:propias.quedan,indexarHitos:epoca===6,obstaculosHitos:techosDeHitos(meta,epoca),metro:meta.metro})
-const {ciudad,informe}=integrarManzanasEpoca(datos,nuevas,epoca,{retiradas:[...heredadas.retiradas,...solar.zonas]})
+const {ciudad,informe}=integrarManzanasEpoca(datos,nuevas,epoca,{retiradas:[...heredadas.retiradas,...solar.zonas],calles:calles.casas})
 const completas=[...heredadas.quedan,...devueltasAjustadas,...informe.manzanas].map(m=>({...m,arboles:m.arboles.map(a=>({...a,nace:epoca,muere:epoca===6?0:epoca+1}))}))
 // Mantener también la vegetación de expansión de 1946 que queda fuera de los nuevos solares.
 const archivosArboles=[`${anterior}/arboles.bin`,...(epoca===6?['fuentes/derivados/1946/arboles-base.bin']:[])],arboles=[]
 for(const bytes of await Promise.all(archivosArboles.map(p=>readFile(p))))for(let o=0;o<bytes.length;o+=8){const v=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:v&7,muere:(v>>3)&7,silvestre:!!(v&64)})}
-const arbolado=arbolesParaManzanas(arboles,[],[...zonasDeArbolado(completas,retiradas),...zonasSinArboles(solar.zonas)],{epoca})
+const arbolado=arbolesParaManzanas(arboles,[],[...zonasDeArbolado(completas,retiradas),...zonasSinArboles([...solar.zonas,...calles.zonas])],{epoca})
 await mkdir(salida,{recursive:true})
 const guardar=(n,d)=>writeFile(`${salida}/${n}`,JSON.stringify(d))
 await guardar('ciudad.json',ciudad)
-await guardar(`manzanas-${año}-informe.json`,{...informe,manzanas:completas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,devueltosPorHito:solar.devueltos,cobertura:seleccion.cobertura,descartadasTrasRetiro:seleccion.descartadasTrasRetiro??[],propuestaVisual:true,retiroSolicitadoM:1})
+await guardar(`manzanas-${año}-informe.json`,{...informe,manzanas:completas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,devueltosPorHito:solar.devueltos,callesAbiertas:calles.aperturas,cobertura:seleccion.cobertura,descartadasTrasRetiro:seleccion.descartadasTrasRetiro??[],propuestaVisual:true,retiroSolicitadoM:1})
 await writeFile(`${salida}/arboles.bin`,codificarArboles(arbolado,meta.metro))
 if(epoca===6)await writeFile(`${salida}/arboles-1946.bin`,Buffer.alloc(0)) // incluidos una sola vez en arboles.bin
-const resumen={año,manzanas:completas.length,heredadas:heredadas.quedan.length,devueltas:devueltas.length,nuevas:nuevas.length,casasHeredadas:informe.casasHeredadas,casasNuevas:informe.casasNuevas,casasSustituidas:informe.casasSustituidas,casasRetiradasPorHito:informe.casasRetiradasPorHito,retiradasPorHito:resumenDeRetiradas(retiradas),devueltasPorHito:resumenDeDevueltas(devueltas),solaresDeHitos:resumenDeSolares(solar.solares)}
+const resumen={año,manzanas:completas.length,heredadas:heredadas.quedan.length,devueltas:devueltas.length,nuevas:nuevas.length,casasHeredadas:informe.casasHeredadas,casasNuevas:informe.casasNuevas,casasSustituidas:informe.casasSustituidas,casasRetiradasPorHito:informe.casasRetiradasPorHito,casasRetiradasPorCalle:informe.casasRetiradasPorCalle,retiradasPorHito:resumenDeRetiradas(retiradas),devueltasPorHito:resumenDeDevueltas(devueltas),solaresDeHitos:resumenDeSolares(solar.solares),partidasPorCalles:calles.partidas}
 await guardar('resumen.json',resumen);console.log(resumen)

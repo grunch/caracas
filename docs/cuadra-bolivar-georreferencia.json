@@ -1,0 +1,52 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio, fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1 y hoja2), plano de Razetti de 1911 (fuentes/derivados/1911/calzado.tif), plano DCN de 1946 (escaneo de 1950, fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif) y OpenStreetMap (way 230383776, ODbL)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "lectura a ojo sobre ampliaciones de 5 a 13 aumentos con rejilla de 5, 10 y 20 px. La línea de fachada y el borde trasero de lo edificado se leen en el mosaico de 1936 (±1 m el frente, ±2 m el fondo); los dos costados, en el plano de Razetti de 1911, que trae un error de calce de rms 6,7 m y p90 12 m sobre 1936. Ningún plano rotula la casa. No es mensura catastral.",
+  "edificio": {
+    "nombre": "Cuadra de Bolívar",
+    "esquinas_de_referencia_px": { "Bárcenas": [8394.5, 9146.0], "Las Piedras": [8635.1, 9188.3] },
+    "origen_px": [8454.5, 9204.4],
+    "eje": [0.98489, 0.17316],
+    "marco": "el origen es el centro del lote; a = metros por la calle de Bárcenas a Las Piedras (hacia el este, 9,97° al sur del este del mosaico); b = metros a la derecha del eje (el sur, hacia el fondo del lote)",
+    "lote_m": { "largo": 54, "ancho": 27, "area_m2": 1458 },
+    "esquinas_del_modelo_px": {
+      "noroeste": [8406.0, 9168.5],
+      "noreste": [8512.4, 9187.2],
+      "sureste": [8503.0, 9240.3],
+      "suroeste": [8396.6, 9221.6]
+    },
+    "leido_en_1936_px": {
+      "linea_de_fachada": [[8420, 9171], [8520, 9188.6]],
+      "borde_trasero_de_lo_edificado": [[8435, 9228], [8510, 9243]],
+      "patio": [[8450, 9195], [8480, 9205]],
+      "nota": "el blanco del patio sigue hacia el este más allá del lote: el plano no dibuja los linderos, solo lo edificado y los patios"
+    },
+    "leido_en_1911_px": {
+      "muro_medianero_oeste_x": 8406,
+      "muro_medianero_este_x": 8513,
+      "figura": "el plano dibuja el lote como figura propia (muros medianeros, frente sobre la calle y un borde trasero escalonado) rodeada del rayado en rombos de las huertas; la franja edificada que dibuja tiene unos 12 m de fondo y un patio chico de unos 10 × 11 m en el extremo oeste"
+    },
+    "crujias_en_el_marco_m": {
+      "calle": { "a": [-27, 27], "b": [-13.5, -8], "nota": "5,5 m de fondo: lo edificado entre la línea de fachada y el blanco del patio en 1936" },
+      "fondo": { "a": [-27, 27], "b": [6, 13.5], "nota": "7,5 m de fondo, ±2 m: el borde trasero se lee entre x 8435 y x 8510" }
+    },
+    "patio_en_el_marco_m": { "a": [-27, 27], "b": [-8, 6], "nota": "14 m; medianero, abierto a los dos lados, como describe la Guía de arquitectura" },
+    "osm_px": [[8537.6, 9172.1], [8530.7, 9214.5], [8526.9, 9237.0], [8405.0, 9217.2], [8415.7, 9152.3]],
+    "osm_nota": "way 230383776 «Casa Colonial de la Familia Bolívar» (addr:street «Avenida Oeste 18»), llevado al mosaico con tools/geo/geo1936.py (rms del calce WGS84↔1936: 5,09 m). Mide 61,7 × 32,5 m (2.032 m²) y su centro de área cae 9,7 m del centro del lote del modelo (7,4 m al este y 6,3 m al norte). Es la huella de hoy, posterior a la compra de 1963 de las construcciones vecinas hasta Bárcenas, y está trazada a mano sobre imágenes.",
+    "manzana_del_modelo": {
+      "id": "V1772-36772-0-0",
+      "area_m2": 4097,
+      "clase": "chico",
+      "decision": "conservar",
+      "nota": "el recinto del hito ocupa el 31,7 % de la manzana y el 89 % del recinto cae dentro de ella; los 160 m² restantes caen al sur, sobre el patio que la manzana del generador ya excluye. No se retira ninguna manzana en ninguna época."
+    }
+  },
+  "otros_planos": {
+    "1772": "el plano de 1772 no llega a este sector del suroeste y, según el Diccionario de Historia de Venezuela, la casa campestre es posterior a 1786: no se dibuja",
+    "1843": "el plano de Jesurún no dibuja el interior de las manzanas",
+    "1889": "el plano de Mestre no traza esta casa",
+    "1911": "figura propia entre huertas (de aquí salen los costados)",
+    "1936": "lo edificado del lote y el blanco del patio, sin rótulo (de aquí sale el reparto)",
+    "1946": "el escaneo de 1950 (0,64 m/px) dibuja solo el contorno de la manzana: ni rayado ni rótulo en este lote"
+  }
+}
