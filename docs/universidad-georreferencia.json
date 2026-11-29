@@ -1,0 +1,40 @@
+{
+  "fuente": "Planos calzados sobre el mosaico de 1936 (fuentes/derivados/<año>/calzado.tif): Mestre 1889 (calce de 7,6 m RMS), Razetti 1911 (6,7 m); mosaico DCN de 1936; plano DCN de 1946 (2,1 m, leído del nivel grande.webp); y la planta del Palacio de las Academias que publica la guía de arquitectura de Caracas (https://guiaccs.com/obras/palacio-de-las-academias/, con escala gráfica), consultada y no incorporada. Complementa docs/convento-san-francisco-georreferencia.json (#323), que trae la lectura de 1772, 1843 y del levantamiento de hoy.",
+  "sistema": "marco del hito universidad: origen en el píxel (8645, 7192) del mosaico de 1936 (0,5 m por píxel), el medio del frente norte; a = metros al este a lo largo del eje del damero (0,9861, 0,1659); b = metros al sur",
+  "certeza": "alta para los bordes de la cuadra y los patios de 1936 y 1946 (calces de 2 a 7 m); baja para el interior fuera de la columna de claustros: Mestre queda corrido de 10 a 15 m al oeste en esta cuadra y Razetti solo pinta de rojo los edificios públicos",
+  "universidad": {
+    "recinto_m": { "a": [-58, 50], "b": [0, 105], "nota": "la cuadra de calle a calle: el frente de 1936 (a = -58 a 50) y la calle de Pajaritos al sur (b ≈ 105)" },
+    "fachada_m": { "a": [-58, 50], "b": [0, 10], "alto": 9, "nota": "el frente neogótico con el Museo como continuación; el alto es el del modelo anterior, sin medida" },
+    "columna_de_claustros": "la de docs/convento-san-francisco-georreferencia.json: a = 17,7 a 50, b = 0 a 97, con los tres patios del levantamiento de hoy",
+    "patio_noroeste_m": { "a": [-47, -35], "b": [10, 31], "nota": "el hueco del plano de 1936 detrás de la «Academia de la Historia» (leído a ±3 m); el plano de 1946 lo dibuja en forma de H y acá va rectangular" },
+    "patio_suroeste_m": { "a": [-45, -25], "b": [49, 70], "nota": "el patio que Mestre deja en blanco al oeste del patio del medio, corrido por su calce (±10 m); el DCN de 1936 raya la cuadra entera y acá se cierra en 1936" },
+    "torre_observatorio_m": { "a": -52.5, "b": 5, "lados": 6, "alto": 16, "nota": "lugar (sobre el Museo, extremo oeste de la fachada) y planta hexagonal: ficha de IAM Venezuela; la altura es una proporción, sin medida" },
+    "centro_mundo_m": { "x": -168, "z": 231, "nota": "metros desde la Plaza Bolívar; la misma cámara de tests/e2e/capturas-convento-254.mjs" }
+  },
+  "lectura_de_los_planos": {
+    "1889": "3 «Universidad»: la cuadra edificada de La Bolsa a la iglesia, con los tres patios en fila (el del sur abierto a la calle de Pajaritos), un patio en blanco al oeste del patio del medio y otro cuerpo junto a La Bolsa rotulado con el número 4, en blanco: qué nombre le da la leyenda de Mestre no se sabe, porque esa leyenda no está transcrita en el repo",
+    "1911": "16, la franja de los claustros, de calle a calle (b = -15 a 100 en el calce); 24 y 25, dos cuerpos al noroeste sobre el frente; el resto de la cuadra va gris, como toda manzana del plano",
+    "1936": "«Universidad Central» y «Academia de la Historia»: la cuadra entera rayada, frente de a = -58 a 50, los dos patios grandes del claustro (corridos de 7 a 10 m al oeste del levantamiento de hoy, ver #323) y el hueco del noroeste en a ≈ -47 a -35, b ≈ 10 a 31; la «Iglesia San Francisco» de a = 52 a 72",
+    "1946": "lo mismo que 1936; el patio del noroeste va en forma de H y los dos patios del claustro, en fila junto a la iglesia"
+  },
+  "manzana": {
+    "id": "U1772-0202",
+    "caja_m": { "a": [-64.4, 70.5], "b": [-17.4, 113.1] },
+    "area_m2": 16782,
+    "nota": "la cuadra del tejido de 1772 es más honda que la edificada desde 1889: su borde norte (b = -17) quedó en la plazuela y el recinto termina en b = 105, antes de su borde sur (b = 113)"
+  },
+  "r13_en_seco": {
+    "medido": "node tools/hitos-manzanas-tabla.mjs sobre copias de los informes retiro-<año> publicados (/disco/dev/caracas-datos-sur), 29-11-2026",
+    "epocas_1889_a_1946": {
+      "manzana": "U1772-0202 (16.782 m²)",
+      "recinto_m2": 11340,
+      "huella_m2": { "1889_y_1911": 8124, "1936_y_1946": 8771 },
+      "manzana_bajo_el_recinto": 0.6757,
+      "recinto_en_la_manzana": 1,
+      "ocupacion_con_la_iglesia": 0.7503,
+      "clase": "grande",
+      "decision": "retirar la manzana entera de 1889 a 1946 al regenerar los datos (specs/13, R13); el recinto no pisa ninguna otra manzana"
+    },
+    "epocas_1772_y_1843": "sin cambios: el convento (#323) sigue chico y la manzana se conserva"
+  }
+}
