@@ -130,7 +130,7 @@ export function pisaLaZonaCompleta(anillo, zona, geometriaZona = null) {
 
 /** Las zonas de supresión de una lista de hitos: [{ poligono, desde, hasta }] (hasta = 0: para siempre). */
 export function zonasDeSupresion(hitos) {
-  return hitos.flatMap((h) => poligonosConVida(h,'suprime').map(({poligono,desde,hasta}) => ({ poligono, desde, hasta, ...(h.solarCompleto ? {solarCompleto:true} : {}), ...(h.poligonoConcavo ? {poligonoConcavo:true} : {}) })))
+  return hitos.flatMap((h) => poligonosConVida(h,'suprime').map(({poligono,desde,hasta}) => ({ poligono, desde, hasta, ...(h.solarCompleto ? {solarCompleto:true} : {}), ...(h.poligonoConcavo ? {poligonoConcavo:true} : {}), ...(h.conservaLoQueLoSobrevive ? {conservaLoQueLoSobrevive:true} : {}) })))
 }
 
 /**
@@ -160,8 +160,15 @@ export function suprimirTechos({ vertices, techos, vida = null, marcos = null, a
     const anillo = Array.from({ length: cuantos }, (_, k) => [vertices[(inicio + k) * 2], vertices[(inicio + k) * 2 + 1]])
     const caja = cajaDe(anillo)
     let construidas = null
-    zonas.forEach(({ poligono, desde, hasta, solarCompleto, poligonoConcavo }, z) => {
+    zonas.forEach(({ poligono, desde, hasta, solarCompleto, poligonoConcavo, conservaLoQueLoSobrevive }, z) => {
       if (!cajasSePisan(caja, cajas[z])) return
+      // Un hito efímero no puede esconder una casa que lo sobrevive: la vida de un techo es UN solo tramo
+      // [nace, muere), así que al quitarle las épocas del hito se queda con el tramo de antes y no vuelve
+      // nunca (vidaSinHito). Con esta bandera, el hito deja en pie lo que seguiría vivo después de él.
+      if (conservaLoQueLoSobrevive && hasta) {
+        const [nace, muere] = [salida[t] % ETAPAS_POR_VIDA, Math.floor(salida[t] / ETAPAS_POR_VIDA)]
+        if (nace < desde && (!muere || muere > hasta)) return
+      }
       const pisa = poligonoConcavo ? pisaLaZonaCompleta(anillo, poligono, geometriasConcavas[z]) : solarCompleto ? compartenArea(anillo, poligono) : pisaLaZona(anillo, poligono)
       if (!pisa) return
       const marco = porTecho.get(t)
