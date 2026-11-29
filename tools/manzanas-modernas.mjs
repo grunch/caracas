@@ -21,7 +21,7 @@ const [datos,heredado,meta,tramos]=await Promise.all([leer(`${anterior}/ciudad.j
 const calzada=nucleosDeCalzada(tramos.tramos,meta.metro)
 // Ningún hito sobre una manzana (specs/13, R13): la que un hito ocupa en esta época se retira entera, sea heredada o nueva.
 // Las heredadas se retiran antes de ampliar: lo que el plano de la época dibuje en su lugar se mide de nuevo.
-// En 1936 y 1946 ninguna manzana heredada pisa una calle del plano de 1936 (R13; mecanismo 3 de #245): la que una calle
+// En 1936 y 1946 las calles del plano de 1936 que cruzan una manzana heredada la parten (R13; mecanismo 3 de #245): la que una calle
 // cruza se parte por el núcleo de calzada antes de medirla, así cada parte se mide sola (la del Teatro Municipal queda
 // retirada por su hito). Los árboles heredados de la franja mueren acá, y las casas heredadas con un décimo o más de la
 // huella sobre ella también: no queda ninguna atravesada en la calle.

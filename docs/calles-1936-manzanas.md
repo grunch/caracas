@@ -107,6 +107,25 @@ La versión descartada (parte de 100 m² o más, sin el ancho de 25 m), en las m
 | `U1772-0140`, 1936, desde arriba | ![antes](capturas/calles-1936-manzanas/calle-1936-u1772-0140-antes-1936-arriba.webp) | ![descartada](capturas/calles-1936-manzanas/calle-1936-u1772-0140-descartada-1936-arriba.webp) |
 | `U1772-0160`, 1936, desde arriba | ![antes](capturas/calles-1936-manzanas/calle-1936-u1772-0160-antes-1936-arriba.webp) | ![descartada](capturas/calles-1936-manzanas/calle-1936-u1772-0160-descartada-1936-arriba.webp) |
 
+## Qué dibuja el plano de 1936 donde queda el hueco más grande
+
+`U1843-0310-A0` (12.303 m², 11 casas genéricas heredadas) es la cuadra que queda más vacía: mueren 10 casas y a la
+vista queda un descampado con una calle en curva y un solo cuerpo. El recorte del plano DCN de 1936 en ese lugar, con
+la cuadra de 1843 en azul, las franjas en rojo y las partes en verde:
+
+![plano de 1936](capturas/calles-1936-manzanas/plano-1936-u1843-0310.webp)
+
+El plano dibuja ahí **una línea a trazos negros y blancos que cruza la cuadra de lado a lado (por el símbolo, una
+vía; no leí la leyenda), la calle en curva y terreno en blanco**; lo edificado (el beige) es el 15 % de la cuadra y
+está en los bordes norte y sur, donde asoman las manzanas vecinas de 1936 (junto a los rótulos «El Martillo» y «Palo
+Grande»), más unas pocas construcciones chicas sueltas. No hay ninguna cuadra de frentes continuos alrededor de un
+patio: esa es la cuadra de 1843 que el generador seguía heredando. **El hueco es lo que el
+plano dibuja**; lo que sobraba eran las casas heredadas. La medida de lo edificado según el plano (píxeles beige del
+mosaico dentro de cada cuadra) en las 24 partidas va de 8 % (`U1843-0010-A0`) a 84 % (`V1772-37555-0-0`); la cuadra
+del Teatro tiene 72 % y `U1843-0055-A0`, 27 %. Las de menos de un cuarto edificado son tres (`U1843-0010-A0`,
+`M4-0541-A0` y `U1843-0310-A0`): cuadras heredadas que en 1936 ya no eran cuadras. Retirarlas o encogerlas a lo que
+el plano edifica sería otra regla (R7: lo edificado sigue al plano), no esta.
+
 ## Lo que no resuelve
 
 - Las cuadras corridas por el calce, que la calle de 1936 pisa por el borde sin cruzarlas: 438 casas heredadas

@@ -1,4 +1,4 @@
-"""En 1936 y 1946 ninguna manzana heredada pisa una calle del plano de 1936 (specs/13, R13; mecanismo 3 de #245).
+"""En 1936 y 1946 las calles del plano de 1936 que cruzan una manzana heredada la parten (specs/13, R13; mecanismo 3 de #245).
 
 Las manzanas nacen una vez y se heredan intactas, así que la cuadra de un plano viejo seguía entera donde el plano
 de 1936 dibuja una calle que la cruza (la cuadra del Teatro Municipal, `U1772-0051`). Acá, por manzana heredada:
@@ -13,7 +13,8 @@ de 1936 dibuja una calle que la cruza (la cuadra del Teatro Municipal, `U1772-00
   mueren en la época, como en una manzana retirada, y sus casas heredadas también, **con un décimo o más de la huella
   sobre lo abierto** (`casas_sobre_franjas`, el ROCE de R13): la regla de la mitad de los mecanismos 1 y 2 dejaba 370
   casas atravesadas en la calle, porque una franja de 4 m casi nunca cubre media casa;
-- la calle que solo roza el borde no cambia nada: es el calce del plano viejo, no una calle que cruce la cuadra.
+- la calle que solo roza el borde no cambia nada: es el calce del plano viejo, no una calle que cruce la cuadra. Por
+  eso la regla no dice «ninguna manzana heredada pisa una calle de 1936»: las cuadras corridas siguen pisándola.
 
 Cada parte se mide después con R13 como una manzana más (la del Teatro queda sola y su hito la retira). La franja
 no vuelve nunca: la calle es del plano. Partir es idempotente: las partes de 1936 llegan a 1946 ya partidas. Las

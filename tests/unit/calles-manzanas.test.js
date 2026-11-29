@@ -5,7 +5,7 @@ import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 const cuadro=(x,y,l=100)=>[[x,y],[x+l,y],[x+l,y+l],[x,y+l]]
 const manzana=(id,x,y,extra={})=>({id,poligono:cuadro(x,y),limite:cuadro(x,y),huecos:[],areaM2:2500,reservas:[],...extra})
 
-describe('en 1936 y 1946 ninguna manzana heredada pisa una calle del plano de 1936 (specs/13, R13; #245)',()=>{
+describe('en 1936 y 1946 las calles del plano de 1936 que cruzan una manzana heredada la parten (specs/13, R13; #245)',()=>{
  it('antes de 1936 las calles del plano no parten nada',()=>{
   // Arrange
   const ms=[manzana('A',0,0)],calzada=[{poligono:cuadro(40,-10,8),huecos:[]}]

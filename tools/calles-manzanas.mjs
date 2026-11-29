@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// En 1936 y 1946 ninguna manzana heredada pisa una calle del plano de 1936 (specs/13, R13; mecanismo 3 de #245):
+// En 1936 y 1946 las calles del plano de 1936 que cruzan una manzana heredada la parten (specs/13, R13; mecanismo 3 de #245):
 // la geometría es de tools/geo/calles_manzanas.py y lo que el pipeline hace con ella, de aplicarAjustes
 // (tools/hitos-manzanas-lib.mjs). La franja de calzada no vuelve nunca: la calle es del plano.
 import {spawnSync} from 'node:child_process'
