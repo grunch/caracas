@@ -7,7 +7,7 @@
     "ubicacion_segun_las_fuentes": "«Esquina de la Torre, ángulo noroeste» (Yerena, 2013); «ubicado en la esquina de La Torre, frente a la Plaza Bolívar» y «La larga fachada del edificio de tres pisos sobre la Plaza Bolívar» (Fundación Arquitectura y Ciudad, 2025); «Ubicado entre las esquinas de Principal y La Torre, con sus ventanas abiertas hacia la Plaza Bolívar» (Fundación Arquitectura y Ciudad, 2019)",
     "cuadrante": "el cuadrante noroeste del cruce de La Torre es el extremo este de la manzana del frente norte de la Plaza Bolívar (la misma del Palacio de la Gobernación, U1772-0081)",
     "esquinas_px": { "Principal": [8880.0, 6719.0], "La Torre": [9088.0, 6754.0] },
-    "frente_norte_de_la_plaza": "95 m entre las dos esquinas; el rayado del Palacio de la Gobernación ocupa los 37 m del extremo de Principal (x 8900 a 8975 en 1936), así que el hotel cabe en los 55 m restantes, hacia La Torre",
+    "frente_norte_de_la_plaza": "105,5 m entre las dos esquinas (la distancia entre [8880, 6719] y [9088, 6754] a 0,5 m por píxel); el rayado del Palacio de la Gobernación ocupa los 38 m del extremo de Principal (x 8900 a 8975 en 1936), así que el hotel cabe en los 67,5 m restantes, hacia La Torre",
     "marca_px": [9049, 6723],
     "marca_nota": "el medio del tramo que va del borde este del rayado de la Gobernación a la esquina de La Torre, metido 12 m en la manzana. Error estimado: ±30 m a lo largo del frente, porque ninguna fuente da el ancho del edificio"
   },

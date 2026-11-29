@@ -27,8 +27,8 @@ Palacio de la Gobernación (1935), no el hotel. El detalle de las tres lecturas 
 
 En el **cuadrante noroeste del cruce de La Torre**, es decir, en el extremo este de la manzana del frente
 norte de la Plaza Bolívar (la misma del Palacio de la Gobernación). Entre las dos esquinas rotuladas en el
-plano de 1936 —Principal (8880 · 6719) y La Torre (9088 · 6754)— hay 95 m de frente; el rayado de la
-Gobernación ocupa los 37 m del lado de Principal, así que el hotel cabe en los 55 m restantes. La marca va en
+plano de 1936 —Principal (8880 · 6719) y La Torre (9088 · 6754)— hay **105,5 m** de frente; el rayado de la
+Gobernación ocupa los 38 m del lado de Principal, así que el hotel cabe en los 67,5 m restantes. La marca va en
 el medio de ese tramo, metida 12 m en la manzana (9049 · 6723), **con un error estimado de ±30 m a lo largo
 del frente**: ninguna fuente dice cuánto medía.
 
@@ -70,7 +70,7 @@ inferencia nuestra.
 | 1911 | El plano de Razetti no lo dibuja (es privado); la manzana sale gris de x 9024 a La Torre | Plano de 1911 | alta (que no se ve) | marca «Hotel Klindt», sin volumen |
 | 1920 | «El Hotel Klindt cerró sus puertas en la esquina de La Torre en 1920» | FAC (2025) | media | el nombre cambia después |
 | 1926–1927 | Reabre en Las Mercedes con 40 habitaciones; Pedro Klindt muere en 1927 y la familia lo opera cuatro años más | FAC (2025) | media | — |
-| h. 1931 | Vendido el inmueble, «es remodelado para ser utilizado para oficinas», «cambiando su nombre por el de Edificio Washington» | FAC (2025), **sin año explícito** | baja para el año | el nombre de 1936 y 1946 |
+| sin fecha | Vendido el inmueble, «es remodelado para ser utilizado para oficinas», «cambiando su nombre por el de Edificio Washington» | FAC (2025), **sin año** | **el año no consta** | el nombre de 1936 y 1946 |
 | 1933–1935 | El plan de Wallis, Lahalle y Levard para el frente norte proponía «eliminar el edificio de Chataing y el del Gran Hotel Venezuela»; solo se construyó el cuerpo de Principal | FAC (2024); Yerena | alta | explica el rótulo del plano de 1936 |
 | marzo 1936 | El DCN solo raya el Palacio de la Gobernación; el resto de la manzana va en blanco bajo el rótulo | Plano DCN de 1936 | alta (que no se ve) | marca «Edificio Washington», sin volumen |
 | 1946 | El DCN repite un solo polígono rayado en el extremo de Principal | Plano DCN de 1946 | alta (que no se ve) | igual |
@@ -84,10 +84,15 @@ inferencia nuestra.
    cuenta de los once años del Gran Hotel Venezuela, que llevaría la apertura a 1895, y «finales del siglo
    XIX» para el edificio: no alcanza para afirmar que en 1889 ya estaba.
 3. **Nace en 1911** con el rótulo «Hotel Klindt»: el hotel está en esa esquina desde 1906-1907 según la
-   Fundación, y 1911 es la primera época del mapa posterior.
+   Fundación, y 1911 es la primera época del mapa posterior. **La marca de 1911 depende de esa cronología**:
+   la «segunda década del siglo XX» de Yerena incluye años posteriores a 1911, así que con su versión el
+   hotel podría no haber llegado todavía. El edificio sí estaba («construido a finales del siglo XIX»), y lo
+   que cambiaría es el rótulo, no la presencia.
 4. **1936 y 1946 llevan «Edificio Washington».** El hotel se fue en 1920 y el inmueble pasó a oficinas con
-   ese nombre; **el año del cambio no lo da ninguna fuente** (la venta sería hacia 1931, contando los cuatro
-   años que la familia lo operó tras la muerte de Pedro Klindt en 1927). La duda va en la marca y en la ficha.
+   ese nombre; **el año del cambio no lo da ninguna fuente, y tampoco el de la venta**: los «cuatro años»
+   que la familia siguió operando tras la muerte de Pedro Klindt en 1927 se refieren al hotel de Las
+   Mercedes, no al inmueble de La Torre, así que de ahí no se deduce ninguna fecha. La duda va en la marca y
+   en la ficha.
 5. **El punto de la marca** es el medio del tramo que va del borde este del rayado de la Gobernación a la
    esquina de La Torre, metido 12 m en la manzana. Error declarado: ±30 m a lo largo del frente.
 6. **No se usa ninguna fotografía**: ninguna de las cuatro páginas acredita licencia, y la postal *circa*
@@ -98,17 +103,28 @@ inferencia nuestra.
 1. **Demolición: 1957 o 1967.** Las dos fechas van en la ficha, ninguna se elige. Las dos son posteriores a
    las épocas del mapa, así que no cambian el dibujo.
 2. **Cuándo llegó el hotel a La Torre**: 1906-1907 (Fundación) o «segunda década del siglo XX» (Yerena, que
-   en el mismo texto escribe «a principio del siglo XX»). Con cualquiera de las dos, en 1911 ya estaba.
+   en el mismo texto escribe «a principio del siglo XX»). La segunda incluye años posteriores a 1911: **el
+   rótulo «Hotel Klindt» de 1911 se apoya en la cronología de la Fundación**, y así queda dicho en la ficha.
 3. **Franco López**: la Fundación le atribuye en una página la *remodelación* de 1906 («sin que se haya
    podido precisar») y en otra la *construcción*.
 4. **Pedro Salas**: «Pedro Salas Camacho», dueño del Gran Hotel Venezuela (Fundación), o «don Pedro Salas
    cuñado de Pedro Klindt», dueño del edificio (Yerena, citando a García de la Concha de segunda mano).
 5. **Año de construcción**: solo «finales del siglo XIX».
 
-## R13: los hitos y las manzanas
+## R13 y R9: las reglas de construcción
 
-**No aplica**: no hay hito ni reserva, así que el PR no cruza ninguna manzana, no retira ninguna y ninguna
-vuelve. La marca es un rótulo flotante, no ocupa suelo. **Este PR no regenera los datos publicados.**
+**R13 no aplica**: no hay hito ni reserva, así que el PR no cruza ninguna manzana, no retira ninguna y
+ninguna vuelve. La marca es un rótulo flotante, no ocupa suelo. **Este PR no regenera los datos publicados.**
+
+**R9 («cada nombre en su lugar») no se cumple, y queda registrada como límite.** La regla pide que la marca
+de un edificio en pie caiga sobre su hito o sobre un edificio que lo represente; sin huella no hay hito, así
+que el rótulo cae sobre las casas genéricas de la manzana del frente norte. El cierre que admite la propia
+regla es el límite «hito pendiente», y va registrado por época —con la regla, el elemento, la evidencia, el
+motivo, el cierre y la fecha que pide `specs/13-reglas-de-construccion.md` § 2.7, punto 7— en
+[`specs/reglas/limites-1911.json`](../specs/reglas/limites-1911.json),
+[`limites-1936.json`](../specs/reglas/limites-1936.json) y
+[`limites-1946.json`](../specs/reglas/limites-1946.json). Son los primeros archivos de esa carpeta: la regla
+los nombra desde que se escribió, pero ninguna tarea los había creado todavía.
 
 ## Rendimiento
 
