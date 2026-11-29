@@ -65,27 +65,49 @@ function puntoDelEje(lectura) {
   return typeof e?.x === 'number' && typeof e?.y === 'number' ? [e.x, e.y] : null
 }
 
-/** La etapa que da un plano: ausente si dice que no hay puente; medible si deja leer las dos cabezas. */
-function etapaDeLectura(lectura, plano, anio, fuentes) {
-  const error_m = typeof plano?.calce?.p90_m === 'number' ? plano.calce.p90_m : LECTURA_M
-  const base = { error_m, nombre: nombreEnElPlano(lectura, plano), nota: lectura.dibuja ?? null }
-  if (/^no hay puente/.test(lectura.dibuja ?? '')) return etapaDePlano(fuentes, anio, { ...base, estado: 'ausente' })
-  const contradicciones = contradiccionDePosicion(lectura, plano, anio)
-  const comun = { ...base, contradicciones, certeza: contradicciones.length ? 'dudosa' : 'documentada', ancho_m: lectura.ancho_de_calzada_m ?? null }
+/** Lo que el plano no cubre: `cobertura` «fuera del plano» (no llega al lugar) o «extrapolada» (sin control cerca). */
+const coberturaDe = (lectura) => (typeof lectura.cobertura === 'string' ? lectura.cobertura : '')
+
+/**
+ * La etapa que da un plano: ausente si dice que no hay puente (y dudosa si su calce ahí es una extrapolación);
+ * desconocida si el plano no llega al lugar; medible si deja leer las dos cabezas. Con cabezas, el error no baja del
+ * que el calce declara para ese cruce (`adoptado.error_m`): los símbolos de los planos no están a escala.
+ */
+function etapaDeLectura(lectura, plano, anio, fuentes, { adoptado = null, secundarias = {} } = {}) {
+  const delCalce = typeof plano?.calce?.p90_m === 'number' ? plano.calce.p90_m : LECTURA_M
   const norte = cabeza(lectura.cabeza_norte), sur = cabeza(lectura.cabeza_sur)
+  const error_m = norte && sur && typeof adoptado?.error_m === 'number' ? Math.max(delCalce, adoptado.error_m) : delCalce
+  const cobertura = coberturaDe(lectura)
+  const nota = [lectura.dibuja ?? null, cobertura ? `cobertura: ${cobertura}` : null].filter(Boolean).join('; ') || null
+  const base = { error_m, nombre: nombreEnElPlano(lectura, plano), nota }
+  if (/^fuera del plano/.test(cobertura)) return etapaDePlano(fuentes, anio, { ...base, estado: 'desconocido', certeza: 'dudosa', medible: false })
+  if (/^no hay puente/.test(lectura.dibuja ?? '')) {
+    return etapaDePlano(fuentes, anio, { ...base, estado: 'ausente', certeza: /^extrapolada/.test(cobertura) ? 'dudosa' : 'documentada' })
+  }
+  const declaradas = structuredClone(lectura.contradicciones ?? [])
+  for (const c of declaradas) for (const a of c.afirmaciones ?? []) exigirFuente(a.fuente, fuentes, secundarias)
+  const contradicciones = [...contradiccionDePosicion(lectura, plano, anio), ...declaradas]
+  const comun = { ...base, contradicciones, certeza: contradicciones.length ? 'dudosa' : 'documentada', ancho_m: lectura.ancho_de_calzada_m ?? null }
   if (norte && sur) return etapaDePlano(fuentes, anio, { ...comun, puntos: [norte, sur] })
   return etapaDePlano(fuentes, anio, { ...comun, medible: false, punto_del_eje: puntoDelEje(lectura) })
 }
 
+const exigirFuente = (id, fuentes, secundarias) => {
+  if (!fuentes?.[id] && !secundarias?.[id]) throw new Error(`contradicción con fuente desconocida ${id}`)
+}
+
 /**
  * calce (docs/puentes-guaire-calce.json) → registro con un tramo por cruce (`puente:<nombre>`).
- * `fuentes` trae plano<año> de cada plano leído (fuenteDeFicha); solo se copian las que se usan.
+ * `fuentes` trae plano<año> de cada plano leído (fuenteDeFicha); solo se copian las que se usan. Las
+ * contradicciones que el calce declara pueden citar `calce.fuentes_secundarias` (bibliografía, con su URL).
  */
 export function importarPuentes(calce, fuentes) {
   const usadas = {}, tramos = []
+  const secundarias = calce?.fuentes_secundarias ?? {}
   const usar = (id) => {
-    if (!fuentes?.[id]) throw new Error(`falta la fuente ${id}`)
-    usadas[id] = structuredClone(fuentes[id])
+    const f = fuentes?.[id] ?? secundarias[id]
+    if (!f) throw new Error(`falta la fuente ${id}`)
+    usadas[id] = structuredClone(f)
   }
   for (const [clave, puente] of Object.entries(calce ?? {})) {
     if (!clave.startsWith(PREFIJO) || !puente || typeof puente !== 'object') continue
@@ -94,8 +116,8 @@ export function importarPuentes(calce, fuentes) {
       const lectura = puente[anio]
       if (!lectura) continue
       usar(`plano${anio}`)
-      const etapa = etapaDeLectura(lectura, calce.planos?.[anio], anio, fuentes)
-      if (etapa.contradicciones.length) usar('plano1936')
+      const etapa = etapaDeLectura(lectura, calce.planos?.[anio], anio, fuentes, { adoptado: puente.adoptado ?? null, secundarias })
+      for (const c of etapa.contradicciones) for (const a of c.afirmaciones) usar(a.fuente)
       etapas.push(etapa)
     }
     tramos.push({

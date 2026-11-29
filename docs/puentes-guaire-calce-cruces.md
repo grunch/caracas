@@ -5,7 +5,8 @@ Restaurador ya están: [`puentes-cruces-integracion.md`](puentes-cruces-integrac
 formato de [`puentes-guaire-calce.md`](puentes-guaire-calce.md) (Puente de Hierro y Constitución/Sucre, PR #292), que
 ya trae medidas las cabezas del cruce de la calle Sur 7: no se repiten acá. Los números completos están en el
 mismo archivo que los de esos puentes, [`puentes-guaire-calce.json`](puentes-guaire-calce.json); la cronología y las marcas, en
-[`puentes-guaire-cruces.md`](puentes-guaire-cruces.md).
+[`puentes-guaire-cruces.md`](puentes-guaire-cruces.md). El calce de los cinco cruces restantes (El Paraíso, Bolívar,
+San Agustín, Mohedano y Lara) está en [`puentes-guaire-restantes.md`](puentes-guaire-restantes.md).
 
 ## Cómo se midió
 

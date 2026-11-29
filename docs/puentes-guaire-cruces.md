@@ -72,8 +72,9 @@ Consulta y paráfrasis de hechos. No se agrega al repo ninguna foto ni escaneo d
 
 ## Otros puentes del Guaire que traen los planos
 
-Vistos en los planos al hacer este calce; quedan **sin marca ni ficha** en este PR. Las posiciones son aproximadas,
-en píxeles del mosaico: sirven para encontrarlos, no son un calce.
+Vistos en los planos al hacer este calce; quedaron sin marca ni ficha en el PR #294 y las recibieron después, con su
+calce, en [`puentes-guaire-restantes.md`](puentes-guaire-restantes.md). Las posiciones de esta tabla son las
+aproximadas de entonces, en píxeles del mosaico; las adoptadas están en `puentes-guaire-calce.json`.
 
 | Puente | Posición | 1911 | 1936 | 1946 | Qué falta |
 |---|---|---|---|---|---|
@@ -83,11 +84,9 @@ en píxeles del mosaico: sirven para encontrarlos, no son un calce.
 | Mohedano | (12323, 8895) | No se revisó | «Puente Mohedano» | «Puente Mohedano» | El plano de 1936 ya lo rotula; el informe documental paralelo de #272 recoge que FAC lo fecha en 1940 (sin cotejar acá): contradicción sin resolver |
 | Lara | (4442, 10119) | No se revisó | «Puente Lara» | «Puente Lara» | Ninguna fuente consultada lo nombra |
 
-No entran acá porque cada uno necesita su propio calce y sus fuentes, y dos traen contradicciones que hay que
-escribir con cuidado.
-
 ## Pendientes para cerrar #272
 
 Cabezas del 19 de Diciembre y del Ayacucho (y con ellas, sus modelos), las estructuras de 1936 de Dolores y
-Restaurador, las de 1946, y los cinco puentes de la tabla anterior. El detalle de lo que falta para cada uno está
+Restaurador y las de 1946. Los cinco puentes de la tabla anterior ya tienen marca, ficha y calce, sin modelo
+([`puentes-guaire-restantes.md`](puentes-guaire-restantes.md)). El detalle de lo que falta para cada uno está
 en [`puentes-cruces-integracion.md`](puentes-cruces-integracion.md).

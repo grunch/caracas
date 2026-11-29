@@ -15,6 +15,7 @@
  * Un lugar sin entrada muestra la nota de su marca y la fuente de su nombre.
  */
 import { FICHAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
+import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
@@ -321,9 +322,21 @@ export const FICHAS = Object.freeze({
   },
   'parque-carabobo': {
     textos: [
-      [3, 'El plano de 1889 la llama plaza «de Carabobo» (E).'],
-      [5, 'En el de 1936 ya es el «Parque Carabobo».'],
+      [3, 'Según IAM Venezuela, Guzmán Blanco la inauguró en 1881 como Plaza Carabobo. El plano de 1889 la llama plaza «de Carabobo» (E) y la dibuja con ocho caminos radiales (la cruz y las diagonales) que salen de un redondel central, entre ocho canteros. Lo que ves es el suelo ajardinado genérico de las plazas del mapa, que coincide con ese trazado; lo que había en el redondel no se dibuja.'],
+      [4, 'Remodelada en 1911 según IAM Venezuela. El plano de Razetti de 1911 (plaza Z) dibuja las diagonales y la cruz, un anillo interior que las corta y cuatro recuadros rojos en los canteros, sin rótulo: el anillo y los recuadros no se dibujan, y no se sabe qué eran.'],
+      [5, 'El plano de 1936 ya la rotula «Parque Carabobo». Lo que dibuja: las diagonales, la cruz y el anillo interior, que ya estaban en el plano de 1911, más unos caminos intermedios y el redondel central. Aparte, según la Fundación Narváez citada por IAM Venezuela, en la reforma de 1934 Carlos Raúl Villanueva añadió caminos intermedios, bustos hacia las diagonales, 32 bancos y 24 luminarias, y la fuente del centro se encargó a Francisco Narváez: el plano no permite atribuirle ninguno de sus trazos a esa reforma. La fuente, los bustos y los bancos no se dibujan (sin imagen con licencia ni medidas); la reforma de 1924 no deja rastro en los planos del catálogo.'],
+      [6, 'El plano de 1946 dibuja el mismo cuadro en verde. Sigue el mismo suelo que en 1936.'],
     ],
+    hoy: 'el Parque Carabobo, con la fuente de Narváez restaurada en 1997, 2009 y 2014 (IAM Venezuela).',
+    dudas: 'El cuadro es el de los canteros del plano de 1936 (107 × 100,6 m) más 4 m de vuelta; el de 1889 coincide a menos de 3 m. El piso es el genérico de las plazas del mapa (cruz, X, vuelta del borde y redondel de 9,5 m), no un calco de cada plano. IAM Venezuela es una fuente secundaria sin notas; la fecha de 1881 y las reformas no se cotejaron con otra. Landaeta Rosales (1908), en la ficha de La Candelaria, pone en 1877 el nombre Carabobo y en 1881 la estatua de José Gregorio Monagas en la plaza de la Candelaria: no se cotejó si habla de este parque.',
+  },
+  'los-caobos': {
+    textos: [
+      [5, 'En 1925 el gobierno nacional compró parte de la hacienda Mosquera, en Quebrada Honda, para hacer el Parque Sucre, según la Fundación Arquitectura y Ciudad: una vieja hacienda de cacao sembrado a la sombra de caobos. El plano de 1936 ya lo rotula «Parque Los Caobos» y dibuja árboles sueltos por toda su extensión, caminos en diagonal, una glorieta y, al oeste, el Museo de Bellas Artes. El mapa no levanta nada propio del parque: los árboles son los que dibuja el plano, y el trazado de caminos y parterres no se modela.'],
+      [6, 'El plano de 1946 lo rotula «Parque Los Caobos» y lo cruza la avenida Los Caobos; al sur corre la Autopista del Este. Según la misma fuente, la vía que cruzaba el parque se llamó avenida Mosquera desde 1937, y el nombre popular siguió siendo Los Caobos.'],
+    ],
+    hoy: 'el Parque Los Caobos, entre los museos y la avenida México.',
+    dudas: 'El nombre oficial de 1925 (Parque Sucre) y el rótulo del plano de 1936 («Los Caobos») no se reconcilian: no se halló cuándo cambió ni cuándo abrió el parque. La fuente FAC no da diseñador, extensión ni plano. Los límites se leen del plano de 1936 (la avenida al norte, el Guaire al sur, los museos al oeste); el lado este no se leyó.',
   },
   'puente-hierro': {
     textos: [[3, 'Puente de la Regeneración, conocido como Puente de Hierro. Su estructura de 1875 empleaba vigas inferiores y columnas de hierro.'], [6, 'El puente original fue demolido y sustituido en 1937.']],
@@ -412,7 +425,11 @@ export const FICHAS = Object.freeze({
     dudas: 'El conjunto no corresponde a la época de 1936. La fecha de formación de la empresa no fecha cada edificio del barrio.',
   },
   'el-paraiso': {
-    textos: [[4, 'La ciudad cruza el Guaire: el plano de 1911 ya rotula «El Paraíso», al suroeste, con su hipódromo.'], [5, 'El Paraíso continúa en el plano DCN de 1936. Sus calles y edificaciones forman parte del tejido del plano; la marca de sector no equivale a una reconstrucción individual de sus quintas.']],
+    textos: [
+      [4, 'La ciudad cruza el Guaire: el plano de 1911 ya rotula «El Paraíso», al suroeste, con su hipódromo. Según la Fundación Arquitectura y Ciudad, la avenida del Paraíso (1875) se llamó Castro desde 1903, Carabobo desde 1921 y José Antonio Páez desde 1956; la avenida 19 de Diciembre abrió en 1910 y el monumento a la Batalla de Carabobo, «La India», de Eloy Palacios, se develó el 21 de agosto de 1911 en su cruce con la avenida de La Vega. El plano de 1911 dibuja un monumento en una redoma de la avenida del Paraíso, al sur del hipódromo: no se comprobó que sea ese cruce, y el mapa no pone la estatua.'],
+      [5, 'El Paraíso continúa en el plano DCN de 1936; sus calles y quintas forman parte del tejido del plano, y la marca de sector no equivale a una reconstrucción de sus quintas. Según la misma fuente, en 1921 La India se trasladó a un costado del hipódromo, frente a dos plazas gemelas, y la estatua de Washington, venida del centro, ocupó su lugar en el cruce. El plano de 1936 dibuja dos plazas gemelas al sur de la pista con un pedestal entre ellas: el mapa no pone ninguna estatua, porque no se comprobó cuál es cuál.'],
+    ],
+    dudas: 'Los emplazamientos de La India y de Washington no se georreferencian: la fuente (FAC) los da por nombres de avenidas que los planos de 1911 y 1936 no rotulan en ese sector, y el plano de 1911 pone un monumento sin nombre en una redoma. Queda como candidato, no como dato (docs/issue-266-el-paraiso.md).',
   },
   'cementerio-sur': {
     textos: [[3, 'Abierto en 1876 al sur del Guaire. El plano urbano de 1889 no cubre el cementerio con detalle utilizable; el reglamento de 1876 menciona cuatro cuarteles y dos avenidas de 4 m, descritas como norte/sur. Para sugerir los cuarteles, esta vista dibuja un cruce de ejes interpretativo; la orientación y la ubicación reales no están documentadas. El perímetro y las parcelas también son interpretativos.'],
@@ -423,9 +440,12 @@ export const FICHAS = Object.freeze({
   },
   hipodromo: {
     textos: [
-      [4, '«Hipódromo del Paraíso» en el plano de 1911.'],
-      [5, '«Hipódromo Nacional» en el de 1936.'],
+      [4, 'Inaugurado en 1908 por el Jockey Club de Venezuela, sobre unas 10 hectáreas compradas a los hermanos García Prim en la naciente urbanización El Paraíso, según la Fundación Arquitectura y Ciudad; la cronología de la Fundación Polar lo llama ya «Hipódromo Nacional» y da el precio, 22 mil bolívares. La gradería vino del hipódromo de Las Delicias y las columnas, del mercado de San Jacinto. El plano de Razetti de 1911 lo rotula «Hipódromo del Paraíso» y dibuja un óvalo de doble línea de unos 415 × 220 m, con edificios al sur sobre la avenida del Paraíso. Lo que ves es solo esa pista, a ras del suelo; tribunas y edificios no se dibujan: ninguna fuente da su volumen.'],
+      [5, 'El plano DCN de 1936 lo rotula «Hipódromo Nacional» y dibuja otra pista: un óvalo de unos 690 × 185 m, más largo y corrido 100 m al oeste del de 1911, con un campo interior, un rectángulo sin rótulo al norte y edificios al sur. No se halló fuente escrita de esa ampliación: el mapa cambia la pista porque cambia el plano. Las tribunas no se dibujan.'],
+      [6, 'El plano de 1946 dibuja la misma pista y rotula «Caballerizas» al noroeste. Sigue solo la pista.'],
     ],
+    hoy: 'la urbanización que ocupó el solar; el hipódromo se mudó a La Rinconada (dato de conocimiento general, sin cotejar aquí).',
+    dudas: 'Las pistas son estadios (dos rectas y dos semicírculos) ajustados a cada plano, con ±10 m en los extremos y ±2° en el eje; el ancho de 12 m es nominal. La fecha de cierre y la del cambio de pista no se leyeron en ninguna fuente. La foto del artículo de FAC está cuestionada en sus comentarios como del hipódromo de Maracay y no se usa.',
   },
 
   'bellas-artes': {
@@ -465,6 +485,8 @@ export const FICHAS = Object.freeze({
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...FICHAS_PUENTES_CRUCES,
+  // --- El Paraíso, Bolívar, San Agustín, Mohedano y Lara, sin modelo (src/puentes-restantes-datos.js) ---
+  ...FICHAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...FICHAS_CIUDAD_UNIVERSITARIA,
 })

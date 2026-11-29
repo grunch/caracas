@@ -1,0 +1,1235 @@
+{
+  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento.",
+  "fuentes": {
+    "leyenda1843": {
+      "clase": "plano de época",
+      "que": "specs/auditoria-1843/leyenda.json (transcripción de la leyenda del plano de Jesurún de 1843, con lectura por entrada)",
+      "url": "https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas_(NYPL_b13925947-5382478).tiff"
+    },
+    "calzado1843": {
+      "clase": "plano de época",
+      "que": "el plano de 1843 calzado sobre el mosaico de 1936 (fuentes/derivados/1843/calzado.tif; residuos en tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json)"
+    },
+    "plano1936": {
+      "clase": "plano de época",
+      "que": "plano DCN de 1936 (mosaico del repo)",
+      "url": "https://archive.org/details/WCWdb_18053"
+    },
+    "plano1946": {
+      "clase": "plano de época",
+      "que": "plano DCN de 1946, copia consultada a 4 m por píxel",
+      "url": "https://archive.org/details/WCWdb_18051"
+    },
+    "puentes-quebradas": {
+      "clase": "documento del repo",
+      "que": "docs/puentes-quebradas-evidencia.md y docs/evidencias/puentes-quebradas.json (#271)"
+    },
+    "caminos-avenidas": {
+      "clase": "documento del repo",
+      "que": "docs/caminos-avenidas-evidencia.md y docs/evidencias/caminos-avenidas.json (#270, #275)"
+    },
+    "san-carlos": {
+      "clase": "documento del repo",
+      "que": "docs/san-carlos-integracion.md (#248)"
+    },
+    "convento-san-francisco": {
+      "clase": "documento del repo",
+      "que": "docs/convento-san-francisco-integracion.md (#254): Briceño-Iragorry (2001) sobre el Colegio de la Independencia en el convento en 1838"
+    },
+    "teatros": {
+      "clase": "documento del repo",
+      "que": "docs/teatros-integracion.md (#256): Tacconi sobre la «Plaza Washington» al norte del Teatro Nacional"
+    },
+    "calvario": {
+      "clase": "documento del repo",
+      "que": "docs/calvario-integracion.md (#251): Almandoz (2021) sobre el viaducto de hierro de 1886"
+    },
+    "paraiso": {
+      "clase": "documento del repo",
+      "que": "docs/issue-266-el-paraiso.md (#266): FAC sobre la estatua de Washington entre Santa Teresa y el Teatro Nacional desde 1883 y su traslado en 1921"
+    },
+    "almandoz2021": {
+      "clase": "secundaria sin referencias",
+      "que": "Arturo Almandoz Marte, «Retratos, hitos y bastidores…, I», El Archivo, 15-4-2021 (leído para #251): viaducto de hierro de 134 × 8 m, de 1886",
+      "url": "https://elarchivo.org/retratos-hitos-y-bastidores-obras-publicas-e-impresiones-viajeras-en-la-caracas-guzmancista-i/"
+    },
+    "fac2023": {
+      "clase": "secundaria sin referencias",
+      "que": "Fundación Arquitectura y Ciudad, «¿Sabía usted… 104?» (6-8-2023), leída para #266: Washington «desde 1883 en el centro de Caracas entre la Basílica de Santa Teresa y el Teatro Nacional», trasladado el 19-4-1921",
+      "url": "https://fundaayc.com/2023/08/06/sabia-usted-104/"
+    }
+  },
+  "elementos": [
+    {
+      "id": "D",
+      "letra": "D",
+      "grupo": "iglesias",
+      "nombre": "Convento de Dominicas",
+      "lectura": "segura",
+      "funcion": "convento",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "candidata",
+        "px": [
+          8950,
+          5790
+        ],
+        "nota": "una D se lee en el borde norte del casco, hacia (8950, 5790), junto a un recuadro en blanco; no se confirmó con una ampliación",
+        "certeza": "baja",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "F",
+      "letra": "F",
+      "grupo": "iglesias",
+      "nombre": "San Antonio",
+      "lectura": "segura",
+      "funcion": "iglesia o capilla",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "candidata",
+        "px": [
+          10990,
+          5995
+        ],
+        "nota": "una F se lee al noreste del casco, fuera del damero, hacia (10990, 5995), junto a un edificio aislado; no se confirmó con una ampliación",
+        "certeza": "baja",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "O",
+      "letra": "O",
+      "grupo": "iglesias",
+      "nombre": "San Lazaro",
+      "lectura": "segura",
+      "funcion": "iglesia o capilla (la del hospital de lazarinos, ñ, por el nombre: no verificado)",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra en el dibujo",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "Q",
+      "letra": "Q",
+      "grupo": "iglesias",
+      "nombre": "Oratorio de San Felipe",
+      "lectura": "segura",
+      "funcion": "oratorio",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "el cotejo de la leyenda deja pendiente ver si la Q cae en el solar de Santa Teresa (marca santa-teresa, desde 1889)",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": "si la Q cae en el solar de Santa Teresa, la marca santa-teresa nace en 1843 como «Oratorio de San Felipe» (pendiente de specs/auditoria-1843/cotejo-leyenda.md)"
+    },
+    {
+      "id": "S",
+      "letra": "S",
+      "grupo": "iglesias",
+      "nombre": "Capuchinos",
+      "lectura": "segura",
+      "funcion": "iglesia o convento",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "candidata",
+        "px": [
+          7225,
+          8405
+        ],
+        "nota": "una S se lee al suroeste, en el cuadro ajardinado al oeste del Caroata, hacia (7225, 8405); el cotejo de la leyenda deja pendiente si es el templo de la marca san-juan (desde 1889)",
+        "certeza": "baja",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": "si la S cae en el solar de San Juan, la marca san-juan nace en 1843 como «Capuchinos» (pendiente del cotejo)"
+    },
+    {
+      "id": "a",
+      "letra": "a",
+      "grupo": "puentes",
+      "nombre": "de la Pastora",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "la letra a quedó dudosa en el dibujo; #271 identifica el puente, como identificación propia, con el actual Carlos III",
+        "certeza": "dudosa",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "b",
+      "letra": "b",
+      "grupo": "puentes",
+      "nombre": "de la Trinidad",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado sobre el plano de 1843 en #271 (cruce de la calle con el cauce, p90 18,3 m)",
+        "certeza": "media",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "c",
+      "letra": "c",
+      "grupo": "puentes",
+      "nombre": "de Punceles",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado en #271",
+        "certeza": "media",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "d",
+      "letra": "d",
+      "grupo": "puentes",
+      "nombre": "de Candelaria",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado en #271",
+        "certeza": "media",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "e",
+      "letra": "e",
+      "grupo": "puentes",
+      "nombre": "de Monroy",
+      "lectura": "dudosa",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado en #271; la lectura del nombre («Mouroy») sigue dudosa",
+        "certeza": "dudosa",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "f",
+      "letra": "f",
+      "grupo": "puentes",
+      "nombre": "de Anauco",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado en #271",
+        "certeza": "media",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "g",
+      "letra": "g",
+      "grupo": "puentes",
+      "nombre": "de San Pablo",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado en #271",
+        "certeza": "media",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "h",
+      "letra": "h",
+      "grupo": "puentes",
+      "nombre": "de la Union",
+      "lectura": "segura",
+      "funcion": "puente",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "ubicado en #271 sobre el Caroata; no es el Viaducto Unión de 1886 (ver viaducto-union)",
+        "certeza": "media",
+        "fuentes": [
+          "puentes-quebradas"
+        ]
+      },
+      "persistencia": {
+        "1889": "leída en #271",
+        "1911": "sin lectura",
+        "1936": "leída en #271",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 271,
+      "correccion": null
+    },
+    {
+      "id": "l",
+      "letra": "l",
+      "grupo": "puntos_notables",
+      "nombre": "Colejio de la Yndependencia",
+      "lectura": "segura",
+      "funcion": "colegio",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra; Briceño-Iragorry (2001), citado en #254, pone el Colegio de la Independencia en el antiguo convento de San Francisco en 1838, así que la l debería caer en esa cuadra",
+        "certeza": null,
+        "fuentes": [
+          "convento-san-francisco"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": "universidad",
+      "issue": 254,
+      "correccion": "si la l cae en la cuadra del convento, la ficha universidad de 1843 puede citar la letra l además de Briceño"
+    },
+    {
+      "id": "m",
+      "letra": "m",
+      "grupo": "puntos_notables",
+      "nombre": "Teatro",
+      "lectura": "segura",
+      "funcion": "teatro",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra; el Teatro Caracas (1854) y el Municipal (1881) son posteriores (#256): es otro teatro",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 256,
+      "correccion": null
+    },
+    {
+      "id": "n",
+      "letra": "n",
+      "grupo": "puntos_notables",
+      "nombre": "Parque",
+      "lectura": "segura",
+      "funcion": "parque (¿de artillería? el plano no lo dice)",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "ñ",
+      "letra": "ñ",
+      "grupo": "puntos_notables",
+      "nombre": "Hospital de Lazarinos",
+      "lectura": "dudosa",
+      "funcion": "hospital",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra; la lectura del nombre es dudosa",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "o",
+      "letra": "o",
+      "grupo": "puntos_notables",
+      "nombre": "Campo Santo",
+      "lectura": "segura",
+      "funcion": "cementerio",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          11275,
+          7865
+        ],
+        "nota": "la o está dentro de un recinto murado de trazo grueso, de unos 55 × 110 m, al este del casco y al sur del camino de Sabana Grande: esquinas hacia (11225, 7740), (11335, 7760), (11320, 7970) y (11205, 7950)",
+        "certeza": "media",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 250,
+      "correccion": "puede agregarse una marca «Campo Santo» en 1843 en (11275, 7865), con la letra o como fuente, después de cotejarla con los cementerios de #250 (no es el de los Hijos de Dios, que está al norte)"
+    },
+    {
+      "id": "p",
+      "letra": "p",
+      "grupo": "puntos_notables",
+      "nombre": "Cementerio de San Pedro",
+      "lectura": "segura",
+      "funcion": "cementerio",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 250,
+      "correccion": null
+    },
+    {
+      "id": "q",
+      "letra": "q",
+      "grupo": "puntos_notables",
+      "nombre": "Cementerio Britanico",
+      "lectura": "segura",
+      "funcion": "cementerio",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "candidata",
+        "px": [
+          11060,
+          7905
+        ],
+        "nota": "una q se lee junto a un recinto chico, unos 110 m al oeste de la o del Campo Santo (219 px a 0,5 m por píxel); podría ser un número de manzana mal leído",
+        "certeza": "baja",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 250,
+      "correccion": null
+    },
+    {
+      "id": "r",
+      "letra": "r",
+      "grupo": "puntos_notables",
+      "nombre": "Almacen de Polvora",
+      "lectura": "segura",
+      "funcion": "polvorín",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "s",
+      "letra": "s",
+      "grupo": "puntos_notables",
+      "nombre": "Cuartel veterano",
+      "lectura": "segura",
+      "funcion": "cuartel",
+      "fechas": {
+        "proyecto": null,
+        "obra": "1785-1790 según Flores (2007), citada en #248",
+        "apertura": null,
+        "reforma": "en reparación desde 1839 (#248)"
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#248: la s va junto a un cuadro rayado aislado de unos 87 m de lado, unos 45 m al este del contorno de 1936",
+        "certeza": "media",
+        "fuentes": [
+          "san-carlos"
+        ]
+      },
+      "persistencia": {
+        "1889": "21 «Cuartel San Carlos» (Mestre)",
+        "1911": "sin lectura",
+        "1936": "edificio de dos patios",
+        "1946": "sin lectura"
+      },
+      "marca": "san-carlos",
+      "issue": 248,
+      "correccion": null
+    },
+    {
+      "id": "t",
+      "letra": "t",
+      "grupo": "puntos_notables",
+      "nombre": "Matanza",
+      "lectura": "segura",
+      "funcion": "matadero",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          10200,
+          8090
+        ],
+        "nota": "la t está sobre el borde norte de un recinto de unos 125 × 125 m con seis edificios chicos en dos filas, al oeste del rótulo «Campo de Marte»: esquinas hacia (10110, 8100), (10350, 8100), (10350, 8340) y (10110, 8340)",
+        "certeza": "media",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": "puede agregarse una marca «Matanza» en 1843 en (10200, 8090), con la letra t como fuente; antes, cotejar con el plano de 1889 (si Mestre numera el matadero)"
+    },
+    {
+      "id": "u",
+      "letra": "u",
+      "grupo": "puntos_notables",
+      "nombre": "Estanque de Agua",
+      "lectura": "segura",
+      "funcion": "estanque",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "no buscada",
+        "px": null,
+        "nota": "no se buscó la letra",
+        "certeza": null,
+        "fuentes": []
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": null
+    },
+    {
+      "id": "v",
+      "letra": "v",
+      "grupo": "puntos_notables",
+      "nombre": "Puerta de La Guaira",
+      "lectura": "segura",
+      "funcion": "puerta (control de entrada)",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "nombrada sin ubicar",
+        "px": null,
+        "nota": "#270 la enumera con las alcabalas; solo la x quedó ubicada",
+        "certeza": null,
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "w",
+      "letra": "w",
+      "grupo": "puntos_notables",
+      "nombre": "Alcabala del Valle",
+      "lectura": "segura",
+      "funcion": "alcabala",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "nombrada sin ubicar",
+        "px": null,
+        "nota": "#270 la enumera; no ubicada",
+        "certeza": null,
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "«Alcabala Vieja» al sur (#270), sin solar",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "x",
+      "letra": "x",
+      "grupo": "puntos_notables",
+      "nombre": "Alcabala de Candelaria",
+      "lectura": "segura",
+      "funcion": "alcabala",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#270: la x está sobre la calle del este, unos 55 m al este de la esquina «Alcabala» de 1936",
+        "certeza": "media",
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "esquina «Alcabala» (#270)",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "y",
+      "letra": "y",
+      "grupo": "puntos_notables",
+      "nombre": "Camino de Sabana Grande",
+      "lectura": "segura",
+      "funcion": "camino",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#270 (eje de 1772 ya en tools/geo/referencias/1772-calles-1936.json)",
+        "certeza": "media",
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "leída en #270",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "z",
+      "letra": "z",
+      "grupo": "puntos_notables",
+      "nombre": "Camino de La Guaira",
+      "lectura": "segura",
+      "funcion": "camino",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#270",
+        "certeza": "media",
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "leída en #270",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "catia",
+      "letra": "ȝ̃",
+      "grupo": "puntos_notables",
+      "nombre": "Camino de Catia",
+      "lectura": "dudosa",
+      "funcion": "camino",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#270; el signo es dudoso",
+        "certeza": "dudosa",
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "leída en #270",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "vega",
+      "letra": "+",
+      "grupo": "puntos_notables",
+      "nombre": "Camino de la Vega",
+      "lectura": "segura",
+      "funcion": "camino",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#270",
+        "certeza": "media",
+        "fuentes": [
+          "caminos-avenidas"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "leída en #270",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": 270,
+      "correccion": null
+    },
+    {
+      "id": "campo-de-marte",
+      "letra": null,
+      "grupo": "puntos_notables",
+      "nombre": "Campo de Marte",
+      "lectura": "segura",
+      "funcion": "campo de ejercicios",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          10600,
+          8250
+        ],
+        "nota": "rótulo «Campo de Marte» escrito en el plano al este de la matanza, hacia (10600, 8250); el plano no dibuja un recinto",
+        "certeza": "media",
+        "fuentes": [
+          "calzado1843"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "sin lectura",
+        "1946": "sin lectura"
+      },
+      "marca": null,
+      "issue": null,
+      "correccion": "puede agregarse una marca de sector «Campo de Marte» en 1843 en (10600, 8250), con el rótulo del plano como fuente"
+    },
+    {
+      "id": "escuela-musica",
+      "letra": null,
+      "grupo": "1936",
+      "nombre": "Escuela de Música",
+      "lectura": "segura",
+      "funcion": "escuela de música (institución; la sede que muestra el plano no está fechada)",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          9029,
+          6510
+        ],
+        "nota": "edificio rayado (público) de unos 28 × 35 m en la cuadra de la Santa Capilla, pegado a su costado este, con el rótulo «ESCUELA DE MÚSICA» a su lado; en 1946 la copia a 4 m por píxel no deja leer el solar",
+        "certeza": "alta",
+        "fuentes": [
+          "plano1936"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "rótulo y edificio rayado",
+        "1946": "sin lectura (copia a 4 m por píxel)"
+      },
+      "marca": "escuela-musica",
+      "issue": 267,
+      "correccion": "la marca (9040, 6480) cae 20 m al norte del edificio rayado: puede correrse a (9029, 6510) cuando se toque; sin fuente de la sede, no hay ficha"
+    },
+    {
+      "id": "liceo-andres-bello",
+      "letra": null,
+      "grupo": "1936",
+      "nombre": "Liceo Andrés Bello",
+      "lectura": "segura",
+      "funcion": "liceo (institución; la sede que muestra el plano no está fechada)",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          10340,
+          7870
+        ],
+        "nota": "edificio rayado de unos 60 × 75 m con patio central, con el rótulo «LICEO ANDRÉS BELLO» dentro, y un jardín con árboles al oeste; en 1946 la copia a 4 m por píxel no deja leer el solar. La marca (10310, 7860) cae dentro del edificio: no hace falta corregirla",
+        "certeza": "alta",
+        "fuentes": [
+          "plano1936"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "sin lectura",
+        "1936": "rótulo y edificio rayado con patio",
+        "1946": "sin lectura (copia a 4 m por píxel)"
+      },
+      "marca": "liceo-andres-bello",
+      "issue": 267,
+      "correccion": null
+    },
+    {
+      "id": "viaducto-union",
+      "letra": null,
+      "grupo": "1936",
+      "nombre": "Viaducto Unión",
+      "lectura": "segura",
+      "funcion": "viaducto (de hierro, de 134 × 8 m, de 1886, según Almandoz, citado en #251: secundaria sin referencias)",
+      "fechas": {
+        "proyecto": null,
+        "obra": "1886 según Almandoz (2021), sin documento citado",
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          7365,
+          6725
+        ],
+        "nota": "doble línea de unos 6 m de ancho y unos 128 m de largo (255 px a 0,5 m por píxel), de norte a sur, desde (7365, 6600) hasta (7372, 6855), con el rótulo «VIADUCTO UNIÓN» escrito a lo largo; llega al pie de la capilla del Calvario. El largo leído es compatible con los 134 m de Almandoz",
+        "certeza": "alta",
+        "fuentes": [
+          "plano1936",
+          "almandoz2021",
+          "calvario"
+        ]
+      },
+      "persistencia": {
+        "1889": "dibujado («Viaducto Unión» en la lectura de #251 del plano de Mestre)",
+        "1911": "sin lectura",
+        "1936": "rótulo y trazo",
+        "1946": "sin lectura (copia a 4 m por píxel)"
+      },
+      "marca": "viaducto-union",
+      "issue": 251,
+      "correccion": "la marca puede nacer en 1889 (Mestre lo dibuja según #251; Almandoz da 1886) citando las dos fuentes y la clase de Almandoz; el puente «de la Unión» (h) de 1843 es otro, sobre el Caroata (#271)"
+    },
+    {
+      "id": "plaza-henry-clay",
+      "letra": null,
+      "grupo": "1936",
+      "nombre": "Plaza Henry Clay",
+      "lectura": "segura",
+      "funcion": "plaza ajardinada",
+      "fechas": {
+        "proyecto": null,
+        "obra": null,
+        "apertura": null,
+        "reforma": null
+      },
+      "ubicacion": {
+        "estado": "ubicada",
+        "px": [
+          8812,
+          7890
+        ],
+        "nota": "jardín de unos 42 × 60 m entre la iglesia de Santa Teresa (norte) y el Teatro Nacional (sur), con el rótulo «Plaza Henry Clay» y un círculo en el centro (un pedestal o una fuente); en 1946 la copia a 4 m por píxel no deja leer el trazado",
+        "certeza": "alta",
+        "fuentes": [
+          "plano1936"
+        ]
+      },
+      "persistencia": {
+        "1889": "sin lectura",
+        "1911": "casas genéricas en el mapa donde el plano pone la plaza (#256, pendiente)",
+        "1936": "rótulo y jardín",
+        "1946": "sin lectura (copia a 4 m por píxel)"
+      },
+      "marca": "plaza-henry-clay",
+      "issue": 266,
+      "correccion": "FAC (2023, leída para #266) pone la estatua de Washington «desde 1883» entre Santa Teresa y el Teatro Nacional, hasta su traslado el 19-4-1921, y Tacconi (en #256) llama «Plaza Washington» al jardín: la marca puede nacer en 1911 como «Plaza Washington» y pasar a «Plaza Henry Clay» en 1936, citando a FAC y Tacconi como secundarias sin referencias y dejando en dudas que no se halló la fecha del cambio de nombre"
+    }
+  ]
+}

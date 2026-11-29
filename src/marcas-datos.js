@@ -20,6 +20,7 @@
  * La leyenda del plano de 1772 no se transcribió; cuando hay otra fuente documental, se cita en la marca.
  */
 import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
+import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 
 const P36 = 'plano DCN de 1936'
@@ -162,8 +163,10 @@ export const MARCAS = Object.freeze([
   { id: 'san-agustin', hito: 'san-agustin', nombre: 'San Agustín', nace: 5, nivel: 3, alto: 32, fuente: `${P36} («Iglesia San Agustín»); IPC, Lo construido, pp.216–217: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf` },
   { id: 'nuevo-circo', hito: 'nuevo-circo', nombre: 'Nuevo Circo', nace: 5, nivel: 2, alto: 12, nota: 'La plaza de toros.', fuente: `${P36} («Nuevo Circo»); plano DCN de fotografías de 1946 («Nuevo Circo»): https://archive.org/details/WCWdb_18051; inauguración: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/` },
   { id: 'liceo-andres-bello', nombre: 'Liceo Andrés Bello', x: 10310, y: 7860, nace: 5, nivel: 3, alto: 9, fuente: `${P36} («Liceo Andrés Bello»)` },
-  { id: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo'], [5, 'Parque Carabobo']], x: 11085, y: 7830, nace: 3, nivel: 2,
-    fuente: `${P89} (plaza E «de Carabobo»); ${P36} («Parque Carabobo»)` },
+  // sobre el cuadro de los canteros del plano de 1936 (el hito: solo el suelo ajardinado)
+  { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881 según IAM Venezuela.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; la fuente de Narváez no se dibuja.']], nace: 3, nivel: 2,
+    fuente: `${P89} (plaza E «de Carabobo»); ${P11} (plaza Z); ${P36} («Parque Carabobo»); inauguración en 1881 y reformas de 1911, 1924 y 1934: IAM Venezuela, https://iamvenezuela.org/2015/11/fuente-parque-carabobo/`,
+    dudas: 'El suelo es el dibujo genérico de las plazas del mapa (cruz, X, vuelta y redondel), que coincide con los tres planos pero no los calca; la fuente de 1934, los bustos y la estatua no se dibujan (docs/issue-265-parques.md).' },
   { id: 'puente-hierro', hito: 'puente-hierro', nombre: 'Puente de Hierro', nace: 3, nivel: 2, alto: 4, fuente: `${P89} (rótulo «Puente de hierro»); ${P36} («Puente de Hierro»); Silva Contreras (2004), pp. 32–34 y 40: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural` },
   { id: 'puente-sucre', nombres: [[3, 'Puente Constitución', 'Cruce anterior de la calle Sur 7.'], [4, 'Puente Sucre', 'Estructura metálica inaugurada en 1895.'], [5, 'Puente Sucre', 'Sustituto de concreto; no es la armadura de 1895.']], hito: 'puente-sucre', nace: 3, nivel: 3, alto: 4, fuente: `${P36} («Puente Sucre»); Silva Contreras (2004), pp. 34–35 y nota 11: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural`, dudas: 'El lugar del Constitución es interpretativo: va en las cabezas del Sucre (docs/puente-sucre-integracion.md). El puente de concreto de 1936 y 1946 no tiene alzado: no se dibuja.' },
 
@@ -206,8 +209,10 @@ export const MARCAS = Object.freeze([
     nota: 'Abierto en 1876, al sur del Guaire.',
     fuente: `${P36} («Cementerio General del Sur»); plano DCN de fotografías de 1946 («Cementerio General del Sur»): https://archive.org/details/WCWdb_18051; Landaeta Rosales, historia de 1875–1904, reproducida por la Cámara de Caracas: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/ocurrio-aqui/origenes-del-cementero-general-del-sur-en-caracas-1875-1904/`,
     dudas: 'El recinto de 1936 es un calco aproximado del plano; el de 1889 y 1911 es un esquema, porque los planos de esos años no cubren el sitio. En 1946 se suman los campos del norte que dibuja el plano de ese año, con una envolvente leída a ojo (±10 m) y sin sus caminos a trazos. Las fuentes discrepan en el día de apertura; se usa solo el año 1876.' },
-  { id: 'hipodromo', nombres: [[4, 'Hipódromo del Paraíso'], [5, 'Hipódromo Nacional']], x: 5400, y: 9950, nace: 4, nivel: 2,
-    fuente: `${P11} («Hipódromo del Paraíso»); ${P36} («Hipódromo Nacional»)` },
+  // sobre el centro de la pista de 1936 (el hito: solo la pista, por plano)
+  { id: 'hipodromo', hito: 'hipodromo', nombres: [[4, 'Hipódromo del Paraíso', 'Inaugurado en 1908; la pista que dibuja Razetti.'], [5, 'Hipódromo Nacional', 'La pista, más larga, que dibujan los planos de 1936 y 1946.']], nace: 4, nivel: 2,
+    fuente: `${P11} («Hipódromo del Paraíso»); ${P36} («Hipódromo Nacional»); plano DCN de 1946 («Hipódromo Nacional», «Caballerizas»); inauguración en 1908: Fundación Arquitectura y Ciudad, https://fundaayc.com/2018/01/31/1908-inauguracion-del-hipodromo-de-el-paraiso/, y cronología de la Fundación Empresas Polar, https://bibliofep.fundacionempresaspolar.org/_custom/static/cronologia_hv/zoom/s20/1908-1.html`,
+    dudas: 'Solo se dibuja la pista, con la forma de estadio de cada plano (±10 m); tribunas y caballerizas sin volumen por falta de fuente. Las dos pistas difieren (415 × 220 m en 1911; 690 × 185 m en 1936) y no se halló fuente de la ampliación (docs/issue-266-el-paraiso.md).' },
 
   // --- el este: Candelaria y más allá del Anauco ---
   { id: 'candelaria', hito: 'candelaria', nombre: 'Candelaria', nivel: 1, alto: 16, nota: 'La iglesia y su plaza.',
@@ -221,15 +226,19 @@ export const MARCAS = Object.freeze([
     fuente: 'Plano DCN basado en fotografías aéreas de 1946, rótulo «San Bernardino»; Fundación Arquitectura y Ciudad: https://fundaayc.com/2016/11/04/1939-constitucion-de-la-empresa-que-construira-san-bernardino/',
     dudas: 'Marca de sector, no de un edificio. La hacienda anterior no se confunde con la urbanización. No se atribuye la misma fecha a todas sus casas.' },
   { id: 'maternidad', hito: 'maternidad', nombre: 'Maternidad Concepción Palacios', nace: 6, nivel: 3, alto: 14, nota: 'Inaugurada en 1938, sobre la avenida San Martín.', fuente: 'plano DCN de 1946 (edificio con patio, sin rótulo); plano DCN de 1936 (rótulo «Casa de Maternidad» sobre un contorno rayado anterior a la obra); Valeria Ragonne, registro Docomomo Venezuela (2011): https://docomomovenezuela.blogspot.com/2011/06/docomomo-iscregisters_2334.html', dudas: 'El plano de 1946 no la rotula: se identifica por el lugar (el solar del hospital actual en OpenStreetMap) y por el rótulo del plano de 1936. Alturas sin fuente; el ala de pabellones del suroeste no se modela (docs/maternidad-integracion.md).' },
-  { id: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2, fuente: `${P36} («Parque Los Caobos»)` },
   // sobre el bloque con patio del plano de 1936 (el hito); ningún plano anterior llega hasta aquí
   { id: 'quinta-anauco', hito: 'quinta-anauco', nombre: 'Quinta de Anauco', nace: 2, nivel: 3, alto: 7,
     nota: 'La casa de campo de los Mijares de Solórzano, de hacia 1797, en las riberas del Anauco.',
     fuente: 'Carlos F. Duarte, «Quinta de Anauco», Diccionario de Historia de Venezuela, Fundación Empresas Polar: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/q/quinta-de-anauco/ (terminada probablemente en 1797; «Quinta de Anauco» desde que la habitó el marqués del Toro, 1825–1827); IPC, Catálogo del Patrimonio Cultural Venezolano 2004-2007, municipio Libertador, «Lo construido», p. 82: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf; bloque con patio del plano DCN de 1936, sin rótulo, y del de 1946; posición contrastada con OpenStreetMap (way 232072818)',
     dudas: 'Ningún plano del catálogo anterior a 1936 dibuja la casa ni la nombra: la presencia desde 1843 se apoya en la fuente escrita, y la planta de 1936 se lleva hacia atrás. 1797 es fecha probable. Alturas sin fuente (docs/quinta-anauco-integracion.md).' },
+  { id: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2,
+    fuente: `${P36} («Parque Los Caobos»); plano DCN de 1946 («Parque Los Caobos», avenida Los Caobos); compra de parte de la hacienda Mosquera en 1925 para el Parque Sucre: Fundación Arquitectura y Ciudad, https://fundaayc.com/2013/09/17/1925-parque-sucre-hoy-los-caobos/`,
+    dudas: 'Sin hito: el plano de 1936 dibuja caminos y árboles sueltos, que el mapa ya trae del propio plano. El nombre oficial de 1925 era Parque Sucre; el plano de 1936 ya escribe «Los Caobos» y no se halló cuándo cambió. Extensión, diseño y fecha de apertura sin fuente (docs/issue-265-parques.md).' },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...MARCAS_PUENTES_CRUCES,
+  // --- El Paraíso, Bolívar, San Agustín, Mohedano y Lara, sin modelo (src/puentes-restantes-datos.js) ---
+  ...MARCAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...MARCAS_CIUDAD_UNIVERSITARIA,
 ])
