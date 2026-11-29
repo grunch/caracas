@@ -154,8 +154,9 @@ describe('los edificios civiles', () => {
     // San Mauricio y la Santa Capilla por etapas (#253) añaden 2.412; con San Pablo (#246), 648.925 y 1.128.298 con el Palacio Municipal, 651.701 y 1.131.074; los topes suben a 660.000 y 1.140.000, con margen para #319, #318 y #322, que suman 3.057.
     // San Jacinto (#245): convento (1.400), solar de 1889 (590) y mercado (593) suman 2.583: medido 654.284 antes de 1946 y
     // 1.133.657 en total, dentro de los topes de 660.000 y 1.140.000.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(660_000)
-    expect(d.indices.length / 3).toBeLessThan(1_140_000)
+    // El Hotel Majestic (#103) añade 394: medido 660.170 antes de 1946 y 1.139.683 en total; los topes suben a 662.000 y 1.142.000.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(662_000)
+    expect(d.indices.length / 3).toBeLessThan(1_142_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })
