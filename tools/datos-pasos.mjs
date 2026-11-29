@@ -142,9 +142,10 @@ export const PASOS = [
   },
   {
     id: 'manzanas-1772',
-    entradas: [`${E}/ciudad-estilos.json`, `${D}/mosaico.json`, 'tools/geo/referencias/1772-red.json', 'tools/geo/referencias/1772-unidades.json'],
+    entradas: [`${E}/ciudad-estilos.json`, `${D}/mosaico.json`, 'tools/geo/referencias/1772-red.json', 'tools/geo/referencias/1772-unidades.json',
+      'tools/geo/referencias/1772-plazuelas.json', 'tools/geo/gcp/calce-1772-pares-agi-exato-mapa.json'],
     salidas: [`${E}/ciudad-manzanas.json`, `${E}/manzanas-1772-informe.json`],
-    codigo: ['tools/manzanas-1772.mjs', 'tools/manzanas-completas.mjs', 'tools/geo/manzanas_completas.py','tools/geo/hitos_manzanas.py','tools/geo/union_robusta.py', 'src/hitos.js', 'src/coords.js', ...CODIGO_HITOS, 'tools/manzanas-1772-lib.mjs', 'tools/manzanas-reservas-lib.mjs', 'src/manzanas/plan.js', 'src/manzanas/paleta.js', 'src/manzanas/perimetro.js', 'src/poligono.js', 'src/alas.js'],
+    codigo: ['tools/manzanas-1772.mjs', 'tools/manzanas-completas.mjs', 'tools/geo/manzanas_completas.py','tools/geo/plazas_manzanas.py','tools/geo/solar_hitos.py','tools/geo/plazuelas.py','tools/geo/calce.py','tools/geo/tps.py','tools/geo/hitos_manzanas.py','tools/geo/union_robusta.py', 'src/hitos.js', 'src/coords.js', ...CODIGO_HITOS, 'tools/manzanas-1772-lib.mjs', 'tools/manzanas-reservas-lib.mjs', 'src/manzanas/plan.js', 'src/manzanas/paleta.js', 'src/manzanas/perimetro.js', 'src/poligono.js', 'src/alas.js'],
     cmd: () => ['node', 'tools/manzanas-1772.mjs', `${E}/ciudad-estilos.json`, `${E}/ciudad-manzanas.json`],
   },
   {
@@ -222,9 +223,9 @@ export const PASOS = [
       salidas:[`${salida}/ciudad.json`,`${salida}/arboles.bin`,`${salida}/resumen.json`,`${salida}/hitos-fijos.json`,...(año===1946?[`${salida}/arboles-1946.bin`]:[])],
       codigo:['tools/retiro-moderno.mjs','tools/geo/retiro_moderno.py','tools/geo/union_robusta.py','tools/geo/caras.py','tools/geo/lados.py','tools/manzanas-completas.mjs','src/manzanas/epocas-retiro.json','src/hitos.js','src/coords.js','src/poligono.js',...CODIGO_HITOS],
       cmd:()=>['node','tools/retiro-moderno.mjs',String(año),previo,salida]}
-    return {id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,`${previo}/manzanas-${EPOCAS_RETIRO[i]}-informe.json`,`${E}/manzanas-${año}-informe.json`,`${D}/mosaico.json`],
+    return {id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,`${previo}/manzanas-${EPOCAS_RETIRO[i]}-informe.json`,`${E}/manzanas-${año}-informe.json`,`${D}/mosaico.json`,...(año===1843?['tools/geo/referencias/1843-manzanas.json']:[])],
       salidas:[`${salida}/ciudad.json`,`${salida}/arboles.bin`,`${salida}/manzanas-${año}-informe.json`,`${salida}/resumen.json`],
-      codigo:['tools/retiro-manzanas-epoca.mjs',...REGLA_HITOS,'tools/manzanas-1843-lib.mjs','tools/hitos-manzanas-lib.mjs','tools/geo/retiro_manzanas.py','tools/geo/manzanas_completas.py','tools/geo/union_robusta.py','tools/manzanas-completas.mjs','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/epocas-retiro.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/coords.js','src/hitos.js',...CODIGO_HITOS],
+      codigo:['tools/retiro-manzanas-epoca.mjs','tools/plazas-manzanas.mjs','tools/geo/plazas_manzanas.py',...REGLA_HITOS,'tools/manzanas-1843-lib.mjs','tools/hitos-manzanas-lib.mjs','tools/geo/retiro_manzanas.py','tools/geo/manzanas_completas.py','tools/geo/union_robusta.py','tools/manzanas-completas.mjs','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/epocas-retiro.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/coords.js','src/hitos.js',...CODIGO_HITOS],
       cmd:()=>['node','tools/retiro-manzanas-epoca.mjs',String(año),previo,salida]}
   }),
   {
