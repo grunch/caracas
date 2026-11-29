@@ -82,7 +82,7 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       const m = MARCAS.find((x) => x.id === id)
       expect(m.hito, id).toBeUndefined()
       expect(m.nace, id).toBe(5)
-      expect(m.fuente, id).toMatch(/plano DCN de 1936|planoDCN|1936/)
+      expect(m.fuente, id).toMatch(/plano DCN de 1936 \(«/) // la fuente es el rótulo del plano de 1936, nada más
       expect(de(id).grupo).toBe('1936')
       expect(de(id).ubicacion.estado).toBe('ubicada')
     }
@@ -92,14 +92,36 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
   it('las correcciones listas para código son propuestas con fuente, no cambios hechos; las dos letras ubicadas acá son o y t', () => {
     const ubicadasAca = atlas.elementos.filter((e) => e.ubicacion.estado === 'ubicada' && e.grupo !== '1936' && e.letra !== null).map((e) => e.letra)
     expect(ubicadasAca.toSorted()).toEqual(['o', 't'])
-    for (const id of ['o', 't', 'viaducto-union', 'plaza-henry-clay']) expect(de(id).correccion, id).toMatch(/marca/)
+    const propuestas = atlas.elementos.filter((e) => e.correccion)
+    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['Q', 'S', 'campo-de-marte', 'escuela-musica', 'l', 'o', 'plaza-henry-clay', 't', 'viaducto-union'])
+    // cada corrección es una propuesta (condicional), no la crónica de un cambio hecho
+    for (const e of propuestas) expect(e.correccion, e.id).toMatch(/\b(si|puede|cotejar)\b/)
+    expect(de('liceo-andres-bello').correccion).toBeNull()
     expect(de('plaza-henry-clay').correccion).toMatch(/1883/)
     expect(de('plaza-henry-clay').correccion).toMatch(/secundarias sin referencias/)
     expect(de('viaducto-union').correccion).toMatch(/1889/)
+    // y las marcas de 1936 siguen donde estaban: la propuesta de correr la de la Escuela de Música no se aplicó
+    expect(MARCAS.find((m) => m.id === 'escuela-musica')).toMatchObject({ x: 9040, y: 6480 })
   })
 
-  it('el documento nombra cada elemento del atlas y dice lo que no se hizo', () => {
-    for (const e of atlas.elementos) expect(documento, e.id).toContain(e.nombre)
+  it('el documento trae cada elemento del atlas con su estado, su posición y su nota, y dice lo que no se hizo', () => {
+    const celda = (s) => String(s).replaceAll('|', '\\|')
+    for (const e of atlas.elementos) {
+      const posicion = e.ubicacion.px ? `(${e.ubicacion.px.join(', ')})` : null
+      if (e.grupo === '1936') {
+        // la tabla de 1936 lleva la marca, el tamaño y la posición del dibujo
+        expect(documento, e.id).toContain(`\`${e.id}\``)
+        expect(documento, e.id).toContain(posicion)
+        continue
+      }
+      // una fila de la matriz por elemento: letra, nombre, lectura, función, estado (y posición), nota
+      const fila = `| ${e.letra ?? '—'} | ${celda(e.nombre)} | ${e.lectura} | ${celda(e.funcion)} | ${e.ubicacion.estado}${posicion ? ' ' + posicion : ''} | ${celda(e.ubicacion.nota)} |`
+      expect(documento, e.id).toContain(fila)
+    }
+    const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
+    expect(estados).toEqual({ ubicada: 7, candidata: 4, 'en otro documento': 16, 'no buscada': 9 })
+    expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 4 candidatas, 16 en otro documento, 9 no buscadas')
+    expect(documento).toContain('nueve campos `correccion`')
     for (const frase of ['no agrega ninguna marca', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
   })
 })
