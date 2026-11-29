@@ -10,7 +10,7 @@ const leyenda = leer('specs/auditoria-1843/leyenda.json')
 const calzado = leer('tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json')
 const RECORTE_1843 = [6202, 4136, 11596, 9672] // fuentes/derivados/1843/calzado.json: hasta dónde llega el plano de 1843 sobre el mosaico
 const HOJA = { ancho: 18600, alto: 14800 }
-const ESTADOS = ['ubicada', 'en otro documento', 'candidata', 'no buscada']
+const ESTADOS = ['ubicada', 'en otro documento', 'nombrada sin ubicar', 'candidata', 'no buscada']
 const de = (id) => atlas.elementos.find((e) => e.id === id)
 const letras = (grupo) => atlas.elementos.filter((e) => e.grupo === grupo && e.letra !== null)
 
@@ -39,14 +39,14 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(ESTADOS, e.id).toContain(e.ubicacion.estado)
       expect(typeof e.ubicacion.nota, e.id).toBe('string')
       const px = e.ubicacion.px
-      if (px === null) { expect(['en otro documento', 'no buscada', 'candidata'], e.id).toContain(e.ubicacion.estado); continue }
+      if (px === null) { expect(['en otro documento', 'nombrada sin ubicar', 'no buscada', 'candidata'], e.id).toContain(e.ubicacion.estado); continue }
       expect(['ubicada', 'candidata'], e.id).toContain(e.ubicacion.estado)
       const [x, y] = px
       if (e.grupo === '1936') { expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(HOJA.ancho); expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(HOJA.alto) } else {
         expect(x, e.id).toBeGreaterThanOrEqual(RECORTE_1843[0]); expect(x, e.id).toBeLessThanOrEqual(RECORTE_1843[2])
         expect(y, e.id).toBeGreaterThanOrEqual(RECORTE_1843[1]); expect(y, e.id).toBeLessThanOrEqual(RECORTE_1843[3])
       }
-      if (e.ubicacion.estado === 'ubicada') expect(['alta', 'media', 'alta para el trazo; baja para el largo de la obra'], e.id).toContain(e.ubicacion.certeza)
+      if (e.ubicacion.estado === 'ubicada') expect(['alta', 'media'], e.id).toContain(e.ubicacion.certeza)
       if (e.ubicacion.estado === 'candidata') expect(e.ubicacion.certeza, e.id).toBe('baja')
     }
   })
@@ -55,7 +55,9 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     for (const e of atlas.elementos) {
       if (e.lectura === 'dudosa') expect(['dudosa', 'baja', null], e.id).toContain(e.ubicacion.certeza)
       for (const f of e.ubicacion.fuentes) expect(atlas.fuentes, `${e.id}: fuente ${f}`).toHaveProperty(f)
-      if (e.ubicacion.estado === 'en otro documento') {
+      if (e.ubicacion.estado === 'en otro documento' || e.ubicacion.estado === 'nombrada sin ubicar') {
+        // «en otro documento» es que otro documento la ubicó; si la nota dice que no, el estado es «nombrada sin ubicar»
+        if (e.ubicacion.estado === 'en otro documento') expect(e.ubicacion.nota, e.id).not.toMatch(/no ubicad|sin ubicar|solo la \w quedó ubicada/)
         const docs = e.ubicacion.fuentes.map((f) => atlas.fuentes[f]).filter((f) => f.clase === 'documento del repo')
         expect(docs.length, e.id).toBeGreaterThan(0)
         for (const d of docs) {
@@ -119,8 +121,8 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(documento, e.id).toContain(fila)
     }
     const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
-    expect(estados).toEqual({ ubicada: 7, candidata: 4, 'en otro documento': 16, 'no buscada': 9 })
-    expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 4 candidatas, 16 en otro documento, 9 no buscadas')
+    expect(estados).toEqual({ ubicada: 7, candidata: 4, 'en otro documento': 14, 'nombrada sin ubicar': 2, 'no buscada': 9 })
+    expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 4 candidatas, 14 en otro documento, 2 nombradas sin ubicar, 9 no buscadas')
     expect(documento).toContain('nueve campos `correccion`')
     for (const frase of ['no agrega ninguna marca', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
   })

@@ -1,5 +1,5 @@
 {
-  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento.",
+  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento.",
   "fuentes": {
     "leyenda1843": {
       "clase": "plano de época",
@@ -687,7 +687,7 @@
           11060,
           7905
         ],
-        "nota": "una q se lee junto a un recinto chico, unos 200 m al oeste del Campo Santo; podría ser un número de manzana mal leído",
+        "nota": "una q se lee junto a un recinto chico, unos 110 m al oeste de la o del Campo Santo (219 px a 0,5 m por píxel); podría ser un número de manzana mal leído",
         "certeza": "baja",
         "fuentes": [
           "calzado1843"
@@ -844,7 +844,7 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "en otro documento",
+        "estado": "nombrada sin ubicar",
         "px": null,
         "nota": "#270 la enumera con las alcabalas; solo la x quedó ubicada",
         "certeza": null,
@@ -876,7 +876,7 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "en otro documento",
+        "estado": "nombrada sin ubicar",
         "px": null,
         "nota": "#270 la enumera; no ubicada",
         "certeza": null,
@@ -1178,8 +1178,8 @@
           7365,
           6725
         ],
-        "nota": "doble línea de unos 6 m de ancho y unos 250 m de largo, de norte a sur, desde (7365, 6600) hasta (7372, 6855), con el rótulo «VIADUCTO UNIÓN» escrito a lo largo; llega al pie de la capilla del Calvario. Los 250 m del rótulo pasan de los 134 m de Almandoz: el rótulo cubre también los accesos, o la medida de Almandoz es solo del tramo de hierro",
-        "certeza": "alta para el trazo; baja para el largo de la obra",
+        "nota": "doble línea de unos 6 m de ancho y unos 128 m de largo (255 px a 0,5 m por píxel), de norte a sur, desde (7365, 6600) hasta (7372, 6855), con el rótulo «VIADUCTO UNIÓN» escrito a lo largo; llega al pie de la capilla del Calvario. El largo leído es compatible con los 134 m de Almandoz",
+        "certeza": "alta",
         "fuentes": [
           "plano1936",
           "almandoz2021",

@@ -19,10 +19,11 @@ propuestas, no cambios.
   rejilla: **o «Campo Santo»** (un recinto murado de unos 55 × 110 m al este del casco) y **t «Matanza»** (un recinto
   de unos 125 × 125 m con seis edificios chicos, al oeste del rótulo «Campo de Marte»), más el rótulo «Campo de
   Marte». Cuatro quedan como **candidatas** (D, F, S, q), vistas en una copia reducida y sin confirmar con una
-  ampliación. Las demás van «no buscada» (9) o «en otro documento» (16: #271 ubicó los puentes, #270 la alcabala
-  x, la puerta, la alcabala w y los caminos, #248 el cuartel s). Los conteos salen del campo `ubicacion.estado`
+  ampliación. Las demás van «no buscada» (9), «en otro documento» (14: #271 ubicó los puentes, #270 la alcabala
+  x y los caminos, #248 el cuartel s) o «nombrada sin ubicar» (2: #270 enumera la puerta v y la alcabala w sin
+  ubicarlas). Los conteos salen del campo `ubicacion.estado`
   del JSON, sobre sus 36 elementos (32 de la leyenda de 1843 y las 4 marcas de 1936): 7 ubicadas (3 de 1843 y
-  las 4 de 1936), 4 candidatas, 16 en otro documento, 9 no buscadas.
+  las 4 de 1936), 4 candidatas, 14 en otro documento, 2 nombradas sin ubicar, 9 no buscadas.
 - **Cotejo de las cuatro marcas de 1936** (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry
   Clay) con el plano DCN de 1936 en recortes con rejilla: qué dibuja el plano, de qué tamaño, y si la marca cae
   donde el dibujo. El plano de 1946 se miró en la copia a 4 m por píxel y no deja leer ninguno de los cuatro
@@ -73,13 +74,13 @@ Las filas se copiaron del JSON con un script de una sola vez; no hay generador e
 | ñ | Hospital de Lazarinos | dudosa | hospital | no buscada | no se buscó la letra; la lectura del nombre es dudosa | — | — |
 | o | Campo Santo | segura | cementerio | ubicada (11275, 7865) | la o está dentro de un recinto murado de trazo grueso, de unos 55 × 110 m, al este del casco y al sur del camino de Sabana Grande: esquinas hacia (11225, 7740), (11335, 7760), (11320, 7970) y (11205, 7950) | — | #250 |
 | p | Cementerio de San Pedro | segura | cementerio | no buscada | no se buscó la letra | — | #250 |
-| q | Cementerio Britanico | segura | cementerio | candidata (11060, 7905) | una q se lee junto a un recinto chico, unos 200 m al oeste del Campo Santo; podría ser un número de manzana mal leído | — | #250 |
+| q | Cementerio Britanico | segura | cementerio | candidata (11060, 7905) | una q se lee junto a un recinto chico, unos 110 m al oeste de la o del Campo Santo (219 px a 0,5 m por píxel); podría ser un número de manzana mal leído | — | #250 |
 | r | Almacen de Polvora | segura | polvorín | no buscada | no se buscó la letra | — | — |
 | s | Cuartel veterano | segura | cuartel | en otro documento | #248: la s va junto a un cuadro rayado aislado de unos 87 m de lado, unos 45 m al este del contorno de 1936 | `san-carlos` | #248 |
 | t | Matanza | segura | matadero | ubicada (10200, 8090) | la t está sobre el borde norte de un recinto de unos 125 × 125 m con seis edificios chicos en dos filas, al oeste del rótulo «Campo de Marte»: esquinas hacia (10110, 8100), (10350, 8100), (10350, 8340) y (10110, 8340) | — | — |
 | u | Estanque de Agua | segura | estanque | no buscada | no se buscó la letra | — | — |
-| v | Puerta de La Guaira | segura | puerta (control de entrada) | en otro documento | #270 la enumera con las alcabalas; solo la x quedó ubicada | — | #270 |
-| w | Alcabala del Valle | segura | alcabala | en otro documento | #270 la enumera; no ubicada | — | #270 |
+| v | Puerta de La Guaira | segura | puerta (control de entrada) | nombrada sin ubicar | #270 la enumera con las alcabalas; solo la x quedó ubicada | — | #270 |
+| w | Alcabala del Valle | segura | alcabala | nombrada sin ubicar | #270 la enumera; no ubicada | — | #270 |
 | x | Alcabala de Candelaria | segura | alcabala | en otro documento | #270: la x está sobre la calle del este, unos 55 m al este de la esquina «Alcabala» de 1936 | — | #270 |
 | y | Camino de Sabana Grande | segura | camino | en otro documento | #270 (eje de 1772 ya en tools/geo/referencias/1772-calles-1936.json) | — | #270 |
 | z | Camino de La Guaira | segura | camino | en otro documento | #270 | — | #270 |
@@ -93,12 +94,12 @@ Las filas se copiaron del JSON con un script de una sola vez; no hay generador e
 |---|---|---|---|---|---|
 | `escuela-musica` | Edificio rayado (público) en la cuadra de la Santa Capilla, pegado a su costado este; rótulo «ESCUELA DE MÚSICA» | unos 28 × 35 m | (9029, 6510) | (9040, 6480): 20 m al norte del edificio | sin lectura (4 m por píxel) |
 | `liceo-andres-bello` | Edificio rayado con patio central; rótulo «LICEO ANDRÉS BELLO» dentro; jardín con árboles al oeste | unos 60 × 75 m | (10340, 7870) | (10310, 7860): dentro del edificio | sin lectura |
-| `viaducto-union` | Doble línea de norte a sur desde (7365, 6600) hasta (7372, 6855), rótulo «VIADUCTO UNIÓN» a lo largo; llega al pie de la capilla del Calvario | unos 6 × 250 m | (7365, 6725) | (7365, 6760): sobre el trazo | sin lectura |
+| `viaducto-union` | Doble línea de norte a sur desde (7365, 6600) hasta (7372, 6855), rótulo «VIADUCTO UNIÓN» a lo largo; llega al pie de la capilla del Calvario | unos 6 × 128 m | (7365, 6725) | (7365, 6760): sobre el trazo | sin lectura |
 | `plaza-henry-clay` | Jardín entre la iglesia de Santa Teresa (norte) y el Teatro Nacional (sur), con un círculo en el centro; rótulo «Plaza Henry Clay» | unos 42 × 60 m | (8812, 7890) | (8795, 7860): dentro del jardín | sin lectura |
 
 **Viaducto Unión.** Almandoz (2021, leído para #251; secundaria sin referencias) da un viaducto de hierro de 134 ×
-8 m, de 1886, hasta la capilla; el plano de Mestre de 1889 ya lo dibuja (lectura de #251). Los 250 m del rótulo de
-1936 pasan de los 134 m: o el rótulo cubre los accesos, o la medida de Almandoz es solo del tramo de hierro. El
+8 m, de 1886, hasta la capilla; el plano de Mestre de 1889 ya lo dibuja (lectura de #251). Los 128 m del trazo de
+1936 (255 px a 0,5 m por píxel) son compatibles con los 134 m de Almandoz. El
 puente «de la Unión» (h) de la leyenda de 1843 es otro, sobre el Caroata (#271). **Plaza Henry Clay.** FAC (2023,
 leída para #266) pone la estatua de Washington «desde 1883» entre Santa Teresa y el Teatro Nacional, hasta su
 traslado a El Paraíso el 19-4-1921; Tacconi (en #256) llama «Plaza Washington» al jardín. El plano de 1936 ya la
@@ -133,8 +134,8 @@ o de un cotejo pendiente.
 
 | Criterio | Estado |
 |---|---|
-| Matriz de elementos, ubicación, fechas y fuentes por afirmación | Hecha para los 36 elementos (32 de 1843 y 4 de 1936); fechas solo donde hay fuente (s, Viaducto Unión); por `ubicacion.estado`: 7 ubicadas (o, t y Campo de Marte en 1843; las 4 de 1936), 4 candidatas (D, F, S, q), 16 en otro documento (a–h, s, v, w, x, y, z, Catia, Vega), 9 no buscadas (O, Q, l, m, n, ñ, p, r, u) |
-| Contradicciones y datos desconocidos explícitos | Los largos del Viaducto Unión (134 m contra 250 m); el nombre de la plaza (Washington / Henry Clay); las lecturas dudosas (e, ñ, Catia) conservadas |
+| Matriz de elementos, ubicación, fechas y fuentes por afirmación | Hecha para los 36 elementos (32 de 1843 y 4 de 1936); fechas solo donde hay fuente (s, Viaducto Unión); por `ubicacion.estado`: 7 ubicadas (o, t y Campo de Marte en 1843; las 4 de 1936), 4 candidatas (D, F, S, q), 14 en otro documento (a–h, s, x, y, z, Catia, Vega), 2 nombradas sin ubicar (v, w), 9 no buscadas (O, Q, l, m, n, ñ, p, r, u) |
+| Contradicciones y datos desconocidos explícitos | La fecha del Viaducto Unión (1886 según Almandoz, sin documento citado); el nombre de la plaza (Washington / Henry Clay); las lecturas dudosas (e, ñ, Catia) conservadas |
 | Comparación con lo implementado y correcciones listas para código | Hecha: nueve propuestas arriba, ninguna aplicada |
 | Referencias visuales con procedencia, fecha y licencia | **Sin cumplir**: no hay imagen de ninguno de estos equipamientos en `fuentes/imagenes/`; no se buscó |
 | Expedientes de Viaducto Unión y Plaza Henry Clay | Abiertos en este atlas con lo que el repo ya tenía (Almandoz, Mestre, FAC, Tacconi); sin investigación nueva |
