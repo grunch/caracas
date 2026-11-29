@@ -33,5 +33,6 @@ export const hotelMajestic = Object.freeze({
     'La composición de los dos edificios adaptados no se diferencia: las fachadas se unificaron (FAC) y la foto muestra un frente continuo. El quinto piso parcial no se modela aparte: no hay fecha ni planta de ese añadido.',
     'Balcones, toldos, la figura del remate de la cúpula y las fachadas norte y oeste (sin fotografía) no se modelan; esas caras van lisas.',
     'El hotel sigue en pie en la época de 1946: las fotos de 1948 lo muestran intacto y la demolición es de 1949 (docs/issue-276-avenida-bolivar.md). La ficha cuenta la demolición.',
+    'El lote asoma un poco del contorno de su manzana (U1772-0052) por el lado de la calle Sur 4: las dos esquinas de ese costado quedan 0,5 m y 1,8 m fuera del contorno con el que mide R13, que ya está retirado 1 m de la línea de calle, o sea unos 0,8 m fuera de la línea de calle en la esquina peor. Es menos que el ±3 m de la lectura del plano de 1946 y menos que el grosor del trazo de la manzana en el escaneo de 1936; correrlo hacia el oeste sacaría la torre de la esquina de Sur 4 que describe la FAC. R13 lo mide igual como «chico» y la manzana se conserva.',
   ],
 })
