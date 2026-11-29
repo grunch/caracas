@@ -56,6 +56,29 @@ describe('Cementerio General del Sur',()=>{
   expect(piezas.length).toBeGreaterThan(20)
  })
 
+ test('en la franja de 1946 ninguna pieza entra en los 2 m del borde, medidos desde su huella',()=>{
+  // Arrange: el lienzo anota las geometrías ya trasladadas, y el contorno de la franja en el marco local del hito
+  const piezas=[]
+  const p={sobreTerreno(){return p},geo(g,o){piezas.push({g,o});return p}}
+  const poly=CAMPOS_NORTE_1946.map(([x,z])=>[(x-7100)/2,(z-12500)/2])
+  const aSegmento=([x,z],[ax,az],[bx,bz])=>{
+   const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,f=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l))
+   return Math.hypot(x-(ax+f*dx),z-(az+f*dz))
+  }
+  const alBorde=q=>Math.min(...poly.map((a,i)=>aSegmento(q,a,poly[(i+1)%poly.length])))
+  // Act
+  cementerioSurParte(p,{fase:'norte-1946'})
+  // Assert: el suelo es el borde mismo (va con su material de jardín); las demás piezas, vértice a vértice
+  const sueltas=piezas.filter(x=>!x.o?.mat)
+  expect(sueltas.length).toBeGreaterThan(20)
+  let masCerca=Infinity
+  for(const {g} of sueltas){
+   const pos=g.getAttribute('position')
+   for(let i=0;i<pos.count;i++)masCerca=Math.min(masCerca,alBorde([pos.getX(i),pos.getZ(i)]))
+  }
+  expect(masCerca).toBeGreaterThanOrEqual(2)
+ })
+
  test('las reservas y el suelo cambian en 1936 y en 1946, no antes',()=>{
   const zonas=zonasDeSupresion([cementerioSur])
   expect(zonas.map(z=>[z.desde,z.hasta])).toEqual([[3,5],[5,6],[6,0]])

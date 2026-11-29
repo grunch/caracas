@@ -94,8 +94,16 @@ del borde, también de la arista compartida con 1936); el recinto de 1936 sigue 
 (`suprimePorEpoca`, `sinArbolesPorEpoca`, `sueloPropioPorEpoca`, fase 6→0); en 1936 nada cambia. Medido en seco
 (ver [Reglas de construcción](#reglas-de-construcción)).
 
-**Triángulos.** `construirHitos`: hasta 1936, 658.849 contra 657.114 de `main` (tope 660.000); todas las épocas,
-1.138.362 contra 1.136.587 (tope 1.140.000). Los topes no se tocan.
+**Piezas al borde.** Ninguna sepultura, placa ni árbol de la franja entra en los 2 m libres del borde, y el margen
+se mide desde la **huella** de cada pieza, no desde su centro: el guardia suma el radio circunscrito de la pieza
+(1,38 m la sepultura con su placa, 1,25 m la copa del árbol). Medirlo desde el centro dejaba una esquina de
+sepultura a 1,02 m de la arista que comparte con el recinto de 1936 (lo encontró CodeRabbit en el PR #403); el test
+`en la franja de 1946 ninguna pieza entra en los 2 m del borde` lo comprueba vértice a vértice.
+
+**Triángulos.** `construirHitos` con `main` en `faab152e` (Mercado de San Pablo, Cuadra de Bolívar y Hotel Klindt
+dentro): hasta 1946, 662.602 contra 660.915 de `main` (+1.687); todas las épocas, 1.142.190 contra 1.140.503
+(+1.687). Los topes de `hitos.test.js` y `hitos-palacios.test.js` suben de 662.000 y 1.142.000 a **665.000 y
+1.145.000** (lo medido más 2.000, redondeado hacia arriba).
 
 ## Reglas de construcción
 
