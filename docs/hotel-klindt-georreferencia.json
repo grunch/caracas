@@ -1,0 +1,26 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio, fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1 y hoja2), plano de Razetti de 1911 (fuentes/derivados/1911/calzado.tif) y plano DCN de 1946 (escaneo de 1950, fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif, 0,64 m por píxel)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "resultado": "SIN HUELLA: ninguno de los tres planos dibuja el edificio. La marca va sin volumen.",
+  "edificio": {
+    "nombre": "Gran Hotel Venezuela → Hotel Klindt → Edificio Washington",
+    "ubicacion_segun_las_fuentes": "«Esquina de la Torre, ángulo noroeste» (Yerena, 2013); «ubicado en la esquina de La Torre, frente a la Plaza Bolívar» y «La larga fachada del edificio de tres pisos sobre la Plaza Bolívar» (Fundación Arquitectura y Ciudad, 2025); «Ubicado entre las esquinas de Principal y La Torre, con sus ventanas abiertas hacia la Plaza Bolívar» (Fundación Arquitectura y Ciudad, 2019)",
+    "cuadrante": "el cuadrante noroeste del cruce de La Torre es el extremo este de la manzana del frente norte de la Plaza Bolívar (la misma del Palacio de la Gobernación, U1772-0081)",
+    "esquinas_px": { "Principal": [8880.0, 6719.0], "La Torre": [9088.0, 6754.0] },
+    "frente_norte_de_la_plaza": "95 m entre las dos esquinas; el rayado del Palacio de la Gobernación ocupa los 37 m del extremo de Principal (x 8900 a 8975 en 1936), así que el hotel cabe en los 55 m restantes, hacia La Torre",
+    "marca_px": [9049, 6723],
+    "marca_nota": "el medio del tramo que va del borde este del rayado de la Gobernación a la esquina de La Torre, metido 12 m en la manzana. Error estimado: ±30 m a lo largo del frente, porque ninguna fuente da el ancho del edificio"
+  },
+  "donde_se_busco_la_huella": {
+    "1911": "ventana x 8830–9160, y 6600–6790 del calzado de Razetti (recorte [1349, 2865] del mosaico), a 5 y 8 aumentos: la mancha roja de los edificios públicos cubre de x 8904 a 9024 (Dirección General de Correos, n.º 14, y Museo Boliviano, n.º 23, sin separación legible entre ellos); de x 9024 a la esquina de La Torre (9088) la manzana sale en gris, sin dibujo: Razetti no traza los edificios privados. El n.º 23 de la leyenda está rotulado a la altura de x 9044–9079, dentro de esa zona gris",
+    "1936": "ventana x 8870–9120, y 6630–6760 del mosaico, a 9 aumentos: el único dibujo de la manzana es el recuadro rayado del Palacio de la Gobernación (x 8900–8975, y 6680–6730). Desde x 8975 hasta el borde este de la manzana (x ~9095) no hay ni una línea: el rótulo «PALACIO DE LA GOBERNACION» ocupa esa parte",
+    "1946": "ventana 6770–6990 × 4230–4360 del escaneo de 1950 a 0,64 m por píxel (la copia derivada de 2325 px da 4 m por píxel y no sirve), a 9 aumentos: un solo polígono rayado de unos 39 × 26 m en el extremo de Principal, sin división interna, y nada al este hasta La Torre",
+    "osm": "el volcado de OpenStreetMap del repo (fuentes/derivados/hoy/osm.json) trae calles, no edificios; el solar está vacío desde la demolición, así que tampoco habría huella que tomar",
+    "miraflores": "no hay estudio del hotel en el repo hermano grunch/miraflores"
+  },
+  "que_haria_falta_para_modelarlo": [
+    "una planta a escala o un plano de parcelas de la manzana del frente norte (catastro, seguros contra incendios, el plano Goad de 1897 completo: el catálogo solo tiene su key plan de 942 × 1134 px)",
+    "una fotografía o postal de la esquina de La Torre con autor, fecha y licencia identificados (las de la Fundación Arquitectura y Ciudad y las de Gasparini y Posani 1969 que cita no declaran licencia)",
+    "una medida en metros: ninguna fuente da frente, fondo ni altura; solo «tres pisos»"
+  ]
+}
