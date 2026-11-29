@@ -1,0 +1,39 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio, fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1 y hoja2), contrastado con el plano de Razetti de 1911 (fuentes/derivados/1911/calzado.tif) y con la copia de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "rayado leído a ojo sobre ampliaciones de 5 y 9 aumentos con rejilla de 10 y 20 px; el rótulo «ESCUELA DE MEDICINA» tapa parte del rayado, así que las alas este y central van con ±2 m y las bandas norte y sur con ±1 m. El trazo del plano mide de 1 a 2 px (0,5 a 1 m). No es mensura catastral.",
+  "edificio": {
+    "rotulo_1936": "ESCUELA DE MEDICINA (sobre el rayado)",
+    "dibujo_1936": "alas rayadas (edificio público) dentro de un solar amurallado entre las esquinas de Pirineos y San Lorenzo, al sureste del Hospital Vargas; al sur del edificio, un jardín con tres árboles dentro del mismo solar",
+    "origen_px": [10000, 4687],
+    "eje": [0.9689, 0.2476],
+    "marco": "el origen es un punto interior del solar; a = metros a lo largo de las alas hacia el este (14,3° al sur del este del mosaico); b = metros a la derecha del eje (el sur)",
+    "esquinas_leidas_px": {
+      "norte-noroeste": [9957, 4650],
+      "norte-noreste": [10046, 4673],
+      "sur-noroeste": [9950, 4689],
+      "sur-suroeste": [9953, 4713],
+      "sur-sureste": [10001, 4724],
+      "este-noreste": [10047, 4683],
+      "este-sureste": [10040, 4722],
+      "este-maximo": [10050, 4710],
+      "centro-noroeste": [10008, 4670],
+      "centro-sureste": [10024, 4700]
+    },
+    "alas_en_el_marco_m": {
+      "norte": { "a": [-25.5, 21], "b": [-12.5, -6.5] },
+      "sur": { "a": [-24, 5], "b": [7, 18], "nota": "el borde oeste está sesgado unos 4,5 m en el plano (la esquina suroeste leída cae en a = -19,5); la envolvente lo cuadra al rectángulo" },
+      "este": { "a": [21, 27], "b": [-12.5, 12.5] },
+      "centro": { "a": [2, 13], "b": [-6.5, 3.5], "nota": "si es el anfiteatro es conjetura; el rótulo tapa parte del rayado" }
+    },
+    "bloque_envolvente_m": { "a": [-25.5, 27], "b": [-12.5, 18] },
+    "manzana_del_modelo": { "id": "M4-0044-A0", "area_m2": 7069, "nota": "ya la retira el hito hospital-vargas («el hito es mayor que la manzana») en 1911, 1936 y 1946: este hito no retira ninguna manzana nueva y ninguna vuelve" }
+  },
+  "otros_planos": {
+    "1772": "fuera del dibujo: campo al noreste de la ciudad",
+    "1843": "fuera del dibujo: el calce de Jesurún no llega a esta ladera",
+    "1889": "el plano de Mestre no dibuja edificio aquí (el hospital vecino, iniciado en 1888, sí figura): el instituto se construyó en 1910-1911",
+    "1911": "mancha roja n.º 17 de la leyenda («Instituto Anatómico.—E. 15.—Los Pirineos»), esquemática y con entrantes, entre los rótulos «PIRINEOS» y «S. LORENZO»; su centro cae unos 20 m al sur del rayado de 1936, dentro del error del calce de ese plano (rms 6,7 m, p90 12 m, máx. 19,8 m)",
+    "1946": "la copia consultada (2325 px para 18.600: 4 m por píxel) dibuja un edificio destacado en el mismo solar, sin dejar leer contorno ni rótulo"
+  }
+}

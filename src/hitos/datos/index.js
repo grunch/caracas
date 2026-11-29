@@ -31,6 +31,7 @@ import { maternidadConcepcionPalacios } from './maternidad.js'
 import { quintaAnauco } from './quinta-anauco.js'
 import { hipodromo } from './hipodromo.js'
 import { parques } from './parques.js'
+import { institutoAnatomico } from './instituto-anatomico.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -52,6 +53,7 @@ export const HITOS = Object.freeze([
   quintaAnauco, // #262: la casa de hacienda de 1797, desde 1843
   hipodromo, // #266: la pista del hipódromo de El Paraíso, por plano, desde 1911
   ...parques, // #265: el Parque Carabobo como suelo propio desde 1889
+  institutoAnatomico, // #354: la escuela de medicina junto al Hospital Vargas, desde 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
