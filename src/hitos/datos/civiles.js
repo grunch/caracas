@@ -8,13 +8,12 @@ import { casaAmarilla } from './casa-amarilla.js'
 import { capitolio } from './capitolio.js'
 import { palacioArzobispal } from './palacio-arzobispal.js'
 import { hospitalVargas } from './hospital-vargas.js'
+import { universidad } from './universidad.js'
 import { EJE_DAMERO, rectanguloPx } from './marco.js'
 
 const PLANO = 'Plano de Caracas de 1936'
 const eje = EJE_DAMERO
 
-const universidad = { x: 8645, y: 7192, eje } // el medio del frente norte, sobre la calle
-const UNIVERSIDAD = { largo: 96, frente: 12, fondo: 44 }
 const miraflores = { x: 7958, y: 6360, eje }
 const MIRAFLORES = { ancho: 64, fondo: 56 } // incluye explanada, escaleras y marquesinas
 
@@ -24,21 +23,7 @@ export const civiles = Object.freeze([
   capitolio,
   palacioArzobispal,
   hospitalVargas,
-  Object.freeze({
-    id: 'universidad', nombre: 'Universidad Central (fachada neogótica)', ...universidad, nace: 3, muere: 0,
-    planta: [rectanguloPx(universidad, UNIVERSIDAD.largo, UNIVERSIDAD.frente + UNIVERSIDAD.fondo, 0, (UNIVERSIDAD.frente + UNIVERSIDAD.fondo) / 2)],
-    suprime: [rectanguloPx(universidad, UNIVERSIDAD.largo, UNIVERSIDAD.frente + UNIVERSIDAD.fondo, 0, (UNIVERSIDAD.frente + UNIVERSIDAD.fondo) / 2)],
-    fuente: `${PLANO} (recuadro "Universidad Central", frente al Palacio Federal); foto de 1880 con la estatua de Guzmán Blanco (fuentes/imagenes)`,
-    verificar: [
-      'Que la fachada neogótica de la foto de 1880 sea la de la Universidad frente al Capitolio: identificación a verificar (la ficha de la foto la deja con signo de pregunta).',
-      'Largo del frente y cuerpo de atrás: del recuadro del plano; los patios no se modelan.',
-      'La estatua ecuestre de Guzmán Blanco de la foto no se modela: se derribó hacia 1889 (a verificar) y no cae en ninguna época.',
-    ],
-    partes: [
-      { tipo: 'frenteNeogotico', a: 0, b: UNIVERSIDAD.frente / 2, mira: [0, -1], largo: UNIVERSIDAD.largo, fondo: UNIVERSIDAD.frente, alto: 9 },
-      { tipo: 'cuerpo', a: 0, b: UNIVERSIDAD.frente + UNIVERSIDAD.fondo / 2, largo: UNIVERSIDAD.largo - 2, ancho: UNIVERSIDAD.fondo, alto: 8, techo: 'cuatro', altoTecho: 4 },
-    ],
-  }),
+  universidad, // #254: desde 1889, con el fondo completo, los patios y la torre del observatorio (universidad.js)
   Object.freeze({
     id: 'miraflores', nombre: 'Palacio de Miraflores', ...miraflores, nace: 4, muere: 0,
     planta: [rectanguloPx(miraflores, MIRAFLORES.ancho, MIRAFLORES.fondo)], suprime: [rectanguloPx(miraflores, MIRAFLORES.ancho, MIRAFLORES.fondo)],

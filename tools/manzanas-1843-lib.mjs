@@ -3,14 +3,15 @@ import {casaEnZonas} from './hitos-manzanas-lib.mjs'
 export const integrarManzanas1843=(datos,manzanas)=>integrarManzanasEpoca(datos,manzanas,2)
 /**
  * `retiradas`: las manzanas heredadas que un hito retira en esta época (specs/13, R13): sus casas no pasan a ella.
+ * `abiertas`: lo que una plaza del plano de la época abre en las heredadas (R7; #245): tampoco, y se cuentan aparte.
  * `calles`: las casas heredadas (índices) atravesadas en una calle del plano de 1936 que parte su cuadra (#245): tampoco.
  */
-export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],calles=new Set()}={}){
+export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abiertas=[],calles=new Set()}={}){
  if(![2,3,4,5,6].includes(epoca))throw new Error("Época de ampliación no soportada")
  const fin=epoca===6?0:epoca+1
  const ciudad={...datos,vertices:[...datos.vertices],techos:[],vida:[],historia:[],paletas:[],vuelos:[],marcos:[],alas:(datos.alas??[]).map(a=>[...a])}
  const marcos=new Map((datos.marcos??[]).map(m=>[m[0],m]))
- const informe={casasHeredadas:0,casasSustituidas:0,casasNuevas:0,casasRetiradasPorHito:0,casasRetiradasPorCalle:0,manzanas:[]}
+ const informe={casasHeredadas:0,casasSustituidas:0,casasNuevas:0,casasRetiradasPorHito:0,casasRetiradasPorPlaza:0,casasRetiradasPorCalle:0,manzanas:[]}
  const huella=i=>{const [inicio,n]=datos.techos[i];return Array.from({length:n},(_,k)=>datos.vertices.slice((inicio+k)*2,(inicio+k)*2+2))}
  function copiar(i,vida,heredada=false){
   const n=ciudad.techos.length,h=[...datos.historia[i]];if(heredada&&epoca<6)h[epoca]=h[epoca-1]
@@ -22,6 +23,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],calles=
   // Se copian los registros exactos de las generaciones anteriores, sin volver a sortearlas.
   if(datos.paletas?.[i]>0&&n>=1&&n<epoca&&f===epoca){
    if(casaEnZonas(huella(i),retiradas)){copiar(i,[n,f]);informe.casasRetiradasPorHito++;return}
+   if(casaEnZonas(huella(i),abiertas)){copiar(i,[n,f]);informe.casasRetiradasPorPlaza++;return}
    if(calles.has(i)){copiar(i,[n,f]);informe.casasRetiradasPorCalle++;return}
    copiar(i,[n,fin],true);informe.casasHeredadas++;return
   }
@@ -30,7 +32,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],calles=
   if(n<epoca)copiar(i,[n,epoca])
   if(fin&&(!f||f>fin))copiar(i,[fin,f])
  })
- if(!informe.casasHeredadas&&!informe.casasRetiradasPorHito&&!informe.casasRetiradasPorCalle)throw new Error('Faltan las manzanas generadas de la época anterior')
+ if(!informe.casasHeredadas&&!informe.casasRetiradasPorHito&&!informe.casasRetiradasPorPlaza&&!informe.casasRetiradasPorCalle)throw new Error('Faltan las manzanas generadas de la época anterior')
  for(const m of manzanas){
   for(const c of m.casas){
    const n=ciudad.techos.length,inicio=ciudad.vertices.length/2

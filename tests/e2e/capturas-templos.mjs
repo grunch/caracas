@@ -1,5 +1,6 @@
 // Capturas comparables de los templos (Santa Rosalía, San Juan y San José, #259; La Candelaria, #243; Las Mercedes, #244;
-// San Pablo, #246):
+// San Pablo, #246) y de las plazuelas del registro de 1772 (`plazuela-1772-001` y `-002`, #245; las otras dos entran en
+// la vista de Santa Rosalía):
 //   node tests/e2e/capturas-templos.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas, desde arriba y de costado (hacia la fachada). TEMPLO=san-jose saca solo ese;
 // TEMPLO_EPOCA=1911, solo esa época; TEMPLO_VISTA=arriba, solo esa vista; TEMPLO_MODO=tinta, sin color;
@@ -23,6 +24,10 @@ const TEMPLOS = {
   'las-mercedes': { x: 51, z: -498, yaw: 0.45 }, // docs/la-merced-georreferencia.json; mira al sur
   'san-pablo': { x: -289, z: 431, yaw: Math.PI - 0.45 }, // docs/san-pablo-georreferencia.json; miraba al norte, a su plazuela
   candelaria: { x: 1133, z: 79, yaw: -Math.PI / 2 + 0.45 }, // docs/candelaria-georreferencia.json; mira al oeste, a su plaza
+  // Las plazuelas del registro de 1772 (tools/geo/referencias/1772-plazuelas.json; docs/plazas-manzanas.md, #245): P1772-003
+  // y P1772-004 entran en la vista de Santa Rosalía
+  'plazuela-1772-001': { x: -105, z: -325, yaw: 0.45 },
+  'plazuela-1772-002': { x: 187, z: 96, yaw: 0.45 },
 }
 const vistasDe = ({ x, z, yaw, dist = [170, 105] }) => ({
   arriba: { x, z, dist: dist[0], yaw: 0, pitch: 1.1 },
