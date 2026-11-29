@@ -194,3 +194,41 @@ def test_del_recinto_en_dos_partes_solo_entra_la_que_toca_la_cuadra():
     assert limite.area == pytest.approx(200*160)
     assert not limite.intersects(Polygon(suelta))
     assert len(r['manzanas'][0]['solaresDeHitos']) == 1
+
+
+def test_las_plazuelas_del_registro_abren_las_manzanas_al_nacer():
+    # Arrange: una unidad del censo con una plazuela encima, y dos huellas contiguas cuya envolvente
+    # tocaría otra plazuela (las plazuelas van en px del plano base, como las manzanas; specs/13, R7)
+    d={'vertices':[200,0,260,0,260,60,200,60, 261,0,321,0,321,60,261,60],
+       'techos':[[0,4,1,0,1],[4,4,1,0,2]],'vida':[[1,0],[1,0]]}
+    u={'id':'U1','poligono':[[0,0],[80,0],[80,80],[0,80]]}
+    plazuelas=[{'id':'P1772-901','poligono':[[-20,0],[20,0],[20,40],[-20,40]]},
+               {'id':'P1772-902','poligono':[[300,20],[340,20],[340,60],[300,60]]}]
+    # Act
+    r=completar(d,{'manzanas':[u]},[],.5,plazuelas=plazuelas)
+    # Assert: la U pierde lo que la plazuela le pisa; la envolvente nace sin pisar la suya
+    porId={m['id']:m for m in r['manzanas']}
+    u1=porId['U1']
+    q=Polygon(u1['limite'],u1.get('huecos',[]))
+    assert not q.intersects(Polygon(plazuelas[0]['poligono']).buffer(-1e-6))
+    assert abs(u1['areaM2']-(80*80-20*40)*.25)<1e-6
+    [v]=[m for m in r['manzanas'] if m['id']!='U1']
+    assert not Polygon(v['limite']).intersects(Polygon(plazuelas[1]['poligono']).buffer(-1e-6))
+    assert any(a['manzana']=='U1' and a['plaza']=='P1772-901' for a in r['plazuelasAbiertas'])
+
+
+def test_sin_plazuelas_nada_cambia():
+    d={'vertices':[0,0,80,0,80,80,0,80],'techos':[[0,4,1,0,1]],'vida':[[1,0]]}
+    r=completar(d,{'manzanas':[]},[],.5)
+    assert 'plazuelasAbiertas' in r and r['plazuelasAbiertas']==[]
+
+
+def test_un_retazo_menor_que_la_franja_minima_junto_a_una_plazuela_no_nace():
+    # Arrange: la plazuela parte la envolvente y deja un retazo de 8×10 px (20 m²), ruido de calce
+    d={'vertices':[200,0,308,0,308,10,200,10],'techos':[[0,4,1,0,1]],'vida':[[1,0]]}
+    plazuelas=[{'id':'P1772-903','poligono':[[290,-10],[300,-10],[300,20],[290,20]]}]
+    # Act
+    r=completar(d,{'manzanas':[]},[],.5,plazuelas=plazuelas)
+    # Assert: nace solo la parte grande; el retazo de 20 m² se queda sin manzana
+    assert len(r['manzanas'])==1
+    assert r['manzanas'][0]['areaM2']>25
