@@ -1,3 +1,4 @@
+import pytest
 from shapely.geometry import Polygon, Point
 from manzanas_completas import completar, recortar_y_arbolar
 
@@ -102,3 +103,94 @@ def test_manzana_sin_casas_con_una_franja_donde_no_cabe_un_arbol_queda_sin_arbol
     hito=[[2,-5],[45,-5],[45,45],[2,45]]
     r=recortar_y_arbolar([m],[hito],.5)[0]
     assert r['arboles']==[] and r['arbolesObjetivo']==0 and r['cubiertaPorHito'] is True
+
+
+def _cuadra_con_solar(solar, casas=None):
+    """Tres casas de una cuadra de 100 × 80 m (en px de 0,5 m) alrededor de un solar que da a la calle del sur: el
+    hito suprimió la casa que había ahí, así que la ciudad ya no la trae."""
+    casas = casas or [[[0,0],[80,0],[80,80],[0,80]], [[120,0],[200,0],[200,80],[120,80]], [[0,80],[200,80],[200,160],[0,160]]]
+    datos = {'vertices': [v for c in casas for p in c for v in p],
+             'techos': [[4*i,4,1,0,i] for i in range(len(casas))], 'vida': [[1,0] for _ in casas]}
+    hito = {'id':'casa-natal','nace':1,'muere':0,'planta':[solar],'suprime':[solar]}
+    return datos, hito
+
+
+def test_el_solar_de_un_hito_chico_sigue_siendo_de_su_manzana():
+    # La Casa Natal (#247): al regenerar con su reserva, la manzana del modelo salía con una muesca del tamaño del
+    # solar y la casa quedaba en la calle (R13: el hito chico va DENTRO de la manzana, que se conserva entera).
+    solar = [[80,0],[120,0],[120,80],[80,80]]
+    datos, hito = _cuadra_con_solar(solar)
+
+    r = completar(datos, {'manzanas':[]}, [hito], .5)
+
+    assert len(r['manzanas']) == 1
+    m = r['manzanas'][0]
+    limite = Polygon(m['limite'], m['huecos'])
+    assert limite.intersection(Polygon(solar)).area == pytest.approx(Polygon(solar).area)
+    assert limite.area == pytest.approx(200*160)
+    assert [h['id'] for h in m['reservas']] == ['casa-natal']
+    assert Polygon(m['solaresDeHitos'][0]).equals(Polygon(solar))
+    assert m['indicesOriginales'] == [0,1,2]  # el solar no es una casa: no cuenta entre las huellas originales
+
+
+def test_el_solar_que_parte_la_cuadra_en_dos_la_vuelve_a_unir():
+    solar = [[80,0],[120,0],[120,160],[80,160]]
+    datos, hito = _cuadra_con_solar(solar, [[[0,0],[80,0],[80,160],[0,160]], [[120,0],[200,0],[200,160],[120,160]]])
+
+    r = completar(datos, {'manzanas':[]}, [hito], .5)
+
+    assert len(r['manzanas']) == 1
+    assert Polygon(r['manzanas'][0]['limite']).area == pytest.approx(200*160)
+
+
+def test_un_hito_que_ocupa_la_mitad_o_mas_no_se_suma_a_las_casas_vecinas():
+    # R13: si el recinto es buena parte de la manzana, la manzana no se conserva; no se fabrica una alrededor del hito
+    recinto = [[40,0],[240,0],[240,200],[40,200]]
+    datos, hito = _cuadra_con_solar(recinto, [[[0,0],[40,0],[40,40],[0,40]]])
+
+    r = completar(datos, {'manzanas':[]}, [hito], .5)
+
+    assert len(r['manzanas']) == 1
+    assert Polygon(r['manzanas'][0]['limite']).area == pytest.approx(40*40)
+    assert 'solaresDeHitos' not in r['manzanas'][0]
+
+
+def test_un_hito_suelto_o_la_plaza_no_levantan_manzana():
+    suelto = [[400,0],[440,0],[440,80],[400,80]]
+    datos, hito = _cuadra_con_solar(suelto)
+    plaza = {'id':'plaza-bolivar','nace':1,'muere':0,'suprime':[[[80,0],[120,0],[120,80],[80,80]]]}
+
+    r = completar(datos, {'manzanas':[]}, [hito, plaza], .5)
+
+    assert len(r['manzanas']) == 1
+    limite = Polygon(r['manzanas'][0]['limite'])
+    assert not limite.intersects(Polygon(suelto))
+    assert limite.area == pytest.approx(200*160-40*80)  # el claro de la plaza sigue abierto
+    assert 'solaresDeHitos' not in r['manzanas'][0]
+
+
+def test_el_hito_de_una_manzana_de_la_referencia_no_se_suma_a_la_cuadra_de_al_lado():
+    # el solar cae casi entero en una manzana de la referencia de 1772 (U1772): es de esa, no de las casas que roza
+    solar = [[80,-60],[120,-60],[120,2],[80,2]]
+    datos, hito = _cuadra_con_solar(solar, [[[0,0],[200,0],[200,160],[0,160]]])
+    referencia = {'id':'U1772-0001','poligono':[[0,-200],[200,-200],[200,0],[0,0]]}
+
+    r = completar(datos, {'manzanas':[referencia]}, [hito], .5)
+
+    vecina = next(m for m in r['manzanas'] if m['id'] != 'U1772-0001')
+    assert 'solaresDeHitos' not in vecina
+
+
+def test_del_recinto_en_dos_partes_solo_entra_la_que_toca_la_cuadra():
+    # la parte suelta, al otro lado de la calle, no se vuelve una manzana aparte con las casas de la cuadra
+    solar, suelta = [[80,0],[120,0],[120,80],[80,80]], [[80,-90],[120,-90],[120,-40],[80,-40]]
+    datos, hito = _cuadra_con_solar(solar)
+    hito = {**hito, 'planta':[solar, suelta], 'suprime':[solar, suelta]}
+
+    r = completar(datos, {'manzanas':[]}, [hito], .5)
+
+    assert len(r['manzanas']) == 1
+    limite = Polygon(r['manzanas'][0]['limite'])
+    assert limite.area == pytest.approx(200*160)
+    assert not limite.intersects(Polygon(suelta))
+    assert len(r['manzanas'][0]['solaresDeHitos']) == 1
