@@ -101,9 +101,18 @@ sepultura a 1,02 m de la arista que comparte con el recinto de 1936 (lo encontr�
 `en la franja de 1946 ninguna pieza entra en los 2 m del borde` lo comprueba vértice a vértice.
 
 **Triángulos.** `construirHitos` con `main` en `324c5f97` (Mercado de San Pablo, Cuadra de Bolívar, Hotel Klindt
-y Museo Boliviano dentro): hasta 1946, 662.602 contra 660.915 de `main` (+1.687); todas las épocas, 1.142.190 contra 1.140.503
-(+1.687); el recinto crece de 266.651 a 331.794 m² y la franja mide 65.143 m². Los topes de `hitos.test.js` y `hitos-palacios.test.js` suben de 662.000 y 1.142.000 a **665.000 y
-1.145.000** (lo medido más 2.000, redondeado hacia arriba).
+y Museo Boliviano dentro): hasta 1946, 662.580 contra 660.915 de `main` (+1.665); todas las épocas, 1.142.168
+contra 1.140.503 (+1.665); el recinto crece de 266.651 a 331.794 m² y la franja mide 65.143 m². Los topes de
+`hitos.test.js` y `hitos-palacios.test.js` suben de 662.000 y 1.142.000 a **665.000 y 1.145.000** (lo medido más
+2.000, redondeado hacia arriba).
+
+**El shader de los suelos propios crece, y es lo que más crece.** La zona nueva es la de 41 vértices, la mayor de
+las tres, y `glslSuelosPropios` pasa de **22.233 a 32.173 caracteres** (+44,7 %) y de 9 a 10 bloques `vivoEn`. Un
+fragmento de terreno sobre el cementerio evalúa ahora las aristas de dos zonas que se pisan (la de 1936 y la de
+1946) donde antes evaluaba una. Sin GPU en el equipo de medición no se puede poner un número de milisegundos a
+eso: queda declarado como lo que es, coste por fragmento sin medir. Por lo mismo se quitaron del contorno los dos
+vértices colineales que traía (43 → 41 y 24 → 22 en la franja): no cambian ni el área ni la forma, y el shader y
+`suprimirTechos` dejan de pagarlos. El test `la franja empalma…` comprueba que no vuelvan.
 
 ## Reglas de construcción
 

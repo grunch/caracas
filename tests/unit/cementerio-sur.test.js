@@ -7,9 +7,30 @@ import {cementerioSur,CAMPOS_NORTE_1946,CONTORNO_SUR_1936,CONTORNO_SUR_1946} fro
 import {parteDe} from '../../src/hitos/partes.js'
 import {crearCoords} from '../../src/coords.js'
 import {recortarTramo,cementerioSur as cementerioSurParte} from '../../src/hitos/cementerio-sur.js'
+import {puntoEnPoligono} from '../../src/hitos/suprimir.js'
 
 const plano={ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]}
 const coords=crearCoords(plano)
+
+const mismoPunto=(a,b)=>a[0]===b[0]&&a[1]===b[1]
+const esVertice=(p,poly)=>poly.some(q=>mismoPunto(p,q))
+const area=poly=>Math.abs(poly.reduce((s,[x,z],i)=>{const [u,v]=poly[(i+1)%poly.length];return s+x*v-u*z},0))/2
+const giro=([ax,az],[bx,bz],[cx,cz])=>(bx-ax)*(cz-bz)-(bz-az)*(cx-bx)
+const seCruzan=(a,b,c,d)=>{
+ const g=([px,pz],[qx,qz],[rx,rz])=>(qx-px)*(rz-pz)-(qz-pz)*(rx-px)
+ return g(a,b,c)*g(a,b,d)<0&&g(c,d,a)*g(c,d,b)<0
+}
+/** Cuántos pares de lados no contiguos se cruzan: 0 en un polígono simple. */
+const autocruces=poly=>{
+ let n=0
+ for(let i=0;i<poly.length;i++)for(let j=i+2;j<poly.length;j++){
+  if(i===0&&j===poly.length-1)continue
+  if(seCruzan(poly[i],poly[(i+1)%poly.length],poly[j],poly[(j+1)%poly.length]))n++
+ }
+ return n
+}
+/** Cuántos vértices están en línea recta entre sus vecinos y por tanto no aportan nada. */
+const colineales=poly=>poly.filter((b,i)=>Math.abs(giro(poly[(i+poly.length-1)%poly.length],b,poly[(i+1)%poly.length]))<1e-9).length
 
 describe('Cementerio General del Sur',()=>{
  test('recorta las vías en el perímetro irregular del recinto',()=>{
@@ -28,29 +49,52 @@ describe('Cementerio General del Sur',()=>{
  })
 
  test('el contorno de 1946 envuelve al de 1936 y suma los campos del norte que dibuja ese plano',()=>{
-  // Arrange: un punto de los campos nuevos (plano de 1946, y ≈ 11900) y uno del núcleo
-  const dentro=([x,z],poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c}
-  const campoNorte=[7400,11900],nucleo=[7100,12500],ladera=[6900,11800]
+  // Arrange: un punto de los campos nuevos (plano de 1946, y ≈ 11900), uno del núcleo y dos que no entran:
+  // la ladera del oeste (px 6500, 12000: fuera del borde oeste de la franja) y el monte del norte (px 6900, 11800,
+  // 105 m más al norte que el borde del campo en esa x). Se usa el predicado de producción, no una copia.
+  const campoNorte=[7400,11900],nucleo=[7100,12500],laderaOeste=[6500,12000],monteNorte=[6900,11800]
   // Act / Assert
-  expect(dentro(campoNorte,CONTORNO_SUR_1946)).toBe(true)
-  expect(dentro(campoNorte,CONTORNO_SUR_1936)).toBe(false)
-  expect(dentro(nucleo,CONTORNO_SUR_1946)).toBe(true)
-  expect(dentro(ladera,CONTORNO_SUR_1946)).toBe(false) // la ladera sin cruces, al oeste de los campos nuevos, no entra
-  for(const p of CONTORNO_SUR_1936)expect(dentro(p,[...CONTORNO_SUR_1946]) || CONTORNO_SUR_1946.some(q=>q[0]===p[0]&&q[1]===p[1])).toBe(true)
-  // la franja nueva es exactamente lo que 1946 suma a 1936: sus áreas cierran y ningún vértice suyo cae dentro de 1936
-  const area=poly=>Math.abs(poly.reduce((s,[x,z],i)=>{const [u,v]=poly[(i+1)%poly.length];return s+x*v-u*z},0))/2
+  expect(puntoEnPoligono(campoNorte,CONTORNO_SUR_1946)).toBe(true)
+  expect(puntoEnPoligono(campoNorte,CONTORNO_SUR_1936)).toBe(false)
+  expect(puntoEnPoligono(nucleo,CONTORNO_SUR_1946)).toBe(true)
+  expect(puntoEnPoligono(laderaOeste,CONTORNO_SUR_1946)).toBe(false)
+  expect(puntoEnPoligono(monteNorte,CONTORNO_SUR_1946)).toBe(false)
+  for(const p of CONTORNO_SUR_1936)expect(puntoEnPoligono(p,CONTORNO_SUR_1946) || esVertice(p,CONTORNO_SUR_1946)).toBe(true)
+  // la franja nueva es exactamente lo que 1946 suma a 1936: sus áreas cierran y ningún vértice suyo cae dentro de 1936.
+  // Ojo: que las áreas cierren NO prueba el empalme (el teorema del zapatero lo da para cualquier par de índices):
+  // eso lo fija el test siguiente.
   expect(area(CAMPOS_NORTE_1946)+area(CONTORNO_SUR_1936)).toBeCloseTo(area(CONTORNO_SUR_1946),-2)
   expect(area(CAMPOS_NORTE_1946)).toBeGreaterThan(area(CONTORNO_SUR_1936)*0.2)
-  for(const p of CAMPOS_NORTE_1946)expect(dentro(p,CONTORNO_SUR_1936)&&!CONTORNO_SUR_1936.some(q=>q[0]===p[0]&&q[1]===p[1]),`${p}`).toBe(false)
+  for(const p of CAMPOS_NORTE_1946)expect(puntoEnPoligono(p,CONTORNO_SUR_1936)&&!esVertice(p,CONTORNO_SUR_1936),`${p}`).toBe(false)
  })
 
- test('la franja de 1946 no dibuja ningún camino y sus piezas no pisan la frontera con 1936',()=>{
+ test('la franja empalma con el contorno de 1936 en el vértice del noroeste y en el del noreste, sin cruzarse',()=>{
+  // Arrange: los dos vértices de 1936 por donde el contorno de 1946 deja el viejo y vuelve a él, en píxeles del
+  // mosaico. Están escritos acá a propósito: un empalme corrido un vértice deja pasar las áreas y la pertenencia,
+  // así que lo que fija el contorno es esta cadena compartida y que ninguno de los dos polígonos se autointersecte.
+  const NOROESTE=[6678,12090],NORESTE=[7820,12294]
+  const i0=CONTORNO_SUR_1936.findIndex(v=>mismoPunto(v,NOROESTE)),i1=CONTORNO_SUR_1936.findIndex(v=>mismoPunto(v,NORESTE))
+  // Act
+  const nuevos=CAMPOS_NORTE_1946.filter(v=>!esVertice(v,CONTORNO_SUR_1936))
+  // Assert: 1946 es el contorno de 1936 con la cadena [i0, i1] sustituida por los vértices nuevos, y la franja
+  // recorre esos vértices nuevos y vuelve por la misma cadena, al revés
+  expect([i0,i1]).toEqual([3,10])
+  expect(nuevos).toHaveLength(14)
+  expect(CONTORNO_SUR_1946).toEqual([...CONTORNO_SUR_1936.slice(0,i0+1),...nuevos,...CONTORNO_SUR_1936.slice(i1)])
+  expect(CAMPOS_NORTE_1946).toEqual([...nuevos,...CONTORNO_SUR_1936.slice(i0,i1+1).reverse()])
+  for(const poly of [CONTORNO_SUR_1936,CONTORNO_SUR_1946,CAMPOS_NORTE_1946])expect(autocruces(poly)).toBe(0)
+  // y ningún vértice redundante: tres seguidos colineales serían ruido que el shader de suelos propios paga por píxel
+  for(const poly of [CONTORNO_SUR_1946,CAMPOS_NORTE_1946])expect(colineales(poly)).toBe(0)
+ })
+
+ test('la franja de 1946 no dibuja ningún camino',()=>{
   // Arrange: un lienzo mínimo que anota lo que la parte emite
   const piezas=[]
   const p={sobreTerreno(){return p},geo(g,o){piezas.push({g,o});return p}}
   // Act
   const r=cementerioSurParte(p,{fase:'norte-1946'})
-  // Assert: suelo + sepulturas/placas + troncos/copas, sin planos de camino (color camino 0xc7b99a)
+  // Assert: suelo + sepulturas/placas + troncos/copas, sin planos de camino (color camino 0xc7b99a).
+  // Que las piezas no pisen la frontera con 1936 lo prueba el test siguiente, midiendo la geometría.
   expect(r.fase).toMatch(/1946/)
   expect(piezas.some(x=>x.o?.color===0xc7b99a)).toBe(false)
   expect(piezas.length).toBeGreaterThan(20)
