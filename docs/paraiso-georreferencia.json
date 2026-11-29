@@ -1,0 +1,27 @@
+{
+  "fuente": "Plano de Razetti de 1911 calzado sobre el mosaico DCN de 1936 (fuentes/derivados/1911/calzado.tif, RMS 6,7 m, sin anclas en este sector), el propio mosaico de 1936 y el plano de 1946 (fuentes/derivados/1946/plano.jpg, 4 m por píxel en la copia consultada)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "la pista de 1911, por el rectángulo mínimo del trazo de su línea interior (OpenCV, componente conexa); la de 1936, por seis puntos leídos a ojo sobre ampliaciones con rejilla, ajustados a un estadio. No es mensura.",
+  "pista_1911": {
+    "rotulo": "HIPODROMO DEL PARAISO",
+    "dibujo": "óvalo de doble línea (pista) rodeado por un camino; edificios rojos (públicos) al sur, entre la pista y la avenida del Paraíso; un camino de acceso desde la avenida",
+    "rectangulo_minimo_linea_interior": { "centro_px": [5731.1, 9903.6], "lados_m": [409.4, 213.6], "angulo_grados": -25.4, "esquinas_px": [[5452.6, 10272], [5269.7, 9885.9], [6009.5, 9535.3], [6192.5, 9921.4]] },
+    "modelo": { "centro_px": [5731, 9904], "angulo_grados": -25.4, "largo_m": 415, "ancho_m": 220, "pista_m": 12, "tramos": 32, "nota": "estadio exterior: el rectángulo de la línea interior más 3 m de pista por lado; el ancho de 12 m es nominal (el plano dibuja 3 a 4 m de símbolo)" },
+    "edificios_del_sur_px": "entre (5530, 10230) y (5760, 10330), en rojo: ¿tribunas y dependencias? Sin rótulo; no se modelan"
+  },
+  "pista_1936": {
+    "rotulo": "HIPODROMO NACIONAL",
+    "rotulo_1946": "HIPODROMO NACIONAL; CABALLERIZAS al noroeste",
+    "dibujo": "pista de línea continua por fuera y discontinua por dentro; campo interior con un redondel; un rectángulo sin rótulo al norte (hacia (5850, 9690), 64 × 48 m); edificios al sur sobre la avenida; caballerizas y un cuadro con patio al noroeste",
+    "puntos_leidos_px": { "recta_norte": [[4935, 10028], [5974, 9613]], "recta_sur": [[5074, 10359], [6082, 9967]], "extremo_oeste": [4864, 10163], "extremo_este": [6181, 9744] },
+    "ajuste": { "centro_px": [5534, 9985], "angulo_grados": -21.5, "rectas_a_m": [-287, 273], "rectas_b_m": [-91, 91], "extremos_a_m": [-344, 345], "nota": "las rectas caen a ±2 m de b = ±91 m; el extremo este a 6 m del eje; el extremo oeste leído queda 40 m fuera del eje (mal leído o la curva no es un semicírculo)" },
+    "modelo": { "centro_px": [5534, 9985], "angulo_grados": -21.5, "largo_m": 690, "ancho_m": 185, "pista_m": 12, "tramos": 40, "area_del_ovalo_m2": 120300, "nota": "unas 12 ha; FAC y la Fundación Polar dan 10 ha para el terreno de 1908" },
+    "mundo_m": { "centro": [-1717, 1573] }
+  },
+  "monumentos": {
+    "redoma_1911": { "px": [5385, 10570], "dibujo": "redoma sobre la avenida del Paraíso, al sur del hipódromo, con un círculo rojo (símbolo de edificio público) en el centro; de ella sale una avenida hacia el suroeste", "candidato": "el cruce de la avenida de La Vega con la 19 de Diciembre, donde FAC pone a La India desde el 21-8-1911 y a Washington desde el 19-4-1921", "certeza": "baja: el plano no rotula esas avenidas; el calce de Razetti no tiene anclas en el sector" },
+    "pedestal_1936": { "px": [5398, 10545], "dibujo": "un cuadrado chico girado 45° en el eje de una avenida, entre dos plazas ajardinadas gemelas (hacia (5310, 10460) y (5450, 10620)), junto al Instituto Pedagógico y al sur de la pista", "candidato": "«a un costado del Hipódromo, frente a dos plazas gemelas», donde FAC pone a La India desde 1921; a 12 m de la redoma de 1911, con lo que La India y Washington habrían compartido el mismo cruce, lo que FAC no dice", "certeza": "baja" },
+    "decision": "sin marcas ni modelo: ninguno de los dos emplazamientos se verifica con los planos; quedan en docs/issue-266-el-paraiso.md"
+  },
+  "manzanas_del_modelo": { "dentro_del_ovalo_de_1936": [{ "id": "M5-6378-A0", "area_m2": 102, "nota": "una edificación chica dentro del campo; 100 % bajo el recinto: la R13 la retira en 1936 y 1946. Al cargar, la reserva esconde 1 casa genérica" }], "dentro_del_ovalo_de_1911": "ninguna: en 1911 el generador no tiene manzanas en el sector" }
+}
