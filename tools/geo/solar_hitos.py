@@ -52,7 +52,11 @@ def _rectangulo(p):
 
 
 def _poligono(o):
-    return Polygon(o.get('limite', o['poligono']) if isinstance(o, dict) else o).buffer(0)
+    """Un polígono de la entrada: un anillo suelto, o {poligono|limite, huecos} (la calzada trae sus huecos: el terreno que
+    encierra un circuito de calles no es calzada)."""
+    if isinstance(o, dict):
+        return Polygon(o.get('limite', o['poligono']), o.get('huecos', [])).buffer(0)
+    return Polygon(o).buffer(0)
 
 
 def _con_contorno(m, p, m2):
@@ -102,7 +106,7 @@ def ajustar_al_solar(manzanas, hitos, epoca, metro, calzada=(), ocupadas=(), rec
     partes_nuevas = {}          # índice → [polígonos sueltos tras un recorte]
     recortes, devueltos, solares, ocupados = [], [], [], []
     usados = set(por_id)
-    vedado = unary_union([Polygon(c).buffer(0) for c in calzada]+[_poligono(o) for o in ocupadas]) if (calzada or ocupadas) else None
+    vedado = unary_union([_poligono(c) for c in calzada]+[_poligono(o) for o in ocupadas]) if (calzada or ocupadas) else None
     ocupado_por_retiradas = unary_union([_poligono(o) for o in ocupadas]) if ocupadas else None
     indice = STRtree(contornos) if contornos else None
 
@@ -114,20 +118,29 @@ def ajustar_al_solar(manzanas, hitos, epoca, metro, calzada=(), ocupadas=(), rec
         if any(h['id'] == r['hito'] and vivo(h, epoca) for h in hitos):
             recortes.append(r)
             continue
-        i = por_id.get(r['manzana'])
-        if i is None:
-            devueltos.append({**r, 'manzana': None})
-            continue
-        vuelto = _sumar(actual(i), Polygon(r['poligono']).buffer(0), metro)
-        if vuelto is not None:
-            cambiadas[i] = vuelto
-        devueltos.append(r)
+        franja = Polygon(r['poligono']).buffer(0)
+        # a su manzana, o a una de las partes que el recorte dejó sueltas (recortadaDe); si ninguna la toca, sigue como recorte
+        destinos = [i for i in [por_id.get(r['manzana'])] if i is not None]
+        destinos += [i for i, m in enumerate(manzanas) if m.get('recortadaDe') == r['manzana']]
+        for i in destinos:
+            vuelto = _sumar(actual(i), franja, metro)
+            if vuelto is not None:
+                cambiadas[i] = vuelto
+                devueltos.append({**r, 'vuelveA': manzanas[i]['id']})
+                break
+        else:
+            if not destinos:
+                devueltos.append({**r, 'manzana': None})  # la manzana ya no existe: no hay a qué volver
+            else:
+                recortes.append({**r, 'sinVolver': True})
 
     for h in sorted(hitos_de_epoca(hitos, epoca), key=lambda h: h['id']):
         recinto = h['recinto']
         if recinto.is_empty or indice is None:
             continue
-        candidatas = sorted(int(i) for i in indice.query(recinto.buffer(CONTACTO_M/metro)))
+        cerca = recinto.buffer(CONTACTO_M/metro)
+        # el índice tiene los contornos iniciales: las manzanas que crecieron o recuperaron una franja se miran aparte
+        candidatas = sorted({int(i) for i in indice.query(cerca)} | {i for i, p in cambiadas.items() if p.intersects(cerca)})
         cruces = [(i, actual(i).intersection(recinto).area) for i in candidatas]
         cruces = [(i, a) for i, a in cruces if a*m2 >= ROCE_M2]
         if any(clase({**_fila(actual(i), recinto, a)}) == 'grande' for i, a in cruces):

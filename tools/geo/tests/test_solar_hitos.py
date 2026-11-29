@@ -209,7 +209,7 @@ def test_la_franja_vuelve_a_su_manzana_cuando_el_hito_ya_no_esta():
     vuelve = ajustar_al_solar([b_recortada], hs, 6, METRO, recortes_previos=[previo])
     # Assert
     assert sigue['recortes'] == [previo] and sigue['devueltos'] == [] and sigue['manzanas'] == []
-    assert vuelve['devueltos'] == [previo] and vuelve['recortes'] == []
+    assert vuelve['devueltos'] == [{**previo, 'vuelveA': 'B'}] and vuelve['recortes'] == []
     [m] = vuelve['manzanas']
     assert m['id'] == 'B' and abs(m['areaM2'] - 100*100) < 1e-6
 
@@ -295,3 +295,59 @@ def test_la_duena_recibe_la_reserva_aunque_su_contorno_no_cambie():
     [m] = r['manzanas']
     assert m['id'] == 'M' and m['limite'] == ms[0]['limite'] and any(res['id'] == 'iglesia' for res in m['reservas'])
     assert r['solares'] == [{'hito': 'iglesia', 'manzana': 'M', 'sumadoM2': 0, 'recortadas': []}]
+
+
+# --- hilos de CodeRabbit en #404 ---
+
+def test_la_calzada_con_hueco_no_veda_el_terreno_que_encierra():
+    # Arrange: un circuito cerrado de calles alrededor de la muesca; la muesca queda dentro del hueco, no en la calzada
+    limite = [[0, 0], [200, 0], [200, 60], [160, 60], [160, 120], [200, 120], [200, 200], [0, 200]]
+    ms = [{**manzana('M', 0, 0), 'limite': limite}]
+    hs = [hito('casa', cuadro(120, 60, 80, 60))]
+    anillo = {'poligono': cuadro(-20, -20, 240, 240), 'huecos': [cuadro(-8, -8, 216, 216)]}  # calle de 12 px que rodea la manzana
+    r = ajustar(ms, hs, calzada=[anillo])
+    [m] = r['manzanas']
+    assert abs(m['areaM2'] - 100*100) < 1e-6  # la muesca entera volvió a la manzana
+    # el mismo anillo sin hueco (relleno) sí la vedaría
+    r2 = ajustar(ms, hs, calzada=[cuadro(-20, -20, 240, 240)])
+    assert r2['solares'][0]['sumadoM2'] == 0
+
+
+def test_la_franja_que_ya_no_toca_a_su_manzana_vuelve_a_una_parte_suelta_o_sigue_como_recorte():
+    hs = [hito('circo', cuadro(1000, 1000, 10, 10), nace=4, muere=6)]
+    # Arrange: B quedó en 310..612 y la parte B-R1 en 212..250; la franja 250..260 toca a B-R1, la 300..310 toca a B
+    b = manzana('B', 310, 0, 302, 40)
+    parte = {**manzana('B-R1', 212, 0, 38, 40), 'recortadaDe': 'B'}
+    f1 = {'manzana': 'B', 'hito': 'circo', 'poligono': cuadro(250, 0, 10, 40), 'areaM2': 100, 'epoca': 4}
+    f2 = {'manzana': 'B', 'hito': 'circo', 'poligono': cuadro(300, 0, 10, 40), 'areaM2': 100, 'epoca': 4}
+    f3 = {'manzana': 'B', 'hito': 'circo', 'poligono': cuadro(270, 0, 10, 40), 'areaM2': 100, 'epoca': 4}  # no toca a nadie
+    # Act
+    r = ajustar_al_solar([b, parte], hs, 6, METRO, recortes_previos=[f1, f2, f3])
+    # Assert
+    assert [(d['poligono'][0][0], d['vuelveA']) for d in r['devueltos']] == [(250, 'B-R1'), (300, 'B')]
+    assert r['recortes'] == [{**f3, 'sinVolver': True}]
+    ids = {m['id']: m for m in r['manzanas']}
+    assert abs(ids['B']['areaM2'] - (302+10)*40*METRO*METRO) < 1e-6 and abs(ids['B-R1']['areaM2'] - (38+10)*40*METRO*METRO) < 1e-6
+
+
+def test_un_hito_posterior_ve_la_manzana_ya_crecida():
+    # Arrange: `a` agranda M hacia el este (encajado en una muesca); `b` cae en lo que M ganó
+    limite = [[0, 0], [200, 0], [200, 40], [100, 40], [100, 80], [200, 80], [200, 200], [0, 200]]
+    ms = [{**manzana('M', 0, 0), 'limite': limite}]
+    hs = [hito('a', cuadro(100, 40, 100, 40)), hito('b', [[240, 45], [260, 45], [260, 65], [240, 65]])]
+    # con `b` fuera de la manzana crecida (240..260 > 200) sigue sin dueña; lo que importa es que `a` sí la ve crecida.
+    # Caso real del hilo: M crece con `a` hasta 280; `b` en 240..260 queda dentro
+    limite2 = [[0, 0], [200, 0], [200, 40], [100, 40], [100, 80], [200, 80], [200, 200], [0, 200]]
+    hs2 = [hito('a', cuadro(100, 40, 180, 40)), hito('b', [[240, 45], [260, 45], [260, 65], [240, 65]])]
+    r = ajustar_al_solar([{**manzana('M', 0, 0), 'limite': limite2}], hs2, 1, METRO)
+    por_hito = {s['hito']: s for s in r['solares']}
+    assert por_hito['a']['manzana'] == 'M' and por_hito['a']['sumadoM2'] > 0
+    assert por_hito['b']['manzana'] == 'M' and r['ocupados'] == []
+
+
+def test_el_area_tras_el_retiro_se_actualiza_si_la_manzana_la_trae():
+    limite = [[0, 0], [200, 0], [200, 60], [160, 60], [160, 120], [200, 120], [200, 200], [0, 200]]
+    ms = [{**manzana('M', 0, 0), 'limite': limite, 'areaDespuesM2': 9400.0}]
+    hs = [hito('casa', cuadro(120, 60, 80, 60))]
+    [m] = ajustar(ms, hs)['manzanas']
+    assert m['areaDespuesM2'] == m['areaM2'] == 10000.0

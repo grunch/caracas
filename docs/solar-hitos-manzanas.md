@@ -29,17 +29,20 @@ asunto de R13 (ni ocupa la mitad de una manzana ni es mayor que ella):
    `-R<k>` (`recortadaDe`), con el primer `k` libre entre todos los ids de la época (una manzana ya partida que se
    vuelve a partir no repite `-R1`).
 4. **Sin dueña.** Si ninguna manzana tiene la mitad del recinto (el Cuartel San Carlos, cuya manzana propia ya está
-   retirada), todas pierden su franja y el recinto queda como suelo ocupado: el plano de la época no levanta otra
-   manzana encima (`ocupadasParaAmpliar`).
-
+   retirada), todas pierden su franja y el recinto queda registrado como suelo ocupado (`ocupados`). Ese registro **no**
+   recorta lo que el plano de la época levanta: las manzanas nuevas llegan enteras a R13 (si un hito grande las ocupa,
+   las retira enteras, como hasta ahora) y después pasan por este mismo ajuste (`sueloOcupadoParaAmpliar`).
 5. **Cuando el hito ya no está, la franja vuelve.** Como la manzana que R13 devuelve: las franjas recortadas se
    heredan de época en época (`recortesPorHito` del informe) y, en la primera época en que su hito no está en pie,
-   vuelven a su manzana (`devueltosPorHito`), sin casas ni árboles generados. Hoy el único caso es el Circo
+   vuelven a su manzana, o a una de las partes que el recorte dejó sueltas (`devueltosPorHito`, con `vuelveA`), sin
+   casas ni árboles generados; una franja que ya no toca ninguna de ellas sigue en `recortesPorHito` (`sinVolver`), y
+   una cuya manzana ya no existe queda registrada sin destino. Hoy el único caso es el Circo
    Metropolitano (1911–1936): en 1946 `M4-0353-A0` y `V1772-36183-0-0` recuperan sus franjas. Lo que la dueña ganó se
    queda con ella (es su manzana, con la reserva del hito mientras viva).
 
 Lo que decide queda en cada informe `retiro<año>/manzanas-<año>-informe.json` (`solaresDeHitos`, `recortesPorHito`,
-`devueltosPorHito`) y en su `resumen.json`. `aplicarAjustes` (`tools/hitos-manzanas-lib.mjs`) lo aplica a las manzanas
+`devueltosPorHito`); el `resumen.json` de cada paso trae solo `solaresDeHitos` (qué hito ganó qué manzana y qué
+recortó), no las franjas ni las devueltas. `aplicarAjustes` (`tools/hitos-manzanas-lib.mjs`) lo aplica a las manzanas
 sin tocar sus casas. Los hitos se tratan en orden de id dentro de un paso y cada uno ve las manzanas como las dejó el
 anterior, pero **no las partes nuevas** (`-R<k>`) que el anterior creó en ese mismo paso: dos hitos que se reparten una
 misma manzana en la misma época la ven entera y recortada, no partida. Hoy no pasa en ninguna época; si pasara, el
