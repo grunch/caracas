@@ -1,0 +1,16 @@
+{
+  "alcance": "Límites registrados de la época de 1936 (specs/13-reglas-de-construccion.md, § 2.7, punto 7). Cada entrada dice la regla, el elemento, la evidencia, el motivo y la fecha. Un límite no amplía ninguna tolerancia: deja escrito por qué una regla no se cumple en un caso concreto y qué haría falta para cerrarlo.",
+  "marcas": [
+    {
+      "regla": "R9",
+      "elemento": "museo-boliviano",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8984, 6712] del mosaico de 1936, en el frente norte de la Plaza Bolívar, al este del solar del Palacio de la Gobernación (#260). No hay hito que la sostenga: ningún plano del catálogo separa la huella del edificio de Chataing de la de sus vecinos (plano de Razetti de 1911, ventana x 8830–9160 · y 6600–6790: una sola mancha roja de x 8904 a 9024 que junta la Dirección General de Correos, n.º 14, con este edificio, n.º 23, sin separación legible, y con un calce de p90 12 m; plano DCN de 1936, ventana x 8870–9120 · y 6630–6760: solo el recuadro rayado del palacio, x 8900–8975, y el resto bajo su rótulo; plano DCN de 1946, escaneo de 1950 a 0,64 m por píxel: un único polígono rayado que junta el palacio con lo contiguo, sin división interna). Tampoco hay estudio en grunch/miraflores, ni medidas publicadas: las fuentes solo dicen «dos plantas» y «pequeño». Detalle en docs/museo-boliviano-georreferencia.json y docs/museo-boliviano-integracion.md.",
+      "motivo": "El edificio existió en esta época —y según la Fundación Arquitectura y Ciudad «aún se conserva»— y dejarlo sin nombre sería peor que nombrarlo: el rótulo cae sobre las casas genéricas de la manzana del frente norte. Se prefiere el rótulo con su incertidumbre declarada (±20 m a lo largo del frente, en la marca y en la ficha) antes que inventar un volumen sin fuente, y la marca se colocó fuera de la planta y de la reserva del hito vecino `gobernacion`, con un test que lo comprueba.",
+      "cierre": "Un plano de parcelas o un levantamiento de la manzana del frente norte, o una hoja del DCN sin el rótulo encima, y una vista con licencia. Con eso el hito se instala y el límite se retira.",
+      "fecha": "2026-11-29",
+      "pr": "https://github.com/grunch/caracas/pull/428",
+      "issue": "https://github.com/grunch/caracas/issues/367"
+    }
+  ]
+}

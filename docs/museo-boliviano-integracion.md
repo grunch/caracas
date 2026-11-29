@@ -59,8 +59,10 @@ comprueba.
 | `docs/civiles-1935-integracion.md` (#260, ya en `main`) | Registra el edificio como «el museo de Chataing (luego Biblioteca, Museo Boliviano y Prefectura): **otro edificio**», que no se dibuja, y que en 1946 el plano trae «un recuadro más largo, sin rótulo, que toma también lo vecino» | Es trabajo propio del repo, no una fuente externa |
 
 Las páginas se leyeron el 29-11-2026 a través de un resumen automático de cada una, con citas breves
-limitadas a 125 caracteres; las frases entre comillas se cotejaron contra ese resumen. **Ninguna imagen trae
-licencia declarada**: el criterio del issue sobre referencias visuales queda **sin cumplir**.
+limitadas a 125 caracteres; las frases entre comillas se cotejaron contra ese resumen. **Ninguna de las tres páginas declara
+licencia ni estado de derechos**, ni de sus textos ni de sus imágenes: por eso de los textos solo se citan
+frases breves entre comillas, con autor, título y fecha, y ninguna imagen se usa. El criterio del issue
+sobre referencias visuales queda **sin cumplir**.
 
 ## Ficha de evidencias por etapa
 
@@ -105,12 +107,22 @@ inferencia nuestra.
 2. **Uso después de 1936**: sin fuente. Que pasara a Prefectura consta sin año.
 3. **Destino original**: Museo de Historia Natural (2024) o Biblioteca Nacional (2013 y 2016).
 
-## R13: los hitos y las manzanas
+## R13 y R9: las reglas de construcción
 
-**No aplica**: no hay hito ni reserva, así que el PR no cruza ninguna manzana, no retira ninguna y ninguna
-vuelve. Se comprobó además, con un test, que la marca no cae dentro de la planta ni de la reserva del
-Palacio de la Gobernación (#260), que es el hito vecino en la misma manzana. **Este PR no regenera los datos
-publicados.**
+**R13 no aplica**: no hay hito ni reserva, así que el PR no cruza ninguna manzana, no retira ninguna y
+ninguna vuelve. Se comprobó además, con un test, que la marca no cae dentro de la planta ni de la reserva
+del Palacio de la Gobernación (#260), que es el hito vecino en la misma manzana. **Este PR no regenera los
+datos publicados.**
+
+**R9 («cada nombre en su lugar») no se cumple, y queda registrada como límite.** La regla pide que la marca
+de un edificio en pie caiga sobre su hito o sobre un edificio que lo represente; sin huella separable no hay
+hito, así que el rótulo cae sobre las casas genéricas de la manzana del frente norte. El cierre que admite
+la propia regla es el límite «hito pendiente», y va registrado por época —con la regla, el elemento, la
+evidencia, el motivo, el cierre y la fecha que pide `specs/13-reglas-de-construccion.md` § 2.7, punto 7— en
+[`specs/reglas/limites-1911.json`](../specs/reglas/limites-1911.json),
+[`limites-1936.json`](../specs/reglas/limites-1936.json) y
+[`limites-1946.json`](../specs/reglas/limites-1946.json). El PR #427 (Hotel Klindt) crea los mismos tres
+archivos para su marca: al fusionar hay que conservar las dos entradas de cada año.
 
 ## Rendimiento
 
