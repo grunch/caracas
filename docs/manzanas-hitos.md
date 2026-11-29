@@ -125,13 +125,16 @@ de lo que el plano de esa época dibuja edificado: la huella del propio edificio
 - **Plaza La Concordia y solar de La Rotunda (41 %), Universidad con San Francisco (40 %), Catedral con el Palacio
   Arzobispal (35 %)**: chicos, dentro de su manzana. La Rotunda (1889–1911) ocupa 27 % de la suya; al morir, la
   manzana sigue y el solar queda dentro.
-- **A caballo (límite, no se corrige acá):** el **Circo Metropolitano** (arriba), el **Panteón** (31 % de su huella sobre `V1772-38339`, 14 % de esa
-  manzana, de 1843 a 1946) y **San Agustín** (38 % sobre `U1772-0134`, 5 % de la manzana, en 1936 y 1946) pisan el
-  borde de una manzana y el resto cae en la calle. No son mayores que la manzana ni la ocupan: retirarla abriría un
-  hueco de una cuadra entera por un solape de calce. El modelo queda en parte sobre suelo de manzana, como antes. Lo que corresponde es revisar la posición del hito contra el
-  plano, no la manzana.
-- **Roces** (se conservan): Hospital Vargas con `M4-0065` y `M4-0066` (3 % y 2 %), Teatro Municipal con
-  `U1772-0052` (1 %), Circo Metropolitano con `V1772-36189` (1 %), San Agustín con `U1772-0133` (0,4 %).
+- **A caballo: ya no es un límite.** El Circo Metropolitano (sobre `M4-0353`), el Panteón (`V1772-38320`), San
+  Agustín (`U1772-0134`), La Candelaria (`U1843-0177`), Santa Rosalía (`V1772-37014`), Las Mercedes (`U1772-0069` y
+  `V1772-38487`) y el Cuartel San Carlos (`U1843-0051` y `U1843-0053`) pisaban el borde de una manzana y el resto
+  caía en la calle o en otra. Desde [`solar-hitos-manzanas.md`](solar-hitos-manzanas.md) el solar de un hito es de
+  una sola manzana: la manzana que no lo tiene pierde la franja que el recinto le pisa (de 32 a 1.241 m²), con sus
+  casas y árboles de esa época, y el cruce desaparece de la tabla. Queda uno solo, en 1946: el bloque 7 de El
+  Silencio sobre `V1772-36229`, que es asunto de los bloques (varios hitos sobre la misma cuadra).
+- **Roces de más de 25 m²** se recortan igual (Hospital Vargas con `M4-0065` y `M4-0066`, Teatro Municipal con
+  `U1772-0052`, Circo Metropolitano con `V1772-36183`, San Agustín con `U1772-0133`, Las Mercedes con `U1772-0068`);
+  los de menos (La Candelaria con `V1772-38430`, 2 m²) son ruido de calce y se conservan.
 
 
 ## Cuando el hito ya no está, la manzana vuelve
