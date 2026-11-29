@@ -113,8 +113,10 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
 
 ## Rendimiento
 
-El hito va en la malla única de los hitos: **ninguna llamada de dibujo más**. Suma **118 triángulos** (tres
-cuerpos con tejado y la linterna). Con `main` (`5072bca1`): 659.894 triángulos hasta 1936 y 1.139.407 en total,
-dentro de los topes de 660.000 y 1.140.000 (`tests/unit/hitos.test.js`). Build: 359,6 kB al abrir y 206,9 kB de
+El hito va en la malla única de los hitos: **ninguna llamada de dibujo más** (`medir-rendimiento` da las
+mismas llamadas por cuadro en las tres vistas). Suma **118 triángulos** a la malla (tres cuerpos con tejado y la
+linterna); medido con el sitio construido y GPU, el cuadro entero dibuja **+236 triángulos** y **+359 vértices**,
+el doble de los 118 porque el cuadro suma el pase de sombras y el de color. Con `main` (`5072bca1`): 659.894 triángulos hasta 1936 y 1.139.407 en total,
+dentro de los topes de 660.000 y 1.140.000 (`tests/unit/hitos.test.js`). Build: 360,1 kB al abrir y 207,1 kB de
 workers, contra 357,2 y 205,5 de `main`; los topes suben a 362 y 209 (lo medido más 2 kB, redondeado hacia
 arriba, `tools/rendimiento/presupuesto.json`).
