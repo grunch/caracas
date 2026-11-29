@@ -138,11 +138,14 @@ test('en modo liviano no activa las teselas finas de 3072 px al acercarse', asyn
   expect(teselasPedidas).toEqual([])
 })
 
-test('al abrir en 1772 y en tinta no pide las manzanas modernas, el verde colonial ni las fichas o plantas diferidas', async ({ page }) => {
+// Los campos de suelo (megabytes de imagen) y las plantas de los hitos no se piden hasta que hacen falta. Los
+// textos de las fichas no están en esta lista a propósito: salen del paquete de entrada, pero se piden enseguida
+// en su propio bloque, porque una ficha que se abre sin su texto es peor que 31 kB en paralelo (ver src/ficha-panel.js).
+test('al abrir en 1772 y en tinta no pide las manzanas modernas, el verde colonial ni las plantas de los hitos', async ({ page }) => {
   const pedidos = []
   page.on('request', (r) => pedidos.push(r.url()))
   await page.goto('/?sinintro&sinsw')
   await page.waitForFunction(() => window.lab?.ready === true && Boolean(window.lab.lineaDeTiempo), null, { timeout: 60000 })
   await page.waitForTimeout(500)
-  expect(pedidos.filter((u) => /\/(datos|plano)\/suelo-manzanas|fichas-datos|hitos\/plantas\.js/.test(u))).toEqual([])
+  expect(pedidos.filter((u) => /\/(datos|plano)\/suelo-manzanas|hitos\/plantas\.js/.test(u))).toEqual([])
 })

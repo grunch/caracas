@@ -11,6 +11,8 @@ import './fichas.css'
 
 const SIN_FOTO = 'Sin imagen de época confiable de este lugar.'
 const DE_OTROS_AÑOS = 'No hay imagen de esta época: las que siguen son de otros años.'
+const TEXTO_EN_CAMINO = 'Buscando lo que se sabe de este lugar…'
+const TEXTO_NO_LLEGO = 'No se pudo traer lo que se sabe de los lugares: recarga la página para leerlo.'
 const DESLIZ_PX = 44 // cuánto hay que arrastrar la foto del visor para pasar a la otra
 
 function crear(etiqueta, props = {}, ...hijos) {
@@ -40,6 +42,10 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
   const estado = { marca: null, epoca: null, contenido: null, fotos: [], visor: null }
   let textos = fichas
   let pedidoDeFichas = null
+  // mientras el texto histórico viaja (o si no llegó) la ficha lo dice: sin él muestra solo lo que sabe la
+  // marca, y una ficha a medias no se distingue de una ficha sin datos
+  let textosPendientes = Boolean(cargarFichas)
+  let textosFallaron = false
 
   // --- el panel ---
   const titulo = crear('h2', { id: 'ficha-titulo', tabIndex: -1 })
@@ -93,6 +99,8 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
       c.hoy ? crear('p', { clase: 'hoyes' }, crear('b', { textContent: 'Hoy' }), ` · ${c.hoy}`) : null,
       c.dudas ? crear('p', { clase: 'dudas' }, crear('b', { textContent: 'Por verificar' }), ` · ${c.dudas}`) : null)
     cuerpo.replaceChildren(...[
+      textosFallaron ? crear('p', { clase: 'faltan', textContent: TEXTO_NO_LLEGO }) : null,
+      textosPendientes && !textosFallaron ? crear('p', { clase: 'faltan', textContent: TEXTO_EN_CAMINO }) : null,
       principal && !c.hayDeEpoca ? crear('p', { clase: 'aviso', textContent: DE_OTROS_AÑOS }) : null,
       crear('div', { clase: 'fotos una' }, principal ? figura(principal, 0, c.hayDeEpoca) : null),
       c.nombres.length ? crear('ul', { clase: 'nombres', attrs: { 'aria-label': 'Los nombres del lugar en la línea de tiempo' } },
@@ -113,19 +121,31 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
 
   function ponerFichas(nuevas) {
     textos = nuevas ?? {}
+    textosPendientes = false
+    textosFallaron = false
     if (estado.marca) componer()
   }
 
+  /**
+   * Trae los textos históricos una sola vez (`cargarFichas`, un `import()` dinámico en el sitio). Dos pedidos
+   * seguidos comparten el mismo viaje; si falla, lo dice en la ficha abierta y el próximo pedido reintenta.
+   */
   function precargar() {
     if (!cargarFichas) return Promise.resolve(textos)
-    return (pedidoDeFichas ??= (async () => cargarFichas())().then((nuevas) => {
+    if (pedidoDeFichas) return pedidoDeFichas
+    textosPendientes = true
+    textosFallaron = false
+    pedidoDeFichas = (async () => cargarFichas())().then((nuevas) => {
       ponerFichas(nuevas)
       return textos
     }).catch((e) => {
       pedidoDeFichas = null
+      textosFallaron = true
       console.warn(`fichas: ${e.message}`)
+      if (estado.marca) componer() // la ficha abierta avisa en vez de quedarse a medias sin decirlo
       return textos
-    }))
+    })
+    return pedidoDeFichas
   }
 
   /** Abre la ficha de una marca (objeto o id). `foco: false` deja el foco donde está. */
@@ -134,7 +154,7 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
     if (!marca) return false
     estado.marca = marca
     estado.epoca = epocaDeFicha(epocaEn(marca))
-    if (cargarFichas && !pedidoDeFichas) precargar()
+    precargar() // idempotente: si ya viajaron (o están viajando) no pide nada más
     componer()
     cuerpo.scrollTop = 0
     panel.classList.add('ver')
@@ -251,8 +271,10 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
 /**
  * Las fichas enganchadas al visor: se abren al abrir una marca (evento `abrirmarca`, src/main.js) y se
  * cierran con ella; la época de cada lugar es la de la ola (los uniforms `U` de la ciudad), como en las marcas.
- * Los textos históricos (`src/fichas-datos.js`) se bajan bajo demanda al acercarse o abrir una marca; las fotos
- * llegan después, si hay manifiesto (datos/fotos.json).
+ * Los textos históricos (`src/fichas-datos.js`, ~96 kB) salen del paquete de entrada (#419) y viajan en su propio
+ * bloque, pedido en cuanto arranca la página: así no cuentan en el JS que se baja al abrir (no están en el
+ * index.html), llegan en paralelo con la ciudad y ninguna ficha se abre sin su texto por esperar un gesto.
+ * Las fotos llegan después, si hay manifiesto (datos/fotos.json).
  */
 export function engancharFichas({ capa, U, pedir = (url) => fetch(url), cargarFichas = () => import('./fichas-datos.js').then((m) => m.FICHAS) }) {
   const fichas = crearFichas({
@@ -260,6 +282,7 @@ export function engancharFichas({ capa, U, pedir = (url) => fetch(url), cargarFi
     epocaEn: (m) => epocaAqui({ de: U.uEpocaDe.value, a: U.uEpocaA.value, ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(m.x, m.z)),
     alCerrar: (id) => { if (capa.abierta === id) capa.cerrar() },
   })
+  fichas.precargar() // en paralelo, sin bloquear nada: la ficha no espera el primer gesto para tener su texto
   // el evento que lanza el visor al abrir una marca; tocar de nuevo el cartel abierto lo cierra, y con él la ficha
   addEventListener('abrirmarca', ({ detail: marca }) => (capa.abierta === marca.id ? fichas.abrir(marca) : fichas.cerrar()))
   leerFotos(pedir).then(fichas.ponerFotos)

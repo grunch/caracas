@@ -293,5 +293,40 @@ describe('el panel de la ficha y el visor de fotos', () => {
     resolverFichas(FICHAS)
     await enVuelo
     expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', '1889Se hizo jardín.'])
+    expect(panelDiferido.porClase('faltan')).toEqual([])
+  })
+
+  test('mientras los textos viajan la ficha lo dice, y lo dice también si no llegan', async () => {
+    const avisado = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let rechazar
+    const cargarFichas = vi.fn(() => new Promise((_, no) => { rechazar = no }))
+    const diferidas = crearFichas({ marcas, cargarFichas, epocaEn: () => epoca })
+    const panelDiferido = doc.body.hijos[2]
+
+    diferidas.abrir('plaza')
+    expect(panelDiferido.porClase('faltan').map((h) => h.textContent)).toEqual(['Buscando lo que se sabe de este lugar…'])
+
+    rechazar(new Error('sin red'))
+    await vi.waitFor(() => expect(panelDiferido.porClase('faltan').map((h) => h.textContent))
+      .toEqual(['No se pudo traer lo que se sabe de los lugares: recarga la página para leerlo.']))
+    expect(avisado).toHaveBeenCalledWith('fichas: sin red')
+
+    // el fallo no deja el pedido pegado: al volver a abrir una ficha se reintenta y, si llega, el aviso se va
+    let resolver
+    cargarFichas.mockImplementation(() => new Promise((ok) => { resolver = ok }))
+    diferidas.abrir('plaza')
+    expect(cargarFichas).toHaveBeenCalledTimes(2)
+    expect(panelDiferido.porClase('faltan').map((h) => h.textContent)).toEqual(['Buscando lo que se sabe de este lugar…'])
+    resolver(FICHAS)
+    await diferidas.precargar()
+    expect(panelDiferido.porClase('faltan')).toEqual([])
+    avisado.mockRestore()
+  })
+
+  test('engancharFichas pide los textos al arrancar, sin esperar que se abra una ficha', () => {
+    const cargarFichas = vi.fn(() => new Promise(() => {}))
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+    engancharFichas({ capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')), cargarFichas })
+    expect(cargarFichas).toHaveBeenCalledTimes(1)
   })
 })

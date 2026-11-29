@@ -576,6 +576,9 @@ function cambioDeModo(nombre, dentro) {
   avisoModo.classList.remove('callado')
   clearTimeout(callarAyuda)
   if (!dentro) return
+  // se entró a un modo: a pie se choca con las plantas de los hitos, que vienen aparte (por el botón, por el
+  // menú o por window.lab: el pedido va aquí para que ningún camino entre sin ellas)
+  if (nombre === 'caminar') pedirPlantasDeHitos()
   const t = TEXTO_MODO[nombre]
   avisoModo.querySelector('.titulo').textContent = t.titulo
   avisoModo.querySelector('.raton').textContent = t.raton
@@ -605,7 +608,7 @@ for (const [nombre, modo] of Object.entries(MODOS)) {
   document.getElementById(nombre).addEventListener('click', (e) => {
     if (modo.activo) { modo.salir(); return }
     for (const otro of Object.values(MODOS)) otro.salir()
-    if (nombre === 'caminar') pedirPlantasDeHitos()
+    if (nombre === 'caminar') pedirPlantasDeHitos() // antes de entrar: el pedido viaja mientras se arma la rejilla
     levantar(true)
     if (!modo.entrar()) e.currentTarget.title = 'Las casas todavía no llegaron: prueba en un momento'
   })
