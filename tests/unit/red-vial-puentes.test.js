@@ -97,9 +97,24 @@ describe('los cruces reales (docs/puentes-guaire-calce.json)', () => {
   const red = importarPuentes(real, fuentesDePrueba())
   const etapaDe = (id, anio) => red.tramos.find((t) => t.id === id).etapas.find((e) => e.anio === anio)
 
-  it('importa los seis cruces calzados y el resultado es un registro válido', () => {
+  it('importa los once cruces calzados y el resultado es un registro válido', () => {
     expect(() => validarRedVial(red)).not.toThrow()
-    expect(red.tramos.map((t) => t.id)).toEqual(['puente:hierro', 'puente:sucre', 'puente:dolores', 'puente:restaurador', 'puente:19-diciembre', 'puente:ayacucho'])
+    expect(red.tramos.map((t) => t.id)).toEqual([
+      'puente:hierro', 'puente:sucre', 'puente:dolores', 'puente:restaurador', 'puente:19-diciembre', 'puente:ayacucho',
+      'puente:paraiso', 'puente:bolivar', 'puente:san-agustin', 'puente:mohedano', 'puente:lara',
+    ])
+  })
+
+  it('los cinco cruces restantes: El Paraíso existe en 1911 con el nombre de la leyenda; los otros cuatro están ausentes', () => {
+    expect(etapaDe('puente:paraiso', 1911).nombre).toBe('El Paraíso')
+    expect(etapaDe('puente:paraiso', 1911).estado).toBe('existente')
+    expect(etapaDe('puente:paraiso', 1911).certeza).toBe('documentada') // el desvío (4,2 m) cabe en el error del calce
+    expect(etapaDe('puente:paraiso', 1936).puntos).toEqual([[6994, 9244], [6977, 9318]])
+    for (const id of ['puente:bolivar', 'puente:san-agustin', 'puente:mohedano', 'puente:lara']) expect(etapaDe(id, 1911).estado, id).toBe('ausente')
+    expect(etapaDe('puente:san-agustin', 1936).nombre).toBeNull() // dibujado sin rótulo
+    expect(etapaDe('puente:san-agustin', 1946).nombre).toBe('Puente Sn. Agustín')
+    expect(etapaDe('puente:mohedano', 1936).puntos).toEqual([[12325.5, 8860], [12308, 8945]])
+    expect(etapaDe('puente:lara', 1946).punto_del_eje).toEqual([4436.75, 10140])
   })
 
   it('cada cruce lleva el nombre de cada época, no uno solo', () => {
@@ -141,8 +156,10 @@ describe('cobertura del registro del proyecto con los cruces', () => {
       return { tramos: puentes(c.tramos), inferidos: puentes(c.inferidos), sinMedir: puentes(c.sinMedir), ausentes: puentes(c.ausentes) }
     }
     expect(cuenta(1889)).toEqual({ tramos: 2, inferidos: 0, sinMedir: 0, ausentes: 0 })
-    expect(cuenta(1911)).toEqual({ tramos: 2, inferidos: 3, sinMedir: 0, ausentes: 1 })
-    expect(cuenta(1936)).toEqual({ tramos: 1, inferidos: 0, sinMedir: 5, ausentes: 0 })
-    expect(cuenta(1946)).toEqual({ tramos: 0, inferidos: 0, sinMedir: 4, ausentes: 0 })
+    // 1911: Hierro, Sucre y El Paraíso con cabezas; Dolores, Restaurador y 19 de Diciembre dudosos (inferidos); los demás no existen
+    expect(cuenta(1911)).toEqual({ tramos: 3, inferidos: 3, sinMedir: 0, ausentes: 5 })
+    // 1936: cabezas en Dolores, El Paraíso y Mohedano; punto del eje en los otros ocho
+    expect(cuenta(1936)).toEqual({ tramos: 3, inferidos: 0, sinMedir: 8, ausentes: 0 })
+    expect(cuenta(1946)).toEqual({ tramos: 0, inferidos: 0, sinMedir: 9, ausentes: 0 })
   })
 })
