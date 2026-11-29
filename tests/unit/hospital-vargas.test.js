@@ -77,6 +77,43 @@ describe('Hospital Vargas', () => {
       }
     }
   })
+  test('en 1889 los pabellones van en obra: muros a su altura, sin tejado; el tejado llega en 1911', () => {
+    // Pabellones centrados en (a = ±28, b = ±73): se miran los vértices con |z| > 40.
+    const teja = lineal(TONO.TEJA_VIEJA)
+    const porAnio = {}
+    for (const anio of [1889, 1911]) {
+      const lienzo = crearLienzo()
+      dibujarHospital(lienzo.hito({ origen: { x: 0, z: 0 } }), { anio })
+      const { posiciones, colores } = lienzo.datos()
+      let tejas = 0, topePabellon = 0, topeMuros = 0
+      for (let i = 0; i < posiciones.length / 3; i++) {
+        const [x, y, z] = [posiciones[3 * i], posiciones[3 * i + 1], posiciones[3 * i + 2]]
+        if (Math.abs(z) < 40) continue
+        const esTeja = [0, 1, 2].every(k => Math.abs(colores[3 * i + k] - teja[k]) < 1e-6)
+        if (esTeja) tejas++
+        topePabellon = Math.max(topePabellon, y)
+        if (Math.abs(x) > 20) topeMuros = Math.max(topeMuros, y)
+      }
+      porAnio[anio] = { tejas, topePabellon, topeMuros }
+    }
+    // 1889: ni un vértice de teja ni nada por encima de los muros (5,7 m); los muros sí llegan a su altura.
+    expect(porAnio[1889].tejas).toBe(0)
+    expect(porAnio[1889].topePabellon).toBeLessThan(5.8)
+    expect(porAnio[1889].topeMuros).toBeCloseTo(5.7, 1)
+    // 1911: pabellones terminados, con tejado a dos aguas por encima de los muros.
+    expect(porAnio[1911].tejas).toBeGreaterThan(0)
+    expect(porAnio[1911].topePabellon).toBeGreaterThan(8)
+  })
+
+  test('la ficha y la marca declaran que el estado en obra de 1889 es una convención', () => {
+    const texto1889 = FICHAS['hospital-vargas'].textos.find(([epoca]) => epoca === 3)[1]
+    expect(texto1889).toMatch(/sin (techo|cubierta)/)
+    expect(texto1889).toMatch(/convención|interpret/)
+    const marca = MARCAS.find(m => m.id === 'hospital-vargas')
+    expect(marca.dudas).toMatch(/sin cubierta/)
+    expect(marca.dudas).toMatch(/convención|interpret/)
+  })
+
   test('la marca va enlazada al hito y cae sobre su núcleo, no en el borde del solar', () => {
     const dato = MARCAS.find(m => m.id === 'hospital-vargas')
     expect(dato.hito).toBe('hospital-vargas')
