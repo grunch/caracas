@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, test, expect } from 'vitest'
 import { mercadoSanPablo, MARCO, BLOQUE, CRUJIAS, ALTO_LATERAL, ALTO_CENTRAL, CENTRO_LEIDO_PX, CORRIMIENTO_M } from '../../src/hitos/datos/mercado-san-pablo.js'
 import { teatroMunicipal } from '../../src/hitos/datos/teatro-municipal.js'
+import { hotelMajestic } from '../../src/hitos/datos/majestic.js'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
@@ -90,6 +91,12 @@ describe('la planta es el bloque 26 del plano de Mestre de 1889', () => {
     expect(partes.find((p) => p.ventanas).alto).toBe(ALTO_CENTRAL)
   })
 
+  test('tampoco toca la reserva del Hotel Majestic (#103), el otro vecino del este', () => {
+    const esquinas = [[35, -20.5], [35, 20.5], [-35, 20.5], [-35, -20.5]].map(([a, b]) => aPixeles(a, b))
+    for (const punto of esquinas) for (const pol of hotelMajestic.suprime ?? []) expect(puntoEnPoligono(punto, pol)).toBe(false)
+    expect(metros([MARCO.x, MARCO.y], [hotelMajestic.x, hotelMajestic.y])).toBeGreaterThan(150)
+  })
+
   test('no toca la reserva del Teatro Municipal, su vecino del este', () => {
     const recintoTeatro = teatroMunicipal.suprime
     const esquinas = [[35, -20.5], [35, 20.5], [-35, 20.5], [-35, -20.5]].map(([a, b]) => aPixeles(a, b))
@@ -142,5 +149,21 @@ describe('marca y ficha', () => {
 
   test('el hito está en hitosConPlanta para la regla R13', () => {
     expect(hitosConPlanta().filter((h) => h.id === 'mercado-san-pablo')).toHaveLength(1)
+  })
+})
+
+describe('la nota del cartel no rompe los locators por texto de los E2E (#364)', () => {
+  // El cartel de una marca es <b>nombre</b><i>nota</i> dentro de un .tag (src/marcas-capa.js): si la nota
+  // repitiera el nombre de otra marca que un E2E busca por texto, el locator dejaría de ser único.
+  const NOMBRES_BUSCADOS_EN_E2E = ['Capitolio', 'Plaza Bolívar', 'Plaza Mayor', 'Casa de los Bolívar',
+    'Convento de San Jacinto', 'Convento de La Merced', 'Arco de la Federación', 'Cuartel Veterano',
+    'Cementerio General del Sur', 'Hotel Majestic', 'Iglesia y plaza de San Pablo', 'Candelaria']
+
+  test('la nota del mercado no nombra a ninguna otra marca que los E2E localicen por texto', () => {
+    const { nota, nombre } = MARCAS.find((m) => m.id === 'mercado-san-pablo')
+    for (const buscado of NOMBRES_BUSCADOS_EN_E2E) {
+      if (nombre.includes(buscado)) continue
+      expect(`${nombre} ${nota}`, `la nota nombra «${buscado}»`).not.toContain(buscado)
+    }
   })
 })
