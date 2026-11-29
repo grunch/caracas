@@ -119,7 +119,7 @@ describe('construirHitos', () => {
     // 1.133.657 en total, dentro de los topes de 660.000 y 1.140.000.
     // El Hotel Majestic (#103) añade 394: medido 660.170 antes de 1946 y 1.139.683 en total; los topes suben a 662.000 y 1.142.000.
     // El Mercado de San Pablo (#364) suma 118: con el Hotel Majestic (#410) ya fusionado, medido 660.408 antes
-    // de 1946 y 1.139.921 en total, dentro de los topes de 662.000 y 1.142.000 que ya puso #103.
+    // de 1946 y 1.139.996 en total, dentro de los topes de 662.000 y 1.142.000 que ya puso #103.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(662_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).

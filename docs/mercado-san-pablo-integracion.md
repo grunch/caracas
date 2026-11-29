@@ -116,8 +116,9 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
 El hito va en la malla única de los hitos: **ninguna llamada de dibujo más** (`medir-rendimiento` da las
 mismas llamadas por cuadro en las tres vistas). Suma **118 triángulos** a la malla (tres cuerpos con tejado y la
 linterna); medido con el sitio construido y GPU, el cuadro entero dibuja **+236 triángulos** y **+359 vértices**,
-el doble de los 118 porque el cuadro suma el pase de sombras y el de color. Con `main` en `5e78e712` (con el Hotel Majestic, #410): 660.408 triángulos hasta 1946 y 1.139.921 en total, dentro de los topes de
-`tests/unit/hitos.test.js` y `tests/unit/hitos-palacios.test.js` suben de 660.000 y 1.140.000 a **662.000 y
-1.142.000** (lo medido más 2.000, los mismos valores que pide #103, para que las dos ramas no choquen). Build: 361,2 kB al abrir y 208,4 kB de
-workers, contra 357,2 y 205,5 de `main`; los topes suben a 362 y 209 (lo medido más 2 kB, redondeado hacia
-arriba, `tools/rendimiento/presupuesto.json`).
+el doble de los 118 porque el cuadro suma el pase de sombras y el de color. Con `main` en `b4e4f0ff` (ya con el Hotel Majestic #410, el Teatro Ayacucho #413 y el Hotel Ávila #372): **660.408**
+triángulos hasta 1946 y **1.139.996** en total, dentro de los topes de 662.000 y 1.142.000 que puso #103
+(`tests/unit/hitos.test.js` y `tests/unit/hitos-palacios.test.js`). Build medido **365,2 / 210,1 kB** contra
+**362,4 / 208,5** de ese `main`; los topes suben a **366** al abrir (el mismo valor que pide #415, porque
+`main` ya no pasaba el de 362) y a **212** de workers (lo medido más 2 kB, redondeado hacia arriba,
+`tools/rendimiento/presupuesto.json`).
