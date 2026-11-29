@@ -1,6 +1,6 @@
 # Hospital Vargas — issue #249
 
-**Estado:** modelo instalado por el [PR #289](https://github.com/grunch/caracas/pull/289) (fusionado el 27-11-2026). El 28-11-2026 se corrigieron los vanos del núcleo, se enlazó la marca al hito, se completó la ficha de 1936 y 1946 y se añadieron las capturas de 1772 y 1843. El issue permanece abierto: ver [Qué falta](#qué-falta).
+**Estado:** modelo instalado por el [PR #289](https://github.com/grunch/caracas/pull/289) (fusionado el 27-11-2026). El 28-11-2026 se corrigieron los vanos del núcleo, se enlazó la marca al hito, se completó la ficha de 1936 y 1946 y se añadieron las capturas de 1772 y 1843. El 29-11-2026, por decisión del responsable, la época de 1889 pasó a mostrarse **en obra**: los muros perimetrales de los pabellones a su altura, sin cubierta, siguiendo el criterio del estudio de Miraflores; la ficha lo declara como convención. El issue permanece abierto: ver [Qué falta](#qué-falta).
 
 ## Evidencia y fechas
 
@@ -21,18 +21,37 @@ Las ampliaciones de los pabellones Carlos J. Bello, Ángel Larralde y de lactant
 | 1-01-1891 y 5-07-1891 | Escalona, SVHM (2006) | Inauguración y primeros pacientes: «Hospital Vargas», sin «en construcción», desde la época de 1911 | Cambios de la planta entre 1889 y 1911 | Secundaria |
 | 1892 | Grabado de *El Cojo Ilustrado*, 1-01-1892, p. 12 | Una galería interior | La fachada completa; licencia de la reproducción no verificada | Primaria, parcial |
 | Desde 1930 | *Caracas en 450* (releído el 28-11-2026): «Desde 1930 la estructura original […] ha sufrido cambios importantes: los techos de madera –ojivales– fueron sustituidos por platabandas»; remite a Chacín Álvarez, *Cien años del Hospital Vargas (1891-1991)*, que no se consultó | Cubierta plana en las épocas posteriores a 1930 | El año de cada pabellón, ni que en 1936 ya estuvieran cambiadas: ponerlas planas desde 1936 es una interpretación | Secundaria |
-| 1939 | «Reporte médico de 1953», citado por el estudio de Miraflores sin referencia completa | Nada: nombra tres pabellones nuevos (Carlos J. Bello, Ángel Larralde y de lactantes) | Dónde estaban ni qué forma tenían | Secundaria, sin referencia localizable |
+| 1939 | «Reporte médico de 1953», citado por el estudio de Miraflores sin referencia completa | Nada: nombra tres pabellones nuevos (Carlos J. Bello, Ángel Larralde y de lactantes) | Dónde estaban ni qué forma tenían | **Cita de segunda mano, no localizada** (ver abajo) |
 
-**Contradicción pendiente.** El issue pide no inventar pabellones terminados en 1889. El visor levanta en 1889 las
-cuatro filas de salas con su tejado, igual que en 1911 salvo las galerías, mientras el rótulo y la ficha dicen «en
-construcción». El estudio de Miraflores los deja sin cubierta ni galerías (`enObra`). Ninguna fuente dice qué había
-levantado en 1889, así que cualquiera de las dos representaciones es una convención. No se cambió acá: es una
-decisión del responsable, con las capturas de 1889 a la vista.
+**La cita del «reporte médico de 1953».** Se buscó el 29-11-2026 (búsquedas web por «Hospital Vargas», «Carlos J.
+Bello», «Ángel Larralde», «lactantes», «1939», «1953») sin localizar el documento. El artículo de Escalona en la
+SVHM (2006) —la fuente principal del estudio de Miraflores— **no la respalda**: allí «Hospital Carlos J. Bello»
+nombra un hospital aparte (el que funciona en el antiguo edificio del Hospital Linares) y «Clínica Larralde» una
+clínica militar junto al cuartel San Carlos, no pabellones del Vargas. La cita queda registrada como **de segunda
+mano y sin referencia localizable**; mientras no aparezca el documento (o una obra como Chacín Álvarez, *Cien años
+del Hospital Vargas*, o la tesis de F. Arteta, *Historia social del Hospital Vargas de Caracas*, UCV, que no se
+consultaron), ni la fecha de 1939 ni los nombres de los tres pabellones se dan por verificados.
+
+**Cotejo de los planos de 1936 y 1946 (hecho el 29-11-2026).** Se comparó el recorte [9000,4000,10200,5100] del
+mosaico de 1936 (`fuentes/derivados/1936/mosaico.tif`) con el mismo recorte del plano de 1946 remuestreado al marco
+de 1936 con el calce de `tools/geo/mapa_1946.py` (`fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`,
+levantamiento con fotos de 1946). Los dos dibujan el mismo esquema: la masa del ángulo noroeste, la columna central
+de salas transversales y el grupo suroeste con patios. El plano de 1946 generaliza con menos detalle que el de
+1936, y las diferencias de contorno que se ven (por ejemplo en el borde oriental del conjunto) no se pueden
+atribuir a obra nueva sin otra fuente; además, ese plano no rotula ningún pabellón. **El cotejo no identifica los
+anexos de 1939**: siguen sin ubicación. Los recortes no se suben al repo porque el dominio público de ambos planos
+está marcado «dudoso» en sus fichas.
+
+**Contradicción resuelta (29-11-2026).** El issue pide no inventar pabellones terminados en 1889. Hasta ahora el
+visor levantaba en 1889 las cuatro filas de salas con su tejado, mientras el rótulo y la ficha decían «en
+construcción». Por decisión del responsable se adoptó el criterio del estudio de Miraflores (`enObra`): muros
+perimetrales a su altura, sin cubierta ni galerías. Ninguna fuente mide el avance de la obra en 1889, así que esta
+representación también es una convención, y la ficha de esa época lo dice.
 
 ## Integración en Caracas
 
 - `src/hitos/datos/hospital-vargas.js` define la huella (100 × 270 m nominales) en el sistema de píxeles de 1936, centrada aproximadamente en (9796, 4503). La ubicación se derivó de la planta de Mestre y del TPS existente. Estas dimensiones son interpretativas, no catastrales.
-- `src/hitos/hospital-vargas.js` construye los pabellones en la malla común. Las filas, vanos y galerías simplifican las fuentes; el esquema de 1889 representa la planta que el plano dibuja, no afirma que toda la construcción estuviera terminada.
+- `src/hitos/hospital-vargas.js` construye los pabellones en la malla común. Las filas, vanos y galerías simplifican las fuentes; en 1889 levanta solo los muros perimetrales de cada pabellón, sin cubierta, como convención de obra: representa la planta que el plano dibuja, no afirma avance ni terminación.
 - `src/hitos/datos/civiles.js` y `src/hitos/partes.js` enlazan el hito con el render, el tiempo y la marca existente `hospital-vargas`; no duplican su ficha ni su cronología.
 - La reserva del solar suprime las casas genéricas y árboles dentro del recinto desde 1889, manteniendo intactas las manzanas exteriores. La colisión peatonal se limita a los cuatro pabellones y al núcleo; jardines y corredores quedan transitables.
 - `tests/unit/hospital-vargas.test.js` verifica registro único, fases, aparición desde 1889, reservas y geometría finita. `tests/unit/hitos.test.js` incluye el suelo del pabellón en la verificación de apoyos sobre el relieve.
@@ -42,7 +61,7 @@ El hito reconstruye el núcleo y las cuatro filas de salas legibles en 1889. Los
 
 ## Capturas
 
-Las capturas comparables de las seis épocas están en [`docs/capturas/hospital-vargas/`](capturas/hospital-vargas/), con la misma cámara (`tests/e2e/capturas-hospital-vargas.mjs`) y los datos regenerados con R13 (28-11-2026). En 1772 y 1843 no hay hospital; de 1889 a 1946 se ve la planta de pabellones, con cubierta plana en 1936 y 1946. `perspectiva-1911.png` muestra las galerías, las fachadas y los vanos del núcleo desde un ángulo bajo; `antes-perspectiva-1911.png` es la misma vista en `main`, con el núcleo ciego.
+Las capturas comparables de las seis épocas están en [`docs/capturas/hospital-vargas/`](capturas/hospital-vargas/), con la misma cámara (`tests/e2e/capturas-hospital-vargas.mjs`) y los datos regenerados con R13 (28-11-2026). En 1772 y 1843 no hay hospital; en 1889 se ven los muros en obra, sin cubierta; en 1911, los pabellones techados con teja y las galerías; en 1936 y 1946, la cubierta plana. `perspectiva-1911.png` muestra las galerías, las fachadas y los vanos del núcleo desde un ángulo bajo; `antes-perspectiva-1911.png` es la misma vista en `main`, con el núcleo ciego. `antes-1889.png` es la vista de 1889 antes del estado en obra, con los pabellones techados.
 
 | 1772 | 1843 | 1889 |
 | --- | --- | --- |
@@ -65,13 +84,12 @@ Las capturas comparables de las seis épocas están en [`docs/capturas/hospital-
 
 ## Qué falta
 
-1. **Los anexos de 1939.** Falta una planta del hospital de 1939 a 1953, o una foto aérea rotulada, que ubique los
-   tres pabellones; y falta identificar el «reporte médico de 1953» (el estudio lo cita sin autor, título ni
-   enlace). Comparar el recorte [9000,4000,10200,5100] entre los planos de 1936 y 1946 mostraría volúmenes nuevos,
-   pero no les pondría nombre.
-2. **1889 en obras.** Decidir si los pabellones van sin cubierta (ver la contradicción de arriba).
-3. **Prueba a mano de una persona** de las seis épocas.
-4. **Datos.** Regenerar y publicar los datos después de los cambios de hitos (`npm run datos:al-dia` avisa).
+1. **Los anexos de 1939.** El cotejo de los planos de 1936 y 1946 ya se hizo y no los identifica (ver arriba), y
+   la cita del «reporte médico de 1953» quedó registrada como de segunda mano, no localizada. Falta una fuente
+   primaria (una planta del hospital de 1939 a 1953, una foto aérea rotulada, o las obras de Chacín Álvarez o
+   Arteta) que los ubique o los descarte de forma definitiva.
+2. **Prueba a mano de una persona** de las seis épocas.
+3. **Datos.** Regenerar y publicar los datos después de los cambios de hitos (`npm run datos:al-dia` avisa).
 
 ## Límites
 
