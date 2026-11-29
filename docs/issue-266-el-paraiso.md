@@ -69,6 +69,12 @@ inferencia nuestra.
    (OpenCV) más 3 m de pista.
 3. **Ancho de pista nominal, 12 m**; los planos dibujan de 3 a 7 m de símbolo. Altura de 15 cm: lo justo para que
    el suelo no la tape; no es un edificio.
+3b. **La pista sigue el terreno vértice a vértice** (`sobreTerreno` en la parte `prismas`). La primera versión era
+   una losa horizontal a la cota del ancla (885,4 m) y, según el DEM, el terreno bajo los óvalos va de 882,0 a
+   886,7 m: las capturas rasantes lo confirmaron (una pared de hasta 3 m en el lado este de 1936; tramos
+   enterrados al oeste y al norte). Con cada vértice en su cota, el anillo va a ras en todo el recorrido
+   (`capturas/paraiso-266/paraiso-despues-*-ras-*.webp`: 1911 oeste y este; 1936 oeste, este y norte). Una pista
+   real estaría nivelada: lo que se dibuja es la huella del plano sobre el terreno del DEM, no la obra.
 4. **Nada de volumen**: tribunas (FAC solo dice de dónde vinieron la gradería y las columnas), caballerizas, los
    edificios rojos de 1911, el rectángulo de 1936. Sin vista con licencia y sin medidas.
 5. **Los monumentos no se colocan.** El issue pide ubicarlos «según sus traslados»; la fuente los da por cruces de
@@ -84,6 +90,8 @@ inferencia nuestra.
 - Pistas: ±10 m en los extremos y ±2° en el eje; el calce de Razetti no tiene anclas en el sector (RMS 6,7 m en
   general).
 - Ancho de pista: nominal.
+- Cota: la del terreno del DEM en cada vértice (de 882 a 886,7 m bajo los óvalos); la pista real, nivelada, no está
+  documentada.
 
 ## R13: los hitos y las manzanas
 

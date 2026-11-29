@@ -22,7 +22,7 @@ export const PISTAS = Object.freeze({
   // DCN 1936 y 1946: «Hipódromo Nacional»; rectas a ±91 m del eje y extremos a ±345 m (docs/paraiso-georreferencia.json)
   1936: Object.freeze({ centroPx: Object.freeze([MARCO_1936.x, MARCO_1936.y]), angulo: -21.5, largo: 690, ancho: 185, pista: 12, tramos: 40, nace: 5, muere: 0 }),
 })
-export const ALTO_PISTA_M = 0.15 // una losa a ras: lo justo para que el suelo no la tape
+export const ALTO_PISTA_M = 0.15 // una losa a ras: lo justo para que el suelo no la tape; cada vértice sigue el terreno (sobreTerreno)
 const TIERRA = 0xb39a72 // TONO.TIERRA de src/hitos/piezas.js (este módulo lo carga también el hilo principal)
 
 /** Un punto del contorno de un estadio, en metros respecto de su centro y de su eje: t recorre [0, 1). */
@@ -74,12 +74,14 @@ export const hipodromo = Object.freeze({
   suprimePorEpoca: Object.freeze(anillos.map((a) => conVida(a, a.contorno))),
   sinArbolesPorEpoca: Object.freeze(anillos.flatMap((a) => a.cuadros.map((c) => conVida(a, c)))),
   // Solo el suelo de la pista, una etapa por plano. Sin tribunas, caballerizas, cercas ni el campo interior.
-  partes: anillos.map(({ pista, cuadros }) => ({ tipo: 'prismas', nace: pista.nace, muere: pista.muere, poligonos: cuadros.map((c) => c.map(aMarco)), alto: ALTO_PISTA_M, color: TIERRA })),
+  // `sobreTerreno`: el terreno bajo los óvalos va de 882 a 886,7 m según el DEM; una losa horizontal flotaba 3 m en el
+  // lado bajo y se enterraba en el alto (revisión de #402). Cada vértice toma su propia cota.
+  partes: anillos.map(({ pista, cuadros }) => ({ tipo: 'prismas', nace: pista.nace, muere: pista.muere, poligonos: cuadros.map((c) => c.map(aMarco)), alto: ALTO_PISTA_M, color: TIERRA, sobreTerreno: true })),
   fuente: 'Fundación Arquitectura y Ciudad, «1908• Inauguración del Hipódromo de El Paraíso» (31-1-2018): https://fundaayc.com/2018/01/31/1908-inauguracion-del-hipodromo-de-el-paraiso/ (inaugurado en 1908 por el Jockey Club; unas 10 ha compradas a los hermanos García Prim; gradería del hipódromo de Las Delicias, columnas del mercado de San Jacinto, rejas de la Escuela de Artes y Oficios); Fundación Empresas Polar, cronología de 1908: https://bibliofep.fundacionempresaspolar.org/_custom/static/cronologia_hv/zoom/s20/1908-1.html («Se inaugura oficialmente el Hipódromo Nacional en El Paraíso»; 10 ha a 22 mil bolívares); plano de Razetti de 1911 («Hipódromo del Paraíso», óvalo de doble línea); plano DCN de 1936 («Hipódromo Nacional», pista de línea continua y discontinua, campo interior, rectángulo al norte y edificios al sur); plano DCN de 1946 («Hipódromo Nacional», «Caballerizas»)',
   verificar: [
     'Dos pistas porque los planos dibujan dos: la de Razetti (1911), de unos 415 × 220 m, y la del DCN (1936), de unos 690 × 185 m, 100 m más al oeste. No se halló fuente escrita de la ampliación o el traslado de la pista entre 1911 y 1936; el plano de Razetti es esquemático lejos del centro (su calce da 6,7 m RMS, pero aquí no hay anclas).',
     'Forma de estadio (dos rectas y dos semicírculos) ajustada al rectángulo mínimo de cada óvalo: ±10 m en los extremos y ±2° en el eje; la de 1911 sale del ajuste de su línea interior, la de 1936 de seis puntos leídos a ojo (los dos extremos y dos por recta), que caen a menos de 6 m del estadio salvo el extremo oeste (leído 40 m fuera del eje). No es un calco de la curva de cada plano.',
-    'El ancho de la pista (12 m) es nominal: los planos dibujan la doble línea a escala de símbolo (3 a 7 m). La altura de 15 cm es solo para que el suelo no la tape.',
+    'El ancho de la pista (12 m) es nominal: los planos dibujan la doble línea a escala de símbolo (3 a 7 m). La altura de 15 cm es solo para que el suelo no la tape; la pista sigue el terreno vértice a vértice (el DEM da de 882 a 886,7 m bajo los óvalos), así que no es plana como lo sería una pista real nivelada.',
     'No se dibujan las tribunas (gradería de Las Delicias y columnas de San Jacinto, según FAC, sin medidas ni vista con licencia), las caballerizas de 1946, los edificios rojos del sur de 1911 ni el rectángulo sin rótulo del norte de 1936: ninguna fuente da su volumen. La foto del artículo de FAC está cuestionada en sus comentarios como del hipódromo de Maracay.',
     'Fecha de cierre sin fuente leída: los planos del catálogo lo traen hasta 1946 y el mapa no lo apaga.',
     'La reserva es el óvalo de cada pista: dentro del campo no quedan casas genéricas; los árboles solo se quitan de la pista.',

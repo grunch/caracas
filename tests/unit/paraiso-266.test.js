@@ -20,6 +20,11 @@ const CAMPO_1936_PX = [5534, 9985] // el centro del campo: ni pista ni casa
 const REDOMA_1911_PX = [5385, 10570] // el monumento sin nombre del plano de 1911: fuera de la pista
 
 const metros = ([x0, y0], [x1, y1]) => Math.hypot(x1 - x0, y1 - y0) * PLANO.metro
+/** Del marco propio de una pista (metros) a píxeles del mosaico, como hace src/hitos/datos/hipodromo.js. */
+const aPixelesDe = (pista, [a, b]) => {
+  const g = (pista.angulo * Math.PI) / 180
+  return [pista.centroPx[0] + (a * Math.cos(g) - b * Math.sin(g)) / PLANO.metro, pista.centroPx[1] + (a * Math.sin(g) + b * Math.cos(g)) / PLANO.metro]
+}
 const area = (poligono) => Math.abs(poligono.reduce((s, [x, y], i) => { const [x1, y1] = poligono[(i + 1) % poligono.length]; return s + x * y1 - x1 * y }, 0) / 2) * PLANO.metro ** 2
 const esConvexo = (poligono) => {
   const signos = poligono.map(([x, y], i) => {
@@ -78,6 +83,7 @@ describe('el hipódromo de El Paraíso está en el mapa como suelo propio (#266)
     for (const parte of hipodromo.partes) {
       expect(parte.tipo).toBe('prismas')
       expect(parte.alto).toBe(ALTO_PISTA_M)
+      expect(parte.sobreTerreno).toBe(true) // cada vértice toma la cota del terreno: la pista ni flota ni se entierra
       for (const poligono of parte.poligonos) expect(esConvexo(poligono)).toBe(true)
     }
     for (const epoca of [4, 5, 6]) expect(Math.max(...verticesEn('hipodromo', epoca))).toBeLessThan(1)
@@ -120,6 +126,13 @@ describe('las pistas son las de los planos', () => {
     const medio = sobreLaPista.reduce(([sx, sy], [x, y]) => [sx + x / 4, sy + y / 4], [0, 0])
     expect(sinArbolEn(medio, 5)).toBe(true)
     expect(sinArbolEn(medio, 4)).toBe(false) // en 1911 la pista era otra
+    // la ampliación del oeste de 1936 no está reservada en 1911; el borde sur del óvalo de 1911 (más ancho) no lo está en 1936
+    const oeste1936 = aPixelesDe(PISTAS[1936], [-300, 0])
+    const sur1911 = aPixelesDe(PISTAS[1911], [0, 100])
+    expect(reservadoEn(oeste1936, 5)).toBe(true)
+    expect(reservadoEn(oeste1936, 4)).toBe(false)
+    expect(reservadoEn(sur1911, 4)).toBe(true)
+    expect(reservadoEn(sur1911, 5)).toBe(false)
   })
 
   test('declara las dos pistas, el ancho nominal, las tribunas sin dibujar y la foto cuestionada', () => {
