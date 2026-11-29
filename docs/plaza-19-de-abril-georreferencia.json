@@ -1,0 +1,47 @@
+{
+  "fuente": "Plano de Razetti de 1911 (fuentes/mapas/1911-princeton-plano-de-caracas-razetti, calzado en fuentes/derivados/1911/), plano DCN de 1936 (mosaico base) y plano DCN de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn, calzado con tools/geo/mapa_1946.py)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "vértices leídos a ojo sobre ampliaciones con rejilla de 25 px; el verde de 1946, con un umbral de color. Calce de 1911 sobre 1936: 6,71 m RMS, 12,04 m p90, 19,84 m máx., sin anclas en este sector. Calce de 1946: 2,07 m RMS. No es mensura catastral.",
+  "sin_hito": "Los tres planos dibujan el lugar de tres maneras distintas y ninguna fuente escrita da la planta: no se instala hito. Solo marca y ficha (docs/plaza-19-de-abril-integracion.md).",
+  "marca_px": [6870, 10280],
+  "marca_nota": "dentro del arbolado de la cuña en el plano de 1936 y fuera de toda calzada; no sobre el monumento de 1911, que cae muy cerca del borde de la calle de los Liberales del plano de 1936",
+  "planos": {
+    "1911": {
+      "rotulo": "«C» en el triángulo; la leyenda («PASEOS, PLAZAS Y JARDINES PUBLICOS») dice «C Plaza 19 de Abril». La leyenda «MONUMENTOS» incluye «de Salias y Madariaga»",
+      "dibujo": "triángulo con caminos, tres redondeles y un cuadro rojo (el monumento) en el redondel central",
+      "vertices_px": [[6935, 10105], [7110, 10180], [6865, 10390]],
+      "area_m2": 6891,
+      "monumento_px": [6955, 10250]
+    },
+    "1936": {
+      "rotulo": "ninguno",
+      "dibujo": "árboles sueltos en la cuña entre la calle de los Liberales (al noreste) y las avenidas; sin caminos ni monumento",
+      "vertices_px": [[6840, 10125], [6995, 10245], [6835, 10450]],
+      "area_m2": 6372,
+      "nota": "el vértice este cae unos 110 px (55 m) al oeste del de 1911; parte puede ser el calce de 1911 (p90 12 m) y parte, una reforma real"
+    },
+    "1946": {
+      "rotulo": "ninguno",
+      "dibujo": "tres franjas verdes arboladas separadas por calzadas, dentro de la misma cuña; ya no se lee un triángulo compacto",
+      "franjas_bbox_px": [
+        [6819, 10124.5, 6926.5, 10280.5],
+        [6775, 10296.5, 6846, 10378],
+        [6714.5, 10388, 6810, 10517]
+      ],
+      "areas_m2": [940, 519, 974]
+    },
+    "1772": "fuera del dibujo",
+    "1843": "fuera del dibujo",
+    "1889": "el plano de Mestre no llega con detalle a El Paraíso"
+  },
+  "manzanas_del_modelo": {
+    "nota": "manzanas del generador dentro de la cuña de 1936, medidas sobre los informes de retiro-<año> de /disco/dev/caracas-datos-sur. Sin hito no se retira ninguna; se anotan para dejar constancia de que el lugar ya está casi libre",
+    "1911": { "area_m2": 0, "casas": 0 },
+    "1936": { "area_m2": 92, "casas": 2, "ids": ["M5-6463-A0", "M5-6494-A0"] },
+    "1946": { "area_m2": 92, "casas": 2, "ids": ["M5-6463-A0", "M5-6494-A0"] }
+  },
+  "hoy": {
+    "osm": "way/217699488 «Plaza Madariaga», citada en tools/geo/gcp/1936-wgs84.json (punto 9, px 6893,3 · 10330,4, «medido en el vértice norte del parque», error dejando uno fuera 8,4 m)",
+    "aviso": "ese punto es un ancla del calce del mosaico a WGS84: coincidir con OpenStreetMap aquí no es una comprobación independiente. Además cae dentro de la cuña, no en el vértice norte del triángulo de 1911: la plaza de hoy no tiene la misma extensión"
+  }
+}

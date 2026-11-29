@@ -434,6 +434,15 @@ export const FICHAS = Object.freeze({
     ],
     dudas: 'Ninguna altura está publicada: los 10,5 m son tres niveles de 3,5 m estimados (±3,5 m). El contorno es el del plano de 1946 (calce de 2,07 m RMS), ya con la ampliación de 1944, no el edificio de 1942. En marzo de 1936 el plano dibuja en el mismo cerro otro edificio, de planta distinta y sin rótulo: el hotel no estaba, y el mapa no lo muestra en esa época. Qué había antes en el solar no lo dicen las fuentes.',
   },
+  'plaza-19-de-abril': {
+    textos: [
+      [4, 'La plaza triangular de El Paraíso, entre las avenidas que hoy se llaman Los Liberales, José Antonio Páez y Los Samanes. Según IAM Venezuela «La plaza fue edificada en 1910» por el Ministerio de Obras Públicas, dentro de las obras del centenario de la Independencia, y el monumento del 19 de abril de 1810 —tres figuras de bronce sobre pedestal de mármol blanco: la Libertad, Vicente Salias y el canónigo José Cortés de Madariaga— lo hizo Emilio Gariboldi: «El monumento fue realizado en Milán y entregado e inaugurado en 1911». El plano de Razetti de ese año la lista en su leyenda como «C Plaza 19 de Abril» y la dibuja con sus caminos, tres redondeles y el monumento en rojo. Aquí no se levanta nada: ni el suelo de la plaza ni el monumento, porque los tres planos la dibujan distinta y no hay plano ni vista de época con licencia.'],
+      [5, 'El plano DCN de 1936 dibuja este triángulo con árboles, sin rótulo y sin caminos: los árboles que ves son los del propio plano. La plaza sigue ahí (IAM Venezuela no registra que se quitara), pero el mapa no levanta nada propio de ella.'],
+      [6, 'El plano DCN de 1946 dibuja el lugar como franjas verdes arboladas entre las avenidas, también sin rótulo: el triángulo compacto de 1911 ya no se lee igual. La plaza se llama hoy Madariaga; IAM Venezuela no dice cuándo cambió el nombre.'],
+    ],
+    hoy: 'la Plaza Madariaga, remodelada en 2014, con el monumento de Gariboldi restaurado desde 2012.',
+    dudas: 'Sin hito ni monumento: los planos de 1911, 1936 y 1946 dibujan la plaza de tres maneras distintas y no se resolvió cuál trazar. Los 10.410 m² y los 10 m de alto del monumento salen de IAM Venezuela, que no dice de dónde los toma ni si la superficie es la de hoy; la inscripción del pedestal dice 1910 y el texto, 1911. Que antes hubiera una laguna lo da la misma fuente como rumor («se dice»). No es la plaza 19 de Abril de Capuchinos, que lleva ese nombre desde 1959.',
+  },
   'san-bernardino': {
     textos: [[6, 'En 1939 se constituyó la empresa para transformar la hacienda San Bernardino en urbanización, con proyecto de Maurice Rotival. El plano basado en fotos aéreas de 1946 ya nombra San Bernardino y dibuja sus avenidas y viviendas.']],
     dudas: 'El conjunto no corresponde a la época de 1936. La fecha de formación de la empresa no fecha cada edificio del barrio.',
