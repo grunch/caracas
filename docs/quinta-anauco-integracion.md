@@ -50,7 +50,7 @@ inferencia nuestra.
 | Etapa (fecha del hecho) | Qué dice la fuente | Fuente (fecha del documento) | Certeza | En el mapa |
 |---|---|---|---|---|
 | 1772 | Campo al noreste de la ciudad; el plano termina en el Anauco, 800 m al suroeste | Plano de 1772 | alta | nada |
-| 9-12-1796 | Compra de la media fanegada junto a la estancia materna | DHV (Duarte) | media | — |
+| 9-12-1796 | El capitán adquirió un terreno de media fanegada junto a la estancia heredada de su madre; ese terreno «fue vendido por 125 pesos el 9 de diciembre de 1796» (que él fuera el comprador de esa venta es lectura nuestra) | DHV (Duarte) | media | — |
 | 1797 | Las casas «debieron terminarse durante 1797» | DHV; el IPC da 1797 por seguro | **probable** | nace en 1843 |
 | 1812 | «No sufrió daño alguno» en el terremoto | DHV | media | — |
 | 1821 a 1827 | Confiscada; arrendada al marqués del Toro (1825) y comprada por él (1827); Bolívar se hospeda (2 al 5-7-1827); desde entonces «Quinta de Anauco» | DHV | media | el nombre de la marca desde 1843 |
@@ -75,13 +75,13 @@ inferencia nuestra.
    tres épocas lo dice en su texto visible.
 2. **Un piso de teja, 4,5 m.** El IPC describe «techos rojos producto de las tejas» y la casa es de la segunda mitad
    del siglo XVIII (DHV): va de un piso, como la Casa Natal (4,2 a 5 m), con el mismo tipo de partes. Es una
-   estimación declarada (±1 m); los tejados miden de 1,3 a 2,4 m.
+   estimación declarada (±1 m); los tejados miden de 1,3 a 2,4 m. Lo de las tejas lo dice el IPC de la casa de hoy.
 3. **Un solo patio.** Es el único hueco que dibuja el plano de 1936 (y el de 1946). Los «dos patios» de Wikipedia
    son de la otra casa (ver fuentes). El cuerpo del norte, de 30,5 m sin patio en el plano, va partido en dos
    crujías para que el tejado no pase de 2,4 m: el plano no dibuja su interior.
 4. **El bloque es el rectángulo mínimo del relleno** del plano (área rellena 1.626 m² contra 1.947 del rectángulo:
    la diferencia es el patio, 289 m², y el trazo). El eje queda 7,6° al este del norte. La huella de OpenStreetMap
-   mide lo mismo (67,5 × 28,7 m) y cae 4,7 m al sureste: dentro del error de esa ancla (6,05 m).
+   mide lo mismo (67,5 × 28,7 m) y cae 4,7 m al sureste: dentro del error de esa ancla (6,05 m). **No es una comprobación independiente**: el centro de esa huella es la propia ancla «Quinta de Anauco» del calce.
 5. **La reserva es el bloque, sin holgura**, y `solarCompleto`: en 1936 y 1946 esconde las cuatro casas genéricas y
    los dos árboles que el generador puso en su propia manzana. No alcanza al anexo del oeste (la manzana
    `M5-2057-A0`, 73,5 m²), que sigue como casa genérica.

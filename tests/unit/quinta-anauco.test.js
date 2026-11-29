@@ -159,6 +159,11 @@ describe('marca y ficha', () => {
     expect(texto(2)).toMatch(/llevada hacia atrás/)
     expect(texto(3)).toMatch(/plano de Mestre de 1889 no dibuja este lugar/)
     expect(texto(4)).toMatch(/Razetti de 1911 dibuja aquí el relieve/)
+    // la salvedad de la planta llevada hacia atrás va en las tres épocas sin plano y en las dudas
+    for (const epoca of [2, 3, 4]) expect(texto(epoca), `época ${epoca}`).toMatch(/sin prueba de que la casa no cambió/)
+    expect(ficha.dudas).toMatch(/sin prueba de que la casa no cambió/)
+    expect(texto(5)).toMatch(/por decisión del modelador/)
+    expect(texto(2)).toMatch(/lectura nuestra/)
     expect(texto(5)).toMatch(/sin rótulo/)
     expect(texto(5)).toMatch(/altura estimada/)
     expect(texto(6)).toMatch(/1961/)

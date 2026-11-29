@@ -11,7 +11,7 @@
     "marco": "el origen es el centro del bloque; a = metros a lo largo de la casa hacia el norte (7,6° al este del norte del mosaico); b = metros a la derecha del eje (el este)",
     "esquinas_leidas_px": { "noroeste": [12309.9, 5443.1], "noreste": [12366.8, 5450.3], "sureste": [12348, 5585.6], "suroeste": [12291.8, 5578.8] },
     "rectangulo_minimo_px": { "centro": [12328.4, 5514.6], "lados_m": [68.8, 28.3], "area_rellena_m2": 1626, "area_del_rectangulo_m2": 1947 },
-    "patio_px": { "centro": [12326.5, 5523.5], "lados_m": [17, 17], "en_el_marco_m": { "a": [-13.1, 3.9], "b": [-9.1, 7.9] } },
+    "patio_px": { "centro": [12326.5, 5523.5], "lados_m": [17, 17], "en_el_marco_m": { "a": [-13.1, 3.9], "b": [-9.1, 7.9] }, "nota": "cerrado por los cuatro lados en el plano de 1936: al sur lo cierra la crujía de 21,3 m; en el modelo también" },
     "anexo_px": { "centro": [12285, 5505], "lados_m": [7, 14], "nota": "en L, 7 m al oeste del bloque; no se modela (función y fecha desconocidas). El generador lo convierte en la manzana M5-2057-A0 (73,5 m²), que el hito no toca" },
     "manzana_del_modelo": { "id": "M5-2022-A0", "area_m2": 1757, "casas_genericas": 4, "arboles": 2, "nota": "es el propio bloque del plano; queda 100 % bajo el recinto y la R13 la retira entera en 1936 y 1946" }
   },
@@ -24,6 +24,7 @@
     "lados_m": [67.5, 28.7],
     "centro_px": [12335.9, 5508.8],
     "distancia_al_bloque_m": 4.7,
+    "independencia": "ninguna: el centro de esta huella es el ancla «Quinta de Anauco» del calce del plano (tools/geo/gcp/1936-wgs84.json), así que la coincidencia dice que el calce cierra ahí, no que el plano y OSM coincidan por separado",
     "ancla_gcp": "tools/geo/gcp/1936-wgs84.json, «Quinta de Anauco» (centro de la casa): error dejando uno fuera de 6,05 m",
     "nota": "sin building:levels ni height: la huella no da el volumen"
   },
@@ -32,6 +33,6 @@
     "1843": "fuera del plano: el calce de Jesurún termina en x = 11596, 370 m al oeste de la casa",
     "1889": "el lugar cae bajo el título de la hoja de Mestre («Plano de la ciudad de Caracas», sello de la Bibliothèque nationale): no hay dibujo",
     "1911": "el plano de Razetti dibuja aquí el relieve del cerro (sombreado de laderas), junto al rótulo «Por Ricardo Razetti»; ningún edificio ni rótulo",
-    "1946": "el mismo bloque con el patio (en U hacia el sur), entre las calles nuevas de San Bernardino; sin rótulo propio (nivel de 2325 px para 18.600: 4 m por píxel en la copia consultada)"
+    "1946": "el mismo bloque con el patio; a 4 m por píxel el lado sur del patio se lee más fino que los otros (parece una U abierta al sur), lo que no se toma como cambio de planta; entre las calles nuevas de San Bernardino; sin rótulo propio (nivel de 2325 px para 18.600: 4 m por píxel en la copia consultada)"
   }
 }
