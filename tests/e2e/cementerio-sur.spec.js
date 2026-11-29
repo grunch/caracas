@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 
 test.use({viewport:{width:400,height:300}})
 
-test('el General del Sur conserva sus dos fases y no aparece antes de 1889',async({page})=>{
+test('el General del Sur conserva sus tres fases y no aparece antes de 1889',async({page})=>{
  const errores=[]
  page.on('pageerror',e=>errores.push(e.message))
  page.on('console',m=>{if(m.type()==='error'&&/shader|relieve|WebGLProgram/i.test(m.text()))errores.push(m.text())})
@@ -19,5 +19,5 @@ test('el General del Sur conserva sus dos fases y no aparece antes de 1889',asyn
   for(let i=r.desde;i<r.hasta;i+=Math.max(1,Math.floor((r.hasta-r.desde)/250))){porFase.add(`${vida.getX(i)}/${vida.getY(i)}`)}
   return [...porFase]
  })
- expect(conteo).toContain('3/5');expect(conteo).toContain('5/0');expect(errores).toEqual([])
+ expect(conteo).toContain('3/5');expect(conteo).toContain('5/0');expect(conteo).toContain('6/0');expect(errores).toEqual([])
 })

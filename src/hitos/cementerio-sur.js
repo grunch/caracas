@@ -1,5 +1,5 @@
 import {CylinderGeometry,PlaneGeometry,Shape,ShapeGeometry,SphereGeometry} from 'three'
-import {AVENIDAS_SUR_INICIALES,CALLES_SUR_1936,CONTORNO_SUR_1936,CONTORNO_SUR_INICIAL} from './datos/cementerio-sur.js'
+import {AVENIDAS_SUR_INICIALES,CALLES_SUR_1936,CAMPOS_NORTE_1946,CONTORNO_SUR_1936,CONTORNO_SUR_INICIAL} from './datos/cementerio-sur.js'
 import {subdividirRecinto} from './hijos-dios.js'
 import {MAT} from './lienzo.js'
 
@@ -37,9 +37,11 @@ export function recortarTramo(a,b,poly){
  return tramos
 }
 
-/** Modelo integrado con piezas ligeras. Perímetros 1889/1911 interpretativos; solo 1936 está calco de plano. */
+/** Modelo integrado con piezas ligeras. Perímetros 1889/1911 interpretativos; 1936 y 1946 son calco aproximado de
+ * su plano. La fase de 1946 suma los campos del norte con las mismas calles de 1936: los caminos a trazos del plano
+ * de 1946 no se dibujan. */
 export function cementerioSur(p,{fase='ampliado'}={}){
- const extendido=fase==='ampliado',contorno=extendido?CONTORNO_SUR_1936:CONTORNO_SUR_INICIAL;
+ const extendido=fase!=='inicial',contorno=fase==='norte-1946'?CAMPOS_NORTE_1946:extendido?CONTORNO_SUR_1936:CONTORNO_SUR_INICIAL;
  const viasSinRecortar=(extendido?CALLES_SUR_1936:AVENIDAS_SUR_INICIALES).map(tramo=>tramo.map(local)),poly=contorno.map(local);
  const vias=viasSinRecortar.flatMap((v,i)=>recortarTramo(v[0],v[1],poly).map(t=>({tramo:t,ancho:extendido?(i===0?5.5:i<6?3.7:3.3):4})));
  suelo(p,contorno);
@@ -62,5 +64,5 @@ export function cementerioSur(p,{fase='ampliado'}={}){
   emitir(p,new CylinderGeometry(.13,.22,h*.35,6).translate(q[0],h*.175,q[1]),COLOR.tronco);
   emitir(p,new SphereGeometry(1,6,4).scale(1.25,h*.48,1.25).translate(q[0],h*.52,q[1]),COLOR.hoja);
  }
- return {fase:extendido?'1936+':'1889-1911',tumbas:tumba};
+ return {fase:fase==='norte-1946'?'campos del norte, 1946':extendido?'1936+':'1889-1911',tumbas:tumba};
 }

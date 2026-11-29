@@ -6,7 +6,7 @@ Issue relacionado: [#250](https://github.com/grunch/caracas/issues/250). El Gene
 
 - **1889 y 1911:** el cementerio existe desde 1876. Los mapas urbanos consultados no cubren el sitio con detalle medible. Rodríguez describe cuatro cuarteles y dos avenidas de cuatro metros, pero no da una localización precisa ni ejes para este núcleo. Se cruzan dos vías esquemáticas para sugerir la división en cuatro; el contorno, la posición y la orientación son interpretativos.
 - **1936:** el plano DCN dibuja el campo funerario al sur de la ciudad, con bordes adaptados al relieve, calles internas, arbolado y crecimiento irregular. `CONTORNO_SUR_1936` y `CALLES_SUR_1936` son una digitalización aproximada de esa hoja, no un deslinde catastral.
-- **1946:** el ejemplar de Princeton está restringido, pero el repo ya tenía otro ejemplar de la misma hoja ([Internet Archive, WCWdb_18051](https://archive.org/details/WCWdb_18051), `fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`), calzado para la época 1946. Se cotejó el 28-11-2026 ([abajo](#cotejo-con-el-plano-de-1946)): el núcleo y la trama de calles coinciden con 1936, así que se conserva ese trazado; el plano de 1946 dibuja además campos nuevos al norte que el modelo no representa.
+- **1946:** el ejemplar de Princeton está restringido, pero el repo ya tenía otro ejemplar de la misma hoja ([Internet Archive, WCWdb_18051](https://archive.org/details/WCWdb_18051), `fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`), calzado para la época 1946. Se cotejó el 28-11-2026 ([abajo](#cotejo-con-el-plano-de-1946)): el núcleo y la trama de calles coinciden con 1936, así que se conserva ese trazado. Los campos nuevos al norte y al noreste que ese plano tiñe con cruces entran desde el 29-11-2026 como tercera fase (`CONTORNO_SUR_1946`, [abajo](#la-fase-de-1946-los-campos-del-norte)): una envolvente leída a ojo, sin sus caminos a trazos.
 - Las sepulturas, panteones genéricos y árboles no representan un inventario ni se atribuyen a familias concretas. No se modela una portada monumental sin alzado histórico demostrado.
 - El césped del recinto usa un patrón plano propio; no hereda los canteros en cruz y X de las plazas. Las vías se recortan en el contorno irregular para no prolongarlas sobre las laderas.
 
@@ -59,10 +59,42 @@ calce «dejando uno fuera» RMS 2,07 m, p90 3,53 m, máximo 5,06 m), recorte 610
   guía y sigue igual.
 
 Consecuencia: 1946 deja de ser «provisional sin fuente» y pasa a «trazado de 1936 que coincide en su núcleo con
-una lectura a ojo del plano de 1946»; la ficha y la marca lo dicen con esas palabras. No se añadió una tercera fase con los campos del norte: haría falta primero digitalizar su contorno
-y sus caminos en el estudio de Miraflores (que hoy declara `huellaDeReferencia: 1936`) y regenerar los datos,
-porque cambia la reserva de casas, árboles y suelo. Es una lectura a ojo sobre un raster reducido, no una
-medición del original.
+una lectura a ojo del plano de 1946». La tercera fase con los campos del norte se añadió después (abajo).
+
+## La fase de 1946: los campos del norte
+
+Añadida el 29-11-2026 (PR de la fase de 1946), a pedido del responsable, sin pasar por Miraflores (su estudio
+sigue declarando `huellaDeReferencia: 1936`): el contorno sale directamente del plano de 1946, que es fuente
+primaria, y la geometría reutiliza las piezas del modelo ya instalado.
+
+**Lectura.** Recortes con rejilla de 50 px del original de 1946 remuestreado a la grilla del mosaico con su calce
+(`tools/geo/mapa_1946.py`, `calibrar`; RMS 2,07 m), ventanas 6100–8100 × 11900–13100 y 6800–7900 × 11500–12050,
+con `CONTORNO_SUR_1936` superpuesto, y el mosaico de 1936 al lado para comparar. Lo que el plano de 1946 tiñe de
+cementerio (amarillo con cruces) y en 1936 era ladera sin cruces:
+
+- al norte del borde de 1936, de x ≈ 6830 a 7250, hasta y ≈ 11990 (un borde a trazos que sube de oeste a este);
+- un campo largo hacia el noreste, de x ≈ 7250 a 7800, que llega hasta y ≈ 11640 en su punta (x ≈ 7600) y
+  queda cerrado al este por la calle que baja de (7600, 11640) a (7800, 11990);
+- la franja entre esa calle y el borde de 1936 hasta y ≈ 12290, al este (x ≈ 7800–7815).
+
+`CONTORNO_SUR_1946` = el de 1936 con su borde norte reemplazado por 16 vértices nuevos (`NORTE_1946`, en metros
+desde el ancla, y al norte negativa). `CAMPOS_NORTE_1946` es solo la franja nueva: es lo único que la tercera
+parte dibuja (suelo, sepulturas y árboles tipológicos); el recinto de 1936 sigue en pie en 1946 con sus calles.
+
+| Qué | Valor |
+|---|---|
+| Punta norte | (7605, 11640) px del mosaico: 430 m al norte del ancla |
+| Error de la envolvente | ±10 m (lectura a ojo de bordes a trazos; el calce aporta 2 m) |
+| Caminos a trazos del plano | **No se dibujan**: el plano no dice si estaban hechos o proyectados |
+| Campos al sureste y suroeste del contorno | Siguen fuera: ya estaban en 1936 y la envolvente de ese año no los tomó |
+| Rodríguez (2011, p. 189) | «se realizó principalmente hacia el lado sur»: no contradice al plano, no explica el norte |
+
+**Reserva.** Casas, árboles y suelo de manzana se suprimen en 1946 dentro de `CONTORNO_SUR_1946`
+(`suprimePorEpoca`, `sinArbolesPorEpoca`, `sueloPropioPorEpoca`, fase 6→0); en 1936 nada cambia. Medido en seco
+(ver [Reglas de construcción](#reglas-de-construcción)).
+
+**Triángulos.** `construirHitos`: hasta 1936, 658.849 contra 657.114 de `main` (tope 660.000); todas las épocas,
+1.138.362 contra 1.136.587 (tope 1.140.000). Los topes no se tocan.
 
 ## Reglas de construcción
 
@@ -85,12 +117,12 @@ leída el 28-11-2026.
 |---|---|---|---|---|
 | 1. Plano topográfico de la ciudad de Caracas | 1874 | No establecido en el pie | No establecida | Ninguno |
 | 2. Plano de Mestre; la leyenda sitúa el cementerio en la Tierra de Jugo | 1889 | Vicente Mestre | Dominio público (ejemplar BnF del repo) | Confirma que la leyenda lo nombra; el dibujo no cubre el sitio |
-| 3. Detalle del plano de Ricardo Razetti con las parroquias foráneas | 1897 | Ricardo Razetti | No establecida | **Sin revisar:** podría dibujar el cementerio antes de 1911 |
-| 4. Vista panorámica, con el edificio de la capilla en la entrada y el panteón de Crespo | «Finales del siglo XIX», sin año | No establecido | No establecida | **Sin revisar:** única vista temprana del conjunto |
-| 5. Trazado del cementerio y edificio de la capilla de la entrada | No establecida | No establecido | No establecida | **Sin revisar:** podría ser el trazado que falta para 1889 y 1911 |
+| 3. Detalle del plano de Ricardo Razetti con las parroquias foráneas | 1897 | Ricardo Razetti, vía la guía de González Viso, Peña y Vegas (2015) | No establecida | **Revisada el 29-11-2026:** es un mapa del Distrito Federal a 1:200.000; el cementerio es un punto en un círculo rojo. No da huella |
+| 4. Vista panorámica, con el edificio de la capilla en la entrada y el panteón de Crespo | «Finales del siglo XIX», sin año | «El Journal de Dani» (Facebook), según FAC | No establecida | **Revisada:** la capilla de la entrada es un cuerpo bajo con pórtico de columnas, frente a las laderas; sin fecha ni medidas, no se modela |
+| 5. Trazado del cementerio y edificio de la capilla de la entrada | Planta actual; la leyenda marca a trazos la «extensión original con 1er ensanche» | Guía de González Viso, Peña y Vegas (2015), p. sin identificar | No establecida (obra de 2015) | **Revisada:** es la mejor pista para 1889/1911, pero la reproducción (≈300 px) no permite digitalizar; habría que consultar la guía impresa |
 | 6. Una de las calzadas | No establecida | No establecido | No establecida | Ninguno |
 | 7 y 8. Mausoleos y estatuaria | No establecida | No establecido | No establecida | Ninguno: no se modelan panteones con nombre |
-| 9. Detalles del plano de Eduardo Rohl y de «Caracas Monumental» de Ramón Sosa | 1934 y 1936 | Rohl; Sosa | No establecida | **Sin revisar:** el de 1934 daría un estado anterior al DCN |
+| 9. Detalles del plano de Eduardo Rohl y de «Caracas Monumental» de Ramón Sosa | 1934 y 1936 | Rohl; Sosa, vía la guía de 2015 | No establecida | **Revisada:** el de Rohl es un recorte de ≈400 px con el cementerio como mancha rayada, sin trama legible; el de Sosa es pictórico (filas de tumbas dibujadas en perspectiva), no medible. Ninguno da huella |
 | 10. Toma aérea | «Reciente» | No establecido | No establecida | Ninguno: es actual |
 
 Además: el cartograma 1-A de Rodríguez (2011, pp. 195–196, *Revista Mañongo* 36), que resume la expansión de 1876
@@ -100,13 +132,17 @@ no respondió en las revisiones anteriores y no se usó.
 ## Qué falta
 
 1. **Huella de 1889 y 1911.** Sin plano que cubra el sitio, el núcleo de esas épocas sigue siendo un esquema.
-   Pistas sin revisar: las imágenes 3, 4, 5 y 9 de la tabla de arriba y los planos ya catalogados
-   `1906-guiaccs-razetti-plano-de-caracas`, `1908-archiveorg-laguaira-caracas-vicinity-wardept` y
-   `1919-umn-plano-de-caracas` (hay que comprobar si llegan tan al sur). También el original de Landaeta (1906).
-2. **Ampliación de 1946.** Digitalizar los campos del norte en Miraflores e instalar una tercera fase (ver el cotejo).
+   Revisado el 29-11-2026, sin resultado: los planos catalogados `1906-guiaccs-razetti-plano-de-caracas` y
+   `1919-umn-plano-de-caracas` terminan en El Paraíso y el Hipódromo, al norte del sitio;
+   `1908-archiveorg-laguaira-caracas-vicinity-wardept` (1:62.500) pone «Tierra de Jugo» con un símbolo, sin trazado;
+   `1935-uwm-agsl-caracas-monumental-sosa` es pictórico. Las imágenes 3, 4, 5 y 9 de FAC tampoco dan huella (tabla
+   de arriba). Queda la planta de la guía de González Viso, Peña y Vegas (2015), que marca la «extensión original
+   con 1er ensanche» y habría que consultar impresa, y el original de Landaeta (1906).
+2. **Caminos de los campos de 1946.** El plano los dibuja a trazos: hasta saber si estaban hechos no se dibujan.
 3. **Portada y capilla de la entrada.** FAC muestra un edificio de capilla en la entrada (imágenes 4 y 5); falta un
    alzado o una foto con fecha y licencia para modelarlo.
 4. **Prueba a mano de una persona** de las seis épocas (declarada pendiente desde #288).
+5. **Regenerar los datos** con la fase de 1946 (ver Reglas de construcción: qué cambia).
 
 ## Archivos y comportamiento
 

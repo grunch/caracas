@@ -4,6 +4,16 @@ const pixel=([x,z])=>[marco.x+2*x,marco.y+2*z]
 // El recinto dibujado en DCN1936, digitalización aproximada; no es deslinde catastral.
 export const CONTORNO_SUR_1936=[[-381,-116],[-339,-155],[-282,-185],[-211,-205],[-119,-211],[0,-202],[94,-191],[160,-178],[238,-160],[310,-135],[360,-103],[387,-62],[389,-12],[374,40],[386,90],[409,131],[365,168],[306,198],[243,216],[165,214],[113,194],[48,171],[-20,155],[-89,148],[-159,140],[-229,130],[-296,118],[-355,101],[-404,78],[-433,63],[-424,11],[-410,-37],[-398,-79]].map(pixel)
 
+// El recinto de 1946: el de 1936 más los campos con cruces que el plano DCN de fotografías de 1946 dibuja al
+// norte y al noreste (de y ≈ 12090 a 11640 px del mosaico, hasta la calle del este). Leído a ojo sobre el plano
+// calzado (calce RMS 2,07 m; recortes con rejilla de 50 px), envolvente a ±10 m; no es deslinde catastral. Los
+// caminos a trazos de esos campos no se dibujan: el plano no dice si estaban hechos (docs/cementerio-sur-integracion.md).
+const NORTE_1946=[[-135,-225],[-100,-245],[-75,-255],[-30,-255],[75,-307.5],[175,-317.5],[187.5,-360],[210,-390],[237.5,-425],[252.5,-430],[275,-390],[300,-350],[325,-310],[350,-270],[355,-220],[356,-150]]
+const C36=[[-381,-116],[-339,-155],[-282,-185],[-211,-205],[-119,-211],[0,-202],[94,-191],[160,-178],[238,-160],[310,-135],[360,-103],[387,-62],[389,-12],[374,40],[386,90],[409,131],[365,168],[306,198],[243,216],[165,214],[113,194],[48,171],[-20,155],[-89,148],[-159,140],[-229,130],[-296,118],[-355,101],[-404,78],[-433,63],[-424,11],[-410,-37],[-398,-79]]
+export const CONTORNO_SUR_1946=[...C36.slice(0,4),...NORTE_1946,...C36.slice(10)].map(pixel)
+// Solo los campos nuevos (la franja entre el borde norte de 1936 y el de 1946): es lo único que se dibuja de más en 1946.
+export const CAMPOS_NORTE_1946=[C36[3],...NORTE_1946,...C36.slice(4,11).reverse()].map(pixel)
+
 // Núcleo esquemático para 1889/1911: cuatro cuarteles y dos avenidas de 4 m.
 // El texto no fija sus ejes; se cruzan para sugerir cuatro cuarteles, sin atribuir el calce a esos planos.
 export const CONTORNO_SUR_INICIAL=[[-108,-74],[-82,-89],[-30,-92],[26,-88],[80,-79],[107,-61],[109,-20],[106,24],[96,61],[65,82],[13,91],[-40,87],[-83,79],[-106,52],[-110,12]].map(pixel)
@@ -18,15 +28,19 @@ export const CALLES_SUR_1936=[
 
 const poligonoInicial=CONTORNO_SUR_INICIAL
 const poligono1936=CONTORNO_SUR_1936
+const poligono1946=CONTORNO_SUR_1946
+const fases=[[3,5,poligonoInicial],[5,6,poligono1936],[6,0,poligono1946]]
 export const cementerioSur=Object.freeze({
  id:'cementerio-sur',nombre:'Cementerio General del Sur',...marco,nace:3,muere:0,
  planta:[],suprime:[],sinArboles:[],
- plantaPorEpoca:[{nace:3,muere:5,poligonos:[poligonoInicial]},{nace:5,muere:0,poligonos:[poligono1936]}],
- suprimePorEpoca:[{nace:3,muere:5,poligono:poligonoInicial},{nace:5,muere:0,poligono:poligono1936}],
- sinArbolesPorEpoca:[{nace:3,muere:5,poligono:poligonoInicial},{nace:5,muere:0,poligono:poligono1936}],
- sueloPropioPorEpoca:[{nace:3,muere:5,poligono:poligonoInicial},{nace:5,muere:0,poligono:poligono1936}],
+ plantaPorEpoca:fases.map(([nace,muere,poligono])=>({nace,muere,poligonos:[poligono]})),
+ suprimePorEpoca:fases.map(([nace,muere,poligono])=>({nace,muere,poligono})),
+ sinArbolesPorEpoca:fases.map(([nace,muere,poligono])=>({nace,muere,poligono})),
+ sueloPropioPorEpoca:fases.map(([nace,muere,poligono])=>({nace,muere,poligono})),
  solarCompleto:true,
  poligonoConcavo:true,
- fuente:'DCN 1936; Rodríguez 2011: https://servicio.bc.uc.edu.ve/postgrado/manongo36/art07.pdf',verificar:[],
- partes:[{tipo:'cementerio-sur',fase:'inicial',nace:3,muere:5},{tipo:'cementerio-sur',fase:'ampliado',nace:5,muere:0}],
+ fuente:'DCN 1936 (https://archive.org/details/WCWdb_18053); plano DCN de fotografías de 1946, campos del norte (https://archive.org/details/WCWdb_18051); Rodríguez 2011: https://servicio.bc.uc.edu.ve/postgrado/manongo36/art07.pdf',
+ verificar:['Los caminos a trazos de los campos de 1946: hechos o proyectados; el contorno de 1946 es una envolvente a ±10 m'],
+ // el recinto de 1936 sigue en pie en 1946; la tercera parte dibuja solo los campos del norte
+ partes:[{tipo:'cementerio-sur',fase:'inicial',nace:3,muere:5},{tipo:'cementerio-sur',fase:'ampliado',nace:5,muere:0},{tipo:'cementerio-sur',fase:'norte-1946',nace:6,muere:0}],
 })

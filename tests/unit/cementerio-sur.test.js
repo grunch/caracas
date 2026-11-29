@@ -3,7 +3,7 @@ import {HITOS,construirHitos,suprimirTechos,validarHitos,zonasDeSupresion} from 
 import {hitosConPlanta} from '../../src/hitos/plantas.js'
 import {rejillaDeCasas,choca} from '../../src/a-pie.js'
 import {glslSuelosPropios} from '../../src/hitos/suelos-propios.js'
-import {cementerioSur} from '../../src/hitos/datos/cementerio-sur.js'
+import {cementerioSur,CONTORNO_SUR_1936,CONTORNO_SUR_1946} from '../../src/hitos/datos/cementerio-sur.js'
 import {parteDe} from '../../src/hitos/partes.js'
 import {crearCoords} from '../../src/coords.js'
 import {recortarTramo} from '../../src/hitos/cementerio-sur.js'
@@ -19,31 +19,53 @@ describe('Cementerio General del Sur',()=>{
   expect(tramos).toEqual([[[0,5],[4,5]],[[6,5],[10,5]]])
  })
 
- test('presenta dos fases con distinto nivel de certeza y conserva su cronología',()=>{
+ test('presenta tres fases con distinto nivel de certeza y conserva su cronología',()=>{
   expect(cementerioSur.nace).toBe(3)
-  expect(cementerioSur.partes.map(({fase,nace,muere})=>[fase,nace,muere])).toEqual([['inicial',3,5],['ampliado',5,0]])
+  // el recinto de 1936 sigue en pie en 1946; la tercera parte solo dibuja los campos del norte
+  expect(cementerioSur.partes.map(({fase,nace,muere})=>[fase,nace,muere])).toEqual([['inicial',3,5],['ampliado',5,0],['norte-1946',6,0]])
   expect(validarHitos([cementerioSur],plano)).toEqual([])
   expect(parteDe('cementerio-sur')).toBeTypeOf('function')
  })
 
- test('las reservas y el suelo cambian en 1936, no antes',()=>{
+ test('el contorno de 1946 envuelve al de 1936 y suma los campos del norte que dibuja ese plano',()=>{
+  // Arrange: un punto de los campos nuevos (plano de 1946, y ≈ 11900) y uno del núcleo
+  const dentro=([x,z],poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;}return c}
+  const campoNorte=[7400,11900],nucleo=[7100,12500],ladera=[6900,11800]
+  // Act / Assert
+  expect(dentro(campoNorte,CONTORNO_SUR_1946)).toBe(true)
+  expect(dentro(campoNorte,CONTORNO_SUR_1936)).toBe(false)
+  expect(dentro(nucleo,CONTORNO_SUR_1946)).toBe(true)
+  expect(dentro(ladera,CONTORNO_SUR_1946)).toBe(false) // la ladera sin cruces, al oeste de los campos nuevos, no entra
+  for(const p of CONTORNO_SUR_1936)expect(dentro(p,[...CONTORNO_SUR_1946]) || CONTORNO_SUR_1946.some(q=>q[0]===p[0]&&q[1]===p[1])).toBe(true)
+  // los caminos a trazos del plano de 1946 no se dibujan: la fase de 1946 usa las calles de 1936
+  expect(cementerioSur.fuente).toMatch(/1946/)
+ })
+
+ test('las reservas y el suelo cambian en 1936 y en 1946, no antes',()=>{
   const zonas=zonasDeSupresion([cementerioSur])
-  expect(zonas.map(z=>[z.desde,z.hasta])).toEqual([[3,5],[5,0]])
+  expect(zonas.map(z=>[z.desde,z.hasta])).toEqual([[3,5],[5,6],[6,0]])
   const vertices=new Float32Array([6300,12500,6308,12500,6308,12508,6300,12508])
   const techos=new Uint32Array([0,4,0,0])
   expect(suprimirTechos({vertices,techos,vida:new Uint32Array([5])},zonas)[0]).toBe(63)
+  // una casa en los campos del norte solo se suprime desde 1946
+  const norte=new Float32Array([7400,11900,7408,11900,7408,11908,7400,11908])
+  expect(suprimirTechos({vertices:norte,techos:new Uint32Array([0,4,0,0]),vida:new Uint32Array([5])},zonas)[0]).toBe(6*8+5)
   const shader=glslSuelosPropios(plano,.5)
   expect(shader).toContain('vivoEn(vec2(3.00000,5.00000)')
-  expect(shader).toContain('vivoEn(vec2(5.00000,0.00000)')
+  expect(shader).toContain('vivoEn(vec2(5.00000,6.00000)')
+  expect(shader).toContain('vivoEn(vec2(6.00000,0.00000)')
  })
 
  test('las colisiones usan el perímetro de su fase',()=>{
   const plantas=hitosConPlanta().filter(h=>h.id==='cementerio-sur')
-  expect(plantas.map(h=>[h.nace,h.muere,h.planta.length])).toEqual([[3,5,1],[5,0,1]])
+  expect(plantas.map(h=>[h.nace,h.muere,h.planta.length])).toEqual([[3,5,1],[5,6,1],[6,0,1]])
   const r=rejillaDeCasas({vertices:new Float32Array(),techos:new Uint32Array()},4,(x,y)=>({x,z:y}),plantas)
   expect(choca(r,7100+2*300,12500+2*100)).toBe(false)
   const s=rejillaDeCasas({vertices:new Float32Array(),techos:new Uint32Array()},5,(x,y)=>({x,z:y}),plantas)
   expect(choca(s,7100+2*300,12500+2*100)).toBe(true)
+  expect(choca(s,7400,11900)).toBe(false)
+  const t=rejillaDeCasas({vertices:new Float32Array(),techos:new Uint32Array()},6,(x,y)=>({x,z:y}),plantas)
+  expect(choca(t,7400,11900)).toBe(true)
  })
 
  test('construye malla finita y conserva fases de los vértices',()=>{
@@ -55,6 +77,6 @@ describe('Cementerio General del Sur',()=>{
   for(const v of resultado.posiciones)expect(Number.isFinite(v)).toBe(true)
   const vidas=new Set()
   for(let i=r.desde;i<r.hasta;i++){const nace=resultado.vidas[2*i],muere=resultado.vidas[2*i+1];vidas.add(`${nace}/${muere}`)}
-  expect(vidas).toEqual(new Set(['3/5','5/0']))
+  expect(vidas).toEqual(new Set(['3/5','5/0','6/0']))
  })
 })
