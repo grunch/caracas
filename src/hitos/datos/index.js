@@ -27,6 +27,7 @@ import { teatroNacional } from './teatro-nacional.js'
 import { civiles1935 } from './civiles-1935.js'
 import { calvario } from './calvario.js'
 import { museos } from './museos.js'
+import { maternidadConcepcionPalacios } from './maternidad.js'
 import { quintaAnauco } from './quinta-anauco.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
@@ -45,6 +46,7 @@ export const HITOS = Object.freeze([
   ...civiles1935, // #260: la Gobernación y Fomento, desde 1936
   ...calvario, // #251: la capilla de Lourdes desde 1889 y el Arco de la Federación desde 1911
   ...museos, // #261: Bellas Artes desde 1936 y el Museo de Ciencias desde 1946
+  maternidadConcepcionPalacios, // #263: el cuerpo original de 1938, en 1946
   quintaAnauco, // #262: la casa de hacienda de 1797, desde 1843
 ])
 
