@@ -87,7 +87,20 @@ rama (**después**). Los datos no se publican. Casas y árboles son los de la ci
 - Una primera versión pasaba los recintos sin dueña como suelo ocupado al ampliar la ciudad: el plano de 1936 levantaba
   las manzanas del Hospital Vargas ya recortadas alrededor de los pabellones y R13 dejaba de retirarlas (28 → 5 en
   1936). Se quitó: las manzanas nuevas se miden enteras con R13, como manda la regla, y después pasan por este ajuste.
-- `npx vitest run`: 2.469 tests; `pytest tools/geo/tests`: 1.101. No se midió el tiempo por cuadro ni los modos a pie,
+**Segunda corrida (tras la revisión de #404 y el rebase sobre `main` `a6bed170`)**, pasos `retiro-1911` a `retiro-1946`
+sobre los mismos `retiro1889`, comparada con la corrida de arriba:
+
+- los contornos de las manzanas son idénticos en 1911; solo cambian las `reservas` de diez manzanas, que ahora reciben
+  la del hito que tienen dentro aunque el contorno no cambie (Miraflores en `U1772-0027`, la Universidad en `U1772-0202`,
+  el mercado en `V1772-37087-0-0`…);
+- `recortesPorHito` se hereda (6 → 12 franjas en 1911, 14 en 1936) y en 1946 **vuelven** las tres franjas del Circo
+  Metropolitano (`M4-0353-A0`, 1.241 m²; `V1772-36183-0-0`, 255 m²), como `devueltosPorHito`; en 1911 y 1936 no vuelve ninguna;
+- lo demás que cambia es de `main`, no de este PR: la Quinta de Anauco (#399) retira `M5-2022-A0` desde 1936 y los
+  museos de Los Caobos (#330) `M5-4653-A0`, `M5-4807-A0` y `M5-4817-A0`, por R13 (28 → 30 retiradas en 1936, 48 → 52 en
+  1946; 9 casas nuevas y 18 árboles menos en 1946). `casasHeredadas`, `casasNuevas` y `casasRetiradasPorHito` de 1911 son
+  idénticos.
+
+- `npx vitest run` (rama rebasada): 3 failed | 2560 passed, los tres fallan igual en `main` con la suite completa y pasan solos (orden de los tests); `pytest tools/geo/tests`: 1.118. No se midió el tiempo por cuadro ni los modos a pie,
   en avión y manejando; falta la prueba de una persona.
 
 ## Capturas
