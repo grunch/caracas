@@ -105,6 +105,22 @@ así que la tabla no cambia. R9: la marca toma ahora la posición del hito (ante
 R11: ausente en 1772 y 1843 (capturas). R1 a R12 con `tools/geo/reglas_mapa.py` no se pudieron medir: la
 herramienta no existe todavía (F1 de `specs/13`).
 
+**R13 de la fase de 1946, medida en seco** (29-11-2026): se corrió el paso `retiro-1946` del pipeline
+(`node tools/manzanas-modernas.mjs 1946 fuentes/derivados/retiro1936 fuentes/derivados/retiro1946`) sobre una
+copia de los intermedios del release (`/disco/dev/caracas-datos-sur`, de solo lectura), con el código de esta rama,
+y se comparó con el `retiro1946` de ese release:
+
+| Qué | Release | Con la fase de 1946 |
+|---|---|---|
+| Manzanas de 1946 retiradas por el cementerio | 5 (`M4-0542`, `M4-0552`, `M4-0560`, `M5-7418`, `M5-7518`) | 8: las mismas más `M5-7396-A0` (44 m²), `M5-7401-A0` (40 m²) y `M5-7438-A0` (184 m²), retazos envolventes de 1936 100 % bajo el recinto nuevo («ocupa la mayor parte») |
+| Manzanas de 1946 | 10.665 | 10.659 (−3 del cementerio; las otras −3 son de los museos de #330, que el release no tenía) |
+| Casas retiradas por hitos | 164 | 175 |
+| `arboles.bin` | 915.104 bytes | 914.992 bytes: siete árboles del monte menos |
+
+Ninguna manzana edificada: solo retazos. El criterio es el de `docs/manzanas-hitos.md`. **Hay que regenerar los
+datos** desde `retiro-1946` (`npm run datos` lo detecta por el código de `src/hitos/datos/cementerio-sur.js`) y
+publicar el release; los pasos anteriores no cambian. No se regeneró ni se publicó nada acá.
+
 ## Referencias visuales, imagen por imagen
 
 Ninguna entró a `fuentes/imagenes/` ni al paquete de fotos: no hay licencia libre establecida para ninguna. No se
