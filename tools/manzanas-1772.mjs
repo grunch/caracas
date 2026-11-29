@@ -12,5 +12,5 @@ const [datos,red,unidades,meta]=await Promise.all([leer(entrada),leer('tools/geo
 const seleccion=seleccionarManzanas1772({red,unidades:unidades.unidades,plaza:meta.plaza,metro:meta.metro,hitos:hitosConPlanta(),todas:true})
 const completas=completarManzanas1772(entrada,seleccion,hitosConPlanta(),meta)
 const {ciudad,informe}=integrarManzanas1772(datos,completas.manzanas,{metro:meta.metro,reemplazarTodo:true})
-await writeFile(salida,JSON.stringify(ciudad));await writeFile(informeSalida,JSON.stringify({...informe,unidadesSinContornoUsable:seleccion.omitidas},null,2)+'\n')
+await writeFile(salida,JSON.stringify(ciudad));await writeFile(informeSalida,JSON.stringify({...informe,plazuelasAbiertas:completas.plazuelasAbiertas,unidadesSinContornoUsable:seleccion.omitidas},null,2)+'\n')
 console.log(JSON.stringify({seleccionadas:completas.manzanas.length,integradas:informe.manzanas.filter(m=>m.estado==='integrada').length,casasSustituidas:informe.casasSustituidas,casasNuevas:informe.casasNuevas}))

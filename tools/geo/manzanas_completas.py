@@ -13,6 +13,8 @@ from shapely.strtree import STRtree
 from shapely.geometry.polygon import orient
 from union_robusta import unir
 from hitos_manzanas import hitos_de_epoca, OCUPA_BUENA_PARTE, ROCE_M2
+from plazas_manzanas import abrir_plazas
+from solar_hitos import FRANJA_MINIMA_M2
 
 
 def partes(g):
@@ -65,7 +67,7 @@ def solares_de_hitos(hitos, ocupados, parcelas, raiz, metro):
     return salida
 
 
-def completar(datos, seleccion, hitos, metro):
+def completar(datos, seleccion, hitos, metro, plazuelas=()):
     vertices = datos['vertices']
     vivos = [i for i, (n, f) in enumerate(datos['vida']) if n <= 1 and (not f or f > 1)]
     huellas = []
@@ -111,7 +113,9 @@ def completar(datos, seleccion, hitos, metro):
         solares_de.setdefault(raiz(j), []).append(solar)
     reservas = [(h['id'], Polygon(p)) for h in hitos if h.get('nace', 0) <= 1 and (not h.get('muere') or h['muere'] > 1)
                 for p in (h.get('suprime') or h.get('planta', []))]
-    protegidos = unary_union([p for id, p in reservas if id == PLAZA])
+    # las plazuelas del registro (specs/13, R7; mecanismo 2 de #245) son terreno vedado, como el claro de la Plaza Mayor
+    vedadas = unary_union([Polygon(p['poligono']).buffer(0) for p in plazuelas])
+    protegidos = unary_union([unary_union([p for id, p in reservas if id == PLAZA]), vedadas])
     for grupo in sorted(grupos.values(), key=lambda g: (-unary_union([restantes[i] for i in g]).convex_hull.area, min(originales[i] for i in g))):
         del_grupo = solares_de.get(raiz(grupo[0]), [])
         union = unary_union([restantes[i] for i in grupo]+del_grupo)
@@ -121,6 +125,9 @@ def completar(datos, seleccion, hitos, metro):
             limite = Polygon(q.exterior).difference(ocupados).difference(protegidos)
             for l, p in enumerate(partes(limite)):
                 if p.area*metro*metro < 1:
+                    continue
+                # el retazo que deja una plazuela, menor que el solar mínimo, es ruido de calce: no nace
+                if p.area*metro*metro < FRANJA_MINIMA_M2 and not vedadas.is_empty and p.distance(vedadas) < 1/metro:
                     continue
                 id = f"V1772-{min(originales[i] for i in grupo):05d}-{k}-{l}"
                 rect = orient(p.minimum_rotated_rectangle, sign=1)
@@ -138,7 +145,13 @@ def completar(datos, seleccion, hitos, metro):
                            **({'solaresDeHitos': suyos} if suyos else {}),
                            'areaM2': p.area*metro*metro})
                 ocupados = unary_union([ocupados,p])
-    return {'manzanas': ms, 'originales1772': vivos, 'procedencia': 'referencia cuando existe; contorno de las huellas actuales en el resto'}
+    # las plazuelas abren también las manzanas de la referencia (las envolventes ya nacen sin pisarlas)
+    apertura = abrir_plazas(ms, plazuelas, metro) if plazuelas else {'manzanas': [], 'aperturas': []}
+    cambiadas = {m['id']: m for m in apertura['manzanas'] if 'recortadaDe' not in m}
+    ms = [cambiadas.get(m['id'], m) for m in ms if not cambiadas.get(m['id'], {}).get('retiradaPorRecorte')]
+    ms += [m for m in apertura['manzanas'] if 'recortadaDe' in m]
+    return {'manzanas': ms, 'originales1772': vivos, 'plazuelasAbiertas': apertura['aperturas'],
+            'procedencia': 'referencia cuando existe; contorno de las huellas actuales en el resto'}
 
 
 def abrir_corral(m):
@@ -278,7 +291,11 @@ if __name__ == '__main__':
     entrada = json.load(sys.stdin)
     if sys.argv[1] == 'completar':
         datos = json.loads(Path(sys.argv[2]).read_text())
-        resultado = completar(datos, entrada['seleccion'], entrada['hitos'], entrada['metro'])
+        plazuelas = entrada.get('plazuelas')
+        if plazuelas is None:
+            from plazuelas import plazuelas_en_1936
+            plazuelas = [{'id': p['id'], 'poligono': anillo(p['poligono'])} for p in plazuelas_en_1936()]
+        resultado = completar(datos, entrada['seleccion'], entrada['hitos'], entrada['metro'], plazuelas)
     else:
         resultado = recortar_y_arbolar(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'], indexar_hitos=entrada.get('indexarHitos',False))
     json.dump(resultado, sys.stdout, separators=(',', ':'))
