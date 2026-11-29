@@ -118,6 +118,23 @@ dominico entra como chico: la iglesia queda en parte sobre ese mismo ángulo, do
 Ninguno retira la manzana ni cambia la decisión de otro hito. Las casas genéricas de los lados oeste, sur y este
 de la manzana siguen en su lugar.
 
+**Al regenerar.** La tabla se midió antes de regenerar. En la primera regeneración con las reservas adentro
+(`c5544d2`) la manzana (ya `V1772-37087-0-0`: el id se corre con cada hito nuevo) salió sin el solar del conjunto:
+6.313 m², con solo el 3 % del recinto dominico y el 6 % del mercado adentro, y en 1911 el plano levantaba dos
+manzanas nuevas en el hueco (`M4-0271-A0` y `-A1`) que el mercado retiraba. Es el mismo defecto de la Casa Natal
+([`casa-natal-integracion.md`](casa-natal-integracion.md) § El solar es una parcela de la manzana) y lo corrige el
+mismo arreglo del generador. Medido en seco con `c5544d2` más el arreglo, sobre una copia de los intermedios:
+
+| Épocas | Hito | Manzana | Manzana bajo el recinto | Recinto en la manzana | Clase | Decisión |
+|---|---|---|---|---|---|---|
+| 1772, 1843 | `san-jacinto` | `V1772-37087-0-0` (9.551 m²) | 37 % | 100 % | chico | se conserva |
+| 1889 | `solar-mercado-san-jacinto` | la misma | 33 % | 85 % | chico | se conserva |
+| 1911, 1936, 1946 | `mercado-san-jacinto` | la misma | 33 % | 85 % | chico | se conserva |
+
+La manzana vuelve a sus cuatro esquinas (a 1 o 2 px de las de antes) y mide 600 m² más que entonces porque ahora
+contiene el recinto entero del conjunto, con el atrio; por eso el mercado deja de quedar a caballo. `M4-0271-A0` y
+`-A1` ya no se levantan.
+
 ## La plaza
 
 No se modela como hito: en el mapa ya está libre (es la parte de la manzana sin casas). Se corrigió su **marca**,

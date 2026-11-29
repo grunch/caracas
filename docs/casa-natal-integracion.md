@@ -95,6 +95,38 @@ Medido con `tools/hitos-manzanas.mjs` (`medirHitos`) sobre los informes de retir
 
 No retira ninguna manzana y no toca ninguna otra.
 
+El id de la manzana no es estable: sale del índice de la primera de sus casas y se corre con cada hito nuevo
+(`V1772-36902-0-0` con `27abd10`, `V1772-36895-0-0` con `c5544d2`).
+
+### El solar es una parcela de la manzana (al regenerar)
+
+La tabla de arriba se midió antes de regenerar, cuando la manzana todavía tenía casas genéricas en el solar. En la
+primera regeneración con la reserva adentro (`c5544d2`) la manzana salió **con una muesca del tamaño del solar**: es
+una manzana «envolvente de parcelas visibles» (`tools/geo/manzanas_completas.py`), la ciudad ya no trae las casas
+que el hito suprime y la envolvente dejaba afuera justo el solar. La casa quedaba entera sobre suelo de calle en
+las seis épocas (0 % del recinto en la manzana, y el frente a 1,8 m o más del borde en el campo de manzanas), contra
+la regla R13: el hito chico va **dentro** de la manzana, que se conserva entera.
+
+Se corrigió en el generador, no en el hito:
+
+- `completar` cuenta el solar de cada hito chico en pie en 1772 como **una parcela más** de la cuadra que toca
+  (`solaresDeHitos` en el informe). No lo hace con el hito suelto (sin casas a menos de 1 m), con el que mide la
+  mitad o más de la manzana que formaría (R13 la retira), con el que cae en una manzana de la referencia de 1772
+  (`U1772-…`, que ya lo contiene) ni con la Plaza Mayor.
+- el retiro de 1 m (`tools/geo/retiro_manzanas.py`) no recorta ese solar: las casas se recortan contra el límite
+  retirado y el hito no, así que **el frente de la casa es el borde de la manzana**.
+
+Medido en seco con `c5544d2` más el arreglo, sobre una copia de los intermedios, igual en las seis épocas:
+
+| | Antes de la reserva (`27abd10`) | Regenerado sin el arreglo (`c5544d2`) | Regenerado con el arreglo |
+|---|---:|---:|---:|
+| Manzana (con retiro) | 11.572 m² | 10.013 m² | 11.564 m² |
+| Recinto dentro de la manzana | 100 % | 0 % | 100 % |
+| Frente respecto del borde (+ adentro) | 0,1 a 0,7 m | −2,0 a −12,2 m | 0,0 a 0,2 m |
+| Fachada de los planos (sin corrimiento) | 9,0 a 9,7 m afuera | — | 9,7 m afuera |
+
+Lo mismo le pasaba al conjunto de San Jacinto, en la manzana de enfrente (`docs/san-jacinto-integracion.md`).
+
 ### La casa está corrida 9,7 m al oeste, a propósito
 
 Los planos de 1889, 1911 y 1946 coinciden en poner la línea de fachada entre x ≈ 9263 y 9270, y el fondo del solar
@@ -107,7 +139,8 @@ de la manzana en los informes de retiro, igual en las seis épocas).
 La primera versión de este PR dejaba la casa donde dicen los planos, y quedaba metida en la calle del modelo. Eso
 no se publica así: el mapa base es el tejido del modelo. **Se corre el solar entero 9,7 m hacia el fondo**
 (`CORRIMIENTO_M` en `src/hitos/datos/casa-natal.js`; el origen pasa de (9262,6, 7168,2) a (9243,6, 7164,2)), lo
-justo para que ningún punto del frente pise la calle; queda entre 0 y 0,7 m adentro del borde. Se movió el origen
+justo para que ningún punto del frente pise la calle; quedaba entre 0 y 0,7 m adentro del borde de entonces y,
+con los datos regenerados, sobre el borde mismo (de 0,0 a 0,2 m adentro). Se movió el origen
 en vez de recortar el fondo para conservar los 22,40 × 60,50 m del DHV.
 
 Lo que cuesta, y queda declarado en `verificar`, en las dudas de la ficha y aquí:
@@ -144,7 +177,7 @@ lugar exacto de cada vano, y que el volumen no cambie entre épocas.
 - Una vista fechada de la fachada entre 1883 y 1916, y de la fachada recién restaurada.
 - La casa por dentro antes de 1916 (Lecuna y Planchart, 1924).
 - Regenerar y publicar los datos: la reserva cambia el reparto de casas de la manzana.
-- El borde este de la manzana `V1772-36902-0-0`, cortado por la costura del mosaico de 1936: la calle sale el
+- El borde este de la manzana de la casa, cortado por la costura del mosaico de 1936: la calle sale el
   doble de ancha. Mientras tanto la casa va corrida 9,7 m al oeste para no pisarla; al corregir el borde hay que
   devolverla a su lugar (`CORRIMIENTO_M = 0`).
 - El entorno posterior a 1946 (Museo Bolivariano, Sociedad Bolivariana) queda fuera de las épocas del mapa.
