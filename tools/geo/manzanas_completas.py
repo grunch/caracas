@@ -12,6 +12,7 @@ from shapely.ops import unary_union, polylabel
 from shapely.strtree import STRtree
 from shapely.geometry.polygon import orient
 from union_robusta import unir
+from hitos_manzanas import hitos_de_epoca, OCUPA_BUENA_PARTE, ROCE_M2
 
 
 def partes(g):
@@ -28,6 +29,40 @@ def anillo(p):
 
 def semilla(s):
     return int(hashlib.sha256(s.encode()).hexdigest()[:16], 16)
+
+
+PLAZA = 'plaza-bolivar'  # el claro de la Plaza Mayor: nunca es manzana
+
+
+def solares_de_hitos(hitos, ocupados, parcelas, raiz, metro):
+    """El solar de un hito chico es una parcela más de su cuadra (specs/13, R13: el hito chico va dentro de la manzana,
+    que se conserva entera). La ciudad ya no trae las casas que el hito suprime, así que la envolvente de las parcelas
+    visibles dejaba una muesca con la forma del solar y el hito quedaba en la calle. → [(solar, índices de las
+    parcelas que toca)] para cada hito en pie en 1772 cuyo recinto toca (a menos de 1 m) parcelas sin manzana de la
+    referencia y mide menos que la mitad (OCUPA_BUENA_PARTE) de la manzana que forma con ellas. El hito suelto, el
+    que es buena parte de la cuadra (R13 la retira), el que cae en una manzana de la referencia y la plaza no dan
+    solar. `raiz` da el grupo de una parcela; quien llama une los grupos que el solar toca."""
+    if not parcelas:
+        return []
+    arbol, m2, salida = STRtree(parcelas), metro*metro, []
+    for h in sorted(hitos_de_epoca(hitos, 1), key=lambda h: h['id']):
+        if h['id'] == PLAZA:
+            continue
+        libre = h['recinto'].difference(ocupados)
+        if libre.area*m2 < ROCE_M2 or libre.area < .5*h['recinto'].area:
+            continue
+        # de un recinto en varias partes, solo las que tocan parcelas: la suelta no es de esta cuadra
+        cerca = [(t, sorted(int(j) for j in arbol.query(t, predicate='dwithin', distance=1/metro))) for t in partes(libre)]
+        solar = unary_union([t for t, js in cerca if js])
+        tocadas = sorted({j for _, js in cerca for j in js})
+        if not tocadas or solar.area*m2 < ROCE_M2:
+            continue
+        grupos = {raiz(j) for j in tocadas}
+        cuadra = unary_union([p for j, p in enumerate(parcelas) if raiz(j) in grupos]+[solar])
+        if solar.area >= OCUPA_BUENA_PARTE*cuadra.area:
+            continue
+        salida.append((solar, tocadas))
+    return salida
 
 
 def completar(datos, seleccion, hitos, metro):
@@ -63,14 +98,23 @@ def completar(datos, seleccion, hitos, metro):
     for i, g in enumerate(restantes):
         for j in arbol.query(g, predicate='dwithin', distance=1/metro):
             padres[raiz(i)] = raiz(int(j))
-    grupos = {}
+    # El solar de cada hito chico entra a la cuadra que toca; si la partía en dos, la vuelve a unir.
+    solares = []
+    for solar, tocadas in solares_de_hitos(hitos, ocupados, restantes, raiz, metro):
+        for j in tocadas[1:]:
+            padres[raiz(j)] = raiz(tocadas[0])
+        solares.append((solar, tocadas[0]))
+    grupos, solares_de = {}, {}
     for i in range(len(restantes)):
         grupos.setdefault(raiz(i), []).append(i)
+    for solar, j in solares:
+        solares_de.setdefault(raiz(j), []).append(solar)
     reservas = [(h['id'], Polygon(p)) for h in hitos if h.get('nace', 0) <= 1 and (not h.get('muere') or h['muere'] > 1)
                 for p in (h.get('suprime') or h.get('planta', []))]
-    protegidos = unary_union([p for id, p in reservas if id == 'plaza-bolivar'])
+    protegidos = unary_union([p for id, p in reservas if id == PLAZA])
     for grupo in sorted(grupos.values(), key=lambda g: (-unary_union([restantes[i] for i in g]).convex_hull.area, min(originales[i] for i in g))):
-        union = unary_union([restantes[i] for i in grupo])
+        del_grupo = solares_de.get(raiz(grupo[0]), [])
+        union = unary_union([restantes[i] for i in grupo]+del_grupo)
         # Cerrar juntas y rellenar patios interiores, conservando las concavidades del perímetro.
         cerrada = union.buffer(.51/metro, join_style=2).buffer(-.51/metro, join_style=2)
         for k, q in enumerate(partes(cerrada)):
@@ -84,11 +128,14 @@ def completar(datos, seleccion, hitos, metro):
                 # El frente largo evita solares diminutos en las bandas estrechas de la periferia.
                 if Point(puntos[0]).distance(Point(puntos[1])) < Point(puntos[1]).distance(Point(puntos[2])):
                     puntos = puntos[1:]+puntos[:1]
+                # lo que de cada solar quedó en esta manzana: el retiro (retiro_manzanas.py) no lo recorta
+                suyos = [anillo(t) for s in del_grupo for t in partes(s.intersection(p)) if t.area*metro*metro >= ROCE_M2]
                 ms.append({'id': id, 'poligono': puntos, 'limite': anillo(p),
                            'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors],
                            'procedencia': 'envolvente de parcelas visibles contiguas; lindero inferido',
                            'indicesOriginales': [originales[i] for i in grupo],
                            'reservas': [{'id': nombre, 'poligono': anillo(r)} for nombre, r in reservas if r.intersects(p)],
+                           **({'solaresDeHitos': suyos} if suyos else {}),
                            'areaM2': p.area*metro*metro})
                 ocupados = unary_union([ocupados,p])
     return {'manzanas': ms, 'originales1772': vivos, 'procedencia': 'referencia cuando existe; contorno de las huellas actuales en el resto'}

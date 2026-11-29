@@ -1,4 +1,6 @@
-"""Retiro visual adicional de manzanas: conserva hitos y registra casos no reducibles."""
+"""Retiro visual adicional de manzanas: conserva hitos y registra casos no reducibles.
+El solar de un hito que es parte de la manzana (`solaresDeHitos`, manzanas_completas.py) no se retira: las casas se
+recortan contra el límite retirado y el hito no, así que su frente es el borde de la manzana."""
 from copy import deepcopy
 import json
 import math
@@ -28,6 +30,9 @@ def retraer(manzanas, metros, metro):
         nuevo=Polygon(limite.exterior).buffer(-metros/metro,join_style=2)
         for h in limite.interiors:nuevo=nuevo.difference(Polygon(h))
         nuevo=nuevo.intersection(cuadro)
+        for s in m.get('solaresDeHitos',[]):
+            suyo=Polygon(s).buffer(0).intersection(limite).buffer(0)  # sin los bordes sueltos de un solar que solo roza
+            if not suyo.is_empty:nuevo=nuevo.union(suyo)
         if nuevo.geom_type!='Polygon' or cuadro.geom_type!='Polygon' or nuevo.is_empty or nuevo.area*metro**2<25 or len(cuadro.exterior.coords)!=5:
             m['limiteRetiro']='Conservada: retiro divide o colapsa un solar pequeño.'
             continue
