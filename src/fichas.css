@@ -54,7 +54,7 @@ body.hoy #ficha{max-height:calc(100dvh - var(--arriba) - 196px)}
 #ficha figcaption .de-epoca{font-variant:small-caps;letter-spacing:.06em}
 #ficha figcaption .de-epoca::before{content:"● ";font-size:8px;vertical-align:1.5px}
 #ficha a{color:inherit;text-underline-offset:2px}
-#ficha .aviso,#ficha .sinfoto{margin:0 0 9px;font-size:12px;font-style:italic;opacity:.7}
+#ficha .aviso,#ficha .sinfoto,#ficha .faltan{margin:0 0 9px;font-size:12px;font-style:italic;opacity:.7}
 #ficha .sinfoto{margin:10px 0 0}
 #ficha .fuente{margin:12px 0 0;padding-top:8px;border-top:1px solid #2a221b33;font-size:12px;line-height:1.4;opacity:.72}
 #ficha .fuente b{font-weight:500;letter-spacing:.08em;font-variant:small-caps}

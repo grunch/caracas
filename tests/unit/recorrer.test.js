@@ -63,4 +63,18 @@ describe('el menú «Recorrer»', () => {
     menu.cerrar()
     expect(menu.abierto).toBe(false)
   })
+
+  test('avisa con alAbrir cuando se despliega, y no al cerrarse', () => {
+    const boton = elemento(), grupo = elemento([boton]), documento = elemento()
+    let aperturas = 0
+    const menu = crearMenuRecorrer({ grupo, boton, documento, alAbrir: () => { aperturas++ } })
+    boton.disparar('click')
+    expect(aperturas).toBe(1)
+    boton.disparar('click')
+    menu.cerrar()
+    expect(aperturas).toBe(1)
+    menu.abrir(true)
+    menu.abrir(true)
+    expect(aperturas).toBe(2)
+  })
 })

@@ -8,6 +8,8 @@ const TEXTURA_COMPLETA = 8192
 const MEMORIA_MINIMA_GB = 4
 const MEMORIA_MINIMO_GB = 2
 const PIXELES = Object.freeze({ completo: 2, liviano: 1.5, minimo: 1 })
+const ANISOTROPIA_LIVIANA = 2
+const LADO_PROVISORIO = 256
 
 /**
  * ¿Va en modo liviano? `?liviano` lo fuerza y `?pesado` lo impide; si no, un teléfono (lado corto de la
@@ -49,4 +51,15 @@ export function cuantosTrabajadores({ nucleos, liviano, software = false, minimo
 /** Píxeles de render por punto de pantalla: en un teléfono de 3×, dibujar a 3 es lo que más cuesta. */
 export function proporcionDePixeles({ dpr, liviano, captura = false, minimo = false }) {
   return captura ? 1 : Math.min(dpr, minimo ? PIXELES.minimo : liviano ? PIXELES.liviano : PIXELES.completo)
+}
+
+/** Muestras anisotrópicas de las texturas: acotadas en equipos livianos y desactivadas en el mínimo. */
+export function anisotropiaMaxima({ maxAnisotropia, liviano = false, minimo = false }) {
+  if (minimo) return 1
+  return Math.max(1, liviano ? Math.min(ANISOTROPIA_LIVIANA, maxAnisotropia) : maxAnisotropia)
+}
+
+/** Tamaño de la cuadrícula provisoria mientras llega `plano/primero.webp`, conservando la proporción de la hoja. */
+export function dimensionesProvisorias({ ancho, alto, lado = LADO_PROVISORIO }) {
+  return { ancho: lado, alto: Math.max(1, Math.round((lado * alto) / ancho)) }
 }

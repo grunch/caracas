@@ -4,7 +4,7 @@
  */
 import { MARCAS } from './marcas-datos.js'
 import { FICHAS } from './fichas-datos.js'
-import { HITOS } from './hitos.js'
+import { HITOS } from './hitos/datos/index.js'
 import { normalizarMarcas } from './marcas.js'
 import { seccionesDeEdificios, margenDelMedio } from './vitrina.js'
 

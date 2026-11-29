@@ -36,6 +36,15 @@ describe('crearAvion', () => {
 })
 
 describe('crearModoVolar', () => {
+  test('no construye ni agrega el avión a la escena hasta despegar por primera vez', () => {
+    const { modo, escena } = armar()
+    expect(modo.avion).toBe(null)
+    expect(escena.children).toHaveLength(0)
+    modo.entrar()
+    expect(modo.avion).not.toBe(null)
+    expect(escena.children).toContain(modo.avion)
+  })
+
   test('al entrar despega a 300 m del suelo, muestra el avión, pausa el mapa y la cámara lo sigue de atrás', () => {
     const { modo, camera, pausas, cambios } = armar()
     modo.entrar()
