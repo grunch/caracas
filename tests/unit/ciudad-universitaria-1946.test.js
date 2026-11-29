@@ -127,7 +127,10 @@ describe('el mapa de 1946 la muestra en construcción', () => {
   })
 
   it('no hay hitos del campus: ni la zona médica ni los edificios posteriores', () => {
-    const campus = /universitaria|ucv|aula-magna|clinico|anatomic|estadio-olimpico|biblioteca-central/
+    // «anatomico» a secas no sirve: el Instituto Anatómico de la esquina de San Lorenzo (#354) es el viejo, de
+    // 1911, junto al Hospital Vargas y a kilómetros del campus, y sí está en el mapa. El de la Ciudad
+    // Universitaria se terminó en 1949 y llevaría el sufijo del campus en su id.
+    const campus = /universitaria|ucv|aula-magna|clinico|anatomic\w*-(ucv|ciudad)|estadio-olimpico|biblioteca-central/
 
     expect(UCV.decision.volumenesEn1946).toBe(false)
     expect(HITOS.filter((h) => campus.test(h.id)).map((h) => h.id)).toEqual([])
