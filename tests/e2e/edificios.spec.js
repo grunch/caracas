@@ -27,8 +27,20 @@ test('la lista tiene los edificios modelados; al leer uno, la vitrina va a su a�
   // al bajar hasta el tercer edificio, la cámara del visor va hacia él
   const marco = page.frames().find((f) => f.url().includes('vitrina'))
   const tercero = secciones[2]
-  await page.locator(`#edificios li[data-id="${tercero.id}"]`).scrollIntoViewIfNeeded()
-  await expect(page.locator(`#edificios li[data-id="${tercero.id}"]`)).toHaveClass(/activo/)
+  // Se vuelve a centrar en cada intento, en vez de desplazar una sola vez y esperar.
+  // Este paso se caía en el CI (tanda 2) y no en local; también en main, con las demás
+  // tandas verdes. Medido en local: el elemento queda igual con `scrollIntoViewIfNeeded`
+  // y con `block: 'center'` (de 52 a 588 px, con la franja que activa en 288–352), así
+  // que NO es que el desplazamiento lo deje fuera de la franja. Lo que queda por
+  // descartar es que la lista se mueva después de desplazar, porque el visor de al lado
+  // tarda en cargar (hasta 120 s en el CI): si pasa eso, el observador no vuelve a
+  // disparar solo y la espera se agota. Volver a centrar en cada vuelta sobrevive a eso;
+  // si el test vuelve a caer aquí, la causa es otra y hay que buscarla con el rastro de
+  // Playwright del propio CI.
+  await expect.poll(async () => {
+    await page.evaluate((id) => document.querySelector(`#edificios li[data-id="${id}"]`).scrollIntoView({ block: 'center' }), tercero.id)
+    return page.locator(`#edificios li[data-id="${tercero.id}"]`).getAttribute('class')
+  }, { timeout: 30000 }).toMatch(/activo/)
   await expect.poll(() => marco.evaluate((id) => {
     const m = window.lab.marcasDelMapa.find((x) => x.id === id)
     return Math.hypot(window.lab.cam.goal.x - m.x, window.lab.cam.goal.z - m.z)

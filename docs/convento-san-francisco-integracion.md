@@ -214,7 +214,11 @@ volver en 1889 cuenta como nacida ese año (`vidaSinHito`, `src/hitos/suprimir.j
 - Consultar a Duarte y Gasparini (1991) y el catálogo del IPC: de ahí saldría qué crujías son coloniales, cuántos
   pisos tenía el convento y qué pasó en 1812. Y la visita del obispo Martí de 1772, por si describe el convento.
 - Abrir la plazuela de San Francisco en el tejido de 1843 (y ver si el plano de 1772 la tiene): hoy hay casas
-  genéricas delante del frente. Pide tocar el generador de manzanas y regenerar los datos.
+  genéricas delante del frente. El generador ya abre las unidades `plaza` de la referencia de 1843
+  ([`plazas-manzanas.md`](plazas-manzanas.md), #245), pero la referencia registra el blanco de delante del convento
+  como dos lotes **con letra** (`U1843-0237`, L, y `U1843-0238`, N: `lote_especial`), la convención de los lotes
+  públicos, no el cuadro blanco sin letra y con pila de San Pablo. Hace falta una fuente que diga que era espacio
+  abierto para reclasificarlos; con solo el plano no se puede.
 - Rehacer el hito `universidad` con sus patios, su fondo de calle a calle, el Museo de 1875–1883 y la torre del
   observatorio; transcribir la leyenda de Mestre para saber qué es el 4.
 - Alinear la fachada de la iglesia con el frente del convento: el hito de la iglesia la tiene 8 m más al norte.
