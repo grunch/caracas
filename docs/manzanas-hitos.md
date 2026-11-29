@@ -263,3 +263,12 @@ sobre `main` `5072bca1`) no cambia en nada que R13 decida: las mismas 1, 1, 3, 1
 mismas 14, 15, 19, 31, 54 y 80 filas, cada una con su clase; solo se mueven las áreas de las manzanas abiertas
 (Altagracia sigue «chico, dentro de `U1772-0067`»: el recinto de un hito en pie no es plaza). Lo demás que el JSON
 cambia respecto del que estaba en el repo es de `main` (los hitos de #399 a #402), no de ese mecanismo.
+
+## Las calles de 1936 parten las manzanas heredadas (mecanismo 3 de #245)
+
+Con [`calles-1936-manzanas.md`](calles-1936-manzanas.md) las 24 manzanas de planos anteriores que una calle del plano
+de 1936 cruza se parten antes de medir. La tabla (`manzanas-hitos.json`, regenerada con la corrida en seco de esa rama
+sobre `main` con #412) cambia en dos hitos, en 1936 y 1946: el Teatro Municipal y San José pasan de «chico, dentro de
+la cuadra entera» (`U1772-0051`, `M1889-0034-A0`) a «grande, retirar» sobre la parte que es suya (`U1772-0051-R1`,
+3.441 m²; `M1889-0034-A0-R1`, 2.711 m²): 32 → 34 manzanas retiradas en 1936 y 56 → 58 en 1946. Ninguna retirada se
+pierde y las demás filas son idénticas (54 y 83 cruces). De 1772 a 1911 la tabla no cambia.

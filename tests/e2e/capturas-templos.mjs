@@ -1,6 +1,6 @@
 // Capturas comparables de los templos (Santa Rosalía, San Juan y San José, #259; La Candelaria, #243; Las Mercedes, #244;
 // San Pablo, #246) y de las plazuelas del registro de 1772 (`plazuela-1772-001` y `-002`, #245; las otras dos entran en
-// la vista de Santa Rosalía):
+// la vista de Santa Rosalía) y de dos cuadras que una calle de 1936 parte (`calle-1936-…`, #245):
 //   node tests/e2e/capturas-templos.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas, desde arriba y de costado (hacia la fachada). TEMPLO=san-jose saca solo ese;
 // TEMPLO_EPOCA=1911, solo esa época; TEMPLO_VISTA=arriba, solo esa vista; TEMPLO_MODO=tinta, sin color;
@@ -28,6 +28,12 @@ const TEMPLOS = {
   // y P1772-004 entran en la vista de Santa Rosalía
   'plazuela-1772-001': { x: -105, z: -325, yaw: 0.45 },
   'plazuela-1772-002': { x: 187, z: 96, yaw: 0.45 },
+  // Cuadras que una calle del plano de 1936 parte (docs/calles-1936-manzanas.md, #245): las dos donde más casas
+  // heredadas mueren sobre la franja (10 y 8), y dos que la calle solo roza por el borde corrido y quedan como estaban
+  'calle-1936-u1843-0310': { x: -1639, z: 884, yaw: 0.45, dist: [230, 150] },
+  'calle-1936-u1843-0055': { x: 11, z: -868, yaw: 0.45, dist: [230, 150] },
+  'calle-1936-u1772-0140': { x: 535, z: 120, yaw: 0.45, dist: [230, 150] },
+  'calle-1936-u1772-0160': { x: 759, z: -509, yaw: 0.45, dist: [230, 150] },
 }
 const vistasDe = ({ x, z, yaw, dist = [170, 105] }) => ({
   arriba: { x, z, dist: dist[0], yaw: 0, pitch: 1.1 },
