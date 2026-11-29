@@ -15,7 +15,11 @@ const solo = process.env.CRUCES_CAPTURA
 const soloVista = process.env.CRUCES_VISTA
 const AÑOS = [[4, '1911'], [5, '1936'], [6, '1946']]
 // Centros adoptados en docs/puentes-guaire-calce.json, en píxeles del mosaico de 1936.
-const CRUCES = { dolores: [7908, 10122], restaurador: [8500, 9880], diciembre: [3284, 10727], ayacucho: [6726, 9180] }
+const CRUCES = {
+  dolores: [7908, 10122], restaurador: [8500, 9880], diciembre: [3284, 10727], ayacucho: [6726, 9180],
+  // los cinco restantes (docs/puentes-guaire-restantes.md)
+  'pte-paraiso': [6985.5, 9281], bolivar: [1447.75, 12110], 'san-agustin': [10444, 9280], mohedano: [12316.75, 8902.5], lara: [4438, 10140],
+}
 const PLAZA = [8968.2, 6839]
 const METRO = 0.5
 const aMundo = ([px, py]) => ({ x: (px - PLAZA[0]) * METRO, z: (py - PLAZA[1]) * METRO })
