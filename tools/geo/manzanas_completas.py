@@ -48,11 +48,14 @@ def solares_de_hitos(hitos, ocupados, parcelas, raiz, metro):
     for h in sorted(hitos_de_epoca(hitos, 1), key=lambda h: h['id']):
         if h['id'] == PLAZA:
             continue
-        solar = h['recinto'].difference(ocupados)
-        if solar.area*m2 < ROCE_M2 or solar.area < .5*h['recinto'].area:
+        libre = h['recinto'].difference(ocupados)
+        if libre.area*m2 < ROCE_M2 or libre.area < .5*h['recinto'].area:
             continue
-        tocadas = sorted(int(j) for j in arbol.query(solar, predicate='dwithin', distance=1/metro))
-        if not tocadas:
+        # de un recinto en varias partes, solo las que tocan parcelas: la suelta no es de esta cuadra
+        cerca = [(t, sorted(int(j) for j in arbol.query(t, predicate='dwithin', distance=1/metro))) for t in partes(libre)]
+        solar = unary_union([t for t, js in cerca if js])
+        tocadas = sorted({j for _, js in cerca for j in js})
+        if not tocadas or solar.area*m2 < ROCE_M2:
             continue
         grupos = {raiz(j) for j in tocadas}
         cuadra = unary_union([p for j, p in enumerate(parcelas) if raiz(j) in grupos]+[solar])

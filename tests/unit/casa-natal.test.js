@@ -104,8 +104,10 @@ describe('Casa Natal del Libertador (#247): el solar y su vida', () => {
   // 1 m, igual en las seis épocas), en píxeles. Es una medida fija, tomada de los informes de retiro de los datos de
   // 27abd10, de antes de que el hito reservara su solar: la manzana cambia de id con cada hito nuevo (V1772-36902-0-0
   // entonces) y, desde que el solar es una parcela de la manzana (tools/geo/manzanas_completas.py), su borde frente a
-  // la casa es el frente mismo de la casa. Que eso se cumple con los datos regenerados lo miden
-  // tools/geo/tests/test_manzanas_completas.py, test_retiro_manzanas.py y el E2E (tests/e2e/casa-natal.spec.js).
+  // la casa es el frente mismo de la casa. Este test no lo ve: mide contra la línea fija. Con los datos que sirve el
+  // sitio, el E2E (tests/e2e/casa-natal.spec.js) comprueba que el frente no sale a la calle; que el generador mete el
+  // solar en la manzana y el retiro no lo recorta lo prueban, con geometría sintética,
+  // tools/geo/tests/test_manzanas_completas.py y test_retiro_manzanas.py.
   const BORDE_MANZANA_PX = [[9240.4, 7186.4], [9248.3, 7142.3]]
   /** Metros que un punto pasa del borde de la manzana hacia la calle (positivo: en la calle). */
   const fueraDeLaManzana = ([x, y]) => {

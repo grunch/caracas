@@ -179,3 +179,18 @@ def test_el_hito_de_una_manzana_de_la_referencia_no_se_suma_a_la_cuadra_de_al_la
 
     vecina = next(m for m in r['manzanas'] if m['id'] != 'U1772-0001')
     assert 'solaresDeHitos' not in vecina
+
+
+def test_del_recinto_en_dos_partes_solo_entra_la_que_toca_la_cuadra():
+    # la parte suelta, al otro lado de la calle, no se vuelve una manzana aparte con las casas de la cuadra
+    solar, suelta = [[80,0],[120,0],[120,80],[80,80]], [[80,-90],[120,-90],[120,-40],[80,-40]]
+    datos, hito = _cuadra_con_solar(solar)
+    hito = {**hito, 'planta':[solar, suelta], 'suprime':[solar, suelta]}
+
+    r = completar(datos, {'manzanas':[]}, [hito], .5)
+
+    assert len(r['manzanas']) == 1
+    limite = Polygon(r['manzanas'][0]['limite'])
+    assert limite.area == pytest.approx(200*160)
+    assert not limite.intersects(Polygon(suelta))
+    assert len(r['manzanas'][0]['solaresDeHitos']) == 1
