@@ -37,6 +37,7 @@ import { quintaAnauco } from './datos/quinta-anauco.js'
 import { hipodromo } from './datos/hipodromo.js'
 import { parques } from './datos/parques.js'
 import { hotelMajestic } from './datos/majestic.js'
+import { hotelAvila } from './datos/hotel-avila.js'
 
 // Triángulos de las crujías de planta baja: conservan los huecos reales y el
 // retiro comercial de 2,6 m que deja las galerías abiertas al peatón.
@@ -50,7 +51,7 @@ const bloquesSilencio = silencio.filter(h => h.id.startsWith('silencio-bloque-')
   }),
 }))
 
-export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios, quintaAnauco, hipodromo, ...parques, hotelMajestic]
+export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios, quintaAnauco, hipodromo, ...parques, hotelMajestic, hotelAvila]
   .flatMap(h=>{
    const comun={id:h.id,nace:h.nace,muere:h.muere,suprime:h.suprime??[],transitable:h.transitable,patio:h.patio}
    const fijas=h.planta?.length?[{...comun,planta:h.planta}]:[]

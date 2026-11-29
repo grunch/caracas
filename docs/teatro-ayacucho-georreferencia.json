@@ -1,0 +1,34 @@
+{
+  "que_es": "Lo que se pudo georreferenciar del Teatro Ayacucho (#374) y lo que no. NO hay huella: ningún plano del catálogo dibuja el edificio. Lo que sigue ubica la CUADRA y el FRENTE donde la dirección publicada lo pone, para colocar la marca.",
+  "sistema": "píxeles del mosaico base de 1936 (0,5 m por píxel); mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "direccion_publicada": "«F8 Avenida Sur 4, de La Bolsa a Padre Sierra, Parroquia Catedral, Municipio Libertador» y «frente al Congreso Nacional, en pleno casco colonial», en guiaccs.com/obras/teatro-ayacucho/; la FAC solo dice «en el Boulevard Oeste del Capitolio»",
+  "esquinas_del_tramo": {
+    "fuente": "tools/geo/esquinas/1936-esquinas.json (rótulos del plano DCN 1936, las dos verificadas)",
+    "padre_sierra_px": [8581.6, 6865.4],
+    "la_bolsa_px": [8518.0, 7127.0],
+    "largo_del_tramo_m": 134.6,
+    "rumbo": "la calle corre de norte a sur; el versor del eje es (−0,2362 · 0,9717) y el oeste, (−0,9717 · −0,2362)"
+  },
+  "frente_oeste": {
+    "que_es": "la línea de fachada de la acera oeste de la Avenida Sur 4: el eje de la calle metido media calzada (5,52 m, la misma media banda con que el hito del Capitolio arma su manzana en src/hitos/datos/capitolio.js)",
+    "extremo_norte_px": [8570.9, 6862.8],
+    "extremo_sur_px": [8507.3, 7124.4],
+    "medio_px": [8539.1, 6993.6],
+    "comprobacion": "el lado oeste de la manzana del Capitolio (8590,6 · 6875,2 a 8531,5 · 7118,4) queda a 13 y 16 px (6,6 y 8 m) de las dos esquinas, el inset de media calzada: el tramo es el correcto"
+  },
+  "marca_px": [8516, 6988],
+  "marca_como_se_eligio": "el medio del frente oeste, metido 12 m en la manzana para que el rótulo caiga sobre el solar y no sobre la calzada. El teatro está en algún punto de ese frente: la dirección no dice en cuál. Error a lo largo del frente: hasta ±60 m. No es una huella.",
+  "por_que_no_hay_huella": {
+    "1936_dcn": "el mosaico base no dibuja nada dentro de esa manzana: es un polígono liso de color de edificado, sin líneas de parcela ni de patio, a diferencia de la manzana del Capitolio (rayada) o de las del norte de la ciudad. Comprobado sobre mosaico.tif y mosaico-costura.tif en la ventana x 8380–8560, y 6850–7150, a 4 aumentos",
+    "1946_dcn": "el derivado del plano de 1946 llega a 4 m por píxel (2325 × 1850 para el marco de 18.600 × 14.800): a esa resolución no se lee una parcela",
+    "1911_y_anteriores": "el teatro es de 1925: los planos de 1772, 1843, 1889, 1897, 1906 y 1911 son anteriores",
+    "1935_sosa": "«Caracas monumental» es una vista pictórica (su ficha: tipo «vista», muestra_interior_manzanas «no», dominio público dudoso) y la cautela del issue #397 advierte que su fecha es insegura: no se usa para ubicar ni para medir",
+    "osm": "el volcado de OpenStreetMap del repo (fuentes/datos/osm-hoy) trae solo calles, vías férreas y agua; no trae edificios",
+    "miraflores": "no hay estudio del Teatro Ayacucho en el repo hermano grunch/miraflores (solo el Puente Ayacucho del Guaire y el Teatro Municipal)"
+  },
+  "que_haria_falta_para_modelarlo": [
+    "una planta acotada o un levantamiento: guiaccs.com publica un «Teatro-Ayacucho_planta.png» sin escala ni licencia declarada, que no se usó",
+    "un plano de parcelas o de seguros de la cuadra posterior a 1925 (el Goad del catálogo es de 1897, anterior al teatro, y además es el plano índice: su ficha dice que las hojas de detalle, con huellas y patios, no se hallaron en línea)",
+    "alturas: ninguna fuente leída publica una sola medida en metros"
+  ]
+}

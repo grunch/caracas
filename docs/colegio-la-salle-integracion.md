@@ -92,6 +92,12 @@ manzana siguen exactamente como en `main`.
 No cambia la geometría: ni un triángulo, ni una llamada de dibujo, ni un worker. Solo crecen los textos (una
 marca y una ficha), que viajan en el JS de entrada.
 
+Eso sí, **el texto pesa**: con `main` en `b4e4f0ff` el build ya medía **362,4 kB** al abrir, con el tope en
+362, así que `main` venía fallando `tools/rendimiento/presupuesto-build.mjs` desde que entró el Teatro
+Ayacucho (#413), cuyo PR dio el rendimiento por «no aplica» mirando solo la geometría. Con el colegio, medido
+**363,8 / 208,5 kB**: el tope de JS al abrir sube de **362 a 366** (lo medido más 2 kB, redondeado hacia
+arriba, con margen para el Mercado de San Pablo de #411). Los de workers y de service worker no se tocan.
+
 ## Qué haría falta para modelarlo
 
 1. **Alturas**: ninguna fuente leída publica una medida en metros, ni los pisos, ni los materiales.
