@@ -1,18 +1,22 @@
 const marco={x:7100,y:12500,eje:[1,0]}
 const pixel=([x,z])=>[marco.x+2*x,marco.y+2*z]
 
-// El recinto dibujado en DCN1936, digitalización aproximada; no es deslinde catastral.
-export const CONTORNO_SUR_1936=[[-381,-116],[-339,-155],[-282,-185],[-211,-205],[-119,-211],[0,-202],[94,-191],[160,-178],[238,-160],[310,-135],[360,-103],[387,-62],[389,-12],[374,40],[386,90],[409,131],[365,168],[306,198],[243,216],[165,214],[113,194],[48,171],[-20,155],[-89,148],[-159,140],[-229,130],[-296,118],[-355,101],[-404,78],[-433,63],[-424,11],[-410,-37],[-398,-79]].map(pixel)
+// El recinto dibujado en DCN1936, digitalización aproximada; no es deslinde catastral. Los vértices van en el marco
+// local del hito (media unidad por píxel del mosaico); `pixel` los lleva a píxeles. El de 1946 se arma con estos
+// mismos vértices, así que la lista vive una sola vez: corregir uno corrige los dos.
+const SUR_1936=[[-381,-116],[-339,-155],[-282,-185],[-211,-205],[-119,-211],[0,-202],[94,-191],[160,-178],[238,-160],[310,-135],[360,-103],[387,-62],[389,-12],[374,40],[386,90],[409,131],[365,168],[306,198],[243,216],[165,214],[113,194],[48,171],[-20,155],[-89,148],[-159,140],[-229,130],[-296,118],[-355,101],[-404,78],[-433,63],[-424,11],[-410,-37],[-398,-79]]
+export const CONTORNO_SUR_1936=SUR_1936.map(pixel)
 
 // El recinto de 1946: el de 1936 más los campos con cruces que el plano DCN de fotografías de 1946 dibuja al
 // norte y al noreste (de y ≈ 12090 a 11640 px del mosaico, hasta la calle del este). Leído a ojo sobre el plano
 // calzado (calce RMS 2,07 m; recortes con rejilla de 50 px), envolvente a ±10 m; no es deslinde catastral. Los
 // caminos a trazos de esos campos no se dibujan: el plano no dice si estaban hechos (docs/cementerio-sur-integracion.md).
 const NORTE_1946=[[-135,-225],[-100,-245],[-75,-255],[-30,-255],[75,-307.5],[175,-317.5],[187.5,-360],[210,-390],[237.5,-425],[252.5,-430],[275,-390],[300,-350],[325,-310],[350,-270],[355,-220],[356,-150]]
-const C36=[[-381,-116],[-339,-155],[-282,-185],[-211,-205],[-119,-211],[0,-202],[94,-191],[160,-178],[238,-160],[310,-135],[360,-103],[387,-62],[389,-12],[374,40],[386,90],[409,131],[365,168],[306,198],[243,216],[165,214],[113,194],[48,171],[-20,155],[-89,148],[-159,140],[-229,130],[-296,118],[-355,101],[-404,78],[-433,63],[-424,11],[-410,-37],[-398,-79]]
-export const CONTORNO_SUR_1946=[...C36.slice(0,4),...NORTE_1946,...C36.slice(10)].map(pixel)
+// Del vértice 3 de 1936 (el borde noroeste) sale el contorno nuevo y vuelve a entrar en el 10 (el noreste).
+const NO_1936=3,NE_1936=10
+export const CONTORNO_SUR_1946=[...SUR_1936.slice(0,NO_1936+1),...NORTE_1946,...SUR_1936.slice(NE_1936)].map(pixel)
 // Solo los campos nuevos (la franja entre el borde norte de 1936 y el de 1946): es lo único que se dibuja de más en 1946.
-export const CAMPOS_NORTE_1946=[C36[3],...NORTE_1946,...C36.slice(4,11).reverse()].map(pixel)
+export const CAMPOS_NORTE_1946=[...NORTE_1946,...SUR_1936.slice(NO_1936,NE_1936+1).reverse()].map(pixel)
 
 // Núcleo esquemático para 1889/1911: cuatro cuarteles y dos avenidas de 4 m.
 // El texto no fija sus ejes; se cruzan para sugerir cuatro cuarteles, sin atribuir el calce a esos planos.
