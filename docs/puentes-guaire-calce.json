@@ -7,6 +7,9 @@
     "cruces": "Dolores, Restaurador, 19 de Diciembre y Ayacucho (PR #294): Recortes ampliados ×4 a ×8 con rejilla de 10 o 20 px de fuentes/derivados/1936/mosaico-costura.tif, de fuentes/derivados/1911/calzado.tif y del original de 1946 remuestreado a la grilla del mosaico con su calce. Cada cabeza es el medio de un par de pedestales (1911) o de las esquinas del símbolo (1936). Lectura a ojo: ±2 px (±1 m). 1911: TPS plano viejo ⇄ mosaico con los GCP de tools/geo/gcp/calce-1911-princeton-plano-de-caracas-razetti.json. 1946: TPS con los 40 cruces de la cuadrícula impresa de 1000 m (tools/geo/gcp/1946-cuadricula.json; tools/geo/mapa_1946.py, calibrar). null = el plano no lo marca: sin medir. El eje es un vector unitario en píxeles del mosaico (x al este, y al sur). Detalle en docs/puentes-guaire-calce-cruces.md.",
     "restantes": "El Paraíso, Bolívar, San Agustín, Mohedano y Lara (PR de los cruces restantes de #272): recortes ampliados ×4 y ×8 con rejilla de 20 y 10 px del mosaico de 1936, del calzado de 1911 y del original de 1946 remuestreado con su calce, más los bordes de cada calzada leídos fila por fila (mínimos de luminancia) en 1936 y 1946 y el agua (azul) muestreada sobre dos paralelas al eje a 10, 15 y 20 m de cada lado, porque bajo el símbolo del puente el plano no pinta el río: la franja sobre el eje es la interpolación de los dos lados (±3 m). Cabezas solo donde el plano las dibuja (el símbolo del Paraíso en 1936, los estribos del Mohedano en 1936, los pedestales del Paraíso en 1911). Cotas de public/datos/relieve.bin. Detalle en docs/puentes-guaire-restantes.md."
   },
+  "fuentes_secundarias": {
+    "fac-120": { "tipo": "actual", "anios": [1936, 1946], "url": "https://fundaayc.com/2024/08/04/sabia-usted-120/", "titulo": "Fundación Arquitectura y Ciudad, «¿Sabía usted…? 120» (4-8-2024): el Puente Mohedano de 1940", "fecha_documento": { "desde": 2024, "hasta": 2024 }, "nota": "Página leída el 28-11-2026; cita a su vez el plano de Razetti de 1929 y el de Sosa de 1936. Sin licencia declarada: se cita, no se reproduce." }
+  },
   "planos": {
     "1889": {
       "plano": "1889-bnf-mestre",
@@ -288,7 +291,7 @@
       "desvio_del_centro_de_1936_m": { "a_lo_largo_del_eje": 4.2, "hacia": "norte", "de_traves": 1.7, "de_traves_hacia": "oeste", "nota": "Dentro del error del calce: acá el plano de 1911 sí coincide con el de 1936." }
     },
     "1936": {
-      "dibuja": "símbolo de puente cruzado en X con aletas en los dos extremos, rótulo «Puente Paraíso»",
+      "dibuja": "símbolo de puente cruzado en X con aletas en los dos extremos, rótulo «Puente Paraíso»; símbolo no a escala: mide 38 m y la abertura documentada de la armadura de 1895 es de poco más de 24 m",
       "cabeza_norte": { "mosaico": [6994, 9244] },
       "cabeza_sur": { "mosaico": [6977, 9318] },
       "eje": [-0.224, 0.975],
@@ -323,6 +326,7 @@
     "cruce": "avenida La Paz y Carretera Occidental con la avenida de La Vega (Puente de las Barrancas, inaugurado en 1933 como Puente Bolívar)",
     "1911": {
       "dibuja": "no hay puente: es de 1933, y el recorte calzado de 1911 (x ≥ 1349) ni siquiera llega con dibujo a este lugar",
+      "cobertura": "fuera del plano: el de 1911 no llega a este lugar; que el puente no existiera en 1911 lo dice Silva Contreras (1933), no este plano",
       "cabeza_norte": null,
       "cabeza_sur": null
     },
@@ -399,6 +403,7 @@
     "cruce": "extremo este de San Agustín, junto a la desembocadura del Anauco (Puente Mohedano en los planos de 1936 y 1946; FAC lo fecha en 1940)",
     "1911": {
       "dibuja": "no hay puente ni camino: solo el río y sus orillas",
+      "cobertura": "extrapolada: el GCP más cercano del calce de 1911 está a 510 m",
       "cabeza_norte": null,
       "cabeza_sur": null,
       "gcp_mas_cercanos_m": [510, 580, 630],
@@ -406,6 +411,10 @@
     },
     "1936": {
       "dibuja": "calzada de 10 m entre dos estribos, rótulo «Puente Mohedano»: al norte termina el terraplén de bordes dobles con un tope transversal en cada trazo; al sur los trazos se abren en aletas",
+      "contradicciones": [{ "asunto": "fecha de construcción", "estado": "pendiente", "afirmaciones": [
+        { "dice": "El plano DCN, fotografiado en marzo de 1936, dibuja un puente con estribos y lo rotula «Puente Mohedano».", "fuente": "plano1936" },
+        { "dice": "«En 1940 se construye y pone en servicio el Puente Mohedano», «construido en concreto armado»; el plano de Sosa de 1936 va «sin presencia aún del Puente Mohedano». O había un puente anterior con el mismo nombre, o 1940 es una reconstrucción.", "fuente": "fac-120" }
+      ] }],
       "cabeza_norte": { "mosaico": [12325.5, 8860] },
       "cabeza_sur": { "mosaico": [12308, 8945] },
       "eje": [-0.202, 0.979],
@@ -440,6 +449,7 @@
     "cruce": "avenida del Trabajo en 1936, avenida Santander en 1946, al oeste del Hipódromo («Puente Lara» en los dos planos)",
     "1911": {
       "dibuja": "no hay puente: un camino baja del norte y termina en la orilla; el río pasa 60 m más al sur que en 1936",
+      "cobertura": "extrapolada: el GCP más cercano del calce de 1911 está a 477 m",
       "cabeza_norte": null,
       "cabeza_sur": null,
       "gcp_mas_cercanos_m": [477, 515, 523],

@@ -50,10 +50,10 @@ describe('las marcas de los cinco cruces restantes del Guaire', () => {
     }
   })
 
-  it('cada nombre es el que rotula el plano de su época', () => {
-    expect(nombres('puente-paraiso')).toEqual(['Puente El Paraíso', 'Puente Paraíso', 'Puente Paraíso'])
+  it('cada nombre es el que rotula el plano de su época; donde el plano no rotula, el nombre es descriptivo y no imita un rótulo', () => {
+    expect(nombres('puente-paraiso')).toEqual(['Puente El Paraíso', 'Puente Paraíso', 'Puente Paraíso']) // «Puente» + la leyenda de 1911, «El Paraíso», como «Puente Dolores» de «Dolores»
     expect(nombres('puente-bolivar')).toEqual(['Puente Bolívar', 'Puente Bolívar'])
-    expect(nombres('puente-san-agustin')).toEqual(['Puente San Agustín', 'Puente San Agustín'])
+    expect(nombres('puente-san-agustin')).toEqual(['Puente de San Agustín', 'Puente San Agustín'])
     expect(nombres('puente-mohedano')).toEqual(['Puente Mohedano', 'Puente Mohedano'])
     expect(nombres('puente-lara')).toEqual(['Puente Lara', 'Puente Lara'])
   })
@@ -85,6 +85,14 @@ describe('las marcas de los cinco cruces restantes del Guaire', () => {
   it('las estructuras de 1946 sin fuente quedan sin resolver y ningún texto afirma un alzado', () => {
     for (const id of CRUCES) expect(FICHAS_PUENTES_RESTANTES[id].dudas, id).toMatch(/no se dibuja|sin alzado|no tiene alzado/)
     expect(texto('puente-paraiso', 6)).toMatch(/no consta|sin resolver/)
+  })
+
+  it('las fichas no afirman lo que las fuentes leídas no dicen: ni el pórtico de concreto del Paraíso, ni una fecha para la autopista del Bolívar, ni un paso a escala en el Mohedano', () => {
+    expect(texto('puente-paraiso', 6)).not.toMatch(/pórtico|cajón|31 m/)
+    expect(FICHAS_PUENTES_RESTANTES['puente-bolivar'].dudas).not.toMatch(/después de 1946/)
+    expect(FICHAS_PUENTES_RESTANTES['puente-bolivar'].dudas).toMatch(/la fecha no consta/)
+    expect(texto('puente-mohedano', 5)).toMatch(/símbolo de unos 43 m en el plano/)
+    expect(texto('puente-mohedano', 5)).not.toMatch(/un paso de unos 43 m/)
   })
 })
 

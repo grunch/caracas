@@ -15,7 +15,7 @@ Los datos viven en `src/puentes-restantes-datos.js`, con el formato de `src/puen
 |---|---|---|---|---|---|
 | 1772–1889 | Sin marca | Sin marca | Sin marca | Sin marca | Sin marca |
 | 1911 | «El Paraíso», n.º V de Razetti. Armadura ferroviaria de 1895, poco más de 24 m | No existe (1933) | El plano no dibuja puente | El plano no dibuja puente | El plano no dibuja puente |
-| 1936 | «Puente Paraíso», símbolo de armadura | «Puente Bolívar», arco metálico de 50 m de 1933 | Dibujado sin rótulo; puente de concreto de 1933 | «Puente Mohedano», con estribos | «Puente Lara», en la avenida del Trabajo |
+| 1936 | «Puente Paraíso», símbolo de armadura (no a escala) | «Puente Bolívar», arco metálico de 50 m de 1933 | Dibujado sin rótulo (marca «Puente de San Agustín», descriptiva); puente de concreto de 1933 | «Puente Mohedano», símbolo con estribos | «Puente Lara», en la avenida del Trabajo |
 | 1946 | «Puente Paraíso»: estructura sin resolver | «Puente Bolívar» | «Puente Sn. Agustín» | «Puente Mohedano», calzada más ancha y 4 m al oeste | «Puente Lara», en la avenida Santander |
 
 ## Decisiones
@@ -29,8 +29,9 @@ Los datos viven en `src/puentes-restantes-datos.js`, con el formato de `src/puen
   (Memoria 1933); FAC dice que Razetti 1929 ya muestra un puente ahí, pero ese plano no está en el catálogo.
 - **Mohedano sigue al plano de 1936, no a FAC.** El plano DCN, fotografiado en marzo de 1936, lo dibuja con estribos y
   lo rotula; FAC lo fecha en 1940 y dice que el plano de Sosa de 1936 no lo trae. Manda el plano de la época para la
-  presencia; la fecha de 1940 va como contradicción sin resolver. Dato que la apoya: en 1946 la calzada es 6 m más
-  ancha y su eje queda 4,2 m al oeste (calce de 2 m de error).
+  presencia; la fecha de 1940 va como contradicción sin resolver, también en el registro vial (`puente:mohedano`,
+  1936, con la página de FAC como fuente secundaria). Compatible con una obra nueva, pero no lo prueba: en 1946 la
+  calzada es 6 m más ancha y su eje queda 4,2 m al oeste (calce de 2 m de error).
 - **Lara: solo los rótulos.** Ninguna fuente consultada lo nombra. La hipótesis del informe documental de #272 (que
   sea el «Puente Gómez» de 1925 renombrado tras 1935) va escrita como hipótesis sin verificar.
 - **Ningún modelo.** Sin estudio en Miraflores y sin forma documentada no se dibuja nada; tampoco se reserva vacío.
@@ -81,9 +82,11 @@ río: la franja sobre el eje se interpola (±3 m). Las cabezas solo se leen dond
 | Paraíso: primer puente de 60 m de Herrera Tovar, destrozado por la crecida de 1892 «poco antes de su inauguración»; reemplazo con una armadura del Ferrocarril Central, «poco más de 24 metros de abertura», inaugurado el 28 de octubre de 1895, «en su lugar durante cincuenta años»; colocado «más hacia el sur de su posición anterior» | Silva Contreras, pp. 35–36 y nota 12 (MOP, Memorias 1892, p. 24; 1894, p. XXXV; 1896, p. XXVIII; El Cojo Ilustrado n.º 16) |
 | Paraíso: «aproximadamente el año 1890»; otro puente de 1891 | [FAC, ¿Sabía usted? 98](https://fundaayc.com/2023/04/02/sabia-usted-98/) y [104](https://fundaayc.com/2023/08/06/sabia-usted-104/). Se citan como contradicción con Silva Contreras |
 | Stolk, 1933: «Los puentes Paraíso y Dolores debieran reemplazarse, pues siendo de armadura superior son sumamente feos» | Silva Contreras, p. 39 (Stolk, Revista Técnica MOP n.º 51) |
-| Bolívar: «en principio llamado Puente de las Barrancas», inaugurado en 1933 con la Avenida de la Paz; decretado en 1929; estudios de suelo en 1931; «puente metálico de cincuenta metros, un “arco de tres articulaciones” según “los planos de los manufactureros”», montaje de Pedro Bernardo Pérez Barrios; los leones «le dieron su nombre popular»; la estructura metálica descartada al pasar la autopista | Silva Contreras, pp. 39–40 (MOP, Memoria 1932, pp. 162–164; Revista Técnica MOP n.º 52) |
+| Bolívar: «en principio llamado Puente de las Barrancas», inaugurado en 1933 con la Avenida de la Paz «para comunicar las Avenidas de El Paraíso, La Vega y la Gran Carretera Occidental»; decretado en 1929; estudios de suelo en 1931; «puente metálico de cincuenta metros, un “arco de tres articulaciones” según “los planos de los manufactureros”», montaje de Pedro Bernardo Pérez Barrios; los leones «le dieron su nombre popular»; la estructura metálica descartada al pasar la autopista | Silva Contreras, pp. 39–40 (MOP, Memoria 1932, pp. 162–164; Revista Técnica MOP n.º 52) |
 | San Agustín: Sanabria descarta armaduras superiores «por motivos de estética» y propone «un arco central de hierro o de concreto armado con unos treinta metros de abertura»; «un puente de tres tramos de concreto armado con 24 vigas doble T que tenía el Ministerio de Obras Públicas y con barandas procedentes de la Fábrica Nacional de Mosaicos M.A. Chelini» | Silva Contreras, pp. 38–39 y nota 16 (MOP, Memorias 1932, p. 197, y 1933, p. 234) |
 | San Agustín: Razetti 1929 muestra «un puente que comunica los dos “sanagustines” como prolongación de la avenida Sur 11»; «la demolición del puente original» con la autopista | [FAC, ¿Sabía usted? 120](https://fundaayc.com/2024/08/04/sabia-usted-120/) |
+| Mohedano: el plano de Razetti de 1929 «indica la ubicación de un puente anterior al Mohedano colocado más al este» (pie de imagen) | [FAC, ¿Sabía usted? 120](https://fundaayc.com/2024/08/04/sabia-usted-120/) |
+| Bolívar: la estructura metálica «fue descartada cuando por debajo y a ambos lados del mismo debió pasar la autopista»; sin fecha | Silva Contreras, p. 40 |
 | Mohedano: «en 1940 se construye y pone en servicio», «construido en concreto armado», cerca de la confluencia del Anauco; el plano de Sosa de 1936 «sin presencia aún» del puente; desaparece en 1970 con la avenida Lecuna | [FAC, ¿Sabía usted? 120](https://fundaayc.com/2024/08/04/sabia-usted-120/); [FAC, 1940 • Puente Mohedano](https://fundaayc.com/2014/07/25/1940%e2%80%a2-puente-mohedano/) |
 | Lara | Solo los rótulos de los planos de 1936 y 1946 |
 
