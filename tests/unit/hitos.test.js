@@ -122,12 +122,12 @@ describe('construirHitos', () => {
     // El Hotel Majestic (#103) añade 394: medido 660.170 antes de 1946 y 1.139.683 en total; los topes suben a 662.000 y 1.142.000.
     // El Hotel Ávila (#372) no suma antes de 1946 y añade 75 al total.
     // Con los tres juntos (main dcd308ac fusionado en #254): medido 660.721 y 1.140.309, dentro de esos mismos topes.
-    // La fase de 1946 del Cementerio General del Sur (#250) suma 1.735 y 1.775; con main hasta #405 (hipódromo, Parque
-    // Carabobo, solar de los hitos), medido 661.467 y 1.140.980: los topes suben a 664.000 y 1.143.000 (lo medido más 2.000).
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(664_000)
+    // La fase de 1946 del Cementerio General del Sur (#250) suma 1.735 y 1.775; con main hasta #415 (Universidad completa, hoteles
+    // Majestic y Ávila, Teatro Ayacucho), medido 662.412 y 1.142.000: los topes suben a 665.000 y 1.144.000 (lo medido más 2.000).
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(665_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_143_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_144_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
