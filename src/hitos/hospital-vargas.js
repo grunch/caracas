@@ -6,7 +6,15 @@ function pabellon(p, a, b, anio) {
   const largo = 96, ancho = 22, alto = 5.7
   // El eje longitudinal de las salas corre norte-sur (b); el eje local de cuerpo corre por a.
   const q = p.en(a, 0, b, -Math.PI / 2)
-  if (anio < 1936) cuerpo(q, { largo, ancho, alto, techo: 'dos', altoTecho: 3.4, teja: TONO.TEJA_VIEJA })
+  if (anio === 1889) {
+    // En obra: los muros perimetrales a su altura, sin cubierta, como el estudio de Miraflores.
+    // Ninguna fuente mide el avance de 1889; los muros sin techar son una convención, no un dato.
+    const grosor = 0.4
+    for (const s of [-1, 1]) {
+      caja(q.en(0, 0, s * (ancho - grosor) / 2), { ancho: largo, fondo: grosor, alto, color: TONO.CAL })
+      caja(q.en(s * (largo - grosor) / 2, 0, 0), { ancho: grosor, fondo: ancho - 2 * grosor, alto, color: TONO.CAL })
+    }
+  } else if (anio < 1936) cuerpo(q, { largo, ancho, alto, techo: 'dos', altoTecho: 3.4, teja: TONO.TEJA_VIEJA })
   else {
     caja(q, { ancho: largo, fondo: ancho, alto, color: TONO.CAL })
     caja(q.en(0, alto, 0), { ancho: largo + 1.2, fondo: ancho + 1.2, alto: 0.45, color: TONO.PIEDRA_CLARA, flota: true })
