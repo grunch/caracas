@@ -5,7 +5,7 @@ import { teatroMunicipal } from '../../src/hitos/datos/teatro-municipal.js'
 import { hotelMajestic } from '../../src/hitos/datos/majestic.js'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
-import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { zonasDeSupresion, puntoEnPoligono, suprimirTechos } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { validarMarcas, normalizarMarcas } from '../../src/marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
@@ -165,5 +165,41 @@ describe('la nota del cartel no rompe los locators por texto de los E2E (#364)',
       if (nombre.includes(buscado)) continue
       expect(`${nombre} ${nota}`, `la nota nombra «${buscado}»`).not.toContain(buscado)
     }
+  })
+})
+
+describe('la reserva no deja hueco después de 1889 (#364)', () => {
+  // La vida de un techo es UN solo tramo [nace, muere), así que quitarle las épocas de un hito efímero lo
+  // deja con el tramo de antes y no vuelve nunca (vidaSinHito). Sin cuidado, las seis casas heredadas que
+  // el bloque pisa desaparecían también en 1911 y 1936, donde main sí las dibuja. La bandera
+  // `conservaLoQueLoSobrevive` hace que el hito no esconda lo que seguiría vivo después de él.
+  const ETAPAS = 8
+  const vivo = (vida, e) => { const nace = vida % ETAPAS; const muere = Math.floor(vida / ETAPAS); return nace <= e && (!muere || muere > e) }
+  const zona = () => zonasDeSupresion([mercadoSanPablo])[0]
+
+  test('el hito pide conservar lo que lo sobrevive, y la zona lo lleva', () => {
+    expect(mercadoSanPablo.conservaLoQueLoSobrevive).toBe(true)
+    expect(zona().conservaLoQueLoSobrevive).toBe(true)
+    expect([zona().desde, zona().hasta]).toEqual([3, 4])
+  })
+
+  test('un techo heredado que sobrevive al mercado no se toca; uno que no, sí', () => {
+    const { desde, hasta, poligono } = zona()
+    // un rectángulo de prueba dentro del bloque, con dos vidas distintas
+    const [cx, cy] = poligono.reduce(([sx, sy], [x, y]) => [sx + x / poligono.length, sy + y / poligono.length], [0, 0])
+    const r = 4
+    const vertices = Float32Array.from([cx - r, cy - r, cx + r, cy - r, cx + r, cy + r, cx - r, cy + r])
+    const techos = Uint32Array.from([0, 4, 0, 0])
+    const sobrevive = 1 + ETAPAS * 6 // nace en 1772, muere en 1946: pasa de largo el mercado
+    const noSobrevive = 1 + ETAPAS * 4 // nace en 1772 y muere justo cuando el mercado muere
+    const zonas = zonasDeSupresion([mercadoSanPablo])
+
+    const a = suprimirTechos({ vertices, techos, vida: Uint32Array.from([sobrevive]) }, zonas)[0]
+    expect(a, 'el que sobrevive queda intacto').toBe(sobrevive)
+    for (const e of [1, 2, 4, 5]) expect(vivo(a, e), `época ${e}`).toBe(true)
+
+    const b = suprimirTechos({ vertices, techos, vida: Uint32Array.from([noSobrevive]) }, zonas)[0]
+    expect(b, 'el que no sobrevive sí se esconde').not.toBe(noSobrevive)
+    expect(vivo(b, 3)).toBe(false)
   })
 })

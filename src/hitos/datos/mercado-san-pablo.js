@@ -62,7 +62,7 @@ export const mercadoSanPablo = Object.freeze({
   // Solo 1889: el plano de Mestre lo dibuja y lo nombra; en el de Razetti de 1911 el solar es una plaza con el
   // «Edificio San Pablo» (44), que este mapa no modela. Construcción y demolición sin fecha hallada.
   id: 'mercado-san-pablo', nombre: 'Mercado de San Pablo', ...MARCO, nace: 3, muere: 4,
-  planta, suprime: bloque, sinArboles: bloque, solarCompleto: true,
+  planta, suprime: bloque, sinArboles: bloque, solarCompleto: true, conservaLoQueLoSobrevive: true,
   partes: franjas.map(({ b, ancho, alto, nombre }) => ({
     tipo: 'cuerpo', a: 0, b, largo: BLOQUE.largo, ancho, alto, altoTecho: ancho * 0.13, teja: ZINC,
     ...(nombre === 'central' ? { ventanas: { n: 16, y: ALTO_LATERAL + 0.6, ancho: 1.6, alto: 1.3, arco: false } } : {}),

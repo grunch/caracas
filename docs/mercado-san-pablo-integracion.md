@@ -89,6 +89,30 @@ inferencia nuestra.
 - Lugar: calce de 1889 con RMS de 7,64 m (dejando uno fuera), más el corrimiento de la decisión 4.
 - Alturas: sin fuente (decisión 2).
 
+## La reserva no puede dejar hueco después de 1889
+
+La vida de cada techo es **un solo tramo** `[nace, muere)`. Al quitarle a una casa las épocas de un hito,
+`vidaSinHito` (`src/hitos/suprimir.js`) le deja el tramo de **antes** del hito, y la casa **no vuelve nunca**.
+Para un hito permanente está bien; para uno efímero como este mercado, no: medido sobre los datos completos
+(`ciudad.pak`), la reserva mataba **seis techos heredados** —todos con vida 1772–1946, con entre el 15 % y el
+100 % de su huella bajo el bloque— y los dejaba muertos también en **1911 y 1936**, donde `main` sí los dibuja.
+Era un hueco que se veía: la cuadra entera quedaba en suelo pelado. Los árboles iban por el mismo camino en
+`src/hitos/suprimir-arboles.js`. Lo encontró CodeRabbit al revisar el PR.
+
+El arreglo es local y **opcional**: el hito declara `conservaLoQueLoSobrevive: true` y, con esa bandera, la
+reserva **no esconde** lo que seguiría vivo después de que el hito muera. Ningún hito ya fusionado cambia de
+comportamiento, porque ninguno la lleva. Medido otra vez: **cero** techos muertos en todas las épocas, y las
+capturas de 1911 quedan **idénticas píxel a píxel** a las de `main`.
+
+**Lo que eso cuesta, dicho claro:** las seis casas siguen ahí en 1889, debajo del mercado. Como el mercado es
+más alto (5,5 a 8 m) y cerrado, desde fuera no se ven, pero geométricamente se superponen. Es el mal menor
+frente al hueco, y no hay una tercera opción con este modelo de datos: para esconderlas solo en 1889 habría
+que poder darle a un techo **dos tramos de vida**, y hoy tiene uno.
+
+**Esto no es solo de este hito.** Medido igual sobre `ciudad.pak`, otros tres hitos efímeros ya fusionados
+arrastran el mismo defecto: `circo-metropolitano` (2 techos muertos de más desde 1946), `rotunda` (6 desde
+1936) y `solar-rotunda` (9 desde 1946). Arreglarlos no es de este PR; queda avisado.
+
 ## R13: los hitos y las manzanas
 
 Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de retiro de los datos completos
