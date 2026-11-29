@@ -62,24 +62,21 @@ def test_una_manzana_que_no_toca_ninguna_calle_no_aparece():
     assert {m['id'] for m in r['manzanas']} == {'A', 'A-R1'}
 
 
-@pytest.mark.parametrize('ancho_px,parte', [(9, False), (10, True), (11, True)])
-def test_borde_de_la_parte_minima(ancho_px, parte):
-    # la calle deja a la derecha una parte de ancho_px×40 px = 10 m² × ancho_px: 90 / 100 / 110 m² contra 100: una
-    # astilla menor no es una manzana (la del Palacio Arzobispal medía 38 m²)
+def test_una_astilla_no_es_una_parte():
+    # la calle deja a la derecha 18×20 px (90 m²): menos que PARTE_MINIMA_M2 (la astilla del Palacio Arzobispal medía 38 m²)
     assert PARTE_MINIMA_M2 == 100
-    ms = [manzana('A', 0, 0, 100+8+ancho_px, 40)]
-    r = partir(ms, [calle(100, -10, 8, 60)])
-    assert bool(r['manzanas']) is parte
+    ms = [manzana('A', 0, 0, 200+8+18, 20)]
+    assert partir(ms, [calle(200, -10, 8, 40)]) == {'manzanas': [], 'aperturas': []}
 
 
 def test_el_resto_menor_que_el_minimo_se_va_con_la_franja():
-    # Arrange: dos calles; entre ellas queda un resto de 4×100 px... menor que 25 m² con 10 px de alto
-    ms = [manzana('A', 0, 0, 300, 10)]
-    r = partir(ms, [calle(100, -10, 8, 30), calle(112, -10, 8, 30)])
-    # Assert: quedan las dos partes grandes; el resto de 4×10 px (10 m²) entre las calles es parte de lo abierto
+    # Arrange: dos calles; entre ellas queda un resto de 4×100 px, una tira angosta
+    ms = [manzana('A', 0, 0, 300, 100)]
+    r = partir(ms, [calle(100, -10, 8, 120), calle(112, -10, 8, 120)])
+    # Assert: quedan las dos partes grandes; el resto entre las calles es parte de lo abierto
     ids = {m['id'] for m in r['manzanas']}
     assert ids == {'A', 'A-R1'}
-    assert abs(sum(a['areaM2'] for a in r['aperturas']) - (8+4+8)*10*METRO*METRO) < 1e-6
+    assert abs(sum(a['areaM2'] for a in r['aperturas']) - (8+4+8)*100*METRO*METRO) < 1e-6
 
 
 def test_tres_partes_llevan_sufijos_seguidos_y_no_repiten_un_id_usado():
@@ -144,3 +141,14 @@ def test_sin_franjas_o_sin_casas_no_muere_ninguna():
 
 def test_una_huella_degenerada_no_rompe_la_medida():
     assert casas_sobre_franjas([[1, [[0, 0], [10, 0], [20, 0]]]], [cuadro(0, -5, 30, 10)]) == []
+
+
+@pytest.mark.parametrize('ancho_px,parte', [(48, False), (52, True)])
+def test_una_tira_mas_angosta_que_el_error_del_calce_no_es_una_parte(ancho_px, parte):
+    # Arrange: la calle corre junto al borde corrido de la cuadra y deja una tira de ancho_px×200 px (24 m y 26 m de
+    # ancho, 2.400 y 2.600 m²): mide más de 100 m² solo por larga. Contra ANCHO_MINIMO_M = 25
+    from calles_manzanas import ANCHO_MINIMO_M
+    assert ANCHO_MINIMO_M == 25
+    ms = [manzana('A', 0, 0, 200+8+ancho_px, 200)]
+    r = partir(ms, [calle(200, -10, 8, 220)])
+    assert bool(r['manzanas']) is parte

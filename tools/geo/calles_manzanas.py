@@ -6,7 +6,9 @@ de 1936 dibuja una calle que la cruza (la cuadra del Teatro Municipal, `U1772-00
 - si el núcleo de calzada de las calles de 1936 (`nucleosDeCalzada`: 4 m, el ancho que ninguna calle deja de tener)
   la deja en dos o más partes de al menos PARTE_MINIMA_M2, la manzana **se parte**: la parte mayor conserva el id y
   las demás llevan el sufijo `-R<k>` (`recortadaDe`), con el primer k libre entre todos los ids (id_libre). Una
-  astilla menor que eso no es una manzana (con 25 m² salían 36 de menos de 100 m², la menor de 26);
+  astilla menor que eso no es una manzana (con 25 m² salían 36 de menos de 100 m², la menor de 26), ni la tira donde
+  no cabe un círculo de ANCHO_MINIMO_M: es el borde de la cuadra corrido por el calce, y partirla ahí mataba todo el
+  frente de casas (`U1772-0140`, `U1772-0160`: 13 casas cada una);
 - la franja de calzada, y los restos menores que el mínimo, dejan de ser manzana (`aperturas`): sus árboles heredados
   mueren en la época, como en una manzana retirada, y sus casas heredadas también, **con un décimo o más de la huella
   sobre lo abierto** (`casas_sobre_franjas`, el ROCE de R13): la regla de la mitad de los mecanismos 1 y 2 dejaba 370
@@ -27,6 +29,13 @@ from hitos_manzanas import ROCE
 from solar_hitos import id_libre, _anillo, _con_contorno, _partes, _poligono, _rectangulo
 
 PARTE_MINIMA_M2 = 100  # menos que esto al otro lado de la calle es una astilla, no una manzana
+ANCHO_MINIMO_M = 25    # una parte más angosta no se distingue de una cuadra corrida por el calce (18,7 m RMS el de 1772)
+
+
+def _es_parte(p, metro):
+    """¿Es una manzana? Mide PARTE_MINIMA_M2 o más y le cabe un círculo de ANCHO_MINIMO_M de diámetro: una tira larga
+    y angosta junto al borde es la cuadra del plano viejo corrida por el calce, no el otro lado de una calle que la cruza."""
+    return p.area*metro*metro >= PARTE_MINIMA_M2 and not p.buffer(-ANCHO_MINIMO_M/2/metro).is_empty
 
 
 def partir_por_calles(manzanas, calzada, metro, salvo=()):
@@ -46,10 +55,10 @@ def partir_por_calles(manzanas, calzada, metro, salvo=()):
         if not contorno.intersects(nucleo):
             continue
         trozos = sorted(_partes(contorno.difference(nucleo).buffer(0)), key=lambda p: -p.area)
-        quedan = [p for p in trozos if p.area*m2 >= PARTE_MINIMA_M2]
+        quedan = [p for p in trozos if _es_parte(p, metro)]
         if len(quedan) < 2:
             continue  # la calle no la cruza: el roce del borde es ruido del calce
-        for f in _partes(contorno.intersection(nucleo))+[p for p in trozos if p.area*m2 < PARTE_MINIMA_M2]:
+        for f in _partes(contorno.intersection(nucleo))+[p for p in trozos if not _es_parte(p, metro)]:
             if f.area > 0:
                 aperturas.append({'manzana': m['id'], 'poligono': _anillo(f), 'areaM2': f.area*m2})
         salida.append(_con_contorno(deepcopy(m), quedan[0], m2))
