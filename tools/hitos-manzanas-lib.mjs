@@ -76,6 +76,38 @@ export function resumenDeDevueltas(devueltas){
  return porHito
 }
 
+/**
+ * El solar de un hito es de una sola manzana (specs/13, R13; #245). Aplica lo que decidió tools/geo/solar_hitos.py:
+ * cada manzana ajustada cambia de contorno (limite, huecos, poligono, área y reservas) y conserva todo lo demás, sus
+ * casas incluidas; las partes sueltas que deja un recorte (`recortadaDe`) van detrás de su manzana, con las mismas
+ * casas (las que caen fuera las quita el recorte de huellas); la que el recorte se lleva entera sale. Devuelve además
+ * las franjas recortadas como zonas (las casas heredadas mueren ahí, como en una manzana retirada) y los recintos sin
+ * dueña como suelo ocupado para ampliar la ciudad.
+ */
+export function aplicarAjustes(manzanas,{manzanas:ajustadas,recortes,solares,ocupados}){
+ const porId=new Map(manzanas.map(m=>[m.id,m]))
+ for(const a of ajustadas)if(!porId.has(a.recortadaDe??a.id))throw new Error(`Solar de hitos: la manzana ${a.recortadaDe??a.id} no está en la época`)
+ const cambio=new Map(ajustadas.filter(a=>!a.recortadaDe).map(a=>[a.id,a])),partes=new Map()
+ for(const a of ajustadas.filter(a=>a.recortadaDe))partes.set(a.recortadaDe,[...(partes.get(a.recortadaDe)??[]),a])
+ const salida=[]
+ // los árboles que ya tenía siguen solo donde sigue la manzana: los de una franja recortada no pasan a la época
+ const conArboles=(m,a)=>m.arboles?{arboles:m.arboles.filter(t=>enZona([t.x,t.y],a))}:{}
+ for(const m of manzanas){
+  const a=cambio.get(m.id)
+  if(!a)salida.push(m)
+  else if(!a.retiradaPorRecorte)salida.push({...m,limite:a.limite,huecos:a.huecos,poligono:a.poligono,areaM2:a.areaM2,...(a.areaDespuesM2!==undefined?{areaDespuesM2:a.areaDespuesM2}:{}),...(a.reservas?{reservas:a.reservas}:{}),...conArboles(m,a)})
+  for(const p of partes.get(m.id)??[])salida.push({...m,...p,...(m.casas?{casas:m.casas}:{}),...conArboles(m,p)})
+ }
+ const sinDueña=solares.filter(s=>s.manzana===null).map(s=>s.hito)
+ return {manzanas:salida,zonas:recortes.map(r=>({id:r.manzana,hito:r.hito,poligono:r.poligono,huecos:[]})),
+  ocupados:ocupados.map((p,i)=>({id:`solar:${sinDueña[i]??i}`,poligono:p,huecos:[]}))}
+}
+
+/** { hito: {manzana que gana el solar (o null), m² sumados, manzanas recortadas} } */
+export function resumenDeSolares(solares){
+ return Object.fromEntries(solares.map(s=>[s.hito,{manzana:s.manzana,sumadoM2:Math.round(s.sumadoM2),recortadas:s.recortadas}]))
+}
+
 /** { hito: [manzanas que retira] } */
 export function resumenDeRetiradas(retiradas){
  const porHito={}
