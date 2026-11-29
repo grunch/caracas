@@ -66,7 +66,8 @@ describe('el convento de San Francisco antes de la Universidad (#254)', () => {
     for (const e of [1, 2]) expect(verticesEn(datos, h.id, e).length).toBeGreaterThan(100)
     for (const e of [3, 4, 5, 6]) expect(verticesEn(datos, h.id, e)).toEqual([])
     expect([universidad.nace, universidad.muere]).toEqual([3, 0])
-    expect(cajaDe(universidad.planta)).toEqual({ a0: expect.closeTo(-48, 1), a1: expect.closeTo(48, 1), b0: expect.closeTo(0, 1), b1: expect.closeTo(56, 1) })
+    // desde #254 la Universidad lleva el fondo completo: su caja se verifica en universidad.test.js
+    expect(cajaDe(universidad.planta)).toEqual({ a0: expect.closeTo(-58, 1), a1: expect.closeTo(50, 1), b0: expect.closeTo(0, 1), b1: expect.closeTo(97, 1) })
   })
 
   test('va pegado al muro oeste de la iglesia, sin pisarla, con el frente en la línea del de la Universidad', () => {
