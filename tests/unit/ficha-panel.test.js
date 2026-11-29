@@ -275,4 +275,23 @@ describe('el panel de la ficha y el visor de fotos', () => {
     expect(enganchadas.abierta).toBe(null)
     expect(capa.cerrar).toHaveBeenCalledTimes(1)
   })
+
+  test('cargarFichas diferido: abre enseguida con los nombres de la marca y recompone cuando llegan los textos', async () => {
+    let resolverFichas
+    const cargarFichas = vi.fn(() => new Promise((ok) => { resolverFichas = ok }))
+    const diferidas = crearFichas({ marcas, cargarFichas, epocaEn: () => epoca })
+    const panelDiferido = doc.body.hijos[2]
+    expect(cargarFichas).not.toHaveBeenCalled()
+
+    expect(diferidas.abrir('plaza')).toBe(true)
+    expect(cargarFichas).toHaveBeenCalledTimes(1)
+    expect(panelDiferido.todos().find((h) => h.etiqueta === 'h2').textContent).toBe('Plaza Bolívar')
+    expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', 'El mercado.'])
+    const enVuelo = diferidas.precargar() // segunda llamada reutiliza el mismo pedido en vuelo
+    expect(cargarFichas).toHaveBeenCalledTimes(1)
+
+    resolverFichas(FICHAS)
+    await enVuelo
+    expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', '1889Se hizo jardín.'])
+  })
 })

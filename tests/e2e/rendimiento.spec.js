@@ -123,3 +123,26 @@ test('con ?medir aparece el panel con lo que cuesta cada cuadro, y no estorba', 
   await page.waitForFunction(() => window.lab?.ready === true)
   await expect(page.locator('#medir')).toHaveCount(0)
 })
+
+test('en modo liviano no activa las teselas finas de 3072 px al acercarse', async ({ page }) => {
+  const teselasPedidas = []
+  page.on('request', (r) => { if (/plano\/f\/[^?]+\.webp/.test(r.url())) teselasPedidas.push(r.url()) })
+  await page.goto('/?sinintro&liviano')
+  await page.waitForFunction(() => window.lab?.ready === true)
+  await page.evaluate(() => new Promise((ok) => {
+    window.lab.cam.jump({ x: 0, z: 0, dist: 600, yaw: 0, pitch: 0.9 })
+    window.lab.pedirCuadro(3)
+    requestAnimationFrame(() => requestAnimationFrame(ok))
+  }))
+  expect(await page.evaluate(() => window.lab.teselas)).toBe(null)
+  expect(teselasPedidas).toEqual([])
+})
+
+test('al abrir en 1772 y en tinta no pide las manzanas modernas, el verde colonial ni las fichas o plantas diferidas', async ({ page }) => {
+  const pedidos = []
+  page.on('request', (r) => pedidos.push(r.url()))
+  await page.goto('/?sinintro&sinsw')
+  await page.waitForFunction(() => window.lab?.ready === true && Boolean(window.lab.lineaDeTiempo), null, { timeout: 60000 })
+  await page.waitForTimeout(500)
+  expect(pedidos.filter((u) => /\/(datos|plano)\/suelo-manzanas|fichas-datos|hitos\/plantas\.js/.test(u))).toEqual([])
+})

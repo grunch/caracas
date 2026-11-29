@@ -6,7 +6,6 @@
  * créditos vienen de datos y van siempre como texto.
  */
 import { contenidoDeFicha, creditoDeFoto, epocaDeFicha, leerFotos, nombreDeFuente, validarFotos } from './fichas.js'
-import { FICHAS } from './fichas-datos.js'
 import { epocaAqui } from './epocas.js'
 import './fichas.css'
 
@@ -37,8 +36,10 @@ function pieDeFoto(foto, { marcarEpoca = false } = {}) {
  * (puede ser fraccionaria, en plena ola) que rige en el lugar; `alCerrar(id)`: se cerró la ficha de esa marca.
  * Crea `<aside id="ficha">` y `<div id="visor">` al final de `raiz`.
  */
-export function crearFichas({ raiz = document.body, marcas, fichas = {}, epocaEn = () => NaN, alCerrar = () => {}, base = 'fotos/' }) {
+export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarFichas = null, epocaEn = () => NaN, alCerrar = () => {}, base = 'fotos/' }) {
   const estado = { marca: null, epoca: null, contenido: null, fotos: [], visor: null }
+  let textos = fichas
+  let pedidoDeFichas = null
 
   // --- el panel ---
   const titulo = crear('h2', { id: 'ficha-titulo', tabIndex: -1 })
@@ -104,10 +105,27 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, epocaEn
   }
 
   function componer() {
-    estado.contenido = contenidoDeFicha({ marca: estado.marca, ficha: fichas[estado.marca.id], fotos: estado.fotos, epoca: estado.epoca })
+    estado.contenido = contenidoDeFicha({ marca: estado.marca, ficha: textos[estado.marca.id], fotos: estado.fotos, epoca: estado.epoca })
     const focoAdentro = cuerpo.contains(document.activeElement) && document.activeElement !== cuerpo
     dibujar()
     if (focoAdentro) titulo.focus({ preventScroll: true }) // el botón que tenía el foco ya no existe
+  }
+
+  function ponerFichas(nuevas) {
+    textos = nuevas ?? {}
+    if (estado.marca) componer()
+  }
+
+  function precargar() {
+    if (!cargarFichas) return Promise.resolve(textos)
+    return (pedidoDeFichas ??= (async () => cargarFichas())().then((nuevas) => {
+      ponerFichas(nuevas)
+      return textos
+    }).catch((e) => {
+      pedidoDeFichas = null
+      console.warn(`fichas: ${e.message}`)
+      return textos
+    }))
   }
 
   /** Abre la ficha de una marca (objeto o id). `foco: false` deja el foco donde está. */
@@ -116,6 +134,7 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, epocaEn
     if (!marca) return false
     estado.marca = marca
     estado.epoca = epocaDeFicha(epocaEn(marca))
+    if (cargarFichas && !pedidoDeFichas) precargar()
     componer()
     cuerpo.scrollTop = 0
     panel.classList.add('ver')
@@ -220,7 +239,7 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, epocaEn
   }, { capture: true })
 
   return {
-    abrir, cerrar, actualizar, ponerFotos, verFoto, pasarFoto, cerrarFoto,
+    abrir, cerrar, actualizar, ponerFotos, ponerFichas, precargar, verFoto, pasarFoto, cerrarFoto,
     get abierta() { return estado.marca?.id ?? null },
     get epoca() { return estado.marca ? estado.epoca : null },
     get contenido() { return estado.contenido },
@@ -232,11 +251,12 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, epocaEn
 /**
  * Las fichas enganchadas al visor: se abren al abrir una marca (evento `abrirmarca`, src/main.js) y se
  * cierran con ella; la época de cada lugar es la de la ola (los uniforms `U` de la ciudad), como en las marcas.
- * Las fotos llegan después, si hay manifiesto (datos/fotos.json): sin él, las fichas son solo texto.
+ * Los textos históricos (`src/fichas-datos.js`) se bajan bajo demanda al acercarse o abrir una marca; las fotos
+ * llegan después, si hay manifiesto (datos/fotos.json).
  */
-export function engancharFichas({ capa, U, pedir = (url) => fetch(url) }) {
+export function engancharFichas({ capa, U, pedir = (url) => fetch(url), cargarFichas = () => import('./fichas-datos.js').then((m) => m.FICHAS) }) {
   const fichas = crearFichas({
-    marcas: capa.marcas, fichas: FICHAS,
+    marcas: capa.marcas, cargarFichas,
     epocaEn: (m) => epocaAqui({ de: U.uEpocaDe.value, a: U.uEpocaA.value, ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(m.x, m.z)),
     alCerrar: (id) => { if (capa.abierta === id) capa.cerrar() },
   })

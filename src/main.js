@@ -8,6 +8,7 @@ import { crearMascara } from './mascaras.js'
 import { registrarServiceWorker, avisarLoBajado } from './registrar-sw.js'
 import { crearPlanoPorNiveles, nivelNecesario, NIVEL_CHICO, NIVEL_4K } from './plano-niveles.js'
 import { crearCasas } from './casas.js'
+import { soltarArreglosAlSubir, datosParaColision } from './ciudad-geometria.js'
 import { pedirCiudad } from './ciudad-pedido.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
@@ -18,13 +19,12 @@ import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
 import { texturasHoy, HOY_CERCA } from './hoy.js'
 import { crearBuscador } from './buscador/interfaz.js'
-import { crearTeselasFinas } from './teselas.js'
+import { crearTeselasFinas, usarTeselasFinas } from './teselas.js'
 import {retirarMonte1946} from './monte-1946.js'
 import {conElSilencio,planoBaseDe,campoDeEpoca} from './el-silencio-epoca.js'
 import { crearLineaDeTiempo, crearSecuencia, escalaCrece, PRIMERA_EPOCA } from './epocas.js'
 import { crearPlanosDeEpoca, planoDeEpoca } from './planos.js'
 import { cargarCallesDeEpoca } from './calles-epoca.js'
-import { cargarSueloManzanas } from './suelo-manzanas.js'
 import { SIN_PLANO } from './shader/plano.js'
 import { crearCoords } from './coords.js'
 import { crearCamara } from './camara.js'
@@ -46,12 +46,11 @@ import { leerCreditos } from './acerca.js'
 import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
-import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores } from './calidad.js'
+import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias } from './calidad.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
 import { crearModoAPie } from './a-pie-modo.js'
-import { hitosConPlanta } from './hitos/plantas.js'
 import { crearModoVolar } from './volar-modo.js'
 import { crearModoManejar } from './manejar-modo.js'
 import { crearMenuRecorrer } from './recorrer.js'
@@ -109,6 +108,8 @@ const maxTextura = renderer.capabilities.maxTextureSize
 // el nivel mínimo (src/calidad.js) es el liviano y, además, sin sombras, un píxel por punto y un solo worker
 const minimo = esMinimo({ params, memoria: navigator.deviceMemory })
 const liviano = minimo || esLiviano({ params, maxTextura, pantalla: { ancho: screen.width, alto: screen.height }, memoria: navigator.deviceMemory })
+const anisotropia = anisotropiaMaxima({ maxAnisotropia: renderer.capabilities.getMaxAnisotropy(), liviano, minimo })
+const soltarGeometriaFija = !params.has('arreglos') && !params.has('capture')
 renderer.setPixelRatio(proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') }))
 renderer.setSize(innerWidth, innerHeight)
 document.getElementById('view').appendChild(renderer.domElement)
@@ -164,6 +165,7 @@ ponerMallaDelSuelo(relieveU, hoja, cuadrosDelSuelo) // los puentes empalman con 
 suelo.translate(hoja.x0 + hoja.ancho / 2, 0, hoja.z0 + hoja.alto / 2)
 suelo.setAttribute('aInfo', new BufferAttribute(new Float32Array(suelo.attributes.position.count * 4), 4))
 suelo.setAttribute('aAncla', new BufferAttribute(new Float32Array(suelo.attributes.position.count * 2), 2))
+if (soltarGeometriaFija) soltarArreglosAlSubir(suelo)
 scene.add(new Mesh(suelo, ciudad.material))
 
 cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
@@ -198,7 +200,7 @@ cargarPlano().catch(() => { /* todavía no hay escaneo procesado: queda la cuadr
 async function cargarTextura(url, esColor) {
   const t = await new TextureLoader().loadAsync(url)
   if (esColor) t.colorSpace = SRGBColorSpace // la máscara de suelo son datos, no color
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  t.anisotropy = anisotropia
   return t
 }
 
@@ -219,16 +221,18 @@ function ponerTextura(uniforme, t) {
   pedirCuadro(3)
 }
 
-// --- teselas finas: de cerca, las cuatro de 3072 px que rodean lo que se mira ---
+// --- teselas finas: de cerca, las cuatro de 3072 px que rodean lo que se mira (solo en el nivel completo) ---
 const DIST_TESELAS_M = 2000 // más cerca que esto, un texel de la textura de 8192 (~1,1 m) ocupa más de un píxel
 let teselas = null
-fetch('plano/laminas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((laminas) => {
-  if (laminas.tesela > maxTextura) return // la GPU no las admite: queda la textura general
-  teselas = crearTeselasFinas({
-    laminas, cargar: (url) => cargarTextura(url, true), U: ciudad.U, pedirCuadro, respaldo: () => ciudad.U.uMapa.value,
-  })
-  pedirCuadro(3) // si la cámara ya está cerca y el render quedó quieto, que empiece a pedir teselas
-}).catch((e) => console.warn(`teselas: ${e.message}`))
+if (!liviano && !minimo) {
+  fetch('plano/laminas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((laminas) => {
+    if (!usarTeselasFinas({ laminas, maxTextura, liviano, minimo })) return // la GPU no las admite: queda la textura general
+    teselas = crearTeselasFinas({
+      laminas, cargar: (url) => cargarTextura(url, true), U: ciudad.U, pedirCuadro, respaldo: () => ciudad.U.uMapa.value,
+    })
+    pedirCuadro(3) // si la cámara ya está cerca y el render quedó quieto, que empiece a pedir teselas
+  }).catch((e) => console.warn(`teselas: ${e.message}`))
+}
 
 // --- la ciudad y la ola (sale de la plaza y se apura hacia las orillas: src/arranque.js) ---
 let olaObjetivo = 0
@@ -271,6 +275,7 @@ const casasPedidas = cargarPak('datos/ciudad.pak', { vertices: Float32Array, tec
     alTerminarPase(pase) { if (pase === 0) primerasCasas() },
   })
 }).then(() => {
+  datosCiudad = datosCiudad && datosParaColision(datosCiudad)
   casasListas = true
   detalleColonial?.finalizar()
   pedirCuadro(3)
@@ -280,7 +285,7 @@ casasPedidas.then(() => {
   // los árboles, después de la ciudad: una malla instanciada que comparte sus uniforms (src/arboles.js)
   return cargarArboles('datos/arboles.bin', { coords, U: ciudad.U, reservas: HITOS }).then((m) => {
     arboles = m
-    if(mascara1946)retirarMonte1946(m,mascara1946,coords,meta.plano)
+    if (mascara1946) { retirarMonte1946(m, mascara1946, coords, meta.plano); mascara1946 = null }
     scene.add(m)
     pedirCuadro(3)
   })
@@ -294,12 +299,13 @@ function prepararEntorno1946(){
  return entorno1946 ??= Promise.all([cargarCampo('plano/1946/crece.png'),cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas:HITOS})]).then(([t,m])=>{crece1946=t;
  const lienzo=document.createElement('canvas');lienzo.width=t.image.width;lienzo.height=t.image.height;
  const ctx=lienzo.getContext('2d',{willReadFrequently:true});ctx.drawImage(t.image,0,0);
- mascara1946=ctx.getImageData(0,0,lienzo.width,lienzo.height);retirarMonte1946(arboles,mascara1946,coords,meta.plano);
+ const imagen=ctx.getImageData(0,0,lienzo.width,lienzo.height);lienzo.width=lienzo.height=0;
+ if(arboles)retirarMonte1946(arboles,imagen,coords,meta.plano);else mascara1946=imagen;
  arboles1946=m;scene.add(m);pedirCuadro(3)}).catch(e=>{entorno1946=null;throw e})
 }
 function prepararSilencio(){
   return silencioPedido ??= pedirHitos({plano:meta.plano,soloSilencio:true,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})}).then(datos=>{
-    hitosSilencio=crearMallaHitos({U:ciudad.U,datos});hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
+    hitosSilencio=crearMallaHitos({U:ciudad.U,datos});if(soltarGeometriaFija)soltarArreglosAlSubir(hitosSilencio.geometry);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
   }).catch(e=>{silencioPedido=null;throw e})
 }
 const hitosPedidos = pedirHitos({
@@ -307,6 +313,7 @@ const hitosPedidos = pedirHitos({
   crearTrabajador: sinTrabajadores ? null : () => new Worker(new URL('./hitos-trabajador.js', import.meta.url), { type: 'module' }),
 }).then((datos) => {
   hitos = crearMallaHitos({ U: ciudad.U, datos })
+  if (soltarGeometriaFija) soltarArreglosAlSubir(hitos.geometry, { conservar: ['aVida'] })
   scene.add(hitos)
   pedirCuadro(3)
 }).catch((e) => console.warn(`hitos: ${e.message}`))
@@ -322,6 +329,25 @@ let epocaPedida = null // la época que pidió la vitrina antes de que llegara l
 let visorPlano = null // el plano de la época, aparte (P; src/visor-plano-panel.js)
 let secuencia = null
 let planos = null
+let sueloManzanasListo = false
+let sueloManzanasPedido = null
+let manzanasModernasPedido = null
+// los campos de manzanas se bajan recién cuando hacen falta: el colonial (1772-1889) solo aporta verdor en color,
+// y el moderno (1911-1946, ~4,3 MB) solo se lee desde la época 4
+function pedirSueloManzanas() {
+  if (!sueloManzanasListo || params.has('planos')) return null
+  return (sueloManzanasPedido ??= import('./suelo-manzanas.js')
+    .then(({ cargarSueloManzanas }) => cargarSueloManzanas({ U: ciudad.U, plano: meta.plano, cargar: cargarCampo }))
+    .then(() => pedirCuadro(3))
+    .catch((e) => console.warn(`suelo de manzanas: ${e.message}`)))
+}
+function pedirManzanasModernas() {
+  if (!sueloManzanasListo || params.has('planos')) return null
+  return (manzanasModernasPedido ??= import('./cargar-manzanas-modernas.js')
+    .then(({ cargarManzanasModernas }) => cargarManzanasModernas({ U: ciudad.U, plano: meta.plano, cargar: cargarCampo }))
+    .then(() => pedirCuadro(3))
+    .catch((e) => console.warn(`suelo moderno: ${e.message}`)))
+}
 // el plano calzado de cada época (plano/epocas.json, tools/planos-epocas.mjs); sin él, siempre 1936
 // (con un tope: si el índice no responde, la línea de tiempo arranca igual)
 const ESPERA_INDICE_MS = 5000
@@ -334,6 +360,7 @@ const indicePlanos = Promise.race([
 Promise.all([crecePedido, indicePlanos])
   .then(([{ epocas, celda_m }, indice]) => {
     const U = ciudad.U
+    sueloManzanasListo = true
     planos = crearPlanosDeEpoca({
       planos: indice.planos, hoja: meta.plano, cargar: (url) => cargarTextura(url, true), U, pedirCuadro,
       vacio: SIN_PLANO, liviano, maxTextura,
@@ -345,7 +372,8 @@ Promise.all([crecePedido, indicePlanos])
     planos.usar(planoDe(PRIMERA_EPOCA), planoDe(PRIMERA_EPOCA))
     secuencia = crearSecuencia((de, a) => {
       const esperar = new Promise((ok) => setTimeout(ok, ESPERA_PLANO_MS))
-      Promise.all([Promise.race([planos.preparar(planoDe(a)), esperar]),a===6?Promise.all([prepararSilencio(),prepararEntorno1946()]):null]).then(() => {
+      const modernas = a >= 4 ? Promise.race([pedirManzanasModernas(), esperar]) : null
+      Promise.all([Promise.race([planos.preparar(planoDe(a)), esperar]), modernas, a===6?Promise.all([prepararSilencio(),prepararEntorno1946()]):null]).then(() => {
         planos.usar(planoDe(de), planoDe(a))
         planos.preparar(planoDe(a + 1)) // ▶ las recorre en orden: la siguiente, precargada
         if(crece1946&&(de===6||a===6))U.uCrece.value=crece1946
@@ -362,7 +390,7 @@ Promise.all([crecePedido, indicePlanos])
     }, PRIMERA_EPOCA)
     lineaDeTiempo = crearLineaDeTiempo({
       contenedor: document.getElementById('epocas'), epocas, desde: PRIMERA_EPOCA,
-      alElegir: (i) => { secuencia.elegir(i); visorPlano?.elegir(planoBaseDe(epocas, epocas[i])) },
+      alElegir: (i) => { if (i >= 4) pedirManzanasModernas(); secuencia.elegir(i); visorPlano?.elegir(planoBaseDe(epocas, epocas[i])) },
     })
     visorPlano = crearVisorDePlano({
       contenedor: document.getElementById('epocas'), liviano, añoBase: epocas.at(-1).base ?? epocas.at(-1).año,
@@ -376,11 +404,8 @@ Promise.all([crecePedido, indicePlanos])
       cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: cargarCampo })
         .then(() => pedirCuadro(3))
         .catch((e) => console.warn(`calles de época: ${e.message}`))
-      // los patios y el terreno libre de 1772, 1843 y 1889, verdes (src/suelo-manzanas.js)
-      import('./cargar-manzanas-modernas.js').then(({cargarManzanasModernas}) => cargarManzanasModernas({ U, plano: meta.plano, cargar: cargarCampo })).then(() => pedirCuadro(3)).catch(e=>console.warn(`suelo moderno: ${e.message}`))
-      cargarSueloManzanas({ U, plano: meta.plano, cargar: cargarCampo })
-        .then(() => pedirCuadro(3))
-        .catch((e) => console.warn(`suelo de manzanas: ${e.message}`))
+      if (colorObjetivo > 0 || U.uColor.value > 0) pedirSueloManzanas()
+      if (PRIMERA_EPOCA >= 4 || (epocaPedida !== null && epocaPedida >= 4)) pedirManzanasModernas()
     }
     if (epocaPedida !== null) lineaDeTiempo.elegir(epocaPedida)
     if (andarAlLlegar) lineaDeTiempo.andar()
@@ -435,7 +460,10 @@ function alternarColor(prender = colorObjetivo === 0) {
   const accion = prender ? 'Ver en tinta' : 'Ver en color'
   boton.setAttribute('aria-label', accion)
   boton.title = `${accion} (C)`
-  if (prender) pedirMascaras()
+  if (prender) {
+    pedirMascaras()
+    pedirSueloManzanas()
+  }
   pedirCuadro(3)
 }
 
@@ -519,7 +547,22 @@ const TEXTO_MODO = Object.freeze({
   volar: { boton: 'Volar', titulo: 'En avión', raton: 'A y D giran, W y S suben y bajan, Mayús acelera, Q y E cambian el año. Esc aterriza.', dedos: 'Un dedo gira y sube o baja.' },
 })
 let callarAyuda = null
-const menuRecorrer = crearMenuRecorrer({ grupo: document.getElementById('recorrer-grupo'), boton: document.getElementById('recorrer') })
+let plantasDeHitos = []
+let plantasPedidas = null
+function pedirPlantasDeHitos() {
+  return (plantasPedidas ??= import('./hitos/plantas.js').then((m) => {
+    plantasDeHitos = m.hitosConPlanta()
+    if (aPie.activo) pedirCuadro(2)
+    return plantasDeHitos
+  }).catch((e) => {
+    plantasPedidas = null
+    console.warn(`plantas de hitos: ${e.message}`)
+    return plantasDeHitos
+  }))
+}
+const menuRecorrer = crearMenuRecorrer({
+  grupo: document.getElementById('recorrer-grupo'), boton: document.getElementById('recorrer'), alAbrir: pedirPlantasDeHitos,
+})
 /** Lo común a los modos al entrar o salir: clases del body, botones y el cartel (su ayuda se calla a los 12 s). */
 function cambioDeModo(nombre, dentro) {
   document.body.classList.toggle('modo', dentro)
@@ -541,7 +584,7 @@ function cambioDeModo(nombre, dentro) {
 }
 const aPie = crearModoAPie({
   camera, lienzo: renderer.domElement, cam, coords, suelo: sueloEn, pedirCuadro,
-  casas: () => datosCiudad, hitos: hitosConPlanta, epoca: () => ciudad.U.uEpocaA.value, alCambiar: (dentro) => cambioDeModo('caminar', dentro),
+  casas: () => datosCiudad, hitos: () => plantasDeHitos, epoca: () => ciudad.U.uEpocaA.value, alCambiar: (dentro) => cambioDeModo('caminar', dentro),
 })
 const enAvion = crearModoVolar({
   camera, lienzo: renderer.domElement, cam, escena: scene, suelo: sueloEn, hoja, pedirCuadro,
@@ -562,6 +605,7 @@ for (const [nombre, modo] of Object.entries(MODOS)) {
   document.getElementById(nombre).addEventListener('click', (e) => {
     if (modo.activo) { modo.salir(); return }
     for (const otro of Object.values(MODOS)) otro.salir()
+    if (nombre === 'caminar') pedirPlantasDeHitos()
     levantar(true)
     if (!modo.entrar()) e.currentTarget.title = 'Las casas todavía no llegaron: prueba en un momento'
   })
@@ -576,7 +620,7 @@ const marcas = crearCapaMarcas({
   marcas: marcasDelMapa,
   tamaño: () => ({ ancho: innerWidth, alto: innerHeight }),
   altura: sueloEn,
-  alSobre: () => pedirCuadro(2),
+  alSobre: (marca) => { if (marca) fichas?.precargar(); pedirCuadro(2) },
   alAbrir(marca) {
     // la cámara vuela al lugar (nunca se aleja); la ficha se abre con el evento (src/ficha-panel.js)
     const destino = { x: marca.x, z: marca.z, dist: distanciaDeVuelo(marca.nivel, { ahora: cam.now.dist, destino: cam.goal.dist }) }
@@ -695,12 +739,14 @@ renderer.setAnimationLoop((t) => {
   // de cada baldosa de casas solo se dibuja lo que vive en la época que se mira; mientras pasa la ola de una
   // época a otra, lo de las dos (src/casas.js)
   const epocaA = ciudad.U.uEpocaA.value
+  if (epocaA >= 4 && !manzanasModernasPedido) pedirManzanasModernas()
   if (casas.ponerEpocas(uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA)) pedirCuadro(2)
   if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn)){acabado.invalidarSombras();pedirCuadro(2)}
   if (uColor.value !== colorObjetivo) {
     uColor.value = acercar(uColor.value, colorObjetivo, dt / DURACION_COLOR_S)
     pedirCuadro(2)
   }
+  if (uColor.value > 0 && !sueloManzanasPedido) pedirSueloManzanas()
   if (ciudad.U.uHoy.value !== hoyObjetivo) {
     ciudad.U.uHoy.value = acercar(ciudad.U.uHoy.value, hoyObjetivo, dt / DURACION_HOY_S)
     pedirCuadro(2)
@@ -836,7 +882,8 @@ function arrancar() {
 
 /** Papel con una cuadrícula de 100 m, hasta que exista plano/primero.webp. */
 function cuadriculaProvisoria() {
-  const c = Object.assign(document.createElement('canvas'), { width: 2048, height: Math.round((2048 * hoja.alto) / hoja.ancho) })
+  const { ancho, alto } = dimensionesProvisorias(hoja)
+  const c = Object.assign(document.createElement('canvas'), { width: ancho, height: alto })
   const g = c.getContext('2d')
   g.fillStyle = '#f1e6cd'
   g.fillRect(0, 0, c.width, c.height)
@@ -845,7 +892,7 @@ function cuadriculaProvisoria() {
   for (let x = 0; x < c.width; x += paso) g.strokeRect(x, 0, 0, c.height)
   for (let y = 0; y < c.height; y += paso) g.strokeRect(0, y, c.width, 0)
   g.fillStyle = '#2a221b'
-  g.font = 'italic 40px Georgia, serif'
+  g.font = `italic ${Math.max(10, Math.round((40 * ancho) / 2048))}px Georgia, serif`
   g.textAlign = 'center'
   g.fillText('aquí va el plano base', c.width / 2, c.height / 2)
   const t = new CanvasTexture(c)

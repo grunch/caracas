@@ -45,8 +45,7 @@ export function crearModoVolar({ camera, lienzo, ventana = globalThis, cam, esce
   let antes = null
   const teclas = new Set()
   const punteros = new Map()
-  const avion = crearAvion()
-  escena.add(avion)
+  let avion = null
 
   function aplicar() {
     avion.position.set(estado.x, estado.y, estado.z)
@@ -90,6 +89,10 @@ export function crearModoVolar({ camera, lienzo, ventana = globalThis, cam, esce
 
   function entrar() {
     if (activo) return true
+    if (!avion) {
+      avion = crearAvion()
+      escena.add(avion)
+    }
     estado = despegue(cam.now, suelo)
     antes = { fov: camera.fov }
     camera.fov = FOV
@@ -108,7 +111,7 @@ export function crearModoVolar({ camera, lienzo, ventana = globalThis, cam, esce
     activo = false
     teclas.clear()
     punteros.clear()
-    avion.visible = false
+    if (avion) avion.visible = false
     camera.fov = antes.fov
     camera.updateProjectionMatrix()
     cam.pausar(false)
@@ -129,7 +132,8 @@ export function crearModoVolar({ camera, lienzo, ventana = globalThis, cam, esce
   }
 
   return {
-    entrar, salir, update, avion,
+    entrar, salir, update,
+    get avion() { return avion },
     get activo() { return activo },
     get estado() { return estado && { ...estado } },
     /** Metros sobre el suelo que queda debajo. */

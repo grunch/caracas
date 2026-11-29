@@ -18,6 +18,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   let estado = null
   let rejilla = null
   let epocaDeRejilla = null
+  let hitosDeRejilla = null
   let antes = null
   const teclas = new Set()
   const punteros = new Map() // pointerId → { tipo: 'mirar' | 'joystick', inicio, ultimo }
@@ -25,8 +26,9 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   const chocaEn = (x, z) => choca(rejilla, x, z)
   function armarRejilla() {
     epocaDeRejilla = epoca()
+    hitosDeRejilla = hitos()
     // con las plantas de los hitos: lo visible choca (T33j.7b, I1772-013)
-    rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitos())
+    rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
   }
   /** Cambió la época con el paseo en curso: si ahora hay una casa donde estaba, sale a la calle más cercana. */
   function rearmarRejilla() {
@@ -118,7 +120,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   /** Avanza un cuadro; true si hay que seguir dibujando. */
   function update(dt) {
     if (!activo) return false
-    if (epoca() !== epocaDeRejilla) rearmarRejilla() // cambió la época: otras casas en pie
+    if (epoca() !== epocaDeRejilla || hitos() !== hitosDeRejilla) rearmarRejilla() // cambió la época o llegaron las plantas
     const deTeclas = entradaDeTeclas(teclas)
     const palanca = [...punteros.values()].find((p) => p.tipo === 'joystick')
     const entrada = palanca ? { ...joystick(palanca.inicio, palanca.ultimo), corre: deTeclas.corre } : deTeclas

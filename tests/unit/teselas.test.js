@@ -1,7 +1,17 @@
 import { describe, test, expect } from 'vitest'
-import { teselasCercanas, rectTesela } from '../../src/teselas.js'
+import { teselasCercanas, rectTesela, usarTeselasFinas } from '../../src/teselas.js'
 
 const laminas = { ancho: 7000, alto: 4000, tesela: 3072, cols: 3, rows: 2 }
+
+describe('usarTeselasFinas', () => {
+  test('solo en el nivel completo y cuando la GPU admite el tamaño de la tesela', () => {
+    expect(usarTeselasFinas({ laminas, maxTextura: 8192 })).toBe(true)
+    expect(usarTeselasFinas({ laminas, maxTextura: 3072 })).toBe(true)
+    expect(usarTeselasFinas({ laminas, maxTextura: 2048 })).toBe(false)
+    expect(usarTeselasFinas({ laminas, maxTextura: 8192, liviano: true })).toBe(false)
+    expect(usarTeselasFinas({ laminas, maxTextura: 8192, minimo: true })).toBe(false)
+  })
+})
 
 describe('teselasCercanas', () => {
   test('el bloque 2×2 alrededor del punto, hacia los bordes más cercanos', () => {

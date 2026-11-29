@@ -5,6 +5,11 @@
 export const RANURAS = 4
 const EN_CACHE = 8
 
+/** En un equipo liviano o mínimo alcanza el plano de 4096: las teselas de 3072 px suman cientos de MB de VRAM. */
+export function usarTeselasFinas({ laminas, maxTextura, liviano = false, minimo = false }) {
+  return !liviano && !minimo && laminas.tesela <= maxTextura
+}
+
 /** Las columnas (o filas) del par más cercano al punto: la suya y la vecina hacia el borde más próximo. */
 function par(pos, largo, tesela, cuantas) {
   const p = Math.min(largo - 1, Math.max(0, pos))

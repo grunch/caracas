@@ -3,11 +3,13 @@
  * de abajo a la derecha ocupe menos pantalla. Se cierra con Esc, tocando afuera o al entrar a un modo (durante un modo
  * el CSS deja a la vista solo el botón del modo, «Volver al mapa»).
  */
-export function crearMenuRecorrer({ grupo, boton, documento = globalThis.document }) {
+export function crearMenuRecorrer({ grupo, boton, documento = globalThis.document, alAbrir = () => {} }) {
   const abierto = () => grupo.classList.contains('abierto')
   function abrir(si = !abierto()) {
+    const antes = abierto()
     grupo.classList.toggle('abierto', si)
     boton.setAttribute('aria-expanded', String(si))
+    if (si && !antes) alAbrir()
   }
   boton.addEventListener('click', () => abrir())
   documento.addEventListener('pointerdown', (e) => { if (abierto() && !grupo.contains(e.target)) abrir(false) })

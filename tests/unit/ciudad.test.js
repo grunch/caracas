@@ -4,7 +4,7 @@ import {
   extruirTechos, prepararCasas, extruirCasas, esferaDe, paqueteDeGeometria, transferiblesDe, ATRIBUTOS,
   empacarTecho, desempacarTecho, marcoDelLote, alinearHuella,
 } from '../../src/ciudad.js'
-import { geometriaCiudad, geometriaDePaquete } from '../../src/ciudad-geometria.js'
+import { geometriaCiudad, geometriaDePaquete, soltarArreglosAlSubir, datosParaColision } from '../../src/ciudad-geometria.js'
 import { CUBIERTA, altoDePiso } from '../../src/techos.js'
 import { rectanguloMinimo } from '../../src/poligono.js'
 
@@ -750,5 +750,30 @@ describe('geometriaDePaquete: soltar los arreglos al subirlos a la GPU', () => {
     const g = geometriaDePaquete(nuevo())
     g.attributes.position.onUploadCallback()
     expect(g.attributes.position.array).not.toBe(null)
+  })
+  test('soltarArreglosAlSubir suelta atributos e índice en cualquier geometría y respeta los conservados', () => {
+    const g = soltarArreglosAlSubir(geometriaDePaquete(nuevo()), { conservar: ['aVida'] })
+    for (const [nombre, a] of Object.entries(g.attributes)) {
+      a.onUploadCallback()
+      if (nombre === 'aVida') expect(a.array).not.toBe(null)
+      else expect(a.array, nombre).toBe(null)
+    }
+    g.index.onUploadCallback()
+    expect(g.index.array).toBe(null)
+  })
+  test('datosParaColision conserva solo vertices, techos y vida y descarta el resto del pak', () => {
+    const completo = {
+      ...cuadra(COLONIAL),
+      historia: new Uint8Array(36),
+      marcos: new Float32Array(66),
+      alas: new Float32Array(30),
+      vuelos: new Uint8Array(6),
+      paletas: new Uint8Array(6),
+    }
+    const podado = datosParaColision(completo)
+    expect(Object.keys(podado).sort()).toEqual(['techos', 'vertices', 'vida'])
+    expect(podado.vertices).toBe(completo.vertices)
+    expect(podado.techos).toBe(completo.techos)
+    expect(podado.vida).toBe(completo.vida)
   })
 })
