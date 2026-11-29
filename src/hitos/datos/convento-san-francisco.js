@@ -31,12 +31,12 @@ const ancho = COLUMNA.a1 - COLUMNA.a0
 const centroA = (COLUMNA.a0 + COLUMNA.a1) / 2
 
 /** Una crujía de lado a lado de la columna, de b0 a b1: su rectángulo de colisión y su cuerpo con tejado a dos aguas. */
-const crujia = ([b0, b1], vida = {}) => ({
+export const crujia = ([b0, b1], vida = {}) => ({
   planta: [rectanguloPx(marco, ancho, b1 - b0, centroA, (b0 + b1) / 2)],
   partes: [{ tipo: 'cuerpo', a: centroA, b: (b0 + b1) / 2, largo: ancho, ancho: b1 - b0, alto: ALTO_CRUJIA, altoTecho: 2, ...vida }],
 })
 /** Los dos corredores que cierran un patio por el este y el oeste, de b0 a b1, con la cumbrera de norte a sur. */
-const corredores = ({ b0, b1 }, vida = {}) => {
+export const corredores = ({ b0, b1 }, vida = {}) => {
   const lados = [COLUMNA.a0 + CORREDOR / 2, COLUMNA.a1 - CORREDOR / 2]
   return {
     planta: lados.map((a) => rectanguloPx(marco, CORREDOR, b1 - b0, a, (b0 + b1) / 2)),

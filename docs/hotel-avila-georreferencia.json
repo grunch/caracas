@@ -1,0 +1,45 @@
+{
+  "fuente": "Plano DCN de 1946 (escaneo original de fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn, 14954 × 9952 px ≈ 0,62 m por píxel), calzado sobre el mosaico base de 1936 con tools/geo/mapa_1946.py (TPS de 40 anclas de la cuadrícula; residuos dejando uno fuera: 2,07 m RMS, 3,53 m p90, 5,06 m máx.)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "contorno del relleno del edificio, extraído con un umbral de color sobre el escaneo original remuestreado a 0,25 m por píxel y simplificado con approxPolyDP a 6 m, y comprobado a ojo sobre una ampliación con rejilla de 10 px. La máscara general del pipeline (mascara_edificado de tools/geo/mapa_1946.py) no sirve aquí: el fondo verde pálido de la hoja pasa sus mismos umbrales que el relleno del edificio, así que se usó el canal verde (el relleno lo baja a ~242 frente a ~255 del fondo). El trazo del plano mide de 1 a 2 px del original (0,6 a 1,2 m). No es mensura catastral.",
+  "edificio": {
+    "rotulo_1946": "HOTEL AVILA (en mayúsculas, sobre el edificio)",
+    "dibujo_1946": "un edificio en estrella al final de la avenida Jorge Washington, con un ala larga hacia el este, un espolón al norte, un ala al noroeste y una cola al suroeste; al sureste, la vuelta del acceso (una elipse de vialidad) y un cuerpo chico que no es del hito",
+    "origen_px": [12241, 4474],
+    "eje": [1, 0],
+    "marco": "el origen es el centroide del contorno; a = metros al este, b = metros al sur (el marco va derecho con el plano)",
+    "contorno_px": [
+      [12133, 4423], [12132, 4450], [12180, 4475], [12182, 4503], [12166.5, 4526], [12202.5, 4550],
+      [12220, 4520], [12267.5, 4547.5], [12308.5, 4545], [12305.5, 4532], [12261.5, 4508.5], [12277, 4473],
+      [12359.5, 4467], [12371, 4452.5], [12371, 4432.5], [12239, 4435.5], [12224, 4404.5], [12198, 4414], [12192.5, 4439.5]
+    ],
+    "huella_m2": 4043,
+    "extension_m": { "este_oeste": 119.5, "norte_sur": 72.8 },
+    "piezas_convexas": {
+      "nota": "índices del contorno; el constructor `prismas` solo admite polígonos convexos. Juntas cubren la huella entera, sin solaparse (lo comprueba tests/unit/hotel-avila.test.js). No son cuerpos del edificio: el plano no dibuja su interior",
+      "noroeste": [0, 1, 2, 18],
+      "norte": [16, 17, 18, 15],
+      "centro": [18, 2, 3, 6, 10, 11, 15],
+      "suroeste": [3, 4, 5, 6],
+      "sureste": [6, 7, 8, 9, 10],
+      "este": [11, 12, 13, 14, 15]
+    },
+    "alto_m": 10.5,
+    "alto_nota": "tres niveles de 3,5 m, estimados: ninguna fuente da pisos ni medidas (±3,5 m)",
+    "manzanas_del_modelo": {
+      "nota": "corrida en seco de tools/hitos-manzanas-tabla.mjs (R13) sobre los informes de retiro-<año> de /disco/dev/caracas-datos-sur. En 1772-1936 no hay ningún cruce nuevo (el hito nace en 1946)",
+      "1946": [
+        { "id": "M5-1089-A0", "area_m2": 2035, "manzana_bajo_el_recinto": "41 %", "casas": 4, "arboles": 4, "clase": "grande", "decision": "retirar" },
+        { "id": "M5-1130-A0", "area_m2": 31, "manzana_bajo_el_recinto": "47 %", "casas": 1, "arboles": 1, "clase": "grande", "decision": "retirar" },
+        { "id": "M5-1169-A0", "area_m2": 57, "manzana_bajo_el_recinto": "5 %", "casas": 1, "arboles": 2, "clase": "roce", "decision": "conservar" }
+      ]
+    }
+  },
+  "otros_planos": {
+    "1772": "fuera del dibujo: campo al noreste de la ciudad",
+    "1843": "fuera del dibujo",
+    "1889": "fuera del dibujo útil: por aquí cae el título de la hoja de Mestre",
+    "1911": "el plano de Razetti dibuja aquí el relieve del cerro, sin edificios ni rótulos",
+    "1936": "en el mismo cerro, un edificio grande con patios, sin rótulo, de planta distinta (una barra de unos 115 m en diagonal noroeste-sureste con patios interiores), dentro del sector que la hoja rotula «Gamboa» en letras sueltas. El contorno del hotel de 1946 se le monta por el norte y se sale por el suroeste sobre terreno libre. El hotel se inauguró en 1942: ese edificio no es el hotel, y qué era no se averiguó"
+  }
+}

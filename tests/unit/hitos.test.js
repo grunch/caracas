@@ -117,6 +117,11 @@ describe('construirHitos', () => {
     // #322, que suman 3.057.
     // San Jacinto (#245): convento (1.400), solar de 1889 (590) y mercado (593) suman 2.583: medido 654.284 antes de 1946 y
     // 1.133.657 en total, dentro de los topes de 660.000 y 1.140.000.
+    // La Universidad con su fondo completo (#254) añade 431 netos: 660.207 antes de 1946 y 1.139.720 en total;
+    // los topes suben a lo medido más 2.000: 662.000 y 1.142.000.
+    // El Hotel Majestic (#103) añade 394: medido 660.170 antes de 1946 y 1.139.683 en total; los topes suben a 662.000 y 1.142.000.
+    // El Hotel Ávila (#372) no suma antes de 1946 y añade 75 al total.
+    // Con los tres juntos (main dcd308ac fusionado en #254): medido 660.721 y 1.140.309, dentro de esos mismos topes.
     // La fase de 1946 del Cementerio General del Sur (#250) suma 1.735 y 1.775; con main hasta #405 (hipódromo, Parque
     // Carabobo, solar de los hitos), medido 661.467 y 1.140.980: los topes suben a 664.000 y 1.143.000 (lo medido más 2.000).
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(664_000)
