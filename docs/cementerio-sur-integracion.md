@@ -6,7 +6,7 @@ Issue relacionado: [#250](https://github.com/grunch/caracas/issues/250). El Gene
 
 - **1889 y 1911:** el cementerio existe desde 1876. Los mapas urbanos consultados no cubren el sitio con detalle medible. Rodríguez describe cuatro cuarteles y dos avenidas de cuatro metros, pero no da una localización precisa ni ejes para este núcleo. Se cruzan dos vías esquemáticas para sugerir la división en cuatro; el contorno, la posición y la orientación son interpretativos.
 - **1936:** el plano DCN dibuja el campo funerario al sur de la ciudad, con bordes adaptados al relieve, calles internas, arbolado y crecimiento irregular. `CONTORNO_SUR_1936` y `CALLES_SUR_1936` son una digitalización aproximada de esa hoja, no un deslinde catastral.
-- **1946:** el ejemplar de Princeton está restringido, pero el repo ya tenía otro ejemplar de la misma hoja ([Internet Archive, WCWdb_18051](https://archive.org/details/WCWdb_18051), `fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`), calzado para la época 1946. Se cotejó el 28-11-2026 ([abajo](#cotejo-con-el-plano-de-1946)): el núcleo y la trama de calles coinciden con 1936, así que se conserva ese trazado. Los campos nuevos al norte y al noreste que ese plano tiñe con cruces entran desde el 29-11-2026 como tercera fase (`CONTORNO_SUR_1946`, [abajo](#la-fase-de-1946-los-campos-del-norte)): una envolvente leída a ojo, sin sus caminos a trazos.
+- **1946:** el ejemplar de Princeton está restringido, pero el repo ya tenía otro ejemplar de la misma hoja ([Internet Archive, WCWdb_18051](https://archive.org/details/WCWdb_18051), `fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`), calzado para la época 1946. Se cotejó el 28-11-2026 ([abajo](#cotejo-con-el-plano-de-1946)): el núcleo y la trama de calles coinciden con 1936, así que se conserva ese trazado. Los campos nuevos al norte y al noreste que ese plano tiñe con cruces entran desde el 28-11-2026 como tercera fase (`CONTORNO_SUR_1946`, [abajo](#la-fase-de-1946-los-campos-del-norte)): una envolvente leída a ojo, sin sus caminos a trazos.
 - Las sepulturas, panteones genéricos y árboles no representan un inventario ni se atribuyen a familias concretas. No se modela una portada monumental sin alzado histórico demostrado.
 - El césped del recinto usa un patrón plano propio; no hereda los canteros en cruz y X de las plazas. Las vías se recortan en el contorno irregular para no prolongarlas sobre las laderas.
 
@@ -63,7 +63,7 @@ una lectura a ojo del plano de 1946». La tercera fase con los campos del norte 
 
 ## La fase de 1946: los campos del norte
 
-Añadida el 29-11-2026 (PR de la fase de 1946), a pedido del responsable, sin pasar por Miraflores (su estudio
+Añadida el 28-11-2026 (PR de la fase de 1946), a pedido del responsable, sin pasar por Miraflores (su estudio
 sigue declarando `huellaDeReferencia: 1936`): el contorno sale directamente del plano de 1946, que es fuente
 primaria, y la geometría reutiliza las piezas del modelo ya instalado.
 
@@ -79,7 +79,8 @@ cementerio (amarillo con cruces) y en 1936 era ladera sin cruces:
 
 `CONTORNO_SUR_1946` = el de 1936 con su borde norte reemplazado por 16 vértices nuevos (`NORTE_1946`, en metros
 desde el ancla, y al norte negativa). `CAMPOS_NORTE_1946` es solo la franja nueva: es lo único que la tercera
-parte dibuja (suelo, sepulturas y árboles tipológicos); el recinto de 1936 sigue en pie en 1946 con sus calles.
+parte dibuja (suelo, sepulturas y árboles tipológicos, sin ningún camino: `vias=[]`, y ninguna pieza a menos de 2 m
+del borde, también de la arista compartida con 1936); el recinto de 1936 sigue en pie en 1946 con sus calles.
 
 | Qué | Valor |
 |---|---|
@@ -105,7 +106,7 @@ así que la tabla no cambia. R9: la marca toma ahora la posición del hito (ante
 R11: ausente en 1772 y 1843 (capturas). R1 a R12 con `tools/geo/reglas_mapa.py` no se pudieron medir: la
 herramienta no existe todavía (F1 de `specs/13`).
 
-**R13 de la fase de 1946, medida en seco** (29-11-2026): se corrió el paso `retiro-1946` del pipeline
+**R13 de la fase de 1946, medida en seco** (28-11-2026): se corrió el paso `retiro-1946` del pipeline
 (`node tools/manzanas-modernas.mjs 1946 fuentes/derivados/retiro1936 fuentes/derivados/retiro1946`) sobre una
 copia de los intermedios del release (`/disco/dev/caracas-datos-sur`, de solo lectura), con el código de esta rama,
 y se comparó con el `retiro1946` de ese release:
@@ -133,7 +134,7 @@ leída el 28-11-2026.
 |---|---|---|---|---|
 | 1. Plano topográfico de la ciudad de Caracas | 1874 | No establecido en el pie | No establecida | Ninguno |
 | 2. Plano de Mestre; la leyenda sitúa el cementerio en la Tierra de Jugo | 1889 | Vicente Mestre | Dominio público (ejemplar BnF del repo) | Confirma que la leyenda lo nombra; el dibujo no cubre el sitio |
-| 3. Detalle del plano de Ricardo Razetti con las parroquias foráneas | 1897 | Ricardo Razetti, vía la guía de González Viso, Peña y Vegas (2015) | No establecida | **Revisada el 29-11-2026:** es un mapa del Distrito Federal a 1:200.000; el cementerio es un punto en un círculo rojo. No da huella |
+| 3. Detalle del plano de Ricardo Razetti con las parroquias foráneas | 1897 | Ricardo Razetti, vía la guía de González Viso, Peña y Vegas (2015) | No establecida | **Revisada el 28-11-2026:** es un mapa del Distrito Federal a 1:200.000; el cementerio es un punto en un círculo rojo. No da huella |
 | 4. Vista panorámica, con el edificio de la capilla en la entrada y el panteón de Crespo | «Finales del siglo XIX», sin año | «El Journal de Dani» (Facebook), según FAC | No establecida | **Revisada:** la capilla de la entrada es un cuerpo bajo con pórtico de columnas, frente a las laderas; sin fecha ni medidas, no se modela |
 | 5. Trazado del cementerio y edificio de la capilla de la entrada | Planta actual; la leyenda marca a trazos la «extensión original con 1er ensanche» | Guía de González Viso, Peña y Vegas (2015), p. sin identificar | No establecida (obra de 2015) | **Revisada:** es la mejor pista para 1889/1911, pero la reproducción (≈300 px) no permite digitalizar; habría que consultar la guía impresa |
 | 6. Una de las calzadas | No establecida | No establecido | No establecida | Ninguno |
@@ -148,7 +149,7 @@ no respondió en las revisiones anteriores y no se usó.
 ## Qué falta
 
 1. **Huella de 1889 y 1911.** Sin plano que cubra el sitio, el núcleo de esas épocas sigue siendo un esquema.
-   Revisado el 29-11-2026, sin resultado: los planos catalogados `1906-guiaccs-razetti-plano-de-caracas` y
+   Revisado el 28-11-2026, sin resultado: los planos catalogados `1906-guiaccs-razetti-plano-de-caracas` y
    `1919-umn-plano-de-caracas` terminan en El Paraíso y el Hipódromo, al norte del sitio;
    `1908-archiveorg-laguaira-caracas-vicinity-wardept` (1:62.500) pone «Tierra de Jugo» con un símbolo, sin trazado;
    `1935-uwm-agsl-caracas-monumental-sosa` es pictórico. Las imágenes 3, 4, 5 y 9 de FAC tampoco dan huella (tabla

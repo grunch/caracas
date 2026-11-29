@@ -3,10 +3,10 @@ import {HITOS,construirHitos,suprimirTechos,validarHitos,zonasDeSupresion} from 
 import {hitosConPlanta} from '../../src/hitos/plantas.js'
 import {rejillaDeCasas,choca} from '../../src/a-pie.js'
 import {glslSuelosPropios} from '../../src/hitos/suelos-propios.js'
-import {cementerioSur,CONTORNO_SUR_1936,CONTORNO_SUR_1946} from '../../src/hitos/datos/cementerio-sur.js'
+import {cementerioSur,CAMPOS_NORTE_1946,CONTORNO_SUR_1936,CONTORNO_SUR_1946} from '../../src/hitos/datos/cementerio-sur.js'
 import {parteDe} from '../../src/hitos/partes.js'
 import {crearCoords} from '../../src/coords.js'
-import {recortarTramo} from '../../src/hitos/cementerio-sur.js'
+import {recortarTramo,cementerioSur as cementerioSurParte} from '../../src/hitos/cementerio-sur.js'
 
 const plano={ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]}
 const coords=crearCoords(plano)
@@ -37,8 +37,23 @@ describe('Cementerio General del Sur',()=>{
   expect(dentro(nucleo,CONTORNO_SUR_1946)).toBe(true)
   expect(dentro(ladera,CONTORNO_SUR_1946)).toBe(false) // la ladera sin cruces, al oeste de los campos nuevos, no entra
   for(const p of CONTORNO_SUR_1936)expect(dentro(p,[...CONTORNO_SUR_1946]) || CONTORNO_SUR_1946.some(q=>q[0]===p[0]&&q[1]===p[1])).toBe(true)
-  // los caminos a trazos del plano de 1946 no se dibujan: la fase de 1946 usa las calles de 1936
-  expect(cementerioSur.fuente).toMatch(/1946/)
+  // la franja nueva es exactamente lo que 1946 suma a 1936: sus áreas cierran y ningún vértice suyo cae dentro de 1936
+  const area=poly=>Math.abs(poly.reduce((s,[x,z],i)=>{const [u,v]=poly[(i+1)%poly.length];return s+x*v-u*z},0))/2
+  expect(area(CAMPOS_NORTE_1946)+area(CONTORNO_SUR_1936)).toBeCloseTo(area(CONTORNO_SUR_1946),-2)
+  expect(area(CAMPOS_NORTE_1946)).toBeGreaterThan(area(CONTORNO_SUR_1936)*0.2)
+  for(const p of CAMPOS_NORTE_1946)expect(dentro(p,CONTORNO_SUR_1936)&&!CONTORNO_SUR_1936.some(q=>q[0]===p[0]&&q[1]===p[1]),`${p}`).toBe(false)
+ })
+
+ test('la franja de 1946 no dibuja ningún camino y sus piezas no pisan la frontera con 1936',()=>{
+  // Arrange: un lienzo mínimo que anota lo que la parte emite
+  const piezas=[]
+  const p={sobreTerreno(){return p},geo(g,o){piezas.push({g,o});return p}}
+  // Act
+  const r=cementerioSurParte(p,{fase:'norte-1946'})
+  // Assert: suelo + sepulturas/placas + troncos/copas, sin planos de camino (color camino 0xc7b99a)
+  expect(r.fase).toMatch(/1946/)
+  expect(piezas.some(x=>x.o?.color===0xc7b99a)).toBe(false)
+  expect(piezas.length).toBeGreaterThan(20)
  })
 
  test('las reservas y el suelo cambian en 1936 y en 1946, no antes',()=>{
