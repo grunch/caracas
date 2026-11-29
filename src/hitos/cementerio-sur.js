@@ -72,7 +72,7 @@ export function cementerioSur(p,{fase='ampliado'}={}){
   if((ix*3+iz*5)%(extendido?4:3)!==0)continue;
   const h=5+(ix*7+iz*11)%4;
   emitir(p,new CylinderGeometry(.13,.22,h*.35,6).translate(q[0],h*.175,q[1]),COLOR.tronco);
-  emitir(p,new SphereGeometry(1,6,4).scale(1.25,h*.48,1.25).translate(q[0],h*.52,q[1]),COLOR.hoja);
+  emitir(p,new SphereGeometry(1,6,4).scale(RADIO_COPA,h*.48,RADIO_COPA).translate(q[0],h*.52,q[1]),COLOR.hoja);
  }
  return {fase:fase==='norte-1946'?'campos del norte, 1946':extendido?'1936+':'1889-1911',tumbas:tumba};
 }
