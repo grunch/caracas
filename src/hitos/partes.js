@@ -128,8 +128,12 @@ export const PARTES = Object.freeze({
   /** Arco de triunfo de un vano, centrado en (a, b): el ancho va a lo largo del eje y el vano lo cruza (src/hitos/arco-triunfo.js). */
   arcoDeTriunfo(p, { a = 0, b = 0, ...medidas }) { arcoDeTriunfo(p.en(a, 0, b), medidas) },
 
-  /** Plantas convexas levantadas a una altura, con techo plano: la envolvente de un contorno del plano (src/hitos/prisma.js). */
-  prismas(p, medidas) { prismas(p, medidas) },
+  /**
+   * Plantas convexas levantadas a una altura, con techo plano: la envolvente de un contorno del plano (src/hitos/prisma.js).
+   * Con `sobreTerreno`, cada vértice toma la cota del terreno que tiene debajo (un pavimento extenso, como una pista),
+   * en vez de apoyarse en el ancla del hito.
+   */
+  prismas(p, { sobreTerreno = false, ...medidas }) { prismas(sobreTerreno ? p.sobreTerreno() : p, medidas) },
 
   /** Palacio de crujías alrededor de un patio, centrado en (a, b). */
   palacio(p, { a = 0, b = 0, ...medidas }) { palacio(p.en(a, 0, b), medidas) },

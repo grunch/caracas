@@ -209,8 +209,10 @@ export const MARCAS = Object.freeze([
     nota: 'Abierto en 1876, al sur del Guaire.',
     fuente: `${P36} («Cementerio General del Sur»); plano DCN de fotografías de 1946 («Cementerio General del Sur»): https://archive.org/details/WCWdb_18051; Landaeta Rosales, historia de 1875–1904, reproducida por la Cámara de Caracas: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/ocurrio-aqui/origenes-del-cementero-general-del-sur-en-caracas-1875-1904/`,
     dudas: 'El recinto de 1936 es un calco aproximado del plano; el de 1889 y 1911 es un esquema, porque los planos de esos años no cubren el sitio. Una lectura a ojo del plano de 1946, sobre una copia reducida, coincide con el núcleo y encuentra campos nuevos al norte que no se representan. Las fuentes discrepan en el día de apertura; se usa solo el año 1876.' },
-  { id: 'hipodromo', nombres: [[4, 'Hipódromo del Paraíso'], [5, 'Hipódromo Nacional']], x: 5400, y: 9950, nace: 4, nivel: 2,
-    fuente: `${P11} («Hipódromo del Paraíso»); ${P36} («Hipódromo Nacional»)` },
+  // sobre el centro de la pista de 1936 (el hito: solo la pista, por plano)
+  { id: 'hipodromo', hito: 'hipodromo', nombres: [[4, 'Hipódromo del Paraíso', 'Inaugurado en 1908; la pista que dibuja Razetti.'], [5, 'Hipódromo Nacional', 'La pista, más larga, que dibujan los planos de 1936 y 1946.']], nace: 4, nivel: 2,
+    fuente: `${P11} («Hipódromo del Paraíso»); ${P36} («Hipódromo Nacional»); plano DCN de 1946 («Hipódromo Nacional», «Caballerizas»); inauguración en 1908: Fundación Arquitectura y Ciudad, https://fundaayc.com/2018/01/31/1908-inauguracion-del-hipodromo-de-el-paraiso/, y cronología de la Fundación Empresas Polar, https://bibliofep.fundacionempresaspolar.org/_custom/static/cronologia_hv/zoom/s20/1908-1.html`,
+    dudas: 'Solo se dibuja la pista, con la forma de estadio de cada plano (±10 m); tribunas y caballerizas sin volumen por falta de fuente. Las dos pistas difieren (415 × 220 m en 1911; 690 × 185 m en 1936) y no se halló fuente de la ampliación (docs/issue-266-el-paraiso.md).' },
 
   // --- el este: Candelaria y más allá del Anauco ---
   { id: 'candelaria', hito: 'candelaria', nombre: 'Candelaria', nivel: 1, alto: 16, nota: 'La iglesia y su plaza.',

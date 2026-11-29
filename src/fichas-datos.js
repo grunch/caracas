@@ -425,7 +425,11 @@ export const FICHAS = Object.freeze({
     dudas: 'El conjunto no corresponde a la época de 1936. La fecha de formación de la empresa no fecha cada edificio del barrio.',
   },
   'el-paraiso': {
-    textos: [[4, 'La ciudad cruza el Guaire: el plano de 1911 ya rotula «El Paraíso», al suroeste, con su hipódromo.'], [5, 'El Paraíso continúa en el plano DCN de 1936. Sus calles y edificaciones forman parte del tejido del plano; la marca de sector no equivale a una reconstrucción individual de sus quintas.']],
+    textos: [
+      [4, 'La ciudad cruza el Guaire: el plano de 1911 ya rotula «El Paraíso», al suroeste, con su hipódromo. Según la Fundación Arquitectura y Ciudad, la avenida del Paraíso (1875) se llamó Castro desde 1903, Carabobo desde 1921 y José Antonio Páez desde 1956; la avenida 19 de Diciembre abrió en 1910 y el monumento a la Batalla de Carabobo, «La India», de Eloy Palacios, se develó el 21 de agosto de 1911 en su cruce con la avenida de La Vega. El plano de 1911 dibuja un monumento en una redoma de la avenida del Paraíso, al sur del hipódromo: no se comprobó que sea ese cruce, y el mapa no pone la estatua.'],
+      [5, 'El Paraíso continúa en el plano DCN de 1936; sus calles y quintas forman parte del tejido del plano, y la marca de sector no equivale a una reconstrucción de sus quintas. Según la misma fuente, en 1921 La India se trasladó a un costado del hipódromo, frente a dos plazas gemelas, y la estatua de Washington, venida del centro, ocupó su lugar en el cruce. El plano de 1936 dibuja dos plazas gemelas al sur de la pista con un pedestal entre ellas: el mapa no pone ninguna estatua, porque no se comprobó cuál es cuál.'],
+    ],
+    dudas: 'Los emplazamientos de La India y de Washington no se georreferencian: la fuente (FAC) los da por nombres de avenidas que los planos de 1911 y 1936 no rotulan en ese sector, y el plano de 1911 pone un monumento sin nombre en una redoma. Queda como candidato, no como dato (docs/issue-266-el-paraiso.md).',
   },
   'cementerio-sur': {
     textos: [[3, 'Abierto en 1876 al sur del Guaire. El plano urbano de 1889 no cubre el cementerio con detalle utilizable; el reglamento de 1876 menciona cuatro cuarteles y dos avenidas de 4 m, descritas como norte/sur. Para sugerir los cuarteles, esta vista dibuja un cruce de ejes interpretativo; la orientación y la ubicación reales no están documentadas. El perímetro y las parcelas también son interpretativos.'],
@@ -436,9 +440,12 @@ export const FICHAS = Object.freeze({
   },
   hipodromo: {
     textos: [
-      [4, '«Hipódromo del Paraíso» en el plano de 1911.'],
-      [5, '«Hipódromo Nacional» en el de 1936.'],
+      [4, 'Inaugurado en 1908 por el Jockey Club de Venezuela, sobre unas 10 hectáreas compradas a los hermanos García Prim en la naciente urbanización El Paraíso, según la Fundación Arquitectura y Ciudad; la cronología de la Fundación Polar lo llama ya «Hipódromo Nacional» y da el precio, 22 mil bolívares. La gradería vino del hipódromo de Las Delicias y las columnas, del mercado de San Jacinto. El plano de Razetti de 1911 lo rotula «Hipódromo del Paraíso» y dibuja un óvalo de doble línea de unos 415 × 220 m, con edificios al sur sobre la avenida del Paraíso. Lo que ves es solo esa pista, a ras del suelo; tribunas y edificios no se dibujan: ninguna fuente da su volumen.'],
+      [5, 'El plano DCN de 1936 lo rotula «Hipódromo Nacional» y dibuja otra pista: un óvalo de unos 690 × 185 m, más largo y corrido 100 m al oeste del de 1911, con un campo interior, un rectángulo sin rótulo al norte y edificios al sur. No se halló fuente escrita de esa ampliación: el mapa cambia la pista porque cambia el plano. Las tribunas no se dibujan.'],
+      [6, 'El plano de 1946 dibuja la misma pista y rotula «Caballerizas» al noroeste. Sigue solo la pista.'],
     ],
+    hoy: 'la urbanización que ocupó el solar; el hipódromo se mudó a La Rinconada (dato de conocimiento general, sin cotejar aquí).',
+    dudas: 'Las pistas son estadios (dos rectas y dos semicírculos) ajustados a cada plano, con ±10 m en los extremos y ±2° en el eje; el ancho de 12 m es nominal. La fecha de cierre y la del cambio de pista no se leyeron en ninguna fuente. La foto del artículo de FAC está cuestionada en sus comentarios como del hipódromo de Maracay y no se usa.',
   },
 
   'bellas-artes': {
