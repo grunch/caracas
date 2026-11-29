@@ -1,0 +1,24 @@
+{
+  "fuente": "Planos del catálogo calzados sobre el mosaico DCN de 1936 (fuentes/derivados/<año>/calzado.tif): Mestre 1889 (RMS 7,6 m), Razetti 1911 (RMS 6,7 m), el propio mosaico de 1936 y el plano de 1946 (fuentes/derivados/1946/plano.jpg, 4 m por píxel en la copia consultada)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "cuadros medidos como el rectángulo mínimo del verde de los canteros (OpenCV) en 1889 y 1936, y a ojo sobre ampliaciones con rejilla en 1911 y 1946; los trazados, a ojo. No es mensura catastral.",
+  "parque_carabobo": {
+    "marca_anterior_px": [11085, 7830],
+    "origen_px": [11086.4, 7809],
+    "eje": [0.9821, 0.1882],
+    "marco": "el origen es el centro de los canteros de 1936; a = metros a lo largo del lado largo, hacia el este (10,8° al sur del este); b = metros hacia el sur",
+    "mundo_m": [1059, 485],
+    "1889": { "rotulo": "plaza E «de Carabobo» (leyenda de Mestre)", "canteros": { "centro_px": [11084.9, 7815.5], "lados_m": [108.9, 99.9] }, "trazado": "ocho caminos radiales (cruz y diagonales) desde un redondel central con la letra E; ocho canteros triangulares", "calce": "RMS 7,6 m; el centro cae 3,3 m al sur del de 1936" },
+    "1911": { "rotulo": "plaza Z (leyenda de Razetti)", "cuadro_px": { "noroeste": [11005, 7705], "noreste": [11210, 7742], "sureste": [11178, 7930], "suroeste": [10968, 7895] }, "trazado": "diagonales y cruz desde el centro, un anillo interior que las corta, acera perimetral; cuatro recuadros rojos sin rótulo en los canteros (hacia (11050, 7760), (11115, 7772), (11060, 7880) y (11118, 7890)), sin identificar", "calce": "RMS 6,7 m" },
+    "1936": { "rotulo": "PARQUE CARABOBO", "canteros": { "centro_px": [11086.4, 7809], "lados_m": [107, 100.6], "esquinas_px": [[11000.2, 7690.1], [11210.5, 7730.4], [11172.6, 7928], [10962.4, 7887.7]] }, "acera_perimetral_m": "de 3 a 5 m según el lado", "trazado": "diagonales y cruz desde un redondel central, un anillo interior que las corta, caminos intermedios; doce canteros verdes", "cotas": "886,019 al noroeste; 883,766 al suroeste; 881,813 al sureste (la plaza baja hacia el sureste unos 4 m)" },
+    "1946": { "rotulo": "PARQUE CARABOBO", "dibujo": "el mismo cuadro, en verde, con el trazado apenas insinuado (4 m por píxel)" },
+    "modelo": { "terraza_m": [115, 108.6], "nota": "los canteros de 1936 más 4 m de vuelta por lado; piso «jardin» genérico de las plazas (cruz, X, vuelta y redondel de 9,5 m)" },
+    "manzanas_del_modelo": "ninguna en 150 m a la redonda en ninguna época: el generador no saca manzanas del cuadro del parque"
+  },
+  "los_caobos": {
+    "marca_px": [13400, 8450],
+    "1936": { "rotulo": "Parque Los Caobos (letras espaciadas, de (12900, 8380) a (13700, 8380))", "limites_leidos_px": { "norte": "la avenida arbolada de doble calzada que baja desde (12700, 8130) hacia (13950, 8080) y la hilera de edificios de la quebrada Honda", "oeste": "el Museo de Bellas Artes (12863, 8006) y la plaza circular (12745, 8068)", "sur": "el río Guaire, hacia y = 8820", "este": "más allá de (13950, 8400), fuera del recorte leído" }, "dibujo": "árboles sueltos en toda la extensión, caminos en diagonal y una glorieta hacia (12775, 8325); un edificio de planta rectangular con patio hacia (12930, 8510); ningún parterre dibujado", "arboles_del_mapa": "los árboles del plano están segmentados en datos/arboles.bin y ya se dibujan" },
+    "1946": { "rotulo": "PARQUE LOS CAOBOS", "dibujo": "la misma extensión en verde, cruzada por la avenida Los Caobos (rótulo) y, al sur, la Autopista del Este en construcción; «Plaza Los Museos» al oeste" },
+    "modelo": "sin hito: no hay nada que levantar que el plano dibuje y el mapa no traiga ya (árboles del plano); marca y ficha por época"
+  }
+}
