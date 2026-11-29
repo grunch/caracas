@@ -76,6 +76,26 @@ describe('el Museo Boliviano se marca, pero no se modela (#367)', () => {
     expect(ficha.dudas).toMatch(/sin verificar|no se pudo verificar/)
     expect(ficha.hoy).toMatch(/conserva/)
   })
+
+  // #430: la tabla de evidencia del dossier registra la salida del museo en 1936 con fuente «—» y confianza
+  // «sin fuente», pero los textos visibles la daban por hecha («después de la mudanza de 1936») y solo
+  // matizaban el uso posterior. `CLAUDE.md`: «lo no verificado se marca como tal».
+  //
+  // Esto fija la REDACCIÓN, no una propiedad: no hay manera de comprobar en un test que una prosa no afirme
+  // un hecho sin fuente. Lo que sí hace es clavar las construcciones que lo afirmaban, para que no vuelvan,
+  // y exigir que donde se mencione la salida del museo se diga que no está documentada. Si mañana aparece la
+  // fuente, este test se borra junto con la duda.
+  test('ningún texto visible da por hecha la salida del museo en 1936, que no tiene fuente', () => {
+    const ficha = FICHAS['museo-boliviano']
+    const texto5 = ficha.textos.find(([desde]) => desde === 5)[1]
+    for (const t of [texto5, ficha.dudas, marca().dudas]) {
+      expect(t).not.toMatch(/después de la mudanza|tras la mudanza|se mudó ese año/)
+    }
+    // y donde se habla de 1936 queda dicho que la salida del museo no consta
+    expect(texto5).toMatch(/no consta|sin verificar|no se pudo verificar/)
+    expect(ficha.dudas).toMatch(/salida del museo|dejó de ser museo/)
+    expect(marca().dudas).toMatch(/salida del museo|dejó de ser museo/)
+  })
 })
 
 describe('la nota del cartel no rompe los selectores de los E2E (#367)', () => {
