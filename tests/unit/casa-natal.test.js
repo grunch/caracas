@@ -100,9 +100,14 @@ describe('Casa Natal del Libertador (#247): el solar y su vida', () => {
     for (const techado of [[9257, 7166], [9208, 7155], [9155, 7146]].map(corrido)) expect(enPlanta(techado)).toBe(true)
   })
 
-  // El borde este de la manzana del modelo frente a la casa, ya con su retiro de 1 m (el `limite` de V1772-36902-0-0,
-  // igual en las seis épocas: donde termina el suelo de manzana y empiezan las fachadas vecinas), en píxeles:
-  // informes de retiro de los datos completos (fuentes/derivados/retiro<año>, generados con 27abd10).
+  // La línea de fachada de la cuadra frente a la casa (el borde este de su manzana del modelo, ya con el retiro de
+  // 1 m, igual en las seis épocas), en píxeles. Es una medida fija, tomada de los informes de retiro de los datos de
+  // 27abd10, de antes de que el hito reservara su solar: la manzana cambia de id con cada hito nuevo (V1772-36902-0-0
+  // entonces) y, desde que el solar es una parcela de la manzana (tools/geo/manzanas_completas.py), su borde frente a
+  // la casa es el frente mismo de la casa. Este test no lo ve: mide contra la línea fija. Con los datos que sirve el
+  // sitio, el E2E (tests/e2e/casa-natal.spec.js) comprueba que el frente no sale a la calle; que el generador mete el
+  // solar en la manzana y el retiro no lo recorta lo prueban, con geometría sintética,
+  // tools/geo/tests/test_manzanas_completas.py y test_retiro_manzanas.py.
   const BORDE_MANZANA_PX = [[9240.4, 7186.4], [9248.3, 7142.3]]
   /** Metros que un punto pasa del borde de la manzana hacia la calle (positivo: en la calle). */
   const fueraDeLaManzana = ([x, y]) => {
