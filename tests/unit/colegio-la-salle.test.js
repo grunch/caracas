@@ -80,3 +80,20 @@ describe('el Colegio La Salle de Tienda Honda se marca, pero no se modela (#358)
     expect(ficha.dudas).toMatch(/costura/)
   })
 })
+
+describe('la nota del cartel no rompe los selectores de los E2E (#358)', () => {
+  // El cartel de una marca es <b>nombre</b><i>nota</i> dentro de un .tag (src/marcas-capa.js), así que la
+  // nota entra en los locators por texto. Varios E2E buscan `.tag` con hasText: si una nota repite el nombre
+  // de otra marca, el locator deja de ser único y el test revienta por «strict mode violation».
+  const NOMBRES_BUSCADOS_EN_E2E = ['Capitolio', 'Plaza Bolívar', 'Plaza Mayor', 'Casa de los Bolívar',
+    'Convento de San Jacinto', 'Convento de La Merced', 'Arco de la Federación', 'Cuartel Veterano',
+    'Cementerio General del Sur', 'Hotel Majestic', 'Iglesia y plaza de San Pablo', 'Quebrada Catuche']
+
+  test('la nota del colegio no nombra a ninguna otra marca que los E2E localicen por texto', () => {
+    const { nota, nombre } = marca()
+    for (const buscado of NOMBRES_BUSCADOS_EN_E2E) {
+      if (nombre.includes(buscado)) continue
+      expect(`${nombre} ${nota}`, `la nota nombra «${buscado}»`).not.toContain(buscado)
+    }
+  })
+})
