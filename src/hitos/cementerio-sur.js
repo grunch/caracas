@@ -7,11 +7,12 @@ const COLOR={tierra:0x829568,camino:0xc7b99a,piedra:0xc3bba8,claro:0xf6ead2,hoja
 // Medidas de las piezas tipológicas y los 2 m libres al borde de la franja de 1946. El margen se mide desde la
 // HUELLA de cada pieza y no desde su centro (CodeRabbit en #403): el radio circunscrito de la sepultura con su placa
 // y el de la copa del árbol, que es lo que más sobresale del tronco.
-const MARGEN_BORDE=2,SEP_ANCHO=1.35,SEP_ALTO=.22,SEP_FONDO=2.4,PLACA_ANCHO=1.45,PLACA_ALTO=.65,PLACA_RETIRO=1.1,RADIO_COPA=1.25
+const MARGEN_BORDE=2,SEP_ANCHO=1.35,SEP_FONDO=2.4,PLACA_ANCHO=1.45,PLACA_ALTO=.65,PLACA_RETIRO=1.1,RADIO_COPA=1.25
 const RADIO_SEPULTURA=Math.max(Math.hypot(SEP_ANCHO/2,SEP_FONDO/2),Math.hypot(PLACA_ANCHO/2,PLACA_RETIRO))
 function local(p){return [(p[0]-7100)/2,(p[1]-12500)/2]}
 function emitir(p,g,color){p.sobreTerreno().geo(g,{color})}
-function caja(p,w,h,d,x,y,z,color){emitir(p,new PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z),color)}
+// la losa de una sepultura: un plano horizontal de w × d a la altura y (la pieza no tiene alzado)
+function losa(p,w,d,x,y,z,color){emitir(p,new PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z),color)}
 function placaVertical(p,w,h,x,y,z,color){emitir(p,new PlaneGeometry(w,h).translate(x,y,z),color)}
 function suelo(p,contorno){
  const s=new Shape(),pts=contorno.map(([x,z])=>local([x,z]));s.moveTo(pts[0][0],-pts[0][1]);
@@ -61,7 +62,7 @@ export function cementerioSur(p,{fase='ampliado'}={}){
   const q=[x+(iz%2)*paso*.45,z];if(!dentro(q,poly)||!lejosDelBorde(q,RADIO_SEPULTURA))continue;
   const cerca=vias.some(v=>distancia(q,v.tramo[0],v.tramo[1])<(v.ancho/2+1.8));
   if(cerca||(ix*7+iz*11)%13===0)continue;
-  caja(p,SEP_ANCHO,SEP_ALTO,SEP_FONDO,q[0],.25,q[1],COLOR.piedra);tumba++;
+  losa(p,SEP_ANCHO,SEP_FONDO,q[0],.25,q[1],COLOR.piedra);tumba++;
   if((ix*5+iz*3)%17===0)placaVertical(p,PLACA_ANCHO,PLACA_ALTO,q[0],.65,q[1]-PLACA_RETIRO,COLOR.claro);
  }
  const pasoArbol=extendido?47:28;
