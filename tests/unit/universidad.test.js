@@ -21,6 +21,42 @@ const enMarco = ([x, y]) => {
   const [dx, dy] = [x - universidad.x, y - universidad.y]
   return [(dx * UX + dy * UY) * METRO, (-dx * UY + dy * UX) * METRO]
 }
+/** El área con signo de un polígono (fórmula del agrimensor); en sentido antihorario sale positiva. */
+const areaDe = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1] } return s / 2 }
+const antihorario = (p) => (areaDe(p) < 0 ? [...p].reverse() : p)
+/**
+ * El área (m²) del solape de dos polígonos convexos, recortando uno contra el otro (Sutherland–Hodgman).
+ * Dos rectángulos pueden solaparse sin que un vértice de uno caiga dentro del otro (una cruz), así que
+ * comprobar vértices no alcanza: hay que medir el área.
+ */
+const solape = (sujeto, recorteCrudo) => {
+  const recorte = antihorario(recorteCrudo)
+  let salida = antihorario(sujeto)
+  for (let i = 0; i < recorte.length && salida.length; i++) {
+    const [a, b] = [recorte[i], recorte[(i + 1) % recorte.length]]
+    const lado = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    const corte = (p, q) => { const t = lado(p) / (lado(p) - lado(q)); return [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])] }
+    const entrada = salida
+    salida = []
+    for (let j = 0; j < entrada.length; j++) {
+      const [p, q] = [entrada[j], entrada[(j + 1) % entrada.length]]
+      if (lado(q) >= 0) { if (lado(p) < 0) salida.push(corte(p, q)); salida.push(q) } else if (lado(p) >= 0) salida.push(corte(p, q))
+    }
+  }
+  return salida.length < 3 ? 0 : Math.abs(areaDe(salida))
+}
+/** La distancia de un punto a un segmento, para medir la holgura entre dos plantas que no se tocan. */
+const aSegmento = (p, a, b) => {
+  const [vx, vy] = [b[0] - a[0], b[1] - a[1]]
+  const l2 = vx * vx + vy * vy
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)) : 0
+  return Math.hypot(p[0] - (a[0] + t * vx), p[1] - (a[1] + t * vy))
+}
+const holgura = (p, q) => {
+  let d = Infinity
+  for (const [A, B] of [[p, q], [q, p]]) for (const v of A) for (let i = 0; i < B.length; i++) d = Math.min(d, aSegmento(v, B[i], B[(i + 1) % B.length]))
+  return d
+}
 const cajaDe = (poligonos) => {
   const puntos = poligonos.flat().map(enMarco)
   const [as, bs] = [puntos.map(([a]) => a), puntos.map(([, b]) => b)]
@@ -88,9 +124,26 @@ describe('la Universidad desde 1889, con su fondo completo y sus patios (#254)',
     const [nave] = iglesia.planta
     const muroOeste = Math.min(...nave.map((p) => enMarco(p)[0]))
     expect(muroOeste - cajaDe(plantasEn(3)).a1).toBeGreaterThanOrEqual(0)
-    for (const poligono of plantasEn(6)) {
-      for (const p of poligono) for (const parte of iglesia.planta) expect(puntoEnPoligono(p, parte)).toBe(false)
+  })
+
+  test('no pisa la iglesia en ninguna época: el solape de las plantas es cero, con 0,14 m de holgura', () => {
+    // por área, no por vértices: dos rectángulos pueden cruzarse sin que un vértice caiga dentro del otro
+    for (const epoca of [3, 4, 5, 6]) {
+      let area = 0
+      let aire = Infinity
+      for (const poligono of plantasEn(epoca)) {
+        for (const parte of iglesia.planta) {
+          const [A, B] = [poligono.map(enMarco), parte.map(enMarco)]
+          area += solape(A, B)
+          aire = Math.min(aire, holgura(A, B))
+        }
+      }
+      expect(area, `solape con la iglesia en la época ${epoca}`).toBeCloseTo(0, 6)
+      expect(aire, `holgura hasta la iglesia en la época ${epoca}`).toBeGreaterThan(0.1)
     }
+    // y el método distingue de verdad: la planta de la iglesia solapa consigo misma toda su área
+    const [nave] = iglesia.planta.map((p) => p.map(enMarco))
+    expect(solape(nave, nave)).toBeGreaterThan(100)
   })
 
   test('los tres patios del claustro del convento siguen abiertos de 1889 a 1946, en el mismo lugar', () => {
@@ -118,13 +171,22 @@ describe('la Universidad desde 1889, con su fondo completo y sus patios (#254)',
     for (const epoca of [5, 6]) expect(choca(epoca, medioColumna, enLaCrujiaDelFondo), `época ${epoca}`).toBe(true)
   })
 
-  test('la torre del observatorio: hexagonal, sobre el Museo, al extremo oeste, más alta que la fachada', () => {
+  test('la torre del observatorio: hexagonal, sobre el Museo, al extremo oeste, 16 m: asoma sobre el frente que la rodea pero no pasa del gablete central', () => {
     const torre = h.partes.find((p) => p.tipo === 'tronco')
     expect(torre.lados).toBe(6)
     expect(torre.a).toBeLessThan(-45)
-    expect(torre.alto).toBeGreaterThan(9)
-    const zona = verticesEn(datos, h.id, 3).filter((v) => Math.abs(v.a - torre.a) < 5 && Math.abs(v.b - torre.b) < 5)
+    expect(torre.alto).toBeCloseTo(16, 1)
+    const vertices = verticesEn(datos, h.id, 3)
+    const zona = vertices.filter((v) => Math.abs(v.a - torre.a) < 5 && Math.abs(v.b - torre.b) < 5)
     expect(cima(zona)).toBeCloseTo(torre.alto, 1)
+    // el frente a su lado (el ala del Museo) mide 12 m: la torre asoma 4 m sobre él
+    const alLado = vertices.filter((v) => v.b < 10 && v.a < -45 && Math.abs(v.a - torre.a) >= 5)
+    expect(cima(alLado)).toBeCloseTo(12, 1)
+    expect(cima(zona)).toBeGreaterThan(cima(alLado))
+    // pero el gablete central con su aguja (parte frenteNeogotico) llega a 20,2 m, más alto que la torre
+    const centro = vertices.filter((v) => v.b < 10 && Math.abs(v.a + 4) < 12)
+    expect(cima(centro)).toBeCloseTo(20.2, 1)
+    expect(cima(centro)).toBeGreaterThan(cima(zona))
   })
 
   test('la marca sigue siendo la misma y la ficha de 1889 ya no describe un bloque sin patios', () => {

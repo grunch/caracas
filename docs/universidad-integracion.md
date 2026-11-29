@@ -46,9 +46,25 @@ publicados (`/disco/dev/caracas-datos-sur`, solo lectura):
 
 El recinto queda entero dentro de `U1772-0202` (100 %): **no pisa ninguna otra manzana**. Con el fondo
 completo el conjunto pasa del 40,2 % de ocupación (el bloque viejo) al 75,0 %, y la regla R13
-(`specs/13-reglas-de-construccion.md`) retira la manzana entera de 1889 a 1946 al regenerar los datos: se van
-sus casas genéricas y sus árboles, que es justo lo que los planos piden (la cuadra entera es la Universidad,
-la Academia y la iglesia). En 1772 y 1843 nada cambia.
+(`specs/13-reglas-de-construccion.md`) retira la manzana entera de 1889 a 1946 al regenerar los datos. En 1772
+y 1843 nada cambia.
+
+### Qué queda vacío al retirar la manzana
+
+Retirar `U1772-0202` quita **toda** la manzana, pero los dos recintos cubren el 75,0 % de ella: **quedan
+4.191 m² sin cubrir**. Eso no es «justo lo que piden los planos»: es el precio de aplicar R13 a una cuadra que
+el tejido de 1772 dibuja más grande que lo edificado desde 1889. En concreto:
+
+- **Al este y al sur de la iglesia**, donde el DCN de 1936 sí raya edificado y hoy lo cubren tres casas
+  genéricas, quedan **unos 900 m² vacíos** (medida de la revisión independiente del PR; yo verifiqué el total
+  de 4.191 m², no este reparto). Es lo único que se pierde de lo que un plano dibuja.
+- **La franja entre `b` = 97 y `b` = 105**, 864 m² (108 × 8 m): está dentro de la reserva y vacía a propósito,
+  porque la columna de claustros del levantamiento llega a 97 m y el borde de la cuadra, a 105.
+- **Los cinco patios** (los tres del claustro, el del noroeste y, hasta 1936, el del suroeste) **pierden el
+  suelo verde de manzana** al regenerar: hoy se ven con él porque la manzana sigue ahí.
+
+Lo demás que se va —las casas genéricas y los árboles de dentro de la cuadra— sí es lo que los planos piden:
+de 1889 a 1946 esa cuadra es la Universidad, la Academia y la iglesia.
 
 **Este PR no regenera ni publica datos.** Con los datos publicados, la reserva nueva esconde desde 1889 las
 casas genéricas que quedaban dentro de la cuadra (las que #323 dejó anotadas como «vuelven en 1889»); el suelo
