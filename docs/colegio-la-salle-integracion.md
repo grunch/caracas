@@ -95,9 +95,9 @@ marca y una ficha), que viajan en el JS de entrada.
 Eso sí, **el texto pesa**. Cuando se abrió este PR, `main` ya venía fallando
 `tools/rendimiento/presupuesto-build.mjs` —362,4 kB al abrir con el tope en 362— porque el Teatro Ayacucho
 (#374), de esta misma tanda, dio el rendimiento por «no aplica» mirando solo la geometría. Medido ahora sobre
-`main` `bfc9c2cd`, que mide **365,7 / 210,1 kB**: con el colegio, **367,0 / 210,1 kB**, así que el tope de JS
-al abrir sube de **366 a 370** (lo medido más 2 kB, redondeado hacia arriba y con algo de margen, porque cada
-PR de marcas y fichas lo viene rozando); el de workers, 213, no se toca.
+`main` `4a290311`: con el colegio, **369,3 / 211,3 kB**, dentro del tope de **370** (que esta rama subió desde
+366 y que pide también #411). Cada PR de marcas y fichas lo viene rozando: hay que medirlo siempre, aunque no
+se agregue geometría.
 
 ## Qué haría falta para modelarlo
 

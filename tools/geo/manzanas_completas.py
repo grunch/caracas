@@ -13,6 +13,7 @@ from shapely.strtree import STRtree
 from shapely.geometry.polygon import orient
 from union_robusta import unir
 from hitos_manzanas import hitos_de_epoca, OCUPA_BUENA_PARTE, ROCE_M2
+from plazas_manzanas import abrir_plazas
 
 
 def partes(g):
@@ -65,7 +66,7 @@ def solares_de_hitos(hitos, ocupados, parcelas, raiz, metro):
     return salida
 
 
-def completar(datos, seleccion, hitos, metro):
+def completar(datos, seleccion, hitos, metro, plazuelas=()):
     vertices = datos['vertices']
     vivos = [i for i, (n, f) in enumerate(datos['vida']) if n <= 1 and (not f or f > 1)]
     huellas = []
@@ -138,7 +139,18 @@ def completar(datos, seleccion, hitos, metro):
                            **({'solaresDeHitos': suyos} if suyos else {}),
                            'areaM2': p.area*metro*metro})
                 ocupados = unary_union([ocupados,p])
-    return {'manzanas': ms, 'originales1772': vivos, 'procedencia': 'referencia cuando existe; contorno de las huellas actuales en el resto'}
+    # Las plazuelas del registro abren las manzanas al nacer (specs/13, R7; mecanismo 2 de #245), sean de la referencia o
+    # envolventes. El recinto de un hito en pie no es plaza, y la plaza que ya tiene modelo (un hito de suelo abierto,
+    # `transitable`) no abre nada.
+    en_pie = [h for h in hitos if h.get('nace', 0) <= 1 and (not h.get('muere') or h['muere'] > 1)]
+    modeladas = [p for h in en_pie if h.get('transitable') for p in h.get('planta', [])]
+    recintos = [p for h in en_pie if not h.get('transitable') for p in (h.get('suprime') or h.get('planta', []))]
+    apertura = abrir_plazas(ms, plazuelas, metro, modeladas, recintos)
+    cambiadas = {m['id']: m for m in apertura['manzanas'] if 'recortadaDe' not in m}
+    ms = [cambiadas.get(m['id'], m) for m in ms if not cambiadas.get(m['id'], {}).get('retiradaPorRecorte')]
+    ms += [m for m in apertura['manzanas'] if 'recortadaDe' in m]
+    return {'manzanas': ms, 'originales1772': vivos, 'plazuelasAbiertas': apertura['aperturas'],
+            'procedencia': 'referencia cuando existe; contorno de las huellas actuales en el resto'}
 
 
 def abrir_corral(m):
@@ -278,7 +290,11 @@ if __name__ == '__main__':
     entrada = json.load(sys.stdin)
     if sys.argv[1] == 'completar':
         datos = json.loads(Path(sys.argv[2]).read_text())
-        resultado = completar(datos, entrada['seleccion'], entrada['hitos'], entrada['metro'])
+        plazuelas = entrada.get('plazuelas')
+        if plazuelas is None:
+            from plazuelas import plazuelas_en_1936
+            plazuelas = [{'id': p['id'], 'poligono': anillo(p['poligono'])} for p in plazuelas_en_1936()]
+        resultado = completar(datos, entrada['seleccion'], entrada['hitos'], entrada['metro'], plazuelas)
     else:
         resultado = recortar_y_arbolar(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'], indexar_hitos=entrada.get('indexarHitos',False))
     json.dump(resultado, sys.stdout, separators=(',', ':'))

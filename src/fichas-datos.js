@@ -403,6 +403,15 @@ export const FICHAS = Object.freeze({
     ],
     dudas: 'El plano de 1889 permite localizar el proyecto, no determinar el avance exacto de sus obras: el modelo de ese año levanta los muros de la planta que el plano dibuja, sin cubierta, como convención de obra. No consta en qué año se cambió la cubierta de cada pabellón: que en 1936 ya fueran planas es una interpretación. Una cita de segunda mano, no localizada (un «reporte médico de 1953»), fecha en 1939 tres pabellones nuevos (Carlos J. Bello, Ángel Larralde y de lactantes); ni la fecha ni los nombres están verificados, y no hay planta que los ubique: no se modelan.',
   },
+  'instituto-anatomico': {
+    textos: [
+      [4, 'El general Juan Vicente Gómez decretó la construcción del Instituto Anatómico el 19 de diciembre de 1910; las obras corrieron del 27 de diciembre de 1910 a junio de 1911, con proyecto del ingeniero Ricardo Razetti y construcción de Carlos Martínez, supervisadas por Luis Razetti, y se inauguró el 25 de junio de 1911: la escuela de medicina junto al Hospital Vargas, con su anfiteatro (lawebdelasalud.com). El plano de Razetti de 1911 lo lista como n.º 17 y lo pinta solo como mancha roja esquemática entre las esquinas de Pirineos y San Lorenzo: lo que ves es la planta del plano de 1936 llevada hacia atrás, levantada como envolvente de techo plano a altura estimada.'],
+      [5, 'El plano DCN de 1936 lo rotula «Escuela de Medicina» y raya sus alas alrededor de los patios: de ahí sale la planta. Desde 1912, con la universidad clausurada, el edificio fue sede de una escuela privada de medicina y luego de la escuela médica oficial de San Lorenzo (lawebdelasalud.com).'],
+      [6, 'La copia consultada del plano de 1946 dibuja un edificio destacado en el mismo solar, sin dejar leer su contorno: sigue la planta de 1936. El edificio quedó en pie hasta 1960, cuando fue demolido para dar paso a la Escuela de Medicina José María Vargas; su reemplazo en la Ciudad Universitaria se terminó en 1949 y abrió tres años después.'],
+    ],
+    hoy: 'la Escuela de Medicina José María Vargas de la UCV, levantada tras la demolición de 1960.',
+    dudas: 'Ninguna altura está medida ni publicada: la envolvente de 7 m con techo plano es decisión del modelador. La planta de 1936 se lleva hacia atrás a 1911 sin prueba de que el edificio no cambió, y su rayado se lee entre las letras del rótulo (las alas interiores van con ±2 m). Existe una foto de 1911 («Instituto Anatómico, esquina de San Lorenzo», lawebdelasalud.com), sin licencia ni autor identificados: no se usa para fachada ni alturas.',
+  },
 
   // --- el oeste ---
   miraflores: {

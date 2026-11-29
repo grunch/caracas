@@ -257,9 +257,12 @@ test('ejecutar detiene el comando y falla si la sesión caduca mientras corre', 
     }, 200)
     const codigo = await new Promise((ok) => hijo.on('exit', ok))
     assert.notEqual(codigo, 0)
-    assert.ok(Date.now() - inicio < 5000, 'no esperó a que el comando terminara solo')
+    // El comando dura 10 s: si cortó antes, fue el latido caducado y no su final.
+    // El margen es ancho a propósito, porque arrancar dos procesos de Node en una
+    // máquina cargada (el CI) tarda lo suyo y eso no es lo que este test mide.
+    assert.ok(Date.now() - inicio < 8000, 'no esperó a que el comando terminara solo')
   } finally { rmSync(raiz, {recursive: true, force: true}) }
-})
+}, 30_000)
 
 async function enHilos(raiz, ids, recurso) {
   const modulo = new URL('../../tools/agentes-lib.mjs', import.meta.url).href

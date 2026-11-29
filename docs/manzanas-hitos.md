@@ -254,3 +254,12 @@ No se pudo medir:
   solo huellas, continuidad y conteos.
 - Los triángulos de cubierta de 1843 en adelante: no hay puerta.
 - Tiempo por cuadro, y los modos a pie, en avión y manejando: no se corrieron. Falta la revisión de una persona.
+
+## Las plazas abren las manzanas (mecanismo 2 de #245)
+
+Con [`plazas-manzanas.md`](plazas-manzanas.md) (R7) las plazuelas del registro de 1772 y la plazuela de San Pablo de
+1843 dejan de ser suelo de manzana. La tabla (`manzanas-hitos.json`, regenerada con la corrida en seco de esa rama
+sobre `main` `5072bca1`) no cambia en nada que R13 decida: las mismas 1, 1, 3, 11, 31 y 53 manzanas retiradas y las
+mismas 14, 15, 19, 31, 54 y 80 filas, cada una con su clase; solo se mueven las áreas de las manzanas abiertas
+(Altagracia sigue «chico, dentro de `U1772-0067`»: el recinto de un hito en pie no es plaza). Lo demás que el JSON
+cambia respecto del que estaba en el repo es de `main` (los hitos de #399 a #402), no de ese mecanismo.
