@@ -80,7 +80,7 @@ inferencia nuestra.
 | 1911 | Leyenda n.º 23, «Museo Boliviano.—Av. O.—Torres á Principal»; la mancha roja no lo separa de Correos | Plano de Razetti de 1911 | alta para el nombre y el tramo | marca y ficha, **sin volumen** |
 | 1933–1935 | El proyecto del frente norte proponía «eliminar el edificio de Chataing»; solo se construyó el cuerpo de Principal | FAC (2024) | alta | explica el rótulo de 1936 |
 | marzo 1936 | El DCN solo raya el palacio y cubre el resto con su rótulo | Plano DCN de 1936 | alta (que no se ve) | marca y ficha, sin volumen |
-| 1936 | El museo se muda; **qué uso tuvo el edificio después no se pudo verificar** | — | **sin fuente** | la duda, en la ficha |
+| 1936 | El issue habla de una mudanza del museo ese año; **ninguna fuente leída la documenta**, ni el hecho ni la fecha, y qué uso tuvo el edificio después tampoco se pudo verificar | — | **sin fuente** | la duda, en la ficha y en la marca |
 | 1946 | Un único polígono rayado que junta el palacio con lo contiguo | Plano DCN de 1946 (0,64 m/px) | alta (que no separa) | marca y ficha, sin volumen |
 | sin fecha | «sede de la Prefectura de Caracas dependiente de la Gobernación del Distrito Federal»; en 1981 seguía siéndolo | FAC (2024) | media, **sin año** | el texto de 1946 y el «hoy» |
 | 2016 | «Este centenario edificio aún se conserva.» | FAC (2016) | media | el «hoy» |
@@ -92,9 +92,11 @@ inferencia nuestra.
 2. **Nace en 1911**, la época en que el plano de Razetti lo rotula con su nombre. Con la cronología de 2024
    el edificio existiría desde 1899 y podría marcarse en 1911 igual; con la de 2013, desde 1910. En las dos
    lecturas, **en 1889 no hay nada que marcar** y en 1911 sí.
-3. **El nombre no cambia** en 1936 ni en 1946: el museo se mudó ese año, pero **el uso posterior no se pudo
-   verificar** (solo consta, sin fecha, que más tarde fue Prefectura). Antes que inventar un rótulo, se deja
-   «Museo Boliviano» y la duda va en el texto visible de la ficha y en la marca.
+3. **El nombre no cambia** en 1936 ni en 1946. El issue de esta tarea habla de una mudanza del museo en
+   1936, pero **ninguna fuente leída la documenta**: ni el hecho ni la fecha se dan por ciertos, y el uso
+   posterior tampoco se pudo verificar (solo consta, sin fecha, que más tarde fue Prefectura). Antes que
+   inventar un rótulo nuevo o una mudanza sin fuente, se deja «Museo Boliviano» y la duda va en el texto
+   visible de la ficha y en la marca.
 4. **El punto de la marca** es el segmento del frente inmediatamente al este de la planta del palacio de
    #260, metido 12 m en la manzana. Error declarado: ±20 m a lo largo del frente. Un test comprueba que no
    cae dentro de la planta ni de la reserva de #260.
@@ -104,7 +106,7 @@ inferencia nuestra.
 
 1. **Origen del edificio: 1899 o 1910.** Las tres notas son del mismo sitio y firmas distintas (ACA y HVH), y
    ninguna cita documento. Coinciden en Chataing y en el museo de 1911. Las dos versiones van en la ficha.
-2. **Uso después de 1936**: sin fuente. Que pasara a Prefectura consta sin año.
+2. **La mudanza de 1936 y el uso posterior**: sin fuente. La mudanza la menciona el issue, no un documento leído; que el edificio pasara a Prefectura consta sin año.
 3. **Destino original**: Museo de Historia Natural (2024) o Biblioteca Nacional (2013 y 2016).
 
 ## R13 y R9: las reglas de construcción
