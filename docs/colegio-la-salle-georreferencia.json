@@ -1,0 +1,75 @@
+{
+  "que_es": "Lo que se pudo georreferenciar del Colegio La Salle de Tienda Honda (#358) y lo que no. NO se instala huella: el plano base dibuja en la cuadra una figura que encaja con la descripción, pero no la rotula, así que la identificación es una CANDIDATA, no un hecho. Aquí quedan los números para que otro PR la confirme o la descarte.",
+  "sistema": "píxeles del mosaico base de 1936 (0,5 m por píxel); mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "direccion_publicada": "«Se concluye la construcción del Colegio La Salle de Tienda Honda, ubicado en la Av. Oeste 5,» «entre las esquinas Tienda Honda y Santa Bárbara, Nº 11, de la Parroquia Altagracia, Caracas,» «en un terreno de tres parcelas integradas, a orillas del río Catuche,» (Fundación Arquitectura y Ciudad, 10-5-2022). La misma página escribe «Quebrada Honda» por Tienda Honda al contar el traslado de 1924: tiene erratas",
+  "esquinas_del_tramo": {
+    "santa_barbara_px": [
+      9505,
+      6019
+    ],
+    "santa_barbara_fuente": "tools/geo/esquinas/1936-esquinas.json, rótulo del plano DCN 1936, verificada",
+    "tienda_honda_px": [
+      9244.3,
+      5976
+    ],
+    "tienda_honda_fuente": "tools/geo/esquinas/1936-esquinas.json: cruce detectado pero SIN NOMBRE y sin verificar, porque su rótulo cae justo en la costura entre las dos hojas del plano DCN (columna 9240, fuentes/derivados/1936/costura.json). En el mosaico se leen solo las dos terminaciones del rótulo rojo, «…nda» sobre «…nda», compatibles con «Tienda Honda». Que ese cruce sea Tienda Honda es una LECTURA, no un rótulo completo",
+    "largo_del_tramo_m": 132.1,
+    "rumbo": "la calle corre de oeste a este; el versor del eje es (0,9867 · 0,1627) y el norte, (0,1627 · −0,9867)",
+    "nombre_de_la_calle_en_el_plano": "el plano DCN de 1936 letrea la calle a lo largo: se leen «E S T E» y, más al este, «C I N C O». Las letras anteriores caen en la costura, así que no se distingue si dice «Este cinco» u «Oeste cinco»; la FAC dice «Av. Oeste 5». No se resuelve aquí: las dos esquinas y la quebrada fijan el lugar igual"
+  },
+  "frente_norte": {
+    "que_es": "la línea de fachada de la acera norte de la calle: el eje metido media calzada (5,52 m, la misma media banda con que el hito del Capitolio arma su manzana)",
+    "extremo_oeste_px": [
+      9246.1,
+      5965.1
+    ],
+    "extremo_este_px": [
+      9506.8,
+      6008.1
+    ],
+    "medio_px": [
+      9376.4,
+      5986.6
+    ]
+  },
+  "marca_px": [
+    9380,
+    5963
+  ],
+  "marca_como_se_eligio": "el medio del frente norte, metido 12 m en la manzana para que el rótulo caiga sobre el solar y no sobre la calzada. Error a lo largo del frente: hasta ±65 m, porque la dirección da la cuadra y no la parcela",
+  "figura_candidata": {
+    "que_es": "la ÚNICA figura con contorno propio que el plano DCN de 1936 dibuja dentro de esa cuadra: un cuerpo alargado paralelo a la calle con un brazo que baja, en L o U abierta hacia el norte, con una franja de patio por dentro",
+    "recuadro_px": [
+      9339,
+      5908,
+      9440,
+      5984
+    ],
+    "tamano_aproximado_m": "unos 50 × 38 m de recuadro; el cuerpo largo mide unos 38 × 10 m",
+    "clases_de_la_segmentacion": "EDIFICADO con una franja PATIO por dentro (fuentes/derivados/1936/segmentacion/mosaico/clases-costura.png, clases 3 y 2 de tools/geo/segmentar_clases.py)",
+    "por_que_encaja": "Cuatro cosas coinciden sin haberse usado una a la otra: (1) la dirección publicada pone el colegio en esta cuadra, en la Parroquia Altagracia y «a orillas del río Catuche» (la marca catuche del repo está a 530 m, en 9080 · 5470); (2) es la ÚNICA figura con contorno propio dentro de la cuadra; (3) la FAC describe «la planta de colegio en U dejando la abertura hacia el paisaje verde y la ciudad en donde se destaca el Panteón Nacional», y esta figura abre al NORTE, sobre el terreno libre con árboles que el plano dibuja en el resto de la cuadra, con el Panteón Nacional (hito del repo, en 9395 · 5305) a 329 m justo al norte; (4) el punto que sale solo de la dirección —el medio del frente norte, metido 12 m— cae dentro de la figura sin haberla usado para calcularlo",
+    "por_que_NO_se_modela": "el plano no la rotula. Que esa figura sea el colegio es una inferencia de ubicación y de forma, no un dato: ninguna fuente leída lo dice, y la propia página que da la dirección tiene erratas. Tampoco hay ninguna altura publicada. Por eso entra como marca y ficha, y la figura queda aquí medida, lista para que otro PR la confirme o la descarte",
+    "tolerancia": "el recuadro está leído a ojo sobre el mosaico a 8 aumentos: ±3 m en cada lado. No es mensura"
+  },
+  "terreno_libre_al_norte": {
+    "recuadro_px": [
+      9313,
+      5760,
+      9480,
+      5967
+    ],
+    "clases": "CERRO (terreno libre sin edificar) con manchas VERDE de arbolado, dibujadas con símbolos de árbol",
+    "lectura": "el «paisaje» al que, según la FAC, abre la U del colegio; del lado de la quebrada Catuche (la marca catuche del repo está en 9080 · 5470)"
+  },
+  "otros_planos": {
+    "1946_dcn": "el derivado llega a 4 m por píxel (2325 × 1850 para el marco de 18.600 × 14.800): no se lee una parcela; el colegio sigue en pie, pero el plano no lo prueba por sí solo",
+    "1911_y_anteriores": "el edificio se concluyó en 1926: los planos de 1772, 1843, 1889, 1897, 1906 y 1911 son anteriores",
+    "1935_sosa": "la leyenda del plano de Sosa trae «Colegio La Salle» (12-G) según el issue #358, pero es una vista pictórica de fecha insegura (su ficha: tipo «vista», muestra_interior_manzanas «no», dominio público dudoso) y la cautela del índice #397 avisa de que no prueba por sí sola qué existía en marzo de 1936: no se usa para ubicar ni para medir",
+    "osm": "el volcado de OpenStreetMap del repo (fuentes/datos/osm-hoy) trae solo calles, vías férreas y agua; no trae edificios"
+  },
+  "que_haria_falta_para_modelarlo": [
+    "alturas: ninguna fuente leída publica una medida en metros, ni el número de pisos, ni los materiales; sin eso el alzado sería invención entera",
+    "una vista de época con licencia: la FAC publica una imagen «de 1947, publicada en conmemoración de los 50 años de existencia del Colegio en Tienda Honda» (que muestra la U y el patio interno) y una «Imagen reciente de las instalaciones (…) en 2020», «Foto base Luis Solis»; ninguna declara licencia y la de 1947 no declara procedencia",
+    "confirmar el contorno con un plano de parcelas o una guía con el Nº 11 de la calle: la figura candidata es una lectura, no un rótulo"
+  ]
+}
