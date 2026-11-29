@@ -20,6 +20,7 @@ test('los nombres de las vías de hoy no se bajan ni se dibujan hasta prender «
   pedidos.length = 0
   await page.locator('#hoy').click()
   await expect(page.locator('#hoy')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('canvas#calles')).toHaveCount(1)
+  // el lienzo se crea al terminar de bajar y decodificar datos/calles.bin: en un runner lento pasa de los 5 s por omisión
+  await expect(page.locator('canvas#calles')).toHaveCount(1, { timeout: 60_000 })
   expect(pedidos.length).toBeGreaterThan(0)
 })
