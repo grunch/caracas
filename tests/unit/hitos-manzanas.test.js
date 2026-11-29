@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import {readFileSync} from 'node:fs'
-import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar,aplicarAjustes,resumenDeSolares,solaresQueActuan} from '../../tools/hitos-manzanas-lib.mjs'
+import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar,aplicarAjustes,resumenDeSolares,solaresQueActuan,sueloOcupadoParaAmpliar,zonasDeArboladoEpoca} from '../../tools/hitos-manzanas-lib.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 import {arbolesParaManzanas} from '../../tools/manzanas-arboles-lib.mjs'
 
@@ -175,5 +175,38 @@ describe('el solar de un hito es de una sola manzana (specs/13, R13; #245)',()=>
    {hito:'hospital-vargas',manzana:null,sumadoM2:0,recortadas:[]}] // lejos de toda manzana: no actúa
   expect(solaresQueActuan(solares).map(s=>s.hito)).toEqual(['casa-natal','san-carlos'])
   expect(resumenDeSolares(solares)).toEqual({'casa-natal':{manzana:'V1',sumadoM2:120,recortadas:[]},'san-carlos':{manzana:null,sumadoM2:0,recortadas:['U1843-0051-A0']}})
+ })
+})
+
+describe('revisión de #404: lo que rodea al ajuste del solar',()=>{
+ const ajuste=(extra={})=>({manzanas:[],recortes:[],devueltos:[],solares:[],ocupados:[],...extra})
+ it('los recintos sin dueña NO cuentan como suelo ocupado al ampliar la ciudad: las manzanas nuevas se miden enteras con R13',()=>{
+  // Arrange: el Hospital Vargas no tiene dueña en 1936; si su recinto recortara lo que el plano levanta, R13 dejaría de retirar las manzanas de los pabellones
+  const heredadas={quedan:[manzana('A',0,0)],retiradas:[]}
+  const a=ajuste({solares:[{hito:'hospital-vargas',manzana:null,sumadoM2:0,recortadas:[]}],ocupados:[cuadro(300,0)]})
+  // Act
+  const ocupadas=sueloOcupadoParaAmpliar(heredadas,[],[],a)
+  // Assert
+  expect(ocupadas).toEqual(ocupadasParaAmpliar(heredadas))
+  expect(ocupadas.some(z=>z.id.startsWith('solar:'))).toBe(false)
+ })
+ it('las zonas de arbolado de una época conservan el contorno de la referencia (no el límite retirado 1 m) y suman las franjas vacías, las partes nuevas y las manzanas que crecieron',()=>{
+  // Arrange: la referencia tiene a B con su contorno entero; la heredada B tiene el límite retirado y sus árboles; C creció; D es una parte nueva
+  const base=[{id:'B',poligono:cuadro(0,0),limite:cuadro(0,0),huecos:[]},{id:'C',poligono:cuadro(200,0),limite:cuadro(200,0),huecos:[]}]
+  const completas=[{id:'B',limite:cuadro(2,2,96),huecos:[],arboles:[{x:50,y:50,r:2}]},{id:'C',limite:cuadro(200,0,120),huecos:[],arboles:[]},{id:'B-R1',recortadaDe:'B',limite:cuadro(400,0,20),huecos:[],arboles:[{x:410,y:10,r:1}]}]
+  const zonas=[{id:'B',hito:'x',poligono:cuadro(80,0,20),huecos:[]}]
+  const solares=[{hito:'y',manzana:'C',sumadoM2:1000,recortadas:[]}]
+  // Act
+  const z=zonasDeArboladoEpoca(base,completas,zonas,solares)
+  // Assert: B con el contorno de la referencia y sus árboles; C de la referencia (vacía) y C crecida (vacía); la parte y la franja, también
+  expect(z.map(q=>[q.id,q.limite??q.poligono,q.arboles.length])).toEqual([
+   ['B',cuadro(0,0),1],['C',cuadro(200,0),0],['B-R1',cuadro(400,0,20),1],['B',cuadro(80,0,20),0],['C',cuadro(200,0,120),0]])
+ })
+ it('las franjas que vuelven quedan registradas como devueltas, y la manzana recupera el contorno que trae el ajuste',()=>{
+  const ms=[manzana('B',200,0)]
+  const b={...ms[0],limite:cuadro(190,0,110),huecos:[],areaM2:3025,poligono:cuadro(190,0,110)}
+  const r=aplicarAjustes(ms,ajuste({manzanas:[b],devueltos:[{manzana:'B',hito:'circo',poligono:cuadro(190,0,10),areaM2:25,epoca:4}]}))
+  expect(r.manzanas[0].limite).toEqual(cuadro(190,0,110))
+  expect(r.devueltos).toEqual([{manzana:'B',hito:'circo',poligono:cuadro(190,0,10),areaM2:25,epoca:4}])
  })
 })

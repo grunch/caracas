@@ -84,7 +84,7 @@ export function resumenDeDevueltas(devueltas){
  * las franjas recortadas como zonas (las casas heredadas mueren ahí, como en una manzana retirada) y los recintos sin
  * dueña como suelo ocupado para ampliar la ciudad.
  */
-export function aplicarAjustes(manzanas,{manzanas:ajustadas,recortes,solares,ocupados}){
+export function aplicarAjustes(manzanas,{manzanas:ajustadas,recortes,devueltos=[],solares,ocupados}){
  const porId=new Map(manzanas.map(m=>[m.id,m]))
  for(const a of ajustadas)if(!porId.has(a.recortadaDe??a.id))throw new Error(`Solar de hitos: la manzana ${a.recortadaDe??a.id} no está en la época`)
  const cambio=new Map(ajustadas.filter(a=>!a.recortadaDe).map(a=>[a.id,a])),partes=new Map()
@@ -99,8 +99,29 @@ export function aplicarAjustes(manzanas,{manzanas:ajustadas,recortes,solares,ocu
   for(const p of partes.get(m.id)??[])salida.push({...m,...p,...(m.casas?{casas:m.casas}:{}),...conArboles(m,p)})
  }
  const sinDueña=solares.filter(s=>s.manzana===null).map(s=>s.hito)
- return {manzanas:salida,zonas:recortes.map(r=>({id:r.manzana,hito:r.hito,poligono:r.poligono,huecos:[]})),
+ return {manzanas:salida,zonas:recortes.map(r=>({id:r.manzana,hito:r.hito,poligono:r.poligono,huecos:[]})),devueltos,
   ocupados:ocupados.map((p,i)=>({id:`solar:${sinDueña[i]??i}`,poligono:p,huecos:[]}))}
+}
+
+/**
+ * Lo ocupado al ampliar la ciudad en una época: igual que `ocupadasParaAmpliar`. Los recintos sin dueña (`ajuste.ocupados`)
+ * NO entran: si recortaran lo que el plano levanta, las manzanas nuevas nacerían ya sin el solar del hito y R13 dejaría de
+ * retirarlas enteras (medido con el Hospital Vargas en 1936: 28 → 5 retiradas). Las nuevas se miden enteras con R13 y
+ * después pasan por el ajuste del solar.
+ */
+export const sueloOcupadoParaAmpliar=(heredadas,previas=[],devueltas=[],ajuste=null)=>ocupadasParaAmpliar(heredadas,previas,devueltas)
+
+/**
+ * Las zonas de arbolado de 1843 y 1889: las manzanas de la referencia de la época con su contorno entero (no el límite
+ * retirado 1 m: con él, los árboles del plano en la banda del retiro sobrevivían a la época) y los árboles que la época
+ * les dio; las partes nuevas que dejó un recorte; las franjas recortadas, vacías; y el contorno de las manzanas que
+ * ganaron solar, vacío (sus árboles ya van con la referencia).
+ */
+export function zonasDeArboladoEpoca(base,completas,zonas,solares){
+ const porId=new Map(completas.map(m=>[m.id,m])),idsBase=new Set(base.map(m=>m.id))
+ const crecidas=new Set(solares.filter(s=>s.sumadoM2>0).map(s=>s.manzana))
+ return [...base.map(m=>({...m,arboles:porId.get(m.id)?.arboles??[]})),...completas.filter(m=>!idsBase.has(m.id)),
+  ...zonasSinArboles(zonas),...completas.filter(m=>crecidas.has(m.id)).map(m=>({...m,arboles:[]}))]
 }
 
 /** Los solares que cambiaron algo: tienen dueña, le sumaron suelo o recortaron otra manzana. */

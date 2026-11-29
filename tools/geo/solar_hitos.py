@@ -6,10 +6,15 @@ en la época cuyo recinto no es asunto de R13 (ni ocupa buena parte de una manza
 - la manzana que tiene al menos la mitad del recinto es su **dueña**: se le suma lo que del recinto queda fuera de
   toda manzana (nunca el núcleo de calzada ni el suelo ya ocupado por una manzana retirada), y gana la reserva;
 - un solar que no pisa ninguna manzana pero está **encajado** en la muesca de una (la mitad o más de su perímetro da
-  a ella) también entra en esa manzana, si no pasa a ser buena parte de la cuadra;
+  a ella, a menos de CONTACTO_M) también entra en esa manzana, si no pasa a ser buena parte de la cuadra;
 - las **demás** manzanas pierden la franja que el recinto les pisa (`recortes`): sus casas mueren ahí en la época,
-  como en una manzana retirada. Una franja menor que FRANJA_MINIMA_M2 es ruido de calce y se deja;
-- sin dueña, el recinto queda como **suelo ocupado**: el plano de la época no levanta otra manzana encima.
+  como en una manzana retirada. Una franja menor que FRANJA_MINIMA_M2 es ruido de calce y se deja; un resto menor que
+  eso tras el recorte también se va, como recorte;
+- sin dueña, el recinto queda como **suelo ocupado** (registrado; el plano de la época no lo toma por manzana).
+
+Cuando el hito ya no está en pie, la franja que recortó **vuelve** a su manzana (`recortes_previos` → `devueltos`),
+sin casas ni árboles generados, como la manzana que R13 devuelve. Los hitos se tratan en orden de id y cada uno ve
+las manzanas como las dejó el anterior, pero no las partes nuevas que el anterior creó en el mismo paso.
 
 Lógica pura sobre JSON, sin efectos. La entrada no se modifica."""
 import json
@@ -19,11 +24,11 @@ from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
-from hitos_manzanas import hitos_de_epoca, poligono_de_manzana, clase, OCUPA_BUENA_PARTE, ROCE_M2
+from hitos_manzanas import hitos_de_epoca, poligono_de_manzana, clase, vivo, OCUPA_BUENA_PARTE, ROCE_M2
 
 FRANJA_MINIMA_M2 = 25   # como el solar mínimo que conserva retiro_manzanas.py: menos es ruido del calce
 ENCAJADO = .5           # fracción del perímetro del solar que da a la manzana para que esté en su muesca
-CONTACTO_M = 1          # a menos de esto, el solar toca la manzana
+CONTACTO_M = 1          # a menos de esto, el solar toca la manzana (y la junta se cierra al sumarlo)
 
 
 def _partes(g):
@@ -46,6 +51,10 @@ def _rectangulo(p):
     return puntos
 
 
+def _poligono(o):
+    return Polygon(o.get('limite', o['poligono']) if isinstance(o, dict) else o).buffer(0)
+
+
 def _con_contorno(m, p, m2):
     """La manzana con el contorno `p` (un polígono) en vez del suyo."""
     nuevo = {**m, 'limite': _anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'areaM2': p.area*m2}
@@ -61,20 +70,58 @@ def _fila(p, recinto, comun):
             'areaRecintoM2': recinto.area, 'areaManzanaM2': p.area}
 
 
-def ajustar_al_solar(manzanas, hitos, epoca, metro, calzada=(), ocupadas=()):
-    """{manzanas: las que cambian (y las partes nuevas, `recortadaDe`), recortes: [{manzana, hito, poligono, areaM2}],
-    solares: [{hito, manzana|None, sumadoM2, recortadas}], ocupados: [polígonos de los recintos sin dueña]}."""
+def id_libre(base, usados):
+    """`base-R<k>` con el primer k libre entre todos los ids en uso (una manzana ya partida que se vuelve a partir)."""
+    k = 1
+    while f'{base}-R{k}' in usados:
+        k += 1
+    return f'{base}-R{k}'
+
+
+def _sumar(manzana, fuera, metro):
+    """La manzana con `fuera` sumado, cerrando juntas de menos de CONTACTO_M; None si no quedan unidas."""
+    union = unary_union([manzana, fuera]).buffer(0)
+    if union.geom_type != 'Polygon':
+        holgura = CONTACTO_M/2/metro
+        union = union.buffer(holgura, join_style=2).buffer(-holgura, join_style=2)
+    pegadas = [p for p in _partes(union) if p.intersects(manzana)]
+    if not pegadas:
+        return None
+    nuevo = max(pegadas, key=lambda p: p.area)
+    return nuevo if nuevo.area > manzana.area+1e-9 else None
+
+
+def ajustar_al_solar(manzanas, hitos, epoca, metro, calzada=(), ocupadas=(), recortes_previos=()):
+    """{manzanas: las que cambian (y las partes nuevas, `recortadaDe`), recortes: [{manzana, hito, poligono, areaM2, epoca}]
+    (los de esta época y los previos cuyo hito sigue), devueltos: [los previos cuyo hito ya no está], solares: [{hito,
+    manzana|None, sumadoM2, recortadas}], ocupados: [polígonos de los recintos sin dueña]}."""
     m2 = metro*metro
+    por_id = {m['id']: i for i, m in enumerate(manzanas)}
     contornos = [poligono_de_manzana(m) for m in manzanas]
     cambiadas = {}              # índice → polígono actual
     partes_nuevas = {}          # índice → [polígonos sueltos tras un recorte]
-    recortes, solares, ocupados = [], [], []
-    vedado = unary_union([Polygon(c).buffer(0) for c in calzada]+[Polygon(o.get('limite', o['poligono']) if isinstance(o, dict) else o).buffer(0) for o in ocupadas]) if (calzada or ocupadas) else None
-    ocupado_por_retiradas = unary_union([Polygon(o.get('limite', o['poligono']) if isinstance(o, dict) else o).buffer(0) for o in ocupadas]) if ocupadas else None
+    recortes, devueltos, solares, ocupados = [], [], [], []
+    usados = set(por_id)
+    vedado = unary_union([Polygon(c).buffer(0) for c in calzada]+[_poligono(o) for o in ocupadas]) if (calzada or ocupadas) else None
+    ocupado_por_retiradas = unary_union([_poligono(o) for o in ocupadas]) if ocupadas else None
     indice = STRtree(contornos) if contornos else None
 
     def actual(i):
         return cambiadas.get(i, contornos[i])
+
+    # las franjas que recortó un hito que ya no está vuelven a su manzana, como suelo sin casas
+    for r in recortes_previos:
+        if any(h['id'] == r['hito'] and vivo(h, epoca) for h in hitos):
+            recortes.append(r)
+            continue
+        i = por_id.get(r['manzana'])
+        if i is None:
+            devueltos.append({**r, 'manzana': None})
+            continue
+        vuelto = _sumar(actual(i), Polygon(r['poligono']).buffer(0), metro)
+        if vuelto is not None:
+            cambiadas[i] = vuelto
+        devueltos.append(r)
 
     for h in sorted(hitos_de_epoca(hitos, epoca), key=lambda h: h['id']):
         recinto = h['recinto']
@@ -105,33 +152,36 @@ def ajustar_al_solar(manzanas, hitos, epoca, metro, calzada=(), ocupadas=()):
                     dueña = i
         sumado = 0
         if dueña is not None and not fuera.is_empty:
-            union = unary_union([actual(dueña), fuera]).buffer(0)
-            # solo lo que queda unido a la manzana; lo demás del recinto sigue fuera
-            pegadas = [p for p in _partes(union) if p.intersects(actual(dueña))]
-            nuevo = max(pegadas, key=lambda p: p.area)
-            sumado = nuevo.area-actual(dueña).area
-            cambiadas[dueña] = nuevo
+            nuevo = _sumar(actual(dueña), fuera, metro)
+            if nuevo is None and not cruces:
+                dueña = None  # encajado de nombre, pero sin unión posible: queda como suelo ocupado
+            elif nuevo is not None:
+                sumado = nuevo.area-actual(dueña).area
+                cambiadas[dueña] = nuevo
         recortadas = []
         for i, a in cruces:
             if i == dueña or a*m2 < FRANJA_MINIMA_M2:
                 continue
             franja = actual(i).intersection(recinto)
             resto = actual(i).difference(recinto).buffer(0)
-            trozos = sorted([p for p in _partes(resto) if p.area*m2 >= FRANJA_MINIMA_M2], key=lambda p: -p.area)
-            for f in _partes(franja):
-                recortes.append({'manzana': manzanas[i]['id'], 'hito': h['id'], 'poligono': _anillo(f), 'areaM2': f.area*m2})
-            cambiadas[i] = trozos[0] if trozos else Polygon()
-            partes_nuevas[i] = partes_nuevas.get(i, [])+trozos[1:]
+            trozos = sorted(_partes(resto), key=lambda p: -p.area)
+            quedan = [p for p in trozos if p.area*m2 >= FRANJA_MINIMA_M2]
+            # la franja, y los restos menores que el mínimo: también se van, con sus casas
+            for f in _partes(franja)+[p for p in trozos if p.area*m2 < FRANJA_MINIMA_M2]:
+                recortes.append({'manzana': manzanas[i]['id'], 'hito': h['id'], 'poligono': _anillo(f), 'areaM2': f.area*m2, 'epoca': epoca})
+            cambiadas[i] = quedan[0] if quedan else Polygon()
+            partes_nuevas[i] = partes_nuevas.get(i, [])+quedan[1:]
             recortadas.append(manzanas[i]['id'])
         solares.append({'hito': h['id'], 'manzana': manzanas[dueña]['id'] if dueña is not None else None,
                         'sumadoM2': sumado*m2, 'recortadas': recortadas})
         if dueña is None:
             ocupados.append(_anillo(recinto.convex_hull) if recinto.geom_type != 'Polygon' else _anillo(recinto))
-        if dueña is not None:
+        else:
             reservas = manzanas[dueña].get('reservas', [])
             if not any(r.get('id') == h['id'] for r in reservas):
                 nuevas = [{'id': h['id'], 'poligono': _anillo(p)} for p in _partes(recinto)]
                 manzanas = [*manzanas[:dueña], {**manzanas[dueña], 'reservas': [*reservas, *nuevas]}, *manzanas[dueña+1:]]
+                cambiadas.setdefault(dueña, contornos[dueña])  # la reserva viaja aunque el contorno no cambie
     salida = []
     for i in sorted(cambiadas):
         p = cambiadas[i]
@@ -139,14 +189,16 @@ def ajustar_al_solar(manzanas, hitos, epoca, metro, calzada=(), ocupadas=()):
             salida.append({**deepcopy(manzanas[i]), 'limite': [], 'huecos': [], 'areaM2': 0, 'retiradaPorRecorte': True})
         else:
             salida.append(_con_contorno(deepcopy(manzanas[i]), p, m2))
-        for k, q in enumerate(partes_nuevas.get(i, []), 1):
-            parte = _con_contorno({**deepcopy(manzanas[i]), 'id': f"{manzanas[i]['id']}-R{k}", 'recortadaDe': manzanas[i]['id'],
-                                   'poligono': _rectangulo(q)}, q, m2)
-            salida.append(parte)
-    return {'manzanas': salida, 'recortes': recortes, 'solares': solares, 'ocupados': ocupados}
+        for q in partes_nuevas.get(i, []):
+            nuevo_id = id_libre(manzanas[i]['id'], usados)
+            usados.add(nuevo_id)
+            salida.append(_con_contorno({**deepcopy(manzanas[i]), 'id': nuevo_id, 'recortadaDe': manzanas[i]['id'],
+                                         'poligono': _rectangulo(q)}, q, m2))
+    return {'manzanas': salida, 'recortes': recortes, 'devueltos': devueltos, 'solares': solares, 'ocupados': ocupados}
 
 
 if __name__ == '__main__':
     entrada = json.load(sys.stdin)
     json.dump(ajustar_al_solar(entrada['manzanas'], entrada['hitos'], entrada['epoca'], entrada['metro'],
-                               entrada.get('calzada', ()), entrada.get('ocupadas', ())), sys.stdout, separators=(',', ':'))
+                               entrada.get('calzada', ()), entrada.get('ocupadas', ()), entrada.get('recortesPrevios', ())),
+              sys.stdout, separators=(',', ':'))

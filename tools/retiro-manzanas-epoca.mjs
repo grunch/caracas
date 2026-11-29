@@ -7,7 +7,7 @@ import {espacial,techosDeHitos} from './manzanas-completas.mjs'
 import {arbolesParaManzanas} from './manzanas-arboles-lib.mjs'
 import {codificarArboles} from './arboles-lib.mjs'
 import {retirarPorHitos} from './hitos-manzanas.mjs'
-import {resumenDeRetiradas,resumenDeSolares,zonasSinArboles} from './hitos-manzanas-lib.mjs'
+import {resumenDeRetiradas,resumenDeSolares,zonasDeArboladoEpoca} from './hitos-manzanas-lib.mjs'
 import {ajustarAlSolar,nucleosDeCalzada} from './solar-hitos.mjs'
 const [añoTxt,anterior,salida]=process.argv.slice(2),año=Number(añoTxt),epoca=[1772,1843,1889].indexOf(año)+1
 if(![2,3].includes(epoca)||!anterior||!salida)throw Error('Uso: retiro-manzanas-epoca.mjs <1843|1889> carpeta-anterior carpeta-salida')
@@ -21,7 +21,7 @@ if(r.error||r.status!==0)throw Error(r.error?.message??r.stderr)
 const heredadas=retirarPorHitos(heredado.manzanas,epoca,meta.metro),propias=retirarPorHitos(JSON.parse(r.stdout),epoca,meta.metro)
 const retiradas=[...heredadas.retiradas,...propias.retiradas]
 // El solar de un hito es de una sola manzana (R13; #245): la que tiene la mayor parte gana lo que quedaba fuera; las demás pierden su franja.
-const solar=ajustarAlSolar([...heredadas.quedan,...propias.quedan],epoca,meta.metro,{calzada:nucleosDeCalzada(tramos.tramos,meta.metro),ocupadas:retiradas})
+const solar=ajustarAlSolar([...heredadas.quedan,...propias.quedan],epoca,meta.metro,{calzada:nucleosDeCalzada(tramos.tramos,meta.metro),ocupadas:retiradas,recortesPrevios:heredado.recortesPorHito??[]})
 const idsPropias=new Set(propias.quedan.map(m=>m.id)),esPropia=m=>idsPropias.has(m.recortadaDe??m.id)
 const heredadasQueQuedan=solar.manzanas.filter(m=>!esPropia(m))
 let manzanas=solar.manzanas.filter(esPropia)
@@ -31,14 +31,11 @@ const {ciudad,informe}=integrarManzanasEpoca(datos,manzanas,epoca,{retiradas:[..
 const completas=[...heredadasQueQuedan,...informe.manzanas].map(m=>({...m,arboles:m.arboles.map(a=>({...a,nace:epoca,muere:epoca+1}))}))
 const porId=new Map(completas.map(m=>[m.id,m])),bytes=await readFile(`${anterior}/arboles.bin`),arboles=[]
 for(let o=0;o<bytes.length;o+=8){const v=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:v&7,muere:(v>>3)&7,silvestre:!!(v&64)})}
-// las zonas de arbolado: las manzanas de la referencia con los árboles de la época, las partes nuevas que dejó un recorte, las
-// franjas recortadas (vacías) y el contorno de las manzanas que ganaron solar (vacío: sus árboles ya van con la referencia)
-const idsBase=new Set(base.manzanas.map(m=>m.id)),crecidas=new Set(solar.solares.filter(s=>s.sumadoM2>0).map(s=>s.manzana))
-const arbolesNuevos=arbolesParaManzanas(arboles,[],[...base.manzanas.map(m=>({...m,arboles:porId.get(m.id)?.arboles??[]})),...completas.filter(m=>!idsBase.has(m.id)),...zonasSinArboles(solar.zonas),...completas.filter(m=>crecidas.has(m.id)).map(m=>({...m,arboles:[]}))],{epoca})
+const arbolesNuevos=arbolesParaManzanas(arboles,[],zonasDeArboladoEpoca(base.manzanas,completas,solar.zonas,solar.solares),{epoca})
 await mkdir(salida,{recursive:true})
 const guardar=(nombre,d)=>writeFile(`${salida}/${nombre}`,JSON.stringify(d))
 await guardar('ciudad.json',ciudad)
-await guardar(`manzanas-${año}-informe.json`,{...informe,manzanas:completas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,propuestaVisual:true,retiroSolicitadoM:1})
+await guardar(`manzanas-${año}-informe.json`,{...informe,manzanas:completas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,devueltosPorHito:solar.devueltos,propuestaVisual:true,retiroSolicitadoM:1})
 await writeFile(`${salida}/arboles.bin`,codificarArboles(arbolesNuevos,meta.metro))
 const resumen={año,manzanas:completas.length,heredadas:heredado.manzanas.length,nuevas:manzanas.length,excepciones:completas.filter(m=>m.limiteRetiro).map(m=>m.id),casasHeredadas:informe.casasHeredadas,casasNuevas:informe.casasNuevas,casasRetiradasPorHito:informe.casasRetiradasPorHito,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
 await guardar('resumen.json',resumen);console.log(resumen)

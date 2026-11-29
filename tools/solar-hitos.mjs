@@ -23,9 +23,13 @@ json.dump([[list(v) for v in p.exterior.coords[:-1]] for p in ps if not p.is_emp
  return JSON.parse(r.stdout)
 }
 
-/** { manzanas, zonas, ocupados, solares, recortes } de ajustar las manzanas al solar de los hitos en pie en la época. */
-export function ajustarAlSolar(manzanas,epoca,metro,{calzada=[],ocupadas=[],hitos=hitosConPlanta()}={}){
- const r=spawnSync(PY,[SCRIPT],{input:JSON.stringify({manzanas:paraMedir(manzanas).map((m,i)=>({...m,reservas:manzanas[i].reservas??[]})),hitos,epoca,metro,calzada,ocupadas:paraMedir(ocupadas)}),encoding:'utf8',maxBuffer:256*1024*1024})
+/**
+ * { manzanas, zonas, ocupados, devueltos, solares, recortes } de ajustar las manzanas al solar de los hitos en pie en la época.
+ * `recortesPrevios`: las franjas que recortaron épocas anteriores (`recortesPorHito` del informe anterior): las de un hito que
+ * ya no está vuelven a su manzana (`devueltos`); las demás siguen en `recortes`, que es lo que el informe de esta época guarda.
+ */
+export function ajustarAlSolar(manzanas,epoca,metro,{calzada=[],ocupadas=[],recortesPrevios=[],hitos=hitosConPlanta()}={}){
+ const r=spawnSync(PY,[SCRIPT],{input:JSON.stringify({manzanas:paraMedir(manzanas).map((m,i)=>({...m,reservas:manzanas[i].reservas??[]})),hitos,epoca,metro,calzada,ocupadas:paraMedir(ocupadas),recortesPrevios}),encoding:'utf8',maxBuffer:256*1024*1024})
  if(r.error||r.status!==0)throw new Error(r.error?.message??r.stderr)
  const ajustes=JSON.parse(r.stdout)
  return {...aplicarAjustes(manzanas,ajustes),solares:ajustes.solares,recortes:ajustes.recortes}
