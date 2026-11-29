@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import {readFileSync} from 'node:fs'
-import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar} from '../../tools/hitos-manzanas-lib.mjs'
+import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar,aplicarAjustes,resumenDeSolares} from '../../tools/hitos-manzanas-lib.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 import {arbolesParaManzanas} from '../../tools/manzanas-arboles-lib.mjs'
 
@@ -120,5 +120,58 @@ describe('los umbrales de la regla, en un solo lugar',()=>{
   expect(enPython).toBe(1.25)
   expect(enTabla.mayor).toBe(enPython)
   expect(enDatos).toEqual(enTabla)
+ })
+})
+
+describe('el solar de un hito es de una sola manzana (specs/13, R13; #245)',()=>{
+ const ajuste=(extra={})=>({manzanas:[],recortes:[],solares:[],ocupados:[],...extra})
+ it('sin ajustes devuelve las mismas manzanas y ninguna zona',()=>{
+  const ms=[manzana('A',0,0)]
+  const r=aplicarAjustes(ms,ajuste())
+  expect(r.manzanas).toEqual(ms)
+  expect(r.zonas).toEqual([])
+  expect(r.ocupados).toEqual([])
+ })
+ it('reemplaza el contorno de la manzana ajustada sin tocar sus casas ni su orden, y suma las partes sueltas detrás de ella',()=>{
+  // Arrange: B pierde la franja bajo el recinto y queda partida en dos
+  const ms=[manzana('A',0,0),manzana('B',200,0),manzana('C',400,0)],antes=structuredClone(ms)
+  const b={...ms[1],limite:cuadro(240,0,60),huecos:[],areaM2:900,poligono:cuadro(240,0,60)}
+  const parte={...b,id:'B-R1',recortadaDe:'B',limite:cuadro(200,0,20),poligono:cuadro(200,0,20),areaM2:100}
+  const a=ajuste({manzanas:[b,parte],recortes:[{manzana:'B',hito:'convento',poligono:cuadro(220,0,20),areaM2:100}],
+   solares:[{hito:'convento',manzana:'A',sumadoM2:0,recortadas:['B']}]})
+  // Act
+  const r=aplicarAjustes(ms,a)
+  // Assert
+  expect(ms).toEqual(antes)
+  expect(r.manzanas.map(m=>m.id)).toEqual(['A','B','B-R1','C'])
+  expect(r.manzanas[1]).toEqual({...ms[1],limite:cuadro(240,0,60),huecos:[],areaM2:900,poligono:cuadro(240,0,60)})
+  expect(r.manzanas[1].casas).toEqual(ms[1].casas)
+  expect(r.manzanas[2].casas).toEqual(ms[1].casas) // la parte hereda las casas: las que caen en ella se conservan, el recorte hace el resto
+  expect(r.zonas).toEqual([{id:'B',hito:'convento',poligono:cuadro(220,0,20),huecos:[]}])
+ })
+ it('los árboles de la franja recortada no siguen en la manzana; los de la parte suelta pasan a ella',()=>{
+  const m={...manzana('B',200,0),arboles:[{x:210,y:10,r:2},{x:235,y:25,r:2},{x:280,y:25,r:2}]}
+  const b={...m,limite:cuadro(250,0,50),huecos:[],areaM2:625,poligono:cuadro(250,0,50)}
+  const parte={...b,id:'B-R1',recortadaDe:'B',limite:cuadro(200,0,20),poligono:cuadro(200,0,20),areaM2:100}
+  const r=aplicarAjustes([m],ajuste({manzanas:[b,parte],recortes:[{manzana:'B',hito:'x',poligono:cuadro(220,0,30),areaM2:375}]}))
+  expect(r.manzanas.map(z=>z.arboles.map(a=>a.x))).toEqual([[280],[210]])
+ })
+ it('una manzana que el recorte se lleva entera sale de la lista y queda como zona',()=>{
+  const ms=[manzana('A',0,0),manzana('B',200,0)]
+  const a=ajuste({manzanas:[{...ms[1],limite:[],huecos:[],areaM2:0,retiradaPorRecorte:true}],recortes:[{manzana:'B',hito:'x',poligono:cuadro(200,0),areaM2:2500}]})
+  const r=aplicarAjustes(ms,a)
+  expect(r.manzanas.map(m=>m.id)).toEqual(['A'])
+  expect(r.zonas).toEqual([{id:'B',hito:'x',poligono:cuadro(200,0),huecos:[]}])
+ })
+ it('los recintos sin dueña son suelo ocupado para ampliar la ciudad',()=>{
+  const r=aplicarAjustes([manzana('A',0,0)],ajuste({solares:[{hito:'cuartel',manzana:null,sumadoM2:0,recortadas:[]}],ocupados:[cuadro(300,0)]}))
+  expect(r.ocupados).toEqual([{id:'solar:cuartel',poligono:cuadro(300,0),huecos:[]}])
+ })
+ it('un ajuste de una manzana que no está es un error',()=>{
+  expect(()=>aplicarAjustes([manzana('A',0,0)],ajuste({manzanas:[manzana('Z',0,0)]}))).toThrow(/Z/)
+ })
+ it('el resumen dice qué solar se sumó a qué manzana y qué franjas se recortaron',()=>{
+  const solares=[{hito:'casa-natal',manzana:'V1',sumadoM2:120.4,recortadas:[]},{hito:'san-carlos',manzana:null,sumadoM2:0,recortadas:['U1843-0051-A0']}]
+  expect(resumenDeSolares(solares)).toEqual({'casa-natal':{manzana:'V1',sumadoM2:120,recortadas:[]},'san-carlos':{manzana:null,sumadoM2:0,recortadas:['U1843-0051-A0']}})
  })
 })
