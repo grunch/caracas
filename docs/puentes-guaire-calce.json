@@ -4,7 +4,11 @@
     "lectura": "Recortes ampliados ×4 con rejilla de 20 px de fuentes/derivados/1936/mosaico-costura.tif y de fuentes/derivados/{1889,1911}/calzado.tif; cada punto es el medio de un par de esquinas o pedestales. Lectura a ojo: ±2 px (±1 m).",
     "transformacion": "TPS plano viejo ⇄ mosaico de 1936, con los GCP de tools/geo/gcp/calce-<plano>.json",
     "relieve": "public/datos/relieve.bin (Copernicus GLO-30 remuestreado a 10 m y corregido con las cotas del plano de 1936)",
-    "cruces": "Dolores, Restaurador, 19 de Diciembre y Ayacucho (PR #294): Recortes ampliados ×4 a ×8 con rejilla de 10 o 20 px de fuentes/derivados/1936/mosaico-costura.tif, de fuentes/derivados/1911/calzado.tif y del original de 1946 remuestreado a la grilla del mosaico con su calce. Cada cabeza es el medio de un par de pedestales (1911) o de las esquinas del símbolo (1936). Lectura a ojo: ±2 px (±1 m). 1911: TPS plano viejo ⇄ mosaico con los GCP de tools/geo/gcp/calce-1911-princeton-plano-de-caracas-razetti.json. 1946: TPS con los 40 cruces de la cuadrícula impresa de 1000 m (tools/geo/gcp/1946-cuadricula.json; tools/geo/mapa_1946.py, calibrar). null = el plano no lo marca: sin medir. El eje es un vector unitario en píxeles del mosaico (x al este, y al sur). Detalle en docs/puentes-guaire-calce-cruces.md."
+    "cruces": "Dolores, Restaurador, 19 de Diciembre y Ayacucho (PR #294): Recortes ampliados ×4 a ×8 con rejilla de 10 o 20 px de fuentes/derivados/1936/mosaico-costura.tif, de fuentes/derivados/1911/calzado.tif y del original de 1946 remuestreado a la grilla del mosaico con su calce. Cada cabeza es el medio de un par de pedestales (1911) o de las esquinas del símbolo (1936). Lectura a ojo: ±2 px (±1 m). 1911: TPS plano viejo ⇄ mosaico con los GCP de tools/geo/gcp/calce-1911-princeton-plano-de-caracas-razetti.json. 1946: TPS con los 40 cruces de la cuadrícula impresa de 1000 m (tools/geo/gcp/1946-cuadricula.json; tools/geo/mapa_1946.py, calibrar). null = el plano no lo marca: sin medir. El eje es un vector unitario en píxeles del mosaico (x al este, y al sur). Detalle en docs/puentes-guaire-calce-cruces.md.",
+    "restantes": "El Paraíso, Bolívar, San Agustín, Mohedano y Lara (PR de los cruces restantes de #272): recortes ampliados ×4 y ×8 con rejilla de 20 y 10 px del mosaico de 1936, del calzado de 1911 y del original de 1946 remuestreado con su calce, más los bordes de cada calzada leídos fila por fila (mínimos de luminancia) en 1936 y 1946 y el agua (azul) muestreada sobre dos paralelas al eje a 10, 15 y 20 m de cada lado, porque bajo el símbolo del puente el plano no pinta el río: la franja sobre el eje es la interpolación de los dos lados (±3 m). Cabezas solo donde el plano las dibuja (el símbolo del Paraíso en 1936, los estribos del Mohedano en 1936, los pedestales del Paraíso en 1911). Cotas de public/datos/relieve.bin. Detalle en docs/puentes-guaire-restantes.md."
+  },
+  "fuentes_secundarias": {
+    "fac-120": { "tipo": "actual", "anios": [1936, 1946], "url": "https://fundaayc.com/2024/08/04/sabia-usted-120/", "titulo": "Fundación Arquitectura y Ciudad, «¿Sabía usted…? 120» (4-8-2024): el Puente Mohedano de 1940", "fecha_documento": { "desde": 2024, "hasta": 2024 }, "nota": "Página leída el 28-11-2026; cita a su vez el plano de Razetti de 1929 y el de Sosa de 1936. Sin licencia declarada: se cita, no se reproduce." }
   },
   "planos": {
     "1889": {
@@ -271,6 +275,215 @@
       "error_m": 3,
       "nota": "El error es el del eje (lectura y coincidencia con 1946).",
       "cotas_m": { "centro": 879.4 }
+    }
+  },
+  "puente-paraiso": {
+    "cruce": "calle Sur 12 (Puente de El Paraíso: primer puente destrozado en 1892, armadura ferroviaria inaugurada en 1895)",
+    "1911": {
+      "dibuja": "calzada entre dos pares de pedestales, numerada V; la línea del tranvía cruza el puente",
+      "cabeza_norte": { "mosaico": [6985.5, 9232.5], "original": [3469.6, 3584.4] },
+      "cabeza_sur": { "mosaico": [6982.5, 9311.5], "original": [3479.9, 3631.1] },
+      "eje": [-0.038, 0.999],
+      "largo_m": { "sobre_el_calce": 39.5, "en_el_original_px": 47.8, "documentado": "poco más de 24 m de abertura (Silva Contreras, p. 36); el símbolo abarca los pedestales de los dos accesos" },
+      "rio_sobre_el_eje_y": [9245, 9300],
+      "gcp_mas_cercanos_m": [79, 109, 160],
+      "loo_de_esos_gcp_m": [12.27, 16.69, 4.45],
+      "desvio_del_centro_de_1936_m": { "a_lo_largo_del_eje": 4.2, "hacia": "norte", "de_traves": 1.7, "de_traves_hacia": "oeste", "nota": "Dentro del error del calce: acá el plano de 1911 sí coincide con el de 1936." }
+    },
+    "1936": {
+      "dibuja": "símbolo de puente cruzado en X con aletas en los dos extremos, rótulo «Puente Paraíso»; símbolo no a escala: mide 38 m y la abertura documentada de la armadura de 1895 es de poco más de 24 m",
+      "cabeza_norte": { "mosaico": [6994, 9244] },
+      "cabeza_sur": { "mosaico": [6977, 9318] },
+      "eje": [-0.224, 0.975],
+      "largo_m": { "del_simbolo": 38.0, "documentado": "poco más de 24 m", "nota": "El símbolo no está a escala: mide 14 m más que la abertura documentada de la armadura de 1895, y no consta que en 1936 siguiera esa armadura." },
+      "ancho_del_simbolo_m": 9,
+      "rio_sobre_el_eje_y": [9258, 9286],
+      "ancho_del_cauce_dibujado_m": 14
+    },
+    "1946": {
+      "dibuja": "calzada continua de 11,5 m rotulada «Puente Paraíso»; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje_en_y": { "y": 9281, "x": 6984.5 },
+      "original": [5299.7, 6325.0],
+      "ancho_de_calzada_m": 11.5,
+      "rio_sobre_el_eje_y": [9252, 9279],
+      "desvio_del_eje_de_1936_m": 0.5
+    },
+    "adoptado": {
+      "eje": { "punto": [6985.5, 9281], "direccion": [-0.224, 0.975], "de": "la recta entre las dos barras extremas del símbolo de 1936; la calzada de 1946 coincide a 0,5 m" },
+      "centro": { "mosaico": [6985.5, 9281], "de": "el centro del símbolo de 1936" },
+      "cabeza_norte": { "mosaico": [6994, 9244] },
+      "cabeza_sur": { "mosaico": [6977, 9318] },
+      "largo_m": 38.0,
+      "error_m": 7,
+      "nota": "Las cabezas son las del símbolo de 1936, que no está a escala: 38 m contra poco más de 24 m documentados para la armadura de 1895. Sirven para el lugar del cruce, no como largo de la estructura; por eso el error a lo largo del eje es de 7 m (la mitad de la diferencia). De través, 1 m. No se instala ningún modelo.",
+      "cotas_m": { "cabeza_norte": 878.4, "cabeza_sur": 879.1, "centro": 878.7 },
+      "vale_para": "la marca, en 1911, 1936 y 1946. Sin alzado en ninguna época."
+    }
+  },
+  "puente-bolivar": {
+    "cruce": "avenida La Paz y Carretera Occidental con la avenida de La Vega (Puente de las Barrancas, inaugurado en 1933 como Puente Bolívar)",
+    "1911": {
+      "dibuja": "no hay puente: es de 1933, y el recorte calzado de 1911 (x ≥ 1349) ni siquiera llega con dibujo a este lugar",
+      "cobertura": "fuera del plano: el de 1911 no llega a este lugar; que el puente no existiera en 1911 lo dice Silva Contreras (1933), no este plano",
+      "cabeza_norte": null,
+      "cabeza_sur": null
+    },
+    "1936": {
+      "dibuja": "avenida continua de 16 m rotulada «Puente Bolívar»; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje": { "punto": [1443.75, 12100], "direccion": [0.371, 0.928], "de": "los dos bordes de la avenida, leídos de y = 12000 a 12140" },
+      "ancho_de_calzada_m": 16,
+      "rio_sobre_el_eje_y": [12093, 12127],
+      "ancho_del_cauce_dibujado_m": 17,
+      "nota": "El río cruza la avenida al sesgo (de noreste a suroeste): el ancho es el medido a lo largo del eje, interpolado de los dos lados."
+    },
+    "1946": {
+      "dibuja": "avenida continua de 17 m rotulada «Puente Bolívar»; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje_en_y": { "y": 12100, "x": 1442.25 },
+      "original": [957.9, 8545.9],
+      "ancho_de_calzada_m": 17,
+      "rio_sobre_el_eje_y": [12097, 12129],
+      "desvio_del_eje_de_1936_m": 0.7
+    },
+    "adoptado": {
+      "eje": { "punto": [1443.75, 12100], "direccion": [0.371, 0.928], "de": "la avenida del plano de 1936" },
+      "centro": { "mosaico": [1447.75, 12110], "de": "el medio del río dibujado en 1936, sobre el eje" },
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "sin_medir": "Las cabezas y el largo total: los planos de 1936 y 1946 dibujan la avenida continua. Silva Contreras da cincuenta metros para el arco metálico, no el largo con estribos.",
+      "error_m": 3,
+      "nota": "El error es el del eje (lectura y coincidencia con 1946) y el del medio del río al sesgo.",
+      "cotas_m": { "centro": 892.6 }
+    }
+  },
+  "puente-san-agustin": {
+    "cruce": "calle Sur 11, entre San Agustín del Norte y San Agustín del Sur (puente de concreto de 1933; «Puente Sn. Agustín» en el plano de 1946)",
+    "1911": {
+      "dibuja": "no hay puente: el río con sus orillas y la playa; la calle Sur 11 no llega al cauce",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "gcp_mas_cercanos_m": [52, 55, 117],
+      "loo_de_esos_gcp_m": [7.23, 9.38, 9.51]
+    },
+    "1936": {
+      "dibuja": "calzada continua de 12 m al final de la calle Sur 11, que cruza el río sin rótulo; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje": { "punto": [10444, 9280], "direccion": [-0.221, 0.975], "de": "los dos bordes de la calzada, leídos de y = 9260 a 9320" },
+      "ancho_de_calzada_m": 12,
+      "rio_sobre_el_eje_y": [9271, 9289],
+      "ancho_del_cauce_dibujado_m": 9
+    },
+    "1946": {
+      "dibuja": "calzada continua de 15 m rotulada «Puente Sn. Agustín»; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje_en_y": { "y": 9280, "x": 10442 },
+      "original": [8020.0, 6321.5],
+      "ancho_de_calzada_m": 15,
+      "desvio_del_eje_de_1936_m": 1.0
+    },
+    "adoptado": {
+      "eje": { "punto": [10444, 9280], "direccion": [-0.221, 0.975], "de": "la calzada del plano de 1936" },
+      "centro": { "mosaico": [10444, 9280], "de": "el medio del río dibujado en 1936, sobre el eje" },
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "sin_medir": "Las cabezas y el largo: los dos planos dibujan la calzada continua y las fuentes consultadas no dan medidas (tres tramos, sin luces).",
+      "error_m": 3,
+      "nota": "El error es el del eje (lectura y coincidencia con 1946).",
+      "cotas_m": { "centro": 869.9 }
+    }
+  },
+  "puente-mohedano": {
+    "cruce": "extremo este de San Agustín, junto a la desembocadura del Anauco (Puente Mohedano en los planos de 1936 y 1946; FAC lo fecha en 1940)",
+    "1911": {
+      "dibuja": "no hay puente ni camino: solo el río y sus orillas",
+      "cobertura": "extrapolada: el GCP más cercano del calce de 1911 está a 510 m",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "gcp_mas_cercanos_m": [510, 580, 630],
+      "nota": "Sin puntos de control a menos de 500 m: el calce de 1911 acá es una extrapolación; igual no dibuja nada que calzar."
+    },
+    "1936": {
+      "dibuja": "calzada de 10 m entre dos estribos, rótulo «Puente Mohedano»: al norte termina el terraplén de bordes dobles con un tope transversal en cada trazo; al sur los trazos se abren en aletas",
+      "contradicciones": [{ "asunto": "fecha de construcción", "estado": "pendiente", "afirmaciones": [
+        { "dice": "El plano DCN, fotografiado en marzo de 1936, dibuja un puente con estribos y lo rotula «Puente Mohedano».", "fuente": "plano1936" },
+        { "dice": "«En 1940 se construye y pone en servicio el Puente Mohedano», «construido en concreto armado»; el plano de Sosa de 1936 va «sin presencia aún del Puente Mohedano». O había un puente anterior con el mismo nombre, o 1940 es una reconstrucción.", "fuente": "fac-120" }
+      ] }],
+      "cabeza_norte": { "mosaico": [12325.5, 8860] },
+      "cabeza_sur": { "mosaico": [12308, 8945] },
+      "eje": [-0.202, 0.979],
+      "largo_m": { "del_simbolo": 43.4, "documentado": null, "nota": "Ninguna fuente consultada da el largo ni la luz." },
+      "ancho_del_simbolo_m": 10,
+      "rio_sobre_el_eje_y": [8896, 8918],
+      "ancho_del_cauce_dibujado_m": 11
+    },
+    "1946": {
+      "dibuja": "calzada continua de 16 m rotulada «Puente Mohedano», con aletas al sur; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje_en_y": { "y": 8903, "x": 12308 },
+      "original": [9478.5, 6027.5],
+      "ancho_de_calzada_m": 16,
+      "rio_sobre_el_eje_y": [8900, 8925],
+      "desvio_del_eje_de_1936_m": 4.2,
+      "nota": "El eje de 1946 queda 4,2 m al oeste del de 1936 con un calce de 2 m de error, y la calzada mide 16 m contra 10: puede ser la obra de 1940 que cita FAC."
+    },
+    "adoptado": {
+      "eje": { "punto": [12316.75, 8902.5], "direccion": [-0.202, 0.979], "de": "la recta entre los dos estribos del plano de 1936" },
+      "centro": { "mosaico": [12316.75, 8902.5], "de": "el medio entre los estribos de 1936" },
+      "cabeza_norte": { "mosaico": [12325.5, 8860] },
+      "cabeza_sur": { "mosaico": [12308, 8945] },
+      "largo_m": 43.4,
+      "error_m": 3,
+      "nota": "Las cabezas son la lectura de los estribos del plano de 1936 (±2 px cada una, más la duda de si el tope del norte es el estribo o el fin del terraplén: 3 m). Vale para la posición de la marca; no hay alzado ni luces. En 1946 el eje se corre 4,2 m al oeste y la marca no se mueve: la diferencia es menor que el ancho de la calzada nueva.",
+      "cotas_m": { "cabeza_norte": 865.3, "cabeza_sur": 868.7, "centro": 865.8 }
+    }
+  },
+  "puente-lara": {
+    "cruce": "avenida del Trabajo en 1936, avenida Santander en 1946, al oeste del Hipódromo («Puente Lara» en los dos planos)",
+    "1911": {
+      "dibuja": "no hay puente: un camino baja del norte y termina en la orilla; el río pasa 60 m más al sur que en 1936",
+      "cobertura": "extrapolada: el GCP más cercano del calce de 1911 está a 477 m",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "gcp_mas_cercanos_m": [477, 515, 523],
+      "nota": "Sin puntos de control a menos de 450 m: extrapolación."
+    },
+    "1936": {
+      "dibuja": "avenida continua de 10 m rotulada «Puente Lara»; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje": { "punto": [4438, 10140], "direccion": [0.403, 0.916], "de": "los dos bordes de la avenida, leídos de y = 10060 a 10230" },
+      "ancho_de_calzada_m": 10,
+      "rio_sobre_el_eje_y": [10132, 10148],
+      "ancho_del_cauce_dibujado_m": 8
+    },
+    "1946": {
+      "dibuja": "avenida continua de 10 m rotulada «Puente Lara», en la «Avenida Santander»; no marca las cabezas",
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "eje_en_y": { "y": 10140, "x": 4436.75 },
+      "original": [3304.9, 7002.5],
+      "ancho_de_calzada_m": 10,
+      "rio_sobre_el_eje_y": [10118, 10134],
+      "desvio_del_eje_de_1936_m": 0.6,
+      "nota": "El eje coincide; el río de 1946 corre 7 m más al norte sobre él que el de 1936."
+    },
+    "adoptado": {
+      "eje": { "punto": [4438, 10140], "direccion": [0.403, 0.916], "de": "la avenida del plano de 1936" },
+      "centro": { "mosaico": [4438, 10140], "de": "el medio del río dibujado en 1936, sobre el eje" },
+      "cabeza_norte": null,
+      "cabeza_sur": null,
+      "sin_medir": "Las cabezas y el largo: los dos planos dibujan la avenida continua y ninguna fuente consultada nombra el puente.",
+      "error_m": 4,
+      "nota": "El error es el del eje y el del río, que en 1946 corre 7 m más al norte.",
+      "cotas_m": { "centro": 882.8 }
     }
   }
 }

@@ -56,6 +56,32 @@ describe('importar los cruces del Guaire como tramos con etapas', () => {
     expect(t.etapas[0]).toMatchObject({ anio: 1911, estado: 'ausente', certeza: 'documentada', nombre: null })
   })
 
+  it('si el plano no llega al lugar, la etapa es desconocida; si el calce ahí es extrapolado, la ausencia es dudosa', () => {
+    const fuera = deUnPuente({ 1911: { dibuja: 'no hay puente: es de 1933', cobertura: 'fuera del plano: no llega', cabeza_norte: null, cabeza_sur: null } })
+    expect(fuera.etapas[0]).toMatchObject({ anio: 1911, estado: 'desconocido', certeza: 'dudosa', medible: false })
+    expect(fuera.etapas[0].nota).toMatch(/cobertura: fuera del plano/)
+    const lejos = deUnPuente({ 1911: { dibuja: 'no hay puente: solo el río', cobertura: 'extrapolada: GCP a 510 m', cabeza_norte: null, cabeza_sur: null } })
+    expect(lejos.etapas[0]).toMatchObject({ anio: 1911, estado: 'ausente', certeza: 'dudosa' })
+  })
+
+  it('con cabezas, el error es el mayor entre el del calce del plano y el que el cruce declara (adoptado.error_m)', () => {
+    const conSimbolo = deUnPuente({ 1936: { dibuja: 'símbolo rotulado «Puente de Prueba»', cabeza_norte: { mosaico: [1, 2] }, cabeza_sur: { mosaico: [1, 80] } }, adoptado: { error_m: 7 } })
+    expect(conSimbolo.etapas[0].error_m).toBe(7)
+    const enCalzado = deUnPuente({ 1911: { dibuja: 'calzada, numerada II', cabeza_norte: { mosaico: [1, 2] }, cabeza_sur: { mosaico: [1, 80] } }, adoptado: { error_m: 7 } })
+    expect(enCalzado.etapas[0].error_m).toBe(12)
+    const sinCabezas = deUnPuente({ 1936: { dibuja: 'calzada rotulada «Puente de Prueba»', eje: { punto: [1, 2], direccion: [0, 1] } }, adoptado: { error_m: 7 } })
+    expect(sinCabezas.etapas[0].error_m).toBe(1)
+  })
+
+  it('una contradicción declarada en el calce entra a la etapa, con su fuente secundaria; sin fuente conocida, falla', () => {
+    const contra = { asunto: 'fecha', estado: 'pendiente', afirmaciones: [{ dice: 'el plano lo dibuja', fuente: 'plano1936' }, { dice: 'la bibliografía lo fecha después', fuente: 'biblio' }] }
+    const biblio = { tipo: 'actual', anios: [1936], url: 'https://ejemplo.org/biblio', fecha_documento: { desde: 2024, hasta: 2024 } }
+    const red = importarPuentes({ ...calce({ 1936: { dibuja: 'calzada rotulada «Puente de Prueba»', eje: { punto: [1, 2], direccion: [0, 1] }, contradicciones: [contra] } }), fuentes_secundarias: { biblio } }, fuentesDePrueba())
+    expect(red.tramos[0].etapas[0]).toMatchObject({ certeza: 'dudosa', contradicciones: [contra] })
+    expect(red.fuentes.biblio).toEqual(biblio)
+    expect(() => importarPuentes(calce({ 1936: { dibuja: 'calzada rotulada «Puente de Prueba»', eje: { punto: [1, 2], direccion: [0, 1] }, contradicciones: [contra] } }), fuentesDePrueba())).toThrow(/biblio/)
+  })
+
   it('si el plano lo dibuja más lejos del de 1936 que el error máximo de su calce, es dudoso y queda la contradicción', () => {
     const t = deUnPuente({ 1911: {
       dibuja: 'calzada, numerada III', cabeza_norte: { mosaico: [10, 20] }, cabeza_sur: { mosaico: [12, 80] },
@@ -97,9 +123,46 @@ describe('los cruces reales (docs/puentes-guaire-calce.json)', () => {
   const red = importarPuentes(real, fuentesDePrueba())
   const etapaDe = (id, anio) => red.tramos.find((t) => t.id === id).etapas.find((e) => e.anio === anio)
 
-  it('importa los seis cruces calzados y el resultado es un registro válido', () => {
+  it('importa los once cruces calzados y el resultado es un registro válido', () => {
     expect(() => validarRedVial(red)).not.toThrow()
-    expect(red.tramos.map((t) => t.id)).toEqual(['puente:hierro', 'puente:sucre', 'puente:dolores', 'puente:restaurador', 'puente:19-diciembre', 'puente:ayacucho'])
+    expect(red.tramos.map((t) => t.id)).toEqual([
+      'puente:hierro', 'puente:sucre', 'puente:dolores', 'puente:restaurador', 'puente:19-diciembre', 'puente:ayacucho',
+      'puente:paraiso', 'puente:bolivar', 'puente:san-agustin', 'puente:mohedano', 'puente:lara',
+    ])
+  })
+
+  it('con cabezas, el error no baja del que el calce declara para el cruce: los símbolos no están a escala', () => {
+    expect(etapaDe('puente:paraiso', 1936).error_m).toBe(7)
+    expect(etapaDe('puente:paraiso', 1936).nota).toMatch(/símbolo no a escala/)
+    expect(etapaDe('puente:mohedano', 1936).error_m).toBe(3)
+    expect(etapaDe('puente:dolores', 1936).error_m).toBe(8)
+    expect(etapaDe('puente:paraiso', 1911).error_m).toBe(12.04) // el p90 del calce de 1911, mayor que los 7 m del cruce
+    expect(etapaDe('puente:hierro', 1936).error_m).toBe(1) // sin cabezas: la lectura sobre el plano base
+  })
+
+  it('la contradicción 1936/1940 del Mohedano entra al registro con su fuente secundaria', () => {
+    const e = etapaDe('puente:mohedano', 1936)
+    expect(e.certeza).toBe('dudosa')
+    expect(e.contradicciones).toHaveLength(1)
+    expect(e.contradicciones[0]).toMatchObject({ asunto: 'fecha de construcción', estado: 'pendiente' })
+    expect(e.contradicciones[0].afirmaciones.map((a) => a.fuente)).toEqual(['plano1936', 'fac-120'])
+    expect(red.fuentes['fac-120']).toMatchObject({ tipo: 'actual', url: 'https://fundaayc.com/2024/08/04/sabia-usted-120/' })
+  })
+
+  it('los cinco cruces restantes: El Paraíso existe en 1911 con el nombre de la leyenda; los otros cuatro no', () => {
+    expect(etapaDe('puente:paraiso', 1911).nombre).toBe('El Paraíso')
+    expect(etapaDe('puente:paraiso', 1911).estado).toBe('existente')
+    expect(etapaDe('puente:paraiso', 1911).certeza).toBe('documentada') // el desvío (4,2 m) cabe en el error del calce
+    expect(etapaDe('puente:paraiso', 1936).puntos).toEqual([[6994, 9244], [6977, 9318]])
+    // Bolívar: el plano de 1911 no llega al lugar → desconocido; Mohedano y Lara: ausentes, pero con calce extrapolado → dudosa
+    expect(etapaDe('puente:bolivar', 1911)).toMatchObject({ estado: 'desconocido', certeza: 'dudosa' })
+    expect(etapaDe('puente:bolivar', 1911).nota).toMatch(/cobertura: fuera del plano/)
+    expect(etapaDe('puente:san-agustin', 1911)).toMatchObject({ estado: 'ausente', certeza: 'documentada' })
+    for (const id of ['puente:mohedano', 'puente:lara']) expect(etapaDe(id, 1911), id).toMatchObject({ estado: 'ausente', certeza: 'dudosa' })
+    expect(etapaDe('puente:san-agustin', 1936).nombre).toBeNull() // dibujado sin rótulo
+    expect(etapaDe('puente:san-agustin', 1946).nombre).toBe('Puente Sn. Agustín')
+    expect(etapaDe('puente:mohedano', 1936).puntos).toEqual([[12325.5, 8860], [12308, 8945]])
+    expect(etapaDe('puente:lara', 1946).punto_del_eje).toEqual([4436.75, 10140])
   })
 
   it('cada cruce lleva el nombre de cada época, no uno solo', () => {
@@ -141,8 +204,10 @@ describe('cobertura del registro del proyecto con los cruces', () => {
       return { tramos: puentes(c.tramos), inferidos: puentes(c.inferidos), sinMedir: puentes(c.sinMedir), ausentes: puentes(c.ausentes) }
     }
     expect(cuenta(1889)).toEqual({ tramos: 2, inferidos: 0, sinMedir: 0, ausentes: 0 })
-    expect(cuenta(1911)).toEqual({ tramos: 2, inferidos: 3, sinMedir: 0, ausentes: 1 })
-    expect(cuenta(1936)).toEqual({ tramos: 1, inferidos: 0, sinMedir: 5, ausentes: 0 })
-    expect(cuenta(1946)).toEqual({ tramos: 0, inferidos: 0, sinMedir: 4, ausentes: 0 })
+    // 1911: Hierro, Sucre y El Paraíso con cabezas; Dolores, Restaurador y 19 de Diciembre dudosos (inferidos); los demás no existen
+    expect(cuenta(1911)).toEqual({ tramos: 3, inferidos: 3, sinMedir: 0, ausentes: 4 }) // Bolívar queda «desconocido»: el plano no llega
+    // 1936: cabezas en Dolores y El Paraíso; Mohedano con cabezas pero dudoso (contradicción 1936/1940); punto del eje en los otros ocho
+    expect(cuenta(1936)).toEqual({ tramos: 2, inferidos: 1, sinMedir: 8, ausentes: 0 })
+    expect(cuenta(1946)).toEqual({ tramos: 0, inferidos: 0, sinMedir: 9, ausentes: 0 })
   })
 })

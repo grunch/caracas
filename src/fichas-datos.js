@@ -15,6 +15,7 @@
  * Un lugar sin entrada muestra la nota de su marca y la fuente de su nombre.
  */
 import { FICHAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
+import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
@@ -472,6 +473,8 @@ export const FICHAS = Object.freeze({
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...FICHAS_PUENTES_CRUCES,
+  // --- El Paraíso, Bolívar, San Agustín, Mohedano y Lara, sin modelo (src/puentes-restantes-datos.js) ---
+  ...FICHAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...FICHAS_CIUDAD_UNIVERSITARIA,
 })
