@@ -223,12 +223,33 @@ def test_sin_plazuelas_nada_cambia():
     assert 'plazuelasAbiertas' in r and r['plazuelasAbiertas']==[]
 
 
-def test_un_retazo_menor_que_la_franja_minima_junto_a_una_plazuela_no_nace():
+def test_un_retazo_menor_que_la_franja_minima_junto_a_una_plazuela_no_queda_como_manzana():
     # Arrange: la plazuela parte la envolvente y deja un retazo de 8×10 px (20 m²), ruido de calce
     d={'vertices':[200,0,308,0,308,10,200,10],'techos':[[0,4,1,0,1]],'vida':[[1,0]]}
     plazuelas=[{'id':'P1772-903','poligono':[[290,-10],[300,-10],[300,20],[290,20]]}]
     # Act
     r=completar(d,{'manzanas':[]},[],.5,plazuelas=plazuelas)
-    # Assert: nace solo la parte grande; el retazo de 20 m² se queda sin manzana
+    # Assert: queda solo la parte grande; el retazo de 20 m² se va con la apertura
     assert len(r['manzanas'])==1
-    assert r['manzanas'][0]['areaM2']>25
+    assert abs(r['manzanas'][0]['areaM2']-90*10*.25)<1e-6
+    assert abs(sum(a['areaM2'] for a in r['plazuelasAbiertas'])-(10+8)*10*.25)<1e-6
+
+
+def test_la_plazuela_no_abre_el_recinto_de_un_hito_en_pie_ni_abre_nada_si_ya_tiene_modelo():
+    # Arrange: una unidad con una iglesia en la esquina; la plazuela (por el calce) cubre la esquina y la iglesia.
+    # Otra plazuela cae sobre un hito de suelo abierto (transitable): ya tiene modelo
+    u={'id':'U1','poligono':[[0,0],[200,0],[200,200],[0,200]]}
+    v={'id':'U2','poligono':[[400,0],[600,0],[600,200],[400,200]]}
+    iglesia=[[40,30],[100,30],[100,90],[40,90]]
+    hitos=[{'id':'iglesia','nace':1,'muere':0,'planta':[iglesia],'suprime':[]},
+           {'id':'parque','nace':1,'muere':0,'transitable':True,'planta':[[[390,-10],[500,-10],[500,100],[390,100]]],'suprime':[]}]
+    plazuelas=[{'id':'P1','poligono':[[-20,-20],[120,-20],[120,100],[-20,100]]},
+               {'id':'P2','poligono':[[380,-20],[510,-20],[510,110],[380,110]]}]
+    d={'vertices':[],'techos':[],'vida':[]}
+    # Act
+    r=completar(d,{'manzanas':[u,v]},hitos,.5,plazuelas=plazuelas)
+    # Assert
+    porId={m['id']:m for m in r['manzanas']}
+    assert Polygon(porId['U1']['limite']).buffer(1e-6).covers(Polygon(iglesia))
+    assert 'limite' not in porId['U2']
+    assert {a['plaza'] for a in r['plazuelasAbiertas']}=={'P1'}

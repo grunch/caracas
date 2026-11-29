@@ -259,8 +259,7 @@ No se pudo medir:
 
 Con [`plazas-manzanas.md`](plazas-manzanas.md) (R7) las plazuelas del registro de 1772 y la plazuela de San Pablo de
 1843 dejan de ser suelo de manzana. La tabla (`manzanas-hitos.json`, regenerada con la corrida en seco de esa rama
-sobre `main` `5072bca1`) queda igual en lo que R13 decide: las mismas 1, 1, 3, 11, 31 y 53 manzanas retiradas y las
-mismas filas que no son «chico, se conserva». Cambia una sola fila, en las seis épocas: «Altagracia, chico, dentro de
-`U1772-0067`» desaparece, porque el ensanche `P1772-001` cubre el recinto de la iglesia y la deja en la plazuela, a
-medio metro de su cuadra (14 → 13, 15 → 14, 19 → 18, 31 → 30, 54 → 53 y 80 → 79 cruces). Lo demás que el JSON cambia
-respecto del que estaba en el repo es de `main` (los hitos de #399 a #402), no de ese mecanismo.
+sobre `main` `5072bca1`) no cambia en nada que R13 decida: las mismas 1, 1, 3, 11, 31 y 53 manzanas retiradas y las
+mismas 14, 15, 19, 31, 54 y 80 filas, cada una con su clase; solo se mueven las áreas de las manzanas abiertas
+(Altagracia sigue «chico, dentro de `U1772-0067`»: el recinto de un hito en pie no es plaza). Lo demás que el JSON
+cambia respecto del que estaba en el repo es de `main` (los hitos de #399 a #402), no de ese mecanismo.

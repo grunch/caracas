@@ -120,3 +120,82 @@ def test_una_plaza_que_ya_tiene_modelo_no_abre_nada(lado_modelo, abre):
     ps = [plaza('P', 0, 0, 220, 220)]
     r = abrir_plazas(ms, ps, METRO, modeladas=[cuadro(10, 10, lado_modelo, lado_modelo)])
     assert bool(r['aperturas']) is abre
+
+
+# --- revisión de #412 ---
+
+def test_el_recinto_de_un_hito_en_pie_no_es_plaza_y_sigue_unido_a_su_cuadra():
+    # Arrange: la plaza cubre la esquina de A y, por el calce, también el recinto de la iglesia que está en esa
+    # esquina; entre el recinto y el resto de la cuadra la plaza deja una junta de 10 px (5 m)
+    ms = [manzana('A', 0, 0)]
+    ps = [plaza('P', -20, -20, 140, 120)]       # hasta x=120, y=100
+    iglesia = cuadro(40, 30, 60, 60)            # hasta x=100, y=90
+    # Act
+    r = abrir_plazas(ms, ps, METRO, recintos=[iglesia])
+    # Assert: una sola manzana, con el recinto entero y unido (la junta se cierra); el resto de la plaza se abre
+    [a] = r['manzanas']
+    q = Polygon(a['limite'], a['huecos'])
+    assert a['id'] == 'A' and q.buffer(1e-6).covers(Polygon(iglesia))
+    assert not q.contains(Polygon(cuadro(5, 5, 20, 20)))          # la plaza, lejos de la iglesia, abierta
+    assert q.covers(Polygon(cuadro(45, 91, 50, 8)))               # la junta de 5 m entre la iglesia y la cuadra
+    assert all(not Polygon(ap['poligono']).intersects(Polygon(iglesia).buffer(-1e-6)) for ap in r['aperturas'])
+
+
+def test_un_recinto_lejos_de_su_cuadra_queda_como_parte_suelta():
+    # la junta mide 40 px (20 m), más que JUNTA_M: no se cierra y el recinto queda como parte `-R1` (R13 la mide sola)
+    from plazas_manzanas import JUNTA_M
+    assert JUNTA_M == 6
+    ms = [manzana('A', 0, 0)]
+    r = abrir_plazas(ms, [plaza('P', -20, -20, 180, 150)], METRO, recintos=[cuadro(40, 30, 60, 60)])
+    assert {m['id'] for m in r['manzanas']} == {'A', 'A-R1'}
+
+
+@pytest.mark.parametrize('alto_px,abre', [(18, False), (20, True), (22, True)])
+def test_el_desborde_del_calce_al_otro_lado_de_la_calle_no_abre(alto_px, abre):
+    # Arrange: la plaza (200×200 px) pisa alto_px×200 px de B, la cuadra de enfrente: 9 % / 10 % / 11 % de la plaza y
+    # de la manzana, contra ROCE = 0,1 (hitos_manzanas.py: menos de un décimo no se distingue del calce)
+    from hitos_manzanas import ROCE
+    assert ROCE == .1
+    ms = [manzana('A', 0, 0), manzana('B', 0, -200+alto_px)]   # B arriba de A; se monta alto_px sobre la plaza
+    ps = [plaza('P', 0, 0, 200, 200)]                  # la plaza es toda la manzana A
+    r = abrir_plazas(ms, ps, METRO)
+    assert ('B' in {ap['manzana'] for ap in r['aperturas']}) is abre
+
+
+def test_una_manzana_chica_dentro_de_la_plaza_se_abre_aunque_sea_poco_de_la_plaza():
+    # 40×40 px (400 m²) con la mitad dentro de una plaza de 10.000 m²: 2 % de la plaza, pero 50 % de la manzana
+    ms = [manzana('V', 180, 0, 40, 40)]
+    r = abrir_plazas(ms, [plaza('P', 0, 0, 200, 200)], METRO)
+    assert [ap['manzana'] for ap in r['aperturas']] == ['V']
+
+
+def test_una_plaza_sobre_varias_manzanas_abre_cada_una_y_no_las_mezcla():
+    ms = [manzana('A', 0, 0), manzana('B', 220, 0)]
+    r = abrir(ms, [plaza('P', 150, 0, 140, 100)])     # 50 px de A y 70 px de B
+    ids = {m['id']: m for m in r['manzanas']}
+    assert set(ids) == {'A', 'B'}
+    assert abs(ids['A']['areaM2'] - (10000 - 25*50)) < 1e-6 and abs(ids['B']['areaM2'] - (10000 - 35*50)) < 1e-6
+    assert sorted((ap['manzana'], round(ap['areaM2'])) for ap in r['aperturas']) == [('A', 1250), ('B', 1750)]
+
+
+def test_abrir_dos_veces_no_cambia_nada_la_segunda():
+    # idempotencia: 1889 hereda las manzanas ya abiertas de 1843
+    ms = [manzana('A', 0, 0), manzana('B', 220, 0)]
+    ps = [plaza('P', 150, 0, 140, 100)]
+    primera = abrir(ms, ps)
+    assert abrir(primera['manzanas'], ps) == {'manzanas': [], 'aperturas': []}
+
+
+def test_la_parte_nueva_lleva_su_propio_rectangulo():
+    ms = [manzana('A', 0, 0)]
+    r = abrir(ms, [plaza('P', 120, -10, 20, 220)])
+    parte = next(m for m in r['manzanas'] if m['id'] == 'A-R1')
+    assert abs(Polygon(parte['poligono']).area - Polygon(parte['limite']).area) < 1e-6
+
+
+def test_el_resto_chico_se_atribuye_a_la_plaza_que_lo_deja():
+    # dos plazas abren A; el resto de 2×40 px queda junto a P2, no junto a P1
+    ms = [manzana('A', 0, 0, 400, 40)]
+    r = abrir(ms, [plaza('P1', -10, -10, 60, 60), plaza('P2', 300, -10, 98, 60)])
+    resto = min(r['aperturas'], key=lambda ap: ap['areaM2'])
+    assert resto['plaza'] == 'P2' and abs(resto['areaM2'] - 2*40*METRO*METRO) < 1e-6

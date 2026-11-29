@@ -12,39 +12,59 @@ sobre `U1772-0052`). El mecanismo 1 es [`docs/solar-hitos-manzanas.md`](solar-hi
 Es parte de R7 ([`specs/13`](../specs/13-reglas-de-construccion.md)): las plazas no tienen casas, y ahora **abren** el
 suelo de manzana. `tools/geo/plazas_manzanas.py` (`abrir_plazas`):
 
-1. **1772, al nacer** (paso `manzanas-1772`, `tools/geo/manzanas_completas.py`): las plazuelas del registro son
-   terreno vedado, como el claro de la Plaza Mayor. Las envolventes (`V1772-…`) nacen sin pisarlas, las manzanas de
-   la referencia (`U1772-…`) pierden lo que la plazuela les pisa, y un retazo menor que 25 m²
-   (`FRANJA_MINIMA_M2`, el solar mínimo que conserva el retiro) junto a una plazuela es ruido de calce y no nace.
-   Las casas se recortan al nuevo límite al generarse y los árboles se siembran en el límite recortado: en las
-   plazuelas no nace nada, en ninguna época.
+1. **1772, al nacer** (paso `manzanas-1772`, `completar` en `tools/geo/manzanas_completas.py`): las plazuelas del
+   registro abren las manzanas recién nacidas, sean de la referencia (`U1772-…`) o envolventes (`V1772-…`). Las
+   casas se recortan al nuevo límite al generarse y los árboles se siembran en el límite recortado: en lo abierto no
+   nace nada, en ninguna época.
 2. **1843, las heredadas** (paso `retiro-1843`, `tools/plazas-manzanas.mjs`): las unidades `plaza` **aprobadas** de
    `tools/geo/referencias/1843-manzanas.json` recortan las manzanas heredadas antes de R13. Las casas y los árboles
-   heredados de la apertura mueren en 1843, como en una manzana retirada (`casaEnZonas`); el contorno recortado se
-   hereda a 1889 y las épocas siguientes, así que la plaza queda abierta de ahí en adelante.
-3. **Identidad**: si la plaza parte una manzana, la parte mayor conserva el id y las demás llevan `-R<k>`
-   (`recortadaDe`, `id_libre` de `solar_hitos.py`). Una apertura menor que 25 m² es ruido de calce y se deja; un
-   resto menor que eso se va con la apertura.
-4. **La apertura no vuelve nunca**: a diferencia de la franja de un hito (mecanismo 1), la plaza es del plano, no
-   muere. Por eso las aperturas no entran en `recortesPorHito`: quedan en `plazuelasAbiertas`
-   (`manzanas-1772-informe.json`) y `plazasAbiertas` (`retiro1843/manzanas-1843-informe.json`).
+   heredados de la apertura mueren en 1843, como en una manzana retirada (`casaEnZonas`; se cuentan aparte, en
+   `casasRetiradasPorPlaza`); el contorno recortado se hereda a 1889 y las épocas siguientes.
+3. **Lo que no abre** (las mismas tres reglas en los dos caminos):
+   - **el roce**: menos de 25 m² (`FRANJA_MINIMA_M2`, el solar mínimo que conserva el retiro), o menos de un décimo
+     de la plaza **y** de la manzana (`ROCE` de `hitos_manzanas.py`: «menos de un décimo no se distingue del error
+     de calce»). Es el desborde del calce al otro lado de la calle, no la plaza;
+   - **el recinto de un hito en pie**: un edificio no es espacio abierto. El calce puede llevar la plaza encima de la
+     iglesia que el plano dibuja a su lado; el recinto no se abre y, si la plaza deja entre el recinto y el resto de
+     su cuadra una junta de 6 m o menos (`JUNTA_M`, menos que una calle), la junta tampoco: el hito sigue dentro de
+     su manzana (R13). Más lejos, el recinto queda como parte suelta y R13 lo mide solo;
+   - **la plaza que ya tiene modelo**: la unidad cuya mitad o más (`MODELADA`) cae en el claro de un hito de suelo
+     abierto (`transitable` en `src/hitos/plantas.js`: la Plaza Mayor, el Parque Carabobo…). Ese claro nunca es
+     manzana y R13 lo mide con su hito; la unidad de la referencia trae además las calles de alrededor.
+4. **Identidad**: si la plaza parte una manzana, la parte mayor conserva el id y las demás llevan `-R<k>`
+   (`recortadaDe`, `id_libre` de `solar_hitos.py`), cada una con su rectángulo. Un resto menor que 25 m² se va con la
+   apertura. Abrir es idempotente.
+5. **La apertura no vuelve con el tiempo**: a diferencia de la franja de un hito (mecanismo 1), no depende de la vida
+   de ningún hito, y por eso no entra en `recortesPorHito`: queda en `plazuelasAbiertas`
+   (`manzanas-1772-informe.json`) y `plazasAbiertas` (`retiro1843/manzanas-1843-informe.json`). Deja de ser plaza
+   solo donde **el solar de un hito posterior la toma** (mecanismo 1: la manzana del Teatro Municipal gana en 1889
+   los 661 m² de su recinto que caen en la plazuela de San Pablo, sobre la que el teatro se levantó) o donde el
+   plano de una época posterior levanta una manzana nueva. Se probó vedar las aperturas al mecanismo 1: el Teatro
+   pasaba de «chico, dentro de `U1772-0051`» a «a caballo» en 1889–1946 (el 34 % del recinto sobre plaza vedada);
+   se dejó la excepción escrita en R7.
 
 ## Lo que abre
 
-- Las cuatro plazuelas de 1772 (registro T33j.8c, trazadas sobre el original). `P1772-001` (el ensanche junto a la
-  iglesia de Altagracia, de identidad no verificada en el registro) abre 1.913 m² de `U1772-0055`, 3.420 m² de
-  `U1772-0067` y 126 m² de `U1772-0068`; `P1772-002`, 1.824 m² de `U1772-0210`; `P1772-004`, 2.033 m² de
-  `U1772-0104`; y `P1772-003` (alrededor de Santa Rosalía) solo toca envolventes, que nacen sin pisarla
-  (`V1772-37014-0-0`, `V1772-23212-0-0`). El suelo de manzana sobre las plazuelas pasa de 9.182 m² a 0 y las casas
-  generadas con la mitad o más dentro de una plazuela, de 17 a 0 (8, 5, 2 y 2 por plazuela; el diagnóstico contaba
-  20 con otro criterio).
-- La plazuela de San Pablo en 1843 (`U1843-0249`, el cuadro blanco con pila de Jesurún): abre 737 m² de
-  `U1772-0051` y 3.716 m² de `U1772-0052` (la cuadra del Teatro Municipal, #246), y los roces del mismo cuadro sobre
-  `U1772-0065` (56 m²) y `U1772-0066` (273 m²), porque la unidad pasa por encima de la calle este-oeste.
-- La Plaza Mayor (`U1843-0143`, también `plaza` aprobada) no abre nada: ya tiene modelo (el hito `plaza-bolivar`,
-  cuyo claro nunca es manzana). La unidad de la referencia trae las calles de alrededor y el error del calce (mide
-  unos 12 m más por lado que el claro) y en una primera corrida rozaba 43 m² de `U1772-0094` y 280 m² de
-  `U1772-0204`; una plaza cuya mitad o más cae en el claro modelado no abre nada (`MODELADA`).
+- **Las plazuelas de 1772** (registro T33j.8c, trazadas sobre el original):
+  - `P1772-001`, el ensanche junto a la iglesia de Altagracia: 1.913 m² de `U1772-0055` y 2.177 m² de `U1772-0067`.
+    En el original es un blanco de 25×62 px a los dos lados de la calle, con muescas en las dos cuadras, y la
+    iglesia (el recuadro con la cruz) queda pegada a su borde oeste: el trazo del registro es fiel. Llevado a 1936
+    por el calce (18,7 m RMS) cubría entero el recinto del hito `altagracia`; con la regla del recinto, la iglesia
+    sigue dentro de `U1772-0067` (queda como una península, con 1.292 m² de la plazuela sin abrir: el recinto y la
+    junta) y la plazuela se abre alrededor. El roce de 126 m² sobre `U1772-0068` (menos del 2 % de la plaza y del
+    1 % de la manzana) no abre.
+  - `P1772-002`: 1.824 m² de `U1772-0210`. `P1772-004`: 2.033 m² de `U1772-0104`.
+  - `P1772-003`, alrededor de Santa Rosalía: 229 m² de la envolvente `V1772-23212-0-0` (el 57 % de ella); los 60 m²
+    que pisa de `V1772-37014-0-0` (el 1 % de las dos) son roce.
+  - El suelo de manzana sobre las plazuelas pasa de 9.182 m² a 1.352 (el recinto de Altagracia con su junta y el
+    roce de Santa Rosalía) y las casas generadas con la mitad o más dentro de una plazuela, de 17 a 0 (8, 5, 2 y 2
+    por plazuela; el diagnóstico contaba 20 con otro criterio).
+- **La plazuela de San Pablo en 1843** (`U1843-0249`, el cuadro blanco con pila de Jesurún): abre 726 m² de
+  `U1772-0051` (los 737 que pisa, menos lo que es recinto de la iglesia) y 3.716 m² de `U1772-0052`, la cuadra del
+  Teatro Municipal (#246). Lo que la caja pisa al otro lado de la calle, 56 m² de `U1772-0065` y 273 m² de
+  `U1772-0066` (el 1 % y el 5 % de la plaza, el 0,3 % y el 1,6 % de cada manzana), es roce y no abre.
+- **La Plaza Mayor** (`U1843-0143`, también `plaza` aprobada) no abre nada: ya tiene modelo (`plaza-bolivar`). En
+  una primera corrida, sin esa regla, rozaba 43 m² de `U1772-0094` y 280 m² de `U1772-0204`.
 
 ## Lo que queda delimitado, sin abrir
 
@@ -61,34 +81,39 @@ suelo de manzana. `tools/geo/plazas_manzanas.py` (`abrir_plazas`):
 
 Los pasos `manzanas-1772` a `retiro-1946` corridos sobre **copias** de los intermedios de
 `/disco/dev/caracas-datos-sur` (que no se tocó), con dos códigos: `main` `5072bca1` (**antes**) y esta rama
-(**después**). Los datos no se publican. Casas y árboles son los de la ciudad final (`retiro1946/ciudad.json` y
-`arboles.bin`) en pie en cada época; los cruces son las filas de `docs/manzanas-hitos.json`.
+(**después**, tras la revisión de #412). Los datos no se publican. Casas y árboles son los de la ciudad final
+(`retiro1946/ciudad.json` y `arboles.bin`) en pie en cada época; los cruces son las filas de
+`docs/manzanas-hitos.json`.
 
 | Época | Manzanas antes | después | Retiradas (R13) antes | después | Casas en pie antes | después | Árboles en pie antes | después | Cruces de la tabla R13 antes | después | Aperturas (m²) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1772 | 254 | 254 | 1 | 1 | 3.159 | 3.146 | 31.455 | 31.446 | 14 | 13 | 5 (9.316), al nacer |
-| 1843 | 399 | 398 | 1 | 1 | 4.185 | 4.165 | 32.432 | 32.420 | 15 | 14 | 4 (4.782) |
-| 1889 | 485 | 484 | 3 | 3 | 4.845 | 4.826 | 33.098 | 33.086 | 19 | 18 | heredadas |
-| 1911 | 876 | 875 | 11 | 11 | 5.946 | 5.927 | 34.411 | 34.399 | 31 | 30 | heredadas |
-| 1936 | 7.051 | 7.050 | 31 | 31 | 15.292 | 15.273 | 43.284 | 43.274 | 54 | 53 | heredadas |
-| 1946 | 10.661 | 10.660 | 53 | 53 | 19.298 | 19.279 | 50.221 | 50.211 | 80 | 79 | heredadas |
+| 1772 | 254 | 254 | 1 | 1 | 3.159 | 3.146 | 31.455 | 31.447 | 14 | 14 | 5 manzanas (8.176), al nacer |
+| 1843 | 399 | 398 | 1 | 1 | 4.185 | 4.164 | 32.432 | 32.421 | 15 | 15 | 2 manzanas (4.442) |
+| 1889 | 485 | 484 | 3 | 3 | 4.845 | 4.825 | 33.098 | 33.087 | 19 | 19 | heredadas |
+| 1911 | 876 | 875 | 11 | 11 | 5.946 | 5.926 | 34.411 | 34.400 | 31 | 31 | heredadas |
+| 1936 | 7.051 | 7.050 | 31 | 31 | 15.292 | 15.272 | 43.284 | 43.275 | 54 | 54 | heredadas |
+| 1946 | 10.661 | 10.660 | 53 | 53 | 19.298 | 19.278 | 50.221 | 50.212 | 80 | 80 | heredadas |
 
-- **R13 no cambia**: las mismas manzanas retiradas en las seis épocas (`retiradasPorHito` idéntico) y la tabla de
-  cruces que no son «chico, se conserva» sale idéntica. El único cruce que desaparece, en las seis épocas, es
-  «Altagracia, chico, dentro de `U1772-0067`»: el ensanche `P1772-001` del registro cubre el recinto de la iglesia
-  y la deja en la plazuela, a medio metro de su cuadra, como suelo ocupado sin dueña (mecanismo 1). El registro dice
-  «junto a la iglesia» y no verifica la identidad del espacio: queda dicho, no corregido.
+- **R13 no cambia nada**: las mismas manzanas retiradas (`retiradasPorHito` idéntico) y las mismas filas de la tabla,
+  con la misma clase, en las seis épocas (en la primera versión de este PR se perdía «Altagracia, chico, dentro de
+  `U1772-0067`»: la regla del recinto la devuelve).
 - **Casas**: 13 menos en pie en 1772 (las generadas de las plazuelas: las que caían enteras se van y las que
-  asomaban se recortan al límite) y 20 menos de 1843 en adelante: las 13, y 7 heredadas que mueren en la plazuela de
-  San Pablo (`casasRetiradasPorHito` de 1843 pasa de 2 a 9). `casasNuevas` es idéntico en 1843–1946 (1.028, 680,
-  1.108, 9.364, 4.174).
-- **Árboles**: de 9 a 12 menos por época, los de las aperturas.
+  asomaban se recortan al límite) y 20 o 21 menos de 1843 en adelante: las 13, las 7 heredadas que mueren en la
+  plazuela de San Pablo (`casasRetiradasPorPlaza` de 1843; `casasRetiradasPorHito` sigue en 2) y una casa nueva
+  menos en 1843 (1.028 → 1.027, por `U1843-0267`). `casasNuevas` es idéntico en 1889–1946 (680, 1.108, 9.364, 4.174).
+- **Árboles**: de 8 a 11 menos por época, los de las aperturas.
 - **Una manzana menos desde 1843**: `U1843-0267` (nueva en 1843, junto a la plazuela de Santa Rosalía) pasa de tres
-  partes a dos, con 465 m² más en total: la envolvente `V1772-23212-0-0`, que la partía, cede 179 m² a la plazuela.
-- **El Teatro Municipal en 1889** (mecanismo 1 sobre la plaza abierta): antes recortaba 198 m² de `U1772-0052`;
-  ahora ese suelo ya es plaza y su manzana, `U1772-0051`, gana los 661 m² del recinto que quedaban fuera de toda
-  manzana (antes 176): el teatro de 1881 toma su solar de la plazuela, que sigue abierta al norte.
-- `pytest tools/geo/tests`: 1.138 passed. `npx vitest run`: 2 failed | 2.603 passed; los dos (`hitos.test.js` «pocos triángulos» e `hitos-palacios.test.js` «malla liviana») fallan igual en `main` con la suite completa y pasan solos (carga de la máquina, no este cambio). No se midió el tiempo por cuadro
+  partes a dos: la envolvente `V1772-23212-0-0`, que la partía, cede 229 m² a la plazuela. Es el único lugar donde
+  una manzana nueva de un plano posterior ocupa una plazuela de 1772: el plano de 1843 raya esa cuadra y
+  `U1843-0267` levanta 2.228 m² sobre `P1772-003` y 175 sobre `P1772-004` (medido en la corrida de después).
+- **Mecanismo 1 sobre lo abierto**: en 1889 el Teatro Municipal ya no recorta 198 m² de `U1772-0052` (ese suelo es
+  plaza) y su manzana, `U1772-0051`, gana los 661 m² del recinto que quedaban fuera de toda manzana (antes 176); la
+  plazuela sigue abierta al norte del teatro. En 1772, `U1772-0067` gana 119 m² del recinto de Altagracia (la banda
+  del retiro de 1 m).
+- **A pie de las plazuelas de 1772**: miré las vistas de costado de `P1772-001` y `P1772-002` buscando muñones de
+  casas recortadas en el borde: no los hay (los trozos de menos de 3 m² no nacen y las casas recortadas conservan su
+  fachada); no las recorrí en el modo a pie.
+- `pytest tools/geo/tests`: 1.149 passed. `npx vitest run`: 2 failed | 2.606 passed; los dos (`hitos.test.js` «pocos triángulos» e `hitos-palacios.test.js` «malla liviana») fallan igual en `main` con la suite completa en esta máquina, pasan solos y pasan en el CI. No se midió el tiempo por cuadro
   ni los modos a pie, en avión y manejando; falta la prueba de una persona.
 
 ## Capturas
@@ -102,7 +127,8 @@ reemplazan la prueba de una persona.
 | San Pablo, 1843, desde arriba: la plazuela del plano de Jesurún, al norte de la iglesia, deja de tener casas | ![antes](capturas/plazas-manzanas/san-pablo-antes-1843-arriba.webp) | ![después](capturas/plazas-manzanas/san-pablo-despues-1843-arriba.webp) |
 | San Pablo, 1843, de costado | ![antes](capturas/plazas-manzanas/san-pablo-antes-1843-costado.webp) | ![después](capturas/plazas-manzanas/san-pablo-despues-1843-costado.webp) |
 | Teatro Municipal (cámara de San Pablo), 1889, desde arriba: la plaza sigue abierta al norte del teatro | ![antes](capturas/plazas-manzanas/san-pablo-antes-1889-arriba.webp) | ![después](capturas/plazas-manzanas/san-pablo-despues-1889-arriba.webp) |
-| Plazuela `P1772-001` (Altagracia), 1772, desde arriba | ![antes](capturas/plazas-manzanas/plazuela-1772-001-antes-1772-arriba.webp) | ![después](capturas/plazas-manzanas/plazuela-1772-001-despues-1772-arriba.webp) |
+| Plazuela `P1772-001` (Altagracia), 1772, desde arriba: el ensanche abierto a los dos lados de la calle; la iglesia sigue en su cuadra | ![antes](capturas/plazas-manzanas/plazuela-1772-001-antes-1772-arriba.webp) | ![después](capturas/plazas-manzanas/plazuela-1772-001-despues-1772-arriba.webp) |
+| Plazuela `P1772-001`, 1772, de costado | ![antes](capturas/plazas-manzanas/plazuela-1772-001-antes-1772-costado.webp) | ![después](capturas/plazas-manzanas/plazuela-1772-001-despues-1772-costado.webp) |
 | Plazuela `P1772-002`, 1772, desde arriba | ![antes](capturas/plazas-manzanas/plazuela-1772-002-antes-1772-arriba.webp) | ![después](capturas/plazas-manzanas/plazuela-1772-002-despues-1772-arriba.webp) |
 | Santa Rosalía (`P1772-003` y `P1772-004`), 1772, desde arriba | ![antes](capturas/plazas-manzanas/santa-rosalia-antes-1772-arriba.webp) | ![después](capturas/plazas-manzanas/santa-rosalia-despues-1772-arriba.webp) |
 | Regresión: San Pablo, 1772, desde arriba (la plazuela de San Pablo de 1772 no está en el registro: 145 píxeles de 1.296.000 cambian) | ![antes](capturas/plazas-manzanas/san-pablo-antes-1772-arriba.webp) | ![después](capturas/plazas-manzanas/san-pablo-despues-1772-arriba.webp) |

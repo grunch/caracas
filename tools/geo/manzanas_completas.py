@@ -14,7 +14,6 @@ from shapely.geometry.polygon import orient
 from union_robusta import unir
 from hitos_manzanas import hitos_de_epoca, OCUPA_BUENA_PARTE, ROCE_M2
 from plazas_manzanas import abrir_plazas
-from solar_hitos import FRANJA_MINIMA_M2
 
 
 def partes(g):
@@ -113,9 +112,7 @@ def completar(datos, seleccion, hitos, metro, plazuelas=()):
         solares_de.setdefault(raiz(j), []).append(solar)
     reservas = [(h['id'], Polygon(p)) for h in hitos if h.get('nace', 0) <= 1 and (not h.get('muere') or h['muere'] > 1)
                 for p in (h.get('suprime') or h.get('planta', []))]
-    # las plazuelas del registro (specs/13, R7; mecanismo 2 de #245) son terreno vedado, como el claro de la Plaza Mayor
-    vedadas = unary_union([Polygon(p['poligono']).buffer(0) for p in plazuelas])
-    protegidos = unary_union([unary_union([p for id, p in reservas if id == PLAZA]), vedadas])
+    protegidos = unary_union([p for id, p in reservas if id == PLAZA])
     for grupo in sorted(grupos.values(), key=lambda g: (-unary_union([restantes[i] for i in g]).convex_hull.area, min(originales[i] for i in g))):
         del_grupo = solares_de.get(raiz(grupo[0]), [])
         union = unary_union([restantes[i] for i in grupo]+del_grupo)
@@ -125,9 +122,6 @@ def completar(datos, seleccion, hitos, metro, plazuelas=()):
             limite = Polygon(q.exterior).difference(ocupados).difference(protegidos)
             for l, p in enumerate(partes(limite)):
                 if p.area*metro*metro < 1:
-                    continue
-                # el retazo que deja una plazuela, menor que el solar mínimo, es ruido de calce: no nace
-                if p.area*metro*metro < FRANJA_MINIMA_M2 and not vedadas.is_empty and p.distance(vedadas) < 1/metro:
                     continue
                 id = f"V1772-{min(originales[i] for i in grupo):05d}-{k}-{l}"
                 rect = orient(p.minimum_rotated_rectangle, sign=1)
@@ -145,8 +139,13 @@ def completar(datos, seleccion, hitos, metro, plazuelas=()):
                            **({'solaresDeHitos': suyos} if suyos else {}),
                            'areaM2': p.area*metro*metro})
                 ocupados = unary_union([ocupados,p])
-    # las plazuelas abren también las manzanas de la referencia (las envolventes ya nacen sin pisarlas)
-    apertura = abrir_plazas(ms, plazuelas, metro) if plazuelas else {'manzanas': [], 'aperturas': []}
+    # Las plazuelas del registro abren las manzanas al nacer (specs/13, R7; mecanismo 2 de #245), sean de la referencia o
+    # envolventes. El recinto de un hito en pie no es plaza, y la plaza que ya tiene modelo (un hito de suelo abierto,
+    # `transitable`) no abre nada.
+    en_pie = [h for h in hitos if h.get('nace', 0) <= 1 and (not h.get('muere') or h['muere'] > 1)]
+    modeladas = [p for h in en_pie if h.get('transitable') for p in h.get('planta', [])]
+    recintos = [p for h in en_pie if not h.get('transitable') for p in (h.get('suprime') or h.get('planta', []))]
+    apertura = abrir_plazas(ms, plazuelas, metro, modeladas, recintos)
     cambiadas = {m['id']: m for m in apertura['manzanas'] if 'recortadaDe' not in m}
     ms = [cambiadas.get(m['id'], m) for m in ms if not cambiadas.get(m['id'], {}).get('retiradaPorRecorte')]
     ms += [m for m in apertura['manzanas'] if 'recortadaDe' in m]

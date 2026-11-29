@@ -1,5 +1,6 @@
 // Capturas comparables de los templos (Santa Rosalía, San Juan y San José, #259; La Candelaria, #243; Las Mercedes, #244;
-// San Pablo, #246):
+// San Pablo, #246) y de las plazuelas del registro de 1772 (`plazuela-1772-001` y `-002`, #245; las otras dos entran en
+// la vista de Santa Rosalía):
 //   node tests/e2e/capturas-templos.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas, desde arriba y de costado (hacia la fachada). TEMPLO=san-jose saca solo ese;
 // TEMPLO_EPOCA=1911, solo esa época; TEMPLO_VISTA=arriba, solo esa vista; TEMPLO_MODO=tinta, sin color;
