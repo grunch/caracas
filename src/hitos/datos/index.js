@@ -34,6 +34,7 @@ import { parques } from './parques.js'
 import { hotelMajestic } from './majestic.js'
 import { hotelAvila } from './hotel-avila.js'
 import { institutoAnatomico } from './instituto-anatomico.js'
+import { cuadraBolivar } from './cuadra-bolivar.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -58,6 +59,7 @@ export const HITOS = Object.freeze([
   hotelMajestic, // #103: el hotel de 1930 frente al Teatro Municipal, en 1936 y 1946
   hotelAvila, // #372: el Hotel Ávila de San Bernardino, en 1946
   institutoAnatomico, // #354: la escuela de medicina junto al Hospital Vargas, desde 1911
+  cuadraBolivar, // #369: la casa de campo de la familia Bolívar junto al Guaire, desde 1843
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
