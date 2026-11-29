@@ -133,6 +133,7 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
   function precargar() {
     if (!cargarFichas) return Promise.resolve(textos)
     if (pedidoDeFichas) return pedidoDeFichas
+    const avisabaDelFallo = textosFallaron
     textosPendientes = true
     textosFallaron = false
     pedidoDeFichas = (async () => cargarFichas())().then((nuevas) => {
@@ -145,6 +146,7 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, cargarF
       if (estado.marca) componer() // la ficha abierta avisa en vez de quedarse a medias sin decirlo
       return textos
     })
+    if (avisabaDelFallo && estado.marca) componer() // se reintenta con la ficha abierta: el aviso vuelve a «buscando»
     return pedidoDeFichas
   }
 

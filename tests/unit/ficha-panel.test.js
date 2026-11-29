@@ -311,10 +311,10 @@ describe('el panel de la ficha y el visor de fotos', () => {
       .toEqual(['No se pudo traer lo que se sabe de los lugares: recarga la página para leerlo.']))
     expect(avisado).toHaveBeenCalledWith('fichas: sin red')
 
-    // el fallo no deja el pedido pegado: al volver a abrir una ficha se reintenta y, si llega, el aviso se va
+    // el fallo no deja el pedido pegado: al reintentar con la ficha abierta el aviso vuelve a «buscando»
     let resolver
     cargarFichas.mockImplementation(() => new Promise((ok) => { resolver = ok }))
-    diferidas.abrir('plaza')
+    diferidas.precargar()
     expect(cargarFichas).toHaveBeenCalledTimes(2)
     expect(panelDiferido.porClase('faltan').map((h) => h.textContent)).toEqual(['Buscando lo que se sabe de este lugar…'])
     resolver(FICHAS)
