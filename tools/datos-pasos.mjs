@@ -27,7 +27,7 @@ const GEO = (...nombres) => nombres.map((n) => `tools/geo/${n}.py`)
 const CODIGO_HITOS = readdirSync(new URL('../src/hitos/', import.meta.url), {recursive:true})
   .filter(n=>n.endsWith('.js')).sort().map(n=>`src/hitos/${n}`)
 // «Ningún hito sobre una manzana» (specs/13, R13): la medida y la decisión que usan los pasos de retiro
-const REGLA_HITOS = ['tools/hitos-manzanas.mjs', 'tools/geo/hitos_manzanas.py']
+const REGLA_HITOS = ['tools/hitos-manzanas.mjs', 'tools/geo/hitos_manzanas.py', 'tools/solar-hitos.mjs', 'tools/geo/solar_hitos.py']
 const OSM_HOY = 'fuentes/derivados/hoy/osm.json'
 export const DESCARGAR = process.argv.includes('--descargar') // vuelve a bajar OSM aunque haya caché
 
