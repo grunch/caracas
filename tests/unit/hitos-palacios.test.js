@@ -159,6 +159,8 @@ describe('los edificios civiles', () => {
     // El Hotel Majestic (#103) añade 394: medido 660.170 antes de 1946 y 1.139.683 en total; los topes suben a 662.000 y 1.142.000.
     // El Hotel Ávila (#372) no suma antes de 1946 y añade 75 al total.
     // Con los tres juntos (main dcd308ac fusionado en #254): medido 660.721 y 1.140.309, dentro de esos mismos topes.
+    // El Mercado de San Pablo (#364) suma 118: con la Universidad (#409), el Majestic y el Ávila dentro, medido
+    // 660.879 antes de 1946 y 1.140.467 en total, dentro de los topes de 662.000 y 1.142.000 que ya puso #103.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(662_000)
     expect(d.indices.length / 3).toBeLessThan(1_142_000)
     expect(d.rangos.length).toBe(HITOS.length)
