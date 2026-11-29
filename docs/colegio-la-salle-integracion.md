@@ -92,12 +92,12 @@ manzana siguen exactamente como en `main`.
 No cambia la geometría: ni un triángulo, ni una llamada de dibujo, ni un worker. Solo crecen los textos (una
 marca y una ficha), que viajan en el JS de entrada.
 
-Eso sí, **el texto pesa**. Cuando se abrió este PR, `main` ya medía 362,4 kB al abrir con el tope en 362 y
-fallaba `tools/rendimiento/presupuesto-build.mjs`: lo había dejado así el Teatro Ayacucho (#374), que dio el
-rendimiento por «no aplica» mirando solo la geometría. La Universidad (#254) subió después los topes a **366 y
-213**. Con el colegio encima, el build mide **365,9 / 210,1 kB**: entra, pero el de JS al abrir queda a 0,1 kB
-del tope, así que el próximo PR que agregue textos tiene que volver a medirlo y subirlo. Queda dicho en la nota
-de `tools/rendimiento/presupuesto.json`.
+Eso sí, **el texto pesa**. Cuando se abrió este PR, `main` ya venía fallando
+`tools/rendimiento/presupuesto-build.mjs` —362,4 kB al abrir con el tope en 362— porque el Teatro Ayacucho
+(#374), de esta misma tanda, dio el rendimiento por «no aplica» mirando solo la geometría. Medido ahora sobre
+`main` `bfc9c2cd`, que mide **365,7 / 210,1 kB**: con el colegio, **367,0 / 210,1 kB**, así que el tope de JS
+al abrir sube de **366 a 370** (lo medido más 2 kB, redondeado hacia arriba y con algo de margen, porque cada
+PR de marcas y fichas lo viene rozando); el de workers, 213, no se toca.
 
 ## Qué haría falta para modelarlo
 
