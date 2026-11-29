@@ -117,6 +117,8 @@ describe('construirHitos', () => {
     // #322, que suman 3.057.
     // San Jacinto (#245): convento (1.400), solar de 1889 (590) y mercado (593) suman 2.583: medido 654.284 antes de 1946 y
     // 1.133.657 en total, dentro de los topes de 660.000 y 1.140.000.
+    // La fase de 1946 del Cementerio General del Sur (#250) suma 1.735 y 1.775; con main hasta #405 (hipódromo, Parque
+    // Carabobo, solar de los hitos), medido 661.467 y 1.140.980: los topes suben a 664.000 y 1.143.000 (lo medido más 2.000).
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(664_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
