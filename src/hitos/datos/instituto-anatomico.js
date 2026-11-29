@@ -13,7 +13,7 @@
  * El marco: el origen es un punto interior del solar; el eje corre a lo largo de las alas, hacia el este
  * (ligeramente al sur, como la trama del barrio). a = metros sobre el eje, b = metros a su derecha (el sur).
  */
-import { METRO, rectanguloPx } from './marco.js'
+import { rectanguloPx } from './marco.js'
 
 /** El origen y el eje del rayado leídos en el mosaico de 1936 (0,5 m por píxel). */
 export const MARCO = Object.freeze({ x: 10000, y: 4687, eje: Object.freeze([0.9689, 0.2476]) })
@@ -35,8 +35,13 @@ export const ALTO_M = 7 // estimado: un piso institucional alto de 1911, como la
 const rect = ({ a0, a1, b0, b1 }) => rectanguloPx(MARCO, a1 - a0, b1 - b0, (a0 + a1) / 2, (b0 + b1) / 2)
 const alas = Object.values(ALAS).map(rect)
 const bloque = [rect(BLOQUE)]
-/** De píxeles del mosaico a metros del marco del hito (los prismas van en metros). */
-const aMetros = ([px, py]) => [(px - MARCO.x) * METRO, (py - MARCO.y) * METRO]
+/**
+ * Las esquinas de un ala en metros del **marco local** del hito (a sobre el eje, b a su derecha). Los prismas van
+ * así, sin girar: el pintor aplica el giro del eje una sola vez (matrizDeMarco, src/hitos/lienzo.js). Si se les
+ * pasaran los píxeles de `rect` convertidos a metros, el eje se aplicaría dos veces y el volumen saldría girado
+ * 14,3° respecto de su planta.
+ */
+const enMarco = ({ a0, a1, b0, b1 }) => [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]
 
 const SALUD = 'Daniel Sánchez, «Luis Razetti y el movimiento de renovación médica (1891-1911)», lawebdelasalud.com (2021, por cortesía de la Academia Nacional de Medicina): https://lawebdelasalud.com/luis-razetti-y-el-movimiento-de-renovacion-medica-1891-1911/'
 const CRONO = 'L. A. Angulo Arvelo, cronología 1910-1919: https://historiadelamedicinaenvenezuela.blogspot.com/2018/03/capitulo-v-1910-1919.html'
@@ -49,7 +54,7 @@ export const institutoAnatomico = Object.freeze({
   planta: alas, suprime: bloque, sinArboles: bloque, solarCompleto: true,
   // Una envolvente: las alas rayadas del plano de 1936 a una altura pareja, con techo plano. Sin fachada,
   // vanos ni anfiteatro interior: ninguna vista con licencia identificada.
-  partes: [{ tipo: 'prismas', poligonos: alas.map((ala) => ala.map(aMetros)), alto: ALTO_M }],
+  partes: [{ tipo: 'prismas', poligonos: Object.values(ALAS).map(enMarco), alto: ALTO_M }],
   fuente: `${SALUD} (decreto de construcción del 19 de diciembre de 1910; obras del 27 de diciembre de 1910 a junio de 1911; «Ricardo Razetti fue el ingeniero proyectista y Carlos Martínez el ingeniero constructor»; inaugurado el 25 de junio de 1911; anfiteatro; desde 1912 sede de la escuela médica de San Lorenzo; «El instituto fue demolido en 1960 para dar paso a la Escuela de Medicina José María Vargas»); ${CRONO} (inaugurado en 1911 «de acuerdo con indicaciones del Dr. Razetti»); ${BIENAL} («the old and inadequate building built in 1911, located next to the Vargas Hospital»; el Instituto Anatómico nuevo de la Ciudad Universitaria se terminó en 1949 y abrió tres años después); plano de Razetti de 1911, leyenda n.º 17 «Instituto Anatómico.—E. 15.—Los Pirineos», mancha roja entre Pirineos y San Lorenzo; rayado «Escuela de Medicina» del plano DCN de 1936`,
   verificar: [
     'Alturas sin fuente: ninguna está medida ni publicada. Va una envolvente de techo plano de 7 m, como las salas de los museos (#261); existe una foto de 1911 (pie «Instituto Anatómico, esquina de San Lorenzo, 1911», lawebdelasalud.com) pero sin licencia ni autor identificados, y no se pudo consultar: no se usa para fachada ni alturas.',

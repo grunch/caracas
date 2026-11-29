@@ -102,6 +102,17 @@ describe('volumen y reserva', () => {
     }
   })
 
+  test('los prismas caen donde dice la planta: el eje gira una sola vez', () => {
+    const { desde, hasta } = datos.rangos.find((r) => r.id === 'instituto-anatomico')
+    const construidos = []
+    for (let i = desde; i < hasta; i++) construidos.push([datos.posiciones[i * 3], datos.posiciones[i * 3 + 2]])
+    for (const [px, py] of institutoAnatomico.planta.flat()) {
+      const { x, z } = coords.aMundo(px, py)
+      const cerca = Math.min(...construidos.map(([cx, cz]) => Math.hypot(cx - x, cz - z)))
+      expect(cerca, `esquina ${px},${py}`).toBeLessThan(0.1)
+    }
+  })
+
   test('reserva el bloque envolvente y nada más: ni el Hospital Vargas ni la calle', () => {
     expect(reservadoEn(aPixeles(0, 0), 4)).toBe(true)
     expect(reservadoEn(aPixeles(-11, 0), 5)).toBe(true) // el patio del oeste
