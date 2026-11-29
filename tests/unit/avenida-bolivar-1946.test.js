@@ -115,12 +115,12 @@ describe('el mapa de 1946 no adelanta la avenida', () => {
     }
   })
 
-  it('la marca del Hotel Majestic, que es aproximada, no cae en nada de lo que el plano deja en blanco', () => {
-    // Arrange
-    const majestic = MARCAS.find((m) => m.id === 'hotel-majestic')
+  it('la marca del Hotel Majestic, ya enlazada a su hito, no cae en nada de lo que el plano deja en blanco', () => {
+    // Arrange: la marca toma la posición del hito (el centro del lote documentado)
+    const majestic = marcas.find((m) => m.id === 'hotel-majestic')
     const enBlanco = BOLIVAR.tramos.filter((t) => t.trazo === 'en blanco')
 
     // Assert
-    expect(enBlanco.filter((t) => puntoEnPoligono([majestic.x, majestic.y], t.poligono_mosaico)).map((t) => t.id)).toEqual([])
+    expect(enBlanco.filter((t) => puntoEnPoligono([majestic.px, majestic.py], t.poligono_mosaico)).map((t) => t.id)).toEqual([])
   })
 })
