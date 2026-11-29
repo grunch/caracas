@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import {readFileSync} from 'node:fs'
-import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar,aplicarAjustes,resumenDeSolares} from '../../tools/hitos-manzanas-lib.mjs'
+import {paraMedir,separarRetiradas,casaEnZonas,zonasSinArboles,resumenDeRetiradas,tablaMd,ocupadasParaAmpliar,aplicarAjustes,resumenDeSolares,solaresQueActuan} from '../../tools/hitos-manzanas-lib.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 import {arbolesParaManzanas} from '../../tools/manzanas-arboles-lib.mjs'
 
@@ -171,7 +171,9 @@ describe('el solar de un hito es de una sola manzana (specs/13, R13; #245)',()=>
   expect(()=>aplicarAjustes([manzana('A',0,0)],ajuste({manzanas:[manzana('Z',0,0)]}))).toThrow(/Z/)
  })
  it('el resumen dice qué solar se sumó a qué manzana y qué franjas se recortaron',()=>{
-  const solares=[{hito:'casa-natal',manzana:'V1',sumadoM2:120.4,recortadas:[]},{hito:'san-carlos',manzana:null,sumadoM2:0,recortadas:['U1843-0051-A0']}]
+  const solares=[{hito:'casa-natal',manzana:'V1',sumadoM2:120.4,recortadas:[]},{hito:'san-carlos',manzana:null,sumadoM2:0,recortadas:['U1843-0051-A0']},
+   {hito:'hospital-vargas',manzana:null,sumadoM2:0,recortadas:[]}] // lejos de toda manzana: no actúa
+  expect(solaresQueActuan(solares).map(s=>s.hito)).toEqual(['casa-natal','san-carlos'])
   expect(resumenDeSolares(solares)).toEqual({'casa-natal':{manzana:'V1',sumadoM2:120,recortadas:[]},'san-carlos':{manzana:null,sumadoM2:0,recortadas:['U1843-0051-A0']}})
  })
 })

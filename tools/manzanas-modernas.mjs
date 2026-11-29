@@ -9,7 +9,7 @@ import {espacial,techosDeHitos} from './manzanas-completas.mjs'
 import {arbolesParaManzanas} from './manzanas-arboles-lib.mjs'
 import {codificarArboles} from './arboles-lib.mjs'
 import {retirarPorHitos,devolverPorHitos} from './hitos-manzanas.mjs'
-import {ocupadasParaAmpliar,resumenDeRetiradas,resumenDeDevueltas,resumenDeSolares,zonasDeArbolado,zonasSinArboles} from './hitos-manzanas-lib.mjs'
+import {ocupadasParaAmpliar,resumenDeRetiradas,resumenDeDevueltas,resumenDeSolares,solaresQueActuan,zonasDeArbolado,zonasSinArboles} from './hitos-manzanas-lib.mjs'
 import {ajustarAlSolar,nucleosDeCalzada} from './solar-hitos.mjs'
 
 const [añoTxt,anterior,salida]=process.argv.slice(2),año=Number(añoTxt)
@@ -25,18 +25,20 @@ const heredadas=retirarPorHitos(heredado.manzanas,epoca,meta.metro)
 // ya ningún hito las retira, vuelven como manzanas, sin casas (nada dice qué se levantó en el solar).
 const {siguen:previas,vuelven:devueltas}=devolverPorHitos(heredado.retiradasPorHito??[],epoca,meta.metro)
 // El solar de un hito es de una sola manzana (R13; #245): la heredada que tiene la mayor parte gana lo que quedaba fuera; las
-// demás pierden su franja; un recinto sin dueña es suelo ocupado y el plano no levanta otra manzana encima.
+// demás pierden su franja. Los recintos sin dueña quedan registrados, pero no recortan lo que el plano levanta: las manzanas
+// nuevas se miden enteras con R13 (un hito grande las retira enteras, como hasta ahora) y después pasan por este ajuste.
 const solarHeredado=ajustarAlSolar([...heredadas.quedan,...devueltas],epoca,meta.metro,{calzada,ocupadas:[...heredadas.retiradas,...previas]})
 const idsDevueltas=new Set(devueltas.map(m=>m.id))
 heredadas.quedan=solarHeredado.manzanas.filter(m=>!idsDevueltas.has(m.recortadaDe??m.id))
 const devueltasAjustadas=solarHeredado.manzanas.filter(m=>idsDevueltas.has(m.recortadaDe??m.id))
-const r=spawnSync(process.env.PY??'.venv/bin/python',['tools/geo/manzanas_modernas.py'],{input:JSON.stringify({entrada:`${anterior}/ciudad.json`,heredadas:[...ocupadasParaAmpliar(heredadas,previas,devueltasAjustadas),...solarHeredado.ocupados],hitos:hitosConPlanta(),epoca,metro:meta.metro}),encoding:'utf8',maxBuffer:128*1024*1024})
+const r=spawnSync(process.env.PY??'.venv/bin/python',['tools/geo/manzanas_modernas.py'],{input:JSON.stringify({entrada:`${anterior}/ciudad.json`,heredadas:ocupadasParaAmpliar(heredadas,previas,devueltasAjustadas),hitos:hitosConPlanta(),epoca,metro:meta.metro}),encoding:'utf8',maxBuffer:128*1024*1024})
 if(r.error||r.status!==0)throw Error(r.error?.message??r.stderr)
 const seleccion=JSON.parse(r.stdout),propias=retirarPorHitos(seleccion.manzanas,epoca,meta.metro)
 const retiradas=[...previas,...heredadas.retiradas,...propias.retiradas]
 const solarPropio=ajustarAlSolar(propias.quedan,epoca,meta.metro,{calzada,ocupadas:[...retiradas,...heredadas.quedan,...devueltasAjustadas]})
 propias.quedan=solarPropio.manzanas
-const solar={solares:[...solarHeredado.solares,...solarPropio.solares],recortes:[...solarHeredado.recortes,...solarPropio.recortes],zonas:[...solarHeredado.zonas,...solarPropio.zonas]}
+// las propias se miden con todo lo demás ocupado: de esa pasada solo cuentan los solares que recortan o ganan algo
+const solar={solares:[...solarHeredado.solares,...solaresQueActuan(solarPropio.solares)],recortes:[...solarHeredado.recortes,...solarPropio.recortes],zonas:[...solarHeredado.zonas,...solarPropio.zonas]}
 for(const m of propias.quedan){
  const c=[0,1].map(k=>m.poligono.reduce((s,p)=>s+p[k],0)/4)
  m.distancia=Math.hypot(c[0]-meta.plaza[0],c[1]-meta.plaza[1])*meta.metro

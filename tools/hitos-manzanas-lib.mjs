@@ -103,9 +103,11 @@ export function aplicarAjustes(manzanas,{manzanas:ajustadas,recortes,solares,ocu
   ocupados:ocupados.map((p,i)=>({id:`solar:${sinDueña[i]??i}`,poligono:p,huecos:[]}))}
 }
 
-/** { hito: {manzana que gana el solar (o null), m² sumados, manzanas recortadas} } */
+/** Los solares que cambiaron algo: tienen dueña, le sumaron suelo o recortaron otra manzana. */
+export const solaresQueActuan=solares=>solares.filter(s=>s.manzana!==null||s.sumadoM2>0||s.recortadas.length)
+/** { hito: {manzana que gana el solar (o null), m² sumados, manzanas recortadas} }, solo de los solares que actúan. */
 export function resumenDeSolares(solares){
- return Object.fromEntries(solares.map(s=>[s.hito,{manzana:s.manzana,sumadoM2:Math.round(s.sumadoM2),recortadas:s.recortadas}]))
+ return Object.fromEntries(solaresQueActuan(solares).map(s=>[s.hito,{manzana:s.manzana,sumadoM2:Math.round(s.sumadoM2),recortadas:s.recortadas}]))
 }
 
 /** { hito: [manzanas que retira] } */

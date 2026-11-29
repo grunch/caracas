@@ -31,9 +31,10 @@ const {ciudad,informe}=integrarManzanasEpoca(datos,manzanas,epoca,{retiradas:[..
 const completas=[...heredadasQueQuedan,...informe.manzanas].map(m=>({...m,arboles:m.arboles.map(a=>({...a,nace:epoca,muere:epoca+1}))}))
 const porId=new Map(completas.map(m=>[m.id,m])),bytes=await readFile(`${anterior}/arboles.bin`),arboles=[]
 for(let o=0;o<bytes.length;o+=8){const v=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:v&7,muere:(v>>3)&7,silvestre:!!(v&64)})}
-// las zonas de arbolado: las manzanas de la referencia con los árboles de la época (también las partes nuevas), y las franjas recortadas, vacías
-const idsBase=new Set(base.manzanas.map(m=>m.id))
-const arbolesNuevos=arbolesParaManzanas(arboles,[],[...base.manzanas.map(m=>({...m,...(porId.get(m.id)?{limite:porId.get(m.id).limite,huecos:porId.get(m.id).huecos}:{}),arboles:porId.get(m.id)?.arboles??[]})),...completas.filter(m=>!idsBase.has(m.id)),...zonasSinArboles(solar.zonas)],{epoca})
+// las zonas de arbolado: las manzanas de la referencia con los árboles de la época, las partes nuevas que dejó un recorte, las
+// franjas recortadas (vacías) y el contorno de las manzanas que ganaron solar (vacío: sus árboles ya van con la referencia)
+const idsBase=new Set(base.manzanas.map(m=>m.id)),crecidas=new Set(solar.solares.filter(s=>s.sumadoM2>0).map(s=>s.manzana))
+const arbolesNuevos=arbolesParaManzanas(arboles,[],[...base.manzanas.map(m=>({...m,arboles:porId.get(m.id)?.arboles??[]})),...completas.filter(m=>!idsBase.has(m.id)),...zonasSinArboles(solar.zonas),...completas.filter(m=>crecidas.has(m.id)).map(m=>({...m,arboles:[]}))],{epoca})
 await mkdir(salida,{recursive:true})
 const guardar=(nombre,d)=>writeFile(`${salida}/${nombre}`,JSON.stringify(d))
 await guardar('ciudad.json',ciudad)
