@@ -11,7 +11,9 @@ test.use({ viewport: { width: 400, height: 300 } })
 /** Píxeles que cambian en la vista del hito al esconder su geometría (0: no se dibuja en esa época). */
 const pixelesDelHito = (page, id, vista, epoca) => page.evaluate(([id, vista, epoca]) => {
   const l = window.lab
-  const malla = l.hitos
+  // lo que nace en 1946 va en otra malla, que se arma al llegar a esa época (src/main.js, prepararSilencio)
+  const malla = [l.hitos, l.hitosSilencio].find((m) => m?.userData.rangos.some((x) => x.id === id))
+  if (!malla) return 0 // todavía no hay malla que lo traiga: no se dibuja (y no se toca nada de la escena)
   const U = l.ciudad.U
   l.levantar(true)
   U.uOla.value = 1e5
@@ -59,6 +61,8 @@ test('el Hotel Ávila se dibuja en 1946 y en ninguna época anterior', async ({ 
   for (const epoca of [1, 2, 3, 4, 5, 6]) {
     await page.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
     await page.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e, epoca)
+    // la malla de 1946 se arma al llegar a esa época
+    if (epoca === NACE) await page.waitForFunction(() => window.lab.hitosSilencio?.userData?.rangos, null, { timeout: 120_000 })
     const cambiados = await pixelesDelHito(page, ID, VISTA, epoca)
     if (epoca < NACE) expect(cambiados, `${ID} no existe en la época ${epoca}`).toBe(0)
     else expect(cambiados, `${ID} se ve en la época ${epoca}`).toBeGreaterThan(40)
