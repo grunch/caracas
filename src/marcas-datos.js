@@ -162,8 +162,10 @@ export const MARCAS = Object.freeze([
   { id: 'san-agustin', hito: 'san-agustin', nombre: 'San Agustín', nace: 5, nivel: 3, alto: 32, fuente: `${P36} («Iglesia San Agustín»); IPC, Lo construido, pp.216–217: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf` },
   { id: 'nuevo-circo', hito: 'nuevo-circo', nombre: 'Nuevo Circo', nace: 5, nivel: 2, alto: 12, nota: 'La plaza de toros.', fuente: `${P36} («Nuevo Circo»); plano DCN de fotografías de 1946 («Nuevo Circo»): https://archive.org/details/WCWdb_18051; inauguración: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/` },
   { id: 'liceo-andres-bello', nombre: 'Liceo Andrés Bello', x: 10310, y: 7860, nace: 5, nivel: 3, alto: 9, fuente: `${P36} («Liceo Andrés Bello»)` },
-  { id: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo'], [5, 'Parque Carabobo']], x: 11085, y: 7830, nace: 3, nivel: 2,
-    fuente: `${P89} (plaza E «de Carabobo»); ${P36} («Parque Carabobo»)` },
+  // sobre el cuadro de los canteros del plano de 1936 (el hito: solo el suelo ajardinado)
+  { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; la fuente de Narváez no se dibuja.']], nace: 3, nivel: 2,
+    fuente: `${P89} (plaza E «de Carabobo»); ${P11} (plaza Z); ${P36} («Parque Carabobo»); inauguración en 1881 y reformas de 1911, 1924 y 1934: IAM Venezuela, https://iamvenezuela.org/2015/11/fuente-parque-carabobo/`,
+    dudas: 'El suelo es el dibujo genérico de las plazas del mapa (cruz, X, vuelta y redondel), que coincide con los tres planos pero no los calca; la fuente de 1934, los bustos y la estatua no se dibujan (docs/issue-265-parques.md).' },
   { id: 'puente-hierro', hito: 'puente-hierro', nombre: 'Puente de Hierro', nace: 3, nivel: 2, alto: 4, fuente: `${P89} (rótulo «Puente de hierro»); ${P36} («Puente de Hierro»); Silva Contreras (2004), pp. 32–34 y 40: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural` },
   { id: 'puente-sucre', nombres: [[3, 'Puente Constitución', 'Cruce anterior de la calle Sur 7.'], [4, 'Puente Sucre', 'Estructura metálica inaugurada en 1895.'], [5, 'Puente Sucre', 'Sustituto de concreto; no es la armadura de 1895.']], hito: 'puente-sucre', nace: 3, nivel: 3, alto: 4, fuente: `${P36} («Puente Sucre»); Silva Contreras (2004), pp. 34–35 y nota 11: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural`, dudas: 'El lugar del Constitución es interpretativo: va en las cabezas del Sucre (docs/puente-sucre-integracion.md). El puente de concreto de 1936 y 1946 no tiene alzado: no se dibuja.' },
 
@@ -220,7 +222,9 @@ export const MARCAS = Object.freeze([
     nota: 'La urbanización impulsada desde 1939, dibujada en el plano de 1946.',
     fuente: 'Plano DCN basado en fotografías aéreas de 1946, rótulo «San Bernardino»; Fundación Arquitectura y Ciudad: https://fundaayc.com/2016/11/04/1939-constitucion-de-la-empresa-que-construira-san-bernardino/',
     dudas: 'Marca de sector, no de un edificio. La hacienda anterior no se confunde con la urbanización. No se atribuye la misma fecha a todas sus casas.' },
-  { id: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2, fuente: `${P36} («Parque Los Caobos»)` },
+  { id: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2,
+    fuente: `${P36} («Parque Los Caobos»); plano DCN de 1946 («Parque Los Caobos», avenida Los Caobos); compra de parte de la hacienda Mosquera en 1925 para el Parque Sucre: Fundación Arquitectura y Ciudad, https://fundaayc.com/2013/09/17/1925-parque-sucre-hoy-los-caobos/`,
+    dudas: 'Sin hito: el plano de 1936 dibuja caminos y árboles sueltos, que el mapa ya trae del propio plano. El nombre oficial de 1925 era Parque Sucre; el plano de 1936 ya escribe «Los Caobos» y no se halló cuándo cambió. Extensión, diseño y fecha de apertura sin fuente (docs/issue-265-parques.md).' },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...MARCAS_PUENTES_CRUCES,
