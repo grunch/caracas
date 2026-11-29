@@ -1,0 +1,44 @@
+{
+  "fuente": "Plano de Mestre de 1889 (fuentes/mapas/1889-bnf-mestre) calzado sobre el mosaico base de 1936 (fuentes/derivados/1889/calzado.tif, TPS con RMS dejando uno fuera de 7,64 m), contrastado con el plano de Razetti de 1911 calzado (fuentes/derivados/1911/calzado.tif, RMS 6,71 m) y con el mosaico DCN de 1936",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "bloque medido como los anchos robustos (percentiles 0,5 a 99,5) del relleno rosado del plano calzado en el marco del damero (OpenCV) y cotejado a ojo sobre una ampliación de 4 aumentos; el trazo del plano mide 1 a 2 px (0,5 a 1 m). No es mensura catastral.",
+  "mercado": {
+    "rotulo_1889": "26, «Mercado San Pablo» en la leyenda («Explicaciones») del plano de Mestre",
+    "dibujo_1889": "bloque relleno de rosado (edificación pública, como el 25 del Teatro Municipal), con el eje largo de norte a sur, en la plazoleta entre el Puente San Pablo y el Puente Miranda, junto a la quebrada Caroata; la línea roja de tranvía pasa por su costado este",
+    "centro_leido_px": [8055.8, 7696],
+    "eje": [0.1659, -0.9861],
+    "marco": "el origen es el centro del bloque; a = metros a lo largo del bloque hacia el norte (9,5° al este del norte del mosaico, el eje del damero); b = metros a la derecha del eje (el este)",
+    "esquinas_leidas_px": { "noroeste": [8026.8, 7620.3], "noreste": [8107.9, 7633.9], "sureste": [8084.7, 7771.8], "suroeste": [8003.6, 7758.1] },
+    "relleno": { "centro": [8055.8, 7696], "lados_m": [69.9, 41.1], "area_rellena_m2": 2740 },
+    "bloque_del_modelo_m": [70, 41],
+    "corrimiento": {
+      "metros_al_norte": 8,
+      "centro_del_modelo_px": [8058.5, 7680.2],
+      "motivo": "donde el plano de Mestre pone el bloque, su extremo sur pisaba 257 m² (el 9 %) de la calle del modelo: la manzana V1772-36534-0-0, que viene del plano de 1772, discrepa del de 1889. Corrido 8 m por el eje hacia el norte, el bloque queda entero dentro de la manzana. El corrimiento es del orden del error del calce de 1889 (RMS 7,64 m) y se deshace cuando el generador reparta el solar (mecanismo 1, #404)."
+    },
+    "distancia_al_teatro_municipal_m": 147
+  },
+  "manzana_del_modelo": {
+    "id": "V1772-36534-0-0",
+    "poligono_px": [[8116.2, 7762.8], [7891.6, 7730.3], [7913.9, 7575.3], [8138.6, 7607.7]],
+    "area_cruda_m2": 8890,
+    "area_con_retiro_m2": 4223,
+    "casas_genericas": 14,
+    "presente_en": "1772 a 1936 (en 1946 el generador ya no la trae)",
+    "r13_1889": { "clase": "a caballo", "manzana_bajo_recinto": 0.38, "recinto_en_manzana_con_retiro": 0.56, "recinto_en_manzana_cruda": 1.0, "decision": "conservar" }
+  },
+  "otros_planos": {
+    "1772": "manzanas junto a la Caroata, sin ningún equipamiento rotulado legible en el lugar (calce de 18,7 m RMS): el mercado no existe y el modelo conserva su manzana genérica",
+    "1843": "el plano de Jesurún dibuja el lugar como terreno abierto junto a la Caroata, sin edificio; el mercado no existe",
+    "1897": "leyenda «EDIFICIOS PUBLICOS» del plano de Razetti (fuentes/mapas/1897-guiaccs-razetti-ciudad-y-parroquias, leída aquí): 32 «MERCADO PRINCIPAL — E. 2» y 33 «” DE SAN PABLO — S. 6». El mercado sigue en pie. Reproducción fotográfica a 1:10.000 (~2,7 m/px) y sin interior de manzanas (su ficha: muestra_interior_manzanas «no»): no da huella",
+    "1906": "leyenda del plano de Razetti (fuentes/mapas/1906-guiaccs-razetti-plano-de-caracas, leída aquí): 32 «Mercado Principal—E 3, San Jacinto á Dr. Paúl» y 33 «Colegio Municipal “San Pablo”—S 6, Puente San Pablo á Puente Miranda». El mismo número y la misma esquina ya son un colegio; cierra la horquilla del fin del mercado entre 1897 y 1906. Mismos límites de resolución",
+    "1911": "el plano de Razetti dibuja en el solar una plaza alargada con el «Edificio San Pablo» (n.º 44, planta en cruz, rojo de edificio público); la leyenda ya no trae el mercado. Ni la plaza ni ese edificio se modelan",
+    "1936": "el plano DCN rotula «Plaza Miranda» con sus canteros en el mismo solar; la marca plaza-miranda de main ya lo recoge",
+    "1946": "la plaza, reinaugurada en 1945 (FAC), dentro de la reurbanización de El Silencio ya construida alrededor"
+  },
+  "foto_1893": {
+    "procedencia": "«Mercado de San Pablo. Imagen aparecida en nº39 de El Cojo Ilustrado del 1 de agosto de 1893», reproducida por la Fundación Arquitectura y Ciudad: https://fundaayc.com/2023/02/19/sabia-usted-96/",
+    "que_muestra": "un volumen bajo y ancho con una crujía central más alta corrida a lo largo, con una hilera de vanos (linterna de ventilación), aleros, un basamento con escalinatas en la esquina y un kiosco vecino",
+    "limite": "imagen pequeña y sin escala: de ella salen solo la silueta (tres crujías, la central más alta) y las alturas estimadas; no se redistribuye aquí (publicada en 1893, pero la copia usada es la reproducción de la FAC)"
+  }
+}

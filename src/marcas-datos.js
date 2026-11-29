@@ -26,6 +26,10 @@ import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
 const P11 = 'plano de Razetti de 1911'
+// leídos en fuentes/mapas (reproducciones de guiaccs.com, 1:10.000, sin interior de manzanas: sirven para el
+// rótulo y la esquina, no para la huella); los usa el Mercado de San Pablo (#364)
+const P97 = 'leyenda del plano de Razetti de 1897 (fuentes/mapas/1897-guiaccs-razetti-ciudad-y-parroquias)'
+const P06 = 'leyenda del plano de Razetti de 1906 (fuentes/mapas/1906-guiaccs-razetti-plano-de-caracas)'
 const CG = 'conocimiento general, sin cotejar'
 const L43 = (letra, nombre) => `leyenda del plano de Jesurún de 1843 (${letra} «${nombre}»)`
 const SIN_LEYENDA = 'Nombre de la época 1772 sin cotejar con la leyenda de ese plano.'
@@ -166,6 +170,11 @@ export const MARCAS = Object.freeze([
     dudas: 'Sin huella: ni el plano de 1936 (la manzana sale lisa, sin parcelas) ni el de 1946 (4 m por píxel) dibujan el teatro, y no hay estudio en miraflores; por eso va solo como marca, sin volumen. El punto es el medio de la cuadra que da la dirección publicada: puede errar hasta 60 m a lo largo del frente. Las fuentes discrepan en el aforo (1600 según la FAC, 1300 según guiaccs) y el año aparece como 1925 en el título de la FAC y en guiaccs, y como 1926 en la URL de la FAC (docs/teatro-ayacucho-integracion.md).' },
   { id: 'plaza-henry-clay', nombre: 'Plaza Henry Clay', x: 8795, y: 7860, nace: 5, nivel: 3, fuente: `${P36} («Plaza Henry Clay»)` },
   { id: 'plaza-miranda', nombre: 'Plaza Miranda', x: 8085, y: 7690, nace: 5, nivel: 3, fuente: `${P36} («Plaza Miranda»)` },
+  // sobre el bloque 26 del plano de Mestre calzado; solo en 1889 (en 1911 Razetti dibuja ahí una plaza con el Edificio San Pablo)
+  { id: 'mercado-san-pablo', hito: 'mercado-san-pablo', nombre: 'Mercado de San Pablo', nace: 3, muere: 4, nivel: 3, alto: 9,
+    nota: 'El mercado junto a la Caroata, entre el Puente San Pablo y el Puente Miranda.',
+    fuente: `${P89} (26 «Mercado San Pablo»); ${P97} (33 «” de San Pablo — S. 6», bajo el 32 «Mercado Principal»: sigue siendo mercado); ${P06} (33 «Colegio Municipal “San Pablo” — S 6, Puente San Pablo á Puente Miranda»: ya es colegio); Fundación Arquitectura y Ciudad (imagen de El Cojo Ilustrado del 1-8-1893): https://fundaayc.com/2023/02/19/sabia-usted-96/; ${P11} (44 «Edificio San Pablo», dentro de una plaza: el mercado ya no está)`,
+    dudas: 'Construcción y demolición sin fecha hallada: solo lo encadenan los planos (mercado en 1889 y 1897, colegio en 1906). Planta del plano de 1889 calzado (RMS 7,6 m), corrida 8 m al norte para no pisar la calle del modelo; alturas y material sin fuente, estimados de la foto de 1893 (docs/mercado-san-pablo-integracion.md).' },
   { id: 'circo-metropolitano', hito: 'circo-metropolitano', nombre: 'Circo Metropolitano', x: 7905, y: 7905, nace: 4, muere: 6, nivel: 3, alto: 10, fuente: `${P36} («Circo Metropolitano»); apertura en 1896 y cierre en 1945: https://fundaayc.com/2022/06/29/1945-deja-de-funcionar-y-es-demolido-el-circo-metropolitano-de-caracas/; última corrida el 19-04-1945, Marín (2011) citando a Salas (1978), de segunda mano por el issue #257 y sin leer: https://www.academia.edu/12565798/VALORACI%C3%93N_HIST%C3%93RICA_DEL_PATRIMONIO_ARQUITECT%C3%93NICO_Estudio_de_Casos_en_el_Centro_Hist%C3%B3rico_de_Caracas; fecha alternativa de 1942, Cilento, también sin leer: https://www.academia.edu/39601663/ACS_TESTIGO_PRESENCIAL_CARACAS_1940_1960; solar vacío en el plano de 1946: https://archive.org/details/WCWdb_18051`,
     dudas: 'Las fuentes discrepan entre 1942 y 1945 para su desaparición; ambas lo excluyen de 1946. La última corrida del 19-04-1945 (Marín, citando a Salas) es una cita de segunda mano: no se leyó ni se cotejó con la prensa.' },
   { id: 'rotunda', hito:'rotunda', nombre:'La Rotunda', x:8588,y:8504,nace:3,muere:5,nivel:3,alto:9,
