@@ -20,6 +20,8 @@ test('los nombres de las vías de hoy no se bajan ni se dibujan hasta prender «
   pedidos.length = 0
   await page.locator('#hoy').click()
   await expect(page.locator('#hoy')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('canvas#calles')).toHaveCount(1)
+  // el canvas se crea al terminar de bajar y decodificar datos/calles.bin: en el runner del CI tarda más que los 5 s
+  // por omisión de expect (tanda 5 de #401: 34 s de test contra 18 s en main, con el test anterior también al doble)
+  await expect(page.locator('canvas#calles')).toHaveCount(1, { timeout: 30_000 })
   expect(pedidos.length).toBeGreaterThan(0)
 })
