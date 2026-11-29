@@ -107,7 +107,8 @@ inferencia nuestra.
 
 1. **Origen del edificio: 1899 o 1910.** Las tres notas son del mismo sitio y firmas distintas (ACA y HVH), y
    ninguna cita documento. Coinciden en Chataing y en el museo de 1911. Las dos versiones van en la ficha.
-2. **Uso después de 1936**: sin fuente. Que pasara a Prefectura consta sin año.
+2. **Cuándo salió el museo del edificio, y qué uso tuvo después**: sin fuente ninguno de los dos. Que pasara
+   a Prefectura consta sin año.
 3. **Destino original**: Museo de Historia Natural (2024) o Biblioteca Nacional (2013 y 2016).
 
 ## R13 y R9: las reglas de construcción
