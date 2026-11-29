@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores } from '../../src/calidad.js'
+import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias } from '../../src/calidad.js'
 
 const equipo = (cambios = {}) => ({ params: new URLSearchParams(''), maxTextura: 16384, pantalla: { ancho: 1440, alto: 900 }, memoria: 8, ...cambios })
 
@@ -68,5 +68,18 @@ describe('el nivel mínimo', () => {
     expect(proporcionDePixeles({ dpr: 3, liviano: true, minimo: true })).toBe(1)
     expect(proporcionDePixeles({ dpr: 3, liviano: true, minimo: true, captura: true })).toBe(1)
     expect(cuantosTrabajadores({ nucleos: 8, liviano: true, minimo: true })).toBe(1)
+  })
+})
+
+describe('anisotropiaMaxima y dimensionesProvisorias', () => {
+  test('toda la de la GPU en completo, hasta 2 en liviano y 1 en mínimo', () => {
+    expect(anisotropiaMaxima({ maxAnisotropia: 16, liviano: false, minimo: false })).toBe(16)
+    expect(anisotropiaMaxima({ maxAnisotropia: 16, liviano: true, minimo: false })).toBe(2)
+    expect(anisotropiaMaxima({ maxAnisotropia: 1, liviano: true, minimo: false })).toBe(1)
+    expect(anisotropiaMaxima({ maxAnisotropia: 16, liviano: true, minimo: true })).toBe(1)
+  })
+  test('la cuadrícula provisoria usa un lienzo chico de 256 px que conserva la proporción de la hoja', () => {
+    expect(dimensionesProvisorias({ ancho: 9300, alto: 7400 })).toEqual({ ancho: 256, alto: 204 })
+    expect(dimensionesProvisorias({ ancho: 1000, alto: 1, lado: 64 })).toEqual({ ancho: 64, alto: 1 })
   })
 })

@@ -5,7 +5,7 @@ import { crearModoAPie } from '../../src/a-pie-modo.js'
 const cuadrado = (x, y, lado) => [x, y, x + lado, y, x + lado, y + lado, x, y + lado]
 const datos = { vertices: Float32Array.from(cuadrado(0, 0, 10)), techos: Uint32Array.from([0, 4, 0, 0]), vida: Uint32Array.from([1]) }
 
-function armar({ conCasas = true, dist = 300, x = 5, z = 20, casas = datos, epoca = () => 1 } = {}) {
+function armar({ conCasas = true, dist = 300, x = 5, z = 20, casas = datos, hitos = () => [], epoca = () => 1 } = {}) {
   const oyentes = {}
   const de = () => ({ addEventListener: (t, f) => { oyentes[t] = f }, setPointerCapture() {}, getBoundingClientRect: () => ({ width: 800, height: 600 }) })
   const ventana = de()
@@ -17,7 +17,7 @@ function armar({ conCasas = true, dist = 300, x = 5, z = 20, casas = datos, epoc
     camera, lienzo, ventana,
     cam: { now: { x, z, dist, yaw: 0 }, pausar: (v) => pausas.push(v) },
     coords: { aMundo: (px, py) => ({ x: px, z: py }) },
-    suelo: () => 100, casas: () => (conCasas ? casas : null), epoca, pedirCuadro: () => {},
+    suelo: () => 100, casas: () => (conCasas ? casas : null), hitos, epoca, pedirCuadro: () => {},
     alCambiar: (v) => cambios.push(v),
   })
   const tecla = (tipo, code, target = null) => {
@@ -154,6 +154,19 @@ describe('crearModoAPie', () => {
     modo.update(0.02)
 
     // Assert: ya no está dentro de la casa nueva
+    const { x, z } = modo.estado
+    expect(x > 0 && x < 10 && z > 15 && z < 25).toBe(false)
+  })
+
+  test('si las plantas de los hitos llegan después de entrar, rearma la rejilla y sale de adentro del hito', () => {
+    let plantas = []
+    const { modo } = armar({ hitos: () => plantas })
+    modo.entrar()
+    expect(modo.estado).toMatchObject({ x: 5, z: 20 })
+
+    plantas = [{ nace: 1, muere: 0, planta: [[[0, 15], [10, 15], [10, 25], [0, 25]]] }]
+    modo.update(0.02)
+
     const { x, z } = modo.estado
     expect(x > 0 && x < 10 && z > 15 && z < 25).toBe(false)
   })

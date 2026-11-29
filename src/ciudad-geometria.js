@@ -9,6 +9,24 @@ import { ATRIBUTOS, extruirTechos, paqueteDeGeometria } from './ciudad.js'
 function soltarArreglo() { this.array = null }
 
 /**
+ * Registra en cualquier geometría que sus atributos e índice suelten su arreglo de JS apenas queden en la GPU.
+ * `conservar`: nombres de atributos (o `'index'`) que deben seguir legibles en JS.
+ */
+export function soltarArreglosAlSubir(geometria, { conservar = [] } = {}) {
+  const guardados = new Set(conservar)
+  for (const [nombre, atributo] of Object.entries(geometria.attributes)) {
+    if (!guardados.has(nombre)) atributo.onUpload(soltarArreglo)
+  }
+  if (geometria.index && !guardados.has('index')) geometria.index.onUpload(soltarArreglo)
+  return geometria
+}
+
+/** Lo único de `ciudad.pak` que leen los modos a pie y manejar una vez armadas las casas; el resto se libera. */
+export function datosParaColision({ vertices, techos, vida }) {
+  return vida ? { vertices, techos, vida } : { vertices, techos }
+}
+
+/**
  * `soltar`: que cada atributo suelte su arreglo de JS al subirlo a la GPU (la geometría queda solo allá: no
  * se puede clonar ni leer después; si el contexto de WebGL se pierde, la página se recarga).
  */
@@ -18,7 +36,7 @@ export function geometriaDePaquete({ atributos, indices, esfera }, { soltar = fa
     g.setAttribute(nombre, new BufferAttribute(atributos[nombre], n, Boolean(normalizado)))
   }
   g.setIndex(new BufferAttribute(indices, 1))
-  if (soltar) for (const atributo of [...Object.values(g.attributes), g.index]) atributo.onUpload(soltarArreglo)
+  if (soltar) soltarArreglosAlSubir(g)
   // la esfera ya viene calculada: recorrer millones de vértices en la página es una tarea larga
   g.boundingSphere = new Sphere(new Vector3(...esfera.centro), esfera.radio)
   return g
