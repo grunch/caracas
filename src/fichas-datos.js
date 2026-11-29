@@ -414,7 +414,7 @@ export const FICHAS = Object.freeze({
   'hotel-majestic': {
     textos: [[5, 'El Hotel Majestic fue inaugurado el 30 de diciembre de 1930 frente al Teatro Municipal y la antigua plaza de San Pablo. Por ello corresponde a la Caracas de 1936.'],
       [6, 'El Majestic seguía abierto en 1946. La fotografía de Willem van de Poll de 1948 permite reconocer sus balcones, toldos y torre de esquina. Fue demolido en 1949 para las obras del Centro Simón Bolívar.']],
-    dudas: 'La marca ubica aproximadamente el sector. La identificación precisa del solar y el modelo arquitectónico siguen pendientes; no se representan las casas genéricas como si fueran el hotel.',
+    dudas: 'El solar es el lote de 473 m² que publica la FAC (33,96 m de frente a la plaza Monagas por 13,93 m sobre la calle Sur 4), fijado sobre el volumen que el plano de 1946 dibuja en esa esquina y la torre de la foto de 1948. Ninguna altura está medida: el alzado del modelo es interpretativo, y la composición de los dos edificios adaptados no se diferencia.',
   },
   'quinta-anauco': {
     textos: [

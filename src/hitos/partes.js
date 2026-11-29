@@ -28,6 +28,7 @@ import { temploDeNaves } from './templo-naves.js'
 import { palacioMunicipal } from './palacio-municipal.js'
 import { arcoDeTriunfo } from './arco-triunfo.js'
 import { prismas } from './prisma.js'
+import { hotelMajestic } from './majestic.js'
 
 const ALTO_LOSA_M = 0.25
 const MARGEN_TOLDO_M = 0.7 // lo que un toldo pasa de su largo: el alero y el giro
@@ -83,6 +84,7 @@ export const PARTES = Object.freeze({
   capitolio(p, medidas) { capitolio(p, medidas) },
   palacioArzobispal(p, medidas) { palacioArzobispal(p, medidas) },
   hospitalVargas(p, medidas) { hospitalVargas(p, medidas) },
+  hotelMajestic(p, medidas) { hotelMajestic(p, medidas) },
   panteon(p, medidas) { panteon(p, medidas) },
   sanFrancisco(p, medidas) { sanFrancisco(p, medidas) },
   miraflores(p) { miraflores(p) },

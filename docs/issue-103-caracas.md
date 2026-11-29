@@ -22,6 +22,52 @@ Artículos FAC: derechos no verificados, solo enlaces y paráfrasis. No se copia
 
 San Bernardino: recorte original de 1946 [8400,2200,10800,4500], nombre y avenidas legibles. Punto original (9300,3260), transformado con `mapa_1946.calibrar().a_1936` a (12069.27,5370.76), redondeado a (12069,5371). Es referencia del sector, no un edificio ni límite administrativo.
 
-Majestic: se cotejaron el sector del teatro en ambos mapas y la foto de 1948. Los planos no rotulan el hotel ni distinguen inequívocamente su solar de las construcciones anexas. Se deja la marca aproximada en (8260,7520), frente al teatro, explicitando esa incertidumbre en nota y ficha. **La reconstrucción arquitectónica queda pendiente de resolver ese emplazamiento y la composición de los dos edificios adaptados.** No se inventa una planta definitiva a partir de una sola fachada ni se suprimen casas por una posición incierta.
+Majestic (lectura previa, PR #238): se cotejaron el sector del teatro en ambos mapas y la foto de 1948. Los planos no rotulan el hotel; la marca quedó aproximada en (8260,7520). Esa lectura se superó con el expediente de emplazamiento de abajo.
 
-R9: hito Majestic pendiente; marcas de sector sin geometría propia. R11: vidas verificadas. Las reglas geométricas mantienen sus entradas en las siete épocas; no se declara cerrada una auditoría arquitectónica. El trabajo pendiente de modelado continúa en T41; este PR implementa marcas/fichas y corrige el alcance histórico, sin cerrar por completo #103.
+R9: marcas de sector sin geometría propia. R11: vidas verificadas. Las reglas geométricas mantienen sus entradas en las siete épocas; no se declara cerrada una auditoría arquitectónica.
+
+## El solar del Majestic (expediente de emplazamiento, 29-11-2026)
+
+Tres fuentes independientes coinciden y fijan el solar; ninguna por sí sola bastaba:
+
+1. **Las medidas del lote (FAC, «Hoteles Nacionales»).** El terreno medía 473 m², con «33,96 m de frente hacia
+   la plaza Monagas» y 13,93 m sobre la calle Sur 4 (33,96 × 13,93 = 473,1: el lote es un rectángulo), con la
+   torre «en la esquina del lote», «en diagonal con el Teatro Municipal». La plaza José Gregorio Monagas es la
+   antigua plaza de San Pablo, el frente del teatro.
+2. **El plano de 1946** (`fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`, calzado al marco de 1936 con
+   `tools/geo/mapa_1946.py`, RMS 2,07 m). En la manzana entre las esquinas Puente San Pablo y San Pablo, el
+   relleno discontinuo «resto-sur» (`tools/geo/referencias/1946-avenida-bolivar.json`) tiene un brazo sureste
+   que **sobresale hacia la plaza** justo en la esquina de la calle Sur 4, con un frente de ≈33 m: el mismo
+   ancho que publica la FAC. El resto del brazo queda retirado de la plaza.
+3. **La foto de Van de Poll (1948, CC0)**, tomada desde el pórtico del teatro: la fachada larga del hotel da a
+   la plaza, con la estatua de Monagas delante, y la torre cupulada queda en el extremo de la calle Sur 4,
+   con los comercios de la esquina San Pablo detrás («Quincalla de San Pablo»). La vista en diagonal desde el
+   teatro coincide con la descripción de la FAC.
+
+Con eso el lote se fijó como `rectanguloPx({x: 8388, y: 7557, eje: EJE_DAMERO}, 33.96, 13.93)` en
+`src/hitos/datos/majestic.js`: el frente al sur (la plaza) y el costado corto al este (Sur 4). Los cuatro
+vértices caen dentro del polígono «resto-sur» y fuera de todos los tramos «en blanco» del plano de 1946
+(lo afirma `tests/unit/majestic.test.js`). Los polígonos de referencia se leyeron a ±5 px (unos 3 m): esa es
+la incertidumbre de la posición fina, declarada en la marca y en `verificar`.
+
+Las capturas comparables de las seis épocas están en [`docs/capturas/majestic-103/`](capturas/majestic-103/),
+con la misma cámara (`tests/e2e/capturas-majestic-103.mjs`); `antes-1936.png` y `antes-1946.png` son esa misma
+vista en `main`, donde la manzana va con casas genéricas y la marca aproximada cae a 67 m del solar
+(de (8260, 7520) a (8388, 7557), 133 px de 0,5 m). En 1772, 1843, 1889
+y 1911 no hay hotel, y `perspectiva-1936.png` lo mira desde el lado del teatro.
+
+| `main` (1936) | esta rama (1936) | perspectiva (1936) |
+|---|---|---|
+| ![antes 1936](capturas/majestic-103/antes-1936.png) | ![1936](capturas/majestic-103/1936.png) | ![perspectiva](capturas/majestic-103/perspectiva-1936.png) |
+
+**R13** medida en seco sobre copia de los informes de retiro: el
+hito es «chico» y cae en una sola manzana (U1772-0052), que se conserva; la única otra fila que cambia es la
+`ocupacionManzana` compartida con el Teatro Municipal en esa manzana (0,0133 → 0,0441).
+
+**Límites del modelo** (instalado el 29-11-2026, hito `hotel-majestic`, 1936-1946): ninguna altura está
+medida; la planta baja de 4,4 m, los cuatro pisos de 3,3 m y la torre salen de los cinco niveles y las
+proporciones de la foto de 1948, y son interpretativos. La composición de los dos edificios adaptados no se
+diferencia (las fachadas se unificaron, FAC). Balcones, toldos, la figura del remate y las fachadas norte y
+oeste (sin fotografía) no se modelan. El hotel sigue en pie en la época de 1946: el plano de ese año lo
+dibuja (con trazo discontinuo), las fotos de 1948 lo muestran intacto y la demolición es del 8-3-1949
+(`docs/issue-276-avenida-bolivar.md`); la ficha de 1946 cuenta la demolición.
