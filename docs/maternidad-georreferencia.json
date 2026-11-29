@@ -1,0 +1,31 @@
+{
+  "fuente": "Plano DCN de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn; nivel de 8192 px para 18.600, calce de 2,07 m RMS), contrastado con el plano DCN de 1936 (mosaico del repositorio) y con OpenStreetMap",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "lectura a ojo sobre una ampliación del plano de 1946 (5,5 y 6 aumentos, rejilla de 10 px); ese plano tiene 1,1 m por píxel del mosaico, así que cada vértice vale ±2 px (1 m) además del calce. No es mensura catastral.",
+  "cuerpo_principal": {
+    "rotulo_1946": null,
+    "origen_px": [5348, 9138],
+    "exterior_px": { "noroeste": [5292, 9110], "noreste": [5392, 9077], "sureste": [5424, 9166], "suroeste": [5309, 9206] },
+    "patio_px": { "noroeste": [5323, 9122], "noreste": [5360, 9110], "sureste": [5372, 9152], "suroeste": [5338, 9165] },
+    "medidas_m": { "frente_norte": 52.7, "lado_este": 47.3, "lado_sur": 60.9, "lado_oeste": 48.8, "patio": [19.5, 21.8] },
+    "no_modelado": "una muesca en la esquina noreste (hacia 5380–5395, 9075–9085) y los cuerpos chicos que el plano pega a los lados este y oeste"
+  },
+  "ala_de_pabellones_1946": {
+    "descripcion": "al suroeste del cuerpo principal, unida por una galería (x de 5282 a 5300, y de 9130 a 9200): un lomo de unos 15 × 50 m con tres dientes hacia el oeste, hacia y = 9160, 9200 y 9235",
+    "caja_px": [5220, 9150, 5302, 9265],
+    "decision": "no se modela ni se reserva: ninguna fuente dice qué era, cuántos pisos tenía ni su fecha"
+  },
+  "jardin_1946": "franja verde entre el cuerpo principal y la avenida San Martín, de x = 5210 a 5430, con un camino curvo de acceso",
+  "plano_1936": {
+    "rotulo": "CASA DE MATERNIDAD",
+    "dibujo": "rayado (edificio público): un bloque escalonado sin patio, de unos 55 × 65 m, entre x = 5290 y 5410 e y = 9090 y 9220; dos edificios chicos sin rayar, uno al oeste y otro al este",
+    "manzanas_del_modelo": [{ "id": "M5-5533-A0", "px": [5285, 9146], "nota": "el edificio chico del oeste" }, { "id": "M5-5511-A0", "px": [5416, 9119], "nota": "el del este" }],
+    "nota": "el plano se restituyó de marzo a diciembre de 1936; el concurso se falló el 16 de julio y la obra empezó en noviembre (Docomomo): el rayado es anterior a lo construido y no coincide con el contorno de 1946"
+  },
+  "osm": {
+    "elemento": "way 216686973, amenity=hospital, «Maternidad Concepción Palacios»",
+    "licencia": "© OpenStreetMap contributors, ODbL 1.0",
+    "poligono_px": [[5087, 9205], [5139, 9327], [5168, 9315], [5213, 9390], [5294, 9319], [5392, 9232], [5458, 9169], [5466, 9148], [5471, 9122], [5447, 9063], [5245, 9142]],
+    "contraste": "el patio y los dos vértices del sur del cuerpo principal caen dentro; los dos del norte quedan de 4 a 7 m fuera del borde norte (la avenida)"
+  }
+}
