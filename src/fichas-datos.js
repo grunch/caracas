@@ -396,6 +396,17 @@ export const FICHAS = Object.freeze({
       [6, 'El Majestic seguía abierto en 1946. La fotografía de Willem van de Poll de 1948 permite reconocer sus balcones, toldos y torre de esquina. Fue demolido en 1949 para las obras del Centro Simón Bolívar.']],
     dudas: 'La marca ubica aproximadamente el sector. La identificación precisa del solar y el modelo arquitectónico siguen pendientes; no se representan las casas genéricas como si fueran el hotel.',
   },
+  'quinta-anauco': {
+    textos: [
+      [2, 'La casa de campo que el capitán Juan Javier Mijares de Solórzano hizo levantar en las riberas del Anauco: según Carlos F. Duarte (Diccionario de Historia de Venezuela), compró media fanegada el 9 de diciembre de 1796 y las casas «debieron terminarse durante 1797»; el terremoto de 1812 no le hizo daño. Confiscada en 1821, la arrendó en 1825 el marqués del Toro, que la compró en 1827 por consejo de Bolívar, hospedado aquí del 2 al 5 de julio de ese año; desde entonces se la llamó Quinta de Anauco. El plano de 1843 no llega hasta aquí (termina 370 m al oeste): lo que ves es la planta del plano de 1936 llevada hacia atrás, sin prueba de que la casa no cambió, con un piso de teja de altura estimada. La huerta y los cultivos de alrededor no se modelan.'],
+      [3, 'Desde enero de 1860 es de la familia Eraso, que la tuvo 97 años (Duarte). El plano de Mestre de 1889 no dibuja este lugar: aquí cae el título de la hoja. Sigue la planta de 1936 llevada hacia atrás.'],
+      [4, 'El plano de Razetti de 1911 dibuja aquí el relieve del cerro, sin ningún edificio ni rótulo. Sigue la planta de 1936 llevada hacia atrás.'],
+      [5, 'El plano DCN de 1936 dibuja la casa, sin rótulo, en medio de la hacienda que rotula «San Bernardino»: un bloque de 69 × 28 m con un patio de 17 m hacia el sur, un anexo chico al oeste (no se dibuja) y árboles sueltos alrededor. Lo que ves son cinco crujías de un piso con tejado de teja (el IPC describe «techos rojos producto de las tejas») a una altura estimada; corredores, columnas, zaguán y portón no se dibujan.'],
+      [6, 'El plano de 1946 dibuja la misma casa con el patio, ya entre las calles nuevas de la urbanización San Bernardino, impulsada desde 1939. El Museo de Arte Colonial, que abrió aquí el 12 de octubre de 1961 (IPC), es posterior a las épocas del mapa.'],
+    ],
+    hoy: 'el Museo de Arte Colonial, Monumento Histórico Nacional desde el 24 de enero de 1978.',
+    dudas: 'Ninguna altura está medida: el piso de 4,5 m y los tejados son estimaciones. 1797 es fecha probable, no documentada. El plano de 1936 dibuja un solo patio; los «dos patios» y «varios niveles» que Wikipedia atribuye a la casa son el texto que el IPC dedica a la Quinta Anauco Arriba, otra casa de San Bernardino, y no se usan. La extensión de la finca no se conoce. La huella actual de OpenStreetMap (67,5 × 28,7 m) mide lo mismo que el bloque del plano y cae 5 m al sureste, dentro del error del calce.',
+  },
   'san-bernardino': {
     textos: [[6, 'En 1939 se constituyó la empresa para transformar la hacienda San Bernardino en urbanización, con proyecto de Maurice Rotival. El plano basado en fotos aéreas de 1946 ya nombra San Bernardino y dibuja sus avenidas y viviendas.']],
     dudas: 'El conjunto no corresponde a la época de 1936. La fecha de formación de la empresa no fecha cada edificio del barrio.',

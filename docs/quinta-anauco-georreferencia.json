@@ -1,0 +1,37 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico del repositorio, fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1 y hoja2), contrastado con el plano de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn) y con la huella de OpenStreetMap (way 232072818, © OpenStreetMap contributors, ODbL 1.0)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "bloque medido como el rectángulo mínimo del relleno marrón del plano (OpenCV) y cotejado a ojo sobre una ampliación de 8 aumentos con rejilla de 10 px; el patio y el anexo, a ojo sobre la misma ampliación. El trazo del plano mide de 1 a 2 px (0,5 a 1 m). No es mensura catastral.",
+  "casa": {
+    "rotulo_1936": null,
+    "rotulo_1946": null,
+    "dibujo_1936": "bloque relleno de marrón (edificación) con un hueco blanco (el patio); árboles sueltos alrededor; la hacienda rotulada «San Bernardino» en letras espaciadas",
+    "origen_px": [12328.4, 5514.6],
+    "eje": [0.132, -0.991],
+    "marco": "el origen es el centro del bloque; a = metros a lo largo de la casa hacia el norte (7,6° al este del norte del mosaico); b = metros a la derecha del eje (el este)",
+    "esquinas_leidas_px": { "noroeste": [12309.9, 5443.1], "noreste": [12366.8, 5450.3], "sureste": [12348, 5585.6], "suroeste": [12291.8, 5578.8] },
+    "rectangulo_minimo_px": { "centro": [12328.4, 5514.6], "lados_m": [68.8, 28.3], "area_rellena_m2": 1626, "area_del_rectangulo_m2": 1947 },
+    "patio_px": { "centro": [12326.5, 5523.5], "lados_m": [17, 17], "en_el_marco_m": { "a": [-13.1, 3.9], "b": [-9.1, 7.9] } },
+    "anexo_px": { "centro": [12285, 5505], "lados_m": [7, 14], "nota": "en L, 7 m al oeste del bloque; no se modela (función y fecha desconocidas). El generador lo convierte en la manzana M5-2057-A0 (73,5 m²), que el hito no toca" },
+    "manzana_del_modelo": { "id": "M5-2022-A0", "area_m2": 1757, "casas_genericas": 4, "arboles": 2, "nota": "es el propio bloque del plano; queda 100 % bajo el recinto y la R13 la retira entera en 1936 y 1946" }
+  },
+  "openstreetmap": {
+    "way": 232072818,
+    "nombre": "Quinta de Anauco",
+    "etiquetas": { "building": "house", "historic": "building", "alt_name": "Casa Anauco Arriba (es otra casa: no se usa)", "source:geometry": "Maxar (2021)" },
+    "nodos_wgs84": [[10.5117045, -66.8994118], [10.5123097, -66.8993327], [10.5122768, -66.8990721], [10.5116715, -66.8991512]],
+    "nodos_px": [[12298.9, 5572.2], [12316, 5438.3], [12373, 5445.5], [12355.9, 5579.4]],
+    "lados_m": [67.5, 28.7],
+    "centro_px": [12335.9, 5508.8],
+    "distancia_al_bloque_m": 4.7,
+    "ancla_gcp": "tools/geo/gcp/1936-wgs84.json, «Quinta de Anauco» (centro de la casa): error dejando uno fuera de 6,05 m",
+    "nota": "sin building:levels ni height: la huella no da el volumen"
+  },
+  "otros_planos": {
+    "1772": "fuera del plano (la ciudad termina en el Anauco, 800 m al suroeste)",
+    "1843": "fuera del plano: el calce de Jesurún termina en x = 11596, 370 m al oeste de la casa",
+    "1889": "el lugar cae bajo el título de la hoja de Mestre («Plano de la ciudad de Caracas», sello de la Bibliothèque nationale): no hay dibujo",
+    "1911": "el plano de Razetti dibuja aquí el relieve del cerro (sombreado de laderas), junto al rótulo «Por Ricardo Razetti»; ningún edificio ni rótulo",
+    "1946": "el mismo bloque con el patio (en U hacia el sur), entre las calles nuevas de San Bernardino; sin rótulo propio (nivel de 2325 px para 18.600: 4 m por píxel en la copia consultada)"
+  }
+}

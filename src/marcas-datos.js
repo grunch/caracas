@@ -221,6 +221,11 @@ export const MARCAS = Object.freeze([
     fuente: 'Plano DCN basado en fotografías aéreas de 1946, rótulo «San Bernardino»; Fundación Arquitectura y Ciudad: https://fundaayc.com/2016/11/04/1939-constitucion-de-la-empresa-que-construira-san-bernardino/',
     dudas: 'Marca de sector, no de un edificio. La hacienda anterior no se confunde con la urbanización. No se atribuye la misma fecha a todas sus casas.' },
   { id: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2, fuente: `${P36} («Parque Los Caobos»)` },
+  // sobre el bloque con patio del plano de 1936 (el hito); ningún plano anterior llega hasta aquí
+  { id: 'quinta-anauco', hito: 'quinta-anauco', nombre: 'Quinta de Anauco', nace: 2, nivel: 3, alto: 7,
+    nota: 'La casa de campo de los Mijares de Solórzano, de hacia 1797, en las riberas del Anauco.',
+    fuente: 'Carlos F. Duarte, «Quinta de Anauco», Diccionario de Historia de Venezuela, Fundación Empresas Polar: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/q/quinta-de-anauco/ (terminada probablemente en 1797; «Quinta de Anauco» desde que la habitó el marqués del Toro, 1825–1827); IPC, Catálogo del Patrimonio Cultural Venezolano 2004-2007, municipio Libertador, «Lo construido», p. 82: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf; bloque con patio del plano DCN de 1936, sin rótulo, y del de 1946; posición contrastada con OpenStreetMap (way 232072818)',
+    dudas: 'Ningún plano del catálogo anterior a 1936 dibuja la casa ni la nombra: la presencia desde 1843 se apoya en la fuente escrita, y la planta de 1936 se lleva hacia atrás. 1797 es fecha probable. Alturas sin fuente (docs/quinta-anauco-integracion.md).' },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...MARCAS_PUENTES_CRUCES,
