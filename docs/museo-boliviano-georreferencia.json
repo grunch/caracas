@@ -1,0 +1,29 @@
+{
+  "fuente": "Plano de Razetti de 1911 (fuentes/derivados/1911/calzado.tif), plano DCN de 1936 (mosaico del repositorio, fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1 y hoja2) y plano DCN de 1946 (escaneo de 1950, fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif, 0,64 m por píxel)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "resultado": "SIN HUELLA PROPIA: ningún plano separa el edificio de Chataing de sus vecinos del frente norte. La marca va sin volumen.",
+  "edificio": {
+    "nombre": "Museo de Historia Natural (¿1899?) → Biblioteca Nacional → Museo Boliviano (1911) → Prefectura",
+    "ubicacion_segun_las_fuentes": "«situado al Norte de la Plaza Bolívar, entre las esquinas de La Torre y Principal» (Fundación Arquitectura y Ciudad, 2016); «ubicado en la parte norte de la Plaza Bolívar, entre las esquinas de Principal y La Torre» (ídem, 2013); «en un segmento del frente asociado a la esquina de Principal» (ídem, 2024); leyenda n.º 23 del plano de Razetti de 1911: «Museo Boliviano.—Av. O.—Torres á Principal»",
+    "esquinas_px": { "Principal": [8880.0, 6719.0], "La Torre": [9088.0, 6754.0] },
+    "manzana": "U1772-0081, la del frente norte de la Plaza Bolívar; 95 m de frente entre las dos esquinas",
+    "marca_px": [8984, 6712],
+    "marca_nota": "el segmento del frente inmediatamente al este del solar del Palacio de la Gobernación (#260), metido 12 m en la manzana. Error estimado: ±20 m a lo largo del frente",
+    "gobernacion_260": {
+      "planta_px": [[8900.3, 6672.1], [8959.5, 6682.0], [8952.7, 6722.5], [8893.5, 6712.6]],
+      "nota": "la marca cae 12,5 m al este del borde este de esa planta y fuera de su reserva: no se pisa el solar de #260 y este PR no reserva ninguno propio"
+    }
+  },
+  "donde_se_busco_la_huella": {
+    "1911": "ventana x 8830–9160, y 6600–6790 del calzado de Razetti (recorte [1349, 2865] del mosaico), a 5 y 8 aumentos: una sola mancha roja de edificio público va de x 8904 a 9024, con una línea negra interior hacia x 9004 que no permite decidir qué parte es la Dirección General de Correos (n.º 14, «Av. O., esquina Principal») y qué parte este edificio (n.º 23). El error de calce de ese plano (rms 6,7 m, p90 12 m) es del orden del frente del edificio, que las fuentes llaman «pequeño»",
+    "1936": "ventana x 8870–9120, y 6630–6760 del mosaico, a 9 aumentos: el único dibujo de la manzana es el recuadro rayado del Palacio de la Gobernación (x 8900–8975, y 6680–6730); de x 8975 al borde este no hay ni una línea, porque ahí va el rótulo «PALACIO DE LA GOBERNACION»",
+    "1946": "ventana 6770–6990 × 4230–4360 del escaneo de 1950 a 0,64 m por píxel, a 9 aumentos: un único polígono rayado de unos 39 × 26 m, más largo que el recuadro de 1936 (que medía unos 37 m de frente), sin división interna. Es el palacio junto con lo contiguo: no separa este edificio",
+    "osm": "el volcado de OpenStreetMap del repo (fuentes/derivados/hoy/osm.json) trae calles, no edificios",
+    "miraflores": "no hay estudio del edificio en el repo hermano grunch/miraflores"
+  },
+  "que_haria_falta_para_modelarlo": [
+    "un plano de parcelas o un levantamiento de la manzana del frente norte, o una hoja del DCN sin el rótulo encima",
+    "una fotografía o postal del edificio con autor, fecha y licencia identificados (la fig. 4 de la nota de 2024 de la Fundación Arquitectura y Ciudad lo muestra, pero viene de Gasparini y Posani, 1969, y de una colección privada, sin licencia declarada)",
+    "una medida en metros: ninguna fuente da frente, fondo ni altura; solo «dos plantas» y el adjetivo «pequeño»"
+  ]
+}
