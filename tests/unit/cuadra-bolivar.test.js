@@ -125,6 +125,19 @@ describe('volumen y reserva', () => {
     }
   })
 
+  test('los cuerpos caen donde dice la planta: el eje gira una sola vez', () => {
+    // la guardia de #408: si los polígonos se armaran en píxeles del mosaico pasados a metros, matrizDeMarco
+    // volvería a aplicar el eje y el volumen saldría girado respecto de su planta y de su reserva.
+    const { desde, hasta } = datos.rangos.find((r) => r.id === 'cuadra-bolivar')
+    const construidos = []
+    for (let i = desde; i < hasta; i++) construidos.push([datos.posiciones[i * 3], datos.posiciones[i * 3 + 2]])
+    for (const [px, py] of cuadraBolivar.planta.flat()) {
+      const { x, z } = coords.aMundo(px, py)
+      const cerca = Math.min(...construidos.map(([cx, cz]) => Math.hypot(cx - x, cz - z)))
+      expect(cerca, `esquina ${px},${py}`).toBeLessThan(0.1)
+    }
+  })
+
   test('reserva el lote entero (patio incluido) y nada más: ni la calle ni la esquina de Bárcenas', () => {
     for (const punto of PATIO_PX) expect(reservadoEn(punto, 2), String(punto)).toBe(true)
     expect(reservadoEn(BARCENAS_PX, 5)).toBe(false)
