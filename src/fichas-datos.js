@@ -322,9 +322,21 @@ export const FICHAS = Object.freeze({
   },
   'parque-carabobo': {
     textos: [
-      [3, 'El plano de 1889 la llama plaza «de Carabobo» (E).'],
-      [5, 'En el de 1936 ya es el «Parque Carabobo».'],
+      [3, 'Según IAM Venezuela, Guzmán Blanco la inauguró en 1881 como Plaza Carabobo. El plano de 1889 la llama plaza «de Carabobo» (E) y la dibuja con ocho caminos radiales (la cruz y las diagonales) que salen de un redondel central, entre ocho canteros. Lo que ves es el suelo ajardinado genérico de las plazas del mapa, que coincide con ese trazado; lo que había en el redondel no se dibuja.'],
+      [4, 'Remodelada en 1911 según IAM Venezuela. El plano de Razetti de 1911 (plaza Z) dibuja las diagonales y la cruz, un anillo interior que las corta y cuatro recuadros rojos en los canteros, sin rótulo: el anillo y los recuadros no se dibujan, y no se sabe qué eran.'],
+      [5, 'El plano de 1936 ya la rotula «Parque Carabobo». Lo que dibuja: las diagonales, la cruz y el anillo interior, que ya estaban en el plano de 1911, más unos caminos intermedios y el redondel central. Aparte, según la Fundación Narváez citada por IAM Venezuela, en la reforma de 1934 Carlos Raúl Villanueva añadió caminos intermedios, bustos hacia las diagonales, 32 bancos y 24 luminarias, y la fuente del centro se encargó a Francisco Narváez: el plano no permite atribuirle ninguno de sus trazos a esa reforma. La fuente, los bustos y los bancos no se dibujan (sin imagen con licencia ni medidas); la reforma de 1924 no deja rastro en los planos del catálogo.'],
+      [6, 'El plano de 1946 dibuja el mismo cuadro en verde. Sigue el mismo suelo que en 1936.'],
     ],
+    hoy: 'el Parque Carabobo, con la fuente de Narváez restaurada en 1997, 2009 y 2014 (IAM Venezuela).',
+    dudas: 'El cuadro es el de los canteros del plano de 1936 (107 × 100,6 m) más 4 m de vuelta; el de 1889 coincide a menos de 3 m. El piso es el genérico de las plazas del mapa (cruz, X, vuelta del borde y redondel de 9,5 m), no un calco de cada plano. IAM Venezuela es una fuente secundaria sin notas; la fecha de 1881 y las reformas no se cotejaron con otra. Landaeta Rosales (1908), en la ficha de La Candelaria, pone en 1877 el nombre Carabobo y en 1881 la estatua de José Gregorio Monagas en la plaza de la Candelaria: no se cotejó si habla de este parque.',
+  },
+  'los-caobos': {
+    textos: [
+      [5, 'En 1925 el gobierno nacional compró parte de la hacienda Mosquera, en Quebrada Honda, para hacer el Parque Sucre, según la Fundación Arquitectura y Ciudad: una vieja hacienda de cacao sembrado a la sombra de caobos. El plano de 1936 ya lo rotula «Parque Los Caobos» y dibuja árboles sueltos por toda su extensión, caminos en diagonal, una glorieta y, al oeste, el Museo de Bellas Artes. El mapa no levanta nada propio del parque: los árboles son los que dibuja el plano, y el trazado de caminos y parterres no se modela.'],
+      [6, 'El plano de 1946 lo rotula «Parque Los Caobos» y lo cruza la avenida Los Caobos; al sur corre la Autopista del Este. Según la misma fuente, la vía que cruzaba el parque se llamó avenida Mosquera desde 1937, y el nombre popular siguió siendo Los Caobos.'],
+    ],
+    hoy: 'el Parque Los Caobos, entre los museos y la avenida México.',
+    dudas: 'El nombre oficial de 1925 (Parque Sucre) y el rótulo del plano de 1936 («Los Caobos») no se reconcilian: no se halló cuándo cambió ni cuándo abrió el parque. La fuente FAC no da diseñador, extensión ni plano. Los límites se leen del plano de 1936 (la avenida al norte, el Guaire al sur, los museos al oeste); el lado este no se leyó.',
   },
   'puente-hierro': {
     textos: [[3, 'Puente de la Regeneración, conocido como Puente de Hierro. Su estructura de 1875 empleaba vigas inferiores y columnas de hierro.'], [6, 'El puente original fue demolido y sustituido en 1937.']],
