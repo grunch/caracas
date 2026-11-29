@@ -121,8 +121,8 @@ la propia regla es el límite «hito pendiente», y va registrado por época —
 evidencia, el motivo, el cierre y la fecha que pide `specs/13-reglas-de-construccion.md` § 2.7, punto 7— en
 [`specs/reglas/limites-1911.json`](../specs/reglas/limites-1911.json),
 [`limites-1936.json`](../specs/reglas/limites-1936.json) y
-[`limites-1946.json`](../specs/reglas/limites-1946.json). El PR #427 (Hotel Klindt) crea los mismos tres
-archivos para su marca: al fusionar hay que conservar las dos entradas de cada año.
+[`limites-1946.json`](../specs/reglas/limites-1946.json). El PR #427 (Hotel Klindt), ya fusionado, creó esos
+tres archivos para su marca: aquí se añade la segunda entrada de cada año, al lado de la suya.
 
 ## Rendimiento
 
