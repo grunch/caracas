@@ -63,11 +63,12 @@ describe('Maternidad Concepción Palacios como hito (#263)', () => {
     expect(chocaEn(adentro, 6)).toBe(true)
   })
 
-  // arma todos los hitos dos veces: en el CI pasa de los 5 s por omisión (6 s en #401 con el Parque Carabobo)
+  // arma todos los hitos dos veces: en el CI pasa de los 5 s por omisión (6 s en #401 con el Parque Carabobo); 20 s deja
+  // margen sin tapar una regresión grande
   test('se arma con lo de 1946, aparte del arranque histórico', () => {
     expect(datosDeHitos(PLANO).rangos.some((r) => r.id === 'maternidad')).toBe(false)
     expect(datosDeHitos(PLANO, true).rangos.filter((r) => r.id === 'maternidad')).toHaveLength(1)
-  }, 60_000)
+  }, 20_000)
 
   test('son cuatro alas convexas alrededor del patio: el patio se camina y cada ala choca', () => {
     // Arrange

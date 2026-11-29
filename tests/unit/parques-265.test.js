@@ -77,7 +77,8 @@ describe('el cuadro es el de los planos', () => {
     CANTEROS_1936_PX.forEach((leida, i) => expect(metros(modelo[i], leida), `esquina ${i}`).toBeLessThan(1.5))
   })
 
-  test('el centro de la plaza de 1889 y el cuadro de 1911 coinciden con el de 1936 dentro del error de sus calces', () => {
+  // consistencia con la lectura propia de los planos (docs/parques-georreferencia.json), no con una mensura externa
+  test('consistencia con la lectura propia de los planos: el centro de 1889 y el cuadro de 1911 caen sobre el de 1936 dentro del error de sus calces', () => {
     expect(metros(CENTRO_1889_PX, [MARCO_CARABOBO.x, MARCO_CARABOBO.y])).toBeLessThan(7.6)
     for (const punto of Object.values(CUADRO_1911_PX)) {
       const esquinas = CANTEROS_1936_PX.map((e) => metros(e, punto))
@@ -118,7 +119,9 @@ describe('marcas y fichas de los dos parques', () => {
     expect(vivaEn(carabobo, 2)).toBe(false)
     expect(nombreEn(carabobo, 3).nombre).toBe('Plaza de Carabobo')
     expect(nombreEn(carabobo, 5).nombre).toBe('Parque Carabobo')
-    // tools/suelo-manzanas-lib.mjs: el suelo de las plazas lo decide el nombre de la época (specs/13)
+    // LÍMITE CONOCIDO (tools/suelo-manzanas-lib.mjs): el suelo de las plazas lo decide el nombre de la época y la regla
+    // solo reconoce «Plaza» y «Plazuela»; en 1936 y 1946 el parque no cuenta como plaza para el suelo generado. Se deja
+    // escrito para que un cambio de la regla (o del nombre) lo haga saltar, no porque sea lo deseable.
     const esPlaza = (e) => plazasDeEpoca(MARCAS, HITOS, e).some((p) => p.id === 'parque-carabobo')
     expect([3, 4, 5].map(esPlaza)).toEqual([true, true, false])
     expect(carabobo.dudas).toMatch(/dibujo genérico de las plazas/)
@@ -139,6 +142,8 @@ describe('marcas y fichas de los dos parques', () => {
     expect(texto(carabobo, fc, 3)).toMatch(/ocho caminos radiales/)
     expect(texto(carabobo, fc, 4)).toMatch(/cuatro recuadros rojos/)
     expect(texto(carabobo, fc, 5)).toMatch(/Narváez/)
+    expect(texto(carabobo, fc, 5)).toMatch(/ya estaban en el plano de 1911/)
+    expect(texto(carabobo, fc, 5)).toMatch(/el plano no permite atribuirle/)
     expect(texto(carabobo, fc, 5)).toMatch(/no se dibujan/)
     expect(fc.dudas).toMatch(/no un calco de cada plano/)
 

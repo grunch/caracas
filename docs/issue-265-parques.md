@@ -90,8 +90,8 @@ inferencia nuestra.
    La losa de la parte `terraza` sigue el terreno por su cuenta (plana donde baja, pegada donde sube) y el cuadro
    baja 4 m hacia el sureste: en las capturas el suelo no asoma por encima del piso y el zócalo queda a la vista en
    el lado bajo.
-6. **Los árboles se quedan** (`sinArboles` no se declara): es un parque. Los que dibuja el plano de 1936 alrededor
-   y adentro del cuadro siguen donde están.
+6. **Los árboles se quedan al cargar** (`sinArboles` no se declara): es un parque. Al regenerar, los 15 árboles de
+   la manzana `U1772-0179` se van con ella (R13); los del plano, segmentados aparte, siguen donde están.
 7. **Los Caobos sin hito.** El issue pide «extensión de cada plano, sin trasladar su aspecto actual»: la extensión
    queda leída en el JSON (norte, oeste y sur; el este no se leyó) y en la ficha, pero no se dibuja ningún
    perímetro ni parterre, porque el plano no dibuja parterres y el mapa ya pone los árboles del plano. La
@@ -122,8 +122,14 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
 - Sobre `ciudad.pak` publicado, la reserva **esconde al cargar las 12 casas genéricas** de `U1772-0179` desde 1889
   (0 en 1772 y 1843): sus lotes llegan desde el borde de la manzana hasta el cuadro del parque y lo pisan en más
   del 25 % (`PISA_MINIMO`), aunque su centro quede fuera. Ninguna otra casa cambia (medido con `suprimirTechos`
-  sobre el `.pak`, época por época). Los 15 árboles de la manzana se quedan. Es lo que muestran las capturas: la
-  plaza entre calles, sin el anillo de casas que `main` ponía alrededor del verde.
+  sobre el `.pak`, época por época). Es lo que muestran las capturas: la plaza entre calles, sin el anillo de
+  casas que `main` ponía alrededor del verde.
+- **Estado intermedio, hasta regenerar.** Al cargar, los 15 árboles de la manzana se quedan (la reserva de árboles
+  es solo `sinArboles`, que este hito no declara). Al regenerar, la R13 retira la manzana entera desde 1889:
+  casas, árboles y suelo de manzana, como manda la regla y como hace el resto del repo; no se pide excepción. Los
+  árboles que los planos dibujen en el parque vuelven como árboles de plano (`datos/arboles.bin`, segmentados del
+  plano de 1936), que no dependen de la manzana. Se comprobó en capturas a ras de suelo (lados noroeste y sureste,
+  `docs/capturas/parques-265/parques-despues-1936-ras-*.webp`) que ningún árbol queda enterrado en la losa.
 
 **Este PR no regenera los datos publicados.**
 
