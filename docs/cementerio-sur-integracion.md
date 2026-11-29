@@ -100,35 +100,64 @@ se mide desde la **huella** de cada pieza, no desde su centro: el guardia suma e
 sepultura a 1,02 m de la arista que comparte con el recinto de 1936 (lo encontró CodeRabbit en el PR #403); el test
 `en la franja de 1946 ninguna pieza entra en los 2 m del borde` lo comprueba vértice a vértice.
 
-**Triángulos.** `construirHitos` con `main` en `faab152e` (Mercado de San Pablo, Cuadra de Bolívar y Hotel Klindt
-dentro): hasta 1946, 662.602 contra 660.915 de `main` (+1.687); todas las épocas, 1.142.190 contra 1.140.503
-(+1.687). Los topes de `hitos.test.js` y `hitos-palacios.test.js` suben de 662.000 y 1.142.000 a **665.000 y
+**Triángulos.** `construirHitos` con `main` en `324c5f97` (Mercado de San Pablo, Cuadra de Bolívar, Hotel Klindt
+y Museo Boliviano dentro): hasta 1946, 662.602 contra 660.915 de `main` (+1.687); todas las épocas, 1.142.190 contra 1.140.503
+(+1.687); el recinto crece de 266.651 a 331.794 m² y la franja mide 65.143 m². Los topes de `hitos.test.js` y `hitos-palacios.test.js` suben de 662.000 y 1.142.000 a **665.000 y
 1.145.000** (lo medido más 2.000, redondeado hacia arriba).
 
 ## Reglas de construcción
 
 Medición de R13 de `main` (`docs/manzanas-hitos.md`, #291): el cementerio no pisa ninguna manzana edificada. Las
 que caen bajo su recinto son retazos envolventes de 1911 y 1936 (`M4-0542`, `M4-0552`, `M4-0560`, `M5-7418`,
-`M5-7518`; de 45 a 275 m², 100 % bajo el recinto) y se retiran enteros. Este cambio no toca geometría ni reservas,
-así que la tabla no cambia. R9: la marca toma ahora la posición del hito (antes tenía la misma coordenada, suelta).
-R11: ausente en 1772 y 1843 (capturas). R1 a R12 con `tools/geo/reglas_mapa.py` no se pudieron medir: la
-herramienta no existe todavía (F1 de `specs/13`).
+`M5-7518`; de 45 a 275 m², 100 % bajo el recinto) y se retiran enteros. R9: la marca toma la posición del hito
+(antes tenía la misma coordenada, suelta). R11: ausente en 1772 y 1843 (capturas). R1 a R12 con
+`tools/geo/reglas_mapa.py` no se pudieron medir: la herramienta no existe todavía (F1 de `specs/13`).
 
-**R13 de la fase de 1946, medida en seco** (28-11-2026): se corrió el paso `retiro-1946` del pipeline
-(`node tools/manzanas-modernas.mjs 1946 fuentes/derivados/retiro1936 fuentes/derivados/retiro1946`) sobre una
-copia de los intermedios del release (`/disco/dev/caracas-datos-sur`, de solo lectura), con el código de esta rama,
-y se comparó con el `retiro1946` de ese release:
+**R13 medida en seco en las seis épocas** (29-11-2026, con `main` en `324c5f97`). Se corrió el paso `retiro-1946`
+(`node tools/manzanas-modernas.mjs 1946 fuentes/derivados/retiro1936 <salida>`) **en los dos lados**, con el mismo
+`retiro1936` de entrada, y después `node tools/hitos-manzanas-tabla.mjs` sobre cada cadena de derivados. Así la
+tabla de R13 sale de los informes de cada lado, no de los de un release viejo:
 
-| Qué | Release | Con la fase de 1946 |
+| Época | Manzanas | Cruces hito × manzana | Manzanas retiradas |
+|---|---|---|---|
+| 1772 | 254 = 254 | 13 = 13 | 1 = 1 |
+| 1843 | 399 = 399 | 18 = 18 | 1 = 1 |
+| 1889 | 485 = 485 | 29 = 29 | 2 = 2 |
+| 1911 | 876 = 876 | 47 = 47 | 12 = 12 |
+| 1936 | 7.053 = 7.053 | 73 = 73 | 30 = 30 |
+| **1946** | 10.693 → **10.690** | 87 → **91** | 61 → **64** |
+
+De 1772 a 1936 la tabla es **idéntica**, fila por fila (R12: las otras épocas intactas). En 1946 el recinto del
+cementerio pasa de 266.651 a 331.794 m² y cruza 9 manzanas en vez de 5:
+
+| Manzana | Área | Bajo el recinto | Clase | Decisión |
+|---|---|---|---|---|
+| `M4-0542-A0`, `M4-0552-A0`, `M4-0560-A0`, `M5-7418-A0`, `M5-7518-A0` | 45 a 275 m² | 100 % | grande | retirar (ya en `main`) |
+| `M5-7396-A0` | 44,3 m² | 100 % | grande | **retirar** (nueva) |
+| `M5-7401-A0` | 39,9 m² | 100 % | grande | **retirar** (nueva) |
+| `M5-7438-A0` | 183,9 m² | 100 % | grande | **retirar** (nueva) |
+| `M5-7223-A0` | 38,0 m² | 7,1 % | roce | **conservar** (nueva; por debajo del `ROCE` de 10 % de R13) |
+
+Las ocho que retira son retazos envolventes de 1911 y 1936, no manzanas edificadas, y se retiran **enteras**
+(«ocupa la mayor parte»), como pide la regla del responsable para un hito grande. La novena solo la roza.
+
+Y **ninguna casa queda dentro de los campos del norte en 1946**: medido sobre la `ciudad.json` de cada lado,
+aplicándole `zonasDeSupresion(HITOS)` y el predicado de cada zona como hace el visor, `main` deja **3** casas
+genéricas vivas en 1946 dentro de la franja (y 3 en todo el recinto de 1946) y esta rama deja **0**. En 1936 las
+tres siguen en pie en los dos lados: esa ladera no es cementerio en 1936.
+
+| Qué | `main` | Esta rama |
 |---|---|---|
-| Manzanas de 1946 retiradas por el cementerio | 5 (`M4-0542`, `M4-0552`, `M4-0560`, `M5-7418`, `M5-7518`) | 8: las mismas más `M5-7396-A0` (44 m²), `M5-7401-A0` (40 m²) y `M5-7438-A0` (184 m²), retazos envolventes de 1936 100 % bajo el recinto nuevo («ocupa la mayor parte») |
-| Manzanas de 1946 | 10.665 | 10.659 (−3 del cementerio; las otras −3 son de los museos de #330, que el release no tenía) |
-| Casas retiradas por hitos | 164 | 175 |
-| `arboles.bin` | 915.104 bytes | 914.992 bytes: siete árboles del monte menos |
+| Manzanas de 1946 retiradas por el cementerio | 5 | 8 |
+| Manzanas de 1946 | 10.693 | 10.690 |
+| Casas retiradas por hitos | 233 | 236 |
+| Casas retiradas por las calles de 1936 | 71 | 71 |
+| Casas vivas en 1946 dentro de la franja (con la reserva) | 3 | **0** |
+| Casas vivas en 1936 dentro de esa misma área | 3 | 3 |
 
-Ninguna manzana edificada: solo retazos. El criterio es el de `docs/manzanas-hitos.md`. **Hay que regenerar los
-datos** desde `retiro-1946` (`npm run datos` lo detecta por el código de `src/hitos/datos/cementerio-sur.js`) y
-publicar el release; los pasos anteriores no cambian. No se regeneró ni se publicó nada acá.
+**Hay que regenerar los datos** desde `retiro-1946` (`npm run datos` lo detecta por el código de
+`src/hitos/datos/cementerio-sur.js`) y publicar el release; los pasos anteriores no cambian. No se regeneró ni se
+publicó nada en el árbol compartido: las salidas de esta medición quedaron en el scratchpad de la sesión.
 
 ## Referencias visuales, imagen por imagen
 
