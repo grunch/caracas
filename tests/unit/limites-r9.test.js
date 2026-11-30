@@ -49,12 +49,15 @@ const epocasVivas = (f) => {
 /** Las marcas de edificio sin hito: las que R9 obliga a registrar como límite «hito pendiente». */
 const edificiosSinHito = MARCAS.filter((f) => !f.hito && !f.clase)
 
-/** Los años de los que existe archivo de límites, con sus entradas de R9. */
+/** Los límites registrados de un año, o null si no hay archivo de ese año. Se lee una sola vez por año. */
+const leidos = new Map()
 const limitesDe = (año) => {
-  const ruta = rutaDeLimites(año)
-  if (!existsSync(new URL(`../../${ruta}`, import.meta.url))) return null
-  const { marcas = [] } = JSON.parse(texto(ruta))
-  return marcas
+  if (!leidos.has(año)) {
+    const ruta = rutaDeLimites(año)
+    const hay = existsSync(new URL(`../../${ruta}`, import.meta.url))
+    leidos.set(año, hay ? (JSON.parse(texto(ruta)).marcas ?? []) : null)
+  }
+  return leidos.get(año)
 }
 
 const limiteR9 = (marcas, id) => marcas.find((l) => l.regla === 'R9' && l.elemento === id)

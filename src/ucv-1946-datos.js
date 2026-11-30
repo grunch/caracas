@@ -14,11 +14,11 @@ const CORBACHO = 'Roger Corbacho Moreno, tesis doctoral (UPC, 2001), cap. 5: htt
 const GIACOPINI = 'María Isabel Giacopini, Tribuna del Investigador 21(1), 2020: https://saber.ucv.ve/ojs/index.php/rev_ti/article/download/19847/144814486175'
 
 export const MARCAS_CIUDAD_UNIVERSITARIA = Object.freeze([
-  { id: 'hacienda-ibarra', nombre: 'Hacienda Ibarra', x: 15136, y: 9569, nace: 5, muere: 6, nivel: 2,
+  { id: 'hacienda-ibarra', clase: 'sector', nombre: 'Hacienda Ibarra', x: 15136, y: 9569, nace: 5, muere: 6, nivel: 2,
     nota: 'La hacienda que ocupaba el lugar antes de la Ciudad Universitaria.',
     fuente: `${P36} («Hda. Ybarra»); compra de diciembre de 1943: ${GIACOPINI}`,
     dudas: 'Marca del fundo, no de un edificio. El plano de 1936 es el primero del catálogo que cubre el lugar: la hacienda es anterior, pero no se adelanta la marca sin un plano que la muestre.' },
-  { id: 'ciudad-universitaria', nombre: 'Ciudad Universitaria (en construcción)', x: 14550, y: 10172, nace: 6, nivel: 1,
+  { id: 'ciudad-universitaria', clase: 'sector', nombre: 'Ciudad Universitaria (en construcción)', x: 14550, y: 10172, nace: 6, nivel: 1,
     nota: 'En obras desde 1944. Ningún edificio consta como terminado en 1946.',
     fuente: `${P46}, rótulo «Ciudad Universitaria (en construcción)»; ${UNESCO}; ${SANTACRUZ}; ${CORBACHO}`,
     dudas: 'Marca del recinto en obras, sin edificios: el plano no da alturas ni avance, y dibuja con el mismo relleno la Escuela Técnica Industrial, cuya obra es posterior a 1946.' },
