@@ -106,8 +106,15 @@ p. 143; [FAC](https://fundaayc.com/2022/08/08/1945-inauguracion-del-liceo-andres
 georreferenciación del repositorio (`tools/geo/geo1936.py`), su lote (OSM way 135000873) cae en el píxel
 **11373 · 7863**, a **516 m al este** del rótulo; la cuadra de **San Lázaro a Puente Victoria** cae en
 **10427 · 7814**, a **48 m**. Suzuky Margarita Gómez (CONHISREMI 2 (1), 2006) documenta que la última sede antes
-de 1945 fue «un edificio entre las esquinas de San Lázaro a Puente Victoria», sin fechar los traslados. El plano
-de 1936 dibuja **esa** sede, de la que no se halló ni foto ni descripción: por eso sigue sin hito.
+de 1945 fue «un edificio entre las esquinas de San Lázaro a Puente Victoria», **sin fechar los traslados**.
+
+Conviene separar lo probado de lo probable. **Probado (medición)**: el rótulo **no** es el edificio de 1945.
+**Seguro (lectura del plano)**: el rótulo y el conjunto rayado con su envolvente. **Candidato, no hecho**: que ese
+conjunto sea la sede de San Lázaro a Puente Victoria. Nadie dice desde cuándo la ocupaba, la única fuente de
+Gómez para ese pasaje es la revista *Mene* (MENEVEN) de 1981, que no está en línea, y los 48 m son la distancia a
+la esquina, no una identificación del inmueble. De esa sede candidata no se halló ni foto ni descripción: por eso
+sigue sin hito. **Y para 1946, además**, no está probado que hubiera ahí un edificio en pie: el liceo se mudó a la
+avenida México en 1945 y el plano de 1946 no deja leer el solar.
 
 **Viaducto Unión.** Almandoz (2021, leído para #251; secundaria sin referencias) da un viaducto de hierro de 134 ×
 8 m, de 1886, hasta la capilla; el plano de Mestre de 1889 ya lo dibuja (lectura de #251). Los 128 m del trazo de

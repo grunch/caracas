@@ -1131,7 +1131,7 @@
       "grupo": "1936",
       "nombre": "Liceo Andrés Bello",
       "lectura": "segura",
-      "funcion": "liceo (la sede alquilada que el plano de 1936 dibuja, no el edificio de 1945 de la avenida México)",
+      "funcion": "liceo (la sede que el plano de 1936 dibuja, que no es el edificio de 1945 de la avenida México; cuál es, sin confirmar)",
       "fechas": {
         "proyecto": null,
         "obra": null,
@@ -1159,7 +1159,7 @@
       "marca": "liceo-andres-bello",
       "issue": 267,
       "correccion": null,
-      "nota_cierre": "El rótulo de 1936 no es el edificio famoso: el de la avenida México se inauguró en 1945 y cae 516 m al este del rótulo (comprobado con tools/geo/geo1936.py). La cuadra de San Lázaro a Puente Victoria, que Gómez (CONHISREMI, 2006) da como la última sede antes de 1945, cae a 48 m. De esa sede no se halló ni foto ni descripción: sigue sin hito."
+      "nota_cierre": "El rótulo de 1936 no es el edificio famoso: el de la avenida México se inauguró en 1945 y cae 516 m al este del rótulo (comprobado con tools/geo/geo1936.py). La cuadra de San Lázaro a Puente Victoria, que Gómez (CONHISREMI, 2006) da como la última sede antes de 1945, cae a 48 m, pero eso la deja como CANDIDATA y no como hecho: Gómez no fecha los traslados y su única fuente para ese pasaje es la revista Mene (MENEVEN) de 1981, que no está en línea. De esa sede candidata no se halló ni foto ni descripción, así que sigue sin hito. Para 1946 tampoco está probado que hubiera ahí un edificio en pie: el liceo se mudó en 1945 y el plano de 1946 no deja leer el solar."
     },
     {
       "id": "viaducto-union",
