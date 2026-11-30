@@ -61,6 +61,26 @@ describe('el Teatro Caracas es un hito en 1889 y 1911 (#256)', () => {
     expect(alto).toBeLessThan(TEATRO_CARACAS.altoCentral + 4)
   })
 
+  test('todo el volumen cae dentro de la huella, y la sala y el vestíbulo la llenan de fondo a frente', () => {
+    // Arrange: el borde sur de la huella es la línea de la calle; el norte, el fondo del edificio
+    const bFrente = TEATRO_CARACAS.solarFondo / 2
+    const bFondo = bFrente - TEATRO_CARACAS.fondo
+    // Act
+    const cuerpos = teatroCaracas.partes.filter((p) => p.tipo === 'cuerpo')
+    const tramos = cuerpos.map(({ b, ancho }) => [b - ancho / 2, b + ancho / 2])
+    // Assert: nada se sale de la huella
+    for (const [a, z] of tramos) {
+      expect(a, `${a} dentro de la huella`).toBeGreaterThanOrEqual(bFondo - 1e-6)
+      expect(z, `${z} dentro de la huella`).toBeLessThanOrEqual(bFrente + 1e-6)
+    }
+    // y la sala y el vestíbulo se tocan y llegan al fondo y a la línea del retranqueo
+    const grandes = tramos.filter((_, i) => cuerpos[i].largo === TEATRO_CARACAS.ancho).toSorted((p, q) => p[0] - q[0])
+    expect(grandes).toHaveLength(2)
+    expect(grandes[0][0]).toBeCloseTo(bFondo, 6)
+    expect(grandes[0][1]).toBeCloseTo(grandes[1][0], 6)
+    expect(grandes[1][1]).toBeCloseTo(bFrente - TEATRO_CARACAS.retranqueo, 6)
+  })
+
   test('la huella usa el criterio escrito: el solar del contrato como recinto y el recuadro de 1911 como edificio', () => {
     // Arrange: el solar escrito, en metros
     const [frente, fondo] = leido.solar_escrito.metros
