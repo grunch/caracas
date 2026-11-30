@@ -97,11 +97,39 @@ describe('muertes que la R13 no explica', () => {
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
-  it('una manzana retirada a medias: basta un texel suyo en pie, aunque no sea el de la casa', () => {
+  // Antes esto era una falta: se exigía que la manzana se retirara ENTERA. Dejó de serlo cuando entraron los dos
+  // mecanismos que matan casas dentro de una manzana que sobrevive, y eso es la regla del dueño: «si es un edificio
+  // pequeño puedes agregarlo dentro de la manzana pero si es grande hay que quitar la manzana». Medido en los datos
+  // de datos-2026-11-29-324c5f9: de las 43 muertes de 1889, 40 las cubre el recinto de un hito y 3 perdieron su
+  // suelo; en 1911, 6 y 1. El informe del generador las cuenta en casasRetiradasPorHito (43 y 7).
+  it('el solar de un hito se lleva la casa aunque su manzana siga en pie', () => {
     const casiVacia = ['............', '............', '............', '............', '.#.....####.', '............']
     const hueco = { campo: campoDe(ANTES, casiVacia), canal: 1 }
-    expect(muertesSinR13({ muertas: [enA], antes, ahora: hueco, recintos: [HITO_SOBRE_A] }))
-      .toEqual([{ casa: 7, motivo: 'su manzana sigue en pie' }])
+    expect(muertesSinR13({ muertas: [enA], antes, ahora: hueco, recintos: [HITO_SOBRE_A] })).toEqual([])
+    // y en una manzana intacta, igual: el hito le hizo sitio adentro
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [cuadro(75, 15, 20)] })).toEqual([])
+  })
+
+  it('la casa cuyo suelo dejó de ser manzana, con el resto en pie: la partió una calle', () => {
+    // la franja bajo la casa deja de ser manzana y el resto de B sigue (las calles de 1936 del #423)
+    const partida = ['............', '.......####.', '.......####.', '.......#.##.', '.......####.', '............']
+    const conFranja = { campo: campoDe(ANTES, partida), canal: 1 }
+    const enLaFranja = { casa: 11, huella: cuadro(80, 30) }
+    expect(muertesSinR13({ muertas: [enLaFranja], antes, ahora: conFranja, recintos: [] })).toEqual([])
+  })
+
+  it('sin hito, sin perder su suelo y sin una calle encima: eso sigue siendo un hueco', () => {
+    // la única manera que le queda a un error del generador de pasar inadvertido, y no pasa
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [HITO_SOBRE_A] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+    // un eje de calle lejos tampoco la salva: la casa va de 80 a 90 px y el eje, en 300
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ x: 300, y: 0, dx: 0, dy: 1, largo: 50 }] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
+  it('un eje de calle encima sí la explica, dentro de la banda declarada', () => {
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ x: 85, y: 0, dx: 0, dy: 1, largo: 25 }] }))
+      .toEqual([])
   })
 
   it('una manzana que desaparece sin que ningún hito la pise', () => {
