@@ -283,7 +283,8 @@ export const MARCAS = Object.freeze([
     dudas: 'Solo se dibuja la pista, con la forma de estadio de cada plano (±10 m); tribunas y caballerizas sin volumen por falta de fuente. Las dos pistas difieren (415 × 220 m en 1911; 690 × 185 m en 1936) y no se halló fuente de la ampliación (docs/issue-266-el-paraiso.md).' },
   // Sin hito: ningún plano del catálogo nombra la casa ni separa su huella, y la planta publicada no trae altura.
   // El punto va en el cuadrante noreste del cruce de la avenida Principal de El Paraíso con Sanabria, dentro de la
-  // única casa del plano de 1936 que llega a la esquina, con ±40 m (docs/villa-julia-integracion.md).
+  // casa del plano de 1936 más cercana al nudo (12,4 m, contra 15,5 de la del noroeste: gana por poco), con ±40 m
+  // (docs/villa-julia-integracion.md).
   { id: 'villa-julia', x: 6830, y: 9848, nace: 4, nivel: 3,
     nombres: [[4, 'La Casa de Hierro', 'La casa prefabricada de la empresa de tranvías, la primera de El Paraíso.'],
       [5, 'Villa Julia', 'La misma casa de hierro, con el nombre que le puso el ingeniero Roberto García en 1914.']],

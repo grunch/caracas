@@ -33,10 +33,17 @@ criterio del issue sobre referencias visuales queda **sin cumplir**.
 ## Dónde va la marca
 
 En el píxel (6830, 9848) del mosaico de 1936: el **cuadrante noreste** del cruce de la avenida Principal de El
-Paraíso con Sanabria, a 24 m del nudo, dentro de la única casa del plano de 1936 que llega a la esquina. El nudo
+Paraíso con Sanabria, a 24 m del nudo, dentro de la casa del plano de 1936 más cercana a él. El nudo
 de hoy (OpenStreetMap, nodo 326047989, ODbL) cae en el píxel (6785,2 · 9862,7) con `tools/geo/geo1936.py`. El
-punto **puede errar unos 40 m**: el cuadrante se eligió porque es el único con una casa pegada al cruce, no
-porque ninguna fuente lo diga, y así se dice en la marca y en la ficha.
+punto **puede errar unos 40 m**: el cuadrante se eligió porque su casa es la más cercana al nudo, no porque
+ninguna fuente lo diga, y así se dice en la marca y en la ficha.
+
+**Y gana por poco, que es lo honesto decirlo.** Calculadas del nudo al punto más cercano de cada caja
+envolvente: noreste **12,4 m**, noroeste **15,5 m**, sureste **18,7 m**, suroeste **33,6 m**. Tres metros de
+diferencia entre las dos primeras no deciden nada: la elección del noreste es una inferencia débil, no un
+descarte de las otras. Una primera versión de este dossier decía «la única que llega a la esquina» y daba
+40 m al sureste y 70 m al suroeste, leídos a ojo sobre la ampliación en vez de calculados desde las cajas:
+estaban al doble, y lo señaló CodeRabbit en el PR #449.
 
 **Dónde cae el rótulo, medido.** Punto contra triángulo de techo, con las cubiertas que genera
 `tools/cubiertas.mjs` para cada época: **en ninguna de las tres cae sobre una casa genérica**. En 1936 y 1946
