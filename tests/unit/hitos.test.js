@@ -127,6 +127,8 @@ describe('construirHitos', () => {
     // La fase de 1946 del Cementerio General del Sur (#250) suma 1.665 en los dos: con main en 324c5f97 (Mercado de San Pablo,
     // Cuadra de Bolívar y Hotel Klindt dentro, que mide 660.915 y 1.140.503), medido 662.580 y 1.142.168: los topes suben a
     // 665.000 y 1.145.000 (lo medido más 2.000, redondeado hacia arriba).
+    // La Plaza La República de El Paraíso (#396) suma 774 en los dos: una terraza ajardinada a ras, como la del
+    // Parque Carabobo. Medido 663.354 y 1.142.942, dentro de esos mismos topes, que no se tocan.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(665_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).

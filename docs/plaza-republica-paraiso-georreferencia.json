@@ -1,0 +1,96 @@
+{
+  "lugar": "Plaza La República de El Paraíso (hoy Plaza Páez), con la estatua ecuestre de José Antonio Páez",
+  "issue": "https://github.com/grunch/caracas/issues/396 (el #418 era el mismo lugar y se cerró como duplicado)",
+  "fuente": "Plano de Razetti de 1911 (fuentes/mapas/1911-princeton-plano-de-caracas-razetti, calzado en fuentes/derivados/1911/), plano DCN de 1936 (mosaico base, fuentes/derivados/1936/mosaico.tif) y plano DCN de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn, calzado con tools/geo/mapa_1946.py)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "El cuadro de 1936 es el rectángulo mínimo (cv2.minAreaRect) de las ocho cuñas de verde del jardín, segmentadas por color sobre el escaneo base y unidas; los demás vértices se leyeron a ojo sobre ampliaciones con rejilla de 25 px. Calce de 1911 sobre 1936: 6,71 m RMS, 12,04 m p90, 19,84 m máx., sin anclas en este sector. Calce de 1946: 2,07 m RMS. No es mensura catastral.",
+  "identidad": {
+    "que_se_comprobo": "El #418 («Plaza de la República de El Paraíso, rotulada en el plano de 1936») y el #396 («Plaza La República de El Paraíso y la estatua de Páez») son el mismo lugar.",
+    "leyenda_1911": "En «PASEOS, PLAZAS Y JARDINES PUBLICOS» la última entrada es «G1 ” La República — S 12. / Av. El Paraíso». La columna «MONUMENTOS» de esa misma leyenda va alineada fila a fila con la lista de plazas, y la línea que le toca a G1 dice «” de Páez» (la anterior, «F1 ” Macuro — N 7.», lleva «” de Colón»).",
+    "letra_en_el_dibujo": "La «G1» cae sobre el cuadro radial con el cuadrito rojo central, en el píxel [6712, 10357] del mosaico.",
+    "rotulos_posteriores": "El plano DCN de 1936 rotula ese mismo cuadro «Plaza la República» y el de 1946, «PLAZA DE LA REPUBLICA».",
+    "hoy": "Es la Plaza Páez de El Paraíso. El Catálogo del Patrimonio Cultural Venezolano da la dirección de la escultura: «Avenida José Antonio Páez, plaza Páez, parroquia El Paraíso». La Guía de Arquitectura de Caracas la llama «the former Plaza República, today Plaza Páez». No es la Plaza Madariaga: esa es la 19 de Abril del #395, unos 95 m al este."
+  },
+  "planos": {
+    "1906": {
+      "plano": "fuentes/mapas/1906-guiaccs-razetti-plano-de-caracas (reproducción de guiaccs.com, 1:10.000, sin interior de manzanas: sirve para el rótulo y la figura, no para la huella; no está calzado)",
+      "rotulo": "leyenda «PASEOS, PLAZAS Y JARDINES PUBLICOS»: «B1 ” La República — S 12.», y en la columna «MONUMENTOS», en esa misma línea, «” de Páez» (la anterior, «A1 ” Macuro — N 9.», lleva «” de Colón»)",
+      "dibujo": "el cuadro girado con la estrella de ocho caminos radiales y un punto en el centro, con la letra B1 al lado, al suroeste de la urbanización, junto a las parcelas numeradas de la leyenda «Avenidas Castro y El Paraíso»",
+      "valor": "es el documento más antiguo del catálogo que prueba la plaza y su monumento: en enero de 1906 los dos ya estaban. Corrobora las fechas de 1903 (la plaza) y 1905 (la estatua), que hasta ahora solo salían de fuentes secundarias."
+    },
+    "1772": "fuera del dibujo",
+    "1843": "fuera del dibujo",
+    "1889": "el plano de Mestre no llega: su calzado (fuentes/derivados/1889/calzado.json) cubre el mosaico hasta el píxel y 10227, y la plaza empieza en y 10343. El lugar queda fuera del dibujo, así que ese plano no dice nada, ni a favor ni en contra",
+    "1911": {
+      "rotulo": "«G1» en el cuadro; la leyenda dice «G1 ” La República — S 12. / Av. El Paraíso»",
+      "dibujo": "cuadro con ocho caminos radiales desde un redondel central y un cuadrito rojo (el monumento) en ese redondel; los monumentos van en rojo en ese plano",
+      "vertices_px": [[6673, 10291], [6771, 10313], [6749, 10429], [6653, 10406]],
+      "area_m2": 2904,
+      "centro_px": [6711.5, 10359.8],
+      "monumento_px": [6712, 10357],
+      "nota": "el centro cae 46,5 m al noreste del de 1936 y el cuadro sale 1,66 veces más chico. En este sector el calce de Razetti no tiene anclas: no se decide cuánto es error de calce y cuánto una ampliación real. El mapa no usa estos vértices."
+    },
+    "1936": {
+      "rotulo": "«Plaza la República»",
+      "dibujo": "el mismo jardín de ocho puntas, con las cuñas de verde entre los caminos y una acera perimetral; sin monumento dibujado en el redondel",
+      "metodo": "rectángulo mínimo de la unión de las ocho cuñas de verde (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de más de 800 px dentro de la caja 6545–6775 · 10335–10525)",
+      "vertices_px": [[6597.1, 10343.1], [6748.5, 10407.9], [6702.4, 10515.4], [6551.0, 10450.6]],
+      "centro_px": [6649.75, 10429.25],
+      "eje": [0.91936, 0.39349],
+      "eje_grados_al_sur_del_este": 23.2,
+      "lados_m": { "ancho": 82.3, "fondo": 58.5 },
+      "area_m2": 4815,
+      "casco_convexo_area_m2": 4652,
+      "nota": "este es el cuadro que el mapa dibuja, en las tres épocas. La acera perimetral queda fuera: por el noreste hay menos de 3 m hasta la calle."
+    },
+    "1946": {
+      "rotulo": "«PLAZA DE LA REPUBLICA»",
+      "dibujo": "el mismo cuadro, en verde, con los caminos radiales a trazos",
+      "nota": "comprobado remuestreando el plano de 1946 al marco del mosaico de 1936 y superponiendo el cuadro de 1936: las esquinas norte y oeste coinciden, y las esquinas este y sur del plano de 1946 quedan de 5 a 7 m dentro del cuadro de 1936 (su calce mide 2,07 m RMS)."
+    }
+  },
+  "hito": {
+    "id": "plaza-republica-paraiso",
+    "que_se_dibuja": "solo el suelo: la terraza ajardinada genérica de las plazas del mapa (parte `terraza`, piso `jardin`: caminos en cruz y en X, vuelta del borde y redondel central), con el cuadro de 1936, desde 1911 y sin morir. Es el mismo tratamiento del Parque Carabobo (#265).",
+    "que_no_se_dibuja": "la estatua ecuestre de Páez y su pedestal, el reloj público de hacia 1910, las bancas, las jardineras y la reforma de los años cincuenta (pavimentos y espejo de agua)."
+  },
+  "estatua": {
+    "que_es": "escultura ecuestre en bronce sobre pedestal, en el redondel central",
+    "autoria": "diseñada por Andrés Pérez Mujica y vaciada en bronce por Eloy Palacios, 1904 (Catálogo del Patrimonio Cultural Venezolano). La atribución a Palacios como autor es el error histórico que el Concejo Municipal enmendó, según Correo de Lara, a instancias del cronista Enrique Bernardo Núñez.",
+    "inauguracion": "23 de mayo de 1905, por Cipriano Castro (Correo de Lara, que cita la Memoria del Ministerio de Obras Públicas de 1905; lo repiten la Fundación Arquitectura y Ciudad y el Cronista de Caracas)",
+    "medidas": "ninguna fuente publica altura ni dimensiones, ni de la estatua ni del pedestal. Por eso no se levanta.",
+    "contradicciones": [
+      "Fundición: «en Berlín» (Catálogo del IPC) contra el taller «en Múnich» (Correo de Lara); IAM Venezuela solo dice «Alemania».",
+      "Pedestal: «mármol rojo» (Catálogo del IPC e IAM Venezuela) contra «pórfido y granito» (el contrato, según Correo de Lara).",
+      "Fecha del decreto que la ordena: 24 de julio de 1903 (así lo lee IAM Venezuela en la inscripción del pedestal) contra 24 de junio de 1903 (Correo de Lara)."
+    ]
+  },
+  "fechas": {
+    "plaza": "1903, «por orden presidencial», según IAM Venezuela; la Guía de Arquitectura de Caracas y la Fundación Arquitectura y Ciudad encabezan 1905, que es la fecha de la estatua. Ninguna de las dos se cotejó contra un documento primario.",
+    "urbanizacion": "El Paraíso data de 1891, bajo el mandato de Andueza Palacio, según el Catálogo del Patrimonio Cultural Venezolano (volumen «Lo Construido»).",
+    "aviso": "La fecha «24 de julio de 1903» que varias páginas dan como la inauguración de la plaza IAM Venezuela la rastrea hasta un post de Facebook de 2016: no se usa."
+  },
+  "imagenes": {
+    "de_epoca_con_licencia": "ninguna. Se buscó en Wikimedia Commons (texto y categorías «Sculptures of José Antonio Páez», «History of Caracas», «Caracas in the 1900s», «Caracas in the 1910s», «Equestrian statues in Venezuela») y en la colección Detroit Publishing de la Library of Congress, sin resultado identificable como esta plaza.",
+    "existen_pero_no_se_pueden_usar": [
+      "Foto de Oswald Lubeck de hacia 1910 con la plaza y su reloj alto, que IAM Venezuela consultó en Pinterest: sin ficha de archivo ni licencia.",
+      "Postal de hacia 1905 con el montaje de la estatua, en la Fundación Arquitectura y Ciudad (https://fundaayc.com/2021/04/25/sabia-usted-64/): sin crédito ni licencia.",
+      "Commons File:1910-Estatua-de-General-Paez-mujica.jpg: subida en 2019 como «obra propia» con CC BY-SA 4.0, sin fuente, sin fecha de la toma y sin decir en qué ciudad está. La licencia no es comprobable."
+    ],
+    "libres_pero_modernas": [
+      "https://commons.wikimedia.org/wiki/File:Plaza_P%C3%A1ez.JPG — Guillermo Ramos Flamerich, 2007, CC BY 2.5",
+      "https://commons.wikimedia.org/wiki/File:Estatua_ecuestre_de_Jos%C3%A9_Antonio_P%C3%A1ez_2.jpg — Muago, 13-4-2022, CC0 1.0"
+    ],
+    "nota": "ninguna de las dos entra al mapa: una foto de 2007 o de 2022 no prueba cómo era la plaza en 1911, 1936 ni 1946."
+  },
+  "hoy": {
+    "osm": "way/217699489 «Plaza Páez», addr:street «Avenida José Antonio Páez», wikidata Q6079766; centroide 10,4896 · −66,9253. © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright",
+    "aviso_wikidata": "Q6079766 tiene mal la ubicación administrativa (P131 = Municipio San Casimiro) y el identificador de patrimonio (P2186 = VE-ARASAN-0335, de Aragua): está confundido con otra Plaza Páez. No se usan esos campos.",
+    "extension": "el polígono de OpenStreetMap mide unos 111 m norte-sur por 121 m este-oeste, más que el cuadro del jardín de 1936 (82,3 × 58,5 m): el polígono de hoy incluye las aceras y las calzadas interiores. No es una comprobación de la huella histórica."
+  },
+  "pistas_abiertas": [
+    "El volumen 1 de «Lo Construido» del Catálogo del IPC para el Municipio Libertador no está publicado en albaciudad: la ficha de la plaza como bien construido podría estar ahí.",
+    "La «Memoria que presenta el ministro de Obras Públicas… 1905» no se halló digitalizada; por su fecha estaría en dominio público y resolvería decreto, medidas, materiales y fundición.",
+    "El original de la foto de Oswald Lubeck (muerto en 1922) en un archivo que documente autor y fecha sería la única vía realista a una imagen de época publicable."
+  ]
+}
