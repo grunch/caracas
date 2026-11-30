@@ -36,12 +36,14 @@ const NORMALIZADAS = normalizarMarcas(MARCAS, { hitos: HITOS, coords: crearCoord
 const CASAS = {
   'casa-jesuitas': [1, 2, 3, 4, 5, 6],
   'casa-miranda': [1, 2, 3, 4, 5, 6],
+  'casa-conde-san-javier': [1, 2, 3, 4],
 }
 
 /** La esquina de 1936 sobre la que cada casa está documentada, y a cuántos metros como mucho puede caer. */
 const ESQUINAS = {
   'casa-jesuitas': { px: [9133.1, 6490.0], nombre: 'Veroes', hasta: 150 },
   'casa-miranda': { px: [8581.6, 6865.4], nombre: 'Padre Sierra', hasta: 60 },
+  'casa-conde-san-javier': { px: [8626.0, 6668.5], nombre: 'El Conde', hasta: 60 },
 }
 
 describe('las casas coloniales del centro sin hito', () => {
@@ -122,7 +124,12 @@ describe('las casas coloniales del centro sin hito', () => {
     expect(ficha.dudas, 'la discusión va en las dudas').toMatch(/Duarte|Polanco/)
   })
 
-  test('ninguna cae dentro de la planta ni de la reserva de un hito', () => {
+  test('la Casa del Conde de San Javier no llega a 1936: la obra nueva ocupó su solar', () => {
+    const marca = MARCAS.find((m) => m.id === 'casa-conde-san-javier')
+    expect(marca.muere, 'muere = primera época en que ya no está; 5 es 1936').toBe(5)
+  })
+
+  test('ninguna de las tres cae dentro de la planta ni de la reserva de un hito', () => {
     for (const id of Object.keys(CASAS)) {
       const marca = MARCAS.find((m) => m.id === id)
       const p = [marca.x, marca.y]
