@@ -1,0 +1,56 @@
+{
+  "alcance": "El Teatro Caracas, el «Coliseo de Veroes» (1854-1919), en la calle Este 1 de Veroes a Ibarras (issue 256, límite R9 del 444)",
+  "fuente": "Planos de Mestre de 1889 y de Razetti de 1911, calzados al mosaico base de 1936 (fuentes/derivados/<año>/calzado.tif), y el solar escrito del Diario de Avisos y Semanario de las Provincias del 25-10-1854",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; los planos calzados llevan el desplazamiento de su calzado.json (1889: 6399 · 2305, p90 12,93 m; 1911: 1349 · 2865, p90 12,04 m)",
+  "metodo": "recortes de la ventana con rejilla de 10 px, ampliados 7 aumentos; lectura a ojo. No es mensura catastral.",
+  "teatro-caracas": {
+    "manzana_del_mapa": {
+      "id": "U1772-0096",
+      "limite_px": [[9390.8, 6529.4], [9142.7, 6483.6], [9195.7, 6238.1], [9442, 6278.2]],
+      "area_m2": 15911,
+      "nota": "su lado sur, de (9142,7 · 6483,6) a (9390,8 · 6529,4), es la línea de fachada de la calle Este 1"
+    },
+    "plano_1889": {
+      "rotulo": "35 «Teatro Caracas» (recuadro rosado)",
+      "esquinas": [[9256.4, 6437.1], [9317.4, 6445], [9302.6, 6508.6], [9242.1, 6502.9]],
+      "orden": "noroeste, noreste, sureste, suroeste",
+      "lados_m": { "norte": 30.8, "este": 32.7, "sur": 30.4, "oeste": 33.7 },
+      "centro_px": [9279.6, 6473.4],
+      "nota": "unos 31 × 34 m: MAYOR que el solar escrito de 25,3 × 35,4 m. No se usa para la planta; el calce de 1889 cierra con p90 de 12,9 m, del orden de la diferencia"
+    },
+    "plano_1911": {
+      "rotulo": "«Teatro Caracas — E. 1 — Veroes á Ibarra» (recuadro rojo)",
+      "esquinas": [[9261.4, 6429.3], [9304.3, 6434.3], [9297.9, 6494.3], [9253.6, 6490]],
+      "orden": "noroeste, noreste, sureste, suroeste",
+      "lados_m": { "norte": 21.6, "este": 30.2, "sur": 22.2, "oeste": 30.6 },
+      "centro_px": [9279.3, 6462],
+      "nota": "unos 22 × 31 m: CABE dentro del solar escrito dejando 1,65 m a cada lado y 4,4 m al fondo, que son los «dos callejones laterales descubiertos […] unidos por la parte posterior» de la reseña de 1854. De aquí sale la planta del edificio"
+    },
+    "plano_1936": "sin recuadro ni rótulo: el teatro ardió el 1-4-1919",
+    "solar_escrito": {
+      "pies_ingleses": [83, 116],
+      "metros": [25.3, 35.36],
+      "area_m2": 894,
+      "fuente": "«tras adquirir un solar de 83 pies ingleses de frente y 116 de fondo, sito en la calle de Margarita, entre las esquinas de Veroes e Ibarras», en el Diario de Avisos y Semanario de las Provincias, citado por José María Salvador González, RELEA 29 (2009), p. 88; coincide con Bruno Tacconi Botter (Argus-a, 2014)"
+    },
+    "alzado_escrito": {
+      "fuente": "Mariano de Briceño, «Teatro de Caracas», Diario de Avisos y Semanario de las Provincias, 25-10-1854, p. 2, 1.ª-2.ª col., transcrito en Salvador González, RELEA 29 (2009), pp. 94-95",
+      "cita": "Se compone su fachada de un cuerpo de 23 piés medidos horizontalmente y de 30 en direccion vertical, cerrando el frente dos azoteas con cornizas y barandas de hierro á una altura desde el pavimento de 18 y medio piés, y corridas como á 8 piés de distancia hacia adentro de la línea del frente de la calle: el espacio descubierto en este frente por la proyeccion vertical de las azoteas hacia tierra, presenta dos pretiles con balaustradas de hierro. Dan luz á cada extremo lateral del corredor de entrada, dos ventanillas ovaladas por la parte superior y cerradas con hojas de madera",
+      "en_metros": {
+        "cuerpo_central_ancho": 7.01,
+        "cuerpo_central_alto": 9.14,
+        "azoteas_alto": 5.64,
+        "azoteas_retranqueo": 2.44,
+        "unidad": "pie inglés de 0,3048 m, el mismo en que el artículo mide el solar"
+      }
+    },
+    "marca_antes_px": [9279, 6470],
+    "modelo": {
+      "origen_del_hito_px": [9278.7, 6471.7],
+      "eje": [0.98338, 0.18154],
+      "solar_m": [25.3, 35.36],
+      "edificio_m": [22, 31],
+      "nota": "el solar se apoya a 0,5 m de la línea de fachada sur de la manzana del mapa; el centro queda a 1,0 m del centro leído en 1889 y a 4,9 m del leído en 1911, los dos dentro del error de calce. La fachada mira al sur, a la Este 1."
+    }
+  }
+}
