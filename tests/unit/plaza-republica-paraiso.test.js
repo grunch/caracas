@@ -94,7 +94,15 @@ describe('el cuadro es el del jardín del plano de 1936', () => {
 
   test('reserva el cuadro y nada más: la marca de la plaza vecina (#395) queda fuera', () => {
     expect(reservadoEn(aPixeles(0, 0), 4)).toBe(true)
-    for (const leida of JARDIN_1936_PX) expect(reservadoEn(leida, 5)).toBe(true)
+    // las esquinas leídas caen sobre el borde mismo del cuadro (a menos de 1 m): se prueban 1 m hacia adentro,
+    // porque un punto justo en la arista no está «dentro» del polígono
+    const centro = [MARCO_REPUBLICA.x, MARCO_REPUBLICA.y]
+    const haciaAdentro = ([x, y], m) => {
+      const [dx, dy] = [centro[0] - x, centro[1] - y]
+      const n = Math.hypot(dx, dy) * PLANO.metro
+      return [x + (dx * m) / n, y + (dy * m) / n]
+    }
+    for (const leida of JARDIN_1936_PX) expect(reservadoEn(haciaAdentro(leida, 2), 5), `esquina ${leida}`).toBe(true)
     for (const afuera of [aPixeles(CUADRO_M.ancho / 2 + 3, 0), aPixeles(-CUADRO_M.ancho / 2 - 3, 0), aPixeles(0, CUADRO_M.fondo / 2 + 3), aPixeles(0, -CUADRO_M.fondo / 2 - 3)]) {
       expect(reservadoEn(afuera, 5)).toBe(false)
     }

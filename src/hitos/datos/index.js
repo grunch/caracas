@@ -31,6 +31,7 @@ import { maternidadConcepcionPalacios } from './maternidad.js'
 import { quintaAnauco } from './quinta-anauco.js'
 import { hipodromo } from './hipodromo.js'
 import { parques } from './parques.js'
+import { plazasParaiso } from './plaza-republica.js'
 import { hotelMajestic } from './majestic.js'
 import { hotelAvila } from './hotel-avila.js'
 import { institutoAnatomico } from './instituto-anatomico.js'
@@ -57,6 +58,7 @@ export const HITOS = Object.freeze([
   quintaAnauco, // #262: la casa de hacienda de 1797, desde 1843
   hipodromo, // #266: la pista del hipódromo de El Paraíso, por plano, desde 1911
   ...parques, // #265: el Parque Carabobo como suelo propio desde 1889
+  ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   hotelMajestic, // #103: el hotel de 1930 frente al Teatro Municipal, en 1936 y 1946
   hotelAvila, // #372: el Hotel Ávila de San Bernardino, en 1946
   institutoAnatomico, // #354: la escuela de medicina junto al Hospital Vargas, desde 1911
