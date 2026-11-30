@@ -98,7 +98,7 @@
       "frente_nota": "el lado oeste, de (9196,9 · 6292,1) a (9186,7 · 6347,9), cae sobre la línea de fachada del Boulevard del Panteón",
       "advertencia": "es el polígono de HOY, del edificio restaurado entre 1997 y 2001 con las dos casas ya unidas, y parece incluir el jardín de atrás. No es la huella de 1772, ni la de 1843, ni la de 1889, cuando eran dos casas separadas desde 1871"
     },
-    "pin_descartado": "la ficha de IAM Venezuela lleva embebido un mapa de Google con un marcador «Casa Mendoza» en lat 10,508290 · lon -66,915701. Pasado a píxeles con tools/geo/geo1936.py da 8735 · 6333: 200 m al OESTE de esta cuadra, sobre la Avenida Norte 4. Es un marcador de iframe, no un levantamiento, y NO se usó. El método se comprobó con la Plaza Bolívar: el píxel 8968,2 · 6839 devuelve 10,506000 · -66,914640",
+    "pin_descartado": "la ficha de IAM Venezuela lleva embebido un mapa de Google con un marcador «Casa Mendoza» en lat 10,508290 · lon -66,915701. Pasado a píxeles con tools/geo/geo1936.py da 8735 · 6333: 219 m al oeste del eje del Boulevard del Panteón, medidos perpendicularmente al eje, sobre la Avenida Norte 4. Es un marcador de iframe, no un levantamiento, y NO se usó. El método se comprobó con la Plaza Bolívar: el píxel 8968,2 · 6839 devuelve 10,506000 · -66,914640",
     "marca_px": [
       9215,
       6324

@@ -85,7 +85,8 @@ rotula.
 
 **Un pin descartado.** La ficha de IAM Venezuela lleva embebido un mapa de Google con un marcador «Casa
 Mendoza» en lat 10,508290 · lon −66,915701. Pasado a píxeles del mosaico con `tools/geo/geo1936.py` da
-8735 · 6333: **200 m al oeste de esta cuadra**, encima de la Avenida Norte 4. Es un marcador de iframe, no un
+8735 · 6333: a **219 m al oeste del eje del Boulevard del Panteón**, medidos perpendicularmente al
+eje, encima de la Avenida Norte 4. Es un marcador de iframe, no un
 levantamiento, y no se usó. El método se comprobó antes con la Plaza Bolívar: el píxel 8968,2 · 6839 devuelve
 10,506000 · −66,914640, que es la plaza de verdad.
 
