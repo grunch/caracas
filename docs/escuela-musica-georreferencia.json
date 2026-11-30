@@ -1,0 +1,35 @@
+{
+  "alcance": "La Escuela de Música (la sede de la Academia Nacional de Bellas Artes, después Escuela Superior de Música José Ángel Lamas), en la cuadra de la Santa Capilla (issue 267, límite R9 del 444)",
+  "fuente": "Mosaico del plano DCN de 1936 del repositorio (fuentes/derivados/1936/mosaico.tif), contrastado con el plano de Razetti de 1911 calzado al mismo sistema (fuentes/derivados/1911/calzado.tif)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel, sin desplazamiento (18.600 × 14.800 px)",
+  "metodo": "recortes de la ventana con rejilla de 10 px, ampliados 10 aumentos; lectura a ojo de las cuatro esquinas sobre un trazo de 1 a 2 px. No es mensura catastral.",
+  "escuela-musica": {
+    "manzana_del_mapa": {
+      "id": "U1772-0081",
+      "limite_px": [[8889.7, 6712.5], [8932.5, 6462], [9124.2, 6494.8], [9081.4, 6745.3]],
+      "area_m2": 11825,
+      "nota": "la misma manzana del Palacio de la Gobernación (docs/civiles-1935-georreferencia.json); su lado norte, de (8932,5 · 6462) a (9124,2 · 6494,8), es la línea de fachada de la antigua calle Oeste 1, hoy avenida Urdaneta"
+    },
+    "edificio_rayado_1936_px": {
+      "rotulo": "ESCUELA DE MÚSICA",
+      "esquinas": [[9010, 6476.5], [9058, 6484], [9045.5, 6544], [8999.5, 6540]],
+      "orden": "noroeste, noreste, sureste, suroeste",
+      "lados_m": { "norte": 24.3, "este": 30.6, "sur": 23.0, "oeste": 32.2 },
+      "centro_px": [9028.2, 6511.1],
+      "area_m2": 742,
+      "nota": "edificio rayado (la convención del edificio público) pegado al costado este de la cuadra de la Santa Capilla; el rótulo «ESCUELA DE MÚSICA» va escrito a su lado, hacia el este, porque no cabe dentro"
+    },
+    "correccion_de_la_lectura_anterior": "docs/issue-267-equipamientos.md y el límite R9 del PR 444 daban «unos 28 × 35 m». Las cuatro esquinas leídas acá dan 24,3 × 30,6 × 23,0 × 32,2 m: un 15 % menos. El centro, en cambio, se confirma: (9028,2 · 6511,1) contra el (9029 · 6510) de 267.",
+    "plano_1911": "recuadro rojo numerado en el mismo solar, de (8993 · 6481) a (9041 · 6566) aproximadamente; su número no se leyó y la leyenda de Razetti no se consultó acá, así que no se usa para fechar nada",
+    "plano_1946": "la copia a 4 m por píxel no deja leer el solar: sin lectura",
+    "marca_antes_px": [9040, 6480],
+    "marca_antes_nota": "caía fuera del dibujo, al norte de su lado norte (a unos 0,6 m de él, dentro del grosor del trazo) y a 16 m del centro del edificio; docs/issue-267-equipamientos.md lo describía como «20 m al norte», que es la distancia al centro, no al borde",
+    "modelo": {
+      "origen_del_hito_px": [9028.2, 6511.3],
+      "eje": [0.98568, 0.16865],
+      "ancho_m": 23.5,
+      "fondo_m": 31.5,
+      "nota": "el rectángulo medio del recuadro, apoyado a 0,5 m de la línea de fachada norte de la manzana del mapa; su centro queda a 0,12 m del centro de las cuatro esquinas leídas. El eje es el del lado norte de la manzana (de oeste a este)."
+    }
+  }
+}
