@@ -124,5 +124,19 @@
   "hoy": {
     "estado": "en pie, restaurada entre 1986 y 1991; sede del Museo Histórico Militar de la Guardia Nacional desde la resolución EMG-DPA-DOS-922 del 17-4-1991. Monumento Histórico Nacional desde el 7-10-1985 (Gaceta Oficial 33.323)",
     "entorno": "muy cambiado: entre 1957 y 1984 se levantaron «un considerable número de edificaciones anexas, sin ningún valor arquitectónico, las cuales invadieron en gran medida los jardines», demolidas en la restauración"
-  }
+  },
+  "distancias": [
+    {
+      "de": "marca_px",
+      "a": "referencias_de_hoy.wikidata.px",
+      "m": 19.3,
+      "que": "de la marca al punto de Wikidata"
+    },
+    {
+      "de": "referencias_de_hoy.osm_museo.px",
+      "a": "referencias_de_hoy.wikidata.px",
+      "m": 84.5,
+      "que": "del nodo del museo en OpenStreetMap al punto de Wikidata"
+    }
+  ]
 }
