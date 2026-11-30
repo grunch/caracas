@@ -55,7 +55,8 @@ export async function cargarCrece({ metro }) {
     const { epocas, celda_m: celdaM = 8 } = await r.json()
     if (!Array.isArray(epocas) || !epocas.length || !(celdaM > 0)) return null
     const imagen = new Image()
-    imagen.src = 'plano/crece.png'
+    const { cargarIndiceCampos, rutaCampo } = await import('../campos-textura.js')
+    imagen.src = rutaCampo('plano/crece.png', await cargarIndiceCampos())
     await imagen.decode()
     const lienzo = Object.assign(document.createElement('canvas'), { width: imagen.naturalWidth, height: imagen.naturalHeight })
     const g = lienzo.getContext('2d', { willReadFrequently: true })

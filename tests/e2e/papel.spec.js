@@ -17,6 +17,7 @@ const png = (ancho, alto, [r, g, b]) => sharp({ create: { width: ancho, height: 
 async function abrir(page, { urbano, calles = null }) {
   const crece = await png(4, 4, urbano ? [255, 255, 0] : [0, 0, 0])
   const plano = await png(64, 32, [200, 60, 50])
+  await page.route('**/datos/campos.json', ruta => ruta.fulfill({ json: {} }))
   await page.route('**/datos/crece.json', (ruta) => ruta.fulfill({ json: { celda_m: 8, epocas: EPOCAS } }))
   await page.route('**/plano/crece.png', (ruta) => ruta.fulfill({ body: crece, contentType: 'image/png' }))
   await page.route('**/plano/epocas.json', (ruta) => ruta.fulfill({

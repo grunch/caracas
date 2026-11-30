@@ -1,4 +1,5 @@
 import EPOCAS_COMPLETAS from '../src/manzanas/epocas-completas.json' with {type:'json'}
+import { CAMPOS } from './campos-webp-lib.mjs'
 import EPOCAS_RETIRO from '../src/manzanas/epocas-retiro.json' with {type:'json'}
 const RETIRO_ULTIMO=`fuentes/derivados/retiro${EPOCAS_RETIRO.at(-1)}`
 // Los pasos del pipeline de datos (npm run datos, tools/datos.mjs): de qué entradas y de qué código sale cada
@@ -304,6 +305,12 @@ export const PASOS = [
     salidas: ['public/plano/calles-1772.png', 'public/datos/calles-1772.json'],
     codigo: ['tools/calles-epoca.mjs', 'tools/calles-epoca-lib.mjs'],
     cmd: () => ['node', 'tools/calles-epoca.mjs', '1772', 'tools/geo/referencias/1772-calles-1936.json', `${D}/mosaico.json`],
+  },
+  {
+    id: 'campos-webp', entradas: CAMPOS.map(n => `public/plano/${n}.png`),
+    salidas: ['public/datos/campos.json', ...CAMPOS.flatMap(n => [`public/plano/${n}.webp`, `public/plano/${n}-2k.webp`])],
+    codigo: ['tools/campos-webp.mjs', 'tools/campos-webp-lib.mjs'],
+    cmd: () => ['node', 'tools/campos-webp.mjs'],
   },
   {
     id: 'hoy', entradas: [OSM_HOY, `${D}/mosaico.json`, 'tools/geo/gcp/1936-wgs84.json'],
