@@ -41,11 +41,12 @@ y la excepción queda escrita como límite «hito pendiente» en `specs/reglas/l
 2. **El #380 no debe aparecer en 1936.** El issue lo daba por «dudoso». La evidencia converge en que no:
    el decreto del 19-12-1934 manda construir el «Palacio de Agricultura» sobre un inmueble **ya nacional** en
    ese ángulo; la Fundación Arquitectura y Ciudad sitúa la demolición de la casona como **la primera fase** de
-   unas obras que van de 1935 a 1938; y el plano DCN de **marzo de 1936** raya ahí un rectángulo **más
-   cuadrado** que las masas de 1889 y 1911 y lo rotula «MIN. DE EDUCACION», que encaja con la «planta
-   cuadrada» del edificio nuevo, no con la casona. El único «1936» es el de Paiva, la fuente más débil de
-   todas. Así que la marca **muere en 1936**. Ninguna fuente da el mes ni el día de la demolición: eso queda
-   dicho en las dudas.
+   unas obras que van de 1935 a 1938; y el plano DCN de **marzo de 1936** ya rotula ese ángulo «MIN. DE
+   EDUCACION». El único «1936» para la demolición es el de Paiva, la fuente más débil de todas. Lo que **no**
+   decide nada por sí solo es el dibujo del plano de 1936: el rectángulo rayado que hay ahí mide unos 843 m²
+   leídos a ojo, y el rótulo nombra al ministerio, no al inmueble, así que del plano no se puede saber si es
+   la casona o el edificio nuevo. Quien decide es la cadena documental. Así que la marca **muere en 1936**.
+   Ninguna fuente da el mes ni el día de la demolición: eso queda dicho en las dudas.
 3. **El ángulo del #379 ya no sale de un comentario de blog.** Lo fija **Manuel Landaeta Rosales, «La antigua
    Calle del Comercio de Caracas» (1907)**, folleto en dominio público. La palabra «suroeste» no está escrita
    ahí: es derivación del recorrido del texto, y así se dice.
@@ -105,9 +106,14 @@ su propio hito (`correos`, #255).
 |---|---|---:|---|---|
 | Mestre, 1889 | n.º 12 «M.rio de Fomento Imprenta nacional» | 1.328 m² | 45,1 × 38,6 m | 8697,9 · 6633,1 |
 | Razetti, 1911 | n.º 8 «Ministerio de Fomento (Imprenta Nacional) esquina del Conde» | 999 m² | 39,5 × 28,5 m | 8690,2 · 6627,6 |
-| DCN, 1936 | rectángulo rayado «MIN. DE EDUCACION» | ~1.080 m² | ~30 × 36 m | — |
+| DCN, 1936 | rectángulo rayado «MIN. DE EDUCACION» | ~843 m² | ~30 m de lado, casi cuadrado | — |
 
-Los dos primeros centros distan **3,9 m**. El de 1936 es más cuadrado y lleva el rótulo del ministerio nuevo.
+Los dos primeros centros distan **3,9 m** y los dos salen de detección de color, así que son firmes. El de 1936
+está leído a ojo sobre una rejilla, con unos 2 px de error por vértice: la detección automática no sirve ahí,
+porque el rayado no es una mancha maciza y se traga el contorno de la manzana y el rótulo. **Del plano solo no se
+puede decidir si el rectángulo de 1936 es la casona o el edificio nuevo**: el rótulo nombra al ministerio, no al
+inmueble, y la diferencia de tamaño cabe dentro del error de las tres lecturas. Lo que decide que la casona no
+llega a 1936 es la cadena documental, no esta medida.
 
 Dónde **no** hay huella: el Exacto mapa de 1772 pinta las manzanas macizas de rojo y el facsímil de Jesurún
 de 1843 es un grabado rayado de manzanas; ninguno de los dos separa edificios. La hoja de 1950 (época de
@@ -392,7 +398,8 @@ residencia particular y como sede de diversas instituciones».
   alrededor de un patio central… y cuenta con un zaguán y un patio de fondo. […] Se observan a su vez cinco
   ventanas de iguales proporciones, con repisas voladas y rejas de hierro muy elaboradas. Toda la fachada
   remata en una cornisa que la recorre a todo lo largo» (Catálogo del Patrimonio Cultural Venezolano,
-  Municipio Libertador, *Lo Construido*, p. 149).
+  Municipio Libertador, *Lo Construido*, p. 149; la página se leyó en el PDF del propio catálogo, no en una
+  transcripción de tercero).
 - «Se organiza a partir de un primer cuerpo de diez habitaciones y un patio interior, de grandes arcadas, con
   una pileta central… El patio posterior alberga un cuidado parque con dos antiguos chaguaramos» (Guía de
   arquitectura y paisaje). Es la forma **actual restaurada**.
@@ -426,7 +433,11 @@ repositorio.**
   Factoría del Tabaco» en la esquina de Jesuitas como un inmueble distinto, destruido por el terremoto de 1812.
 - El Catálogo del IPC data el lenguaje arquitectónico en el **siglo XIX**, mientras todas las demás fuentes
   datan la fábrica en 1761.
-- Los números: 22 y 24 en casi todas las fuentes, «22 y 53» en el Catálogo del IPC.
+- Los números: 22 y 24 en casi todas las fuentes, «22 y 53» en el Catálogo del IPC. Comprobado en el PDF
+  original del Catálogo, p. 149: dice literalmente «nº 22 y 53», así que no es una errata de transcripción.
+- El nombre de la calle: «Boulevard Panteón» en la Guía de arquitectura y en IAM Venezuela, «Bulevar Simón
+  Bolívar» en el Catálogo del IPC y «Boulevard del Panteón» en OpenStreetMap, que es el nombre con el que se
+  comprobó que la vía pasa por las dos esquinas.
 - La remodelación «de los años 1870» aparece solo en el pie de una figura indexada por un buscador, en una
   página que no se pudo abrir: **no verificada**.
 

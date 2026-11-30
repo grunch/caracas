@@ -12,15 +12,36 @@
   },
   "esquinas_de_1936": {
     "nota": "verificadas en tools/geo/esquinas/1936-esquinas.json salvo donde se dice",
-    "Veroes": [9133.1, 6490.0],
-    "Jesuitas": [9189.5, 6229.0],
+    "Veroes": [
+      9133.1,
+      6490.0
+    ],
+    "Jesuitas": [
+      9189.5,
+      6229.0
+    ],
     "Jesuitas_verificada": false,
     "Jesuitas_nota": "rótulo cortado por la costura del mosaico: solo se lee «Jes»",
-    "El Conde": [8626.0, 6668.5],
-    "Padre Sierra": [8581.6, 6865.4],
-    "Las Monjas": [8846.0, 6914.0],
-    "La Bolsa": [8518.0, 7127.0],
-    "Carmelitas": [8626.0, 6446.0]
+    "El Conde": [
+      8626.0,
+      6668.5
+    ],
+    "Padre Sierra": [
+      8581.6,
+      6865.4
+    ],
+    "Las Monjas": [
+      8846.0,
+      6914.0
+    ],
+    "La Bolsa": [
+      8518.0,
+      7127.0
+    ],
+    "Carmelitas": [
+      8626.0,
+      6446.0
+    ]
   },
   "casa-conde-san-javier": {
     "resultado": "HUELLA MEDIDA, SIN ALZADO: los planos de 1889 y de 1911 dibujan la masa del edificio en el ángulo noreste de la esquina del Conde, y las dos medidas coinciden dentro del error de calce. No hay ninguna altura en metros, ninguna planta acotada y ninguna imagen con licencia, así que la marca va sin volumen y la huella queda registrada acá para quien pueda cerrarla.",
@@ -30,18 +51,40 @@
       "plano": "Mestre, n.º 12 «M.rio de Fomento Imprenta nacional»",
       "metodo": "componente conexa del relleno rosado del plano (R−G > 30, R < 225, R > 150, R−B > 45), cerrada y rellenada, sobre la ventana x 8600–8880 · y 6540–6720 del mosaico",
       "area_m2": 1328,
-      "centro_px": [8697.9, 6633.1],
-      "rectangulo_girado_m": [45.1, 38.6],
-      "bbox_px": [8654, 6596, 8742, 6671],
+      "centro_px": [
+        8697.9,
+        6633.1
+      ],
+      "rectangulo_girado_m": [
+        45.1,
+        38.6
+      ],
+      "bbox_px": [
+        8654,
+        6596,
+        8742,
+        6671
+      ],
       "llenado_del_rectangulo": 0.76
     },
     "medicion_1911": {
       "plano": "Razetti, n.º 8 «Ministerio de Fomento (Imprenta Nacional) esquina del Conde»",
       "metodo": "componente conexa de la mancha roja de los edificios públicos (R > 110, R−G > 50, R−B > 40), misma ventana",
       "area_m2": 999,
-      "centro_px": [8690.2, 6627.6],
-      "rectangulo_girado_m": [39.5, 28.5],
-      "bbox_px": [8648, 6597, 8731, 6660],
+      "centro_px": [
+        8690.2,
+        6627.6
+      ],
+      "rectangulo_girado_m": [
+        39.5,
+        28.5
+      ],
+      "bbox_px": [
+        8648,
+        6597,
+        8731,
+        6660
+      ],
       "llenado_del_rectangulo": 0.89,
       "giro_grados": 10.2
     },
@@ -49,14 +92,40 @@
     "acuerdo_nota": "los dos centros distan 3,9 m, muy por debajo del p90 del calce de cada plano (12,9 m en 1889 y 12,0 m en 1911): los dos dibujan el mismo edificio",
     "medicion_1936": {
       "plano": "DCN de 1936, rectángulo rayado rotulado «MIN. DE EDUCACION»",
-      "metodo": "leído sobre una rejilla de 20 px (10 m) en la ventana x 8610–8760 · y 6570–6700, sin detección automática: el rayado no es una mancha maciza",
-      "esquinas_aproximadas_px": [[8647, 6601], [8707, 6613], [8695, 6673], [8646, 6662]],
-      "lados_aproximados_m": [30, 36],
-      "lectura": "el rectángulo de 1936 es más cuadrado que las masas de 1889 y de 1911, y lleva el rótulo del ministerio nuevo: encaja con la «planta cuadrada» que describe la Guía de arquitectura y paisaje para el Palacio de Educación Nacional (1935-1938), no con la casona"
+      "metodo": "leído a ojo sobre una rejilla de 20 px (10 m) en la ventana x 8610–8760 · y 6570–6700, con un error de unos 2 px por vértice. NO se midió por detección de color: el rayado no es una mancha maciza y la detección automática, probada, se traga el contorno de la manzana y el rótulo. Las cifras de 1889 y de 1911 sí salen de detección de color y son mucho más firmes que esta",
+      "esquinas_aproximadas_px": [
+        [
+          8647,
+          6601
+        ],
+        [
+          8707,
+          6613
+        ],
+        [
+          8695,
+          6673
+        ],
+        [
+          8646,
+          6662
+        ]
+      ],
+      "lados_aproximados_m": [
+        30.6,
+        30.6,
+        25.1,
+        30.5
+      ],
+      "lectura": "el rectángulo de 1936 es casi cuadrado y MÁS CHICO que las dos masas anteriores: unos 843 m² contra 1.328 m² en 1889 y 999 m² en 1911. Del plano solo no se puede decidir si es la casona o el edificio nuevo: el rótulo «MIN. DE EDUCACION» nombra al ministerio, no al inmueble, y las diferencias de tamaño caben dentro de lo que separan una lectura a ojo y dos calces con p90 de 12 m. Lo que decide que la casona no llega a 1936 es la cadena documental (decreto del 19-12-1934 sobre un inmueble ya nacional, obras de 1935 a 1938 y demolición como primera fase), no esta medida",
+      "area_aproximada_m2": 843
     },
     "medicion_1946": "la hoja de 1950 a 0,64 m por píxel no dibuja edificios en esta manzana: solo el contorno de la cuadra y los rótulos de las calles. Sin dato",
     "medicion_1935": "el plano pictórico de Sosa rotula «M. Educación Nacional» junto a esta esquina pero NO dibuja ningún alzado ahí, mientras que sí dibuja los de «M. Fomento», «M. de Hacienda» y «Correos». Es un argumento de ausencia, no una prueba: un caserón colonial no era «monumental» para ese plano",
-    "marca_px": [8694, 6630],
+    "marca_px": [
+      8694,
+      6630
+    ],
     "marca_nota": "el punto medio entre los dos centros medidos (1889 y 1911), redondeado. Error estimado: ±13 m, el p90 del calce de los dos planos",
     "donde_no_hay_huella": {
       "1772": "el Exacto mapa pinta las manzanas macizas de rojo, sin casas: no separa ningún edificio particular",
@@ -72,7 +141,10 @@
     "resultado": "SIN HUELLA: ningún plano del catálogo dibuja la casa. Es una casa particular y los planos que separan edificios (1889 y 1911) solo lo hacen con los públicos.",
     "ubicacion_segun_las_fuentes": "ángulo suroeste del cruce de Padre Sierra, sobre la acera oeste de la antigua Calle del Comercio (hoy Norte 4 y Sur 4). Se deriva de Manuel Landaeta Rosales, «La antigua Calle del Comercio de Caracas» (1907, dominio público): en la cuadra «Del Padre Sierra á la Bolsa» la casa de Miranda, entonces «el almacén de Blohm y C!», abre la acera derecha, y el propio folleto dice que la acera izquierda de esa cuadra es la del Palacio Federal y el Capitolio; la derecha es, por tanto, la del oeste. La palabra «suroeste» no está escrita en el folleto",
     "manzana": "U1772-0054, cuadrilátero [[8271,4 · 7070,8], [8323,2 · 6820], [8571,9 · 6871,6], [8512 · 7117,7]], 15.886 m²; su vértice noreste, (8571,9 · 6871,6), está a 5,8 m de la esquina de Padre Sierra",
-    "marca_px": [8543, 6890],
+    "marca_px": [
+      8543,
+      6890
+    ],
     "marca_nota": "doce metros adentro de la manzana desde el vértice noreste, por sus dos frentes: el del norte, sobre la calle transversal (la «fachada norte» del pie de la fotografía), y el del este, sobre la Calle del Comercio. Error estimado: ±20 m, porque ninguna fuente da el frente ni el fondo del solar",
     "donde_se_busco_la_huella": {
       "1772": "el Exacto mapa pinta las cuatro manzanas del cruce macizas de rojo, sin ninguna línea interior",
@@ -100,15 +172,54 @@
     "acera": "ESTE, o sea la manzana U1772-0096. Tres líneas independientes coinciden: (1) la única fuente que da acera pone la casa de ENFRENTE, el Colegio Santa María (hoy Casa de Nuestra América «José Martí»), «en la acera Oeste de Veroes a Jesuitas» (Alfonso C. Olivares Garcés, 26-7-2020), y Paiva dice que el Salvador del Mundo tuvo al Santa María «enfrente»; (2) en OpenStreetMap la «Casa de Estudios Históricos Lorenzo Mendoza» (way 222642367) cae en el píxel 9263,4 · 6329,6, al este del eje de la calle, mientras que la «Casa de Martí» (way 222642377, píxel 9115,8 · 6327,0) y la «Casa de las Primeras Letras Simón Rodríguez» (way 279828447, píxel 9111,9 · 6355,2) caen al oeste, exactamente como dice Olivares; (3) en la planta publicada por la Guía de arquitectura, el único muro con hilera de ventanas es el del borde oeste del dibujo, con el norte hacia arriba",
     "huella_de_hoy_osm": {
       "fuente": "OpenStreetMap, way 222642367 «Casa de Estudios Históricos Lorenzo Mendoza», consultado el 30-11-2026 por Overpass con User-Agent genérico. © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright",
-      "vertices_px": [[9196.9, 6292.1], [9186.7, 6347.9], [9331.4, 6374.0], [9340.2, 6325.8], [9308.3, 6320.1], [9313.1, 6294.1], [9263.3, 6285.1], [9260.0, 6303.5]],
+      "vertices_px": [
+        [
+          9196.9,
+          6292.1
+        ],
+        [
+          9186.7,
+          6347.9
+        ],
+        [
+          9331.4,
+          6374.0
+        ],
+        [
+          9340.2,
+          6325.8
+        ],
+        [
+          9308.3,
+          6320.1
+        ],
+        [
+          9313.1,
+          6294.1
+        ],
+        [
+          9263.3,
+          6285.1
+        ],
+        [
+          9260.0,
+          6303.5
+        ]
+      ],
       "area_m2": 2257,
-      "bbox_m": [76.7, 44.4],
+      "bbox_m": [
+        76.7,
+        44.4
+      ],
       "frente_m": 28.4,
       "frente_nota": "el lado oeste, de (9196,9 · 6292,1) a (9186,7 · 6347,9), cae sobre la línea de fachada del Boulevard del Panteón",
       "advertencia": "es el polígono de HOY, del edificio restaurado entre 1997 y 2001 con las dos casas ya unidas, y parece incluir el jardín de atrás. No es la huella de 1772, ni la de 1843, ni la de 1889, cuando eran dos casas separadas desde 1871"
     },
     "pin_descartado": "la ficha de IAM Venezuela lleva embebido un mapa de Google con un marcador «Casa Mendoza» en lat 10,508290 · lon -66,915701. Pasado a píxeles con tools/geo/geo1936.py da 8735 · 6333: 200 m al OESTE de esta cuadra, sobre la Avenida Norte 4. Es un marcador de iframe, no un levantamiento, y NO se usó. El método se comprobó con la Plaza Bolívar: el píxel 8968,2 · 6839 devuelve 10,506000 · -66,914640",
-    "marca_px": [9215, 6324],
+    "marca_px": [
+      9215,
+      6324
+    ],
     "marca_nota": "doce metros adentro del solar desde el medio de su frente sobre el Boulevard del Panteón, tomado del polígono de OpenStreetMap. Error estimado: ±25 m a lo largo de la cuadra, porque la casa de 1772 no es la de hoy y ninguna fuente de época da su frente",
     "donde_se_busco_la_huella": {
       "1772": "el Exacto mapa pinta las manzanas macizas, sin edificios",
