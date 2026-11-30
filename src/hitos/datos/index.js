@@ -39,6 +39,7 @@ import { cuadraBolivar } from './cuadra-bolivar.js'
 import { sanFelipeNeri } from './san-felipe-neri.js'
 import { escuelaMusica } from './escuela-musica.js'
 import { teatroCaracas } from './teatro-caracas.js'
+import { temploMasonico } from './templo-masonico.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -67,6 +68,7 @@ export const HITOS = Object.freeze([
   cuadraBolivar, // #369: la casa de campo de la familia Bolívar junto al Guaire, desde 1843
   sanFelipeNeri, // #335: el oratorio que estuvo en 1772 y 1843 donde después se levantó Santa Teresa
   escuelaMusica, // #267: la sede de la Academia Nacional de Bellas Artes, junto a la Santa Capilla, desde 1936
+  temploMasonico, // #336: el Gran Templo Masónico de Jesuitas a Maturín, desde 1889
   teatroCaracas, // #256: el Coliseo de Veroes, en 1889 y 1911; ardió el 1-4-1919
 ])
 
