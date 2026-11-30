@@ -46,6 +46,13 @@ describe('la Plaza La República de El Paraíso está en el mapa como suelo prop
     expect(validarHitos(plazasParaiso, PLANO)).toEqual([])
   })
 
+  // la semilla de cada hito es su lugar en HITOS (`semilla: i + 1` en src/hitos/construir.js) y el shader la usa
+  // para escalonar cuándo sube cada uno en la ola de la entrada (`azar(aHito.y) * 60.0`): meter el hito en medio
+  // correría la semilla de todos los de abajo y los haría subir en otro momento
+  test('va al final de HITOS, para no correr la semilla de los demás', () => {
+    expect(HITOS.at(-1).id).toBe(ID)
+  })
+
   // `hitosConPlanta()` es una lista aparte de HITOS (src/hitos/plantas.js), y es la que usan los pasos de retiro
   // (tools/hitos-manzanas.mjs y tools/geo/solar_hitos.py). Si la plaza falta ahí, al regenerar los datos nadie
   // recorta la franja de manzana que su recinto pisa y la cuadra se queda encima de la plaza.
