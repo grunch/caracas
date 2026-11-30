@@ -13,6 +13,19 @@ Teatro Municipal. Lo que se hizo acá:
 - **El Teatro Caracas (1854–1919) no se dibuja**: de su exterior solo se halló que era «modesto y vistoso». Su
   marca y su ficha llevan ahora las fechas con fuente, incluida la de su desaparición, que el issue pedía antes de
   fijar la muerte: el incendio del 1 de abril de 1919.
+  **Actualización del 30-11-2026: el alzado sí existe, pero el hito sigue sin poder instalarse.** La reseña de
+  Mariano de Briceño en el *Diario de Avisos y Semanario de las Provincias* del **25-10-1854**, transcrita
+  literalmente por José María Salvador González en *RELEA* 29 (2009), pp. 94-96
+  ([Wayback](http://web.archive.org/web/20181103173123/http://eprints.ucm.es/15888/1/JMSG_Edificios_teatrales_Monagas_RELEA_29.pdf)),
+  da la fachada **con medidas**: cuerpo central de 23 × 30 pies ingleses (7,01 × 9,14 m), dos azoteas con cornisas
+  y barandas de hierro a 18,5 pies (5,64 m) corridas 8 pies (2,44 m) hacia adentro de la línea de la calle, dos
+  pretiles con balaustradas de hierro, tres altas puertas de cedro y dos ventanillas ovaladas; y el techo de la
+  sala, una «estructura de hierro circular» con planchas acanaladas sobre 16 pilastras. Lo que lo frena ahora es
+  otra cosa: el teatro ardió en 1919, el hito moriría en la época de 1936, y **un hito que muere no puede
+  esconder las casas genéricas que lo sobreviven** ([#466](https://github.com/grunch/caracas/issues/466)). Medido
+  con `tools/cubiertas-lib.mjs`: 2 casas genéricas tienen techo dentro de su planta en 1889 y en 1911, antes y
+  después de la supresión. El PR que lo instalaba, [#464](https://github.com/grunch/caracas/pull/464), se cerró
+  por eso. Queda además la duda de qué cambió la reforma «en su totalidad» de 1884 o 1886.
 - **El Teatro Principal (1931) no se dibuja**: ninguna fuente da su número de pisos. Tiene **marca y ficha nuevas**
   desde 1936.
 

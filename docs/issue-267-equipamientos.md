@@ -95,9 +95,26 @@ Las filas se copiaron del JSON con un script de una sola vez; no hay generador e
 | Marca | Qué dibuja el plano de 1936 | Tamaño leído | Posición del dibujo | La marca | 1946 |
 |---|---|---|---|---|---|
 | `escuela-musica` | Edificio rayado (público) en la cuadra de la Santa Capilla, pegado a su costado este; rótulo «ESCUELA DE MÚSICA» | unos 24 × 31 m | (9029, 6510) | ahora el hito, sobre el edificio; antes (9040, 6480), fuera de él | sin lectura (4 m por píxel) |
-| `liceo-andres-bello` | Edificio rayado con patio central; rótulo «LICEO ANDRÉS BELLO» dentro; jardín con árboles al oeste | unos 60 × 75 m | (10340, 7870) | (10310, 7860): dentro del edificio | sin lectura |
+| `liceo-andres-bello` | Conjunto rayado en U alrededor de un patio con árboles; rótulo «LICEO ANDRÉS BELLO» dentro; jardín con árboles al oeste (el Parque Carabobo) | envolvente de unos 103 × 63 m (releída) | (10340, 7870) | (10310, 7860): dentro del conjunto | sin lectura |
 | `viaducto-union` | Doble línea de norte a sur desde (7365, 6600) hasta (7372, 6855), rótulo «VIADUCTO UNIÓN» a lo largo; llega al pie de la capilla del Calvario | unos 6 × 128 m | (7365, 6725) | (7365, 6760): sobre el trazo | sin lectura |
 | `plaza-henry-clay` | Jardín entre la iglesia de Santa Teresa (norte) y el Teatro Nacional (sur), con un círculo en el centro; rótulo «Plaza Henry Clay» | unos 42 × 60 m | (8812, 7890) | (8795, 7860): dentro del jardín | sin lectura |
+
+**Liceo Andrés Bello: el rótulo no es el edificio famoso.** El de la avenida México, de planta en E con **dos**
+patios y un lote de unos 160 × 126 m, lo inauguró Isaías Medina Angarita en **1945** y es de Luis Eduardo
+Chataing (Catálogo del Patrimonio Cultural Venezolano 2004-2007 del IPC, Municipio Libertador, «Lo Construido»,
+p. 143; [FAC](https://fundaayc.com/2022/08/08/1945-inauguracion-del-liceo-andres-bello/)). Con la
+georreferenciación del repositorio (`tools/geo/geo1936.py`), su lote (OSM way 135000873) cae en el píxel
+**11373 · 7863**, a **516 m al este** del rótulo; la cuadra de **San Lázaro a Puente Victoria** cae en
+**10427 · 7814**, a **48 m**. Suzuky Margarita Gómez (CONHISREMI 2 (1), 2006) documenta que la última sede antes
+de 1945 fue «un edificio entre las esquinas de San Lázaro a Puente Victoria», **sin fechar los traslados**.
+
+Conviene separar lo probado de lo probable. **Probado (medición)**: el rótulo **no** es el edificio de 1945.
+**Seguro (lectura del plano)**: el rótulo y el conjunto rayado con su envolvente. **Candidato, no hecho**: que ese
+conjunto sea la sede de San Lázaro a Puente Victoria. Nadie dice desde cuándo la ocupaba, la única fuente de
+Gómez para ese pasaje es la revista *Mene* (MENEVEN) de 1981, que no está en línea, y los 48 m son la distancia a
+la esquina, no una identificación del inmueble. De esa sede candidata no se halló ni foto ni descripción: por eso
+sigue sin hito. **Y para 1946, además**, no está probado que hubiera ahí un edificio en pie: el liceo se mudó a la
+avenida México en 1945 y el plano de 1946 no deja leer el solar.
 
 **Viaducto Unión.** Almandoz (2021, leído para #251; secundaria sin referencias) da un viaducto de hierro de 134 ×
 8 m, de 1886, hasta la capilla; el plano de Mestre de 1889 ya lo dibuja (lectura de #251). Los 128 m del trazo de
