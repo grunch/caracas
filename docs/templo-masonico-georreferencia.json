@@ -1,0 +1,46 @@
+{
+  "issue": "https://github.com/grunch/caracas/issues/336",
+  "fuente": "Plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif, 0,5 m por píxel), contrastado con el plano de Mestre de 1889 calzado (fuentes/derivados/1889/calzado.tif, calce de 7,64 m RMS y 12,93 m p90)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; a = metros a lo largo del eje desde el pie de la fachada (hacia el norte, entrando en el templo), b = metros a su derecha (hacia el este)",
+  "certeza": "media para la huella (contorno del plano de 1936, leído a ojo sobre el escaneo, sin mensura); baja para las alturas, que son las cifras publicadas por la Gran Logia y por la guía CCS, no medidas aquí",
+  "solar": {
+    "origen_px": [9392.9, 6240.7],
+    "eje": [0.1659, -0.9861],
+    "origen": "el medio del muro sur del cuerpo del edificio, que es su frente sobre la calle que va de Jesuitas a Maturín",
+    "fachada": "sur, sobre la calle de Jesuitas a Maturín: de ese lado el plano de 1936 deja la franja libre del jardín delantero entre el muro y la calle, y de ese lado abren los dos patios de luz",
+    "esquinas_del_contorno_de_1936_px": {
+      "noroeste": [9383.6, 6127.4],
+      "noreste": [9443.1, 6141.7],
+      "sureste": [9424.3, 6245.7],
+      "suroeste": [9361.4, 6235.7],
+      "lados_m": {
+        "frente_sur": 31.9,
+        "fondo_oeste": 55.3,
+        "fondo_este": 52.9,
+        "lado_norte": 30.6
+      },
+      "detalles": "el contorno no es exactamente rectangular: el muro oeste se abre unos 2 m en sus 55 m, y la esquina noreste trae un escalón de unos 2 m. En el modelo va el rectángulo medio de 31,5 × 54 m. Dentro del contorno, el plano dibuja dos franjas largas y angostas en U abierta al sur: los dos patios de luz que separan las tres naves."
+    },
+    "en_el_modelo_m": { "a": [0, 54], "b": [-15.75, 15.75] },
+    "jardin_delantero_m": 9.5,
+    "jardin_detalle": "entre el muro sur del edificio y la línea de la calle, el plano deja una franja libre de unos 9,5 m de fondo en todo el frente: es el «jardín delantero con baranda de hierro en todo el frente» del texto de la Gran Logia. La reserva del hito (lo que apaga casas y árboles) es el edificio más esa franja.",
+    "reserva_m": { "a": [-9.5, 54], "b": [-16.25, 16.25] }
+  },
+  "medidas_publicadas_contra_lo_leido": {
+    "frente": "«de frente 32 metros» (Gran Logia) contra 31,9 m leídos en el muro sur del plano de 1936: coinciden",
+    "largo": "«de largo 68 metros» (Gran Logia) contra 54 m del cuerpo del edificio en el plano. Los 68 m solo cuadran si se cuenta también el jardín delantero (54 + 9,5 = 63,5 m) y aun así faltan 4,5 m: la diferencia queda sin explicar y se anota como contradicción. En el modelo manda el plano.",
+    "alto": "«de alto: 13.5 metros» (Gran Logia): no se puede comprobar en un plano de planta; se usa tal cual",
+    "cupula": "«la cúpula del Oriente de 16 m» (Gran Logia) contra «cúpula a 18 metros» (guía CCS): no se puede comprobar en el plano"
+  },
+  "otros_planos": {
+    "1889": "plano de Mestre: el edificio n.º 36 «Templo masónico», relleno en rosado, en la misma esquina del mismo frente, de x = 9378 a 9434 y de y = 6164 a 6244 (unos 28 × 40 m). Queda 14 m más corto por el norte que el contorno de 1936 y su borde sur cae a 1 m del de 1936: la diferencia está dentro de lo que el calce (7,6 m RMS) y el dibujo esquemático de ese plano explican, y no prueba por sí sola que el edificio creciera después de 1889.",
+    "1911": "plano de Razetti: en esta zona el calzado no da resolución para leer la huella; no se usó.",
+    "1936": "el contorno de donde sale la huella del modelo.",
+    "1946": "no se leyó para esta tarea: lo que el modelo pone en 1946 es la continuidad del edificio de 1936, no una lectura nueva."
+  },
+  "esquinas_de_referencia_px": {
+    "Jesuitas": [9189.5, 6229.0],
+    "Maturín": [9451.5, 6271.6],
+    "nota": "de tools/geo/esquinas/1936-esquinas.json; el templo ocupa el extremo este del frente norte de esa calle, contra la esquina de Maturín"
+  }
+}
