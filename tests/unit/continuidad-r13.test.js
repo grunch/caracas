@@ -135,6 +135,18 @@ describe('muertes que la R13 no explica', () => {
       .toEqual([])
   })
 
+  // `decodificarCalles` devuelve el PUNTO MEDIO del tramo en x,y (así lo genera tools/geo/hoy.py y así lo usan
+  // src/calles.js::ubicar y tools/red-vial-corredor-lib.mjs::muestrasDeTramo), no su extremo. Tomarlo por extremo
+  // corre cada segmento media longitud hacia su dirección positiva: rechaza casas que están sobre la calle y excusa
+  // otras pasadas del extremo real. Lo encontraron Codex y CodeRabbit en el #441, ya fusionado.
+  it('el eje se proyecta alrededor de su punto medio, no desde un extremo', () => {
+    // el tramo va de y=0 a y=200 px (largo 100 m, px de 0,5 m) con su medio en y=100; la casa enB está en y=20–30
+    const tramo = { x: 85, y: 100, dx: 0, dy: 1, largo: 100 }
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [tramo] })).toEqual([])
+    // y al otro lado del medio, igual: un tramo cuyo medio queda más allá de la casa
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ ...tramo, y: -60 }] })).toEqual([])
+  })
+
   it('una manzana que desaparece sin que ningún hito la pise', () => {
     expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [] }))
       .toEqual([{ casa: 7, motivo: 'ningún hito pisa su manzana' }])

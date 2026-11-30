@@ -16,8 +16,11 @@ async function ejesDeCalles(page, año) {
   if (año < DESDE_LAS_CALLES_DE_1936) return []
   const nombres = await page.request.get('/datos/calles.json')
   const bin = await page.request.get('/datos/calles.bin')
-  // Vite responde 200 con index.html a lo que no existe: hay que mirar el tipo de contenido
-  if (!nombres.ok() || !bin.ok() || !(nombres.headers()['content-type'] ?? '').includes('json')) return []
+  // Vite responde 200 con index.html a lo que no existe, y hay que mirar el tipo de las DOS respuestas: mirando
+  // solo la del JSON, un release sin calles.bin le metía HTML al decodificador, que reventaba en vez de devolver []
+  if (!nombres.ok() || !bin.ok()) return []
+  if (!(nombres.headers()['content-type'] ?? '').includes('json')) return []
+  if (/html/.test(bin.headers()['content-type'] ?? '')) return []
   const b = await bin.body()
   return decodificarCalles(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), await nombres.json())
 }
