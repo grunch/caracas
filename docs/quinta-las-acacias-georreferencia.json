@@ -7,12 +7,38 @@
     "fuente": "Guía de arquitectura y paisaje de Caracas, ficha 100: «F8 Avenida José Antonio Páez, frente a la plaza Madariaga (interior de la Comandancia General de la Guardia Nacional Bolívariana), Parroquia El Paraíso, Municipio Libertador» (https://guiaccs.com/obras/quinta-las-acacias/)"
   },
   "referencias_de_hoy": {
-    "wikidata": { "id": "Q109740586", "wgs84": [10.491583333333, -66.922388888889], "px": [7277.4, 10029.8], "aviso": "el ítem solo tiene país y coordenada, sin referencia ni autor ni fecha: no es una fuente verificada" },
-    "osm_recinto": { "id": "way/217699490", "nombre": "Comandancia de la Guardia Nacional", "etiqueta": "landuse=military", "centro_px": [7230.4, 9976.8] },
-    "osm_plaza": { "id": "way/217699488", "nombre": "Plaza Madariaga", "nota": "al suroeste del recinto; la marca plaza-19-de-abril del mapa va en el píxel [6870, 10280]" },
+    "wikidata": {
+      "id": "Q109740586",
+      "wgs84": [
+        10.491583333333,
+        -66.922388888889
+      ],
+      "px": [
+        7277.4,
+        10029.8
+      ],
+      "aviso": "el ítem solo tiene país y coordenada, sin referencia ni autor ni fecha: no es una fuente verificada"
+    },
+    "osm_recinto": {
+      "id": "way/217699490",
+      "nombre": "Comandancia de la Guardia Nacional",
+      "etiqueta": "landuse=military",
+      "centro_px": [
+        7230.4,
+        9976.8
+      ]
+    },
+    "osm_plaza": {
+      "id": "way/217699488",
+      "nombre": "Plaza Madariaga",
+      "nota": "al suroeste del recinto; la marca plaza-19-de-abril del mapa va en el píxel [6870, 10280]"
+    },
     "osm_edificio": "OpenStreetMap no nombra ningún edificio «Quinta Las Acacias»; dentro del recinto hay huellas sin nombre etiquetadas building=yes + military=barracks"
   },
-  "marca_px": [7260, 10030],
+  "marca_px": [
+    7260,
+    10030
+  ],
   "marca_nota": "dentro del polígono rayado que el plano de 1936 rotula «MIN. DE AGRICULTURA Y CRIA», a unos 9 m al oeste del punto de Wikidata y fuera de toda calzada",
   "planos": {
     "1772": "fuera del dibujo",
@@ -27,8 +53,16 @@
     "1936": {
       "rotulo": "«MIN. DE AGRICULTURA Y CRIA», al este del polígono",
       "dibujo": "un único polígono rayado (la convención del plano para el edificio con nombre) rodeado de jardín con árboles sueltos y caminos a trazos que lo envuelven; el resto del recinto, sin edificios rayados. Ventana leída: x 7150–7350 · y 9950–10110, a 5 aumentos con rejilla de 50 px",
-      "bbox_px": [7216, 10001, 7305, 10070],
-      "lados_m": [44.5, 34.5],
+      "bbox_px": [
+        7216,
+        10001,
+        7305,
+        10070
+      ],
+      "lados_m": [
+        44.5,
+        34.5
+      ],
       "forma": "bloque alargado en dirección nornoroeste-sursureste, con escalones y dos salientes, uno al este y otro redondeado al sureste",
       "extraccion_automatica": "se intentó aislar el polígono por componente conexa (OpenCV, umbral 170 y cierre de 11 px) y no sirve: el rayado del edificio y las letras del propio rótulo se tocan y salen como una sola mancha. Por eso el contorno queda como lectura a ojo con ±3 m, y no se publican vértices",
       "nota_del_rotulo": "el rótulo plantea una discordia de fecha que no se resuelve aquí: la hoja se fotografió en marzo de 1936 y se restituyó entre marzo y diciembre de 1936 (ficha del mapa), mientras que la Guardia Nacional fecha la adscripción al Ministerio de Agricultura y Cría el 17-9-1938. O el rótulo es una corrección posterior, o el ministerio ya ocupaba la quinta antes de la adscripción formal"
@@ -60,5 +94,13 @@
     "aporta": "la leyenda numera las parcelas de El Paraíso con el apellido de su dueño y lista «21. Señor Boulton» y «36. Señor Boulton»",
     "limite": "la reproducción del repo es una fotografía de teléfono de una copia web, sin calzar sobre el mosaico; los números del dibujo no se georreferenciaron, así que no se usa para situar la quinta. Queda como pista: es la única fuente que identifica quintas de El Paraíso por dueño antes de 1911",
     "nota": "el plano es de enero de 1906 y la quinta se empezó en agosto de 1905: un número «Señor Boulton» de ese plano puede ser el solar en obras o cualquier otra propiedad suya"
-  }
+  },
+  "distancias": [
+    {
+      "de": "marca_px",
+      "a": "referencias_de_hoy.wikidata.px",
+      "m": 8.7,
+      "que": "de la marca al punto de Wikidata"
+    }
+  ]
 }

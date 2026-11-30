@@ -6,7 +6,7 @@ mapa: ni marca, ni ficha, ni hito. Es la segunda quinta de El Paraíso de esta t
 (#376) y la Quinta Las Acacias (#377).
 
 Está lejos de las otras dos: no en el sector del hipódromo y la plaza, sino al **final de la avenida Páez,
-hacia Puente Hierro**, en el píxel (8700, 10370) del mosaico de 1936 —a 1,6 km al sureste de la plaza
+hacia Puente Hierro**, en el píxel (8700, 10370) del mosaico de 1936 —a unos 916 m al sureste de la plaza
 Madariaga—, en la ladera que sube hacia la cota 905.
 
 ## Qué se hizo y qué no
@@ -26,10 +26,12 @@ Como en Las Acacias, la razón **no es que falte la huella**: es que la huella q
 Y aquí la comparación es la prueba, no una impresión:
 
 > La **planta baja publicada** por la Guía de arquitectura y paisaje de Caracas, medida contra su barra de
-> escala gráfica, da un cuerpo de unos **37 × 35 m**, con tres crujías paralelas.
+> escala gráfica, da un cuerpo de **37,3 m de frente** y **entre 35,6 y 37,4 m de fondo**, con tres crujías
+> paralelas. El fondo va como rango a propósito: no hay un número único, porque depende de qué par de líneas
+> del dibujo se tome como borde.
 > El bloque rayado del plano de 1936 mide unos **49,5 × 44 m**.
 
-Doce metros de más en un lado y nueve en el otro no son error de lectura: entre los dos hay lo que su uso
+Doce metros de más en un lado y entre seis y ocho en el otro no son error de lectura: entre los dos hay lo que su uso
 institucional le levantó encima. La propia Guardia Nacional lo enumera para el periodo 1936-1946: «el nuevo
 edificio de dormitorios y clínica dental, del patio de maniobras y el gimnasio». Nada publicado permite
 separar en el plano qué es la casa de 1903 y qué es la escuela.
@@ -156,5 +158,5 @@ restauración de 1986-1991** (el proyecto lo hicieron el Servicio de Ingeniería
 Centro de Investigaciones Históricas y Estéticas de la Facultad de Arquitectura de la UCV, según el estudio
 institucional), o una **vista de época con licencia** que permita leer el volumen y su altura. El Museo
 Histórico Militar de la Guardia Nacional conserva las fotografías de 1923, 1924, 1936 y 1937: habría que
-pedirle los derechos. Con cualquiera de esas cosas, la planta publicada (unos 37 × 35 m, tres crujías) y una
+pedirle los derechos. Con cualquiera de esas cosas, la planta publicada (unos 37 × 36 m, tres crujías) y una
 altura con fuente bastan para instalar el hito y retirar el límite.
