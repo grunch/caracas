@@ -98,7 +98,7 @@ describe('el cuadro es el del jardín del plano de 1936', () => {
     const corrimiento = metros(centro1911, [MARCO_REPUBLICA.x, MARCO_REPUBLICA.y])
     expect(corrimiento).toBeGreaterThan(19.84) // el máximo del calce de 1911 (p90 12,04 m, máx. 19,84 m)
     expect(corrimiento).toBeLessThan(60)
-    expect(plazaRepublicaParaiso.verificar.join(' ')).toMatch(/46 m al noreste/)
+    expect(plazaRepublicaParaiso.verificar.join(' ')).toMatch(/46,5 m al noreste/)
   })
 
   test('el monumento de 1911 cae en el redondel central del cuadro de 1911, no en el del modelo', () => {
