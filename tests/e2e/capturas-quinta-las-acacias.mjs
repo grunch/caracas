@@ -1,5 +1,5 @@
 // Capturas comparables de la Quinta Las Acacias de El Paraíso (#377):
-//   node tests/e2e/capturas-villa-zoila.mjs [url] [carpeta] [prefijo]
+//   node tests/e2e/capturas-quinta-las-acacias.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas, con los rótulos encendidos: lo único que cambia es que desde 1936 aparece
 // la marca de la quinta, al norte de la plaza 19 de Abril. 1772, 1843, 1889 y **1911** son la regresión: la
 // obra se terminó en 1912 o 1913 y el plano de Razetti de 1911 no dibuja nada en el solar, así que en 1911 no
