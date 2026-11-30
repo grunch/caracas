@@ -35,7 +35,9 @@ const ANCHO_PORTADA_M = 15
 // «Esta Cámara tiene de extensión 30 metros, 8.5 de altura y 9 de ancho» (la Cámara de Aprendiz, la nave del
 // medio), con «dos grandes y extensos patios de 30 metros de largo por 4 de ancho» a los costados.
 const CAMARA = Object.freeze({ largo: 30, ancho: 9, alto: 11 })
-const CRUJIA_M = 7.5 // lo que queda a cada lado: (31,5 − 9 − 2 × 4) / 2
+const ANCHO_PATIO_M = 4 // «dos grandes y extensos patios de 30 metros de largo por 4 de ancho»
+// lo que queda a cada lado para las naves laterales, con las medidas de la descripción de época
+const CRUJIA_M = (CUERPO.ancho - CAMARA.ancho - 2 * ANCHO_PATIO_M) / 2 // 7,25 m
 
 /** La huella del edificio en píxeles del plano. */
 export const PLANTA = [rectanguloPx(MARCO, CUERPO.largo, CUERPO.ancho, CUERPO.largo / 2, 0)]
@@ -68,6 +70,7 @@ export const temploMasonico = Object.freeze({
     'La fachada mira al sur, a la calle que va de Jesuitas a Maturín. Ninguna fuente leída lo dice con palabras: sale del jardín delantero que el plano deja de ese lado y de la posición del edificio al norte de esa calle en la geografía de OpenStreetMap.',
     'La cúpula del Oriente no se dibuja. La descripción de época la pone al fondo de la nave del medio, sobre siete gradas, y le da 16 m de altura (la guía CCS, 18 m), pero ninguna fuente describe su forma por fuera y la litografía de época no la muestra desde la calle. No se inventa.',
     'Las columnas van cilíndricas y lisas: el fuste salomónico que describen las dos fuentes no se dibuja. La puerta del modelo tampoco mide los 6 m publicados: es la que trae la pieza del pórtico.',
+    'Dos medidas del modelo no salen de ninguna fuente: el alto exterior de la nave del medio (11 m; la descripción de época da 8,5 m, pero por dentro) y el ancho del pórtico (15 m, el reparto de las cuatro columnas en los 31,5 m del frente). Son proporción.',
     'Las ventanas del modelo las reparte la pieza del palacio, no la fuente: la descripción de época da cuatro ventanas de 5 m en la planta baja y cinco con balconete en el piso alto, solo en la fachada.',
     'No se dibujan la baranda de hierro del jardín con sus pilastras y emblemas, los dos juegos de agua de sus extremos, ni las esculturas de la fachada, que Wikipedia atribuye «posiblemente» a Manuel Antonio González y da por desaparecidas sin decir cuándo.',
     'La cubierta va de azotea: la descripción de época remata el edificio con «la ostentosa cornisa» y la litografía lo muestra con remate horizontal, pero nadie dice de qué era el techo.',
