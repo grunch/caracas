@@ -154,6 +154,17 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/451",
       "issue": "https://github.com/grunch/caracas/issues/377"
+    },
+    {
+      "regla": "R9",
+      "elemento": "casa-jesuitas",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [9215, 6324] del mosaico de 1936, a mitad de la cuadra de Veroes a Jesuitas, en la acera este (manzana U1772-0096). No hay hito que la sostenga: el plano DCN de 1946, en la hoja de 1950, a 0,64 m por píxel y situada con los cruces de la cuadrícula de tools/geo/gcp/1946-cuadricula.json, no dibuja parcelas en el casco: solo contornos de cuadra y rótulos de calle. En 1946 no se midió el punto contra los techos: la herramienta de cubiertas solo llega a 1936. En 1936 caía sobre una casa genérica. Detalle en docs/casas-coloniales-centro-georreferencia.json y docs/casas-coloniales-centro-integracion.md.",
+      "motivo": "La casa existió en esta época —la Compañía de Jesús empezó a levantarla en 1761 y entre 1771 y 1777 fue asiento del Batallón de Veteranos de Caracas, según la Guía de arquitectura y paisaje de Caracas, IAM Venezuela, ICOMOS Venezuela y la propia Fundación Empresas Polar— y dejarla sin nombre sería peor que nombrarla. Se prefiere el rótulo con su incertidumbre declarada (±25 m a lo largo de la cuadra, dicho en la marca y en la ficha) antes que inventar un volumen sin fuente. La planta publicada por la Guía y el contorno de OpenStreetMap son del edificio restaurado entre 1997 y 2001, con las dos casas ya unidas, y desde 1871 eran dos casas separadas: no valen como huella de ninguna época del mapa.",
+      "cierre": "Una planta o un levantamiento anterior a la restauración de 1997-2001, y a ser posible anterior a la división de 1871, con una altura en metros, más una vista de época con licencia. El informe de restauración del IDEC y del arquitecto Luis Guillermo Marcano debería tenerlo, pero no está en línea. Con eso el hito se instala y el límite se retira.",
+      "fecha": "2026-11-30",
+      "pr": "https://github.com/grunch/caracas/pull/460",
+      "issue": "https://github.com/grunch/caracas/issues/381"
     }
   ]
 }

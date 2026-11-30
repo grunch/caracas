@@ -1,0 +1,123 @@
+{
+  "alcance": "Casas particulares del casco colonial que entran como marca y ficha, sin volumen. Este dossier es de una tanda de tres y crece con cada una: la Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (issue 381); la casa de la familia de Francisco de Miranda, en la esquina de Padre Sierra (issue 379); y la Casa del Conde de San Javier, en la esquina del Conde (issue 380). Acá va, por ahora, la primera.",
+  "sistema": "píxeles del mosaico base de 1936 (fuentes/derivados/1936/mosaico.tif), 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "planos_mirados": {
+    "1772": "fuentes/derivados/1772/calzado.tif (Exacto mapa, PARES; calce por identidad de damero, residuos dejando uno fuera: rms 18,73 m, p90 21,66 m)",
+    "1843": "fuentes/derivados/1843/calzado.tif (Jesurún, facsímil de Müller i Stapler, NYPL)",
+    "1889": "fuentes/derivados/1889/calzado.tif (Mestre, BnF; rms 7,64 m, p90 12,93 m)",
+    "1911": "fuentes/derivados/1911/calzado.tif (Razetti, Princeton; rms 6,71 m, p90 12,04 m)",
+    "1936": "fuentes/derivados/1936/mosaico.tif y mosaico-costura.tif (DCN, hojas 1 y 2)",
+    "1946": "fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif (14954 × 9952 px, unos 0,64 m por píxel), situado con los cruces de la cuadrícula de 1000 m de tools/geo/gcp/1946-cuadricula.json",
+    "1935": "fuentes/mapas/1935-uwm-agsl-caracas-monumental-sosa/original.jp2 (plano pictórico de Ramón Sosa B., 14497 × 9776 px): vista axonométrica que dibuja en alzado solo los edificios notables; no es plano de edificado y no está calzado"
+  },
+  "esquinas_de_1936": {
+    "nota": "verificadas en tools/geo/esquinas/1936-esquinas.json salvo donde se dice",
+    "Veroes": [
+      9133.1,
+      6490.0
+    ],
+    "Jesuitas": [
+      9189.5,
+      6229.0
+    ],
+    "Jesuitas_verificada": false,
+    "Jesuitas_nota": "rótulo cortado por la costura del mosaico: solo se lee «Jes»",
+    "El Conde": [
+      8626.0,
+      6668.5
+    ],
+    "Padre Sierra": [
+      8581.6,
+      6865.4
+    ],
+    "Las Monjas": [
+      8846.0,
+      6914.0
+    ],
+    "La Bolsa": [
+      8518.0,
+      7127.0
+    ],
+    "Carmelitas": [
+      8626.0,
+      6446.0
+    ]
+  },
+  "casa-jesuitas": {
+    "resultado": "SIN HUELLA DE ÉPOCA: ningún plano del catálogo dibuja la casa. Sí hay una huella de HOY, en OpenStreetMap, y una planta publicada del estado restaurado; ninguna de las dos es la casa de ninguna de las seis épocas.",
+    "ubicacion_segun_las_fuentes": "«F8 Boulevard Panteón, entre esquinas de Veroes a Jesuitas, Parroquia Altagracia, Municipio Libertador» (Guía de arquitectura y paisaje de Caracas, ficha 42); «Veroes a Jesuitas 22 y 24, Boulevard Panteón Nacional» (IAM Venezuela); «a menos de 200 metros de la Plaza Bolívar, subiendo por el bulevar Panteón Nacional, pasando la avenida Urdaneta y la esquina de Veroes, y está identificada con los números 22-24» (Fundación Empresas Polar, su propia dueña, página archivada de 2016)",
+    "la_calle": "el Boulevard del Panteón ES el tramo de Veroes a Jesuitas: en el volcado de OpenStreetMap del repositorio (fuentes/derivados/hoy/osm.json) la vía con ese nombre pasa por los píxeles (9295 · 5772), (9251 · 5960), (9200 · 6221) y (9156 · 6472) del mosaico, es decir por las dos esquinas que el plano DCN de 1936 rotula",
+    "tramo": "de la esquina de Veroes (9133,1 · 6490,0) a la de Jesuitas (9189,5 · 6229,0) hay 267,0 px, o sea 133,5 m: una cuadra",
+    "manzanas_del_tramo": {
+      "oeste": "U1772-0082, [[8949,2 · 6451,5], [9000,7 · 6199,4], [9180 · 6235,3], [9126,9 · 6480,9]], 11.528 m²; en su extremo oeste está el hito de la Santa Capilla (8949 · 6487)",
+      "este": "U1772-0096, [[9142,7 · 6483,6], [9195,7 · 6238,1], [9442 · 6278,2], [9390,8 · 6529,4]], 15.911 m²"
+    },
+    "acera": "ESTE, o sea la manzana U1772-0096. Tres líneas independientes coinciden: (1) la única fuente que da acera pone la casa de ENFRENTE, el Colegio Santa María (hoy Casa de Nuestra América «José Martí»), «en la acera Oeste de Veroes a Jesuitas» (Alfonso C. Olivares Garcés, 26-7-2020), y Paiva dice que el Salvador del Mundo tuvo al Santa María «enfrente»; (2) en OpenStreetMap la «Casa de Estudios Históricos Lorenzo Mendoza» (way 222642367) cae en el píxel 9263,4 · 6329,6, al este del eje de la calle, mientras que la «Casa de Martí» (way 222642377, píxel 9115,8 · 6327,0) y la «Casa de las Primeras Letras Simón Rodríguez» (way 279828447, píxel 9111,9 · 6355,2) caen al oeste, exactamente como dice Olivares; (3) en la planta publicada por la Guía de arquitectura, el único muro con hilera de ventanas es el del borde oeste del dibujo, con el norte hacia arriba",
+    "huella_de_hoy_osm": {
+      "fuente": "OpenStreetMap, way 222642367 «Casa de Estudios Históricos Lorenzo Mendoza», consultado el 30-11-2026 por Overpass con User-Agent genérico. © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright",
+      "vertices_px": [
+        [
+          9196.9,
+          6292.1
+        ],
+        [
+          9186.7,
+          6347.9
+        ],
+        [
+          9331.4,
+          6374.0
+        ],
+        [
+          9340.2,
+          6325.8
+        ],
+        [
+          9308.3,
+          6320.1
+        ],
+        [
+          9313.1,
+          6294.1
+        ],
+        [
+          9263.3,
+          6285.1
+        ],
+        [
+          9260.0,
+          6303.5
+        ]
+      ],
+      "area_m2": 2257,
+      "bbox_m": [
+        76.7,
+        44.4
+      ],
+      "frente_m": 28.4,
+      "frente_nota": "el lado oeste, de (9196,9 · 6292,1) a (9186,7 · 6347,9), cae sobre la línea de fachada del Boulevard del Panteón",
+      "advertencia": "es el polígono de HOY, del edificio restaurado entre 1997 y 2001 con las dos casas ya unidas, y parece incluir el jardín de atrás. No es la huella de 1772, ni la de 1843, ni la de 1889, cuando eran dos casas separadas desde 1871"
+    },
+    "pin_descartado": "la ficha de IAM Venezuela lleva embebido un mapa de Google con un marcador «Casa Mendoza» en lat 10,508290 · lon -66,915701. Pasado a píxeles con tools/geo/geo1936.py da 8735 · 6333: 219 m al oeste del eje del Boulevard del Panteón, medidos perpendicularmente al eje, sobre la Avenida Norte 4. Es un marcador de iframe, no un levantamiento, y NO se usó. El método se comprobó con la Plaza Bolívar: el píxel 8968,2 · 6839 devuelve 10,506000 · -66,914640",
+    "marca_px": [
+      9215,
+      6324
+    ],
+    "marca_nota": "doce metros adentro del solar desde el medio de su frente sobre el Boulevard del Panteón, tomado del polígono de OpenStreetMap. Error estimado: ±25 m a lo largo de la cuadra, porque la casa de 1772 no es la de hoy y ninguna fuente de época da su frente",
+    "donde_se_busco_la_huella": {
+      "1772": "el Exacto mapa pinta las manzanas macizas, sin edificios",
+      "1843": "Jesurún: grabado rayado de manzanas",
+      "1889": "ventana x 9050–9330 · y 6180–6560 de Mestre: las dos manzanas del tramo salen en el color liso del papel; el único relleno de la ventana es el n.º 35 (Teatro Caracas), al sureste, ya fuera del tramo",
+      "1911": "misma ventana en Razetti: del lado oeste están el rótulo «CAPILLA» y el n.º 21, con una manchita roja junto a Veroes; del lado este, entre Veroes y Jesuitas, no hay ninguna mancha roja: Razetti no traza los edificios privados",
+      "1936": "misma ventana del mosaico DCN y de mosaico-costura.tif: la costura del mosaico pasa por x 9240 y borra una franja, pero el tramo de Veroes a Jesuitas queda a su oeste y se lee entero; las dos manzanas salen en el color liso del edificado, sin líneas de parcela",
+      "1946": "la hoja de 1950 no dibuja parcelas en el casco"
+    },
+    "la_planta_publicada": "la Guía de arquitectura y paisaje sí publica una planta a escala (guiaccs.com/wp-content/uploads/2017/08/Casa-Lorenzo-Mendoza_planta.png, 962 × 654 px), con rótulo «PLANTA», barra gráfica de 0 a 10 m y flecha de norte. NO se usó, por dos razones: lleva «© Iván González Viso, Federico Vegas, María Isabel Peña» y ninguna licencia libre, y es la planta del estado RESTAURADO de 1997-2001, con las dos casas ya unidas, que no es la de ninguna de las seis épocas del mapa. Medida sobre su barra de escala da unos 26 m de frente, que concuerda con los 28,4 m del polígono de OpenStreetMap",
+    "que_haria_falta_para_modelarla": [
+      "una planta o un levantamiento ANTERIOR a la restauración de 1997-2001, y en lo posible anterior a la unión de las dos casas: el informe de restauración del IDEC y del arquitecto Luis Guillermo Marcano debería tenerlo, pero no está en línea",
+      "la altura en metros: el Catálogo del Patrimonio Cultural dice «de una sola planta», que es el dato más firme, pero no da una cota",
+      "qué parte del edificio de hoy es cada una de las dos casas que Ascanio Negretti separó en 1871 y que los Mendoza volvieron a unir desde 1903",
+      "una imagen de época: no hay ninguna. Las tres fotos con licencia libre de Wikimedia Commons son de 2008 y de 2017"
+    ]
+  }
+}
