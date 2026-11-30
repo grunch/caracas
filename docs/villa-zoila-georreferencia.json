@@ -105,7 +105,7 @@
     "medido_por": "el proyecto, sobre la barra de escala gráfica del PDF. Verificado dos veces y por dos manos: la primera lectura la hizo un agente de investigación a 600 ppp y la repetí yo rasterizando el PDF otra vez. La barra mide 281 px para 10 m, o sea 28,1 px/m, igual en las dos. No son cifras publicadas por la Guía.",
     "tolerancia_m": 1,
     "frente_total_m": 37.3,
-    "fondo_total_m": "entre 35,6 y 37,4, según qué par de líneas del dibujo se tome como borde; unos 36 ± 1",
+    "fondo_total_m": "entre 35,6 y 37,4, según qué par de líneas del dibujo se tome como borde (punto medio 36,5); no se resume con una tolerancia, porque no hay un número único que medir",
     "crujia_1_m": [
       29,
       4.8
