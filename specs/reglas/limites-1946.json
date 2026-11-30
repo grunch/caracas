@@ -44,6 +44,17 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/PENDIENTE",
       "issue": "https://github.com/grunch/caracas/issues/370"
+    },
+    {
+      "regla": "R9",
+      "elemento": "quinta-las-acacias",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [7260, 10030] del mosaico de 1936, dentro del polígono rayado del plano de ese año, al norte de la plaza 19 de Abril y dentro del recinto que OpenStreetMap llama «Comandancia de la Guardia Nacional» (way 217699490), fuera de toda calzada y a unos 9 m al oeste del punto de Wikidata Q109740586. No hay hito que la sostenga: la copia del plano DCN de 1946 que hay en el repo va a 4 m por píxel y en este sector no distingue el edificio del jardín; lo único que hay sigue siendo el polígono de 1936, que es la quinta más lo que el ministerio le cambió. Ninguna fuente publica altura, ni alzado, ni sección. Detalle en docs/quinta-las-acacias-georreferencia.json y docs/quinta-las-acacias-integracion.md.",
+      "motivo": "La quinta existió en esta época y sigue en pie (monumento histórico nacional desde el 7-10-1985; hoy Comandancia General de la Guardia Nacional Bolivariana) y dejarla sin nombre sería peor que nombrarla: es una de las casas que dieron carácter a El Paraíso, y el sector solo tenía hasta ahora una marca de sector, cuya propia ficha avisa que no equivale a reconstruir sus quintas. Se prefiere el rótulo, con su incertidumbre declarada en la marca y en la ficha, antes que levantar como palacete un polígono del que no se sabe cuánto es la casa de Chataing y cuánto el ministerio, y con una altura inventada.",
+      "cierre": "Separar la casa de lo que le añadieron y conseguir una altura, con cualquiera de estas: la ficha del Catálogo del Patrimonio Cultural Venezolano del municipio Libertador que le corresponda (no se localizó), un levantamiento o planta a escala (la Guía publica planta de otras obras, pero no de esta), un plano del recinto anterior a 1938, o una vista de época con licencia que permita leer el volumen (existe una fotografía de 1916 del Archivo del Museo Boulton, publicada sin licencia declarada: habría que pedir los derechos). Con eso, la huella ya leída deja de ser la del ministerio y pasa a ser la de la quinta, y el hito se instala.",
+      "fecha": "2026-11-30",
+      "pr": "https://github.com/grunch/caracas/pull/PENDIENTE",
+      "issue": "https://github.com/grunch/caracas/issues/377"
     }
   ]
 }
