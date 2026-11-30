@@ -36,6 +36,13 @@ import { visibleEn, PRIMERA_EPOCA } from '../../src/epocas.js'
 
 const ULTIMA_EPOCA = AÑOS_DE_EPOCA.length - 1
 const texto = (ruta) => readFileSync(new URL(`../../${ruta}`, import.meta.url), 'utf8')
+/**
+ * Los años salen de la línea de tiempo (`AÑOS_DE_EPOCA`), no de una lista escrita acá: hoy hay archivo de
+ * límites de 1889, 1911, 1936 y 1946, y el día que una marca sin hito viva en 1772 o en 1843 basta crear
+ * `limites-1772.json` (con el mismo campo `alcance`, cambiando el año) para que la guardia lo encuentre. Si
+ * falta el archivo del año de una época en que la marca vive, el fallo lo dice con el nombre del archivo, en
+ * vez de saltearse esa época.
+ */
 const rutaDeLimites = (año) => `specs/reglas/limites-${año}.json`
 
 /** Las épocas (índices) en que vive una fila de MARCAS. La 0 (1578) está fuera de la línea de tiempo. */
