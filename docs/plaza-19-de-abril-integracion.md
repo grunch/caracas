@@ -167,8 +167,20 @@ No se halló ninguna fuente que describa o dibuje las caminerías y los canteros
 remodelación documentada entre 1911 y 1946. IAM Venezuela dice que la plaza «había permanecido desde entonces, en
 la misma ubicación y en buen estado», su evidencia fotográfica más antigua es de los años cincuenta y sesenta, y
 sus intervenciones documentadas son de 2010 en adelante. Las Memorias del Ministerio de Obras Públicas de
-1910-1915 no se hallaron digitalizadas, y además el MOP se fundó en 1911 mientras que la obra la decretó la
-Gobernación del Distrito Federal: es poco probable que estén ahí.
+1910-1915 **no se hallaron digitalizadas**, y la obra la decretó la Gobernación del Distrito Federal, no el MOP,
+así que no está dicho que aparezcan ahí. Siguen siendo la vía más prometedora y están sin revisar.
+
+> **Corrección (30-11-2026).** Una versión anterior de este dossier decía que «el MOP se fundó en 1911» y lo
+> usaba para descartar sus Memorias. **Es falso**: el Ministerio de Obras Públicas se creó en **1874**. Lo
+> señaló CodeRabbit al revisar el PR #458 y lo comprobé en la fuente que citó, Alfredo Cilento Sarli, «El
+> Ministerio de Obras Públicas en la construcción de la infraestructura para el desarrollo (1874-1976)»,
+> trabajo de incorporación a la Academia Nacional de la Ingeniería y el Hábitat (Caracas, marzo de 2015):
+> «El Ministerio de Obras Públicas (MOP), creado en 1874, fue institución clave en la construcción de la
+> infraestructura…» (<https://acading.org.ve/wp-content/uploads/2023/02/TI_ALFREDO_CILENTO.pdf>). El propio
+> texto recuerda que en 1974 el MOP publicó el libro de Eduardo Arcila Farías *Centenario del Ministerio de
+> Obras Públicas*, que confirma la cuenta. El dato venía de una investigación con agente y lo di por bueno sin
+> cotejarlo: **el descarte de las Memorias ya no se apoya en esa fecha**, y queda solo que no se hallaron
+> digitalizadas.
 
 **Conclusión sobre el suelo de la plaza:** que los planos de 1911, 1936 y 1946 la dibujen distinta no tiene
 explicación documental, y no la va a tener con las fuentes disponibles.

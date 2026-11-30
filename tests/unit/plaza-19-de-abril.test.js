@@ -78,7 +78,11 @@ describe('la ficha cuenta lo que dibuja cada plano y lo que no se dibuja', () =>
     expect(texto(4)).toMatch(/tres figuras humanas de cuerpo entero, de pie y en movimiento/)
     expect(texto(4)).toMatch(/pedestal de mármol en forma de pilastra/)
     expect(texto(4)).toMatch(/relieves en bronce que representan la batalla/)
-    expect(texto(4)).toMatch(/ni siquiera el catálogo oficial del patrimonio, publica las medidas/)
+    // el catálogo no publica medidas, pero IAM Venezuela sí da 10 m: el texto no puede decir que «ninguna
+    // fuente» las publica, porque sus propias dudas citan esas. Distingue sin corroborar de sin publicar.
+    expect(texto(4)).toMatch(/no publica ninguna/)
+    expect(texto(4)).toMatch(/no los corrobora nadie/)
+    expect(texto(4)).not.toMatch(/ninguna fuente[^.]*publica las medidas/)
   })
 
   test('1936 y 1946 dicen qué dibuja cada plano y que el mapa no levanta nada propio', () => {
