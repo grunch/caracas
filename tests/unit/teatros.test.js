@@ -127,14 +127,17 @@ describe('Los teatros Nacional, Caracas y Principal (#256)', () => {
       expect(puntoEnPoligono(punto(m), teatroNacional.planta[0])).toBe(true)
     })
 
-    test('el Teatro Caracas tiene marca en 1889 y 1911 y ningún hito: abrió en 1854 y ardió en 1919', () => {
+    // Desde #256 + la reseña del Diario de Avisos de 1854 (ver tests/unit/teatro-caracas.test.js), el teatro SÍ
+    // tiene hito: su alzado lo publicó la prensa tres días después de la inauguración.
+    test('el Teatro Caracas tiene marca y hito en 1889 y 1911: abrió en 1854 y ardió en 1919', () => {
       const m = marca('teatro-caracas')
-      expect([m.hito, m.nace, m.muere]).toEqual([null, 3, 5])
-      expect(HITOS.some((x) => x.id === 'teatro-caracas')).toBe(false)
+      expect([m.hito, m.nace, m.muere]).toEqual(['teatro-caracas', 3, 5])
+      expect(HITOS.some((x) => x.id === 'teatro-caracas')).toBe(true)
       expect(EPOCAS.map((e) => Boolean(vivaEn(m, e)))).toEqual([false, false, true, true, false, false]) // ni en 1936 ni en 1946
       expect(puntoEnPoligono(punto(m), MANZANA_CARACAS)).toBe(true)
       expect(m.fuente).toMatch(/1-4-1919/)
-      expect(m.dudas).toMatch(/no se dibuja/)
+      // lo que sigue sin saberse: cómo quedó el teatro después del derrumbe de 1857 y de la reforma de 1884
+      expect(m.dudas).toMatch(/1857/)
     })
 
     test('el Teatro Principal es una marca nueva desde 1936, en el ángulo noroeste de la esquina y sin hito', () => {
@@ -163,7 +166,9 @@ describe('Los teatros Nacional, Caracas y Principal (#256)', () => {
       expect(caracas.get(4)).toMatch(/qué se hizo después en el solar no se halló/)
       expect(nacional.get(4)).toMatch(/descripción del edificio de hoy, restaurado en 2011, no una de 1905/)
       expect(caracas.get(4)).toMatch(/1 de abril de 1919/)
-      for (const e of [3, 4]) expect(caracas.get(e), `${e}`).toMatch(/no se dibuja/)
+      // el texto de 1889 ya no dice «no se dibuja»: cuenta la fachada que describió la prensa en 1854
+      expect(caracas.get(3)).toMatch(/Mariano de Briceño/)
+      expect(caracas.get(3)).toMatch(/23 pies de ancho y 30 de alto/)
       expect(FICHAS['teatro-caracas'].dudas).toMatch(/segunda mano/)
       const principal = new Map(FICHAS['teatro-principal'].textos)
       expect([...principal.keys()]).toEqual([5])

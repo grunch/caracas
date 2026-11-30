@@ -3,8 +3,8 @@
  * Chataing. La planta es el recuadro rayado «Teatro Nacional» del plano DCN de 1936, en su lugar y con su giro
  * (queda dentro de la manzana del mapa); el volumen, lo que describen el catálogo del IPC (citado por IAM
  * Venezuela) y la Guía de arquitectura de Caracas. Va desde 1911. Ninguna altura está medida.
- * Los teatros Caracas y Principal no se dibujan: no se halló fuente escrita de su volumen
- * (docs/teatros-integracion.md).
+ * El Teatro Principal no se dibuja: ninguna fuente da su número de pisos (docs/teatros-integracion.md). El
+ * Teatro Caracas sí, desde que apareció la reseña del Diario de Avisos de 1854 (docs/teatro-caracas-integracion.md).
  */
 import { rectanguloPx } from './marco.js'
 

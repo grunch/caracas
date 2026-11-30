@@ -10,9 +10,12 @@ Teatro Municipal. Lo que se hizo acá:
 
 - **El Teatro Nacional es un hito desde 1911**: la planta es el recuadro rayado del plano de 1936, en su lugar; el
   volumen, lo que describen el catálogo del IPC (citado por IAM Venezuela) y la Guía de arquitectura de Caracas.
-- **El Teatro Caracas (1854–1919) no se dibuja**: de su exterior solo se halló que era «modesto y vistoso». Su
-  marca y su ficha llevan ahora las fechas con fuente, incluida la de su desaparición, que el issue pedía antes de
-  fijar la muerte: el incendio del 1 de abril de 1919.
+- **El Teatro Caracas (1854–1919) no se dibujaba** cuando se escribió este dossier: de su exterior solo se había
+  hallado que era «modesto y vistoso». Su marca y su ficha llevan las fechas con fuente, incluida la de su
+  desaparición, que el issue pedía antes de fijar la muerte: el incendio del 1 de abril de 1919.
+  **Desde entonces sí se dibuja**: apareció la reseña de Mariano de Briceño en el Diario de Avisos del 25-10-1854,
+  transcrita por Salvador González (RELEA 29, 2009), que da las medidas de la fachada. El hito, su huella y sus
+  dudas están en [`teatro-caracas-integracion.md`](teatro-caracas-integracion.md).
 - **El Teatro Principal (1931) no se dibuja**: ninguna fuente da su número de pisos. Tiene **marca y ficha nuevas**
   desde 1936.
 
@@ -113,8 +116,8 @@ Los dos suman el 27,8 %. **Ninguna manzana se retira** y la lista de retiradas d
 | Remate con escudo | IPC («rematando al centro en un relieve que representa el escudo de Venezuela») | la forma del remate (el de la Casa Amarilla, con asta) |
 | Vanos adintelados en los costados, en dos pisos | IPC | cuántos |
 
-**No se dibuja**: la marquesina, los mascarones, las balaustradas, el interior; el Teatro Caracas; el Teatro
-Principal. Donde no hay edificio siguen las casas genéricas, y la ficha lo dice.
+**No se dibuja**: la marquesina, los mascarones, las balaustradas, el interior; el Teatro Principal. (El Teatro
+Caracas pasó a dibujarse: ver `teatro-caracas-integracion.md`.) Donde no hay edificio siguen las casas genéricas, y la ficha lo dice.
 
 ## Marcas y fichas
 
