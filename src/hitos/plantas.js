@@ -36,6 +36,7 @@ import { maternidadConcepcionPalacios } from './datos/maternidad.js'
 import { quintaAnauco } from './datos/quinta-anauco.js'
 import { hipodromo } from './datos/hipodromo.js'
 import { parques } from './datos/parques.js'
+import { plazasParaiso } from './datos/plaza-republica.js'
 import { hotelMajestic } from './datos/majestic.js'
 import { hotelAvila } from './datos/hotel-avila.js'
 import { institutoAnatomico } from './datos/instituto-anatomico.js'
@@ -54,7 +55,7 @@ const bloquesSilencio = silencio.filter(h => h.id.startsWith('silencio-bloque-')
   }),
 }))
 
-export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios, quintaAnauco, hipodromo, ...parques, hotelMajestic, hotelAvila, institutoAnatomico, mercadoSanPablo, cuadraBolivar]
+export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios, quintaAnauco, hipodromo, ...parques, ...plazasParaiso, hotelMajestic, hotelAvila, institutoAnatomico, mercadoSanPablo, cuadraBolivar]
   .flatMap(h=>{
    const comun={id:h.id,nace:h.nace,muere:h.muere,suprime:h.suprime??[],transitable:h.transitable,patio:h.patio}
    const fijas=h.planta?.length?[{...comun,planta:h.planta}]:[]

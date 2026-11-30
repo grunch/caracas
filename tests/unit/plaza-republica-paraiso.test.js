@@ -46,6 +46,13 @@ describe('la Plaza La República de El Paraíso está en el mapa como suelo prop
     expect(validarHitos(plazasParaiso, PLANO)).toEqual([])
   })
 
+  // `hitosConPlanta()` es una lista aparte de HITOS (src/hitos/plantas.js), y es la que usan los pasos de retiro
+  // (tools/hitos-manzanas.mjs y tools/geo/solar_hitos.py). Si la plaza falta ahí, al regenerar los datos nadie
+  // recorta la franja de manzana que su recinto pisa y la cuadra se queda encima de la plaza.
+  test('está también en hitosConPlanta, que es lo que ven los pasos de retiro', () => {
+    expect(hitosConPlanta().filter((h) => h.id === ID)).toHaveLength(1)
+  })
+
   test('no existe en 1772, 1843 ni 1889; desde 1911 está y no cambia hasta 1946', () => {
     expect([plazaRepublicaParaiso.nace, plazaRepublicaParaiso.muere]).toEqual([4, 0])
     for (const epoca of [1, 2, 3]) {
