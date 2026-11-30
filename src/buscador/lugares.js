@@ -24,6 +24,9 @@ const APODOS = Object.freeze({
   universidad: { corto: 'la Universidad', alias: ['Universidad', 'Universidad Central'] },
   miraflores: { corto: 'el Palacio de Miraflores', alias: ['Palacio de Miraflores'] },
   'teatro-nacional': { corto: 'el Teatro Nacional', alias: [] },
+  'san-felipe-neri': { corto: 'el Oratorio de San Felipe Neri', alias: ['San Felipe Neri', 'Oratorio de San Felipe'] },
+  'escuela-musica': { corto: 'la Escuela de Música', alias: ['Escuela de Música', 'Academia de Bellas Artes', 'José Ángel Lamas'] },
+  'templo-masonico': { corto: 'el Gran Templo Masónico', alias: ['Templo Masónico'] },
 })
 
 /** hitos ({ id, nombre, x, y, nace, muere }) → lugares para `indexarEsquinas`. */

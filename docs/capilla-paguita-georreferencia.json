@@ -1,0 +1,51 @@
+{
+  "issue": "https://github.com/grunch/caracas/issues/342",
+  "fuente": "Plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif, 0,5 m por píxel) y plano de Mestre de 1889 calzado (calce de 7,64 m RMS), leídos el 30-11-2026; posición de la iglesia que la reemplazó, de OpenStreetMap y de GCatholic",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel",
+  "certeza": "media-alta para el lugar (tres lecturas independientes caen dentro de 30 m); ninguna para la huella: no se halló ningún plano que dibuje el contorno de la capilla",
+  "la_colina": "la colina de Pagüita, también llamada Pittermayer, en Caño Amarillo, al norte del Viaducto Unión. El plano de Mestre de 1889 rotula el cerro «Pitermayer» hacia los píxeles (7240-7437, 6150-6210).",
+  "lecturas": [
+    {
+      "cual": "plano DCN de 1936",
+      "px": [7290.5, 6408.0],
+      "que_es": "símbolo de iglesia: una cruz latina dentro de una figura blanca en forma de cruz, de unos 15 × 15,5 m, metida entre manzanas edificadas y sin rótulo",
+      "nota": "los bordes de la figura blanca siguen el contorno de la cruz con un margen constante: es el hueco que el plano deja alrededor del símbolo, no el contorno del edificio. Da el lugar, no la huella."
+    },
+    {
+      "cual": "plano de Mestre de 1889",
+      "px": [7483.0, 6473.0],
+      "que_es": "templo XII «El Calvario»: un edificio chico (unos 16 × 11 m) en la cima de un cerro con escalinata, al norte del Viaducto Unión; el XIII es «Nª Srª de Lourdes», al sur",
+      "nota": "queda unos 95 m al este-noreste de la lectura de 1936, mucho más que el calce declarado (7,64 m RMS). En este sector de cerros, en la periferia del plano, el calce no tiene control: el propio Viaducto Unión aparece unos 25 m corrido y la capilla de Lourdes, otros 25 m al norte de donde la pone el plano de 1936. La lectura de 1889 confirma la presencia y la colina, no la posición."
+    },
+    {
+      "cual": "la iglesia que la reemplazó, hacia 1948",
+      "wgs84": [10.5080613, -66.9220512],
+      "px": [7345.6, 6385.8],
+      "que_es": "nodo de OpenStreetMap 2303138606, «Iglesia del Perpetuo Socorro», addr:street «Puente: Unión» (datos ODbL)",
+      "comprobacion": "la misma transformación (tools/geo/geo1936.py, gcp/1936-wgs84.json) pone la Plaza Bolívar de OpenStreetMap en (8970,4 · 6839,1), a 1,1 m de los (8968,2 · 6839,0) del mosaico: el error del cambio de coordenadas es despreciable frente a la dispersión de estas lecturas"
+    },
+    {
+      "cual": "la misma iglesia, por su Plus Code",
+      "wgs84": [10.50788, -66.92213],
+      "px": [7328.4, 6425.9],
+      "que_es": "GCatholic, «Iglesia Nuestra Señora del Perpetuo Socorro», Plus Code 772MG35H+55"
+    }
+  ],
+  "conclusion": "El lugar es la cima de la colina de Pagüita, hacia los píxeles (7290 · 6408) del mosaico de 1936, que es donde ese plano dibuja el único símbolo de iglesia del cerro. Las dos lecturas de la iglesia actual caen a 28 y 42 m de ese punto, y las tres describen la misma cima aislada. La marca se pone en el símbolo de 1936, que es la lectura de mejor calce.",
+  "por_que_no_hay_hito": "Ningún plano del catálogo dibuja la huella de la capilla: el de 1936 solo deja el símbolo, el de 1889 un rectángulo esquemático en una zona donde su calce no tiene control, y el de 1911 no da resolución en este sector. Ninguna fuente escrita publica medidas. Sin huella no se modela (specs/13, § 2.7 punto 7): va marca y ficha, y el límite R9 «hito pendiente» en specs/reglas/limites-<año>.json de 1889, 1911 y 1936.",
+  "referencias_visuales": [
+    {
+      "cual": "«Iglesia de Pagûita. Año 1932»",
+      "licencia": "dominio público en Venezuela (plantilla PD-VE-Photo), autor desconocido, procedencia declarada presidencia.gob.ve; lleva marca de agua del Archivo Histórico de Miraflores",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Iglesia_de_Pag%C3%BBita._A%C3%B1o_1932.png",
+      "que_muestra": "un volumen longitudinal a dos aguas, aislado en la cima, con contrafuertes y ventanas altas y estrechas, portada a piñón y una aguja delgada y muy alta. La identificación como Pagüita es de quien subió la imagen, no de una institución.",
+      "uso": "no se usó para dibujar nada: no hay huella sobre la que apoyarla ni escala para medirla"
+    },
+    {
+      "cual": "estereografía Keystone n.º 150, reproducida por elarchivo.org",
+      "licencia": "no establecida: la página no declara autor, crédito ni licencia",
+      "enlace": "https://elarchivo.org/paguita-en-estereografia/",
+      "uso": "no se usó ni se incorpora"
+    }
+  ]
+}

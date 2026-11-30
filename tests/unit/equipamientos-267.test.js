@@ -71,18 +71,22 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
 
   it('las fechas de proyecto, obra, apertura y reforma van null salvo donde una fuente las da, y el plano solo da nombre y lugar', () => {
     const conFecha = atlas.elementos.filter((e) => Object.values(e.fechas).some((v) => v !== null))
-    expect(conFecha.map((e) => e.id).toSorted()).toEqual(['s', 'viaducto-union'])
+    // la Escuela de Música dejó de ser «sin fecha»: la sede es de 1887 y el edificio, de 1904 (#267 cerrado para ella)
+    expect(conFecha.map((e) => e.id).toSorted()).toEqual(['escuela-musica', 's', 'viaducto-union'])
+    expect(de('escuela-musica').fechas.obra).toMatch(/Chataing/)
     expect(de('s').fechas.obra).toMatch(/Flores \(2007\)/)
     expect(de('viaducto-union').fechas.obra).toMatch(/Almandoz/)
     expect(atlas.fuentes.almandoz2021.clase).toBe('secundaria sin referencias')
   })
 
-  it('las marcas que cita existen, las cuatro de 1936 siguen siendo marcas del plano de 1936 sin hito, y el atlas no agrega ninguna', () => {
+  it('las marcas que cita existen, las cuatro de 1936 siguen siendo marcas del plano de 1936, y el atlas no agrega ninguna', () => {
     const ids = new Set(MARCAS.map((m) => m.id))
     for (const e of atlas.elementos) if (e.marca) expect(ids.has(e.marca), `${e.id} → ${e.marca}`).toBe(true)
+    // la Escuela de Música ya tiene hito; las otras tres siguen sin él, porque su alzado no está documentado
+    expect(MARCAS.find((x) => x.id === 'escuela-musica').hito).toBe('escuela-musica')
     for (const id of ['escuela-musica', 'liceo-andres-bello', 'viaducto-union', 'plaza-henry-clay']) {
       const m = MARCAS.find((x) => x.id === id)
-      expect(m.hito, id).toBeUndefined()
+      if (id !== 'escuela-musica') expect(m.hito, id).toBeUndefined()
       expect(m.nace, id).toBe(5)
       expect(m.fuente, id).toMatch(/plano DCN de 1936 \(«/) // la fuente es el rótulo del plano de 1936, nada más
       expect(de(id).grupo).toBe('1936')
@@ -95,15 +99,20 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     const ubicadasAca = atlas.elementos.filter((e) => e.ubicacion.estado === 'ubicada' && e.grupo !== '1936' && e.letra !== null).map((e) => e.letra)
     expect(ubicadasAca.toSorted()).toEqual(['o', 't'])
     const propuestas = atlas.elementos.filter((e) => e.correccion)
-    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['Q', 'S', 'campo-de-marte', 'escuela-musica', 'l', 'o', 'plaza-henry-clay', 't', 'viaducto-union'])
+    // la de la Escuela de Música ya se aplicó: su marca es un hito y va sobre el edificio del plano
+    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['Q', 'S', 'campo-de-marte', 'l', 'o', 'plaza-henry-clay', 't', 'viaducto-union'])
     // cada corrección es una propuesta (condicional), no la crónica de un cambio hecho
     for (const e of propuestas) expect(e.correccion, e.id).toMatch(/\b(si|puede|cotejar)\b/)
     expect(de('liceo-andres-bello').correccion).toBeNull()
+    expect(de('escuela-musica').correccion).toBeNull()
+    expect(de('escuela-musica').nota_cierre).toMatch(/24 × 31 m/)
     expect(de('plaza-henry-clay').correccion).toMatch(/1883/)
     expect(de('plaza-henry-clay').correccion).toMatch(/secundarias sin referencias/)
     expect(de('viaducto-union').correccion).toMatch(/1889/)
-    // y las marcas de 1936 siguen donde estaban: la propuesta de correr la de la Escuela de Música no se aplicó
-    expect(MARCAS.find((m) => m.id === 'escuela-musica')).toMatchObject({ x: 9040, y: 6480 })
+    // la de la Escuela de Música se corrió: ahora la marca toma el lugar de su hito, el centro del recuadro de 1936
+    const escuela = MARCAS.find((m) => m.id === 'escuela-musica')
+    expect(escuela.x).toBeUndefined()
+    expect(escuela.y).toBeUndefined()
   })
 
   it('el documento trae cada elemento del atlas con su estado, su posición y su nota, y dice lo que no se hizo', () => {
@@ -123,7 +132,7 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
     expect(estados).toEqual({ ubicada: 7, candidata: 4, 'en otro documento': 14, 'nombrada sin ubicar': 2, 'no buscada': 9 })
     expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 4 candidatas, 14 en otro documento, 2 nombradas sin ubicar, 9 no buscadas')
-    expect(documento).toContain('nueve campos `correccion`')
+    expect(documento).toContain('ocho campos `correccion`')
     for (const frase of ['no agrega ninguna marca', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
   })
 })

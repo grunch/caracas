@@ -128,11 +128,14 @@ describe('construirHitos', () => {
     // Cuadra de Bolívar y Hotel Klindt dentro, que mide 660.915 y 1.140.503), medido 662.580 y 1.142.168: los topes suben a
     // 665.000 y 1.145.000 (lo medido más 2.000, redondeado hacia arriba).
     // La Plaza La República de El Paraíso (#396) suma 774 en los dos: una terraza ajardinada a ras, como la del
-    // Parque Carabobo. Medido 663.354 y 1.142.942, dentro de esos mismos topes, que no se tocan.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(665_000)
+    // Parque Carabobo. Contra el main de la refusión (630f95a3, ya con San Felipe Neri, el Gran Templo Masónico,
+    // la Capilla de Pagüita y la Escuela de Música), que mide 664.811 y 1.144.399 y deja 189 y 601 de margen,
+    // la rama mide 665.585 y 1.145.173: los dos topes se pasan por los pelos y suben a 668.000 y 1.148.000
+    // (lo medido más 2.000, redondeado hacia arriba).
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(668_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_145_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_148_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {

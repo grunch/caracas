@@ -80,21 +80,28 @@ describe('responder', () => {
   })
 
   test('sin datos de épocas (la ciudad de demostración) la respuesta no habla de años', () => {
-    expect(responde('De La Torre a Veroes', SIN_EPOCAS).texto).toBe('La cuadra al norte de la Catedral. Va hacia el norte, unos 135 m.')
+    // sin época elegida todos los hitos cuentan como en pie y gana el más cercano: desde #267, la Escuela de Música
+    expect(responde('De La Torre a Veroes', SIN_EPOCAS).texto).toBe('La cuadra al sureste de la Escuela de Música. Va hacia el norte, unos 135 m.')
   })
 
   test('donde hubo dos edificios sucesivos, la referencia es el que está en pie: San Mauricio hasta 1843, la Santa Capilla desde 1889', () => {
     for (const e of [1, 2]) expect(responde('De Santa Capilla a Veroes', ctx(e)).texto).toMatch(/^La cuadra que pasa junto a la iglesia de San Mauricio\./)
-    for (const e of [3, 4, 5]) expect(responde('De Santa Capilla a Veroes', ctx(e)).texto).toMatch(/^La cuadra que pasa junto a la Santa Capilla\./)
-    // sin época elegida no hay cómo desempatar: va el primero de la lista, que es el de hoy
-    expect(responde('De Santa Capilla a Veroes', SIN_EPOCAS).texto).toMatch(/^La cuadra que pasa junto a la Santa Capilla\./)
+    for (const e of [3, 4]) expect(responde('De Santa Capilla a Veroes', ctx(e)).texto).toMatch(/^La cuadra que pasa junto a la Santa Capilla\./)
+    // desde 1936 la Escuela de Música (#267) está en pie en esa misma cuadra y queda más cerca de la esquina:
+    // la referencia pasa a ser ella. Si se prefiere que un hito más conocido gane, hace falta un desempate por
+    // prominencia en `referencia()` de src/buscador/prosa.js, que no es de este PR.
+    for (const e of [5, 6]) expect(responde('De Santa Capilla a Veroes', ctx(e)).texto).toMatch(/^La cuadra que pasa junto a la Escuela de Música\./)
+    expect(responde('De Santa Capilla a Veroes', SIN_EPOCAS).texto).toMatch(/^La cuadra que pasa junto a la Escuela de Música\./)
     expect(responde('San Mauricio', ctx(1)).titulo).toBe('Iglesia de San Mauricio')
   })
 
   test('un hito que todavía no existe en la época elegida no se da por hecho', () => {
     // Santa Teresa está modelada desde 1889 (el Capitolio y la Santa Capilla ya no sirven de ejemplo: en 1772 tienen
-    // en su lugar el convento y la iglesia de San Mauricio, #253)
-    expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).toBe('La cuadra al sureste de donde esta reconstrucción pone después la basílica de Santa Teresa. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
+    // en su lugar el convento y la iglesia de San Mauricio, #253). Desde #335, en 1772 el que está en esa manzana
+    // es el Oratorio de San Felipe Neri, y la prosa lo toma de referencia en vez de dar por hecha Santa Teresa.
+    const en1772 = responde('De Santa Teresa a Cipreses', ctx(1)).texto
+    expect(en1772).toBe('La cuadra al sur del Oratorio de San Felipe Neri. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
+    expect(en1772).not.toContain('basílica de Santa Teresa')
     expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra al sureste de la basílica de Santa Teresa\./)
     // el Teatro Nacional (#256), más cerca de esa cuadra, solo es la referencia desde que existe (1911)
     expect(responde('De Santa Teresa a Cipreses', ctx(4)).texto).toMatch(/^La cuadra al noreste del Teatro Nacional\./)
