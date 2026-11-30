@@ -55,9 +55,11 @@ ministerio y no de Chataing, sería dibujar lo que no se sabe. La lectura del pl
 
 ## Dónde cae el rótulo: sobre el jardín, no sobre una casa ajena
 
-Comprobado en las capturas (`docs/capturas/quinta-las-acacias-377/acacias-despues-1936-arriba.webp`): el
-rótulo cae sobre el **jardín vacío**, entre los árboles que el propio plano pone ahí, y no sobre casas
-genéricas. La razón es la misma que hace interesante a esta quinta: **el generador no la levanta porque el
+Medido punto contra triángulo de techo, con las cubiertas que genera `tools/cubiertas.mjs` para cada época:
+**no cae sobre ninguna casa genérica**. En 1936 el techo más cercano queda a **67,8 m**; en 1946 baja a
+**4,7 m**, porque el generador levanta algo nuevo al lado, pero el rótulo sigue fuera de su techo. Se ve
+igual en las capturas (`docs/capturas/quinta-las-acacias-377/acacias-despues-1936-arriba.webp`): el rótulo
+cae sobre el **jardín vacío**, entre los árboles que el propio plano pone ahí. La razón es la misma que hace interesante a esta quinta: **el generador no la levanta porque el
 plano la dibuja rayada**. Lo edificado del modelo sale del naranja con que el DCN pinta las casas; el rayado
 es la convención del edificio con nombre, y esos polígonos no entran en esa capa. La quinta falta en el modelo
 justo por ser notable.

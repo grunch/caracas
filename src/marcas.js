@@ -6,11 +6,21 @@
  *
  * Fila de datos (píxeles del mosaico de 1936; épocas como en src/epocas.js, 1 = 1772 … 5 = 1936):
  *   { id, nombre | nombres: [[desde, nombre, nota?], …], x, y | hito: 'id-del-hito', nace, muere?,
- *     nivel: 1–3, alto? (m), radio? (m), nota?, fuente, dudas? }
+ *     nivel: 1–3, alto? (m), radio? (m), clase?, nota?, fuente, dudas? }
  */
 import { visibleEn, vivo, epocaAqui, PRIMERA_EPOCA } from './epocas.js'
 
 const ULTIMA_EPOCA = 6
+
+/**
+ * Qué clase de lugar nombra la marca, cuando no es un edificio. **Una marca sin `clase` nombra un edificio**
+ * (o un conjunto de edificios), y entonces R9 de specs/13 le exige su hito o su límite «hito pendiente»
+ * registrado (specs/reglas/limites-<año>.json; lo comprueba tests/unit/limites-r9.test.js). Las cuatro clases
+ * son las que R9 no alcanza: `accidente` (sierra, cerro, río, quebrada), `espacio` (plaza, paseo, parque: «una
+ * plaza nombrada está libre»), `sector` (barrio, urbanización, hacienda, campus: el rótulo cubre un área, no
+ * un volumen) y `obra-vial` (puente o viaducto: la obra es la vía, así que su punto va sobre la calzada).
+ */
+export const CLASES_DE_MARCA = Object.freeze(['accidente', 'espacio', 'sector', 'obra-vial'])
 /** El nivel n se ve con la cámara a menos de DIST_NIVEL[n] metros; el 1, siempre. */
 export const DIST_NIVEL = Object.freeze({ 2: 4200, 3: 1500 })
 /** Hasta qué distancia (m) se acerca la cámara al tocar una marca, según su nivel. */
@@ -63,6 +73,8 @@ export function validarMarcas(filas, { hitos = [], plano }) {
     vistos.add(f.id)
     if (!f.fuente) problemas.push(`${de}: sin fuente`)
     if (![1, 2, 3].includes(f.nivel)) problemas.push(`${de}: nivel fuera de 1 a 3`)
+    // un valor inventado no puede eximir de R9 por descuido: o es una clase conocida, o la marca es un edificio
+    if (f.clase !== undefined && !CLASES_DE_MARCA.includes(f.clase)) problemas.push(`${de}: clase desconocida "${f.clase}"`)
     const hito = f.hito ? porId.get(f.hito) : null
     if (f.hito && !hito) { problemas.push(`${de}: hito desconocido "${f.hito}"`); continue }
     const [x, y] = [f.x ?? hito?.x, f.y ?? hito?.y]
