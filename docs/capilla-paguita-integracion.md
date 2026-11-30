@@ -61,7 +61,8 @@ medida. La foto de 1932 muestra el edificio pero no tiene escala ni plano sobre 
 
 Por eso, siguiendo `specs/13-reglas-de-construccion.md` (§ 2.7, punto 7), **no se dibuja nada**: va la marca con
 su ficha y el límite R9 «hito pendiente» registrado en `specs/reglas/limites-1889.json`,
-`limites-1911.json` y `limites-1936.json`, como el Teatro Ayacucho (#374) y el Colegio La Salle (#358).
+`limites-1911.json`, `limites-1936.json` y `limites-1946.json` —una entrada por cada época en que la marca
+vive—, como el Teatro Ayacucho (#374) y el Colegio La Salle (#358).
 
 **Lo que haría falta para modelarla**: las Memorias del MOP de 1884 y 1885, que Pérez Gallego cita y no
 transcribe, o los tres tomos de Leszek Zawisza, *Arquitectura y obras públicas en Venezuela, siglo XIX*, que son
