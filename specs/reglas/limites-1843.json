@@ -22,6 +22,17 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/461",
       "issue": "https://github.com/grunch/caracas/issues/379"
+    },
+    {
+      "regla": "R9",
+      "elemento": "casa-conde-san-javier",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8694, 6630] del mosaico de 1936, en el ángulo noreste de la esquina del Conde (manzana U1772-0205, 15.366 m²). No hay hito que la sostenga: el plano de Jesurún de 1843, en el facsímil de Müller i Stapler, (ventana x 8500–8800 · y 6550–6790 del calzado) es un grabado de manzanas rayadas, sin edificios. La masa sí la dibujan los planos de 1889 y de 1911, pero lo que falta para modelarla no es la huella sino la altura. Medido contra los triángulos de techo de esta época: el punto SÍ cae sobre una casa genérica. Detalle en docs/casas-coloniales-centro-georreferencia.json y docs/casas-coloniales-centro-integracion.md.",
+      "motivo": "La casona existió en esta época —se levantó en 1736, según la Fundación Arquitectura y Ciudad— y dejarla sin nombre sería peor que nombrarla. Hay huella medida en dos planos, pero no hay altura: las fuentes solo dicen «dos plantas» y «parte alta y parte baja», sin una cota, y no se halló ninguna imagen con licencia establecida (la litografía de Henrique Neun de 1877-1878 que la retrata circula sin declaración de licencia). Se prefiere el rótulo con su incertidumbre declarada (±13 m, el p90 del calce de los dos planos) antes que inventar un volumen.",
+      "cierre": "Una altura en metros o un número de pisos con fuente de archivo, o una planta acotada, más un ejemplar con licencia declarada de la litografía de Neun del Álbum de Caracas y Venezuela. La huella ya está medida en el dossier, así que con la altura el hito se instala y el límite se retira.",
+      "fecha": "2026-11-30",
+      "pr": "https://github.com/grunch/caracas/pull/462",
+      "issue": "https://github.com/grunch/caracas/issues/380"
     }
   ]
 }
