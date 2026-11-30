@@ -27,6 +27,7 @@ const NORMALIZADAS = normalizarMarcas(MARCAS, { hitos: HITOS, coords: crearCoord
 /** id de la marca → épocas en que vive (4 = 1911 · 5 = 1936 · 6 = 1946). */
 const QUINTAS = {
   'villa-julia': [4, 5, 6],
+  'villa-zoila': [4, 5, 6],
 }
 
 describe('las quintas de El Paraíso sin hito', () => {
