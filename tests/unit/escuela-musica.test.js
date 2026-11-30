@@ -90,6 +90,21 @@ describe('la Escuela de Música es un hito desde 1936 (#267)', () => {
     expect(reservado([marca.px, marca.py])).toBe(true)
   })
 
+  test('los dos cuerpos se reparten el fondo sin pisarse: 23 m a dos plantas y 8,5 m a una', () => {
+    // Arrange
+    const cuerpos = escuelaMusica.partes.filter((p) => p.tipo === 'cuerpo')
+    // Act
+    const tramos = cuerpos.map(({ b, ancho }) => [b - ancho / 2, b + ancho / 2]).toSorted((p, q) => p[0] - q[0])
+    // Assert: empiezan en el frente, terminan en el fondo y se tocan sin solaparse
+    expect(cuerpos).toHaveLength(2)
+    expect(tramos[0][0]).toBeCloseTo(-ESCUELA_MUSICA.fondo / 2, 6)
+    expect(tramos.at(-1)[1]).toBeCloseTo(ESCUELA_MUSICA.fondo / 2, 6)
+    expect(tramos[1][0]).toBeCloseTo(tramos[0][1], 6)
+    // el de atrás es el de una sola planta
+    expect(cuerpos.find((c) => c.ancho === ESCUELA_MUSICA.fondo - ESCUELA_MUSICA.fondoDelantero).alto)
+      .toBeCloseTo(ESCUELA_MUSICA.altoPiso, 6)
+  })
+
   test('el alzado no dice más que las fuentes: dos plantas, y el alto por planta declarado como proporción', () => {
     expect(ESCUELA_MUSICA.niveles).toBe(2)
     const alturas = alturasEn('escuela-musica', EPOCA_1936)
