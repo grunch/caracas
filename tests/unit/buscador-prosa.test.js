@@ -93,8 +93,11 @@ describe('responder', () => {
 
   test('un hito que todavía no existe en la época elegida no se da por hecho', () => {
     // Santa Teresa está modelada desde 1889 (el Capitolio y la Santa Capilla ya no sirven de ejemplo: en 1772 tienen
-    // en su lugar el convento y la iglesia de San Mauricio, #253)
-    expect(responde('De Santa Teresa a Cipreses', ctx(1)).texto).toBe('La cuadra al sureste de donde esta reconstrucción pone después la basílica de Santa Teresa. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
+    // en su lugar el convento y la iglesia de San Mauricio, #253). Desde #335, en 1772 el que está en esa manzana
+    // es el Oratorio de San Felipe Neri, y la prosa lo toma de referencia en vez de dar por hecha Santa Teresa.
+    const en1772 = responde('De Santa Teresa a Cipreses', ctx(1)).texto
+    expect(en1772).toBe('La cuadra al sur del Oratorio de San Felipe Neri. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
+    expect(en1772).not.toContain('basílica de Santa Teresa')
     expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra al sureste de la basílica de Santa Teresa\./)
     // el Teatro Nacional (#256), más cerca de esa cuadra, solo es la referencia desde que existe (1911)
     expect(responde('De Santa Teresa a Cipreses', ctx(4)).texto).toMatch(/^La cuadra al noreste del Teatro Nacional\./)

@@ -301,12 +301,20 @@ export const FICHAS = Object.freeze({
     hoy: 'el Gran Templo Masónico de la Gran Logia de Venezuela, restaurado después del incendio del 11 de mayo de 1990.',
     dudas: 'El largo no cuadra: la descripción de época da 68 metros y el plano de 1936 dibuja 54 de muro a muro; ni contando el jardín delantero se llega, y en el mapa manda el plano. El frente sí coincide: 32 metros publicados contra 31,9 medidos. Las alturas son las publicadas, no medidas acá, y la de la cúpula discrepa: 16 metros en la descripción de época y 18 en la guía de arquitectura. La autoría también: Juan Hurtado Manrique solo, o con el ingeniero Jesús Muñoz Tébar. La descripción de época circula sin firma en las dos páginas que la publican; es atribuible a Isaac J. Pardo, 1894, pero eso no está verificado. No se halló ninguna vista anterior a 1946 con licencia establecida, así que la fachada no se copió de ninguna imagen. Entre 1889 y 1946 no hay ningún cambio documentado.',
   },
+  'san-felipe-neri': {
+    textos: [
+      [1, 'El oratorio de San Felipe Neri estuvo en esta manzana, la que va de la esquina de La Palma a la de Santa Teresa. Carmen Michelena da 1771 como «fecha de la primera edificación» y dice que «se inaugura en diciembre de 1771»: por eso ya está en esta época. El plano de este año dibuja aquí un símbolo de iglesia, un recuadro en blanco con una cruz, en el ángulo noreste de la manzana. Lo que ves es una envolvente, no el edificio: no se halló ninguna vista, grabado ni descripción del oratorio. Va una nave corrida de norte a sur, como lo describe María F. Sigillo, con la fachada sobre la calle del norte y sin torre, sin cúpula y sin atrio, porque nada de eso tiene fuente.'],
+      [2, 'La leyenda del plano de Jesurún de 1843 nombra el «Orat. de Sn Felipe» con la letra Q, y el plano deja en esta manzana dos cuerpos en blanco alineados de norte a sur, pegados al lado este: uno de unos 24 por 30 metros y otro de 25 por 26. Acá se levanta el del norte; el del sur se deja libre de casas, pero no se dibuja, porque no se sabe si era parte del oratorio, su patio o las casas de la congregación. Michelena dice que «en 1812 la estructura se vio afectada», sin contar qué le pasó, así que el oratorio va igual que en 1772, con los techos puestos. Después lo demolieron «para levantar en el mismo sitio la Basílica de Santa Ana y Santa Teresa», que aparece en la época siguiente de este mapa.'],
+    ],
+    hoy: 'la basílica de Santa Teresa, que se levantó en su lugar; según María F. Sigillo, la pared de piedra que se ve hoy no sería del oratorio.',
+    dudas: 'La letra Q de la leyenda de 1843 no se pudo leer sobre el escaneo del plano: lo que sí se comprueba es que la leyenda trae el nombre y que el plano deja esos dos cuerpos en blanco en esta manzana. Los dos planos antiguos coinciden en la manzana y en su lado este, no en el contorno: sus calces tienen 19 y 12 metros de error, más que la diferencia entre las dos lecturas, y el símbolo de 1772 queda unos 25 metros al sur del cuerpo de 1843. El dibujo está corrido 9 metros al oeste y 2 al sur de esa lectura para que no se salga de su manzana sobre la calle. Del alzado no hay ninguna fuente: los 9 metros de muro y los 4,5 de tejado salen de la proporción. La fecha de la demolición queda entre 1870 y 1877, según qué fuente se tome para el templo nuevo. EcuRed data el oratorio en 1764; Michelena atribuye esa fecha a la licencia y no a la obra, y acá se sigue a Michelena.',
+  },
   'santa-teresa': {
     textos: [
       [3, 'Templo III del plano de 1889; «Iglesia Santa Teresa» en el de 1936.'],
       [4, 'Una postal de 1912 muestra una de sus fachadas, de columnas pareadas y frontón, con las cúpulas detrás.'],
     ],
-    dudas: 'Antes hubo en el lugar un oratorio (dato general: San Felipe Neri), que no se marca. La leyenda del plano de 1843 nombra un «Oratorio de San Felipe» (Q): que estuviera aquí, falta verlo en la letra del plano.',
+    dudas: 'El oratorio de San Felipe Neri, que estuvo antes en esta manzana, tiene ahora su propia ficha en 1772 y 1843. Que ocupara exactamente este solar no está probado: los dos planos antiguos lo ponen contra el lado este de la manzana, con el error de sus calces (19 y 12 metros), y la letra Q de la leyenda de 1843 no se pudo leer sobre el escaneo.',
   },
   'teatro-ayacucho': {
     textos: [

@@ -81,9 +81,14 @@ Marcas vivas en 1843 antes del cotejo: 23. Más cinco que nacían en 1889 con la
 
 ### Otros nombres de la leyenda
 
-- **Q, «Oratorio de San Felipe»** (segura): la marca `santa-teresa` (nace en 1889) dice que antes hubo ahí un
-  oratorio de San Felipe Neri (CG). Que sea el mismo lugar depende de la posición: no se agrega una marca de 1843.
-  Las dudas de marca y ficha lo anotan.
+- **Q, «Oratorio de San Felipe»**: resuelto en #335, con marca y hito propios (`san-felipe-neri`, de 1772 a
+  1889). La **letra Q no se pudo leer** sobre el escaneo calzado a 0,5 m por píxel, así que su posición sigue
+  sin verificar; lo que sí se comprobó es que el plano deja **dos cuerpos en blanco alineados de norte a sur**
+  pegados al lado este de la manzana que va de La Palma a Santa Teresa (24 × 30 m y 25 × 26 m), que el plano de
+  1772 dibuja un símbolo de iglesia en el ángulo noreste de esa misma manzana, y que Michelena sitúa el
+  oratorio en «Av. Oeste 8 (esquinas de La Palma y Santa Teresa)», demolido «para levantar en el mismo sitio»
+  Santa Teresa ([lectura](../../docs/san-felipe-neri-georreferencia.json), dossier en
+  [`docs/san-felipe-neri-integracion.md`](../../docs/san-felipe-neri-integracion.md)).
 - Sin marca en ninguna época, así que no se agregan (no hay posición que tomar): D Convento de Dominicas,
   F San Antonio, O San Lazaro, los puentes a–h (e «de Monroy», dudoso), los puntos notables l–z (Colejio de la
   Yndependencia, Parque, Hospital de Lazarinos, cementerios, Almacén de Pólvora, Matanza, alcabalas, caminos…),
