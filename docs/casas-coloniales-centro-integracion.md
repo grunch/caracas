@@ -49,7 +49,7 @@ hacer. Se generó y se midió.
 1. **El #380 sí tiene huella, y no estaba en el issue.** Los planos de Mestre (1889, n.º 12) y de Razetti
    (1911, n.º 8) dibujan la masa del edificio en el ángulo noreste de la esquina del Conde. Medidas sobre los
    planos calzados: **1.328 m² (45,1 × 38,6 m)** en 1889 y **999 m² (39,5 × 28,5 m)** en 1911, con los centros
-   a **3,9 m** uno del otro, muy por debajo del p90 del calce de cada plano (12,9 y 12,0 m). Los dos planos
+   a **4,7 m** uno del otro, muy por debajo del p90 del calce de cada plano (12,9 y 12,0 m). Los dos planos
    dibujan el mismo edificio, y cae donde el decreto del 19-12-1934 pone la casona: el ángulo noreste.
    **Aun así no se modela**, porque no hay ninguna altura en metros, ninguna planta acotada y ninguna imagen
    con licencia. La huella queda registrada para quien pueda cerrarla.
@@ -123,7 +123,8 @@ su propio hito (`correos`, #255).
 | Razetti, 1911 | n.º 8 «Ministerio de Fomento (Imprenta Nacional) esquina del Conde» | 999 m² | 39,5 × 28,5 m | 8690,2 · 6627,6 |
 | DCN, 1936 | rectángulo rayado «MIN. DE EDUCACION» | ~843 m² | ~30 m de lado, casi cuadrado | — |
 
-Los dos primeros centros distan **3,9 m** y los dos salen de detección de color, así que son firmes. El de 1936
+Los dos primeros centros distan **4,7 m** —recalculado de los centros de la tabla: 7,7 px en x y 5,5 px
+en y, a 0,5 m por píxel— y los dos salen de detección de color, así que son firmes. El de 1936
 está leído a ojo sobre una rejilla, con unos 2 px de error por vértice: la detección automática no sirve ahí,
 porque el rayado no es una mancha maciza y se traga el contorno de la manzana y el rótulo. **Del plano solo no se
 puede decidir si el rectángulo de 1936 es la casona o el edificio nuevo**: el rótulo nombra al ministerio, no al

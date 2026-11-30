@@ -188,8 +188,8 @@
       "llenado_del_rectangulo": 0.89,
       "giro_grados": 10.2
     },
-    "acuerdo_entre_los_dos_planos_m": 3.9,
-    "acuerdo_nota": "los dos centros distan 3,9 m, muy por debajo del p90 del calce de cada plano (12,9 m en 1889 y 12,0 m en 1911): los dos dibujan el mismo edificio",
+    "acuerdo_entre_los_dos_planos_m": 4.7,
+    "acuerdo_nota": "los dos centros distan 4,7 m —recalculado de los dos centros que da este mismo archivo: 7,7 px en x y 5,5 px en y, a 0,5 m por píxel—, muy por debajo del p90 del calce de cada plano (12,9 m en 1889 y 12,0 m en 1911): los dos dibujan el mismo edificio",
     "medicion_1936": {
       "plano": "DCN de 1936, rectángulo rayado rotulado «MIN. DE EDUCACION»",
       "metodo": "leído a ojo sobre una rejilla de 20 px (10 m) en la ventana x 8610–8760 · y 6570–6700, con un error de unos 2 px por vértice. NO se midió por detección de color: el rayado no es una mancha maciza y la detección automática, probada, se traga el contorno de la manzana y el rótulo. Las cifras de 1889 y de 1911 sí salen de detección de color y son mucho más firmes que esta",
