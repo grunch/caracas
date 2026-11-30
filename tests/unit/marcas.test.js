@@ -3,6 +3,7 @@ import { PerspectiveCamera, Matrix4 } from 'three'
 import {
   normalizarMarcas, validarMarcas, vivaEn, nombreEn, presenciaEn, nivelPorDistancia, DIST_NIVEL,
   aPantalla, cajaDe, seTapan, despejar, calcularMarcas, distanciaDeVuelo, DIST_VUELO_M, HILO_PX,
+  CLASES_DE_MARCA,
 } from '../../src/marcas.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
@@ -65,8 +66,16 @@ describe('validarMarcas', () => {
     ['nombres desordenados', [fila({ nombre: undefined, nombres: [[3, 'B'], [1, 'A']] })], /nombres/],
     ['el primer nombre empieza después de nacer', [fila({ nombre: undefined, nombres: [[2, 'B']] })], /nombres/],
     ['hito desconocido', [{ id: 'h', nombre: 'H', hito: 'nada', nivel: 1, fuente: 'f' }], /hito/],
+    ['clase desconocida', [fila({ clase: 'puente' })], /clase desconocida/],
   ])('detecta: %s', (_, filas, patron) => {
     expect(validar(filas).join('\n')).toMatch(patron)
+  })
+
+  // Sin `clase`, la marca nombra un edificio y R9 le pide hito o límite registrado
+  // (tests/unit/limites-r9.test.js): una clase mal escrita no puede colarse como exención silenciosa.
+  test('acepta las cuatro clases conocidas y nada más', () => {
+    for (const clase of CLASES_DE_MARCA) expect(validar([fila({ clase })])).toEqual([])
+    expect(CLASES_DE_MARCA).toEqual(['accidente', 'espacio', 'sector', 'obra-vial'])
   })
 })
 
