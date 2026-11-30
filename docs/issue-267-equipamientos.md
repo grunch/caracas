@@ -34,11 +34,13 @@ propuestas, no cambios.
 - **No se buscaron en el dibujo** las nueve letras O, Q, l, m, n, ñ, p, r, u (la l, por Briceño-Iragorry, debería
   caer en el convento de San Francisco; va «no buscada» hasta verla). Es trabajo de recortes letra por letra, con el original en el checkout; la
   unidad del triaje que pedía «recortes legibles en el repo» sigue pendiente.
-- **No se investigaron las sedes** de la Escuela de Música ni del Liceo Andrés Bello: el repo solo tiene el rótulo
-  del plano de 1936, y ninguna de las fuentes leídas para los otros issues las menciona. Sin fecha de la sede no
-  hay ficha ni modelo, y no se confunde la fundación de la institución con el edificio de 1936.
+- **No se investigaron aquí las sedes** de la Escuela de Música ni del Liceo Andrés Bello: cuando se escribió este
+  atlas el repo solo tenía el rótulo del plano de 1936. La de la **Escuela de Música** se investigó después y está
+  cerrada (`docs/escuela-musica-integracion.md`): la sede es de 1887 y el edificio que el plano dibuja, la
+  reconstrucción de Chataing de 1904. La del **Liceo Andrés Bello** sigue sin fuente.
 - **No se leyeron** los planos de 1889, 1911 ni 1946 para la persistencia de los equipamientos de 1843.
-- **No se modela nada**: ninguno tiene alzado documentado; todo modelo pide primero el estudio en Miraflores.
+- **No se modela nada acá**: cuando se escribió este atlas ninguno tenía alzado documentado. La Escuela de Música
+  ya lo tiene y es un hito; los otros tres siguen sin él.
 
 ## Las dos letras ubicadas
 
@@ -92,7 +94,7 @@ Las filas se copiaron del JSON con un script de una sola vez; no hay generador e
 
 | Marca | Qué dibuja el plano de 1936 | Tamaño leído | Posición del dibujo | La marca | 1946 |
 |---|---|---|---|---|---|
-| `escuela-musica` | Edificio rayado (público) en la cuadra de la Santa Capilla, pegado a su costado este; rótulo «ESCUELA DE MÚSICA» | unos 28 × 35 m | (9029, 6510) | (9040, 6480): 20 m al norte del edificio | sin lectura (4 m por píxel) |
+| `escuela-musica` | Edificio rayado (público) en la cuadra de la Santa Capilla, pegado a su costado este; rótulo «ESCUELA DE MÚSICA» | unos 24 × 31 m | (9029, 6510) | ahora el hito, sobre el edificio; antes (9040, 6480), fuera de él | sin lectura (4 m por píxel) |
 | `liceo-andres-bello` | Edificio rayado con patio central; rótulo «LICEO ANDRÉS BELLO» dentro; jardín con árboles al oeste | unos 60 × 75 m | (10340, 7870) | (10310, 7860): dentro del edificio | sin lectura |
 | `viaducto-union` | Doble línea de norte a sur desde (7365, 6600) hasta (7372, 6855), rótulo «VIADUCTO UNIÓN» a lo largo; llega al pie de la capilla del Calvario | unos 6 × 128 m | (7365, 6725) | (7365, 6760): sobre el trazo | sin lectura |
 | `plaza-henry-clay` | Jardín entre la iglesia de Santa Teresa (norte) y el Teatro Nacional (sur), con un círculo en el centro; rótulo «Plaza Henry Clay» | unos 42 × 60 m | (8812, 7890) | (8795, 7860): dentro del jardín | sin lectura |
@@ -107,7 +109,7 @@ llama Henry Clay; no se halló la fecha del cambio de nombre.
 
 ## Correcciones listas para código (propuestas; ninguna hecha acá)
 
-Son los nueve campos `correccion` del JSON que proponen algo (el del Liceo Andrés Bello va null: la marca cae
+Son los ocho campos `correccion` del JSON que proponen algo (el del Liceo Andrés Bello va null: la marca cae
 dentro del edificio y no hace falta tocarla). Van en condicional porque dependen de una decisión del responsable
 o de un cotejo pendiente.
 
@@ -123,11 +125,10 @@ o de un cotejo pendiente.
    fuente.
 5. `plaza-henry-clay` puede nacer en 1911 como «Plaza Washington» y pasar a «Plaza Henry Clay» en 1936, citando a
    FAC y a Tacconi como secundarias sin referencias, con la fecha del cambio de nombre en dudas.
-6. `escuela-musica` puede correrse a (9029, 6510), sobre el edificio rayado, cuando se toque.
-7. Si la Q cae en el solar de Santa Teresa (pendiente del cotejo de la leyenda), `santa-teresa` nace en 1843 como
+6. Si la Q cae en el solar de Santa Teresa (pendiente del cotejo de la leyenda), `santa-teresa` nace en 1843 como
    «Oratorio de San Felipe».
-8. Si la S cae en el solar de San Juan (pendiente del cotejo), `san-juan` nace en 1843 como «Capuchinos».
-9. Si la l cae en la cuadra del convento de San Francisco, la ficha `universidad` de 1843 puede citar la letra l
+7. Si la S cae en el solar de San Juan (pendiente del cotejo), `san-juan` nace en 1843 como «Capuchinos».
+8. Si la l cae en la cuadra del convento de San Francisco, la ficha `universidad` de 1843 puede citar la letra l
    además de Briceño-Iragorry.
 
 ## Criterios del issue
@@ -139,5 +140,5 @@ o de un cotejo pendiente.
 | Comparación con lo implementado y correcciones listas para código | Hecha: nueve propuestas arriba, ninguna aplicada |
 | Referencias visuales con procedencia, fecha y licencia | **Sin cumplir**: no hay imagen de ninguno de estos equipamientos en `fuentes/imagenes/`; no se buscó |
 | Expedientes de Viaducto Unión y Plaza Henry Clay | Abiertos en este atlas con lo que el repo ya tenía (Almandoz, Mestre, FAC, Tacconi); sin investigación nueva |
-| Sedes de la Escuela de Música y del Liceo Andrés Bello | **Sin cumplir**: sin fuente; queda dicho |
+| Sedes de la Escuela de Música y del Liceo Andrés Bello | **La de la Escuela de Música, cumplida**: decreto del 4-8-1887 que le asigna «la casa n° 1 de la calle Oeste 1» y obra de Alejandro Chataing de 1903-1904, con los oficios de la propia Academia; de ahí sale el hito (`docs/escuela-musica-integracion.md`). La del Liceo Andrés Bello, **sin cumplir**, y además el rótulo del plano no es el edificio famoso de la avenida México: ese se inauguró en 1945 y cae 516 m al este del rótulo |
 | Implementación derivada con pruebas y capturas | No hay implementación: nada que probar en el mapa |
