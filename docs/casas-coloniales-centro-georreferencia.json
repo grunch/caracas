@@ -1,0 +1,129 @@
+{
+  "alcance": "Tres casas particulares del casco colonial: la Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (issue 381); la casa de la familia de Francisco de Miranda, en la esquina de Padre Sierra (issue 379); y la Casa del Conde de San Javier, en la esquina del Conde (issue 380).",
+  "sistema": "píxeles del mosaico base de 1936 (fuentes/derivados/1936/mosaico.tif), 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "planos_mirados": {
+    "1772": "fuentes/derivados/1772/calzado.tif (Exacto mapa, PARES; calce por identidad de damero, residuos dejando uno fuera: rms 18,73 m, p90 21,66 m)",
+    "1843": "fuentes/derivados/1843/calzado.tif (Jesurún, facsímil de Müller i Stapler, NYPL)",
+    "1889": "fuentes/derivados/1889/calzado.tif (Mestre, BnF; rms 7,64 m, p90 12,93 m)",
+    "1911": "fuentes/derivados/1911/calzado.tif (Razetti, Princeton; rms 6,71 m, p90 12,04 m)",
+    "1936": "fuentes/derivados/1936/mosaico.tif y mosaico-costura.tif (DCN, hojas 1 y 2)",
+    "1946": "fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif (14954 × 9952 px, unos 0,64 m por píxel), situado con los cruces de la cuadrícula de 1000 m de tools/geo/gcp/1946-cuadricula.json",
+    "1935": "fuentes/mapas/1935-uwm-agsl-caracas-monumental-sosa/original.jp2 (plano pictórico de Ramón Sosa B., 14497 × 9776 px): vista axonométrica que dibuja en alzado solo los edificios notables; no es plano de edificado y no está calzado"
+  },
+  "esquinas_de_1936": {
+    "nota": "verificadas en tools/geo/esquinas/1936-esquinas.json salvo donde se dice",
+    "Veroes": [9133.1, 6490.0],
+    "Jesuitas": [9189.5, 6229.0],
+    "Jesuitas_verificada": false,
+    "Jesuitas_nota": "rótulo cortado por la costura del mosaico: solo se lee «Jes»",
+    "El Conde": [8626.0, 6668.5],
+    "Padre Sierra": [8581.6, 6865.4],
+    "Las Monjas": [8846.0, 6914.0],
+    "La Bolsa": [8518.0, 7127.0],
+    "Carmelitas": [8626.0, 6446.0]
+  },
+  "casa-conde-san-javier": {
+    "resultado": "HUELLA MEDIDA, SIN ALZADO: los planos de 1889 y de 1911 dibujan la masa del edificio en el ángulo noreste de la esquina del Conde, y las dos medidas coinciden dentro del error de calce. No hay ninguna altura en metros, ninguna planta acotada y ninguna imagen con licencia, así que la marca va sin volumen y la huella queda registrada acá para quien pueda cerrarla.",
+    "ubicacion_segun_las_fuentes": "«en el ángulo Noreste de la esquina de El Conde, formada por la intersección de la Avenida Oeste y la calle Norte 4» (decreto del 19-12-1934, transcrito de la Memoria del Ministerio de Relaciones Interiores de 1935); «La parcela noreste de la esquina, en la que se encontraba la casa de este último» (Wikipedia en español, Palacio de Educación Nacional); «ocupó la casa situada justo en la parte noreste de la esquina en 1736» (Fundación Arquitectura y Ciudad, 13-3-2022)",
+    "manzana": "U1772-0205, cuadrilátero [[8635,5 · 6662,2], [8688 · 6417,2], [8930,1 · 6464,3], [8873,9 · 6709,6]], 15.366 m² en 1936; su vértice suroeste es la esquina del Conde",
+    "medicion_1889": {
+      "plano": "Mestre, n.º 12 «M.rio de Fomento Imprenta nacional»",
+      "metodo": "componente conexa del relleno rosado del plano (R−G > 30, R < 225, R > 150, R−B > 45), cerrada y rellenada, sobre la ventana x 8600–8880 · y 6540–6720 del mosaico",
+      "area_m2": 1328,
+      "centro_px": [8697.9, 6633.1],
+      "rectangulo_girado_m": [45.1, 38.6],
+      "bbox_px": [8654, 6596, 8742, 6671],
+      "llenado_del_rectangulo": 0.76
+    },
+    "medicion_1911": {
+      "plano": "Razetti, n.º 8 «Ministerio de Fomento (Imprenta Nacional) esquina del Conde»",
+      "metodo": "componente conexa de la mancha roja de los edificios públicos (R > 110, R−G > 50, R−B > 40), misma ventana",
+      "area_m2": 999,
+      "centro_px": [8690.2, 6627.6],
+      "rectangulo_girado_m": [39.5, 28.5],
+      "bbox_px": [8648, 6597, 8731, 6660],
+      "llenado_del_rectangulo": 0.89,
+      "giro_grados": 10.2
+    },
+    "acuerdo_entre_los_dos_planos_m": 3.9,
+    "acuerdo_nota": "los dos centros distan 3,9 m, muy por debajo del p90 del calce de cada plano (12,9 m en 1889 y 12,0 m en 1911): los dos dibujan el mismo edificio",
+    "medicion_1936": {
+      "plano": "DCN de 1936, rectángulo rayado rotulado «MIN. DE EDUCACION»",
+      "metodo": "leído sobre una rejilla de 20 px (10 m) en la ventana x 8610–8760 · y 6570–6700, sin detección automática: el rayado no es una mancha maciza",
+      "esquinas_aproximadas_px": [[8647, 6601], [8707, 6613], [8695, 6673], [8646, 6662]],
+      "lados_aproximados_m": [30, 36],
+      "lectura": "el rectángulo de 1936 es más cuadrado que las masas de 1889 y de 1911, y lleva el rótulo del ministerio nuevo: encaja con la «planta cuadrada» que describe la Guía de arquitectura y paisaje para el Palacio de Educación Nacional (1935-1938), no con la casona"
+    },
+    "medicion_1946": "la hoja de 1950 a 0,64 m por píxel no dibuja edificios en esta manzana: solo el contorno de la cuadra y los rótulos de las calles. Sin dato",
+    "medicion_1935": "el plano pictórico de Sosa rotula «M. Educación Nacional» junto a esta esquina pero NO dibuja ningún alzado ahí, mientras que sí dibuja los de «M. Fomento», «M. de Hacienda» y «Correos». Es un argumento de ausencia, no una prueba: un caserón colonial no era «monumental» para ese plano",
+    "marca_px": [8694, 6630],
+    "marca_nota": "el punto medio entre los dos centros medidos (1889 y 1911), redondeado. Error estimado: ±13 m, el p90 del calce de los dos planos",
+    "donde_no_hay_huella": {
+      "1772": "el Exacto mapa pinta las manzanas macizas de rojo, sin casas: no separa ningún edificio particular",
+      "1843": "el facsímil de Jesurún es un grabado rayado de manzanas: tampoco separa edificios"
+    },
+    "que_haria_falta_para_modelarla": [
+      "una altura en metros o un número de pisos con fuente de archivo (las fuentes solo dicen «dos plantas» y «parte alta / parte baja»)",
+      "una planta acotada o un plano de parcelas de la manzana U1772-0205",
+      "un ejemplar con licencia declarada de la litografía de Henrique Neun del Álbum de Caracas y Venezuela (1877-1878), que retrata la casa: la copia que circula no declara licencia y no está en ningún repositorio con plantilla de dominio público"
+    ]
+  },
+  "casa-miranda": {
+    "resultado": "SIN HUELLA: ningún plano del catálogo dibuja la casa. Es una casa particular y los planos que separan edificios (1889 y 1911) solo lo hacen con los públicos.",
+    "ubicacion_segun_las_fuentes": "ángulo suroeste del cruce de Padre Sierra, sobre la acera oeste de la antigua Calle del Comercio (hoy Norte 4 y Sur 4). Se deriva de Manuel Landaeta Rosales, «La antigua Calle del Comercio de Caracas» (1907, dominio público): en la cuadra «Del Padre Sierra á la Bolsa» la casa de Miranda, entonces «el almacén de Blohm y C!», abre la acera derecha, y el propio folleto dice que la acera izquierda de esa cuadra es la del Palacio Federal y el Capitolio; la derecha es, por tanto, la del oeste. La palabra «suroeste» no está escrita en el folleto",
+    "manzana": "U1772-0054, cuadrilátero [[8271,4 · 7070,8], [8323,2 · 6820], [8571,9 · 6871,6], [8512 · 7117,7]], 15.886 m²; su vértice noreste, (8571,9 · 6871,6), está a 5,8 m de la esquina de Padre Sierra",
+    "marca_px": [8543, 6890],
+    "marca_nota": "doce metros adentro de la manzana desde el vértice noreste, por sus dos frentes: el del norte, sobre la calle transversal (la «fachada norte» del pie de la fotografía), y el del este, sobre la Calle del Comercio. Error estimado: ±20 m, porque ninguna fuente da el frente ni el fondo del solar",
+    "donde_se_busco_la_huella": {
+      "1772": "el Exacto mapa pinta las cuatro manzanas del cruce macizas de rojo, sin ninguna línea interior",
+      "1843": "Jesurún: grabado rayado de manzanas, sin edificios",
+      "1889": "ventana x 8450–8730 · y 6760–6980 de Mestre: los tres cuadrantes que no son el Capitolio salen en el color liso del papel, sin dibujo; el único relleno es el n.º 2, el Capitolio, al sureste",
+      "1911": "misma ventana en Razetti: la única mancha roja es la del n.º 2 (Capitolio), al sureste; los otros tres cuadrantes son gris de manzana privada",
+      "1936": "misma ventana del mosaico DCN: el ángulo noreste y los dos del oeste salen en el color liso del edificado, sin una sola línea de parcela ni de patio; lo único dibujado del cruce es el Palacio Federal, rayado, al sureste",
+      "1946": "la hoja de 1950 no dibuja parcelas en el casco"
+    },
+    "que_haria_falta_para_modelarla": [
+      "un plano de parcelas, un levantamiento o un catastro de la manzana U1772-0054",
+      "una medida en metros: no la da Landaeta Rosales 1907, ni Robertson 1929, ni Leal 2006",
+      "una fotografía con procedencia y licencia establecidas. La única con procedencia declarada es la lámina frente a la p. 4 de William Spence Robertson, The Life of Miranda (University of North Carolina Press, 1929), «From a recent photograph. Reproduced by courtesy of Señor Vicente Dávila»: el autor de la fotografía no está identificado y el estado de derechos en Venezuela no se estableció"
+    ]
+  },
+  "casa-jesuitas": {
+    "resultado": "SIN HUELLA DE ÉPOCA: ningún plano del catálogo dibuja la casa. Sí hay una huella de HOY, en OpenStreetMap, y una planta publicada del estado restaurado; ninguna de las dos es la casa de ninguna de las seis épocas.",
+    "ubicacion_segun_las_fuentes": "«F8 Boulevard Panteón, entre esquinas de Veroes a Jesuitas, Parroquia Altagracia, Municipio Libertador» (Guía de arquitectura y paisaje de Caracas, ficha 42); «Veroes a Jesuitas 22 y 24, Boulevard Panteón Nacional» (IAM Venezuela); «a menos de 200 metros de la Plaza Bolívar, subiendo por el bulevar Panteón Nacional, pasando la avenida Urdaneta y la esquina de Veroes, y está identificada con los números 22-24» (Fundación Empresas Polar, su propia dueña, página archivada de 2016)",
+    "la_calle": "el Boulevard del Panteón ES el tramo de Veroes a Jesuitas: en el volcado de OpenStreetMap del repositorio (fuentes/derivados/hoy/osm.json) la vía con ese nombre pasa por los píxeles (9295 · 5772), (9251 · 5960), (9200 · 6221) y (9156 · 6472) del mosaico, es decir por las dos esquinas que el plano DCN de 1936 rotula",
+    "tramo": "de la esquina de Veroes (9133,1 · 6490,0) a la de Jesuitas (9189,5 · 6229,0) hay 267,0 px, o sea 133,5 m: una cuadra",
+    "manzanas_del_tramo": {
+      "oeste": "U1772-0082, [[8949,2 · 6451,5], [9000,7 · 6199,4], [9180 · 6235,3], [9126,9 · 6480,9]], 11.528 m²; en su extremo oeste está el hito de la Santa Capilla (8949 · 6487)",
+      "este": "U1772-0096, [[9142,7 · 6483,6], [9195,7 · 6238,1], [9442 · 6278,2], [9390,8 · 6529,4]], 15.911 m²"
+    },
+    "acera": "ESTE, o sea la manzana U1772-0096. Tres líneas independientes coinciden: (1) la única fuente que da acera pone la casa de ENFRENTE, el Colegio Santa María (hoy Casa de Nuestra América «José Martí»), «en la acera Oeste de Veroes a Jesuitas» (Alfonso C. Olivares Garcés, 26-7-2020), y Paiva dice que el Salvador del Mundo tuvo al Santa María «enfrente»; (2) en OpenStreetMap la «Casa de Estudios Históricos Lorenzo Mendoza» (way 222642367) cae en el píxel 9263,4 · 6329,6, al este del eje de la calle, mientras que la «Casa de Martí» (way 222642377, píxel 9115,8 · 6327,0) y la «Casa de las Primeras Letras Simón Rodríguez» (way 279828447, píxel 9111,9 · 6355,2) caen al oeste, exactamente como dice Olivares; (3) en la planta publicada por la Guía de arquitectura, el único muro con hilera de ventanas es el del borde oeste del dibujo, con el norte hacia arriba",
+    "huella_de_hoy_osm": {
+      "fuente": "OpenStreetMap, way 222642367 «Casa de Estudios Históricos Lorenzo Mendoza», consultado el 30-11-2026 por Overpass con User-Agent genérico. © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright",
+      "vertices_px": [[9196.9, 6292.1], [9186.7, 6347.9], [9331.4, 6374.0], [9340.2, 6325.8], [9308.3, 6320.1], [9313.1, 6294.1], [9263.3, 6285.1], [9260.0, 6303.5]],
+      "area_m2": 2257,
+      "bbox_m": [76.7, 44.4],
+      "frente_m": 28.4,
+      "frente_nota": "el lado oeste, de (9196,9 · 6292,1) a (9186,7 · 6347,9), cae sobre la línea de fachada del Boulevard del Panteón",
+      "advertencia": "es el polígono de HOY, del edificio restaurado entre 1997 y 2001 con las dos casas ya unidas, y parece incluir el jardín de atrás. No es la huella de 1772, ni la de 1843, ni la de 1889, cuando eran dos casas separadas desde 1871"
+    },
+    "pin_descartado": "la ficha de IAM Venezuela lleva embebido un mapa de Google con un marcador «Casa Mendoza» en lat 10,508290 · lon -66,915701. Pasado a píxeles con tools/geo/geo1936.py da 8735 · 6333: 200 m al OESTE de esta cuadra, sobre la Avenida Norte 4. Es un marcador de iframe, no un levantamiento, y NO se usó. El método se comprobó con la Plaza Bolívar: el píxel 8968,2 · 6839 devuelve 10,506000 · -66,914640",
+    "marca_px": [9215, 6324],
+    "marca_nota": "doce metros adentro del solar desde el medio de su frente sobre el Boulevard del Panteón, tomado del polígono de OpenStreetMap. Error estimado: ±25 m a lo largo de la cuadra, porque la casa de 1772 no es la de hoy y ninguna fuente de época da su frente",
+    "donde_se_busco_la_huella": {
+      "1772": "el Exacto mapa pinta las manzanas macizas, sin edificios",
+      "1843": "Jesurún: grabado rayado de manzanas",
+      "1889": "ventana x 9050–9330 · y 6180–6560 de Mestre: las dos manzanas del tramo salen en el color liso del papel; el único relleno de la ventana es el n.º 35 (Teatro Caracas), al sureste, ya fuera del tramo",
+      "1911": "misma ventana en Razetti: del lado oeste están el rótulo «CAPILLA» y el n.º 21, con una manchita roja junto a Veroes; del lado este, entre Veroes y Jesuitas, no hay ninguna mancha roja: Razetti no traza los edificios privados",
+      "1936": "misma ventana del mosaico DCN y de mosaico-costura.tif: la costura del mosaico pasa por x 9240 y borra una franja, pero el tramo de Veroes a Jesuitas queda a su oeste y se lee entero; las dos manzanas salen en el color liso del edificado, sin líneas de parcela",
+      "1946": "la hoja de 1950 no dibuja parcelas en el casco"
+    },
+    "la_planta_publicada": "la Guía de arquitectura y paisaje sí publica una planta a escala (guiaccs.com/wp-content/uploads/2017/08/Casa-Lorenzo-Mendoza_planta.png, 962 × 654 px), con rótulo «PLANTA», barra gráfica de 0 a 10 m y flecha de norte. NO se usó, por dos razones: lleva «© Iván González Viso, Federico Vegas, María Isabel Peña» y ninguna licencia libre, y es la planta del estado RESTAURADO de 1997-2001, con las dos casas ya unidas, que no es la de ninguna de las seis épocas del mapa. Medida sobre su barra de escala da unos 26 m de frente, que concuerda con los 28,4 m del polígono de OpenStreetMap",
+    "que_haria_falta_para_modelarla": [
+      "una planta o un levantamiento ANTERIOR a la restauración de 1997-2001, y en lo posible anterior a la unión de las dos casas: el informe de restauración del IDEC y del arquitecto Luis Guillermo Marcano debería tenerlo, pero no está en línea",
+      "la altura en metros: el Catálogo del Patrimonio Cultural dice «de una sola planta», que es el dato más firme, pero no da una cota",
+      "qué parte del edificio de hoy es cada una de las dos casas que Ascanio Negretti separó en 1871 y que los Mendoza volvieron a unir desde 1903",
+      "una imagen de época: no hay ninguna. Las tres fotos con licencia libre de Wikimedia Commons son de 2008 y de 2017"
+    ]
+  }
+}
