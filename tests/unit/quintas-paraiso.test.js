@@ -28,6 +28,8 @@ const NORMALIZADAS = normalizarMarcas(MARCAS, { hitos: HITOS, coords: crearCoord
 const QUINTAS = {
   'villa-julia': [4, 5, 6],
   'villa-zoila': [4, 5, 6],
+  // la obra se terminó en 1912 o 1913 y el plano de Razetti de 1911 no dibuja nada en el solar: no nace hasta 1936
+  'quinta-las-acacias': [5, 6],
 }
 
 describe('las quintas de El Paraíso sin hito', () => {
