@@ -38,6 +38,12 @@ de hoy (OpenStreetMap, nodo 326047989, ODbL) cae en el píxel (6785,2 · 9862,7)
 punto **puede errar unos 40 m**: el cuadrante se eligió porque es el único con una casa pegada al cruce, no
 porque ninguna fuente lo diga, y así se dice en la marca y en la ficha.
 
+**Dónde cae el rótulo, medido.** Punto contra triángulo de techo, con las cubiertas que genera
+`tools/cubiertas.mjs` para cada época: **en ninguna de las tres cae sobre una casa genérica**. En 1936 y 1946
+queda a **3,3 m** del techo más cercano —dentro del polígono que el plano dibuja en el cuadrante noreste, pero
+la casa que el generador saca de ese polígono es algo más chica, así que el nombre queda en su solar, ni sobre
+el techo ni en la calzada—, y en 1911, a **331 m**.
+
 **En 1911 el nombre queda sobre el campo**, y conviene decirlo antes de que lo vea quien revise las capturas:
 el generador no levanta manzanas en El Paraíso en esa época —ya constaba así en
 [`paraiso-georreferencia.json`](paraiso-georreferencia.json) para el óvalo del hipódromo, y se ve en
@@ -101,6 +107,12 @@ Dos cosas, y las dos están identificadas:
 
 1. **El cuadrante**, con la ficha del tomo 3/5 del Catálogo del Patrimonio Cultural Venezolano (municipio
    Libertador, «Lo construido»), que no se halló publicado, o con un plano de parcelas del sector.
+   **Lo que ya se descartó:** el plano de Caracas de Ricardo Razetti de enero de 1906, que está en el catálogo
+   del repo y cuya leyenda «Avenidas Castro y El Paraíso» numera 44 parcelas por el apellido de su dueño y las
+   dibuja sobre el plano, **no identifica esta casa**. Se leyeron las 44 entradas: ninguna es «Villa Julia»
+   (nombre que la casa no tuvo hasta 1914), ni «La Casa de Hierro», ni la Compañía de Tranvías de Caracas, que
+   era su dueña en 1906; son apellidos de familias y unos pocos usos (tres botillerías, una fábrica de
+   mosaicos, una planta eléctrica y una vaquera). Que no haga falta volver a mirarlo.
 2. **La altura**, con un alzado, un corte o una vista de época con licencia. Hoy no hay ninguna: ni en Wikimedia
    Commons (se comprobó, también la categoría «Joseph Danly»), ni en la Guía, ni en los blogs.
 
