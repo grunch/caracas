@@ -80,10 +80,20 @@ const cajaDe = (poligono) => poligono.reduce(([a, b, c, d], [x, y]) => [Math.min
 
 /**
  * Media banda, en px del plano (de 0,5 m), dentro de la cual una casa muerta se da por quitada por una calle de 1936.
- * No sale de la regla: el mecanismo del #423 trabaja con el **núcleo de calzada** y el sitio no sirve los anchos,
- * solo los ejes (`src/calles.js`). Es un tope **medido**, no derivado: de las 53 muertes de 1936 que ni un hito ni el
- * campo explican, la más lejana tiene su centro a 29,6 m de un eje (mediana 9,4 m; p90 21,2 m), coherente con los
- * 25 m de ancho del mecanismo más el fondo de la casa. Comprobarlas de verdad pide el núcleo, no el eje.
+ * Es un tope **medido**, no derivado: de las 53 muertes de 1936 que ni un hito ni el campo explican, la más lejana
+ * tiene su centro a 29,6 m de un eje (mediana 9,4 m; p90 21,2 m), coherente con los 25 m de ancho del núcleo de
+ * calzada más el fondo de la casa.
+ *
+ * **Dos límites de esta regla, los dos declarados.** El mecanismo del #423 trabaja con el núcleo de calzada
+ * (`tools/solar-hitos.mjs::nucleosDeCalzada` engorda por la mitad del ancho las 2.447 polilíneas con `en1936` de
+ * `fuentes/derivados/1936/tramos.json` y las une), y aquí no se tiene ninguna de las dos cosas:
+ *
+ * 1. No hay anchos: se mide contra el eje con esta banda, no contra el núcleo.
+ * 2. **Los ejes que sirve el sitio no son los de 1936**: `datos/calles.bin` lo genera `tools/geo/hoy.py` con las
+ *    calles actuales de OpenStreetMap, sin filtrar por época. Así que una casa que desaparezca mal junto a una vía
+ *    posterior puede quedar excusada, y una calle histórica que ya no exista en OSM no está representada. Lo
+ *    encontró Codex en el #441. El remedio es publicar los núcleos que ya calcula el generador; hasta que entre,
+ *    esta tercera regla vale menos que las otras dos, y las muertes de 1889, 1911 y 1946 no dependen de ella.
  */
 const BANDA_DE_CALLE_PX = 60
 
@@ -92,7 +102,10 @@ function sobreUnaCalle(ejes, [x, y]) {
   return ejes.some(({ x: ex, y: ey, dx, dy, largo }) => {
     const n = Math.hypot(dx, dy) || 1
     const [ux, uy] = [dx / n, dy / n]
-    const s = Math.max(0, Math.min(largo * 2, (x - ex) * ux + (y - ey) * uy)) // el largo viene en m; el plano, en px de 0,5 m
+    // x,y es el PUNTO MEDIO del tramo y `largo` su longitud total en m (2 × largo px de 0,5 m): la proyección va de
+    // −largo a +largo px alrededor del medio, no desde un extremo. Tomarlo por extremo corría el segmento media
+    // longitud y rechazaba casas que están sobre la calle (lo encontraron Codex y CodeRabbit en el #441).
+    const s = Math.max(-largo, Math.min(largo, (x - ex) * ux + (y - ey) * uy))
     return Math.hypot(x - (ex + ux * s), y - (ey + uy * s)) <= BANDA_DE_CALLE_PX
   })
 }
