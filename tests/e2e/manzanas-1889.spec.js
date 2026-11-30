@@ -12,8 +12,15 @@ test('1889 mantiene las casas generadas de 1843 y añade tejido con la misma pal
  test.skip(!d.paletas?.some((p,i)=>p>0&&d.vida[i]%8===2&&(!(d.vida[i]>>3)||(d.vida[i]>>3)>=4)),'El release aún no incluye la continuidad de las manzanas en 1889')
  const vivos=e=>Array.from(d.vida).flatMap((v,i)=>v%8<=e&&(!(v>>3)||e<(v>>3))?[i]:[])
  const antes=vivos(2),despues=vivos(3),indices=new Set(despues)
- // continuidad, con la R13 (specs/13): una casa de 1843 solo falta en 1889 si un hito retiró su manzana entera
- expect(await muertesSinR13En(page,d,3)).toEqual([]);expect(despues.length).toBeGreaterThan(antes.length)
+ // continuidad, con la R13 (specs/13) y los tres mecanismos del generador (tests/e2e/continuidad-r13.js)
+ expect(await muertesSinR13En(page,d,3)).toEqual([])
+ // El tejido nuevo solo se cuenta con los datos completos: en el km² de la muestra pasa lo contrario que en la
+ // ciudad entera, porque el recorte se queda con las muertes y lo que nace crece casi todo afuera. Medido en
+ // datos-2026-11-29-324c5f9: la muestra va de 1.331 casas en 1843 a 1.312 en 1889, y los datos completos, de 4.164
+ // a 4.801. El manifiesto de la muestra se reconoce porque trae `caja` (tools/muestra.mjs); el completo, no.
+ const manifiesto=await page.request.get('/datos/manifiesto.json')
+ const recortado=manifiesto.ok()&&(manifiesto.headers()['content-type']??'').includes('json')&&!!(await manifiesto.json()).caja
+ if(!recortado)expect(despues.length).toBeGreaterThan(antes.length)
  expect(despues.every(i=>d.paletas[i]>0)).toBe(true)
  expect(antes.every(i=>d.historia[i*6+2]===d.historia[i*6+3])).toBe(true)
  const continua1911=antes.some(i=>indices.has(i)&&(!(d.vida[i]>>3)||(d.vida[i]>>3)>4))
