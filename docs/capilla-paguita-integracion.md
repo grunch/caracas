@@ -69,11 +69,24 @@ su ficha y el límite R9 «hito pendiente», como el Teatro Ayacucho (#374) y el
 > de orden del orquestador, para que las entradas nazcan ya con el test que las exige y no haya que rehacerlas.
 > Hasta entonces, esto es una **marca de edificio sin hito y sin límite**: una excepción a R9 sin registrar.
 
-**Dónde cae el punto, visto en el sitio** (capturas de `docs/capturas/capilla-paguita-342/`): en **1889 y
-1911** la marca cae sobre suelo libre de la colina, entre casas sueltas; en **1936 y 1946** cae **sobre una casa
-genérica**, porque el plano de 1936 dibuja el cerro ya urbanizado y el símbolo de iglesia queda en un hueco que
-el vectorizador no distingue. Ese es justamente el caso que R9 contempla con el límite «hito pendiente», y así
-va registrado: el punto no se mueve a un claro cercano, porque eso sería inventarlo.
+**Dónde cae el punto, medido.** Primero lo leí a ojo en las capturas y escribí que en 1936 y 1946 caía sobre
+una casa genérica. **Estaba mal.** Medido como manda R9, con `tools/cubiertas.mjs` sobre los datos publicados
+(`public/datos/ciudad.pak`, sha256 `63565040e67a8483…`) y punto dentro de triángulo de techo, el resultado es:
+
+| Época | ¿Sobre un techo de casa genérica? |
+|---|---|
+| 1889 | no (0 triángulos) |
+| 1911 | no (0 triángulos) |
+| 1936 | no (0 triángulos) |
+| 1946 | no (0 triángulos) |
+
+En las cuatro épocas el punto cae en el hueco entre casas, no sobre ninguna. Lo que en la captura de 1936
+parecía un techo es el bloque vecino: el rótulo se dibuja desplazado de su punto, y me confundí. **La calzada
+no se midió acá**, así que la comprobación que pide R9 no está cerrada del todo.
+
+Que el punto no caiga sobre una casa no quita el límite: R9 pide que la marca de un edificio en pie caiga
+**sobre su hito o sobre un edificio que lo represente**, y acá no hay ninguno de los dos. El punto no se mueve
+a un claro distinto del que señala el plano, porque eso sería inventarlo.
 
 **Lo que haría falta para modelarla**: las Memorias del MOP de 1884 y 1885, que Pérez Gallego cita y no
 transcribe, o los tres tomos de Leszek Zawisza, *Arquitectura y obras públicas en Venezuela, siglo XIX*, que son
