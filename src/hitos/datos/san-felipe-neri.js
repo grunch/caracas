@@ -18,13 +18,30 @@ const SIGILLO = 'María F. Sigillo, «Basílica de Santa Teresa» (consultado el
 const L43 = 'leyenda del plano de Jesurún de 1843, letra Q «Orat. de Sn Felipe» (specs/auditoria-1843/leyenda.json)'
 const P72 = 'plano de 1772 calzado (calce de 18,7 m RMS): símbolo de iglesia, un recuadro en blanco con cruz, en el ángulo noreste de esta manzana'
 
-// El pie de la fachada del norte, en píxeles del mosaico de 1936; el eje entra en la nave, hacia el sur.
-export const MARCO = Object.freeze({ x: 8875.5, y: 7757.1, eje: [-0.1659, 0.9861] })
+// Lo leído en el plano de 1843: el medio del frente norte del cuerpo en blanco, en píxeles del mosaico de 1936.
+export const LECTURA_1843_PX = Object.freeze([8875.5, 7757.1])
+/**
+ * El corrimiento que separa el modelo de esa lectura, en metros: 9 al oeste y 2 al sur. La manzana del mapa en
+ * esa esquina (U1772-0077, del plano de 1772) está corrida respecto del plano de 1843, y sin el corrimiento la
+ * reserva se salía al este, sobre la calzada de la calle de Santa Teresa (R2 y R13 de specs/13: el hito quedaba
+ * «a caballo», con el 74 % del recinto dentro de la manzana). Con él, el cuerpo queda contra el lindero este de
+ * su manzana, que es donde el plano de 1843 lo pone, contra la calle. Los 9,2 m caben en el error del calce de
+ * ese plano (12,4 m RMS).
+ */
+export const CORRIMIENTO_M = Object.freeze({ oeste: 9, sur: 2 })
+const [UX, UY] = [-0.1659, 0.9861] // el eje: entra en la nave, hacia el sur
+const METRO = 0.5
+// El pie de la fachada del norte, ya corrido; el eje entra en la nave, hacia el sur, y b crece hacia el oeste.
+export const MARCO = Object.freeze({
+  x: LECTURA_1843_PX[0] + (CORRIMIENTO_M.sur * UX - CORRIMIENTO_M.oeste * UY) / METRO,
+  y: LECTURA_1843_PX[1] + (CORRIMIENTO_M.sur * UY + CORRIMIENTO_M.oeste * UX) / METRO,
+  eje: [UX, UY],
+})
 
 /** El cuerpo del norte del plano de 1843: lo que el modelo levanta. */
 export const CUERPO = Object.freeze({ largo: 30, ancho: 24 })
 /** Los dos cuerpos en blanco juntos, de la calle del norte al fondo: lo que el hito reserva. */
-export const SOLAR = Object.freeze({ largo: 57, ancho: 25 })
+export const SOLAR = Object.freeze({ largo: 55, ancho: 25 })
 const ALTO_M = 9
 const ALTO_TECHO_M = 4.5
 
@@ -51,6 +68,7 @@ export const sanFelipeNeri = Object.freeze({
     'El lugar sale de dos planos que coinciden en la manzana, no del contorno: el calce de 1772 tiene 18,7 m de RMS y el de 1843, 12,4 m, más que la diferencia entre las dos lecturas. El símbolo de 1772 queda unos 25 m al sur del cuerpo norte de 1843, dentro de la reserva.',
     'La letra Q de la leyenda de 1843 no se pudo leer sobre el escaneo calzado a 0,5 m por píxel: lo que se comprueba acá es que la leyenda trae el nombre y que el plano deja esos dos cuerpos en blanco en esta manzana. Que la letra caiga exactamente ahí no está verificado.',
     'La fachada va al norte, sobre la calle: por el lado por donde el cuerpo en blanco de 1843 arranca y porque la nave corre de norte a sur (Sigillo). Ninguna fuente dice dónde estaba la puerta.',
+    'El modelo está corrido 9 m al oeste y 2 al sur de lo leído en el plano de 1843, para que la reserva no se salga de su manzana sobre la calzada de la calle del este (R2 y R13 de specs/13). Son 9,2 m, dentro del error del calce de ese plano (12,4 m RMS), pero son un ajuste al mapa, no una lectura.',
     'El cuerpo del sur del plano de 1843 se reserva pero no se dibuja: no se sabe si era parte del oratorio, su patio o las casas de la congregación.',
     'En 1843 va igual que en 1772, con los techos puestos. Michelena dice que «en 1812 la estructura se vio afectada», sin decir qué le pasó ni qué seguía en pie en 1843.',
     'La fecha exacta de la demolición no está: Michelena fecha el templo nuevo entre 1870 y 1876 y EcuRed entre 1877 y 1881, así que el oratorio cae entre c. 1870 y 1877. En el mapa muere al llegar la época de 1889, que es cuando nace Santa Teresa.',
