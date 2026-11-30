@@ -53,6 +53,19 @@ Levantar un volumen de 44,5 × 34,5 m con una altura inventada, sabiendo que par
 ministerio y no de Chataing, sería dibujar lo que no se sabe. La lectura del plano queda guardada en
 [`quinta-las-acacias-georreferencia.json`](quinta-las-acacias-georreferencia.json) para el día que se pueda.
 
+## Dónde cae el rótulo: sobre el jardín, no sobre una casa ajena
+
+Comprobado en las capturas (`docs/capturas/quinta-las-acacias-377/acacias-despues-1936-arriba.webp`): el
+rótulo cae sobre el **jardín vacío**, entre los árboles que el propio plano pone ahí, y no sobre casas
+genéricas. La razón es la misma que hace interesante a esta quinta: **el generador no la levanta porque el
+plano la dibuja rayada**. Lo edificado del modelo sale del naranja con que el DCN pinta las casas; el rayado
+es la convención del edificio con nombre, y esos polígonos no entran en esa capa. La quinta falta en el modelo
+justo por ser notable.
+
+Es la mejor situación posible mientras no haya hito: el nombre no desplaza ni tapa ninguna casa que no sea
+ella, y queda donde la casa estuvo. El límite R9 lo dice con esas palabras y la ficha se lo advierte a quien
+mira el mapa.
+
 ## Cómo se identificó el polígono
 
 El plano **no escribe «Las Acacias» en ninguna parte**: lo rotula por su ocupante. La identificación es una
