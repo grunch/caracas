@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { temploMasonico, MARCO, CUERPO, JARDIN_M, ALTO_M, ALTO_CUPULA_M, PLANTA, RESERVA } from '../../src/hitos/datos/templo-masonico.js'
+import { temploMasonico, MARCO, CUERPO, JARDIN_M, ALTO_M, PISOS, ALTO_COLUMNAS_M, PLANTA, RESERVA } from '../../src/hitos/datos/templo-masonico.js'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
@@ -52,12 +52,25 @@ describe('el Gran Templo Masónico está en el mapa desde 1889 (#336)', () => {
     for (const epoca of [3, 4, 5, 6]) expect(alturasEn('templo-masonico', epoca).length, `época ${epoca}`).toBeGreaterThan(0)
   })
 
-  test('la cúpula del Oriente llega a los 16 m que publica la Gran Logia, y nada sube mucho más', () => {
-    const altos = alturasEn('templo-masonico', 5)
-    const cima = Math.max(...altos)
-    expect(cima).toBeGreaterThanOrEqual(ALTO_CUPULA_M - 0.5)
-    // la perilla de la linterna sube un poco más que la cúpula; nada llega al doble del cuerpo
-    expect(cima).toBeLessThan(2 * ALTO_M)
+  test('el cuerpo llega a los 13,5 m publicados y nada sube por encima: la cúpula no se dibuja', () => {
+    const cima = Math.max(...alturasEn('templo-masonico', 5))
+    expect(cima).toBeGreaterThanOrEqual(ALTO_COLUMNAS_M)
+    // la cornisa de la azotea remata el bloque: nada se levanta un metro por encima de los 13,5 m
+    expect(cima).toBeLessThanOrEqual(ALTO_M + 1)
+  })
+
+  test('son dos pisos: la descripción de época dice «Tiene dos pisos»', () => {
+    expect(PISOS).toBe(2)
+    const palacio = temploMasonico.partes.find((p) => p.tipo === 'palacio')
+    expect(palacio.pisos).toBe(2)
+    expect(palacio.pisos * palacio.altoPiso).toBeCloseTo(ALTO_M, 5)
+  })
+
+  test('la portada no lleva frontón: las columnas sostienen una cornisa clásica', () => {
+    const portico = temploMasonico.partes.find((p) => p.tipo === 'portico')
+    expect(portico.conFronton).toBe(false)
+    expect(portico.columnas).toBe(4)
+    expect(portico.alto).toBe(ALTO_COLUMNAS_M)
   })
 })
 
