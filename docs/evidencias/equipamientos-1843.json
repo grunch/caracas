@@ -1131,7 +1131,7 @@
       "grupo": "1936",
       "nombre": "Liceo Andrés Bello",
       "lectura": "segura",
-      "funcion": "liceo (institución; la sede que muestra el plano no está fechada)",
+      "funcion": "liceo (la sede alquilada que el plano de 1936 dibuja, no el edificio de 1945 de la avenida México)",
       "fechas": {
         "proyecto": null,
         "obra": null,
@@ -1144,7 +1144,7 @@
           10340,
           7870
         ],
-        "nota": "edificio rayado de unos 60 × 75 m con patio central, con el rótulo «LICEO ANDRÉS BELLO» dentro, y un jardín con árboles al oeste; en 1946 la copia a 4 m por píxel no deja leer el solar. La marca (10310, 7860) cae dentro del edificio: no hace falta corregirla",
+        "nota": "conjunto rayado en U alrededor de un patio con árboles, con el rótulo dentro y el Parque Carabobo al oeste; envolvente releída de unos 103 × 63 m (antes se dio «60 × 75 m»); en 1946 la copia a 4 m por píxel no deja leer el solar",
         "certeza": "alta",
         "fuentes": [
           "plano1936"
@@ -1158,7 +1158,8 @@
       },
       "marca": "liceo-andres-bello",
       "issue": 267,
-      "correccion": null
+      "correccion": null,
+      "nota_cierre": "El rótulo de 1936 no es el edificio famoso: el de la avenida México se inauguró en 1945 y cae 516 m al este del rótulo (comprobado con tools/geo/geo1936.py). La cuadra de San Lázaro a Puente Victoria, que Gómez (CONHISREMI, 2006) da como la última sede antes de 1945, cae a 48 m. De esa sede no se halló ni foto ni descripción: sigue sin hito."
     },
     {
       "id": "viaducto-union",
