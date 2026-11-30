@@ -4,6 +4,7 @@ import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
+import { normalizarMarcas } from '../../src/marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { crearCoords } from '../../src/coords.js'
 
@@ -126,7 +127,8 @@ describe('la huella sale del contorno del plano de 1936', () => {
 })
 
 describe('la marca y la ficha del templo', () => {
-  const marca = () => MARCAS.find((m) => m.id === 'templo-masonico')
+  const marca = () => normalizarMarcas(MARCAS, { hitos: HITOS, coords }).find((m) => m.id === 'templo-masonico')
+  const fila = () => MARCAS.find((m) => m.id === 'templo-masonico')
 
   test('la marca cuelga del hito y nace con él, en 1889', () => {
     expect(marca()).toBeTruthy()
@@ -135,8 +137,8 @@ describe('la marca y la ficha del templo', () => {
   })
 
   test('la marca cita el plano de 1889 y el de 1936', () => {
-    expect(marca().fuente).toContain('1889')
-    expect(marca().fuente).toContain('1936')
+    expect(fila().fuente).toContain('1889')
+    expect(fila().fuente).toContain('1936')
   })
 
   test('la ficha no usa Markdown ni jerga del repo: el panel la pinta con textContent', () => {
