@@ -71,6 +71,20 @@ describe('la ficha cuenta lo que dibuja cada plano y lo que no se dibuja', () =>
     expect(texto(4)).toMatch(/no se levanta nada/)
   })
 
+  // el Catálogo del Patrimonio Cultural es la fuente oficial de la descripción: supera a IAM Venezuela, que hasta
+  // ahora era la única, y es la que prueba que ni el catálogo oficial publica medidas del monumento
+  test('1911 cita la descripción oficial del Catálogo del Patrimonio Cultural', () => {
+    expect(texto(4)).toMatch(/Catálogo del Patrimonio Cultural Venezolano/)
+    expect(texto(4)).toMatch(/tres figuras humanas de cuerpo entero, de pie y en movimiento/)
+    expect(texto(4)).toMatch(/pedestal de mármol en forma de pilastra/)
+    expect(texto(4)).toMatch(/relieves en bronce que representan la batalla/)
+    // el catálogo no publica medidas, pero IAM Venezuela sí da 10 m: el texto no puede decir que «ninguna
+    // fuente» las publica, porque sus propias dudas citan esas. Distingue sin corroborar de sin publicar.
+    expect(texto(4)).toMatch(/no publica ninguna/)
+    expect(texto(4)).toMatch(/no los corrobora nadie/)
+    expect(texto(4)).not.toMatch(/ninguna fuente[^.]*publica las medidas/)
+  })
+
   test('1936 y 1946 dicen qué dibuja cada plano y que el mapa no levanta nada propio', () => {
     expect(texto(5)).toMatch(/sin rótulo/)
     expect(texto(5)).toMatch(/árboles/)
@@ -84,5 +98,11 @@ describe('la ficha cuenta lo que dibuja cada plano y lo que no se dibuja', () =>
     expect(ficha.dudas).toMatch(/10\.410 m²/)
     expect(ficha.dudas).toMatch(/Capuchinos/)
     expect(ficha.hoy).toMatch(/Madariaga/)
+  })
+
+  test('las dudas dicen que ni el catálogo oficial da medidas, y registran las dos versiones de Salias', () => {
+    expect(ficha.dudas).toMatch(/lo describe pieza por pieza pero no publica ninguna/)
+    expect(ficha.dudas).toMatch(/«Vicente Salías».*«Francisco Salias»/)
+    expect(ficha.dudas).toMatch(/Nadie fecha ni explica cuándo pasó a llamarse Madariaga/)
   })
 })

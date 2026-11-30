@@ -96,4 +96,118 @@ inferencia nuestra.
 - **Referencias visuales**: no se identificó ninguna foto ni grabado de época con autor y licencia.
 - **El nombre**: cuándo y por qué pasó a Madariaga.
 - **La Plaza de la República** (1903 según IAM Venezuela), a 150 m al oeste, tampoco está en el mapa y el plano de
-  1936 sí la rotula: queda como candidata para otro issue.
+  1936 sí la rotula: queda como candidata para otro issue. **Resuelto**: es el issue #396, y entra al mapa con hito
+  de suelo, marca y ficha ([`plaza-republica-paraiso-integracion.md`](plaza-republica-paraiso-integracion.md)).
+
+## Segunda pasada de investigación (30-11-2026)
+
+Se volvió a buscar, con la pregunta puesta en lo que faltaba: una medida del monumento, una vista con licencia y
+una fuente del trazado. **Lo que cambia: aparece una ficha oficial que nadie había traído, y tres fotos con
+licencia libre comprobable (modernas, no de época). Lo que no cambia: sigue sin haber ninguna medida publicada
+fuera de IAM Venezuela, y sigue sin haber ninguna fuente del trazado.**
+
+### Fuente nueva y oficial: el Catálogo del Patrimonio Cultural
+
+Instituto del Patrimonio Cultural, *Catálogo del Patrimonio Cultural Venezolano 2004-2007. Distrito Capital,
+Municipio Libertador, La Creación Individual*, entrada «Colección de la plaza Madariaga», p. 197
+([PDF](https://albaciudad.org/wp-content/uploads/2017/01/Libertador-CreacionIndividual.pdf);
+[índice del catálogo](https://albaciudad.org/catalogo-del-patrimonio-cultural-venezolano/)). Dirección:
+«Avenida José Antonio Páez, plaza Madariaga, parroquia El Paraíso».
+
+> «La colección se complementa con la obra **19 de abril de 1810. Movimiento de Vicente Salías y José Cortés de
+> Madariaga**, es la pieza central de la plaza, que da el nombre a la misma. Es obra del escultor Emilio
+> Gariboldi y data de 1910. Fue erigida bajo la administración del general Juan Vicente Gómez y decretado por el
+> general I. A. Colmenares Pacheco, gobernador del Distrito Federal. Está conformada por tres figuras humanas de
+> cuerpo entero, de pie y en movimiento. La figura central levanta con su mano izquierda una corona de laurel. El
+> conjunto descansa sobre un pedestal de mármol en forma de pilastra, con relieves tallados que representan
+> figuras aladas con banderas y el escudo de Venezuela. En la parte inferior se observan unos relieves en bronce
+> que representan la batalla y terminan en una forma escalonada. Las esculturas se encuentran en mal estado de
+> conservación.»
+
+La misma ficha registra en la plaza otras dos piezas: un **Arcángel** de bronce con trompeta sobre pedestal de
+concreto, y un **Narciso** de mármol blanco recostado sobre una piedra. Ninguna de las tres entra al mapa.
+
+**La ficha oficial no da ninguna medida.** Tampoco la plaza tiene ficha en el volumen «Lo Construido» del mismo
+catálogo (revisado: trae 55 fichas de plazas de Caracas y ninguna de El Paraíso). O sea: **el catálogo oficial del
+patrimonio, que es la autoridad en la materia, no publica ni la altura del monumento ni la superficie de la
+plaza**. Los «10 metros de altura y un metro de ancho» y los «10.410 m²» de IAM Venezuela siguen siendo el único
+dato numérico que existe, sin corroborar y sin contradecir.
+
+### Contradicción nueva: ¿Vicente o Francisco Salias?
+
+El Catálogo del IPC e IAM Venezuela dicen **Vicente Salías**; la Fundación Arquitectura y Ciudad, en sus entradas
+de [2016](https://fundaayc.com/2016/09/10/1911-plaza-19-de-abril-de-1810-el-paraiso/) y
+[2021](https://fundaayc.com/2021/04/25/sabia-usted-64/), dice **Francisco Salias**. Dos fuentes contra dos; no se
+resuelve aquí.
+
+### Imágenes
+
+**De época, con licencia comprobable: ninguna.** Se buscó en Wikimedia Commons (MediaSearch «Madariaga Caracas»,
+«El Paraíso Caracas», «Gariboldi», y las categorías de estatuas de Caracas), en Wikipedia y Wikidata, en IAM
+Venezuela, en la Fundación Arquitectura y Ciudad, en guiaccs y en Archive.org. Lo de época que circula (una postal
+de 1910 del Ángel, vistas de los años sesenta) está acreditado a la «Colección Fundación Arquitectura y Ciudad»,
+sin licencia libre; y la foto de la entrada de 2016 de esa fundación va sin pie, sin autor y sin archivo.
+
+**Modernas, con licencia libre comprobable: tres.** No prueban cómo era el monumento en 1911, pero sí cómo es la
+pieza que se conserva, y la descripción del IPC coincide con lo que muestran.
+
+| Archivo | Autor | Fecha | Licencia | Qué muestra |
+|---|---|---|---|---|
+| [File:Monumento de la plaza Madariaga.jpg](https://commons.wikimedia.org/wiki/File:Monumento_de_la_plaza_Madariaga.jpg) | Muago (obra propia) | 13-4-2022 | CC0 1.0 | El monumento de Gariboldi de frente, entero, con la inscripción del pedestal legible |
+| [File:Plaza Madariaga.JPG](https://commons.wikimedia.org/wiki/File:Plaza_Madariaga.JPG) | Guillermo Ramos Flamerich | 17-11-2007 | GFDL 1.2+, CC BY-SA 3.0 y CC BY 2.5, a elección | Las tres figuras de bronce y el relieve lateral del pedestal |
+| [File:Estatua en la plaza Madariaga.jpg](https://commons.wikimedia.org/wiki/File:Estatua_en_la_plaza_Madariaga.jpg) | Muago (obra propia) | 13-4-2022 | CC0 1.0 | **No es el monumento de Gariboldi**: es el Ángel dorado, otra pieza de la misma plaza |
+
+La inscripción del pedestal, leída en la foto CC0: «ERIGIDO / BAJO LA ADMINISTRACION / DEL GENERAL / JUAN VICENTE
+GOMEZ / Y / DECRETADO POR EL GENERAL / F.A. COLMENARES PACHECO / GOBERNADOR DEL DISTRITO FEDERAL». El Catálogo del
+IPC transcribe «I. A.» donde la foto dice «F.A.».
+
+### El trazado sigue sin fuente
+
+No se halló ninguna fuente que describa o dibuje las caminerías y los canteros de la plaza, ni ninguna
+remodelación documentada entre 1911 y 1946. IAM Venezuela dice que la plaza «había permanecido desde entonces, en
+la misma ubicación y en buen estado», su evidencia fotográfica más antigua es de los años cincuenta y sesenta, y
+sus intervenciones documentadas son de 2010 en adelante. Las Memorias del Ministerio de Obras Públicas de
+1910-1915 **no se hallaron digitalizadas**, y la obra la decretó la Gobernación del Distrito Federal, no el MOP,
+así que no está dicho que aparezcan ahí. Siguen siendo la vía más prometedora y están sin revisar.
+
+> **Corrección (30-11-2026).** Una versión anterior de este dossier decía que «el MOP se fundó en 1911» y lo
+> usaba para descartar sus Memorias. **Es falso**: el Ministerio de Obras Públicas se creó en **1874**. Lo
+> señaló CodeRabbit al revisar el PR #458 y lo comprobé en la fuente que citó, Alfredo Cilento Sarli, «El
+> Ministerio de Obras Públicas en la construcción de la infraestructura para el desarrollo (1874-1976)»,
+> trabajo de incorporación a la Academia Nacional de la Ingeniería y el Hábitat (Caracas, marzo de 2015):
+> «El Ministerio de Obras Públicas (MOP), creado en 1874, fue institución clave en la construcción de la
+> infraestructura…» (<https://acading.org.ve/wp-content/uploads/2023/02/TI_ALFREDO_CILENTO.pdf>). El propio
+> texto recuerda que en 1974 el MOP publicó el libro de Eduardo Arcila Farías *Centenario del Ministerio de
+> Obras Públicas*, que confirma la cuenta. El dato venía de una investigación con agente y lo di por bueno sin
+> cotejarlo: **el descarte de las Memorias ya no se apoya en esa fecha**, y queda solo que no se hallaron
+> digitalizadas.
+
+**Conclusión sobre el suelo de la plaza:** que los planos de 1911, 1936 y 1946 la dibujen distinta no tiene
+explicación documental, y no la va a tener con las fuentes disponibles.
+
+### La decisión, tomada el 30-11-2026
+
+El responsable la registró en el [#395](https://github.com/grunch/caracas/issues/395): **el suelo de la plaza no
+se dibuja, y el monumento de Gariboldi tampoco se levanta.** La plaza queda como marca y ficha.
+
+**Por qué.** Dibujar el trazado con lo que hay sería elegir entre tres planos que discrepan y presentar esa
+elección como el suelo de la plaza. El mapa puede dejar sin dibujar lo que no sabe; lo que no puede es afirmar
+una forma sin fuente. Una plaza con un trazado inventado es peor que una marcada y sin trazado: la segunda se
+corrige el día que aparezca el documento, la primera queda como un dato falso que nadie vuelve a cuestionar. Lo
+mismo con el monumento: el Catálogo del Patrimonio Cultural lo describe pieza por pieza, pero **no publica
+ninguna medida**, y no hay vista de época con licencia comprobable.
+
+**Qué la cambiaría**, y entonces el suelo y el monumento son un PR corto:
+
+1. Un levantamiento o un plano de parcelas del sector.
+2. Una foto aérea anterior a 1946.
+3. Las actas de la Gobernación del Distrito Federal que decretaron la obra.
+
+### Confusiones comprobadas y descartadas
+
+- **La Plaza Washington no es esta plaza.** Es otra plaza triangular de El Paraíso, también sobre la avenida Páez
+  ([guiaccs, ficha 110](https://guiaccs.com/?p=1809)). Lo que circula sobre 1921, sobre Tomás Sanabria y sobre la
+  India integrada en los años cincuenta es de Plaza Washington.
+- **El obelisco «19 de abril de 1810» de 2010 está en la Plaza El Venezolano**, no aquí.
+- **La India de El Paraíso** es un monumento aparte, en su redoma.
+- **El Ángel dorado de la plaza no es el monumento de Gariboldi**, aunque esté en el mismo lugar.
