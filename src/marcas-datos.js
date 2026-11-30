@@ -153,7 +153,11 @@ export const MARCAS = Object.freeze([
   { id: 'teatro-principal', nombre: 'Teatro Principal', x: 8858, y: 6686, nace: 5, nivel: 3, alto: 12,
     fuente: 'Fundación Arquitectura y Ciudad: inaugurado el 18-4-1931, proyecto de Gustavo Wallis de 1928 (https://fundaayc.com/2013/10/07/1931-inauguracion-del-teatro-principal/), «en el ángulo noroeste de la esquina» Principal (https://fundaayc.com/2020/12/13/sabia-usted-56/); plano DCN de 1936: el solar de ese ángulo, con la esquina redondeada, sin rótulo',
     dudas: 'El plano de 1936 no lo rotula: el lugar sale de la fuente escrita y de la esquina redondeada del solar. El edificio no se dibuja: ninguna fuente da su número de pisos.' },
-  { id: 'escuela-musica', nombre: 'Escuela de Música', x: 9040, y: 6480, nace: 5, nivel: 3, alto: 8, fuente: `${P36} («Escuela de Música»)` },
+  // #267: el edificio que el plano de 1936 rotula es la sede de la Academia Nacional de Bellas Artes desde 1887,
+  // con la fachada que le hizo Chataing en 1904. La marca toma el lugar del hito: el centro del recuadro rayado.
+  { id: 'escuela-musica', hito: 'escuela-musica', nombre: 'Escuela de Música', nace: 5, nivel: 3, alto: 9,
+    fuente: `${P36} («Escuela de Música»); sede desde 1887 (decreto del 4-8-1887 y La Opinión Nacional del 3-10-1887, citados por José María Salvador González): https://ia600106.us.archive.org/14/items/la-ensenanza-artistica-en-venezuela-bajo/La_ensenanza_artistica_en_Venezuela_bajo.pdf; fachada y Sala de Actos de Alejandro Chataing, 1903-1904, en los oficios de la propia Academia transcritos por J. R. Maldonado (2018): https://dialnet.unirioja.es/descarga/articulo/6972603.pdf; dos plantas más sótano y tres secciones de fachada con frontón: Catálogo del Patrimonio Cultural Venezolano del IPC, citado en https://portaldelahistoriadecaracas.blogspot.com/2010/06/academia-de-musica-jose-angel-lamas.html, y https://guiaccs.com/obras/escuela-superior-de-musica-jose-angel-lamas/`,
+    dudas: 'El nombre antes caía al norte del edificio que el propio plano dibuja; ahora va encima de él. Ninguna altura en metros está publicada: las dos plantas salen del catálogo del patrimonio y de la prensa de 1887, y el alto de cada planta es una proporción, no una medida. La fachada que se ve hoy no está donde estaba: se volvió a levantar más de tres metros hacia adentro cuando se abrió la avenida Urdaneta, en 1951 y 1952.' },
 
   // --- San Jacinto y el sur del centro ---
   // sobre la nave de la iglesia y, desde 1889, sobre el solar y el cuerpo central del mercado (los tres hitos, uno por etapa)
