@@ -24,6 +24,8 @@ import { sanPablo } from './datos/san-pablo.js'
 import { conventoSanFrancisco } from './datos/convento-san-francisco.js'
 import { palacioMunicipal } from './datos/palacio-municipal.js'
 import { sanMauricio } from './datos/santa-capilla.js'
+import { sanFelipeNeri } from './datos/san-felipe-neri.js'
+import { temploMasonico } from './datos/templo-masonico.js'
 import { sanJacintoYMercado } from './datos/san-jacinto.js'
 import { casaNatal } from './datos/casa-natal.js'
 import { sanCarlos } from './datos/san-carlos.js'
@@ -42,6 +44,7 @@ import { hotelAvila } from './datos/hotel-avila.js'
 import { institutoAnatomico } from './datos/instituto-anatomico.js'
 import { mercadoSanPablo } from './datos/mercado-san-pablo.js'
 import { cuadraBolivar } from './datos/cuadra-bolivar.js'
+import { escuelaMusica } from './datos/escuela-musica.js'
 
 // Triángulos de las crujías de planta baja: conservan los huecos reales y el
 // retiro comercial de 2,6 m que deja las galerías abiertas al peatón.
@@ -55,7 +58,7 @@ const bloquesSilencio = silencio.filter(h => h.id.startsWith('silencio-bloque-')
   }),
 }))
 
-export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios, quintaAnauco, hipodromo, ...parques, ...plazasParaiso, hotelMajestic, hotelAvila, institutoAnatomico, mercadoSanPablo, cuadraBolivar]
+export const hitosConPlanta = () => [catedral, ...iglesias, ...civiles, panteon, plazaBolivar, ...bloquesSilencio, nuevoCirco, metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios,cementerioSur, ...templosParroquiales, candelaria, laMerced, sanPablo, conventoSanFrancisco, palacioMunicipal, sanMauricio, ...sanJacintoYMercado, casaNatal, sanCarlos, ...esquinaDeCarmelitas, teatroNacional, ...civiles1935, ...calvario, ...museos, maternidadConcepcionPalacios, quintaAnauco, hipodromo, ...parques, hotelMajestic, hotelAvila, institutoAnatomico, mercadoSanPablo, cuadraBolivar, sanFelipeNeri, escuelaMusica, temploMasonico, ...plazasParaiso]
   .flatMap(h=>{
    const comun={id:h.id,nace:h.nace,muere:h.muere,suprime:h.suprime??[],transitable:h.transitable,patio:h.patio}
    const fijas=h.planta?.length?[{...comun,planta:h.planta}]:[]

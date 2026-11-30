@@ -42,10 +42,19 @@ jobs:
   # Los E2E dibujan por software (SwiftShader) y son lo lento del CI: van en tandas paralelas, por archivo.
   # Cinco tandas: con tres o cuatro, cada puente o hito nuevo dejaba alguna al filo del tope y el job se cancelaba
   # sin que fallara ningún test.
+  #
+  # El tope sube de 35 a 50 minutos, medido el 30-11-2026: la tanda 3 hizo 33 min 27 s de trabajo real para sus 39
+  # tests y la cancelaron a los 35 min 7 s con el último corriendo, sin que fallara ninguno. Tres cancelaciones en
+  # cuatro intentos ese día, con cuatro specs nuevos recién entrados. La misma tanda tarda 15-18 min en un runner
+  # rápido, así que lo que se desborda es la varianza del runner, no el contenido.
+  #
+  # Se sube el tope en vez de pasar a seis o siete tandas a propósito: más tandas son más jobs por PR, y con diez PRs
+  # abiertos a la vez la cola de corridas ya era el cuello de botella del repo (13 encoladas). Si algún día la tanda
+  # más lenta vuelve a acercarse a este tope haciendo trabajo de verdad, entonces sí toca repartir en más tandas.
   e2e:
     name: E2E (Playwright, tanda ${{ matrix.tanda }} de 5)
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

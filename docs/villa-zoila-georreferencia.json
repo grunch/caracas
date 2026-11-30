@@ -1,0 +1,65 @@
+{
+  "fuente": "Mosaico base del plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif, 0,5 m por píxel), plano de Razetti de 1911 calzado sobre él (fuentes/derivados/1911/calzado.tif, 6,71 m RMS, 12,04 m p90, sin anclas en este sector) y plano DCN de 1946 (fuentes/derivados/1946/plano.jpg, 4 m por píxel en la copia consultada). Las referencias de hoy, de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL 1.0) y de Wikidata, llevadas al píxel con tools/geo/geo1936.py y los puntos de control de tools/geo/gcp/1936-wgs84.json",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "certeza": "la identificación del conjunto rayado de 1936 es una inferencia razonada, no un dato: el plano lo rotula por su ocupante. Los vértices se leyeron a ojo sobre una ampliación a 4 aumentos con rejilla de 50 px, con ±3 m. No es mensura.",
+  "direccion": {
+    "texto": "Avenida José Antonio Páez, hacia Puente Hierro, parroquia El Paraíso, Municipio Libertador",
+    "fuentes": [
+      "Instituto del Patrimonio Cultural, Catálogo del Patrimonio Cultural Venezolano 2004-2007, municipio Libertador, «Lo construido», pp. 126-127: «Avenida José Antonio Páez, parroquia El Paraíso»",
+      "Guía de arquitectura y paisaje de Caracas, ficha 97: «F8 Avenida José Antonio Páez, El Paraíso, Municipio Libertador»",
+      "IAM Venezuela y la Guardia Nacional: «Final de la Av. Páez, vía Puente Hierro»"
+    ],
+    "nombres_de_la_avenida": "según la Fundación Arquitectura y Ciudad, «avenida Castro», luego «avenida de El Paraíso» y hoy José Antonio Páez «en el sector próximo a Puente Hierro». La gaceta de 1921 que cita la Guardia Nacional la sitúa «en la avenida de El Paraíso»"
+  },
+  "referencias_de_hoy": {
+    "wikidata": { "id": "Q6162445", "wgs84": [10.490083, -66.915722], "px": [8737.1, 10359.3], "aviso": "el ítem solo tiene país, ubicación administrativa y coordenada, sin referencia: no es una fuente verificada" },
+    "osm_recinto": { "id": "way/221416322", "nombre": "Villa Zoila", "etiqueta": "leisure=park", "bbox_wgs84": [10.4886826, -66.9172527, 10.4914608, -66.9141158], "nota": "unos 309 m norte-sur por 343 m este-oeste; del orden de 10 ha, coherente con las «siete hectáreas» que la Guardia Nacional cita para 1977" },
+    "osm_museo": { "id": "node/4262432790", "nombre": "Museo Histórico de la Guardia Nacional", "wgs84": [10.4907694, -66.916061], "px": [8662.6, 10207.6], "nota": "el nodo del museo cae 165 px (unos 82 m) al nornoroeste del punto de Wikidata; los dos son referencias de hoy y ninguno tiene fuente" },
+    "osm_edificio": "OpenStreetMap no tiene polígono de edificio para la casa dentro del recinto"
+  },
+  "marca_px": [8700, 10370],
+  "marca_nota": "dentro del bloque principal del conjunto rayado que el plano de 1936 rotula «ESCUELA DE INVESTIGACION», fuera de toda calzada y a unos 38 m al oeste del punto de Wikidata",
+  "planos": {
+    "1772": "fuera del dibujo",
+    "1843": "fuera del dibujo",
+    "1889": "el plano de Mestre no llega hasta aquí",
+    "1911": {
+      "rotulo": "ninguno",
+      "dibujo": "nada reconocible: el plano de Razetti solo pone la trama de las laderas y un camino. Hay un contorno negro suelto al norte, hacia (8750–8830, 10200–10215), sin rótulo. Ventana leída: x 8450–9150 · y 10200–10750",
+      "huella": null,
+      "lectura": "la casa existía desde 1900-1903, así que la ausencia no es un argumento sobre su existencia: es que el plano de Razetti se vuelve esquemático lejos del centro y aquí su calce no tiene anclas"
+    },
+    "1936": {
+      "rotulo": "«ESCUELA DE INVESTIGACION», al este del conjunto; «BELLA VISTA» rotula lo vecino al noreste",
+      "dibujo": "un conjunto de polígonos rayados: un bloque principal con un patio interior y, hacia el sureste y el sur, dos cuerpos rayados más y edificaciones menores. Al norte del bloque, un recinto no rayado de contornos curvos y lobulados, que encaja con el jardín que el Catálogo describe («el amplio jardín que la precede, definido por una avenida central alborada que comunica la casa con la calle»). Ventana leída: x 8600–8850 · y 10300–10540, a 4 aumentos con rejilla de 50 px",
+      "bloque_principal_bbox_px": [8661, 10337, 8760, 10425],
+      "bloque_principal_lados_m": [49.5, 44.0],
+      "patio_interior_bbox_px": [8680, 10387, 8707, 10412],
+      "jardin_al_norte_bbox_px": [8595, 10255, 8730, 10320],
+      "extraccion_automatica": "se intentó aislar el bloque por componente conexa (OpenCV, umbral 170 y cierre de 11 px) y no sirve: el rayado, las letras del rótulo y los cuerpos vecinos se tocan y salen como una sola mancha. Por eso el contorno queda como lectura a ojo con ±3 m, y no se publican vértices",
+      "nota_del_rotulo": "la hoja se fotografió en marzo de 1936 y se restituyó entre marzo y diciembre de 1936 (ficha del mapa). La Escuela de Agentes de Seguridad Pública se inauguró allí el 28 de octubre de 1936, dentro de ese periodo de restitución: el rótulo es coherente con la hoja, aunque en marzo de 1936 la casa todavía era escuela normal femenina. «BELLA VISTA» corrobora la identificación: es el otro inmueble que la gaceta de 1957 nombra junto a Villa Zoila"
+    },
+    "1946": {
+      "rotulo": "ninguno legible",
+      "dibujo": "la copia del plano de 1946 que hay en el repo va a 4 m por píxel: en este sector no se distingue el edificio",
+      "huella": null
+    }
+  },
+  "planta_publicada": {
+    "fuente": "Guía de arquitectura y paisaje de Caracas, «Villa-Zoila_planta.pdf» (https://guiaccs.com/wp-content/uploads/2017/08/Villa-Zoila_planta.pdf), rotulado «PLANTA BAJA», con barra de escala gráfica 0–5–10 y sin escala numérica",
+    "medido_por": "el proyecto, sobre la barra de escala gráfica del PDF (28,1 px/m al rasterizar a 600 ppp); no son cifras publicadas por la Guía",
+    "tolerancia_m": 1,
+    "frente_total_m": 37,
+    "fondo_total_m": 35,
+    "crujia_1_m": [29, 4.8],
+    "crujia_2_m": [23.6, 13.2],
+    "crujia_3_ancho_m": 20,
+    "otros": "la planta dibuja dos pabellones octogonales exentos en las esquinas delanteras y el muro de contención diagonal al sur, que es el «alto muro de contención» del Catálogo",
+    "alto": null,
+    "nota": "los 37 × 35 m de la planta publicada contra los 49,5 × 44 m del bloque de 1936 son la razón de no modelar: el plano dibuja la casa más lo que su uso institucional le añadió, y nada publicado permite separarlos"
+  },
+  "hoy": {
+    "estado": "en pie, restaurada entre 1986 y 1991; sede del Museo Histórico Militar de la Guardia Nacional desde la resolución EMG-DPA-DOS-922 del 17-4-1991. Monumento Histórico Nacional desde el 7-10-1985 (Gaceta Oficial 33.323)",
+    "entorno": "muy cambiado: entre 1957 y 1984 se levantaron «un considerable número de edificaciones anexas, sin ningún valor arquitectónico, las cuales invadieron en gran medida los jardines», demolidas en la restauración"
+  }
+}
