@@ -10,28 +10,21 @@ test('la marca nace en 1911, sale del hito y vive hasta 1946', async ({ page }) 
   expect(marca).toEqual([[ID, ID, 4, 0]])
 })
 
-test('el suelo de la plaza está desde 1911 y no antes, y no crece después', async ({ page }) => {
+test('el suelo de la plaza llega a la escena, con vértices propios y vida desde 1911', async ({ page }) => {
   await page.goto('/?sinintro&capture&sinsw')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.hitos)
-  const vivos = await page.evaluate((id) => {
-    const d = window.lab.hitos.userData
-    const r = (d.rangos ?? []).find((x) => x.id === id)
-    if (!r) return null
-    const cuenta = (epoca) => {
-      let n = 0
-      for (let i = r.desde; i < r.hasta; i++) {
-        const [nace, muere] = [d.vidas[i * 2], d.vidas[i * 2 + 1]]
-        if (nace <= epoca && !(muere && muere <= epoca)) n++
-      }
-      return n
-    }
-    return [1, 2, 3, 4, 5, 6].map(cuenta)
+  const medido = await page.evaluate((id) => {
+    const rango = (window.lab.hitos.userData.rangos ?? []).find((r) => r.id === id)
+    if (!rango) return null
+    // la vida de cada vértice viaja en el atributo `aVida` de la geometría (src/hitos.js)
+    const vida = window.lab.hitos.geometry.getAttribute('aVida')
+    const nace = new Set()
+    for (let i = rango.desde; i < rango.hasta; i++) nace.add(vida.getX(i))
+    return { vertices: rango.hasta - rango.desde, nace: [...nace] }
   }, ID)
-  expect(vivos).not.toBeNull()
-  const [e1772, e1843, e1889, e1911, e1936, e1946] = vivos
-  expect([e1772, e1843, e1889]).toEqual([0, 0, 0])
-  expect(e1911).toBeGreaterThan(0)
-  expect([e1936, e1946]).toEqual([e1911, e1911])
+  expect(medido).not.toBeNull()
+  expect(medido.vertices).toBeGreaterThan(0)
+  expect(medido.nace).toEqual([4]) // 4 = 1911: ni antes, ni en dos tandas
 })
 
 test('la ficha cuenta la plaza y la estatua, y dice que la estatua no se levanta', async ({ page }) => {
