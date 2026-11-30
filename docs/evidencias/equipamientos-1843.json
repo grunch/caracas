@@ -1095,11 +1095,11 @@
       "grupo": "1936",
       "nombre": "Escuela de Música",
       "lectura": "segura",
-      "funcion": "escuela de música (institución; la sede que muestra el plano no está fechada)",
+      "funcion": "escuela de música (la sede de la Academia Nacional de Bellas Artes, segunda sección)",
       "fechas": {
         "proyecto": null,
-        "obra": null,
-        "apertura": null,
+        "obra": "reconstrucción y fachada nueva de Alejandro Chataing, 1903-1904 (presupuesto del 16-3-1904 en los oficios de la Academia transcritos por Maldonado, 2018)",
+        "apertura": "la sede, desde el decreto del 4-8-1887; el edificio reconstruido, inaugurado un 27 de abril según el informe anual de 1904",
         "reforma": null
       },
       "ubicacion": {
@@ -1108,7 +1108,7 @@
           9029,
           6510
         ],
-        "nota": "edificio rayado (público) de unos 28 × 35 m en la cuadra de la Santa Capilla, pegado a su costado este, con el rótulo «ESCUELA DE MÚSICA» a su lado; en 1946 la copia a 4 m por píxel no deja leer el solar",
+        "nota": "edificio rayado (público) de unos 24 × 31 m en la cuadra de la Santa Capilla, pegado a su costado este, con el rótulo «ESCUELA DE MÚSICA» a su lado; en 1946 la copia a 4 m por píxel no deja leer el solar",
         "certeza": "alta",
         "fuentes": [
           "plano1936"
@@ -1122,7 +1122,8 @@
       },
       "marca": "escuela-musica",
       "issue": 267,
-      "correccion": "la marca (9040, 6480) cae 20 m al norte del edificio rayado: puede correrse a (9029, 6510) cuando se toque; sin fuente de la sede, no hay ficha"
+      "correccion": null,
+      "nota_cierre": "Cerrado: la sede se documentó (decreto de 1887 y obra de Chataing de 1904) y la marca es desde entonces un hito con su volumen, que toma el lugar del edificio rayado; la huella se releyó en docs/escuela-musica-georreferencia.json y mide 24 × 31 m, no 28 × 35."
     },
     {
       "id": "liceo-andres-bello",
