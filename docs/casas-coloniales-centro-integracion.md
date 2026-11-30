@@ -135,6 +135,7 @@ Hacienda» y «Correos». Es un **argumento de ausencia, no una prueba**: un cas
 | s. XIX, sin fecha | El Ministerio de Fomento ocupa la parte alta y la Imprenta Nacional la baja | [Paiva](https://carmelopaiva.com/caracascompleto.htm), y las leyendas de 1889 y 1911 | media (los planos lo confirman, la atribución a la casona no) |
 | 1877-1878 | Litografía de Henrique Neun que la retrata | [fundaayc, 15-12-2024](https://fundaayc.com/2024/12/15/sabia-usted-127/) | media-alta (pie de foto) |
 | 19-12-1934 | Decreto del «Palacio de Agricultura» sobre esa parcela, ya nacional | transcripción de la Memoria del MRI de 1935 | media-alta (sin cotejar el original) |
+| 1934 | La demolición queda «aprobada por decreto» | [fundaayc, 15-12-2024](https://fundaayc.com/2024/12/15/sabia-usted-127/) | media-alta |
 | 1935 | Empiezan las obras; la demolición de la casona es la primera fase | [fundaayc, 15-12-2024](https://fundaayc.com/2024/12/15/sabia-usted-127/) | media-alta |
 | 1938 | Se termina e inaugura el Palacio de Educación Nacional | [fundaayc, 7-10-2016](https://fundaayc.com/2016/10/07/1938-palacio-de-educacion-nacional/) | alta |
 | 10-1-1980 | Monumento Histórico Nacional (Gaceta Oficial n.º 31.900) | Catálogo del Patrimonio Cultural Venezolano, Municipio Libertador, p. 80 | alta (leído en transcripción) |
@@ -160,6 +161,11 @@ Hacienda» y «Correos». Es un **argumento de ausencia, no una prueba**: un cas
 
 Ninguna de las dos se usó ni se copió al repositorio. Las pinturas de Juan Lovera sobre el 19 de abril de
 1810 **no retratan esta casa**: son escenas del tumulto en la plaza mayor, pintadas veinticinco años después.
+
+Las tres frases de esa página se cotejaron una por una contra el texto publicado: «una de las pocas viviendas
+de dos plantas del centro en 1736», «la demolición aprobada por decreto en 1934», «El inicio de las obras que
+abarcaron de 1935 a 1938» y «la demolición de la casona colonial del Conde de San Javier». La página **no
+declara licencia** de sus imágenes: solo una sección de procedencia.
 
 ### Contradicciones que quedan abiertas
 
