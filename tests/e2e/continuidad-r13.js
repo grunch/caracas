@@ -79,18 +79,47 @@ export function texelDeCasa({ campo, canal }, huella) {
 const cajaDe = (poligono) => poligono.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity])
 
 /**
+ * Media banda, en px del plano (de 0,5 m), dentro de la cual una casa muerta se da por quitada por una calle de 1936.
+ * No sale de la regla: el mecanismo del #423 trabaja con el **núcleo de calzada** y el sitio no sirve los anchos,
+ * solo los ejes (`src/calles.js`). Es un tope **medido**, no derivado: de las 53 muertes de 1936 que ni un hito ni el
+ * campo explican, la más lejana tiene su centro a 29,6 m de un eje (mediana 9,4 m; p90 21,2 m), coherente con los
+ * 25 m de ancho del mecanismo más el fondo de la casa. Comprobarlas de verdad pide el núcleo, no el eje.
+ */
+const BANDA_DE_CALLE_PX = 60
+
+/** ¿El punto cae en la banda de algún eje de calle? `ejes` con la forma de `decodificarCalles` (largo en metros). */
+function sobreUnaCalle(ejes, [x, y]) {
+  return ejes.some(({ x: ex, y: ey, dx, dy, largo }) => {
+    const n = Math.hypot(dx, dy) || 1
+    const [ux, uy] = [dx / n, dy / n]
+    const s = Math.max(0, Math.min(largo * 2, (x - ex) * ux + (y - ey) * uy)) // el largo viene en m; el plano, en px de 0,5 m
+    return Math.hypot(x - (ex + ux * s), y - (ey + uy * s)) <= BANDA_DE_CALLE_PX
+  })
+}
+
+/**
  * Las casas que murieron sin que la R13 lo explique: [{ casa, motivo }]. `muertas` son las que estaban en pie en la
  * época anterior y no en esta ([{ casa, huella }], la huella en px del plano); `antes` y `ahora`, el campo y el canal
- * de cada época ({ campo, canal }); `recintos`, los de los hitos en pie en esta. La R13 explica una muerte si la
- * manzana en que estaba la casa (`texelDeCasa`) ya no existe en esta época (ninguno de sus texeles, ni bajo la casa)
- * y pisaba el recinto de un hito.
+ * de cada época ({ campo, canal }); `recintos`, los de los hitos en pie en esta; `ejes`, los tramos de calle de 1936
+ * (solo desde esa época: sin ellos, ese mecanismo no excusa nada).
+ *
+ * Tres cosas explican una muerte, que son los tres mecanismos que tiene el generador:
+ *
+ * 1. **El recinto de un hito cubre la casa.** Es la regla del dueño: «si es un edificio pequeño puedes agregarlo
+ *    dentro de la manzana pero si es grande hay que quitar la manzana». Un hito chico se instala adentro y las casas
+ *    le hacen sitio, así que la manzana sigue en pie. Los informes de retiro lo cuentan en `casasRetiradasPorHito`.
+ * 2. **El suelo bajo la casa dejó de ser manzana**, aunque el resto siga: ahí se retiró una franja. El propio campo
+ *    lo corrobora, y eso lo distingue de un hueco: un hueco deja el suelo como manzana y la casa desaparecida.
+ * 3. **Una calle de 1936 le pasa encima** (`ejes`, mecanismo del #423, `casasRetiradasPorCalle`). Es la más floja de
+ *    las tres, porque se mide contra el eje y no contra el núcleo de calzada: ver `BANDA_DE_CALLE_PX`.
+ *
+ * Lo que queda como falta: la casa desapareció, su suelo sigue siendo manzana, ningún hito la cubre y no hay calle
+ * encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
  */
-export function muertesSinR13({ muertas, antes, ahora, recintos }) {
+export function muertesSinR13({ muertas, antes, ahora, recintos, ejes = [] }) {
   const zonas = recintos.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
-  const pisaUnHito = (k) => {
-    const p = centroDe(antes.campo, k)
-    return zonas.some(({ poligono, caja: [x0, y0, x1, y1] }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono))
-  }
+  const enUnRecinto = (p) => zonas.some(({ poligono, caja: [x0, y0, x1, y1] }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono))
+  const pisaUnHito = (k) => enUnRecinto(centroDe(antes.campo, k))
   // la manzana se retira entera: no queda en pie ninguno de sus texeles (los campos pueden tener cajas distintas)
   const sigueEnPie = (k) => hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, centroDe(antes.campo, k)))
   const motivos = new Map() // por texel de la manzana de antes: por qué la R13 no explica sus muertes (null: sí)
@@ -105,9 +134,18 @@ export function muertesSinR13({ muertas, antes, ahora, recintos }) {
       for (const t of manzana) motivos.set(t, motivo)
       motivos.set(k, motivo)
     }
-    // bajo la casa tampoco hay otra manzana (una nueva encima de la retirada)
-    const motivo = hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, centroDeHuella(huella))) ? 'su manzana sigue en pie' : motivos.get(k)
-    if (motivo) sin.push({ casa, motivo })
+    const motivo = motivos.get(k)
+    if (motivo === 'no estaba en una manzana') { sin.push({ casa, motivo }); continue }
+    // 1: el solar de un hito se la llevó. Vale el centro o cualquier vértice: medido en los datos del release
+    // 324c5f9, en 1936 hay 11 muertes de 23 que el recinto solo alcanza por un vértice (y 3 de 7 en 1911).
+    const centro = centroDeHuella(huella)
+    if (enUnRecinto(centro) || huella.some(enUnRecinto)) continue
+    if (motivo !== 'su manzana sigue en pie') { if (motivo) sin.push({ casa, motivo }); continue }
+    // de aquí abajo, la manzana sobrevive. 2: el texel de la casa dejó de ser manzana (se retiró su franja); se mira
+    // su texel y no su centro crudo, porque el centro de una casa angosta contra un chaflán cae fuera de la manzana.
+    if (!sigueEnPie(k)) continue
+    if (sobreUnaCalle(ejes, centro)) continue // 3: una calle de 1936 le pasa encima
+    sin.push({ casa, motivo })
   }
   return sin
 }
