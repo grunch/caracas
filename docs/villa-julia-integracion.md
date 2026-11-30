@@ -38,6 +38,14 @@ de hoy (OpenStreetMap, nodo 326047989, ODbL) cae en el píxel (6785,2 · 9862,7)
 punto **puede errar unos 40 m**: el cuadrante se eligió porque es el único con una casa pegada al cruce, no
 porque ninguna fuente lo diga, y así se dice en la marca y en la ficha.
 
+**En 1911 el nombre queda sobre el campo**, y conviene decirlo antes de que lo vea quien revise las capturas:
+el generador no levanta manzanas en El Paraíso en esa época —ya constaba así en
+[`paraiso-georreferencia.json`](paraiso-georreferencia.json) para el óvalo del hipódromo, y se ve en
+`docs/capturas/villa-julia-376/julia-despues-1911-arriba.png`—, de modo que en 1911 no hay nada bajo el
+rótulo. Es un hueco anterior a este cambio, no algo que introduzca: la marca de sector `el-paraiso` y la del
+hipódromo ya están ahí desde 1911 sobre el mismo vacío. El límite R9 de 1911 lo dice con esas palabras, y la
+ficha se lo advierte a quien mira el mapa.
+
 ## Fuentes
 
 | Fuente | Qué aporta | Límite |
