@@ -165,6 +165,17 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/460",
       "issue": "https://github.com/grunch/caracas/issues/381"
+    },
+    {
+      "regla": "R9",
+      "elemento": "casa-miranda",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8543, 6890] del mosaico de 1936, doce metros adentro del ángulo suroeste del cruce de Padre Sierra (manzana U1772-0054). No hay hito que la sostenga: el plano DCN de 1946, en la hoja de 1950 no dibuja parcelas en el casco. La casa se demolió en abril de 1948, después de esta época. En 1946 no se midió el punto contra los techos: la herramienta de cubiertas solo llega a 1936. En 1936 quedaba a 2,0 m del techo más cercano. Detalle en docs/casas-coloniales-centro-georreferencia.json y docs/casas-coloniales-centro-integracion.md.",
+      "motivo": "La casa existió en esta época y está documentada: Manuel Landaeta Rosales, «La antigua Calle del Comercio de Caracas» (1907, dominio público), cuenta que el padre de Miranda vivía allí cuando en 1772 el Rey mandó guardar perpetuo silencio en su pleito con los mantuanos, y Robertson (1929) recoge la compra de 1762 a los herederos de Fernando Mejías. Dejarla sin nombre sería peor que nombrarla: el rótulo queda dentro de la manzana, sin hito que lo sostenga. Se prefiere el rótulo con su incertidumbre declarada (±20 m, dicho en la marca y en la ficha) antes que inventar un volumen sin fuente; ninguna fuente da una medida en metros de la casa.",
+      "cierre": "Un plano de parcelas, un levantamiento o un catastro de la manzana U1772-0054, una medida en metros y una fotografía con procedencia y licencia establecidas. Las pistas de hemeroteca sin digitalizar son Landaeta Rosales en La Nación del 28-10-1910 y en El Tiempo del 20-7-1899. Con eso el hito se instala y el límite se retira.",
+      "fecha": "2026-11-30",
+      "pr": "https://github.com/grunch/caracas/pull/461",
+      "issue": "https://github.com/grunch/caracas/issues/379"
     }
   ]
 }
