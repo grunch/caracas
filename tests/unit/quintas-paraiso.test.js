@@ -15,11 +15,14 @@ import { describe, expect, test } from 'vitest'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
-import { vivaEn } from '../../src/marcas.js'
+import { normalizarMarcas, vivaEn } from '../../src/marcas.js'
+import { crearCoords } from '../../src/coords.js'
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const limites = (anio) => JSON.parse(readFileSync(path.join(RAIZ, `specs/reglas/limites-${anio}.json`), 'utf8'))
 const AÑO_DE_EPOCA = { 4: 1911, 5: 1936, 6: 1946 }
+const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
+const NORMALIZADAS = normalizarMarcas(MARCAS, { hitos: HITOS, coords: crearCoords(PLANO) })
 
 /** id de la marca → épocas en que vive (4 = 1911 · 5 = 1936 · 6 = 1946). */
 const QUINTAS = {
@@ -39,7 +42,8 @@ describe('las quintas de El Paraíso sin hito', () => {
       })
 
       test('vive solo en las épocas con fuente, y dice su fuente y sus dudas', () => {
-        for (let e = 1; e <= 6; e++) expect(vivaEn(marca, e), `época ${e}`).toBe(epocas.includes(e))
+        const viva = NORMALIZADAS.find((m) => m.id === id)
+        for (let e = 1; e <= 6; e++) expect(vivaEn(viva, e), `época ${e}`).toBe(epocas.includes(e))
         expect(marca.fuente).toBeTruthy()
         expect(marca.dudas, 'una marca sin hito declara por qué').toBeTruthy()
       })
@@ -52,8 +56,10 @@ describe('las quintas de El Paraíso sin hito', () => {
       })
 
       test('el texto visible no trae jerga del repo ni Markdown', () => {
-        const visible = [marca.nombre, marca.nota, ...FICHAS[id].textos.map(([, t]) => t),
-          FICHAS[id].hoy ?? ''].filter(Boolean).join('\n')
+        const deLaMarca = marca.nombres ? marca.nombres.flatMap(([, n, nota]) => [n, nota]) : [marca.nombre, marca.nota]
+        const ficha = FICHAS[id]
+        const visible = [...deLaMarca, ...ficha.textos.map(([, t]) => t), ficha.hoy, ficha.dudas]
+          .filter(Boolean).join('\n')
         expect(visible, 'el panel pinta con textContent: nada de ** ni de enlaces').not.toMatch(/\*\*|\[.+\]\(|`/)
         expect(visible, 'nada de jerga del repo').not.toMatch(/\bissue\b|\bPR\b|\bcommit\b|docs\/|specs\/|src\//i)
       })
