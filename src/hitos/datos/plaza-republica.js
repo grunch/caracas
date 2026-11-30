@@ -1,13 +1,12 @@
 /**
  * La Plaza La República de El Paraíso (issue #396; #418 era el mismo lugar). No es un edificio: es un suelo
  * propio, la terraza ajardinada que ya usan las plazas del mapa (parte `terraza`, piso `jardin`: caminos en
- * cruz y en X, vuelta del borde y redondel central). Ese dibujo genérico es el que trazan los tres planos que
- * la dibujan: el de Razetti de 1911, el DCN de 1936 y el DCN de 1946 le ponen una estrella de ocho caminos
+ * cruz y en X, vuelta del borde y redondel central). Ese dibujo genérico es el que trazan los cuatro planos que
+ * la dibujan: los de Razetti de 1906 y 1911 y los del DCN de 1936 y 1946 le ponen una estrella de ocho caminos
  * radiales desde un redondel central, y la bibliografía la describe «con caminerías en diagonal formando una
- * cruz» (docs/plaza-republica-paraiso-georreferencia.json). El plano de Razetti de enero de 1906, que el repo ya
- * tenía en el catálogo, la dibuja igual y la lista como «B1 La República», con «de Páez» en su columna de
- * monumentos: es el documento más antiguo del catálogo que la prueba, y corrobora las fechas de 1903 y 1905 que
- * solo estaban en fuentes secundarias.
+ * cruz» (docs/plaza-republica-paraiso-georreferencia.json). El de enero de 1906, que el repo ya tenía en el
+ * catálogo, la lista como «B1 La República» con «de Páez» en su columna de monumentos: es el documento más
+ * antiguo que la prueba, y corrobora las fechas de 1903 y 1905, que solo estaban en fuentes secundarias.
  *
  * La estatua ecuestre de Páez, que ocupa el redondel central desde 1905, NO se levanta: ninguna fuente publica
  * su altura ni la del pedestal, y no se halló vista de época con licencia comprobable
@@ -16,7 +15,7 @@
  *
  * El cuadro es el rectángulo mínimo del verde del plano DCN de 1936 (82,3 × 58,5 m), medido sobre el escaneo
  * base; el plano de 1946 lo repite a menos de 7 m. La acera perimetral que los dos planos dibujan alrededor no
- * se suma al cuadro: por el noreste deja menos de 3 m hasta la calle.
+ * se suma al cuadro: por el noreste la franja que queda hasta la calle mide un par de metros, leídos a ojo.
  */
 import { rectanguloPx } from './marco.js'
 
@@ -50,7 +49,7 @@ export const plazaRepublicaParaiso = Object.freeze({
     'La estatua ecuestre de Páez no se dibuja. Está en el redondel central desde el 23 de mayo de 1905, pero ninguna fuente publica su altura ni la del pedestal, y no se halló vista de época con licencia comprobable: el redondel queda vacío. Tampoco el reloj público que la plaza tenía hacia 1910 ni las bancas y jardineras.',
     'El cuadro es el rectángulo mínimo del verde del plano de 1936 (82,3 × 58,5 m), medido por segmentación del color sobre el escaneo base, no mensura catastral; el plano de 1946 repite el mismo cuadro con diferencias de hasta 7 m en las esquinas sur y este (su calce mide 2,07 m RMS).',
     'El plano de Razetti de 1911 dibuja el cuadro unos 46 m al noreste y más chico (unos 2.900 m² contra 4.815): en ese sector su calce no tiene anclas (6,71 m RMS, 12,04 m p90, 19,84 m máx.) y se desconoce cuánto es error de calce y cuánto una ampliación real. El mapa usa el cuadro de 1936 también en 1911.',
-    'La acera perimetral que los planos de 1936 y 1946 dibujan alrededor del jardín no se suma al cuadro: por el noreste deja menos de 3 m hasta la calle y sumarla metería la plaza en la calzada.',
+    'La acera perimetral que los planos de 1936 y 1946 dibujan alrededor del jardín no se suma al cuadro. Por el suroeste habría sitio (la franja hasta el bordillo mide unos 5 o 6 m), pero por el noreste son apenas un par de metros, leídos a ojo sobre el escaneo, y sumar una vuelta pareja metería la plaza en la calzada. Así que el cuadro del mapa es el del verde y la acera no se representa.',
     'La remodelación de los años cincuenta (pavimentos nuevos y un espejo de agua, según la Guía de Arquitectura de Caracas) es posterior a todas las épocas del mapa y no se representa.',
     'Las fuentes discrepan en la ciudad donde se fundió la estatua (Berlín según el Catálogo del IPC, Múnich según Correo de Lara, que cita la Memoria del Ministerio de Obras Públicas de 1905) y en el material del pedestal (mármol rojo según el IPC, pórfido y granito según el contrato citado por Correo de Lara). Nada de eso se dibuja, así que no cambia el modelo.',
     'Quién trazó la plaza no está documentado: IAM Venezuela solo conjetura que «es muy probable» que saliera de los trabajos de Alejandro Chataing.',
