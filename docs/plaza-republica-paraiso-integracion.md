@@ -23,10 +23,15 @@ duplicado de este. Las lecturas de planos, con sus vértices y áreas, están en
 O sea: la «La República, S. 12» y la «estatua de Páez en la Av. El Paraíso» de #396 son **la misma línea de la
 leyenda**, y el cuadro que la lleva es el que #418 había visto rotulado en 1936 y 1946.
 
-El dibujo de 1911 cae unos **46 m al noreste** del de 1936 y sale más chico. No son dos plazas: es el calce del
-plano de Razetti, que en este sector **no tiene anclas** (6,71 m RMS, 12,04 m p90, 19,84 m máx.). El dossier de
-la plaza vecina ya había medido el mismo corrimiento, en la misma dirección y de la misma magnitud: «el vértice
-este cae unos 110 px (55 m) al oeste del de 1911» (`plaza-19-de-abril-georreferencia.json`).
+El dibujo de 1911 cae unos **46 m al noreste** del de 1936 y sale más chico. **No son dos plazas**: el
+corrimiento es el que tiene todo ese sector en el plano de Razetti, cuyo calce ahí **no tiene anclas** (6,71 m
+RMS, 12,04 m p90, 19,84 m máx.). El dossier de la plaza vecina ya había medido lo mismo, en la misma dirección
+y de la misma magnitud: «el vértice este cae unos 110 px (55 m) al oeste del de 1911»
+(`plaza-19-de-abril-georreferencia.json`). Que sea el calce es la explicación más económica y la que sostiene la
+identidad, pero **no está demostrada**: el calce de ese plano no se puede separar de un posible corrimiento real
+del dibujo, y lo mismo vale para el tamaño, donde la diferencia (unos 2.900 m² contra 4.815) puede ser la
+distorsión local del calce, una ampliación real de la plaza entre 1911 y 1936, o las dos cosas. Por eso el mapa
+usa el cuadro de 1936, que está medido sobre el escaneo base y no depende de ningún calce.
 
 ## Qué dibuja cada plano
 

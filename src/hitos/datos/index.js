@@ -58,12 +58,13 @@ export const HITOS = Object.freeze([
   quintaAnauco, // #262: la casa de hacienda de 1797, desde 1843
   hipodromo, // #266: la pista del hipódromo de El Paraíso, por plano, desde 1911
   ...parques, // #265: el Parque Carabobo como suelo propio desde 1889
-  ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   hotelMajestic, // #103: el hotel de 1930 frente al Teatro Municipal, en 1936 y 1946
   hotelAvila, // #372: el Hotel Ávila de San Bernardino, en 1946
   institutoAnatomico, // #354: la escuela de medicina junto al Hospital Vargas, desde 1911
   mercadoSanPablo, // #364: el mercado de la actual plaza Miranda, solo en 1889
   cuadraBolivar, // #369: la casa de campo de la familia Bolívar junto al Guaire, desde 1843
+  // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
+  ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
