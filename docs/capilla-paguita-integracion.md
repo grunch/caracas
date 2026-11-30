@@ -64,6 +64,12 @@ su ficha y el límite R9 «hito pendiente» registrado en `specs/reglas/limites-
 `limites-1911.json`, `limites-1936.json` y `limites-1946.json` —una entrada por cada época en que la marca
 vive—, como el Teatro Ayacucho (#374) y el Colegio La Salle (#358).
 
+**Dónde cae el punto, visto en el sitio** (capturas de `docs/capturas/capilla-paguita-342/`): en **1889 y
+1911** la marca cae sobre suelo libre de la colina, entre casas sueltas; en **1936 y 1946** cae **sobre una casa
+genérica**, porque el plano de 1936 dibuja el cerro ya urbanizado y el símbolo de iglesia queda en un hueco que
+el vectorizador no distingue. Ese es justamente el caso que R9 contempla con el límite «hito pendiente», y así
+va registrado: el punto no se mueve a un claro cercano, porque eso sería inventarlo.
+
 **Lo que haría falta para modelarla**: las Memorias del MOP de 1884 y 1885, que Pérez Gallego cita y no
 transcribe, o los tres tomos de Leszek Zawisza, *Arquitectura y obras públicas en Venezuela, siglo XIX*, que son
 su fuente recurrente. Con una planta fechada, la capilla entraría como hito, igual que su hermana de Lourdes.
