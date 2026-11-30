@@ -272,3 +272,25 @@ sobre `main` con #412) cambia en dos hitos, en 1936 y 1946: el Teatro Municipal 
 la cuadra entera» (`U1772-0051`, `M1889-0034-A0`) a «grande, retirar» sobre la parte que es suya (`U1772-0051-R1`,
 3.441 m²; `M1889-0034-A0-R1`, 2.711 m²): 32 → 34 manzanas retiradas en 1936 y 56 → 58 en 1946. Ninguna retirada se
 pierde y las demás filas son idénticas (54 y 83 cruces). De 1772 a 1911 la tabla no cambia.
+
+## Los campos del norte del General del Sur en 1946 (#250)
+
+Con la fase de 1946 del Cementerio General del Sur ([`cementerio-sur-integracion.md`](cementerio-sur-integracion.md))
+su recinto pasa de 266.651 a 331.794 m² en esa época. **La tabla de arriba y `manzanas-hitos.json` siguen siendo las
+del release** (`datos-2026-11-28-c5b8180`): este PR no las reescribe, porque los informes de 1772 a 1936 que tiene a
+mano son los de ese release y rehacer el archivo con ellos metería datos viejos en las otras épocas. Lo que cambia,
+medido con la corrida en seco de esta rama (`tools/manzanas-modernas.mjs 1946` en los dos lados sobre el mismo
+`retiro1936`, y después `tools/hitos-manzanas-tabla.mjs` sobre cada cadena de derivados) contra `main` `324c5f97`:
+
+- **De 1772 a 1936 la tabla no cambia**, fila por fila: 254, 399, 485, 876 y 7.053 manzanas; 13, 18, 29, 47 y 73
+  cruces; 1, 1, 2, 12 y 30 retiradas.
+- **En 1946**: 10.693 → 10.690 manzanas, 87 → 91 cruces y 61 → 64 retiradas. `cementerio-sur` pasa de 5 a 8
+  manzanas retiradas: suma `M5-7396-A0` (44 m², 100 %), `M5-7401-A0` (40 m², 100 %) y `M5-7438-A0` (184 m², 100 %),
+  las tres «grande, retirar», y gana un cruce nuevo que **se conserva**, `M5-7223-A0` (38 m², 7,1 %), clase «roce».
+- **Las tres puertas de cierre de R13 siguen en cero** en las seis épocas: ninguna manzana con ocupación ≥ 50 %
+  (la mayor de las que se conservan sigue siendo el 41 % de Plaza La Concordia; la nueva está en 7,1 %), ninguna
+  manzana pisada en ≥ 10 % por un recinto de más de 1,25 veces su área, y ningún hito a caballo de dos manzanas
+  (el cementerio es `solarCompleto` y las que le toca, o son suyas enteras o solo las roza).
+
+Al regenerar y publicar los datos hay que volver a correr `node tools/hitos-manzanas-tabla.mjs` y actualizar esta
+tabla con todo dentro; hasta entonces, su sección de 1946 describe el release, no esta rama.

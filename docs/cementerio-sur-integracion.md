@@ -6,7 +6,7 @@ Issue relacionado: [#250](https://github.com/grunch/caracas/issues/250). El Gene
 
 - **1889 y 1911:** el cementerio existe desde 1876. Los mapas urbanos consultados no cubren el sitio con detalle medible. Rodríguez describe cuatro cuarteles y dos avenidas de cuatro metros, pero no da una localización precisa ni ejes para este núcleo. Se cruzan dos vías esquemáticas para sugerir la división en cuatro; el contorno, la posición y la orientación son interpretativos.
 - **1936:** el plano DCN dibuja el campo funerario al sur de la ciudad, con bordes adaptados al relieve, calles internas, arbolado y crecimiento irregular. `CONTORNO_SUR_1936` y `CALLES_SUR_1936` son una digitalización aproximada de esa hoja, no un deslinde catastral.
-- **1946:** el ejemplar de Princeton está restringido, pero el repo ya tenía otro ejemplar de la misma hoja ([Internet Archive, WCWdb_18051](https://archive.org/details/WCWdb_18051), `fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`), calzado para la época 1946. Se cotejó el 28-11-2026 ([abajo](#cotejo-con-el-plano-de-1946)): el núcleo y la trama de calles coinciden con 1936, así que se conserva ese trazado; el plano de 1946 dibuja además campos nuevos al norte que el modelo no representa.
+- **1946:** el ejemplar de Princeton está restringido, pero el repo ya tenía otro ejemplar de la misma hoja ([Internet Archive, WCWdb_18051](https://archive.org/details/WCWdb_18051), `fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn`), calzado para la época 1946. Se cotejó el 28-11-2026 ([abajo](#cotejo-con-el-plano-de-1946)): el núcleo y la trama de calles coinciden con 1936, así que se conserva ese trazado. Los campos nuevos al norte y al noreste que ese plano tiñe con cruces entran desde el 28-11-2026 como tercera fase (`CONTORNO_SUR_1946`, [abajo](#la-fase-de-1946-los-campos-del-norte)): una envolvente leída a ojo, sin sus caminos a trazos.
 - Las sepulturas, panteones genéricos y árboles no representan un inventario ni se atribuyen a familias concretas. No se modela una portada monumental sin alzado histórico demostrado.
 - El césped del recinto usa un patrón plano propio; no hereda los canteros en cruz y X de las plazas. Las vías se recortan en el contorno irregular para no prolongarlas sobre las laderas.
 
@@ -59,19 +59,114 @@ calce «dejando uno fuera» RMS 2,07 m, p90 3,53 m, máximo 5,06 m), recorte 610
   guía y sigue igual.
 
 Consecuencia: 1946 deja de ser «provisional sin fuente» y pasa a «trazado de 1936 que coincide en su núcleo con
-una lectura a ojo del plano de 1946»; la ficha y la marca lo dicen con esas palabras. No se añadió una tercera fase con los campos del norte: haría falta primero digitalizar su contorno
-y sus caminos en el estudio de Miraflores (que hoy declara `huellaDeReferencia: 1936`) y regenerar los datos,
-porque cambia la reserva de casas, árboles y suelo. Es una lectura a ojo sobre un raster reducido, no una
-medición del original.
+una lectura a ojo del plano de 1946». La tercera fase con los campos del norte se añadió después (abajo).
+
+## La fase de 1946: los campos del norte
+
+Añadida el 28-11-2026 (PR de la fase de 1946), a pedido del responsable, sin pasar por Miraflores (su estudio
+sigue declarando `huellaDeReferencia: 1936`): el contorno sale directamente del plano de 1946, que es fuente
+primaria, y la geometría reutiliza las piezas del modelo ya instalado.
+
+**Lectura.** Recortes con rejilla de 50 px del original de 1946 remuestreado a la grilla del mosaico con su calce
+(`tools/geo/mapa_1946.py`, `calibrar`; RMS 2,07 m), ventanas 6100–8100 × 11900–13100 y 6800–7900 × 11500–12050,
+con `CONTORNO_SUR_1936` superpuesto, y el mosaico de 1936 al lado para comparar. Lo que el plano de 1946 tiñe de
+cementerio (amarillo con cruces) y en 1936 era ladera sin cruces:
+
+- al norte del borde de 1936, de x ≈ 6830 a 7250, hasta y ≈ 11990 (un borde a trazos que sube de oeste a este);
+- un campo largo hacia el noreste, de x ≈ 7250 a 7800, que llega hasta y ≈ 11640 en su punta (x ≈ 7600) y
+  queda cerrado al este por la calle que baja de (7600, 11640) a (7800, 11990);
+- la franja entre esa calle y el borde de 1936 hasta y ≈ 12290, al este (x ≈ 7800–7815).
+
+`CONTORNO_SUR_1946` = el de 1936 con su borde norte reemplazado por 16 vértices nuevos (`NORTE_1946`, en metros
+desde el ancla, y al norte negativa). `CAMPOS_NORTE_1946` es solo la franja nueva: es lo único que la tercera
+parte dibuja (suelo, sepulturas y árboles tipológicos, sin ningún camino: `vias=[]`, y ninguna pieza a menos de 2 m
+del borde, también de la arista compartida con 1936); el recinto de 1936 sigue en pie en 1946 con sus calles.
+
+| Qué | Valor |
+|---|---|
+| Punta norte | (7605, 11640) px del mosaico: 430 m al norte del ancla |
+| Error de la envolvente | ±10 m (lectura a ojo de bordes a trazos; el calce aporta 2 m) |
+| Caminos a trazos del plano | **No se dibujan**: el plano no dice si estaban hechos o proyectados |
+| Campos al sureste y suroeste del contorno | Siguen fuera: ya estaban en 1936 y la envolvente de ese año no los tomó |
+| Rodríguez (2011, p. 189) | «se realizó principalmente hacia el lado sur»: no contradice al plano, no explica el norte |
+
+**Reserva.** Casas, árboles y suelo de manzana se suprimen en 1946 dentro de `CONTORNO_SUR_1946`
+(`suprimePorEpoca`, `sinArbolesPorEpoca`, `sueloPropioPorEpoca`, fase 6→0); en 1936 nada cambia. Medido en seco
+(ver [Reglas de construcción](#reglas-de-construcción)).
+
+**Piezas al borde.** Ninguna sepultura, placa ni árbol de la franja entra en los 2 m libres del borde, y el margen
+se mide desde la **huella** de cada pieza, no desde su centro: el guardia suma el radio circunscrito de la pieza
+(1,38 m la sepultura con su placa, 1,25 m la copa del árbol). Medirlo desde el centro dejaba una esquina de
+sepultura a 1,02 m de la arista que comparte con el recinto de 1936 (lo encontró CodeRabbit en el PR #403); el test
+`en la franja de 1946 ninguna pieza entra en los 2 m del borde` lo comprueba vértice a vértice.
+
+**Triángulos.** `construirHitos` con `main` en `324c5f97` (Mercado de San Pablo, Cuadra de Bolívar, Hotel Klindt
+y Museo Boliviano dentro): hasta 1946, 662.580 contra 660.915 de `main` (+1.665); todas las épocas, 1.142.168
+contra 1.140.503 (+1.665); el recinto crece de 266.651 a 331.794 m² y la franja mide 65.143 m². Los topes de
+`hitos.test.js` y `hitos-palacios.test.js` suben de 662.000 y 1.142.000 a **665.000 y 1.145.000** (lo medido más
+2.000, redondeado hacia arriba).
+
+**El shader de los suelos propios crece, y es lo que más crece.** La zona nueva es la de 41 vértices, la mayor de
+las tres, y `glslSuelosPropios` pasa de **22.233 a 32.173 caracteres** (+44,7 %) y de 9 a 10 bloques `vivoEn`. Un
+fragmento de terreno sobre el cementerio evalúa ahora las aristas de dos zonas que se pisan (la de 1936 y la de
+1946) donde antes evaluaba una. Sin GPU en el equipo de medición no se puede poner un número de milisegundos a
+eso: queda declarado como lo que es, coste por fragmento sin medir. Por lo mismo se quitaron del contorno los dos
+vértices colineales que traía (43 → 41 y 24 → 22 en la franja): no cambian ni el área ni la forma, y el shader y
+`suprimirTechos` dejan de pagarlos. El test `la franja empalma…` comprueba que no vuelvan.
 
 ## Reglas de construcción
 
 Medición de R13 de `main` (`docs/manzanas-hitos.md`, #291): el cementerio no pisa ninguna manzana edificada. Las
 que caen bajo su recinto son retazos envolventes de 1911 y 1936 (`M4-0542`, `M4-0552`, `M4-0560`, `M5-7418`,
-`M5-7518`; de 45 a 275 m², 100 % bajo el recinto) y se retiran enteros. Este cambio no toca geometría ni reservas,
-así que la tabla no cambia. R9: la marca toma ahora la posición del hito (antes tenía la misma coordenada, suelta).
-R11: ausente en 1772 y 1843 (capturas). R1 a R12 con `tools/geo/reglas_mapa.py` no se pudieron medir: la
-herramienta no existe todavía (F1 de `specs/13`).
+`M5-7518`; de 45 a 275 m², 100 % bajo el recinto) y se retiran enteros. R9: la marca toma la posición del hito
+(antes tenía la misma coordenada, suelta). R11: ausente en 1772 y 1843 (capturas). R1 a R12 con
+`tools/geo/reglas_mapa.py` no se pudieron medir: la herramienta no existe todavía (F1 de `specs/13`).
+
+**R13 medida en seco en las seis épocas** (29-11-2026, con `main` en `324c5f97`). Se corrió el paso `retiro-1946`
+(`node tools/manzanas-modernas.mjs 1946 fuentes/derivados/retiro1936 <salida>`) **en los dos lados**, con el mismo
+`retiro1936` de entrada, y después `node tools/hitos-manzanas-tabla.mjs` sobre cada cadena de derivados. Así la
+tabla de R13 sale de los informes de cada lado, no de los de un release viejo:
+
+| Época | Manzanas | Cruces hito × manzana | Manzanas retiradas |
+|---|---|---|---|
+| 1772 | 254 = 254 | 13 = 13 | 1 = 1 |
+| 1843 | 399 = 399 | 18 = 18 | 1 = 1 |
+| 1889 | 485 = 485 | 29 = 29 | 2 = 2 |
+| 1911 | 876 = 876 | 47 = 47 | 12 = 12 |
+| 1936 | 7.053 = 7.053 | 73 = 73 | 30 = 30 |
+| **1946** | 10.693 → **10.690** | 87 → **91** | 61 → **64** |
+
+De 1772 a 1936 la tabla es **idéntica**, fila por fila (R12: las otras épocas intactas). En 1946 el recinto del
+cementerio pasa de 266.651 a 331.794 m² y cruza 9 manzanas en vez de 5:
+
+| Manzana | Área | Bajo el recinto | Clase | Decisión |
+|---|---|---|---|---|
+| `M4-0542-A0`, `M4-0552-A0`, `M4-0560-A0`, `M5-7418-A0`, `M5-7518-A0` | 45 a 275 m² | 100 % | grande | retirar (ya en `main`) |
+| `M5-7396-A0` | 44,3 m² | 100 % | grande | **retirar** (nueva) |
+| `M5-7401-A0` | 39,9 m² | 100 % | grande | **retirar** (nueva) |
+| `M5-7438-A0` | 183,9 m² | 100 % | grande | **retirar** (nueva) |
+| `M5-7223-A0` | 38,0 m² | 7,1 % | roce | **conservar** (nueva; por debajo del `ROCE` de 10 % de R13) |
+
+Las ocho que retira son retazos envolventes de 1911 y 1936, no manzanas edificadas, y se retiran **enteras**
+(«ocupa la mayor parte»), como pide la regla del responsable para un hito grande. La novena solo la roza.
+
+Y **ninguna casa queda dentro de los campos del norte en 1946**: medido sobre la `ciudad.json` de cada lado,
+aplicándole `zonasDeSupresion(HITOS)` y el predicado de cada zona como hace el visor, `main` deja **3** casas
+genéricas vivas en 1946 dentro de la franja (y 3 en todo el recinto de 1946) y esta rama deja **0**. En 1936 las
+tres siguen en pie en los dos lados: esa ladera no es cementerio en 1936.
+
+| Qué | `main` | Esta rama |
+|---|---|---|
+| Manzanas de 1946 retiradas por el cementerio | 5 | 8 |
+| Manzanas de 1946 | 10.693 | 10.690 |
+| Casas retiradas por hitos | 233 | 236 |
+| Casas retiradas por las calles de 1936 | 71 | 71 |
+| Casas vivas en 1946 dentro de la franja (con la reserva) | 3 | **0** |
+| Casas vivas en 1936 dentro de esa misma área | 3 | 3 |
+
+**Hay que regenerar los datos** desde `retiro-1946` (`npm run datos` lo detecta por el código de
+`src/hitos/datos/cementerio-sur.js`) y publicar el release; los pasos anteriores no cambian. No se regeneró ni se
+publicó nada en el árbol compartido: las salidas de esta medición quedaron en el scratchpad de la sesión.
 
 ## Referencias visuales, imagen por imagen
 
@@ -85,12 +180,12 @@ leída el 28-11-2026.
 |---|---|---|---|---|
 | 1. Plano topográfico de la ciudad de Caracas | 1874 | No establecido en el pie | No establecida | Ninguno |
 | 2. Plano de Mestre; la leyenda sitúa el cementerio en la Tierra de Jugo | 1889 | Vicente Mestre | Dominio público (ejemplar BnF del repo) | Confirma que la leyenda lo nombra; el dibujo no cubre el sitio |
-| 3. Detalle del plano de Ricardo Razetti con las parroquias foráneas | 1897 | Ricardo Razetti | No establecida | **Sin revisar:** podría dibujar el cementerio antes de 1911 |
-| 4. Vista panorámica, con el edificio de la capilla en la entrada y el panteón de Crespo | «Finales del siglo XIX», sin año | No establecido | No establecida | **Sin revisar:** única vista temprana del conjunto |
-| 5. Trazado del cementerio y edificio de la capilla de la entrada | No establecida | No establecido | No establecida | **Sin revisar:** podría ser el trazado que falta para 1889 y 1911 |
+| 3. Detalle del plano de Ricardo Razetti con las parroquias foráneas | 1897 | Ricardo Razetti, vía la guía de González Viso, Peña y Vegas (2015) | No establecida | **Revisada el 28-11-2026:** es un mapa del Distrito Federal a 1:200.000; el cementerio es un punto en un círculo rojo. No da huella |
+| 4. Vista panorámica, con el edificio de la capilla en la entrada y el panteón de Crespo | «Finales del siglo XIX», sin año | «El Journal de Dani» (Facebook), según FAC | No establecida | **Revisada:** la capilla de la entrada es un cuerpo bajo con pórtico de columnas, frente a las laderas; sin fecha ni medidas, no se modela |
+| 5. Trazado del cementerio y edificio de la capilla de la entrada | Planta actual; la leyenda marca a trazos la «extensión original con 1er ensanche» | Guía de González Viso, Peña y Vegas (2015), p. sin identificar | No establecida (obra de 2015) | **Revisada:** es la mejor pista para 1889/1911, pero la reproducción (≈300 px) no permite digitalizar; habría que consultar la guía impresa |
 | 6. Una de las calzadas | No establecida | No establecido | No establecida | Ninguno |
 | 7 y 8. Mausoleos y estatuaria | No establecida | No establecido | No establecida | Ninguno: no se modelan panteones con nombre |
-| 9. Detalles del plano de Eduardo Rohl y de «Caracas Monumental» de Ramón Sosa | 1934 y 1936 | Rohl; Sosa | No establecida | **Sin revisar:** el de 1934 daría un estado anterior al DCN |
+| 9. Detalles del plano de Eduardo Rohl y de «Caracas Monumental» de Ramón Sosa | 1934 y 1936 | Rohl; Sosa, vía la guía de 2015 | No establecida | **Revisada:** el de Rohl es un recorte de ≈400 px con el cementerio como mancha rayada, sin trama legible; el de Sosa es pictórico (filas de tumbas dibujadas en perspectiva), no medible. Ninguno da huella |
 | 10. Toma aérea | «Reciente» | No establecido | No establecida | Ninguno: es actual |
 
 Además: el cartograma 1-A de Rodríguez (2011, pp. 195–196, *Revista Mañongo* 36), que resume la expansión de 1876
@@ -100,13 +195,17 @@ no respondió en las revisiones anteriores y no se usó.
 ## Qué falta
 
 1. **Huella de 1889 y 1911.** Sin plano que cubra el sitio, el núcleo de esas épocas sigue siendo un esquema.
-   Pistas sin revisar: las imágenes 3, 4, 5 y 9 de la tabla de arriba y los planos ya catalogados
-   `1906-guiaccs-razetti-plano-de-caracas`, `1908-archiveorg-laguaira-caracas-vicinity-wardept` y
-   `1919-umn-plano-de-caracas` (hay que comprobar si llegan tan al sur). También el original de Landaeta (1906).
-2. **Ampliación de 1946.** Digitalizar los campos del norte en Miraflores e instalar una tercera fase (ver el cotejo).
+   Revisado el 28-11-2026, sin resultado: los planos catalogados `1906-guiaccs-razetti-plano-de-caracas` y
+   `1919-umn-plano-de-caracas` terminan en El Paraíso y el Hipódromo, al norte del sitio;
+   `1908-archiveorg-laguaira-caracas-vicinity-wardept` (1:62.500) pone «Tierra de Jugo» con un símbolo, sin trazado;
+   `1935-uwm-agsl-caracas-monumental-sosa` es pictórico. Las imágenes 3, 4, 5 y 9 de FAC tampoco dan huella (tabla
+   de arriba). Queda la planta de la guía de González Viso, Peña y Vegas (2015), que marca la «extensión original
+   con 1er ensanche» y habría que consultar impresa, y el original de Landaeta (1906).
+2. **Caminos de los campos de 1946.** El plano los dibuja a trazos: hasta saber si estaban hechos no se dibujan.
 3. **Portada y capilla de la entrada.** FAC muestra un edificio de capilla en la entrada (imágenes 4 y 5); falta un
    alzado o una foto con fecha y licencia para modelarlo.
 4. **Prueba a mano de una persona** de las seis épocas (declarada pendiente desde #288).
+5. **Regenerar los datos** con la fase de 1946 (ver Reglas de construcción: qué cambia).
 
 ## Archivos y comportamiento
 
