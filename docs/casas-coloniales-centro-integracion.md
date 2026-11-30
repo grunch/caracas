@@ -12,10 +12,19 @@ una planta acotada de ninguna de ellas, y ninguna fuente da una altura en metros
 plano y ventana por ventana, están en
 [`casas-coloniales-centro-georreferencia.json`](casas-coloniales-centro-georreferencia.json).
 
-Como no hay hito, el rótulo de cada una cae sobre las casas genéricas de su manzana. Eso incumple **R9**
+Como no hay hito, el rótulo de cada una queda dentro de su manzana sin nada que lo sostenga. Eso incumple
+**R9**
 («Cada nombre en su lugar», [`specs/13-reglas-de-construccion.md`](../specs/13-reglas-de-construccion.md)),
 y la excepción queda escrita como límite «hito pendiente» en `specs/reglas/limites-<año>.json`, uno por cada
 época en que la marca vive (specs/13 § 2.7, punto 7).
+
+**Dónde cae cada rótulo, medido y no supuesto.** La fórmula «cae sobre casas genéricas» es falsa más veces
+de las que parece, así que se midió el punto de cada marca contra los triángulos de techo de cada época
+(`fuentes/derivados/epocas/cubiertas-<año>.json`). De las dieciséis parejas marca-época medibles, solo seis
+caen de verdad sobre una casa: la del Conde en sus cuatro épocas y la de los Jesuitas en 1911 y 1936. La de
+los Jesuitas queda a 5,0 m del techo más cercano en 1772 y a 18,2 m en 1843 y 1889, en el corazón de la
+manzana; la de la familia Miranda no cae sobre ninguna casa en ninguna época, pero queda entre 0,1 y 2,0 m
+del techo más cercano. En 1946 no se puede medir: la herramienta de cubiertas solo llega a 1936.
 
 ## Resumen
 
