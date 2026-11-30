@@ -60,9 +60,14 @@ zona sin control de calce; el de 1911, en este sector, no da resolución. Ningun
 medida. La foto de 1932 muestra el edificio pero no tiene escala ni plano sobre el que apoyarla.
 
 Por eso, siguiendo `specs/13-reglas-de-construccion.md` (§ 2.7, punto 7), **no se dibuja nada**: va la marca con
-su ficha y el límite R9 «hito pendiente» registrado en `specs/reglas/limites-1889.json`,
-`limites-1911.json`, `limites-1936.json` y `limites-1946.json` —una entrada por cada época en que la marca
-vive—, como el Teatro Ayacucho (#374) y el Colegio La Salle (#358).
+su ficha y el límite R9 «hito pendiente», como el Teatro Ayacucho (#374) y el Colegio La Salle (#358).
+
+> **El límite todavía NO está registrado en este árbol.** Va en `specs/reglas/limites-1889.json`,
+> `limites-1911.json`, `limites-1936.json` y `limites-1946.json` —una entrada por cada una de las cuatro épocas
+> en que la marca vive—, y se escribe **en cuanto se fusione el PR #444** (issue #440), que es el que crea la
+> guardia de R9, el campo `clase` de las marcas y el propio archivo de 1889, que hoy no existe. Es una decisión
+> de orden del orquestador, para que las entradas nazcan ya con el test que las exige y no haya que rehacerlas.
+> Hasta entonces, esto es una **marca de edificio sin hito y sin límite**: una excepción a R9 sin registrar.
 
 **Dónde cae el punto, visto en el sitio** (capturas de `docs/capturas/capilla-paguita-342/`): en **1889 y
 1911** la marca cae sobre suelo libre de la colina, entre casas sueltas; en **1936 y 1946** cae **sobre una casa
