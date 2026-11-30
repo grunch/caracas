@@ -91,9 +91,23 @@ describe('las distancias que afirma cada georreferencia.json', () => {
  * De ahí esta guardia, que no mira ningún número concreto: en cualquier texto de un dossier donde aparezcan un
  * rango («entre A y B») y una tolerancia («C ± D»), el intervalo de la tolerancia tiene que contener el rango.
  * Si el resumen quiere ser más estrecho que la medición, falla.
+ *
+ * Qué reconoce, dicho con precisión: «entre A y B» y «C ± D», con unidad opcional pegada al primer número de
+ * cada una («entre 35,6 m y 37,4 m»). No entiende prosa arbitraria, así que una redacción distinta («de A a B»,
+ * «A-B m») la deja pasar. Esa es su limitación, y por eso el extractor tiene sus propios casos de regresión más
+ * abajo: la primera versión no admitía la unidad tras el primer extremo y por tanto se desactivaba sola con solo
+ * reescribir el campo —el filtro lo descartaba sin comprobarlo—, hueco que encontró Codex y que esos casos
+ * cierran. Una guardia que una reescritura puede apagar en silencio es peor que ninguna, porque da confianza.
  */
 const NUM = String.raw`\d+(?:[.,]\d+)?`
+// La unidad puede ir pegada a cualquiera de los dos extremos: «entre 35,6 m y 37,4 m». Si no se admite ahí, la
+// guardia deja pasar en silencio justo el caso que vigila, porque el filtro descarta el campo sin comprobarlo.
+const UNIDAD = String.raw`(?:\s*(?:m|metros?|cm|km|px|píxeles|pies))?`
+const RANGO = new RegExp(String.raw`entre\s+(${NUM})${UNIDAD}\s+y\s+(${NUM})`, 'gi')
+const TOLERANCIA = new RegExp(String.raw`(${NUM})${UNIDAD}\s*±\s*(${NUM})`, 'g')
+
 const cifra = (s) => Number(s.replace(',', '.'))
+const EPS = 1e-9
 
 /** Todos los textos de un objeto, con la ruta donde está cada uno. */
 const textos = (o, ruta = '') => {
@@ -105,43 +119,67 @@ const textos = (o, ruta = '') => {
   return []
 }
 
+/**
+ * Las tolerancias de un texto que no cubren algún rango del mismo texto.
+ * Devuelve [] cuando no hay nada que objetar, y también cuando el texto no trae las dos cosas.
+ */
+const toleranciasEstrechas = (texto) => {
+  const rangos = [...texto.matchAll(RANGO)].map(([, a, b]) => [
+    Math.min(cifra(a), cifra(b)),
+    Math.max(cifra(a), cifra(b)),
+  ])
+  const tolerancias = [...texto.matchAll(TOLERANCIA)].map(([, c, d]) => [cifra(c), cifra(d)])
+  const fallos = []
+  for (const [centro, ancho] of tolerancias) {
+    for (const [rbajo, ralto] of rangos) {
+      if (centro - ancho > rbajo + EPS || centro + ancho < ralto - EPS) {
+        fallos.push({ centro, ancho, rbajo, ralto })
+      }
+    }
+  }
+  return fallos
+}
+
+const explica = (f) =>
+  `«${f.centro} ± ${f.ancho}» es ${f.centro - f.ancho} a ${f.centro + f.ancho} y deja fuera el rango ` +
+  `${f.rbajo} a ${f.ralto} que declara el mismo campo. Un resumen más estrecho que la medición la hace ` +
+  `parecer más precisa de lo que es: o se ensancha la tolerancia, o se quita el resumen y queda el rango.`
+
+describe('el extractor de rangos y tolerancias', () => {
+  // Regresión del extractor, no de los datos: sin estos casos, una reescritura del dossier puede apagar la
+  // guardia sin que nada falle. El segundo es el hueco que encontró Codex y que esta tanda cerró.
+  const PILLA = [
+    'entre 35,6 y 37,4, según qué par de líneas se tome; unos 36 ± 1',
+    'entre 35,6 m y 37,4 m, según qué par de líneas se tome; unos 36 ± 1',
+    'entre 35,6 metros y 37,4 metros; unos 36 m ± 1',
+    'Entre 35,6 Y 37,4; 36 ±1',
+  ]
+  const DEJA_PASAR = [
+    'entre 35,6 y 37,4; unos 36,5 ± 1', // la tolerancia cubre el rango entero
+    'entre 35,6 m y 37,4 m', // rango sin resumen: nada que contrastar
+    'unos 36 ± 1', // tolerancia sin rango declarado
+    'el fondo mide 36 m', // ni una cosa ni la otra
+  ]
+
+  test.each(PILLA)('pilla la tolerancia estrecha en «%s»', (texto) => {
+    expect(toleranciasEstrechas(texto)).toHaveLength(1)
+  })
+
+  test.each(DEJA_PASAR)('no objeta nada en «%s»', (texto) => {
+    expect(toleranciasEstrechas(texto)).toEqual([])
+  })
+})
+
 describe('las tolerancias que afirma cada georreferencia.json', () => {
-  const EPS = 1e-9
   const casos = dossiers.flatMap(([nombre, d]) =>
     textos(d)
-      .map(([ruta, texto]) => ({
-        nombre,
-        ruta,
-        texto,
-        rangos: [...texto.matchAll(new RegExp(String.raw`entre\s+(${NUM})\s+y\s+(${NUM})`, 'gi'))],
-        tolerancias: [...texto.matchAll(new RegExp(String.raw`(${NUM})\s*±\s*(${NUM})`, 'g'))],
-      }))
-      .filter((c) => c.rangos.length && c.tolerancias.length),
+      .map(([ruta, texto]) => ({ nombre, ruta, texto, fallos: toleranciasEstrechas(texto) }))
+      .filter((c) => c.fallos.length),
   )
 
-  if (!casos.length) {
-    test('ningún texto de ningún dossier mezcla un rango con una tolerancia', () => {
-      expect(casos).toEqual([])
-    })
-  }
-
-  for (const { nombre, ruta, texto, rangos, tolerancias } of casos) {
-    test(`${nombre} · ${ruta}: la tolerancia cubre el rango del mismo campo`, () => {
-      for (const [, c, ancho] of tolerancias) {
-        const bajo = cifra(c) - cifra(ancho)
-        const alto = cifra(c) + cifra(ancho)
-        for (const [, a, b] of rangos) {
-          const rbajo = Math.min(cifra(a), cifra(b))
-          const ralto = Math.max(cifra(a), cifra(b))
-          expect(
-            bajo <= rbajo + EPS && alto >= ralto - EPS,
-            `${nombre} · ${ruta}: «${c} ± ${ancho}» es ${bajo} a ${alto} y deja fuera el rango ${rbajo} a ` +
-              `${ralto} que declara el mismo campo. Un resumen más estrecho que la medición la hace parecer ` +
-              `más precisa de lo que es: o se ensancha la tolerancia, o se quita el resumen y queda el rango.` +
-              `\n  ${texto}`,
-          ).toBe(true)
-        }
-      }
-    })
-  }
+  test('ningún campo resume su propio rango con una tolerancia más estrecha', () => {
+    expect(
+      casos.map((c) => `${c.nombre} · ${c.ruta}: ${explica(c.fallos[0])}\n  ${c.texto}`),
+    ).toEqual([])
+  })
 })
