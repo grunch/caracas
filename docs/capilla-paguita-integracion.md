@@ -36,9 +36,16 @@ la explicación queda anotada, no dada por buena.
 
 ### Qué pasa con 1946
 
-El issue la daba por «dudosa» en 1946. Las fuentes la reemplazan «alrededor de 1948» y la iglesia nueva estaba
-«recién terminada» cuando en 1949 empezó el santuario de Coromoto: en marzo de 1946 la capilla vieja seguía en
-pie. **La marca vive de 1889 a 1946.** Lo que no se puede fechar es el día en que la tumbaron.
+El issue la daba por «dudosa» en 1946, y **sigue siéndolo**. Lo que hay es: la capilla en pie en una foto de
+**1932**; la sustitución «alrededor de 1948» (Pérez Gallego); y los redentoristas, que «acababan de construir»
+la iglesia nueva cuando en **1949** empezaron el santuario de Coromoto. **Ninguna fuente dice cuándo la
+tumbaron.** Entre la foto de 1932 y el corte del mapa en marzo de 1946 hay catorce años sin ningún documento.
+
+La marca vive de 1889 a **1946**, pero esa última época es una **hipótesis, no un hecho**: se apoya en que la
+sustituta es de hacia 1948 y en que lo normal es demoler al construir la nueva, no en una prueba de que la
+vieja siguiera en pie en marzo de 1946. Pudo caer antes. Va dicho así en la ficha y en el límite R9, y
+**bastaría una vista fechada entre 1933 y 1946, o la fecha de la demolición, para cerrarlo** en un sentido o
+en el otro. Si apareciera que cayó antes, lo que cambia es sólo el `muere` de la marca.
 
 ## El lugar
 
@@ -62,12 +69,13 @@ medida. La foto de 1932 muestra el edificio pero no tiene escala ni plano sobre 
 Por eso, siguiendo `specs/13-reglas-de-construccion.md` (§ 2.7, punto 7), **no se dibuja nada**: va la marca con
 su ficha y el límite R9 «hito pendiente», como el Teatro Ayacucho (#374) y el Colegio La Salle (#358).
 
-> **El límite todavía NO está registrado en este árbol.** Va en `specs/reglas/limites-1889.json`,
-> `limites-1911.json`, `limites-1936.json` y `limites-1946.json` —una entrada por cada una de las cuatro épocas
-> en que la marca vive—, y se escribe **en cuanto se fusione el PR #444** (issue #440), que es el que crea la
-> guardia de R9, el campo `clase` de las marcas y el propio archivo de 1889, que hoy no existe. Es una decisión
-> de orden del orquestador, para que las entradas nazcan ya con el test que las exige y no haya que rehacerlas.
-> Hasta entonces, esto es una **marca de edificio sin hito y sin límite**: una excepción a R9 sin registrar.
+> **El límite ya está registrado**, desde que se fusionó el PR #444 (issue #440), que creó la guardia de R9, el
+> campo `clase` de las marcas y el archivo de 1889. Hay una entrada `capilla-paguita` en
+> `specs/reglas/limites-1889.json`, `limites-1911.json`, `limites-1936.json` y `limites-1946.json`: una por
+> cada una de las cuatro épocas en que la marca vive, y `tests/unit/limites-r9.test.js` las exige.
+>
+> Lo que **sigue sin cerrar** es la medición que pide R9: se comprobó el punto contra los techos de casas
+> genéricas y contra las reservas de hitos, pero **no contra la calzada**.
 
 **Dónde cae el punto, medido.** Primero lo leí a ojo en las capturas y escribí que en 1936 y 1946 caía sobre
 una casa genérica. **Estaba mal.** Medido como manda R9, con `tools/cubiertas.mjs` sobre los datos publicados
