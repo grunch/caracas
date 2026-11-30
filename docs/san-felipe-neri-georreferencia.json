@@ -1,0 +1,33 @@
+{
+  "issue": "https://github.com/grunch/caracas/issues/335",
+  "fuente": "Planos de 1772 y de Jesurún de 1843 calzados sobre el mosaico de 1936 (fuentes/derivados/<año>/calzado.tif), leídos a 0,5 m por píxel; calces de 18,7 m RMS (1772) y 12,4 m RMS (1843)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; a = metros a lo largo del eje desde el pie de la fachada del norte (hacia el sur, entrando en la nave), b = metros a su derecha (hacia el oeste)",
+  "certeza": "media para la manzana y el lado de la manzana (dos planos independientes coinciden); baja para el contorno y nula para el alzado, que no tiene ninguna fuente",
+  "la_manzana": "la que va de la esquina de La Palma (8691,7 · 7711,0) a la de Santa Teresa (8898,0 · 7754,0), por el lado sur de la calle del norte (tools/geo/esquinas/1936-esquinas.json). Es la manzana donde el plano de 1936 rotula «Iglesia Santa Teresa», y donde Michelena sitúa el oratorio: «Av. Oeste 8 (esquinas de La Palma y Santa Teresa)». En el mapa, la manzana es U1772-0077.",
+  "lectura_de_1843_px": {
+    "que_es": "dos cuerpos en blanco alineados de norte a sur, pegados al lado este de la manzana y arrancando en la calle del norte",
+    "cuerpo_norte": { "noroeste": [8851.7, 7753.3], "noreste": [8899.2, 7760.8], "sureste": [8895.0, 7820.0], "suroeste": [8843.7, 7814.2], "medidas_m": [24.0, 30.2] },
+    "cuerpo_sur": { "noroeste": [8843.7, 7816.7], "noreste": [8892.5, 7824.2], "sureste": [8887.5, 7874.2], "suroeste": [8834.2, 7870.0], "medidas_m": [24.7, 26.1] },
+    "la_letra_Q": "la leyenda del plano trae «Orat. de Sn Felipe» con la letra Q (specs/auditoria-1843/leyenda.json), pero sobre el escaneo calzado a 0,5 m por píxel no se pudo leer ninguna letra junto a estos dos cuerpos: hay manchas oscuras al este de la calle, hacia (8915-8945, 7772-7822), que podrían serlo y no se distinguen. La posición de la letra NO está verificada."
+  },
+  "lectura_de_1772_px": {
+    "que_es": "símbolo de iglesia (recuadro en blanco con cruz) en el ángulo noreste de la misma manzana",
+    "noroeste": [8828.8, 7803.8], "sureste": [8872.5, 7850.0], "medidas_m": [21.9, 23.1],
+    "nota": "queda unos 25 m al sur del cuerpo norte de 1843, dentro del error del calce de 1772 (18,7 m RMS). Las dos lecturas coinciden en la manzana y en su lado este; no en el contorno."
+  },
+  "en_el_modelo_m": {
+    "cuerpo": { "a": [0, 30], "b": [-12, 12] },
+    "reserva": { "a": [0, 55], "b": [-12.5, 12.5] },
+    "corrimiento": "9 m al oeste y 2 m al sur de la lectura de 1843 (9,2 m en total, dentro del error del calce). Sin él, la reserva se salía al este de la manzana U1772-0077 sobre la calzada de la calle de Santa Teresa, y R13 la clasificaba «a caballo» (74 % del recinto dentro de la manzana). Con él, el 100 % del recinto cae en esa manzana y el hito es «chico, se conserva»."
+  },
+  "lo_que_el_modelo_levanta": "solo el cuerpo norte, como envolvente de 24 × 30 m, 9 m de muro y 4,5 m de tejado. El cuerpo sur se reserva (no nacen casas ni árboles) pero no se dibuja: no se sabe si era parte del oratorio, su patio o las casas de la congregación.",
+  "el_que_vino_despues": {
+    "hito": "santa-teresa",
+    "marco_px": [8762, 7775],
+    "nota": "la basílica de Santa Teresa nace en la época de 1889 y ocupa la mitad oeste y central de la misma manzana, con el eje de este a oeste. El oratorio muere justo en esa época: no se solapan en el tiempo. Michelena dice que el oratorio «fue demolido […] para levantar en el mismo sitio la Basílica de Santa Ana y Santa Teresa» y Sigillo que «el viejo oratorio estaba dispuesto de norte a sur», mientras la iglesia nueva va de este a oeste."
+  },
+  "techos_y_arboles": {
+    "medido_el_30_11_2026": "sobre public/datos/ciudad.pak del release datos-2026-11-30-ff08480: la reserva del oratorio apaga 5 techos, los mismos 5 en 1772 y en 1843; los cinco nacen en 1772 y vuelven en 1889. De 1889 en adelante no cambia ningún techo.",
+    "huerfanos": "0. Con `conservaLoQueLoSobrevive` y sin ella el resultado es hoy el mismo, porque bajo la reserva no nace ninguna casa antes de 1772 (la condición que dispara la trampa es nacer antes de que el hito aparezca). La bandera se declara igual, como guarda: si alguna vez nace ahí una casa de 1578, sin ella se apagaría para siempre."
+  }
+}
