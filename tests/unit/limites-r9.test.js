@@ -124,6 +124,43 @@ describe('R9: toda marca de edificio sin hito tiene su límite registrado', () =
   })
 })
 
+/**
+ * El otro hueco del mismo defecto, medido y fijado acá: una marca puede tener hito y **nacer antes que él**
+ * (el convento que hubo antes en el lugar, el templo todavía en obra), y en esas primeras épocas no hay nada
+ * que la represente, así que R9 tampoco se cumple. La guardia de arriba no lo ve, porque esas marcas sí tienen
+ * `hito`. Registrar esos catorce pares marca-época pide la misma investigación de planos que los diez límites
+ * de este PR, así que queda para el issue #447; mientras tanto, la lista queda fijada: si alguien agrega una
+ * marca más en esa situación, este test falla y hay que decidir qué hacer con ella, en vez de que el hueco
+ * crezca solo.
+ */
+describe('el hueco conocido: marcas que nacen antes que su hito (#447)', () => {
+  test('son estas siete y ninguna más', async () => {
+    const { HITOS } = await import('../../src/hitos/datos/index.js')
+    const porId = new Map(HITOS.map((h) => [h.id, h]))
+    const sinModelo = []
+    for (const f of MARCAS) {
+      if (!f.hito) continue
+      const hito = porId.get(f.hito)
+      const nace = f.nace ?? hito?.nace ?? PRIMERA_EPOCA
+      const naceHito = hito?.nace ?? 0
+      if (nace < naceHito) {
+        const años = []
+        for (let e = nace; e < naceHito; e++) años.push(AÑOS_DE_EPOCA[e])
+        sinModelo.push(`${f.id}: ${años.join(', ')}`)
+      }
+    }
+    expect(sinModelo.sort()).toEqual([
+      'correos: 1889, 1911',
+      'las-mercedes: 1772, 1843',
+      'palacio-municipal: 1772, 1843, 1889',
+      'san-carlos: 1843',
+      'santa-capilla: 1772, 1843',
+      'teatro-municipal: 1772, 1843',
+      'universidad: 1772, 1843',
+    ])
+  })
+})
+
 describe('las marcas que no son edificios declaran por qué R9 no les pide un hito', () => {
   // Las de clase `obra-vial` son las que más se confunden con un edificio: dejamos escrito que los puentes
   // del mapa están ahí y no en la cuenta de R9.
