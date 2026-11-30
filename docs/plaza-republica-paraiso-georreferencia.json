@@ -3,7 +3,7 @@
   "issue": "https://github.com/grunch/caracas/issues/396 (el #418 era el mismo lugar y se cerró como duplicado)",
   "fuente": "Plano de Razetti de 1911 (fuentes/mapas/1911-princeton-plano-de-caracas-razetti, calzado en fuentes/derivados/1911/), plano DCN de 1936 (mosaico base, fuentes/derivados/1936/mosaico.tif) y plano DCN de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn, calzado con tools/geo/mapa_1946.py)",
   "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
-  "certeza": "El cuadro de 1936 es el rectángulo mínimo (cv2.minAreaRect) de las ocho cuñas de verde del jardín, segmentadas por color sobre el escaneo base y unidas; los demás vértices se leyeron a ojo sobre ampliaciones con rejilla de 25 px. Calce de 1911 sobre 1936: 6,71 m RMS, 12,04 m p90, 19,84 m máx., sin anclas en este sector. Calce de 1946: 2,07 m RMS. No es mensura catastral.",
+  "certeza": "El cuadro de 1936 es el rectángulo mínimo (cv2.minAreaRect) de las ocho cuñas de verde del jardín, segmentadas por color sobre el escaneo base y unidas; los demás vértices se leyeron a ojo sobre ampliaciones con rejilla de 25 px. Calce de 1911 sobre 1936: 6,71 m RMS, 12,04 m p90, 19,84 m máx., sin anclas en este sector. Calce de 1946: 2,07 m RMS. No es mensura catastral. Todas las distancias y áreas que da este archivo se recalcularon de sus propias coordenadas con 0,5 m por píxel: centro, lados, eje, ángulo y áreas de 1936 y 1911, el corrimiento de 46,5 m y la razón de 1,65.",
   "identidad": {
     "que_se_comprobo": "El #418 («Plaza de la República de El Paraíso, rotulada en el plano de 1936») y el #396 («Plaza La República de El Paraíso y la estatua de Páez») son el mismo lugar.",
     "leyenda_1911": "En «PASEOS, PLAZAS Y JARDINES PUBLICOS» la última entrada es «G1 ” La República — S 12. / Av. El Paraíso». La columna «MONUMENTOS» de esa misma leyenda va alineada fila a fila con la lista de plazas, y la línea que le toca a G1 dice «” de Páez» (la anterior, «F1 ” Macuro — N 7.», lleva «” de Colón»).",
@@ -24,24 +24,74 @@
     "1911": {
       "rotulo": "«G1» en el cuadro; la leyenda dice «G1 ” La República — S 12. / Av. El Paraíso»",
       "dibujo": "cuadro con ocho caminos radiales desde un redondel central y un cuadrito rojo (el monumento) en ese redondel; los monumentos van en rojo en ese plano",
-      "vertices_px": [[6673, 10291], [6771, 10313], [6749, 10429], [6653, 10406]],
-      "area_m2": 2904,
-      "centro_px": [6711.5, 10359.8],
-      "monumento_px": [6712, 10357],
-      "nota": "el centro cae 46,5 m al noreste del de 1936 y el cuadro sale 1,66 veces más chico. En este sector el calce de Razetti no tiene anclas: no se decide cuánto es error de calce y cuánto una ampliación real. El mapa no usa estos vértices."
+      "vertices_px": [
+        [
+          6673,
+          10291
+        ],
+        [
+          6771,
+          10313
+        ],
+        [
+          6749,
+          10429
+        ],
+        [
+          6653,
+          10406
+        ]
+      ],
+      "area_m2": 2919,
+      "centro_px": [
+        6711.5,
+        10359.8
+      ],
+      "monumento_px": [
+        6712,
+        10357
+      ],
+      "nota": "el centro cae 46,5 m al noreste del de 1936 y el cuadro sale 1,65 veces más chico. En este sector el calce de Razetti no tiene anclas: no se decide cuánto es error de calce y cuánto una ampliación real. El mapa no usa estos vértices."
     },
     "1936": {
       "rotulo": "«Plaza la República»",
       "dibujo": "el mismo jardín de ocho puntas, con las cuñas de verde entre los caminos y una acera perimetral; sin monumento dibujado en el redondel",
       "metodo": "rectángulo mínimo de la unión de las ocho cuñas de verde (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de más de 800 px dentro de la caja 6545–6775 · 10335–10525)",
-      "vertices_px": [[6597.1, 10343.1], [6748.5, 10407.9], [6702.4, 10515.4], [6551.0, 10450.6]],
-      "centro_px": [6649.75, 10429.25],
-      "eje": [0.91936, 0.39349],
+      "vertices_px": [
+        [
+          6597.1,
+          10343.1
+        ],
+        [
+          6748.5,
+          10407.9
+        ],
+        [
+          6702.4,
+          10515.4
+        ],
+        [
+          6551.0,
+          10450.6
+        ]
+      ],
+      "centro_px": [
+        6649.75,
+        10429.25
+      ],
+      "eje": [
+        0.91936,
+        0.39349
+      ],
       "eje_grados_al_sur_del_este": 23.2,
-      "lados_m": { "ancho": 82.3, "fondo": 58.5 },
+      "lados_m": {
+        "ancho": 82.3,
+        "fondo": 58.5
+      },
       "area_m2": 4815,
       "casco_convexo_area_m2": 4652,
-      "nota": "este es el cuadro que el mapa dibuja, en las tres épocas. La acera perimetral queda fuera: por el noreste hay menos de 3 m hasta la calle."
+      "nota": "este es el cuadro que el mapa dibuja, en las tres épocas. La acera perimetral queda fuera: por el noreste hay menos de 3 m hasta la calle.",
+      "area_m2_poligono": 4816
     },
     "1946": {
       "rotulo": "«PLAZA DE LA REPUBLICA»",

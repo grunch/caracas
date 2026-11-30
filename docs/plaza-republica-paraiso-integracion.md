@@ -29,7 +29,7 @@ RMS, 12,04 m p90, 19,84 m máx.). El dossier de la plaza vecina ya había medido
 y de la misma magnitud: «el vértice este cae unos 110 px (55 m) al oeste del de 1911»
 (`plaza-19-de-abril-georreferencia.json`). Que sea el calce es la explicación más económica y la que sostiene la
 identidad, pero **no está demostrada**: el calce de ese plano no se puede separar de un posible corrimiento real
-del dibujo, y lo mismo vale para el tamaño, donde la diferencia (unos 2.900 m² contra 4.815) puede ser la
+del dibujo, y lo mismo vale para el tamaño, donde la diferencia (2.919 m² contra los 4.815 del cuadro que se dibuja) puede ser la
 distorsión local del calce, una ampliación real de la plaza entre 1911 y 1936, o las dos cosas. Por eso el mapa
 usa el cuadro de 1936, que está medido sobre el escaneo base y no depende de ningún calce.
 
@@ -38,7 +38,7 @@ usa el cuadro de 1936, que está medido sobre el escaneo base y no depende de ni
 | Plano | Qué dibuja | Qué se midió |
 |---|---|---|
 | Razetti, enero de 1906 | El cuadro girado con la estrella de ocho caminos radiales y un punto en el centro, con la letra «B1» al lado. Su leyenda dice «B1 ” La República — S 12.» y, en la columna «MONUMENTOS» de esa misma línea, «” de Páez» | No se mide: es una reproducción 1:10.000 sin interior de manzanas y sin calzar. Sirve para el rótulo y la figura |
-| Razetti, 1911 | Un cuadro con ocho caminos radiales desde un redondel central y el monumento en rojo en ese redondel | Cuadro de ~2.900 m², vértices en (6673, 10291), (6771, 10313), (6749, 10429) y (6653, 10406) px; monumento en (6712, 10357) |
+| Razetti, 1911 | Un cuadro con ocho caminos radiales desde un redondel central y el monumento en rojo en ese redondel | Cuadro de 2.919 m², vértices en (6673, 10291), (6771, 10313), (6749, 10429) y (6653, 10406) px; monumento en (6712, 10357) |
 | DCN, marzo 1936 | El mismo jardín de ocho puntas, con sus cuñas de verde y una acera perimetral; el redondel central, sin monumento dibujado | Rectángulo mínimo del verde: **82,3 × 58,5 m (4.815 m²)**, centro en (6649,75 · 10429,25) px, eje 23,2° al sur del este |
 | DCN, 1946 | El mismo cuadro, en verde, con los caminos radiales a trazos | Las esquinas norte y oeste coinciden con las de 1936; las esquinas este y sur quedan de 5 a 7 m adentro |
 | Mestre, 1889 | — | El plano **no llega**: su calzado cubre el mosaico hasta el píxel y 10227 y la plaza empieza en y 10343. No dice nada, ni a favor ni en contra (criterio de aceptación de #418, comprobado) |
@@ -88,7 +88,7 @@ es la fuente que el mapa usa.
   ([CC BY 2.5, 2007](https://commons.wikimedia.org/wiki/File:Plaza_P%C3%A1ez.JPG) y
   [CC0, 2022](https://commons.wikimedia.org/wiki/File:Estatua_ecuestre_de_Jos%C3%A9_Antonio_P%C3%A1ez_2.jpg)):
   una foto de hoy no prueba cómo era la plaza en 1911.
-- **El cuadro de 1911 no se usa.** Está corrido 46 m al noreste y sale 1,66 veces más chico que el de 1936. En
+- **El cuadro de 1911 no se usa.** Está corrido 46,5 m al noreste y sale 1,65 veces más chico que el de 1936. En
   ese sector el calce de Razetti no tiene anclas, así que no se puede separar el error de calce de una posible
   ampliación real. El mapa usa el cuadro de 1936 también en 1911 y lo deja escrito.
 - **La fecha de 1903 no está cotejada contra un documento primario.** Viene de IAM Venezuela. La fecha «24 de
