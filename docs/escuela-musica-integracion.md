@@ -87,12 +87,18 @@ sobre la línea de fachada, no sobre el dibujo. Ahora la marca no lleva `x` ni `
 ### R13: ningún edificio sobre una manzana
 
 Medido con `node tools/hitos-manzanas-tabla.mjs`, que relee los informes de retiro sin regenerar los datos. El
-edificio añade **dos filas** a `docs/manzanas-hitos.json`, una por época, y no cambia ninguna otra:
+edificio añade **dos filas** a `docs/manzanas-hitos.json`, una por época:
 
 | Época | Manzana | Área manzana | Área huella | Manzana bajo la huella | Huella en la manzana | Clase | Decisión |
 |---|---|---|---|---|---|---|---|
 | 1936 | `U1772-0081` | 11.825 m² | 740 m² | 6,1 % | 97,8 % | chico | conservar |
 | 1946 | `U1772-0081` | 11.825 m² | 740 m² | 6,1 % | 97,8 % | chico | conservar |
+
+Las dos filas nuevas son el único cruce que aparece. **Lo demás del archivo cambia en un solo campo**: la
+`ocupacionManzana` de `U1772-0081` —la ocupación total de esa manzana por todos sus hitos— pasa de **15,73 % a
+21,86 %** en 1936 y 1946, y por eso se reescriben también las filas de `santa-capilla` y de `gobernacion`, que la
+comparten. Ninguna fila cambia de `clase` ni de `decision`, en ninguna de las seis épocas, y el 21,86 % queda
+lejos del 50 % con que R13 retira una manzana.
 
 Es el caso que la regla del responsable resuelve con «si es un edificio pequeño puedes agregarlo dentro de la
 manzana»: la manzana se conserva y el hito va dentro, con sus casas genéricas y sus árboles escondidos bajo la
