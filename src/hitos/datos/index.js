@@ -31,6 +31,7 @@ import { maternidadConcepcionPalacios } from './maternidad.js'
 import { quintaAnauco } from './quinta-anauco.js'
 import { hipodromo } from './hipodromo.js'
 import { parques } from './parques.js'
+import { plazasParaiso } from './plaza-republica.js'
 import { hotelMajestic } from './majestic.js'
 import { hotelAvila } from './hotel-avila.js'
 import { institutoAnatomico } from './instituto-anatomico.js'
@@ -68,6 +69,8 @@ export const HITOS = Object.freeze([
   sanFelipeNeri, // #335: el oratorio que estuvo en 1772 y 1843 donde después se levantó Santa Teresa
   escuelaMusica, // #267: la sede de la Academia Nacional de Bellas Artes, junto a la Santa Capilla, desde 1936
   temploMasonico, // #336: el Gran Templo Masónico de Jesuitas a Maturín, desde 1889
+  // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
+  ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

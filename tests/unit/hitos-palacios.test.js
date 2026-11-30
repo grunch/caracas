@@ -163,8 +163,11 @@ describe('los edificios civiles', () => {
     // 660.879 antes de 1946 y 1.140.467 en total, dentro de los topes de 662.000 y 1.142.000 que ya puso #103.
     // La fase de 1946 del Cementerio General del Sur (#250) suma 1.665 en los dos: con main en 324c5f97, que mide 660.915 y
     // 1.140.503, medido 662.580 y 1.142.168: los topes suben a 665.000 y 1.145.000 (lo medido más 2.000, redondeado hacia arriba).
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(665_000)
-    expect(d.indices.length / 3).toBeLessThan(1_145_000)
+    // La Plaza La República de El Paraíso (#396) suma 774 en los dos: contra el main de la refusión (630f95a3), que
+    // mide 664.811 y 1.144.399 y deja 189 y 601 de margen, la rama mide 665.585 y 1.145.173, así que los topes
+    // suben a 668.000 y 1.148.000 (lo medido más 2.000), los mismos que tests/unit/hitos.test.js.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(668_000)
+    expect(d.indices.length / 3).toBeLessThan(1_148_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })
