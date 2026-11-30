@@ -206,6 +206,12 @@ y, de la misma cuadra:
 > «**En la acera izquierda donde están el Palacio Federal y El Capitolio**, estuvo el Convento de las
 > Concepciones, fundado en 1637, hasta que se demolió para levantar aquellos Palacios de 1872 a 1876…»
 
+El folleto entero se leyó en el texto que publica archive.org, no en un resumen: el capítulo «Del Padre
+Sierra á la Bolsa» empieza por la casa de Miranda, sigue «En la casa que sigue al Sur…» cinco veces, cierra
+con «Al final de la acera derecha, está una gran casa…» y solo entonces pasa a «En la acera izquierda donde
+están el Palacio Federal y El Capitolio…». El capítulo anterior, «Del Conde al Padre Sierra», deja además
+claro que la casa del propio Padre Sierra, «que dio nombre á la esquina», es otro inmueble.
+
 **Derivación, no cita:** Landaeta recorre la calle de norte a sur y enumera primero la acera derecha y
 después la izquierda. Si la izquierda de esa cuadra es la del Capitolio (el este), la derecha es el oeste; y
 la casa de Miranda abre esa acera, con las demás «al Sur». De ahí sale el ángulo suroeste. **La palabra
