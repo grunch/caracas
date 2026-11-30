@@ -4,6 +4,7 @@ import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { zonasDeSupresion, puntoEnPoligono, suprimirTechos, vidaSinHito, NUNCA } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
+import { normalizarMarcas } from '../../src/marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { crearCoords } from '../../src/coords.js'
 
@@ -143,7 +144,7 @@ describe('un hito que muere no esconde para siempre las casas que lo sobreviven'
 })
 
 describe('la marca y la ficha del oratorio', () => {
-  const marca = () => MARCAS.find((m) => m.id === 'san-felipe-neri')
+  const marca = () => normalizarMarcas(MARCAS, { hitos: HITOS, coords }).find((m) => m.id === 'san-felipe-neri')
 
   test('la marca cuelga del hito, nace en 1772 y muere con él', () => {
     expect(marca()).toBeTruthy()
