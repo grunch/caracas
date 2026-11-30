@@ -11,16 +11,25 @@
   },
   "cruce_de_hoy": {
     "osm_nodo": 326047989,
-    "wgs84": [10.4923425, -66.9246368],
-    "px": [6785.2, 9862.7],
+    "wgs84": [
+      10.4923425,
+      -66.9246368
+    ],
+    "px": [
+      6785.2,
+      9862.7
+    ],
     "vias": [
       "way/29595545 «Avenida Sanabria» (las fuentes escritas la llaman calle Sanabria)",
       "way/217699493 «Avenida Principal de El Paraiso»"
     ],
     "nota": "es el nudo donde las dos vías comparten nodo en OpenStreetMap; el calce de OSM al mosaico de 1936 se apoya en los puntos de control de gcp/1936-wgs84.json, cuyo error dejando uno fuera en este sector es del orden de 8 m"
   },
-  "marca_px": [6830, 9848],
-  "marca_nota": "cuadrante noreste del cruce, dentro de la única casa del plano de 1936 que llega a la esquina, a 24 m del nudo. De qué cuadrante es la parcela no consta: el punto puede errar unos 40 m, el ancho del cruce de una acera a la otra.",
+  "marca_px": [
+    6830,
+    9848
+  ],
+  "marca_nota": "cuadrante noreste del cruce, dentro de la casa del plano de 1936 más cercana al nudo, a 24 m de él. De qué cuadrante es la parcela no consta en ninguna fuente, y el noreste gana por poco: su casa queda a 12,4 m del nudo y la del noroeste a 15,5 m. El punto puede errar unos 40 m, el ancho del cruce de una acera a la otra.",
   "planos": {
     "1772": "fuera del dibujo",
     "1843": "fuera del dibujo",
@@ -34,13 +43,66 @@
       "rotulo": "ninguno; el plano no nombra ninguna quinta de este cruce",
       "dibujo": "el cruce está dibujado con sus cuatro cuadrantes edificados; las casas salen como polígonos naranja (edificado), sin rayado ni nombre, que es como el plano trata lo privado. Ventana leída: x 6690–6890 · y 9770–9950, a 5 aumentos con rejilla de 50 px",
       "candidatas_px": [
-        { "cuadrante": "noreste", "bbox_px": [6810, 9832, 6854, 9866], "lados_m": [22, 17], "nota": "la única que llega a la esquina; es donde va la marca" },
-        { "cuadrante": "noroeste", "bbox_px": [6690, 9776, 6758, 9848], "lados_m": [34, 36], "nota": "muy grande para los 15,4 × 17,2 m del plano publicado" },
-        { "cuadrante": "sureste", "bbox_px": [6788, 9900, 6848, 9928], "lados_m": [30, 14], "nota": "su esquina más cercana queda a unos 40 m del cruce" },
-        { "cuadrante": "suroeste", "bbox_px": [6690, 9850, 6718, 9894], "lados_m": [14, 22], "nota": "a unos 70 m del cruce" }
+        {
+          "cuadrante": "noreste",
+          "bbox_px": [
+            6810,
+            9832,
+            6854,
+            9866
+          ],
+          "lados_m": [
+            22,
+            17
+          ],
+          "nota": "la más cercana al cruce, a 12,4 m; es donde va la marca, pero por poco margen sobre la del noroeste"
+        },
+        {
+          "cuadrante": "noroeste",
+          "bbox_px": [
+            6690,
+            9776,
+            6758,
+            9848
+          ],
+          "lados_m": [
+            34,
+            36
+          ],
+          "nota": "a 15,5 m del cruce; muy grande para los 15,4 × 17,2 m de la planta publicada"
+        },
+        {
+          "cuadrante": "sureste",
+          "bbox_px": [
+            6788,
+            9900,
+            6848,
+            9928
+          ],
+          "lados_m": [
+            30,
+            14
+          ],
+          "nota": "a 18,7 m del cruce"
+        },
+        {
+          "cuadrante": "suroeste",
+          "bbox_px": [
+            6690,
+            9850,
+            6718,
+            9894
+          ],
+          "lados_m": [
+            14,
+            22
+          ],
+          "nota": "a 33,6 m del cruce"
+        }
       ],
       "huella": null,
-      "por_que_no": "ninguna de las cuatro casa con las medidas del plano publicado dentro del error de lectura, y nada en el plano dice cuál es: el plano de 1936 no rotula las quintas de El Paraíso"
+      "por_que_no": "ninguna de las cuatro casa con las medidas del plano publicado dentro del error de lectura, y nada en el plano dice cuál es: el plano de 1936 no rotula las quintas de El Paraíso",
+      "distancias": "del nudo de las dos vías de hoy ([6785,2 · 9862,7]) al punto más cercano de cada caja envolvente, calculado, no estimado a ojo: noreste 12,4 m, noroeste 15,5 m, sureste 18,7 m, suroeste 33,6 m. Una primera versión de este archivo daba 40 m para el sureste y 70 m para el suroeste, leídos a ojo sobre la ampliación: estaban mal, casi al doble, y lo señaló CodeRabbit en el PR #449."
     },
     "1946": {
       "rotulo": "ninguno",
@@ -52,8 +114,14 @@
     "fuente": "Guía de arquitectura y paisaje de Caracas, «Villa Julia_PB.pdf» (https://guiaccs.com/wp-content/uploads/2017/08/Villa-Julia_PB.pdf), rotulado «PLANTA BAJA», con barra de escala gráfica 0–5–10 y sin escala numérica",
     "medido_por": "el proyecto, sobre la barra de escala gráfica del PDF (171,9 px/m al renderizar a 2400 ppp); no son cifras publicadas por la Guía",
     "tolerancia_m": 0.05,
-    "alero_m": [15.37, 17.17],
-    "nucleo_de_muros_m": [12.6, 11.69],
+    "alero_m": [
+      15.37,
+      17.17
+    ],
+    "nucleo_de_muros_m": [
+      12.6,
+      11.69
+    ],
     "espesor_de_muro_m": 0.17,
     "ancho_de_corredor_m": 2.04,
     "vuelo_del_alero_m": 0.7,
