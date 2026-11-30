@@ -137,5 +137,13 @@
     "osm": "ningún elemento llamado «Villa Julia» ni etiquetado como patrimonio a 200 m del cruce; los edificios que sí están mapeados junto a la esquina llevan building=apartments. OpenStreetMap está incompleto en el sector: la ausencia no prueba que la casa no esté",
     "wikidata": "sin ítem",
     "estado": "bien de interés cultural desde 2009; la última constancia hallada de que estaba en pie es la fotografía de la propia Guía, subida en agosto de 2017, que no declara autor ni licencia"
-  }
+  },
+  "distancias": [
+    {
+      "de": "marca_px",
+      "a": "cruce_de_hoy.px",
+      "m": 23.6,
+      "que": "de la marca al nudo de la avenida Principal de El Paraíso con Sanabria"
+    }
+  ]
 }

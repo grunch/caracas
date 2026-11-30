@@ -171,9 +171,25 @@ sus intervenciones documentadas son de 2010 en adelante. Las Memorias del Minist
 Gobernación del Distrito Federal: es poco probable que estén ahí.
 
 **Conclusión sobre el suelo de la plaza:** que los planos de 1911, 1936 y 1946 la dibujen distinta no tiene
-explicación documental, y no la va a tener con las fuentes disponibles. La decisión de qué trazado dibujar sigue
-siendo una decisión del proyecto, no un hallazgo. Si se toma, el plano de Razetti de 1911 es hoy la mejor
-evidencia que existe de un trazado, y conviene decirlo así.
+explicación documental, y no la va a tener con las fuentes disponibles.
+
+### La decisión, tomada el 30-11-2026
+
+El responsable la registró en el [#395](https://github.com/grunch/caracas/issues/395): **el suelo de la plaza no
+se dibuja, y el monumento de Gariboldi tampoco se levanta.** La plaza queda como marca y ficha.
+
+**Por qué.** Dibujar el trazado con lo que hay sería elegir entre tres planos que discrepan y presentar esa
+elección como el suelo de la plaza. El mapa puede dejar sin dibujar lo que no sabe; lo que no puede es afirmar
+una forma sin fuente. Una plaza con un trazado inventado es peor que una marcada y sin trazado: la segunda se
+corrige el día que aparezca el documento, la primera queda como un dato falso que nadie vuelve a cuestionar. Lo
+mismo con el monumento: el Catálogo del Patrimonio Cultural lo describe pieza por pieza, pero **no publica
+ninguna medida**, y no hay vista de época con licencia comprobable.
+
+**Qué la cambiaría**, y entonces el suelo y el monumento son un PR corto:
+
+1. Un levantamiento o un plano de parcelas del sector.
+2. Una foto aérea anterior a 1946.
+3. Las actas de la Gobernación del Distrito Federal que decretaron la obra.
 
 ### Confusiones comprobadas y descartadas
 
