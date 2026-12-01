@@ -226,6 +226,13 @@ describe('el plan de verdad', () => {
     expect(filas.filter((f) => f.glifo === null)).toEqual([])
   })
 
+  // el lector descarta la fila cuyo número de celdas no cuadra con su encabezado: eso no puede pasar callado,
+  // porque una fila descartada queda sin comprobar y la guardia pasa igual
+  test('no se le escapa ninguna fila: lee tantas como líneas que empiezan por «| T»', () => {
+    const enElArchivo = md.split('\n').filter((l) => /^\| T/.test(l)).length
+    expect(filas.length).toBe(enElArchivo)
+  })
+
   test('ningún código de tarea está repetido (#476)', () => {
     expect(idsRepetidos(filas)).toEqual([])
   })
