@@ -184,6 +184,12 @@ describe('desajustesDelPlan', () => {
       .toBe('cita el #9999, que no es ningún PR de este repo')
   })
 
+  // si la lista de PR llega vacía (un `gh` sin permisos, una respuesta rara), comparar daría «el plan está al
+  // día»: una guardia no puede decir que todo está bien porque se quedó sin con qué comparar
+  test('con la lista de PR vacía falla en vez de decir que el plan está al día', () => {
+    expect(() => desajustesDelPlan(filas('🔄 [PR #1](x)'), {})).toThrow(/vacía/)
+  })
+
   test('el informe nombra cada fila con su línea y su porqué, y dice que solo avisa', () => {
     const resultado = desajustesDelPlan(filas('🔄 [PR #1](x)'), PRS)
     const texto = informeDelPlan({ ...resultado, repetidos: [] })

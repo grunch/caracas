@@ -63,18 +63,26 @@ async function alIssue(cuerpo, hayQueAvisar) {
   console.log(`→ issue #${mio.number} actualizado y cerrado: el plan volvió a estar al día`)
 }
 
-const md = await readFile(path.join(RAIZ, PLAN), 'utf8')
-const filas = filasDelPlan(md)
-const repetidos = idsRepetidos(filas)
-const { desajustes, avisos, excluidas } = desajustesDelPlan(filas, await estadosDePr())
-const informe = informeDelPlan({ desajustes, avisos, repetidos, excluidas })
-const resumen = `${filas.length} filas · ${desajustes.length} no coinciden · ${avisos.length} sin comprobar · ` +
-  `${excluidas.length} sin comparar · ${repetidos.length} códigos repetidos`
+async function principal() {
+  const md = await readFile(path.join(RAIZ, PLAN), 'utf8')
+  const filas = filasDelPlan(md)
+  const repetidos = idsRepetidos(filas)
+  const { desajustes, avisos, excluidas } = desajustesDelPlan(filas, await estadosDePr())
+  const informe = informeDelPlan({ desajustes, avisos, repetidos, excluidas })
+  const resumen = `${filas.length} filas · ${desajustes.length} no coinciden · ${avisos.length} sin comprobar · ` +
+    `${excluidas.length} sin comparar · ${repetidos.length} códigos repetidos`
+  const hayQueAvisar = Boolean(desajustes.length || repetidos.length)
 
-console.log(`${PLAN}: ${resumen}\n\n${informe}`)
-if (process.env.GITHUB_ACTIONS) {
-  if (desajustes.length || repetidos.length) console.log(`::warning title=${TITULO}::${resumen}`)
-  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${informe}\n\n<sub>${resumen}</sub>\n`)
+  console.log(`${PLAN}: ${resumen}\n\n${informe}`)
+  if (process.env.GITHUB_ACTIONS) {
+    if (hayQueAvisar) console.log(`::warning title=${TITULO}::${resumen}`)
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${informe}\n\n<sub>${resumen}</sub>\n`)
+  }
+  if (bandera('--issue')) await alIssue(`${informe}\n\n<sub>${resumen}</sub>\n`, hayQueAvisar)
+  if (repetidos.length) process.exit(1)
 }
-if (bandera('--issue')) await alIssue(`${informe}\n\n<sub>${resumen}</sub>\n`, Boolean(desajustes.length || repetidos.length))
-if (repetidos.length) process.exit(1)
+
+principal().catch((e) => {
+  console.error(`error: ${e.message}`)
+  process.exit(1)
+})

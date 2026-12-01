@@ -106,6 +106,9 @@ export const PARAGUAS = {
  * `{ [numero]: 'MERGED' | 'OPEN' | 'CLOSED' }` con los PR del repo: un número que no está ahí no es un PR.
  */
 export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
+  // sin ningún PR no hay con qué comparar, y callarse daría «el plan está al día»: el peor resultado posible
+  // para una guardia es decir que todo está bien porque su entrada se vació
+  if (!Object.keys(estadosDePr).length) throw new Error('la lista de PR vino vacía: sin ella no se puede comparar nada')
   const desajustes = []
   const avisos = []
   const excluidas = []
