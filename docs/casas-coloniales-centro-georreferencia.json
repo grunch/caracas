@@ -1,5 +1,5 @@
 {
-  "alcance": "Casas particulares del casco colonial que entran como marca y ficha, sin volumen. Este dossier es de una tanda de tres y crece con cada una: la Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (issue 381); la casa de la familia de Francisco de Miranda, en la esquina de Padre Sierra (issue 379); y la Casa del Conde de San Javier, en la esquina del Conde (issue 380). Acá van, por ahora, las dos primeras.",
+  "alcance": "Casas particulares del casco colonial que entran como marca y ficha, sin volumen. Este dossier es de una tanda de tres y crece con cada una: la Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (issue 381); la casa de la familia de Francisco de Miranda, en la esquina de Padre Sierra (issue 379); y la Casa del Conde de San Javier, en la esquina del Conde (issue 380). Con esta última, el dossier queda completo.",
   "sistema": "píxeles del mosaico base de 1936 (fuentes/derivados/1936/mosaico.tif), 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
   "planos_mirados": {
     "1772": "fuentes/derivados/1772/calzado.tif (Exacto mapa, PARES; calce por identidad de damero, residuos dejando uno fuera: rms 18,73 m, p90 21,66 m)",
@@ -141,6 +141,100 @@
       "un plano de parcelas, un levantamiento o un catastro de la manzana U1772-0054",
       "una medida en metros: no la da Landaeta Rosales 1907, ni Robertson 1929, ni Leal 2006",
       "una fotografía con procedencia y licencia establecidas. La única con procedencia declarada es la lámina frente a la p. 4 de William Spence Robertson, The Life of Miranda (University of North Carolina Press, 1929), «From a recent photograph. Reproduced by courtesy of Señor Vicente Dávila»: el autor de la fotografía no está identificado y el estado de derechos en Venezuela no se estableció"
+    ]
+  },
+  "casa-conde-san-javier": {
+    "resultado": "HUELLA MEDIDA, SIN ALZADO: los planos de 1889 y de 1911 dibujan la masa del edificio en el ángulo noreste de la esquina del Conde, y las dos medidas coinciden dentro del error de calce. No hay ninguna altura en metros, ninguna planta acotada y ninguna imagen con licencia, así que la marca va sin volumen y la huella queda registrada acá para quien pueda cerrarla.",
+    "ubicacion_segun_las_fuentes": "«en el ángulo Noreste de la esquina de El Conde, formada por la intersección de la Avenida Oeste y la calle Norte 4» (decreto del 19-12-1934, transcrito de la Memoria del Ministerio de Relaciones Interiores de 1935); «La parcela noreste de la esquina, en la que se encontraba la casa de este último» (Wikipedia en español, Palacio de Educación Nacional); «ocupó la casa situada justo en la parte noreste de la esquina en 1736» (Fundación Arquitectura y Ciudad, 13-3-2022)",
+    "manzana": "U1772-0205, cuadrilátero [[8635,5 · 6662,2], [8688 · 6417,2], [8930,1 · 6464,3], [8873,9 · 6709,6]], 15.366 m² en 1936; su vértice suroeste es la esquina del Conde",
+    "medicion_1889": {
+      "plano": "Mestre, n.º 12 «M.rio de Fomento Imprenta nacional»",
+      "metodo": "componente conexa del relleno rosado del plano (R−G > 30, R < 225, R > 150, R−B > 45), cerrada y rellenada, sobre la ventana x 8600–8880 · y 6540–6720 del mosaico",
+      "area_m2": 1328,
+      "centro_px": [
+        8697.9,
+        6633.1
+      ],
+      "rectangulo_girado_m": [
+        45.1,
+        38.6
+      ],
+      "bbox_px": [
+        8654,
+        6596,
+        8742,
+        6671
+      ],
+      "llenado_del_rectangulo": 0.76
+    },
+    "medicion_1911": {
+      "plano": "Razetti, n.º 8 «Ministerio de Fomento (Imprenta Nacional) esquina del Conde»",
+      "metodo": "componente conexa de la mancha roja de los edificios públicos (R > 110, R−G > 50, R−B > 40), misma ventana",
+      "area_m2": 999,
+      "centro_px": [
+        8690.2,
+        6627.6
+      ],
+      "rectangulo_girado_m": [
+        39.5,
+        28.5
+      ],
+      "bbox_px": [
+        8648,
+        6597,
+        8731,
+        6660
+      ],
+      "llenado_del_rectangulo": 0.89,
+      "giro_grados": 10.2
+    },
+    "acuerdo_entre_los_dos_planos_m": 4.7,
+    "acuerdo_nota": "los dos centros distan 4,7 m —recalculado de los dos centros que da este mismo archivo: 7,7 px en x y 5,5 px en y, a 0,5 m por píxel—, muy por debajo del p90 del calce de cada plano (12,9 m en 1889 y 12,0 m en 1911): los dos dibujan el mismo edificio",
+    "medicion_1936": {
+      "plano": "DCN de 1936, rectángulo rayado rotulado «MIN. DE EDUCACION»",
+      "metodo": "leído a ojo sobre una rejilla de 20 px (10 m) en la ventana x 8610–8760 · y 6570–6700, con un error de unos 2 px por vértice. NO se midió por detección de color: el rayado no es una mancha maciza y la detección automática, probada, se traga el contorno de la manzana y el rótulo. Las cifras de 1889 y de 1911 sí salen de detección de color y son mucho más firmes que esta",
+      "esquinas_aproximadas_px": [
+        [
+          8647,
+          6601
+        ],
+        [
+          8707,
+          6613
+        ],
+        [
+          8695,
+          6673
+        ],
+        [
+          8646,
+          6662
+        ]
+      ],
+      "lados_aproximados_m": [
+        30.6,
+        30.6,
+        25.1,
+        30.5
+      ],
+      "lectura": "el rectángulo de 1936 es casi cuadrado y MÁS CHICO que las dos masas anteriores: unos 843 m² contra 1.328 m² en 1889 y 999 m² en 1911. Del plano solo no se puede decidir si es la casona o el edificio nuevo: el rótulo «MIN. DE EDUCACION» nombra al ministerio, no al inmueble, y las diferencias de tamaño caben dentro de lo que separan una lectura a ojo y dos calces con p90 de 12 m. Lo que decide que la casona no llega a 1936 es la cadena documental (decreto del 19-12-1934 sobre un inmueble ya nacional, obras de 1935 a 1938 y demolición como primera fase), no esta medida",
+      "area_aproximada_m2": 843
+    },
+    "medicion_1946": "la hoja de 1950 a 0,64 m por píxel no dibuja edificios en esta manzana: solo el contorno de la cuadra y los rótulos de las calles. Sin dato",
+    "medicion_1935": "el plano pictórico de Sosa rotula «M. Educación Nacional» junto a esta esquina pero NO dibuja ningún alzado ahí, mientras que sí dibuja los de «M. Fomento», «M. de Hacienda» y «Correos». Es un argumento de ausencia, no una prueba: un caserón colonial no era «monumental» para ese plano",
+    "marca_px": [
+      8694,
+      6630
+    ],
+    "marca_nota": "el punto medio entre los dos centros medidos (1889 y 1911), redondeado. Error estimado: ±13 m, el p90 del calce de los dos planos",
+    "donde_no_hay_huella": {
+      "1772": "el Exacto mapa pinta las manzanas macizas de rojo, sin casas: no separa ningún edificio particular",
+      "1843": "el facsímil de Jesurún es un grabado rayado de manzanas: tampoco separa edificios"
+    },
+    "que_haria_falta_para_modelarla": [
+      "una altura en metros o un número de pisos con fuente de archivo (las fuentes solo dicen «dos plantas» y «parte alta / parte baja»)",
+      "una planta acotada o un plano de parcelas de la manzana U1772-0205",
+      "un ejemplar con licencia declarada de la litografía de Henrique Neun del Álbum de Caracas y Venezuela (1877-1878), que retrata la casa: la copia que circula no declara licencia y no está en ningún repositorio con plantilla de dominio público"
     ]
   }
 }
