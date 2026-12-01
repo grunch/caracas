@@ -1,0 +1,221 @@
+/**
+ * La guardia del plan (#475): avisar cuando `specs/07-plan-de-implementacion.md` y el estado real de los PR no
+ * coinciden, y que ningún código de tarea esté repetido (#476).
+ *
+ * Lo frágil aquí tampoco es la comparación: es el LECTOR de filas. Si no reconoce una forma de tabla, o toma por
+ * PR un número que es un issue, la fila queda sin comprobar y la guardia pasa callada. Por eso se prueba con
+ * filas literales —las dos formas de tabla y las tres trampas medidas en el #446— antes de mirar el plan real.
+ */
+import { describe, test, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, PARAGUAS } from '../../tools/plan-al-dia-lib.mjs'
+
+const PLAN = path.resolve(import.meta.dirname, '../../specs/07-plan-de-implementacion.md')
+
+const CUATRO = [
+  '| ID | Tarea | PR | Estado |',
+  '|---|---|---|---|',
+  '| T06 | `AGENTS.md`: límite de 3000 líneas | #1 | ✅ |',
+  '| T03 | Visor base | — (commit inicial) | ✅ |',
+].join('\n')
+
+const CINCO = [
+  '| ID | Tarea | Depende de | Listo cuando | Estado |',
+  '|---|---|---|---|---|',
+  '| T10 | **CI en GitHub Actions** | — | cada PR muestra checks | ✅ #5 |',
+  '| T76.A2 | Campos WebP | T76 | igualdad de canales | 🔄 [PR #470](https://github.com/grunch/caracas/pull/470), pruebas hechas |',
+].join('\n')
+
+describe('filasDelPlan: el lector de las dos formas de tabla', () => {
+  test('lee la tabla de cuatro columnas, con el PR en su propia columna', () => {
+    expect(filasDelPlan(CUATRO).map((f) => ({ id: f.id, glifo: f.glifo, numeros: f.numeros }))).toEqual([
+      { id: 'T06', glifo: '✅', numeros: [1] },
+      { id: 'T03', glifo: '✅', numeros: [] },
+    ])
+  })
+
+  test('lee la tabla de cinco columnas, con el número dentro de la celda de estado', () => {
+    expect(filasDelPlan(CINCO).map((f) => ({ id: f.id, glifo: f.glifo, numeros: f.numeros }))).toEqual([
+      { id: 'T10', glifo: '✅', numeros: [5] },
+      { id: 'T76.A2', glifo: '🔄', numeros: [470] },
+    ])
+  })
+
+  test('el estado es siempre la última celda, sea la tabla de cuatro o de cinco', () => {
+    const filas = filasDelPlan(`${CUATRO}\n\n## Fase\n\n${CINCO}`)
+    expect(filas.length).toBe(4)
+    expect(filas.map((f) => f.glifo)).toEqual(['✅', '✅', '✅', '🔄'])
+  })
+
+  test('no toma por fila el encabezado ni la línea de guiones ni la prosa entre tablas', () => {
+    expect(filasDelPlan('texto\n\n| ID | Tarea | PR | Estado |\n|---|---|---|---|\n| T01 | x | #2 | ✅ |\n\nmás texto')
+      .map((f) => f.id)).toEqual(['T01'])
+  })
+
+  test('una tabla sin encabezado de ID no es del plan y se deja fuera', () => {
+    expect(filasDelPlan('| Archivo | Contenido |\n|---|---|\n| 01-producto.md | UX |')).toEqual([])
+  })
+
+  test('el número de línea es el del archivo, para poder señalar la fila', () => {
+    expect(filasDelPlan(CUATRO)[0].linea).toBe(3)
+  })
+
+  test('junta los números de la columna de PR y de la celda de estado, en ese orden', () => {
+    const fila = filasDelPlan('| ID | Tarea | PR | Estado |\n|---|---|---|---|\n| T1 | x | #10 | ✅ también #11 |')[0]
+    expect(fila.numeros).toEqual([10, 11])
+  })
+
+  test('no mira los números de las columnas del medio: ahí se citan issues de otras tareas', () => {
+    const fila = filasDelPlan(['| ID | Tarea | Depende de | Listo cuando | Estado |', '|---|---|---|---|---|',
+      '| T82.X | Tarea (#245) | T82 | lo que pide el #246 | ✅ [PR #423](x) |'].join('\n'))[0]
+    expect(fila.numeros).toEqual([423])
+  })
+
+  test('dice si la celda de estado dice tener un PR, aunque no lo enlace', () => {
+    const filas = filasDelPlan(['| ID | Tarea | Depende de | Listo cuando | Estado |', '|---|---|---|---|---|',
+      '| T1 | x | — | y | 🔄 PR abierto |', '| T2 | x | — | y | 🔄 la auditoría sigue en curso |'].join('\n'))
+    expect(filas.map((f) => f.mencionaPr)).toEqual([true, false])
+  })
+
+  test('una celda de estado sin glifo conocido deja la fila sin estado', () => {
+    expect(filasDelPlan('| ID | Tarea | PR | Estado |\n|---|---|---|---|\n| T1 | x | #2 | hecho |')[0].glifo).toBeNull()
+  })
+})
+
+describe('idsRepetidos (#476)', () => {
+  test('un código que nombra dos tareas sale con sus dos líneas', () => {
+    const md = ['| ID | Tarea | PR | Estado |', '|---|---|---|---|', '| T82.CM | Circo | #284 | ✅ |',
+      '| T82.NC | Nuevo Circo | #283 | ✅ |', '| T82.CM | Calles de 1936 | #423 | ✅ |'].join('\n')
+    expect(idsRepetidos(filasDelPlan(md))).toEqual([{ id: 'T82.CM', lineas: [3, 5] }])
+  })
+
+  test('sin repetidos, lista vacía', () => {
+    expect(idsRepetidos(filasDelPlan(CINCO))).toEqual([])
+  })
+
+  test('tres filas con el mismo código salen una vez con sus tres líneas', () => {
+    const md = ['| ID | Tarea | PR | Estado |', '|---|---|---|---|', '| T1 | a | #1 | ✅ |', '| T1 | b | #2 | ✅ |',
+      '| T1 | c | #3 | ✅ |'].join('\n')
+    expect(idsRepetidos(filasDelPlan(md))).toEqual([{ id: 'T1', lineas: [3, 4, 5] }])
+  })
+})
+
+describe('desajustesDelPlan', () => {
+  const PRS = { 1: 'MERGED', 5: 'MERGED', 10: 'OPEN', 20: 'CLOSED', 106: 'MERGED', 104: 'CLOSED' }
+  const filas = (...celdas) => filasDelPlan(['| ID | Tarea | Depende de | Listo cuando | Estado |', '|---|---|---|---|---|',
+    ...celdas.map((c, i) => `| T${i + 1} | x | — | y | ${c} |`)].join('\n'))
+
+  test('fusionada con su PR fusionado: nada que decir', () => {
+    expect(desajustesDelPlan(filas('✅ [PR #1](x)'), PRS)).toEqual({ desajustes: [], avisos: [], excluidas: [] })
+  })
+
+  test('en curso con su PR ya fusionado: el desajuste que crece doce filas por día', () => {
+    const { desajustes } = desajustesDelPlan(filas('🔄 [PR #1](x), pruebas hechas'), PRS)
+    expect(desajustes.map((d) => ({ id: d.id, pr: d.pr, porque: d.porque }))).toEqual([
+      { id: 'T1', pr: 1, porque: 'dice «en curso» y su PR #1 ya está fusionado' },
+    ])
+  })
+
+  test('pendiente con su PR ya fusionado también es desajuste', () => {
+    expect(desajustesDelPlan(filas('⏳ [PR #5](x)'), PRS).desajustes[0].porque).toBe('dice «pendiente» y su PR #5 ya está fusionado')
+  })
+
+  test('fusionada con su PR todavía abierto es desajuste al revés', () => {
+    expect(desajustesDelPlan(filas('✅ [PR #10](x)'), PRS).desajustes[0].porque).toBe('dice «fusionada» y su PR #10 sigue abierto')
+  })
+
+  test('un PR cerrado sin fusionar AVISA, no falla: puede estar sustituido a propósito', () => {
+    const { desajustes, avisos } = desajustesDelPlan(filas('✅ [PR #106](x) (sustituye #104)', '🔄 [PR #20](x)'), PRS)
+    expect(desajustes).toEqual([])
+    expect(avisos.map((a) => a.porque)).toEqual(['dice «en curso» y su PR #20 se cerró sin fusionar; ¿lo sustituyó otro?'])
+  })
+
+  test('un número que no es PR (un issue citado en la nota) no se toma por PR', () => {
+    const { desajustes, avisos } = desajustesDelPlan(filas('⏳ lo que haría falta está en el #395'), PRS)
+    expect({ desajustes, avisos }).toEqual({ desajustes: [], avisos: [] })
+  })
+
+  test('si el primer número es un issue y el segundo un PR, vale el PR', () => {
+    expect(desajustesDelPlan(filas('🔄 sale del #395; [PR #1](x)'), PRS).desajustes[0].pr).toBe(1)
+  })
+
+  test('una tarea paraguas en curso sin PR citado no se reprocha', () => {
+    expect(desajustesDelPlan(filas('🔄 la auditoría sigue en curso'), PRS)).toEqual({ desajustes: [], avisos: [], excluidas: [] })
+  })
+
+  test('una fila declarada paraguas no se compara, aunque cite un PR fusionado', () => {
+    const md = ['| ID | Tarea | Depende de | Listo cuando | Estado |', '|---|---|---|---|---|',
+      '| T82 | paraguas | T81 | R1–R12 | 🔄 Spec y workflows (T82.0 #1) |'].join('\n')
+    const { desajustes, excluidas } = desajustesDelPlan(filasDelPlan(md), PRS)
+    expect(desajustes).toEqual([])
+    expect(excluidas.map((e) => e.id)).toEqual(['T82'])
+  })
+
+  test('la misma fila, con otro código, sí se compara: la exclusión es por ID declarado, no por redacción', () => {
+    const md = ['| ID | Tarea | Depende de | Listo cuando | Estado |', '|---|---|---|---|---|',
+      '| T99 | paraguas | T81 | R1–R12 | 🔄 Spec y workflows (T99.0 #1) |'].join('\n')
+    expect(desajustesDelPlan(filasDelPlan(md), PRS).desajustes[0].porque).toBe('dice «en curso» y su PR #1 ya está fusionado')
+  })
+
+  test('el informe dice cuáles no comparó, para que la exclusión no se olvide', () => {
+    const texto = informeDelPlan({ desajustes: [], avisos: [], repetidos: [], excluidas: [{ id: 'T82', porque: 'paraguas' }] })
+    expect(texto).toContain('T82')
+    expect(texto).toMatch(/[Ss]in comparar/)
+  })
+
+  test('pero si dice tener un PR y no lo enlaza, avisa', () => {
+    expect(desajustesDelPlan(filas('🔄 PR abierto'), PRS).avisos[0].porque)
+      .toBe('dice tener un PR y no se puede identificar ninguno en la celda')
+  })
+
+  test('una fila sin estado reconocido avisa en vez de quedar sin comprobar', () => {
+    expect(desajustesDelPlan(filas('hecho hace tiempo'), PRS).avisos[0].porque).toBe('no tiene ningún estado reconocido (✅ 🔄 ⏳ ⛔)')
+  })
+
+  test('pendiente con su PR abierto avisa; en curso con su PR abierto está bien', () => {
+    const { desajustes, avisos } = desajustesDelPlan(filas('⏳ [PR #10](x)', '🔄 [PR #10](x)'), PRS)
+    expect(desajustes).toEqual([])
+    expect(avisos.map((a) => a.id)).toEqual(['T1'])
+  })
+
+  test('un número citado que no existe en el repo avisa en vez de pasar como válido', () => {
+    expect(desajustesDelPlan(filas('✅ [PR #9999](x)'), PRS).avisos[0].porque)
+      .toBe('cita el #9999, que no es ningún PR de este repo')
+  })
+
+  test('el informe nombra cada fila con su línea y su porqué, y dice que solo avisa', () => {
+    const resultado = desajustesDelPlan(filas('🔄 [PR #1](x)'), PRS)
+    const texto = informeDelPlan({ ...resultado, repetidos: [] })
+    expect(texto).toContain('T1')
+    expect(texto).toContain('su PR #1 ya está fusionado')
+    expect(texto).toMatch(/avisa/i)
+  })
+
+  test('el informe sin nada que decir lo dice', () => {
+    expect(informeDelPlan({ desajustes: [], avisos: [], repetidos: [] })).toMatch(/al día/i)
+  })
+})
+
+describe('el plan de verdad', () => {
+  const md = readFileSync(PLAN, 'utf8')
+  const filas = filasDelPlan(md)
+
+  test('lee todas las filas del plan: si el lector se rompe, esto cae antes que todo lo demás', () => {
+    expect(filas.length).toBeGreaterThan(150)
+    expect(filas.filter((f) => f.glifo === null)).toEqual([])
+  })
+
+  test('ningún código de tarea está repetido (#476)', () => {
+    expect(idsRepetidos(filas)).toEqual([])
+  })
+
+  test('cada fila tiene un ID que empieza por T', () => {
+    for (const f of filas) expect(f.id).toMatch(/^T\d/)
+  })
+
+  test('cada fila declarada paraguas sigue existiendo: una exclusión no sobrevive a un renombre', () => {
+    const ids = new Set(filas.map((f) => f.id))
+    for (const id of Object.keys(PARAGUAS)) expect(ids).toContain(id)
+  })
+})
