@@ -96,7 +96,10 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 
 **Los deterministas** (bytes, triángulos y llamadas de dibujo) son los únicos que sirven para comparar dos ramas
 con una corrida cada una. Los de tiempo piden la máquina quieta y varias corridas: una sola por encima de su
-tope no es evidencia de nada.
+tope no es evidencia de nada. Medido el mismo día, en el mismo árbol y con el mismo build de `main`, pero con
+cuatro agentes más trabajando en paralelo (*load average* entre 16 y 33 en 16 núcleos): `casasMs` **4 628 /
+8 986 / 12 701** y `msPorCuadroCentro` **8,4 / 12,2 / 16,8**. Son 2,7× y 2× sin que cambie una línea de código,
+así que estos topes **no sirven como compuerta automática**: se calibran y se leen con la máquina quieta.
 
 Un PR que toca la carga, la geometría, los shaders o las texturas corre la medición antes y después y pega las
 dos en su descripción, en la sección **Rendimiento** de la plantilla. Las reglas (no empeorar más que el ruido,
