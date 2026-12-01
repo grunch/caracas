@@ -313,7 +313,7 @@ export const PASOS = [
     // El sitio no lo lee: 0,44 MB (0,16 MB con gzip) de 120 MB del paquete, medidos el 1-12-2026.
     id: 'calles-1936', entradas: [`${D}/tramos.json`, `${D}/mosaico.json`],
     salidas: ['public/datos/calles-1936.json'],
-    codigo: ['tools/calles-nucleos.mjs', 'tools/calles-nucleos-lib.mjs', 'tools/solar-hitos.mjs'],
+    codigo: ['tools/calles-nucleos.mjs', 'tools/calles-nucleos-lib.mjs', 'tools/solar-hitos.mjs'], // de solar-hitos solo sale NUCLEO_DE_CALZADA_M
     cmd: () => ['node', 'tools/calles-nucleos.mjs', `${D}/tramos.json`, `${D}/mosaico.json`],
   },
   {

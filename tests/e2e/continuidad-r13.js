@@ -87,70 +87,112 @@ export const ROCE = 0.1
 
 /**
  * Paso del muestreo de la huella, en px del plano (de 0,5 m). La fracción de área se mide muestreando, no
- * recortando polígonos: el núcleo de calzada mide 4 m de ancho, así que con 0,25 m de paso lo cruzan dieciséis
- * muestras. **El límite declarado de este método**: la fracción trae el error del muestreo (del orden de un
- * punto porcentual en una casa de 100 m²), así que una huella que tenga justo el 10 % sobre la calzada puede caer
- * de cualquier lado del umbral. Medido en el km² de la muestra de `datos-2026-12-01-1bc80d4`, las dos muertes de
- * 1936 que dependen de esta regla dan 17,9 % y 23,2 %: a 7,9 y 13,2 puntos del umbral, muy lejos de ese error.
+ * recortando polígonos. **El límite declarado de este método**: la fracción trae el error del muestreo (del orden
+ * de un punto porcentual en una casa de 100 m²), así que una huella que tenga justo el 10 % sobre la calzada puede
+ * caer de cualquier lado del umbral. Medido en el km² de la muestra de `datos-2026-12-01-1bc80d4`, las dos muertes
+ * de 1936 que dependen de esta regla dan 19,1 % y 23,2 %: a 9,1 y 13,2 puntos del umbral, lejos de ese error.
  */
 const PASO_PX = 0.5
 
-/** Motivo de una muerte que no se puede decidir porque el release no trae los núcleos de calzada de 1936. */
+/**
+ * Media anchura del núcleo de calzada, en px del plano: `NUCLEO_DE_CALZADA_M / 2` (2 m, de `tools/solar-hitos.mjs`)
+ * sobre los 0,5 m que mide un píxel del plano base. Un punto está en el núcleo si queda a esto o menos de un eje,
+ * que es lo que `nucleosDeCalzada` dibuja engordando cada polilínea por la mitad del ancho.
+ */
+export const MEDIO_NUCLEO_PX = 4
+
+/** Motivo de una muerte que no se puede decidir porque el release no trae los ejes de las calles de 1936. */
 export const SIN_CALZADA_DE_1936 = 'sin los núcleos de calzada de 1936 no se puede decidir'
 
-/** ¿El punto cae en una pieza del núcleo? Dentro de su anillo y fuera de sus huecos. */
-const enLaPieza = (p, { poligono, huecos = [] }) => puntoEnPoligono(p, poligono) && !huecos.some((h) => puntoEnPoligono(p, h))
+/** Distancia del punto (x, y) al segmento a–b, en las unidades en que vengan los tres. */
+function alSegmento(x, y, [ax, ay], [bx, by]) {
+  const [dx, dy] = [bx - ax, by - ay]
+  const largo2 = dx * dx + dy * dy
+  const t = largo2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / largo2)) : 0
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy)
+}
 
 /**
- * La fracción de la huella (0 a 1) que cae sobre el núcleo de calzada. `calzada`: las piezas de
- * `datos/calles-1936.json` ([{ poligono, huecos }], en px del plano). Una huella sin ninguna muestra adentro
- * (más chica que el paso) da 0: no se excusa sola.
+ * Los segmentos de los ejes que pueden tocar la caja [x0, y0, x1, y1]: los que tienen su propia caja, crecida por
+ * `MEDIO_NUCLEO_PX`, dentro de ella. `ejes` son polilíneas en px del plano, como las sirve `datos/calles-1936.json`.
+ *
+ * Esto no es una optimización cosmética: son 2.447 ejes con 9.133 puntos. Medido sobre las dos casas de 1936 de
+ * la muestra que dependen de esta regla, con el descarte cuestan 18,9 ms y 8,2 ms, y sin él 6,0 s cada una.
  */
-export function fraccionSobreLaCalzada(calzada, huella) {
-  const [x0, y0, x1, y1] = cajaDe(huella)
+export function segmentosCerca(ejes, [x0, y0, x1, y1]) {
+  const cerca = []
+  for (const eje of ejes) {
+    for (let k = 0; k + 1 < eje.length; k++) {
+      const [a, b] = [eje[k], eje[k + 1]]
+      const [ax, bx] = a[0] <= b[0] ? [a[0], b[0]] : [b[0], a[0]]
+      const [ay, by] = a[1] <= b[1] ? [a[1], b[1]] : [b[1], a[1]]
+      if (ax - MEDIO_NUCLEO_PX <= x1 && bx + MEDIO_NUCLEO_PX >= x0
+        && ay - MEDIO_NUCLEO_PX <= y1 && by + MEDIO_NUCLEO_PX >= y0) cerca.push([a, b])
+    }
+  }
+  return cerca
+}
+
+/**
+ * La fracción de la huella (0 a 1) que cae sobre el núcleo de calzada: las muestras de adentro de la huella que
+ * quedan a `MEDIO_NUCLEO_PX` o menos de un eje, sobre las muestras de adentro. `ejes`: las polilíneas de
+ * `datos/calles-1936.json`. Una huella sin ninguna muestra adentro (más chica que el paso) da 0: no se excusa sola.
+ */
+export function fraccionSobreLaCalzada(ejes, huella) {
+  const caja = cajaDe(huella)
+  const [x0, y0, x1, y1] = caja
+  const cerca = segmentosCerca(ejes, caja)
+  if (!cerca.length) return 0
   let [dentro, sobre] = [0, 0]
   for (let y = y0 + PASO_PX / 2; y < y1; y += PASO_PX) {
     for (let x = x0 + PASO_PX / 2; x < x1; x += PASO_PX) {
       if (!puntoEnPoligono([x, y], huella)) continue
       dentro++
-      if (calzada.some((pieza) => enLaPieza([x, y], pieza))) sobre++
+      if (cerca.some(([a, b]) => alSegmento(x, y, a, b) <= MEDIO_NUCLEO_PX)) sobre++
     }
   }
   return dentro ? sobre / dentro : 0
 }
 
 /**
- * Las piezas del núcleo de calzada que sirve el sitio, o **null** si este release todavía no las trae. Es el
- * filtro de esta guardia, y el filtro es la parte frágil: cuando deja pasar lo que no debe, el test pasa. Por eso
+ * Los ejes de las calles de 1936 que sirve el sitio, o **null** si este release todavía no los trae. Es el filtro
+ * de esta guardia, y el filtro es la parte frágil: cuando deja pasar lo que no debe, el test pasa. Por eso
  * distingue tres cosas y no dos:
  *
  * - **no está** (404, o el `index.html` con que Vite responde 200 a lo que no existe): `null`, y las muertes que
  *   solo este mecanismo podría explicar se reportan con `SIN_CALZADA_DE_1936`, sin darlas por buenas;
- * - **está y es legible**: sus piezas, aunque sean cero (un release con la calzada vacía no excusa nada);
- * - **está y está roto** (no es JSON, o no trae la lista de piezas, o una pieza no es un anillo): **revienta**. Un
- *   archivo roto no es un archivo ausente, y tratarlo como ausente sería apagar la guardia en silencio.
+ * - **está y es legible**: sus ejes, aunque sean cero (un release con la calzada vacía no excusa nada);
+ * - **está y está roto** (no es JSON, no trae la lista de ejes, un eje no es una polilínea de pares de números, o
+ *   su núcleo no mide lo que esta guardia supone): **revienta**. Un archivo roto no es un archivo ausente, y
+ *   tratarlo como ausente sería apagar la guardia en silencio.
  *
- * Lo que **no** comprueba: que las piezas sean las de los tramos de este release (eso lo dice `tramos_sha256`,
- * que esta guardia no puede cotejar porque `fuentes/` no viaja al sitio) ni que los anillos no se corten solos.
+ * Que el ancho se compruebe y no se lea importa: si el generador cambiara `NUCLEO_DE_CALZADA_M` o la escala del
+ * plano, `MEDIO_NUCLEO_PX` quedaría viejo y la guardia mediría otra franja sin avisar.
+ *
+ * Lo que **no** comprueba: que los ejes sean los de los tramos de este release (eso lo dice `tramos_sha256`, que
+ * esta guardia no puede cotejar porque `fuentes/` no viaja al sitio).
  */
 export function calzadaServida({ ok, tipo, texto }) {
   if (!ok || !tipo.includes('json')) return null
   const datos = JSON.parse(texto)
-  if (!Array.isArray(datos?.piezas)) throw new Error('datos/calles-1936.json: no trae la lista «piezas»')
-  for (const [k, pieza] of datos.piezas.entries()) {
-    const anillos = [pieza?.poligono, ...(pieza?.huecos ?? [])]
-    if (!anillos.every((a) => Array.isArray(a) && a.length >= 3 && a.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))) {
-      throw new Error(`datos/calles-1936.json: la pieza ${k} no es un anillo de pares de números`)
+  if (!Array.isArray(datos?.ejes)) throw new Error('datos/calles-1936.json: no trae la lista «ejes»')
+  const medio = (datos.nucleo_m / 2) / datos.m_por_px
+  if (!(medio === MEDIO_NUCLEO_PX)) {
+    throw new Error(`datos/calles-1936.json: su núcleo mide ${datos.nucleo_m} m a ${datos.m_por_px} m/px, o sea ${medio} px de media anchura, y esta guardia mide ${MEDIO_NUCLEO_PX}`)
+  }
+  for (const [k, eje] of datos.ejes.entries()) {
+    if (!Array.isArray(eje) || eje.length < 2 || !eje.every((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) {
+      throw new Error(`datos/calles-1936.json: el eje ${k} no es una polilínea de pares de números`)
     }
   }
-  return datos.piezas
+  return datos.ejes
 }
 
 /**
  * Las casas que murieron sin que la R13 lo explique: [{ casa, motivo }]. `muertas` son las que estaban en pie en la
  * época anterior y no en esta ([{ casa, huella }], la huella en px del plano); `antes` y `ahora`, el campo y el canal
- * de cada época ({ campo, canal }); `recintos`, los de los hitos en pie en esta; `calzada`, las piezas del núcleo
- * de calzada de 1936 (`[]` antes de esa época, donde el mecanismo no existe; `null` si el release no las trae).
+ * de cada época ({ campo, canal }); `recintos`, los de los hitos en pie en esta; `calzada`, los ejes de las calles
+ * de 1936 (`[]` antes de esa época, donde el mecanismo no existe; `null` si el release no los trae).
  *
  * Tres cosas explican una muerte, que son los tres mecanismos que tiene el generador:
  *
@@ -160,8 +202,9 @@ export function calzadaServida({ ok, tipo, texto }) {
  * 2. **El suelo bajo la casa dejó de ser manzana**, aunque el resto siga: ahí se retiró una franja. El propio campo
  *    lo corrobora, y eso lo distingue de un hueco: un hueco deja el suelo como manzana y la casa desaparecida.
  * 3. **El núcleo de calzada de una calle de 1936 le pasa encima** (mecanismo del #423, `casasRetiradasPorCalle`),
- *    con el `ROCE` del generador. Se mide contra el mismo dato y con el mismo umbral que
- *    `tools/geo/calles_manzanas.py`, así que la casa que el generador mató por una calle siempre lo pasa.
+ *    con el `ROCE` del generador: un décimo o más de la huella a `MEDIO_NUCLEO_PX` o menos de un eje del plano.
+ *    Se mide contra el mismo dato y con el mismo umbral que `tools/geo/calles_manzanas.py`, así que la casa que el
+ *    generador mató por una calle siempre lo pasa.
  *
  * **Lo que esta tercera regla no distingue** (declarado, no insinuado): el generador solo abre la franja cuando la
  * calle parte la manzana heredada en dos partes de 100 m² y 25 m de ancho, y acá eso no se comprueba. Así que

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ROCE, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, texelDe } from '../e2e/continuidad-r13.js'
+import { MEDIO_NUCLEO_PX, ROCE, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -125,8 +125,8 @@ describe('muertes que la R13 no explica', () => {
     // la única manera que le queda a un error del generador de pasar inadvertido, y no pasa
     expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [HITO_SOBRE_A] }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
-    // una pieza de calzada lejos tampoco la salva: la casa va de 80 a 90 px y la pieza, en 300
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [{ poligono: cuadro(300, 0) }] }))
+    // un eje de calzada lejos tampoco la salva: la casa va de 80 a 90 px y el eje, en 300
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [[[300, 0], [300, 60]]] }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
@@ -196,11 +196,12 @@ describe('muertes que la R13 no explica', () => {
   // dice comprobar es otro: tools/solar-hitos.mjs::nucleosDeCalzada engorda por la mitad de 4 m las polilíneas con
   // `en1936` de fuentes/derivados/1936/tramos.json y las une, y tools/geo/calles_manzanas.py mata la casa heredada
   // con un décimo o más de su huella sobre lo que esa calzada abre.
-  // La franja va de y=22 a y=26 sobre la casa enB (80–90 × 20–30 px): 10 × 4 de 10 × 10, el 40 % de la huella.
-  const FRANJA_SOBRE_B = { poligono: [[78, 22], [92, 22], [92, 26], [78, 26]] }
+  // El eje cruza la casa enB (80–90 × 20–30 px) por y=24, y el núcleo llega a MEDIO_NUCLEO_PX (4 px) de él: cubre
+  // de y=20 a y=28, o sea 8 de los 10 px de fondo, el 80 % de la huella.
+  const EJE_SOBRE_B = [[78, 24], [92, 24]]
 
   it('el núcleo de calzada de 1936 explica la muerte: es el dato que usa el generador', () => {
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [FRANJA_SOBRE_B] })).toEqual([])
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [EJE_SOBRE_B] })).toEqual([])
   })
 
   it('un eje de calle de OpenStreetMap ya no explica ninguna muerte: no son las calles de 1936', () => {
@@ -222,21 +223,22 @@ describe('muertes que la R13 no explica', () => {
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
-  it('una franja que roza la casa no la explica: hace falta el décimo del generador', () => {
-    // franja de 0,5 px de alto sobre los 10 px de ancho de enB: 5 px² de 100, el 5 %, por debajo del ROCE de 0,1
-    const roce = { poligono: [[78, 22], [92, 22], [92, 22.5], [78, 22.5]] }
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [roce] }))
+  it('un eje que solo roza la casa no la explica: hace falta el décimo del generador', () => {
+    // el eje corre por y=15,5, a 4,5 px del borde de arriba de enB (y=20): el núcleo llega a y=19,5 y no la toca
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [[[78, 15.5], [92, 15.5]]] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+    // y rozando de verdad: el eje por y=16,5 cubre hasta y=20,5, o sea medio píxel de los diez de fondo (5 %)
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [[[78, 16.5], [92, 16.5]]] }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
-  it('lo que un circuito de calles encierra no es calzada: el hueco de la pieza no excusa', () => {
-    // la pieza cubre la casa entera, pero su hueco también: la casa está en el terreno de adentro, no en la calzada
-    const conHueco = {
-      poligono: [[70, 10], [100, 10], [100, 40], [70, 40]],
-      huecos: [[[78, 18], [92, 18], [92, 32], [78, 32]]],
-    }
-    expect(fraccionSobreLaCalzada([conHueco], cuadro(80, 20))).toBe(0)
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [conHueco] }))
+  // Lo que un circuito de calles encierra no es calzada. Con la unión engordada eso eran los huecos de cada pieza,
+  // que había que respetar aparte; midiendo la distancia a los ejes el terreno de adentro queda fuera solo.
+  it('el terreno que encierra un circuito de calles no es calzada', () => {
+    // cuatro ejes alrededor de la casa enB, a más de MEDIO_NUCLEO_PX de ella por los cuatro lados
+    const circuito = [[[70, 15], [100, 15]], [[70, 35], [100, 35]], [[75, 10], [75, 40]], [[95, 10], [95, 40]]]
+    expect(fraccionSobreLaCalzada(circuito, cuadro(80, 20))).toBe(0)
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: circuito }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 })
@@ -244,22 +246,63 @@ describe('muertes que la R13 no explica', () => {
 describe('la fracción de la huella sobre el núcleo de calzada', () => {
   const casa = cuadro(80, 20) // 10 × 10 px del plano, o sea 5 × 5 m: 100 px² de área
 
-  it('mide el área común y no la del contorno, con el error del muestreo declarado', () => {
-    // franja de y=22 a y=26 sobre todo el ancho: 10 × 4 de 10 × 10, el 40 % exacto
-    expect(fraccionSobreLaCalzada([{ poligono: [[78, 22], [92, 22], [92, 26], [78, 26]] }], casa)).toBeCloseTo(0.4, 2)
-    // y media banda de 0,5 px: 5 px² de 100, el 5 % exacto, que el muestreo de 0,5 px acierta
-    expect(fraccionSobreLaCalzada([{ poligono: [[78, 22], [92, 22], [92, 22.5], [78, 22.5]] }], casa)).toBeCloseTo(0.05, 2)
+  it('mide el área común, con las constantes del generador', () => {
+    // el núcleo mide 4 m de ancho sobre un plano de 0,5 m por píxel: 4 px de media anchura
+    expect([MEDIO_NUCLEO_PX, ROCE]).toEqual([4, 0.1])
+    // un eje por y=15: el núcleo llega a y=19, justo por debajo de la casa (20–30). Nada en común.
+    expect(fraccionSobreLaCalzada([[[78, 15], [92, 15]]], casa)).toBe(0)
+    // un eje por y=18: el núcleo llega a y=22, o sea 2 px de los 10 de fondo, el 20 %
+    expect(fraccionSobreLaCalzada([[[78, 18], [92, 18]]], casa)).toBeCloseTo(0.2, 2)
+    // un eje por el medio (y=25): el núcleo cubre de y=21 a y=29, el 80 %
+    expect(fraccionSobreLaCalzada([[[78, 25], [92, 25]]], casa)).toBeCloseTo(0.8, 2)
   })
 
-  it('suma las piezas que la pisan y no cuenta dos veces la misma muestra', () => {
-    const a = { poligono: [[78, 22], [92, 22], [92, 24], [78, 24]] } // 20 px²: 20 %
-    const b = { poligono: [[78, 23], [92, 23], [92, 26], [78, 26]] } // 30 px², 10 de ellos en común con a
-    expect(fraccionSobreLaCalzada([a, b], casa)).toBeCloseTo(0.4, 2)
+  it('un eje que solo entra en parte del ancho cubre solo esa parte', () => {
+    // el eje va de x=78 a x=85 por y=25: cubre hasta x=89 por el remate redondo de la punta, y de y=21 a y=29
+    const f = fraccionSobreLaCalzada([[[78, 25], [85, 25]]], casa)
+    expect(f).toBeGreaterThan(0.4)
+    expect(f).toBeLessThan(0.8)
   })
 
-  it('una pieza lejos no aporta nada, y el ROCE es el del generador', () => {
-    expect(fraccionSobreLaCalzada([{ poligono: cuadro(300, 300) }], casa)).toBe(0)
-    expect(ROCE).toBe(0.1)
+  it('no cuenta dos veces la misma muestra, aunque dos ejes la cubran', () => {
+    const cruz = [[[78, 25], [92, 25]], [[85, 10], [85, 40]]]
+    expect(fraccionSobreLaCalzada(cruz, casa)).toBeGreaterThan(0.8)
+    expect(fraccionSobreLaCalzada(cruz, casa)).toBeLessThanOrEqual(1)
+  })
+
+  it('un eje lejos no aporta nada', () => {
+    expect(fraccionSobreLaCalzada([[[300, 300], [310, 310]]], casa)).toBe(0)
+  })
+})
+
+/**
+ * El descarte por caja no es cosmético: son 2.447 ejes con 9.133 puntos, y medir cada muestra contra todos costaba
+ * segundos por casa. Si el descarte se pasara de listo y dejara fuera un segmento que sí toca la huella, la
+ * fracción saldría de menos y la guardia acusaría una muerte que la calle explica, así que va con sus casos.
+ */
+describe('el descarte de segmentos por caja', () => {
+  const caja = [80, 20, 90, 30]
+
+  it('toma el segmento que cruza la caja y el que solo la roza por el núcleo', () => {
+    expect(segmentosCerca([[[78, 25], [92, 25]]], caja)).toHaveLength(1)
+    // a MEDIO_NUCLEO_PX justos del borde de arriba: su núcleo llega al borde, así que cuenta
+    expect(segmentosCerca([[[78, 16], [92, 16]]], caja)).toHaveLength(1)
+  })
+
+  it('deja fuera el que no llega ni con el núcleo', () => {
+    expect(segmentosCerca([[[78, 15.9], [92, 15.9]]], caja)).toEqual([])
+    expect(segmentosCerca([[[300, 0], [300, 60]]], caja)).toEqual([])
+  })
+
+  it('parte cada polilínea en sus segmentos y descarta los que se van lejos', () => {
+    // la polilínea cruza la caja y sigue hacia el este. Quedan sus dos primeros segmentos: el que la cruza y el
+    // que arranca en x=92, a 2 px del borde (x=90), o sea dentro del núcleo. El de x=200 a x=300 se descarta.
+    const eje = [[78, 25], [92, 25], [200, 25], [300, 25]]
+    expect(segmentosCerca([eje], caja)).toEqual([[[78, 25], [92, 25]], [[92, 25], [200, 25]]])
+  })
+
+  it('una polilínea de un solo punto no tiene segmentos', () => {
+    expect(segmentosCerca([[[85, 25]]], caja)).toEqual([])
   })
 })
 
@@ -269,15 +312,16 @@ describe('la fracción de la huella sobre el núcleo de calzada', () => {
  * las de los tramos de este release (eso lo dice `tramos_sha256`, que la guardia no puede cotejar sin `fuentes/`).
  */
 describe('el filtro de la calzada que sirve el sitio', () => {
-  const pieza = { poligono: [[0, 0], [1, 0], [1, 1]], huecos: [] }
+  const eje = [[0, 0], [10, 0]]
+  const bien = (extra) => ({ año: 1936, nucleo_m: 4, m_por_px: 0.5, ejes: [eje], ...extra })
   const cuerpo = (datos) => ({ ok: true, tipo: 'application/json', texto: JSON.stringify(datos) })
 
-  it('devuelve las piezas del archivo publicado', () => {
-    expect(calzadaServida(cuerpo({ año: 1936, piezas: [pieza] }))).toEqual([pieza])
+  it('devuelve los ejes del archivo publicado', () => {
+    expect(calzadaServida(cuerpo(bien()))).toEqual([eje])
   })
 
   it('una calzada vacía es un dato, no una ausencia', () => {
-    expect(calzadaServida(cuerpo({ año: 1936, piezas: [] }))).toEqual([])
+    expect(calzadaServida(cuerpo(bien({ ejes: [] })))).toEqual([])
   })
 
   it('si el release no lo trae, dice que no está: 404, o el index.html con que Vite responde 200', () => {
@@ -288,10 +332,18 @@ describe('el filtro de la calzada que sirve el sitio', () => {
 
   it('un archivo roto revienta: no es lo mismo que uno ausente', () => {
     expect(() => calzadaServida({ ok: true, tipo: 'application/json', texto: '<!doctype html>' })).toThrow()
-    expect(() => calzadaServida(cuerpo({ año: 1936 }))).toThrow(/piezas/)
-    expect(() => calzadaServida(cuerpo({ piezas: [{ poligono: [[0, 0], [1, 0]] }] }))).toThrow(/pieza 0/)
-    expect(() => calzadaServida(cuerpo({ piezas: [{ poligono: [[0, 0], [1, 0], [1, 'x']] }] }))).toThrow(/pieza 0/)
-    expect(() => calzadaServida(cuerpo({ piezas: [{ ...pieza, huecos: [[[0, 0], [1, 0]]] }] }))).toThrow(/pieza 0/)
+    expect(() => calzadaServida(cuerpo({ año: 1936, nucleo_m: 4, m_por_px: 0.5 }))).toThrow(/ejes/)
+    expect(() => calzadaServida(cuerpo(bien({ ejes: [[[0, 0]]] })))).toThrow(/eje 0/)
+    expect(() => calzadaServida(cuerpo(bien({ ejes: [[[0, 0], [1, 'x']]] })))).toThrow(/eje 0/)
+    expect(() => calzadaServida(cuerpo(bien({ ejes: [[0, 0]] })))).toThrow(/eje 0/)
+  })
+
+  // Si el generador cambiara el ancho del núcleo o la escala del plano, MEDIO_NUCLEO_PX quedaría viejo y la
+  // guardia mediría otra franja sin avisar. Así que el ancho se comprueba contra el archivo, no se lee de él.
+  it('un núcleo que no mide lo que esta guardia supone revienta, en vez de medir otra franja', () => {
+    expect(() => calzadaServida(cuerpo(bien({ nucleo_m: 6 })))).toThrow(/media anchura/)
+    expect(() => calzadaServida(cuerpo(bien({ m_por_px: 1 })))).toThrow(/media anchura/)
+    expect(() => calzadaServida(cuerpo(bien({ nucleo_m: undefined })))).toThrow(/media anchura/)
   })
 })
 
