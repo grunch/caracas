@@ -1,0 +1,42 @@
+name: ¿El plan dice la verdad?
+
+# Compara cada fila de specs/07-plan-de-implementacion.md con el estado real de su PR (#475) y abre o actualiza
+# UN issue con lo que no coincide. Solo avisa: no sabe cuál de las dos partes está mal.
+#
+# Semanal y a pedido, no por PR: una guardia por PR solo vería las filas que ese PR toca, y las que se quedan
+# atrás son justo las que nadie toca (el #446 midió 65 filas caducas un día y 116 cuatro días después). Los PR
+# salen de UNA llamada a `gh pr list --state all`, no de una por número: el plan cita más de 200.
+#
+# Lo que sí corre en cada PR es la unicidad de los códigos de tarea, en tests/unit/plan-al-dia.test.js (#476).
+
+on:
+  schedule:
+    # lunes a las 06:00 UTC (01:00 o 02:00 en Caracas)
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: plan-al-dia
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: El plan contra los PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # sin npm ci: el script usa solo la biblioteca estándar de Node y el gh del runner
+      - name: Comparar el plan con los PR
+        run: node tools/plan-al-dia.mjs --issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,163 @@
+/**
+ * ¿El plan dice la verdad? (#475) Lógica pura para comparar las filas de `specs/07-plan-de-implementacion.md`
+ * con el estado real de sus PR, y para exigir que ningún código de tarea esté repetido (#476).
+ *
+ * `AGENTS.md § Plan` manda que cada PR actualice la fila de su tarea, y hasta ahora nada lo comprobaba: lo
+ * único que mira el plan por programa es `revisarPlan` (`tools/triaje/`), que solo exige que el PR *toque* el
+ * archivo. El desfase medido en el #446 crecía unas doce filas por día: 65 filas caducas el 30-11-2026 y 116
+ * cuatro días después. Nadie lo nota hasta que alguien lo audita a mano.
+ *
+ * Lo frágil de esta guardia no es la comparación: es el LECTOR de filas. Si no reconoce una forma de tabla, o
+ * toma por PR un número que es un issue, la fila queda sin comprobar y la guardia pasa callada. De ahí las tres
+ * trampas que el #446 midió y que aquí están resueltas y probadas con filas literales
+ * (`tests/unit/plan-al-dia.test.js`):
+ *
+ * 1. **Dos formas de tabla**: `ID | Tarea | PR | Estado` y `ID | Tarea | Depende de | Listo cuando | Estado`. El
+ *    estado es siempre la ÚLTIMA celda; en las de cinco, el número del PR vive dentro de esa celda.
+ * 2. **No todo `#N` es un PR**: el plan cita issues en las notas. Se resuelve con el mapa de PR del repo (una
+ *    sola llamada a `gh pr list --state all`): un número que no está en el mapa no es un PR.
+ * 3. **Un PR cerrado puede ser correcto** (`#106 (sustituye #104)`): eso avisa, no es desajuste.
+ *
+ * **Lo que NO hace**, a propósito:
+ * - no lee los números de las columnas del medio («Tarea», «Depende de», «Listo cuando»), donde el plan cita
+ *   issues y tareas de otros: un número de ahí nunca se toma por el PR de la fila;
+ * - no reprocha una fila en curso o pendiente que no cita ningún PR: `T31b` es una tarea continua y `T33j` y
+ *   `T82` son paraguas cuyo propio texto dice que la auditoría sigue (el #475 lo deja fuera a propósito);
+ * - no juzga si el texto de la fila describe bien lo que el PR hizo: eso lo lee una persona;
+ * - no decide nada sobre PRs de otros repos ni sobre ramas sin PR;
+ * - no falla nunca por un desajuste: avisa. El único error duro es el código de tarea repetido, que es un
+ *   defecto del archivo y lo caza `tests/unit/plan-al-dia.test.js` en cada PR.
+ *
+ * Nada de aquí lee la red ni el disco. `tools/plan-al-dia.mjs` trae el plan y los PR y escribe el informe.
+ */
+
+/** El glifo de estado de cada fila (la leyenda del plan). */
+export const ESTADOS = { '✅': 'fusionada', '🔄': 'en curso', '⏳': 'pendiente', '⛔': 'bloqueada' }
+
+const GLIFOS = Object.keys(ESTADOS)
+const NUMERO = /#(\d+)/g
+const MENCIONA_PR = /\bPRs?\b|pull\//i
+
+/** Las celdas de una fila de tabla, sin los bordes. */
+const celdas = (linea) => linea.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
+const esSeparador = (linea) => /^\s*\|[\s:|-]+\|\s*$/.test(linea)
+const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => Number(m[1]))
+
+/**
+ * Cada fila de las tablas de tareas del plan: `{ id, linea, glifo, estado, numeros, celdaDeEstado, mencionaPr }`.
+ * Solo las tablas cuyo encabezado empieza por `ID`; `numeros` sale de la columna `PR` (si la tabla la tiene) y
+ * de la celda de estado, nunca de las del medio.
+ */
+export function filasDelPlan(markdown) {
+  const lineas = markdown.replace(/\r\n/g, '\n').split('\n')
+  const filas = []
+  let columnas = null, columnaDePr = -1
+  for (let i = 0; i < lineas.length; i++) {
+    const linea = lineas[i]
+    if (!linea.trim().startsWith('|')) { columnas = null; continue }
+    const partes = celdas(linea)
+    if (partes[0] === 'ID') {
+      columnas = partes.length
+      columnaDePr = partes.findIndex((c) => c === 'PR')
+      continue
+    }
+    if (columnas === null || esSeparador(linea) || partes.length !== columnas) continue
+    const celdaDeEstado = partes.at(-1)
+    const celdaDePr = columnaDePr > 0 ? partes[columnaDePr] : ''
+    filas.push({
+      id: partes[0].replace(/[`*]/g, '').trim(),
+      linea: i + 1,
+      glifo: GLIFOS.find((g) => celdaDeEstado.includes(g)) ?? null,
+      estado: ESTADOS[GLIFOS.find((g) => celdaDeEstado.includes(g))] ?? null,
+      numeros: [...numerosDe(celdaDePr), ...numerosDe(celdaDeEstado)],
+      celdaDeEstado,
+      mencionaPr: MENCIONA_PR.test(celdaDePr) || MENCIONA_PR.test(celdaDeEstado),
+    })
+  }
+  return filas
+}
+
+/** Los códigos de tarea que nombran más de una fila, con las líneas donde están (#476). */
+export function idsRepetidos(filas) {
+  const lineasPorId = new Map()
+  for (const f of filas) lineasPorId.set(f.id, [...(lineasPorId.get(f.id) ?? []), f.linea])
+  return [...lineasPorId].filter(([, lineas]) => lineas.length > 1).map(([id, lineas]) => ({ id, lineas }))
+}
+
+const DEBERIA_ESTAR_ABIERTO = new Set(['en curso', 'pendiente', 'bloqueada'])
+
+/**
+ * Las filas que **no se comparan** con ningún PR, declaradas a mano porque su «en curso» no es de un PR (lo pide
+ * el #475: «la guardia no debe reprocharlas»). Las tres citan PRs ya fusionados como hitos del camino, no como
+ * el PR de la fila, así que compararlas daría un desajuste falso todas las semanas.
+ *
+ * `tests/unit/plan-al-dia.test.js` exige que cada una siga existiendo en el plan: si se renombra o se cierra,
+ * la exclusión no sobrevive callada. Agregar una es una decisión, no un atajo para silenciar un desajuste.
+ */
+export const PARAGUAS = {
+  T31b: 'tarea continua: cada imagen nueva de fuentes/imagenes/ se anota cuando llega',
+  T33j: 'paraguas de la auditoría de 1772, que avanza en PRs apilados (cita el plan #74 como hito)',
+  T82: 'paraguas de las reglas de construcción, que se cierran regla por regla (cita la spec y sus workflows)',
+}
+
+/**
+ * Lo que no cuadra entre las filas y el estado real de sus PR: `desajustes` (la fila dice una cosa y el PR otra)
+ * y `avisos` (no se puede decidir, o hay algo raro que no es mentira de la fila). `estadosDePr` es
+ * `{ [numero]: 'MERGED' | 'OPEN' | 'CLOSED' }` con los PR del repo: un número que no está ahí no es un PR.
+ */
+export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
+  const desajustes = []
+  const avisos = []
+  const excluidas = []
+  const anotar = (lista, fila, porque, pr = null) => lista.push({ id: fila.id, linea: fila.linea, estado: fila.estado, pr, porque })
+  for (const fila of filas) {
+    if (fila.id in paraguas) { anotar(excluidas, fila, paraguas[fila.id]); continue }
+    if (!fila.glifo) { anotar(avisos, fila, `no tiene ningún estado reconocido (${GLIFOS.join(' ')})`); continue }
+    const pr = fila.numeros.find((n) => estadosDePr[n])
+    if (pr === undefined) {
+      // un número citado que no es ningún PR del repo: si la fila dice tener uno, no se puede comprobar
+      const inventados = fila.numeros.filter((n) => !estadosDePr[n])
+      if (fila.mencionaPr && inventados.length) anotar(avisos, fila, `cita el #${inventados[0]}, que no es ningún PR de este repo`)
+      else if (fila.mencionaPr) anotar(avisos, fila, 'dice tener un PR y no se puede identificar ninguno en la celda')
+      continue
+    }
+    const estadoDelPr = estadosDePr[pr]
+    const dice = `dice «${fila.estado}»`
+    if (fila.estado === 'fusionada') {
+      if (estadoDelPr === 'OPEN') anotar(desajustes, fila, `${dice} y su PR #${pr} sigue abierto`, pr)
+      else if (estadoDelPr === 'CLOSED') anotar(avisos, fila, `${dice} y su PR #${pr} se cerró sin fusionar; ¿lo sustituyó otro?`, pr)
+    } else if (DEBERIA_ESTAR_ABIERTO.has(fila.estado)) {
+      if (estadoDelPr === 'MERGED') anotar(desajustes, fila, `${dice} y su PR #${pr} ya está fusionado`, pr)
+      else if (estadoDelPr === 'CLOSED') anotar(avisos, fila, `${dice} y su PR #${pr} se cerró sin fusionar; ¿lo sustituyó otro?`, pr)
+      else if (fila.estado !== 'en curso') anotar(avisos, fila, `${dice} y su PR #${pr} está abierto`, pr)
+    }
+  }
+  return { desajustes, avisos, excluidas }
+}
+
+const lista = (titulo, filas) => filas.length
+  ? [`### ${titulo} (${filas.length})`, '', ...filas.map((f) => `- \`${f.id}\` (línea ${f.linea}): ${f.porque}`), '']
+  : []
+
+/** El informe para una persona, en Markdown: lo que no cuadra, y que esto avisa pero no decide. */
+export function informeDelPlan({ desajustes, avisos, repetidos, excluidas = [] }) {
+  const sinComparar = excluidas.length
+    ? [`<sub>Sin comparar, por declaradas continuas o paraguas: ${excluidas.map((e) => `\`${e.id}\``).join(', ')}.</sub>`, '']
+    : []
+  if (!desajustes.length && !avisos.length && !repetidos.length) {
+    return ['El plan está al día: cada fila dice lo mismo que el estado real de su PR, y ningún código de tarea está repetido.',
+      '', ...sinComparar].join('\n')
+  }
+  return [
+    '## El plan y el estado real de los PR no coinciden',
+    '',
+    'Cada PR tiene que actualizar la fila de su tarea (`AGENTS.md § Plan`). Esto solo **avisa**: no sabe cuál de',
+    'las dos partes está mal, y hay casos legítimos (un PR sustituido, un número que es un issue). Lo decide una',
+    'persona, fila por fila, en `specs/07-plan-de-implementacion.md`.',
+    '',
+    ...lista('Códigos de tarea repetidos', repetidos.map((r) => ({ id: r.id, linea: r.lineas.join(' y '), porque: 'el mismo código nombra más de una tarea (#476)' }))),
+    ...lista('Filas que no coinciden con su PR', desajustes),
+    ...lista('Filas que no se pueden comprobar', avisos),
+    ...sinComparar,
+  ].join('\n')
+}
