@@ -22,6 +22,8 @@
  * **Lo que NO cubre**, a propósito:
  * - un salto que no se escriba `test.skip(`: `test.fixme`, `test.describe.skip`, `test[cond ? 'skip' : 'only']`
  *   o un ayudante propio que llame a `test.skip` por su cuenta (el ayudante se declara donde está escrito);
+ * - un mensaje que sea una plantilla con otra plantilla dentro (`` `a ${`b`} c` ``): el motivo saldría cortado.
+ *   No hay ninguno así, y si apareciera el inventario no cuadraría y el test lo diría;
  * - un E2E que no compruebe nada porque su aserción es trivial: eso no se ve desde fuera;
  * - los tests unitarios y los de `tools/geo/tests`, que corren con el código del PR y entradas sintéticas: ahí
  *   sí se puede demostrar un cambio del pipeline sin esperar al release (`CONTRIBUTING.md`);
