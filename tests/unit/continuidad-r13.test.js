@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { centroDeHuella, hayManzana, manzanaDe, muertesSinR13, recintosDe, texelDe } from '../e2e/continuidad-r13.js'
+import { ROCE, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -125,27 +125,16 @@ describe('muertes que la R13 no explica', () => {
     // la única manera que le queda a un error del generador de pasar inadvertido, y no pasa
     expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [HITO_SOBRE_A] }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
-    // un eje de calle lejos tampoco la salva: la casa va de 80 a 90 px y el eje, en 300
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ x: 300, y: 0, dx: 0, dy: 1, largo: 50 }] }))
+    // una pieza de calzada lejos tampoco la salva: la casa va de 80 a 90 px y la pieza, en 300
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [{ poligono: cuadro(300, 0) }] }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
-  it('un eje de calle encima sí la explica, dentro de la banda declarada', () => {
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ x: 85, y: 0, dx: 0, dy: 1, largo: 25 }] }))
-      .toEqual([])
-  })
-
-  // `decodificarCalles` devuelve el PUNTO MEDIO del tramo en x,y (así lo genera tools/geo/hoy.py y así lo usan
-  // src/calles.js::ubicar y tools/red-vial-corredor-lib.mjs::muestrasDeTramo), no su extremo. Tomarlo por extremo
-  // corre cada segmento media longitud hacia su dirección positiva: rechaza casas que están sobre la calle y excusa
-  // otras pasadas del extremo real. Lo encontraron Codex y CodeRabbit en el #441, ya fusionado.
-  it('el eje se proyecta alrededor de su punto medio, no desde un extremo', () => {
-    // el tramo va de y=0 a y=200 px (largo 100 m, px de 0,5 m) con su medio en y=100; la casa enB está en y=20–30
-    const tramo = { x: 85, y: 100, dx: 0, dy: 1, largo: 100 }
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [tramo] })).toEqual([])
-    // y al otro lado del medio, igual: un tramo cuyo medio queda más allá de la casa
-    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ ...tramo, y: -60 }] })).toEqual([])
-  })
+  // Acá vivían dos tests de la regla vieja: que un eje de OSM dentro de la banda de 30 m explicaba la muerte, y que
+  // el eje se proyectaba alrededor de su punto medio y no desde un extremo (un fallo que Codex y CodeRabbit
+  // encontraron en el #441). El #442 quitó esa regla entera, así que no hay banda ni eje que proyectar. Lo que
+  // seguía siendo cierto —la convención del punto medio de `decodificarCalles`— se prueba donde nace,
+  // en tests/unit/calles.test.js « lee punto medio, dirección unitaria, nombre y largo de cada tramo ».
 
   it('una manzana que desaparece sin que ningún hito la pise', () => {
     expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [] }))
@@ -219,6 +208,97 @@ describe('muertes que la R13 no explica', () => {
     expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ x: 85, y: 25, dx: 0, dy: 1, largo: 25 }] }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
+
+  it('sin los núcleos de calzada no decide: lo dice, en vez de dar la muerte por buena o por mala', () => {
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: null }))
+      .toEqual([{ casa: 8, motivo: SIN_CALZADA_DE_1936 }])
+  })
+
+  it('una calzada vacía no excusa nada: antes de 1936 el mecanismo no existe', () => {
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+    // y omitirla es lo mismo: lo que se pierde es la excusa, no la falta (la guardia falla, no se apaga)
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
+  it('una franja que roza la casa no la explica: hace falta el décimo del generador', () => {
+    // franja de 0,5 px de alto sobre los 10 px de ancho de enB: 5 px² de 100, el 5 %, por debajo del ROCE de 0,1
+    const roce = { poligono: [[78, 22], [92, 22], [92, 22.5], [78, 22.5]] }
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [roce] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
+  it('lo que un circuito de calles encierra no es calzada: el hueco de la pieza no excusa', () => {
+    // la pieza cubre la casa entera, pero su hueco también: la casa está en el terreno de adentro, no en la calzada
+    const conHueco = {
+      poligono: [[70, 10], [100, 10], [100, 40], [70, 40]],
+      huecos: [[[78, 18], [92, 18], [92, 32], [78, 32]]],
+    }
+    expect(fraccionSobreLaCalzada([conHueco], cuadro(80, 20))).toBe(0)
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [conHueco] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+})
+
+describe('la fracción de la huella sobre el núcleo de calzada', () => {
+  const casa = cuadro(80, 20) // 10 × 10 px del plano, o sea 5 × 5 m: 100 px² de área
+
+  it('mide el área común y no la del contorno, con el error del muestreo declarado', () => {
+    // franja de y=22 a y=26 sobre todo el ancho: 10 × 4 de 10 × 10, el 40 % exacto
+    expect(fraccionSobreLaCalzada([{ poligono: [[78, 22], [92, 22], [92, 26], [78, 26]] }], casa)).toBeCloseTo(0.4, 2)
+    // y media banda de 0,5 px: 5 px² de 100, el 5 % exacto, que el muestreo de 0,5 px acierta
+    expect(fraccionSobreLaCalzada([{ poligono: [[78, 22], [92, 22], [92, 22.5], [78, 22.5]] }], casa)).toBeCloseTo(0.05, 2)
+  })
+
+  it('suma las piezas que la pisan y no cuenta dos veces la misma muestra', () => {
+    const a = { poligono: [[78, 22], [92, 22], [92, 24], [78, 24]] } // 20 px²: 20 %
+    const b = { poligono: [[78, 23], [92, 23], [92, 26], [78, 26]] } // 30 px², 10 de ellos en común con a
+    expect(fraccionSobreLaCalzada([a, b], casa)).toBeCloseTo(0.4, 2)
+  })
+
+  it('una pieza lejos no aporta nada, y el ROCE es el del generador', () => {
+    expect(fraccionSobreLaCalzada([{ poligono: cuadro(300, 300) }], casa)).toBe(0)
+    expect(ROCE).toBe(0.1)
+  })
+})
+
+/**
+ * El filtro que elige el dato, que es la parte frágil: cuando deja pasar lo que no debe, el test PASA. Acá va con
+ * casos literales, los que tiene que reconocer y los que tiene que rechazar. Lo que no cubre: que las piezas sean
+ * las de los tramos de este release (eso lo dice `tramos_sha256`, que la guardia no puede cotejar sin `fuentes/`).
+ */
+describe('el filtro de la calzada que sirve el sitio', () => {
+  const pieza = { poligono: [[0, 0], [1, 0], [1, 1]], huecos: [] }
+  const cuerpo = (datos) => ({ ok: true, tipo: 'application/json', texto: JSON.stringify(datos) })
+
+  it('devuelve las piezas del archivo publicado', () => {
+    expect(calzadaServida(cuerpo({ año: 1936, piezas: [pieza] }))).toEqual([pieza])
+  })
+
+  it('una calzada vacía es un dato, no una ausencia', () => {
+    expect(calzadaServida(cuerpo({ año: 1936, piezas: [] }))).toEqual([])
+  })
+
+  it('si el release no lo trae, dice que no está: 404, o el index.html con que Vite responde 200', () => {
+    expect(calzadaServida({ ok: false, tipo: 'application/json', texto: 'no existe' })).toBeNull()
+    expect(calzadaServida({ ok: true, tipo: 'text/html', texto: '<!doctype html>' })).toBeNull()
+    expect(calzadaServida({ ok: true, tipo: '', texto: '{}' })).toBeNull()
+  })
+
+  it('un archivo roto revienta: no es lo mismo que uno ausente', () => {
+    expect(() => calzadaServida({ ok: true, tipo: 'application/json', texto: '<!doctype html>' })).toThrow()
+    expect(() => calzadaServida(cuerpo({ año: 1936 }))).toThrow(/piezas/)
+    expect(() => calzadaServida(cuerpo({ piezas: [{ poligono: [[0, 0], [1, 0]] }] }))).toThrow(/pieza 0/)
+    expect(() => calzadaServida(cuerpo({ piezas: [{ poligono: [[0, 0], [1, 0], [1, 'x']] }] }))).toThrow(/pieza 0/)
+    expect(() => calzadaServida(cuerpo({ piezas: [{ ...pieza, huecos: [[[0, 0], [1, 0]]] }] }))).toThrow(/pieza 0/)
+  })
+})
+
+describe('muertes que la R13 no explica, con campos de cajas distintas', () => {
+  const cuadro = (x, y, lado = 10) => [[x, y], [x + lado, y], [x + lado, y + lado], [x, y + lado]]
+  const enA = { casa: 7, huella: cuadro(20, 20) }
+  const HITO_EN_A = cuadro(35, 35, 10)
 
   it('las épocas pueden venir de campos distintos (1889 y 1911 están en dos imágenes)', () => {
     const viejo = { campo: campoDe(ANTES), canal: 0 }

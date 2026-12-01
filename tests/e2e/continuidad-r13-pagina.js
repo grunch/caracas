@@ -3,26 +3,23 @@
 import sharp from 'sharp'
 import { AÑOS_DE_EPOCA } from '../../src/fichas.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
-import { decodificarCalles } from '../../src/calles.js'
-import { muertesSinR13, recintosDe } from './continuidad-r13.js'
+import { calzadaServida, muertesSinR13, recintosDe } from './continuidad-r13.js'
 
 const INDICES = ['suelo-manzanas-modernas', 'suelo-manzanas']
 // Desde 1936 las calles de ese plano parten las manzanas heredadas y se llevan las casas que quedan sobre la franja
-// (#423). Los ejes se le dan a la guardia solo desde esa época: antes no, para que ese mecanismo no excuse nada.
+// (#423). La calzada se le da a la guardia solo desde esa época: antes no, para que ese mecanismo no excuse nada.
 const DESDE_LAS_CALLES_DE_1936 = 1936
 
-/** Los tramos de calle que sirve el sitio, o [] antes de 1936 y si este release no los trae. */
-async function ejesDeCalles(page, año) {
+/**
+ * El núcleo de calzada de 1936 que sirve el sitio: `[]` antes de esa época, `null` si este release no lo trae.
+ * Hasta el #442 esto bajaba `datos/calles.bin`, que son los ejes de las calles de OpenStreetMap de HOY
+ * (`tools/geo/hoy.py`, sin filtrar por época): otra ciudad. Ahora baja lo que el generador calcula de los tramos
+ * con `en1936` del plano, que es el mismo dato con el que mata las casas.
+ */
+async function calzadaDe(page, año) {
   if (año < DESDE_LAS_CALLES_DE_1936) return []
-  const nombres = await page.request.get('/datos/calles.json')
-  const bin = await page.request.get('/datos/calles.bin')
-  // Vite responde 200 con index.html a lo que no existe, y hay que mirar el tipo de las DOS respuestas: mirando
-  // solo la del JSON, un release sin calles.bin le metía HTML al decodificador, que reventaba en vez de devolver []
-  if (!nombres.ok() || !bin.ok()) return []
-  if (!(nombres.headers()['content-type'] ?? '').includes('json')) return []
-  if (/html/.test(bin.headers()['content-type'] ?? '')) return []
-  const b = await bin.body()
-  return decodificarCalles(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), await nombres.json())
+  const r = await page.request.get('/datos/calles-1936.json')
+  return calzadaServida({ ok: r.ok(), tipo: r.headers()['content-type'] ?? '', texto: await r.text() })
 }
 
 /** El campo de distancia a las manzanas de un año: { campo, canal }, un canal de una de las dos imágenes del sitio. */
@@ -56,6 +53,6 @@ export async function muertesSinR13En(page, { vertices, techos, vida }, e) {
     antes: await campoDe(page, AÑOS_DE_EPOCA[e - 1]),
     ahora: await campoDe(page, AÑOS_DE_EPOCA[e]),
     recintos: recintosDe(hitosConPlanta(), e),
-    ejes: await ejesDeCalles(page, AÑOS_DE_EPOCA[e]),
+    calzada: await calzadaDe(page, AÑOS_DE_EPOCA[e]),
   })
 }

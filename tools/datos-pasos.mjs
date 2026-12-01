@@ -307,6 +307,16 @@ export const PASOS = [
     cmd: () => ['node', 'tools/calles-epoca.mjs', '1772', 'tools/geo/referencias/1772-calles-1936.json', `${D}/mosaico.json`],
   },
   {
+    // los núcleos de calzada de las calles del plano de 1936 (issue #442): el dato con el que el generador parte
+    // las manzanas heredadas y mata las casas que quedan sobre la franja (R13, mecanismo 3 de #245). Se publica
+    // para que la guardia de continuidad de R13 lo compruebe contra eso y no contra las calles de OSM de hoy.
+    // El sitio no lo lee: 0,44 MB (0,16 MB con gzip) de 120 MB del paquete, medidos el 1-12-2026.
+    id: 'calles-1936', entradas: [`${D}/tramos.json`, `${D}/mosaico.json`],
+    salidas: ['public/datos/calles-1936.json'],
+    codigo: ['tools/calles-nucleos.mjs', 'tools/calles-nucleos-lib.mjs', 'tools/solar-hitos.mjs'],
+    cmd: () => ['node', 'tools/calles-nucleos.mjs', `${D}/tramos.json`, `${D}/mosaico.json`],
+  },
+  {
     id: 'campos-webp', entradas: CAMPOS.map(n => `public/plano/${n}.png`),
     salidas: ['public/datos/campos.json', ...CAMPOS.flatMap(n => [`public/plano/${n}.webp`, `public/plano/${n}-2k.webp`])],
     codigo: ['tools/campos-webp.mjs', 'tools/campos-webp-lib.mjs'],
