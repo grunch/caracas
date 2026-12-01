@@ -77,6 +77,28 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/462",
       "issue": "https://github.com/grunch/caracas/issues/380"
+    },
+    {
+      "regla": "R9",
+      "elemento": "palacio-municipal",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8883,5 · 7014] del mosaico de 1936, en la manzana al sur de la Plaza Bolívar; su hito, \"palacio-municipal\", nace en la época de 1911. En estas tres épocas el rótulo nombra el edificio que ocupaba el mismo solar —en 1772 «Seminario de Santa Rosa y Universidad», en 1843 «Universidad y su capilla», en 1889 «Concejo Municipal y Gobernación»— y **ninguno de los tres está modelado**: el hito en pie más cercano es \"capitolio\", a 32,8 m del punto, que es otro edificio al otro lado de la calle. Los planos rotulan el lugar en las tres épocas pero no dan el contorno del edificio: la leyenda del plano de Jesurún de 1843 trae k «Universidad» y L «Cap. de la Universidad», y el plano de Mestre de 1889, 7 «Consejo municipal» y 8 «Gobernación»; el nombre de 1772 no sale de un plano, porque la leyenda de ese año no se transcribió, y viene de la historia del edificio (catálogo del IPC citado por IAM Venezuela), como dicen las dudas de la propia marca. Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1772, 1843 y 1889 el punto cae sobre el techo de una casa genérica (la 697) y en ninguna de las tres cae sobre el recinto de ningún hito. Contra la calzada: con el campo de distancia de las calles de 1772 que sirve el sitio (datos/calles-1772.json, núcleo de 4 m), el punto queda a 10 m o más del eje de calle más cercano (el tope con que ese campo guarda la distancia), o sea fuera de la calzada. En 1843 y 1889, la calzada de la época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json), así que de 1843, 1889 y 1911 no hay con qué medirla.",
+      "motivo": "El seminario y después la Universidad estuvieron en pie en las tres épocas y dejar la marca sin nombre sería peor que nombrarla, pero el rótulo cae sobre las casas genéricas de la manzana. No se levanta volumen porque ninguno de los planos de 1772, 1843 ni 1889 delimita el edificio, y la reforma de 1904-1906 cambió la fachada, así que el modelo de 1911 en adelante no sirve hacia atrás.",
+      "cierre": "Una planta del seminario o de la Universidad anterior a la reforma de 1904-1906, con fuente: el plano de Mestre de 1889 rotula el edificio y podría dar el recuadro si se lee calzado como se hizo con los teatros (docs/teatros-georreferencia.json), y la Guía de Arquitectura y Paisaje de Caracas documenta las obras de 1872 y de 1906. Con una planta y una altura se instala el hito y el límite se retira.",
+      "fecha": "2026-12-01",
+      "pr": "https://github.com/grunch/caracas/pull/481",
+      "issue": "https://github.com/grunch/caracas/issues/447"
+    },
+    {
+      "regla": "R9",
+      "elemento": "correos",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8626 · 6446] del mosaico de 1936, en la esquina de Carmelitas; su hito, \"correos\", nace en la época de 1936. En 1889 el rótulo dice «Comandancia de Armas» y en 1911, «Ministerio de Guerra y Marina», y **ninguno de los dos está modelado**: el hito en pie más cercano es \"altagracia\", a 117,5 m del punto. Los planos rotulan el lugar en las dos épocas sin dar el contorno: el plano de Mestre de 1889 trae 17 «Comandancia de armas» y el de Razetti de 1911, 7 «Ministerio de Guerra y Marina — N. 4 y O. 1, esquina Carmelitas». El edificio que el sitio modela es el de la reforma de 1932 (Caracas del valle al mar, Guía de arquitectura y paisaje), posterior a las dos épocas. Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1889 y en 1911 el punto no cae sobre ningún techo de casa genérica ni sobre el recinto de ningún hito. La calzada de la época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json), así que de 1843, 1889 y 1911 no hay con qué medirla.",
+      "motivo": "El edificio de la esquina de Carmelitas estuvo en pie en 1889 y en 1911 con otros usos, y la marca los nombra con su rótulo por época, pero ninguno tiene modelo: el volumen que el sitio levanta desde 1936 es el de la reforma de 1932 y sería un anacronismo (R11) traerlo hacia atrás.",
+      "cierre": "Una planta o una fachada del edificio anterior a la reforma de 1932, con fuente: los dos planos lo rotulan y podrían dar el recuadro si se leen calzados, como se hizo con los teatros (docs/teatros-georreferencia.json). Con eso se instala un hito que muera en 1936, cuando nace el actual, y el límite se retira.",
+      "fecha": "2026-12-01",
+      "pr": "https://github.com/grunch/caracas/pull/481",
+      "issue": "https://github.com/grunch/caracas/issues/447"
     }
   ]
 }

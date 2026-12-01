@@ -143,6 +143,17 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/462",
       "issue": "https://github.com/grunch/caracas/issues/380"
+    },
+    {
+      "regla": "R9",
+      "elemento": "correos",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8626 · 6446] del mosaico de 1936, en la esquina de Carmelitas; su hito, \"correos\", nace en la época de 1936. En 1889 el rótulo dice «Comandancia de Armas» y en 1911, «Ministerio de Guerra y Marina», y **ninguno de los dos está modelado**: el hito en pie más cercano es \"altagracia\", a 117,5 m del punto. Los planos rotulan el lugar en las dos épocas sin dar el contorno: el plano de Mestre de 1889 trae 17 «Comandancia de armas» y el de Razetti de 1911, 7 «Ministerio de Guerra y Marina — N. 4 y O. 1, esquina Carmelitas». El edificio que el sitio modela es el de la reforma de 1932 (Caracas del valle al mar, Guía de arquitectura y paisaje), posterior a las dos épocas. Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1889 y en 1911 el punto no cae sobre ningún techo de casa genérica ni sobre el recinto de ningún hito. La calzada de la época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json), así que de 1843, 1889 y 1911 no hay con qué medirla.",
+      "motivo": "El edificio de la esquina de Carmelitas estuvo en pie en 1889 y en 1911 con otros usos, y la marca los nombra con su rótulo por época, pero ninguno tiene modelo: el volumen que el sitio levanta desde 1936 es el de la reforma de 1932 y sería un anacronismo (R11) traerlo hacia atrás.",
+      "cierre": "Una planta o una fachada del edificio anterior a la reforma de 1932, con fuente: los dos planos lo rotulan y podrían dar el recuadro si se leen calzados, como se hizo con los teatros (docs/teatros-georreferencia.json). Con eso se instala un hito que muera en 1936, cuando nace el actual, y el límite se retira.",
+      "fecha": "2026-12-01",
+      "pr": "https://github.com/grunch/caracas/pull/481",
+      "issue": "https://github.com/grunch/caracas/issues/447"
     }
   ]
 }
