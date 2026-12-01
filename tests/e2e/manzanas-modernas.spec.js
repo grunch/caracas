@@ -21,7 +21,11 @@ for(const año of epocas)test(`manzanas completas, patios verdes y continuidad e
  // sin decidir: se anotan y no se dan por buenas, mientras las otras dos reglas se siguen juzgando enteras. En el
  // km² de la muestra de datos-2026-12-01-1bc80d4 son 2 muertes de 1936 (de 5) y ninguna de 1911 ni de 1946.
  const sinDecidir=faltas.filter(f=>f.motivo===SIN_CALZADA_DE_1936)
- if(sinDecidir.length)test.info().annotations.push({type:'R13 sin decidir',description:`${año}: ${sinDecidir.length} muertes sin datos/calles-1936.json en este release (casas ${sinDecidir.map(f=>f.casa).join(', ')})`})
+ if(sinDecidir.length){
+  const aviso=`R13 ${año}: ${sinDecidir.length} muertes quedan SIN DECIDIR porque este release no trae datos/calles-1936.json (casas ${sinDecidir.map(f=>f.casa).join(', ')})`
+  test.info().annotations.push({type:'R13 sin decidir',description:aviso})
+  console.warn(aviso) // en el informe HTML la anotación se ve; en el log del CI, no: una guardia que no pudo decidir tiene que sonar
+ }
  expect(faltas.filter(f=>f.motivo!==SIN_CALZADA_DE_1936)).toEqual([])
  expect([...ahora].every(i=>d.paletas[i]>0)).toBe(true)
  const errores=[];page.on('pageerror',x=>errores.push(x.message));page.on('console',x=>{if(x.type()==='error'&&/shader|GLSL|VALIDATE_STATUS/.test(x.text()))errores.push(x.text())})
