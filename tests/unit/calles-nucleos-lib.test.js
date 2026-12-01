@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DECIMALES, datosDeNucleos, piezasPublicables, tramosDe1936, verticesDe } from '../../tools/calles-nucleos-lib.mjs'
+import { DECIMALES, datosDeNucleos, fuenteRelativa, piezasPublicables, tramosDe1936, verticesDe } from '../../tools/calles-nucleos-lib.mjs'
 
 /**
  * El filtro de los tramos es la parte frágil de todo esto, así que va con casos literales: los que tiene que
@@ -77,5 +77,24 @@ describe('el archivo que se publica', () => {
     expect(datos.nota).toMatch(/en1936/)
     expect(datos.nota).toMatch(/2\.447|2447/)
     expect(datos.piezas).toEqual(piezas)
+  })
+})
+
+describe('la ruta de la fuente que se publica', () => {
+  it('es relativa a la raíz: el archivo se publica y no lleva la ruta de la máquina', () => {
+    expect(fuenteRelativa('/casa/alguien/dev/caracas/fuentes/derivados/1936/tramos.json', '/casa/alguien/dev/caracas'))
+      .toBe('fuentes/derivados/1936/tramos.json')
+    // una barra final en la raíz no cambia nada
+    expect(fuenteRelativa('/r/fuentes/x.json', '/r/')).toBe('fuentes/x.json')
+  })
+
+  it('una ruta de otro checkout se recorta en fuentes/, para no publicar un nombre de usuario', () => {
+    expect(fuenteRelativa('/casa/otro/otro-clon/fuentes/derivados/1936/tramos.json', '/casa/alguien/dev/caracas'))
+      .toBe('fuentes/derivados/1936/tramos.json')
+  })
+
+  it('una ruta que ya es relativa se deja como está', () => {
+    expect(fuenteRelativa('fuentes/derivados/1936/tramos.json', '/casa/alguien/dev/caracas'))
+      .toBe('fuentes/derivados/1936/tramos.json')
   })
 })

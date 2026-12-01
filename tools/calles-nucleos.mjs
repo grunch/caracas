@@ -6,8 +6,11 @@
 // Uso: node tools/calles-nucleos.mjs [tramos.json] [mosaico.json] [salida]
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
 import { NUCLEO_DE_CALZADA_M, nucleosDeCalzada } from './solar-hitos.mjs'
-import { datosDeNucleos, piezasPublicables, tramosDe1936 } from './calles-nucleos-lib.mjs'
+import { datosDeNucleos, fuenteRelativa, piezasPublicables, tramosDe1936 } from './calles-nucleos-lib.mjs'
+
+const RAIZ = path.resolve(import.meta.dirname, '..')
 
 const D = 'fuentes/derivados/1936'
 const [rutaTramos = `${D}/tramos.json`, rutaMosaico = `${D}/mosaico.json`, salida = 'public/datos/calles-1936.json'] = process.argv.slice(2)
@@ -27,7 +30,7 @@ const datos = datosDeNucleos({
   tramos: de1936.length,
   nucleoM: NUCLEO_DE_CALZADA_M,
   metro,
-  fuente: rutaTramos,
+  fuente: fuenteRelativa(path.resolve(rutaTramos), RAIZ),
   tramosSha256: createHash('sha256').update(crudo).digest('hex'),
 })
 writeFileSync(salida, JSON.stringify(datos))

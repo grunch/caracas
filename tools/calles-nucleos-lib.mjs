@@ -9,6 +9,17 @@ export const DECIMALES = 2
 /** Los tramos del plano de 1936 que forman la calzada: los que el plano dibuja y tienen al menos dos puntos. */
 export const tramosDe1936 = (tramos) => tramos.filter((t) => t.en1936 && (t.linea?.length ?? 0) > 1)
 
+/**
+ * La ruta de la fuente tal como se publica: relativa a la raíz del repositorio. El archivo se publica, así que no
+ * lleva la ruta absoluta de la máquina que lo generó (que trae el nombre de quien la usa); y relativa sirve igual
+ * para rastrear de dónde salió. `raiz` sin barra final.
+ */
+export const fuenteRelativa = (ruta, raiz) => {
+  const limpia = ruta.replace(/\\/g, '/')
+  const base = `${raiz.replace(/\\/g, '/').replace(/\/+$/, '')}/`
+  return limpia.startsWith(base) ? limpia.slice(base.length) : limpia.replace(/^.*\/(?=fuentes\/)/, '')
+}
+
 const redondear = (v) => Number(v.toFixed(DECIMALES))
 const anillo = (puntos) => puntos.map(([x, y]) => [redondear(x), redondear(y)])
 
