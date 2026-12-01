@@ -30,6 +30,7 @@ import { simplificarAdentro, rectanguloMinimo, areaConSigno, crearIndice } from 
 import { planDeTecho, elegirFrente, etapasDe, LADO_LIBRE } from './techos.js'
 import { alzarCasa } from './alzado.js'
 import { leerMarcos, planDeAlas, esDePatio } from './alas.js'
+import { desempacarVida, enPieEntre } from './vida.js'
 
 export const SIN_TOPE = 255 // en la parte "vuelos" del pak: el alero de esa casa no tiene tope
 const CERCA_M = 2 // una vecina a más de esto de la huella no queda donde iría el alero (el más largo, 0,8 m)
@@ -67,7 +68,8 @@ function leerCasas({ vertices, techos, vida = null, historia = null, marcos = nu
     }
     const v = vida ? vida[t / 4] : 0
     const centro = anillo.reduce((s, p) => [s[0] + p[0] / cuantos, s[1] + p[1] / cuantos], [0, 0])
-    const casa = { ...desempacarTecho(techos[t + 2]), semilla: techos[t + 3], nace: v % 8, muere: Math.floor(v / 8) }
+    // nace, muere y el hueco de épocas que le dejaron los hitos (src/vida.js): las etapas se parten en él
+    const casa = { ...desempacarTecho(techos[t + 2]), semilla: techos[t + 3], ...desempacarVida(v) }
     // "vuelos" (opcional): centímetros que puede volar el alero; SIN_TOPE (o sin la parte), lo que diga el estilo
     const vuelo = vuelos && vuelos[t / 4] !== SIN_TOPE ? vuelos[t / 4] / 100 : Infinity
     const marco = conMarco.get(t / 4) ?? null
@@ -286,8 +288,9 @@ export function prepararCasas(datos, coords, { tolerancia = TOLERANCIA_HUELLA_M 
  * en ese orden. `quiere(tramo)`: de cada casa, solo los tramos de épocas ({ nace, muere }) para los que da true.
  */
 export function extruirCasas({ casas, indice, todas }, { numeros = null, quiere = null } = {}) {
-  // ¿la casa n vive en algún momento del tramo de épocas [desde, hasta)?
-  const viveEn = (n, desde, hasta) => casas[n].nace < hasta && (casas[n].muere || Infinity) > desde
+  // ¿la casa n vive en algún momento del tramo de épocas [desde, hasta)? (sin contar las épocas que un hito le
+  // tapa: donde el hito está en pie, la casa no es vecina de nadie)
+  const viveEn = (n, desde, hasta) => enPieEntre(casas[n], desde, hasta)
   // las casas de la fundación (nacen en la época 0 y mueren) se enciman con lo que viene después: no son vecinas;
   // las demás cuentan en el tramo en que conviven (revisión de #147)
   const cuentaComoVecina = (n) => !(casas[n].nace === 0 && casas[n].muere > 0)

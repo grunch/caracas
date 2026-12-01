@@ -5,6 +5,7 @@ import {rejillaDeCasas,choca,pasoAPie} from '../../src/a-pie.js'
 import {hitosConPlanta} from '../../src/hitos/plantas.js'
 import {zonasDeSupresion,suprimirTechos} from '../../src/hitos/suprimir.js'
 import {rectanguloPx} from '../../src/hitos/datos/marco.js'
+import {enPieEn} from '../../src/vida.js'
 const coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
 const hito=()=>HITOS.find(h=>h.id==='circo-metropolitano')
 it('el Metropolitano vive solo en 1911 y 1936 y no reemplaza al Nuevo Circo',()=>{
@@ -30,9 +31,14 @@ it('el ruedo se puede caminar pero las gradas colisionan solo durante su vida',(
 it('reserva el solar sin borrar casas vecinas ni impedir casas nacidas después',()=>{
  const h=hito();expect(h).toBeDefined()
  const casa=(a,vida)=>({vertices:new Float32Array(rectanguloPx(h,4,4,a,0).flat()),techos:new Uint32Array([0,4,1,0]),vida:new Uint32Array([vida])})
- const z=zonasDeSupresion([h])
- expect(suprimirTechos(casa(0,1),z)[0]).toBe(1+8*4)
- expect(suprimirTechos(casa(0,6),z)[0]).toBe(6)
+ const z=zonasDeSupresion([h]),epocas=[0,1,2,3,4,5,6]
+ const enPie=vida=>epocas.map(e=>enPieEn(suprimirTechos(casa(0,vida),z)[0],e))
+ // El circo está en pie en 1911 y 1936: la casa que nace en 1772 y no muere falta solo en esas dos y vuelve en
+ // 1946, cuando el circo ya no está (#466; antes moría en 1911 y no volvía nunca).
+ expect(enPie(1)).toEqual([false,true,true,true,false,false,true])
+ // la que nace en 1946, cuando el circo ya murió, no la toca
+ expect(enPie(6)).toEqual([false,false,false,false,false,false,true])
+ // y la vecina de afuera del solar queda como estaba
  expect(suprimirTechos(casa(65,1),z)[0]).toBe(1)
 })
 it('la arena queda sobre el pavimento para evitar superficies coplanares',async()=>{
