@@ -167,7 +167,9 @@ if (opciones.marcar) {
     await guardarFirmas({ ...((await leerJsonSiHay(FIRMAS)) ?? {}), [id]: firmas[id] })
   }
 }
-pasos = await pasosCompletos({ regenerar }) // el plano pudo cambiar la grilla de teselas
+// se rehacen con lo que quedó en disco: el plano pudo cambiar la grilla de teselas, y campos-webp, qué
+// variantes -2k existen (#477). El manifiesto se arma con ESTAS salidas, no con las de antes de correr.
+pasos = await pasosCompletos({ regenerar })
 const errores = await verificar(pasos)
 if (errores.length) {
   console.error(`\nconteos fuera de lo esperado:\n  ${errores.join('\n  ')}`)
