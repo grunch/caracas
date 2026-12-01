@@ -116,23 +116,33 @@ export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
   for (const fila of filas) {
     if (fila.id in paraguas) { anotar(excluidas, fila, paraguas[fila.id]); continue }
     if (!fila.glifo) { anotar(avisos, fila, `no tiene ningún estado reconocido (${GLIFOS.join(' ')})`); continue }
-    const pr = fila.numeros.find((n) => estadosDePr[n])
-    if (pr === undefined) {
+    // TODOS los PR que cita la fila, no solo el primero: una tarea puede ir en varios PR, y entonces el estado
+    // de la fila habla del conjunto. Lo que decide es si queda alguno abierto, no cuál se citó antes.
+    const suyos = fila.numeros.filter((n) => estadosDePr[n])
+    if (!suyos.length) {
       // un número citado que no es ningún PR del repo: si la fila dice tener uno, no se puede comprobar
-      const inventados = fila.numeros.filter((n) => !estadosDePr[n])
-      if (fila.mencionaPr && inventados.length) anotar(avisos, fila, `cita el #${inventados[0]}, que no es ningún PR de este repo`)
+      if (fila.mencionaPr && fila.numeros.length) anotar(avisos, fila, `cita el #${fila.numeros[0]}, que no es ningún PR de este repo`)
       else if (fila.mencionaPr) anotar(avisos, fila, 'dice tener un PR y no se puede identificar ninguno en la celda')
       continue
     }
-    const estadoDelPr = estadosDePr[pr]
+    const abiertos = suyos.filter((n) => estadosDePr[n] === 'OPEN')
+    const fusionados = suyos.filter((n) => estadosDePr[n] === 'MERGED')
+    const cerrados = suyos.filter((n) => estadosDePr[n] === 'CLOSED')
     const dice = `dice «${fila.estado}»`
+    const cuales = (ns) => ns.map((n) => `#${n}`).join(', ')
     if (fila.estado === 'fusionada') {
-      if (estadoDelPr === 'OPEN') anotar(desajustes, fila, `${dice} y su PR #${pr} sigue abierto`, pr)
-      else if (estadoDelPr === 'CLOSED') anotar(avisos, fila, `${dice} y su PR #${pr} se cerró sin fusionar; ¿lo sustituyó otro?`, pr)
+      if (fusionados.length) continue // alguno entró: la fila dice la verdad
+      if (abiertos.length) anotar(desajustes, fila, `${dice} y su PR ${cuales(abiertos)} sigue abierto`, abiertos[0])
+      else anotar(avisos, fila, `${dice} y su PR ${cuales(cerrados)} se cerró sin fusionar; ¿lo sustituyó otro?`, cerrados[0])
     } else if (DEBERIA_ESTAR_ABIERTO.has(fila.estado)) {
-      if (estadoDelPr === 'MERGED') anotar(desajustes, fila, `${dice} y su PR #${pr} ya está fusionado`, pr)
-      else if (estadoDelPr === 'CLOSED') anotar(avisos, fila, `${dice} y su PR #${pr} se cerró sin fusionar; ¿lo sustituyó otro?`, pr)
-      else if (fila.estado !== 'en curso') anotar(avisos, fila, `${dice} y su PR #${pr} está abierto`, pr)
+      if (abiertos.length) {
+        // pendiente o bloqueada con trabajo en vuelo: no es mentira, pero conviene mirarlo
+        if (fila.estado !== 'en curso') anotar(avisos, fila, `${dice} y su PR ${cuales(abiertos)} está abierto`, abiertos[0])
+      } else if (cerrados.length) {
+        anotar(avisos, fila, `${dice} y su PR ${cuales(cerrados)} se cerró sin fusionar; ¿lo sustituyó otro?`, cerrados[0])
+      } else {
+        anotar(desajustes, fila, `${dice} y su PR ${cuales(fusionados)} ya está fusionado`, fusionados[0])
+      }
     }
   }
   return { desajustes, avisos, excluidas }

@@ -140,6 +140,22 @@ describe('desajustesDelPlan', () => {
     expect(desajustesDelPlan(filas('🔄 sale del #395; [PR #1](x)'), PRS).desajustes[0].pr).toBe(1)
   })
 
+  // una tarea puede ir en varios PR: lo que decide es si queda alguno abierto, no cuál se citó primero. Caso
+  // real: la fila T76.A2 cita el #470 (fusionado y publicado) y después el #484, que sigue abierto
+  test('en curso con un PR fusionado y otro abierto no es desajuste: queda trabajo en vuelo', () => {
+    expect(desajustesDelPlan(filas('🔄 [PR #1](x) fusionado y publicado; la variante reducida en [PR #10](x)'), PRS))
+      .toEqual({ desajustes: [], avisos: [], excluidas: [] })
+  })
+
+  test('en curso con todos sus PR fusionados sí es desajuste, y los nombra a los dos', () => {
+    expect(desajustesDelPlan(filas('🔄 [PR #1](x) y [PR #5](x)'), PRS).desajustes[0].porque)
+      .toBe('dice «en curso» y su PR #1, #5 ya está fusionado')
+  })
+
+  test('fusionada con un PR abierto y otro ya fusionado dice la verdad', () => {
+    expect(desajustesDelPlan(filas('✅ [PR #1](x); sigue en [PR #10](x)'), PRS).desajustes).toEqual([])
+  })
+
   test('una tarea paraguas en curso sin PR citado no se reprocha', () => {
     expect(desajustesDelPlan(filas('🔄 la auditoría sigue en curso'), PRS)).toEqual({ desajustes: [], avisos: [], excluidas: [] })
   })
