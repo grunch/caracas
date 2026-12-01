@@ -3,6 +3,7 @@ import {
   CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter,
 } from 'three'
 import { cargarPak } from './pak.js'
+import { cargarIndiceCampos, rutaCampo } from './campos-textura.js'
 import { pedirDato } from './temprano.js'
 import { crearMascara } from './mascaras.js'
 import { registrarServiceWorker, avisarLoBajado } from './registrar-sw.js'
@@ -198,6 +199,9 @@ async function cargarPlano() {
 cargarPlano().catch(() => { /* todavía no hay escaneo procesado: queda la cuadrícula */ })
 
 async function cargarTextura(url, esColor) {
+  if (/\/(?:suelo-manzanas(?:-modernas)?|crece|calles-1772)\.png$/.test(url)) {
+    url = rutaCampo(url, await cargarIndiceCampos(), liviano)
+  }
   const t = await new TextureLoader().loadAsync(url)
   if (esColor) t.colorSpace = SRGBColorSpace // la máscara de suelo son datos, no color
   t.anisotropy = anisotropia

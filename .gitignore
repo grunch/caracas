@@ -15,6 +15,7 @@ public/datos/*.pak
 public/datos/*.bin
 # generados por tools/geo/epocas.py
 public/datos/crece.json
+public/datos/campos.json
 public/plano/crece.png
 # generados por tools/calles-epoca.mjs (las calles de una época, de su referencia curada)
 public/plano/calles-*.png
