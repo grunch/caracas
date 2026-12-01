@@ -7,7 +7,12 @@ try {
   const pagina = await navegador.newPage({ viewport: { width: 1280, height: 800 } })
   pagina.on('pageerror', e => { throw e })
   await pagina.goto(`${url}?capture&sinintro&liviano&sinsw`)
-  await pagina.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.lineaDeTiempo, null, { timeout: 120000 })
+  // `uCrece` arranca como TODO_EDIFICADO, una DataTexture de 1×1 (src/material.js), y `lab.ready` no la
+  // espera: sin esto las capturas pueden salir con toda la hoja edificada y entrar así a la comparación.
+  // Este PR hace esa carga más lenta -crece.png ahora pasa por el índice de campos (src/buscador/crece.js)-,
+  // así que la carrera es más probable que antes, no menos.
+  await pagina.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.lineaDeTiempo
+    && window.lab.ciudad?.U?.uCrece?.value?.image?.width > 1, null, { timeout: 120000 })
   for (const epoca of [1, 2, 3, 4, 5, 6]) {
     await pagina.evaluate(e => {
       const l = window.lab
