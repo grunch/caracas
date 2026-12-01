@@ -17,6 +17,9 @@ on:
 
 permissions:
   contents: read
+  # `gh pr list` necesita leer los PR, y lo que no se nombra aquí queda en `none`: sin esta línea el script
+  # muere antes de escribir el informe. `issues: write` mantiene el issue (crear, editar, cerrar).
+  pull-requests: read
   issues: write
 
 concurrency:
