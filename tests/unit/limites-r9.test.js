@@ -7,7 +7,7 @@ import { PRIMERA_EPOCA } from '../../src/epocas.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
-import { CAUSAS, enPie, epocasVivas, paresSinRepresentacion, representantesDe } from './limites-r9-lib.js'
+import { CAUSAS, enPie, epocasVivas, paresSinRepresentacion, recintosPorEtapa, representantesDe } from './limites-r9-lib.js'
 
 /**
  * R9 («Cada nombre en su lugar», specs/13-reglas-de-construccion.md) cierra con «0 marcas de edificio en la
@@ -52,8 +52,11 @@ const texto = (ruta) => readFileSync(new URL(`../../${ruta}`, import.meta.url), 
  */
 const rutaDeLimites = (año) => `specs/reglas/limites-${año}.json`
 
-/** Los anillos de cada hito por id: su planta y lo que reserva, que es su recinto. */
-const RECINTOS = new Map(hitosConPlanta().map((h) => [h.id, [...(h.planta ?? []), ...(h.suprime ?? [])]]))
+/**
+ * Los recintos, **una entrada por etapa** y no una por hito: `hitosConPlanta()` devuelve varias etapas con el
+ * mismo id y vidas distintas, y quedarse con una sola usa la huella de otra época (lo cazó Codex en el #481).
+ */
+const RECINTOS = recintosPorEtapa(hitosConPlanta())
 
 /** Los pares marca-época del repositorio que viven sin nada que los represente, con su causa. */
 const PARES = paresSinRepresentacion({ marcas: MARCAS, hitos: HITOS, recintos: RECINTOS, dentro: puntoEnPoligono })
@@ -164,7 +167,7 @@ describe('R9: todo par marca-época sin representación tiene su límite registr
         if (!exigidos.has(`${limite.elemento}/${año}`)) {
           const representan = representantesDe({
             punto: [fila.x ?? HITOS.find((h) => h.id === fila.hito)?.x, fila.y ?? HITOS.find((h) => h.id === fila.hito)?.y],
-            epoca: AÑOS_DE_EPOCA.indexOf(año), hitos: HITOS, recintos: RECINTOS, dentro: puntoEnPoligono,
+            epoca: AÑOS_DE_EPOCA.indexOf(año), recintos: RECINTOS, dentro: puntoEnPoligono,
           })
           sobran.push(`${año}: "${limite.elemento}" ya tiene quien lo represente (${representan.join(', ') || `el hito ${fila.hito}`}): retirar el límite`)
         }
@@ -245,8 +248,11 @@ describe('R9 por época: ningún par se queda fuera de las tres causas', () => {
 describe('el selector de pares sin representación, con casos literales', () => {
   const cuadro = (x, y, lado = 10) => [[x, y], [x + lado, y], [x + lado, y + lado], [x, y + lado]]
   const ULTIMA = AÑOS_DE_EPOCA.length - 1
-  const correr = (marcas, hitos, recintos = new Map()) => paresSinRepresentacion({ marcas, hitos, recintos, dentro: puntoEnPoligono })
-    .map((p) => `${p.id} ${p.año} ${p.causa}`)
+  // las etapas van con su propia vida: es lo que la guardia tiene que respetar
+  const etapa = (id, nace, muere, ...anillos) => ({ id, nace, muere, planta: anillos })
+  const correr = (marcas, hitos, etapas = []) => paresSinRepresentacion({
+    marcas, hitos, recintos: recintosPorEtapa(etapas), dentro: puntoEnPoligono,
+  }).map((p) => `${p.id} ${p.año} ${p.causa}`)
 
   it('pilla la marca que nace antes que su hito, y solo en las épocas de antes', () => {
     expect(correr([{ id: 'm', hito: 'h', nace: 1 }], [{ id: 'h', nace: 3, muere: 0, x: 5, y: 5 }]))
@@ -270,12 +276,24 @@ describe('el selector de pares sin representación, con casos literales', () => 
   it('deja pasar la que otro hito en pie representa, con su planta o con su reserva', () => {
     const hitos = [{ id: 'h', nace: 3, muere: 0, x: 5, y: 5 }, { id: 'viejo', nace: 1, muere: 3 }]
     const sinNada = [`m 1772 ${CAUSAS.NACE_ANTES}`, `m 1843 ${CAUSAS.NACE_ANTES}`]
-    expect(correr([{ id: 'm', hito: 'h', nace: 1 }], hitos, new Map([['viejo', [cuadro(0, 0)]]]))).toEqual([])
+    expect(correr([{ id: 'm', hito: 'h', nace: 1 }], hitos, [etapa('viejo', 1, 3, cuadro(0, 0))])).toEqual([])
     // si el recinto del viejo no llega al punto, la marca vuelve a quedarse sin nada
-    expect(correr([{ id: 'm', hito: 'h', nace: 1 }], hitos, new Map([['viejo', [cuadro(100, 100)]]]))).toEqual(sinNada)
-    // ni cuenta el recinto de un hito que en esa época no está en pie
-    const futuro = [hitos[0], { id: 'otro', nace: 5, muere: 0 }]
-    expect(correr([{ id: 'm', hito: 'h', nace: 1 }], futuro, new Map([['otro', [cuadro(0, 0)]]]))).toEqual(sinNada)
+    expect(correr([{ id: 'm', hito: 'h', nace: 1 }], hitos, [etapa('viejo', 1, 3, cuadro(100, 100))])).toEqual(sinNada)
+    // ni cuenta el recinto de una etapa que en esa época no está en pie
+    expect(correr([{ id: 'm', hito: 'h', nace: 1 }], hitos, [etapa('otro', 5, 0, cuadro(0, 0))])).toEqual(sinNada)
+  })
+
+  // La regresión del hallazgo de Codex: un hito con varias etapas de vidas distintas. Indexarlas por id se queda
+  // con una sola y usa su huella en todas las épocas, en los dos sentidos equivocados.
+  it('cada etapa de un hito vale solo en su época, aunque compartan el id', () => {
+    const hitos = [{ id: 'm-hito', nace: 3, muere: 0, x: 5, y: 5 }, { id: 'viejo', nace: 1, muere: 3 }]
+    const marca = [{ id: 'm', hito: 'm-hito', nace: 1 }]
+    // la etapa de 1772 cubre el punto; la ampliación de 1843 se va lejos. Solo 1772 queda representada.
+    const etapas = [etapa('viejo', 1, 2, cuadro(0, 0)), etapa('viejo', 2, 3, cuadro(100, 100))]
+    expect(correr(marca, hitos, etapas)).toEqual([`m 1843 ${CAUSAS.NACE_ANTES}`])
+    // y al revés: si la que cubre el punto es la de 1843, la que queda sin representación es 1772
+    const alReves = [etapa('viejo', 1, 2, cuadro(100, 100)), etapa('viejo', 2, 3, cuadro(0, 0))]
+    expect(correr(marca, hitos, alReves)).toEqual([`m 1772 ${CAUSAS.NACE_ANTES}`])
   })
 
   it('deja pasar lo que no es un edificio, cualquiera sea la vida de su hito', () => {
@@ -285,7 +303,7 @@ describe('el selector de pares sin representación, con casos literales', () => 
 
   it('una marca sin punto no se da por representada por nada', () => {
     // sin hito y sin x/y propias el punto es [undefined, undefined]: ningún recinto lo cubre
-    expect(correr([{ id: 'm', nace: ULTIMA }], [], new Map([['x', [cuadro(0, 0)]]])))
+    expect(correr([{ id: 'm', nace: ULTIMA }], [], [etapa('x', 0, 0, cuadro(0, 0))]))
       .toEqual([`m ${AÑOS_DE_EPOCA[ULTIMA]} ${CAUSAS.SIN_HITO}`])
   })
 

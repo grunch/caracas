@@ -48,16 +48,35 @@ export function epocasVivas(f, nace = f.nace ?? PRIMERA_EPOCA) {
 export const esEdificio = (f) => !f.clase
 
 /**
- * Los ids de los hitos en pie en la época cuyo recinto cubre el punto: lo que R9 llama «un edificio que lo
+ * Los recintos como los necesita esta guardia: una entrada por **etapa** de cada hito, con la vida de la etapa y
+ * sus anillos (su planta y lo que reserva). `etapas`: lo que devuelve `hitosConPlanta()`.
+ *
+ * Una lista y no un Map por id, y esto importa: `hitosConPlanta()` devuelve **varias etapas con el mismo id y
+ * vidas distintas** (medido el 1-12-2026: 75 entradas para 66 ids; `convento-san-francisco` tiene una de 1772 y
+ * otra de 1843, `universidad` una de 1889 y otra de 1936, `cementerio-sur` tres). Indexarlas por id se queda con
+ * la última y usa la huella equivocada en las demás épocas: la ampliación futura representaría una marca que en
+ * su época no tenía nada, y la huella original descartada dejaría de representar la que sí. Lo encontró Codex en
+ * el [PR #481](https://github.com/grunch/caracas/pull/481).
+ */
+export const recintosPorEtapa = (etapas) => etapas.map((h) => ({
+  id: h.id,
+  nace: h.nace,
+  muere: h.muere,
+  anillos: [...(h.planta ?? []), ...(h.suprime ?? [])],
+}))
+
+/**
+ * Los ids de los hitos cuyo recinto **de esa época** cubre el punto: lo que R9 llama «un edificio que lo
  * representa». La reserva (`suprime`) cuenta igual que la planta, porque es el recinto del edificio —el atrio, el
  * patio de la iglesia—: un punto que cae ahí no está «en la calle ni sobre casas genéricas», que es con lo que
- * cierra R9. `recintos`: Map de id de hito a sus anillos.
+ * cierra R9. La vida que manda es la de **la etapa**, no la del hito: una etapa que todavía no existe no
+ * representa nada. `recintos`: lo que devuelve `recintosPorEtapa`.
  */
-export function representantesDe({ punto, epoca, hitos, recintos, dentro }) {
+export function representantesDe({ punto, epoca, recintos, dentro }) {
   if (!punto.every(Number.isFinite)) return []
-  return hitos
-    .filter((h) => enPie(h, epoca) && (recintos.get(h.id) ?? []).some((anillo) => dentro(punto, anillo)))
-    .map((h) => h.id)
+  return [...new Set(recintos
+    .filter((r) => enPie(r, epoca) && r.anillos.some((anillo) => dentro(punto, anillo)))
+    .map((r) => r.id))]
 }
 
 /**
@@ -65,8 +84,7 @@ export function representantesDe({ punto, epoca, hitos, recintos, dentro }) {
  * `[{ id, epoca, año, causa, hito }]`, en el orden de `marcas` y de la línea de tiempo.
  *
  * `marcas` son las filas de MARCAS; `hitos`, las de HITOS (de ahí salen `nace`, `muere` y el punto de la marca que
- * no trae el suyo); `recintos`, los anillos de cada hito por id (de `hitosConPlanta`); `dentro`, el test de punto
- * en polígono. Un par con hito **en pie** nunca sale: lo representa su propio hito, y si el punto no cae sobre su
+ * no trae el suyo); `recintos`, las etapas de `recintosPorEtapa`; `dentro`, el test de punto en polígono. Un par con hito **en pie** nunca sale: lo representa su propio hito, y si el punto no cae sobre su
  * planta eso es otro defecto y otra medición, no este.
  */
 export function paresSinRepresentacion({ marcas, hitos, recintos, dentro }) {
@@ -79,7 +97,7 @@ export function paresSinRepresentacion({ marcas, hitos, recintos, dentro }) {
     const punto = [f.x ?? hito?.x, f.y ?? hito?.y]
     for (const epoca of epocasVivas(f, nace)) {
       if (hito && enPie(hito, epoca)) continue
-      if (representantesDe({ punto, epoca, hitos, recintos, dentro }).length) continue
+      if (representantesDe({ punto, epoca, recintos, dentro }).length) continue
       const causa = !hito ? CAUSAS.SIN_HITO : epoca < (hito.nace ?? 0) ? CAUSAS.NACE_ANTES : CAUSAS.MUERE_ANTES
       pares.push({ id: f.id, epoca, año: AÑOS_DE_EPOCA[epoca], causa, hito: f.hito ?? null })
     }
