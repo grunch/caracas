@@ -77,7 +77,16 @@ inferencia nuestra.
    calle del modelo: la manzana del mapa (`V1772-36534-0-0`, del plano de 1772) discrepa del plano de 1889. Como
    la Casa Natal (#319), el bloque se alinea con el modelo: corrido 8 m por el eje, queda entero dentro de la
    manzana. El corrimiento es del orden del error del calce (RMS 7,64 m), está dicho en el texto visible de la
-   ficha, y se deshace cuando el generador reparta el solar (mecanismo 1, #404).
+   ficha. **El mecanismo 1 de #404 no alcanza para quitarlo**, medido el 1-12-2026 sobre el release
+   `datos-2026-12-01-1bc80d4` (#438): con `CORRIMIENTO_M = 0`, el mecanismo le sumaría a `V1772-36534-0-0` los
+   327,99 m² del recinto que quedan fuera de toda manzana y nada tocaría el núcleo de calzada de 4 m (0 m²,
+   igual que hoy), pero el bloque sobresaldría **hasta 6,74 m** del borde que la manzana tiene hoy (256,8 m²
+   de los 2.869,8 de su planta: los mismos 257 m² de arriba) y **R13 lo bajaría de «grande» a «chico»**
+   (ocupación 0,5234 → 0,4636), con lo que la manzana dejaría de retirarse en 1889 y volvería a llenarse de
+   casas genéricas justo donde el plano de Mestre dibuja el bloque 26 solo, en un solar vacío (R7: «0 casas en
+   lugares libres»; se comprobó mirando el plano calzado, ventana de píxeles del mosaico x 7876–8236 ·
+   y 7516–7876). Lo que lo quitaría es un calce de 1889 mejor en este sector o retirar la manzana por lo que
+   dibuja el plano y no por el umbral del 50 % de R13.
 5. **No se modelan** el basamento, las escalinatas ni el kiosco de la foto (sin planta ni medidas), ni el
    embaulamiento de la Caroata, ni el Edificio San Pablo de 1911 con su plaza (otro edificio, sin issue propio
    todavía; en 1911 y en las épocas posteriores el solar queda como en `main`).

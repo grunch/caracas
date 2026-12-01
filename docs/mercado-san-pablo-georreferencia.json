@@ -14,7 +14,7 @@
     "corrimiento": {
       "metros_al_norte": 8,
       "centro_del_modelo_px": [8058.5, 7680.2],
-      "motivo": "donde el plano de Mestre pone el bloque, su extremo sur pisaba 257 m² (el 9 %) de la calle del modelo: la manzana V1772-36534-0-0, que viene del plano de 1772, discrepa del de 1889. Corrido 8 m por el eje hacia el norte, el bloque queda entero dentro de la manzana. El corrimiento es del orden del error del calce de 1889 (RMS 7,64 m) y se deshace cuando el generador reparta el solar (mecanismo 1, #404)."
+      "motivo": "donde el plano de Mestre pone el bloque, su extremo sur pisaba 257 m² (el 9 %) de la calle del modelo: la manzana V1772-36534-0-0, que viene del plano de 1772, discrepa del de 1889. Corrido 8 m por el eje hacia el norte, el bloque queda entero dentro de la manzana. El corrimiento es del orden del error del calce de 1889 (RMS 7,64 m). Medido el 1-12-2026 sobre el release datos-2026-12-01-1bc80d4 (#438), el mecanismo 1 de #404 no alcanza para quitarlo: con el corrimiento en 0 le sumaría a la manzana los 327,99 m2 del recinto que quedan fuera de toda manzana y nada tocaría el nucleo de calzada, pero el bloque sobresaldria hasta 6,74 m del borde que la manzana tiene hoy y R13 lo bajaria de «grande» (ocupacion 0,5234) a «chico» (0,4636), con lo que la manzana dejaria de retirarse en 1889 y volveria a llenarse de casas genericas donde el plano de Mestre dibuja el bloque 26 solo, en un solar vacio."
     },
     "distancia_al_teatro_municipal_m": 147
   },

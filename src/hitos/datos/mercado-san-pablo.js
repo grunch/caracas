@@ -25,7 +25,18 @@ export const CENTRO_LEIDO_PX = Object.freeze([8055.8, 7696])
  * El bloque se corre 8 m hacia el norte (por el eje) para que quede entero dentro de la manzana del modelo
  * (V1772-36534-0-0, del plano de 1772): donde el plano de Mestre lo pone, el extremo sur pisaba 257 m² de la
  * calle del modelo. El calce de 1889 cierra con RMS de 7,6 m: el corrimiento es de ese orden, y queda declarado
- * en la ficha y en `verificar`. Se deshace cuando el generador reparta el solar (mecanismo 1, #404).
+ * en la ficha y en `verificar`.
+ *
+ * Qué haría falta para quitarlo, medido el 1-12-2026 sobre el release `datos-2026-12-01-1bc80d4` (#438): el
+ * mecanismo 1 de #404 (`tools/geo/solar_hitos.py`) **no alcanza**. Con `CORRIMIENTO_M` en 0 el mecanismo le
+ * suma a `V1772-36534-0-0` los 327,99 m² del recinto que quedan fuera de toda manzana, y nada toca el núcleo
+ * de calzada (0 m², igual que con el corrimiento). Pero pasan dos cosas: el bloque sobresaldría hasta 6,74 m
+ * del borde que la manzana tiene hoy (256,8 m² de los 2.869,8 de su planta, que son los 257 m² que ya citaba
+ * el dossier), y R13 lo baja de «grande» (ocupación 0,5234) a «chico» (0,4636), con lo que la manzana deja de
+ * retirarse en 1889 y vuelve a llenarse de casas genéricas justo donde el plano de Mestre dibuja el bloque 26
+ * solo, en un solar vacío (R7: «0 casas en lugares libres»). Lo que lo quita es un calce de 1889 mejor en
+ * este sector (el de hoy cierra con RMS 7,64 m y p90 12,93 m) o retirar la manzana por lo que dibuja el plano
+ * y no por el umbral del 50 % de R13.
  */
 export const CORRIMIENTO_M = 8
 export const MARCO = Object.freeze({
@@ -76,7 +87,7 @@ export const mercadoSanPablo = Object.freeze({
     'La cubierta va en gris de metal: la foto muestra faldones lisos, sin el grano de la teja (lectura a ojo de una imagen pequeña); el material no está documentado.',
     'La foto muestra además un basamento con escalinatas en la esquina y un kiosco vecino, que no se modelan: sin planta ni medidas.',
     'El bloque del plano se toma como el edificio (relleno rosado de edificación pública, como el 25 del Teatro Municipal); su centro queda a 147 m del teatro. El trazo del plano mide 1 a 2 px (0,5 a 1 m) y el calce de 1889 cierra con RMS de 7,6 m: el lugar tiene ese orden de error.',
-    'El bloque está corrido 8 m hacia el norte de donde lo pone el plano de Mestre: donde el plano lo dibuja, su extremo sur pisaba 257 m² de la calle del modelo (la manzana V1772-36534-0-0, del plano de 1772, discrepa del de 1889). El corrimiento es del orden del error del calce (RMS 7,6 m) y se deshace cuando el generador reparta el solar (mecanismo 1, #404).',
+    'El bloque está corrido 8 m hacia el norte de donde lo pone el plano de Mestre: donde el plano lo dibuja, su extremo sur pisaba 257 m² de la calle del modelo (la manzana V1772-36534-0-0, del plano de 1772, discrepa del de 1889). El corrimiento es del orden del error del calce (RMS 7,6 m). Medido el 1-12-2026 con los datos publicados: el mecanismo que reparte el solar de un hito (#404) no alcanza para quitarlo. Sin corrimiento nada toca el núcleo de calzada, pero el bloque sobresaldría hasta 6,74 m del borde que la manzana tiene hoy y R13 lo bajaría de «grande» a «chico», con lo que la manzana volvería a llenarse de casas genéricas donde el plano de Mestre dibuja el bloque solo, en un solar vacío.',
     'La manzana del modelo bajo el bloque (V1772-36534-0-0) cubre también parte de la plazoleta: la R13 lo mide «a caballo» (56 % del recinto dentro de la manzana con su retiro de fachada; 100 % dentro de la manzana cruda, ya corrido; la manzana queda al 38 % bajo el recinto) y la conserva; el hito esconde al cargar las casas genéricas y los árboles bajo el bloque, solo en 1889.',
   ],
 })
