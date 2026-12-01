@@ -35,11 +35,13 @@ const NORMALIZADAS = normalizarMarcas(MARCAS, { hitos: HITOS, coords: crearCoord
 /** id de la marca → épocas en que vive (1 = 1772 · 2 = 1843 · 3 = 1889 · 4 = 1911 · 5 = 1936 · 6 = 1946). */
 const CASAS = {
   'casa-jesuitas': [1, 2, 3, 4, 5, 6],
+  'casa-miranda': [1, 2, 3, 4, 5, 6],
 }
 
 /** La esquina de 1936 sobre la que cada casa está documentada, y a cuántos metros como mucho puede caer. */
 const ESQUINAS = {
   'casa-jesuitas': { px: [9133.1, 6490.0], nombre: 'Veroes', hasta: 150 },
+  'casa-miranda': { px: [8581.6, 6865.4], nombre: 'Padre Sierra', hasta: 60 },
 }
 
 describe('las casas coloniales del centro sin hito', () => {
@@ -111,7 +113,16 @@ describe('las casas coloniales del centro sin hito', () => {
     })
   }
 
-  test('no cae dentro de la planta ni de la reserva de ningún hito', () => {
+  test('la casa de la familia Miranda no afirma que Miranda naciera allí', () => {
+    const marca = MARCAS.find((m) => m.id === 'casa-miranda')
+    const ficha = FICHAS['casa-miranda']
+    const visible = [marca.nombre, marca.nota, ...ficha.textos.map(([, t]) => t), ficha.hoy].filter(Boolean).join('\n')
+    expect(visible, 'las fuentes lo discuten: Duarte dice que sí, Polanco Alcántara que fue en el Hoyo')
+      .not.toMatch(/naci[óo]\s+(aquí|allí|en esta casa)|casa natal/i)
+    expect(ficha.dudas, 'la discusión va en las dudas').toMatch(/Duarte|Polanco/)
+  })
+
+  test('ninguna cae dentro de la planta ni de la reserva de un hito', () => {
     for (const id of Object.keys(CASAS)) {
       const marca = MARCAS.find((m) => m.id === id)
       const p = [marca.x, marca.y]
@@ -128,7 +139,7 @@ describe('las casas coloniales del centro sin hito', () => {
 
   // El cartel de una marca es <b>nombre</b><i>nota</i> dentro de un .tag (src/marcas-capa.js): repetir el
   // nombre de otra marca mete texto ajeno en los locators de los E2E y rompe tandas enteras.
-  test('su cartel no nombra a otra marca que los E2E localicen por texto', () => {
+  test('ningún cartel nombra a otra marca que los E2E localicen por texto', () => {
     const BUSCADOS = ['Capitolio', 'Plaza Bolívar', 'Plaza Mayor', 'Casa de los Bolívar', 'Casa Amarilla',
       'Convento de San Jacinto', 'Convento de La Merced', 'Arco de la Federación', 'Cuartel Veterano',
       'Cementerio General del Sur', 'Hotel Majestic', 'Iglesia y plaza de San Pablo', 'Candelaria',

@@ -1,5 +1,5 @@
 {
-  "alcance": "Casas particulares del casco colonial que entran como marca y ficha, sin volumen. Este dossier es de una tanda de tres y crece con cada una: la Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (issue 381); la casa de la familia de Francisco de Miranda, en la esquina de Padre Sierra (issue 379); y la Casa del Conde de San Javier, en la esquina del Conde (issue 380). Acá va, por ahora, la primera.",
+  "alcance": "Casas particulares del casco colonial que entran como marca y ficha, sin volumen. Este dossier es de una tanda de tres y crece con cada una: la Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (issue 381); la casa de la familia de Francisco de Miranda, en la esquina de Padre Sierra (issue 379); y la Casa del Conde de San Javier, en la esquina del Conde (issue 380). Acá van, por ahora, las dos primeras.",
   "sistema": "píxeles del mosaico base de 1936 (fuentes/derivados/1936/mosaico.tif), 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
   "planos_mirados": {
     "1772": "fuentes/derivados/1772/calzado.tif (Exacto mapa, PARES; calce por identidad de damero, residuos dejando uno fuera: rms 18,73 m, p90 21,66 m)",
@@ -118,6 +118,29 @@
       "la altura en metros: el Catálogo del Patrimonio Cultural dice «de una sola planta», que es el dato más firme, pero no da una cota",
       "qué parte del edificio de hoy es cada una de las dos casas que Ascanio Negretti separó en 1871 y que los Mendoza volvieron a unir desde 1903",
       "una imagen de época: no hay ninguna. Las tres fotos con licencia libre de Wikimedia Commons son de 2008 y de 2017"
+    ]
+  },
+  "casa-miranda": {
+    "resultado": "SIN HUELLA: ningún plano del catálogo dibuja la casa. Es una casa particular y los planos que separan edificios (1889 y 1911) solo lo hacen con los públicos.",
+    "ubicacion_segun_las_fuentes": "ángulo suroeste del cruce de Padre Sierra, sobre la acera oeste de la antigua Calle del Comercio (hoy Norte 4 y Sur 4). Se deriva de Manuel Landaeta Rosales, «La antigua Calle del Comercio de Caracas» (1907, dominio público): en la cuadra «Del Padre Sierra á la Bolsa» la casa de Miranda, entonces «el almacén de Blohm y C!», abre la acera derecha, y el propio folleto dice que la acera izquierda de esa cuadra es la del Palacio Federal y el Capitolio; la derecha es, por tanto, la del oeste. La palabra «suroeste» no está escrita en el folleto",
+    "manzana": "U1772-0054, cuadrilátero [[8271,4 · 7070,8], [8323,2 · 6820], [8571,9 · 6871,6], [8512 · 7117,7]], 15.886 m²; su vértice noreste, (8571,9 · 6871,6), está a 5,8 m de la esquina de Padre Sierra",
+    "marca_px": [
+      8543,
+      6890
+    ],
+    "marca_nota": "doce metros adentro de la manzana desde el vértice noreste, por sus dos frentes: el del norte, sobre la calle transversal (la «fachada norte» del pie de la fotografía), y el del este, sobre la Calle del Comercio. Error estimado: ±20 m, porque ninguna fuente da el frente ni el fondo del solar",
+    "donde_se_busco_la_huella": {
+      "1772": "el Exacto mapa pinta las cuatro manzanas del cruce macizas de rojo, sin ninguna línea interior",
+      "1843": "Jesurún: grabado rayado de manzanas, sin edificios",
+      "1889": "ventana x 8450–8730 · y 6760–6980 de Mestre: los tres cuadrantes que no son el Capitolio salen en el color liso del papel, sin dibujo; el único relleno es el n.º 2, el Capitolio, al sureste",
+      "1911": "misma ventana en Razetti: la única mancha roja es la del n.º 2 (Capitolio), al sureste; los otros tres cuadrantes son gris de manzana privada",
+      "1936": "misma ventana del mosaico DCN: el ángulo noreste y los dos del oeste salen en el color liso del edificado, sin una sola línea de parcela ni de patio; lo único dibujado del cruce es el Palacio Federal, rayado, al sureste",
+      "1946": "la hoja de 1950 no dibuja parcelas en el casco"
+    },
+    "que_haria_falta_para_modelarla": [
+      "un plano de parcelas, un levantamiento o un catastro de la manzana U1772-0054",
+      "una medida en metros: no la da Landaeta Rosales 1907, ni Robertson 1929, ni Leal 2006",
+      "una fotografía con procedencia y licencia establecidas. La única con procedencia declarada es la lámina frente a la p. 4 de William Spence Robertson, The Life of Miranda (University of North Carolina Press, 1929), «From a recent photograph. Reproduced by courtesy of Señor Vicente Dávila»: el autor de la fotografía no está identificado y el estado de derechos en Venezuela no se estableció"
     ]
   }
 }

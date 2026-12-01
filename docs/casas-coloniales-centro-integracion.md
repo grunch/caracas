@@ -4,7 +4,7 @@ Dossier de la tanda de los issues [#381](https://github.com/grunch/caracas/issue
 o Casa Mendoza, de Veroes a Jesuitas), [#379](https://github.com/grunch/caracas/issues/379) (casa de la
 familia de Francisco de Miranda, en Padre Sierra) y [#380](https://github.com/grunch/caracas/issues/380)
 (Casa del Conde de San Javier, en la esquina del Conde). **Va en tres PR apilados, uno por issue, y este
-dossier crece con cada uno.** Acá está, por ahora, la primera casa.
+dossier crece con cada uno.** Acá están, por ahora, las dos primeras.
 
 Las tres son **casas particulares del casco colonial**, y las tres entran al mapa **como marca y ficha, sin
 volumen**. La razón es la misma en los tres casos y está medida, no supuesta: ningún plano del catálogo trae
@@ -19,27 +19,33 @@ y la excepción queda escrita como límite «hito pendiente» en `specs/reglas/l
 época en que la marca vive (specs/13 § 2.7, punto 7).
 
 **Dónde cae cada rótulo, medido y no supuesto.** La fórmula «cae sobre casas genéricas» es falsa más veces
-de las que parece, así que se midió el punto de cada marca contra los triángulos de techo de cada época
-(`fuentes/derivados/epocas/cubiertas-<año>.json`). De las dieciséis parejas marca-época medibles, solo seis
-caen de verdad sobre una casa: la del Conde en sus cuatro épocas y la de los Jesuitas en 1911 y 1936. La de
-los Jesuitas queda a 5,0 m del techo más cercano en 1772 y a 18,2 m en 1843 y 1889, en el corazón de la
-manzana; la de la familia Miranda no cae sobre ninguna casa en ninguna época, pero queda entre 0,1 y 2,0 m
-del techo más cercano. En 1946 no se puede medir: la herramienta de cubiertas solo llega a 1936.
+de las que parece, así que se midió el punto de cada marca contra los triángulos de techo de **las seis
+épocas**, con `tools/cubiertas.mjs`. De las dieciséis parejas marca-época, **siete** caen de verdad sobre una
+casa: la del Conde en sus cuatro épocas, la de los Jesuitas en 1911 y 1936, y la de la familia Miranda en
+1946. La de los Jesuitas queda a 5,0 m del techo más cercano en 1772, a 18,2 m en 1843 y 1889 (en el corazón
+de la manzana) y a 4,6 m en 1946; la de la familia Miranda no cae sobre ninguna casa de 1772 a 1936, pero
+queda entre 0,1 y 2,0 m del techo más cercano, y en 1946 sí cae sobre una.
+
+Una corrección, porque la primera versión de este dossier decía otra cosa: llegué a escribir que en 1946 «no
+se puede medir, la herramienta de cubiertas solo llega a 1936». **Es falso**, y lo cazó CodeRabbit: el tope
+de `tools/cubiertas.mjs` es `ULTIMA_COMPLETA = 1946` y acepta esa época sin problema. Lo que pasaba es que
+`fuentes/derivados/epocas/` no traía el archivo de 1946 generado, y di por imposible lo que solo estaba sin
+hacer. Se generó y se midió.
 
 ## Resumen
 
-| | #381 Casa de los Jesuitas |
-|---|---|
-| Esquinas | de Veroes a Jesuitas |
-| Épocas | 1772 · 1843 · 1889 · 1911 · 1936 · 1946 |
-| Huella en un plano de época | no |
-| Huella de hoy | sí: OpenStreetMap, y una planta publicada del estado restaurado |
-| Pisos con fuente | sí: «de una sola planta» (Catálogo del IPC) |
-| Altura en metros | no |
-| Imagen de época con licencia establecida | no |
-| Entra al mapa | marca y ficha |
+| | #381 Casa de los Jesuitas | #379 Casa de la familia Miranda |
+|---|---|---|
+| Esquinas | de Veroes a Jesuitas | Padre Sierra |
+| Épocas | 1772 · 1843 · 1889 · 1911 · 1936 · 1946 | 1772 · 1843 · 1889 · 1911 · 1936 · 1946 |
+| Huella en un plano de época | no | no |
+| Huella de hoy | sí: OpenStreetMap, y una planta publicada del estado restaurado | no |
+| Pisos con fuente | sí: «de una sola planta» (Catálogo del IPC) | no (una foto: un piso, *ex silentio*) |
+| Altura en metros | no | no |
+| Imagen de época con licencia establecida | no | no |
+| Entra al mapa | marca y ficha | marca y ficha |
 
-## Lo que cambió respecto de lo que decía el issue
+## Lo que cambió respecto de lo que decían los issues
 
 1. **El #381 sí tiene planta publicada, y aun así no se modela.** La Guía de arquitectura y paisaje publica
    una planta con barra de escala y norte, y OpenStreetMap trae el polígono del edificio. Pero las dos son
@@ -52,6 +58,12 @@ del techo más cercano. En 1946 no se puede medir: la herramienta de cubiertas s
 3. **La confusión del #381 queda resuelta: son dos casas enfrentadas.** La que elbibliote llama «Casa José
    Martí», en el n.º 31 y de Juana Aristiguieta, está en la **acera oeste**; la Casa de los Jesuitas, en los
    n.º 22 y 24, en la **acera este**. No es la misma casa.
+4. **El ángulo del #379 ya no sale de un comentario de blog.** Lo fija **Manuel Landaeta Rosales, «La antigua
+   Calle del Comercio de Caracas» (1907)**, folleto en dominio público. La palabra «suroeste» no está escrita
+   ahí: es derivación del recorrido del texto, y así se dice.
+5. **El #379 no afirma que Miranda naciera allí.** Las fuentes lo discuten (Carlos F. Duarte dice que sí,
+   Tomás Polanco Alcántara que fue en la esquina del Hoyo), y la placa que la casa llevaba en los años veinte
+   se apoyaba en un autor que además erraba la fecha de nacimiento. Se llama «casa de la familia Miranda».
 
 ---
 
@@ -195,3 +207,129 @@ repositorio.**
 2. Una altura en metros. «De una sola planta» es el dato más firme, pero no es una cota.
 3. Saber qué parte del edificio de hoy es cada una de las dos casas que Negretti separó en 1871.
 4. Una imagen de época.
+
+---
+
+## #379 · Casa de la familia Miranda, en Padre Sierra
+
+### Dónde está
+
+Ángulo **suroeste** del cruce de Padre Sierra, sobre la acera **oeste** de la antigua Calle del Comercio (hoy
+Norte 4 y Sur 4), dentro de la manzana `U1772-0054` (15.886 m²), cuyo vértice noreste está a 5,8 m de la
+esquina.
+
+La fuente del lado es **Manuel Landaeta Rosales, «La antigua Calle del Comercio de Caracas», Caracas, Tip.
+Herrera Irigoyen & Cía., 1907**, 32 pp., digitalizado y **en dominio público**
+([archive.org](https://archive.org/details/laantiguacallede00land); en
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:La_antigua_Calle_del_Comercio_de_Caracas_(IA_laantiguacallede00land).pdf)
+con la plantilla «This work is in the public domain in the United States because it was published (or
+registered with the U.S. Copyright Office) before January 1, 1931»).
+
+En la cuadra «Del Padre Sierra á la Bolsa» dice:
+
+> «En la casa donde hoy está el almacén de Blohm y C! nació el 9 de junio de 1756 el ilustre Francisco de
+> Miranda, trece años antes de que su padre don Sebastián de Miranda que vivía en aquella casa, tuviera el
+> pleito con los mantuanos de Caracas, a quienes el Rey de España, les mandó guardar perpetuo silencio por
+> este odioso asunto en 1772. En esta casa hubo posada en años atrás, y grandes almacenes hasta el presente.
+> **En la casa que sigue al Sur**, hubo botica en 1759…»
+
+y, de la misma cuadra:
+
+> «**En la acera izquierda donde están el Palacio Federal y El Capitolio**, estuvo el Convento de las
+> Concepciones, fundado en 1637, hasta que se demolió para levantar aquellos Palacios de 1872 a 1876…»
+
+El folleto entero se leyó en el texto que publica archive.org, no en un resumen: el capítulo «Del Padre
+Sierra á la Bolsa» empieza por la casa de Miranda, sigue «En la casa que sigue al Sur…» cinco veces, cierra
+con «Al final de la acera derecha, está una gran casa…» y solo entonces pasa a «En la acera izquierda donde
+están el Palacio Federal y El Capitolio…». El capítulo anterior, «Del Conde al Padre Sierra», deja además
+claro que la casa del propio Padre Sierra, «que dio nombre á la esquina», es otro inmueble.
+
+**Derivación, no cita:** Landaeta recorre la calle de norte a sur y enumera primero la acera derecha y
+después la izquierda. Si la izquierda de esa cuadra es la del Capitolio (el este), la derecha es el oeste; y
+la casa de Miranda abre esa acera, con las demás «al Sur». De ahí sale el ángulo suroeste. **La palabra
+«suroeste» no está en el folleto.** Coincide con el pie impreso de la fotografía del pin («La fachada norte
+de la construcción») y con tres comentarios de blog, que no son fuente documental. Un cuarto comentario la
+pone en la esquina de la Marrón, sin apoyo en ninguna otra fuente.
+
+### Dónde se buscó la huella y no está
+
+| Plano | Ventana mirada | Qué hay |
+|---|---|---|
+| 1772, Exacto mapa | x 8450–8730 · y 6760–6980 | los cuatro cuadrantes del cruce, macizos de rojo, sin una línea interior |
+| 1843, Jesurún | misma | grabado rayado de manzanas, sin edificios |
+| 1889, Mestre | misma | el único relleno es el n.º 2 (Capitolio), al sureste; los otros tres cuadrantes, en el color liso del papel |
+| 1911, Razetti | misma | la única mancha roja es la del n.º 2 (Capitolio); los otros tres cuadrantes, gris de manzana privada |
+| 1936, DCN | misma | el ángulo noreste y los dos del oeste salen en el color liso del edificado, sin una línea de parcela ni de patio; lo único dibujado del cruce es el Palacio Federal, rayado, al sureste |
+| 1946, hoja de 1950 | — | no dibuja parcelas en el casco |
+
+### Cronología
+
+| Fecha | Qué pasó | Fuente | Certeza |
+|---|---|---|---|
+| 1759 | En la casa vivía don Fernando Mejías; la familia Miranda se instala ese año | [blog de las esquinas, 2015](http://conociendolasesquinasdecaracas.blogspot.com/2015/04/esquina-del-padre-sierra-y-su.html); [fundaayc](https://fundaayc.com/2025/03/29/1957-edificio-miranda/) | media (el apellido Mejías lo confirma Robertson) |
+| 1759-1771 | Francisco de Miranda vive allí, de los nueve a los veintiún años | [fundaayc](https://fundaayc.com/2025/03/29/1957-edificio-miranda/) | media-alta |
+| 1762 | Sebastián de Miranda paga 5.000 pesos a los herederos de Fernando Mejías «for the house that had been serving him as a residence» | [Robertson, *The Life of Miranda*, 1929, cap. I](https://penelope.uchicago.edu/Thayer/E/Gazetteer/People/Francisco_de_Miranda/ROBMIR/1*.html), que cita a Landaeta Rosales en *La Nación*, 28-10-1910 | **alta** |
+| 25-1-1771 | Miranda zarpa de La Guaira | [Ildefonso Leal, Boletín de la ANH, vol. 89, n.º 354, 2006, p. 27](https://biblat.unam.mx/hevila/BoletindelaAcademiaNacionaldelaHistoriaCaracas/2006/vol89/no354/3.pdf) | alta |
+| 1772 | El Rey manda «guardar perpetuo silencio» en el pleito de Sebastián de Miranda con los mantuanos | [Landaeta Rosales, 1907](https://archive.org/details/laantiguacallede00land) | alta |
+| 1782 | Vive allí Micaela Miranda, hermana de Francisco, casada con Diego Mateo Rodríguez, que convierte la casa «en una lujosa y hermosa mansión tanto por su fachada como por su decoración y mobiliario» | Carlos F. Duarte, vía [Leal, 2006, p. 28](https://biblat.unam.mx/hevila/BoletindelaAcademiaNacionaldelaHistoriaCaracas/2006/vol89/no354/3.pdf) | media-alta |
+| 1-6-1791 | Muere el padre de Miranda en Caracas | [Leal, 2006](https://biblat.unam.mx/hevila/BoletindelaAcademiaNacionaldelaHistoriaCaracas/2006/vol89/no354/3.pdf) | alta |
+| 1872-1876 | Se demuele el convento de las Concepciones, enfrente, para el Palacio Federal y el Capitolio | [Landaeta Rosales, 1907](https://archive.org/details/laantiguacallede00land) | alta |
+| 1907 | En la casa está «el almacén de Blohm y C!»; antes hubo posada | [Landaeta Rosales, 1907](https://archive.org/details/laantiguacallede00land) | alta (testigo contemporáneo) |
+| años 1920 | La casa está en pie, con placa conmemorativa, y se fotografía | [Robertson, 1929, lámina frente a la p. 4](https://penelope.uchicago.edu/Thayer/E/Gazetteer/People/Francisco_de_Miranda/ROBMIR/1*.html) | alta |
+| abril de 1948 | Demolición | [fundaayc](https://fundaayc.com/2025/03/29/1957-edificio-miranda/), el pie impreso de otra fotografía y un blog escolar | media-alta: tres fuentes secundarias, ninguna cita una primaria |
+| 1957 | Se concluye el Edificio Miranda en el solar | [fundaayc](https://fundaayc.com/2025/03/29/1957-edificio-miranda/) | media-alta |
+
+### Forma
+
+De los textos:
+
+- **Una sola planta** en el cuerpo de la esquina. Landaeta distingue sistemáticamente «casa de alto» y a esta
+  **no la llama así**, mientras que sí lo hace con otras de la misma cuadra. Es un argumento *ex silentio*
+  sobre un autor que usa el término con regularidad: certeza media-alta.
+- Tras la remodelación de Diego Mateo Rodríguez (1782), «una lujosa y hermosa mansión tanto por su fachada
+  como por su decoración y mobiliario».
+- **Patios: ninguna fuente los menciona.**
+- **Medidas en metros: ninguna**, en ninguna de las tres fuentes documentales.
+
+De la fotografía de los años veinte (lectura de la imagen, no cita): casa de esquina **de una sola planta**,
+con **chaflán** que lleva la placa a unos tres metros del suelo; **techo de teja de pendiente muy suave con
+alero volado** que da la vuelta al chaflán; **ventanas altas enrejadas rematadas con frontón** y **portada de
+piedra con frontón labrado**; rieles de tranvía en la calzada. La única cifra en metros que aparece en toda la
+investigación («unos 6 m» de altura de la planta baja) es una **estimación a ojo hecha en 2015 sobre esa
+fotografía** por el editor del sitio que la reproduce, no una medida histórica.
+
+### Referencias visuales
+
+| Qué | Dónde | Autoría declarada | Licencia declarada |
+|---|---|---|---|
+| La fotografía de los años 1920, vista de la esquina | lámina frente a la p. 4 de [Robertson, 1929](https://penelope.uchicago.edu/Thayer/E/Gazetteer/People/Francisco_de_Miranda/ROBMIR/1*.html) | «From a recent photograph. Reproduced by courtesy of Señor Vicente Dávila» — **el autor de la foto no está identificado** | el sitio que la reproduce declara dominio público para sus propias páginas; el libro es de 1929. **El estatus en Venezuela no se estableció** |
+| El mismo negativo, encuadre más ancho | un pin de Pinterest y [fundaayc](https://fundaayc.com/2025/03/29/1957-edificio-miranda/) | ninguna | **ninguna**; el pin es un escaneo de un libro sin identificar |
+| Otra vista, otro negativo (ventana enrejada y portada de madera) | un blog, «Cortesía: Caracas en Retrospectiva» | ninguna | **ninguna** |
+
+**En Wikimedia Commons no hay ninguna foto, grabado ni postal de esta casa ni de la esquina de Padre Sierra**
+(comprobado por API en los espacios de nombres de archivo y de categoría). Lo único relacionado que hay allí
+es el folleto de Landaeta de 1907. **No se copió ninguna imagen al repositorio.**
+
+### Contradicciones que quedan abiertas
+
+- **¿Nació allí?** Duarte dice que sí; Polanco Alcántara, que fue en la esquina del Hoyo. La placa que la casa
+  llevaba en los años veinte decía que sí, pero se apoyaba en Landaeta Rosales, que además daba como fecha de
+  nacimiento el 9 de junio de 1756, desmentida por la partida de bautismo (28 de marzo de 1750).
+- **La fecha de la demolición**: «abril de 1948» (tres fuentes secundarias) contra «hasta 1948» (Leal) contra
+  «en pie hasta la década de 1950» (el pie del libro del pin). Ninguna cita una fuente primaria.
+- **El nombre del edificio que la sustituyó**: «Edificio Miranda» de 1957 (fundaayc, con foto) contra
+  «edificio Padre Sierra» (dos blogs) contra «un anónimo edificio de apartamentos» (Leal). Entre 1948 y 1957
+  hay nueve años sin documentar.
+- **Cómo salió la casa de la familia**: vendida por el padre a fines del XVIII, o rematada a su muerte en
+  1791, o vendida al yerno. Las tres son incompatibles y ninguna tiene fuente documental.
+- El blog de 2015 pone la imprenta de *El Venezolano* en esta misma esquina; Landaeta Rosales, testigo
+  contemporáneo, la pone en otra casa de la misma cuadra. Se prefiere Landaeta.
+
+### Qué haría falta para modelarla
+
+1. Un plano de parcelas, un levantamiento o un catastro de la manzana `U1772-0054`.
+2. Una medida en metros.
+3. Una fotografía con procedencia y licencia establecidas.
+4. Pendientes de hemeroteca, sin digitalizar: Landaeta Rosales en *La Nación* del 28-10-1910 y en *El Tiempo*
+   del 20-7-1899; y Carlos F. Duarte, *Mobiliario y decoración interior durante el período hispánico
+   venezolano* (Armitano, 1995).

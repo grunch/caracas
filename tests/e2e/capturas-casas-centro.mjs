@@ -1,7 +1,7 @@
-// Capturas comparables de la Casa de los Jesuitas, después Casa Mendoza (#381):
+// Capturas comparables de las casas coloniales del casco (#381 y #379):
 //   node tests/e2e/capturas-casas-centro.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas, con los rótulos encendidos: lo único que cambia entre main y esta rama
-// es una marca nueva; ninguna geometría. CASAS_EPOCA=1911 saca solo esa época; CASAS_GPU=1 usa la GPU.
+// son dos marcas nuevas; ninguna geometría. CASAS_EPOCA=1911 saca solo esa época; CASAS_GPU=1 usa la GPU.
 import { chromium } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
@@ -13,6 +13,7 @@ const AÑOS = [[1, '1772'], [2, '1843'], [3, '1889'], [4, '1911'], [5, '1936'], 
 //   casa-jesuitas          píxel 9215 · 6324 → ( 123,4 · −257,5)
 const VISTAS = {
   jesuitas: { x: 123, z: -257, dist: 210, yaw: 2.4, pitch: 0.75 },
+  miranda: { x: -213, z: 26, dist: 200, yaw: 5.6, pitch: 0.7 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const soloEpoca = lista(process.env.CASAS_EPOCA)

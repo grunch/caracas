@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test'
 // plano de época trae su planta acotada y ninguna fuente da una altura en metros.
 const CASAS = [
   { id: 'casa-jesuitas', nace: 1, muere: 0 },
+  { id: 'casa-miranda', nace: 1, muere: 0 },
 ]
 
 const enEpoca = (page, e) => page.evaluate((e) => {
@@ -12,7 +13,7 @@ const enEpoca = (page, e) => page.evaluate((e) => {
   l.pedirCuadro(3)
 }, e)
 
-test('la casa tiene marca sin hito y no suma geometría', async ({ page }) => {
+test('las dos casas tienen marca sin hito y no suman geometría', async ({ page }) => {
   await page.goto('/?sinintro&capture&sinsw')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.marcasDelMapa && window.lab?.fichas
     && window.lab?.hitos?.userData?.rangos)
@@ -25,7 +26,7 @@ test('la casa tiene marca sin hito y no suma geometría', async ({ page }) => {
 
   const conGeometria = await page.evaluate((ids) =>
     window.lab.hitos.userData.rangos.filter((r) => ids.includes(r.id)).map((r) => r.id), CASAS.map((c) => c.id))
-  expect(conGeometria, 'no se modela').toEqual([])
+  expect(conGeometria, 'ninguna de las dos se modela').toEqual([])
 })
 
 test('la Casa de los Jesuitas se llama Casa Mendoza desde 1911 y dice que no se dibuja', async ({ page }) => {
@@ -39,4 +40,16 @@ test('la Casa de los Jesuitas se llama Casa Mendoza desde 1911 y dice que no se 
   await expect(page.locator('#ficha h2')).toHaveText('Casa Mendoza')
   await enEpoca(page, 6)
   await expect(page.locator('#ficha h2')).toHaveText('Casa Mendoza')
+})
+
+test('la casa de la familia Miranda vive de 1772 a 1946 y no dice que Miranda naciera allí', async ({ page }) => {
+  await page.goto('/?sinintro&capture&sinsw')
+  await page.waitForFunction(() => window.lab?.ready && window.lab?.fichas && window.lab?.lineaDeTiempo)
+  await enEpoca(page, 1)
+  await page.evaluate(() => window.lab.fichas.abrir('casa-miranda'))
+  await expect(page.locator('#ficha h2')).toHaveText('Casa de la familia Miranda')
+  const todo = page.locator('#ficha .texto')
+  await expect(todo).not.toContainText('casa natal')
+  await enEpoca(page, 6)
+  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('1948')
 })
