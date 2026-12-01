@@ -28,6 +28,7 @@ import {
 import { armarMuestra } from './muestra.mjs'
 import { PASOS } from './datos-pasos.mjs'
 import { rutasQueGeneranDatos, cambiosQueTocanDatos, avisoDeDatos } from './datos-al-dia-lib.mjs'
+import { guardiasQueNoPrueban, textoDeGuardias } from './guardias-de-datos-lib.mjs'
 
 const RAIZ = path.resolve(import.meta.dirname, '..')
 const CACHE = path.join(RAIZ, '.cache/paquete-datos')
@@ -153,6 +154,10 @@ async function publicar() {
   // con el release ya publicado, que el caché no impida pedir el despliegue
   await rm(CACHE, { recursive: true, force: true }).catch((e) => console.warn(`aviso: no se pudo borrar ${CACHE} (${e.message})`))
   await desplegar()
+  // las guardias que validan datos publicados se apagaron solas en los PR que trajeron este dato (#473): con el
+  // release ya subido es el momento de que corran de verdad
+  console.log('→ ahora las guardias que validan datos publicados pueden correr contra este release:\n' +
+    '  gh workflow run ci.yml --ref main   (CONTRIBUTING.md § Las guardias que validan datos publicados)')
 }
 
 /** Pages baja el release más nuevo al construir: se lo despliega de nuevo para que tome el que se acaba de subir. */
@@ -177,13 +182,21 @@ async function alDia() {
   // el checkout del CI es superficial: basta con el árbol de la etiqueta para comparar
   await correr('git', ['fetch', '--quiet', '--depth=1', '--no-tags', 'origin', `+${ref}:${ref}`])
   const cambiados = (await correr('git', ['diff', '--name-only', ref, 'HEAD'])).split('\n').filter(Boolean)
-  const aviso = avisoDeDatos({ etiqueta: elegido.etiqueta, cambios: cambiosQueTocanDatos(cambiados, rutasQueGeneranDatos(PASOS)) })
+  const aviso = avisoDeDatos({
+    etiqueta: elegido.etiqueta,
+    cambios: cambiosQueTocanDatos(cambiados, rutasQueGeneranDatos(PASOS)),
+    guardias: guardiasQueNoPrueban(),
+  })
   if (!aviso) return console.log(`los datos de ${elegido.etiqueta} siguen al día con el código`)
-  console.log(`${aviso.titulo}. ${aviso.texto}\n${aviso.archivos.map((a) => `  ${a}`).join('\n')}`)
+  const guardias = textoDeGuardias(aviso.guardias)
+  console.log(`${aviso.titulo}. ${aviso.texto}\n${aviso.archivos.map((a) => `  ${a}`).join('\n')}` +
+    (guardias ? `\nGuardias que validan datos publicados (CONTRIBUTING.md):\n${guardias.replace(/^/gm, '  ')}` : ''))
   if (!process.env.GITHUB_ACTIONS) return
   console.log(`::warning title=${aviso.titulo}::${aviso.texto}`)
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const resumen = `### ⚠️ ${aviso.titulo}\n\n${aviso.texto}\n\n${aviso.archivos.map((a) => `- \`${a}\``).join('\n')}\n`
+    const resumen = `### ⚠️ ${aviso.titulo}\n\n${aviso.texto}\n\n${aviso.archivos.map((a) => `- \`${a}\``).join('\n')}\n` +
+      (guardias ? '\n**Guardias que validan datos publicados** (`CONTRIBUTING.md § Las guardias que validan ' +
+        `datos publicados\`):\n\n${aviso.guardias.map((g) => `- \`${g.archivo}\`: ${g.motivos.join(' · ')}`).join('\n')}\n` : '')
     await appendFile(process.env.GITHUB_STEP_SUMMARY, resumen)
   }
 }

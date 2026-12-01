@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # A pedido, para volver a correr los E2E contra un release de datos recién publicado: las guardias que
+  # validan datos publicados se apagan solas mientras el release no trae el dato (#473, CONTRIBUTING.md
+  # § Las guardias que validan datos publicados), así que el PR del pipeline nunca las ve correr. Después de
+  # `npm run datos:publicar`: `gh workflow run ci.yml --ref main`.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -26,9 +31,10 @@ jobs:
       - run: npm ci
       - name: Tests unitarios
         run: npx vitest run
-      # solo avisa: un PR del pipeline se fusiona antes de que se puedan publicar sus datos
+      # Solo avisa: un PR del pipeline se fusiona antes de que se puedan publicar sus datos. Además lista las
+      # guardias que validan esos datos publicados, que con el release viejo no prueban nada del cambio (#473).
       - name: ¿Los datos publicados siguen al día?
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: npm run datos:al-dia
         continue-on-error: true
         env:
