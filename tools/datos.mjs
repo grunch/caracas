@@ -61,7 +61,10 @@ async function entradasDelAcerca() {
 /** `regenerar`: si se va a planificar una regeneración (solo ahí se exigen los escaneos originales). */
 async function pasosCompletos({ regenerar = true } = {}) {
   const teselas = salidasDeTeselas(await leerJsonSiHay('public/plano/laminas.json'))
-  // los WebP de los campos los declara su propio índice: la variante -2k solo existe donde ahorra (#477)
+  // los WebP de los campos los declara su propio índice, no la lista fija del paso: la variante -2k solo
+  // existe donde ahorra bytes (#477), así que estas salidas REEMPLAZAN las de datos-pasos.mjs (que todavía
+  // supone un -2k por campo; sobra, y se puede recortar a [INDICE_DE_CAMPOS] cuando nadie tenga ese archivo
+  // reclamado). Mismo patrón que planos-epocas.
   const campos = salidasDeCampos(await leerJsonSiHay(INDICE_DE_CAMPOS))
   // epocas.py copia a crece.json (público) los créditos y la licencia de la ficha de cada plano
   const fichas = fichasDeEpocas((await leerJsonSiHay('tools/geo/epocas/epocas.json')) ?? {})
