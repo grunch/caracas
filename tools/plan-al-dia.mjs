@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process'
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan } from './plan-al-dia-lib.mjs'
+import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, accionDelIssue } from './plan-al-dia-lib.mjs'
 
 const RAIZ = path.resolve(import.meta.dirname, '..')
 const PLAN = 'specs/07-plan-de-implementacion.md'
@@ -44,18 +44,23 @@ async function estadosDePr() {
   return Object.fromEntries(lista.map((p) => [p.number, p.state]))
 }
 
-/** Abre el issue del informe, o actualiza el que ya está (uno solo, reconocido por su marca). */
-async function alIssue(cuerpo) {
+/**
+ * Mantiene UN issue con el informe: lo abre, lo actualiza o —si ya no hay nada que arreglar— lo deja con el
+ * informe limpio y lo cierra. Sin ese último caso, una corrida limpia no lo tocaba y el issue abierto seguiría
+ * señalando filas ya corregidas para siempre. Un desfase nuevo abre uno nuevo.
+ */
+async function alIssue(cuerpo, hayQueAvisar) {
   const abiertos = JSON.parse(await correr('gh', ['issue', 'list', '--state', 'open', '--search', TITULO, '--json', 'number,title,body']))
   const mio = abiertos.find((i) => i.title === TITULO && (i.body ?? '').startsWith(MARCA))
+  const accion = accionDelIssue({ hayIssue: Boolean(mio), hayQueAvisar })
+  if (accion === 'nada') return console.log('→ sin desfase y sin issue abierto: nada que hacer')
   const archivo = path.join(tmpdir(), 'plan-al-dia.md')
   await writeFile(archivo, `${MARCA}\n${cuerpo}`)
-  if (mio) {
-    await correr('gh', ['issue', 'edit', String(mio.number), '--body-file', archivo])
-    console.log(`→ issue #${mio.number} actualizado`)
-  } else {
-    console.log(`→ ${(await correr('gh', ['issue', 'create', '--title', TITULO, '--body-file', archivo])).trim()}`)
-  }
+  if (accion === 'crear') return console.log(`→ ${(await correr('gh', ['issue', 'create', '--title', TITULO, '--body-file', archivo])).trim()}`)
+  await correr('gh', ['issue', 'edit', String(mio.number), '--body-file', archivo])
+  if (accion === 'actualizar') return console.log(`→ issue #${mio.number} actualizado`)
+  await correr('gh', ['issue', 'close', String(mio.number), '--comment', 'El plan volvió a coincidir con el estado real de los PR.'])
+  console.log(`→ issue #${mio.number} actualizado y cerrado: el plan volvió a estar al día`)
 }
 
 const md = await readFile(path.join(RAIZ, PLAN), 'utf8')
@@ -71,5 +76,5 @@ if (process.env.GITHUB_ACTIONS) {
   if (desajustes.length || repetidos.length) console.log(`::warning title=${TITULO}::${resumen}`)
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${informe}\n\n<sub>${resumen}</sub>\n`)
 }
-if (bandera('--issue') && (desajustes.length || repetidos.length)) await alIssue(`${informe}\n\n<sub>${resumen}</sub>\n`)
+if (bandera('--issue')) await alIssue(`${informe}\n\n<sub>${resumen}</sub>\n`, Boolean(desajustes.length || repetidos.length))
 if (repetidos.length) process.exit(1)

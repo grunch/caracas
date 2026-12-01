@@ -9,7 +9,7 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, PARAGUAS } from '../../tools/plan-al-dia-lib.mjs'
+import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, accionDelIssue, PARAGUAS } from '../../tools/plan-al-dia-lib.mjs'
 
 const PLAN = path.resolve(import.meta.dirname, '../../specs/07-plan-de-implementacion.md')
 
@@ -194,6 +194,26 @@ describe('desajustesDelPlan', () => {
 
   test('el informe sin nada que decir lo dice', () => {
     expect(informeDelPlan({ desajustes: [], avisos: [], repetidos: [] })).toMatch(/al día/i)
+  })
+})
+
+describe('accionDelIssue', () => {
+  test('con desfase y sin issue abierto, se crea', () => {
+    expect(accionDelIssue({ hayIssue: false, hayQueAvisar: true })).toBe('crear')
+  })
+
+  test('con desfase y con issue abierto, se actualiza', () => {
+    expect(accionDelIssue({ hayIssue: true, hayQueAvisar: true })).toBe('actualizar')
+  })
+
+  // lo encontró Codex en el #483: sin este caso, arreglar las filas dejaba el issue abierto señalando
+  // para siempre filas ya corregidas, porque una corrida limpia no lo tocaba
+  test('sin desfase y con issue abierto, se actualiza con el informe limpio y se cierra', () => {
+    expect(accionDelIssue({ hayIssue: true, hayQueAvisar: false })).toBe('cerrar')
+  })
+
+  test('sin desfase y sin issue, no se abre ninguno', () => {
+    expect(accionDelIssue({ hayIssue: false, hayQueAvisar: false })).toBe('nada')
   })
 })
 

@@ -135,6 +135,16 @@ export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
   return { desajustes, avisos, excluidas }
 }
 
+/**
+ * Qué hacer con el issue del informe: `crear`, `actualizar`, `cerrar` (actualizarlo con el informe limpio y
+ * cerrarlo, porque ya no hay nada que arreglar) o `nada`. Sin esto, una corrida limpia no tocaba el issue y el
+ * que quedaba abierto seguía señalando filas ya corregidas para siempre.
+ */
+export function accionDelIssue({ hayIssue, hayQueAvisar }) {
+  if (hayQueAvisar) return hayIssue ? 'actualizar' : 'crear'
+  return hayIssue ? 'cerrar' : 'nada'
+}
+
 const lista = (titulo, filas) => filas.length
   ? [`### ${titulo} (${filas.length})`, '', ...filas.map((f) => `- \`${f.id}\` (línea ${f.linea}): ${f.porque}`), '']
   : []
