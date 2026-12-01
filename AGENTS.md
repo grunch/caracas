@@ -142,6 +142,12 @@ Si eres un agente de IA preparando un PR, sigue `CONTRIBUTING.md § El estándar
   No presentes una medición que no corriste.
 - Cada dato histórico nuevo lleva su fuente con enlace en la sección **Fuentes**. Nunca inventes una fecha,
   un nombre, una forma o una fuente; lo no verificado se marca como tal.
+- Si el PR cambia cómo se generan los datos (un paso de `tools/datos-pasos.mjs`), **ninguna guardia de los E2E
+  puede demostrarlo**: corren sobre la muestra del release publicado, o sea la salida del código anterior, y se
+  apagan solas con `test.skip` cuando el dato no está (y un salto es verde). Pruébalo con entradas sintéticas en
+  `tools/geo/tests/` o `tests/unit/`, dilo en **Qué más podría romperse** y no presentes el verde del CI como
+  prueba del cambio (`CONTRIBUTING.md § Las guardias que validan datos publicados`; las lista
+  `node tools/guardias-de-datos.mjs`).
 - Si no pudiste correr el sitio o los tests, dilo en el PR en vez de presentar resultados.
 
 Un PR que solo cambia Markdown está exento de los puntos de la plantilla, la prueba y el test (salvo las
