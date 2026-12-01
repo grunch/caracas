@@ -19,12 +19,18 @@ y la excepción queda escrita como límite «hito pendiente» en `specs/reglas/l
 época en que la marca vive (specs/13 § 2.7, punto 7).
 
 **Dónde cae cada rótulo, medido y no supuesto.** La fórmula «cae sobre casas genéricas» es falsa más veces
-de las que parece, así que se midió el punto de cada marca contra los triángulos de techo de cada época
-(`fuentes/derivados/epocas/cubiertas-<año>.json`). De las dieciséis parejas marca-época medibles, solo seis
-caen de verdad sobre una casa: la del Conde en sus cuatro épocas y la de los Jesuitas en 1911 y 1936. La de
-los Jesuitas queda a 5,0 m del techo más cercano en 1772 y a 18,2 m en 1843 y 1889, en el corazón de la
-manzana; la de la familia Miranda no cae sobre ninguna casa en ninguna época, pero queda entre 0,1 y 2,0 m
-del techo más cercano. En 1946 no se puede medir: la herramienta de cubiertas solo llega a 1936.
+de las que parece, así que se midió el punto de cada marca contra los triángulos de techo de **las seis
+épocas**, con `tools/cubiertas.mjs`. De las dieciséis parejas marca-época, **siete** caen de verdad sobre una
+casa: la del Conde en sus cuatro épocas, la de los Jesuitas en 1911 y 1936, y la de la familia Miranda en
+1946. La de los Jesuitas queda a 5,0 m del techo más cercano en 1772, a 18,2 m en 1843 y 1889 (en el corazón
+de la manzana) y a 4,6 m en 1946; la de la familia Miranda no cae sobre ninguna casa de 1772 a 1936, pero
+queda entre 0,1 y 2,0 m del techo más cercano, y en 1946 sí cae sobre una.
+
+Una corrección, porque la primera versión de este dossier decía otra cosa: llegué a escribir que en 1946 «no
+se puede medir, la herramienta de cubiertas solo llega a 1936». **Es falso**, y lo cazó CodeRabbit: el tope
+de `tools/cubiertas.mjs` es `ULTIMA_COMPLETA = 1946` y acepta esa época sin problema. Lo que pasaba es que
+`fuentes/derivados/epocas/` no traía el archivo de 1946 generado, y di por imposible lo que solo estaba sin
+hacer. Se generó y se midió.
 
 ## Resumen
 
