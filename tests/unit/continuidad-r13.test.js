@@ -200,6 +200,26 @@ describe('muertes que la R13 no explica', () => {
     expect(muertesSinR13({ muertas, antes, ahora, recintos: Object.freeze([HITO_EN_A]) })).toEqual([])
   })
 
+  // Regresión del issue #442, que encontró Codex en el #441: la tercera regla comprobaba las muertes contra
+  // `datos/calles.bin`, que lo genera tools/geo/hoy.py con las calles de OpenStreetMap de HOY, sin filtrar por
+  // época. O sea que validaba otra ciudad: una casa que desaparezca mal junto a una avenida de los años cincuenta
+  // quedaba excusada, y una calle de 1936 que ya no exista hoy no estaba representada. El mecanismo que la regla
+  // dice comprobar es otro: tools/solar-hitos.mjs::nucleosDeCalzada engorda por la mitad de 4 m las polilíneas con
+  // `en1936` de fuentes/derivados/1936/tramos.json y las une, y tools/geo/calles_manzanas.py mata la casa heredada
+  // con un décimo o más de su huella sobre lo que esa calzada abre.
+  // La franja va de y=22 a y=26 sobre la casa enB (80–90 × 20–30 px): 10 × 4 de 10 × 10, el 40 % de la huella.
+  const FRANJA_SOBRE_B = { poligono: [[78, 22], [92, 22], [92, 26], [78, 26]] }
+
+  it('el núcleo de calzada de 1936 explica la muerte: es el dato que usa el generador', () => {
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: [FRANJA_SOBRE_B] })).toEqual([])
+  })
+
+  it('un eje de calle de OpenStreetMap ya no explica ninguna muerte: no son las calles de 1936', () => {
+    // el eje pasa por el medio de la casa enB, que es lo que la regla vieja daba por bueno
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], ejes: [{ x: 85, y: 25, dx: 0, dy: 1, largo: 25 }] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
   it('las épocas pueden venir de campos distintos (1889 y 1911 están en dos imágenes)', () => {
     const viejo = { campo: campoDe(ANTES), canal: 0 }
     const nuevo = { campo: { ...campoDe(AHORA), caja: [-60, -10, 60, 50] }, canal: 0 }

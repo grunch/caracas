@@ -56,6 +56,22 @@ const epocasVivas = (f) => {
 /** Las marcas de edificio sin hito: las que R9 obliga a registrar como límite «hito pendiente». */
 const edificiosSinHito = MARCAS.filter((f) => !f.hito && !f.clase)
 
+const { HITOS } = await import('../../src/hitos/datos/index.js')
+const { hitosConPlanta } = await import('../../src/hitos/plantas.js')
+const { puntoEnPoligono } = await import('../../src/hitos/suprimir.js')
+const HITOS_POR_ID = new Map(HITOS.map((h) => [h.id, h]))
+const CON_PLANTA = hitosConPlanta()
+const enPie = (h, e) => (h.nace ?? 0) <= e && (!h.muere || h.muere > e)
+
+/**
+ * Los hitos en pie en la época que cubren el punto de una marca con su planta o con lo que reservan: lo que R9
+ * llama «un edificio que lo representa». La reserva cuenta porque es el recinto del edificio (el atrio, el patio
+ * de la iglesia): el punto que cae ahí no está «en la calle ni sobre casas genéricas», que es con lo que cierra R9.
+ */
+const representanDeOtro = (punto, epoca) => CON_PLANTA
+  .filter((h) => enPie(h, epoca) && [...(h.planta ?? []), ...(h.suprime ?? [])].some((g) => puntoEnPoligono(punto, g)))
+  .map((h) => h.id)
+
 /** Los límites registrados de un año, o null si no hay archivo de ese año. Se lee una sola vez por año. */
 const leidos = new Map()
 const limitesDe = (año) => {
@@ -165,6 +181,43 @@ describe('el hueco conocido: marcas que nacen antes que su hito (#447)', () => {
       'teatro-municipal: 1772, 1843',
       'universidad: 1772, 1843',
     ])
+  })
+})
+
+/**
+ * Regresión del issue #447: la guardia de arriba elige a quién comprobar con `!f.hito`, o sea **por marca**, y R9
+ * habla **por época**. La marca que tiene hito y nace antes que él queda exenta en todas sus épocas, también en
+ * las primeras, donde su rótulo cae sobre las casas genéricas de la manzana igual que si no tuviera hito.
+ *
+ * Acá se exige el límite por par marca-época, con una salvedad medida: R9 pide que la marca caiga «sobre su hito
+ * **o sobre un edificio que lo representa**», así que si otro hito en pie en esa época cubre el punto de la marca,
+ * no falta nada. Es el caso de `santa-capilla` en 1772 y 1843 (el hito `san-mauricio`, 1772–1889, cubre su punto,
+ * y el rótulo de la marca en esas épocas dice literalmente «San Mauricio»): son 12 pares y no los 14 del issue.
+ */
+describe('R9 por época: la marca que nace antes que su hito necesita su límite (#447)', () => {
+  const pares = []
+  for (const f of MARCAS) {
+    if (f.clase || !f.hito) continue
+    const hito = HITOS_POR_ID.get(f.hito)
+    const nace = f.nace ?? hito?.nace ?? PRIMERA_EPOCA
+    const punto = [f.x ?? hito?.x, f.y ?? hito?.y]
+    for (const epoca of epocasVivas({ ...f, nace })) {
+      if (!hito || hito.nace <= epoca) continue
+      if (representanDeOtro(punto, epoca).length) continue
+      pares.push([f.id, AÑOS_DE_EPOCA[epoca]])
+    }
+  }
+
+  test('hay pares marca-época en esa situación: si no, esta guardia no estaría probando nada', () => {
+    expect(pares.length).toBeGreaterThan(0)
+  })
+
+  test.each(pares)('%s tiene límite «hito pendiente» en %s', (id, año) => {
+    const marcas = limitesDe(año)
+    expect(marcas, `falta ${rutaDeLimites(año)}`).not.toBeNull()
+    const limite = limiteR9(marcas, id)
+    expect(limite, `${año}: sin entrada R9 para "${id}"`).toBeDefined()
+    expect(limite.tipo).toBe('hito pendiente')
   })
 })
 
