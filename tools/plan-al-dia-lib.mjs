@@ -129,19 +129,23 @@ export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
     const fusionados = suyos.filter((n) => estadosDePr[n] === 'MERGED')
     const cerrados = suyos.filter((n) => estadosDePr[n] === 'CLOSED')
     const dice = `dice «${fila.estado}»`
-    const cuales = (ns) => ns.map((n) => `#${n}`).join(', ')
+    // los mensajes los lee una persona en un issue: que concuerden en número
+    const losPr = (ns) => `${ns.length === 1 ? 'su PR' : 'sus PR'} ${ns.map((n) => `#${n}`).join(', ')}`
+    const segun = (ns, uno, varios) => (ns.length === 1 ? uno : varios)
+    const cerradoSinFusionar = (ns) =>
+      `${dice} y ${losPr(ns)} ${segun(ns, 'se cerró', 'se cerraron')} sin fusionar; ${segun(ns, '¿lo sustituyó otro?', '¿los sustituyeron otros?')}`
     if (fila.estado === 'fusionada') {
       if (fusionados.length) continue // alguno entró: la fila dice la verdad
-      if (abiertos.length) anotar(desajustes, fila, `${dice} y su PR ${cuales(abiertos)} sigue abierto`, abiertos[0])
-      else anotar(avisos, fila, `${dice} y su PR ${cuales(cerrados)} se cerró sin fusionar; ¿lo sustituyó otro?`, cerrados[0])
+      if (abiertos.length) anotar(desajustes, fila, `${dice} y ${losPr(abiertos)} ${segun(abiertos, 'sigue abierto', 'siguen abiertos')}`, abiertos[0])
+      else anotar(avisos, fila, cerradoSinFusionar(cerrados), cerrados[0])
     } else if (DEBERIA_ESTAR_ABIERTO.has(fila.estado)) {
       if (abiertos.length) {
         // pendiente o bloqueada con trabajo en vuelo: no es mentira, pero conviene mirarlo
-        if (fila.estado !== 'en curso') anotar(avisos, fila, `${dice} y su PR ${cuales(abiertos)} está abierto`, abiertos[0])
+        if (fila.estado !== 'en curso') anotar(avisos, fila, `${dice} y ${losPr(abiertos)} ${segun(abiertos, 'está abierto', 'están abiertos')}`, abiertos[0])
       } else if (cerrados.length) {
-        anotar(avisos, fila, `${dice} y su PR ${cuales(cerrados)} se cerró sin fusionar; ¿lo sustituyó otro?`, cerrados[0])
+        anotar(avisos, fila, cerradoSinFusionar(cerrados), cerrados[0])
       } else {
-        anotar(desajustes, fila, `${dice} y su PR ${cuales(fusionados)} ya está fusionado`, fusionados[0])
+        anotar(desajustes, fila, `${dice} y ${losPr(fusionados)} ya ${segun(fusionados, 'está fusionado', 'están fusionados')}`, fusionados[0])
       }
     }
   }

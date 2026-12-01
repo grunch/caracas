@@ -149,7 +149,7 @@ describe('desajustesDelPlan', () => {
 
   test('en curso con todos sus PR fusionados sí es desajuste, y los nombra a los dos', () => {
     expect(desajustesDelPlan(filas('🔄 [PR #1](x) y [PR #5](x)'), PRS).desajustes[0].porque)
-      .toBe('dice «en curso» y su PR #1, #5 ya está fusionado')
+      .toBe('dice «en curso» y sus PR #1, #5 ya están fusionados')
   })
 
   test('fusionada con un PR abierto y otro ya fusionado dice la verdad', () => {
