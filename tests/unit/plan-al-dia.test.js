@@ -9,7 +9,7 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, accionDelIssue, PARAGUAS } from '../../tools/plan-al-dia-lib.mjs'
+import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, accionDelIssue, hayQueAvisar, PARAGUAS } from '../../tools/plan-al-dia-lib.mjs'
 
 const PLAN = path.resolve(import.meta.dirname, '../../specs/07-plan-de-implementacion.md')
 
@@ -200,6 +200,27 @@ describe('desajustesDelPlan', () => {
 
   test('el informe sin nada que decir lo dice', () => {
     expect(informeDelPlan({ desajustes: [], avisos: [], repetidos: [] })).toMatch(/al día/i)
+  })
+})
+
+describe('hayQueAvisar: un solo criterio para el informe, el aviso del CI y el issue', () => {
+  test('cualquiera de las tres listas con algo es algo que avisar', () => {
+    expect(hayQueAvisar({ desajustes: [{}], avisos: [], repetidos: [] })).toBe(true)
+    expect(hayQueAvisar({ desajustes: [], avisos: [{}], repetidos: [] })).toBe(true)
+    expect(hayQueAvisar({ desajustes: [], avisos: [], repetidos: [{}] })).toBe(true)
+  })
+
+  test('las tres vacías es el plan al día', () => {
+    expect(hayQueAvisar({ desajustes: [], avisos: [], repetidos: [] })).toBe(false)
+  })
+
+  // lo encontró Codex en el #483: el criterio estaba escrito dos veces y no decían lo mismo, así que una fila
+  // que no se puede comprobar aparecía en el informe pero cerraba el issue con «el plan volvió a coincidir»
+  test('con solo avisos, el informe no dice «al día» y el issue no se cierra', () => {
+    const solo = { desajustes: [], avisos: [{ id: 'T1', linea: 3, porque: 'su PR se cerró sin fusionar' }], repetidos: [] }
+    expect(informeDelPlan(solo)).not.toMatch(/al día/)
+    expect(accionDelIssue({ hayIssue: true, hayQueAvisar: hayQueAvisar(solo) })).toBe('actualizar')
+    expect(accionDelIssue({ hayIssue: false, hayQueAvisar: hayQueAvisar(solo) })).toBe('crear')
   })
 })
 

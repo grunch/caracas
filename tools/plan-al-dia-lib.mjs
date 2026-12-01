@@ -139,6 +139,14 @@ export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
 }
 
 /**
+ * ¿Hay algo que decir? **Un solo criterio** para el informe, el aviso del CI y el issue: una fila que no se puede
+ * comprobar también cuenta. Tenerlo dos veces ya salió mal una vez: el issue se cerraba diciendo «el plan volvió
+ * a coincidir» cuando solo quedaban avisos, que es justo lo que nadie revisó todavía.
+ */
+export const hayQueAvisar = ({ desajustes = [], avisos = [], repetidos = [] }) =>
+  Boolean(desajustes.length || avisos.length || repetidos.length)
+
+/**
  * Qué hacer con el issue del informe: `crear`, `actualizar`, `cerrar` (actualizarlo con el informe limpio y
  * cerrarlo, porque ya no hay nada que arreglar) o `nada`. Sin esto, una corrida limpia no tocaba el issue y el
  * que quedaba abierto seguía señalando filas ya corregidas para siempre.
@@ -157,7 +165,7 @@ export function informeDelPlan({ desajustes, avisos, repetidos, excluidas = [] }
   const sinComparar = excluidas.length
     ? [`<sub>Sin comparar, por declaradas continuas o paraguas: ${excluidas.map((e) => `\`${e.id}\``).join(', ')}.</sub>`, '']
     : []
-  if (!desajustes.length && !avisos.length && !repetidos.length) {
+  if (!hayQueAvisar({ desajustes, avisos, repetidos })) {
     return ['El plan está al día: cada fila dice lo mismo que el estado real de su PR, y ningún código de tarea está repetido.',
       '', ...sinComparar].join('\n')
   }

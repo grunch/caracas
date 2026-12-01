@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process'
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, accionDelIssue } from './plan-al-dia-lib.mjs'
+import { filasDelPlan, idsRepetidos, desajustesDelPlan, informeDelPlan, accionDelIssue, hayQueAvisar } from './plan-al-dia-lib.mjs'
 
 const RAIZ = path.resolve(import.meta.dirname, '..')
 const PLAN = 'specs/07-plan-de-implementacion.md'
@@ -49,10 +49,10 @@ async function estadosDePr() {
  * informe limpio y lo cierra. Sin ese último caso, una corrida limpia no lo tocaba y el issue abierto seguiría
  * señalando filas ya corregidas para siempre. Un desfase nuevo abre uno nuevo.
  */
-async function alIssue(cuerpo, hayQueAvisar) {
+async function alIssue(cuerpo, avisar) {
   const abiertos = JSON.parse(await correr('gh', ['issue', 'list', '--state', 'open', '--search', TITULO, '--json', 'number,title,body']))
   const mio = abiertos.find((i) => i.title === TITULO && (i.body ?? '').startsWith(MARCA))
-  const accion = accionDelIssue({ hayIssue: Boolean(mio), hayQueAvisar })
+  const accion = accionDelIssue({ hayIssue: Boolean(mio), hayQueAvisar: avisar })
   if (accion === 'nada') return console.log('→ sin desfase y sin issue abierto: nada que hacer')
   const archivo = path.join(tmpdir(), 'plan-al-dia.md')
   await writeFile(archivo, `${MARCA}\n${cuerpo}`)
@@ -71,14 +71,14 @@ async function principal() {
   const informe = informeDelPlan({ desajustes, avisos, repetidos, excluidas })
   const resumen = `${filas.length} filas · ${desajustes.length} no coinciden · ${avisos.length} sin comprobar · ` +
     `${excluidas.length} sin comparar · ${repetidos.length} códigos repetidos`
-  const hayQueAvisar = Boolean(desajustes.length || repetidos.length)
+  const avisar = hayQueAvisar({ desajustes, avisos, repetidos })
 
   console.log(`${PLAN}: ${resumen}\n\n${informe}`)
   if (process.env.GITHUB_ACTIONS) {
-    if (hayQueAvisar) console.log(`::warning title=${TITULO}::${resumen}`)
+    if (avisar) console.log(`::warning title=${TITULO}::${resumen}`)
     if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `${informe}\n\n<sub>${resumen}</sub>\n`)
   }
-  if (bandera('--issue')) await alIssue(`${informe}\n\n<sub>${resumen}</sub>\n`, hayQueAvisar)
+  if (bandera('--issue')) await alIssue(`${informe}\n\n<sub>${resumen}</sub>\n`, avisar)
   if (repetidos.length) process.exit(1)
 }
 
