@@ -385,7 +385,8 @@ Promise.all([crecePedido, indicePlanos])
     U.uOlaEpoca.value = OLA_EPOCA_MAX_M
     planos.usar(planoDe(PRIMERA_EPOCA), planoDe(PRIMERA_EPOCA))
     // el índice que llegó tarde: se adopta y la época que se está mirando pide su plano (si ya era 1946,
-    // aparece ahí mismo; si no, lo recibirá cuando la elijan)
+    // aparece ahí mismo; si no, lo recibirá cuando la elijan). El juego de planos que se reemplaza se armó
+    // con la lista vacía, así que no tiene ninguna textura que liberar: nunca pudo cargar una.
     if (!indice) indicePedido.then((tarde) => {
       if (!tarde.planos?.length) return
       deEpoca = tarde.planos
