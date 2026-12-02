@@ -95,11 +95,10 @@ def _capas(rgb: np.ndarray, sin_datos: np.ndarray, ubic: Ubicacion, p: Parametro
     tintas = detectar_tintas(rgb, lab, paleta, p.l_tinta_max)
     fondo = clasificar_rgb(suavizar_rgb(rgb, p.px(p.sigma_suavizado_m)), paleta.fondos, CLASES_FONDO)
     naranja = (fondo == CLASES_FONDO.index("naranja")) & ~tintas.toda
-    # en los cerros, la mezcla suavizada de curvas rojas y punteado gris parece naranja:
-    # allí solo cuenta el naranja macizo (casas de verdad)
+    # en los cerros, la mezcla suavizada de curvas rojas y punteado gris parece naranja: allí solo
+    # cuenta el naranja macizo (casas de verdad), que es lo que usan `detectar_cerro` y el `np.where`
+    # de más abajo
     naranja_macizo = abrir(naranja, p.radio_px(p.grosor_casa_min_m))
-    cerro = detectar_cerro(tintas.gris, tintas.rojo, naranja_macizo, p)
-    naranja = np.where(cerro, naranja_macizo, naranja)
     # candidatos a árbol; los que caen dentro de un campo de cultivo son trazos del campo
     sombra = tintas.negro | (tintas.verde & (lab[..., 0] < L_SOMBRA_VERDE))
     candidatos, mascara_cand = detectar_arboles(tintas.verde, sombra, p)
@@ -109,9 +108,16 @@ def _capas(rgb: np.ndarray, sin_datos: np.ndarray, ubic: Ubicacion, p: Parametro
     arboles = fuera_de(candidatos, dilatar(cultivo, p.radio_px(p.radio_arbol_max_m)))
     mascara_arboles = mascara_de(arboles, rgb.shape)
     halo_arboles = dilatar(mascara_arboles, p.radio_px(1.0))
+    # El rayado se busca ANTES que el cerro y cuenta como edificado (#453): el DCN raya el edificio con nombre
+    # y en las quintas de las laderas lo raya sobre el papel, sin naranja. Midiendo «lejos de lo edificado»
+    # solo con el naranja, el solar de un edificio rayado pasaba por ladera y el `& ~cerro` de abajo lo
+    # borraba: el edificio faltaba del modelo justo por ser notable (Quinta Las Acacias).
+    rayado = detectar_rayado(tintas.negro & ~halo_arboles, p)
+    cerro = detectar_cerro(tintas.gris, tintas.rojo, naranja_macizo | rayado, p)
+    naranja = np.where(cerro, naranja_macizo, naranja)
     capas = Capas(
         naranja=naranja,
-        rayado=detectar_rayado(tintas.negro & ~halo_arboles, p) & ~cerro,  # curvas a trazos y hachures
+        rayado=rayado & ~cerro,  # en el cerro, curvas a trazos y hachures
         arboles=mascara_arboles,
         verde_solido=verde_solido,
         cultivo=cultivo,

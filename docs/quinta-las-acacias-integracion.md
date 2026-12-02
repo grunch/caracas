@@ -59,14 +59,23 @@ Medido punto contra triángulo de techo, con las cubiertas que genera `tools/cub
 **no cae sobre ninguna casa genérica**. En 1936 el techo más cercano queda a **67,8 m**; en 1946 baja a
 **4,7 m**, porque el generador levanta algo nuevo al lado, pero el rótulo sigue fuera de su techo. Se ve
 igual en las capturas (`docs/capturas/quinta-las-acacias-377/acacias-despues-1936-arriba.webp`): el rótulo
-cae sobre el **jardín vacío**, entre los árboles que el propio plano pone ahí. La razón es la misma que hace interesante a esta quinta: **el generador no la levanta porque el
-plano la dibuja rayada**. Lo edificado del modelo sale del naranja con que el DCN pinta las casas; el rayado
-es la convención del edificio con nombre, y esos polígonos no entran en esa capa. La quinta falta en el modelo
-justo por ser notable.
+cae sobre el **jardín vacío**, entre los árboles que el propio plano pone ahí.
 
-Es la mejor situación posible mientras no haya hito: el nombre no desplaza ni tapa ninguna casa que no sea
-ella, y queda donde la casa estuvo. El límite R9 lo dice con esas palabras y la ficha se lo advierte a quien
-mira el mapa.
+La razón **no** es que el rayado quede fuera del modelo. El generador sí levanta lo rayado, como edificio
+público (`techos_publicos` de `tools/geo/vectorizar.py`): en los datos publicados hay **626 techos de estilo
+público**, uno por cada mancha rayada de 6 m² o más de las 816 que trae el plano. Lo que borraba a esta quinta
+era el sombreado de la ladera. Su rayado **sí se detecta** —una mancha de 1.164 m², caja de píxeles
+7218–7359 × 10000–10073 del mosaico— pero el **99 %** de ella caía dentro de la capa `cerro`, y `segmentar.py`
+descartaba el rayado que cae en el cerro para no confundirlo con las curvas a trazos y los hachures. El cerro
+se detectaba ahí porque `detectar_cerro` medía «lejos de lo edificado» **solo con el naranja**, y un edificio
+rayado no lleva naranja: el solar de la quinta pasaba por ladera y se llevaba por delante su propio edificio
+(#453). Arreglado: el rayado cuenta como edificado al detectar el cerro, y con eso la ventana de la quinta
+pasa de 0 a **3.593 píxeles (898 m²)** de edificio público. **Hace falta regenerar los datos para verlo en el
+sitio**; hasta entonces vale lo medido arriba.
+
+Mientras no se regeneren los datos, es la mejor situación posible sin hito: el nombre no desplaza ni tapa
+ninguna casa que no sea ella, y queda donde la casa estuvo. El límite R9 lo dice con esas palabras y la ficha
+se lo advierte a quien mira el mapa.
 
 ## Cómo se identificó el polígono
 

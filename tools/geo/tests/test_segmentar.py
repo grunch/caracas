@@ -60,8 +60,9 @@ def _patio(img, gt, x0, y0, x1, y1):
     gt[y0:y1 + 1, x0:x1 + 1] = PATIO
 
 
-def _rayado(img, gt, x0, y0, x1, y1, paso=12):
-    cv2.rectangle(img, (x0, y0), (x1, y1), NARANJA, -1)
+def _rayado(img, gt, x0, y0, x1, y1, paso=12, fondo=NARANJA):
+    """Un edificio rayado. `fondo`: el DCN raya sobre naranja en el centro y sobre el papel en las quintas."""
+    cv2.rectangle(img, (x0, y0), (x1, y1), fondo, -1)
     sub = img[y0:y1 + 1, x0:x1 + 1].copy()
     h, w = sub.shape[:2]
     for k in range(-h, w + h, paso):
@@ -242,6 +243,28 @@ def test_cerro_con_curvas_y_punteado():
     assert (res.clases[50:550, 330:580] == CERRO).mean() >= 0.95
     assert _exactitud(res.clases, gt, EDIFICADO) >= 0.95
     assert (res.clases[:, 0:200] == CERRO).mean() <= 0.02
+
+
+def test_edificio_rayado_en_la_ladera_sigue_siendo_edificio_publico():
+    """El sombreado de ladera no borra el rayado de un edificio con nombre (#453).
+
+    El DCN dibuja rayado el edificio con nombre y naranja lo edificado genérico; en las quintas de las laderas
+    (El Paraíso) el rayado va sobre el papel, sin naranja alrededor. `detectar_cerro` medía «lejos de lo
+    edificado» solo con el naranja, así que un edificio rayado no contaba como edificado: la rama de ladera
+    tomaba el solar por cerro y `& ~cerro` borraba el rayado. Medido en el mosaico real antes del arreglo: el
+    rayado de la Quinta Las Acacias sí se detecta (1.164 m², caja px 7218–7359 × 10000–10073 del mosaico de
+    1936) y el 99 % de él caía dentro de `cerro`, así que el edificio faltaba del modelo justo por ser notable.
+
+    La ladera de alrededor tiene que seguir siendo cerro: el rayado no la desactiva más allá de su entorno.
+    """
+    img = _lienzo(600, 600)
+    for k in range(26, 900, 26):  # curvas de nivel rojas, sin punteado gris: la rama «ladera»
+        cv2.ellipse(img, (300, 300), (k, int(k * 0.75)), 20, 0, 360, ROJO_CURVA, 2, cv2.LINE_AA)
+    gt = np.full(img.shape[:2], CALLE, np.uint8)
+    _rayado(img, gt, 240, 250, 360, 350, fondo=CREMA)  # la quinta: rayada y sin naranja, sobre las curvas
+    res = sg.segmentar(_ruido(img), ESCALA)
+    assert (res.clases[270:330, 265:335] == EDIFICIO_PUBLICO).mean() >= 0.95
+    assert (res.clases[40:160, 40:160] == CERRO).mean() >= 0.95
 
 
 def test_sin_datos_es_margen():

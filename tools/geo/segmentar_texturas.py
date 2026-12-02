@@ -65,17 +65,23 @@ def detectar_agua(azul: np.ndarray, p: Parametros) -> np.ndarray:
     return rellenar_huecos_chicos(agua, p.px2(4.0))
 
 
-def detectar_cerro(gris: np.ndarray, rojo: np.ndarray, naranja: np.ndarray, p: Parametros) -> np.ndarray:
-    """Sombreado punteado gris y/o curvas de nivel rojas, lejos de lo edificado."""
+def detectar_cerro(gris: np.ndarray, rojo: np.ndarray, edificado: np.ndarray, p: Parametros) -> np.ndarray:
+    """Sombreado punteado gris y/o curvas de nivel rojas, lejos de lo edificado.
+
+    `edificado` es el naranja macizo **y el rayado** (#453): el DCN raya el edificio con nombre, y en las
+    quintas de las laderas lo raya sobre el papel, sin naranja. Mirando solo el naranja, el solar de un
+    edificio rayado quedaba «lejos de lo edificado» y la rama de ladera lo tomaba por cerro. Los umbrales
+    siguen llamándose `densidad_naranja_*`: el naranja es la mayor parte de lo edificado del plano.
+    """
     lado = p.lado_ventana(p.ventana_cerro_m)
     d_gris = densidad(gris, lado)
     d_rojo = densidad(rojo, lado)
-    d_nar = densidad(naranja, 2 * lado + 1)
+    d_edif = densidad(edificado, 2 * lado + 1)
     con_curvas = (d_rojo >= p.densidad_curvas_min) & (d_gris >= p.densidad_gris_con_curvas_min)
     # laderas suaves: solo curvas, más espaciadas; se miran en una ventana doble y lejos de casas
     d_rojo_ancho = densidad(rojo, 2 * lado + 1)
-    ladera = (d_rojo_ancho >= p.densidad_curvas_ladera_min) & (d_nar <= p.densidad_naranja_ladera_max)
-    cerro = ((d_gris >= p.densidad_gris_min) | con_curvas) & (d_nar <= p.densidad_naranja_max)
+    ladera = (d_rojo_ancho >= p.densidad_curvas_ladera_min) & (d_edif <= p.densidad_naranja_ladera_max)
+    cerro = ((d_gris >= p.densidad_gris_min) | con_curvas) & (d_edif <= p.densidad_naranja_max)
     cerro = cerro | ladera
     cerro = cerrar(cerro, p.radio_px(2.0))
     cerro = quitar_chicos(cerro, p.px2(p.area_cerro_min_m2))
