@@ -130,14 +130,21 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
 | Época | Manzana | Área (m²) | Bajo el recinto | Recinto en la manzana | Clase | Decisión |
 |---|---|---:|---:|---:|---|---|
 | 1772, 1843 | — | | | | el hito no existe | |
-| 1889 | `V1772-36534-0-0` | 4.223 (con retiro; 8.890 cruda) | 38 % | 56 % (100 % de la cruda) | a caballo | **conservar** |
+| 1889 (al abrir el PR #411) | `V1772-36534-0-0` | 4.223 (con retiro; 8.890 cruda) | 38 % | 56 % (100 % de la cruda) | a caballo | **conservar** |
+| 1889 (hoy, release `datos-2026-12-01-1bc80d4`) | `V1772-36534-0-0` | 5.483,6 | **52,34 %** | 100 % | **grande** | **retirar** |
 | 1911 a 1946 | — | | | | el hito no existe | |
 
-- No se retira ninguna manzana y ninguna vuelve: la clase es «a caballo» solo porque el retiro de fachada de la
-  manzana muerde los bordes del recinto; sobre la manzana cruda el bloque queda contenido al 100 % (ya corrido).
-  El umbral de retiro (≥50 % o >1,25× y ≥10 %) no se alcanza: 38 % bajo el recinto.
-- Lo que la reserva esconde al cargar, solo en 1889: las casas genéricas y los árboles de `V1772-36534-0-0` que
-  caen bajo el bloque (la manzana trae 14 casas; quedan las de fuera del recinto).
+- **La fila cambió, y no por este hito.** Al abrir el #411 la manzana medía 8.890 m² crudos y 4.223 con el
+  retiro de fachada, y el bloque quedaba «a caballo» con el 38 % bajo el recinto. Con los datos de hoy la
+  manzana mide 5.483,6 m², el bloque le ocupa el 52,34 % y R13 la retira entera: lo que cambió es cómo nace la
+  manzana (los mecanismos 1 a 3 del generador, #404, #412 y #423, y las regeneraciones posteriores), no el
+  mercado. La fila nueva es la que trae `docs/manzanas-hitos.json` de `main`, que es la tabla canónica de R13;
+  la vieja se conserva para que se vea qué se movió.
+- Ya no vale lo que decía esta nota: hoy **sí** se retira la manzana en 1889, porque se pasa el umbral del
+  50 % de ocupación. Las casas genéricas de `V1772-36534-0-0` no están en 1889.
+- Lo que la reserva escondía al cargar cuando la manzana se conservaba, solo en 1889: las casas genéricas y los
+  árboles de `V1772-36534-0-0` que caen bajo el bloque (la manzana traía 14 casas; quedaban las de fuera del
+  recinto). Con los datos de hoy no hace falta: la manzana se retira entera y no hay casas que esconder.
 - La zona del Teatro Municipal la tocan además el mecanismo 2 del generador (plazas, #245) y el hito del teatro:
   el bloque queda a 147 m del teatro y no toca su reserva (test), y **este PR no toca el generador**.
 
