@@ -25,7 +25,9 @@
     "area_con_retiro_m2": 4223,
     "casas_genericas": 14,
     "presente_en": "1772 a 1936 (en 1946 el generador ya no la trae)",
-    "r13_1889": { "clase": "a caballo", "manzana_bajo_recinto": 0.38, "recinto_en_manzana_con_retiro": 0.56, "recinto_en_manzana_cruda": 1.0, "decision": "conservar" }
+    "r13_1889_al_abrir_el_pr_411": { "clase": "a caballo", "manzana_bajo_recinto": 0.38, "recinto_en_manzana_con_retiro": 0.56, "recinto_en_manzana_cruda": 1.0, "decision": "conservar" },
+    "r13_1889": { "fuente": "docs/manzanas-hitos.json del release datos-2026-12-01-1bc80d4", "area_manzana_m2": 5483.6036, "clase": "grande", "manzana_bajo_recinto": 0.5234, "recinto_en_manzana": 1.0, "decision": "retirar",
+      "nota": "la fila cambió porque cambió la manzana (mecanismos 1 a 3 del generador, #404, #412 y #423, y las regeneraciones posteriores), no porque se moviera el mercado; con CORRIMIENTO_M en 0 la ocupación baja a 0,4636 y la manzana volvería a conservarse (#438)" }
   },
   "otros_planos": {
     "1772": "manzanas junto a la Caroata, sin ningún equipamiento rotulado legible en el lugar (calce de 18,7 m RMS): el mercado no existe y el modelo conserva su manzana genérica",
