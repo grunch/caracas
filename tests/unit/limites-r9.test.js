@@ -192,10 +192,15 @@ describe('R9 por época: ningún par se queda fuera de las tres causas', () => {
     expect([...new Set(PARES.map((p) => p.causa))].sort()).toEqual([...Object.values(CAUSAS)].sort())
   })
 
-  test('todo par sin representación está exigido: no hay causa eximida', () => {
-    const exigidos = new Set(CON_LIMITE_EXIGIDO.map((p) => `${p.id} ${p.año}`))
-    expect(PARES.map((p) => `${p.id} ${p.año}`).filter((k) => !exigidos.has(k))).toEqual([])
-    expect(exigidos.size).toBe(PARES.length)
+  test('ninguna causa queda eximida de registrar su límite', () => {
+    // Lo que de verdad se vigila: que `CON_LIMITE_EXIGIDO` no vuelva a filtrar por causa. Si lo hiciera, el
+    // `test.each` de arriba dejaría de generar casos para la causa excluida y pasaría en silencio, que es como
+    // el hueco del #447 vivió desde el #444. Comparar contra `CAUSAS`, que es la lista de referencia, y no
+    // contra `PARES`, que saldría de lo mismo que se está comprobando.
+    const exigidas = new Set(CON_LIMITE_EXIGIDO.map((p) => p.causa))
+    for (const causa of Object.values(CAUSAS)) expect([...exigidas], causa).toContain(causa)
+    // y cada par tiene su propio caso: dos marcas con el mismo id dejarían uno sin comprobar
+    expect(new Set(CON_LIMITE_EXIGIDO.map((p) => `${p.id} ${p.año}`)).size).toBe(PARES.length)
   })
 })
 
