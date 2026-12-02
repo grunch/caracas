@@ -169,6 +169,17 @@ describe('el inventario contra los E2E de verdad', () => {
     expect({ sinDeclarar, declaradosQueNoEstan }).toEqual({ sinDeclarar: [], declaradosQueNoEstan: [] })
   })
 
+  // el #489 agregó tres saltos al E2E de 1946 sin declararlos, y la guardia de arriba dejó a main en rojo
+  test('los saltos del E2E de 1946 que espera el índice de planos (#489) están declarados, con su familia', () => {
+    const delArchivo = (lista) => lista.filter((d) => d.archivo === 'tests/e2e/suelo-moderno-1946.spec.js')
+    const { sinDeclarar } = desajustesDelInventario(delArchivo(saltos), delArchivo(INVENTARIO))
+    expect(sinDeclarar).toEqual([])
+    const familia = (motivo) => INVENTARIO.filter((d) => d.motivo === motivo).map((d) => d.familia)
+    expect(familia('Paquete sin índice de planos de época')).toEqual(['release'])
+    expect(familia('Paquete sin plano de 1946')).toEqual(['release'])
+    expect(familia('1946 todavía no usa el modelo completo')).toEqual(['otra', 'otra'])
+  })
+
   test('las guardias de las manzanas por época están declaradas como `release`: son las del #442', () => {
     const porArchivo = (a) => INVENTARIO.filter((d) => d.archivo === a).map((d) => d.familia)
     expect(porArchivo('tests/e2e/manzanas-1843.spec.js')).toEqual(['release'])
