@@ -6,13 +6,40 @@
  * nadie ve. Acá se fija de dónde salen esas zonas y por qué no pueden salir de `hitosConPlanta()`.
  */
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
-import { zonasDeSupresion } from '../../src/hitos/suprimir.js'
+import { suprimirTechos, zonasDeSupresion } from '../../src/hitos/suprimir.js'
+import { codificarPak } from '../../tools/pak.mjs'
 
 const fuente = (ruta) => readFileSync(new URL(`../../${ruta}`, import.meta.url), 'utf8')
 const idsConZona = (hitos) => hitos.flatMap((h) => (zonasDeSupresion([h]).length ? [h.id] : []))
+
+// Casas a la vista por época con la misma regla de vida que la auditoría y el visor.
+const visiblesPorEpoca = (vida) => [0, 1, 2, 3, 4, 5].map((e) => [...vida].filter((v) => !(v % 8 > e || ((v >> 3) > 0 && e >= (v >> 3)))).length)
+const cuadrado = ([x, y], lado) => [x - lado, y - lado, x + lado, y - lado, x + lado, y + lado, x - lado, y + lado]
+const paquete = (huellas) => ({
+  vertices: Float32Array.from(huellas.flat()),
+  techos: Uint32Array.from(huellas.flatMap((_, i) => [i * 4, 4, 1, 0])),
+})
+// Una casa cuyo veredicto depende de la regla: la esconde el visor y no el medidor viejo. Se busca alrededor de
+// los vértices de las zonas con `solarCompleto`, donde pisar poco basta para el visor y no para `pisaLaZona`.
+const casaQueSoloEscondeElVisor = () => {
+  const delVisor = zonasDeSupresion(HITOS), viejas = zonasDeSupresion(hitosConPlanta())
+  for (const zona of delVisor.filter((z) => z.solarCompleto)) {
+    for (const vertice of zona.poligono) {
+      for (const lado of [2, 4, 8]) {
+        const p = paquete([cuadrado(vertice, lado)])
+        const escondida = (zonas) => visiblesPorEpoca(suprimirTechos(p, zonas)).some((n) => n === 0)
+        if (escondida(delVisor) && !escondida(viejas)) return cuadrado(vertice, lado)
+      }
+    }
+  }
+  return null
+}
 
 describe('el medidor de la auditoría de manzanas (#490)', () => {
   it('la auditoría saca sus zonas de supresión de HITOS, como el visor', () => {
@@ -51,5 +78,26 @@ describe('el medidor de la auditoría de manzanas (#490)', () => {
       'puente-sucre', 'silencio-plaza-miranda', 'silencio-plaza-oleary', 'silencio-urbanizacion',
     ])
     expect([...delMedidor].filter((id) => !delVisor.has(id))).toEqual([])
+  })
+
+  it('la auditoría cuenta las casas que deja el visor, también donde decide solarCompleto', () => {
+    // Arrange: un paquete con una casa que el visor esconde por solarCompleto y el medidor viejo no.
+    const huella = casaQueSoloEscondeElVisor()
+    expect(huella, 'no hay casa de prueba: ninguna zona con solarCompleto distingue las dos reglas').not.toBeNull()
+    const dir = mkdtempSync(path.join(tmpdir(), 'medidor-'))
+    for (const lado of ['antes', 'despues']) {
+      mkdirSync(path.join(dir, lado))
+      const { vertices, techos } = paquete([huella])
+      writeFileSync(path.join(dir, lado, 'ciudad.pak'), codificarPak({ vertices: { datos: vertices, registro: 8 }, techos: { datos: techos, registro: 16 } }))
+      writeFileSync(path.join(dir, lado, 'arboles.bin'), Buffer.alloc(0))
+    }
+    const informe = path.join(dir, 'informe.json')
+
+    // Act
+    execFileSync('node', ['tools/auditar-manzanas-1772.mjs', path.join(dir, 'antes'), path.join(dir, 'despues'), informe], { stdio: 'pipe' })
+    const contadas = JSON.parse(readFileSync(informe, 'utf8')).epocas.map((e) => e.despues.cantidad)
+
+    // Assert: lo que cuenta la auditoría es lo que deja el visor (src/main.js).
+    expect(contadas).toEqual(visiblesPorEpoca(suprimirTechos(paquete([huella]), zonasDeSupresion(HITOS))))
   })
 })
