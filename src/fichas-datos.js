@@ -487,6 +487,30 @@ export const FICHAS = Object.freeze({
     ],
     dudas: 'Ninguna altura está medida ni publicada: el piso único de muro y teja se estima sobre fotos de 2008. La guía CCS dice que tiene dos pisos. Que el cuadro de 1889 termine en la crujía norte del patio es una inferencia sobre el plano de 1936; el plano de Mestre lo dibuja más largo. Flores da las obras entre 1785 y 1790; la guía CCS, entre 1787 y 1792.',
   },
+  'hospital-civil-hoyo': {
+    textos: [
+      [2, 'El 6 de diciembre de 1839 se dispuso «la refacción y acondicionamiento del edificio municipal que servía de Cuartel de Milicias» para destinarlo a hospital de Caridad para hombres, según la investigación de Roger Escalona publicada por la Sociedad Venezolana de Historia de la Medicina. El solar tenía al oeste la calle Leyes Patrias (Norte 2 – Sur 2), al norte la calle Unión, al sur la Cárcel Pública —el solar de La Rotunda— y al este una casa de particulares en la esquina del Hoyo. Esa casa no se modela.'],
+      [3, 'El plano de Mestre de 1889 lo numera 29, «Hospital civil», y dibuja su manzana justo al norte de la 30, «Cárcel»: esa mancha es la huella que ves. La esquina que los planos de 1889 y de 1936 rotulan «El Hospital» cae en su linde noroeste. En 1891 los enfermos pasaron al recién inaugurado Hospital Vargas.'],
+    ],
+    hoy: 'La manzana quedó entre las esquinas de El Hospital, El Hoyo y La Cárcel, al norte de la plaza La Concordia.',
+    dudas: 'La huella sale del polígono de Mestre calzado al mosaico de 1936, no de una mensura: Mestre dibuja la cuadra más larga que la del mapa, así que el frente va 14 m al sur, sobre la línea de fachada, para dejar libre la calle, y el fondo se recortó de 61 a 40 m para no pisar la huella de la cárcel, que el repo toma del plano de Razetti de 1911, posterior a la ampliación. Las cuatro crujías alrededor de un patio, la altura y los tejados son interpretativos: la fuente describe el programa del hospital, no su planta ni su alzado, y no se identificó ninguna vista de época. En 1843 aparece por continuidad, porque el decreto es de 1839 y el plano que lo dibuja es el de 1889. Razetti rotula en 1911 «Cuartel del Hoyo» en ese solar; que sea la misma fábrica reusada es una hipótesis sin fuente, y por eso el edificio no sigue después de 1889.',
+  },
+  'hospital-caridad': {
+    textos: [
+      [1, 'El hospital de Nuestra Señora de la Caridad para mujeres se empezó a construir el 8 de diciembre de 1685 «en un solar que lindaba con el Hospital de San Pablo» y abrió el 17 de diciembre de 1691, según la investigación de Roger Escalona publicada por la Sociedad Venezolana de Historia de la Medicina. Empezó con ocho camas y una sala para enfermas; el obispo Martí lo visitó en 1772. El Hospital de San Pablo, que quedaba entre este y la iglesia, no se modela.'],
+      [3, 'El plano de Mestre de 1889 lo numera 26 bis, «Hospital de mujeres»: una faja que atraviesa la cuadra de norte a sur, al oeste de donde estuvo San Pablo. La iglesia y el Hospital de San Pablo se demolieron en 1876; el de mujeres siguió abierto hasta que en 1891 sus enfermas pasaron al recién inaugurado Hospital Vargas.'],
+    ],
+    hoy: 'La cuadra quedó al oeste del Teatro Municipal, que se levantó donde estuvo la iglesia de San Pablo.',
+    dudas: 'La huella sale de la mancha del plano de 1889 calzado al mosaico de 1936 (RMS 7,6 m), no de una mensura, y va corrida 8 m al norte para que su frente dé a la calle del mapa, como en el plano. En 1772 y 1843 va la misma por continuidad: la leyenda del plano de 1843 no lo nombra, y tras el terremoto de 1812 un informe de 1814 halló «todos los hospitales derrumbados»; no se sabe si el edificio de 1889 es el de 1691. Las cuatro crujías alrededor de un patio angosto, la altura y los tejados son interpretativos: la fuente da el programa del hospital, no su planta.',
+  },
+  'hospital-linares': {
+    textos: [
+      [4, 'El edificio se levantó en 1893 para el Hospital de Niños, llamado Linares por su promotor, el banquero Juan Esteban Linares, entre las esquinas de Paradero y Puente Anauco. En 1910 el Gobierno lo compró para el Hospital Militar y Naval: el plano de Razetti de 1911 lo marca con la letra f, «Hospital Militar».'],
+      [5, 'Juan Vicente Gómez cedió la casa a la Cruz Roja Venezolana y mandó al Ministerio de Obras Públicas a reformarla, con demoliciones al fondo; las obras estaban terminadas el 14 de febrero de 1936 y el hospital se reinauguró ese año. El plano de 1936 todavía lo rotula «Hospital Militar»: su contorno, con dos patios y un cuerpo diagonal sobre la quebrada, es la planta que ves.'],
+    ],
+    hoy: 'Es el Hospital Carlos J. Bello de la Cruz Roja Venezolana, en La Candelaria.',
+    dudas: 'La planta de 1911 es la mancha del plano de Razetti y la de 1936, el contorno del plano DCN; Razetti pone el frente unos 20 m más atrás y no se sabe si es lo esquemático del plano o la reforma de 1935–1936. Qué parte es la de 1893 no se sabe. La altura (un piso alto con azotea) se estima sobre una foto sin fecha de la fachada. La salida de los militares es de 1931 según Escalona y posterior a 1934 según la fuente de 1953.',
+  },
   'hospital-vargas': {
     textos: [
       [3, 'Las obras del Hospital Vargas comenzaron en 1888. El plano de Mestre de 1889 ya dibuja su planta y lo identifica con el número 43, pero el hospital aún no estaba inaugurado: aquí se muestra en obra, con los muros de los pabellones sin techo. Ninguna fuente mide el avance de ese año; es una convención.'],

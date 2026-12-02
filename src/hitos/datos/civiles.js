@@ -8,6 +8,9 @@ import { casaAmarilla } from './casa-amarilla.js'
 import { capitolio } from './capitolio.js'
 import { palacioArzobispal } from './palacio-arzobispal.js'
 import { hospitalVargas } from './hospital-vargas.js'
+import { hospitalCivilHoyo } from './hospital-civil-hoyo.js'
+import { hospitalCaridad } from './hospital-caridad.js'
+import { hospitalLinares } from './hospital-linares.js'
 import { universidad } from './universidad.js'
 import { EJE_DAMERO, rectanguloPx } from './marco.js'
 
@@ -23,6 +26,9 @@ export const civiles = Object.freeze([
   capitolio,
   palacioArzobispal,
   hospitalVargas,
+  hospitalCivilHoyo,
+  hospitalCaridad,
+  hospitalLinares,
   universidad, // #254: desde 1889, con el fondo completo, los patios y la torre del observatorio (universidad.js)
   Object.freeze({
     id: 'miraflores', nombre: 'Palacio de Miraflores', ...miraflores, nace: 4, muere: 0,
