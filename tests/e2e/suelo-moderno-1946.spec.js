@@ -1,5 +1,27 @@
 import {test,expect} from '@playwright/test'
 import epocas from '../../src/manzanas/epocas-completas.json' with {type:'json'}
+
+// El índice de los planos de época (plano/epocas.json) arranca con un tope de 5 s para no retener la línea
+// de tiempo. Cuando tarda más —el servidor de desarrollo con los datos completos y el equipo cargado— la
+// sesión entera se quedaba sin planos de época, sin reintento y con solo un aviso en la consola: 1946 no
+// recibía nunca su plano y la espera de su E2E era imposible, no lenta (#433).
+test('1946 recibe su plano aunque el índice de planos de época llegue tarde',async({page})=>{
+ test.setTimeout(180000)
+ test.skip(!epocas.includes(1946),'1946 todavía no usa el modelo completo')
+ const indice=await page.request.get('/plano/epocas.json')
+ test.skip(!indice.ok(),'Paquete sin índice de planos de época')
+ test.skip(!(await indice.json()).planos?.some(p=>p.año===1946),'Paquete sin plano de 1946')
+ // el índice llega después del tope: la página tiene que adoptarlo igual
+ await page.route('**/plano/epocas.json',async(ruta)=>{await new Promise(ok=>setTimeout(ok,8000));await ruta.continue()})
+ await page.goto('/?sinintro&sinsw')
+ await page.waitForFunction(()=>window.lab?.ready&&lab.lineaDeTiempo)
+ await page.evaluate(()=>lab.lineaDeTiempo.elegir(6))
+ await expect.poll(
+  ()=>page.evaluate(()=>lab.ciudad.U.uPlanoA.value.image?.width??0),
+  {timeout:90000,message:'ancho de la textura de uPlanoA (1 = SIN_PLANO: 1946 se quedó sin plano)'},
+ ).toBeGreaterThan(1)
+})
+
 test('el plano automático de 1946 no tiñe el verde de los solares en modo color',async({page})=>{
  test.setTimeout(180000)
  test.skip(!epocas.includes(1946),'1946 todavía no usa el modelo completo')
