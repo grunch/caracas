@@ -94,6 +94,16 @@ export function funcionesDeEspera(condiciones) {
   }
 }
 
+/**
+ * `promesa`, o un rechazo con `«que» no terminó en N ms` si no termina antes de `ms`. Para lo que espera al hilo
+ * de la página sin tope propio (un `evaluate`): si ese hilo está trabado, el guion igual informa y termina.
+ */
+export function conPlazo(promesa, ms, que) {
+  let reloj
+  const plazo = new Promise((_, rechazar) => { reloj = setTimeout(() => rechazar(new Error(`${que} no terminó en ${ms} ms`)), ms) })
+  return Promise.race([promesa, plazo]).finally(() => clearTimeout(reloj))
+}
+
 /** El informe en texto: una línea por tope, con «pasa», «NO PASA» o «sin medir». */
 export function informeDelPresupuesto(filas) {
   const estado = (f) => (f.pasa === null ? 'sin medir' : f.pasa ? 'pasa' : 'NO PASA')

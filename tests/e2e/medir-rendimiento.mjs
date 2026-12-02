@@ -10,7 +10,7 @@
 // que es lo que hay en el CI, no se mide). --estricto sale con error si algún tope medido no pasa.
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera } from '../../tools/rendimiento/rendimiento-lib.mjs'
+import { mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 const args = process.argv.slice(2)
 const bandera = (n) => args.includes(n)
@@ -43,13 +43,14 @@ pagina.on('pageerror', (e) => console.error('pageerror:', e.message))
 
 // La única espera del guion (#492): hasta que se cumplan todas las `condiciones` ({ nombre: (arg) => valor },
 // evaluadas en la página) o `ESPERA_MS`. Si se agota, dice cuáles no llegaron en vez de un TimeoutError pelado.
+const PLAZO_DIAGNOSTICO_MS = 5000 // leer el estado tras agotar la espera: si el hilo está trabado, no esperarlo
 const esperar = async (que, condiciones, arg = null) => {
   const { leer, todas } = funcionesDeEspera(condiciones)
   try {
     await pagina.waitForFunction(todas, arg, { timeout: ESPERA_MS, polling: 50 })
   } catch (error) {
     let estado = null, causa = error.message.split('\n')[0]
-    try { estado = await pagina.evaluate(leer, arg) } catch (otro) { causa = `${causa} · ${otro.message.split('\n')[0]}` }
+    try { estado = await conPlazo(pagina.evaluate(leer, arg), PLAZO_DIAGNOSTICO_MS, 'leer el estado de la página') } catch (otro) { causa = `${causa} · ${otro.message.split('\n')[0]}` }
     throw new Error(mensajeDeEspera({ que, ms: ESPERA_MS, url: pagina.url(), estado, causa }), { cause: error })
   }
 }
