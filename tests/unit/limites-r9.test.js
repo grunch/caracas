@@ -319,6 +319,33 @@ describe('el selector de pares sin representación, con casos literales', () => 
   })
 })
 
+/**
+ * **La regresión del [#480](https://github.com/grunch/caracas/issues/480)**: la marca cuyo hito muere antes que
+ * ella. Son los dos lados de ese hueco, y cada uno se cierra distinto:
+ *
+ * - **Los puentes son obra vial**, con hito o sin él. La marca de un puente nombra el **cruce**, no la estructura
+ *   que lo salvaba en cada época: sus propias dudas lo dicen («la marca es el cruce, no una estructura», dice
+ *   `puente-dolores`) y las fichas también («El puente original fue demolido y sustituido en 1937», de
+ *   `puente-hierro`). Los ocho puentes sin hito ya lo declaraban; los cuatro con hito no, y por eso R9 les pedía
+ *   un edificio en las épocas en que su estructura ya no está. Esta comprobación no mira `!f.hito`, justamente.
+ * - **El resto exige su límite.** Se mide por causa y no por la lista entera a propósito: si alguien vuelve a
+ *   estrechar el filtro de `CON_LIMITE_EXIGIDO` —que es como el hueco del #447 vivió desde el #444, y la lección
+ *   del #469— el `test.each` de arriba se queda sin casos y **pasa**, mientras esto sigue fallando.
+ */
+describe('la marca cuyo hito muere antes que ella (#480)', () => {
+  test('los puentes con hito también son obra vial: su marca es el cruce, no la estructura', () => {
+    const conHito = MARCAS.filter((f) => f.id.startsWith('puente-') && f.hito)
+    expect(conHito.length).toBeGreaterThan(0)
+    for (const p of conHito) expect([p.id, p.clase]).toEqual([p.id, 'obra-vial'])
+  })
+
+  test('ningún par sin representación por hito muerto se queda sin su límite', () => {
+    const sinLimite = PARES.filter((p) => p.causa === CAUSAS.MUERE_ANTES)
+      .filter((p) => !limiteR9(limitesDe(p.año) ?? [], p.id))
+    expect(sinLimite.map((p) => `${p.id} ${p.año}`)).toEqual([])
+  })
+})
+
 describe('las marcas que no son edificios declaran por qué R9 no les pide un hito', () => {
   // Las de clase `obra-vial` son las que más se confunden con un edificio: dejamos escrito que los puentes
   // del mapa están ahí y no en la cuenta de R9.
