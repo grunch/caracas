@@ -13,6 +13,7 @@ import { poligonosConVida } from '../src/hitos/datos/fases-geometricas.js'
 import { HITOS } from '../src/hitos/datos/index.js'
 import { AÑOS_DE_EPOCA } from '../src/fichas.js'
 import { EPOCAS_DE_VIDA } from '../src/vida.js'
+import { visibleEn } from '../src/epocas.js'
 
 const args = process.argv.slice(2)
 const json = args.includes('--json') ? args[args.indexOf('--json') + 1] : null
@@ -27,13 +28,12 @@ const datos = decodificarArboles(bin.buffer.slice(bin.byteOffset, bin.byteOffset
 const salida = suprimirArbolesDeHitos(datos, HITOS)
 const zonas = HITOS.flatMap((h) => poligonosConVida(h, 'sinArboles').map((z) => ({ ...z, hito: h.id })))
 
-const visible = (nace, muere, e) => nace <= e && (!muere || muere > e)
 /** Las épocas en pie de cada lugar, después de la supresión: un lugar puede tener varias instancias (#448). */
 const enPiePorLugar = new Map()
 for (let i = 0; i < salida.n; i++) {
   const clave = `${salida.x[i]},${salida.y[i]}`
   let mascara = enPiePorLugar.get(clave) ?? 0
-  for (let e = 0; e < EPOCAS_DE_VIDA; e++) if (visible(salida.nace[i], salida.muere[i], e)) mascara |= 1 << e
+  for (let e = 0; e < EPOCAS_DE_VIDA; e++) if (visibleEn(salida.nace[i], salida.muere[i], e)) mascara |= 1 << e
   enPiePorLugar.set(clave, mascara)
 }
 
@@ -43,7 +43,7 @@ for (let i = 0; i < datos.n; i++) {
   const punto = [datos.x[i], datos.y[i]]
   const enPie = enPiePorLugar.get(`${punto[0]},${punto[1]}`) ?? 0
   for (let e = 0; e < EPOCAS_DE_VIDA; e++) {
-    if (!visible(datos.nace[i], datos.muere[i], e) || (enPie >> e) & 1) continue
+    if (!visibleEn(datos.nace[i], datos.muere[i], e) || (enPie >> e) & 1) continue
     const dueños = zonas.filter((z) => z.desde <= e && (!z.hasta || z.hasta > e) && puntoEnPoligono(punto, z.poligono))
     const caso = { arbol: i, x: punto[0], y: punto[1], silvestre: Boolean(datos.silvestre[i]), año: AÑOS_DE_EPOCA[e], epoca: e }
     if (dueños.length) suprimidos.push({ ...caso, hitos: [...new Set(dueños.map((z) => z.hito))] })

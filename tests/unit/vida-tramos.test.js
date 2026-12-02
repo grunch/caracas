@@ -55,6 +55,9 @@ describe('epocasEnPie y vidaDeEpocas', () => {
   test('la que no está en pie en ninguna época es NUNCA', () => {
     expect(epocasEnPie(NUNCA)).toBe(0)
     expect(vidaDeEpocas(0, false, NUNCA)).toBe(NUNCA)
+    // un bit más allá de la última época no existe: se descarta, no se cuelga buscándolo
+    expect(vidaDeEpocas(1 << EPOCAS_DE_VIDA, false, NUNCA)).toBe(NUNCA)
+    expect(vidaDeEpocas((1 << EPOCAS_DE_VIDA) | 0b100, true, NUNCA)).toBe(empacarVida({ nace: 2, muere: 3 }))
   })
 
   test('el tramo que llega a la última época conserva «no muere»; el que no, muere donde termina', () => {

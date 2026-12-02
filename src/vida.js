@@ -45,7 +45,9 @@ export function epocasEnPie(vida) {
  * La vida que está en pie justo en las épocas de `mascara`, conservando «no muere» (`abierta`) si llega hasta la
  * última época. Si la máscara está vacía, `vacia` (NUNCA, en src/hitos/suprimir.js).
  */
-export function vidaDeEpocas(mascara, abierta, vacia) {
+export function vidaDeEpocas(mascaraCruda, abierta, vacia) {
+  // solo las épocas que existen: un bit más allá de la última dejaría el bucle de `ultima` sin dónde parar
+  const mascara = mascaraCruda & mascaraDeEpocas(0, EPOCAS_DE_VIDA)
   if (!mascara) return vacia
   let nace = 0
   while (!((mascara >> nace) & 1)) nace++

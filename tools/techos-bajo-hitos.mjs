@@ -20,6 +20,7 @@ import { hitosConPlanta } from '../src/hitos/plantas.js'
 import { HITOS } from '../src/hitos/datos/index.js'
 import { AÑOS_DE_EPOCA } from '../src/fichas.js'
 import { desempacarVida } from '../src/vida.js'
+import { visibleEn } from '../src/epocas.js'
 import { cubiertasDeEpoca, huellasSha256, prepararCubiertas } from './cubiertas-lib.mjs'
 
 const args = process.argv.slice(2)
@@ -45,7 +46,7 @@ const cajaDe = (poligono) => [
   Math.max(...poligono.map((v) => v[0])), Math.max(...poligono.map((v) => v[1])),
 ]
 const cajasSePisan = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]
-const vive = ({ nace, muere }, e) => (nace ?? 0) <= e && (!muere || muere > e)
+const vive = ({ nace, muere }, e) => visibleEn(nace ?? 0, muere ?? 0, e)
 
 // Un hito puede traer varias plantas (una por etapa, plantaPorEpoca): cada una con su vida y sus polígonos.
 const plantas = hitosConPlanta().map((h) => {
