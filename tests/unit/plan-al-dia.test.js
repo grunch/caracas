@@ -200,6 +200,28 @@ describe('desajustesDelPlan', () => {
       .toBe('cita el #9999, que no es ningún PR de este repo')
   })
 
+  // la columna PR es una afirmación de PR por su encabezado: un número suelto ahí también tiene que existir
+  test('un número suelto en la columna PR que no existe en el repo avisa', () => {
+    const cuatro = filasDelPlan(['| ID | Tarea | PR | Estado |', '|---|---|---|---|', '| T1 | x | #9999 | ✅ |'].join('\n'))
+    expect(desajustesDelPlan(cuatro, PRS).avisos.map((a) => a.porque)).toEqual(['cita el #9999, que no es ningún PR de este repo'])
+  })
+
+  test('un guion en la columna PR no se toma por un PR', () => {
+    const cuatro = filasDelPlan(['| ID | Tarea | PR | Estado |', '|---|---|---|---|', '| T1 | x | — | 🔄 |'].join('\n'))
+    expect(desajustesDelPlan(cuatro, PRS)).toEqual({ desajustes: [], avisos: [], excluidas: [] })
+  })
+
+  // un PR citado de forma explícita que no existe no se esconde detrás de otro que sí existe
+  test('un PR explícito inexistente avisa aunque la fila cite otro PR que sí existe', () => {
+    const { desajustes, avisos } = desajustesDelPlan(filas('✅ [PR #1](x); también [PR #9999](x)'), PRS)
+    expect(desajustes).toEqual([])
+    expect(avisos.map((a) => a.porque)).toEqual(['cita el #9999, que no es ningún PR de este repo'])
+  })
+
+  test('un número de issue en una nota, sin decir PR, sigue sin avisar junto a un PR válido', () => {
+    expect(desajustesDelPlan(filas('✅ [PR #1](x), cierra el #9999'), PRS)).toEqual({ desajustes: [], avisos: [], excluidas: [] })
+  })
+
   // si la lista de PR llega vacía (un `gh` sin permisos, una respuesta rara), comparar daría «el plan está al
   // día»: una guardia no puede decir que todo está bien porque se quedó sin con qué comparar
   test('con la lista de PR vacía falla en vez de decir que el plan está al día', () => {
