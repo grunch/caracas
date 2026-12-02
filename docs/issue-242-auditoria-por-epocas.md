@@ -211,9 +211,15 @@ matriz de #397 siguen siendo **propuestas**: no se volvieron a verificar aquí.
      de 1 × 1 cuya imagen no tiene `.src`, así que la espera de su línea 35 no puede cumplirse nunca. Medido: con
      `?planos`, la textura es un `HTMLImageElement` con `src = …/plano/1772/medio.webp`; sin él, un `DataTexture`
      sin `src`.
-   - **Con `?planos` y la ciudad ya levantada, la textura tampoco llega en 120 s**: pierde la carrera contra
-     `ESPERA_PLANO_MS` y `planos.usar` deja el plano vacío sin volver a intentarlo. Hace falta precargar las seis
-     texturas antes de levantar la ciudad, o reintentar.
+   - **Con `?planos` y la ciudad ya levantada, la textura tampoco llega dentro de los 120 s que el script
+     espera**, y entonces el script muere. Eso es lo observado, en dos corridas; **no** es que el plano quede
+     vacío para siempre: `traer()` (`src/planos.js`) instala la textura cuando la carga termina, llama a
+     `poner()` y pide otro cuadro, aunque haya perdido la carrera contra `ESPERA_PLANO_MS` de `src/main.js`,
+     que no cancela nada. Es lentitud, no un plano perdido: con la ciudad entera sobre SwiftShader el hilo
+     principal va tan cargado que la decodificación tarda más que la espera del script. Por qué exactamente
+     pasa de 120 s no se midió. Basta con esperar más, reintentar, o pedir los seis planos **antes** de
+     levantar la ciudad: así la respuesta queda en la caché del navegador y después llegan en segundos, que es
+     lo que se hizo acá.
    - **El año de cada captura está corrido una época.** Toma los años de
      `#epocas .años button:not(.andar)` y llama a `lineaDeTiempo.elegir(i)` con el lugar del botón, pero 1578
      está oculto (#95): el botón 0 es 1772, mientras que `elegir` y `uEpocaA` cuentan desde `AÑOS_DE_EPOCA`, donde
