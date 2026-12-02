@@ -66,6 +66,8 @@ export const INVENTARIO = [
   { archivo: 'tests/e2e/manzanas-modernas.spec.js', motivo: 'El paquete todavía no incluye ${año}', familia: 'release' },
   { archivo: 'tests/e2e/suelo-moderno-1946.spec.js', motivo: 'Paquete sin suelo moderno', familia: 'release' },
   { archivo: 'tests/e2e/suelo-moderno-1946.spec.js', motivo: 'Paquete anterior a 1946', familia: 'release' },
+  { archivo: 'tests/e2e/suelo-moderno-1946.spec.js', motivo: 'Paquete sin índice de planos de época', familia: 'release' },
+  { archivo: 'tests/e2e/suelo-moderno-1946.spec.js', motivo: 'Paquete sin plano de 1946', familia: 'release' },
   // --- `faltan-datos`: el dato no está servido, o la muestra no llega ---
   { archivo: 'tests/e2e/avenida-bolivar-1946.spec.js', motivo: 'Sin datos generados (npm run datos:bajar)', familia: 'faltan-datos' },
   { archivo: 'tests/e2e/buscador.spec.js', motivo: 'sin las épocas (datos pesados, fuera de git)', familia: 'faltan-datos' },
@@ -88,6 +90,8 @@ export const INVENTARIO = [
   { archivo: 'tests/e2e/visor.spec.js', motivo: 'sin datos/calles.bin (dato pesado fuera de git)', familia: 'faltan-datos' },
   // --- `otra`: el salto no depende de lo publicado ---
   { archivo: 'tests/e2e/rendimiento.spec.js', motivo: 'con los datos completos tarda minutos; lo cubre el CI con la muestra', familia: 'otra' },
+  { archivo: 'tests/e2e/suelo-moderno-1946.spec.js', motivo: '1946 todavía no usa el modelo completo', familia: 'otra' },
+  // el mismo salto en los dos tests del archivo (el del índice de planos, #489, y el del suelo moderno)
   { archivo: 'tests/e2e/suelo-moderno-1946.spec.js', motivo: '1946 todavía no usa el modelo completo', familia: 'otra' },
 ]
 
