@@ -357,23 +357,42 @@ function pedirManzanasModernas() {
 const ESPERA_INDICE_MS = 5000
 // Las hojas anteriores siguen detrás de ?planos (T25b). La nueva vista1946
 // carga siempre su plano calzado, también en el visor documental.
+// El tope no descarta el índice, solo deja arrancar sin él: cuando llega tarde se adopta y la época que se
+// está mirando recibe su plano. Cuando el tope se escribió, el índice solo alimentaba ?planos y perderlo no
+// costaba nada; desde que 1946 trae su plano calzado siempre, 5 s de demora dejaban la sesión entera sin
+// planos de época —1946 incluida—, sin reintento y con solo un aviso en la consola (#433).
+const indicePedido = fetch('plano/epocas.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+  .catch((e) => { console.warn(`planos de época: ${e.message}`); return { planos: [] } })
 const indicePlanos = Promise.race([
-  fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),
-  new Promise((_, mal) => setTimeout(() => mal(new Error('plano/epocas.json no respondió')), ESPERA_INDICE_MS)),
-]).catch((e) => { console.warn(`planos de época: ${e.message}`); return { planos: [] } })
+  indicePedido,
+  new Promise((ok) => setTimeout(() => ok(null), ESPERA_INDICE_MS)),
+])
 Promise.all([crecePedido, indicePlanos])
   .then(([{ epocas, celda_m }, indice]) => {
     const U = ciudad.U
     sueloManzanasListo = true
-    planos = crearPlanosDeEpoca({
-      planos: indice.planos, hoja: meta.plano, cargar: (url) => cargarTextura(url, true), U, pedirCuadro,
+    let deEpoca = indice?.planos ?? []
+    if (!indice) console.warn(`planos de época: plano/epocas.json no respondió en ${ESPERA_INDICE_MS} ms; se adopta cuando llegue`)
+    const crearPlanos = () => crearPlanosDeEpoca({
+      planos: deEpoca, hoja: meta.plano, cargar: (url) => cargarTextura(url, true), U, pedirCuadro,
       vacio: SIN_PLANO, liviano, maxTextura,
     })
-    const planoDe = (i) => i===6 ? (indice.planos.some(p=>p.año===1946)?1946:null) : params.has('planos') ? planoDeEpoca(epocas[i]?.año, indice.planos)?.año ?? null : null
+    planos = crearPlanos()
+    const planoDe = (i) => i===6 ? (deEpoca.some(p=>p.año===1946)?1946:null) : params.has('planos') ? planoDeEpoca(epocas[i]?.año, deEpoca)?.año ?? null : null
     // arranca en la primera época sin ola; después, una ola por vez (lo elegido durante una, espera)
     U.uEpocaDe.value = U.uEpocaA.value = PRIMERA_EPOCA
     U.uOlaEpoca.value = OLA_EPOCA_MAX_M
     planos.usar(planoDe(PRIMERA_EPOCA), planoDe(PRIMERA_EPOCA))
+    // el índice que llegó tarde: se adopta y la época que se está mirando pide su plano (si ya era 1946,
+    // aparece ahí mismo; si no, lo recibirá cuando la elijan)
+    if (!indice) indicePedido.then((tarde) => {
+      if (!tarde.planos?.length) return
+      deEpoca = tarde.planos
+      planos = crearPlanos()
+      planos.usar(planoDe(U.uEpocaDe.value), planoDe(U.uEpocaA.value))
+      pedirCuadro(3)
+    })
     secuencia = crearSecuencia((de, a) => {
       const esperar = new Promise((ok) => setTimeout(ok, ESPERA_PLANO_MS))
       const modernas = a >= 4 ? Promise.race([pedirManzanasModernas(), esperar]) : null

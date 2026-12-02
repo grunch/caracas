@@ -31,7 +31,19 @@ test('el plano automático de 1946 no tiñe el verde de los solares en modo colo
  await page.goto('/?sinintro&sinsw')
  await page.waitForFunction(()=>window.lab?.ready&&lab.casasListas&&lab.lineaDeTiempo)
  await page.evaluate(()=>lab.lineaDeTiempo.elegir(6))
- await page.waitForFunction(()=>lab.ciudad.U.uEpocaA.value===6&&lab.ciudad.U.uOlaEpoca.value>=9000&&lab.ciudad.U.uManzanasModernasCanales.value.z===1&&lab.ciudad.U.uPlanoA.value.image?.width>1)
+ // La espera dice qué falta: con los datos completos se agotaba el tiempo sin saber cuál de las
+ // condiciones no se cumplía (#433). No se espera la ola de época: la medición de abajo fija uEpocaDe,
+ // uEpocaA y uOlaEpoca ella misma, así que esperar a que la ola cruce la hoja no comprueba nada y en un
+ // equipo cargado cuesta un cuadro por cada 1 s de animación (src/animar.js: con render por software un
+ // cuadro tarda segundos).
+ await expect.poll(
+  ()=>page.evaluate(()=>{
+   const U=lab.ciudad.U
+   return Object.entries({epoca:U.uEpocaA.value===6,canalModerno:U.uManzanasModernasCanales.value.z===1,planoDe1946:(U.uPlanoA.value.image?.width??0)>1})
+    .filter(([,listo])=>!listo).map(([nombre])=>nombre).join(' ')
+  }),
+  {timeout:120000,message:'condiciones de 1946 que no se cumplieron'},
+ ).toBe('')
  const diferencia=await page.evaluate(async()=>{
   const {OrthographicCamera,WebGLRenderTarget}=await import('/node_modules/three/build/three.module.js')
   const {renderer,scene,coords,ciudad:{U}}=lab,c=coords.aMundo(9130,7180)
