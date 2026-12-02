@@ -1,0 +1,33 @@
+{
+  "alcance": "La capilla de la Inmaculada Concepción de Palo Grande, hoy iglesia de Nuestra Señora de Lourdes, en la esquina de Palo Grande de la avenida San Martín, frente a la plaza Italia (issue 341)",
+  "fuente": "Mosaico del plano DCN de 1936 del repositorio (fuentes/derivados/1936/mosaico.tif)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel, sin desplazamiento (18.600 × 14.800 px)",
+  "metodo": "recortes de la ventana ampliados 4 a 12 aumentos con rejilla de 10 px, y un mapa ASCII de la tinta oscura a un carácter por píxel para los bordes. Lectura a ojo sobre trazos de 1 a 2 px. No es mensura catastral.",
+  "lourdes-san-martin": {
+    "identificacion": "el plano dibuja el edificio con el símbolo de iglesia (la cruz tendida del DCN) dentro de su contorno, con la escalinata rayada entre la fachada y la plaza; los rótulos vecinos son «Plaza Italia» (en negro, con su jardín verde), «Palo Grande», «Callejón A» y «Alcabala» (en rojo, esquinas), más las cotas 887.0.82 y 885.778",
+    "contorno_1936_px": {
+      "borde_norte": "recta de (5620 · 8792) a (5718 · 8785): el lado sur del Callejón A y el límite del solar",
+      "borde_sur": "recta de (5634 · 8831) a (5705 · 8827)",
+      "muro_oeste_px": 5633,
+      "fachada_px": 5711,
+      "escalinata_px": [5711, 5734],
+      "solar_m": { "largo": 51, "ancho": 20 },
+      "naves_m": { "largo": 35, "ancho": 13 },
+      "nota": "el contorno exterior (el solar) va de x = 5633 a x = 5734 y mide unos 20 m de ancho; dentro, el rectángulo del edificio va de x ≈ 5642 a x ≈ 5711 y mide unos 13 m de ancho. Entre x = 5711 y x = 5734 el plano dibuja rayado vertical: la escalinata del atrio hacia la plaza"
+    },
+    "punto_osm": {
+      "nodo": "https://www.openstreetmap.org/node/2260793778",
+      "px": [5695.8, 8804.6],
+      "plaza_italia_px": [5761.1, 8817.4],
+      "fuente": "© colaboradores de OpenStreetMap, ODbL 1.0 (https://www.openstreetmap.org/copyright); transformado con tools/geo/geo1936.py (RMS 5,09 m)",
+      "nota": "el nodo de la iglesia de hoy cae dentro del rectángulo del edificio de 1936, y la plaza Italia de OSM cae al este de la escalinata: confirma la identificación y el lado de la fachada. OSM no trae polígono de este edificio, solo el nodo"
+    },
+    "modelo": {
+      "origen_del_hito_px": [5711, 8806],
+      "eje": [-0.9979, 0.0649],
+      "naves_m": { "largo": 35, "ancho": 13 },
+      "reserva_m": { "largo": 51, "ancho": 20, "centro_a_m": 13.5 },
+      "nota": "el origen es el pie de la fachada este, en el medio del muro; el eje entra en la nave hacia el oeste, con la inclinación media de los dos bordes largos leídos (dy/dx ≈ -0,065 hacia el este). La reserva va de a = -12 m (la escalinata) a a = 39 m (el fondo del solar)"
+    }
+  }
+}
