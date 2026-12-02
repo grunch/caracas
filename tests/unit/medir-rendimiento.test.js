@@ -123,4 +123,27 @@ describe('la medición de rendimiento sin GPU (#492)', () => {
     // Assert
     expect(primeros.filter((c) => ['`', "'", '"'].includes(c))).toEqual([])
   })
+  // si la espera se agotó porque el hilo de la página está trabado, leer su estado también se trabaría: la
+  // lectura del diagnóstico tiene su propio plazo y, si se agota, el guion igual informa y termina (Codex, #497)
+  it('conPlazo rechaza con un mensaje propio si la promesa no termina a tiempo', async () => {
+    // Arrange: una lectura que nunca vuelve, como la de una página con el hilo principal trabado.
+    const nunca = new Promise(() => {})
+
+    // Act / Assert
+    await expect(lib.conPlazo(nunca, 20, 'leer el estado')).rejects.toThrow('leer el estado no terminó en 20 ms')
+  })
+
+  it('conPlazo devuelve el valor si la promesa termina a tiempo', async () => {
+    // Arrange / Act / Assert
+    await expect(lib.conPlazo(Promise.resolve({ ciudad: true }), 1000, 'leer')).resolves.toEqual({ ciudad: true })
+  })
+
+  it('el guion lee el estado del diagnóstico con plazo, no con un evaluate sin tope', () => {
+    // Arrange / Act
+    const sinPlazo = [...GUION.matchAll(/^(.*)pagina\.evaluate\(leer\b.*$/gm)].filter((m) => !m[0].includes('conPlazo('))
+
+    // Assert
+    expect(GUION).toMatch(/pagina\.evaluate\(leer\b/)
+    expect(sinPlazo.map((m) => m[0])).toEqual([])
+  })
 })
