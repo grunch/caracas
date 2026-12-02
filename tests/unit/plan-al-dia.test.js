@@ -218,6 +218,13 @@ describe('desajustesDelPlan', () => {
     expect(avisos.map((a) => a.porque)).toEqual(['cita el #9999, que no es ningún PR de este repo'])
   })
 
+  // un PR citado solo por su enlace también cuenta para decidir si queda alguno abierto
+  test('un PR abierto citado solo por enlace mantiene en curso una fila con otro PR ya fusionado', () => {
+    const { desajustes, avisos } = desajustesDelPlan(filas('🔄 [PR #1](x); https://github.com/grunch/caracas/pull/10'), PRS)
+    expect(desajustes).toEqual([])
+    expect(avisos).toEqual([])
+  })
+
   test('un número de issue en una nota, sin decir PR, sigue sin avisar junto a un PR válido', () => {
     expect(desajustesDelPlan(filas('✅ [PR #1](x), cierra el #9999'), PRS)).toEqual({ desajustes: [], avisos: [], excluidas: [] })
   })
