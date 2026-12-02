@@ -37,16 +37,21 @@ export const ESTADOS = { '✅': 'fusionada', '🔄': 'en curso', '⏳': 'pendien
 const GLIFOS = Object.keys(ESTADOS)
 const NUMERO = /#(\d+)/g
 const MENCIONA_PR = /\bPRs?\b|pull\//i
+/** Un PR citado de forma explícita en la celda de estado: `PR #N` o un enlace `…/pull/N`. */
+const PR_EXPLICITO = /\bPRs?\s*#(\d+)|pull\/(\d+)/gi
 
 /** Las celdas de una fila de tabla, sin los bordes. */
 const celdas = (linea) => linea.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
 const esSeparador = (linea) => /^\s*\|[\s:|-]+\|\s*$/.test(linea)
 const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => Number(m[1]))
+const explicitosDe = (texto) => [...texto.matchAll(PR_EXPLICITO)].map((m) => Number(m[1] ?? m[2]))
 
 /**
- * Cada fila de las tablas de tareas del plan: `{ id, linea, glifo, estado, numeros, celdaDeEstado, mencionaPr }`.
+ * Cada fila de las tablas de tareas del plan:
+ * `{ id, linea, glifo, estado, numeros, explicitos, celdaDeEstado, mencionaPr }`.
  * Solo las tablas cuyo encabezado empieza por `ID`; `numeros` sale de la columna `PR` (si la tabla la tiene) y
- * de la celda de estado, nunca de las del medio.
+ * de la celda de estado, nunca de las del medio. `explicitos` son los que la fila afirma que son PR: todo número
+ * de la columna `PR` (lo dice su encabezado) y, en la celda de estado, los escritos `PR #N` o `…/pull/N`.
  */
 export function filasDelPlan(markdown) {
   const lineas = markdown.replace(/\r\n/g, '\n').split('\n')
@@ -64,14 +69,16 @@ export function filasDelPlan(markdown) {
     if (columnas === null || esSeparador(linea) || partes.length !== columnas) continue
     const celdaDeEstado = partes.at(-1)
     const celdaDePr = columnaDePr > 0 ? partes[columnaDePr] : ''
+    const explicitos = [...new Set([...numerosDe(celdaDePr), ...explicitosDe(celdaDeEstado)])]
     filas.push({
       id: partes[0].replace(/[`*]/g, '').trim(),
       linea: i + 1,
       glifo: GLIFOS.find((g) => celdaDeEstado.includes(g)) ?? null,
       estado: ESTADOS[GLIFOS.find((g) => celdaDeEstado.includes(g))] ?? null,
       numeros: [...numerosDe(celdaDePr), ...numerosDe(celdaDeEstado)],
+      explicitos,
       celdaDeEstado,
-      mencionaPr: MENCIONA_PR.test(celdaDePr) || MENCIONA_PR.test(celdaDeEstado),
+      mencionaPr: MENCIONA_PR.test(celdaDePr) || MENCIONA_PR.test(celdaDeEstado) || explicitos.length > 0,
     })
   }
   return filas
@@ -119,8 +126,13 @@ export function desajustesDelPlan(filas, estadosDePr, paraguas = PARAGUAS) {
     // TODOS los PR que cita la fila, no solo el primero: una tarea puede ir en varios PR, y entonces el estado
     // de la fila habla del conjunto. Lo que decide es si queda alguno abierto, no cuál se citó antes.
     const suyos = fila.numeros.filter((n) => estadosDePr[n])
+    // un PR afirmado que no existe en el repo avisa siempre, aunque otro de la fila sí exista: si no, el bueno
+    // lo esconde (`[PR #1](x); también [PR #9999](x)` pasaba callado y solo avisaba el #9999 a solas)
+    const inexistentes = (fila.explicitos ?? []).filter((n) => !estadosDePr[n])
+    for (const n of inexistentes) anotar(avisos, fila, `cita el #${n}, que no es ningún PR de este repo`)
     if (!suyos.length) {
       // un número citado que no es ningún PR del repo: si la fila dice tener uno, no se puede comprobar
+      if (inexistentes.length) continue
       if (fila.mencionaPr && fila.numeros.length) anotar(avisos, fila, `cita el #${fila.numeros[0]}, que no es ningún PR de este repo`)
       else if (fila.mencionaPr) anotar(avisos, fila, 'dice tener un PR y no se puede identificar ninguno en la celda')
       continue
