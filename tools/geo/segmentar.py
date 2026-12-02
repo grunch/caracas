@@ -95,8 +95,9 @@ def _capas(rgb: np.ndarray, sin_datos: np.ndarray, ubic: Ubicacion, p: Parametro
     tintas = detectar_tintas(rgb, lab, paleta, p.l_tinta_max)
     fondo = clasificar_rgb(suavizar_rgb(rgb, p.px(p.sigma_suavizado_m)), paleta.fondos, CLASES_FONDO)
     naranja = (fondo == CLASES_FONDO.index("naranja")) & ~tintas.toda
-    # en los cerros, la mezcla suavizada de curvas rojas y punteado gris parece naranja:
-    # allí solo cuenta el naranja macizo (casas de verdad)
+    # en los cerros, la mezcla suavizada de curvas rojas y punteado gris parece naranja: allí solo
+    # cuenta el naranja macizo (casas de verdad), que es lo que usan `detectar_cerro` y el `np.where`
+    # de más abajo
     naranja_macizo = abrir(naranja, p.radio_px(p.grosor_casa_min_m))
     # candidatos a árbol; los que caen dentro de un campo de cultivo son trazos del campo
     sombra = tintas.negro | (tintas.verde & (lab[..., 0] < L_SOMBRA_VERDE))
