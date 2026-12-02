@@ -71,7 +71,10 @@ de partida. Separarlos **no acepta el costo**: las dos cifras viven en `presupue
 la medición imprime «meta N sin cumplir» en cada corrida.
 
 Medido sobre `main` `1bc80d40` con los datos completos del release `datos-2026-12-01-1bc80d4` y **tres corridas
-seguidas** con la máquina quieta:
+seguidas**. No se anotó la carga de la máquina en ese momento, así que no se afirma que estuviera quieta; lo
+que sí se puede decir es que los valores coinciden con los que midió el responsable el 30-11-2026 en este
+mismo equipo (`casasMs` 4 466 y 4 561, `msPorCuadroCentro` 8,1 a 8,5; [#421](https://github.com/grunch/caracas/issues/421)),
+que es la única corroboración independiente que hay:
 
 | Qué | Clave | Meta del plan | Tope (guardia) | Medido (3 corridas) |
 |---|---|---|---|---|
