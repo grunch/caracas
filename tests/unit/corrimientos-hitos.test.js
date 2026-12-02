@@ -43,9 +43,14 @@ const DEL_CORRIMIENTO = /corrimiento|CORRIMIENTO|se corre\b|corrid[oa]s?\s+(?:\d
 /** Cuántos caracteres a cada lado de la promesa se miran para saber si habla del corrimiento. */
 const CERCA = 200
 
-/** Los archivos de hitos: [{ nombre, fuente }]. */
+/**
+ * Los archivos de hitos: [{ nombre, fuente }]. Recursivo a propósito: hoy `src/hitos/datos` no tiene
+ * subcarpetas, pero si alguien agrupa los hitos en una, un corrimiento escondido ahí tiene que seguir
+ * contando. Un guardia que se salta un archivo en silencio es peor que ninguno.
+ */
 export function modulosDeHitos(dir = DATOS) {
-  return readdirSync(dir)
+  return readdirSync(dir, { recursive: true })
+    .map((n) => String(n))
     .filter((n) => n.endsWith('.js'))
     .sort()
     .map((nombre) => ({ nombre, fuente: readFileSync(path.join(dir, nombre), 'utf8') }))
