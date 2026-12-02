@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MEDIO_NUCLEO_PX, ROCE, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
+import { MEDIO_NUCLEO_PX, ROCE, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -240,6 +240,67 @@ describe('muertes que la R13 no explica', () => {
     expect(fraccionSobreLaCalzada(circuito, cuadro(80, 20))).toBe(0)
     expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: circuito }))
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+})
+
+/**
+ * Regresión del segundo hallazgo de Codex en el #481: `partir_por_calles` mete en `aperturas` el núcleo de calzada
+ * **y los restos que descarta por angostos** (los que no llegan a 100 m² o a 25 m de ancho), y
+ * `casas_sobre_franjas` mata la casa contra las aperturas completas. Así que una casa puede morir bien por un
+ * resto descartado teniendo casi nada sobre el núcleo. Las dos clases de apertura dejan de ser manzana, así que
+ * esta regla las ve a las dos leyendo el campo.
+ */
+describe('la fracción de la huella que perdió su suelo de manzana', () => {
+  // texeles de 10 px. En la época vieja, una manzana de 10 texeles de ancho; en la nueva, dos calles verticales
+  // (texeles 3 y 5) con una tira entre ellas (el 4) que la partición descarta por angosta: las tres franjas dejan
+  // de ser manzana, y la del medio no es núcleo de calzada.
+  const llena = ['............', '.##########.', '.##########.', '.##########.', '.##########.', '............']
+  const partida = ['............', '.##...####.', '.##...####.', '.##...####.', '.##...####.', '............']
+  const campoDos = campoDe(llena, ['............', '.##...#####.', '.##...#####.', '.##...#####.', '.##...#####.', '............'])
+  const viejo = { campo: campoDos, canal: 0 }
+  const nuevo = { campo: campoDos, canal: 1 }
+  const casa = (x, ancho) => [[x, 12], [x + ancho, 12], [x + ancho, 28], [x, 28]]
+  // los texeles de la manzana vieja, que es la que la casa pierde: toda la fila de '#' de `llena`
+  const suyos = new Set(manzanaDe(campoDos, 0, texelDe(campoDos, [25, 25])))
+
+  it('mide la parte de la huella que era manzana suya y dejó de serlo', () => {
+    // una casa sobre la parte que sobrevive (texeles 1 y 2): no perdió nada
+    expect(fraccionQuePerdioManzana(viejo, nuevo, casa(12, 16), suyos)).toBe(0)
+    // una casa sobre las tres franjas abiertas (texeles 3, 4 y 5): lo perdió todo
+    expect(fraccionQuePerdioManzana(viejo, nuevo, casa(32, 28), suyos)).toBe(1)
+    // y una a caballo entre el texel 2 y el 3: la mitad
+    expect(fraccionQuePerdioManzana(viejo, nuevo, casa(25, 10), suyos)).toBeCloseTo(0.5, 1)
+  })
+
+  it('«perdió» y no «está fuera»: lo que ya asomaba del borde no cuenta', () => {
+    // una casa que ya asomaba del borde oeste de la manzana (el texel 0 nunca fue manzana) y nada cambió debajo
+    expect(fraccionQuePerdioManzana(viejo, viejo, [[5, 12], [15, 12], [15, 28], [5, 28]], suyos)).toBe(0)
+  })
+
+  // El suelo que perdió una manzana VECINA no explica nada acá: las aperturas son de una manzana concreta y
+  // `casas_sobre_franjas` mide contra las de esa. Si la vecina desapareció sin hito, eso es otra falta.
+  it('solo cuenta el suelo de su propia manzana', () => {
+    expect(fraccionQuePerdioManzana(viejo, nuevo, casa(32, 28), new Set())).toBe(0)
+  })
+
+  it('explica la muerte de la casa que pierde un décimo, aunque su texel siga siendo manzana', () => {
+    // la casa va del texel 1 al 4: su centro cae en el 2 o el 3, y pierde más de un décimo
+    const aCaballo = { casa: 3, huella: casa(12, 33) }
+    expect(muertesSinR13({ muertas: [aCaballo], antes: viejo, ahora: nuevo, recintos: [], calzada: [] })).toEqual([])
+  })
+
+  it('no explica la que pierde menos del décimo del generador', () => {
+    // la casa va de x=12 a x=31: 1 px de 19 sobre el texel 3, o sea el 5 %
+    const roza = { casa: 4, huella: casa(12, 19) }
+    const f = fraccionQuePerdioManzana(viejo, nuevo, roza.huella, suyos)
+    expect(f).toBeGreaterThan(0)
+    expect(f).toBeLessThan(ROCE)
+    expect(muertesSinR13({ muertas: [roza], antes: viejo, ahora: nuevo, recintos: [], calzada: [] }))
+      .toEqual([{ casa: 4, motivo: 'su manzana sigue en pie' }])
+  })
+
+  it('una huella fuera del campo no perdió nada: ahí nunca hubo manzana', () => {
+    expect(fraccionQuePerdioManzana(viejo, nuevo, [[500, 500], [510, 500], [510, 510], [500, 510]], suyos)).toBe(0)
   })
 })
 

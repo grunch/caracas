@@ -155,6 +155,43 @@ export function fraccionSobreLaCalzada(ejes, huella) {
 }
 
 /**
+ * La fracción de la huella (0 a 1) que **perdió el suelo de su propia manzana**: las muestras de adentro de la
+ * huella que caían en `suyos` —los texeles de la manzana de la casa en la época vieja— y en `ahora` ya no son
+ * manzana, sobre todas las muestras de adentro (el mismo denominador que usa el generador, el área de la huella).
+ *
+ * Dos precisiones, y las dos salieron de tests que se rompieron al escribir esto:
+ *
+ *  - **perdió**, no «está fuera»: una casa angosta que ya asomaba del borde de su manzana no perdió nada, y medir
+ *    solo el estado de llegada la daría por explicada sola;
+ *  - **de su propia manzana**: las aperturas que abre `partir_por_calles` son de una manzana concreta y
+ *    `casas_sobre_franjas` mide contra las de esa manzana. El suelo que perdió una manzana vecina no explica nada
+ *    acá; si esa vecina desapareció sin hito, eso es otra falta y la guardia la reporta por su cuenta.
+ *
+ * Es el criterio del generador leído del campo que el sitio publica, y cubre más que medir solo el núcleo de
+ * calzada. `tools/geo/calles_manzanas.py::partir_por_calles` mete en `aperturas` dos cosas: lo que el núcleo pisa
+ * **y los restos que la partición descarta por angostos** (los que no llegan a 100 m² o a 25 m de ancho), y
+ * `casas_sobre_franjas` mata la casa con un décimo o más de la huella sobre esas aperturas completas. O sea que
+ * una casa puede morir bien por un resto descartado sin tener casi nada sobre el núcleo: lo encontró Codex en el
+ * [PR #481](https://github.com/grunch/caracas/pull/481) y lo reprodujo con una tira de 20 m entre dos calles.
+ * Las dos clases de apertura dejan de ser manzana, así que el campo las ve a las dos.
+ *
+ * Lo que el campo **no** ve es una franja más angosta que su texel (2 m), y para eso queda la regla del núcleo.
+ */
+export function fraccionQuePerdioManzana(antes, ahora, huella, suyos) {
+  const [x0, y0, x1, y1] = cajaDe(huella)
+  let [dentro, perdido] = [0, 0]
+  for (let y = y0 + PASO_PX / 2; y < y1; y += PASO_PX) {
+    for (let x = x0 + PASO_PX / 2; x < x1; x += PASO_PX) {
+      if (!puntoEnPoligono([x, y], huella)) continue
+      dentro++
+      if (suyos.has(texelDe(antes.campo, [x, y]))
+        && !hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, [x, y]))) perdido++
+    }
+  }
+  return dentro ? perdido / dentro : 0
+}
+
+/**
  * Los ejes de las calles de 1936 que sirve el sitio, o **null** si este release todavía no los trae. Es el filtro
  * de esta guardia, y el filtro es la parte frágil: cuando deja pasar lo que no debe, el test pasa. Por eso
  * distingue tres cosas y no dos:
@@ -201,17 +238,19 @@ export function calzadaServida({ ok, tipo, texto }) {
  *    le hacen sitio, así que la manzana sigue en pie. Los informes de retiro lo cuentan en `casasRetiradasPorHito`.
  * 2. **El suelo bajo la casa dejó de ser manzana**, aunque el resto siga: ahí se retiró una franja. El propio campo
  *    lo corrobora, y eso lo distingue de un hueco: un hueco deja el suelo como manzana y la casa desaparecida.
- * 3. **El núcleo de calzada de una calle de 1936 le pasa encima** (mecanismo del #423, `casasRetiradasPorCalle`),
- *    con el `ROCE` del generador: un décimo o más de la huella a `MEDIO_NUCLEO_PX` o menos de un eje del plano.
- *    Se mide contra el mismo dato y con el mismo umbral que `tools/geo/calles_manzanas.py`, así que la casa que el
- *    generador mató por una calle siempre lo pasa.
+ * 3. **Un décimo o más de la huella perdió su suelo de manzana** (`fraccionQuePerdioManzana`). Es el `ROCE` del
+ *    generador leído del campo, y ve las dos clases de apertura que `partir_por_calles` abre: lo que el núcleo de
+ *    calzada pisa y los restos que descarta por angostos.
+ * 4. **El núcleo de calzada de una calle de 1936 le pasa encima** (mecanismo del #423, `casasRetiradasPorCalle`),
+ *    con el mismo `ROCE`: un décimo o más de la huella a `MEDIO_NUCLEO_PX` o menos de un eje del plano. Hace falta
+ *    además de la regla 3 porque el campo no ve una franja más angosta que su texel (2 m).
  *
- * **Lo que esta tercera regla no distingue** (declarado, no insinuado): el generador solo abre la franja cuando la
- * calle parte la manzana heredada en dos partes de 100 m² y 25 m de ancho, y acá eso no se comprueba. Así que
- * excusa algo más que el generador —una casa con un décimo sobre un núcleo que no partió nada—, pero nunca menos.
+ * **Lo que la regla 4 no distingue** (declarado, no insinuado): el generador solo abre la franja cuando la calle
+ * parte la manzana heredada en dos partes de 100 m² y 25 m de ancho, y acá eso no se comprueba. Así que excusa
+ * algo más que el generador —una casa con un décimo sobre un núcleo que no partió nada—, pero nunca menos.
  *
- * Lo que queda como falta: la casa desapareció, su suelo sigue siendo manzana, ningún hito la cubre y no hay
- * calzada de 1936 encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
+ * Lo que queda como falta: la casa desapareció, su suelo sigue siendo manzana —todo él—, ningún hito la cubre y
+ * no hay calzada de 1936 encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
  */
 export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] }) {
   const zonas = recintos.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
@@ -220,6 +259,7 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] })
   // la manzana se retira entera: no queda en pie ninguno de sus texeles (los campos pueden tener cajas distintas)
   const sigueEnPie = (k) => hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, centroDe(antes.campo, k)))
   const motivos = new Map() // por texel de la manzana de antes: por qué la R13 no explica sus muertes (null: sí)
+  const suyos = new Map()   // por texel: los texeles de su manzana en la época vieja
   const sin = []
   for (const { casa, huella } of muertas) {
     const k = texelDeCasa(antes, huella)
@@ -228,8 +268,10 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] })
       const motivo = !manzana.length ? 'no estaba en una manzana'
         : manzana.some(sigueEnPie) ? 'su manzana sigue en pie'
           : manzana.some(pisaUnHito) ? null : 'ningún hito pisa su manzana'
-      for (const t of manzana) motivos.set(t, motivo)
+      const texeles = new Set(manzana)
+      for (const t of manzana) { motivos.set(t, motivo); suyos.set(t, texeles) }
       motivos.set(k, motivo)
+      if (!suyos.has(k)) suyos.set(k, texeles)
     }
     const motivo = motivos.get(k)
     if (motivo === 'no estaba en una manzana') { sin.push({ casa, motivo }); continue }
@@ -241,8 +283,13 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] })
     // de aquí abajo, la manzana sobrevive. 2: el texel de la casa dejó de ser manzana (se retiró su franja); se mira
     // su texel y no su centro crudo, porque el centro de una casa angosta contra un chaflán cae fuera de la manzana.
     if (!sigueEnPie(k)) continue
-    // 3: el núcleo de calzada de una calle de 1936 le pasa encima. Sin los núcleos no se da por buena ni por mala:
-    // se reporta que no se pudo decidir, que es lo único honesto y lo que no apaga la guardia en silencio.
+    // 3: un décimo o más de la huella perdió su suelo de manzana. Es el `ROCE` del generador leído del campo, y
+    // ve tanto el núcleo de calzada como los restos que la partición descarta por angostos, que también son
+    // aperturas. Va antes que la regla del núcleo porque no necesita ningún dato nuevo.
+    if (fraccionQuePerdioManzana(antes, ahora, huella, suyos.get(k)) >= ROCE) continue
+    // 4: el núcleo de calzada de una calle de 1936 le pasa encima, para la franja más angosta que un texel del
+    // campo. Sin los núcleos no se da por buena ni por mala: se reporta que no se pudo decidir, que es lo único
+    // honesto y lo que no apaga la guardia en silencio.
     if (calzada === null) { sin.push({ casa, motivo: SIN_CALZADA_DE_1936 }); continue }
     if (calzada.length && fraccionSobreLaCalzada(calzada, huella) >= ROCE) continue
     sin.push({ casa, motivo })
