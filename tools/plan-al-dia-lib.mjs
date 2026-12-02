@@ -75,7 +75,7 @@ export function filasDelPlan(markdown) {
       linea: i + 1,
       glifo: GLIFOS.find((g) => celdaDeEstado.includes(g)) ?? null,
       estado: ESTADOS[GLIFOS.find((g) => celdaDeEstado.includes(g))] ?? null,
-      numeros: [...numerosDe(celdaDePr), ...numerosDe(celdaDeEstado)],
+      numeros: [...new Set([...numerosDe(celdaDePr), ...numerosDe(celdaDeEstado), ...explicitos])],
       explicitos,
       celdaDeEstado,
       mencionaPr: MENCIONA_PR.test(celdaDePr) || MENCIONA_PR.test(celdaDeEstado) || explicitos.length > 0,
