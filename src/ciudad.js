@@ -30,7 +30,7 @@ import { simplificarAdentro, rectanguloMinimo, areaConSigno, crearIndice } from 
 import { planDeTecho, elegirFrente, etapasDe, LADO_LIBRE } from './techos.js'
 import { alzarCasa } from './alzado.js'
 import { leerMarcos, planDeAlas, esDePatio } from './alas.js'
-import { desempacarVida, enPieEntre } from './vida.js'
+import { desempacarVida, enPieEntre, tramosDeVida } from './vida.js'
 
 export const SIN_TOPE = 255 // en la parte "vuelos" del pak: el alero de esa casa no tiene tope
 const CERCA_M = 2 // una vecina a más de esto de la huella no queda donde iría el alero (el más largo, 0,8 m)
@@ -291,6 +291,14 @@ export function extruirCasas({ casas, indice, todas }, { numeros = null, quiere 
   // ¿la casa n vive en algún momento del tramo de épocas [desde, hasta)? (sin contar las épocas que un hito le
   // tapa: donde el hito está en pie, la casa no es vecina de nadie)
   const viveEn = (n, desde, hasta) => enPieEntre(casas[n], desde, hasta)
+  // Las épocas en que la casa n aparece o desaparece: su nace y su muere y, si un hito le dejó un hueco, también
+  // los bordes del hueco. Sin ellos, un tramo que cruza el hueco la daría por presente todo el rato y la vecina
+  // se quedaría sin volar el alero justo donde no hay nadie (#466).
+  const bordesDe = (n) => {
+    const casa = casas[n]
+    if (!casa.hueco) return [casa.nace, casa.muere]
+    return tramosDeVida(casa.nace, casa.muere, casa.hueco).flatMap(({ nace, muere }) => [nace, muere])
+  }
   // las casas de la fundación (nacen en la época 0 y mueren) se enciman con lo que viene después: no son vecinas;
   // las demás cuentan en el tramo en que conviven (revisión de #147)
   const cuentaComoVecina = (n) => !(casas[n].nace === 0 && casas[n].muere > 0)
@@ -325,7 +333,7 @@ export function extruirCasas({ casas, indice, todas }, { numeros = null, quiere 
     for (const etapa of casa.etapas) {
       const fin = etapa.muere || Infinity
       const cortes = new Set([etapa.nace])
-      for (const n of vecinas) for (const e of [casas[n].nace, casas[n].muere]) if (e > etapa.nace && e < fin) cortes.add(e)
+      for (const n of vecinas) for (const e of bordesDe(n)) if (e > etapa.nace && e < fin) cortes.add(e)
       // un corte solo cuenta si cambia lo que hay alrededor de la casa (los puntos donde iría un alero): los tramos
       // seguidos con el mismo entorno se juntan y no duplican geometría
       const ordenados = [...cortes].sort((a, b) => a - b)

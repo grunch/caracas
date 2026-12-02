@@ -40,6 +40,17 @@ function casasEnPie(g, e) {
   return anclas.size
 }
 
+/** Los tramos de vida con que va cada casa de la geometría (por su ancla): «nace-muere» del aVida. */
+function tramosPorCasa(g) {
+  const por = new Map()
+  for (let v = 0; v < g.vidas.length / 2; v++) {
+    const ancla = `${g.anclas[v * 2].toFixed(1)},${g.anclas[v * 2 + 1].toFixed(1)}`
+    if (!por.has(ancla)) por.set(ancla, new Set())
+    por.get(ancla).add(`${g.vidas[v * 2]}-${g.vidas[v * 2 + 1]}`)
+  }
+  return new Map([...por].map(([ancla, tramos]) => [ancla, [...tramos].sort()]))
+}
+
 const EPOCAS = [0, 1, 2, 3, 4, 5, 6]
 const CASA = rect(0, 0, 12, 24) // 12 m de frente sobre la calle (z < 0) y 24 de fondo
 /** Las casas en pie época por época, con las zonas de supresión puestas. */
@@ -88,6 +99,24 @@ describe('una casa genérica bajo un hito que muere', () => {
     // Assert
     expect(epocas).toEqual([0, 1, 0, 1, 0, 1, 1])
     expect(sinLineaDeTiempo).toBe(1)
+  })
+
+  test('la vecina se parte en los bordes del hueco: mientras el hito está, no la tiene al lado', () => {
+    // Arrange: dos casas pegadas sobre la misma calle; el hito tapa la de la izquierda en las épocas 3 y 4.
+    // El entorno de la derecha (dónde puede volar su alero) cambia tres veces: con vecina, sin ella y con ella
+    // otra vez, así que su geometría tiene que ir en tres tramos.
+    const izquierda = rect(0, 0, 12, 24)
+    const derecha = rect(12, 0, 24, 24)
+    const ciudad = ciudadDe([{ puntos: izquierda, nace: 1 }, { puntos: derecha, nace: 1 }])
+    const zona = { poligono: aPixeles(izquierda), desde: 3, hasta: 5 }
+
+    // Act
+    const g = extruirTechos({ ...ciudad, vida: suprimirTechos(ciudad, [zona]) }, coords)
+    const tramos = tramosPorCasa(g)
+
+    // Assert
+    expect(tramos.get('6.0,12.0'), 'la de la izquierda, la que el hito tapa').toEqual(['1-3', '5-0'])
+    expect(tramos.get('18.0,12.0'), 'la de la derecha, su vecina').toEqual(['1-3', '3-5', '5-0'])
   })
 
   test('la casa que ya moría antes de que el hito se vaya no vuelve', () => {
