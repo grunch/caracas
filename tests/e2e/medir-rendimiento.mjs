@@ -10,7 +10,7 @@
 // que es lo que hay en el CI, no se mide). --estricto sale con error si algún tope medido no pasa.
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto } from '../../tools/rendimiento/rendimiento-lib.mjs'
+import { mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 const args = process.argv.slice(2)
 const bandera = (n) => args.includes(n)
@@ -41,6 +41,19 @@ const contexto = await navegador.newContext({ viewport: { width: 1280, height: 8
 const pagina = await contexto.newPage()
 pagina.on('pageerror', (e) => console.error('pageerror:', e.message))
 
+// La única espera del guion (#492): hasta que se cumplan todas las `condiciones` ({ nombre: (arg) => valor },
+// evaluadas en la página) o `ESPERA_MS`. Si se agota, dice cuáles no llegaron en vez de un TimeoutError pelado.
+const esperar = async (que, condiciones, arg = null) => {
+  const { leer, todas } = funcionesDeEspera(condiciones)
+  try {
+    await pagina.waitForFunction(todas, arg, { timeout: ESPERA_MS, polling: 50 })
+  } catch (error) {
+    let estado = null, causa = error.message.split('\n')[0]
+    try { estado = await pagina.evaluate(leer, arg) } catch (otro) { causa = `${causa} · ${otro.message.split('\n')[0]}` }
+    throw new Error(mensajeDeEspera({ que, ms: ESPERA_MS, url: pagina.url(), estado, causa }), { cause: error })
+  }
+}
+
 // los pedidos, con los bytes que viajaron de verdad (comprimidos), por el protocolo de DevTools
 const cdp = await contexto.newCDPSession(pagina)
 await cdp.send('Network.enable')
@@ -62,10 +75,10 @@ const t0 = Date.now()
 // pedidos pasarían por él y no se contarían acá
 const extra = (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
 // (`commit`: sin esperar a `load`, para que un hito que llegue antes no quede fechado en `load`)
-await pagina.goto(`${url}?sinintro&sinsw${extra}`, { waitUntil: 'commit' })
+await pagina.goto(`${url}?sinintro&sinsw${extra}`, { waitUntil: 'commit', timeout: ESPERA_MS })
 const hitos = {}
 const hito = async (nombre, condicion) => {
-  await pagina.waitForFunction(condicion, null, { timeout: ESPERA_MS, polling: 50 })
+  await esperar(`el hito «${nombre}» del arranque`, { [nombre]: condicion })
   hitos[nombre] = Date.now() - t0
 }
 // todos a la vez: cada hito anota cuándo llegó él, no cuándo terminó de esperarse al anterior
@@ -89,7 +102,10 @@ const gpu = await pagina.evaluate(() => {
 
 // la época que se mide (--epoca), después de las medidas del arranque: esa ventana sigue sin tocar nada
 await pagina.evaluate(e=>window.lab.lineaDeTiempo.elegir(e),epoca)
-await pagina.waitForFunction(e=>window.lab.ciudad.U.uEpocaA.value===e&&window.lab.ciudad.U.uOlaEpoca.value>=9000,epoca,{timeout:ESPERA_MS})
+await esperar(`la época ${años[epoca-1]}`, {
+  'la época elegida': (e) => window.lab.ciudad.U.uEpocaA.value === e,
+  'la ola de la época terminada': () => window.lab.ciudad.U.uOlaEpoca.value >= 9000,
+}, epoca)
 // la ciudad en pie y en color, que es como se mira
 await pagina.evaluate(() => {
   const { levantar, alternarColor, ciudad } = window.lab
@@ -159,12 +175,20 @@ const detalleCasas=await pagina.evaluate(()=>window.lab.detalleColonial?.cuenta?
 // la segunda visita: la misma página abierta de nuevo, con lo que el service worker guardó (src/sw.js);
 // null si el sitio no registró ninguno (el servidor de desarrollo)
 let segundaVisita = null
-const abrir = async () => {
-  await pagina.goto(`${url}?sinintro${extra}`)
-  await pagina.waitForFunction(() => window.lab?.ready && window.lab.arboles && (window.lab.casasListas ?? true), null, { timeout: ESPERA_MS })
+// Sin GPU, la página anterior (ocupada dibujando con SwiftShader) tarda en soltar: ya con la máquina quieta, la
+// navegación de la segunda visita llega a `commit` a los ~10 s y a `load` enseguida. Con la máquina cargada eso
+// pasaba de los 30 s que Playwright le da por omisión y la medición moría acá (#492). Por eso el tope es el de
+// las demás esperas, y se espera `commit`: lo que hace falta lo esperan las condiciones de abajo, con nombre.
+const abrir = async (que) => {
+  await pagina.goto(`${url}?sinintro${extra}`, { waitUntil: 'commit', timeout: ESPERA_MS })
+  await esperar(que, {
+    'window.lab.ready': () => window.lab?.ready === true,
+    'los árboles': () => Boolean(window.lab?.arboles),
+    'las casas': () => window.lab?.casasListas ?? true,
+  })
   await pagina.waitForTimeout(QUIETO_MS)
 }
-await abrir() // esta visita registra el service worker y le llena la caché
+await abrir('la visita que registra el service worker') // esta visita registra el service worker y le llena la caché
 const conServicio = await pagina.evaluate(async () => (await window.lab.servicio?.catch(() => null)) === 'registrado' && Boolean(await navigator.serviceWorker.ready))
 if (conServicio) {
   // lo que de verdad viaja en la visita siguiente: lo que la página pide a la red (nada, si todo sale del
@@ -177,7 +201,7 @@ if (conServicio) {
   }
   contexto.on('requestfinished', anotar)
   pedidos.clear()
-  await abrir()
+  await abrir('la segunda visita, con el service worker')
   contexto.off('requestfinished', anotar)
   segundaVisita = { pagina: resumirPedidos([...pedidos.values()], url), servicio: resumirPedidos(delServicio, url) }
 }

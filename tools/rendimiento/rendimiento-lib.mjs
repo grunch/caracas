@@ -55,6 +55,45 @@ export function compararConPresupuesto(medicion, presupuesto) {
   })
 }
 
+/**
+ * El mensaje de una espera que se agotó: qué se esperaba, cuánto, en qué página y cuáles de sus condiciones
+ * no llegaron (y cuáles sí). Sin esto la medición moría con un `TimeoutError` pelado y no se sabía si faltaba
+ * la ciudad, los árboles o el service worker (#492). `estado`: { condición: ¿llegó? }, leído en la página;
+ * null si ni eso se pudo leer, y entonces `causa` dice por qué.
+ */
+export function mensajeDeEspera({ que, ms, url, estado, causa = null }) {
+  const lineas = [`No llegó ${que} en ${Math.round(ms / 1000)} s (${url}).`]
+  const condiciones = Object.entries(estado ?? {})
+  if (!condiciones.length) {
+    lineas.push(`Y no se pudo leer el estado de la página${causa ? `: ${causa}` : '.'}`)
+    return lineas.join('\n')
+  }
+  const nombres = (llego) => condiciones.filter(([, v]) => Boolean(v) === llego).map(([n]) => n).join(', ')
+  lineas.push(`Falta: ${nombres(false) || 'nada (llegó justo al agotarse la espera)'}.`)
+  lineas.push(`Ya estaba: ${nombres(true) || 'nada'}.`)
+  if (causa) lineas.push(`Playwright dijo: ${causa}`)
+  return lineas.join('\n')
+}
+
+/**
+ * Las dos funciones que una espera evalúa en la página, a partir de condiciones con nombre
+ * ({ nombre: (arg) => valor }): `leer(arg)` → { nombre: true|false, … } y `todas(arg)` → si se cumplen todas.
+ * Una condición que tira un error (la página todavía a medio armar) cuenta como no cumplida.
+ *
+ * Son funciones de verdad, armadas con su propio texto, y no un texto: Playwright evalúa un texto como
+ * expresión, y la expresión `(arg) => …` vale una función, que es verdadera, así que la espera terminaba al
+ * instante sin evaluar nada. Viajan a otro proceso por su texto: las condiciones no pueden usar variables de
+ * afuera, solo `arg`.
+ */
+export function funcionesDeEspera(condiciones) {
+  const una = ([nombre, f]) => `try { r[${JSON.stringify(nombre)}] = Boolean((${f.toString()})(arg)) } catch { r[${JSON.stringify(nombre)}] = false }`
+  const lectura = `const r = {}; ${Object.entries(condiciones).map(una).join('; ')}`
+  return {
+    leer: new Function('arg', `${lectura}; return r`),
+    todas: new Function('arg', `${lectura}; return Object.values(r).every(Boolean)`),
+  }
+}
+
 /** El informe en texto: una línea por tope, con «pasa», «NO PASA» o «sin medir». */
 export function informeDelPresupuesto(filas) {
   const estado = (f) => (f.pasa === null ? 'sin medir' : f.pasa ? 'pasa' : 'NO PASA')

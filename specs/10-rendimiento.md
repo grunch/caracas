@@ -31,6 +31,15 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 
 - `--gpu` usa la GPU del equipo. Sin él corre con SwiftShader (lo que hay en el CI): ahí el tiempo por cuadro no
   se mide, porque no dice nada de un equipo real.
+- **Sin GPU se mide todo lo demás**: los bytes al abrir y en la segunda visita, las llamadas de dibujo y los
+  triángulos (los cuenta three.js, no dependen de la GPU), la memoria de JS y los hitos del arranque. Los hitos y las tareas
+  largas sí salen más lentos con SwiftShader, porque el hilo principal también dibuja: sirven para comparar
+  `main` y la rama en la misma máquina, no contra los topes de un equipo con GPU. La corrida completa sin GPU
+  tarda unos 2 minutos con la máquina quieta.
+- Cada espera del guion tiene el mismo tope (5 minutos) y, si se agota, dice qué condición no llegó y cuáles sí
+  (`mensajeDeEspera`), en vez de un `TimeoutError` pelado (#492). Sin GPU, la página anterior tarda en soltar
+  cuando se vuelve a abrir el sitio (~10 s con la máquina quieta): con el tope por omisión de Playwright (30 s),
+  la segunda visita se agotaba en cuanto la máquina estaba cargada.
 - `--liviano` fuerza el modo liviano (`src/calidad.js`).
 - `--estricto` sale con error si un tope medido no pasa.
 - La parte pura (resumir y comparar) está en `tools/rendimiento/rendimiento-lib.mjs`, con tests.
