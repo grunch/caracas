@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { crearCoords } from '../../src/coords.js'
-import { HITOS, construirHitos, validarHitos, zonasDeSupresion } from '../../src/hitos.js'
+import { HITOS, construirHitos, validarHitos, zonasDeSupresion, suprimirTechos } from '../../src/hitos.js'
+import { desempacarVida, empacarVida } from '../../src/vida.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { mataderoSanMartin } from '../../src/hitos/datos/industria.js'
 import { parteDe } from '../../src/hitos/partes.js'
@@ -176,4 +177,22 @@ describe('marcas y fichas de la industria', () => {
       expect(MARCAS.filter(m => ids.includes(m.id) && vive(m))).toEqual([])
     }
   })
+})
+
+describe('las casas que sobreviven a la industria vuelven después (#466)', () => {
+  /** Una casa genérica cuadrada de `lado` px centrada en el origen del hito, que vive desde `nace` sin morir. */
+  const casaEn = (h, nace, lado = 20) => {
+    const [x, y] = [h.x - lado / 2, h.y - lado / 2]
+    const anillo = [[x, y], [x + lado, y], [x + lado, y + lado], [x, y + lado]]
+    return { vertices: new Float32Array(anillo.flat()), techos: new Uint32Array([0, 4, 1, 0]), vida: new Uint32Array([empacarVida({ nace })]) }
+  }
+
+  test.each(['matadero-san-martin', 'matadero-empedrado', 'cerveceria-nacional'])(
+    '%s: la casa que nace antes y sigue en 1936 se tapa solo mientras el hito está en pie', (id) => {
+      const h = HITOS.find(x => x.id === id)
+      const [vida] = suprimirTechos(casaEn(h, 2), zonasDeSupresion([h]))
+      const { nace, muere, hueco } = desempacarVida(vida)
+      expect([nace, muere]).toEqual([2, 0])
+      for (let e = 2; e < 7; e++) expect(Boolean(hueco & (1 << e)), `época ${e}`).toBe(e >= h.nace && e < h.muere)
+    })
 })

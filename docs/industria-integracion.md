@@ -95,3 +95,11 @@ anillo de Mestre, superponiendo el polígono al plano. Todas las coordenadas van
   la tira pierde lo que el recinto le pisa (`tools/solar-hitos.mjs`, al regenerar).
 - Las casas genéricas bajo los recintos se apagan en el visor desde ya (`suprime`); con `solarCompleto` en San Martín,
   cualquier casa que comparta área con el recinto.
+
+## Las casas que sobreviven a los hitos
+
+Los tres hitos mueren (San Martín en 1916, los otros dos dejan de modelarse en 1936), y las casas genéricas que
+tapan pueden seguir en pie después. Sin la vida con hueco del #486, una casa de 1911 tapada por la cervecería
+desaparecía también en 1936 y 1946 (medido en las capturas: un frente entero de la manzana de la avenida Este se
+vaciaba en 1936). Por eso esta rama va **apilada sobre el #486**: la casa se tapa solo en las épocas del hito y
+vuelve después (`tests/unit/industria.test.js`, «las casas que sobreviven a la industria vuelven después»).
