@@ -660,6 +660,15 @@ export const FICHAS = Object.freeze({
   'fc-central': {
     textos: [[3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad.']],
   },
+  'corazon-de-jesus': {
+    textos: [
+      [3, 'El plano de Mestre de 1889 ya dibuja aquí el templo XIV, «Corazon de Jesus», en el ángulo noreste de la esquina del mismo nombre. La guía CCS fecha la capilla en 1892, tres años después: lo que ves es la envolvente del solar, todavía sin fachada, porque ninguna fuente dice hasta dónde habían llegado las obras.'],
+      [4, 'La capilla que el padre Gregorio Rodríguez Obregón inauguró en 1892, conocida como «capilla del Catire». En 1903 pasó a los dominicos, que empezaron a reedificarla «de sencillo estilo neogótico». El plano de Razetti de 1911 la marca en rojo con el número 13.'],
+      [5, 'Los dominicos decidieron ampliarla en 1916 para hacerla basílica: conservaron la vieja fachada sobre la avenida Universidad y levantaron la nave derecha en 1918, la central en 1922 y la izquierda, consagrada a la Virgen del Rosario, en 1923. Las pilastras verticales le dan carácter a una pieza unitaria, sin los contrafuertes ni los arbotantes de las catedrales góticas europeas, y un rosetón central ilumina el altar mayor al atardecer.'],
+    ],
+    hoy: 'Sigue en pie y regentada por los dominicos, con la fachada que se reconstruyó en 1963 después de que en 1956 se demolieran ocho metros de la principal para abrir la avenida Fuerzas Armadas.',
+    dudas: 'Las plantas salen de leer a ojo el recuadro rojo de Razetti (1911) y el contorno del plano de 1936: no son mensura, y el recuadro de Razetti puede incluir los anexos. Ninguna altura está publicada; las del mapa son proporción del ancho leído. Las tres naves van dentro de una sola envolvente. Del alzado de la capilla de 1892 no se conoce ninguna imagen fechada, y la fachada de hoy es posterior al corte de 1956, así que no se copia. Las fuentes discrepan en el nombre del ingeniero («Guillermo Muñoz Tébar» en la guía CCS, «Luís Muñoz Tébar» en IAM Venezuela, que no se pudo abrir desde esta máquina) y en el año de la fachada nueva (1962 o 1963).',
+  },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...FICHAS_PUENTES_CRUCES,

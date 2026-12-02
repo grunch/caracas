@@ -1,0 +1,46 @@
+{
+  "alcance": "La iglesia del Sagrado Corazón de Jesús, en el ángulo noreste de la esquina Corazón de Jesús (issue 337): la capilla de 1892 y el templo de tres naves de 1918-1923",
+  "fuente": "Mosaico del plano DCN de 1936 del repositorio (fuentes/derivados/1936/mosaico.tif), contrastado con el plano de Razetti de 1911 y el de Mestre de 1889 calzados al mismo sistema (fuentes/derivados/1911/calzado.tif y fuentes/derivados/1889/calzado.tif)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel, sin desplazamiento (18.600 × 14.800 px)",
+  "metodo": "recortes de la ventana ampliados 8 a 12 aumentos, con rejilla de 10 px, y un segundo pase que deja solo la tinta negra (el rótulo rojo «Corazón de Jesús» cruza el dibujo). Lectura a ojo sobre trazos de 1 a 2 px. No es mensura catastral.",
+  "corazon-de-jesus": {
+    "esquina_de_referencia": {
+      "nombre": "Corazón de Jesús",
+      "px": [10038.0, 7459.0],
+      "fuente": "tools/geo/esquinas/1936-esquinas.json, verificada; el plano anota la cota 89?.032"
+    },
+    "contorno_1936_px": {
+      "muro_oeste": { "noroeste": [10064, 7414], "suroeste": [10058, 7457], "largo_m": 21.7 },
+      "extremo_este_px": 10170,
+      "largo_m": 53,
+      "ancho_m": 21.5,
+      "nota": "el contorno real es escalonado (dos entrantes en el costado este y uno al noreste); el modelo usa el rectángulo medio alineado con el eje del damero"
+    },
+    "recuadro_1911_px": {
+      "rotulo": "(13) CORAZON DE JESUS",
+      "caja": [[10068, 7419], [10155, 7458]],
+      "largo_m": 43.5,
+      "ancho_m": 19.5,
+      "nota": "bloque rojo macizo (la convención de Razetti para los edificios de la leyenda); no distingue la nave de los anexos. Calce del plano de 1911: RMS 6,71 m dejando uno fuera (fuentes/derivados/1911/calzado.json)"
+    },
+    "recuadro_1889_px": {
+      "rotulo": "XIV",
+      "caja": [[10069, 7408], [10163, 7466]],
+      "nota": "rectángulo con el símbolo de iglesia (cruz) de Mestre, esquemático; calce del plano de 1889: RMS 7,64 m dejando uno fuera (fuentes/derivados/1889/calzado.json)"
+    },
+    "huella_osm": {
+      "via": "https://www.openstreetmap.org/way/389714711",
+      "px": [[10089.1, 7456.1], [10199.2, 7477.1], [10205.5, 7444.2], [10095.5, 7423.3], [10092.3, 7439.6]],
+      "fuente": "© colaboradores de OpenStreetMap, ODbL 1.0 (https://www.openstreetmap.org/copyright); transformada con tools/geo/geo1936.py (RMS 5,09 m)",
+      "nota": "el trazo de OSM da 56 × 17 m y su extremo oeste cae unos 13 m al este del muro oeste de 1936: coincide con los «ocho metros de la fachada principal» que la guía CCS da por demolidos en 1956 para la avenida Fuerzas Armadas, más el error del trazo. Confirma que la fachada es la del extremo oeste; no se usa como planta de ninguna época del mapa."
+    },
+    "modelo": {
+      "origen_del_hito_px": [10061, 7435.5],
+      "eje": [0.9861, 0.1659],
+      "capilla_m": { "largo": 43, "ancho": 19.5 },
+      "templo_m": { "largo": 53, "ancho": 21.5 },
+      "reserva_m": { "largo": 55, "ancho": 23.5 },
+      "nota": "el origen es el pie de la fachada oeste, en el medio del muro leído en 1936; el eje es el del damero del centro (EJE_DAMERO), que es el de las dos calles de la esquina"
+    }
+  }
+}
