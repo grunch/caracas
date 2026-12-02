@@ -162,6 +162,42 @@ El test de regresión de un fix tiene que **fallar sin el arreglo y pasar con é
 - Compruébalo antes de abrir el PR: con solo el commit `test:` sobre `main`, el test nuevo falla; con el PR entero,
   pasa. Pega en **Tests automáticos** el nombre del test y lo que dice al fallar en `main`.
 
+### Las guardias que validan datos publicados
+
+Los E2E del CI corren sobre la **muestra del release `datos-*` más nuevo** (`npm run datos:bajar -- --muestra`),
+nunca sobre los datos que produciría el código del PR: regenerarlos pide los escaneos originales, que no están en
+el repo (2,4 GB), y el pipeline tarda mucho más que el tope de los jobs. De ahí una consecuencia que conviene
+tener clara antes de confiar en un CI verde:
+
+> **Un PR que cambia cómo se generan los datos no puede ser frenado por la guardia que vigila esos datos.** La
+> guardia valida la salida del código anterior, que es justo el que el PR está cambiando. Y el PR que introduce
+> una salida nueva tampoco puede exigirla, porque el release todavía no la tiene.
+
+Cada una de esas guardias se apaga sola con `test.skip` cuando el dato que necesita no está, y **un `test.skip` de
+Playwright es verde**: el silencio no se distingue de la prueba. Pasó de verdad (#442): los tres mecanismos que
+matan casas se fusionaron con el release anterior a ellos, ninguno pudo ser frenado por su propia guardia y el
+problema apareció todo junto al publicar.
+
+- **Cuáles son**: las imprime `node tools/guardias-de-datos.mjs`, agrupadas por familia; el inventario vive en
+  `tools/guardias-de-datos-lib.mjs`. `release` son las que el release viejo apaga (las del #442); `faltan-datos`,
+  las que se apagan cuando el dato no está servido o la muestra de 1 km² no llega hasta ahí.
+- **El inventario no se queda viejo**: `tests/unit/guardias-de-datos.test.js` compara, en los dos sentidos, cada
+  `test.skip` de `tests/e2e` con el inventario. Si agregas uno, declararlo ahí es parte del PR; si reescribes el
+  mensaje de uno, el test lo señala. Una guardia que una reescritura puede apagar en silencio es peor que ninguna.
+- **Qué hacer entonces**, si tu PR toca un paso del pipeline (las rutas de `tools/datos-pasos.mjs`; lo avisa
+  `npm run datos:al-dia`, que corre en el CI de cada PR y lista las guardias que quedan ciegas):
+  1. **Demuéstralo con entradas sintéticas**, que sí corren con el código del PR: un test en `tools/geo/tests/`
+     (pytest, imágenes sintéticas) o en `tests/unit/` para la lógica en Node. Es el único lugar del CI donde un
+     cambio del pipeline se prueba sin esperar al release.
+  2. **Dilo en el PR**, en **Qué más podría romperse**: que hay que regenerar y publicar, y qué guardia no pudo
+     comprobar tu cambio.
+  3. **Después de publicar** (`npm run datos:publicar`, que lo recuerda al terminar), correr otra vez los E2E con
+     el release nuevo: `gh workflow run ci.yml --ref main`. Ahí las guardias de la familia `release` corren por
+     primera vez de verdad. Si alguna falla, el arreglo va en un PR aparte.
+
+Lo que esto **no** arregla: que el CI del PR mida la salida del código del PR. Eso pide una muestra de entradas
+versionada sobre la que el pipeline corra en segundos (la salida 1 del #473), que no existe todavía.
+
 ### Fuentes
 
 Todo dato histórico nuevo o corregido (una fecha, un nombre, la forma de un edificio, un color, una foto) lleva su

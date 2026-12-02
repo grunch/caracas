@@ -71,4 +71,20 @@ describe('avisoDeDatos', () => {
   test('un solo archivo va en singular', () => {
     expect(avisoDeDatos({ etiqueta: 'datos-x', cambios: ['src/ciudad.js'] }).texto).toContain('1 archivo que')
   })
+
+  // #473: el aviso decía que producción mostraría los datos de antes, pero no que las guardias que validan esos
+  // datos tampoco prueban nada en este PR. Un CI verde se leía como «el cambio del pipeline está comprobado».
+  test('nombra las guardias que quedan ciegas y dice que se apagan solas', () => {
+    const guardias = [{ archivo: 'tests/e2e/manzanas-1843.spec.js', motivos: ['El release aún no incluye X'], familias: ['release'] }]
+    const aviso = avisoDeDatos({ etiqueta: 'datos-x', cambios: ['tools/geo/vectorizar.py'], guardias })
+    expect(aviso.guardias).toEqual(guardias)
+    expect(aviso.texto).toContain('1 guardia')
+    expect(aviso.texto).toMatch(/se apagan solas/)
+  })
+
+  test('sin guardias ciegas que avisar, el aviso queda como estaba', () => {
+    const aviso = avisoDeDatos({ etiqueta: 'datos-x', cambios: ['src/ciudad.js'] })
+    expect(aviso.guardias).toEqual([])
+    expect(aviso.texto).not.toMatch(/se apagan solas/)
+  })
 })

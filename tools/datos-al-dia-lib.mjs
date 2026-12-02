@@ -22,14 +22,27 @@ export function cambiosQueTocanDatos(cambiados, generan) {
   return cambiados.filter((r) => fijas.has(r) || LEIDOS_AL_ARRANCAR.some((x) => x.test(r)))
 }
 
-/** El aviso para el CI, o null si los datos siguen al día. */
-export function avisoDeDatos({ etiqueta, cambios }) {
+/**
+ * El aviso para el CI, o null si los datos siguen al día. `guardias` son las que validan datos publicados
+ * (`tools/guardias-de-datos-lib.mjs`, `guardiasQueNoPrueban`): con los datos viejos no prueban nada de este
+ * cambio, y como se apagan solas cuando el dato no está, su verde no se distingue del silencio (#473).
+ */
+export function avisoDeDatos({ etiqueta, cambios, guardias = [] }) {
   if (!cambios.length) return null
   const cuantos = cambios.length === 1 ? '1 archivo que genera' : `${cambios.length} archivos que generan`
+  const cuantasGuardias = guardias.length === 1 ? '1 guardia' : `${guardias.length} guardias`
+  const aviso = guardias.length
+    ? ` Las guardias de los E2E que validan datos publicados (${cuantasGuardias}) están midiendo esa salida ` +
+      'vieja, no la que produciría este código: se apagan solas (test.skip, que en Playwright es verde) cuando ' +
+      'el dato no está, así que su verde no demuestra un cambio del pipeline. Lo que sí lo demuestra: un test ' +
+      'con entradas sintéticas en tests/unit o tools/geo/tests, y volver a correr los E2E con el release ya ' +
+      'publicado (gh workflow run ci.yml --ref main).'
+    : ''
   return {
     titulo: 'Los datos publicados quedaron viejos',
     texto: `Desde el release ${etiqueta} cambiaron ${cuantos} los datos del sitio: producción los va a mostrar como ` +
-      'estaban hasta que se regeneren y se publiquen (npm run datos && npm run datos:publicar).',
+      'estaban hasta que se regeneren y se publiquen (npm run datos && npm run datos:publicar).' + aviso,
     archivos: [...cambios].sort(),
+    guardias,
   }
 }
