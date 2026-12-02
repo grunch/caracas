@@ -98,5 +98,8 @@ export function enPieEntre({ nace, muere, hueco = 0 }, desde, hasta) {
   for (let e = Math.max(nace, desde); e < Math.min(fin, hasta, EPOCAS_DE_VIDA); e++) {
     if (!((hueco >> e) & 1)) return true
   }
-  return false
+  // Más allá de la última época el hueco ya no tapa nada: la que no muere sigue en pie, como dice enPieEn con
+  // la línea de tiempo apagada. Sin esto, un tramo [7, Infinity) (que extruirCasas arma si una vecina muere en
+  // la época 7, que no existe) daba por ausente a la que tiene hueco y por presente a la que no.
+  return fin === Infinity && hasta > EPOCAS_DE_VIDA
 }

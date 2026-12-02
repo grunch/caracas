@@ -141,4 +141,18 @@ describe('enPieEntre', () => {
     expect(enPieEntre(casa, 2, 6)).toBe(true)
     expect(enPieEntre(casa, 0, 2)).toBe(true)
   })
+
+  test('más allá de la última época, la que no muere sigue en pie, con hueco y sin él', () => {
+    // `extruirCasas` puede armar un tramo [7, Infinity) si una vecina muere en la época 7, que no existe. Ahí
+    // la que no muere está en pie: ninguna época del hueco llega tan lejos, y es lo que dice enPieEn con la
+    // línea de tiempo apagada. Antes la del hueco contestaba que no y la de al lado que sí.
+    const abierta = { nace: 1, muere: 0 }
+    const conHueco = { ...abierta, hueco: mascaraDeEpocas(3, 5) }
+    for (const vida of [abierta, conHueco]) {
+      expect(enPieEntre(vida, EPOCAS_DE_VIDA, Infinity), `vida ${JSON.stringify(vida)}`).toBe(true)
+      expect(enPieEn(empacarVida(vida), SIN_LINEA_DE_TIEMPO)).toBe(true)
+    }
+    // y la que sí muere no vuelve por ahí
+    expect(enPieEntre({ nace: 1, muere: 4, hueco: mascaraDeEpocas(2, 3) }, EPOCAS_DE_VIDA, Infinity)).toBe(false)
+  })
 })
