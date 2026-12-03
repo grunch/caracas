@@ -43,7 +43,7 @@ export const mataderoSanMartin = Object.freeze({
     'Los dos planos no coinciden: el centro de la mancha roja de Razetti cae en (10.319 · 8.243), unos 18 m al oeste del recinto leído en Mestre. Se tomó el de Mestre (1:5.000) para las dos épocas; el de Razetti es 1:10.000.',
     'Crujías de 13–14 m de ancho: el grosor que dibuja Mestre. Razetti las pinta de 23–27 m, pero colorea los edificios públicos en masa.',
     'Alturas, cubiertas, vanos y materiales son interpretativos. Ningún plano dibuja chimeneas: no se modela ninguna.',
-    'El patio queda abierto y transitable; solo las crujías son colisión.',
+    'Solo las crujías son colisión; el patio no. En 1889 a pie se entra por el norte, a los lados del cuerpo suelto. En 1911 el anillo cerrado que dibuja Razetti lo encierra y a pie no se llega: ningún plano dibuja portones ni pasajes, y no se inventan.',
     'Fecha de construcción sin verificar. Fundación Arquitectura y Ciudad solo documenta una refacción por decreto del 25 de junio de 1893 y la demolición de 1916.',
     'La crónica de la Cámara de Caracas sitúa el Nuevo Circo «al norte del antiguo Matadero»; los dos planos y Fundación Arquitectura y Ciudad (el matadero de San Martín, «demolido para la construcción del Nuevo Circo de Caracas») lo ponen en el mismo solar. Se siguió a los planos.',
   ],
