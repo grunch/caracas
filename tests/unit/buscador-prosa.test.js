@@ -102,9 +102,11 @@ describe('responder', () => {
     const en1772 = responde('De Santa Teresa a Cipreses', ctx(1)).texto
     expect(en1772).toBe('La cuadra al sur del Oratorio de San Felipe Neri. Va hacia el sur, unos 135 m. En 1772 ya estaba edificada.')
     expect(en1772).not.toContain('basílica de Santa Teresa')
-    expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra al sureste de la basílica de Santa Teresa\./)
-    // el Teatro Nacional (#256), más cerca de esa cuadra, solo es la referencia desde que existe (1911)
-    expect(responde('De Santa Teresa a Cipreses', ctx(4)).texto).toMatch(/^La cuadra al noreste del Teatro Nacional\./)
+    // en 1889 la referencia es la Plaza Washington (#390), que la cuadra bordea, y no el teatro, que no existe
+    expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).toMatch(/^La cuadra que pasa junto a Plaza Washington\./)
+    expect(responde('De Santa Teresa a Cipreses', ctx(3)).texto).not.toMatch(/Teatro Nacional/)
+    // en 1911 la plaza (#390) sigue siendo la referencia más cercana, ya con el Teatro Nacional (#256) en pie
+    expect(responde('De Santa Teresa a Cipreses', ctx(4)).texto).toMatch(/^La cuadra que pasa junto a Plaza Washington\./)
     expect(responde('De Padre Sierra a La Bolsa', ctx(1)).texto).toMatch(/^La cuadra (que pasa junto al|al \w+ del) Capitolio\./)
   })
 

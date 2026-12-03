@@ -33,7 +33,7 @@ export const CALCE_SUR7 = Object.freeze({
   pedestalesNorte1911: PEDESTALES_NORTE_1911,
   /** El símbolo a escala del Constitución en el plano de Mestre (1889): da su largo (60,7 m), no su lugar. */
   cabezasMestre1889: Object.freeze([Object.freeze([9720.5, 9338.5]), Object.freeze([9699, 9458])]),
-  errorM: 7, // RMS del calce de Razetti (6,71 m) y lectura a ojo (±1 m)
+  errorM: 7, // RMS del calce de Razetti (6,89 m) y lectura a ojo (±1 m)
 })
 
 const marco = marcoDeCabezas(CALCE_SUR7.cabezas)

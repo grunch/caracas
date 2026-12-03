@@ -1,4 +1,5 @@
-// Capturas comparables de las plazas del Panteón, La Pastora y La Candelaria (#386, #387, #388; no es un test):
+// Capturas comparables de las plazas del Panteón, La Pastora y La Candelaria (#386, #387, #388) y de Capuchinos,
+// Washington y Falcón (#389, #390, #391; no es un test):
 //   node tests/e2e/capturas-plazas-historicas.mjs [url] [carpeta] [prefijo]
 // La ciudad levantada, con «Nombres» prendido y la misma cámara en las seis épocas, sobre cada plaza.
 // PLAZAS_EPOCA=1911 saca solo esa época; PLAZAS_LUGAR=panteon, solo esa plaza; PLAZAS_GPU=1 usa la GPU del equipo.
@@ -14,6 +15,10 @@ const LUGARES = {
   panteon: { x: 236, z: -712, dist: 260, yaw: 0.2, pitch: 0.75 },
   pastora: { x: -429, z: -938, dist: 200, yaw: 0.2, pitch: 0.75 },
   candelaria: { x: 1064, z: 92, dist: 240, yaw: -0.5, pitch: 0.75 },
+  // #389–#391 (src/hitos/datos/plazas-centro.js): PLAZAS_LUGAR=capuchinos,washington,falcon
+  capuchinos: { x: -1028, z: 716, dist: 200, yaw: 0.2, pitch: 0.75 },
+  washington: { x: -80, z: 521, dist: 200, yaw: 0.2, pitch: 0.75 },
+  falcon: { x: 99, z: -466, dist: 200, yaw: 0.2, pitch: 0.75 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloLugar] = [lista(process.env.PLAZAS_EPOCA), lista(process.env.PLAZAS_LUGAR)]

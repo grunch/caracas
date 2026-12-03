@@ -92,7 +92,8 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(de(id).grupo).toBe('1936')
       expect(de(id).ubicacion.estado).toBe('ubicada')
     }
-    for (const id of ['campo-santo', 'matanza', 'campo-de-marte', 'plaza-washington']) expect(ids.has(id), id).toBe(false)
+    // la marca «plaza-washington» (1889–1911) la agregó después el #390, con su hito de suelo; el atlas no agrega ninguna
+    for (const id of ['campo-santo', 'matanza', 'campo-de-marte']) expect(ids.has(id), id).toBe(false)
   })
 
   it('las correcciones listas para código son propuestas con fuente, no cambios hechos; las dos letras ubicadas acá son o y t', () => {
