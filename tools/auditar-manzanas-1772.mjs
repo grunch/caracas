@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto'
 import {decodificarPak} from '../src/pak.js'
 import {suprimirTechos,zonasDeSupresion} from '../src/hitos/suprimir.js'
 import {hitosConPlanta} from '../src/hitos/plantas.js'
+import {enPieEn} from '../src/vida.js'
 const [antes,despues,salida,anioPermitido='1772']=process.argv.slice(2)
 if(!['1772','1843','1889'].includes(anioPermitido))throw new Error('Época permitida: 1772, 1843 o 1889')
 if(!antes||!despues||!salida)throw new Error('Uso: node tools/auditar-manzanas-1772.mjs carpeta-datos-antes carpeta-datos-despues informe.json [1772|1843|1889]')
@@ -15,7 +16,8 @@ const leer=dir=>{const b=gunzipSync(readFileSync(dir+'/ciudad.pak')),p=decodific
 const hash=a=>createHash('sha256').update(a.sort().join('\n')).digest('hex')
 const registrosCasas=(p,e,suprimir=true)=>{
  const vida=suprimir?suprimirTechos(p,zonasDeSupresion(hitosConPlanta())):(p.vida??new Uint32Array(p.techos.length/4)),marcos=new Map();for(let i=0;i<p.marcos.length;i+=11)marcos.set(p.marcos[i],Array.from(p.marcos.slice(i,i+11)))
- const r=[];for(let i=0;i<p.techos.length/4;i++){const v=vida[i];if(v%8>e||(v>>3)>0&&e>=(v>>3))continue
+ // enPieEn, no nace/muere a mano: la vida que dejan los hitos puede traer un hueco de épocas (src/vida.js)
+ const r=[];for(let i=0;i<p.techos.length/4;i++){const v=vida[i];if(!enPieEn(v,e))continue
   const t=Array.from(p.techos.slice(i*4,i*4+4)),m=marcos.get(i),h=Array.from(p.vertices.slice(t[0]*2,(t[0]+t[1])*2));
   r.push(JSON.stringify([h,t[3],p.historia[i*6+e],p.vuelos[i],p.paletas?.[i]??0,m?.slice(1,9),m?Array.from(p.alas.slice(m[9]*5,(m[9]+m[10])*5)):[]]))
  }return r

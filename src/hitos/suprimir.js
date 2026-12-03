@@ -1,15 +1,17 @@
 /**
  * Donde hay un hito modelado a mano, la casa genérica que el vectorizador levantó en ese lugar sobra. Acá
  * se decide cuáles: las que pisan la zona de supresión de un hito (polígonos en píxeles del plano). No se
- * borran: se les cambia la vida (src/epocas.js) para que no nazcan mientras el hito esté en pie.
+ * borran: se les cambia la vida (src/vida.js) para que no nazcan mientras el hito esté en pie. Un hito que
+ * muere solo se queda las épocas en que está en pie: la casa que lo sobrevive vuelve después (el hueco de
+ * src/vida.js, #466).
  */
 import { ALA, CAMPOS_MARCO, CAMPOS_ALA, esDePatio } from '../alas.js'
 import { ShapeUtils, Vector2 } from 'three'
 import { recortarConvexo, areaConSigno } from '../poligono.js'
 import {poligonosConVida} from './datos/fases-geometricas.js'
+import { ETAPAS_POR_VIDA, EPOCAS_DE_VIDA, desempacarVida, epocasEnPie, mascaraDeEpocas, vidaDeEpocas } from '../vida.js'
 
-const ETAPAS_POR_VIDA = 8 // vida = nace + 8 · muere (ver src/ciudad.js)
-// Un intervalo vacío: nace y muere en la época 7, que no existe (hay 6: 0–5). No alcanza con "nace en 7":
+// Un intervalo vacío: nace y muere en la época 7, que no existe (hay 7: 0–6). No alcanza con "nace en 7":
 // sin línea de tiempo el visor pone la época en 99 (SIN_LINEA_DE_TIEMPO) y esa casa aparecería.
 export const NUNCA = 7 + ETAPAS_POR_VIDA * 7
 
@@ -130,7 +132,7 @@ export function pisaLaZonaCompleta(anillo, zona, geometriaZona = null) {
 
 /** Las zonas de supresión de una lista de hitos: [{ poligono, desde, hasta }] (hasta = 0: para siempre). */
 export function zonasDeSupresion(hitos) {
-  return hitos.flatMap((h) => poligonosConVida(h,'suprime').map(({poligono,desde,hasta}) => ({ poligono, desde, hasta, ...(h.solarCompleto ? {solarCompleto:true} : {}), ...(h.poligonoConcavo ? {poligonoConcavo:true} : {}), ...(h.conservaLoQueLoSobrevive ? {conservaLoQueLoSobrevive:true} : {}) })))
+  return hitos.flatMap((h) => poligonosConVida(h,'suprime').map(({poligono,desde,hasta}) => ({ poligono, desde, hasta, ...(h.solarCompleto ? {solarCompleto:true} : {}), ...(h.poligonoConcavo ? {poligonoConcavo:true} : {}) })))
 }
 
 /**
@@ -160,15 +162,8 @@ export function suprimirTechos({ vertices, techos, vida = null, marcos = null, a
     const anillo = Array.from({ length: cuantos }, (_, k) => [vertices[(inicio + k) * 2], vertices[(inicio + k) * 2 + 1]])
     const caja = cajaDe(anillo)
     let construidas = null
-    zonas.forEach(({ poligono, desde, hasta, solarCompleto, poligonoConcavo, conservaLoQueLoSobrevive }, z) => {
+    zonas.forEach(({ poligono, desde, hasta, solarCompleto, poligonoConcavo }, z) => {
       if (!cajasSePisan(caja, cajas[z])) return
-      // Un hito efímero no puede esconder una casa que lo sobrevive: la vida de un techo es UN solo tramo
-      // [nace, muere), así que al quitarle las épocas del hito se queda con el tramo de antes y no vuelve
-      // nunca (vidaSinHito). Con esta bandera, el hito deja en pie lo que seguiría vivo después de él.
-      if (conservaLoQueLoSobrevive && hasta) {
-        const [nace, muere] = [salida[t] % ETAPAS_POR_VIDA, Math.floor(salida[t] / ETAPAS_POR_VIDA)]
-        if (nace < desde && (!muere || muere > hasta)) return
-      }
       const pisa = poligonoConcavo ? pisaLaZonaCompleta(anillo, poligono, geometriasConcavas[z]) : solarCompleto ? compartenArea(anillo, poligono) : pisaLaZona(anillo, poligono)
       if (!pisa) return
       const marco = porTecho.get(t)
@@ -215,15 +210,17 @@ function huellasConstruidas(anillo, marco, alas) {
 }
 
 /**
- * La vida de una casa [nace, muere) menos las épocas [desde, hasta) de un hito (0 = sin fin). Si le queda
- * un rato antes del hito, vive ese (la casa que el hito reemplazó); si no, el de después; si no, nunca.
+ * La vida de una casa menos las épocas [desde, hasta) de un hito (hasta = 0: el hito no muere). Se le quitan
+ * **solo esas**: si le queda un rato antes del hito, vive ese (la casa que el hito reemplazó); si le queda uno
+ * después, también vive ese, y las épocas del medio quedan como hueco (la casa que sobrevive al hito, #466);
+ * si no le queda ninguna, nunca.
+ *
+ * Lo mismo vale para un árbol (src/hitos/suprimir-arboles.js), con la reserva del hito en vez de su zona.
  */
 export function vidaSinHito(vida, desde, hasta) {
-  const [nace, muere] = [vida % ETAPAS_POR_VIDA, Math.floor(vida / ETAPAS_POR_VIDA)]
-  const fin = muere > 0 ? muere : Infinity
-  if (nace < desde) return nace + ETAPAS_POR_VIDA * Math.min(fin, desde)
-  const despues = hasta > 0 ? Math.max(nace, hasta) : Infinity
-  return despues < fin ? despues + ETAPAS_POR_VIDA * muere : NUNCA
+  const { muere } = desempacarVida(vida)
+  const tapadas = mascaraDeEpocas(desde, hasta > 0 ? hasta : EPOCAS_DE_VIDA)
+  return vidaDeEpocas(epocasEnPie(vida) & ~tapadas, muere === 0, NUNCA)
 }
 
 function cajaDe(poligono) {
