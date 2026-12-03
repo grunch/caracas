@@ -132,10 +132,13 @@ describe('construirHitos', () => {
     // la Capilla de Pagüita y la Escuela de Música), que mide 664.811 y 1.144.399 y deja 189 y 601 de margen,
     // la rama mide 665.585 y 1.145.173: los dos topes se pasan por los pelos y suben a 668.000 y 1.148.000
     // (lo medido más 2.000, redondeado hacia arriba).
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(668_000)
+    // Las plazas del Panteón, La Pastora y La Candelaria (#386–#388) suman 2.764 en los dos (cuatro terrazas: la
+    // Candelaria lleva una de tierra hasta 1889 y otra de jardín): contra 665.585 y 1.145.173 de main (2b561bf8),
+    // la rama mide 668.349 y 1.147.937 y los topes suben a 671.000 y 1.151.000 (lo medido más 2.000, redondeado).
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(671_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_148_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_151_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {

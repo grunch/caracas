@@ -1,0 +1,49 @@
+{
+  "issues": [386, 387, 388],
+  "fecha": "2026-12-02",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El cuadro de cada plaza es el rectángulo mínimo (cv2.minAreaRect) de los píxeles verdes del plano DCN de 1936 dentro de la caja indicada (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de 60 px o más), más una vuelta de 3 m (BORDE_M). Las lecturas de 1772, 1843, 1889, 1911 y 1946 se hicieron a ojo sobre los calzados de fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp), con su error de calce: 1772 18,73 m RMS, 1889 7,64 m, 1911 6,71 m, 1946 2,07 m.",
+  "plazas": {
+    "plaza-panteon": {
+      "issue": 386,
+      "verde1936": { "caja": [9330, 5320, 9600, 5560], "componentes": 9, "areaM2": 1999, "centro": [9441.35, 5411.67], "eje": [0.99301, 0.118], "anchoM": 78.93, "fondoM": 81.5, "rectanguloMinimo": { "centro": [9441.4, 5407.4], "eje": [0.98005, 0.19875], "anchoM": 73.05, "fondoM": 80.73 } },
+      "cuadro": { "centro": [9441.0, 5414.6], "eje": [0.99301, 0.118], "anchoM": 84.9, "fondoM": 84.5, "nota": "El verde en el eje del damero del Panteón ([0,993; 0,118], el mismo de su planta) con 3 m de vuelta al este, al oeste y al sur, y ninguna al norte: con el eje del rectángulo mínimo (11,5°) o con vuelta al norte, la esquina noroeste pisaba la planta del Panteón (su escalinata llega a y ≈ 5318)." },
+      "lecturas": {
+        "1772": "Manzanas con arbolado al sur de la Trinidad; sin plaza. No se dibuja.",
+        "1843": "Un bloque rayado donde en 1936 está la plaza (puede ser el calce o una manzana real); el texto al pie cuenta «la Trinidad» entre las plazas, sin forma. No se dibuja.",
+        "1889": "Plaza C «Plaza del Panteón»: verde en la mitad este, unos x 9453–9549, y 5333–5470 (unos 45 × 68 m); la mitad oeste, en blanco, con el rótulo encima. El bloque 22 (Panteón) en x 9395–9495, y 5190–5300.",
+        "1911": "K: cuadro rayado en x 9360–9410 y parque verde en x 9425–9525, y 5345–5505; monumento rojo en (9450, 5420). Leyenda: «K ” Panteón y Parque Miranda — Av. N.» y «” de Miranda».",
+        "1936": "«Plaza del Panteón»: nueve canteros verdes, x 9356–9529, y 5332–5500.",
+        "1946": "Los mismos canteros, en verde, con su contorno a trazos."
+      },
+      "r13": "Medido el 2-12-2026 contra los informes de retiro de fuentes/derivados (datos del 1-12-2026), antes de regenerar: en 1889–1946 el cuadro cubre el 49,9 % de V1772-38320-0-0 (3.069 m²; el cuadro mide 2,3 veces su área: grande, se retira entera) y el 40,8 % de U1843-0056-A0 (7.200 m²; el 40,9 % del cuadro, a caballo: el paso del solar, tools/geo/solar_hitos.py, le recorta la franja). Roce con U1843-0057-A0 (0,1 %)."
+    },
+    "plaza-la-pastora": {
+      "issue": 387,
+      "verde1936": { "caja": [8070, 4900, 8160, 5030], "componentes": 3, "areaM2": 539, "centro": [8110.3, 4963.4], "eje": [0.99462, 0.10361], "anchoM": 22.88, "fondoM": 43.6 },
+      "cuadro": { "centro": [8110.3, 4963.4], "eje": [0.99462, 0.10361], "anchoM": 28.9, "fondoM": 49.6 },
+      "lecturas": {
+        "1772": "Un blanco al sur de la iglesia, sin cuadro medible. No se dibuja.",
+        "1843": "Un blanco grande al sur de la iglesia, con calles; el texto al pie cuenta «la Pastora» entre las plazas. No se dibuja.",
+        "1889": "Plaza L «de la Pastora»: cuatro canteros verdes, unos x 8028–8133, y 4870–5020 (centro unos 20 m al oeste del de 1936).",
+        "1911": "Cuadro con X de caminos y monumento rojo en el centro, x 8073–8148, y 4910–5020: coincide con 1936. Leyenda: «T ” Ribas — N 10.» y «” de J. F. Ribas»; la T no está sobre el plano.",
+        "1936": "«Plaza la Pastora»: X de caminos entre dos triángulos verdes, x 8084–8133, y 4919–5007, dentro de un cuadro.",
+        "1946": "«PLAZA LA PASTORA», en el mismo sitio."
+      },
+      "r13": "En 1911 el cuadro cae en un 84 % dentro de M4-0028-A0 (26.574 m², el 4,5 % de ella: chico, se conserva) y en 1936–1946 dentro de M4-0028-A0-R1 (2.511 m², el 47,7 %: chico, se conserva). Roce con U1843-0025-A0 (1,6 % del cuadro)."
+    },
+    "plaza-candelaria": {
+      "issue": 388,
+      "verde1936": { "caja": [11020, 6940, 11230, 7110], "componentes": 4, "areaM2": 2288, "centro": [11122.7, 7027.1], "eje": [0.99075, 0.13572], "anchoM": 75.37, "fondoM": 66.62, "aMaxNorteM": 10.43 },
+      "cuadro": { "centro": [11095.7, 7023.4], "eje": [0.99075, 0.13572], "anchoM": 54.1, "fondoM": 72.6, "nota": "a de −40,69 a 13,43 m en el marco del verde: hasta el canto este de los canteros del norte (10,43 m) más la vuelta; el ensanche del sureste (hasta 37,69 m) queda fuera porque un solo rectángulo que lo incluya pisa la fachada de la iglesia (a ≥ 27,7 m para b < −3,9 m)." },
+      "lecturas": {
+        "1772": "Cuadro blanco cercado con trazos al oeste de la iglesia, unos x 11049–11200, y 6940–7115 (centro unos 15 m al este del cuadro usado).",
+        "1843": "Un blanco al oeste de la iglesia J; el texto al pie cuenta «Candelaria» entre las plazas.",
+        "1889": "Plaza D «de Candelaria»: cuadro de ocho caminos radiales, unos x 11034–11154, y 6950–7095 (unos 60 × 72 m).",
+        "1911": "Cuadro con diagonales y monumento rojo en el centro. Leyenda: «L ” Candelaria — Av. E.» y «” de J. G. Monagas».",
+        "1936": "«Plaza de Candelaria»: canteros verdes, x 11041–11194, y 6954–7102, con el ensanche al sureste delante de la iglesia.",
+        "1946": "Los mismos canteros."
+      },
+      "r13": "Ninguna manzana de ninguna época cruza el cuadro."
+    }
+  }
+}

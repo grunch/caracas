@@ -40,6 +40,7 @@ import { cuadraBolivar } from './cuadra-bolivar.js'
 import { sanFelipeNeri } from './san-felipe-neri.js'
 import { escuelaMusica } from './escuela-musica.js'
 import { temploMasonico } from './templo-masonico.js'
+import { plazasHistoricas } from './plazas-historicas.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -71,6 +72,7 @@ export const HITOS = Object.freeze([
   temploMasonico, // #336: el Gran Templo Masónico de Jesuitas a Maturín, desde 1889
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
+  ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

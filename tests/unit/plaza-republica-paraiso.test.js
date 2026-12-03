@@ -49,8 +49,9 @@ describe('la Plaza La República de El Paraíso está en el mapa como suelo prop
   // la semilla de cada hito es su lugar en HITOS (`semilla: i + 1` en src/hitos/construir.js) y el shader la usa
   // para escalonar cuándo sube cada uno en la ola de la entrada (`azar(aHito.y) * 60.0`): meter el hito en medio
   // correría la semilla de todos los de abajo y los haría subir en otro momento
-  test('va al final de HITOS, para no correr la semilla de los demás', () => {
-    expect(HITOS.at(-1).id).toBe(ID)
+  test('va detrás de todos los que ya estaban, para no correr la semilla de los demás', () => {
+    // los que entraron después (las plazas de #386–#388) van detrás de ella, y no la corren
+    expect(HITOS[HITOS.findIndex((h) => h.id === 'templo-masonico') + 1].id).toBe(ID)
   })
 
   // `hitosConPlanta()` es una lista aparte de HITOS (src/hitos/plantas.js), y es la que usan los pasos de retiro
