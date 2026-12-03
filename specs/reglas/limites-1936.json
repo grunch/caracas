@@ -196,7 +196,7 @@
       "motivo": "El plano nombra el ministerio en esa esquina y la marca lo dice con su rótulo, pero el plano no deja saber qué edificio raya: la obra del palacio empezó en 1935 y su primera fase fue demoler la casona del Conde de San Javier (Fundación Arquitectura y Ciudad, https://fundaayc.com/2024/12/15/sabia-usted-127/), así que el rectángulo puede ser la casona o la obra empezada. Levantar ahí un volumen en 1936 sería inventar su estado. Decisión de Claude por delegación del responsable.",
       "cierre": "La Memoria del Ministerio de Obras Públicas de 1935 o de 1936 (publicaba el avance de cada obra), la Gaceta Oficial del decreto del 19-12-1934 o prensa caraqueña de 1935-1936 que diga en qué estado estaba la obra en marzo de 1936, o una foto fechada y con licencia. Con eso se instala la etapa de 1936 del hito (obra o casona) y el límite se retira.",
       "fecha": "2026-12-03",
-      "pr": "PENDIENTE",
+      "pr": "https://github.com/grunch/caracas/pull/512",
       "issue": "https://github.com/grunch/caracas/issues/375"
     }
   ]
