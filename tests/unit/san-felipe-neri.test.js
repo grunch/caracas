@@ -7,6 +7,7 @@ import { MARCAS } from '../../src/marcas-datos.js'
 import { normalizarMarcas } from '../../src/marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { crearCoords } from '../../src/coords.js'
+import { desempacarVida, enPieEn, mascaraDeEpocas } from '../../src/vida.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -112,34 +113,39 @@ describe('el lugar sale de los dos planos antiguos', () => {
   })
 })
 
-describe('un hito que muere no esconde para siempre las casas que lo sobreviven', () => {
-  test('declara conservaLoQueLoSobrevive y la bandera llega a la zona', () => {
-    expect(sanFelipeNeri.conservaLoQueLoSobrevive).toBe(true)
-    for (const zona of zonas()) expect(zona.conservaLoQueLoSobrevive).toBe(true)
-  })
+describe('un hito que muere esconde las casas que lo sobreviven y después las devuelve (#466)', () => {
+  const EPOCAS = [0, 1, 2, 3, 4, 5, 6]
 
-  test('sin la bandera, la casa que nace antes y sigue viva después se quedaría con el tramo de antes', () => {
-    // La trampa que la bandera evita: la vida de un techo es UN solo tramo [nace, muere). A una casa que
-    // nace en 1578 y no muere nunca (vida 0), quitarle las épocas del oratorio la mata en 1772 y no vuelve.
+  test('a la casa que nace antes y sigue viva después solo le quita las épocas del oratorio', () => {
+    // Arrange: una casa que nace en 1578 y no muere nunca (vida 0); el oratorio vive de 1772 a 1889
+    // Act
     const sinOratorio = vidaSinHito(0, sanFelipeNeri.nace, sanFelipeNeri.muere)
-    const [nace, muere] = [sinOratorio % ETAPAS_POR_VIDA, Math.floor(sinOratorio / ETAPAS_POR_VIDA)]
-    expect([nace, muere]).toEqual([0, sanFelipeNeri.nace])
-    expect(muere).toBeLessThan(sanFelipeNeri.muere) // no vuelve cuando el oratorio desaparece
+
+    // Assert: su tramo sigue abierto y las épocas del oratorio quedan en el hueco (src/vida.js)
+    const { nace, muere, hueco } = desempacarVida(sinOratorio)
+    expect([nace, muere]).toEqual([0, 0])
+    expect(hueco).toBe(mascaraDeEpocas(sanFelipeNeri.nace, sanFelipeNeri.muere))
+    expect(EPOCAS.map((e) => enPieEn(sinOratorio, e))).toEqual([true, false, false, true, true, true, true])
     expect(sinOratorio).not.toBe(NUNCA)
   })
 
-  test('con la bandera, esa casa conserva su vida bajo la reserva del oratorio', () => {
+  test('bajo la reserva del oratorio, esa casa falta en 1772 y 1843 y vuelve en 1889', () => {
+    // Arrange: una casa de 4 × 4 px (2 × 2 m) en el medio de la reserva
     const [cx, cy] = aPixeles(CUERPO.largo / 2, 0)
-    const lado = 4 // una casa de 4 × 4 px (2 × 2 m) en el medio de la reserva
+    const lado = 4
     const vertices = Float32Array.from([cx - lado, cy - lado, cx + lado, cy - lado, cx + lado, cy + lado, cx - lado, cy + lado])
     const techos = Uint32Array.from([0, 4, 0, 0])
     const viva = Uint32Array.from([0]) // nace en la época 0 y no muere
+
+    // Act
     const salida = suprimirTechos({ vertices, techos, vida: viva }, zonas())
-    expect(salida[0]).toBe(0)
-    // y la casa que sí desaparece antes que el oratorio no se conserva: nace en 0 y muere en 2
+
+    // Assert
+    expect(EPOCAS.map((e) => enPieEn(salida[0], e))).toEqual([true, false, false, true, true, true, true])
+    // y la casa que ya moría antes que el oratorio no vuelve: nace en 0 y muere en 2
     const muereAntes = Uint32Array.from([0 + ETAPAS_POR_VIDA * 2])
     const otra = suprimirTechos({ vertices, techos, vida: muereAntes }, zonas())
-    expect(otra[0]).not.toBe(muereAntes[0])
+    expect(EPOCAS.map((e) => enPieEn(otra[0], e))).toEqual([true, false, false, false, false, false, false])
   })
 })
 

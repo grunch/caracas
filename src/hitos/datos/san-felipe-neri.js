@@ -52,10 +52,9 @@ export const RESERVA = RECINTO
 
 export const sanFelipeNeri = Object.freeze({
   id: 'san-felipe-neri', nombre: 'Oratorio de San Felipe Neri', ...MARCO, nace: 1, muere: 3,
+  // El oratorio desaparece antes de 1889 y su reserva no la hereda ningún hito en esa parte del solar: las casas
+  // y los árboles que lo sobreviven faltan solo mientras él está en pie y vuelven después (src/vida.js, #466).
   planta: PLANTA, suprime: RECINTO, sinArboles: RECINTO, solarCompleto: true,
-  // El oratorio desaparece antes de 1889 y su reserva no la hereda ningún hito en esa parte del solar: sin esta
-  // bandera, las casas que lo sobreviven se quedarían con el tramo de antes y no volverían nunca (src/hitos/suprimir.js).
-  conservaLoQueLoSobrevive: true,
   partes: [
     // Una envolvente: no se halló vista ni descripción del alzado. Nave corrida de norte a sur, con la fachada
     // sobre la calle del norte; sin torre, sin cúpula y sin atrio, porque nada los prueba.
