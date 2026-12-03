@@ -9,13 +9,15 @@
 // Uso: node tools/techos-bajo-hitos.mjs [--sin-hitos] [--json <salida>]
 //        --sin-hitos  mide también la ciudad sin aplicar los hitos (la columna de referencia)
 //        --json       escribe el informe
-// Sale con 1 si algún hito tiene una casa genérica con techo dentro de su planta en alguna época en que vive.
+// Sale con 1 si algún hito tiene una casa genérica con al menos AREA_MINIMA_M2 de techo dentro de su planta en alguna
+// época en que vive, muera o no (#466, #491).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { gunzipSync } from 'node:zlib'
 import { decodificarPak } from '../src/pak.js'
 import { crearCoords } from '../src/coords.js'
-import { suprimirTechos, zonasDeSupresion, compartenArea } from '../src/hitos/suprimir.js'
+import { suprimirTechos, zonasDeSupresion } from '../src/hitos/suprimir.js'
+import { techosBajoPlantas, paresQueFallan, AREA_MINIMA_M2 } from './techos-bajo-hitos-lib.mjs'
 import { hitosConPlanta } from '../src/hitos/plantas.js'
 import { HITOS } from '../src/hitos/datos/index.js'
 import { AÑOS_DE_EPOCA } from '../src/fichas.js'
@@ -40,12 +42,12 @@ const datos = decodificarPak(comoBuffer(gunzipSync(pak)), {
 })
 const coords = crearCoords(JSON.parse(readFileSync('public/datos/ciudad.json', 'utf8')).plano)
 const sinAltura = () => 0 // solo se miran px y py: la planta y los techos se comparan en el plano
+const m2PorPx2 = (() => { const [a, b] = [coords.aMundo(0, 0), coords.aMundo(1000, 0)]; return (Math.hypot(b.x - a.x, b.z - a.z) / 1000) ** 2 })()
 
 const cajaDe = (poligono) => [
   Math.min(...poligono.map((v) => v[0])), Math.min(...poligono.map((v) => v[1])),
   Math.max(...poligono.map((v) => v[0])), Math.max(...poligono.map((v) => v[1])),
 ]
-const cajasSePisan = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]
 const vive = ({ nace, muere }, e) => visibleEn(nace ?? 0, muere ?? 0, e)
 
 // Un hito puede traer varias plantas (una por etapa, plantaPorEpoca): cada una con su vida y sus polígonos.
@@ -54,23 +56,10 @@ const plantas = hitosConPlanta().map((h) => {
   return { id: h.id, nace: h.nace ?? 0, muere: h.muere ?? 0, poligonos, caja: cajaDe(h.planta.flat()) }
 })
 
-/** Las casas genéricas con techo dentro de la planta de cada hito en pie en la época `e`. */
+/** Las casas genéricas con techo dentro de la planta de cada hito en pie en la época `e` (techosBajoPlantas). */
 function casasBajoLosHitos(ciudad, epoca, preparada) {
   const { triangulos } = cubiertasDeEpoca(ciudad, coords, { epoca, altura: sinAltura, preparada })
-  const vivas = plantas.filter((p) => vive(p, epoca))
-  const porHito = new Map(vivas.map((p) => [p.id, new Set()]))
-  for (const { techo, puntos } of triangulos) {
-    const triangulo = puntos.map(([px, py]) => [px, py])
-    const caja = cajaDe(triangulo)
-    for (const planta of vivas) {
-      if (porHito.get(planta.id).has(techo) || !cajasSePisan(caja, planta.caja)) continue
-      for (const { puntos: poligono, caja: cajaPoligono } of planta.poligonos) {
-        if (!cajasSePisan(caja, cajaPoligono)) continue
-        if (compartenArea(triangulo, poligono)) { porHito.get(planta.id).add(techo); break }
-      }
-    }
-  }
-  return porHito
+  return techosBajoPlantas(triangulos, plantas.filter((p) => vive(p, epoca)), m2PorPx2)
 }
 
 const epocas = AÑOS_DE_EPOCA.map((año, epoca) => ({ año, epoca }))
@@ -96,12 +85,12 @@ for (const planta of plantas) {
   }
 }
 
-// La puerta del #466 es sobre los hitos que MUEREN: antes no había manera de que escondieran una casa que los
-// sobrevive, y quedaban dibujados encima. Los que no mueren también pueden tener casas debajo, pero por otro
-// motivo (el umbral del 25 % de pisaLaZona, el alero que entra en la planta, la rama del solar sin fachada):
-// eso se mide y se informa, y es su propio defecto.
-const malas = filas.filter((f) => f.conLosHitos > 0 && f.muere > 0)
-const deLosQueNoMueren = filas.filter((f) => f.conLosHitos > 0 && !f.muere)
+// La puerta del #466 era sobre los hitos que MUEREN: antes no había manera de que escondieran una casa que los
+// sobrevive, y quedaban dibujados encima. Desde el #491 cubre todos: las casas heredadas que entraban en un hito nacido
+// después que ellas (las que el visor no suprime porque pisan menos de un cuarto de su zona) se recortan al generar
+// (tools/heredadas-hitos.mjs), así que ningún hito en pie puede tener casas genéricas debajo.
+const malas = paresQueFallan(filas)
+const deLosQueMueren = malas.filter((f) => f.muere > 0)
 
 // Los techos a los que los hitos les dejaron un hueco de épocas: desaparecen mientras el hito está en pie y
 // vuelven después (src/vida.js). La otra mitad del #466.
@@ -120,8 +109,8 @@ const informe = {
   huellas_sha256: huellasSha256(datos),
   plantas: plantas.length,
   filas,
+  areaMinimaM2: AREA_MINIMA_M2,
   conCasasDebajo: malas,
-  conCasasDebajoDeHitoQueNoMuere: deLosQueNoMueren,
   techosConHueco: porHueco,
 }
 if (json) writeFileSync(json, `${JSON.stringify(informe, null, 2)}\n`)
@@ -132,6 +121,5 @@ for (const f of filas.filter((x) => x.conLosHitos > 0 || (x.sinLosHitos ?? 0) > 
 }
 for (const { epocasTapadas, techos } of porHueco) console.log(`${techos} techos con hueco: faltan en ${epocasTapadas.join(', ')} y vuelven después`)
 console.log(`${plantas.length} plantas de hito · ${filas.length} pares hito-época medidos`)
-console.log(`${malas.length} pares de hito que muere con casas debajo (la puerta del #466)`)
-console.log(`${deLosQueNoMueren.length} pares de hito que no muere con casas debajo (otro defecto: el umbral de pisaLaZona y los aleros)`)
+console.log(`${malas.length} pares hito-época con casas debajo (la puerta del #466 y el #491), ${deLosQueMueren.length} de hitos que mueren`)
 if (malas.length) process.exitCode = 1
