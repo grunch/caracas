@@ -4,8 +4,8 @@ import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {decodificarPak} from '../src/pak.js'
 import {suprimirTechos,zonasDeSupresion} from '../src/hitos/suprimir.js'
-import {hitosConPlanta} from '../src/hitos/plantas.js'
 import {enPieEn} from '../src/vida.js'
+import {HITOS} from '../src/hitos/datos/index.js'
 const [antes,despues,salida,anioPermitido='1772']=process.argv.slice(2)
 if(!['1772','1843','1889'].includes(anioPermitido))throw new Error('Época permitida: 1772, 1843 o 1889')
 if(!antes||!despues||!salida)throw new Error('Uso: node tools/auditar-manzanas-1772.mjs carpeta-datos-antes carpeta-datos-despues informe.json [1772|1843|1889]')
@@ -14,8 +14,11 @@ const tipos={vertices:Float32Array,techos:Uint32Array,vida:Uint32Array,historia:
 const leer=dir=>{const b=gunzipSync(readFileSync(dir+'/ciudad.pak')),p=decodificarPak(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),tipos,()=>{}),n=p.techos.length/4
  return{...p,marcos:p.marcos??new Float32Array(0),alas:p.alas??new Float32Array(0),historia:p.historia??new Uint8Array(n*6),vuelos:p.vuelos??new Uint8Array(n).fill(255)}}
 const hash=a=>createHash('sha256').update(a.sort().join('\n')).digest('hex')
+// Las mismas zonas que suprime el visor (src/main.js): HITOS, no hitosConPlanta(), que deja fuera reservas y
+// reparte las de un hito por etapas, así que medía con zonas que no son las del render (#490).
+const ZONAS=zonasDeSupresion(HITOS)
 const registrosCasas=(p,e,suprimir=true)=>{
- const vida=suprimir?suprimirTechos(p,zonasDeSupresion(hitosConPlanta())):(p.vida??new Uint32Array(p.techos.length/4)),marcos=new Map();for(let i=0;i<p.marcos.length;i+=11)marcos.set(p.marcos[i],Array.from(p.marcos.slice(i,i+11)))
+ const vida=suprimir?suprimirTechos(p,ZONAS):(p.vida??new Uint32Array(p.techos.length/4)),marcos=new Map();for(let i=0;i<p.marcos.length;i+=11)marcos.set(p.marcos[i],Array.from(p.marcos.slice(i,i+11)))
  // enPieEn, no nace/muere a mano: la vida que dejan los hitos puede traer un hueco de épocas (src/vida.js)
  const r=[];for(let i=0;i<p.techos.length/4;i++){const v=vida[i];if(!enPieEn(v,e))continue
   const t=Array.from(p.techos.slice(i*4,i*4+4)),m=marcos.get(i),h=Array.from(p.vertices.slice(t[0]*2,(t[0]+t[1])*2));
