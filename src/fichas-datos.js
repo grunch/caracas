@@ -522,6 +522,11 @@ export const FICHAS = Object.freeze({
   'palo-grande': {
     textos: [[4, 'La estación del Gran Ferrocarril de Venezuela, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.».']],
   },
+  'lourdes-san-martin': {
+    textos: [[5, 'La capilla de la Inmaculada Concepción, en la esquina de Palo Grande, frente a la plaza Italia. La levantaron los padres franceses de los Hijos de María Inmaculada para la gente de El Guarataro: el padre Augusto Pavageau, sin estudios de arquitectura, dibujó el proyecto, y el padre José Calvet juntó el dinero recogiendo un centavo semanal entre los feligreses, por eso le decían «la capilla del centavo». Las obras arrancaron en 1922 y la primera misa fue en diciembre de 1924, pero hicieron falta doce años más para terminarla. Es neogótica, con tres naves y un deambulatorio, rosetón, dos torres con balaústres rematadas en aguja y sitio para unas 220 personas: se hizo para ser capilla, no iglesia.']],
+    hoy: 'Sigue en pie y desde 1957 se llama iglesia de Nuestra Señora de Lourdes. La plaza Italia de enfrente perdió buena parte de su extensión cuando el viejo camino de San Juan se convirtió en la avenida San Martín, en 1954.',
+    dudas: 'IAM Venezuela la da «iniciada en 1922 – culminada en 1936» sin decir el mes, y el corte de esta época es marzo de 1936: que estuviera terminada entonces no está probado. Lo que sostiene que la veas acá es que el plano del DCN la dibuja, con su símbolo de iglesia y su escalinata. Otra fuente, que el issue recoge sin abrir, la da por terminada en 1927, y un pie de foto de la revista Élite la muestra «en construcción» en 1927. La planta sale de leer a ojo el contorno del plano, sin mensura; ninguna altura está publicada y las del mapa son proporción. La escalinata del atrio, el sótano de la imprenta, los vitrales y el altar de mármol de los años 50 no se dibujan.',
+  },
   'hotel-majestic': {
     textos: [[5, 'El Hotel Majestic fue inaugurado el 30 de diciembre de 1930 frente al Teatro Municipal y la antigua plaza de San Pablo. Por ello corresponde a la Caracas de 1936.'],
       [6, 'El Majestic seguía abierto en 1946. La fotografía de Willem van de Poll de 1948 permite reconocer sus balcones, toldos y torre de esquina. Fue demolido en 1949 para las obras del Centro Simón Bolívar.']],
