@@ -1,13 +1,17 @@
 import { describe, test, expect } from 'vitest'
 import { puntoEnPoligono, pisaLaZonaCompleta, seSolapan, suprimirTechos, zonasDeSupresion, vidaSinHito, NUNCA } from '../../src/hitos/suprimir.js'
 import { SIN_LINEA_DE_TIEMPO } from '../../src/epocas.js'
+import { desempacarVida } from '../../src/vida.js'
 
 const cuadrado = (x, y, lado) => [[x, y], [x + lado, y], [x + lado, y + lado], [x, y + lado]]
 
-/** vivoEn del shader (src/shader/epocas.js), en JS: cuánto está en pie una vida empacada en la época e. */
+/**
+ * vivoEn del shader (src/shader/epocas.js), en JS: cuánto está en pie una vida empacada en la época e. El shader
+ * solo ve el tramo [nace, muere) de cada vértice; el hueco (src/vida.js) se resuelve antes de la geometría.
+ */
 function vivoEn(vida, e) {
   const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
-  const [nace, muere] = [vida % 8, Math.floor(vida / 8)]
+  const { nace, muere } = desempacarVida(vida)
   const nacio = suave(nace - 0.5, nace, e)
   return muere < 0.5 ? nacio : nacio * (1 - suave(muere - 0.5, muere, e))
 }

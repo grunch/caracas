@@ -17,6 +17,7 @@
 import { FICHAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
+import { FICHAS_INDUSTRIA } from './industria-datos.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -676,4 +677,6 @@ export const FICHAS = Object.freeze({
   ...FICHAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...FICHAS_CIUDAD_UNIVERSITARIA,
+  // --- mataderos y cervecería, 1889–1911 (src/industria-datos.js) ---
+  ...FICHAS_INDUSTRIA,
 })

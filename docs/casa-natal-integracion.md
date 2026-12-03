@@ -149,9 +149,23 @@ Lo que cuesta, y queda declarado en `verificar`, en las dudas de la ficha y aqu�
 - los patios quedan 9,7 m al oeste de los blancos del plano de 1936;
 - la calle del modelo sigue midiendo en este tramo unos 25 m en vez de los 12 o 13 de los planos.
 
-Se deshace (`CORRIMIENTO_M = 0`) cuando el generador de manzanas corrija el borde bajo la costura. Lo miden un test
-unitario (el frente contra el borde de la manzana, con el control de que sin corrimiento salía 9 m) y un E2E (el
-frente contra el campo de manzanas que sirve el sitio).
+Lo que haría falta para quitarlo (`CORRIMIENTO_M = 0`) es que el generador de manzanas devuelva el borde que la
+costura se comió. **El mecanismo 1 de #404 no alcanza**, medido el 1-12-2026 sobre el release
+`datos-2026-12-01-1bc80d4` (#438):
+
+| con `CORRIMIENTO_M = 9,7` | con `CORRIMIENTO_M = 0` |
+|---|---|
+| planta fuera de su manzana: 0 m² | **189,6 m²** de 1.192,1 (15,9 %) |
+| recinto que el mecanismo 1 le suma a `V1772-36895-0-0`: 0 m² | **216,55 m²**, en las seis épocas, sin recortar ninguna otra manzana |
+| planta y recinto sobre el núcleo de calzada (4 m): 0 m² | **0 m²** |
+| cuánto sobresale del borde de su manzana: 0 m | **hasta 8,71 m** (media del trozo, 6,14 m) |
+| R13 en las seis épocas: chico, se conserva, 1 manzana; `recintoEnManzana` 1; ocupación 0,1172 | **idéntico**: chico, se conserva, 1 manzana; `recintoEnManzana` 0,8402; ocupación 0,0985 |
+
+O sea: el mecanismo 1 hace que la casa deje de estar sobre suelo ajeno —la manzana se extiende bajo su solar—
+pero la casa sobresaldría 8,71 m por delante de la línea de fachada de sus vecinas, que es lo que el
+corrimiento evita. Lo miden un test unitario (el frente contra el borde de la manzana, con el control de que
+sin corrimiento salía 9 m) y un E2E (el frente contra el campo de manzanas que sirve el sitio); y
+`tests/unit/corrimientos-hitos.test.js` vigila que este texto no vuelva a prometer lo que no pasa.
 
 ## El modelo
 

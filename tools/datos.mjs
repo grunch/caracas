@@ -12,6 +12,7 @@ import { pendientes, verificarConteos, conteosDelManifiesto, publicosDelManifies
 import { decodificarPak } from '../src/pak.js'
 import { salidasPlanosEpocas } from './planos-epocas-lib.mjs'
 import { salidasDeFotos, fotosSinOrigen } from './fotos-lib.mjs'
+import { INDICE_DE_CAMPOS, salidasDeCampos } from './campos-webp-lib.mjs'
 import { leerCalzados } from './planos-epocas.mjs'
 import { fichasDeCreditos, creditosSinOrigen, paquetesDeCreditos } from './creditos-lib.mjs'
 import { PRIMERA_EPOCA } from '../src/epocas.js'
@@ -60,6 +61,11 @@ async function entradasDelAcerca() {
 /** `regenerar`: si se va a planificar una regeneración (solo ahí se exigen los escaneos originales). */
 async function pasosCompletos({ regenerar = true } = {}) {
   const teselas = salidasDeTeselas(await leerJsonSiHay('public/plano/laminas.json'))
+  // los WebP de los campos los declara su propio índice, no la lista fija del paso: la variante -2k solo
+  // existe donde ahorra bytes (#477), así que estas salidas REEMPLAZAN las de datos-pasos.mjs (que todavía
+  // supone un -2k por campo; sobra, y se puede recortar a [INDICE_DE_CAMPOS] cuando nadie tenga ese archivo
+  // reclamado). Mismo patrón que planos-epocas.
+  const campos = salidasDeCampos(await leerJsonSiHay(INDICE_DE_CAMPOS))
   // epocas.py copia a crece.json (público) los créditos y la licencia de la ficha de cada plano
   const fichas = fichasDeEpocas((await leerJsonSiHay('tools/geo/epocas/epocas.json')) ?? {})
   // las texturas de cada plano de época dependen del recorte de su calce (calzado.json, si ya está)
@@ -75,6 +81,7 @@ async function pasosCompletos({ regenerar = true } = {}) {
   const pasos = PASOS.map((p) => {
     if (p.id === 'fotos') return { ...p, entradas: imagenes, salidas: [...p.salidas, ...fotos], rehacer: rehacerFotos }
     if (p.id === 'plano') return { ...p, salidas: [...p.salidas, ...teselas] }
+    if (p.id === 'campos-webp') return { ...p, salidas: campos }
     if (p.id === 'epocas') return { ...p, entradas: [...new Set([...p.entradas, ...fichas])] }
     if (p.id === 'planos-epocas') return { ...p, salidas: planosEpocas }
     if (p.id === 'creditos') return { ...p, entradas: [...p.entradas, ...entradasCreditos], rehacer: rehacerCreditos }
@@ -160,7 +167,9 @@ if (opciones.marcar) {
     await guardarFirmas({ ...((await leerJsonSiHay(FIRMAS)) ?? {}), [id]: firmas[id] })
   }
 }
-pasos = await pasosCompletos({ regenerar }) // el plano pudo cambiar la grilla de teselas
+// se rehacen con lo que quedó en disco: el plano pudo cambiar la grilla de teselas, y campos-webp, qué
+// variantes -2k existen (#477). El manifiesto se arma con ESTAS salidas, no con las de antes de correr.
+pasos = await pasosCompletos({ regenerar })
 const errores = await verificar(pasos)
 if (errores.length) {
   console.error(`\nconteos fuera de lo esperado:\n  ${errores.join('\n  ')}`)

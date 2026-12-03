@@ -43,14 +43,21 @@ calzada de la calle de Santa Teresa: R13 la clasificaba «a caballo», con el 74
 manzana. Corrida, el 100 % cae en esa manzana y el hito es «chico, se conserva». Los 9,2 m caben en el error
 del calce de 1843, pero son un ajuste al mapa, no una lectura; va dicho así en el hito y acá.
 
-## El hito que muere: `conservaLoQueLoSobrevive`
+## El hito que muere: el hueco de la vida
 
-La vida de un techo es **un solo tramo** `[nace, muere)`. A una casa genérica que nazca antes del oratorio y lo
-sobreviva, quitarle las épocas del hito la mata en 1772 y **no vuelve nunca** (`vidaSinHito` en
-`src/hitos/suprimir.js`). Esa es la trampa que dejó 16 techos huérfanos en la Rotunda y el Circo Metropolitano.
-El oratorio declara la bandera `conservaLoQueLoSobrevive` desde el principio.
+La vida de un techo en los datos es **un solo tramo** `[nace, muere)`. A una casa genérica que nazca antes del
+oratorio y lo sobreviva, quitarle las épocas del hito la mataba en 1772 y **no volvía nunca**: la trampa que dejó
+16 techos huérfanos en la Rotunda y el Circo Metropolitano. El oratorio la esquivaba con la bandera
+`conservaLoQueLoSobrevive`, que hacía que el hito no escondiera nada que lo sobreviviera, al precio de quedar
+dibujado encima.
 
-**Medido** el 30-11-2026 sobre `public/datos/ciudad.pak` del release `datos-2026-11-30-ff08480`:
+Desde el [#466](https://github.com/grunch/caracas/issues/466) no hay que elegir: la vida que dejan los hitos
+lleva un **hueco** (`src/vida.js`), una máscara con las épocas que un hito tapa, aparte del tramo. Las etapas de
+la casa (`etapasDe`, `src/techos.js`) y las instancias del árbol (`src/hitos/suprimir-arboles.js`) se parten en
+él, así que lo que el oratorio tapa falta mientras él está en pie y vuelve después. La bandera se quitó.
+
+**Medido** el 30-11-2026 sobre `public/datos/ciudad.pak` del release `datos-2026-11-30-ff08480`, cuando la
+bandera existía:
 
 | | 1772 | 1843 | 1889 | 1911 | 1936 | 1946 |
 |---|---|---|---|---|---|---|
@@ -58,9 +65,10 @@ El oratorio declara la bandera `conservaLoQueLoSobrevive` desde el principio.
 | Techos que prende de más | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Los cinco techos nacen en 1772 y **vuelven en 1889**. **Huérfanos: 0**, con la bandera y sin ella, porque bajo
-la reserva no nace ninguna casa antes de 1772 y la trampa solo dispara con las que nacen antes del hito. La
-bandera se declara igual, como guarda: si alguna vez nace ahí una casa de 1578, sin ella se apagaría para
-siempre. Los árboles corren la misma suerte por la misma condición (`src/hitos/suprimir-arboles.js`).
+la reserva no nace ninguna casa antes de 1772 y la trampa solo disparaba con las que nacen antes del hito; por
+eso quitarla no cambia nada acá. El caso general lo vigilan dos puertas: `node tools/techos-bajo-hitos.mjs`
+(casas genéricas con techo dentro de la planta de un hito en pie) y `node tools/arboles-bajo-hitos.mjs` (árboles
+muertos sin reserva en pie que los tape).
 
 ## Lo que se dibuja y lo que no
 
