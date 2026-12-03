@@ -34,6 +34,7 @@ import { MARCAS_PLAZAS_CENTRO } from './plazas-centro-datos.js'
 import { MARCAS_EDUCACION } from './educacion-datos.js'
 import { MARCAS_ASISTENCIA } from './asistencia-datos.js'
 import { MARCAS_CONJUNTOS } from './conjuntos-datos.js'
+import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -422,4 +423,5 @@ export const MARCAS = Object.freeze([
   // --- las casas de asistencia: Beneficencia, Huérfanos, Mendigos y Manicomio (src/asistencia-datos.js) ---
   ...MARCAS_ASISTENCIA,
   ...MARCAS_CONJUNTOS, // la Academia Militar, el Seminario de Sabana del Blanco y el Cuartel de Bomberos (src/conjuntos-datos.js)
+  ...MARCAS_PLAZAS_ESTATUAS, // las plazas Aclamación, Guzmán Blanco, Macuro y España (src/plazas-estatuas-datos.js)
 ])

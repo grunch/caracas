@@ -1,0 +1,63 @@
+{
+  "issues": [392, 393, 394],
+  "fecha": "2026-12-03",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). Cada contorno se leyó a ojo sobre el escaneo del plano DCN de 1936 ampliado entre tres y cinco veces (fuentes/derivados/1936/mosaico-costura.tif), salvo el de Guzmán Blanco, que el plano de 1936 ya no dibuja: ese es el espacio entre los hitos del Capitolio y de la Universidad. Cada cuadro es el mayor rectángulo, con el eje indicado, que cabe en su contorno (búsqueda por franjas de 0,5 px); `centro`, `eje`, `anchoM` (a lo largo del eje) y `fondoM` son los del hito. Las lecturas de 1889, 1911 y 1946 se hicieron a ojo sobre fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp, 0,44 px por píxel del mosaico), con su error de calce: 1889 7,81 m RMS, 1911 6,89 m. Las leyendas se leyeron en los originales: 1889, «Plazas Alamedas (pintadas con color verde)»; 1911, «PASEOS, PLAZAS Y JARDINES PUBLICOS» con la columna «MONUMENTOS», alineada fila a fila.",
+  "plazas": {
+    "plaza-aclamacion": {
+      "issue": 392,
+      "contorno": { "vertices": [[10181, 7771], [10246, 7786.4], [10240, 7846], [10167.4, 7836]], "areaM2": 1103, "monumento": [10208.5, 7809], "nota": "El cuadrilátero con árboles de 1936 en la esquina suroeste de San Lázaro (esquina en 10262, 7784), con un rectángulo blanco de unos 7,5 × 5 m en el medio." },
+      "cuadro": { "centro": [10207.7, 7809.7], "eje": [0.9829, 0.1842], "anchoM": 33, "fondoM": 29.5, "areaM2": 974, "nota": "El mayor rectángulo que cabe da 33 × 29,98 m; se toma 29,5 m de fondo, medio metro de holgura. El 88 % del contorno." },
+      "lecturas": {
+        "1772": "Manzanas y calles, sin plaza (calzado de 1772). No se dibuja.",
+        "1843": "Manzanas rayadas y calles, sin plaza (calzado de 1843). No se dibuja.",
+        "1889": "Plaza F «Aclamación»: un rectángulo verde de x 10144 a 10260 y de y 7758 a 7835 (unos 58 × 38 m), rodeado de blanco, al suroeste de la esquina «Sn Lazaro».",
+        "1911": "Un cuadro en blanco de x 10173 a 10247 y de y 7779 a 7860 con la N y el monumento en rojo; leyenda «N ” Aclamación — E 6.» y, en la misma línea de «MONUMENTOS», «” de Girardot y Ricaurte».",
+        "1936": "El cuadrilátero de `contorno`, con árboles y un rectángulo blanco, sin rótulo; el «Liceo Andrés Bello» al este, al otro lado de la calle.",
+        "1946": "El mismo cuadro verde, de x 10170 a 10240 y de y 7765 a 7840."
+      },
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año> (datos del release datos-2026-12-03-c49f7c1): ninguna manzana de ninguna época cruza el cuadro."
+    },
+    "plaza-guzman-blanco": {
+      "issue": 393,
+      "contorno": { "vertices": [[8539.9, 7128.2], [8786.4, 7176.6], [8782.8, 7196.4], [8738.9, 7189.0], [8736.1, 7205.3], [8532.2, 7171.0]], "areaM2": 2333, "nota": "El lado norte es el sur del hito del Capitolio (de 8531,5, 7118,4 a 8789,1, 7169,0) corrido 4 m al sur, por la escalinata sur que baja a la acera; el lado sur, el frente norte de la Universidad (la recta por 8645, 7192 con el eje del damero) corrido 1 m al norte; el oeste y el este, rectas perpendiculares al eje por x = 8536 y x = 8784, las dos calles; se le quita la reserva de la iglesia de San Francisco con 2 px (1 m) de holgura, porque su frente sale unos 8 m al norte del de la Universidad." },
+      "cuadro": { "centro": [8637.8, 7168.4], "eje": [0.9843, 0.1765], "anchoM": 102, "fondoM": 18.5, "areaM2": 1887, "nota": "El mayor rectángulo que cabe da 103,25 × 18,93 m con el mismo centro; se toma 102 × 18,5, con holgura. El 81 % del contorno." },
+      "lecturas": {
+        "1772": "Una calle entre el convento de las Concepciones y San Francisco, sin plaza (calzado de 1772). No se dibuja.",
+        "1843": "La misma calle, sin plaza (calzado de 1843). No se dibuja.",
+        "1889": "Un óvalo verde sin letra de x 8552 a 8762 y de y 7144 a 7212 (unos 105 × 30 m de bordes) entre el Capitolio (1) y la Universidad (3), con un rectángulo en (8650, 7176). Unos 15 m más al sur que el espacio del mapa.",
+        "1911": "La J en (8662, 7130), en el espacio en blanco entre el Capitolio (1) y la Universidad; leyenda «J ” 5 de Julio — O 4.», sin monumento en su línea. La H de «Boulevard del Capitolio S 2 S 4 O 2» está al este del Capitolio, sobre la calle, y la C1 de «Universidad — O 6.» (con «Estatua de Bolívar») en el frente sur de la Universidad: ninguno de los dos se dibuja como plaza.",
+        "1936": "Una calle de unos 10 a 15 m entre el «Palacio Federal» y la «Universidad Central», con la cota 912,651 al oeste. Sin plaza ni rótulo.",
+        "1946": "La misma calle. No se dibuja."
+      },
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: en 1889 y 1911 el cuadro queda el 76,1 % dentro de U1772-0202 (16.985 m²), que cubre el 10,1 %: chico, la manzana se conserva y la reserva quita lo que caiga en el cuadro. No vive en 1936 ni en 1946."
+    },
+    "plaza-macuro": {
+      "issue": 394,
+      "contorno": { "vertices": [[10190.4, 6778.1], [10237.7, 6782.6], [10223, 6853], [10178, 6843]], "areaM2": 805, "nota": "El jardín de 1936 al sur del «Cuartel de Bomberos», cortado por la reserva del hito bomberos-plaza-lopez (su lado sur, de 10189, 6777 a 10242, 6782) corrida 1 px al sur." },
+      "cuadro": { "centro": [10207.4, 6814.2], "eje": [0.9901, 0.14], "anchoM": 20, "fondoM": 31.5, "areaM2": 630, "nota": "Con 1 px de holgura dentro del contorno. El 78 % del contorno." },
+      "lecturas": {
+        "1772": "Manzanas y calles, sin plaza (calzado de 1772). No se dibuja.",
+        "1843": "Manzanas rayadas y calles, sin plaza (calzado de 1843). No se dibuja.",
+        "1889": "La calle Norte 7 al sur de la esquina, sin plaza («Zalabarrieta»). No se dibuja.",
+        "1911": "Un espacio en blanco al este de la calle Norte 7, de y 6773 a 6870, con un monumento en (10228, 6788) y el F1 en (10217, 6850); leyenda «F1 ” Macuro — N 7.» y, en la misma línea de «MONUMENTOS», «” de Colón». Al norte, de y 6690 a 6770, una manzana gris.",
+        "1936": "El «Cuartel de Bomberos» rayado de y 6698 a 6781, y al sur el jardín del `contorno`, con árboles; el rótulo «Plaza López» al sur, junto al «Callejón N», sobre una franja verde más angosta que no se dibuja.",
+        "1946": "El bloque del cuartel y el mismo jardín al sur, de x 10185 a 10235."
+      },
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: de 1911 a 1946 cubre el 79,7 % de V1772-38866-0-0 (272 m², un retazo del borde de la calle): grande, se retira al regenerar los datos. Ninguna otra manzana lo cruza."
+    },
+    "plaza-espana": {
+      "issue": 394,
+      "contorno": { "vertices": [[10049, 6675], [10165, 6693], [10161, 6721], [10050, 6697]], "areaM2": 717, "nota": "La isla alargada de canteros de 1936, rotulada «Plaza España», con un círculo en su punta oeste (10055, 6683)." },
+      "cuadro": { "centro": [10109.1, 6697], "eje": [0.9818, 0.19], "anchoM": 53.5, "fondoM": 10, "areaM2": 535, "nota": "Con 0,5 px de holgura dentro del contorno. El 75 % del contorno." },
+      "lecturas": {
+        "1772": "Manzanas y calles, sin plaza (calzado de 1772). No se dibuja.",
+        "1843": "Manzanas rayadas y calles, sin plaza (calzado de 1843). No se dibuja.",
+        "1889": "Un cruce de calles sin plaza al oeste de la Norte 7. No se dibuja.",
+        "1911": "Una cuña cerrada de punta al oeste, de x 9990 a 10178 y de y 6665 a 6740, con el rótulo «D.1»; leyenda «D1 ” Santa Ana — E 1.», sin monumento en su línea.",
+        "1936": "La isla de `contorno`, rotulada «Plaza España».",
+        "1946": "La misma isla verde con su contorno a trazos, de x 10030 a 10150; la esquina se rotula «Plaza España»."
+      },
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: de 1911 a 1946 el cuadro queda a caballo, el 45,5 % dentro de V1772-37548-0-0 (12.602 m²), que cubre el 1,9 %: la manzana se conserva y la reserva quita lo que caiga en el cuadro."
+    }
+  }
+}

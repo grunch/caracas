@@ -177,8 +177,11 @@ describe('los edificios civiles', () => {
     // María Auxiliadora (#338) y el Santuario San José del Ávila (#343) suman 458 y 528: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
     // con los dos se miden 674.668 y 1.154.256: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(677_000)
-    expect(d.indices.length / 3).toBeLessThan(1_156_000)
+    // Las plazas Aclamación, Guzmán Blanco, Macuro y España (#392–#394) suman 1.032 en los dos: contra main en f3b69cef, que mide 675.156 y 1.155.375,
+    // la rama mide 676.188 y 1.156.407: los topes suben a 679.000 y 1.159.000 (lo medido más 2.000, redondeado hacia arriba),
+    // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(679_000)
+    expect(d.indices.length / 3).toBeLessThan(1_159_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

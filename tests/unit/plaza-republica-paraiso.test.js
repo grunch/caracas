@@ -10,6 +10,7 @@ import { validarMarcas, normalizarMarcas, nombreEn, vivaEn } from '../../src/mar
 import { FICHAS } from '../../src/fichas-datos.js'
 import { contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
+import { plazasEstatuas } from '../../src/hitos/datos/plazas-estatuas.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -52,8 +53,8 @@ describe('la Plaza La República de El Paraíso está en el mapa como suelo prop
   // para escalonar cuándo sube cada uno en la ola de la entrada (`azar(aHito.y) * 60.0`): meter el hito en medio
   // correría la semilla de todos los de abajo y los haría subir en otro momento
   test('va detrás de todos los que ya estaban, para no correr la semilla de los demás', () => {
-    // detrás de ella solo van las plazas de #386–#388 y #389–#391, que entraron después y no la corren
-    expect(HITOS.slice(HITOS.findIndex((h) => h.id === ID) + 1).map((h) => h.id)).toEqual([...plazasHistoricas, ...plazasCentro].map((h) => h.id))
+    // detrás de ella solo van las plazas de #386–#388, #389–#391 y #392–#394, que entraron después y no la corren
+    expect(HITOS.slice(HITOS.findIndex((h) => h.id === ID) + 1).map((h) => h.id)).toEqual([...plazasHistoricas, ...plazasCentro, ...plazasEstatuas].map((h) => h.id))
   })
 
   // `hitosConPlanta()` es una lista aparte de HITOS (src/hitos/plantas.js), y es la que usan los pasos de retiro
