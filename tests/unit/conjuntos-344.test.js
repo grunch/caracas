@@ -110,6 +110,10 @@ describe('Academia Militar de La Planicie, de 1911 a 1946 (#345)', () => {
       expect(a - radio).toBeLessThan(CRUJIAS.frenteEste[1])
     }
     expect(Math.max(...alturasEn('academia-militar', 5))).toBeCloseTo(ALTO_TORRE_M, 0)
+    // lo que sobresale del bloque también choca a pie: un punto de cada torre, al este del frente
+    for (const { a, b, radio } of TORRES) {
+      for (const epoca of [4, 5, 6]) expect(dentro('academia-militar', px(a + radio - 2, b), epoca), `torre (${a}, ${b}), época ${epoca}`).toBe(true)
+    }
     expect(ALTO_TORRE_M).toBeGreaterThan(ALTO_ACAD)
   })
 

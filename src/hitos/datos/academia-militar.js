@@ -10,7 +10,7 @@
  * El marco va con el edificio, que el plano dibuja girado unos 10° respecto del norte: a = metros hacia el este
  * del edificio (hacia el frente de las torres), b = metros hacia el sur. El origen es un punto del gran patio.
  */
-import { rectanguloPx } from './marco.js'
+import { METRO, rectanguloPx } from './marco.js'
 
 export const MARCO = Object.freeze({ x: 6312, y: 6565, eje: [0.9854, -0.1702] })
 
@@ -39,6 +39,16 @@ export const ALTO_TORRE_M = 14 // estimado: más altas que las crujías, como «
 const HOLGURA_M = 1
 
 const rect = ([a0, a1, b0, b1]) => rectanguloPx(MARCO, a1 - a0, b1 - b0, (a0 + a1) / 2, (b0 + b1) / 2)
+const LADOS_TORRE = 16
+/** La torre como polígono en píxeles: las mismas 16 caras del tronco, para que también choque a pie. */
+const torrePx = ({ a, b, radio }) => {
+  const [ux, uy] = MARCO.eje
+  return Array.from({ length: LADOS_TORRE }, (_, i) => {
+    const t = (i * 2 * Math.PI) / LADOS_TORRE
+    const [la, lb] = [(a + radio * Math.cos(t)) / METRO, (b + radio * Math.sin(t)) / METRO]
+    return [MARCO.x + la * ux - lb * uy, MARCO.y + la * uy + lb * ux]
+  })
+}
 const cuerpo = ([a0, a1, b0, b1]) => {
   const [da, db] = [a1 - a0, b1 - b0]
   return { tipo: 'cuerpo', a: (a0 + a1) / 2, b: (b0 + b1) / 2, giro: da >= db ? 0 : Math.PI / 2, largo: Math.max(da, db), ancho: Math.min(da, db), alto: ALTO_M, techo: 'plano' }
@@ -53,11 +63,11 @@ export const GUIA_MUSEO = 'Guía de Arquitectura y Paisaje de Caracas, «Museo H
 
 export const academiaMilitar = Object.freeze({
   id: 'academia-militar', nombre: 'Academia Militar de La Planicie', ...MARCO, nace: 4, muere: 0,
-  planta: Object.values(CRUJIAS).map(rect),
+  planta: [...Object.values(CRUJIAS).map(rect), ...TORRES.map(torrePx)],
   suprime: reserva, sinArboles: reserva, solarCompleto: true,
   partes: [
     ...Object.values(CRUJIAS).map(cuerpo),
-    ...TORRES.map(({ a, b, radio }) => ({ tipo: 'tronco', a, b, radio, alto: ALTO_TORRE_M, lados: 16 })),
+    ...TORRES.map(({ a, b, radio }) => ({ tipo: 'tronco', a, b, radio, alto: ALTO_TORRE_M, lados: LADOS_TORRE })),
   ],
   fuente: `plano de Razetti de 1911 (bloque rojo 27, «Academia Militar.—Colina Cajigal, al Oeste de Caracas», sobre la «Planicie Cajigal»); plano DCN de 1936 (contorno rotulado «Academia Militar», con los dos patios y las dos torres redondas del frente); plano DCN de 1946 (el mismo contorno, rotulado «Academia Militar»); ${FAC_PLANICIE} (obra empezada el 4-1-1904 y obra gruesa terminada el 4-4-1906; Chataing y Rosales, ganadores del concurso; «doble patio»; pórtico con torres laterales; ${COJO}); ${GUIA_MUSEO} («planta rectangular con un gran patio central»)`,
   verificar: [
