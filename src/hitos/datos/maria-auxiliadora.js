@@ -70,7 +70,7 @@ export const mariaAuxiliadora = Object.freeze({
   verificar: [
     'Alturas sin fuente: ninguna está medida ni publicada; salen de la proporción con el ancho leído en los planos.',
     'Plantas de 43 × 22 m (1911) y en cruz (1936 y 1946: nave de 36,8 × 12 m, crucero de 46,4 × 13 m y ábside de 6,6 m de radio): leídas a ojo sobre los planos, no mensura. El bloque de Razetti es macizo y no distingue la cruz: que el templo de 1911 sea el mismo de 1936 no está probado.',
-    'El calce del plano de 1911 corre aquí unos 22 m hacia el este, con la calle Norte 17 incluida: el bloque se pone pegado a la calle, como lo dibuja Razetti, y no donde cae el calce.',
+    'El calce del plano de 1911 corre aquí todo más de 20 m hacia el este, con la calle Norte 17 incluida (unos 22 m con el calce anterior y unos 25 m con el de #508, RMS LOO 6,89 m): el bloque se pone pegado a la calle, como lo dibuja Razetti, y no donde cae el calce.',
     'Fachada lisa: no se encontró ninguna vista fechada ni descripción de la fachada, de las torres ni de la cúpula, si las tenía. No se copia la basílica de hoy.',
     'El anexo angosto que el plano de 1936 dibuja pegado al brazo norte del crucero, por el este, no se dibuja: no se sabe qué era.',
   ],

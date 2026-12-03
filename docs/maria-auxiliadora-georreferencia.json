@@ -22,7 +22,7 @@
       "esquinas_con_filete": "(12557,5 · 7182,5), (12645 · 7210), (12636 · 7257,5), (12547,5 · 7230): unos 46 × 24 m",
       "rojo_sin_filete": "unos 42,5 × 22 m",
       "colegio_34": "(12545 · 7239), (12597,5 · 7252,5), (12575 · 7350), (12520 · 7332,5): unos 27 × 50 m, al sur del templo",
-      "desplazamiento": "el calce de 1911 corre aquí todo unos 22 m al este: el borde este de la calle N. 17 cae en x ≈ 12550 en 1911 y en x ≈ 12502 en 1936. El bloque se pone pegado a la calle, como lo dibuja Razetti"
+      "desplazamiento": "el calce de 1911 corre aquí todo más de 20 m al este: con el calce anterior a #508 (release datos-2026-12-01-1bc80d4) el borde este de la calle N. 17 cae en x ≈ 12550 en 1911 y en x ≈ 12502 en 1936, unos 22 m; con el calce de #508 (release datos-2026-12-03-c49f7c1, RMS LOO 6,89 m) el bloque 17 se corre otros 4 m al este, unos 25 m en total. El bloque se pone pegado a la calle, como lo dibuja Razetti"
     },
     "plano_1946": "la misma cruz en el mismo lugar, rotulada «Salesianos», dentro del conjunto edificado del colegio; a 1,1 m por píxel no se distinguen cambios de planta",
     "puntos_osm": {

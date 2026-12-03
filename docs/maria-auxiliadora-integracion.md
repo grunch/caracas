@@ -49,13 +49,14 @@ mosaico de 1936 (0,5 m por píxel).
 | Crucero | 12566 · 7171, 12590 · 7174, 12571 · 7265, 12545 · 7261 |
 | Ábside, punto más al este | 12595 · 7222 |
 | Cruz tendida (el eje) | de 12520 · 7206 a 12577 · 7216 |
-| Bloque 17 de Razetti (calzado) | 12557,5 · 7182,5 · 12645 · 7210 · 12636 · 7257,5 · 12547,5 · 7230 |
+| Bloque 17 de Razetti (con el calce anterior a #508) | 12557,5 · 7182,5 · 12645 · 7210 · 12636 · 7257,5 · 12547,5 · 7230 |
 
 El origen del hito es el **pie de la fachada oeste**, en el medio del muro: **(12508,9 · 7205,5)**, con el eje
 `[0,9814 · 0,192]` (unos 11°, la inclinación de la cruz tendida y de los bordes del crucero). En el marco del hito:
 
 - **1911**: un bloque de 43 × 22 m pegado a la calle (el rojo del bloque 17 sin su filete negro). El calce de 1911
-  corre aquí todo unos 22 m al este, calle N. 17 incluida; el bloque se pone donde lo dibuja Razetti respecto de la
+  corre aquí todo más de 20 m al este, calle N. 17 incluida (unos 22 m con el calce anterior y unos 25 m con el de
+  #508, cuyo RMS LOO es de 6,89 m); el bloque se pone donde lo dibuja Razetti respecto de la
   calle, no donde cae el calce.
 - **Desde 1936**: nave de 36,8 × 12 m (desde la fachada hasta el muro este del crucero), crucero de 46,4 × 13 m
   centrado a 30,3 m de la fachada, y ábside de 6,6 m de radio. Los dos puntos de OpenStreetMap de la iglesia de hoy
