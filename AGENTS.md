@@ -112,6 +112,14 @@ Límites: coordina agentes de una misma máquina; agentes en máquinas distintas
 Las tareas, su orden y su estado están en `specs/07-plan-de-implementacion.md`. Cada PR corresponde a una
 tarea (o subtarea) del plan y actualiza su fila (número de PR, estado).
 
+Que se cumpla lo comprueba una guardia, porque acordarse no alcanzó: el #446 encontró 65 filas caducas un día y
+116 cuatro días después. `node tools/plan-al-dia.mjs` compara cada fila con el estado real de su PR, y
+`.github/workflows/plan.yml` lo corre cada semana y abre o actualiza un issue con lo que no coincide. **Solo
+avisa**: no sabe cuál de las dos partes está mal (un PR sustituido, o un número que es un issue, son legítimos),
+y no reprocha las filas declaradas continuas o paraguas (`PARAGUAS`, en `tools/plan-al-dia-lib.mjs`). Lo que sí
+falla en el CI de cada PR es un **código de tarea repetido**: dos filas con el mismo ID dejan sin sentido
+«Tarea: T…» (`tests/unit/plan-al-dia.test.js`, #476).
+
 ## Flujo de PRs
 
 1. Rama nueva desde `main` (o desde la rama de la que depende): `feat/…`, `fix/…`, `refactor/…`, `chore/…`.
