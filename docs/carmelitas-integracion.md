@@ -140,7 +140,17 @@ se toca: lo reescribe la herramienta al regenerar los datos.
 
 **No se dibuja**: torre o espadaña del convento (el plano no trae ninguna); el interior de las alas; el Ministerio de
 Hacienda de 1889; el palacio de Chataing de 1907 (ni sus dos patios del plano de 1936, que serían planta sin
-alzado); la casa de la esquina suroeste antes de 1932. En esas épocas siguen las casas genéricas, y la ficha lo dice.
+alzado); la casa de la esquina suroeste antes de 1932. La ficha de cada época lo dice.
+
+**Corrección medida (2-12-2026, #480).** Donde esto decía «en esas épocas siguen las casas genéricas», la medición
+dice otra cosa: con `tools/cubiertas-lib.mjs` sobre el release `datos-2026-12-01-1bc80d4`, el punto de la marca
+`carmelitas` ([8732 · 6371]) **no cae sobre ninguna casa genérica** en 1889, 1911, 1936 ni 1946 —ni sobre un
+triángulo de techo ni dentro de una huella del `pak`—; la casa más cercana es la 350, a 25,3 m. El punto queda sobre
+suelo libre dentro del solar del convento. La reserva del hito solo actúa en 1772 y 1843 (`src/hitos/suprimir.js`),
+así que el hueco no lo abre el visor: viene de los datos publicados, y **por qué el generador no levanta casas en
+ese solar desde 1889 queda sin verificar** (anotado en el [#480](https://github.com/grunch/caracas/issues/480)). Lo
+mismo midió el [#481](https://github.com/grunch/caracas/pull/481) para el punto de `correos` en 1889 y 1911. Por eso
+las dos esquinas llevan su límite «hito pendiente» en `specs/reglas/limites-<año>.json`.
 
 La imagen de CIEV «Esquina de Carmelitas antes de 1907» y las tres «Palacio de Hacienda» de FAC no traen autor,
 fecha ni licencia: se consultaron y **no se usan como prueba ni se incorporan** al repo.
