@@ -84,6 +84,13 @@ describe('Casa Nacional de Beneficencia (#348)', () => {
     for (const [x, y] of oeste) expect(x).toBeGreaterThan(8803 - (y - 5800) * 0.157)
   })
 
+  test('las crujías miden lo que el modo a pie hace chocar alrededor del patio (CRUJIA_HITO_M de src/a-pie.js, 8 m)', () => {
+    // a pie, un hito con `patio` choca en una franja de 8 m junto a cada lado: crujías más anchas dejarían entrar al
+    // caminante en el macizo desde el patio (revisión de Codex en #509)
+    expect(casaBeneficencia.patio).toBe(true)
+    for (const ala of casaBeneficencia.partes) expect(ala.ancho).toBe(8)
+  })
+
   test('cuatro crujías alrededor de un patio, con cada vértice dentro del recinto', () => {
     expect(casaBeneficencia.partes).toHaveLength(4)
     // el alero de los tejados sale hasta 1 m del muro
@@ -106,6 +113,11 @@ describe('Asilo de Huérfanos (#349)', () => {
   test('el frente va sobre el borde norte de la calle del plano de 1936 (de 8360 · 4666 a 8580 · 4702)', () => {
     const sur = [...recinto].sort((p, q) => q[1] - p[1]).slice(0, 2)
     for (const v of sur) expect(aLaRecta(v, [8360, 4666], [8580, 4702]) * plano.metro).toBeLessThan(1)
+  })
+
+  test('a pie choca entera: su patio de 7 m de fondo es menor que el mínimo que el modo a pie deja caminar', () => {
+    // con `patio`, src/a-pie.js abriría un patio de 12 × 12 m (8 m de crujía por lado), más grande que el modelado
+    expect(asiloHuerfanos.patio).toBeFalsy()
   })
 
   test('el patio de 11 × 7 m queda abierto entre las cuatro crujías', () => {
