@@ -163,9 +163,10 @@ describe('la colisión de los hitos grandes y la entrada (revisión de #152)', (
     expect(choca(rejillaDeCasas(datos, 1, aMundo, grande.map(({ patio, ...h }) => h)), 46, 54)).toBe(true)
   })
 
-  test('hitosConPlanta conserva el patio de los hitos que lo modelan (Capitolio, Miraflores) y nada más', () => {
+  test('hitosConPlanta conserva el patio de los hitos que lo modelan (Capitolio, Miraflores, Hospital Civil) y nada más', () => {
     const conPatio = hitosConPlanta().filter((h) => h.patio).map((h) => h.id).sort()
-    expect(conPatio).toEqual(['capitolio', 'miraflores'])
+    // el Hospital Civil para hombres (#351): cuatro crujías de 8 m alrededor de un patio de 33 × 24 m
+    expect(conPatio).toEqual(['capitolio', 'hospital-civil-hoyo', 'miraflores'])
   })
 
   test('desde dentro de una planta sólida grande la entrada encuentra la calle aunque esté a más de 40 m', () => {

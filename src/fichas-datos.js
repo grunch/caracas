@@ -17,6 +17,7 @@
 import { FICHAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
+import { FICHAS_INDUSTRIA } from './industria-datos.js'
 import { FICHAS_PLAZAS } from './plazas-fichas.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
@@ -488,6 +489,30 @@ export const FICHAS = Object.freeze({
     ],
     dudas: 'Ninguna altura está medida ni publicada: el piso único de muro y teja se estima sobre fotos de 2008. La guía CCS dice que tiene dos pisos. Que el cuadro de 1889 termine en la crujía norte del patio es una inferencia sobre el plano de 1936; el plano de Mestre lo dibuja más largo. Flores da las obras entre 1785 y 1790; la guía CCS, entre 1787 y 1792.',
   },
+  'hospital-civil-hoyo': {
+    textos: [
+      [2, 'El 6 de diciembre de 1839 se dispuso «la refacción y acondicionamiento del edificio municipal que servía de Cuartel de Milicias» para destinarlo a hospital de Caridad para hombres, según la investigación de Roger Escalona publicada por la Sociedad Venezolana de Historia de la Medicina. El solar tenía al oeste la calle Leyes Patrias (Norte 2 – Sur 2), al norte la calle Unión, al sur la Cárcel Pública —el solar de La Rotunda— y al este una casa de particulares en la esquina del Hoyo. Esa casa no se modela.'],
+      [3, 'El plano de Mestre de 1889 lo numera 29, «Hospital civil», y dibuja su manzana justo al norte de la 30, «Cárcel»: esa mancha es la huella que ves. La esquina que los planos de 1889 y de 1936 rotulan «El Hospital» cae en su linde noroeste. En 1891 los enfermos pasaron al recién inaugurado Hospital Vargas.'],
+    ],
+    hoy: 'La manzana quedó entre las esquinas de El Hospital, El Hoyo y La Cárcel, al norte de la plaza La Concordia.',
+    dudas: 'La huella sale del polígono de Mestre calzado al mosaico de 1936, no de una mensura: Mestre dibuja la cuadra más larga que la del mapa, así que el frente va 14 m al sur, sobre la línea de fachada, para dejar libre la calle, y el fondo se recortó de 61 a 40 m para no pisar la huella de la cárcel, que el repo toma del plano de Razetti de 1911, posterior a la ampliación. Las cuatro crujías alrededor de un patio, la altura y los tejados son interpretativos: la fuente describe el programa del hospital, no su planta ni su alzado, y no se identificó ninguna vista de época. En 1843 aparece por continuidad, porque el decreto es de 1839 y el plano que lo dibuja es el de 1889. Razetti rotula en 1911 «Cuartel del Hoyo» en ese solar; que sea la misma fábrica reusada es una hipótesis sin fuente, y por eso el edificio no sigue después de 1889.',
+  },
+  'hospital-caridad': {
+    textos: [
+      [1, 'El hospital de Nuestra Señora de la Caridad para mujeres se empezó a construir el 8 de diciembre de 1685 «en un solar que lindaba con el Hospital de San Pablo» y abrió el 17 de diciembre de 1691, según la investigación de Roger Escalona publicada por la Sociedad Venezolana de Historia de la Medicina. Empezó con ocho camas y una sala para enfermas; el obispo Martí lo visitó en 1772. El Hospital de San Pablo, que quedaba entre este y la iglesia, no se modela.'],
+      [3, 'El plano de Mestre de 1889 lo numera 26 bis, «Hospital de mujeres»: una faja que atraviesa la cuadra de norte a sur, al oeste de donde estuvo San Pablo. La iglesia y el Hospital de San Pablo se demolieron en 1876; el de mujeres siguió abierto hasta que en 1891 sus enfermas pasaron al recién inaugurado Hospital Vargas.'],
+    ],
+    hoy: 'La cuadra quedó al oeste del Teatro Municipal, que se levantó donde estuvo la iglesia de San Pablo.',
+    dudas: 'La huella sale de la mancha del plano de 1889 calzado al mosaico de 1936 (RMS 7,6 m), no de una mensura, y va corrida 8 m al norte para que su frente dé a la calle del mapa, como en el plano. En 1772 y 1843 va la misma por continuidad: la leyenda del plano de 1843 no lo nombra, y tras el terremoto de 1812 un informe de 1814 halló «todos los hospitales derrumbados»; no se sabe si el edificio de 1889 es el de 1691. Las cuatro crujías alrededor de un patio angosto, la altura y los tejados son interpretativos: la fuente da el programa del hospital, no su planta.',
+  },
+  'hospital-linares': {
+    textos: [
+      [4, 'El edificio se levantó en 1893 para el Hospital de Niños, llamado Linares por su promotor, el banquero Juan Esteban Linares, entre las esquinas de Paradero y Puente Anauco. En 1910 el Gobierno lo compró para el Hospital Militar y Naval: el plano de Razetti de 1911 lo marca con la letra f, «Hospital Militar».'],
+      [5, 'Juan Vicente Gómez cedió la casa a la Cruz Roja Venezolana y mandó al Ministerio de Obras Públicas a reformarla, con demoliciones al fondo; las obras estaban terminadas el 14 de febrero de 1936 y el hospital se reinauguró ese año. El plano de 1936 todavía lo rotula «Hospital Militar»: su contorno, con dos patios y un cuerpo diagonal sobre la quebrada, es la planta que ves.'],
+    ],
+    hoy: 'Es el Hospital Carlos J. Bello de la Cruz Roja Venezolana, en La Candelaria.',
+    dudas: 'La planta de 1911 es la mancha del plano de Razetti y la de 1936, el contorno del plano DCN; Razetti pone el frente unos 20 m más atrás y no se sabe si es lo esquemático del plano o la reforma de 1935–1936. Qué parte es la de 1893 no se sabe. La altura (un piso alto con azotea) se estima sobre una foto sin fecha de la fachada. La salida de los militares es de 1931 según Escalona y posterior a 1934 según la fuente de 1953.',
+  },
   'hospital-vargas': {
     textos: [
       [3, 'Las obras del Hospital Vargas comenzaron en 1888. El plano de Mestre de 1889 ya dibuja su planta y lo identifica con el número 43, pero el hospital aún no estaba inaugurado: aquí se muestra en obra, con los muros de los pabellones sin techo. Ninguna fuente mide el avance de ese año; es una convención.'],
@@ -521,6 +546,11 @@ export const FICHAS = Object.freeze({
   },
   'palo-grande': {
     textos: [[4, 'La estación del Gran Ferrocarril de Venezuela, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.».']],
+  },
+  'lourdes-san-martin': {
+    textos: [[5, 'La capilla de la Inmaculada Concepción, en la esquina de Palo Grande, frente a la plaza Italia. La levantaron los padres franceses de los Hijos de María Inmaculada para la gente de El Guarataro: el padre Augusto Pavageau, sin estudios de arquitectura, dibujó el proyecto, y el padre José Calvet juntó el dinero recogiendo un centavo semanal entre los feligreses, por eso le decían «la capilla del centavo». Las obras arrancaron en 1922 y la primera misa fue en diciembre de 1924, pero hicieron falta doce años más para terminarla. Es neogótica, con tres naves y un deambulatorio, rosetón, dos torres con balaústres rematadas en aguja y sitio para unas 220 personas: se hizo para ser capilla, no iglesia.']],
+    hoy: 'Sigue en pie y desde 1957 se llama iglesia de Nuestra Señora de Lourdes. La plaza Italia de enfrente perdió buena parte de su extensión cuando el viejo camino de San Juan se convirtió en la avenida San Martín, en 1954.',
+    dudas: 'IAM Venezuela la da «iniciada en 1922 – culminada en 1936» sin decir el mes, y el corte de esta época es marzo de 1936: que estuviera terminada entonces no está probado. Lo que sostiene que la veas acá es que el plano del DCN la dibuja, con su símbolo de iglesia y su escalinata. Otra fuente, que el issue recoge sin abrir, la da por terminada en 1927, y un pie de foto de la revista Élite la muestra «en construcción» en 1927. La planta sale de leer a ojo el contorno del plano, sin mensura; ninguna altura está publicada y las del mapa son proporción. La escalinata del atrio, el sótano de la imprenta, los vitrales y el altar de mármol de los años 50 no se dibujan.',
   },
   'hotel-majestic': {
     textos: [[5, 'El Hotel Majestic fue inaugurado el 30 de diciembre de 1930 frente al Teatro Municipal y la antigua plaza de San Pablo. Por ello corresponde a la Caracas de 1936.'],
@@ -661,6 +691,15 @@ export const FICHAS = Object.freeze({
   'fc-central': {
     textos: [[3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad.']],
   },
+  'corazon-de-jesus': {
+    textos: [
+      [3, 'El plano de Mestre de 1889 ya dibuja aquí el templo XIV, «Corazon de Jesus», en el ángulo noreste de la esquina del mismo nombre. La guía CCS fecha la capilla en 1892, tres años después: lo que ves es la envolvente del solar, todavía sin fachada, porque ninguna fuente dice hasta dónde habían llegado las obras.'],
+      [4, 'La capilla que el padre Gregorio Rodríguez Obregón inauguró en 1892, conocida como «capilla del Catire». En 1903 pasó a los dominicos, que empezaron a reedificarla «de sencillo estilo neogótico». El plano de Razetti de 1911 la marca en rojo con el número 13.'],
+      [5, 'Los dominicos decidieron ampliarla en 1916 para hacerla basílica: conservaron la vieja fachada sobre la avenida Universidad y levantaron la nave derecha en 1918, la central en 1922 y la izquierda, consagrada a la Virgen del Rosario, en 1923. Las pilastras verticales le dan carácter a una pieza unitaria, sin los contrafuertes ni los arbotantes de las catedrales góticas europeas, y un rosetón central ilumina el altar mayor al atardecer.'],
+    ],
+    hoy: 'Sigue en pie y regentada por los dominicos, con la fachada que se reconstruyó en 1963 después de que en 1956 se demolieran ocho metros de la principal para abrir la avenida Fuerzas Armadas.',
+    dudas: 'Las plantas salen de leer a ojo el recuadro rojo de Razetti (1911) y el contorno del plano de 1936: no son mensura, y el recuadro de Razetti puede incluir los anexos. Ninguna altura está publicada; las del mapa son proporción del ancho leído. Las tres naves van dentro de una sola envolvente. Del alzado de la capilla de 1892 no se conoce ninguna imagen fechada, y la fachada de hoy es posterior al corte de 1956, así que no se copia. Las fuentes discrepan en el nombre del ingeniero («Guillermo Muñoz Tébar» en la guía CCS, «Luís Muñoz Tébar» en IAM Venezuela, que no se pudo abrir desde esta máquina) y en el año de la fachada nueva (1962 o 1963).',
+  },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...FICHAS_PUENTES_CRUCES,
@@ -668,5 +707,7 @@ export const FICHAS = Object.freeze({
   ...FICHAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...FICHAS_CIUDAD_UNIVERSITARIA,
+  // --- mataderos y cervecería, 1889–1911 (src/industria-datos.js) ---
+  ...FICHAS_INDUSTRIA,
   ...FICHAS_PLAZAS,
 })
