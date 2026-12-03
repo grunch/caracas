@@ -31,6 +31,7 @@ import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
 import { MARCAS_PLAZAS_CENTRO } from './plazas-centro-datos.js'
+import { MARCAS_EDUCACION } from './educacion-datos.js'
 import { MARCAS_ASISTENCIA } from './asistencia-datos.js'
 import { MARCAS_CONJUNTOS } from './conjuntos-datos.js'
 
@@ -412,6 +413,8 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZAS,
   // --- María Auxiliadora de los salesianos, en Sarría (src/salesianos-datos.js) ---
   ...MARCAS_SALESIANOS,
+  // --- el Colegio San José de Tarbes, el Liceo Fermín Toro y el Palacio de Educación (src/educacion-datos.js) ---
+  ...MARCAS_EDUCACION,
   // --- el Santuario de San José del Ávila (src/san-jose-del-avila-datos.js) ---
   ...MARCAS_SAN_JOSE_DEL_AVILA,
   // --- las plazas de Capuchinos, Washington y Falcón, con su hito de suelo (src/plazas-centro-datos.js) ---

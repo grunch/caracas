@@ -209,6 +209,17 @@
       "fecha": "2026-12-03",
       "pr": "https://github.com/grunch/caracas/pull/509",
       "issue": "https://github.com/grunch/caracas/issues/353"
+    },
+    {
+      "regla": "R9",
+      "elemento": "palacio-educacion",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8673,75 · 6637,25] del mosaico de 1936, el centro del cuadrilátero rayado que el plano DCN de 1936 rotula «MIN. DE EDUCACION» en el ángulo noreste de la esquina del Conde (vértices [8647 · 6601], [8707 · 6613], [8695 · 6673] y [8646 · 6662]; 843 m², docs/educacion-georreferencia.json). Su hito, \"palacio-educacion\", nace en 1946: la marca nace antes que él. Medido sobre los datos publicados (release datos-2026-12-03-c49f7c1, public/datos/ciudad.pak sha256 b6f8109f87710393ce0ff73a8126d341afb1d53560ab7534195b9906fb397490), punto dentro de huella: en 1936 el punto cae sobre la casa genérica 1629, un bloque de unos 66 × 33 m que vive desde 1772 y cubre la esquina, y no cae sobre el recinto de ningún hito en pie (los centros de los más cercanos, \"casa-amarilla\" y \"fomento\", quedan a 99 y 109 m). La calzada de esta época no se midió.",
+      "motivo": "El plano nombra el ministerio en esa esquina y la marca lo dice con su rótulo, pero el plano no deja saber qué edificio raya: la obra del palacio empezó en 1935 y su primera fase fue demoler la casona del Conde de San Javier (Fundación Arquitectura y Ciudad, https://fundaayc.com/2024/12/15/sabia-usted-127/), así que el rectángulo puede ser la casona o la obra empezada. Levantar ahí un volumen en 1936 sería inventar su estado. Decisión de Claude por delegación del responsable.",
+      "cierre": "La Memoria del Ministerio de Obras Públicas de 1935 o de 1936 (publicaba el avance de cada obra), la Gaceta Oficial del decreto del 19-12-1934 o prensa caraqueña de 1935-1936 que diga en qué estado estaba la obra en marzo de 1936, o una foto fechada y con licencia. Con eso se instala la etapa de 1936 del hito (obra o casona) y el límite se retira.",
+      "fecha": "2026-12-03",
+      "pr": "https://github.com/grunch/caracas/pull/512",
+      "issue": "https://github.com/grunch/caracas/issues/375"
     }
   ]
 }

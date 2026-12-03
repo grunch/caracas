@@ -129,11 +129,15 @@ describe('las casas coloniales del centro sin hito', () => {
     expect(marca.muere, 'muere = primera época en que ya no está; 5 es 1936').toBe(5)
   })
 
-  test('ninguna de las tres cae dentro de la planta ni de la reserva de un hito', () => {
+  test('ninguna de las tres cae dentro de la planta ni de la reserva de un hito en pie mientras ella vive', () => {
     for (const id of Object.keys(CASAS)) {
       const marca = MARCAS.find((m) => m.id === id)
       const p = [marca.x, marca.y]
-      for (const h of HITOS) {
+      // un hito que nace cuando la marca ya murió no la tapa: el Palacio de Educación (1946, #375) ocupa el solar de
+      // la casa del Conde de San Javier, que muere en 1936
+      const [nace, muere] = [marca.nace ?? 1, marca.muere || Infinity]
+      const coinciden = (h) => (h.nace ?? 0) < muere && (!h.muere || h.muere > nace)
+      for (const h of HITOS.filter(coinciden)) {
         for (const poligono of h.planta ?? []) {
           expect(puntoEnPoligono(p, poligono), `${id} cae en la planta de ${h.id}`).toBe(false)
         }

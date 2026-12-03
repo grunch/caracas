@@ -22,6 +22,7 @@ import { FICHAS_PLAZAS } from './plazas-fichas.js'
 import { FICHAS_SALESIANOS } from './salesianos-fichas.js'
 import { FICHAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-fichas.js'
 import { FICHAS_PLAZAS_CENTRO } from './plazas-centro-fichas.js'
+import { FICHAS_EDUCACION } from './educacion-fichas.js'
 import { FICHAS_ASISTENCIA } from './asistencia-fichas.js'
 import { FICHAS_CONJUNTOS } from './conjuntos-fichas.js'
 
@@ -716,6 +717,7 @@ export const FICHAS = Object.freeze({
   ...FICHAS_INDUSTRIA,
   ...FICHAS_PLAZAS,
   ...FICHAS_SALESIANOS,
+  ...FICHAS_EDUCACION,
   ...FICHAS_SAN_JOSE_DEL_AVILA,
   ...FICHAS_PLAZAS_CENTRO,
   // --- las casas de asistencia (src/asistencia-fichas.js) ---
