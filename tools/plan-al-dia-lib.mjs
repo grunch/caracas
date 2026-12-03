@@ -39,19 +39,29 @@ const NUMERO = /#(\d+)/g
 const MENCIONA_PR = /\bPRs?\b|pull\//i
 /** Un PR citado de forma explícita en la celda de estado: `PR #N` o un enlace `…/pull/N`. */
 const PR_EXPLICITO = /\bPRs?\s*#(\d+)|pull\/(\d+)/gi
+/** El repo cuyos PR compara la guardia: un enlace a otro repo no se resuelve contra este. */
+const ESTE_REPO = 'grunch/caracas'
+const ENLACE_A_PR = /https?:\/\/github\.com\/([^/\s)]+\/[^/\s)]+)\/pull\/\d+/gi
+/** El texto sin los enlaces a PR de otros repos: ni cuentan como PR ni dicen que la fila tenga uno. */
+const sinEnlacesAjenos = (texto) =>
+  texto.replace(ENLACE_A_PR, (enlace, repo) => (repo.toLowerCase() === ESTE_REPO ? enlace : ''))
+/** Los `#N` pegados al glifo (`✅ #5`, `✅ #5, #6`): en las tablas de cinco columnas, ése es el PR de la fila. */
+const PEGADOS_AL_ESTADO = /^\s*(?:✅|🔄|⏳|⛔)\s*(#\d+(?:\s*,\s*#\d+)*)/u
 
 /** Las celdas de una fila de tabla, sin los bordes. */
 const celdas = (linea) => linea.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim())
 const esSeparador = (linea) => /^\s*\|[\s:|-]+\|\s*$/.test(linea)
 const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => Number(m[1]))
 const explicitosDe = (texto) => [...texto.matchAll(PR_EXPLICITO)].map((m) => Number(m[1] ?? m[2]))
+const pegadosAlEstado = (texto) => numerosDe(texto.match(PEGADOS_AL_ESTADO)?.[1] ?? '')
 
 /**
  * Cada fila de las tablas de tareas del plan:
  * `{ id, linea, glifo, estado, numeros, explicitos, celdaDeEstado, mencionaPr }`.
  * Solo las tablas cuyo encabezado empieza por `ID`; `numeros` sale de la columna `PR` (si la tabla la tiene) y
  * de la celda de estado, nunca de las del medio. `explicitos` son los que la fila afirma que son PR: todo número
- * de la columna `PR` (lo dice su encabezado) y, en la celda de estado, los escritos `PR #N` o `…/pull/N`.
+ * de la columna `PR` (lo dice su encabezado, sea `#N` o un enlace) y, en la celda de estado, los pegados al glifo
+ * (`✅ #5`) y los escritos `PR #N` o `…/pull/N`. Los enlaces a PR de otros repos se quitan antes de leer nada.
  */
 export function filasDelPlan(markdown) {
   const lineas = markdown.replace(/\r\n/g, '\n').split('\n')
@@ -67,9 +77,11 @@ export function filasDelPlan(markdown) {
       continue
     }
     if (columnas === null || esSeparador(linea) || partes.length !== columnas) continue
-    const celdaDeEstado = partes.at(-1)
-    const celdaDePr = columnaDePr > 0 ? partes[columnaDePr] : ''
-    const explicitos = [...new Set([...numerosDe(celdaDePr), ...explicitosDe(celdaDeEstado)])]
+    const celdaDeEstado = sinEnlacesAjenos(partes.at(-1))
+    const celdaDePr = columnaDePr > 0 ? sinEnlacesAjenos(partes[columnaDePr]) : ''
+    const explicitos = [...new Set([
+      ...numerosDe(celdaDePr), ...explicitosDe(celdaDePr), ...pegadosAlEstado(celdaDeEstado), ...explicitosDe(celdaDeEstado),
+    ])]
     filas.push({
       id: partes[0].replace(/[`*]/g, '').trim(),
       linea: i + 1,
