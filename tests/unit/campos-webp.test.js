@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import sharp from 'sharp'
-import { AHORRO_MINIMO, INDICE_DE_CAMPOS, convertirCampo, salidasDeCampos, valeElReducido } from '../../tools/campos-webp-lib.mjs'
+import { AHORRO_MINIMO, CAMPOS, INDICE_DE_CAMPOS, convertirCampo, salidasDeCampos, valeElReducido } from '../../tools/campos-webp-lib.mjs'
 
 test('la regla del ahorro mínimo: se queda el reducido que ahorra el umbral, no el que empata ni el que engorda', () => {
   // Arrange: los bytes medidos de los cinco campos en el release datos-2026-12-01-1bc80d4
@@ -22,15 +22,16 @@ test('la regla del ahorro mínimo: se queda el reducido que ahorra el umbral, no
   expect(AHORRO_MINIMO).toBe(0.1)
 })
 
-test('las salidas del paso salen del índice: sin índice, solo el índice; con él, lo que declara', () => {
+test('las salidas del paso salen del índice: sin índice legible, el índice y el WebP completo de cada campo; con él, lo que declara', () => {
   // Arrange: un índice con un campo que tiene reducido y otro que no
   const campos = {
     'plano/suelo-manzanas-modernas.png': { completo: 'plano/suelo-manzanas-modernas.webp', reducido: 'plano/suelo-manzanas-modernas-2k.webp' },
     'plano/calles-1772.png': { completo: 'plano/calles-1772.webp' },
   }
 
-  // Act y Assert: un árbol sin índice deja al paso con una salida que falta, así que se corre
-  expect(salidasDeCampos(null)).toEqual([INDICE_DE_CAMPOS])
+  // Act y Assert: sin índice (o con uno que no se puede leer, que leerJsonSiHay también da como null) el paso
+  // sigue declarando el WebP completo de cada campo: si falta uno, el paso se corre y verificar falla (CodeRabbit, #484)
+  expect(salidasDeCampos(null)).toEqual([INDICE_DE_CAMPOS, ...CAMPOS.map((n) => `public/plano/${n}.webp`)])
   expect(salidasDeCampos({})).toEqual([INDICE_DE_CAMPOS])
   expect(salidasDeCampos(campos)).toEqual([
     INDICE_DE_CAMPOS,
