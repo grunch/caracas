@@ -30,6 +30,7 @@ import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_PLAZAS_CENTRO } from './plazas-centro-datos.js'
+import { MARCAS_EDUCACION } from './educacion-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -409,6 +410,8 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZAS,
   // --- María Auxiliadora de los salesianos, en Sarría (src/salesianos-datos.js) ---
   ...MARCAS_SALESIANOS,
+  // --- el Colegio San José de Tarbes, el Liceo Fermín Toro y el Palacio de Educación (src/educacion-datos.js) ---
+  ...MARCAS_EDUCACION,
   // --- las plazas de Capuchinos, Washington y Falcón, con su hito de suelo (src/plazas-centro-datos.js) ---
   ...MARCAS_PLAZAS_CENTRO,
 ])

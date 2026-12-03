@@ -1,0 +1,61 @@
+{
+  "alcance": "Tres edificios de la educación que los planos calzados dibujan: el Colegio San José de Tarbes de El Paraíso (#356), el Liceo Fermín Toro (#360) y el Palacio de Educación Nacional de la esquina del Conde (#375). Y lo que se miró, sin forma medible, para el Colegio San Ignacio (#357) y la Escuela Gran Colombia (#359)",
+  "fuente": "Mosaico del plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif); plano de Razetti de 1911 calzado (fuentes/derivados/1911/calzado.tif, recorte desde 1900 · 2353, RMS LOO 6,89 m); plano DCN de 1946 en su escaneo original (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif, unos 0,64 m por píxel), llevado al mosaico con la afín de los cruces de su cuadrícula de 1000 m (tools/geo/gcp/1946-cuadricula.json), y public/plano/1946/grande.webp para comparar",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel, sin desplazamiento (18.600 × 14.800 px)",
+  "metodo": "recortes ampliados 2 a 5 aumentos con rejilla de 20 px (10 m); para los bordes, una máscara del color del plano (el tinte de lo edificado en 1936, el rayado amarillo de los edificios públicos en 1946) muestreada a 1 m en el marco de cada edificio. Lectura a ojo; no es mensura",
+  "colegio-tarbes": {
+    "leyenda_1911": "n.º 35 «Colegio San José de Tarbes.—Av. de El Paraíso»",
+    "bloque_1911": "masa roja de unos 2.065 m², unos 60 × 43 m en el marco del edificio, con su centro en (6436,6 · 10398,3): unos 86 m al noreste del centro del cuerpo de 1936, al otro lado de la avenida. En El Paraíso el calce de 1911 no sirve para ubicarlo",
+    "plano_1889": "el plano de Mestre calzado no cubre El Paraíso",
+    "contorno_1936": "cuerpo edificado con un patio cuadrado en el medio, junto a la avenida; alas angostas y cuerpos sueltos al oeste y al sur",
+    "plano_1946": "el mismo cuerpo con el patio, en el mismo lugar",
+    "modelo": {
+      "origen_px": [6215, 10372],
+      "eje": [0.919, 0.395],
+      "cuerpo_m": { "a": [29, 92], "b": [22.5, 59.5] },
+      "patio_m": { "a": [53, 68], "b": [33.5, 47] },
+      "centro_del_patio_px": [6294, 10495],
+      "nota": "a a lo largo del frente de la avenida (hacia el este-sureste), b hacia el sur-suroeste. El cuerpo mide 63 × 37 m (2.331 m²) y el patio 15 × 13,5 m"
+    },
+    "osm": "el solar del colegio de hoy es la way 1365626503 (© colaboradores de OpenStreetMap, ODbL 1.0, solo para identificar); tres de las cuatro esquinas del cuerpo de 1936 caen dentro, y la del este (6366 · 10486) unos 3 m fuera"
+  },
+  "liceo-fermin-toro": {
+    "plano_1946": "contorno rayado en amarillo (el de los edificios públicos) de un cuerpo largo al este con tres alas paralelas al oeste, patios blancos entre ellas, y un cuerpo al sur con un remate redondo; el solar, con línea de trazos, entre las esquinas de Solís (8057,8 · 6755,1) y Marcos Parra (8001,4 · 7023,0). Sin rótulo",
+    "plano_1936": "manzana de casas, sin el liceo",
+    "modelo": {
+      "origen_px": [7994, 6772],
+      "eje": [0.978, 0.207],
+      "piezas_m": {
+        "cabeza": { "a": [-31, -3], "b": [-5, 4.5] },
+        "longitudinal": { "a": [-44, -3], "b": [4.5, 77.5] },
+        "ala1": { "a": [-72, -44], "b": [4.5, 18.5] },
+        "ala2": { "a": [-72, -44], "b": [25.5, 41.5] },
+        "ala3": { "a": [-72, -44], "b": [50.5, 69] },
+        "sur": { "a": [-66, -3], "b": [77.5, 97] }
+      },
+      "reserva_m": { "a": [-73, -2], "b": [-6, 98] },
+      "nota": "origen en la esquina noreste del cuerpo longitudinal; a hacia el este a lo largo de las alas, b hacia el sur. Huella de 5.845,5 m²"
+    },
+    "osm": "ways 217821096 (el solar), 1550047765 (el edificio) y 926041576 (el auditorio), © colaboradores de OpenStreetMap, ODbL 1.0, solo para comparar: la misma figura, corrida unos 10 m"
+  },
+  "palacio-educacion": {
+    "plano_1936": "cuadrilátero rayado rotulado «MIN. DE EDUCACION» en el ángulo noreste de la esquina del Conde (8626,0 · 6668,5), dentro de la manzana U1772-0205; ya leído en el comentario del #375",
+    "contorno_1936_px": [[8647, 6601], [8707, 6613], [8695, 6673], [8646, 6662]],
+    "lados_m": [30.6, 30.6, 25.1, 30.5],
+    "area_m2": 843,
+    "plano_1946": "la esquina va en el color liso de la manzana: ningún contorno de edificio, ni en el escaneo original",
+    "planos_anteriores": "la casona del Conde de San Javier: 45,1 × 38,6 m en 1889 y 39,5 × 28,5 m en 1911 (docs/casas-coloniales-centro-georreferencia.json)",
+    "osm": "way 221407680 «Biblioteca Simón Rodríguez» (© colaboradores de OpenStreetMap, ODbL 1.0, solo para comparar): unos 36 × 32,5 m, 1.185 m²; coincide con el cuadrilátero por el oeste, el norte y el sur, y se extiende unos 10 m más al este"
+  },
+  "colegio-san-ignacio": {
+    "plano_1936": "alrededor de la esquina de Mijares (8994,5 · 6190,0) solo hay manzanas de casas, sin rótulo ni contorno del colegio",
+    "plano_1946": "alrededor de la esquina, solo el color liso de las manzanas: el edificio de cinco pisos de 1940 no está dibujado",
+    "conclusion": "sin forma medible ni lado de la calle documentado: límite en el issue #357"
+  },
+  "escuela-gran-colombia": {
+    "plano_1911": "n.º 38 «Cuartel de Artillería.—S. 4.—Esquina Mamey»: bloque rojo en el ángulo noroeste de la manzana al sureste de la esquina de El Mamey (8187,9 · 8824,1), hacia x 8205–8300 · y 8840–8930",
+    "plano_1936": "la misma manzana en blanco (solar libre) con árboles y un cuerpo rayado chico al noreste",
+    "plano_1946": "un polígono rayado con resaltos en el noroeste de la manzana, hacia x 8185–8345 · y 8820–8955, y un rectángulo con contorno al sur, hacia x 8205–8330 · y 8975–9030; el resto de la manzana en el color liso",
+    "conclusion": "lo dibujado no coincide con la planta en U que publica guiaccs (sin licencia para usarla) y no se puede decidir qué es edificio y qué es patio: límite en el issue #359"
+  }
+}

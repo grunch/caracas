@@ -21,6 +21,7 @@ import { FICHAS_INDUSTRIA } from './industria-datos.js'
 import { FICHAS_PLAZAS } from './plazas-fichas.js'
 import { FICHAS_SALESIANOS } from './salesianos-fichas.js'
 import { FICHAS_PLAZAS_CENTRO } from './plazas-centro-fichas.js'
+import { FICHAS_EDUCACION } from './educacion-fichas.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -713,5 +714,6 @@ export const FICHAS = Object.freeze({
   ...FICHAS_INDUSTRIA,
   ...FICHAS_PLAZAS,
   ...FICHAS_SALESIANOS,
+  ...FICHAS_EDUCACION,
   ...FICHAS_PLAZAS_CENTRO,
 })
