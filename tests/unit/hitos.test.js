@@ -141,8 +141,8 @@ describe('construirHitos', () => {
     // Al refusionar las plazas (#501) sobre los hospitales (#498), que traen los templos (#494, #495) y la industria (#500):
     // la rama mide 671.630 y 1.151.218 y los topes suben a 674.000 y 1.154.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    // El Santuario San José del Ávila (#343) suma 528 en los dos: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
-    // la rama mide 674.210 y 1.153.798: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
+    // María Auxiliadora (#338) y el Santuario San José del Ávila (#343) suman 458 y 528: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
+    // con los dos se miden 674.668 y 1.154.256: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(677_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
