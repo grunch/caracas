@@ -40,9 +40,13 @@ export async function convertirCampo(png, { lado = 2048, ahorroMinimo = AHORRO_M
  * Las salidas reales del paso `campos-webp`, sacadas del índice que él mismo escribe: el índice y los WebP
  * que declara. Son variables porque la variante reducida solo existe donde ahorra (#477), así que el
  * pipeline las deriva de ahí en vez de suponerlas (`tools/datos.mjs`, como las teselas del plano). Sin
- * índice, solo el índice: al paso le falta una salida y se corre.
+ * índice legible (falta, o quedó a medio escribir y no se parsea: `leerJsonSiHay` da null en los dos casos),
+ * el índice y el WebP completo de cada campo, que existe siempre: así un WebP que falte todavía hace correr el
+ * paso y falla al verificar, en vez de quedar fuera de las salidas declaradas.
  */
 export const salidasDeCampos = (campos) => [
   INDICE_DE_CAMPOS,
-  ...Object.values(campos ?? {}).flatMap((c) => [c.completo, c.reducido].filter(Boolean)).map((r) => `public/${r}`),
+  ...(campos == null
+    ? CAMPOS.map((n) => `public/plano/${n}.webp`)
+    : Object.values(campos).flatMap((c) => [c.completo, c.reducido].filter(Boolean)).map((r) => `public/${r}`)),
 ]
