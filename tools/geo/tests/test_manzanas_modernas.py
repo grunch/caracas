@@ -48,6 +48,18 @@ def test_retiro_no_convierte_una_franca_delgada_en_manzana_residencial():
     assert r['descartadasTrasRetiro'][0]['motivo']=='sin espacio útil después del retiro'
 
 
+def test_en_1911_tampoco_queda_una_franja_sin_espacio_tras_el_retiro():
+    # M4-0374-A0 (retiro-1911, datos de main 3d1a9b2b): una tira de 20 m por 3,5 m a 0,5 m/px quedaba, tras el retiro
+    # de 1 m, en 25 m² con 1,5 m de ancho; le tocaba una casa más grande que ella, el corral se la quitaba y
+    # manzanas_completas fallaba («no deja espacio para árboles»). La red de quitar_franjas_sin_espacio vale en
+    # todas las épocas modernas, no solo desde 1936.
+    ds=datos([box(100,100,140,107)])
+    r=preparar(ds,[],[],[],4,.5)
+    assert r['manzanas']==[]
+    assert r['cobertura'][0]['estado']=='sin_area_nueva_util'
+    assert r['descartadasTrasRetiro'][0]['motivo']=='sin espacio útil después del retiro'
+
+
 def test_cara_con_isla_vacia_conserva_su_hueco():
     isla=box(40,40,60,60)
     cara=Polygon(box(0,0,100,100).exterior,[isla.exterior])
