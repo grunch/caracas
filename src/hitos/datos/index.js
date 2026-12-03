@@ -48,6 +48,7 @@ import { mariaAuxiliadora } from './maria-auxiliadora.js'
 import { sanJoseDelAvila } from './san-jose-del-avila.js'
 import { plazasCentro } from './plazas-centro.js'
 import { EDUCACION } from './educacion.js'
+import { asistencia } from './asistencia.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -82,6 +83,7 @@ export const HITOS = Object.freeze([
   mariaAuxiliadora, // #338: María Auxiliadora de los salesianos, en Sarría: el bloque de 1911 y la cruz de 1936
   ...EDUCACION, // #356, #360, #375: el Colegio San José de Tarbes (1911), el Liceo Fermín Toro y el Palacio de Educación (1946)
   sanJoseDelAvila, // #343: el Santuario de San José del Ávila: la iglesia de 1936 y el templo de 1945
+  ...asistencia, // #348, #349, #353, #355: Beneficencia, Huérfanos, Asilo de Mendigos de Cotiza y Psiquiátrico
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio

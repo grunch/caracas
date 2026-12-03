@@ -32,6 +32,7 @@ import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
 import { MARCAS_PLAZAS_CENTRO } from './plazas-centro-datos.js'
 import { MARCAS_EDUCACION } from './educacion-datos.js'
+import { MARCAS_ASISTENCIA } from './asistencia-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -417,4 +418,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_SAN_JOSE_DEL_AVILA,
   // --- las plazas de Capuchinos, Washington y Falcón, con su hito de suelo (src/plazas-centro-datos.js) ---
   ...MARCAS_PLAZAS_CENTRO,
+  // --- las casas de asistencia: Beneficencia, Huérfanos, Mendigos y Manicomio (src/asistencia-datos.js) ---
+  ...MARCAS_ASISTENCIA,
 ])
