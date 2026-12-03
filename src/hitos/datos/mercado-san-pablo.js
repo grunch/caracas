@@ -35,7 +35,7 @@ export const CENTRO_LEIDO_PX = Object.freeze([8055.8, 7696])
  * el dossier), y R13 lo baja de «grande» (ocupación 0,5234) a «chico» (0,4636), con lo que la manzana deja de
  * retirarse en 1889 y vuelve a llenarse de casas genéricas justo donde el plano de Mestre dibuja el bloque 26
  * solo, en un solar vacío (R7: «0 casas en lugares libres»). Lo que lo quita es un calce de 1889 mejor en
- * este sector (el de hoy cierra con RMS 7,64 m y p90 12,93 m) o retirar la manzana por lo que dibuja el plano
+ * este sector (el de hoy cierra con RMS 7,81 m y p90 13,11 m) o retirar la manzana por lo que dibuja el plano
  * y no por el umbral del 50 % de R13.
  */
 export const CORRIMIENTO_M = 8

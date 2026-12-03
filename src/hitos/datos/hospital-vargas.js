@@ -20,7 +20,7 @@ export const hospitalVargas = Object.freeze({
   ],
   fuente: 'Mestre (1889); SVHM (2006); El Cojo Ilustrado (1892); ver docs/issue-249-hospital-vargas.md.',
   verificar: [
-    'Huella nominal, no catastral; calce RMS LOO 7,64 m.',
+    'Huella nominal, no catastral; calce RMS LOO 7,81 m.',
     'Planta de 1889 durante obras; dimensiones y vanos interpretativos.',
     'Anexos de 1939 sin ubicación verificable; no modelados.',
     'Jardines y galerías quedan transitables; solo los pabellones y el núcleo son colisión.',
