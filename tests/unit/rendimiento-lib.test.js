@@ -56,19 +56,38 @@ describe('el presupuesto', () => {
   })
   it('compara cada tope: pasa, no pasa o sin medir', () => {
     expect(compararConPresupuesto(medicion, presupuesto)).toEqual([
-      { clave: 'casasMs', valor: 12500, tope: 5000, pasa: false },
-      { clave: 'tareaMasLargaMs', valor: 150, tope: 200, pasa: true },
-      { clave: 'msPorCuadroCentro', valor: null, tope: 16.6, pasa: null },
+      { clave: 'casasMs', valor: 12500, tope: 5000, meta: null, pasa: false },
+      { clave: 'tareaMasLargaMs', valor: 150, tope: 200, meta: null, pasa: true },
+      { clave: 'msPorCuadroCentro', valor: null, tope: 16.6, meta: null, pasa: null },
     ])
   })
   it('el informe dice una línea por tope', () => {
     expect(informeDelPresupuesto(compararConPresupuesto(medicion, presupuesto))).toBe(
       'casasMs: 12500 (tope 5000) · NO PASA\ntareaMasLargaMs: 150 (tope 200) · pasa\nmsPorCuadroCentro: — (tope 16.6) · sin medir')
   })
-  it('el presupuesto del repo solo tiene topes que la medición conoce', () => {
+  it('un tope que se cumple pero deja la meta del plan sin cumplir lo dice en su línea', () => {
+    // Arrange: el tope es la guardia (lo medido más margen) y la meta, lo que el plan T76 todavía quiere (#421)
+    const conMetas = { topes: { casasMs: 6000, tareaMasLargaMs: 500 }, metas: { casasMs: 5000, tareaMasLargaMs: 200 } }
+    const medido = { hitos: { casas: 5500 }, tareas: { mayorMs: 150 } }
+
+    // Act
+    const filas = compararConPresupuesto(medido, conMetas)
+
+    // Assert: sin esto, un tope rebasado y re-basado deja de avisar que la meta sigue lejos
+    expect(filas).toEqual([
+      { clave: 'casasMs', valor: 5500, tope: 6000, meta: 5000, pasa: true },
+      { clave: 'tareaMasLargaMs', valor: 150, tope: 500, meta: 200, pasa: true },
+    ])
+    expect(informeDelPresupuesto(filas)).toBe(
+      'casasMs: 5500 (tope 6000) · pasa · meta 5000 sin cumplir\ntareaMasLargaMs: 150 (tope 500) · pasa')
+  })
+  it('el presupuesto del repo solo tiene topes que la medición conoce, y una meta por tope', () => {
     const real = JSON.parse(readFileSync('tools/rendimiento/presupuesto.json', 'utf8'))
     expect(Object.keys(real.topes).sort()).toEqual(Object.keys(valoresDelPresupuesto({})).sort())
     for (const tope of Object.values(real.topes)) expect(tope).toBeGreaterThan(0)
+    // una meta sin tope no la mira nadie, y un tope sin meta pierde lo que el plan pedía
+    expect(Object.keys(real.metas).sort()).toEqual(Object.keys(real.topes).sort())
+    for (const [clave, meta] of Object.entries(real.metas)) expect(real.topes[clave]).toBeGreaterThanOrEqual(meta)
   })
 })
 
@@ -78,9 +97,24 @@ describe('el presupuesto del build', () => {
     { ruta: 'assets/main-A1.js', gzip: 170 * 1024 }, { ruta: 'assets/comun-B1.js', gzip: 130 * 1024 },
     { ruta: 'assets/ciudad-trabajador-C1.js', gzip: 40 * 1024 }, { ruta: 'assets/hitos-trabajador-D1.js', gzip: 95 * 1024 },
     { ruta: 'assets/esquinas-E1.js', gzip: 8 * 1024 }, { ruta: 'sw.js', gzip: 1280 },
+    // el texto histórico de las fichas: su propio bloque y el trozo puente que lo reexporta (#419, #445)
+    { ruta: 'assets/fichas-datos-F1.js', gzip: 45 * 1024 }, { ruta: 'assets/fichas-datos-G1.js', gzip: 100 },
   ]
   it('suma lo que index.html carga o precarga, los workers y el service worker; lo que se pide después no cuenta al abrir', () => {
-    expect(tamanosDelBuild(archivos, html)).toEqual({ jsAlAbrirKB: 300, trabajadoresKB: 135, servicioKB: 1.3 })
+    expect(tamanosDelBuild(archivos, html)).toEqual({ jsAlAbrirKB: 300, trabajadoresKB: 135, servicioKB: 1.3, fichasKB: 45.1 })
+  })
+  it('el bloque de las fichas tiene su propia cuenta, y si vuelve al grafo de entrada cuenta en las dos', () => {
+    // Arrange: un index.html que carga el bloque de fichas, como si alguien devolviera el import estático
+    const conFichas = `${html}<link rel="modulepreload" crossorigin href="./assets/fichas-datos-F1.js">`
+
+    // Act
+    const suelto = tamanosDelBuild(archivos, html)
+    const enElGrafo = tamanosDelBuild(archivos, conFichas)
+
+    // Assert: fuera del grafo no cuenta al abrir pero sí en su bloque; dentro, cuenta en los dos, así que
+    // mover el bloque de sitio no esconde sus bytes de ningún tope
+    expect([suelto.jsAlAbrirKB, suelto.fichasKB]).toEqual([300, 45.1])
+    expect([enElGrafo.jsAlAbrirKB, enElGrafo.fichasKB]).toEqual([345, 45.1])
   })
   it('compara con los topes; un tope sin medida no pasa', () => {
     expect(compararBuild({ jsAlAbrirKB: 300, trabajadoresKB: 160 }, { jsAlAbrirKB: 330, trabajadoresKB: 150, servicioKB: 3 })).toEqual([

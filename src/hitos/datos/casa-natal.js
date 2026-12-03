@@ -20,6 +20,16 @@ export const FACHADA_LEIDA_PX = Object.freeze([9262.6, 7168.2])
  * sitio sale del mosaico de 1936, y ahí la costura de las hojas se come el frente de esta cuadra: el borde de la
  * manzana (con su retiro de 1 m) queda de 9,0 a 9,7 m al oeste de la fachada de los planos. Se corre el solar entero (conserva sus
  * 22,40 × 60,50 m) lo que hace falta para que ningún punto del frente pise la calle del modelo.
+ *
+ * Qué haría falta para quitarlo, medido el 1-12-2026 sobre el release `datos-2026-12-01-1bc80d4` (#438): el
+ * mecanismo 1 de #404 (`tools/geo/solar_hitos.py`) **no alcanza**. Con `CORRIMIENTO_M` en 0 el mecanismo le
+ * suma a `V1772-36895-0-0` los 216,55 m² del recinto que quedan fuera de toda manzana, en las seis épocas y
+ * sin recortar ninguna otra, y ni el recinto ni la planta tocan el núcleo de calzada (0 m², igual que con el
+ * corrimiento); R13 sale idéntico en las seis épocas (chico, se conserva, una sola manzana). Pero la casa
+ * sobresaldría hasta 8,71 m del borde que la manzana tiene hoy —189,6 m² de los 1.192,1 de su planta—, o sea
+ * por delante de la línea de fachada de sus vecinas. Lo que lo quita es que el paso `costura` devuelva el
+ * frente de cuadra que la unión de las dos hojas de 1936 se comió, para que el borde de la manzana caiga
+ * donde los planos de 1889, 1911 y 1946 dibujan la fachada.
  */
 export const CORRIMIENTO_M = 9.7
 const METRO_POR_PX = 0.5
@@ -137,7 +147,7 @@ export const casaNatal = Object.freeze({
     'Alturas sin fuente: ninguna está medida ni publicada. Va un piso de 5 m a la calle y 4,2 a 4,6 m adentro, con tejado bajo.',
     'El piso alto anterior a 1812 no se dibuja: Landaeta dice que la casa «era de alto interiormente» y el DHV, que Juan Vicente Bolívar y Ponte le hizo un piso alto, pero ninguno dice dónde estaba ni desde cuándo. En 1772 va de un piso, como en la lámina de 1912.',
     'Solar de 22,40 × 60,50 m (DHV), ubicado sobre el rayado del plano de 1936: allí el ancho leído da 21,9 m y el fondo unos 60 m. El plano de 1946 dibuja un contorno 3 m más ancho.',
-    'La casa está corrida 9,7 m al oeste de donde la ponen los planos. Los de 1889, 1911 y 1946 dibujan la fachada en x ≈ 9263; en el mosaico de 1936, del que sale el tejido del sitio, la costura de las dos hojas tapa una franja de unos 23 m con la calle y el frente de esta cuadra, y la manzana del modelo termina 9,0 a 9,7 m antes. Para no dejar la casa metida en la calle se corre el solar entero hasta la línea de fachada de sus vecinas; el fondo queda 9,7 m más adentro de la manzana que el rayado del plano. Se deshace cuando el generador de manzanas corrija ese borde.',
+    'La casa está corrida 9,7 m al oeste de donde la ponen los planos. Los de 1889, 1911 y 1946 dibujan la fachada en x ≈ 9263; en el mosaico de 1936, del que sale el tejido del sitio, la costura de las dos hojas tapa una franja de unos 23 m con la calle y el frente de esta cuadra, y la manzana del modelo termina 9,0 a 9,7 m antes. Para no dejar la casa metida en la calle se corre el solar entero hasta la línea de fachada de sus vecinas; el fondo queda 9,7 m más adentro de la manzana que el rayado del plano. Medido el 1-12-2026 con los datos publicados: el mecanismo que reparte el solar de un hito (#404) no alcanza para quitarlo. Sin corrimiento, el recinto deja 216,55 m² fuera de toda manzana, que ese mecanismo le suma a la manzana en las seis épocas, y nada toca el núcleo de calzada; pero la casa sobresaldría hasta 8,71 m del borde que la manzana tiene hoy, por delante de la línea de fachada de sus vecinas. Lo que lo quita es que el generador devuelva el frente de cuadra que la costura de las hojas de 1936 se comió.',
     'Zaguán y dos patios según el IPC, que describe la casa restaurada. Los patios van donde el plano de 1936 deja blancos, corridos con el solar; su tamaño es interpretativo y no se sabe cómo eran antes de 1916. Los corredores no se dibujan: quedan dentro de las crujías.',
     'Fachada de 1772: la de la lámina de Landaeta (1912), que por su texto parece salir del cuadro que Néstor Hernández pintó en 1883 para mostrarla «con la forma que tenía entonces»: es una reconstrucción hecha cien años después.',
     'Fachada de 1843 y 1889: las mismas ventanas sin las rejas de madera. Las de hierro «que se le pusieron después del terremoto» (Landaeta) no se dibujan, y la lámina del Papel Periódico Ilustrado de 1883 que él cita no se consultó.',
