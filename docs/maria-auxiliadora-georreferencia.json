@@ -1,0 +1,72 @@
+{
+  "alcance": "El templo de María Auxiliadora de los salesianos y su colegio, en Sarría, calle Norte 17, de la esquina de Paradero a la de María Auxiliadora (issue 338)",
+  "fuente": "Mosaico del plano DCN de 1936 del repositorio (fuentes/derivados/1936/mosaico.tif) y plano de Razetti de 1911 calzado sobre él (fuentes/derivados/1911/calzado.tif, recorte desde 1900 · 2353); para 1946, public/plano/1946/grande.webp (plano DCN de 1946, 0,44 px por píxel del mosaico)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel, sin desplazamiento (18.600 × 14.800 px)",
+  "metodo": "recortes ampliados 4 a 6 aumentos con rejilla de 10 px y un mapa ASCII de la tinta a un carácter por píxel para los bordes. Lectura a ojo sobre trazos de 1 a 2 px. No es mensura.",
+  "leyenda_1911": {
+    "templo": "«(17) María Auxiliadora (Salecianos) N 17» (columna TEMPLOS; la (16) «María Auxiliadora S 7» es otra)",
+    "colegio": "«34 Colegio Salesiano.— N. 17.—Paradero á María Auxiliadora.» (columna EDIFICIOS PUBLICOS)"
+  },
+  "maria-auxiliadora": {
+    "identificacion_1936": "contorno en blanco con la cruz tendida del DCN (el símbolo de iglesia) y el rótulo «Capilla Salesianos» dos veces (en rojo y en negro); al sur, el bloque edificado del colegio con su patio; al oeste, la calle que Razetti rotula N. 17; la esquina «Paradero» rotulada en rojo al sur",
+    "contorno_1936_px": {
+      "muro_oeste": "de (12510 · 7196) a (12507 · 7219); en la esquina suroeste, un resalto de unos 3 × 1,5 m que no se modela",
+      "nave": "borde norte de (12510 · 7196) a (12561 · 7201,5); borde sur de (12512 · 7218) a (12553 · 7225)",
+      "crucero": "noroeste (12566 · 7171), noreste (12590 · 7174), sureste (12571 · 7265), suroeste (12545 · 7261)",
+      "abside": "semicírculo al este del crucero, de (12584 · 7208) a (12579 · 7233), con su punto más al este en (12595 · 7222)",
+      "simbolo": "cruz tendida de (12520 · 7206) a (12577 · 7216), con el travesaño en x ≈ 12547",
+      "anexo": "rectángulo angosto pegado al brazo norte del crucero, por el este, de x ≈ 12590 a 12598 y de y ≈ 7180 a 7212: no se modela",
+      "nota": "la cruz tendida da el eje: la nave va de oeste a este, con el ábside al este y la fachada sobre la calle. El brazo de norte a sur (el crucero) mide unos 46 m y es el más largo de la cruz"
+    },
+    "bloque_1911_px": {
+      "esquinas_con_filete": "(12557,5 · 7182,5), (12645 · 7210), (12636 · 7257,5), (12547,5 · 7230): unos 46 × 24 m",
+      "rojo_sin_filete": "unos 42,5 × 22 m",
+      "colegio_34": "(12545 · 7239), (12597,5 · 7252,5), (12575 · 7350), (12520 · 7332,5): unos 27 × 50 m, al sur del templo",
+      "desplazamiento": "el calce de 1911 corre aquí todo unos 22 m al este: el borde este de la calle N. 17 cae en x ≈ 12550 en 1911 y en x ≈ 12502 en 1936. El bloque se pone pegado a la calle, como lo dibuja Razetti"
+    },
+    "plano_1946": "la misma cruz en el mismo lugar, rotulada «Salesianos», dentro del conjunto edificado del colegio; a 1,1 m por píxel no se distinguen cambios de planta",
+    "puntos_osm": {
+      "vias": [
+        "https://www.openstreetmap.org/way/1369754014",
+        "https://www.openstreetmap.org/way/1369754015"
+      ],
+      "fuente": "© colaboradores de OpenStreetMap, ODbL 1.0 (https://www.openstreetmap.org/copyright); transformados con tools/geo/geo1936.py",
+      "nota": "la iglesia de hoy es una cruz con la nave de oeste a este, el crucero largo de norte a sur y el ábside redondo al este: la misma figura del plano de 1936, corrida unos 5 m al norte. Solo confirman la identificación y la orientación; su geometría no se usa"
+    },
+    "modelo": {
+      "origen_del_hito_px": [
+        12508.9,
+        7205.5
+      ],
+      "eje": [
+        0.9814,
+        0.192
+      ],
+      "templo_1911_m": {
+        "largo": 43,
+        "ancho": 22,
+        "centro_b": 1
+      },
+      "nave_m": {
+        "largo": 36.8,
+        "ancho": 12
+      },
+      "crucero_m": {
+        "centro_a": 30.3,
+        "centro_b": 0.3,
+        "largo": 46.4,
+        "ancho": 13
+      },
+      "abside_m": {
+        "centro_a": 37,
+        "centro_b": 0.3,
+        "radio": 6.6
+      },
+      "nota": "el origen es el pie de la fachada oeste, en el medio del muro; el eje (la inclinación de la cruz tendida y de los bordes del crucero, unos 11°) entra en la nave hacia el este. b crece hacia el sur"
+    }
+  },
+  "colegio-salesiano": {
+    "bloque_1936": "el bloque edificado con patio al sur del templo, desde y ≈ 7230 (ala junto a la calle) y y ≈ 7270 (bajo el brazo sur del crucero)",
+    "nota": "sin hito ni marca propia: el mapa ya levanta ese bloque del plano como tejido genérico, y una marca sobre casas genéricas abriría un límite R9 (specs/13). Lo nombra la ficha del templo"
+  }
+}
