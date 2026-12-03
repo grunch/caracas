@@ -40,9 +40,10 @@ Fuentes:
 | 1936 | P36: conjunto con patios en la esquina, unos 69 × 78 m, sin rótulo; SOSA rotula «Beneficencia» el edificio de la esquina de Salas | 1936 / 1937 | lugar: alta |
 | 1946 | Ningún plano ni texto la sitúa; después funcionó ahí el Puesto de Socorro de Salas (E06), sin fecha | — | **sin fuente**: no se dibuja |
 
-**Qué dibuja el código**: de 1889 a 1936, el cuadro de Mestre (53 × 52 m) con cuatro crujías de un piso (10 m de
-crujía, 6 m de alto y tejado de 2,4 m) alrededor de un patio de 33 × 32 m. Las crujías son interpretativas: Mestre
-y Razetti rellenan la huella entera. Las manchas de 1911 y 1936 son mayores y no se dibujan, porque no se sabe qué
+**Qué dibuja el código**: de 1889 a 1936, el cuadro de Mestre (53 × 52 m) con cuatro crujías de un piso (8 m de
+crujía, 6 m de alto y tejado de 2,4 m) alrededor de un patio de 37 × 36 m. Las crujías son interpretativas: Mestre
+y Razetti rellenan la huella entera. Miden 8 m porque es la franja que el modo a pie hace chocar junto a cada lado de
+un hito con patio (`CRUJIA_HITO_M` en `src/a-pie.js`): así el patio que se camina es el que se ve. Las manchas de 1911 y 1936 son mayores y no se dibujan, porque no se sabe qué
 parte era la casa y qué parte anexos o casas vecinas. El frente queda a menos de 1,5 m del borde norte de la calle
 Oeste 5 del plano de 1936 (de 8790 · 5866 a 8980 · 5901) y todo el recinto queda al este de la calle Salas.
 
@@ -58,7 +59,8 @@ Oeste 5 del plano de 1936 (de 8790 · 5866 a 8980 · 5901) y todo el recinto que
 | Hoy | «El núcleo original de la edificación es de planta cuadrada de aproximadamente 28 m por 28 m», patio de «unos 11 m por 7 m»; la segunda planta en U es de hacia 1993 (SIG) | 2013 | medidas: aproximadas |
 
 **Qué dibuja el código**: desde 1911, el núcleo de 28 × 28 m de un piso (crujías de 10,5 m al frente y al fondo y
-de 8,5 m a los lados, 6 m de alto) alrededor de un patio de 11 × 7 m. El frente va sobre el borde norte de la calle
+de 8,5 m a los lados, 6 m de alto) alrededor de un patio de 11 × 7 m. En el modo a pie choca entera, sin patio: el patio es menor que el que ese modo deja
+caminar. El frente va sobre el borde norte de la calle
 que dibuja el plano de 1936 (de 8360 · 4666 a 8580 · 4702) y el recinto queda centrado en la mancha de Razetti. En
 1889 solo hay marca, en el centro de la mancha de Mestre, con su límite R9 en `specs/reglas/limites-1889.json`: la
 mancha no se parece al núcleo de hoy y no se sabe qué casa era. En 1936 y 1946 va por continuidad (S53), porque el

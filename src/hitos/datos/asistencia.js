@@ -44,7 +44,8 @@ function crujiasConPatio({ frente, fondo, crujiaFrente, crujiaLado, alto, altoTe
 // de la calle Salas: cabe en la esquina noreste de Salas, donde el plano de Razetti pinta la g «Beneficencia» y el de
 // 1936 dibuja un conjunto con patios.
 const beneficencia = { x: 8866.6, y: 5827.1, eje: [0.9898, 0.1421] } // el medio del cuadro de Mestre
-const BENEFICENCIA = { frente: 53, fondo: 52, crujiaFrente: 10, crujiaLado: 10, alto: 6, altoTecho: 2.4 }
+// crujías de 8 m: lo que el modo a pie hace chocar junto a cada lado de un hito con patio (CRUJIA_HITO_M, src/a-pie.js)
+const BENEFICENCIA = { frente: 53, fondo: 52, crujiaFrente: 8, crujiaLado: 8, alto: 6, altoTecho: 2.4 }
 const recintoBeneficencia = [rectanguloPx(beneficencia, BENEFICENCIA.frente, BENEFICENCIA.fondo)]
 
 // frente = a lo largo de la calle; con el eje hacia el este, b > 0 es el sur: la calle Oeste 5
@@ -55,7 +56,7 @@ export const casaBeneficencia = Object.freeze({
   fuente: `${P89} (n.º 19 «Casa de Beneficencia»); ${P11} (g «Beneficencia», en la lista de hospitales); ${P36} (el conjunto con patios de la esquina, sin rótulo); ${SOSA} (rótulo «Beneficencia» sobre el edificio de la esquina de Salas); ${ESCALONA} («el inmueble situado en la calle Oeste 5, entre las esquinas de Mercedes y Salas»); ${SVHM53} (fundada en 1874; en 1876 «su local era propio»)`,
   verificar: [
     'Huella del cuadro de Mestre (1889), no mensura: 53 × 52 m en las tres épocas. La mancha roja de Razetti (1911, unos 71 × 60 m en dos cuerpos) y el conjunto del plano de 1936 (unos 69 × 78 m, con un cuerpo más al norte) ocupan la misma esquina pero son mayores; qué parte es la casa de 1874 y qué parte anexos o casas vecinas no se sabe, y no se dibujan.',
-    'Las cuatro crujías de un piso alrededor de un patio de 33 × 32 m son el partido corriente de una casa de asistencia, no un levantamiento: Mestre y Razetti rellenan la huella entera. Altura, tejados y vanos son interpretativos; la vista pictórica de Sosa no tiene licencia establecida y no se copia.',
+    'Las cuatro crujías de un piso alrededor de un patio de 37 × 36 m son el partido corriente de una casa de asistencia, no un levantamiento: Mestre y Razetti rellenan la huella entera. Altura, tejados y vanos son interpretativos; la vista pictórica de Sosa no tiene licencia establecida y no se copia.',
     'Hasta 1936: el plano de Sosa (posterior a marzo de 1936, según su sello) aún la rotula ahí. No hay plano ni fuente que la sitúe en 1946; después funcionó en el inmueble el Puesto de Socorro de Salas (Escalona), sin fecha.',
     'La fundación tiene tres fechas en las fuentes (decreto del 14-12-1865, 20-2-1870 y 1874); el mapa no depende de ella porque empieza en 1889.',
   ],
@@ -73,7 +74,8 @@ const recintoHuerfanos = [rectanguloPx(huerfanos, HUERFANOS.frente, HUERFANOS.fo
 
 export const asiloHuerfanos = Object.freeze({
   id: 'asilo-huerfanos', nombre: 'Asilo de Huérfanos', ...huerfanos, nace: 4, muere: 0,
-  planta: recintoHuerfanos, suprime: recintoHuerfanos, sinArboles: recintoHuerfanos, solarCompleto: true, patio: true,
+  // sin `patio`: el de 11 × 7 m es menor que el que el modo a pie deja caminar (src/a-pie.js), así que choca entera
+  planta: recintoHuerfanos, suprime: recintoHuerfanos, sinArboles: recintoHuerfanos, solarCompleto: true,
   partes: crujiasConPatio(HUERFANOS),
   fuente: `${P11} (m «Asilo de Huérfanos», en la lista de hospitales); ${SVHM53} («fundado por el Licenciado Agustín Aveledo entre las esquinas de Portillo y Dos Pilitas, donde actualmente se haya aún»); ${SIGILLO} (fundado el 24-7-1878; núcleo de 28 × 28 m con patio de 11 × 7 m; la segunda planta es una ampliación de hacia 1993)`,
   verificar: [
