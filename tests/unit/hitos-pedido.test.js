@@ -61,7 +61,7 @@ describe('los hitos fuera del hilo de la página', { timeout: 60_000 }, () => {
   })
 })
 
-it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Maternidad, el Hotel Ávila, el Asilo de Cotiza, el Psiquiátrico, el Liceo Fermín Toro, el Palacio de Educación) se construye aparte del arranque histórico',()=>{
+it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Maternidad, el Hotel Ávila, el Asilo de Cotiza, el Psiquiátrico, el Cuartel de Bomberos, el Liceo Fermín Toro, el Palacio de Educación) se construye aparte del arranque histórico',()=>{
  expect(referencia.rangos.some(r=>r.id.startsWith('silencio-'))).toBe(false)
  const futuro=datosDeHitos(plano,true)
  expect(referencia.rangos.some(r=>r.id==='concordia')).toBe(false)
@@ -72,6 +72,8 @@ it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Matern
  expect(futuro.rangos.filter(r=>r.id==='hotel-avila')).toHaveLength(1) // #372
  expect(futuro.rangos.filter(r=>r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico')).toHaveLength(2) // #355, #353
  expect(referencia.rangos.some(r=>r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico')).toBe(false)
+ expect(futuro.rangos.filter(r=>r.id==='bomberos-plaza-lopez')).toHaveLength(1) // #347
+ expect(referencia.rangos.some(r=>r.id==='bomberos-plaza-lopez')).toBe(false)
  // #360, #375
  for(const id of ['liceo-fermin-toro','palacio-educacion']){
   expect(futuro.rangos.filter(r=>r.id===id)).toHaveLength(1)
@@ -81,6 +83,6 @@ it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Matern
  expect(referencia.rangos.some(r=>r.id==='maternidad')).toBe(false)
  expect(referencia.rangos.some(r=>r.id==='hotel-avila')).toBe(false)
  expect(futuro.rangos.filter(r=>r.id==='concordia')).toHaveLength(1)
- expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad'||r.id==='hotel-avila'||r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico'||r.id==='liceo-fermin-toro'||r.id==='palacio-educacion')).toBe(true)
+ expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad'||r.id==='hotel-avila'||r.id==='bomberos-plaza-lopez'||r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico'||r.id==='liceo-fermin-toro'||r.id==='palacio-educacion')).toBe(true)
  expect(futuro.indices.length/3).toBeLessThan(500_000)
 },15000)

@@ -9,6 +9,7 @@ import {codificarArboles} from './arboles-lib.mjs'
 import {retirarPorHitos} from './hitos-manzanas.mjs'
 import {resumenDeRetiradas,resumenDeSolares,zonasDeArboladoEpoca} from './hitos-manzanas-lib.mjs'
 import {ajustarAlSolar,nucleosDeCalzada} from './solar-hitos.mjs'
+import {recortarHeredadas} from './heredadas-hitos.mjs'
 import {abrirPlazas,plazasDeReferencia,sueloDeHitos} from './plazas-manzanas.mjs'
 import {hitosConPlanta} from '../src/hitos/plantas.js'
 const [añoTxt,anterior,salida]=process.argv.slice(2),año=Number(añoTxt),epoca=[1772,1843,1889].indexOf(año)+1
@@ -33,7 +34,8 @@ const heredadasQueQuedan=solar.manzanas.filter(m=>!esPropia(m))
 let manzanas=solar.manzanas.filter(esPropia)
 for(const m of manzanas)m.casas=casasDeManzana(m,{metro:meta.metro})
 manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,epoca),metro:meta.metro})
-const {ciudad,informe}=integrarManzanasEpoca(datos,manzanas,epoca,{retiradas:[...heredadas.retiradas,...solar.zonas],abiertas:apertura.zonas})
+// Las heredadas que entran en un hito en pie sin que el visor las suprima pierden lo que cae en su recinto (#491).
+const {ciudad,informe}=integrarManzanasEpoca(datos,manzanas,epoca,{retiradas:[...heredadas.retiradas,...solar.zonas],abiertas:apertura.zonas,recortadas:recortarHeredadas(datos,epoca,meta.metro)})
 const completas=[...heredadasQueQuedan,...informe.manzanas].map(m=>({...m,arboles:m.arboles.map(a=>({...a,nace:epoca,muere:epoca+1}))}))
 const porId=new Map(completas.map(m=>[m.id,m])),bytes=await readFile(`${anterior}/arboles.bin`),arboles=[]
 for(let o=0;o<bytes.length;o+=8){const v=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:v&7,muere:(v>>3)&7,silvestre:!!(v&64)})}
@@ -43,5 +45,5 @@ const guardar=(nombre,d)=>writeFile(`${salida}/${nombre}`,JSON.stringify(d))
 await guardar('ciudad.json',ciudad)
 await guardar(`manzanas-${año}-informe.json`,{...informe,manzanas:completas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,devueltosPorHito:solar.devueltos,plazasAbiertas:apertura.aperturas,propuestaVisual:true,retiroSolicitadoM:1})
 await writeFile(`${salida}/arboles.bin`,codificarArboles(arbolesNuevos,meta.metro))
-const resumen={año,manzanas:completas.length,heredadas:heredado.manzanas.length,nuevas:manzanas.length,excepciones:completas.filter(m=>m.limiteRetiro).map(m=>m.id),casasHeredadas:informe.casasHeredadas,casasNuevas:informe.casasNuevas,casasRetiradasPorHito:informe.casasRetiradasPorHito,casasRetiradasPorPlaza:informe.casasRetiradasPorPlaza,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares),plazasAbiertas:apertura.aperturas.map(a=>({manzana:a.manzana,plaza:a.plaza,areaM2:Math.round(a.areaM2)}))}
+const resumen={año,manzanas:completas.length,heredadas:heredado.manzanas.length,nuevas:manzanas.length,excepciones:completas.filter(m=>m.limiteRetiro).map(m=>m.id),casasHeredadas:informe.casasHeredadas,casasNuevas:informe.casasNuevas,casasRetiradasPorHito:informe.casasRetiradasPorHito,casasRecortadasPorHito:informe.casasRecortadasPorHito,casasRetiradasPorPlaza:informe.casasRetiradasPorPlaza,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares),plazasAbiertas:apertura.aperturas.map(a=>({manzana:a.manzana,plaza:a.plaza,areaM2:Math.round(a.areaM2)}))}
 await guardar('resumen.json',resumen);console.log(resumen)

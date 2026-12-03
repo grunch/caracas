@@ -1,0 +1,66 @@
+from shapely.geometry import Polygon
+from heredadas_hitos import recortar, recortar_casas, AREA_MINIMA_M2, ROCE_M2
+
+METRO = .5  # 1 px = 0,5 m
+
+
+def cuadro(x, y, ancho, alto):
+    return [[x, y], [x+ancho, y], [x+ancho, y+alto], [x, y+alto]]
+
+
+def area(p):
+    return Polygon(p).area
+
+
+def test_quita_de_la_huella_lo_que_cae_en_el_recinto():
+    # Arrange: la casa (40 × 40 px) asoma 4 px dentro de la plaza
+    huella, plaza = cuadro(64, 0, 40, 40), cuadro(100, 0, 100, 100)
+    # Act
+    r = recortar(huella, [plaza], METRO)
+    # Assert
+    assert r['igual'] is False
+    assert abs(area(r['huella']) - 36*40) < 1e-6
+    assert Polygon(r['huella']).intersection(Polygon(plaza)).area < 1e-9
+
+
+def test_varios_recintos_se_quitan_juntos():
+    huella = cuadro(64, 0, 40, 40)
+    r = recortar(huella, [cuadro(100, 0, 100, 100), cuadro(0, 30, 200, 100)], METRO)
+    assert abs(area(r['huella']) - 36*30) < 1e-6
+
+
+def test_la_que_apenas_roza_queda_igual():
+    # menos de ROCE_M2 en común es el calce, no una casa dentro del hito
+    lado = (ROCE_M2/2)**.5/METRO  # medio metro cuadrado
+    huella = cuadro(0, 0, 40, 40)
+    r = recortar(huella, [cuadro(40-lado, 0, 100, lado)], METRO)
+    assert r == {'igual': True, 'huella': huella}
+
+
+def test_sin_resto_util_la_casa_se_va():
+    # lo que queda fuera del recinto mide menos que AREA_MINIMA_M2
+    ancho = AREA_MINIMA_M2/2/(40*METRO*METRO)  # una tira de 40 px de largo y la mitad del área mínima
+    r = recortar(cuadro(0, 0, 40, 40), [cuadro(ancho, -10, 100, 100)], METRO)
+    assert r == {'igual': False, 'huella': None}
+
+
+def test_si_el_recinto_la_parte_queda_el_trozo_mayor():
+    r = recortar(cuadro(0, 0, 100, 20), [cuadro(30, -10, 10, 40)], METRO)
+    assert abs(area(r['huella']) - 60*20) < 1e-6
+    assert min(x for x, _ in r['huella']) >= 40 - 1e-9
+
+
+def test_el_anillo_sale_antihorario_y_sin_repetir_el_primer_vertice():
+    r = recortar(cuadro(64, 0, 40, 40), [cuadro(100, 0, 100, 100)], METRO)
+    assert r['huella'][0] != r['huella'][-1]
+    p = Polygon(r['huella'])
+    assert p.exterior.is_ccw is Polygon(cuadro(64, 0, 40, 40)).exterior.is_ccw
+
+
+def test_recortar_casas_conserva_el_indice_y_no_toca_la_entrada():
+    casas = [{'i': 7, 'huella': cuadro(64, 0, 40, 40), 'recintos': [cuadro(100, 0, 100, 100)]}]
+    antes = [dict(c) for c in casas]
+    r = recortar_casas(casas, METRO)
+    assert casas == antes
+    assert [c['i'] for c in r] == [7]
+    assert r[0]['igual'] is False

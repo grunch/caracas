@@ -24,6 +24,7 @@ import { FICHAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-fichas.js'
 import { FICHAS_PLAZAS_CENTRO } from './plazas-centro-fichas.js'
 import { FICHAS_EDUCACION } from './educacion-fichas.js'
 import { FICHAS_ASISTENCIA } from './asistencia-fichas.js'
+import { FICHAS_CONJUNTOS } from './conjuntos-fichas.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -721,4 +722,5 @@ export const FICHAS = Object.freeze({
   ...FICHAS_PLAZAS_CENTRO,
   // --- las casas de asistencia (src/asistencia-fichas.js) ---
   ...FICHAS_ASISTENCIA,
+  ...FICHAS_CONJUNTOS,
 })
