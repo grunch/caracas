@@ -66,9 +66,9 @@ test('los dos cruces no le cambian la vida a ninguna casa, y en 1911 no queda ca
   await page.waitForFunction(() => window.lab?.ready)
   test.skip(!(await hayDato(page, 'datos/arboles.bin', 'octet-stream')), 'sin los árboles')
   const medido = await page.evaluate(async (ids) => {
-    const [{ cargarPak }, { HITOS }, { suprimirTechos, zonasDeSupresion, puntoEnPoligono }, { decodificarArboles }, { suprimirArbolesDeHitos }, { poligonosConVida }] = await Promise.all([
+    const [{ cargarPak }, { HITOS }, { suprimirTechos, zonasDeSupresion, puntoEnPoligono }, { decodificarArboles }, { suprimirArbolesDeHitos }, { poligonosConVida }, { enPieEn }] = await Promise.all([
       import('/src/pak.js'), import('/src/hitos/datos/index.js'), import('/src/hitos/suprimir.js'), import('/src/arboles.js'),
-      import('/src/hitos/suprimir-arboles.js'), import('/src/hitos/datos/fases-geometricas.js'),
+      import('/src/hitos/suprimir-arboles.js'), import('/src/hitos/datos/fases-geometricas.js'), import('/src/vida.js'),
     ])
     const casas = await cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array })
     const sin = suprimirTechos(casas, zonasDeSupresion(HITOS.filter(h => !ids.includes(h.id))))
@@ -79,7 +79,8 @@ test('los dos cruces no le cambian la vida a ninguna casa, y en 1911 no queda ca
     const vivoEn1911 = (nace, muere) => nace <= 4 && (muere === 0 || muere > 4)
     let casasEnLaHuella = 0
     for (let t = 0; t < casas.techos.length / 4; t++) {
-      if (!vivoEn1911(con[t] % 8, Math.floor(con[t] / 8))) continue
+      // enPieEn, no nace/muere a mano: la vida que dejan los hitos puede traer un hueco de épocas (src/vida.js)
+      if (!enPieEn(con[t], 4)) continue
       const [inicio, cuantos] = [casas.techos[t * 4], casas.techos[t * 4 + 1]]
       for (let k = inicio; k < inicio + cuantos; k++) {
         if (zonas.some(z => puntoEnPoligono([casas.vertices[k * 2], casas.vertices[k * 2 + 1]], z))) { casasEnLaHuella++; break }

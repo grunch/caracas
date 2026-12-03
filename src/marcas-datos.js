@@ -26,6 +26,7 @@
 import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
+import { MARCAS_INDUSTRIA } from './industria-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -141,7 +142,7 @@ export const MARCAS = Object.freeze([
   // dibuja en 1772 y 1843; del Ministerio de Hacienda que lo ocupó va solo el nombre.
   { id: 'carmelitas', hito: 'carmelitas', nombres: [[1, 'Convento de las Carmelitas', 'El convento de las carmelitas descalzas, que dio nombre a la esquina.'], [3, 'Ministerio de Hacienda']], x: 8732, y: 6371, nace: 1, nivel: 3, alto: 9,
     fuente: `${L43('H', 'Conv. de Carmelitas')}; ${P89} (18 «Mº de Hacienda»); ${P11} (6 «Ministerio de Hacienda — Norte 4, esquina Carmelitas»); ${P36} («Minist. de Hacienda»); convento: planos de 1736 del Archivo General de Indias, redibujados por la Fundación CIEV, https://fundacionciev.com/convento-carmelitas-descalzas-caracas; palacio de 1907: Leszek Zawisza, Diccionario de Historia de Venezuela, https://bibliofep.fundacionempresaspolar.org/dhv/entradas/c/chataing-alejandro/`,
-    dudas: `${SIN_LEYENDA} El plano de 1946 no rotula el edificio: se mantiene el nombre de 1936. Desde 1889 el edificio no se dibuja.` },
+    dudas: `${SIN_LEYENDA} El plano de 1946 no rotula el edificio: se mantiene el nombre de 1936. Desde 1889 el edificio no se dibuja: el hito del convento muere en esa época y ni el Ministerio de Hacienda de 1877–1906 ni el palacio que Chataing levantó en 1907 tienen pisos ni planta en ninguna fuente consultada, así que el rótulo va solo. La excepción a R9 queda registrada como límite «hito pendiente» en specs/reglas/limites-1889.json, -1911.json, -1936.json y -1946.json (#480). Medido con tools/cubiertas-lib.mjs sobre el release datos-2026-12-01-1bc80d4, en esas cuatro épocas el punto no cae sobre ninguna casa genérica —la más cercana está a 25,3 m— sino sobre suelo libre dentro del solar del convento; por qué el solar queda sin casas desde 1889 está **sin verificar**.` },
   // La casa del ángulo suroeste: el nombre que le da cada plano. Se dibuja desde 1936, ya reformada para Correos.
   { id: 'correos', hito: 'correos', nombres: [[3, 'Comandancia de Armas'], [4, 'Ministerio de Guerra y Marina'], [5, 'Correos', 'La oficina principal de correos, en la esquina de Carmelitas.']], x: 8626, y: 6446, nace: 3, nivel: 3, alto: 10,
     fuente: `${P89} (17 «Comandancia de armas»); ${P11} (7 «Ministerio de Guerra y Marina — N. 4 y O. 1, esquina Carmelitas»); ${P36} («Ofic. Principal de Correos»); reforma de 1932: Caracas del valle al mar. Guía de arquitectura y paisaje, https://guiaccs.com/en/obras/post-and-telegraph-building/`,
@@ -250,8 +251,11 @@ export const MARCAS = Object.freeze([
   { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881 según IAM Venezuela.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; la fuente de Narváez no se dibuja.']], nace: 3, nivel: 2,
     fuente: `${P89} (plaza E «de Carabobo»); ${P11} (plaza Z); ${P36} («Parque Carabobo»); inauguración en 1881 y reformas de 1911, 1924 y 1934: IAM Venezuela, https://iamvenezuela.org/2015/11/fuente-parque-carabobo/`,
     dudas: 'El suelo es el dibujo genérico de las plazas del mapa (cruz, X, vuelta y redondel), que coincide con los tres planos pero no los calca; la fuente de 1934, los bustos y la estatua no se dibujan (docs/issue-265-parques.md).' },
-  { id: 'puente-hierro', hito: 'puente-hierro', nombre: 'Puente de Hierro', nace: 3, nivel: 2, alto: 4, fuente: `${P89} (rótulo «Puente de hierro»); ${P36} («Puente de Hierro»); Silva Contreras (2004), pp. 32–34 y 40: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural` },
-  { id: 'puente-sucre', nombres: [[3, 'Puente Constitución', 'Cruce anterior de la calle Sur 7.'], [4, 'Puente Sucre', 'Estructura metálica inaugurada en 1895.'], [5, 'Puente Sucre', 'Sustituto de concreto; no es la armadura de 1895.']], hito: 'puente-sucre', nace: 3, nivel: 3, alto: 4, fuente: `${P36} («Puente Sucre»); Silva Contreras (2004), pp. 34–35 y nota 11: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural`, dudas: 'El lugar del Constitución es interpretativo: va en las cabezas del Sucre (docs/puente-sucre-integracion.md). El puente de concreto de 1936 y 1946 no tiene alzado: no se dibuja.' },
+  // Los dos puentes con hito del Guaire. `obra-vial` como los otros diez: la marca es el **cruce**, y su
+  // estructura no es la misma en todas sus épocas (el de Hierro se sustituyó en 1937 y el Sucre, por uno de
+  // concreto; ninguno de los dos sustitutos tiene alzado). Ver `CLASES_DE_MARCA` en src/marcas.js.
+  { id: 'puente-hierro', clase: 'obra-vial', hito: 'puente-hierro', nombre: 'Puente de Hierro', nace: 3, nivel: 2, alto: 4, fuente: `${P89} (rótulo «Puente de hierro»); ${P36} («Puente de Hierro»); Silva Contreras (2004), pp. 32–34 y 40: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural`, dudas: 'El puente de 1875 se sustituyó en 1937 por otro sin alzado restituido: en 1946 el cruce sigue rotulado y no se dibuja.' },
+  { id: 'puente-sucre', clase: 'obra-vial', nombres: [[3, 'Puente Constitución', 'Cruce anterior de la calle Sur 7.'], [4, 'Puente Sucre', 'Estructura metálica inaugurada en 1895.'], [5, 'Puente Sucre', 'Sustituto de concreto; no es la armadura de 1895.']], hito: 'puente-sucre', nace: 3, nivel: 3, alto: 4, fuente: `${P36} («Puente Sucre»); Silva Contreras (2004), pp. 34–35 y nota 11: https://www.academia.edu/8853323/tradici%C3%B3n_acad%C3%A9mica_y_la_imagen_del_dise%C3%B1o_estructural`, dudas: 'El lugar del Constitución es interpretativo: va en las cabezas del Sucre (docs/puente-sucre-integracion.md). El puente de concreto de 1936 y 1946 no tiene alzado: no se dibuja.' },
 
   // --- el norte: Altagracia, La Pastora, el Panteón ---
   { id: 'las-mercedes', hito: 'las-mercedes', nombres: [[1, 'Convento de La Merced'], [2, 'La Merced'], [3, 'Las Mercedes']], nace: 1, nivel: 3, alto: 22,
@@ -380,4 +384,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...MARCAS_CIUDAD_UNIVERSITARIA,
+  // --- mataderos y cervecería, 1889–1911 (src/industria-datos.js) ---
+  ...MARCAS_INDUSTRIA,
 ])

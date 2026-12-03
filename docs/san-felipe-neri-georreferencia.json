@@ -28,6 +28,6 @@
   },
   "techos_y_arboles": {
     "medido_el_30_11_2026": "sobre public/datos/ciudad.pak del release datos-2026-11-30-ff08480: la reserva del oratorio apaga 5 techos, los mismos 5 en 1772 y en 1843; los cinco nacen en 1772 y vuelven en 1889. De 1889 en adelante no cambia ningún techo.",
-    "huerfanos": "0. Con `conservaLoQueLoSobrevive` y sin ella el resultado es hoy el mismo, porque bajo la reserva no nace ninguna casa antes de 1772 (la condición que dispara la trampa es nacer antes de que el hito aparezca). La bandera se declara igual, como guarda: si alguna vez nace ahí una casa de 1578, sin ella se apagaría para siempre."
+    "huerfanos": "0. Con `conservaLoQueLoSobrevive` y sin ella el resultado era el mismo, porque bajo la reserva no nace ninguna casa antes de 1772 (la condición que disparaba la trampa era nacer antes de que el hito aparezca). Desde el issue 466 la bandera ya no existe: la vida que dejan los hitos lleva un hueco de épocas (src/vida.js) y las etapas de la casa y las instancias del árbol se parten en él, así que lo que el oratorio tapa falta solo mientras él está en pie y vuelve después. Lo vigilan las puertas tools/techos-bajo-hitos.mjs y tools/arboles-bajo-hitos.mjs."
   }
 }

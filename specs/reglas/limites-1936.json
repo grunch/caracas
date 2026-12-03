@@ -176,6 +176,17 @@
       "fecha": "2026-11-30",
       "pr": "https://github.com/grunch/caracas/pull/461",
       "issue": "https://github.com/grunch/caracas/issues/379"
+    },
+    {
+      "regla": "R9",
+      "elemento": "carmelitas",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8732 · 6371] del mosaico de 1936, en el patio del claustro del convento, en el ángulo noreste del cruce de Carmelitas (docs/carmelitas-integracion.md). Su hito, \"carmelitas\" (iglesia y claustro de las Carmelitas Descalzas), vive de 1772 a 1889 (nace 1, muere 3): desde esta época el rótulo de la marca dice «Ministerio de Hacienda» y nada lo modela. El plano DCN de 1936 dibuja un recuadro rayado «Minist. de Hacienda» de unos 70 × 70 m con dos patios y lo rotula: la planta tiene confianza alta, pero el alzado no existe, y la decisión tomada al integrar la esquina fue no dibujar «el palacio de Chataing de 1907 (ni sus dos patios del plano de 1936, que serían planta sin alzado)» (docs/carmelitas-integracion.md). Los hitos en pie más cercanos son \"fomento\", a 30,4 m, y \"correos\", a 50,5 m: son el Ministerio de Fomento de 1935 y la Oficina Principal de Correos, otros dos edificios, y ninguno de sus recintos cubre el punto. Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4, public/datos/ciudad.pak sha256 6188a45eb4dbe479d6166cf0c68cb7e42780d8739ce1bb460b360fc514842a0d) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo, y además contra las huellas del propio pak: en las cuatro épocas el punto no cae sobre ningún techo ni dentro de ninguna huella de casa genérica —la más cercana es la casa 350, a 25,3 m—, ni sobre el recinto de ningún hito en pie. Queda sobre suelo libre, dentro del solar del convento (su reserva mide 1.507 m² y el punto está a 13,2 m del borde, en el patio del claustro). Por qué el generador no levanta casas genéricas en ese solar desde 1889 no se resolvió acá: la reserva del hito solo actúa en 1772 y 1843 (src/hitos/suprimir.js), así que el hueco viene de más arriba y queda anotado como pendiente en el #480. La calzada de esta época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json).",
+      "motivo": "El palacio de Hacienda sigue en pie en 1936 —el plano lo raya y lo rotula— y la marca lo nombra, pero levantar la planta del plano sin un alzado con fuente daría un volumen inventado de 70 × 70 m en el centro de la ciudad, al lado de dos hitos que sí están medidos. Se prefiere el rótulo solo, con su incertidumbre declarada en la ficha y en las dudas de la marca.",
+      "cierre": "Una descripción escrita o una vista fechada y con licencia del edificio de 1877–1906 y del palacio de Chataing de 1907 (pisos, esquina, cubierta), o el recuadro rayado del plano DCN de 1936 leído calzado, que daría la planta y sus dos patios. Las pistas ya están en docs/carmelitas-integracion.md § Pendiente (Hernández de Lasala, Venezuela entre dos siglos, 1997; Seijas Cook, Alejandro Chataing, 1928; Anzola y Liberatore, Por los lados del Banco Central, Cuadernos BCV, 2001). Con eso se instala un hito que nazca en 1889, cuando muere el del convento, y el límite se retira.",
+      "fecha": "2026-12-02",
+      "pr": "https://github.com/grunch/caracas/pull/487",
+      "issue": "https://github.com/grunch/caracas/issues/480"
     }
   ]
 }
