@@ -301,6 +301,12 @@ describe('hallazgos de CodeRabbit sobre el lector (#483)', () => {
     expect(desajustes.map((d) => d.pr)).toEqual([1])
   })
 
+  test('un enlace Markdown a un PR de otro repo se quita entero, etiqueta incluida (Codex)', () => {
+    const filas = filasDelPlan(fila5('✅ [PR #10](https://github.com/otro/proyecto/pull/10)'))
+    expect(filas[0]).toMatchObject({ numeros: [], explicitos: [], mencionaPr: false })
+    expect(desajustesDelPlan(filas, { 10: 'OPEN' })).toMatchObject({ desajustes: [], avisos: [] })
+  })
+
   test('un enlace a un PR de este repo sigue contando, con o sin dominio', () => {
     expect(filasDelPlan(fila5('✅ https://github.com/grunch/caracas/pull/7'))[0].explicitos).toEqual([7])
     expect(filasDelPlan(fila5('✅ [PR](../pull/8)'))[0].explicitos).toEqual([8])
