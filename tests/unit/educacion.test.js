@@ -168,6 +168,14 @@ describe('marcas y fichas (#356, #360, #375)', () => {
     }
   })
 
+  test('cada marca cae sobre la planta de su hito en la primera época del hito (R9)', () => {
+    for (const h of EDUCACION) {
+      const m = MARCAS.find((f) => f.id === h.id)
+      const punto = [m.x ?? h.x, m.y ?? h.y]
+      expect(dentro(h.id, punto, h.nace), h.id).toBe(true)
+    }
+  })
+
   test('las fuentes enlazan las páginas que se citan', () => {
     const fuente = (id) => MARCAS.find((m) => m.id === id).fuente
     expect(fuente('colegio-tarbes')).toMatch(/guiaccs\.com\/obras\/colegio-san-jose-de-tarbes/)
