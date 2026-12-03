@@ -26,9 +26,19 @@ const enPixeles = (marco, { a0, a1, b0, b1 }) => rectanguloPx(marco, a1 - a0, b1
 
 /** La esquina de referencia del marco y el eje del frente sobre la avenida, en píxeles del mosaico de 1936. */
 export const MARCO_TARBES = Object.freeze({ x: 6215, y: 10372, eje: Object.freeze([0.919, 0.395]) })
-/** El cuerpo con patio que dibuja el plano de 1936: el contorno y el patio. */
+/** Desde 1936, el cuerpo con patio que dibuja el plano DCN: el contorno y el patio. */
 export const CUERPO_TARBES = caja(29, 92, 22.5, 59.5)
 export const PATIO_TARBES = caja(53, 68, 33.5, 47)
+/**
+ * En 1911, la masa roja n.º 35 de Razetti tal como la deja el calce de 1911: un cuerpo de 60 × 27,5 m con un resalto
+ * de 21 m de ancho a cada lado, en cruz. Va en su propio marco (el centro de la masa y su eje).
+ */
+export const MARCO_TARBES_1911 = Object.freeze({ x: 6436.6, y: 10398.3, eje: Object.freeze([0.958, 0.288]) })
+export const BLOQUE_TARBES_1911 = Object.freeze({
+  cuerpo: caja(-30, 30, -14.5, 13),
+  norte: caja(-12, 9, -21.5, -14.5),
+  sur: caja(-12, 9, 13, 22),
+})
 export const PLANTAS_TARBES = 2 // «El cuerpo de dos plantas» (guiaccs)
 export const ALTO_PLANTA_TARBES_M = 4.5 // estimado: sin medida publicada
 // las cuatro crujías alrededor del patio
@@ -38,19 +48,40 @@ const crujiasTarbes = [
   caja(CUERPO_TARBES.a0, PATIO_TARBES.a0, PATIO_TARBES.b0, PATIO_TARBES.b1),
   caja(PATIO_TARBES.a1, CUERPO_TARBES.a1, PATIO_TARBES.b0, PATIO_TARBES.b1),
 ]
-const recintoTarbes = [enPixeles(MARCO_TARBES, CUERPO_TARBES)]
+/** De píxeles a metros del marco de un hito. */
+const aMarco = ({ x, y, eje }) => ([px, py]) => {
+  const n = Math.hypot(eje[0], eje[1])
+  const [ux, uy] = [eje[0] / n, eje[1] / n]
+  const [dx, dy] = [(px - x) * METRO, (py - y) * METRO]
+  return [dx * ux + dy * uy, -dx * uy + dy * ux]
+}
+const piezas1911Px = Object.values(BLOQUE_TARBES_1911).map((c) => enPixeles(MARCO_TARBES_1911, c))
+const piezas1936Px = crujiasTarbes.map((c) => enPixeles(MARCO_TARBES, c))
+const recinto1911 = [enPixeles(MARCO_TARBES_1911, caja(-30.5, 30.5, -22, 22.5))]
+const recinto1936 = [enPixeles(MARCO_TARBES, CUERPO_TARBES)]
+const porEpoca = (poligonos, nace, muere) => poligonos.map((poligono) => ({ nace, muere, poligono }))
+const altoTarbes = PLANTAS_TARBES * ALTO_PLANTA_TARBES_M
 
 export const colegioTarbes = Object.freeze({
   // Nace en 1911: es el n.º 35 del plano de Razetti. El plano de Mestre de 1889 no llega hasta El Paraíso.
   id: 'colegio-tarbes', nombre: 'Colegio San José de Tarbes', ...MARCO_TARBES, nace: 4, muere: 0,
-  planta: crujiasTarbes.map((c) => enPixeles(MARCO_TARBES, c)),
-  suprime: recintoTarbes, sinArboles: recintoTarbes, solarCompleto: true,
-  partes: [{ tipo: 'prismas', poligonos: crujiasTarbes.map(enMetros), alto: PLANTAS_TARBES * ALTO_PLANTA_TARBES_M }],
-  fuente: `plano DCN de 1936 (cuerpo con patio en la avenida de El Paraíso) y plano DCN de 1946 (el mismo cuerpo); plano de Razetti de 1911 (n.º 35 «Colegio San José de Tarbes.—Av. de El Paraíso», bloque rojo); ${GUIACCS_TARBES} (Juan Hurtado Manrique, 1895; «El cuerpo de dos plantas, organizadas alrededor de un patio interior»); ${FAC_TARBES} (Palacio de la Exposición «concluida en 1889», entregado a las Hermanas de San José de Tarbes en 1902)`,
+  planta: [], // cada plano trae la suya: van en plantaPorEpoca
+  plantaPorEpoca: [
+    { nace: 4, muere: 5, poligonos: piezas1911Px, suprime: recinto1911 },
+    { nace: 5, muere: 0, poligonos: piezas1936Px, suprime: recinto1936 },
+  ],
+  suprimePorEpoca: [...porEpoca(recinto1911, 4, 5), ...porEpoca(recinto1936, 5, 0)],
+  sinArbolesPorEpoca: [...porEpoca(recinto1911, 4, 5), ...porEpoca(recinto1936, 5, 0)],
+  solarCompleto: true,
+  partes: [
+    { tipo: 'prismas', poligonos: piezas1911Px.map((pol) => pol.map(aMarco(MARCO_TARBES))), alto: altoTarbes, nace: 4, muere: 5 },
+    { tipo: 'prismas', poligonos: crujiasTarbes.map(enMetros), alto: altoTarbes, nace: 5, muere: 0 },
+  ],
+  fuente: `plano de Razetti de 1911 (n.º 35 «Colegio San José de Tarbes.—Av. de El Paraíso», masa roja en cruz); plano DCN de 1936 (cuerpo con patio en la avenida de El Paraíso) y plano DCN de 1946 (el mismo cuerpo); ${GUIACCS_TARBES} (Juan Hurtado Manrique, 1895; «El cuerpo de dos plantas, organizadas alrededor de un patio interior»); ${FAC_TARBES} (Palacio de la Exposición «concluida en 1889», entregado a las Hermanas de San José de Tarbes en 1902)`,
   verificar: [
     'Alturas sin fuente: guiaccs dice «dos plantas» y no da medidas. Los 9 m son dos plantas de 4,5 m estimados; tolerancia ±3 m.',
-    'Planta de unos 63 × 37 m con un patio de unos 15 × 13,5 m, leída a ojo en el plano de 1936 (0,5 m por píxel). No es mensura. Los corredores perimetrales, el balcón con frontis y las columnas pareadas que describe guiaccs no se dibujan.',
-    'En 1911 va la misma planta de 1936. El bloque 35 de Razetti tiene un tamaño parecido (una masa roja de unos 60 × 43 m, 2.065 m², contra los 63 × 37 m del de 1936), pero el calce de 1911 deja su centro unos 86 m al noreste del de 1936, al otro lado de la avenida: en El Paraíso el calce no sirve para ubicarlo. Que el edificio de 1911 tenga ya la planta de 1936 no está probado.',
+    'Desde 1936, planta de unos 63 × 37 m con un patio de unos 15 × 13,5 m, leída a ojo en el plano de 1936 (0,5 m por píxel). No es mensura. Los corredores perimetrales, el balcón con frontis y las columnas pareadas que describe guiaccs no se dibujan.',
+    'En 1911 va la masa roja n.º 35 de Razetti donde la deja el calce de 1911, en cruz y sin patio (el plano la pinta maciza): su centro cae unos 86 m al noreste del cuerpo de 1936, dentro del lote que ese mismo plano dibuja, y ahí el mapa ya levantaba casas genéricas sobre la masa roja. El salto entre 1911 y 1936 es del calce, no del edificio: las fuentes dicen que es el mismo de 1889 o 1895.',
     'La fecha de la obra no está clara: la Fundación Arquitectura y Ciudad dice que estaba «concluida en 1889» y guiaccs fecha el colegio en 1895. El plano de 1889 no cubre El Paraíso, así que el mapa lo muestra desde 1911.',
     'Las alas angostas y los cuerpos sueltos que el plano de 1936 dibuja al oeste y al sur no se modelan: no se sabe qué eran ni si eran del colegio. El recinto ocupa el 52 % de la manzana del plano (M5-6771-A0), así que R13 la retira entera en 1936 y 1946 y esas alas dejan de verse. La capilla de 1961 y las aulas de los cincuenta son posteriores.',
   ],

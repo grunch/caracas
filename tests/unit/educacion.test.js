@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import {
   colegioTarbes, liceoFerminToro, palacioEducacion, EDUCACION,
-  MARCO_TARBES, CUERPO_TARBES, PATIO_TARBES, PLANTAS_TARBES, ALTO_PLANTA_TARBES_M,
+  MARCO_TARBES, MARCO_TARBES_1911, BLOQUE_TARBES_1911, CUERPO_TARBES, PATIO_TARBES, PLANTAS_TARBES, ALTO_PLANTA_TARBES_M,
   MARCO_FERMIN_TORO, PIEZAS_FERMIN_TORO, PISOS_AULAS, PISOS_COMPLEMENTARIOS, ALTO_PISO_FT_M,
   CONTORNO_PALACIO_PX, PISOS_PALACIO, ALTO_PISO_PALACIO_M,
 } from '../../src/hitos/datos/educacion.js'
@@ -67,7 +67,7 @@ describe('Colegio San José de Tarbes, desde 1911 (#356)', () => {
   const PATIO_1936 = [6294, 10495] // el medio del patio
   const CRUJIA_NORTE_1936 = [6303, 10471]
   const ALA_OESTE_1936 = [6218, 10500] // el ala angosta suelta al oeste: no es del hito
-  const AVENIDA_1936 = [6420, 10400] // sobre la avenida, donde el calce de 1911 deja el bloque 35
+  const MASA_1911 = [6436.6, 10398.3] // el centro de la masa roja n.º 35 de Razetti, con el calce de 1911
 
   test('la planta es un cuerpo con patio: el patio queda abierto y reservado, sin casas', () => {
     expect(dentro('colegio-tarbes', PATIO_1936, 5)).toBe(false)
@@ -86,12 +86,24 @@ describe('Colegio San José de Tarbes, desde 1911 (#356)', () => {
     expect(Math.max(...alturasEn('colegio-tarbes', 5))).toBeCloseTo(PLANTAS_TARBES * ALTO_PLANTA_TARBES_M, 1)
   })
 
-  test('en 1911 va la misma planta: ni el ala suelta ni la avenida son del hito', () => {
-    for (const e of [4, 5, 6]) {
+  test('en 1911 va la masa roja de Razetti donde la deja su calce, y desde 1936 el cuerpo del DCN', () => {
+    expect(dentro('colegio-tarbes', MASA_1911, 4)).toBe(true)
+    expect(dentro('colegio-tarbes', MASA_1911, 5)).toBe(false)
+    expect(dentro('colegio-tarbes', CRUJIA_NORTE_1936, 4)).toBe(false)
+    for (const e of [5, 6]) {
       expect(dentro('colegio-tarbes', CRUJIA_NORTE_1936, e), `época ${e}`).toBe(true)
       expect(reservadoEn(colegioTarbes, ALA_OESTE_1936, e), `ala, época ${e}`).toBe(false)
-      expect(reservadoEn(colegioTarbes, AVENIDA_1936, e), `avenida, época ${e}`).toBe(false)
+      expect(reservadoEn(colegioTarbes, MASA_1911, e), `masa de 1911, época ${e}`).toBe(false)
     }
+    // la masa de 1911 queda a unos 86 m del cuerpo de 1936: es el calce, y el texto lo dice
+    const d = Math.hypot(MASA_1911[0] - PATIO_1936[0], MASA_1911[1] - PATIO_1936[1]) * PLANO.metro
+    expect(Math.round(d)).toBe(86)
+    // la cruz: un cuerpo de 60 × 27,5 m y un resalto de 21 m a cada lado
+    const { cuerpo, norte, sur } = BLOQUE_TARBES_1911
+    expect([cuerpo.a1 - cuerpo.a0, cuerpo.b1 - cuerpo.b0]).toEqual([60, 27.5])
+    expect([norte.a1 - norte.a0, sur.a1 - sur.a0]).toEqual([21, 21])
+    expect(dentro('colegio-tarbes', aPixeles(MARCO_TARBES_1911, -1, -18), 4)).toBe(true)
+    expect(dentro('colegio-tarbes', aPixeles(MARCO_TARBES_1911, 25, -18), 4)).toBe(false) // fuera de la cruz
   })
 })
 
@@ -160,6 +172,10 @@ describe('marcas y fichas (#356, #360, #375)', () => {
   test('cada hito tiene su marca y su ficha, con los años de sus textos dentro de la vida de la marca', () => {
     const normalizadas = normalizarMarcas(MARCAS.filter((m) => EDUCACION.some((h) => h.id === m.id)), { hitos: HITOS, coords })
     expect(normalizadas.map((m) => m.id).sort()).toEqual(['colegio-tarbes', 'liceo-fermin-toro', 'palacio-educacion'])
+    // Tarbes lleva además la fila de 1911, sobre la masa de Razetti
+    const de1911 = MARCAS.find((m) => m.id === 'colegio-tarbes-1911')
+    expect([de1911.hito, de1911.nace, de1911.muere]).toEqual(['colegio-tarbes', 4, 5])
+    expect(FICHAS['colegio-tarbes-1911'].textos.map(([e]) => e)).toEqual([4])
     for (const m of normalizadas) {
       const ficha = FICHAS[m.id]
       expect(ficha, m.id).toBeDefined()
@@ -168,18 +184,18 @@ describe('marcas y fichas (#356, #360, #375)', () => {
     }
   })
 
-  test('cada marca cae sobre la planta de su hito en la primera época del hito (R9)', () => {
-    for (const h of EDUCACION) {
-      const m = MARCAS.find((f) => f.id === h.id)
+  test('cada marca cae sobre la planta de su hito en cada época en que los dos están (R9)', () => {
+    for (const m of MARCAS.filter((f) => EDUCACION.some((h) => h.id === f.hito))) {
+      const h = EDUCACION.find((x) => x.id === m.hito)
       const punto = [m.x ?? h.x, m.y ?? h.y]
-      expect(dentro(h.id, punto, h.nace), h.id).toBe(true)
+      for (let e = Math.max(m.nace, h.nace); e < (m.muere || 7); e++) expect(dentro(h.id, punto, e), `${m.id}, época ${e}`).toBe(true)
     }
   })
 
   test('las fuentes enlazan las páginas que se citan', () => {
     const fuente = (id) => MARCAS.find((m) => m.id === id).fuente
     expect(fuente('colegio-tarbes')).toMatch(/guiaccs\.com\/obras\/colegio-san-jose-de-tarbes/)
-    expect(fuente('colegio-tarbes')).toMatch(/Razetti/)
+    expect(fuente('colegio-tarbes-1911')).toMatch(/Razetti/)
     expect(fuente('liceo-fermin-toro')).toMatch(/fundaayc\.com\/2019\/05\/27/)
     expect(fuente('palacio-educacion')).toMatch(/fundaayc\.com\/2016\/10\/07/)
   })

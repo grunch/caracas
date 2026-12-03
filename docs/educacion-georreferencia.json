@@ -5,7 +5,8 @@
   "metodo": "recortes ampliados 2 a 5 aumentos con rejilla de 20 px (10 m); para los bordes, una máscara del color del plano (el tinte de lo edificado en 1936, el rayado amarillo de los edificios públicos en 1946) muestreada a 1 m en el marco de cada edificio. Lectura a ojo; no es mensura",
   "colegio-tarbes": {
     "leyenda_1911": "n.º 35 «Colegio San José de Tarbes.—Av. de El Paraíso»",
-    "bloque_1911": "masa roja de unos 2.065 m², unos 60 × 43 m en el marco del edificio, con su centro en (6436,6 · 10398,3): unos 86 m al noreste del centro del cuerpo de 1936, al otro lado de la avenida. En El Paraíso el calce de 1911 no sirve para ubicarlo",
+    "bloque_1911": "masa roja en cruz de unos 2.065 m² con su centro en (6436,6 · 10398,3) y el eje de su lado largo en (0,958 · 0,288): un cuerpo de unos 60 × 27,5 m y un resalto de unos 21 m de ancho a cada lado, que llega a unos 43 m de punta a punta. Queda unos 86 m al noreste del centro del cuerpo de 1936: en El Paraíso el calce de 1911 corre mucho, y el mapa de 1911 ya levantaba casas genéricas sobre la masa",
+    "modelo_1911": { "origen_px": [6436.6, 10398.3], "eje": [0.958, 0.288], "cuerpo_m": { "a": [-30, 30], "b": [-14.5, 13] }, "resalto_norte_m": { "a": [-12, 9], "b": [-21.5, -14.5] }, "resalto_sur_m": { "a": [-12, 9], "b": [13, 22] }, "reserva_m": { "a": [-30.5, 30.5], "b": [-22, 22.5] } },
     "plano_1889": "el plano de Mestre calzado no cubre El Paraíso",
     "contorno_1936": "cuerpo edificado con un patio cuadrado en el medio, junto a la avenida; alas angostas y cuerpos sueltos al oeste y al sur",
     "plano_1946": "el mismo cuerpo con el patio, en el mismo lugar",
