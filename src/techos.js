@@ -11,6 +11,7 @@
  * altura 0. src/ciudad.js recorta los faldones con la huella de la casa y levanta paredes hasta ellos.
  * Todo puro y determinista por la semilla de la casa.
  */
+import { tramosDeVida } from './vida.js'
 
 /**
  * Qué cubre cada superficie (aTecho.w, lo lee src/shader/techo.js). PATIO es el piso del patio y SOLAR,
@@ -90,9 +91,12 @@ export function cubiertaDe(estilo, semilla, epoca) {
  * que eso no cambia nada; una casa retirada de 1772 (tools/manzanas-1772-lib.mjs) guarda ahí su pasado real
  * y conserva desde 1843 la etapa con que nació (revisión de #211).
  */
-export function etapasDe({ estilo, pisos, semilla, nace = 0, muere = 0 }, historia = null, { conAlas = false } = {}) {
+export function etapasDe({ estilo, pisos, semilla, nace = 0, muere = 0, hueco = 0 }, historia = null, { conAlas = false } = {}) {
   const pretil = DE_PRETIL.includes(estilo)
-  if (!historia) return [{ estilo, pisos, nace, muere, conAlero: !pretil, conPretil: pretil }]
+  // las épocas que un hito efímero le tapa (el hueco de src/vida.js) parten la etapa en dos: así la casa que lo
+  // sobrevive deja de verse mientras el hito está en pie y vuelve después, cada tramo con su propia vida (#466)
+  const partir = (etapa) => tramosDeVida(etapa.nace, etapa.muere, hueco).map((tramo) => ({ ...etapa, ...tramo }))
+  if (!historia) return partir({ estilo, pisos, nace, muere, conAlero: !pretil, conPretil: pretil })
   const etapas = []
   let clave = null
   for (let e = 0; e < (muere || EPOCAS); e++) {
@@ -109,8 +113,8 @@ export function etapasDe({ estilo, pisos, semilla, nace = 0, muere = 0 }, histor
     else actual.conAlero = true
   }
   const vivas = etapas.filter((etapa) => !etapa.muere || etapa.muere > nace)
-  if (!vivas.length) return [{ estilo, pisos, nace, muere, conAlero: !pretil, conPretil: pretil }]
-  return [{ ...vivas[0], nace: Math.max(vivas[0].nace, nace) }, ...vivas.slice(1)]
+  if (!vivas.length) return partir({ estilo, pisos, nace, muere, conAlero: !pretil, conPretil: pretil })
+  return [{ ...vivas[0], nace: Math.max(vivas[0].nace, nace) }, ...vivas.slice(1)].flatMap(partir)
 }
 
 /**
