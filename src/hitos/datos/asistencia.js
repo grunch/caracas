@@ -64,9 +64,10 @@ export const casaBeneficencia = Object.freeze({
 // --- Asilo de Huérfanos (#349) --------------------------------------------------------------------------------
 // «El núcleo original de la edificación es de planta cuadrada de aproximadamente 28 m por 28 m», con un patio de
 // «unos 11 m por 7 m» (Sigillo), entre las esquinas de Portillo y Dos Pilitas (SVHM 1953). Va con el frente sobre
-// el borde norte de la calle que dibuja el plano de 1936 (y = 4662 en x = 8461) y centrado en la mancha roja de la
-// m «Asilo de Huérfanos» de Razetti (x 8430–8492, y 4590–4677 en el calce), que mide unos 30 × 42 m.
-const huerfanos = { x: 8463.2, y: 4634.1, eje: [0.9968, 0.0797] } // el medio del núcleo de 28 × 28 m
+// el borde norte de la calle que dibuja el plano de 1936 (de 8360 · 4666 a 8580 · 4702; y = 4682,6 en x = 8461) y
+// centrado en la mancha roja de la m «Asilo de Huérfanos» de Razetti (x 8430–8492, y 4590–4677 en el calce), que
+// mide unos 30 × 42 m.
+const huerfanos = { x: 8465.5, y: 4655, eje: [0.9868, 0.1618] } // el medio del núcleo de 28 × 28 m
 const HUERFANOS = { frente: 28, fondo: 28, crujiaFrente: 10.5, crujiaLado: 8.5, alto: 6, altoTecho: 2.2 }
 const recintoHuerfanos = [rectanguloPx(huerfanos, HUERFANOS.frente, HUERFANOS.fondo)]
 
@@ -78,7 +79,7 @@ export const asiloHuerfanos = Object.freeze({
   verificar: [
     'La planta es la que Sigillo da para el núcleo original del edificio de hoy, puesta con el frente sobre la calle y centrada en la mancha de Razetti (30 × 42 m): no es una lectura de planta de época. Que el núcleo de hoy sea el de 1911 se supone, porque la fuente de 1953 lo da en el mismo lugar y la segunda planta es de hacia 1993.',
     'Un piso, porque la segunda planta es una ampliación de hacia 1993 (Sigillo). Patio de 11 m a lo largo del frente y 7 m de fondo: la fuente no dice la orientación. Altura, tejado y el pórtico de tres arcos con la escultura de San Vicente de Paúl no se modelan con medida: no tienen.',
-    'Desde 1911: Mestre (1889) pone el n.º 22 bis «Asilo de Huérfanos» en la misma cuadra, pero como una mancha de unos 23 × 15 m, 40 m más al este; Sigillo cita El Cojo Ilustrado del 15-3-1892 sobre la compra de una casa para el Asilo. En 1889 va solo la marca.',
+    'Desde 1911: Mestre (1889) pone el n.º 22 bis «Asilo de Huérfanos» en la misma cuadra, pero como una mancha de unos 23 × 15 m, 38 m más al este; Sigillo cita El Cojo Ilustrado del 15-3-1892 sobre la compra de una casa para el Asilo. En 1889 va solo la marca.',
     'En 1936 y 1946 va por continuidad (SVHM 1953: «donde actualmente se haya aún»): el plano de 1936 no rotula el asilo y su cuadra se dibuja como un frente corrido de casas con patios.',
   ],
 })

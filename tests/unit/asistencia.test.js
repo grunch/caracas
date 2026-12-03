@@ -103,10 +103,9 @@ describe('Asilo de Huérfanos (#349)', () => {
     expect(puntoEnPoligono([8461, 4633], recinto)).toBe(true)
   })
 
-  test('el frente va sobre el borde norte de la calle del plano de 1936 (y 4662 en x 8461)', () => {
+  test('el frente va sobre el borde norte de la calle del plano de 1936 (de 8360 · 4666 a 8580 · 4702)', () => {
     const sur = [...recinto].sort((p, q) => q[1] - p[1]).slice(0, 2)
-    const medio = [(sur[0][0] + sur[1][0]) / 2, (sur[0][1] + sur[1][1]) / 2]
-    expect(Math.abs(medio[1] - (4662 + (medio[0] - 8461) * 0.08)) * plano.metro).toBeLessThan(1)
+    for (const v of sur) expect(aLaRecta(v, [8360, 4666], [8580, 4702]) * plano.metro).toBeLessThan(1)
   })
 
   test('el patio de 11 × 7 m queda abierto entre las cuatro crujías', () => {

@@ -23,12 +23,12 @@ export const MARCAS_ASISTENCIA = Object.freeze([
     nota: 'El asilo de inválidos y pobres de la calle Oeste 5, entre las esquinas de Salas y Las Mercedes.',
     fuente: `${P89} (n.º 19 «Casa de Beneficencia»); ${P11} (g «Beneficencia»); ${SOSA} («Beneficencia», en la esquina de Salas); ${ESCALONA}; ${SVHM53}`,
     dudas: 'La fundación tiene tres fechas en las fuentes (1865, 1870 y 1874). La huella es el cuadro de Mestre en las tres épocas; las manchas de 1911 y 1936 son mayores. No se sabe hasta cuándo funcionó ahí: no va en 1946.' },
-  // el n.º 22 bis de Mestre, 40 m al este de la casa que dibuja Razetti, sin hito (docs/asistencia-integracion.md)
-  { id: 'asilo-huerfanos-1889', x: 8538, y: 4648, nace: 3, muere: 4, nivel: 3,
+  // el n.º 22 bis de Mestre, 38 m al este de la casa que dibuja Razetti, sin hito (docs/asistencia-integracion.md)
+  { id: 'asilo-huerfanos-1889', x: 8538.5, y: 4683, nace: 3, muere: 4, nivel: 3,
     nombre: 'Asilo de Huérfanos',
     nota: 'El orfanato que fundó Agustín Aveledo en 1878, entre las esquinas de Portillo y Dos Pilitas.',
     fuente: `${P89} (n.º 22 bis «Asilo de Huérfanos», una mancha de unos 23 × 15 m al norte de la calle, entre Portillo y Dos Pilitas); ${SVHM53}; ${SIGILLO}`,
-    dudas: 'Sin volumen en 1889: la mancha de Mestre no se parece al núcleo de 28 × 28 m de la casa propia, que el blog de Sigillo relaciona con una compra de 1892 (El Cojo Ilustrado). El punto va 17 m al norte del centro de la mancha, del lado de la cuadra: el calce corre la mancha sobre la calle del plano de 1936.' },
+    dudas: 'Sin volumen en 1889: la mancha de Mestre no se parece al núcleo de 28 × 28 m de la casa propia, que el blog de Sigillo relaciona con una compra de 1892 (El Cojo Ilustrado). El punto es el centro de la mancha, calzada; cae al norte de la calle del plano de 1936.' },
   { id: 'asilo-huerfanos', hito: 'asilo-huerfanos', nace: 4, nivel: 3, alto: 8,
     nombre: 'Asilo de Huérfanos',
     nota: 'El orfanato de Agustín Aveledo, en su casa propia de La Pastora, entre Portillo y Dos Pilitas.',
@@ -61,8 +61,8 @@ export const FICHAS_ASISTENCIA = Object.freeze({
     textos: [
       [3, '«El 24 de julio de 1878 el doctor Agustín Aveledo fundó el Primer Orfelinato en Venezuela», primero en la casa n.º 58, de Portillo a Terrero (Sigillo). El plano de Mestre de 1889 pone el n.º 22 bis «Asilo de Huérfanos» al norte de la calle que va de Portillo a Dos Pilitas, como una mancha chica. No se dibuja volumen.'],
     ],
-    hoy: 'el Asilo de Huérfanos sigue en la misma cuadra, en su casa propia, unos 40 m al oeste.',
-    dudas: 'La mancha de Mestre (unos 23 × 15 m) no se parece al núcleo de 28 × 28 m de la casa propia, y El Cojo Ilustrado del 15-3-1892, citado por Sigillo, habla de la compra de una casa para el Asilo: puede ser otra casa de la misma cuadra. El punto va del lado de la cuadra, 17 m al norte del centro de la mancha.',
+    hoy: 'el Asilo de Huérfanos sigue en la misma cuadra, en su casa propia, unos 38 m al oeste.',
+    dudas: 'La mancha de Mestre (unos 23 × 15 m) no se parece al núcleo de 28 × 28 m de la casa propia, y El Cojo Ilustrado del 15-3-1892, citado por Sigillo, habla de la compra de una casa para el Asilo: puede ser otra casa de la misma cuadra.',
   },
   'asilo-huerfanos': {
     textos: [
