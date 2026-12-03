@@ -41,7 +41,9 @@ const MENCIONA_PR = /\bPRs?\b|pull\//i
 const PR_EXPLICITO = /\bPRs?\s*#(\d+)|pull\/(\d+)/gi
 /** El repo cuyos PR compara la guardia: un enlace a otro repo no se resuelve contra este. */
 const ESTE_REPO = 'grunch/caracas'
-const ENLACE_A_PR = /https?:\/\/github\.com\/([^/\s)]+\/[^/\s)]+)\/pull\/\d+/gi
+// un enlace Markdown entero (`[PR #10](…)`) o una URL suelta: del primero se quita también la etiqueta, que si no
+// queda como `[PR #10]()` y se lee como un PR de este repo
+const ENLACE_A_PR = /(?:\[[^\]]*\]\()?https?:\/\/github\.com\/([^/\s)]+\/[^/\s)]+)\/pull\/\d+\)?/gi
 /** El texto sin los enlaces a PR de otros repos: ni cuentan como PR ni dicen que la fila tenga uno. */
 const sinEnlacesAjenos = (texto) =>
   texto.replace(ENLACE_A_PR, (enlace, repo) => (repo.toLowerCase() === ESTE_REPO ? enlace : ''))
