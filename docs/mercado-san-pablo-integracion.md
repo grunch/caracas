@@ -108,8 +108,14 @@ Para un hito permanente está bien; para uno efímero como este mercado, no: med
 Era un hueco que se veía: la cuadra entera quedaba en suelo pelado. Los árboles iban por el mismo camino en
 `src/hitos/suprimir-arboles.js`. Lo encontró CodeRabbit al revisar el PR.
 
-El arreglo es local y **opcional**: el hito declara `conservaLoQueLoSobrevive: true` y, con esa bandera, la
-reserva **no esconde** lo que seguiría vivo después de que el hito muera. Ningún hito ya fusionado cambia de
+> **Superado por el [#486](https://github.com/grunch/caracas/pull/486) (#466), 2-12-2026.** La bandera de abajo ya
+> no existe. La vida que dejan los hitos lleva un **hueco** (`src/vida.js`), y las seis casas del mercado quedan
+> con `nace 1, muere 6, hueco {1889}`: se ven en 1772, 1843, 1911 y 1936, y faltan solo en 1889, que era la
+> «tercera opción» que este apartado daba por imposible. El texto de abajo queda como registro de lo que se
+> decidió al abrir el PR #411.
+
+El arreglo de entonces era local y **opcional**: el hito declaraba `conservaLoQueLoSobrevive: true` y, con esa bandera, la
+reserva **no escondía** lo que seguiría vivo después de que el hito muera. Ningún hito ya fusionado cambia de
 comportamiento, porque ninguno la lleva. Medido otra vez: **cero** techos muertos en todas las épocas, y las
 capturas de 1911 quedan **idénticas píxel a píxel** a las de `main`.
 
