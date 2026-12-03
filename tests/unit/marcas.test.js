@@ -111,6 +111,8 @@ describe('las marcas de Caracas (src/marcas-datos.js)', () => {
       'la-pastora', 'panteon', 'santa-rosalia', 'candelaria', 'las-mercedes', 'san-carlos', 'palacio-municipal',
       'san-felipe-neri', // #335: la letra Q, «Orat. de Sn Felipe», con hito propio en 1772 y 1843
     ]
+    // las que no tienen letra en la leyenda pero salen en el texto al pie del plano («8 plazas que son…»)
+    const AL_PIE = ['plaza-candelaria'] // #388
     const dice1843SinCotejar = (texto = '') => /(sin cotejar|no se cotej)[^.]*1843|1843[^.]*(sin cotejar|no se cotej)/.test(texto)
     const marcas = normalizarMarcas(MARCAS, { hitos: HITOS, coords })
     const de = (id) => marcas.find((m) => m.id === id)
@@ -124,7 +126,8 @@ describe('las marcas de Caracas (src/marcas-datos.js)', () => {
 
     test('ninguna marca ni ficha de 1843 cotejada conserva «sin cotejar» para 1843', () => {
       const cotejadas = marcas.filter((m) => vivaEn(m, 2) && m.fuente.includes('Jesurún'))
-      expect(cotejadas.map((m) => m.id).sort()).toEqual([...COTEJADAS].sort())
+      expect(cotejadas.map((m) => m.id).sort()).toEqual([...COTEJADAS, ...AL_PIE].sort())
+      for (const id of AL_PIE) expect(de(id).fuente, id).toMatch(/Jesurún de 1843 \(texto al pie: «8 plazas que son/)
       for (const m of cotejadas) {
         expect(dice1843SinCotejar(m.dudas), `marca ${m.id}: ${m.dudas}`).toBe(false)
         expect(dice1843SinCotejar(FICHAS[m.id]?.dudas), `ficha ${m.id}: ${FICHAS[m.id]?.dudas}`).toBe(false)

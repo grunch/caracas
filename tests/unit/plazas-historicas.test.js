@@ -155,7 +155,7 @@ describe('las marcas y las fichas de las tres plazas', () => {
   })
 
   test('son espacios (no edificios, R9) y van atadas a su hito', () => {
-    for (const id of IDS) expect(marca(id), id).toMatchObject({ clase: 'espacio', hito: id })
+    for (const id of IDS) expect(MARCAS.find((m) => m.id === id), id).toMatchObject({ clase: 'espacio', hito: id })
   })
 
   test('viven lo mismo que su hito y llevan el nombre de cada plano', () => {

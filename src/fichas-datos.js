@@ -17,6 +17,7 @@
 import { FICHAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
+import { FICHAS_PLAZAS } from './plazas-fichas.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -436,7 +437,7 @@ export const FICHAS = Object.freeze({
       [6, 'El plano de 1946 dibuja el mismo cuadro en verde. Sigue el mismo suelo que en 1936.'],
     ],
     hoy: 'el Parque Carabobo, con la fuente de Narváez restaurada en 1997, 2009 y 2014 (IAM Venezuela).',
-    dudas: 'El cuadro es el de los canteros del plano de 1936 (107 × 100,6 m) más 4 m de vuelta; el de 1889 coincide a menos de 3 m. El piso es el genérico de las plazas del mapa (cruz, X, vuelta del borde y redondel de 9,5 m), no un calco de cada plano. IAM Venezuela es una fuente secundaria sin notas; la fecha de 1881 y las reformas no se cotejaron con otra. Landaeta Rosales (1908), en la ficha de La Candelaria, pone en 1877 el nombre Carabobo y en 1881 la estatua de José Gregorio Monagas en la plaza de la Candelaria: no se cotejó si habla de este parque.',
+    dudas: 'El cuadro es el de los canteros del plano de 1936 (107 × 100,6 m) más 4 m de vuelta; el de 1889 coincide a menos de 3 m. El piso es el genérico de las plazas del mapa (cruz, X, vuelta del borde y redondel de 9,5 m), no un calco de cada plano. IAM Venezuela es una fuente secundaria sin notas; la fecha de 1881 y las reformas no se cotejaron con otra. Landaeta Rosales (1908) pone en 1877 el nombre Carabobo y en 1881 la estatua de José Gregorio Monagas en la plaza de la Candelaria, que llama «esta plaza de Carabobo ó de Candelaria»: habla de la plaza de la iglesia, no de este parque.',
   },
   'los-caobos': {
     textos: [
@@ -667,4 +668,5 @@ export const FICHAS = Object.freeze({
   ...FICHAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...FICHAS_CIUDAD_UNIVERSITARIA,
+  ...FICHAS_PLAZAS,
 })
