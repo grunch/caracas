@@ -187,6 +187,28 @@
       "fecha": "2026-12-02",
       "pr": "https://github.com/grunch/caracas/pull/487",
       "issue": "https://github.com/grunch/caracas/issues/480"
+    },
+    {
+      "regla": "R9",
+      "elemento": "asilo-mendigos-cotiza",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el punto del hito asilo-mendigos-cotiza, el centroide (10465,3 · 3869,5) del contorno que el plano de 1946 rotula «ESCUELA NAC. DE ENFERMERAS», en Cotiza. En 1936 el plano DCN rotula «ASILO DE MENDIGOS» un contorno rayado del mismo partido (un ala diagonal, un cuerpo con patios y tres alas en peine), unos 10 m al este del de 1946; el punto cae sobre él. El hito nace en 1946. No se midió el punto contra los techos de las casas genéricas ni contra la calzada de los datos generados.",
+      "motivo": "La obra empezó en 1934 y «estuvo listo para 1938» (IAM Venezuela, https://iamvenezuela.org/2016/09/oncologico-luis-razzetti/): en marzo de 1936 estaba en obras y el plano raya el proyecto entero, sin decir qué parte estaba hecha. Es el mismo caso de la Maternidad (src/hitos/datos/maternidad.js): se nombra en 1936 y se levanta desde 1946 (docs/asistencia-integracion.md).",
+      "cierre": "Una fecha o una foto fechada del estado de la obra a comienzos de 1936 (Memoria del Ministerio de Obras Públicas de 1935 o 1936, prensa de Caracas de esos meses). Con eso se dibuja en 1936 la parte hecha, con el contorno rayado del plano de 1936, y este límite se retira.",
+      "fecha": "2026-12-03",
+      "pr": "https://github.com/grunch/caracas/pull/509",
+      "issue": "https://github.com/grunch/caracas/issues/355"
+    },
+    {
+      "regla": "R9",
+      "elemento": "hospital-psiquiatrico",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [5543 · 2946] del mosaico de 1936, sobre el rótulo «MANICOMIO» del plano DCN de 1936, en Catia (hoy Lídice). Ese plano raya ahí un conjunto de unos 170 × 195 m (x 5390–5730, y 2730–3120) en dos grupos: uno al norte, de cuerpos sueltos, y un bloque al sur con cuatro patios. El hito hospital-psiquiatrico nace en 1946, con los contornos del plano de 1946, que lo rotula «HOSPITAL PSIQUIATRICO». No se midió el punto contra los techos de las casas genéricas ni contra la calzada de los datos generados.",
+      "motivo": "El hospital nuevo de Villanueva y Blasser se proyectó entre 1931 y 1933 y su obra se concluyó en 1938 «luego de seis años de trabajos» (Fundación Arquitectura y Ciudad), junto al Asilo de Enajenados de 1892 y en su mismo sitio (SVHM, 1953). En marzo de 1936 no se sabe qué parte del conjunto rayado estaba hecha ni cuál era el asilo viejo; dibujarlo entero adelantaría la obra, y escoger una parte sería inventar (docs/asistencia-integracion.md).",
+      "cierre": "Una planta del conjunto que distinga el asilo de 1892 de la obra de 1931–1938, o una foto fechada de la obra a comienzos de 1936 (la Revista del Colegio de Ingenieros o las Memorias del Ministerio de Obras Públicas de esos años). Con eso se dibuja en 1936 lo que estaba en pie, con el contorno rayado del plano de 1936, y este límite se retira.",
+      "fecha": "2026-12-03",
+      "pr": "https://github.com/grunch/caracas/pull/509",
+      "issue": "https://github.com/grunch/caracas/issues/353"
     }
   ]
 }
