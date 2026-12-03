@@ -30,7 +30,7 @@ export const FICHAS_ASISTENCIA = Object.freeze({
   },
   'asilo-mendigos-cotiza': {
     textos: [
-      [5, '«En 1934 comienza la construcción del Asilo de Mendigos de Caracas en Cotiza», con proyecto de Luis Eduardo Chataing (IAM Venezuela). El plano de 1936 raya ya el edificio entero, pero en marzo estaba en obras y no se sabe qué parte estaba hecha: por eso no se dibuja.'],
+      [5, '«En 1934 comienza la construcción del Asilo de Mendigos de Caracas en Cotiza», con proyecto de Luis Eduardo Chataing (IAM Venezuela). El plano de 1936 raya ya el edificio entero, pero en marzo estaba en obras y no se sabe qué parte estaba hecha: lo que ves son los volúmenes genéricos que el mapa saca de ese rayado, no un modelo del edificio.'],
       [6, 'El asilo «estuvo listo para 1938. Nunca se abrió»: fue la Escuela Nacional de Enfermeras «desde 1940 hasta 1954» (IAM Venezuela), y así lo rotula el plano de 1946. Una «construcción neocolonial» de «dos pisos y un patio central»; lo que ves es la envolvente del contorno del plano.'],
     ],
     hoy: 'desde 1956, el Instituto de Oncología Luis Razetti (IAM Venezuela; Fundación Arquitectura y Ciudad).',
@@ -39,7 +39,7 @@ export const FICHAS_ASISTENCIA = Object.freeze({
   'hospital-psiquiatrico': {
     textos: [
       [4, 'En 1892, los enfermos mentales de Los Teques «fueron alojados en el edificio del antiguo Hospital Militar u Hospital de Sangre en Catia, fundándose así el “Asilo de Enajenados” de Caracas» (SVHM, 1953). El plano de Razetti de 1911 lo marca con la k «Manicomio»: una mancha esquemática al borde de la hoja. No se dibuja volumen.'],
-      [5, 'Se dispuso «construir dicho manicomio en el sitio del antiguo asilo» (SVHM, 1953): el hospital nuevo de Carlos Raúl Villanueva y Herman Blasser, proyectado entre 1931 y 1933. El plano de 1936 rotula «MANICOMIO» un conjunto rayado, pero la obra terminó en 1938 y no se sabe qué parte estaba hecha ni cuál era el asilo viejo.'],
+      [5, 'Se dispuso «construir dicho manicomio en el sitio del antiguo asilo» (SVHM, 1953): el hospital nuevo de Carlos Raúl Villanueva y Herman Blasser, proyectado entre 1931 y 1933. El plano de 1936 rotula «MANICOMIO» un conjunto rayado, pero la obra terminó en 1938 y no se sabe qué parte estaba hecha ni cuál era el asilo viejo: lo que ves son los volúmenes genéricos que el mapa saca de ese rayado, no un modelo.'],
       [6, '«Luego de seis años de trabajos se concluye la construcción» (Fundación Arquitectura y Ciudad). El plano de 1946 lo rotula «HOSPITAL PSIQUIATRICO»: lo que ves es la envolvente de sus contornos, con el asilo viejo y el hospital nuevo juntos.'],
     ],
     hoy: 'el Hospital Psiquiátrico de Caracas, en Lídice.',
