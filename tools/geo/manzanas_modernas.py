@@ -65,8 +65,9 @@ def preparar(datos, heredadas, hitos, caras, epoca, metro):
     refs = referencias(datos, epoca, caras, metro)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     seleccion['manzanas'] = retraer(seleccion['manzanas'], 1, metro)
-    if epoca >= 5:
-        quitar_franjas_sin_espacio(seleccion, metro)
+    # En todas las épocas modernas: una franja que tras el retiro no da 12 m² ni 2 m de ancho no es manzana, y si se
+    # quedara le tocaría una casa que no cabe (M4-0374-A0, retiro-1911).
+    quitar_franjas_sin_espacio(seleccion, metro)
     seleccion['referencias'] = len(refs)
     return seleccion
 
