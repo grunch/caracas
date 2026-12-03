@@ -19,6 +19,7 @@ import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { FICHAS_INDUSTRIA } from './industria-datos.js'
 import { FICHAS_PLAZAS } from './plazas-fichas.js'
+import { FICHAS_ASISTENCIA } from './asistencia-datos.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -710,4 +711,6 @@ export const FICHAS = Object.freeze({
   // --- mataderos y cervecería, 1889–1911 (src/industria-datos.js) ---
   ...FICHAS_INDUSTRIA,
   ...FICHAS_PLAZAS,
+  // --- las casas de asistencia (src/asistencia-datos.js) ---
+  ...FICHAS_ASISTENCIA,
 })

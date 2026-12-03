@@ -165,6 +165,17 @@
       "fecha": "2026-12-02",
       "pr": "https://github.com/grunch/caracas/pull/487",
       "issue": "https://github.com/grunch/caracas/issues/480"
+    },
+    {
+      "regla": "R9",
+      "elemento": "hospital-psiquiatrico",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [5543 · 2946] del mosaico de 1936, que es el rótulo «MANICOMIO» del plano DCN de 1936, en Catia (hoy Lídice). En 1911 el plano de Razetti lo marca con la k «Manicomio» de su lista de hospitales: una mancha roja rectangular de unos 55 × 22 m pegada al borde de su hoja, que calzada (RMS 6,89 m, sin puntos de apoyo en ese borde) cae en (5635 · 3100), unos 90 m al sureste del rótulo de 1936. El hito hospital-psiquiatrico nace en 1946. No se midió el punto contra los techos de las casas genéricas ni contra la calzada de los datos generados.",
+      "motivo": "El Asilo de Enajenados funcionaba desde 1892 en el antiguo Hospital Militar de Catia (SVHM, 1953), así que la marca va desde 1911; pero la mancha de Razetti es esquemática, está al borde de la hoja y lejos del conjunto de 1936, y ninguna fuente da la planta ni la altura del viejo inmueble. Levantar en 1911 el contorno de 1946 sería anacrónico: incluye el hospital nuevo de Villanueva, terminado en 1938 (docs/asistencia-integracion.md).",
+      "cierre": "Una planta o una vista fechada del Asilo de Enajenados anterior a 1931 (las Memorias del Ministerio de Sanidad o de Obras Públicas, o fotos de época con licencia) que permita separarlo, en el conjunto rayado del plano de 1936, de la obra de Villanueva. Con eso entra un hito del asilo desde 1911 y este límite se retira.",
+      "fecha": "2026-12-03",
+      "pr": "https://github.com/grunch/caracas/pull/0",
+      "issue": "https://github.com/grunch/caracas/issues/353"
     }
   ]
 }
