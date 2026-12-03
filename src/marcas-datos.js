@@ -27,6 +27,7 @@ import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
+import { MARCAS_PLAZAS } from './plazas-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -402,4 +403,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CIUDAD_UNIVERSITARIA,
   // --- mataderos y cervecería, 1889–1911 (src/industria-datos.js) ---
   ...MARCAS_INDUSTRIA,
+  // --- las plazas del Panteón, La Pastora y La Candelaria, con su hito de suelo (src/plazas-datos.js) ---
+  ...MARCAS_PLAZAS,
 ])

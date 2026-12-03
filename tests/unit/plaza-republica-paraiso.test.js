@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest'
 import { plazasParaiso, plazaRepublicaParaiso, MARCO_REPUBLICA, CUADRO_M } from '../../src/hitos/datos/plaza-republica.js'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
+import { plazasHistoricas } from '../../src/hitos/datos/plazas-historicas.js'
 import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { validarMarcas, normalizarMarcas, nombreEn, vivaEn } from '../../src/marcas.js'
@@ -49,8 +50,9 @@ describe('la Plaza La República de El Paraíso está en el mapa como suelo prop
   // la semilla de cada hito es su lugar en HITOS (`semilla: i + 1` en src/hitos/construir.js) y el shader la usa
   // para escalonar cuándo sube cada uno en la ola de la entrada (`azar(aHito.y) * 60.0`): meter el hito en medio
   // correría la semilla de todos los de abajo y los haría subir en otro momento
-  test('va al final de HITOS, para no correr la semilla de los demás', () => {
-    expect(HITOS.at(-1).id).toBe(ID)
+  test('va detrás de todos los que ya estaban, para no correr la semilla de los demás', () => {
+    // detrás de ella solo van las plazas de #386–#388, que entraron después y no la corren
+    expect(HITOS.slice(HITOS.findIndex((h) => h.id === ID) + 1).map((h) => h.id)).toEqual(plazasHistoricas.map((h) => h.id))
   })
 
   // `hitosConPlanta()` es una lista aparte de HITOS (src/hitos/plantas.js), y es la que usan los pasos de retiro

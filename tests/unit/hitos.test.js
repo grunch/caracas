@@ -135,10 +135,16 @@ describe('construirHitos', () => {
     // Al refusionar la capilla de Palo Grande (#495) sobre main con la industria (#500) y el Corazón de Jesús (#494),
     // la rama mide 668.566 y 1.148.154: los topes suben a 671.000 y 1.151.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(671_000)
+    // Las plazas del Panteón, La Pastora y La Candelaria (#386–#388) suman 2.764 en los dos (cuatro terrazas: la
+    // Candelaria lleva una de tierra hasta 1889 y otra de jardín): contra 665.585 y 1.145.173 de main (2b561bf8),
+    // la rama mide 668.349 y 1.147.937 y los topes suben a 671.000 y 1.151.000 (lo medido más 2.000, redondeado).
+    // Al refusionar las plazas (#501) sobre los hospitales (#498), que traen los templos (#494, #495) y la industria (#500):
+    // la rama mide 671.630 y 1.151.218 y los topes suben a 674.000 y 1.154.000 (lo medido más 2.000, redondeado hacia arriba),
+    // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(674_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_151_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_154_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {

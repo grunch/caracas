@@ -169,8 +169,13 @@ describe('los edificios civiles', () => {
     // Al refusionar la capilla de Palo Grande (#495) sobre main con la industria (#500) y el Corazón de Jesús (#494),
     // la rama mide 668.566 y 1.148.154: los topes suben a 671.000 y 1.151.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(671_000)
-    expect(d.indices.length / 3).toBeLessThan(1_151_000)
+    // Las plazas del Panteón, La Pastora y La Candelaria (#386–#388) suman 2.764 en los dos: la rama mide 668.349 y
+    // 1.147.937 contra 665.585 y 1.145.173 de main (2b561bf8), y los topes suben a 671.000 y 1.151.000, como en hitos.test.js.
+    // Al refusionar las plazas (#501) sobre los hospitales (#498), que traen los templos (#494, #495) y la industria (#500):
+    // la rama mide 671.630 y 1.151.218 y los topes suben a 674.000 y 1.154.000 (lo medido más 2.000, redondeado hacia arriba),
+    // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(674_000)
+    expect(d.indices.length / 3).toBeLessThan(1_154_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })
