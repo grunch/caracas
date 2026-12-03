@@ -4,9 +4,11 @@
  * mapa (parte `terraza`; piso `jardin`, con caminos en cruz y en X, vuelta del borde y redondel central, o `tierra`
  * donde la plaza todavía no era jardín), como el Parque Carabobo (#265) y la Plaza La República (#396).
  *
- * Cada cuadro es el rectángulo mínimo del verde que el plano DCN de 1936 (el escaneo base) dibuja en la plaza, más
- * una vuelta de 3 m hasta el borde que la encierra. Las lecturas de cada plano, con sus píxeles, están en
- * docs/plazas-historicas-georreferencia.json; lo que no tiene fuente queda en `verificar`.
+ * Cada cuadro parte del verde que el plano DCN de 1936 (el escaneo base) dibuja en la plaza, con una vuelta de 3 m
+ * hasta el borde que la encierra: en La Pastora, el rectángulo mínimo del verde y la vuelta por los cuatro lados; en
+ * el Panteón, el verde en el eje del damero del Panteón, sin vuelta al norte (pisaría la escalinata); en La
+ * Candelaria, el verde sin su ensanche del sureste (pisaría la fachada de la iglesia). Las lecturas de cada plano,
+ * con sus píxeles, están en docs/plazas-historicas-georreferencia.json; lo que no tiene fuente queda en `verificar`.
  *
  * Las estatuas no se levantan: ninguna fuente publica la altura de la de Miranda (1883), la de José Gregorio Monagas
  * (1881) ni la del busto de José Félix Ribas (1911), ni se halló una vista de época con licencia comprobable. Los

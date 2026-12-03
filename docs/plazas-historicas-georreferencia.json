@@ -1,7 +1,7 @@
 {
   "issues": [386, 387, 388],
   "fecha": "2026-12-02",
-  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El cuadro de cada plaza es el rectángulo mínimo (cv2.minAreaRect) de los píxeles verdes del plano DCN de 1936 dentro de la caja indicada (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de 60 px o más), más una vuelta de 3 m (BORDE_M). Las lecturas de 1772, 1843, 1889, 1911 y 1946 se hicieron a ojo sobre los calzados de fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp), con su error de calce: 1772 18,73 m RMS, 1889 7,64 m, 1911 6,71 m, 1946 2,07 m.",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El verde de cada plaza se mide en el plano DCN de 1936, dentro de la caja indicada (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de 60 px o más): `verde1936` guarda esa medida. El cuadro final parte de ella y se ajusta en dos plazas, como dice su `nota`: La Pastora es el rectángulo mínimo (cv2.minAreaRect) del verde más una vuelta de 3 m (BORDE_M) por los cuatro lados; el Panteón toma el verde en el eje del damero del Panteón (no el del rectángulo mínimo) con 3 m al este, al oeste y al sur y ninguno al norte; La Candelaria deja fuera el ensanche del sureste del verde y suma la vuelta a lo que queda. Las lecturas de 1772, 1843, 1889, 1911 y 1946 se hicieron a ojo sobre los calzados de fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp), con su error de calce: 1772 18,73 m RMS, 1889 7,64 m, 1911 6,71 m, 1946 2,07 m.",
   "plazas": {
     "plaza-panteon": {
       "issue": 386,

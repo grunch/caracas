@@ -8,7 +8,7 @@ export const FICHAS_PLAZAS = Object.freeze({
     textos: [
       [3, 'La plaza al pie del Panteón Nacional. Según IAM Venezuela, el 23 de julio de 1883 se descubrió en «la plazoleta del Panteón Nacional» la estatua de Francisco de Miranda, el primer monumento del país en su memoria. El plano de 1889 la rotula «Plaza del Panteón» (C) y pinta de verde solo su mitad este; la otra mitad queda en blanco, aunque el rótulo la cruza. Lo que ves es el suelo ajardinado genérico de las plazas del mapa, con el cuadro que la plaza tiene en el plano de 1936: no distingue lo empedrado de lo sembrado. La estatua no se levanta.'],
       [4, 'El plano de Razetti de 1911 la lista como «K Panteón y Parque Miranda», en la avenida Norte, y pone «de Miranda» en la columna de los monumentos. La dibuja en dos piezas: al oeste, un cuadro rayado con la K; al este, un parque verde con el monumento en rojo.'],
-      [5, 'El plano DCN de 1936 la rotula «Plaza del Panteón» y le dibuja nueve canteros verdes entre caminos, de punta a punta del frente del Panteón. De ahí sale el cuadro que ves: el rectángulo mínimo del verde, de 73 por 81 metros, más 3 metros de vuelta.'],
+      [5, 'El plano DCN de 1936 la rotula «Plaza del Panteón» y le dibuja nueve canteros verdes entre caminos, de punta a punta del frente del Panteón. De ahí sale el cuadro que ves: el verde, que en el damero del Panteón ocupa 78,9 por 81,5 metros, con 3 metros de vuelta al este, al oeste y al sur, y ninguna al norte, donde pisaría la escalinata del Panteón; en total, 84,9 por 84,5 metros.'],
       [6, 'El plano DCN de 1946 repite los mismos canteros.'],
     ],
     hoy: 'el bulevar y el Foro Libertador, frente al Panteón Nacional. La estatua de Miranda está en la Plaza Miranda de El Silencio.',
