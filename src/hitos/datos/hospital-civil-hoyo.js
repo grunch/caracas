@@ -4,7 +4,7 @@ import { rectanguloPx } from './marco.js'
  * Hospital Civil (de Caridad) para hombres, en la esquina del Hoyo (#351).
  *
  * Huella: la mancha edificada n.º 29 «Hospital civil» del plano de Mestre de 1889, calzada al mosaico común
- * de 1936 con el TPS del repo (tools/geo/gcp/calce-1889-bnf-mestre.json; RMS LOO 7,64 m). Mestre la dibuja
+ * de 1936 con el TPS del repo (tools/geo/gcp/calce-1889-bnf-mestre.json; RMS LOO 7,81 m). Mestre la dibuja
  * justo al norte del n.º 30 «Cárcel», que es el solar de La Rotunda, y su esquina noroeste cae sobre la
  * esquina rotulada «El Hospital» en los dos planos. Eso cuadra con los linderos que da Escalona: al oeste la
  * calle Leyes Patrias (Norte 2 – Sur 2), al norte la calle Unión, al sur la Cárcel Pública y al este una casa

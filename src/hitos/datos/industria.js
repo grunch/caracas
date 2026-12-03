@@ -6,8 +6,8 @@
  */
 import { EJE_DAMERO, rectanguloPx } from './marco.js'
 
-const P89 = 'plano de Mestre de 1889 (BnF), n.º 34 «Matadero», calzado al mosaico de 1936 (RMS LOO 7,64 m)'
-const P11 = 'plano de Razetti de 1911 (Princeton), n.º 45 «Antiguo Matadero.—E. 8, esquina San Martín» (RMS LOO 6,71 m)'
+const P89 = 'plano de Mestre de 1889 (BnF), n.º 34 «Matadero», calzado al mosaico de 1936 (RMS LOO 7,81 m)'
+const P11 = 'plano de Razetti de 1911 (Princeton), n.º 45 «Antiguo Matadero.—E. 8, esquina San Martín» (RMS LOO 6,89 m)'
 
 // Recinto del matadero viejo, leído sobre Mestre calzado: 126 × 124 m con el eje del damero, centrado donde
 // el plano de 1936 dibuja el Nuevo Circo (el circo de 1919 ocupa el mismo solar; nunca conviven).
@@ -39,7 +39,7 @@ export const mataderoSanMartin = Object.freeze({
   suprime: [recintoSanMartin], sinArboles: [recintoSanMartin], solarCompleto: true,
   fuente: `${P89}; ${P11}; demolición en 1916 y solar entre las esquinas San Martín, San Roque, San Mateo y Urdaneta: https://fundaayc.com/2016/04/11/1916-demolicion-del-matadero-de-san-martin/; ver docs/industria-integracion.md`,
   verificar: [
-    'Recinto nominal de 126 × 124 m leído del dibujo de Mestre, no mensura catastral: el calce de 1889 tiene RMS LOO 7,64 m y el de 1911, 6,71 m.',
+    'Recinto nominal de 126 × 124 m leído del dibujo de Mestre, no mensura catastral: el calce de 1889 tiene RMS LOO 7,81 m y el de 1911, 6,89 m.',
     'Los dos planos no coinciden: el centro de la mancha roja de Razetti cae en (10.319 · 8.243), unos 18 m al oeste del recinto leído en Mestre. Se tomó el de Mestre (1:5.000) para las dos épocas; el de Razetti es 1:10.000.',
     'Crujías de 13–14 m de ancho: el grosor que dibuja Mestre. Razetti las pinta de 23–27 m, pero colorea los edificios públicos en masa.',
     'Alturas, cubiertas, vanos y materiales son interpretativos. Ningún plano dibuja chimeneas: no se modela ninguna.',
@@ -57,7 +57,7 @@ export const mataderoSanMartin = Object.freeze({
 // Razetti 1911, n.º 42 «Matadero Público.—Empedrado.—S. 8», leído sobre el plano calzado: un recinto de puntos
 // de 370 × 180 m con su eje a lo largo del ferrocarril, y adentro cinco manchas rojas: una nave larga, un
 // cuerpo en L y tres cuerpos chicos. El origen es el centro del recinto.
-const P11E = 'plano de Razetti de 1911 (Princeton), n.º 42 «Matadero Público.—Empedrado.—S. 8», calzado al mosaico de 1936 (RMS LOO 6,71 m)'
+const P11E = 'plano de Razetti de 1911 (Princeton), n.º 42 «Matadero Público.—Empedrado.—S. 8», calzado al mosaico de 1936 (RMS LOO 6,89 m)'
 const FAC_EMPEDRADO = 'https://fundaayc.com/2016/02/29/1902-nuevo-matadero-de-caracas/'
 const empedrado = { x: 3755, y: 8875.5, eje: [0.852, -0.524] }
 /** Los cuerpos rojos de Razetti en el marco del recinto: [a, b, largo sobre el eje, ancho] en metros. */
@@ -78,7 +78,7 @@ export const mataderoEmpedrado = Object.freeze({
   suprime: [recintoEmpedrado], sinArboles: plantaEmpedrado,
   fuente: `${P11E}; en funcionamiento a mediados de 1902, proyecto de M. Castner y construcción de Carlos Johae: ${FAC_EMPEDRADO}; ver docs/industria-integracion.md`,
   verificar: [
-    'Las seis piezas son las manchas rojas de Razetti, a escala 1:10.000: un error de dibujo de 1 mm son 10 m. El calce de 1911 tiene RMS LOO 6,71 m, pero en el borde oeste del plano tiene menos puntos de apoyo.',
+    'Las seis piezas son las manchas rojas de Razetti, a escala 1:10.000: un error de dibujo de 1 mm son 10 m. El calce de 1911 tiene RMS LOO 6,89 m, pero en el borde oeste del plano tiene menos puntos de apoyo.',
     'El plano DCN de 1936 rotula «ANTIGUO MATADERO» un conjunto de naves rayadas unos 30 a 40 m al suroeste de lo que da el calce de 1911, más que el RMS del calce: no se corrige, porque en 1911 manda el plano de 1911.',
     'Fundación Arquitectura y Ciudad enumera siete edificios (mataderos de ganado mayor y de cerdos, talleres y administración, depósito clarificador, oficinas y habitaciones, sanitarios, plataformas y corrales). Razetti dibuja seis cuerpos: no se asigna un uso a cada uno.',
     'Alturas, cubiertas, vanos y materiales son interpretativos; el proyecto alemán era de una compañía de hormigón (Actien Gesellschaft für Beton und Monierbau), pero ninguna fuente describe las fachadas.',
@@ -90,7 +90,7 @@ export const mataderoEmpedrado = Object.freeze({
 // --- Cervecería Nacional (#363) ------------------------------------------------------------------------
 // Razetti 1911, n.º 53 «Cervecería Nacional.—Av. E.—Puente Anauco á Paradero»: una mancha roja angosta al sur
 // de la avenida Este, con el frente sobre la avenida, en la esquina que el plano de 1936 rotula «Cervecería».
-const P11C = 'plano de Razetti de 1911 (Princeton), n.º 53 «Cervecería Nacional.—Av. E.—Puente Anauco á Paradero», calzado al mosaico de 1936 (RMS LOO 6,71 m)'
+const P11C = 'plano de Razetti de 1911 (Princeton), n.º 53 «Cervecería Nacional.—Av. E.—Puente Anauco á Paradero», calzado al mosaico de 1936 (RMS LOO 6,89 m)'
 const cerveceria = { x: 12104, y: 7328.5, eje: [0.938, 0.347] }
 export const CERVECERIA = Object.freeze({ frente: 24, fondo: 48 })
 const plantaCerveceria = rectanguloPx(cerveceria, CERVECERIA.frente, CERVECERIA.fondo)

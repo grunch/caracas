@@ -19,7 +19,7 @@ const FAC = 'https://fundaayc.com/2023/10/15/sabia-usted-107/'
  */
 export const CALCE_HIERRO = Object.freeze({
   cabezas: Object.freeze([Object.freeze([9447.5, 9364.8]), Object.freeze([9430.3, 9518.7])]),
-  errorM: 8, // RMS del calce de Mestre (7,64 m) y lectura a ojo (±1 m)
+  errorM: 8, // RMS del calce de Mestre (7,81 m) y lectura a ojo (±1 m)
 })
 
 const marco = marcoDeCabezas(CALCE_HIERRO.cabezas)
@@ -80,7 +80,7 @@ export const puenteHierro = Object.freeze({
   ]),
   fuente: `Planos de Mestre (1889), Razetti (1911) y DCN (1936), calzados: docs/puentes-guaire-calce.md; Silva Contreras, Tecnología y Construcción 20-II (2004), pp. 32–34 y 40: ${SILVA}; FAC (inauguración en 1875, sustitución en 1937): ${FAC}; estudio de Miraflores (grunch/miraflores, docs/puentes-guaire/hierro.md)`,
   verificar: Object.freeze([
-    'Eje: la calzada del plano de 1936. Centro: el del puente en Mestre (1889) y en Razetti (1911), que sobre ese eje coinciden a menos de 1 m. El símbolo de Mestre queda de 5 a 13 m al oeste del eje: se toma como error de su calce (RMS 7,64 m), no como otra posición.',
+    'Eje: la calzada del plano de 1936. Centro: el del puente en Mestre (1889) y en Razetti (1911), que sobre ese eje coinciden a menos de 1 m. El símbolo de Mestre queda de 5 a 13 m al oeste del eje: se toma como error de su calce (RMS 7,81 m), no como otra posición.',
     'Largo de 77,4 m: el del símbolo de Mestre, que en el Puente Constitución da 60,7 m contra 59,56 m del estudio. Los pedestales de Razetti quedan a 95,5 m, pero ese plano da 48 m para el Sucre de 60 m: no se usa para el largo. El estudio traía 90 m nominales; ninguna fuente consultada da el largo.',
     'Ancho (7 m), altura del tablero sobre el lecho (5 m), espesores y colores: nominales del estudio de Miraflores. Nueve apoyos intermedios, vigas inferiores, columnas y barandas: Silva Contreras y grabado histórico.',
     'Lecho interpretativo: el relieve (Copernicus GLO-30) no trae el cauce del Guaire. Se abre un cuenco de 5 m bajo el tablero, de cabeza a cabeza; ni su forma ni su fondo son medidos. La franja de agua va donde el plano de 1936 dibuja el río sobre el eje.',
