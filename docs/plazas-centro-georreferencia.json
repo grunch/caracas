@@ -1,0 +1,49 @@
+{
+  "issues": [389, 390, 391],
+  "fecha": "2026-12-03",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El borde de cada plaza se leyó a ojo sobre el escaneo del plano DCN de 1936 ampliado tres veces (fuentes/derivados/1936/mosaico-costura.tif), con ayuda de una clasificación de colores por píxel (beige de manzana: r − b > 45 y r > 200), no del verde (Las Mercedes no tiene verde). Cada cuadro es un rectángulo en un marco propio (centro, eje, ancho a lo largo del eje y fondo): `s` y `t` son las coordenadas en píxeles de ese marco, `s` a lo largo del eje y `t` a su izquierda girada (hacia el sur), desde el origen indicado. Capuchinos es el mayor rectángulo con un lado sobre el borde sur que cabe en su trapecio; Washington, el hueco entre los cuatro bordes que lo cierran; Falcón, el brazo largo de su L. Las lecturas de 1772, 1843, 1889, 1911 y 1946 se hicieron a ojo sobre los calzados de fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp), con su error de calce: 1772 18,73 m RMS, 1843 12,41 m, 1889 7,81 m, 1911 6,89 m.",
+  "plazas": {
+    "plaza-capuchinos": {
+      "issue": 389,
+      "borde1936": { "vertices": [[6852, 8293], [6850, 8240], [6937, 8198], [7008, 8303]], "areaM2": 2545, "redondel": [6922, 8258] },
+      "cuadro": { "origen": [6852, 8293], "eje": [0.998, 0.064], "s": [0, 115.5], "t": [-52.8, 0], "centro": [6911.3, 8270.3], "anchoM": 57.75, "fondoM": 26.4, "areaM2": 1525, "nota": "El trapecio, en el marco del borde sur: (0, 0), (−5,4; −52,8), (78,8; −100,2), (156,3; 0). Un rectángulo apoyado en el borde sur y de alto h ≤ 52,8 px llega por el este hasta s = 156,3 − 0,7735 h; el área h (156,3 − 0,7735 h) crece hasta h = 52,8 (más arriba, el borde noroeste lo angosta y el área baja). Quedan fuera la punta norte y la cuña del este: el 40 % del trapecio." },
+      "lecturas": {
+        "1772": "Un espacio abierto mayor que la plaza, sin borde de plaza, entre la cuadra del noroeste y las del sur y el este. No se dibuja.",
+        "1843": "El triángulo abierto, de x 6750 a 6990 y de y 8150 a 8350, con un círculo en (6905, 8295) y el recuadro del solar de San Juan (S) al sur; el texto al pie: «la de San Juan, mas grande que las anteriores pero de una forma irregular i sin empedrado».",
+        "1889": "Plaza H «27 de Abril»: un triángulo verde de x 6780 a 7130 y de y 8165 a 8295, entre la calle de Farines y la de la Garita, más grande y más al este que el de 1936. El templo V cae unos 20 m al oeste de su lugar en 1936.",
+        "1911": "Plaza R «Abril»: un triángulo verde de x 6845 a 6990 y de y 8205 a 8305, entre la avenida (con la línea del tranvía) y la iglesia; coincide con 1936. Leyenda: «R ” Abril — S 8.» y «” de Zamora».",
+        "1936": "«Plaza de Capuchinos»: el trapecio de `borde1936`, con canteros y un redondel central.",
+        "1946": "«PLAZA DE CAPUCHINOS», con la misma forma."
+      },
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs contra los informes de retiro de fuentes/derivados (datos del 1-12-2026): ninguna manzana de ninguna época cruza el cuadro."
+    },
+    "plaza-washington": {
+      "issue": 390,
+      "borde1936": { "oeste": [[8773, 7824], [8758, 7904]], "este": [8857, 7860], "norte": "el muro sur de la planta de Santa Teresa, de (8757, 7804,6) a (8883,2; 7825,8)", "sur": "el frente norte del Teatro Nacional, de (8742,9; 7929,2) a (8837,4; 7950,1)", "verde": "canteros de x 8764 a 8835 y de y 7845 a 7922" },
+      "cuadro": { "origen": [0, 0], "eje": [0.9764, 0.2161], "s": [10259, 10347], "t": [5731, 5852], "centro": [8808.3, 7881.3], "anchoM": 44, "fondoM": 60.5, "nota": "En el marco del teatro con origen en (0, 0): la manzana del oeste en s ≈ 10.257–10.259, el frente sobre la calle del este en s ≈ 10.347 (el del teatro, 10.347), el muro sur de la iglesia en t ≈ 5.722–5.728 (el cuadro empieza en 5.731) y el frente del teatro en t = 5.852,7 (el cuadro acaba en 5.852)." },
+      "lecturas": {
+        "1772": "Manzana. No se dibuja.",
+        "1843": "Manzana rayada con la Q y dos recuadros blancos al este. No se dibuja.",
+        "1889": "Plaza G «Washington»: un cuadro verde de x 8730 a 8850 y de y 7840 a 7995, con caminos en cruz y en X y un cuadrito en (8792, 7922), al sur de Santa Teresa (III) y hasta la calle de Cipreses.",
+        "1911": "Un cuadro verde de x 8720 a 8850 y de y 7835 a 7935, con el monumento rojo en (8800, 7918), entre Santa Teresa (2) y el Teatro Nacional, en rojo al sur. Leyenda: «O ” Washington — Av. S.» y «” de Washington»; la O no se ve sobre el cuadro.",
+        "1936": "«Plaza Henry Clay»: canteros verdes entre la «Iglesia Santa Teresa» y el «Teatro Nacional».",
+        "1946": "El mismo verde, con su contorno a trazos y sin rótulo."
+      },
+      "r13": "En 1889, 1911, 1936 y 1946 el cuadro cae entero dentro de U1772-0077 (12.910 m²; el cuadro, 2.662 m², el 20,6 % de ella): chico, se conserva."
+    },
+    "plaza-falcon": {
+      "issue": 391,
+      "borde1936": { "norte": "el borde de la manzana del norte, de (9180, 5876) a (9240, 5888)", "este": "la esquina de la manzana del este, en (9253, 5893)", "sur": "el frente de la calle del sur, y = 5906 + 0,2 (x − 8990)", "oeste": "el costado este de la planta de Las Mercedes", "brazoCorto": "de x 9087 a 9175 y de y 5818 a 5875, junto a la iglesia", "monumento": [9207, 5911] },
+      "cuadro": { "origen": [9062, 5887], "eje": [0.982, 0.188], "s": [25, 188], "t": [-33, 33], "centro": [9166.6, 5907.0], "anchoM": 81.5, "fondoM": 33, "nota": "En el marco de Las Mercedes con origen en el pie de su fachada: la planta y el recinto de la iglesia llegan a s = 24,3, la esquina de la manzana del este está en s = 188,7, el borde de la manzana del norte en t ≈ −33 y el frente de la calle del sur en t ≈ 33. El brazo corto (s de 25 a 100, t de −78 a −33) queda fuera." },
+      "lecturas": {
+        "1772": "Manzana. No se dibuja.",
+        "1843": "Manzana rayada, con recuadros blancos. No se dibuja.",
+        "1889": "Plaza M «Falcón»: un cuadro verde de x 9110 a 9240 y de y 5820 a 5915, al este del templo IX: cubre los dos brazos de la L de 1936.",
+        "1911": "La P y un monumento rojo en (9200, 5910), en la franja de plaza al este y al sur de la iglesia (10). Leyenda: «P ” Falcón — O. 5.» y «” de Falcón».",
+        "1936": "Una L en blanco, sin verde ni rótulo, al este de la «Iglesia Las Mercedes», con un cuadrito negro en (9207, 5911).",
+        "1946": "La misma L, de x 9090 a 9240 y de y 5815 a 5935, con contorno a trazos, canteros verdes y un círculo en (9200, 5905)."
+      },
+      "r13": "En 1889, 1911, 1936 y 1946 el cuadro (2.690 m²) cae en un 64,8 % en V1772-38622-0-0 (V1772-38487-0-0 desde 1911; 10.448 m², el 16,7 % de ella) y en un 7,9 % en U1772-0083 (12.007 m², el 1,8 % de ella, roce); el resto es calle. La clase es «a caballo»: el paso del solar (tools/geo/solar_hitos.py) le da a la primera, que tiene más de la mitad del cuadro, lo que queda fuera de toda manzana (nunca la calzada), y U1772-0083 pierde la franja que el cuadro le pisa."
+    }
+  }
+}

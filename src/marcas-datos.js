@@ -29,6 +29,7 @@ import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
+import { MARCAS_PLAZAS_CENTRO } from './plazas-centro-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -408,4 +409,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZAS,
   // --- el Santuario de San José del Ávila (src/san-jose-del-avila-datos.js) ---
   ...MARCAS_SAN_JOSE_DEL_AVILA,
+  // --- las plazas de Capuchinos, Washington y Falcón, con su hito de suelo (src/plazas-centro-datos.js) ---
+  ...MARCAS_PLAZAS_CENTRO,
 ])

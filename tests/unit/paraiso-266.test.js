@@ -163,7 +163,9 @@ describe('marca y fichas de El Paraíso', () => {
   })
 
   test('no hay marcas de La India ni de Washington: sus emplazamientos no se georreferenciaron', () => {
-    expect(marcas.some((m) => /india|washington/i.test(m.id))).toBe(false)
+    // la «plaza-washington» del centro (#390, entre Santa Teresa y el Teatro Nacional) es otra plaza
+    expect(marcas.some((m) => /india|washington/i.test(m.id) && m.id !== 'plaza-washington')).toBe(false)
+    expect(marcas.find((m) => m.id === 'plaza-washington')?.hito).toBe('plaza-washington')
     expect(FICHAS['el-paraiso'].dudas).toMatch(/no se georreferencian/)
   })
 
