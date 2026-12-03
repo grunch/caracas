@@ -1,0 +1,44 @@
+{
+  "alcance": "Academia Militar de La Planicie (#345), Seminario de Sabana del Blanco (#344), Cuartel Central de Bomberos de la plaza López (#347) y Observatorio Cajigal (#346, sin planta legible)",
+  "fuente": "Mosaico del plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif); plano de Razetti de 1911 calzado sobre él (fuentes/derivados/1911/calzado.tif, recorte desde 1900 · 2353, calce de c49f7c1: RMS LOO 6,89 m, p90 12,19 m, máx 19,58 m); plano DCN de 1946 en public/plano/1946/grande.webp (8192 px para 18.600: 0,44 px por píxel del mosaico; calce RMS 2,07 m)",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel (18.600 × 14.800 px)",
+  "metodo": "recortes enderezados en el marco de cada hito (a lo largo del eje y a su derecha, en metros) a 6 a 10 píxeles de salida por metro, con rejilla de 5 m, leídos a ojo; colores de píxel muestreados para separar patio (blanco, mín. > 230) de edificado (tostado o rayado). No es mensura. Las posiciones de hoy salen de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL 1.0) por Overpass, pasadas al mosaico con tools/geo/geo1936.py, solo para ubicar.",
+  "academia-militar": {
+    "marco": {"x": 6312, "y": 6565, "eje": [0.9854, -0.1702], "nota": "el plano dibuja el edificio girado unos 10°: con este eje los muros quedan derechos en el recorte enderezado"},
+    "identificacion_1936": "contorno rotulado «ACADEMIA MILITAR»: anillo de crujías rayadas alrededor de un gran patio, con un resalto en el ala oeste; al este, un bloque tostado con un patio chico y dos círculos en sus esquinas noreste y sureste; jardines punteados en verde a los lados del bloque del frente",
+    "crujias_m": {"norte": [-40, 25, -51, -40], "oeste": [-40, -27, -40, 37], "resalto_oeste": [-46, -40, -15, 11], "sur": [-40, 25, 37, 50], "este_del_patio": [10, 16, -40, 37], "noreste": [16, 25, -40, -24], "sureste": [16, 25, 20, 37], "bloque_del_frente": [16, 47.5, -24, 20]},
+    "patios_m": {"grande": [-27, 10, -40, 37], "chico": [22.5, 35, -9.5, 8]},
+    "torres_m": [{"a": 45, "b": -18, "radio": 6}, {"a": 44.5, "b": 16, "radio": 6}],
+    "simplificado": "el ala norte sube hasta b ≈ −55 entre a −20 y 0 y el ala sur baja hasta b ≈ 52 en el mismo tramo; dentro de las dos hay una ranura blanca; el ala este del anillo se ensancha en escalones. Nada de eso se modela.",
+    "puntos_px": {"patio_grande": [6300, 6600], "patio_chico": [6370, 6555], "ala_oeste": [6230, 6560], "ala_norte": [6234, 6487], "bloque_del_frente": [6393, 6551]},
+    "razetti_1911": "bloque rojo 27 sobre la «PLANICIE CAJIGAL», de 6180 · 6489 a 6334 · 6687 (caja), unos 5.971 m² de rojo, con centro en 6248,1 · 6591,0: un cuerpo de unos 60 × 101 m y un resalto al este de unos 17 × 66 m, sin patios. Cae unos 37 m al oeste-suroeste del centro del edificio de 1936 (6316 · 6561).",
+    "plano_1946": "el mismo contorno, rotulado «ACADEMIA MILITAR», con los dos patios y los dos círculos; dentro de 2 a 4 m del de 1936",
+    "osm": "Museo Histórico Militar, way 264581659, centro 10,50726 · −66,92671 → 6326 · 6565"
+  },
+  "seminario-sabana-blanco": {
+    "marco": {"x": 8411, "y": 3843, "eje": [1, 0]},
+    "identificacion_1936": "contorno tostado rotulado «SEMINARIO», al este de «SABANA DEL BLANCO» y al suroeste del «CEMENTERIO DE LOS HIJOS DE DIOS»",
+    "cuerpos_m": {"oeste_norte": [-30, -18.6, -36.4, 12.9], "oeste_sur": [-30, -22.6, 12.9, 26], "oeste_cierre": [-30, -18.6, 26, 38.6], "noreste": [-6, 33.6, -36, -20.7], "este": [20, 33.6, -20.7, 38.6], "travesano": [-18.6, 20, 2.9, 12.9], "sur": [-18.6, 20, 26, 38.6]},
+    "patios_m": {"arriba": [-18.6, 20, -20.7, 2.9], "muesca_norte": [-18.6, -6, -36.4, -20.7], "abajo": [-22.6, 20, 12.9, 26]},
+    "no_modelado": "un rectángulo dibujado solo con el contorno en la muesca norte, de a −18,6 a −13 y b −25 a −12",
+    "puntos_px": {"ala_oeste": [8361, 3843], "ala_norte": [8441, 3783], "ala_sur": [8411, 3909], "patio_arriba": [8421, 3813], "patio_abajo": [8411, 3883], "muesca": [8387, 3779]},
+    "plano_1946": "un bloque del mismo tamaño (a −25 a 38, b −48 a 30: unos 63 × 78 m), unos 5 m al este y 10 m al norte, rotulado «SEMINARIO», con el símbolo de cruz arriba y un patio de a −14 a 23 y b −22 a −6",
+    "plano_1911": "anterior a la obra; no se usa",
+    "osm": "Universidad Católica Santa Rosa de Lima, way 221407672, centro 10,5191 · −66,91735 → 8371 · 3943 (el centro del predio, 50 m al sur del edificio de 1936)"
+  },
+  "bomberos-plaza-lopez": {
+    "marco": {"x": 10221, "y": 6740, "eje": [1, 0]},
+    "identificacion_1936": "trapecio rayado rotulado «CUARTEL DE BOMBEROS» al este de la «Plaza España» y al norte del jardín que el plano rotula «Plaza López», sobre la calle «Este» (cota 901,681 en la esquina noroeste)",
+    "bloque_m": {"noroeste": [-10, -22], "noreste": [15, -21], "sureste": [9.5, 20], "suroeste": [-15, 17.5]},
+    "patio_m": {"noroeste": [-3.5, -7.5], "noreste": [5.5, -7.5], "sureste": [4, 8.5], "suroeste": [-5, 8.5], "nota": "el blanco tiene forma de C: dentro queda un cuerpo de a 0,5 a 5 y b −3 a 4,5, pegado al ala este"},
+    "plano_1946": "el mismo bloque, sin rótulo, con el lado norte en b ≈ −25 (unos 3 m más al norte) y el sur en b ≈ 15",
+    "osm": "Plaza España, way 230872380, centro 10,50662 · −66,90947 → 10099 · 6700"
+  },
+  "observatorio-cajigal": {
+    "plano_1936": "el rótulo «OBSERVATORIO CAJIGAL» queda en 5805 · 7372, pero el edificio cae sobre la juntura de las dos hojas del plano (una franja de unos 7 m sin dato, y=7380–7395): solo se ven trazos sueltos",
+    "plano_1946": "rótulo «OBSERVATORIO CAGIGAL»; debajo, una mancha de unos 30 × 13 m hacia 5812 · 7388, a 0,44 px por píxel: no se distinguen muros, patios ni cúpula",
+    "plano_1911": "un símbolo rojo de 56 m² con el número 28 en 5956,4 · 7407,9, a unos 72 m de la mancha de 1946",
+    "osm": "Observatorio Naval Cagigal (el edificio de 1956), way 221244760, centro 10,50361 · −66,9291 → 5805 · 7373",
+    "decision": "sin planta medible: no se modela ni se marca (límite documentado en #346)"
+  }
+}
