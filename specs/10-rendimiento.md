@@ -12,7 +12,7 @@ Este spec fija **qué se mide, cómo y contra qué tope**, y cuenta qué hace el
 ## 2. Cómo se mide
 
 ```sh
-npm run build && npx vite preview --port 4173        # el sitio construido, con los datos completos; queda sirviendo
+npm run build && npx vite preview --port 4173 --strictPort   # el sitio construido, con los datos completos; queda sirviendo
 # en otra terminal (o con el servidor en segundo plano):
 node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medicion.json
 ```
@@ -45,6 +45,10 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 - La parte pura (resumir y comparar) está en `tools/rendimiento/rendimiento-lib.mjs`, con tests.
 - Los tiempos dependen de cuántos núcleos están libres: con otra carga en la máquina, las casas tardan casi el
   doble. Se mide con la máquina quieta, y se mira el orden de magnitud.
+- **El puerto, comprobado.** `npx vite preview --port N` **sin `--strictPort` se corre al siguiente puerto libre
+  en silencio**: si otro checkout ya lo tiene, mides su sitio y no el tuyo. Pasó el 01-12-2026 y dio 12 687 008
+  bytes con los campos de suelo en PNG, como si el #470 no estuviera. Usa `--strictPort` y comprueba que el
+  `index.html` que te sirve el servidor trae el mismo chunk `assets/main-*.js` que tu `dist`.
 
 **En el equipo, sin herramientas: `?medir`.** Agrega un panel (`src/medir-panel.js`) con el tiempo por cuadro y
 los cuadros por segundo (mediana de los últimos 60), las llamadas de dibujo y los triángulos del cuadro, el tamaño
@@ -58,23 +62,47 @@ del plano. Con él la vista se dibuja sin parar. Es lo que hay que abrir en un t
 Los topes viven en `tools/rendimiento/presupuesto.json`. Equipo de referencia: escritorio con NVIDIA RTX 2060 y
 16 núcleos, Chromium, servidor local.
 
-| Tope | Clave | Meta | Antes (`main` en `f7cd518`) | Ahora |
-|---|---|---|---|---|
-| Todas las casas visibles | `casasMs` | 5 000 ms | 12 544 ms | 5 700 ms (las primeras, a los 3 850) |
-| Tarea más larga del hilo principal | `tareaMasLargaMs` | 200 ms | 8 844 ms | 390 ms |
-| Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 23,5 MB | 9,4 MB (y unos cientos de bytes en la segunda visita) |
-| Heap de JS con la ciudad en pie | `heapMB` | 250 MB | 803 MB | 257 MB |
-| Triángulos por cuadro, vista del centro | `triangulosCentro` | 2 millones | 12,7 millones | 4,4 millones |
-| Tiempo por cuadro, vista del centro | `msPorCuadroCentro` | 16,6 ms | 11,2 ms | 7,5 ms |
+**Un tope no es una meta** (decisión del 01-12-2026, [#421](https://github.com/grunch/caracas/issues/421)). La
+**meta** es lo que el plan T76 quiere; el **tope** es la guardia que avisa de una subida, y vale lo medido más
+un margen. Hasta esa fecha eran lo mismo, y cinco de los seis topes llevaban meses rebasados en `main`: un tope
+que vive en rojo no avisa de nada, y cada PR que tocaba la carga o la geometría arrancaba con topes rojos que no
+eran suyos, así que la regla de `CONTRIBUTING.md § Rendimiento` («nada empeora más que el ruido») no tenía punto
+de partida. Separarlos **no acepta el costo**: las dos cifras viven en `presupuesto.json` (`topes` y `metas`) y
+la medición imprime «meta N sin cumplir» en cada corrida.
 
-Las metas son las del plan y, salvo el tiempo por cuadro, **todavía no se cumplen del todo**: quedan cerca. No
-se bajaron para que la tabla diera verde. Lo que falta de cada una:
+Medido sobre `main` `1bc80d40` con los datos completos del release `datos-2026-12-01-1bc80d4` y **tres corridas
+seguidas**. No se anotó la carga de la máquina en ese momento, así que no se afirma que estuviera quieta; lo
+que sí se puede decir es que los valores coinciden con los que midió el responsable el 30-11-2026 en este
+mismo equipo (`casasMs` 4 466 y 4 561, `msPorCuadroCentro` 8,1 a 8,5; [#421](https://github.com/grunch/caracas/issues/421)),
+que es la única corroboración independiente que hay:
+
+| Qué | Clave | Meta del plan | Tope (guardia) | Medido (3 corridas) |
+|---|---|---|---|---|
+| Todas las casas visibles | `casasMs` | 5 000 ms | 6 000 | 4 330 / 4 430 / 5 569 |
+| Tarea más larga del hilo principal | `tareaMasLargaMs` | 200 ms | 500 | 346 / 404 / 369 |
+| Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 12,2 MB | 11 967 850, las tres iguales |
+| Heap de JS con la ciudad en pie | `heapMB` | 250 MB | 270 | 257 / 257 / 228 |
+| Triángulos por cuadro, vista del centro | `triangulosCentro` | 2 millones | 5,4 millones | 5 241 486, las tres iguales |
+| Tiempo por cuadro, vista del centro | `msPorCuadroCentro` | 16,6 ms | 16,6 | 8,2 las tres |
+
+El **tiempo por cuadro** es el único que cumple su meta, y con el doble de margen: su tope no se mueve. Los
+otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verde. Lo que falta de cada una:
 
 - **Casas**: el pak se pide temprano y se reparte entre workers; lo que queda es leer el pak (1,5 s por worker)
   y levantar las casas. Bajaría generando la geometría en el pipeline en vez de en el navegador.
-- **Tarea más larga**: subir geometría a la GPU y compilar shaders.
-- **Bytes**: `ciudad.pak` (3,8 MB), `relieve.bin` (1,4), la máscara de suelo de 2048 (1,4) y `crece.png` (0,9).
+- **Tarea más larga**: subir geometría a la GPU y compilar shaders. Es lo más sensible a la carga de la máquina:
+  con otra cosa corriendo se midió un 8× (2 938 ms, #421).
+- **Bytes**: `datos/ciudad.pak` **6,37 MB, el 53 % de la primera visita**; `datos/relieve.bin` 1,38;
+  `plano/suelo-2k.webp` 1,36; `datos/arboles.bin` 0,91; `plano/chico.webp` 0,68; `plano/crece.webp` 0,46. Sin
+  tocar el pak no se llega a 8 MB.
 - **Triángulos**: los árboles enteros cerca de la cámara y el pase de sombras, que dibuja todo otra vez.
+
+**Los deterministas** (bytes, triángulos y llamadas de dibujo) son los únicos que sirven para comparar dos ramas
+con una corrida cada una. Los de tiempo piden la máquina quieta y varias corridas: una sola por encima de su
+tope no es evidencia de nada. Medido el mismo día, en el mismo árbol y con el mismo build de `main`, pero con
+cuatro agentes más trabajando en paralelo (*load average* entre 16 y 33 en 16 núcleos): `casasMs` **4 628 /
+8 986 / 12 701** y `msPorCuadroCentro` **8,4 / 12,2 / 16,8**. Son 2,7× y 2× sin que cambie una línea de código,
+así que estos topes **no sirven como compuerta automática**: se calibran y se leen con la máquina quieta.
 
 Un PR que toca la carga, la geometría, los shaders o las texturas corre la medición antes y después y pega las
 dos en su descripción, en la sección **Rendimiento** de la plantilla. Las reglas (no empeorar más que el ruido,
@@ -83,10 +111,22 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 298 kB con gzip, tope 330), los workers (132 kB, tope
-150) y el service worker (1,2 kB, tope 3). Son el tamaño de hoy más un margen: pasarlos tiene que ser una
-decisión. Los tiempos y los triángulos no se comprueban en el CI: con render por software y la muestra de datos
-no dicen nada.
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 359,4 kB con gzip, tope 362), los workers (222,5 kB,
+tope 224), el service worker (1,3 kB, tope 3) y el texto de las fichas (45,1 kB, tope 60). Son el tamaño de hoy
+más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
+render por software y la muestra de datos no dicen nada.
+
+**El texto de las fichas** (`src/fichas-datos.js`) tiene su propio tope, `fichasKB`, desde
+[#445](https://github.com/grunch/caracas/issues/445). Desde el #429 viaja en su propio bloque, fuera del grafo
+de entrada, así que dejó de subir `jsAlAbrirKB` —lo que pedía el #419— pero tampoco lo contaba nadie: creció de
+35,3 a 45,1 kB en una sola tanda de PRs sin que el CI dijera una palabra. El tope no está pegado a lo medido,
+como los otros: este bloque crece con cada lugar documentado y eso es su trabajo. Está en 60 kB, algo más del
+0,5 % de lo que el sitio se baja al abrir, que es el umbral con que se juzga. **Se sigue pidiendo al arrancar**
+(`fichas.precargar()`, `src/ficha-panel.js`), decidido el 01-12-2026 con la medición: el bloque y su trozo
+puente son 46 912 bytes en 2 pedidos de los 11 967 850 en 33 de la primera visita, el **0,39 %**, y diferirlo
+hasta que alguien abra una ficha pondría un «buscando el texto…» en la primera ficha justo en los equipos
+lentos, que son los que ganarían esos 46 kB. Cuando el bloque llegue al tope (a 2–3 kB por lugar, unos cinco o
+seis más) la decisión se vuelve a tomar: partirlo por época o pedirlo al abrir una ficha.
 
 ## 4. Cómo está hecho
 

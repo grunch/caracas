@@ -46,12 +46,16 @@ export function valoresDelPresupuesto(medicion) {
 /**
  * Cada tope del presupuesto contra la medición: `pasa` es null si ese valor no se midió (por ejemplo, el
  * tiempo de cuadro sin la GPU del equipo). Un tope que la medición no conoce se informa igual.
+ *
+ * El `tope` es la guardia (lo medido más margen: avisa de una subida) y la `meta`, lo que el plan T76 quiere
+ * (`specs/10-rendimiento.md` § 3). Desde #421 son dos cosas distintas: un tope puesto en una meta que no se
+ * cumple vive en rojo y deja de avisar de nada. `meta` es null donde el presupuesto no declara ninguna.
  */
 export function compararConPresupuesto(medicion, presupuesto) {
   const valores = valoresDelPresupuesto(medicion)
   return Object.entries(presupuesto.topes).map(([clave, tope]) => {
     const valor = valores[clave] ?? null
-    return { clave, valor, tope, pasa: valor === null ? null : valor <= tope }
+    return { clave, valor, tope, meta: presupuesto.metas?.[clave] ?? null, pasa: valor === null ? null : valor <= tope }
   })
 }
 
@@ -104,16 +108,25 @@ export function conPlazo(promesa, ms, que) {
   return Promise.race([promesa, plazo]).finally(() => clearTimeout(reloj))
 }
 
-/** El informe en texto: una línea por tope, con «pasa», «NO PASA» o «sin medir». */
+/**
+ * El informe en texto: una línea por tope, con «pasa», «NO PASA» o «sin medir». Lo que pasa su tope pero
+ * sigue lejos de la meta del plan lo dice, para que re-basar un tope no borre lo que todavía falta (#421).
+ */
 export function informeDelPresupuesto(filas) {
   const estado = (f) => (f.pasa === null ? 'sin medir' : f.pasa ? 'pasa' : 'NO PASA')
-  return filas.map((f) => `${f.clave}: ${f.valor ?? '—'} (tope ${f.tope}) · ${estado(f)}`).join('\n')
+  const pendiente = (f) => (f.pasa === true && f.meta != null && f.valor > f.meta ? ` · meta ${f.meta} sin cumplir` : '')
+  return filas.map((f) => `${f.clave}: ${f.valor ?? '—'} (tope ${f.tope}) · ${estado(f)}${pendiente(f)}`).join('\n')
 }
 
 /**
  * Los grupos de JS del build, para su presupuesto. `archivos`: [{ ruta (dentro de dist), gzip (bytes) }];
  * `html`: el index.html construido. Devuelve kB con gzip: `jsAlAbrirKB` (lo que index.html carga o
- * precarga), `trabajadoresKB` (los workers) y `servicioKB` (el service worker).
+ * precarga), `trabajadoresKB` (los workers), `servicioKB` (el service worker) y `fichasKB` (el texto
+ * histórico de las fichas y su trozo puente, `src/fichas-datos.js`).
+ *
+ * `fichasKB` cuenta el bloque **esté donde esté**: desde #429 vive fuera del grafo de entrada, así que no
+ * sumaba en ningún tope y podía duplicarse sin que el CI dijera nada (#445). Si volviera al grafo contaría
+ * en los dos, de modo que moverlo de sitio no esconde sus bytes.
  */
 export function tamanosDelBuild(archivos, html) {
   const alAbrir = new Set([...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+\.js)"/g)].map((m) => m[1]))
@@ -122,6 +135,7 @@ export function tamanosDelBuild(archivos, html) {
     jsAlAbrirKB: kB((a) => alAbrir.has(a.ruta)),
     trabajadoresKB: kB((a) => /-trabajador-[^/]*\.js$/.test(a.ruta)),
     servicioKB: kB((a) => a.ruta === 'sw.js'),
+    fichasKB: kB((a) => /(?:^|\/)fichas-datos-[^/]*\.js$/.test(a.ruta)),
   }
 }
 
