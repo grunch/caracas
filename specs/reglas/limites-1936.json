@@ -196,7 +196,7 @@
       "motivo": "La obra empezó en 1934 y «estuvo listo para 1938» (IAM Venezuela, https://iamvenezuela.org/2016/09/oncologico-luis-razzetti/): en marzo de 1936 estaba en obras y el plano raya el proyecto entero, sin decir qué parte estaba hecha. Es el mismo caso de la Maternidad (src/hitos/datos/maternidad.js): se nombra en 1936 y se levanta desde 1946 (docs/asistencia-integracion.md).",
       "cierre": "Una fecha o una foto fechada del estado de la obra a comienzos de 1936 (Memoria del Ministerio de Obras Públicas de 1935 o 1936, prensa de Caracas de esos meses). Con eso se dibuja en 1936 la parte hecha, con el contorno rayado del plano de 1936, y este límite se retira.",
       "fecha": "2026-12-03",
-      "pr": "https://github.com/grunch/caracas/pull/0",
+      "pr": "https://github.com/grunch/caracas/pull/509",
       "issue": "https://github.com/grunch/caracas/issues/355"
     },
     {
@@ -207,7 +207,7 @@
       "motivo": "El hospital nuevo de Villanueva y Blasser se proyectó entre 1931 y 1933 y su obra se concluyó en 1938 «luego de seis años de trabajos» (Fundación Arquitectura y Ciudad), junto al Asilo de Enajenados de 1892 y en su mismo sitio (SVHM, 1953). En marzo de 1936 no se sabe qué parte del conjunto rayado estaba hecha ni cuál era el asilo viejo; dibujarlo entero adelantaría la obra, y escoger una parte sería inventar (docs/asistencia-integracion.md).",
       "cierre": "Una planta del conjunto que distinga el asilo de 1892 de la obra de 1931–1938, o una foto fechada de la obra a comienzos de 1936 (la Revista del Colegio de Ingenieros o las Memorias del Ministerio de Obras Públicas de esos años). Con eso se dibuja en 1936 lo que estaba en pie, con el contorno rayado del plano de 1936, y este límite se retira.",
       "fecha": "2026-12-03",
-      "pr": "https://github.com/grunch/caracas/pull/0",
+      "pr": "https://github.com/grunch/caracas/pull/509",
       "issue": "https://github.com/grunch/caracas/issues/353"
     }
   ]

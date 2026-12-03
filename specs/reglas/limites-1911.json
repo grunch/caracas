@@ -174,7 +174,7 @@
       "motivo": "El Asilo de Enajenados funcionaba desde 1892 en el antiguo Hospital Militar de Catia (SVHM, 1953), así que la marca va desde 1911; pero la mancha de Razetti es esquemática, está al borde de la hoja y lejos del conjunto de 1936, y ninguna fuente da la planta ni la altura del viejo inmueble. Levantar en 1911 el contorno de 1946 sería anacrónico: incluye el hospital nuevo de Villanueva, terminado en 1938 (docs/asistencia-integracion.md).",
       "cierre": "Una planta o una vista fechada del Asilo de Enajenados anterior a 1931 (las Memorias del Ministerio de Sanidad o de Obras Públicas, o fotos de época con licencia) que permita separarlo, en el conjunto rayado del plano de 1936, de la obra de Villanueva. Con eso entra un hito del asilo desde 1911 y este límite se retira.",
       "fecha": "2026-12-03",
-      "pr": "https://github.com/grunch/caracas/pull/0",
+      "pr": "https://github.com/grunch/caracas/pull/509",
       "issue": "https://github.com/grunch/caracas/issues/353"
     }
   ]

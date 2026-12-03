@@ -119,7 +119,7 @@
       "motivo": "El asilo está en el plano de 1889, así que la marca se queda; pero la mancha de Mestre no se parece al núcleo de 28 × 28 m de la casa propia (María F. Sigillo, 2013), y Sigillo cita El Cojo Ilustrado del 15-3-1892 sobre la compra de una casa para el Asilo: puede ser otra casa de la misma cuadra. Dibujar en 1889 el edificio de 1911 sería adelantarlo; dibujar la mancha de Mestre como edificio sería inventarle planta y altura (docs/asistencia-integracion.md).",
       "cierre": "Una fecha para la compra o la construcción de la casa propia (El Cojo Ilustrado de 1892 y 1893, que Sigillo cita y no transcribe) o una planta de la casa de 1889. Si la casa de 1889 es la misma, el hito asilo-huerfanos nace en 1889 y este límite se retira; si es otra, entra como hito propio con la mancha de Mestre.",
       "fecha": "2026-12-03",
-      "pr": "https://github.com/grunch/caracas/pull/0",
+      "pr": "https://github.com/grunch/caracas/pull/509",
       "issue": "https://github.com/grunch/caracas/issues/349"
     }
   ]
