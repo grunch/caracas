@@ -55,6 +55,11 @@ const celdas = (linea) => linea.trim().replace(/^\||\|$/g, '').split('|').map((c
 const esSeparador = (linea) => /^\s*\|[\s:|-]+\|\s*$/.test(linea)
 const numerosDe = (texto) => [...texto.matchAll(NUMERO)].map((m) => Number(m[1]))
 const explicitosDe = (texto) => [...texto.matchAll(PR_EXPLICITO)].map((m) => Number(m[1] ?? m[2]))
+/** El estado de la fila es el PRIMER glifo de la celda: uno que aparece después es de las notas. */
+const primerGlifo = (texto) => {
+  const posiciones = GLIFOS.map((g) => [g, texto.indexOf(g)]).filter(([, i]) => i >= 0)
+  return posiciones.length ? posiciones.reduce((a, b) => (b[1] < a[1] ? b : a))[0] : null
+}
 const pegadosAlEstado = (texto) => numerosDe(texto.match(PEGADOS_AL_ESTADO)?.[1] ?? '')
 
 /**
@@ -80,6 +85,7 @@ export function filasDelPlan(markdown) {
     }
     if (columnas === null || esSeparador(linea) || partes.length !== columnas) continue
     const celdaDeEstado = sinEnlacesAjenos(partes.at(-1))
+    const glifo = primerGlifo(celdaDeEstado)
     const celdaDePr = columnaDePr > 0 ? sinEnlacesAjenos(partes[columnaDePr]) : ''
     const explicitos = [...new Set([
       ...numerosDe(celdaDePr), ...explicitosDe(celdaDePr), ...pegadosAlEstado(celdaDeEstado), ...explicitosDe(celdaDeEstado),
@@ -87,8 +93,8 @@ export function filasDelPlan(markdown) {
     filas.push({
       id: partes[0].replace(/[`*]/g, '').trim(),
       linea: i + 1,
-      glifo: GLIFOS.find((g) => celdaDeEstado.includes(g)) ?? null,
-      estado: ESTADOS[GLIFOS.find((g) => celdaDeEstado.includes(g))] ?? null,
+      glifo,
+      estado: ESTADOS[glifo] ?? null,
       numeros: [...new Set([...numerosDe(celdaDePr), ...numerosDe(celdaDeEstado), ...explicitos])],
       explicitos,
       celdaDeEstado,
