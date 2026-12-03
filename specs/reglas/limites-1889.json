@@ -99,6 +99,17 @@
       "fecha": "2026-12-01",
       "pr": "https://github.com/grunch/caracas/pull/481",
       "issue": "https://github.com/grunch/caracas/issues/447"
+    },
+    {
+      "regla": "R9",
+      "elemento": "carmelitas",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8732 · 6371] del mosaico de 1936, en el patio del claustro del convento, en el ángulo noreste del cruce de Carmelitas (docs/carmelitas-integracion.md). Su hito, \"carmelitas\" (iglesia y claustro de las Carmelitas Descalzas), vive de 1772 a 1889 (nace 1, muere 3): desde esta época el rótulo de la marca dice «Ministerio de Hacienda» y nada lo modela. El plano de Mestre de 1889 lo rotula en su leyenda, 18 «Mº de Hacienda», con un recuadro de unos 62 × 62 m en el ángulo de la cuadra: da el lugar, no un contorno que se pueda adoptar como planta, y de cuánto del convento seguía en pie tras la transformación en ministerio (h. 1877) las fuentes no coinciden (docs/carmelitas-integracion.md). El hito en pie más cercano es \"altagracia\", a 76,7 m del punto, y no es este edificio. Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4, public/datos/ciudad.pak sha256 6188a45eb4dbe479d6166cf0c68cb7e42780d8739ce1bb460b360fc514842a0d) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo, y además contra las huellas del propio pak: en las cuatro épocas el punto no cae sobre ningún techo ni dentro de ninguna huella de casa genérica —la más cercana es la casa 350, a 25,3 m—, ni sobre el recinto de ningún hito en pie. Queda sobre suelo libre, dentro del solar del convento (su reserva mide 1.507 m² y el punto está a 13,2 m del borde, en el patio del claustro). Por qué el generador no levanta casas genéricas en ese solar desde 1889 no se resolvió acá: la reserva del hito solo actúa en 1772 y 1843 (src/hitos/suprimir.js), así que el hueco viene de más arriba y queda anotado como pendiente en el #480. La calzada de esta época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json).",
+      "motivo": "El edificio de la esquina de Carmelitas estuvo en pie en 1889 como Ministerio de Hacienda —es el rótulo del plano de Mestre— y la marca lo nombra así, pero no tiene volumen documentado: de la transformación del convento en ministerio solo hay fechas en desacuerdo y ninguna planta ni número de pisos. Traer hacia 1889 el convento de los planos de 1736, que el sitio dibuja en 1772 y 1843, sería un anacronismo (R11). Dejar la esquina sin nombre sería peor: la esquina se llama así por este edificio.",
+      "cierre": "Una descripción escrita o una vista fechada y con licencia del edificio de 1877–1906 y del palacio de Chataing de 1907 (pisos, esquina, cubierta), o el recuadro rayado del plano DCN de 1936 leído calzado, que daría la planta y sus dos patios. Las pistas ya están en docs/carmelitas-integracion.md § Pendiente (Hernández de Lasala, Venezuela entre dos siglos, 1997; Seijas Cook, Alejandro Chataing, 1928; Anzola y Liberatore, Por los lados del Banco Central, Cuadernos BCV, 2001). Con eso se instala un hito que nazca en 1889, cuando muere el del convento, y el límite se retira.",
+      "fecha": "2026-12-02",
+      "pr": "https://github.com/grunch/caracas/pull/487",
+      "issue": "https://github.com/grunch/caracas/issues/480"
     }
   ]
 }

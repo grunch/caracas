@@ -2,7 +2,8 @@
  * Marcas y fichas de cuatro cruces del Guaire: Dolores, Restaurador, 19 de Diciembre y Ayacucho (#272).
  * Mismo formato que src/marcas-datos.js y src/fichas-datos.js. La marca nombra el cruce, no la estructura que lo
  * salvaba en cada época: Dolores y Restaurador tienen hito (src/hitos/datos/puentes-dolores-restaurador.js), que
- * solo se dibuja en 1911; los otros dos no tienen geometría.
+ * solo se dibuja en 1911; los otros dos no tienen geometría. Por eso las cuatro son `clase: 'obra-vial'`, con hito
+ * o sin él: la obra es la vía, y R9 no les pide un edificio en las épocas en que su estructura ya no está (#480).
  *
  * Posición: el centro adoptado en docs/puentes-guaire-calce.json, en píxeles del mosaico de 1936 (el del hito, si lo hay).
  * Nombres: el rótulo del plano de cada época. Lo que las fuentes no resuelven va en `dudas`.
@@ -19,13 +20,13 @@ const silva = (paginas) => `Silva Contreras (2004), ${paginas}: ${SILVA}`
 const DESDE_1940 = `FAC sitúa el reemplazo de los puentes metálicos que quedaban «a partir de 1940», sin fecha para este (${FAC_107})`
 
 export const MARCAS_PUENTES_CRUCES = Object.freeze([
-  { id: 'puente-dolores', hito: 'puente-dolores', nace: 4, nivel: 3, alto: 4,
+  { id: 'puente-dolores', clase: 'obra-vial', hito: 'puente-dolores', nace: 4, nivel: 3, alto: 4,
     nombres: [[4, 'Puente Dolores', 'Armadura de acero de 60 m, de 1897, al final de la calle Sur 4.'],
       [5, 'Puente Dolores', 'La armadura de 1897, con dos pilas de concreto desde 1916.'],
       [6, 'Puente Soublette', 'Así rotula el cruce el plano de 1946.']],
     fuente: `${P11} (IV «Dolores»); ${P36} («Puente Dolores»); ${P46} («Puente Soublette»); ${silva('pp. 36–37 y nota 13')}`,
     dudas: `La marca es el cruce, no una estructura. FAC da el puente por demolido en 1935 (${FAC_98}), pero el plano de 1936, fotografiado en marzo de ese año, todavía lo dibuja y lo rotula. Qué estructura había en 1946 queda sin resolver. En 1911 la marca usa la posición del plano de 1936: el de 1911 dibuja el cruce 78 m al norte y 20 m al este, más que el error de su calce.` },
-  { id: 'puente-restaurador', hito: 'puente-restaurador', nace: 4, nivel: 3, alto: 4,
+  { id: 'puente-restaurador', clase: 'obra-vial', hito: 'puente-restaurador', nace: 4, nivel: 3, alto: 4,
     nombres: [[4, 'Puente Restaurador', 'Puente de hierro de 100,50 m con plazoleta central, de 1905.'],
       [5, 'Puente Restaurador', 'El puente de 1905, reparado en 1932.'],
       [6, 'Puente Restaurador', 'El plano de 1946 conserva el nombre y ya no dibuja la plazoleta.']],
