@@ -17,6 +17,7 @@
 import { FICHAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { FICHAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
+import { FICHAS_INDUSTRIA } from './industria-datos.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -545,6 +546,11 @@ export const FICHAS = Object.freeze({
   'palo-grande': {
     textos: [[4, 'La estación del Gran Ferrocarril de Venezuela, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.».']],
   },
+  'lourdes-san-martin': {
+    textos: [[5, 'La capilla de la Inmaculada Concepción, en la esquina de Palo Grande, frente a la plaza Italia. La levantaron los padres franceses de los Hijos de María Inmaculada para la gente de El Guarataro: el padre Augusto Pavageau, sin estudios de arquitectura, dibujó el proyecto, y el padre José Calvet juntó el dinero recogiendo un centavo semanal entre los feligreses, por eso le decían «la capilla del centavo». Las obras arrancaron en 1922 y la primera misa fue en diciembre de 1924, pero hicieron falta doce años más para terminarla. Es neogótica, con tres naves y un deambulatorio, rosetón, dos torres con balaústres rematadas en aguja y sitio para unas 220 personas: se hizo para ser capilla, no iglesia.']],
+    hoy: 'Sigue en pie y desde 1957 se llama iglesia de Nuestra Señora de Lourdes. La plaza Italia de enfrente perdió buena parte de su extensión cuando el viejo camino de San Juan se convirtió en la avenida San Martín, en 1954.',
+    dudas: 'IAM Venezuela la da «iniciada en 1922 – culminada en 1936» sin decir el mes, y el corte de esta época es marzo de 1936: que estuviera terminada entonces no está probado. Lo que sostiene que la veas acá es que el plano del DCN la dibuja, con su símbolo de iglesia y su escalinata. Otra fuente, que el issue recoge sin abrir, la da por terminada en 1927, y un pie de foto de la revista Élite la muestra «en construcción» en 1927. La planta sale de leer a ojo el contorno del plano, sin mensura; ninguna altura está publicada y las del mapa son proporción. La escalinata del atrio, el sótano de la imprenta, los vitrales y el altar de mármol de los años 50 no se dibujan.',
+  },
   'hotel-majestic': {
     textos: [[5, 'El Hotel Majestic fue inaugurado el 30 de diciembre de 1930 frente al Teatro Municipal y la antigua plaza de San Pablo. Por ello corresponde a la Caracas de 1936.'],
       [6, 'El Majestic seguía abierto en 1946. La fotografía de Willem van de Poll de 1948 permite reconocer sus balcones, toldos y torre de esquina. Fue demolido en 1949 para las obras del Centro Simón Bolívar.']],
@@ -684,6 +690,15 @@ export const FICHAS = Object.freeze({
   'fc-central': {
     textos: [[3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad.']],
   },
+  'corazon-de-jesus': {
+    textos: [
+      [3, 'El plano de Mestre de 1889 ya dibuja aquí el templo XIV, «Corazon de Jesus», en el ángulo noreste de la esquina del mismo nombre. La guía CCS fecha la capilla en 1892, tres años después: lo que ves es la envolvente del solar, todavía sin fachada, porque ninguna fuente dice hasta dónde habían llegado las obras.'],
+      [4, 'La capilla que el padre Gregorio Rodríguez Obregón inauguró en 1892, conocida como «capilla del Catire». En 1903 pasó a los dominicos, que empezaron a reedificarla «de sencillo estilo neogótico». El plano de Razetti de 1911 la marca en rojo con el número 13.'],
+      [5, 'Los dominicos decidieron ampliarla en 1916 para hacerla basílica: conservaron la vieja fachada sobre la avenida Universidad y levantaron la nave derecha en 1918, la central en 1922 y la izquierda, consagrada a la Virgen del Rosario, en 1923. Las pilastras verticales le dan carácter a una pieza unitaria, sin los contrafuertes ni los arbotantes de las catedrales góticas europeas, y un rosetón central ilumina el altar mayor al atardecer.'],
+    ],
+    hoy: 'Sigue en pie y regentada por los dominicos, con la fachada que se reconstruyó en 1963 después de que en 1956 se demolieran ocho metros de la principal para abrir la avenida Fuerzas Armadas.',
+    dudas: 'Las plantas salen de leer a ojo el recuadro rojo de Razetti (1911) y el contorno del plano de 1936: no son mensura, y el recuadro de Razetti puede incluir los anexos. Ninguna altura está publicada; las del mapa son proporción del ancho leído. Las tres naves van dentro de una sola envolvente. Del alzado de la capilla de 1892 no se conoce ninguna imagen fechada, y la fachada de hoy es posterior al corte de 1956, así que no se copia. Las fuentes discrepan en el nombre del ingeniero («Guillermo Muñoz Tébar» en la guía CCS, «Luís Muñoz Tébar» en IAM Venezuela, que no se pudo abrir desde esta máquina) y en el año de la fachada nueva (1962 o 1963).',
+  },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...FICHAS_PUENTES_CRUCES,
@@ -691,4 +706,6 @@ export const FICHAS = Object.freeze({
   ...FICHAS_PUENTES_RESTANTES,
   // --- la Ciudad Universitaria en obras y la hacienda que ocupó (src/ucv-1946-datos.js) ---
   ...FICHAS_CIUDAD_UNIVERSITARIA,
+  // --- mataderos y cervecería, 1889–1911 (src/industria-datos.js) ---
+  ...FICHAS_INDUSTRIA,
 })

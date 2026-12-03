@@ -4,6 +4,7 @@
  * huellas de las casas en pie en la época (las de ciudad.pak) y se desliza a lo largo de sus paredes.
  * Rumbo 0 mira hacia −z (el norte del plano); crece hacia la derecha.
  */
+import { enPieEn } from './vida.js'
 
 export const RADIO_M = 0.4
 export const VELOCIDAD = Object.freeze({ paso: 12 / 3.6, corre: 7 }) // m/s: un trote rápido (12 km/h) y una carrera (25 km/h)
@@ -22,8 +23,6 @@ const IZQUIERDA = new Set(['KeyA', 'ArrowLeft'])
 const DERECHA = new Set(['KeyD', 'ArrowRight'])
 const CORRE = new Set(['ShiftLeft', 'ShiftRight'])
 
-/** ¿Está en pie en la época `e` una casa con vida `v` (nace + 8·muere, src/ciudad.js)? */
-const enPie = (v, e) => v % 8 <= e && (Math.floor(v / 8) === 0 || Math.floor(v / 8) > e)
 const clave = (i, j) => `${i},${j}`
 
 /**
@@ -35,7 +34,8 @@ export function rejillaDeCasas({ vertices, techos, vida }, epoca, aMundo, planta
   const celdas = new Map()
   const anillos = []
   for (let t = 0; t < techos.length / 4; t++) {
-    if (vida && !enPie(vida[t], epoca)) continue
+    // la vida que dejan los hitos (src/vida.js): la casa que un hito efímero tapa no choca mientras él está en pie
+    if (vida && !enPieEn(vida[t], epoca)) continue
     const [inicio, cuantos] = [techos[t * 4], techos[t * 4 + 1]]
     anillos.push(Array.from({ length: cuantos }, (_, k) => aMundo(vertices[2 * (inicio + k)], vertices[2 * (inicio + k) + 1])))
   }

@@ -11,6 +11,7 @@ import { panteon } from './panteon.js'
 import { silencio } from './el-silencio.js'
 import { nuevoCirco } from './nuevo-circo.js'
 import { civiles } from './civiles.js'
+import { industria } from './industria.js'
 import { puentesGuaire } from './puentes-guaire.js'
 import { templosParroquiales } from './templos-parroquiales.js'
 import { candelaria } from './candelaria.js'
@@ -40,11 +41,13 @@ import { cuadraBolivar } from './cuadra-bolivar.js'
 import { sanFelipeNeri } from './san-felipe-neri.js'
 import { escuelaMusica } from './escuela-musica.js'
 import { temploMasonico } from './templo-masonico.js'
+import { corazonDeJesus } from './corazon-de-jesus.js'
+import { lourdesSanMartin } from './lourdes-san-martin.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
   plazaBolivar, catedral, ...iglesias, panteon, ...civiles, ...silencio, nuevoCirco,
-  metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios, cementerioSur, ...puentesGuaire,
+  metropolitano, ...rotundaYConcordia, sanAgustin, hijosDios, cementerioSur, ...industria, ...puentesGuaire,
   ...templosParroquiales, candelaria, laMerced, sanPablo, // al final: cada hito lleva de semilla su lugar en la lista
   conventoSanFrancisco,
   palacioMunicipal,
@@ -69,6 +72,8 @@ export const HITOS = Object.freeze([
   sanFelipeNeri, // #335: el oratorio que estuvo en 1772 y 1843 donde después se levantó Santa Teresa
   escuelaMusica, // #267: la sede de la Academia Nacional de Bellas Artes, junto a la Santa Capilla, desde 1936
   temploMasonico, // #336: el Gran Templo Masónico de Jesuitas a Maturín, desde 1889
+  corazonDeJesus, // #337: la capilla de 1892 y el templo de tres naves de 1918-1923, desde 1889
+  lourdesSanMartin, // #341: la capilla de Palo Grande frente a la plaza Italia, en 1936 y 1946
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
 ])

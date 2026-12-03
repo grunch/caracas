@@ -46,25 +46,87 @@ export function valoresDelPresupuesto(medicion) {
 /**
  * Cada tope del presupuesto contra la medición: `pasa` es null si ese valor no se midió (por ejemplo, el
  * tiempo de cuadro sin la GPU del equipo). Un tope que la medición no conoce se informa igual.
+ *
+ * El `tope` es la guardia (lo medido más margen: avisa de una subida) y la `meta`, lo que el plan T76 quiere
+ * (`specs/10-rendimiento.md` § 3). Desde #421 son dos cosas distintas: un tope puesto en una meta que no se
+ * cumple vive en rojo y deja de avisar de nada. `meta` es null donde el presupuesto no declara ninguna.
  */
 export function compararConPresupuesto(medicion, presupuesto) {
   const valores = valoresDelPresupuesto(medicion)
   return Object.entries(presupuesto.topes).map(([clave, tope]) => {
     const valor = valores[clave] ?? null
-    return { clave, valor, tope, pasa: valor === null ? null : valor <= tope }
+    return { clave, valor, tope, meta: presupuesto.metas?.[clave] ?? null, pasa: valor === null ? null : valor <= tope }
   })
 }
 
-/** El informe en texto: una línea por tope, con «pasa», «NO PASA» o «sin medir». */
+/**
+ * El mensaje de una espera que se agotó: qué se esperaba, cuánto, en qué página y cuáles de sus condiciones
+ * no llegaron (y cuáles sí). Sin esto la medición moría con un `TimeoutError` pelado y no se sabía si faltaba
+ * la ciudad, los árboles o el service worker (#492). `estado`: { condición: ¿llegó? }, leído en la página;
+ * null si ni eso se pudo leer, y entonces `causa` dice por qué.
+ */
+export function mensajeDeEspera({ que, ms, url, estado, causa = null }) {
+  const lineas = [`No llegó ${que} en ${Math.round(ms / 1000)} s (${url}).`]
+  const condiciones = Object.entries(estado ?? {})
+  if (!condiciones.length) {
+    lineas.push(`Y no se pudo leer el estado de la página${causa ? `: ${causa}` : '.'}`)
+    return lineas.join('\n')
+  }
+  const nombres = (llego) => condiciones.filter(([, v]) => Boolean(v) === llego).map(([n]) => n).join(', ')
+  lineas.push(`Falta: ${nombres(false) || 'nada (llegó justo al agotarse la espera)'}.`)
+  lineas.push(`Ya estaba: ${nombres(true) || 'nada'}.`)
+  if (causa) lineas.push(`Playwright dijo: ${causa}`)
+  return lineas.join('\n')
+}
+
+/**
+ * Las dos funciones que una espera evalúa en la página, a partir de condiciones con nombre
+ * ({ nombre: (arg) => valor }): `leer(arg)` → { nombre: true|false, … } y `todas(arg)` → si se cumplen todas.
+ * Una condición que tira un error (la página todavía a medio armar) cuenta como no cumplida.
+ *
+ * Son funciones de verdad, armadas con su propio texto, y no un texto: Playwright evalúa un texto como
+ * expresión, y la expresión `(arg) => …` vale una función, que es verdadera, así que la espera terminaba al
+ * instante sin evaluar nada. Viajan a otro proceso por su texto: las condiciones no pueden usar variables de
+ * afuera, solo `arg`.
+ */
+export function funcionesDeEspera(condiciones) {
+  const una = ([nombre, f]) => `try { r[${JSON.stringify(nombre)}] = Boolean((${f.toString()})(arg)) } catch { r[${JSON.stringify(nombre)}] = false }`
+  const lectura = `const r = {}; ${Object.entries(condiciones).map(una).join('; ')}`
+  return {
+    leer: new Function('arg', `${lectura}; return r`),
+    todas: new Function('arg', `${lectura}; return Object.values(r).every(Boolean)`),
+  }
+}
+
+/**
+ * `promesa`, o un rechazo con `«que» no terminó en N ms` si no termina antes de `ms`. Para lo que espera al hilo
+ * de la página sin tope propio (un `evaluate`): si ese hilo está trabado, el guion igual informa y termina.
+ */
+export function conPlazo(promesa, ms, que) {
+  let reloj
+  const plazo = new Promise((_, rechazar) => { reloj = setTimeout(() => rechazar(new Error(`${que} no terminó en ${ms} ms`)), ms) })
+  return Promise.race([promesa, plazo]).finally(() => clearTimeout(reloj))
+}
+
+/**
+ * El informe en texto: una línea por tope, con «pasa», «NO PASA» o «sin medir». Lo que pasa su tope pero
+ * sigue lejos de la meta del plan lo dice, para que re-basar un tope no borre lo que todavía falta (#421).
+ */
 export function informeDelPresupuesto(filas) {
   const estado = (f) => (f.pasa === null ? 'sin medir' : f.pasa ? 'pasa' : 'NO PASA')
-  return filas.map((f) => `${f.clave}: ${f.valor ?? '—'} (tope ${f.tope}) · ${estado(f)}`).join('\n')
+  const pendiente = (f) => (f.pasa === true && f.meta != null && f.valor > f.meta ? ` · meta ${f.meta} sin cumplir` : '')
+  return filas.map((f) => `${f.clave}: ${f.valor ?? '—'} (tope ${f.tope}) · ${estado(f)}${pendiente(f)}`).join('\n')
 }
 
 /**
  * Los grupos de JS del build, para su presupuesto. `archivos`: [{ ruta (dentro de dist), gzip (bytes) }];
  * `html`: el index.html construido. Devuelve kB con gzip: `jsAlAbrirKB` (lo que index.html carga o
- * precarga), `trabajadoresKB` (los workers) y `servicioKB` (el service worker).
+ * precarga), `trabajadoresKB` (los workers), `servicioKB` (el service worker) y `fichasKB` (el texto
+ * histórico de las fichas y su trozo puente, `src/fichas-datos.js`).
+ *
+ * `fichasKB` cuenta el bloque **esté donde esté**: desde #429 vive fuera del grafo de entrada, así que no
+ * sumaba en ningún tope y podía duplicarse sin que el CI dijera nada (#445). Si volviera al grafo contaría
+ * en los dos, de modo que moverlo de sitio no esconde sus bytes.
  */
 export function tamanosDelBuild(archivos, html) {
   const alAbrir = new Set([...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+\.js)"/g)].map((m) => m[1]))
@@ -73,6 +135,7 @@ export function tamanosDelBuild(archivos, html) {
     jsAlAbrirKB: kB((a) => alAbrir.has(a.ruta)),
     trabajadoresKB: kB((a) => /-trabajador-[^/]*\.js$/.test(a.ruta)),
     servicioKB: kB((a) => a.ruta === 'sw.js'),
+    fichasKB: kB((a) => /(?:^|\/)fichas-datos-[^/]*\.js$/.test(a.ruta)),
   }
 }
 
