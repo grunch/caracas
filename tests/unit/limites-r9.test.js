@@ -18,7 +18,8 @@ import { CAUSAS, enPie, epocasVivas, paresSinRepresentacion, recintosPorEtapa, r
  * Por época y no por marca, que es el hueco del #447: la guardia del #444 elegía a quién comprobar con `!f.hito`,
  * así que la marca con hito quedaba exenta en todas sus épocas, también en las que su hito todavía no existe o ya
  * no existe. El selector vive en `limites-r9-lib.js` para poder probarlo con casos literales; acá se usa sobre los
- * datos del repositorio.
+ * datos del repositorio. Las **tres** causas por las que un par queda sin representación exigen hoy su límite: la
+ * última que no lo hacía —la marca cuyo hito muere antes que ella— se cerró en el #480.
  *
  * ¿Qué es «una marca de edificio»? No se decide acá mirando el nombre ni con una lista escrita a mano: una
  * lista a mano no crece cuando alguien agrega una marca, y adivinar por el nombre («Río…», «Plaza…») falla
@@ -36,8 +37,9 @@ import { CAUSAS, enPie, epocasVivas, paresSinRepresentacion, recintosPorEtapa, r
  *  - `sector` (barrio, urbanización, hacienda, campus): el rótulo cubre un área, no un volumen. La marca
  *    `san-bernardino` ya lo decía en sus dudas, «marca de sector, no de un edificio».
  *  - `obra-vial` (puente, viaducto): la obra *es* la vía. Su punto cae sobre la calzada porque ahí está la
- *    obra, así que «el punto en la calle» no es el defecto que R9 persigue. Acá entran los ocho puentes y el
- *    Viaducto Unión, que no son edificios.
+ *    obra, así que «el punto en la calle» no es el defecto que R9 persigue. Acá entran los once puentes y el
+ *    Viaducto Unión, que no son edificios: **también los cuatro que tienen hito**, porque la marca nombra el
+ *    cruce y no la estructura que lo salvaba en cada época (#480).
  *
  * Un cementerio, un mercado, una estación o un teatro sí son edificios: nombran algo construido y con techo,
  * y el rótulo cae sobre las casas genéricas de la manzana mientras no haya hito.
@@ -62,10 +64,12 @@ const RECINTOS = recintosPorEtapa(hitosConPlanta())
 const PARES = paresSinRepresentacion({ marcas: MARCAS, hitos: HITOS, recintos: RECINTOS, dentro: puntoEnPoligono })
 
 /**
- * Los pares cuyo límite se exige: los de una marca sin hito (lo que la guardia del #444 ya cubría) y los de la
- * marca que nace antes que su hito (el hueco del #447, que este PR cierra).
+ * Los pares cuyo límite se exige: **todos**, cualquiera sea la causa. Las tres están cerradas: la marca sin hito
+ * (lo que la guardia del #444 ya cubría), la que nace antes que su hito (el hueco del #447) y la que su hito muere
+ * antes que ella (el hueco del #480, con los cuatro límites de `carmelitas`). No es un `filter` por causa a
+ * propósito: la lista de causas eximidas fue dos veces el agujero, así que acá no hay ninguna.
  */
-const CON_LIMITE_EXIGIDO = PARES.filter((p) => p.causa === CAUSAS.SIN_HITO || p.causa === CAUSAS.NACE_ANTES)
+const CON_LIMITE_EXIGIDO = PARES
 
 /** Los límites registrados de un año, o null si no hay archivo de ese año. Se lee una sola vez por año. */
 const leidos = new Map()
@@ -101,8 +105,8 @@ describe('R9: todo par marca-época sin representación tiene su límite registr
 
   test('hay pares marca-época sin representación: si no, esta guardia no estaría probando nada', () => {
     expect(CON_LIMITE_EXIGIDO.length).toBeGreaterThan(0)
-    // y de las dos causas, no de una sola: si el día de mañana una se vacía, el test lo dice
-    for (const causa of [CAUSAS.SIN_HITO, CAUSAS.NACE_ANTES]) {
+    // y de las tres causas, no de una sola: si el día de mañana una se vacía, el test lo dice
+    for (const causa of Object.values(CAUSAS)) {
       expect(CON_LIMITE_EXIGIDO.filter((p) => p.causa === causa).length, causa).toBeGreaterThan(0)
     }
   })
@@ -178,62 +182,25 @@ describe('R9: todo par marca-época sin representación tiene su límite registr
 })
 
 /**
- * **El hueco que queda, medido y fijado**: una marca puede tener hito y que su hito **muera antes que ella**, y
- * entonces en las épocas de después tampoco hay nada que la represente. Es el mismo defecto del #447 por el otro
- * lado y no estaba en ningún issue; lo encontró el selector por época de este PR. Son once pares:
- *
- * - `carmelitas` (1889 a 1946): el hito del convento muere en 1889 («desde 1889 el edificio no se dibuja», dice
- *   la propia marca) y desde esa época el rótulo nombra el Ministerio de Hacienda, que no tiene modelo. Es un
- *   «hito pendiente» de verdad y pide la misma investigación de planos que los doce de este PR.
- * - los cuatro puentes con hito (`puente-dolores`, `puente-hierro`, `puente-restaurador`, `puente-sucre`): sus
- *   estructuras mueren y el cruce sigue rotulado. Estos **no** son un hito pendiente: son obra vial, como los
- *   ocho puentes que ya declaran `clase: 'obra-vial'`, y sus propias dudas lo dicen («la marca es el cruce, no
- *   una estructura»). Lo que les falta es declarar la clase en `src/marcas-datos.js`, y con eso siete de estos
- *   once pares desaparecen sin inventar nada.
- *
- * Queda en el issue https://github.com/grunch/caracas/issues/480. Mientras tanto la lista está fijada: si alguien
- * pone una marca más en esa situación, este test falla y hay que decidir qué hacer con ella, en vez de que el
- * hueco crezca solo (que es lo que pasó entre el #444 y el #447).
- */
-const HITO_MUERE_ANTES = [
-  'carmelitas 1889',
-  'carmelitas 1911',
-  'carmelitas 1936',
-  'carmelitas 1946',
-  'puente-dolores 1936',
-  'puente-dolores 1946',
-  'puente-hierro 1946',
-  'puente-restaurador 1936',
-  'puente-restaurador 1946',
-  'puente-sucre 1936',
-  'puente-sucre 1946',
-]
-
-describe('el hueco que queda: el hito muere antes que la marca (#480)', () => {
-  test('son estos once pares y ninguno más', () => {
-    expect(PARES.filter((p) => p.causa === CAUSAS.MUERE_ANTES).map((p) => `${p.id} ${p.año}`).sort())
-      .toEqual([...HITO_MUERE_ANTES].sort())
-  })
-})
-
-/**
- * La prueba de que no queda ningún par por fuera: cada par marca-época sin representación cae en una de las tres
- * causas, y cada causa está o **exigida** (hay que registrar su límite) o **fijada** arriba con su lista exacta.
- * Un par en una situación nueva no entra en ninguna de las dos y hace fallar esto, que es lo que impide que el
- * hueco crezca solo.
+ * La prueba de que no queda ningún par por fuera. El #480 cerró la última causa que estaba **fijada** con una
+ * lista a mano en vez de exigir su límite —la marca cuyo hito muere antes que ella, once pares— así que ahora
+ * las tres exigen lo mismo y no hay lista de exentos que mantener. Lo que queda por comprobar es que la cuenta
+ * cierre: que ningún par se escape del `test.each` de arriba porque su causa no esté entre las tres de la lib.
  */
 describe('R9 por época: ningún par se queda fuera de las tres causas', () => {
   test('las causas son las tres de la lib y nada más', () => {
     expect([...new Set(PARES.map((p) => p.causa))].sort()).toEqual([...Object.values(CAUSAS)].sort())
   })
 
-  test('cada par está exigido o fijado, y las dos listas no se solapan', () => {
-    const exigidos = new Set(CON_LIMITE_EXIGIDO.map((p) => `${p.id} ${p.año}`))
-    const fijados = new Set(HITO_MUERE_ANTES)
-    const sueltos = PARES.map((p) => `${p.id} ${p.año}`).filter((k) => !exigidos.has(k) && !fijados.has(k))
-    expect(sueltos).toEqual([])
-    expect([...exigidos].filter((k) => fijados.has(k))).toEqual([])
-    expect(exigidos.size + fijados.size).toBe(PARES.length)
+  test('ninguna causa queda eximida de registrar su límite', () => {
+    // Lo que de verdad se vigila: que `CON_LIMITE_EXIGIDO` no vuelva a filtrar por causa. Si lo hiciera, el
+    // `test.each` de arriba dejaría de generar casos para la causa excluida y pasaría en silencio, que es como
+    // el hueco del #447 vivió desde el #444. Comparar contra `CAUSAS`, que es la lista de referencia, y no
+    // contra `PARES`, que saldría de lo mismo que se está comprobando.
+    const exigidas = new Set(CON_LIMITE_EXIGIDO.map((p) => p.causa))
+    for (const causa of Object.values(CAUSAS)) expect([...exigidas], causa).toContain(causa)
+    // y cada par tiene su propio caso: dos marcas con el mismo id dejarían uno sin comprobar
+    expect(new Set(CON_LIMITE_EXIGIDO.map((p) => `${p.id} ${p.año}`)).size).toBe(PARES.length)
   })
 })
 
@@ -316,6 +283,33 @@ describe('el selector de pares sin representación, con casos literales', () => 
     const hitos = Object.freeze([Object.freeze({ id: 'h', nace: 3, muere: 0, x: 5, y: 5 })])
     expect(correr(marcas, hitos)).toHaveLength(2)
     expect(marcas[0].nace).toBe(1)
+  })
+})
+
+/**
+ * **La regresión del [#480](https://github.com/grunch/caracas/issues/480)**: la marca cuyo hito muere antes que
+ * ella. Son los dos lados de ese hueco, y cada uno se cierra distinto:
+ *
+ * - **Los puentes son obra vial**, con hito o sin él. La marca de un puente nombra el **cruce**, no la estructura
+ *   que lo salvaba en cada época: sus propias dudas lo dicen («la marca es el cruce, no una estructura», dice
+ *   `puente-dolores`) y las fichas también («El puente original fue demolido y sustituido en 1937», de
+ *   `puente-hierro`). Los ocho puentes sin hito ya lo declaraban; los cuatro con hito no, y por eso R9 les pedía
+ *   un edificio en las épocas en que su estructura ya no está. Esta comprobación no mira `!f.hito`, justamente.
+ * - **El resto exige su límite.** Se mide por causa y no por la lista entera a propósito: si alguien vuelve a
+ *   estrechar el filtro de `CON_LIMITE_EXIGIDO` —que es como el hueco del #447 vivió desde el #444, y la lección
+ *   del #469— el `test.each` de arriba se queda sin casos y **pasa**, mientras esto sigue fallando.
+ */
+describe('la marca cuyo hito muere antes que ella (#480)', () => {
+  test('los puentes con hito también son obra vial: su marca es el cruce, no la estructura', () => {
+    const conHito = MARCAS.filter((f) => f.id.startsWith('puente-') && f.hito)
+    expect(conHito.length).toBeGreaterThan(0)
+    for (const p of conHito) expect([p.id, p.clase]).toEqual([p.id, 'obra-vial'])
+  })
+
+  test('ningún par sin representación por hito muerto se queda sin su límite', () => {
+    const sinLimite = PARES.filter((p) => p.causa === CAUSAS.MUERE_ANTES)
+      .filter((p) => !limiteR9(limitesDe(p.año) ?? [], p.id))
+    expect(sinLimite.map((p) => `${p.id} ${p.año}`)).toEqual([])
   })
 })
 

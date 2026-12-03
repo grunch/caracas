@@ -7,11 +7,13 @@
  * R9 (specs/13-reglas-de-construccion.md) pide que «toda marca de un edificio en pie en la época caiga sobre su
  * hito o sobre un edificio que lo representa». La guardia del #444 elegía a quién comprobar con `!f.hito`, o sea
  * **por marca**, y así la marca que tiene hito queda exenta en **todas** sus épocas, también en las que su hito no
- * existe. De ahí salen tres causas distintas, no una (medido sobre `main` el 1-12-2026, 81 pares):
+ * existe. De ahí salen tres causas distintas, no una (81 pares medidos sobre `main` el 1-12-2026; 74 con los once
+ * puentes declarados `obra-vial`, medido el 2-12-2026):
  *
  * - `sin hito`: la marca no tiene hito en ninguna época. Es lo único que la guardia del #444 veía.
  * - `nace antes que su hito`: el hueco del [#447](https://github.com/grunch/caracas/issues/447).
- * - `su hito muere antes que ella`: el mismo hueco por el otro lado, que nadie había listado.
+ * - `su hito muere antes que ella`: el mismo hueco por el otro lado, que nadie había listado, cerrado en el
+ *   [#480](https://github.com/grunch/caracas/issues/480). Las tres exigen hoy su límite registrado.
  */
 import { AÑOS_DE_EPOCA } from '../../src/fichas.js'
 import { PRIMERA_EPOCA, visibleEn } from '../../src/epocas.js'
