@@ -44,6 +44,7 @@ import { temploMasonico } from './templo-masonico.js'
 import { corazonDeJesus } from './corazon-de-jesus.js'
 import { lourdesSanMartin } from './lourdes-san-martin.js'
 import { plazasHistoricas } from './plazas-historicas.js'
+import { sanJoseDelAvila } from './san-jose-del-avila.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -75,6 +76,7 @@ export const HITOS = Object.freeze([
   temploMasonico, // #336: el Gran Templo Masónico de Jesuitas a Maturín, desde 1889
   corazonDeJesus, // #337: la capilla de 1892 y el templo de tres naves de 1918-1923, desde 1889
   lourdesSanMartin, // #341: la capilla de Palo Grande frente a la plaza Italia, en 1936 y 1946
+  sanJoseDelAvila, // #343: el Santuario de San José del Ávila: la iglesia de 1936 y el templo de 1945
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio

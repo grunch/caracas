@@ -1,0 +1,42 @@
+{
+  "alcance": "El Santuario de San José del Ávila: la iglesia que dibuja el plano DCN de 1936 y el templo inaugurado en diciembre de 1945 (issue 343)",
+  "fuente": "Mosaico del plano DCN de 1936 del repositorio (fuentes/derivados/1936/mosaico.tif); para 1946, public/plano/1946/grande.webp (plano DCN de 1946 calzado, 0,44 px por píxel del mosaico, unos 1,1 m por píxel); para 1911, fuentes/derivados/1911/calzado.tif",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel, sin desplazamiento (18.600 × 14.800 px)",
+  "metodo": "recortes ampliados 3 a 4 aumentos con rejilla de 10 px y un mapa ASCII de la tinta a un carácter por píxel para los bordes del plano de 1936. Lectura a ojo. No es mensura.",
+  "iglesia_1936": {
+    "identificacion": "contorno en blanco con la cruz tendida del DCN (el símbolo de iglesia) a lo largo de la nave, con el travesaño cerca del ábside, al norte; al sur, la casa del claustro en el tinte de lo edificado, con cuatro patios, rotulada «San José del Ávila» en rojo; al oeste, el cementerio de los Hijos de Dios",
+    "contorno_px": {
+      "abside": "semicírculo con la clave en (8827 · 3866)",
+      "nave": "muro oeste en x ≈ 8814,5 (arriba) a 8809,5 (abajo); muro este en x ≈ 8838,5 a 8834; muro sur de (8808 · 3937) a (8834 · 3939): unos 12 m de ancho",
+      "brazos_de_arriba": "de y ≈ 3896 a 3910, del oeste (x ≈ 8795) al este (x ≈ 8854)",
+      "brazos_de_abajo": "de y ≈ 3912 a 3927, del oeste (x ≈ 8792) al este (x ≈ 8852)",
+      "portico": "rectángulo en blanco entre la nave y la casa del claustro, de x ≈ 8806 a 8834 y de y ≈ 3942 a 3958: no se modela",
+      "simbolo": "de (8826 · 3885) a (8822 · 3932)",
+      "claustro": "muro norte de la casa en y ≈ 3958 frente al pórtico"
+    }
+  },
+  "templo_1946": {
+    "identificacion": "cruz latina en el tinte de lo edificado, con el símbolo de iglesia y el rótulo «SN. JOSE DEL AVILA» sobre la casa del claustro",
+    "lectura_px": {
+      "abside": "clave en y ≈ 3860",
+      "nave_de_arriba": "de x ≈ 8820 a 8849 (unos 14,5 m)",
+      "crucero": "de x ≈ 8800 a 8856 (unos 28 m) y de y ≈ 3890 a 3920 (unos 15 m)",
+      "nave_de_abajo": "hasta la casa del claustro, en y ≈ 3940 a 3947",
+      "desplazamiento": "el ábside cae unos 10 px (5 m) al este del de 1936 y de la iglesia de hoy en OpenStreetMap, dentro del error del calce de 1946 (máximo 5,06 m): la cruz se pone sobre el eje de 1936, con la clave del ábside en el mismo extremo"
+    }
+  },
+  "plano_1911": "el calzado de Razetti dibuja cerca, unos 35 m al sur, un edificio chico rotulado «Asilo de Ciegos»; ninguna fuente lo relaciona con el santuario y no se usa",
+  "punto_osm": {
+    "via": "https://www.openstreetmap.org/way/1008863447",
+    "nodo": "https://www.openstreetmap.org/node/2304243124",
+    "fuente": "© colaboradores de OpenStreetMap, ODbL 1.0 (https://www.openstreetmap.org/copyright); transformados con tools/geo/geo1936.py",
+    "nota": "la iglesia de hoy (la de 1945) tiene el ábside al norte, la nave hasta la casa del claustro y un brazo al este: cae sobre la iglesia de 1936 y confirma el lugar. El nodo con el nombre cae sobre la casa del claustro. Su geometría no se usa"
+  },
+  "modelo": {
+    "origen_del_hito_px": [8821, 3937.9],
+    "eje": [0.1045, -0.9945],
+    "iglesia_1936_m": { "nave": { "largo": 30, "ancho": 12 }, "abside": { "centro_a": 30, "radio": 6 }, "brazos": [{ "centro_a": 17, "centro_b": -0.2, "largo": 29.8, "ancho": 5 }, { "centro_a": 9.2, "centro_b": -0.35, "largo": 30.3, "ancho": 4.6 }] },
+    "templo_1946_m": { "nave": { "desde_a": -10, "largo": 40.5, "ancho": 14.5 }, "abside": { "centro_a": 30.5, "radio": 7.25 }, "crucero": { "centro_a": 13.5, "largo": 28, "ancho": 15 } },
+    "nota": "el origen es el pie del muro sur de la nave de 1936, en el medio; el eje (unos 6° al este del norte, la inclinación de la cruz tendida y de los muros de la nave) entra en la nave hacia el ábside. b crece hacia el este"
+  }
+}

@@ -28,6 +28,7 @@ import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
+import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -405,4 +406,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_INDUSTRIA,
   // --- las plazas del Panteón, La Pastora y La Candelaria, con su hito de suelo (src/plazas-datos.js) ---
   ...MARCAS_PLAZAS,
+  // --- el Santuario de San José del Ávila (src/san-jose-del-avila-datos.js) ---
+  ...MARCAS_SAN_JOSE_DEL_AVILA,
 ])
