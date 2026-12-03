@@ -236,7 +236,7 @@ export const MARCAS = Object.freeze([
     nombres: [[2, 'Hospital de Caridad para hombres', 'Desde 1839 ocupa el viejo Cuartel de Milicias, al norte de la Cárcel.'],
       [3, 'Hospital Civil para hombres', 'El hospital de hombres de la esquina del Hoyo; sus enfermos pasan al Vargas en 1891.']],
     fuente: `${P89} (29 «Hospital civil»); ${P36} y ${P89} (la esquina «El Hospital», en su linde noroeste); decreto del 6-12-1839, linderos y traslado de 1891: Roger Escalona, «Los hospitales de Caracas hasta 1891», SVHM (2006), https://revista.svhm.org.ve/ediciones/2006/1-2/art-3; nombre de 1953: «Hospitales del Distrito Federal», SVHM (1953), https://revista.svhm.org.ve/ediciones/1953/1/art-3/`,
-    dudas: 'En 1843 aparece por continuidad: el decreto es de 1839 y el plano de ese año es el de 1889. Razetti rotula en 1911 «Cuartel del Hoyo» en el mismo solar; que sea la misma fábrica reusada no tiene fuente y por eso el hito no sigue después de 1889.' },
+    dudas: 'En 1843 aparece por continuidad: el decreto es de 1839 y el primer plano que lo dibuja es el de 1889, posterior; entre los dos se supone que sigue en el mismo solar. Razetti rotula en 1911 «Cuartel del Hoyo» en el mismo solar; que sea la misma fábrica reusada no tiene fuente y por eso el hito no sigue después de 1889.' },
   { id: 'hospital-caridad', hito: 'hospital-caridad', nace: 1, muere: 4, nivel: 3, alto: 7,
     nombres: [[1, 'Hospital de la Caridad para mujeres', 'Abierto en 1691 en un solar que lindaba con el Hospital de San Pablo.'],
       [3, 'Hospital de mujeres', 'Sigue en pie tras la demolición de San Pablo; sus enfermas pasan al Vargas en 1891.']],
