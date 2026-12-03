@@ -44,6 +44,7 @@ import { temploMasonico } from './templo-masonico.js'
 import { corazonDeJesus } from './corazon-de-jesus.js'
 import { lourdesSanMartin } from './lourdes-san-martin.js'
 import { plazasHistoricas } from './plazas-historicas.js'
+import { mariaAuxiliadora } from './maria-auxiliadora.js'
 import { plazasCentro } from './plazas-centro.js'
 import { asistencia } from './asistencia.js'
 
@@ -77,6 +78,7 @@ export const HITOS = Object.freeze([
   temploMasonico, // #336: el Gran Templo Masónico de Jesuitas a Maturín, desde 1889
   corazonDeJesus, // #337: la capilla de 1892 y el templo de tres naves de 1918-1923, desde 1889
   lourdesSanMartin, // #341: la capilla de Palo Grande frente a la plaza Italia, en 1936 y 1946
+  mariaAuxiliadora, // #338: María Auxiliadora de los salesianos, en Sarría: el bloque de 1911 y la cruz de 1936
   ...asistencia, // #348, #349, #353, #355: Beneficencia, Huérfanos, Asilo de Mendigos de Cotiza y Psiquiátrico
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911

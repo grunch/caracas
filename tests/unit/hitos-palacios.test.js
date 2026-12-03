@@ -174,8 +174,11 @@ describe('los edificios civiles', () => {
     // Al refusionar las plazas (#501) sobre los hospitales (#498), que traen los templos (#494, #495) y la industria (#500):
     // la rama mide 671.630 y 1.151.218 y los topes suben a 674.000 y 1.154.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(674_000)
-    expect(d.indices.length / 3).toBeLessThan(1_154_000)
+    // María Auxiliadora (#338) suma 458 en los dos: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
+    // la rama mide 674.140 y 1.153.728: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
+    // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(677_000)
+    expect(d.indices.length / 3).toBeLessThan(1_156_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

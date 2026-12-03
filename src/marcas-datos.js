@@ -28,6 +28,7 @@ import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
+import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_PLAZAS_CENTRO } from './plazas-centro-datos.js'
 import { MARCAS_ASISTENCIA } from './asistencia-datos.js'
 
@@ -407,6 +408,8 @@ export const MARCAS = Object.freeze([
   ...MARCAS_INDUSTRIA,
   // --- las plazas del Panteón, La Pastora y La Candelaria, con su hito de suelo (src/plazas-datos.js) ---
   ...MARCAS_PLAZAS,
+  // --- María Auxiliadora de los salesianos, en Sarría (src/salesianos-datos.js) ---
+  ...MARCAS_SALESIANOS,
   // --- las plazas de Capuchinos, Washington y Falcón, con su hito de suelo (src/plazas-centro-datos.js) ---
   ...MARCAS_PLAZAS_CENTRO,
   // --- las casas de asistencia: Beneficencia, Huérfanos, Mendigos y Manicomio (src/asistencia-datos.js) ---
