@@ -289,6 +289,58 @@ describe('accionDelIssue', () => {
   })
 })
 
+describe('hallazgos de CodeRabbit sobre el lector (#483)', () => {
+  const fila5 = (estado) => `| ID | Tarea | Depende de | Listo cuando | Estado |\n|---|---|---|---|---|\n| T1 | x | — | y | ${estado} |`
+  const fila4 = (pr, estado) => `| ID | Tarea | PR | Estado |\n|---|---|---|---|\n| T1 | x | ${pr} | ${estado} |`
+
+  test('un enlace a un PR de otro repo no se resuelve contra los PR de este', () => {
+    const filas = filasDelPlan(fila5('🔄 [PR #1](x); https://github.com/otro/proyecto/pull/10'))
+    expect(filas[0].numeros).toEqual([1])
+    expect(filas[0].explicitos).toEqual([1])
+    const { desajustes } = desajustesDelPlan(filas, { 1: 'MERGED', 10: 'OPEN' })
+    expect(desajustes.map((d) => d.pr)).toEqual([1])
+  })
+
+  test('un enlace a un PR de este repo sigue contando, con o sin dominio', () => {
+    expect(filasDelPlan(fila5('✅ https://github.com/grunch/caracas/pull/7'))[0].explicitos).toEqual([7])
+    expect(filasDelPlan(fila5('✅ [PR](../pull/8)'))[0].explicitos).toEqual([8])
+  })
+
+  test('solo un enlace a otro repo no dice que la fila tenga un PR de este', () => {
+    const filas = filasDelPlan(fila5('✅ ver https://github.com/otro/proyecto/pull/10'))
+    expect(filas[0].mencionaPr).toBe(false)
+    expect(desajustesDelPlan(filas, { 1: 'MERGED' }).avisos).toEqual([])
+  })
+
+  test('un enlace en la columna PR también es el PR de la fila', () => {
+    const filas = filasDelPlan(fila4('https://github.com/grunch/caracas/pull/10', '✅'))
+    expect(filas[0].numeros).toEqual([10])
+    const { desajustes } = desajustesDelPlan(filas, { 10: 'OPEN' })
+    expect(desajustes.map((d) => d.pr)).toEqual([10])
+  })
+
+  test('la columna PR con «—» sigue exenta', () => {
+    const filas = filasDelPlan(fila4('— (commit inicial)', '✅'))
+    expect(desajustesDelPlan(filas, { 1: 'MERGED' })).toMatchObject({ desajustes: [], avisos: [] })
+  })
+
+  test('«✅ #9999» que no es ningún PR avisa: el número pegado al estado es el PR de la fila', () => {
+    const filas = filasDelPlan(fila5('✅ #9999'))
+    expect(filas[0].explicitos).toEqual([9999])
+    expect(desajustesDelPlan(filas, { 1: 'MERGED' }).avisos.map((a) => a.porque)).toEqual(['cita el #9999, que no es ningún PR de este repo'])
+  })
+
+  test('«✅ #5, #6» toma los dos como PR de la fila', () => {
+    expect(filasDelPlan(fila5('✅ #5, #6'))[0].explicitos).toEqual([5, 6])
+  })
+
+  test('una nota de issue en la celda de estado no se toma por PR', () => {
+    const filas = filasDelPlan(fila5('✅ #1; cierra el #9999'))
+    expect(filas[0].explicitos).toEqual([1])
+    expect(desajustesDelPlan(filas, { 1: 'MERGED' })).toMatchObject({ desajustes: [], avisos: [] })
+  })
+})
+
 describe('el plan de verdad', () => {
   const md = readFileSync(PLAN, 'utf8')
   const filas = filasDelPlan(md)
