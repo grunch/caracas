@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest'
 import {techosBajoPlantas,paresQueFallan,AREA_MINIMA_M2} from '../../tools/techos-bajo-hitos-lib.mjs'
+import {compartenArea} from '../../src/hitos/suprimir.js'
 
 const cuadro=(x,y,l=100)=>[[x,y],[x+l,y],[x+l,y+l],[x,y+l]]
 function caja(p){const xs=p.map(v=>v[0]),ys=p.map(v=>v[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
@@ -17,9 +18,11 @@ describe('la puerta de techos-bajo-hitos (#466, #491)',()=>{
  })
  it('no cuenta el techo que solo toca la planta con un vértice corrido por la precisión de Float32',()=>{
   // la casa junto a la Casa Amarilla: un vértice de la planta 3·10⁻⁶ px² adentro del techo (release datos-2026-12-03-c49f7c1)
-  const triangulos=[{techo:1626,puntos:[[8682.05,6687.8],[8775.07,6706.29],[8764.39,6760]]}]
-  const planta=[[8774.09,6711.24],[8886.51,6730.15],[8869.91,6828.76],[8757.49,6809.85]]
-  const r=techosBajoPlantas(triangulos,[plantaDe('casa-amarilla',[planta])],M2_POR_PX2)
+  // (el triángulo del techo y la planta tal cual salen de cubiertasDeEpoca y de hitosConPlanta en 1772)
+  const triangulo=[[8775.068316650391,6706.294143676758],[8680.239306640626,6696.932037353516],[8773.252947998048,6715.424911499023]]
+  const planta=[[8774.085288019001,6711.236232457593],[8886.505408638977,6730.14962664769],[8869.914711980999,6828.763767542407],[8757.494591361023,6809.85037335231]]
+  expect(compartenArea(triangulo,planta)).toBe(true) // la prueba de antes la contaba
+  const r=techosBajoPlantas([{techo:1626,puntos:triangulo}],[plantaDe('casa-amarilla',[planta])],M2_POR_PX2)
   expect(r.get('casa-amarilla').size).toBe(0)
  })
  it('suma el área de los triángulos de un mismo techo antes de compararla con el mínimo',()=>{

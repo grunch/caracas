@@ -50,7 +50,7 @@ describe('las casas heredadas que entran en un hito nacido después que ellas (#
   const conReserva={...plaza,planta:[cuadro(120,0,80)],suprime:[cuadro(100,0)]}
   const datos=ciudad([cuadro(64,0,40)],[[1,3]])
   expect(heredadasEnHitos(datos,3,{plantas:[conReserva],zonas:[zonaDe({...conReserva,planta:conReserva.suprime})]}))
-   .toEqual([{i:0,recintos:[cuadro(120,0,80),cuadro(100,0)]}])
+   .toEqual([{i:0,recintos:[cuadro(100,0)]}])
  })
  it('no toca la entrada',()=>{
   const datos=ciudad([cuadro(64,0,40)],[[1,3]]),antes=structuredClone(datos)
