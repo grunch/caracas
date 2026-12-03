@@ -20,6 +20,7 @@ import { FICHAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { FICHAS_INDUSTRIA } from './industria-datos.js'
 import { FICHAS_PLAZAS } from './plazas-fichas.js'
 import { FICHAS_SALESIANOS } from './salesianos-fichas.js'
+import { FICHAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-fichas.js'
 import { FICHAS_PLAZAS_CENTRO } from './plazas-centro-fichas.js'
 import { FICHAS_EDUCACION } from './educacion-fichas.js'
 
@@ -715,5 +716,6 @@ export const FICHAS = Object.freeze({
   ...FICHAS_PLAZAS,
   ...FICHAS_SALESIANOS,
   ...FICHAS_EDUCACION,
+  ...FICHAS_SAN_JOSE_DEL_AVILA,
   ...FICHAS_PLAZAS_CENTRO,
 })
