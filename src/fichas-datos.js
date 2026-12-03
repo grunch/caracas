@@ -25,6 +25,7 @@ import { FICHAS_PLAZAS_CENTRO } from './plazas-centro-fichas.js'
 import { FICHAS_EDUCACION } from './educacion-fichas.js'
 import { FICHAS_ASISTENCIA } from './asistencia-fichas.js'
 import { FICHAS_CONJUNTOS } from './conjuntos-fichas.js'
+import { FICHAS_OCIO_1889 } from './ocio-1889-fichas.js'
 
 const SIN_LEYENDA = 'el nombre de 1772 no se cotejó con la leyenda de ese plano'
 
@@ -723,4 +724,5 @@ export const FICHAS = Object.freeze({
   // --- las casas de asistencia (src/asistencia-fichas.js) ---
   ...FICHAS_ASISTENCIA,
   ...FICHAS_CONJUNTOS,
+  ...FICHAS_OCIO_1889,
 })
