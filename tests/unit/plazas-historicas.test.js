@@ -15,6 +15,7 @@ import { validarFichas, contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
 import { plazasDeEpoca } from '../../tools/suelo-manzanas-lib.mjs'
 import GEO from '../../docs/plazas-historicas-georreferencia.json' with { type: 'json' }
+import { plazasCentro } from '../../src/hitos/datos/plazas-centro.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const EPOCAS = [1, 2, 3, 4, 5, 6]
@@ -41,8 +42,10 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
   test('están en HITOS una vez cada una, al final, y pasan la validación', () => {
     expect(plazasHistoricas.map((h) => h.id)).toEqual(IDS)
     for (const h of plazasHistoricas) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
-    // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás
-    expect(HITOS.slice(-3).map((h) => h.id)).toEqual(IDS)
+    // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
+    // plazas de #389–#391, que entraron después
+    const i = HITOS.findIndex((h) => h.id === IDS[0])
+    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...plazasCentro.map((h) => h.id)])
     expect(validarHitos(plazasHistoricas, PLANO)).toEqual([])
   })
 
