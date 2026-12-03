@@ -307,6 +307,13 @@ describe('hallazgos de CodeRabbit sobre el lector (#483)', () => {
     expect(desajustesDelPlan(filas, { 10: 'OPEN' })).toMatchObject({ desajustes: [], avisos: [] })
   })
 
+  test('el estado es el primer glifo de la celda, no uno de las notas (CodeRabbit)', () => {
+    const filas = filasDelPlan(fila5('🔄 [PR #1](x) ✅; [PR #10](x)'))
+    expect(filas[0]).toMatchObject({ glifo: '🔄', estado: 'en curso' })
+    expect(desajustesDelPlan(filas, { 1: 'MERGED', 10: 'MERGED' }).desajustes.map((d) => d.id)).toEqual(['T1'])
+    expect(filasDelPlan(fila5('✅ #5; luego 🔄 otra cosa'))[0].glifo).toBe('✅')
+  })
+
   test('un enlace a un PR de este repo sigue contando, con o sin dominio', () => {
     expect(filasDelPlan(fila5('✅ https://github.com/grunch/caracas/pull/7'))[0].explicitos).toEqual([7])
     expect(filasDelPlan(fila5('✅ [PR](../pull/8)'))[0].explicitos).toEqual([8])
