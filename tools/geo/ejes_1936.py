@@ -28,7 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from caras import RETIRO_MINIMO_M, caras_de  # noqa: E402
 
-LLENO = (2, 3, 4)            # patio, edificado y edificio público (tools/geo/vectorizar.py: CLASE)
+LLENO = (2, 3, 4)            # patio, edificado y edificio público (tools/geo/vectorizar.py: CLASE): la fachada
+BORRABLE = (2, 3)            # lo que la reserva quita de verdad: vectorizar.py arma antes los techos públicos enteros
 ALCANCE_M = 20.0             # hasta dónde se busca la fachada a cada lado del eje
 PASO_M = 2.0                 # un perfil cada tanto a lo largo del tramo
 PUNTA_M = 8.0                # sin las esquinas: ahí el perfil cruza la otra calle
@@ -139,7 +140,8 @@ def centrar(tramos, desvios, metro):
     """Los tramos con el eje de 1936: los de `desvios` ({índice: metros sobre su normal}) corridos en paralelo, y
     cada nudo donde se cruzan los ejes corridos de sus tramos (los demás tramos lo dejan sobre su eje).
 
-    Copia los tramos (no muta la entrada), anota `desvio1936_m` en los corridos y no toca los `verificada`."""
+    Copia los tramos (no muta la entrada), anota `desvio1936_m` en los corridos y no toca los `verificada` ni sus
+    nudos: el tramo corrido que llega a uno de ellos conserva ahí su punta."""
     desvios = {k: float(v) for k, v in desvios.items() if not tramos[k].get('verificada')}
     if not desvios:
         return [dict(t) for t in tramos]
@@ -148,11 +150,13 @@ def centrar(tramos, desvios, metro):
         linea = np.asarray(t['linea'], float)
         llegan.setdefault(_clave(linea[0]), []).append((k, _normal(linea[0], linea[1])))
         llegan.setdefault(_clave(linea[-1]), []).append((k, _normal(linea[-2], linea[-1])))
+    # el nudo de un tramo verificado es geometría documentada: no se mueve
+    fijos = {c for c, incidentes in llegan.items() if any(tramos[k].get('verificada') for k, _ in incidentes)}
     tope = 2 * max(abs(v) for v in desvios.values()) / metro
     nudos = {}
     for clave, incidentes in llegan.items():
         corridos = [(n, desvios.get(k, 0.0) / metro) for k, n in incidentes]
-        if not any(k in desvios for k, _ in incidentes):
+        if clave in fijos or not any(k in desvios for k, _ in incidentes):
             continue
         a = np.asarray([n for n, _ in corridos])
         b = np.asarray([s for _, s in corridos])
@@ -169,6 +173,8 @@ def centrar(tramos, desvios, metro):
             clave = _clave(t['linea'][i])
             if clave in nudos:
                 linea[i] = nudos[clave]
+            elif clave in fijos:
+                linea[i] = t['linea'][i]
         nuevo = {**t, 'linea': [[round(float(x), 1), round(float(y), 1)] for x, y in linea]}
         if k in desvios:
             nuevo['desvio1936_m'] = round(desvios[k], 2)
@@ -216,10 +222,16 @@ def banda_de_reserva(lineas, forma, metro):
     return banda > 0
 
 
-def casas_en_reserva(lineas, lleno, metro):
-    """m² de casas del plano dentro de la banda que vectorizar.py deja libre alrededor de esos ejes."""
-    lleno = np.asarray(lleno, bool)
-    return float(np.count_nonzero(banda_de_reserva(lineas, lleno.shape, metro) & lleno) * metro ** 2)
+def borrable_de(clases):
+    """Lo que la reserva de vectorizar.py le quita a la manzana: casas y patios (los edificios públicos no)."""
+    return np.isin(np.asarray(clases), BORRABLE)
+
+
+def casas_en_reserva(lineas, borrable, metro):
+    """m² de casas y patios del plano (`borrable_de`) dentro de la banda que vectorizar.py deja libre alrededor de
+    esos ejes."""
+    borrable = np.asarray(borrable, bool)
+    return float(np.count_nonzero(banda_de_reserva(lineas, borrable.shape, metro) & borrable) * metro ** 2)
 
 
 def bordes(posiciones, dentro):
@@ -358,7 +370,7 @@ def main(argv=None):
     clases = cv2.imread(a.clases, cv2.IMREAD_UNCHANGED)
     if clases is None or clases.ndim != 2:
         raise SystemExit(f'{a.clases}: se esperaba una imagen de clases de un canal')
-    lleno = np.isin(clases, LLENO)
+    lleno, borrable = np.isin(clases, LLENO), borrable_de(clases)
     tramos = json.loads(Path(a.tramos).read_text())['tramos']
     medidas = {}
     for k, t in enumerate(tramos):
@@ -372,7 +384,7 @@ def main(argv=None):
     bandas = [banda_de_reserva(de_1936(ts), lleno.shape, a.metro) for ts in (tramos, centrados)]
     informe = {
         'alcance': 'El eje de hoy de cada tramo que estaba en 1936 contra la calle libre del plano de 1936 (de fachada a fachada), '
-                   'y lo que la reserva de calzada de tools/geo/vectorizar.py borra del plano con la red de hoy y con los ejes centrados. '
+                   'y las casas y patios del plano que la reserva de calzada de tools/geo/vectorizar.py borra con la red de hoy y con los ejes centrados. '
                    'Medición automática sobre la segmentación, sin revisión a ojo tramo por tramo; no cambia el pipeline.',
         'entradas': {'clases-costura.png': _sha256(a.clases), 'tramos.json': _sha256(a.tramos)},
         'parametros': {'alcance_m': ALCANCE_M, 'paso_m': PASO_M, 'punta_m': PUNTA_M, 'ancho_minimo_m': ANCHO_MINIMO_M,
@@ -380,8 +392,8 @@ def main(argv=None):
                        'dispersion_maxima_m': DISPERSION_MAXIMA_M, 'desvio_minimo_m': DESVIO_MINIMO_M, 'desvio_maximo_m': DESVIO_MAXIMO_M,
                        'reserva_m': RETIRO_MINIMO_M + a.metro},
         'resumen': {**_resumen(medidas, tramos, a.metro), 'sin_correr_por_cruces': len(descartados)},
-        'reserva': {'casas_del_plano_borradas_m2': {'red_de_hoy': round(float(np.count_nonzero(bandas[0] & lleno)) * a.metro ** 2),
-                                                    'ejes_centrados': round(float(np.count_nonzero(bandas[1] & lleno)) * a.metro ** 2)},
+        'reserva': {'casas_del_plano_borradas_m2': {'red_de_hoy': round(float(np.count_nonzero(bandas[0] & borrable)) * a.metro ** 2),
+                                                    'ejes_centrados': round(float(np.count_nonzero(bandas[1] & borrable)) * a.metro ** 2)},
                     'caras_1936': {'red_de_hoy': len(caras_de(de_1936(tramos))), 'ejes_centrados': len(caras_de(de_1936(centrados)))}},
         'tramos': [{'centro': [round(c, 1) for c in LineString(tramos[k]['linea']).interpolate(0.5, normalized=True).coords[0]],
                     **{c: round(v, 2) if isinstance(v, float) else v for c, v in m.items()}, 'corrido': k not in descartados}
@@ -392,7 +404,7 @@ def main(argv=None):
         informes = {1936: json.loads(Path(a.descomponer[1]).read_text()), 1946: json.loads(Path(a.descomponer[2]).read_text())}
         informe['entradas'].update({Path(r).name: _sha256(r) for r in a.descomponer})
         r = int(VENTANA_M / a.metro)
-        en_ventana = lambda banda, x, y: round(float(np.count_nonzero((banda & lleno)[y - r:y + r, x - r:x + r])) * a.metro ** 2)
+        en_ventana = lambda banda, x, y: round(float(np.count_nonzero((banda & borrable)[y - r:y + r, x - r:x + r])) * a.metro ** 2)
         informe['nueve_tramos'] = [{'via': via, 'centro': list(centro), **(medir_exceso(tramos, lleno, ciudad, informes, centro, a.metro) or {}),
                                     'casas_del_plano_en_la_reserva_m2': {'red_de_hoy': en_ventana(bandas[0], *centro),
                                                                          'ejes_centrados': en_ventana(bandas[1], *centro)}}

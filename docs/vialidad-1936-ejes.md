@@ -40,7 +40,7 @@ eje de 1936 más cercano cada 4 m (±16 m del centro del tramo) y la mediana de 
 - **Manzanas**: entre las manzanas que dibuja el sitio en 1936 (`manzanas-1936-informe.json`, el contorno que usa el
   suelo). En 1946 dan lo mismo en los nueve: ninguna de esas manzanas cambia entre 1936 y 1946.
 
-| Tramo de hoy | Centro (px) | Plano | Casas 1936 | Manzanas 1936 | De más | Por la reserva | Por la manzana | Casas del plano en la reserva (±40 m), eje de hoy → centrado | Causa |
+| Tramo de hoy | Centro (px) | Plano | Casas 1936 | Manzanas 1936 | De más | Por la reserva | Por la manzana | Casas y patios del plano en la reserva (±40 m), eje de hoy → centrado | Causa |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
 | [Urdaneta](capturas/vialidad-1936-ejes/urdaneta-1.webp) | (10932, 6809) | 7 m | 8 m | 21,5 m | 14,5 m | 1 m | 13,5 m | 40 → 40 m² | Manzana heredada del sur, 13 m detrás |
 | [Urdaneta](capturas/vialidad-1936-ejes/urdaneta-2.webp) | (7805, 6238) | 8 m | 14 m | 20,75 m | 12,75 m | 6 m | 6,75 m | 440 → 38 m² | Las dos: el eje de hoy corre 2 m dentro de las casas del norte |
@@ -81,8 +81,8 @@ de `calles-historicas.json`, que no se tocan):
 | Desvío mediano de esos 548 | 3,25 m |
 | Corridos 2 m o más / 3 m o más / 5 m o más | 444 / 322 / 108 tramos |
 | Que no se corren porque, centrados, cortarían a otro (dos calzadas de hoy sobre una calle de 1936) | 30 |
-| Casas, patios y edificios públicos del plano que borra la reserva con la red de hoy | 287.964 m² |
-| Lo mismo con los ejes centrados | 188.534 m² (un 35 % menos) |
+| Casas y patios del plano que borra la reserva con la red de hoy (los edificios públicos no: `vectorizar.py` arma antes sus techos enteros) | 280.774 m² |
+| Lo mismo con los ejes centrados | 183.543 m² (un 35 % menos) |
 | Caras de la red de 1936 (las cuadras), red de hoy y red centrada | 406 y 406 |
 
 Lo que queda con los ejes centrados son sobre todo las calles de menos de 7 m entre fachadas (la banda es más ancha
@@ -96,7 +96,8 @@ calle del plano, cerca del medio. Los demás no se revisaron uno por uno.
 1. **El eje de 1936 por tramo.** En el paso `calles-nuevas`, después de `clasificar` y `completar`,
    `centrar_sin_cruces` lleva cada tramo de 1936 a la calle del plano y deja anotado `desvio1936_m`. Los nudos
    quedan en el cruce de los ejes corridos de sus tramos, así que la red sigue anudada y conserva sus caras
-   (comprobado arriba: 406 y 406); el tramo que, corrido, cortaría a otro se queda como estaba. Con eso la reserva
+   (comprobado arriba: 406 y 406); el tramo que, corrido, cortaría a otro se queda como estaba, y los nudos de los
+   trazados verificados no se mueven. Con eso la reserva
    de `vectorizar.py`, las caras de las cuadras y el núcleo de calzada (`nucleosDeCalzada`) salen del eje de 1936.
 2. **Las dos calzadas de hoy.** Donde una avenida de hoy tiene dos calzadas sobre una sola calle de 1936 (la Sucre,
    los 30 tramos sin correr), el eje de 1936 es uno: hay que reconocer el par y dejar uno solo en la red de 1936.
