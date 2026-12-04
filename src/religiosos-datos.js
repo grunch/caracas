@@ -26,7 +26,7 @@ export const MARCAS_RELIGIOSOS = Object.freeze([
       [5, 'Liceo Andrés Bello', 'Así rotula el plano de 1936 la casona de San Lázaro, donde también estaba la Escuela de Artes y Oficios.'],
       [6, 'San Lázaro: Escuela Técnica Industrial', 'La casona vieja; el Instituto de Medicina Experimental ocupaba el edificio del este desde 1945.'],
     ],
-    fuente: `${P43} (letra n «Parque»); ${P89} (n.º 32 «Escuela de artes y oficios»); ${P11} (n.º 32 «Escuela de Artes y Oficios.—E. 6, esquina San Lázaro»); ${P36} («Liceo Andrés Bello»); ${P46} (el solar, sin rótulo legible); ${GRANIER}; ${CALVO}; ${UCV_IME}; ${FII}`,
+    fuente: `leyenda del ${P43} (n «Parque»); ${P89} (n.º 32 «Escuela de artes y oficios»); ${P11} (n.º 32 «Escuela de Artes y Oficios.—E. 6, esquina San Lázaro»); ${P36} («Liceo Andrés Bello»); ${P46} (el solar, sin rótulo legible); ${GRANIER}; ${CALVO}; ${UCV_IME}; ${FII}`,
     dudas: 'La planta es la del plano de 1936, leída a ojo; antes de 1936 va la casona sin el edificio del este, porque la fuente dice que cambió poco. Las alturas salen de dos fotos sin licencia establecida. En 1772 no se dibuja: el plano de ese año no coincide con la casona (docs/religiosos-integracion.md).' },
   { id: 'santuario-expiatorio', hito: 'santuario-expiatorio', nace: 6, nivel: 3, alto: 16,
     nombres: [[6, 'Santuario Nacional Expiatorio', 'Ordenado en 1909, con la obra parada y retomada varias veces; la torre estaba en obra en 1941.']],

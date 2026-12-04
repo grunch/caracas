@@ -104,7 +104,7 @@ describe('Convento de Dominicas, solo en 1843 (#333)', () => {
   })
 
   test('la fuente cita la letra D de la leyenda y la fundación de 1810', () => {
-    expect(conventoDominicas.fuente).toMatch(/letra D «Conv\. de Domínicas»/)
+    expect(conventoDominicas.fuente).toMatch(/Jesurún de 1843 \(D «Conv\. de Domínicas»\)/)
     expect(conventoDominicas.fuente).toMatch(/19 de julio de 1810/)
     expect(FICHAS['convento-dominicas'].textos.map(([e]) => e)).toEqual([2])
   })

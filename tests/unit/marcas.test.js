@@ -110,6 +110,7 @@ describe('las marcas de Caracas (src/marcas-datos.js)', () => {
       'san-francisco', 'santa-capilla', 'altagracia', 'carmelitas', 'san-jacinto', 'teatro-municipal',
       'la-pastora', 'panteon', 'santa-rosalia', 'candelaria', 'las-mercedes', 'san-carlos', 'palacio-municipal',
       'san-felipe-neri', // #335: la letra Q, «Orat. de Sn Felipe», con hito propio en 1772 y 1843
+      'convento-dominicas', 'san-lazaro', // #333 y #334: la D «Conv. de Domínicas» y la n «Parque»
     ]
     // las que no tienen letra en la leyenda pero salen en el texto al pie del plano («8 plazas que son…»)
     const AL_PIE = ['plaza-candelaria', 'plaza-capuchinos'] // #388, #389
