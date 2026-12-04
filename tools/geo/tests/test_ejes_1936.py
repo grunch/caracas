@@ -219,3 +219,28 @@ def test_la_linea_de_comandos_escribe_el_informe(tmp_path):
     assert informe['tramos'][0]['desvio_m'] == pytest.approx(4, abs=0.5) and informe['tramos'][0]['corrido']
     reserva = informe['reserva']['casas_del_plano_borradas_m2']
     assert reserva['ejes_centrados'] < reserva['red_de_hoy']
+
+
+def test_el_nudo_de_un_tramo_verificado_no_se_mueve():
+    # (hallazgo de Codex en #536) el tramo verificado es geometría documentada: su nudo no lo mueve el vecino corrido
+    tramos = [
+        {'linea': [[0, 100], [100, 100]], 'en1936': True, 'nueva': False, 'verificada': 'recuperado-x'},
+        {'linea': [[100, 100], [200, 100]], 'en1936': True, 'nueva': False},
+    ]
+    salida = ej.centrar(tramos, {1: 4.0}, METRO)
+    assert salida[0]['linea'] == tramos[0]['linea']
+    assert salida[1]['linea'][0] == [100, 100]
+    assert salida[1]['linea'][-1] == pytest.approx([200, 108])
+
+
+def test_la_reserva_no_cuenta_los_edificios_publicos():
+    # (hallazgo de Codex en #536) vectorizar.py arma los techos públicos antes de abrir la reserva: no se borran
+    clases = np.full((100, 200), 3, np.uint8)
+    clases[40:60, :] = 1
+    clases[30:40, :100] = 4                     # un edificio público pegado a la calle, del lado norte
+    borrable = ej.borrable_de(clases)
+    eje = [[[0, 42], [200, 42]]]                # 4 m al norte del centro: la banda entra 1,5 m al norte
+    con_publico = ej.casas_en_reserva(eje, borrable, METRO)
+    solo_casas = ej.casas_en_reserva(eje, ej.borrable_de(np.where(clases == 4, 3, clases)), METRO)
+    assert 0 < con_publico < solo_casas
+    assert con_publico == pytest.approx(solo_casas / 2, rel=0.1)
