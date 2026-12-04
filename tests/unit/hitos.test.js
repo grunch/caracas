@@ -159,10 +159,13 @@ describe('construirHitos', () => {
     // suelo) la rama mide 713.052 y 1.193.505; sin las siete líneas repetidas y con las diagonales de la franja ≤ 16 m (hilos de
     // CodeRabbit en #533), 712.986 y 1.193.439 (los tranvías suman 10.648): los topes quedan en 715.000 y 1.196.000 (lo medido
     // más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(715_000)
+    // Las vías de ferrocarril fuera de los patios en 1936 (#273: Catia, El Calvario y Sabana Grande, 6,5 km de lecho) suman 6.300:
+    // contra main en b59ba595, que mide 712.986 y 1.193.439, se miden 719.286 y 1.199.739; los topes suben a 722.000 y 1.202.000
+    // (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(722_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_196_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_202_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
@@ -192,7 +195,7 @@ describe('construirHitos', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
       // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366) y los trazados de #265 y #266
-      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'
+      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'||id==='lineas-ferrocarril'
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
       const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)
