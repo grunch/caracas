@@ -151,7 +151,8 @@ describe('construirHitos', () => {
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
     expect(datos.indices.length / 3).toBeLessThan(1_159_000)
-  })
+    // construye los hitos de antes de 1946 otra vez: en el CI pasó de los 5 s por omisión (5,3 s en el #514), como el de hitos-palacios
+  }, 15_000)
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
     expect(datos.rangos.map((r) => r.id)).toEqual(HITOS.map((h) => h.id))
