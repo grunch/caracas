@@ -184,8 +184,8 @@ describe('los edificios civiles', () => {
     // `suelo` (techo y pared solo en el borde, y los caminos como una losa de tierra bajo los canteros): contra main en 7864fe7e,
     // que mide 701.607 y 1.182.060, se miden 707.751 y 1.188.204 (+6.144): los topes suben a 710.000 y 1.191.000 (lo medido más
     // 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(710_000)
-    expect(d.indices.length / 3).toBeLessThan(1_191_000)
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(716_000) // los patios ferroviarios de #273: ver tests/unit/hitos.test.js
+    expect(d.indices.length / 3).toBeLessThan(1_196_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

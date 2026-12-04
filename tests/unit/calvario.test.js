@@ -247,7 +247,7 @@ describe('marcas y fichas de El Calvario', () => {
 
   test('la ficha del paseo dice en cada época lo que el mapa no modela', () => {
     const t = textos('calvario')
-    expect([...t.keys()]).toEqual([1, 3, 4, 5])
+    expect([...t.keys()]).toEqual([1, 3, 4, 5, 6])
     expect(t.get(1)).toMatch(/cruz/)
     expect(t.get(3)).toMatch(/1873/)
     expect(t.get(3)).not.toMatch(/arco/i)
@@ -255,6 +255,7 @@ describe('marcas y fichas de El Calvario', () => {
     expect(t.get(3)).toMatch(/no se modelan/)
     expect(t.get(4)).toMatch(/1895/)
     expect(t.get(5)).toMatch(/Paseo Independencia/)
+    expect(t.get(6)).toMatch(/1946/)
     expect(marca('calvario').fuente).not.toMatch(/templo XII /)
   })
 })

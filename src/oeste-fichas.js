@@ -11,14 +11,23 @@ export const FICHAS_OESTE = Object.freeze({
     dudas: 'Si ya estaba en pie en 1889, por verificar: aquí aparece desde 1911.',
   },
   'cano-amarillo': {
-    textos: [[3, 'La estación del ferrocarril de La Guaira, al noroeste de El Calvario. El plano de 1889 dibuja la vía y la rotula «Ferrocarril La Guaira a Caracas»; el de 1936, «Estación del F.C. de La Guaira».']],
+    textos: [
+      [3, 'La estación del ferrocarril de La Guaira, abierto en 1883, al noroeste de El Calvario. El plano de 1889 la rotula «Ferrocarril La Guaira a Caracas» y «Estación»: lo que ves en el suelo son sus vías, la que baja del norte y la que entra entre los dos galpones.'],
+      [4, 'El plano de 1911 la llama «Estación Caracas»: dos galpones largos con una vía entre ellos y otra que pasa por el oeste. Esas dos son las vías que ves.'],
+      [5, 'El plano de 1936 la rotula «Estación del F.C. de La Guaira»: el haz de vías entre los galpones, las dos que siguen al sur por la plaza Santa Inés y las dos del este. Son las que ves, también en 1946, cuando el plano todavía las dibuja; la línea cerró en 1951 o 1952.'],
+    ],
+    dudas: 'Las vías van leídas a ojo sobre cada plano, con el error de su calce; el ancho del lecho es el del dibujo, no una medida. La estación misma no se dibuja: no hay planta ni alzado publicados, y los galpones son casas genéricas. Ningún plano escribe «Caño Amarillo» sobre la estación.',
   },
   'el-silencio': {
     textos: [[5, 'El plano de 1936 llama «El Silencio» a la esquina: es el barrio de antes de la reurbanización.']],
     dudas: 'La reurbanización de El Silencio es posterior a 1936 (dato general).',
   },
   'palo-grande': {
-    textos: [[4, 'La estación del Gran Ferrocarril de Venezuela, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.».']],
+    textos: [
+      [4, 'La estación del Gran Ferrocarril de Venezuela, que abrió su primer tramo en 1890, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.» y dibuja una sola vía de oeste a este, la que ves.'],
+      [5, 'En 1936 es un patio con su haz de vías, una placa giratoria y la vía que sube al norte, hacia el túnel de El Calvario y Caño Amarillo: las vías son las que ves, también en 1946. Los trenes a Valencia corrieron hasta 1966.'],
+    ],
+    dudas: 'Las vías van leídas a ojo sobre cada plano, con el error de su calce; el ancho del lecho es el del dibujo, no una medida. Ni la estación ni la placa giratoria se levantan: no hay planta ni alzado publicados. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril no se pudo documentar.',
   },
   'lourdes-san-martin': {
     textos: [[5, 'La capilla de la Inmaculada Concepción, en la esquina de Palo Grande, frente a la plaza Italia. La levantaron los padres franceses de los Hijos de María Inmaculada para la gente de El Guarataro: el padre Augusto Pavageau, sin estudios de arquitectura, dibujó el proyecto, y el padre José Calvet juntó el dinero recogiendo un centavo semanal entre los feligreses, por eso le decían «la capilla del centavo». Las obras arrancaron en 1922 y la primera misa fue en diciembre de 1924, pero hicieron falta doce años más para terminarla. Es neogótica, con tres naves y un deambulatorio, rosetón, dos torres con balaústres rematadas en aguja y sitio para unas 220 personas: se hizo para ser capilla, no iglesia.']],

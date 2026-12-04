@@ -14,13 +14,22 @@ volumen en una fuente**:
 - el **Arco de la Federación**, desde 1911: planta del plano DCN de 1936, alturas por proporción sobre la foto de
   hacia 1903 (dominio público, ya en `fuentes/imagenes/`).
 
-**El paseo, solo en 1889 y solo como suelo** (#436): los caminos y la explanada, los jardines y el abanico de la
-escalinata que dibuja el plano de Mestre de 1889, un plano fechado y de dominio público, van como prismas de 15 cm
-que siguen el cerro (`src/hitos/datos/calvario-paseo.js`, trazado por `tools/geo/calvario_paseo.py`, cifras en
-`docs/calvario-paseo-georreferencia.json`). El cerro está mal calzado en ese plano: el trazado se lleva al mosaico
-con una semejanza ajustada a cuatro puntos del cerro (residuos de 3 a 4 m; dejando uno fuera, de 5 a 15 m). No se
-modelan las terrazas en alzado, las balaustradas, las estatuas, el lago del acueducto ni los trazados de 1911, 1936
-y 1946, que son distintos. Tampoco hay nada que dibujar en 1772 ni en
+**El paseo, como suelo, con el trazado de cada plano** (#436): una losa de 15 cm que sigue el cerro
+(`src/hitos/datos/calvario-paseo.js`, trazado por `tools/geo/calvario_paseo.py`, cifras y método en
+`docs/calvario-paseo-georreferencia.json`):
+
+- **1889**, el plano de Mestre: los caminos y la explanada, los jardines y el abanico de la escalinata. El cerro está
+  mal calzado en ese plano: se lleva al mosaico con una semejanza ajustada a cuatro puntos del cerro (residuos de 3
+  a 4 m; dejando uno fuera, de 5 a 15 m).
+- **1911**, el plano de Razetti: los caminos y la explanada (el papel sin el rayado del cerro) y el abanico del este.
+  También corrido (la capilla, 25 m): una afín ajustada a los mismos cuatro puntos los deja a 0,4–6,8 m (la
+  semejanza, a 9–14 m). Dejando uno fuera, la afín de los otros tres yerra 11,6 y 14,0 m en la capilla y el viaducto,
+  pero 179 y 108 m en la escalinata y el estanque: es inestable lejos de sus puntos.
+- **1936**, el DCN: solo los jardines (su verde) y las escalinatas (el abanico rotulado «Escalinatas» y dos rayados
+  chicos). Los caminos no: el plano los traza con líneas grises sin relleno, iguales a los bordes de los taludes.
+- **1946**, el DCN: los caminos blancos sobre el amarillo del parque y el abanico del este.
+
+No se modelan las terrazas en alzado, las balaustradas, las estatuas ni el lago del acueducto. Tampoco hay nada que dibujar en 1772 ni en
 1843: el plano de 1772 pone una cruz en la cima, sin edificio, y el de 1843 no dibuja nada en el lugar.
 
 La lectura de los planos, con las coordenadas, está en [`calvario-georreferencia.json`](calvario-georreferencia.json).
@@ -131,8 +140,9 @@ de sombras). Los tiempos no sirven para comparar: la máquina tenía una carga m
 
 ## Qué queda abierto de #251
 
-- **El paseo**: el trazado de 1889 está dibujado como suelo (#436). Faltan los de 1911, 1936 y 1946, las terrazas
-  en alzado, la escalinata con sus peldaños (110 según la guía CCS) y las estatuas, que no tienen medidas.
+- **El paseo**: los trazados de 1889, 1911 y 1946 están dibujados como suelo, y de 1936 los jardines y las
+  escalinatas (#436). Faltan los caminos de 1936, que ese plano no distingue de los taludes, las terrazas en alzado,
+  la escalinata con sus peldaños (110 según la guía CCS) y las estatuas, que no tienen medidas.
 - **Medidas del arco** y una vista lateral o posterior; el grupo escultórico y las figuras.
 - **Una vista de la capilla anterior a 1946 con licencia**, para la fachada, la aguja y el color; y resolver su
   fecha (1883, 1885 o 1896).
