@@ -179,8 +179,10 @@ describe('los edificios civiles', () => {
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
     // El Hipódromo y el Circo de Puente Nuevo de 1889 (#365, #366) suman 2.734 en los dos: contra main en 65d5c8a9, que mide 675.226 y 1.155.515,
     // la rama mide 677.960 y 1.158.249: los topes suben a 680.000 y 1.161.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(680_000)
-    expect(d.indices.length / 3).toBeLessThan(1_161_000)
+    // El paseo de El Calvario de 1889 (#436) suma 22.127 en los dos (3.161 triángulos de suelo de 16 m de lado como máximo, en prismas):
+    // sobre esa rama se miden 700.087 y 1.180.376: los topes suben a 702.000 y 1.183.000, en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(702_000)
+    expect(d.indices.length / 3).toBeLessThan(1_183_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

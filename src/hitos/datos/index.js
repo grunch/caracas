@@ -51,6 +51,7 @@ import { EDUCACION } from './educacion.js'
 import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
+import { calvarioPaseo } from './calvario-paseo.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -92,6 +93,7 @@ export const HITOS = Object.freeze([
   ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio
   ...plazasCentro, // #389–#391: las plazas de Capuchinos (1843), Washington (1889) y Falcón (1889) como suelo propio
   ...ocio1889, // #365, #366: la huella del Hipódromo y del Circo de Puente Nuevo, solo en 1889
+  ...calvarioPaseo, // #436: el paseo de El Calvario del plano de 1889 (caminos, jardines y escalinata), solo suelo
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

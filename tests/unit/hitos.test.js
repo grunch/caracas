@@ -146,10 +146,12 @@ describe('construirHitos', () => {
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
     // El Hipódromo y el Circo de Puente Nuevo de 1889 (#365, #366) suman 2.734 en los dos: contra main en 65d5c8a9, que mide 675.226 y 1.155.515,
     // la rama mide 677.960 y 1.158.249: los topes suben a 680.000 y 1.161.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(680_000)
+    // El paseo de El Calvario de 1889 (#436) suma 22.127 en los dos (3.161 triángulos de suelo de 16 m de lado como máximo, en prismas):
+    // sobre esa rama se miden 700.087 y 1.180.376: los topes suben a 702.000 y 1.183.000, en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(702_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_161_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_183_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
@@ -177,7 +179,7 @@ describe('construirHitos', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
       // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366)
-      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'
+      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
       const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)

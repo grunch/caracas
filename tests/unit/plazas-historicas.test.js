@@ -17,6 +17,7 @@ import { plazasDeEpoca } from '../../tools/suelo-manzanas-lib.mjs'
 import GEO from '../../docs/plazas-historicas-georreferencia.json' with { type: 'json' }
 import { plazasCentro } from '../../src/hitos/datos/plazas-centro.js'
 import { ocio1889 } from '../../src/hitos/datos/ocio-1889.js'
+import { calvarioPaseo } from '../../src/hitos/datos/calvario-paseo.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const EPOCAS = [1, 2, 3, 4, 5, 6]
@@ -46,7 +47,7 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
     // plazas de #389–#391 y las huellas de 1889 de #365 y #366, que entraron después
     const i = HITOS.findIndex((h) => h.id === IDS[0])
-    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...plazasCentro.map((h) => h.id), ...ocio1889.map((h) => h.id)])
+    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...plazasCentro.map((h) => h.id), ...ocio1889.map((h) => h.id), ...calvarioPaseo.map((h) => h.id)])
     expect(validarHitos(plazasHistoricas, PLANO)).toEqual([])
   })
 
