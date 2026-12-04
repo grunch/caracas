@@ -17,6 +17,8 @@ import { METRO } from './marco.js'
 export const ANCHO_FRANJA_M = 1.5
 export const HIERRO = 0x5e5850 // TONO.PIEDRA_OSCURA de src/hitos/piezas.js (los datos no cargan las piezas)
 const INGLETE_MAXIMO = 2 // en un quiebre cerrado, la junta no se alarga más del doble del medio ancho
+const TROZOS_DE_MAS = 64 // cuántos trozos más que los del largo se prueban para que las diagonales quepan en el lado
+const distancia = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1])
 
 const P11 = 'plano de Razetti de 1911 (https://maps.princeton.edu/catalog/princeton-05741v14j)'
 const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
@@ -26,7 +28,8 @@ const MORRISON = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025): 
 /**
  * La franja de `ancho` metros a lo largo de un eje (píxeles del mosaico), en triángulos de metros del marco. En cada
  * quiebre los dos tramos comparten la junta (inglete), así que la losa no levanta pared por dentro; cada tramo se parte
- * a lo largo en trozos de `lado` metros como máximo, para que cada vértice tome su cota del relieve. Dos triángulos por
+ * a lo largo en trozos cuyos triángulos no tienen ningún lado (tampoco la diagonal) de más de `lado` metros, para que
+ * cada vértice tome su cota del relieve. Dos triángulos por
  * trozo: la franja no pasa por la triangulación general, que con una tira tan angosta haría astillas.
  */
 export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXIMO_M) {
@@ -46,14 +49,22 @@ export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXI
     const [ux, uy] = coseno ? [bx / (2 * coseno), by / (2 * coseno)] : na
     return [aMetros([p[0] + ux * escala, p[1] + uy * escala]), aMetros([p[0] - ux * escala, p[1] - uy * escala])]
   })
+  const ancha = juntas.find(([i, d]) => distancia(i, d) >= lado)
+  if (ancha) throw new Error(`franjaDeEje: la franja es más ancha (${distancia(...ancha).toFixed(2)} m en una junta) que el lado máximo (${lado} m)`)
   const entre = ([a0, b0], [a1, b1], t) => [a0 + (a1 - a0) * t, b0 + (b1 - b0) * t]
   return juntas.slice(1).flatMap(([i1, d1], k) => {
     const [i0, d0] = juntas[k]
-    const n = Math.max(1, Math.ceil(Math.max(Math.hypot(i1[0] - i0[0], i1[1] - i0[1]), Math.hypot(d1[0] - d0[0], d1[1] - d0[1])) / lado))
-    return Array.from({ length: n }, (_, j) => {
+    const trozos = (n) => Array.from({ length: n }, (_, j) => {
       const [ia, ib, da, db] = [entre(i0, i1, j / n), entre(i0, i1, (j + 1) / n), entre(d0, d1, j / n), entre(d0, d1, (j + 1) / n)]
       return [[ia, ib, db], [ia, db, da]]
     }).flat()
+    // el largo del tramo da los trozos mínimos; la diagonal de cada trozo es más larga que su lado, así que se agregan
+    // trozos hasta que todos los lados caben (la diagonal tiende al ancho de la junta, que ya es menor que el lado)
+    const minimo = Math.max(1, Math.ceil(Math.max(distancia(i0, i1), distancia(d0, d1)) / lado))
+    const cabe = (tris) => tris.every((t) => t.every((v, i) => distancia(v, t[(i + 1) % 3]) <= lado))
+    const n = Array.from({ length: TROZOS_DE_MAS }, (_, extra) => minimo + extra).find((m) => cabe(trozos(m)))
+    if (n === undefined) throw new Error(`franjaDeEje: el tramo ${k} no cabe en trozos de ${lado} m`)
+    return trozos(n)
   })
 }
 
