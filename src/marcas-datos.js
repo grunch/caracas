@@ -37,6 +37,7 @@ import { MARCAS_CONJUNTOS } from './conjuntos-datos.js'
 import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
+import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -272,7 +273,7 @@ export const MARCAS = Object.freeze([
     dudas: 'La leyenda de 1843 nombra «Capuchinos» (S) y su letra cae sobre este solar, pero el templo estaba en obra (1841–1868): va desde 1889, con el primer plano que lo dibuja terminado.' },
   { id: 'san-agustin', hito: 'san-agustin', nombre: 'San Agustín', nace: 5, nivel: 3, alto: 32, fuente: `${P36} («Iglesia San Agustín»); IPC, Lo construido, pp.216–217: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf` },
   { id: 'nuevo-circo', hito: 'nuevo-circo', nombre: 'Nuevo Circo', nace: 5, nivel: 2, alto: 12, nota: 'La plaza de toros.', fuente: `${P36} («Nuevo Circo»); plano DCN de fotografías de 1946 («Nuevo Circo»): https://archive.org/details/WCWdb_18051; inauguración: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/` },
-  { id: 'liceo-andres-bello', nombre: 'Liceo Andrés Bello', x: 10310, y: 7860, nace: 5, nivel: 3, alto: 9, fuente: `${P36} («Liceo Andrés Bello»)` },
+  // el «Liceo Andrés Bello» del plano de 1936 es la Casona de San Lázaro: un nombre de su marca (src/religiosos-datos.js, #334)
   // sobre el cuadro de los canteros del plano de 1936 (el hito: solo el suelo ajardinado)
   { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881 según IAM Venezuela.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; la fuente de Narváez no se dibuja.']], nace: 3, nivel: 2,
     fuente: `${P89} (plaza E «de Carabobo»); ${P11} (plaza Z); ${P36} («Parque Carabobo»); inauguración en 1881 y reformas de 1911, 1924 y 1934: IAM Venezuela, https://iamvenezuela.org/2015/11/fuente-parque-carabobo/`,
@@ -428,4 +429,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CASAS, // la Villa Santa Inés, la Casona Anauco Arriba, el Colegio Chaves y la Casa del Vínculo (src/casas-datos.js)
   ...MARCAS_PLAZAS_ESTATUAS, // las plazas Aclamación, Guzmán Blanco, Macuro y España (src/plazas-estatuas-datos.js)
   ...MARCAS_OCIO_1889, // el Hipódromo y el Circo de Puente Nuevo de 1889 (src/ocio-1889-datos.js)
+  ...MARCAS_RELIGIOSOS, // el Convento de Dominicas, la Casona de San Lázaro y el Santuario Expiatorio (src/religiosos-datos.js)
 ])
