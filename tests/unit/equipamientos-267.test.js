@@ -17,6 +17,7 @@ const letras = (grupo) => atlas.elementos.filter((e) => e.grupo === grupo && e.l
 describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267)', () => {
   it('cada entrada de la leyenda sin hito propio está en el atlas, con el nombre y la lectura de la transcripción', () => {
     // las iglesias con hito o marca propia ya están cotejadas en specs/auditoria-1843/cotejo-leyenda.md: acá van las que no
+    // la tenían cuando se escribió el atlas (la D y la Q la tienen desde #521 y #456: ver el test de lo que entró después)
     const sinMarca = ['D', 'F', 'O', 'Q', 'S']
     for (const letra of sinMarca) {
       const l = leyenda.iglesias.find((i) => i.letra === letra)
@@ -103,19 +104,41 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     expect(ubicadasAca.toSorted()).toEqual(['o', 't'])
     const propuestas = atlas.elementos.filter((e) => e.correccion)
     // la de la Escuela de Música ya se aplicó: su marca es un hito y va sobre el edificio del plano
-    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['Q', 'S', 'campo-de-marte', 'l', 'o', 'plaza-henry-clay', 't', 'viaducto-union'])
+    // la de la Q se resolvió con un hito propio (san-felipe-neri, #456) y la de la Plaza Henry Clay con el suelo y la
+    // marca de la Plaza Washington (#505): las dos van null, con su nota de cierre
+    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['S', 'campo-de-marte', 'l', 'o', 't', 'viaducto-union'])
     // cada corrección es una propuesta (condicional), no la crónica de un cambio hecho
     for (const e of propuestas) expect(e.correccion, e.id).toMatch(/\b(si|puede|cotejar)\b/)
     expect(de('liceo-andres-bello').correccion).toBeNull()
     expect(de('escuela-musica').correccion).toBeNull()
     expect(de('escuela-musica').nota_cierre).toMatch(/24 × 31 m/)
-    expect(de('plaza-henry-clay').correccion).toMatch(/1883/)
-    expect(de('plaza-henry-clay').correccion).toMatch(/secundarias sin referencias/)
+    expect(de('plaza-henry-clay').correccion).toBeNull()
+    expect(de('plaza-henry-clay').nota_cierre).toMatch(/#505/)
+    expect(de('Q').correccion).toBeNull()
+    expect(de('Q').nota_cierre).toMatch(/#456/)
+    expect(MARCAS.find((m) => m.id === 'plaza-washington').hito).toBe('plaza-washington')
+    expect(MARCAS.find((m) => m.id === 'san-felipe-neri').hito).toBe('san-felipe-neri')
     expect(de('viaducto-union').correccion).toMatch(/1889/)
     // la de la Escuela de Música se corrió: ahora la marca toma el lugar de su hito, el centro del recuadro de 1936
     const escuela = MARCAS.find((m) => m.id === 'escuela-musica')
     expect(escuela.x).toBeUndefined()
     expect(escuela.y).toBeUndefined()
+  })
+
+  it('lo que entró después del atlas cita la marca con hito que lo levantó, y sale de candidata o de no buscada', () => {
+    const conHito = new Set(MARCAS.filter((m) => m.hito).map((m) => m.id))
+    const entradas = { D: ['convento-dominicas', 333], Q: ['san-felipe-neri', 335], n: ['san-lazaro', 334] }
+    for (const [id, [marca, issue]] of Object.entries(entradas)) {
+      expect(de(id), id).toMatchObject({ marca, issue })
+      expect(conHito.has(marca), marca).toBe(true)
+      expect(de(id).ubicacion.estado, id).toBe('en otro documento')
+    }
+    // la S está ubicada por #259, pero su templo de 1843 no se levantó: la corrección de la marca sigue propuesta
+    expect(de('S').ubicacion.estado).toBe('en otro documento')
+    expect(de('S').correccion).toMatch(/puede/)
+    expect(MARCAS.find((m) => m.id === 'san-juan').nace).toBe(3)
+    // la O se buscó y no se halló: deja de ser «no buscada»
+    expect(de('O').ubicacion.estado).toBe('nombrada sin ubicar')
   })
 
   it('el documento trae cada elemento del atlas con su estado, su posición y su nota, y dice lo que no se hizo', () => {
@@ -133,9 +156,9 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(documento, e.id).toContain(fila)
     }
     const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
-    expect(estados).toEqual({ ubicada: 7, candidata: 4, 'en otro documento': 14, 'nombrada sin ubicar': 2, 'no buscada': 9 })
-    expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 4 candidatas, 14 en otro documento, 2 nombradas sin ubicar, 9 no buscadas')
-    expect(documento).toContain('ocho campos `correccion`')
+    expect(estados).toEqual({ ubicada: 7, candidata: 2, 'en otro documento': 18, 'nombrada sin ubicar': 3, 'no buscada': 6 })
+    expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 2 candidatas, 18 en otro documento, 3 nombradas sin ubicar, 6 no buscadas')
+    expect(documento).toContain('seis campos `correccion`')
     for (const frase of ['no agrega ninguna marca', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
   })
 })

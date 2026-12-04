@@ -1,5 +1,5 @@
 {
-  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento.",
+  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md.",
   "fuentes": {
     "leyenda1843": {
       "clase": "plano de época",
@@ -57,6 +57,18 @@
       "clase": "secundaria sin referencias",
       "que": "Fundación Arquitectura y Ciudad, «¿Sabía usted… 104?» (6-8-2023), leída para #266: Washington «desde 1883 en el centro de Caracas entre la Basílica de Santa Teresa y el Teatro Nacional», trasladado el 19-4-1921",
       "url": "https://fundaayc.com/2023/08/06/sabia-usted-104/"
+    },
+    "religiosos": {
+      "clase": "documento del repo",
+      "que": "docs/religiosos-integracion.md y docs/religiosos-georreferencia.json (#333, #334; PR #521): la D del convento de Dominicas y la n «Parque» de la casona de San Lázaro, leídas en el escaneo original"
+    },
+    "san-felipe-neri": {
+      "clase": "documento del repo",
+      "que": "docs/san-felipe-neri-integracion.md (#335; PR #456): el oratorio sobre los dos cuerpos en blanco del lado este de la manzana de Santa Teresa"
+    },
+    "templos-259": {
+      "clase": "documento del repo",
+      "que": "docs/templos-259-integracion.md (#259; PR #299): la S «Capuchinos» sobre el solar de San Juan"
     }
   },
   "elementos": [
@@ -74,15 +86,13 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "candidata",
-        "px": [
-          8950,
-          5790
-        ],
-        "nota": "una D se lee en el borde norte del casco, hacia (8950, 5790), junto a un recuadro en blanco; no se confirmó con una ampliación",
-        "certeza": "baja",
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#333 (PR #521): la D está sobre un cuerpo pequeño en blanco pegado al frente sur de la manzana cuya esquina suroeste es la 13, «de Salas», con el medio del frente hacia (8875, 5882) (src/hitos/datos/dominicas.js), a unos 59 m al suroeste de la candidata que se había leído aquí en una copia reducida",
+        "certeza": "media",
         "fuentes": [
-          "calzado1843"
+          "calzado1843",
+          "religiosos"
         ]
       },
       "persistencia": {
@@ -91,8 +101,8 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
-      "issue": null,
+      "marca": "convento-dominicas",
+      "issue": 333,
       "correccion": null
     },
     {
@@ -144,11 +154,13 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
+        "estado": "nombrada sin ubicar",
         "px": null,
-        "nota": "no se buscó la letra en el dibujo",
+        "nota": "#334 (PR #521) la buscó junto a la casona de San Lázaro y no la pudo ubicar en el dibujo; Granier-Doyeux pone el oratorio dentro de la casona, sin medidas, y no se levanta aparte",
         "certeza": null,
-        "fuentes": []
+        "fuentes": [
+          "religiosos"
+        ]
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -157,7 +169,7 @@
         "1946": "sin lectura"
       },
       "marca": null,
-      "issue": null,
+      "issue": 334,
       "correccion": null
     },
     {
@@ -174,11 +186,13 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
+        "estado": "en otro documento",
         "px": null,
-        "nota": "el cotejo de la leyenda deja pendiente ver si la Q cae en el solar de Santa Teresa (marca santa-teresa, desde 1889)",
-        "certeza": null,
-        "fuentes": []
+        "nota": "#335 (PR #456) levantó el oratorio en 1772 y 1843 sobre los dos cuerpos en blanco del lado este de la manzana de Santa Teresa; la letra Q no se pudo leer sobre el escaneo calzado, así que la posición sale de los cuerpos y de las fuentes, no de la letra",
+        "certeza": "media",
+        "fuentes": [
+          "san-felipe-neri"
+        ]
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -186,9 +200,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
-      "issue": null,
-      "correccion": "si la Q cae en el solar de Santa Teresa, la marca santa-teresa nace en 1843 como «Oratorio de San Felipe» (pendiente de specs/auditoria-1843/cotejo-leyenda.md)"
+      "marca": "san-felipe-neri",
+      "issue": 335,
+      "correccion": null,
+      "nota_cierre": "La corrección propuesta («santa-teresa nace en 1843 como Oratorio de San Felipe») se resolvió de otro modo: el oratorio es un hito propio, san-felipe-neri, de 1772 a 1843, y Santa Teresa sigue naciendo en 1889 (PR #456)."
     },
     {
       "id": "S",
@@ -204,15 +219,13 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "candidata",
-        "px": [
-          7225,
-          8405
-        ],
-        "nota": "una S se lee al suroeste, en el cuadro ajardinado al oeste del Caroata, hacia (7225, 8405); el cotejo de la leyenda deja pendiente si es el templo de la marca san-juan (desde 1889)",
-        "certeza": "baja",
+        "estado": "en otro documento",
+        "px": null,
+        "nota": "#259 (PR #299): la S «Capuchinos» va sobre el solar de la iglesia de San Juan, con un recuadro chico al borde de la plaza; el templo estaba en obra (1841–1868) y no se levantó en 1843. La plaza de enfrente es suelo propio desde 1843 (plaza-capuchinos, PR #505)",
+        "certeza": "media",
         "fuentes": [
-          "calzado1843"
+          "calzado1843",
+          "templos-259"
         ]
       },
       "persistencia": {
@@ -222,8 +235,8 @@
         "1946": "sin lectura"
       },
       "marca": null,
-      "issue": null,
-      "correccion": "si la S cae en el solar de San Juan, la marca san-juan nace en 1843 como «Capuchinos» (pendiente del cotejo)"
+      "issue": 259,
+      "correccion": "la marca san-juan puede nacer en 1843 como «Capuchinos», con la letra S como fuente; el hito no, porque #259 decidió no levantar el templo de 1843, que estaba en obra"
     },
     {
       "id": "a",
@@ -549,7 +562,7 @@
       "grupo": "puntos_notables",
       "nombre": "Parque",
       "lectura": "segura",
-      "funcion": "parque (¿de artillería? el plano no lo dice)",
+      "funcion": "parque de artillería: la casona del antiguo hospital de San Lázaro, «entonces de la artillería» según src/religiosos-datos.js (#334)",
       "fechas": {
         "proyecto": null,
         "obra": null,
@@ -557,20 +570,23 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
+        "estado": "en otro documento",
         "px": null,
-        "nota": "no se buscó la letra",
-        "certeza": null,
-        "fuentes": []
+        "nota": "#334 (PR #521): la n «Parque» rotula la manzana rayada de la casona del antiguo hospital de San Lázaro, de más de 115 m por 75 m, con un cuerpo en blanco de unos 25 × 11 m en el ángulo noroeste",
+        "certeza": "media",
+        "fuentes": [
+          "calzado1843",
+          "religiosos"
+        ]
       },
       "persistencia": {
-        "1889": "sin lectura",
-        "1911": "sin lectura",
-        "1936": "sin lectura",
+        "1889": "32 «Escuela de artes y oficios» (Mestre)",
+        "1911": "32 «Escuela de Artes y Oficios.—E. 6, esquina San Lázaro» (Razetti)",
+        "1936": "rótulo «Liceo Andrés Bello» y conjunto rayado",
         "1946": "sin lectura"
       },
-      "marca": null,
-      "issue": null,
+      "marca": "san-lazaro",
+      "issue": 334,
       "correccion": null
     },
     {
@@ -589,9 +605,11 @@
       "ubicacion": {
         "estado": "no buscada",
         "px": null,
-        "nota": "no se buscó la letra; la lectura del nombre es dudosa",
+        "nota": "no se buscó la letra; la lectura del nombre es dudosa. #334 (PR #521) lo da por otro solar, distinto de la casona de San Lázaro, sin ubicarlo",
         "certeza": null,
-        "fuentes": []
+        "fuentes": [
+          "religiosos"
+        ]
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -1190,7 +1208,7 @@
       },
       "persistencia": {
         "1889": "dibujado («Viaducto Unión» en la lectura de #251 del plano de Mestre)",
-        "1911": "sin lectura",
+        "1911": "VIII «Viaducto Unión», «Calv.», en la leyenda de puentes sobre el Caroata (Razetti)",
         "1936": "rótulo y trazo",
         "1946": "sin lectura (copia a 4 m por píxel)"
       },
@@ -1224,14 +1242,15 @@
         ]
       },
       "persistencia": {
-        "1889": "sin lectura",
-        "1911": "casas genéricas en el mapa donde el plano pone la plaza (#256, pendiente)",
+        "1889": "G «Washington» en la leyenda de plazas y alamedas (Mestre)",
+        "1911": "«O ” Washington — Av. S.», con el monumento (Razetti)",
         "1936": "rótulo y jardín",
         "1946": "sin lectura (copia a 4 m por píxel)"
       },
       "marca": "plaza-henry-clay",
       "issue": 266,
-      "correccion": "FAC (2023, leída para #266) pone la estatua de Washington «desde 1883» entre Santa Teresa y el Teatro Nacional, hasta su traslado el 19-4-1921, y Tacconi (en #256) llama «Plaza Washington» al jardín: la marca puede nacer en 1911 como «Plaza Washington» y pasar a «Plaza Henry Clay» en 1936, citando a FAC y Tacconi como secundarias sin referencias y dejando en dudas que no se halló la fecha del cambio de nombre"
+      "correccion": null,
+      "nota_cierre": "Aplicada de otro modo por #390 (PR #505): la Plaza Washington es suelo propio desde 1889 (hito plaza-washington), con su marca «Plaza Washington» de 1889 a 1911; desde 1936 sigue la marca plaza-henry-clay, con el nombre del rótulo del plano. La fecha del cambio de nombre sigue sin hallarse."
     }
   ]
 }

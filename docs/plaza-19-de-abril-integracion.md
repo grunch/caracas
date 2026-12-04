@@ -168,7 +168,8 @@ remodelación documentada entre 1911 y 1946. IAM Venezuela dice que la plaza «h
 la misma ubicación y en buen estado», su evidencia fotográfica más antigua es de los años cincuenta y sesenta, y
 sus intervenciones documentadas son de 2010 en adelante. Las Memorias del Ministerio de Obras Públicas de
 1910-1915 **no se hallaron digitalizadas**, y la obra la decretó la Gobernación del Distrito Federal, no el MOP,
-así que no está dicho que aparezcan ahí. Siguen siendo la vía más prometedora y están sin revisar.
+así que no está dicho que aparezcan ahí. Siguen siendo la vía más prometedora y están sin revisar. *(Revisadas en
+parte el 02-12 y el 04-12-2026: ver [Tercera pasada](#tercera-pasada-las-memorias-del-mop-02-12-y-04-12-2026).)*
 
 > **Corrección (30-11-2026).** Una versión anterior de este dossier decía que «el MOP se fundó en 1911» y lo
 > usaba para descartar sus Memorias. **Es falso**: el Ministerio de Obras Públicas se creó en **1874**. Lo
@@ -211,3 +212,62 @@ ninguna medida**, y no hay vista de época con licencia comprobable.
 - **El obelisco «19 de abril de 1810» de 2010 está en la Plaza El Venezolano**, no aquí.
 - **La India de El Paraíso** es un monumento aparte, en su redoma.
 - **El Ángel dorado de la plaza no es el monumento de Gariboldi**, aunque esté en el mismo lugar.
+
+## Tercera pasada: las Memorias del MOP (02-12 y 04-12-2026)
+
+Es la búsqueda que pidió el [#472](https://github.com/grunch/caracas/issues/472). **Resultado: el MOP sí registra la
+plaza, pero ninguna de las Memorias revisadas (1911 y 1914, más la Revista Técnica de 1911) trae su trazado ni medidas
+del pedestal; las de 1910, 1912, 1913 y 1915 no se pudieron consultar (HathiTrust, que tendría la serie, no se
+pudo abrir).** La decisión del 30-11-2026 no cambia.
+
+**El título de la serie** no es «Memoria del Ministerio de Obras Públicas» sino «Memoria que presenta el Ministro de
+Obras Públicas a las Cámaras Legislativas en su reunión constitucional de …»; buscar por el título supuesto no da
+nada. Los ítems `MemoriaMOP1908`, `MemoriaMOP1913_1914` y `MemoriaMOP1915` de Internet Archive son de **Uruguay**.
+
+**Lo que sí está, leído contra el documento:**
+
+- **Memoria de 1911** (BNV, <https://bibliotecadigital.bnv.gob.ve/?p=11558>; PDF
+  <https://bibliotecadigital.bnv.gob.ve/wp-content/uploads/Memoria-del-MOP-1911.pdf>), p. 46 del PDF, capítulo
+  «Parques y Plazas», leído en la imagen de la página: «Plaza 19 de Abril. (Caracas.) Fué subvencionada por el
+  Gobierno Nacional con B 300 semanales, por Resolución de 9 de enero del presente año, (Documento número 319), la
+  construcción de una Plaza en «El Paraíso» que llevará por nombre «19 de Abril» y cuyos trabajos están á cargo de
+  la Gobernación del Distrito Federal.» El Documento 319 no se puede leer: en la sección documental el escaneo no
+  deja leer los números de los documentos, ni a 600 ppp (comprobado el 04-12-2026).
+- **Memoria de 1914** (año 1913; BNV, <https://bibliotecadigital.bnv.gob.ve/?p=11528>): el capítulo XI «Plazas y
+  Alamedas» solo trata las plazas Camilo Torres y Petión (con fotos de su inauguración del 1-3-1913) y bancos de
+  granito para las del Panteón, Palo Grande y el Parque Miranda. La Plaza 19 de Abril no aparece en el texto (la
+  capa de texto del PDF no la nombra; «19 de Abril» solo sale como puente). Revisado el 04-12-2026.
+- **Revista Técnica del MOP de 1911** (BNV, n.º 1, 3, 5 y 6): ninguna mención de la plaza ni del monumento. El
+  enlace del n.º 2 (<https://bibliotecadigital.bnv.gob.ve/?p=786>) sirve el mismo PDF que el n.º 1 (mismo md5), y el
+  n.º 4, el de abril de 1911, no está en la BNV.
+- Internet Archive tiene la serie venezolana solo para 1894 y 1907/09 (`memoriaquepresen1894vene`,
+  `memoriaquepresen1907vene`, digitalizadas por Illinois); ninguna de 1910 a 1915.
+
+**Lo que no se pudo abrir:** HathiTrust tiene la serie (registro `catalog.hathitrust.org/Record/100412349`, con vista
+completa hasta 1916/17 según un informe de bitácora del 04-12-2026), pero `catalog.hathitrust.org` y
+`babel.hathitrust.org` responden 403 de Cloudflare a todo acceso automático, y lo mismo el catálogo del Center for
+Research Libraries. La API de Google Books dio cuota agotada.
+
+**Otras dos fuentes de 1910-1911**, comprobadas en su texto completo:
+
+- Rafael Silva, *El 19 de abril en Caracas: 1810-1910* (<https://archive.org/details/el19deabrilencar00silv>),
+  decreto de la Gobernación del 10-3-1910: «un monumento alegórico que […] se erigirá en la Avenida de El Paraíso,
+  en el ángulo formado por dicha Avenida y la calle Norte, donde se creará un parque que se denominará «Parque del
+  19 de abril,» y el cual, junto con el monumento arriba citado, se inaugurará el 19 de abril de 1911». Da sitio y
+  fecha, no forma.
+- *El Monumento 19 [i.e., diez y nueve] de abril*, Tip. Emp. El Cojo, 1911
+  (<https://archive.org/details/elmonumento19ied00recu>; sin licencia declarada, publicación oficial de 1911):
+  trae una lámina con el pie «Monumento "19 de Abril"», descrita en el comentario del #472 del 02-12-2026 (basamento
+  escalonado, dado con relieve de bronce, dado alto con guirnalda y cornisa, grupo de bronce). En su texto
+  «pedestal», «metros», «altura», «escultor» y «granito» aparecen cero veces (comprobado el 04-12-2026): **no hay
+  medidas**.
+
+**Qué tendría que hacer una persona** (nada de esto lo puede hacer un agente desde esta máquina):
+
+1. Abrir en un navegador `https://catalog.hathitrust.org/Record/100412349` y, en el volumen de **1912** (año 1911,
+   el de la inauguración), buscar «19 de Abril» y «Paraíso» en el capítulo de parques y plazas y en las láminas: la
+   Memoria de 1914 trae fotos de las plazas inauguradas ese año, así que la de 1912 puede traer una de esta. Mirar
+   también 1913 (año 1912).
+2. En la Hemeroteca Nacional, *El Universal* y *El Nuevo Diario* del 19 al 21 de abril de 1911 (inauguración).
+3. En el Archivo General de la Nación, el fondo de la Gobernación del Distrito Federal de 1910-1911 (expediente del
+   «Parque del 19 de abril»).

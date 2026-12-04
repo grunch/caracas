@@ -125,6 +125,17 @@ describe('Hospital Vargas', () => {
     expect(dato.dudas).not.toMatch(/pendiente/i)
   })
 
+  test('la ficha no le atribuye al Vargas los pabellones de 1939, que son del Hospital Rísquez (Soto, 1953)', () => {
+    const { dudas } = FICHAS['hospital-vargas']
+    // Soto, «Apuntes para la historia médica de los hospitales del Distrito Federal», SVHM 1 (1), 1953, p. 43
+    // del PDF: los pabellones Carlos J. Bello y Ángel Larralde (5-7-1939) y el de lactantes (17-12-1939)
+    // van bajo el epígrafe «Hospital Municipal Risquez», el sanatorio antituberculoso de Cotiza.
+    expect(dudas).toMatch(/Rísquez/)
+    expect(dudas).toMatch(/revista\.svhm\.org\.ve\/ediciones\/1953\/1\/art-3/)
+    expect(dudas).not.toMatch(/no localizada/)
+    expect(dudas).not.toMatch(/fecha en 1939 tres pabellones nuevos/)
+  })
+
   test('la ficha cuenta las cubiertas planas desde 1936 y deja los anexos de 1939 como duda', () => {
     const marca = normalizarMarcas(MARCAS, { hitos: HITOS, coords }).find(m => m.id === 'hospital-vargas')
     const rige = epoca => contenidoDeFicha({ marca, ficha: FICHAS['hospital-vargas'], epoca }).parrafos.find(p => p.rige).texto
