@@ -183,7 +183,8 @@ def centrar(tramos, desvios, metro):
 
 
 def cruces_sin_nudo(tramos, tolerancia_px=0.5):
-    """[(i, j)]: los pares de tramos de 1936 que se cortan lejos de sus extremos (la red deja de estar anudada)."""
+    """[(i, j)]: los pares de tramos de 1936 que se tocan lejos de una punta de alguno de los dos (la red deja de
+    estar anudada)."""
     indices = [k for k, t in enumerate(tramos) if t['en1936']]
     lineas = [LineString(tramos[k]['linea']) for k in indices]
     arbol, salida = STRtree(lineas), []
@@ -191,10 +192,12 @@ def cruces_sin_nudo(tramos, tolerancia_px=0.5):
         for j in arbol.query(a):
             if j <= i or not a.intersects(lineas[j]):
                 continue
-            extremos = [Point(c) for c in (a.coords[0], a.coords[-1], lineas[j].coords[0], lineas[j].coords[-1])]
-            corte = a.intersection(lineas[j])
+            b = lineas[j]
+            en_punta = lambda p, l: min(Point(l.coords[0]).distance(p), Point(l.coords[-1]).distance(p)) <= tolerancia_px
+            corte = a.intersection(b)
             partes = getattr(corte, 'geoms', [corte])
-            if any(p.geom_type != 'Point' or min(e.distance(p) for e in extremos) > tolerancia_px for p in partes):
+            # anudado es en la punta de los dos tramos: la punta de uno en el medio del otro es una T sin nudo
+            if any(p.geom_type != 'Point' or not (en_punta(p, a) and en_punta(p, b)) for p in partes):
                 salida.append((indices[i], indices[int(j)]))
     return salida
 

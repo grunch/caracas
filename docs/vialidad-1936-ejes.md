@@ -80,14 +80,15 @@ de `calles-historicas.json`, que no se tocan):
 | De esos, con el eje de hoy corrido de 1 a 8 m y la medida estable (`es_fiable`) | 548 tramos, 57,8 km |
 | Desvío mediano de esos 548 | 3,25 m |
 | Corridos 2 m o más / 3 m o más / 5 m o más | 444 / 322 / 108 tramos |
-| Que no se corren porque, centrados, cortarían a otro (dos calzadas de hoy sobre una calle de 1936) | 30 |
+| Que no se corren porque, centrados, cortarían a otro o dejarían su punta en el medio de otro (sobre todo dos calzadas de hoy sobre una calle de 1936) | 32 |
 | Casas y patios del plano que borra la reserva con la red de hoy (los edificios públicos no: `vectorizar.py` arma antes sus techos enteros) | 280.774 m² |
-| Lo mismo con los ejes centrados | 183.543 m² (un 35 % menos) |
+| Lo mismo con los ejes centrados | 184.011 m² (un 34 % menos) |
 | Caras de la red de 1936 (las cuadras), red de hoy y red centrada | 406 y 406 |
 
 Lo que queda con los ejes centrados son sobre todo las calles de menos de 7 m entre fachadas (la banda es más ancha
 que la calle) y los tramos que no se dejan medir. Se miraron a ojo, sobre el plano, los nueve tramos y ocho de los
-186 tramos corridos 4 m o más, elegidos al azar (semilla fija; [captura](capturas/vialidad-1936-ejes/muestra-al-azar.webp), azul el eje de hoy y
+tramos corridos 4 m o más, elegidos al azar (semilla fija, entre los 186 de una corrida anterior que contaba los cruces en T como
+anudados; hoy son 185; [captura](capturas/vialidad-1936-ejes/muestra-al-azar.webp), azul el eje de hoy y
 verde el centrado): en los ocho el eje de hoy corre sobre una fachada o pegado a ella, y el centrado cae dentro de la
 calle del plano, cerca del medio. Los demás no se revisaron uno por uno.
 
@@ -96,11 +97,11 @@ calle del plano, cerca del medio. Los demás no se revisaron uno por uno.
 1. **El eje de 1936 por tramo.** En el paso `calles-nuevas`, después de `clasificar` y `completar`,
    `centrar_sin_cruces` lleva cada tramo de 1936 a la calle del plano y deja anotado `desvio1936_m`. Los nudos
    quedan en el cruce de los ejes corridos de sus tramos, así que la red sigue anudada y conserva sus caras
-   (comprobado arriba: 406 y 406); el tramo que, corrido, cortaría a otro se queda como estaba, y los nudos de los
+   (comprobado arriba: 406 y 406); el tramo que, corrido, cortaría a otro o dejaría su punta en el medio de otro se queda como estaba, y los nudos de los
    trazados verificados no se mueven. Con eso la reserva
    de `vectorizar.py`, las caras de las cuadras y el núcleo de calzada (`nucleosDeCalzada`) salen del eje de 1936.
 2. **Las dos calzadas de hoy.** Donde una avenida de hoy tiene dos calzadas sobre una sola calle de 1936 (la Sucre,
-   los 30 tramos sin correr), el eje de 1936 es uno: hay que reconocer el par y dejar uno solo en la red de 1936.
+   los 32 tramos sin correr), el eje de 1936 es uno: hay que reconocer el par y dejar uno solo en la red de 1936.
    No está hecho.
 3. **Las manzanas heredadas en 1936.** Una regla aparte: en 1936 la heredada crece hasta la fachada del plano de
    1936 donde el plano la dibuja más adelante (como R7: lo edificado sigue al plano), sin pasar del núcleo de
