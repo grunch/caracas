@@ -9,8 +9,23 @@ from manzanas_completas import partes, anillo
 from ampliacion_manzanas import seleccionar_ampliacion
 from retiro_manzanas import retraer
 
+ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
+ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
+DENTRO_DE_LA_ZONA = .5  # parte de la huella que tiene que caer en la zona para no contar
 
-def referencias(datos, epoca, caras, metro):
+
+def zonas_sin_manzana(datos):
+    """Los polígonos de tools/geo/referencias/1936-sin-manzana.json (píxeles del mosaico)."""
+    return [Polygon(z['poligono']).buffer(0) for z in datos['zonas']]
+
+
+def es_tinta_sin_manzana(p, estilo, zonas):
+    """La huella de «edificio público» que cae mayormente en una zona sin manzana: vías de un patio o una letra."""
+    return estilo == ESTILO_PUBLICO and any(p.intersection(z).area >= DENTRO_DE_LA_ZONA * p.area for z in zonas)
+
+
+def contornos(datos, epoca, caras, metro, sin_manzana=()):
+    """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id)."""
     indice = STRtree(caras)
     grupos, sueltas = {}, []
     for t, (n, f) in zip(datos['techos'], datos['vida']):
@@ -18,27 +33,91 @@ def referencias(datos, epoca, caras, metro):
             continue
         inicio, cuantos = t[:2]
         p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(inicio, inicio+cuantos)]).buffer(0)
-        if p.is_empty:
+        if p.is_empty or es_tinta_sin_manzana(p, t[3], sin_manzana):
             continue
-        candidatas = [int(k) for k in indice.query(p.representative_point()) if caras[k].covers(p.representative_point())]
-        if candidatas:
-            grupos.setdefault(min(candidatas), []).append(p)
+        k = cara_de(p, indice, caras)
+        if k is not None:
+            grupos.setdefault(k, []).append(p)
         else:
             sueltas.append(p)
-    contornos = []
+    salida = []
     for k, ps in sorted(grupos.items()):
         # La envolvente llena patios, pero nunca la calle que separa dos caras.
         # No se llena toda la cara: una casa aislada no urbaniza una cuadra vacía.
-        contornos.extend(partes(unary_union(ps).convex_hull.intersection(caras[k].buffer(-3/metro, join_style=2))))
+        salida.extend(partes(unary_union(ps).convex_hull.intersection(caras[k].buffer(-3/metro, join_style=2))))
     # Fuera de la red, solo se juntan huellas contiguas (juntas menores que 1 m).
     juntas = unary_union([p.buffer(.51/metro, join_style=2) for p in sueltas])
     for p in partes(juntas):
-        contornos.extend(partes(Polygon(p.exterior).buffer(-.51/metro, join_style=2)))
-    contornos.sort(key=lambda p: (p.bounds[1], p.bounds[0], p.area))
-    return [{'id': f'M{epoca}-{i:04d}', 'poligono': anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'estado': 'extraida',
-             'ocupacion': 'edificada', 'procedencia': 'envolvente de huellas vivas del mapa, limitada por calles'}
-            for i, p in enumerate(contornos) if p.area*metro**2 >= 12]
+        salida.extend(partes(Polygon(p.exterior).buffer(-.51/metro, join_style=2)))
+    salida.sort(key=lambda p: (p.bounds[1], p.bounds[0], p.area))
+    return salida
 
+
+def cara_de(p, indice, caras):
+    """La cara de la red donde contornos() agrupa la huella (la de menor índice que cubre su punto), o None."""
+    punto = p.representative_point()
+    return min((int(k) for k in indice.query(punto) if caras[k].covers(punto)), default=None)
+
+
+def caras_de(huellas, caras):
+    indice = STRtree(caras)
+    return {k for k in (cara_de(p, indice, caras) for p in huellas) if k is not None}
+
+
+def huellas_sin_manzana(datos, epoca, zonas):
+    """Las huellas vivas en la época que no cuentan como referencia (es_tinta_sin_manzana)."""
+    salida = []
+    for t, (n, f) in zip(datos['techos'], datos['vida']):
+        if n > epoca or f and f <= epoca:
+            continue
+        p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(t[0], t[0]+t[1])]).buffer(0)
+        if not p.is_empty and es_tinta_sin_manzana(p, t[3], zonas):
+            salida.append(p)
+    return salida
+
+
+def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
+    """(id, envolvente) de las referencias sin la tinta de las zonas, con la numeración de `todos`.
+
+    Solo cambian las envolventes que toca una huella quitada; las demás salen tal cual de `todos`, con su id y su
+    anillo: el id siembra las casas (tools/manzanas-modernas.mjs) y unary_union, con otras entradas, puede mover
+    vértices o juntas lejos de las zonas. Quitar huellas solo achica las envolventes: cada pieza nueva cae dentro de
+    la vieja de la que sale y lleva su id; la segunda pieza de una misma vieja, una letra."""
+    indice = STRtree(quitadas)
+    # Tocada: la que pisa una huella quitada, o la de una cara donde cayó una (una tinta que cae entera en el retiro
+    # de 3 m agranda la envolvente de su cara sin tocar el contorno recortado).
+    en_cara = lambda t: any(caras[k].covers(t.representative_point()) for k in caras_con_tinta)
+    tocadas = {i for i, t in enumerate(todos) if any(t.intersects(quitadas[int(j)]) for j in indice.query(t)) or en_cara(t)}
+    if not tocadas:
+        return [(f'M{epoca}-{i:04d}', t) for i, t in enumerate(todos)]
+    indice_todos, piezas = STRtree(todos), {}
+    for p in limpios:
+        punto = p.representative_point()
+        dentro = [int(j) for j in indice_todos.query(punto) if todos[j].covers(punto)]
+        k = min(dentro, default=None)
+        if k in tocadas:
+            piezas.setdefault(k, []).append(p)
+    salida = []
+    for i, t in enumerate(todos):
+        if i not in tocadas:
+            salida.append((f'M{epoca}-{i:04d}', t))
+            continue
+        for n, p in enumerate(piezas.get(i, [])):
+            salida.append((f'M{epoca}-{i:04d}' + ('' if n == 0 else chr(97 + n)), p))
+    return salida
+
+
+def referencias(datos, epoca, caras, metro, sin_manzana=()):
+    todos = contornos(datos, epoca, caras, metro)
+    quitadas = huellas_sin_manzana(datos, epoca, sin_manzana) if sin_manzana else []
+    if quitadas:
+        pares = sin_la_tinta(todos, contornos(datos, epoca, caras, metro, sin_manzana), quitadas, epoca, caras,
+                             caras_de(quitadas, caras))
+    else:
+        pares = [(f'M{epoca}-{i:04d}', p) for i, p in enumerate(todos)]
+    return [{'id': ident, 'poligono': anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'estado': 'extraida',
+             'ocupacion': 'edificada', 'procedencia': 'envolvente de huellas vivas del mapa, limitada por calles'}
+            for ident, p in pares if p.area*metro**2 >= 12]
 
 
 def quitar_franjas_sin_espacio(seleccion, metro):
@@ -61,8 +140,8 @@ def quitar_franjas_sin_espacio(seleccion, metro):
     return seleccion
 
 
-def preparar(datos, heredadas, hitos, caras, epoca, metro):
-    refs = referencias(datos, epoca, caras, metro)
+def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=()):
+    refs = referencias(datos, epoca, caras, metro, sin_manzana)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     seleccion['manzanas'] = retraer(seleccion['manzanas'], 1, metro)
     # En todas las épocas modernas: una franja que tras el retiro no da 12 m² ni 2 m de ancho no es manzana, y si se
@@ -77,4 +156,6 @@ if __name__ == '__main__':
     d = json.load(sys.stdin)
     datos = json.loads(Path(d['entrada']).read_text())
     caras = Red(json.loads(Path('fuentes/derivados/1936/tramos.json').read_text())['tramos']).caras36
-    json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro']), sys.stdout)
+    # las vías de los patios y las letras que la segmentación de 1936 leyó como edificio no arman manzana (#273, #265)
+    sin_manzana = zonas_sin_manzana(json.loads(ZONAS_SIN_MANZANA.read_text()))
+    json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro'], sin_manzana), sys.stdout)
