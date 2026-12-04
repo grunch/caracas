@@ -157,12 +157,18 @@ En resumen, **12 de los 21 son legítimos** (plazas, cruces, vía férrea o lado
 la calle de 6 a 10 m más ancha que el plano**, siempre sobre la calle que precedió a la avenida. Eso no viene de
 la sección de la avenida moderna: la calle de hoy solo le quita a una manzana una franja de 4 m
 (`ANCHO_DE_CORTE_M` en `tools/geo/vectorizar.py`), y únicamente donde su eje cae sobre calle del plano de 1936.
-Por qué queda más ancha no se averiguó; cinco de los nueve son calles con tranvía en el plano.
+Por qué queda más ancha se midió después en [`vialidad-1936-ejes.md`](../vialidad-1936-ejes.md) (#269): en seis la
+reserva de calzada que `tools/geo/vectorizar.py` deja alrededor del **eje de hoy** borra las casas del plano del lado
+donde ese eje corre sobre la fachada (de 4,5 a 7,25 m); en cinco la manzana heredada de un plano anterior queda de
+6,75 a 19 m detrás de la fachada de 1936 (en tres, las dos cosas); y la segunda de la Lecuna no es más ancha entre
+fachadas (los 14 m eran entre cordones).
 
 Listo para código, en orden:
 
 1. En los nueve tramos «más ancha en el sitio», averiguar por qué la manzana del generador queda detrás de la
    fachada del plano y corregir la manzana (no el plano). Es el paso 3 de #269 (comparar redes y manzanas).
+   **Medido** en [`vialidad-1936-ejes.md`](../vialidad-1936-ejes.md); el arreglo (el eje de 1936 por tramo, las dos
+   calzadas de hoy y las heredadas de 1936) queda escrito ahí y va en su propio PR, porque mueve todas las épocas.
 2. Digitalizar en 1936 y 1946 las predecesoras con nombre (Este–Oeste 1, Norte–Sur 6 y 7, Este–Oeste 10, Oeste 4
    y Este 4) como tramos del registro, con el ancho que dibuja cada plano (#269).
 3. Partir en la capa Hoy la Baralt (1953 / 1973), la autopista del Este y la Boyacá por etapa, si alguna vez se
