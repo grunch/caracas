@@ -276,19 +276,23 @@ describe('el panel de la ficha y el visor de fotos', () => {
     expect(capa.cerrar).toHaveBeenCalledTimes(1)
   })
 
-  test('cargarFichas diferido: abre enseguida con los nombres de la marca y recompone cuando llegan los textos', async () => {
+  test('partes diferidas: abre enseguida con los nombres de la marca y recompone cuando llega su parte', async () => {
+    // Arrange
     let resolverFichas
-    const cargarFichas = vi.fn(() => new Promise((ok) => { resolverFichas = ok }))
-    const diferidas = crearFichas({ marcas, cargarFichas, epocaEn: () => epoca })
+    const cargar = vi.fn(() => new Promise((ok) => { resolverFichas = ok }))
+    const diferidas = crearFichas({ marcas, partes: [cargar], epocaEn: () => epoca })
     const panelDiferido = doc.body.hijos[2]
-    expect(cargarFichas).not.toHaveBeenCalled()
+    expect(cargar).not.toHaveBeenCalled()
 
+    // Act
     expect(diferidas.abrir('plaza')).toBe(true)
-    expect(cargarFichas).toHaveBeenCalledTimes(1)
+
+    // Assert
+    expect(cargar).toHaveBeenCalledTimes(1)
     expect(panelDiferido.todos().find((h) => h.etiqueta === 'h2').textContent).toBe('Plaza Bolívar')
     expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', 'El mercado.'])
     const enVuelo = diferidas.precargar() // segunda llamada reutiliza el mismo pedido en vuelo
-    expect(cargarFichas).toHaveBeenCalledTimes(1)
+    expect(cargar).toHaveBeenCalledTimes(1)
 
     resolverFichas(FICHAS)
     await enVuelo
@@ -296,26 +300,56 @@ describe('el panel de la ficha y el visor de fotos', () => {
     expect(panelDiferido.porClase('faltan')).toEqual([])
   })
 
+  test('con varias partes, la ficha muestra su texto en cuanto llega la suya, aunque las otras sigan viajando', async () => {
+    // Arrange
+    const resolver = []
+    const partes = [0, 1, 2].map(() => vi.fn(() => new Promise((ok) => { resolver.push(ok) })))
+    const diferidas = crearFichas({ marcas, partes, epocaEn: () => epoca })
+    const panelDiferido = doc.body.hijos[2]
+    const faltan = () => panelDiferido.porClase('faltan').map((h) => h.textContent)
+
+    // Act: las tres se piden a la vez; la primera trae otra ficha y no cambia nada
+    diferidas.abrir('plaza')
+    expect(partes.map((p) => p.mock.calls.length)).toEqual([1, 1, 1])
+    resolver[0]({ teatro: { textos: [[3, 'Un teatro.']] } })
+    await new Promise((ok) => setTimeout(ok))
+    expect(faltan()).toEqual(['Buscando lo que se sabe de este lugar…'])
+
+    // la segunda trae la de la plaza: ya se lee, sin esperar a la tercera
+    resolver[1](FICHAS)
+    await vi.waitFor(() => expect(faltan()).toEqual([]))
+    expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', '1889Se hizo jardín.'])
+
+    // Assert: lo que llega después se suma sin perder lo anterior
+    resolver[2]({})
+    await diferidas.precargar()
+    diferidas.abrir('teatro')
+    expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['Un teatro.'])
+  })
+
   test('mientras los textos viajan la ficha lo dice, y lo dice también si no llegan', async () => {
+    // Arrange
     const avisado = vi.spyOn(console, 'warn').mockImplementation(() => {})
     let rechazar
-    const cargarFichas = vi.fn(() => new Promise((_, no) => { rechazar = no }))
-    const diferidas = crearFichas({ marcas, cargarFichas, epocaEn: () => epoca })
+    const cargar = vi.fn(() => new Promise((_, no) => { rechazar = no }))
+    const diferidas = crearFichas({ marcas, partes: [cargar], epocaEn: () => epoca })
     const panelDiferido = doc.body.hijos[2]
 
+    // Act
     diferidas.abrir('plaza')
     expect(panelDiferido.porClase('faltan').map((h) => h.textContent)).toEqual(['Buscando lo que se sabe de este lugar…'])
-
     rechazar(new Error('sin red'))
+
+    // Assert
     await vi.waitFor(() => expect(panelDiferido.porClase('faltan').map((h) => h.textContent))
       .toEqual(['No se pudo traer lo que se sabe de los lugares: recarga la página para leerlo.']))
     expect(avisado).toHaveBeenCalledWith('fichas: sin red')
 
     // el fallo no deja el pedido pegado: al reintentar con la ficha abierta el aviso vuelve a «buscando»
     let resolver
-    cargarFichas.mockImplementation(() => new Promise((ok) => { resolver = ok }))
+    cargar.mockImplementation(() => new Promise((ok) => { resolver = ok }))
     diferidas.precargar()
-    expect(cargarFichas).toHaveBeenCalledTimes(2)
+    expect(cargar).toHaveBeenCalledTimes(2)
     expect(panelDiferido.porClase('faltan').map((h) => h.textContent)).toEqual(['Buscando lo que se sabe de este lugar…'])
     resolver(FICHAS)
     await diferidas.precargar()
@@ -323,10 +357,39 @@ describe('el panel de la ficha y el visor de fotos', () => {
     avisado.mockRestore()
   })
 
-  test('engancharFichas pide los textos al arrancar, sin esperar que se abra una ficha', () => {
-    const cargarFichas = vi.fn(() => new Promise(() => {}))
+  test('si falla una parte que no es la de la ficha abierta, la ficha no avisa, y al reintentar solo se pide esa', async () => {
+    // Arrange
+    const avisado = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const buena = vi.fn(async () => FICHAS)
+    const mala = vi.fn(async () => { throw new Error('sin red') })
+    const diferidas = crearFichas({ marcas, partes: [buena, mala], epocaEn: () => epoca })
+    const panelDiferido = doc.body.hijos[2]
+
+    // Act
+    diferidas.abrir('plaza')
+    await diferidas.precargar()
+
+    // Assert
+    expect(panelDiferido.porClase('faltan')).toEqual([])
+    expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', '1889Se hizo jardín.'])
+    diferidas.precargar()
+    expect([buena.mock.calls.length, mala.mock.calls.length]).toEqual([1, 2])
+    avisado.mockRestore()
+  })
+
+  test('engancharFichas pide las partes en reposo, sin esperar que se abra una ficha', () => {
+    // Arrange
+    const cargar = vi.fn(() => new Promise(() => {}))
+    let enEspera = null
+    const enReposo = vi.fn((f) => { enEspera = f })
     const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
-    engancharFichas({ capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')), cargarFichas })
-    expect(cargarFichas).toHaveBeenCalledTimes(1)
+
+    // Act
+    engancharFichas({ capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')), partes: [cargar, cargar], enReposo })
+
+    // Assert: nada compite con la carga de la ciudad hasta que el navegador queda libre
+    expect(cargar).not.toHaveBeenCalled()
+    enEspera()
+    expect(cargar).toHaveBeenCalledTimes(2)
   })
 })
