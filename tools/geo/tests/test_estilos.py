@@ -237,6 +237,31 @@ def test_los_galpones_nacen_con_su_estacion_aunque_el_plano_no_dibuje_el_patio()
     assert [sum(c.values()) for c in es.histograma(salida)] == [0, 0, 0, 1, 1, 2]
 
 
+def nave_en(px, py):
+    """Una nave de 40×12 m centrada en el píxel (px, py) del mosaico de 1936, con la plaza en el origen."""
+    x, y = px - 40, py - 12
+    return [x, y, x + 80, y, x + 80, y + 24, x, y + 24]
+
+
+def test_un_galpon_solo_nace_antes_donde_el_plano_viejo_dibuja_el_galpon():
+    # centros de casas largas de 1936 (píxeles del mosaico) en los patios, sin casa en la segmentación de 1889 ni 1911
+    lugares = {
+        'palo-grande': (4912, 8539),     # al norte de las vías: Razetti (1911) dibuja ahí suelo, la vía y «G. F. V.»
+        'paguita': (7309, 6188),         # al este de la quebrada, en Pagüita: ni Mestre ni Razetti dibujan casas
+        'galpon-1911': (6956, 6454),     # bajo el galpón rojo de poniente de Razetti; Mestre (1889) no tiene nada ahí
+        'galpon-1889': (6950, 6500),     # bajo el galpón rosado de Mestre y el rojo de Razetti
+    }
+    plaza = (8968.2, 6839)
+    vertices = [v for px, py in lugares.values() for v in nave_en(px, py)]
+    ciudad = {'vertices': vertices, 'techos': [[4 * k, 4, 1, 0, k] for k in range(len(lugares))],
+              'vida': [[5, 0]] * len(lugares), 'manzanas': 1}
+    salida = asignar(ciudad, METRO, plaza=plaza)
+    assert dict(zip(lugares, (nace for nace, _ in salida['vida']))) == {
+        'palo-grande': 5, 'paguita': 5, 'galpon-1911': 4, 'galpon-1889': 3}
+    # siguen siendo galpones desde que nacen
+    assert all(t[3] == ESTILO['galpon'] for t in salida['techos'])
+
+
 def test_faltan_datos_falla_claro():
     with pytest.raises(ValueError, match='vida'):
         asignar({'vertices': [], 'techos': [], 'manzanas': 0}, METRO, plaza=(0, 0))
