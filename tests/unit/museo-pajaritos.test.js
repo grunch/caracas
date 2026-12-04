@@ -58,10 +58,17 @@ describe('la sede del Museo Boliviano en Pajaritos (#368)', () => {
     expect(validarHitos([museoPajaritos], PLANO)).toEqual([])
   })
 
-  test('usa el marco de la Universidad y la franja empieza donde termina su reserva', () => {
-    expect([MARCO.x, MARCO.y, MARCO.eje]).toEqual([universidad.x, universidad.y, universidad.eje])
+  test('va alineado con la Universidad y la franja empieza donde termina su reserva', () => {
+    expect(MARCO.eje).toEqual(universidad.eje)
     expect(FRANJA[0]).toBeGreaterThan(RECINTO.a1)
     expect(FRANJA[3]).toBeLessThanOrEqual(RECINTO.b1) // la misma calle de Pajaritos que cierra la Universidad
+  })
+
+  // El buscador (src/buscador/lugares.js) pone el pin y la cámara en el x/y del hito: el origen tiene que caer en
+  // el museo, no en el frente de la Universidad (hallazgo de Codex en #518).
+  test('el origen del hito, que es donde el buscador pone el pin, cae dentro de su planta', () => {
+    expect(puntoEnPoligono([museoPajaritos.x, museoPajaritos.y], planta)).toBe(true)
+    expect(metros([museoPajaritos.x, museoPajaritos.y], LECTURAS.franja)).toBeLessThan(2)
   })
 
   test('solo en 1946: el plano de marzo de 1936 deja el solar en blanco', () => {
