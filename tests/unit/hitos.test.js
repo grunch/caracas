@@ -161,7 +161,9 @@ describe('construirHitos', () => {
       expect(hasta).toBeGreaterThan(desde)
       for (let i = desde; i < hasta; i += 97) {
         const datosHito=hito(id),poligonos=[...(datosHito.suprime??[]),...(datosHito.suprimePorEpoca??[]).map(f=>f.poligono),...(datosHito.plantaPorEpoca??[]).flatMap(f=>f.poligonos??[])]
-        const radio=Math.max(160,...poligonos.flat().map(([px,py])=>{const v=coords.aMundo(px,py);return Math.hypot(v.x-x,v.z-z)+5}))
+        // el suelo que sigue el terreno (prismas sobreTerreno, en metros del marco) puede extenderse más allá: el paseo de El Calvario (#436)
+        const suelo=datosHito.partes.filter(p=>p.tipo==='prismas'&&p.sobreTerreno).flatMap(p=>p.poligonos.flat()).map(([a,b])=>Math.hypot(a,b)+5)
+        const radio=Math.max(160,...suelo,...poligonos.flat().map(([px,py])=>{const v=coords.aMundo(px,py);return Math.hypot(v.x-x,v.z-z)+5}))
         expect(Math.hypot(datos.posiciones[i * 3] - x, datos.posiciones[i * 3 + 2] - z)).toBeLessThan(radio)
         expect(datos.posiciones[i * 3 + 1]).toBeLessThan(90)
       }

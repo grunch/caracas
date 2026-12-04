@@ -67,7 +67,8 @@ export const paseoCalvario = Object.freeze({
   // Nace en 1889 y muere en 1911: es el trazado del plano de Mestre; el de Razetti dibuja otros caminos.
   id: 'calvario-paseo', nombre: 'Paseo de El Calvario', ...MARCO_PASEO, nace: 3, muere: 4,
   // se camina, como una plaza; no reserva nada: el trazado ya viene sin las manzanas de 1889 ni la capilla
-  transitable: true,
+  // planta vacía: los pasos de retiro (hitosConPlanta) no lo ven y no retira manzanas
+  planta: [], transitable: true,
   partes: [
     suelo(PASEO_1889.caminos, { color: TIERRA }),
     suelo(PASEO_1889.jardines, { color: CESPED, mat: MAT_JARDIN }),

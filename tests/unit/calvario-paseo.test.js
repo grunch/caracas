@@ -49,7 +49,8 @@ describe('el paseo de El Calvario del plano de 1889 es suelo (#436)', () => {
     }
     expect(ALTO_SUELO_M).toBe(0.15)
     expect(paseoCalvario.transitable).toBe(true)
-    for (const campo of ['planta', 'suprime', 'sinArboles']) expect(paseoCalvario[campo], campo).toBeUndefined()
+    expect(paseoCalvario.planta).toEqual([])
+    for (const campo of ['suprime', 'sinArboles']) expect(paseoCalvario[campo], campo).toBeUndefined()
     // sin planta, los pasos de retiro (R13) no lo ven: no retira manzanas
     expect(hitosConPlanta().some((h) => h.id === 'calvario-paseo')).toBe(false)
   })
