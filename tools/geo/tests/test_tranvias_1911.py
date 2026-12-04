@@ -77,3 +77,28 @@ def test_despejar_no_hace_cortes_cortos():
     lineas, cortes, _ = t.despejar([[(0, 0), (300, 0)]], [manzana])
     assert cortes == []
     assert len(lineas) == 1
+
+
+def test_unir_puntas_no_repite_un_puente_entre_puntas_ya_unidas():
+    # tres ramas llegan a (0, 0) y dos a (30, 0); una rama corta ya va de (0, 0) a (30, 0) (como un puente de PUENTES)
+    corta = [(0, 0), (30, 0)]
+    oeste, sur, norte, este = [(-100, 0), (0, 0)], [(0, -100), (0, 0)], [(30, 100), (30, 0)], [(30, 0), (130, 0)]
+    unidas = t.unir_puntas([corta, oeste, sur, norte, este], maximo=45)
+    # cada punta de oeste/sur/norte/este tiene a 30 px la otra punta de la corta: ese tramo ya existe, no se agrega
+    assert unidas == [corta, oeste, sur, norte, este]
+
+
+def test_unir_puntas_agrega_cada_puente_una_vez_aunque_lleguen_varias_ramas():
+    oeste, sur = [(-100, 0), (0, 0)], [(0, -100), (0, 0)]
+    este, norte = [(30, 0), (130, 0)], [(30, 100), (30, 0)]
+    unidas = t.unir_puntas([oeste, sur, este, norte], maximo=45)
+    assert unidas[4:] == [[(0, 0), (30, 0)]]
+
+
+def test_sin_duplicados_quita_las_repetidas_y_las_invertidas_y_conserva_el_orden():
+    a, b = [(0, 0), (10, 0), (20, 5)], [(5, 5), (6, 6)]
+    lineas = [a, b, list(a), list(reversed(a)), [(6, 6), (5, 5)], [(0, 0), (10, 0)]]
+    assert t.sin_duplicados(lineas) == [a, b, [(0, 0), (10, 0)]]
+    # con coordenadas numpy y tuplas mezcladas
+    import numpy as np
+    assert t.sin_duplicados([[(np.int64(1), np.int64(2)), (3, 4)], [(3, 4), (1, 2)]]) == [[(1, 2), (3, 4)]]

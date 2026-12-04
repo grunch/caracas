@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { ANCHO_FRANJA_M, MARCO_TRANVIAS, franjaDeEje, tranvias1911 } from '../../src/hitos/datos/tranvias.js'
 import { EJES } from '../../src/hitos/datos/tranvias-vias.js'
+import { LADO_MAXIMO_M } from '../../src/hitos/datos/trazado-suelo.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
 
 const METRO = 0.5
@@ -57,6 +58,20 @@ describe('las líneas de tranvía de 1911 (#274)', () => {
     expect(tris.reduce((s, t) => s + area(t), 0)).toBeCloseTo(40 * ANCHO_FRANJA_M, 6)
     const bs = tris.flat().map(([, b]) => b)
     expect([Math.min(...bs), Math.max(...bs)]).toEqual([-ANCHO_FRANJA_M / 2, ANCHO_FRANJA_M / 2])
+  })
+
+  it('ningún lado de ningún triángulo pasa de 16 m, tampoco las diagonales del trozo (LADO_MAXIMO_M)', () => {
+    const ladoMayor = (t) => Math.max(...t.map((v, i) => Math.hypot(t[(i + 1) % 3][0] - v[0], t[(i + 1) % 3][1] - v[1])))
+    // un eje recto de 32 m: dos trozos de 16 m darían diagonales de √(16² + 1,5²) ≈ 16,07 m
+    const recto = franjaDeEje(MARCO_TRANVIAS, [[MARCO_TRANVIAS.x, MARCO_TRANVIAS.y], [MARCO_TRANVIAS.x + 64, MARCO_TRANVIAS.y]])
+    expect(Math.max(...recto.map(ladoMayor))).toBeLessThanOrEqual(LADO_MAXIMO_M)
+    const mayor = Math.max(...EJES['1911'].flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje).map(ladoMayor)))
+    expect(mayor).toBeLessThanOrEqual(LADO_MAXIMO_M)
+  })
+
+  it('una franja más ancha que el lado máximo es un error (no hay trozos que la dejen dentro)', () => {
+    const { x, y } = MARCO_TRANVIAS
+    expect(() => franjaDeEje(MARCO_TRANVIAS, [[x, y], [x + 64, y]], 20)).toThrow(/más ancha/)
   })
 
   it('en un quiebre los dos tramos comparten la junta, y un eje de un punto es un error', () => {
