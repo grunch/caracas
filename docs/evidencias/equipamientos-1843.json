@@ -1156,10 +1156,10 @@
         "1936": "rótulo y edificio rayado con patio",
         "1946": "sin lectura (copia a 4 m por píxel)"
       },
-      "marca": "liceo-andres-bello",
+      "marca": "san-lazaro",
       "issue": 267,
       "correccion": null,
-      "nota_cierre": "El rótulo de 1936 no es el edificio famoso: el de la avenida México se inauguró en 1945 y cae 516 m al este del rótulo (comprobado con tools/geo/geo1936.py). La cuadra de San Lázaro a Puente Victoria, que Gómez (CONHISREMI, 2006) da como la última sede antes de 1945, cae a 48 m, pero eso la deja como CANDIDATA y no como hecho: Gómez no fecha los traslados y su única fuente para ese pasaje es la revista Mene (MENEVEN) de 1981, que no está en línea. De esa sede candidata no se halló ni foto ni descripción, así que sigue sin hito. Para 1946 tampoco está probado que hubiera ahí un edificio en pie: el liceo se mudó en 1945 y el plano de 1946 no deja leer el solar."
+      "nota_cierre": "El rótulo de 1936 no es el edificio famoso: el de la avenida México se inauguró en 1945 y cae 516 m al este del rótulo (comprobado con tools/geo/geo1936.py). La cuadra de San Lázaro a Puente Victoria, que Gómez (CONHISREMI, 2006) da como la última sede antes de 1945, cae a 48 m, pero eso la deja como CANDIDATA y no como hecho: Gómez no fecha los traslados y su única fuente para ese pasaje es la revista Mene (MENEVEN) de 1981, que no está en línea. De esa sede candidata no se halló ni foto ni descripción, así que sigue sin hito. Para 1946 tampoco está probado que hubiera ahí un edificio en pie: el liceo se mudó en 1945 y el plano de 1946 no deja leer el solar. Cerrado por #334: Granier-Doyeux («La Casona de San Lázaro», SVHM 1953, https://revista.svhm.org.ve/ediciones/1953/1/art-4) pone en la casona del antiguo hospital de San Lázaro, en el ángulo sudeste de la esquina, la Escuela de Artes y Oficios, el Liceo Andrés Bello y la Escuela Técnica Industrial, y Calvo Lairet (SVHM 2011, https://revista.svhm.org.ve/ediciones/2011/1-2/art-5) recuerda en 1932 el liceo «en una edificación construida en los jardines de esta casa». El rótulo de 1936 es esa casona: la marca pasó a llamarse «san-lazaro», con nombres por época y su hito (src/hitos/datos/san-lazaro.js), y en 1946 el solar lo ocupaban la Escuela Técnica Industrial y el Instituto de Medicina Experimental (docs/religiosos-integracion.md)."
     },
     {
       "id": "viaducto-union",
