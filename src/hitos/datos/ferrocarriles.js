@@ -1,0 +1,125 @@
+/**
+ * Los patios de las tres estaciones de ferrocarril (#273): el haz de vías que dibuja cada plano, como suelo. Es solo el
+ * lecho de las vías (una losa de piedra de 15 cm que sigue el terreno, como los caminos de los parques): ni andenes,
+ * ni galpones, ni los edificios de las estaciones, de los que no hay planta ni alzado publicados. Los galpones que ya
+ * hay junto a los patios son casas del generador (tools/geo/estilos.py, `ESTACIONES`) y no cambian.
+ *
+ * Las vías salen de src/hitos/datos/ferrocarriles-vias.js: la línea media del signo de cada vía, leída a ojo en el
+ * plano calzado de cada época. Cada etapa vive en la época de su plano; la de 1936 sigue en 1946, porque el plano de
+ * 1946 todavía dibuja vías en los tres patios (a 4 m por píxel, que no deja leerlas de nuevo) y las tres líneas
+ * seguían tendidas: la de La Guaira cierra en 1951 o 1952, la del Central deja de funcionar hacia 1947 y levanta los
+ * rieles en 1953, y el Gran Ferrocarril corre hasta 1966 (docs/rieles-evidencia.md).
+ */
+import { VIAS } from './ferrocarriles-vias.js'
+import { ALTO_SUELO_M, PIEDRA, triangularEnMarco } from './trazado-suelo.js'
+import { METRO } from './marco.js'
+
+/** El ancho del lecho: el del signo de la vía en el plano de 1936 (de 4 a 5 px), no una medida del balasto. */
+export const ANCHO_LECHO_M = 2.5
+const INGLETE_MAXIMO = 2 // en un quiebre cerrado, la junta no se alarga más del doble del medio ancho
+
+const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
+const P11 = 'plano de Razetti de 1911 (https://maps.princeton.edu/catalog/princeton-05741v14j)'
+const P36 = 'plano DCN de 1936 (https://archive.org/details/WCWdb_18053)'
+const P46 = 'plano DCN de 1946 (https://archive.org/details/WCWdb_18051)'
+const MORRISON_LG = 'Allen Morrison, «El ferrocarril La Guaira–Caracas» (copia de 2025): https://web.archive.org/web/2025/http://www.tramz.com/ve/lc/lcs.html'
+const MORRISON_TR = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025; también trata los ferrocarriles Central y Gran Ferrocarril): https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html'
+const CILENTO = 'Alfredo Cilento Sarli, Infraestructura petrolera y comunicaciones, siglos XIX y XX (Academia Nacional de la Ingeniería y el Hábitat): https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf'
+const FAC = 'Fundación Arquitectura y Ciudad (2020): https://fundaayc.com/2020/10/page/5/'
+
+const LECTURA = 'Las vías son la línea media del signo de cada una, leída a ojo sobre el plano calzado con una rejilla de 12,5 m y comprobada encima del plano: en 1936, a 1 o 2 m del signo; en 1889 y 1911, además, con el error del calce de su plano (7,8 m y 6,9 m de residuo medio dejando uno fuera), que corre la vía junto con las manzanas de esa época.'
+const ANCHO = 'El ancho del lecho (2,5 m) es el del signo de la vía en el plano de 1936, no una medida: ninguna fuente consultada da el ancho del balasto ni la entrevía. No se dibujan rieles, durmientes, cambios ni andenes.'
+
+/**
+ * El lecho de una vía: la tira de ANCHO_LECHO_M metros a lo largo de la polilínea (píxeles del mosaico), en triángulos
+ * de metros del marco. En cada quiebre las dos mitades comparten la junta (inglete), así que la losa no levanta pared
+ * por dentro.
+ */
+export function lechoDeVia(marco, via, ancho = ANCHO_LECHO_M) {
+  if (via.length < 2) throw new Error(`lechoDeVia: una vía necesita al menos dos puntos (vino ${via.length})`)
+  const medio = ancho / 2 / METRO // en píxeles
+  const normal = ([x0, y0], [x1, y1]) => {
+    const n = Math.hypot(x1 - x0, y1 - y0)
+    return [-(y1 - y0) / n, (x1 - x0) / n]
+  }
+  const normales = via.slice(1).map((p, i) => normal(via[i], p))
+  // en cada vértice, el desplazamiento a cada lado: la normal del tramo en las puntas y la bisectriz en los quiebres
+  const juntas = via.map((p, i) => {
+    const [na, nb] = [normales[Math.max(0, i - 1)], normales[Math.min(normales.length - 1, i)]]
+    const [bx, by] = [na[0] + nb[0], na[1] + nb[1]]
+    const coseno = Math.hypot(bx, by) / 2 // el coseno de la mitad del giro
+    const escala = medio / Math.max(coseno, 1 / INGLETE_MAXIMO)
+    const [ux, uy] = [bx / (2 * coseno || 1), by / (2 * coseno || 1)]
+    return [[p[0] + ux * escala, p[1] + uy * escala], [p[0] - ux * escala, p[1] - uy * escala]]
+  })
+  return juntas.slice(1).flatMap(([i1, d1], k) => {
+    const [i0, d0] = juntas[k]
+    return triangularEnMarco(marco, [[...i0, ...i1, ...d1, ...d0]])
+  })
+}
+
+/** La parte de suelo de una etapa: las vías que dibuja el plano de ese año, con su vida. */
+const etapa = (marco, vias, nace, muere) => ({
+  tipo: 'suelo', nace, muere, alto: ALTO_SUELO_M, color: PIEDRA,
+  triangulos: vias.flatMap((via) => lechoDeVia(marco, via)),
+})
+
+const comun = { planta: [], transitable: true } // no retira manzanas ni reserva nada: es suelo, y se camina
+
+export const MARCO_LA_GUAIRA = Object.freeze({ x: 7000, y: 6300, eje: Object.freeze([1, 0]) })
+export const patioLaGuaira = Object.freeze({
+  // Nace en 1889: la línea abre en 1883 y el plano de Mestre la dibuja. No muere: cierra en 1951 o 1952.
+  id: 'patio-la-guaira', nombre: 'Patio del Ferrocarril La Guaira–Caracas', ...MARCO_LA_GUAIRA, nace: 3, muere: 0, ...comun,
+  partes: [
+    etapa(MARCO_LA_GUAIRA, VIAS['la-guaira']['1889'], 3, 4),
+    etapa(MARCO_LA_GUAIRA, VIAS['la-guaira']['1911'], 4, 5),
+    etapa(MARCO_LA_GUAIRA, VIAS['la-guaira']['1936'], 5, 0),
+  ],
+  fuente: `${P89} («Ferrocarril La Guaira a Caracas» y «Estación»: la vía en trazo ajedrezado que baja del norte y la que entra entre los dos galpones); ${P11} («Estación Caracas»: la vía entre los dos galpones rojos y la que pasa al oeste del galpón de poniente); ${P36} («Estación del F.C. de La Guaira»: el haz de vías entre los galpones, las dos que siguen al sur por la plaza Santa Inés y las dos del este); ${P46} (vías dibujadas en el mismo patio); ${MORRISON_LG} (vía de 914 mm, cierre tras las tormentas de 1951); ${CILENTO} (la estación Caracas en Santa Inés, Caño Amarillo, p. 12); ${FAC} (cierre en 1952)`,
+  verificar: [
+    LECTURA,
+    ANCHO,
+    'Las dos vías que en 1936 siguen al sur por la plaza Santa Inés serían las del Gran Ferrocarril hacia el túnel de El Calvario: es inferencia de Cilento, que lo hace salir de la estación Caracas en Caño Amarillo; el plano no las rotula. Se dibujan solo hasta el borde del patio. La vía de Catia, hacia La Guaira, tampoco se sigue más allá.',
+    'La estación misma (el edificio de cabecera hacia la plaza que dibuja el plano de 1889) no se modela: no hay planta ni alzado publicados. Los galpones son casas genéricas del generador.',
+    'En 1936 y 1946 parte del haz va sobre suelo de manzana: la lectura del plano tomó el haz de vías por manzana junto al galpón del este (docs/ferrocarriles-georreferencia.json, «medicion»). Arreglarlo es del generador de manzanas.',
+  ],
+})
+
+export const MARCO_CENTRAL = Object.freeze({ x: 13500, y: 7690, eje: Object.freeze([1, 0]) })
+export const patioCentral = Object.freeze({
+  // Nace en 1889: la línea abre en 1886 desde la estación Santa Rosa. No muere en el mapa: deja de funcionar hacia
+  // 1947 y levanta los rieles en 1953, así que en 1946 seguía tendida.
+  id: 'patio-central', nombre: 'Patio del Ferrocarril Central', ...MARCO_CENTRAL, nace: 3, muere: 0, ...comun,
+  partes: [
+    etapa(MARCO_CENTRAL, VIAS.central['1889'], 3, 4),
+    etapa(MARCO_CENTRAL, VIAS.central['1936'], 5, 0),
+  ],
+  fuente: `${P89} («Estación» y «Ferrocarril Central»: la vía en trazo ajedrezado que sale al este del edificio de la estación); ${P11} («Estación del F.C.»: los dos edificios rojos, sin vía dibujada); ${P36} («Estación del F.C. Central»: el abanico de cuatro vías que se junta en una hacia el este); ${P46} (trazos de vía en la estación); ${MORRISON_TR} (abre en septiembre de 1886 entre la estación Santa Rosa y Petare; levanta los rieles en 1953); ${CILENTO} (primer tramo, 4-9-1886, p. 14); ${FAC} (deja de funcionar hacia 1947)`,
+  verificar: [
+    LECTURA,
+    ANCHO,
+    'El plano de 1911 dibuja los edificios de la estación y no la vía: en 1911 no se dibuja ninguna, aunque la línea funcionaba (servía tranvías eléctricos hasta Petare desde 1907). El mapa no la inventa.',
+    'En el calce de 1889 la vía cae unos 68 m al norte de la de 1936 (mediana, docs/ferrocarriles-georreferencia.json): no se sabe si es el sitio o el calce, que tiene pocas anclas en ese borde de la hoja. Se dibuja donde la pone el calce, con las manzanas de 1889.',
+    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas (deja de funcionar hacia 1947 y levanta los rieles en 1953) y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Si había servicio en 1946 no se sabe. La estación no se modela: no hay planta ni alzado publicados.',
+  ],
+})
+
+export const MARCO_PALO_GRANDE = Object.freeze({ x: 4800, y: 8700, eje: Object.freeze([1, 0]) })
+export const patioPaloGrande = Object.freeze({
+  // Nace en 1911: el primer tramo del Gran Ferrocarril abre en 1890, y el plano de 1889 no llega a Palo Grande. No
+  // muere: corre a Valencia hasta 1966.
+  id: 'patio-palo-grande', nombre: 'Patio de la estación Palo Grande', ...MARCO_PALO_GRANDE, nace: 4, muere: 0, ...comun,
+  partes: [
+    etapa(MARCO_PALO_GRANDE, VIAS['palo-grande']['1911'], 4, 5),
+    etapa(MARCO_PALO_GRANDE, VIAS['palo-grande']['1936'], 5, 0),
+  ],
+  fuente: `${P11} («G.F.V.» y «Estación Palo Grande»: una vía en trazo ajedrezado de oeste a este junto a los edificios rojos); ${P36} («Estación Palo Grande»: el patio con su haz de vías, la placa giratoria y la vía que sube al norte); ${P46} («Est. Palo Grande»: el mismo patio); ${MORRISON_TR} (primer tramo en 1890; trenes a Valencia hasta 1966); ${CILENTO} (de Caño Amarillo por el túnel de El Calvario a Palo Grande y Antímano, p. 15)`,
+  verificar: [
+    LECTURA,
+    ANCHO,
+    'El plano de 1911 dibuja una sola vía y el de 1936 un patio con su haz de vías: entre los dos no hay plano calzado que diga cuándo se amplió. La vía de 1911 cae, en su calce, entre la que sube al norte y el haz de 1936.',
+    'La placa giratoria que dibuja el plano de 1936 no se levanta, ni la estación: no hay planta ni alzado publicados. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril, no se pudo documentar.',
+  ],
+})
+
+export const ferrocarriles = Object.freeze([patioLaGuaira, patioCentral, patioPaloGrande])
