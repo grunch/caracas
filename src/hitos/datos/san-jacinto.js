@@ -19,10 +19,10 @@ const ZINC = 0x9aa3a6 // TONO.ZINC (src/hitos/piezas.js): los datos no cargan la
 // esquina noreste (Doctor Paúl), a lo largo de sus dos lados.
 const ESQUINA_PX = [9533, 7103]
 const OESTE = [-0.976, -0.2177]
-const SUR = [OESTE[1], -OESTE[0]]
-const BORDE = 0.5 // m que se dejan entre el hito y la línea de fachada de la manzana
+export const SUR = Object.freeze([OESTE[1], -OESTE[0]])
+export const BORDE = 0.5 // m que se dejan entre el hito y la línea de fachada de la manzana
 /** El punto a `oeste` metros de la esquina por la calle del norte y `sur` metros hacia adentro, en píxeles del plano. */
-const enSolar = (oeste, sur) => [
+export const enSolar = (oeste, sur) => [
   ESQUINA_PX[0] + 2 * (oeste * OESTE[0] + sur * SUR[0]),
   ESQUINA_PX[1] + 2 * (oeste * OESTE[1] + sur * SUR[1]),
 ]
@@ -77,7 +77,7 @@ export const sanJacinto = Object.freeze({
 })
 
 // --- El mercado: el solar desde 1889 y el edificio de 1897 desde 1911 ---
-const CUERPO_NORTE = { ancho: 83, fondo: 44 } // el cuerpo norte del contorno de 1936, de la calle al pasaje
+export const CUERPO_NORTE = Object.freeze({ ancho: 83, fondo: 44 }) // el cuerpo norte del contorno de 1936, de la calle al pasaje
 const FRENTE_FONDO = 8 // el «volumen de dos pisos de mampostería» que antecede a las naves
 // los «tres cuerpos autónomos adosados», de oeste a este: anchos leídos del plano de Manrique que reproduce Dávila
 const NAVES_MERCADO = [{ ancho: 27, alto: 7.5 }, { ancho: 34, alto: 10 }, { ancho: 22, alto: 7.5 }]
@@ -125,8 +125,8 @@ export const mercadoSanJacinto = Object.freeze({
   fuente: `${PEREZ} (el proyecto de 1895 y su estructura metálica, por Silva, 2010, p. 213, de segunda mano; fotos de El Cojo Ilustrado del 1-11-1897); contorno «Mercado Principal» del plano DCN de 1936, contrastado con el «43» del plano de Razetti de 1911 y con el plano de 1946; el mercado sobre los cimientos de la iglesia: ${DAVILA}`,
   verificar: [
     'Alturas sin fuente: ninguna está medida. Pérez Gallego solo dice que el cuerpo central era «de mayor altura y ancho que los laterales» y que el volumen de delante tenía dos pisos.',
-    'El lugar: el contorno del plano de 1936 llevado a la manzana del mapa, que es la del plano de 1772 y queda unos 12 m al sur y 7 m al oeste de la cuadra de 1936; el mercado se puso contra su esquina noreste. El tercio oeste cae donde el mapa conserva la plaza de 1772 (R13: a caballo, 69 % del recinto en la manzana).',
-    'Solo se modela el cuerpo norte (83 × 44 m). El contorno de 1936 y de 1946 sigue hacia el sur, hasta 100 m de la calle: en el plano de Manrique que reproduce Dávila ahí hay hileras de puestos y un ala al suroeste, sin descripción escrita. Esa parte queda con las casas genéricas del mapa.',
+    'El lugar: el contorno del plano de 1936 llevado a la manzana del mapa, que es la del plano de 1772 y queda unos 12 m al sur y 7 m al oeste de la cuadra de 1936; el mercado se puso contra su esquina noreste. Desde que el solar de un hito es de una sola manzana (#404), el recinto entero cae en ella (R13: chico, 36 % de la manzana); al oeste queda la plaza (src/hitos/datos/plaza-venezolano.js).',
+    'Solo se modela el cuerpo norte (83 × 44 m). El contorno de 1936 y de 1946 sigue hacia el sur, hasta 100 m de la calle: en el plano de Manrique que reproduce Dávila ahí hay hileras de puestos y un ala al suroeste, sin descripción escrita. No se modela: con un cuerpo sur de unos 57 × 55 m el mercado ocuparía el 67 % de la manzana del mapa, y R13 la retiraría entera de 1911 a 1946, con las casas que el plano de 1936 dibuja al sur del mercado y al oeste del pasaje. Hace falta antes una manzana por época en el generador. Esa parte queda con las casas genéricas del mapa.',
     'Los anchos de los tres cuerpos (27, 34 y 22 m) salen del plano de Manrique de 1896 en la figura 2 de Dávila (0,25 m por píxel), ajustados a los 83 m del contorno de 1936. Que las cumbreras corran de norte a sur y el frente de mampostería dé a la calle del norte sale de esa figura y de la foto de 1897 con los rieles del tranvía.',
     'Los techos van a dos aguas, bajos y de color zinc: las «bóvedas rebajadas de metal galvanizado» no se modelan como bóvedas. El frente lleva dos hileras de vanos de arco sin el orden «neoclásico» que dice la fuente.',
     'Las refacciones de 1928 (fundaayc.com) no se distinguen: 1911, 1936 y 1946 van iguales.',

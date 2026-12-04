@@ -54,6 +54,7 @@ import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
 import { calvarioPaseo } from './calvario-paseo.js'
+import { plazaVenezolano } from './plaza-venezolano.js'
 import { religiosos } from './religiosos.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
@@ -100,6 +101,7 @@ export const HITOS = Object.freeze([
   ...plazasEstatuas, // #392–#394: las plazas Aclamación (1889), Guzmán Blanco (1889–1911), Macuro y España (1911) como suelo propio
   ...ocio1889, // #365, #366: la huella del Hipódromo y del Circo de Puente Nuevo, solo en 1889
   ...calvarioPaseo, // #436: el paseo de El Calvario del plano de 1889 (caminos, jardines y escalinata), solo suelo
+  plazaVenezolano, // #245: la plaza de San Jacinto / El Venezolano como suelo propio, en las seis épocas
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
