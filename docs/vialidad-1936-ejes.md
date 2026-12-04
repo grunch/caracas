@@ -3,9 +3,9 @@
 Primera entrega de #269 después de la revisión de #527, que dejó nueve tramos donde el sitio deja la calle que
 precedió a una avenida de 6 a 10 m más ancha que el plano de 1936
 ([`prioridades/vialidad.md`](prioridades/vialidad.md) § Correcciones y revisiones pendientes). Aquí se mide de
-dónde sale ese ancho de más, se mide el mismo efecto en toda la red de 1936 y se deja escrito el arreglo. **No
-cambia el generador ni los datos del sitio**: el arreglo mueve la red de calles de todas las épocas y va en su propio
-PR, con los datos regenerados.
+dónde sale ese ancho de más, se mide el mismo efecto en toda la red de 1936 y se deja escrito el arreglo. Esa
+primera entrega no cambiaba el generador; la segunda hace el paso 1 del arreglo (los ejes de 1936 centrados en
+`calles-nuevas`) y lo mide en las seis épocas: § Paso 1, hecho.
 
 ## Las causas
 
@@ -92,9 +92,9 @@ hoy son 171; [captura](capturas/vialidad-1936-ejes/muestra-al-azar.webp), azul e
 verde el centrado): en los ocho el eje de hoy corre sobre una fachada o pegado a ella, y el centrado cae dentro de la
 calle del plano, cerca del medio. Los demás no se revisaron uno por uno.
 
-## El arreglo (lo que sigue)
+## El arreglo
 
-1. **El eje de 1936 por tramo.** En el paso `calles-nuevas`, después de `clasificar` y `completar`,
+1. **El eje de 1936 por tramo.** Hecho: § Paso 1, hecho. En el paso `calles-nuevas`, después de `clasificar` y `completar`,
    `centrar_sin_cruces` lleva cada tramo de 1936 a la calle del plano y deja anotado `desvio1936_m`. Los nudos
    quedan en el cruce de los ejes corridos de sus tramos, así que la red sigue anudada y conserva sus caras
    (comprobado arriba: 406 y 406); el tramo que, corrido, dejaría un cruce sin nudo (por él o por el nudo que mueve) se queda como estaba, y los nudos de los
@@ -107,11 +107,73 @@ calle del plano, cerca del medio. Los demás no se revisaron uno por uno.
    1936 donde el plano la dibuja más adelante (como R7: lo edificado sigue al plano), sin pasar del núcleo de
    calzada del eje de 1936. Es la causa de la Urdaneta, la Fuerzas Armadas y la mitad de la Baralt. No está hecha.
 
-**Por qué no va en este PR.** `tramos.json` es la entrada de `vectorizar`, y de ahí salen las cuadras de todas las
-épocas, también las de 1772 (`V1772-…`) y la ciudad de 1946. Correr 548 tramos cambia manzanas y casas en las seis
-épocas, y la numeración de las cuadras siembra las casas: hay que regenerar todos los pasos desde `calles-nuevas`,
-medir cada época antes y después (manzanas, casas, árboles, la tabla de R13 y `techos-bajo-hitos`, como pide
-[`specs/13`](../specs/13-reglas-de-construccion.md)) y revisar a ojo lo que cambia. Es el PR siguiente.
+## Paso 1, hecho: los ejes centrados en `calles-nuevas`
+
+`tools/geo/calles_nuevas.py` llama a `ejes_de_1936` (`tools/geo/ejes_1936.py`): mide cada tramo de 1936 contra el
+plano y corre los que tienen medida fiable con `centrar_sin_cruces`. `tramos.json` sale con **487 tramos corridos**
+(los 548 fiables menos los 61 que dejarían un cruce sin nudo) y con las mismas 406 caras. Como `tramos.json` es la
+entrada de `vectorizar`, de los pasos de las épocas y de los retiros, se regeneraron **todos los pasos desde
+`calles-nuevas`** (los 26 que `npm run datos` dio por viejos, de `calles-nuevas` a `creditos`) sobre una copia de los derivados de `/disco/dev/caracas-datos`
+del 4 de diciembre de 2026 (las firmas de su código son las de `main` `c37e8570`), y se midió antes y después. Las
+cifras están en [`mediciones/vialidad/ejes-1936-centrados.json`](mediciones/vialidad/ejes-1936-centrados.json).
+
+**La reserva.** Las casas y patios del plano que borra la reserva de `vectorizar.py` bajan de 280.774 m² a
+191.619 m² (un 32 % menos, lo que se había previsto). `vectorizar` da 7.936 manzanas y 39.907 techos en 1936
+(antes, 7.953 y 39.582): dentro del 2 % de `tools/datos-esperados.json`.
+
+**Por época** (manzanas de `retiro<año>/manzanas-<año>-informe.json` emparejadas por su contorno: iguales si
+coinciden en más del 99,9 %; casas en pie de `ciudad.pak`, con los hitos puestos; R13, la tabla de
+`tools/hitos-manzanas-tabla.mjs`):
+
+| Época | Manzanas | Iguales · cambian · salen · entran | m² de manzanas | Casas en pie | R13: cruces · retiradas |
+|---|---:|---|---:|---:|---|
+| 1772 | 253 → 251 | 219 · 27 · 7 · 5 | 2.015.833 → 2.019.000 | 3.131 → 3.142 | 16 · 1 → 16 · 1 |
+| 1843 | 396 → 393 | 346 · 42 · 8 · 5 | 2.633.358 → 2.640.087 | 4.124 → 4.127 | 21 · 2 → 21 · 2 |
+| 1889 | 477 → 475 | 424 · 45 · 8 · 6 | 2.985.344 → 2.991.567 | 4.663 → 4.666 | 34 · 6 → 34 · 6 |
+| 1911 | 856 → 853 | 683 · 151 · 22 · 19 | 3.542.123 → 3.561.440 | 5.698 → 5.693 | 58 · 23 → 56 · 22 |
+| 1936 | 7.231 → 7.231 | 6.663 · 525 · 43 · 43 | 6.078.606 → 6.112.193 | 15.211 → 15.243 | 89 · 52 → 87 · 52 |
+| 1946 | 10.670 → 10.677 | 10.083 · 535 · 52 · 59 | 6.420.200 → 6.453.175 | 18.901 → 18.959 | 132 · 86 → 131 · 87 |
+
+`node tools/techos-bajo-hitos.mjs` da 0 pares antes y después. Los árboles pasan de 112.710 a 113.901.
+
+**Las manzanas sobre la calzada.** Lo que las manzanas de 1911, 1936 y 1946 dejan dentro de ±3 m del eje de 1936
+**centrado** baja en 1936 y 1946 y queda igual en 1911: 108.241 → 103.295 m² (1936), 109.913 → 104.848 m² (1946),
+113.464 → 113.105 m² (1911). Contra el eje de hoy sube (131.436 → 152.534 m² en 1936), que es lo esperado: las manzanas
+llegan ahora a la fachada del plano donde el eje de hoy corría sobre ella.
+
+**Los nueve tramos**, con el mismo perfil (`ejes_1936.py --descomponer` sobre los datos regenerados; en 1946 dan lo
+mismo que en 1936):
+
+| Tramo de hoy | Plano | Casas 1936 | Manzanas 1936 | De más | Por la reserva | Por la manzana |
+|---|---:|---:|---:|---:|---:|---:|
+| Urdaneta (10932, 6809) | 7 m | 8 m | 21,5 m | 14,5 m | 1 m | 13,5 m |
+| Urdaneta (7805, 6238) | 8 m | 14 → 8,5 m | 20,75 → 21 m | 12,75 → 13 m | 6 → 0,5 m | 6,75 → 12,5 m |
+| Fuerzas Armadas (10513, 5134) | 7,25 → 7,5 m | 8,75 → 8,38 m | 27,75 → 28,5 m | 20,5 → 21 m | 1,5 → 0,88 m | 19 → 20,12 m |
+| Baralt (7952, 8626) | 5,75 m | 11,75 → 9,25 m | 18,12 m | 12,38 m | 6 → 3,5 m | 6,38 → 8,88 m |
+| Baralt (8015, 8335) | 6 m | 10,5 → 8 m | 20 m | 14 m | 4,5 → 2 m | 9,5 → 12 m |
+| **Lecuna (11740, 8645)** | 11,5 m | 18,75 → 12,75 m | **19,25 → 13,12 m** | **7,75 → 1,62 m** | 7,25 → 1,25 m | 0,5 → 0,38 m |
+| Lecuna (11267, 8563) | 19,25 → 18,5 m | 19 m | 19,75 → 19,5 m | 0,5 → 1 m | −0,25 → 0,5 m | 0,75 → 0,5 m |
+| Sucre (6974, 5640) | 12,75 m | 17,5 → 17,25 m | 18,5 → 19,5 m | 5,75 → 6,75 m | 4,75 → 4,5 m | 1 → 2,25 m |
+| Sucre (6840, 5622) | 11,75 m | 17,75 → 17 m | 19,25 → 19,5 m | 7,5 → 7,75 m | 6 → 5,25 m | 1,5 → 2,5 m |
+
+Lo que dice:
+
+- **La Lecuna (11740, 8645) queda arreglada**: el sitio la deja 1,62 m más ancha que el plano (antes, 7,75 m).
+- **En la segunda de la Urdaneta y las dos de la Baralt** la reserva ya no borra casas (las casas de 1936 quedan a
+  0,5–3,5 m del plano), pero **el sitio no cambia**: lo que se ve en 1936 es la manzana heredada, que no depende de
+  las casas. Todo el ancho de más es ahora del paso 3.
+- **La Sucre** no mejora: su calzada sur sigue sin correr (paso 2). La Fuerzas Armadas y la segunda de la Lecuna se
+  mueven menos que el error de la medida (±1 m).
+
+**Lo que cambia fuera de 1936.** Las cuadras de 1772 (`V1772-…`) y las manzanas de 1911 (`M4-…`) también salen de
+la red y de la reserva, y los ids de las cuadras son su posición: un cambio de la red los renumera, y el id siembra
+las casas. Por eso cambian de forma, salen o entran el 15 % de las manzanas de 1772, el 22 % de las de 1911 y
+entre el 6 y el 8 % de las de 1936 y 1946, y se resiembran casas en todas las épocas, aunque los totales se mueven
+poco. Se miraron a ojo, sobre el plano de cada época, tres de las que más cambian (capturas de trabajo, fuera del
+PR): junto a la quebrada de Catuche (1772, cerca de (8100, 6950)) y en la manzana de Toro (1911, (8370, 5700)) las
+piezas que caen sobre la quebrada cambian de recorte sin quedar mejor ni peor; en Candilito (1911, (11180, 6920)) la
+manzana del norte de la plaza queda peor: se pasa unos metros sobre la calle del oeste, donde un nudo corrido le deja
+un quiebre al eje. Las demás no se revisaron una por una.
 
 ## Cómo se corre
 

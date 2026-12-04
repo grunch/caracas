@@ -168,7 +168,9 @@ Listo para código, en orden:
 1. En los nueve tramos «más ancha en el sitio», averiguar por qué la manzana del generador queda detrás de la
    fachada del plano y corregir la manzana (no el plano). Es el paso 3 de #269 (comparar redes y manzanas).
    **Medido** en [`vialidad-1936-ejes.md`](../vialidad-1936-ejes.md); el arreglo (el eje de 1936 por tramo, las dos
-   calzadas de hoy y las heredadas de 1936) queda escrito ahí y va en su propio PR, porque mueve todas las épocas.
+   calzadas de hoy y las heredadas de 1936) queda escrito ahí. **El eje de 1936 por tramo está hecho** (§ Paso 1,
+   hecho): arregla la Lecuna (11740, 8645); en la Urdaneta y la Baralt lo que queda es la manzana heredada, y en la
+   Sucre, la segunda calzada de hoy. Faltan esos dos pasos, cada uno en su PR.
 2. Digitalizar en 1936 y 1946 las predecesoras con nombre (Este–Oeste 1, Norte–Sur 6 y 7, Este–Oeste 10, Oeste 4
    y Este 4) como tramos del registro, con el ancho que dibuja cada plano (#269).
 3. Partir en la capa Hoy la Baralt (1953 / 1973), la autopista del Este y la Boyacá por etapa, si alguna vez se

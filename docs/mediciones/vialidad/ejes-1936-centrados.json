@@ -1,0 +1,461 @@
+{
+ "issue": 269,
+ "que": "Paso 1 del arreglo de docs/vialidad-1936-ejes.md: calles-nuevas centra los ejes de 1936 (ejes_1936.ejes_de_1936). Antes: los derivados de main c37e8570 (copia de /disco/dev/caracas-datos del 4-12-2026, con las firmas del código de main). Después: todos los pasos desde calles-nuevas regenerados con esta rama sobre esa copia. Manzanas de los informes retiro<año>/manzanas-<año>-informe.json emparejadas por geometría (IoU > 0,999 iguales; > 0,5 cambian); casas en pie de public/datos/ciudad.pak por época, con los hitos puestos (suprimirTechos) y sin ellos.",
+ "red": {
+  "tramosCorridos": 487,
+  "sinCorrerPorCruces": 61,
+  "caras1936": [
+   406,
+   406
+  ],
+  "casasDelPlanoBorradasPorLaReservaM2": [
+   280774,
+   191619
+  ],
+  "vectorizar1936": {
+   "manzanas": [
+    7953,
+    7936
+   ],
+   "techos": [
+    39582,
+    39907
+   ]
+  }
+ },
+ "porEpoca": {
+  "1772": {
+   "manzanas": [
+    253,
+    251
+   ],
+   "manzanasIguales": 220,
+   "manzanasQueCambian": 26,
+   "manzanasQueSalen": 7,
+   "manzanasQueEntran": 5,
+   "m2DeManzanas": [
+    2327079,
+    2329876
+   ],
+   "casasEnPie": [
+    3131,
+    3142
+   ],
+   "casasSinHitos": [
+    3139,
+    3150
+   ],
+   "r13Cruces": [
+    16,
+    16
+   ],
+   "r13Retiradas": [
+    1,
+    1
+   ]
+  },
+  "1843": {
+   "manzanas": [
+    396,
+    393
+   ],
+   "manzanasIguales": 352,
+   "manzanasQueCambian": 35,
+   "manzanasQueSalen": 9,
+   "manzanasQueEntran": 6,
+   "m2DeManzanas": [
+    3265100,
+    3266483
+   ],
+   "casasEnPie": [
+    4124,
+    4127
+   ],
+   "casasSinHitos": [
+    4142,
+    4149
+   ],
+   "r13Cruces": [
+    21,
+    21
+   ],
+   "r13Retiradas": [
+    2,
+    2
+   ]
+  },
+  "1889": {
+   "manzanas": [
+    477,
+    475
+   ],
+   "manzanasIguales": 431,
+   "manzanasQueCambian": 37,
+   "manzanasQueSalen": 9,
+   "manzanasQueEntran": 7,
+   "m2DeManzanas": [
+    3808765,
+    3809906
+   ],
+   "casasEnPie": [
+    4663,
+    4666
+   ],
+   "casasSinHitos": [
+    4736,
+    4744
+   ],
+   "r13Cruces": [
+    34,
+    34
+   ],
+   "r13Retiradas": [
+    6,
+    6
+   ]
+  },
+  "1911": {
+   "manzanas": [
+    856,
+    853
+   ],
+   "manzanasIguales": 703,
+   "manzanasQueCambian": 130,
+   "manzanasQueSalen": 23,
+   "manzanasQueEntran": 20,
+   "m2DeManzanas": [
+    4805473,
+    4832372
+   ],
+   "casasEnPie": [
+    5698,
+    5693
+   ],
+   "casasSinHitos": [
+    5787,
+    5787
+   ],
+   "r13Cruces": [
+    58,
+    56
+   ],
+   "r13Retiradas": [
+    23,
+    22
+   ]
+  },
+  "1936": {
+   "manzanas": [
+    7231,
+    7231
+   ],
+   "manzanasIguales": 6733,
+   "manzanasQueCambian": 449,
+   "manzanasQueSalen": 49,
+   "manzanasQueEntran": 49,
+   "m2DeManzanas": [
+    9270553,
+    9304629
+   ],
+   "casasEnPie": [
+    15211,
+    15243
+   ],
+   "casasSinHitos": [
+    15308,
+    15342
+   ],
+   "r13Cruces": [
+    89,
+    87
+   ],
+   "r13Retiradas": [
+    52,
+    52
+   ]
+  },
+  "1946": {
+   "manzanas": [
+    10670,
+    10677
+   ],
+   "manzanasIguales": 10155,
+   "manzanasQueCambian": 454,
+   "manzanasQueSalen": 61,
+   "manzanasQueEntran": 68,
+   "m2DeManzanas": [
+    9901146,
+    9931693
+   ],
+   "casasEnPie": [
+    18901,
+    18959
+   ],
+   "casasSinHitos": [
+    19053,
+    19112
+   ],
+   "r13Cruces": [
+    132,
+    131
+   ],
+   "r13Retiradas": [
+    86,
+    87
+   ]
+  }
+ },
+ "techosBajoHitos": [
+  0,
+  0
+ ],
+ "arboles": [
+  112710,
+  113901
+ ],
+ "nueveTramos": [
+  {
+   "via": "Avenida Urdaneta",
+   "centro": [
+    10932,
+    6809
+   ],
+   "antes": {
+    "plano_m": 7.0,
+    "casas_m": 8.0,
+    "manzanas_m": 21.5,
+    "exceso_m": 14.5,
+    "por_reserva_m": 1.0,
+    "por_manzana_m": 13.5
+   },
+   "despues": {
+    "plano_m": 7.0,
+    "casas_m": 8.0,
+    "manzanas_m": 21.5,
+    "exceso_m": 14.5,
+    "por_reserva_m": 1.0,
+    "por_manzana_m": 13.5
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    40,
+    40
+   ]
+  },
+  {
+   "via": "Avenida Urdaneta",
+   "centro": [
+    7805,
+    6238
+   ],
+   "antes": {
+    "plano_m": 8.0,
+    "casas_m": 14.0,
+    "manzanas_m": 20.75,
+    "exceso_m": 12.75,
+    "por_reserva_m": 6.0,
+    "por_manzana_m": 6.75
+   },
+   "despues": {
+    "plano_m": 8.0,
+    "casas_m": 8.5,
+    "manzanas_m": 21.0,
+    "exceso_m": 13.0,
+    "por_reserva_m": 0.5,
+    "por_manzana_m": 12.5
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    440,
+    38
+   ]
+  },
+  {
+   "via": "Avenida Fuerzas Armadas",
+   "centro": [
+    10513,
+    5134
+   ],
+   "antes": {
+    "plano_m": 7.25,
+    "casas_m": 8.75,
+    "manzanas_m": 27.75,
+    "exceso_m": 20.5,
+    "por_reserva_m": 1.5,
+    "por_manzana_m": 19.0
+   },
+   "despues": {
+    "plano_m": 7.5,
+    "casas_m": 8.38,
+    "manzanas_m": 28.5,
+    "exceso_m": 21.0,
+    "por_reserva_m": 0.88,
+    "por_manzana_m": 20.12
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    105,
+    64
+   ]
+  },
+  {
+   "via": "Avenida Baralt",
+   "centro": [
+    7952,
+    8626
+   ],
+   "antes": {
+    "plano_m": 5.75,
+    "casas_m": 11.75,
+    "manzanas_m": 18.12,
+    "exceso_m": 12.38,
+    "por_reserva_m": 6.0,
+    "por_manzana_m": 6.38
+   },
+   "despues": {
+    "plano_m": 5.75,
+    "casas_m": 9.25,
+    "manzanas_m": 18.12,
+    "exceso_m": 12.38,
+    "por_reserva_m": 3.5,
+    "por_manzana_m": 8.88
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    489,
+    148
+   ]
+  },
+  {
+   "via": "Avenida Baralt",
+   "centro": [
+    8015,
+    8335
+   ],
+   "antes": {
+    "plano_m": 6.0,
+    "casas_m": 10.5,
+    "manzanas_m": 20.0,
+    "exceso_m": 14.0,
+    "por_reserva_m": 4.5,
+    "por_manzana_m": 9.5
+   },
+   "despues": {
+    "plano_m": 6.0,
+    "casas_m": 8.0,
+    "manzanas_m": 20.0,
+    "exceso_m": 14.0,
+    "por_reserva_m": 2.0,
+    "por_manzana_m": 12.0
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    371,
+    144
+   ]
+  },
+  {
+   "via": "Avenida Lecuna",
+   "centro": [
+    11740,
+    8645
+   ],
+   "antes": {
+    "plano_m": 11.5,
+    "casas_m": 18.75,
+    "manzanas_m": 19.25,
+    "exceso_m": 7.75,
+    "por_reserva_m": 7.25,
+    "por_manzana_m": 0.5
+   },
+   "despues": {
+    "plano_m": 11.5,
+    "casas_m": 12.75,
+    "manzanas_m": 13.12,
+    "exceso_m": 1.62,
+    "por_reserva_m": 1.25,
+    "por_manzana_m": 0.38
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    350,
+    32
+   ]
+  },
+  {
+   "via": "Avenida Lecuna",
+   "centro": [
+    11267,
+    8563
+   ],
+   "antes": {
+    "plano_m": 19.25,
+    "casas_m": 19.0,
+    "manzanas_m": 19.75,
+    "exceso_m": 0.5,
+    "por_reserva_m": -0.25,
+    "por_manzana_m": 0.75
+   },
+   "despues": {
+    "plano_m": 18.5,
+    "casas_m": 19.0,
+    "manzanas_m": 19.5,
+    "exceso_m": 1.0,
+    "por_reserva_m": 0.5,
+    "por_manzana_m": 0.5
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    43,
+    0
+   ]
+  },
+  {
+   "via": "Avenida Sucre",
+   "centro": [
+    6974,
+    5640
+   ],
+   "antes": {
+    "plano_m": 12.75,
+    "casas_m": 17.5,
+    "manzanas_m": 18.5,
+    "exceso_m": 5.75,
+    "por_reserva_m": 4.75,
+    "por_manzana_m": 1.0
+   },
+   "despues": {
+    "plano_m": 12.75,
+    "casas_m": 17.25,
+    "manzanas_m": 19.5,
+    "exceso_m": 6.75,
+    "por_reserva_m": 4.5,
+    "por_manzana_m": 2.25
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    378,
+    348
+   ]
+  },
+  {
+   "via": "Avenida Sucre",
+   "centro": [
+    6840,
+    5622
+   ],
+   "antes": {
+    "plano_m": 11.75,
+    "casas_m": 17.75,
+    "manzanas_m": 19.25,
+    "exceso_m": 7.5,
+    "por_reserva_m": 6.0,
+    "por_manzana_m": 1.5
+   },
+   "despues": {
+    "plano_m": 11.75,
+    "casas_m": 17.0,
+    "manzanas_m": 19.5,
+    "exceso_m": 7.75,
+    "por_reserva_m": 5.25,
+    "por_manzana_m": 2.5
+   },
+   "casasDelPlanoEnLaReservaM2": [
+    388,
+    333
+   ]
+  }
+ ]
+}
