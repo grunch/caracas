@@ -21,6 +21,17 @@ describe('importsEstaticos', () => {
     expect(rutas).toEqual(['./a.js', '../c.js', './d/d.js', './efecto.js', './e.js'])
   })
 
+  test('pilla un import que sigue a otra sentencia en la misma línea', () => {
+    // Arrange
+    const codigo = "const a = 1; import './despues-de-otra.js'; import { b } from './b.js'"
+
+    // Act
+    const rutas = importsEstaticos(codigo)
+
+    // Assert
+    expect(rutas).toEqual(['./despues-de-otra.js', './b.js'])
+  })
+
   test('pilla los import en varias líneas y las reexportaciones', () => {
     // Arrange
     const codigo = "import {\n  LEAL,\n  L43_D,\n} from './hitos/datos/dominicas.js'\nexport { x } from './x.js'\nexport * from './y.js'"
@@ -39,8 +50,13 @@ describe('importsEstaticos', () => {
       "const w = new Worker(new URL('./trabajador.js', import.meta.url), { type: 'module' })",
       "import * as THREE from 'three'",
       "// import { x } from './comentado.js'",
+      '/**',
       " * (src/hitos/datos/villa-santa-ines.js) y from './en-un-comentario.js'",
+      "import './en-un-bloque-de-comentario.js'",
+      ' */',
       "const t = 'from ./texto.js'",
+      "const u = `\nimport './en-una-plantilla.js'\n`",
+      "const r = /import '.\\/en-una-expresion.js'/",
     ].join('\n')
 
     // Act

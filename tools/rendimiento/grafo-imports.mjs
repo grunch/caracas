@@ -1,14 +1,15 @@
 // El grafo de imports estáticos de la página (#422): qué módulos de src/ arrastra la entrada sin un import()
 // diferido. Lo usa la guardia de tests/unit/entrada-sin-hitos.test.js; no lee el build, lee las fuentes.
 import { dirname, resolve } from 'node:path'
+import { init, parse } from 'es-module-lexer'
 
-// `import … from '…'`, `import '…'` y `export … from '…'` al comienzo de una línea (así no cuentan los de los
-// comentarios). La cláusula no lleva comillas, paréntesis ni signos: `import(` e `import.meta` no entran.
-const IMPORT_ESTATICO = /^[ \t]*(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?['"]([^'"\n]+)['"]/gm
+// es-module-lexer lee el código como JavaScript: sabe qué es comentario, texto, plantilla o expresión regular, y
+// distingue `import()` (d > -1) e `import.meta` (d === -2) de un import estático (d === -1).
+await init
 
-/** Las rutas relativas de los imports estáticos de un módulo, en orden; los paquetes (`three`) no cuentan. */
+/** Las rutas relativas de los imports y reexportaciones estáticos de un módulo, en orden; los paquetes (`three`) no cuentan. */
 export const importsEstaticos = (codigo) =>
-  [...codigo.matchAll(IMPORT_ESTATICO)].map((m) => m[1]).filter((ruta) => ruta.startsWith('.'))
+  parse(codigo)[0].filter((i) => i.d === -1 && i.n?.startsWith('.')).map((i) => i.n)
 
 /**
  * Los módulos que alcanza `entrada` por imports estáticos (rutas absolutas, la entrada incluida). `leer(ruta)` da

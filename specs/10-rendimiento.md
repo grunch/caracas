@@ -111,8 +111,8 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 344,0 kB con gzip, tope 346), los workers (281,2 kB,
-tope 283), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,2 kB, tope 20). Son el tamaño de hoy
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 334,4 kB con gzip, tope 337), los workers (284,4 kB,
+tope 287), el service worker (1,4 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 

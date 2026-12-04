@@ -19,10 +19,10 @@ describe('el JS de entrada sin src/hitos/datos/', () => {
 
     // Act
     const vistos = alcanzables(raiz('src/main.js'), leer, { hojas: [raiz('src/hitos/livianos.js')] })
-    const datos = [...vistos].filter((r) => r.startsWith(DATOS)).map((r) => r.slice(DATOS.length)).sort()
+    const datos = [...vistos].filter((r) => r.startsWith(DATOS)).map((r) => r.slice(DATOS.length))
 
-    // Assert
+    // Assert: los permitidos pueden dejar de llegar; cualquier otro módulo de datos, no
     expect(vistos.size).toBeGreaterThan(50)
-    expect(datos).toEqual(PERMITIDOS)
+    expect(datos.filter((r) => !PERMITIDOS.includes(r)).sort()).toEqual([])
   })
 })
