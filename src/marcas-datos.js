@@ -36,6 +36,7 @@ import { MARCAS_ASISTENCIA } from './asistencia-datos.js'
 import { MARCAS_CONJUNTOS } from './conjuntos-datos.js'
 import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
+import { MARCAS_SAN_PABLO } from './san-pablo-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
 
 const P36 = 'plano DCN de 1936'
@@ -203,9 +204,10 @@ export const MARCAS = Object.freeze([
   { id: 'banco-venezuela', nombre: 'Banco de Venezuela', x: 9133, y: 7205, nace: 4, nivel: 3, alto: 12,
     fuente: `${P11} (46 «Banco de Venezuela — E. 4 — Sociedad á Traposos»); ${P36} («Bco. de Venezuela»); edificio de Alejandro Chataing terminado en 1924: Fundación Arquitectura y Ciudad, https://fundaayc.com/2021/10/03/algo-mas-sobre-la-postal-no-279/`,
     dudas: 'El plano de 1911 ya pone el banco en este solar, antes del edificio de 1924: no se halló cómo era esa sede ni si la obra de 1924 fue nueva o una reforma. El edificio no se dibuja en ninguna época.' },
-  { id: 'teatro-municipal', hito: 'teatro-municipal', x: 8345, y: 7670, nace: 1, nivel: 2, alto: 16,
-    nombres: [[1, 'Iglesia y plaza de San Pablo', 'La plaza y la iglesia de San Pablo.'], [3, 'Teatro Municipal', 'Donde estuvo la plaza de San Pablo.']],
-    fuente: `${P89} (25 «Teatro Municipal»); ${P36} («Teatro Municipal»); templo colonial y demolición de 1876: Manuel Landaeta Rosales, La antigua Calle del Comercio de Caracas (1907), pp. 13–14, https://upload.wikimedia.org/wikipedia/commons/2/2d/La_antigua_Calle_del_Comercio_de_Caracas_%28IA_laantiguacallede00land%29.pdf; forma del templo (visita de Martí de 1772 según Otaduy, Gasparini y plano de 1757): Tarím S. Gois C., trabajo de grado, UCV, 2007, pp. 4–13, https://saber.ucv.ve/jspui/handle/10872/1862; plaza de San Pablo: grabado de ~1860 (fuentes/imagenes); iglesia en 1843: ${L43('P', 'San Pablo')}; inauguración en 1881: Fundarte https://fundarte.gob.ve/web/2017/01/02/teatro-municipal-con-136-anos-de-historia/; pórtico demolido en 1949: Fundación Arquitectura y Ciudad https://fundaayc.com/2026/05/27/` },
+  // #246: la iglesia de San Pablo que estuvo aquí hasta 1876 tiene su propia marca en 1772 y 1843 (src/san-pablo-datos.js)
+  { id: 'teatro-municipal', hito: 'teatro-municipal', x: 8345, y: 7670, nace: 3, nivel: 2, alto: 16,
+    nombres: [[3, 'Teatro Municipal', 'Donde estuvo la iglesia de San Pablo.']],
+    fuente: `${P89} (25 «Teatro Municipal»); ${P36} («Teatro Municipal»); demolición de la iglesia de San Pablo en 1876: Manuel Landaeta Rosales, La antigua Calle del Comercio de Caracas (1907), pp. 13–14, https://upload.wikimedia.org/wikipedia/commons/2/2d/La_antigua_Calle_del_Comercio_de_Caracas_%28IA_laantiguacallede00land%29.pdf; inauguración en 1881: Fundarte https://fundarte.gob.ve/web/2017/01/02/teatro-municipal-con-136-anos-de-historia/; pórtico demolido en 1949: Fundación Arquitectura y Ciudad https://fundaayc.com/2026/05/27/` },
   { id: 'santa-teresa', hito: 'santa-teresa', nombre: 'Santa Teresa', nivel: 2, alto: 14, fuente: `${P36} («Iglesia Santa Teresa»); ${P89} (templo III)`,
     dudas: 'El oratorio de San Felipe Neri, que estuvo antes en esta manzana, tiene su propia marca en 1772 y 1843. Que ocupara exactamente este solar no está probado: los dos planos antiguos lo ponen contra el lado este de la manzana, con el error de sus calces (19 y 12 m).' },
   // #335: el oratorio que estuvo en esta misma manzana antes de Santa Teresa. Cuelga de su hito, que muere
@@ -428,4 +430,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CASAS, // la Villa Santa Inés, la Casona Anauco Arriba, el Colegio Chaves y la Casa del Vínculo (src/casas-datos.js)
   ...MARCAS_PLAZAS_ESTATUAS, // las plazas Aclamación, Guzmán Blanco, Macuro y España (src/plazas-estatuas-datos.js)
   ...MARCAS_OCIO_1889, // el Hipódromo y el Circo de Puente Nuevo de 1889 (src/ocio-1889-datos.js)
+  ...MARCAS_SAN_PABLO, // #246: la iglesia y plaza de San Pablo en 1772 y 1843, antes del teatro (src/san-pablo-datos.js)
 ])

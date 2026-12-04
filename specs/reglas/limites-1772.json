@@ -46,18 +46,7 @@
       "pr": "https://github.com/grunch/caracas/pull/481",
       "issue": "https://github.com/grunch/caracas/issues/447"
     },
-    {
-      "regla": "R9",
-      "elemento": "teatro-municipal",
-      "tipo": "punto fuera del antecedente",
-      "antecedente": "san-pablo",
-      "evidencia": "La marca va en el píxel [8345 · 7670] del mosaico de 1936, el del Teatro Municipal, inaugurado en 1881 (su hito nace en la época de 1889). En 1772 y 1843 el rótulo dice «Iglesia y plaza de San Pablo», y ese antecedente **sí está modelado**: el hito \"san-pablo\" tiene su planta a 7,7 m del punto, medidos del punto al borde del anillo. La leyenda del plano de Jesurún de 1843 lo nombra, P «San Pablo»; el templo colonial se demolió en 1876 (Manuel Landaeta Rosales, «La antigua Calle del Comercio de Caracas», 1907, pp. 13-14) y el plano de Mestre de 1889 ya rotula 25 «Teatro Municipal». Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1772 y en 1843 el punto no cae sobre ningún techo de casa genérica ni sobre el recinto de ningún hito, o sea sobre suelo libre entre la iglesia y la plazuela. Contra la calzada: con el campo de distancia de las calles de 1772 que sirve el sitio (datos/calles-1772.json, núcleo de 4 m), el punto queda a 10 m o más del eje de calle más cercano (el tope con que ese campo guarda la distancia), o sea fuera de la calzada. En 1843, la calzada de la época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json), así que de 1843, 1889 y 1911 no hay con qué medirla.",
-      "motivo": "La iglesia y la plaza de San Pablo estuvieron en pie en 1772 y en 1843 y la marca las nombra. La puerta de R9 («0 marcas de edificio en la calle o sobre casas genéricas») sí cierra acá, porque el punto no cae ni en la calle ni sobre casas; lo que no se cumple es la letra de la regla, que pide que la marca caiga «sobre su hito o sobre un edificio que lo representa», y el punto queda a 7,7 m de la planta de San Pablo. Se registra como límite para no dar por bueno lo que la regla no da. Una marca tiene un punto único para toda su vida (src/marcas.js, normalizarMarcas) y este está puesto sobre el edificio de las épocas de después.",
-      "cierre": "Mover el punto de la marca sobre la planta de \"san-pablo\", o darle un punto por época, y volver a medir las dos épocas con tools/cubiertas-lib.mjs. Es el mismo cambio que pide el límite de \"universidad\" y conviene resolver los dos juntos.",
-      "fecha": "2026-12-01",
-      "pr": "https://github.com/grunch/caracas/pull/481",
-      "issue": "https://github.com/grunch/caracas/issues/447"
-    },
+
     {
       "regla": "R9",
       "elemento": "palacio-municipal",
