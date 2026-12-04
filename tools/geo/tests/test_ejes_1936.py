@@ -261,3 +261,40 @@ def test_dos_tramos_que_comparten_la_punta_no_son_un_cruce():
         {'linea': [[100, 0], [100, 100]], 'en1936': True, 'nueva': False},
     ]
     assert ej.cruces_sin_nudo(tramos) == []
+
+
+def test_el_corrido_cuyo_nudo_hace_cruzar_a_un_vecino_vuelve_a_su_eje():
+    # (hallazgo de Codex y CodeRabbit en #536) el nudo movido alarga un tramo sin corregir hasta cortar a otro
+    tramos = [
+        {'linea': [[0, 100], [100, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 100], [100, 200]], 'en1936': True, 'nueva': False},
+        {'linea': [[90, 96], [110, 96]], 'en1936': True, 'nueva': False},
+    ]
+    salida, descartados = ej.centrar_sin_cruces(tramos, {0: -4.0}, METRO)
+    assert descartados == [0]
+    assert [t['linea'] for t in salida] == [t['linea'] for t in tramos]
+    assert ej.cruces_sin_nudo(salida) == []
+
+
+def test_la_red_que_devuelve_no_tiene_cruces_nuevos_aunque_haga_falta_mas_de_cinco_vueltas():
+    # (hallazgo de CodeRabbit en #536) una cadena de corridos en que cada vuelta descarta uno solo
+    tramos = [{'linea': [[180 * i, 100 + 8 * i], [180 * i + 200, 100 + 8 * i]], 'en1936': True, 'nueva': False}
+              for i in range(7)]
+    salida, descartados = ej.centrar_sin_cruces(tramos, {i: -4.0 for i in range(1, 7)}, METRO)
+    assert ej.cruces_sin_nudo(salida) == []
+    assert descartados == [1, 2, 3, 4, 5, 6]
+
+
+def test_el_informe_escribe_null_donde_no_hay_medida():
+    # (hallazgo de CodeRabbit en #536) NaN no es JSON
+    texto = ej._json_compacto({'a': float('nan'), 'b': [{'c': float('nan'), 'd': [1.5, float('nan')]}]})
+    assert json.loads(texto) == {'a': None, 'b': [{'c': None, 'd': [1.5, None]}]}
+
+
+def test_los_techos_de_antes_no_son_fachada_de_1936():
+    # (hallazgo de Codex en #536) los techos `antes` mueren al abrirse su calle y los que ceden, al nacer el público
+    cuadrado = lambda x: [x, 0, x + 10, 0, x + 10, 10, x, 10]
+    ciudad = {'vertices': cuadrado(0) + cuadrado(20) + cuadrado(40),
+              'techos': [[0, 4], [4, 4], [8, 4]], 'antes': [0, 1, 0], 'cede': [-1, -1, 0]}
+    techos = ej._poligonos_de_techos(ciudad, (20, 5), 100)
+    assert [round(t.bounds[0]) for t in techos] == [0]
