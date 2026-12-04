@@ -72,6 +72,7 @@ la página impresa. «Landaeta» es *La antigua Calle del Comercio de Caracas* (
 
 ## Entorno: plaza, hospital y hospicio
 
+- **Actualización (#246, marca):** desde [#412](https://github.com/grunch/caracas/pull/412) (mecanismo 2, `tools/geo/plazas_manzanas.py`) el generador abre la plazuela de San Pablo en 1843 con la unidad `plaza` de la referencia de ese año; lo que sigue es el estado de #317.
 - **La plaza no existe en el tejido del mapa en 1772 ni en 1843.** La reconstrucción de 1772 hace de todo el lugar
   una manzana con casas (`U1772-0051`), y delante de la fachada quedan casas genéricas donde los dos planos dibujan
   la plazuela. Abrirla pide tocar el generador de manzanas y regenerar los datos: **no se hizo**. Tampoco se
@@ -79,7 +80,10 @@ la página impresa. «Landaeta» es *La antigua Calle del Comercio de Caracas* (
 - **Hospital Real y Hospicio de la Caridad**: pegados a la torre por el oeste (el orden, de este a oeste, es templo,
   hospital, hospicio en el plano de 1757); después Cuartel de Artillería. **No se modelan**: el plano de 1757 da
   la distribución (patios con fuente, salas, capilla del hospicio), pero no su escala, y no hay alzado. La
-  evidencia del templo y la del hospital quedan separadas en la tabla de arriba, como pide el issue.
+  evidencia del templo y la del hospital quedan separadas en la tabla de arriba, como pide el issue. El Hospital de
+  la Caridad para mujeres, al oeste del de San Pablo según Escalona, sí está desde #350 (`hospital-caridad`, con la
+  faja n.º 26 bis de Mestre); el Hospital de San Pablo queda como **límite**: sin escala ni alzado no hay huella
+  que medir.
 - **Cementerio**: detrás del templo (n.º 15 del plano de 1757). Sin geometría.
 
 ## Referencias visuales
@@ -127,11 +131,18 @@ Al regenerar (`npm run datos`), los pasos de manzanas y de retiro de 1772 y 1843
 
 ## La marca
 
-Sigue siendo una sola, compartida con el teatro (`teatro-municipal`: «Iglesia y plaza de San Pablo» hasta 1843,
-«Teatro Municipal» desde 1889), en (8345, 7670): a 19,5 m del pie de la fachada del templo, sobre la plazuela.
-**No se separó en dos marcas**: los tests de #97, del teatro, de las fichas, de la vitrina y de la leyenda de 1843
-fijan esa marca con sus dos nombres. Queda pendiente, con esa lista, para un PR propio. Se le agregaron las
-fuentes del templo, y a la ficha, la descripción de 1772 y de 1843.
+Desde #246 son dos. La iglesia tiene la suya, `san-pablo` («Iglesia y plaza de San Pablo», 1772 y 1843,
+`src/san-pablo-datos.js`), atada al hito y en (8377, 7710), sobre la nave, a 20 m del pie de la fachada; muere
+con el hito cuando nace el teatro. La del teatro (`teatro-municipal`) nace en 1889 y solo se llama «Teatro
+Municipal». La ficha se partió igual: los párrafos de 1772 y 1843 y las dudas del templo pasaron a
+`src/san-pablo-fichas.js`; la del teatro empieza con la demolición de 1876. Con eso sobra el límite R9 «punto fuera
+del antecedente» de `teatro-municipal` en `specs/reglas/limites-1772.json` y `limites-1843.json` (#481), que pedía
+justamente mover el punto sobre la planta de `san-pablo`: se quitó.
+
+Capturas con los nombres a la vista, en 1772, 1843 y 1889: `docs/capturas/san-pablo-246-marca/nombres-<antes|despues>-<año>.webp`
+(`main` `2e94dec0`, el sitio construido; la rama, con el servidor de desarrollo; misma cámara y datos del release
+`datos-2026-12-04-65d5c8a`). Antes, el rótulo de 1772 y 1843 caía sobre las casas al noroeste de la torre; ahora cae
+sobre la nave. En 1889 no cambia nada.
 
 ## Qué es interpretativo
 
@@ -158,7 +169,6 @@ rama, misma cámara, en las seis épocas, con los datos completos
 - Una medida del templo: la escala del plano de 1757 (el original; la tesis no dice dónde está) o una mensura.
 - Abrir la plaza de San Pablo en el tejido de 1772 y 1843, con su fuente; hoy tiene casas delante de la fachada.
 - Hospital Real, Hospicio de la Caridad (después Cuartel de Artillería) y cementerio.
-- Separar la marca del templo de la del teatro.
 - Fecha y licencia del grabado de Aagaard y de la foto atribuida a Lessmann; una vista fechada anterior a 1876.
 - Cotejar a Otaduy, a Gasparini y los *Documentos* de Martí en sus ediciones: acá se citan por la tesis de Gois.
 - Regenerar y publicar los datos; la prueba a mano de una persona.
