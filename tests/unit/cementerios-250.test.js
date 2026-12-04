@@ -43,3 +43,23 @@ describe('cierre de #250: los dos cementerios ya tienen hito', () => {
     expect(dato('cementerio-sur').fuente).toContain('https://archive.org/details/WCWdb_18051')
   })
 })
+
+describe('la leyenda «Cementerios» del plano de Razetti (1911)', () => {
+  const rige = (id, epoca) => contenidoDeFicha({ marca: marcas.find(m => m.id === id), ficha: FICHAS[id], epoca }).parrafos.find(p => p.rige).texto
+
+  it('Hijos de Dios: el plano de 1911 lo da por cerrado, y la ficha de 1911 lo dice con esas palabras', () => {
+    expect(FICHAS['hijos-de-dios'].textos.map(([e]) => e)).toEqual([3, 4, 5])
+    expect(rige('hijos-de-dios', 4)).toMatch(/«o Hijos de Dios, cerrado»/)
+    expect(rige('hijos-de-dios', 4)).toMatch(/1911/)
+    expect(dato('hijos-de-dios').fuente).toMatch(/plano de Razetti de 1911 \([^)]*«o Hijos de Dios, cerrado»/)
+    // 1889 y 1936 siguen con su texto
+    expect(rige('hijos-de-dios', 3)).toMatch(/Concepción/)
+    expect(rige('hijos-de-dios', 5)).toMatch(/años treinta/)
+  })
+
+  it('General del Sur: la leyenda de 1911 lo nombra, pero la hoja no lo dibuja', () => {
+    expect(dato('cementerio-sur').dudas).toMatch(/«n C\. G\. del Sur \(Tierra de Jugo\) Direc\. S 7»/)
+    expect(dato('cementerio-sur').dudas).toMatch(/no lo dibuja/)
+    expect(dato('cementerio-sur').fuente).toMatch(/plano de Razetti de 1911 \([^)]*Tierra de Jugo/)
+  })
+})
