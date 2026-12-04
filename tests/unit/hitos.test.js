@@ -148,12 +148,13 @@ describe('construirHitos', () => {
     // (3.161 triángulos de suelo de 16 m de lado como máximo, en prismas): contra main en e2422b76, que mide 675.388 y 1.155.677, con los tres
     // se miden 701.281 y 1.181.570: los topes suben a 704.000 y 1.184.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
     // Los trazados de #265 y #266 (Parque Carabobo por plano, los caminos de Los Caobos y las plazas de La India), en la parte
-    // `suelo` (techo y pared solo en el borde): contra main en 7864fe7e, que mide 701.607 y 1.182.060, se miden 713.450 y 1.193.751:
-    // los topes suben a 716.000 y 1.196.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(716_000)
+    // `suelo` (techo y pared solo en el borde, y los caminos como una losa de tierra bajo los canteros): contra main en 7864fe7e,
+    // que mide 701.607 y 1.182.060, se miden 707.751 y 1.188.204 (+6.144): los topes suben a 710.000 y 1.191.000 (lo medido más
+    // 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(710_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_196_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_191_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {

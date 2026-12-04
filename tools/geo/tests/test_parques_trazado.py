@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from parques_trazado import (  # noqa: E402
     CANTEROS_CARABOBO_M, CENTRO_CARABOBO, EJE_CARABOBO, METRO, PLAZAS_PETION_TORRES, REDOMA_INDIA, PEDESTAL_INDIA,
-    ajustar_a_canteros, anillos, area_m2, lineas_rectas, rectangulo)
+    ajustar_a_canteros, anillos, area_m2, en_diferencias, lineas_rectas, rectangulo)
 
 
 def lados_m(geom):
@@ -67,3 +67,14 @@ def test_las_plazas_gemelas_quedan_a_los_lados_de_la_redoma_y_el_pedestal_en_su_
     assert not petion.intersects(torres)
     for plaza in (petion, torres):
         assert 4000 < plaza.area * METRO ** 2 < 8000
+
+
+def test_las_diferencias_se_deshacen_sumando_y_conservan_el_decimal():
+    capa = [[[100, 200, 103, 198, 90.5, 201.2], [1, 2, 3, 4, 5, 6]]]
+    dif = en_diferencias(capa)
+    assert dif == [[[100, 200, 3, -2, -12.5, 3.2], [1, 2, 2, 2, 2, 2]]]
+    for original, codificado in zip(capa[0], dif[0]):
+        s = list(codificado)
+        for i in range(2, len(s)):
+            s[i] = round(s[i] + s[i - 2], 1)
+        assert s == original

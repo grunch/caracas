@@ -25,7 +25,7 @@
     "carabobo_1889": {"centroLeidoPx": [11081.2, 7813.1], "corrimientoM": [2.61, -2.06], "canterosLeidosM": [118.5, 101.6], "escala": [0.903, 0.99], "giroGrados": 1.31, "areasM2": {"canteros": 6139, "caminos": 6330}},
     "carabobo_1911": {"centroLeidoPx": [11089.4, 7816.8], "corrimientoM": [-1.52, -3.91], "canterosLeidosM": [91.4, 96.2], "escala": [1.17, 1.046], "giroGrados": -0.72, "areasM2": {"canteros": 5757, "caminos": 6728}},
     "carabobo_1936": {"centroLeidoPx": [11085.6, 7808.7], "corrimientoM": [0.41, 0.16], "canterosLeidosM": [106.6, 100.4], "escala": [1.003, 1.002], "giroGrados": 0.0, "areasM2": {"canteros": 4711, "caminos": 7758}},
-    "caobos_1936": {"areasM2": {"caminos": 9551}},
+    "caobos_1936": {"areasM2": {"caminos": 9401}},
     "india_1936": {"areasM2": {"jardines": 5575, "caminos": 7124, "pedestal": 39}}
   }
 }

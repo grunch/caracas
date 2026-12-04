@@ -37,6 +37,8 @@ Image.MAX_IMAGE_PIXELS = None
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / 'src/hitos/datos/parques-trazado.js'
 DOSSIER = RAIZ / 'docs/parques-georreferencia.json'
+# las manzanas que levantan casas en 1936 y 1946 (specs/13, R13): ningún camino del suelo va sobre ellas
+MANZANAS = [RAIZ / f'fuentes/derivados/retiro{anio}/manzanas-{anio}-informe.json' for anio in (1936, 1946)]
 METRO = 0.5
 SIMPLIFICAR_PX = 1.5  # 0,75 m: el trazado va en el JS de los hitos, así que se guarda liviano
 MIN_PIEZA_PX = 16  # 4 m²: lo que queda menor no se dibuja
@@ -206,8 +208,17 @@ def caminos_caobos():
         if CRUCES_CAOBOS else Polygon()
     avenida = LineString(AVENIDA_CAOBOS[0]).buffer(AVENIDA_CAOBOS[1])
     region = (unary_union([region, cruces]).intersection(Polygon(PARQUE_CAOBOS)).difference(Polygon(PABELLON_CAOBOS))
-              .difference(avenida))
+              .difference(avenida).difference(manzanas()))
     return a, region.buffer(0)
+
+
+def manzanas():
+    """La unión de las manzanas de 1936 y 1946 de los informes de retiro (su límite, o su polígono si no lo tiene)."""
+    poligonos = []
+    for ruta in MANZANAS:
+        for m in json.loads(ruta.read_text())['manzanas']:
+            poligonos.append(Polygon(m.get('limite') or m['poligono']).buffer(0))
+    return unary_union(poligonos)
 
 
 def plazas_india():
@@ -294,15 +305,28 @@ def main():
     escribir(salida, generado)
 
 
+def en_diferencias(capa):
+    """Cada anillo con su primer vértice entero y los demás como diferencia con el de dos lugares antes (x con x, y con y)."""
+    return [[[v if i < 2 else round(v - anillo[i - 2], 1) for i, v in enumerate(anillo)] for anillo in poligono]
+            for poligono in capa]
+
+
 def escribir(salida, generado):
-    cuerpo = ''.join(f'  {pieza}: Object.freeze({{\n' + ''.join(f'    {clase}: {json.dumps(capa, separators=(",", ":"))},\n'
+    cuerpo = ''.join(f'  {pieza}: Object.freeze({{\n' + ''.join(f'    {clase}: capa({json.dumps(en_diferencias(capa), separators=(",", ":"))}),\n'
                                                                 for clase, capa in capas.items()) + '  }),\n'
                      for pieza, capas in salida.items())
     SALIDA.write_text(
         '// Generado por tools/geo/parques_trazado.py: no editar a mano. Los trazados de los parques de #265 y de las\n'
         '// plazas del Monumento a Carabobo de El Paraíso (#266), por plano: cada clase de suelo como lista de polígonos\n'
         '// [contorno, ...huecos], cada anillo plano [x0, y0, x1, y1…] en píxeles del mosaico de 1936. Cifras y método en\n'
-        '// docs/parques-georreferencia.json (clave «generado»).\n'
+        '// docs/parques-georreferencia.json (clave «generado»). En el archivo, cada vértice va como diferencia con el anterior\n'
+        '// (pesa la mitad comprimido); TRAZADOS los trae ya en píxeles.\n'
+        'const absolutos = (anillo) => {\n'
+        '  const s = [...anillo]\n'
+        '  for (let i = 2; i < s.length; i++) s[i] = Math.round((s[i] + s[i - 2]) * 10) / 10\n'
+        '  return s\n'
+        '}\n'
+        'const capa = (poligonos) => Object.freeze(poligonos.map((p) => Object.freeze(p.map(absolutos))))\n'
         f'export const TRAZADOS = Object.freeze({{\n{cuerpo}}})\n')
     # la clave «generado» va al final del dossier, una línea por pieza; el resto del archivo queda como está
     texto = DOSSIER.read_text().rstrip()

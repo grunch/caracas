@@ -85,6 +85,7 @@ export const losCaobos = Object.freeze({
   verificar: [
     'Los caminos se leen por su forma: lo libre entre las líneas rectas del plano que es angosto como un camino (menos de 11 m), unido por los cruces. Algunos tramos de línea rota o tapada por las letras del rótulo pueden faltar o cortarse.',
     'Solo la parte del parque que va de Bellas Artes al cruce del triángulo: al este, el plano dibuja la avenida de doble calzada con su camellón y unos caminos que sus líneas rotas no dejan leer. La avenida que cruza el parque de oeste a este (la de Los Caobos del plano de 1946) no se dibuja: es calle, no camino.',
+    'A los caminos se les quitan las manzanas de 1936 y 1946 (specs/13, R13): un trozo que entraba en el edificio rayado del noroeste y otro junto al de la calle del norte. Una de esas manzanas es la «a» del rótulo «Caobos», leída como manzana por la segmentación del plano: su casa queda en medio del camino, como ya estaba antes de este trazado.',
     'El plano dibuja con la misma doble línea los caminos y las vías: no se distingue cuál es la que FAC dice que en 1937 se llamó avenida Mosquera.',
     'Ni la glorieta, ni el pabellón del sur, ni parterres: el plano no dibuja parterres, y de la glorieta y el pabellón no hay fuente que dé sus medidas o su uso.',
   ],
