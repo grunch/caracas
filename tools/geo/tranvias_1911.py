@@ -15,7 +15,7 @@ La leyenda del plano dice «Tranvías Eléctricos» junto a una línea roja cont
    (interiores de edificios rojos, revisados a ojo) y los espolones de menos de ESPOLON_MAXIMO_M con una punta suelta.
 4. Las ramas se simplifican (Douglas–Peucker, 1,5 px) y se agregan los PUENTES: los huecos donde la línea pasa bajo
    una letra o pegada a un edificio rojo, leídos a mano sobre el plano. Las puntas sueltas a menos de UNION_PX de otra
-   se unen.
+   se unen, sin repetir un tramo que ya existe; las líneas repetidas (también las invertidas) se quitan.
 5. Despeje (specs/13): la línea va por la calle, pero el calce del plano (residuo medio de 6,9 m) y las manzanas de
    1911, heredadas de planos anteriores, no siempre dejan la calle donde la dibuja Razetti. El vértice que cae dentro
    de una manzana, o a menos de HOLGURA_M de su borde, se corre al borde más HOLGURA_M si está a menos de
@@ -124,19 +124,43 @@ def descartar(lineas, zonas=ZONAS_DE_DESCARTE, espolon_px=ESPOLON_MAXIMO_M / MET
     return [l for l in lineas if not (largo_px(l) < espolon_px and sorted((grado(l[0]), grado(l[-1]))) [0] == 1 and max(grado(l[0]), grado(l[-1])) >= 3)]
 
 
+def _punto(p):
+    return tuple(float(c) for c in p)
+
+
+def _tramo(p, q):
+    """La clave de un tramo sin sentido: el mismo par de puntos en cualquier orden."""
+    return frozenset((_punto(p), _punto(q)))
+
+
 def unir_puntas(lineas, maximo=UNION_PX):
-    """Une cada punta con la punta más cercana de otra línea si están a menos de `maximo` px (y a más de cero)."""
+    """Une cada punta con la punta más cercana de otra línea si están a menos de `maximo` px (y a más de cero).
+    No repite un puente: si esas dos puntas ya son los extremos de una línea, o ya se unieron desde otra rama que
+    llega al mismo punto, no se agrega otro."""
     puntas = [(i, l[k]) for i, l in enumerate(lineas) for k in (0, -1)]
-    hechos, extra = set(), []
-    for a, (i, p) in enumerate(puntas):
-        cand = [(math.dist(p, q), b, q) for b, (j, q) in enumerate(puntas) if j != i and 0 < math.dist(p, q) < maximo]
+    hechos = {_tramo(l[0], l[-1]) for l in lineas}
+    extra = []
+    for i, p in puntas:
+        cand = [(math.dist(p, q), q) for j, q in puntas if j != i and 0 < math.dist(p, q) < maximo]
         if not cand:
             continue
-        _, b, q = min(cand)
-        if frozenset((a, b)) not in hechos:
-            hechos.add(frozenset((a, b)))
+        _, q = min(cand)
+        if _tramo(p, q) not in hechos:
+            hechos.add(_tramo(p, q))
             extra.append([tuple(p), tuple(q)])
     return lineas + extra
+
+
+def sin_duplicados(lineas):
+    """Las líneas sin repetir: una línea y la misma recorrida al revés cuentan como una. Conserva la primera."""
+    vistas, salida = set(), []
+    for linea in lineas:
+        ida = tuple(_punto(p) for p in linea)
+        clave = min(ida, ida[::-1])
+        if clave not in vistas:
+            vistas.add(clave)
+            salida.append(linea)
+    return salida
 
 
 def densificar(linea, paso=PASO_PX):
@@ -250,9 +274,10 @@ def main():
     from shapely.ops import unary_union
     ramas = leer_plano()
     limpias = descartar(ramas)
-    unidas = unir_puntas(limpias + [[tuple(p) for p in puente] for puente in PUENTES])
+    unidas = sin_duplicados(unir_puntas(limpias + [[tuple(p) for p in puente] for puente in PUENTES]))
     manzanas = manzanas_1911()
     lineas, cortes, corridos = despejar(unidas, manzanas)
+    lineas = sin_duplicados(lineas)  # dos tramos distintos pueden quedar iguales al correrlos y redondearlos
     union = unary_union(manzanas)
     eje = unary_union([LineString(l) for l in lineas])
     medio = HOLGURA_M - 0.5
