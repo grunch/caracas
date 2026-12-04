@@ -73,16 +73,16 @@
     },
     "la-guaira-1911": {
       "vias": 2,
-      "largoM": 636,
-      "lechoM2": 1584,
+      "largoM": 637,
+      "lechoM2": 1588,
       "pisa": {
         "1911": {
-          "m2": 103,
+          "m2": 71,
           "manzanas": [
             {
               "manzana": "M4-0215-A0",
-              "m2": 103,
-              "deLaManzana": 0.098
+              "m2": 71,
+              "deLaManzana": 0.067
             }
           ]
         }
@@ -317,21 +317,21 @@
     },
     "palo-grande-1911": {
       "vias": 1,
-      "largoM": 536,
-      "lechoM2": 1339,
+      "largoM": 535,
+      "lechoM2": 1336,
       "pisa": {
         "1911": {
-          "m2": 223,
+          "m2": 196,
           "manzanas": [
-            {
-              "manzana": "M4-0426-A0",
-              "m2": 79,
-              "deLaManzana": 0.165
-            },
             {
               "manzana": "M4-0420-A0",
               "m2": 62,
               "deLaManzana": 0.036
+            },
+            {
+              "manzana": "M4-0422-A0",
+              "m2": 49,
+              "deLaManzana": 0.149
             },
             {
               "manzana": "U1843-0309-A0",
@@ -339,14 +339,14 @@
               "deLaManzana": 0.007
             },
             {
-              "manzana": "M4-0422-A0",
-              "m2": 34,
-              "deLaManzana": 0.102
+              "manzana": "M4-0426-A0",
+              "m2": 37,
+              "deLaManzana": 0.077
             }
           ]
         }
       },
-      "aLaDe1936M": 31.4
+      "aLaDe1936M": 35.5
     },
     "palo-grande-1936": {
       "vias": 8,

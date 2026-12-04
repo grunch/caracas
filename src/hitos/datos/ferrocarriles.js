@@ -118,6 +118,7 @@ export const patioPaloGrande = Object.freeze({
     LECTURA,
     ANCHO,
     'El plano de 1911 dibuja una sola vía y el de 1936 un patio con su haz de vías: entre los dos no hay plano calzado que diga cuándo se amplió. La vía de 1911 cae, en su calce, entre la que sube al norte y el haz de 1936.',
+    'En 1911 la vía pasa por casas genéricas al norte del patio: son manzanas que la lectura del plano de 1911 sacó de las letras de «G.F.V.» y «PALO GRANDE» (docs/ferrocarriles-georreferencia.json, «medicion»). Arreglarlo es del generador de manzanas.',
     'La placa giratoria que dibuja el plano de 1936 no se levanta, ni la estación: no hay planta ni alzado publicados. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril, no se pudo documentar.',
   ],
 })
