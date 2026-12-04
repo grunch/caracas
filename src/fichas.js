@@ -150,3 +150,22 @@ export function validarFichas(fichas, filas, hitos = []) {
   }
   return problemas
 }
+
+/** Las fichas de un módulo de textos: une sus exportaciones `FICHAS…` (las marcas u otras constantes no cuentan). */
+export const fichasDelModulo = (modulo) => Object.freeze(Object.assign({},
+  ...Object.entries(modulo).filter(([nombre]) => nombre.startsWith('FICHAS')).map(([, fichas]) => fichas)))
+
+/**
+ * Une las fichas de varias partes (src/fichas-partes.js) en un objeto nuevo y congelado. Una ficha en dos partes
+ * es un error: con los bloques pedidos en paralelo, cuál llega último no lo decide nadie.
+ */
+export function unirFichas(partes) {
+  const todas = {}
+  for (const parte of partes) {
+    for (const [id, ficha] of Object.entries(parte)) {
+      if (Object.hasOwn(todas, id)) throw new Error(`fichas: «${id}» está en dos partes`)
+      todas[id] = ficha
+    }
+  }
+  return Object.freeze(todas)
+}

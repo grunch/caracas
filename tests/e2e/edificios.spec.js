@@ -11,7 +11,8 @@ test('la lista tiene los edificios modelados; al leer uno, la vitrina va a su a�
   await page.goto('/edificios.html')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Caracas, edificio por edificio')
   await expect(page.getByRole('link', { name: 'Abrir el visor entero' })).toHaveAttribute('href', './')
-  const secciones = await page.evaluate(() => window.lab.secciones)
+  // la lista se arma cuando llegan los bloques de las fichas (src/fichas-partes.js), después del evento load
+  const secciones = await (await page.waitForFunction(() => window.lab?.secciones)).jsonValue()
   expect(secciones.length).toBeGreaterThanOrEqual(8)
   await expect(page.locator('#edificios li')).toHaveCount(secciones.length)
   // la página (sin el visor, que tiene su propio E2E de accesibilidad) no tiene violaciones de WCAG 2.2 AA
@@ -20,7 +21,7 @@ test('la lista tiene los edificios modelados; al leer uno, la vitrina va a su a�
 
   // el visor embebido, en modo vitrina: sin botones ni buscador
   const visor = page.frameLocator('#vitrina')
-  await page.waitForFunction(() => window.lab.visorListo === true, null, { timeout: 120000 })
+  await page.waitForFunction(() => window.lab?.visorListo === true, null, { timeout: 120000 })
   await expect(visor.locator('body')).toHaveClass(/vitrina/)
   await expect(visor.locator('#botones')).toBeHidden()
 
@@ -53,7 +54,8 @@ test('la lista tiene los edificios modelados; al leer uno, la vitrina va a su a�
 test('al bajar por la lista en una ventana apaisada, el edificio activo va cambiando', async ({ page }) => {
   await page.route(/\?vitrina/, (ruta) => ruta.fulfill({ body: '<!doctype html><title>vitrina</title>', contentType: 'text/html' }))
   await page.goto('/edificios.html')
-  const secciones = await page.evaluate(() => window.lab.secciones)
+  // la lista se arma cuando llegan los bloques de las fichas (src/fichas-partes.js), después del evento load
+  const secciones = await (await page.waitForFunction(() => window.lab?.secciones)).jsonValue()
   for (const s of secciones.slice(1, 5)) {
     // el edificio, en el medio de la ventana (como al leerlo)
     await page.evaluate((id) => document.querySelector(`#edificios li[data-id="${id}"]`).scrollIntoView({ block: 'center' }), s.id)
@@ -71,8 +73,9 @@ test('la época pedida antes de que cargue la línea de tiempo se aplica cuando 
   await page.route('**/datos/crece.json', async (ruta) => { await suelta; await ruta.fulfill({ json: { celda_m: 8, epocas } }) })
   await page.route(/\/plano\/(crece\.png|epocas\.json)$/, (ruta) => ruta.abort())
   await page.goto('/edificios.html')
-  const secciones = await page.evaluate(() => window.lab.secciones)
-  await page.waitForFunction(() => window.lab.visorListo === true, null, { timeout: 120000 })
+  // la lista se arma cuando llegan los bloques de las fichas (src/fichas-partes.js), después del evento load
+  const secciones = await (await page.waitForFunction(() => window.lab?.secciones)).jsonValue()
+  await page.waitForFunction(() => window.lab?.visorListo === true, null, { timeout: 120000 })
   // un edificio de una época que no es la del arranque (1772)
   const otro = secciones.find((s) => s.epoca !== 1)
   await page.evaluate((id) => document.querySelector(`#edificios li[data-id="${id}"]`).scrollIntoView({ block: 'center' }), otro.id)
@@ -98,4 +101,15 @@ test('si el visor avisa «lista» antes de que la página escuche, la página ig
   }, { timeout: 120000 }).toBe(true)
   soltar()
   await page.waitForFunction(() => window.lab?.visorListo === true, null, { timeout: 20000 })
+})
+
+// la lista se arma con las partes de las fichas que llegan: si una no llega, la vitrina sigue en pie y lo dice
+test('si un bloque de las fichas no llega, la lista se arma igual y avisa que faltan textos', async ({ page }) => {
+  await page.route(/\?vitrina/, (ruta) => ruta.fulfill({ body: '<!doctype html><title>vitrina</title>', contentType: 'text/html' }))
+  await page.route(/\/valle-fichas(-[\w-]+)?\.js(\?.*)?$/, (ruta) => ruta.abort())
+  await page.goto('/edificios.html')
+  const secciones = await (await page.waitForFunction(() => window.lab?.secciones)).jsonValue()
+  expect(secciones.length).toBeGreaterThan(5)
+  await expect(page.locator('#edificios li')).toHaveCount(secciones.length)
+  await expect(page.locator('p.faltan')).toHaveText('No llegaron algunos textos de los edificios: recarga la página para leerlos completos.')
 })
