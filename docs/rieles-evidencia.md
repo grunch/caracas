@@ -3,8 +3,8 @@
 Avance de [#273](https://github.com/grunch/caracas/issues/273) (ferrocarriles: estaciones, patios y trazados) y de
 [#274](https://github.com/grunch/caracas/issues/274) (tranvías). Nació como documentación (#312), sin geometría; las vías
 de los tres patios se agregaron después como suelo (T82.FC), y las líneas de tranvía del plano de 1911 también (T82.TR,
-#274; las dos, abajo en «Qué hay implementado»). Las estaciones, los tranvías de las otras épocas y los trazados de
-ferrocarril fuera de los patios siguen sin geometría.
+#274; las dos, abajo en «Qué hay implementado»), y después las vías de 1936 fuera de los patios. Las estaciones, los
+tranvías de las otras épocas y los trazados de ferrocarril fuera de los patios en 1889 y 1911 siguen sin geometría.
 
 Los datos viven en [`evidencias/rieles.json`](evidencias/rieles.json), con la ficha de evidencias del registro vial
 ([`red-vial-temporal.md`](red-vial-temporal.md)): una fuente por afirmación, fecha del documento aparte de la del
@@ -64,12 +64,21 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
 - Tres marcas con ficha: `cano-amarillo` (desde 1889), `palo-grande` (desde 1911) y `fc-central` (desde 1889), sin
   `muere`. Las tres caen dentro de la zona leída en este catálogo y sus épocas coinciden con él.
 - Galpones genéricos junto a los patios de Caño Amarillo y Palo Grande (`tools/geo/estilos.py`); el patio del
-  Ferrocarril Central no tiene zona.
+  Ferrocarril Central no tiene zona. Un galpón nace antes de 1936 solo si su centro cae en un galpón que dibuja el plano
+  de esa época (`GALPONES_DIBUJADOS`: el rosado de Mestre en 1889, el rojo de Razetti en 1911); antes, la regla hacía
+  nacer en 1889 o 1911 todos los de la zona, también los que caían sobre suelo, vías y letras. Evidencia y cifras en
+  [`ferrocarriles-georreferencia.json`](ferrocarriles-georreferencia.json), «galpones».
 - Las vías de los tres patios, por plano (T82.FC, parte de #273): tres hitos de suelo sin planta
   (`src/hitos/datos/ferrocarriles.js`) con el lecho de cada vía leída a ojo en el plano calzado de su época
   (`src/hitos/datos/ferrocarriles-vias.js`): Caño Amarillo en 1889, 1911 y 1936; el Central en 1889 y 1936 (el plano de
   1911 no dibuja su vía); Palo Grande en 1911 y 1936. La etapa de 1936 sigue en 1946. Cifras y lo que pisan de las
   manzanas de cada época: [`ferrocarriles-georreferencia.json`](ferrocarriles-georreferencia.json).
+- Las vías de 1936 fuera de los patios (parte de #273): un hito de suelo sin planta
+  (`src/hitos/datos/ferrocarriles-lineas.js`) con el mismo lecho, desde 1936 y en 1946. La de La Guaira, del norte del
+  patio de Caño Amarillo por Catia hasta el pie de la montaña; la del Gran Ferrocarril, desde donde el plano la empieza
+  a dibujar al pie de El Calvario (el túnel no se dibuja) por Potrerito y la calle Sucre hasta Palo Grande; la del
+  Central, del este de su patio por Sabana Grande hasta el borde del dibujo. Seguidas por el camino más oscuro del
+  trazo entre guías leídas a mano; método, guías, largos y lo que pisan en el mismo JSON.
 - Las líneas de tranvía de 1911 (T82.TR, parte de #274): un hito de suelo sin planta (`src/hitos/datos/tranvias.js`),
   una franja oscura de 1,5 m sobre los ejes leídos del plano de Razetti (`src/hitos/datos/tranvias-vias.js`, que
   escribe `tools/geo/tranvias_1911.py`; método y cortes en [`tranvias-georreferencia.json`](tranvias-georreferencia.json)),
@@ -87,8 +96,9 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
 3. ~~Rieles de tranvía de 1936 desde las líneas de puntos del plano base~~: no son tranvías (hallazgo 5). Los
    tranvías de 1911 ya están (#274); los de 1889 piden recorrer la línea negra de trazo y punto de Mestre.
 4. Vías de 1889, 1911 y 1936: digitalizar los trazos ajedrezados y de trazos de cada plano como una capa propia.
-   **Hecho para los patios** (T82.FC): faltan la vía de Catia, el túnel de El Calvario con la vía entre Caño Amarillo y
-   Palo Grande, y la del Central hacia Sabana Grande.
+   **Hecho para los patios** (T82.FC) **y, en 1936, fuera de ellos**: Catia hasta el pie de la montaña, El Calvario
+   (sin el túnel) hasta Palo Grande y Sabana Grande. Faltan la subida de Catia, el Gran Ferrocarril hacia Antímano y
+   los trazados fuera de los patios en 1889 y 1911.
 
 Las correcciones 1, 2 y 4 siguen pendientes: tocan el pipeline o el visor y piden capturas, medición y, la primera,
 regenerar datos.
@@ -104,11 +114,11 @@ dice en qué calles había postes ni da el ancho de la vía, y la franja de 1911
 | Criterio | #273 | #274 |
 |---|---|---|
 | Ficha de evidencias por etapa | Hecha para las tres líneas en 1889, 1911, 1936 y 1946; El Valle, solo fuentes escritas | Hecha: animal en 1889, eléctrico en 1911, 1936 y 1946 |
-| Huella georreferenciada | Las vías de los tres patios, por plano; las estaciones y los trazados fuera de los patios, no | Las líneas de 1911, leídas del plano; 1889, 1936 y 1946, no |
+| Huella georreferenciada | Las vías de los tres patios, por plano, y las de fuera de los patios en 1936; las estaciones, el túnel y los trazados de 1889 y 1911 fuera de los patios, no | Las líneas de 1911, leídas del plano; 1889, 1936 y 1946, no |
 | Variantes por época | Presencia y nombre por plano, en el catálogo; el visor dibuja las vías de cada plano y las fichas las cuentan por época | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1911 |
 | Referencias visuales | Ninguna imagen con licencia: las de Morrison son «all rights reserved» | Igual; la de `fuentes/imagenes` sigue «a verificar» |
 | Pruebas y capturas | Tests del catálogo y de los patios (`tests/unit/ferrocarriles.test.js`); capturas en `capturas/ferrocarriles-273` | Tests del catálogo y de las líneas (`tests/unit/tranvias.test.js`); capturas en `capturas/tranvias-274` |
-| Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos | Suelo sin planta: no retira manzanas; lo que pisa de las de 1911, medido. 10.648 triángulos |
+| Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos los patios y 6.300 las líneas de 1936 | Suelo sin planta: no retira manzanas; lo que pisa de las de 1911, medido. 10.648 triángulos |
 | Dudas abiertas | Escritas por línea, abajo | Escritas por sistema, abajo |
 
 ## Referencias visuales
@@ -225,7 +235,7 @@ Su primer tramo abre en 1890, lo que hace improbable que hubiera algo en 1889; p
 
 - Desde cuándo es Palo Grande su estación de Caracas.
 - Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución.
-- El túnel de El Calvario y la vía entre Caño Amarillo y Palo Grande: no se digitalizó.
+- El túnel de El Calvario: el plano de 1936 no dibuja vía entre el patio de Caño Amarillo y el pie del cerro, y sus bocas no se pudieron documentar. La vía entre el túnel y Palo Grande solo se leyó en el plano de 1936.
 - Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966.
 
 ### Ferrocarril del Sur o de El Valle
