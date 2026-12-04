@@ -154,7 +154,7 @@ manzanas de 1936 y 1946, y ya no cruzan ninguna. La casa de la «a» sigue donde
 
 **Con los trazados (T31)**, sobre `main` en `7864fe7e`: los tres hitos de suelo (Carabobo, Los Caobos y las plazas
 de La India de #266) suman 6.144 triángulos (707.751 antes de 1946 y 1.188.204 en total) y el build pasa de
-411,6/261,4 a 418,8/268,4 kB; los topes suben (`tools/rendimiento/presupuesto.json`, `tests/unit/hitos.test.js`).
+411,6/261,4 a 418,9/268,6 kB; los topes suben (`tools/rendimiento/presupuesto.json`, `tests/unit/hitos.test.js`).
 Lo que sigue es la medición de la primera versión (#401).
 
 El hito va en la malla única de los hitos: **ninguna llamada de dibujo más**. Suma **1.852 triángulos**: la
