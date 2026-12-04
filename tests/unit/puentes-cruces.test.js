@@ -114,6 +114,22 @@ describe('las fichas de los cruces del Guaire', () => {
     expect(texto('puente-ayacucho', 5)).toMatch(/1924/)
   })
 
+  it('la ficha de 1911 trae los nombres oficiales de 1910 de la Memoria del MOP, sin cambiar el rótulo del plano', () => {
+    // Arrange
+    const MEMORIA_1911 = 'https://bibliotecadigital.bnv.gob.ve/wp-content/uploads/Memoria-del-MOP-1911.pdf'
+    const texto = (id) => FICHAS_PUENTES_CRUCES[id].textos.find(([desde]) => desde === 4)[1]
+
+    // Assert: el Restaurador, rebautizado por decreto; el Dolores, también «Esequibo»
+    expect(texto('puente-restaurador')).toMatch(/decreto del 5 de abril de 1910[^.]*«Puente 19 de Abril»/)
+    expect(texto('puente-restaurador')).toMatch(/el plano de 1911 todavía lo rotula «Restaurador»/)
+    expect(texto('puente-dolores')).toMatch(/«Esequibo»/)
+    for (const id of ['puente-restaurador', 'puente-dolores']) {
+      expect(FICHAS_PUENTES_CRUCES[id].dudas, id).toContain(MEMORIA_1911)
+      expect(fila(id).fuente, id).toContain(MEMORIA_1911)
+      expect(nombreEn(marca(id), 4).nombre, id).toBe(id === 'puente-dolores' ? 'Puente Dolores' : 'Puente Restaurador')
+    }
+  })
+
   it('cada ficha cita su fuente con enlace en lo que queda por verificar', () => {
     for (const id of CRUCES) expect(FICHAS_PUENTES_CRUCES[id].dudas, id).toMatch(/https:\/\/\S+/)
   })
