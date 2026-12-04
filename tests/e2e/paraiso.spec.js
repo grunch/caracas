@@ -82,6 +82,6 @@ test('la marca sale del hito y las fichas dicen qué pista dibuja cada plano y q
   await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('690 × 185 m')
 
   await page.evaluate(() => window.lab.fichas.abrir('el-paraiso'))
-  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('dos plazas gemelas')
-  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('no pone ninguna estatua')
+  // La India tiene su marca y su ficha (#266, tests/e2e/parques.spec.js); Washington, ningún plano lo dibuja
+  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('ningún plano del catálogo la dibuja')
 })
