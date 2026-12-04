@@ -49,6 +49,7 @@ import { sanJoseDelAvila } from './san-jose-del-avila.js'
 import { plazasCentro } from './plazas-centro.js'
 import { EDUCACION } from './educacion.js'
 import { casas } from './casas.js'
+import { plazasEstatuas } from './plazas-estatuas.js'
 import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
@@ -94,6 +95,7 @@ export const HITOS = Object.freeze([
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio
   ...plazasCentro, // #389–#391: las plazas de Capuchinos (1843), Washington (1889) y Falcón (1889) como suelo propio
+  ...plazasEstatuas, // #392–#394: las plazas Aclamación (1889), Guzmán Blanco (1889–1911), Macuro y España (1911) como suelo propio
   ...ocio1889, // #365, #366: la huella del Hipódromo y del Circo de Puente Nuevo, solo en 1889
   ...calvarioPaseo, // #436: el paseo de El Calvario del plano de 1889 (caminos, jardines y escalinata), solo suelo
 ])

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   percentil, mediana, resumirPedidos, resumirTareas, valoresDelPresupuesto, compararConPresupuesto, informeDelPresupuesto,
-  tamanosDelBuild, compararBuild,
+  tamanosDelBuild, compararBuild, informeDeFichas,
 } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 describe('percentil y mediana', () => {
@@ -97,24 +97,39 @@ describe('el presupuesto del build', () => {
     { ruta: 'assets/main-A1.js', gzip: 170 * 1024 }, { ruta: 'assets/comun-B1.js', gzip: 130 * 1024 },
     { ruta: 'assets/ciudad-trabajador-C1.js', gzip: 40 * 1024 }, { ruta: 'assets/hitos-trabajador-D1.js', gzip: 95 * 1024 },
     { ruta: 'assets/esquinas-E1.js', gzip: 8 * 1024 }, { ruta: 'sw.js', gzip: 1280 },
-    // el texto histórico de las fichas: su propio bloque y el trozo puente que lo reexporta (#419, #445)
-    { ruta: 'assets/fichas-datos-F1.js', gzip: 45 * 1024 }, { ruta: 'assets/fichas-datos-G1.js', gzip: 100 },
+    // el texto histórico de las fichas: un bloque por cada src/*-fichas.js, que el panel pide en reposo
+    { ruta: 'assets/centro-fichas-F1a_b2-x.js', gzip: 15 * 1024 }, { ruta: 'assets/plazas-fichas-G1.js', gzip: 3 * 1024 },
+    { ruta: 'assets/sur-fichas-H1.js', gzip: 14 * 1024 + 102 },
   ]
   it('suma lo que index.html carga o precarga, los workers y el service worker; lo que se pide después no cuenta al abrir', () => {
-    expect(tamanosDelBuild(archivos, html)).toEqual({ jsAlAbrirKB: 300, trabajadoresKB: 135, servicioKB: 1.3, fichasKB: 45.1 })
+    expect(tamanosDelBuild(archivos, html)).toEqual({
+      jsAlAbrirKB: 300, trabajadoresKB: 135, servicioKB: 1.3, fichasParteKB: 15, fichasKB: 32.1, fichasBloques: 3,
+    })
   })
-  it('el bloque de las fichas tiene su propia cuenta, y si vuelve al grafo de entrada cuenta en las dos', () => {
-    // Arrange: un index.html que carga el bloque de fichas, como si alguien devolviera el import estático
-    const conFichas = `${html}<link rel="modulepreload" crossorigin href="./assets/fichas-datos-F1.js">`
+  it('las fichas se miden por bloque (el mayor) y en total, y un bloque que vuelve al grafo de entrada cuenta en los dos', () => {
+    // Arrange: un index.html que carga un bloque de fichas, como si alguien devolviera el import estático
+    const conFichas = `${html}<link rel="modulepreload" crossorigin href="./assets/centro-fichas-F1a_b2-x.js">`
 
     // Act
     const suelto = tamanosDelBuild(archivos, html)
     const enElGrafo = tamanosDelBuild(archivos, conFichas)
 
     // Assert: fuera del grafo no cuenta al abrir pero sí en su bloque; dentro, cuenta en los dos, así que
-    // mover el bloque de sitio no esconde sus bytes de ningún tope
-    expect([suelto.jsAlAbrirKB, suelto.fichasKB]).toEqual([300, 45.1])
-    expect([enElGrafo.jsAlAbrirKB, enElGrafo.fichasKB]).toEqual([345, 45.1])
+    // mover un bloque de sitio no esconde sus bytes de ningún tope
+    expect([suelto.jsAlAbrirKB, suelto.fichasParteKB]).toEqual([300, 15])
+    expect([enElGrafo.jsAlAbrirKB, enElGrafo.fichasParteKB]).toEqual([315, 15])
+  })
+  it('lo que no es un bloque de fichas no cuenta como tal, aunque se llame parecido', () => {
+    const otros = [{ ruta: 'assets/ficha-panel-Z1.js', gzip: 9000 }, { ruta: 'assets/fichas-Z2.js', gzip: 9000 }, { ruta: 'assets/fichas-datos-Z3.js', gzip: 9000 }]
+    expect(tamanosDelBuild(otros, '')).toMatchObject({ fichasParteKB: 0, fichasKB: 0, fichasBloques: 0 })
+  })
+  it('cuenta todo nombre que acepta el glob de src/fichas-partes.js, con guion bajo o mayúsculas', () => {
+    const raros = [{ ruta: 'assets/centro_extra-fichas-Q1.js', gzip: 21 * 1024 }, { ruta: 'assets/Sur-fichas-Q2.js', gzip: 1024 }]
+    expect(tamanosDelBuild(raros, '')).toMatchObject({ fichasParteKB: 21, fichasKB: 22, fichasBloques: 2 })
+  })
+  it('el informe de las fichas dice cuántos bloques son y cuánto suman, sin tope único', () => {
+    expect(informeDeFichas({ fichasParteKB: 15, fichasKB: 32.1, fichasBloques: 3 }, { fichasParteKB: 20 }))
+      .toBe('fichas: 3 bloques, 32.1 kB en total (sin tope único; el mayor, 15 kB, contra fichasParteKB 20)')
   })
   it('compara con los topes; un tope sin medida no pasa', () => {
     expect(compararBuild({ jsAlAbrirKB: 300, trabajadoresKB: 160 }, { jsAlAbrirKB: 330, trabajadoresKB: 150, servicioKB: 3 })).toEqual([
@@ -125,6 +140,8 @@ describe('el presupuesto del build', () => {
   })
   it('los topes del repo son de claves que el build mide', () => {
     const real = JSON.parse(readFileSync('tools/rendimiento/presupuesto.json', 'utf8'))
-    expect(Object.keys(real.build.topes).sort()).toEqual(Object.keys(tamanosDelBuild([], '')).sort())
+    // el total de las fichas y cuántos bloques son se informan sin tope: el tope es por bloque (fichasParteKB)
+    const informativas = ['fichasKB', 'fichasBloques']
+    expect(Object.keys(real.build.topes).sort()).toEqual(Object.keys(tamanosDelBuild([], '')).filter((k) => !informativas.includes(k)).sort())
   })
 })

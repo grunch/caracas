@@ -139,8 +139,9 @@ test('en modo liviano no activa las teselas finas de 3072 px al acercarse', asyn
 })
 
 // Los campos de suelo (megabytes de imagen) y las plantas de los hitos no se piden hasta que hacen falta. Los
-// textos de las fichas no están en esta lista a propósito: salen del paquete de entrada, pero se piden enseguida
-// en su propio bloque, porque una ficha que se abre sin su texto es peor que 31 kB en paralelo (ver src/ficha-panel.js).
+// textos de las fichas no están en esta lista a propósito: salen del paquete de entrada, pero sus bloques se piden
+// en cuanto el navegador queda libre, porque una ficha que se abre sin su texto es peor que bajarlos en paralelo
+// (ver src/ficha-panel.js y src/fichas-partes.js).
 test('al abrir en 1772 y en tinta no pide las manzanas modernas, el verde colonial ni las plantas de los hitos', async ({ page }) => {
   const pedidos = []
   page.on('request', (r) => pedidos.push(r.url()))
