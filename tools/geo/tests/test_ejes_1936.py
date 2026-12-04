@@ -244,3 +244,20 @@ def test_la_reserva_no_cuenta_los_edificios_publicos():
     solo_casas = ej.casas_en_reserva(eje, ej.borrable_de(np.where(clases == 4, 3, clases)), METRO)
     assert 0 < con_publico < solo_casas
     assert con_publico == pytest.approx(solo_casas / 2, rel=0.1)
+
+
+def test_una_punta_sobre_el_medio_de_otro_tramo_es_un_cruce_sin_nudo():
+    # (hallazgo de Codex en #536) la punta corrida que cae en el interior de otro tramo deja una T sin anudar
+    tramos = [
+        {'linea': [[0, 8], [100, 8]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 4], [100, 100]], 'en1936': True, 'nueva': False},
+    ]
+    assert ej.cruces_sin_nudo(tramos) == [(0, 1)]
+
+
+def test_dos_tramos_que_comparten_la_punta_no_son_un_cruce():
+    tramos = [
+        {'linea': [[0, 0], [100, 0]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 0], [100, 100]], 'en1936': True, 'nueva': False},
+    ]
+    assert ej.cruces_sin_nudo(tramos) == []
