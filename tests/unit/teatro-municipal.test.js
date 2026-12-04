@@ -35,9 +35,9 @@ import {normalizarMarcas} from '../../src/marcas.js'
 import {HITOS} from '../../src/hitos.js'
 import {seccionesDeEdificios} from '../../src/vitrina.js'
 import {FICHAS} from '../../src/fichas-datos.js'
-it('la marca conserva San Pablo, pero el catálogo abre el teatro en 1889',()=>{
+it('la marca del teatro nace en 1889 (la iglesia de San Pablo es otra, #246) y el catálogo abre el teatro en 1889',()=>{
   const marcas=normalizarMarcas(MARCAS,{hitos:HITOS,coords:{aMundo:(x,y)=>({x,z:y})}})
-  expect(marcas.find(m=>m.id==='teatro-municipal').nace).toBe(1)
+  expect(marcas.find(m=>m.id==='teatro-municipal').nace).toBe(3)
   const teatro=seccionesDeEdificios(marcas,FICHAS).find(m=>m.id==='teatro-municipal')
   expect(teatro?.epoca).toBe(3)
   expect(teatro?.texto).toContain('1881')
