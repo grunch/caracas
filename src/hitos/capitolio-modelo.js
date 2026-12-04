@@ -1254,27 +1254,51 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
     extruir(sTE, largo - 0.8, 'techoRojo', 33.2, hLat + 0.15, zCentro - (largo - 0.8) / 2, cubiertas);
   }
 
-  // Arco Ceremonial de Entrada Oriental (entre los dos bloques del Ala Este, z = -6.5..+6.0)
-  const arcoEste = grupo(33.5, -0.25, 0, 'Arco Ceremonial Oriental');
-  // Dos pilares monumentales + arco de paso central + parapeto curvo ascendente (foto aérea!)
-  for (const sgn of [-1, 1]) {
-    caja(0, 4.6, sgn * 5.4, 4.6, 9.2, 2.4, 'cal', arcoEste);
-    caja(0, 9.4, sgn * 5.4, 5.0, 0.55, 2.8, 'cal', arcoEste);
+  // Portadas gemelas de 1881: vano de medio punto, jambas almohadilladas
+  // y frontón triangular. Foto del arco oeste (JuanJavierTG, 2013) y aérea NE.
+  function arcoCeremonial(x, profundidad, nombre) {
+    const g = grupo(x, -0.25, 0, nombre);
+    const forma = new THREE.Shape();
+    forma.moveTo(-6.6, 0);
+    forma.lineTo(-6.6, 10.4);
+    forma.lineTo(0, 13.0);
+    forma.lineTo(6.6, 10.4);
+    forma.lineTo(6.6, 0);
+    forma.lineTo(4.1, 0);
+    forma.lineTo(4.1, 5.2);
+    forma.absarc(0, 5.2, 4.1, 0, Math.PI, false);
+    forma.lineTo(-4.1, 0);
+    forma.closePath();
+    const cuerpo = extruir(forma, profundidad, 'cal', -profundidad / 2, 0, 0, g);
+    cuerpo.rotation.y = Math.PI / 2;
+    // Relieves en ambas caras; el hueco queda libre también hacia el patio.
+    for (const cara of [-1, 1]) {
+      const frente = grupo(cara * (profundidad / 2 + 0.06), 0, cara * Math.PI / 2, '', g);
+      for (const lado of [-1, 1]) {
+        caja(lado * 5.35, 0.3, 0, 2.5, 0.6, 0.5, 'zocalo', frente);
+        const pasoJunta = ciudad ? 1.16 : 0.58;
+        for (let y = 0.59 + pasoJunta / 2; y < 5.0; y += pasoJunta) {
+          caja(lado * 5.35, y, 0, 2.42, pasoJunta - 0.06, 0.24, 'cal', frente);
+        }
+        caja(lado * 5.35, 5.2, 0, 2.65, 0.32, 0.48, 'cal', frente);
+        caja(lado * 5.35, 10.35, 0, 2.65, 0.3, 0.48, 'cal', frente);
+      }
+      // Arquivolta y cornisa inclinada del frontón, sin cerrar el vano.
+      const moldura = new THREE.Mesh(
+        new THREE.TorusGeometry(4.24, 0.13, ciudad ? 4 : 6, ciudad ? 16 : 32, Math.PI), mats.cal
+      );
+      moldura.position.set(0, 5.2, 0.18);
+      frente.add(moldura);
+      for (const lado of [-1, 1]) {
+        barra([lado * 6.65, 10.48, 0.2], [0, 13.12, 0.2], 0.18, 'cal', frente);
+        barra([lado * 6.15, 10.48, 0.22], [0, 12.9, 0.22], 0.07, 'cal', frente);
+      }
+    }
+    caja(0, 0.08, 0, profundidad + 5.0, 0.16, 8.1, 'sendero', g);
+    return g;
   }
-  const sArcoE = new THREE.Shape();
-  sArcoE.moveTo(-5.8, 0);
-  sArcoE.lineTo(-5.8, 10.6);
-  sArcoE.quadraticCurveTo(0, 12.6, 5.8, 10.6);
-  sArcoE.lineTo(5.8, 0);
-  sArcoE.lineTo(4.1, 0);
-  sArcoE.lineTo(4.1, 5.2);
-  sArcoE.absarc(0, 5.2, 4.1, 0, Math.PI, false);
-  sArcoE.lineTo(-4.1, 0);
-  sArcoE.closePath();
-  const mArcoE = extruir(sArcoE, 2.6, 'cal', -1.3, 0, 0, arcoEste);
-  mArcoE.rotation.y = Math.PI / 2;
-  // Pavimento de acceso atravesando el arco
-  caja(3.0, 0.08, 0, 18.0, 0.16, 8.6, 'sendero', arcoEste);
+  arcoCeremonial(33.5, 11.6, 'Arco Ceremonial Oriental');
+  arcoCeremonial(-38.0, 13.6, 'Arco Ceremonial Occidental');
 
   // Jardín frontal del costado Este + pequeña fuente octogonal + verja de hierro (foto aérea!)
   for (const [jz, jLargo] of [[-20.5, 24.5], [20.5, 25.0]]) {
@@ -1288,37 +1312,41 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
   malla(new THREE.CylinderGeometry(0.32, 0.45, 1.0, 8), 'cal', 42.2, 0.9, -20.5);
 
   // ============================================================================
-  // 4. ALA OESTE — CUERPO CONTINUO DE DOS PISOS (x = -45..-31, z = -35..+35)
+  // 4. ALA OESTE — DOS CUERPOS SEPARADOS POR EL PASO CEREMONIAL
   // ============================================================================
-  const alaOeste = grupo(-38.0, 0, 0, 'Ala Oeste');
-  const largoOeste = 70.0;
-  caja(0, hLat / 2, 0, 13.6, hLat, largoOeste, 'muro', alaOeste);
-  caja(0, 0.45, 0, 14.0, 0.9, largoOeste + 0.4, 'zocalo', alaOeste);
-  caja(0, 5.2, 0, 14.0, 0.28, largoOeste + 0.4, 'cal', alaOeste);
-  caja(0, hLat - 0.35, 0, 14.3, 0.75, largoOeste + 0.6, 'cal', alaOeste);
-  caja(0, hLat + 0.55, 0, 13.9, 1.05, largoOeste + 0.2, 'cal', alaOeste);
+  for (const [zCentro, largoOeste, nombre] of [
+    [-20.5, 28.0, 'Ala Oeste · Bloque Norte'],
+    [20.5, 29.0, 'Ala Oeste · Bloque Sur'],
+  ]) {
+    const alaOeste = grupo(-38.0, zCentro, 0, nombre);
+    caja(0, hLat / 2, 0, 13.6, hLat, largoOeste, 'muro', alaOeste);
+    caja(0, 0.45, 0, 14.0, 0.9, largoOeste + 0.4, 'zocalo', alaOeste);
+    caja(0, 5.2, 0, 14.0, 0.28, largoOeste + 0.4, 'cal', alaOeste);
+    caja(0, hLat - 0.35, 0, 14.3, 0.75, largoOeste + 0.6, 'cal', alaOeste);
+    caja(0, hLat + 0.55, 0, 13.9, 1.05, largoOeste + 0.2, 'cal', alaOeste);
 
-  const nVenO = 12;
-  for (let i = 0; i < nVenO; i++) {
-    const zv = -30.5 + (i / (nVenO - 1)) * 61.0;
-    const esCentro = Math.abs(zv) < 3.5;
-    vanoArqueado(-6.86, 1.15, zv, esCentro ? 2.4 : 1.7, esCentro ? 4.2 : 3.25, -Math.PI / 2, esCentro, alaOeste);
-    vanoArqueado(-6.86, 5.85, zv, 1.6, 2.95, -Math.PI / 2, false, alaOeste);
-    vanoArqueado(6.86, 1.15, zv, 1.7, 3.25, Math.PI / 2, esCentro, alaOeste);
-    vanoArqueado(6.86, 5.85, zv, 1.6, 2.95, Math.PI / 2, false, alaOeste);
-    caja(-6.9, hLat / 2, zv + 2.75, 0.26, hLat - 0.8, 0.55, 'cal', alaOeste);
+    const nVenO = 6;
+    for (let i = 0; i < nVenO; i++) {
+      const zv = -largoOeste / 2 + 2.6 + (i / (nVenO - 1)) * (largoOeste - 5.2);
+        vanoArqueado(-6.86, 1.15, zv, 1.7, 3.25, -Math.PI / 2, false, alaOeste);
+      vanoArqueado(-6.86, 5.85, zv, 1.6, 2.95, -Math.PI / 2, false, alaOeste);
+      vanoArqueado(6.86, 1.15, zv, 1.7, 3.25, Math.PI / 2, false, alaOeste);
+      vanoArqueado(6.86, 5.85, zv, 1.6, 2.95, Math.PI / 2, false, alaOeste);
+      caja(-6.9, hLat / 2, zv + 2.75, 0.26, hLat - 0.8, 0.55, 'cal', alaOeste);
+    }
+    // Galería interior de dos niveles hacia el patio central (+X)
+    caja(8.4, 0.3, 0, 3.2, 0.6, largoOeste, 'piedra', alaOeste);
+    caja(8.4, 5.15, 0, 3.2, 0.35, largoOeste, 'cal', alaOeste);
+    caja(8.4, hLat - 0.35, 0, 3.4, 0.65, largoOeste, 'cal', alaOeste);
+    for (let i = 0; i <= nVenO; i++) {
+      const zp = -largoOeste / 2 + 0.8 + (i / nVenO) * (largoOeste - 1.6);
+      caja(9.6, 2.7, zp, 0.48, 4.5, 0.48, 'cal', alaOeste);
+      caja(9.6, 7.45, zp, 0.42, 4.3, 0.42, 'cal', alaOeste);
+    }
+    // Cubierta del Ala Oeste (en cubiertas)
+    caja(-38.0, hLat + 0.45, zCentro, 12.6, 0.3, largoOeste - 1.0, 'techoPlano', cubiertas);
+
   }
-  // Galería interior de dos niveles hacia el patio central (+X)
-  caja(8.4, 0.3, 0, 3.2, 0.6, largoOeste, 'piedra', alaOeste);
-  caja(8.4, 5.15, 0, 3.2, 0.35, largoOeste, 'cal', alaOeste);
-  caja(8.4, hLat - 0.35, 0, 3.4, 0.65, largoOeste, 'cal', alaOeste);
-  for (let i = 0; i <= nVenO; i++) {
-    const zp = -33.0 + (i / nVenO) * 66.0;
-    caja(9.6, 2.7, zp, 0.48, 4.5, 0.48, 'cal', alaOeste);
-    caja(9.6, 7.45, zp, 0.42, 4.3, 0.42, 'cal', alaOeste);
-  }
-  // Cubierta del Ala Oeste (en cubiertas)
-  caja(-38.0, hLat + 0.45, 0, 12.6, 0.3, largoOeste - 1.0, 'techoPlano', cubiertas);
 
   // ============================================================================
   // 5. PATIO CENTRAL AJARDINADO, FUENTE DE 1875 Y CHAGUARAMOS
