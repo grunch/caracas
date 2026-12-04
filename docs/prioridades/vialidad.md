@@ -122,24 +122,51 @@ vía abriera**. No son errores confirmados: son los sitios donde hay que mirar e
 | Avenida San Martín | (4120, 9742) | 149 m | 26 m |
 | Avenida San Martín | (7528, 7756) | 68 m | 45 m |
 
-Mirados sobre el plano de 1936 en esta tarea (lectura a ojo de un agente, sin revisión de una
-persona):
+Revisión de los 21, el 04-12-2026: cada punto se miró sobre el mosaico de 1936 con el borde de las manzanas
+que el sitio dibuja en 1936 encima (`plano/suelo-manzanas-modernas.png` del release `datos-*` vigente ese día),
+en recortes de 90 a 180 m con una rejilla de 10 m. Lectura a ojo de un agente, sin revisión de una persona; los
+anchos del plano valen ±3 m. Como referencia, la calle típica que el sitio deja en el centro (x 8200–10400,
+y 6000–7600) mide de mediana 8,8 m en 1936 en ese campo de 2 m por píxel.
 
-- Urdaneta en (10095, 6676): es la **plaza España / plaza López**, que el plano dibuja. Legítimo.
-- Libertador en torno a (13950, 7810): el corredor es el del **ferrocarril**, que el plano dibuja
-  con su vía. No es una avenida; el suelo del sitio debería tratarlo como vía férrea, no como calle.
-- Urdaneta en (10932, 6809), entre Platanal y Candilito: el plano dibuja una calle corriente y
-  la medida da 25 m. **Sin explicar**: revisar las manzanas de esa cuadra.
-- El resto no se miró.
+| Vía de hoy | Centro | Qué dibuja el plano de 1936 | Veredicto |
+|---|---|---|---|
+| Avenida Urdaneta | (10932, 6809) | Calle corriente de unos 10 m | **Más ancha en el sitio**: la manzana sur queda unos 10 m detrás de la fachada del plano |
+| Avenida Urdaneta | (10095, 6676) | La plaza España / plaza López | Legítimo: plaza |
+| Avenida Urdaneta | (7805, 6238) | Calle de unos 10 m con el tranvía | **Más ancha en el sitio**: la manzana norte queda unos 7 m detrás |
+| Avenida Fuerzas Armadas | (10513, 5134) | Calle de unos 10 m | Más ancha en el sitio, unos 6 m del lado sur; con los datos del 04-12 ya no sale en la lista |
+| Avenida Fuerzas Armadas | (10115, 7209) | El cruce con una calle este–oeste (el tramo mide 21 m) | Legítimo: cruce |
+| Avenida Libertador | (17646, 8909) | El Ferrocarril Central con una calle al lado | Legítimo: vía férrea |
+| Avenida Libertador | (13925, 7829), (13971, 7795), (13989, 7814) | El patio del ferrocarril | Legítimo: vía férrea |
+| Avenida Libertador | (16490, 8540) | Campo con el ferrocarril y casas sueltas | Legítimo: sin manzanas |
+| Avenida Libertador | (17538, 8847) | Quintas sueltas | Legítimo: sin manzanas |
+| Avenida Baralt | (7952, 8626), (8015, 8335) | Calle de 10 a 11 m con el tranvía | **Más ancha en el sitio**: las manzanas de los dos lados quedan detrás; el sitio deja unos 20 m |
+| Avenida Baralt | (8619, 5224), (8596, 5205) | Al este, la ladera de San Andrés y Guanábano, con casas sueltas y sin manzana | Legítimo: sin manzana de un lado |
+| Avenida Lecuna | (11740, 8645) | Calle de 11 a 12 m | **Más ancha en el sitio**: la manzana sur queda unos 8 m detrás |
+| Avenida Lecuna | (11267, 8563) | Calle de unos 14 m | **Más ancha en el sitio**, unos 7 m |
+| Avenida Sucre | (6974, 5640), (6840, 5622) | Avenida de 12 a 13 m con el tranvía, al norte del Caroata | **Más ancha en el sitio**, unos 7 m |
+| Avenida San Martín | (4120, 9742) | Empalme en triángulo con una plazoleta | Legítimo: cruce |
+| Avenida San Martín | (7528, 7756) | Cruce oblicuo con la calle de Peñichez a Pilita | Legítimo: cruce |
+
+Con los datos del 04-12 la lista de 1936 cambia un poco: salen tres puntos nuevos, (13782, 7811) y
+(13637, 7708) en el patio del ferrocarril y (5847, 8837) en la Plaza Italia, los tres legítimos.
+Los 20 sospechosos de 1946 son puntos de la lista de 1936. Los nueve «más ancha» se miraron también sobre el
+plano de 1946 (`public/plano/1946/grande.webp`, unos 1,1 m por píxel): el plano sigue dibujando la calle angosta y
+el sitio sigue dejándola más ancha. Los demás de 1946 no se volvieron a mirar; los de 1911, tampoco.
+
+En resumen, **12 de los 21 son legítimos** (plazas, cruces, vía férrea o lado sin manzana) y en **9 el sitio deja
+la calle de 6 a 10 m más ancha que el plano**, siempre sobre la calle que precedió a la avenida. Eso no viene de
+la sección de la avenida moderna: la calle de hoy solo le quita a una manzana una franja de 4 m
+(`ANCHO_DE_CORTE_M` en `tools/geo/vectorizar.py`), y únicamente donde su eje cae sobre calle del plano de 1936.
+Por qué queda más ancha no se averiguó; cinco de los nueve son calles con tranvía en el plano.
 
 Listo para código, en orden:
 
-1. Revisar a ojo los sospechosos que faltan y, donde el plano dibuje una calle angosta, corregir
-   la manzana del generador (no el plano).
-2. Digitalizar en 1936 y 1946 las predecesoras con nombre (Este–Oeste 1, Norte–Sur 6 y 7,
-   Este–Oeste 10, Oeste 4 y Este 4) como tramos del registro, con el ancho que dibuja cada plano.
-3. Partir en la capa Hoy la Baralt (1953 / 1973), la autopista del Este y la Boyacá por etapa,
-   si alguna vez se muestra su cronología: hoy cada una es un solo nombre.
+1. En los nueve tramos «más ancha en el sitio», averiguar por qué la manzana del generador queda detrás de la
+   fachada del plano y corregir la manzana (no el plano). Es el paso 3 de #269 (comparar redes y manzanas).
+2. Digitalizar en 1936 y 1946 las predecesoras con nombre (Este–Oeste 1, Norte–Sur 6 y 7, Este–Oeste 10, Oeste 4
+   y Este 4) como tramos del registro, con el ancho que dibuja cada plano (#269).
+3. Partir en la capa Hoy la Baralt (1953 / 1973), la autopista del Este y la Boyacá por etapa, si alguna vez se
+   muestra su cronología: hoy cada una es un solo nombre.
 4. Leer la carretera vieja de La Guaira en el plano de 1908 del catálogo antes de dibujarla.
 
 ### Referencias visuales
@@ -210,5 +237,6 @@ Orden de ejecución pendiente:
 5. Probar presencia, ausencia y continuidad, transición entre épocas y modo Hoy; publicar datos.
 
 Este documento prepara y corrige el inventario; **no completa** #269 ni los modelos de #272.
-Para #277 y #278 quedan el catálogo, la garantía con tests y la medición de arriba; siguen
-abiertos los sospechosos sin revisar y la digitalización de las calles predecesoras.
+Para #277 y #278 quedan el catálogo, la garantía con tests, la medición de arriba y la revisión de sus 21
+sospechosos de 1936; la corrección de las nueve manzanas y la digitalización de las calles predecesoras pasan a
+#269.
