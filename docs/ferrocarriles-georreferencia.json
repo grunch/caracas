@@ -1,16 +1,18 @@
 {
   "issue": "https://github.com/grunch/caracas/issues/273",
-  "que": "Las vías de los patios de las estaciones del Ferrocarril La Guaira–Caracas (Caño Amarillo), del Ferrocarril Central (Santa Rosa) y del Gran Ferrocarril de Venezuela (Palo Grande), por plano, como suelo (src/hitos/datos/ferrocarriles.js).",
+  "que": "Las vías de los patios de las estaciones del Ferrocarril La Guaira–Caracas (Caño Amarillo), del Ferrocarril Central (Santa Rosa) y del Gran Ferrocarril de Venezuela (Palo Grande), por plano, como suelo (src/hitos/datos/ferrocarriles.js). Y, solo en el plano de 1936, las vías fuera de los patios: la de La Guaira por Catia, la del Gran Ferrocarril de la boca sur del túnel de El Calvario a Palo Grande y la del Central por Sabana Grande (src/hitos/datos/ferrocarriles-lineas.js).",
   "metodo": [
     "Cada vía es la línea media de su signo en el plano calzado de su época (trazo ajedrezado), leída a ojo sobre recortes con rejilla de 25 px (12,5 m) y comprobada dibujándola encima del plano: src/hitos/datos/ferrocarriles-vias.js.",
     "Las de 1889 (Mestre) y 1911 (Razetti) quedan donde las pone el calce de su plano, el mismo que ubica las manzanas de esa época; no se corren al plano de 1936.",
     "El sitio dibuja cada vía como un lecho de 2,5 m (el ancho del signo en el plano de 1936), una losa de 15 cm que sigue el terreno. La etapa de 1936 sigue en 1946.",
-    "La clave «medicion» la escribe tools/geo/ferrocarriles_manzanas.py: por patio y plano, el largo de vía, el área del lecho y lo que pisa de las manzanas (informes de retiro) de cada época en que se dibuja."
+    "La clave «medicion» la escribe tools/geo/ferrocarriles_manzanas.py: por patio y plano, el largo de vía, el área del lecho y lo que pisa de las manzanas (informes de retiro) de cada época en que se dibuja.",
+    "Las vías fuera de los patios (claves catia, calvario y sabana-grande de las lecturas) se siguieron sobre el plano de 1936 como el camino de menor costo por lo negro sin color del dibujo (255 menos el mayor de los tres canales, que deja fuera las curvas de nivel naranja, los árboles y el agua), promediado en 5×5 px, dentro de un corredor de 8 a 30 px alrededor de puntos guía leídos a mano («guiasLineas»); el camino se suavizó con una media de 9 px y se simplificó a 0,8 px, y se comprobó dibujándolo encima del plano. Donde la vía es doble se siguió la del norte."
   ],
   "noSeLeyo": [
     "El plano de 1946 (a 4 m por píxel en el catálogo): se ve que dibuja vías en los tres patios, pero no deja leerlas.",
-    "La vía de Catia hacia La Guaira, el túnel de El Calvario y la vía entre Caño Amarillo y Palo Grande, y la del Central hacia Sabana Grande y Petare: solo los patios.",
-    "El plano de 1911 en la estación del Central: dibuja los edificios y no la vía."
+    "El plano de 1911 en la estación del Central: dibuja los edificios y no la vía.",
+    "Las vías fuera de los patios en 1889 y 1911, y en 1936 la de La Guaira al norte de (2447, 3801), donde sube en curvas por la montaña, y la del Gran Ferrocarril al oeste de Palo Grande, hacia Antímano.",
+    "Las bocas del túnel de El Calvario: el plano de 1936 no dibuja vía entre el sur del patio de Caño Amarillo y (7042, 7410), al pie del cerro."
   ],
   "planos": {
     "1889": {
@@ -514,6 +516,1027 @@
           ]
         }
       }
+    },
+    "catia-1936": {
+      "vias": 1,
+      "largoM": 3026,
+      "lechoM2": 7566,
+      "pisa": {
+        "1936": {
+          "m2": 891,
+          "manzanas": [
+            {
+              "manzana": "M5-2226-A2",
+              "m2": 157,
+              "deLaManzana": 0.081
+            },
+            {
+              "manzana": "M5-1743-A0",
+              "m2": 141,
+              "deLaManzana": 0.051
+            },
+            {
+              "manzana": "M5-1385-A0",
+              "m2": 98,
+              "deLaManzana": 0.121
+            },
+            {
+              "manzana": "M5-2226-A0",
+              "m2": 72,
+              "deLaManzana": 0.02
+            },
+            {
+              "manzana": "M5-2010-A0",
+              "m2": 70,
+              "deLaManzana": 0.483
+            },
+            {
+              "manzana": "V1772-38788-0-0",
+              "m2": 62,
+              "deLaManzana": 0.149
+            },
+            {
+              "manzana": "M5-1819-A0",
+              "m2": 54,
+              "deLaManzana": 0.443
+            },
+            {
+              "manzana": "M5-1540-A0",
+              "m2": 48,
+              "deLaManzana": 0.129
+            },
+            {
+              "manzana": "M5-1799-A0",
+              "m2": 48,
+              "deLaManzana": 0.062
+            },
+            {
+              "manzana": "M5-1703-A0",
+              "m2": 42,
+              "deLaManzana": 0.009
+            },
+            {
+              "manzana": "M5-1928-A0",
+              "m2": 39,
+              "deLaManzana": 0.505
+            },
+            {
+              "manzana": "M5-1641-A0",
+              "m2": 35,
+              "deLaManzana": 0.201
+            },
+            {
+              "manzana": "M5-1936-A0",
+              "m2": 15,
+              "deLaManzana": 0.542
+            },
+            {
+              "manzana": "M5-0750-A0",
+              "m2": 5,
+              "deLaManzana": 0.087
+            },
+            {
+              "manzana": "M5-1926-A0",
+              "m2": 4,
+              "deLaManzana": 0.059
+            },
+            {
+              "manzana": "M5-1947-A0",
+              "m2": 1,
+              "deLaManzana": 0.001
+            }
+          ]
+        },
+        "1946": {
+          "m2": 891,
+          "manzanas": [
+            {
+              "manzana": "M5-2226-A2",
+              "m2": 157,
+              "deLaManzana": 0.081
+            },
+            {
+              "manzana": "M5-1743-A0",
+              "m2": 141,
+              "deLaManzana": 0.051
+            },
+            {
+              "manzana": "M5-1385-A0",
+              "m2": 98,
+              "deLaManzana": 0.121
+            },
+            {
+              "manzana": "M5-2226-A0",
+              "m2": 72,
+              "deLaManzana": 0.02
+            },
+            {
+              "manzana": "M5-2010-A0",
+              "m2": 70,
+              "deLaManzana": 0.483
+            },
+            {
+              "manzana": "V1772-38788-0-0",
+              "m2": 62,
+              "deLaManzana": 0.149
+            },
+            {
+              "manzana": "M5-1819-A0",
+              "m2": 54,
+              "deLaManzana": 0.443
+            },
+            {
+              "manzana": "M5-1540-A0",
+              "m2": 48,
+              "deLaManzana": 0.129
+            },
+            {
+              "manzana": "M5-1799-A0",
+              "m2": 48,
+              "deLaManzana": 0.062
+            },
+            {
+              "manzana": "M5-1703-A0",
+              "m2": 42,
+              "deLaManzana": 0.009
+            },
+            {
+              "manzana": "M5-1928-A0",
+              "m2": 39,
+              "deLaManzana": 0.505
+            },
+            {
+              "manzana": "M5-1641-A0",
+              "m2": 35,
+              "deLaManzana": 0.201
+            },
+            {
+              "manzana": "M5-1936-A0",
+              "m2": 15,
+              "deLaManzana": 0.542
+            },
+            {
+              "manzana": "M5-0750-A0",
+              "m2": 5,
+              "deLaManzana": 0.087
+            },
+            {
+              "manzana": "M5-1926-A0",
+              "m2": 4,
+              "deLaManzana": 0.059
+            },
+            {
+              "manzana": "M5-1947-A0",
+              "m2": 1,
+              "deLaManzana": 0.001
+            }
+          ]
+        }
+      }
+    },
+    "calvario-1936": {
+      "vias": 1,
+      "largoM": 1235,
+      "lechoM2": 3088,
+      "pisa": {
+        "1936": {
+          "m2": 1076,
+          "manzanas": [
+            {
+              "manzana": "U1843-0308-A0-R3",
+              "m2": 351,
+              "deLaManzana": 0.074
+            },
+            {
+              "manzana": "U1843-0306-A0-R1",
+              "m2": 262,
+              "deLaManzana": 0.033
+            },
+            {
+              "manzana": "U1843-0310-A0-R1",
+              "m2": 200,
+              "deLaManzana": 0.067
+            },
+            {
+              "manzana": "U1843-0309-A0",
+              "m2": 59,
+              "deLaManzana": 0.008
+            },
+            {
+              "manzana": "V1772-36010-0-0",
+              "m2": 40,
+              "deLaManzana": 0.007
+            },
+            {
+              "manzana": "U1843-0310-A0",
+              "m2": 40,
+              "deLaManzana": 0.013
+            },
+            {
+              "manzana": "V1772-35951-0-0",
+              "m2": 37,
+              "deLaManzana": 0.015
+            },
+            {
+              "manzana": "M4-0347-A0",
+              "m2": 32,
+              "deLaManzana": 0.008
+            },
+            {
+              "manzana": "U1843-0229-A0",
+              "m2": 30,
+              "deLaManzana": 0.03
+            },
+            {
+              "manzana": "M5-4923-A0",
+              "m2": 20,
+              "deLaManzana": 0.056
+            },
+            {
+              "manzana": "M5-4850-A0",
+              "m2": 3,
+              "deLaManzana": 0.223
+            },
+            {
+              "manzana": "U1843-0316-A1",
+              "m2": 2,
+              "deLaManzana": 0.016
+            }
+          ]
+        },
+        "1946": {
+          "m2": 1076,
+          "manzanas": [
+            {
+              "manzana": "U1843-0308-A0-R3",
+              "m2": 351,
+              "deLaManzana": 0.074
+            },
+            {
+              "manzana": "U1843-0306-A0-R1",
+              "m2": 262,
+              "deLaManzana": 0.033
+            },
+            {
+              "manzana": "U1843-0310-A0-R1",
+              "m2": 200,
+              "deLaManzana": 0.067
+            },
+            {
+              "manzana": "U1843-0309-A0",
+              "m2": 59,
+              "deLaManzana": 0.008
+            },
+            {
+              "manzana": "V1772-36010-0-0",
+              "m2": 40,
+              "deLaManzana": 0.007
+            },
+            {
+              "manzana": "U1843-0310-A0",
+              "m2": 40,
+              "deLaManzana": 0.013
+            },
+            {
+              "manzana": "V1772-35951-0-0",
+              "m2": 37,
+              "deLaManzana": 0.015
+            },
+            {
+              "manzana": "M4-0347-A0",
+              "m2": 32,
+              "deLaManzana": 0.008
+            },
+            {
+              "manzana": "U1843-0229-A0",
+              "m2": 30,
+              "deLaManzana": 0.03
+            },
+            {
+              "manzana": "M5-4923-A0",
+              "m2": 20,
+              "deLaManzana": 0.056
+            },
+            {
+              "manzana": "M5-4850-A0",
+              "m2": 3,
+              "deLaManzana": 0.223
+            },
+            {
+              "manzana": "U1843-0316-A1",
+              "m2": 2,
+              "deLaManzana": 0.016
+            }
+          ]
+        }
+      }
+    },
+    "sabana-grande-1936": {
+      "vias": 1,
+      "largoM": 2268,
+      "lechoM2": 5669,
+      "pisa": {
+        "1936": {
+          "m2": 61,
+          "manzanas": [
+            {
+              "manzana": "M5-5170-A0",
+              "m2": 24,
+              "deLaManzana": 0.542
+            },
+            {
+              "manzana": "M5-5324-A0",
+              "m2": 17,
+              "deLaManzana": 0.551
+            },
+            {
+              "manzana": "M5-5184-A0",
+              "m2": 15,
+              "deLaManzana": 0.451
+            },
+            {
+              "manzana": "M1889-0174-A0",
+              "m2": 5,
+              "deLaManzana": 0.003
+            }
+          ]
+        },
+        "1946": {
+          "m2": 61,
+          "manzanas": [
+            {
+              "manzana": "M5-5170-A0",
+              "m2": 24,
+              "deLaManzana": 0.542
+            },
+            {
+              "manzana": "M5-5324-A0",
+              "m2": 17,
+              "deLaManzana": 0.551
+            },
+            {
+              "manzana": "M5-5184-A0",
+              "m2": 15,
+              "deLaManzana": 0.451
+            },
+            {
+              "manzana": "M1889-0174-A0",
+              "m2": 5,
+              "deLaManzana": 0.003
+            }
+          ]
+        }
+      }
+    }
+  },
+  "guiasLineas": {
+    "catia": [
+      {
+        "corredor": 20,
+        "guias": [
+          [
+            7065,
+            5900
+          ],
+          [
+            6950,
+            5765
+          ],
+          [
+            6800,
+            5722
+          ],
+          [
+            6600,
+            5680
+          ],
+          [
+            6350,
+            5500
+          ],
+          [
+            6150,
+            5395
+          ],
+          [
+            5971,
+            5330
+          ]
+        ]
+      },
+      {
+        "corredor": 8,
+        "guias": [
+          [
+            5971,
+            5330
+          ],
+          [
+            5900,
+            5322
+          ],
+          [
+            5800,
+            5298
+          ],
+          [
+            5700,
+            5266
+          ],
+          [
+            5600,
+            5245
+          ],
+          [
+            5320,
+            5197
+          ],
+          [
+            5280,
+            5199
+          ],
+          [
+            5240,
+            5207
+          ],
+          [
+            5200,
+            5219
+          ],
+          [
+            5160,
+            5231
+          ],
+          [
+            5120,
+            5236
+          ],
+          [
+            5080,
+            5238
+          ],
+          [
+            5040,
+            5236
+          ],
+          [
+            5000,
+            5233
+          ],
+          [
+            4960,
+            5229
+          ],
+          [
+            4920,
+            5223
+          ],
+          [
+            4880,
+            5220
+          ],
+          [
+            4840,
+            5226
+          ],
+          [
+            4800,
+            5240
+          ],
+          [
+            4760,
+            5263
+          ],
+          [
+            4740,
+            5287
+          ],
+          [
+            4720,
+            5305
+          ],
+          [
+            4700,
+            5326
+          ],
+          [
+            4680,
+            5342
+          ],
+          [
+            4660,
+            5363
+          ],
+          [
+            4640,
+            5385
+          ],
+          [
+            4600,
+            5419
+          ],
+          [
+            4560,
+            5443
+          ],
+          [
+            4520,
+            5460
+          ],
+          [
+            4480,
+            5470
+          ],
+          [
+            4200,
+            5472
+          ],
+          [
+            3800,
+            5452
+          ],
+          [
+            3598,
+            5409
+          ]
+        ]
+      },
+      {
+        "corredor": 12,
+        "guias": [
+          [
+            3598,
+            5409
+          ],
+          [
+            3400,
+            5310
+          ],
+          [
+            3200,
+            5200
+          ],
+          [
+            3080,
+            5100
+          ],
+          [
+            3040,
+            5000
+          ],
+          [
+            3000,
+            4900
+          ],
+          [
+            2960,
+            4800
+          ],
+          [
+            2920,
+            4700
+          ],
+          [
+            2893,
+            4583
+          ],
+          [
+            2880,
+            4530
+          ],
+          [
+            2870,
+            4450
+          ],
+          [
+            2863,
+            4350
+          ],
+          [
+            2857,
+            4250
+          ],
+          [
+            2850,
+            4183
+          ],
+          [
+            2833,
+            4137
+          ],
+          [
+            2800,
+            4110
+          ],
+          [
+            2733,
+            4105
+          ],
+          [
+            2667,
+            4103
+          ],
+          [
+            2600,
+            4065
+          ],
+          [
+            2550,
+            4035
+          ],
+          [
+            2500,
+            3995
+          ],
+          [
+            2475,
+            3965
+          ],
+          [
+            2460,
+            3920
+          ],
+          [
+            2452,
+            3860
+          ],
+          [
+            2447,
+            3830
+          ],
+          [
+            2446,
+            3800
+          ]
+        ]
+      }
+    ],
+    "calvario": [
+      {
+        "corredor": 30,
+        "guias": [
+          [
+            7042,
+            7410
+          ],
+          [
+            7035,
+            7480
+          ],
+          [
+            7017,
+            7550
+          ],
+          [
+            6917,
+            7650
+          ],
+          [
+            6817,
+            7733
+          ],
+          [
+            6733,
+            7833
+          ],
+          [
+            6683,
+            7933
+          ],
+          [
+            6650,
+            8017
+          ],
+          [
+            6583,
+            8100
+          ],
+          [
+            6483,
+            8150
+          ],
+          [
+            6383,
+            8183
+          ],
+          [
+            6317,
+            8250
+          ],
+          [
+            6267,
+            8350
+          ],
+          [
+            6233,
+            8433
+          ],
+          [
+            6220,
+            8450
+          ]
+        ]
+      },
+      {
+        "corredor": 8,
+        "guias": [
+          [
+            6220,
+            8450
+          ],
+          [
+            6200,
+            8500
+          ],
+          [
+            6170,
+            8550
+          ],
+          [
+            6120,
+            8590
+          ],
+          [
+            6060,
+            8622
+          ],
+          [
+            6000,
+            8640
+          ],
+          [
+            5940,
+            8648
+          ],
+          [
+            5850,
+            8636
+          ]
+        ]
+      },
+      {
+        "corredor": 10,
+        "guias": [
+          [
+            5850,
+            8636
+          ],
+          [
+            5800,
+            8625
+          ],
+          [
+            5700,
+            8613
+          ],
+          [
+            5600,
+            8617
+          ],
+          [
+            5500,
+            8622
+          ],
+          [
+            5400,
+            8637
+          ],
+          [
+            5300,
+            8652
+          ]
+        ]
+      }
+    ],
+    "sabana-grande": [
+      {
+        "corredor": 8,
+        "guias": [
+          [
+            13950,
+            7830
+          ],
+          [
+            14000,
+            7846
+          ],
+          [
+            14200,
+            7910
+          ],
+          [
+            14400,
+            7972
+          ],
+          [
+            14600,
+            8028
+          ],
+          [
+            14800,
+            8086
+          ],
+          [
+            15000,
+            8145
+          ],
+          [
+            15200,
+            8204
+          ],
+          [
+            15400,
+            8264
+          ],
+          [
+            15600,
+            8324
+          ],
+          [
+            15800,
+            8382
+          ],
+          [
+            16000,
+            8441
+          ],
+          [
+            16200,
+            8500
+          ],
+          [
+            16400,
+            8561
+          ],
+          [
+            16600,
+            8618
+          ],
+          [
+            16800,
+            8679
+          ],
+          [
+            17000,
+            8740
+          ],
+          [
+            17200,
+            8796
+          ],
+          [
+            17400,
+            8857
+          ],
+          [
+            17600,
+            8915
+          ],
+          [
+            17800,
+            8974
+          ],
+          [
+            18000,
+            9030
+          ],
+          [
+            18180,
+            9068
+          ],
+          [
+            18296,
+            9091
+          ]
+        ]
+      }
+    ]
+  },
+  "galpones": {
+    "que": "La regla ESTACIONES de tools/geo/estilos.py hacía nacer en 1889 (Caño Amarillo) y en 1911 (Palo Grande) toda casa larga de 1936 de cada patio, aunque el plano de esa época no la dibujara. Medido sobre fuentes/derivados/epocas/ciudad-epocas.json: 44 casas en Caño Amarillo y 28 en Palo Grande nacían antes de lo que dice la segmentación de su plano.",
+    "evidencia": [
+      "Palo Grande, 1911: ninguna de las 28 tiene el centro en un edificio que dibuje Razetti; caen sobre suelo, la vía y las letras «G. F. V.» y «ESTACION PALO GRANDE». La única que toca el rojo de un galpón lo pisa en un 38 % (techo 24674).",
+      "Caño Amarillo: 39 de las 44 están fuera de los galpones de la estación (al oeste de las vías, en Pagüita, junto al Puente Caracas, en Lourdes y en la plaza Santa Inés), donde ni Mestre (1889) ni Razetti (1911) dibujan un galpón; la segmentación de esos planos tampoco ve ahí una casa. Las otras 5 tienen el centro bajo un galpón de la estación: 4 bajo el rojo de Razetti (11753–11756) y 1 bajo el rosado de Mestre y el rojo de Razetti (11757).",
+      "El rosado de Mestre y el rojo de Razetti no son edificado para tools/geo/epocas.py (crece.png da 1936 en esos galpones): por eso la regla existía. Los galpones se leyeron por color en el plano calzado (rosado: R > 185, R − G > 30, G < 200; rojo: R − G > 45, R − B > 35) y se guardó el rectángulo mínimo de cada mancha."
+    ],
+    "antes": {
+      "casasEnPie": [
+        65,
+        6280,
+        10309,
+        11628,
+        14255,
+        35611
+      ],
+      "galpones": [
+        0,
+        0,
+        0,
+        47,
+        75,
+        75
+      ]
+    },
+    "despues": {
+      "casasEnPie": [
+        65,
+        6280,
+        10309,
+        11585,
+        14188,
+        35611
+      ],
+      "galpones": [
+        0,
+        0,
+        0,
+        4,
+        8,
+        75
+      ]
+    },
+    "cambian": {
+      "de1889a1936": 39,
+      "de1911a1936": 28,
+      "de1889a1911": 4
+    },
+    "techos": {
+      "canoAmarillo": [
+        9614,
+        9615,
+        9969,
+        10243,
+        10244,
+        10246,
+        10792,
+        10806,
+        10807,
+        10809,
+        10811,
+        10812,
+        10813,
+        10816,
+        10825,
+        10826,
+        11249,
+        11753,
+        11754,
+        11755,
+        11756,
+        11757,
+        11762,
+        12495,
+        12498,
+        12714,
+        13219,
+        13230,
+        13233,
+        13234,
+        13235,
+        13302,
+        13303,
+        13309,
+        13314,
+        13315,
+        14225,
+        14226,
+        14227,
+        14228,
+        14230,
+        14238,
+        14252,
+        14256
+      ],
+      "paloGrande": [
+        22848,
+        23519,
+        23522,
+        23614,
+        23618,
+        23619,
+        23620,
+        23622,
+        23625,
+        23628,
+        23632,
+        23633,
+        23634,
+        23635,
+        23637,
+        23638,
+        23639,
+        23642,
+        23847,
+        24019,
+        24024,
+        24025,
+        24028,
+        24674,
+        24676,
+        25200,
+        25212,
+        25214
+      ]
     }
   }
 }

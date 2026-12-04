@@ -2,7 +2,8 @@
  * Los patios de las tres estaciones de ferrocarril (#273): el haz de vías que dibuja cada plano, como suelo. Es solo el
  * lecho de las vías (una losa de piedra de 15 cm que sigue el terreno, como los caminos de los parques): ni andenes,
  * ni galpones, ni los edificios de las estaciones, de los que no hay planta ni alzado publicados. Los galpones que ya
- * hay junto a los patios son casas del generador (tools/geo/estilos.py, `ESTACIONES`) y no cambian.
+ * hay junto a los patios son casas del generador (tools/geo/estilos.py, `ESTACIONES`), que nacen cuando su plano dibuja
+ * la casa o el galpón. Fuera de los patios, las vías de 1936 están en src/hitos/datos/ferrocarriles-lineas.js.
  *
  * Las vías salen de src/hitos/datos/ferrocarriles-vias.js: la línea media del signo de cada vía, leída a ojo en el
  * plano calzado de cada época. Cada etapa vive en la época de su plano; la de 1936 sigue en 1946, porque el plano de
@@ -79,7 +80,7 @@ export const patioLaGuaira = Object.freeze({
   verificar: [
     LECTURA,
     ANCHO,
-    'Las dos vías que en 1936 siguen al sur por la plaza Santa Inés serían las del Gran Ferrocarril hacia el túnel de El Calvario: es inferencia de Cilento, que lo hace salir de la estación Caracas en Caño Amarillo; el plano no las rotula. Se dibujan solo hasta el borde del patio. La vía de Catia, hacia La Guaira, tampoco se sigue más allá.',
+    'Las dos vías que en 1936 siguen al sur por la plaza Santa Inés serían las del Gran Ferrocarril hacia el túnel de El Calvario: es inferencia de Cilento, que lo hace salir de la estación Caracas en Caño Amarillo; el plano no las rotula. Se dibujan solo hasta el borde del patio: al sur el plano no dibuja más vía (el túnel). La vía de Catia, hacia La Guaira, sigue fuera del patio en src/hitos/datos/ferrocarriles-lineas.js.',
     'La estación misma (el edificio de cabecera hacia la plaza que dibuja el plano de 1889) no se modela: no hay planta ni alzado publicados. Los galpones son casas genéricas del generador.',
     'En 1936 y 1946 parte del haz va sobre suelo de manzana: la lectura del plano tomó el haz de vías por manzana junto al galpón del este (docs/ferrocarriles-georreferencia.json, «medicion»). Arreglarlo es del generador de manzanas.',
   ],
@@ -118,7 +119,7 @@ export const patioPaloGrande = Object.freeze({
     LECTURA,
     ANCHO,
     'El plano de 1911 dibuja una sola vía y el de 1936 un patio con su haz de vías: entre los dos no hay plano calzado que diga cuándo se amplió. La vía de 1911 cae, en su calce, entre la que sube al norte y el haz de 1936.',
-    'En 1911 la vía pasa por casas genéricas al norte del patio: son manzanas que la lectura del plano de 1911 sacó de las letras de «G.F.V.» y «PALO GRANDE» (docs/ferrocarriles-georreferencia.json, «medicion»). Arreglarlo es del generador de manzanas.',
+    'En 1911 la vía pasaba por casas genéricas al norte del patio: no salían de las letras de «G.F.V.» y «PALO GRANDE» sino de los galpones de 1936 que la regla ESTACIONES de tools/geo/estilos.py hacía nacer en 1911, donde el plano de Razetti no los dibuja. Desde #273 nacen en 1936; se van del sitio cuando se regeneren los datos (docs/ferrocarriles-georreferencia.json, «galpones»).',
     'La placa giratoria que dibuja el plano de 1936 no se levanta, ni la estación: no hay planta ni alzado publicados. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril, no se pudo documentar.',
   ],
 })

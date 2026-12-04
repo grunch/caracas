@@ -18,7 +18,7 @@ export const FICHAS_ESTE = Object.freeze({
     textos: [
       [3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad: la línea abrió en 1886 hasta Petare. La vía que ves es la que el plano dibuja saliendo al este de la estación.'],
       [4, 'El plano de 1911 dibuja los dos edificios de la «Estación del F.C.» y no la vía, así que aquí no ves ninguna, aunque la línea funcionaba: desde 1907 llevaba tranvías eléctricos hasta Petare.'],
-      [5, 'El plano de 1936 rotula «Estación del F.C. Central» un abanico de cuatro vías que se juntan en una hacia el este: son las que ves, también en 1946. La línea dejó de funcionar hacia 1947 y levantó los rieles en 1953.'],
+      [5, 'El plano de 1936 rotula «Estación del F.C. Central» un abanico de cuatro vías que se juntan en una hacia el este, y esa sigue derecho por Sabana Grande hasta el borde del plano: son las que ves, también en 1946. La línea dejó de funcionar hacia 1947 y levantó los rieles en 1953.'],
     ],
     dudas: 'Las vías van leídas a ojo sobre cada plano; la de 1889 cae, en el calce de su plano, unos 68 m al norte de la de 1936, y no se sabe si es el sitio o el calce. Si en 1946 había servicio no se sabe. La estación no se dibuja: no hay planta ni alzado publicados.',
   },
