@@ -23,14 +23,18 @@ const ESTIMULO = 'El Estímulo, «El viejo Nuevo Circo de Caracas»: https://ele
 export const ALTO_HUELLA_M = 0.15 // una losa a ras, como la pista de El Paraíso: lo justo para que el suelo no la tape
 const TIERRA = 0xb39a72 // TONO.TIERRA de src/hitos/piezas.js (los datos no cargan las piezas)
 const LOSA = 0xcbc3b0 // TONO.LOSA: el suelo de lo que el plano pinta como edificio, sin alzado
-const PASO_M = 10 // largo de cada tramo de la huella: cada vértice toma su cota y el terreno cae unos 19 m a lo largo
+// lado máximo de cada cuadro de la huella: cada vértice toma su cota. El terreno cae unos 19 m a lo largo y hace lomo a
+// lo ancho (unos 30 cm en el medio): con cuadros de 10 m de largo y todo el ancho, el suelo tapaba el centro de la pista
+const PASO_M = 10
 
-/** Un rectángulo del marco ([a0, a1] a lo largo del eje, [b0, b1] a su derecha) en tramos de PASO_M, en metros. */
+/** Un rectángulo del marco ([a0, a1] a lo largo del eje, [b0, b1] a su derecha) en cuadros de PASO_M o menos, en metros. */
 function tramos([a0, a1], [b0, b1]) {
-  const n = Math.max(1, Math.ceil((a1 - a0) / PASO_M))
-  return Array.from({ length: n }, (_, i) => {
-    const [s, t] = [a0 + ((a1 - a0) * i) / n, a0 + ((a1 - a0) * (i + 1)) / n]
-    return [[s, b0], [t, b0], [t, b1], [s, b1]]
+  const [n, m] = [a1 - a0, b1 - b0].map((l) => Math.max(1, Math.ceil(l / PASO_M)))
+  const a = (i) => a0 + ((a1 - a0) * i) / n
+  const b = (j) => b0 + ((b1 - b0) * j) / m
+  return Array.from({ length: n * m }, (_, k) => {
+    const [i, j] = [Math.floor(k / m), k % m]
+    return [[a(i), b(j)], [a(i + 1), b(j)], [a(i + 1), b(j + 1)], [a(i), b(j + 1)]]
   })
 }
 

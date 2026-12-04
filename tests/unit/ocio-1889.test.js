@@ -129,8 +129,11 @@ describe('el hipódromo es el rectángulo del dossier', () => {
     // los tramos de la huella suman el área del rectángulo
     const area = hipodromo1889.partes.flatMap((p) => p.poligonos).reduce((s, pol) => s + areaM2(pol) / PLANO.metro ** 2, 0)
     expect(area).toBeCloseTo(MEDIDAS_HIPODROMO.largo * MEDIDAS_HIPODROMO.ancho, 0)
-    // ningún tramo pasa de 10 m: cada vértice toma su cota en una cuesta de unos 19 m
-    for (const pol of hipodromo1889.partes.flatMap((p) => p.poligonos)) expect(Math.abs(pol[1][0] - pol[0][0])).toBeLessThanOrEqual(10)
+    // ningún cuadro pasa de 10 m de lado: cada vértice toma su cota en una cuesta de unos 19 m con lomo a lo ancho
+    for (const pol of hipodromo1889.partes.flatMap((p) => p.poligonos)) {
+      expect(Math.abs(pol[1][0] - pol[0][0])).toBeLessThanOrEqual(10 + 1e-9)
+      expect(Math.abs(pol[2][1] - pol[1][1])).toBeLessThanOrEqual(10 + 1e-9)
+    }
   })
 })
 

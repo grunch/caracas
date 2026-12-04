@@ -24,7 +24,7 @@
         "1936": "El barrio de Sarría, con las calles Sto. Domingo, S. Pedro, S. Pascual y S. Luis; ninguna pista.",
         "1946": "Sarría, con las mismas calles; ninguna pista."
       },
-      "cotas": "DEM (public/datos/relieve.bin), metros sobre la plaza: norte −2,72, este −1,22, sur −22,40, oeste −21,72, centro −12,03.",
+      "cotas": "DEM (public/datos/relieve.bin), metros sobre la plaza: norte −2,72, este −1,22, sur −22,40, oeste −21,72, centro −12,03. A lo ancho, por el medio, el terreno hace lomo (−12,23, −12,05, −12,03, −12,17, −12,35 cada 15 m): la huella va en cuadros de 10 m de lado como máximo, cada vértice con su cota; con cuadros de todo el ancho el suelo tapaba el centro de la pista.",
       "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs contra los informes de retiro de fuentes/derivados (datos del 3-12-2026): ninguna manzana de ninguna época cruza el rectángulo."
     },
     "circo-puente-nuevo": {

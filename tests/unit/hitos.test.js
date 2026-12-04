@@ -144,12 +144,12 @@ describe('construirHitos', () => {
     // María Auxiliadora (#338) y el Santuario San José del Ávila (#343) suman 458 y 528: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
     // con los dos se miden 674.668 y 1.154.256: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    // El Hipódromo y el Circo de Puente Nuevo de 1889 (#365, #366) suman 754 en los dos: contra main en f3b69cef, que mide 675.156 y 1.155.375,
-    // la rama mide 675.910 y 1.156.129: los topes suben a 678.000 y 1.159.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(678_000)
+    // El Hipódromo y el Circo de Puente Nuevo de 1889 (#365, #366) suman 2.734 en los dos: contra main en f3b69cef, que mide 675.156 y 1.155.375,
+    // la rama mide 677.890 y 1.158.109: los topes suben a 680.000 y 1.161.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(680_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_159_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_161_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
