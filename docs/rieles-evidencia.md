@@ -108,7 +108,7 @@ dice en qué calles había postes ni da el ancho de la vía, y la franja de 1911
 | Variantes por época | Presencia y nombre por plano, en el catálogo; el visor dibuja las vías de cada plano y las fichas las cuentan por época | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1911 |
 | Referencias visuales | Ninguna imagen con licencia: las de Morrison son «all rights reserved» | Igual; la de `fuentes/imagenes` sigue «a verificar» |
 | Pruebas y capturas | Tests del catálogo y de los patios (`tests/unit/ferrocarriles.test.js`); capturas en `capturas/ferrocarriles-273` | Tests del catálogo y de las líneas (`tests/unit/tranvias.test.js`); capturas en `capturas/tranvias-274` |
-| Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos | Suelo sin planta: no retira manzanas; lo que pisa de las de 1911, medido. 10.714 triángulos |
+| Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos | Suelo sin planta: no retira manzanas; lo que pisa de las de 1911, medido. 10.648 triángulos |
 | Dudas abiertas | Escritas por línea, abajo | Escritas por sistema, abajo |
 
 ## Referencias visuales

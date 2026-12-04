@@ -185,10 +185,12 @@ describe('los edificios civiles', () => {
     // que mide 701.607 y 1.182.060, se miden 707.751 y 1.188.204 (+6.144): los topes suben a 710.000 y 1.191.000 (lo medido más
     // 2.000, redondeado hacia arriba), en los dos archivos.
     // Las líneas de tranvía de 1911 (#274), una franja de suelo de 17,4 km en trozos de 16 m como máximo, suman 10.714: contra main
-    // en 70a83da0, que mide 713.475 y 1.193.928, se miden 724.189 y 1.204.642: los topes suben a 727.000 y 1.207.000 (lo medido más
-    // 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(727_000) // los patios ferroviarios de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
-    expect(d.indices.length / 3).toBeLessThan(1_207_000)
+    // en 70a83da0, que mide 713.475 y 1.193.928, se miden 724.189 y 1.204.642. Tras fusionar #532 (el paseo de El Calvario pasa a
+    // suelo) la rama mide 713.052 y 1.193.505; sin las siete líneas repetidas y con las diagonales de la franja ≤ 16 m (hilos de
+    // CodeRabbit en #533), 712.986 y 1.193.439 (los tranvías suman 10.648): los topes quedan en 715.000 y 1.196.000 (lo medido
+    // más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(715_000) // los patios ferroviarios de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
+    expect(d.indices.length / 3).toBeLessThan(1_196_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

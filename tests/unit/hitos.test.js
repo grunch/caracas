@@ -155,12 +155,14 @@ describe('construirHitos', () => {
     // `suelo`): contra main en 97070ea8, que mide 707.531 y 1.187.984, se miden 713.475 y 1.193.928 (+5.944): los topes suben a
     // 716.000 y 1.196.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
     // Las líneas de tranvía de 1911 (#274), una franja de suelo de 17,4 km en trozos de 16 m como máximo, suman 10.714: contra main
-    // en 70a83da0, que mide 713.475 y 1.193.928, se miden 724.189 y 1.204.642: los topes suben a 727.000 y 1.207.000 (lo medido más
-    // 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(727_000)
+    // en 70a83da0, que mide 713.475 y 1.193.928, se miden 724.189 y 1.204.642. Tras fusionar #532 (el paseo de El Calvario pasa a
+    // suelo) la rama mide 713.052 y 1.193.505; sin las siete líneas repetidas y con las diagonales de la franja ≤ 16 m (hilos de
+    // CodeRabbit en #533), 712.986 y 1.193.439 (los tranvías suman 10.648): los topes quedan en 715.000 y 1.196.000 (lo medido
+    // más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(715_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_207_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_196_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
