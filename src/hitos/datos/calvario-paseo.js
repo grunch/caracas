@@ -1,85 +1,60 @@
 /**
- * El paseo de El Calvario como lo dibuja el plano de Mestre de 1889 (#436): los caminos en zigzag y la explanada, los
- * jardines y el abanico de la escalinata del este. Es **solo suelo**, como la huella del Hipódromo de 1889
- * (src/hitos/datos/ocio-1889.js): prismas de 15 cm que siguen el terreno vértice a vértice. La capilla de Lourdes y el
- * Arco de la Federación ya son hitos (src/hitos/datos/calvario.js); las estatuas no se levantan, porque ninguna fuente
- * da sus medidas.
+ * El paseo de El Calvario como lo dibuja cada plano (#436): los caminos y la explanada de tierra, los jardines de
+ * césped y la escalinata de piedra. Es **solo suelo**, como los parques de #265: una losa de 15 cm que sigue el
+ * terreno (la parte `suelo`, src/hitos/suelo.js). La capilla de Lourdes y el Arco de la Federación ya son hitos
+ * (src/hitos/datos/calvario.js); las estatuas no se levantan, porque ninguna fuente da sus medidas.
  *
- * El trazado sale del plano calzado con tools/geo/calvario_paseo.py (src/hitos/datos/calvario-paseo-trazado.js). El
- * cerro está mal calzado en 1889 (la capilla queda 25 m corrida, la punta del estanque 63 m): el script lo lleva al
- * mosaico con una semejanza ajustada a cuatro puntos del cerro y recorta lo que cae en la capilla o en una manzana de
- * 1889. Las cifras están en docs/calvario-paseo-georreferencia.json.
- *
- * Vive solo en la época de 1889: los planos de 1911, 1936 y 1946 dibujan otros caminos (el paseo se rehízo), y no se
- * modelan aquí.
+ * Cada época lleva el trazado de su plano, leído con tools/geo/calvario_paseo.py (src/hitos/datos/calvario-paseo-trazado.js):
+ * - 1889, el de Mestre: caminos en zigzag, la explanada, los jardines redondos de la cima y el abanico de la escalinata.
+ *   El cerro está mal calzado en ese plano (la capilla queda 25 m corrida): se lleva al mosaico con una semejanza
+ *   ajustada a cuatro puntos del cerro.
+ * - 1911, el de Razetti: otros caminos en zigzag, la explanada de la cima y el abanico del este. También corrido
+ *   (la capilla, 25 m): se lleva con una afín ajustada a los mismos cuatro puntos.
+ * - 1936, el DCN: solo los jardines (su verde) y las escalinatas (el abanico rotulado «Escalinatas» y dos rayados
+ *   chicos). Los caminos no se dibujan: el plano los traza con líneas grises sueltas, iguales a las de los taludes.
+ * - 1946, el DCN: los caminos blancos sobre el amarillo del parque y el abanico del este.
+ * Lo que cae en la capilla, en el arco o en una manzana de la época se recorta. Las cifras están en
+ * docs/calvario-paseo-georreferencia.json.
  */
-import { ShapeUtils, Vector2 } from 'three'
-import { METRO } from './marco.js'
-import { PASEO_1889 } from './calvario-paseo-trazado.js'
+import { PIEDRA, TIERRA, CESPED, MAT_JARDIN, ALTO_SUELO_M, sueloDeCapa } from './trazado-suelo.js'
+import { PASEO_1889, PASEO_1911, PASEO_1936, PASEO_1946 } from './calvario-paseo-trazado.js'
 
-const P89 = 'plano de Mestre de 1889 (fuentes/mapas/1889-bnf-mestre)'
-const P36 = 'plano DCN de 1936 (el escaneo base)'
-const P11 = 'plano de Razetti de 1911 (fuentes/mapas/1911-princeton-plano-de-caracas-razetti)'
+const P89 = 'plano de Mestre de 1889 (fuentes/mapas/1889-bnf-mestre, https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
+const P11 = 'plano de Razetti de 1911 (fuentes/mapas/1911-princeton-plano-de-caracas-razetti, https://maps.princeton.edu/catalog/princeton-05741v14j)'
+const P36 = 'plano DCN de 1936 (el escaneo base, https://archive.org/details/WCWdb_18053)'
+const P46 = 'plano DCN de 1946 (fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn, https://archive.org/details/WCWdb_18051)'
 const ALMANDOZ = 'Arturo Almandoz Marte, «Retratos, hitos y bastidores: obras públicas e impresiones viajeras en la Caracas guzmancista, I», El Archivo (2021): https://elarchivo.org/retratos-hitos-y-bastidores-obras-publicas-e-impresiones-viajeras-en-la-caracas-guzmancista-i/'
 
-export const ALTO_SUELO_M = 0.15 // una losa a ras, como la huella del Hipódromo: lo justo para que el suelo no la tape
-export const LADO_MAXIMO_M = 16 // ningún triángulo con un lado más largo: cada vértice toma su cota (el relieve va en celdas de unos 24 m)
-const TIERRA = 0xb39a72 // TONO.TIERRA de src/hitos/piezas.js (los datos no cargan las piezas)
-const PIEDRA = 0x8a8378 // TONO.PIEDRA
-const MAT_JARDIN = 3 // MAT.JARDIN de src/hitos/lienzo.js; con el color [0, 0, −1], césped liso, sin canteros
-const CESPED = Object.freeze([0, 0, -1])
+export { ALTO_SUELO_M }
 
 /** El marco del hito: la capilla de Lourdes, con el eje al este (a hacia el este, b hacia el sur, en metros). */
 export const MARCO_PASEO = Object.freeze({ x: 7370, y: 6990, eje: Object.freeze([1, 0]) })
 
-const aMetros = ([px, py]) => [(px - MARCO_PASEO.x) * METRO, (py - MARCO_PASEO.y) * METRO]
-const pares = (plano) => Array.from({ length: plano.length / 2 }, (_, i) => [plano[2 * i], plano[2 * i + 1]])
-const largo = ([a0, b0], [a1, b1]) => Math.hypot(a1 - a0, b1 - b0)
+/** Cada época con su trazado: [nace, muere, trazado] (muere 0: sigue hasta la última época). */
+export const ETAPAS_PASEO = Object.freeze([[3, 4, PASEO_1889], [4, 5, PASEO_1911], [5, 6, PASEO_1936], [6, 0, PASEO_1946]])
+const ESTILO = Object.freeze({ caminos: { color: TIERRA }, jardines: { color: CESPED, mat: MAT_JARDIN }, escalinata: { color: PIEDRA } })
 
-/** Parte el triángulo por la mitad de su lado más largo hasta que ningún lado pase de `lado` metros. */
-export function partirTriangulo(triangulo, lado = LADO_MAXIMO_M) {
-  const listos = []
-  const pendientes = [triangulo]
-  while (pendientes.length) {
-    const t = pendientes.pop()
-    const lados = [0, 1, 2].map((i) => largo(t[i], t[(i + 1) % 3]))
-    const i = lados.indexOf(Math.max(...lados))
-    if (lados[i] <= lado) { listos.push(t); continue }
-    const [p, q, r] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]]
-    const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
-    pendientes.push([p, m, r], [m, q, r])
-  }
-  return listos
-}
-
-/** Un polígono [contorno, ...huecos] (anillos planos en píxeles) en triángulos de metros del marco, de lado acotado. */
-export function triangularPoligono([contorno, ...huecos], lado = LADO_MAXIMO_M) {
-  const [c, hs] = [pares(contorno).map(aMetros), huecos.map((h) => pares(h).map(aMetros))]
-  const todos = [...c, ...hs.flat()]
-  const v = (anillo) => anillo.map(([a, b]) => new Vector2(a, b))
-  return ShapeUtils.triangulateShape(v(c), hs.map(v)).flatMap(([i, j, k]) => partirTriangulo([todos[i], todos[j], todos[k]], lado))
-}
-
-const triangulos = (poligonos) => poligonos.flatMap((p) => triangularPoligono(p))
-const suelo = (poligonos, medidas) => ({ tipo: 'prismas', poligonos: triangulos(poligonos), alto: ALTO_SUELO_M, sobreTerreno: true, ...medidas })
+/** Las partes de una etapa: una losa por capa con algo dibujado, en el orden caminos, jardines, escalinata. */
+const partesDe = ([nace, muere, trazado]) => Object.entries(ESTILO)
+  .filter(([capa]) => trazado[capa].length)
+  .map(([capa, estilo]) => ({ capa, ...sueloDeCapa(MARCO_PASEO, trazado[capa], { nace, muere, ...estilo }) }))
 
 export const paseoCalvario = Object.freeze({
-  // Nace en 1889 y muere en 1911: es el trazado del plano de Mestre; el de Razetti dibuja otros caminos.
-  id: 'calvario-paseo', nombre: 'Paseo de El Calvario', ...MARCO_PASEO, nace: 3, muere: 4,
-  // se camina, como una plaza; no reserva nada: el trazado ya viene sin las manzanas de 1889 ni la capilla
+  // nace con el plano de 1889 (el paseo es de 1873, pero ningún plano anterior lo dibuja) y sigue en todas las
+  // épocas siguientes, cada una con el trazado de su plano
+  id: 'calvario-paseo', nombre: 'Paseo de El Calvario', ...MARCO_PASEO, nace: 3, muere: 0,
+  // se camina, como una plaza; no reserva nada: el trazado ya viene sin las manzanas de cada época ni la capilla
   // planta vacía: los pasos de retiro (hitosConPlanta) no lo ven y no retira manzanas
   planta: [], transitable: true,
-  partes: [
-    suelo(PASEO_1889.caminos, { color: TIERRA }),
-    suelo(PASEO_1889.jardines, { color: CESPED, mat: MAT_JARDIN }),
-    suelo(PASEO_1889.escalinata, { color: PIEDRA }),
-  ],
-  fuente: `${P89} (el cerro de El Calvario con sus caminos en zigzag y la explanada en el papel crema entre dos líneas, los jardines en verde y un abanico rayado al este, al pie del cerro); ${P11} (otros caminos, con el rótulo «EL CALVARIO»); ${P36} (la capilla, el pie del Viaducto Unión y el abanico de las «Escalinatas», que sirven para calzar el cerro); ${ALMANDOZ} (el paseo, inaugurado en 1873)`,
+  partes: ETAPAS_PASEO.flatMap(partesDe),
+  fuente: `${P89} («Paseo El Calvario»: los caminos en zigzag y la explanada en el papel crema entre dos líneas, los jardines en verde y un abanico rayado al este, al pie del cerro); ${P11} («EL CALVARIO» e «INDEPENDENCIA»: otros caminos en zigzag, el papel sin rayado entre dos líneas negras, la explanada de la cima y un abanico de arcos al este); ${P36} («Paseo Independencia», la «Capilla del Calvario», los jardines en verde y las «Escalinatas» al este; los caminos, con líneas grises sin relleno); ${P46} («EL CALVARIO»: los caminos en blanco sobre el amarillo del parque y el abanico al este); ${ALMANDOZ} (el paseo, inaugurado en 1873)`,
   verificar: [
-    'Trazado leído por color sobre el plano de 1889 calzado, con un calce local de cuatro puntos (capilla, pie del Viaducto Unión, escalinata y punta del estanque): residuos de 3 a 4 m; dejando uno fuera, de 5 a 15 m. Los puntos de 1936 se toman por fijos, aunque el paseo pudo cambiar entre 1889 y 1936.',
-    'Que el abanico rayado del este sea la escalinata es inferencia: el plano de 1889 no lo rotula; el de 1936 rotula «Escalinatas» el mismo abanico.',
-    'No se levantan las estatuas, las balaustradas ni los muros de las terrazas: ninguna fuente consultada da sus medidas. Las terrazas no se nivelan: el suelo sigue el terreno de hoy.',
-    'Lo que el trazado pisa de una manzana de 1889 o de la capilla se recorta: el calce local no es exacto.',
+    'Trazados leídos por color sobre los planos calzados. En 1889 y 1911 el cerro está corrido en el calce del plano y se lleva al mosaico con un calce local de cuatro puntos (capilla, pie del Viaducto Unión, escalinata y punta del estanque): en 1889 una semejanza, con residuos de 3 a 4 m (dejando uno fuera, de 5 a 15 m); en 1911 una afín, con residuos de 0,4 a 6,8 m (la semejanza los dejaba a 9–14 m). Dejando uno fuera, la afín de los otros tres yerra 11,6 m en la capilla y 14,0 m en el viaducto, pero 179 m en la escalinata y 108 m en el estanque: lejos de los otros tres puntos no es estable, y no hay otro control medido. Los puntos de 1936 se toman por fijos, aunque el paseo pudo cambiar.',
+    'Que el abanico del este sea la escalinata es inferencia en 1889, 1911 y 1946: solo el plano de 1936 lo rotula «Escalinatas». Los dos rayados chicos al este de los jardines, en 1936, se leen como escalinatas por el mismo dibujo, sin rótulo.',
+    'En 1911 una banda oliva lisa (sin rótulo) cruza el cerro y tapa el papel: los caminos se siguen a través de ella donde hay camino arriba y abajo. En 1946 el amarillo del parque es ralo en partes y algunos caminos de la ladera oeste no se leen: faltan, no se inventan.',
+    'En 1936 no se dibujan caminos: el plano los traza con dos líneas grises sin relleno, iguales a los bordes de los taludes, y no se distingue cuál franja es camino. El de 1946 sí los rellena, pero tomarlos para 1936 sería llevar hacia atrás el estado de 1946 sin una fuente que diga que el trazado era el mismo.',
+    'No se levantan las estatuas, las balaustradas, los miradores ni los muros de las terrazas: ninguna fuente consultada da sus medidas. Las terrazas no se nivelan: el suelo sigue el terreno de hoy.',
+    'Lo que el trazado pisa de una manzana de la época, de la capilla o del arco se recorta: el calce no es exacto.',
   ],
 })
 
