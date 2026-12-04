@@ -142,3 +142,15 @@ def test_la_junta_que_parte_la_tinta_deja_dos_piezas_con_el_id_de_la_vieja():
     assert [r['id'] for r in antes]==['M5-0000','M5-0001']
     assert [r['id'] for r in despues]==['M5-0000','M5-0000b','M5-0001']
     assert despues[2]['poligono']==antes[1]['poligono']
+
+
+def test_la_tinta_que_solo_agranda_la_envolvente_dentro_del_retiro_tambien_se_quita():
+    # La envolvente de una cara se recorta 3 m hacia adentro: una tinta de la zona que cae entera en ese retiro agranda
+    # la envolvente sin tocar el contorno recortado. Igual hay que rehacer esa manzana sin ella (hilo de Codex en #535).
+    caras=[box(0,0,100,100)]
+    ds=datos_con_estilos([(box(20,20,40,40),1),(box(0,60,2,80),9)])
+    antes=referencias(ds,5,caras,1)
+    despues=referencias(ds,5,caras,1,sin_manzana=[box(-5,55,5,85)])
+    assert Polygon(antes[0]['poligono']).bounds[3]>70
+    assert [r['id'] for r in despues]==['M5-0000']
+    assert Polygon(despues[0]['poligono']).equals(box(20,20,40,40))
