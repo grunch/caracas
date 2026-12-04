@@ -36,6 +36,7 @@ import { MARCAS_ASISTENCIA } from './asistencia-datos.js'
 import { MARCAS_CONJUNTOS } from './conjuntos-datos.js'
 import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
+import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -426,4 +427,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CONJUNTOS, // la Academia Militar, el Seminario de Sabana del Blanco y el Cuartel de Bomberos (src/conjuntos-datos.js)
   ...MARCAS_CASAS, // la Villa Santa Inés, la Casona Anauco Arriba, el Colegio Chaves y la Casa del Vínculo (src/casas-datos.js)
   ...MARCAS_PLAZAS_ESTATUAS, // las plazas Aclamación, Guzmán Blanco, Macuro y España (src/plazas-estatuas-datos.js)
+  ...MARCAS_OCIO_1889, // el Hipódromo y el Circo de Puente Nuevo de 1889 (src/ocio-1889-datos.js)
 ])

@@ -144,15 +144,14 @@ describe('construirHitos', () => {
     // María Auxiliadora (#338) y el Santuario San José del Ávila (#343) suman 458 y 528: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
     // con los dos se miden 674.668 y 1.154.256: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    // Las plazas Aclamación, Guzmán Blanco, Macuro y España (#392–#394) suman 1.032 en los dos: contra main en e2422b76 (con las casas, #513), que mide 675.388 y 1.155.677,
-    // la rama mide 676.420 y 1.156.709: los topes suben a 679.000 y 1.159.000 (lo medido más 2.000, redondeado hacia arriba),
+    // Las plazas de #392–#394 suman 1.032 y el Hipódromo y el Circo de 1889 (#365, #366), 2.734: contra main en e2422b76, que mide 675.388 y 1.155.677,
+    // con los dos se miden 679.154 y 1.159.443: los topes suben a 682.000 y 1.162.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(679_000)
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(682_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_159_000)
-    // construye los hitos de antes de 1946 otra vez: en el CI pasó de los 5 s por omisión (5,3 s en el #514), como el de hitos-palacios
-  }, 15_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_162_000)
+  })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
     expect(datos.rangos.map((r) => r.id)).toEqual(HITOS.map((h) => h.id))
@@ -178,8 +177,8 @@ describe('construirHitos', () => {
   test('el ancla de cada vértice es el origen de su hito, y la distancia a la plaza, la del hito', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
-      // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos
-      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'
+      // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366)
+      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
       const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)

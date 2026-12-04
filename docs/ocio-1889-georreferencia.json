@@ -1,0 +1,50 @@
+{
+  "issues": [365, 366],
+  "fecha": "2026-12-03",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). Cada forma se leyó a ojo sobre el plano de Mestre de 1889 calzado al mosaico (fuentes/derivados/1889/calzado.tif, recorte [5853, 2729, 15838, 10555]: un píxel del calzado (i, j) es el (5853 + i, 2729 + j) del mosaico; calce con RMS de 7,81 m dejando uno fuera, p90 13,11 m, máx. 19,14 m), ampliado tres a seis veces con una cuadrícula de 10 o 25 px. Las lecturas de 1911 son sobre fuentes/derivados/1911/calzado.tif (RMS 6,89 m) y las de 1936, sobre fuentes/derivados/1936/mosaico-costura.tif.",
+  "hitos": {
+    "hipodromo-1889": {
+      "issue": 365,
+      "leyenda": "41 «Hipódromo» (columna Edificios de las Explicaciones del plano de 1889)",
+      "esquinasPx": { "norte": [12917, 6108], "este": [13019, 6178], "sur": [12643, 6681], "oeste": [12543, 6610] },
+      "centroPx": [12780.5, 6394.3],
+      "eje": [0.598, -0.8015],
+      "largoM": 313.5,
+      "anchoM": 61.5,
+      "cuerpos": {
+        "noreste": { "fondoM": 24, "lectura": "la línea interior del cuerpo rosado va de (12893, 6150) a (12984, 6214): 48 px del borde noreste" },
+        "suroeste": { "fondoM": 30.5, "lectura": "la línea interior del cuerpo rosado va de (12583, 6564) a (12673, 6629): 61 px del borde suroeste" }
+      },
+      "nota": "Largo: de la mitad del lado noreste (12968, 6143) a la del suroeste (12593, 6645,5), 627 px. Ancho: lado norte–este 123,7 px, oeste–sur 122,6 px. Los dos lados largos van con doble línea (unos 4 m entre líneas); el interior, entre los dos cuerpos rosados, queda en blanco.",
+      "lecturas": {
+        "1772": "Fuera de lo que dibuja el plano.",
+        "1843": "Fuera de lo que dibuja el plano.",
+        "1889": "41 «Hipódromo»: el rectángulo de doble línea con un cuerpo rosado en cada punta, al noreste de San Bernardino; un camino llega a la punta suroeste desde el sur; la quebrada Honda corre al este.",
+        "1911": "El terreno rotulado «SARRIA», con un damero de manzanas a lo largo del mismo eje (calles Sto. Domingo, S. Pedro, S. Pascual, S. Luis); ninguna pista.",
+        "1936": "El barrio de Sarría, con las calles Sto. Domingo, S. Pedro, S. Pascual y S. Luis; ninguna pista.",
+        "1946": "Sarría, con las mismas calles; ninguna pista."
+      },
+      "cotas": "DEM (public/datos/relieve.bin), metros sobre la plaza: norte −2,72, este −1,22, sur −22,40, oeste −21,72, centro −12,03. A lo ancho, por el medio, el terreno hace lomo (−12,23, −12,05, −12,03, −12,17, −12,35 cada 15 m): la huella va en cuadros de 10 m de lado como máximo, cada vértice con su cota; con cuadros de todo el ancho el suelo tapaba el centro de la pista.",
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs contra los informes de retiro de fuentes/derivados (datos del 3-12-2026): ninguna manzana de ninguna época cruza el rectángulo."
+    },
+    "circo-puente-nuevo": {
+      "issue": 366,
+      "leyenda": "28 «Circo» (columna Edificios de las Explicaciones del plano de 1889)",
+      "centroPx": [7832.7, 8236],
+      "eje": [0.964, 0.265],
+      "radioM": 22,
+      "ruedoM": 10.5,
+      "cuerpoNorte": { "frentePx": [[7818.8, 8182.3], [7864.3, 8194.8]], "anchoM": 23.5, "nota": "Sale unos 3 a 6 m del anillo hacia la calle del norte; el frente sigue la calle (el eje del marco)." },
+      "nota": "Anillo exterior de x 7788,5 a 7876,5 (88 px) y hasta y 8282,3 por el sur; ruedo de x 7812,5 a 7853,5 (41 px) y de y 8212 a 8257,3 (45 px). Se toma un diámetro exterior de 44 m y un ruedo de 21 m.",
+      "lecturas": {
+        "1772": "Sin anillo.",
+        "1843": "Sin anillo.",
+        "1889": "28 «Circo»: el anillo rosado con el ruedo en blanco y el cuerpo del norte, en un solar abierto al este de la quebrada Caroata y al sur de la calle de Puente Nuevo a Maderero.",
+        "1911": "La cuadra sin anillo; el anillo rojo del Circo Metropolitano, una cuadra al norte (hacia (7950, 7875)).",
+        "1936": "Un patio arbolado abierto en el interior de la cuadra, donde estuvo el anillo; el Circo Metropolitano, una cuadra al norte.",
+        "1946": "Sin anillo."
+      },
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs contra los informes de retiro de fuentes/derivados (datos del 3-12-2026): en 1889 el recinto (1.587 m²) cae en un 74,8 % en U1843-0236-A0 (7.412 m², el 16,0 % de ella); el resto queda al oeste, fuera de toda manzana, entre el borde de la cuadra de 1843 y la quebrada. La clase es «a caballo» con una sola manzana: el paso del solar (tools/geo/solar_hitos.py) se la da a U1843-0236-A0. Ninguna otra época."
+    }
+  }
+}
