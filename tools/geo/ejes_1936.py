@@ -331,6 +331,18 @@ def _resumen(medidas, tramos, metro):
             'por_desvio': umbrales}
 
 
+def _json_compacto(informe):
+    """El informe con una línea por entrada de sus listas (diffs cortos y legibles)."""
+    partes = []
+    for clave, valor in informe.items():
+        if isinstance(valor, list):
+            filas = ',\n'.join('  ' + json.dumps(v, ensure_ascii=False) for v in valor)
+            partes.append(f' {json.dumps(clave)}: [\n{filas}\n ]')
+        else:
+            partes.append(f' {json.dumps(clave)}: {json.dumps(valor, ensure_ascii=False)}')
+    return '{\n' + ',\n'.join(partes) + '\n}'
+
+
 def _sha256(ruta):
     return hashlib.sha256(Path(ruta).read_bytes()).hexdigest()
 
@@ -386,7 +398,7 @@ def main(argv=None):
                                                                          'ejes_centrados': en_ventana(bandas[1], *centro)}}
                                    for via, centro in NUEVE_TRAMOS]
     Path(a.salida).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.salida).write_text(json.dumps(informe, ensure_ascii=False, indent=1) + '\n')
+    Path(a.salida).write_text(_json_compacto(informe) + '\n')
     print(json.dumps({'resumen': informe['resumen'], 'reserva': informe['reserva']}, ensure_ascii=False, indent=1))
 
 
