@@ -11,8 +11,8 @@ cabe en él es el claro entre dos rayas del sombreado, no un camino) y se recort
 ojo (sin las calles del pie ni las manzanas). Los jardines son el verde del plano. La escalinata es el abanico
 rayado al este, leído a ojo. El cerro está mal calzado en 1889: todo se lleva al mosaico con una semejanza ajustada
 a cuatro puntos del cerro (CONTROLES_1889) y se recorta lo que cae en la capilla o en una manzana de 1889. Cada
-región se simplifica (1 m) y se guarda como polígonos; el sitio los parte en triángulos de 12 m como máximo
-(src/hitos/datos/calvario-paseo.js), que van a una losa que sigue el terreno.
+región se simplifica (1 m) y se guarda como polígonos; el sitio los parte en triángulos de 16 m de lado como máximo
+(src/hitos/datos/trazado-suelo.js), que van a una losa que sigue el terreno.
 
 Plano de Razetti de 1911: los caminos y la explanada son el papel sin el rayado oliva del cerro (menos del 12 % de
 rayado en 7 × 7 px, sin las líneas negras ni el azul del estanque), abierto con un disco de 2 px y recortado con el
