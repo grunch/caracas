@@ -94,7 +94,9 @@ inferencia nuestra.
    ficha lo dice. Tampoco bustos, bancos, luminarias ni verja (no se sabe si la tuvo).
 5. **Sin terraza del relieve.** El shader del suelo admite cinco terrazas (`MAX_TERRAZAS`, `src/relieve.js`) y las
    cinco están tomadas. Desde T31 la losa sigue el terreno vértice a vértice (triángulos de 16 m de lado como
-   máximo, cada vértice a la cota del relieve): baja con el cuadro unos 4 m hacia el sureste, sin zócalo.
+   máximo, cada vértice sobre el suelo tal como se dibuja, como el lecho de los puentes): baja con el cuadro unos
+   4 m hacia el sureste, sin zócalo. Con la cota del relieve en vez de la del suelo dibujado, la malla gruesa del
+   suelo la enterraba a trechos (se vio en las primeras capturas).
 6. **Los árboles se quedan al cargar** (`sinArboles` no se declara): es un parque. Al regenerar, los 15 árboles de
    la manzana `U1772-0179` se van con ella (R13); los del plano, segmentados aparte, siguen donde están.
 7. **Los Caobos: solo los caminos de 1936.** El issue pide «extensión de cada plano, sin trasladar su aspecto
