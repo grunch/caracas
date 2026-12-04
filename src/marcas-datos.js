@@ -40,6 +40,7 @@ import { MARCAS_SAN_PABLO } from './san-pablo-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
 import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
+import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -279,7 +280,7 @@ export const MARCAS = Object.freeze([
     dudas: 'La leyenda de 1843 nombra «Capuchinos» (S) y su letra cae sobre este solar, pero el templo estaba en obra (1841–1868): va desde 1889, con el primer plano que lo dibuja terminado.' },
   { id: 'san-agustin', hito: 'san-agustin', nombre: 'San Agustín', nace: 5, nivel: 3, alto: 32, fuente: `${P36} («Iglesia San Agustín»); IPC, Lo construido, pp.216–217: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf` },
   { id: 'nuevo-circo', hito: 'nuevo-circo', nombre: 'Nuevo Circo', nace: 5, nivel: 2, alto: 12, nota: 'La plaza de toros.', fuente: `${P36} («Nuevo Circo»); plano DCN de fotografías de 1946 («Nuevo Circo»): https://archive.org/details/WCWdb_18051; inauguración: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/` },
-  { id: 'liceo-andres-bello', nombre: 'Liceo Andrés Bello', x: 10310, y: 7860, nace: 5, nivel: 3, alto: 9, fuente: `${P36} («Liceo Andrés Bello»)` },
+  // el «Liceo Andrés Bello» del plano de 1936 es la Casona de San Lázaro: un nombre de su marca (src/religiosos-datos.js, #334)
   // sobre el cuadro de los canteros del plano de 1936 (el hito: solo el suelo ajardinado)
   { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881 según IAM Venezuela.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; el trazado de cada plano, sin la fuente de Narváez.']], nace: 3, nivel: 2,
     fuente: `${P89} (plaza E «de Carabobo»); ${P11} (plaza Z); ${P36} («Parque Carabobo»); inauguración en 1881 y reformas de 1911, 1924 y 1934: IAM Venezuela, https://iamvenezuela.org/2015/11/fuente-parque-carabobo/`,
@@ -437,5 +438,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_OCIO_1889, // el Hipódromo y el Circo de Puente Nuevo de 1889 (src/ocio-1889-datos.js)
   ...MARCAS_SAN_PABLO, // #246: la iglesia y plaza de San Pablo en 1772 y 1843, antes del teatro (src/san-pablo-datos.js)
   ...MARCAS_MUSEO_PAJARITOS, // la sede del Museo Boliviano en Pajaritos, 1936 en obras y 1946 (src/museo-pajaritos-datos.js)
+  ...MARCAS_RELIGIOSOS, // el Convento de Dominicas, la Casona de San Lázaro y el Santuario Expiatorio (src/religiosos-datos.js)
   ...MARCAS_PARAISO, // #266: el Monumento a Carabobo («La India») de El Paraíso, desde 1911 (src/paraiso-monumentos-datos.js)
 ])
