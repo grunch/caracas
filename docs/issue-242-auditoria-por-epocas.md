@@ -164,6 +164,11 @@ matriz de #397 siguen siendo **propuestas**: no se volvieron a verificar aquí.
 
 ### Lo que #397 todavía carga, y que no vive en ningún hijo
 
+> **Actualización del 4-12-2026:** las tres cosas de esta lista tienen destino en
+> [`issue-397-indice-faltantes.md`](issue-397-indice-faltantes.md), que pone además la matriz al día (los 64 issues
+> están cerrados). La fecha del 5-7-1936 del Instituto Anticanceroso **sí** está en el artículo de Soto: se cotejó
+> textualmente, y la ficha del plano de Sosa ya registra los indicios.
+
 1. **La fecha del plano de Sosa.** `fuentes/mapas/1935-uwm-agsl-caracas-monumental-sosa/ficha.json` sigue con
    `"año": 1935` y sus `notas` no registran los indicios de que sea posterior. La cautela sí se propagó a donde
    se usa: `specs/reglas/limites-1936.json` y `-1946.json`, `docs/teatro-ayacucho-integracion.md`,
