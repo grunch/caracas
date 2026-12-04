@@ -223,6 +223,21 @@ malla de casas de segundo pase en la baldosa del centro, por las casas a las que
 rama, misma cámara, en las seis épocas, con los datos completos
 (`TEMPLO=san-jacinto TEMPLO_GPU=1 node tests/e2e/capturas-templos.mjs`).
 
+## La plaza: rendimiento y capturas
+
+Medido con `tests/e2e/medir-rendimiento.mjs --gpu` sobre el sitio construido de `main` (`2e94dec0`) y de esta rama,
+con los datos completos del release `datos-2026-12-04-65d5c8a`, servidos con `vite preview --strictPort` en los
+puertos 5241 y 5242 (cwd de cada proceso comprobado), en dos rondas en orden inverso. Lo determinista: **+400
+triángulos** en cada vista (5.234.469 → 5.234.869 en el centro), +288 vértices, las mismas llamadas de dibujo (155,
+275 y 112), +1.056 bytes al abrir. Los tiempos no sirven para comparar: la máquina tenía la carga en 22–31 (otros
+agentes compilando) y `main` dio 8,0 y 13,9 ms por cuadro en el centro y la rama 15,3 y 13,3, con `casasMs` de 4.554
+y 11.577 en `main` y 5.193 y 9.551 en la rama: la dispersión de cada código es mayor que la diferencia entre los dos.
+Build: 400,5 kB de entrada y 251,9 de workers, dentro de los topes (402/253).
+
+`docs/capturas/san-jacinto-245/plaza-<antes|despues>-<año>-<arriba|costado>.webp`: `main` y esta rama, misma cámara,
+en las seis épocas (`TEMPLO=san-jacinto TEMPLO_GPU=1 node tests/e2e/capturas-templos.mjs`), con el servidor de
+desarrollo de cada árbol y los datos del release.
+
 ## Pendiente
 
 - **El mercado queda a caballo de la manzana (R13) y corrido unos 13 m al sur y 8 m al oeste de su contorno de
