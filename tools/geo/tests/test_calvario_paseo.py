@@ -32,3 +32,43 @@ def test_anillos_guarda_contorno_y_huecos_en_pixeles_enteros_y_descarta_lo_chico
     contorno, hueco = poligono
     assert len(contorno) == 8 and len(hueco) == 8
     assert all(isinstance(v, int) for v in contorno + hueco)
+
+
+def test_la_afin_recupera_una_transformacion_exacta():
+    from calvario_paseo import ajustar_afin, aplicar_afin
+    real = (1.05, 0.03, -500.0, -0.04, 0.87, 1200.0)
+    puntos = [(0, 0), (100, 0), (0, 50), (70, 80), (30, 10)]
+    assert ajustar_afin([(p, aplicar_afin(real, *p)) for p in puntos]) == pytest.approx(real)
+
+
+def test_el_calce_local_de_1911_es_una_afin_porque_la_semejanza_deja_los_puntos_lejos():
+    from calvario_paseo import CONTROLES_1911, calce_local_afin
+    _, cifras = calce_local_afin(CONTROLES_1911)
+    assert set(cifras['residuosM']) == set(CONTROLES_1911)
+    assert max(cifras['residuosM'].values()) < 7
+    assert min(cifras['semejanzaResiduosM'].values()) > 9
+    # sin corregir, la capilla se corría casi 25 m
+    assert cifras['sinCorregirM']['capilla'] > 24
+    # dejando uno fuera, la afín de los otros tres se mide en el que falta: estable cerca (capilla, viaducto) y no en
+    # los extremos (escalinata, estanque); el dossier y los textos lo dicen
+    loo = cifras['dejandoUnoFueraM']
+    assert set(loo) == set(CONTROLES_1911)
+    assert loo['capilla'] < 15 and loo['viaducto'] < 15
+    assert loo['escalinata'] > 100 and loo['estanque'] > 100
+
+
+def test_anillos_sin_simplificar_lleva_a_la_rejilla_sin_vertices_repetidos_ni_pellizcos():
+    # dos vértices a menos de medio píxel: al redondear caen en el mismo
+    casi = Polygon([(0, 0), (10.2, 0), (10.4, 0.1), (20, 0), (20, 20), (0, 20)])
+    [[contorno]] = anillos(casi, simplificar=False)
+    puntos = list(zip(contorno[::2], contorno[1::2]))
+    assert all(p != puntos[i - 1] for i, p in enumerate(puntos))
+    assert Polygon(puntos).is_valid
+    assert Polygon(puntos).area == pytest.approx(400, abs=2)
+
+
+def test_mascara_de_marca_los_pixeles_del_poligono_en_el_recorte():
+    from calvario_paseo import mascara_de
+    m = mascara_de([(110, 210), (120, 210), (120, 220), (110, 220)], (100, 200, 140, 240), (40, 40))
+    assert m.sum() == pytest.approx(100, abs=25)
+    assert m[15, 15] and not m[0, 0]
