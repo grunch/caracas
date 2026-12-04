@@ -57,6 +57,7 @@ import { calvarioPaseo } from './calvario-paseo.js'
 import { plazaVenezolano } from './plaza-venezolano.js'
 import { museoPajaritos } from './museo-pajaritos.js'
 import { religiosos } from './religiosos.js'
+import { ferrocarriles } from './ferrocarriles.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -105,6 +106,7 @@ export const HITOS = Object.freeze([
   ...calvarioPaseo, // #436: el paseo de El Calvario del plano de 1889 (caminos, jardines y escalinata), solo suelo
   plazaVenezolano, // #245: la plaza de San Jacinto / El Venezolano como suelo propio, en las seis épocas
   ...parquesTrazados, // #265, #266: los caminos de Los Caobos (1936) y las plazas de La India en El Paraíso (pedestal desde 1911)
+  ...ferrocarriles, // #273: las vías de los patios de Caño Amarillo (1889), el Central (1889) y Palo Grande (1911), solo suelo
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
