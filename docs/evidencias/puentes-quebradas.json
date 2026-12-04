@@ -1,5 +1,5 @@
 {
- "nota": "Puentes sobre las quebradas Catuche, Caroata y Anauco (#271): los ocho de la leyenda de 1843, ubicados por su letra sobre el plano, y lo que dibujan los planos de 1889 y 1936 en el mismo cruce. Las posiciones son píxeles del mosaico de 1936 leídos a ojo en recortes de los planos calzados; llevan el error del calce de cada plano (p90 de 18,27 m en 1843 y 12,93 m en 1889). Son el cruce de la calle con el cauce, no las cabezas del puente: no alcanzan para una huella ni para una marca. Las citas son textuales.",
+ "nota": "Puentes sobre las quebradas Catuche, Caroata y Anauco (#271): los ocho de la leyenda de 1843, ubicados por su letra sobre el plano, y lo que dibujan los planos de 1889, 1911, 1936 y 1946 en el mismo cruce. Las posiciones son píxeles del mosaico de 1936 leídos a ojo en recortes de los planos calzados; llevan el error del calce de cada plano (p90 de 18,27 m en 1843, 12,93 m en 1889, 12,19 m en 1911 y 3,53 m en 1946). Son el cruce de la calle con el cauce, no las cabezas del puente: no alcanzan para una huella ni para una marca. Las citas son textuales.",
  "clases_de_fuente": {
   "plano de época": "Plano del catálogo del repo, calzado sobre el mosaico de 1936.",
   "pintura de época": "Vista pintada en la época, con ficha en fuentes/imagenes.",
@@ -39,6 +39,22 @@
    "fecha_documento": {"desde":1936,"hasta":1936},
    "fecha_representada": {"desde":1936,"hasta":1936},
    "url": "https://archive.org/details/WCWdb_18053"
+  },
+  "plano1911": {
+   "tipo": "historica",
+   "anios": [1911],
+   "clase": "plano de época",
+   "fecha_documento": {"desde":1911,"hasta":1911},
+   "fecha_representada": {"desde":1911,"hasta":1911},
+   "url": "https://maps.princeton.edu/catalog/princeton-05741v14j"
+  },
+  "plano1946": {
+   "tipo": "historica",
+   "anios": [1946],
+   "clase": "plano de época",
+   "fecha_documento": {"desde":1946,"hasta":1950},
+   "fecha_representada": {"desde":1946,"hasta":1946},
+   "url": "https://archive.org/details/WCWdb_18051"
   },
   "blo": {
    "tipo": "historica",
@@ -123,7 +139,7 @@
    "nombre": "Puente de la Pastora (identificado acá con el actual Puente Carlos III)",
    "sistema": "Quebrada Catuche",
    "encuadre": "dentro",
-   "nota": "Que el «puente de la Pastora» de 1784 y de la leyenda de 1843 sea el que hoy se llama Carlos III es una identificación de este catálogo, no un hecho documentado. Se apoya en dos cosas: Blondet glosa el «puente nuevo» de 1784 como el Carlos III, y el objeto «Puente de Carlos III» de OpenStreetMap (`way/987814944`) cae en (8295, 4647), a unos 30 m del cruce leído en 1889. Ningún plano leído escribe «Carlos III». Las fuentes de archivo nombran este puente y el de la Trinidad como dos puentes distintos.",
+   "nota": "El plano de Razetti de 1911 rotula este cruce «Puente Carlos III»: su leyenda «Puentes», bajo «Sobre Catuche», dice «XXV Puente Carlos III O 13», y el XXV va sobre el mismo cruce que el símbolo de puente de 1889. Que ese Carlos III sea el «puente de la Pastora» de 1784 y de la leyenda de 1843 sigue siendo una identificación de este catálogo, por posición: ningún documento nombra a los dos. Se apoya en eso, en que Blondet glosa el «puente nuevo» de 1784 como el Carlos III y en que el objeto «Puente de Carlos III» de OpenStreetMap (`way/987814944`) cae en (8295, 4647), a unos 30 m del cruce leído en 1889. Las fuentes de archivo nombran este puente y el de la Trinidad como dos puentes distintos.",
    "contradicciones": [
     {
      "asunto": "Fecha y promotor",
@@ -146,10 +162,9 @@
     "Si en 1772 había obra iniciada: solo lo afirma Wikipedia, sin referencia",
     "Su luz en metros: una crónica dice «unos 30 m» de largo y 6 m de calzada, sin fuente",
     "La letra a de la leyenda de 1843 no se pudo leer con seguridad sobre el dibujo",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de la Pastora","desde":null,"hasta":null,"fuentes":["plano1843","blo"]},{"nombre":"Puente Carlos III","desde":null,"hasta":null,"fuentes":["wc3"]}],
+   "nombres": [{"nombre":"Puente de la Pastora","desde":null,"hasta":null,"fuentes":["plano1843","blo"]},{"nombre":"Puente Carlos III","desde":null,"hasta":null,"fuentes":["plano1911","wc3"]}],
    "cronologia": [
     {
      "tipo": "obra",
@@ -232,6 +247,21 @@
      "lectura": "Símbolo de puente (dos trazos paralelos) sobre la calle que cruza el Catuche, en (8350, 4670). Sin rótulo."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente Carlos III",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[8125,4450,8525,4850]},
+     "lectura": "El Catuche, sombreado, cruza bajo la calle en (8355, 4660), con el número XXV de la leyenda escrito encima, en (8375, 4620). La leyenda «Puentes», bajo «Sobre Catuche», dice «XXV Puente Carlos III O 13». No dibuja estribos."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -245,6 +275,21 @@
      "medible": false,
      "recorte": {"caja":[8205,4530,8445,4770]},
      "lectura": "La calle cruza la quebrada entre (8300, 4600) y (8350, 4700); el cauce se dibuja abierto, en raya y punto azul, al norte y al sur. Sin rótulo de puente."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[8125,4450,8525,4850]},
+     "lectura": "El cauce, en azul, baja del norte hasta (8300, 4595), al borde de la calle, y no sigue al sur. Ningún rótulo de puente: el más cercano es el de la esquina «Portillo». No se sabe si el puente seguía a la vista."
     }
    ]
   },
@@ -269,11 +314,10 @@
    "desconocido": [
     "Si en 1772 estaba en obra o concluido: las dos fechas que hay son de fuentes sin referencias",
     "Cuándo se cubre la quebrada al sureste de la esquina",
-    "Por qué el cruce de 1843 queda unos 60 m al norte del de 1889: es más que el error de su calce",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Por qué el cruce de 1843 queda unos 60 m al norte del de 1889: es más que el error de su calce, y el de 1911 cae donde el de 1889",
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de la Trinidad","desde":null,"hasta":null,"fuentes":["plano1843","plano1889"]},{"nombre":"Puente Trinidad","desde":null,"hasta":null,"fuentes":["plano1936"]}],
+   "nombres": [{"nombre":"Puente de la Trinidad","desde":null,"hasta":null,"fuentes":["plano1843","plano1889"]},{"nombre":"Puente Trinidad","desde":null,"hasta":null,"fuentes":["plano1911","plano1936"]}],
    "cronologia": [
     {
      "tipo": "levantamiento",
@@ -348,6 +392,21 @@
      "lectura": "Rótulo a lo largo de la calle; el Catuche, en azul, pasa bajo ella en (9335, 5620), junto al n.º 3."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente Trinidad",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[9130,5400,9530,5800]},
+     "lectura": "El Catuche, sombreado, cruza bajo la avenida y su línea de tranvía en (9350, 5620); el número XXVII va al sureste, en (9445, 5670), y «Pte. Trinidad» al suroeste, en (9240, 5730). La leyenda, bajo «Sobre Catuche»: «XXVII Puente Trinidad Av. N». El cruce cae donde el de 1889."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -361,6 +420,21 @@
      "medible": false,
      "recorte": {"caja":[9190,5460,9510,5780]},
      "lectura": "Nombre de la esquina en (9318, 5637). La quebrada se dibuja abierta al noroeste, hasta (9470, 5600), y no sigue al sureste."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Pte. Trinidad",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[9130,5400,9530,5800]},
+     "lectura": "Rótulo de la esquina en (9400, 5570). No hay cauce en azul: al oeste llegan a la avenida dos líneas paralelas sin color, en (9330, 5590), que el plano no distingue como quebrada. No se sabe si el puente seguía a la vista."
     }
    ]
   },
@@ -375,15 +449,19 @@
      "asunto": "Fecha",
      "estado": "pendiente",
      "afirmaciones": [{"dice":"Lo fabricó a sus expensas el sargento Nicolás Puncel hacia 1676","fuente":"sig"},{"dice":"Construido en 1775, en tiempos del gobernador Agüero","fuente":"sig2"}]
+    },
+    {
+     "asunto": "Sobre qué quebrada",
+     "estado": "pendiente",
+     "afirmaciones": [{"dice":"Está embutido en la canalización del Catuche","fuente":"sig"},{"dice":"La leyenda de 1911 lo pone «Sobre Punceres», con el Puente El Socorro, y no entre los puentes «Sobre Catuche»","fuente":"plano1911"}]
     }
    ],
    "desconocido": [
     "Toda fecha: las dos que hay son de crónicas sin referencias",
-    "Cuándo se cubre el Catuche en este cruce: el plano de 1936 ya no dibuja el cauce",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Cuándo se cubre la quebrada en este cruce: los planos de 1936 y 1946 ya no dibujan el cauce",
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de Punceles","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Punceres","desde":null,"hasta":null,"fuentes":["plano1936"]}],
+   "nombres": [{"nombre":"Puente de Punceles","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Puente Punceres","desde":null,"hasta":null,"fuentes":["plano1911"]},{"nombre":"Punceres","desde":null,"hasta":null,"fuentes":["plano1936","plano1946"]}],
    "cronologia": [
     {
      "tipo": "obra",
@@ -450,6 +528,21 @@
      "lectura": "El nombre ya es el de la esquina, en (9850, 6640). En este tramo el plano no dibuja el cauce."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente Punceres",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[9790,6400,10190,6800]},
+     "lectura": "La quebrada, sombreada, baja del noroeste y llega a la calle en (10010, 6590), donde termina su dibujo; el número XXXVIII va a lo largo de la calle, en (10055, 6580), y «Punceres» al suroeste, en (9860, 6680). La leyenda lo pone bajo «Sobre Punceres», no bajo «Sobre Catuche»: «XXXVIII Puente Punceres N 5», con el XXXVII, «Puente El Socorro E 3»."
+    },
+    {
      "anio": 1936,
      "estado": "desconocido",
      "certeza": "documentada",
@@ -463,6 +556,21 @@
      "medible": false,
      "recorte": {"caja":[9853,6526,10093,6766]},
      "lectura": "Nombre de esquina en (9973, 6646), junto a la «Plaza España». No hay cauce dibujado: no se sabe si el puente seguía a la vista."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Punceres",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[9790,6400,10190,6800]},
+     "lectura": "Rótulo de la esquina en (10010, 6620). No hay cauce dibujado: no se sabe si el puente seguía a la vista."
     }
    ]
   },
@@ -481,11 +589,10 @@
    ],
    "desconocido": [
     "Qué se reconstruyó tras la crecida de 1742",
-    "Que el puente de Candelaria de 1843 sea el de la esquina «Ña Romualda» es una inferencia por posición y por una crónica",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Que el puente de Candelaria de 1843 sea el de la esquina «Ña Romualda» es una inferencia por posición y por una crónica; el plano de 1911 confirma que en ese cruce había un «Puente La Rmlda»",
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de Candelaria","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Ña Romualda","desde":null,"hasta":null,"fuentes":["plano1889","plano1936"]}],
+   "nombres": [{"nombre":"Puente de Candelaria","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Ña Romualda","desde":null,"hasta":null,"fuentes":["plano1889","plano1936"]},{"nombre":"Puente La Rmlda","desde":null,"hasta":null,"fuentes":["plano1911"]}],
    "cronologia": [
     {
      "tipo": "apertura",
@@ -545,6 +652,21 @@
      "lectura": "Esquina «Ña Romualda» en (10100, 6990); el Catuche aparece en azul justo al sureste, desde (10110, 7010). La calle lleva una línea de trazos de tranvía."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente La Rmlda",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[9971,6780,10371,7180]},
+     "lectura": "El Catuche, sombreado, sale hacia el sureste desde la esquina, en (10215, 7020); el número XXXI va al norte de la avenida, en (10285, 6945), bajo el rótulo «Romualda». La leyenda, bajo «Sobre Catuche»: «XXXI Puente La Rmlda Av. E.», abreviado así."
+    },
+    {
      "anio": 1936,
      "estado": "desconocido",
      "certeza": "documentada",
@@ -558,6 +680,21 @@
      "medible": false,
      "recorte": {"caja":[10051,6825,10291,7065]},
      "lectura": "Nombre de esquina en (10171, 6945), con la «Plaza López» al norte. No hay cauce dibujado."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Romualda",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[9971,6780,10371,7180]},
+     "lectura": "Rótulo de la esquina en (10260, 6930). No hay cauce dibujado; al sureste sale un pasaje angosto, sin agua."
     }
    ]
   },
@@ -569,12 +706,11 @@
    "encuadre": "dentro",
    "contradicciones": [],
    "desconocido": [
-    "Toda su historia: no se encontró ninguna fuente escrita",
+    "Fechas, autor y obra: el único escrito hallado es la leyenda del plano de 1911, que solo da el nombre",
     "La leyenda de 1843 se lee «de Mouroy»: la identificación con Monroy sale de la posición y del nombre de la esquina",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de Monroy","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Monroy","desde":null,"hasta":null,"fuentes":["plano1889","plano1936"]}],
+   "nombres": [{"nombre":"Puente de Monroy","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Monroy","desde":null,"hasta":null,"fuentes":["plano1889","plano1936","plano1946"]},{"nombre":"Puente Monroy","desde":null,"hasta":null,"fuentes":["plano1911"]}],
    "cronologia": [{"tipo":"levantamiento","fecha":{"desde":1843,"hasta":1843},"dice":"La leyenda de 1843 lo enumera, con lectura dudosa","cita":"«de Mouroy» (letra e)","fuentes":["plano1843"],"certeza":"dudosa"}],
    "etapas": [
     {
@@ -623,6 +759,21 @@
      "lectura": "El Catuche, en azul, cruza la calle entre las esquinas «Perico» y «Monroy», en (10530, 7565)."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente Monroy",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[10360,7360,10760,7760]},
+     "lectura": "El Catuche, sombreado, cruza bajo la calle y su línea de tranvía en (10550, 7565); el número XXXIV va encima, en (10555, 7510), y «Monroy» al este. La leyenda, bajo «Sobre Catuche»: «XXXIV Puente Monroy E 4»."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -636,6 +787,21 @@
      "medible": false,
      "recorte": {"caja":[10480,7450,10720,7690]},
      "lectura": "El cauce se dibuja abierto y encajonado, de doble línea, y pasa bajo la calle en (10590, 7570), junto a la esquina «Monroy» (10624, 7579)."
+    },
+    {
+     "anio": 1946,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Monroy",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[10360,7360,10760,7760]},
+     "lectura": "El Catuche, en azul y de doble línea, pasa bajo la calle en (10585, 7560); «Monroy» es el rótulo de la esquina, al este."
     }
    ]
   },
@@ -657,10 +823,9 @@
     "Sus medidas",
     "Una fuente primaria para 1786–1790: el artículo remite al catálogo del IPC, que no se pudo consultar",
     "La esquina «Puente Anauco» de 1936 está sin verificar en el diccionario de esquinas",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente Anauco","desde":null,"hasta":null,"fuentes":["plano1843","plano1936"]}],
+   "nombres": [{"nombre":"Puente Anauco","desde":null,"hasta":null,"fuentes":["plano1843","plano1911","plano1936","plano1946"]}],
    "cronologia": [
     {
      "tipo": "obra",
@@ -735,6 +900,21 @@
      "lectura": "La calle, con su línea de trazos de tranvía, cruza el Anauco en (11490, 7190); al lado, el n.º 7 de la leyenda, que no está transcrita."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente Anauco",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[11320,7000,11720,7400]},
+     "lectura": "El Anauco, sombreado, cruza bajo la avenida y su línea de tranvía en (11510, 7185); el número XLV va al este, en (11580, 7150), y «Puente» escrito a lo largo del río, al noreste. La leyenda, bajo «Sobre Anauco»: «XLV Puente Anauco Av. E.»."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -748,6 +928,21 @@
      "medible": false,
      "recorte": {"caja":[11400,7020,11720,7340]},
      "lectura": "Rótulo en (11650, 7150); la calle es continua y el río, de doble línea azul clara, pasa bajo ella en (11520, 7200)."
+    },
+    {
+     "anio": 1946,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Pte. Anauco",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[11320,7000,11720,7400]},
+     "lectura": "El río, en azul y rotulado «Río Anauco», pasa bajo la calle en (11500, 7170); el rótulo «Pte. Anauco» va al este, en (11640, 7140)."
     }
    ]
   },
@@ -761,10 +956,10 @@
    "desconocido": [
     "Cuándo se cubre el Caroata al sur del puente: en 1889 el cauce ya termina en la calle",
     "Si el paso de agua P1772-001 del original de 1772 es este puente: es un indicio, no una lectura",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Qué quedó del puente bajo la reurbanización de El Silencio, que el plano de 1946 dibuja en el cruce",
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de San Pablo","desde":null,"hasta":null,"fuentes":["plano1843","plano1889"]},{"nombre":"Puente San Pablo","desde":null,"hasta":null,"fuentes":["plano1936"]}],
+   "nombres": [{"nombre":"Puente de San Pablo","desde":null,"hasta":null,"fuentes":["plano1843","plano1889"]},{"nombre":"Puente San Pablo","desde":null,"hasta":null,"fuentes":["plano1911","plano1936"]}],
    "cronologia": [
     {
      "tipo": "obra",
@@ -825,6 +1020,21 @@
      "lectura": "Rótulo sobre la calle. El Caroata, en azul, llega desde el norte hasta la calle en (8110, 7560) y no sigue al sur; una línea de trazos de tranvía baja junto a él."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente San Pablo",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[7930,7390,8330,7790]},
+     "lectura": "El Caroata, sombreado, baja del noroeste y termina en la calle en (8130, 7550): no sigue al sur. El número XV va junto al cauce, en (8135, 7530), y «Pte. San Pablo» al este, en (8250, 7530). La leyenda, bajo «Sobre Caroata»: «XV Puente San Pablo O 8»."
+    },
+    {
      "anio": 1936,
      "estado": "desconocido",
      "certeza": "documentada",
@@ -838,6 +1048,21 @@
      "medible": false,
      "recorte": {"caja":[8042,7467,8282,7707]},
      "lectura": "Nombre de esquina en (8162, 7587), frente al Teatro Municipal y la «Plaza Miranda». No hay cauce dibujado: no se sabe si el puente seguía a la vista."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[7930,7390,8330,7790]},
+     "lectura": "En el cruce, (8130, 7590), el plano dibuja la reurbanización de El Silencio: los bloques 2 y 7 y espacios abiertos con edificios a trazos. No dibuja el cauce, ni la calle de 1936, ni el rótulo. No se sabe qué quedó del puente."
     }
    ]
   },
@@ -850,11 +1075,10 @@
    "contradicciones": [],
    "desconocido": [
     "Una fuente con referencias para la fecha de hacia 1835",
-    "Que el «de la Unión» de 1843 sea el «Puente Nuevo» de 1889 y 1936 sale de la posición y de una crónica",
-    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra",
-    "Cómo lo dibujan los planos de 1911 y 1946: no se leyeron"
+    "Que el «de la Unión» de 1843 sea el «Puente Nuevo» de 1889, 1911, 1936 y 1946 sale de la posición y de una crónica",
+    "Luz, ancho, estribos y material medidos: los planos dan el cruce, no la obra"
    ],
-   "nombres": [{"nombre":"Puente de la Unión","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Puente Nuevo","desde":null,"hasta":null,"fuentes":["plano1889","plano1936"]}],
+   "nombres": [{"nombre":"Puente de la Unión","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Puente Nuevo","desde":null,"hasta":null,"fuentes":["plano1889","plano1911","plano1936","plano1946"]}],
    "cronologia": [
     {
      "tipo": "obra",
@@ -912,6 +1136,21 @@
      "lectura": "Rótulo sobre la calle; el Caroata, en azul, pasa bajo ella en (7775, 8115), junto al n.º 12."
     },
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Puente Nuevo",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.19,
+     "medible": false,
+     "recorte": {"caja":[7570,7910,7970,8310]},
+     "lectura": "El Caroata, sombreado, baja del noreste, cruza el encuentro de las calles en (7770, 8130) y sigue al sur; el número XVII va al este, en (7850, 8105), y «Pte. Nuevo» al noroeste, en (7690, 8020). La leyenda, bajo «Sobre Caroata»: «XVII Puente Nuevo O 12». El «Viaducto Unión» de esa leyenda es otro, el IX."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -925,6 +1164,21 @@
      "medible": false,
      "recorte": {"caja":[7643,7980,7883,8220]},
      "lectura": "Nombre de esquina en (7763, 8088); el Caroata se dibuja abierto, en raya y punto azul, al noreste y al sur del cruce."
+    },
+    {
+     "anio": 1946,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Pte. Nuevo",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 3.53,
+     "medible": false,
+     "recorte": {"caja":[7570,7910,7970,8310]},
+     "lectura": "El Caroata, en azul, baja del noreste y pasa bajo el cruce en (7765, 8115); al sur sigue en azul, a trazos, por la calle. Rótulo «Pte. Nuevo» en (7720, 8060)."
     }
    ]
   }
