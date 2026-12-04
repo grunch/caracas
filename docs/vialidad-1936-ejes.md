@@ -165,6 +165,10 @@ Lo que dice:
 - **La Sucre** no mejora: su calzada sur sigue sin correr (paso 2). La Fuerzas Armadas y la segunda de la Lecuna se
   mueven menos que el error de la medida (±1 m).
 
+Capturas del sitio, `main` a la izquierda y la rama a la derecha, desde arriba y en la misma cámara
+(`tests/e2e/capturas-ejes-1936.mjs`): los nueve tramos en 1936 y una vista general por época, en
+[`capturas/vialidad-1936-ejes/paso-1/`](capturas/vialidad-1936-ejes/paso-1/).
+
 **Lo que cambia fuera de 1936.** Las cuadras de 1772 (`V1772-…`) y las manzanas de 1911 (`M4-…`) también salen de
 la red y de la reserva, y los ids de las cuadras son su posición: un cambio de la red los renumera, y el id siembra
 las casas. Por eso cambian de forma, salen o entran el 15 % de las manzanas de 1772, el 22 % de las de 1911 y
