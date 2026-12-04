@@ -30,3 +30,22 @@ describe('Plaza Bolívar de Miraflores integrada',()=>{
   expect(ancho).toBeLessThanOrEqual(43.01);expect(fondo).toBeLessThanOrEqual(41.01)
  })
 })
+describe('galerías del mercado',()=>{
+ it('las traseras son ciegas: los muros de las crujías se tocan, sin rendijas entre ellos',async()=>{
+  const {crearPlazaBolivar}=await import('../../src/hitos/plaza-bolivar-modelo.js')
+  for(const anio of [1772,1843]){
+   const {capas}=crearPlazaBolivar({anio,nivelDetalle:'ciudad'})
+   for(const lado of capas.arquitectura.children){
+    const muros=lado.children.filter(o=>o.geometry?.type==='BoxGeometry'&&o.geometry.parameters.height===4.6&&o.geometry.parameters.depth===.45)
+    expect(muros).toHaveLength(12)
+    for(const signo of [-1,1]){
+     const tramo=muros.filter(o=>Math.sign(o.position.x)===signo).sort((a,b)=>a.position.x-b.position.x)
+     for(let k=1;k<tramo.length;k++){
+      const hueco=Math.abs(tramo[k].position.x-tramo[k-1].position.x)-(tramo[k].geometry.parameters.width+tramo[k-1].geometry.parameters.width)/2
+      expect(hueco).toBeLessThanOrEqual(1e-9)
+     }
+    }
+   }
+  }
+ })
+})
