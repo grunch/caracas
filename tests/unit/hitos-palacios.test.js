@@ -177,10 +177,11 @@ describe('los edificios civiles', () => {
     // María Auxiliadora (#338) y el Santuario San José del Ávila (#343) suman 458 y 528: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
     // con los dos se miden 674.668 y 1.154.256: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    // El Hipódromo y el Circo de Puente Nuevo de 1889 (#365, #366) suman 2.734 en los dos: contra main en e2422b76, que mide 675.388 y 1.155.677,
-    // la rama mide 678.122 y 1.158.411: los topes suben a 680.000 y 1.161.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(680_000)
-    expect(d.indices.length / 3).toBeLessThan(1_161_000)
+    // Las plazas de #392–#394 suman 1.032 y el Hipódromo y el Circo de 1889 (#365, #366), 2.734: contra main en e2422b76, que mide 675.388 y 1.155.677,
+    // con los dos se miden 679.154 y 1.159.443: los topes suben a 682.000 y 1.162.000 (lo medido más 2.000, redondeado hacia arriba),
+    // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(682_000)
+    expect(d.indices.length / 3).toBeLessThan(1_162_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })
