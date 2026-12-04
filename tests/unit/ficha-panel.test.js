@@ -377,6 +377,27 @@ describe('el panel de la ficha y el visor de fotos', () => {
     avisado.mockRestore()
   })
 
+  test('si falla una parte mientras otra viaja, la ficha sin texto avisa enseguida, y el aviso se va si su texto llega', async () => {
+    // Arrange
+    const avisado = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let resolverLenta
+    const lenta = vi.fn(() => new Promise((ok) => { resolverLenta = ok }))
+    const mala = vi.fn(async () => { throw new Error('sin red') })
+    const diferidas = crearFichas({ marcas, partes: [lenta, mala], epocaEn: () => epoca })
+    const panelDiferido = doc.body.hijos[2]
+    const faltan = () => panelDiferido.porClase('faltan').map((h) => h.textContent)
+
+    // Act
+    diferidas.abrir('plaza')
+
+    // Assert: no espera a la lenta para decir que algo no llegó
+    await vi.waitFor(() => expect(faltan()).toEqual(['No se pudo traer lo que se sabe de los lugares: recarga la página para leerlo.']))
+    resolverLenta(FICHAS)
+    await vi.waitFor(() => expect(faltan()).toEqual([]))
+    expect(panelDiferido.porClase('rige').map((h) => h.textContent)).toEqual(['desde 1889Plaza Bolívar', '1889Se hizo jardín.'])
+    avisado.mockRestore()
+  })
+
   test('engancharFichas pide las partes en reposo, sin esperar que se abra una ficha', () => {
     // Arrange
     const cargar = vi.fn(() => new Promise(() => {}))

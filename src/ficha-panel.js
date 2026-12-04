@@ -123,8 +123,10 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, partes 
   /** Lo que la ficha abierta dice de su texto: nada si ya está o si ninguna parte queda por llegar. */
   function avisoDeTexto() {
     if (!estado.marca || Object.hasOwn(textos, estado.marca.id)) return null
-    if (bloques.some((b) => b.pedido && !b.lista)) return TEXTO_EN_CAMINO
-    return bloques.some((b) => b.fallo) ? TEXTO_NO_LLEGO : null
+    // un bloque que falló pudo ser el suyo: lo dice aunque otros sigan viajando (si el texto llega igual, el
+    // aviso se va en cuanto llega)
+    if (bloques.some((b) => b.fallo)) return TEXTO_NO_LLEGO
+    return bloques.some((b) => b.pedido && !b.lista) ? TEXTO_EN_CAMINO : null
   }
 
   /** Recompone la ficha abierta solo si lo que llegó la cambia: su texto, o el aviso de que falta. */

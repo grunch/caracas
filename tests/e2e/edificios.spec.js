@@ -102,3 +102,14 @@ test('si el visor avisa «lista» antes de que la página escuche, la página ig
   soltar()
   await page.waitForFunction(() => window.lab?.visorListo === true, null, { timeout: 20000 })
 })
+
+// la lista se arma con las partes de las fichas que llegan: si una no llega, la vitrina sigue en pie y lo dice
+test('si un bloque de las fichas no llega, la lista se arma igual y avisa que faltan textos', async ({ page }) => {
+  await page.route(/\?vitrina/, (ruta) => ruta.fulfill({ body: '<!doctype html><title>vitrina</title>', contentType: 'text/html' }))
+  await page.route(/\/valle-fichas(-[\w-]+)?\.js(\?.*)?$/, (ruta) => ruta.abort())
+  await page.goto('/edificios.html')
+  const secciones = await (await page.waitForFunction(() => window.lab?.secciones)).jsonValue()
+  expect(secciones.length).toBeGreaterThan(5)
+  await expect(page.locator('#edificios li')).toHaveCount(secciones.length)
+  await expect(page.locator('p.faltan')).toHaveText('No llegaron algunos textos de los edificios: recarga la página para leerlos completos.')
+})

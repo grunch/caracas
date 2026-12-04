@@ -123,6 +123,10 @@ describe('el presupuesto del build', () => {
     const otros = [{ ruta: 'assets/ficha-panel-Z1.js', gzip: 9000 }, { ruta: 'assets/fichas-Z2.js', gzip: 9000 }, { ruta: 'assets/fichas-datos-Z3.js', gzip: 9000 }]
     expect(tamanosDelBuild(otros, '')).toMatchObject({ fichasParteKB: 0, fichasKB: 0, fichasBloques: 0 })
   })
+  it('cuenta todo nombre que acepta el glob de src/fichas-partes.js, con guion bajo o mayúsculas', () => {
+    const raros = [{ ruta: 'assets/centro_extra-fichas-Q1.js', gzip: 21 * 1024 }, { ruta: 'assets/Sur-fichas-Q2.js', gzip: 1024 }]
+    expect(tamanosDelBuild(raros, '')).toMatchObject({ fichasParteKB: 21, fichasKB: 22, fichasBloques: 2 })
+  })
   it('el informe de las fichas dice cuántos bloques son y cuánto suman, sin tope único', () => {
     expect(informeDeFichas({ fichasParteKB: 15, fichasKB: 32.1, fichasBloques: 3 }, { fichasParteKB: 20 }))
       .toBe('fichas: 3 bloques, 32.1 kB en total (sin tope único; el mayor, 15 kB, contra fichasParteKB 20)')

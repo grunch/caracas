@@ -119,7 +119,7 @@ export function informeDelPresupuesto(filas) {
 }
 
 /** Un bloque de fichas: el de un `src/<tema>-fichas.js`, que vite nombra `<tema>-fichas-<hash>.js`. */
-const BLOQUE_DE_FICHAS = /(?:^|\/)[a-z0-9]+(?:-[a-z0-9]+)*-fichas-[\w-]+\.js$/
+const BLOQUE_DE_FICHAS = /(?:^|\/)[\w-]+-fichas-[\w-]+\.js$/
 
 /**
  * Los grupos de JS del build, para su presupuesto. `archivos`: [{ ruta (dentro de dist), gzip (bytes) }];

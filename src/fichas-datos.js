@@ -2,8 +2,9 @@
  * Todas las fichas juntas: lo que el proyecto puede decir de cada lugar marcado, por época (formato en
  * src/fichas.js y specs/05). La clave es el id de la marca (src/marcas-datos.js). Este archivo no guarda textos:
  * los reúne de cada src/*-fichas.js (y de los cuatro *-datos.js cuyas fichas ya viajan con sus marcas, en
- * src/fichas-partes.js) para los tests y para la vitrina (src/edificios.js). El visor no lo importa: pide cada
- * bloque por separado, en reposo (src/ficha-panel.js), así ningún bloque único crece sin tope.
+ * src/fichas-partes.js) solo para los tests. El sitio no lo importa: el visor (src/ficha-panel.js) y la vitrina
+ * (src/edificios.js) piden cada bloque por separado con `partesDeFichas()` y los unen con `unirFichas()`, así
+ * ningún bloque único crece sin tope.
  *
  * AGREGAR FICHAS: en el archivo `src/<tema>-fichas.js` de su tanda, `export const FICHAS_<TEMA> = Object.freeze({ … })`.
  * No hace falta ninguna línea más: el nombre basta para que entre aquí y en el sitio (import.meta.glob). Si un

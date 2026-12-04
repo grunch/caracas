@@ -15,7 +15,12 @@ const vitrina = document.getElementById('vitrina')
 const marcas = normalizarMarcas(MARCAS, { hitos: HITOS, coords: { aMundo: (x, y) => ({ x, z: y }) } })
 // los textos, por las mismas partes que pide el visor (src/fichas-partes.js): importar src/fichas-datos.js
 // obligaría a vite a poner un trozo puente delante de cada bloque, y el visor pagaría dos pedidos por bloque
-const FICHAS = unirFichas(await Promise.all(partesDeFichas().map((cargar) => cargar())))
+// Un bloque que no llega no deja la vitrina sin lista: se arma con lo que llegó (lo que falte muestra la nota
+// de su marca) y se avisa arriba.
+const llegadas = await Promise.allSettled(partesDeFichas().map(async (cargar) => cargar()))
+const fallidas = llegadas.filter((r) => r.status === 'rejected')
+for (const r of fallidas) console.warn(`fichas: ${r.reason?.message ?? r.reason}`)
+const FICHAS = unirFichas(llegadas.filter((r) => r.status === 'fulfilled').map((r) => r.value))
 const secciones = seccionesDeEdificios(marcas, FICHAS)
 
 for (const s of secciones) {
@@ -27,6 +32,9 @@ for (const s of secciones) {
   if (s.antes) li.append(Object.assign(document.createElement('p'), { className: 'antes', textContent: `Antes, ${s.antes}.` }))
   if (s.texto) li.append(Object.assign(document.createElement('p'), { textContent: s.texto }))
   lista.append(li)
+}
+if (fallidas.length) {
+  lista.before(Object.assign(document.createElement('p'), { className: 'faltan', textContent: 'No llegaron algunos textos de los edificios: recarga la página para leerlos completos.' }))
 }
 
 let visorListo = false

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { describe, it, expect, vi } from 'vitest'
 import { unirFichas, fichasDelModulo } from '../../src/fichas.js'
 import { partesDeFichas, FICHAS_DE_LA_ENTRADA } from '../../src/fichas-partes.js'
@@ -58,6 +57,8 @@ describe('partesDeFichas', () => {
     expect(cargarA).toHaveBeenCalledTimes(1)
   })
 
+  // también es la guardia de que src/fichas-datos.js no vuelva a guardar textos propios: una ficha escrita ahí no
+  // está en ninguna parte del sitio, y esta igualdad falla
   it('las partes del sitio, unidas, son exactamente las fichas de src/fichas-datos.js', async () => {
     // Act
     const partes = await Promise.all(partesDeFichas().map((cargar) => cargar()))
@@ -73,16 +74,6 @@ describe('los bloques de src/*-fichas.js', () => {
     // Assert
     expect(porBloque.filter(([, ids]) => ids.length === 0)).toEqual([])
     expect(() => unirFichas(Object.values(BLOQUES).map(fichasDelModulo))).not.toThrow()
-  })
-
-  it('src/fichas-datos.js no guarda textos propios: una ficha nueva va en un src/*-fichas.js', () => {
-    // Arrange: el agregador solo reúne; si vuelve a guardar textos, vuelve a crecer como un bloque único
-    const fuente = readFileSync(new URL('../../src/fichas-datos.js', import.meta.url), 'utf8')
-    const codigo = fuente.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
-    // Assert: el extractor ve los textos si están, y el comentario del formato no lo engaña
-    expect(codigo).not.toMatch(/textos\s*:/)
-    expect('/* id: { textos: [] } */ const a = 1'.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/textos\s*:/)
-    expect("x({ 'a': { textos: [] } })").toMatch(/textos\s*:/)
   })
 
   it('las fichas que se mudaron del agregador a sus bloques siguen ahí (muestra de cada zona)', () => {

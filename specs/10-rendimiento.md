@@ -139,7 +139,10 @@ por época porque una ficha muestra los párrafos de todas sus épocas, y no se 
 se abre porque saber cuál es exigiría un índice en el JS de entrada y una línea a mano por ficha. El tope es
 ahora **por bloque**, `fichasParteKB` (el mayor; tope 20 kB): uno que lo pase se parte en dos archivos. El total
 y cuántos bloques son se informan sin tope (15 bloques y 70,9 kB al partir: +11 kB por perder el diccionario
-común del gzip, el 0,09 % de la primera visita) y cuentan, como todo lo que se baja, en `bytesAlAbrir`.
+común del gzip, el 0,09 % de la primera visita) y cuentan en `bytesAlAbrir` si se piden dentro de su ventana
+(4 s de quietud después del último hito): las partes arrancan a más tardar 3 s después de enganchar las fichas,
+que es mucho antes, pero una parte que siga bajando en ese momento cuenta solo lo que ya llegó, y una que no haya
+arrancado no cuenta. La medición del 03-12 dio 45 pedidos contra 33 de `main`.
 
 ## 4. Cómo está hecho
 

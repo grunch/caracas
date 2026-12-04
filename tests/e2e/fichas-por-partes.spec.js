@@ -37,7 +37,7 @@ async function ver(page, epoca) {
 test('sin tocar nada, el visor pide los bloques de las fichas por separado cuando queda libre', async ({ page }) => {
   const bloques = await listo(page)
   await expect.poll(() => bloques.size, { timeout: 20_000 }).toBeGreaterThan(5)
-  expect([...bloques]).toEqual(expect.arrayContaining(['centro-fichas', 'plazas-fichas', 'valle-fichas']))
+  await expect.poll(() => [...bloques], { timeout: 20_000 }).toEqual(expect.arrayContaining(['centro-fichas', 'plazas-fichas', 'valle-fichas']))
   expect(await page.evaluate(() => window.lab.fichas.abierta)).toBe(null)
 })
 
