@@ -1,5 +1,5 @@
 {
- "nota": "Caminos de salida, alcabalas y avenidas del oeste (#270, #275): qué acredita cada plano calzado y qué dicen las fuentes, con una fuente por afirmación. No trae ejes nuevos ni anchos: los cuatro ejes de 1772 ya están en tools/geo/referencias/1772-calles-1936.json y acá solo se citan. Las posiciones son píxeles del mosaico de 1936 leídos en recortes; sirven para encontrar el rótulo, no son un calce. Las citas son textuales; en los PDF la página es la impresa.",
+ "nota": "Caminos de salida, alcabalas y avenidas del oeste (#270, #275): qué acredita cada plano calzado y qué dicen las fuentes, con una fuente por afirmación. Los cuatro ejes de 1772 ya están en tools/geo/referencias/1772-calles-1936.json y acá solo se citan; los ejes y anchos nuevos se leyeron sobre los planos de 1889 y 1936 (puntos), con el error del calce de cada plano. Las posiciones son píxeles del mosaico de 1936 leídos en recortes; las de un rótulo sirven para encontrarlo. Las citas son textuales; en los PDF la página es la impresa.",
  "clases_de_fuente": {
   "plano de época": "Plano del catálogo del repo, calzado sobre el mosaico de 1936.",
   "secundaria con referencias": "Libro o artículo que cita sus fuentes. Es la única clase escrita que admite la certeza «documentada»; una afirmación en disputa no la lleva nunca.",
@@ -23,6 +23,7 @@
    "fecha_representada": {"desde":1843,"hasta":1843},
    "url": "https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas_(NYPL_b13925947-5382478).tiff"
   },
+  "plano1889": {"tipo":"historica","anios":[1889],"clase":"plano de época","fecha_documento":{"desde":1889,"hasta":1889},"fecha_representada":{"desde":1889,"hasta":1889},"url":"https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg"},
   "plano1911": {
    "tipo": "historica",
    "anios": [1911],
@@ -91,6 +92,11 @@
      "asunto": "Desde cuándo es el único camino a La Guaira",
      "estado": "pendiente",
      "afirmaciones": [{"dice":"Data de inicios del siglo XVIII y se empedró en 1762","fuente":"cil"},{"dice":"Era el único camino desde principios del siglo XVII","fuente":"alt"}]
+    },
+    {
+     "asunto": "Por dónde salía de Caracas",
+     "estado": "pendiente",
+     "afirmaciones": [{"dice":"El eje L1772-0077 sube por x 7950–8000, cerca del Catuche","fuente":"plano1772"},{"dice":"El «Camino viejo de la Guaira» sube por x 7600–7800, unos 125 m al oeste, entre la quebrada de Los Padrones y el Catuche","fuente":"plano1889"}]
     }
    ],
    "desconocido": [
@@ -98,9 +104,9 @@
     "Dónde estaba la puerta o alcabala en Caracas: el plano de 1772 dibuja una en este camino y no tiene pareja segura en 1936 (`EX1772-012`)",
     "La posición de la «Puerta de La Guaira» de la leyenda de 1843",
     "Fortines del tramo de Caracas, con fechas",
-    "Cómo lo dibujan los planos de 1889 y 1911: no se leyeron"
+    "Si la «Puerta de Caracas» de 1911 y 1936 es la «Puerta de La Guaira» de 1843: es la misma salida, pero no el mismo nombre"
    ],
-   "nombres": [{"nombre":"Camino de La Guaira","desde":null,"hasta":null,"fuentes":["plano1843"]}],
+   "nombres": [{"nombre":"Camino de La Guaira","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Camino viejo de la Guaira","desde":null,"hasta":null,"fuentes":["plano1889"]}],
    "cronologia": [
     {
      "tipo": "obra",
@@ -166,6 +172,52 @@
      "medible": false,
      "recorte": null,
      "lectura": "Letra z de la leyenda («id. de La Guaira»); la letra v es la «Puerta de La Guaira». La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+    },
+    {
+     "anio": 1889,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Camino viejo de la Guaira",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 13.11,
+     "puntos": [[7583,3100],[7650,3400],[7719,3700],[7791,4000],[7868,4300]],
+     "medible": true,
+     "recorte": {"caja":[7450,2950,8000,4400]},
+     "lectura": "Rótulo «Camino viejo de la Guaira» a lo largo de un doble trazo recto que baja del norte, entre la quebrada de Los Padrones y el Catuche, de (7583, 3100) a (7868, 4300), donde entra en La Pastora junto a «la Represa». El doble trazo está a unos 8 m de línea a línea; no se toma como ancho. A la altura de y 3719 corre unos 125 m al oeste del eje L1772-0077. Error: p90 del calce del plano (13,11 m)."
+    },
+    {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "inferida",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[7400,3150,8000,4500]},
+     "lectura": "Sin rótulo de camino. La calle que sube de La Pastora por el mismo rumbo llega a la esquina «Puerta de Caracas», hacia (7650, 3520); el borde de la hoja corta el dibujo hacia y 3200."
+    },
+    {
+     "anio": 1936,
+     "estado": "existente",
+     "certeza": "inferida",
+     "documento": "plano1936",
+     "fuentes": ["plano1936"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[7400,2950,8000,4550]},
+     "lectura": "Sin rótulo de camino. La calle que sube de La Pastora a la esquina «Puerta de Caracas» (7550, 3150) pasa a unos 10 m o menos del eje de 1889 en y 3700 y en y 4000 (lectura a ojo). Más al norte el plano solo dibuja veredas sin nombre."
     }
    ]
   },
@@ -229,6 +281,36 @@
      "lectura": "El plano no la rotula como carretera. La leyenda trae un «Camino de Catia» de signo dudoso. Que en 1843 estaba en obra sale de las fechas de la obra (1837–1845), no del plano."
     },
     {
+     "anio": 1889,
+     "estado": "existente",
+     "certeza": "inferida",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Camino de la Guayra",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[5900,5300,6900,5800]},
+     "lectura": "Rótulo «Camino de la Guayra» en (6100–6300, 5400–5550), al oeste de Las Tinajitas. La vía, de doble trazo, sale del caserío al norte del río Caroata, de (6500, 5605) a (6850, 5690), y el dibujo se acaba hacia x 6400; el ferrocarril lleva aparte la flecha «La Guayra». Que sea la carretera de 1845 y no el camino de Catia es una inferencia: va hacia Catia y el mismo plano llama «Camino viejo» al colonial."
+    },
+    {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "inferida",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[4400,4600,6300,5500]},
+     "lectura": "Vía en ocre, sin rótulo, de Las Tinajitas por «Agua Salud» (5600, 5260) hacia Catia, hasta el borde del dibujo en (4560, 4870), al norte del ferrocarril «F. L. G. C.». No se midió su distancia al eje de 1936."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -253,7 +335,7 @@
    "encuadre": "parcial",
    "nota": "Lo continúa la avenida Sucre, más abajo.",
    "contradicciones": [],
-   "desconocido": ["Si el «Camino de Catia» de 1845 y el «Viejo Camino del Oeste» son la misma vía: la fuente usa los dos nombres sin aclararlo","Su ancho","Cómo lo dibujan los planos de 1889 y 1911: no se leyeron"],
+   "desconocido": ["Si el «Camino de Catia» de 1845 y el «Viejo Camino del Oeste» son la misma vía: la fuente usa los dos nombres sin aclararlo","Su ancho","Cómo lo dibuja el plano de 1889: al sur del Caroata no se distingue un camino propio","El plano de 1911 no llega a Catia: la hoja trae ahí su leyenda"],
    "cronologia": [
     {
      "tipo": "apertura",
@@ -302,6 +384,22 @@
      "medible": false,
      "recorte": null,
      "lectura": "«id. de Catia», con un signo de lectura dudosa. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+    },
+    {
+     "anio": 1936,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1936",
+     "fuentes": ["plano1936"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
+     "nombre": "Calle Real de Colombia",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 1,
+     "puntos": [[6585,5703],[6720,5712]],
+     "medible": true,
+     "recorte": {"caja":[6500,5450,7100,5950]},
+     "lectura": "El tramo oeste del eje L1772-0076, de (6585, 5696) a (6720, 5725), cae a menos de 10 m del eje de la calle que el plano rotula «Calle Real de Colombia», al sur del río Caroata, leído en (6585, 5703) y (6720, 5712). Al este, el eje de 1772 baja hacia (7002, 5874) y se aparta de esa calle. El rótulo «Avenida Sucre» va por la otra orilla."
     }
    ]
   },
@@ -313,7 +411,7 @@
    "encuadre": "parcial",
    "nota": "Lo continúa la avenida San Martín, más abajo.",
    "contradicciones": [],
-   "desconocido": ["Fecha de la carretera de carruajes en el tramo urbano: la fuente solo fecha el tramo a Los Teques","Su ancho","Cómo lo dibujan los planos de 1889 y 1911: no se leyeron"],
+   "desconocido": ["Fecha de la carretera de carruajes en el tramo urbano: la fuente solo fecha el tramo a Los Teques","Su ancho antes de que la calle se edificara","El plano de 1889 rotula «Cruz de la Vega» en el borde de su hoja, donde las esquinas vecinas caen 100 a 150 m al noroeste de las de 1936: no se usó"],
    "nombres": [{"nombre":"Camino de la Vega","desde":null,"hasta":null,"fuentes":["plano1843","s93"]}],
    "cronologia": [
     {
@@ -365,19 +463,50 @@
      "lectura": "«id. de la Vega», con una cruz por signo. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
     },
     {
-     "anio": 1936,
+     "anio": 1911,
      "estado": "existente",
      "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[5300,8200,6900,9000]},
+     "lectura": "La calle con el tranvía en rojo va de la «Alcabala Palo Grande» (5500, 8800) al noreste, hacia Guarataro, con la esquina «Cruz de la Vega» rotulada hacia (6200, 8700). No rotula la calle."
+    },
+    {
+     "anio": 1936,
+     "estado": "existente",
+     "certeza": "inferida",
      "documento": "plano1936",
      "fuentes": ["plano1936"],
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": "Sur Ocho",
      "contradicciones": [],
+     "ancho_m": 13,
+     "error_m": 1,
+     "puntos": [[5830,8815],[6080,8756],[6458,8530],[6670,8300]],
+     "medible": true,
+     "recorte": {"caja":[5700,8250,6900,8950]},
+     "lectura": "«Sur Ocho» de la Plaza Italia (5760, 8830) a la de Capuchinos (6800, 8330), con la esquina «Cruz de la Vega» en (6230, 8700). Entre fachadas mide unos 13 m: 13,5 m en x 6080 y 12,4 m en y 8530, leídos a ojo a tres aumentos. Que sea el camino de La Vega lo dice FAC [7]; el eje L1772-0083 no la sigue: la cruza en «Cruz de la Vega», corre unos 35 m al norte de ella hacia el oeste y al este termina dentro de una manzana."
+    },
+    {
+     "anio": 1946,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": null,
+     "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
      "medible": false,
-     "recorte": {"caja":[5700,8300,6850,8850]},
-     "lectura": "La calle sigue ahí: «Sur Ocho» entre la Plaza de Capuchinos (6800, 8330) y la Plaza Italia (5760, 8830), con la esquina «Cruz de la Vega» en (6230, 8700)."
+     "recorte": {"caja":[5300,8150,6900,9300]},
+     "lectura": "La misma calle, con la esquina «Cruz de la Vega» rotulada hacia (6250, 8610). Leído sobre el plano reducido."
     }
    ]
   },
@@ -392,7 +521,7 @@
     "Ninguna fuente escrita leída lo describe",
     "Fecha de una carretera de carruajes a El Valle",
     "Por dónde cruzaba el Guaire en 1772: el eje llega a la ribera y el plano no define un puente",
-    "Cómo lo dibujan los planos de 1889 y 1911: no se leyeron"
+    "Si la calle del tranvía de 1911 es el mismo camino que rotula el plano de 1889: no se compararon sus ejes"
    ],
    "cronologia": [
     {
@@ -442,6 +571,36 @@
      "medible": false,
      "recorte": null,
      "lectura": "La leyenda no enumera un camino del Valle, pero sí su alcabala (letra w) y la calle «de la alcabala del Valle» (n.º 136)."
+    },
+    {
+     "anio": 1889,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Camino del Valle",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[9200,9900,9700,10250]},
+     "lectura": "Rótulo «Camino del Valle» en (9330–9550, 10030–10160), sobre un doble trazo que va de (9290, 9985) a (9560, 10165), al sur de la «Estación del Ferrocarril del Valle» y del puente n.º 14. Su extremo este queda a unos 35 m del eje L1772-0084."
+    },
+    {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "inferida",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[9300,8900,10200,10500]},
+     "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo» (9550, 10100)."
     }
    ]
   },
@@ -463,8 +622,8 @@
      ]
     }
    ],
-   "desconocido": ["No figura en el plano de 1772","Su ancho","Cómo lo dibujan los planos de 1889 y 1911: no se leyeron"],
-   "nombres": [{"nombre":"Camino de Sabana Grande","desde":null,"hasta":null,"fuentes":["plano1843"]}],
+   "desconocido": ["No figura en el plano de 1772","Su ancho","Cómo lo dibuja el plano de 1911: la hoja trae su leyenda al este de Quebrada Honda"],
+   "nombres": [{"nombre":"Camino de Sabana Grande","desde":null,"hasta":null,"fuentes":["plano1843"]},{"nombre":"Camino de Petare","desde":null,"hasta":null,"fuentes":["plano1889"]}],
    "cronologia": [
     {
      "tipo": "apertura",
@@ -509,6 +668,21 @@
      "medible": false,
      "recorte": null,
      "lectura": "Letra y de la leyenda. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+    },
+    {
+     "anio": 1889,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Camino de Petare",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[13600,7500,15400,8200]},
+     "lectura": "Rótulo «Camino de Petare» en (14450–14800, 8010–8120), sobre una vía que sale al este-sureste desde hacia (13600, 7960) hasta el borde del dibujo, hacia (14950, 8130), al sur del «Ferrocarril Central». No se comparó con la «Calle Real de Sabana Grande» de 1936, que el plano de 1889 no alcanza."
     },
     {
      "anio": 1936,
@@ -574,6 +748,36 @@
      "lectura": "Letra x de la leyenda, dibujada en (11420, 7160) sobre la calle que sale al este, unos 65 m antes de la letra f (el puente de Anauco). El plano no dibuja un edificio propio."
     },
     {
+     "anio": 1889,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Alcabala",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[11150,7020,11450,7250]},
+     "lectura": "Rótulo «Alcabala» en la esquina de (11315, 7127), al sureste de la plaza de Candelaria. Es un nombre de esquina: el plano no dibuja un edificio de alcabala."
+    },
+    {
+     "anio": 1911,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Alcabala",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[11050,6950,11750,7350]},
+     "lectura": "Rótulo «ALCABALA» en la esquina con la «S. 15», hacia (11300, 7140), al oeste del «Puente Anauco». Es un nombre de esquina."
+    },
+    {
      "anio": 1936,
      "estado": "desconocido",
      "certeza": "documentada",
@@ -587,6 +791,21 @@
      "medible": false,
      "recorte": {"caja":[11200,7050,11420,7250]},
      "lectura": "Queda el nombre en una esquina, (11310, 7151), a unos 140 m al oeste del rótulo «Puente Anauco». Es un topónimo: no prueba que hubiera alcabala en 1936."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Alcabala",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[11050,6950,11750,7350]},
+     "lectura": "Rótulo «Alcabala» hacia (11360, 7075), en la misma esquina. Es un nombre de esquina. Leído sobre el plano reducido."
     }
    ]
   },
@@ -597,7 +816,7 @@
    "sistema": "Alcabalas y puertas",
    "encuadre": "sin medir",
    "contradicciones": [],
-   "desconocido": ["Fecha de instalación y de cierre","El solar","Si la esquina «Alcabala Vieja» de 1936 es el mismo lugar: el extremo norte del camino del Valle de 1772 queda unos 165 m al sur de esa esquina"],
+   "desconocido": ["Fecha de instalación y de cierre","El solar","Si la esquina «Alcabala Sur» de 1889, que es la «Alcabala Vieja» de 1936, es el lugar de la alcabala de 1843: el extremo norte del camino del Valle de 1772 queda unos 165 m al sur de esa esquina, y la letra w no está ubicada"],
    "cronologia": [
     {
      "tipo": "levantamiento",
@@ -625,6 +844,36 @@
      "lectura": "Letra w de la leyenda. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
     },
     {
+     "anio": 1889,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Alcabala Sur",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[9400,9000,9950,9300]},
+     "lectura": "Rótulo «Alcabala Sur» en la esquina de (9742, 9127), al norte del Guaire y del puente n.º 15. Es un nombre de esquina: el plano no dibuja un edificio de alcabala."
+    },
+    {
+     "anio": 1911,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": "Alcabala",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[9300,8900,10200,9400]},
+     "lectura": "Rótulo «ALCABALA» a lo largo de la calle norte–sur, hacia (9820, 9040). Es un nombre de lugar."
+    },
+    {
      "anio": 1936,
      "estado": "desconocido",
      "certeza": "documentada",
@@ -638,6 +887,21 @@
      "medible": false,
      "recorte": {"caja":[9650,9020,9850,9220]},
      "lectura": "Queda el nombre en una esquina, (9745, 9120), con la cota 879,29. Es un topónimo: «vieja» dice que ya no lo era."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Alcabala",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[9300,8900,10200,9400]},
+     "lectura": "Rótulo «Alcabala» hacia (9820, 9090), sobre la calle norte–sur. Es un nombre de lugar. Leído sobre el plano reducido."
     }
    ]
   },
@@ -648,7 +912,7 @@
    "sistema": "Alcabalas y puertas",
    "encuadre": "sin medir",
    "contradicciones": [],
-   "desconocido": ["Toda su historia: ninguna fuente leída dice cuándo hubo ahí una alcabala; la leyenda de 1843 no la enumera","El plano de 1911 se leyó solo en este punto","El solar"],
+   "desconocido": ["Toda su historia: ninguna fuente leída dice cuándo hubo ahí una alcabala; la leyenda de 1843 no la enumera","El plano de 1889 no llega a esta esquina: su hoja termina hacia x 5853","El solar"],
    "cronologia": [
     {
      "tipo": "levantamiento",
@@ -705,6 +969,21 @@
      "medible": false,
      "recorte": {"caja":[5380,8880,5580,9080]},
      "lectura": "Nombre de esquina en (5480, 8980), al suroeste de la Plaza Italia. Es un topónimo."
+    },
+    {
+     "anio": 1946,
+     "estado": "desconocido",
+     "certeza": "documentada",
+     "documento": "plano1946",
+     "fuentes": ["plano1946"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
+     "nombre": "Alcabala",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[5300,8150,6900,9300]},
+     "lectura": "Rótulo «Alcabala» hacia (5510, 8890), al suroeste de la Plaza Italia, donde el plano de 1936 pone su esquina. Es un topónimo. Leído sobre el plano reducido."
     }
    ]
   },
@@ -761,7 +1040,7 @@
    "desconocido": [
     "El ensanche de 1924 que nombra el issue: la fuente leída solo habla de alumbrado y mejoras ese año",
     "Fechas de los tramos primero y segundo",
-    "El ancho anterior a 1952: ningún documento lo da",
+    "El ancho anterior a 1952: ningún documento escrito lo da; el plano de 1936 sí lo deja medir",
     "El nombre anterior a 1922 por tramo"
    ],
    "nombres": [{"nombre":"Avenida Sucre","desde":1922,"hasta":null,"fuentes":["s46"]}],
@@ -809,11 +1088,12 @@
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": "Avenida Sucre",
      "contradicciones": [],
-     "ancho_m": null,
-     "error_m": null,
-     "medible": false,
-     "recorte": {"caja":[2100,4350,4100,5100]},
-     "lectura": "Rótulo «AVENIDA SUCRE» desde la Plaza La Libertad (2180, 4450) hacia el este, hasta pasar (4000, 5000); edificada a trechos, con la Capilla de Catia y el depósito del MOP sobre ella."
+     "ancho_m": 9.5,
+     "error_m": 1,
+     "puntos": [[2600,4484],[2800,4522],[3200,4598],[3600,4716],[4000,4842],[4200,4881]],
+     "medible": true,
+     "recorte": {"caja":[2100,4350,4300,5100]},
+     "lectura": "Rótulo «AVENIDA SUCRE» desde la Plaza La Libertad (2180, 4450) hacia el este, hasta pasar (4000, 5000); edificada a trechos, con la Capilla de Catia y el depósito del MOP sobre ella. El plano la dibuja con dos líneas a unos 9 a 10 m una de otra (8,8 m en x 2620 y 10 m en x 3800, leídos a ojo a tres aumentos); las casas quedan detrás, sin línea de fachada continua. El mismo rótulo vuelve en Las Tinajitas, de (6150, 5300) a (6550, 5560), junto a la placita «Diego de Losada»."
     },
     {
      "anio": 1946,
@@ -847,7 +1127,7 @@
     }
    ],
    "desconocido": [
-    "El ancho anterior a 1954: ningún documento lo da y no se midió sobre el plano",
+    "El ancho anterior a 1954: ningún documento escrito lo da; el plano de 1936 sí lo deja medir",
     "Cuántas casas se demolieron en 1954 y cuáles",
     "Hasta dónde llegaba el nombre «Avenida San Martín» hacia el este en 1936: el plano rotula «Sur Ocho» el tramo de Capuchinos a la Plaza Italia",
     "Cómo rotula el plano de 1946 ese mismo tramo: no se lee en el plano reducido"
@@ -931,6 +1211,21 @@
    ],
    "etapas": [
     {
+     "anio": 1911,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1911",
+     "fuentes": ["plano1911"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1911,"hasta":1911},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[4200,8700,5700,9700]},
+     "lectura": "La calle con el tranvía en rojo sigue al suroeste de la «Alcabala Palo Grande» (5450, 8850) hasta (4300, 9530), y pasa por el «Pte. Los Suspiros» (4900, 9150). No rotula la calle."
+    },
+    {
      "anio": 1936,
      "estado": "existente",
      "certeza": "documentada",
@@ -939,11 +1234,12 @@
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": "Avenida San Martín",
      "contradicciones": [],
-     "ancho_m": null,
-     "error_m": null,
-     "medible": false,
+     "ancho_m": 16,
+     "error_m": 1,
+     "puntos": [[5200,9080],[5000,9182],[4630,9368]],
+     "medible": true,
      "recorte": {"caja":[4600,8300,6850,9600]},
-     "lectura": "Rótulo «AVENIDA SAN MARTIN» al suroeste de la esquina Alcabala, de (5400, 9000) a (4700, 9500), frente a la Casa de Maternidad. Al noreste, de la Plaza Italia a Capuchinos, la misma vía se rotula «Sur Ocho»."
+     "lectura": "Rótulo «AVENIDA SAN MARTIN» al suroeste de la esquina Alcabala, de (5400, 9000) a (4700, 9500), frente a la Casa de Maternidad. Entre las líneas de sus dos orillas mide unos 16 m (16 m en x 5200 y 15,5 m en x 4630, leídos a ojo a dos aumentos). Al noreste, de la Plaza Italia a Capuchinos, la misma vía se rotula «Sur Ocho»."
     },
     {
      "anio": 1946,
