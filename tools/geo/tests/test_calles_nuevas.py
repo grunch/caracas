@@ -25,3 +25,17 @@ def test_el_corrimiento_local_lleva_las_calles_viejas_a_las_de_1936():
     assert np.median(cy[adentro]) == pytest.approx(12, abs=1.5)
     corregidas = llevar(viejas, cx, cy)
     assert (corregidas[adentro] == calles36[adentro]).mean() > 0.97
+
+
+def test_los_tramos_de_1936_salen_con_el_eje_en_el_centro_de_la_calle_del_plano():
+    # #269: el eje de hoy corre 4 m al norte de una calle de 10 m del plano de 1936 (centrada en y=200, 0,5 m/px)
+    from tools.geo.calles_nuevas import ejes_de_1936
+    clases = np.full((400, 600), 3, np.uint8)
+    clases[190:210, :] = 1
+    tramos = [{'linea': [[0, 192], [600, 192]], 'en1936': True, 'nueva': False},
+              {'linea': [[0, 60], [600, 60]], 'en1936': False, 'nueva': False}]
+    salida = ejes_de_1936(tramos, clases, 0.5)
+    assert [y for _, y in salida[0]['linea']] == pytest.approx([200, 200], abs=1)
+    assert salida[0]['desvio1936_m'] == pytest.approx(4, abs=0.5)
+    assert salida[1] == tramos[1]
+    assert tramos[0]['linea'] == [[0, 192], [600, 192]]

@@ -223,3 +223,8 @@ test('los pasos que arman manzanas dependen de la regla de hitos y manzanas: com
  expect(pasos.map(p=>p.id)).toEqual(expect.arrayContaining(['manzanas-1772','manzanas-1843','referencia-1889','manzanas-1889','retiro-1772']))
  for(const p of pasos)expect(p.codigo.filter(r=>r==='tools/geo/hitos_manzanas.py'),p.id).toHaveLength(1)
 })
+
+test('calles-nuevas depende de los ejes de 1936: centra cada tramo de 1936 en la calle del plano (#269)',async()=>{
+ const {PASOS}=await import('../../tools/datos-pasos.mjs')
+ expect(PASOS.find(p=>p.id==='calles-nuevas').codigo).toContain('tools/geo/ejes_1936.py')
+})
