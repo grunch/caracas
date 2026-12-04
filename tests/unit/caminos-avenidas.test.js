@@ -59,6 +59,58 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
     }
   })
 
+  it('el plano de 1889 separa el camino viejo de La Guaira, que sale por el norte, del de la Guayra, que sale por Catia', () => {
+    const viejo = etapa('camino:la-guaira-colonial', 1889), nuevo = etapa('camino:carretera-la-guaira', 1889)
+    expect([viejo.nombre, viejo.certeza, viejo.medible, viejo.documento]).toEqual(['Camino viejo de la Guaira', 'documentada', true, 'plano1889'])
+    // que el de Catia sea la carretera de 1845 es una inferencia
+    expect([nuevo.nombre, nuevo.certeza]).toEqual(['Camino de la Guayra', 'inferida'])
+    expect(catalogo.fuentes.plano1889.anios).toEqual([1889])
+  })
+
+  it('a la altura de y 3719 el camino viejo de 1889 corre unos 125 m al oeste del eje de 1772, y la contradicción queda pendiente', () => {
+    // Arrange: x del eje de 1889 en y = 3719, interpolado entre sus puntos
+    const puntos = etapa('camino:la-guaira-colonial', 1889).puntos, y = 3719
+    const i = puntos.findIndex((p, k) => k + 1 < puntos.length && p[1] <= y && puntos[k + 1][1] >= y)
+    const [[ax, ay], [bx, by]] = [puntos[i], puntos[i + 1]]
+
+    // Act
+    const metros = (eje1772('L1772-0077').at(-1)[0] - (ax + (bx - ax) * (y - ay) / (by - ay))) * METRO
+
+    // Assert
+    expect(Math.round(metros / 5) * 5).toBe(125)
+    const c = de('camino:la-guaira-colonial').contradicciones.find((x) => x.asunto === 'Por dónde salía de Caracas')
+    expect([c.estado, c.afirmaciones.map((a) => a.fuente)]).toEqual(['pendiente', ['plano1772', 'plano1889']])
+    expect(c.afirmaciones[1].dice).toContain('unos 125 m al oeste')
+  })
+
+  it('las esquinas de alcabala de 1889 son las de 1936: «Alcabala» a menos de 15 m y «Alcabala Sur» a menos de 10 m de «Alcabala Vieja»', () => {
+    const esquina = (nombre) => esquinas.find((e) => e.nombre === nombre).px
+    for (const [id, nombre1889, nombre1936, tope] of [['alcabala:candelaria', 'Alcabala', 'Alcabala', 15], ['alcabala:el-valle', 'Alcabala Sur', 'Alcabala Vieja', 10]]) {
+      const e = etapa(id, 1889), [x, y] = e.lectura.match(/esquina de \((\d+), (\d+)\)/).slice(1).map(Number), [ex, ey] = esquina(nombre1936)
+      expect([e.estado, e.nombre], id).toEqual(['desconocido', nombre1889])
+      expect(Math.hypot(x - ex, y - ey) * METRO, id).toBeLessThan(tope)
+    }
+  })
+
+  it('el tramo oeste del camino de Catia de 1772 es la «Calle Real de Colombia» de 1936; el tramo este se aparta', () => {
+    const colombia = etapa('camino:catia', 1936).puntos, eje = eje1772('L1772-0076')
+    expect(etapa('camino:catia', 1936).nombre).toBe('Calle Real de Colombia')
+    for (const p of eje.slice(0, 3)) expect(distanciaAlEje(p, colombia), String(p)).toBeLessThan(10)
+    expect(distanciaAlEje(eje.at(-1), colombia)).toBeGreaterThan(50)
+  })
+
+  it('el eje de 1772 del camino de La Vega cruza la «Sur Ocho» en «Cruz de la Vega» y no la sigue', () => {
+    const surOcho = etapa('camino:la-vega', 1936).puntos, eje = eje1772('L1772-0083')
+    // cruza: sus dos extremos quedan a lados opuestos del tramo de la calle que pasa por la esquina
+    const [[ax, ay], [bx, by]] = [surOcho[1], surOcho[2]]
+    const lado = ([x, y]) => Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax))
+    expect(lado(eje[0]) * lado(eje.at(-1))).toBe(-1)
+    // y a unos 35 m de ella hacia el oeste
+    expect(Math.round(distanciaAlEje(eje[2], surOcho) / 5) * 5).toBe(35)
+    // que la «Sur Ocho» sea el camino de La Vega lo dice FAC, no el plano: queda como inferida
+    expect(etapa('camino:la-vega', 1936).certeza).toBe('inferida')
+  })
+
   it('el camino de La Vega de 1772 pasa a menos de 10 m de donde este catálogo leyó la esquina «Cruz de la Vega» (lectura propia, no un dato del repo)', () => {
     // Arrange: la esquina NO está en el diccionario de esquinas; es la posición leída a ojo que cita la etapa de 1936.
     // El test comprueba que la cuenta del documento sale de esa lectura, no que la lectura sea buena.
@@ -101,12 +153,17 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
   })
 
   it('las avenidas llevan su nombre desde 1922 y sus ensanches no entran en 1936 ni 1946', () => {
-    for (const id of ['avenida:sucre', 'avenida:san-martin']) {
+    // el ancho de 1936 se lee sobre el plano y queda por debajo del de la obra que lo ensancha
+    for (const [id, ensanche] of [['avenida:sucre', 26], ['avenida:san-martin', 30]]) {
       const t = de(id)
       expect(t.nombres.find((n) => n.nombre.startsWith('Avenida')).desde, id).toBe(1922)
-      for (const e of t.etapas) expect([e.estado, e.ancho_m], `${id} ${e.anio}`).toEqual(['existente', null])
-      expect(t.desconocido.join(' '), id).toMatch(/ancho anterior a 195[24]/)
+      for (const e of t.etapas) expect(e.estado, `${id} ${e.anio}`).toBe('existente')
+      const e36 = etapa(id, 1936)
+      expect([e36.medible, e36.puntos.length >= 2, e36.ancho_m < ensanche / 1.5], id).toEqual([true, true, true])
+      expect(etapa(id, 1946).ancho_m, `${id} 1946: el plano reducido no deja medir`).toBeNull()
+      expect(t.desconocido.join(' '), id).toMatch(/ancho anterior a 195[24]: ningún documento escrito lo da; el plano de 1936 sí lo deja medir/)
     }
+    expect([etapa('avenida:sucre', 1936).ancho_m, etapa('avenida:san-martin', 1936).ancho_m, etapa('camino:la-vega', 1936).ancho_m]).toEqual([9.5, 16, 13])
     expect(posteriores.find((t) => t.id === 'moderno:sucre-tercer-tramo-1952').desde).toBe(1952)
     expect(posteriores.find((t) => t.id === 'moderno:san-martin-ampliacion-1954').desde).toBe(1954)
   })
