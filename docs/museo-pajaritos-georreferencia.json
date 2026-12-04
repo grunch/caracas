@@ -1,0 +1,34 @@
+{
+  "fuente": "Plano DCN de 1936 (mosaico base del repositorio, 0,5 m por píxel) y plano DCN de 1946 (escaneo de 1950, fuentes/mapas/1950-archiveorg-plano-de-caracas-dcn/original.tif, llevado al mosaico con la cuadrícula impresa de tools/geo/gcp/1946-cuadricula.json: ajuste afín de la cuadrícula y tools/geo/geo1936.py px_a_grid)",
+  "sistema": "marco del hito universidad: origen en el píxel (8645, 7192) del mosaico de 1936, el medio del frente norte de la Universidad; a = metros al este a lo largo del eje del damero (0,9861, 0,1659); b = metros al sur",
+  "edificio": {
+    "nombre": "Museo Boliviano, sede de Pajaritos",
+    "ubicacion_segun_la_fuente": "«ubicado en la esquina de Pajaritos, entre la avenida Sur 2 y la calle Oeste 6»; «al Sur del templo de San Francisco» (Fundación Arquitectura y Ciudad, 20-3-2018: https://fundaayc.com/2018/03/20/1936-inauguracion-de-la-nueva-sede-del-museo-boliviano/)",
+    "esquina_pajaritos_px": [8744.8, 7446.6],
+    "cuadrante": "el extremo sureste de la manzana de la Universidad y San Francisco (U1772-0202): al sur de la iglesia, entre la Universidad y la calle del este, hasta la calle de Pajaritos"
+  },
+  "lectura_de_los_planos": {
+    "1936": "ventana x 8660–8820, y 7180–7450 del mosaico, a 6 aumentos: la iglesia («Iglesia San Francisco») en blanco con su cruz; al sur de ella, entre el rayado de la Universidad (a ≈ 50) y la calle del este, la franja sigue en blanco hasta b ≈ 97; solo los unos 8 m junto a la calle de Pajaritos (b ≈ 97 a 104,5) van rayados, de corrido con la Universidad",
+    "1946": "la misma ventana en el escaneo de 1950 (x 6375–6767, y 4579–4972 de la hoja para la ventana amplia): la franja entera va rayada como edificio público, de corrido con la Universidad y sin línea entre las dos, desde el pie de la iglesia (b ≈ 63 a 64 en este marco) hasta la calle de Pajaritos (b ≈ 104,5); el borde del este, con dos escalones, va de a ≈ 68 (b ≈ 74) a a ≈ 66,5 (b ≈ 94)",
+    "osm": "no se consultó una huella actual: no se sabe si el edificio sigue en pie"
+  },
+  "franja_m": {
+    "a": [50.5, 65.5],
+    "b": [64, 104.5],
+    "medidas": "15 × 40,5 m (607,5 m²)",
+    "error": "±3 m en la lectura; el calce del escaneo de 1950 tiene RMS LOO 2,07 m y máximo 5,06 m (fuentes/derivados/1946/calzado.json)",
+    "nota": "a0 = 50,5 deja 0,5 m con la reserva de la Universidad (RECINTO.a1 = 50), que es el lindero del oeste porque el plano no traza ninguno; b1 = 104,5 es la calle de Pajaritos, la misma que cierra la Universidad (RECINTO.b1 = 105); a1 = 65,5 queda dentro del borde de la manzana del modelo (a ≈ 68 en b = 64 y a ≈ 66,7 en b = 104,5)"
+  },
+  "vecinos": {
+    "san-francisco": "la planta de la iglesia del modelo termina en b = 55,2 (63,5 m de nave); la del plano de 1946 llega a b ≈ 64. Entre las dos quedan unos 9 m sin edificio: el museo empieza donde el plano dibuja el pie de la iglesia",
+    "universidad": "RECINTO a = -58 a 50, b = 0 a 105: la franja queda al este, sin tocarla",
+    "manzana": "U1772-0202, retirada desde 1889 por la Universidad y San Francisco (docs/manzanas-hitos.json): no queda manzana bajo el museo"
+  },
+  "marca_px": [8731, 7377],
+  "marca_nota": "el medio de la franja (a 58, b 84,25)",
+  "alto": {
+    "m": 10,
+    "fuente": "estimación: la foto de la fachada que publica la Fundación Arquitectura y Ciudad (sin autor, fecha ni licencia; leída como referencia, no reproducida) muestra dos plantas, la esquina curva con la puerta en arco y el rótulo «MUSEO BOLIVIANO»"
+  },
+  "fecha": "2026-12-04"
+}

@@ -6,6 +6,18 @@ Tarea del índice [#397](https://github.com/grunch/caracas/issues/397) para el
 (`docs/civiles-1935-integracion.md`), que lo nombra «el museo de Chataing (luego Biblioteca, Museo Boliviano
 y Prefectura)» y avisa de que **no es parte del Palacio de la Gobernación y no se dibuja**.
 
+## Actualización de #368 (4-12-2026): la mudanza ya tiene fuente
+
+Lo que abajo figura como «sin fuente» sobre la salida del museo **ya no lo es**: la nota de la Fundación
+Arquitectura y Ciudad «1936• Inauguración de la nueva sede del Museo Boliviano» (20-3-2018,
+<https://fundaayc.com/2018/03/20/1936-inauguracion-de-la-nueva-sede-del-museo-boliviano/>) cuenta que el 19 de
+abril de 1936 López Contreras inauguró la sede nueva de Pajaritos, de Villanueva, y llama a este edificio
+«La vieja sede de la institución al norte de la Plaza Bolívar». En marzo de 1936 el museo sigue aquí, así que la
+marca dice «Museo Boliviano» en 1911 y 1936, y **«Antiguo Museo Boliviano» en 1946**; la ficha de 1936 y 1946 lo
+cuenta con su fuente. El uso del edificio después de la mudanza sigue sin fuente con fecha (solo consta que más
+tarde fue Prefectura). La sede de Pajaritos está en [`museo-pajaritos-integracion.md`](museo-pajaritos-integracion.md).
+Las tablas y decisiones de abajo se dejan como se escribieron para #367 y #430.
+
 ## Qué se hizo y qué no
 
 **No se instala modelo 3D.** El issue lo pide en 1911, 1936 y 1946, y el edificio existía (y según la
