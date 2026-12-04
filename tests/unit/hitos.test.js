@@ -52,13 +52,12 @@ describe('las definiciones', () => {
 
   test('la plaza: mercado en 1772 y 1843, jardín con estatua desde 1889, nada en 1578', () => {
     const { partes, nace } = hito('plaza-bolivar')
-    const vida = (tipo) => partes.filter((p) => p.tipo === tipo).map((p) => [p.nace ?? nace, p.muere ?? 0])
+    const vida = (capa) => partes.filter((p) => p.capa === capa).map((p) => [p.nace ?? nace, p.muere ?? 0])
     expect(nace).toBe(1)
-    expect(vida('galeriasDeMercado')).toEqual([[1, 3]])
-    expect(vida('puestos')).toEqual([[1, 3]])
-    expect(vida('estatuaEcuestre')).toEqual([[3, 0]])
-    expect(vida('verjaPerimetral')).toEqual([[3, 0]])
-    expect(vida('terraza')).toEqual([[1, 3], [3, 4], [4, 0]])
+    expect(vida('mercado')).toEqual([[1, 3]])
+    expect(vida('jardin')).toEqual([[3, 0]])
+    expect(vida('suelo')).toEqual([[1, 3], [3, 4], [4, 0]])
+    expect(vida('arbolado')).toEqual([[3, 4], [4, 5], [5, 0]])
   })
 })
 
@@ -188,7 +187,7 @@ describe('construirHitos', () => {
     const { desde, hasta } = datos.rangos.find((r) => r.id === 'plaza-bolivar')
     const vidas = new Set()
     for (let i = desde; i < hasta; i++) vidas.add(`${datos.vidas[i * 2]},${datos.vidas[i * 2 + 1]}`)
-    expect([...vidas].sort()).toEqual(['1,3', '3,0', '3,4', '4,0'])
+    expect([...vidas].sort()).toEqual(['1,3', '3,0', '3,4', '4,0', '4,5', '5,0'])
   })
 
   test('el ancla de cada vértice es el origen de su hito, y la distancia a la plaza, la del hito', () => {
