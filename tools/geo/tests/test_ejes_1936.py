@@ -1,0 +1,221 @@
+"""El eje de 1936 de cada tramo: dónde corre la calle del plano respecto del eje de hoy (#269)."""
+import json
+
+import numpy as np
+import pytest
+from shapely.geometry import LineString, Point
+
+import ejes_1936 as ej
+
+METRO = 0.5
+
+
+def perfil(libre_desde_m, libre_hasta_m, alcance_m=ej.ALCANCE_M):
+    """Un perfil perpendicular al eje (posición 0 = el eje): lleno salvo entre las dos posiciones."""
+    posiciones = np.arange(-alcance_m, alcance_m + METRO / 2, METRO)
+    return ~((posiciones >= libre_desde_m) & (posiciones <= libre_hasta_m))
+
+
+def plano_con_calle(centro_y_px, ancho_m, forma=(400, 600)):
+    """Un plano lleno de casas con una calle horizontal libre de `ancho_m`, centrada en la fila `centro_y_px`."""
+    lleno = np.ones(forma, bool)
+    medio = ancho_m / METRO / 2
+    lleno[int(round(centro_y_px - medio)):int(round(centro_y_px + medio)), :] = False
+    return lleno
+
+
+# --- la calle libre de un perfil ----------------------------------------------------------------------------
+
+def test_calle_centrada_en_el_eje():
+    centro, ancho = ej.tramo_libre(perfil(-4, 4), METRO)
+    assert centro == pytest.approx(0, abs=METRO)
+    assert ancho == pytest.approx(8.5, abs=METRO)
+
+
+def test_eje_sobre_las_casas_de_un_lado_encuentra_la_calle_de_al_lado():
+    # el eje de hoy pasa 2 m dentro de la fachada norte: la calle del plano está entre 2 y 10 m
+    centro, ancho = ej.tramo_libre(perfil(2, 10), METRO)
+    assert centro == pytest.approx(6, abs=METRO)
+    assert ancho == pytest.approx(8.5, abs=METRO)
+
+
+def test_un_hueco_entre_casas_no_es_la_calle():
+    lleno = perfil(-1, 1)          # 2 m entre dos casas, sobre el eje
+    lleno &= perfil(5, 13)         # la calle, 5 m más allá
+    centro, _ = ej.tramo_libre(lleno, METRO)
+    assert centro == pytest.approx(9, abs=METRO)
+
+
+def test_la_calle_lejos_del_eje_no_cuenta():
+    assert ej.tramo_libre(perfil(8, 16), METRO) is None
+
+
+def test_sin_fachada_de_un_lado_no_se_mide():
+    # una plaza o un solar: lo libre llega al borde del perfil
+    assert ej.tramo_libre(perfil(-4, ej.ALCANCE_M + 1), METRO) is None
+
+
+# --- un tramo contra el plano -------------------------------------------------------------------------------
+
+def test_mide_el_desvio_con_el_signo_de_la_normal():
+    lleno = plano_con_calle(centro_y_px=200, ancho_m=10)
+    # eje de izquierda a derecha, 4 m al norte (y menor) del centro de la calle: la normal (-ty, tx) = (0, 1) apunta al sur
+    medida = ej.medir_tramo([[100, 192], [500, 192]], lleno, METRO)
+    assert medida['desvio_m'] == pytest.approx(4, abs=METRO)
+    assert medida['ancho_m'] == pytest.approx(10, abs=1)
+    assert medida['dispersion_m'] <= METRO
+    assert ej.es_fiable(medida)
+
+
+def test_el_tramo_que_da_a_una_plaza_no_se_mide():
+    lleno = plano_con_calle(centro_y_px=200, ancho_m=10)
+    lleno[:200, :] = False         # al norte no hay fachada
+    assert ej.medir_tramo([[100, 200], [500, 200]], lleno, METRO) is None
+
+
+def test_un_desvio_chico_no_se_corrige():
+    lleno = plano_con_calle(centro_y_px=200, ancho_m=10)
+    medida = ej.medir_tramo([[100, 199], [500, 199]], lleno, METRO)
+    assert not ej.es_fiable(medida)
+
+
+# --- la red centrada ----------------------------------------------------------------------------------------
+
+def red_en_cruz():
+    """Una calle este-oeste partida en dos tramos por una norte-sur, que también son dos."""
+    return [
+        {'linea': [[0, 100], [50, 100], [100, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 100], [200, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 0], [100, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 100], [100, 200]], 'en1936': True, 'nueva': False},
+    ]
+
+
+def test_centrar_mueve_el_tramo_y_su_nudo_sigue_en_la_calle_que_cruza():
+    tramos = red_en_cruz()
+    desvios = {0: 4.0, 1: 4.0}     # la calle este-oeste del plano corre 4 m (8 px) al sur del eje de hoy
+    salida = ej.centrar(tramos, desvios, METRO)
+    assert salida[0]['linea'][1] == pytest.approx([50, 108])
+    # el nudo del cruce baja por la norte-sur, que no se movió
+    assert salida[0]['linea'][-1] == pytest.approx([100, 108])
+    assert salida[1]['linea'][0] == pytest.approx([100, 108])
+    assert salida[2]['linea'][-1] == pytest.approx([100, 108])
+    assert salida[3]['linea'][0] == pytest.approx([100, 108])
+    # las puntas sueltas se corren con su tramo; la norte-sur no se mueve en sus puntas libres
+    assert salida[0]['linea'][0] == pytest.approx([0, 108])
+    assert salida[2]['linea'][0] == pytest.approx([100, 0])
+    assert salida[0]['desvio1936_m'] == 4.0
+    assert 'desvio1936_m' not in salida[2]
+
+
+def test_centrar_no_toca_la_entrada_ni_los_tramos_verificados():
+    tramos = red_en_cruz()
+    tramos[1] = {**tramos[1], 'verificada': 'recuperado-x'}
+    copia = [dict(t, linea=[list(p) for p in t['linea']]) for t in tramos]
+    salida = ej.centrar(tramos, {0: 4.0, 1: 4.0}, METRO)
+    assert tramos == copia
+    assert salida[1]['linea'][-1] == [200, 100]
+
+
+def test_centrar_conserva_las_caras_de_la_red():
+    from caras import caras_de
+    tramos = [
+        {'linea': [[0, 0], [100, 0]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 0], [100, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 100], [0, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[0, 100], [0, 0]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 0], [200, 0]], 'en1936': True, 'nueva': False},
+        {'linea': [[200, 0], [200, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[200, 100], [100, 100]], 'en1936': True, 'nueva': False},
+    ]
+    salida = ej.centrar(tramos, {1: 3.0}, METRO)
+    assert len(caras_de([t['linea'] for t in salida])) == len(caras_de([t['linea'] for t in tramos])) == 2
+
+
+def test_un_desvio_sin_solucion_estable_no_dispara_el_nudo():
+    # dos tramos casi paralelos que se juntan, cada uno con su desvío: el cruce de las paralelas se iría lejos
+    tramos = [
+        {'linea': [[0, 100], [100, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[100, 100], [200, 100.5]], 'en1936': True, 'nueva': False},
+    ]
+    salida = ej.centrar(tramos, {0: 2.0, 1: 4.0}, METRO)
+    nudo = np.array(salida[0]['linea'][-1])
+    assert np.linalg.norm(nudo - [100, 100]) <= 8 / METRO + 1e-6
+    assert salida[1]['linea'][0] == salida[0]['linea'][-1]
+
+
+def test_las_dos_calzadas_de_hoy_que_se_cruzarian_quedan_como_estaban():
+    # una avenida de hoy con dos calzadas (dos ejes a 3–8 m) sobre una sola calle de 1936: centradas se cruzan
+    tramos = [
+        {'linea': [[0, 100], [100, 100], [200, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[0, 116], [100, 110], [200, 116]], 'en1936': True, 'nueva': False},
+        {'linea': [[0, 300], [200, 300]], 'en1936': True, 'nueva': False},
+    ]
+    salida, descartados = ej.centrar_sin_cruces(tramos, {0: 5.0, 1: -1.0, 2: 2.0}, METRO)
+    assert descartados == [0, 1]
+    assert salida[0]['linea'] == tramos[0]['linea'] and salida[1]['linea'] == tramos[1]['linea']
+    assert salida[2]['linea'][0] == pytest.approx([0, 304])
+    assert ej.cruces_sin_nudo(salida) == []
+
+
+# --- lo que la reserva de calzada borra -------------------------------------------------------------------
+
+def test_la_reserva_del_eje_corrido_borra_casas_y_la_del_centrado_no():
+    lleno = plano_con_calle(centro_y_px=200, ancho_m=10)
+    corrido = ej.casas_en_reserva([[[0, 192], [600, 192]]], lleno, METRO)
+    centrado = ej.casas_en_reserva([[[0, 200], [600, 200]]], lleno, METRO)
+    assert centrado == 0
+    # 600 px de largo (300 m) por unos 2,5 m de casas dentro de la banda de ±3,5 m
+    assert corrido == pytest.approx(300 * 2.5, rel=0.25)
+
+
+# --- de dónde sale el ancho de más (los nueve tramos) ------------------------------------------------------
+
+def test_bordes_a_cada_lado_del_eje():
+    posiciones = np.arange(-10, 10.01, 0.5)
+    dentro = (posiciones <= -3) | (posiciones >= 6)
+    assert ej.bordes(posiciones, dentro) == (6, 3)
+
+
+def test_bordes_sin_nada_de_un_lado():
+    posiciones = np.arange(-10, 10.01, 0.5)
+    mas, menos = ej.bordes(posiciones, posiciones >= 6)
+    assert mas == 6 and np.isnan(menos)
+
+
+def test_descomponer_reparte_el_exceso():
+    fila = ej.descomponer({'plano': (6, 3), 'casas': (6, 5), 'manzanas': (12, 5)})
+    assert fila == {'plano_m': 9, 'casas_m': 11, 'manzanas_m': 17, 'exceso_m': 8, 'por_reserva_m': 2, 'por_manzana_m': 6}
+
+
+def test_medir_exceso_separa_la_reserva_de_la_manzana():
+    # calle de 10 m centrada en y=200; las casas del vectorizado llegan a la fachada sur y quedan 2 m atrás al norte;
+    # la manzana norte del sitio queda 4 m más atrás que sus casas
+    lleno = plano_con_calle(centro_y_px=200, ancho_m=10)
+    tramos = [{'linea': [[0, 200], [600, 200]], 'en1936': True, 'nueva': False}]
+    techo_n, techo_s = [[100, 120], [500, 120], [500, 186], [100, 186]], [[100, 210], [500, 210], [500, 280], [100, 280]]
+    ciudad = {'vertices': [c for p in techo_n + techo_s for c in p], 'techos': [[0, 4], [4, 4]]}
+    informe = {'manzanas': [{'poligono': [[50, 100], [550, 100], [550, 178], [50, 178]]},
+                            {'poligono': [[50, 210], [550, 210], [550, 300], [50, 300]]}]}
+    medida = ej.medir_exceso(tramos, lleno, ciudad, {1936: informe}, (300, 200), METRO)
+    fila = medida['1936']
+    assert fila['plano_m'] == pytest.approx(10, abs=0.5)
+    assert fila['por_reserva_m'] == pytest.approx(2, abs=0.5)
+    assert fila['por_manzana_m'] == pytest.approx(4, abs=0.5)
+
+
+def test_la_linea_de_comandos_escribe_el_informe(tmp_path):
+    import cv2
+    clases = np.full((400, 600), 3, np.uint8)
+    clases[190:210, :] = 1                      # una calle de 10 m centrada en y=200
+    cv2.imwrite(str(tmp_path / 'clases.png'), clases)
+    tramos = [{'linea': [[0, 192], [600, 192]], 'en1936': True, 'nueva': False},
+              {'linea': [[0, 60], [600, 60]], 'en1936': False, 'nueva': False}]
+    (tmp_path / 'tramos.json').write_text(json.dumps({'tramos': tramos}))
+    salida = tmp_path / 'informe' / 'ejes.json'
+    ej.main([str(tmp_path / 'clases.png'), str(tmp_path / 'tramos.json'), str(salida)])
+    informe = json.loads(salida.read_text())
+    assert informe['resumen']['fiables'] == 1
+    assert informe['tramos'][0]['desvio_m'] == pytest.approx(4, abs=0.5) and informe['tramos'][0]['corrido']
+    reserva = informe['reserva']['casas_del_plano_borradas_m2']
+    assert reserva['ejes_centrados'] < reserva['red_de_hoy']
