@@ -79,12 +79,14 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     expect(atlas.fuentes.almandoz2021.clase).toBe('secundaria sin referencias')
   })
 
-  it('las marcas que cita existen, las cuatro de 1936 siguen siendo marcas del plano de 1936, y el atlas no agrega ninguna', () => {
+  it('las marcas que cita existen, tres de las de 1936 siguen siendo marcas del plano de 1936, y el atlas no agrega ninguna', () => {
     const ids = new Set(MARCAS.map((m) => m.id))
     for (const e of atlas.elementos) if (e.marca) expect(ids.has(e.marca), `${e.id} → ${e.marca}`).toBe(true)
-    // la Escuela de Música ya tiene hito; las otras tres siguen sin él, porque su alzado no está documentado
+    // la Escuela de Música ya tiene hito; el Liceo Andrés Bello pasó a ser un nombre de la marca «san-lazaro», con su
+    // hito (#334); las otras dos siguen sin él, porque su alzado no está documentado
     expect(MARCAS.find((x) => x.id === 'escuela-musica').hito).toBe('escuela-musica')
-    for (const id of ['escuela-musica', 'liceo-andres-bello', 'viaducto-union', 'plaza-henry-clay']) {
+    expect(MARCAS.find((x) => x.id === 'san-lazaro').hito).toBe('san-lazaro')
+    for (const id of ['escuela-musica', 'viaducto-union', 'plaza-henry-clay']) {
       const m = MARCAS.find((x) => x.id === id)
       if (id !== 'escuela-musica') expect(m.hito, id).toBeUndefined()
       expect(m.nace, id).toBe(5)
