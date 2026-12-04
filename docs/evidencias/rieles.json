@@ -550,9 +550,9 @@
    "contradicciones": [],
    "desconocido": [
     "La fecha cierta de la inauguración: Morrison la declara incierta",
-    "Las calles de cada línea: la fuente da solo los extremos",
-    "Cocheras y establos",
-    "Cómo dibuja el plano de 1889 el resto de la red: solo se leyó el tramo de la estación"
+    "Las calles de cada línea: la fuente da solo los extremos, y el plano de 1889 no tiene signo de tranvía en su leyenda; la línea negra de trazo y punto que corre por varias de sus calles no se recorrió entera ni se digitalizó",
+    "La cochera del Tranvía Caracas: la lista de edificios del plano de 1889 la numera 39, y el número no se encontró en el plano en una búsqueda por recortes",
+    "Establos y la planta de las cocheras"
    ],
    "cronologia": [
     {
@@ -586,13 +586,29 @@
      "cita": "«Treinta y un tranvías corrían sobre las calles de Caracas en 1891.»",
      "fuentes": ["css"],
      "certeza": "documentada"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1889,"hasta":1889},
+     "dice": "En 1889 hay cinco líneas de tranvías, que llegan a los extremos de la ciudad",
+     "cita": "«La locomoción urbana de las personas se hace por medio de un buen servicio de coches y de cinco líneas de tranvías que van á los extremos de la ciudad.» (texto «Datos generales» del plano)",
+     "fuentes": ["plano1889"],
+     "certeza": "documentada"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1889,"hasta":1889},
+     "dice": "Las dos empresas tienen edificio propio: la lista de edificios del plano numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar»; el 40 está en la calle que sale al este hacia San Bernardino y la estación del Ferrocarril Central, en (12073, 7269), donde lo pone el calce del plano",
+     "cita": "«39 Tranvías de Caracas» y «40 Tranvías Bolívar» (lista de edificios del plano)",
+     "fuentes": ["plano1889"],
+     "certeza": "documentada"
     }
    ],
    "etapas": [
     {
      "anio": 1889,
      "estado": "existente",
-     "certeza": "inferida",
+     "certeza": "documentada",
      "documento": "plano1889",
      "fuentes": ["plano1889"],
      "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
@@ -601,8 +617,8 @@
      "ancho_m": null,
      "error_m": 12.93,
      "medible": false,
-     "recorte": {"caja":[6900,6500,7500,6750]},
-     "lectura": "Una línea de trazos, roja y negra, sale de la «Estación» del ferrocarril de La Guaira en (6960, 6560) y va al este por el «Viaducto Unión». Coincide con la línea del Tranvía Bolívar de 1885; que ese trazo sea el tranvía es una inferencia: la leyenda del plano no está transcrita."
+     "recorte": {"caja":[6900,6500,12300,7400]},
+     "lectura": "Que la red existe lo dice el propio plano: su texto cuenta «cinco líneas de tranvías» y su lista de edificios numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (el 40, al este, en (12073, 7269)). Lo que no dice es por qué calles: la leyenda no tiene signo de tranvía. La línea roja de trazo y punto que sale de la «Estación» por el «Viaducto Unión» no es el tranvía: el texto del plano dice que así señala los «términos jurisdiccionales de las parroquias urbanas». Debajo de ella, y por otras calles (la Avenida, la de Monjas a Gradillas, la que pasa frente al 40), corre una línea negra de trazo y punto; que esa sea la red es una inferencia, y no se recorrió ni se digitalizó."
     }
    ]
   },
@@ -614,7 +630,7 @@
    "encuadre": "sin medir",
    "desde": 1907,
    "fuentesCronologia": ["css"],
-   "nota": "No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones. La red de 1946 sigue en servicio, sin las líneas de Catia y El Paraíso.",
+   "nota": "No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y es la única época cuyo plano la dibuja con un signo de su leyenda: el sitio la levanta en 1911 (src/hitos/datos/tranvias.js). La red de 1936 y 1946 sigue en servicio, sin las líneas de Catia (1938) y El Paraíso (1941), pero ningún plano del catálogo la dibuja.",
    "contradicciones": [
     {
      "asunto": "Desde cuándo hay tranvías",
@@ -623,8 +639,8 @@
     }
    ],
    "desconocido": [
-    "La lista de líneas con sus calles: la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas",
-    "Qué líneas quedaban en 1946 y en el cierre",
+    "Qué línea, y de qué empresa, recorre cada calle: el plano de 1911 dibuja la red sin nombres; la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas",
+    "Por qué calles iba la red en 1936 y qué líneas quedaban en 1946 y en el cierre: el plano de 1936 no dibuja tranvías y el de 1946 no deja leerlos",
     "Dónde había catenaria y postes, calle por calle",
     "La cochera de la avenida Este con la avenida Vollmer: no se ubicó en ningún plano",
     "El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo"
@@ -725,23 +741,23 @@
      "ancho_m": null,
      "error_m": 12.04,
      "medible": false,
-     "recorte": {"caja":[4300,5800,13900,10200]},
-     "lectura": "Líneas rojas continuas sobre las calles. En una vista de conjunto se siguen: el eje «Avenida Oeste»–«Avenida Este» desde la Estación Caracas; una calle norte–sur que cruza el Guaire por el puente de la calle Sur 5 y sigue a El Portachuelo; la «Avenida del Paraíso»; el camino a la «Est. Palo Gr.»; y la llegada a la «Estación del F.C.». No se digitalizó ninguna."
+     "recorte": {"caja":[4000,4500,13400,10600]},
+     "lectura": "Líneas rojas continuas sobre las calles; la leyenda dice «Tranvías Eléctricos» junto a una línea roja. Leídas por color en todo el plano y adelgazadas a su eje (tools/geo/tranvias_1911.py, src/hitos/datos/tranvias-vias.js): unos 17 km, con extremos en la «Estación Caracas», la «Est. Palo Gr.», el «Matadero», La Pastora, S. Simón (Hospital Vargas), S. Luis (San José), la «Estación del F.C.» (Central), El Paraíso y El Portachuelo, y el eje «Avenida Oeste»–«Avenida Este» en el centro. El sitio las dibuja en 1911. El plano no dice qué línea es cuál."
     },
     {
      "anio": 1936,
      "estado": "existente",
-     "certeza": "documentada",
+     "certeza": "inferida",
      "documento": "plano1936",
-     "fuentes": ["plano1936"],
+     "fuentes": ["plano1936", "plano1911", "css"],
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": null,
      "contradicciones": [],
      "ancho_m": null,
      "error_m": 1,
      "medible": false,
-     "recorte": {"caja":[7300,6000,13300,8150]},
-     "lectura": "Líneas de puntos rojos sobre algunas calles: se vieron en Pagüita (7350, 6050–6200) y junto al Museo de Bellas Artes (13100–13250, 7900–8100). El pipeline del sitio las trata como rótulo y las borra (`tools/geo/rotulos.py`). No se recorrió el plano entero."
+     "recorte": null,
+     "lectura": "El plano no dibuja tranvías. Las líneas de puntos rojos que se habían tomado por tranvías (en Pagüita y junto al Museo de Bellas Artes) son linderos de parroquia: extraídas por color en todo el plano, cierran sectores, siguen derechas por los cerros y cruzan el Guaire donde no hay calle, y en su mayor parte coinciden con los «Linderos de las Parroquias» del plano de 1911. La hoja no tiene leyenda que las nombre. Que la red seguía en servicio sale de Morrison (cierre en 1947; Catia pasa a trolebús en 1938), no de este plano."
     },
     {
      "anio": 1946,

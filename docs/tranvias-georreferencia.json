@@ -1,0 +1,173 @@
+{
+  "issue": "https://github.com/grunch/caracas/issues/274",
+  "que": "Las líneas de tranvía eléctrico que dibuja el plano de Razetti de 1911, como una franja de suelo de 1,5 m solo en la época de 1911 (src/hitos/datos/tranvias.js; ejes en src/hitos/datos/tranvias-vias.js).",
+  "plano": {
+    "id": "1911-princeton-plano-de-caracas-razetti",
+    "url": "https://maps.princeton.edu/catalog/princeton-05741v14j",
+    "leyenda": "«Tranvías Eléctricos»: una línea roja continua (la leyenda, junto a «Ferrocarriles», «Curvas de nivel» y «Linderos de las Parroquias»)",
+    "calce": "fuentes/derivados/1911/calzado.json: recorte [1900, 2353, 16387, 13458] del mosaico; residuo dejando uno fuera rms 6,89 m, p90 12,19 m"
+  },
+  "metodo": [
+    "Máscara del rojo del plano calzado; se quitan los rellenos rojos de los edificios públicos con una apertura de 19 px (la línea mide unos 10 px) y las tablas rojas de la leyenda (de la fila 8500 del calzado hacia abajo).",
+    "Se adelgaza a un esqueleto, se parte en ramas de nodo a nodo y se simplifica a 1,5 px; se descartan tres zonas de interiores de edificios rojos revisadas a ojo y los espolones de menos de 12 m.",
+    "Cinco huecos (la línea pasa bajo una letra o pegada a un edificio rojo) se leyeron a mano sobre el plano y se agregan como puentes; las puntas sueltas a menos de 45 px de otra se unen.",
+    "Despeje contra las manzanas de 1911 (informe de retiro): el vértice dentro de una manzana o a menos de 1,25 m de su borde se corre al borde más 1,25 m si está a menos de 8 m dentro; si está más adentro, el eje se corta (los cortes de menos de 15 m no se hacen y lo que pisan se mide). Las manzanas de 1911 vienen en buena parte de planos anteriores y no siempre dejan la calle donde la dibuja Razetti.",
+    "Todo lo hace tools/geo/tranvias_1911.py, que escribe el bloque LECTURAS de src/hitos/datos/tranvias-vias.js y las claves «generado» y «cortes» de este archivo."
+  ],
+  "noSeLeyo": [
+    "Qué línea es cuál y de qué empresa: el plano dibuja la red sin nombres.",
+    "1889: el plano de Mestre no tiene signo de tranvía en la leyenda; su texto cuenta «cinco líneas de tranvías» y su lista numera las cocheras 39 (no se encontró en el plano) y 40. La línea negra de trazo y punto que corre por varias calles es la candidata, sin recorrer ni digitalizar.",
+    "1936: el plano no dibuja tranvías; sus líneas de puntos rojos son linderos de parroquia.",
+    "1946: el plano está a 4 m por píxel en el catálogo y no deja leer la red.",
+    "Postes, catenaria, cambios, el ancho de la vía y la cochera de la avenida Este con la avenida Vollmer."
+  ],
+  "cortesFormato": "[desde [x, y], hasta [x, y], metros]: en píxeles del mosaico, cada tramo del eje leído que el despeje quitó porque cae a más de 8 m dentro de una manzana de 1911.",
+  "generado": {
+    "ramasDelEsqueleto": 96,
+    "ramasDescartadas": 25,
+    "puentes": 5,
+    "largoLeidoM": 18334,
+    "verticesCorridos": 1877,
+    "cortes": 12,
+    "cortadoM": 916,
+    "lineas": 109,
+    "vertices": 1114,
+    "largoM": 17428,
+    "ejeDentroDeManzanasM": 586,
+    "lechoPisaManzanasM2": 866
+  },
+  "cortes": [
+    [
+      [
+        7981,
+        4634
+      ],
+      [
+        8066,
+        4858
+      ],
+      120
+    ],
+    [
+      [
+        7723,
+        6657
+      ],
+      [
+        7769,
+        6672
+      ],
+      26
+    ],
+    [
+      [
+        7873,
+        6703
+      ],
+      [
+        8039,
+        6747
+      ],
+      87
+    ],
+    [
+      [
+        8620,
+        6843
+      ],
+      [
+        8787,
+        6876
+      ],
+      84
+    ],
+    [
+      [
+        11700,
+        7211
+      ],
+      [
+        11834,
+        7226
+      ],
+      69
+    ],
+    [
+      [
+        12198,
+        7299
+      ],
+      [
+        12247,
+        7329
+      ],
+      28
+    ],
+    [
+      [
+        6627,
+        8349
+      ],
+      [
+        6582,
+        8381
+      ],
+      28
+    ],
+    [
+      [
+        6472,
+        8495
+      ],
+      [
+        6085,
+        8715
+      ],
+      222
+    ],
+    [
+      [
+        5647,
+        8581
+      ],
+      [
+        5692,
+        8663
+      ],
+      46
+    ],
+    [
+      [
+        5676,
+        8826
+      ],
+      [
+        5515,
+        8871
+      ],
+      84
+    ],
+    [
+      [
+        5458,
+        8878
+      ],
+      [
+        5423,
+        8882
+      ],
+      20
+    ],
+    [
+      [
+        8623,
+        6848
+      ],
+      [
+        8827,
+        6881
+      ],
+      102
+    ]
+  ]
+}

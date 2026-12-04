@@ -32,7 +32,7 @@ describe('el Monumento a Carabobo (La India) y las plazas Petión y Camilo Torre
   test('está en HITOS una vez, al final, y pasa la validación', () => {
     expect(parquesTrazados.at(-1)).toBe(plazasIndia)
     expect(HITOS.filter((h) => h.id === 'plazas-india')).toEqual([plazasIndia])
-    expect(HITOS.at(-1)).toBe(plazasIndia)
+    expect(HITOS.at(-2)).toBe(plazasIndia) // detrás, los tranvías de 1911 (#274)
     expect(validarHitos([plazasIndia], PLANO)).toEqual([])
   })
 

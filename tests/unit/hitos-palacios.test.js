@@ -184,8 +184,11 @@ describe('los edificios civiles', () => {
     // `suelo` (techo y pared solo en el borde, y los caminos como una losa de tierra bajo los canteros): contra main en 7864fe7e,
     // que mide 701.607 y 1.182.060, se miden 707.751 y 1.188.204 (+6.144): los topes suben a 710.000 y 1.191.000 (lo medido más
     // 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(710_000)
-    expect(d.indices.length / 3).toBeLessThan(1_191_000)
+    // Las líneas de tranvía de 1911 (#274), una franja de suelo de 17,4 km en trozos de 16 m como máximo, suman 10.694: contra main
+    // en b0d57729, que mide 707.531 y 1.187.984, se miden 718.225 y 1.198.678: los topes suben a 721.000 y 1.201.000 (lo medido más
+    // 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(721_000)
+    expect(d.indices.length / 3).toBeLessThan(1_201_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

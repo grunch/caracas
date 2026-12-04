@@ -1,0 +1,80 @@
+/**
+ * Las líneas de tranvía eléctrico de 1911 (#274): la red que dibuja en rojo el plano de Razetti, cuya leyenda dice
+ * «Tranvías Eléctricos», como una franja oscura de suelo sobre las calles. Es un signo, no los rieles: ni durmientes,
+ * ni cambios, ni postes, ni catenaria, ni cocheras (ninguna fuente consultada dice en qué calles había postes ni da el
+ * ancho de la vía).
+ *
+ * Los ejes salen de src/hitos/datos/tranvias-vias.js (los escribe tools/geo/tranvias_1911.py). Vive solo en la época
+ * de 1911: es la única de las épocas del sitio cuyo plano dibuja la red con un signo de su leyenda. La red existía antes
+ * y después (tracción animal desde 1882, eléctrica de 1907 a 1947), pero el plano de 1889 no tiene el signo en la
+ * leyenda, el de 1936 no dibuja tranvías y el de 1946 no deja leerlos (docs/rieles-evidencia.md).
+ */
+import { EJES } from './tranvias-vias.js'
+import { ALTO_SUELO_M, LADO_MAXIMO_M, aMetrosDelMarco } from './trazado-suelo.js'
+import { METRO } from './marco.js'
+
+/** El ancho de la franja. No es una medida: ninguna fuente consultada da el ancho de la vía ni la entrevía. */
+export const ANCHO_FRANJA_M = 1.5
+export const HIERRO = 0x5e5850 // TONO.PIEDRA_OSCURA de src/hitos/piezas.js (los datos no cargan las piezas)
+const INGLETE_MAXIMO = 2 // en un quiebre cerrado, la junta no se alarga más del doble del medio ancho
+
+const P11 = 'plano de Razetti de 1911 (https://maps.princeton.edu/catalog/princeton-05741v14j)'
+const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
+const P36 = 'plano DCN de 1936 (https://archive.org/details/WCWdb_18053)'
+const MORRISON = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025): https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html'
+
+/**
+ * La franja de `ancho` metros a lo largo de un eje (píxeles del mosaico), en triángulos de metros del marco. En cada
+ * quiebre los dos tramos comparten la junta (inglete), así que la losa no levanta pared por dentro; cada tramo se parte
+ * a lo largo en trozos de `lado` metros como máximo, para que cada vértice tome su cota del relieve. Dos triángulos por
+ * trozo: la franja no pasa por la triangulación general, que con una tira tan angosta haría astillas.
+ */
+export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXIMO_M) {
+  if (eje.length < 2) throw new Error(`franjaDeEje: un eje necesita al menos dos puntos (vino ${eje.length})`)
+  const medio = ancho / 2 / METRO // en píxeles
+  const normal = ([x0, y0], [x1, y1]) => {
+    const n = Math.hypot(x1 - x0, y1 - y0)
+    return [-(y1 - y0) / n, (x1 - x0) / n]
+  }
+  const normales = eje.slice(1).map((p, i) => normal(eje[i], p))
+  const aMetros = aMetrosDelMarco(marco)
+  const juntas = eje.map((p, i) => {
+    const [na, nb] = [normales[Math.max(0, i - 1)], normales[Math.min(normales.length - 1, i)]]
+    const [bx, by] = [na[0] + nb[0], na[1] + nb[1]]
+    const coseno = Math.hypot(bx, by) / 2 // el coseno de la mitad del giro
+    const escala = medio / Math.max(coseno, 1 / INGLETE_MAXIMO)
+    const [ux, uy] = coseno ? [bx / (2 * coseno), by / (2 * coseno)] : na
+    return [aMetros([p[0] + ux * escala, p[1] + uy * escala]), aMetros([p[0] - ux * escala, p[1] - uy * escala])]
+  })
+  const entre = ([a0, b0], [a1, b1], t) => [a0 + (a1 - a0) * t, b0 + (b1 - b0) * t]
+  return juntas.slice(1).flatMap(([i1, d1], k) => {
+    const [i0, d0] = juntas[k]
+    const n = Math.max(1, Math.ceil(Math.max(Math.hypot(i1[0] - i0[0], i1[1] - i0[1]), Math.hypot(d1[0] - d0[0], d1[1] - d0[1])) / lado))
+    return Array.from({ length: n }, (_, j) => {
+      const [ia, ib, da, db] = [entre(i0, i1, j / n), entre(i0, i1, (j + 1) / n), entre(d0, d1, j / n), entre(d0, d1, (j + 1) / n)]
+      return [[ia, ib, db], [ia, db, da]]
+    }).flat()
+  })
+}
+
+/** El marco del hito: la Plaza Bolívar (el origen del mundo, src/coords.js), con el eje al este. */
+export const MARCO_TRANVIAS = Object.freeze({ x: 8968.2, y: 6839, eje: Object.freeze([1, 0]) })
+
+export const tranvias1911 = Object.freeze({
+  // Nace y muere con la época de 1911 (índice 4; 5 es 1936): es la red de un plano, no la vida de las líneas.
+  id: 'tranvias-1911', nombre: 'Líneas de tranvía eléctrico (1911)', ...MARCO_TRANVIAS, nace: 4, muere: 5,
+  planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
+  partes: [{
+    tipo: 'suelo', alto: ALTO_SUELO_M, color: HIERRO,
+    triangulos: EJES['1911'].flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje)),
+  }],
+  fuente: `${P11} (la leyenda: «Tranvías Eléctricos», una línea roja continua; las líneas rojas sobre las calles, de la Estación Caracas, la Est. Palo Grande, el Matadero, La Pastora, el Hospital Vargas, San José, la Estación del F.C. Central, El Paraíso y El Portachuelo); ${MORRISON} (servicio eléctrico desde el 15-1-1907 y todas las líneas a las estaciones electrificadas en febrero de 1908; cierre el 13-8-1947); ${P89} (la leyenda no tiene signo de tranvía; el texto dice «cinco líneas de tranvías que van á los extremos de la ciudad»); ${P36} (las líneas de puntos rojos son linderos de parroquia, no tranvías)`,
+  verificar: [
+    'Los ejes salen de la línea roja del plano de 1911 leída por color y adelgazada a su eje (tools/geo/tranvias_1911.py); los huecos donde la línea pasa bajo una letra o pegada a un edificio rojo se leyeron a mano. Quedan donde los pone el calce del plano (6,9 m de residuo medio dejando uno fuera), salvo donde el eje caía en una manzana de 1911: ahí se corrió hasta 8 m hacia la calle o se cortó (docs/tranvias-georreferencia.json).',
+    'El ancho de la franja (1,5 m) y su color son un signo: ninguna fuente consultada da el ancho de la vía ni la entrevía, y no se dibujan rieles, cambios, postes ni catenaria.',
+    'La red de 1936 y 1946 no se dibuja: el plano de 1936 no tiene tranvías (sus líneas de puntos rojos coinciden con los linderos de las parroquias del plano de 1911) y el de 1946 no deja leerlos. Que las líneas seguían en servicio sale de las fuentes escritas, no de un plano.',
+    'Qué empresa explotaba cada línea, sus nombres y la cochera de la avenida Este con la avenida Vollmer no se leen en el plano.',
+  ],
+})
+
+export const tranvias = Object.freeze([tranvias1911])

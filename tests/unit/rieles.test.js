@@ -37,6 +37,25 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
     expect(cierre.fecha).toEqual({ desde: 1947, hasta: 1947 })
   })
 
+  it('las líneas de puntos rojos de 1936 y la roja de trazo y punto de 1889 son linderos de parroquia, no tranvías (#274)', () => {
+    const e36 = etapa('tranvia-electrico', 1936)
+    expect([e36.estado, e36.certeza, e36.recorte]).toEqual(['existente', 'inferida', null])
+    expect(e36.lectura).toMatch(/^El plano no dibuja tranvías\./)
+    expect(e36.lectura).toMatch(/linderos de parroquia/)
+    const e89 = etapa('tranvia-animal', 1889)
+    expect(e89.lectura).toMatch(/«términos jurisdiccionales de las parroquias urbanas»/)
+    expect(e89.lectura).toMatch(/no se recorrió ni se digitalizó/)
+    // la existencia en 1889 la dice el texto del propio plano, que es un documento de época
+    const delPlano = de('tranvia-animal').cronologia.filter((c) => c.fuentes.includes('plano1889'))
+    expect(delPlano.map((c) => c.cita)).toEqual([expect.stringContaining('cinco líneas de tranvías'), expect.stringContaining('«40 Tranvías Bolívar»')])
+    expect(e89.certeza).toBe('documentada')
+  })
+
+  it('la red de 1911 es la que dibuja el sitio, y su lectura dice de dónde sale', () => {
+    expect(etapa('tranvia-electrico', 1911).lectura).toContain('src/hitos/datos/tranvias-vias.js')
+    expect(de('tranvia-electrico').nota).toContain('src/hitos/datos/tranvias.js')
+  })
+
   it('compañía en 1881 y servicio en 1882 son dos afirmaciones distintas, y las dos inferidas: la fuente declara incierta la fecha', () => {
     const [compania, servicio] = de('tranvia-animal').cronologia
     expect([compania.tipo, compania.fecha.desde, servicio.tipo, servicio.fecha.desde]).toEqual(['proyecto', 1881, 'apertura', 1882])

@@ -1,8 +1,8 @@
 # Ferrocarriles y tranvías: ficha de evidencias
 
 Avance de [#273](https://github.com/grunch/caracas/issues/273) (ferrocarriles: estaciones, patios y trazados) y de
-[#274](https://github.com/grunch/caracas/issues/274) (tranvías). Es documentación: **no se agrega ningún riel,
-estación, marca ni geometría**, y los datos publicados no cambian.
+[#274](https://github.com/grunch/caracas/issues/274) (tranvías). Nació como documentación; desde #274 el sitio dibuja
+la red de tranvías del plano de 1911 (ver «Qué hay implementado»).
 
 Los datos viven en [`evidencias/rieles.json`](evidencias/rieles.json), con la ficha de evidencias del registro vial
 ([`red-vial-temporal.md`](red-vial-temporal.md)): una fuente por afirmación, fecha del documento aparte de la del
@@ -13,7 +13,9 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
 
 - **Planos.** Se leyeron recortes con rejilla de los planos de 1889 (Mestre), 1911 (Razetti), 1936 (DCN) y 1946
   (DCN, reducido a 2 m por píxel) en las tres estaciones, en Catia y en Sabana Grande, y una vista de conjunto del
-  plano de 1911 para los tranvías. **No se recorrió ningún plano entero ni se digitalizó ninguna vía.**
+  plano de 1911 para los tranvías. Para los ferrocarriles no se recorrió ningún plano entero. Para los tranvías
+  (#274), el plano de 1911 se leyó entero por el color de su signo, y los de 1889 y 1936 se revisaron contra sus
+  textos y por color en toda la hoja.
 - **Fuentes escritas.** Allen Morrison (tranvías de Caracas y ferrocarril La Guaira–Caracas), el *Diccionario de
   Historia de Venezuela* de la Fundación Empresas Polar, Cilento y dos entradas de la Fundación Arquitectura y
   Ciudad; Wikipedia solo para la fecha de 1894, marcada como dudosa. Las leyó un subagente, que devolvió citas
@@ -32,13 +34,20 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    Palo Grande: ese corte queda «no se sabe», no «ausente». La marca `palo-grande` ya nace en 1911, que es
    correcto. El comentario de `tools/geo/estilos.py` lo fecha en 1894: esa es la línea completa a Valencia
    (30-12-1893 según Cilento, febrero de 1894 según Wikipedia).
-3. **En 1889 el tranvía es de caballos.** El plano de Mestre dibuja una línea de trazos desde la estación del
-   ferrocarril de La Guaira hacia el este, por el Viaducto Unión: coincide con el Tranvía Bolívar de 1885. No
-   corresponde catenaria.
-4. **En 1911 el tranvía eléctrico llega a las tres estaciones.** Razetti dibuja las líneas en rojo; Morrison
-   fecha la electrificación de «todas las líneas hasta las estaciones» en febrero de 1908.
-5. **En 1936 el plano base dibuja los tranvías con puntos rojos, y el pipeline los borra como rótulo.** Esos puntos
-   son la fuente para los rieles de 1936; hoy se descartan en `tools/geo/rotulos.py`.
+3. **En 1889 el tranvía es de caballos, y el plano lo cuenta pero no lo dibuja con un signo propio.** Su texto dice
+   «cinco líneas de tranvías que van á los extremos de la ciudad» y su lista de edificios numera «39 Tranvías de
+   Caracas» y «40 Tranvías Bolívar» (el 40, en la calle que sale al este hacia la estación del Central). La línea
+   roja de trazo y punto que sale de la estación por el Viaducto Unión **no es el tranvía**: el mismo texto dice que
+   así se señalan los «términos jurisdiccionales de las parroquias urbanas». Por varias calles, debajo de ella o
+   solas, corre una línea negra de trazo y punto que no está en la leyenda: es la candidata a la red, sin
+   digitalizar. No corresponde catenaria.
+4. **En 1911 el tranvía eléctrico llega a las tres estaciones.** Razetti dibuja las líneas en rojo, con el signo
+   «Tranvías Eléctricos» en su leyenda; Morrison fecha la electrificación de «todas las líneas hasta las estaciones»
+   en febrero de 1908. Es la única época con la red dibujada: se leyó entera (unos 17 km).
+5. **El plano base de 1936 no dibuja tranvías.** Las líneas de puntos rojos que se habían tomado por tranvías son
+   linderos de parroquia: extraídas por color en toda la hoja, cierran sectores, siguen derechas por los cerros y por
+   la quebrada Honda (Los Caobos) y cruzan el Guaire donde no hay calle, y en su mayor parte coinciden con los
+   «Linderos de las Parroquias» del plano de 1911. Que `tools/geo/rotulos.py` las borre no pierde ningún riel.
 6. **La red de 1946 no se borra.** El sistema cierra el 13 de agosto de 1947; para 1946 ya no corrían las líneas
    de Catia (trolebuses desde 1938) ni de El Paraíso (1941). El plano reducido no deja ver la red.
 7. **El Ferrocarril Central en 1946 queda sin resolver.** Sobre su traza de 1936 en Sabana Grande, el plano de 1946
@@ -54,7 +63,10 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
   `muere`. Las tres caen dentro de la zona leída en este catálogo y sus épocas coinciden con él.
 - Galpones genéricos junto a los patios de Caño Amarillo y Palo Grande (`tools/geo/estilos.py`); el patio del
   Ferrocarril Central no tiene zona.
-- Ningún hito de estación, ninguna vía, ningún riel de tranvía. `src/manejar.js` excluye el tranvía a propósito.
+- Ningún hito de estación. Las líneas de tranvía de 1911 son un hito de suelo (`src/hitos/datos/tranvias.js`, #274):
+  una franja oscura de 1,5 m sobre los ejes leídos del plano de Razetti (`src/hitos/datos/tranvias-vias.js`, que
+  escribe `tools/geo/tranvias_1911.py`; método y cortes en [`tranvias-georreferencia.json`](tranvias-georreferencia.json)),
+  solo en 1911. `src/manejar.js` sigue sin tranvía.
 
 ## Correcciones listas para código
 
@@ -63,28 +75,29 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    datos generados: pide regenerar y publicar.
 2. Marcas: la de Caño Amarillo puede llevar por época el rótulo del plano («Estación Caracas» en 1911), y las tres,
    un campo `dudas` con lo que este documento deja abierto.
-3. Rieles de tranvía de 1936: digitalizar las líneas de puntos del plano base antes de que `rotulos.py` las borre.
+3. ~~Rieles de tranvía de 1936 desde las líneas de puntos del plano base~~: no son tranvías (hallazgo 5). Los
+   tranvías de 1911 ya están (#274); los de 1889 piden recorrer la línea negra de trazo y punto de Mestre.
 4. Vías de 1889, 1911 y 1936: digitalizar los trazos ajedrezados y de trazos de cada plano como una capa propia.
 
-Ninguna se hace en este PR: las cuatro tocan el pipeline o el visor y piden capturas, medición y, la primera,
+Las correcciones 1, 2 y 4 siguen pendientes: tocan el pipeline o el visor y piden capturas, medición y, la primera,
 regenerar datos.
 
 ## Lo que no se modela
 
 Los tres edificios de estación quedan sin modelo: **no hay estudio en Miraflores** ni fuente para sus volúmenes
-(los planos dan galpones en planta, sin alturas ni fachadas). Tampoco postes ni catenaria: ninguna fuente dice en
-qué calles los había.
+(los planos dan galpones en planta, sin alturas ni fachadas). Tampoco postes, catenaria ni rieles: ninguna fuente
+dice en qué calles había postes ni da el ancho de la vía, y la franja de 1911 es un signo, no los rieles.
 
 ## Estado de los criterios
 
 | Criterio | #273 | #274 |
 |---|---|---|
 | Ficha de evidencias por etapa | Hecha para las tres líneas en 1889, 1911, 1936 y 1946; El Valle, solo fuentes escritas | Hecha: animal en 1889, eléctrico en 1911, 1936 y 1946 |
-| Huella georreferenciada | No: cajas de lectura, sin vías ni solares | No: ninguna línea digitalizada |
-| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor no cambia | Animal y eléctrico separados, en el catálogo; el visor no cambia |
+| Huella georreferenciada | No: cajas de lectura, sin vías ni solares | Las líneas de 1911, leídas del plano; 1889, 1936 y 1946, no |
+| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor no cambia | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1911 |
 | Referencias visuales | Ninguna imagen con licencia: las de Morrison son «all rights reserved» | Igual; la de `fuentes/imagenes` sigue «a verificar» |
-| Pruebas y capturas | Tests del catálogo; nada que capturar | Igual |
-| Reglas de construcción y rendimiento | No aplica: sin geometría | No aplica |
+| Pruebas y capturas | Tests del catálogo; nada que capturar | Tests del catálogo y de las líneas; capturas de 1911 |
+| Reglas de construcción y rendimiento | No aplica: sin geometría | Suelo sin planta; se mide lo que pisa de las manzanas de 1911 y su costo en triángulos |
 | Dudas abiertas | Escritas por línea, abajo | Escritas por sistema, abajo |
 
 ## Referencias visuales
@@ -105,8 +118,8 @@ del ferrocarril de 1932 y 1933); las de FAC dan la colección y no la licencia. 
 | Ferrocarril Central y su estación (Santa Rosa) | Sin lectura | Sin lectura | **Existe** (documentada). «Estación». Rótulo «Estación» en (13450, 7630), un edificio en rosa (13500–13650, 7700–7820) y la vía en trazo ajedrezado que sale hacia el este desde (13660, 7760). Alrededor, calles en línea de puntos, sin abrir. | **Existe** (documentada). «Estación del F.C.». Dos edificios en rojo (13380–13480, 7700–7740 y 13530–13680, 7750–7800) sobre la calle que el plano llama «Santa Rosa». Una línea roja de tranvía llega desde el oeste hasta la estación. | **Existe** (documentada). «Estación del F.C. Central». Abanico de vías entre (13150, 7580) y (13900, 7800), que sale hacia el este; esquina «Sta. Rosa» en (13720, 7880). En Sabana Grande la vía cruza la hoja como línea de trazos, de (16400, 8560) al borde del dibujo en (18280, 9080). | **No se sabe** (dudosa). En la estación se ven trazos de vía y un rótulo que no se lee. En Sabana Grande, sobre la traza de 1936, el plano rotula «Calle La Línea» y sigue dibujando una línea de trazos. Leído sobre el plano reducido a 2 m por píxel. No alcanza para decir si había servicio. |
 | Gran Ferrocarril de Venezuela y la estación Palo Grande | Sin lectura | Sin lectura | **No se sabe** (inferida). Palo Grande queda fuera de la hoja de Mestre: el plano no puede acreditar ni negar la estación. Junto a la del ferrocarril de La Guaira no dibuja una segunda vía. La apertura del primer tramo en 1890 hace improbable que existiera, y nada más. | **Existe** (documentada). «Estación Palo Grande». Rótulos «G.F.V.» y «ESTACION PALO GRANDE»; edificios en rojo entre (4500, 8480) y (4800, 8700) y la vía en trazo ajedrezado de oeste a este por (5200, 8540). El tranvía llega en rojo hasta «Est. Palo Gr.» en (5450, 8540). | **Existe** (documentada). «Estación Palo Grande». Patio con haz de vías entre (4400, 8550) y (5000, 8800). La vía sigue al este y dobla al norte por la calle que el plano rotula «Calle Sucre» (6100–6500, 8200–8650), junto a la esquina «Paradero». | **Existe** (documentada). «Est. Palo Grande». El mismo patio, con el rótulo abreviado y el «Deportivo Loyola» al sur. Leído sobre el plano reducido a 2 m por píxel. |
 | Ferrocarril del Sur o de El Valle | Sin lectura | Sin lectura | Sin lectura | Sin lectura | Sin lectura | Sin lectura |
-| Tranvías de caballos (Tranvía Caracas y Tranvía Bolívar) | Sin lectura | Sin lectura | **Existe** (inferida). Una línea de trazos, roja y negra, sale de la «Estación» del ferrocarril de La Guaira en (6960, 6560) y va al este por el «Viaducto Unión». Coincide con la línea del Tranvía Bolívar de 1885; que ese trazo sea el tranvía es una inferencia: la leyenda del plano no está transcrita. | Sin lectura | Sin lectura | Sin lectura |
-| Tranvías eléctricos | Sin lectura | Sin lectura | **No está** (inferida). El plano no puede dibujar tranvías eléctricos: el primer servicio es de 1907. La línea que dibuja junto a la estación es de caballos. | **Existe** (documentada). Líneas rojas continuas sobre las calles. En una vista de conjunto se siguen: el eje «Avenida Oeste»–«Avenida Este» desde la Estación Caracas; una calle norte–sur que cruza el Guaire por el puente de la calle Sur 5 y sigue a El Portachuelo; la «Avenida del Paraíso»; el camino a la «Est. Palo Gr.»; y la llegada a la «Estación del F.C.». No se digitalizó ninguna. | **Existe** (documentada). Líneas de puntos rojos sobre algunas calles: se vieron en Pagüita (7350, 6050–6200) y junto al Museo de Bellas Artes (13100–13250, 7900–8100). El pipeline del sitio las trata como rótulo y las borra (`tools/geo/rotulos.py`). No se recorrió el plano entero. | **Existe** (inferida). En el plano reducido a 2 m por píxel no se distingue la red. Que seguía en servicio sale de la fecha del cierre, el 13 de agosto de 1947; para entonces ya no corrían las líneas de Catia (1938) ni de El Paraíso (1941). |
+| Tranvías de caballos (Tranvía Caracas y Tranvía Bolívar) | Sin lectura | Sin lectura | **Existe** (documentada). Que la red existe lo dice el propio plano: su texto cuenta «cinco líneas de tranvías» y su lista de edificios numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (el 40, al este, en (12073, 7269)). Lo que no dice es por qué calles: la leyenda no tiene signo de tranvía. La línea roja de trazo y punto que sale de la «Estación» por el «Viaducto Unión» no es el tranvía: el texto del plano dice que así señala los «términos jurisdiccionales de las parroquias urbanas». Debajo de ella, y por otras calles (la Avenida, la de Monjas a Gradillas, la que pasa frente al 40), corre una línea negra de trazo y punto; que esa sea la red es una inferencia, y no se recorrió ni se digitalizó. | Sin lectura | Sin lectura | Sin lectura |
+| Tranvías eléctricos | Sin lectura | Sin lectura | **No está** (inferida). El plano no puede dibujar tranvías eléctricos: el primer servicio es de 1907. La línea que dibuja junto a la estación es de caballos. | **Existe** (documentada). Líneas rojas continuas sobre las calles; la leyenda dice «Tranvías Eléctricos» junto a una línea roja. Leídas por color en todo el plano y adelgazadas a su eje (tools/geo/tranvias_1911.py, src/hitos/datos/tranvias-vias.js): unos 17 km, con extremos en la «Estación Caracas», la «Est. Palo Gr.», el «Matadero», La Pastora, S. Simón (Hospital Vargas), S. Luis (San José), la «Estación del F.C.» (Central), El Paraíso y El Portachuelo, y el eje «Avenida Oeste»–«Avenida Este» en el centro. El sitio las dibuja en 1911. El plano no dice qué línea es cuál. | **Existe** (inferida). El plano no dibuja tranvías. Las líneas de puntos rojos que se habían tomado por tranvías (en Pagüita y junto al Museo de Bellas Artes) son linderos de parroquia: extraídas por color en todo el plano, cierran sectores, siguen derechas por los cerros y cruzan el Guaire donde no hay calle, y en su mayor parte coinciden con los «Linderos de las Parroquias» del plano de 1911. La hoja no tiene leyenda que las nombre. Que la red seguía en servicio sale de Morrison (cierre en 1947; Catia pasa a trolebús en 1938), no de este plano. | **Existe** (inferida). En el plano reducido a 2 m por píxel no se distingue la red. Que seguía en servicio sale de la fecha del cierre, el 13 de agosto de 1947; para entonces ya no corrían las líneas de Catia (1938) ni de El Paraíso (1941). |
 
 ## Ferrocarriles
 
@@ -233,25 +246,27 @@ Sin catenaria ni postes: en 1889 no hay electricidad en la red. Las fechas de 18
 | 1882 | Apertura | El servicio empieza en 1882, de la Plaza Bolívar a Palo Grande; después llega al Puente de Hierro | «La fecha de su inauguración es incierta, pero la mayoría de los historiadores concuerdan en que […] comenzó a transportar pasajeros entre la Plaza Bolívar y Palo Grande en 1882» y «El TC extendió su línea hasta el Puente de Hierro un poco después.» | inferida | [1] |
 | 1885 | Apertura | El Tranvía Bolívar une en 1885 la Plaza Bolívar con la estación del ferrocarril de La Guaira, y en 1886 llega a la del Ferrocarril Central | «comenzó a operar entre la Plaza Bolívar y la estación del Ferrocarril La Guaira y Caracas en 1885. El TB extendió sus vías hacia el oriente, hasta la estación del Ferrocarril Central, en 1886.» | documentada | [1] |
 | 1891 | Levantamiento | Vía de 750 mm; 31 tranvías en 1891 | «Treinta y un tranvías corrían sobre las calles de Caracas en 1891.» | documentada | [1] |
+| 1889 | Levantamiento | En 1889 hay cinco líneas de tranvías, que llegan a los extremos de la ciudad | «La locomoción urbana de las personas se hace por medio de un buen servicio de coches y de cinco líneas de tranvías que van á los extremos de la ciudad.» (texto «Datos generales» del plano) | documentada | [10] |
+| 1889 | Levantamiento | Las dos empresas tienen edificio propio: la lista de edificios del plano numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar»; el 40 está en la calle que sale al este hacia San Bernardino y la estación del Ferrocarril Central, en (12073, 7269), donde lo pone el calce del plano | «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (lista de edificios del plano) | documentada | [10] |
 
 **No se pudo documentar:**
 
 - La fecha cierta de la inauguración: Morrison la declara incierta.
-- Las calles de cada línea: la fuente da solo los extremos.
-- Cocheras y establos.
-- Cómo dibuja el plano de 1889 el resto de la red: solo se leyó el tramo de la estación.
+- Las calles de cada línea: la fuente da solo los extremos, y el plano de 1889 no tiene signo de tranvía en su leyenda; la línea negra de trazo y punto que corre por varias de sus calles no se recorrió entera ni se digitalizó.
+- La cochera del Tranvía Caracas: la lista de edificios del plano de 1889 la numera 39, y el número no se encontró en el plano en una búsqueda por recortes.
+- Establos y la planta de las cocheras.
 
 ### Tranvías eléctricos
 
 `riel:tranvia-electrico` · tranvía eléctrico · ausente en los cortes anteriores a **1907**.
 
-No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones. La red de 1946 sigue en servicio, sin las líneas de Catia y El Paraíso.
+No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y es la única época cuyo plano la dibuja con un signo de su leyenda: el sitio la levanta en 1911 (src/hitos/datos/tranvias.js). La red de 1936 y 1946 sigue en servicio, sin las líneas de Catia (1938) y El Paraíso (1941), pero ningún plano del catálogo la dibuja.
 
 | Fecha | Qué | Afirmación | Cita | Certeza | Fuente |
 |---|---|---|---|---|---|
 | 1906 | Proyecto | Pruebas en octubre de 1906 | «comenzó a probar sus carros Stephenson en el mes de octubre de 1906 e inauguró el primer sistema de tranvías eléctricos de la ciudad, entre Las Flores y El Valle, el 15 de enero de 1907» | documentada | [1] |
 | 1907 | Apertura | Primer servicio eléctrico el 15 de enero de 1907, de Las Flores a El Valle | «inauguró el primer sistema de tranvías eléctricos de la ciudad, entre Las Flores y El Valle, el 15 de enero de 1907» | dudosa | [1] |
-| 1908 | Reforma | En febrero de 1908 la línea de El Valle llega a la Plaza Bolívar por el Puente de Hierro y están electrificadas las líneas a las estaciones (lo dice Morrison; la cronología de FAC, sin fuentes citadas, lo repite y queda como apoyo) | «Hacia febrero de 1908, TEC había extendido la línea El Valle a través del Puente de Hierro hasta la Plaza Bolívar y había electrificado todas las líneas hasta las estaciones ferroviarias» | documentada | [1] [10] |
+| 1908 | Reforma | En febrero de 1908 la línea de El Valle llega a la Plaza Bolívar por el Puente de Hierro y están electrificadas las líneas a las estaciones (lo dice Morrison; la cronología de FAC, sin fuentes citadas, lo repite y queda como apoyo) | «Hacia febrero de 1908, TEC había extendido la línea El Valle a través del Puente de Hierro hasta la Plaza Bolívar y había electrificado todas las líneas hasta las estaciones ferroviarias» | documentada | [1] [11] |
 | Sin fecha | Levantamiento | Oficinas y cobertizos en el costado norte de la avenida Este, esquina con la avenida Vollmer | «TEC construyó su edificio de oficinas y los cobertizos para los carros en el costado norte de la Av. Este esquina Av. Vollmer» | documentada | [1] |
 | 1917 | Obra | Túnel de vía simple bajo la Roca Tarpeya en 1917, para El Valle y Cementerio | «También en 1917 [...] construyó un túnel de vía simple bajo el cerro llamado Roca Tarpeya para sus líneas El Valle y Cementerio» | documentada | [1] |
 | 1923 | Apertura | Línea a Catia en 1923 | «En 1923, TEC construyó una nueva línea [...] llamado Catia» | documentada | [1] |
@@ -266,8 +281,8 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones. La 
 
 **No se pudo documentar:**
 
-- La lista de líneas con sus calles: la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas.
-- Qué líneas quedaban en 1946 y en el cierre.
+- Qué línea, y de qué empresa, recorre cada calle: el plano de 1911 dibuja la red sin nombres; la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas.
+- Por qué calles iba la red en 1936 y qué líneas quedaban en 1946 y en el cierre: el plano de 1936 no dibuja tranvías y el de 1946 no deja leerlos.
 - Dónde había catenaria y postes, calle por calle.
 - La cochera de la avenida Este con la avenida Vollmer: no se ubicó en ningún plano.
 - El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo.
@@ -285,4 +300,5 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones. La 
 | 7 | secundaria con referencias | 2020 | <https://fundaayc.com/2020/10/page/5/> |
 | 8 | terciaria | sin fecha; consultada el 2026-11-28 | <https://en.wikipedia.org/wiki/Great_Venezuela_Railway> |
 | 9 | terciaria | sin fecha; consultada el 2026-11-28 | <https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela> |
-| 10 | secundaria sin referencias | 2014 | <https://fundaayc.com/2014/11/18/1908-electrificacion-de-la-linea-el-valle-plaza-bolivar/> |
+| 10 | plano de época | 1889 | <https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg> |
+| 11 | secundaria sin referencias | 2014 | <https://fundaayc.com/2014/11/18/1908-electrificacion-de-la-linea-el-valle-plaza-bolivar/> |
