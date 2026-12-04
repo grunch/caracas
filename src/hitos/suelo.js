@@ -4,6 +4,7 @@
  * plano (src/hitos/datos/trazado-suelo.js): los prismas (src/hitos/prisma.js) levantarían pared en cada arista
  * interior, seis triángulos de siete que nunca se ven.
  */
+import { Float32BufferAttribute } from 'three'
 import { deTriangulos, TONO } from './piezas.js'
 import { MAT } from './lienzo.js'
 
@@ -28,5 +29,8 @@ export function suelo(p, { triangulos, alto, color = TONO.CAL, mat = MAT.LISO })
       tris.push([[a0, 0, b0], [a1, alto, b1], [a0, alto, b0]], [[a0, 0, b0], [a1, 0, b1], [a1, alto, b1]])
     }
   }
-  p.geo(deTriangulos(tris), { color, mat })
+  const g = deTriangulos(tris)
+  // todos los vértices «al suelo»: con una rasante en el pintor (src/hitos/partes.js), cada uno va sobre el suelo dibujado
+  g.setAttribute('suelo', new Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1))
+  p.geo(g, { color, mat })
 }

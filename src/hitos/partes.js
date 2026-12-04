@@ -142,8 +142,13 @@ export const PARTES = Object.freeze({
    */
   prismas(p, { sobreTerreno = false, ...medidas }) { prismas(sobreTerreno ? p.sobreTerreno() : p, medidas) },
 
-  /** Suelo leído de un plano: triángulos con techo y pared solo en el borde, cada vértice a la cota de su terreno (src/hitos/suelo.js). */
-  suelo(p, medidas) { suelo(p.sobreTerreno(), medidas) },
+  /**
+   * Suelo leído de un plano: triángulos con techo y pared solo en el borde (src/hitos/suelo.js). Cada vértice va
+   * sobre el suelo tal como se dibuja bajo él (el apoyo del lecho de los puentes: una rasante sin largo y todos los
+   * vértices «al suelo»), no sobre el relieve: con la malla gruesa del suelo, el relieve se aparta decímetros del
+   * suelo dibujado y una losa de 15 cm quedaría enterrada a trechos.
+   */
+  suelo(p, medidas) { suelo(p.rasante([0, 0], [0, 0]), medidas) },
 
   /** Palacio de crujías alrededor de un patio, centrado en (a, b). */
   palacio(p, { a = 0, b = 0, ...medidas }) { palacio(p.en(a, 0, b), medidas) },

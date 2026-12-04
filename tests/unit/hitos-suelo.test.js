@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { crearLienzo, MAT } from '../../src/hitos/lienzo.js'
+import { crearLienzo, MAT, APOYO } from '../../src/hitos/lienzo.js'
 import { suelo } from '../../src/hitos/suelo.js'
 import { prismas } from '../../src/hitos/prisma.js'
 import { parteDe } from '../../src/hitos/partes.js'
@@ -14,7 +14,9 @@ function dibujar(fn) {
   for (let i = 0; i < d.normales.length; i += 3) normales.push([d.normales[i], d.normales[i + 1], d.normales[i + 2]])
   const materiales = new Set()
   for (let i = 2; i < d.hitos.length; i += 4) materiales.add(d.hitos[i])
-  return { puntos, normales, materiales, triangulos: d.indices.length / 3, sano: d.posiciones.every(Number.isFinite) && d.normales.every(Number.isFinite) }
+  const apoyos = new Set()
+  for (let i = 3; i < d.hitos.length; i += 4) apoyos.add(d.hitos[i])
+  return { apoyos, anclas: d.anclas, posiciones: d.posiciones, puntos, normales, materiales, triangulos: d.indices.length / 3, sano: d.posiciones.every(Number.isFinite) && d.normales.every(Number.isFinite) }
 }
 // un cuadro de 10 × 6 m partido en dos triángulos (girados en sentidos distintos) y un triángulo suelto
 const CUADRO = [[[0, 0], [10, 0], [10, 6]], [[0, 0], [0, 6], [10, 6]]]
@@ -58,9 +60,14 @@ describe('suelo: una losa de triángulos con pared solo en su borde', () => {
     expect(() => dibujar((p) => suelo(p, { triangulos: CUADRO, alto: 0 }))).toThrow(/alto/)
   })
 
-  test('es una parte de los hitos, que sigue el terreno vértice a vértice', () => {
+  test('es una parte de los hitos, y cada vértice va sobre el suelo dibujado que tiene debajo', () => {
     expect(typeof parteDe('suelo')).toBe('function')
     const d = dibujar((p) => parteDe('suelo')(p, { triangulos: CUADRO, alto: 0.15 }))
     expect(d.triangulos).toBe(10)
+    expect(d.apoyos).toEqual(new Set([APOYO.SUELO]))
+    for (let i = 0; i < d.posiciones.length / 3; i++) {
+      expect(d.anclas[i * 4]).toBeCloseTo(d.posiciones[i * 3], 5) // el ancla de cada vértice es él mismo
+      expect(d.anclas[i * 4 + 1]).toBeCloseTo(d.posiciones[i * 3 + 2], 5)
+    }
   })
 })
