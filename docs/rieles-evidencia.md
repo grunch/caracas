@@ -1,8 +1,9 @@
 # Ferrocarriles y tranvías: ficha de evidencias
 
 Avance de [#273](https://github.com/grunch/caracas/issues/273) (ferrocarriles: estaciones, patios y trazados) y de
-[#274](https://github.com/grunch/caracas/issues/274) (tranvías). Es documentación: **no se agrega ningún riel,
-estación, marca ni geometría**, y los datos publicados no cambian.
+[#274](https://github.com/grunch/caracas/issues/274) (tranvías). Nació como documentación (#312), sin geometría; las vías
+de los tres patios se agregaron después como suelo (T82.FC, abajo en «Qué hay implementado»). Las estaciones, los
+tranvías y los trazados fuera de los patios siguen sin geometría.
 
 Los datos viven en [`evidencias/rieles.json`](evidencias/rieles.json), con la ficha de evidencias del registro vial
 ([`red-vial-temporal.md`](red-vial-temporal.md)): una fuente por afirmación, fecha del documento aparte de la del
@@ -54,7 +55,13 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
   `muere`. Las tres caen dentro de la zona leída en este catálogo y sus épocas coinciden con él.
 - Galpones genéricos junto a los patios de Caño Amarillo y Palo Grande (`tools/geo/estilos.py`); el patio del
   Ferrocarril Central no tiene zona.
-- Ningún hito de estación, ninguna vía, ningún riel de tranvía. `src/manejar.js` excluye el tranvía a propósito.
+- Las vías de los tres patios, por plano (T82.FC, parte de #273): tres hitos de suelo sin planta
+  (`src/hitos/datos/ferrocarriles.js`) con el lecho de cada vía leída a ojo en el plano calzado de su época
+  (`src/hitos/datos/ferrocarriles-vias.js`): Caño Amarillo en 1889, 1911 y 1936; el Central en 1889 y 1936 (el plano de
+  1911 no dibuja su vía); Palo Grande en 1911 y 1936. La etapa de 1936 sigue en 1946. Cifras y lo que pisan de las
+  manzanas de cada época: [`ferrocarriles-georreferencia.json`](ferrocarriles-georreferencia.json).
+- Ningún hito de estación (edificio, andén, taller ni placa giratoria), ninguna vía fuera de los patios, ningún riel de
+  tranvía. `src/manejar.js` excluye el tranvía a propósito.
 
 ## Correcciones listas para código
 
@@ -65,9 +72,11 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    un campo `dudas` con lo que este documento deja abierto.
 3. Rieles de tranvía de 1936: digitalizar las líneas de puntos del plano base antes de que `rotulos.py` las borre.
 4. Vías de 1889, 1911 y 1936: digitalizar los trazos ajedrezados y de trazos de cada plano como una capa propia.
+   **Hecho para los patios** (T82.FC): faltan la vía de Catia, el túnel de El Calvario con la vía entre Caño Amarillo y
+   Palo Grande, y la del Central hacia Sabana Grande.
 
-Ninguna se hace en este PR: las cuatro tocan el pipeline o el visor y piden capturas, medición y, la primera,
-regenerar datos.
+Las tres primeras siguen pendientes: tocan el pipeline o el visor y piden capturas, medición y, la primera, regenerar
+datos.
 
 ## Lo que no se modela
 
@@ -80,11 +89,11 @@ qué calles los había.
 | Criterio | #273 | #274 |
 |---|---|---|
 | Ficha de evidencias por etapa | Hecha para las tres líneas en 1889, 1911, 1936 y 1946; El Valle, solo fuentes escritas | Hecha: animal en 1889, eléctrico en 1911, 1936 y 1946 |
-| Huella georreferenciada | No: cajas de lectura, sin vías ni solares | No: ninguna línea digitalizada |
-| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor no cambia | Animal y eléctrico separados, en el catálogo; el visor no cambia |
+| Huella georreferenciada | Las vías de los tres patios, por plano; las estaciones y los trazados fuera de los patios, no | No: ninguna línea digitalizada |
+| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor dibuja las vías de cada plano y las fichas las cuentan por época | Animal y eléctrico separados, en el catálogo; el visor no cambia |
 | Referencias visuales | Ninguna imagen con licencia: las de Morrison son «all rights reserved» | Igual; la de `fuentes/imagenes` sigue «a verificar» |
-| Pruebas y capturas | Tests del catálogo; nada que capturar | Igual |
-| Reglas de construcción y rendimiento | No aplica: sin geometría | No aplica |
+| Pruebas y capturas | Tests del catálogo y de los patios (`tests/unit/ferrocarriles.test.js`); capturas en `capturas/ferrocarriles-273` | Igual |
+| Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos | No aplica |
 | Dudas abiertas | Escritas por línea, abajo | Escritas por sistema, abajo |
 
 ## Referencias visuales
