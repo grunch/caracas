@@ -37,6 +37,18 @@ def test_la_que_apenas_roza_queda_igual():
     assert r == {'igual': True, 'huella': huella}
 
 
+def test_la_que_entra_menos_de_un_metro_cuadrado_tambien_se_recorta():
+    # Arrange: como la casa de 5 m² heredada de 1843 que en 1889 entraba 0,71 m² en el Circo de Puente Nuevo. Para la
+    # puerta de #466 (tools/techos-bajo-hitos-lib.mjs, AREA_MINIMA_M2 = 0,01 m²) eso es techo dentro del hito, no calce
+    huella, recinto = cuadro(0, 0, 2, 10), cuadro(2-.284, 0, 100, 10)  # 2 × 10 px = 5 m²; 0,284 × 10 px = 0,71 m²
+    # Act
+    r = recortar(huella, [recinto], METRO)
+    # Assert
+    assert r['igual'] is False
+    assert abs(area(r['huella'])*METRO*METRO - (5 - .71)) < 1e-6
+    assert Polygon(r['huella']).intersection(Polygon(recinto)).area < 1e-9
+
+
 def test_sin_resto_util_la_casa_se_va():
     # lo que queda fuera del recinto mide menos que AREA_MINIMA_M2
     ancho = AREA_MINIMA_M2/2/(40*METRO*METRO)  # una tira de 40 px de largo y la mitad del área mínima

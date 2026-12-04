@@ -13,7 +13,11 @@ from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-ROCE_M2 = 1         # como hitos_manzanas.ROCE_M2: menos que esto en común es el calce, no una casa dentro del hito
+# Menos que esto en común no es una casa dentro del hito: es el borde de la planta sobre el de la casa, por la precisión
+# de Float32 del pak. El mismo umbral que la puerta de #466 (AREA_MINIMA_M2 de tools/techos-bajo-hitos-lib.mjs): con
+# el metro cuadrado de hitos_manzanas.ROCE_M2, que es el calce de una manzana, una casa de 5 m² heredada de 1843
+# quedaba con 0,71 m² de techo dentro del Circo de Puente Nuevo en 1889 y la puerta la contaba.
+ROCE_M2 = .01
 AREA_MINIMA_M2 = 3  # como recortar_y_arbolar: un resto menor no es una casa
 
 
