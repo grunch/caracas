@@ -5,14 +5,14 @@
 import { MARCAS } from './marcas-datos.js'
 import { partesDeFichas } from './fichas-partes.js'
 import { unirFichas } from './fichas.js'
-import { HITOS } from './hitos/datos/index.js'
+import { HITOS_LIVIANOS } from './hitos/livianos.js'
 import { normalizarMarcas } from './marcas.js'
 import { seccionesDeEdificios, margenDelMedio } from './vitrina.js'
 
 const lista = document.getElementById('edificios')
 const vitrina = document.getElementById('vitrina')
 // las posiciones no importan acá: solo los nombres, las épocas y el orden
-const marcas = normalizarMarcas(MARCAS, { hitos: HITOS, coords: { aMundo: (x, y) => ({ x, z: y }) } })
+const marcas = normalizarMarcas(MARCAS, { hitos: HITOS_LIVIANOS, coords: { aMundo: (x, y) => ({ x, z: y }) } })
 // los textos, por las mismas partes que pide el visor (src/fichas-partes.js): importar src/fichas-datos.js
 // obligaría a vite a poner un trozo puente delante de cada bloque, y el visor pagaría dos pedidos por bloque
 // Un bloque que no llega no deja la vitrina sin lista: se arma con lo que llegó (lo que falte muestra la nota
