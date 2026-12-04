@@ -9,6 +9,7 @@ const documento = texto('docs/puentes-quebradas-evidencia.md')
 const leyenda = leer('specs/auditoria-1843/leyenda.json')
 const esquinas = leer('tools/geo/esquinas/1936-esquinas.json')
 const calce1843 = leer('tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json').residuos_m
+const calce1911 = leer('tools/geo/gcp/calce-1911-princeton-plano-de-caracas-razetti.json').residuos_m
 const de = (id) => catalogo.tramos.find((t) => t.id === `puente:${id}`)
 const etapa = (id, anio) => de(id).etapas.find((e) => e.anio === anio)
 const puntos = (lectura) => [...lectura.matchAll(/\((\d+), (\d+)\)/g)].map((m) => [Number(m[1]), Number(m[2])])
@@ -38,8 +39,8 @@ describe('puentes sobre Catuche, Caroata y Anauco: ficha de evidencias (#271)', 
 
   it('Pastora y Trinidad son dos puentes, a más de 500 m uno del otro; que Pastora sea el Carlos III de hoy va como identificación propia', () => {
     expect(de('pastora').nombre).toBe('Puente de la Pastora (identificado acá con el actual Puente Carlos III)')
-    expect(de('pastora').nota).toMatch(/es una identificación de este catálogo, no un hecho documentado/)
-    expect(documento).toContain('es una identificación propia, no un hecho documentado')
+    expect(de('pastora').nota).toMatch(/sigue siendo una identificación de este catálogo, por posición: ningún documento nombra a los dos/)
+    expect(documento).toContain('sigue siendo una identificación propia, por posición')
     const pastora = puntos(etapa('pastora', 1889).lectura)[0], trinidad = puntos(etapa('trinidad', 1889).lectura)[0]
     expect(metros(pastora, trinidad)).toBeGreaterThan(500)
     expect(de('pastora').cronologia.filter((c) => c.fuentes.includes('blo')).every((c) => c.fecha.desde >= 1784)).toBe(true)
@@ -103,5 +104,52 @@ describe('puentes sobre Catuche, Caroata y Anauco: ficha de evidencias (#271)', 
       const [x, y] = esquinas.find((e) => e.nombre === nombre).px
       expect(documento, nombre).toContain(`| ${nombre} | (${Math.round(x)}, ${Math.round(y)}) |`)
     }
+  })
+
+  it('cada puente tiene su lectura de 1911 y de 1946, con el error de su calce, y ya ninguno dice que esos planos no se leyeron', () => {
+    for (const t of catalogo.tramos) {
+      const id = t.id.slice(7)
+      expect(etapa(id, 1911)?.documento, id).toBe('plano1911')
+      expect(etapa(id, 1946)?.documento, id).toBe('plano1946')
+      expect(etapa(id, 1911).error_m, id).toBe(calce1911.p90)
+      expect(etapa(id, 1946).error_m, id).toBe(3.53)
+      expect(t.desconocido.join(' '), id).not.toMatch(/1911 y 1946: no se leyeron/)
+    }
+    expect(catalogo.fuentes.plano1911.url).toBe('https://maps.princeton.edu/catalog/princeton-05741v14j')
+    expect(catalogo.fuentes.plano1946.url).toBe('https://archive.org/details/WCWdb_18051')
+    expect(documento).not.toContain('Los de 1911 y 1946 no se\n  leyeron')
+  })
+
+  it('en 1911 cada cruce lleva el número romano de la leyenda «Puentes» de Razetti y el nombre que ella le da', () => {
+    const leyenda1911 = [['pastora', 'XXV', 'Puente Carlos III'], ['trinidad', 'XXVII', 'Puente Trinidad'], ['punceres', 'XXXVIII', 'Puente Punceres'],
+      ['candelaria', 'XXXI', 'Puente La Rmlda'], ['monroy', 'XXXIV', 'Puente Monroy'], ['anauco', 'XLV', 'Puente Anauco'],
+      ['san-pablo', 'XV', 'Puente San Pablo'], ['union', 'XVII', 'Puente Nuevo']]
+    for (const [id, numero, nombre] of leyenda1911) {
+      const e = etapa(id, 1911)
+      expect([e.estado, e.certeza, e.nombre], id).toEqual(['existente', 'documentada', nombre])
+      expect(e.lectura, id).toContain(`número ${numero} `)
+    }
+    // el Punceres va en la leyenda «Sobre Punceres», no «Sobre Catuche»: queda como contradicción del cauce
+    expect(de('punceres').contradicciones.map((c) => c.asunto)).toContain('Sobre qué quebrada')
+  })
+
+  it('el plano de 1911 pone el cruce de la Trinidad donde el de 1889, no 60 m al norte como el de 1843', () => {
+    const cruce = (anio, i = 0) => puntos(etapa('trinidad', anio).lectura)[i]
+    expect(metros(cruce(1911), cruce(1889))).toBeLessThan(calce1911.p90)
+    expect(metros(cruce(1911), cruce(1843, 1))).toBeGreaterThan(calce1911.max)
+  })
+
+  it('en 1946 solo «existe» donde el plano dibuja el cauce bajo la calle; donde no lo dibuja, «no se sabe»', () => {
+    for (const id of ['monroy', 'anauco', 'union']) {
+      expect(etapa(id, 1946).estado, id).toBe('existente')
+      expect(etapa(id, 1946).lectura, id).toMatch(/en azul/)
+    }
+    for (const id of ['pastora', 'trinidad', 'punceres', 'candelaria', 'san-pablo']) expect(etapa(id, 1946).estado, id).toBe('desconocido')
+    expect(etapa('san-pablo', 1946).lectura).toMatch(/El Silencio/)
+  })
+
+  it('Monroy ya tiene un nombre escrito de puente: la leyenda de 1911', () => {
+    expect(de('monroy').nombres.find((n) => n.nombre === 'Puente Monroy')?.fuentes).toEqual(['plano1911'])
+    expect(de('monroy').desconocido.join(' ')).not.toMatch(/no se encontró ninguna fuente escrita/)
   })
 })
