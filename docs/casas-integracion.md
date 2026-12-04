@@ -118,7 +118,7 @@ identidad es justo lo que falta. Haría falta Boulton, *El solar caraqueño de A
 
 Medido con `node tools/hitos-manzanas-tabla.mjs` sobre los informes de retiro del release
 `datos-2026-12-03-c49f7c1`, en la rama (la tabla de `docs/manzanas-hitos.json` no se commitea: la regenera quien
-regenera los datos). Cruces por época, `main` → rama: 1772 16 → 16, 1843 19 → 19, 1889 32 → 32, 1911 55 → 57, 1936
+regenera los datos). Cruces por época, `main` (f3b69cef, antes de la educación del #512) → rama: 1772 16 → 16, 1843 19 → 19, 1889 32 → 32, 1911 55 → 57, 1936
 83 → 87, 1946 121 → 125 (los cuatro cruces nuevos de 1936 y de 1946, y los dos de 1911, son los de la tabla; ningún
 cruce de otro hito cambia).
 
