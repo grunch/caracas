@@ -1,0 +1,29 @@
+/**
+ * Las fichas de el este. Formato y criterio de las fuentes en src/fichas-datos.js, que las reúne; el sitio
+ * pide este archivo como un bloque aparte, en reposo (src/fichas-partes.js), así que no cuenta en el JS de entrada.
+ * Si pasa del tope por bloque (`fichasParteKB`, tools/rendimiento/presupuesto.json), se parte en dos archivos.
+ */
+
+export const FICHAS_ESTE = Object.freeze({
+  candelaria: {
+    textos: [
+      [1, 'El 17 de mayo de 1772, el obispo Mariano Martí visitó la iglesia, fundada en 1708 y parroquia independiente desde 1750. Describió tres naves, tres puertas hacia el oeste, una torre de tres cuerpos junto a la fachada, del lado de la Epístola, y un cementerio cercado al otro lado. La plaza se delimitó al comenzar el templo; a mediados del siglo XVIII tenía pilastras de ladrillo en sus cuatro costados.'],
+      [2, 'La leyenda del plano de 1843 nombra la iglesia de La Candelaria (J). El terremoto de 1812 había derribado parte del templo, su fachada y el tercer cuerpo de la torre; después de la guerra de Independencia se empezó a reedificar «sobre el mismo plan». La fachada nueva no se comenzó hasta 1860: aquí va sin fachada, con un muro de cierre, y con la torre de dos cuerpos; no se sabe cuánto estaba reedificado ese año.'],
+      [3, 'Templo VI y plaza D del plano de 1889. La fachada se levantó entre 1860 y 1872 bajo la dirección de Juan Hurtado Manrique: Landaeta Rosales la cuenta entre las más altas de Caracas. En 1880 se le pusieron las tres puertas y el balcón central. La plaza se llamó Carabobo desde 1877 y tuvo la estatua de José Gregorio Monagas desde 1881.'],
+      [4, 'El terremoto del 29 de octubre de 1900 dañó la iglesia. Desde 1901 se reconstruyó empezando por el presbiterio, con los techos más altos «para que tengan luz y concuerden con la fachada» (ingeniero Jesús Muñoz Tébar). Entre 1889 y 1900 se había subido y techado de nuevo el campanario. En noviembre de 1908 la obra seguía: estaba casi terminado el techo de la nave central. Aquí se muestra terminada desde 1911: es una interpretación, porque no se sabe cuándo terminó la obra.'],
+    ],
+    dudas: 'Ninguna altura está medida: salen de la proporción con la planta, que es el contorno del plano de 1936. No se sabe cuánto de la reedificación estaba hecho en 1843 ni cuándo terminó la obra empezada en 1901; el cementerio y la sacristía no se dibujan.',
+  },
+  'fc-central': {
+    textos: [[3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad.']],
+  },
+  'corazon-de-jesus': {
+    textos: [
+      [3, 'El plano de Mestre de 1889 ya dibuja aquí el templo XIV, «Corazon de Jesus», en el ángulo noreste de la esquina del mismo nombre. La guía CCS fecha la capilla en 1892, tres años después: lo que ves es la envolvente del solar, todavía sin fachada, porque ninguna fuente dice hasta dónde habían llegado las obras.'],
+      [4, 'La capilla que el padre Gregorio Rodríguez Obregón inauguró en 1892, conocida como «capilla del Catire». En 1903 pasó a los dominicos, que empezaron a reedificarla «de sencillo estilo neogótico». El plano de Razetti de 1911 la marca en rojo con el número 13.'],
+      [5, 'Los dominicos decidieron ampliarla en 1916 para hacerla basílica: conservaron la vieja fachada sobre la avenida Universidad y levantaron la nave derecha en 1918, la central en 1922 y la izquierda, consagrada a la Virgen del Rosario, en 1923. Las pilastras verticales le dan carácter a una pieza unitaria, sin los contrafuertes ni los arbotantes de las catedrales góticas europeas, y un rosetón central ilumina el altar mayor al atardecer.'],
+    ],
+    hoy: 'Sigue en pie y regentada por los dominicos, con la fachada que se reconstruyó en 1963 después de que en 1956 se demolieran ocho metros de la principal para abrir la avenida Fuerzas Armadas.',
+    dudas: 'Las plantas salen de leer a ojo el recuadro rojo de Razetti (1911) y el contorno del plano de 1936: no son mensura, y el recuadro de Razetti puede incluir los anexos. Ninguna altura está publicada; las del mapa son proporción del ancho leído. Las tres naves van dentro de una sola envolvente. Del alzado de la capilla de 1892 no se conoce ninguna imagen fechada, y la fachada de hoy es posterior al corte de 1956, así que no se copia. Las fuentes discrepan en el nombre del ingeniero («Guillermo Muñoz Tébar» en la guía CCS, «Luís Muñoz Tébar» en IAM Venezuela, que no se pudo abrir desde esta máquina) y en el año de la fachada nueva (1962 o 1963).',
+  },
+})
