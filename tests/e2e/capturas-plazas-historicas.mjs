@@ -1,5 +1,5 @@
 // Capturas comparables de las plazas del Panteón, La Pastora y La Candelaria (#386, #387, #388) y de Capuchinos,
-// Washington y Falcón (#389, #390, #391; no es un test):
+// Washington y Falcón (#389, #390, #391), Aclamación, Guzmán Blanco, Macuro y España (#392–#394; no es un test):
 //   node tests/e2e/capturas-plazas-historicas.mjs [url] [carpeta] [prefijo]
 // La ciudad levantada, con «Nombres» prendido y la misma cámara en las seis épocas, sobre cada plaza.
 // PLAZAS_EPOCA=1911 saca solo esa época; PLAZAS_LUGAR=panteon, solo esa plaza; PLAZAS_GPU=1 usa la GPU del equipo.
@@ -19,6 +19,11 @@ const LUGARES = {
   capuchinos: { x: -1028, z: 716, dist: 200, yaw: 0.2, pitch: 0.75 },
   washington: { x: -80, z: 521, dist: 200, yaw: 0.2, pitch: 0.75 },
   falcon: { x: 99, z: -466, dist: 200, yaw: 0.2, pitch: 0.75 },
+  // #392–#394 (src/hitos/datos/plazas-estatuas.js): PLAZAS_LUGAR=aclamacion,guzman,lopez (Macuro y España)
+  aclamacion: { x: 620, z: 485, dist: 180, yaw: 0.2, pitch: 0.75 },
+  guzman: { x: -165, z: 165, dist: 240, yaw: 0.2, pitch: 0.75 },
+  lopez: { x: 595, z: -40, dist: 220, yaw: 0.2, pitch: 0.75 },
+  espana: { x: 571, z: -71, dist: 160, yaw: 0.2, pitch: 1.3 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloLugar] = [lista(process.env.PLAZAS_EPOCA), lista(process.env.PLAZAS_LUGAR)]
