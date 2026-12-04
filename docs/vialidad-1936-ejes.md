@@ -187,7 +187,9 @@ D=fuentes/derivados
 Lee los derivados y escribe solo el informe. El informe guarda el sha256 de cada entrada; las de esta medición son
 los derivados de `/disco/dev/caracas-datos` del 3 y el 4 de diciembre de 2026 (`tramos.json` y `ciudad-1936.json`
 del paso `calles-nuevas`/`vectorizar` del 3, los informes de manzanas del 4). Los parámetros (`ALCANCE_M`,
-`DESVIO_MINIMO_M`, `DISPERSION_MAXIMA_M`…) están en el informe y en el módulo.
+`DESVIO_MINIMO_M`, `DISPERSION_MAXIMA_M`…) están en el informe y en el módulo. Desde el paso 1, `tramos.json` ya sale de `calles-nuevas` con los ejes
+centrados: el informe sobre él mide esa red (lo que ahí se llama `red_de_hoy` es la que recibe). La medición del
+paso 1 (`mediciones/vialidad/ejes-1936-centrados.json`) se corrió sobre los datos regenerados.
 
 ## Límites
 
