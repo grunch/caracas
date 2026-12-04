@@ -1,4 +1,5 @@
-// Capturas comparables de los patios ferroviarios de Caño Amarillo, el Ferrocarril Central y Palo Grande (#273):
+// Capturas comparables de los patios ferroviarios de Caño Amarillo, el Ferrocarril Central y Palo Grande, y de las vías
+// de 1936 fuera de ellos (#273):
 //   node tests/e2e/capturas-ferrocarriles.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas: cada patio desde arriba, y el de Caño Amarillo también de costado.
 // FERRO_EPOCA=1936 saca solo esa época; FERRO_VISTA=ca-arriba, solo esa vista; FERRO_GPU=1 usa la GPU del equipo.
@@ -16,6 +17,11 @@ const VISTAS = {
   'ca-costado': { x: -984, z: -270, dist: 320, yaw: 0.5, pitch: 0.5 },
   'fc-arriba': { x: 2266, z: 425, dist: 380, yaw: 0, pitch: 1.2 },
   'pg-arriba': { x: -2084, z: 930, dist: 450, yaw: 0, pitch: 1.2 },
+  // Fuera de los patios, las vías de 1936: Catia en (4000, 5580); la subida de Palo Grande a El Calvario en (6200, 8100);
+  // Sabana Grande en (16400, 8560).
+  'catia-arriba': { x: -2484, z: -630, dist: 700, yaw: 0, pitch: 1.2 },
+  'calvario-arriba': { x: -1384, z: 630, dist: 700, yaw: 0, pitch: 1.2 },
+  'sg-arriba': { x: 3716, z: 860, dist: 600, yaw: 0, pitch: 1.2 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloVista] = [lista(process.env.FERRO_EPOCA), lista(process.env.FERRO_VISTA)]

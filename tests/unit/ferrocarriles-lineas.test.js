@@ -1,0 +1,87 @@
+import { describe, test, expect } from 'vitest'
+import { lineasFerrocarril, lineas, MARCO_LINEAS } from '../../src/hitos/datos/ferrocarriles-lineas.js'
+import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
+import { ALTO_SUELO_M, LADO_MAXIMO_M, PIEDRA } from '../../src/hitos/datos/trazado-suelo.js'
+import { HITOS, validarHitos } from '../../src/hitos.js'
+import GEO from '../../docs/ferrocarriles-georreferencia.json'
+
+const METRO = 0.5
+const LINEAS = ['catia', 'calvario', 'sabana-grande']
+const distanciaM = ([x, y], [a, b]) => Math.hypot(a - x, b - y) * METRO
+const puntas = (vias) => vias.flatMap((v) => [v[0], v.at(-1)])
+const lado = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1])
+
+describe('las vías fuera de los patios, leídas en el plano de 1936 (#273)', () => {
+  test('cada línea tiene una sola vía, solo del plano de 1936', () => {
+    for (const l of LINEAS) {
+      expect(Object.keys(VIAS[l]), l).toEqual(['1936'])
+      expect(VIAS[l]['1936']).toHaveLength(1)
+      expect(VIAS[l]['1936'][0].length).toBeGreaterThan(10)
+    }
+  })
+
+  test('cada una empalma con su patio: a menos de 3 m de una punta de las vías de 1936 del patio', () => {
+    const empalme = { catia: ['la-guaira', 0], calvario: ['palo-grande', -1], 'sabana-grande': ['central', 0] }
+    for (const [l, [patio, i]] of Object.entries(empalme)) {
+      const punta = VIAS[l]['1936'][0].at(i)
+      const cerca = Math.min(...puntas(VIAS[patio]['1936']).map((p) => distanciaM(punta, p)))
+      expect(cerca, l).toBeLessThan(3)
+    }
+  })
+
+  test('la del Gran Ferrocarril no entra al túnel: empieza en la boca sur, al pie de El Calvario, y no sube más', () => {
+    const via = VIAS.calvario['1936'][0]
+    expect(distanciaM(via[0], [7042, 7410])).toBeLessThan(3)
+    expect(Math.min(...via.map(([, y]) => y))).toBeGreaterThanOrEqual(7405)
+  })
+
+  test('la del Central llega al borde del dibujo del plano de 1936, en Sabana Grande', () => {
+    expect(VIAS['sabana-grande']['1936'][0].at(-1)[0]).toBeGreaterThanOrEqual(18280)
+  })
+
+  test('el dossier mide cada línea: largo y lo que pisa de las manzanas de 1936 y de 1946', () => {
+    for (const l of LINEAS) {
+      const m = GEO.medicion[`${l}-1936`]
+      expect(m, l).toBeTruthy()
+      expect(m.vias).toBe(1)
+      expect(Object.keys(m.pisa)).toEqual(['1936', '1946'])
+      const largo = VIAS[l]['1936'][0].slice(1).reduce((s, p, i) => s + lado(VIAS[l]['1936'][0][i], p), 0) * METRO
+      expect(Math.abs(m.largoM - largo)).toBeLessThanOrEqual(1)
+    }
+  })
+})
+
+describe('las líneas como hito de suelo (#273)', () => {
+  test('está en HITOS una vez y pasa la validación', () => {
+    expect(lineas).toEqual([lineasFerrocarril])
+    expect(HITOS.filter((h) => h.id === 'lineas-ferrocarril')).toEqual([lineasFerrocarril])
+    expect(validarHitos(lineas, { ancho: 18600, alto: 14800 })).toEqual([])
+    expect([MARCO_LINEAS.x, MARCO_LINEAS.y]).toEqual([8968.2, 6839]) // la Plaza Bolívar
+  })
+
+  test('no reserva ni retira nada: planta vacía, se camina', () => {
+    expect(lineasFerrocarril.planta).toEqual([])
+    expect(lineasFerrocarril.transitable).toBe(true)
+    expect(lineasFerrocarril.suprime).toBeUndefined()
+  })
+
+  test('una losa de piedra por línea, desde 1936 y también en 1946, con triángulos de lado acotado', () => {
+    expect([lineasFerrocarril.nace, lineasFerrocarril.muere]).toEqual([5, 0])
+    expect(lineasFerrocarril.partes).toHaveLength(LINEAS.length)
+    for (const p of lineasFerrocarril.partes) {
+      expect(p.tipo).toBe('suelo')
+      expect(p.alto).toBe(ALTO_SUELO_M)
+      expect(p.color).toBe(PIEDRA)
+      expect([p.nace, p.muere]).toEqual([5, 0])
+      expect(p.triangulos.length).toBeGreaterThan(100)
+      for (const t of p.triangulos) for (let i = 0; i < 3; i++) expect(lado(t[i], t[(i + 1) % 3])).toBeLessThanOrEqual(LADO_MAXIMO_M + 1e-6)
+    }
+  })
+
+  test('cita sus planos y fuentes con enlace, y dice lo que no se dibuja', () => {
+    expect(lineasFerrocarril.fuente).toMatch(/archive\.org\/details\/WCWdb_18053/)
+    expect(lineasFerrocarril.fuente).toMatch(/acading\.org\.ve/)
+    const v = lineasFerrocarril.verificar.join(' ')
+    for (const palabra of [/túnel/, /1946/, /ancho del lecho/, /1889 y 1911/, /Antímano/]) expect(v).toMatch(palabra)
+  })
+})

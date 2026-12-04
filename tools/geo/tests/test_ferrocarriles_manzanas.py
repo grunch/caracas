@@ -11,9 +11,11 @@ def test_lee_el_bloque_de_lecturas_del_modulo():
         leer_lecturas('const OTRA = {}')
 
 
-def test_el_modulo_del_sitio_trae_los_tres_patios():
+def test_el_modulo_del_sitio_trae_los_tres_patios_y_las_lineas_de_1936():
     lecturas = leer_lecturas(VIAS_JS.read_text())
-    assert sorted(lecturas) == ['central', 'la-guaira', 'palo-grande']
+    assert sorted(lecturas) == ['calvario', 'catia', 'central', 'la-guaira', 'palo-grande', 'sabana-grande']
+    for linea in ('calvario', 'catia', 'sabana-grande'):  # fuera de los patios solo se leyó el plano de 1936
+        assert list(lecturas[linea]) == ['1936']
     assert '1889' not in lecturas['palo-grande']  # el plano de Mestre no llega a Palo Grande
 
 

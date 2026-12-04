@@ -40,11 +40,34 @@ CENTRO_M = (350.0, 1100.0)
 # Francisco…); pleno hasta NUCLEO_M[0] del eje, se apaga en NUCLEO_M[1]
 EJE_NUCLEO = ((0.0, -20.0), (-140.0, 420.0))
 NUCLEO_M = (70.0, 240.0)
-# estaciones de tren: rectángulo (x0, z0, x1, z1) de sus patios y la época desde la que hay galpones
+# estaciones de tren: rectángulo (x0, z0, x1, z1) de sus patios y la época desde la que hay galpones: una casa larga
+# del patio es galpón desde que nace, si nace con la línea abierta
 ESTACIONES = (
     {'nombre': 'Caño Amarillo (F. C. de La Guaira, 1883)', 'zona': (-1045.0, -480.0, -760.0, -60.0), 'desde': 3},
     {'nombre': 'Palo Grande (Gran Ferrocarril de Venezuela, 1894)', 'zona': (-2330.0, 760.0, -1790.0, 1010.0), 'desde': 4},
 )
+# Los galpones de estación que dibuja un plano viejo y que la segmentación de lo edificado no cuenta (tools/geo/epocas.py:
+# el rosado de Mestre en 1889 y el rojo de Razetti en 1911 no son edificado): por época, los cuadriláteros (x, z en
+# metros) de cada galpón, el rectángulo mínimo de su mancha de color en el plano calzado. Una casa larga de 1936 cuyo
+# centro cae en uno nace en esa época si cae también en uno de cada época siguiente, hasta la suya. Fuera de ellos nace
+# cuando dice su plano: en Palo Grande, Razetti dibuja suelo, la vía y las letras «G. F. V.» donde 1936 tiene el
+# conjunto de galpones del norte; en Pagüita, ni Mestre ni Razetti dibujan casas (#273).
+GALPONES_DIBUJADOS = {
+    3: (  # Mestre, 1889: los galpones rosados de la «Estación» del F. C. de La Guaira
+        ((-993.6, -228.5), (-1005.1, -231.0), (-968.6, -396.5), (-957.1, -394.0)),
+        ((-1031.1, -234.0), (-1040.6, -236.0), (-1028.6, -292.5), (-1019.1, -290.5)),
+        ((-1045.1, -179.5), (-1055.1, -182.0), (-1041.6, -234.5), (-1032.1, -232.0)),
+        ((-1012.1, -176.5), (-1020.6, -178.5), (-1007.6, -230.0), (-999.6, -228.0)),
+        ((-1008.6, -156.0), (-1063.1, -162.0), (-1061.6, -179.5), (-1006.6, -173.5)),
+    ),
+    4: (  # Razetti, 1911: los galpones rojos de la «Estación Caracas» y los dos de la «Estación Palo Grande»
+        ((-963.1, -150.0), (-998.6, -160.0), (-938.6, -371.0), (-903.1, -361.0)),
+        ((-1000.1, -149.0), (-1019.1, -151.5), (-1002.1, -273.5), (-983.1, -271.0)),
+        ((-969.6, -131.5), (-1020.6, -142.0), (-1018.6, -150.5), (-968.1, -140.0)),
+        ((-2231.1, 938.5), (-2237.1, 928.0), (-2183.6, 898.5), (-2177.6, 908.5)),
+        ((-2155.6, 935.5), (-2158.1, 919.0), (-2078.6, 905.0), (-2075.6, 921.5)),
+    ),
+}
 GALPON_LARGO_M = 22.0      # un galpón es largo…
 GALPON_PROPORCION = 1.8    # … y bastante más largo que ancho
 # afueras de 1911–1936: la quinta es la casa grande y compacta (El Paraíso); el rancho, lo muy chico y lejano
@@ -127,6 +150,28 @@ def galpon_desde(casa):
         if x0 <= casa.x_m <= x1 and z0 <= casa.z_m <= z1:
             return estacion['desde']
     return None
+
+
+def _dentro(punto, poligono):
+    """Si el punto (x, z) cae dentro del polígono [(x, z), …] (par-impar)."""
+    x, z = punto
+    adentro = False
+    for (x0, z0), (x1, z1) in zip(poligono, poligono[1:] + poligono[:1]):
+        if (z0 > z) != (z1 > z) and x < x0 + (z - z0) * (x1 - x0) / (z1 - z0):
+            adentro = not adentro
+    return adentro
+
+
+def nace_galpon(casa):
+    """La época en que nace la casa: antes de lo que dice su plano solo si es un galpón de estación y su centro cae en
+    un galpón que dibuja cada plano desde esa época (GALPONES_DIBUJADOS), nunca antes de que abra la estación."""
+    desde = galpon_desde(casa)
+    if desde is None:
+        return casa.nace
+    nace = casa.nace
+    while nace - 1 >= desde and any(_dentro((casa.x_m, casa.z_m), list(g)) for g in GALPONES_DIBUJADOS.get(nace - 1, ())):
+        nace -= 1
+    return nace
 
 
 def _de_las_afueras(casa):
@@ -217,8 +262,8 @@ def _medidas(vertices, inicio, cuantos):
 
 def asignar(ciudad, metro, plaza):
     """Copia de la ciudad con "historia" (un byte estilo + 16·pisos por época y por techo) y, en
-    "techos", el estilo y los pisos de la última época en que cada casa está en pie. Los galpones de
-    una estación nacen con ella ("vida"), aunque el plano de esa época no dibuje su patio."""
+    "techos", el estilo y los pisos de la última época en que cada casa está en pie. Un galpón de
+    estación nace antes de lo que dice su plano solo donde un plano viejo dibuja el galpón (nace_galpon)."""
     if 'vida' not in ciudad or len(ciudad['vida']) != len(ciudad['techos']):
         raise ValueError('estilos: hace falta "vida" (una por techo), de tools/geo/epocas.py')
     esquinas = ciudad.get('esquinas') or [0] * len(ciudad['techos'])
@@ -235,9 +280,7 @@ def asignar(ciudad, metro, plaza):
         cx, cy, area_px, largo_px, ancho_px = _medidas(vertices, inicio, cuantos)
         casa = Casa(nace, (cx - plaza[0]) * metro, (cy - plaza[1]) * metro, area_px * metro ** 2, semilla,
                     bool(esquina), largo_px * metro, ancho_px * metro)
-        desde = galpon_desde(casa)
-        if desde is not None and desde < nace:
-            casa = casa._replace(nace=desde)
+        casa = casa._replace(nace=nace_galpon(casa))
         h = historia(casa)
         vida.append([casa.nace, muere])
         ultimo_estilo, ultimos_pisos = h[muere - 1 if muere else EPOCAS - 1]

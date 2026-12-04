@@ -49,7 +49,8 @@ describe('el lecho de una vía: una tira de ancho fijo a lo largo de la polilín
 
 describe('las lecturas de las vías, por plano (#273)', () => {
   test('cada patio trae solo los planos que lo dibujan: el de 1911 no dibuja la vía del Central, el de 1889 no llega a Palo Grande', () => {
-    expect(Object.keys(VIAS).sort()).toEqual(['central', 'la-guaira', 'palo-grande'])
+    // los tres patios y, fuera de ellos, las líneas de 1936 (tests/unit/ferrocarriles-lineas.test.js)
+    expect(Object.keys(VIAS).sort()).toEqual(['calvario', 'catia', 'central', 'la-guaira', 'palo-grande', 'sabana-grande'])
     expect(Object.keys(VIAS['la-guaira'])).toEqual(['1889', '1911', '1936'])
     expect(Object.keys(VIAS.central)).toEqual(['1889', '1936'])
     expect(Object.keys(VIAS['palo-grande'])).toEqual(['1911', '1936'])

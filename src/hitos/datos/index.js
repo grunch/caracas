@@ -59,6 +59,7 @@ import { museoPajaritos } from './museo-pajaritos.js'
 import { religiosos } from './religiosos.js'
 import { ferrocarriles } from './ferrocarriles.js'
 import { tranvias } from './tranvias.js'
+import { lineas as lineasFerrocarril } from './ferrocarriles-lineas.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -98,6 +99,7 @@ export const HITOS = Object.freeze([
   ...casas, // #371, #385: la Villa Santa Inés de Caño Amarillo (1889) y la Casona Anauco Arriba de San Bernardino (1843)
   museoPajaritos, // #368: la sede del Museo Boliviano de Villanueva en Pajaritos, en 1946
   ...religiosos, // #333, #334, #339: el Convento de Dominicas (1843), la Casona de San Lázaro (1843) y el Santuario Expiatorio (1946)
+  ...lineasFerrocarril, // #273: las vías de ferrocarril fuera de los patios en 1936 (Catia, El Calvario, Sabana Grande), solo suelo
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio

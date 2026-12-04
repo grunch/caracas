@@ -189,8 +189,11 @@ describe('los edificios civiles', () => {
     // suelo) la rama mide 713.052 y 1.193.505; sin las siete líneas repetidas y con las diagonales de la franja ≤ 16 m (hilos de
     // CodeRabbit en #533), 712.986 y 1.193.439 (los tranvías suman 10.648): los topes quedan en 715.000 y 1.196.000 (lo medido
     // más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(715_000) // los patios ferroviarios de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
-    expect(d.indices.length / 3).toBeLessThan(1_196_000)
+    // Las vías de ferrocarril fuera de los patios en 1936 (#273: Catia, El Calvario y Sabana Grande, 6,5 km de lecho) suman 6.300:
+    // contra main en b59ba595, que mide 712.986 y 1.193.439, se miden 719.286 y 1.199.739; los topes suben a 722.000 y 1.202.000
+    // (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(722_000) // los patios ferroviarios de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
+    expect(d.indices.length / 3).toBeLessThan(1_202_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })
