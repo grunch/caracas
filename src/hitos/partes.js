@@ -29,6 +29,7 @@ import { temploDeNaves } from './templo-naves.js'
 import { palacioMunicipal } from './palacio-municipal.js'
 import { arcoDeTriunfo } from './arco-triunfo.js'
 import { prismas } from './prisma.js'
+import { suelo } from './suelo.js'
 import { hotelMajestic } from './majestic.js'
 
 const ALTO_LOSA_M = 0.25
@@ -140,6 +141,9 @@ export const PARTES = Object.freeze({
    * en vez de apoyarse en el ancla del hito.
    */
   prismas(p, { sobreTerreno = false, ...medidas }) { prismas(sobreTerreno ? p.sobreTerreno() : p, medidas) },
+
+  /** Suelo leído de un plano: triángulos con techo y pared solo en el borde, cada vértice a la cota de su terreno (src/hitos/suelo.js). */
+  suelo(p, medidas) { suelo(p.sobreTerreno(), medidas) },
 
   /** Palacio de crujías alrededor de un patio, centrado en (a, b). */
   palacio(p, { a = 0, b = 0, ...medidas }) { palacio(p.en(a, 0, b), medidas) },

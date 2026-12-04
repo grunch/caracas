@@ -147,10 +147,13 @@ describe('construirHitos', () => {
     // Las plazas de #392–#394 suman 1.032, el Hipódromo y el Circo de 1889 (#365, #366) 2.734 y el paseo de El Calvario de 1889 (#436) 22.127
     // (3.161 triángulos de suelo de 16 m de lado como máximo, en prismas): contra main en e2422b76, que mide 675.388 y 1.155.677, con los tres
     // se miden 701.281 y 1.181.570: los topes suben a 704.000 y 1.184.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(704_000)
+    // Los trazados de #265 y #266 (Parque Carabobo por plano, los caminos de Los Caobos y las plazas de La India), en la parte
+    // `suelo` (techo y pared solo en el borde): contra main en 7864fe7e, que mide 701.607 y 1.182.060, se miden 713.450 y 1.193.751:
+    // los topes suben a 716.000 y 1.196.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(716_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_184_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_196_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
@@ -160,8 +163,8 @@ describe('construirHitos', () => {
       expect(hasta).toBeGreaterThan(desde)
       for (let i = desde; i < hasta; i += 97) {
         const datosHito=hito(id),poligonos=[...(datosHito.suprime??[]),...(datosHito.suprimePorEpoca??[]).map(f=>f.poligono),...(datosHito.plantaPorEpoca??[]).flatMap(f=>f.poligonos??[])]
-        // el suelo que sigue el terreno (prismas sobreTerreno, en metros del marco) puede extenderse más allá: el paseo de El Calvario (#436)
-        const suelo=datosHito.partes.filter(p=>p.tipo==='prismas'&&p.sobreTerreno).flatMap(p=>p.poligonos.flat()).map(([a,b])=>Math.hypot(a,b)+5)
+        // el suelo que sigue el terreno (prismas sobreTerreno o la parte suelo, en metros del marco) puede extenderse más allá: el paseo de El Calvario (#436), Los Caobos (#265)
+        const suelo=[...datosHito.partes.filter(p=>p.tipo==='prismas'&&p.sobreTerreno).flatMap(p=>p.poligonos.flat()),...datosHito.partes.filter(p=>p.tipo==='suelo').flatMap(p=>p.triangulos.flat())].map(([a,b])=>Math.hypot(a,b)+5)
         const radio=Math.max(160,...suelo,...poligonos.flat().map(([px,py])=>{const v=coords.aMundo(px,py);return Math.hypot(v.x-x,v.z-z)+5}))
         expect(Math.hypot(datos.posiciones[i * 3] - x, datos.posiciones[i * 3 + 2] - z)).toBeLessThan(radio)
         expect(datos.posiciones[i * 3 + 1]).toBeLessThan(90)
@@ -179,8 +182,8 @@ describe('construirHitos', () => {
   test('el ancla de cada vértice es el origen de su hito, y la distancia a la plaza, la del hito', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
-      // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366)
-      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'
+      // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366) y los trazados de #265 y #266
+      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
       const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)

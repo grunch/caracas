@@ -38,6 +38,7 @@ import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
 import { MARCAS_SAN_PABLO } from './san-pablo-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
+import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 
 const P36 = 'plano DCN de 1936'
@@ -280,9 +281,9 @@ export const MARCAS = Object.freeze([
   { id: 'nuevo-circo', hito: 'nuevo-circo', nombre: 'Nuevo Circo', nace: 5, nivel: 2, alto: 12, nota: 'La plaza de toros.', fuente: `${P36} («Nuevo Circo»); plano DCN de fotografías de 1946 («Nuevo Circo»): https://archive.org/details/WCWdb_18051; inauguración: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/` },
   { id: 'liceo-andres-bello', nombre: 'Liceo Andrés Bello', x: 10310, y: 7860, nace: 5, nivel: 3, alto: 9, fuente: `${P36} («Liceo Andrés Bello»)` },
   // sobre el cuadro de los canteros del plano de 1936 (el hito: solo el suelo ajardinado)
-  { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881 según IAM Venezuela.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; la fuente de Narváez no se dibuja.']], nace: 3, nivel: 2,
+  { id: 'parque-carabobo', hito: 'parque-carabobo', nombres: [[3, 'Plaza de Carabobo', 'La plaza de Guzmán Blanco, de 1881 según IAM Venezuela.'], [5, 'Parque Carabobo', 'Reformado en 1911, 1924 y 1934; el trazado de cada plano, sin la fuente de Narváez.']], nace: 3, nivel: 2,
     fuente: `${P89} (plaza E «de Carabobo»); ${P11} (plaza Z); ${P36} («Parque Carabobo»); inauguración en 1881 y reformas de 1911, 1924 y 1934: IAM Venezuela, https://iamvenezuela.org/2015/11/fuente-parque-carabobo/`,
-    dudas: 'El suelo es el dibujo genérico de las plazas del mapa (cruz, X, vuelta y redondel), que coincide con los tres planos pero no los calca; la fuente de 1934, los bustos y la estatua no se dibujan (docs/issue-265-parques.md).' },
+    dudas: 'El suelo es el trazado de cada plano (1889, 1911 y 1936, que sigue en 1946), leído por color y llevado al cuadro de 1936; la fuente de 1934 y los bustos no se levantan (docs/issue-265-parques.md).' },
   // Los dos puentes con hito del Guaire. `obra-vial` como los otros diez: la marca es el **cruce**, y su
   // estructura no es la misma en todas sus épocas (el de Hierro se sustituyó en 1937 y el Sucre, por uno de
   // concreto; ninguno de los dos sustitutos tiene alzado). Ver `CLASES_DE_MARCA` en src/marcas.js.
@@ -406,9 +407,9 @@ export const MARCAS = Object.freeze([
     nota: 'El jardín de ocho puntas de El Paraíso, con la estatua ecuestre de Páez en el centro desde 1905.',
     fuente: `${P06} («B1 ” La República — S 12.», con «” de Páez» en «MONUMENTOS» en esa línea; dibuja el cuadro con su estrella de ocho puntas); ${P11} («G1 ” La República — S 12. / Av. El Paraíso», con «” de Páez» igual); ${P36} («Plaza la República»); plano DCN de 1946 («PLAZA DE LA REPUBLICA»); Catálogo del Patrimonio Cultural Venezolano, Municipio Libertador, «La Creación Individual»: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-CreacionIndividual.pdf (la escultura, «realizada en 1904 por Andrés Pérez Mujica y vaciada en bronce por Eloy Palacios», en «plaza Páez, parroquia El Paraíso»); IAM Venezuela, «Páez, Páez, Páez» (8-7-2023): https://iamvenezuela.org/2023/07/paez-paez-paez/ (la plaza «fue edificada en 1903»; la escultura «fue entregada e inaugurada en 1905»); «Caracas del valle al mar», ficha 101: http://guiaccs.com/en/obras/plaza-paez-2/ («the former Plaza República, today Plaza Páez»); Correo de Lara (5-10-2024), desde la Memoria del Ministerio de Obras Públicas de 1905: https://correodelara.com/una-estatua-para-jose-antonio-paez/ (inaugurada el 23 de mayo de 1905)`,
     dudas: 'Solo se dibuja el suelo: la terraza ajardinada genérica de las plazas, con el cuadro del jardín del plano de 1936. La estatua ecuestre de Páez no se levanta, porque ninguna fuente publica su altura ni la del pedestal y no hay vista de época con licencia. El plano de 1911 dibuja el cuadro 46 metros al noreste y más chico, pero en ese sector su calce no tiene puntos de apoyo. No es la Plaza Madariaga, que es la 19 de Abril, unos 130 metros al este.' },
-  { id: 'los-caobos', clase: 'espacio', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2,
+  { id: 'los-caobos', clase: 'espacio', hito: 'los-caobos', nombre: 'Parque Los Caobos', x: 13400, y: 8450, nace: 5, nivel: 2,
     fuente: `${P36} («Parque Los Caobos»); plano DCN de 1946 («Parque Los Caobos», avenida Los Caobos); compra de parte de la hacienda Mosquera en 1925 para el Parque Sucre: Fundación Arquitectura y Ciudad, https://fundaayc.com/2013/09/17/1925-parque-sucre-hoy-los-caobos/`,
-    dudas: 'Sin hito: el plano de 1936 dibuja caminos y árboles sueltos, que el mapa ya trae del propio plano. El nombre oficial de 1925 era Parque Sucre; el plano de 1936 ya escribe «Los Caobos» y no se halló cuándo cambió. Extensión, diseño y fecha de apertura sin fuente (docs/issue-265-parques.md).' },
+    dudas: 'El hito son solo los caminos que el plano de 1936 dibuja con doble línea, de Bellas Artes al cruce del triángulo; los árboles son los del propio plano. El nombre oficial de 1925 era Parque Sucre; el plano de 1936 ya escribe «Los Caobos» y no se halló cuándo cambió. Extensión, diseño y fecha de apertura sin fuente (docs/issue-265-parques.md).' },
 
   // --- los demás cruces del Guaire (src/puentes-cruces-datos.js) ---
   ...MARCAS_PUENTES_CRUCES,
@@ -436,4 +437,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_OCIO_1889, // el Hipódromo y el Circo de Puente Nuevo de 1889 (src/ocio-1889-datos.js)
   ...MARCAS_SAN_PABLO, // #246: la iglesia y plaza de San Pablo en 1772 y 1843, antes del teatro (src/san-pablo-datos.js)
   ...MARCAS_MUSEO_PAJARITOS, // la sede del Museo Boliviano en Pajaritos, 1936 en obras y 1946 (src/museo-pajaritos-datos.js)
+  ...MARCAS_PARAISO, // #266: el Monumento a Carabobo («La India») de El Paraíso, desde 1911 (src/paraiso-monumentos-datos.js)
 ])
