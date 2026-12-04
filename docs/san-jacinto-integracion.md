@@ -236,7 +236,7 @@ Build: 400,5 kB de entrada y 251,9 de workers, dentro de los topes (402/253).
 
 `docs/capturas/san-jacinto-245/plaza-<antes|despues>-<año>-<arriba|costado>.webp`: `main` y esta rama, misma cámara,
 en las seis épocas (`TEMPLO=san-jacinto TEMPLO_GPU=1 node tests/e2e/capturas-templos.mjs`), con el servidor de
-desarrollo de cada árbol y los datos del release.
+desarrollo de esta rama antes y después del cambio, y los datos del release.
 
 ## Pendiente
 
