@@ -100,8 +100,10 @@ frente de las manzanas. El plano de 1946, reducido, no deja medir con ese detall
 Otra medida es la de [`mediciones/vialidad/secciones-modernas.json`](mediciones/vialidad/secciones-modernas.json)
 (#303), que mide el eje de *hoy* contra las manzanas que el sitio dibuja: donde hay corredor, su ancho mediano es de 22 m para la avenida
 Sucre en 1936 y 1946, y de 21 y 23 m para la San Martín; el 15 % y el 19 % de esos ejes cae dentro de una manzana
-de 1936. Es una medida de las manzanas del sitio sobre un eje moderno, no el ancho histórico de la calle: en la
-avenida Sucre el sitio deja más del doble de lo que dibuja el plano.
+de 1936. Es una medida de las manzanas del sitio sobre un eje moderno, no el ancho histórico de la calle, y no se
+compara tramo a tramo con la tabla de arriba: toma todo el eje de hoy con ese nombre. Donde sí se miraron juntos,
+en los tramos sospechosos de #277 (Las Tinajitas), el plano dibuja la avenida Sucre con 12 a 13 m y el sitio deja
+unos 20.
 
 ## Estado de los criterios
 
