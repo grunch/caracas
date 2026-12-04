@@ -53,6 +53,7 @@ import { plazasEstatuas } from './plazas-estatuas.js'
 import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
+import { museoPajaritos } from './museo-pajaritos.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -90,6 +91,7 @@ export const HITOS = Object.freeze([
   ...conjuntos, // #344, #345, #347: la Academia Militar (1911), el Seminario de Sabana del Blanco (1936) y el Cuartel de Bomberos (1946)
   ...EDUCACION, // #356, #360, #375: el Colegio San José de Tarbes (1911), el Liceo Fermín Toro y el Palacio de Educación (1946)
   ...casas, // #371, #385: la Villa Santa Inés de Caño Amarillo (1889) y la Casona Anauco Arriba de San Bernardino (1843)
+  museoPajaritos, // #368: la sede del Museo Boliviano de Villanueva en Pajaritos, en 1946
   // al final, para no correr la semilla de los de arriba (la semilla es el lugar en esta lista)
   ...plazasParaiso, // #396: la Plaza La República de El Paraíso como suelo propio desde 1911
   ...plazasHistoricas, // #386–#388: las plazas del Panteón (1889), La Pastora (1889) y La Candelaria (1772) como suelo propio

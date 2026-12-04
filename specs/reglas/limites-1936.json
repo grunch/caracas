@@ -242,6 +242,16 @@
       "fecha": "2026-12-03",
       "pr": "https://github.com/grunch/caracas/pull/513",
       "issue": "https://github.com/grunch/caracas/issues/384"
+    },
+    {
+      "regla": "R9",
+      "elemento": "museo-pajaritos",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8731, 7377] del mosaico de 1936, en la franja entre la Universidad y la calle del este, al sur de la «Iglesia San Francisco». El plano DCN de 1936 deja esa franja en blanco (solo los unos 8 m junto a la calle de Pajaritos van rayados); el de 1946 la raya entera como edificio público. El hito museo-pajaritos nace en 1946. Detalle en docs/museo-pajaritos-georreferencia.json y docs/museo-pajaritos-integracion.md.",
+      "motivo": "En marzo de 1936 el edificio estaba en obras: la construcción se decretó el 24 de julio de 1934 y se inauguró el 19 de abril de 1936 (Fundación Arquitectura y Ciudad, https://fundaayc.com/2018/03/20/1936-inauguracion-de-la-nueva-sede-del-museo-boliviano/). El plano no lo dibuja y ninguna fuente dice en qué estado estaba la obra un mes antes de abrir: se nombra el lugar con la obra declarada («Nueva sede del Museo Boliviano», «En obras») en vez de inventar un volumen a medio hacer.",
+      "cierre": "Una vista, un informe de obra o un plano que muestre el estado de la construcción a comienzos de 1936. Con eso el hito puede nacer en 1936 y el límite se retira.",
+      "fecha": "2026-12-04",
+      "issue": "https://github.com/grunch/caracas/issues/368"
     }
   ]
 }
