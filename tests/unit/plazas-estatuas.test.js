@@ -59,9 +59,9 @@ describe('las plazas Aclamación, Guzmán Blanco, Macuro y España son hitos de 
     expect(plazasEstatuas.map((h) => h.id)).toEqual(IDS)
     for (const h of plazasEstatuas) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
-    // huellas de 1889 de #365 y #366, que entraron después
+    // huellas de 1889 de #365 y #366 y el paseo de El Calvario (#436), que entraron después
     const i = HITOS.findIndex((h) => h.id === IDS[0])
-    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, 'hipodromo-1889', 'circo-puente-nuevo'])
+    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, 'hipodromo-1889', 'circo-puente-nuevo', 'calvario-paseo'])
     expect(validarHitos(plazasEstatuas, PLANO)).toEqual([])
   })
 
