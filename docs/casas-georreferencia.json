@@ -1,0 +1,58 @@
+{
+  "fuente": "Mosaico del plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif); plano de Mestre de 1889 calzado (fuentes/derivados/1889/calzado.tif, recorte desde 5853 · 2729; calce de c49f7c1: RMS LOO 7,81 m, p90 13,11 m, máx 19,14 m); plano de Razetti de 1911 calzado (fuentes/derivados/1911/calzado.tif, recorte desde 1900 · 2353; RMS LOO 6,89 m, p90 12,19 m, máx 19,58 m); plano de Jesurún de 1843 calzado (fuentes/derivados/1843/calzado.tif); plano DCN de 1946 calzado (public/plano/1946/grande.webp, 0,44 px por píxel del mosaico); OpenStreetMap (fuentes/derivados/hoy/osm.json y Nominatim, © OpenStreetMap contributors, ODbL 1.0) y Wikidata, pasados al mosaico con tools/geo/geo1936.py",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel; mundo = metros con la Plaza Bolívar (8968,2 · 6839) en el origen",
+  "villa_santa_ines": {
+    "issue": 371,
+    "marco": { "x": 7003, "y": 6700, "eje": [0.9914, 0.1305], "giro": "unos 7,5° respecto del este, leído en el borde norte del cuerpo principal (6965 · 6668 a 7040 · 6678) y en las líneas de la calle del sur" },
+    "plano_1936": "al sur de la «Plaza Sta. Inez», dentro de una cerca punteada con árboles: el relleno tostado de un cuerpo principal de x 6960–7040 · y 6668–6738, con un óvalo de unos 14 × 20 px (7 × 10 m) en 7003 · 6698, y al norte un cuerpo del frente de x 6982–7027 · y 6650–6668 con un semicírculo blanco de unos 11 px de radio en 7006 · 6658: el porche. Ventana x 6930–7090 · y 6620–6790 a 5 aumentos",
+    "cuerpos_m": { "principal": [-20.5, 17, -13.5, 16.5], "frenteOeste": [-13.5, -6.5, -24, -13.5], "frenteEste": [4.5, 9, -24, -13.5], "porche_abierto": [-6.5, 4.5, -24, -13.5] },
+    "plano_1946": "el mismo bloque, con el óvalo y la muesca del porche, al sur de la plaza; ventana x 6800–7200 · y 6550–6850",
+    "plano_1911": "bloque rojo rotulado «STA. INES»: x 6990–7058 · y 6660–6728, con el frente de x 7007–7042 · y 6645–6660 y una muesca en 7020–7025 (el porche); su centro (7024 · 6694) cae a unos 13 m del centro del cuerpo principal de 1936 (6999 · 6702), dentro del máximo del calce de 1911",
+    "plano_1889": "cuadrado rotulado «Santa Inez» junto a la «Estacion»: x 6862–6950 · y 6598–6688 (unos 44 × 45 m, del tamaño del edificio de 1936), con el centro en 6906 · 6643, a unos 55 m al oeste-noroeste del centro de 1936. La vía férrea de ese plano cae, a la altura de y 6700, en x ≈ 6808, contra x ≈ 6879 en 1936: unos 35 m al oeste. Se toma como error del calce en el borde del plano y se usa la planta de 1936",
+    "hoy": "Villa Santa Inés en OpenStreetMap/Nominatim (10,5066783 N, 66,9235669 O) → 7014,4 · 6692,1, dentro del cuerpo principal; Wikidata Q6162397 (10,50664 N, 66,92361 O) → 7004,7 · 6700,9, a unos 6,5 m de ese punto, también dentro"
+  },
+  "anauco_arriba": {
+    "issue": 385,
+    "marco": { "x": 11130, "y": 3280, "eje": [0.978, 0.208], "giro": "unos 12° respecto del este, leído en el lado oeste (11102 · 3243 a 11090 · 3299) y en el lado sur (11090 · 3299 a 11163 · 3314)" },
+    "cruce_de_la_guia": "avenida Arístides Rojas con avenida Fernando Peñalver: nodo de OpenStreetMap en 10,521805 N, 66,905057 O → 11059,8 · 3340,6; el centro del marco cae a unos 46 m al noreste",
+    "plano_1936": "bloque tostado sin rótulo, entre cultivos y arboledas, junto al camino que sube al norte: un cuerpo al sur de x 11090–11170 · y 3266–3314, con un patio blanco de x 11103–11128 · y 3277–3297, y tres alas hacia el norte (oeste x 11102–11118, del medio x 11123–11134, este x 11150–11166, hasta y 3240–3246), con dos huecos blancos entre ellas. Un edificio chico de x 11063–11080 · y 3250–3266, del otro lado del camino. Ventana x 11060–11190 · y 3220–3330 a 6 aumentos",
+    "crujias_m": { "norte": [-17.5, 19.8, -5, 1], "oesteDelPatio": [-17.5, -13.5, 1, 9], "esteDelPatio": [-1.5, 19.8, 1, 9], "sur": [-17.5, 19.8, 9, 13.3], "alaOeste": [-17.5, -9.4, -15.3, -5], "alaMedio": [-7.6, -2, -19, -5], "alaEste": [6.2, 14.5, -18.5, -5] },
+    "area_m2": "unos 860 de crujías (la Guía: «un área aproximada de 746 m2»); el conjunto mide unos 37 × 32 m",
+    "plano_1946": "el mismo bloque con sus tres alas, junto a una calle nueva: x 11099–11167 · y 3239–3302",
+    "planos_anteriores": "fuera de la hoja en 1889 (el recorte calzado es negro ahí) y en 1911; el de 1843 tampoco llega"
+  },
+  "colegio_chaves": {
+    "issue": 378,
+    "esquinas_1936": { "Llaguno": [8415.9, 6359.2], "Las Carmelitas": [8681.8, 6407.9] },
+    "plano_1911": "símbolo rojo 33 de x 8500–8540 · y 6312–6357 (unos 20 × 22 m), del lado norte de la Oeste 1, unos 40 m al este de Llaguno; leyenda: «33 Colegio Chaves. — O. 1. — Carmelitas á Llaguno.» (fuentes/mapas/1911-princeton-plano-de-caracas-razetti/original.tif, x 150–1100 · y 3110–3200)",
+    "plano_1843": "la manzana rayada entera, sin cuerpos sueltos",
+    "plano_1889": "la manzana en blanco, sin edificios",
+    "plano_1936": "la manzana en blanco: solo el rótulo de la esquina «Llaguno»",
+    "plano_1946": "la manzana en blanco",
+    "marca_px": [8520, 6345],
+    "resultado": "SIN HUELLA: el símbolo de Razetti no es una planta y los demás planos no dibujan la casa. La marca va sin volumen."
+  },
+  "casa_vinculo": {
+    "issue": 384,
+    "esquina_1936": { "Las Gradillas": [9043.0, 6951.0] },
+    "wikidata": "Q10861627 (10,505389 N, 66,914139 O) → 9078,1 · 6974,0: el ángulo sureste del cruce, a unos 7,5 m al sur del eje de la calle",
+    "plano_1889": "el ángulo en blanco",
+    "plano_1911": "la manzana gris: Razetti no traza los edificios privados",
+    "plano_1936": "el ángulo en blanco; el rayado de la Casa Natal queda al sur y al este",
+    "plano_1946": "el ángulo en blanco",
+    "marca_px": [9076, 6984],
+    "resultado": "SIN HUELLA. La marca va sin volumen, unos 5 m más adentro de la manzana que el punto de Wikidata."
+  },
+  "michelena": {
+    "issue": 382,
+    "esquina_1936": { "Urapal (de La Pastora)": [8044.4, 5164.2] },
+    "lo_que_se_busco": "la Guía, Da Antonio (Dialnet 4232393), Wikipedia y Wikidata (Q6033159, sin coordenadas) dan «esquina de Urapal»; un portal de viajes da «Avenida Norte 8 Bis», sin lado. OpenStreetMap no tiene el museo. En 1911 los cuatro ángulos tienen manzanas grises sin rótulo; en 1936 el plano dibuja casas en tres ángulos y ningún rótulo",
+    "resultado": "SIN UBICACIÓN: no se sabe el ángulo. No se marca."
+  },
+  "bello": {
+    "issue": 383,
+    "esquinas_1936": { "Luneta de la Merced": [9072.3, 5649.0], "Las Mercedes": [9071.2, 5886.0] },
+    "lo_que_se_busco": "Caldera (1973): Boulton «ha establecido que la casa de juan Pedro López, abuelo materno de Bello [...] estaba construida en el ángulo noreste de esta misma manzana, lo que ofrece vehementes indicios para pensar que en esa casa nació Bello», y la Casa de Bello de 1973 «no puede ser materialmente la misma que existía para 1812». El ángulo noreste (junto a Luneta) sale en blanco en 1889, gris en 1911 y en blanco en 1936",
+    "resultado": "SIN IDENTIDAD: no se sabe qué casa fue la natal ni si la sede del Ateneo era esa. No se marca."
+  }
+}
