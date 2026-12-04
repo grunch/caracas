@@ -118,26 +118,39 @@ export function informeDelPresupuesto(filas) {
   return filas.map((f) => `${f.clave}: ${f.valor ?? '—'} (tope ${f.tope}) · ${estado(f)}${pendiente(f)}`).join('\n')
 }
 
+/** Un bloque de fichas: el de un `src/<tema>-fichas.js`, que vite nombra `<tema>-fichas-<hash>.js`. */
+const BLOQUE_DE_FICHAS = /(?:^|\/)[a-z0-9]+(?:-[a-z0-9]+)*-fichas-[\w-]+\.js$/
+
 /**
  * Los grupos de JS del build, para su presupuesto. `archivos`: [{ ruta (dentro de dist), gzip (bytes) }];
  * `html`: el index.html construido. Devuelve kB con gzip: `jsAlAbrirKB` (lo que index.html carga o
- * precarga), `trabajadoresKB` (los workers), `servicioKB` (el service worker) y `fichasKB` (el texto
- * histórico de las fichas y su trozo puente, `src/fichas-datos.js`).
+ * precarga), `trabajadoresKB` (los workers), `servicioKB` (el service worker) y, del texto histórico de las
+ * fichas, `fichasParteKB` (el mayor de sus bloques, uno por cada `src/*-fichas.js`), `fichasKB` (lo que suman)
+ * y `fichasBloques` (cuántos son).
  *
- * `fichasKB` cuenta el bloque **esté donde esté**: desde #429 vive fuera del grafo de entrada, así que no
- * sumaba en ningún tope y podía duplicarse sin que el CI dijera nada (#445). Si volviera al grafo contaría
- * en los dos, de modo que moverlo de sitio no esconde sus bytes.
+ * Las fichas se cuentan **estén donde estén**: desde #429 viven fuera del grafo de entrada, así que no sumaban
+ * en ningún tope y podían crecer sin que el CI dijera nada (#445). Si un bloque volviera al grafo contaría en
+ * los dos, de modo que moverlo de sitio no esconde sus bytes. Desde perf/fichas-por-partes el tope es por
+ * bloque y no del total (la decisión, en la nota de tools/rendimiento/presupuesto.json).
  */
 export function tamanosDelBuild(archivos, html) {
   const alAbrir = new Set([...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+\.js)"/g)].map((m) => m[1]))
-  const kB = (filtro) => +(archivos.filter(filtro).reduce((s, a) => s + a.gzip, 0) / 1024).toFixed(1)
+  const kB = (bytes) => +(bytes / 1024).toFixed(1)
+  const suma = (filtro) => kB(archivos.filter(filtro).reduce((s, a) => s + a.gzip, 0))
+  const fichas = archivos.filter((a) => BLOQUE_DE_FICHAS.test(a.ruta))
   return {
-    jsAlAbrirKB: kB((a) => alAbrir.has(a.ruta)),
-    trabajadoresKB: kB((a) => /-trabajador-[^/]*\.js$/.test(a.ruta)),
-    servicioKB: kB((a) => a.ruta === 'sw.js'),
-    fichasKB: kB((a) => /(?:^|\/)fichas-datos-[^/]*\.js$/.test(a.ruta)),
+    jsAlAbrirKB: suma((a) => alAbrir.has(a.ruta)),
+    trabajadoresKB: suma((a) => /-trabajador-[^/]*\.js$/.test(a.ruta)),
+    servicioKB: suma((a) => a.ruta === 'sw.js'),
+    fichasParteKB: kB(Math.max(0, ...fichas.map((a) => a.gzip))),
+    fichasKB: suma((a) => BLOQUE_DE_FICHAS.test(a.ruta)),
+    fichasBloques: fichas.length,
   }
 }
+
+/** La línea del informe para las fichas: cuántos bloques, cuánto suman y el mayor contra su tope. */
+export const informeDeFichas = (t, topes) =>
+  `fichas: ${t.fichasBloques} bloques, ${t.fichasKB} kB en total (sin tope único; el mayor, ${t.fichasParteKB} kB, contra fichasParteKB ${topes.fichasParteKB})`
 
 /** Cada tope del build contra lo medido: [{ clave, valor, tope, pasa }]; un tope sin medida no pasa. */
 export function compararBuild(tamanos, topes) {

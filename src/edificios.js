@@ -3,7 +3,8 @@
  * como vitrina (src/vitrina.js). Al leer un edificio, el visor pasa a su año, levanta la ciudad y vuela hasta él.
  */
 import { MARCAS } from './marcas-datos.js'
-import { FICHAS } from './fichas-datos.js'
+import { partesDeFichas } from './fichas-partes.js'
+import { unirFichas } from './fichas.js'
 import { HITOS } from './hitos/datos/index.js'
 import { normalizarMarcas } from './marcas.js'
 import { seccionesDeEdificios, margenDelMedio } from './vitrina.js'
@@ -12,6 +13,9 @@ const lista = document.getElementById('edificios')
 const vitrina = document.getElementById('vitrina')
 // las posiciones no importan acá: solo los nombres, las épocas y el orden
 const marcas = normalizarMarcas(MARCAS, { hitos: HITOS, coords: { aMundo: (x, y) => ({ x, z: y }) } })
+// los textos, por las mismas partes que pide el visor (src/fichas-partes.js): importar src/fichas-datos.js
+// obligaría a vite a poner un trozo puente delante de cada bloque, y el visor pagaría dos pedidos por bloque
+const FICHAS = unirFichas(await Promise.all(partesDeFichas().map((cargar) => cargar())))
 const secciones = seccionesDeEdificios(marcas, FICHAS)
 
 for (const s of secciones) {

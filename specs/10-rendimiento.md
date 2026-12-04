@@ -112,7 +112,7 @@ que la medición esté (`specs/09` § 5.1).
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
 mismo `presupuesto.json`: el JS que se baja al abrir (hoy 359,4 kB con gzip, tope 362), los workers (222,5 kB,
-tope 224), el service worker (1,3 kB, tope 3) y el texto de las fichas (45,1 kB, tope 60). Son el tamaño de hoy
+tope 224), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,2 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 
@@ -127,6 +127,19 @@ puente son 46 912 bytes en 2 pedidos de los 11 967 850 en 33 de la primera visit
 hasta que alguien abra una ficha pondría un «buscando el texto…» en la primera ficha justo en los equipos
 lentos, que son los que ganarían esos 46 kB. Cuando el bloque llegue al tope (a 2–3 kB por lugar, unos cinco o
 seis más) la decisión se vuelve a tomar: partirlo por época o pedirlo al abrir una ficha.
+
+**Desde el 03-12-2026 las fichas van por partes** (rama `perf/fichas-por-partes`). Con el bloque en 59,9 de 60
+se tomó la decisión que pedía el párrafo anterior: partirlo, no subir el tope. Cada `src/*-fichas.js` es un
+bloque propio del build (`import.meta.glob` en `src/fichas-partes.js`; agregar fichas es crear
+`src/<tema>-fichas.js` con su `FICHAS_<TEMA>`, sin registrarlo en ningún lado) y lo que vivía en
+`src/fichas-datos.js` se repartió por zonas, así que ese archivo solo reúne las partes para los tests. El visor
+pide todas las partes en paralelo **cuando el navegador queda libre** (`requestIdleCallback`, con plazo de 3 s) y
+suma cada una en cuanto llega; abrir una ficha antes, o pasar sobre una marca, las pide enseguida. No se agrupan
+por época porque una ficha muestra los párrafos de todas sus épocas, y no se pide solo el bloque de la ficha que
+se abre porque saber cuál es exigiría un índice en el JS de entrada y una línea a mano por ficha. El tope es
+ahora **por bloque**, `fichasParteKB` (el mayor; tope 20 kB): uno que lo pase se parte en dos archivos. El total
+y cuántos bloques son se informan sin tope (15 bloques y 70,9 kB al partir: +11 kB por perder el diccionario
+común del gzip, el 0,09 % de la primera visita) y cuentan, como todo lo que se baja, en `bytesAlAbrir`.
 
 ## 4. Cómo está hecho
 
