@@ -107,7 +107,7 @@ describe('las marcas de Caracas (src/marcas-datos.js)', () => {
     // las que la leyenda nombra con lectura segura (specs/auditoria-1843/cotejo-leyenda.md)
     const COTEJADAS = [
       'guaire', 'calvario', 'catuche', 'caroata', 'anauco', 'catedral', 'palacio-arzobispal', 'capitolio',
-      'san-francisco', 'santa-capilla', 'altagracia', 'carmelitas', 'san-jacinto', 'teatro-municipal',
+      'san-francisco', 'santa-capilla', 'altagracia', 'carmelitas', 'san-jacinto', 'san-pablo',
       'la-pastora', 'panteon', 'santa-rosalia', 'candelaria', 'las-mercedes', 'san-carlos', 'palacio-municipal',
       'san-felipe-neri', // #335: la letra Q, «Orat. de Sn Felipe», con hito propio en 1772 y 1843
     ]
