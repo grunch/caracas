@@ -60,9 +60,9 @@ describe('las plazas de Capuchinos, Washington y Falcón son hitos de suelo (#38
     expect(plazasCentro.map((h) => h.id)).toEqual(IDS)
     for (const h of plazasCentro) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
-    // plazas de #392–#394 y las huellas de 1889 de #365 y #366, que entraron después
+    // plazas de #392–#394, las huellas de 1889 de #365 y #366 y la plaza de San Jacinto (#245), que entraron después
     const i = HITOS.findIndex((h) => h.id === IDS[0])
-    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...plazasEstatuas.map((h) => h.id), 'hipodromo-1889', 'circo-puente-nuevo'])
+    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...plazasEstatuas.map((h) => h.id), 'hipodromo-1889', 'circo-puente-nuevo', 'plaza-venezolano'])
     expect(validarHitos(plazasCentro, PLANO)).toEqual([])
   })
 

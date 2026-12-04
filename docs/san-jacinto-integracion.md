@@ -137,11 +137,38 @@ contiene el recinto entero del conjunto, con el atrio; por eso el mercado deja d
 
 ## La plaza
 
-No se modela como hito: en el mapa ya está libre (es la parte de la manzana sin casas). Se corrigió su **marca**,
-que estaba en (9265, 7040), al oeste de la calle y sobre casas: ahora va en (9335, 7110), dentro de la plaza del
-plano de 1936 y a unos 15 m del borde del mercado. La pila de piedra (1845–1879), la pila de mármol (1879–1883), la
-estatua de Antonio Leocadio Guzmán (desde 1883), la baranda y el reloj de sol **no se dibujan**: no se halló su
-forma ni su lugar exacto. La ficha cuenta la pila y la estatua con su fuente.
+**Desde el PR de la plaza (#245), un hito de suelo** (`plaza-venezolano`, `src/hitos/datos/plaza-venezolano.js`),
+como las plazas de [#386–#394](plazas-estatuas-georreferencia.json): una terraza de tierra que se camina, en las
+seis épocas, con la marca «Plaza de San Jacinto» → «Plaza El Venezolano» atada a él. Los seis planos la dejan
+abierta en el ángulo noroeste de la cuadra: en blanco en 1772 y 1843, en verde con la «B» («del Venezolano») en
+1889, con la «S» en 1911 (la leyenda: «S ” El Venezolano — E 2.», y en monumentos «” de A. L. Guzmán»), rotulada
+«Plaza El Venezolano» en 1936 y en blanco, sin rótulo, en 1946.
+
+| | Medida |
+|---|---|
+| Cuadro | 43,5 × 23 m (1.000,5 m²), en el marco de los hitos de San Jacinto |
+| De este a oeste | de 84,5 m (1 m al oeste del mercado) a 107,5 m (0,5 m antes del borde oeste de la manzana) |
+| De norte a sur | de 1 m a 44,5 m de la línea del norte: el fondo del cuerpo norte del mercado, que en el plano de 1936 es también el de la plaza |
+| Plaza del plano de 1936 | unos 42 × 47 m (de x = 9300 a 9385 y de y = 7030 a 7125) |
+
+**Por qué 23 m y no 42.** La manzana del mapa es 16 m más angosta que la cuadra del plano de 1936 y el mercado se
+queda con su ancho (83 m): queda lo que sobra hasta el borde oeste. Al sur del cuadro, de 44,5 a 57,5 m, queda una
+franja libre: la del pasaje del plano de 1936. En 1772 y 1843 el blanco de los planos es más grande (cruza la calle
+del norte) y llega hasta la iglesia; se usa el mismo cuadro, sin inventar otro borde.
+
+**R13.** Ninguna manzana: el límite de la manzana del mapa (`V1772-37223-0-0` en el release
+`datos-2026-12-04-65d5c8a`) deja libre ese ángulo y el cuadro cae entero ahí. Medido con `medirHitos`
+(`tools/hitos-manzanas.mjs`) sobre los informes `retiro-<año>` del release: la plaza no cruza ninguna manzana en
+ninguna época, y las filas del conjunto dominico (36,7 %) y del mercado (36,2 %) no cambian.
+
+**El piso es de tierra en las seis épocas.** El verde de 1889 es el color con que Mestre pinta todas las plazas y
+no prueba un jardín (la misma lectura que en [`plazas-centro`](../src/hitos/datos/plazas-centro.js)), y los planos
+de 1936 y 1946 la dejan en blanco, sin árboles ni canteros.
+
+**Lo que no se dibuja.** La pila de piedra (traída de San Pablo en 1845), la de mármol «la India» (en el centro de
+la plaza de 1879 a 1883), la estatua de Antonio Leocadio Guzmán (desde 1883), la baranda y el reloj de sol: no se
+halló su forma ni sus medidas. Landaeta (*Pilas*) es la fuente de las pilas, la estatua y la baranda; el reloj de
+sol, de guiaccs.com, sin fuente citada.
 
 ## Referencias visuales
 
@@ -206,8 +233,13 @@ rama, misma cámara, en las seis épocas, con los datos completos
   cotejan la orientación, las medidas en varas del plano de Lutowsky y la visita de Martí.
 - La manzana por época: desde 1889 la cuadra debería ser la del plano de 1936 (plaza al oeste, mercado al este,
   pasaje entre los dos). Mientras sea la de 1772, el mercado queda a caballo.
-- El cuerpo sur del mercado (puestos y ala suroeste) y lo construido en 1889.
-- La plaza como hito: pila, estatua, baranda y reloj de sol, con una vista fechada y con licencia.
+- **El cuerpo sur del mercado** (puestos y ala suroeste): no se modela por R13. Su contorno de 1936 (de x = 9405 a
+  9520 y de y ≈ 7140 a 7250) mide unos 57 × 55 m (3.135 m²); con él, el mercado (3.652 m²) ocuparía el 67 % de la
+  manzana del mapa (10.092 m² desde 1889), por encima del 50 % de «ocupa buena parte», y la regla retiraría la manzana
+  entera de 1911 a 1946, con sus 28 casas, también las que el plano de 1936 dibuja al sur del mercado y al oeste del
+  pasaje. Hace falta antes la manzana por época (abajo).
+- Lo construido en 1889: ninguna fuente lo describe.
+- La pila, la estatua, la baranda y el reloj de sol de la plaza, con una vista fechada y con licencia y sus medidas.
 - Iribarren, *De Catedral a San Jacinto* (2010), para la forma del mercado antes de 1897 y sus refacciones.
 - La fecha en que el mercado dejó de existir (1942 o 1947).
 - Fotos con licencia establecida para `fuentes/imagenes/`.

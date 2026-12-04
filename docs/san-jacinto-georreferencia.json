@@ -6,7 +6,9 @@
     "id": "V1772-37095-0-0",
     "nota": "La misma en las seis épocas (informes retiro-<año> de los datos completos). Sale del plano de 1772: 108 × 110 m, girada 12,6°. Su límite deja afuera, como plaza, el ángulo noroeste.",
     "esquinas_px": [[9322, 7056], [9533, 7103], [9485, 7317], [9274, 7271]],
-    "contra_el_plano_de_1936": "la cuadra del plano de 1936 (plaza y mercado juntos) va de x = 9300 a 9550 en la calle del norte, 124 m; la manzana del mapa es 16 m más angosta, su lado norte queda de 11 a 14 m más al sur y su lado este, 7 m más al oeste"
+    "contra_el_plano_de_1936": "la cuadra del plano de 1936 (plaza y mercado juntos) va de x = 9300 a 9550 en la calle del norte, 124 m; la manzana del mapa es 16 m más angosta, su lado norte queda de 11 a 14 m más al sur y su lado este, 7 m más al oeste",
+    "id_hoy": "V1772-37223-0-0",
+    "nota_hoy": "Con el release datos-2026-12-04-65d5c8a se llama V1772-37223-0-0 (el id se corre con cada hito nuevo): las mismas cuatro esquinas; su límite deja libre el ángulo noroeste, que es donde va la plaza."
   },
   "marco_de_los_hitos": {
     "esquina_noreste_px": [9533, 7103],
@@ -19,7 +21,7 @@
     "1772": "símbolo de iglesia (recuadro con cruz) de x = 9380 a 9430 y de y = 7065 a 7125, en el ángulo noroeste de la cuadra edificada; la plaza, en blanco, al oeste y al norte (de 9300 a 9400 y de 6950 a 7150), cruza la calle del norte",
     "1843": "plaza en blanco de 9300 a 9420 y de 7020 a 7150; dentro de ella, un recuadro suelto de 9350 a 9410 y de 7100 a 7150, sin letra; la M de «San Jacinto» en (9430, 7150), sobre la cuadra rayada. El plano no dibuja el contorno de la iglesia",
     "1889": "plaza B, verde, de 9295 a 9385 y de 7040 a 7150; franja libre de 9385 a 9420; cuadro 23 «Mercado público» con esquinas en (9425, 7065), (9545, 7090), (9525, 7205) y (9410, 7178): unos 60 × 57 m",
-    "1911": "mancha roja 43 en forma de L: de (9395, 7050) a (9545, 7075) por el norte y hasta (9510, 7250) por el sur; la rosa de los vientos tapa parte",
+    "1911": "mancha roja 43 en forma de L: de (9395, 7050) a (9545, 7075) por el norte y hasta (9510, 7250) por el sur; la rosa de los vientos tapa parte; la «S» de la leyenda («S ” El Venezolano — E 2.», en monumentos «” de A. L. Guzmán») en el blanco de la plaza, de 9302 a 9385 y de 7045 a 7125",
     "1936": "«Mercado Principal», rayado: cuerpo norte de (9385, 7050) a (9550, 7078) y unos 45 m de fondo; sigue al sur hasta y = 7250 entre x = 9405 y 9520. «Plaza El Venezolano» de 9300 a 9385 y de 7030 a 7125",
     "1946": "«Mercado Principal», el mismo contorno en L que en 1936; la plaza, sin rótulo"
   },
@@ -31,17 +33,42 @@
     "san-jacinto": {
       "origen_px": [9409, 7103],
       "origen": "pie de la fachada, en el eje de las tres naves: a 60 m de la esquina noreste y 13,5 m adentro de la línea del norte",
-      "medidas_m": { "naves": [39, 18.5], "nave_de_los_terceros": [39, 6.5], "torre": 7, "claustro": [52, 40.5], "atrio": 13 }
+      "medidas_m": {
+        "naves": [39, 18.5],
+        "nave_de_los_terceros": [39, 6.5],
+        "torre": 7,
+        "claustro": [52, 40.5],
+        "atrio": 13
+      }
     },
     "solar-mercado-san-jacinto y mercado-san-jacinto": {
       "origen_px": [9441.2, 7128.6],
       "origen": "centro del cuerpo norte",
-      "medidas_m": { "cuerpo_norte": [83, 44], "frente": 8, "naves_de_oeste_a_este": [27, 34, 22] },
+      "medidas_m": {
+        "cuerpo_norte": [83, 44],
+        "frente": 8,
+        "naves_de_oeste_a_este": [27, 34, 22]
+      },
       "corrimiento": "respecto del contorno de 1936, el cuerpo norte queda unos 13 m al sur y 8 m al oeste, y girado 3°"
+    },
+    "plaza-venezolano": {
+      "origen_px": [9335.70265, 7105.6096],
+      "origen": "centro del cuadro: a 96 m de la esquina noreste por la calle del norte y 22,75 m hacia adentro",
+      "medidas_m": {
+        "cuadro": [43.5, 23],
+        "junta_con_el_mercado": 1,
+        "borde_oeste_de_la_manzana": 108
+      },
+      "nota": "De norte a sur, de 1 m a 44,5 m de la línea del norte (el fondo del cuerpo norte del mercado: en el plano de 1936 la plaza y el cuerpo norte tienen el mismo fondo, unos 45 m); de este a oeste, de 84,5 m (1 m al oeste del mercado) a 107,5 m (0,5 m antes del borde oeste de la manzana). Mide 23 m de ancho contra los unos 42 de la plaza del plano de 1936, porque la manzana del mapa es 16 m más angosta que la cuadra y el mercado se queda con su ancho. La franja de 44,5 a 57,5 m que queda libre al sur del cuadro es la del pasaje del plano de 1936.",
+      "r13": "ninguna manzana: el límite de V1772-37223-0-0 deja libre el ángulo noroeste (de 73,4 a 108 m al oeste de la esquina y de 0 a 57,5 m al sur en 1772 y 1843; desde 1889, de 83,5 a 108 m) y el cuadro cae entero ahí. Medido con medirHitos (tools/hitos-manzanas.mjs) sobre los informes retiro-<año> del release datos-2026-12-04-65d5c8a: la plaza no cruza ninguna manzana en ninguna época y la fila de San Jacinto y del mercado no cambia (36,7 % en 1772 y 1843, 36,2 % desde 1889, chico, se conserva)."
     }
   },
   "marcas_px": {
     "san-jacinto": [9417, 7128],
     "plaza-venezolano": [9335, 7110]
+  },
+  "cuerpo_sur_del_mercado": {
+    "contorno_1936_px": "de x = 9405 a 9520 y de y ≈ 7140 a 7250: unos 57 × 55 m (3.135 m²)",
+    "por_que_no_se_modela": "R13: el mercado (3.652 m²) más el cuerpo sur ocuparían el 67 % de la manzana del mapa V1772-37223-0-0 (10.092 m² desde 1889), por encima del 50 % de «ocupa buena parte»; la regla retiraría la manzana entera de 1911 a 1946, con sus 28 casas, también las que el plano de 1936 dibuja al sur del mercado y al oeste del pasaje. Hace falta antes la manzana por época en el generador (desde 1889, la cuadra del plano de 1936 con la plaza, el pasaje, el mercado y las casas como unidades propias)."
   }
 }

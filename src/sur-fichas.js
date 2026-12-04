@@ -24,7 +24,7 @@ export const FICHAS_SUR = Object.freeze({
       [2, 'El texto al pie del plano de 1843 cuenta «San Jacinto» entre las plazas de la ciudad. En 1845 recibió la pila de piedra que había estado en la plaza de San Pablo (Landaeta Rosales, Estatuas y pilas antiguas de Caracas).'],
       [3, 'El plano de 1889 la llama plaza «del Venezolano» (B); el de 1936, «Plaza El Venezolano». En 1879 la pila de piedra se cambió por una de mármol, «la India», y en 1883 se quitó para poner la estatua de Antonio Leocadio Guzmán (Landaeta Rosales).'],
     ],
-    dudas: `El nombre anterior es un dato general: ${SIN_LEYENDA}. La leyenda del plano de 1843 no da letra a las plazas; el texto al pie de ese plano cuenta «San Jacinto» entre las plazas de la ciudad. La pila, la estatua y la baranda no se dibujan: no se halló su forma ni su lugar exacto.`,
+    dudas: `El nombre anterior es un dato general: ${SIN_LEYENDA}. La leyenda del plano de 1843 no da letra a las plazas; el texto al pie de ese plano cuenta «San Jacinto» entre las plazas de la ciudad. Se dibuja solo el suelo: un cuadro de tierra de 43,5 por 23 metros en el ángulo noroeste de la cuadra, entre el mercado y la calle, el mismo en las seis épocas. La plaza del plano de 1936 mide unos 42 metros de este a oeste; la cuadra del mapa es 16 metros más angosta y el mercado se queda con su ancho. La pila, la estatua y la baranda no se dibujan: no se halló su forma ni sus medidas.`,
   },
   'casa-natal': {
     textos: [

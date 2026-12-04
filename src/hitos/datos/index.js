@@ -53,6 +53,7 @@ import { plazasEstatuas } from './plazas-estatuas.js'
 import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
+import { plazaVenezolano } from './plaza-venezolano.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -96,6 +97,7 @@ export const HITOS = Object.freeze([
   ...plazasCentro, // #389–#391: las plazas de Capuchinos (1843), Washington (1889) y Falcón (1889) como suelo propio
   ...plazasEstatuas, // #392–#394: las plazas Aclamación (1889), Guzmán Blanco (1889–1911), Macuro y España (1911) como suelo propio
   ...ocio1889, // #365, #366: la huella del Hipódromo y del Circo de Puente Nuevo, solo en 1889
+  plazaVenezolano, // #245: la plaza de San Jacinto / El Venezolano como suelo propio, en las seis épocas
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
