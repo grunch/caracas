@@ -144,8 +144,8 @@ describe('construirHitos', () => {
     // María Auxiliadora (#338) y el Santuario San José del Ávila (#343) suman 458 y 528: contra main en e8a1e41f (con las plazas del centro, #505), que mide 673.682 y 1.153.270,
     // con los dos se miden 674.668 y 1.154.256: los topes suben a 677.000 y 1.156.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
-    // Las plazas Aclamación, Guzmán Blanco, Macuro y España (#392–#394) suman 1.032 en los dos: contra main en 65d5c8a9, que mide 675.226 y 1.155.515,
-    // la rama mide 676.258 y 1.156.547: los topes suben a 679.000 y 1.159.000 (lo medido más 2.000, redondeado hacia arriba),
+    // Las plazas Aclamación, Guzmán Blanco, Macuro y España (#392–#394) suman 1.032 en los dos: contra main en e2422b76 (con las casas, #513), que mide 675.388 y 1.155.677,
+    // la rama mide 676.420 y 1.156.709: los topes suben a 679.000 y 1.159.000 (lo medido más 2.000, redondeado hacia arriba),
     // los mismos en tests/unit/hitos.test.js y tests/unit/hitos-palacios.test.js.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(679_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
