@@ -1,0 +1,98 @@
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { ANCHO_FRANJA_M, MARCO_TRANVIAS, franjaDeEje, tranvias1911 } from '../../src/hitos/datos/tranvias.js'
+import { EJES } from '../../src/hitos/datos/tranvias-vias.js'
+import { LADO_MAXIMO_M } from '../../src/hitos/datos/trazado-suelo.js'
+import { HITOS } from '../../src/hitos/datos/index.js'
+
+const METRO = 0.5
+const dossier = JSON.parse(readFileSync(new URL('../../docs/tranvias-georreferencia.json', import.meta.url), 'utf8'))
+const largoM = (eje) => eje.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - eje[i][0], p[1] - eje[i][1]), 0) * METRO
+const area = ([[a0, b0], [a1, b1], [a2, b2]]) => Math.abs((a1 - a0) * (b2 - b0) - (a2 - a0) * (b1 - b0)) / 2
+const distanciaM = ([x, y]) => Math.min(...EJES['1911'].flat().map(([a, b]) => Math.hypot(a - x, b - y))) * METRO
+
+describe('las líneas de tranvía de 1911 (#274)', () => {
+  it('es un hito de suelo que vive solo en la época de 1911, sin planta y transitable', () => {
+    expect(HITOS.filter((h) => h.id === 'tranvias-1911')).toEqual([tranvias1911])
+    expect([tranvias1911.nace, tranvias1911.muere]).toEqual([4, 5])
+    expect(tranvias1911.planta).toEqual([])
+    expect(tranvias1911.transitable).toBe(true)
+    expect(tranvias1911.partes.map((p) => p.tipo)).toEqual(['suelo'])
+  })
+
+  it('solo hay ejes de 1911, y caen dentro del plano calzado de 1911', () => {
+    expect(Object.keys(EJES)).toEqual(['1911'])
+    const [x0, y0, x1, y1] = [1900, 2353, 16387, 13458] // el recorte de fuentes/derivados/1911/calzado.json
+    for (const eje of EJES['1911']) {
+      expect(eje.length).toBeGreaterThanOrEqual(2)
+      for (const [x, y] of eje) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `${x},${y}`).toBe(true)
+    }
+  })
+
+  it('la red mide lo que dice el dossier y llega a los extremos que rotula el plano', () => {
+    const total = EJES['1911'].reduce((s, e) => s + largoM(e), 0)
+    expect(Math.abs(total - dossier.generado.largoM)).toBeLessThan(150) // el dossier mide la unión de los ejes
+    expect([EJES['1911'].length, EJES['1911'].flat().length]).toEqual([dossier.generado.lineas, dossier.generado.vertices])
+    // un vértice a menos de 30 m de cada extremo, en píxeles del mosaico leídos sobre el plano calzado
+    const extremos = {
+      'Estación Caracas': [7081, 6575], 'Est. Palo Grande': [5469, 8536], 'Matadero': [4042, 9024],
+      'Estación del F.C. (Central)': [13331, 7754], 'S. Simón (Hospital Vargas)': [9539, 4505], 'La Pastora': [7521, 4528],
+      'S. Luis (San José)': [10531, 4955], 'El Portachuelo': [9590, 10558], 'El Paraíso': [8264, 10209],
+    }
+    for (const [nombre, punto] of Object.entries(extremos)) expect(distanciaM(punto), nombre).toBeLessThan(30)
+  })
+
+  it('cada corte del despeje está escrito con sus extremos y su largo', () => {
+    expect(dossier.cortes.length).toBe(dossier.generado.cortes)
+    expect(dossier.cortes.reduce((s, c) => s + c[2], 0)).toBe(dossier.generado.cortadoM)
+    for (const [desde, hasta, metros] of dossier.cortes) {
+      expect([desde.length, hasta.length]).toEqual([2, 2])
+      expect(metros).toBeGreaterThanOrEqual(15)
+    }
+  })
+
+  it('la franja de un eje recto: dos triángulos por trozo de 16 m como máximo, del ancho de la franja', () => {
+    const eje = [[MARCO_TRANVIAS.x, MARCO_TRANVIAS.y], [MARCO_TRANVIAS.x + 80, MARCO_TRANVIAS.y]] // 40 m al este
+    const tris = franjaDeEje(MARCO_TRANVIAS, eje)
+    expect(tris).toHaveLength(6)
+    expect(tris.reduce((s, t) => s + area(t), 0)).toBeCloseTo(40 * ANCHO_FRANJA_M, 6)
+    const bs = tris.flat().map(([, b]) => b)
+    expect([Math.min(...bs), Math.max(...bs)]).toEqual([-ANCHO_FRANJA_M / 2, ANCHO_FRANJA_M / 2])
+  })
+
+  it('ningún lado de ningún triángulo pasa de 16 m, tampoco las diagonales del trozo (LADO_MAXIMO_M)', () => {
+    const ladoMayor = (t) => Math.max(...t.map((v, i) => Math.hypot(t[(i + 1) % 3][0] - v[0], t[(i + 1) % 3][1] - v[1])))
+    // un eje recto de 32 m: dos trozos de 16 m darían diagonales de √(16² + 1,5²) ≈ 16,07 m
+    const recto = franjaDeEje(MARCO_TRANVIAS, [[MARCO_TRANVIAS.x, MARCO_TRANVIAS.y], [MARCO_TRANVIAS.x + 64, MARCO_TRANVIAS.y]])
+    expect(Math.max(...recto.map(ladoMayor))).toBeLessThanOrEqual(LADO_MAXIMO_M)
+    const mayor = Math.max(...EJES['1911'].flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje).map(ladoMayor)))
+    expect(mayor).toBeLessThanOrEqual(LADO_MAXIMO_M)
+  })
+
+  it('una franja más ancha que el lado máximo es un error (no hay trozos que la dejen dentro)', () => {
+    const { x, y } = MARCO_TRANVIAS
+    expect(() => franjaDeEje(MARCO_TRANVIAS, [[x, y], [x + 64, y]], 20)).toThrow(/más ancha/)
+  })
+
+  it('en un quiebre los dos tramos comparten la junta, y un eje de un punto es un error', () => {
+    const { x, y } = MARCO_TRANVIAS
+    const tris = franjaDeEje(MARCO_TRANVIAS, [[x, y], [x + 20, y], [x + 20, y + 20]])
+    const clave = (v) => v.map((c) => c.toFixed(6)).join(',')
+    const aristas = new Map()
+    for (const t of tris) for (let i = 0; i < 3; i++) {
+      const k = [clave(t[i]), clave(t[(i + 1) % 3])].sort().join('|')
+      aristas.set(k, (aristas.get(k) ?? 0) + 1)
+    }
+    // la junta del quiebre es una arista interior: la comparten un triángulo de cada tramo
+    const junta = [clave([10 + ANCHO_FRANJA_M / 2, -ANCHO_FRANJA_M / 2].map((c) => c)), clave([10 - ANCHO_FRANJA_M / 2, ANCHO_FRANJA_M / 2])].sort().join('|')
+    expect(aristas.get(junta)).toBe(2)
+    expect(() => franjaDeEje(MARCO_TRANVIAS, [[x, y]])).toThrow(/al menos dos puntos/)
+  })
+
+  it('el texto dice de dónde sale y lo que no dibuja', () => {
+    expect(tranvias1911.fuente).toContain('«Tranvías Eléctricos»')
+    expect(tranvias1911.fuente).toContain('https://maps.princeton.edu/catalog/princeton-05741v14j')
+    expect(tranvias1911.verificar.join(' ')).toMatch(/linderos de las parroquias/)
+    expect(tranvias1911.verificar.join(' ')).toMatch(/no se dibujan rieles, cambios, postes ni catenaria/)
+  })
+})
