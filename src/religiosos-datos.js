@@ -4,9 +4,7 @@
  * La de San Lázaro reemplaza a la marca «liceo-andres-bello» de 1936, que era la misma casona. Mismo formato que
  * src/marcas-datos.js; las fichas van aparte (src/religiosos-fichas.js).
  */
-import { LEAL, L43_D } from './hitos/datos/dominicas.js'
-import { GRANIER, CALVO, UCV_IME, FII } from './hitos/datos/san-lazaro.js'
-import { IAM } from './hitos/datos/santuario-expiatorio.js'
+import { LEAL, L43_D, GRANIER, CALVO, UCV_IME, FII, IAM } from './hitos/fuentes.js'
 
 const P43 = 'plano de Jesurún de 1843'
 const P89 = 'plano de Mestre de 1889'

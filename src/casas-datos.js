@@ -7,8 +7,7 @@
  * y la casa de Bello (#383) no se marcan: no se sabe en qué ángulo de su esquina estaban (docs/casas-integracion.md).
  * Mismo formato que src/marcas-datos.js; las fichas van aparte (src/casas-fichas.js).
  */
-import { FAC_1943, FAC_1907, GUIA_SANTA_INES } from './hitos/datos/villa-santa-ines.js'
-import { GUIA_ANAUCO_ARRIBA } from './hitos/datos/anauco-arriba.js'
+import { FAC_1943, FAC_1907, GUIA_SANTA_INES, GUIA_ANAUCO_ARRIBA } from './hitos/fuentes.js'
 
 const P89 = 'plano de Mestre de 1889'
 const P11 = 'plano de Razetti de 1911'

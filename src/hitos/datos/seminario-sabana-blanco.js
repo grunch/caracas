@@ -11,6 +11,7 @@
  * patio de arriba.
  */
 import { rectanguloPx } from './marco.js'
+import { UCSAR } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 8411, y: 3843, eje: [1, 0] })
 
@@ -46,8 +47,6 @@ const reserva1936 = rect([-30 - H, 33.6 + H, -36.4 - H, 38.6 + H])
 const reserva1946 = rect([-30 - H, 33.6 + 5 + H, -36.4 - 10 - H, 38.6 + H])
 const DE_1936 = { nace: 5, muere: 6 }
 const DESDE_1946 = { nace: 6, muere: 0 }
-
-export const UCSAR = 'Universidad Católica Santa Rosa, cronología: https://pontificiaucsar.edu.ve/4867-2/'
 
 export const seminarioSabanaBlanco = Object.freeze({
   id: 'seminario-sabana-blanco', nombre: 'Seminario de Sabana del Blanco', ...MARCO, nace: 5, muere: 0,

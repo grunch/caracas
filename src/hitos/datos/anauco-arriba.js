@@ -12,6 +12,7 @@
  * edificio, b = metros hacia el sur. El origen es un punto del cuerpo del sur, al este del patio.
  */
 import { rectanguloPx } from './marco.js'
+import { GUIA_ANAUCO_ARRIBA } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 11130, y: 3280, eje: Object.freeze([0.978, 0.208]) })
 
@@ -44,8 +45,6 @@ const cuerpo = ([a0, a1, b0, b1]) => {
 const H = HOLGURA_M
 // la reserva: el cuerpo del sur y la franja de las alas, con su holgura; no el anexo del oeste ni el camino
 const reserva = [rect([-17.5 - H, 19.8 + H, -5, 13.3 + H]), rect([-17.5 - H, 14.5 + H, -19 - H, -5])]
-
-export const GUIA_ANAUCO_ARRIBA = 'Guía de Arquitectura y Paisaje de Caracas (Iván González Viso, Federico Vegas y María Isabel Peña), «Casona Anauco Arriba»: https://guiaccs.com/obras/casona-anauco-arriba/'
 
 export const anaucoArriba = Object.freeze({
   // Nace en 1843: la casa ya está en 1792 (la Guía); 1772 queda fuera porque nada la fecha antes (el «1632» del

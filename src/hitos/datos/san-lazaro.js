@@ -19,6 +19,7 @@
  * origen es la esquina noroeste del conjunto de 1936.
  */
 import { rectanguloPx } from './marco.js'
+import { GRANIER, CALVO, UCV_IME, FII } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 10270, y: 7790, eje: Object.freeze([0.9839, 0.1788]) })
 
@@ -63,11 +64,7 @@ const reservaColonial = [rect([-H, 89.3 + H, -H, 65 + H])]
 const reserva1936 = [rect([-H, 100 + H, -H, 65 + H]), rect([41.4 - H, 59.3 + H, 65, 74.3 + H])]
 const porEpoca = (poligonos, vida) => poligonos.map((poligono) => ({ ...vida, poligono }))
 
-export const GRANIER = 'Marcel Granier-Doyeux, «La Casona de San Lázaro», Revista de la Sociedad Venezolana de Historia de la Medicina 1 (1), 1953: https://revista.svhm.org.ve/ediciones/1953/1/art-4'
 export const ESCALONA = 'Roger Escalona, «Los hospitales de Caracas hasta 1891», SVHM (2006): https://revista.svhm.org.ve/ediciones/2006/1-2/art-3'
-export const CALVO = 'Leopoldo Moreno Brandt, «Alejandro Calvo Lairet, un hombre útil», SVHM 60 (1-2), 2011: https://revista.svhm.org.ve/ediciones/2011/1-2/art-5'
-export const UCV_IME = 'UCV Noticias, «Instituto de Medicina Experimental de la UCV recibe visita de reliquia del Dr. José Gregorio Hernández» (2-8-2021): https://ucvnoticias.wordpress.com/2021/08/02/instituto-de-medicina-experimental-de-la-ucv-recibe-visita-de-reliquia-del-dr-jose-gregorio-hernandez/'
-export const FII = 'Fundación Instituto de Ingeniería, «Educación técnica industrial en Venezuela»: https://fii.gob.ve/educacion-tecnica-industrial-en-venezuela/'
 
 export const sanLazaro = Object.freeze({
   id: 'san-lazaro', nombre: 'Casona de San Lázaro', ...MARCO, nace: 2, muere: 0,
