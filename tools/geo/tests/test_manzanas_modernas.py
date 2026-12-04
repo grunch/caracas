@@ -68,3 +68,42 @@ def test_cara_con_isla_vacia_conserva_su_hueco():
     assert len(refs)==1
     r=refs[0]
     assert not Polygon(r['poligono'],r.get('huecos',[])).intersects(box(45,45,55,55))
+
+
+def datos_con_estilos(hs):
+    # (polígono, estilo): 9 es «edificio público», la clase donde la segmentación de 1936 mete la tinta oscura
+    ds=datos([p for p,_ in hs])
+    ds['techos']=[[i*4,4,1,e,0] for i,(_,e) in enumerate(hs)]
+    return ds
+
+
+def test_la_tinta_publica_de_una_zona_sin_manzana_no_es_referencia():
+    # El haz de vías de un patio y la «a» de un rótulo salen como «edificio público» (estilo 9): dentro de una zona
+    # sin manzana no arman manzana. Una casa común en la misma zona sí cuenta, y la tinta pública fuera de la zona también.
+    zona=box(0,0,50,50)
+    ds=datos_con_estilos([(box(5,5,45,12),9),(box(5,30,45,45),1),(box(60,5,95,45),9)])
+    refs=referencias(ds,5,[box(0,0,50,50),box(55,0,100,50)],1,sin_manzana=[zona])
+    assert len(refs)==2
+    assert not any(Polygon(r['poligono']).intersects(box(5,5,45,12)) for r in refs)
+
+
+def test_la_tinta_publica_que_apenas_toca_la_zona_sigue_siendo_referencia():
+    ds=datos_con_estilos([(box(40,5,90,45),9)])
+    refs=referencias(ds,5,[box(0,0,100,50)],1,sin_manzana=[box(0,0,50,50)])
+    assert len(refs)==1
+
+
+def test_las_zonas_sin_manzana_de_1936_cubren_los_casos_medidos():
+    # tools/geo/referencias/1936-sin-manzana.json: cada caso medido (#273, #265) queda dentro de su zona
+    import json
+    from pathlib import Path
+    from shapely.geometry import Point
+    from manzanas_modernas import ZONAS_SIN_MANZANA, zonas_sin_manzana
+    datos_zonas=json.loads(Path(ZONAS_SIN_MANZANA).read_text())
+    zonas=dict(zip([z['id'] for z in datos_zonas['zonas']],zonas_sin_manzana(datos_zonas)))
+    assert all(z.get('motivo') and z.get('evidencia') for z in datos_zonas['zonas'])
+    casos={'cano-amarillo':(7059,6114),'palo-grande':(4556,8808),'central':(13528,7721),'caobos-a':(13672,8444)}
+    for zid,(x,y) in casos.items():
+        assert zonas[zid].covers(Point(x,y)),zid
+    # y no se comen la Plaza Bolívar ni el centro
+    assert not any(z.intersects(box(8800,6700,9200,7000)) for z in zonas.values())
