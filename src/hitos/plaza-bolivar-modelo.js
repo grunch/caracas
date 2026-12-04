@@ -35,8 +35,9 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       const roof=new T.Group();roof.rotation.y=g.rotation.y;capas.cubiertas.add(roof);
       const half=side%2?41:43,edge=side%2?38.4:36.4;
       for(const sign of [-1,1])for(let k=0;k<6;k++){
-        const x=sign*(8+k*(half-10)/6);arch(g,x,0,edge,3.7,3.8,.65);
-        box(g,x,2.3,edge+3.2,4.6,4.6,.45,m.cal);
+        // La trasera ciega ocupa toda la crujía: con 4,6 m quedaban rendijas de 0,9 y 0,57 m entre muros.
+        const paso=(half-10)/6,x=sign*(8+k*paso);arch(g,x,0,edge,3.7,3.8,.65);
+        box(g,x,2.3,edge+3.2,paso,4.6,.45,m.cal);
       }
       // Portal mayor y frontón triangular, hueco real de paso.
       arch(g,0,0,edge,6,5.6,.95);
