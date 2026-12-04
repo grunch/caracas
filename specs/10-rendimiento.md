@@ -154,7 +154,10 @@ calculan de los datos; en el build, el plugin `tools/rendimiento/hitos-livianos-
 mismo resultado ya calculado en JSON, y `src/hitos/datos/` queda fuera de la entrada. Un campo nuevo que lea la
 página va en `CAMPOS_LIVIANOS`; `tests/unit/hitos-livianos.test.js` comprueba que los livianos dan lo mismo que
 los hitos completos a cada consumidor. Medido: entrada 431,9 → 344,0 kB con gzip, primera visita −90 kB.
-Quedan en la entrada nueve módulos de hitos (11 kB) que las fichas importan por sus fuentes.
+Quedaban en la entrada nueve módulos de hitos (11 kB) que las fichas importaban por sus constantes de fuentes;
+esas constantes viven ahora en `src/hitos/fuentes.js` (T76.A7): entrada 344,1 → 334,4 kB. Una ficha que cite la
+fuente de un hito la importa de ahí, no del módulo del hito: `tests/unit/entrada-sin-hitos.test.js` sigue los
+imports estáticos desde `src/main.js` y falla si alguno llega a `src/hitos/datos/` (salvo `fases-geometricas.js`).
 
 ## 4. Cómo está hecho
 
