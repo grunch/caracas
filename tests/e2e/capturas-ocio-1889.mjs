@@ -13,6 +13,7 @@ const AÑOS = [[1, '1772'], [2, '1843'], [3, '1889'], [4, '1911'], [5, '1936'], 
 const LUGARES = {
   hipodromo: { x: 1906, z: -222, dist: 520, yaw: 0.6, pitch: 0.8 },
   circo: { x: -568, z: 698, dist: 200, yaw: 0.2, pitch: 0.75 },
+  calvario: { x: -805, z: 85, dist: 480, yaw: 0.3, pitch: 0.85 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloLugar] = [lista(process.env.OCIO_EPOCA), lista(process.env.OCIO_LUGAR)]
