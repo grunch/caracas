@@ -65,7 +65,7 @@ Marcas vivas en 1843 antes del cotejo: 23. Más cinco que nacían en 1889 con la
 | `san-jacinto` | M | San Jacinto | coincide (la leyenda la pone entre «Yglesias, Capillas i Conventos») | fuente cita M; dudas solo de 1772; ficha: párrafo de 1843 |
 | `plaza-venezolano` | — | — | no figura (las plazas no llevan letra; el texto al pie cuenta «San Jacinto» entre las plazas) | dudas de marca y ficha lo anotan; el nombre de 1843 sigue siendo CG |
 | `casa-natal` | — | — | no figura | ninguno |
-| `teatro-municipal` | P | San Pablo | coincide (la leyenda nombra la iglesia; la marca, «Plaza de San Pablo», es la plaza y la iglesia) | fuente cita P; ficha: párrafo de 1843 |
+| `san-pablo` | P | San Pablo | coincide (la leyenda nombra la iglesia; la marca, «Iglesia y plaza de San Pablo», es la plaza y la iglesia; hasta #246 era la de `teatro-municipal`) | fuente cita P; ficha: párrafo de 1843 |
 | `la-pastora` | B | La Pastora | coincide | fuente cita B; dudas: ya nombrada en 1843; ficha |
 | `panteon` | C | La Trinidad | coincide | fuente cita C; ficha: frase en 1843 |
 
