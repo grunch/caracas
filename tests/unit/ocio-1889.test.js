@@ -44,7 +44,7 @@ describe('el Hipódromo (#365) y el Circo de Puente Nuevo (#366) son huellas de 
     expect(ocio1889.map((h) => h.id)).toEqual(IDS)
     for (const h of ocio1889) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás
-    expect(HITOS.slice(-2).map((h) => h.id)).toEqual(IDS)
+    expect(HITOS.slice(-3, -1).map((h) => h.id)).toEqual(IDS) // detrás, el paseo de El Calvario (#436)
     expect(validarHitos(ocio1889, PLANO)).toEqual([])
   })
 
