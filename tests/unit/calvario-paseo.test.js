@@ -34,8 +34,8 @@ describe('el paseo de El Calvario del plano de 1889 es suelo (#436)', () => {
     expect(HITOS.filter((h) => h.id === 'calvario-paseo')).toEqual([paseoCalvario])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo va la plaza
     // de San Jacinto (#245), que entró después
-    expect(HITOS.at(-2)).toBe(paseoCalvario)
-    expect(HITOS.at(-1).id).toBe('plaza-venezolano')
+    expect(HITOS.at(-4)).toBe(paseoCalvario)
+    expect(HITOS.slice(-3).map((h) => h.id)).toEqual(['plaza-venezolano', 'los-caobos', 'plazas-india'])
     expect(validarHitos(calvarioPaseo, PLANO)).toEqual([])
   })
 

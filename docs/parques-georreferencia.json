@@ -20,5 +20,12 @@
     "1936": { "rotulo": "Parque Los Caobos (letras espaciadas, de (12900, 8380) a (13700, 8380))", "limites_leidos_px": { "norte": "la avenida arbolada de doble calzada que baja desde (12700, 8130) hacia (13950, 8080) y la hilera de edificios de la quebrada Honda", "oeste": "el Museo de Bellas Artes (12863, 8006) y la plaza circular (12745, 8068)", "sur": "el río Guaire, hacia y = 8820", "este": "más allá de (13950, 8400), fuera del recorte leído" }, "dibujo": "árboles sueltos en toda la extensión, caminos en diagonal y una glorieta hacia (12775, 8325); un edificio de planta rectangular con patio hacia (12930, 8510); ningún parterre dibujado", "arboles_del_mapa": "los árboles del plano están segmentados en datos/arboles.bin y ya se dibujan" },
     "1946": { "rotulo": "PARQUE LOS CAOBOS", "dibujo": "la misma extensión en verde, cruzada por la avenida Los Caobos (rótulo) y, al sur, la Autopista del Este en construcción; «Plaza Los Museos» al oeste" },
     "modelo": "sin hito: no hay nada que levantar que el plano dibuje y el mapa no traiga ya (árboles del plano); marca y ficha por época"
+  },
+  "generado": {
+    "carabobo_1889": {"centroLeidoPx": [11081.2, 7813.1], "corrimientoM": [2.61, -2.06], "canterosLeidosM": [118.5, 101.6], "escala": [0.903, 0.99], "giroGrados": 1.31, "areasM2": {"canteros": 6139, "caminos": 6330}},
+    "carabobo_1911": {"centroLeidoPx": [11089.4, 7816.8], "corrimientoM": [-1.52, -3.91], "canterosLeidosM": [91.4, 96.2], "escala": [1.17, 1.046], "giroGrados": -0.72, "areasM2": {"canteros": 5757, "caminos": 6728}},
+    "carabobo_1936": {"centroLeidoPx": [11085.6, 7808.7], "corrimientoM": [0.41, 0.16], "canterosLeidosM": [106.6, 100.4], "escala": [1.003, 1.002], "giroGrados": 0.0, "areasM2": {"canteros": 4711, "caminos": 7758}},
+    "caobos_1936": {"areasM2": {"caminos": 9401}},
+    "india_1936": {"areasM2": {"jardines": 5575, "caminos": 7124, "pedestal": 39}}
   }
 }

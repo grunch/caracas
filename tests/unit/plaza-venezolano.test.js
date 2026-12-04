@@ -43,7 +43,9 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
   test('está en HITOS una vez, al final, y pasa la validación', () => {
     expect(HITOS.filter((h) => h.id === 'plaza-venezolano')).toEqual([plazaVenezolano])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás
-    expect(HITOS.at(-1)).toBe(plazaVenezolano)
+    // detrás solo van los trazados de Los Caobos (#265) y de las plazas de La India (#266), que entraron después
+    expect(HITOS.at(-3)).toBe(plazaVenezolano)
+    expect(HITOS.slice(-2).map((h) => h.id)).toEqual(['los-caobos', 'plazas-india'])
     expect(validarHitos([plazaVenezolano], PLANO)).toEqual([])
   })
 

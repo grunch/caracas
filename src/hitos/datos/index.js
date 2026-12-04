@@ -31,7 +31,7 @@ import { museos } from './museos.js'
 import { maternidadConcepcionPalacios } from './maternidad.js'
 import { quintaAnauco } from './quinta-anauco.js'
 import { hipodromo } from './hipodromo.js'
-import { parques } from './parques.js'
+import { parques, parquesTrazados } from './parques.js'
 import { plazasParaiso } from './plaza-republica.js'
 import { hotelMajestic } from './majestic.js'
 import { hotelAvila } from './hotel-avila.js'
@@ -104,6 +104,7 @@ export const HITOS = Object.freeze([
   ...ocio1889, // #365, #366: la huella del Hipódromo y del Circo de Puente Nuevo, solo en 1889
   ...calvarioPaseo, // #436: el paseo de El Calvario del plano de 1889 (caminos, jardines y escalinata), solo suelo
   plazaVenezolano, // #245: la plaza de San Jacinto / El Venezolano como suelo propio, en las seis épocas
+  ...parquesTrazados, // #265, #266: los caminos de Los Caobos (1936) y las plazas de La India en El Paraíso (pedestal desde 1911)
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

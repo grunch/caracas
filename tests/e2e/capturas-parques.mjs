@@ -1,5 +1,5 @@
-// Capturas comparables de la los parques Carabobo y Los Caobos (#265):
-//   node tests/e2e/capturas-quinta-anauco.mjs [url] [carpeta] [prefijo]
+// Capturas comparables de los parques Carabobo y Los Caobos (#265) y de las plazas de La India en El Paraíso (#266):
+//   node tests/e2e/capturas-parques.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas: cada parque desde arriba y de costado.
 // PARQUES_EPOCA=1936 saca solo esa época; PARQUES_VISTA=arriba, solo esa vista; PARQUES_GPU=1 usa la GPU del equipo.
 import { chromium } from '@playwright/test'
@@ -15,6 +15,9 @@ const VISTAS = {
   'carabobo-costado': { x: 1058, z: 480, dist: 260, yaw: 0.4, pitch: 0.5 },
   'caobos-arriba': { x: 2166, z: 756, dist: 900, yaw: 0, pitch: 1.1 },
   'caobos-costado': { x: 2166, z: 720, dist: 700, yaw: 0.3, pitch: 0.45 },
+  // La India, en el pedestal de 1936 (-1792, 1866)
+  'india-arriba': { x: -1792, z: 1866, dist: 260, yaw: 0, pitch: 1.2 },
+  'india-costado': { x: -1792, z: 1850, dist: 200, yaw: 0.4, pitch: 0.5 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloVista] = [lista(process.env.PARQUES_EPOCA), lista(process.env.PARQUES_VISTA)]
