@@ -14,9 +14,13 @@ volumen en una fuente**:
 - el **Arco de la Federación**, desde 1911: planta del plano DCN de 1936, alturas por proporción sobre la foto de
   hacia 1903 (dominio público, ya en `fuentes/imagenes/`).
 
-**No se modela el paseo**: terrazas, caminos, escalinata, jardines, estatuas, el lago del acueducto. Los cuatro
-planos que lo dibujan (1889, 1911, 1936, 1946) traen cuatro trazados distintos y ninguna fuente con licencia da
-el diseño de una fecha; las fichas visibles lo dicen en cada época. Tampoco hay nada que dibujar en 1772 ni en
+**El paseo, solo en 1889 y solo como suelo** (#436): los caminos y la explanada, los jardines y el abanico de la
+escalinata que dibuja el plano de Mestre de 1889, un plano fechado y de dominio público, van como prismas de 15 cm
+que siguen el cerro (`src/hitos/datos/calvario-paseo.js`, trazado por `tools/geo/calvario_paseo.py`, cifras en
+`docs/calvario-paseo-georreferencia.json`). El cerro está mal calzado en ese plano: el trazado se lleva al mosaico
+con una semejanza ajustada a cuatro puntos del cerro (residuos de 3 a 4 m; dejando uno fuera, de 5 a 15 m). No se
+modelan las terrazas en alzado, las balaustradas, las estatuas, el lago del acueducto ni los trazados de 1911, 1936
+y 1946, que son distintos. Tampoco hay nada que dibujar en 1772 ni en
 1843: el plano de 1772 pone una cruz en la cima, sin edificio, y el de 1843 no dibuja nada en el lugar.
 
 La lectura de los planos, con las coordenadas, está en [`calvario-georreferencia.json`](calvario-georreferencia.json).
@@ -55,7 +59,7 @@ inferencia nuestra.
 | 1873 | Se inaugura el paseo (diseño de los hermanos Urdaneta) | Almandoz (2021); guía CCS, ficha 47 | media | — (no hay época entre 1843 y 1889) |
 | 1883, 1885 o 1896 | Capilla de Lourdes, de Hurtado Manrique | Almandoz (2021): 1883 · guía CCS, ficha 47: 1885 · ficha 48: 1896 | **en disputa** | — |
 | 1886 | Viaducto de hierro hasta la capilla (el Viaducto Unión de los planos) | Almandoz (2021) | media | no se modela |
-| 1889 | «Paseo El Calvario»; «Nª Srª de Lourdes», templo XIII, unos 25 m al norte del lugar de 1936; caminos, jardines redondos, escalinata en abanico | Plano de Mestre de 1889; calce 7,6 m RMS | alta la presencia y el nombre; baja la posición | **capilla** con la huella de 1936; el paseo no se modela |
+| 1889 | «Paseo El Calvario»; «Nª Srª de Lourdes», templo XIII, unos 25 m al norte del lugar de 1936; caminos, jardines redondos, escalinata en abanico | Plano de Mestre de 1889; calce 7,6 m RMS | alta la presencia y el nombre; baja la posición | **capilla** con la huella de 1936; el paseo, como suelo con calce local (#436) |
 | 28-10-1895 | Inauguración del Arco de la Federación | Wikipedia (cita a Veloso Saad, 1976, y Schael, 1985, no leídos); FAC (2021) | media | — |
 | hacia 1903 | El arco en pie, con sus esculturas, en el borde norte del cerro | Foto de Detroit Publishing (1900–1906) | alta | — |
 | 1911 | «EL CALVARIO», «PASEO INDEPENDENCIA»; capilla en rojo (n.º 14); «TUNEL»; **no dibuja el arco** | Plano de Razetti de 1911 | alta para lo que dibuja | capilla y **arco** (por la fecha de 1895 y la foto, no por el plano) |
@@ -127,9 +131,8 @@ de sombras). Los tiempos no sirven para comparar: la máquina tenía una carga m
 
 ## Qué queda abierto de #251
 
-- **El paseo**: terrazas, caminos, escalinata (110 peldaños según la guía CCS), jardines y estatuas, con un
-  diseño fechado por época. Los planos dan cuatro trazados; falta una fuente con licencia que diga cuál es de
-  cuándo y cómo era en alzado.
+- **El paseo**: el trazado de 1889 está dibujado como suelo (#436). Faltan los de 1911, 1936 y 1946, las terrazas
+  en alzado, la escalinata con sus peldaños (110 según la guía CCS) y las estatuas, que no tienen medidas.
 - **Medidas del arco** y una vista lateral o posterior; el grupo escultórico y las figuras.
 - **Una vista de la capilla anterior a 1946 con licencia**, para la fachada, la aguja y el color; y resolver su
   fecha (1883, 1885 o 1896).

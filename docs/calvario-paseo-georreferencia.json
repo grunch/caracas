@@ -1,0 +1,112 @@
+{
+ "issue": 436,
+ "fecha": "2026-12-03",
+ "hito": "calvario-paseo (src/hitos/datos/calvario-paseo.js), solo en la época de 1889",
+ "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El trazado se lee por color en el plano de Mestre de 1889 calzado (fuentes/derivados/1889/calzado.tif; un píxel (i, j) del calzado es el (5853 + i, 2729 + j) del mosaico) con tools/geo/calvario_paseo.py: caminos y explanada = el papel crema entre las líneas de su borde, abierto con un disco de 3 px y recortado con el contorno del cerro leído a ojo, sin los claros del sombreado (semillas a ojo) ni la franja junto al estanque; jardines = el verde del plano; escalinata = el abanico rayado del este, leído a ojo. Después se lleva al mosaico con la semejanza del calce local, se recorta lo que cae en el recinto de la capilla de Lourdes o en una manzana del modelo de 1889 (informe de retiro de fuentes/derivados/retiro1889), se simplifica a 1 m y se guarda como polígonos. El sitio los parte en triángulos de 16 m de lado como máximo, prismas de 15 cm que siguen el terreno.",
+ "calceLocal": {
+  "porque": "El calce del plano de 1889 (RMS 7,81 m dejando uno fuera, en toda la ciudad) tiene pocas anclas en el cerro: sin corregir, la capilla cae 24,8 m, el pie del Viaducto Unión 15,2 m, la escalinata 37,4 m y la punta del estanque 63,3 m de donde los pone el plano de 1936.",
+  "controles": {
+   "capilla": {
+    "1889": [
+     7392,
+     6884
+    ],
+    "1936": [
+     7369.6,
+     6928.2
+    ],
+    "lectura": "1889: el cuadro con cruz del templo XIII; 1936: el centro de la planta de la capilla"
+   },
+   "viaducto": {
+    "1889": [
+     7406,
+     6818
+    ],
+    "1936": [
+     7385,
+     6840
+    ],
+    "lectura": "el pie sur del Viaducto Unión"
+   },
+   "escalinata": {
+    "1889": [
+     7733,
+     7003
+    ],
+    "1936": [
+     7795,
+     7045
+    ],
+    "lectura": "el centro del abanico rayado (1889) y el de las «Escalinatas» (1936)"
+   },
+   "estanque": {
+    "1889": [
+     7018,
+     7140
+    ],
+    "1936": [
+     6961,
+     7253
+    ],
+    "lectura": "la punta este del estanque"
+   }
+  },
+  "supuesto": "Los cuatro puntos no se movieron entre 1889 y 1936. La escalinata y el estanque pudieron rehacerse; por eso, dejando uno fuera, el error llega a 10,5 m (escalinata) y 15,1 m (estanque)."
+ },
+ "lecturas": {
+  "1772": "Una cruz en la cima; ningún paseo.",
+  "1843": "Nada dibujado en el lugar.",
+  "1889": "«Paseo El Calvario»: caminos en zigzag por las laderas, una explanada larga al suroeste, jardines redondos en la cima, el abanico rayado de la escalinata al pie del este y la capilla (templo XIII).",
+  "1911": "«EL CALVARIO» e «INDEPENDENCIA»: otros caminos en zigzag (más lazos al oeste y al este); no se modela.",
+  "1936": "«Paseo Independencia», «Capilla del Calvario» y «Escalinatas» al este; otros caminos; no se modela.",
+  "1946": "«EL CALVARIO»: otros caminos, árboles sueltos y un abanico al este; no se modela."
+ },
+ "r13": "Medido el 3-12-2026 contra los informes de retiro de fuentes/derivados (datos del 3-12-2026): en 1889, el año en que vive, el trazado (28.011 m²) pisa 2,4 m² de dos manzanas, el borde que deja la simplificación a 1 m; ninguna se retira. Es suelo, no un edificio, y no tiene planta: los pasos de retiro no lo ven.",
+ "generado": {
+  "1889": {
+   "calceLocal": {
+    "parametros": [
+     1.181295,
+     -0.074957,
+     -1870.661558,
+     -653.014268
+    ],
+    "escala": 1.1837,
+    "giroGrados": -3.63,
+    "residuosM": {
+     "capilla": 4.26,
+     "viaducto": 3.59,
+     "escalinata": 3.84,
+     "estanque": 3.3
+    },
+    "dejandoUnoFueraM": {
+     "capilla": 5.83,
+     "viaducto": 5.25,
+     "escalinata": 10.47,
+     "estanque": 15.11
+    },
+    "sinCorregirM": {
+     "capilla": 24.78,
+     "viaducto": 15.21,
+     "escalinata": 37.44,
+     "estanque": 63.28
+    }
+   },
+   "areasM2": {
+    "caminos": 23306,
+    "jardines": 3294,
+    "escalinata": 1411
+   },
+   "poligonos": {
+    "caminos": 20,
+    "jardines": 7,
+    "escalinata": 1
+   },
+   "vertices": {
+    "caminos": 738,
+    "jardines": 122,
+    "escalinata": 8
+   }
+  }
+ }
+}

@@ -105,10 +105,12 @@ describe('contenidoDeFicha', () => {
   })
 
   it('sin texto propio usa las notas de la marca, cada una en su época, sin repetir', () => {
-    const c = contenidoDeFicha({ marca: marca('teatro-municipal'), ficha: undefined, fotos: [], epoca: 3 })
+    // la plaza entre el Capitolio y la Universidad: dos nombres con su nota (antes era el Teatro Municipal, que desde
+    // #246 tiene una sola: la iglesia de San Pablo es otra marca)
+    const c = contenidoDeFicha({ marca: marca('plaza-guzman-blanco'), ficha: undefined, fotos: [], epoca: 4 })
     expect(c.parrafos).toEqual([
-      { año: 1889, texto: 'Donde estuvo la plaza de San Pablo.', rige: true },
-      { año: 1772, texto: 'La plaza y la iglesia de San Pablo.', rige: false },
+      { año: 1911, texto: 'La antigua plaza Guzmán Blanco, después de la Ley.', rige: true },
+      { año: 1889, texto: 'Entre el Capitolio y la Universidad, con la estatua ecuestre de Guzmán Blanco.', rige: false },
     ])
     expect(contenidoDeFicha({ marca: marca('catuche'), ficha: undefined, fotos: [], epoca: 3 }).parrafos).toEqual([])
   })

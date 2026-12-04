@@ -43,9 +43,8 @@ describe('el Hipódromo (#365) y el Circo de Puente Nuevo (#366) son huellas de 
   test('están en HITOS una vez cada uno, al final, y pasan la validación', () => {
     expect(ocio1889.map((h) => h.id)).toEqual(IDS)
     for (const h of ocio1889) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
-    // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo va la plaza
-    // de San Jacinto (#245), que entró después
-    expect(HITOS.slice(-3).map((h) => h.id)).toEqual([...IDS, 'plaza-venezolano'])
+    // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás
+    expect(HITOS.slice(-4, -2).map((h) => h.id)).toEqual(IDS) // detrás, el paseo de El Calvario (#436) y la plaza de San Jacinto (#245)
     expect(validarHitos(ocio1889, PLANO)).toEqual([])
   })
 

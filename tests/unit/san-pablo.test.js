@@ -5,7 +5,7 @@ import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { sanPablo } from '../../src/hitos/datos/san-pablo.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
-import { normalizarMarcas, nombreEn } from '../../src/marcas.js'
+import { normalizarMarcas, nombreEn, vivaEn } from '../../src/marcas.js'
 import { crearCoords } from '../../src/coords.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
@@ -120,21 +120,30 @@ describe('la iglesia de San Pablo, anterior al Teatro Municipal (#246)', () => {
     expect([etapas[0].nace, etapas[0].muere]).toEqual([1, 3])
   })
 
-  test('la marca compartida con el teatro conserva sus nombres y cita las fuentes del templo', () => {
-    const m = normalizarMarcas(MARCAS, { hitos: HITOS, coords }).find((x) => x.id === 'teatro-municipal')
-    expect([1, 2, 3].map((e) => nombreEn(m, e).nombre)).toEqual(['Iglesia y plaza de San Pablo', 'Iglesia y plaza de San Pablo', 'Teatro Municipal'])
+  test('la marca es propia (#246): cuelga del hito, vive en 1772 y 1843, cae sobre la nave y cita las fuentes del templo', () => {
+    const todas = normalizarMarcas(MARCAS, { hitos: HITOS, coords })
+    const m = todas.find((x) => x.id === 'san-pablo')
+    expect(m.hito).toBe('san-pablo')
+    expect([1, 2, 3, 4, 5, 6].map((e) => vivaEn(m, e))).toEqual([true, true, false, false, false, false])
+    expect([1, 2].map((e) => nombreEn(m, e).nombre)).toEqual(['Iglesia y plaza de San Pablo', 'Iglesia y plaza de San Pablo'])
     expect(m.fuente).toMatch(/saber\.ucv\.ve/)
-    expect(Math.hypot(m.px - h.x, m.py - h.y) * PLANO.metro).toBeLessThan(30) // a menos de 30 m del pie de la fachada
+    expect(m.fuente).toMatch(/leyenda del plano de Jesurún de 1843 \(P «San Pablo»\)/)
+    expect(m.fuente).toMatch(/archive\.org\/details\/estatuasypilasan00land/)
+    // sobre la nave, no a 19,5 m de la fachada como cuando era la marca del teatro
+    expect(puntoEnPoligono([m.px, m.py], sanPablo.planta[0])).toBe(true)
+    // el teatro tiene la suya desde 1889, sin el nombre de la iglesia
+    const teatro = todas.find((x) => x.id === 'teatro-municipal')
+    expect([1, 2, 3].map((e) => vivaEn(teatro, e))).toEqual([false, false, true])
+    expect([3, 4, 5, 6].map((e) => nombreEn(teatro, e).nombre)).toEqual(Array(4).fill('Teatro Municipal'))
   })
 
   test('la ficha describe el templo en 1772 y en 1843, separa el hospital y dice lo que no se sabe', () => {
-    const f = FICHAS['teatro-municipal']
-    expect(f.textos.map(([e]) => e)).toEqual([1, 2, 3])
+    const f = FICHAS['san-pablo']
+    expect(f.textos.map(([e]) => e)).toEqual([1, 2])
     expect(f.textos[0][1]).toMatch(/colonial/)
     expect(f.textos[0][1]).toMatch(/tres cuerpos/)
     expect(f.textos[0][1]).toMatch(/Hospital Real/)
     expect(f.textos[1][1]).toMatch(/1812/)
-    expect(f.textos[2][1]).toMatch(/1876/)
     expect(f.dudas).toMatch(/San Pablo/)
     expect(f.dudas).toMatch(/hospital/i)
     // las citas de segunda mano van atribuidas en el texto, y el error de escala, en las dudas
@@ -143,5 +152,8 @@ describe('la iglesia de San Pablo, anterior al Teatro Municipal (#246)', () => {
     expect(f.textos[1][1]).toMatch(/lectura de Gois/)
     expect(f.dudas).toMatch(/57 m/)
     expect(f.dudas).toMatch(/segunda mano/)
+    // la del teatro empieza en 1889, con la demolición de la iglesia
+    expect(FICHAS['teatro-municipal'].textos.map(([e]) => e)).toEqual([3])
+    expect(FICHAS['teatro-municipal'].textos[0][1]).toMatch(/1876/)
   })
 })
