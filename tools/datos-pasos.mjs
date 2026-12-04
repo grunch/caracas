@@ -82,7 +82,7 @@ export const PASOS = [
     entradas: [`${D}/segmentacion/mosaico/clases-costura.png`, `${D}/mosaico.json`, OSM_HOY, 'tools/geo/gcp/1936-wgs84.json', 'tools/geo/calles-historicas.json',
       'fuentes/derivados/1772/calzado.tif', 'fuentes/derivados/1772/calzado.json', 'tools/geo/epocas/epocas.json'],
     salidas: [`${D}/tramos.json`, `${D}/edificado-1772.png`],
-    codigo: GEO('calles_nuevas', 'calles_historicas', 'caras', 'lados', 'calce_correlacion', 'epocas', 'hoy_osm', 'geo1936'),
+    codigo: GEO('calles_nuevas', 'calles_historicas', 'caras', 'lados', 'calce_correlacion', 'epocas', 'hoy_osm', 'geo1936', 'ejes_1936'),
     cmd: async () => {
       const { metro } = await leerJson(`${D}/mosaico.json`)
       return [PY, 'tools/geo/calles_nuevas.py', `${D}/segmentacion/mosaico/clases-costura.png`, `${D}/tramos.json`,

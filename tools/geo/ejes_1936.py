@@ -7,8 +7,10 @@ ahí. Donde una avenida posterior se ensanchó hacia un lado, su eje de hoy corr
 la precedió, y la reserva se come las casas de ese lado (docs/vialidad-1936-ejes.md).
 
 Este módulo mide, en cada tramo, la calle libre del plano (de fachada a fachada: lo que no es casa, patio ni
-edificio público) en perfiles perpendiculares al eje, y propone la red con esos ejes centrados (`centrar`), sin
-romper sus nudos. No cambia el pipeline: mide qué borraría la reserva con cada red (`casas_en_reserva`).
+edificio público) en perfiles perpendiculares al eje, y arma la red con esos ejes centrados (`centrar`), sin
+romper sus nudos. El paso calles-nuevas (tools/geo/calles_nuevas.py) usa `ejes_de_1936`, así que tramos.json ya sale
+con los ejes centrados; la línea de comandos mide qué borra la reserva con la red que recibe y con la centrada
+(`casas_en_reserva`): sobre un tramos.json anterior a ese paso, la red de hoy.
 
 Uso: ejes_1936.py <clases-costura.png> <tramos.json> <salida.json> [--metro 0.5]
        [--descomponer <ciudad-1936.json> <manzanas-1936-informe.json> <manzanas-1946-informe.json>]
@@ -230,6 +232,26 @@ def centrar_sin_cruces(tramos, desvios, metro):
         desvios = {k: v for k, v in desvios.items() if k not in culpables}
 
 
+def medir_red(tramos, clases, metro):
+    """{índice: medida} de los tramos de 1936 que se dejan medir contra el plano (los verificados no se miden)."""
+    lleno = np.isin(np.asarray(clases), LLENO)
+    medidas = {}
+    for k, t in enumerate(tramos):
+        if t['en1936'] and not t.get('verificada'):
+            m = medir_tramo(t['linea'], lleno, metro)
+            if m is not None:
+                medidas[k] = m
+    return medidas
+
+
+def ejes_de_1936(tramos, clases, metro):
+    """Los tramos con el eje de 1936 (el paso calles-nuevas): cada tramo de 1936 cuya medida es fiable, corrido al
+    centro de la calle del plano (`centrar_sin_cruces`: sin cruces nuevos y con las mismas caras). `clases` es la
+    segmentación del plano de 1936 en los píxeles de los tramos; `metro`, metros por píxel. No muta la entrada."""
+    desvios = {k: m['desvio_m'] for k, m in medir_red(tramos, clases, metro).items() if es_fiable(m)}
+    return centrar_sin_cruces(tramos, desvios, metro)[0]
+
+
 def banda_de_reserva(lineas, forma, metro):
     """La banda que vectorizar.py deja libre alrededor de esos ejes (su `de_1936`), como máscara."""
     banda = np.zeros(forma, np.uint8)
@@ -404,12 +426,7 @@ def main(argv=None):
         raise SystemExit(f'{a.clases}: se esperaba una imagen de clases de un canal')
     lleno, borrable = np.isin(clases, LLENO), borrable_de(clases)
     tramos = json.loads(Path(a.tramos).read_text())['tramos']
-    medidas = {}
-    for k, t in enumerate(tramos):
-        if t['en1936'] and not t.get('verificada'):
-            m = medir_tramo(t['linea'], lleno, a.metro)
-            if m is not None:
-                medidas[k] = m
+    medidas = medir_red(tramos, clases, a.metro)
     desvios = {k: m['desvio_m'] for k, m in medidas.items() if es_fiable(m)}
     centrados, descartados = centrar_sin_cruces(tramos, desvios, a.metro)
     de_1936 = lambda ts: [t['linea'] for t in ts if t['en1936']]
