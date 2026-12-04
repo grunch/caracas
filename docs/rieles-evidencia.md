@@ -1,8 +1,10 @@
 # Ferrocarriles y tranvías: ficha de evidencias
 
 Avance de [#273](https://github.com/grunch/caracas/issues/273) (ferrocarriles: estaciones, patios y trazados) y de
-[#274](https://github.com/grunch/caracas/issues/274) (tranvías). Nació como documentación; desde #274 el sitio dibuja
-la red de tranvías del plano de 1911 (ver «Qué hay implementado»).
+[#274](https://github.com/grunch/caracas/issues/274) (tranvías). Nació como documentación (#312), sin geometría; las vías
+de los tres patios se agregaron después como suelo (T82.FC), y las líneas de tranvía del plano de 1911 también (T82.TR,
+#274; las dos, abajo en «Qué hay implementado»). Las estaciones, los tranvías de las otras épocas y los trazados de
+ferrocarril fuera de los patios siguen sin geometría.
 
 Los datos viven en [`evidencias/rieles.json`](evidencias/rieles.json), con la ficha de evidencias del registro vial
 ([`red-vial-temporal.md`](red-vial-temporal.md)): una fuente por afirmación, fecha del documento aparte de la del
@@ -63,10 +65,17 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
   `muere`. Las tres caen dentro de la zona leída en este catálogo y sus épocas coinciden con él.
 - Galpones genéricos junto a los patios de Caño Amarillo y Palo Grande (`tools/geo/estilos.py`); el patio del
   Ferrocarril Central no tiene zona.
-- Ningún hito de estación. Las líneas de tranvía de 1911 son un hito de suelo (`src/hitos/datos/tranvias.js`, #274):
+- Las vías de los tres patios, por plano (T82.FC, parte de #273): tres hitos de suelo sin planta
+  (`src/hitos/datos/ferrocarriles.js`) con el lecho de cada vía leída a ojo en el plano calzado de su época
+  (`src/hitos/datos/ferrocarriles-vias.js`): Caño Amarillo en 1889, 1911 y 1936; el Central en 1889 y 1936 (el plano de
+  1911 no dibuja su vía); Palo Grande en 1911 y 1936. La etapa de 1936 sigue en 1946. Cifras y lo que pisan de las
+  manzanas de cada época: [`ferrocarriles-georreferencia.json`](ferrocarriles-georreferencia.json).
+- Las líneas de tranvía de 1911 (T82.TR, parte de #274): un hito de suelo sin planta (`src/hitos/datos/tranvias.js`),
   una franja oscura de 1,5 m sobre los ejes leídos del plano de Razetti (`src/hitos/datos/tranvias-vias.js`, que
   escribe `tools/geo/tranvias_1911.py`; método y cortes en [`tranvias-georreferencia.json`](tranvias-georreferencia.json)),
-  solo en 1911. `src/manejar.js` sigue sin tranvía.
+  solo en 1911.
+- Ningún hito de estación (edificio, andén, taller ni placa giratoria), ninguna vía fuera de los patios, ningún riel de
+  tranvía en 1889, 1936 ni 1946. `src/manejar.js` excluye el tranvía a propósito.
 
 ## Correcciones listas para código
 
@@ -78,6 +87,8 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
 3. ~~Rieles de tranvía de 1936 desde las líneas de puntos del plano base~~: no son tranvías (hallazgo 5). Los
    tranvías de 1911 ya están (#274); los de 1889 piden recorrer la línea negra de trazo y punto de Mestre.
 4. Vías de 1889, 1911 y 1936: digitalizar los trazos ajedrezados y de trazos de cada plano como una capa propia.
+   **Hecho para los patios** (T82.FC): faltan la vía de Catia, el túnel de El Calvario con la vía entre Caño Amarillo y
+   Palo Grande, y la del Central hacia Sabana Grande.
 
 Las correcciones 1, 2 y 4 siguen pendientes: tocan el pipeline o el visor y piden capturas, medición y, la primera,
 regenerar datos.
@@ -93,11 +104,11 @@ dice en qué calles había postes ni da el ancho de la vía, y la franja de 1911
 | Criterio | #273 | #274 |
 |---|---|---|
 | Ficha de evidencias por etapa | Hecha para las tres líneas en 1889, 1911, 1936 y 1946; El Valle, solo fuentes escritas | Hecha: animal en 1889, eléctrico en 1911, 1936 y 1946 |
-| Huella georreferenciada | No: cajas de lectura, sin vías ni solares | Las líneas de 1911, leídas del plano; 1889, 1936 y 1946, no |
-| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor no cambia | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1911 |
+| Huella georreferenciada | Las vías de los tres patios, por plano; las estaciones y los trazados fuera de los patios, no | Las líneas de 1911, leídas del plano; 1889, 1936 y 1946, no |
+| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor dibuja las vías de cada plano y las fichas las cuentan por época | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1911 |
 | Referencias visuales | Ninguna imagen con licencia: las de Morrison son «all rights reserved» | Igual; la de `fuentes/imagenes` sigue «a verificar» |
-| Pruebas y capturas | Tests del catálogo; nada que capturar | Tests del catálogo y de las líneas; capturas de 1911 |
-| Reglas de construcción y rendimiento | No aplica: sin geometría | Suelo sin planta; se mide lo que pisa de las manzanas de 1911 y su costo en triángulos |
+| Pruebas y capturas | Tests del catálogo y de los patios (`tests/unit/ferrocarriles.test.js`); capturas en `capturas/ferrocarriles-273` | Tests del catálogo y de las líneas (`tests/unit/tranvias.test.js`); capturas en `capturas/tranvias-274` |
+| Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos | Suelo sin planta: no retira manzanas; lo que pisa de las de 1911, medido. 10.714 triángulos |
 | Dudas abiertas | Escritas por línea, abajo | Escritas por sistema, abajo |
 
 ## Referencias visuales

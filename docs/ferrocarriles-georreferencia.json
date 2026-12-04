@@ -1,0 +1,519 @@
+{
+  "issue": "https://github.com/grunch/caracas/issues/273",
+  "que": "Las vías de los patios de las estaciones del Ferrocarril La Guaira–Caracas (Caño Amarillo), del Ferrocarril Central (Santa Rosa) y del Gran Ferrocarril de Venezuela (Palo Grande), por plano, como suelo (src/hitos/datos/ferrocarriles.js).",
+  "metodo": [
+    "Cada vía es la línea media de su signo en el plano calzado de su época (trazo ajedrezado), leída a ojo sobre recortes con rejilla de 25 px (12,5 m) y comprobada dibujándola encima del plano: src/hitos/datos/ferrocarriles-vias.js.",
+    "Las de 1889 (Mestre) y 1911 (Razetti) quedan donde las pone el calce de su plano, el mismo que ubica las manzanas de esa época; no se corren al plano de 1936.",
+    "El sitio dibuja cada vía como un lecho de 2,5 m (el ancho del signo en el plano de 1936), una losa de 15 cm que sigue el terreno. La etapa de 1936 sigue en 1946.",
+    "La clave «medicion» la escribe tools/geo/ferrocarriles_manzanas.py: por patio y plano, el largo de vía, el área del lecho y lo que pisa de las manzanas (informes de retiro) de cada época en que se dibuja."
+  ],
+  "noSeLeyo": [
+    "El plano de 1946 (a 4 m por píxel en el catálogo): se ve que dibuja vías en los tres patios, pero no deja leerlas.",
+    "La vía de Catia hacia La Guaira, el túnel de El Calvario y la vía entre Caño Amarillo y Palo Grande, y la del Central hacia Sabana Grande y Petare: solo los patios.",
+    "El plano de 1911 en la estación del Central: dibuja los edificios y no la vía."
+  ],
+  "planos": {
+    "1889": {
+      "plano": "1889-bnf-mestre",
+      "recorte": [
+        5853,
+        2729,
+        15838,
+        10555
+      ],
+      "residuoRmsM": 7.81,
+      "residuoP90M": 13.11
+    },
+    "1911": {
+      "plano": "1911-princeton-plano-de-caracas-razetti",
+      "recorte": [
+        1900,
+        2353,
+        16387,
+        13458
+      ],
+      "residuoRmsM": 6.89,
+      "residuoP90M": 12.19
+    },
+    "1946": {
+      "plano": "1950-archiveorg-plano-de-caracas-dcn",
+      "recorte": [
+        0,
+        0,
+        18600,
+        14800
+      ],
+      "residuoRmsM": 2.07,
+      "residuoP90M": 3.53
+    },
+    "1936": {
+      "plano": "1936-archiveorg-plano-de-caracas-dcn",
+      "recorte": [
+        0,
+        0,
+        18600,
+        14800
+      ],
+      "residuoRmsM": 0,
+      "residuoP90M": 0
+    }
+  },
+  "medicion": {
+    "la-guaira-1889": {
+      "vias": 2,
+      "largoM": 618,
+      "lechoM2": 1534,
+      "pisa": {
+        "1889": {
+          "m2": 0,
+          "manzanas": []
+        }
+      },
+      "aLaDe1936M": 29.1
+    },
+    "la-guaira-1911": {
+      "vias": 2,
+      "largoM": 637,
+      "lechoM2": 1588,
+      "pisa": {
+        "1911": {
+          "m2": 71,
+          "manzanas": [
+            {
+              "manzana": "M4-0215-A0",
+              "m2": 71,
+              "deLaManzana": 0.067
+            }
+          ]
+        }
+      },
+      "aLaDe1936M": 1.7
+    },
+    "la-guaira-1936": {
+      "vias": 11,
+      "largoM": 2226,
+      "lechoM2": 5490,
+      "pisa": {
+        "1936": {
+          "m2": 1807,
+          "manzanas": [
+            {
+              "manzana": "M5-2553-A2",
+              "m2": 1013,
+              "deLaManzana": 0.194
+            },
+            {
+              "manzana": "M5-2553-A0",
+              "m2": 320,
+              "deLaManzana": 0.236
+            },
+            {
+              "manzana": "M5-3140-A0",
+              "m2": 129,
+              "deLaManzana": 0.107
+            },
+            {
+              "manzana": "M5-3103-A0",
+              "m2": 113,
+              "deLaManzana": 0.554
+            },
+            {
+              "manzana": "M4-0215-A0",
+              "m2": 85,
+              "deLaManzana": 0.08
+            },
+            {
+              "manzana": "M5-2553-A3",
+              "m2": 49,
+              "deLaManzana": 0.065
+            },
+            {
+              "manzana": "M4-0210-A0",
+              "m2": 37,
+              "deLaManzana": 0.224
+            },
+            {
+              "manzana": "M5-2946-A0",
+              "m2": 32,
+              "deLaManzana": 0.364
+            },
+            {
+              "manzana": "M5-2555-A0",
+              "m2": 16,
+              "deLaManzana": 0.045
+            },
+            {
+              "manzana": "M5-2226-A2",
+              "m2": 13,
+              "deLaManzana": 0.007
+            }
+          ]
+        },
+        "1946": {
+          "m2": 1807,
+          "manzanas": [
+            {
+              "manzana": "M5-2553-A2",
+              "m2": 1013,
+              "deLaManzana": 0.194
+            },
+            {
+              "manzana": "M5-2553-A0",
+              "m2": 320,
+              "deLaManzana": 0.236
+            },
+            {
+              "manzana": "M5-3140-A0",
+              "m2": 129,
+              "deLaManzana": 0.107
+            },
+            {
+              "manzana": "M5-3103-A0",
+              "m2": 113,
+              "deLaManzana": 0.554
+            },
+            {
+              "manzana": "M4-0215-A0",
+              "m2": 85,
+              "deLaManzana": 0.08
+            },
+            {
+              "manzana": "M5-2553-A3",
+              "m2": 49,
+              "deLaManzana": 0.065
+            },
+            {
+              "manzana": "M4-0210-A0",
+              "m2": 37,
+              "deLaManzana": 0.224
+            },
+            {
+              "manzana": "M5-2946-A0",
+              "m2": 32,
+              "deLaManzana": 0.364
+            },
+            {
+              "manzana": "M5-2555-A0",
+              "m2": 16,
+              "deLaManzana": 0.045
+            },
+            {
+              "manzana": "M5-2226-A2",
+              "m2": 13,
+              "deLaManzana": 0.007
+            }
+          ]
+        }
+      }
+    },
+    "central-1889": {
+      "vias": 1,
+      "largoM": 172,
+      "lechoM2": 429,
+      "pisa": {
+        "1889": {
+          "m2": 0,
+          "manzanas": []
+        }
+      },
+      "aLaDe1936M": 67.6
+    },
+    "central-1936": {
+      "vias": 5,
+      "largoM": 991,
+      "lechoM2": 2412,
+      "pisa": {
+        "1936": {
+          "m2": 434,
+          "manzanas": [
+            {
+              "manzana": "M5-4379-A0",
+              "m2": 256,
+              "deLaManzana": 0.145
+            },
+            {
+              "manzana": "M5-4311-A0",
+              "m2": 82,
+              "deLaManzana": 0.234
+            },
+            {
+              "manzana": "M5-4311-A1",
+              "m2": 37,
+              "deLaManzana": 0.103
+            },
+            {
+              "manzana": "M5-4372-A0",
+              "m2": 36,
+              "deLaManzana": 0.828
+            },
+            {
+              "manzana": "M5-4224-A0",
+              "m2": 14,
+              "deLaManzana": 0.757
+            },
+            {
+              "manzana": "M5-4262-A0",
+              "m2": 5,
+              "deLaManzana": 0.139
+            },
+            {
+              "manzana": "M5-4195-A0",
+              "m2": 3,
+              "deLaManzana": 0.005
+            },
+            {
+              "manzana": "M5-4305-A0",
+              "m2": 1,
+              "deLaManzana": 0.004
+            }
+          ]
+        },
+        "1946": {
+          "m2": 434,
+          "manzanas": [
+            {
+              "manzana": "M5-4379-A0",
+              "m2": 256,
+              "deLaManzana": 0.145
+            },
+            {
+              "manzana": "M5-4311-A0",
+              "m2": 82,
+              "deLaManzana": 0.234
+            },
+            {
+              "manzana": "M5-4311-A1",
+              "m2": 37,
+              "deLaManzana": 0.103
+            },
+            {
+              "manzana": "M5-4372-A0",
+              "m2": 36,
+              "deLaManzana": 0.828
+            },
+            {
+              "manzana": "M5-4224-A0",
+              "m2": 14,
+              "deLaManzana": 0.757
+            },
+            {
+              "manzana": "M5-4262-A0",
+              "m2": 5,
+              "deLaManzana": 0.139
+            },
+            {
+              "manzana": "M5-4195-A0",
+              "m2": 3,
+              "deLaManzana": 0.005
+            },
+            {
+              "manzana": "M5-4305-A0",
+              "m2": 1,
+              "deLaManzana": 0.004
+            }
+          ]
+        }
+      }
+    },
+    "palo-grande-1911": {
+      "vias": 1,
+      "largoM": 535,
+      "lechoM2": 1336,
+      "pisa": {
+        "1911": {
+          "m2": 196,
+          "manzanas": [
+            {
+              "manzana": "M4-0420-A0",
+              "m2": 62,
+              "deLaManzana": 0.036
+            },
+            {
+              "manzana": "M4-0422-A0",
+              "m2": 49,
+              "deLaManzana": 0.149
+            },
+            {
+              "manzana": "U1843-0309-A0",
+              "m2": 48,
+              "deLaManzana": 0.007
+            },
+            {
+              "manzana": "M4-0426-A0",
+              "m2": 37,
+              "deLaManzana": 0.077
+            }
+          ]
+        }
+      },
+      "aLaDe1936M": 35.5
+    },
+    "palo-grande-1936": {
+      "vias": 8,
+      "largoM": 2607,
+      "lechoM2": 6446,
+      "pisa": {
+        "1936": {
+          "m2": 888,
+          "manzanas": [
+            {
+              "manzana": "M5-5369-A0",
+              "m2": 265,
+              "deLaManzana": 0.457
+            },
+            {
+              "manzana": "M5-5339-A0",
+              "m2": 261,
+              "deLaManzana": 0.369
+            },
+            {
+              "manzana": "M5-5316-A0",
+              "m2": 88,
+              "deLaManzana": 0.186
+            },
+            {
+              "manzana": "M5-5312-A0",
+              "m2": 72,
+              "deLaManzana": 0.324
+            },
+            {
+              "manzana": "M5-5253-A1",
+              "m2": 46,
+              "deLaManzana": 0.226
+            },
+            {
+              "manzana": "M5-5322-A0",
+              "m2": 38,
+              "deLaManzana": 0.155
+            },
+            {
+              "manzana": "M4-0418-A0",
+              "m2": 36,
+              "deLaManzana": 0.092
+            },
+            {
+              "manzana": "M5-5361-A0",
+              "m2": 22,
+              "deLaManzana": 0.62
+            },
+            {
+              "manzana": "M5-5286-A0",
+              "m2": 17,
+              "deLaManzana": 0.296
+            },
+            {
+              "manzana": "M5-5274-A0",
+              "m2": 11,
+              "deLaManzana": 0.807
+            },
+            {
+              "manzana": "M5-5320-A0",
+              "m2": 9,
+              "deLaManzana": 0.179
+            },
+            {
+              "manzana": "M5-5341-A0",
+              "m2": 9,
+              "deLaManzana": 0.389
+            },
+            {
+              "manzana": "M5-5421-A0",
+              "m2": 9,
+              "deLaManzana": 0.088
+            },
+            {
+              "manzana": "M4-0439-A0",
+              "m2": 3,
+              "deLaManzana": 0.009
+            },
+            {
+              "manzana": "M5-5259-A0",
+              "m2": 2,
+              "deLaManzana": 0.015
+            }
+          ]
+        },
+        "1946": {
+          "m2": 888,
+          "manzanas": [
+            {
+              "manzana": "M5-5369-A0",
+              "m2": 265,
+              "deLaManzana": 0.457
+            },
+            {
+              "manzana": "M5-5339-A0",
+              "m2": 261,
+              "deLaManzana": 0.369
+            },
+            {
+              "manzana": "M5-5316-A0",
+              "m2": 88,
+              "deLaManzana": 0.186
+            },
+            {
+              "manzana": "M5-5312-A0",
+              "m2": 72,
+              "deLaManzana": 0.324
+            },
+            {
+              "manzana": "M5-5253-A1",
+              "m2": 46,
+              "deLaManzana": 0.226
+            },
+            {
+              "manzana": "M5-5322-A0",
+              "m2": 38,
+              "deLaManzana": 0.155
+            },
+            {
+              "manzana": "M4-0418-A0",
+              "m2": 36,
+              "deLaManzana": 0.092
+            },
+            {
+              "manzana": "M5-5361-A0",
+              "m2": 22,
+              "deLaManzana": 0.62
+            },
+            {
+              "manzana": "M5-5286-A0",
+              "m2": 17,
+              "deLaManzana": 0.296
+            },
+            {
+              "manzana": "M5-5274-A0",
+              "m2": 11,
+              "deLaManzana": 0.807
+            },
+            {
+              "manzana": "M5-5320-A0",
+              "m2": 9,
+              "deLaManzana": 0.179
+            },
+            {
+              "manzana": "M5-5341-A0",
+              "m2": 9,
+              "deLaManzana": 0.389
+            },
+            {
+              "manzana": "M5-5421-A0",
+              "m2": 9,
+              "deLaManzana": 0.088
+            },
+            {
+              "manzana": "M4-0439-A0",
+              "m2": 3,
+              "deLaManzana": 0.009
+            },
+            {
+              "manzana": "M5-5259-A0",
+              "m2": 2,
+              "deLaManzana": 0.015
+            }
+          ]
+        }
+      }
+    }
+  }
+}
