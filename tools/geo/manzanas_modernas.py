@@ -35,9 +35,9 @@ def contornos(datos, epoca, caras, metro, sin_manzana=()):
         p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(inicio, inicio+cuantos)]).buffer(0)
         if p.is_empty or es_tinta_sin_manzana(p, t[3], sin_manzana):
             continue
-        candidatas = [int(k) for k in indice.query(p.representative_point()) if caras[k].covers(p.representative_point())]
-        if candidatas:
-            grupos.setdefault(min(candidatas), []).append(p)
+        k = cara_de(p, indice, caras)
+        if k is not None:
+            grupos.setdefault(k, []).append(p)
         else:
             sueltas.append(p)
     salida = []
@@ -53,6 +53,17 @@ def contornos(datos, epoca, caras, metro, sin_manzana=()):
     return salida
 
 
+def cara_de(p, indice, caras):
+    """La cara de la red donde contornos() agrupa la huella (la de menor índice que cubre su punto), o None."""
+    punto = p.representative_point()
+    return min((int(k) for k in indice.query(punto) if caras[k].covers(punto)), default=None)
+
+
+def caras_de(huellas, caras):
+    indice = STRtree(caras)
+    return {k for k in (cara_de(p, indice, caras) for p in huellas) if k is not None}
+
+
 def huellas_sin_manzana(datos, epoca, zonas):
     """Las huellas vivas en la época que no cuentan como referencia (es_tinta_sin_manzana)."""
     salida = []
@@ -65,7 +76,7 @@ def huellas_sin_manzana(datos, epoca, zonas):
     return salida
 
 
-def sin_la_tinta(todos, limpios, quitadas, epoca):
+def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
     """(id, envolvente) de las referencias sin la tinta de las zonas, con la numeración de `todos`.
 
     Solo cambian las envolventes que toca una huella quitada; las demás salen tal cual de `todos`, con su id y su
@@ -73,7 +84,10 @@ def sin_la_tinta(todos, limpios, quitadas, epoca):
     vértices o juntas lejos de las zonas. Quitar huellas solo achica las envolventes: cada pieza nueva cae dentro de
     la vieja de la que sale y lleva su id; la segunda pieza de una misma vieja, una letra."""
     indice = STRtree(quitadas)
-    tocadas = {i for i, t in enumerate(todos) if any(t.intersects(quitadas[int(j)]) for j in indice.query(t))}
+    # Tocada: la que pisa una huella quitada, o la de una cara donde cayó una (una tinta que cae entera en el retiro
+    # de 3 m agranda la envolvente de su cara sin tocar el contorno recortado).
+    en_cara = lambda t: any(caras[k].covers(t.representative_point()) for k in caras_con_tinta)
+    tocadas = {i for i, t in enumerate(todos) if any(t.intersects(quitadas[int(j)]) for j in indice.query(t)) or en_cara(t)}
     if not tocadas:
         return [(f'M{epoca}-{i:04d}', t) for i, t in enumerate(todos)]
     indice_todos, piezas = STRtree(todos), {}
@@ -97,7 +111,8 @@ def referencias(datos, epoca, caras, metro, sin_manzana=()):
     todos = contornos(datos, epoca, caras, metro)
     quitadas = huellas_sin_manzana(datos, epoca, sin_manzana) if sin_manzana else []
     if quitadas:
-        pares = sin_la_tinta(todos, contornos(datos, epoca, caras, metro, sin_manzana), quitadas, epoca)
+        pares = sin_la_tinta(todos, contornos(datos, epoca, caras, metro, sin_manzana), quitadas, epoca, caras,
+                             caras_de(quitadas, caras))
     else:
         pares = [(f'M{epoca}-{i:04d}', p) for i, p in enumerate(todos)]
     return [{'id': ident, 'poligono': anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'estado': 'extraida',
