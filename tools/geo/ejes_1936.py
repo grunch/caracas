@@ -16,6 +16,7 @@ Uso: ejes_1936.py <clases-costura.png> <tramos.json> <salida.json> [--metro 0.5]
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -202,18 +203,31 @@ def cruces_sin_nudo(tramos, tolerancia_px=0.5):
     return salida
 
 
-def centrar_sin_cruces(tramos, desvios, metro, vueltas=5):
-    """(tramos centrados, índices que no se corrieron): como `centrar`, pero el tramo corrido que queda cortando a
-    otro (las dos calzadas de una avenida de hoy sobre una sola calle de 1936) vuelve a su eje de hoy."""
+def _corridos_que_lo_mueven(tramos, desvios):
+    """{k: tramos corridos que mueven alguna punta de k} (él mismo, si está corrido, y los que comparten un nudo)."""
+    por_nudo = {}
+    for k, t in enumerate(tramos):
+        for c in (t['linea'][0], t['linea'][-1]):
+            por_nudo.setdefault(_clave(c), set()).add(k)
+    return {k: {v for c in (t['linea'][0], t['linea'][-1]) for v in por_nudo[_clave(c)] if v in desvios}
+            for k, t in enumerate(tramos)}
+
+
+def centrar_sin_cruces(tramos, desvios, metro):
+    """(tramos centrados, índices que no se corrieron): como `centrar`, pero el tramo corrido que deja la red con
+    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936), por él mismo o por el
+    nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al menos uno: termina, y la red que devuelve no
+    tiene cruces que no estuvieran ya en la red de hoy."""
     desvios, descartados = dict(desvios), []
-    for _ in range(vueltas):
+    previos = set(cruces_sin_nudo(tramos))
+    while True:
         salida = centrar(tramos, desvios, metro)
-        culpables = sorted({k for par in cruces_sin_nudo(salida) for k in par if k in desvios})
+        mueven = _corridos_que_lo_mueven(tramos, desvios)
+        culpables = sorted({v for par in set(cruces_sin_nudo(salida)) - previos for k in par for v in mueven[k]})
         if not culpables:
             return salida, sorted(descartados)
         descartados += culpables
         desvios = {k: v for k, v in desvios.items() if k not in culpables}
-    return centrar(tramos, desvios, metro), sorted(descartados)
 
 
 def banda_de_reserva(lineas, forma, metro):
@@ -267,7 +281,11 @@ RADIO_DE_TRAMO_M = 16.0      # perfiles cada 4 m hasta esto a cada lado del cent
 
 def _poligonos_de_techos(ciudad, centro, radio_px):
     v, salida = ciudad['vertices'], []
-    for t in ciudad['techos']:
+    antes, cede = ciudad.get('antes', ()), ciudad.get('cede', ())
+    for k, t in enumerate(ciudad['techos']):
+        # la casa de antes muere al abrirse su calle y la que cede, al nacer el edificio público: en 1936 no están
+        if (k < len(antes) and antes[k]) or (k < len(cede) and cede[k] >= 0):
+            continue
         inicio, cuantos = t[0], t[1]
         xs, ys = v[2 * inicio:2 * (inicio + cuantos):2], v[2 * inicio + 1:2 * (inicio + cuantos):2]
         if min(xs) > centro[0] + radio_px or max(xs) < centro[0] - radio_px or min(ys) > centro[1] + radio_px or max(ys) < centro[1] - radio_px:
@@ -346,15 +364,26 @@ def _resumen(medidas, tramos, metro):
             'por_desvio': umbrales}
 
 
+def _sin_nan(valor):
+    """El valor con None donde había NaN o infinito (JSON no los admite)."""
+    if isinstance(valor, dict):
+        return {k: _sin_nan(v) for k, v in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [_sin_nan(v) for v in valor]
+    if isinstance(valor, float) and not math.isfinite(valor):
+        return None
+    return valor
+
+
 def _json_compacto(informe):
-    """El informe con una línea por entrada de sus listas (diffs cortos y legibles)."""
-    partes = []
+    """El informe con una línea por entrada de sus listas (diffs cortos y legibles), con null donde no hay medida."""
+    informe, partes = _sin_nan(informe), []
     for clave, valor in informe.items():
         if isinstance(valor, list):
-            filas = ',\n'.join('  ' + json.dumps(v, ensure_ascii=False) for v in valor)
+            filas = ',\n'.join('  ' + json.dumps(v, ensure_ascii=False, allow_nan=False) for v in valor)
             partes.append(f' {json.dumps(clave)}: [\n{filas}\n ]')
         else:
-            partes.append(f' {json.dumps(clave)}: {json.dumps(valor, ensure_ascii=False)}')
+            partes.append(f' {json.dumps(clave)}: {json.dumps(valor, ensure_ascii=False, allow_nan=False)}')
     return '{\n' + ',\n'.join(partes) + '\n}'
 
 

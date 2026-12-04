@@ -160,7 +160,7 @@ la sección de la avenida moderna: la calle de hoy solo le quita a una manzana u
 Por qué queda más ancha se midió después en [`vialidad-1936-ejes.md`](../vialidad-1936-ejes.md) (#269): en seis la
 reserva de calzada que `tools/geo/vectorizar.py` deja alrededor del **eje de hoy** borra las casas del plano del lado
 donde ese eje corre sobre la fachada (de 4,5 a 7,25 m); en cinco la manzana heredada de un plano anterior queda de
-6,75 a 19 m detrás de la fachada de 1936 (en tres, las dos cosas); y la segunda de la Lecuna no es más ancha entre
+6,38 a 19 m detrás de la fachada de 1936 (en tres, las dos cosas); y la segunda de la Lecuna no es más ancha entre
 fachadas (los 14 m eran entre cordones).
 
 Listo para código, en orden:
