@@ -12,16 +12,22 @@ doce casas genéricas en el borde, también en 1889, 1911, 1936 y 1946, cuando l
 son parques, no edificios: con el criterio del encargo (reservas, suelo propio, marcas y fichas por época, y solo lo
 que los planos dibujen), se instaló:
 
-- **Parque Carabobo, desde 1889**: un hito que es **solo suelo**, la terraza ajardinada que ya usan las plazas del
-  mapa (parte `terraza` con piso `jardin`: caminos en cruz y en X, vuelta del borde y redondel central), sobre el
-  cuadro de los canteros del plano DCN de 1936 (107 × 100,6 m) más 4 m de vuelta. Ese dibujo genérico coincide con
-  lo que trazan los tres planos que la dibujan (Mestre 1889: ocho radiales desde un redondel; Razetti 1911 y DCN
-  1936: diagonales y cruz), pero **no los calca**: el anillo interior de 1911 y 1936, los caminos intermedios de
-  1934 y los cuatro recuadros rojos de 1911 no se dibujan. Tampoco la **fuente de Francisco Narváez (1934)**, los
+- **Parque Carabobo, desde 1889, con el trazado de cada plano** (T31; la primera versión, #401, ponía el piso
+  genérico de las plazas). Un hito que es **solo suelo**: el cuadro de los canteros del plano DCN de 1936
+  (107 × 100,6 m) más 4 m de vuelta, como una losa de tierra de 15 cm que sigue el terreno (los caminos), y encima
+  **los canteros de cada plano**, de césped, 15 cm más altos: los ocho triangulares de Mestre (1889), los de
+  Razetti (1911) y los doce del DCN (1936, que siguen en 1946). Se leen por color en los planos calzados
+  (`tools/geo/parques_trazado.py`) y cada uno se lleva al cuadro de 1936 (mismo centro, eje y lados): el de 1889
+  se achica un 10 % a lo largo del eje y el de 1911 se agranda un 17 % y un 5 %, que es error de dibujo y de calce
+  (cifras en la clave «generado» de [`parques-georreferencia.json`](parques-georreferencia.json)). Los cuatro
+  recuadros rojos de 1911 quedan como cantero. **No se dibujan** la fuente de Francisco Narváez (1934), los
   bustos, los bancos, las luminarias ni verja alguna: no hay imagen con licencia establecida ni medidas.
-- **Los Caobos: marca y ficha, sin hito.** El plano de 1936 solo dibuja caminos, una glorieta y árboles sueltos,
-  y los árboles ya están en el mapa (segmentados del propio plano en `datos/arboles.bin`). No hay nada que
-  levantar que el plano dibuje y el mapa no traiga; el trazado de caminos y parterres no se modela.
+- **Los Caobos, desde 1936: los caminos del plano** (T31; antes solo marca y ficha). Los caminos de doble línea
+  del plano de 1936, leídos por su forma (lo libre entre las líneas rectas del plano que es angosto como un
+  camino, unido por los cruces), como losa de tierra a ras; sin la avenida que cruza el parque, sin el pabellón
+  del sur y sin lo que cae sobre las manzanas de 1936 y 1946 (R13). Solo de Bellas Artes al cruce del triángulo:
+  al este, las líneas rotas del plano no dejan leer los caminos. Ni glorieta ni parterres (el plano no dibuja
+  parterres). Los árboles ya están en el mapa (`datos/arboles.bin`). La marca sale del hito, en el mismo lugar.
 
 La lectura de los planos, con las coordenadas, está en [`parques-georreferencia.json`](parques-georreferencia.json).
 
@@ -54,13 +60,13 @@ inferencia nuestra.
 | 1772 | Bloque edificado en el borde, con huerta adentro | Plano de 1772 | alta | como en `main`: la manzana `U1772-0179` |
 | 1843 | El lugar, dentro del plano; no se leyó el detalle | Plano de Jesurún (1843) | — | como en `main` |
 | 1881 | Inaugurada como Plaza Carabobo por Guzmán Blanco | IAM Venezuela (2015) | media | nace en 1889 |
-| 1889 | Plaza E «de Carabobo»: ocho radiales desde un redondel | Plano de Mestre | alta | **suelo ajardinado** (cruz, X, vuelta, redondel) |
+| 1889 | Plaza E «de Carabobo»: ocho radiales desde un redondel | Plano de Mestre | alta | **sus ocho canteros** sobre la losa de tierra |
 | 1911 | Remodelada | IAM Venezuela | media | — |
-| 1911 | Plaza Z: diagonales, cruz, anillo interior, cuatro recuadros rojos | Plano de Razetti | alta | el mismo suelo; anillo y recuadros no |
+| 1911 | Plaza Z: diagonales, cruz, anillo interior, cuatro recuadros rojos | Plano de Razetti | alta | **sus canteros**; los recuadros rojos, como cantero |
 | 1924 | Remodelada | IAM Venezuela | media | sin rastro en los planos del catálogo: no hay etapa |
 | 1934 | Reforma de Villanueva: caminos intermedios, bustos, 32 bancos, 24 luminarias; fuente de Narváez | IAM Venezuela, citando a la Fundación Narváez | media | **no se dibuja** nada de eso |
-| 1936 | «Parque Carabobo»: diagonales, cruz, anillo, intermedios, redondel; 107 × 100,6 m | Plano DCN de 1936 | alta | el mismo suelo; el redondel vacío |
-| 1946 | El mismo cuadro, en verde | Plano DCN de 1946 | alta | igual |
+| 1936 | «Parque Carabobo»: diagonales, cruz, anillo, intermedios, redondel; 107 × 100,6 m | Plano DCN de 1936 | alta | **sus doce canteros**; el redondel, de tierra |
+| 1946 | El mismo cuadro, en verde | Plano DCN de 1946 | alta | los canteros de 1936 |
 | 1997, 2009, 2014 | Restauraciones de la fuente | IAM Venezuela | media | fuera de las épocas |
 
 ### Los Caobos
@@ -76,8 +82,9 @@ inferencia nuestra.
 
 ## Decisiones interpretativas
 
-1. **Carabobo es suelo, no edificio.** No se inventa volumen alguno: la única parte es la terraza ajardinada que ya
-   usan las plazas del mapa, y la ficha de cada época dice que el dibujo es genérico y qué trazado tiene el plano.
+1. **Carabobo es suelo, no edificio.** No se inventa volumen alguno: una losa de tierra y los canteros de cada
+   plano encima (parte `suelo`, `src/hitos/suelo.js`: techo y pared solo en el borde), y la ficha de cada época
+   dice qué plano se ve.
 2. **El cuadro es el de 1936** (canteros medidos como el rectángulo mínimo del verde) más 4 m de vuelta; el de 1889
    coincide a 3,3 m y el de 1911 a menos de 8 m, dentro del error de sus calces. El eje (10,8° al sur del este)
    se mide en el plano y difiere 1,3° del damero del centro.
@@ -86,23 +93,25 @@ inferencia nuestra.
 4. **Nada del centro**: ni la fuente de 1934 ni lo que hubiera antes; en 1936 y 1946 el redondel queda vacío, y la
    ficha lo dice. Tampoco bustos, bancos, luminarias ni verja (no se sabe si la tuvo).
 5. **Sin terraza del relieve.** El shader del suelo admite cinco terrazas (`MAX_TERRAZAS`, `src/relieve.js`) y las
-   cinco están tomadas; ampliarlo costaría una vuelta más del bucle en cada fragmento del suelo de toda la ciudad.
-   La losa de la parte `terraza` sigue el terreno por su cuenta (plana donde baja, pegada donde sube) y el cuadro
-   baja 4 m hacia el sureste: en las capturas el suelo no asoma por encima del piso y el zócalo queda a la vista en
-   el lado bajo.
+   cinco están tomadas. Desde T31 la losa sigue el terreno vértice a vértice (triángulos de 16 m de lado como
+   máximo, cada vértice sobre el suelo tal como se dibuja, como el lecho de los puentes): baja con el cuadro unos
+   4 m hacia el sureste, sin zócalo. Con la cota del relieve en vez de la del suelo dibujado, la malla gruesa del
+   suelo la enterraba a trechos (se vio en las primeras capturas).
 6. **Los árboles se quedan al cargar** (`sinArboles` no se declara): es un parque. Al regenerar, los 15 árboles de
    la manzana `U1772-0179` se van con ella (R13); los del plano, segmentados aparte, siguen donde están.
-7. **Los Caobos sin hito.** El issue pide «extensión de cada plano, sin trasladar su aspecto actual»: la extensión
-   queda leída en el JSON (norte, oeste y sur; el este no se leyó) y en la ficha, pero no se dibuja ningún
-   perímetro ni parterre, porque el plano no dibuja parterres y el mapa ya pone los árboles del plano. La
-   contradicción Parque Sucre (1925) / Los Caobos (rótulo de 1936) **no se resuelve**: se declara.
+7. **Los Caobos: solo los caminos de 1936.** El issue pide «extensión de cada plano, sin trasladar su aspecto
+   actual»: el plano de 1936 es el primero que lo dibuja, y el de 1946 trae los mismos caminos a 4 m por píxel,
+   así que hay un trazado, de 1936 a hoy. Su hito no tiene planta: no reserva ni retira nada. La contradicción
+   Parque Sucre (1925) / Los Caobos (rótulo de 1936) **no se resuelve**: se declara.
 
 ## Tolerancias
 
 - Cuadro: ±1 px (0,5 m) por lado en 1936; los calces de 1889 y 1911, RMS 7,6 y 6,7 m. La losa es plana y queda
   sobre el terreno en el lado bajo (hasta 4 m de zócalo al sureste): el parque real baja con la calle.
-- Trazado: el piso genérico pone la cruz de 5,2 m, las diagonales de 4,6 m, la vuelta de 5,2 m y el redondel de
-  9,5 m de radio; el plano de 1936 dibuja caminos de 3 a 5 m y un redondel de unos 12 m de radio. No es un calco.
+- Trazado de Carabobo: el contorno del verde, simplificado a 1,5 px (0,75 m); el de 1936 se lee con ±1 px, y los
+  de 1889 y 1911, después de llevarlos al cuadro de 1936, conservan su forma pero no su escala.
+- Caminos de Los Caobos: el filtro de ancho (menos de 11 m) puede cortar tramos de línea rota o tapada por las
+  letras del rótulo, y une algún prado angosto con un camino.
 
 ## R13: los hitos y las manzanas
 
@@ -133,7 +142,20 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) contra los informes de reti
 
 **Este PR no regenera los datos publicados.**
 
+## R13 con los trazados (T31)
+
+Medido otra vez en las seis épocas, en `main` (`7864fe7e`) y en la rama: Carabobo retira la misma manzana
+`U1772-0179` desde 1889 y nada más; Los Caobos no tiene planta, pero sus caminos se midieron como si fueran recinto:
+cruzaban tres manzanas (un trozo dentro del edificio rayado del noroeste, otro junto al de la calle del norte, y
+la «a» del rótulo «Caobos», que la segmentación leyó como manzana de 93 m² con una casa). El script les quita las
+manzanas de 1936 y 1946, y ya no cruzan ninguna. La casa de la «a» sigue donde estaba, en medio del camino.
+
 ## Rendimiento
+
+**Con los trazados (T31)**, sobre `main` en `7864fe7e`: los tres hitos de suelo (Carabobo, Los Caobos y las plazas
+de La India de #266) suman 6.144 triángulos (707.751 antes de 1946 y 1.188.204 en total) y el build pasa de
+411,6/261,4 a 418,9/268,6 kB; los topes suben (`tools/rendimiento/presupuesto.json`, `tests/unit/hitos.test.js`).
+Lo que sigue es la medición de la primera versión (#401).
 
 El hito va en la malla única de los hitos: **ninguna llamada de dibujo más**. Suma **1.852 triángulos**: la
 terraza sigue el relieve con una malla subdividida, como la de la Plaza Bolívar (el parque baja 4 m hacia el
@@ -145,12 +167,13 @@ dentro de los topes (660.000 y 1.140.000), que no se tocan. Build: 347,2 kB al a
 ## Qué queda abierto de #265
 
 - **La fuente de Narváez (1934)**: una imagen con licencia y medidas; con eso iría en el redondel desde 1936.
-- **El trazado de cada reforma** (1911, 1924, 1934) como piso propio en vez del genérico: pide una parte nueva
-  que dibuje caminos a medida, y un plano de cada reforma.
-- **Los Caobos**: diseñador, fecha de apertura, extensión por plano (el lado este), el edificio con patio del plano
-  de 1936, la glorieta, la Fuente Venezuela; y resolver Parque Sucre / Los Caobos.
+- **La reforma de 1924**: no hay plano calzado entre 1911 y 1936 que la dibuje; los bustos de la leyenda de 1911
+  («Bustos Cedeño, Plaza, Ferriar y Negro 1», también en la de 1919) contradicen a IAM, que los da en 1934.
+- **Los Caobos**: diseñador, fecha de apertura, los caminos al este del cruce del triángulo, el edificio con patio
+  del plano de 1936, la glorieta, la Fuente Venezuela; y resolver Parque Sucre / Los Caobos. La «a» del rótulo
+  leída como manzana en los datos de 1936 y 1946.
 - La regla del suelo (`plazasDeEpoca`, `tools/suelo-manzanas-lib.mjs`) solo reconoce «Plaza» y «Plazuela»: en
-  1936 y 1946 el parque no cuenta como plaza para el suelo de la ciudad. Con la terraza encima no se nota; al
+  1936 y 1946 el parque no cuenta como plaza para el suelo de la ciudad. Con la losa encima no se nota; al
   regenerar los datos conviene decidir si «Parque» entra en la regla.
 - La manzana `U1772-0179`: regenerar los datos y comprobar que la R13 la retira desde 1889 y que vuelve en 1772 y
   1843; y la decisión del responsable sobre ese retiro.

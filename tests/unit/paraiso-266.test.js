@@ -162,11 +162,10 @@ describe('marca y fichas de El Paraíso', () => {
     expect(marca.dudas).toMatch(/Solo se dibuja la pista/)
   })
 
-  test('no hay marcas de La India ni de Washington: sus emplazamientos no se georreferenciaron', () => {
+  test('La India tiene marca propia, la del plano de 1911 (tests/unit/paraiso-india.test.js); Washington no: ningún plano lo dibuja', () => {
     // la «plaza-washington» del centro (#390, entre Santa Teresa y el Teatro Nacional) es otra plaza
-    expect(marcas.some((m) => /india|washington/i.test(m.id) && m.id !== 'plaza-washington')).toBe(false)
-    expect(marcas.find((m) => m.id === 'plaza-washington')?.hito).toBe('plaza-washington')
-    expect(FICHAS['el-paraiso'].dudas).toMatch(/no se georreferencian/)
+    expect(marcas.filter((m) => /india|washington/i.test(m.id)).map((m) => [m.id, m.hito])).toEqual([['plaza-washington', 'plaza-washington'], ['la-india', 'plazas-india']])
+    expect(FICHAS['el-paraiso'].dudas).toMatch(/Washington en El Paraíso no se georreferencia/)
   })
 
   test('las fichas dicen qué dibuja cada plano, qué no se dibuja y qué queda como candidato', () => {
@@ -181,9 +180,7 @@ describe('marca y fichas de El Paraíso', () => {
     expect(texto(marca, fh, 6)).toMatch(/Caballerizas/)
     expect(fh.dudas).toMatch(/Maracay/)
     const fp = FICHAS['el-paraiso']
-    expect(texto(paraiso, fp, 4)).toMatch(/21 de agosto de 1911/)
-    expect(texto(paraiso, fp, 4)).toMatch(/no se comprobó que sea ese cruce/)
-    expect(texto(paraiso, fp, 5)).toMatch(/dos plazas gemelas/)
-    expect(texto(paraiso, fp, 5)).toMatch(/no pone ninguna estatua/)
+    expect(texto(paraiso, fp, 4)).toMatch(/«Monumento Carabobo», La India, entre las plazas Petión y Camilo Torres/)
+    expect(texto(paraiso, fp, 5)).toMatch(/ningún plano del catálogo la dibuja/)
   })
 })

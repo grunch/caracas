@@ -9,6 +9,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
 import { plazasDeEpoca } from '../../tools/suelo-manzanas-lib.mjs'
+import GEO from '../../docs/parques-georreferencia.json'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -38,70 +39,64 @@ const reservadoEn = (punto, epoca) => zonasDeSupresion([parqueCarabobo]).some((z
 const chocaEn = (punto, epoca) => hitosConPlanta().some((h) => h.id === 'parque-carabobo' && h.nace <= epoca && !h.transitable && h.planta.some((pol) => puntoEnPoligono(punto, pol)))
 
 describe('el Parque Carabobo está en el mapa como suelo propio (#265)', () => {
-  test('está en HITOS una sola vez y pasa la validación; Los Caobos no tiene hito', () => {
+  test('está en HITOS una sola vez y pasa la validación', () => {
     expect(parques.map((h) => h.id)).toEqual(['parque-carabobo'])
     expect(HITOS.filter((h) => h.id === 'parque-carabobo')).toEqual([parqueCarabobo])
-    expect(HITOS.some((h) => h.id === 'los-caobos')).toBe(false)
     expect(validarHitos(parques, PLANO)).toEqual([])
   })
 
-  test('no existe en 1772 ni en 1843; desde 1889 está y no cambia hasta 1946', () => {
+  test('no existe en 1772 ni en 1843; desde 1889 cambia con cada plano, y el de 1936 sigue en 1946', () => {
     expect([parqueCarabobo.nace, parqueCarabobo.muere]).toEqual([3, 0])
     for (const epoca of [1, 2]) {
       expect(verticesEn('parque-carabobo', epoca)).toEqual([])
       expect(reservadoEn(aPixeles(0, 0), epoca)).toBe(false)
     }
-    const n = verticesEn('parque-carabobo', 3).length
-    expect(n).toBeGreaterThan(0)
-    for (const epoca of [4, 5, 6]) expect(verticesEn('parque-carabobo', epoca).length).toBe(n)
+    const [n89, n11, n36, n46] = [3, 4, 5, 6].map((e) => verticesEn('parque-carabobo', e).length)
+    expect(Math.min(n89, n11, n36)).toBeGreaterThan(0)
+    expect(new Set([n89, n11, n36]).size).toBe(3)
+    expect(n46).toBe(n36)
   })
 
-  test('es solo suelo: una terraza ajardinada que sigue el terreno, sin ninguna otra parte, y se camina', () => {
-    expect(parqueCarabobo.partes).toHaveLength(1)
-    const [terraza] = parqueCarabobo.partes
-    expect(terraza).toMatchObject({ tipo: 'terraza', piso: 'jardin', ancho: CUADRO_M.ancho, fondo: CUADRO_M.fondo })
+  test('es solo suelo: el cuadro de tierra que hace de caminos y encima los canteros de césped de cada plano, que se caminan', () => {
+    expect(parqueCarabobo.partes.map((p) => [p.tipo, p.nace ?? 3, p.muere ?? 0, p.alto])).toEqual([
+      ['suelo', 3, 0, 0.15], ['suelo', 3, 4, 0.3], ['suelo', 4, 5, 0.3], ['suelo', 5, 0, 0.3],
+    ])
+    expect(parqueCarabobo.partes.map((p) => p.mat ?? null)).toEqual([null, 3, 3, 3]) // MAT.JARDIN
     expect(parqueCarabobo.terraza).toBeUndefined() // no toma una de las cinco terrazas del relieve (src/relieve.js)
     expect(parqueCarabobo.transitable).toBe(true)
     expect(chocaEn(aPixeles(0, 0), 5)).toBe(false)
     expect(parqueCarabobo.sinArboles).toBeUndefined() // es un parque: los árboles del plano se quedan
-    const cima = Math.max(...verticesEn('parque-carabobo', 3))
-    expect(cima).toBeLessThan(1) // una losa a ras, no un edificio
-  })
-})
-
-describe('el cuadro es el de los planos', () => {
-  test('las esquinas de los canteros de 1936 caen a menos de 1,5 m de las del modelo, con la vuelta de 4 m por fuera', () => {
-    expect(CUADRO_M).toEqual({ ancho: CANTEROS_M.ancho + 2 * BORDE_M, fondo: CANTEROS_M.fondo + 2 * BORDE_M })
-    const [la, lb] = [CANTEROS_M.ancho / 2, CANTEROS_M.fondo / 2]
-    const modelo = [aPixeles(-la, -lb), aPixeles(la, -lb), aPixeles(la, lb), aPixeles(-la, lb)]
-    CANTEROS_1936_PX.forEach((leida, i) => expect(metros(modelo[i], leida), `esquina ${i}`).toBeLessThan(1.5))
-  })
-
-  // consistencia con la lectura propia de los planos (docs/parques-georreferencia.json), no con una mensura externa
-  test('consistencia con la lectura propia de los planos: el centro de 1889 y el cuadro de 1911 caen sobre el de 1936 dentro del error de sus calces', () => {
-    expect(metros(CENTRO_1889_PX, [MARCO_CARABOBO.x, MARCO_CARABOBO.y])).toBeLessThan(7.6)
-    for (const punto of Object.values(CUADRO_1911_PX)) {
-      const esquinas = CANTEROS_1936_PX.map((e) => metros(e, punto))
-      expect(Math.min(...esquinas)).toBeLessThan(8)
+    for (const epoca of [3, 4, 5, 6]) {
+      const ys = verticesEn('parque-carabobo', epoca)
+      expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(6) // una losa a ras que baja con el terreno, no un edificio
     }
-    expect(metros(MARCA_VIEJA_PX, [MARCO_CARABOBO.x, MARCO_CARABOBO.y])).toBeLessThan(12)
   })
 
-  test('reserva el cuadro y nada más allá de la vuelta: las casas del borde de la manzana del modelo quedan fuera', () => {
-    expect(reservadoEn(aPixeles(0, 0), 3)).toBe(true)
-    for (const leida of CANTEROS_1936_PX) expect(reservadoEn(leida, 5)).toBe(true)
-    for (const afuera of [aPixeles(CUADRO_M.ancho / 2 + 3, 0), aPixeles(-CUADRO_M.ancho / 2 - 3, 0), aPixeles(0, CUADRO_M.fondo / 2 + 3), aPixeles(0, -CUADRO_M.fondo / 2 - 3)]) {
-      expect(reservadoEn(afuera, 5)).toBe(false)
+  test('la tierra cubre el cuadro entero y cada plano pone sus canteros dentro, con las áreas del dossier', () => {
+    const area = ([[a0, b0], [a1, b1], [a2, b2]]) => Math.abs((a1 - a0) * (b2 - b0) - (a2 - a0) * (b1 - b0)) / 2
+    const m2 = (parte) => parte.triangulos.reduce((s, t) => s + area(t), 0)
+    const cuadroM2 = CUADRO_M.ancho * CUADRO_M.fondo
+    const [tierra, ...etapas] = parqueCarabobo.partes
+    expect(m2(tierra)).toBeCloseTo(cuadroM2, 0)
+    for (const [i, anio] of [1889, 1911, 1936].entries()) {
+      const leidas = GEO.generado[`carabobo_${anio}`].areasM2
+      expect(Math.abs(m2(etapas[i]) - leidas.canteros), `${anio}`).toBeLessThan(leidas.canteros * 0.01)
+      expect(Math.abs(leidas.canteros + leidas.caminos - cuadroM2), `${anio}`).toBeLessThan(cuadroM2 * 0.01)
+      for (const t of etapas[i].triangulos) for (const [a, b] of t) {
+        expect(Math.abs(a)).toBeLessThan(CUADRO_M.ancho / 2 + 0.5)
+        expect(Math.abs(b)).toBeLessThan(CUADRO_M.fondo / 2 + 0.5)
+      }
     }
-    for (const borde of BORDE_MANZANA_PX) expect(reservadoEn(borde, 5)).toBe(false)
   })
 
-  test('declara que el piso es el genérico de las plazas y lo que no se dibuja', () => {
+  test('declara de dónde sale cada trazado y lo que no se dibuja', () => {
     expect(parqueCarabobo.fuente).toMatch(/iamvenezuela\.org/)
+    expect(parqueCarabobo.fuente).toMatch(/umedia\.lib\.umn\.edu/) // la leyenda de 1919, con los bustos
     const pendientes = parqueCarabobo.verificar.join(' ')
-    expect(pendientes).toMatch(/dibujo genérico de las plazas/)
+    expect(pendientes).toMatch(/verde de su plano/)
     expect(pendientes).toMatch(/fuente de Francisco Narváez \(1934\) no se dibuja/)
     expect(pendientes).toMatch(/cuatro recuadros rojos/)
+    expect(pendientes).toMatch(/Bustos Cedeño, Plaza, Ferriar y Negro 1/)
     expect(pendientes).toMatch(/reforma de 1924 no deja rastro/)
   })
 })
@@ -124,11 +119,11 @@ describe('marcas y fichas de los dos parques', () => {
     // escrito para que un cambio de la regla (o del nombre) lo haga saltar, no porque sea lo deseable.
     const esPlaza = (e) => plazasDeEpoca(MARCAS, HITOS, e).some((p) => p.id === 'parque-carabobo')
     expect([3, 4, 5].map(esPlaza)).toEqual([true, true, false])
-    expect(carabobo.dudas).toMatch(/dibujo genérico de las plazas/)
+    expect(carabobo.dudas).toMatch(/trazado de cada plano/)
   })
 
-  test('Los Caobos sigue siendo una marca con posición propia, desde 1936, con fuente y dudas', () => {
-    expect(caobos.hito).toBeNull()
+  test('Los Caobos es una marca con su hito de caminos, en el mismo lugar, desde 1936, con fuente y dudas', () => {
+    expect(caobos.hito).toBe('los-caobos')
     expect([caobos.px, caobos.py, caobos.nace]).toEqual([13400, 8450, 5])
     expect(caobos.fuente).toMatch(/fundaayc\.com\/2013\/09\/17/)
     expect(caobos.dudas).toMatch(/Parque Sucre/)
@@ -142,16 +137,16 @@ describe('marcas y fichas de los dos parques', () => {
     expect(texto(carabobo, fc, 3)).toMatch(/ocho caminos radiales/)
     expect(texto(carabobo, fc, 4)).toMatch(/cuatro recuadros rojos/)
     expect(texto(carabobo, fc, 5)).toMatch(/Narváez/)
-    expect(texto(carabobo, fc, 5)).toMatch(/ya estaban en el plano de 1911/)
-    expect(texto(carabobo, fc, 5)).toMatch(/el plano no permite atribuirle/)
+    expect(texto(carabobo, fc, 4)).toMatch(/Bustos Cedeño, Plaza, Ferriar y Negro 1/)
+    expect(texto(carabobo, fc, 5)).toMatch(/doce canteros/)
     expect(texto(carabobo, fc, 5)).toMatch(/no se dibujan/)
-    expect(fc.dudas).toMatch(/no un calco de cada plano/)
+    expect(fc.dudas).toMatch(/no una mensura/)
 
     const fl = FICHAS['los-caobos']
     expect(fl.textos.map(([desde]) => desde)).toEqual([5, 6])
     expect(texto(caobos, fl, 5)).toMatch(/1925/)
     expect(texto(caobos, fl, 5)).toMatch(/Parque Sucre/)
-    expect(texto(caobos, fl, 5)).toMatch(/no levanta nada propio del parque/)
+    expect(texto(caobos, fl, 5)).toMatch(/Lo que ves son esos caminos/)
     expect(texto(caobos, fl, 6)).toMatch(/1937/)
     expect(fl.dudas).toMatch(/no se reconcilian/)
   })
