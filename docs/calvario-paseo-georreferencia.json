@@ -57,7 +57,7 @@
   "supuesto": "Los cuatro puntos no se movieron entre 1889 y 1936. La escalinata y el estanque pudieron rehacerse; por eso, dejando uno fuera, el error llega a 10,5 m (escalinata) y 15,1 m (estanque)."
  },
  "calceLocal1911": {
-  "porque": "El calce del plano de 1911 (RMS 6,89 m dejando uno fuera, en toda la ciudad) también deja corrido el cerro: sin corregir, la capilla cae 24,8 m, el pie del Viaducto Unión 18,2 m, la escalinata 13,0 m y la punta del estanque 3,9 m de donde los pone el plano de 1936. Los corrimientos no son de un mismo giro y escala: una semejanza deja los cuatro puntos a 9,1–13,7 m. Se usa una afín (seis parámetros), que los deja a 0,4–6,8 m; con cuatro puntos, dejar uno fuera deja tres para seis parámetros y la afín pasa exacta por ellos: no hay control independiente, y eso queda en verificar.",
+  "porque": "El calce del plano de 1911 (RMS 6,89 m dejando uno fuera, en toda la ciudad) también deja corrido el cerro: sin corregir, la capilla cae 24,8 m, el pie del Viaducto Unión 18,2 m, la escalinata 13,0 m y la punta del estanque 3,9 m de donde los pone el plano de 1936. Los corrimientos no son de un mismo giro y escala: una semejanza deja los cuatro puntos a 9,1–13,7 m. Se usa una afín (seis parámetros), que los deja a 0,4–6,8 m. Dejando uno fuera (la afín de los otros tres, medida en el que falta: generado.1911.calceLocal.dejandoUnoFueraM), yerra 11,6 m en la capilla y 14,0 m en el viaducto, pero 179 m en la escalinata y 108 m en el estanque: con cuatro puntos, la afín es inestable lejos de los otros tres, y no hay otro control medido. Eso queda en verificar.",
   "controles": {
    "capilla": {
     "1911": [
@@ -176,6 +176,12 @@
      "viaducto": 5.63,
      "escalinata": 0.44,
      "estanque": 0.73
+    },
+    "dejandoUnoFueraM": {
+     "capilla": 11.56,
+     "viaducto": 13.95,
+     "escalinata": 179.14,
+     "estanque": 108.03
     },
     "sinCorregirM": {
      "capilla": 24.79,

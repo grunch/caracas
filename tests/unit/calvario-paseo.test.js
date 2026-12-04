@@ -135,7 +135,10 @@ describe('dónde cae', () => {
   })
 
   test('el calce local de 1911 (afín) deja cada control a menos de 7 m; la semejanza los dejaba a más de 9', () => {
-    const { residuosM, sinCorregirM, semejanzaResiduosM } = GEO.generado['1911'].calceLocal
+    const { residuosM, sinCorregirM, semejanzaResiduosM, dejandoUnoFueraM } = GEO.generado['1911'].calceLocal
+    // dejando uno fuera, la afín es inestable en los extremos: el texto del hito da esas cifras
+    expect(Object.keys(dejandoUnoFueraM)).toEqual(Object.keys(residuosM))
+    expect(paseoCalvario.verificar.join(' ')).toMatch(new RegExp(`${Math.round(dejandoUnoFueraM.escalinata)} m en la escalinata`))
     expect(Object.keys(residuosM)).toEqual(Object.keys(GEO.calceLocal1911.controles))
     for (const r of Object.values(residuosM)) expect(r).toBeLessThan(7)
     expect(Math.min(...Object.values(semejanzaResiduosM))).toBeGreaterThan(9)

@@ -49,6 +49,12 @@ def test_el_calce_local_de_1911_es_una_afin_porque_la_semejanza_deja_los_puntos_
     assert min(cifras['semejanzaResiduosM'].values()) > 9
     # sin corregir, la capilla se corría casi 25 m
     assert cifras['sinCorregirM']['capilla'] > 24
+    # dejando uno fuera, la afín de los otros tres se mide en el que falta: estable cerca (capilla, viaducto) y no en
+    # los extremos (escalinata, estanque); el dossier y los textos lo dicen
+    loo = cifras['dejandoUnoFueraM']
+    assert set(loo) == set(CONTROLES_1911)
+    assert loo['capilla'] < 15 and loo['viaducto'] < 15
+    assert loo['escalinata'] > 100 and loo['estanque'] > 100
 
 
 def test_anillos_sin_simplificar_lleva_a_la_rejilla_sin_vertices_repetidos_ni_pellizcos():

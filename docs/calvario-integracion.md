@@ -23,7 +23,8 @@ volumen en una fuente**:
   a 4 m; dejando uno fuera, de 5 a 15 m).
 - **1911**, el plano de Razetti: los caminos y la explanada (el papel sin el rayado del cerro) y el abanico del este.
   También corrido (la capilla, 25 m): una afín ajustada a los mismos cuatro puntos los deja a 0,4–6,8 m (la
-  semejanza, a 9–14 m), sin control independiente.
+  semejanza, a 9–14 m). Dejando uno fuera, la afín de los otros tres yerra 11,6 y 14,0 m en la capilla y el viaducto,
+  pero 179 y 108 m en la escalinata y el estanque: es inestable lejos de sus puntos.
 - **1936**, el DCN: solo los jardines (su verde) y las escalinatas (el abanico rotulado «Escalinatas» y dos rayados
   chicos). Los caminos no: el plano los traza con líneas grises sin relleno, iguales a los bordes de los taludes.
 - **1946**, el DCN: los caminos blancos sobre el amarillo del parque y el abanico del este.

@@ -165,16 +165,19 @@ def aplicar_afin(p, x, y):
 
 
 def calce_local_afin(controles):
-    """La afín, sus residuos (m), cuánto se corría cada punto sin ella y los residuos que deja la semejanza."""
+    """La afín, sus residuos (m), los de dejar uno fuera (la afín de los otros tres, en el que falta), cuánto se corría
+    cada punto sin ella y los residuos que deja la semejanza."""
     pares = list(controles.values())
     p = ajustar_afin(pares)
     q = ajustar_semejanza(pares)
     dist = lambda u, v: float(np.hypot(u[0] - v[0], u[1] - v[1])) * METRO
     residuos = {n: round(dist(aplicar_afin(p, *de), a), 2) for n, (de, a) in controles.items()}
     semejanza = {n: round(dist(aplicar(q, *de), a), 2) for n, (de, a) in controles.items()}
+    fuera = lambda n: ajustar_afin([par for m, par in controles.items() if m != n])
+    loo = {n: round(dist(aplicar_afin(fuera(n), *de), a), 2) for n, (de, a) in controles.items()}
     sin = {n: round(dist(de, a), 2) for n, (de, a) in controles.items()}
-    return p, {'parametros': [round(v, 6) for v in p], 'residuosM': residuos, 'sinCorregirM': sin,
-               'semejanzaResiduosM': semejanza}
+    return p, {'parametros': [round(v, 6) for v in p], 'residuosM': residuos, 'dejandoUnoFueraM': loo,
+               'sinCorregirM': sin, 'semejanzaResiduosM': semejanza}
 
 
 def calce_local(controles):
