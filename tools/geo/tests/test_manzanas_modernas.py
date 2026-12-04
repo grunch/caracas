@@ -107,3 +107,38 @@ def test_las_zonas_sin_manzana_de_1936_cubren_los_casos_medidos():
         assert zonas[zid].covers(Point(x,y)),zid
     # y no se comen la Plaza Bolívar ni el centro
     assert not any(z.intersects(box(8800,6700,9200,7000)) for z in zonas.values())
+
+
+def test_quitar_la_tinta_de_una_zona_no_renumera_las_demas_manzanas():
+    # El id de cada manzana (M5-0007…) siembra sus casas: si quitar una referencia corriera la numeración, todas las
+    # manzanas que siguen cambiarían de casas sin motivo. Las que no tocan la zona conservan su id y su forma.
+    caras=[box(i*60,0,i*60+50,50) for i in range(4)]
+    hs=[(box(5,5,45,45),9),(box(65,5,105,45),1),(box(125,5,165,45),1),(box(185,5,225,45),1)]
+    ds=datos_con_estilos(hs)
+    antes=referencias(ds,5,caras,1)
+    despues=referencias(ds,5,caras,1,sin_manzana=[box(0,0,50,50)])
+    assert [r['id'] for r in antes]==['M5-0000','M5-0001','M5-0002','M5-0003']
+    assert [r['id'] for r in despues]==['M5-0001','M5-0002','M5-0003']
+    assert [r['poligono'] for r in despues]==[r['poligono'] for r in antes[1:]]
+
+
+def test_la_manzana_que_pierde_tinta_conserva_el_id_de_la_que_era():
+    caras=[box(0,0,100,50),box(110,0,160,50)]
+    hs=[(box(5,5,40,45),1),(box(60,5,95,45),9),(box(115,5,155,45),1)]
+    ds=datos_con_estilos(hs)
+    antes=referencias(ds,5,caras,1)
+    despues=referencias(ds,5,caras,1,sin_manzana=[box(55,0,100,50)])
+    assert [r['id'] for r in despues]==[r['id'] for r in antes]
+    assert Polygon(despues[0]['poligono']).bounds[2]<=41
+
+
+def test_la_junta_que_parte_la_tinta_deja_dos_piezas_con_el_id_de_la_vieja():
+    # Fuera de la red se juntan huellas contiguas: si la del medio es tinta de la zona, la junta se parte en dos y las
+    # dos piezas llevan el id de la que eran (la segunda con una letra); la manzana suelta de más allá no se toca.
+    hs=[(box(0,0,10,10),1),(box(10,0,20,10),9),(box(20,0,30,10),1),(box(100,0,110,10),1)]
+    ds=datos_con_estilos(hs)
+    antes=referencias(ds,5,[],1)
+    despues=referencias(ds,5,[],1,sin_manzana=[box(9,-5,21,15)])
+    assert [r['id'] for r in antes]==['M5-0000','M5-0001']
+    assert [r['id'] for r in despues]==['M5-0000','M5-0000b','M5-0001']
+    assert despues[2]['poligono']==antes[1]['poligono']

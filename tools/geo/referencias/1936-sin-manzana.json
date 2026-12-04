@@ -1,0 +1,176 @@
+{
+ "nota": "Zonas del plano de 1936 (píxeles del mosaico) donde la tinta que la segmentación leyó como «edificio público» (estilo 9) no es un edificio: el haz de vías de los patios y letras de rótulos. tools/geo/manzanas_modernas.py no la toma como referencia de manzana en 1911, 1936 y 1946 si cae al menos la mitad dentro de una zona. Solo el estilo 9: las casas comunes y los galpones de la misma zona siguen contando. Cada zona se revisó a ojo sobre el plano; un filtro general por rótulos (rotulos.png) retiraba también edificios públicos reales (docs/manzanas-rotulos.md).",
+ "zonas": [
+  {
+   "id": "cano-amarillo",
+   "motivo": "haz de vías del patio de Caño Amarillo (F. C. de La Guaira) y la vía que sale al sur, que la segmentación de 1936 leyó como «edificio público»",
+   "evidencia": "plano DCN 1936 (fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1); 10 huellas de estilo 9 sobre las vías (1.489 y 1.347 m² las dos mayores) estiraban M5-2553-A2 (5.216 m²) sobre el patio y armaban M5-3103-A0, M5-2946-A0 y la tira sur de M5-2553-A0 (#273, #531, #534)",
+   "poligono": [
+    [
+     7060,
+     5925
+    ],
+    [
+     7110,
+     5925
+    ],
+    [
+     7070,
+     6100
+    ],
+    [
+     7058,
+     6260
+    ],
+    [
+     7062,
+     6310
+    ],
+    [
+     7035,
+     6560
+    ],
+    [
+     6925,
+     6560
+    ],
+    [
+     6890,
+     6725
+    ],
+    [
+     6845,
+     6725
+    ],
+    [
+     6895,
+     6540
+    ],
+    [
+     6900,
+     6300
+    ],
+    [
+     6955,
+     6235
+    ],
+    [
+     7015,
+     6090
+    ]
+   ]
+  },
+  {
+   "id": "palo-grande",
+   "motivo": "haz de vías del patio de Palo Grande (Gran Ferrocarril de Venezuela) leído como «edificio público»",
+   "evidencia": "plano DCN 1936; 4 huellas de estilo 9 sobre las vías (706, 596, 164 y 36 m²) armaban M5-5339-A0, M5-5369-A0, M5-5421-A0 y M5-5361-A0 (#273, #531, #534)",
+   "poligono": [
+    [
+     4280,
+     8770
+    ],
+    [
+     4560,
+     8745
+    ],
+    [
+     4745,
+     8765
+    ],
+    [
+     4745,
+     8800
+    ],
+    [
+     4560,
+     8835
+    ],
+    [
+     4360,
+     8850
+    ],
+    [
+     4300,
+     8890
+    ],
+    [
+     4275,
+     8880
+    ]
+   ]
+  },
+  {
+   "id": "central",
+   "motivo": "haz de vías del patio del Ferrocarril Central leído como «edificio público»",
+   "evidencia": "plano DCN 1936; 8 huellas de estilo 9 sobre las vías (798 y 427 m² las mayores) armaban M5-4372-A0, estiraban M5-4379-A0 sobre las vías y hacían cruzarlas a M5-4311-A0, M5-4311-A1 y M5-4305-A0 (#273, #531, #534)",
+   "poligono": [
+    [
+     13200,
+     7615
+    ],
+    [
+     13440,
+     7615
+    ],
+    [
+     13725,
+     7745
+    ],
+    [
+     13725,
+     7800
+    ],
+    [
+     13200,
+     7700
+    ]
+   ]
+  },
+  {
+   "id": "central-norte",
+   "motivo": "vía de la curva norte del patio del Ferrocarril Central, en trocitos de «edificio público» junto a la hilera de casas",
+   "evidencia": "plano DCN 1936; 4 huellas de estilo 9 de 8 a 36 m² sobre la vía armaban M5-4224-A0 y M5-4170-A0 y estiraban M5-4195-A0 (#273, #531, #534)",
+   "poligono": [
+    [
+     13290,
+     7495
+    ],
+    [
+     13420,
+     7495
+    ],
+    [
+     13420,
+     7570
+    ],
+    [
+     13290,
+     7570
+    ]
+   ]
+  },
+  {
+   "id": "caobos-a",
+   "motivo": "la «a» del rótulo «Parque Los Caobos», leída como «edificio público»",
+   "evidencia": "plano DCN 1936, rótulo de (12900, 8380) a (13700, 8380) (docs/parques-georreferencia.json); una referencia de estilo 9 de 138 m² armaba M5-5064-A0, con una casa en medio del camino (#265, #528)",
+   "poligono": [
+    [
+     13650,
+     8420
+    ],
+    [
+     13695,
+     8420
+    ],
+    [
+     13695,
+     8466
+    ],
+    [
+     13650,
+     8466
+    ]
+   ]
+  }
+ ]
+}

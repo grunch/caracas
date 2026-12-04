@@ -1,0 +1,761 @@
+{
+ "issue": 534,
+ "que": "Manzanas y casas de las épocas modernas antes (main b0d57729) y después (fix/manzanas-rotulos), regenerando retiro-1911, retiro-1936 y retiro-1946 sobre los mismos derivados (retiro1889 y 1936 de /disco/dev/caracas-datos, sin escribir en ellos). Las manzanas se comparan por geometría (anillo normalizado) y las casas por sus vértices.",
+ "epocasSinCambio": {
+  "1772": "no usa tools/geo/manzanas_modernas.py",
+  "1843": "ídem",
+  "1889": "ídem",
+  "1911": "ciudad.json idéntico byte a byte: ninguna referencia de estilo 9 viva en 1911 cae en una zona"
+ },
+ "porEpoca": {
+  "1911": {
+   "manzanas": [
+    883,
+    883
+   ],
+   "casasEnPie": [
+    5845,
+    5845
+   ],
+   "casasQueSalen": 0,
+   "casasQueEntran": 0,
+   "casasQueCambianFueraDeLasZonas": 0,
+   "manzanasQueSalen": [],
+   "manzanasQueEntran": []
+  },
+  "1936": {
+   "manzanas": [
+    7275,
+    7266
+   ],
+   "casasEnPie": [
+    15368,
+    15350
+   ],
+   "casasQueSalen": 49,
+   "casasQueEntran": 31,
+   "casasQueCambianFueraDeLasZonas": 0,
+   "manzanasQueSalen": [
+    {
+     "id": "M5-2553-A0",
+     "m2": 1354,
+     "casas": 5,
+     "caja": [
+      6862,
+      6519,
+      6995,
+      6718
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553-A2",
+     "m2": 5216,
+     "casas": 8,
+     "caja": [
+      6985,
+      5952,
+      7146,
+      6520
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553-A3",
+     "m2": 931,
+     "casas": 5,
+     "caja": [
+      6958,
+      6259,
+      7007,
+      6357
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2555-A0",
+     "m2": 476,
+     "casas": 3,
+     "caja": [
+      7021,
+      5957,
+      7060,
+      6030
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2946-A0",
+     "m2": 144,
+     "casas": 2,
+     "caja": [
+      6954,
+      6217,
+      6978,
+      6255
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-3103-A0",
+     "m2": 204,
+     "casas": 2,
+     "caja": [
+      6915,
+      6342,
+      6955,
+      6432
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4170-A0",
+     "m2": 22,
+     "casas": 1,
+     "caja": [
+      13303,
+      7503,
+      13317,
+      7513
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4195-A0",
+     "m2": 660,
+     "casas": 2,
+     "caja": [
+      13287,
+      7522,
+      13421,
+      7560
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4224-A0",
+     "m2": 18,
+     "casas": 1,
+     "caja": [
+      13335,
+      7552,
+      13353,
+      7565
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4305-A0",
+     "m2": 451,
+     "casas": 2,
+     "caja": [
+      13320,
+      7630,
+      13381,
+      7668
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4311-A0",
+     "m2": 351,
+     "casas": 2,
+     "caja": [
+      13207,
+      7631,
+      13335,
+      7676
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4311-A1",
+     "m2": 358,
+     "casas": 2,
+     "caja": [
+      13338,
+      7676,
+      13404,
+      7719
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4372-A0",
+     "m2": 43,
+     "casas": 1,
+     "caja": [
+      13581,
+      7685,
+      13618,
+      7704
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4379-A0",
+     "m2": 2246,
+     "casas": 4,
+     "caja": [
+      13412,
+      7697,
+      13674,
+      7782
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5064-A0",
+     "m2": 138,
+     "casas": 1,
+     "caja": [
+      13662,
+      8428,
+      13682,
+      8455
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5339-A0",
+     "m2": 706,
+     "casas": 3,
+     "caja": [
+      4342,
+      8760,
+      4546,
+      8847
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5361-A0",
+     "m2": 36,
+     "casas": 1,
+     "caja": [
+      4702,
+      8781,
+      4726,
+      8794
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5369-A0",
+     "m2": 580,
+     "casas": 2,
+     "caja": [
+      4444,
+      8787,
+      4670,
+      8829
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5421-A0",
+     "m2": 164,
+     "casas": 1,
+     "caja": [
+      4301,
+      8841,
+      4345,
+      8875
+     ],
+     "estado": "integrada"
+    }
+   ],
+   "manzanasQueEntran": [
+    {
+     "id": "M5-2553-A0",
+     "m2": 3211,
+     "casas": 6,
+     "caja": [
+      7027,
+      6110,
+      7144,
+      6392
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553b-A0",
+     "m2": 903,
+     "casas": 5,
+     "caja": [
+      6958,
+      6259,
+      7004,
+      6357
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553d-A0",
+     "m2": 601,
+     "casas": 4,
+     "caja": [
+      6916,
+      6522,
+      6993,
+      6561
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553e-A0",
+     "m2": 187,
+     "casas": 2,
+     "caja": [
+      6901,
+      6620,
+      6927,
+      6651
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2555-A0",
+     "m2": 465,
+     "casas": 3,
+     "caja": [
+      7021,
+      5957,
+      7060,
+      6030
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2946-A0",
+     "m2": 115,
+     "casas": 1,
+     "caja": [
+      6954,
+      6217,
+      6978,
+      6242
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4195-A0",
+     "m2": 617,
+     "casas": 2,
+     "caja": [
+      13287,
+      7522,
+      13421,
+      7560
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4305-A0",
+     "m2": 427,
+     "casas": 2,
+     "caja": [
+      13320,
+      7630,
+      13381,
+      7667
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4311-A0",
+     "m2": 309,
+     "casas": 1,
+     "caja": [
+      13346,
+      7685,
+      13402,
+      7717
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4379-A0",
+     "m2": 1468,
+     "casas": 4,
+     "caja": [
+      13412,
+      7706,
+      13627,
+      7782
+     ],
+     "estado": "integrada"
+    }
+   ]
+  },
+  "1946": {
+   "manzanas": [
+    10714,
+    10705
+   ],
+   "casasEnPie": [
+    19113,
+    19095
+   ],
+   "casasQueSalen": 49,
+   "casasQueEntran": 31,
+   "casasQueCambianFueraDeLasZonas": 0,
+   "manzanasQueSalen": [
+    {
+     "id": "M5-2553-A0",
+     "m2": 1354,
+     "casas": 5,
+     "caja": [
+      6862,
+      6519,
+      6995,
+      6718
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553-A2",
+     "m2": 5216,
+     "casas": 8,
+     "caja": [
+      6985,
+      5952,
+      7146,
+      6520
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553-A3",
+     "m2": 931,
+     "casas": 5,
+     "caja": [
+      6958,
+      6259,
+      7007,
+      6357
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2555-A0",
+     "m2": 476,
+     "casas": 3,
+     "caja": [
+      7021,
+      5957,
+      7060,
+      6030
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2946-A0",
+     "m2": 144,
+     "casas": 2,
+     "caja": [
+      6954,
+      6217,
+      6978,
+      6255
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-3103-A0",
+     "m2": 204,
+     "casas": 2,
+     "caja": [
+      6915,
+      6342,
+      6955,
+      6432
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4170-A0",
+     "m2": 22,
+     "casas": 1,
+     "caja": [
+      13303,
+      7503,
+      13317,
+      7513
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4195-A0",
+     "m2": 660,
+     "casas": 2,
+     "caja": [
+      13287,
+      7522,
+      13421,
+      7560
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4224-A0",
+     "m2": 18,
+     "casas": 1,
+     "caja": [
+      13335,
+      7552,
+      13353,
+      7565
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4305-A0",
+     "m2": 451,
+     "casas": 2,
+     "caja": [
+      13320,
+      7630,
+      13381,
+      7668
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4311-A0",
+     "m2": 351,
+     "casas": 2,
+     "caja": [
+      13207,
+      7631,
+      13335,
+      7676
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4311-A1",
+     "m2": 358,
+     "casas": 2,
+     "caja": [
+      13338,
+      7676,
+      13404,
+      7719
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4372-A0",
+     "m2": 43,
+     "casas": 1,
+     "caja": [
+      13581,
+      7685,
+      13618,
+      7704
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4379-A0",
+     "m2": 2246,
+     "casas": 4,
+     "caja": [
+      13412,
+      7697,
+      13674,
+      7782
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5064-A0",
+     "m2": 138,
+     "casas": 1,
+     "caja": [
+      13662,
+      8428,
+      13682,
+      8455
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5339-A0",
+     "m2": 706,
+     "casas": 3,
+     "caja": [
+      4342,
+      8760,
+      4546,
+      8847
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5361-A0",
+     "m2": 36,
+     "casas": 1,
+     "caja": [
+      4702,
+      8781,
+      4726,
+      8794
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5369-A0",
+     "m2": 580,
+     "casas": 2,
+     "caja": [
+      4444,
+      8787,
+      4670,
+      8829
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-5421-A0",
+     "m2": 164,
+     "casas": 1,
+     "caja": [
+      4301,
+      8841,
+      4345,
+      8875
+     ],
+     "estado": "integrada"
+    }
+   ],
+   "manzanasQueEntran": [
+    {
+     "id": "M5-2553-A0",
+     "m2": 3211,
+     "casas": 6,
+     "caja": [
+      7027,
+      6110,
+      7144,
+      6392
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553b-A0",
+     "m2": 903,
+     "casas": 5,
+     "caja": [
+      6958,
+      6259,
+      7004,
+      6357
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553d-A0",
+     "m2": 601,
+     "casas": 4,
+     "caja": [
+      6916,
+      6522,
+      6993,
+      6561
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2553e-A0",
+     "m2": 187,
+     "casas": 2,
+     "caja": [
+      6901,
+      6620,
+      6927,
+      6651
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2555-A0",
+     "m2": 465,
+     "casas": 3,
+     "caja": [
+      7021,
+      5957,
+      7060,
+      6030
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-2946-A0",
+     "m2": 115,
+     "casas": 1,
+     "caja": [
+      6954,
+      6217,
+      6978,
+      6242
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4195-A0",
+     "m2": 617,
+     "casas": 2,
+     "caja": [
+      13287,
+      7522,
+      13421,
+      7560
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4305-A0",
+     "m2": 427,
+     "casas": 2,
+     "caja": [
+      13320,
+      7630,
+      13381,
+      7667
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4311-A0",
+     "m2": 309,
+     "casas": 1,
+     "caja": [
+      13346,
+      7685,
+      13402,
+      7717
+     ],
+     "estado": "integrada"
+    },
+    {
+     "id": "M5-4379-A0",
+     "m2": 1468,
+     "casas": 4,
+     "caja": [
+      13412,
+      7706,
+      13627,
+      7782
+     ],
+     "estado": "integrada"
+    }
+   ]
+  }
+ },
+ "techosBajoHitos": {
+  "antes": 0,
+  "despues": 0
+ }
+}
