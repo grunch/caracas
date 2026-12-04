@@ -29,7 +29,7 @@
         "1936": "Una calle de unos 10 a 15 m entre el «Palacio Federal» y la «Universidad Central», con la cota 912,651 al oeste. Sin plaza ni rótulo.",
         "1946": "La misma calle. No se dibuja."
       },
-      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: en 1889 y 1911 el cuadro queda el 76,1 % dentro de U1772-0202 (16.985 m²), que cubre el 10,1 %: chico, la manzana se conserva y la reserva quita lo que caiga en el cuadro. No vive en 1936 ni en 1946."
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: en 1889 y 1911 el cuadro queda el 76,1 % dentro de U1772-0202 (16.985 m²), que cubre el 10,1 %: chico, la manzana se conserva; como tiene más de la mitad del cuadro, al regenerar el paso del solar (tools/geo/solar_hitos.py) la hace su dueña y la reserva quita lo que caiga en el cuadro. Con los datos sin regenerar ya no hay casas en el cuadro (las capturas de main muestran ahí suelo verde). No vive en 1936 ni en 1946."
     },
     "plaza-macuro": {
       "issue": 394,
@@ -57,7 +57,7 @@
         "1936": "La isla de `contorno`, rotulada «Plaza España».",
         "1946": "La misma isla verde con su contorno a trazos, de x 10030 a 10150; la esquina se rotula «Plaza España»."
       },
-      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: de 1911 a 1946 el cuadro queda a caballo, el 45,5 % dentro de V1772-37548-0-0 (12.602 m²), que cubre el 1,9 %: la manzana se conserva y la reserva quita lo que caiga en el cuadro."
+      "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: de 1911 a 1946 el cuadro queda a caballo, el 45,5 % dentro de V1772-37548-0-0 (12.602 m²), que cubre el 1,9 %: la manzana se conserva. Como ninguna manzana tiene la mitad del cuadro, al regenerar los datos el paso del solar (tools/geo/solar_hitos.py) le quita a V1772-37548-0-0 la franja pisada, con sus casas; con los datos sin regenerar, la fila norte de casas de esa manzana asoma sobre la mitad sur del cuadro. El borde norte de esa manzana en el mapa pasa unos 8 m al norte del que dibuja el plano de 1936."
     }
   }
 }
