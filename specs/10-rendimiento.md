@@ -111,8 +111,8 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 359,4 kB con gzip, tope 362), los workers (222,5 kB,
-tope 224), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,2 kB, tope 20). Son el tamaño de hoy
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 344,0 kB con gzip, tope 346), los workers (281,2 kB,
+tope 283), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,2 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 
@@ -143,6 +143,18 @@ común del gzip, el 0,09 % de la primera visita) y cuentan en `bytesAlAbrir` si 
 (4 s de quietud después del último hito): las partes arrancan a más tardar 3 s después de enganchar las fichas,
 que es mucho antes, pero una parte que siga bajando en ese momento cuenta solo lo que ya llegó, y una que no haya
 arrancado no cuenta. La medición del 03-12 dio 45 pedidos contra 33 de `main`.
+
+**Los hitos livianos** (04-12-2026, [#422](https://github.com/grunch/caracas/issues/422), Fase A4). La geometría
+de los hitos la arma un worker, pero el hilo de la página importaba `src/hitos/datos/index.js` entero para leer
+unos pocos campos, y con él las `partes` de los 120 hitos: 131 kB con gzip, el 30 % del JS de entrada. Ahora
+la página lee `HITOS_LIVIANOS` (`src/hitos/livianos.js`): de cada hito solo los campos de `CAMPOS_LIVIANOS`
+(`src/hitos/livianos-lib.js`: las huellas que suprimen techos y árboles, las terrazas, los suelos propios del
+shader, la posición, el nombre y la vida que usan las marcas y el buscador). En desarrollo y en los tests se
+calculan de los datos; en el build, el plugin `tools/rendimiento/hitos-livianos-vite.mjs` pone en su lugar el
+mismo resultado ya calculado en JSON, y `src/hitos/datos/` queda fuera de la entrada. Un campo nuevo que lea la
+página va en `CAMPOS_LIVIANOS`; `tests/unit/hitos-livianos.test.js` comprueba que los livianos dan lo mismo que
+los hitos completos a cada consumidor. Medido: entrada 431,9 → 344,0 kB con gzip, primera visita −90 kB.
+Quedan en la entrada nueve módulos de hitos (11 kB) que las fichas importan por sus fuentes.
 
 ## 4. Cómo está hecho
 
