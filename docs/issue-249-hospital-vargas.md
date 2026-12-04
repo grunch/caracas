@@ -86,8 +86,10 @@ Miraflores tomó la mención del Vargas que está en medio del párrafo (el audi
   (Arteta, p. 289 del PDF). Soto (p. 40) dice que primero funcionó en una casa de tres pisos en la esquina de Santa
   Teresa y que luego «se construyen pabellones especiales para aquella época, en un anexo del hospital Vargas, con 4
   salas con capacidad para 25 camas cada una», sin fecha ni sitio.
-- 1939: la maternidad sale a la Concepción Palacios y la sala 18 pasa a terapéutica quirúrgica, y se crea un
-  auditorio (Soto, p. 43), inaugurado en diciembre según Arteta (nota 791).
+- 1938: la Maternidad Concepción Palacios se inaugura el 17 de diciembre y la maternidad del Vargas pasa a ella
+  (Soto, p. 43).
+- 1939: la sala 18, que había sido de maternidad, pasa a terapéutica quirúrgica, y se crea un auditorio (Soto,
+  p. 43), inaugurado en diciembre según Arteta (nota 791).
 - 1941: piso de granito, reparación de las salas 2, 4, 6, 11 y 14 y dormitorios «entre las salas 6, 7 y 8» (Arteta,
   p. 295 del PDF).
 

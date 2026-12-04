@@ -216,7 +216,9 @@ ninguna medida**, y no hay vista de época con licencia comprobable.
 ## Tercera pasada: las Memorias del MOP (02-12 y 04-12-2026)
 
 Es la búsqueda que pidió el [#472](https://github.com/grunch/caracas/issues/472). **Resultado: el MOP sí registra la
-plaza, pero ninguna Memoria en línea trae su trazado ni medidas del pedestal.** La decisión del 30-11-2026 no cambia.
+plaza, pero ninguna de las Memorias revisadas (1911 y 1914, más la Revista Técnica de 1911) trae su trazado ni medidas
+del pedestal; las de 1910, 1912, 1913 y 1915 no se pudieron consultar (HathiTrust, que tendría la serie, no se
+pudo abrir).** La decisión del 30-11-2026 no cambia.
 
 **El título de la serie** no es «Memoria del Ministerio de Obras Públicas» sino «Memoria que presenta el Ministro de
 Obras Públicas a las Cámaras Legislativas en su reunión constitucional de …»; buscar por el título supuesto no da
