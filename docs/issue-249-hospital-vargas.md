@@ -125,6 +125,8 @@ Las capturas comparables de las seis épocas están en [`docs/capturas/hospital-
 | --- | --- | --- |
 | ![1911](capturas/hospital-vargas/1911.png) | ![1936](capturas/hospital-vargas/1936.png) | ![1946](capturas/hospital-vargas/1946.png) |
 
+La ficha de 1936 antes y después de corregir la atribución de los pabellones de 1939 (#435): [`antes-ficha-1936.webp`](capturas/hospital-vargas/antes-ficha-1936.webp) (`main`) y [`despues-ficha-1936.webp`](capturas/hospital-vargas/despues-ficha-1936.webp).
+
 ## Marca y reglas de construcción
 
 - **R9, cada nombre en su lugar.** La marca tenía una coordenada suelta, (9660, 4640), a unos 96 m del centro del
