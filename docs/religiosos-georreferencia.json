@@ -1,0 +1,37 @@
+{
+  "alcance": "Convento de Dominicas (#333), Casona de San Lázaro (#334) y Santuario Nacional Expiatorio (#339)",
+  "fuente": "Mosaico del plano DCN de 1936 (fuentes/derivados/1936/mosaico.tif); planos de 1772, 1843, 1889 y 1911 calzados sobre él (fuentes/derivados/<año>/calzado.tif, con su recorte en calzado.json; calces de c49f7c1: 1772 RMS 18,7 m, 1843 RMS LOO 12,41 m, 1889 RMS LOO 7,81 m, 1911 RMS LOO 6,89 m); plano DCN de 1946 en public/plano/1946/grande.webp (8192 px para 18.600: 0,44 px por píxel del mosaico; calce RMS 2,07 m); escaneo original del plano de 1843 (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler/original.tiff) para leer la letra D",
+  "sistema": "píxeles del mosaico base de 1936, 0,5 m por píxel (18.600 × 14.800 px)",
+  "metodo": "recortes enderezados en el marco de cada hito (a lo largo del eje y a su derecha, en metros) a 7 a 10 píxeles de salida por metro, con rejilla de 5 m, leídos a ojo; colores de píxel muestreados en los puntos de control (blanco: patio o templo; tostado rayado: edificio público). No es mensura. La posición de hoy del Santuario sale de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL 1.0) por Overpass, pasada al mosaico con tools/geo/geo1936.py, solo para ubicar.",
+  "convento-dominicas": {
+    "marco": {"x": 8875.5, "y": 5882.5, "eje": [0.991, 0.136], "nota": "eje a lo largo de la calle hacia el este; b hacia el sur; origen en el medio del frente del cuerpo"},
+    "letra_1843": "En el escaneo original, la D está hacia 3118 · 2235 (píxeles del original), sobre un cuerpo en blanco de unos 21 × 12 px pegado al frente sur de la manzana cuya esquina suroeste es la 13 «de Salas» (3076,5 · 2265 en el original = Salas 8779,8 · 5877,9 en el mosaico, GCP E1843-013).",
+    "cuerpo_1843_m": {"a": [-11.25, 11.25], "b": [-12, 0], "nota": "en el calzado, el blanco va de a −10,6 a 11,9 y de b −12,4 a −0,2 respecto del marco: unos 22,5 × 12 m"},
+    "puntos_px": {"cuerpo": [8877.1, 5870.6], "calle": [8874.4, 5890.4], "fondo": [8880.9, 5842.9]},
+    "plano_1889": "el cuadro n.º 19 «Casa de Beneficencia» de Mestre cubre el mismo lugar (src/hitos/datos/asistencia.js)",
+    "planos_1772_1911_1936_1946": "no lo nombran"
+  },
+  "san-lazaro": {
+    "marco": {"x": 10270, "y": 7790, "eje": [0.9839, 0.1788], "nota": "eje a lo largo de la calle del norte (Este 6), b hacia el sur; origen en la esquina noroeste del conjunto de 1936"},
+    "identificacion_1936": "conjunto rayado rotulado «LICEO ANDRES BELLO» en el ángulo sureste de la esquina «San Lázaro» (10262,0 · 7783,9, tools/geo/esquinas/1936-esquinas.json), con la cota 890,465 en la esquina y la plaza Aclamación al otro lado de la calle del oeste",
+    "casona_m": {"oeste": [0, 40.7, 0, 65], "patio_chico": [10, 23.6, 15, 22.9], "norte": [40.7, 56.4, 0, 11.4], "sur": [63.6, 89.3, 57.9, 65]},
+    "nuevo_m": {"noreste": [75, 100, 0, 11.4], "este": [89.3, 100, 11.4, 65], "apendice_sur": [41.4, 59.3, 65, 74.3]},
+    "patios_m": {"grande": [40.7, 89.3, 11.4, 57.9], "boca_a_la_calle": [56.4, 75, 0, 11.4], "nota": "el patio grande lleva árboles dibujados; por el sur baja hasta b ≈ 64 entre a 41 y 64"},
+    "puntos_px": {"oeste": [10295.1, 7875.9], "norte": [10362.7, 7817], "sur": [10395.8, 7936.9], "este": [10444.4, 7892.8], "noreste": [10435.5, 7830.2], "apendice": [10343.4, 7945.6], "patio_chico": [10296.3, 7833.4], "patio_grande": [10385.4, 7882.1], "boca": [10396.1, 7823.1], "calle_norte": [10369.8, 7800], "plaza_oeste": [10235.7, 7844.7]},
+    "plano_1946": "el solar como un solo contorno, con una muesca al sur, sin rótulo legible («Sn. Lázaro» es el de la esquina); a 2,3 m por píxel no se distinguen patios ni alas",
+    "razetti_1911": "bloque rojo n.º 32 de a 9,3 a 87 y de b 2 a 68 (unos 78 × 66 m); de a 87 a 100 el plano deja gris (casas privadas)",
+    "mestre_1889": "n.º 32, cuadro rosa de toda la manzana, de a 8 a más de 115 y de b 0 a 70",
+    "jesurun_1843": "manzana con rayado vertical (letra n, «Parque»), de a 0 a más de 115 y de b 0 a 75, con un cuerpo en blanco de unos 25 × 11 m en el ángulo noroeste y la n en un recuadro oscuro debajo",
+    "plano_1772": "recinto de línea punteada sin edificar de a −3 a 43 (donde en 1936 está el cuerpo del oeste); el símbolo de iglesia en un recuadro blanco de a 45 a 75 y b 25 a 55; masa roja al este y al sur; el borde norte de la manzana en b ≈ 12",
+    "fotos_granier_1953": "fachada de la casona «hacia 1940»: un piso alto con pretil, unas cuatro veces la altura de los autos (≈ 6–7 m); fachada del Instituto «hasta 1952»: dos pisos con balcones (≈ 10 m). Sin licencia establecida: solo referencia, no se copian."
+  },
+  "santuario-expiatorio": {
+    "marco": {"x": 8470.5, "y": 8329.1, "eje": [-0.227, 0.974], "nota": "origen en el medio de la fachada; el eje entra en la nave hacia el sur; b crece hacia el oeste"},
+    "identificacion_1936": "contorno negro en cruz con el símbolo de iglesia y el rótulo «CAPILLA DEL SANTISSIMO», en el costado sur de la calle entre «La Glorieta» (8295,5 · 8258,0) y «El Hospital» (8560,6 · 8328,4); partes rayadas en rojo dentro y al este del contorno; los templos terminados del mismo plano van en blanco con la cruz (Altagracia, por ejemplo)",
+    "contorno_1936_m": {"frente": [0, 6.5, 15], "naves": [6.5, 31.5, 25.5], "cabecera": "escalonada, de a 31,5 a ≈ 42, unos 23 m de ancho arriba", "nota": "a lo largo del eje, [a0, a1, ancho]"},
+    "puntos_px": {"naves": [8461.4, 8368.1], "frente": [8469.1, 8334.9], "cabecera": [8453.7, 8401.2], "calle": [8472.3, 8321.3]},
+    "plano_1946": "una cruz de unos 26 × 36 m con el símbolo de iglesia, unos 18 m al oeste del contorno de 1936, en un solar en blanco; a 2,3 m por píxel no se leen muros",
+    "plano_1911": "no figura entre los templos de la leyenda; en el solar no hay bloque rojo",
+    "osm": "way 399819055 «Santuario Nacional Expiatorio»: esquinas 8446,1 · 8320,6, 8491,8 · 8330,2, 8475,2 · 8407,9 y 8429,5 · 8398,2 (unos 23 × 40 m), sobre el contorno de 1936"
+  }
+}
