@@ -220,6 +220,28 @@
       "fecha": "2026-12-03",
       "pr": "https://github.com/grunch/caracas/pull/512",
       "issue": "https://github.com/grunch/caracas/issues/375"
+    },
+    {
+      "regla": "R9",
+      "elemento": "colegio-chaves",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8520, 6345] del mosaico de 1936, del lado norte de la Oeste 1 entre las esquinas de Llaguno y Carmelitas, donde el plano de Razetti de 1911 pone el símbolo rojo 33 («Colegio Chaves.—O. 1.—Carmelitas á Llaguno»). No hay hito que la sostenga: ningún plano del catálogo dibuja la huella de la casa (Jesurún 1843: la manzana rayada entera; Mestre 1889: la manzana en blanco; Razetti 1911: un símbolo rojo de unos 20 × 22 m, no una planta; DCN 1936 y 1946: la manzana en blanco). Detalle en docs/casas-georreferencia.json y docs/casas-integracion.md.",
+      "motivo": "La casa de don Juan de Vegas, sede del Colegio Chaves desde 1842 hasta su demolición desde 1953 (Yerena, Venezuela de Antaño; Fundación Arquitectura y Ciudad), existió en esta época, y dejarla sin nombre sería peor que nombrarla: el rótulo cae sobre las casas genéricas de la manzana. Se prefiere el rótulo con su incertidumbre declarada antes que inventar un volumen sin fuente.",
+      "cierre": "El plano y los cortes de las dos casas que publica Carlos F. Duarte (Las casas de Don Juan de Vegas y de Don Felipe de Llaguno, 2012), con su licencia, o un plano de parcelas de la manzana. Con eso el hito se instala y el límite se retira.",
+      "fecha": "2026-12-03",
+      "pr": "https://github.com/grunch/caracas/pull/513",
+      "issue": "https://github.com/grunch/caracas/issues/378"
+    },
+    {
+      "regla": "R9",
+      "elemento": "casa-vinculo",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [9076, 6984] del mosaico de 1936, en el ángulo sureste del cruce de Las Gradillas (esquina [9043, 6951] de tools/geo/esquinas/1936-esquinas.json; Wikidata Q10861627 lo pone en [9078, 6974]). No hay hito que la sostenga: ningún plano del catálogo dibuja la casa (Mestre 1889: el ángulo en blanco; Razetti 1911: la manzana gris, sin edificios privados; DCN 1936 y 1946: el ángulo en blanco). Detalle en docs/casas-georreferencia.json y docs/casas-integracion.md.",
+      "motivo": "La Casa del Vínculo, que pasó a Bolívar en 1788 (recopilación de Carmelo Paiva) y fue casi demolida a fines de los años cuarenta (Prensa Latina), existió en esta época, y dejarla sin nombre sería peor que nombrarla: el rótulo cae sobre las casas genéricas de la manzana. Se prefiere el rótulo con su incertidumbre declarada antes que inventar un volumen sin fuente.",
+      "cierre": "Una planta o un levantamiento de la casa (por ejemplo, el de la restauración de la Alcaldía y Fundapatrimonio) y una vista fechada con licencia. Con eso el hito se instala y el límite se retira.",
+      "fecha": "2026-12-03",
+      "pr": "https://github.com/grunch/caracas/pull/513",
+      "issue": "https://github.com/grunch/caracas/issues/384"
     }
   ]
 }
