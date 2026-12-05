@@ -182,3 +182,44 @@ def test_la_huella_dentro_de_su_cara_cuenta_aunque_caiga_en_el_retiro():
     refs=referencias(datos(cuadra+[box(51,45,55,55)]),4,caras,1)   # no cruza el eje: es de la cuadra
     assert len(refs)==1
     assert Polygon(refs[0]['poligono']).bounds==(53,10,95,90)
+
+
+def datos_con_vida(hs):
+    # hs: [(huella, época en que nace)]
+    return {'vertices':[v for p,_ in hs for xy in list(p.exterior.coords)[:-1] for v in xy],
+            'techos':[[i*4,4,1,0,0] for i in range(len(hs))], 'vida':[[n,0] for _,n in hs]}
+
+
+def fraccion_sobre(verde):
+    return lambda p: p.intersection(verde).area/p.area
+
+
+def test_una_casa_posterior_a_1936_sobre_el_verde_de_ese_plano_no_estira_la_envolvente():
+    # Plaza San Martín, 1946 (#269, #549): la máscara de edificado de 1946 leyó como casas la trama verde de la
+    # plaza, y la envolvente de la cuadra (M6-5938-A0) la cruzó con esas casas. El plano de 1936 la dibuja verde:
+    # una huella que nace después de ese plano y cae al menos la mitad sobre su verde no cuenta.
+    caras=[box(0,0,100,100)]
+    plaza=box(0,50,40,100)
+    cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6)]
+    sobre_la_plaza=(box(10,60,30,80),6)
+    refs=referencias(datos_con_vida(cuadra+[sobre_la_plaza]),6,caras,1,verde=fraccion_sobre(plaza))
+    assert len(refs)==1
+    assert not Polygon(refs[0]['poligono']).intersects(plaza)
+
+
+def test_una_casa_que_ya_estaba_en_1936_sobre_el_verde_sigue_contando():
+    # el plano de 1936 es la referencia del verde: lo que ya estaba en pie antes no se juzga con él
+    caras=[box(0,0,100,100)]
+    plaza=box(0,50,40,100)
+    cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6),(box(10,60,30,80),5)]
+    refs=referencias(datos_con_vida(cuadra),6,caras,1,verde=fraccion_sobre(plaza))
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds[0]==10
+
+
+def test_una_casa_nueva_que_apenas_roza_el_verde_sigue_contando():
+    caras=[box(0,0,100,100)]
+    plaza=box(0,50,40,100)
+    cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6),(box(30,60,50,80),6)]   # 10 de 20 de ancho sobre el verde
+    refs=referencias(datos_con_vida(cuadra),6,caras,1,verde=fraccion_sobre(box(0,50,39,100)))
+    assert Polygon(refs[0]['poligono']).bounds[0]==30
