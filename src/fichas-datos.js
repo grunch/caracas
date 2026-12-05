@@ -1,8 +1,8 @@
 /**
  * Todas las fichas juntas: lo que el proyecto puede decir de cada lugar marcado, por época (formato en
  * src/fichas.js y specs/05). La clave es el id de la marca (src/marcas-datos.js). Este archivo no guarda textos:
- * los reúne de cada src/*-fichas.js (y de los cuatro *-datos.js cuyas fichas ya viajan con sus marcas, en
- * src/fichas-partes.js) solo para los tests. El sitio no lo importa: el visor (src/ficha-panel.js) y la vitrina
+ * los reúne de cada src/*-fichas.js (y de los cuatro *-datos.js cuyas fichas comparten archivo con sus marcas, en
+ * src/fichas-con-marcas.js) solo para los tests. El sitio no lo importa: el visor (src/ficha-panel.js) y la vitrina
  * (src/edificios.js) piden cada bloque por separado con `partesDeFichas()` y los unen con `unirFichas()`, así
  * ningún bloque único crece sin tope.
  *
@@ -24,8 +24,8 @@
  * Un lugar sin entrada muestra la nota de su marca y la fuente de su nombre.
  */
 import { fichasDelModulo, unirFichas } from './fichas.js'
-import { FICHAS_DE_LA_ENTRADA } from './fichas-partes.js'
+import { FICHAS_CON_MARCAS } from './fichas-con-marcas.js'
 
 const BLOQUES = import.meta.glob('./*-fichas.js', { eager: true })
 
-export const FICHAS = unirFichas([FICHAS_DE_LA_ENTRADA, ...Object.values(BLOQUES).map(fichasDelModulo)])
+export const FICHAS = unirFichas([FICHAS_CON_MARCAS, ...Object.values(BLOQUES).map(fichasDelModulo)])

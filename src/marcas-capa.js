@@ -9,11 +9,12 @@ import { calcularMarcas } from './marcas.js'
 const crear = (etiqueta, clase) => Object.assign(document.createElement(etiqueta), { className: clase })
 
 /**
- * `contenedor`: el <div id="marcas">; `marcas`: las de normalizarMarcas; `tamaño()`: { ancho, alto } de la vista
+ * `contenedor`: el <div id="marcas">; `marcas`: las de normalizarMarcas (pueden llegar después, con
+ * `ponerMarcas`: src/marcas-datos.js no viaja en el JS de entrada, #422); `tamaño()`: { ancho, alto } de la vista
  * en píxeles CSS; `altura(x, z)`: el suelo tal como se dibuja; `alAbrir(marca, visible)`: click o Enter en un
  * cartel; `alSobre(marca | null)`: el mouse o el foco entran o salen de un cartel.
  */
-export function crearCapaMarcas({ contenedor, marcas, tamaño, altura = () => 0, alAbrir = () => {}, alSobre = () => {} }) {
+export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, altura = () => 0, alAbrir = () => {}, alSobre = () => {} }) {
   const elementos = new Map()
   const medidas = new Map()
   const matriz = new Matrix4()
@@ -26,7 +27,7 @@ export function crearCapaMarcas({ contenedor, marcas, tamaño, altura = () => 0,
     contenedor.append(raiz)
     return { cartel, texto }
   })
-  const estado = { visibles: [], nivel: null, prendida: true, sobre: null, abierta: null }
+  const estado = { marcas: iniciales, visibles: [], nivel: null, prendida: true, sobre: null, abierta: null }
 
   /** El cartel cerrado se mide en la regla (una vez por nombre); el abierto, con su nota, en el propio botón. */
   function medir(nombre, nivel, abierta) {
@@ -94,7 +95,7 @@ export function crearCapaMarcas({ contenedor, marcas, tamaño, altura = () => 0,
     if (!estado.prendida) return []
     matriz.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const previas = new Set(estado.visibles.map((v) => v.id))
-    const { nivel, visibles } = calcularMarcas(marcas, {
+    const { nivel, visibles } = calcularMarcas(estado.marcas, {
       epoca, matriz: matriz.elements, vista: tamaño(), dist, medir, altura, sube, previas, nivelPrevio: estado.nivel, abierta: estado.abierta?.id ?? null,
     })
     const ahora = new Set()
@@ -133,7 +134,7 @@ export function crearCapaMarcas({ contenedor, marcas, tamaño, altura = () => 0,
 
   /** Abre una marca (como el click en su cartel): muestra su nota y avisa con `alAbrir`. */
   function abrir(id) {
-    const marca = marcas.find((m) => m.id === id)
+    const marca = estado.marcas.find((m) => m.id === id)
     if (!marca) return false
     const visible = estado.visibles.find((v) => v.id === id) ?? null
     ponerAbierta(estado.abierta === marca ? null : marca)
@@ -144,8 +145,12 @@ export function crearCapaMarcas({ contenedor, marcas, tamaño, altura = () => 0,
   /** Cierra el cartel abierto (lo usa la ficha al cerrarse), sin avisar a nadie. */
   const cerrar = () => ponerAbierta(null)
 
+  /** Las marcas que llegaron después de crear la capa: se ven desde el cuadro siguiente. */
+  const ponerMarcas = (lista) => { estado.marcas = lista }
+
   return {
-    dibujar, mostrar, abrir, cerrar, marcas,
+    dibujar, mostrar, abrir, cerrar, ponerMarcas,
+    get marcas() { return estado.marcas },
     get prendida() { return estado.prendida },
     get nivel() { return estado.nivel },
     get sobre() { return estado.sobre?.id ?? null },

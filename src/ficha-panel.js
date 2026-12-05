@@ -35,12 +35,13 @@ function pieDeFoto(foto, { marcarEpoca = false } = {}) {
 }
 
 /**
- * `marcas`: las de normalizarMarcas; `fichas`: los textos que ya están (id → ficha); `partes`: funciones que
- * traen el resto por bloques (src/fichas-partes.js), cada una una promesa de id → ficha; `epocaEn(marca)`: la
- * época (puede ser fraccionaria, en plena ola) que rige en el lugar; `alCerrar(id)`: se cerró la ficha de esa
- * marca. Crea `<aside id="ficha">` y `<div id="visor">` al final de `raiz`.
+ * `marcas`: las de normalizarMarcas, o una función que las da (llegan después del primer cuadro); `fichas`: los
+ * textos que ya están (id → ficha); `partes`: funciones que traen el resto por bloques (src/fichas-partes.js),
+ * cada una una promesa de id → ficha; `epocaEn(marca)`: la época (puede ser fraccionaria, en plena ola) que rige
+ * en el lugar; `alCerrar(id)`: se cerró la ficha de esa marca. Crea `<aside id="ficha">` y `<div id="visor">` al
+ * final de `raiz`.
  */
-export function crearFichas({ raiz = document.body, marcas, fichas = {}, partes = [], epocaEn = () => NaN, alCerrar = () => {}, base = 'fotos/' }) {
+export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = {}, partes = [], epocaEn = () => NaN, alCerrar = () => {}, base = 'fotos/' }) {
   const estado = { marca: null, epoca: null, contenido: null, fotos: [], visor: null }
   let textos = fichas
   // cada parte: el pedido en vuelo, si ya llegó y si falló la última vez. Mientras la de la ficha abierta viaja
@@ -172,6 +173,7 @@ export function crearFichas({ raiz = document.body, marcas, fichas = {}, partes 
 
   /** Abre la ficha de una marca (objeto o id). `foco: false` deja el foco donde está. */
   function abrir(marcaOId, { foco = true } = {}) {
+    const marcas = typeof lasMarcas === 'function' ? lasMarcas() : lasMarcas
     const marca = typeof marcaOId === 'string' ? marcas.find((m) => m.id === marcaOId) : marcaOId
     if (!marca) return false
     estado.marca = marca
@@ -304,7 +306,7 @@ const enReposoDelNavegador = (f) => (typeof requestIdleCallback === 'function' ?
  */
 export function engancharFichas({ capa, U, pedir = (url) => fetch(url), partes = partesDeFichas(), enReposo = enReposoDelNavegador }) {
   const fichas = crearFichas({
-    marcas: capa.marcas, partes,
+    marcas: () => capa.marcas, partes, // las marcas llegan después del primer cuadro (src/main.js): se buscan al abrir
     epocaEn: (m) => epocaAqui({ de: U.uEpocaDe.value, a: U.uEpocaA.value, ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(m.x, m.z)),
     alCerrar: (id) => { if (capa.abierta === id) capa.cerrar() },
   })

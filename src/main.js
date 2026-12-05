@@ -37,7 +37,6 @@ import { vectorSol, ajustesDeAcabado, esRenderPorSoftware } from './luz.js'
 import { crearAcabado } from './acabado.js'
 import { normalizarMarcas, distanciaDeVuelo } from './marcas.js'
 import { crearCapaMarcas } from './marcas-capa.js'
-import { MARCAS } from './marcas-datos.js'
 import { ordenDeVitrina } from './vitrina.js'
 import './marcas.css'
 import { crearVisorDePlano } from './visor-plano-panel.js'
@@ -647,10 +646,11 @@ let alturaMostrada = null
 
 // --- las marcas (M): los nombres de los lugares, por época, en una capa de DOM sobre la vista (src/marcas.js) ---
 const sinAnimar = matchMedia('(prefers-reduced-motion: reduce)')
-const marcasDelMapa = normalizarMarcas(MARCAS, { hitos: HITOS_LIVIANOS, coords })
+// los nombres no viajan en el JS de entrada (#422): src/marcas-datos.js (~48 kB gzip con los módulos que reúne)
+// llega con un import() mientras la ciudad se levanta, y la capa los dibuja desde el cuadro siguiente
+let marcasDelMapa = null
 const marcas = crearCapaMarcas({
   contenedor: document.getElementById('marcas'),
-  marcas: marcasDelMapa,
   tamaño: () => ({ ancho: innerWidth, alto: innerHeight }),
   altura: sueloEn,
   alSobre: (marca) => { if (marca) fichas?.precargar(); pedirCuadro(2) },
@@ -670,6 +670,11 @@ function alternarMarcas(prender = !marcas.prendida) {
   pedirCuadro(3)
 }
 document.getElementById('nombres').addEventListener('click', () => alternarMarcas())
+const marcasPedidas = import('./marcas-datos.js').then(({ MARCAS }) => {
+  marcasDelMapa = normalizarMarcas(MARCAS, { hitos: HITOS_LIVIANOS, coords })
+  marcas.ponerMarcas(marcasDelMapa)
+  pedirCuadro(2)
+}).catch((e) => console.warn(`marcas: ${e.message}`))
 // --- las fichas: al abrir una marca, el panel con sus nombres, su texto por época y sus fotos (src/ficha-panel.js) ---
 const fichas = engancharFichas({ capa: marcas, U: ciudad.U })
 if (params.has('sinmarcas')) alternarMarcas(false)
@@ -679,16 +684,16 @@ const VITRINA = Object.freeze({ dist: 320, pitch: 0.75, giro: 0.12 }) // m, rad,
 let girarVitrina = false
 if (params.has('vitrina')) {
   document.body.classList.add('vitrina')
-  const porId = new Map(marcasDelMapa.map((m) => [m.id, m]))
+  let porId = new Map() // las órdenes nombran marcas: se atienden desde que llegan (el aviso «lista» las espera)
+  marcasPedidas.then(() => { porId = new Map((marcasDelMapa ?? []).map((m) => [m.id, m])) })
   renderer.domElement.addEventListener('pointerdown', () => { girarVitrina = false }) // quien toca la vista, la maneja
   addEventListener('message', (e) => {
     const orden = ordenDeVitrina(e, location.origin)
     if (!orden) return
     // la página que embebe pudo empezar a escuchar después del aviso «lista» (postMessage no guarda mensajes):
-    // pregunta y se le contesta. El oyente se instala en el mismo tramo sin esperas que termina en el aviso: cuando
-    // atiende una pregunta, el visor ya está listo
+    // pregunta y se le contesta, como el aviso, cuando ya llegaron las marcas: entonces el visor está listo
     if (orden.tipo === 'pregunta') {
-      if (e.source === window.parent && window.parent !== window) window.parent.postMessage({ vitrina: 'lista' }, location.origin)
+      if (e.source === window.parent && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
     } else if (orden.tipo === 'ir' && porId.has(orden.id)) {
       const m = porId.get(orden.id)
       const destino = { x: m.x, z: m.z, dist: VITRINA.dist, pitch: VITRINA.pitch }
@@ -853,11 +858,12 @@ document.body.classList.add('listo')
 listo = true
 if (crecerPedido) verCrecer()
 if (debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
-// la página que embebe la vitrina espera este aviso para mandar sus órdenes
-if (params.has('vitrina') && window.parent !== window) window.parent.postMessage({ vitrina: 'lista' }, location.origin)
+// la página que embebe la vitrina espera este aviso para mandar sus órdenes, que nombran marcas: va cuando llegaron
+if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
-  renderer, scene, camera, cam, cielo, aPie, enAvion, enCoche, marcasDelMapa, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
+  renderer, scene, camera, cam, cielo, aPie, enAvion, enCoche, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
+  get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
   detalleColonial,
   casas,
@@ -873,8 +879,9 @@ window.lab = {
   get visorPlano() { return visorPlano },
 }
 window.lab.buscador = buscador
-// «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados
-hitosPedidos.then(() => { window.lab.ready = true })
+// «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,
+// y con las marcas puestas en su capa
+Promise.all([hitosPedidos, marcasPedidas]).then(() => { window.lab.ready = true })
 if(detalleColonial && params.has('verbalcones'))Promise.all([casasPedidas,hitosPedidos]).then(()=>{
   if(!detalleColonial.vista)return
   levantar(true);alternarColor(true);cam.jump(detalleColonial.vista);pedirCuadro(3)
