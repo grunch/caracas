@@ -706,10 +706,13 @@ const fichas = engancharFichas({ capa: marcas, U: ciudad.U })
 if (params.has('sinmarcas')) alternarMarcas(false)
 
 // --- los trenes (#554): la capa llega con un import(), después del relieve (para la montaña), y nunca en calidad
-// mínima ni con «reducir movimiento». Solo pide cuadros con un tren a la vista (src/trenes/capa.js) ---
+// mínima. Con «reducir movimiento» no se pide; si el visitante lo quita con la página abierta, se pide entonces, y
+// la capa se esconde sola si lo vuelve a prender. Solo pide cuadros con un tren a la vista (src/trenes/capa.js) ---
 let trenes = null
-if (!minimo && !sinAnimar.matches) {
-  relievePedido.then(() => import('./trenes/capa.js')).then(({ crearCapaTrenes, sueloDeLaHoja }) => {
+let trenesPedidos = null
+function pedirTrenes() {
+  if (minimo || sinAnimar.matches) return
+  trenesPedidos ??= relievePedido.then(() => import('./trenes/capa.js')).then(({ crearCapaTrenes, sueloDeLaHoja }) => {
     trenes = crearCapaTrenes({
       coords, U: ciudad.U, pedirCuadro, minimo, suelo: sueloDeLaHoja({ sueloEn, hoja, U: ciudad.U }),
       alturaEn: relieve ? (px, py) => { const p = coords.aMundo(px, py); return relieve.alturaEn(p.x, p.z) } : null,
@@ -717,8 +720,11 @@ if (!minimo && !sinAnimar.matches) {
       reducirMovimiento: () => sinAnimar.matches, pestañaVisible: () => document.visibilityState === 'visible',
     })
     scene.add(trenes.grupo)
-  }).catch((e) => console.warn(`trenes: ${e.message}`))
+    pedirCuadro(2)
+  }).catch((e) => { trenesPedidos = null; console.warn(`trenes: ${e.message}`) })
 }
+pedirTrenes()
+sinAnimar.addEventListener('change', () => { pedirTrenes(); pedirCuadro(2) })
 
 // --- la vitrina (T71): embebido en edificios.html, el visor obedece las órdenes del mismo origen (src/vitrina.js) ---
 const VITRINA = Object.freeze({ dist: 320, pitch: 0.75, giro: 0.12 }) // m, rad, rad/s alrededor del edificio

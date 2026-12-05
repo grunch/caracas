@@ -78,7 +78,8 @@ export function crearCapaTrenes({
     })
     grupo.add(g)
     const plan = planDe(ruta)
-    return { ruta, plan, grupo: g, mallas, estado: quieto ? estadoQuieto(plan) : null, esfera: new Sphere(), enVista: false, mundo: [] }
+    const enReposo = quieto ? estadoQuieto(plan) : null
+    return { ruta, plan, grupo: g, mallas, enReposo, estado: enReposo, esfera: new Sphere(), enVista: false, mundo: [] }
   }
 
   function soltar(tren) {
@@ -146,6 +147,7 @@ export function crearCapaTrenes({
       trenes.forEach((t) => { t.enVista = false })
       return pidio
     }
+    const reactivada = !activoAntes
     activoAntes = true
     const nueva = ponerEpoca(e)
     camara.updateMatrixWorld()
@@ -156,7 +158,7 @@ export function crearCapaTrenes({
     for (const tren of trenes) {
       const fijo = segundoFijo(tren)
       if (fijo !== undefined) tren.estado = estadoEn(tren.plan, fijo)
-      else if (!quieto) tren.estado = estadoEn(tren.plan, t)
+      else tren.estado = quieto ? tren.enReposo : estadoEn(tren.plan, t) // (suelto de fijar, el quieto vuelve a su pose)
       const esfera = medir(tren)
       const antes = tren.enVista
       tren.enVista = Boolean(esfera) && frustum.intersectsSphere(esfera)
@@ -165,8 +167,9 @@ export function crearCapaTrenes({
       if (tren.enVista && !quieto && fijo === undefined) mover = true
       if (antes && !tren.enVista) salio = true // un último cuadro: que no quede dibujado donde ya no está
     }
-    // (una época nueva con un tren a la vista, aunque sea quieto: un cuadro para que aparezca)
-    const pidio = pestañaVisible() && (mover || salio || fijadoNuevo || (nueva && trenes.some((x) => x.enVista)))
+    // (una época nueva, o la capa que vuelve tras «reducir movimiento», con un tren a la vista, aunque sea quieto:
+    // un cuadro para que aparezca)
+    const pidio = pestañaVisible() && (mover || salio || fijadoNuevo || ((nueva || reactivada) && trenes.some((x) => x.enVista)))
     fijadoNuevo = false
     if (pidio) pedir()
     return pidio
