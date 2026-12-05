@@ -99,13 +99,21 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     for (const id of ['escuela-musica', 'viaducto-union', 'plaza-henry-clay']) {
       const m = MARCAS.find((x) => x.id === id)
       if (id !== 'escuela-musica') expect(m.hito, id).toBeUndefined()
-      expect(m.nace, id).toBe(5)
-      expect(m.fuente, id).toMatch(/plano DCN de 1936 \(«/) // la fuente es el rótulo del plano de 1936, nada más
+      // el Viaducto Unión nace en 1889 desde que el responsable lo decidió (#575): la leyenda de Mestre lo nombra
+      expect(m.nace, id).toBe(id === 'viaducto-union' ? 3 : 5)
+      expect(m.fuente, id).toMatch(/plano DCN de 1936 \(«/) // el rótulo del plano de 1936 sigue en la fuente
       expect(de(id).grupo).toBe('1936')
       expect(de(id).ubicacion.estado).toBe('ubicada')
     }
-    // la marca «plaza-washington» (1889–1911) la agregó después el #390, con su hito de suelo; el atlas no agrega ninguna
-    for (const id of ['campo-santo', 'matanza', 'campo-de-marte']) expect(ids.has(id), id).toBe(false)
+    // el Viaducto Unión: la leyenda de puentes de Mestre (1889) y la de Razetti (1911), sin la fecha de 1886 como hecho
+    const viaducto = MARCAS.find((x) => x.id === 'viaducto-union')
+    expect(viaducto.fuente).toMatch(/13 «Gran viaducto “Unión”»/)
+    expect(viaducto.fuente).toMatch(/IX «Viaducto Unión»/)
+    expect(viaducto.fuente).not.toMatch(/1886/)
+    expect(viaducto.clase).toBe('obra-vial')
+    // la o y la t son marcas desde que el responsable lo decidió (#575); el Campo de Marte no
+    for (const id of ['campo-santo', 'matanza']) expect(ids.has(id), id).toBe(true)
+    expect(ids.has('campo-de-marte')).toBe(false)
   })
 
   it('las letras buscadas en el dibujo traen su posición en el facsímil y un recorte del repo que la muestra', () => {
@@ -142,7 +150,12 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     // la de la Q se resolvió con un hito propio (san-felipe-neri, #456) y la de la Plaza Henry Clay con el suelo y la
     // marca de la Plaza Washington (#505): las dos van null, con su nota de cierre
     // la de la l se aplicó: la letra cae en el convento, así que la marca «universidad» la cita (#267)
-    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['S', 'campo-de-marte', 'o', 't', 'viaducto-union'])
+    // el responsable decidió las cinco (#575): la o, la t y el Viaducto Unión se aplicaron; el Campo de Marte y la S, no
+    expect(propuestas).toEqual([])
+    for (const id of ['o', 't', 'viaducto-union']) expect(de(id).nota_cierre, id).toMatch(/aplicada .*#575/)
+    for (const id of ['S', 'campo-de-marte']) expect(de(id).nota_cierre, id).toMatch(/no se aplica.*#575/)
+    expect(de('o').marca).toBe('campo-santo')
+    expect(de('t').marca).toBe('matanza')
     expect(de('l').correccion).toBeNull()
     expect(de('l').nota_cierre).toMatch(/universidad/)
     const universidad = MARCAS.find((m) => m.id === 'universidad')
@@ -160,7 +173,6 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     expect(de('Q').nota_cierre).toMatch(/#456/)
     expect(MARCAS.find((m) => m.id === 'plaza-washington').hito).toBe('plaza-washington')
     expect(MARCAS.find((m) => m.id === 'san-felipe-neri').hito).toBe('san-felipe-neri')
-    expect(de('viaducto-union').correccion).toMatch(/1889/)
     // la de la Escuela de Música se corrió: ahora la marca toma el lugar de su hito, el centro del recuadro de 1936
     const escuela = MARCAS.find((m) => m.id === 'escuela-musica')
     expect(escuela.x).toBeUndefined()
@@ -175,9 +187,9 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(conHito.has(marca), marca).toBe(true)
       expect(de(id).ubicacion.estado, id).toBe('en otro documento')
     }
-    // la S está ubicada por #259, pero su templo de 1843 no se levantó: la corrección de la marca sigue propuesta
+    // la S está ubicada por #259, pero su templo de 1843 no se levantó, y el responsable decidió no nombrarla en 1843 (#575)
     expect(de('S').ubicacion.estado).toBe('en otro documento')
-    expect(de('S').correccion).toMatch(/puede/)
+    expect(de('S').correccion).toBeNull()
     expect(MARCAS.find((m) => m.id === 'san-juan').nace).toBe(3)
     // la O, que #334 no halló, está en el dibujo al oeste de la casona (#267); no se levanta nada
     expect(de('O').ubicacion.estado).toBe('ubicada')
@@ -201,15 +213,18 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
     expect(estados).toEqual({ ubicada: 17, 'en otro documento': 18, 'nombrada sin ubicar': 1 })
     expect(documento.replace(/\s+/g, ' ')).toContain('17 ubicadas (13 de 1843 y las 4 de 1936), ninguna candidata, 18 en otro documento, 1 nombrada sin ubicar, ninguna sin buscar')
-    expect(documento).toContain('cinco campos `correccion`')
-    for (const frase of ['cinco marcas de 1843', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
+    expect(documento).toContain('ningún campo `correccion`')
+    for (const frase of ['siete marcas de 1843', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
   })
 
-  it('las correcciones sin aplicar van en una tabla con la evidencia a favor y en contra, para que decida el responsable', () => {
-    const tabla = documento.split('## Correcciones para decidir')[1]?.split('\n## ')[0] ?? ''
-    expect(tabla).toContain('| Corrección | A favor | En contra |')
-    for (const e of atlas.elementos.filter((x) => x.correccion)) expect(tabla, e.id).toMatch(new RegExp(`^\\| ${e.letra ?? e.id}[ :]`, 'm'))
-    expect(tabla.match(/^\| [^-|]/gm).length - 1).toBe(atlas.elementos.filter((x) => x.correccion).length)
+  it('las cinco correcciones van en una tabla con la evidencia a favor y en contra y lo que decidió el responsable', () => {
+    const tabla = documento.split('## Correcciones decididas')[1]?.split('\n## ')[0] ?? ''
+    expect(tabla).toContain('| Corrección | A favor | En contra | Decisión |')
+    const decididas = ['o', 't', 'campo-de-marte', 'viaducto-union', 'S']
+    for (const id of decididas) expect(tabla, id).toMatch(new RegExp(`^\\| ${id}[ :]`, 'm'))
+    expect(tabla.match(/^\| [^-|]/gm).length - 1).toBe(decididas.length)
+    expect(tabla.match(/\| Aplicada \(#575\)/g)).toHaveLength(3)
+    expect(tabla.match(/\| No se aplica \(#575\)/g)).toHaveLength(2)
   })
 
   it('la r, la u y la ñ se cotejaron con el plano de Mestre de 1889 sin forzar la identificación, con recortes del repo', () => {

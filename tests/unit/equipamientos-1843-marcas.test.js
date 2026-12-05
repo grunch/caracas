@@ -12,13 +12,17 @@ const EPOCA_1843 = 2
 
 // Las letras del plano de 1843 que el atlas de #267 ubicó en el dibujo, con su posición en el mosaico de 1936 y
 // sin marca ni hito que las nombre. La O no entra (Granier-Doyeux pone el oratorio dentro de la casona de San
-// Lázaro, que ya tiene marca), y la o, la t y el Campo de Marte son correcciones que decide el responsable.
+// Lázaro, que ya tiene marca). La o y la t entraron cuando el responsable decidió sus correcciones (#575); el
+// Campo de Marte no.
 const ESPERADAS = {
   'san-antonio-1843': { letra: 'F', clase: undefined },
   'teatro-1843': { letra: 'm', clase: undefined },
   'cementerio-san-pedro': { letra: 'p', clase: 'espacio' },
   'cementerio-britanico': { letra: 'q', clase: 'espacio' },
   'alcabala-del-valle': { letra: 'w', clase: undefined },
+  // decididas por el responsable en #575
+  'campo-santo': { letra: 'o', clase: 'espacio' },
+  'matanza': { letra: 't', clase: undefined },
 }
 const letra = (l) => atlas.elementos.find((e) => e.letra === l)
 // sin tildes: la leyenda trae «Britanico»; el rótulo del mapa lo escribe con tilde
@@ -26,7 +30,7 @@ const sinTildes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '')
 const nombreEnLeyenda = (l) => [...leyenda.iglesias, ...leyenda.puntos_notables].find((e) => e.letra === l)
 
 describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo', () => {
-  it('son cinco, y todas entran en el catálogo de marcas', () => {
+  it('son siete, y todas entran en el catálogo de marcas', () => {
     expect(MARCAS_EQUIPAMIENTOS_1843.map((m) => m.id).toSorted()).toEqual(Object.keys(ESPERADAS).toSorted())
     const ids = new Set(MARCAS.map((m) => m.id))
     for (const id of Object.keys(ESPERADAS)) expect(ids.has(id), id).toBe(true)
@@ -68,5 +72,17 @@ describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo'
         expect(limite.issue, id).toBe('https://github.com/grunch/caracas/issues/267')
       }
     }
+  })
+
+  it('la Matanza cita el recinto de 125 × 125 m y el 34 «Matadero» de Mestre, sin hacer nacer el hito del matadero', () => {
+    const matanza = MARCAS_EQUIPAMIENTOS_1843.find((m) => m.id === 'matanza')
+    expect(matanza.fuente).toMatch(/125 × 125 m/)
+    expect(matanza.fuente).toMatch(/34 «Matadero»/)
+    expect(matanza.hito).toBeUndefined()
+    expect(MARCAS.find((m) => m.id === 'matadero-san-martin')?.nace ?? 3).toBe(3)
+  })
+
+  it('el Campo Santo dice que la o se asigna por eliminación', () => {
+    expect(MARCAS_EQUIPAMIENTOS_1843.find((m) => m.id === 'campo-santo').dudas).toMatch(/por eliminación/)
   })
 })
