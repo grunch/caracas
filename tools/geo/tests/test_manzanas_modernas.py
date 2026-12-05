@@ -235,3 +235,18 @@ def test_el_verde_de_1936_es_la_parte_de_la_caja_de_la_huella_en_verde_o_cultivo
     assert fraccion(box(0,0,9,9))==1
     assert fraccion(box(5,0,14,9))==.5
     assert fraccion(box(30,30,40,40))==0
+
+
+def test_quitar_huellas_no_corre_los_ids_de_las_demas_envolventes():
+    # Codex en #549: el id siembra las casas (tools/manzanas-modernas.mjs), así que una huella que no cuenta (en la
+    # calle o sobre el verde de 1936) y deja vacía su cara no puede correr los ids de las envolventes que siguen.
+    caras=[box(0,0,50,100),box(50,0,100,100),box(0,110,100,200)]
+    en_la_calle=(box(45,45,56,55),4)              # sola: su cara del este queda vacía
+    sobre_el_verde=(box(10,10,30,30),6)           # sola en la cara del oeste
+    al_sur=(box(10,120,90,190),4)
+    ds=datos_con_vida([sobre_el_verde,en_la_calle,al_sur])
+    sin_verde=referencias(ds,6,caras,1)       # sin el verde solo se va la de la calle (M6-0001), sin correr la del sur
+    assert [r['id'] for r in sin_verde]==['M6-0000','M6-0002']
+    refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(0,0,40,40)))
+    assert [r['id'] for r in refs]==['M6-0002']
+    assert Polygon(refs[0]['poligono']).bounds==(10,120,90,190)
