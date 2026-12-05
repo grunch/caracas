@@ -161,10 +161,13 @@ describe('construirHitos', () => {
     // Las vías de ferrocarril fuera de los patios en 1936 (#273: Catia, El Calvario y Sabana Grande, 6,5 km de lecho) suman 6.300:
     // contra main en b59ba595, que mide 712.986 y 1.193.439, se miden 719.286 y 1.199.739; los topes suben a 722.000 y 1.202.000
     // (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(722_000)
+    // Las vías de ferrocarril de 1889 fuera de los patios (#273, el plano de Mestre: 1,8 km de lecho) suman 1.424: contra main
+    // en 085caf43 (con el Congreso de #545), que mide 720.968 y 1.201.421, se miden 722.392 y 1.202.845; los topes suben a
+    // 725.000 y 1.205.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(725_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_202_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_205_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
