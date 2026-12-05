@@ -113,6 +113,7 @@ export function casasDeFila(m,{metro}){
  return (m.lotes??[]).map((lote,i)=>casaDeLote(lote,{semilla:`${m.id}-${i}`,reservas:m.reservas??[],metro})).filter(Boolean)
 }
 /** Una casa de fila sobre su lote (fachada en el primer lado); `paleta` y `huella` si vienen de una casa que ya existía. */
+const FONDO_LOTE_M=4 // FONDO_MINIMO_M de tools/geo/frentes_1936.py: el fondo mínimo de un lote de frente
 export function casaDeLote(lote,{semilla,reservas=[],metro,paleta=null,huella=null}){
  let l=lote,o=l[0],w=dist(o,l[1]),eu=[(l[1][0]-o[0])/w,(l[1][1]-o[1])/w],ev=[-eu[1],eu[0]]
  const proy=(q,e)=>(q[0]-o[0])*e[0]+(q[1]-o[1])*e[1]
@@ -127,5 +128,5 @@ export function casaDeLote(lote,{semilla,reservas=[],metro,paleta=null,huella=nu
  }
  const elegir=a=>a[Math.floor(rnd()*a.length)],s=Math.floor(rnd()*65536)
  paleta??=codificarPaleta(elegir(PERFIL_COLONIAL.muros),elegir(PERFIL_COLONIAL.tejas))
- return ajustarSolarAReservas({paleta,huella:huella??l,marco:[...o,...eu,w,d,0,alas[0][4]],alas,pisos:1,semilla:s},reservas,{metro})
+ return ajustarSolarAReservas({paleta,huella:huella??l,marco:[...o,...eu,w,d,0,alas[0][4]],alas,pisos:1,semilla:s},reservas,{metro,fondoMinimoM:FONDO_LOTE_M})
 }

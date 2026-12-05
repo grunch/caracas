@@ -24,7 +24,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
   ciudad.paletas.push(datos.paletas?.[i]??0);ciudad.vuelos.push(datos.vuelos?.[i]??255)
   if(marcos.has(i))ciudad.marcos.push([n,...marcos.get(i).slice(1)])
  }
- const cedeAnteNueva=filaQueCede(datos,manzanas,trasFrentes)
+ const cedeAnteNueva=filaQueCede(datos,manzanas,trasFrentes,metro)
  datos.vida.forEach(([n,f],i)=>{
   // Se copian los registros exactos de las generaciones anteriores, sin volver a sortearlas.
   if(datos.paletas?.[i]>0&&n>=1&&n<epoca&&f===epoca){
@@ -78,17 +78,23 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
  return {ciudad,informe}
 }
 
+// HOLGURA_M de tools/geo/frentes_1936.py: el alero más largo de una casa (src/alas.js: 0,5 + 0,3 m)
+const HOLGURA_M=.8
 /** De la fila vieja detrás de los frentes, las que pisan una casa nueva que sigue en pie tras las reservas y el recorte
  * (Codex en #574): donde la reserva de un hito se llevó la casa del lote, la heredada no tiene ante quién ceder. */
-function filaQueCede(datos,manzanas,trasFrentes){
+function filaQueCede(datos,manzanas,trasFrentes,metro){
  if(!trasFrentes.size)return new Set()
  const caja=h=>[Math.min(...h.map(p=>p[0])),Math.min(...h.map(p=>p[1])),Math.max(...h.map(p=>p[0])),Math.max(...h.map(p=>p[1]))]
  const nuevas=manzanas.flatMap(m=>m.casas.map(c=>({h:c.huella,b:caja(c.huella)})))
+ const marcos=new Map((datos.marcos??[]).map(m=>[m[0],m]))
+ const pisa=h=>{const b=caja(h);return nuevas.some(c=>c.b[0]<b[2]&&b[0]<c.b[2]&&c.b[1]<b[3]&&b[1]<c.b[3]&&compartenArea(h,c.h))}
  const cede=new Set()
  for(const i of trasFrentes.keys()){
   const [inicio,n]=datos.techos[i]
-  const h=Array.from({length:n},(_,k)=>datos.vertices.slice((inicio+k)*2,(inicio+k)*2+2)),b=caja(h)
-  if(nuevas.some(c=>c.b[0]<b[2]&&b[0]<c.b[2]&&c.b[1]<b[3]&&b[1]<c.b[3]&&compartenArea(h,c.h)))cede.add(i)
+  const h=Array.from({length:n},(_,k)=>datos.vertices.slice((inicio+k)*2,(inicio+k)*2+2))
+  // también la que queda a menos de la holgura de una casa nueva: la huella corrida HOLGURA_M hacia la calle
+  const m=marcos.get(i),paso=HOLGURA_M/metro,corrida=m?h.map(([x,y])=>[x+m[4]*paso,y-m[3]*paso]):null
+  if(pisa(h)||(corrida&&pisa(corrida)))cede.add(i)
  }
  return cede
 }

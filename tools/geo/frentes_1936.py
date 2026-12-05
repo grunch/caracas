@@ -218,8 +218,21 @@ def lotes_de(q, ejes, metro):
                 xy = np.array([c for g in partes(tramo) for c in g.exterior.coords]) - p0
                 a, b = (xy @ u).min(), (xy @ u).max()
                 d0, d1 = (xy @ nv).min(), (xy @ nv).max()
+                # el rectángulo de un tramo quebrado puede volver a pisar un lote ya puesto: se acorta por ese lado
+                pisado = Polygon([p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]).intersection(usado)
+                if pisado.area > 1e-9:
+                    t = np.array([c for g in partes(pisado) for c in g.exterior.coords]) - p0
+                    ts = t @ u
+                    if ts.mean() < (a + b) / 2:
+                        a = max(a, ts.max())
+                    else:
+                        b = min(b, ts.min())
+                    if b <= a:
+                        continue
                 lote = [p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]
-                if (b - a) * metro < LOTE_M / 2 or (d1 - d0) * metro < FONDO_MINIMO_M or tramo.area < .6 * Polygon(lote).area:
+                if Polygon(lote).intersection(usado).area > 1e-6:
+                    continue
+                if (b - a) * metro < LOTE_M / 2 or (d1 - d0) * metro < FONDO_MINIMO_M or tramo.intersection(Polygon(lote)).area < .6 * Polygon(lote).area:
                     continue
                 salida.append([[float(c) for c in v] for v in lote])
                 usado = usado.union(Polygon(lote))
