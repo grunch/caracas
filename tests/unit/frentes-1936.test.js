@@ -1,0 +1,61 @@
+import {describe,it,expect} from 'vitest'
+import {casasDeFila} from '../../tools/manzanas-1772-lib.mjs'
+import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
+import {ALA} from '../../src/alas.js'
+
+// #559, revisión del dueño: el frente de 1936 es una fila de casas sobre la calle, un lote por casa
+describe('casasDeFila: los frentes de 1936',()=>{
+ const metro=.5
+ // dos lotes de 12 × 10 m (24 × 20 px): la fachada es el primer lado, sobre la calle (y=0)
+ const lotes=[[[0,0],[24,0],[24,20],[0,20]],[[24,0],[48,0],[48,20],[24,20]]]
+ const m={id:'M5-0000-F0',lotes,reservas:[]}
+
+ it('levanta una casa por lote, con la fachada sobre la calle y el lote entero',()=>{
+  // Arrange / Act
+  const casas=casasDeFila(m,{metro})
+  // Assert
+  expect(casas).toHaveLength(2)
+  casas.forEach((c,i)=>{
+   expect(c.huella).toEqual(lotes[i])
+   const [ox,oy,eux,euy,w,d,calles]=c.marco
+   expect([ox,oy,eux,euy]).toEqual([lotes[i][0][0],0,1,0])
+   expect([w,d]).toEqual([24,20])
+   expect(calles).toBe(0) // los costados son medianeras, no esquinas
+  })
+ })
+
+ it('la crujía de la calle tiene el fondo de una casa, no se aplasta en un lote angosto',()=>{
+  const casas=casasDeFila(m,{metro})
+  for(const c of casas){
+   const frente=c.alas.find(a=>a[0]===ALA.FRENTE)
+   expect(frente).toBeTruthy()
+   const fondo=(frente[4]-frente[2])*metro
+   expect(fondo).toBeGreaterThanOrEqual(5)
+   // ninguna ala más angosta que 2,5 m
+   for(const a of c.alas.filter(a=>a[0]!==ALA.PATIO&&a[0]!==ALA.SOLAR))expect(Math.min(a[3]-a[1],a[4]-a[2])*metro).toBeGreaterThanOrEqual(2.5)
+  }
+ })
+
+ it('un lote poco hondo es una sola crujía',()=>{
+  const bajo={id:'M5-0001-F0',lotes:[[[0,0],[24,0],[24,14],[0,14]]],reservas:[]}
+  const [c]=casasDeFila(bajo,{metro})
+  expect(c.alas).toEqual([[ALA.FRENTE,0,0,24,14]])
+ })
+
+ it('acepta lotes en el otro sentido de giro',()=>{
+  // la calle sigue en y=0, pero el lote crece hacia -y
+  const [c]=casasDeFila({id:'x',lotes:[[[0,0],[24,0],[24,-20],[0,-20]]],reservas:[]},{metro})
+  expect(c.marco[5]).toBe(20)
+  expect(c.huella.slice(0,2).every(([,y])=>y===0)).toBe(true)
+ })
+})
+
+describe('integrarManzanasEpoca: la fila vieja detrás de un frente',()=>{
+ it('retira las casas heredadas que quedan detrás de un frente nuevo',()=>{
+  const datos={vertices:[0,0,10,0,10,10,0,10,20,0,30,0,30,10,20,10],techos:[[0,4],[4,4]],vida:[[1,5],[1,5]],historia:[[1,1,1,1,1,1],[1,1,1,1,1,1]],paletas:[3,3],vuelos:[255,255],marcos:[],alas:[]}
+  const {ciudad,informe}=integrarManzanasEpoca(datos,[],5,{trasFrentes:new Set([0])})
+  expect(informe.casasRetiradasTrasFrente).toBe(1)
+  expect(informe.casasHeredadas).toBe(1)
+  expect(ciudad.vida).toEqual([[1,5],[1,6]])
+ })
+})

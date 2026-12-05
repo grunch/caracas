@@ -157,3 +157,69 @@ def test_dos_referencias_que_se_pisan_no_dan_dos_frentes_encima():
                      [CARA.exterior], todo_edificado, [], 5, 1)
     assert [p['id'] for p in piezas] == ['M5-0000-F0']
     assert Polygon(piezas[0]['limite']).bounds == (3, 3, 97, 15)
+
+
+# --- #559, revisión del dueño: solo franjas de fachada, en lotes, y sin la fila vieja detrás ---
+
+from shapely.geometry import LineString  # noqa: E402
+
+from frentes_1936 import AREA_MAXIMA_M2, FONDO_MAXIMO_M, HASTA_EL_EJE_M, LOTE_M, casas_tras_frentes, lotes_de  # noqa: E402
+
+CALLE_SUR = LineString([(-10, 0), (110, 0)])
+
+
+def test_el_frente_es_una_franja_de_fachada_y_no_rellena_la_cuadra():
+    # la heredada a 35 m de la calle: el frente llega solo hasta el fondo de una fila de casas
+    vieja = box(3, 35, 97, 57)
+    (frente,) = frentes([ref(box(3, 3, 97, 57))], [vieja], [], [CALLE_SUR], todo_edificado, [], 5, 1)
+    x0, y0, x1, y1 = Polygon(frente['limite']).bounds
+    assert (x0, x1) == (3, 97)
+    assert y1 <= HASTA_EL_EJE_M + FONDO_MAXIMO_M + 1e-9
+    assert len(frente['lotes']) == round(94 / LOTE_M)
+
+
+def test_una_pieza_irregular_no_es_un_frente():
+    # una L: la franja de la calle y un brazo que se mete entre dos heredadas
+    viejas = [box(3, 12, 40, 57), box(52, 12, 97, 57)]
+    (frente,) = frentes([ref(box(3, 3, 97, 57))], viejas, [], [CALLE_SUR], todo_edificado, [], 5, 1)
+    # el brazo se cae (más hondo que ancho) y queda solo la franja sobre la calle
+    assert Polygon(frente['limite']).bounds[3] <= 12 + 1e-9
+
+
+def test_lo_edificado_entre_dos_heredadas_no_es_un_frente():
+    # el hueco de 12 m entre dos heredadas que llegan a la calle es más hondo que ancho: no es una fila sobre la calle
+    a, b = box(3, 3, 44, 57), box(56, 3, 97, 57)
+    assert frentes([ref(box(3, 3, 97, 57))], [a, b], [], [CALLE_SUR], todo_edificado, [], 5, 1) == []
+
+
+def test_un_frente_mayor_que_el_maximo_no_entra():
+    # 400 m de calle con 14 m de fondo pasan de AREA_MAXIMA_M2
+    largo = AREA_MAXIMA_M2 / 14 + 20
+    vieja = box(0, 17, largo, 40)
+    eje = LineString([(-10, 0), (largo + 10, 0)])
+    assert frentes([ref(box(0, 3, largo, 40))], [vieja], [], [eje], todo_edificado, [], 5, 1) == []
+
+
+def test_los_lotes_del_frente_dan_a_la_calle():
+    franja = box(3, 3, 63, 15)
+    lotes = lotes_de(franja, [CALLE_SUR], 1)
+    assert len(lotes) == round(60 / LOTE_M)  # 60 m de calle en lotes del frente de una casa del plano
+    for l in lotes:
+        p = Polygon(l)
+        assert p.within(franja.buffer(1e-6))
+        # el primer lado del lote es la fachada: el que mira a la calle
+        (ax, ay), (bx, by) = l[0], l[1]
+        assert ay == by == 3
+        assert abs(bx - ax) >= 10
+
+
+def test_se_retira_la_fila_vieja_que_queda_detras_del_frente():
+    # dos casas de la heredada: una con la fachada sobre el borde sur (detrás del frente) y otra sobre el oeste
+    detras = box(10, 16, 25, 30)
+    costado = box(4, 32, 16, 47)
+    datos = {'vertices': [v for p in (detras, costado) for xy in list(p.exterior.coords)[:-1] for v in xy],
+             'techos': [[0, 4, 1, 0, 0], [4, 4, 1, 0, 0]], 'vida': [[1, 5], [1, 5]], 'paletas': [3, 3],
+             # marco: índice, origen, eje de la fachada, frente, fondo (px)
+             'marcos': [[0, 10, 16, 1, 0, 15, 14, 1, 4], [1, 4, 47, 0, -1, 15, 12, 1, 4]]}
+    frente = box(3, 3, 97, 14)
+    assert casas_tras_frentes(datos, [frente], 5, 1) == [0]
