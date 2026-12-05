@@ -1,7 +1,8 @@
 """Mide las vías de los patios ferroviarios de #273 contra las manzanas de cada época (specs/13, R13).
 
 Uso: .venv/bin/python tools/geo/ferrocarriles_manzanas.py
-Lee las lecturas de src/hitos/datos/ferrocarriles-vias.js (el bloque `LECTURAS`, que es JSON), arma el lecho de cada
+Lee las lecturas de src/hitos/datos/ferrocarriles-vias.js y de src/hitos/datos/ferrocarriles-vias-1889.js (las vías
+de 1889 fuera de los patios, que se miden como `<línea>-fuera-1889`) (el bloque `LECTURAS`, que es JSON), arma el lecho de cada
 vía con el mismo ancho que el sitio (2,5 m, src/hitos/datos/ferrocarriles.js) y escribe en
 docs/ferrocarriles-georreferencia.json la clave «medicion»: por patio y plano, el largo de vía, el área del lecho y lo
 que pisa de las manzanas de cada época en que se dibuja (los informes de retiro, fuentes/derivados/retiro<año>/) y la
@@ -17,6 +18,7 @@ from shapely.ops import unary_union
 
 RAIZ = Path(__file__).resolve().parents[2]
 VIAS_JS = RAIZ / 'src/hitos/datos/ferrocarriles-vias.js'
+VIAS_1889_JS = RAIZ / 'src/hitos/datos/ferrocarriles-vias-1889.js'
 DOSSIER = RAIZ / 'docs/ferrocarriles-georreferencia.json'
 METRO = 0.5
 ANCHO_LECHO_M = 2.5
@@ -29,8 +31,15 @@ def leer_lecturas(texto):
     """El bloque `const LECTURAS = {…} // fin de las lecturas` del módulo, como dict."""
     m = re.search(r'const LECTURAS = (\{.*?\}) // fin de las lecturas', texto, re.S)
     if not m:
-        raise ValueError('no encuentro el bloque LECTURAS en ferrocarriles-vias.js')
+        raise ValueError('no encuentro el bloque LECTURAS')
     return json.loads(m.group(1))
+
+
+def todas_las_lecturas():
+    """Las vías de los patios por plano y, como `<línea>-fuera`, las de 1889 fuera de los patios."""
+    lecturas = leer_lecturas(VIAS_JS.read_text())
+    fuera = leer_lecturas(VIAS_1889_JS.read_text())
+    return {**lecturas, **{f'{linea}-fuera': {'1889': vias} for linea, vias in fuera.items()}}
 
 
 def largo_m(vias):
@@ -78,7 +87,7 @@ def planos():
 
 
 def main():
-    lecturas = leer_lecturas(VIAS_JS.read_text())
+    lecturas = todas_las_lecturas()
     cache, medicion = {}, {}
     for patio, por_plano in lecturas.items():
         for plano, vias in por_plano.items():

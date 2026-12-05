@@ -1,7 +1,8 @@
 import pytest
 from shapely.geometry import box
 
-from tools.geo.ferrocarriles_manzanas import ANCHO_LECHO_M, VIAS_JS, corrimiento_m, largo_m, lecho, leer_lecturas, pisadas
+from tools.geo.ferrocarriles_manzanas import (ANCHO_LECHO_M, VIAS_1889_JS, VIAS_JS, corrimiento_m, largo_m, lecho, leer_lecturas,
+                                              pisadas, todas_las_lecturas)
 
 
 def test_lee_el_bloque_de_lecturas_del_modulo():
@@ -37,3 +38,12 @@ def test_lo_que_pisa_de_cada_manzana_con_su_fraccion():
 def test_corrimiento_es_la_mediana_de_la_distancia_de_los_vertices():
     referencia = [[[0, 0], [1000, 0]]]
     assert corrimiento_m([[[0, 20], [500, 20], [1000, 40]]], referencia) == 10  # 20 px = 10 m
+
+
+def test_las_lineas_de_1889_fuera_de_los_patios_se_miden_aparte_de_los_patios():
+    fuera = leer_lecturas(VIAS_1889_JS.read_text())
+    assert sorted(fuera) == ['central', 'el-valle', 'gran-ferrocarril', 'la-guaira']
+    todas = todas_las_lecturas()
+    for linea, vias in fuera.items():
+        assert todas[f'{linea}-fuera'] == {'1889': vias}  # sin pisar el patio del mismo nombre
+    assert todas['la-guaira'] == leer_lecturas(VIAS_JS.read_text())['la-guaira']

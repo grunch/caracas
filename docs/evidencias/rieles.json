@@ -178,7 +178,7 @@
      "error_m": 12.93,
      "medible": false,
      "recorte": {"caja":[6600,6000,7450,6900]},
-     "lectura": "Rótulo de la línea y «Estación». Vía en trazo ajedrezado que sube desde el sur por (6800, 6900) y entra entre dos galpones largos (6880–7000, 6200–6540), con edificio de cabecera hacia la plaza de «Santa Inez»."
+     "lectura": "Rótulo de la línea y «Estación». Vía en trazo ajedrezado que sube desde el sur por (6800, 6900) y entra entre dos galpones largos (6880–7000, 6200–6540), con edificio de cabecera hacia la plaza de «Santa Inez». Fuera del patio, la vía sigue al noroeste junto al río Caroata hasta donde el plano la termina con la flecha «La Guayra», en (6478, 5767): digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js."
     },
     {
      "anio": 1911,
@@ -315,7 +315,7 @@
      "error_m": 12.93,
      "medible": false,
      "recorte": {"caja":[12900,7200,13900,8100]},
-     "lectura": "Rótulo «Estación» en (13450, 7630), un edificio en rosa (13500–13650, 7700–7820) y la vía en trazo ajedrezado que sale hacia el este desde (13660, 7760). Alrededor, calles en línea de puntos, sin abrir."
+     "lectura": "Rótulo «Estación» en (13450, 7630), un edificio en rosa (13500–13650, 7700–7820) y la vía en trazo ajedrezado que sale hacia el este desde (13660, 7760). Alrededor, calles en línea de puntos, sin abrir. Fuera del patio, el trazo sigue al este hasta (14317, 7742), junto al rótulo «Ferrocarril Central» y la flecha «Petare →»: digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js."
     },
     {
      "anio": 1911,
@@ -372,22 +372,36 @@
    "encuadre": "parcial",
    "desde": 1890,
    "fuentesCronologia": ["css","cil"],
-   "nota": "Su primer tramo abre en 1890, lo que hace improbable que hubiera algo en 1889; pero el plano de 1889 no cubre Palo Grande y no puede acreditarlo: ese corte queda «no se sabe». `tools/geo/estilos.py` lo fecha en 1894, que es la línea completa a Valencia.",
+   "nota": "Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibuja la vía que sale al sur del patio de Caño Amarillo, cruza bajo el Paseo El Calvario por un túnel y sigue por El Guarataro hacia el oeste, y su texto cuenta la línea a «Antímano (Gran Ferrocarril de Venezuela)» entre las cuatro que parten de la ciudad: en 1889 va «en obra», inferida, porque el plano no dice si ya corría. `tools/geo/estilos.py` lo fecha en 1894, que es la línea completa a Valencia.",
    "contradicciones": [
     {
      "asunto": "Cuándo queda completa la línea a Valencia",
      "estado": "pendiente",
      "afirmaciones": [{"dice":"Llega a Valencia el 30 de diciembre de 1893","fuente":"cil"},{"dice":"Se completa en febrero de 1894","fuente":"wen"},{"dice":"Inauguración el 1 de febrero de 1894","fuente":"wes"}]
+    },
+    {
+     "asunto": "Si en 1889 la vía ya estaba en servicio",
+     "estado": "pendiente",
+     "afirmaciones": [{"dice":"El texto del plano de 1889 cuenta la línea a Antímano entre las cuatro que «parten» de la ciudad, y el plano dibuja su vía","fuente":"plano1889"},{"dice":"El primer tramo abre en 1890","fuente":"css"},{"dice":"Llega a Las Adjuntas en febrero de 1890","fuente":"cil"}]
     }
    ],
    "desconocido": [
     "Desde cuándo es Palo Grande su estación de Caracas",
     "Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución",
-    "El túnel de El Calvario: el plano de 1936 no dibuja vía entre el patio de Caño Amarillo y el pie del cerro, y sus bocas no se pudieron documentar. La vía entre el túnel y Palo Grande solo se leyó en el plano de 1936",
+    "El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1936 no dibuja vía entre el patio de Caño Amarillo y el pie del cerro, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en el plano de 1936; en el de 1889, hasta el borde del calce, en El Guarataro",
     "Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966"
    ],
    "nombres": [{"nombre":"Estación Palo Grande","desde":null,"hasta":null,"fuentes":["plano1911","plano1936"]}],
    "cronologia": [
+    {
+     "tipo": "obra",
+     "fecha": {"desde":1889,"hasta":1889},
+     "dice": "El plano de 1889 dibuja la vía del sur del patio de Caño Amarillo, con un túnel bajo el Paseo El Calvario, hacia El Guarataro, y su texto cuenta la línea a Antímano. Que esa vía sea la del Gran Ferrocarril es una inferencia: el plano no la rotula",
+     "cita": "«De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle» (texto «Datos generales» del plano)",
+     "fuentes": ["plano1889"],
+     "certeza": "inferida",
+     "disputa": "Si en 1889 la vía ya estaba en servicio"
+    },
     {
      "tipo": "apertura",
      "fecha": {"desde":1890,"hasta":1890},
@@ -450,18 +464,24 @@
    "etapas": [
     {
      "anio": 1889,
-     "estado": "desconocido",
+     "estado": "obra",
      "certeza": "inferida",
      "documento": "plano1889",
      "fuentes": ["plano1889"],
      "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
      "nombre": null,
-     "contradicciones": [],
+     "contradicciones": [
+      {
+       "asunto": "Si en 1889 la vía ya estaba en servicio",
+       "estado": "pendiente",
+       "afirmaciones": [{"dice":"El texto del plano de 1889 cuenta la línea a Antímano entre las cuatro que «parten» de la ciudad, y el plano dibuja su vía","fuente":"plano1889"},{"dice":"El primer tramo abre en 1890","fuente":"css"},{"dice":"Llega a Las Adjuntas en febrero de 1890","fuente":"cil"}]
+      }
+     ],
      "ancho_m": null,
      "error_m": 12.93,
      "medible": false,
-     "recorte": null,
-     "lectura": "Palo Grande queda fuera de la hoja de Mestre: el plano no puede acreditar ni negar la estación. Junto a la del ferrocarril de La Guaira no dibuja una segunda vía. La apertura del primer tramo en 1890 hace improbable que existiera, y nada más."
+     "recorte": {"caja":[5853,6700,7300,8150]},
+     "lectura": "Palo Grande queda fuera de la hoja de Mestre, pero la vía no: del sur del patio de la «Estación» de Caño Amarillo sale el mismo trazo ajedrezado de «Ferrocarril La Guaira a Caracas», hasta una barra en (6890, 6975); de ahí, dos líneas finas de trazos cruzan bajo el Paseo El Calvario hasta otra barra en (7135, 7276) —un túnel de 194 m en el calce—, y el trazo sigue por la Pedrera de San Felipe y El Guarataro hasta el borde del calce, en (5855, 8075). El plano no la rotula; su texto dice «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle». Que sea la del Gran Ferrocarril es una inferencia: es la única de las cuatro que puede ir hacia Antímano, y su recorrido es el que Cilento da a la línea (de la estación de Caño Amarillo por el túnel de El Calvario hacia Antímano). Si corría en 1889 o estaba en obra (el primer tramo abre en 1890), no se sabe. Digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js."
     },
     {
      "anio": 1911,
@@ -515,11 +535,15 @@
    "tipo": "ferrocarril",
    "nombre": "Ferrocarril del Sur o de El Valle",
    "sistema": "Ferrocarriles",
-   "encuadre": "sin medir",
+   "encuadre": "parcial",
    "desde": 1883,
    "fuentesCronologia": ["css"],
    "contradicciones": [],
-   "desconocido": ["Su traza y su estación de Las Flores: ningún plano se leyó para esta línea","Cuándo deja de correr a vapor"],
+   "desconocido": [
+    "Su traza más allá del marco del plano de 1889, que la corta al suroeste del Puente de Hierro, y en los planos de 1911, 1936 y 1946, que no se leyeron para esta línea",
+    "Cuándo deja de correr a vapor"
+   ],
+   "nombres": [{"nombre":"Estación del Ferrocarril del Valle","desde":null,"hasta":null,"fuentes":["plano1889"]}],
    "cronologia": [
     {
      "tipo": "apertura",
@@ -546,7 +570,23 @@
      "certeza": "documentada"
     }
    ],
-   "etapas": []
+   "etapas": [
+    {
+     "anio": 1889,
+     "estado": "existente",
+     "certeza": "documentada",
+     "documento": "plano1889",
+     "fuentes": ["plano1889"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1889,"hasta":1889},
+     "nombre": "Estación del Ferrocarril del Valle",
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": 12.93,
+     "medible": false,
+     "recorte": {"caja":[8700,9600,9400,10100]},
+     "lectura": "Rótulo «Estación del FERROCARRIL DEL VALLE» al sur del Puente de Hierro, con un edificio en rosa y galpones; la vía en trazo ajedrezado sale de (9295, 9662) al sur y dobla al oeste, junto a «Mi Rancho», hasta el marco de la hoja en (8778, 10042). El texto del plano la cuenta entre las cuatro líneas férreas que parten de la ciudad. Digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js."
+    }
+   ]
   },
   {
    "id": "riel:tranvia-animal",
