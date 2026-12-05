@@ -1,7 +1,8 @@
 /**
  * El botón «Ver el plano de <año>» del panel de la línea de tiempo (T25b), con el visor diferido (#422, Fase
  * A4): el botón está desde el principio y el panel del visor (src/visor-plano-panel.js, el <dialog>, el
- * arrastre y el pellizco) llega con un import() la primera vez que se acerca el puntero o el foco, o al tocarlo.
+ * arrastre y el pellizco) llega con un import() aparte: src/main.js lo pide en cuanto pone el botón, y si esa
+ * bajada falló, se reintenta al acercarle el puntero o el foco, o al tocarlo.
  */
 
 const SIN_ESTADO = Object.freeze({ k: 1, x: 0, y: 0 })
@@ -24,7 +25,7 @@ export function crearBotonDelPlano() {
 /**
  * `contenedor`: donde va el botón. `cargar()`: promesa del módulo del panel. El resto (`indice`, `base`,
  * `añoBase`, `liviano`) pasa tal cual a `crearVisorDePlano`. Devuelve lo mismo que el panel:
- * { elegir(epoca), abrir(), cerrar(), boton, abierto, estado }; `abrir()` es una promesa.
+ * { elegir(epoca), abrir(), precargar(), cerrar(), boton, abierto, estado }; `abrir()` es una promesa.
  */
 export function crearVisorDiferido({ contenedor, cargar = () => import('./visor-plano-panel.js'), ...opciones }) {
   const boton = crearBotonDelPlano()
@@ -63,6 +64,8 @@ export function crearVisorDiferido({ contenedor, cargar = () => import('./visor-
       else rotularBoton(boton, nueva, false)
     },
     abrir,
+    /** Baja el panel sin abrirlo (src/main.js lo pide en cuanto pone el botón). */
+    precargar: adelantar,
     cerrar() { visor?.cerrar() },
     boton,
     get abierto() { return Boolean(visor?.abierto) },

@@ -128,6 +128,27 @@ describe('el botón «Ver el plano de…», con el visor diferido (#422)', () =>
     expect(cargar).toHaveBeenCalledTimes(1)
   })
 
+  test('precargar() baja el panel sin abrirlo, una sola vez, y no falla aunque no haya red', async () => {
+    // Arrange
+    const { visto, modulo } = moduloFalso()
+    const cargar = vi.fn().mockRejectedValueOnce(new Error('sin red')).mockResolvedValueOnce(modulo)
+    const visor = crearVisorDiferido({ contenedor, cargar, ...OPCIONES })
+    visor.elegir(E1772)
+
+    // Act
+    visor.precargar()
+    await Promise.resolve()
+    await Promise.resolve()
+    visor.precargar()
+    await Promise.resolve()
+    visor.precargar()
+
+    // Assert: el fallo no queda guardado; la segunda vez baja y la tercera no repite
+    expect(cargar).toHaveBeenCalledTimes(2)
+    expect(visto.aperturas).toBe(0)
+    expect(visor.abierto).toBe(false)
+  })
+
   test('si la bajada falla lo avisa en el botón y el toque siguiente la reintenta', async () => {
     // Arrange
     const { visto, modulo } = moduloFalso()

@@ -425,6 +425,9 @@ Promise.all([crecePedido, indicePlanos])
       indice: () => fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((j) => j.planos),
     })
     visorPlano.elegir(planoBaseDe(epocas, epocas[lineaDeTiempo.actual]))
+    // el panel (~3 kB con gzip) se pide ya, fuera del JS de entrada: si bajara recién al tocar el botón, con
+    // el hilo principal ocupado levantando una época el visor tardaría segundos en abrir (lo vio el E2E de 1946)
+    visorPlano.precargar()
     pedirMascaras() // el agua, para la hoja en tinta de antes de 1936
     // las calles de 1772 sobre el suelo liso de su época (src/calles-epoca.js); con ?planos se ve el plano de la época
     if (!params.has('planos')) {
