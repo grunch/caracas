@@ -1,9 +1,15 @@
 // Los hitos livianos (#422, Fase A4): lo que el hilo de la página lee de cada hito, sin sus `partes`, para que
 // los datos de la geometría no viajen en el JS de entrada. Tienen que dar exactamente lo mismo que los completos.
+// Las huellas (qué techos y árboles quita cada hito) no hacen falta hasta que llegan las casas: van aparte, en
+// src/hitos/huellas.js, que la página pide con import() al arrancar.
 import { describe, expect, test } from 'vitest'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { HITOS_LIVIANOS } from '../../src/hitos/livianos.js'
-import { CAMPOS_LIVIANOS, livianoDe, hitosLivianosDeJSON, codigoDeHitosLivianos } from '../../src/hitos/livianos-lib.js'
+import { HITOS_CON_HUELLAS } from '../../src/hitos/huellas.js'
+import {
+  CAMPOS_LIVIANOS, CAMPOS_HUELLAS, CAMPOS_AL_ABRIR, CAMPOS_CON_HUELLAS, LIVIANOS_AL_ABRIR, LIVIANOS_CON_HUELLAS,
+  livianoDe, hitosLivianosDeJSON, codigoDeHitosLivianos,
+} from '../../src/hitos/livianos-lib.js'
 import { hitosLivianosVite } from '../../tools/rendimiento/hitos-livianos-vite.mjs'
 import { zonasDeSupresion } from '../../src/hitos/suprimir.js'
 import { poligonosConVida } from '../../src/hitos/datos/fases-geometricas.js'
@@ -49,13 +55,9 @@ describe('HITOS_LIVIANOS', () => {
     expect(Object.isFrozen(HITOS_LIVIANOS)).toBe(true)
   })
 
-  test('las zonas que suprimen techos son las mismas', () => {
-    expect(zonasDeSupresion(HITOS_LIVIANOS)).toEqual(zonasDeSupresion(HITOS))
-  })
-
-  test('las zonas sin árboles son las mismas', () => {
-    const zonas = (hitos) => hitos.flatMap((h) => poligonosConVida(h, 'sinArboles'))
-    expect(zonas(HITOS_LIVIANOS)).toEqual(zonas(HITOS))
+  test('no traen las huellas: esas llegan después, con src/hitos/huellas.js', () => {
+    const conHuella = HITOS_LIVIANOS.filter((h) => CAMPOS_HUELLAS.some((c) => c in h)).map((h) => h.id)
+    expect(conHuella).toEqual([])
   })
 
   test('las terrazas son las mismas', () => {
@@ -81,10 +83,60 @@ describe('HITOS_LIVIANOS', () => {
   })
 })
 
+describe('los campos: al abrir y con las huellas', () => {
+  test('las huellas y los de abrir se reparten los campos livianos, sin repetir ninguno', () => {
+    expect([...CAMPOS_AL_ABRIR, ...CAMPOS_HUELLAS].sort()).toEqual([...CAMPOS_LIVIANOS].sort())
+    expect(CAMPOS_AL_ABRIR.filter((c) => CAMPOS_HUELLAS.includes(c))).toEqual([])
+  })
+
+  test('las huellas son lo que quita techos y árboles, y no lo que usan el terreno, el shader, las marcas o el buscador', () => {
+    expect(CAMPOS_HUELLAS).toEqual(expect.arrayContaining(['suprime', 'suprimePorEpoca', 'sinArboles', 'sinArbolesPorEpoca']))
+    for (const c of ['id', 'nombre', 'x', 'y', 'eje', 'nace', 'muere', 'terraza', 'sueloPropio', 'sueloPropioPorEpoca']) {
+      expect(CAMPOS_AL_ABRIR).toContain(c)
+    }
+  })
+
+  test('livianoDe deja solo los campos que se le piden', () => {
+    // Arrange
+    const hito = { id: 'h', x: 1, suprime: [[[0, 0], [1, 0], [1, 1]]], partes: [] }
+
+    // Act
+    const alAbrir = livianoDe(hito, CAMPOS_AL_ABRIR)
+    const conHuellas = livianoDe(hito, CAMPOS_LIVIANOS)
+
+    // Assert
+    expect(alAbrir).toEqual({ id: 'h', x: 1 })
+    expect(conHuellas).toEqual({ id: 'h', x: 1, suprime: hito.suprime })
+  })
+})
+
+describe('HITOS_CON_HUELLAS (src/hitos/huellas.js)', () => {
+  test('un hito por hito, en el mismo orden, sin partes y congelados', () => {
+    expect(HITOS_CON_HUELLAS.map((h) => h.id)).toEqual(HITOS.map((h) => h.id))
+    expect(HITOS_CON_HUELLAS.every((h) => !('partes' in h))).toBe(true)
+    expect(Object.isFrozen(HITOS_CON_HUELLAS)).toBe(true)
+  })
+
+  test('las zonas que suprimen techos son las mismas', () => {
+    expect(zonasDeSupresion(HITOS_CON_HUELLAS)).toEqual(zonasDeSupresion(HITOS))
+  })
+
+  test('las zonas sin árboles son las mismas', () => {
+    const zonas = (hitos) => hitos.flatMap((h) => poligonosConVida(h, 'sinArboles'))
+    expect(zonas(HITOS_CON_HUELLAS)).toEqual(zonas(HITOS))
+  })
+
+  test('solo traen el id, la vida y las huellas: lo de abrir no se baja dos veces', () => {
+    expect(CAMPOS_CON_HUELLAS).toEqual(['id', 'nace', 'muere', ...CAMPOS_HUELLAS])
+    expect(HITOS_CON_HUELLAS.flatMap((h) => Object.keys(h)).filter((c) => !CAMPOS_CON_HUELLAS.includes(c))).toEqual([])
+    expect(HITOS_CON_HUELLAS).toEqual(HITOS.map((h) => livianoDe(h, CAMPOS_CON_HUELLAS)))
+  })
+})
+
 describe('el JSON de los livianos (lo que el build mete en el JS de entrada)', () => {
   test('ida y vuelta por JSON da los mismos hitos livianos', () => {
     // Arrange
-    const texto = JSON.stringify(HITOS.map(livianoDe))
+    const texto = JSON.stringify(HITOS.map((h) => livianoDe(h, CAMPOS_AL_ABRIR)))
 
     // Act
     const vuelta = hitosLivianosDeJSON(texto)
@@ -110,6 +162,24 @@ describe('el JSON de los livianos (lo que el build mete en el JS de entrada)', (
     // Assert
     expect(modulo.HITOS_LIVIANOS).toEqual(HITOS_LIVIANOS)
   })
+
+  test('el módulo generado de las huellas exporta HITOS_CON_HUELLAS igual al de los datos', async () => {
+    // Arrange
+    const codigo = codigoDeHitosLivianos(HITOS, LIVIANOS_CON_HUELLAS)
+    const url = new URL('../../src/hitos/livianos-lib.js', import.meta.url).href
+
+    // Act
+    const modulo = await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(codigo.replace('./livianos-lib.js', url))}`)
+
+    // Assert
+    expect(modulo.HITOS_CON_HUELLAS).toEqual(HITOS_CON_HUELLAS)
+    expect(modulo.HITOS_LIVIANOS).toBeUndefined()
+  })
+
+  test('sin opciones, el módulo es el de abrir', () => {
+    expect(codigoDeHitosLivianos([{ id: 'a', suprime: [] }])).toBe(codigoDeHitosLivianos([{ id: 'a', suprime: [] }], LIVIANOS_AL_ABRIR))
+    expect(codigoDeHitosLivianos([{ id: 'a', suprime: [] }])).not.toContain('suprime')
+  })
 })
 
 describe('el plugin del build', () => {
@@ -126,6 +196,33 @@ describe('el plugin del build', () => {
     expect(codigo).toContain('hitosLivianosDeJSON(')
     expect(codigo).not.toContain('datos/index.js')
     expect(codigo).not.toContain('partes')
+  })
+
+  test('en el build reemplaza también el módulo de las huellas, con ellas', async () => {
+    // Arrange
+    const plugin = hitosLivianosVite()
+
+    // Act
+    const codigo = await plugin.load(ruta.replace('livianos.js', 'huellas.js'))
+
+    // Assert
+    expect(codigo).toContain('export const HITOS_CON_HUELLAS = hitosLivianosDeJSON(')
+    expect(codigo).toContain('sinArboles')
+    expect(codigo).not.toContain('datos/index.js')
+    expect(codigo).not.toContain('partes')
+  })
+
+  test('el de abrir no lleva las huellas, y el de las huellas sí', async () => {
+    // Arrange: así aparece una clave dentro del JSON escrito como texto en el módulo
+    const clave = (c) => `\\"${c}\\":`
+
+    // Act
+    const alAbrir = await hitosLivianosVite().load(ruta)
+    const huellas = await hitosLivianosVite().load(ruta.replace('livianos.js', 'huellas.js'))
+
+    // Assert
+    for (const c of CAMPOS_HUELLAS) expect(alAbrir).not.toContain(clave(c))
+    for (const c of ['suprime', 'sinArboles', 'suprimePorEpoca', 'sinArbolesPorEpoca']) expect(huellas).toContain(clave(c))
   })
 
   test('no toca los demás módulos', async () => {
