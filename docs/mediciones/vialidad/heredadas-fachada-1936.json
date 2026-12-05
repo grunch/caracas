@@ -1,5 +1,5 @@
 {
- "_nota": "Paso 3 de #269 rehecho según la decisión del dueño (franjas de fachada y sin la fila vieja). antes_559: main 0e0a189a con los datos de #552; main: 7ea2af1f (#559 fusionado), sus datos regenerados desde retiro-1936 con c7525e3a; rama: fix/heredadas-1936-franjas regenerada desde retiro-1936. Manzanas de retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (iguales si coinciden en más del 99,9 %), casas en pie de ciudad.pak con los hitos puestos, R13 de tools/hitos-manzanas-tabla.mjs; los nueve tramos con tools/geo/ejes_1936.py --descomponer.",
+ "_nota": "Paso 3 de #269 rehecho según la decisión del dueño (franjas de fachada; la fila vieja recortada hasta la franja, #574). antes_559: main 0e0a189a con los datos de #552; main: 7ea2af1f (#559 fusionado), sus datos regenerados desde retiro-1936 con c7525e3a; rama: fix/heredadas-1936-franjas regenerada desde retiro-1936. Manzanas de retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (iguales si coinciden en más del 99,9 %), casas en pie de ciudad.pak con los hitos puestos, R13 de tools/hitos-manzanas-tabla.mjs; los nueve tramos con tools/geo/ejes_1936.py --descomponer.",
  "regla": {
   "clases_edificadas": [
    2,
@@ -17,7 +17,6 @@
   "fondo_maximo_m": 24,
   "area_maxima_m2": 5000,
   "lote_m": 12,
-  "fila_vieja_m": 12,
   "solo_en": 1936,
   "medidas_del_plano": {
    "casas": 10851,
@@ -31,6 +30,13 @@
     "p75": 13.0
    },
    "fila_vieja_m": "fachadas de las casas heredadas que miran a un frente: 0–3 m o 6–11 m (864 casas a menos de 20 m)"
+  },
+  "fila_vieja": {
+   "rayo_m": 12,
+   "holgura_m": 0.8,
+   "holgura": "el alero más largo de una casa (src/alas.js: 0,5 + 0,3 m)",
+   "fondo_minimo_m": 4,
+   "solo_ante_casas_nuevas_en_pie": true
   }
  },
  "epocas": {
@@ -232,7 +238,7 @@
    "casas_en_pie": {
     "antes_559": 15245,
     "main": 16617,
-    "rama": 15500
+    "rama": 16000
    },
    "r13": {
     "antes_559": {
@@ -275,7 +281,7 @@
    "casas_en_pie": {
     "antes_559": 18957,
     "main": 20262,
-    "rama": 19216
+    "rama": 19681
    },
    "r13": {
     "antes_559": {
@@ -326,7 +332,8 @@
     26.5
    ],
    "retiradas_por_hito": 7,
-   "casas_retiradas_tras_frente": 512
+   "casas_retiradas_tras_frente": 12,
+   "casas_recortadas_tras_frente": 56
   },
   "1946": {
    "piezas": 144,
@@ -575,5 +582,53 @@
    ],
    "manzanas_1946_m": 19.5
   }
- ]
+ ],
+ "fila_vieja": {
+  "1936": {
+   "recortadas": 56,
+   "retiradas": 12,
+   "primera_version_574_retiradas": 512,
+   "corte_m": {
+    "p10": 0.8,
+    "p50": 3.2,
+    "p90": 12.2
+   },
+   "fondo_que_queda_m": {
+    "p10": 13.4,
+    "p50": 25.4,
+    "p90": 36.2
+   }
+  },
+  "1946": {
+   "recortadas": 0,
+   "retiradas": 0
+  },
+  "por_tramo_100m": {
+   "Fuerzas Armadas (10513, 5134)": [
+    4,
+    1
+   ],
+   "Urdaneta (7805, 6238)": [
+    0,
+    0
+   ],
+   "Urdaneta (10932, 6809)": [
+    0,
+    0
+   ],
+   "Baralt (7952, 8626)": [
+    5,
+    1
+   ],
+   "Baralt (8015, 8335)": [
+    2,
+    1
+   ],
+   "San Agustín (9965, 8725)": [
+    0,
+    0
+   ],
+   "_orden": "recortadas, retiradas"
+  }
+ }
 }

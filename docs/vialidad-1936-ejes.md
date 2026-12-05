@@ -285,11 +285,19 @@ plaza, el fondo desde la fachada tiene mediana 24,4 m (p25 14,5 m) y el frente s
 `planificarManzana`); si el lote da para más, un ala lateral con su patio y el solar al fondo. Los costados son
 medianeras. Así no salen casas finas, como las que daba `casasDeManzana` en una franja angosta.
 
-**La fila vieja.** Se retiran las casas de la heredada cuya fachada mira a un frente: el rayo desde la mitad de la
-fachada hacia la calle lo cruza a menos de 12 m sin cruzar antes un eje (la casa de la otra acera se queda). Las 864
-casas heredadas que miran a un frente a menos de 20 m tienen la fachada a 0–3 m de él o, con el antejardín de su
-manzana, a 6–11 m; más adentro es otra fila. Es decisión del dueño en #559. En las cuadras de 1889 de la Fuerzas
-Armadas, cuyas casas tienen unos 31 m de fondo, la heredada queda casi vacía detrás de la franja.
+**La fila vieja se recorta.** Una casa de la heredada cuya fachada mira a un frente (el rayo desde la mitad de la
+fachada hacia la calle lo cruza a menos de 12 m sin cruzar antes un eje, así que la casa de la otra acera se queda) y
+que entra en la franja más una holgura de 0,8 m se acorta hasta ahí: su huella es la vieja menos la franja y la
+holgura, conserva su paleta y su casa (`casaDeLote`) arranca con la fachada nueva mirando a la franja. Si le quedan
+menos de 4 m de fondo (el mínimo de un lote), se retira. La que no entra en la franja no se toca, y solo cede la casa
+que pisa una casa nueva que siguió en pie tras las reservas de los hitos (si la reserva se llevó la casa del lote, la
+vieja se queda). Así no quedan dos filas pegadas ni cuadras vacías. Es decisión del dueño en #574 (la primera versión de
+#574 retiraba la fila vieja entera, y las cuadras de 1889 de la Fuerzas Armadas, de casas de unos 31 m, quedaban vacías).
+
+La holgura es el alero más largo de una casa (`src/alas.js`: 0,5 + 0,3 m): así el alero de la fachada nueva no se
+mete en la casa del frente (R2 y R3 de `specs/13`). Las 864 casas heredadas que miran a un frente a menos de 20 m
+tienen la fachada a 0–3 m de él o, con el antejardín de su manzana, a 6–11 m: las primeras son las que entran en la
+franja; las de 6–11 m quedan detrás, con su antejardín.
 
 Pasa por el retiro de 1 m, R13 y el solar de los hitos como cualquier manzana nueva de 1936 (siete quedan retiradas por
 su hito en 1936; en 1946 se suman las de los bloques de El Silencio). En 1946 se heredan como las demás de 1936.
@@ -304,8 +312,8 @@ rama: esta, regenerada desde `retiro-1936`; manzanas emparejadas por su contorno
 | 1843 | 393 · 393 · 393 | 393 · 0 · 0 · 0 | 2.624.622 en las tres | 4.127 en las tres | 21 · 2 en las tres |
 | 1889 | 475 · 475 · 475 | 475 · 0 · 0 · 0 | 2.970.898 en las tres | 4.666 en las tres | 34 · 6 en las tres |
 | 1911 | 853 · 853 · 853 | 853 · 0 · 0 · 0 | 3.535.903 en las tres | 5.692 en las tres | 55 · 22 en las tres |
-| 1936 | 7.231 · 7.540 · 7.382 | 7.231 · 138 · 171 · 13 | 6.087.282 · 6.469.759 · 6.192.740 | 15.245 · 16.617 · 15.500 | 86 · 51 → 96 · 59 → 93 · 58 |
-| 1946 | 10.675 · 10.975 · 10.819 | 10.675 · 132 · 168 · 12 | 6.431.161 · 6.802.813 · 6.531.746 | 18.957 · 20.262 · 19.216 | 130 · 86 → 152 · 103 → 146 · 100 |
+| 1936 | 7.231 · 7.540 · 7.382 | 7.231 · 138 · 171 · 13 | 6.087.282 · 6.469.759 · 6.192.740 | 15.245 · 16.617 · 16.000 | 86 · 51 → 96 · 59 → 93 · 58 |
+| 1946 | 10.675 · 10.975 · 10.819 | 10.675 · 132 · 168 · 12 | 6.431.161 · 6.802.813 · 6.531.746 | 18.957 · 20.262 · 19.681 | 130 · 86 → 152 · 103 → 146 · 100 |
 
 (Las columnas de tres valores van en el orden antes de #559 · `main` · rama.) Contra antes de #559 ninguna manzana
 cambia ni sale: solo entran los frentes. Contra `main` solo cambian, salen o entran frentes. `node
@@ -314,8 +322,10 @@ tools/techos-bajo-hitos.mjs` da 0 pares en los tres.
 **Los frentes** (151 en 1936, 105.457 m², 767 casas en 781 lotes; 144 en 1946; en `main` eran 309, 382.477 m² y
 1.372 casas): el mayor tiene 3.055 m² (`M5-5022-F0`, en la Baralt), 0 m² sobre el núcleo de calzada y sobre otra
 manzana, 0 m² sobre el verde o los cultivos del plano (las plazas y jardines) y 5 m² sobre píxeles de calle (bordes de
-píxel). Los lotes tienen de 6 a 17,7 m de frente (mediana 11,9) y de 4 a 26,5 m de fondo (mediana 8). Se retiran 512
-casas de la fila vieja. Las cifras están en
+píxel). Los lotes tienen de 6 a 17,7 m de frente (mediana 11,9) y de 4 a 26,5 m de fondo (mediana 8). En 1936 se
+recortan 56 casas de la fila vieja y se retiran 12 (la primera versión de #574 retiraba 512); a las recortadas les quitan de
+0,8 a 12 m (mediana 3,2) y les quedan de 13 a 36 m de fondo (p10–p90, mediana 25). En 1946 no hay ninguna. Las
+cifras están en
 [`mediciones/vialidad/heredadas-fachada-1936.json`](mediciones/vialidad/heredadas-fachada-1936.json).
 
 **Los nueve tramos** (mismo perfil; 1946 da lo mismo que 1936):
@@ -342,8 +352,10 @@ la rama (`1936-san-agustin`, `1936-m5-0957`, `1936-m5-5022`; `1936-m5-5075` y `1
 la rama). Los paneles de `main` son los de #559, recortados de sus capturas (las de `main` no se volvieron a sacar).
 En la vista general no cambia ninguna plaza.
 
-**Lo que queda.** La prueba a mano de una persona. Detrás de un frente, la heredada que pierde su fila vieja queda con
-su solar vacío hasta su siguiente fila (en la Fuerzas Armadas, casi toda la cuadra). Tampoco se llenan las cuadras que
+**Por tramo** (casas de la fila vieja a menos de 100 m del punto, recortadas · retiradas): Fuerzas Armadas 4 · 1,
+Baralt (7952, 8626) 5 · 1, Baralt (8015, 8335) 2 · 1; en la Urdaneta y en San Agustín ninguna.
+
+**Lo que queda.** La prueba a mano de una persona. Tampoco se llenan las cuadras que
 la heredada no toca ni lo que no llega a la calle.
 
 ## Cómo se corre
