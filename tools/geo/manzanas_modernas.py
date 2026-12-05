@@ -2,13 +2,14 @@
 import json
 import sys
 from pathlib import Path
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 from shapely.strtree import STRtree
 from manzanas_completas import partes, anillo
 from ampliacion_manzanas import seleccionar_ampliacion
 from retiro_manzanas import retraer
+from frentes_1936 import frentes
 
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
 ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
@@ -16,6 +17,7 @@ DENTRO_DE_LA_ZONA = .5  # parte de la huella que tiene que caer en la zona para 
 RETIRO_DE_CARA_M = 3    # la envolvente de una cara queda a esta distancia de los ejes que la rodean
 DENTRO_DE_LA_CARA = .5  # parte de una huella que cruza un eje que tiene que caer dentro de su cara, menos el retiro
 CLASES_1936 = Path('fuentes/derivados/1936/segmentacion/mosaico/clases-costura.png')
+COSTURA_1936 = Path('fuentes/derivados/1936/costura-mascara.png')  # tools/geo/costura.py: lo reconstruido al coser
 VERDE_1936 = (5, 6)     # tools/geo/segmentar_clases.py: VERDE y CULTIVO (las plazas del plano de 1936 salen en las dos)
 EPOCA_DEL_PLANO_1936 = 5
 SOBRE_EL_VERDE = .5     # parte de una huella posterior a 1936 que tiene que caer en el verde de ese plano para no contar
@@ -190,9 +192,30 @@ def quitar_franjas_sin_espacio(seleccion, metro):
     return seleccion
 
 
-def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde=None):
+def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado):
+    """En 1936, lo que el plano dibuja edificado entre una heredada y su fachada es una manzana del plano
+    (tools/geo/frentes_1936.py, #269). Se suman a la selección antes del retiro, como las demás."""
+    if edificado is None or epoca != EPOCA_DEL_PLANO_1936:
+        return seleccion
+    estados = {c['id']: c for c in seleccion['cobertura']}
+    de_heredadas = [r for r in refs if estados.get(r['id'], {}).get('estado') == 'heredada']
+    ocupados = [Polygon(m.get('limite', m['poligono']), m.get('huecos', [])).buffer(0) for m in heredadas]
+    nuevas = [Polygon(m['limite'], m.get('huecos', [])).buffer(0) for m in seleccion['manzanas']]
+    piezas = frentes(de_heredadas, ocupados, nuevas, ejes, edificado, hitos, epoca, metro)
+    por_ref = {}
+    for m in piezas:
+        por_ref.setdefault(m['referencia'], []).append(m['id'])
+    cobertura = [{**c, 'frentes': por_ref[c['id']]} if c['id'] in por_ref else c for c in seleccion['cobertura']]
+    return {**seleccion, 'manzanas': seleccion['manzanas'] + piezas, 'cobertura': cobertura}
+
+
+def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde=None, edificado=None, ejes=None):
+    """`ejes`: las líneas de los tramos de 1936, contra las que se mide si un frente llega a la calle (sin ellas, los
+    bordes de las caras)."""
     refs = referencias(datos, epoca, caras, metro, sin_manzana, verde)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
+    ejes = [c.exterior for c in caras] if ejes is None else ejes
+    seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado)
     seleccion['manzanas'] = retraer(seleccion['manzanas'], 1, metro)
     # En todas las épocas modernas: una franja que tras el retiro no da 12 m² ni 2 m de ancho no es manzana, y si se
     # quedara le tocaría una casa que no cabe (M4-0374-A0, retiro-1911).
@@ -205,15 +228,27 @@ if __name__ == '__main__':
     from caras import Red
     d = json.load(sys.stdin)
     datos = json.loads(Path(d['entrada']).read_text())
-    caras = Red(json.loads(Path('fuentes/derivados/1936/tramos.json').read_text())['tramos']).caras36
+    tramos = json.loads(Path('fuentes/derivados/1936/tramos.json').read_text())['tramos']
+    caras = Red(tramos).caras36
+    ejes = [LineString(t['linea']) for t in tramos if t['en1936'] and len(t['linea']) > 1]
     # las vías de los patios y las letras que la segmentación de 1936 leyó como edificio no arman manzana (#273, #265)
     sin_manzana = zonas_sin_manzana(json.loads(ZONAS_SIN_MANZANA.read_text()))
     # las casas posteriores a 1936 sobre las plazas y jardines de ese plano no arman manzana (San Martín, #549)
-    verde = None
-    if d['epoca'] > EPOCA_DEL_PLANO_1936:
+    verde = edificado = None
+    if d['epoca'] >= EPOCA_DEL_PLANO_1936:
         import cv2
+        from frentes_1936 import edificado_de
         clases = cv2.imread(str(CLASES_1936), cv2.IMREAD_UNCHANGED)
         if clases is None:
             sys.exit(f'falta {CLASES_1936}: la segmentación del plano de 1936 (tools/geo/README.md)')
-        verde = verde_de_1936(clases)
-    json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro'], sin_manzana, verde), sys.stdout)
+        if d['epoca'] > EPOCA_DEL_PLANO_1936:
+            verde = verde_de_1936(clases)
+        else:
+            # los frentes de 1936 (#269): lo edificado del plano, sin la costura ni la tinta sin manzana
+            costura = cv2.imread(str(COSTURA_1936), cv2.IMREAD_UNCHANGED)
+            if costura is None:
+                sys.exit(f'falta {COSTURA_1936}: la costura del plano de 1936 (tools/geo/README.md)')
+            del_plano, tinta = edificado_de(clases, costura), unary_union(sin_manzana)
+            edificado = lambda g: del_plano(g).difference(tinta)
+    json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro'], sin_manzana, verde, edificado,
+                       ejes), sys.stdout)

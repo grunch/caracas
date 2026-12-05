@@ -55,7 +55,7 @@ export const PASOS = [
   },
   {
     id: 'costura', codigo: GEO('costura'), entradas: [`${D}/mosaico.tif`, `${D}/mosaico.json`, `${D}/segmentacion/mosaico/clases.png`],
-    salidas: [`${D}/mosaico-costura.tif`, `${D}/segmentacion/mosaico/clases-costura.png`],
+    salidas: [`${D}/mosaico-costura.tif`, `${D}/segmentacion/mosaico/clases-costura.png`, `${D}/costura-mascara.png`],
     cmd: () => [PY, 'tools/geo/costura.py', '--mosaico', `${D}/mosaico.tif`, '--meta', `${D}/mosaico.json`,
       '--clases', `${D}/segmentacion/mosaico/clases.png`],
   },
@@ -216,9 +216,9 @@ export const PASOS = [
   ...EPOCAS_RETIRO.slice(1).map((año,i)=>{
     const previo=`fuentes/derivados/retiro${EPOCAS_RETIRO[i]}`,salida=`fuentes/derivados/retiro${año}`
     if(EPOCAS_COMPLETAS.includes(año))return {
-      id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,`${previo}/manzanas-${EPOCAS_RETIRO[i]}-informe.json`,`${D}/tramos.json`,`${D}/mosaico.json`,'tools/geo/referencias/1936-sin-manzana.json',...(año===1946?['fuentes/derivados/1946/arboles-base.bin',`${D}/segmentacion/mosaico/clases-costura.png`]:[])],
+      id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,`${previo}/manzanas-${EPOCAS_RETIRO[i]}-informe.json`,`${D}/tramos.json`,`${D}/mosaico.json`,'tools/geo/referencias/1936-sin-manzana.json',...(año===1946?['fuentes/derivados/1946/arboles-base.bin',`${D}/segmentacion/mosaico/clases-costura.png`]:[]),...(año===1936?[`${D}/segmentacion/mosaico/clases-costura.png`,`${D}/costura-mascara.png`]:[])],
       salidas:[`${salida}/ciudad.json`,`${salida}/arboles.bin`,`${salida}/manzanas-${año}-informe.json`,`${salida}/resumen.json`,...(año===1946?[`${salida}/arboles-1946.bin`]:[])],
-      codigo:['tools/manzanas-modernas.mjs','tools/heredadas-hitos.mjs','tools/heredadas-hitos-lib.mjs','tools/geo/heredadas_hitos.py','tools/calles-manzanas.mjs','tools/geo/calles_manzanas.py',...REGLA_HITOS,'tools/geo/manzanas_modernas.py','tools/geo/ampliacion_manzanas.py','tools/geo/retiro_manzanas.py','tools/geo/caras.py','tools/geo/lados.py','tools/manzanas-1843-lib.mjs','tools/hitos-manzanas-lib.mjs','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/epocas-completas.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/coords.js','src/hitos.js',...CODIGO_HITOS],
+      codigo:['tools/manzanas-modernas.mjs','tools/heredadas-hitos.mjs','tools/heredadas-hitos-lib.mjs','tools/geo/heredadas_hitos.py','tools/calles-manzanas.mjs','tools/geo/calles_manzanas.py',...REGLA_HITOS,'tools/geo/manzanas_modernas.py','tools/geo/frentes_1936.py','tools/geo/ampliacion_manzanas.py','tools/geo/retiro_manzanas.py','tools/geo/caras.py','tools/geo/lados.py','tools/manzanas-1843-lib.mjs','tools/hitos-manzanas-lib.mjs','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/epocas-completas.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/coords.js','src/hitos.js',...CODIGO_HITOS],
       cmd:()=>['node','tools/manzanas-modernas.mjs',String(año),previo,salida]}
     if(año>=1911)return {id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,'fuentes/derivados/1946/ciudad-1946.json','fuentes/derivados/1946/informe.json',`${D}/tramos.json`,`${D}/segmentacion/mosaico/clases-costura.png`,`${D}/mosaico.json`,...(año===1946?['fuentes/derivados/1946/arboles-base.bin']:[])],
       salidas:[`${salida}/ciudad.json`,`${salida}/arboles.bin`,`${salida}/resumen.json`,`${salida}/hitos-fijos.json`,...(año===1946?[`${salida}/arboles-1946.bin`]:[])],
