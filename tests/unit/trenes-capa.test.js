@@ -352,6 +352,40 @@ describe('tocar un tren (#554, T82.TREN.5)', () => {
     expect(toques.abiertos).toEqual([])
   })
 
+  test('un arrastre que se aleja y vuelve al punto de partida tampoco abre la ficha', () => {
+    const { toques, cam, central } = sobreElCentral()
+    const punto = enPantalla(cam, central.vehiculos[0])
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('pointermove', { target: LIENZO, clientX: punto.clientX + 40, clientY: punto.clientY })
+    toques.emitir('pointermove', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    expect(toques.abiertos).toEqual([])
+    // y el siguiente toque quieto sí
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    expect(toques.abiertos).toHaveLength(1)
+  })
+
+  test('con la ola sin pasar sobre el tren (no se dibuja) no se puede tocar, aunque su opacidad sea 1', () => {
+    const toques = ventana()
+    const U = { uOla: { value: 1e5 }, uAnchoOla: { value: 260 } }
+    const { c } = capa({ quieto: true, toques, U })
+    const v = estadoQuieto(planDeViaje(rutasConTren(E1911).find((r) => r.linea === 'central'))).vehiculos[0]
+    const cam = camara({ ...coords.aMundo(v.x, v.y), alto: 150 })
+    cam.aspect = 800 / 500
+    cam.updateProjectionMatrix()
+    c.actualizar({ camara: cam, epoca: E1911 })
+    const central = c.estado().trenes.find((t) => t.linea === 'central')
+    expect(central.vehiculos[0].dibujado).toBe(true)
+    const punto = enPantalla(cam, central.vehiculos[0])
+    U.uOla.value = 0 // la ciudad vuelve a acostarse: el vértice ya no lo dibuja
+    c.actualizar({ camara: cam, epoca: E1911 })
+    expect(c.estado().trenes.find((t) => t.linea === 'central').vehiculos.every((x) => !x.dibujado && x.opacidad === 1)).toBe(true)
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    expect(toques.abiertos).toEqual([])
+  })
+
   test('el estado de los E2E trae el largo de cada vehículo, que es lo que se toca', () => {
     const { central } = sobreElCentral()
     expect(central.vehiculos.map((v) => v.largoM)).toEqual(TRENES.central.vehiculos.map((v) => v.largoM))

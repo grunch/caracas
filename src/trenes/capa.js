@@ -25,6 +25,7 @@ import { contenidoDeTren, ID_FICHA_TREN } from './ficha.js'
 
 const MARGEN_ESFERA_M = 15 // medio vehículo y la chimenea, alrededor de los centros
 const SUBE_MINIMO = 0.01 // por debajo, el vértice de src/trenes/material.js no dibuja el vehículo
+const OPACIDAD_MINIMA = 0.01 // lo mismo con la opacidad (el mismo vértice)
 const ARRASTRE_PX = 6 // un toque que se movió más que esto es un arrastre de la cámara, no un toque al tren
 
 const suave = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
@@ -98,12 +99,14 @@ export function crearCapaTrenes({
 
   /** Los centros en el mundo, y la esfera de lo que se ve del tren (null si nada se ve). */
   function medir(tren) {
-    tren.mundo = tren.estado.vehiculos.map((v) => {
-      const p = coords.aMundo(v.x, v.y)
-      return { ...p, y: suelo(p.x, p.z), opacidad: v.visible ? v.opacidad : 0 }
-    })
     // como en el vértice: con la ciudad acostada (la ola sin pasar) el vehículo no se dibuja
     const sube = (p) => (U?.uOla && U?.uAnchoOla ? suave((U.uOla.value - Math.hypot(p.x, p.z)) / U.uAnchoOla.value) : 1)
+    tren.mundo = tren.estado.vehiculos.map((v) => {
+      const p = coords.aMundo(v.x, v.y)
+      const opacidad = v.visible ? v.opacidad : 0
+      // `dibujado`: con los mismos umbrales que el vértice (src/trenes/material.js); solo eso se puede tocar
+      return { ...p, y: suelo(p.x, p.z), opacidad, dibujado: opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
+    })
     const vistos = tren.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO)
     if (!vistos.length) return null
     const c = vistos.reduce((a, p) => a.set(a.x + p.x / vistos.length, a.y + p.y / vistos.length, a.z + p.z / vistos.length), new Vector3())
@@ -219,6 +222,7 @@ export function crearCapaTrenes({
       fase: t.estado?.fase ?? null,
       vehiculos: (t.estado?.vehiculos ?? []).map((v, k) => ({
         tipo: v.tipo, x: t.mundo[k]?.x, y: t.mundo[k]?.y, z: t.mundo[k]?.z, rumbo: v.rumbo, opacidad: t.mundo[k]?.opacidad ?? 0,
+        dibujado: t.mundo[k]?.dibujado ?? false,
         largoM: TRENES[t.ruta.linea].vehiculos[k].largoM,
       })),
     })),
@@ -243,13 +247,16 @@ export function crearCapaTrenes({
   }
 
   // un clic o un toque en el lienzo que no arrastró la vista: si cae sobre un tren, su ficha
-  let apoyo = null
+  let apoyo = null // { x, y, arrastre }: dónde se apoyó y si ya se alejó más que ARRASTRE_PX (aunque vuelva)
   const enLienzo = (e) => e.target?.tagName === 'CANVAS'
-  toques?.addEventListener?.('pointerdown', (e) => { apoyo = enLienzo(e) ? { x: e.clientX, y: e.clientY } : null }, { capture: true, passive: true })
+  toques?.addEventListener?.('pointerdown', (e) => { apoyo = enLienzo(e) ? { x: e.clientX, y: e.clientY, arrastre: false } : null }, { capture: true, passive: true })
+  toques?.addEventListener?.('pointermove', (e) => {
+    if (apoyo && Math.hypot(e.clientX - apoyo.x, e.clientY - apoyo.y) > ARRASTRE_PX) apoyo.arrastre = true
+  }, { capture: true, passive: true })
   toques?.addEventListener?.('click', (e) => {
     const desde = apoyo
     apoyo = null
-    if (!enLienzo(e) || !desde || Math.hypot(e.clientX - desde.x, e.clientY - desde.y) > ARRASTRE_PX) return
+    if (!enLienzo(e) || !desde || desde.arrastre || Math.hypot(e.clientX - desde.x, e.clientY - desde.y) > ARRASTRE_PX) return
     const caja = e.target.getBoundingClientRect()
     const detalle = tocar(e.clientX - caja.left, e.clientY - caja.top, caja.width, caja.height)
     if (detalle) toques.dispatchEvent(new CustomEvent('abrirtren', { detail: detalle }))

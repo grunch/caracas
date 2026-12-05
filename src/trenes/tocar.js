@@ -18,7 +18,8 @@ export function distanciaASegmento(p, a, b) {
 }
 
 /**
- * `trenes`: los de la capa ({ ruta, linea, enVista, vehiculos: [{ x, y, z, rumbo, largoM, opacidad }] }, en el mundo);
+ * `trenes`: los de la capa ({ ruta, linea, enVista, vehiculos: [{ x, y, z, rumbo, largoM, dibujado }] }, en el mundo;
+ * `dibujado` dice si el vértice lo dibuja: con la ola sin pasar o en el túnel, no se toca);
  * `punto`: el toque en px; `proyectar(x, y, z)` → { x, y, delante } en px. Devuelve { ruta, linea, vehiculo,
  * distancia } del más cercano dentro de `radio`, o null.
  */
@@ -27,7 +28,7 @@ export function trenTocado(trenes, punto, proyectar, radio = RADIO_TOQUE_PX) {
   for (const tren of trenes) {
     if (!tren.enVista) continue
     tren.vehiculos.forEach((v, k) => {
-      if (!(v.opacidad > 0)) return
+      if (!v.dibujado) return
       const [dx, dz] = [Math.cos(v.rumbo) * v.largoM / 2, Math.sin(v.rumbo) * v.largoM / 2]
       const a = proyectar(v.x + dx, v.y + MEDIO_ALTO_M, v.z + dz)
       const b = proyectar(v.x - dx, v.y + MEDIO_ALTO_M, v.z - dz)

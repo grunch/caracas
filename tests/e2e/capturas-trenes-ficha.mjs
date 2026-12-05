@@ -41,7 +41,7 @@ try {
     window.lab.alternarMarcas?.(false)
     window.lab.alternarColor(true)
   })
-  const conFicha = await page.evaluate(() => typeof window.lab.fijarTren === 'function')
+  const conFicha = await page.evaluate(() => typeof window.lab.fichas?.abrirPropia === 'function') // main ya tiene fijarTren
   for (const toma of TOMAS) {
     await page.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), toma.epoca)
     await page.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e && window.lab.ciudad.U.uOlaEpoca.value >= 9000

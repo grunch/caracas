@@ -6,7 +6,7 @@ import { trenTocado, distanciaASegmento, RADIO_TOQUE_PX, MEDIO_ALTO_M } from '..
 
 // una cámara de juguete: mira desde arriba, 1 m = 1 px, y lo que tiene z < -1000 queda detrás
 const proyectar = (x, y, z) => ({ x, y: z, delante: z > -1000 })
-const vehiculo = (x, z, extra = {}) => ({ x, y: 0, z, rumbo: 0, largoM: 10, opacidad: 1, ...extra })
+const vehiculo = (x, z, extra = {}) => ({ x, y: 0, z, rumbo: 0, largoM: 10, dibujado: true, ...extra })
 const tren = (ruta, vehiculos, extra = {}) => ({ ruta, linea: ruta.split('-')[0], enVista: true, vehiculos, ...extra })
 
 describe('distanciaASegmento', () => {
@@ -39,10 +39,10 @@ describe('trenTocado', () => {
     expect(trenTocado(trenes, { x: 0, y: RADIO_TOQUE_PX - 0.5 }, proyectar)).toMatchObject({ ruta: 'a-1' })
   })
 
-  test('no toca lo que no se ve: fuera de vista, transparente (túnel, borde) o detrás de la cámara', () => {
+  test('no toca lo que no se ve: fuera de vista, sin dibujar (túnel, borde, la ola sin pasar) o detrás de la cámara', () => {
     const toque = { x: 0, y: 0 }
     expect(trenTocado([tren('a-1', [vehiculo(0, 0)], { enVista: false })], toque, proyectar)).toBe(null)
-    expect(trenTocado([tren('a-1', [vehiculo(0, 0, { opacidad: 0 })])], toque, proyectar)).toBe(null)
+    expect(trenTocado([tren('a-1', [vehiculo(0, 0, { dibujado: false })])], toque, proyectar)).toBe(null)
     expect(trenTocado([tren('a-1', [vehiculo(0, -2000)])], { x: 0, y: -2000 }, proyectar)).toBe(null)
   })
 
