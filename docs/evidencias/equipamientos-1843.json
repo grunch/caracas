@@ -1,5 +1,5 @@
 {
-  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación; las únicas marcas que salieron de aquí son las cinco de 1843 de src/equipamientos-1843-datos.js (F, m, p, q, w), sin fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). Las letras F, O, l, m, o, p, q, r, t, u, v y w se leyeron después en el facsímil, a su resolución (5-12-2026): `ubicacion.px_facsimil` da su posición en el original.tiff y `ubicacion.recorte` el recorte del repo; las que caen fuera del calce no tienen posición en el mosaico. El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md. Más tarde el 5-12-2026 la u pasó de candidata a ubicada con el ejemplar con sello de guiaccs.com; la r, la u y la ñ se cotejaron con el plano de Mestre de 1889 (37 «Polvorín», 38 «Acueducto de Catuche», 42 «Lazareto»), sin poder identificarlas; y las letras F, m, p, q y w tienen marca de 1843.",
+  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación; las únicas marcas que salieron de aquí son las cinco de 1843 de src/equipamientos-1843-datos.js (F, m, p, q, w), sin fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). Las letras F, O, l, m, o, p, q, r, t, u, v y w se leyeron después en el facsímil, a su resolución (5-12-2026): `ubicacion.px_facsimil` da su posición en el original.tiff y `ubicacion.recorte` el recorte del repo; las que caen fuera del calce no tienen posición en el mosaico. El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md. Más tarde el 5-12-2026 la u pasó de candidata a ubicada con el ejemplar con sello de guiaccs.com; la r, la u y la ñ se cotejaron con el plano de Mestre de 1889 (37 «Polvorín», 38 «Acueducto de Catuche», 42 «Lazareto»), sin poder identificarlas; y las letras F, m, p, q y w tienen marca de 1843. El responsable decidió las cinco correcciones que quedaban (#575): la o, la t y el Viaducto Unión desde 1889 se aplicaron; el Campo de Marte y la S «Capuchinos» no. Ya no queda ningún campo `correccion` con una propuesta.",
   "fuentes": {
     "leyenda1843": {
       "clase": "plano de época",
@@ -273,7 +273,8 @@
       },
       "marca": null,
       "issue": 259,
-      "correccion": "la marca san-juan puede nacer en 1843 como «Capuchinos», con la letra S como fuente; el hito no, porque #259 decidió no levantar el templo de 1843, que estaba en obra"
+      "correccion": null,
+      "nota_cierre": "no se aplica por decisión del responsable (#575): la marca san-juan sigue naciendo en 1889; no se nombra en 1843 un templo en obra que no se dibuja"
     },
     {
       "id": "a",
@@ -722,9 +723,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "campo-santo",
       "issue": 250,
-      "correccion": "puede agregarse una marca «Campo Santo» en 1843 en (11275, 7865), con la letra o como fuente, después de cotejarla con los cementerios de #250 (no es el de los Hijos de Dios, que está al norte)"
+      "correccion": null,
+      "nota_cierre": "aplicada por decisión del responsable (#575): marca «campo-santo» de 1843, de clase espacio, con la o asignada por eliminación (src/equipamientos-1843-datos.js)"
     },
     {
       "id": "p",
@@ -918,9 +920,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "matanza",
       "issue": null,
-      "correccion": "puede agregarse una marca «Matanza» en 1843 en (10325, 8070), con la letra t como fuente; antes, cotejar con el plano de 1889 (si Mestre numera el matadero)"
+      "correccion": null,
+      "nota_cierre": "aplicada por decisión del responsable (#575): marca «matanza» de 1843 con su límite R9, sin hacer nacer el hito matadero-san-martin; cita el recinto de 125 × 125 m y el 34 «Matadero» de Mestre (1889)"
     },
     {
       "id": "u",
@@ -1236,7 +1239,8 @@
       },
       "marca": null,
       "issue": null,
-      "correccion": "puede agregarse una marca de sector «Campo de Marte» en 1843 en (10600, 8250), con el rótulo del plano como fuente"
+      "correccion": null,
+      "nota_cierre": "no se aplica por decisión del responsable (#575): el plano no dibuja el recinto del campo, solo el rótulo"
     },
     {
       "id": "escuela-musica",
@@ -1338,14 +1342,15 @@
         ]
       },
       "persistencia": {
-        "1889": "dibujado («Viaducto Unión» en la lectura de #251 del plano de Mestre)",
-        "1911": "VIII «Viaducto Unión», «Calv.», en la leyenda de puentes sobre el Caroata (Razetti)",
+        "1889": "13 «Gran viaducto “Unión”» en la leyenda de puentes de Mestre (recorte mestre-1889-leyenda-13-viaducto.jpg); dibujado hasta el pie de El Calvario (#251)",
+        "1911": "IX «Viaducto Unión», «Calv.», en la leyenda de puentes sobre el Caroata de Razetti (recorte razetti-1911-leyenda-ix-viaducto.jpg; el atlas había leído «VIII», que es el Macgregor)",
         "1936": "rótulo y trazo",
         "1946": "sin lectura (copia a 4 m por píxel)"
       },
       "marca": "viaducto-union",
       "issue": 251,
-      "correccion": "la marca puede nacer en 1889 (Mestre lo dibuja según #251; Almandoz da 1886) citando las dos fuentes y la clase de Almandoz; el puente «de la Unión» (h) de 1843 es otro, sobre el Caroata (#271)"
+      "correccion": null,
+      "nota_cierre": "aplicada por decisión del responsable (#575): la marca nace en 1889, con la leyenda de puentes de Mestre (13 «Gran viaducto “Unión”») y la de Razetti (IX «Viaducto Unión»); la fecha de 1886 de Almandoz no se usa como hecho"
     },
     {
       "id": "plaza-henry-clay",

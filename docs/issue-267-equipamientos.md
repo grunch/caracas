@@ -3,12 +3,14 @@
 Avance del [issue #267](https://github.com/grunch/caracas/issues/267). Es sobre todo documentación: no agrega fichas,
 modelos ni geometría, y los datos publicados no cambian. Lo que salió de aquí hacia el código son una cita (la marca
 `universidad` nombra la letra l en su fuente, ver [Las letras buscadas en el dibujo](#las-letras-buscadas-en-el-dibujo-5-12-2026))
-y **cinco marcas de 1843** de letras ubicadas con fuente (ver [Las marcas que agrega este atlas](#las-marcas-que-agrega-este-atlas)).
+y **siete marcas de 1843** de letras ubicadas con fuente (cinco en la primera pasada y la o y la t cuando el responsable decidió sus correcciones) (ver [Las marcas que agrega este atlas](#las-marcas-que-agrega-este-atlas)).
 
 > **Al día al 5-12-2026, segunda vuelta** (PR «Parte de #267»): la u pasa de candidata a ubicada con el ejemplar con
 > sello de guiaccs.com; la r, la u y la ñ se cotejaron con el plano de Mestre de 1889 sin poder identificarlas; la F,
-> la m, la p, la q y la w tienen marca en 1843; y las cinco correcciones que quedan van en una tabla con la evidencia a
-> favor y en contra ([Correcciones para decidir](#correcciones-para-decidir)), **sin aplicar**: las decide el responsable.
+> la m, la p, la q y la w tienen marca en 1843; y las cinco correcciones que quedaban van en una tabla con la evidencia a
+> favor y en contra. **El responsable las decidió** ([Correcciones decididas](#correcciones-decididas), #575): la o «Campo
+> Santo» y la t «Matanza» son marcas de 1843 y el Viaducto Unión nace en 1889; el Campo de Marte y la S «Capuchinos» no
+> se aplican.
 
 > **Al día al 5-12-2026**: se buscaron en el dibujo del facsímil, a su resolución, las letras que faltaban (l, m, ñ, p,
 > r, u), se confirmaron o corrigieron las candidatas (F, q) y se hallaron la O, la v y la w, que nadie había ubicado.
@@ -137,7 +139,7 @@ responsable); se cita con su posición para que cualquiera la coteje.
 
 ## Las marcas que agrega este atlas
 
-Cinco letras ubicadas en el dibujo, con fuente y sin nada en el mapa que las nombrara, pasan a ser marcas de 1843 en
+Siete letras ubicadas en el dibujo, con fuente y sin nada en el mapa que las nombrara, pasan a ser marcas de 1843 en
 `src/equipamientos-1843-datos.js`, con el patrón de las demás (`src/marcas-datos.js`, `src/religiosos-datos.js`): el
 punto es el del atlas, el nombre el de la leyenda, la fuente cita la letra, el plano y el recorte, y las dudas dicen
 que la letra da el lugar y no la forma. **Viven solo en 1843**: ningún plano posterior se leyó para su persistencia.
@@ -149,12 +151,15 @@ que la letra da el lugar y no la forma. **Viven solo en 1843**: ningún plano po
 | `cementerio-san-pedro` | p «Cementerio de San Pedro» | `espacio` | no aplica | 34,8 m |
 | `cementerio-britanico` | q «Cementerio Britanico» | `espacio` | no aplica | 39,6 m |
 | `alcabala-del-valle` | w «Alcabala del Valle» | edificio | límite «hito pendiente» | 5,4 m (libre) |
+| `campo-santo` (#575) | o «Campo Santo» | `espacio` | no aplica | 5,1 m |
+| `matanza` (#575) | t «Matanza» | edificio | límite «hito pendiente» (el hito del matadero nace en 1889) | 61,2 m (libre) |
 
-Los techos se midieron con los hitos puestos, sobre los datos del release `datos-2026-12-05-ee2da93`; los tres
+Los techos se midieron con los hitos puestos, sobre los datos del release `datos-2026-12-05-ee2da93` (las dos de
+#575 sobre `datos-2026-12-05-5d5bf49`, que da las mismas cifras para las otras cinco); los cuatro
 límites están en `specs/reglas/limites-1843.json`. **No entran** la O (el oratorio iba dentro de la casona de San
-Lázaro, que ya tiene marca), la r, la u y la v (fuera del calce: no tienen punto en el mosaico) ni la o, la t y el
-rótulo «Campo de Marte», que son correcciones propuestas (abajo). Las capturas de las cinco, en 1843, están en
-[`capturas/equipamientos-267/`](capturas/equipamientos-267/) (`marca-*.jpg`).
+Lázaro, que ya tiene marca), la r, la u y la v (fuera del calce: no tienen punto en el mosaico) ni el
+rótulo «Campo de Marte», que el responsable decidió no marcar (abajo). Las capturas de las siete, en 1843, están en
+[`capturas/equipamientos-267/`](capturas/equipamientos-267/) (`marca-*.jpg`); el Viaducto Unión, en 1889 (`marca-viaducto-union-*-1889.jpg`).
 
 ## Matriz de la leyenda de 1843 (escrita a partir de `evidencias/equipamientos-1843.json`)
 
@@ -179,12 +184,12 @@ Las filas se copiaron del JSON con un script de una sola vez; no hay generador e
 | m | Teatro | segura | teatro | ubicada (9711, 7457) | la m está bajo un cuerpo chico en blanco, dentro de una manzana rayada al sureste de la plaza; la esquina más cercana del diccionario de 1936 es «El Coliseo», a unos 48 m (coincidencia de nombre: no se halló fuente que diga qué teatro era ni cómo era) | `teatro-1843` | #256 |
 | n | Parque | segura | parque de artillería: la casona del antiguo hospital de San Lázaro, «entonces de la artillería» según src/religiosos-datos.js (#334) | en otro documento | #334 (PR #521): la n «Parque» rotula la manzana rayada de la casona del antiguo hospital de San Lázaro, de más de 115 m por 75 m, con un cuerpo en blanco de unos 25 × 11 m en el ángulo noroeste | `san-lazaro` | #334 |
 | ñ | Hospital de Lazarinos | dudosa | hospital | nombrada sin ubicar | se buscó la letra en todo el dibujo del facsímil, a su resolución, y no se halló; la lectura del nombre es dudosa. #334 (PR #521) lo da por otro solar, distinto de la casona de San Lázaro, sin ubicarlo. El 5-12-2026 se buscó además en el ejemplar con sello (guiaccs.com) junto a las esquinas 113 y 125 «de la Quebrada de Lazarinos» (donde Escalona, 2006, pone el albergue de leprosos de antes de 1752) y junto a la O, sin hallarla. El lazareto de Sarría, el 42 «Lazareto» de Mestre (1889), cae en (13727, 6571) del mosaico, fuera del marco del dibujo de 1843: si la ñ es ese, el plano lo nombra sin dibujarlo, pero ninguna fuente leída dice dónde estaban los enfermos en 1843 | — | — |
-| o | Campo Santo | segura | cementerio | ubicada (11275, 7865) | la o está dentro de un recinto murado de trazo grueso, de unos 55 × 110 m, al este del casco y al sur del camino de Sabana Grande: esquinas hacia (11225, 7740), (11335, 7760), (11320, 7970) y (11205, 7950) | — | #250 |
+| o | Campo Santo | segura | cementerio | ubicada (11275, 7865) | la o está dentro de un recinto murado de trazo grueso, de unos 55 × 110 m, al este del casco y al sur del camino de Sabana Grande: esquinas hacia (11225, 7740), (11335, 7760), (11320, 7970) y (11205, 7950) | `campo-santo` | #250 |
 | p | Cementerio de San Pedro | segura | cementerio | ubicada (9866, 6001) | la p está a la derecha de un edificio chico rayado, aislado al noreste del casco, al sur del rótulo «Ñarauli» y al este del Catuche; el plano no dibuja recinto. Una P y una p no se distinguen por el tamaño: es la p por eliminación, porque la P «San Pablo» está junto a su iglesia, a unos 27 m de la marca de San Pablo | `cementerio-san-pedro` | #250 |
 | q | Cementerio Britanico | segura | cementerio | ubicada (7998, 9194) | la q está dentro de un recinto murado de trazo grueso, al suroeste del casco, con un cuerpo rayado chico pegado a su lado norte. La q candidata del atlas, en (11060, 7905), era el número de manzana «69» (recorte letra-q-candidata-69.jpg) | `cementerio-britanico` | #250 |
 | r | Almacen de Polvora | segura | polvorín | ubicada | la r está dentro de un edificio chico rayado y aislado, al noroeste del casco, al oeste del camino de La Guaira; queda fuera del calce (el plano calzado empieza en y 4136 del mosaico), así que no tiene posición en el mosaico de 1936 | — | — |
 | s | Cuartel veterano | segura | cuartel | en otro documento | #248: la s va junto a un cuadro rayado aislado de unos 87 m de lado, unos 45 m al este del contorno de 1936 | `san-carlos` | #248 |
-| t | Matanza | segura | matadero | ubicada (10325, 8070) | la t está sobre el borde norte de un recinto de unos 125 × 125 m con seis edificios chicos en dos filas, al oeste del rótulo «Campo de Marte»: esquinas hacia (10200, 8065), (10445, 8115), (10390, 8380) y (10145, 8330). El atlas la había leído en (10200, 8090), unos 65 m al oeste; el recorte del facsímil y el TPS del calce la ponen aquí | — | — |
+| t | Matanza | segura | matadero | ubicada (10325, 8070) | la t está sobre el borde norte de un recinto de unos 125 × 125 m con seis edificios chicos en dos filas, al oeste del rótulo «Campo de Marte»: esquinas hacia (10200, 8065), (10445, 8115), (10390, 8380) y (10145, 8330). El atlas la había leído en (10200, 8090), unos 65 m al oeste; el recorte del facsímil y el TPS del calce la ponen aquí | `matanza` | — |
 | u | Estanque de Agua | segura | estanque | ubicada | la u junto a una construcción ochavada con un vacío al centro, al norte del casco, entre el camino de La Guaira y el Catuche; queda fuera del calce. En el facsímil la letra está empastada; en el ejemplar con sello (guiaccs.com, px (1605, 912)) se lee una u minúscula, abierta arriba, junto a la misma construcción, y la única otra letra de esa forma, la n, rotula la casona de San Lázaro: es la u por la lectura del segundo ejemplar, por eliminación y por la forma, que cuadra con un estanque | — | — |
 | v | Puerta de La Guaira | segura | puerta (control de entrada) | ubicada | la v está entre dos edificios rayados que flanquean el camino de La Guaira, junto a la z «Camino de La Guaira», en el borde norte del dibujo; queda fuera del calce, así que no tiene posición en el mosaico de 1936 | — | #270 |
 | w | Alcabala del Valle | segura | alcabala | ubicada (9684, 9329) | la w está al pie del borde sur de la manzana 156, en el extremo sureste del casco, sobre la salida hacia El Valle | `alcabala-del-valle` | #270 |
@@ -239,11 +244,13 @@ llama Henry Clay; no se halló la fecha del cambio de nombre. **Hecho después p
 propio desde 1889 (hito `plaza-washington`), con la marca «Plaza Washington» de 1889 a 1911 y la de «Plaza Henry
 Clay» desde 1936; las leyendas lo confirman («G ” Washington» en Mestre, 1889; «O ” Washington — Av. S.» en Razetti,
 1911). La estatua de Washington no se levanta (sin medidas). **Viaducto Unión, en 1911**: la leyenda de puentes de
-Razetti lo trae «sobre Caroata» como «VIII Viaducto Unión», con la dirección «Calv.». Sigue sin ficha y sin geometría.
+Razetti lo trae «sobre Caroata» como «IX Viaducto Unión», con la dirección «Calv.» (se había leído «VIII», que es el
+puente Macgregor: [`capturas/equipamientos-267/razetti-1911-leyenda-ix-viaducto.jpg`](capturas/equipamientos-267/razetti-1911-leyenda-ix-viaducto.jpg)). Sigue sin ficha y sin geometría.
 
 ## Correcciones listas para código (propuestas; una hecha acá)
 
-El atlas propuso nueve. Al 5-12-2026 quedan **cinco campos `correccion`** del JSON que proponen algo; tres se
+El atlas propuso nueve. Desde que el responsable decidió las cinco últimas (#575) no queda ningún campo `correccion`
+del JSON que proponga algo. Hasta entonces quedaban cinco; tres se
 resolvieron en PR de otros issues y la de la l se aplicó aquí, de la forma que dice la tabla de abajo. El del Liceo Andrés Bello siempre fue
 null: la marca caía dentro del edificio. Van en condicional porque dependen de una decisión del responsable o de un
 cotejo pendiente.
@@ -260,7 +267,7 @@ cotejo pendiente.
    fuente (el texto de la línea de tiempo de 1843, en `tools/geo/epocas/epocas.json`, ya dice que «Jesurún rotula
    el Campo de Marte al sureste del casco»).
 4. `viaducto-union` puede nacer en 1889 citando a Mestre (lectura de #251) y a Almandoz (1886) con su clase de
-   fuente; Razetti lo trae también en 1911 («VIII Viaducto Unión»).
+   fuente; Razetti lo trae también en 1911 («IX Viaducto Unión»; el atlas había leído «VIII», que es el Macgregor).
 5. La marca `san-juan` puede nacer en 1843 como «Capuchinos», con la letra S como fuente; el hito no, porque #259
    decidió no levantar el templo de 1843, que estaba en obra.
 6. ~~Si la l cae en la cuadra del convento de San Francisco, la ficha `universidad` de 1843 puede citar la letra l
@@ -274,22 +281,22 @@ cotejo pendiente.
 | `plaza-henry-clay` nace en 1911 como «Plaza Washington» | Hecha de otro modo: una marca propia, `plaza-washington` (1889–1911), con el suelo de la plaza como hito; `plaza-henry-clay` sigue desde 1936 | PR #505 (#390) |
 | `santa-teresa` nace en 1843 como «Oratorio de San Felipe», si la Q cae ahí | Resuelta de otro modo: el oratorio es un hito propio, `san-felipe-neri`, de 1772 a 1843; la letra Q no se pudo leer y Santa Teresa sigue en 1889 | PR #456 (#335) |
 | La 6, la l en la ficha `universidad` | Hecha: la marca cita la letra l | este PR (#267) |
-| Las cinco de arriba (1 a 5) | Sin aplicar | — |
+| La 1, la 2 y la 4 (Campo Santo, Matanza, Viaducto Unión desde 1889) | Hechas por decisión del responsable | #575 |
+| La 3 y la 5 (Campo de Marte, Capuchinos) | No se aplican, por decisión del responsable | #575 |
 
-## Correcciones para decidir
+## Correcciones decididas
 
-Las cinco que quedan sin aplicar, con lo que hay a favor y en contra. **Ninguna se aplica en este PR**: cada una
-depende de un criterio que ninguna fuente fija (si una letra sola basta para una marca, si dos dibujos parecidos son
-el mismo edificio), y ese criterio lo decide el responsable. Donde una fuente sí resuelve la duda, la última columna
-lo dice.
+Las cinco que quedaban, con lo que había a favor y en contra, y lo que **decidió el responsable** (#575). Cada una
+dependía de un criterio que ninguna fuente fija (si una letra sola basta para una marca, si dos dibujos parecidos
+son el mismo edificio).
 
-| Corrección | A favor | En contra | ¿Una fuente la resuelve? |
+| Corrección | A favor | En contra | Decisión |
 |---|---|---|---|
-| o «Campo Santo»: marca en 1843 en (11275, 7865) | La letra se lee segura dentro de un recinto murado de unos 55 × 110 m, dibujado; es la misma clase de evidencia que la p y la q, que este PR sí marca (como `espacio`) | El atlas la condicionó a cotejarla con los cementerios de #250, y #250 no trata este; la o se distingue de la O solo por eliminación (14 px contra 12); ningún plano posterior se leyó, así que no hay `muere` con fuente | No. Lo que la separa de la p y la q es solo la condición que puso el atlas; si el responsable acepta la letra como fuente suficiente, entra igual que ellas |
-| t «Matanza»: marca en 1843 en (10325, 8070), o que el hito `matadero-san-martin` nazca en 1843 | El recinto de la t mide unos 125 × 125 m y el del hito de 1889 (`src/hitos/datos/industria.js`), 126 × 124 m; el centro del de 1843, hacia (10295, 8222), queda a unos 32 m del ancla del hito, (10355, 8246): del orden del error del calce (p90 18,3 m) sumado al de leer las esquinas del recinto a ojo; Mestre numera el «34 Matadero» en ese lugar | Dentro, 1843 dibuja seis edificios chicos en dos filas y 1889 crujías alrededor de un patio: la forma cambió. Ninguna fuente leída fecha la obra del matadero de San Martín (FAC 2016 solo da la refacción de 1893 y la demolición de 1916), así que no se puede decir que sea el mismo edificio | En parte: el tamaño y el lugar coinciden, lo que apoya que es el mismo **recinto**. Hacer nacer el hito en 1843 levantaría las crujías de 1889, que el plano de 1843 no dibuja; una marca de 1843 sin hito no tiene ese problema |
-| campo-de-marte: marca de sector «Campo de Marte» en 1843 en (10600, 8250) | El rótulo está escrito en el plano, con lectura segura, y el texto de la época en `tools/geo/epocas/epocas.json` ya lo nombra | El plano no dibuja recinto: el punto es el del rótulo y no se sabe hasta dónde llegaba el campo | No. Como `sector` no le toca R9 ni necesita huella; falta solo decidir si un rótulo sin recinto merece marca |
-| viaducto-union: la marca nace en 1889, no en 1936 | **Mestre lo trae en su leyenda de puentes: «13 Gran viaducto “Unión”»** ([`capturas/equipamientos-267/mestre-1889-leyenda-13-viaducto.jpg`](capturas/equipamientos-267/mestre-1889-leyenda-13-viaducto.jpg)) y lo dibuja (lectura de #251; el paseo de El Calvario de 1889 usa su pie como punto de calce); Razetti lo repite en 1911 («VIII Viaducto Unión») | La fecha de obra, 1886, solo la da Almandoz (2021), secundaria sin referencias; el plano de 1936 es la única fuente que la marca cita hoy | **Sí**: para nacer en 1889 no hace falta la fecha de obra, basta que el plano de 1889 lo nombre y lo dibuje, y lo hace. La marca es `obra-vial`, así que no le toca R9. Queda sin aplicar solo porque esta tarea no la aplica |
-| S «Capuchinos»: la marca `san-juan` nace en 1843 con ese nombre | La S se lee segura sobre el solar de San Juan, con un recuadro chico al borde de la plaza (#259); la plaza de enfrente ya es suelo propio desde 1843 (`plaza-capuchinos`, #505) | #259 decidió no levantar el templo, que estaba en obra (1841–1868): una marca de edificio sin hito pide su límite R9, y el nombre «Capuchinos» es el del convento viejo, no el de la iglesia de San Juan que la marca nombra después | No. Es un criterio: si se nombra en 1843 un templo en obra que no se dibuja |
+| o «Campo Santo»: marca en 1843 en (11275, 7865) | La letra se lee segura dentro de un recinto murado de unos 55 × 110 m, dibujado; es la misma clase de evidencia que la p y la q | El atlas la condicionó a cotejarla con los cementerios de #250, y #250 no trata este; la o se distingue de la O solo por eliminación (14 px contra 12); ningún plano posterior se leyó, así que no hay `muere` con fuente | Aplicada (#575): marca `campo-santo` de 1843, `espacio`, igual que la p y la q; sus dudas dicen que la o se asigna por eliminación |
+| t «Matanza»: marca en 1843 en (10325, 8070), o que el hito `matadero-san-martin` nazca en 1843 | El recinto de la t mide unos 125 × 125 m y el del hito de 1889 (`src/hitos/datos/industria.js`), 126 × 124 m; el centro del de 1843, hacia (10295, 8222), queda a unos 32 m del ancla del hito, (10355, 8246): del orden del error del calce (p90 18,3 m) sumado al de leer las esquinas del recinto a ojo; Mestre numera el «34 Matadero» en ese lugar | Dentro, 1843 dibuja seis edificios chicos en dos filas y 1889 crujías alrededor de un patio: la forma cambió. Ninguna fuente leída fecha la obra del matadero de San Martín (FAC 2016 solo da la refacción de 1893 y la demolición de 1916) | Aplicada (#575): marca `matanza` de 1843 con su límite R9, citando el recinto de 125 × 125 m y el 34 «Matadero» de Mestre; el hito del matadero **sigue naciendo en 1889** |
+| campo-de-marte: marca de sector «Campo de Marte» en 1843 en (10600, 8250) | El rótulo está escrito en el plano, con lectura segura, y el texto de la época en `tools/geo/epocas/epocas.json` ya lo nombra | El plano no dibuja recinto: el punto es el del rótulo y no se sabe hasta dónde llegaba el campo | No se aplica (#575) |
+| viaducto-union: la marca nace en 1889, no en 1936 | **Mestre lo trae en su leyenda de puentes: «13 Gran viaducto “Unión”»** ([`capturas/equipamientos-267/mestre-1889-leyenda-13-viaducto.jpg`](capturas/equipamientos-267/mestre-1889-leyenda-13-viaducto.jpg)) y lo dibuja (lectura de #251; el paseo de El Calvario de 1889 usa su pie como punto de calce); Razetti lo repite en 1911 («IX Viaducto Unión», [`capturas/equipamientos-267/razetti-1911-leyenda-ix-viaducto.jpg`](capturas/equipamientos-267/razetti-1911-leyenda-ix-viaducto.jpg)) | La fecha de obra, 1886, solo la da Almandoz (2021), secundaria sin referencias | Aplicada (#575): `viaducto-union` nace en 1889 con las leyendas de Mestre y Razetti; la fecha de 1886 no se usa como hecho. Es una marca `obra-vial` sin hito: no cambia los datos generados ni le toca R9 |
+| S «Capuchinos»: la marca `san-juan` nace en 1843 con ese nombre | La S se lee segura sobre el solar de San Juan, con un recuadro chico al borde de la plaza (#259); la plaza de enfrente ya es suelo propio desde 1843 (`plaza-capuchinos`, #505) | #259 decidió no levantar el templo, que estaba en obra (1841–1868), y el nombre «Capuchinos» es el del convento viejo | No se aplica (#575): `san-juan` sigue naciendo en 1889 |
 
 ## Lo que entró después del atlas
 
@@ -315,11 +322,11 @@ Comprobado en el código de `origin/main` `97070ea8` (`src/hitos/datos/`, `src/m
 |---|---|
 | Matriz de elementos, ubicación, fechas y fuentes por afirmación | Hecha para los 36 elementos (32 de 1843 y 4 de 1936); fechas solo donde hay fuente (s, Viaducto Unión, Escuela de Música); por `ubicacion.estado`: 17 ubicadas (F, O, l, m, o, p, q, r, t, u, v, w y Campo de Marte en 1843; las 4 de 1936), ninguna candidata, 18 en otro documento (D, Q, S, n, a–h, s, x, y, z, Catia, Vega), 1 nombrada sin ubicar (ñ, buscada en todo el dibujo); ninguna queda «no buscada» |
 | Contradicciones y datos desconocidos explícitos | La fecha del Viaducto Unión (1886 según Almandoz, sin documento citado); el nombre de la plaza (Washington / Henry Clay, sin fecha del cambio); las lecturas dudosas (e, ñ, Catia) conservadas; la Q, ilegible sobre el escaneo; O/o y P/p, que el dibujo no distingue por el tamaño y se asignan por eliminación; la u, empastada en el facsímil y leída en el ejemplar con sello; la r, la u y la ñ, que 1889 no deja identificar |
-| Comparación con lo implementado y correcciones listas para código | Hecha y al día: de las nueve propuestas, dos aplicadas (Escuela de Música; la l en la marca `universidad`, aquí), dos resueltas de otro modo (Plaza Washington, San Felipe Neri) y cinco sin aplicar, en [Correcciones para decidir](#correcciones-para-decidir) con la evidencia a favor y en contra |
+| Comparación con lo implementado y correcciones listas para código | Hecha y al día: de las nueve propuestas, dos aplicadas (Escuela de Música; la l en la marca `universidad`, aquí), dos resueltas de otro modo (Plaza Washington, San Felipe Neri) y cinco decididas por el responsable en #575 (tres aplicadas, dos no), en [Correcciones decididas](#correcciones-decididas) |
 | Referencias visuales con procedencia, fecha y licencia | **Sin cumplir**: no hay imagen de ninguno de estos equipamientos en `fuentes/imagenes/`; no se buscó |
-| Expedientes de Viaducto Unión y Plaza Henry Clay | Plaza Henry Clay: cerrado con #505 (suelo, marcas, fichas y `docs/plazas-centro-georreferencia.json`). Viaducto Unión: solo lo que hay aquí (Almandoz, Mestre por #251, Razetti leído hoy); **sin ficha ni expediente propio** |
+| Expedientes de Viaducto Unión y Plaza Henry Clay | Plaza Henry Clay: cerrado con #505 (suelo, marcas, fichas y `docs/plazas-centro-georreferencia.json`). Viaducto Unión: nace en 1889 con las leyendas de Mestre y Razetti (#575); **sin ficha ni expediente propio** |
 | Sedes de la Escuela de Música y del Liceo Andrés Bello | **Las dos cumplidas**: la Escuela de Música con el decreto del 4-8-1887 y la obra de Chataing de 1903-1904 (`docs/escuela-musica-integracion.md`, PR #463); el Liceo Andrés Bello de 1936 es la casona de San Lázaro (`docs/religiosos-integracion.md`, PR #521), no el edificio de 1945 de la avenida México |
-| Implementación derivada con pruebas y capturas | La que hubo vino por sus propios issues (#463, #456, #505, #521), con sus pruebas y capturas; de este atlas salen las cinco marcas de 1843 de la F, la m, la p, la q y la w (`tests/unit/equipamientos-1843-marcas.test.js`, capturas `marca-*.jpg`) |
+| Implementación derivada con pruebas y capturas | La que hubo vino por sus propios issues (#463, #456, #505, #521), con sus pruebas y capturas; de este atlas salen las siete marcas de 1843 de la F, la m, la o, la p, la q, la t y la w, y el nacimiento en 1889 del Viaducto Unión (`tests/unit/equipamientos-1843-marcas.test.js`, capturas `marca-*.jpg`) |
 
 ## Qué falta para cerrar #267
 
@@ -329,6 +336,6 @@ Comprobado en el código de `origin/main` `97070ea8` (`src/hitos/datos/`, `src/m
   podría decidirlas. **Hecho**: con ese ejemplar la u quedó ubicada; la ñ sigue sin hallarse en ninguno de los dos.
 - Leer los planos de 1889, 1911 y 1946 para la persistencia de cada equipamiento de 1843 (hoy solo la de los que
   otro documento ya leyó).
-- El expediente propio del Viaducto Unión (ficha, fecha con fuente primaria, huella) y **decidir las cinco correcciones** de [Correcciones para decidir](#correcciones-para-decidir).
-- Leer en 1889 y 1911 la persistencia de las cinco marcas nuevas de 1843, que por ahora mueren en 1889 por falta de lectura.
+- El expediente propio del Viaducto Unión (ficha, fecha con fuente primaria, huella). Las cinco correcciones ya están decididas ([Correcciones decididas](#correcciones-decididas)).
+- Leer en 1889 y 1911 la persistencia de las siete marcas nuevas de 1843, que por ahora mueren en 1889 por falta de lectura.
 - Referencias visuales con licencia, o la constancia de que se buscaron y no hay.
