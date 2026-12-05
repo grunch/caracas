@@ -2,7 +2,7 @@
 //   node tests/e2e/capturas-trenes.mjs [url] [carpeta] [prefijo]
 // En la rama la cámara sale de la posición del tren (window.lab.trenes) y se guarda en <carpeta>/vistas.json; en
 // main, que no tiene trenes, se usa esa misma cámara y se ve la vía sola. TRENES_GPU=1 usa la GPU del equipo;
-// TRENES_SOLO=lg-1889,… saca solo esas.
+// TRENES_SOLO=lg-1889,… saca solo esas. Las de docs/capturas/trenes-554 se pasaron a WebP (calidad 88) con Pillow.
 import { chromium } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
