@@ -226,6 +226,15 @@ ningún import estático desde `src/main.js` llega a `src/marcas-datos.js` ni a 
   antes que el suelo (`renderOrder`), como cuando eran una sola malla: el piso de los patios va a su misma altura.
 - Las baldosas que no se vieron todavía se suben a la GPU de a una en los ratos sin cuadros (`subirUna`), para
   que cambiar de época no las suba todas juntas.
+- Los **hitos**, igual (#422, B1): el worker reparte sus triángulos en baldosas de 512 m por el centro de cada
+  uno (`src/hitos/baldosas-hitos.js`; la rejilla va corrida media baldosa para que la Plaza Bolívar quede entera
+  en la 0,0) y los ordena por vida dentro de cada una. En la página (`src/hitos/malla.js`) son un grupo con una
+  malla por baldosa que comparten los atributos y traen cada una sus índices; los tramos vivos siguen a los
+  uniforms de las épocas antes de cada render, así que también los ve quien los cambia a mano, y las baldosas
+  que no se vieron se suben en reposo como las de casas (`src/subir-geometria.js`). La esfera de cada baldosa
+  se apoya en el relieve bajo su cuadrado y en las anclas de fuera (un hito largo toma la altura de su origen).
+  `window.lab.hitos.geometry` sigue siendo la malla entera, en el orden de `userData.rangos`, sin dibujarse
+  (con `?capture` o `?arreglos`, con sus índices).
 - Los **árboles** van en grupos por baldosa de 2 km y por vida (`src/arboles.js`), con dos mallas instanciadas
   por grupo: el árbol entero y, a más de 1 200 m, la copa sola en 20 triángulos. No se dibujan los que no viven
   en la época ni, en tinta, el monte.
