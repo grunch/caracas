@@ -193,7 +193,7 @@
      "error_m": 12.04,
      "medible": false,
      "recorte": {"caja":[6600,6000,7450,6900]},
-     "lectura": "Dos galpones largos en rojo (7000–7150, 6150–6600) con la vía entre ellos; «Sta. Inés» al sur. Una línea roja de tranvía llega a la estación desde el este."
+     "lectura": "Dos galpones largos en rojo (7000–7150, 6150–6600) con la vía entre ellos; «Sta. Inés» al sur. Una línea roja de tranvía llega a la estación desde el este. Fuera del patio, el signo «Ferrocarriles» de la leyenda (línea negra gruesa con trazos blancos por dentro) sale al norte, dobla al oeste por debajo de Porvenir y Agua Salud y termina en (4785, 5330), al lado del rótulo «F. L. G. C.», al sureste del rótulo «CATIA», donde el plano deja de dibujar: no sube hacia La Guaira. Digitalizada en src/hitos/datos/ferrocarriles-vias-1911.js."
     },
     {
      "anio": 1936,
@@ -330,7 +330,7 @@
      "error_m": 12.04,
      "medible": false,
      "recorte": {"caja":[12900,7200,13900,8100]},
-     "lectura": "Dos edificios en rojo (13380–13480, 7700–7740 y 13530–13680, 7750–7800) sobre la calle que el plano llama «Santa Rosa». Una línea roja de tranvía llega desde el oeste hasta la estación."
+     "lectura": "Dos edificios en rojo (13380–13480, 7700–7740 y 13530–13680, 7750–7800) sobre la calle que el plano llama «Santa Rosa». Una línea roja de tranvía llega desde el oeste hasta la estación. Junto a los dos edificios corre una línea negra gruesa; desde el este de la estación, en (13690, 7766), el signo «Ferrocarriles» de la leyenda sigue al este por la calle hasta donde termina, en (14290, 7892). Esa vía fuera de la estación está digitalizada en src/hitos/datos/ferrocarriles-vias-1911.js; el haz del patio no se leyó."
     },
     {
      "anio": 1936,
@@ -388,7 +388,7 @@
    "desconocido": [
     "Desde cuándo es Palo Grande su estación de Caracas",
     "Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución",
-    "El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1936 no dibuja vía entre el patio de Caño Amarillo y el pie del cerro, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en el plano de 1936; en el de 1889, hasta el borde del calce, en El Guarataro",
+    "El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1911 corta el signo entre dos barras a 277 m en línea recta en el suyo («lineas1911»), con la boca sur a 16 m de donde el de 1936 empieza a dibujar la vía, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en los planos de 1911 y 1936; en el de 1889, hasta el borde del calce, en El Guarataro",
     "Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966"
    ],
    "nombres": [{"nombre":"Estación Palo Grande","desde":null,"hasta":null,"fuentes":["plano1911","plano1936"]}],
@@ -496,7 +496,7 @@
      "error_m": 12.04,
      "medible": false,
      "recorte": {"caja":[4300,8000,5700,9300]},
-     "lectura": "Rótulos «G.F.V.» y «ESTACION PALO GRANDE»; edificios en rojo entre (4500, 8480) y (4800, 8700) y la vía en trazo ajedrezado de oeste a este por (5200, 8540). El tranvía llega en rojo hasta «Est. Palo Gr.» en (5450, 8540)."
+     "lectura": "Rótulos «G.F.V.» y «ESTACION PALO GRANDE»; edificios en rojo entre (4500, 8480) y (4800, 8700) y la vía en trazo ajedrezado de oeste a este por (5200, 8540). El tranvía llega en rojo hasta «Est. Palo Gr.» en (5450, 8540). Fuera de los patios, con el signo «Ferrocarriles» de la leyenda: del sur del patio de la Estación Caracas hasta una barra en (6880, 6850); de otra barra en (7045, 7378), al sur de El Calvario, por Luzón, Brisas, La Cruz y Pueblo Nuevo hasta el este del patio de Palo Grande, en (5300, 8530); y del oeste de ese patio, junto al Matadero y con un segundo rótulo «G. F. V.», al suroeste hasta donde termina, en (2955, 9722). Entre las dos barras el plano no dibuja nada: es el túnel, a 277 m en línea recta en el calce. Digitalizadas en src/hitos/datos/ferrocarriles-vias-1911.js."
     },
     {
      "anio": 1936,

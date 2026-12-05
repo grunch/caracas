@@ -119,13 +119,18 @@ def lectura(rgb, origen, guias, radio=RADIO_PX):
     return [p for i, p in enumerate(via) if i == 0 or p != via[i - 1]]
 
 
-def modulo_js(lecturas):
-    """El módulo src/hitos/datos/ferrocarriles-vias-1889.js con el bloque `LECTURAS` (una vía por renglón)."""
+def bloque_lecturas(lecturas):
+    """El cuerpo del bloque `LECTURAS`: por línea, sus vías, una por renglón (JSON)."""
     lineas = []
     for i, (nombre, vias) in enumerate(lecturas.items()):
         cuerpo = ',\n'.join('    ' + json.dumps(v, separators=(',', ':')) for v in vias)
         lineas.append(f'  {json.dumps(nombre)}: [\n{cuerpo}\n  ]' + (',' if i < len(lecturas) - 1 else ''))
-    bloque = '\n'.join(lineas)
+    return '\n'.join(lineas)
+
+
+def modulo_js(lecturas):
+    """El módulo src/hitos/datos/ferrocarriles-vias-1889.js con el bloque `LECTURAS` (una vía por renglón)."""
+    bloque = bloque_lecturas(lecturas)
     return f'''/**
  * Las vías de ferrocarril que el plano de Mestre de 1889 dibuja fuera de los patios (#273), en píxeles del mosaico de
  * 1936: «la-guaira» (al noroeste, hacia La Guaira), «gran-ferrocarril» (del patio de Caño Amarillo al túnel de El
@@ -147,16 +152,17 @@ export const VIAS_1889 = congelar(LECTURAS)
 '''
 
 
-def leer_recorte(plano, caja):
-    """El recorte RGB del plano calzado para la caja (x0, y0, x1, y1) del mosaico."""
+def leer_recorte(plano, caja, recorte=RECORTE):
+    """El recorte RGB del plano calzado (que empieza en `recorte` del mosaico) para la caja (x0, y0, x1, y1) del mosaico."""
     x0, y0, x1, y1 = caja
-    return np.array(plano.crop((x0 - RECORTE[0], y0 - RECORTE[1], x1 - RECORTE[0], y1 - RECORTE[1])).convert('RGB'))
+    return np.array(plano.crop((x0 - recorte[0], y0 - recorte[1], x1 - recorte[0], y1 - recorte[1])).convert('RGB'))
 
 
-def caja_de(guias, margen=MARGEN_PX):
+def caja_de(guias, margen=MARGEN_PX, recorte=RECORTE):
+    """La caja de las guías con `margen` px de más, sin salir del calzado (`recorte`, en px del mosaico)."""
     xs, ys = [p[0] for p in guias], [p[1] for p in guias]
-    return (max(RECORTE[0], min(xs) - margen), max(RECORTE[1], min(ys) - margen),
-            min(RECORTE[2], max(xs) + margen), min(RECORTE[3], max(ys) + margen))
+    return (max(recorte[0], min(xs) - margen), max(recorte[1], min(ys) - margen),
+            min(recorte[2], max(xs) + margen), min(recorte[3], max(ys) + margen))
 
 
 def main():

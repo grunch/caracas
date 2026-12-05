@@ -931,6 +931,102 @@
           "manzanas": []
         }
       }
+    },
+    "la-guaira-fuera-1911": {
+      "vias": 1,
+      "largoM": 1230,
+      "lechoM2": 3076,
+      "pisa": {
+        "1911": {
+          "m2": 50,
+          "manzanas": [
+            {
+              "manzana": "V1772-38941-0-0",
+              "m2": 50,
+              "deLaManzana": 0.121
+            }
+          ]
+        }
+      }
+    },
+    "gran-ferrocarril-fuera-1911": {
+      "vias": 3,
+      "largoM": 2097,
+      "lechoM2": 5242,
+      "pisa": {
+        "1911": {
+          "m2": 1378,
+          "manzanas": [
+            {
+              "manzana": "U1843-0306-A0",
+              "m2": 468,
+              "deLaManzana": 0.01
+            },
+            {
+              "manzana": "U1843-0308-A0",
+              "m2": 279,
+              "deLaManzana": 0.009
+            },
+            {
+              "manzana": "U1843-0310-A0",
+              "m2": 242,
+              "deLaManzana": 0.02
+            },
+            {
+              "manzana": "U1843-0309-A0",
+              "m2": 228,
+              "deLaManzana": 0.031
+            },
+            {
+              "manzana": "U1843-0229-A0",
+              "m2": 57,
+              "deLaManzana": 0.057
+            },
+            {
+              "manzana": "V1772-36153-0-0",
+              "m2": 39,
+              "deLaManzana": 0.007
+            },
+            {
+              "manzana": "V1772-36092-0-0",
+              "m2": 37,
+              "deLaManzana": 0.015
+            },
+            {
+              "manzana": "U1843-0316-A1",
+              "m2": 16,
+              "deLaManzana": 0.116
+            },
+            {
+              "manzana": "M4-0338-A1",
+              "m2": 7,
+              "deLaManzana": 0.002
+            },
+            {
+              "manzana": "M4-0361-A1",
+              "m2": 5,
+              "deLaManzana": 0.025
+            }
+          ]
+        }
+      }
+    },
+    "central-fuera-1911": {
+      "vias": 1,
+      "largoM": 308,
+      "lechoM2": 770,
+      "pisa": {
+        "1911": {
+          "m2": 11,
+          "manzanas": [
+            {
+              "manzana": "M4-0332-A0",
+              "m2": 11,
+              "deLaManzana": 0.001
+            }
+          ]
+        }
+      }
     }
   },
   "guiasLineas": {
@@ -1825,6 +1921,530 @@
       "largoEnElPlanoM": 194,
       "bocaSurAlInicioDe1936M": 82,
       "nota": "El plano dibuja el túnel con dos líneas finas de trazos entre dos barras que cierran el signo ajedrezado, bajo el Paseo El Calvario. En el calce de 1889 las bocas quedan a esa distancia; el comentario del 4-12-2026 en #273 cita 240 m (informe del Gran Ferrocarril de 1891) y 285 m (Bulletin of the Pan American Union, 1913), sin cotejar en este PR. El sitio no dibuja nada entre las bocas. La boca sur queda a «bocaSurAlInicioDe1936M» de donde el plano de 1936 empieza a dibujar la vía (7042, 7410): puede ser el calce o el sitio."
+    }
+  },
+  "lineas1911": {
+    "que": "Las vías que el plano de Razetti de 1911 dibuja fuera de los patios con el signo «Ferrocarriles» de su leyenda (una línea negra gruesa con trazos blancos por dentro): la de La Guaira («F. L. G. C.»), la del Gran Ferrocarril («G. F. V.») a los dos lados del túnel de El Calvario y al oeste de Palo Grande, y la del Central al este de su estación. Viven solo en la época de 1911 (src/hitos/datos/ferrocarriles-lineas.js).",
+    "metodo": [
+      "Guías leídas a ojo sobre recortes del plano calzado con rejilla de 25 y 50 px; las que salen de un patio o llegan a él empiezan o terminan en la punta de su vía de 1911 (src/hitos/datos/ferrocarriles-vias.js).",
+      "Oscuridad, camino de menor costo, suavizado y simplificación: los de tools/geo/ferrocarriles_1889.py.",
+      "Corredor de 8 px alrededor de las guías (12 al oeste de Palo Grande y 10 en la del Central, donde la vía corre sola): calles, ríos y quebradas van en líneas negras a 10 o 15 px de la vía.",
+      "Las vías quedan donde las pone el calce del plano de 1911 (6,9 m de residuo medio dejando uno fuera), como sus manzanas: no se corren al plano de 1936."
+    ],
+    "guias": {
+      "la-guaira": [
+        {
+          "radio": 8,
+          "guias": [
+            [
+              7085,
+              5900
+            ],
+            [
+              7065,
+              5855
+            ],
+            [
+              7030,
+              5820
+            ],
+            [
+              6950,
+              5775
+            ],
+            [
+              6870,
+              5742
+            ],
+            [
+              6800,
+              5726
+            ],
+            [
+              6725,
+              5710
+            ],
+            [
+              6650,
+              5698
+            ],
+            [
+              6575,
+              5688
+            ],
+            [
+              6530,
+              5675
+            ],
+            [
+              6500,
+              5650
+            ],
+            [
+              6470,
+              5622
+            ],
+            [
+              6425,
+              5595
+            ],
+            [
+              6375,
+              5565
+            ],
+            [
+              6300,
+              5527
+            ],
+            [
+              6250,
+              5505
+            ],
+            [
+              6175,
+              5468
+            ],
+            [
+              6100,
+              5440
+            ],
+            [
+              6000,
+              5400
+            ],
+            [
+              5900,
+              5370
+            ],
+            [
+              5800,
+              5345
+            ],
+            [
+              5725,
+              5333
+            ],
+            [
+              5650,
+              5310
+            ],
+            [
+              5550,
+              5300
+            ],
+            [
+              5450,
+              5285
+            ],
+            [
+              5350,
+              5275
+            ],
+            [
+              5250,
+              5276
+            ],
+            [
+              5150,
+              5292
+            ],
+            [
+              5100,
+              5296
+            ],
+            [
+              5000,
+              5288
+            ],
+            [
+              4900,
+              5296
+            ],
+            [
+              4850,
+              5305
+            ],
+            [
+              4800,
+              5318
+            ],
+            [
+              4785,
+              5330
+            ]
+          ]
+        }
+      ],
+      "gran-ferrocarril": [
+        {
+          "radio": 8,
+          "guias": [
+            [
+              6887,
+              6750
+            ],
+            [
+              6882,
+              6800
+            ],
+            [
+              6880,
+              6850
+            ]
+          ]
+        },
+        {
+          "radio": 8,
+          "guias": [
+            [
+              7045,
+              7378
+            ],
+            [
+              7042,
+              7445
+            ],
+            [
+              7030,
+              7495
+            ],
+            [
+              7010,
+              7530
+            ],
+            [
+              6985,
+              7555
+            ],
+            [
+              6960,
+              7575
+            ],
+            [
+              6935,
+              7590
+            ],
+            [
+              6900,
+              7610
+            ],
+            [
+              6875,
+              7625
+            ],
+            [
+              6850,
+              7645
+            ],
+            [
+              6825,
+              7665
+            ],
+            [
+              6800,
+              7685
+            ],
+            [
+              6785,
+              7712
+            ],
+            [
+              6770,
+              7755
+            ],
+            [
+              6750,
+              7800
+            ],
+            [
+              6725,
+              7860
+            ],
+            [
+              6705,
+              7920
+            ],
+            [
+              6685,
+              7980
+            ],
+            [
+              6665,
+              8040
+            ],
+            [
+              6640,
+              8090
+            ],
+            [
+              6610,
+              8120
+            ],
+            [
+              6575,
+              8140
+            ],
+            [
+              6535,
+              8150
+            ],
+            [
+              6475,
+              8152
+            ],
+            [
+              6425,
+              8156
+            ],
+            [
+              6385,
+              8165
+            ],
+            [
+              6350,
+              8175
+            ],
+            [
+              6315,
+              8195
+            ],
+            [
+              6285,
+              8225
+            ],
+            [
+              6260,
+              8260
+            ],
+            [
+              6240,
+              8295
+            ],
+            [
+              6220,
+              8340
+            ],
+            [
+              6207,
+              8380
+            ],
+            [
+              6195,
+              8430
+            ],
+            [
+              6182,
+              8480
+            ],
+            [
+              6165,
+              8510
+            ],
+            [
+              6140,
+              8550
+            ],
+            [
+              6100,
+              8580
+            ],
+            [
+              6060,
+              8600
+            ],
+            [
+              6000,
+              8612
+            ],
+            [
+              5950,
+              8611
+            ],
+            [
+              5900,
+              8602
+            ],
+            [
+              5850,
+              8592
+            ],
+            [
+              5800,
+              8581
+            ],
+            [
+              5750,
+              8570
+            ],
+            [
+              5700,
+              8560
+            ],
+            [
+              5650,
+              8550
+            ],
+            [
+              5600,
+              8540
+            ],
+            [
+              5550,
+              8530
+            ],
+            [
+              5500,
+              8525
+            ],
+            [
+              5450,
+              8524
+            ],
+            [
+              5400,
+              8525
+            ],
+            [
+              5350,
+              8527
+            ],
+            [
+              5300,
+              8530
+            ]
+          ]
+        },
+        {
+          "radio": 12,
+          "guias": [
+            [
+              4300,
+              8845
+            ],
+            [
+              4250,
+              8862
+            ],
+            [
+              4150,
+              8912
+            ],
+            [
+              4050,
+              8965
+            ],
+            [
+              3950,
+              9030
+            ],
+            [
+              3850,
+              9100
+            ],
+            [
+              3750,
+              9170
+            ],
+            [
+              3650,
+              9242
+            ],
+            [
+              3575,
+              9297
+            ],
+            [
+              3450,
+              9375
+            ],
+            [
+              3350,
+              9440
+            ],
+            [
+              3250,
+              9505
+            ],
+            [
+              3150,
+              9580
+            ],
+            [
+              3075,
+              9637
+            ],
+            [
+              3000,
+              9690
+            ],
+            [
+              2955,
+              9722
+            ]
+          ]
+        }
+      ],
+      "central": [
+        {
+          "radio": 10,
+          "guias": [
+            [
+              13690,
+              7766
+            ],
+            [
+              13850,
+              7780
+            ],
+            [
+              13950,
+              7805
+            ],
+            [
+              14050,
+              7827
+            ],
+            [
+              14150,
+              7850
+            ],
+            [
+              14225,
+              7875
+            ],
+            [
+              14290,
+              7892
+            ]
+          ]
+        }
+      ]
+    },
+    "largoM": {
+      "la-guaira": [
+        1230
+      ],
+      "gran-ferrocarril": [
+        52,
+        1239,
+        806
+      ],
+      "central": [
+        308
+      ]
+    },
+    "tunel": {
+      "bocaNorte": [
+        6880,
+        6850
+      ],
+      "bocaSur": [
+        7045,
+        7378
+      ],
+      "largoEnElPlanoM": 277,
+      "bocaSurAlInicioDe1936M": 16,
+      "nota": "El plano no dibuja el túnel: el signo termina en una barra al sur del patio de la Estación Caracas y vuelve a empezar en otra al sur de El Calvario. En el calce de 1911 las barras quedan a esa distancia, que no es el largo del túnel: es la recta entre las bocas. El comentario del 4-12-2026 en #273 cita 240 m (informe del Gran Ferrocarril de 1891) y 285 m (Bulletin of the Pan American Union, 1913), sin cotejar. El sitio no dibuja nada entre las bocas."
     }
   }
 }

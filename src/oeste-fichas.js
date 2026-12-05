@@ -13,7 +13,7 @@ export const FICHAS_OESTE = Object.freeze({
   'cano-amarillo': {
     textos: [
       [3, 'La estación del ferrocarril de La Guaira, abierto en 1883, al noroeste de El Calvario. El plano de 1889 la rotula «Ferrocarril La Guaira a Caracas» y «Estación»: lo que ves en el suelo son sus vías, la que baja del norte y la que entra entre los dos galpones. Fuera del patio ves la que sigue al noroeste, junto al río Caroata, hacia La Guaira, y la que sale al sur: entra en un túnel bajo el paseo de El Calvario y sigue por El Guarataro. El plano no la nombra, pero es la única de sus cuatro líneas férreas que puede ir hacia Antímano: la del Gran Ferrocarril, cuyo primer tramo abrió en 1890.'],
-      [4, 'El plano de 1911 la llama «Estación Caracas»: dos galpones largos con una vía entre ellos y otra que pasa por el oeste. Esas dos son las vías que ves.'],
+      [4, 'El plano de 1911 la llama «Estación Caracas»: dos galpones largos con una vía entre ellos y otra que pasa por el oeste. Esas dos son las vías que ves. Fuera del patio ves la de La Guaira, que sale al norte y dobla al oeste por debajo de Agua Salud hasta donde el plano la deja de dibujar, y la del Gran Ferrocarril, que sale al sur y se corta al pie de El Calvario: ahí entraba al túnel, que el plano no dibuja.'],
       [5, 'El plano de 1936 la rotula «Estación del F.C. de La Guaira»: el haz de vías entre los galpones, las dos que siguen al sur por la plaza Santa Inés y las dos del este. Son las que ves, también en 1946, cuando el plano todavía las dibuja; la línea cerró en 1951 o 1952. Fuera del patio ves también la vía que sale al noroeste por El Buen Consejo, el río Caroata y Catia, hasta el pie de la montaña por donde subía a La Guaira.'],
     ],
     dudas: 'Las vías van leídas a ojo sobre cada plano, con el error de su calce; el ancho del lecho es el del dibujo, no una medida. La estación misma no se dibuja: no hay planta ni alzado publicados, y los galpones son casas genéricas. Ningún plano escribe «Caño Amarillo» sobre la estación.',
@@ -24,7 +24,7 @@ export const FICHAS_OESTE = Object.freeze({
   },
   'palo-grande': {
     textos: [
-      [4, 'La estación del Gran Ferrocarril de Venezuela, que abrió su primer tramo en 1890, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.» y dibuja una sola vía de oeste a este, la que ves.'],
+      [4, 'La estación del Gran Ferrocarril de Venezuela, que abrió su primer tramo en 1890, al oeste: el plano de 1911 la rotula «Estación Palo Grande» y «G.F.V.» y dibuja una sola vía de oeste a este, la que ves. Del este del patio la vía sube por Pueblo Nuevo, La Cruz y Luzón hasta el pie de El Calvario, donde salía del túnel que venía de Caño Amarillo; del oeste sigue junto al Matadero hacia Antímano, hasta donde el plano la deja de dibujar.'],
       [5, 'En 1936 es un patio con su haz de vías y una placa giratoria. Del este del patio sale la vía que sube por la calle Sucre y Potrerito hasta el pie de El Calvario, donde entraba al túnel hacia Caño Amarillo: el túnel no lo ves. Las vías son las que ves, también en 1946. Los trenes a Valencia corrieron hasta 1966.'],
     ],
     dudas: 'Las vías van leídas a ojo sobre cada plano, con el error de su calce; el ancho del lecho es el del dibujo, no una medida. Ni la estación ni la placa giratoria se levantan: no hay planta ni alzado publicados. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril no se pudo documentar.',
