@@ -20,7 +20,7 @@ casas, si:
 
 Y es una franja de fachada sobre la calle, no un relleno (revisión del dueño en #559): llega desde el eje hasta la
 fachada de la heredada (el cuartil bajo de la distancia de su borde al eje) y nunca más hondo que `FONDO_MAXIMO_M`
-desde la reserva; es más larga que honda, casi rectangular (`FORMA_MINIMA`) y de `AREA_MAXIMA_M2` como mucho. Lo
+desde la reserva; es más larga que honda, regular (sus lotes sobre la calle la cubren en `FORMA_MINIMA`) y de `AREA_MAXIMA_M2` como mucho. Lo
 edificado entre dos heredadas, o detrás de la franja, queda fuera. Se reparte en lotes de `LOTE_M` de frente, una
 casa por lote (`casasDeFila`), y la fila de casas de la heredada que da al frente se retira (`casas_tras_frentes`):
 si no, quedan dos filas pegadas.
@@ -28,7 +28,7 @@ si no, quedan dos filas pegadas.
 No se pega a la heredada con la calle de 6 m que separa la expansión del tejido viejo: el plano dibuja ahí casas,
 no calle. Lógica pura sobre geometrías; la entrada no se modifica."""
 import numpy as np
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points, unary_union
 from shapely.strtree import STRtree
 
@@ -45,7 +45,7 @@ NUCLEO_M = 2                    # tools/solar-hitos.mjs, NUCLEO_DE_CALZADA_M / 2
 FONDO_MAXIMO_M = 24             # el fondo de una casa del plano (la mediana): una fila, no la cuadra
 LOTE_M = 12                     # el frente de una casa del plano (la mediana)
 AREA_MAXIMA_M2 = 5000           # decisión del dueño en #559: más es un relleno, no una franja
-FORMA_MINIMA = .7               # área sobre la del rectángulo mínimo: menos es una pieza irregular
+FORMA_MINIMA = .7               # lo que sus lotes cubren de la franja: menos es una pieza irregular
 FILA_M = 3                      # una casa de la heredada cuya fachada mira al frente a menos de esto queda detrás
 ABERTURA_M = 1                  # las astillas de menos de 2 m de ancho entre la heredada y la casa no cuentan
 
@@ -123,7 +123,8 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
                 continue  # ninguna heredada detrás: lo edificado entre dos heredadas no es un frente
             banda = calle.buffer(min(hasta, HASTA_EL_EJE_M + FONDO_MAXIMO_M) / metro)
             for q in partes(pieza.intersection(banda)):
-                if not es_franja(q, metro):
+                lotes = lotes_de(q, cerca_ejes, metro)
+                if not es_franja(q, lotes, metro):
                     continue
                 rect = q.minimum_rotated_rectangle
                 puntos = anillo(q) if len(q.exterior.coords) == 5 and q.equals(q.convex_hull) else anillo(rect)
@@ -131,7 +132,7 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
                     puntos = puntos[1:] + puntos[:1]
                 salida.append({'id': f"{r['id']}-F{n}", 'referencia': r['id'], 'poligono': puntos, 'limite': anillo(q),
                                'huecos': [[list(v) for v in h.coords[:-1]] for h in q.interiors], 'areaM2': q.area * m2,
-                               'lotes': lotes_de(q, cerca_ejes, metro),
+                               'lotes': lotes,
                                'procedencia': f'frente del plano de 1936 delante de la manzana heredada (época {epoca})',
                                'reservas': [{'id': nombre, 'poligono': anillo(h)} for nombre, h in reservas if h.intersects(q)]})
                 emitidos.append(q)
@@ -158,40 +159,62 @@ def fachada(pieza, heredado, calle, metro):
     return float(np.percentile(distancias, 25)) * metro if distancias else None
 
 
-def es_franja(q, metro):
-    """Si q es una franja de fachada: con área y fondo de una fila de casas, más larga que honda, casi rectangular y
-    no más grande que AREA_MAXIMA_M2."""
-    if q.is_empty or q.geom_type != 'Polygon':
+def es_franja(q, lotes, metro):
+    """Si q es una franja de fachada: con área y fondo de una fila de casas, más larga (por la calle) que honda, de no
+    más de AREA_MAXIMA_M2 y regular: sus lotes sobre la calle cubren al menos FORMA_MINIMA de ella."""
+    if q.is_empty or q.geom_type != 'Polygon' or not lotes:
         return False
     area = q.area * metro * metro
-    if area < AREA_MINIMA_M2 or area > AREA_MAXIMA_M2 or fondo_medio(q) * metro < FONDO_MINIMO_M:
+    largo = sum(np.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]) for l in lotes) * metro
+    fondo = area / largo
+    if area < AREA_MINIMA_M2 or area > AREA_MAXIMA_M2 or fondo < FONDO_MINIMO_M or largo < fondo:
         return False
-    rect = q.minimum_rotated_rectangle
-    largo = q.area / fondo_medio(q)
-    return largo >= fondo_medio(q) and q.area >= FORMA_MINIMA * rect.area
+    return unary_union([Polygon(l) for l in lotes]).intersection(q).area >= FORMA_MINIMA * q.area
 
 
 def lotes_de(q, ejes, metro):
-    """Los lotes de la franja q, de unos LOTE_M de frente: rebanadas de su rectángulo mínimo, cada una con la fachada
-    como primer lado (el del lado largo más cercano a la calle) y girada para que el fondo entre al lote."""
-    calle = unary_union(ejes)
-    r = [np.array(v) for v in q.minimum_rotated_rectangle.exterior.coords[:4]]
-    lados = [(r[i], r[(i + 1) % 4]) for i in range(4)]
-    largos = sorted(lados, key=lambda ab: -np.linalg.norm(ab[1] - ab[0]))[:2]
-    a, b = min(largos, key=lambda ab: calle.distance(Point((ab[0] + ab[1]) / 2)))
-    otro = next(v for v in r if not np.allclose(v, a) and not np.allclose(v, b) and np.allclose(np.linalg.norm(v - a), min(np.linalg.norm(w - a) for w in r if not np.allclose(w, a) and not np.allclose(w, b))))
-    fondo = otro - a
-    u = b - a
-    if u[0] * fondo[1] - u[1] * fondo[0] < 0:  # que el fondo quede a la izquierda del frente (ev = [-eu1, eu0])
-        a, b = b, a
-        u = -u
-    n = max(1, round(np.linalg.norm(u) * metro / LOTE_M))
-    salida = []
-    for k in range(n):
-        p0, p1 = a + u * k / n, a + u * (k + 1) / n
-        lote = [p0, p1, p1 + fondo, p0 + fondo]
-        if Polygon(lote).intersection(q).area >= .6 * Polygon(lote).area:
-            salida.append([[float(c) for c in v] for v in lote])
+    """Los lotes de la franja q, de unos LOTE_M de frente, a lo largo del eje que tiene delante (también en una calle
+    que dobla): cada uno es el rectángulo de lo que q tiene entre dos perpendiculares al eje, con la fachada (el lado
+    del eje) como primer lado. Los que q no llena en un 60 %, o de menos de la mitad de un lote, no cuentan."""
+    import shapely
+    hasta = (HASTA_EL_EJE_M + TOLERANCIA_M + 1) / metro
+    cerca = [e for e, d in zip(ejes, shapely.distance(np.array(ejes, dtype=object), q)) if d <= hasta]
+    paso, largo_max = LOTE_M / metro, (HASTA_EL_EJE_M + FONDO_MAXIMO_M + TOLERANCIA_M) / metro
+    # el eje, cerca de q, en tramos rectos (simplificado a medio metro); manda el que q tiene delante más largo
+    rectos = []
+    for e in cerca:
+        for parte in getattr(e.intersection(q.buffer(hasta)), 'geoms', [e.intersection(q.buffer(hasta))]):
+            if parte.geom_type != 'LineString' or parte.length == 0:
+                continue
+            c = parte.simplify(.5 / metro).coords
+            rectos.extend(LineString([c[i], c[i + 1]]) for i in range(len(c) - 1))
+    def alcance(e):
+        t = [e.project(Point(v)) for v in q.exterior.coords]
+        return max(min(t), 0), min(max(t), e.length)
+    rectos.sort(key=lambda e: -(alcance(e)[1] - alcance(e)[0]))
+    salida, usado = [], Polygon()
+    for e in rectos:
+        t0, t1 = alcance(e)
+        n = max(1, round((t1 - t0) / paso))
+        for k in range(n):
+            s0, s1 = t0 + (t1 - t0) * k / n, t0 + (t1 - t0) * (k + 1) / n
+            p0, p1 = np.array(e.interpolate(s0).coords[0]), np.array(e.interpolate(s1).coords[0])
+            if np.linalg.norm(p1 - p0) < 1e-9:
+                continue
+            u = (p1 - p0) / np.linalg.norm(p1 - p0)
+            for lado in (1, -1):
+                nv = np.array([-u[1], u[0]]) * lado
+                tramo = Polygon([p0, p1, p1 + nv * largo_max, p0 + nv * largo_max]).intersection(q).difference(usado)
+                if tramo.area < 1e-9:
+                    continue
+                xy = np.array([c for g in partes(tramo) for c in g.exterior.coords]) - p0
+                a, b = (xy @ u).min(), (xy @ u).max()
+                d0, d1 = (xy @ nv).min(), (xy @ nv).max()
+                lote = [p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]
+                if (b - a) * metro < LOTE_M / 2 or tramo.area < .6 * Polygon(lote).area:
+                    continue
+                salida.append([[float(c) for c in v] for v in lote])
+                usado = usado.union(Polygon(lote))
     return salida
 
 
