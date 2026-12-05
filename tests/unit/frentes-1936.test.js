@@ -153,3 +153,14 @@ describe('el árbol bajo una recortada no vuelve en la época siguiente (#574)',
   expect(cortarArbolesBajoTechos(arboles,techos,5)).toEqual([{x:5,y:5,r:2,nace:4,muere:5},{x:5,y:5,r:2,nace:1,muere:5},{x:50,y:50,r:2,nace:1,muere:0}])
  })
 })
+
+describe('los techos de la recortada siguen su huella (#574, CodeRabbit)',()=>{
+ it('con una huella trapezoidal, el techo no cubre la esquina del rectángulo que queda fuera de la huella',()=>{
+  const datos={vertices:[0,0,10,0,10,10,0,10],techos:[[0,4]],vida:[[1,5]],historia:[[1,1,1,1,1,1]],paletas:[3],vuelos:[255],marcos:[[0,0,0,1,0,10,10,1,4,0,0]],alas:[]}
+  const nueva=[{id:'F',arboles:[],casas:[{huella:[[0,-2],[10,-2],[10,2],[0,2]],pisos:1,semilla:1,paleta:2,marco:[0,-2,1,0,10,4,0,4],alas:[[ALA.FRENTE,0,0,10,4]]}]}]
+  const lote=[[0,2.8],[10,2.8],[10,10],[0,10]],huella=[[0,2.8],[10,2.8],[10,10],[4,10]]
+  const {informe}=integrarManzanasEpoca(datos,nueva,5,{trasFrentes:new Map([[0,{huella,lote}]]),metro:1})
+  // (1, 9,5) cae en el rectángulo del lote pero fuera de la huella: no queda bajo ningún techo
+  expect(sinArbolesBajoTechos([{id:'M',arboles:[{x:1,y:9.5,r:1,nace:5,muere:6}]}],informe.techosRecortadosTrasFrente)[0].arboles).toHaveLength(1)
+ })
+})
