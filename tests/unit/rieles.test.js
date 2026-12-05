@@ -22,10 +22,20 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
     expect(de('gran-ferrocarril').etapas.map((e) => e.nombre)).toEqual([null, 'Estación Palo Grande', 'Estación Palo Grande', 'Est. Palo Grande'])
   })
 
-  it('el Gran Ferrocarril no se retrotrae a 1889: abre en 1890, y el plano de 1889, que no cubre Palo Grande, lo deja en «no se sabe»', () => {
+  it('el Gran Ferrocarril abre en 1890, pero el plano de 1889 ya dibuja su vía por el túnel de El Calvario: en obra, inferida', () => {
     expect(de('gran-ferrocarril').desde).toBe(1890)
-    expect(etapa('gran-ferrocarril', 1889).lectura).toMatch(/fuera de la hoja de Mestre/)
-    expect(estados('gran-ferrocarril')).toEqual({ 1889: 'desconocido', 1911: 'existente', 1936: 'existente', 1946: 'existente' })
+    const e89 = etapa('gran-ferrocarril', 1889)
+    expect([e89.estado, e89.certeza]).toEqual(['obra', 'inferida'])
+    expect(e89.lectura).toContain('Antímano (Gran Ferrocarril de Venezuela)')
+    expect(e89.lectura).toContain('src/hitos/datos/ferrocarriles-vias-1889.js')
+    expect(de('gran-ferrocarril').cronologia.some((c) => c.tipo === 'obra' && c.fecha?.desde === 1889 && c.fuentes.includes('plano1889'))).toBe(true)
+    expect(estados('gran-ferrocarril')).toEqual({ 1889: 'obra', 1911: 'existente', 1936: 'existente', 1946: 'existente' })
+  })
+
+  it('el de El Valle: el plano de 1889 rotula su estación junto al Puente de Hierro y dibuja su vía', () => {
+    const e89 = etapa('fc-el-valle', 1889)
+    expect([e89.estado, e89.certeza, e89.nombre]).toEqual(['existente', 'documentada', 'Estación del Ferrocarril del Valle'])
+    expect(e89.lectura).toContain('src/hitos/datos/ferrocarriles-vias-1889.js')
   })
 
   it('en 1889 el tranvía es de caballos; el eléctrico no existe hasta 1907 y no se borra en 1946', () => {
