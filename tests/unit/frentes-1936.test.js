@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest'
 import {casasDeFila} from '../../tools/manzanas-1772-lib.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 import {ALA} from '../../src/alas.js'
-import {sinArbolesBajoTechos} from '../../tools/manzanas-arboles-lib.mjs'
+import {sinArbolesBajoTechos,cortarArbolesBajoTechos} from '../../tools/manzanas-arboles-lib.mjs'
 
 // #559, revisión del dueño: el frente de 1936 es una fila de casas sobre la calle, un lote por casa
 describe('casasDeFila: los frentes de 1936',()=>{
@@ -143,5 +143,13 @@ describe('los árboles bajo la casa recortada (#574, Codex)',()=>{
   const salida=sinArbolesBajoTechos(manzanas,[[[0,0],[10,0],[10,10],[0,10]]])
   expect(salida[0].arboles).toEqual([{x:50,y:50,r:2,nace:5,muere:6}])
   expect(manzanas[0].arboles).toHaveLength(2)
+ })
+})
+
+describe('el árbol bajo una recortada no vuelve en la época siguiente (#574)',()=>{
+ it('cortarArbolesBajoTechos lo deja morir en la época y quita el tramo que vuelve después',()=>{
+  const techos=[[[0,0],[10,0],[10,10],[0,10]]]
+  const arboles=[{x:5,y:5,r:2,nace:4,muere:5},{x:5,y:5,r:2,nace:6,muere:0},{x:5,y:5,r:2,nace:1,muere:0},{x:50,y:50,r:2,nace:1,muere:0}]
+  expect(cortarArbolesBajoTechos(arboles,techos,5)).toEqual([{x:5,y:5,r:2,nace:4,muere:5},{x:5,y:5,r:2,nace:1,muere:5},{x:50,y:50,r:2,nace:1,muere:0}])
  })
 })
