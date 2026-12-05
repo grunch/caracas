@@ -2,6 +2,7 @@ import {casaEnZonas} from './hitos-manzanas-lib.mjs'
 import {casaDeLote} from './manzanas-1772-lib.mjs'
 import {ALA} from '../src/alas.js'
 import {compartenArea} from '../src/hitos/suprimir.js'
+import {recortarConvexo} from '../src/poligono.js'
 /** Continúa el tejido generado de la época anterior y añade únicamente sus ampliaciones. */
 export const integrarManzanas1843=(datos,manzanas)=>integrarManzanasEpoca(datos,manzanas,2)
 /**
@@ -49,7 +50,11 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
     ciudad.marcos.push([k,...casa.marco,ciudad.alas.length,casa.alas.length]);ciudad.alas.push(...casa.alas)
     // los techos de sus alas (sin patio ni solar): ahí no puede quedar un árbol del patio viejo
     const [ox,oy,eux,euy]=casa.marco,ev=[-euy,eux],en=(x,z)=>[ox+eux*x+ev[0]*z,oy+euy*x+ev[1]*z]
-    for(const [tipo,x0,z0,x1,z1] of casa.alas)if(tipo!==ALA.PATIO&&tipo!==ALA.SOLAR)informe.techosRecortadosTrasFrente.push([en(x0,z0),en(x1,z0),en(x1,z1),en(x0,z1)])
+    for(const [tipo,x0,z0,x1,z1] of casa.alas)if(tipo!==ALA.PATIO&&tipo!==ALA.SOLAR){
+     // el techo es el ala recortada a la huella, como lo levanta src/alzado.js
+     const techo=recortarConvexo(casa.huella,[en(x0,z0),en(x1,z0),en(x1,z1),en(x0,z1)])
+     if(techo.length>=3)informe.techosRecortadosTrasFrente.push(techo)
+    }
     informe.casasRecortadasTrasFrente++;return
    }
    if(recortadas.has(i)){
