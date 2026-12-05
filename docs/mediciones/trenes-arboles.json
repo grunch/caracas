@@ -1,9 +1,9 @@
 {
  "alcance": "Por época, los árboles en pie antes y después de retirar los que tapan la vía (#554), los retirados y los que quedan con la copa a menos de 1 m del lecho.",
  "entrada": "fuentes/derivados/retiro1946/arboles.bin",
- "margenM": 1.5,
+ "margenM": 3,
  "instanciasAntes": 113902,
- "instanciasDespues": 113804,
+ "instanciasDespues": 113779,
  "porEpoca": [
   {
    "año": 1578,
@@ -29,29 +29,29 @@
   {
    "año": 1889,
    "antes": 32917,
-   "retirados": 12,
-   "despues": 32905,
+   "retirados": 18,
+   "despues": 32899,
    "aMenosDe1m": 0
   },
   {
    "año": 1911,
    "antes": 34043,
-   "retirados": 59,
-   "despues": 33984,
+   "retirados": 69,
+   "despues": 33974,
    "aMenosDe1m": 0
   },
   {
    "año": 1936,
    "antes": 43250,
-   "retirados": 69,
-   "despues": 43181,
+   "retirados": 87,
+   "despues": 43163,
    "aMenosDe1m": 0
   },
   {
    "año": 1946,
    "antes": 49863,
-   "retirados": 69,
-   "despues": 49794,
+   "retirados": 87,
+   "despues": 49776,
    "aMenosDe1m": 0
   }
  ]

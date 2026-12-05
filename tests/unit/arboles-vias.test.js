@@ -19,9 +19,9 @@ const arbolA = (bordeM, { rM = 3, nace = 0, muere = 0, silvestre = false } = {})
 const retirar = (arboles, lineas = [VIA_1911]) => retirarArbolesDeVias(arboles, lineas, { metro: METRO })
 
 describe('el margen', () => {
-  test('medio ancho del lecho de los hitos y un margen de metro y medio', () => {
+  test('medio ancho del lecho de los hitos y un margen de 3 m', () => {
     expect(SEMIANCHO_VIA_M).toBe(ANCHO_LECHO_M / 2)
-    expect(MARGEN_M).toBe(1.5)
+    expect(MARGEN_M).toBe(3)
   })
 
   test('la holgura es lo que queda entre el borde de la copa y el borde del lecho', () => {

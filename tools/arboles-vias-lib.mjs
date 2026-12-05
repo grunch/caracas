@@ -16,13 +16,17 @@ import { EPOCAS_DE_VIDA, mascaraDeEpocas, vidaDeEpocas, desempacarVida, tramosDe
 /** El medio ancho de la vía: el del lecho de piedra de los hitos (2,5 m, el signo del plano de 1936). */
 export const SEMIANCHO_VIA_M = ANCHO_LECHO_M / 2
 /**
- * Lo que la copa tiene que quedar fuera del borde del lecho. El coche más ancho de src/trenes/modelos.js (2,8 m, el
- * eléctrico de La Guaira) sobresale 0,15 m del lecho por lado, y la copa dibujada (src/arboles.js) se abolla hasta
- * un 26 % más allá de su radio: en arboles.bin la mediana del radio es 1,8 m y el percentil 90, 3,6 m, así que de
- * 0,5 a 0,9 m. Metro y medio cubre las dos cosas en nueve de cada diez árboles, y la medida de tools/arboles-vias.mjs
- * (ninguna copa a menos de 1 m del lecho) queda con medio metro de holgura.
+ * Lo que la copa (su radio en arboles.bin) tiene que quedar fuera del borde del lecho. Suma tres cosas:
+ * - el coche más ancho de src/trenes/modelos.js (2,8 m, el eléctrico de La Guaira) sobresale 0,15 m del lecho por lado;
+ * - la copa dibujada (src/arboles.js) se abolla hasta un 26 % más allá de su radio: con la mediana del radio (1,8 m) y
+ *   su percentil 90 (3,6 m), de 0,5 a 0,9 m;
+ * - la copa está en alto (de 0,9 a 2,6 radios sobre el suelo): vista de costado, como en las capturas de
+ *   docs/capturas/trenes-554 (cabeceo 0,42), la de un árbol a un par de metros de la vía cruza delante del tren. Con
+ *   1,5 m, en Palo Grande en 1911 quedaba uno con la copa a 2,9 m del lecho tapando la unión de la locomotora con el
+ *   primer coche.
+ * Con 3 m se retiran 18, 69, 87 y 87 árboles en 1889, 1911, 1936 y 1946 (de 33 a 50 mil por época).
  */
-export const MARGEN_M = 1.5
+export const MARGEN_M = 3
 const NINGUNA = -1
 
 /** Por época, una línea por ruta con tren: `[{ nace: e, muere: e + 1, puntos, ocultos }]`. */
