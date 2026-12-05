@@ -209,14 +209,19 @@ como en el paso 1; casas en pie de `ciudad.pak` con los hitos puestos; R13, la t
 | 1772 | 251 → 251 | 251 · 0 · 0 · 0 | 2.019.000 → 2.019.000 | 3.142 → 3.142 | 16 · 1 → 16 · 1 |
 | 1843 | 393 → 393 | 393 · 0 · 0 · 0 | 2.640.087 → 2.640.087 | 4.127 → 4.127 | 21 · 2 → 21 · 2 |
 | 1889 | 475 → 475 | 475 · 0 · 0 · 0 | 2.991.567 → 2.991.567 | 4.666 → 4.666 | 34 · 6 → 34 · 6 |
-| 1911 | 853 → 853 | 850 · 3 · 0 · 0 | 3.561.440 → 3.560.573 | 5.693 → 5.710 | 56 · 22 → 55 · 22 |
-| 1936 | 7.231 → 7.231 | 7.222 · 8 · 1 · 1 | 6.112.193 → 6.112.193 | 15.243 → 15.242 | 87 · 52 → 86 · 51 |
-| 1946 | 10.677 → 10.676 | 10.663 · 10 · 4 · 3 | 6.453.175 → 6.453.963 | 18.959 → 18.956 | 131 · 87 → 130 · 86 |
+| 1911 | 853 → 853 | 850 · 3 · 0 · 0 | 3.561.440 → 3.560.573 | 5.693 → 5.692 | 56 · 22 → 55 · 22 |
+| 1936 | 7.231 → 7.231 | 7.222 · 8 · 1 · 1 | 6.112.193 → 6.112.193 | 15.243 → 15.245 | 87 · 52 → 86 · 51 |
+| 1946 | 10.677 → 10.675 | 10.663 · 10 · 4 · 2 | 6.453.175 → 6.451.699 | 18.959 → 18.957 | 131 · 87 → 130 · 86 |
 
 `node tools/techos-bajo-hitos.mjs` da 0 pares antes y después. 1772, 1843 y 1889 no cambian: sus manzanas no salen de
 `manzanas_modernas.py`. Casi todas las envolventes que cambian no llegan al sitio, porque ahí manda la manzana heredada.
 
-**Candilito.** La manzana (`M4-0250-A0` → `M4-0247-A0`) baja de 2.916 a 2.681 m², deja la plaza (388 → 0 m²) y queda
+**Los ids no se corren.** La numeración de las envolventes (de ella sale el id, que siembra las casas en
+`tools/manzanas-modernas.mjs`) sale de las envolventes sin quitar ninguna huella; las huellas que no cuentan (la tinta
+sin manzana, las de la calle, las del verde de abajo) pasan por `sin_la_tinta`, que solo rehace las envolventes que
+tocan y les deja su id. Antes, una cara que quedaba vacía corría el id de todas las que seguían (Codex en #549).
+
+**Candilito.** La manzana (`M4-0250-A0`, mismo id) baja de 2.916 a 2.681 m², deja la plaza (388 → 0 m²) y queda
 a 4,4 m del eje de la calle del oeste, en la fachada. Ya no cruza el recinto de la plaza: R13 no la retira y en 1911,
 1936 y 1946 la cuadra vuelve a tener su anillo de casas (en `main` solo quedaba la manzana heredada de adentro). Queda
 una cuña sobre la calle del norte de la plaza, con una casa entre la plaza y la iglesia, como antes del paso 1: esa
@@ -225,11 +230,18 @@ la calle del sur de la plaza. Queda pendiente.
 
 **Las demás que cambian**, miradas una por una sobre el plano de 1936 (capturas de trabajo, fuera del PR): en 1936, la
 manzana junto a la plaza San Martín ((10437, 8049)) deja de tapar la plaza (3.533 → 1.979 m²) y la cuadra del este
-queda con su manzana. **En 1946 esa plaza queda peor**: ya tenía en `main` media plaza tapada por la manzana heredada
-de 1936, con unas pocas casas del plano de 1946 dentro; ahora la heredada no llega y una manzana nueva de 1946
-(`M6-5938-A0`, 2.264 m²), la envolvente de esas casas y de las de la cuadra, la cruza con una fila de casas. La causa
-es de 1946 (casas del plano de 1946 dentro de una plaza de 1936, y ninguna regla que guarde las plazas en las
-manzanas nuevas de 1911 a 1946) y queda pendiente. En 1946 salen dos piezas sobre terreno libre ((8529, 11867) y
+queda con su manzana.
+
+**La plaza San Martín en 1946, y la regla del verde.** Con solo la regla de la calle, en 1946 la plaza quedaba peor:
+la heredada ya no la tapaba y una manzana nueva (`M6-5938-A0`, 2.264 m²) la cruzaba con una fila de casas. No era una
+casa en la calle: la máscara de edificado del plano de 1946 (`fuentes/derivados/1946/edificado.png`) leyó como casas
+la trama verde de la plaza, (10256–10286, 7966–8008), y la envolvente de la cuadra se estiró hasta ellas. El plano de
+1936 dibuja ahí la plaza (la segmentación la clasifica `CULTIVO`, como a los jardines de otras plazas). La regla: una
+huella que **nace después del plano de 1936**, cae en una cara de su red y tiene al menos la mitad de su caja sobre
+el verde de ese plano (`VERDE` o `CULTIVO`) no cuenta (`sobre_el_verde`). Dentro de la red solo hay tres huellas así
+en 1946, las de la plaza. Fuera de la red no se aplica: ahí ese verde son cultivos sobre los que la ciudad creció
+para 1946 (aplicada en todas partes quitaba 1.384 manzanas de 1946). Ahora ninguna manzana pisa el verde de la plaza,
+ni en 1936 ni en 1946 (en `main`, la heredada `M5-4670-A0` le tapa 882 m² en las dos). En 1946 salen dos piezas sobre terreno libre ((8529, 11867) y
 (12470, 13169)). Las otras cambian menos de un 10 % o unos metros en una esquina.
 
 Las cifras están en [`mediciones/vialidad/candilito-1911.json`](mediciones/vialidad/candilito-1911.json); las capturas

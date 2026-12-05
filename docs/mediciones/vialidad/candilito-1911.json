@@ -1,8 +1,17 @@
 {
- "_nota": "Candilito (1911, #269): manzanas de retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (iguales si coinciden en más del 99,9 %), casas en pie de ciudad.pak con los hitos puestos y R13 (tools/hitos-manzanas-tabla.mjs). Antes: main 8ee371e2 con los datos regenerados desde calles-nuevas; después: esta rama, regenerada desde retiro-1911.",
+ "_nota": "Candilito (1911, #269): manzanas de retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (iguales si coinciden en más del 99,9 %), casas en pie de ciudad.pak con los hitos puestos y R13 (tools/hitos-manzanas-tabla.mjs). Antes: main 8ee371e2 con los datos regenerados desde calles-nuevas; después: esta rama (con la regla del verde de 1936 y los ids conservados), regenerada desde retiro-1911.",
  "regla": {
   "retiro_m": 3,
-  "dentro_de_la_cara": 0.5
+  "dentro_de_la_cara": 0.5,
+  "verde_1936": {
+   "clases": [
+    5,
+    6
+   ],
+   "sobre_el_verde": 0.5,
+   "solo_huellas_que_nacen_despues_de": 1936,
+   "solo_dentro_de_la_red_de_1936": true
+  }
  },
  "epocas": {
   "1772": {
@@ -107,12 +116,12 @@
     "m2_despues": 3560573,
     "casas_informe": [
      6287,
-     6315
+     6287
     ]
    },
    "casas_en_pie": [
     5693,
-    5710
+    5692
    ],
    "r13": [
     {
@@ -137,12 +146,12 @@
     "m2_despues": 6112193,
     "casas_informe": [
      16485,
-     16515
+     16488
     ]
    },
    "casas_en_pie": [
     15243,
-    15242
+    15245
    ],
    "r13": [
     {
@@ -158,21 +167,21 @@
   "1946": {
    "manzanas": {
     "antes": 10677,
-    "despues": 10676,
+    "despues": 10675,
     "iguales": 10663,
     "cambian": 10,
     "salen": 4,
-    "entran": 3,
+    "entran": 2,
     "m2_antes": 6453175,
-    "m2_despues": 6453963,
+    "m2_despues": 6451699,
     "casas_informe": [
      20241,
-     20270
+     20238
     ]
    },
    "casas_en_pie": [
     18959,
-    18956
+    18957
    ],
    "r13": [
     {
@@ -202,7 +211,7 @@
    ]
   },
   "despues": {
-   "id": "M4-0247-A0",
+   "id": "M4-0250-A0",
    "m2": 2681,
    "sobre_la_plaza_m2": 0,
    "al_eje_oeste_m": 4.4,
@@ -218,5 +227,34 @@
    ],
    "dentro_de_la_cara_menos_retiro": 0.16
   }
+ },
+ "san_martin": {
+  "caja_px": [
+   10220,
+   7934,
+   10558,
+   8129
+  ],
+  "manzana_sobre_el_verde_m2": {
+   "1936": [
+    {
+     "M5-4670-A0": 882
+    },
+    {}
+   ],
+   "1946": [
+    {
+     "M5-4670-A0": 882
+    },
+    {}
+   ]
+  },
+  "casas_de_1946_sobre_la_plaza_caja_px": [
+   10256,
+   7966,
+   10286,
+   8008
+  ],
+  "nota": "en la versión anterior de la rama, M6-5938-A0 (2.264 m²) cruzaba la plaza en 1946; con la regla del verde no se forma"
  }
 }
