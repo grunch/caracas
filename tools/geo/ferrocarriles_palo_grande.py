@@ -72,10 +72,12 @@ def manchas(mascara, origen, contorno_m, minimo_m2=MINIMO_M2):
         (cx, cy), (w, h), angulo = cv2.minAreaRect(pts)
         # minAreaRect mide de centro a centro de píxel: se suma uno para llegar a los bordes
         w, h = w + 1, h + 1
+        if w < h:  # el largo va primero: el ángulo gira con él, para que la caja se pueda redibujar igual
+            w, h, angulo = h, w, angulo + 90
         salida.append(dict(
             centro=[int(np.floor(cx + origen[0] + 0.5)), int(np.floor(cy + origen[1] + 0.5))],
-            largo_m=round(max(w, h) * METRO + contorno_m, 1),
-            ancho_m=round(min(w, h) * METRO + contorno_m, 1),
+            largo_m=round(w * METRO + contorno_m, 1),
+            ancho_m=round(h * METRO + contorno_m, 1),
             area_m2=round(reg.area * METRO * METRO),
             relleno=round(reg.area / (w * h), 2),
             angulo=round(float(angulo), 1),

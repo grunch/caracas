@@ -2599,7 +2599,7 @@
             "ancho_m": 10.0,
             "area_m2": 84,
             "relleno": 0.7,
-            "angulo": -90.0
+            "angulo": 0.0
           },
           {
             "centro": [
@@ -2610,7 +2610,7 @@
             "ancho_m": 40.0,
             "area_m2": 1480,
             "relleno": 0.67,
-            "angulo": -90.0
+            "angulo": 0.0
           },
           {
             "centro": [
@@ -2621,7 +2621,7 @@
             "ancho_m": 16.3,
             "area_m2": 127,
             "relleno": 0.16,
-            "angulo": -45.0
+            "angulo": 45.0
           },
           {
             "centro": [
@@ -2643,7 +2643,7 @@
             "ancho_m": 64.5,
             "area_m2": 3957,
             "relleno": 0.49,
-            "angulo": -90.0
+            "angulo": 0.0
           },
           {
             "centro": [
@@ -2665,7 +2665,7 @@
             "ancho_m": 144.0,
             "area_m2": 10006,
             "relleno": 0.34,
-            "angulo": -90.0
+            "angulo": 0.0
           },
           {
             "centro": [
@@ -2687,7 +2687,7 @@
             "ancho_m": 6.6,
             "area_m2": 76,
             "relleno": 0.39,
-            "angulo": -2.3
+            "angulo": 87.7
           },
           {
             "centro": [
@@ -2698,7 +2698,7 @@
             "ancho_m": 37.4,
             "area_m2": 686,
             "relleno": 0.09,
-            "angulo": -89.6
+            "angulo": 0.4
           },
           {
             "centro": [
@@ -2764,7 +2764,7 @@
             "ancho_m": 15.0,
             "area_m2": 141,
             "relleno": 0.68,
-            "angulo": -11.3
+            "angulo": 78.7
           },
           {
             "centro": [
@@ -2775,7 +2775,7 @@
             "ancho_m": 22.3,
             "area_m2": 277,
             "relleno": 0.5,
-            "angulo": -7.3
+            "angulo": 82.7
           }
         ],
         "candidatos": {
@@ -2808,7 +2808,7 @@
             "ancho_m": 15.2,
             "area_m2": 160,
             "relleno": 0.59,
-            "angulo": -31.3
+            "angulo": 58.7
           },
           {
             "centro": [
@@ -2819,7 +2819,7 @@
             "ancho_m": 19.7,
             "area_m2": 217,
             "relleno": 0.48,
-            "angulo": -21.4
+            "angulo": 68.6
           },
           {
             "centro": [
@@ -2841,7 +2841,7 @@
             "ancho_m": 19.1,
             "area_m2": 320,
             "relleno": 0.45,
-            "angulo": -74.7
+            "angulo": 15.3
           },
           {
             "centro": [
@@ -2874,7 +2874,7 @@
             "ancho_m": 52.5,
             "area_m2": 1479,
             "relleno": 0.53,
-            "angulo": -90.0
+            "angulo": 0.0
           },
           {
             "centro": [
@@ -2918,7 +2918,7 @@
             "ancho_m": 69.5,
             "area_m2": 6609,
             "relleno": 0.52,
-            "angulo": -90.0
+            "angulo": 0.0
           },
           {
             "centro": [
@@ -2929,7 +2929,7 @@
             "ancho_m": 15.1,
             "area_m2": 155,
             "relleno": 0.48,
-            "angulo": -22.6
+            "angulo": 67.4
           },
           {
             "centro": [
@@ -2940,7 +2940,7 @@
             "ancho_m": 20.7,
             "area_m2": 260,
             "relleno": 0.42,
-            "angulo": -23.2
+            "angulo": 66.8
           },
           {
             "centro": [
@@ -2951,7 +2951,7 @@
             "ancho_m": 11.2,
             "area_m2": 92,
             "relleno": 0.51,
-            "angulo": -6.6
+            "angulo": 83.4
           }
         ],
         "candidatos": {
