@@ -18,11 +18,18 @@ casas, si:
   red de 1936 no cierra caras (la Urdaneta frente a Santa Bárbara): ahí la envolvente es la de las casas contiguas;
 - tiene al menos `FONDO_MINIMO_M` de fondo medio: menos es el calce del plano viejo, no una fila de casas.
 
+Y es una franja de fachada sobre la calle, no un relleno (revisión del dueño en #559): llega desde el eje hasta la
+fachada de la heredada (el cuartil bajo de la distancia de su borde al eje) y nunca más hondo que `FONDO_MAXIMO_M`
+desde la reserva; es más larga que honda, casi rectangular (`FORMA_MINIMA`) y de `AREA_MAXIMA_M2` como mucho. Lo
+edificado entre dos heredadas, o detrás de la franja, queda fuera. Se reparte en lotes de `LOTE_M` de frente, una
+casa por lote (`casasDeFila`), y la fila de casas de la heredada que da al frente se retira (`casas_tras_frentes`):
+si no, quedan dos filas pegadas.
+
 No se pega a la heredada con la calle de 6 m que separa la expansión del tejido viejo: el plano dibuja ahí casas,
 no calle. Lógica pura sobre geometrías; la entrada no se modifica."""
 import numpy as np
-from shapely.geometry import Polygon, box
-from shapely.ops import unary_union
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import nearest_points, unary_union
 from shapely.strtree import STRtree
 
 from manzanas_completas import anillo, partes
@@ -33,6 +40,13 @@ TOLERANCIA_M = 1                # holgura para «toca la heredada» y «llega a 
 FONDO_MINIMO_M = 4              # fondo medio de un frente: menos es el calce (la medida vale ±1 m)
 AREA_MINIMA_M2 = 25
 NUCLEO_M = 2                    # tools/solar-hitos.mjs, NUCLEO_DE_CALZADA_M / 2: la calzada que ninguna calle deja de tener
+# Medidos en el plano de 1936 (ciudad-1936.json, las 10 851 casas a menos de 5 m de un eje y a menos de 1,5 km de
+# la plaza): fondo desde la fachada p25 14,5 m, p50 24,4 m; frente sobre la calle p25 11,4 m, p50 12,1 m, p75 13 m.
+FONDO_MAXIMO_M = 24             # el fondo de una casa del plano (la mediana): una fila, no la cuadra
+LOTE_M = 12                     # el frente de una casa del plano (la mediana)
+AREA_MAXIMA_M2 = 5000           # decisión del dueño en #559: más es un relleno, no una franja
+FORMA_MINIMA = .7               # área sobre la del rectángulo mínimo: menos es una pieza irregular
+FILA_M = 3                      # una casa de la heredada cuya fachada mira al frente a menos de esto queda detrás
 ABERTURA_M = 1                  # las astillas de menos de 2 m de ancho entre la heredada y la casa no cuentan
 
 
@@ -94,25 +108,107 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
         vecinos = [g for g in emitidos if g.intersects(p.buffer(tol))]
         tomado = unary_union([heredado, *vecinos]) if vecinos else heredado
         resto = p.difference(tomado).difference(nucleo)
-        if resto.is_empty:
+        if resto.is_empty or heredado.is_empty:
             continue
         resto = resto.intersection(edificado(resto))
         abierto = ABERTURA_M / metro
         resto = resto.buffer(-abierto, join_style=2).buffer(abierto, join_style=2).intersection(p).difference(tomado).difference(nucleo)
         n = 0
-        for q in partes(resto):
-            if q.area * m2 < AREA_MINIMA_M2 or fondo_medio(q) * metro < FONDO_MINIMO_M:
+        for pieza in partes(resto):
+            if pieza.distance(heredado) > tol or pieza.distance(calle) > alcance:
                 continue
-            if q.distance(calle) > alcance or heredado.is_empty or q.distance(heredado) > tol:
+            # la franja: del eje a la fachada de la heredada que tiene detrás, nunca más honda que una casa del plano
+            hasta = fachada(pieza, heredado, calle, metro)
+            if hasta is None:
+                continue  # ninguna heredada detrás: lo edificado entre dos heredadas no es un frente
+            banda = calle.buffer(min(hasta, HASTA_EL_EJE_M + FONDO_MAXIMO_M) / metro)
+            for q in partes(pieza.intersection(banda)):
+                if not es_franja(q, metro):
+                    continue
+                rect = q.minimum_rotated_rectangle
+                puntos = anillo(q) if len(q.exterior.coords) == 5 and q.equals(q.convex_hull) else anillo(rect)
+                if sum((puntos[1][i] - puntos[0][i]) ** 2 for i in (0, 1)) < sum((puntos[2][i] - puntos[1][i]) ** 2 for i in (0, 1)):
+                    puntos = puntos[1:] + puntos[:1]
+                salida.append({'id': f"{r['id']}-F{n}", 'referencia': r['id'], 'poligono': puntos, 'limite': anillo(q),
+                               'huecos': [[list(v) for v in h.coords[:-1]] for h in q.interiors], 'areaM2': q.area * m2,
+                               'lotes': lotes_de(q, cerca_ejes, metro),
+                               'procedencia': f'frente del plano de 1936 delante de la manzana heredada (época {epoca})',
+                               'reservas': [{'id': nombre, 'poligono': anillo(h)} for nombre, h in reservas if h.intersects(q)]})
+                emitidos.append(q)
+                n += 1
+    return salida
+
+
+def fachada(pieza, heredado, calle, metro):
+    """La distancia (m) del eje a la fachada de la heredada que queda detrás de la pieza: el cuartil bajo de la de los
+    puntos de su borde (cada metro) desde los que se sale a la calle cruzando la pieza. None si no hay ninguno."""
+    cerca = heredado.boundary.intersection(pieza.buffer(TOLERANCIA_M / metro))
+    lineas = [g for g in getattr(cerca, 'geoms', [cerca]) if g.length > 0]
+    distancias = []
+    for l in lineas:
+        for t in np.arange(0, l.length + 1e-9, 1 / metro):
+            v = l.interpolate(t)
+            c = calle.interpolate(calle.project(v)) if calle.geom_type == 'LineString' else nearest_points(calle, v)[0]
+            d = v.distance(c)
+            if d == 0:
                 continue
-            rect = q.minimum_rotated_rectangle
-            puntos = anillo(q) if len(q.exterior.coords) == 5 and q.equals(q.convex_hull) else anillo(rect)
-            if sum((puntos[1][i] - puntos[0][i]) ** 2 for i in (0, 1)) < sum((puntos[2][i] - puntos[1][i]) ** 2 for i in (0, 1)):
-                puntos = puntos[1:] + puntos[:1]
-            salida.append({'id': f"{r['id']}-F{n}", 'referencia': r['id'], 'poligono': puntos, 'limite': anillo(q),
-                           'huecos': [[list(v) for v in h.coords[:-1]] for h in q.interiors], 'areaM2': q.area * m2,
-                           'procedencia': f'frente del plano de 1936 delante de la manzana heredada (época {epoca})',
-                           'reservas': [{'id': nombre, 'poligono': anillo(h)} for nombre, h in reservas if h.intersects(q)]})
-            emitidos.append(q)
-            n += 1
+            sonda = Point(v.x + (c.x - v.x) / d * TOLERANCIA_M / metro, v.y + (c.y - v.y) / d * TOLERANCIA_M / metro)
+            if pieza.contains(sonda):
+                distancias.append(d)
+    return float(np.percentile(distancias, 25)) * metro if distancias else None
+
+
+def es_franja(q, metro):
+    """Si q es una franja de fachada: con área y fondo de una fila de casas, más larga que honda, casi rectangular y
+    no más grande que AREA_MAXIMA_M2."""
+    if q.is_empty or q.geom_type != 'Polygon':
+        return False
+    area = q.area * metro * metro
+    if area < AREA_MINIMA_M2 or area > AREA_MAXIMA_M2 or fondo_medio(q) * metro < FONDO_MINIMO_M:
+        return False
+    rect = q.minimum_rotated_rectangle
+    largo = q.area / fondo_medio(q)
+    return largo >= fondo_medio(q) and q.area >= FORMA_MINIMA * rect.area
+
+
+def lotes_de(q, ejes, metro):
+    """Los lotes de la franja q, de unos LOTE_M de frente: rebanadas de su rectángulo mínimo, cada una con la fachada
+    como primer lado (el del lado largo más cercano a la calle) y girada para que el fondo entre al lote."""
+    calle = unary_union(ejes)
+    r = [np.array(v) for v in q.minimum_rotated_rectangle.exterior.coords[:4]]
+    lados = [(r[i], r[(i + 1) % 4]) for i in range(4)]
+    largos = sorted(lados, key=lambda ab: -np.linalg.norm(ab[1] - ab[0]))[:2]
+    a, b = min(largos, key=lambda ab: calle.distance(Point((ab[0] + ab[1]) / 2)))
+    otro = next(v for v in r if not np.allclose(v, a) and not np.allclose(v, b) and np.allclose(np.linalg.norm(v - a), min(np.linalg.norm(w - a) for w in r if not np.allclose(w, a) and not np.allclose(w, b))))
+    fondo = otro - a
+    u = b - a
+    if u[0] * fondo[1] - u[1] * fondo[0] < 0:  # que el fondo quede a la izquierda del frente (ev = [-eu1, eu0])
+        a, b = b, a
+        u = -u
+    n = max(1, round(np.linalg.norm(u) * metro / LOTE_M))
+    salida = []
+    for k in range(n):
+        p0, p1 = a + u * k / n, a + u * (k + 1) / n
+        lote = [p0, p1, p1 + fondo, p0 + fondo]
+        if Polygon(lote).intersection(q).area >= .6 * Polygon(lote).area:
+            salida.append([[float(c) for c in v] for v in lote])
+    return salida
+
+
+def casas_tras_frentes(datos, frentes_, epoca, metro):
+    """Los índices de las casas heredadas (las que `integrarManzanasEpoca` copiaría) cuya fachada mira a un frente a
+    menos de FILA_M: la fila vieja que queda detrás de la nueva."""
+    if not frentes_:
+        return []
+    indice = STRtree(frentes_)
+    marcos = {int(m[0]): m for m in datos.get('marcos', [])}
+    salida = []
+    for i, (n, f) in enumerate(datos['vida']):
+        if not ((datos.get('paletas') or [0] * len(datos['vida']))[i] > 0 and 1 <= n < epoca and f == epoca) or i not in marcos:
+            continue
+        _, ox, oy, eux, euy, w = marcos[i][:6]
+        medio = np.array([ox + eux * w / 2, oy + euy * w / 2])
+        sonda = Point(medio - np.array([-euy, eux]) * FILA_M / metro)
+        if any(frentes_[int(j)].distance(sonda) <= TOLERANCIA_M / metro for j in indice.query(sonda.buffer(TOLERANCIA_M / metro))):
+            salida.append(i)
     return salida

@@ -1,5 +1,5 @@
 /** Adaptador del planificador aprobado en miraflores al formato nativo de casas de Caracas. */
-import {planificarManzana,azarDeSemilla} from '../src/manzanas/plan.js'
+import {planificarManzana,azarDeSemilla,PERFIL_COLONIAL} from '../src/manzanas/plan.js'
 import {puntoEnPerimetro} from '../src/manzanas/perimetro.js'
 import {areaConSigno,recortarConvexo} from '../src/poligono.js'
 import {seSolapan} from '../src/hitos/suprimir.js'
@@ -103,4 +103,27 @@ export function integrarManzanas1772(datos,manzanas,{metro=.5,reemplazarTodo=fal
  ciudad.marcos=ciudad.marcos.filter(m=>indice.has(m[0])).map(m=>[indice.get(m[0]),...m.slice(1)])
  if(reemplazarTodo){informe.casasSustituidas=datos.vida.filter(vivo).length;informe.coberturaCompleta=anterioresVivas===0;informe.casasAnterioresEn1772=anterioresVivas}
  return {ciudad,informe}
+}
+
+// Los frentes de 1936 (tools/geo/frentes_1936.py): una casa por lote, con la fachada sobre el primer lado del lote. La
+// crujía de la calle tiene el fondo de una casa del plano (5,7–7,6 m, como las de planificarManzana); si el lote da
+// para más, un ala lateral con su patio y el solar al fondo. Los costados son medianeras.
+const CRUJIA_FILA_M=[5.7,7.6],ALA_FILA_M=[3,4.5],PATIO_MINIMO_M=4
+export function casasDeFila(m,{metro}){
+ return (m.lotes??[]).map((lote,i)=>{
+  let l=lote,o=l[0],w=dist(o,l[1]),eu=[(l[1][0]-o[0])/w,(l[1][1]-o[1])/w],ev=[-eu[1],eu[0]]
+  const proy=(q,e)=>(q[0]-o[0])*e[0]+(q[1]-o[1])*e[1]
+  if(proy(l[2],ev)+proy(l[3],ev)<0){l=[l[1],l[0],l[3],l[2]];o=l[0];eu=[-eu[0],-eu[1]];ev=[-eu[1],eu[0]]}
+  const d=(proy(l[2],ev)+proy(l[3],ev))/2,rnd=azarDeSemilla(`${m.id}-${i}`),entre=([a,b])=>a+(b-a)*rnd()
+  const crujia=entre(CRUJIA_FILA_M)/metro,ala=entre(ALA_FILA_M)/metro,alas=[]
+  if(d-crujia<(PATIO_MINIMO_M/metro))alas.push([ALA.FRENTE,0,0,w,d])
+  else{
+   const hasta=d*entre([.8,.95])
+   alas.push([ALA.FRENTE,0,0,w,crujia],[ALA.LATERAL_IZQ,0,crujia,ala,hasta],[ALA.PATIO,ala,crujia,w,hasta])
+   if(d-hasta>1e-6)alas.push([ALA.SOLAR,0,hasta,w,d])
+  }
+  const elegir=a=>a[Math.floor(rnd()*a.length)],semilla=Math.floor(rnd()*65536)
+  const paleta=codificarPaleta(elegir(PERFIL_COLONIAL.muros),elegir(PERFIL_COLONIAL.tejas))
+  return ajustarSolarAReservas({paleta,huella:l,marco:[...o,...eu,w,d,0,alas[0][4]],alas,pisos:1,semilla},m.reservas??[],{metro})
+ }).filter(Boolean)
 }

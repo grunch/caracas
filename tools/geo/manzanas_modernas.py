@@ -9,7 +9,7 @@ from shapely.strtree import STRtree
 from manzanas_completas import partes, anillo
 from ampliacion_manzanas import seleccionar_ampliacion
 from retiro_manzanas import retraer
-from frentes_1936 import frentes
+from frentes_1936 import casas_tras_frentes, frentes, lotes_de
 
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
 ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
@@ -192,7 +192,7 @@ def quitar_franjas_sin_espacio(seleccion, metro):
     return seleccion
 
 
-def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado):
+def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado, datos=None):
     """En 1936, lo que el plano dibuja edificado entre una heredada y su fachada es una manzana del plano
     (tools/geo/frentes_1936.py, #269). Se suman a la selección antes del retiro, como las demás."""
     if edificado is None or epoca != EPOCA_DEL_PLANO_1936:
@@ -202,6 +202,10 @@ def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edifi
     ocupados = [Polygon(m.get('limite', m['poligono']), m.get('huecos', [])).buffer(0) for m in heredadas]
     nuevas = [Polygon(m['limite'], m.get('huecos', [])).buffer(0) for m in seleccion['manzanas']]
     piezas = frentes(de_heredadas, ocupados, nuevas, ejes, edificado, hitos, epoca, metro)
+    # la fila de casas de la heredada que queda detrás de cada frente se retira (decisión del dueño en #559)
+    if datos is not None:
+        piezas = [{**m, 'casasDetras': casas_tras_frentes(datos, [Polygon(m['limite'], m['huecos'])], epoca, metro)}
+                  for m in piezas]
     por_ref = {}
     for m in piezas:
         por_ref.setdefault(m['referencia'], []).append(m['id'])
@@ -215,8 +219,11 @@ def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde
     refs = referencias(datos, epoca, caras, metro, sin_manzana, verde)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     ejes = [c.exterior for c in caras] if ejes is None else ejes
-    seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado)
+    seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado, datos)
     seleccion['manzanas'] = retraer(seleccion['manzanas'], 1, metro)
+    # los lotes de un frente, sobre lo que queda tras el retiro
+    seleccion['manzanas'] = [{**m, 'lotes': lotes_de(Polygon(m['limite']), ejes, metro)} if 'lotes' in m else m
+                             for m in seleccion['manzanas']]
     # En todas las épocas modernas: una franja que tras el retiro no da 12 m² ni 2 m de ancho no es manzana, y si se
     # quedara le tocaría una casa que no cabe (M4-0374-A0, retiro-1911).
     quitar_franjas_sin_espacio(seleccion, metro)
