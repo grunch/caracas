@@ -1,0 +1,222 @@
+{
+ "_nota": "Candilito (1911, #269): manzanas de retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (iguales si coinciden en más del 99,9 %), casas en pie de ciudad.pak con los hitos puestos y R13 (tools/hitos-manzanas-tabla.mjs). Antes: main 8ee371e2 con los datos regenerados desde calles-nuevas; después: esta rama, regenerada desde retiro-1911.",
+ "regla": {
+  "retiro_m": 3,
+  "dentro_de_la_cara": 0.5
+ },
+ "epocas": {
+  "1772": {
+   "manzanas": {
+    "antes": 251,
+    "despues": 251,
+    "iguales": 251,
+    "cambian": 0,
+    "salen": 0,
+    "entran": 0,
+    "m2_antes": 2019000,
+    "m2_despues": 2019000,
+    "casas_informe": [
+     3360,
+     3360
+    ]
+   },
+   "casas_en_pie": [
+    3142,
+    3142
+   ],
+   "r13": [
+    {
+     "cruces": 16,
+     "retiradas": 1
+    },
+    {
+     "cruces": 16,
+     "retiradas": 1
+    }
+   ]
+  },
+  "1843": {
+   "manzanas": {
+    "antes": 393,
+    "despues": 393,
+    "iguales": 393,
+    "cambian": 0,
+    "salen": 0,
+    "entran": 0,
+    "m2_antes": 2640087,
+    "m2_despues": 2640087,
+    "casas_informe": [
+     4476,
+     4476
+    ]
+   },
+   "casas_en_pie": [
+    4127,
+    4127
+   ],
+   "r13": [
+    {
+     "cruces": 21,
+     "retiradas": 2
+    },
+    {
+     "cruces": 21,
+     "retiradas": 2
+    }
+   ]
+  },
+  "1889": {
+   "manzanas": {
+    "antes": 475,
+    "despues": 475,
+    "iguales": 475,
+    "cambian": 0,
+    "salen": 0,
+    "entran": 0,
+    "m2_antes": 2991567,
+    "m2_despues": 2991567,
+    "casas_informe": [
+     5159,
+     5159
+    ]
+   },
+   "casas_en_pie": [
+    4666,
+    4666
+   ],
+   "r13": [
+    {
+     "cruces": 34,
+     "retiradas": 6
+    },
+    {
+     "cruces": 34,
+     "retiradas": 6
+    }
+   ]
+  },
+  "1911": {
+   "manzanas": {
+    "antes": 853,
+    "despues": 853,
+    "iguales": 850,
+    "cambian": 3,
+    "salen": 0,
+    "entran": 0,
+    "m2_antes": 3561440,
+    "m2_despues": 3560573,
+    "casas_informe": [
+     6287,
+     6315
+    ]
+   },
+   "casas_en_pie": [
+    5693,
+    5710
+   ],
+   "r13": [
+    {
+     "cruces": 56,
+     "retiradas": 22
+    },
+    {
+     "cruces": 55,
+     "retiradas": 22
+    }
+   ]
+  },
+  "1936": {
+   "manzanas": {
+    "antes": 7231,
+    "despues": 7231,
+    "iguales": 7222,
+    "cambian": 8,
+    "salen": 1,
+    "entran": 1,
+    "m2_antes": 6112193,
+    "m2_despues": 6112193,
+    "casas_informe": [
+     16485,
+     16515
+    ]
+   },
+   "casas_en_pie": [
+    15243,
+    15242
+   ],
+   "r13": [
+    {
+     "cruces": 87,
+     "retiradas": 52
+    },
+    {
+     "cruces": 86,
+     "retiradas": 51
+    }
+   ]
+  },
+  "1946": {
+   "manzanas": {
+    "antes": 10677,
+    "despues": 10676,
+    "iguales": 10663,
+    "cambian": 10,
+    "salen": 4,
+    "entran": 3,
+    "m2_antes": 6453175,
+    "m2_despues": 6453963,
+    "casas_informe": [
+     20241,
+     20270
+    ]
+   },
+   "casas_en_pie": [
+    18959,
+    18956
+   ],
+   "r13": [
+    {
+     "cruces": 131,
+     "retiradas": 87
+    },
+    {
+     "cruces": 130,
+     "retiradas": 86
+    }
+   ]
+  }
+ },
+ "techos_bajo_hitos": [
+  0,
+  0
+ ],
+ "candilito": {
+  "antes": {
+   "id": "M4-0250-A0",
+   "m2": 2916,
+   "sobre_la_plaza_m2": 388,
+   "al_eje_oeste_m": 4.0,
+   "retirada_por_r13_en": [
+    1936,
+    1946
+   ]
+  },
+  "despues": {
+   "id": "M4-0247-A0",
+   "m2": 2681,
+   "sobre_la_plaza_m2": 0,
+   "al_eje_oeste_m": 4.4,
+   "retirada_por_r13_en": []
+  },
+  "calle_oeste_de_fachada_a_fachada_m": 8.75,
+  "casa_en_la_calle": {
+   "caja_px": [
+    11036,
+    6928,
+    11056,
+    6950
+   ],
+   "dentro_de_la_cara_menos_retiro": 0.16
+  }
+ }
+}

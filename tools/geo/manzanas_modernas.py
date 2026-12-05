@@ -68,7 +68,8 @@ def interior_de(cara, metro):
 
 def esta_en_la_calle(p, cara, interior):
     """La huella cruza un eje de su cara y tiene menos de la mitad dentro de su interior (`interior_de`): está en la
-    calle (una casa corrida por el calce de su plano, Candilito en 1911, #269) y no estira la envolvente de la cuadra."""
+    calle (una casa de una época anterior sobre la calle de 1936, Candilito en 1911, #269) y no estira la envolvente
+    de la cuadra."""
     return not cara.contains(p) and p.intersection(interior).area < DENTRO_DE_LA_CARA * p.area
 
 

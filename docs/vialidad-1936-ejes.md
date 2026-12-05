@@ -177,8 +177,64 @@ entre el 6 y el 8 % de las de 1936 y 1946, y se resiembran casas en todas las é
 poco. Se miraron a ojo, sobre el plano de cada época, tres de las que más cambian (capturas de trabajo, fuera del
 PR): junto a la quebrada de Catuche (1772, cerca de (8100, 6950)) y en la manzana de Toro (1911, (8370, 5700)) las
 piezas que caen sobre la quebrada cambian de recorte sin quedar mejor ni peor; en Candilito (1911, (11180, 6920)) la
-manzana del norte de la plaza queda peor: se pasa unos metros sobre la calle del oeste, donde un nudo corrido le deja
-un quiebre al eje. Las demás no se revisaron una por una.
+manzana del norte de la plaza queda peor (§ Candilito, arreglado). Las demás no se revisaron una por una.
+
+## Candilito, arreglado: una casa en la calle no estira la manzana
+
+En 1911, la manzana del norte de la plaza de la Candelaria (Candilito, (11180, 6920)) quedó después del paso 1 tapando
+la calle del norte de la plaza y 388 m² de la plaza, y a 4 m del eje de la calle del oeste (la calle mide 8,75 m de
+fachada a fachada en el plano de 1936: la manzana entraba 0,4 m). No era el quiebre del eje, como se anotó al cerrar
+el paso 1: el quiebre existe (el nudo de arriba de esa calle se mueve 3,1 m y el tramo 6,25 m, porque el tramo corto
+que también llega al nudo no se deja medir y lo frena), pero solo achica la esquina de la cara.
+
+La causa es una casa genérica de las épocas anteriores (la agrega el paso `epocas`, en pie desde 1843 en
+`ciudad-epocas.json`) que cae sobre la calle del oeste de 1936, (11036–11056, 6928–6950). Las
+manzanas nuevas de 1911, 1936 y 1946 (`M4-…`, `M5-…`, `M6-…`, `tools/geo/manzanas_modernas.py`) son la envolvente
+convexa de las casas de cada cara de la red de 1936, recortada 3 m adentro de sus ejes, y cada casa va a la cara donde
+cae su punto representativo. Con el eje de hoy, sobre la fachada este, esa casa caía en la cara del oeste; con el eje
+centrado cae en la del este, y la envolvente de la cuadra se estiró hasta ella, cruzando la calle del norte de la
+plaza y la plaza. Esa manzana pisaba el 13 % del recinto de la plaza, así que en 1936 y 1946 R13 la retiraba entera
+y la cuadra se quedaba sin su anillo de casas.
+
+**La regla.** Una huella que cruza un eje de su cara (la línea entre dos caras, o el borde de la red) y tiene menos
+de la mitad dentro de la cara menos el retiro de 3 m está en la calle: no cuenta para la envolvente de ninguna cara (`esta_en_la_calle`). La casa sigue donde estaba;
+solo deja de decidir hasta dónde llega la manzana. En una muestra al azar de doce de esas huellas (de 1911, sobre el
+plano de 1936) las doce están en la calle o a caballo de la fachada.
+
+**Medido en las seis épocas** (main con los datos regenerados contra esta rama; manzanas emparejadas por su contorno
+como en el paso 1; casas en pie de `ciudad.pak` con los hitos puestos; R13, la tabla de `tools/hitos-manzanas-tabla.mjs`):
+
+| Época | Manzanas | Iguales · cambian · salen · entran | m² de manzanas | Casas en pie | R13: cruces · retiradas |
+|---|---:|---|---:|---:|---|
+| 1772 | 251 → 251 | 251 · 0 · 0 · 0 | 2.019.000 → 2.019.000 | 3.142 → 3.142 | 16 · 1 → 16 · 1 |
+| 1843 | 393 → 393 | 393 · 0 · 0 · 0 | 2.640.087 → 2.640.087 | 4.127 → 4.127 | 21 · 2 → 21 · 2 |
+| 1889 | 475 → 475 | 475 · 0 · 0 · 0 | 2.991.567 → 2.991.567 | 4.666 → 4.666 | 34 · 6 → 34 · 6 |
+| 1911 | 853 → 853 | 850 · 3 · 0 · 0 | 3.561.440 → 3.560.573 | 5.693 → 5.710 | 56 · 22 → 55 · 22 |
+| 1936 | 7.231 → 7.231 | 7.222 · 8 · 1 · 1 | 6.112.193 → 6.112.193 | 15.243 → 15.242 | 87 · 52 → 86 · 51 |
+| 1946 | 10.677 → 10.676 | 10.663 · 10 · 4 · 3 | 6.453.175 → 6.453.963 | 18.959 → 18.956 | 131 · 87 → 130 · 86 |
+
+`node tools/techos-bajo-hitos.mjs` da 0 pares antes y después. 1772, 1843 y 1889 no cambian: sus manzanas no salen de
+`manzanas_modernas.py`. Casi todas las envolventes que cambian no llegan al sitio, porque ahí manda la manzana heredada.
+
+**Candilito.** La manzana (`M4-0250-A0` → `M4-0247-A0`) baja de 2.916 a 2.681 m², deja la plaza (388 → 0 m²) y queda
+a 4,4 m del eje de la calle del oeste, en la fachada. Ya no cruza el recinto de la plaza: R13 no la retira y en 1911,
+1936 y 1946 la cuadra vuelve a tener su anillo de casas (en `main` solo quedaba la manzana heredada de adentro). Queda
+una cuña sobre la calle del norte de la plaza, con una casa entre la plaza y la iglesia, como antes del paso 1: esa
+calle (y la vuelta de la plaza) no está en la red de 1936 que arma las caras, así que la cara de la cuadra llega hasta
+la calle del sur de la plaza. Queda pendiente.
+
+**Las demás que cambian**, miradas una por una sobre el plano de 1936 (capturas de trabajo, fuera del PR): en 1936, la
+manzana junto a la plaza San Martín ((10437, 8049)) deja de tapar la plaza (3.533 → 1.979 m²) y la cuadra del este
+queda con su manzana. **En 1946 esa plaza queda peor**: ya tenía en `main` media plaza tapada por la manzana heredada
+de 1936, con unas pocas casas del plano de 1946 dentro; ahora la heredada no llega y una manzana nueva de 1946
+(`M6-5938-A0`, 2.264 m²), la envolvente de esas casas y de las de la cuadra, la cruza con una fila de casas. La causa
+es de 1946 (casas del plano de 1946 dentro de una plaza de 1936, y ninguna regla que guarde las plazas en las
+manzanas nuevas de 1911 a 1946) y queda pendiente. En 1946 salen dos piezas sobre terreno libre ((8529, 11867) y
+(12470, 13169)). Las otras cambian menos de un 10 % o unos metros en una esquina.
+
+Las cifras están en [`mediciones/vialidad/candilito-1911.json`](mediciones/vialidad/candilito-1911.json); las capturas
+del sitio, `main` a la izquierda y la rama a la derecha, en
+[`capturas/vialidad-1936-ejes/candilito/`](capturas/vialidad-1936-ejes/candilito/) (`tests/e2e/capturas-candilito-1911.mjs`).
 
 ## Cómo se corre
 
