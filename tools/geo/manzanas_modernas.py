@@ -12,6 +12,8 @@ from retiro_manzanas import retraer
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
 ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
 DENTRO_DE_LA_ZONA = .5  # parte de la huella que tiene que caer en la zona para no contar
+RETIRO_DE_CARA_M = 3    # la envolvente de una cara queda a esta distancia de los ejes que la rodean
+DENTRO_DE_LA_CARA = .5  # parte de una huella que cruza un eje que tiene que caer dentro de su cara, menos el retiro
 
 
 def zonas_sin_manzana(datos):
@@ -27,7 +29,13 @@ def es_tinta_sin_manzana(p, estilo, zonas):
 def contornos(datos, epoca, caras, metro, sin_manzana=()):
     """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id)."""
     indice = STRtree(caras)
-    grupos, sueltas = {}, []
+    grupos, sueltas, interiores = {}, [], {}
+
+    def interior(k):
+        if k not in interiores:
+            interiores[k] = interior_de(caras[k], metro)
+        return interiores[k]
+
     for t, (n, f) in zip(datos['techos'], datos['vida']):
         if n > epoca or f and f <= epoca:
             continue
@@ -36,21 +44,32 @@ def contornos(datos, epoca, caras, metro, sin_manzana=()):
         if p.is_empty or es_tinta_sin_manzana(p, t[3], sin_manzana):
             continue
         k = cara_de(p, indice, caras)
-        if k is not None:
-            grupos.setdefault(k, []).append(p)
-        else:
+        if k is None:
             sueltas.append(p)
+        elif not esta_en_la_calle(p, caras[k], interior(k)):
+            grupos.setdefault(k, []).append(p)
     salida = []
     for k, ps in sorted(grupos.items()):
         # La envolvente llena patios, pero nunca la calle que separa dos caras.
         # No se llena toda la cara: una casa aislada no urbaniza una cuadra vacía.
-        salida.extend(partes(unary_union(ps).convex_hull.intersection(caras[k].buffer(-3/metro, join_style=2))))
+        salida.extend(partes(unary_union(ps).convex_hull.intersection(interior(k))))
     # Fuera de la red, solo se juntan huellas contiguas (juntas menores que 1 m).
     juntas = unary_union([p.buffer(.51/metro, join_style=2) for p in sueltas])
     for p in partes(juntas):
         salida.extend(partes(Polygon(p.exterior).buffer(-.51/metro, join_style=2)))
     salida.sort(key=lambda p: (p.bounds[1], p.bounds[0], p.area))
     return salida
+
+
+def interior_de(cara, metro):
+    """La cara sin el retiro de calzada: hasta donde llega la envolvente de sus huellas."""
+    return cara.buffer(-RETIRO_DE_CARA_M / metro, join_style=2)
+
+
+def esta_en_la_calle(p, cara, interior):
+    """La huella cruza un eje de su cara y tiene menos de la mitad dentro de su interior (`interior_de`): está en la
+    calle (una casa corrida por el calce de su plano, Candilito en 1911, #269) y no estira la envolvente de la cuadra."""
+    return not cara.contains(p) and p.intersection(interior).area < DENTRO_DE_LA_CARA * p.area
 
 
 def cara_de(p, indice, caras):
