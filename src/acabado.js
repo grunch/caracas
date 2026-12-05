@@ -25,6 +25,13 @@ const ALTURAS = Object.freeze({ yMin: -600, yMax: 3600 })
 // lo que mueve una sombra además de la cámara: si nada de esto cambió, el mapa del cuadro anterior sirve
 const MUEVEN_LA_SOMBRA = Object.freeze(['uOla', 'uOlaEpoca', 'uEpocaDe', 'uEpocaA', 'uColor', 'uExageracion'])
 
+// el ojo del corte árbol por árbol (modo liviano) va en pasos de tantos metros: así entra en la firma del mapa
+// sin rehacerlo por cada movimiento chico, y un árbol a 1200 m no se nota si su corte se corre 8 m
+export const PASO_OJO_SOMBRA_CORTA_M = 16
+const enPaso = (v) => Math.round(v / PASO_OJO_SOMBRA_CORTA_M) * PASO_OJO_SOMBRA_CORTA_M
+/** El ojo con el que se corta la sombra de los árboles: el de la vista, llevado al paso más cercano. */
+export const ojoDeSombraCorta = (p) => [enPaso(p.x), enPaso(p.y), enPaso(p.z)]
+
 const tiraSombra = (o) => o.isMesh && o.castShadow && Boolean(o.customDepthMaterial)
 const esfera = new Sphere()
 
@@ -200,10 +207,16 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, {
       reparto: sombras.reparto, ojo: ojo.setFromMatrixPosition(camera.matrixWorld), alcanceCorto,
     })
-    // el alcance árbol por árbol: lo aplica el vértice de su material de sombra (src/arboles.js)
+    // el alcance árbol por árbol: lo aplica el vértice de su material de sombra (src/arboles.js), con el ojo en
+    // pasos; con límite, ese ojo y el alcance van en la firma: si cambian, el corte cambió y el mapa se rehace
+    const conLimite = alcanceCorto < Infinity
+    const ox = conLimite ? enPaso(ojo.x) : ojo.x
+    const oy = conLimite ? enPaso(ojo.y) : ojo.y
+    const oz = conLimite ? enPaso(ojo.z) : ojo.z
+    if (conLimite) firma.push(ox, oy, oz, alcanceCorto)
     for (const o of tiran) {
       const u = o.userData.sombraCorta && o.customDepthMaterial.uniforms?.uSombraCorta
-      if (u) u.value.set(ojo.x, ojo.y, ojo.z, Math.min(alcanceCorto, SIN_ALCANCE_M))
+      if (u) u.value.set(ox, oy, oz, Math.min(alcanceCorto, SIN_ALCANCE_M))
     }
     // (el relieve llega después de arrancar y cambia de textura: con él cambian todas las alturas;
     // la pose de lo que se mueve, como la avioneta, también rehace el mapa)
@@ -273,6 +286,8 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
       }
     },
     get mapaDeSombras() { return sombras?.destino ?? null },
+    /** Para las pruebas: la firma del último mapa de sombras (lo que, si cambia, lo rehace). */
+    get firmaDeSombras() { return sombras?.estado ?? null },
     get destino() { return lienzo?.destino ?? null },
   }
 }
