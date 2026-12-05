@@ -16,7 +16,7 @@ import {
   WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
   Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, SRGBColorSpace,
 } from 'three'
-import { ajustarSombra, huellaDeVista, alcanceDeSombras } from './luz.js'
+import { ajustarSombra, huellaDeVista, alcanceDeSombras, SIN_ALCANCE_M } from './luz.js'
 import { VERTICE_ACABADO, FRAGMENTO_ACABADO } from './shader/acabado.js'
 
 const A_UV = new Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1) // de −1…1 a 0…1
@@ -196,9 +196,15 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     const firma = sombras.siguiente
     firma.length = 0
     ajustarCamaraDeSombras(alcance, firma)
+    const alcanceCorto = ajustes.alcanceSombraArboles ?? Infinity
     const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, {
-      reparto: sombras.reparto, ojo: ojo.setFromMatrixPosition(camera.matrixWorld), alcanceCorto: ajustes.alcanceSombraArboles ?? Infinity,
+      reparto: sombras.reparto, ojo: ojo.setFromMatrixPosition(camera.matrixWorld), alcanceCorto,
     })
+    // el alcance árbol por árbol: lo aplica el vértice de su material de sombra (src/arboles.js)
+    for (const o of tiran) {
+      const u = o.userData.sombraCorta && o.customDepthMaterial.uniforms?.uSombraCorta
+      if (u) u.value.set(ojo.x, ojo.y, ojo.z, Math.min(alcanceCorto, SIN_ALCANCE_M))
+    }
     // (el relieve llega después de arrancar y cambia de textura: con él cambian todas las alturas;
     // la pose de lo que se mueve, como la avioneta, también rehace el mapa)
     firma.push(tiran.length, U.tRelieve?.value ?? null)

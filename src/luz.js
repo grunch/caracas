@@ -130,6 +130,8 @@ const TAMAÑOS = Object.freeze({ completo: 4096, liviano: 2048 })
 // la sombra de un árbol mide un texel y cuesta lo mismo que la de cerca. Es la distancia del árbol con detalle
 // (DIST_DETALLE_M, src/arboles.js); #422 B2
 export const ALCANCE_SOMBRA_ARBOLES_LIVIANO_M = 1200
+// el alcance «sin límite» que entiende un shader (Infinity no es un float de GLSL)
+export const SIN_ALCANCE_M = 1e9
 
 /**
  * Qué se prende del acabado. Por omisión: sombras de 4096 (2048 en modo liviano; apagadas si dibuja la

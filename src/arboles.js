@@ -16,7 +16,7 @@
  */
 import {
   InstancedMesh, ShaderMaterial, IcosahedronGeometry, CylinderGeometry, BufferAttribute, BufferGeometry,
-  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3,
+  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3, Vector4,
 } from 'three'
 import { seVeEntre, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { suprimirArbolesDeHitos } from './hitos/suprimir-arboles.js'
@@ -25,6 +25,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLSL_RELIEVE, UNIFORMS_RELIEVE } from './relieve.js'
 import { GLSL_EPOCAS } from './shader/epocas.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from './shader/sombra.js'
+import { SIN_ALCANCE_M } from './luz.js'
 
 export const LADO_BALDOSA_ARBOLES_M = 2048
 export const DIST_DETALLE_M = 1200 // más lejos que esto, la copa simple (el fragment ya lo aplana desde ahí)
@@ -124,10 +125,18 @@ const VERTICE = /* glsl */ `
   ${GLSL_RELIEVE}
   attribute vec4 aArbol; // nace, muere (0 = no muere), semilla, silvestre
   attribute float aParte;
+  #ifdef SOMBRA_CORTA
+  uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js
+  #endif
   varying vec3 vNormal, vMundo; varying float vParte, vSemilla, vSilvestre;
   float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
   void main() {
     vec3 centro = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    #ifdef SOMBRA_CORTA
+    // en el mapa de sombras, el árbol que queda más lejos que el alcance no tira (una baldosa mide 2 km: el
+    // grupo puede estar a tiro y este árbol no); se mide en planta, desde el ojo de la vista
+    if (distance(centro.xz, uSombraCorta.xz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    #endif
     float radio = length(instanceMatrix[0].xyz);
     float dist = length(centro.xz);
     float s = aArbol.z;
@@ -223,7 +232,12 @@ export function crearArboles({ datos, coords, U }) {
   const uniforms = { ...uniformsDeLuz(), ...Object.fromEntries(comunes.map((k) => [k, U[k]])), ...luz }
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: FRAGMENTO })
   // vistos desde el sol (src/acabado.js): el mismo vértice, sin color
-  const materialDeSombra = new ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }' })
+  // (con su alcance: uSombraCorta lo pone el acabado en cada cuadro; sin límite, uno que no se alcanza)
+  const materialDeSombra = new ShaderMaterial({
+    uniforms: { ...uniforms, uSombraCorta: { value: new Vector4(0, 0, 0, SIN_ALCANCE_M) } },
+    defines: { SOMBRA_CORTA: '' },
+    vertexShader: VERTICE, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
+  })
 
   const grupo = new Group()
   grupo.name = 'arboles'
