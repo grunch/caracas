@@ -61,6 +61,7 @@ import { ferrocarriles } from './ferrocarriles.js'
 import { tranvias } from './tranvias.js'
 import { lineas as lineasFerrocarril } from './ferrocarriles-lineas.js'
 import { tranvias1889 } from './tranvias-1889.js'
+import { tranviaLaPastora } from './tranvia-la-pastora.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -113,6 +114,7 @@ export const HITOS = Object.freeze([
   ...ferrocarriles, // #273: las vías de los patios de Caño Amarillo (1889), el Central (1889) y Palo Grande (1911), solo suelo
   ...tranvias, // #274: las líneas de tranvía eléctrico del plano de 1911, como suelo, solo en 1911
   tranvias1889, // #274: las líneas de tranvía de caballos del plano de 1889 (trazo y punto negro), como suelo, solo en 1889
+  tranviaLaPastora, // #274: el tranvía de La Pastora de Cilento por las esquinas del DCN, como suelo, en 1936 y 1946
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
