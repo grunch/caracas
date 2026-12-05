@@ -156,6 +156,28 @@ describe('render bajo demanda', () => {
   })
 })
 
+describe('la ciudad acostada', () => {
+  test('con la ola sin pasar (uOla = 0) los trenes no se ven y no piden cuadros; al levantarse, sí', () => {
+    // Arrange: el Central de 1911 a la vista, con la ciudad acostada
+    const ruta = rutasConTren(E1911).find((r) => r.linea === 'central')
+    const plan = planDeViaje(ruta)
+    const v = estadoQuieto(plan).vehiculos[0]
+    const sobre = camara(coords.aMundo(v.x, v.y))
+    const U = { uOla: { value: 0 }, uAnchoOla: { value: 400 } }
+    const { c, pedidos, avanzar } = capa({ t: plan.tQuieto, U })
+
+    // Act
+    for (let k = 0; k < 10; k++) { c.actualizar({ camara: sobre, epoca: E1911 }); avanzar(1 / 60) }
+    const acostada = pedidos.length
+    U.uOla.value = 1e5
+    c.actualizar({ camara: sobre, epoca: E1911 })
+
+    // Assert
+    expect(acostada).toBe(0)
+    expect(pedidos.length).toBe(1)
+  })
+})
+
 describe('un tren puesto a mano (las capturas)', () => {
   test('fijar deja el tren en ese segundo de su ciclo, pide un cuadro y no vuelve a pedir por moverse', () => {
     // Arrange: el Gran Ferrocarril de 1911 parado en Palo Grande

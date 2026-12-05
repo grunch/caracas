@@ -19,6 +19,9 @@ import { geometriasDeTren, traccion } from './modelos.js'
 import { crearMaterialTrenes } from './material.js'
 
 const MARGEN_ESFERA_M = 15 // medio vehículo y la chimenea, alrededor de los centros
+const SUBE_MINIMO = 0.01 // por debajo, el vértice de src/trenes/material.js no dibuja el vehículo
+
+const suave = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
 
 /**
  * El suelo tal como se dibuja, para que el tren lo pise: con la malla de la hoja (uMallaSuelo), interpolado como
@@ -89,7 +92,9 @@ export function crearCapaTrenes({
       const p = coords.aMundo(v.x, v.y)
       return { ...p, y: suelo(p.x, p.z), opacidad: v.visible ? v.opacidad : 0 }
     })
-    const vistos = tren.mundo.filter((p) => p.opacidad > 0)
+    // como en el vértice: con la ciudad acostada (la ola sin pasar) el vehículo no se dibuja
+    const sube = (p) => (U?.uOla && U?.uAnchoOla ? suave((U.uOla.value - Math.hypot(p.x, p.z)) / U.uAnchoOla.value) : 1)
+    const vistos = tren.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO)
     if (!vistos.length) return null
     const c = vistos.reduce((a, p) => a.set(a.x + p.x / vistos.length, a.y + p.y / vistos.length, a.z + p.z / vistos.length), new Vector3())
     const r = Math.max(...vistos.map((p) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z))) + MARGEN_ESFERA_M
