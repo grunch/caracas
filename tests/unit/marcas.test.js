@@ -112,6 +112,9 @@ describe('las marcas de Caracas (src/marcas-datos.js)', () => {
       'san-felipe-neri', // #335: la letra Q, «Orat. de Sn Felipe», con hito propio en 1772 y 1843
       'convento-dominicas', 'san-lazaro', // #333 y #334: la D «Conv. de Domínicas» y la n «Parque»
       'universidad', // #267: la l, «Colejio de la Yndependencia», en la cuadra del convento de San Francisco
+      // #267: la F, la m, la p, la q y la w, ubicadas en el dibujo, con marca solo en 1843 (src/equipamientos-1843-datos.js)
+      'san-antonio-1843', 'teatro-1843', 'cementerio-san-pedro', 'cementerio-britanico', 'alcabala-del-valle',
+      'campo-santo', 'matanza', // la o y la t, decididas en #575
     ]
     // las que no tienen letra en la leyenda pero salen en el texto al pie del plano («8 plazas que son…»)
     const AL_PIE = ['plaza-candelaria', 'plaza-capuchinos'] // #388, #389

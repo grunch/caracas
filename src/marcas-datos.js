@@ -41,6 +41,7 @@ import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
 import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
+import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -321,7 +322,7 @@ export const MARCAS = Object.freeze([
     dudas: 'Como el hito: va desde 1911; si ya estaba en pie en 1889, a verificar.' },
   { id: 'cano-amarillo', nombre: 'Estación de Caño Amarillo', x: 7040, y: 6420, nace: 3, nivel: 2, alto: 7, nota: 'El ferrocarril de La Guaira.',
     fuente: `${P89} («Ferrocarril La Guaira a Caracas», estación); ${P36} («Estación del F.C. de La Guaira»)` },
-  { id: 'viaducto-union', clase: 'obra-vial', nombre: 'Viaducto Unión', x: 7365, y: 6760, nace: 5, nivel: 3, alto: 6, fuente: `${P36} («Viaducto Unión»)` },
+  { id: 'viaducto-union', clase: 'obra-vial', nombre: 'Viaducto Unión', x: 7365, y: 6760, nace: 3, nivel: 3, alto: 6, fuente: `${P89} (leyenda de puentes: 13 «Gran viaducto “Unión”»; el dibujo lo trae hasta el pie de El Calvario); ${P11} (leyenda de puentes sobre el Caroata: IX «Viaducto Unión», «Calv.»); ${P36} («Viaducto Unión»)`, dudas: 'Nace en 1889 porque es el primer plano que lo nombra; la fecha de obra no está documentada con una fuente primaria (#267).' },
   { id: 'el-silencio', clase: 'sector', muere:6, nombre: 'El Silencio', x: 7850, y: 7180, nace: 5, nivel: 3, nota: 'El barrio, antes de la reurbanización.', fuente: `${P36} (esquina «El Silencio»)` },
   { id: 'hotel-majestic', hito: 'hotel-majestic', nombre: 'Hotel Majestic', nace: 5, nivel: 3, alto: 21,
     nota: 'El hotel abierto en 1930, frente al Teatro Municipal.',
@@ -440,4 +441,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_MUSEO_PAJARITOS, // la sede del Museo Boliviano en Pajaritos, 1936 en obras y 1946 (src/museo-pajaritos-datos.js)
   ...MARCAS_RELIGIOSOS, // el Convento de Dominicas, la Casona de San Lázaro y el Santuario Expiatorio (src/religiosos-datos.js)
   ...MARCAS_PARAISO, // #266: el Monumento a Carabobo («La India») de El Paraíso, desde 1911 (src/paraiso-monumentos-datos.js)
+  ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
 ])
