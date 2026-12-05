@@ -1,5 +1,6 @@
 import {casaEnZonas} from './hitos-manzanas-lib.mjs'
 import {casaDeLote} from './manzanas-1772-lib.mjs'
+import {compartenArea} from '../src/hitos/suprimir.js'
 /** Continúa el tejido generado de la época anterior y añade únicamente sus ampliaciones. */
 export const integrarManzanas1843=(datos,manzanas)=>integrarManzanasEpoca(datos,manzanas,2)
 /**
@@ -23,6 +24,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
   ciudad.paletas.push(datos.paletas?.[i]??0);ciudad.vuelos.push(datos.vuelos?.[i]??255)
   if(marcos.has(i))ciudad.marcos.push([n,...marcos.get(i).slice(1)])
  }
+ const cedeAnteNueva=filaQueCede(datos,manzanas,trasFrentes)
  datos.vida.forEach(([n,f],i)=>{
   // Se copian los registros exactos de las generaciones anteriores, sin volver a sortearlas.
   if(datos.paletas?.[i]>0&&n>=1&&n<epoca&&f===epoca){
@@ -31,7 +33,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
    if(calles.has(i)){copiar(i,[n,f]);informe.casasRetiradasPorCalle++;return}
    // la fila vieja de la heredada detrás de un frente de 1936 (tools/geo/frentes_1936.py): recortada hasta donde
    // termina la franja, con su fachada nueva mirando a ella, o retirada si no le queda fondo (decisión del dueño en #574)
-   if(trasFrentes.has(i)){
+   if(cedeAnteNueva.has(i)){
     copiar(i,[n,f])
     const nueva=trasFrentes.get(i)
     if(!nueva?.huella){informe.casasRetiradasTrasFrente++;return}
@@ -72,4 +74,19 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
   informe.manzanas.push({...resumen,estado:'integrada',nuevas:casas.length});informe.casasNuevas+=casas.length
  }
  return {ciudad,informe}
+}
+
+/** De la fila vieja detrás de los frentes, las que pisan una casa nueva que sigue en pie tras las reservas y el recorte
+ * (Codex en #574): donde la reserva de un hito se llevó la casa del lote, la heredada no tiene ante quién ceder. */
+function filaQueCede(datos,manzanas,trasFrentes){
+ if(!trasFrentes.size)return new Set()
+ const caja=h=>[Math.min(...h.map(p=>p[0])),Math.min(...h.map(p=>p[1])),Math.max(...h.map(p=>p[0])),Math.max(...h.map(p=>p[1]))]
+ const nuevas=manzanas.flatMap(m=>m.casas.map(c=>({h:c.huella,b:caja(c.huella)})))
+ const cede=new Set()
+ for(const i of trasFrentes.keys()){
+  const [inicio,n]=datos.techos[i]
+  const h=Array.from({length:n},(_,k)=>datos.vertices.slice((inicio+k)*2,(inicio+k)*2+2)),b=caja(h)
+  if(nuevas.some(c=>c.b[0]<b[2]&&b[0]<c.b[2]&&c.b[1]<b[3]&&b[1]<c.b[3]&&compartenArea(h,c.h)))cede.add(i)
+ }
+ return cede
 }

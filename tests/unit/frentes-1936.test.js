@@ -53,10 +53,10 @@ describe('casasDeFila: los frentes de 1936',()=>{
 describe('integrarManzanasEpoca: la fila vieja detrás de un frente',()=>{
  it('retira las casas heredadas que quedan detrás de un frente nuevo',()=>{
   const datos={vertices:[0,0,10,0,10,10,0,10,20,0,30,0,30,10,20,10],techos:[[0,4],[4,4]],vida:[[1,5],[1,5]],historia:[[1,1,1,1,1,1],[1,1,1,1,1,1]],paletas:[3,3],vuelos:[255,255],marcos:[],alas:[]}
-  const {ciudad,informe}=integrarManzanasEpoca(datos,[],5,{trasFrentes:new Map([[0,null]])})
+  const {ciudad,informe}=integrarManzanasEpoca(datos,[{id:'F',arboles:[],casas:[{huella:[[0,-2],[30,-2],[30,2],[0,2]],pisos:1,semilla:1,paleta:2,marco:[0,-2,1,0,30,4,0,4],alas:[[ALA.FRENTE,0,0,30,4]]}]}],5,{trasFrentes:new Map([[0,null]])})
   expect(informe.casasRetiradasTrasFrente).toBe(1)
   expect(informe.casasHeredadas).toBe(1)
-  expect(ciudad.vida).toEqual([[1,5],[1,6]])
+  expect(ciudad.vida).toEqual([[1,5],[1,6],[5,6]])
  })
 })
 
@@ -64,7 +64,7 @@ describe('integrarManzanasEpoca: la fila vieja recortada (#574)',()=>{
  const datos={vertices:[0,0,10,0,10,10,0,10,20,0,30,0,30,10,20,10],techos:[[0,4],[4,4]],vida:[[1,5],[1,5]],historia:[[1,1,1,1,1,1],[1,1,1,1,1,1]],paletas:[3,4],vuelos:[255,255],marcos:[[0,0,0,1,0,10,10,1,4,0,0],[1,20,0,1,0,10,10,1,4,0,0]],alas:[]}
  it('la casa recortada sigue con su paleta, la huella nueva y un lote que mira a la franja',()=>{
   const huella=[[0,2],[10,2],[10,10],[0,10]],lote=[[0,2],[10,2],[10,10],[0,10]]
-  const {ciudad,informe}=integrarManzanasEpoca(datos,[],5,{trasFrentes:new Map([[0,{huella,lote}],[1,null]]),metro:1})
+  const {ciudad,informe}=integrarManzanasEpoca(datos,[{id:'F',arboles:[],casas:[{huella:[[0,-2],[30,-2],[30,2],[0,2]],pisos:1,semilla:1,paleta:2,marco:[0,-2,1,0,30,4,0,4],alas:[[ALA.FRENTE,0,0,30,4]]}]}],5,{trasFrentes:new Map([[0,{huella,lote}],[1,null]]),metro:1})
   expect(informe.casasRecortadasTrasFrente).toBe(1)
   expect(informe.casasRetiradasTrasFrente).toBe(1)
   // la vieja termina en 1936 y la recortada nace ahí, con su paleta
