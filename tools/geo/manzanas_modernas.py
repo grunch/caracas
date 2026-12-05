@@ -30,11 +30,12 @@ def es_tinta_sin_manzana(p, estilo, zonas):
     return estilo == ESTILO_PUBLICO and any(p.intersection(z).area >= DENTRO_DE_LA_ZONA * p.area for z in zonas)
 
 
-def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None):
+def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None, filtrar=True, quitadas=None):
     """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id).
 
-    `verde(p)`: la parte de p sobre el verde del plano de 1936 (plazas y jardines). Una huella que nace después de
-    ese plano y cae sobre su verde no cuenta: es la trama de la plaza leída como edificado (San Martín, 1946)."""
+    Con `filtrar`, no cuentan la tinta sin manzana, las huellas en la calle (esta_en_la_calle) ni las que nacen
+    después del plano de 1936 sobre su verde: `verde(p)` es la parte de p sobre las plazas y jardines de ese plano
+    (la trama de la Plaza San Martín leída como edificado en 1946). Las que no cuentan se añaden a `quitadas`."""
     indice = STRtree(caras)
     grupos, sueltas, interiores = {}, [], {}
 
@@ -48,12 +49,16 @@ def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None):
             continue
         inicio, cuantos = t[:2]
         p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(inicio, inicio+cuantos)]).buffer(0)
-        if p.is_empty or es_tinta_sin_manzana(p, t[3], sin_manzana) or sobre_el_verde(p, n, verde):
+        if p.is_empty:
             continue
         k = cara_de(p, indice, caras)
-        if k is None:
+        if filtrar and (es_tinta_sin_manzana(p, t[3], sin_manzana) or sobre_el_verde(p, n, verde)
+                        or k is not None and esta_en_la_calle(p, caras[k], interior(k))):
+            if quitadas is not None:
+                quitadas.append(p)
+        elif k is None:
             sueltas.append(p)
-        elif not esta_en_la_calle(p, caras[k], interior(k)):
+        else:
             grupos.setdefault(k, []).append(p)
     salida = []
     for k, ps in sorted(grupos.items()):
@@ -107,20 +112,8 @@ def caras_de(huellas, caras):
     return {k for k in (cara_de(p, indice, caras) for p in huellas) if k is not None}
 
 
-def huellas_sin_manzana(datos, epoca, zonas):
-    """Las huellas vivas en la época que no cuentan como referencia (es_tinta_sin_manzana)."""
-    salida = []
-    for t, (n, f) in zip(datos['techos'], datos['vida']):
-        if n > epoca or f and f <= epoca:
-            continue
-        p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(t[0], t[0]+t[1])]).buffer(0)
-        if not p.is_empty and es_tinta_sin_manzana(p, t[3], zonas):
-            salida.append(p)
-    return salida
-
-
 def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
-    """(id, envolvente) de las referencias sin la tinta de las zonas, con la numeración de `todos`.
+    """(id, envolvente) de las referencias sin las huellas quitadas, con la numeración de `todos` (sin quitar nada).
 
     Solo cambian las envolventes que toca una huella quitada; las demás salen tal cual de `todos`, con su id y su
     anillo: el id siembra las casas (tools/manzanas-modernas.mjs) y unary_union, con otras entradas, puede mover
@@ -151,11 +144,10 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
 
 
 def referencias(datos, epoca, caras, metro, sin_manzana=(), verde=None):
-    todos = contornos(datos, epoca, caras, metro, verde=verde)
-    quitadas = huellas_sin_manzana(datos, epoca, sin_manzana) if sin_manzana else []
+    todos, quitadas = contornos(datos, epoca, caras, metro, filtrar=False), []
+    limpios = contornos(datos, epoca, caras, metro, sin_manzana, verde, quitadas=quitadas)
     if quitadas:
-        pares = sin_la_tinta(todos, contornos(datos, epoca, caras, metro, sin_manzana, verde), quitadas, epoca, caras,
-                             caras_de(quitadas, caras))
+        pares = sin_la_tinta(todos, limpios, quitadas, epoca, caras, caras_de(quitadas, caras))
     else:
         pares = [(f'M{epoca}-{i:04d}', p) for i, p in enumerate(todos)]
     return [{'id': ident, 'poligono': anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'estado': 'extraida',
