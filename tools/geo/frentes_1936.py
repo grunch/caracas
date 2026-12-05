@@ -13,7 +13,7 @@ casas, si:
 - está sobre lo que el plano de 1936 dibuja edificado (casa, patio o edificio: `edificado_de`), fuera de la franja
   que se reconstruyó al coser sus dos hojas, donde el plano no dice nada;
 - toca lo ya ocupado (la heredada) y llega a la calle: queda a menos de `HASTA_EL_EJE_M` + `TOLERANCIA_M` de un eje
-  de 1936, que es hasta donde llegan las casas del plano tras la reserva de `vectorizar.py` y la envolvente de una
+  de 1936, sin entrar en su núcleo de calzada (`NUCLEO_M` a cada lado), que es hasta donde llegan las casas del plano tras la reserva de `vectorizar.py` y la envolvente de una
   cara (nunca pasa del núcleo de calzada). Se mide contra los ejes y no contra las caras porque buena parte de la
   red de 1936 no cierra caras (la Urdaneta frente a Santa Bárbara): ahí la envolvente es la de las casas contiguas;
 - tiene al menos `FONDO_MINIMO_M` de fondo medio: menos es el calce del plano viejo, no una fila de casas.
@@ -32,6 +32,7 @@ HASTA_EL_EJE_M = 3.5            # la reserva de vectorizar.py (±3,5 m) y el ret
 TOLERANCIA_M = 1                # holgura para «toca la heredada» y «llega a la calle»
 FONDO_MINIMO_M = 4              # fondo medio de un frente: menos es el calce (la medida vale ±1 m)
 AREA_MINIMA_M2 = 25
+NUCLEO_M = 2                    # tools/solar-hitos.mjs, NUCLEO_DE_CALZADA_M / 2: la calzada que ninguna calle deja de tener
 ABERTURA_M = 1                  # las astillas de menos de 2 m de ancho entre la heredada y la casa no cuentan
 
 
@@ -85,14 +86,15 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
         if p.is_empty or not cerca_ejes:
             continue  # lejos de toda calle de 1936 no hay frente
         calle = unary_union(cerca_ejes)
+        nucleo = unary_union([e.buffer(NUCLEO_M / metro, cap_style='flat') for e in cerca_ejes])
         cerca = [tomados[int(j)] for j in indice_tomados.query(p.buffer(tol))] if indice_tomados is not None else []
         tomado = unary_union(cerca) if cerca else Polygon()
-        resto = p.difference(tomado)
+        resto = p.difference(tomado).difference(nucleo)
         if resto.is_empty:
             continue
         resto = resto.intersection(edificado(resto))
         abierto = ABERTURA_M / metro
-        resto = resto.buffer(-abierto, join_style=2).buffer(abierto, join_style=2).intersection(p).difference(tomado)
+        resto = resto.buffer(-abierto, join_style=2).buffer(abierto, join_style=2).intersection(p).difference(tomado).difference(nucleo)
         n = 0
         for q in partes(resto):
             if q.area * m2 < AREA_MINIMA_M2 or fondo_medio(q) * metro < FONDO_MINIMO_M:

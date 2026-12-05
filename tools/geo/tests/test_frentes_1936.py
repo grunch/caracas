@@ -136,3 +136,14 @@ def test_fuera_de_las_caras_se_mide_contra_el_eje():
     # sin ningún eje cerca no hay calle a la que dar
     lejos = LineString([(-10, -30), (110, -30)])
     assert preparar(casas, [vieja], [], [], 5, 1, edificado=todo_edificado, ejes=[lejos])['manzanas'] == []
+
+
+def test_nunca_entra_en_el_nucleo_de_calzada():
+    # donde el eje no se pudo centrar, lo edificado del plano llega hasta él: el frente se queda a 2 m (el núcleo de
+    # calzada, nucleosDeCalzada), más su retiro de 1 m
+    from shapely.geometry import LineString
+    casas = datos([box(3, .5, 97, 57)])
+    vieja = heredada(box(3, 15, 97, 57))
+    eje = LineString([(-10, 0), (110, 0)])
+    (frente,) = preparar(casas, [vieja], [], [], 5, 1, edificado=todo_edificado, ejes=[eje])['manzanas']
+    assert Polygon(frente['limite']).bounds[1] == 3
