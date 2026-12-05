@@ -110,20 +110,22 @@ export function integrarManzanas1772(datos,manzanas,{metro=.5,reemplazarTodo=fal
 // para más, un ala lateral con su patio y el solar al fondo. Los costados son medianeras.
 const CRUJIA_FILA_M=[5.7,7.6],ALA_FILA_M=[3,4.5],PATIO_MINIMO_M=4
 export function casasDeFila(m,{metro}){
- return (m.lotes??[]).map((lote,i)=>{
-  let l=lote,o=l[0],w=dist(o,l[1]),eu=[(l[1][0]-o[0])/w,(l[1][1]-o[1])/w],ev=[-eu[1],eu[0]]
-  const proy=(q,e)=>(q[0]-o[0])*e[0]+(q[1]-o[1])*e[1]
-  if(proy(l[2],ev)+proy(l[3],ev)<0){l=[l[1],l[0],l[3],l[2]];o=l[0];eu=[-eu[0],-eu[1]];ev=[-eu[1],eu[0]]}
-  const d=(proy(l[2],ev)+proy(l[3],ev))/2,rnd=azarDeSemilla(`${m.id}-${i}`),entre=([a,b])=>a+(b-a)*rnd()
-  const crujia=entre(CRUJIA_FILA_M)/metro,ala=entre(ALA_FILA_M)/metro,alas=[]
-  if(d-crujia<(PATIO_MINIMO_M/metro))alas.push([ALA.FRENTE,0,0,w,d])
-  else{
-   const hasta=d*entre([.8,.95])
-   alas.push([ALA.FRENTE,0,0,w,crujia],[ALA.LATERAL_IZQ,0,crujia,ala,hasta],[ALA.PATIO,ala,crujia,w,hasta])
-   if(d-hasta>1e-6)alas.push([ALA.SOLAR,0,hasta,w,d])
-  }
-  const elegir=a=>a[Math.floor(rnd()*a.length)],semilla=Math.floor(rnd()*65536)
-  const paleta=codificarPaleta(elegir(PERFIL_COLONIAL.muros),elegir(PERFIL_COLONIAL.tejas))
-  return ajustarSolarAReservas({paleta,huella:l,marco:[...o,...eu,w,d,0,alas[0][4]],alas,pisos:1,semilla},m.reservas??[],{metro})
- }).filter(Boolean)
+ return (m.lotes??[]).map((lote,i)=>casaDeLote(lote,{semilla:`${m.id}-${i}`,reservas:m.reservas??[],metro})).filter(Boolean)
+}
+/** Una casa de fila sobre su lote (fachada en el primer lado); `paleta` y `huella` si vienen de una casa que ya existía. */
+export function casaDeLote(lote,{semilla,reservas=[],metro,paleta=null,huella=null}){
+ let l=lote,o=l[0],w=dist(o,l[1]),eu=[(l[1][0]-o[0])/w,(l[1][1]-o[1])/w],ev=[-eu[1],eu[0]]
+ const proy=(q,e)=>(q[0]-o[0])*e[0]+(q[1]-o[1])*e[1]
+ if(proy(l[2],ev)+proy(l[3],ev)<0){l=[l[1],l[0],l[3],l[2]];o=l[0];eu=[-eu[0],-eu[1]];ev=[-eu[1],eu[0]]}
+ const d=(proy(l[2],ev)+proy(l[3],ev))/2,rnd=azarDeSemilla(semilla),entre=([a,b])=>a+(b-a)*rnd()
+ const crujia=entre(CRUJIA_FILA_M)/metro,ala=entre(ALA_FILA_M)/metro,alas=[]
+ if(d-crujia<(PATIO_MINIMO_M/metro))alas.push([ALA.FRENTE,0,0,w,d])
+ else{
+  const hasta=d*entre([.8,.95])
+  alas.push([ALA.FRENTE,0,0,w,crujia],[ALA.LATERAL_IZQ,0,crujia,ala,hasta],[ALA.PATIO,ala,crujia,w,hasta])
+  if(d-hasta>1e-6)alas.push([ALA.SOLAR,0,hasta,w,d])
+ }
+ const elegir=a=>a[Math.floor(rnd()*a.length)],s=Math.floor(rnd()*65536)
+ paleta??=codificarPaleta(elegir(PERFIL_COLONIAL.muros),elegir(PERFIL_COLONIAL.tejas))
+ return ajustarSolarAReservas({paleta,huella:huella??l,marco:[...o,...eu,w,d,0,alas[0][4]],alas,pisos:1,semilla:s},reservas,{metro})
 }

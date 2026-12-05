@@ -22,13 +22,15 @@ Y es una franja de fachada sobre la calle, no un relleno (revisión del dueño e
 fachada de la heredada (la mediana de la distancia de su borde al eje) y nunca más hondo que `FONDO_MAXIMO_M`
 desde la reserva; es más larga que honda, regular (sus lotes sobre la calle la cubren en `FORMA_MINIMA`) y de `AREA_MAXIMA_M2` como mucho. Lo
 edificado entre dos heredadas, o detrás de la franja, queda fuera. Se reparte en lotes de `LOTE_M` de frente, una
-casa por lote (`casasDeFila`), y la fila de casas de la heredada que mira al frente se retira (`casas_tras_frentes`):
+casa por lote (`casasDeFila`), y la casa de la heredada que mira al frente y entra en él se recorta hasta donde
+termina la franja, o se retira si no le queda fondo (`casas_tras_frentes`, decisión del dueño en #574):
 si no, quedan dos filas pegadas.
 
 No se pega a la heredada con la calle de 6 m que separa la expansión del tejido viejo: el plano dibuja ahí casas,
 no calle. Lógica pura sobre geometrías; la entrada no se modifica."""
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry.polygon import orient
 from shapely.ops import nearest_points, unary_union
 from shapely.strtree import STRtree
 
@@ -49,6 +51,9 @@ FORMA_MINIMA = .7               # lo que sus lotes cubren de la franja: menos es
 # La fila vieja: las casas heredadas que miran a un frente tienen la fachada a 0–3 m de él o, con el antejardín de
 # su manzana, a 6–11 m (las 864 que miran a uno a menos de 20 m, en la regeneración de #559); más adentro es otra fila.
 FILA_M = 12
+# La casa vieja que entra en la franja se recorta hasta su borde más esta holgura: el alero más largo de una casa
+# (src/alas.js: 0,5 + 0,3 m), para que el de su fachada nueva no se meta en la casa del frente (specs/13, R2 y R3).
+HOLGURA_M = .8
 ABERTURA_M = 1                  # las astillas de menos de 2 m de ancho entre la heredada y la casa no cuentan
 
 
@@ -222,14 +227,17 @@ def lotes_de(q, ejes, metro):
 
 
 def casas_tras_frentes(datos, frentes_, epoca, metro, ejes=()):
-    """Los índices de las casas heredadas (las que `integrarManzanasEpoca` copiaría) cuya fachada mira a un frente a
-    menos de FILA_M (el rayo de la mitad de la fachada hacia la calle lo cruza) sin cruzar antes un eje de `ejes`: la
-    fila vieja detrás de la nueva, no la casa de la otra acera."""
-    return sorted({i for casas in casas_por_frente(datos, frentes_, epoca, metro, ejes).values() for i in casas})
+    """La fila vieja de las heredadas detrás de los frentes (decisión del dueño en #574): por cada casa heredada (las
+    que `integrarManzanasEpoca` copiaría) que mira a un frente (el rayo de la mitad de su fachada hacia la calle lo
+    cruza a menos de FILA_M sin cruzar antes un eje de `ejes`) y entra en él más HOLGURA_M, {i, huella, lote}: la
+    casa recortada hasta donde termina la franja más la holgura, con su lote (la fachada nueva como primer lado,
+    mirando a la franja), o huella y lote en None si no le queda FONDO_MINIMO_M. La que no entra no se toca."""
+    return sorted((c for casas in casas_por_frente(datos, frentes_, epoca, metro, ejes).values() for c in casas),
+                  key=lambda c: c['i'])
 
 
 def casas_por_frente(datos, frentes_, epoca, metro, ejes=()):
-    """{k: índices} de `casas_tras_frentes`, por el frente k al que mira cada casa (el primero que cruza su rayo)."""
+    """{k: casas} de `casas_tras_frentes`, por el frente k al que mira cada casa (el más cercano que cruza su rayo)."""
     if not frentes_:
         return {}
     indice = STRtree(frentes_)
@@ -237,14 +245,17 @@ def casas_por_frente(datos, frentes_, epoca, metro, ejes=()):
     indice_ejes = STRtree(ejes) if ejes else None
     marcos = {int(m[0]): m for m in datos.get('marcos', [])}
     paletas = datos.get('paletas') or [0] * len(datos['vida'])
+    holgura = HOLGURA_M / metro
     salida = {}
     for i, (n, f) in enumerate(datos['vida']):
         if not (paletas[i] > 0 and 1 <= n < epoca and f == epoca) or i not in marcos:
             continue
-        _, ox, oy, eux, euy, w = marcos[i][:6]
-        medio = np.array([ox + eux * w / 2, oy + euy * w / 2])
+        _, ox, oy, eux, euy, w, d = marcos[i][:7]
+        o, eu = np.array([ox, oy]), np.array([eux, euy])
+        ev = np.array([-euy, eux])
+        medio = o + eu * w / 2
         # de la fachada hacia la calle: si a menos de FILA_M da con un frente, la casa queda detrás de él
-        rayo = LineString([medio, medio - np.array([-euy, eux]) * FILA_M / metro])
+        rayo = LineString([medio, medio - ev * FILA_M / metro])
         candidatos = [int(j) for j in indice.query(rayo)]
         if not candidatos:
             continue
@@ -255,9 +266,26 @@ def casas_por_frente(datos, frentes_, epoca, metro, ejes=()):
             if cruces:
                 rayo = LineString([medio, rayo.interpolate(min(cruces)).coords[0]])
         tocados = [k for k in candidatos if frentes_[k].intersects(rayo)]
-        if tocados:
-            k = min(tocados, key=lambda k: frentes_[k].distance(Point(medio)))
-            salida.setdefault(k, []).append(i)
+        if not tocados:
+            continue
+        k = min(tocados, key=lambda k: frentes_[k].distance(Point(medio)))
+        inicio, cuantos = datos['techos'][i][:2]
+        v = datos['vertices'][2 * inicio:2 * (inicio + cuantos)]
+        casa = Polygon(list(zip(v[0::2], v[1::2]))).buffer(0)
+        franja = frentes_[k].buffer(holgura, join_style=2)
+        if not casa.intersects(franja) or casa.intersection(franja).area <= 1e-9:
+            continue  # la que no entra en la franja no se toca
+        # la fachada nueva: lo más hondo que la franja entra en la casa, medido desde la fachada vieja
+        dentro = np.array([c for g in partes(casa.intersection(franja)) for c in g.exterior.coords])
+        corte = float(((dentro - o) @ ev).max())
+        resto = [g for g in partes(casa.difference(franja)) if g.area > 0]
+        if (d - corte) * metro < FONDO_MINIMO_M or not resto:
+            salida.setdefault(k, []).append({'i': i, 'huella': None, 'lote': None})
+            continue
+        huella = orient(max(resto, key=lambda g: g.area), sign=1 if Polygon(list(zip(v[0::2], v[1::2]))).exterior.is_ccw else -1)
+        lote = [o + ev * corte, o + eu * w + ev * corte, o + eu * w + ev * d, o + ev * d]
+        salida.setdefault(k, []).append({'i': i, 'huella': [[float(c) for c in xy] for xy in huella.exterior.coords[:-1]],
+                                         'lote': [[float(c) for c in xy] for xy in lote]})
     return salida
 
 
