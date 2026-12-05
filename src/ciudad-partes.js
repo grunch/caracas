@@ -1,0 +1,42 @@
+/**
+ * Lo que hace cada worker de casas (src/ciudad-trabajador.js, o la página si no hay workers): levantar sus baldosas
+ * y mandarlas de a una (src/ciudad-pedido.js reparte el trabajo). Aparte de ciudad-pedido.js para que el worker no
+ * cargue el reparto del pak, que es cosa de la página.
+ */
+import { prepararCasas, extruirCasas, paqueteDeGeometria, transferiblesDe } from './ciudad.js'
+import { repartirEnBaldosas, ordenarPorVida, seVeEntre } from './baldosas.js'
+import { crearCoords } from './coords.js'
+
+/**
+ * Las baldosas de la parte, de a una: los mensajes `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada
+ * pase, `{ finDePase }`. Una baldosa sin nada que levantar en un pase no se manda. Las baldosas son las que trae
+ * `baldosas` ([{ id, numeros }], de repartirDatos: `datos` lleva solo esas casas y su halo) o, si no viene, la parte
+ * `parte` de `de` del pak entero (una de cada `de`, por cercanía a la plaza).
+ */
+export function* partesDeCiudad({ datos, plano, primera = null, baldosas = null, parte = 0, de = 1 }) {
+  const preparado = prepararCasas(datos, crearCoords(plano))
+  const mias = baldosas ?? repartirEnBaldosas(preparado.casas).filter((_, k) => k % de === parte)
+  const enLaPrimera = (t) => seVeEntre(t.nace, t.muere, primera, primera)
+  const pases = primera === null ? [null] : [enLaPrimera, (t) => !enLaPrimera(t)]
+  for (const [pase, quiere] of pases.entries()) {
+    for (const { id, numeros } of mias) {
+      const crudo = extruirCasas(preparado, { numeros, quiere })
+      if (!crudo.indices.length) continue
+      const { indices, tramos } = ordenarPorVida(crudo.indices, crudo.vidas)
+      yield { baldosa: { id, pase, paquete: paqueteDeGeometria({ ...crudo, indices }), tramos } }
+    }
+    yield { finDePase: pase }
+  }
+}
+
+/** Del lado del worker: atiende un pedido y contesta sus mensajes, `{ fin: true }` al terminar o `{ error }`. */
+export function atenderPedido(pedido, responder) {
+  try {
+    for (const mensaje of partesDeCiudad(pedido)) {
+      responder(mensaje, mensaje.baldosa ? transferiblesDe(mensaje.baldosa.paquete) : [])
+    }
+    responder({ fin: true })
+  } catch (e) {
+    responder({ error: e.message })
+  }
+}
