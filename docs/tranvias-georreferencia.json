@@ -16,7 +16,7 @@
   ],
   "noSeLeyo": [
     "Qué línea es cuál y de qué empresa: el plano dibuja la red sin nombres.",
-    "1889: el plano de Mestre no tiene signo de tranvía en la leyenda; su texto cuenta «cinco líneas de tranvías» y su lista numera las cocheras 39 (no se encontró en el plano) y 40. La línea negra de trazo y punto que corre por varias calles es la candidata, sin recorrer ni digitalizar.",
+    "1889: el plano de Mestre no tiene signo de tranvía en la leyenda; su texto cuenta «cinco líneas de tranvías» y su lista numera las cocheras 39 (no se encontró en el plano) y 40. La línea negra de trazo y punto que corre por varias calles se recorrió y se digitalizó aparte: docs/tranvias-1889-georreferencia.json.",
     "1936: el plano no dibuja tranvías; sus líneas de puntos rojos son linderos de parroquia.",
     "1946: el plano está a 4 m por píxel en el catálogo y no deja leer la red.",
     "Postes, catenaria, cambios, el ancho de la vía y la cochera de la avenida Este con la avenida Vollmer."

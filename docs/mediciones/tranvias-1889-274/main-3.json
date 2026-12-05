@@ -1,0 +1,188 @@
+{
+  "url": "http://localhost:5221/",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2060/PCIe/SSE2, OpenGL ES 3.2)",
+  "conGpu": true,
+  "liviano": false,
+  "ventana": [
+    1280,
+    800
+  ],
+  "año": 1889,
+  "hitos": {
+    "lineaDeTiempo": 1188,
+    "arboles": 4133,
+    "listo": 5009,
+    "casas": 5009,
+    "primerasCasas": 5009
+  },
+  "tareas": {
+    "cuantas": 10,
+    "sumaMs": 1559,
+    "mayorMs": 376
+  },
+  "pedidos": {
+    "cuantos": 50,
+    "bytes": 12008741,
+    "mayores": [
+      {
+        "url": "datos/ciudad.pak",
+        "bytes": 6384930
+      },
+      {
+        "url": "datos/relieve.bin",
+        "bytes": 1376690
+      },
+      {
+        "url": "plano/suelo-2k.webp",
+        "bytes": 1374918
+      },
+      {
+        "url": "datos/arboles.bin",
+        "bytes": 901964
+      },
+      {
+        "url": "plano/chico.webp",
+        "bytes": 676392
+      },
+      {
+        "url": "plano/crece.webp",
+        "bytes": 465110
+      },
+      {
+        "url": "assets/main-C-y5x_WO.js",
+        "bytes": 175553
+      },
+      {
+        "url": "plano/primero.webp",
+        "bytes": 155172
+      }
+    ]
+  },
+  "segundaVisita": {
+    "pagina": {
+      "cuantos": 50,
+      "bytes": 0,
+      "mayores": [
+        {
+          "url": "?sinintro",
+          "bytes": 0
+        },
+        {
+          "url": "assets/main-C-y5x_WO.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/fuentes-Dc9WVQCr.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/fichas-partes-Bz0oWKdS.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/three.core-CCmot0Y5.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/campos-textura-CdMdiWJb.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/lienzo-BCyU48j3.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/coords-Brhi9MsI.js",
+          "bytes": 0
+        }
+      ]
+    },
+    "servicio": {
+      "cuantos": 2,
+      "bytes": 254,
+      "mayores": [
+        {
+          "url": "datos/manifiesto.json",
+          "bytes": 127
+        },
+        {
+          "url": "?sinintro",
+          "bytes": 127
+        }
+      ]
+    }
+  },
+  "memoria": {
+    "heapMB": 257,
+    "geometriaEnJsMB": 17.1,
+    "vertices": 4551935,
+    "mallas": 738,
+    "geometrias": 381,
+    "texturas": 17
+  },
+  "cuadro": {
+    "centro": {
+      "llamadas": 275,
+      "triangulos": 5664567,
+      "medianaMs": 9.4,
+      "p90Ms": 10
+    },
+    "valle": {
+      "llamadas": 415,
+      "triangulos": 3406381,
+      "medianaMs": 9.5,
+      "p90Ms": 10
+    },
+    "cerca": {
+      "llamadas": 192,
+      "triangulos": 5456676,
+      "medianaMs": 9.1,
+      "p90Ms": 9.7
+    }
+  },
+  "detalleCasas": null,
+  "presupuesto": [
+    {
+      "clave": "casasMs",
+      "valor": 5009,
+      "tope": 6000,
+      "meta": 5000,
+      "pasa": true
+    },
+    {
+      "clave": "tareaMasLargaMs",
+      "valor": 376,
+      "tope": 500,
+      "meta": 200,
+      "pasa": true
+    },
+    {
+      "clave": "bytesAlAbrir",
+      "valor": 12008741,
+      "tope": 12200000,
+      "meta": 8000000,
+      "pasa": true
+    },
+    {
+      "clave": "heapMB",
+      "valor": 257,
+      "tope": 270,
+      "meta": 250,
+      "pasa": true
+    },
+    {
+      "clave": "triangulosCentro",
+      "valor": 5664567,
+      "tope": 5400000,
+      "meta": 2000000,
+      "pasa": false
+    },
+    {
+      "clave": "msPorCuadroCentro",
+      "valor": 9.4,
+      "tope": 16.6,
+      "meta": 16.6,
+      "pasa": true
+    }
+  ]
+}
