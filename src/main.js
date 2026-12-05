@@ -641,12 +641,15 @@ const enCoche = crearModoDiferido(() => import('./manejar-modo.js').then((m) => 
 })))
 /** Cada modo entra con su botón (y otro toque lo saca); al entrar a uno, los demás se cierran. */
 const MODOS = Object.freeze({ caminar: aPie, volar: enAvion, manejar: enCoche })
-const turnoDeModo = crearTurnos() // si se toca otro botón mientras un modo baja, entra el último que se tocó
+// mientras un modo baja: si se toca otro, entra el último que se tocó; si se toca el mismo, no entra (como el
+// toque que lo saca cuando ya entró)
+const turnoDeModo = crearTurnos()
 for (const [nombre, modo] of Object.entries(MODOS)) {
   document.getElementById(nombre).addEventListener('click', async (e) => {
     const boton = e.currentTarget
     if (modo.activo) { modo.salir(); return }
-    const vigente = turnoDeModo()
+    const turno = turnoDeModo(nombre)
+    if (!turno) return
     for (const otro of Object.values(MODOS)) otro.salir()
     if (nombre === 'caminar') pedirPlantasDeHitos() // antes de entrar: el pedido viaja mientras se arma la rejilla
     levantar(true)
@@ -654,11 +657,13 @@ for (const [nombre, modo] of Object.entries(MODOS)) {
     try {
       real = await modo.pedir()
     } catch (error) {
-      if (vigente()) boton.title = 'No se pudo cargar este modo: prueba de nuevo en un momento'
+      if (turno.vigente()) boton.title = 'No se pudo cargar este modo: prueba de nuevo en un momento'
       console.warn(`modo de recorrido: ${error.message}`)
       return
+    } finally {
+      turno.cerrar()
     }
-    if (!vigente()) return
+    if (!turno.vigente()) return
     if (!real.entrar()) boton.title = 'Las casas todavía no llegaron: prueba en un momento'
   })
 }

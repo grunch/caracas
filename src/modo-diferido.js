@@ -26,12 +26,26 @@ export function crearModoDiferido(cargar) {
   })
 }
 
-/** → turno(): cada llamada abre un turno nuevo y devuelve `vigente()`, que vale hasta que se abra otro. */
+/**
+ * Los toques a los botones de los modos mientras uno baja. `turno(nombre)` abre un turno nuevo (el anterior deja de
+ * valer) y devuelve { vigente(), cerrar() }; `cerrar()` se llama cuando el modo ya entró (o no pudo). Si `nombre`
+ * es el modo que todavía está bajando, ese toque es para cancelarlo, como el que lo saca cuando ya entró: devuelve
+ * null y el turno pendiente deja de valer.
+ */
 export function crearTurnos() {
   let actual = 0
-  return () => {
+  let pendiente = null
+  return (nombre) => {
     const mio = ++actual
-    return () => mio === actual
+    if (nombre === pendiente) {
+      pendiente = null
+      return null
+    }
+    pendiente = nombre
+    return Object.freeze({
+      vigente: () => mio === actual,
+      cerrar() { if (mio === actual) pendiente = null },
+    })
   }
 }
 
