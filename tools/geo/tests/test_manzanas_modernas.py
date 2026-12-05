@@ -154,3 +154,134 @@ def test_la_tinta_que_solo_agranda_la_envolvente_dentro_del_retiro_tambien_se_qu
     assert Polygon(antes[0]['poligono']).bounds[3]>70
     assert [r['id'] for r in despues]==['M5-0000']
     assert Polygon(despues[0]['poligono']).equals(box(20,20,40,40))
+
+
+def test_una_huella_en_la_calle_no_estira_la_envolvente_de_la_cara():
+    # Candilito, 1911 (#269): una casa del plano sobre la calle del oeste quedó del lado este del eje de 1936 centrado
+    # y la envolvente de la cuadra se estiró hasta ella, sobre la calle y la plaza. La huella que cruza el eje y tiene
+    # menos de la mitad dentro de su cara (menos el retiro de 3 m) está en la calle: no cuenta para ninguna envolvente.
+    caras=[box(0,0,50,100),box(50,0,100,100)]
+    cuadra=[box(60,10,95,40),box(60,60,95,90)]
+    en_la_calle=box(45,45,56,55)            # su punto representativo cae en la cara del este; dentro de ella, 3 de 11
+    refs=referencias(datos(cuadra+[en_la_calle]),4,caras,1)
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(60,10,95,90)
+
+
+def test_la_huella_que_cruza_el_eje_con_la_mayor_parte_en_su_cara_sigue_contando():
+    caras=[box(0,0,50,100),box(50,0,100,100)]
+    cuadra=[box(60,10,95,40),box(60,60,95,90)]
+    refs=referencias(datos(cuadra+[box(48,20,70,30)]),4,caras,1)   # 17 de 22 dentro de la cara menos el retiro
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(53,10,95,90)
+
+
+def test_la_huella_dentro_de_su_cara_cuenta_aunque_caiga_en_el_retiro():
+    caras=[box(0,0,50,100),box(50,0,100,100)]
+    cuadra=[box(60,10,95,40),box(60,60,95,90)]
+    refs=referencias(datos(cuadra+[box(51,45,55,55)]),4,caras,1)   # no cruza el eje: es de la cuadra
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(53,10,95,90)
+
+
+def datos_con_vida(hs):
+    # hs: [(huella, época en que nace)]
+    return {'vertices':[v for p,_ in hs for xy in list(p.exterior.coords)[:-1] for v in xy],
+            'techos':[[i*4,4,1,0,0] for i in range(len(hs))], 'vida':[[n,0] for _,n in hs]}
+
+
+def fraccion_sobre(verde):
+    return lambda p: p.intersection(verde).area/p.area
+
+
+def test_una_casa_posterior_a_1936_sobre_el_verde_de_ese_plano_no_estira_la_envolvente():
+    # Plaza San Martín, 1946 (#269, #549): la máscara de edificado de 1946 leyó como casas la trama verde de la
+    # plaza, y la envolvente de la cuadra (M6-5938-A0) la cruzó con esas casas. El plano de 1936 la dibuja verde:
+    # una huella que nace después de ese plano y cae al menos la mitad sobre su verde no cuenta.
+    caras=[box(0,0,100,100)]
+    plaza=box(0,50,40,100)
+    cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6)]
+    sobre_la_plaza=(box(10,60,30,80),6)
+    refs=referencias(datos_con_vida(cuadra+[sobre_la_plaza]),6,caras,1,verde=fraccion_sobre(plaza))
+    assert len(refs)==1
+    assert not Polygon(refs[0]['poligono']).intersects(plaza)
+
+
+def test_una_casa_que_ya_estaba_en_1936_sobre_el_verde_sigue_contando():
+    # el plano de 1936 es la referencia del verde: lo que ya estaba en pie antes no se juzga con él
+    caras=[box(0,0,100,100)]
+    plaza=box(0,50,40,100)
+    cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6),(box(10,60,30,80),5)]
+    refs=referencias(datos_con_vida(cuadra),6,caras,1,verde=fraccion_sobre(plaza))
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds[0]==10
+
+
+def test_una_casa_nueva_que_apenas_roza_el_verde_sigue_contando():
+    caras=[box(0,0,100,100)]
+    plaza=box(0,50,40,100)
+    cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6),(box(30,60,50,80),6)]   # 10 de 20 de ancho sobre el verde
+    refs=referencias(datos_con_vida(cuadra),6,caras,1,verde=fraccion_sobre(box(0,50,39,100)))
+    assert Polygon(refs[0]['poligono']).bounds[0]==30
+
+
+def test_el_verde_de_1936_es_la_parte_de_la_caja_de_la_huella_en_verde_o_cultivo():
+    import numpy as np
+    from manzanas_modernas import verde_de_1936
+    clases=np.ones((20,20),np.uint8)
+    clases[:,:5]=5
+    clases[:,5:10]=6
+    fraccion=verde_de_1936(clases)
+    assert fraccion(box(0,0,9,9))==1
+    assert fraccion(box(5,0,15,10))==.5           # 10 columnas por su centro, 5 verdes
+    assert fraccion(box(30,30,40,40))==0
+
+
+def test_quitar_huellas_no_corre_los_ids_de_las_demas_envolventes():
+    # Codex en #549: el id siembra las casas (tools/manzanas-modernas.mjs), así que una huella que no cuenta (en la
+    # calle o sobre el verde de 1936) y deja vacía su cara no puede correr los ids de las envolventes que siguen.
+    caras=[box(0,0,50,100),box(50,0,100,100),box(0,110,100,200)]
+    en_la_calle=(box(45,45,56,55),4)              # sola: su cara del este queda vacía
+    sobre_el_verde=(box(10,10,30,30),6)           # sola en la cara del oeste
+    al_sur=(box(10,120,90,190),4)
+    ds=datos_con_vida([sobre_el_verde,en_la_calle,al_sur])
+    sin_verde=referencias(ds,6,caras,1)       # sin el verde solo se va la de la calle (M6-0001), sin correr la del sur
+    assert [r['id'] for r in sin_verde]==['M6-0000','M6-0002']
+    refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(0,0,40,40)))
+    assert [r['id'] for r in refs]==['M6-0002']
+    assert Polygon(refs[0]['poligono']).bounds==(10,120,90,190)
+
+
+def test_una_casa_nueva_sobre_el_verde_fuera_de_la_red_de_1936_sigue_contando():
+    # fuera de la red de 1936 el verde de ese plano son sobre todo cultivos, y para 1946 la ciudad creció sobre
+    # ellos: ahí el verde no dice plaza
+    caras=[box(0,0,100,100)]
+    casa=(box(200,200,230,230),6)
+    refs=referencias(datos_con_vida([casa]),6,caras,1,verde=lambda p:1.)
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(200,200,230,230)
+
+
+def test_el_verde_de_1936_se_mide_dentro_de_la_huella_y_no_en_su_caja():
+    # CodeRabbit en #549: un rombo con el verde en sus dos puntas tiene media caja verde, pero solo un 30 % de huella
+    import numpy as np
+    from manzanas_modernas import verde_de_1936
+    clases=np.ones((40,40),np.uint8)
+    clases[:,:16]=5
+    clases[:,25:]=6
+    rombo=Polygon([(20,10),(30,20),(20,30),(10,20)])
+    assert abs(verde_de_1936(clases)(rombo)-.305)<.06
+
+
+def test_una_pieza_que_cae_bajo_una_envolvente_suelta_conserva_el_id_de_su_cara():
+    # CodeRabbit en #549: la envolvente de una casa suelta (fuera de la red) puede pisar la de una cara; la pieza que
+    # queda de la cara al quitar una huella sigue siendo de la cara, con su id, aunque su punto caiga en la suelta
+    caras=[box(5,0,100,100)]
+    suelta=(box(-20,5,25,55),4)                    # su punto representativo cae fuera de la cara
+    cuadra=[(box(10,10,30,30),4),(box(10,70,30,90),4)]
+    sobre_el_verde=(box(60,40,70,50),6)
+    ds=datos_con_vida([suelta]+cuadra+[sobre_el_verde])
+    refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(55,35,75,55)))
+    ids={r['id']:Polygon(r['poligono']).bounds for r in refs}
+    assert set(ids)=={'M6-0000','M6-0001'}
+    assert ids['M6-0001']==(10,10,30,90)

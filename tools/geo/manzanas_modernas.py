@@ -12,6 +12,12 @@ from retiro_manzanas import retraer
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
 ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
 DENTRO_DE_LA_ZONA = .5  # parte de la huella que tiene que caer en la zona para no contar
+RETIRO_DE_CARA_M = 3    # la envolvente de una cara queda a esta distancia de los ejes que la rodean
+DENTRO_DE_LA_CARA = .5  # parte de una huella que cruza un eje que tiene que caer dentro de su cara, menos el retiro
+CLASES_1936 = Path('fuentes/derivados/1936/segmentacion/mosaico/clases-costura.png')
+VERDE_1936 = (5, 6)     # tools/geo/segmentar_clases.py: VERDE y CULTIVO (las plazas del plano de 1936 salen en las dos)
+EPOCA_DEL_PLANO_1936 = 5
+SOBRE_EL_VERDE = .5     # parte de una huella posterior a 1936 que tiene que caer en el verde de ese plano para no contar
 
 
 def zonas_sin_manzana(datos):
@@ -24,33 +30,83 @@ def es_tinta_sin_manzana(p, estilo, zonas):
     return estilo == ESTILO_PUBLICO and any(p.intersection(z).area >= DENTRO_DE_LA_ZONA * p.area for z in zonas)
 
 
-def contornos(datos, epoca, caras, metro, sin_manzana=()):
-    """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id)."""
+def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None, filtrar=True, quitadas=None):
+    """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id).
+
+    Con `filtrar`, no cuentan la tinta sin manzana, las huellas en la calle (esta_en_la_calle) ni las que nacen
+    después del plano de 1936 sobre su verde, dentro de su red: `verde(p)` es la parte de p sobre las plazas y
+    jardines de ese plano (la trama de la Plaza San Martín leída como edificado en 1946). Fuera de la red, ese verde
+    son cultivos sobre los que la ciudad creció para 1946. Las que no cuentan se añaden a `quitadas`."""
     indice = STRtree(caras)
-    grupos, sueltas = {}, []
+    grupos, sueltas, interiores = {}, [], {}
+
+    def interior(k):
+        if k not in interiores:
+            interiores[k] = interior_de(caras[k], metro)
+        return interiores[k]
+
     for t, (n, f) in zip(datos['techos'], datos['vida']):
         if n > epoca or f and f <= epoca:
             continue
         inicio, cuantos = t[:2]
         p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(inicio, inicio+cuantos)]).buffer(0)
-        if p.is_empty or es_tinta_sin_manzana(p, t[3], sin_manzana):
+        if p.is_empty:
             continue
         k = cara_de(p, indice, caras)
-        if k is not None:
-            grupos.setdefault(k, []).append(p)
-        else:
+        if filtrar and (es_tinta_sin_manzana(p, t[3], sin_manzana)
+                        or k is not None and (sobre_el_verde(p, n, verde) or esta_en_la_calle(p, caras[k], interior(k)))):
+            if quitadas is not None:
+                quitadas.append(p)
+        elif k is None:
             sueltas.append(p)
+        else:
+            grupos.setdefault(k, []).append(p)
     salida = []
     for k, ps in sorted(grupos.items()):
         # La envolvente llena patios, pero nunca la calle que separa dos caras.
         # No se llena toda la cara: una casa aislada no urbaniza una cuadra vacía.
-        salida.extend(partes(unary_union(ps).convex_hull.intersection(caras[k].buffer(-3/metro, join_style=2))))
+        salida.extend(partes(unary_union(ps).convex_hull.intersection(interior(k))))
     # Fuera de la red, solo se juntan huellas contiguas (juntas menores que 1 m).
     juntas = unary_union([p.buffer(.51/metro, join_style=2) for p in sueltas])
     for p in partes(juntas):
         salida.extend(partes(Polygon(p.exterior).buffer(-.51/metro, join_style=2)))
     salida.sort(key=lambda p: (p.bounds[1], p.bounds[0], p.area))
     return salida
+
+
+def sobre_el_verde(p, nace, verde):
+    return verde is not None and nace > EPOCA_DEL_PLANO_1936 and verde(p) >= SOBRE_EL_VERDE
+
+
+def verde_de_1936(clases):
+    """La parte de una huella (píxeles del mosaico) sobre el verde de `clases`, el ráster del plano: los píxeles cuyo
+    centro cae en la huella (en una huella más chica que un píxel, los de su caja)."""
+    import numpy as np
+    import shapely
+
+    def fraccion(p):
+        x0, y0, x1, y1 = (max(int(v), 0) for v in p.bounds)
+        caja = clases[y0:y1 + 1, x0:x1 + 1]
+        if not caja.size:
+            return 0.
+        ys, xs = np.mgrid[y0:y0 + caja.shape[0], x0:x0 + caja.shape[1]]
+        dentro = shapely.contains_xy(p, xs + .5, ys + .5)
+        verde = np.isin(caja, VERDE_1936)
+        return float(verde[dentro].mean() if dentro.any() else verde.mean())
+
+    return fraccion
+
+
+def interior_de(cara, metro):
+    """La cara sin el retiro de calzada: hasta donde llega la envolvente de sus huellas."""
+    return cara.buffer(-RETIRO_DE_CARA_M / metro, join_style=2)
+
+
+def esta_en_la_calle(p, cara, interior):
+    """La huella cruza un eje de su cara y tiene menos de la mitad dentro de su interior (`interior_de`): está en la
+    calle (una casa de una época anterior sobre la calle de 1936, Candilito en 1911, #269) y no estira la envolvente
+    de la cuadra."""
+    return not cara.contains(p) and p.intersection(interior).area < DENTRO_DE_LA_CARA * p.area
 
 
 def cara_de(p, indice, caras):
@@ -64,20 +120,8 @@ def caras_de(huellas, caras):
     return {k for k in (cara_de(p, indice, caras) for p in huellas) if k is not None}
 
 
-def huellas_sin_manzana(datos, epoca, zonas):
-    """Las huellas vivas en la época que no cuentan como referencia (es_tinta_sin_manzana)."""
-    salida = []
-    for t, (n, f) in zip(datos['techos'], datos['vida']):
-        if n > epoca or f and f <= epoca:
-            continue
-        p = Polygon([datos['vertices'][2*j:2*j+2] for j in range(t[0], t[0]+t[1])]).buffer(0)
-        if not p.is_empty and es_tinta_sin_manzana(p, t[3], zonas):
-            salida.append(p)
-    return salida
-
-
 def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
-    """(id, envolvente) de las referencias sin la tinta de las zonas, con la numeración de `todos`.
+    """(id, envolvente) de las referencias sin las huellas quitadas, con la numeración de `todos` (sin quitar nada).
 
     Solo cambian las envolventes que toca una huella quitada; las demás salen tal cual de `todos`, con su id y su
     anillo: el id siembra las casas (tools/manzanas-modernas.mjs) y unary_union, con otras entradas, puede mover
@@ -92,9 +136,8 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
         return [(f'M{epoca}-{i:04d}', t) for i, t in enumerate(todos)]
     indice_todos, piezas = STRtree(todos), {}
     for p in limpios:
-        punto = p.representative_point()
-        dentro = [int(j) for j in indice_todos.query(punto) if todos[j].covers(punto)]
-        k = min(dentro, default=None)
+        # la envolvente de la que sale es la que más la cubre (una suelta puede pisar la de una cara)
+        k = max(map(int, indice_todos.query(p)), key=lambda j: (todos[j].intersection(p).area, -j), default=None)
         if k in tocadas:
             piezas.setdefault(k, []).append(p)
     salida = []
@@ -107,12 +150,11 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
     return salida
 
 
-def referencias(datos, epoca, caras, metro, sin_manzana=()):
-    todos = contornos(datos, epoca, caras, metro)
-    quitadas = huellas_sin_manzana(datos, epoca, sin_manzana) if sin_manzana else []
+def referencias(datos, epoca, caras, metro, sin_manzana=(), verde=None):
+    todos, quitadas = contornos(datos, epoca, caras, metro, filtrar=False), []
+    limpios = contornos(datos, epoca, caras, metro, sin_manzana, verde, quitadas=quitadas)
     if quitadas:
-        pares = sin_la_tinta(todos, contornos(datos, epoca, caras, metro, sin_manzana), quitadas, epoca, caras,
-                             caras_de(quitadas, caras))
+        pares = sin_la_tinta(todos, limpios, quitadas, epoca, caras, caras_de(quitadas, caras))
     else:
         pares = [(f'M{epoca}-{i:04d}', p) for i, p in enumerate(todos)]
     return [{'id': ident, 'poligono': anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'estado': 'extraida',
@@ -140,8 +182,8 @@ def quitar_franjas_sin_espacio(seleccion, metro):
     return seleccion
 
 
-def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=()):
-    refs = referencias(datos, epoca, caras, metro, sin_manzana)
+def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde=None):
+    refs = referencias(datos, epoca, caras, metro, sin_manzana, verde)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     seleccion['manzanas'] = retraer(seleccion['manzanas'], 1, metro)
     # En todas las épocas modernas: una franja que tras el retiro no da 12 m² ni 2 m de ancho no es manzana, y si se
@@ -158,4 +200,12 @@ if __name__ == '__main__':
     caras = Red(json.loads(Path('fuentes/derivados/1936/tramos.json').read_text())['tramos']).caras36
     # las vías de los patios y las letras que la segmentación de 1936 leyó como edificio no arman manzana (#273, #265)
     sin_manzana = zonas_sin_manzana(json.loads(ZONAS_SIN_MANZANA.read_text()))
-    json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro'], sin_manzana), sys.stdout)
+    # las casas posteriores a 1936 sobre las plazas y jardines de ese plano no arman manzana (San Martín, #549)
+    verde = None
+    if d['epoca'] > EPOCA_DEL_PLANO_1936:
+        import cv2
+        clases = cv2.imread(str(CLASES_1936), cv2.IMREAD_UNCHANGED)
+        if clases is None:
+            sys.exit(f'falta {CLASES_1936}: la segmentación del plano de 1936 (tools/geo/README.md)')
+        verde = verde_de_1936(clases)
+    json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro'], sin_manzana, verde), sys.stdout)
