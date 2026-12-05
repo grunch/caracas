@@ -616,6 +616,7 @@ function cambioDeModo(nombre, dentro) {
   if (nombre === 'caminar') pedirPlantasDeHitos()
   const t = TEXTO_MODO[nombre]
   avisoModo.querySelector('.titulo').textContent = t.titulo
+  alturaMostrada = null // el letrero se acaba de reescribir: el bucle vuelve a poner la altura o la velocidad
   avisoModo.querySelector('.raton').textContent = t.raton
   avisoModo.querySelector('.dedos').textContent = t.dedos
   callarAyuda = setTimeout(() => avisoModo.classList.add('callado'), 12000)
@@ -636,7 +637,7 @@ const enCoche = crearModoDiferido(() => import('./manejar-modo.js').then((m) => 
   cambiarEpoca: (d) => lineaDeTiempo?.elegir(lineaDeTiempo.actual + d),
   alCambiar: (dentro, v) => {
     if (!document.body.classList.contains('modo-manejar') || !dentro) cambioDeModo('manejar', dentro)
-    if (dentro) avisoModo.querySelector('.titulo').textContent = v.nombre
+    if (dentro) { avisoModo.querySelector('.titulo').textContent = v.nombre; alturaMostrada = null }
   },
 })))
 /** Cada modo entra con su botón (y otro toque lo saca); al entrar a uno, los demás se cierran. */
@@ -667,7 +668,7 @@ for (const [nombre, modo] of Object.entries(MODOS)) {
     if (!real.entrar()) boton.title = 'Las casas todavía no llegaron: prueba en un momento'
   })
 }
-let alturaMostrada = null
+let alturaMostrada = null // lo último que el bucle puso en el letrero del modo (altura o velocidad); null: ponerlo
 
 // --- las marcas (M): los nombres de los lugares, por época, en una capa de DOM sobre la vista (src/marcas.js) ---
 const sinAnimar = matchMedia('(prefers-reduced-motion: reduce)')
