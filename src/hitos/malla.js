@@ -131,6 +131,15 @@ class HitosEnBaldosas extends Group {
 }
 
 /**
+ * Lo que anota que una baldosa ya se dibujó (sus índices ya están en la GPU). Va aparte de crearMallaHitos a
+ * propósito: una función creada ahí dentro guarda el ámbito entero, con `datos` y todos sus arreglos, y la
+ * geometría nunca se soltaba de JS (eran más de 200 MB en 1946).
+ */
+function alDibujarse(baldosa) {
+  return () => { baldosa.subida = true }
+}
+
+/**
  * El grupo de los hitos. `datos`: los arrays de construirHitos con sus baldosas (repartirHitosEnBaldosas, en
  * `baldosas` e `indicesPorBaldosa`); `U`: los uniforms de la ciudad, compartidos; `alturaEn`: el relieve, si ya
  * llegó. `soltar`: que los arreglos de JS se suelten al subirlos a la GPU, salvo los atributos de `conservar`.
@@ -149,7 +158,7 @@ export function crearMallaHitos({ datos, U, alturaEn = null, soltar = false, con
     malla.customDepthMaterial = sombra
     malla.castShadow = true
     const baldosa = { id, malla, tramos, esfera, anclas, distancias, subida: false }
-    malla.onAfterRender = () => { baldosa.subida = true } // se dibujó: sus índices ya están en la GPU
+    malla.onAfterRender = alDibujarse(baldosa)
     apoyar(baldosa, alturaEn)
     return baldosa
   })
