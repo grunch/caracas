@@ -25,6 +25,9 @@ const PLANO = ['primero', 'chico', 'medio-4k', 'medio'].map((n) => `public/plano
 export const leerJson = async (ruta) => JSON.parse(await readFile(path.join(RAIZ, ruta), 'utf8'))
 export const leerJsonSiHay = (ruta) => leerJson(ruta).catch(() => null)
 const GEO = (...nombres) => nombres.map((n) => `tools/geo/${n}.py`)
+const CODIGO_ARBOLES_VIAS = ['tools/arboles-vias.mjs','tools/arboles-vias-lib.mjs','tools/arboles-lib.mjs','src/arboles.js','src/vida.js','src/epocas.js',
+  'src/fichas.js','src/trenes/rutas.js','src/trenes/servicio.js','src/hitos/datos/marco.js','src/hitos/datos/ferrocarriles.js',
+  'src/hitos/datos/ferrocarriles-vias.js','src/hitos/datos/ferrocarriles-vias-1889.js','src/hitos/datos/ferrocarriles-vias-1911.js']
 const CODIGO_HITOS = readdirSync(new URL('../src/hitos/', import.meta.url), {recursive:true})
   .filter(n=>n.endsWith('.js')).sort().map(n=>`src/hitos/${n}`)
 // «Ningún hito sobre una manzana» (specs/13, R13): la medida y la decisión que usan los pasos de retiro
@@ -234,15 +237,16 @@ export const PASOS = [
     codigo: ['tools/empacar-ciudad.mjs','tools/empacar-lib.mjs','tools/pak.mjs','src/ciudad.js'],
     cmd: () => ['node','tools/empacar-ciudad.mjs',`${RETIRO_ULTIMO}/ciudad.json`],
   },
+  // sin los árboles que tapan el tren: por época, ninguna copa sobre la vía de una ruta con tren ni sobre el lecho de una vía (#554)
   {
     id: 'arboles-1946', entradas: ['fuentes/derivados/retiro1946/arboles-1946.bin'], salidas: ['public/datos/arboles-1946.bin'],
-    codigo: [],
-    cmd: () => ['node','--input-type=module','-e',"import {copyFile} from 'node:fs/promises';await copyFile('fuentes/derivados/retiro1946/arboles-1946.bin','public/datos/arboles-1946.bin')"],
+    codigo: CODIGO_ARBOLES_VIAS,
+    cmd: () => ['node','tools/arboles-vias.mjs','fuentes/derivados/retiro1946/arboles-1946.bin','public/datos/arboles-1946.bin'],
   },
   {
     id: 'arboles', entradas: [`${RETIRO_ULTIMO}/arboles.bin`], salidas: ['public/datos/arboles.bin'],
-    codigo: [],
-    cmd: () => ['node','--input-type=module','-e',`import {copyFile} from 'node:fs/promises';await copyFile('${RETIRO_ULTIMO}/arboles.bin','public/datos/arboles.bin')`],
+    codigo: CODIGO_ARBOLES_VIAS,
+    cmd: () => ['node','tools/arboles-vias.mjs',`${RETIRO_ULTIMO}/arboles.bin`,'public/datos/arboles.bin'],
   },
   {
     // con los patios que el vectorizador abrió por regla en las casas de patio: ahí el suelo es de patio
