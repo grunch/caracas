@@ -79,13 +79,20 @@ def sobre_el_verde(p, nace, verde):
 
 
 def verde_de_1936(clases):
-    """La parte de una huella (píxeles del mosaico) cuya caja cae sobre el verde de `clases`, el ráster del plano."""
+    """La parte de una huella (píxeles del mosaico) sobre el verde de `clases`, el ráster del plano: los píxeles cuyo
+    centro cae en la huella (en una huella más chica que un píxel, los de su caja)."""
     import numpy as np
+    import shapely
 
     def fraccion(p):
         x0, y0, x1, y1 = (max(int(v), 0) for v in p.bounds)
         caja = clases[y0:y1 + 1, x0:x1 + 1]
-        return float(np.isin(caja, VERDE_1936).mean()) if caja.size else 0.
+        if not caja.size:
+            return 0.
+        ys, xs = np.mgrid[y0:y0 + caja.shape[0], x0:x0 + caja.shape[1]]
+        dentro = shapely.contains_xy(p, xs + .5, ys + .5)
+        verde = np.isin(caja, VERDE_1936)
+        return float(verde[dentro].mean() if dentro.any() else verde.mean())
 
     return fraccion
 
@@ -129,9 +136,8 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
         return [(f'M{epoca}-{i:04d}', t) for i, t in enumerate(todos)]
     indice_todos, piezas = STRtree(todos), {}
     for p in limpios:
-        punto = p.representative_point()
-        dentro = [int(j) for j in indice_todos.query(punto) if todos[j].covers(punto)]
-        k = min(dentro, default=None)
+        # la envolvente de la que sale es la que más la cubre (una suelta puede pisar la de una cara)
+        k = max(map(int, indice_todos.query(p)), key=lambda j: (todos[j].intersection(p).area, -j), default=None)
         if k in tocadas:
             piezas.setdefault(k, []).append(p)
     salida = []

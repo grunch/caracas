@@ -233,7 +233,7 @@ def test_el_verde_de_1936_es_la_parte_de_la_caja_de_la_huella_en_verde_o_cultivo
     clases[:,5:10]=6
     fraccion=verde_de_1936(clases)
     assert fraccion(box(0,0,9,9))==1
-    assert fraccion(box(5,0,14,9))==.5
+    assert fraccion(box(5,0,15,10))==.5           # 10 columnas por su centro, 5 verdes
     assert fraccion(box(30,30,40,40))==0
 
 
