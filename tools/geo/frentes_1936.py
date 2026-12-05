@@ -13,8 +13,8 @@ casas, si:
 - está sobre lo que el plano de 1936 dibuja edificado (casa, patio o edificio: `edificado_de`), fuera de la franja
   que se reconstruyó al coser sus dos hojas, donde el plano no dice nada;
 - toca lo ya ocupado (la heredada) y llega a la calle: queda a menos de `HASTA_EL_EJE_M` + `TOLERANCIA_M` de un eje
-  de 1936, sin entrar en su núcleo de calzada (`NUCLEO_M` a cada lado), que es hasta donde llegan las casas del plano tras la reserva de `vectorizar.py` y la envolvente de una
-  cara (nunca pasa del núcleo de calzada). Se mide contra los ejes y no contra las caras porque buena parte de la
+  de 1936, que es hasta donde llegan las casas del plano tras la reserva de `vectorizar.py` y la envolvente de una
+  cara. Nunca entra en el núcleo de calzada (`NUCLEO_M` a cada lado del eje). Se mide contra los ejes y no contra las caras porque buena parte de la
   red de 1936 no cierra caras (la Urdaneta frente a Santa Bárbara): ahí la envolvente es la de las casas contiguas;
 - tiene al menos `FONDO_MINIMO_M` de fondo medio: menos es el calce del plano viejo, no una fila de casas.
 
