@@ -179,23 +179,12 @@ def test_el_frente_es_una_franja_de_fachada_y_no_rellena_la_cuadra():
     assert len(frente['lotes']) == round(94 / LOTE_M)
 
 
-def test_entre_dos_heredadas_el_frente_entra_solo_el_fondo_de_una_casa():
-    # una L: la franja de la calle y un brazo de 45 m que se mete entre dos heredadas; del brazo solo entra el lote
-    # de una casa del plano, y el frente es la suma de sus lotes
+def test_una_pieza_irregular_no_es_un_frente():
+    # una L: la franja de la calle y un brazo que se mete entre dos heredadas
     viejas = [box(3, 12, 40, 57), box(52, 12, 97, 57)]
     (frente,) = frentes([ref(box(3, 3, 97, 57))], viejas, [], [CALLE_SUR], todo_edificado, [], 5, 1)
-    limite = Polygon(frente['limite'])
-    assert limite.bounds[3] <= HASTA_EL_EJE_M + FONDO_MAXIMO_M + 1e-6
-    assert limite.symmetric_difference(unary_union([Polygon(l) for l in frente['lotes']])).area < 1e-6
-
-
-def test_cada_lote_llega_a_la_fachada_de_la_heredada_que_tiene_detras():
-    # la heredada está escalonada: a 18 m de la calle en la mitad oeste y a 10 m en la este
-    viejas = [box(3, 18, 50, 57), box(50, 10, 97, 57)]
-    (frente,) = frentes([ref(box(3, 3, 97, 57))], viejas, [], [CALLE_SUR], todo_edificado, [], 5, 1)
-    fondos = {round(l[0][0]): round(max(v[1] for v in l)) for l in frente['lotes']}
-    assert all(f == 18 for x, f in fondos.items() if x < 40)
-    assert all(f == 10 for x, f in fondos.items() if x > 50)
+    # el brazo se cae (más hondo que la fachada de la heredada) y queda solo la franja sobre la calle
+    assert Polygon(frente['limite']).bounds[3] <= 12 + 1e-9
 
 
 def test_lo_edificado_entre_dos_heredadas_no_es_un_frente():

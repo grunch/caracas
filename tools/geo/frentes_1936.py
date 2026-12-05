@@ -19,7 +19,7 @@ casas, si:
 - tiene al menos `FONDO_MINIMO_M` de fondo medio: menos es el calce del plano viejo, no una fila de casas.
 
 Y es una franja de fachada sobre la calle, no un relleno (revisión del dueño en #559): llega desde el eje hasta la
-fachada de la heredada (el cuartil bajo de la distancia de su borde al eje) y nunca más hondo que `FONDO_MAXIMO_M`
+fachada de la heredada (la mediana de la distancia de su borde al eje) y nunca más hondo que `FONDO_MAXIMO_M`
 desde la reserva; es más larga que honda, regular (sus lotes sobre la calle la cubren en `FORMA_MINIMA`) y de `AREA_MAXIMA_M2` como mucho. Lo
 edificado entre dos heredadas, o detrás de la franja, queda fuera. Se reparte en lotes de `LOTE_M` de frente, una
 casa por lote (`casasDeFila`), y la fila de casas de la heredada que mira al frente se retira (`casas_tras_frentes`):
@@ -143,7 +143,7 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
 
 
 def fachada(pieza, heredado, calle, metro):
-    """La distancia (m) del eje a la fachada de la heredada que queda detrás de la pieza: el cuartil bajo de la de los
+    """La distancia (m) del eje a la fachada de la heredada que queda detrás de la pieza: la mediana de la de los
     puntos de su borde (cada metro) desde los que se sale a la calle cruzando la pieza. None si no hay ninguno."""
     cerca = heredado.boundary.intersection(pieza.buffer(TOLERANCIA_M / metro))
     lineas = [g for g in getattr(cerca, 'geoms', [cerca]) if g.length > 0]
@@ -158,7 +158,7 @@ def fachada(pieza, heredado, calle, metro):
             sonda = Point(v.x + (c.x - v.x) / d * TOLERANCIA_M / metro, v.y + (c.y - v.y) / d * TOLERANCIA_M / metro)
             if pieza.contains(sonda):
                 distancias.append(d)
-    return float(np.percentile(distancias, 25)) * metro if distancias else None
+    return float(np.percentile(distancias, 50)) * metro if distancias else None
 
 
 def es_franja(q, lotes, metro):

@@ -192,7 +192,7 @@ def quitar_franjas_sin_espacio(seleccion, metro):
     return seleccion
 
 
-def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado, datos=None):
+def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado):
     """En 1936, lo que el plano dibuja edificado entre una heredada y su fachada es una manzana del plano
     (tools/geo/frentes_1936.py, #269). Se suman a la selección antes del retiro, como las demás."""
     if edificado is None or epoca != EPOCA_DEL_PLANO_1936:
@@ -202,15 +202,21 @@ def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edifi
     ocupados = [Polygon(m.get('limite', m['poligono']), m.get('huecos', [])).buffer(0) for m in heredadas]
     nuevas = [Polygon(m['limite'], m.get('huecos', [])).buffer(0) for m in seleccion['manzanas']]
     piezas = frentes(de_heredadas, ocupados, nuevas, ejes, edificado, hitos, epoca, metro)
-    # la fila de casas de la heredada que queda detrás de cada frente se retira (decisión del dueño en #559)
-    if datos is not None:
-        detras = casas_por_frente(datos, [Polygon(m['limite'], m['huecos']) for m in piezas], epoca, metro, ejes)
-        piezas = [{**m, 'casasDetras': detras.get(k, [])} for k, m in enumerate(piezas)]
     por_ref = {}
     for m in piezas:
         por_ref.setdefault(m['referencia'], []).append(m['id'])
     cobertura = [{**c, 'frentes': por_ref[c['id']]} if c['id'] in por_ref else c for c in seleccion['cobertura']]
     return {**seleccion, 'manzanas': seleccion['manzanas'] + piezas, 'cobertura': cobertura}
+
+
+def casas_detras(manzanas, datos, epoca, metro, ejes):
+    """Las manzanas, con `casasDetras` en cada frente: las casas heredadas que miran a él (`casas_por_frente`)."""
+    indices = [k for k, m in enumerate(manzanas) if 'lotes' in m]
+    if not indices:
+        return manzanas
+    detras = casas_por_frente(datos, [Polygon(manzanas[k]['limite']) for k in indices], epoca, metro, ejes)
+    por_k = {k: detras.get(j, []) for j, k in enumerate(indices)}
+    return [{**m, 'casasDetras': por_k[k]} if k in por_k else m for k, m in enumerate(manzanas)]
 
 
 def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde=None, edificado=None, ejes=None):
@@ -219,11 +225,14 @@ def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde
     refs = referencias(datos, epoca, caras, metro, sin_manzana, verde)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     ejes = [c.exterior for c in caras] if ejes is None else ejes
-    seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado, datos)
+    seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado)
     seleccion['manzanas'] = retraer(seleccion['manzanas'], 1, metro)
-    # los lotes de un frente, sobre lo que queda tras el retiro
+    # los lotes de un frente, sobre lo que queda tras el retiro: sin lotes no hay frente
     seleccion['manzanas'] = [{**m, 'lotes': lotes_de(Polygon(m['limite']), ejes, metro)} if 'lotes' in m else m
                              for m in seleccion['manzanas']]
+    seleccion['manzanas'] = [m for m in seleccion['manzanas'] if m.get('lotes', True)]
+    # y la fila de casas de la heredada que queda detrás de cada frente se retira (decisión del dueño en #559)
+    seleccion['manzanas'] = casas_detras(seleccion['manzanas'], datos, epoca, metro, ejes)
     # En todas las épocas modernas: una franja que tras el retiro no da 12 m² ni 2 m de ancho no es manzana, y si se
     # quedara le tocaría una casa que no cabe (M4-0374-A0, retiro-1911).
     quitar_franjas_sin_espacio(seleccion, metro)
