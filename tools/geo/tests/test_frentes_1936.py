@@ -249,3 +249,17 @@ def test_un_lote_sin_fondo_para_una_casa_no_cuenta():
     for l in lotes:
         assert abs(l[3][1] - l[0][1]) >= FONDO_MINIMO_M
     assert max(v[0] for l in lotes for v in l) <= 39 + 1e-9
+
+
+def test_la_fila_vieja_retirada_del_frente_tambien_sale_pero_no_la_de_mas_adentro():
+    # la heredada tiene sus casas a 8 m de su borde (un antejardín): esa fila mira al frente igual; otra casa con la
+    # fachada a 15 m (detrás de un patio) no es la fila de la calle
+    from frentes_1936 import FILA_M
+    retirada = box(10, 22, 25, 34)
+    adentro = box(30, 29, 45, 40)
+    datos = {'vertices': [v for p in (retirada, adentro) for xy in list(p.exterior.coords)[:-1] for v in xy],
+             'techos': [[0, 4, 1, 0, 0], [4, 4, 1, 0, 0]], 'vida': [[1, 5], [1, 5]], 'paletas': [3, 3],
+             'marcos': [[0, 10, 22, 1, 0, 15, 12, 1, 4], [1, 30, 29, 1, 0, 15, 11, 1, 4]]}
+    frente = box(3, 3, 97, 14)
+    assert 8 < FILA_M < 15
+    assert casas_tras_frentes(datos, [frente], 5, 1) == [0]
