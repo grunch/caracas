@@ -219,7 +219,7 @@ como en el paso 1; casas en pie de `ciudad.pak` con los hitos puestos; R13, la t
 **Los ids no se corren.** La numeración de las envolventes (de ella sale el id, que siembra las casas en
 `tools/manzanas-modernas.mjs`) sale de las envolventes sin quitar ninguna huella; las huellas que no cuentan (la tinta
 sin manzana, las de la calle, las del verde de abajo) pasan por `sin_la_tinta`, que solo rehace las envolventes que
-tocan y les deja su id. Antes, una cara que quedaba vacía corría el id de todas las que seguían (Codex en #549).
+tocan y les deja su id. Antes, una cara que quedaba vacía corría el id de todas las que seguían (Codex en #549). Cada pieza vuelve a la envolvente que más la cubre (una suelta puede pisar la de una cara), y el verde se mide con los píxeles que tienen el centro dentro de la huella, no en su caja (CodeRabbit en #549); la medición no cambia.
 
 **Candilito.** La manzana (`M4-0250-A0`, mismo id) baja de 2.916 a 2.681 m², deja la plaza (388 → 0 m²) y queda
 a 4,4 m del eje de la calle del oeste, en la fachada. Ya no cruza el recinto de la plaza: R13 no la retira y en 1911,
