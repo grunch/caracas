@@ -1,0 +1,17 @@
+{
+  "errores": [],
+  "url": "http://localhost:5297/",
+  "epocas": [
+    1772,
+    1843,
+    1889,
+    1911,
+    1936,
+    1946
+  ],
+  "laterales": [
+    "oeste",
+    "este"
+  ],
+  "tinta": 1946
+}

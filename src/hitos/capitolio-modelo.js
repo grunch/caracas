@@ -79,7 +79,7 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
         seto: 0x3e6231,
         tronco: 0x8d877a,
         capitelPalma: 0x4d7438,
-        hojaPalma: 0x3d6830,
+        hojaPalma: 0x315b27,
         agua: 0x4b8d9a,
         techoRojo: esBlancoModerno ? 0xb54e3c : 0xa55742,
         techoPlano: 0xbeb8ab,
@@ -155,7 +155,7 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
 
   function extruir(shape, prof, mat, x, y, z, g = edificio) {
     return malla(
-      new THREE.ExtrudeGeometry(shape, { depth: prof, bevelEnabled: false, curveSegments: ciudad ? 6 : 12 }),
+      new THREE.ExtrudeGeometry(shape, { depth: prof, bevelEnabled: false, curveSegments: ciudad ? (etapa.convento ? 6 : 4) : 12 }),
       mat,
       x,
       y,
@@ -722,29 +722,44 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
   }
 
   function chaguaramo(x, z, altura, g = edificio) {
-    // Palmera real venezolana: tronco esbelto claro + capitel verde + penacho radial
-    const hTronco = altura * 0.76;
-    const hCap = altura * 0.14;
-    malla(new THREE.CylinderGeometry(0.2, 0.36, hTronco, ciudad ? 5 : 7), 'tronco', x, hTronco / 2, z, g);
-    malla(new THREE.CylinderGeometry(0.24, 0.22, hCap, ciudad ? 5 : 7), 'capitelPalma', x, hTronco + hCap / 2, z, g);
-    const yCopa = hTronco + hCap;
-    const nHojas = ciudad ? 6 : 11;
+    const palma = grupo(x, z, 0, 'Chaguaramo', g);
+    const hTronco = altura * 0.83;
+    malla(new THREE.CylinderGeometry(0.19, 0.31, hTronco, ciudad ? 5 : 8), 'tronco', 0, hTronco / 2, 0, palma);
+    malla(new THREE.CylinderGeometry(0.23, 0.2, 1.25, ciudad ? 5 : 8), 'capitelPalma', 0, hTronco + 0.6, 0, palma);
+    const nHojas = ciudad ? 7 : 14;
     for (let i = 0; i < nHojas; i++) {
-      const ang = (i / nHojas) * Math.PI * 2 + (x * 0.13);
-      const incl = i % 2 === 0 ? 0.45 : 0.82;
-      const len = altura * (i % 2 === 0 ? 0.24 : 0.2);
-      const hoja = caja(
-        x + Math.cos(ang) * len * 0.48,
-        yCopa + (0.65 - incl) * 1.3,
-        z + Math.sin(ang) * len * 0.48,
-        len,
-        0.16,
-        0.65,
-        'hojaPalma',
-        g
-      );
-      hoja.rotation.y = -ang;
-      hoja.rotation.z = -incl + 0.35;
+      const ang = i / nHojas * Math.PI * 2 + x * 0.19 + z * 0.13;
+      const largo = Math.min(5.1, altura * 0.26) * (0.83 + (i % 3) * 0.085);
+      const puntos = [], indices = [], pasos = ciudad ? 3 : 7;
+      for (let j = 0; j <= pasos; j++) {
+        const t = j / pasos, r = t * largo;
+        const y = hTronco + 1.2 + Math.sin(t * Math.PI) * 1.3 - t * t * 2.3;
+        const ancho = Math.sin(Math.PI * t) * (ciudad ? 0.38 : 0.035);
+        for (const lado of [-1, 1]) puntos.push(Math.cos(ang) * r - Math.sin(ang) * ancho * lado, y, Math.sin(ang) * r + Math.cos(ang) * ancho * lado);
+        if (j < pasos) { const k = j * 2; indices.push(k, k+1, k+2, k+1, k+3, k+2); }
+
+      }
+      if (!ciudad) {
+        for (let j = 1; j < 11; j++) {
+          const t = j / 11, r = t * largo;
+          const y = hTronco + 1.2 + Math.sin(t * Math.PI) * 1.3 - t*t*2.3;
+          const ancho = Math.sin(t * Math.PI) * .75;
+          for (const lado of [-1, 1]) {
+            const k = puntos.length / 3;
+            puntos.push(Math.cos(ang)*(r-.12), y, Math.sin(ang)*(r-.12),
+              Math.cos(ang)*(r+.2), y-.04, Math.sin(ang)*(r+.2),
+              Math.cos(ang)*(r-.35)-Math.sin(ang)*ancho*lado, y-.28, Math.sin(ang)*(r-.35)+Math.cos(ang)*ancho*lado);
+            indices.push(k,k+1,k+2);
+          }
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(puntos, 3));
+      geo.setIndex(indices); geo.computeVertexNormals();
+      mats.hojaPalma.side = THREE.DoubleSide;
+      const fronda = malla(geo, 'hojaPalma', 0, 0, 0, palma);
+      // Las láminas finas proyectan sombra, pero no reciben su propia sombra (evita punteado).
+      fronda.receiveShadow = false;
     }
   }
 
@@ -1148,195 +1163,212 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
   // ============================================================================
   // 2. ALA SUR — PALACIO LEGISLATIVO (1873, z = +35..+52, x = -45..+45)
   // ============================================================================
-  const alaSur = grupo(0, 43.5, 0, 'Ala Sur · Palacio Legislativo');
+  const alaSur = grupo(0, 46.5, 0, 'Ala Sur · Palacio Legislativo');
   const hSur = 10.6;
-  // Cuerpo principal rectangular (90 × 15.6 m)
-  caja(0, hSur / 2, 0, 90.0, hSur, 15.6, 'muro', alaSur);
-  caja(0, 0.55, 0, 90.4, 1.1, 16.0, 'zocalo', alaSur);
-  caja(0, hSur - 0.5, 0, 90.8, 1.1, 16.4, 'cal', alaSur);
-  balaustrada(0, hSur + 0.05, 7.9, 89.0, 0, alaSur);
-  balaustrada(0, hSur + 0.05, -7.9, 89.0, 0, alaSur);
+  // Cuerpo principal rectangular (90 × 9.6 m)
+  caja(0, hSur / 2, 0, 90.0, hSur, 9.6, 'muro', alaSur);
+  caja(0, 0.55, 0, 90.4, 1.1, 10.0, 'zocalo', alaSur);
+  caja(0, hSur - 0.5, 0, 90.8, 1.1, 10.4, 'cal', alaSur);
+  balaustrada(0, hSur + 0.05, 4.9, 89.0, 0, alaSur);
+  balaustrada(0, hSur + 0.05, -4.9, 89.0, 0, alaSur);
 
   // Pórtico central monumental mirando al SUR (+Z, Avenida Universidad / Palacio de las Academias)
-  caja(0, hSur - 0.5, 9.6, 30.0, 1.4, 4.4, 'cal', alaSur);
-  caja(0, 0.55, 9.6, 30.4, 1.1, 4.8, 'piedra', alaSur);
+  caja(0, hSur - 0.5, 6.6, 30.0, 1.4, 4.4, 'cal', alaSur);
+  caja(0, 0.55, 6.6, 30.4, 1.1, 4.8, 'piedra', alaSur);
   for (let i = 0; i < 8; i++) {
     const xc = -13.3 + (i / 7) * 26.6;
-    columnaCorintia(xc, 1.1, 11.2, hSur - 2.25, 0.42, alaSur);
+    columnaCorintia(xc, 1.1, 8.2, hSur - 2.25, 0.42, alaSur);
   }
   // Escalinata de acceso sur
   for (let e = 0; e < 5; e++) {
-    caja(0, 0.12 + e * 0.2, 12.2 + (4 - e) * 0.45, 29.0 + (4 - e) * 0.6, 0.24, 0.52, 'piedra', alaSur);
+    caja(0, 0.12 + e * 0.2, 9.2 + (4 - e) * 0.45, 29.0 + (4 - e) * 0.6, 0.24, 0.52, 'piedra', alaSur);
   }
   // Frontón / remate central del Palacio Legislativo
-  frontonTriangular(0, hSur + 0.25, 11.3, 18.0, 2.8, 0.9, 0, alaSur);
+  frontonTriangular(0, hSur + 0.25, 8.3, 18.0, 2.8, 0.9, 0, alaSur);
   // Tres portales monumentales bajo el pórtico sur
   for (const xp of [-7.0, 0, 7.0]) {
-    vanoArqueado(xp, 1.2, 7.86, 2.5, 5.4, 0, true, alaSur);
+    vanoArqueado(xp, 1.2, 4.86, 2.5, 5.4, 0, true, alaSur);
   }
   // Ventanas arqueadas en las alas laterales sur y en el frente al patio (-Z)
   for (const sgn of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       const xv = sgn * (18.5 + i * 5.1);
-      vanoArqueado(xv, 1.4, 7.86, 2.0, 5.0, 0, false, alaSur);
-      caja(xv - sgn * 2.55, 5.1, 7.9, 0.65, 8.2, 0.28, 'cal', alaSur);
+      vanoArqueado(xv, 1.4, 4.86, 2.0, 5.0, 0, false, alaSur);
+      caja(xv - sgn * 2.55, 5.1, 4.9, 0.65, 8.2, 0.28, 'cal', alaSur);
     }
     // Pabellones de esquina SE y SW ligeramente sobresalientes
-    caja(sgn * 40.5, hSur / 2 + 0.4, 0, 9.6, hSur + 0.8, 16.6, 'muro', alaSur);
-    caja(sgn * 40.5, hSur + 0.85, 0, 10.2, 0.4, 17.2, 'cal', alaSur);
-    frontonTriangular(sgn * 45.2, hSur + 0.8, 0, 16.2, 2.4, 0.75, sgn * Math.PI / 2, alaSur);
+    caja(sgn * 40.5, hSur / 2 + 0.4, 0, 9.6, hSur + 0.8, 10.6, 'muro', alaSur);
+    caja(sgn * 40.5, hSur + 0.85, 0, 10.2, 0.4, 11.2, 'cal', alaSur);
+    frontonTriangular(sgn * 45.2, hSur + 0.8, 0, 10.2, 2.4, 0.75, sgn * Math.PI / 2, alaSur);
   }
   // Galería neoclásica hacia el patio central (-Z local)
-  caja(0, 0.4, -9.2, 62.0, 0.8, 3.2, 'piedra', alaSur);
-  caja(0, hSur - 0.5, -9.2, 62.0, 1.1, 3.4, 'cal', alaSur);
+  caja(0, 0.4, -6.2, 62.0, 0.8, 3.2, 'piedra', alaSur);
+  caja(0, hSur - 0.5, -6.2, 62.0, 1.1, 3.4, 'cal', alaSur);
   const nColPatioS = ciudad ? 9 : 15;
   for (let i = 0; i < nColPatioS; i++) {
     const xc = -29.0 + (i / (nColPatioS - 1)) * 58.0;
-    columnaCorintia(xc, 0.8, -10.3, hSur - 1.8, 0.34, alaSur);
+    columnaCorintia(xc, 0.8, -7.3, hSur - 1.8, 0.34, alaSur);
   }
   for (let i = 0; i < 9; i++) {
     const xv = -24.0 + i * 6.0;
-    vanoArqueado(xv, 1.1, -7.86, 2.1, 5.1, Math.PI, i === 4, alaSur);
+    vanoArqueado(xv, 1.1, -4.86, 2.1, 5.1, Math.PI, i === 4, alaSur);
   }
 
   // Cubierta inclinada roja del Ala Sur (en cubiertas)
-  const techoSurG = grupo(0, 43.5, 0, 'Cubierta Ala Sur', cubiertas);
+  const techoSurG = grupo(0, 46.5, 0, 'Cubierta Ala Sur', cubiertas);
   const sTS = new THREE.Shape();
-  sTS.moveTo(-7.2, 0);
-  sTS.lineTo(0, 2.3);
-  sTS.lineTo(7.2, 0);
+  sTS.moveTo(-4.3, 0);
+  sTS.lineTo(0, 1.0);
+  sTS.lineTo(4.3, 0);
   sTS.closePath();
   const mTS = extruir(sTS, 86.0, 'techoRojo', -43.0, hSur + 0.1, 0, techoSurG);
   mTS.rotation.y = Math.PI / 2;
 
   // ============================================================================
-  // 3. ALA ESTE — DOS CUERPOS DE DOS PISOS + ARCO CEREMONIAL + JARDÍN DE CALLE
+  // 3. ALAS LATERALES — UN MISMO GENERADOR PARA AMBOS COSTADOS
   //    (cotejo directo con 14407977-4632652c.jpg y congreso2.jpeg)
   // ============================================================================
   const hLat = 10.1;
-  for (const [nombre, zCentro, largo] of [
-    ['Ala Este · Bloque Norte', -20.5, 28.0],
-    ['Ala Este · Bloque Sur', 20.5, 29.0],
-  ]) {
-    const bE = grupo(33.2, zCentro, 0, nombre);
-    // Cuerpo de dos niveles (11.6 m de fondo × largo)
-    caja(0, hLat / 2, 0, 11.6, hLat, largo, 'muro', bE);
-    caja(0, 0.45, 0, 12.0, 0.9, largo + 0.4, 'zocalo', bE);
-    // Imposta entre primer y segundo nivel + cornisa + pretil
-    caja(0, 5.2, 0, 12.0, 0.28, largo + 0.4, 'cal', bE);
-    caja(0, hLat - 0.35, 0, 12.3, 0.75, largo + 0.6, 'cal', bE);
-    caja(0, hLat + 0.55, 0, 11.9, 1.05, largo + 0.2, 'cal', bE);
-    // Dos niveles de ventanas y pilastras hacia calle Este (+X) y hacia patio (-X)
-    const nVen = Math.max(4, Math.round(largo / 4.8));
-    for (let i = 0; i < nVen; i++) {
-      const zv = -largo / 2 + 2.6 + (i / (nVen - 1)) * (largo - 5.2);
-      vanoArqueado(5.86, 1.15, zv, 1.65, 3.25, Math.PI / 2, false, bE);
-      vanoArqueado(5.86, 5.85, zv, 1.55, 2.95, Math.PI / 2, false, bE);
-      vanoArqueado(-5.86, 1.15, zv, 1.65, 3.25, -Math.PI / 2, false, bE);
-      vanoArqueado(-5.86, 5.85, zv, 1.55, 2.95, -Math.PI / 2, false, bE);
-      caja(5.9, hLat / 2, zv + 2.3, 0.26, hLat - 0.8, 0.55, 'cal', bE);
-    }
-    // Corredor porticado hacia el patio central (-X)
-    caja(-7.3, 0.3, 0, 3.0, 0.6, largo, 'piedra', bE);
-    caja(-7.3, 5.15, 0, 3.0, 0.35, largo, 'cal', bE);
-    caja(-7.3, hLat - 0.35, 0, 3.2, 0.65, largo, 'cal', bE);
-    for (let i = 0; i <= nVen; i++) {
-      const zp = -largo / 2 + 0.8 + (i / nVen) * (largo - 1.6);
-      caja(-8.5, 2.7, zp, 0.48, 4.5, 0.48, 'cal', bE);
-      caja(-8.5, 7.45, zp, 0.42, 4.3, 0.42, 'cal', bE);
-    }
-    // Cubierta roja a dos aguas (claramente visible en 14407977-4632652c.jpg y congreso2.jpeg!)
-    const sTE = new THREE.Shape();
-    sTE.moveTo(-5.4, 0);
-    sTE.lineTo(0, 2.35);
-    sTE.lineTo(5.4, 0);
-    sTE.closePath();
-    extruir(sTE, largo - 0.8, 'techoRojo', 33.2, hLat + 0.15, zCentro - (largo - 0.8) / 2, cubiertas);
-  }
-
-  // Arco Ceremonial de Entrada Oriental (entre los dos bloques del Ala Este, z = -6.5..+6.0)
-  const arcoEste = grupo(33.5, -0.25, 0, 'Arco Ceremonial Oriental');
-  // Dos pilares monumentales + arco de paso central + parapeto curvo ascendente (foto aérea!)
-  for (const sgn of [-1, 1]) {
-    caja(0, 4.6, sgn * 5.4, 4.6, 9.2, 2.4, 'cal', arcoEste);
-    caja(0, 9.4, sgn * 5.4, 5.0, 0.55, 2.8, 'cal', arcoEste);
-  }
-  const sArcoE = new THREE.Shape();
-  sArcoE.moveTo(-5.8, 0);
-  sArcoE.lineTo(-5.8, 10.6);
-  sArcoE.quadraticCurveTo(0, 12.6, 5.8, 10.6);
-  sArcoE.lineTo(5.8, 0);
-  sArcoE.lineTo(4.1, 0);
-  sArcoE.lineTo(4.1, 5.2);
-  sArcoE.absarc(0, 5.2, 4.1, 0, Math.PI, false);
-  sArcoE.lineTo(-4.1, 0);
-  sArcoE.closePath();
-  const mArcoE = extruir(sArcoE, 2.6, 'cal', -1.3, 0, 0, arcoEste);
-  mArcoE.rotation.y = Math.PI / 2;
-  // Pavimento de acceso atravesando el arco
-  caja(3.0, 0.08, 0, 18.0, 0.16, 8.6, 'sendero', arcoEste);
-
-  // Jardín frontal del costado Este + pequeña fuente octogonal + verja de hierro (foto aérea!)
-  for (const [jz, jLargo] of [[-20.5, 24.5], [20.5, 25.0]]) {
-    caja(42.2, 0.1, jz, 5.8, 0.16, jLargo, 'cesped');
-    caja(42.2, 0.24, jz, 4.0, 0.18, jLargo - 4.0, 'seto');
-    verjaHierro(45.5, jz, jLargo + 1.5, Math.PI / 2);
-  }
-  // Pequeña fuente en el jardín este-norte (visible en 14407977-4632652c.jpg)
-  malla(new THREE.CylinderGeometry(1.75, 1.9, 0.55, 8), 'piedra', 42.2, 0.35, -20.5);
-  malla(new THREE.CylinderGeometry(1.4, 1.4, 0.12, 8), 'agua', 42.2, 0.6, -20.5);
-  malla(new THREE.CylinderGeometry(0.32, 0.45, 1.0, 8), 'cal', 42.2, 0.9, -20.5);
-
-  // ============================================================================
-  // 4. ALA OESTE — CUERPO CONTINUO DE DOS PISOS (x = -45..-31, z = -35..+35)
-  // ============================================================================
-  const alaOeste = grupo(-38.0, 0, 0, 'Ala Oeste');
-  const largoOeste = 70.0;
-  caja(0, hLat / 2, 0, 13.6, hLat, largoOeste, 'muro', alaOeste);
-  caja(0, 0.45, 0, 14.0, 0.9, largoOeste + 0.4, 'zocalo', alaOeste);
-  caja(0, 5.2, 0, 14.0, 0.28, largoOeste + 0.4, 'cal', alaOeste);
-  caja(0, hLat - 0.35, 0, 14.3, 0.75, largoOeste + 0.6, 'cal', alaOeste);
-  caja(0, hLat + 0.55, 0, 13.9, 1.05, largoOeste + 0.2, 'cal', alaOeste);
-
-  const nVenO = 12;
-  for (let i = 0; i < nVenO; i++) {
-    const zv = -30.5 + (i / (nVenO - 1)) * 61.0;
-    const esCentro = Math.abs(zv) < 3.5;
-    vanoArqueado(-6.86, 1.15, zv, esCentro ? 2.4 : 1.7, esCentro ? 4.2 : 3.25, -Math.PI / 2, esCentro, alaOeste);
-    vanoArqueado(-6.86, 5.85, zv, 1.6, 2.95, -Math.PI / 2, false, alaOeste);
-    vanoArqueado(6.86, 1.15, zv, 1.7, 3.25, Math.PI / 2, esCentro, alaOeste);
-    vanoArqueado(6.86, 5.85, zv, 1.6, 2.95, Math.PI / 2, false, alaOeste);
-    caja(-6.9, hLat / 2, zv + 2.75, 0.26, hLat - 0.8, 0.55, 'cal', alaOeste);
-  }
-  // Galería interior de dos niveles hacia el patio central (+X)
-  caja(8.4, 0.3, 0, 3.2, 0.6, largoOeste, 'piedra', alaOeste);
-  caja(8.4, 5.15, 0, 3.2, 0.35, largoOeste, 'cal', alaOeste);
-  caja(8.4, hLat - 0.35, 0, 3.4, 0.65, largoOeste, 'cal', alaOeste);
-  for (let i = 0; i <= nVenO; i++) {
-    const zp = -33.0 + (i / nVenO) * 66.0;
-    caja(9.6, 2.7, zp, 0.48, 4.5, 0.48, 'cal', alaOeste);
-    caja(9.6, 7.45, zp, 0.42, 4.3, 0.42, 'cal', alaOeste);
-  }
-  // Cubierta del Ala Oeste (en cubiertas)
-  caja(-38.0, hLat + 0.45, 0, 12.6, 0.3, largoOeste - 1.0, 'techoPlano', cubiertas);
-
-  // ============================================================================
-  // 5. PATIO CENTRAL AJARDINADO, FUENTE DE 1875 Y CHAGUARAMOS
-  // ============================================================================
-  const patioCentral = grupo(-1.5, 4.0, 0, 'Patio Central');
-  // Solado base del patio (55 × 58 m)
-  caja(0, 0.06, 0, 55.0, 0.12, 58.0, 'patio', patioCentral);
-  // Cuatro grandes canteros ajardinados con brocal
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      caja(sx * 14.2, 0.14, sz * 15.2, 20.0, 0.16, 21.0, 'piedra', patioCentral);
-      caja(sx * 14.2, 0.19, sz * 15.2, 19.0, 0.14, 20.0, 'cesped', patioCentral);
+  for (const lado of [-1, 1]) {
+    for (const [nombre, zCentro, largo] of [
+      ['Bloque Norte', -18.3, 33.4],
+      ['Bloque Sur', 26.8, 30.4],
+    ]) {
+      const bE = grupo(lado * 33.2, zCentro, lado > 0 ? 0 : Math.PI, `Ala ${lado > 0 ? 'Este' : 'Oeste'} · ${nombre}`);
+      // Cuerpo de dos niveles (8.0 m de fondo × largo)
+      caja(0, hLat / 2, 0, 8.0, hLat, largo, 'muro', bE);
+      caja(0, 0.45, 0, 8.4, 0.9, largo + 0.4, 'zocalo', bE);
+      // Imposta entre primer y segundo nivel + cornisa + pretil
+      caja(0, 5.2, 0, 8.4, 0.28, largo + 0.4, 'cal', bE);
+      caja(0, hLat - 0.35, 0, 8.7, 0.75, largo + 0.6, 'cal', bE);
+      // Pretil perimetral hueco: la cubierta debe verse desde arriba.
+      for (const lado of [-1, 1]) {
+        caja(lado * 3.95, hLat + 0.55, 0, .4, 1.05, largo + .2, 'cal', bE);
+        caja(0, hLat + 0.55, lado * largo / 2, 8.3, 1.05, .4, 'cal', bE);
+      }
+      // Dos niveles de ventanas y pilastras hacia calle Este (+X) y hacia patio (-X)
+      const nVen = Math.max(4, Math.round(largo / 4.8));
+      for (let i = 0; i < nVen; i++) {
+        const zv = -largo / 2 + 2.6 + (i / (nVen - 1)) * (largo - 5.2);
+        vanoArqueado(4.06, 1.15, zv, 1.65, 3.25, Math.PI / 2, false, bE);
+        vanoArqueado(4.06, 5.85, zv, 1.55, 2.95, Math.PI / 2, false, bE);
+        vanoArqueado(-4.06, 1.15, zv, 1.65, 3.25, -Math.PI / 2, false, bE);
+        vanoArqueado(-4.06, 5.85, zv, 1.55, 2.95, -Math.PI / 2, false, bE);
+        caja(4.1, hLat / 2, zv + 2.3, 0.26, hLat - 0.8, 0.55, 'cal', bE);
+      }
+      // Corredor porticado hacia el patio central (-X)
+      caja(-5.5, 0.3, 0, 3.0, 0.6, largo, 'piedra', bE);
+      caja(-5.5, 5.15, 0, 3.0, 0.35, largo, 'cal', bE);
+      caja(-5.5, hLat - 0.35, 0, 3.2, 0.65, largo, 'cal', bE);
+      for (let i = 0; i <= nVen; i++) {
+        const zp = -largo / 2 + 0.8 + (i / nVen) * (largo - 1.6);
+        caja(-6.7, 2.7, zp, 0.48, 4.5, 0.48, 'cal', bE);
+        caja(-6.7, 7.45, zp, 0.42, 4.3, 0.42, 'cal', bE);
+      }
+      if (lado > 0) {
+        const perfilTecho = new THREE.Shape();
+        perfilTecho.moveTo(-3.7, 0);
+        perfilTecho.lineTo(0, .75);
+        perfilTecho.lineTo(3.7, 0);
+        perfilTecho.closePath();
+        extruir(perfilTecho, largo-.8, 'techoRojo', 33.2, hLat+.15, zCentro-(largo-.8)/2, cubiertas);
+      } else {
+        caja(-33.2, hLat+.45, zCentro, 7.4, .3, largo-.8, 'techoPlano', cubiertas);
+      }
     }
   }
-  // Plaza circular central y paseos axiales pavimentados
-  malla(new THREE.CylinderGeometry(10.2, 10.4, 0.18, ciudad ? 14 : 28), 'sendero', 0, 0.11, 0, patioCentral);
-  caja(0, 0.12, 0, 6.8, 0.16, 56.0, 'sendero', patioCentral);
-  caja(0, 0.12, -4.2, 54.0, 0.16, 6.4, 'sendero', patioCentral);
+
+  // Portadas gemelas de 1881: vano de medio punto, jambas almohadilladas
+  // y frontón triangular. Foto del arco oeste (JuanJavierTG, 2013) y aérea NE.
+  function arcoCeremonial(x, profundidad, nombre) {
+    const g = grupo(x, 5.0, 0, nombre);
+    const forma = new THREE.Shape();
+    forma.moveTo(-6.6, 0);
+    forma.lineTo(-6.6, 10.4);
+    forma.lineTo(0, 13.0);
+    forma.lineTo(6.6, 10.4);
+    forma.lineTo(6.6, 0);
+    forma.lineTo(4.1, 0);
+    forma.lineTo(4.1, 5.2);
+    forma.absarc(0, 5.2, 4.1, 0, Math.PI, false);
+    forma.lineTo(-4.1, 0);
+    forma.closePath();
+    const cuerpo = extruir(forma, profundidad, 'cal', -profundidad / 2, 0, 0, g);
+    cuerpo.rotation.y = Math.PI / 2;
+    // Relieves en ambas caras; el hueco queda libre también hacia el patio.
+    for (const cara of [-1, 1]) {
+      const frente = grupo(cara * (profundidad / 2 + 0.06), 0, cara * Math.PI / 2, '', g);
+      for (const lado of [-1, 1]) {
+        caja(lado * 5.35, 0.3, 0, 2.5, 0.6, 0.5, 'zocalo', frente);
+        const pasoJunta = ciudad ? 1.16 : 0.58;
+        for (let y = 0.59 + pasoJunta / 2; y < 5.0; y += pasoJunta) {
+          caja(lado * 5.35, y, 0, 2.42, pasoJunta - 0.06, 0.24, 'cal', frente);
+        }
+        caja(lado * 5.35, 5.2, 0, 2.65, 0.32, 0.48, 'cal', frente);
+        caja(lado * 5.35, 10.35, 0, 2.65, 0.3, 0.48, 'cal', frente);
+      }
+      // Arquivolta y cornisa inclinada del frontón, sin cerrar el vano.
+      const moldura = new THREE.Mesh(
+        new THREE.TorusGeometry(4.24, 0.13, ciudad ? 4 : 6, ciudad ? 16 : 32, Math.PI), mats.cal
+      );
+      moldura.position.set(0, 5.2, 0.18);
+      frente.add(moldura);
+      for (const lado of [-1, 1]) {
+        barra([lado * 6.65, 10.48, 0.2], [0, 13.12, 0.2], 0.18, 'cal', frente);
+        barra([lado * 6.15, 10.48, 0.22], [0, 12.9, 0.22], 0.07, 'cal', frente);
+      }
+    }
+    caja(0, 0.08, 0, profundidad + 5.0, 0.16, 8.1, 'sendero', g);
+    return g;
+  }
+  arcoCeremonial(33.2, 8.0, 'Arco Ceremonial Oriental');
+  arcoCeremonial(-33.2, 8.0, 'Arco Ceremonial Occidental');
+
+  // Los dos costados tienen jardín exterior entre la crujía y la verja.
+  for (const lado of [-1, 1]) {
+    for (const [jz, largo] of [[-18.3, 31.0], [26.8, 27.0]]) {
+      caja(lado * 41.4, 0.1, jz, 6.2, 0.16, largo, 'cesped');
+      caja(lado * 41.4, 0.24, jz, 3.5, 0.18, largo - 4, 'seto');
+      verjaHierro(lado * 45.5, jz, largo + 1, Math.PI / 2);
+    }
+  }
+  malla(new THREE.CylinderGeometry(1.75, 1.9, 0.55, 8), 'piedra', 41.4, 0.35, -20.5);
+  malla(new THREE.CylinderGeometry(1.4, 1.4, 0.12, 8), 'agua', 41.4, 0.6, -20.5);
+  malla(new THREE.CylinderGeometry(0.32, 0.45, 1.0, 8), 'cal', 41.4, 0.9, -20.5);
+
+  // ============================================================================
+  // 4. PATIO CENTRAL AJARDINADO, FUENTE DE 1875 Y CHAGUARAMOS
+  // ============================================================================
+  const patioCentral = grupo(0, 5, 0, 'Patio Central');
+  caja(0, 0.06, 0, 52.0, 0.12, 68.0, 'patio', patioCentral);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const largo = sz < 0 ? 27 : 31;
+    const forma = new THREE.Shape();
+    forma.moveTo(3, largo-1);
+    forma.quadraticCurveTo(3, largo, 4, largo);
+    forma.lineTo(23, largo);
+    forma.quadraticCurveTo(24, largo, 24, largo-1);
+    forma.lineTo(24, 4);
+    forma.quadraticCurveTo(24, 3, 23, 3);
+    forma.lineTo(13, 3);
+    forma.bezierCurveTo(9, 3, 10, 10, 3, 12);
+    forma.closePath();
+    const geo = new THREE.ShapeGeometry(forma, ciudad ? 5 : 14);
+    geo.rotateX(-Math.PI / 2);
+    geo.scale(sx, 1, -sz);
+    // Recalcular la orientación cuando la reflexión cambia el sentido de las caras.
+    if (sx * -sz < 0) {
+      const indice = geo.index;
+      for (let i=0; i<indice.count; i+=3) { const v=indice.getX(i+1); indice.setX(i+1,indice.getX(i+2)); indice.setX(i+2,v); }
+    }
+    geo.computeVertexNormals();
+    malla(geo, 'cesped', 0, .2, 0, patioCentral);
+    const puntos = forma.getPoints(ciudad ? 5 : 14);
+    for(let i=0;i<puntos.length-1;i++) barra([sx*puntos[i].x,.2,sz*puntos[i].y],[sx*puntos[i+1].x,.2,sz*puntos[i+1].y],.12,'piedra',patioCentral);
+  }
+  malla(new THREE.CylinderGeometry(6.5,6.5,.12,ciudad ? 16 : 40),'sendero',0,.13,0,patioCentral);
+  caja(0,.13,0,5.8,.14,67,'sendero',patioCentral);
+  caja(0,.13,0,52,.14,5.8,'sendero',patioCentral);
 
   // Fuente ornamental de hierro fundido (1875, The Crumlin Viaduct Works / Manuel María Urbaneja)
   const fuente = grupo(0, 0, 0, 'Fuente Ornamental de 1875', patioCentral);
@@ -1349,25 +1381,15 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
   malla(new THREE.CylinderGeometry(1.25, 0.45, 0.36, 12), 'bronce', 0, 3.78, 0, fuente);
   malla(new THREE.CylinderGeometry(0.16, 0.28, 0.9, 8), 'bronce', 0, 4.35, 0, fuente);
 
-  // Chaguaramos (palmeras reales): altura fiel a cada fecha (jóvenes en 1889 → majestuosos en 1936/1958)
-  const alturaBasePalma = anio === 1889 ? 7.2 : anio === 1911 ? 11.4 : 15.2;
-  const palmasPos = ciudad
-    ? [
-        [-11, -12], [11, -12], [-11, 12], [11, 12],
-        [-18, -3], [18, -3], [-18, 18], [18, 18],
-      ]
-    : [
-        [-9.5, -10.5], [9.5, -10.5], [-9.5, 10.5], [9.5, 10.5],
-        [-16.5, -18.5], [16.5, -18.5], [-16.5, 18.5], [16.5, 18.5],
-        [-18.5, -9.5], [18.5, -9.5], [-18.5, 9.5], [18.5, 9.5],
-        [-9.5, -20.5], [9.5, -20.5], [-9.5, 20.5], [9.5, 20.5],
-      ];
-  // Grupo propio: el adaptador de ../caracas cambia solo las palmas entre 1889, 1911 y 1936.
-  const palmas = grupo(0, 0, 0, 'Chaguaramos del patio', patioCentral);
-  palmasPos.forEach(([px, pz], idx) => {
-    const varH = ((idx % 3) - 1) * 1.1;
-    chaguaramo(px, pz, alturaBasePalma + varH, palmas);
-  });
+  // Chaguaramos (palmeras reales): altura interpretativa por fecha (jóvenes en 1889 → majestuosos en 1936/1958)
+  const alturaBasePalma = anio === 1889 ? 7.2 : anio === 1911 ? 11.4 : anio === 1936 ? 17.2 : 21.5;
+  const palmasPos = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const base = ciudad ? [[17,18],[20,8],[7,23]] : [[6,23],[12,24],[18,24],[21,18],[21,11],[16,7],[12,15],[7,17],[17,19]];
+    for (const [x,z] of base) palmasPos.push([sx*x,sz*z]);
+  }
+  const palmas = grupo(0,0,0,'Chaguaramos del patio',patioCentral);
+  palmasPos.forEach(([px,pz],idx)=>chaguaramo(px,pz,alturaBasePalma+Math.sin(idx*2.7)*1.7,palmas));
 
   // Verjas perimetrales en el borde norte (como en istockphoto-1294499711) y faroles de época
   verjaHierro(-25.5, -53.2, 26.0, 0);
