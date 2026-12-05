@@ -147,3 +147,45 @@ describe('la medición de rendimiento sin GPU (#492)', () => {
     expect(sinPlazo.map((m) => m[0])).toEqual([])
   })
 })
+
+describe('--movil en el guion (#422, D1)', () => {
+  // las líneas del guion, sin comentarios: una guardia que leyera un comentario pasaría con el código roto
+  const codigo = GUION.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
+  const posicion = (patron) => codigo.search(patron)
+
+  it('el contexto sale de opcionesDeContexto y la ventana informada de ventanaDe, sin 1280 × 800 a mano', () => {
+    expect(codigo).toMatch(/newContext\(\s*opcionesDeContexto\(\s*MOVIL\s*\)\s*\)/)
+    expect(codigo).toMatch(/ventana:\s*ventanaDe\(\s*MOVIL\s*\)/)
+    expect(codigo).not.toMatch(/1280/)
+  })
+
+  it('frena la CPU y la red con el perfil antes de abrir la página', () => {
+    // Arrange / Act
+    const cpu = posicion(/Emulation\.setCPUThrottlingRate',\s*\{\s*rate:\s*PERFIL_MOVIL\.cpu/)
+    const red = posicion(/Network\.emulateNetworkConditions',\s*condicionesDeRed\(\s*PERFIL_MOVIL\.red\s*\)/)
+    const primeraVisita = posicion(/pagina\.goto\(/)
+
+    // Assert
+    expect(cpu).toBeGreaterThan(-1)
+    expect(red).toBeGreaterThan(-1)
+    expect(cpu).toBeLessThan(primeraVisita)
+    expect(red).toBeLessThan(primeraVisita)
+  })
+
+  it('el guion distingue los literales que la guardia debe pillar de los que deja pasar', () => {
+    // el filtro de la guardia de arriba, probado con casos literales: un comentario no cuenta, el código sí
+    const limpiar = (texto) => texto.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
+    expect(limpiar('// const v = [1280, 800]\nconst x = 1')).not.toMatch(/1280/)
+    expect(limpiar('  const v = [1280, 800] // ventana')).toMatch(/1280/)
+  })
+
+  it('con --movil no compara con el presupuesto de escritorio, y la medición lo dice', () => {
+    expect(codigo).toMatch(/movil:\s*MOVIL/)
+    expect(codigo).toMatch(/MOVIL\s*\?\s*\[\]\s*:\s*compararConPresupuesto\(/)
+  })
+
+  it('informa la VRAM estimada con estimarVram', () => {
+    expect(codigo).toMatch(/estimarVram\(/)
+    expect(codigo).toMatch(/vram[,\s}]/)
+  })
+})
