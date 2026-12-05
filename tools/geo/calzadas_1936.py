@@ -31,6 +31,8 @@ SEPARACION_MAXIMA_M = 20.0      # más lejos, son dos calles
 PARALELAS_COS = np.cos(np.radians(20))
 PASO_M = 2.0                    # una muestra cada tanto a lo largo de cada calzada
 SOLAPE_MINIMO_M = 12.0          # cuánto tienen que correr juntas para ser un par
+EMPAREJADA_MINIMA = 0.4         # parte de su largo que al menos una de las dos corre junto a otra calzada (si no, es
+                                # una calle que dobla y corre un trecho junto a la avenida: un ramal, no su calzada)
 FUERA_DE_CALLE_MAXIMO = 0.25    # parte de lo que hay entre las dos que puede no ser calle del plano
 CASAS_ENTRE_M = 2.0             # una fila de casas así de ancha entre las dos: son dos calles
 EN_LA_FACHADA_M = 3.0           # cuánto puede caer cada eje de hoy dentro de las casas (tools/geo/caras.py: CERCA_DE_CALLE_M)
@@ -138,14 +140,26 @@ def _emparejadas(tramos, clases, metro):
 
 def pares_de_calzadas(tramos, clases, metro, emparejadas=None):
     """[(i, j)] con i < j: los tramos de 1936 que son las dos calzadas de una misma calle del plano (corren paralelas
-    al menos SOLAPE_MINIMO_M, cada una frente a la otra, a menos de SEPARACION_MAXIMA_M y con calle entre las dos)."""
+    al menos SOLAPE_MINIMO_M, cada una frente a la otra, a menos de SEPARACION_MAXIMA_M y con calle entre las dos, y
+    al menos una de las dos corre emparejada en EMPAREJADA_MINIMA de su largo)."""
     emparejadas = _emparejadas(tramos, clases, metro) if emparejadas is None else emparejadas
     minimo = SOLAPE_MINIMO_M / PASO_M
     cuenta = {}
     for k, muestras in emparejadas.items():
         for _, j, _ in muestras:
             cuenta[(k, j)] = cuenta.get((k, j), 0) + 1
-    return sorted({(min(k, j), max(k, j)) for (k, j), n in cuenta.items() if n >= minimo and cuenta.get((j, k), 0) >= minimo})
+    pares = {(min(k, j), max(k, j)) for (k, j), n in cuenta.items() if n >= minimo and cuenta.get((j, k), 0) >= minimo}
+    socias = {}
+    for i, j in pares:
+        socias.setdefault(i, set()).add(j)
+        socias.setdefault(j, set()).add(i)
+    paso_px = PASO_M / metro
+
+    def emparejada(k):
+        largo = LineString(tramos[k]['linea']).length
+        return sum(1 for _, j, _ in emparejadas[k] if j in socias[k]) * paso_px / max(largo, 1e-9)
+
+    return sorted((i, j) for i, j in pares if max(emparejada(i), emparejada(j)) >= EMPAREJADA_MINIMA)
 
 
 def _componentes(pares, tramos):
