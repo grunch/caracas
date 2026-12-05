@@ -126,12 +126,17 @@ export function saltoDeProfundidad({ antes, centro, despues }, { cerca, lejos, r
 export const esRenderPorSoftware = (nombre) => /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(nombre ?? ''))
 
 const TAMAÑOS = Object.freeze({ completo: 4096, liviano: 2048 })
+// en modo liviano, los árboles tiran sombra solo hasta aquí (m): más lejos, con un mapa de 2048 sobre hasta 14 km,
+// la sombra de un árbol mide un texel y cuesta lo mismo que la de cerca. Es la distancia del árbol con detalle
+// (DIST_DETALLE_M, src/arboles.js); #422 B2
+export const ALCANCE_SOMBRA_ARBOLES_LIVIANO_M = 1200
 
 /**
  * Qué se prende del acabado. Por omisión: sombras de 4096 (2048 en modo liviano; apagadas si dibuja la
  * CPU), contorno a tinta y grano de papel. Parámetros de la página: `sombras=0` las apaga y `sombras=N`
  * fija el lado del mapa (256…8192, también con render por software: así se prueban en CI);
- * `contorno=0` y `grano=0` apagan lo suyo.
+ * `contorno=0` y `grano=0` apagan lo suyo. `alcanceSombraArboles`: hasta cuántos metros de la cámara tiran sombra
+ * los árboles (Infinity: hasta donde llegan las sombras; ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en modo liviano).
  */
 export function ajustesDeAcabado({ params, liviano = false, software = false, maxTextura = 4096, minimo = false }) {
   const pedido = params.get('sombras')
@@ -139,5 +144,8 @@ export function ajustesDeAcabado({ params, liviano = false, software = false, ma
   const porOmision = software || minimo ? 0 : liviano ? TAMAÑOS.liviano : TAMAÑOS.completo
   const n = pedido === null || pedido === '' ? porOmision : Number(pedido)
   const sombras = Number.isFinite(n) && n >= 1 ? Math.min(maxTextura, 8192, Math.max(256, Math.round(n))) : 0
-  return Object.freeze({ sombras, contorno: params.get('contorno') !== '0', grano: params.get('grano') !== '0' })
+  return Object.freeze({
+    sombras, contorno: params.get('contorno') !== '0', grano: params.get('grano') !== '0',
+    alcanceSombraArboles: liviano ? ALCANCE_SOMBRA_ARBOLES_LIVIANO_M : Infinity,
+  })
 }

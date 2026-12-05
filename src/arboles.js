@@ -7,7 +7,8 @@
  *   instanciadas que comparten sus instancias: la de cerca, con el árbol entero, y la de lejos, con la copa en
  *   20 triángulos y sin tronco (a más de DIST_DETALLE_M un árbol mide pocos píxeles). `actualizar` prende, de
  *   cada grupo, la que toca: ninguna si en la época que se mira no vive, o si es monte y se mira en tinta.
- *   three.js saltea además los grupos que quedan fuera de la vista.
+ *   three.js saltea además los grupos que quedan fuera de la vista. En el mapa de sombras las dos tiran con la
+ *   copa simple (userData.geometriaDeSombra) y, en modo liviano, solo cerca de la cámara (userData.sombraCorta).
  * - Follaje en tres tonos (sombra, media tinta, luz) con el borde movido "como a mano"; en tinta, papel
  *   con la sombra rayada y el contorno a pluma (specs/04).
  * - Comparte con la ciudad los uniforms de tinta/color, la ola, las épocas y el relieve (ciudad.U): se
@@ -239,6 +240,10 @@ export function crearArboles({ datos, coords, U }) {
     }
     const cerca = crear(entero, 'cerca')
     const lejos = crear(simple, 'lejos')
+    // desde el sol basta la copa simple (src/acabado.js): 20 triángulos de sombra por árbol en vez de 90, y en
+    // modo liviano solo cerca de la cámara (sombraCorta, ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en src/luz.js)
+    cerca.userData.geometriaDeSombra = lejos.geometry
+    cerca.userData.sombraCorta = lejos.userData.sombraCorta = true
     indices.forEach((k, n) => {
       const [x, z, r] = [posiciones[k * 2], posiciones[k * 2 + 1], radios[k]]
       arbol.array.set([nace[k], muere[k], semillas[k], silvestre[k]], n * 4)
