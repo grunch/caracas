@@ -26,6 +26,7 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 | **Pedidos al abrir** | protocolo de DevTools, bytes que viajan (comprimidos), hasta 4 s después del último hito, sin tocar nada y sin service worker (`?sinsw`); de una descarga que sigue en curso al cortar se cuenta lo que ya llegó |
 | **Segunda visita** | la misma página abierta otra vez con el service worker ya instalado: lo que pide la página a la red y lo que pide el service worker por su cuenta |
 | **Memoria** | heap de JS (`performance.memory`) y los arreglos de geometría que siguen vivos en JS, con la ciudad en pie y en color |
+| **VRAM estimada** (`vram`) | las texturas que alcanzan la escena (materiales y sus uniforms, sombras), los uniforms de la ciudad y el acabado, por formato, tipo, capas y mipmaps; la geometría, por atributo (cuenta × elementos × bytes por valor; los que soltaron su arreglo al subirlo guardan `bytesPorValor`, `src/ciudad-geometria.js`). Es una estimación: `texturasSupuestas`/`atributosSupuestos` cuentan lo que se supuso a 4 bytes, y `enRenderer` cuántas texturas y geometrías tiene vivas three.js, para ver lo que no se alcanzó |
 | **Cuadro** | llamadas de dibujo y triángulos de un cuadro entero (sombras incluidas) en tres vistas: centro, valle y cerca |
 | **Tiempo por cuadro** (solo con `--gpu`) | 40 cuadros por vista girando la cámara, sin tope de vsync, con un `readPixels` de 1 píxel para esperar a la GPU; mediana y percentil 90 |
 
@@ -41,6 +42,13 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
   cuando se vuelve a abrir el sitio (~10 s con la máquina quieta): con el tope por omisión de Playwright (30 s),
   la segunda visita se agotaba en cuanto la máquina estaba cargada.
 - `--liviano` fuerza el modo liviano (`src/calidad.js`).
+- `--movil` emula un teléfono (#422 D1, `tools/rendimiento/movil-lib.mjs`): 390 × 844 a 3×, táctil, con la CPU
+  4 veces más lenta y la red «4G lenta» de Lighthouse por DevTools (562,5 ms de latencia, 1.474,56 kbps de
+  bajada, 675 de subida; [las constantes](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts)).
+  El lado corto de 390 pone al sitio liviano por su cuenta, como a un teléfono (la medición trae `calidad`).
+  El frenado se pone en la sesión de DevTools de la página antes de abrirla; lo que el service worker pide por
+  su cuenta no se comprobó que vaya frenado. **No se compara con el presupuesto**, que es del equipo de referencia:
+  sus topes móviles son D2. Una emulación no es un teléfono: la GPU y la memoria son las del equipo que mide.
 - `--estricto` sale con error si un tope medido no pasa.
 - La parte pura (resumir y comparar) está en `tools/rendimiento/rendimiento-lib.mjs`, con tests.
 - Los tiempos dependen de cuántos núcleos están libres: con otra carga en la máquina, las casas tardan casi el
@@ -55,7 +63,7 @@ los cuadros por segundo (mediana de los últimos 60), las llamadas de dibujo y l
 del lienzo, los píxeles por punto, el nivel de calidad, la memoria de JS (donde el navegador la dice) y el nivel
 del plano. Con él la vista se dibuja sin parar. Es lo que hay que abrir en un teléfono para anotar su línea base.
 
-**Lo que no se mide:** la memoria de la GPU, ni la red real de GitHub Pages.
+**Lo que no se mide:** la memoria de la GPU de verdad (se estima, ver `vram`), ni la red real de GitHub Pages.
 
 ## 3. El presupuesto
 
@@ -236,6 +244,16 @@ uno: abrir el sitio con `?medir`, levantar la ciudad en color y anotar los cuadr
 la vista, el nivel de calidad que eligió, cuánto tardan las casas, si se puede mover la vista mientras cargan y
 si la pestaña se cierra. La meta de T70 (30 fps en un teléfono de gama media) se midió antes de que la ciudad
 llegara a su tamaño de hoy.
+
+**La emulación, mientras tanto (`--movil`, 05-12-2026).** Build de `main` `063f1545` con los datos de
+`datos-2026-12-05-5386750`, RTX 2060 con `--gpu`, cuatro corridas intercaladas (dos de `main`, dos de la rama
+del D1): el sitio se pone liviano solo, pero **baja lo mismo que en escritorio** (12.067.375 bytes contra
+12.067.704), y con la red frenada eso es casi todo el arranque: la línea de tiempo llega a los 3,8–3,9 s, las
+primeras casas a los 64,3 s, todas a los 67,0–67,3 s y los árboles a los 73,4–73,7 s (96,5 Mbit a 1.474,56 × 1.024
+bit/s son unos 64 s). La tarea más larga, 867–895 ms con la CPU 4 veces más lenta. La VRAM estimada, 460,5 MB: 115,2 de
+texturas (213,4 en escritorio) y 345,3 de geometría, la misma que en escritorio porque el liviano no cambia
+las casas ni los hitos. El tiempo por cuadro de esas corridas es el de la GPU del equipo que mide, no el de un
+teléfono.
 
 Dos cosas de este trabajo **solo se pueden juzgar ahí**: si las llamadas de dibujo de más (de 8 a unas 150 por
 cuadro) pesan en un teléfono, y si la resolución adaptable se activa cuando lo lento es la GPU (en el equipo de

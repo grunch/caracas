@@ -746,6 +746,20 @@ describe('geometriaDePaquete: soltar los arreglos al subirlos a la GPU', () => {
     expect(g.index.count % 3).toBe(0)
     expect(g.boundingSphere.radius).toBeGreaterThan(20)
   })
+  test('al soltar el arreglo queda cuántos bytes ocupaba cada valor (la VRAM estimada de --movil, #422 D1)', () => {
+    // Arrange
+    const g = geometriaDePaquete(nuevo(), { soltar: true })
+    const atributos = [...Object.values(g.attributes), g.index]
+    const antes = atributos.map((a) => a.array.BYTES_PER_ELEMENT)
+
+    // Act: dos avisos (una segunda subida no tiene arreglo que leer y no debe borrar lo guardado)
+    for (const a of atributos) a.onUploadCallback()
+    for (const a of atributos) a.onUploadCallback()
+
+    // Assert
+    expect(new Set(antes).size).toBeGreaterThan(1) // hay atributos de tipos distintos: suponer uno solo no alcanza
+    expect(atributos.map((a) => a.bytesPorValor)).toEqual(antes)
+  })
   test('sin `soltar`, los arreglos se quedan', () => {
     const g = geometriaDePaquete(nuevo())
     g.attributes.position.onUploadCallback()

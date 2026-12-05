@@ -5,8 +5,11 @@
 import { BufferGeometry, BufferAttribute, Sphere, Vector3 } from 'three'
 import { ATRIBUTOS, extruirTechos, paqueteDeGeometria } from './ciudad.js'
 
-/** Para onUpload: el arreglo ya está en la GPU y three.js no lo vuelve a leer (`count` queda guardado aparte). */
-function soltarArreglo() { this.array = null }
+/**
+ * Para onUpload: el arreglo ya está en la GPU y three.js no lo vuelve a leer (`count` queda guardado aparte).
+ * Queda `bytesPorValor`, lo único del arreglo que hace falta para estimar lo que ocupa allá (--movil, #422 D1).
+ */
+function soltarArreglo() { if (this.array) this.bytesPorValor = this.array.BYTES_PER_ELEMENT; this.array = null }
 
 /**
  * Registra en cualquier geometría que sus atributos e índice suelten su arreglo de JS apenas queden en la GPU.
