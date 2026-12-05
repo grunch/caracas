@@ -5,11 +5,19 @@
  * transferidos sin copia. Si no hay worker, o falla, se construyen acá.
  */
 import { construirHitos } from './hitos/construir.js'
+import { repartirHitosEnBaldosas } from './hitos/baldosas-hitos.js'
 import { HITOS_GEOMETRIA } from './hitos/datos/index.js'
 import { crearCoords } from './coords.js'
 
-/** Los arrays de los hitos, en este hilo. */
-export const datosDeHitos = (plano, soloSilencio = false) => construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano))
+/**
+ * Los arrays de los hitos, en este hilo, con sus baldosas (src/hitos/baldosas-hitos.js): `indicesPorBaldosa`,
+ * los índices de nuevo, baldosa tras baldosa, y `baldosas`, lo que cada una dibuja.
+ */
+export function datosDeHitos(plano, soloSilencio = false) {
+  const datos = construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano))
+  const { indices: indicesPorBaldosa, baldosas } = repartirHitosEnBaldosas(datos)
+  return { ...datos, indicesPorBaldosa, baldosas }
+}
 
 /** Los búferes de los arrays tipados de unos datos, para transferirlos. */
 const transferibles = (datos) => Object.values(datos).filter((v) => ArrayBuffer.isView(v)).map((v) => v.buffer)

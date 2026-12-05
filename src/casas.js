@@ -12,7 +12,8 @@
  * Con `soltarArreglos`, cada geometría suelta sus arreglos de JS apenas quedan en la GPU: nadie los vuelve a
  * leer (a pie y en coche se choca con el pak, no con la geometría) y son cientos de MB.
  */
-import { Camera, Group, Mesh, MeshBasicMaterial, Scene, Sphere, Vector3, WebGLRenderTarget } from 'three'
+import { Group, Mesh, Sphere, Vector3 } from 'three'
+import { crearSubidor } from './subir-geometria.js'
 import { geometriaDePaquete } from './ciudad-geometria.js'
 import { rangosVivos, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { SIN_LINEA_DE_TIEMPO } from './epocas.js'
@@ -26,12 +27,7 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
   let epocas = [SIN_LINEA_DE_TIEMPO, SIN_LINEA_DE_TIEMPO]
   let alturaEn = null
   let alcance = 0
-  // para subir una geometría sin que se vea: una malla aparte que la dibuja en un destino de 1 × 1
-  const sonda = new Mesh(undefined, new MeshBasicMaterial())
-  sonda.frustumCulled = false
-  const escenaDeSonda = new Scene().add(sonda)
-  const camaraDeSonda = new Camera()
-  let destinoDeSonda = null
+  const subir = crearSubidor() // para subir una geometría sin que se vea (src/subir-geometria.js)
 
   function aplicarEpocas({ malla, tramos }) {
     const rangos = rangosVivos(tramos, ...epocas)
@@ -88,18 +84,7 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
     subirUna(renderer) {
       const baldosa = baldosas.find((b) => !b.subida)
       if (!baldosa) return false
-      destinoDeSonda ??= new WebGLRenderTarget(1, 1)
-      const { geometry } = baldosa.malla
-      sonda.geometry = geometry
-      const anterior = renderer.getRenderTarget()
-      geometry.setDrawRange(0, 3) // alcanza con un triángulo: lo que se sube son los atributos enteros
-      try {
-        renderer.setRenderTarget(destinoDeSonda)
-        renderer.render(escenaDeSonda, camaraDeSonda)
-      } finally {
-        geometry.setDrawRange(0, Infinity)
-        renderer.setRenderTarget(anterior)
-      }
+      subir(renderer, baldosa.malla.geometry)
       baldosa.subida = true
       return true
     },
