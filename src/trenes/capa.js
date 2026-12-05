@@ -155,8 +155,8 @@ export function crearCapaTrenes({
       const esfera = medir(tren)
       const antes = tren.enVista
       tren.enVista = Boolean(esfera) && frustum.intersectsSphere(esfera)
-      tren.grupo.visible = Boolean(esfera)
-      if (tren.enVista || quieto || fijo !== undefined) colocar(tren)
+      tren.grupo.visible = tren.enVista // fuera de vista no se manda a dibujar
+      if (tren.enVista) colocar(tren)
       if (tren.enVista && !quieto && fijo === undefined) mover = true
       if (antes && !tren.enVista) salio = true // un último cuadro: que no quede dibujado donde ya no está
     }

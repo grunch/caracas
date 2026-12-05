@@ -72,6 +72,8 @@ describe('render bajo demanda', () => {
     expect(pedidos).toEqual([])
     expect(c.estado().cuadrosPedidos).toBe(0)
     expect(c.estado().trenes.every((t) => !t.enVista)).toBe(true)
+    // y no se dibujan: fuera de vista no cuestan ni la llamada ni el vértice
+    expect(c.grupo.children.every((g) => !g.visible)).toBe(true)
   })
 
   test('con un tren en marcha a la vista pide cuadros; si la pestaña se oculta, deja de pedir', () => {
