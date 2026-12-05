@@ -80,7 +80,15 @@ export const LINEAS_SERVICIO = congelar([
     evidencia: 'riel:gran-ferrocarril',
     nace: fecha(1890, 'documentada', ['css'], 'El primer tramo abre en 1890'),
     muere: fecha(1966, 'documentada', ['css'], 'Deja de correr trenes a Valencia en 1966'),
-    sinResolver: [],
+    sinResolver: [
+      {
+        año: 1889,
+        fuentes: ['plano1889', 'css', 'cil'],
+        motivo: 'En 1889 la línea va «en obra»: el plano de Mestre dibuja la vía y su texto cuenta la línea a Antímano '
+          + 'entre las que «parten» de la ciudad, pero Morrison abre el primer tramo en 1890 y Cilento llega a Las Adjuntas '
+          + 'en febrero de 1890. Mientras no se resuelva, no lleva tren.',
+      },
+    ],
     contradicciones: [
       {
         asunto: 'Cuándo queda completa la línea a Valencia',

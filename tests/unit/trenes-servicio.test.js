@@ -24,7 +24,9 @@ describe('la tabla «Qué tren corre en cada época» de #554', () => {
     const gf = servicio('gran-ferrocarril', 3)
     expect(gf.corre).toBe(false)
     expect(gf.motivo).toMatch(/1890/)
-    expect(gf.fuentes).toEqual(['css'])
+    // la contradicción de la ficha sigue abierta: queda fuera, pero sin presentarlo como certeza
+    expect(gf.incierto).toBe(true)
+    expect(gf.fuentes).toEqual(['plano1889', 'css', 'cil'])
   })
 
   test('en 1911 y 1936 corren los tres', () => {
@@ -112,6 +114,9 @@ describe('cada fecha sale de docs/evidencias/rieles.json', () => {
         expect(igual, `${l.linea}: «${fecha.dice}»`).toBeTruthy()
         expect(igual.fuentes, `${l.linea}: «${fecha.dice}»`).toEqual(fecha.fuentes)
         expect(fecha.dice, `${l.linea}`).toContain(String(fecha.año))
+        // si la afirmación es de la cronología, el año es el de su fecha estructurada, no solo uno que el texto nombre
+        if (igual.año !== undefined) expect(fecha.año, `${l.linea}: «${fecha.dice}»`).toBe(igual.año)
+        if (igual.certeza !== undefined) expect(fecha.certeza, `${l.linea}: «${fecha.dice}»`).toBe(igual.certeza)
       }
     }
   })
@@ -120,6 +125,21 @@ describe('cada fecha sale de docs/evidencias/rieles.json', () => {
     for (const l of LINEAS_SERVICIO) {
       const pendientes = tramo(l).contradicciones.filter((c) => c.estado === 'pendiente')
       expect(l.contradicciones, l.linea).toEqual(pendientes.map(({ asunto, afirmaciones }) => ({ asunto, afirmaciones })))
+    }
+  })
+
+  test('la guardia del año pilla una fecha corrida que el texto también nombra (1950 en vez de 1951)', () => {
+    const lg = tramo(LINEAS_SERVICIO[0]).cronologia.find((c) => c.dice === LINEAS_SERVICIO[0].muere.dice)
+    expect(LINEAS_SERVICIO[0].muere.dice).toContain('1950')
+    expect(lg.fecha.desde).toBe(1951)
+    expect(lg.fecha.desde).not.toBe(1950)
+  })
+
+  test('cada año sin resolver es una contradicción pendiente o algo desconocido de su tramo', () => {
+    for (const l of LINEAS_SERVICIO) {
+      const t = tramo(l)
+      const texto = JSON.stringify([...t.contradicciones.filter((c) => c.estado === 'pendiente'), ...t.desconocido])
+      for (const s of l.sinResolver) expect(texto, `${l.linea} ${s.año}`).toContain(String(s.año))
     }
   })
 
