@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { unirFichas, fichasDelModulo } from '../../src/fichas.js'
-import { partesDeFichas, FICHAS_DE_LA_ENTRADA } from '../../src/fichas-partes.js'
+import { partesDeFichas } from '../../src/fichas-partes.js'
+import { FICHAS_CON_MARCAS } from '../../src/fichas-con-marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 
 // Las fichas viajan por partes (perf/fichas-por-partes): cada src/*-fichas.js es su propio bloque, que el panel
@@ -42,19 +43,29 @@ describe('unirFichas', () => {
 })
 
 describe('partesDeFichas', () => {
-  it('la primera parte son las fichas que ya viajan en la entrada; cada bloque es otra, que se pide al llamarla', async () => {
+  it('la primera parte son las fichas que comparten archivo con sus marcas; cada bloque es otra; nada se pide hasta llamarla', async () => {
     // Arrange
     const cargarA = vi.fn(async () => ({ FICHAS_A: { a: { dudas: 'a' } } }))
     const cargarB = vi.fn(async () => ({ FICHAS_B: { b: { dudas: 'b' } } }))
+    const conMarcas = vi.fn(async () => ({ FICHAS_CON_MARCAS: { m: { dudas: 'm' } } }))
     // Act
-    const partes = partesDeFichas({ './a-fichas.js': cargarA, './b-fichas.js': cargarB })
-    // Assert: nada se pide hasta que el panel llama a la parte
+    const partes = partesDeFichas({ './a-fichas.js': cargarA, './b-fichas.js': cargarB }, conMarcas)
+    // Assert: ni las fichas con marcas viajan en la entrada (#422): se piden como las demás
     expect(partes).toHaveLength(3)
     expect(cargarA).not.toHaveBeenCalled()
-    expect(await partes[0]()).toBe(FICHAS_DE_LA_ENTRADA)
+    expect(conMarcas).not.toHaveBeenCalled()
+    expect(await partes[0]()).toEqual({ m: { dudas: 'm' } })
     expect(await partes[1]()).toEqual({ a: { dudas: 'a' } })
     expect(await partes[2]()).toEqual({ b: { dudas: 'b' } })
-    expect(cargarA).toHaveBeenCalledTimes(1)
+    expect([conMarcas, cargarA].map((f) => f.mock.calls.length)).toEqual([1, 1])
+  })
+
+  it('la primera parte del sitio trae las fichas de src/fichas-con-marcas.js', async () => {
+    // Act
+    const [conMarcas] = partesDeFichas()
+    // Assert
+    expect(await conMarcas()).toEqual(FICHAS_CON_MARCAS)
+    expect(Object.keys(FICHAS_CON_MARCAS).length).toBeGreaterThan(0)
   })
 
   // también es la guardia de que src/fichas-datos.js no vuelva a guardar textos propios: una ficha escrita ahí no
