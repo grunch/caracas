@@ -93,3 +93,16 @@ describe('integrarManzanasEpoca: la fila vieja solo cede ante casas nuevas en pi
   expect(informe.casasRetiradasTrasFrente).toBe(1)
  })
 })
+
+describe('integrarManzanasEpoca: la fila vieja que además entra en un hito (#574, Codex)',()=>{
+ it('si la casa está en trasFrentes y en recortadas, no queda con la parte que pisa el hito: se retira',()=>{
+  const datos={vertices:[0,0,10,0,10,10,0,10],techos:[[0,4]],vida:[[1,5]],historia:[[1,1,1,1,1,1]],paletas:[3],vuelos:[255],marcos:[[0,0,0,1,0,10,10,1,4,0,0]],alas:[]}
+  const nueva=[{id:'F',arboles:[],casas:[{huella:[[0,-2],[10,-2],[10,2],[0,2]],pisos:1,semilla:1,paleta:2,marco:[0,-2,1,0,10,4,0,4],alas:[[ALA.FRENTE,0,0,10,4]]}]}]
+  const huella=[[0,2.8],[10,2.8],[10,10],[0,10]]
+  const {ciudad,informe}=integrarManzanasEpoca(datos,nueva,5,{trasFrentes:new Map([[0,{huella,lote:huella}]]),recortadas:new Map([[0,[[0,0],[10,0],[10,6],[0,6]]]]),metro:1})
+  expect(informe.casasRecortadasTrasFrente).toBe(0)
+  expect(informe.casasRetiradasTrasFrente).toBe(1)
+  // solo la vieja (hasta 1936) y la nueva del frente
+  expect(ciudad.vida).toEqual([[1,5],[5,6]])
+ })
+})
