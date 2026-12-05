@@ -887,6 +887,50 @@
           ]
         }
       }
+    },
+    "la-guaira-fuera-1889": {
+      "vias": 1,
+      "largoM": 246,
+      "lechoM2": 614,
+      "pisa": {
+        "1889": {
+          "m2": 0,
+          "manzanas": []
+        }
+      }
+    },
+    "gran-ferrocarril-fuera-1889": {
+      "vias": 2,
+      "largoM": 981,
+      "lechoM2": 2453,
+      "pisa": {
+        "1889": {
+          "m2": 0,
+          "manzanas": []
+        }
+      }
+    },
+    "central-fuera-1889": {
+      "vias": 1,
+      "largoM": 187,
+      "lechoM2": 467,
+      "pisa": {
+        "1889": {
+          "m2": 0,
+          "manzanas": []
+        }
+      }
+    },
+    "el-valle-fuera-1889": {
+      "vias": 1,
+      "largoM": 392,
+      "lechoM2": 980,
+      "pisa": {
+        "1889": {
+          "m2": 0,
+          "manzanas": []
+        }
+      }
     }
   },
   "guiasLineas": {
@@ -1537,6 +1581,250 @@
         25212,
         25214
       ]
+    }
+  },
+  "lineas1889": {
+    "que": "Las vías que el plano de Mestre de 1889 dibuja fuera de los patios, con el trazo ajedrezado de «Ferrocarril La Guaira a Caracas»: las cuatro «líneas férreas» que su texto «Datos generales» hace partir de la ciudad (La Guaira, Petare por el Central, Antímano por el Gran Ferrocarril y El Valle). Viven solo en la época de 1889 (src/hitos/datos/ferrocarriles-lineas.js).",
+    "metodo": [
+      "Guías leídas a ojo sobre recortes del plano calzado con rejilla de 50 y 100 px; las que salen de un patio empiezan en la punta de su vía de 1889 (src/hitos/datos/ferrocarriles-vias.js).",
+      "Oscuridad: 255 menos el canal más claro de cada píxel (deja fuera el sombreado marrón y los ríos), promediada en 11×11 px.",
+      "Camino de menor costo (1 + (255 − oscuridad)² / 255 por píxel) entre la primera y la última guía, dentro de un corredor de 14 px (18 en el tramo largo de El Guarataro, leído a menor escala); suavizado con una media de 25 px y simplificado a 1.0 px.",
+      "Las vías quedan donde las pone el calce del plano de 1889 (7,8 m de residuo medio dejando uno fuera), como sus manzanas: no se corren al plano de 1936."
+    ],
+    "guias": {
+      "la-guaira": [
+        {
+          "radio": 14,
+          "guias": [
+            [
+              6948,
+              5900
+            ],
+            [
+              6900,
+              5873
+            ],
+            [
+              6800,
+              5845
+            ],
+            [
+              6700,
+              5823
+            ],
+            [
+              6600,
+              5800
+            ],
+            [
+              6478,
+              5767
+            ]
+          ]
+        }
+      ],
+      "gran-ferrocarril": [
+        {
+          "radio": 14,
+          "guias": [
+            [
+              6780,
+              6760
+            ],
+            [
+              6808,
+              6800
+            ],
+            [
+              6850,
+              6900
+            ],
+            [
+              6890,
+              6975
+            ]
+          ]
+        },
+        {
+          "radio": 18,
+          "guias": [
+            [
+              7135,
+              7276
+            ],
+            [
+              7150,
+              7350
+            ],
+            [
+              7138,
+              7450
+            ],
+            [
+              7120,
+              7500
+            ],
+            [
+              7050,
+              7560
+            ],
+            [
+              6995,
+              7600
+            ],
+            [
+              6900,
+              7635
+            ],
+            [
+              6800,
+              7675
+            ],
+            [
+              6700,
+              7730
+            ],
+            [
+              6653,
+              7800
+            ],
+            [
+              6603,
+              7880
+            ],
+            [
+              6553,
+              7930
+            ],
+            [
+              6493,
+              7950
+            ],
+            [
+              6403,
+              7947
+            ],
+            [
+              6303,
+              7933
+            ],
+            [
+              6203,
+              7925
+            ],
+            [
+              6153,
+              7935
+            ],
+            [
+              6103,
+              7960
+            ],
+            [
+              6053,
+              7995
+            ],
+            [
+              6003,
+              8040
+            ],
+            [
+              5953,
+              8065
+            ],
+            [
+              5855,
+              8075
+            ]
+          ]
+        }
+      ],
+      "central": [
+        {
+          "radio": 14,
+          "guias": [
+            [
+              13950,
+              7678
+            ],
+            [
+              14100,
+              7704
+            ],
+            [
+              14200,
+              7722
+            ],
+            [
+              14317,
+              7742
+            ]
+          ]
+        }
+      ],
+      "el-valle": [
+        {
+          "radio": 14,
+          "guias": [
+            [
+              9295,
+              9662
+            ],
+            [
+              9282,
+              9800
+            ],
+            [
+              9262,
+              9930
+            ],
+            [
+              9230,
+              9985
+            ],
+            [
+              9170,
+              10003
+            ],
+            [
+              9000,
+              10012
+            ],
+            [
+              8778,
+              10042
+            ]
+          ]
+        }
+      ]
+    },
+    "largoM": {
+      "la-guaira": [
+        246
+      ],
+      "gran-ferrocarril": [
+        124,
+        858
+      ],
+      "central": [
+        187
+      ],
+      "el-valle": [
+        392
+      ]
+    },
+    "tunel": {
+      "bocaNorte": [
+        6890,
+        6975
+      ],
+      "bocaSur": [
+        7135,
+        7276
+      ],
+      "largoEnElPlanoM": 194,
+      "bocaSurAlInicioDe1936M": 82,
+      "nota": "El plano dibuja el túnel con dos líneas finas de trazos entre dos barras que cierran el signo ajedrezado, bajo el Paseo El Calvario. En el calce de 1889 las bocas quedan a esa distancia; el comentario del 4-12-2026 en #273 cita 240 m (informe del Gran Ferrocarril de 1891) y 285 m (Bulletin of the Pan American Union, 1913), sin cotejar en este PR. El sitio no dibuja nada entre las bocas. La boca sur queda a «bocaSurAlInicioDe1936M» de donde el plano de 1936 empieza a dibujar la vía (7042, 7410): puede ser el calce o el sitio."
     }
   }
 }
