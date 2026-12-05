@@ -89,7 +89,7 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     expect(atlas.fuentes.almandoz2021.clase).toBe('secundaria sin referencias')
   })
 
-  it('las marcas que cita existen, tres de las de 1936 siguen siendo marcas del plano de 1936, y el atlas no agrega ninguna', () => {
+  it('las marcas que cita existen, tres de las de 1936 siguen siendo marcas del plano de 1936, y las correcciones propuestas no se aplicaron', () => {
     const ids = new Set(MARCAS.map((m) => m.id))
     for (const e of atlas.elementos) if (e.marca) expect(ids.has(e.marca), `${e.id} → ${e.marca}`).toBe(true)
     // la Escuela de Música ya tiene hito; el Liceo Andrés Bello pasó a ser un nombre de la marca «san-lazaro», con su
@@ -135,7 +135,8 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
 
   it('las correcciones listas para código son propuestas con fuente, no cambios hechos; las letras ubicadas acá se leyeron en el dibujo', () => {
     const ubicadasAca = atlas.elementos.filter((e) => e.ubicacion.estado === 'ubicada' && e.grupo !== '1936' && e.letra !== null).map((e) => e.letra)
-    expect(ubicadasAca.toSorted()).toEqual(['F', 'O', 'l', 'm', 'o', 'p', 'q', 'r', 't', 'v', 'w'].toSorted())
+    // la u pasó de candidata a ubicada con el ejemplar con sello de guiaccs.com (#267, 5-12-2026)
+    expect(ubicadasAca.toSorted()).toEqual(['F', 'O', 'l', 'm', 'o', 'p', 'q', 'r', 't', 'u', 'v', 'w'].toSorted())
     const propuestas = atlas.elementos.filter((e) => e.correccion)
     // la de la Escuela de Música ya se aplicó: su marca es un hito y va sobre el edificio del plano
     // la de la Q se resolvió con un hito propio (san-felipe-neri, #456) y la de la Plaza Henry Clay con el suelo y la
@@ -198,9 +199,30 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(documento, e.id).toContain(fila)
     }
     const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
-    expect(estados).toEqual({ ubicada: 16, candidata: 1, 'en otro documento': 18, 'nombrada sin ubicar': 1 })
-    expect(documento.replace(/\s+/g, ' ')).toContain('16 ubicadas (12 de 1843 y las 4 de 1936), 1 candidata, 18 en otro documento, 1 nombrada sin ubicar, ninguna sin buscar')
+    expect(estados).toEqual({ ubicada: 17, 'en otro documento': 18, 'nombrada sin ubicar': 1 })
+    expect(documento.replace(/\s+/g, ' ')).toContain('17 ubicadas (13 de 1843 y las 4 de 1936), ninguna candidata, 18 en otro documento, 1 nombrada sin ubicar, ninguna sin buscar')
     expect(documento).toContain('cinco campos `correccion`')
-    for (const frase of ['no agrega ninguna marca', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
+    for (const frase of ['cinco marcas de 1843', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
+  })
+
+  it('las correcciones sin aplicar van en una tabla con la evidencia a favor y en contra, para que decida el responsable', () => {
+    const tabla = documento.split('## Correcciones para decidir')[1]?.split('\n## ')[0] ?? ''
+    expect(tabla).toContain('| Corrección | A favor | En contra |')
+    for (const e of atlas.elementos.filter((x) => x.correccion)) expect(tabla, e.id).toMatch(new RegExp(`^\\| ${e.letra ?? e.id}[ :]`, 'm'))
+    expect(tabla.match(/^\| [^-|]/gm).length - 1).toBe(atlas.elementos.filter((x) => x.correccion).length)
+  })
+
+  it('la r, la u y la ñ se cotejaron con el plano de Mestre de 1889 sin forzar la identificación, con recortes del repo', () => {
+    expect(de('r').persistencia['1889']).toMatch(/37 «Polvorín».*sin identificar|sin identificar.*37 «Polvorín»/)
+    expect(de('u').persistencia['1889']).toMatch(/sin identificar.*38 «Acueducto de Catuche»/)
+    expect(de('ñ').persistencia['1889']).toMatch(/42 «Lazareto».*sin identificar/)
+    expect(de('ñ').ubicacion).toMatchObject({ estado: 'nombrada sin ubicar', px: null })
+    for (const f of ['mestre-1889-37-polvorin', 'mestre-1889-38-acueducto', 'mestre-1889-42-lazareto', 'mestre-1889-leyenda-36-43']) {
+      const ruta = `docs/capturas/equipamientos-267/${f}.jpg`
+      expect(existsSync(new URL(`../../${ruta}`, import.meta.url)), ruta).toBe(true)
+      expect(documento, ruta).toContain(ruta.replace('docs/', ''))
+    }
+    // el ejemplar de guiaccs.com no trae licencia declarada para la imagen: se cita, no se recorta en el repo
+    expect(atlas.fuentes.guiaccs1843.que).toMatch(/no se recorta/)
   })
 })
