@@ -4,8 +4,14 @@
  * sus propios datos; acá quedan las huellas que suprimen techos y árboles, las terrazas, los suelos propios del
  * shader, y la posición, el nombre y la vida que usan las marcas y el buscador.
  *
- * En el build, tools/rendimiento/hitos-livianos-vite.mjs reemplaza src/hitos/livianos.js por estos campos ya
- * calculados en JSON (`codigoDeHitosLivianos`), así el JS de entrada no arrastra los datos de la geometría.
+ * Se reparten en dos módulos. src/hitos/livianos.js, en el JS de entrada, lleva lo que hace falta al abrir
+ * (`CAMPOS_AL_ABRIR`: el terreno, el shader del suelo, las marcas y el buscador). src/hitos/huellas.js lleva las
+ * huellas (`CAMPOS_HUELLAS`: qué techos y árboles quita cada hito, con el id y la vida del hito), que solo se leen
+ * cuando llegan las casas y los árboles; la página lo pide con import() al arrancar, así baja mientras tanto sin
+ * frenar la entrada.
+ *
+ * En el build, tools/rendimiento/hitos-livianos-vite.mjs reemplaza los dos por sus campos ya calculados en JSON
+ * (`codigoDeHitosLivianos`), así el JS de la página no arrastra los datos de la geometría.
  */
 
 /** Los campos de un hito que se leen fuera del worker. Uno nuevo que lea la página va acá. */
@@ -15,9 +21,24 @@ export const CAMPOS_LIVIANOS = Object.freeze([
   'sinArboles', 'sinArbolesPorEpoca', 'sueloPropio', 'sueloPropioPorEpoca',
 ])
 
-/** Un hito → sus campos livianos (los que trae), en un objeto nuevo y congelado. */
-export function livianoDe(hito) {
-  return Object.freeze(Object.fromEntries(CAMPOS_LIVIANOS.filter((c) => c in hito).map((c) => [c, hito[c]])))
+/** Las huellas: lo que quita techos (src/hitos/suprimir.js) y árboles (src/hitos/suprimir-arboles.js). */
+export const CAMPOS_HUELLAS = Object.freeze([
+  'suprime', 'suprimePorEpoca', 'solarCompleto', 'poligonoConcavo', 'sinArboles', 'sinArbolesPorEpoca',
+])
+
+/** Lo que la página lee antes de que lleguen las casas: todo lo liviano menos las huellas. */
+export const CAMPOS_AL_ABRIR = Object.freeze(CAMPOS_LIVIANOS.filter((c) => !CAMPOS_HUELLAS.includes(c)))
+
+/** Lo que lleva src/hitos/huellas.js: cada hito con su id, su vida (la de las huellas que no traen la suya) y sus huellas. */
+export const CAMPOS_CON_HUELLAS = Object.freeze(['id', 'nace', 'muere', ...CAMPOS_HUELLAS])
+
+/** Los dos módulos de los livianos: qué campos lleva cada uno y con qué nombre los exporta. */
+export const LIVIANOS_AL_ABRIR = Object.freeze({ campos: CAMPOS_AL_ABRIR, nombre: 'HITOS_LIVIANOS' })
+export const LIVIANOS_CON_HUELLAS = Object.freeze({ campos: CAMPOS_CON_HUELLAS, nombre: 'HITOS_CON_HUELLAS' })
+
+/** Un hito → sus `campos` livianos (los que trae), en un objeto nuevo y congelado. */
+export function livianoDe(hito, campos = CAMPOS_LIVIANOS) {
+  return Object.freeze(Object.fromEntries(campos.filter((c) => c in hito).map((c) => [c, hito[c]])))
 }
 
 /** El JSON de `hitos.map(livianoDe)` → los hitos livianos, congelados como los de src/hitos/livianos.js. */
@@ -31,10 +52,13 @@ function comprobarNumeros(valor, id) {
   if (valor && typeof valor === 'object') for (const v of Object.values(valor)) comprobarNumeros(v, id)
 }
 
-/** El módulo que el build pone en lugar de src/hitos/livianos.js: los livianos de `hitos` ya calculados. */
-export function codigoDeHitosLivianos(hitos) {
-  const livianos = hitos.map(livianoDe)
+/**
+ * El módulo que el build pone en lugar de src/hitos/livianos.js (`LIVIANOS_AL_ABRIR`, sin opciones) o de
+ * src/hitos/huellas.js (`LIVIANOS_CON_HUELLAS`): los livianos de `hitos` ya calculados.
+ */
+export function codigoDeHitosLivianos(hitos, { campos, nombre } = LIVIANOS_AL_ABRIR) {
+  const livianos = hitos.map((h) => livianoDe(h, campos))
   for (const h of livianos) comprobarNumeros(h, h.id)
   return `import { hitosLivianosDeJSON } from './livianos-lib.js'\n`
-    + `export const HITOS_LIVIANOS = hitosLivianosDeJSON(${JSON.stringify(JSON.stringify(livianos))})\n`
+    + `export const ${nombre} = hitosLivianosDeJSON(${JSON.stringify(JSON.stringify(livianos))})\n`
 }
