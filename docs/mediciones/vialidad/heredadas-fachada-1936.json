@@ -227,14 +227,14 @@
    },
    "contra_antes_de_559": {
     "antes": 7231,
-    "despues": 7382,
+    "despues": 7376,
     "iguales": 7231,
     "cambian": 0,
     "salen": 0,
-    "entran": 151,
+    "entran": 145,
     "m2_antes": 6087282,
-    "m2_despues": 6192740,
-    "frentes": 151
+    "m2_despues": 6190242,
+    "frentes": 145
    },
    "casas_en_pie": {
     "antes_559": 15245,
@@ -270,14 +270,14 @@
    },
    "contra_antes_de_559": {
     "antes": 10675,
-    "despues": 10819,
+    "despues": 10815,
     "iguales": 10675,
     "cambian": 0,
     "salen": 0,
-    "entran": 144,
+    "entran": 140,
     "m2_antes": 6431161,
-    "m2_despues": 6531746,
-    "frentes": 144
+    "m2_despues": 6530332,
+    "frentes": 140
    },
    "casas_en_pie": {
     "antes_559": 18957,
