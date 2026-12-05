@@ -154,3 +154,31 @@ def test_la_tinta_que_solo_agranda_la_envolvente_dentro_del_retiro_tambien_se_qu
     assert Polygon(antes[0]['poligono']).bounds[3]>70
     assert [r['id'] for r in despues]==['M5-0000']
     assert Polygon(despues[0]['poligono']).equals(box(20,20,40,40))
+
+
+def test_una_huella_en_la_calle_no_estira_la_envolvente_de_la_cara():
+    # Candilito, 1911 (#269): una casa del plano sobre la calle del oeste quedó del lado este del eje de 1936 centrado
+    # y la envolvente de la cuadra se estiró hasta ella, sobre la calle y la plaza. La huella que cruza el eje y tiene
+    # menos de la mitad dentro de su cara (menos el retiro de 3 m) está en la calle: no cuenta para ninguna envolvente.
+    caras=[box(0,0,50,100),box(50,0,100,100)]
+    cuadra=[box(60,10,95,40),box(60,60,95,90)]
+    en_la_calle=box(45,45,56,55)            # su punto representativo cae en la cara del este; dentro de ella, 3 de 11
+    refs=referencias(datos(cuadra+[en_la_calle]),4,caras,1)
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(60,10,95,90)
+
+
+def test_la_huella_que_cruza_el_eje_con_la_mayor_parte_en_su_cara_sigue_contando():
+    caras=[box(0,0,50,100),box(50,0,100,100)]
+    cuadra=[box(60,10,95,40),box(60,60,95,90)]
+    refs=referencias(datos(cuadra+[box(48,20,70,30)]),4,caras,1)   # 17 de 22 dentro de la cara menos el retiro
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(53,10,95,90)
+
+
+def test_la_huella_dentro_de_su_cara_cuenta_aunque_caiga_en_el_retiro():
+    caras=[box(0,0,50,100),box(50,0,100,100)]
+    cuadra=[box(60,10,95,40),box(60,60,95,90)]
+    refs=referencias(datos(cuadra+[box(51,45,55,55)]),4,caras,1)   # no cruza el eje: es de la cuadra
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(53,10,95,90)
