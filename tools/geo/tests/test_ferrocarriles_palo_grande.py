@@ -65,3 +65,17 @@ def test_emparejar_ordena_por_desvio():
     manchas = [dict(centro=[1, 1], largo_m=38, ancho_m=21, relleno=0.9),
                dict(centro=[2, 2], largo_m=34, ancho_m=20, relleno=0.9)]
     assert [c['centro'] for c in p.emparejar(manchas, p.INSTALACIONES_1891)['taller']] == [[2, 2], [1, 1]]
+
+
+@pytest.mark.parametrize('filas, columnas', [(slice(20, 40), slice(10, 190)), (slice(10, 190), slice(20, 40))])
+def test_el_angulo_corresponde_al_largo_y_redibuja_la_misma_caja(filas, columnas):
+    import cv2
+    m = np.zeros((200, 200), bool)
+    m[filas, columnas] = True
+    [r] = p.manchas(m, (0, 0), contorno_m=0)
+    caja = cv2.boxPoints((tuple(r['centro']), (r['largo_m'] / p.METRO, r['ancho_m'] / p.METRO), r['angulo']))
+    x0, y0 = caja.min(0)
+    x1, y1 = caja.max(0)
+    # la caja redibujada cubre el rectángulo que se midió, no el girado 90°
+    assert abs((x1 - x0) - (columnas.stop - columnas.start)) <= 2
+    assert abs((y1 - y0) - (filas.stop - filas.start)) <= 2
