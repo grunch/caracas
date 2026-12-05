@@ -91,3 +91,17 @@ progresión de alturas (campanario > espadaña; sobrecúpula > bóveda), cúpula
 coordenadas y normales finitas, equivalencia con el modelo completo de cada año, supresión y fichas.
 E2E (`tests/e2e/capitolio.spec.js`): render del rango real del hito en las cinco épocas y en tinta, con el relieve
 compartido; capturas adjuntas al resultado de Playwright.
+
+## Revisión de planta desde las tomas aéreas (diciembre de 2026)
+
+Integra [grunch/miraflores#2](https://github.com/grunch/miraflores/pull/2), cotejado con las referencias privadas `congreso01.jpeg`, `congreso02.jpg`, `congreso03.jpeg` y `congreso04.png` aportadas por el responsable. La [investigación del estudio](https://github.com/grunch/miraflores/blob/fix/congreso-vistas-aereas/docs/palacio-federal-legislativo.md) describe las observaciones y sus límites. Fecha de toma y licencia no verificadas; no se copian las fotografías ni se usan como texturas.
+
+- Ambos costados usan el mismo generador, con crujías de 8 m centradas en X ±33,2 m y jardín exterior; portadas gemelas abiertas con frontón triangular, alineadas con la fuente en Z = 5 m.
+- El cuerpo sur pasa de 15,6 a 9,6 m de fondo; el patio se alarga, con cuatro canteros curvos y doce chaguaramos simplificados para la ciudad.
+- Se conserva la adaptación de Caracas: mapeo bilineal a las cuatro esquinas, normales transformadas, terraza y relieve, separación de cuerpo/cúpulas/palmas, correcciones previas de caras del convento y bandera continua. No se copia el optimizador del visor.
+- Las cubiertas claras y la cúpula dorada de 1958 no se incorporan a las épocas del mapa. El convento 1772/1843 conserva su geometría. Las fotos actuales orientan las proporciones del conjunto republicano; proyectar esos jardines y retiros a 1889–1946 sigue siendo una hipótesis, no una medida histórica demostrada.
+- Las curvas de vanos usan cuatro segmentos en detalle ciudad republicano (seis en el convento), para conservar el presupuesto global sin aumentar sus límites.
+
+Pruebas de regresión en `tests/unit/capitolio-aereas.test.js`: retiros simétricos, ala sur, alineación del patio, doce palmeras y conservación de su transformación al extraer componentes. El primer commit contiene solo estas pruebas y falla contra main. Capturas reproducibles con `node tests/e2e/capturas-congreso-aereas.mjs URL DESTINO`, mismas cámaras, seis épocas y tinta, en `docs/evidencias/congreso-aereas/`.
+
+Geometría medida contra `8ee371e2`: Congreso 73.096 → 76.856 triángulos; hitos anteriores a 1946 717.208 → 720.968 (tope 722.000), todos 1.197.661 → 1.201.421 (tope 1.202.000). No se cambia ningún límite ni se agrega un draw call. Los vanos simplificados compensan parcialmente los nuevos arcos y jardines. No se modifican datos del pipeline y no hace falta publicar un release de datos.
