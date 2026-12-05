@@ -8,7 +8,6 @@
 import { prepararCasas, extruirCasas, paqueteDeGeometria, transferiblesDe } from './ciudad.js'
 import { repartirEnBaldosas, ordenarPorVida, seVeEntre } from './baldosas.js'
 import { crearCoords } from './coords.js'
-import { crearReparto } from './ciudad-reparto.js'
 
 /**
  * Las baldosas de la parte, de a una: los mensajes `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada
@@ -50,11 +49,13 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * Del lado de la página. `crearTrabajador()`: un worker nuevo (null: sin workers, todo en este hilo);
  * `cuantos`: entre cuántos se reparte. `alLlegar(baldosa)` recibe cada baldosa; `alTerminarPase(pase)` avisa
  * cuando todas las partes terminaron ese pase. La promesa se cumple cuando llegó la ciudad entera y falla si
- * los datos no sirven. `avisar` recibe el motivo cuando una parte se levanta en este hilo.
+ * los datos no sirven. `avisar` recibe el motivo cuando una parte se levanta en este hilo (o cuando no llegó el
+ * módulo que reparte el pak: `cargarReparto`).
  */
 export function pedirCiudad({
   datos, plano, primera = null, cuantos = 1, crearTrabajador = null,
   alLlegar, alTerminarPase = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
+  cargarReparto = () => import('./ciudad-reparto.js'),
 }) {
   const de = crearTrabajador ? Math.max(1, cuantos) : 1
   const terminaron = new Map() // pase → cuántas partes lo terminaron
@@ -63,8 +64,8 @@ export function pedirCiudad({
     if (terminaron.get(pase) === de) alTerminarPase(pase)
   }
 
-  function unaParte({ datos: suyos, baldosas }) {
-    const pedido = baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera }
+  function unaParte({ datos: suyos, baldosas = null, parte = 0 }) {
+    const pedido = baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }
     const llegaron = new Set() // lo que esta parte ya entregó: si el worker se cae a medias, no se repite
     const pasesHechos = new Set()
     const recibir = (mensaje) => {
@@ -108,10 +109,14 @@ export function pedirCiudad({
     })
   }
   return (async () => {
-    if (de === 1) return unaParte({ datos, baldosas: null })
+    if (de === 1) return unaParte({ datos })
     // cada worker recibe solo sus baldosas y el halo de sus vecinas, no el pak entero (src/ciudad-reparto.js); las
-    // partes se arman de a una y entre una y otra la página respira
-    const reparto = crearReparto(datos, crearCoords(plano), de)
+    // partes se arman de a una y entre una y otra la página respira. El módulo llega aparte (no hace falta al abrir);
+    // si no llega, cada worker recibe el pak entero y se queda con su parte, como antes
+    const reparto = await cargarReparto().then(({ crearReparto }) => crearReparto(datos, crearCoords(plano), de), (e) => {
+      avisar(`ciudad: cada worker recibe el pak entero (${e.message})`)
+      return { parte: (parte) => ({ datos, parte }) }
+    })
     const enCamino = []
     for (let parte = 0; parte < de; parte++) {
       await ceder()

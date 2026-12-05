@@ -91,7 +91,9 @@ function igualesBaldosaPorBaldosa(a, b) {
   }
 }
 
-describe('repartirDatos: cada worker, sus baldosas con el halo de las vecinas', () => {
+// cada comparación levanta la ciudad de prueba dos veces (~0,5 s solo; con la suite entera en una máquina cargada,
+// más de los 5 s por omisión)
+describe('repartirDatos: cada worker, sus baldosas con el halo de las vecinas', { timeout: 30_000 }, () => {
   it('la ciudad de prueba cruza bordes de baldosa (si no, el test no prueba nada)', () => {
     const baldosas = repartirEnBaldosas(prepararCasas(datos, coords).casas)
     expect(baldosas.length).toBeGreaterThanOrEqual(8)
