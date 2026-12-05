@@ -98,14 +98,3 @@ export function repartirHitosEnBaldosas(datos, lado = LADO_BALDOSA_M) {
   })
   return { indices: todos, baldosas }
 }
-
-/**
- * Entre qué épocas se mira una baldosa cuyos hitos están entre `distMin` y `distMax` metros de la plaza: espejo
- * de epocaAqui() del shader (src/shader/epocas.js). Mientras la ola de una época a otra pasa por la baldosa, las
- * dos; antes de que llegue, la de partida; ya pasada, la de llegada.
- */
-export function epocasDeBaldosa({ de, a, ola, ancho }, distMin, distMax) {
-  if (ola - distMax >= ancho) return [a, a]
-  if (ola - distMin <= 0) return [de, de]
-  return [de, a]
-}

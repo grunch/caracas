@@ -16,10 +16,20 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, Sphere, Vector3 } from 'three'
 import { crearMaterialHitos, crearMaterialSombraHitos } from './material.js'
 import { rangosVivos, esferaSobreRelieve, alturasBajo } from '../baldosas.js'
-import { epocasDeBaldosa } from './baldosas-hitos.js'
 import { soltarArreglosAlSubir } from '../ciudad-geometria.js'
 
 const MARGEN_RELIEVE_M = 15 // lo que el terreno puede pasarse entre las muestras con que se mide una baldosa (src/casas.js)
+
+/**
+ * Entre qué épocas se mira una baldosa cuyos hitos están entre `distMin` y `distMax` metros de la plaza: espejo
+ * de epocaAqui() del shader (src/shader/epocas.js). Mientras la ola de una época a otra pasa por la baldosa, las
+ * dos; antes de que llegue, la de partida; ya pasada, la de llegada.
+ */
+export function epocasDeBaldosa({ de, a, ola, ancho }, distMin, distMax) {
+  if (ola - distMax >= ancho) return [a, a]
+  if (ola - distMin <= 0) return [de, de]
+  return [de, a]
+}
 
 function atributosHitos({ posiciones, normales, colores, hitos, vidas, anclas, uvs }) {
   return {
