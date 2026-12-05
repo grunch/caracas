@@ -169,7 +169,7 @@ Listo para código, en orden:
    fachada del plano y corregir la manzana (no el plano). Es el paso 3 de #269 (comparar redes y manzanas).
    **Medido** en [`vialidad-1936-ejes.md`](../vialidad-1936-ejes.md); el arreglo (el eje de 1936 por tramo, las dos
    calzadas de hoy y las heredadas de 1936) queda escrito ahí. **El eje de 1936 por tramo está hecho** (§ Paso 1,
-   hecho): arregla la Lecuna (11740, 8645); en la Urdaneta y la Baralt lo que queda es la manzana heredada, y en la
+   hecho): arregla la Lecuna (11740, 8645); en la Urdaneta y la Baralt el sitio sigue igual por la manzana heredada (en la Baralt la reserva todavía pone de 2 a 3,5 m), y en la
    Sucre, la segunda calzada de hoy. Faltan esos dos pasos, cada uno en su PR.
 2. Digitalizar en 1936 y 1946 las predecesoras con nombre (Este–Oeste 1, Norte–Sur 6 y 7, Este–Oeste 10, Oeste 4
    y Este 4) como tramos del registro, con el ancho que dibuja cada plano (#269).

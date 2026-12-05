@@ -215,17 +215,30 @@ def _corridos_que_lo_mueven(tramos, desvios):
             for k, t in enumerate(tramos)}
 
 
+def nudos_fundidos(entrada, salida, tolerancia_px=0.5):
+    """{tramos}: los que tienen una punta que en `salida` cae sobre la de otro nudo de `entrada` (dos nudos distintos
+    que, corridos, quedan en el mismo punto: la red se cierra donde no se cerraba y gana una cara)."""
+    from scipy.spatial import cKDTree
+    puntas = [(k, _clave(t['linea'][i])) for k, t in enumerate(entrada) for i in (0, -1)]
+    def pares(red):
+        puntos = np.asarray([red[k]['linea'][0 if n % 2 == 0 else -1] for n, (k, _) in enumerate(puntas)], float)
+        return {(a, b) for a, b in cKDTree(puntos).query_pairs(tolerancia_px) if puntas[a][1] != puntas[b][1]}
+    nuevos = pares(salida) - pares(entrada)
+    return {puntas[n][0] for par in nuevos for n in par}
+
+
 def centrar_sin_cruces(tramos, desvios, metro):
     """(tramos centrados, índices que no se corrieron): como `centrar`, pero el tramo corrido que deja la red con
-    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936), por él mismo o por el
-    nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al menos uno: termina, y la red que devuelve no
-    tiene cruces que no estuvieran ya en la red de hoy."""
+    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936) o con dos nudos fundidos
+    en uno (`nudos_fundidos`), por él mismo o por el nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al
+    menos uno: termina, y la red que devuelve no tiene cruces ni nudos fundidos que no estuvieran ya en la red de hoy."""
     desvios, descartados = dict(desvios), []
     previos = set(cruces_sin_nudo(tramos))
     while True:
         salida = centrar(tramos, desvios, metro)
         mueven = _corridos_que_lo_mueven(tramos, desvios)
-        culpables = sorted({v for par in set(cruces_sin_nudo(salida)) - previos for k in par for v in mueven[k]})
+        tocados = {k for par in set(cruces_sin_nudo(salida)) - previos for k in par} | nudos_fundidos(tramos, salida)
+        culpables = sorted({v for k in tocados for v in mueven[k]})
         if not culpables:
             return salida, sorted(descartados)
         descartados += culpables

@@ -159,9 +159,10 @@ mismo que en 1936):
 Lo que dice:
 
 - **La Lecuna (11740, 8645) queda arreglada**: el sitio la deja 1,62 m más ancha que el plano (antes, 7,75 m).
-- **En la segunda de la Urdaneta y las dos de la Baralt** la reserva ya no borra casas (las casas de 1936 quedan a
-  0,5–3,5 m del plano), pero **el sitio no cambia**: lo que se ve en 1936 es la manzana heredada, que no depende de
-  las casas. Todo el ancho de más es ahora del paso 3.
+- **En la segunda de la Urdaneta y las dos de la Baralt** la reserva borra menos (lo que pone de más baja de 6 a
+  0,5 m en la Urdaneta y de 6 y 4,5 a 3,5 y 2 m en la Baralt), pero **el sitio no cambia**: lo que se ve en 1936 es
+  la manzana heredada, que no depende de las casas. Ahí el ancho de más del sitio queda en manos del paso 3, y en la
+  Baralt la reserva todavía pone de 2 a 3,5 m en las casas de 1936.
 - **La Sucre** no mejora: su calzada sur sigue sin correr (paso 2). La Fuerzas Armadas y la segunda de la Lecuna se
   mueven menos que el error de la medida (±1 m).
 
@@ -184,16 +185,20 @@ un quiebre al eje. Las demás no se revisaron una por una.
 ```sh
 D=fuentes/derivados
 .venv/bin/python tools/geo/ejes_1936.py $D/1936/segmentacion/mosaico/clases-costura.png $D/1936/tramos.json \
-  docs/mediciones/vialidad/ejes-1936.json \
+  /tmp/ejes-1936.json \
   --descomponer $D/1936/ciudad-1936.json $D/retiro1936/manzanas-1936-informe.json $D/retiro1946/manzanas-1946-informe.json
 ```
 
 Lee los derivados y escribe solo el informe. El informe guarda el sha256 de cada entrada; las de esta medición son
 los derivados de `/disco/dev/caracas-datos` del 3 y el 4 de diciembre de 2026 (`tramos.json` y `ciudad-1936.json`
 del paso `calles-nuevas`/`vectorizar` del 3, los informes de manzanas del 4). Los parámetros (`ALCANCE_M`,
-`DESVIO_MINIMO_M`, `DISPERSION_MAXIMA_M`…) están en el informe y en el módulo. Desde el paso 1, `tramos.json` ya sale de `calles-nuevas` con los ejes
-centrados: el informe sobre él mide esa red (lo que ahí se llama `red_de_hoy` es la que recibe). La medición del
-paso 1 (`mediciones/vialidad/ejes-1936-centrados.json`) se corrió sobre los datos regenerados.
+`DESVIO_MINIMO_M`, `DISPERSION_MAXIMA_M`…) están en el informe y en el módulo.
+
+**No lo escribas sobre `mediciones/vialidad/ejes-1936.json`.** Ese informe es la medición de la red de hoy, con el
+sha256 de su `tramos.json` (el de antes del paso 1). Desde el paso 1, `tramos.json` sale de `calles-nuevas` con los
+ejes centrados, y el informe sobre él mide esa red (lo que ahí se llama `red_de_hoy` es la red que recibe). Con los
+datos regenerados, ese mismo comando da la columna «después» de los nueve tramos y la reserva de 191.619 m² que
+guarda `mediciones/vialidad/ejes-1936-centrados.json`.
 
 ## Límites
 
