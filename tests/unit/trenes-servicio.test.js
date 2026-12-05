@@ -34,13 +34,34 @@ describe('la tabla «Qué tren corre en cada época» de #554', () => {
     expect(lineasEn(5)).toEqual(['la-guaira', 'central', 'gran-ferrocarril'])
   })
 
-  test('en 1946 no corre el Central: su fin está sin resolver (hacia 1947 o 1953)', () => {
-    expect(lineasEn(6)).toEqual(['la-guaira', 'gran-ferrocarril'])
-    const central = servicio('central', 6)
-    expect(central.corre).toBe(false)
+  test('en 1946 corren los tres; el Central, como reconstrucción probable (circula hasta 1953)', () => {
+    // Arrange
+    const epoca = 6
+    // Act
+    const central = servicio('central', epoca)
+    // Assert
+    expect(lineasEn(epoca)).toEqual(['la-guaira', 'central', 'gran-ferrocarril'])
+    expect(central.corre).toBe(true)
+    expect(central.probable).toBe(true)
     expect(central.incierto).toBe(true)
-    expect(central.motivo).toMatch(/1947/)
-    expect(central.fuentes).toEqual(expect.arrayContaining(['f46', 'css', 'plano1946']))
+    expect(central.motivo).toMatch(/reconstrucción probable/)
+    expect(central.motivo).toMatch(/1953/)
+    expect(central.motivo).toMatch(/ilustrativo/)
+    expect(central.fuentes).toEqual(expect.arrayContaining(['fsr', 'cil21', 'f46', 'stiles49', 'plano1946']))
+  })
+
+  test('solo el Central de 1946 va como reconstrucción probable', () => {
+    const probables = tablaDeServicio().filter((f) => f.probable).map((f) => [f.linea, f.año])
+    expect(probables).toEqual([['central', 1946]])
+    for (const f of tablaDeServicio()) expect(typeof f.probable, `${f.linea} ${f.epoca}`).toBe('boolean')
+  })
+
+  test('el Central muere en 1953, probable (inferida en la ficha): FAC y Cilento', () => {
+    const central = LINEAS_SERVICIO.find((l) => l.linea === 'central')
+    expect([central.muere.año, central.muere.certeza, central.muere.incierto]).toEqual([1953, 'inferida', true])
+    expect(central.muere.fuentes).toEqual(['fsr', 'cil21'])
+    expect(central.sinResolver).toEqual([])
+    expect(servicio('central', 5).probable).toBe(false)
   })
 
   test('la tabla completa, época por época', () => {
@@ -48,7 +69,7 @@ describe('la tabla «Qué tren corre en cada época» de #554', () => {
     expect(tabla).toHaveLength(LINEAS_SERVICIO.length * EPOCAS.length)
     const marca = (linea, epoca) => (tabla.find((f) => f.linea === linea && f.epoca === epoca).corre ? '✅' : '—')
     expect(EPOCAS.map((e) => LINEAS_SERVICIO.map((l) => marca(l.linea, e)).join(' '))).toEqual([
-      '— — —', '— — —', '— — —', '✅ ✅ —', '✅ ✅ ✅', '✅ ✅ ✅', '✅ — ✅',
+      '— — —', '— — —', '— — —', '✅ ✅ —', '✅ ✅ ✅', '✅ ✅ ✅', '✅ ✅ ✅',
     ])
   })
 
@@ -79,8 +100,8 @@ describe('cuadra con las rutas (src/trenes/rutas.js)', () => {
 
   test('rutasConTren devuelve las rutas mismas, sin copiarlas, y acepta otras rutas', () => {
     expect(rutasConTren(4).every((r) => RUTAS.includes(r))).toBe(true)
-    const falsas = [{ linea: 'central', epoca: 6 }, { linea: 'central', epoca: 5 }]
-    expect(rutasConTren(6, falsas)).toEqual([])
+    const falsas = [{ linea: 'gran-ferrocarril', epoca: 3 }, { linea: 'central', epoca: 5 }]
+    expect(rutasConTren(3, falsas)).toEqual([])
     expect(rutasConTren(5, falsas)).toEqual([falsas[1]])
   })
 })
@@ -96,7 +117,7 @@ describe('cada fecha sale de docs/evidencias/rieles.json', () => {
 
   test('cada fuente citada existe en la ficha de evidencias', () => {
     const citadas = LINEAS_SERVICIO.flatMap((l) => [
-      ...l.nace.fuentes, ...l.muere.fuentes, ...l.sinResolver.flatMap((s) => s.fuentes),
+      ...l.nace.fuentes, ...l.muere.fuentes, ...l.sinResolver.flatMap((s) => s.fuentes), ...l.probables.flatMap((p) => p.fuentes),
       ...l.contradicciones.flatMap((c) => c.afirmaciones.map((a) => a.fuente)),
     ])
     for (const f of citadas) expect(Object.keys(RIELES.fuentes), f).toContain(f)
@@ -141,6 +162,26 @@ describe('cada fecha sale de docs/evidencias/rieles.json', () => {
       const texto = JSON.stringify([...t.contradicciones.filter((c) => c.estado === 'pendiente'), ...t.desconocido])
       for (const s of l.sinResolver) expect(texto, `${l.linea} ${s.año}`).toContain(String(s.año))
     }
+  })
+
+  test('cada año probable es una etapa de su tramo que existe con certeza inferida, y sus fuentes la sostienen', () => {
+    for (const l of LINEAS_SERVICIO) {
+      for (const p of l.probables) {
+        const etapa = tramo(l).etapas.find((e) => e.anio === p.año)
+        expect([etapa?.estado, etapa?.certeza], `${l.linea} ${p.año}`).toEqual(['existente', 'inferida'])
+        for (const f of etapa.fuentes) expect(p.fuentes, `${l.linea} ${p.año}`).toContain(f)
+        // nace antes y muere después: probable no tapa una fecha que diga que no corría
+        expect(l.nace.año < p.año && l.muere.año > p.año, `${l.linea} ${p.año}`).toBe(true)
+      }
+    }
+  })
+
+  test('el ancho de vía de 1,067 m del Central sale del informe de Stiles (1949)', () => {
+    const t = tramo(LINEAS_SERVICIO.find((l) => l.linea === 'central'))
+    const ancho = t.cronologia.find((c) => /1,067 m/.test(c.dice))
+    expect(ancho.fuentes).toEqual(['stiles49'])
+    expect(ancho.cita).toMatch(/1·067 metres/)
+    expect(ancho.cita).toMatch(/Caracas to Ocumare del Tuy/)
   })
 
   test('lo dudoso queda marcado como incierto', () => {

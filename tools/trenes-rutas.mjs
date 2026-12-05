@@ -64,6 +64,7 @@ function definiciones() {
     patio('calvario', '1936', 0),
     patio('palo-grande', '1936', 1),
   ]
+  const CE36 = [patio('central', '1936', 0), patio('sabana-grande', '1936', 0)]
   const fin36LG = { tipo: 'borde', motivo: `al pie de la montaña, al norte de Catia: ${BORDE_LECTURA_1936} (sube en curvas hasta el borde de la hoja)` }
   const fin36GF = { tipo: 'borde', motivo: `al oeste del patio de Palo Grande: ${BORDE_LECTURA_1936} hacia Antímano` }
   return [
@@ -78,7 +79,10 @@ function definiciones() {
     { linea: 'central', epoca: 4, estacion: 'fc-central', fin: { tipo: 'borde', motivo: 'al este, hacia Petare: donde el plano de Razetti termina el signo de la vía' },
       piezas: [de11('central', 0)] },
     { linea: 'central', epoca: 5, estacion: 'fc-central', fin: { tipo: 'borde', motivo: 'al este de Sabana Grande: el borde del dibujo del plano de 1936' },
-      piezas: [patio('central', '1936', 0), patio('sabana-grande', '1936', 0)] },
+      piezas: CE36 },
+    // El plano de 1946, calzado del original, dibuja la vía sobre la de 1936 (docs/rieles-evidencia.md, hallazgo 7)
+    { linea: 'central', epoca: 6, estacion: 'fc-central', fin: { tipo: 'borde', motivo: 'al este de Sabana Grande: el borde del dibujo del plano de 1936; el plano de 1946 sigue la vía hasta el borde de la hoja, pero esa punta no se leyó' },
+      piezas: CE36 },
     { linea: 'gran-ferrocarril', epoca: 4, estacion: 'cano-amarillo', intermedia: 'palo-grande', fin: { tipo: 'borde', motivo: 'al suroeste de Palo Grande, junto al Matadero: donde el plano de Razetti termina el signo, junto al rótulo «G. F. V.»' },
       piezas: [
         patio('la-guaira', '1911', 1), de11('gran-ferrocarril', 0),
@@ -93,7 +97,6 @@ function definiciones() {
 /** Las líneas y épocas sin ruta, con su motivo (la tabla «Qué tren corre en cada época» del issue). */
 export const FUERA = Object.freeze([
   { linea: 'gran-ferrocarril', epoca: 3, motivo: 'En 1889 la línea va «en obra»: su primer tramo abre en 1890 (docs/rieles-evidencia.md). El plano dibuja la vía, pero no lleva tren.' },
-  { linea: 'central', epoca: 6, motivo: 'En 1946 no se sabe si había servicio: la FAC dice que deja de funcionar hacia 1947 y Morrison que los rieles se levantan en 1953 (docs/rieles-evidencia.md). Mientras no se resuelva, no lleva tren.' },
 ])
 
 const NOMBRES = { 'la-guaira': 'Ferrocarril La Guaira–Caracas', central: 'Ferrocarril Central de Venezuela', 'gran-ferrocarril': 'Gran Ferrocarril de Venezuela' }
