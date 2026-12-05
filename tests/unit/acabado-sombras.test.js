@@ -270,4 +270,26 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     // y en la escena se siguen viendo
     expect(liviano.arboles.userData.grupos.some((g) => g.lejos.visible)).toBe(true)
   })
+
+  test('el alcance liviano vale también árbol por árbol: el material de sombra descarta los que quedan más lejos (revisión de #578)', () => {
+    // Arrange: una baldosa de árboles mide 2 km; la cámara cerca de un borde
+    const camara = camaraEn(0, 150, 200)
+    const liviano = armar({ camara, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_LIVIANO_M })
+    const completo = armar({ camara })
+    // Act
+    liviano.acabado.dibujar()
+    completo.acabado.dibujar()
+    // Assert: el material de sombra sabe dónde está el ojo y hasta dónde tiran
+    const u = liviano.arboles.customDepthMaterial.uniforms.uSombraCorta.value
+    expect([u.x, u.y, u.z]).toEqual([camara.position.x, camara.position.y, camara.position.z])
+    expect(u.w).toBe(ALCANCE_SOMBRA_ARBOLES_LIVIANO_M)
+    expect(completo.arboles.customDepthMaterial.uniforms.uSombraCorta.value.w).toBeGreaterThan(1e8)
+    // y el vértice de sombra saca de la vista a la instancia que queda más lejos
+    const { defines, vertexShader } = liviano.arboles.customDepthMaterial
+    expect(defines.SOMBRA_CORTA).toBeDefined()
+    expect(vertexShader).toMatch(/#ifdef SOMBRA_CORTA[\s\S]*uSombraCorta\.w[\s\S]*gl_Position = vec4\(2\.0, 2\.0, 2\.0, 1\.0\)/)
+    // el material de la escena no lo hace
+    expect(liviano.arboles.material.defines?.SOMBRA_CORTA).toBeUndefined()
+  })
 })
+
