@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest'
 import {casasDeFila} from '../../tools/manzanas-1772-lib.mjs'
 import {integrarManzanasEpoca} from '../../tools/manzanas-1843-lib.mjs'
 import {ALA} from '../../src/alas.js'
+import {sinArbolesBajoTechos} from '../../tools/manzanas-arboles-lib.mjs'
 
 // #559, revisión del dueño: el frente de 1936 es una fila de casas sobre la calle, un lote por casa
 describe('casasDeFila: los frentes de 1936',()=>{
@@ -124,5 +125,23 @@ describe('integrarManzanasEpoca: la casa nueva cuenta con la holgura (#574, Code
   const huella=[[0,2.8],[10,2.8],[10,12],[0,12]]
   const {informe}=integrarManzanasEpoca(datos,nueva,5,{trasFrentes:new Map([[0,{huella,lote:huella}]]),metro:1})
   expect(informe.casasRecortadasTrasFrente).toBe(1)
+ })
+})
+
+describe('los árboles bajo la casa recortada (#574, Codex)',()=>{
+ it('integrarManzanasEpoca devuelve los techos de las alas de cada recortada, sin el patio ni el solar',()=>{
+  const datos={vertices:[0,0,10,0,10,10,0,10],techos:[[0,4]],vida:[[1,5]],historia:[[1,1,1,1,1,1]],paletas:[3],vuelos:[255],marcos:[[0,0,0,1,0,10,10,1,4,0,0]],alas:[]}
+  const nueva=[{id:'F',arboles:[],casas:[{huella:[[0,-2],[10,-2],[10,2],[0,2]],pisos:1,semilla:1,paleta:2,marco:[0,-2,1,0,10,4,0,4],alas:[[ALA.FRENTE,0,0,10,4]]}]}]
+  const huella=[[0,2.8],[10,2.8],[10,10],[0,10]]
+  const {informe}=integrarManzanasEpoca(datos,nueva,5,{trasFrentes:new Map([[0,{huella,lote:huella}]]),metro:1})
+  expect(informe.techosRecortadosTrasFrente.length).toBeGreaterThan(0)
+  // la crujía nueva arranca en la fachada nueva (y = 2,8)
+  expect(informe.techosRecortadosTrasFrente.some(t=>t.some(([,y])=>Math.abs(y-2.8)<1e-9))).toBe(true)
+ })
+ it('sinArbolesBajoTechos quita de las manzanas los árboles que caen bajo un techo, sin tocar el original',()=>{
+  const manzanas=[{id:'M',arboles:[{x:5,y:5,r:2,nace:5,muere:6},{x:50,y:50,r:2,nace:5,muere:6}]}]
+  const salida=sinArbolesBajoTechos(manzanas,[[[0,0],[10,0],[10,10],[0,10]]])
+  expect(salida[0].arboles).toEqual([{x:50,y:50,r:2,nace:5,muere:6}])
+  expect(manzanas[0].arboles).toHaveLength(2)
  })
 })
