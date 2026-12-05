@@ -1,0 +1,55 @@
+{
+  "issue": 567,
+  "fecha": "2026-12-05",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). Las formas se leyeron sobre el plano de Mestre de 1889 calzado al mosaico (fuentes/derivados/1889/calzado.tif, recorte [5853, 2729, 15838, 10555]: el píxel (i, j) del calzado es el (5853 + i, 2729 + j) del mosaico), ampliado cuatro veces con una cuadrícula de 10 px. El círculo se ajustó por mínimos cuadrados a los 223 píxeles oscuros de su trazo (luminancia < 110, a entre 14 y 26 px del centro leído a ojo). Las lecturas de 1911 son sobre fuentes/derivados/1911/calzado.tif y las de 1936, sobre fuentes/derivados/1936/mosaico.tif.",
+  "calce": {
+    "plano": "1889-bnf-mestre",
+    "rmsLooM": 7.81,
+    "p90M": 13.11,
+    "maxM": 19.14,
+    "gcpsCercanos": "Los cuatro puntos de apoyo del calce más cercanos al solar (tools/geo/gcp/calce-1889-bnf-mestre.json, a 29, 86, 102 y 119 m del centro del solar) tienen residuos dejando uno fuera de 9,58, 3,34, 2,78 y 8,7 m."
+  },
+  "leyenda": {
+    "1889": "31 «Gasómetro» (columna Edificios de las Explicaciones del plano de Mestre); 30 «Cárcel», al lado. Recorte: docs/capturas/gasometro-567/leyenda-1889.png",
+    "1911": "49 «Oficina de la Luz Eléctrica.—Av. Sur.—Hoyo á Castán.» (Edificios públicos, plano de Razetti). Recorte: docs/capturas/gasometro-567/leyenda-1911.png"
+  },
+  "circulo": {
+    "centroPx": [8687.3, 8531.6],
+    "radioPx": 20.25,
+    "rmsAjustePx": 0.76,
+    "diametroM": 20,
+    "nota": "20,25 m de diámetro entre los ejes del trazo, que tiene unos 2 px (1 m) de grueso: a 1:5.000 son 4 mm del plano. Se toman 20 m."
+  },
+  "solar": {
+    "esquinasPx": { "noroeste": [8663, 8431], "noreste": [8757, 8450.5], "sureste": [8725, 8618], "suroeste": [8632, 8594] },
+    "centroPx": [8694.25, 8523.4],
+    "eje": [0.9798, 0.2001],
+    "anchoM": 48,
+    "fondoM": 84,
+    "nota": "El borde norte es la línea que parte la cuadra (al norte queda otro solar en blanco, sin número); los bordes este, sur y oeste son los de la cuadra. Lados: norte 96 px, sur 96 px, oeste 166 px, este 170 px. El eje es el del hito hospital-civil-hoyo, de la misma cuadra doble del modelo; el borde norte leído va en la dirección (0,979, 0,203)."
+  },
+  "cuerpo": {
+    "esquinasPx": { "noroeste": [8724.5, 8447], "noreste": [8752.5, 8450.5], "sureste": [8750, 8488.75], "suroeste": [8717.5, 8481.25] },
+    "centroPx": [8736.1, 8466.9],
+    "anchoM": 14,
+    "fondoM": 18,
+    "nota": "Rosado (edificio), sin número, en la esquina noreste del solar, sobre la línea que parte la cuadra. Lados: norte 28 px, sur 33 px, oeste 35 px, este 38 px; se toman 14 × 18 m."
+  },
+  "enElMarco": {
+    "origen": "el centro del círculo",
+    "solar": { "a": 2.6, "b": -4.7 },
+    "cuerpo": { "a": 17.4, "b": -36.6 }
+  },
+  "lecturas": {
+    "1772": "La cuadra, sin nada que la distinga.",
+    "1843": "La cuadra, sin nada que la distinga.",
+    "1889": "31 «Gasómetro»: el círculo rosado y el cuerpo rosado de la esquina noreste en el solar en blanco del sur de la cuadra; al oeste, del otro lado de la calle, 29 «Hospital civil» y 30 «Cárcel».",
+    "1911": "Sin círculo. La cuadra en tres partes: un solar en blanco al norte, el bloque rojo 49 «Oficina de la Luz Eléctrica» en el medio y otro solar en blanco al sur. El tranvía corre por la Avenida Sur, al este.",
+    "1936": "Sin círculo. La cuadra con un conjunto de patios al norte, un cuadrito suelto y cuerpos bajos al sur; al oeste, el solar libre de «La Cárcel».",
+    "1946": "No se leyó: el hito no llega a 1946."
+  },
+  "desacuerdos": [
+    "Mestre dibuja la cuadra de 48 m de ancho; Razetti (1911) y el DCN (1936) la dan de unos 34 a 35 m, con la Avenida Sur más ancha al este. En el modelo de 1889 la cuadra es parte de la manzana doble U1843-0264-A0, que llega hasta x = 8772: el solar leído queda dentro de ella entero."
+  ],
+  "r13": "Medido el 5-12-2026 con tools/geo/hitos_manzanas.py (vía tools/hitos-manzanas.mjs y hitosConPlanta) contra los informes de retiro de fuentes/derivados/retiro<año> (del 5-12-2026), con y sin el hito: en 1889 el recinto (el solar, 4.032 m²) cae entero en U1843-0264-A0 (13.270 m², el 30,4 % de ella), clase «chico». Con La Rotunda (3.542 m²) y el Hospital Civil (1.960 m²), los recintos ocupan el 71,8 % de esa manzana: pasa de «conservar» (41,5 %) a «retirar» por ocupar la mayor parte, y se retira entera en 1889, como dibuja Mestre: ninguna casa en las dos cuadras. Las otras cinco épocas no cambian (el hito no vive en ellas)."
+}
