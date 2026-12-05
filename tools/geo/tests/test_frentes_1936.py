@@ -162,6 +162,7 @@ def test_dos_referencias_que_se_pisan_no_dan_dos_frentes_encima():
 # --- #559, revisión del dueño: solo franjas de fachada, en lotes, y sin la fila vieja detrás ---
 
 from shapely.geometry import LineString  # noqa: E402
+from shapely.ops import unary_union  # noqa: E402
 
 from frentes_1936 import AREA_MAXIMA_M2, FONDO_MAXIMO_M, HASTA_EL_EJE_M, LOTE_M, casas_tras_frentes, lotes_de  # noqa: E402
 
@@ -178,12 +179,23 @@ def test_el_frente_es_una_franja_de_fachada_y_no_rellena_la_cuadra():
     assert len(frente['lotes']) == round(94 / LOTE_M)
 
 
-def test_una_pieza_irregular_no_es_un_frente():
-    # una L: la franja de la calle y un brazo que se mete entre dos heredadas
+def test_entre_dos_heredadas_el_frente_entra_solo_el_fondo_de_una_casa():
+    # una L: la franja de la calle y un brazo de 45 m que se mete entre dos heredadas; del brazo solo entra el lote
+    # de una casa del plano, y el frente es la suma de sus lotes
     viejas = [box(3, 12, 40, 57), box(52, 12, 97, 57)]
     (frente,) = frentes([ref(box(3, 3, 97, 57))], viejas, [], [CALLE_SUR], todo_edificado, [], 5, 1)
-    # el brazo se cae (más hondo que ancho) y queda solo la franja sobre la calle
-    assert Polygon(frente['limite']).bounds[3] <= 12 + 1e-9
+    limite = Polygon(frente['limite'])
+    assert limite.bounds[3] <= HASTA_EL_EJE_M + FONDO_MAXIMO_M + 1e-6
+    assert limite.symmetric_difference(unary_union([Polygon(l) for l in frente['lotes']])).area < 1e-6
+
+
+def test_cada_lote_llega_a_la_fachada_de_la_heredada_que_tiene_detras():
+    # la heredada está escalonada: a 18 m de la calle en la mitad oeste y a 10 m en la este
+    viejas = [box(3, 18, 50, 57), box(50, 10, 97, 57)]
+    (frente,) = frentes([ref(box(3, 3, 97, 57))], viejas, [], [CALLE_SUR], todo_edificado, [], 5, 1)
+    fondos = {round(l[0][0]): round(max(v[1] for v in l)) for l in frente['lotes']}
+    assert all(f == 18 for x, f in fondos.items() if x < 40)
+    assert all(f == 10 for x, f in fondos.items() if x > 50)
 
 
 def test_lo_edificado_entre_dos_heredadas_no_es_un_frente():
@@ -273,3 +285,10 @@ def test_la_casa_de_enfrente_no_es_la_fila_vieja():
              'marcos': [[0, 10, 22, 1, 0, 15, 12, 1, 4]]}
     frente = box(3, 3, 97, 14)
     assert casas_tras_frentes(datos, [frente], 5, 1, ejes=[LineString([(-10, 18), (110, 18)])]) == []
+
+
+def test_un_frente_que_tras_el_retiro_no_da_lotes_no_entra():
+    # 5,5 m de fondo: tras el retiro de 1 m le quedan 3,5, menos que una casa
+    casas = datos([box(3, 3, 97, 57)])
+    vieja = heredada(box(3, 8.5, 97, 57))
+    assert preparar(casas, [vieja], [], [CARA], 5, 1, edificado=todo_edificado)['manzanas'] == []
