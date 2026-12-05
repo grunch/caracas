@@ -10,8 +10,6 @@ import { alcanzables } from '../../tools/rendimiento/grafo-imports.mjs'
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url))
 const leer = (ruta) => readFileSync(ruta, 'utf8')
 const hojas = [`${SRC}hitos/livianos.js`]
-// lo que marcas-datos comparte con la página a propósito: las constantes de fuentes de los hitos (1,4 kB gzip)
-const COMPARTIDOS = ['hitos/fuentes.js']
 
 describe('el JS de entrada sin los datos de las marcas', () => {
   test('desde src/main.js ningún import estático llega a src/marcas-datos.js ni a los módulos que reúne', () => {
@@ -20,11 +18,12 @@ describe('el JS de entrada sin los datos de las marcas', () => {
 
     // Act
     const entrada = alcanzables(`${SRC}main.js`, leer, { hojas })
-    const enLaEntrada = deMarcas.filter((r) => !COMPARTIDOS.includes(r) && entrada.has(`${SRC}${r}`))
+    const enLaEntrada = deMarcas.filter((r) => entrada.has(`${SRC}${r}`))
 
     // Assert: el grafo se leyó entero (no un main.js vacío) y marcas-datos sigue reuniendo sus módulos
     expect(entrada.size).toBeGreaterThan(50)
     expect(deMarcas).toContain('puentes-cruces-datos.js')
+    expect(deMarcas).toContain('hitos/fuentes.js')
     expect(enLaEntrada.sort()).toEqual([])
   })
 
