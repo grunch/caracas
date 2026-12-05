@@ -148,9 +148,11 @@ const cabe = (plan, s0, sentido) => {
  */
 function salida(plan, punta) {
   const sentido = punta === 0 ? 1 : -1
-  let s = cadena(plan, punta, sentido).at(-1)
-  while (!cabe(plan, s, -sentido)) s += sentido * 0.01
-  return s
+  const otra = plan.largoM - punta
+  for (let s = cadena(plan, punta, sentido).at(-1); (otra - s) * sentido > 0; s += sentido * 0.01) {
+    if (cabe(plan, s, -sentido)) return s
+  }
+  throw new Error(`movimiento: el tren no cabe en la ruta ${plan.ruta.id}: ningún tramo da la distancia de sus enganches`)
 }
 
 /** La velocidad tope (m/s) en cada muestra de la ruta, más baja donde la pendiente pasa de la de montaña. */
@@ -182,7 +184,7 @@ const topeEn = ({ muestras, vmax }, s) => vmax[Math.min(vmax.length - 1, Math.ma
 function marcha(tope, desde, hasta) {
   const largo = Math.abs(hasta - desde)
   const sentido = Math.sign(hasta - desde)
-  const n = Math.max(1, Math.ceil(largo / PASO_M))
+  const n = Math.max(2, Math.ceil(largo / PASO_M)) // al menos una muestra en medio: un tramo corto también lleva velocidad
   const ds = largo / n
   const ss = Array.from({ length: n + 1 }, (_, k) => desde + sentido * ds * k)
   const lim = ss.map((s) => topeEn(tope, s))
@@ -190,7 +192,7 @@ function marcha(tope, desde, hasta) {
   for (let k = 1; k < n; k++) v[k] = Math.min(lim[k], Math.sqrt(v[k - 1] ** 2 + 2 * MARCHA.aceleracion * ds))
   for (let k = n - 1; k > 0; k--) v[k] = Math.min(v[k], Math.sqrt(v[k + 1] ** 2 + 2 * MARCHA.frenado * ds))
   const ts = v.reduce((acc, _, k) => (k === 0 ? [0]
-    : [...acc, acc[k - 1] + (v[k - 1] + v[k] > 0 ? (2 * ds) / (v[k - 1] + v[k]) : Math.sqrt((2 * ds) / MARCHA.aceleracion))]), [])
+    : [...acc, acc[k - 1] + (2 * ds) / (v[k - 1] + v[k])]), [])
   return { ss, vs: v, ts }
 }
 
@@ -256,8 +258,8 @@ function enMarcha(f, dt) {
   const [v0, v1] = [vs[lo], vs[hi]]
   const velocidad = v0 + ((v1 - v0) * tau) / lapso
   // la velocidad cambia lineal en el tiempo dentro de la muestra: lo recorrido es su integral, que en todo el
-  // lapso da justo el paso (lapso = 2·ds / (v0 + v1)); si las dos son 0 (un tramo de una sola muestra), en línea
-  const avance = v0 + v1 > 0 ? v0 * tau + ((v1 - v0) * tau * tau) / (2 * lapso) : (Math.abs(ss[hi] - ss[lo]) * tau) / lapso
+  // lapso da justo el paso (lapso = 2·ds / (v0 + v1); con dos muestras o más, v0 + v1 > 0 siempre)
+  const avance = v0 * tau + ((v1 - v0) * tau * tau) / (2 * lapso)
   return { s: ss[lo] + Math.sign(ss[hi] - ss[lo]) * avance, velocidad }
 }
 

@@ -314,6 +314,23 @@ describe('el modo quieto (?quieto, ?capture)', () => {
     expect(() => planDeViaje(corta)).toThrow(/corta/)
   })
 
+  test('una ruta plegada, donde ningún par de puntos queda a un enganche, da error en vez de colgarse', () => {
+    // un zigzag de 5 m de ancho y 300 m de largo: la cuerda más larga no llega a los 9 m del primer enganche
+    const zigzag = Array.from({ length: 61 }, (_, k) => [k % 2 ? 10 : 0, k * 0.1])
+    const plegada = { ...JUGUETE, puntos: zigzag, paradas: [{ id: 'a', tipo: 'estacion', s: 0 }] }
+    expect(() => planDeViaje(plegada)).toThrow(/no cabe/)
+  })
+
+  test('un tramo de menos de un metro entre dos paradas también lleva velocidad', () => {
+    // la parada en 990,25 m deja a la locomotora a 999,5 m: el último tramo de la ida mide medio metro
+    const p = planDeViaje({ ...JUGUETE, paradas: [JUGUETE.paradas[0], { id: 'b', tipo: 'intermedia', s: 990.25 }] })
+    const ultima = p.fases.filter((f) => f.fase === 'ida').at(-1)
+    expect(Math.abs(ultima.ss.at(-1) - ultima.ss[0])).toBeLessThan(1)
+    const medio = estadoEn(p, (ultima.t0 + ultima.t1) / 2)
+    expect(medio.velocidad).toBeGreaterThan(0)
+    expect(medio.vehiculos[0].s).toBeGreaterThan(ultima.ss[0])
+  })
+
   test('una línea sin tren definido no se puede recorrer', () => {
     expect(() => planDeViaje({ ...JUGUETE, linea: 'tranvia' })).toThrow(/tranvia/)
   })
