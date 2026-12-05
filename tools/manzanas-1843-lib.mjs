@@ -36,7 +36,9 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
    if(cedeAnteNueva.has(i)){
     copiar(i,[n,f])
     const nueva=trasFrentes.get(i)
-    if(!nueva?.huella){informe.casasRetiradasTrasFrente++;return}
+    // si además entra en un hito en pie (recortadas), recortarla dos veces no deja una casa de fila: se retira, así no
+    // conserva lo que pisa el hito ni la franja (Codex en #574; con los datos de 1936 y 1946 no hay ninguna)
+    if(!nueva?.huella||recortadas.has(i)){informe.casasRetiradasTrasFrente++;return}
     const casa=casaDeLote(nueva.lote,{semilla:`recortada-${i}`,metro,paleta:datos.paletas[i],huella:nueva.huella})
     if(!casa){informe.casasRetiradasTrasFrente++;return}
     const k=ciudad.techos.length,inicio=ciudad.vertices.length/2,h=[...datos.historia[i]];if(epoca<6)h[epoca]=h[epoca-1]
