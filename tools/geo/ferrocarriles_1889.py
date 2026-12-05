@@ -192,7 +192,7 @@ def main():
             'bocaNorte': list(TUNEL['bocaNorte']), 'bocaSur': list(TUNEL['bocaSur']),
             'largoEnElPlanoM': round(math.dist(TUNEL['bocaNorte'], TUNEL['bocaSur']) * METRO),
             'bocaSurAlInicioDe1936M': round(math.dist(TUNEL['bocaSur'], INICIO_1936) * METRO),
-            'nota': 'El plano dibuja el túnel con dos líneas finas de trazos entre dos barras que cierran el signo ajedrezado, bajo el Paseo El Calvario. En el calce de 1889 las bocas quedan a esa distancia; el comentario del 4-12-2026 en #273 cita 240 m (informe del Gran Ferrocarril de 1891) y 285 m (Bulletin of the Pan American Union, 1913), sin cotejar en este PR. El sitio no dibuja nada entre las bocas. La boca sur queda a «bocaSurAlInicioDe1936M» de donde el plano de 1936 empieza a dibujar la vía (7042, 7410): puede ser el calce o el sitio.',
+            'nota': 'El plano dibuja el túnel con dos líneas finas de trazos entre dos barras que cierran el signo ajedrezado, bajo el Paseo El Calvario. En el calce de 1889 las bocas quedan a esa distancia; las fuentes no cierran: 240 m en el informe del Gran Ferrocarril de 1891 (sin cotejar en el original), 285 m en The Engineer (1909) y en el Bulletin of the Pan American Union (1913), cotejados, y unos 100 m en Perri (2004), que además lo hace del Ferrocarril Central (docs/rieles-evidencia.md, «Largo del túnel de El Calvario»). El sitio no dibuja nada entre las bocas. La boca sur queda a «bocaSurAlInicioDe1936M» de donde el plano de 1936 empieza a dibujar la vía (7042, 7410): puede ser el calce o el sitio.',
         },
     }
     DOSSIER.write_text(json.dumps(dossier, ensure_ascii=False, indent=2) + '\n')

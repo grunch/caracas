@@ -52,6 +52,19 @@ export function historiaEnEpoca([h0, h1], e) {
   return { estilo: byte % 16, pisos: Math.floor(byte / 16) }
 }
 
+/** El anillo del techo que empieza en el vértice `inicio` del pak, en metros del mundo. */
+export function anilloDelPak(vertices, inicio, cuantos, coords) {
+  const anillo = []
+  for (let k = 0; k < cuantos; k++) {
+    const { x, z } = coords.aMundo(vertices[(inicio + k) * 2], vertices[(inicio + k) * 2 + 1])
+    anillo.push([x, z])
+  }
+  return anillo
+}
+
+/** El centro de una casa: el promedio de su anillo (de él sale su baldosa, src/baldosas.js, y la ola). */
+export const centroDelAnillo = (anillo) => anillo.reduce((s, p) => [s[0] + p[0] / anillo.length, s[1] + p[1] / anillo.length], [0, 0])
+
 /** Las casas del pak, con su huella en metros (la original y la simplificada) y su vida. */
 function leerCasas({ vertices, techos, vida = null, historia = null, marcos = null, alas = null, vuelos = null, paletas = null }, coords, tolerancia) {
   const conMarco = leerMarcos({ marcos, alas }, coords)
@@ -61,13 +74,9 @@ function leerCasas({ vertices, techos, vida = null, historia = null, marcos = nu
   const casas = []
   for (let t = 0; t < techos.length; t += 4) {
     const [inicio, cuantos] = [techos[t], techos[t + 1]]
-    const anillo = []
-    for (let k = 0; k < cuantos; k++) {
-      const { x, z } = coords.aMundo(vertices[(inicio + k) * 2], vertices[(inicio + k) * 2 + 1])
-      anillo.push([x, z])
-    }
+    const anillo = anilloDelPak(vertices, inicio, cuantos, coords)
     const v = vida ? vida[t / 4] : 0
-    const centro = anillo.reduce((s, p) => [s[0] + p[0] / cuantos, s[1] + p[1] / cuantos], [0, 0])
+    const centro = centroDelAnillo(anillo)
     // nace, muere y el hueco de épocas que le dejaron los hitos (src/vida.js): las etapas se parten en él
     const casa = { ...desempacarTecho(techos[t + 2]), semilla: techos[t + 3], ...desempacarVida(v) }
     // "vuelos" (opcional): centímetros que puede volar el alero; SIN_TOPE (o sin la parte), lo que diga el estilo

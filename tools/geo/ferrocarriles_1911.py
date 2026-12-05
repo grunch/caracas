@@ -136,7 +136,7 @@ def main():
             'bocaNorte': list(TUNEL['bocaNorte']), 'bocaSur': list(TUNEL['bocaSur']),
             'largoEnElPlanoM': round(math.dist(TUNEL['bocaNorte'], TUNEL['bocaSur']) * METRO),
             'bocaSurAlInicioDe1936M': round(math.dist(TUNEL['bocaSur'], INICIO_1936) * METRO),
-            'nota': 'El plano no dibuja el túnel: el signo termina en una barra al sur del patio de la Estación Caracas y vuelve a empezar en otra al sur de El Calvario. En el calce de 1911 las barras quedan a esa distancia, que no es el largo del túnel: es la recta entre las bocas. El comentario del 4-12-2026 en #273 cita 240 m (informe del Gran Ferrocarril de 1891) y 285 m (Bulletin of the Pan American Union, 1913), sin cotejar. El sitio no dibuja nada entre las bocas.',
+            'nota': 'El plano no dibuja el túnel: el signo termina en una barra al sur del patio de la Estación Caracas y vuelve a empezar en otra al sur de El Calvario. En el calce de 1911 las barras quedan a esa distancia, que no es el largo del túnel: es la recta entre las bocas. Las fuentes no cierran: 240 m en el informe del Gran Ferrocarril de 1891 (sin cotejar en el original), 285 m en The Engineer (1909) y en el Bulletin of the Pan American Union (1913), cotejados, y unos 100 m en Perri (2004), que además lo hace del Ferrocarril Central (docs/rieles-evidencia.md, «Largo del túnel de El Calvario»). El sitio no dibuja nada entre las bocas.',
         },
     }
     DOSSIER.write_text(json.dumps(dossier, ensure_ascii=False, indent=2) + '\n')
