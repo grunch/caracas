@@ -158,6 +158,12 @@ Quedaban en la entrada nueve módulos de hitos (11 kB) que las fichas importaban
 esas constantes viven ahora en `src/hitos/fuentes.js` (T76.A7): entrada 344,1 → 334,4 kB. Una ficha que cite la
 fuente de un hito la importa de ahí, no del módulo del hito: `tests/unit/entrada-sin-hitos.test.js` sigue los
 imports estáticos desde `src/main.js` y falla si alguno llega a `src/hitos/datos/` (salvo `fases-geometricas.js`).
+De los livianos, las huellas (`CAMPOS_HUELLAS`: `suprime`, `sinArboles`, sus fases por época, `solarCompleto` y
+`poligonoConcavo`) eran el 80 % de los bytes y nadie las lee antes de que lleguen las casas y los árboles; desde
+T76.A8 viajan en `src/hitos/huellas.js`, con el id y la vida de cada hito, que `src/main.js` pide con `import()`
+al arrancar: baja junto con `ciudad.pak` y la entrada no la espera. `src/hitos/livianos.js` queda con
+`CAMPOS_AL_ABRIR` (terrazas, suelos propios, posición, nombre y vida). El plugin reemplaza los dos módulos.
+Medido: entrada 334,4 → 312,8 kB con gzip; el bloque de las huellas pesa 24,2 kB y se baja igual al abrir.
 
 ## 4. Cómo está hecho
 
