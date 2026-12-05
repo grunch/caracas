@@ -80,14 +80,68 @@ describe('los turnos: solo cuenta el último toque', () => {
     const turno = crearTurnos()
 
     // Act
-    const primero = turno()
-    const vigenteAntes = primero()
-    const segundo = turno()
+    const primero = turno('volar')
+    const vigenteAntes = primero.vigente()
+    const segundo = turno('manejar')
 
     // Assert
     expect(vigenteAntes).toBe(true)
-    expect(primero()).toBe(false)
-    expect(segundo()).toBe(true)
+    expect(primero.vigente()).toBe(false)
+    expect(segundo.vigente()).toBe(true)
+  })
+
+  test('otro toque al mismo modo mientras baja lo cancela: no devuelve turno e invalida el pendiente', () => {
+    // Arrange
+    const turno = crearTurnos()
+    const primero = turno('volar')
+
+    // Act
+    const segundo = turno('volar')
+
+    // Assert
+    expect(segundo).toBeNull()
+    expect(primero.vigente()).toBe(false)
+  })
+
+  test('un tercer toque vuelve a pedirlo', () => {
+    // Arrange
+    const turno = crearTurnos()
+    turno('volar')
+    turno('volar')
+
+    // Act
+    const tercero = turno('volar')
+
+    // Assert
+    expect(tercero.vigente()).toBe(true)
+  })
+
+  test('cerrado el turno (el modo ya entró), el toque siguiente al mismo botón no es una cancelación', () => {
+    // Arrange
+    const turno = crearTurnos()
+    const primero = turno('volar')
+
+    // Act
+    primero.cerrar()
+    const otra = turno('volar')
+
+    // Assert
+    expect(otra).not.toBeNull()
+    expect(otra.vigente()).toBe(true)
+  })
+
+  test('cerrar un turno viejo no toca el pendiente de otro modo', () => {
+    // Arrange
+    const turno = crearTurnos()
+    const viejo = turno('volar')
+    turno('manejar')
+
+    // Act
+    viejo.cerrar()
+    const otraVez = turno('manejar')
+
+    // Assert: manejar seguía pendiente, así que este toque lo cancela
+    expect(otraVez).toBeNull()
   })
 })
 
