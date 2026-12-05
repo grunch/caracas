@@ -22,7 +22,7 @@ Y es una franja de fachada sobre la calle, no un relleno (revisión del dueño e
 fachada de la heredada (el cuartil bajo de la distancia de su borde al eje) y nunca más hondo que `FONDO_MAXIMO_M`
 desde la reserva; es más larga que honda, regular (sus lotes sobre la calle la cubren en `FORMA_MINIMA`) y de `AREA_MAXIMA_M2` como mucho. Lo
 edificado entre dos heredadas, o detrás de la franja, queda fuera. Se reparte en lotes de `LOTE_M` de frente, una
-casa por lote (`casasDeFila`), y la fila de casas de la heredada que da al frente se retira (`casas_tras_frentes`):
+casa por lote (`casasDeFila`), y la fila de casas de la heredada que mira al frente se retira (`casas_tras_frentes`):
 si no, quedan dos filas pegadas.
 
 No se pega a la heredada con la calle de 6 m que separa la expansión del tejido viejo: el plano dibuja ahí casas,
@@ -46,7 +46,9 @@ FONDO_MAXIMO_M = 24             # el fondo de una casa del plano (la mediana): u
 LOTE_M = 12                     # el frente de una casa del plano (la mediana)
 AREA_MAXIMA_M2 = 5000           # decisión del dueño en #559: más es un relleno, no una franja
 FORMA_MINIMA = .7               # lo que sus lotes cubren de la franja: menos es una pieza irregular
-FILA_M = 3                      # una casa de la heredada cuya fachada mira al frente a menos de esto queda detrás
+# La fila vieja: las casas heredadas que miran a un frente tienen la fachada a 0–3 m de él o, con el antejardín de
+# su manzana, a 6–11 m (las 864 que miran a uno a menos de 20 m, en la regeneración de #559); más adentro es otra fila.
+FILA_M = 12
 ABERTURA_M = 1                  # las astillas de menos de 2 m de ancho entre la heredada y la casa no cuentan
 
 
@@ -219,20 +221,52 @@ def lotes_de(q, ejes, metro):
     return salida
 
 
-def casas_tras_frentes(datos, frentes_, epoca, metro):
+def casas_tras_frentes(datos, frentes_, epoca, metro, ejes=()):
     """Los índices de las casas heredadas (las que `integrarManzanasEpoca` copiaría) cuya fachada mira a un frente a
-    menos de FILA_M: la fila vieja que queda detrás de la nueva."""
+    menos de FILA_M (el rayo de la mitad de la fachada hacia la calle lo cruza) sin cruzar antes un eje de `ejes`: la
+    fila vieja detrás de la nueva, no la casa de la otra acera."""
+    return sorted({i for casas in casas_por_frente(datos, frentes_, epoca, metro, ejes).values() for i in casas})
+
+
+def casas_por_frente(datos, frentes_, epoca, metro, ejes=()):
+    """{k: índices} de `casas_tras_frentes`, por el frente k al que mira cada casa (el primero que cruza su rayo)."""
     if not frentes_:
-        return []
+        return {}
     indice = STRtree(frentes_)
+    ejes = list(ejes)
+    indice_ejes = STRtree(ejes) if ejes else None
     marcos = {int(m[0]): m for m in datos.get('marcos', [])}
-    salida = []
+    paletas = datos.get('paletas') or [0] * len(datos['vida'])
+    salida = {}
     for i, (n, f) in enumerate(datos['vida']):
-        if not ((datos.get('paletas') or [0] * len(datos['vida']))[i] > 0 and 1 <= n < epoca and f == epoca) or i not in marcos:
+        if not (paletas[i] > 0 and 1 <= n < epoca and f == epoca) or i not in marcos:
             continue
         _, ox, oy, eux, euy, w = marcos[i][:6]
         medio = np.array([ox + eux * w / 2, oy + euy * w / 2])
-        sonda = Point(medio - np.array([-euy, eux]) * FILA_M / metro)
-        if any(frentes_[int(j)].distance(sonda) <= TOLERANCIA_M / metro for j in indice.query(sonda.buffer(TOLERANCIA_M / metro))):
-            salida.append(i)
+        # de la fachada hacia la calle: si a menos de FILA_M da con un frente, la casa queda detrás de él
+        rayo = LineString([medio, medio - np.array([-euy, eux]) * FILA_M / metro])
+        candidatos = [int(j) for j in indice.query(rayo)]
+        if not candidatos:
+            continue
+        if indice_ejes is not None:
+            cruces = [rayo.project(c) for j in indice_ejes.query(rayo) for c in partes_de_punto(rayo.intersection(ejes[int(j)]))]
+            if cruces and min(cruces) <= 0:
+                continue
+            if cruces:
+                rayo = LineString([medio, rayo.interpolate(min(cruces)).coords[0]])
+        tocados = [k for k in candidatos if frentes_[k].intersects(rayo)]
+        if tocados:
+            k = min(tocados, key=lambda k: frentes_[k].distance(Point(medio)))
+            salida.setdefault(k, []).append(i)
     return salida
+
+
+def partes_de_punto(g):
+    """Los puntos de una intersección (punto, multipunto, colección o línea: sus extremos)."""
+    if g.is_empty:
+        return []
+    if g.geom_type == 'Point':
+        return [g]
+    if hasattr(g, 'geoms'):
+        return [p for h in g.geoms for p in partes_de_punto(h)]
+    return [Point(c) for c in g.coords]

@@ -9,7 +9,7 @@ from shapely.strtree import STRtree
 from manzanas_completas import partes, anillo
 from ampliacion_manzanas import seleccionar_ampliacion
 from retiro_manzanas import retraer
-from frentes_1936 import casas_tras_frentes, frentes, lotes_de
+from frentes_1936 import casas_por_frente, frentes, lotes_de
 
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
 ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
@@ -204,8 +204,8 @@ def agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edifi
     piezas = frentes(de_heredadas, ocupados, nuevas, ejes, edificado, hitos, epoca, metro)
     # la fila de casas de la heredada que queda detrás de cada frente se retira (decisión del dueño en #559)
     if datos is not None:
-        piezas = [{**m, 'casasDetras': casas_tras_frentes(datos, [Polygon(m['limite'], m['huecos'])], epoca, metro)}
-                  for m in piezas]
+        detras = casas_por_frente(datos, [Polygon(m['limite'], m['huecos']) for m in piezas], epoca, metro, ejes)
+        piezas = [{**m, 'casasDetras': detras.get(k, [])} for k, m in enumerate(piezas)]
     por_ref = {}
     for m in piezas:
         por_ref.setdefault(m['referencia'], []).append(m['id'])
