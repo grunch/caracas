@@ -824,8 +824,8 @@ renderer.setAnimationLoop((t) => {
     // callback (cambiar la proporción borra el lienzo: sin dibujar ahora, se vería un cuadro en blanco)
     const nitida = resolucion?.quieta() ?? null
     if (nitida === null) {
-      // nadie pidió un cuadro: de paso, se sube a la GPU una baldosa de casas de las que todavía no se vieron
-      casas.subirUna(renderer)
+      // nadie pidió un cuadro: de paso, se sube a la GPU una baldosa de casas o de hitos de las que todavía no se vieron
+      if (!casas.subirUna(renderer) && !hitos?.subirUna(renderer)) hitosSilencio?.subirUna(renderer)
       return
     }
     renderer.setPixelRatio(nitida)

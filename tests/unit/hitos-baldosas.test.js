@@ -240,4 +240,21 @@ describe('crearMallaHitos', () => {
     const apoyada = crearMallaHitos({ datos, U, alturaEn: () => 50 }).children[0].geometry.boundingSphere
     expect(apoyada.center.y + apoyada.radius).toBeGreaterThanOrEqual(lisa.center.y + lisa.radius + 50)
   })
+  it('subirUna sube de a una las baldosas que nunca se dibujaron, sin las que ya se vieron', () => {
+    const hitos = crearMallaHitos({ datos, U: ciudad() })
+    const dibujos = []
+    const renderer = {
+      destino: 'pantalla',
+      getRenderTarget: () => renderer.destino,
+      setRenderTarget: (d) => { renderer.destino = d },
+      render(escena) { const [m] = escena.children; dibujos.push({ geometria: m.geometry, rango: { ...m.geometry.drawRange }, aPantalla: renderer.destino === 'pantalla' }) },
+    }
+    hitos.children[1].onAfterRender() // la del oeste ya se dibujó en la escena
+    expect(hitos.subirUna(renderer)).toBe(true)
+    expect(hitos.subirUna(renderer)).toBe(true)
+    expect(hitos.subirUna(renderer)).toBe(false)
+    expect(dibujos).toEqual([0, 2].map((k) => ({ geometria: hitos.children[k].geometry, rango: { start: 0, count: 3 }, aPantalla: false })))
+    expect(renderer.destino).toBe('pantalla')
+    for (const m of hitos.children) expect(m.geometry.drawRange.count).toBe(Infinity)
+  })
 })

@@ -17,6 +17,7 @@ import { BufferAttribute, BufferGeometry, Group, Mesh, Sphere, Vector3 } from 't
 import { crearMaterialHitos, crearMaterialSombraHitos } from './material.js'
 import { rangosVivos, esferaSobreRelieve, alturasBajo } from '../baldosas.js'
 import { soltarArreglosAlSubir } from '../ciudad-geometria.js'
+import { crearSubidor } from '../subir-geometria.js'
 
 const MARGEN_RELIEVE_M = 15 // lo que el terreno puede pasarse entre las muestras con que se mide una baldosa (src/casas.js)
 
@@ -104,6 +105,20 @@ class HitosEnBaldosas extends Group {
     for (const b of this.baldosas) apoyar(b, alturaEn)
   }
 
+  /**
+   * Sube a la GPU los índices de una baldosa que todavía no se dibujó nunca; false si no queda ninguna. Como en
+   * las casas (src/casas.js): para llamar mientras no hay cuadros pedidos, así ni el cambio de época o de vista
+   * da un tirón ni los índices que no se ven quedan en JS.
+   */
+  subirUna(renderer) {
+    const baldosa = this.baldosas.find((b) => !b.subida)
+    if (!baldosa) return false
+    this.subir ??= crearSubidor()
+    this.subir(renderer, baldosa.malla.geometry)
+    baldosa.subida = true
+    return true
+  }
+
   /** Cuántos índices hay, y cuántos se mandan a dibujar en la época de ahora. */
   get cuenta() {
     let indices = 0, vivos = 0
@@ -133,7 +148,8 @@ export function crearMallaHitos({ datos, U, alturaEn = null, soltar = false, con
     malla.name = `hitos ${id}`
     malla.customDepthMaterial = sombra
     malla.castShadow = true
-    const baldosa = { id, malla, tramos, esfera, anclas, distancias }
+    const baldosa = { id, malla, tramos, esfera, anclas, distancias, subida: false }
+    malla.onAfterRender = () => { baldosa.subida = true } // se dibujó: sus índices ya están en la GPU
     apoyar(baldosa, alturaEn)
     return baldosa
   })
