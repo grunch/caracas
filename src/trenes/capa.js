@@ -1,0 +1,209 @@
+/**
+ * La capa de los trenes (#554, T82.TREN.4): para la época que se mira, los trenes de rutasConTren (src/trenes/
+ * servicio.js), cada uno con los modelos de su línea (src/trenes/modelos.js), una malla instanciada por tipo de
+ * vehículo, movidos con src/trenes/movimiento.js y apoyados en el suelo tal como se dibuja.
+ *
+ * Render bajo demanda (specs/10): el reloj sigue siempre, pero solo se piden cuadros mientras algún tren esté a la
+ * vista (su esfera dentro del frustum de la cámara) y la pestaña esté visible. Con `quieto` (?capture, ?vitrina,
+ * ?quieto) cada tren queda en su estadoQuieto, determinista, y no pide cuadros por moverse. En calidad mínima y con
+ * «reducir movimiento» no hay trenes. En el túnel el vehículo no se dibuja; en los bordes y en la maniobra se funde
+ * (src/trenes/material.js).
+ *
+ * Llega con un import() desde src/main.js: no entra en el JS de entrada (tests/unit/trenes-capa.test.js).
+ */
+import { Group, InstancedMesh, InstancedBufferAttribute, Matrix4, Vector3, Sphere, Frustum } from 'three'
+import { sueloDibujadoEn } from '../relieve.js'
+import { rutasConTren } from './servicio.js'
+import { planDeViaje, estadoEn, estadoQuieto, TRENES } from './movimiento.js'
+import { geometriasDeTren, traccion } from './modelos.js'
+import { crearMaterialTrenes } from './material.js'
+
+const MARGEN_ESFERA_M = 15 // medio vehículo y la chimenea, alrededor de los centros
+
+/**
+ * El suelo tal como se dibuja, para que el tren lo pise: con la malla de la hoja (uMallaSuelo), interpolado como
+ * en el shader (src/relieve.js); sin ella, `sueloEn` mismo.
+ */
+export const sueloDeLaHoja = ({ sueloEn, hoja, U }) => (x, z) => {
+  const m = U?.uMallaSuelo?.value
+  return sueloDibujadoEn(sueloEn, hoja, m && m.x > 0 ? [m.x, m.y] : null, x, z)
+}
+
+/**
+ * Crea la capa. `coords`: píxeles ⇄ mundo; `suelo(x, z)`: la altura del suelo dibujado (m); `alturaEn(px, py)`, opcional:
+ * la altura real (m) para que movimiento distinga la montaña; `U`: los uniforms de la ciudad; `pedirCuadro`;
+ * `quieto`; `minimo`; `reducirMovimiento()` y `pestañaVisible()`, que se miran cada cuadro; `reloj()`, en segundos.
+ */
+export function crearCapaTrenes({
+  coords, suelo = () => 0, alturaEn = null, U = {}, pedirCuadro = () => {}, quieto = false, minimo = false,
+  reducirMovimiento = () => false, pestañaVisible = () => true, reloj = () => performance.now() / 1000, rutasDe = rutasConTren,
+}) {
+  const grupo = new Group()
+  grupo.name = 'trenes'
+  const material = crearMaterialTrenes(U)
+  const planes = new Map()
+  let epoca = null
+  let trenes = []
+  let activoAntes = false
+  let cuadrosPedidos = 0
+  let fijadoNuevo = false
+  const fijados = new Map() // ruta → segundos del ciclo: un tren puesto a mano, quieto (para las capturas)
+  const frustum = new Frustum()
+  const m = new Matrix4()
+  const [f, s, u, arriba] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(0, 1, 0)]
+
+  const activo = () => !minimo && !reducirMovimiento()
+  const pedir = () => { cuadrosPedidos++; pedirCuadro(2) }
+  const planDe = (ruta) => {
+    if (!planes.has(ruta.id)) planes.set(ruta.id, planDeViaje(ruta, { alturaEn }))
+    return planes.get(ruta.id)
+  }
+
+  function armar(ruta) {
+    const { vehiculos } = TRENES[ruta.linea]
+    const g = new Group()
+    g.name = ruta.id
+    const mallas = geometriasDeTren(ruta.linea, ruta.año).map(({ tipo, geometria }) => {
+      const indices = vehiculos.flatMap((v, k) => (v.tipo === tipo ? [k] : []))
+      const aTren = new InstancedBufferAttribute(new Float32Array(indices.length * 2), 2)
+      geometria.setAttribute('aTren', aTren)
+      const malla = new InstancedMesh(geometria, material, indices.length)
+      malla.frustumCulled = false // la capa decide con la esfera del tren entero
+      malla.name = `${ruta.id} · ${tipo}`
+      g.add(malla)
+      return { malla, indices, aTren }
+    })
+    grupo.add(g)
+    const plan = planDe(ruta)
+    return { ruta, plan, grupo: g, mallas, estado: quieto ? estadoQuieto(plan) : null, esfera: new Sphere(), enVista: false, mundo: [] }
+  }
+
+  function soltar(tren) {
+    grupo.remove(tren.grupo)
+    for (const { malla } of tren.mallas) { malla.geometry.dispose(); malla.dispose() }
+  }
+
+  /** Los centros en el mundo, y la esfera de lo que se ve del tren (null si nada se ve). */
+  function medir(tren) {
+    tren.mundo = tren.estado.vehiculos.map((v) => {
+      const p = coords.aMundo(v.x, v.y)
+      return { ...p, y: suelo(p.x, p.z), opacidad: v.visible ? v.opacidad : 0 }
+    })
+    const vistos = tren.mundo.filter((p) => p.opacidad > 0)
+    if (!vistos.length) return null
+    const c = vistos.reduce((a, p) => a.set(a.x + p.x / vistos.length, a.y + p.y / vistos.length, a.z + p.z / vistos.length), new Vector3())
+    const r = Math.max(...vistos.map((p) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z))) + MARGEN_ESFERA_M
+    return tren.esfera.set(c, r)
+  }
+
+  /** Cada vehículo: su centro sobre el suelo, su eje x hacia el rumbo (con la pendiente) y su opacidad. */
+  function colocar(tren) {
+    const { vehiculos } = TRENES[tren.ruta.linea]
+    for (const { malla, indices, aTren } of tren.mallas) {
+      indices.forEach((k, n) => {
+        const v = tren.estado.vehiculos[k]
+        const p = tren.mundo[k]
+        const medio = vehiculos[k].largoM / 2
+        const [dx, dz] = [Math.cos(v.rumbo) * medio, Math.sin(v.rumbo) * medio]
+        const [ya, yb] = [suelo(p.x + dx, p.z + dz), suelo(p.x - dx, p.z - dz)]
+        f.set(2 * dx, ya - yb, 2 * dz).normalize()
+        s.crossVectors(f, arriba).normalize()
+        u.crossVectors(s, f)
+        malla.setMatrixAt(n, m.makeBasis(f, u, s).setPosition(p.x, (ya + yb) / 2, p.z))
+        aTren.setXY(n, p.opacidad, Math.hypot(p.x, p.z))
+      })
+      malla.instanceMatrix.needsUpdate = true
+      aTren.needsUpdate = true
+    }
+  }
+
+  /** Pone la época: suelta los trenes de la anterior y arma los de esta. Devuelve si cambió algo. */
+  function ponerEpoca(e) {
+    if (e === epoca) return false
+    epoca = e
+    trenes.forEach(soltar)
+    trenes = rutasDe(e).map(armar)
+    return true
+  }
+
+  /**
+   * Un cuadro del bucle: mueve los trenes y, si alguno está a la vista, pide cuadros. `camara`: la de la vista;
+   * `epoca`: la que se mira (uEpocaA). Devuelve si pidió un cuadro.
+   */
+  function actualizar({ camara, epoca: e }) {
+    const ahoraActivo = activo()
+    grupo.visible = ahoraActivo
+    if (!ahoraActivo) {
+      // al apagarse (reducir movimiento), un cuadro más para borrarlos
+      const pidio = activoAntes && trenes.some((t) => t.enVista)
+      if (pidio) pedir()
+      activoAntes = false
+      trenes.forEach((t) => { t.enVista = false })
+      return pidio
+    }
+    activoAntes = true
+    const nueva = ponerEpoca(e)
+    camara.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
+    let mover = false
+    let salio = false
+    const t = reloj()
+    for (const tren of trenes) {
+      const fijo = segundoFijo(tren)
+      if (fijo !== undefined) tren.estado = estadoEn(tren.plan, fijo)
+      else if (!quieto) tren.estado = estadoEn(tren.plan, t)
+      const esfera = medir(tren)
+      const antes = tren.enVista
+      tren.enVista = Boolean(esfera) && frustum.intersectsSphere(esfera)
+      tren.grupo.visible = Boolean(esfera)
+      if (tren.enVista || quieto || fijo !== undefined) colocar(tren)
+      if (tren.enVista && !quieto && fijo === undefined) mover = true
+      if (antes && !tren.enVista) salio = true // un último cuadro: que no quede dibujado donde ya no está
+    }
+    // (una época nueva con un tren a la vista, aunque sea quieto: un cuadro para que aparezca)
+    const pidio = pestañaVisible() && (mover || salio || fijadoNuevo || (nueva && trenes.some((x) => x.enVista)))
+    fijadoNuevo = false
+    if (pidio) pedir()
+    return pidio
+  }
+
+  /** El segundo fijado del tren: un número, o { fase } (la mitad de la primera fase así, como 'parada'). */
+  function segundoFijo(tren) {
+    const fijo = fijados.get(tren.ruta.id)
+    if (fijo === undefined || typeof fijo === 'number') return fijo
+    const f = tren.plan.fases.find((x) => x.fase === fijo.fase)
+    return f ? f.t0 + f.duracion / 2 : undefined
+  }
+
+  /**
+   * Deja el tren de la ruta quieto en el segundo `t` de su ciclo, o a la mitad de su primera fase `{ fase }`
+   * (null lo suelta): para las capturas de un lugar dado (el Gran Ferrocarril en Palo Grande). Pide un cuadro en
+   * el próximo `actualizar`.
+   */
+  function fijar(ruta, t) {
+    if (t === null || t === undefined) fijados.delete(ruta)
+    else fijados.set(ruta, t)
+    fijadoNuevo = true
+  }
+
+  /** Lo que ven los E2E (window.lab.trenes): cada tren con su línea, su ruta y sus vehículos en el mundo. */
+  const estado = () => ({
+    epoca,
+    activo: activo(),
+    quieto,
+    cuadrosPedidos,
+    trenes: trenes.map((t) => ({
+      linea: t.ruta.linea,
+      ruta: t.ruta.id,
+      año: t.ruta.año,
+      traccion: traccion(t.ruta.linea, t.ruta.año),
+      enVista: t.enVista,
+      fase: t.estado?.fase ?? null,
+      vehiculos: (t.estado?.vehiculos ?? []).map((v, k) => ({
+        tipo: v.tipo, x: t.mundo[k]?.x, y: t.mundo[k]?.y, z: t.mundo[k]?.z, rumbo: v.rumbo, opacidad: t.mundo[k]?.opacidad ?? 0,
+      })),
+    })),
+  })
+
+  return { grupo, actualizar, estado, fijar }
+}
