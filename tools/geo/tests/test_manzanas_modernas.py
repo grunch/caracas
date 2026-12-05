@@ -223,3 +223,15 @@ def test_una_casa_nueva_que_apenas_roza_el_verde_sigue_contando():
     cuadra=[(box(60,10,95,40),5),(box(60,55,95,90),6),(box(30,60,50,80),6)]   # 10 de 20 de ancho sobre el verde
     refs=referencias(datos_con_vida(cuadra),6,caras,1,verde=fraccion_sobre(box(0,50,39,100)))
     assert Polygon(refs[0]['poligono']).bounds[0]==30
+
+
+def test_el_verde_de_1936_es_la_parte_de_la_caja_de_la_huella_en_verde_o_cultivo():
+    import numpy as np
+    from manzanas_modernas import verde_de_1936
+    clases=np.ones((20,20),np.uint8)
+    clases[:,:5]=5
+    clases[:,5:10]=6
+    fraccion=verde_de_1936(clases)
+    assert fraccion(box(0,0,9,9))==1
+    assert fraccion(box(5,0,14,9))==.5
+    assert fraccion(box(30,30,40,40))==0
