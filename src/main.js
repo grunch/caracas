@@ -180,6 +180,7 @@ async function cargarRelieve() {
   relieve = crearRelieve(decodificarRelieve(await r.arrayBuffer()), hoja, terrazas)
   ponerRelieve(relieveU, relieve)
   casas.ponerRelieve(alturaDelTerreno)
+  for (const m of [hitos, hitosSilencio]) m?.ponerRelieve(alturaDelTerreno)
   pedirCuadro(3)
 }
 
@@ -298,7 +299,7 @@ casasPedidas.then(() => {
   })
 }).catch((e) => console.warn(`árboles: ${e.message}`))
 
-// --- los hitos: edificios y lugares modelados a mano, en una sola malla con los uniforms de la ciudad ---
+// --- los hitos: edificios y lugares modelados a mano, por baldosas y con los uniforms de la ciudad ---
 // (se construyen en un worker: en este hilo eran más de un segundo y medio de página congelada al arrancar)
 let hitos = null
 let hitosSilencio = null, silencioPedido = null, arboles1946 = null, entorno1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
@@ -312,15 +313,15 @@ function prepararEntorno1946(){
 }
 function prepararSilencio(){
   return silencioPedido ??= pedirHitos({plano:meta.plano,soloSilencio:true,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})}).then(datos=>{
-    hitosSilencio=crearMallaHitos({U:ciudad.U,datos});if(soltarGeometriaFija)soltarArreglosAlSubir(hitosSilencio.geometry);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
+    hitosSilencio=crearMallaHitos({U:ciudad.U,datos,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija});hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
   }).catch(e=>{silencioPedido=null;throw e})
 }
 const hitosPedidos = pedirHitos({
   plano: meta.plano,
   crearTrabajador: sinTrabajadores ? null : () => new Worker(new URL('./hitos-trabajador.js', import.meta.url), { type: 'module' }),
 }).then((datos) => {
-  hitos = crearMallaHitos({ U: ciudad.U, datos })
-  if (soltarGeometriaFija) soltarArreglosAlSubir(hitos.geometry, { conservar: ['aVida'] })
+  // por baldosas, como las casas (src/hitos/malla.js); aVida queda en JS: los tests la leen y la tocan
+  hitos = crearMallaHitos({ U: ciudad.U, datos, alturaEn: relieve ? alturaDelTerreno : null, soltar: soltarGeometriaFija, conservar: ['aVida'] })
   scene.add(hitos)
   pedirCuadro(3)
 }).catch((e) => console.warn(`hitos: ${e.message}`))
