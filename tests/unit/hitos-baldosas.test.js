@@ -169,6 +169,8 @@ describe('crearMallaHitos', () => {
     expect(hitos.name).toBe('hitos')
     expect(hitos.children).toHaveLength(3)
     expect(hitos.userData.rangos).toBe(datos.rangos)
+    expect(hitos.castShadow).toBe(true) // como una malla: quien busca lo que tira sombra lo encuentra (acabado.spec.js)
+    expect(hitos.customDepthMaterial).toBe(hitos.children[0].customDepthMaterial)
     for (const m of hitos.children) {
       expect(m.frustumCulled).toBe(true)
       expect(m.material).toEqual([hitos.material])

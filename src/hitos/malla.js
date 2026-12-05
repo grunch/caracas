@@ -165,6 +165,9 @@ export function crearMallaHitos({ datos, U, alturaEn = null, soltar = false, con
   const grupo = new HitosEnBaldosas({ U, geometria: entera, material, baldosas })
   for (const { malla } of baldosas) grupo.add(malla)
   grupo.name = 'hitos'
+  // el grupo tira sombra con sus baldosas: lo dice igual que una malla (three.js solo lo mira en ellas)
+  grupo.castShadow = true
+  grupo.customDepthMaterial = sombra
   grupo.userData.rangos = datos.rangos
   grupo.ponerEpocas()
   return grupo
