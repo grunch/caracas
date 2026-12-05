@@ -84,9 +84,9 @@ export function regresoDe(ida) {
 /**
  * El regreso. Cilento: «En su viaje de regreso, los tranvías de La Pastora tenían un desvío de Urapal a Los Amadores,
  * otro, de Truco a Caja de Agua y el último entre Altagracia y Jesuitas». Las tres son cuadras de la ida, y él mismo
- * llama «desvío» a los apartaderos de las demás líneas («su primer desvío de Reducto a Miranda y otro de Angelitos a
- * Jesús», que están sobre su recorrido): son apartaderos de la vía única, no otras calles. Los dos sentidos van por las
- * mismas calles, así que no se guardan dos trazados.
+ * llama «desvío» a los apartaderos de las demás líneas (las de El Paraíso y Palo Grande tenían «su primer desvío de
+ * Reducto a Miranda y otro de Angelitos a Jesús», y de Angelitos a Jesús es parte de su recorrido): son apartaderos de
+ * la vía única, no otras calles. Los dos sentidos van por las mismas calles, así que no se guardan dos trazados.
  */
 export const REGRESO_LA_PASTORA = Object.freeze({
   mismasCalles: true,
