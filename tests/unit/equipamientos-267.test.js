@@ -10,6 +10,9 @@ const leyenda = leer('specs/auditoria-1843/leyenda.json')
 const calzado = leer('tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json')
 const RECORTE_1843 = [6202, 4136, 11596, 9672] // fuentes/derivados/1843/calzado.json: hasta dónde llega el plano de 1843 sobre el mosaico
 const HOJA = { ancho: 18600, alto: 14800 }
+// el marco del dibujo en el facsímil de la NYPL (px del original.tiff, 7216 × 5412): calce-1843-…json, «marco»
+const MARCO_FACSIMIL = calzado.marco
+const LETRAS_BUSCADAS_EN_EL_DIBUJO = ['F', 'O', 'l', 'm', 'o', 'p', 'q', 'r', 't', 'u', 'v', 'w']
 const ESTADOS = ['ubicada', 'en otro documento', 'nombrada sin ubicar', 'candidata', 'no buscada']
 const de = (id) => atlas.elementos.find((e) => e.id === id)
 const letras = (grupo) => atlas.elementos.filter((e) => e.grupo === grupo && e.letra !== null)
@@ -40,6 +43,12 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(ESTADOS, e.id).toContain(e.ubicacion.estado)
       expect(typeof e.ubicacion.nota, e.id).toBe('string')
       const px = e.ubicacion.px
+      if (px === null && e.ubicacion.px_facsimil) {
+        // la letra está en el dibujo, pero fuera de lo que cubre el calce: solo tiene posición en el facsímil
+        expect(['ubicada', 'candidata'], e.id).toContain(e.ubicacion.estado)
+        expect(e.ubicacion.nota, e.id).toMatch(/fuera del calce/)
+        continue
+      }
       if (px === null) { expect(['en otro documento', 'nombrada sin ubicar', 'no buscada', 'candidata'], e.id).toContain(e.ubicacion.estado); continue }
       expect(['ubicada', 'candidata'], e.id).toContain(e.ubicacion.estado)
       const [x, y] = px
@@ -99,14 +108,46 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     for (const id of ['campo-santo', 'matanza', 'campo-de-marte']) expect(ids.has(id), id).toBe(false)
   })
 
-  it('las correcciones listas para código son propuestas con fuente, no cambios hechos; las dos letras ubicadas acá son o y t', () => {
+  it('las letras buscadas en el dibujo traen su posición en el facsímil y un recorte del repo que la muestra', () => {
+    const buscadas = atlas.elementos.filter((e) => e.ubicacion.px_facsimil).map((e) => e.id)
+    expect(buscadas.toSorted()).toEqual(LETRAS_BUSCADAS_EN_EL_DIBUJO.toSorted())
+    for (const id of buscadas) {
+      const { px_facsimil: [x, y], recorte } = de(id).ubicacion
+      expect(x, id).toBeGreaterThanOrEqual(MARCO_FACSIMIL[0]); expect(x, id).toBeLessThanOrEqual(MARCO_FACSIMIL[2])
+      expect(y, id).toBeGreaterThanOrEqual(MARCO_FACSIMIL[1]); expect(y, id).toBeLessThanOrEqual(MARCO_FACSIMIL[3])
+      expect(recorte, id).toMatch(/^docs\/capturas\/equipamientos-267\/letra-[\w-]+\.jpg$/)
+      expect(existsSync(new URL(`../../${recorte}`, import.meta.url)), recorte).toBe(true)
+      expect(documento, id).toContain(recorte.replace('docs/', ''))
+    }
+    // los recortes de la leyenda, para que la transcripción se pueda cotejar sin el original de 117 MB
+    for (const f of ['leyenda-iglesias', 'leyenda-puntos-notables']) {
+      const ruta = `docs/capturas/equipamientos-267/${f}.jpg`
+      expect(existsSync(new URL(`../../${ruta}`, import.meta.url)), ruta).toBe(true)
+      expect(documento, ruta).toContain(ruta.replace('docs/', ''))
+    }
+    // la q candidata del atlas era el número de manzana «69»; la q es el recinto murado del suroeste
+    expect(existsSync(new URL('../../docs/capturas/equipamientos-267/letra-q-candidata-69.jpg', import.meta.url))).toBe(true)
+    expect(de('q').ubicacion.nota).toMatch(/«69»/)
+    // la ñ se buscó en todo el dibujo y no se halló: deja de ser «no buscada», sin posición
+    expect(de('ñ').ubicacion).toMatchObject({ estado: 'nombrada sin ubicar', px: null })
+    expect(atlas.elementos.filter((e) => e.ubicacion.estado === 'no buscada')).toEqual([])
+  })
+
+  it('las correcciones listas para código son propuestas con fuente, no cambios hechos; las letras ubicadas acá se leyeron en el dibujo', () => {
     const ubicadasAca = atlas.elementos.filter((e) => e.ubicacion.estado === 'ubicada' && e.grupo !== '1936' && e.letra !== null).map((e) => e.letra)
-    expect(ubicadasAca.toSorted()).toEqual(['o', 't'])
+    expect(ubicadasAca.toSorted()).toEqual(['F', 'O', 'l', 'm', 'o', 'p', 'q', 'r', 't', 'v', 'w'].toSorted())
     const propuestas = atlas.elementos.filter((e) => e.correccion)
     // la de la Escuela de Música ya se aplicó: su marca es un hito y va sobre el edificio del plano
     // la de la Q se resolvió con un hito propio (san-felipe-neri, #456) y la de la Plaza Henry Clay con el suelo y la
     // marca de la Plaza Washington (#505): las dos van null, con su nota de cierre
-    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['S', 'campo-de-marte', 'l', 'o', 't', 'viaducto-union'])
+    // la de la l se aplicó: la letra cae en el convento, así que la marca «universidad» la cita (#267)
+    expect(propuestas.map((e) => e.id).toSorted()).toEqual(['S', 'campo-de-marte', 'o', 't', 'viaducto-union'])
+    expect(de('l').correccion).toBeNull()
+    expect(de('l').nota_cierre).toMatch(/universidad/)
+    const universidad = MARCAS.find((m) => m.id === 'universidad')
+    expect(universidad.fuente).toContain('leyenda del plano de Jesurún de 1843 (l «Colejio de la Yndependencia»)')
+    expect(universidad.dudas).not.toMatch(/no nombra el convento aparte/)
+    expect(universidad.dudas).toMatch(/lo rotula con la l/)
     // cada corrección es una propuesta (condicional), no la crónica de un cambio hecho
     for (const e of propuestas) expect(e.correccion, e.id).toMatch(/\b(si|puede|cotejar)\b/)
     expect(de('liceo-andres-bello').correccion).toBeNull()
@@ -137,8 +178,9 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
     expect(de('S').ubicacion.estado).toBe('en otro documento')
     expect(de('S').correccion).toMatch(/puede/)
     expect(MARCAS.find((m) => m.id === 'san-juan').nace).toBe(3)
-    // la O se buscó y no se halló: deja de ser «no buscada»
-    expect(de('O').ubicacion.estado).toBe('nombrada sin ubicar')
+    // la O, que #334 no halló, está en el dibujo al oeste de la casona (#267); no se levanta nada
+    expect(de('O').ubicacion.estado).toBe('ubicada')
+    expect(de('O').marca).toBeNull()
   })
 
   it('el documento trae cada elemento del atlas con su estado, su posición y su nota, y dice lo que no se hizo', () => {
@@ -156,9 +198,9 @@ describe('atlas de los equipamientos de 1843 y cotejo de las sedes de 1936 (#267
       expect(documento, e.id).toContain(fila)
     }
     const estados = atlas.elementos.reduce((c, e) => ({ ...c, [e.ubicacion.estado]: (c[e.ubicacion.estado] ?? 0) + 1 }), {})
-    expect(estados).toEqual({ ubicada: 7, candidata: 2, 'en otro documento': 18, 'nombrada sin ubicar': 3, 'no buscada': 6 })
-    expect(documento.replace(/\s+/g, ' ')).toContain('7 ubicadas (3 de 1843 y las 4 de 1936), 2 candidatas, 18 en otro documento, 3 nombradas sin ubicar, 6 no buscadas')
-    expect(documento).toContain('seis campos `correccion`')
+    expect(estados).toEqual({ ubicada: 16, candidata: 1, 'en otro documento': 18, 'nombrada sin ubicar': 1 })
+    expect(documento.replace(/\s+/g, ' ')).toContain('16 ubicadas (12 de 1843 y las 4 de 1936), 1 candidata, 18 en otro documento, 1 nombrada sin ubicar, ninguna sin buscar')
+    expect(documento).toContain('cinco campos `correccion`')
     for (const frase of ['no agrega ninguna marca', 'no buscada', 'Campo Santo', 'Matanza', 'Plaza Washington', '4 m por píxel']) expect(documento).toContain(frase)
   })
 })

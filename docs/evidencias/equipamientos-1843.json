@@ -1,5 +1,5 @@
 {
-  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md.",
+  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). Las letras F, O, l, m, o, p, q, r, t, u, v y w se leyeron después en el facsímil, a su resolución (5-12-2026): `ubicacion.px_facsimil` da su posición en el original.tiff y `ubicacion.recorte` el recorte del repo; las que caen fuera del calce no tienen posición en el mosaico. El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md.",
   "fuentes": {
     "leyenda1843": {
       "clase": "plano de época",
@@ -69,6 +69,11 @@
     "templos-259": {
       "clase": "documento del repo",
       "que": "docs/templos-259-integracion.md (#259; PR #299): la S «Capuchinos» sobre el solar de San Juan"
+    },
+    "facsimil1843": {
+      "clase": "plano de época",
+      "que": "el facsímil de la NYPL del plano de 1843 (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler/original.tiff, 7216 × 5412 px), leído a ojo a su resolución, letra por letra; las posiciones de 1936 salen del TPS del calce (tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json) y los recortes están en docs/capturas/equipamientos-267/",
+      "url": "https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas_(NYPL_b13925947-5382478).tiff"
     }
   },
   "elementos": [
@@ -119,16 +124,22 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "candidata",
+        "estado": "ubicada",
         "px": [
-          10990,
-          5995
+          11099,
+          5956
         ],
-        "nota": "una F se lee al noreste del casco, fuera del damero, hacia (10990, 5995), junto a un edificio aislado; no se confirmó con una ampliación",
-        "certeza": "baja",
+        "nota": "la F está a la derecha de un edificio punteado en L, aislado al noreste del casco, fuera del damero; la candidata del atlas, (10990, 5995), estaba unos 58 m al oeste",
+        "certeza": "media",
         "fuentes": [
+          "facsimil1843",
           "calzado1843"
-        ]
+        ],
+        "px_facsimil": [
+          4127,
+          2113
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-F.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -154,13 +165,23 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "nombrada sin ubicar",
-        "px": null,
-        "nota": "#334 (PR #521) la buscó junto a la casona de San Lázaro y no la pudo ubicar en el dibujo; Granier-Doyeux pone el oratorio dentro de la casona, sin medidas, y no se levanta aparte",
-        "certeza": null,
+        "estado": "ubicada",
+        "px": [
+          10131,
+          7899
+        ],
+        "nota": "una letra redonda junto a un cuerpo angosto en blanco, en la manzana al oeste de la casona de San Lázaro (unos 79 m al oeste de la n «Parque»); el tamaño no la distingue de una minúscula (14 px de alto en el facsímil, contra 12 de la o del Campo Santo), así que es la O por eliminación: la leyenda solo tiene una O y una o, y la o está en el recinto murado del este. No se levanta nada: Granier-Doyeux pone el oratorio dentro de la casona, sin medidas",
+        "certeza": "media",
         "fuentes": [
+          "facsimil1843",
+          "calzado1843",
           "religiosos"
-        ]
+        ],
+        "px_facsimil": [
+          3910,
+          3065
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-O.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -188,7 +209,7 @@
       "ubicacion": {
         "estado": "en otro documento",
         "px": null,
-        "nota": "#335 (PR #456) levantó el oratorio en 1772 y 1843 sobre los dos cuerpos en blanco del lado este de la manzana de Santa Teresa; la letra Q no se pudo leer sobre el escaneo calzado, así que la posición sale de los cuerpos y de las fuentes, no de la letra",
+        "nota": "#335 (PR #456) levantó el oratorio en 1772 y 1843 sobre los dos cuerpos en blanco del lado este de la manzana de Santa Teresa; la letra Q no se pudo leer sobre el escaneo calzado. En el facsímil, hacia (3295, 3200), una letra borrosa que podría ser la Q cae pegada al sur de esos dos cuerpos, hacia (8818, 7898) del mosaico: no cambia la lectura de #335 y queda sin confirmar",
         "certeza": "media",
         "fuentes": [
           "san-felipe-neri"
@@ -508,13 +529,23 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
-        "px": null,
-        "nota": "no se buscó la letra; Briceño-Iragorry (2001), citado en #254, pone el Colegio de la Independencia en el antiguo convento de San Francisco en 1838, así que la l debería caer en esa cuadra",
-        "certeza": null,
+        "estado": "ubicada",
+        "px": [
+          8627,
+          7237
+        ],
+        "nota": "la l está en la cuadra del convento de San Francisco, a la izquierda de la N «San Francisco», bajo el cuerpo en blanco del frente norte; cae a unos 24 m del ancla del hito universidad (8645, 7192). Confirma a Briceño-Iragorry (2001), que pone el Colegio de la Independencia en el antiguo convento en 1838",
+        "certeza": "media",
         "fuentes": [
+          "facsimil1843",
+          "calzado1843",
           "convento-san-francisco"
-        ]
+        ],
+        "px_facsimil": [
+          3135,
+          2930
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-l.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -524,7 +555,8 @@
       },
       "marca": "universidad",
       "issue": 254,
-      "correccion": "si la l cae en la cuadra del convento, la ficha universidad de 1843 puede citar la letra l además de Briceño"
+      "correccion": null,
+      "nota_cierre": "Aplicada (#267): la l cae en el convento, así que la marca universidad cita la letra l en su fuente y sus dudas ya no dicen que la leyenda no nombra el convento."
     },
     {
       "id": "m",
@@ -540,11 +572,23 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
-        "px": null,
-        "nota": "no se buscó la letra; el Teatro Caracas (1854) y el Municipal (1881) son posteriores (#256): es otro teatro",
-        "certeza": null,
-        "fuentes": []
+        "estado": "ubicada",
+        "px": [
+          9711,
+          7457
+        ],
+        "nota": "la m está bajo un cuerpo chico en blanco, dentro de una manzana rayada al sureste de la plaza; la esquina más cercana del diccionario de 1936 es «El Coliseo», a unos 48 m (coincidencia de nombre: no se halló fuente que diga qué teatro era ni cómo era)",
+        "certeza": "media",
+        "fuentes": [
+          "facsimil1843",
+          "calzado1843",
+          "teatros"
+        ],
+        "px_facsimil": [
+          3680,
+          2920
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-m.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -603,9 +647,9 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
+        "estado": "nombrada sin ubicar",
         "px": null,
-        "nota": "no se buscó la letra; la lectura del nombre es dudosa. #334 (PR #521) lo da por otro solar, distinto de la casona de San Lázaro, sin ubicarlo",
+        "nota": "se buscó la letra en todo el dibujo del facsímil, a su resolución, y no se halló; la lectura del nombre es dudosa. #334 (PR #521) lo da por otro solar, distinto de la casona de San Lázaro, sin ubicarlo",
         "certeza": null,
         "fuentes": [
           "religiosos"
@@ -643,8 +687,14 @@
         "nota": "la o está dentro de un recinto murado de trazo grueso, de unos 55 × 110 m, al este del casco y al sur del camino de Sabana Grande: esquinas hacia (11225, 7740), (11335, 7760), (11320, 7970) y (11205, 7950)",
         "certeza": "media",
         "fuentes": [
+          "facsimil1843",
           "calzado1843"
-        ]
+        ],
+        "px_facsimil": [
+          4371,
+          2931
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-o.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -670,11 +720,22 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
-        "px": null,
-        "nota": "no se buscó la letra",
-        "certeza": null,
-        "fuentes": []
+        "estado": "ubicada",
+        "px": [
+          9866,
+          6001
+        ],
+        "nota": "la p está a la derecha de un edificio chico rayado, aislado al noreste del casco, al sur del rótulo «Ñarauli» y al este del Catuche; el plano no dibuja recinto. Una P y una p no se distinguen por el tamaño: es la p por eliminación, porque la P «San Pablo» está junto a su iglesia, a unos 27 m de la marca de San Pablo",
+        "certeza": "media",
+        "fuentes": [
+          "facsimil1843",
+          "calzado1843"
+        ],
+        "px_facsimil": [
+          3596,
+          2235
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-p.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -700,16 +761,22 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "candidata",
+        "estado": "ubicada",
         "px": [
-          11060,
-          7905
+          7998,
+          9194
         ],
-        "nota": "una q se lee junto a un recinto chico, unos 110 m al oeste de la o del Campo Santo (219 px a 0,5 m por píxel); podría ser un número de manzana mal leído",
-        "certeza": "baja",
+        "nota": "la q está dentro de un recinto murado de trazo grueso, al suroeste del casco, con un cuerpo rayado chico pegado a su lado norte. La q candidata del atlas, en (11060, 7905), era el número de manzana «69» (recorte letra-q-candidata-69.jpg)",
+        "certeza": "media",
         "fuentes": [
+          "facsimil1843",
           "calzado1843"
-        ]
+        ],
+        "px_facsimil": [
+          3043,
+          3778
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-q.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -735,11 +802,19 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
+        "estado": "ubicada",
         "px": null,
-        "nota": "no se buscó la letra",
-        "certeza": null,
-        "fuentes": []
+        "nota": "la r está dentro de un edificio chico rayado y aislado, al noroeste del casco, al oeste del camino de La Guaira; queda fuera del calce (el plano calzado empieza en y 4136 del mosaico), así que no tiene posición en el mosaico de 1936",
+        "certeza": "media",
+        "fuentes": [
+          "facsimil1843",
+          "calzado1843"
+        ],
+        "px_facsimil": [
+          2265,
+          1377
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-r.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -799,14 +874,20 @@
       "ubicacion": {
         "estado": "ubicada",
         "px": [
-          10200,
-          8090
+          10325,
+          8070
         ],
-        "nota": "la t está sobre el borde norte de un recinto de unos 125 × 125 m con seis edificios chicos en dos filas, al oeste del rótulo «Campo de Marte»: esquinas hacia (10110, 8100), (10350, 8100), (10350, 8340) y (10110, 8340)",
+        "nota": "la t está sobre el borde norte de un recinto de unos 125 × 125 m con seis edificios chicos en dos filas, al oeste del rótulo «Campo de Marte»: esquinas hacia (10200, 8065), (10445, 8115), (10390, 8380) y (10145, 8330). El atlas la había leído en (10200, 8090), unos 65 m al oeste; el recorte del facsímil y el TPS del calce la ponen aquí",
         "certeza": "media",
         "fuentes": [
+          "facsimil1843",
           "calzado1843"
-        ]
+        ],
+        "px_facsimil": [
+          4006,
+          3115
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-t.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -816,7 +897,7 @@
       },
       "marca": null,
       "issue": null,
-      "correccion": "puede agregarse una marca «Matanza» en 1843 en (10200, 8090), con la letra t como fuente; antes, cotejar con el plano de 1889 (si Mestre numera el matadero)"
+      "correccion": "puede agregarse una marca «Matanza» en 1843 en (10325, 8070), con la letra t como fuente; antes, cotejar con el plano de 1889 (si Mestre numera el matadero)"
     },
     {
       "id": "u",
@@ -832,11 +913,19 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "no buscada",
+        "estado": "candidata",
         "px": null,
-        "nota": "no se buscó la letra",
-        "certeza": null,
-        "fuentes": []
+        "nota": "una u borrosa junto a una construcción ochavada con un vacío al centro, al norte del casco, entre el camino de La Guaira y el Catuche; queda fuera del calce. La forma cuadra con un estanque, pero la letra no se lee con seguridad",
+        "certeza": "baja",
+        "fuentes": [
+          "facsimil1843",
+          "calzado1843"
+        ],
+        "px_facsimil": [
+          2643,
+          1401
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-u.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -862,13 +951,19 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "nombrada sin ubicar",
+        "estado": "ubicada",
         "px": null,
-        "nota": "#270 la enumera con las alcabalas; solo la x quedó ubicada",
-        "certeza": null,
+        "nota": "la v está entre dos edificios rayados que flanquean el camino de La Guaira, junto a la z «Camino de La Guaira», en el borde norte del dibujo; queda fuera del calce, así que no tiene posición en el mosaico de 1936",
+        "certeza": "media",
         "fuentes": [
+          "facsimil1843",
           "caminos-avenidas"
-        ]
+        ],
+        "px_facsimil": [
+          2484,
+          1256
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-v.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
@@ -894,13 +989,23 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "nombrada sin ubicar",
-        "px": null,
-        "nota": "#270 la enumera; no ubicada",
-        "certeza": null,
+        "estado": "ubicada",
+        "px": [
+          9684,
+          9329
+        ],
+        "nota": "la w está al pie del borde sur de la manzana 156, en el extremo sureste del casco, sobre la salida hacia El Valle",
+        "certeza": "media",
         "fuentes": [
+          "facsimil1843",
+          "calzado1843",
           "caminos-avenidas"
-        ]
+        ],
+        "px_facsimil": [
+          3825,
+          3695
+        ],
+        "recorte": "docs/capturas/equipamientos-267/letra-w.jpg"
       },
       "persistencia": {
         "1889": "sin lectura",
