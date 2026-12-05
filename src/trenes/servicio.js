@@ -5,7 +5,9 @@
  * `documentado` lleva `incierto: true`. tests/unit/trenes-servicio.test.js coteja cada fecha con la ficha.
  *
  * La regla: una línea corre en una época si nace antes o en su año, muere después y la época no está en `sinResolver`
- * (un año en que las fuentes no dejan decir si había servicio: mientras no se resuelva, no lleva tren).
+ * (un año en que las fuentes no dejan decir si había servicio: mientras no se resuelva, no lleva tren). Un año de
+ * `probables` sí lleva tren, marcado como reconstrucción probable (`probable: true`): las fuentes escritas lo hacen
+ * correr, pero ninguna de ese año lo atestigua.
  *
  * No entra en el JS de entrada (tests/unit/trenes-rutas.test.js).
  */
@@ -30,6 +32,7 @@ export const LINEAS_SERVICIO = congelar([
     nace: fecha(1883, 'documentada', ['css', 'dhv', 'cil'], 'Abre en 1883, con vía de 914 mm: en el año coinciden las cuatro fuentes'),
     muere: fecha(1951, 'dudosa', ['lcs'], 'El gobierno lo compra en 1950; tras las tormentas de 1951 no vuelve a operar', 'Cuándo deja de funcionar'),
     sinResolver: [],
+    probables: [],
     contradicciones: [
       {
         asunto: 'Fecha de la apertura de 1883',
@@ -54,14 +57,16 @@ export const LINEAS_SERVICIO = congelar([
     nombre: 'Ferrocarril Central de Venezuela',
     evidencia: 'riel:fc-central',
     nace: fecha(1886, 'documentada', ['css'], 'Abre en septiembre de 1886 de la estación Santa Rosa a Petare: 10 km, a vapor'),
-    muere: fecha(1953, 'dudosa', ['css'], 'Levanta sus rieles en 1953', 'Cuándo deja de funcionar'),
-    sinResolver: [
+    muere: fecha(1953, 'inferida', ['fsr', 'cil21'], 'Circuló hasta 1953 entre Santa Rosa y Ocumare del Tuy', 'Cuándo deja de funcionar'),
+    sinResolver: [],
+    probables: [
       {
         año: 1946,
-        fuentes: ['f46', 'css', 'plano1946'],
-        motivo: 'En 1946 no se sabe si había servicio: la FAC dice que dejó de funcionar hacia 1947, con los tranvías, '
-          + 'y Morrison que levantó sus rieles en 1953; el plano de 1946 rotula «Calle La Línea» y todavía dibuja la vía. '
-          + 'Mientras no se resuelva, no lleva tren.',
+        fuentes: ['plano1946', 'fsr', 'cil21', 'f46', 'stiles49'],
+        motivo: 'En 1946 corre como reconstrucción probable: la FAC y Cilento lo hacen circular hasta 1953 y la otra entrada '
+          + 'de la FAC hasta 1947, las dos fechas después de 1946; Stiles todavía cuenta la línea Caracas–Ocumare del Tuy en '
+          + 'enero de 1949, y el plano de 1946 rotula «Est. F.C. Central» y dibuja la vía. No hay horario de 1946: el '
+          + 'movimiento es ilustrativo.',
       },
     ],
     contradicciones: [
@@ -69,7 +74,9 @@ export const LINEAS_SERVICIO = congelar([
         asunto: 'Cuándo deja de funcionar',
         afirmaciones: [
           { dice: 'Levanta sus rieles en 1953', fuente: 'css' },
-          { dice: 'Dejó de funcionar hacia 1947, con los tranvías', fuente: 'f46' },
+          { dice: 'Dejó de funcionar en 1947, con los tranvías', fuente: 'f46' },
+          { dice: 'Circuló hasta 1953 entre Santa Rosa y Ocumare del Tuy', fuente: 'fsr' },
+          { dice: 'Dejó de operar en 1953', fuente: 'cil21' },
         ],
       },
     ],
@@ -89,6 +96,7 @@ export const LINEAS_SERVICIO = congelar([
           + 'en febrero de 1890. Mientras no se resuelva, no lleva tren.',
       },
     ],
+    probables: [],
     contradicciones: [
       {
         asunto: 'Cuándo queda completa la línea a Valencia',
@@ -110,12 +118,12 @@ export const LINEAS_SERVICIO = congelar([
   },
 ])
 
-const NO_HAY = Object.freeze({ corre: false, incierto: false, motivo: 'Ni la línea ni la época están en la tabla de #554.', fuentes: Object.freeze([]) })
+const NO_HAY = Object.freeze({ corre: false, incierto: false, probable: false, motivo: 'Ni la línea ni la época están en la tabla de #554.', fuentes: Object.freeze([]) })
 
 /** Una fila de la tabla: si la línea corre en la época, por qué y con qué fuentes. */
 function fila(l, epoca) {
   const año = AÑOS[epoca]
-  const base = { linea: l.linea, epoca, año }
+  const base = { linea: l.linea, epoca, año, probable: false }
   const duda = l.sinResolver.find((s) => s.año === año)
   if (duda) return { ...base, corre: false, incierto: true, motivo: duda.motivo, fuentes: duda.fuentes }
   if (año < l.nace.año) {
@@ -124,6 +132,8 @@ function fila(l, epoca) {
   if (año >= l.muere.año) {
     return { ...base, corre: false, incierto: l.muere.incierto, motivo: `En ${año} ya no corre: ${l.muere.dice.toLowerCase()}.`, fuentes: l.muere.fuentes }
   }
+  const probable = l.probables.find((p) => p.año === año)
+  if (probable) return { ...base, corre: true, incierto: true, probable: true, motivo: probable.motivo, fuentes: probable.fuentes }
   return {
     ...base,
     corre: true,
@@ -138,7 +148,7 @@ const TABLA = congelar(AÑOS.flatMap((_, epoca) => LINEAS_SERVICIO.map((l) => fi
 /** La tabla entera: una fila por época y línea, en el orden de las épocas y de LINEAS_SERVICIO. */
 export const tablaDeServicio = () => TABLA
 
-/** ¿La línea corre en la época? Devuelve su fila ({ corre, incierto, motivo, fuentes, … }). */
+/** ¿La línea corre en la época? Devuelve su fila ({ corre, incierto, probable, motivo, fuentes, … }). */
 export const servicio = (linea, epoca) => TABLA.find((f) => f.linea === linea && f.epoca === epoca) ?? NO_HAY
 
 /** Las rutas que llevan tren en la época, de `rutas` (por omisión, las de src/trenes/rutas.js). */

@@ -306,6 +306,45 @@ const DATOS = {
    }
   },
   {
+   "id": "central-1946",
+   "linea": "central",
+   "nombre": "Ferrocarril Central de Venezuela",
+   "epoca": 6,
+   "año": 1946,
+   "puntos": [[13145,7570],[13180,7610],[13230,7640],[13300,7656],[13400,7680],[13480,7697],[13600,7722],[13690,7757],[13800,7795],[13950,7830],[13951,7830],[13957,7832],[13965,7838],[13970,7840],[13980,7842],[13997,7844],[14004,7846],[14015,7853],[14028,7857],[14040,7857],[14047,7859],[14062,7867],[14182,7903],[14221,7917],[14251,7926],[14264,7932],[14280,7935],[14294,7940],[14308,7950],[14326,7949],[14342,7954],[14354,7956],[14379,7964],[14390,7970],[14405,7972],[14420,7977],[14433,7983],[14446,7984],[14462,7989],[14475,7990],[14486,7996],[14508,8002],[14517,8007],[14536,8010],[14568,8020],[14594,8027],[14612,8034],[14622,8035],[14774,8079],[14929,8126],[15013,8149],[15279,8229],[15815,8387],[15847,8398],[15869,8403],[15953,8429],[16135,8482],[16150,8487],[16161,8494],[16173,8493],[16331,8541],[16564,8609],[16568,8610],[16577,8609],[16590,8616],[16624,8625],[16901,8709],[16912,8711],[16947,8723],[17265,8816],[17482,8881],[17508,8888],[17517,8888],[17523,8891],[17531,8893],[17539,8898],[17559,8904],[17571,8907],[17885,9000],[17955,9020],[18007,9033],[18291,9092],[18295,9091]],
+   "ocultos": [],
+   "tramos": [
+    {
+     "fuente": "ferrocarriles-vias.js · central · 1936 · vía 0",
+     "largoM": 428.72
+    },
+    {
+     "fuente": "ferrocarriles-vias.js · sabana-grande · 1936 · vía 0",
+     "largoM": 2267.59
+    }
+   ],
+   "empalmes": [
+    {
+     "indice": 9,
+     "separacionM": 0.5,
+     "otraPuntaM": 136.01
+    }
+   ],
+   "largoM": 2696.82,
+   "paradas": [
+    {
+     "id": "fc-central",
+     "nombre": "Estación del Ferrocarril Central",
+     "tipo": "estacion",
+     "s": 0
+    }
+   ],
+   "fin": {
+    "tipo": "borde",
+    "motivo": "al este de Sabana Grande: el borde del dibujo del plano de 1936; el plano de 1946 sigue la vía hasta el borde de la hoja, pero esa punta no se leyó"
+   }
+  },
+  {
    "id": "gran-ferrocarril-1911",
    "linea": "gran-ferrocarril",
    "nombre": "Gran Ferrocarril de Venezuela",
@@ -515,11 +554,6 @@ const DATOS = {
    "linea": "gran-ferrocarril",
    "epoca": 3,
    "motivo": "En 1889 la línea va «en obra»: su primer tramo abre en 1890 (docs/rieles-evidencia.md). El plano dibuja la vía, pero no lleva tren."
-  },
-  {
-   "linea": "central",
-   "epoca": 6,
-   "motivo": "En 1946 no se sabe si había servicio: la FAC dice que deja de funcionar hacia 1947 y Morrison que los rieles se levantan en 1953 (docs/rieles-evidencia.md). Mientras no se resuelva, no lleva tren."
   }
  ]
 } // fin de los datos

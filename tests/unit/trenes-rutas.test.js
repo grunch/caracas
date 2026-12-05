@@ -33,24 +33,33 @@ const muestras = (a, b) => {
 const ruta = (id) => RUTAS.find((r) => r.id === id)
 
 describe('qué rutas hay (la tabla «Qué tren corre en cada época» de #554)', () => {
-  test('La Guaira en 1889, 1911, 1936 y 1946; el Central hasta 1936; el Gran Ferrocarril desde 1911', () => {
+  test('La Guaira y el Central en 1889, 1911, 1936 y 1946; el Gran Ferrocarril desde 1911', () => {
     expect(RUTAS.map((r) => r.id)).toEqual([
       'la-guaira-1889', 'la-guaira-1911', 'la-guaira-1936', 'la-guaira-1946',
-      'central-1889', 'central-1911', 'central-1936',
+      'central-1889', 'central-1911', 'central-1936', 'central-1946',
       'gran-ferrocarril-1911', 'gran-ferrocarril-1936', 'gran-ferrocarril-1946',
     ])
     for (const r of RUTAS) expect([3, 4, 5, 6][[1889, 1911, 1936, 1946].indexOf(r.año)]).toBe(r.epoca)
   })
 
-  test('quedan fuera, con su motivo, el Gran Ferrocarril en 1889 (en obra) y el Central en 1946 (sin resolver)', () => {
-    expect(RUTAS_FUERA.map((f) => [f.linea, f.epoca])).toEqual([['gran-ferrocarril', 3], ['central', 6]])
+  test('queda fuera, con su motivo, solo el Gran Ferrocarril en 1889 (en obra)', () => {
+    expect(RUTAS_FUERA.map((f) => [f.linea, f.epoca])).toEqual([['gran-ferrocarril', 3]])
     expect(RUTAS_FUERA[0].motivo).toMatch(/1890/)
-    expect(RUTAS_FUERA[1].motivo).toMatch(/1947/)
   })
 
   test('1946 recorre la vía de 1936, como el suelo', () => {
     expect(ruta('la-guaira-1946').puntos).toEqual(ruta('la-guaira-1936').puntos)
     expect(ruta('gran-ferrocarril-1946').puntos).toEqual(ruta('gran-ferrocarril-1936').puntos)
+    expect(ruta('central-1946').puntos).toEqual(ruta('central-1936').puntos)
+  })
+
+  test('el Central de 1946 sale de su estación, sigue por Sabana Grande y dice dónde termina lo leído', () => {
+    const r = ruta('central-1946')
+    expect(r.paradas).toEqual([expect.objectContaining({ id: 'fc-central', tipo: 'estacion', s: 0 })])
+    expect(r.tramos.map((t) => t.fuente)).toEqual(['ferrocarriles-vias.js · central · 1936 · vía 0', 'ferrocarriles-vias.js · sabana-grande · 1936 · vía 0'])
+    expect(r.ocultos).toEqual([])
+    expect(r.fin.tipo).toBe('borde')
+    expect(r.fin.motivo).toMatch(/plano de 1946/)
   })
 })
 

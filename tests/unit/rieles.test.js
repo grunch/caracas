@@ -18,7 +18,7 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
 
   it('las tres estaciones no son intercambiables: cada plano les da su rótulo', () => {
     expect(de('fc-la-guaira').etapas.map((e) => e.nombre)).toEqual(['Ferrocarril La Guaira a Caracas', 'Estación Caracas', 'Estación del F.C. de La Guaira', 'Estaciones'])
-    expect(de('fc-central').etapas.map((e) => e.nombre)).toEqual(['Estación', 'Estación del F.C.', 'Estación del F.C. Central', null])
+    expect(de('fc-central').etapas.map((e) => e.nombre)).toEqual(['Estación', 'Estación del F.C.', 'Estación del F.C. Central', 'Est. F.C. Central'])
     expect(de('gran-ferrocarril').etapas.map((e) => e.nombre)).toEqual([null, 'Estación Palo Grande', 'Estación Palo Grande', 'Est. Palo Grande'])
   })
 
@@ -78,9 +78,21 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
     expect(de('tranvia-electrico').cronologia.find((c) => c.fecha?.desde === 1908).fuentes).toEqual(['css', 'fv'])
   })
 
-  it('el Ferrocarril Central de 1946 queda sin resolver, con su contradicción', () => {
-    expect([etapa('fc-central', 1946).estado, etapa('fc-central', 1946).certeza]).toEqual(['desconocido', 'dudosa'])
+  it('el Ferrocarril Central de 1946 es reconstrucción probable: existe, inferida, y la fecha de cierre sigue en contradicción', () => {
+    const e46 = etapa('fc-central', 1946)
+    expect([e46.estado, e46.certeza]).toEqual(['existente', 'inferida'])
+    expect(e46.fuentes).toEqual(['plano1946', 'fsr', 'cil21', 'f46', 'stiles49'])
+    expect(e46.lectura).toMatch(/«Calle La Línea»/)
     expect(de('fc-central').contradicciones.map((c) => [c.asunto, c.estado])).toEqual([['Cuándo deja de funcionar', 'pendiente']])
+    const fin = de('fc-central').cronologia.filter((c) => c.disputa === 'Cuándo deja de funcionar').map((c) => [c.fecha.desde, c.certeza, c.fuentes])
+    expect(fin).toEqual([[1953, 'inferida', ['fsr', 'cil21']], [1953, 'dudosa', ['css']]])
+  })
+
+  it('el informe de Stiles (Caracas, 26 de enero de 1949) es de época y da el ancho de vía de 1,067 m', () => {
+    expect(catalogo.fuentes.stiles49.clase).toBe('informe de época')
+    expect(catalogo.fuentes.stiles49.fecha_documento).toEqual({ desde: 1949, hasta: 1949 })
+    expect(catalogo.fuentes.stiles49.url).toMatch(/C12-54-5-119-eng\.pdf#page=28$/)
+    expect(documento).toMatch(/1,067 m/)
   })
 
   it('lo leído sobre el plano reducido de 1946 no pasa por lectura firme de un rótulo', () => {
