@@ -260,3 +260,28 @@ def test_una_casa_nueva_sobre_el_verde_fuera_de_la_red_de_1936_sigue_contando():
     refs=referencias(datos_con_vida([casa]),6,caras,1,verde=lambda p:1.)
     assert len(refs)==1
     assert Polygon(refs[0]['poligono']).bounds==(200,200,230,230)
+
+
+def test_el_verde_de_1936_se_mide_dentro_de_la_huella_y_no_en_su_caja():
+    # CodeRabbit en #549: un rombo con el verde en sus dos puntas tiene media caja verde, pero solo un 30 % de huella
+    import numpy as np
+    from manzanas_modernas import verde_de_1936
+    clases=np.ones((40,40),np.uint8)
+    clases[:,:16]=5
+    clases[:,25:]=6
+    rombo=Polygon([(20,10),(30,20),(20,30),(10,20)])
+    assert abs(verde_de_1936(clases)(rombo)-.305)<.06
+
+
+def test_una_pieza_que_cae_bajo_una_envolvente_suelta_conserva_el_id_de_su_cara():
+    # CodeRabbit en #549: la envolvente de una casa suelta (fuera de la red) puede pisar la de una cara; la pieza que
+    # queda de la cara al quitar una huella sigue siendo de la cara, con su id, aunque su punto caiga en la suelta
+    caras=[box(5,0,100,100)]
+    suelta=(box(-20,5,25,55),4)                    # su punto representativo cae fuera de la cara
+    cuadra=[(box(10,10,30,30),4),(box(10,70,30,90),4)]
+    sobre_el_verde=(box(60,40,70,50),6)
+    ds=datos_con_vida([suelta]+cuadra+[sobre_el_verde])
+    refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(55,35,75,55)))
+    ids={r['id']:Polygon(r['poligono']).bounds for r in refs}
+    assert set(ids)=={'M6-0000','M6-0001'}
+    assert ids['M6-0001']==(10,10,30,90)
