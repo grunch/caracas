@@ -106,3 +106,23 @@ describe('integrarManzanasEpoca: la fila vieja que además entra en un hito (#57
   expect(ciudad.vida).toEqual([[1,5],[5,6]])
  })
 })
+
+describe('las casas de fila y las reservas (#574, CodeRabbit)',()=>{
+ it('un lote de 12 × 5 m no desaparece por la reserva de otro lote',()=>{
+  const m={id:'F',lotes:[[[0,0],[12,0],[12,5],[0,5]]],reservas:[{poligono:[[30,0],[40,0],[40,5],[30,5]]}]}
+  const casas=casasDeFila(m,{metro:1})
+  expect(casas).toHaveLength(1)
+  expect(casas[0].huella).toEqual([[0,0],[12,0],[12,5],[0,5]])
+ })
+})
+
+describe('integrarManzanasEpoca: la casa nueva cuenta con la holgura (#574, CodeRabbit)',()=>{
+ it('la heredada que empieza 0,4 m detrás de la casa nueva también cede',()=>{
+  // la casa nueva llega a y = 2; la vieja empieza en y = 2,4, con la fachada hacia y menor (ev = +y)
+  const datos={vertices:[0,2.4,10,2.4,10,12,0,12],techos:[[0,4]],vida:[[1,5]],historia:[[1,1,1,1,1,1]],paletas:[3],vuelos:[255],marcos:[[0,0,2.4,1,0,10,9.6,1,4,0,0]],alas:[]}
+  const nueva=[{id:'F',arboles:[],casas:[{huella:[[0,-2],[10,-2],[10,2],[0,2]],pisos:1,semilla:1,paleta:2,marco:[0,-2,1,0,10,4,0,4],alas:[[ALA.FRENTE,0,0,10,4]]}]}]
+  const huella=[[0,2.8],[10,2.8],[10,12],[0,12]]
+  const {informe}=integrarManzanasEpoca(datos,nueva,5,{trasFrentes:new Map([[0,{huella,lote:huella}]]),metro:1})
+  expect(informe.casasRecortadasTrasFrente).toBe(1)
+ })
+})

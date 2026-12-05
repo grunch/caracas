@@ -293,3 +293,10 @@ def test_la_casa_que_tras_el_recorte_no_tiene_fondo_se_retira():
 def test_la_casa_que_no_entra_en_el_frente_no_se_toca():
     # fachada a 2 m y a 8 m del frente (antejardín): las dos se quedan como están, ni recortadas ni retiradas
     assert casas_tras_frentes(casas_de(box(10, 16, 25, 30), box(30, 22, 45, 40)), [box(3, 3, 97, 14)], 5, 1) == []
+
+
+def test_los_lotes_de_un_eje_quebrado_no_se_pisan():
+    # CodeRabbit en #574: el rectángulo del tramo quebrado volvía a pisar el lote anterior (unos 14 m²)
+    lotes = [Polygon(l) for l in lotes_de(box(0, 5, 36, 17), [LineString([(0, 0), (24, 0), (36, 2.4)])], 1)]
+    assert len(lotes) >= 2
+    assert all(a.intersection(b).area < 1e-6 for k, a in enumerate(lotes) for b in lotes[k + 1:])
