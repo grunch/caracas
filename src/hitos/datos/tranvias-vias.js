@@ -5,8 +5,9 @@
  * (método y cifras: docs/tranvias-georreferencia.json). No le agregues comentarios dentro del bloque: el script lo lee
  * y lo reescribe como JSON.
  *
- * Solo 1911: el plano de Mestre de 1889 no tiene el signo en la leyenda, el de 1936 no dibuja tranvías (sus líneas de
- * puntos rojos son los linderos de las parroquias) y el de 1946 está reducido a 4 m por píxel en el catálogo.
+ * Solo 1911: los ejes de 1889 están en src/hitos/datos/tranvias-vias-1889.js (el plano de Mestre no tiene el signo en
+ * la leyenda y se leen de otra línea), el de 1936 no dibuja tranvías (sus líneas de puntos rojos son los linderos de las
+ * parroquias) y el de 1946 está reducido a 4 m por píxel en el catálogo.
  */
 const LECTURAS = {
   "1911": [

@@ -91,7 +91,7 @@ describe('las lecturas de las vías, por plano (#273)', () => {
 describe('los patios ferroviarios como hitos de suelo (#273)', () => {
   test('están en HITOS una vez cada uno, al final, y pasan la validación', () => {
     expect(ferrocarriles).toEqual([patioLaGuaira, patioCentral, patioPaloGrande])
-    expect(HITOS.slice(-4, -1)).toEqual(ferrocarriles) // detrás, los tranvías de 1911 (#274)
+    expect(HITOS.slice(-5, -2)).toEqual(ferrocarriles) // detrás, los tranvías de 1911 y de 1889 (#274)
     expect(validarHitos(ferrocarriles, { ancho: 18600, alto: 14800 })).toEqual([])
   })
 
