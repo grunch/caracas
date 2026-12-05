@@ -1,8 +1,8 @@
 import pytest
 from shapely.geometry import box
 
-from tools.geo.ferrocarriles_manzanas import (ANCHO_LECHO_M, VIAS_1889_JS, VIAS_JS, corrimiento_m, largo_m, lecho, leer_lecturas,
-                                              pisadas, todas_las_lecturas)
+from tools.geo.ferrocarriles_manzanas import (ANCHO_LECHO_M, VIAS_1889_JS, VIAS_1911_JS, VIAS_JS, corrimiento_m, largo_m, lecho,
+                                              leer_lecturas, pisadas, todas_las_lecturas)
 
 
 def test_lee_el_bloque_de_lecturas_del_modulo():
@@ -45,5 +45,15 @@ def test_las_lineas_de_1889_fuera_de_los_patios_se_miden_aparte_de_los_patios():
     assert sorted(fuera) == ['central', 'el-valle', 'gran-ferrocarril', 'la-guaira']
     todas = todas_las_lecturas()
     for linea, vias in fuera.items():
-        assert todas[f'{linea}-fuera'] == {'1889': vias}  # sin pisar el patio del mismo nombre
+        assert todas[f'{linea}-fuera']['1889'] == vias  # sin pisar el patio del mismo nombre
     assert todas['la-guaira'] == leer_lecturas(VIAS_JS.read_text())['la-guaira']
+
+
+def test_las_lineas_de_1911_fuera_de_los_patios_se_suman_a_las_de_1889_de_la_misma_linea():
+    fuera = leer_lecturas(VIAS_1911_JS.read_text())
+    assert sorted(fuera) == ['central', 'gran-ferrocarril', 'la-guaira']
+    todas = todas_las_lecturas()
+    for linea, vias in fuera.items():
+        assert todas[f'{linea}-fuera']['1911'] == vias
+        assert list(todas[f'{linea}-fuera']) == ['1889', '1911']  # en orden de plano
+    assert list(todas['el-valle-fuera']) == ['1889']  # el plano de 1911 no la dibuja junto al Puente de Hierro

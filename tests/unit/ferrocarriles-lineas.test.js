@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest'
 import { lineasFerrocarril, lineas, MARCO_LINEAS } from '../../src/hitos/datos/ferrocarriles-lineas.js'
 import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
 import { VIAS_1889 } from '../../src/hitos/datos/ferrocarriles-vias-1889.js'
+import { VIAS_1911 } from '../../src/hitos/datos/ferrocarriles-vias-1911.js'
 import { ALTO_SUELO_M, LADO_MAXIMO_M, PIEDRA } from '../../src/hitos/datos/trazado-suelo.js'
 import { HITOS, validarHitos } from '../../src/hitos.js'
 import GEO from '../../docs/ferrocarriles-georreferencia.json'
@@ -9,7 +10,9 @@ import GEO from '../../docs/ferrocarriles-georreferencia.json'
 const METRO = 0.5
 const LINEAS = ['catia', 'calvario', 'sabana-grande']
 const LINEAS_1889 = ['la-guaira', 'gran-ferrocarril', 'central', 'el-valle']
+const LINEAS_1911 = ['la-guaira', 'gran-ferrocarril', 'central']
 const RECORTE_1889 = [5853, 2729, 15838, 10555] // el calce del plano de Mestre (docs/ferrocarriles-georreferencia.json)
+const RECORTE_1911 = [1900, 2353, 16387, 13458] // el calce del plano de Razetti
 const distanciaM = ([x, y], [a, b]) => Math.hypot(a - x, b - y) * METRO
 const puntas = (vias) => vias.flatMap((v) => [v[0], v.at(-1)])
 const lado = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1])
@@ -68,10 +71,12 @@ describe('las líneas como hito de suelo (#273)', () => {
     expect(lineasFerrocarril.suprime).toBeUndefined()
   })
 
-  test('una losa de piedra por línea: las de 1936 siguen en 1946 y las de 1889 viven solo en su época', () => {
+  test('una losa de piedra por línea: las de 1936 siguen en 1946 y las de 1889 y 1911 viven solo en su época', () => {
     expect([lineasFerrocarril.nace, lineasFerrocarril.muere]).toEqual([3, 0])
-    expect(lineasFerrocarril.partes).toHaveLength(LINEAS.length + LINEAS_1889.length)
-    expect(lineasFerrocarril.partes.map((p) => [p.nace, p.muere])).toEqual([...LINEAS.map(() => [5, 0]), ...LINEAS_1889.map(() => [3, 4])])
+    expect(lineasFerrocarril.partes).toHaveLength(LINEAS.length + LINEAS_1889.length + LINEAS_1911.length)
+    expect(lineasFerrocarril.partes.map((p) => [p.nace, p.muere])).toEqual([
+      ...LINEAS.map(() => [5, 0]), ...LINEAS_1889.map(() => [3, 4]), ...LINEAS_1911.map(() => [4, 5]),
+    ])
     for (const p of lineasFerrocarril.partes) {
       expect(p.tipo).toBe('suelo')
       expect(p.alto).toBe(ALTO_SUELO_M)
@@ -150,5 +155,92 @@ describe('las vías fuera de los patios en el plano de Mestre de 1889 (#273)', (
     expect(v).toMatch(/inferencia/)
     expect(v).toMatch(/1890/)
     expect(v).toMatch(/El Valle/)
+  })
+})
+
+describe('las vías fuera de los patios en el plano de Razetti de 1911 (#273)', () => {
+  const largoM = (v) => v.slice(1).reduce((s, p, i) => s + lado(v[i], p), 0) * METRO
+  const cercaDe = (punta, vias) => Math.min(...puntas(vias).map((p) => distanciaM(punta, p)))
+
+  test('las tres líneas con el signo «Ferrocarriles»; el Gran Ferrocarril, en tres vías', () => {
+    expect(Object.keys(VIAS_1911)).toEqual(LINEAS_1911)
+    expect(LINEAS_1911.map((l) => VIAS_1911[l].length)).toEqual([1, 3, 1])
+    const [x0, y0, x1, y1] = RECORTE_1911
+    for (const vias of Object.values(VIAS_1911)) for (const v of vias) for (const [x, y] of v) {
+      expect(x >= x0 && x <= x1 && y >= y0 && y <= y1).toBe(true)
+    }
+  })
+
+  test('empalman con las puntas de los patios de 1911: Estación Caracas al norte y al sur, Palo Grande al este y al oeste', () => {
+    const [norte, este, oeste] = VIAS_1911['gran-ferrocarril']
+    expect(cercaDe(VIAS_1911['la-guaira'][0][0], VIAS['la-guaira']['1911'])).toBeLessThan(1)
+    expect(cercaDe(norte[0], VIAS['la-guaira']['1911'])).toBeLessThan(1)
+    expect(cercaDe(este.at(-1), VIAS['palo-grande']['1911'])).toBeLessThan(1)
+    expect(cercaDe(oeste[0], VIAS['palo-grande']['1911'])).toBeLessThan(1)
+  })
+
+  test('entre las dos barras del túnel de El Calvario no hay losa, y la boca sur cae donde empieza la vía de 1936', () => {
+    const { bocaNorte, bocaSur, largoEnElPlanoM } = GEO.lineas1911.tunel
+    const [norte, sur] = VIAS_1911['gran-ferrocarril']
+    expect(distanciaM(norte.at(-1), bocaNorte)).toBeLessThan(1)
+    expect(distanciaM(sur[0], bocaSur)).toBeLessThan(1)
+    expect(Math.round(distanciaM(bocaNorte, bocaSur))).toBe(largoEnElPlanoM)
+    expect(distanciaM(bocaSur, VIAS.calvario['1936'][0][0])).toBeLessThan(30)
+    const [ax, ay] = bocaNorte
+    const [bx, by] = bocaSur
+    const largo = Math.hypot(bx - ax, by - ay)
+    for (const vias of Object.values(VIAS_1911)) for (const v of vias) for (const [x, y] of v) {
+      const t = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / largo ** 2
+      const d = Math.abs((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / largo * METRO
+      expect(t > 10 / largo && t < 1 - 10 / largo && d < 10).toBe(false)
+    }
+  })
+
+  test('la de La Guaira sale al oeste, más allá de Agua Salud, y la del Gran Ferrocarril, al suroeste del Matadero', () => {
+    expect(VIAS_1911['la-guaira'][0].at(-1)[0]).toBeLessThan(4900)
+    expect(VIAS_1911['gran-ferrocarril'][2].at(-1)[0]).toBeLessThan(3000)
+    expect(VIAS_1911['gran-ferrocarril'][2].at(-1)[1]).toBeGreaterThan(9600)
+    expect(VIAS_1911.central[0].at(-1)[0]).toBeGreaterThan(14250)
+  })
+
+  test('el dossier trae las guías y el largo de cada vía, y mide lo que pisan de las manzanas de 1911', () => {
+    const { guias, largoM: largos } = GEO.lineas1911
+    expect(Object.keys(guias)).toEqual(LINEAS_1911)
+    for (const l of LINEAS_1911) {
+      expect(guias[l]).toHaveLength(VIAS_1911[l].length)
+      VIAS_1911[l].forEach((v, i) => expect(Math.abs(largos[l][i] - largoM(v)), l).toBeLessThanOrEqual(1))
+      const m = GEO.medicion[`${l}-fuera-1911`]
+      expect(m.vias).toBe(VIAS_1911[l].length)
+      expect(Object.keys(m.pisa)).toEqual(['1911'])
+    }
+  })
+
+  test('cita el plano de Razetti con su enlace y el signo de su leyenda', () => {
+    expect(lineasFerrocarril.fuente).toMatch(/maps\.princeton\.edu\/catalog\/princeton-05741v14j/)
+    expect(lineasFerrocarril.fuente).toContain('«Ferrocarriles»')
+    expect(lineasFerrocarril.fuente).toContain('G. F. V.')
+    expect(lineasFerrocarril.fuente).toContain('F. L. G. C.')
+    const v = lineasFerrocarril.verificar.join(' ')
+    expect(v).toMatch(/plano de Razetti/)
+    expect(v).not.toMatch(/En 1911 no hay vías fuera de los patios/)
+  })
+})
+
+describe('las fichas de las tres estaciones cuentan las vías de 1911 (#273)', () => {
+  const texto1911 = (fichas, id) => fichas[id].textos.find(([epoca]) => epoca === 4)[1]
+
+  test('la del Central ya no dice que en 1911 no se ve ninguna vía', async () => {
+    const { FICHAS_ESTE } = await import('../../src/este-fichas.js')
+    const t = texto1911(FICHAS_ESTE, 'fc-central')
+    expect(t).not.toMatch(/no ves ninguna/)
+    expect(t).toMatch(/al este/)
+  })
+
+  test('las de Caño Amarillo y Palo Grande cuentan la vía de La Guaira, el túnel y la que sale hacia Antímano', async () => {
+    const { FICHAS_OESTE } = await import('../../src/oeste-fichas.js')
+    expect(texto1911(FICHAS_OESTE, 'cano-amarillo')).toMatch(/Agua Salud/)
+    expect(texto1911(FICHAS_OESTE, 'cano-amarillo')).toMatch(/túnel/)
+    expect(texto1911(FICHAS_OESTE, 'palo-grande')).toMatch(/Antímano/)
+    expect(texto1911(FICHAS_OESTE, 'palo-grande')).toMatch(/El Calvario/)
   })
 })
