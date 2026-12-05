@@ -1,5 +1,8 @@
 // Medición de rendimiento del sitio (no es un test; specs/10-rendimiento.md):
-//   node tests/e2e/medir-rendimiento.mjs [url] [--gpu] [--liviano] [--salida archivo.json] [--estricto]
+//   node tests/e2e/medir-rendimiento.mjs [url] [--gpu] [--liviano] [--movil] [--salida archivo.json] [--estricto]
+// --movil emula un teléfono (390 × 844 a 3×, táctil) con la CPU 4 veces más lenta y la red «4G lenta» de
+// Lighthouse (tools/rendimiento/movil-lib.mjs, #422 D1). El presupuesto es de escritorio: con --movil no se
+// compara. Con o sin --movil, la medición trae la VRAM estimada de texturas y geometría (`vram`).
 // --detalle-casas activa el piloto; --vistas archivo.json añade cámaras fijas para comparar el detalle.
 // Mide el arranque (hitos, tareas largas del hilo principal), lo que se baja antes de tocar nada (y en una
 // segunda visita, si hay service worker), la memoria
@@ -10,6 +13,7 @@
 // que es lo que hay en el CI, no se mide). --estricto sale con error si algún tope medido no pasa.
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { PERFIL_MOVIL, opcionesDeContexto, ventanaDe, condicionesDeRed, usaMipmaps, estimarVram } from '../../tools/rendimiento/movil-lib.mjs'
 import { mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 const args = process.argv.slice(2)
@@ -20,6 +24,7 @@ const url = args.find((a, k) => !a.startsWith('--') && !conValor.has(args[k - 1]
 const años=[1772,1843,1889,1911,1936,1946],epoca=valorDe('--epoca')?años.indexOf(Number(valorDe('--epoca')))+1:1
 if(epoca<1)throw new Error('--epoca debe ser un año de la línea de tiempo')
 const GPU = bandera('--gpu')
+const MOVIL = bandera('--movil')
 const ESPERA_MS = 300_000
 const QUIETO_MS = 4000 // después del último hito: lo que se pide solo, sin tocar nada
 const CUADROS = 40
@@ -37,7 +42,7 @@ const navegador = await chromium.launch({
   args: GPU ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
-const contexto = await navegador.newContext({ viewport: { width: 1280, height: 800 } })
+const contexto = await navegador.newContext(opcionesDeContexto(MOVIL))
 const pagina = await contexto.newPage()
 pagina.on('pageerror', (e) => console.error('pageerror:', e.message))
 
@@ -58,6 +63,11 @@ const esperar = async (que, condiciones, arg = null) => {
 // los pedidos, con los bytes que viajaron de verdad (comprimidos), por el protocolo de DevTools
 const cdp = await contexto.newCDPSession(pagina)
 await cdp.send('Network.enable')
+// el teléfono: CPU y red frenadas en la sesión de la página, antes de abrirla
+if (MOVIL) {
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: PERFIL_MOVIL.cpu })
+  await cdp.send('Network.emulateNetworkConditions', condicionesDeRed(PERFIL_MOVIL.red))
+}
 const pedidos = new Map()
 cdp.on('Network.requestWillBeSent', (e) => pedidos.set(e.requestId, { url: e.request.url }))
 // lo que va llegando se suma: una descarga todavía en curso cuando se corta la medición cuenta lo que ya viajó
@@ -96,6 +106,8 @@ await pagina.waitForTimeout(QUIETO_MS)
 
 const alAbrir = resumirPedidos([...pedidos.values()], url)
 const tareas = resumirTareas(await pagina.evaluate(() => window.__largas))
+// el nivel que eligió el sitio (src/calidad.js): con --movil, el lado corto lo pone liviano por su cuenta
+const calidad = await pagina.evaluate(() => ({ liviano: window.lab.liviano, minimo: window.lab.minimo }))
 const gpu = await pagina.evaluate(() => {
   const gl = window.lab.renderer.getContext()
   return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
@@ -134,6 +146,53 @@ const memoria = await pagina.evaluate(() => {
     geometrias: renderer.info.memory.geometries, texturas: renderer.info.memory.textures,
   }
 })
+
+// lo que el sitio subió a la GPU, estimado (tools/rendimiento/movil-lib.mjs): las texturas que alcanzan la
+// escena (materiales, sus uniforms, las sombras), los uniforms de la ciudad y el acabado, y la geometría de la
+// escena. Lo que three.js guarda por su cuenta y no se alcanza desde ahí no se cuenta: `enRenderer` dice cuántas
+// texturas y geometrías tiene vivas three.js, para ver la diferencia.
+const halladas = await pagina.evaluate(() => {
+  const { scene, renderer, ciudad, acabado } = window.lab
+  const texturas = new Map(), datos = new Set(), atributos = [], visto = new Set()
+  const buscar = (x, hondo) => {
+    if (!x || typeof x !== 'object' || visto.has(x) || hondo < 0) return
+    visto.add(x)
+    if (x.isTexture) { texturas.set(x.uuid, x); return }
+    if (x.isRenderTarget || x.isWebGLRenderTarget) { for (const t of x.textures ?? [x.texture]) buscar(t, 0); buscar(x.depthTexture, 0); return }
+    if (x.isObject3D || x.isBufferGeometry || x.nodeType || ArrayBuffer.isView(x)) return
+    for (const v of Array.isArray(x) ? x : Object.values(x)) buscar(v, hondo - 1)
+  }
+  const anotar = (a) => {
+    if (!a) return
+    const fuente = a.isInterleavedBufferAttribute ? a.data : a
+    if (datos.has(fuente)) return
+    datos.add(fuente)
+    atributos.push({ cuenta: fuente.count, porElemento: a.isInterleavedBufferAttribute ? fuente.stride : a.itemSize, bytesPorValor: fuente.array?.BYTES_PER_ELEMENT ?? fuente.bytesPorValor ?? null })
+  }
+  buscar(scene.background, 0)
+  scene.traverse((o) => {
+    for (const m of [o.material].flat()) buscar(m, 4) // material → uniforms → { value } → [texturas]
+    if (o.shadow?.map) buscar(o.shadow.map, 0)
+    if (o.geometry) { for (const a of Object.values(o.geometry.attributes)) anotar(a); anotar(o.geometry.index) }
+    anotar(o.instanceMatrix); anotar(o.instanceColor)
+  })
+  buscar(ciudad?.U, 3)
+  buscar(acabado, 3)
+  const lado = (img, eje) => (Array.isArray(img) ? img[0]?.[eje] : img?.[eje]) ?? 0
+  return {
+    texturas: [...texturas.values()].map((t) => ({
+      ancho: lado(t.image, 'width'), alto: lado(t.image, 'height'),
+      profundidad: Array.isArray(t.image) ? t.image.length : t.isDataArrayTexture || t.isData3DTexture ? t.image.depth : 1,
+      formato: t.format, tipo: t.type, generaMipmaps: t.generateMipmaps, filtroMin: t.minFilter,
+    })),
+    atributos,
+    enRenderer: { texturas: renderer.info.memory.textures, geometrias: renderer.info.memory.geometries },
+  }
+})
+const vram = {
+  ...estimarVram({ texturas: halladas.texturas.map((t) => ({ ...t, mipmaps: usaMipmaps(t) })), atributos: halladas.atributos }),
+  enRenderer: halladas.enRenderer,
+}
 
 async function medirVista(vista) {
   const r = await pagina.evaluate(async ([v, cuadros, conTiempos]) => {
@@ -209,13 +268,15 @@ if (conServicio) {
 await navegador.close()
 
 const medicion = {
-  url, gpu, conGpu: GPU, liviano: bandera('--liviano'), ventana: [1280, 800],
-  año: años[epoca-1], hitos, tareas, pedidos: alAbrir, segundaVisita, memoria, cuadro, detalleCasas,
+  url, gpu, conGpu: GPU, liviano: bandera('--liviano'), movil: MOVIL, calidad, ventana: ventanaDe(MOVIL),
+  año: años[epoca-1], hitos, tareas, pedidos: alAbrir, segundaVisita, memoria, vram, cuadro, detalleCasas,
 }
 const presupuesto = JSON.parse(readFileSync(new URL('../../tools/rendimiento/presupuesto.json', import.meta.url), 'utf8'))
-const filas = compararConPresupuesto(medicion, presupuesto)
+// el presupuesto es del equipo de referencia (escritorio): un teléfono emulado no se compara con él (D2)
+const filas = MOVIL ? [] : compararConPresupuesto(medicion, presupuesto)
 const salida = JSON.stringify({ ...medicion, presupuesto: filas }, null, 2)
 if (valorDe('--salida')) writeFileSync(valorDe('--salida'), `${salida}\n`)
 console.log(salida)
-console.error(`\n${informeDelPresupuesto(filas)}`)
+console.error(`\n${MOVIL ? 'teléfono emulado: sin presupuesto propio todavía (#422 D2)' : informeDelPresupuesto(filas)}`)
+console.error(`vram estimada: ${vram.totalMB} MB (texturas ${vram.texturasMB}, geometría ${vram.geometriaMB})`)
 if (bandera('--estricto') && filas.some((f) => f.pasa === false)) process.exit(1)
