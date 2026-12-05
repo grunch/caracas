@@ -291,7 +291,7 @@ que entra en la franja más una holgura de 0,8 m se acorta hasta ahí: su huella
 holgura, conserva su paleta y su casa (`casaDeLote`) arranca con la fachada nueva mirando a la franja. Si le quedan
 menos de 4 m de fondo (el mínimo de un lote), se retira. La que no entra en la franja no se toca, y solo cede la casa
 que pisa una casa nueva que siguió en pie tras las reservas de los hitos (si la reserva se llevó la casa del lote, la
-vieja se queda). Así no quedan dos filas pegadas ni cuadras vacías. Es decisión del dueño en #574 (la primera versión de
+vieja se queda). Cuenta también la que queda a menos de la holgura de una casa nueva. Así no quedan dos filas pegadas ni cuadras vacías. Es decisión del dueño en #574 (la primera versión de
 #574 retiraba la fila vieja entera, y las cuadras de 1889 de la Fuerzas Armadas, de casas de unos 31 m, quedaban vacías).
 
 La holgura es el alero más largo de una casa (`src/alas.js`: 0,5 + 0,3 m): así el alero de la fachada nueva no se
@@ -312,19 +312,19 @@ rama: esta, regenerada desde `retiro-1936`; manzanas emparejadas por su contorno
 | 1843 | 393 · 393 · 393 | 393 · 0 · 0 · 0 | 2.624.622 en las tres | 4.127 en las tres | 21 · 2 en las tres |
 | 1889 | 475 · 475 · 475 | 475 · 0 · 0 · 0 | 2.970.898 en las tres | 4.666 en las tres | 34 · 6 en las tres |
 | 1911 | 853 · 853 · 853 | 853 · 0 · 0 · 0 | 3.535.903 en las tres | 5.692 en las tres | 55 · 22 en las tres |
-| 1936 | 7.231 · 7.540 · 7.382 | 7.231 · 138 · 171 · 13 | 6.087.282 · 6.469.759 · 6.192.740 | 15.245 · 16.617 · 16.000 | 86 · 51 → 96 · 59 → 93 · 58 |
-| 1946 | 10.675 · 10.975 · 10.819 | 10.675 · 132 · 168 · 12 | 6.431.161 · 6.802.813 · 6.531.746 | 18.957 · 20.262 · 19.681 | 130 · 86 → 152 · 103 → 146 · 100 |
+| 1936 | 7.231 · 7.540 · 7.376 | 7.231 · 133 · 176 · 12 | 6.087.282 · 6.469.759 · 6.190.242 | 15.245 · 16.617 · 15.964 | 86 · 51 → 96 · 59 → 93 · 58 |
+| 1946 | 10.675 · 10.975 · 10.815 | 10.675 · 129 · 171 · 11 | 6.431.161 · 6.802.813 · 6.530.332 | 18.957 · 20.262 · 19.653 | 130 · 86 → 152 · 103 → 144 · 98 |
 
 (Las columnas de tres valores van en el orden antes de #559 · `main` · rama.) Contra antes de #559 ninguna manzana
 cambia ni sale: solo entran los frentes. Contra `main` solo cambian, salen o entran frentes. `node
 tools/techos-bajo-hitos.mjs` da 0 pares en los tres.
 
-**Los frentes** (151 en 1936, 105.457 m², 767 casas en 781 lotes; 144 en 1946; en `main` eran 309, 382.477 m² y
+**Los frentes** (145 en 1936, 102.960 m², 736 casas en 749 lotes, sin solapes entre lotes; 140 en 1946; en `main` eran 309, 382.477 m² y
 1.372 casas): el mayor tiene 3.055 m² (`M5-5022-F0`, en la Baralt), 0 m² sobre el núcleo de calzada y sobre otra
 manzana, 0 m² sobre el verde o los cultivos del plano (las plazas y jardines) y 5 m² sobre píxeles de calle (bordes de
-píxel). Los lotes tienen de 6 a 17,7 m de frente (mediana 11,9) y de 4 a 26,5 m de fondo (mediana 8). En 1936 se
-recortan 56 casas de la fila vieja y se retiran 12 (la primera versión de #574 retiraba 512); a las recortadas les quitan de
-0,8 a 12 m (mediana 3,2) y les quedan de 13 a 36 m de fondo (p10–p90, mediana 25). En 1946 no hay ninguna. Las
+píxel). Los lotes tienen de 6 a 17,7 m de frente (mediana 11,9) y de 4 a 26,5 m de fondo (mediana 7,8). En 1936 se
+recortan 89 casas de la fila vieja y se retiran 17 (la primera versión de #574 retiraba 512); a las recortadas les quitan de
+0,8 a 16,9 m (p10–p90, mediana 2,7) y les quedan de 11,2 a 36,2 m de fondo (mediana 26). En 1946 no hay ninguna. Las
 cifras están en
 [`mediciones/vialidad/heredadas-fachada-1936.json`](mediciones/vialidad/heredadas-fachada-1936.json).
 
@@ -352,8 +352,9 @@ la rama (`1936-san-agustin`, `1936-m5-0957`, `1936-m5-5022`; `1936-m5-5075` y `1
 la rama). Los paneles de `main` son los de #559, recortados de sus capturas (las de `main` no se volvieron a sacar).
 En la vista general no cambia ninguna plaza.
 
-**Por tramo** (casas de la fila vieja a menos de 100 m del punto, recortadas · retiradas): Fuerzas Armadas 4 · 1,
-Baralt (7952, 8626) 5 · 1, Baralt (8015, 8335) 2 · 1; en la Urdaneta y en San Agustín ninguna.
+**Por tramo** (casas de la fila vieja a menos de 100 m del punto, recortadas · retiradas): Fuerzas Armadas 6 · 1,
+Urdaneta (7805, 6238) 2 · 0, Baralt (7952, 8626) 5 · 2, Baralt (8015, 8335) 2 · 1; en la otra Urdaneta y en San Agustín
+ninguna.
 
 **Lo que queda.** La prueba a mano de una persona. Tampoco se llenan las cuadras que
 la heredada no toca ni lo que no llega a la calle.

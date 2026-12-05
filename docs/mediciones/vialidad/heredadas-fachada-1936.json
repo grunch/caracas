@@ -36,7 +36,8 @@
    "holgura_m": 0.8,
    "holgura": "el alero más largo de una casa (src/alas.js: 0,5 + 0,3 m)",
    "fondo_minimo_m": 4,
-   "solo_ante_casas_nuevas_en_pie": true
+   "solo_ante_casas_nuevas_en_pie": true,
+   "tambien_a_menos_de_la_holgura": true
   }
  },
  "epocas": {
@@ -215,14 +216,14 @@
   "1936": {
    "contra_main": {
     "antes": 7540,
-    "despues": 7382,
+    "despues": 7376,
     "iguales": 7231,
-    "cambian": 138,
-    "salen": 171,
-    "entran": 13,
+    "cambian": 133,
+    "salen": 176,
+    "entran": 12,
     "m2_antes": 6469759,
-    "m2_despues": 6192740,
-    "frentes": 151
+    "m2_despues": 6190242,
+    "frentes": 145
    },
    "contra_antes_de_559": {
     "antes": 7231,
@@ -238,7 +239,7 @@
    "casas_en_pie": {
     "antes_559": 15245,
     "main": 16617,
-    "rama": 16000
+    "rama": 15964
    },
    "r13": {
     "antes_559": {
@@ -258,14 +259,14 @@
   "1946": {
    "contra_main": {
     "antes": 10975,
-    "despues": 10819,
+    "despues": 10815,
     "iguales": 10675,
-    "cambian": 132,
-    "salen": 168,
-    "entran": 12,
+    "cambian": 129,
+    "salen": 171,
+    "entran": 11,
     "m2_antes": 6802813,
-    "m2_despues": 6531746,
-    "frentes": 144
+    "m2_despues": 6530332,
+    "frentes": 140
    },
    "contra_antes_de_559": {
     "antes": 10675,
@@ -281,7 +282,7 @@
    "casas_en_pie": {
     "antes_559": 18957,
     "main": 20262,
-    "rama": 19681
+    "rama": 19653
    },
    "r13": {
     "antes_559": {
@@ -293,8 +294,8 @@
      "retiradas": 103
     },
     "rama": {
-     "cruces": 146,
-     "retiradas": 100
+     "cruces": 144,
+     "retiradas": 98
     }
    }
   }
@@ -306,20 +307,13 @@
  },
  "frentes": {
   "1936": {
-   "piezas": 151,
-   "m2": 105457,
+   "piezas": 145,
+   "m2": 102960,
    "m2_max": 3055,
    "mayor": "M5-5022-F0",
    "sobre_nucleo_m2": 0,
    "solape_con_otras_m2": 0,
-   "clases_m2": {
-    "calle": 5,
-    "patio": 1053,
-    "edificado": 103468,
-    "publico": 937
-   },
-   "casas": 767,
-   "lotes": 781,
+   "lotes": 749,
    "sin_lotes": 0,
    "lote_frente_m": [
     6.0,
@@ -328,28 +322,23 @@
    ],
    "lote_fondo_m": [
     4.0,
-    8.0,
+    7.8,
     26.5
    ],
    "retiradas_por_hito": 7,
-   "casas_retiradas_tras_frente": 12,
-   "casas_recortadas_tras_frente": 56
+   "casas_retiradas_tras_frente": 17,
+   "casas_recortadas_tras_frente": 89,
+   "solape_entre_lotes_m2": 0.0,
+   "casas": 736
   },
   "1946": {
-   "piezas": 144,
-   "m2": 100585,
+   "piezas": 140,
+   "m2": 99171,
    "m2_max": 3055,
    "mayor": "M5-5022-F0",
    "sobre_nucleo_m2": 0,
    "solape_con_otras_m2": 0,
-   "clases_m2": {
-    "calle": 5,
-    "patio": 1042,
-    "edificado": 99180,
-    "publico": 369
-   },
-   "casas": 738,
-   "lotes": 752,
+   "lotes": 727,
    "sin_lotes": 0,
    "lote_frente_m": [
     6.0,
@@ -358,11 +347,12 @@
    ],
    "lote_fondo_m": [
     4.0,
-    7.9,
+    7.8,
     26.5
    ],
    "retiradas_por_hito": 14,
-   "casas_retiradas_tras_frente": 0
+   "casas_retiradas_tras_frente": 0,
+   "solape_entre_lotes_m2": 0.0
   }
  },
  "nueve_tramos": [
@@ -585,17 +575,17 @@
  ],
  "fila_vieja": {
   "1936": {
-   "recortadas": 56,
-   "retiradas": 12,
+   "recortadas": 89,
+   "retiradas": 17,
    "primera_version_574_retiradas": 512,
    "corte_m": {
     "p10": 0.8,
-    "p50": 3.2,
-    "p90": 12.2
+    "p50": 2.7,
+    "p90": 16.9
    },
    "fondo_que_queda_m": {
-    "p10": 13.4,
-    "p50": 25.4,
+    "p10": 11.2,
+    "p50": 26.0,
     "p90": 36.2
    }
   },
@@ -605,11 +595,11 @@
   },
   "por_tramo_100m": {
    "Fuerzas Armadas (10513, 5134)": [
-    4,
+    6,
     1
    ],
    "Urdaneta (7805, 6238)": [
-    0,
+    2,
     0
    ],
    "Urdaneta (10932, 6809)": [
@@ -618,7 +608,7 @@
    ],
    "Baralt (7952, 8626)": [
     5,
-    1
+    2
    ],
    "Baralt (8015, 8335)": [
     2,
