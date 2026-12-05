@@ -39,3 +39,10 @@ describe('el JS de entrada sin src/hitos/datos/', () => {
     expect(leer(raiz('src/main.js'))).toMatch(/import\(\s*'\.\/hitos\/huellas\.js'\s*\)/)
   })
 })
+
+describe('el pedido de las huellas en src/main.js (#543)', () => {
+  test('se puede reintentar: un import() fallido no queda guardado', () => {
+    const main = readFileSync(raiz('src/main.js'), 'utf8')
+    expect(main).toMatch(/conReintento\(\s*\(\)\s*=>\s*import\(\s*'\.\/hitos\/huellas\.js'\s*\)/)
+  })
+})
