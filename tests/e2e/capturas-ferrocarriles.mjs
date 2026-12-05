@@ -1,5 +1,5 @@
 // Capturas comparables de los patios ferroviarios de Caño Amarillo, el Ferrocarril Central y Palo Grande, y de las vías
-// de 1936 fuera de ellos (#273):
+// de 1889 y 1936 fuera de ellos (#273):
 //   node tests/e2e/capturas-ferrocarriles.mjs [url] [carpeta] [prefijo]
 // Misma cámara en las seis épocas: cada patio desde arriba, y el de Caño Amarillo también de costado.
 // FERRO_EPOCA=1936 saca solo esa época; FERRO_VISTA=ca-arriba, solo esa vista; FERRO_GPU=1 usa la GPU del equipo.
@@ -22,6 +22,13 @@ const VISTAS = {
   'catia-arriba': { x: -2484, z: -630, dist: 700, yaw: 0, pitch: 1.2 },
   'calvario-arriba': { x: -1384, z: 630, dist: 700, yaw: 0, pitch: 1.2 },
   'sg-arriba': { x: 3716, z: 860, dist: 600, yaw: 0, pitch: 1.2 },
+  // Las vías de 1889 fuera de los patios: La Guaira junto al río Caroata en (6700, 5820); el túnel de El Calvario en
+  // (7010, 7120); El Guarataro en (6500, 7900); el Central al este en (14130, 7710); El Valle en (9050, 9850).
+  'lg-norte-arriba': { x: -1134, z: -510, dist: 350, yaw: 0, pitch: 1.2 },
+  'tunel-arriba': { x: -979, z: 141, dist: 320, yaw: 0, pitch: 1.2 },
+  'guarataro-arriba': { x: -1234, z: 531, dist: 600, yaw: 0, pitch: 1.2 },
+  'central-este-arriba': { x: 2581, z: 436, dist: 300, yaw: 0, pitch: 1.2 },
+  'el-valle-arriba': { x: 41, z: 1506, dist: 400, yaw: 0, pitch: 1.2 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloVista] = [lista(process.env.FERRO_EPOCA), lista(process.env.FERRO_VISTA)]
