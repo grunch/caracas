@@ -150,8 +150,10 @@ describe('la plaza por época (#573)', () => {
   })
 
   test('el dossier lee la plaza en los seis planos y dice por qué el cuadro no cambia', () => {
-    expect(Object.keys(GEO.plaza_por_plano)).toEqual(['1772', '1843', '1889', '1911', '1936', '1946'])
-    for (const [año, l] of Object.entries(GEO.plaza_por_plano)) {
+    const { nota, ...planos } = GEO.plaza_por_plano
+    expect(nota).toMatch(/43,5 × 23/)
+    expect(Object.keys(planos)).toEqual(['1772', '1843', '1889', '1911', '1936', '1946'])
+    for (const [año, l] of Object.entries(planos)) {
       expect(l.lectura, año).toMatch(/\d/)
       expect(l.en_el_mapa, año).toBeTruthy()
     }
