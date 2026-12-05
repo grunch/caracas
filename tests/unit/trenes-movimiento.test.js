@@ -162,6 +162,21 @@ describe('las paradas', () => {
     expect(estadoEn(p, ida.t1 - 5).velocidad).toBeLessThanOrEqual(MARCHA.frenado * 5 + 0.05)
   })
 
+  test('la posición sigue a la velocidad: lo recorrido es la integral de la velocidad, también al arrancar y al frenar', () => {
+    const p = plan('central-1936')
+    const ida = p.fases.find((f) => f.fase === 'ida')
+    const s = (t) => estadoEn(p, t).vehiculos[0].s
+    // a los 0,1 s de salir, con 0,2 m/s², lleva 1 mm (a t²/2) y no 3 cm
+    expect(s(ida.t0 + 0.1) - s(ida.t0)).toBeCloseTo((MARCHA.aceleracion * 0.1 ** 2) / 2, 4)
+    // y en todo el viaje la derivada de la posición es la velocidad que devuelve
+    const h = 0.01
+    let peor = 0
+    for (let t = ida.t0 + 0.5; t < ida.t1 - 0.5; t += 0.37) {
+      peor = Math.max(peor, Math.abs((s(t + h) - s(t - h)) / (2 * h) - estadoEn(p, t).velocidad))
+    }
+    expect(peor).toBeLessThan(0.02)
+  })
+
   test('en la montaña va más lento: con una cuesta del 4 % el viaje tarda más', () => {
     const llano = planDeViaje(JUGUETE)
     const cuesta = planDeViaje(JUGUETE, { alturaEn: (x, y) => (x + y) * METRO * 0.04 })

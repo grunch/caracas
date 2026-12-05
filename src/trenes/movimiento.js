@@ -251,8 +251,14 @@ function enMarcha(f, dt) {
     if (ts[m] <= dt) lo = m
     else hi = m
   }
-  const g = Math.min(1, Math.max(0, (dt - ts[lo]) / (ts[hi] - ts[lo])))
-  return { s: ss[lo] + (ss[hi] - ss[lo]) * g, velocidad: vs[lo] + (vs[hi] - vs[lo]) * g }
+  const lapso = ts[hi] - ts[lo]
+  const tau = Math.min(lapso, Math.max(0, dt - ts[lo]))
+  const [v0, v1] = [vs[lo], vs[hi]]
+  const velocidad = v0 + ((v1 - v0) * tau) / lapso
+  // la velocidad cambia lineal en el tiempo dentro de la muestra: lo recorrido es su integral, que en todo el
+  // lapso da justo el paso (lapso = 2·ds / (v0 + v1)); si las dos son 0 (un tramo de una sola muestra), en línea
+  const avance = v0 + v1 > 0 ? v0 * tau + ((v1 - v0) * tau * tau) / (2 * lapso) : (Math.abs(ss[hi] - ss[lo]) * tau) / lapso
+  return { s: ss[lo] + Math.sign(ss[hi] - ss[lo]) * avance, velocidad }
 }
 
 /** La fase del ciclo en el tiempo t (ya reducido al período). */
