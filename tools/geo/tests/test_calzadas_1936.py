@@ -221,3 +221,12 @@ def test_un_par_que_fundiria_dos_cuadras_no_se_aplica():
     cambiados = [k for k, (a, b) in enumerate(zip(tramos, sin_calle)) if a != b]
     assert not cz._cuadras_intactas(tramos, sin_calle, cambiados, METRO)
     assert cz._cuadras_intactas(tramos, tramos, cambiados, METRO)
+
+
+def test_una_calle_que_dobla_y_corre_un_trecho_junto_a_la_avenida_no_es_su_calzada():
+    # la calle que llega del sur dobla al este y corre 20 m junto a la avenida (un ramal de enlace): es otra calle
+    clases = plano()
+    abrir(clases, 0, 188, 800, 224)
+    abrir(clases, 292, 188, 308, 400)
+    tramos = [tramo((100, 200), (700, 200)), tramo((300, 380), (300, 212), (340, 212))]
+    assert {frozenset(p) for p in cz.pares_de_calzadas(tramos, clases, METRO)} == set()
