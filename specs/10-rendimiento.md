@@ -165,6 +165,18 @@ al arrancar: baja junto con `ciudad.pak` y la entrada no la espera. `src/hitos/l
 `CAMPOS_AL_ABRIR` (terrazas, suelos propios, posición, nombre y vida). El plugin reemplaza los dos módulos.
 Medido: entrada 334,4 → 312,8 kB con gzip; el bloque de las huellas pesa 24,2 kB y se baja igual al abrir.
 
+**Los nombres, aparte** (05-12-2026, T76.A9, [#422](https://github.com/grunch/caracas/issues/422)). Las marcas
+(`src/marcas-datos.js` y los `src/*-datos.js` que reúne) eran el bloque de datos más grande que quedaba en la
+entrada, y no hacen falta para el primer cuadro: la entrada arranca desde arriba, con la hoja, y los nombres
+pueden aparecer un momento después. `src/main.js` los pide con `import()` al crear la capa de marcas, que nace
+vacía y los recibe con `ponerMarcas`; las fichas buscan la marca en la capa al abrirse, no al engancharse. Las
+fichas de los cuatro módulos que comparten archivo con sus marcas pasan a `src/fichas-con-marcas.js`, que
+`src/fichas-partes.js` pide como una parte más. `lab.ready` y el aviso «lista» de la vitrina esperan a las
+marcas. Medido: entrada 312,8 → 265,8 kB con gzip; los bloques de las marcas (38,6 kB) y de `industria-datos`
+(9,5 kB, compartido por marcas y fichas) se bajan igual al abrir. Lo vigila `tests/unit/entrada-sin-marcas.test.js`:
+ningún import estático desde `src/main.js` llega a `src/marcas-datos.js` ni a los módulos que reúne (tampoco a
+`src/hitos/fuentes.js`, que ya solo pedían las marcas: sale de la entrada con ellas).
+
 ## 4. Cómo está hecho
 
 **Arrancar sin congelar la página**

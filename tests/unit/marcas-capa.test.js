@@ -141,6 +141,24 @@ describe('la capa de marcas', () => {
     expect(capa.abrir('no-existe')).toBe(false)
   })
 
+  test('las marcas llegan después (#422): sin ellas la capa no dibuja nada; al ponerlas, el cuadro siguiente sí', () => {
+    // Arrange: la capa se crea antes de que llegue src/marcas-datos.js
+    const tarde = crearCapaMarcas({ contenedor: elementoFalso('div'), tamaño: () => ({ ancho: 1000, alto: 500 }) })
+    const cuadro = () => tarde.dibujar({ camera: camara(), dist: 700, epoca: epoca(5), sube: () => 1 })
+    expect(tarde.marcas).toEqual([])
+    expect(cuadro()).toEqual([])
+    expect(tarde.abrir('plaza')).toBe(false)
+
+    // Act
+    tarde.ponerMarcas(marcas)
+
+    // Assert
+    expect(tarde.marcas).toBe(marcas)
+    expect(cuadro()).toHaveLength(2)
+    expect(tarde.visibles.map((v) => v.id).sort()).toEqual(['plaza', 'teatro'])
+    expect(tarde.abrir('plaza')).toBe(true)
+  })
+
   test('cerrar() cierra el cartel abierto sin avisar (lo usa la ficha al cerrarse)', () => {
     dibujar(5)
     botonDe('plaza').emitir('click')

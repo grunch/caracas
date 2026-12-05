@@ -276,6 +276,21 @@ describe('el panel de la ficha y el visor de fotos', () => {
     expect(capa.cerrar).toHaveBeenCalledTimes(1)
   })
 
+  test('engancharFichas busca las marcas en la capa al abrir, no al engancharse: llegan después del primer cuadro (#422)', () => {
+    // Arrange: la capa todavía no tiene marcas cuando se enganchan las fichas
+    const capa = { marcas: [], abierta: null, cerrar: vi.fn() }
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+    const enganchadas = engancharFichas({ capa, U, pedir: () => Promise.reject(new Error('sin fotos')), partes: [() => FICHAS], enReposo: () => {} })
+    expect(enganchadas.abrir('plaza')).toBe(false)
+
+    // Act: llegan las marcas (la capa real las cambia con ponerMarcas)
+    capa.marcas = marcas
+
+    // Assert
+    expect(enganchadas.abrir('plaza')).toBe(true)
+    expect(enganchadas.abierta).toBe('plaza')
+  })
+
   test('partes diferidas: abre enseguida con los nombres de la marca y recompone cuando llega su parte', async () => {
     // Arrange
     let resolverFichas
