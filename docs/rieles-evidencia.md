@@ -74,7 +74,7 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    (1947 o 1953), pero las dos son posteriores a 1946. El plano de 1946, leído sobre el original, rotula «Est. F.C.
    Central» y dibuja la vía sobre la traza de 1936, con «Calle La Línea» en Sabana Grande. La certeza es
    **probable** (en la ficha, «inferida»: la escala de certezas no tiene «probable»). No se localizó un horario de
-   1946: en el sitio, el movimiento del tren es ilustrativo.
+   1946: cuando la capa de trenes (paso 4 de #554) lo muestre, su movimiento será ilustrativo.
 8. **El «inicio 1881/1882» del issue no se cierra.** Morrison separa las dos cosas (1881, la compañía Tranvía
    Caracas; 1882, el servicio) y a la vez dice que «la fecha de su inauguración es incierta»: las dos van como
    inferidas.
@@ -254,7 +254,7 @@ del ferrocarril de 1932 y 1933); las de FAC dan la colección y no la licencia. 
 - Fechas de los tramos más allá de Petare.
 - Planta de la estación y de su patio.
 - Si la estación se llamó alguna vez «Quebrada Honda»: solo lo dice una fuente divulgativa que no se usa acá.
-- Horario, frecuencia o velocidad de los trenes en 1946: no se localizó ninguna fuente; en el sitio el movimiento es ilustrativo.
+- Horario, frecuencia o velocidad de los trenes en 1946: no se localizó ninguna fuente; cuando la capa de trenes (paso 4 de #554) lo muestre, su movimiento será ilustrativo.
 
 ### Gran Ferrocarril de Venezuela y la estación Palo Grande
 
