@@ -56,7 +56,7 @@ Marcas vivas en 1843 antes del cotejo: 23. Más cinco que nacían en 1889 con la
 | `palacio-arzobispal` | j (puntos notables) | Palacio Arzobispal | coincide | fuente cita j; dudas solo de 1772; ficha: frase en 1843 |
 | `casa-amarilla` | i (puntos notables) | Palacio del Gobierno | nombre distinto (la marca: «Casa de Gobierno»). Que la i sea este edificio depende de la posición | dudas de marca y ficha lo anotan; el nombre no cambia |
 | `capitolio` | K | Conv. de Concepciones | coincide | fuente cita K; dudas solo de 1772; ficha: frase en 1843 |
-| `universidad` | — | — | no figura: la leyenda no nombra el convento de San Francisco aparte, solo la iglesia (N, marca `san-francisco`) | dudas de marca y ficha lo dicen; sigue «sin cotejar» solo para 1772 |
+| `universidad` | l (punto notable) | Colejio de la Yndependencia | nombre distinto: la leyenda no nombra el convento de San Francisco; la l, «Colejio de la Yndependencia», cae en su cuadra (leída en el dibujo el 5-12-2026, `docs/issue-267-equipamientos.md`), y la iglesia es la N (marca `san-francisco`) | fuente cita l; dudas de marca y ficha lo dicen; sigue «sin cotejar» solo para 1772 |
 | `san-francisco` | N | San Francisco | coincide | fuente cita N; ficha: frase en 1843 |
 | `santa-capilla` | I | San Mauricio | coincide, y en el mismo solar: la letra I cae hacia (8994, 6529) px, junto a un recuadro en blanco de 22 × 26 m en la esquina sureste del cruce, a unos 12 m del solar del plano de 1936 (el error del calce); ver `docs/santa-capilla-georreferencia.json` (#253) | fuente cita I; ficha: párrafo de 1843; hito `san-mauricio` de 1772 a 1889 |
 | `altagracia` | G | Altagracia | coincide | fuente cita G; dudas: ya nombrada en 1843; ficha |
