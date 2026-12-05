@@ -147,3 +147,13 @@ def test_nunca_entra_en_el_nucleo_de_calzada():
     eje = LineString([(-10, 0), (110, 0)])
     (frente,) = preparar(casas, [vieja], [], [], 5, 1, edificado=todo_edificado, ejes=[eje])['manzanas']
     assert Polygon(frente['limite']).bounds[1] == 3
+
+
+def test_dos_referencias_que_se_pisan_no_dan_dos_frentes_encima():
+    # una envolvente suelta puede pisar la de una cara (manzanas_modernas.sin_la_tinta): si las dos quedan como
+    # heredadas, el segundo frente no se dibuja sobre el primero (Codex en #559)
+    vieja = box(3, 15, 97, 57)
+    piezas = frentes([ref(box(3, 3, 97, 57), 'M5-0000'), ref(box(3, 3, 60, 57), 'M5-0001')], [vieja], [],
+                     [CARA.exterior], todo_edificado, [], 5, 1)
+    assert [p['id'] for p in piezas] == ['M5-0000-F0']
+    assert Polygon(piezas[0]['limite']).bounds == (3, 3, 97, 15)
