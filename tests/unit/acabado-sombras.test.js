@@ -288,6 +288,8 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     const { defines, vertexShader } = liviano.arboles.customDepthMaterial
     expect(defines.SOMBRA_CORTA).toBeDefined()
     expect(vertexShader).toMatch(/#ifdef SOMBRA_CORTA[\s\S]*uSombraCorta\.w[\s\S]*gl_Position = vec4\(2\.0, 2\.0, 2\.0, 1\.0\)/)
+    // en 3D, desde el árbol apoyado en el suelo: la misma medida que el descarte por grupo (revisión de #578)
+    expect(vertexShader).toContain('distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w')
     // el material de la escena no lo hace
     expect(liviano.arboles.material.defines?.SOMBRA_CORTA).toBeUndefined()
   })
@@ -316,3 +318,21 @@ describe('ojoDeSombraCorta', () => {
     expect(PASO_OJO_SOMBRA_CORTA_M).toBeLessThanOrEqual(ALCANCE_SOMBRA_ARBOLES_LIVIANO_M / 50) // invisible a 1200 m
   })
 })
+
+describe('el descarte por grupo y el del shader miden igual (revisión de #578)', () => {
+  test('con el ojo alto, el grupo se descarta por su distancia en 3D desde el ojo en pasos, como el árbol en el shader', () => {
+    // Arrange: un árbol (marcado) en el origen; el ojo a 1500 m de altura justo encima
+    const arbol = malla()
+    arbol.userData.sombraCorta = true
+    arbol.updateMatrixWorld()
+    arbol.geometry.computeBoundingSphere()
+    // Act
+    const alto = repartoDeSombra([arbol], { ojo: new Vector3(0, 1500, 0), alcanceCorto: 1200 })
+    const tiranAlto = [...alto.tiran]
+    const bajo = repartoDeSombra([arbol], { ojo: new Vector3(0, 300, 0), alcanceCorto: 1200 })
+    // Assert: en planta estaría a 0 m; en 3D, a 1500: no tira
+    expect(tiranAlto).toEqual([])
+    expect(bajo.tiran).toEqual([arbol])
+  })
+})
+
