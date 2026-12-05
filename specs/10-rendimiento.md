@@ -111,8 +111,8 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 344,0 kB con gzip, tope 346), los workers (281,2 kB,
-tope 283), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,2 kB, tope 20). Son el tamaño de hoy
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 334,4 kB con gzip, tope 337), los workers (287,7 kB,
+tope 290), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 
@@ -154,7 +154,10 @@ calculan de los datos; en el build, el plugin `tools/rendimiento/hitos-livianos-
 mismo resultado ya calculado en JSON, y `src/hitos/datos/` queda fuera de la entrada. Un campo nuevo que lea la
 página va en `CAMPOS_LIVIANOS`; `tests/unit/hitos-livianos.test.js` comprueba que los livianos dan lo mismo que
 los hitos completos a cada consumidor. Medido: entrada 431,9 → 344,0 kB con gzip, primera visita −90 kB.
-Quedan en la entrada nueve módulos de hitos (11 kB) que las fichas importan por sus fuentes.
+Quedaban en la entrada nueve módulos de hitos (11 kB) que las fichas importaban por sus constantes de fuentes;
+esas constantes viven ahora en `src/hitos/fuentes.js` (T76.A7): entrada 344,1 → 334,4 kB. Una ficha que cite la
+fuente de un hito la importa de ahí, no del módulo del hito: `tests/unit/entrada-sin-hitos.test.js` sigue los
+imports estáticos desde `src/main.js` y falla si alguno llega a `src/hitos/datos/` (salvo `fases-geometricas.js`).
 
 ## 4. Cómo está hecho
 

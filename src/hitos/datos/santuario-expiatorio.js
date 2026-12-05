@@ -13,6 +13,7 @@
  * El origen es el medio de la fachada, sobre la calle; el eje entra en la nave, hacia el sur, y b crece hacia el oeste.
  */
 import { rectanguloPx } from './marco.js'
+import { IAM } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 8470.5, y: 8329.1, eje: Object.freeze([-0.227, 0.974]) })
 
@@ -38,7 +39,6 @@ const planta = [
 ]
 const reserva = [rectanguloPx(MARCO, LARGO_TOTAL_M + 2 * HOLGURA_M, NAVES.ancho + 2 * HOLGURA_M, LARGO_TOTAL_M / 2, 0)]
 
-export const IAM = 'IAM Venezuela, «Seis arquitectos y cuatro décadas para un Santuario» (22-7-2025): https://iamvenezuela.org/2025/07/seis-arquitectos-y-cuatro-decadas-para-un-santuario/'
 export const SABER_UCV = 'Saber UCV, resumen de tesis sobre el Santuario: https://saber.ucv.ve/handle/10872/19264'
 
 export const santuarioExpiatorio = Object.freeze({

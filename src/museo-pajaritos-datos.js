@@ -5,7 +5,7 @@
  * (src/hitos/datos/museo-pajaritos.js). Mismo formato que src/marcas-datos.js; la ficha va aparte
  * (src/museo-pajaritos-fichas.js) y las fuentes de cada frase, en docs/museo-pajaritos-integracion.md.
  */
-import { FAC_PAJARITOS } from './hitos/datos/museo-pajaritos.js'
+import { FAC_PAJARITOS } from './hitos/fuentes.js'
 
 export const MARCAS_MUSEO_PAJARITOS = Object.freeze([
   // El punto es el medio de la franja del hito (a 58, b 84,25 del marco de la Universidad), no el origen del marco.

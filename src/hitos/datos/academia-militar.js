@@ -11,6 +11,7 @@
  * del edificio (hacia el frente de las torres), b = metros hacia el sur. El origen es un punto del gran patio.
  */
 import { METRO, rectanguloPx } from './marco.js'
+import { FAC_PLANICIE, GUIA_MUSEO } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 6312, y: 6565, eje: [0.9854, -0.1702] })
 
@@ -58,8 +59,6 @@ const H = HOLGURA_M
 const reserva = [rect([-46 - H, 25 + H, -51 - H, 50 + H]), rect([25, 47.5 + 6 + H, -24 - 6 - H, 20 + 6 + H])]
 
 const COJO = 'planta y fachada este del proyecto, publicadas en El Cojo Ilustrado del 15-1-1904 y reproducidas por la Fundación Arquitectura y Ciudad (no se usan: sin licencia establecida)'
-export const FAC_PLANICIE = 'Fundación Arquitectura y Ciudad, etiqueta «La Planicie»: https://fundaayc.com/tag/la-planicie/'
-export const GUIA_MUSEO = 'Guía de Arquitectura y Paisaje de Caracas, «Museo Histórico Militar»: https://guiaccs.com/obras/museo-historico-militar/'
 
 export const academiaMilitar = Object.freeze({
   id: 'academia-militar', nombre: 'Academia Militar de La Planicie', ...MARCO, nace: 4, muere: 0,

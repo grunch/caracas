@@ -12,6 +12,7 @@
  * edificio, b = metros hacia el sur (hacia la calle). El origen es el óvalo del patio.
  */
 import { rectanguloPx } from './marco.js'
+import { GUIA_SANTA_INES, FAC_1943, FAC_1907 } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 7003, y: 6700, eje: Object.freeze([0.9914, 0.1305]) })
 
@@ -38,9 +39,6 @@ const H = HOLGURA_M
 // la reserva: el cuerpo principal y el frente con el porche, cada uno con su holgura; no el jardín ni la plaza
 const reserva = [rect([-20.5 - H, 17 + H, -13.5 - H, 16.5 + H]), rect([-13.5 - H, 9 + H, -24 - H, -13.5])]
 
-export const GUIA_SANTA_INES = 'Guía de Arquitectura y Paisaje de Caracas (Iván González Viso, Federico Vegas y María Isabel Peña), «Villa Santa Inés»: https://guiaccs.com/obras/villa-santa-ines/'
-export const FAC_1943 = 'Fundación Arquitectura y Ciudad, «1943• Villa Santa Inés sede de Cartografía Nacional» (9-6-2014): https://fundaayc.com/2014/06/09/1943-villa-santa-ines-sede-de-cartografia-nacional/'
-export const FAC_1907 = 'Fundación Arquitectura y Ciudad, «1907• Venta de la Villa Santa Inés» (31-1-2018): https://fundaayc.com/2018/01/31/1907-venta-de-la-villa-santa-ines/'
 export const FAC_1906 = 'Fundación Arquitectura y Ciudad, «1906• Villa Santa Inés» (28-4-2026): https://fundaayc.com/2026/04/28/1906-villa-santa-ines/'
 
 export const villaSantaInes = Object.freeze({

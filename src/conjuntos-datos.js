@@ -5,9 +5,7 @@
  * Cajigal (#346) no lleva marca: ningún plano calzado deja leer su planta y una marca sin edificio abriría un límite R9
  * (docs/conjuntos-integracion.md). Mismo formato que src/marcas-datos.js; las fichas van aparte (src/conjuntos-fichas.js).
  */
-import { FAC_PLANICIE, GUIA_MUSEO } from './hitos/datos/academia-militar.js'
-import { UCSAR } from './hitos/datos/seminario-sabana-blanco.js'
-import { FAC_BOMBEROS } from './hitos/datos/bomberos-plaza-lopez.js'
+import { FAC_PLANICIE, GUIA_MUSEO, UCSAR, FAC_BOMBEROS } from './hitos/fuentes.js'
 
 const P11 = 'plano de Razetti de 1911'
 const P36 = 'plano DCN de 1936'

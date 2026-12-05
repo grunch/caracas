@@ -10,6 +10,7 @@
  * patio. El bloque es un trapecio: el lado norte va con la calle y el oeste con la plaza, inclinado.
  */
 import { METRO } from './marco.js'
+import { FAC_BOMBEROS } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 10221, y: 6740, eje: [1, 0] })
 
@@ -40,7 +41,6 @@ const H = HOLGURA_M
 const reserva = [[BLOQUE.noroeste[0] - H, BLOQUE.noroeste[1] - 3 - H], [BLOQUE.noreste[0] + H, BLOQUE.noreste[1] - 3 - H],
   [BLOQUE.sureste[0] + H, BLOQUE.sureste[1] + H], [BLOQUE.suroeste[0] - H, BLOQUE.suroeste[1] + H]].map(aPixeles)
 
-export const FAC_BOMBEROS = 'Fundación Arquitectura y Ciudad, «1937• Inauguración del Cuartel Central de Bomberos»: https://fundaayc.com/2025/03/27/1937-inauguracion-del-cuartel-central-de-bomberos/'
 export const BALLET = 'Cámara de Caracas, «El ballet de las estatuas»: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-ballet-de-las-estatuas/'
 
 export const bomberosPlazaLopez = Object.freeze({

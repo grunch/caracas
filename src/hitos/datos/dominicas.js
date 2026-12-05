@@ -9,6 +9,7 @@
  * medio del frente del cuerpo, sobre la calle.
  */
 import { rectanguloPx } from './marco.js'
+import { LEAL, L43_D } from '../fuentes.js'
 
 export const MARCO = Object.freeze({ x: 8875.5, y: 5882.5, eje: Object.freeze([0.991, 0.136]) })
 
@@ -20,9 +21,6 @@ const HOLGURA_M = 0.5
 
 const planta = [rectanguloPx(MARCO, CUERPO.largo, CUERPO.fondo, 0, -CUERPO.fondo / 2)]
 const reserva = [rectanguloPx(MARCO, CUERPO.largo + 2 * HOLGURA_M, CUERPO.fondo + HOLGURA_M, 0, -(CUERPO.fondo + HOLGURA_M) / 2)]
-
-export const LEAL = 'Ildefonso Leal, «La educación de la mujer en la época colonial venezolana», Boletín de la Academia Nacional de la Historia 79 (316), 1996: https://biblat.unam.mx/hevila/BoletindelaAcademiaNacionaldelaHistoriaCaracas/1996/vol79/no316/27.pdf'
-export const L43_D = 'leyenda del plano de Jesurún de 1843 (D «Conv. de Domínicas»), entre las iglesias (specs/auditoria-1843/leyenda.json)'
 
 export const conventoDominicas = Object.freeze({
   id: 'convento-dominicas', nombre: 'Convento de Dominicas', ...MARCO, nace: 2, muere: 3,

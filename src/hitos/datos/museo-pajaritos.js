@@ -12,6 +12,7 @@
  * franja, porque su x/y es donde el buscador pone el pin y la cámara (src/buscador/lugares.js).
  */
 import { EJE_DAMERO, METRO, rectanguloPx } from './marco.js'
+import { FAC_PAJARITOS } from '../fuentes.js'
 
 const UNIVERSIDAD = Object.freeze({ x: 8645, y: 7192 })
 /** La franja rayada del plano de 1946, [a0, a1, b0, b1] en metros del marco de la Universidad. */
@@ -25,8 +26,6 @@ export const MARCO = Object.freeze({
   x: UNIVERSIDAD.x + (ac * ux - bc * uy) / METRO, y: UNIVERSIDAD.y + (ac * uy + bc * ux) / METRO, eje: EJE_DAMERO,
 })
 export const ALTO_M = 10 // estimado: dos plantas en la foto de la inauguración, sin medida (ver `verificar`)
-
-export const FAC_PAJARITOS = 'Fundación Arquitectura y Ciudad, «1936• Inauguración de la nueva sede del Museo Boliviano» (20-3-2018): https://fundaayc.com/2018/03/20/1936-inauguracion-de-la-nueva-sede-del-museo-boliviano/'
 
 const planta = rectanguloPx(MARCO, a1 - a0, b1 - b0)
 
