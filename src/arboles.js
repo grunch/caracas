@@ -134,8 +134,8 @@ const VERTICE = /* glsl */ `
     vec3 centro = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
     #ifdef SOMBRA_CORTA
     // en el mapa de sombras, el árbol que queda más lejos que el alcance no tira (una baldosa mide 2 km: el
-    // grupo puede estar a tiro y este árbol no); se mide en planta, desde el ojo de la vista
-    if (distance(centro.xz, uSombraCorta.xz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    // grupo puede estar a tiro y este árbol no); en 3D, desde su pie en el suelo, como el descarte por grupo
+    if (distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     #endif
     float radio = length(instanceMatrix[0].xyz);
     float dist = length(centro.xz);

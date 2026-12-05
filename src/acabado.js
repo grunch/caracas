@@ -204,19 +204,19 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     firma.length = 0
     ajustarCamaraDeSombras(alcance, firma)
     const alcanceCorto = ajustes.alcanceSombraArboles ?? Infinity
-    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, {
-      reparto: sombras.reparto, ojo: ojo.setFromMatrixPosition(camera.matrixWorld), alcanceCorto,
-    })
-    // el alcance árbol por árbol: lo aplica el vértice de su material de sombra (src/arboles.js), con el ojo en
-    // pasos; con límite, ese ojo y el alcance van en la firma: si cambian, el corte cambió y el mapa se rehace
+    // con límite (liviano), el ojo del corte va en pasos (ojoDeSombraCorta) y es el mismo para el descarte por
+    // grupo y para el de cada árbol en el vértice de su material de sombra (src/arboles.js), los dos en 3D;
+    // ese ojo y el alcance van en la firma: si cambian, el corte cambió y el mapa se rehace
+    ojo.setFromMatrixPosition(camera.matrixWorld)
     const conLimite = alcanceCorto < Infinity
-    const ox = conLimite ? enPaso(ojo.x) : ojo.x
-    const oy = conLimite ? enPaso(ojo.y) : ojo.y
-    const oz = conLimite ? enPaso(ojo.z) : ojo.z
-    if (conLimite) firma.push(ox, oy, oz, alcanceCorto)
+    if (conLimite) {
+      ojo.set(enPaso(ojo.x), enPaso(ojo.y), enPaso(ojo.z))
+      firma.push(ojo.x, ojo.y, ojo.z, alcanceCorto)
+    }
+    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, { reparto: sombras.reparto, ojo, alcanceCorto })
     for (const o of tiran) {
       const u = o.userData.sombraCorta && o.customDepthMaterial.uniforms?.uSombraCorta
-      if (u) u.value.set(ox, oy, oz, Math.min(alcanceCorto, SIN_ALCANCE_M))
+      if (u) u.value.set(ojo.x, ojo.y, ojo.z, Math.min(alcanceCorto, SIN_ALCANCE_M))
     }
     // (el relieve llega después de arrancar y cambia de textura: con él cambian todas las alturas;
     // la pose de lo que se mueve, como la avioneta, también rehace el mapa)
