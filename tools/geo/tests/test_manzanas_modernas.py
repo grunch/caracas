@@ -285,3 +285,18 @@ def test_una_pieza_que_cae_bajo_una_envolvente_suelta_conserva_el_id_de_su_cara(
     ids={r['id']:Polygon(r['poligono']).bounds for r in refs}
     assert set(ids)=={'M6-0000','M6-0001'}
     assert ids['M6-0001']==(10,10,30,90)
+
+
+def test_una_envolvente_invalida_no_rompe_sin_la_tinta_ni_cambia_ids():
+    # retiro-1936 en main (5685e5d5, tras #549 y #550): una envolvente suelta salió con un hueco que toca su borde
+    # (inválida), y comparar áreas contra ella daba TopologyException. Se compara contra su versión válida; la
+    # envolvente sale tal cual, con su id.
+    from manzanas_modernas import sin_la_tinta
+    invalida=Polygon([(0,0),(10,0),(10,10),(0,10)],[[(10,5),(12,4),(12,6)]])
+    assert not invalida.is_valid
+    todos=[invalida,box(20,0,30,10)]
+    limpios=[invalida,box(20,0,28,10)]
+    pares=sin_la_tinta(todos,limpios,[box(28,0,30,10)],5)
+    assert [i for i,_ in pares]==['M5-0000','M5-0001']
+    assert pares[0][1] is invalida
+    assert pares[1][1].equals(box(20,0,28,10))

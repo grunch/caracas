@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
+from shapely.validation import make_valid
 from shapely.strtree import STRtree
 from manzanas_completas import partes, anillo
 from ampliacion_manzanas import seleccionar_ampliacion
@@ -120,6 +121,10 @@ def caras_de(huellas, caras):
     return {k for k in (cara_de(p, indice, caras) for p in huellas) if k is not None}
 
 
+def valida(g):
+    return g if g.is_valid else make_valid(g)
+
+
 def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
     """(id, envolvente) de las referencias sin las huellas quitadas, con la numeración de `todos` (sin quitar nada).
 
@@ -127,17 +132,20 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
     anillo: el id siembra las casas (tools/manzanas-modernas.mjs) y unary_union, con otras entradas, puede mover
     vértices o juntas lejos de las zonas. Quitar huellas solo achica las envolventes: cada pieza nueva cae dentro de
     la vieja de la que sale y lleva su id; la segunda pieza de una misma vieja, una letra."""
-    indice = STRtree(quitadas)
+    indice, validas = STRtree(quitadas), [valida(t) for t in todos]
+    # Las áreas y los cruces se miden con copias válidas (una envolvente suelta puede salir con un hueco que toca su
+    # borde); la salida lleva las envolventes tal cual.
     # Tocada: la que pisa una huella quitada, o la de una cara donde cayó una (una tinta que cae entera en el retiro
     # de 3 m agranda la envolvente de su cara sin tocar el contorno recortado).
     en_cara = lambda t: any(caras[k].covers(t.representative_point()) for k in caras_con_tinta)
-    tocadas = {i for i, t in enumerate(todos) if any(t.intersects(quitadas[int(j)]) for j in indice.query(t)) or en_cara(t)}
+    tocadas = {i for i, t in enumerate(validas) if any(t.intersects(quitadas[int(j)]) for j in indice.query(t)) or en_cara(t)}
     if not tocadas:
         return [(f'M{epoca}-{i:04d}', t) for i, t in enumerate(todos)]
     indice_todos, piezas = STRtree(todos), {}
     for p in limpios:
         # la envolvente de la que sale es la que más la cubre (una suelta puede pisar la de una cara)
-        k = max(map(int, indice_todos.query(p)), key=lambda j: (todos[j].intersection(p).area, -j), default=None)
+        q = valida(p)
+        k = max(map(int, indice_todos.query(p)), key=lambda j: (validas[j].intersection(q).area, -j), default=None)
         if k in tocadas:
             piezas.setdefault(k, []).append(p)
     salida = []
