@@ -8,15 +8,17 @@
 import { prepararCasas, extruirCasas, paqueteDeGeometria, transferiblesDe } from './ciudad.js'
 import { repartirEnBaldosas, ordenarPorVida, seVeEntre } from './baldosas.js'
 import { crearCoords } from './coords.js'
+import { crearReparto } from './ciudad-reparto.js'
 
 /**
- * Las baldosas de la parte `parte` de `de` (una de cada `de`, por cercanía a la plaza), de a una: los mensajes
- * `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada pase, `{ finDePase }`. Una baldosa sin nada
- * que levantar en un pase no se manda.
+ * Las baldosas de la parte, de a una: los mensajes `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada
+ * pase, `{ finDePase }`. Una baldosa sin nada que levantar en un pase no se manda. Las baldosas son las que trae
+ * `baldosas` ([{ id, numeros }], de repartirDatos: `datos` lleva solo esas casas y su halo) o, si no viene, la parte
+ * `parte` de `de` del pak entero (una de cada `de`, por cercanía a la plaza).
  */
-export function* partesDeCiudad({ datos, plano, primera = null, parte = 0, de = 1 }) {
+export function* partesDeCiudad({ datos, plano, primera = null, baldosas = null, parte = 0, de = 1 }) {
   const preparado = prepararCasas(datos, crearCoords(plano))
-  const mias = repartirEnBaldosas(preparado.casas).filter((_, k) => k % de === parte)
+  const mias = baldosas ?? repartirEnBaldosas(preparado.casas).filter((_, k) => k % de === parte)
   const enLaPrimera = (t) => seVeEntre(t.nace, t.muere, primera, primera)
   const pases = primera === null ? [null] : [enLaPrimera, (t) => !enLaPrimera(t)]
   for (const [pase, quiere] of pases.entries()) {
@@ -61,8 +63,8 @@ export function pedirCiudad({
     if (terminaron.get(pase) === de) alTerminarPase(pase)
   }
 
-  function unaParte(parte) {
-    const pedido = { datos, plano, primera, parte, de }
+  function unaParte({ datos: suyos, baldosas }) {
+    const pedido = baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera }
     const llegaron = new Set() // lo que esta parte ya entregó: si el worker se cae a medias, no se repite
     const pasesHechos = new Set()
     const recibir = (mensaje) => {
@@ -105,5 +107,18 @@ export function pedirCiudad({
       trabajador.postMessage(pedido)
     })
   }
-  return Promise.all(Array.from({ length: de }, (_, parte) => unaParte(parte))).then(() => {})
+  return (async () => {
+    if (de === 1) return unaParte({ datos, baldosas: null })
+    // cada worker recibe solo sus baldosas y el halo de sus vecinas, no el pak entero (src/ciudad-reparto.js); las
+    // partes se arman de a una y entre una y otra la página respira
+    const reparto = crearReparto(datos, crearCoords(plano), de)
+    const enCamino = []
+    for (let parte = 0; parte < de; parte++) {
+      await ceder()
+      const enviada = unaParte(reparto.parte(parte))
+      enviada.catch(() => {}) // si falla mientras se arman las demás, lo dice Promise.all (sin aviso de rechazo suelto)
+      enCamino.push(enviada)
+    }
+    await Promise.all(enCamino)
+  })()
 }
