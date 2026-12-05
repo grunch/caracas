@@ -12,7 +12,7 @@ export const FICHAS_OESTE = Object.freeze({
   },
   'cano-amarillo': {
     textos: [
-      [3, 'La estación del ferrocarril de La Guaira, abierto en 1883, al noroeste de El Calvario. El plano de 1889 la rotula «Ferrocarril La Guaira a Caracas» y «Estación»: lo que ves en el suelo son sus vías, la que baja del norte y la que entra entre los dos galpones.'],
+      [3, 'La estación del ferrocarril de La Guaira, abierto en 1883, al noroeste de El Calvario. El plano de 1889 la rotula «Ferrocarril La Guaira a Caracas» y «Estación»: lo que ves en el suelo son sus vías, la que baja del norte y la que entra entre los dos galpones. Fuera del patio ves la que sigue al noroeste, junto al río Caroata, hacia La Guaira, y la que sale al sur: entra en un túnel bajo el paseo de El Calvario y sigue por El Guarataro. El plano no la nombra, pero es la única de sus cuatro líneas férreas que puede ir hacia Antímano: la del Gran Ferrocarril, cuyo primer tramo abrió en 1890.'],
       [4, 'El plano de 1911 la llama «Estación Caracas»: dos galpones largos con una vía entre ellos y otra que pasa por el oeste. Esas dos son las vías que ves.'],
       [5, 'El plano de 1936 la rotula «Estación del F.C. de La Guaira»: el haz de vías entre los galpones, las dos que siguen al sur por la plaza Santa Inés y las dos del este. Son las que ves, también en 1946, cuando el plano todavía las dibuja; la línea cerró en 1951 o 1952. Fuera del patio ves también la vía que sale al noroeste por El Buen Consejo, el río Caroata y Catia, hasta el pie de la montaña por donde subía a La Guaira.'],
     ],
