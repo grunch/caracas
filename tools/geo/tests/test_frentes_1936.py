@@ -238,3 +238,14 @@ def test_una_franja_sobre_una_calle_que_dobla_es_un_frente_con_sus_lotes_a_lo_la
         # cada lote tiene la fachada sobre el eje: su primer lado a 3 m de la calle
         medio = LineString(l[:2]).interpolate(.5, normalized=True)
         assert abs(eje.distance(medio) - 3) < 1e-6
+
+
+def test_un_lote_sin_fondo_para_una_casa_no_cuenta():
+    # la franja se adelgaza a 1,5 m en sus últimos 24 m: ahí no cabe una casa
+    from frentes_1936 import FONDO_MINIMO_M
+    q = Polygon([(3, 3), (63, 3), (63, 4.5), (39, 4.5), (39, 15), (3, 15)])
+    lotes = lotes_de(q, [CALLE_SUR], 1)
+    assert lotes
+    for l in lotes:
+        assert abs(l[3][1] - l[0][1]) >= FONDO_MINIMO_M
+    assert max(v[0] for l in lotes for v in l) <= 39 + 1e-9
