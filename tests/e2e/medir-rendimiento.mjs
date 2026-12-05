@@ -183,7 +183,7 @@ const halladas = await pagina.evaluate(() => {
     texturas: [...texturas.values()].map((t) => ({
       ancho: lado(t.image, 'width'), alto: lado(t.image, 'height'),
       profundidad: Array.isArray(t.image) ? t.image.length : t.isDataArrayTexture || t.isData3DTexture ? t.image.depth : 1,
-      formato: t.format, tipo: t.type, generaMipmaps: t.generateMipmaps, filtroMin: t.minFilter,
+      formato: t.format, tipo: t.type, generaMipmaps: t.generateMipmaps, filtroMin: t.minFilter, deFramebuffer: Boolean(t.isFramebufferTexture),
     })),
     atributos,
     enRenderer: { texturas: renderer.info.memory.textures, geometrias: renderer.info.memory.geometries },

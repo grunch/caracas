@@ -44,8 +44,12 @@ export function condicionesDeRed({ latenciaMs, bajadaKbps, subidaKbps }) {
 
 const FILTROS_CON_MIPMAPS = new Set([NearestMipmapNearestFilter, NearestMipmapLinearFilter, LinearMipmapNearestFilter, LinearMipmapLinearFilter])
 
-/** ¿La textura lleva su cadena de mipmaps en la GPU? Solo si three.js la genera y el filtro de reducción la usa. */
-export const usaMipmaps = ({ generaMipmaps, filtroMin }) => Boolean(generaMipmaps) && FILTROS_CON_MIPMAPS.has(filtroMin)
+/**
+ * ¿La textura lleva su cadena de mipmaps en la GPU? Como three.js (`getMipLevels` de WebGLTextures): siempre que
+ * la genere, sea cual sea el filtro; una textura de framebuffer que no la genera, si su filtro de reducción la usa.
+ */
+export const usaMipmaps = ({ generaMipmaps, filtroMin, deFramebuffer = false }) =>
+  Boolean(generaMipmaps) || (Boolean(deFramebuffer) && FILTROS_CON_MIPMAPS.has(filtroMin))
 
 const CANALES = new Map([[RGBAFormat, 4], [RGBFormat, 3], [RGFormat, 2], [RedFormat, 1], [DepthFormat, 1], [DepthStencilFormat, 1]])
 const BYTES_POR_COMPONENTE = new Map([

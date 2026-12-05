@@ -42,11 +42,17 @@ describe('el perfil de teléfono de la medición (#422, D1)', () => {
 })
 
 describe('la VRAM estimada', () => {
-  it('usaMipmaps: solo si los genera y el filtro de reducción los usa', () => {
+  // three.js (WebGLTextures.getMipLevels) reserva la cadena entera si `generateMipmaps`, sea cual sea el filtro
+  // (CodeRabbit, #553); una textura de framebuffer, en cambio, la reserva por su filtro
+  it('usaMipmaps: si los genera, con cualquier filtro', () => {
     expect(usaMipmaps({ generaMipmaps: true, filtroMin: LinearMipmapLinearFilter })).toBe(true)
-    expect(usaMipmaps({ generaMipmaps: true, filtroMin: NearestMipmapNearestFilter })).toBe(true)
-    expect(usaMipmaps({ generaMipmaps: true, filtroMin: LinearFilter })).toBe(false)
+    expect(usaMipmaps({ generaMipmaps: true, filtroMin: LinearFilter })).toBe(true)
     expect(usaMipmaps({ generaMipmaps: false, filtroMin: LinearMipmapLinearFilter })).toBe(false)
+  })
+
+  it('usaMipmaps: una textura de framebuffer que no los genera, solo si su filtro los usa', () => {
+    expect(usaMipmaps({ generaMipmaps: false, filtroMin: NearestMipmapNearestFilter, deFramebuffer: true })).toBe(true)
+    expect(usaMipmaps({ generaMipmaps: false, filtroMin: LinearFilter, deFramebuffer: true })).toBe(false)
   })
 
   it('bytesDeTextura: ancho × alto × bytes por texel según formato y tipo', () => {
