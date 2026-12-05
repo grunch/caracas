@@ -17,11 +17,24 @@ export function arbolesParaManzanas(arboles,nuevos,manzanas,{epoca=1}={}){
  return salida
 }
 
+const cajasDe=techos=>techos.map(p=>({p,x0:Math.min(...p.map(v=>v[0])),x1:Math.max(...p.map(v=>v[0])),y0:Math.min(...p.map(v=>v[1])),y1:Math.max(...p.map(v=>v[1]))}))
+const bajoAlguno=cajas=>a=>cajas.some(({p,x0,x1,y0,y1})=>a.x>=x0&&a.x<=x1&&a.y>=y0&&a.y<=y1&&puntoEnPoligono([a.x,a.y],p))
+
+/** El arbolado sin lo que cae bajo uno de `techos` desde `epoca` en adelante (la casa recortada sigue en pie): el árbol
+ * que vivía antes muere en `epoca`, y el que nace en `epoca` o después no entra. Devuelve un arreglo nuevo. */
+export function cortarArbolesBajoTechos(arboles,techos,epoca){
+ if(!techos.length)return arboles
+ const bajo=bajoAlguno(cajasDe(techos))
+ return arboles.flatMap(a=>{
+  if(!bajo(a)||(a.muere&&a.muere<=epoca))return [a]
+  return a.nace<epoca?[{...a,muere:epoca}]:[]
+ })
+}
+
 /** Las manzanas sin los árboles que caen bajo uno de `techos` (polígonos): los del patio viejo de una casa recortada,
  * donde se levantó su crujía nueva (#574). Devuelve manzanas nuevas; las que no pierden ninguno quedan iguales. */
 export function sinArbolesBajoTechos(manzanas,techos){
  if(!techos.length)return manzanas
- const cajas=techos.map(p=>({p,x0:Math.min(...p.map(v=>v[0])),x1:Math.max(...p.map(v=>v[0])),y0:Math.min(...p.map(v=>v[1])),y1:Math.max(...p.map(v=>v[1]))}))
- const bajo=a=>cajas.some(({p,x0,x1,y0,y1})=>a.x>=x0&&a.x<=x1&&a.y>=y0&&a.y<=y1&&puntoEnPoligono([a.x,a.y],p))
+ const cajas=cajasDe(techos),bajo=bajoAlguno(cajas)
  return manzanas.map(m=>{if(!m.arboles?.some(bajo))return m;return {...m,arboles:m.arboles.filter(a=>!bajo(a))}})
 }
