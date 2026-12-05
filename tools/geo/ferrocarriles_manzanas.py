@@ -1,8 +1,10 @@
 """Mide las vías de los patios ferroviarios de #273 contra las manzanas de cada época (specs/13, R13).
 
-Uso: .venv/bin/python tools/geo/ferrocarriles_manzanas.py
-Lee las lecturas de src/hitos/datos/ferrocarriles-vias.js y de src/hitos/datos/ferrocarriles-vias-1889.js (las vías
-de 1889 fuera de los patios, que se miden como `<línea>-fuera-1889`) (el bloque `LECTURAS`, que es JSON), arma el lecho de cada
+Uso: .venv/bin/python tools/geo/ferrocarriles_manzanas.py [clave…]
+Con claves (por ejemplo `la-guaira-fuera-1911`), recalcula solo esas filas de «medicion» y deja las demás como están.
+Lee las lecturas de src/hitos/datos/ferrocarriles-vias.js, de src/hitos/datos/ferrocarriles-vias-1889.js y de
+src/hitos/datos/ferrocarriles-vias-1911.js (las vías de 1889 y 1911 fuera de los patios, que se miden como
+`<línea>-fuera-1889` y `<línea>-fuera-1911`) (el bloque `LECTURAS`, que es JSON), arma el lecho de cada
 vía con el mismo ancho que el sitio (2,5 m, src/hitos/datos/ferrocarriles.js) y escribe en
 docs/ferrocarriles-georreferencia.json la clave «medicion»: por patio y plano, el largo de vía, el área del lecho y lo
 que pisa de las manzanas de cada época en que se dibuja (los informes de retiro, fuentes/derivados/retiro<año>/) y la
@@ -11,6 +13,7 @@ y los residuos de cada calce. El resto del dossier queda como está.
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 from shapely.geometry import LineString, Point, Polygon
@@ -19,6 +22,7 @@ from shapely.ops import unary_union
 RAIZ = Path(__file__).resolve().parents[2]
 VIAS_JS = RAIZ / 'src/hitos/datos/ferrocarriles-vias.js'
 VIAS_1889_JS = RAIZ / 'src/hitos/datos/ferrocarriles-vias-1889.js'
+VIAS_1911_JS = RAIZ / 'src/hitos/datos/ferrocarriles-vias-1911.js'
 DOSSIER = RAIZ / 'docs/ferrocarriles-georreferencia.json'
 METRO = 0.5
 ANCHO_LECHO_M = 2.5
@@ -36,10 +40,13 @@ def leer_lecturas(texto):
 
 
 def todas_las_lecturas():
-    """Las vías de los patios por plano y, como `<línea>-fuera`, las de 1889 fuera de los patios."""
+    """Las vías de los patios por plano y, como `<línea>-fuera`, las de 1889 y 1911 fuera de los patios, por plano."""
     lecturas = leer_lecturas(VIAS_JS.read_text())
-    fuera = leer_lecturas(VIAS_1889_JS.read_text())
-    return {**lecturas, **{f'{linea}-fuera': {'1889': vias} for linea, vias in fuera.items()}}
+    fuera = {}
+    for plano, modulo in (('1889', VIAS_1889_JS), ('1911', VIAS_1911_JS)):
+        for linea, vias in leer_lecturas(modulo.read_text()).items():
+            fuera[f'{linea}-fuera'] = {**fuera.get(f'{linea}-fuera', {}), plano: vias}
+    return {**lecturas, **fuera}
 
 
 def largo_m(vias):
@@ -86,11 +93,14 @@ def planos():
     return salida
 
 
-def main():
+def main(claves=()):
     lecturas = todas_las_lecturas()
-    cache, medicion = {}, {}
+    dossier = json.loads(DOSSIER.read_text()) if DOSSIER.exists() else {}
+    cache, medicion = {}, dict(dossier.get('medicion', {})) if claves else {}
     for patio, por_plano in lecturas.items():
         for plano, vias in por_plano.items():
+            if claves and f'{patio}-{plano}' not in claves:
+                continue
             geom = lecho(vias)
             fila = {'vias': len(vias), 'largoM': round(largo_m(vias)), 'lechoM2': round(geom.area * METRO ** 2), 'pisa': {}}
             for epoca in EPOCAS_DE_PLANO[plano]:
@@ -101,7 +111,6 @@ def main():
             if plano != '1936' and '1936' in por_plano:
                 fila['aLaDe1936M'] = corrimiento_m(vias, por_plano['1936'])
             medicion[f'{patio}-{plano}'] = fila
-    dossier = json.loads(DOSSIER.read_text()) if DOSSIER.exists() else {}
     dossier['planos'] = planos()
     dossier['medicion'] = medicion
     DOSSIER.write_text(json.dumps(dossier, ensure_ascii=False, indent=2) + '\n')
@@ -110,4 +119,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(tuple(sys.argv[1:]))
