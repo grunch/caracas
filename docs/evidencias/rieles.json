@@ -2,7 +2,8 @@
  "nota": "Ferrocarriles y tranvías de Caracas (#273, #274): qué dibuja y rotula cada plano calzado y qué dicen las fuentes, con una fuente por afirmación. No trae trazados digitalizados, andenes ni volúmenes de estación. Las posiciones son píxeles del mosaico de 1936 leídos a ojo sobre una rejilla: sirven para encontrar el rótulo, no son un calce. Las citas son textuales; las páginas de Allen Morrison se citan por su copia en Internet Archive porque el sitio no responde por https.",
  "clases_de_fuente": {
   "plano de época": "Plano del catálogo del repo, calzado sobre el mosaico de 1936.",
-  "secundaria con referencias": "Libro, diccionario o página que cita sus fuentes. Es la única clase escrita que admite la certeza «documentada»; una afirmación en disputa no la lleva nunca.",
+  "secundaria con referencias": "Libro, diccionario o página que cita sus fuentes. Con el informe de época, es la única clase escrita que admite la certeza «documentada»; una afirmación en disputa no la lleva nunca.",
+  "informe de época": "Informe o artículo publicado en su época que describe lo que había entonces (un informe comercial, una memoria). Admite «documentada» para lo que registra en su fecha.",
   "secundaria sin referencias": "Entrada de cronología sin fuentes citadas.",
   "terciaria": "Wikipedia: solo donde no hay otra, y entonces la afirmación va como dudosa."
  },
@@ -66,6 +67,8 @@
    "url": "https://fundaayc.com/2014/11/18/1908-electrificacion-de-la-linea-el-valle-plaza-bolivar/"
   },
   "f46": {"tipo":"historica","anios":[],"clase":"secundaria con referencias","fecha_documento":{"desde":2020,"hasta":2020},"url":"https://fundaayc.com/2020/10/page/5/"},
+  "fsr": {"tipo":"historica","anios":[],"clase":"secundaria sin referencias","fecha_documento":{"desde":2018,"hasta":2018},"consultada":"2026-12-05","url":"https://fundaayc.com/2018/04/15/1959-se-demuele-la-estacion-santa-rosa/"},
+  "stiles49": {"tipo":"historica","anios":[],"clase":"informe de época","fecha_documento":{"desde":1949,"hasta":1949},"consultada":"2026-12-05","url":"https://publications.gc.ca/collections/collection_2026/isde-ised/c12-54/C12-54-5-119-eng.pdf#page=28"},
   "wen": {"tipo":"historica","anios":[],"clase":"terciaria","fecha_documento":null,"consultada":"2026-11-28","url":"https://en.wikipedia.org/wiki/Great_Venezuela_Railway"},
   "wes": {"tipo":"historica","anios":[],"clase":"terciaria","fecha_documento":null,"consultada":"2026-11-28","url":"https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela"}
  },
@@ -239,15 +242,14 @@
     {
      "asunto": "Cuándo deja de funcionar",
      "estado": "pendiente",
-     "afirmaciones": [{"dice":"Levanta sus rieles en 1953","fuente":"css"},{"dice":"Dejó de funcionar hacia 1947, con los tranvías","fuente":"f46"}]
+     "afirmaciones": [{"dice":"Levanta sus rieles en 1953","fuente":"css"},{"dice":"Dejó de funcionar en 1947, con los tranvías","fuente":"f46"},{"dice":"Circuló hasta 1953 entre Santa Rosa y Ocumare del Tuy","fuente":"fsr"},{"dice":"Dejó de operar en 1953","fuente":"cil21"}]
     }
    ],
    "desconocido": [
     "Fechas de los tramos más allá de Petare",
     "Planta de la estación y de su patio",
-    "Si en 1946 corrían trenes por Sabana Grande: el plano de 1946 rotula «Calle La Línea» sobre la traza y todavía dibuja una línea",
     "Si la estación se llamó alguna vez «Quebrada Honda»: solo lo dice una fuente divulgativa que no se usa acá",
-    "Cómo rotula la estación el plano de 1946: no se lee en el plano reducido"
+    "Horario, frecuencia o velocidad de los trenes en 1946: no se localizó ninguna fuente; en el sitio el movimiento es ilustrativo"
    ],
    "nombres": [{"nombre":"Estación del F.C. Central","desde":null,"hasta":null,"fuentes":["plano1936"]}],
    "cronologia": [
@@ -290,6 +292,31 @@
      "cita": "«en 1937, el Gobierno nacional procedió a la expropiación del Ferrocarril Central de Venezuela (Caracas-Santa Lucía)»",
      "fuentes": ["dhv"],
      "certeza": "documentada"
+    },
+    {
+     "tipo": "reforma",
+     "fecha": {"desde":1946,"hasta":1946},
+     "dice": "En 1946 pasa, con las otras líneas, al Instituto Autónomo de Administración de Ferrocarriles del Estado",
+     "cita": "«continuó operando con dificultades. En 1946 cuando se creó el Instituto Autónomo de Administración de Ferrocarriles del Estado (IAAFE) le fue transferido, junto a las otras líneas ferroviarias» (p. 50 de la revista, p. 8 del PDF)",
+     "fuentes": ["cil21"],
+     "certeza": "documentada"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1949,"hasta":1949},
+     "dice": "En enero de 1949, Stiles cuenta la línea estatal Caracas–Ocumare del Tuy, con vía de 1,067 m (3 pies 6 pulgadas)",
+     "cita": "«This road has a gauge of 1·067 metres (3 feet 6 inches)», del Gran Ferrocarril, y «Also of the same gauge are the government-owned lines Caracas to Ocumare del Tuy and El Palito to Palma Sola» (Caracas, 26 de enero de 1949; p. 780)",
+     "fuentes": ["stiles49"],
+     "certeza": "documentada"
+    },
+    {
+     "tipo": "demolicion",
+     "fecha": {"desde":1953,"hasta":1953},
+     "dice": "Circuló hasta 1953 entre Santa Rosa y Ocumare del Tuy",
+     "cita": "FAC: «del Ferrocarril Central de Venezuela que había circulado hasta 1953 entre esta estación y Ocumare del Tuy»; Cilento: «dejando de operar en 1953, cuando ya la carretera de Caracas a los Valles del Tuy estaba pavimentada» (p. 50 de la revista, p. 8 del PDF)",
+     "fuentes": ["fsr","cil21"],
+     "certeza": "inferida",
+     "disputa": "Cuándo deja de funcionar"
     },
     {
      "tipo": "demolicion",
@@ -349,18 +376,18 @@
     },
     {
      "anio": 1946,
-     "estado": "desconocido",
-     "certeza": "dudosa",
+     "estado": "existente",
+     "certeza": "inferida",
      "documento": "plano1946",
-     "fuentes": ["plano1946"],
+     "fuentes": ["plano1946","fsr","cil21","f46","stiles49"],
      "fecha_hecho": {"tipo":"levantamiento","desde":1946,"hasta":1946},
-     "nombre": null,
+     "nombre": "Est. F.C. Central",
      "contradicciones": [],
      "ancho_m": null,
      "error_m": 3.53,
      "medible": false,
      "recorte": {"caja":[12900,7200,18600,9200]},
-     "lectura": "En la estación se ven trazos de vía y un rótulo que no se lee. En Sabana Grande, sobre la traza de 1936, el plano rotula «Calle La Línea» y sigue dibujando una línea de trazos. Leído sobre el plano reducido a 2 m por píxel. No alcanza para decir si había servicio."
+     "lectura": "Leído sobre el original calzado a 0,5 m por píxel (el plano reducido a 2 m por píxel no lo dejaba leer). Rótulo «Est. F.C. Central» sobre el haz de vías de la estación, que se junta en una hacia el este como en 1936; la vía sigue en trazos negros por Los Caobos, La Florida y Sabana Grande, donde el plano rotula «Calle La Línea», hasta el borde de la hoja. Va sobre la traza de 1936: el centro del trazo queda a 1,75 m de ella en la mediana, dentro del error del calce. Que hubiera servicio no lo dice el plano: es reconstrucción probable, por las fuentes escritas (la FAC y Cilento lo hacen circular hasta 1953, la otra entrada de la FAC hasta 1947 y Stiles todavía cuenta la línea en enero de 1949)."
     }
    ]
   },

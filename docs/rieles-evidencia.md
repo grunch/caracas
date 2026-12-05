@@ -21,9 +21,10 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
   (#274), el plano de 1911 se leyó entero por el color de su signo; el de 1889 se revisó contra su texto y su línea
   negra de trazo y punto se recorrió entera; el de 1936 se revisó contra su texto y por color en toda la hoja.
 - **Fuentes escritas.** Allen Morrison (tranvías de Caracas y ferrocarril La Guaira–Caracas), el *Diccionario de
-  Historia de Venezuela* de la Fundación Empresas Polar, Cilento y dos entradas de la Fundación Arquitectura y
-  Ciudad; Wikipedia solo para la fecha de 1894, marcada como dudosa. Las leyó un subagente, que devolvió citas
-  textuales. El enlace del issue a `tramz.com/ve/cs/css.html` no es una página de ferrocarriles: es la versión en
+  Historia de Venezuela* de la Fundación Empresas Polar, Cilento, entradas de la Fundación Arquitectura y Ciudad y,
+  para el Central en 1946, el informe de J. A. Stiles (1949); Wikipedia solo para la fecha de 1894, marcada como
+  dudosa. Las leyó un subagente, que devolvió citas textuales; las del Central en 1946 (#554) se leyeron en el
+  original de cada página y PDF. El enlace del issue a `tramz.com/ve/cs/css.html` no es una página de ferrocarriles: es la versión en
   español de la de tranvías; la del ferrocarril de La Guaira es `ve/lc/lcs.html`.
 - Las posiciones entre paréntesis son píxeles del mosaico de 1936, leídos a ojo. Para 1889 y 1911 llevan además el
   error de su calce (p90 de 12,93 m y 12,04 m). **No son un calce de las vías** y no alcanzan para una huella.
@@ -63,9 +64,17 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    «Linderos de las Parroquias» del plano de 1911. Que `tools/geo/rotulos.py` las borre no pierde ningún riel.
 6. **La red de 1946 no se borra.** El sistema cierra el 13 de agosto de 1947; para 1946 ya no corrían las líneas
    de Catia (trolebuses desde 1938) ni de El Paraíso (1941). El plano reducido no deja ver la red.
-7. **El Ferrocarril Central en 1946 queda sin resolver.** Sobre su traza de 1936 en Sabana Grande, el plano de 1946
-   rotula «Calle La Línea» y todavía dibuja una línea. Morrison dice que levantó los rieles en 1953; FAC, que dejó
-   de funcionar hacia 1947. Contradicción pendiente.
+7. **El Ferrocarril Central en 1946 corre como reconstrucción probable.** La FAC, en su historia de la estación Santa
+   Rosa, dice que el ferrocarril «había circulado hasta 1953 entre esta estación y Ocumare del Tuy». Cilento (2021,
+   p. 50) dice que en 1946 pasó al Instituto Autónomo de Administración de Ferrocarriles del Estado y que dejó de
+   operar en 1953. Como comprobación de época, el informe de J. A. Stiles fechado en Caracas el 26 de enero de 1949
+   (p. 780) todavía cuenta la línea estatal Caracas–Ocumare del Tuy, con vía de 1,067 m. La otra entrada de la FAC
+   (2020) dice que dejó de funcionar «en 1947», con los tranvías: también después de 1946. Que Morrison fecha en 1953
+   el levantamiento de los rieles no dice cuándo fue el último tren. La fecha del cierre sigue en contradicción
+   (1947 o 1953), pero las dos son posteriores a 1946. El plano de 1946, leído sobre el original, rotula «Est. F.C.
+   Central» y dibuja la vía sobre la traza de 1936, con «Calle La Línea» en Sabana Grande. La certeza es
+   **probable** (en la ficha, «inferida»: la escala de certezas no tiene «probable»). No se localizó un horario de
+   1946: en el sitio, el movimiento del tren es ilustrativo.
 8. **El «inicio 1881/1882» del issue no se cierra.** Morrison separa las dos cosas (1881, la compañía Tranvía
    Caracas; 1882, el servicio) y a la vez dice que «la fecha de su inauguración es incierta»: las dos van como
    inferidas.
@@ -172,7 +181,7 @@ del ferrocarril de 1932 y 1933); las de FAC dan la colección y no la licencia. 
 | Elemento | 1772 | 1843 | 1889 | 1911 | 1936 | 1946 |
 |---|---|---|---|---|---|---|
 | Ferrocarril La Guaira–Caracas y su estación (Caño Amarillo) | Sin lectura | Sin lectura | **Existe** (documentada). «Ferrocarril La Guaira a Caracas». Rótulo de la línea y «Estación». Vía en trazo ajedrezado que sube desde el sur por (6800, 6900) y entra entre dos galpones largos (6880–7000, 6200–6540), con edificio de cabecera hacia la plaza de «Santa Inez». Fuera del patio, la vía sigue al noroeste junto al río Caroata hasta donde el plano la termina con la flecha «La Guayra», en (6478, 5767): digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js. | **Existe** (documentada). «Estación Caracas». Dos galpones largos en rojo (7000–7150, 6150–6600) con la vía entre ellos; «Sta. Inés» al sur. Una línea roja de tranvía llega a la estación desde el este. Fuera del patio, el signo «Ferrocarriles» de la leyenda (línea negra gruesa con trazos blancos por dentro) sale al norte, dobla al oeste por debajo de Porvenir y Agua Salud y termina en (4785, 5330), al lado del rótulo «F. L. G. C.», al sureste del rótulo «CATIA», donde el plano deja de dibujar: no sube hacia La Guaira. Digitalizada en src/hitos/datos/ferrocarriles-vias-1911.js. | **Existe** (documentada). «Estación del F.C. de La Guaira». Haz de vías entre galpones (6900–7100, 6000–6550), «Plaza Sta. Inez» al sur y un segundo haz de vías al este (7180, 6000–6500). En Catia la vía baja junto al rótulo «Carretera Caracas–La Guaira», por (2450, 4000), (3000, 5100) y (4000, 5580). | **Existe** (dudosa). «Estaciones». El rótulo parece decir «ESTACIONES», en plural, sobre el mismo patio; las vías siguen dibujadas ahí y en Catia. Leído sobre el plano reducido a 2 m por píxel. La lectura del rótulo es dudosa. |
-| Ferrocarril Central y su estación (Santa Rosa) | Sin lectura | Sin lectura | **Existe** (documentada). «Estación». Rótulo «Estación» en (13450, 7630), un edificio en rosa (13500–13650, 7700–7820) y la vía en trazo ajedrezado que sale hacia el este desde (13660, 7760). Alrededor, calles en línea de puntos, sin abrir. Fuera del patio, el trazo sigue al este hasta (14317, 7742), junto al rótulo «Ferrocarril Central» y la flecha «Petare →»: digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js. | **Existe** (documentada). «Estación del F.C.». Dos edificios en rojo (13380–13480, 7700–7740 y 13530–13680, 7750–7800) sobre la calle que el plano llama «Santa Rosa». Una línea roja de tranvía llega desde el oeste hasta la estación. Junto a los dos edificios corre una línea negra gruesa; desde el este de la estación, en (13690, 7766), el signo «Ferrocarriles» de la leyenda sigue al este por la calle hasta donde termina, en (14290, 7892). Esa vía fuera de la estación está digitalizada en src/hitos/datos/ferrocarriles-vias-1911.js; el haz del patio no se leyó. | **Existe** (documentada). «Estación del F.C. Central». Abanico de vías entre (13150, 7580) y (13900, 7800), que sale hacia el este; esquina «Sta. Rosa» en (13720, 7880). En Sabana Grande la vía cruza la hoja como línea de trazos, de (16400, 8560) al borde del dibujo en (18280, 9080). | **No se sabe** (dudosa). En la estación se ven trazos de vía y un rótulo que no se lee. En Sabana Grande, sobre la traza de 1936, el plano rotula «Calle La Línea» y sigue dibujando una línea de trazos. Leído sobre el plano reducido a 2 m por píxel. No alcanza para decir si había servicio. |
+| Ferrocarril Central y su estación (Santa Rosa) | Sin lectura | Sin lectura | **Existe** (documentada). «Estación». Rótulo «Estación» en (13450, 7630), un edificio en rosa (13500–13650, 7700–7820) y la vía en trazo ajedrezado que sale hacia el este desde (13660, 7760). Alrededor, calles en línea de puntos, sin abrir. Fuera del patio, el trazo sigue al este hasta (14317, 7742), junto al rótulo «Ferrocarril Central» y la flecha «Petare →»: digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js. | **Existe** (documentada). «Estación del F.C.». Dos edificios en rojo (13380–13480, 7700–7740 y 13530–13680, 7750–7800) sobre la calle que el plano llama «Santa Rosa». Una línea roja de tranvía llega desde el oeste hasta la estación. Junto a los dos edificios corre una línea negra gruesa; desde el este de la estación, en (13690, 7766), el signo «Ferrocarriles» de la leyenda sigue al este por la calle hasta donde termina, en (14290, 7892). Esa vía fuera de la estación está digitalizada en src/hitos/datos/ferrocarriles-vias-1911.js; el haz del patio no se leyó. | **Existe** (documentada). «Estación del F.C. Central». Abanico de vías entre (13150, 7580) y (13900, 7800), que sale hacia el este; esquina «Sta. Rosa» en (13720, 7880). En Sabana Grande la vía cruza la hoja como línea de trazos, de (16400, 8560) al borde del dibujo en (18280, 9080). | **Existe** (inferida). «Est. F.C. Central». Leído sobre el original calzado a 0,5 m por píxel (el plano reducido a 2 m por píxel no lo dejaba leer). Rótulo «Est. F.C. Central» sobre el haz de vías de la estación, que se junta en una hacia el este como en 1936; la vía sigue en trazos negros por Los Caobos, La Florida y Sabana Grande, donde el plano rotula «Calle La Línea», hasta el borde de la hoja. Va sobre la traza de 1936: el centro del trazo queda a 1,75 m de ella en la mediana, dentro del error del calce. Que hubiera servicio no lo dice el plano: es reconstrucción probable, por las fuentes escritas (la FAC y Cilento lo hacen circular hasta 1953, la otra entrada de la FAC hasta 1947 y Stiles todavía cuenta la línea en enero de 1949). |
 | Gran Ferrocarril de Venezuela y la estación Palo Grande | Sin lectura | Sin lectura | **En obra** (inferida). Palo Grande queda fuera de la hoja de Mestre, pero la vía no: del sur del patio de la «Estación» de Caño Amarillo sale el mismo trazo ajedrezado de «Ferrocarril La Guaira a Caracas», hasta una barra en (6890, 6975); de ahí, dos líneas finas de trazos cruzan bajo el Paseo El Calvario hasta otra barra en (7135, 7276) —un túnel de 194 m en el calce—, y el trazo sigue por la Pedrera de San Felipe y El Guarataro hasta el borde del calce, en (5855, 8075). El plano no la rotula; su texto dice «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle». Que sea la del Gran Ferrocarril es una inferencia: es la única de las cuatro que puede ir hacia Antímano, y su recorrido es el que Cilento da a la línea (de la estación de Caño Amarillo por el túnel de El Calvario hacia Antímano). Si corría en 1889 o estaba en obra (el primer tramo abre en 1890), no se sabe. Digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js. | **Existe** (documentada). «Estación Palo Grande». Rótulos «G.F.V.» y «ESTACION PALO GRANDE»; edificios en rojo entre (4500, 8480) y (4800, 8700) y la vía en trazo ajedrezado de oeste a este por (5200, 8540). El tranvía llega en rojo hasta «Est. Palo Gr.» en (5450, 8540). Fuera de los patios, con el signo «Ferrocarriles» de la leyenda: del sur del patio de la Estación Caracas hasta una barra en (6880, 6850); de otra barra en (7045, 7378), al sur de El Calvario, por Luzón, Brisas, La Cruz y Pueblo Nuevo hasta el este del patio de Palo Grande, en (5300, 8530); y del oeste de ese patio, junto al Matadero y con un segundo rótulo «G. F. V.», al suroeste hasta donde termina, en (2955, 9722). Entre las dos barras el plano no dibuja nada: es el túnel, a 277 m en línea recta en el calce. Digitalizadas en src/hitos/datos/ferrocarriles-vias-1911.js. | **Existe** (documentada). «Estación Palo Grande». Patio con haz de vías entre (4400, 8550) y (5000, 8800). La vía sigue al este y dobla al norte por la calle que el plano rotula «Calle Sucre» (6100–6500, 8200–8650), junto a la esquina «Paradero». | **Existe** (documentada). «Est. Palo Grande». El mismo patio, con el rótulo abreviado y el «Deportivo Loyola» al sur. Leído sobre el plano reducido a 2 m por píxel. |
 | Ferrocarril del Sur o de El Valle | Sin lectura | Sin lectura | **Existe** (documentada). «Estación del Ferrocarril del Valle». Rótulo «Estación del FERROCARRIL DEL VALLE» al sur del Puente de Hierro, con un edificio en rosa y galpones; la vía en trazo ajedrezado sale de (9295, 9662) al sur y dobla al oeste, junto a «Mi Rancho», hasta el marco de la hoja en (8778, 10042). El texto del plano la cuenta entre las cuatro líneas férreas que parten de la ciudad. Digitalizada en src/hitos/datos/ferrocarriles-vias-1889.js. | Sin lectura | Sin lectura | Sin lectura |
 | Tranvías de caballos (Tranvía Caracas y Tranvía Bolívar) | Sin lectura | Sin lectura | **Existe** (documentada). Que la red existe lo dice el propio plano: su texto cuenta «cinco líneas de tranvías» y su lista de edificios numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (el 40, al este, en (12073, 7269)). La leyenda no tiene signo de tranvía. La línea roja de trazo y punto que sale de la «Estación» por el «Viaducto Unión» no es el tranvía: el texto del plano dice que así señala los «términos jurisdiccionales de las parroquias urbanas». Debajo de ella, y por otras calles, corre una línea negra de trazo y punto, en el medio de la calzada, que se recorrió entera y se digitalizó (tools/geo/tranvias_1889.py, src/hitos/datos/tranvias-vias-1889.js): une la «Estación» de La Guaira con la del Central pasando frente al 40, sale al oeste por Guarataro hasta el borde de la hoja (hacia Palo Grande), baja al sur hasta Regeneración, junto al Puente de Hierro, y sube a La Pastora por Jesuitas, Altagracia, Caja de Agua, El Guanábano y Amadores. Que esa línea sea la red es una inferencia: coincide con los extremos que Morrison da a las dos empresas y con el recorrido de La Pastora que describe Cilento, pero el plano no la nombra. | Sin lectura | Sin lectura | Sin lectura |
@@ -228,20 +237,24 @@ del ferrocarril de 1932 y 1933); las de FAC dan la colección y no la licencia. 
 | 1907 | Reforma | Servicio de tranvías eléctricos entre Santa Rosa y Petare desde el 16 de enero de 1907 | «El Ferrocarril Central inauguró el servicio de tranvías eléctricos entre Santa Rosa y Petare el día siguiente, el 16 de enero de 1907» | documentada | [1] |
 | 1933 | Reforma | En 1933 se quita la electrificación más allá de Sabana Grande y se abandona el ramal a Los Chorros | «la línea fue des-electrificada más allá de Sabana Grande en 1933. El ramal a Los Chorros fue abandonado completamente» | documentada | [1] |
 | 1937 | Reforma | El gobierno lo expropia en 1937 | «en 1937, el Gobierno nacional procedió a la expropiación del Ferrocarril Central de Venezuela (Caracas-Santa Lucía)» | documentada | [2] |
+| 1946 | Reforma | En 1946 pasa, con las otras líneas, al Instituto Autónomo de Administración de Ferrocarriles del Estado | «continuó operando con dificultades. En 1946 cuando se creó el Instituto Autónomo de Administración de Ferrocarriles del Estado (IAAFE) le fue transferido, junto a las otras líneas ferroviarias» (p. 50 de la revista, p. 8 del PDF) | documentada | [8] |
+| 1949 | Levantamiento | En enero de 1949, Stiles cuenta la línea estatal Caracas–Ocumare del Tuy, con vía de 1,067 m (3 pies 6 pulgadas) | «This road has a gauge of 1·067 metres (3 feet 6 inches)», del Gran Ferrocarril, y «Also of the same gauge are the government-owned lines Caracas to Ocumare del Tuy and El Palito to Palma Sola» (Caracas, 26 de enero de 1949; p. 780) | documentada | [9] |
+| 1953 | Demolición | Circuló hasta 1953 entre Santa Rosa y Ocumare del Tuy | FAC: «del Ferrocarril Central de Venezuela que había circulado hasta 1953 entre esta estación y Ocumare del Tuy»; Cilento: «dejando de operar en 1953, cuando ya la carretera de Caracas a los Valles del Tuy estaba pavimentada» (p. 50 de la revista, p. 8 del PDF) | inferida | [10] [8] |
 | 1953 | Demolición | Levanta sus rieles en 1953 | «El Ferrocarril Central levantó sus rieles en 1953» | dudosa | [1] |
 
 **Contradicción pendiente — Cuándo deja de funcionar:**
 
 - Levanta sus rieles en 1953 [1]
-- Dejó de funcionar hacia 1947, con los tranvías [7]
+- Dejó de funcionar en 1947, con los tranvías [7]
+- Circuló hasta 1953 entre Santa Rosa y Ocumare del Tuy [10]
+- Dejó de operar en 1953 [8]
 
 **No se pudo documentar:**
 
 - Fechas de los tramos más allá de Petare.
 - Planta de la estación y de su patio.
-- Si en 1946 corrían trenes por Sabana Grande: el plano de 1946 rotula «Calle La Línea» sobre la traza y todavía dibuja una línea.
 - Si la estación se llamó alguna vez «Quebrada Honda»: solo lo dice una fuente divulgativa que no se usa acá.
-- Cómo rotula la estación el plano de 1946: no se lee en el plano reducido.
+- Horario, frecuencia o velocidad de los trenes en 1946: no se localizó ninguna fuente; en el sitio el movimiento es ilustrativo.
 
 ### Gran Ferrocarril de Venezuela y la estación Palo Grande
 
@@ -253,24 +266,24 @@ Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibu
 
 | Fecha | Qué | Afirmación | Cita | Certeza | Fuente |
 |---|---|---|---|---|---|
-| 1889 | Obra | El plano de 1889 dibuja la vía del sur del patio de Caño Amarillo, con un túnel bajo el Paseo El Calvario, hacia El Guarataro, y su texto cuenta la línea a Antímano. Que esa vía sea la del Gran Ferrocarril es una inferencia: el plano no la rotula | «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle» (texto «Datos generales» del plano) | inferida | [8] |
+| 1889 | Obra | El plano de 1889 dibuja la vía del sur del patio de Caño Amarillo, con un túnel bajo el Paseo El Calvario, hacia El Guarataro, y su texto cuenta la línea a Antímano. Que esa vía sea la del Gran Ferrocarril es una inferencia: el plano no la rotula | «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle» (texto «Datos generales» del plano) | inferida | [11] |
 | 1890 | Apertura | El primer tramo abre en 1890 | «el Gran Ferrocarril de Venezuela abrió el primer segmento de su ferrocarril a Valencia en 1890» | documentada | [1] |
 | 1890 | Apertura | Llega a Las Adjuntas en febrero de 1890 | «a la estación de Las Adjuntas en febrero de 1890» (p. 15) | documentada | [3] |
 | 1893 | Apertura | Llega a Valencia el 30 de diciembre de 1893 | «y el 30 de diciembre del mismo año [1893] a la estación de San Blas en Valencia» (p. 15) | dudosa | [3] |
 | Sin fecha | Levantamiento | Salía de la estación Caracas en Caño Amarillo, pasaba el túnel de El Calvario y seguía a Palo Grande y Antímano | «partía de la estación Caracas en Caño Amarillo, pasaba por el túnel de El Calvario… hasta la estación Palo Grande y de allí hacia Antímano» (p. 15) | documentada | [3] |
-| 1894 | Apertura | Línea completa en febrero de 1894 | «The railway was completed in February 1894.» | dudosa | [9] |
+| 1894 | Apertura | Línea completa en febrero de 1894 | «The railway was completed in February 1894.» | dudosa | [12] |
 | 1943 | Reforma | El gobierno lo expropia en 1943 | «en 1943, a la del Gran Ferrocarril de Venezuela (Caracas-Valencia)» | documentada | [2] |
 | 1966 | Demolición | Deja de correr trenes a Valencia en 1966 | «el Gran Ferrocarril de Venezuela dejó de correr trenes a Valencia en 1966» | documentada | [1] |
 
 **Contradicción pendiente — Cuándo queda completa la línea a Valencia:**
 
 - Llega a Valencia el 30 de diciembre de 1893 [3]
-- Se completa en febrero de 1894 [9]
-- Inauguración el 1 de febrero de 1894 [10]
+- Se completa en febrero de 1894 [12]
+- Inauguración el 1 de febrero de 1894 [13]
 
 **Contradicción pendiente — Si en 1889 la vía ya estaba en servicio:**
 
-- El texto del plano de 1889 cuenta la línea a Antímano entre las cuatro que «parten» de la ciudad, y el plano dibuja su vía [8]
+- El texto del plano de 1889 cuenta la línea a Antímano entre las cuatro que «parten» de la ciudad, y el plano dibuja su vía [11]
 - El primer tramo abre en 1890 [1]
 - Llega a Las Adjuntas en febrero de 1890 [3]
 
@@ -285,7 +298,7 @@ Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibu
 
 `riel:fc-el-valle` · ferrocarril · ausente en los cortes anteriores a **1883**.
 
-**Nombres:** «Estación del Ferrocarril del Valle» (¿?–¿?) [8].
+**Nombres:** «Estación del Ferrocarril del Valle» (¿?–¿?) [11].
 
 | Fecha | Qué | Afirmación | Cita | Certeza | Fuente |
 |---|---|---|---|---|---|
@@ -312,9 +325,9 @@ Sin catenaria ni postes: en 1889 no hay electricidad en la red. Las fechas de 18
 | 1882 | Apertura | El servicio empieza en 1882, de la Plaza Bolívar a Palo Grande; después llega al Puente de Hierro | «La fecha de su inauguración es incierta, pero la mayoría de los historiadores concuerdan en que […] comenzó a transportar pasajeros entre la Plaza Bolívar y Palo Grande en 1882» y «El TC extendió su línea hasta el Puente de Hierro un poco después.» | inferida | [1] |
 | 1885 | Apertura | El Tranvía Bolívar une en 1885 la Plaza Bolívar con la estación del ferrocarril de La Guaira, y en 1886 llega a la del Ferrocarril Central | «comenzó a operar entre la Plaza Bolívar y la estación del Ferrocarril La Guaira y Caracas en 1885. El TB extendió sus vías hacia el oriente, hasta la estación del Ferrocarril Central, en 1886.» | documentada | [1] |
 | 1891 | Levantamiento | Vía de 750 mm; 31 tranvías en 1891 | «Treinta y un tranvías corrían sobre las calles de Caracas en 1891.» | documentada | [1] |
-| 1889 | Levantamiento | En 1889 hay cinco líneas de tranvías, que llegan a los extremos de la ciudad | «La locomoción urbana de las personas se hace por medio de un buen servicio de coches y de cinco líneas de tranvías que van á los extremos de la ciudad.» (texto «Datos generales» del plano) | documentada | [8] |
-| 1889 | Levantamiento | Las dos empresas tienen edificio propio: la lista de edificios del plano numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar»; el 40 está en la calle que sale al este hacia San Bernardino y la estación del Ferrocarril Central, en (12073, 7269), donde lo pone el calce del plano | «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (lista de edificios del plano) | documentada | [8] |
-| Sin fecha | Levantamiento | El tranvía de La Pastora salía de Gradillas a Veroes y Jesuitas y subía en zigzag: dos cuadras al oeste hasta Altagracia, dos al norte hasta Caja de Agua, y por Truco y El Guanábano hasta Los Amadores. Cilento no lo fecha ni dice su tracción; verificó las rutas en el mapa de Morrison | «El tranvía de La Pastora hacía su recorrido desde la esquina de Las Gradillas hasta la de Veroes y Jesuitas», «cruzar por dos cuadras al oeste, hasta Altagracia», «luego, otras dos cuadras hacia el norte, hasta Caja de Agua», «llegando a la esquina de El Guanábano», «para volver al oeste a Los Amadores» | documentada | [11] |
+| 1889 | Levantamiento | En 1889 hay cinco líneas de tranvías, que llegan a los extremos de la ciudad | «La locomoción urbana de las personas se hace por medio de un buen servicio de coches y de cinco líneas de tranvías que van á los extremos de la ciudad.» (texto «Datos generales» del plano) | documentada | [11] |
+| 1889 | Levantamiento | Las dos empresas tienen edificio propio: la lista de edificios del plano numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar»; el 40 está en la calle que sale al este hacia San Bernardino y la estación del Ferrocarril Central, en (12073, 7269), donde lo pone el calce del plano | «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (lista de edificios del plano) | documentada | [11] |
+| Sin fecha | Levantamiento | El tranvía de La Pastora salía de Gradillas a Veroes y Jesuitas y subía en zigzag: dos cuadras al oeste hasta Altagracia, dos al norte hasta Caja de Agua, y por Truco y El Guanábano hasta Los Amadores. Cilento no lo fecha ni dice su tracción; verificó las rutas en el mapa de Morrison | «El tranvía de La Pastora hacía su recorrido desde la esquina de Las Gradillas hasta la de Veroes y Jesuitas», «cruzar por dos cuadras al oeste, hasta Altagracia», «luego, otras dos cuadras hacia el norte, hasta Caja de Agua», «llegando a la esquina de El Guanábano», «para volver al oeste a Los Amadores» | documentada | [8] |
 
 **No se pudo documentar:**
 
@@ -333,7 +346,7 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y e
 |---|---|---|---|---|---|
 | 1906 | Proyecto | Pruebas en octubre de 1906 | «comenzó a probar sus carros Stephenson en el mes de octubre de 1906 e inauguró el primer sistema de tranvías eléctricos de la ciudad, entre Las Flores y El Valle, el 15 de enero de 1907» | documentada | [1] |
 | 1907 | Apertura | Primer servicio eléctrico el 15 de enero de 1907, de Las Flores a El Valle | «inauguró el primer sistema de tranvías eléctricos de la ciudad, entre Las Flores y El Valle, el 15 de enero de 1907» | dudosa | [1] |
-| 1908 | Reforma | En febrero de 1908 la línea de El Valle llega a la Plaza Bolívar por el Puente de Hierro y están electrificadas las líneas a las estaciones (lo dice Morrison; la cronología de FAC, sin fuentes citadas, lo repite y queda como apoyo) | «Hacia febrero de 1908, TEC había extendido la línea El Valle a través del Puente de Hierro hasta la Plaza Bolívar y había electrificado todas las líneas hasta las estaciones ferroviarias» | documentada | [1] [12] |
+| 1908 | Reforma | En febrero de 1908 la línea de El Valle llega a la Plaza Bolívar por el Puente de Hierro y están electrificadas las líneas a las estaciones (lo dice Morrison; la cronología de FAC, sin fuentes citadas, lo repite y queda como apoyo) | «Hacia febrero de 1908, TEC había extendido la línea El Valle a través del Puente de Hierro hasta la Plaza Bolívar y había electrificado todas las líneas hasta las estaciones ferroviarias» | documentada | [1] [14] |
 | Sin fecha | Levantamiento | Oficinas y cobertizos en el costado norte de la avenida Este, esquina con la avenida Vollmer | «TEC construyó su edificio de oficinas y los cobertizos para los carros en el costado norte de la Av. Este esquina Av. Vollmer» | documentada | [1] |
 | 1917 | Obra | Túnel de vía simple bajo la Roca Tarpeya en 1917, para El Valle y Cementerio | «También en 1917 [...] construyó un túnel de vía simple bajo el cerro llamado Roca Tarpeya para sus líneas El Valle y Cementerio» | documentada | [1] |
 | 1923 | Apertura | Línea a Catia en 1923 | «En 1923, TEC construyó una nueva línea [...] llamado Catia» | documentada | [1] |
@@ -365,8 +378,10 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y e
 | 5 | plano de época | 1911 | <https://maps.princeton.edu/catalog/princeton-05741v14j> |
 | 6 | plano de época | 1936 | <https://archive.org/details/WCWdb_18053> |
 | 7 | secundaria con referencias | 2020 | <https://fundaayc.com/2020/10/page/5/> |
-| 8 | plano de época | 1889 | <https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg> |
-| 9 | terciaria | sin fecha; consultada el 2026-11-28 | <https://en.wikipedia.org/wiki/Great_Venezuela_Railway> |
-| 10 | terciaria | sin fecha; consultada el 2026-11-28 | <https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela> |
-| 11 | secundaria con referencias | 2021 | <https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5> |
-| 12 | secundaria sin referencias | 2014 | <https://fundaayc.com/2014/11/18/1908-electrificacion-de-la-linea-el-valle-plaza-bolivar/> |
+| 8 | secundaria con referencias | 2021 | <https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5> |
+| 9 | informe de época | 1949 | <https://publications.gc.ca/collections/collection_2026/isde-ised/c12-54/C12-54-5-119-eng.pdf#page=28> |
+| 10 | secundaria sin referencias | 2018 | <https://fundaayc.com/2018/04/15/1959-se-demuele-la-estacion-santa-rosa/> |
+| 11 | plano de época | 1889 | <https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg> |
+| 12 | terciaria | sin fecha; consultada el 2026-11-28 | <https://en.wikipedia.org/wiki/Great_Venezuela_Railway> |
+| 13 | terciaria | sin fecha; consultada el 2026-11-28 | <https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela> |
+| 14 | secundaria sin referencias | 2014 | <https://fundaayc.com/2014/11/18/1908-electrificacion-de-la-linea-el-valle-plaza-bolivar/> |
