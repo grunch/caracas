@@ -39,7 +39,7 @@ import { normalizarMarcas, distanciaDeVuelo } from './marcas.js'
 import { crearCapaMarcas } from './marcas-capa.js'
 import { ordenDeVitrina } from './vitrina.js'
 import './marcas.css'
-import { crearVisorDePlano } from './visor-plano-panel.js'
+import { crearVisorDiferido } from './visor-plano-boton.js'
 import './visor-plano.css'
 import { engancharFichas } from './ficha-panel.js'
 import { crearAcerca } from './acerca-panel.js'
@@ -51,9 +51,7 @@ import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotro
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
-import { crearModoAPie } from './a-pie-modo.js'
-import { crearModoVolar } from './volar-modo.js'
-import { crearModoManejar } from './manejar-modo.js'
+import { crearModoDiferido, crearTurnos, crearVentanaDeModos } from './modo-diferido.js'
 import { crearMenuRecorrer } from './recorrer.js'
 import { crearCielo, cieloDeModo } from './cielo.js'
 
@@ -335,7 +333,7 @@ const OLA_EPOCA_MAX_M = 9000 // más que la distancia de la plaza a la esquina m
 const ESPERA_PLANO_MS = 2500
 let lineaDeTiempo = null
 let epocaPedida = null // la época que pidió la vitrina antes de que llegara la línea de tiempo (crece.json)
-let visorPlano = null // el plano de la época, aparte (P; src/visor-plano-panel.js)
+let visorPlano = null // el plano de la época, aparte (P; el botón en src/visor-plano-boton.js, el panel llega con import())
 let secuencia = null
 let planos = null
 let sueloManzanasListo = false
@@ -421,12 +419,15 @@ Promise.all([crecePedido, indicePlanos])
       contenedor: document.getElementById('epocas'), epocas, desde: PRIMERA_EPOCA,
       alElegir: (i) => { if (i >= 4) pedirManzanasModernas(); secuencia.elegir(i); visorPlano?.elegir(planoBaseDe(epocas, epocas[i])) },
     })
-    visorPlano = crearVisorDePlano({
+    visorPlano = crearVisorDiferido({
       contenedor: document.getElementById('epocas'), liviano, añoBase: epocas.at(-1).base ?? epocas.at(-1).año,
       base: ['plano/chico.webp', liviano ? 'plano/medio-4k.webp' : 'plano/medio.webp'],
       indice: () => fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((j) => j.planos),
     })
     visorPlano.elegir(planoBaseDe(epocas, epocas[lineaDeTiempo.actual]))
+    // el panel (~3 kB con gzip) se pide ya, fuera del JS de entrada: si bajara recién al tocar el botón, con
+    // el hilo principal ocupado levantando una época el visor tardaría segundos en abrir (lo vio el E2E de 1946)
+    visorPlano.precargar()
     pedirMascaras() // el agua, para la hoja en tinta de antes de 1936
     // las calles de 1772 sobre el suelo liso de su época (src/calles-epoca.js); con ?planos se ve el plano de la época
     if (!params.has('planos')) {
@@ -589,8 +590,13 @@ function pedirPlantasDeHitos() {
     return plantasDeHitos
   }))
 }
+// los tres modos no viajan en el JS de entrada (#422): se piden al abrir «Recorrer», mientras se elige uno
+const pedirModos = () => {
+  for (const modo of Object.values(MODOS)) modo.pedir().catch((e) => console.warn(`modo de recorrido: ${e.message}`))
+}
 const menuRecorrer = crearMenuRecorrer({
-  grupo: document.getElementById('recorrer-grupo'), boton: document.getElementById('recorrer'), alAbrir: pedirPlantasDeHitos,
+  grupo: document.getElementById('recorrer-grupo'), boton: document.getElementById('recorrer'),
+  alAbrir: () => { pedirPlantasDeHitos(); pedirModos() },
 })
 /** Lo común a los modos al entrar o salir: clases del body, botones y el cartel (su ayuda se calla a los 12 s). */
 function cambioDeModo(nombre, dentro) {
@@ -614,32 +620,51 @@ function cambioDeModo(nombre, dentro) {
   avisoModo.querySelector('.dedos').textContent = t.dedos
   callarAyuda = setTimeout(() => avisoModo.classList.add('callado'), 12000)
 }
-const aPie = crearModoAPie({
-  camera, lienzo: renderer.domElement, cam, coords, suelo: sueloEn, pedirCuadro,
+// sus teclas, en captura y antes que las de la ficha, como cuando se creaban aquí (src/modo-diferido.js)
+const ventanaDeModos = crearVentanaDeModos()
+const aPie = crearModoDiferido(() => import('./a-pie-modo.js').then((m) => m.crearModoAPie({
+  camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, coords, suelo: sueloEn, pedirCuadro,
   casas: () => datosCiudad, hitos: () => plantasDeHitos, epoca: () => ciudad.U.uEpocaA.value, alCambiar: (dentro) => cambioDeModo('caminar', dentro),
-})
-const enAvion = crearModoVolar({
-  camera, lienzo: renderer.domElement, cam, escena: scene, suelo: sueloEn, hoja, pedirCuadro,
+})))
+const enAvion = crearModoDiferido(() => import('./volar-modo.js').then((m) => m.crearModoVolar({
+  camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, escena: scene, suelo: sueloEn, hoja, pedirCuadro,
   cambiarEpoca: (d) => lineaDeTiempo?.elegir(lineaDeTiempo.actual + d), alCambiar: (dentro) => cambioDeModo('volar', dentro),
-})
-const enCoche = crearModoManejar({
-  camera, lienzo: renderer.domElement, cam, escena: scene, coords, suelo: sueloEn, pedirCuadro,
+})))
+const enCoche = crearModoDiferido(() => import('./manejar-modo.js').then((m) => m.crearModoManejar({
+  camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, escena: scene, coords, suelo: sueloEn, pedirCuadro,
   casas: () => datosCiudad, epoca: () => ciudad.U.uEpocaA.value,
   cambiarEpoca: (d) => lineaDeTiempo?.elegir(lineaDeTiempo.actual + d),
   alCambiar: (dentro, v) => {
     if (!document.body.classList.contains('modo-manejar') || !dentro) cambioDeModo('manejar', dentro)
     if (dentro) avisoModo.querySelector('.titulo').textContent = v.nombre
   },
-})
+})))
 /** Cada modo entra con su botón (y otro toque lo saca); al entrar a uno, los demás se cierran. */
 const MODOS = Object.freeze({ caminar: aPie, volar: enAvion, manejar: enCoche })
+// mientras un modo baja: si se toca otro, entra el último que se tocó; si se toca el mismo, no entra (como el
+// toque que lo saca cuando ya entró)
+const turnoDeModo = crearTurnos()
 for (const [nombre, modo] of Object.entries(MODOS)) {
-  document.getElementById(nombre).addEventListener('click', (e) => {
+  document.getElementById(nombre).addEventListener('click', async (e) => {
+    const boton = e.currentTarget
     if (modo.activo) { modo.salir(); return }
+    const turno = turnoDeModo(nombre)
+    if (!turno) return
     for (const otro of Object.values(MODOS)) otro.salir()
     if (nombre === 'caminar') pedirPlantasDeHitos() // antes de entrar: el pedido viaja mientras se arma la rejilla
     levantar(true)
-    if (!modo.entrar()) e.currentTarget.title = 'Las casas todavía no llegaron: prueba en un momento'
+    let real
+    try {
+      real = await modo.pedir()
+    } catch (error) {
+      if (turno.vigente()) boton.title = 'No se pudo cargar este modo: prueba de nuevo en un momento'
+      console.warn(`modo de recorrido: ${error.message}`)
+      return
+    } finally {
+      turno.cerrar()
+    }
+    if (!turno.vigente()) return
+    if (!real.entrar()) boton.title = 'Las casas todavía no llegaron: prueba en un momento'
   })
 }
 let alturaMostrada = null
@@ -748,16 +773,17 @@ let msDibujado = 0
 renderer.setAnimationLoop((t) => {
   reloj.update(t)
   const dt = pasoDeCuadro(reloj.getDelta(), porSoftware)
+  // (activo solo puede estar un modo que ya llegó: `.modo` es el de verdad)
   if (aPie.activo) {
-    if (aPie.update(dt)) pedirCuadro(2)
+    if (aPie.modo.update(dt)) pedirCuadro(2)
   } else if (enAvion.activo) {
-    if (enAvion.update(dt)) pedirCuadro(2)
+    if (enAvion.modo.update(dt)) pedirCuadro(2)
     // la altura en el cartel, de a 10 m (no cada cuadro: es una región que se anuncia)
-    const altura = Math.round(enAvion.altura / 10) * 10
+    const altura = Math.round(enAvion.modo.altura / 10) * 10
     if (altura !== alturaMostrada) avisoModo.querySelector('.titulo').textContent = `En avión · ${(alturaMostrada = altura)} m sobre el suelo`
   } else if (enCoche.activo) {
-    if (enCoche.update(dt)) pedirCuadro(2)
-    const rotulo = `${enCoche.vehiculo.nombre} · ${enCoche.kmh} km/h`
+    if (enCoche.modo.update(dt)) pedirCuadro(2)
+    const rotulo = `${enCoche.modo.vehiculo.nombre} · ${enCoche.modo.kmh} km/h`
     if (rotulo !== alturaMostrada) avisoModo.querySelector('.titulo').textContent = (alturaMostrada = rotulo)
   } else {
     if (girarVitrina) { cam.goal.yaw += VITRINA.giro * dt; pedirCuadro(2) }
@@ -818,7 +844,7 @@ renderer.setAnimationLoop((t) => {
   buscador.dibujar() // el alfiler del buscador sigue a su punto del terreno
   // a pie, lo que se mira es donde está el caminante
   const enRecorrido = aPie.activo || enCoche.activo || enAvion.activo
-  const foco = aPie.activo ? { ...aPie.estado, dist: 0 } : enCoche.activo ? { ...enCoche.estado, dist: 0 } : enAvion.activo ? { ...enAvion.estado, dist: enAvion.altura } : cam.now
+  const foco = aPie.activo ? { ...aPie.modo.estado, dist: 0 } : enCoche.activo ? { ...enCoche.modo.estado, dist: 0 } : enAvion.activo ? { ...enAvion.modo.estado, dist: enAvion.modo.altura } : cam.now
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
     teselas.update(px, py, foco.dist < DIST_TESELAS_M)
@@ -861,7 +887,7 @@ if (debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arr
 // la página que embebe la vitrina espera este aviso para mandar sus órdenes, que nombran marcas: va cuando llegaron
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
-  renderer, scene, camera, cam, cielo, aPie, enAvion, enCoche, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
+  renderer, scene, camera, cam, cielo, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
@@ -877,6 +903,10 @@ window.lab = {
   planoBase, liviano, minimo,
   get resolucion() { return resolucion },
   get visorPlano() { return visorPlano },
+  // los modos de verdad una vez que llegaron (src/modo-diferido.js); antes, el envoltorio: { activo: false, … }
+  get aPie() { return aPie.modo ?? aPie },
+  get enAvion() { return enAvion.modo ?? enAvion },
+  get enCoche() { return enCoche.modo ?? enCoche },
 }
 window.lab.buscador = buscador
 // «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,

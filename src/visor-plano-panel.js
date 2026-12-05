@@ -4,6 +4,7 @@
  * tiempo. La lógica pura está en src/visor-plano.js.
  */
 import { encajar, acercarEn, mover, acotar, imagenesDelPlano, creditoDe, ZOOM_MAX } from './visor-plano.js'
+import { crearBotonDelPlano, rotularBoton } from './visor-plano-boton.js'
 
 const PASO_TECLA_PX = 70
 const ZOOM_TECLA = 1.4
@@ -18,12 +19,15 @@ const crear = (etiqueta, props = {}, ...hijos) => {
 /**
  * `contenedor`: donde va el botón (el panel de la línea de tiempo). `indice()`: promesa de los planos
  * calzados (plano/epocas.json → planos); se pide la primera vez que se abre. `base`: las URLs de la hoja
- * base y `añoBase`, su año. Devuelve { elegir(epoca), abrir(), cerrar(), abierto, boton }.
+ * base y `añoBase`, su año. Con `boton` usa ese (el de src/visor-plano-boton.js, que ya está puesto y atiende
+ * su click) en vez de crear uno en `contenedor`. Devuelve { elegir(epoca), abrir(), cerrar(), abierto, boton }.
  */
-export function crearVisorDePlano({ contenedor, indice, base, añoBase, liviano = false }) {
-  const boton = crear('button', { type: 'button', id: 'ver-plano', className: 'ver-plano', hidden: true })
-  boton.addEventListener('click', () => abrir())
-  contenedor.append(boton)
+export function crearVisorDePlano({ contenedor, boton: deAfuera = null, indice, base, añoBase, liviano = false }) {
+  const boton = deAfuera ?? crearBotonDelPlano()
+  if (!deAfuera) {
+    boton.addEventListener('click', () => abrir())
+    contenedor.append(boton)
+  }
 
   let epoca = null
   let dialogo = null // se arma la primera vez que se abre
@@ -205,12 +209,7 @@ export function crearVisorDePlano({ contenedor, indice, base, añoBase, liviano 
     /** La época elegida en la línea de tiempo (una entrada de datos/crece.json): el botón la nombra. */
     elegir(nueva) {
       epoca = nueva
-      boton.hidden = !nueva
-      if (!nueva) return
-      boton.textContent = `Ver el plano de ${nueva.año}`
-      boton.title = `Ver el plano de ${nueva.año}, aparte (P)`
-      boton.setAttribute('aria-haspopup', 'dialog')
-      boton.setAttribute('aria-expanded', String(Boolean(dialogo?.open)))
+      rotularBoton(boton, nueva, dialogo?.open)
     },
     abrir, cerrar, boton,
     get abierto() { return Boolean(dialogo?.open) },

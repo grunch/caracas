@@ -375,4 +375,23 @@ describe('el panel del visor del plano de la época', () => {
     await cuadros()
     expect(imagenes).toEqual(['c.webp', 'm.webp'])
   })
+
+  test('con un botón de afuera (src/visor-plano-boton.js) lo usa sin volver a ponerlo ni engancharle el click', () => {
+    // Arrange
+    const boton = elementoFalso('button')
+
+    // Act
+    const visor = crearVisor({ boton })
+    visor.elegir(EPOCA)
+    boton.emitir('click')
+
+    // Assert: el click lo atiende quien creó el botón; el panel solo lo rotula y abre cuando se lo piden
+    expect(visor.boton).toBe(boton)
+    expect(contenedor.hijos).toEqual([])
+    expect(boton.textContent).toBe('Ver el plano de 1772')
+    expect(cuerpo.hijos).toEqual([])
+    visor.abrir()
+    expect(visor.abierto).toBe(true)
+    expect(boton.atributos['aria-expanded']).toBe('true')
+  })
 })
