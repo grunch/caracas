@@ -1,0 +1,22 @@
+{
+  "base": "8ee371e2",
+  "detalle": "ciudad",
+  "triangulos": {
+    "capitolio": {
+      "antes": 73096,
+      "despues": 76856
+    },
+    "hitos_anteriores_1946": {
+      "antes": 717208,
+      "despues": 720968,
+      "tope": 722000
+    },
+    "todos_hitos": {
+      "antes": 1197661,
+      "despues": 1201421,
+      "tope": 1202000
+    }
+  },
+  "convento": "Geometría preservada; pruebas de cronología, límites y adaptación aprobadas",
+  "limites": "El medidor tools/geo/reglas_mapa.py citado en specs no existe en esta base; no se afirma medición completa R1–R12."
+}
