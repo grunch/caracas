@@ -164,10 +164,13 @@ describe('construirHitos', () => {
     // Las vías de ferrocarril de 1889 fuera de los patios (#273, el plano de Mestre: 1,8 km de lecho) suman 1.424: contra main
     // en 085caf43 (con el Congreso de #545), que mide 720.968 y 1.201.421, se miden 722.392 y 1.202.845; los topes suben a
     // 725.000 y 1.205.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(725_000)
+    // Las vías de ferrocarril de 1911 fuera de los patios (#273, el plano de Razetti: 3,6 km de lecho) suman 3.123: contra main
+    // en caa95703, que mide 722.392 y 1.202.845, se miden 725.515 y 1.205.968; los topes suben a 728.000 y 1.208.000 (lo medido
+    // más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(728_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_205_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_208_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
