@@ -172,7 +172,7 @@ suelo.setAttribute('aAncla', new BufferAttribute(new Float32Array(suelo.attribut
 if (soltarGeometriaFija) soltarArreglosAlSubir(suelo)
 scene.add(new Mesh(suelo, ciudad.material))
 
-cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
+const relievePedido = cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
 
 async function cargarRelieve() {
   const r = await pedirDato('datos/relieve.bin')
@@ -706,6 +706,27 @@ const marcasPedidas = import('./marcas-datos.js').then(({ MARCAS }) => {
 const fichas = engancharFichas({ capa: marcas, U: ciudad.U })
 if (params.has('sinmarcas')) alternarMarcas(false)
 
+// --- los trenes (#554): la capa llega con un import(), después del relieve (para la montaña), y nunca en calidad
+// mínima. Con «reducir movimiento» no se pide; si el visitante lo quita con la página abierta, se pide entonces, y
+// la capa se esconde sola si lo vuelve a prender. Solo pide cuadros con un tren a la vista (src/trenes/capa.js) ---
+let trenes = null
+let trenesPedidos = null
+function pedirTrenes() {
+  if (minimo || sinAnimar.matches) return
+  trenesPedidos ??= relievePedido.then(() => import('./trenes/capa.js')).then(({ crearCapaTrenes, sueloDeLaHoja }) => {
+    trenes = crearCapaTrenes({
+      coords, U: ciudad.U, pedirCuadro, minimo, suelo: sueloDeLaHoja({ sueloEn, hoja, U: ciudad.U }),
+      alturaEn: relieve ? (px, py) => { const p = coords.aMundo(px, py); return relieve.alturaEn(p.x, p.z) } : null,
+      quieto: ['capture', 'vitrina', 'quieto'].some((p) => params.has(p)),
+      reducirMovimiento: () => sinAnimar.matches, pestañaVisible: () => document.visibilityState === 'visible',
+    })
+    scene.add(trenes.grupo)
+    pedirCuadro(2)
+  }).catch((e) => { trenesPedidos = null; console.warn(`trenes: ${e.message}`) })
+}
+pedirTrenes()
+sinAnimar.addEventListener('change', () => { pedirTrenes(); pedirCuadro(2) })
+
 // --- la vitrina (T71): embebido en edificios.html, el visor obedece las órdenes del mismo origen (src/vitrina.js) ---
 const VITRINA = Object.freeze({ dist: 320, pitch: 0.75, giro: 0.12 }) // m, rad, rad/s alrededor del edificio
 let girarVitrina = false
@@ -817,6 +838,7 @@ renderer.setAnimationLoop((t) => {
     ciudad.U.uHoy.value = acercar(ciudad.U.uHoy.value, hoyObjetivo, dt / DURACION_HOY_S)
     pedirCuadro(2)
   }
+  trenes?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value }) // pide sus cuadros solo con un tren a la vista
   tic++
   if (medicion) pedirCuadro(1)
   if (pendientes <= 0) {
@@ -899,6 +921,8 @@ window.lab = {
   get arboles() { return arboles },
   get hitos() { return hitos },
   get hitosSilencio() { return hitosSilencio },
+  get trenes() { return trenes?.estado() ?? null },
+  fijarTren: (ruta, t) => trenes?.fijar(ruta, t),
   get calles() { return rotulos },
   get lineaDeTiempo() { return lineaDeTiempo },
   get planos() { return planos },
