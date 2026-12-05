@@ -17,6 +17,8 @@ export const INSPIRACION = 'https://baires.mormon.garden'
 export const CONTRIBUIR = `${REPOSITORIO}/blob/main/CONTRIBUTING.md`
 export const LICENCIA = `${REPOSITORIO}/blob/main/LICENSE`
 export const ISSUES = `${REPOSITORIO}/issues`
+/** Las fuentes de los ferrocarriles y de sus trenes (#554), reunidas con su certeza. */
+export const RIELES = `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md`
 /** Quién hizo el sitio: la firma de la esquina (index.html), la bienvenida y los créditos. */
 export const AUTOR = Object.freeze({ usuario: '@negrunch', url: 'https://x.com/negrunch' })
 
@@ -94,6 +96,11 @@ export function queEstasViendo(años = []) {
     { rotulo: 'El error', texto: 'El calce no es parejo. Los planos de 1889 y 1911 coinciden con el de 1936 con pocos metros de diferencia cerca de la Plaza Bolívar y con más hacia las orillas; el de 1843 se calza con las esquinas que el propio plano numera y nombra, y se aparta entre 10 y 15 m en casi todas partes, hasta unos 30 m en algún punto de control. El de 1772 se calza solo con cruces y edificios identificados uno a uno y se aparta unos 20 m, con más de 50 m en algunos cruces de las orillas. A eso se suma el error del dibujo original. En el borde de la ciudad de cada año, que una casa aparezca en un plano o en el siguiente es una aproximación.' },
     { rotulo: 'Lo de hoy', texto: '«Ver lo de hoy» estampa en rojo las calles, las vías y las quebradas actuales, de OpenStreetMap. En los puntos de control coinciden con el plano de 1936 con menos de 10 m de diferencia.' },
     { rotulo: 'Los nombres y las fotos', texto: 'Cada nombre sale de un plano, y su ficha dice de cuál. Las fotos de las fichas son de dominio público o de licencia libre, con autor, fecha y fuente; donde no hay una imagen confiable, la ficha lo dice.' },
+    {
+      rotulo: 'Los trenes',
+      texto: 'Desde 1889 corren por las vías que dibujan los planos los trenes de La Guaira–Caracas, del Central y del Gran Ferrocarril, cada uno solo en los años en que las fuentes escritas lo hacen correr; el Central de 1946 es una reconstrucción probable. Los trenes son ilustrativos: una locomotora y unos coches estándar de su época, no una máquina concreta. El movimiento, las paradas y las velocidades también, porque no hay horarios con fuente. Si tu equipo pide reducir el movimiento, o el sitio va en su calidad mínima, no se muestran. Toca un tren para ver su ficha, con las fechas de su línea y sus fuentes, que están reunidas en ',
+      enlace: { texto: 'la ficha de evidencias de los rieles', url: RIELES },
+    },
   ]
 }
 
@@ -207,7 +214,7 @@ export function seccionesDeAcerca({ epocas = null, desde = 0, creditos = null, a
     ]
     : [{ tipo: 'p', clase: 'aviso', partes: ['Esta copia del sitio no trae la línea de tiempo: se ve solo la ciudad del plano base.'] }]
   return [
-    { id: 'viendo', titulo: 'Qué estás viendo', bloques: queEstasViendo(anteriores).map(({ rotulo, texto }) => ({ tipo: 'p', partes: [{ rotulo }, texto] })) },
+    { id: 'viendo', titulo: 'Qué estás viendo', bloques: queEstasViendo(anteriores).map(({ rotulo, texto, enlace }) => ({ tipo: 'p', partes: [{ rotulo }, texto, ...(enlace ? [enlace, '.'] : [])] })) },
     {
       id: 'moverte', titulo: 'Cómo moverte', bloques: [
         { tipo: 'controles', grupos: controlesVisibles(acciones) },
