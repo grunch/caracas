@@ -14,6 +14,7 @@ import { pedirCiudad } from './ciudad-pedido.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
+import { conReintento } from './reintento.js'
 import { suprimirTechos, zonasDeSupresion } from './hitos/suprimir.js'
 import { crearMallaHitos } from './hitos/malla.js'
 import { pedirHitos } from './pedir-hitos.js'
@@ -65,8 +66,10 @@ const EXAGERACION = 1.3 // el valle se lee mejor con el relieve un poco exagerad
 const crecePedido = pedirDato('datos/crece.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(j=>({...j,epocas:conElSilencio(j.epocas)}))
 crecePedido.catch(() => {}) // sin crece.json (la demo de CI) no hay línea de tiempo: se avisa más abajo
 // las huellas de los hitos (qué techos y árboles quita cada uno) recién hacen falta cuando llegan las casas y los
-// árboles: van en otro bloque (src/hitos/huellas.js), que se pide ya y baja mientras tanto, fuera del JS de entrada
-const hitosConHuellas = import('./hitos/huellas.js').then((m) => m.HITOS_CON_HUELLAS)
+// árboles: van en otro bloque (src/hitos/huellas.js), que se pide ya y baja mientras tanto, fuera del JS de entrada.
+// Si el pedido falla no queda guardado: el siguiente que las necesite (otra vez 1946) las vuelve a pedir
+const hitosConHuellas = conReintento(() => import('./hitos/huellas.js').then((m) => m.HITOS_CON_HUELLAS))
+hitosConHuellas().catch(() => {}) // se pide ya; el error lo informa quien las usa (las casas, los árboles)
 // lo que cada acción de src/controles.js hace acá; las funciones se declaran más abajo
 const HACER = {
   color: () => alternarColor(),
@@ -266,7 +269,7 @@ const detalleColonial = params.get('detallecasas') === '1' && !minimo
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
 
-const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }, pedirDato), hitosConHuellas]).then(([datos, conHuellas]) => {
+const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
   // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js)
   datosCiudad = { ...datos, vida: suprimirTechos(datos, zonasDeSupresion(conHuellas)) }
   return pedirCiudad({
@@ -290,7 +293,7 @@ const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Floa
 casasPedidas.then(() => {
   // los árboles, después de la ciudad entera (quien espera a los árboles sabe que ya llegó todo lo demás)
   // los árboles, después de la ciudad: una malla instanciada que comparte sus uniforms (src/arboles.js)
-  return hitosConHuellas.then((reservas) => cargarArboles('datos/arboles.bin', { coords, U: ciudad.U, reservas })).then((m) => {
+  return hitosConHuellas().then((reservas) => cargarArboles('datos/arboles.bin', { coords, U: ciudad.U, reservas })).then((m) => {
     arboles = m
     if (mascara1946) { retirarMonte1946(m, mascara1946, coords, meta.plano); mascara1946 = null }
     scene.add(m)
@@ -303,7 +306,7 @@ casasPedidas.then(() => {
 let hitos = null
 let hitosSilencio = null, silencioPedido = null, arboles1946 = null, entorno1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
 function prepararEntorno1946(){
- return entorno1946 ??= Promise.all([cargarCampo('plano/1946/crece.png'),hitosConHuellas.then(reservas=>cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas}))]).then(([t,m])=>{crece1946=t;
+ return entorno1946 ??= Promise.all([cargarCampo('plano/1946/crece.png'),hitosConHuellas().then(reservas=>cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas}))]).then(([t,m])=>{crece1946=t;
  const lienzo=document.createElement('canvas');lienzo.width=t.image.width;lienzo.height=t.image.height;
  const ctx=lienzo.getContext('2d',{willReadFrequently:true});ctx.drawImage(t.image,0,0);
  const imagen=ctx.getImageData(0,0,lienzo.width,lienzo.height);lienzo.width=lienzo.height=0;
