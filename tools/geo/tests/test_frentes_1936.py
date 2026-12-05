@@ -263,3 +263,13 @@ def test_la_fila_vieja_retirada_del_frente_tambien_sale_pero_no_la_de_mas_adentr
     frente = box(3, 3, 97, 14)
     assert 8 < FILA_M < 15
     assert casas_tras_frentes(datos, [frente], 5, 1) == [0]
+
+
+def test_la_casa_de_enfrente_no_es_la_fila_vieja():
+    # la casa mira a una calle de 8 m (eje en y = 18) y el frente está en la otra acera: no se retira
+    enfrente = box(10, 22, 25, 34)
+    datos = {'vertices': [v for xy in list(enfrente.exterior.coords)[:-1] for v in xy],
+             'techos': [[0, 4, 1, 0, 0]], 'vida': [[1, 5]], 'paletas': [3],
+             'marcos': [[0, 10, 22, 1, 0, 15, 12, 1, 4]]}
+    frente = box(3, 3, 97, 14)
+    assert casas_tras_frentes(datos, [frente], 5, 1, ejes=[LineString([(-10, 18), (110, 18)])]) == []
