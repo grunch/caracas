@@ -25,4 +25,24 @@ describe('el JS de entrada sin src/hitos/datos/', () => {
     expect(vistos.size).toBeGreaterThan(50)
     expect(datos.filter((r) => !PERMITIDOS.includes(r)).sort()).toEqual([])
   })
+
+  test('las huellas de los hitos (src/hitos/huellas.js) no van en la entrada: main.js las pide con import()', () => {
+    // Arrange
+    const leer = (ruta) => readFileSync(ruta, 'utf8')
+    const huellas = raiz('src/hitos/huellas.js')
+
+    // Act
+    const vistos = alcanzables(raiz('src/main.js'), leer, { hojas: [raiz('src/hitos/livianos.js')] })
+
+    // Assert
+    expect(vistos.has(huellas)).toBe(false)
+    expect(leer(raiz('src/main.js'))).toMatch(/import\(\s*'\.\/hitos\/huellas\.js'\s*\)/)
+  })
+})
+
+describe('el pedido de las huellas en src/main.js (#543)', () => {
+  test('se puede reintentar: un import() fallido no queda guardado', () => {
+    const main = readFileSync(raiz('src/main.js'), 'utf8')
+    expect(main).toMatch(/conReintento\(\s*\(\)\s*=>\s*import\(\s*'\.\/hitos\/huellas\.js'\s*\)/)
+  })
 })
