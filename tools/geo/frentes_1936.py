@@ -175,7 +175,8 @@ def es_franja(q, lotes, metro):
 def lotes_de(q, ejes, metro):
     """Los lotes de la franja q, de unos LOTE_M de frente, a lo largo del eje que tiene delante (también en una calle
     que dobla): cada uno es el rectángulo de lo que q tiene entre dos perpendiculares al eje, con la fachada (el lado
-    del eje) como primer lado. Los que q no llena en un 60 %, o de menos de la mitad de un lote, no cuentan."""
+    del eje) como primer lado. Los que q no llena en un 60 %, de menos de la mitad de un lote o de menos de
+    FONDO_MINIMO_M de fondo (ahí no cabe una casa), no cuentan."""
     import shapely
     hasta = (HASTA_EL_EJE_M + TOLERANCIA_M + 1) / metro
     cerca = [e for e, d in zip(ejes, shapely.distance(np.array(ejes, dtype=object), q)) if d <= hasta]
@@ -211,7 +212,7 @@ def lotes_de(q, ejes, metro):
                 a, b = (xy @ u).min(), (xy @ u).max()
                 d0, d1 = (xy @ nv).min(), (xy @ nv).max()
                 lote = [p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]
-                if (b - a) * metro < LOTE_M / 2 or tramo.area < .6 * Polygon(lote).area:
+                if (b - a) * metro < LOTE_M / 2 or (d1 - d0) * metro < FONDO_MINIMO_M or tramo.area < .6 * Polygon(lote).area:
                     continue
                 salida.append([[float(c) for c in v] for v in lote])
                 usado = usado.union(Polygon(lote))
