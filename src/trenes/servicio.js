@@ -114,6 +114,24 @@ export const LINEAS_SERVICIO = congelar([
           { dice: 'Llega a Las Adjuntas en febrero de 1890', fuente: 'cil' },
         ],
       },
+      {
+        asunto: 'Largo del túnel de El Calvario',
+        afirmaciones: [
+          { dice: 'Mide 240 m y enlaza con la terminal de Caracas junto al ferrocarril de La Guaira (informe de 1891, no cotejado)', fuente: 'gfv1891' },
+          { dice: 'Mide 285 m y está en el kilómetro 1 (1909)', fuente: 'eng1909' },
+          { dice: 'Mide 285 m; es el primero que pasa el tren al salir de Caracas (1913)', fuente: 'bpau1913' },
+          { dice: 'Mide unos 100 m y se hizo antes de 1896 para comunicar el Ferrocarril Central con Caño Amarillo (2004)', fuente: 'perri04' },
+        ],
+      },
+      {
+        asunto: 'Si el túnel del Gran Ferrocarril se construyó',
+        afirmaciones: [
+          { dice: 'Un túnel de 250 m bajo El Calvario para unir el Gran Ferrocarril con Caño Amarillo se planificó y nunca se construyó', fuente: 'perri04' },
+          { dice: 'En 1891 el túnel de El Calvario enlaza la línea con la terminal de Caracas (no cotejado)', fuente: 'gfv1891' },
+          { dice: 'En 1909 el túnel de El Calvario está en el kilómetro 1 del Gran Ferrocarril', fuente: 'eng1909' },
+          { dice: 'El plano de 1911 corta el signo de la vía del Gran Ferrocarril entre una barra al sur de la Estación Caracas y otra al sur de El Calvario', fuente: 'plano1911' },
+        ],
+      },
     ],
   },
 ])
