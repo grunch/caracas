@@ -60,6 +60,7 @@ import { religiosos } from './religiosos.js'
 import { ferrocarriles } from './ferrocarriles.js'
 import { tranvias } from './tranvias.js'
 import { lineas as lineasFerrocarril } from './ferrocarriles-lineas.js'
+import { tranvias1889 } from './tranvias-1889.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -111,6 +112,7 @@ export const HITOS = Object.freeze([
   ...parquesTrazados, // #265, #266: los caminos de Los Caobos (1936) y las plazas de La India en El Paraíso (pedestal desde 1911)
   ...ferrocarriles, // #273: las vías de los patios de Caño Amarillo (1889), el Central (1889) y Palo Grande (1911), solo suelo
   ...tranvias, // #274: las líneas de tranvía eléctrico del plano de 1911, como suelo, solo en 1911
+  tranvias1889, // #274: las líneas de tranvía de caballos del plano de 1889 (trazo y punto negro), como suelo, solo en 1889
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
