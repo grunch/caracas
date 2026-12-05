@@ -79,7 +79,7 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
     reservas = [(h['id'], Polygon(p).buffer(0)) for h in hitos
                 if h.get('nace', 0) <= epoca and (not h.get('muere') or h['muere'] > epoca)
                 for p in (h.get('suprime') or h.get('planta', []))]
-    salida = []
+    salida, emitidos = [], []
     for r in refs:
         p = Polygon(r['poligono'], r.get('huecos', [])).buffer(0)
         cerca_ejes = [ejes[int(j)] for j in indice_ejes.query(p.buffer(alcance))]
@@ -88,7 +88,11 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
         calle = unary_union(cerca_ejes)
         nucleo = unary_union([e.buffer(NUCLEO_M / metro, cap_style='flat') for e in cerca_ejes])
         cerca = [tomados[int(j)] for j in indice_tomados.query(p.buffer(tol))] if indice_tomados is not None else []
-        tomado = unary_union(cerca) if cerca else Polygon()
+        heredado = unary_union(cerca) if cerca else Polygon()
+        # los frentes ya emitidos también ocupan (una envolvente suelta puede pisar la de una cara, Codex en #559),
+        # pero el frente tiene que tocar lo que ya era manzana, no otro frente
+        vecinos = [g for g in emitidos if g.intersects(p.buffer(tol))]
+        tomado = unary_union([heredado, *vecinos]) if vecinos else heredado
         resto = p.difference(tomado).difference(nucleo)
         if resto.is_empty:
             continue
@@ -99,7 +103,7 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
         for q in partes(resto):
             if q.area * m2 < AREA_MINIMA_M2 or fondo_medio(q) * metro < FONDO_MINIMO_M:
                 continue
-            if q.distance(calle) > alcance or tomado.is_empty or q.distance(tomado) > tol:
+            if q.distance(calle) > alcance or heredado.is_empty or q.distance(heredado) > tol:
                 continue
             rect = q.minimum_rotated_rectangle
             puntos = anillo(q) if len(q.exterior.coords) == 5 and q.equals(q.convex_hull) else anillo(rect)
@@ -109,5 +113,6 @@ def frentes(refs, ocupados, nuevas, ejes, edificado, hitos, epoca, metro):
                            'huecos': [[list(v) for v in h.coords[:-1]] for h in q.interiors], 'areaM2': q.area * m2,
                            'procedencia': f'frente del plano de 1936 delante de la manzana heredada (época {epoca})',
                            'reservas': [{'id': nombre, 'poligono': anillo(h)} for nombre, h in reservas if h.intersects(q)]})
+            emitidos.append(q)
             n += 1
     return salida
