@@ -78,3 +78,18 @@ describe('integrarManzanasEpoca: la fila vieja recortada (#574)',()=>{
   expect(alas[0][0]).toBe(ALA.FRENTE)
  })
 })
+
+describe('integrarManzanasEpoca: la fila vieja solo cede ante casas nuevas en pie (#574, Codex)',()=>{
+ const datos={vertices:[0,0,10,0,10,10,0,10],techos:[[0,4]],vida:[[1,5]],historia:[[1,1,1,1,1,1]],paletas:[3],vuelos:[255],marcos:[[0,0,0,1,0,10,10,1,4,0,0]],alas:[]}
+ const casaNueva=huella=>({huella,pisos:1,semilla:1,paleta:2,marco:[0,0,1,0,10,2,0,2],alas:[[ALA.FRENTE,0,0,10,2]]})
+ const manzana=casas=>({id:'F',casas,arboles:[]})
+ it('si la reserva de un hito se llevó la casa nueva del lote, la vieja no se toca',()=>{
+  const {informe}=integrarManzanasEpoca(datos,[manzana([casaNueva([[20,-2],[30,-2],[30,2],[20,2]])])],5,{trasFrentes:new Map([[0,null]]),metro:1})
+  expect(informe.casasRetiradasTrasFrente).toBe(0)
+  expect(informe.casasHeredadas).toBe(1)
+ })
+ it('si la casa nueva sigue en pie sobre la vieja, la vieja cede',()=>{
+  const {informe}=integrarManzanasEpoca(datos,[manzana([casaNueva([[0,-2],[10,-2],[10,2],[0,2]])])],5,{trasFrentes:new Map([[0,null]]),metro:1})
+  expect(informe.casasRetiradasTrasFrente).toBe(1)
+ })
+})
