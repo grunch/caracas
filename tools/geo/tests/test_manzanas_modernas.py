@@ -250,3 +250,13 @@ def test_quitar_huellas_no_corre_los_ids_de_las_demas_envolventes():
     refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(0,0,40,40)))
     assert [r['id'] for r in refs]==['M6-0002']
     assert Polygon(refs[0]['poligono']).bounds==(10,120,90,190)
+
+
+def test_una_casa_nueva_sobre_el_verde_fuera_de_la_red_de_1936_sigue_contando():
+    # fuera de la red de 1936 el verde de ese plano son sobre todo cultivos, y para 1946 la ciudad creció sobre
+    # ellos: ahí el verde no dice plaza
+    caras=[box(0,0,100,100)]
+    casa=(box(200,200,230,230),6)
+    refs=referencias(datos_con_vida([casa]),6,caras,1,verde=lambda p:1.)
+    assert len(refs)==1
+    assert Polygon(refs[0]['poligono']).bounds==(200,200,230,230)
