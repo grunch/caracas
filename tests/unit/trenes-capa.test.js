@@ -213,6 +213,56 @@ describe('un tren puesto a mano (las capturas)', () => {
   })
 })
 
+describe('quieto, con cambios a mano', () => {
+  test('fijar(ruta, null) devuelve el tren a su estadoQuieto', () => {
+    // Arrange
+    const ruta = rutasConTren(E1911).find((r) => r.linea === 'gran-ferrocarril')
+    const plan = planDeViaje(ruta)
+    const esperado = coords.aMundo(estadoQuieto(plan).vehiculos[0].x, estadoQuieto(plan).vehiculos[0].y)
+    const { c } = capa({ quieto: true })
+    const lejos = camara({ alCielo: true })
+    c.actualizar({ camara: lejos, epoca: E1911 })
+
+    // Act
+    c.fijar(ruta.id, { fase: 'parada' })
+    c.actualizar({ camara: lejos, epoca: E1911 })
+    const fijado = c.estado().trenes.find((t) => t.ruta === ruta.id).fase
+    c.fijar(ruta.id, null)
+    c.actualizar({ camara: lejos, epoca: E1911 })
+
+    // Assert
+    const gf = c.estado().trenes.find((t) => t.ruta === ruta.id)
+    expect(fijado).toBe('parada')
+    expect(gf.fase).toBe(estadoQuieto(plan).fase)
+    expect(gf.vehiculos[0].x).toBeCloseTo(esperado.x, 6)
+    expect(gf.vehiculos[0].z).toBeCloseTo(esperado.z, 6)
+  })
+
+  test('al quitar «reducir movimiento» con un tren quieto a la vista, pide un cuadro para que vuelva a verse', () => {
+    // Arrange: el Central quieto a la vista
+    const v = estadoQuieto(planDeViaje(rutasConTren(E1911).find((r) => r.linea === 'central'))).vehiculos[0]
+    const sobre = camara(coords.aMundo(v.x, v.y))
+    let reducir = false
+    const { c, pedidos } = capa({ quieto: true, reducirMovimiento: () => reducir })
+    c.actualizar({ camara: sobre, epoca: E1911 }) // llega: un cuadro
+    reducir = true
+    c.actualizar({ camara: sobre, epoca: E1911 }) // se apaga: un cuadro para borrarlo
+    c.actualizar({ camara: sobre, epoca: E1911 })
+    const antes = pedidos.length
+
+    // Act
+    reducir = false
+    c.actualizar({ camara: sobre, epoca: E1911 })
+    const alVolver = pedidos.length - antes
+    for (let k = 0; k < 10; k++) c.actualizar({ camara: sobre, epoca: E1911 })
+
+    // Assert: uno al volver, y después quieto
+    expect(antes).toBe(2)
+    expect(alVolver).toBe(1)
+    expect(pedidos.length).toBe(antes + 1)
+  })
+})
+
 describe('la pose de cada vehículo', () => {
   test('apoyado en el suelo, mirando hacia donde avanza, y escondido en el túnel', () => {
     // Arrange: el Gran Ferrocarril de 1911 en un tiempo con un vehículo dentro del túnel de El Calvario
