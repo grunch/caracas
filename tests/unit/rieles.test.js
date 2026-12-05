@@ -44,7 +44,9 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
     expect(e36.lectura).toMatch(/linderos de parroquia/)
     const e89 = etapa('tranvia-animal', 1889)
     expect(e89.lectura).toMatch(/«términos jurisdiccionales de las parroquias urbanas»/)
-    expect(e89.lectura).toMatch(/no se recorrió ni se digitalizó/)
+    // la línea negra de trazo y punto se digitalizó, y que sea el tranvía queda dicho como inferencia
+    expect(e89.lectura).toContain('src/hitos/datos/tranvias-vias-1889.js')
+    expect(e89.lectura).toMatch(/Que esa línea sea la red es una inferencia/)
     // la existencia en 1889 la dice el texto del propio plano, que es un documento de época
     const delPlano = de('tranvia-animal').cronologia.filter((c) => c.fuentes.includes('plano1889'))
     expect(delPlano.map((c) => c.cita)).toEqual([expect.stringContaining('cinco líneas de tranvías'), expect.stringContaining('«40 Tranvías Bolívar»')])

@@ -6,8 +6,9 @@
  *
  * Los ejes salen de src/hitos/datos/tranvias-vias.js (los escribe tools/geo/tranvias_1911.py). Vive solo en la época
  * de 1911: es la única de las épocas del sitio cuyo plano dibuja la red con un signo de su leyenda. La red existía antes
- * y después (tracción animal desde 1882, eléctrica de 1907 a 1947), pero el plano de 1889 no tiene el signo en la
- * leyenda, el de 1936 no dibuja tranvías y el de 1946 no deja leerlos (docs/rieles-evidencia.md).
+ * y después (tracción animal desde 1882, eléctrica de 1907 a 1947): la de caballos de 1889 sale de una línea que la
+ * leyenda de Mestre no nombra (src/hitos/datos/tranvias-1889.js); el plano de 1936 no dibuja tranvías y el de 1946 no
+ * deja leerlos (docs/rieles-evidencia.md).
  */
 import { EJES } from './tranvias-vias.js'
 import { ALTO_SUELO_M, LADO_MAXIMO_M, aMetrosDelMarco } from './trazado-suelo.js'

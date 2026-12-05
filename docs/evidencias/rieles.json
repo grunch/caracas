@@ -50,6 +50,14 @@
    "consultada": "2026-11-28",
    "url": "https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf"
   },
+  "cil21": {
+   "tipo": "historica",
+   "anios": [],
+   "clase": "secundaria con referencias",
+   "fecha_documento": {"desde":2021,"hasta":2021},
+   "consultada": "2026-12-04",
+   "url": "https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5"
+  },
   "fv": {
    "tipo": "historica",
    "anios": [],
@@ -550,7 +558,7 @@
    "contradicciones": [],
    "desconocido": [
     "La fecha cierta de la inauguración: Morrison la declara incierta",
-    "Las calles de cada línea: la fuente da solo los extremos, y el plano de 1889 no tiene signo de tranvía en su leyenda; la línea negra de trazo y punto que corre por varias de sus calles no se recorrió entera ni se digitalizó",
+    "Qué línea es de qué empresa y cuáles son las «cinco líneas» del texto del plano de 1889: la línea negra de trazo y punto se digitalizó entera (src/hitos/datos/tranvias-vias-1889.js), pero el plano no la nombra ni la parte por empresa",
     "La cochera del Tranvía Caracas: la lista de edificios del plano de 1889 la numera 39, y el número no se encontró en el plano en una búsqueda por recortes",
     "Establos y la planta de las cocheras"
    ],
@@ -603,6 +611,15 @@
      "fuentes": ["plano1889"],
      "certeza": "documentada"
     }
+,
+    {
+     "tipo": "levantamiento",
+     "fecha": null,
+     "dice": "El tranvía de La Pastora salía de Gradillas a Veroes y Jesuitas y subía en zigzag: dos cuadras al oeste hasta Altagracia, dos al norte hasta Caja de Agua, y por Truco y El Guanábano hasta Los Amadores. Cilento no lo fecha ni dice su tracción; verificó las rutas en el mapa de Morrison",
+     "cita": "«El tranvía de La Pastora hacía su recorrido desde la esquina de Las Gradillas hasta la de Veroes y Jesuitas», «cruzar por dos cuadras al oeste, hasta Altagracia», «luego, otras dos cuadras hacia el norte, hasta Caja de Agua», «llegando a la esquina de El Guanábano», «para volver al oeste a Los Amadores»",
+     "fuentes": ["cil21"],
+     "certeza": "documentada"
+    }
    ],
    "etapas": [
     {
@@ -618,7 +635,7 @@
      "error_m": 12.93,
      "medible": false,
      "recorte": {"caja":[6900,6500,12300,7400]},
-     "lectura": "Que la red existe lo dice el propio plano: su texto cuenta «cinco líneas de tranvías» y su lista de edificios numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (el 40, al este, en (12073, 7269)). Lo que no dice es por qué calles: la leyenda no tiene signo de tranvía. La línea roja de trazo y punto que sale de la «Estación» por el «Viaducto Unión» no es el tranvía: el texto del plano dice que así señala los «términos jurisdiccionales de las parroquias urbanas». Debajo de ella, y por otras calles (la Avenida, la de Monjas a Gradillas, la que pasa frente al 40), corre una línea negra de trazo y punto; que esa sea la red es una inferencia, y no se recorrió ni se digitalizó."
+     "lectura": "Que la red existe lo dice el propio plano: su texto cuenta «cinco líneas de tranvías» y su lista de edificios numera «39 Tranvías de Caracas» y «40 Tranvías Bolívar» (el 40, al este, en (12073, 7269)). La leyenda no tiene signo de tranvía. La línea roja de trazo y punto que sale de la «Estación» por el «Viaducto Unión» no es el tranvía: el texto del plano dice que así señala los «términos jurisdiccionales de las parroquias urbanas». Debajo de ella, y por otras calles, corre una línea negra de trazo y punto, en el medio de la calzada, que se recorrió entera y se digitalizó (tools/geo/tranvias_1889.py, src/hitos/datos/tranvias-vias-1889.js): une la «Estación» de La Guaira con la del Central pasando frente al 40, sale al oeste por Guarataro hasta el borde de la hoja (hacia Palo Grande), baja al sur hasta Regeneración, junto al Puente de Hierro, y sube a La Pastora por Jesuitas, Altagracia, Caja de Agua, El Guanábano y Amadores. Que esa línea sea la red es una inferencia: coincide con los extremos que Morrison da a las dos empresas y con el recorrido de La Pastora que describe Cilento, pero el plano no la nombra."
     }
    ]
   },
