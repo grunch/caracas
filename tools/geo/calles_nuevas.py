@@ -11,6 +11,10 @@ nuevo desde 1772 si además cae sobre lo que 1772 edifica, lejos de todas sus ca
 mide ese resto donde se lo puede medir (`corrimiento_local`: en una malla, el corrimiento que mejor lleva
 las calles de 1772 a las de 1936, con tools/geo/calce_correlacion.py) y se corrige el plano viejo (`llevar`).
 
+El eje de hoy de OpenStreetMap, llevado al mosaico, corre a veces unos metros fuera del centro de la calle del plano
+de 1936, sobre una fachada: cada tramo de 1936 se corre al centro de la calle del plano (tools/geo/ejes_1936.py,
+`ejes_de_1936`; queda anotado `desvio1936_m`), sin dejar cruces sin nudo y con las mismas caras.
+
 Salidas: los tramos clasificados (JSON) y lo edificado de 1772 ya corregido (PNG, en píxeles del mosaico).
 Con ellos tools/geo/vectorizar.py arma las cuadras de cada época por las caras de la red.
 
@@ -28,6 +32,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from calce_correlacion import corrimiento  # noqa: E402
+from ejes_1936 import ejes_de_1936  # noqa: E402
 
 PASO_M, VENTANA_M, BUSQUEDA_M = 60.0, 70.0, 28.0   # la malla del corrimiento local (la búsqueda, menos de media cuadra)
 CALIDAD_MINIMA = 0.3      # correlación mínima para creer un corrimiento
@@ -116,6 +121,9 @@ def main():
     from calles_historicas import completar
     verificadas = json.loads((Path(__file__).with_name('calles-historicas.json')).read_text())
     clasificados = completar(clasificados, verificadas['tramos'], a.escala)
+    # el eje de cada tramo de 1936 en el centro de la calle del plano, no sobre una fachada (#269): de ese eje salen
+    # la reserva de calzada de vectorizar.py, las caras de las cuadras y el núcleo de calzada
+    clasificados = ejes_de_1936(clasificados, clases, a.escala)
     Path(a.salida).write_text(json.dumps({'tramos': clasificados}))
     grande = cv2.resize(edificado.astype(np.uint8), (forma[1] * escala, forma[0] * escala), interpolation=cv2.INTER_NEAREST)
     if not cv2.imwrite(a.edificado, grande[:clases.shape[0], :clases.shape[1]] * 255):

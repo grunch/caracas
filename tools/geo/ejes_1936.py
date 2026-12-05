@@ -7,8 +7,10 @@ ahí. Donde una avenida posterior se ensanchó hacia un lado, su eje de hoy corr
 la precedió, y la reserva se come las casas de ese lado (docs/vialidad-1936-ejes.md).
 
 Este módulo mide, en cada tramo, la calle libre del plano (de fachada a fachada: lo que no es casa, patio ni
-edificio público) en perfiles perpendiculares al eje, y propone la red con esos ejes centrados (`centrar`), sin
-romper sus nudos. No cambia el pipeline: mide qué borraría la reserva con cada red (`casas_en_reserva`).
+edificio público) en perfiles perpendiculares al eje, y arma la red con esos ejes centrados (`centrar`), sin
+romper sus nudos. El paso calles-nuevas (tools/geo/calles_nuevas.py) usa `ejes_de_1936`, así que tramos.json ya sale
+con los ejes centrados; la línea de comandos mide qué borra la reserva con la red que recibe y con la centrada
+(`casas_en_reserva`): sobre un tramos.json anterior a ese paso, la red de hoy.
 
 Uso: ejes_1936.py <clases-costura.png> <tramos.json> <salida.json> [--metro 0.5]
        [--descomponer <ciudad-1936.json> <manzanas-1936-informe.json> <manzanas-1946-informe.json>]
@@ -213,21 +215,54 @@ def _corridos_que_lo_mueven(tramos, desvios):
             for k, t in enumerate(tramos)}
 
 
+def nudos_fundidos(entrada, salida, tolerancia_px=0.5):
+    """{tramos}: los que tienen una punta que en `salida` cae sobre la de otro nudo de `entrada` (dos nudos distintos
+    que, corridos, quedan en el mismo punto: la red se cierra donde no se cerraba y gana una cara)."""
+    from scipy.spatial import cKDTree
+    puntas = [(k, _clave(t['linea'][i])) for k, t in enumerate(entrada) for i in (0, -1)]
+    def pares(red):
+        puntos = np.asarray([red[k]['linea'][0 if n % 2 == 0 else -1] for n, (k, _) in enumerate(puntas)], float)
+        return {(a, b) for a, b in cKDTree(puntos).query_pairs(tolerancia_px) if puntas[a][1] != puntas[b][1]}
+    nuevos = pares(salida) - pares(entrada)
+    return {puntas[n][0] for par in nuevos for n in par}
+
+
 def centrar_sin_cruces(tramos, desvios, metro):
     """(tramos centrados, índices que no se corrieron): como `centrar`, pero el tramo corrido que deja la red con
-    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936), por él mismo o por el
-    nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al menos uno: termina, y la red que devuelve no
-    tiene cruces que no estuvieran ya en la red de hoy."""
+    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936) o con dos nudos fundidos
+    en uno (`nudos_fundidos`), por él mismo o por el nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al
+    menos uno: termina, y la red que devuelve no tiene cruces ni nudos fundidos que no estuvieran ya en la red de hoy."""
     desvios, descartados = dict(desvios), []
     previos = set(cruces_sin_nudo(tramos))
     while True:
         salida = centrar(tramos, desvios, metro)
         mueven = _corridos_que_lo_mueven(tramos, desvios)
-        culpables = sorted({v for par in set(cruces_sin_nudo(salida)) - previos for k in par for v in mueven[k]})
+        tocados = {k for par in set(cruces_sin_nudo(salida)) - previos for k in par} | nudos_fundidos(tramos, salida)
+        culpables = sorted({v for k in tocados for v in mueven[k]})
         if not culpables:
             return salida, sorted(descartados)
         descartados += culpables
         desvios = {k: v for k, v in desvios.items() if k not in culpables}
+
+
+def medir_red(tramos, clases, metro):
+    """{índice: medida} de los tramos de 1936 que se dejan medir contra el plano (los verificados no se miden)."""
+    lleno = np.isin(np.asarray(clases), LLENO)
+    medidas = {}
+    for k, t in enumerate(tramos):
+        if t['en1936'] and not t.get('verificada'):
+            m = medir_tramo(t['linea'], lleno, metro)
+            if m is not None:
+                medidas[k] = m
+    return medidas
+
+
+def ejes_de_1936(tramos, clases, metro):
+    """Los tramos con el eje de 1936 (el paso calles-nuevas): cada tramo de 1936 cuya medida es fiable, corrido al
+    centro de la calle del plano (`centrar_sin_cruces`: sin cruces nuevos y con las mismas caras). `clases` es la
+    segmentación del plano de 1936 en los píxeles de los tramos; `metro`, metros por píxel. No muta la entrada."""
+    desvios = {k: m['desvio_m'] for k, m in medir_red(tramos, clases, metro).items() if es_fiable(m)}
+    return centrar_sin_cruces(tramos, desvios, metro)[0]
 
 
 def banda_de_reserva(lineas, forma, metro):
@@ -404,12 +439,7 @@ def main(argv=None):
         raise SystemExit(f'{a.clases}: se esperaba una imagen de clases de un canal')
     lleno, borrable = np.isin(clases, LLENO), borrable_de(clases)
     tramos = json.loads(Path(a.tramos).read_text())['tramos']
-    medidas = {}
-    for k, t in enumerate(tramos):
-        if t['en1936'] and not t.get('verificada'):
-            m = medir_tramo(t['linea'], lleno, a.metro)
-            if m is not None:
-                medidas[k] = m
+    medidas = medir_red(tramos, clases, a.metro)
     desvios = {k: m['desvio_m'] for k, m in medidas.items() if es_fiable(m)}
     centrados, descartados = centrar_sin_cruces(tramos, desvios, a.metro)
     de_1936 = lambda ts: [t['linea'] for t in ts if t['en1936']]

@@ -298,3 +298,24 @@ def test_los_techos_de_antes_no_son_fachada_de_1936():
               'techos': [[0, 4], [4, 4], [8, 4]], 'antes': [0, 1, 0], 'cede': [-1, -1, 0]}
     techos = ej._poligonos_de_techos(ciudad, (20, 5), 100)
     assert [round(t.bounds[0]) for t in techos] == [0]
+
+
+def test_dos_puntas_que_corridas_caen_en_el_mismo_punto_no_cierran_una_cara_nueva():
+    # (hallazgo de la revisión de #542) una cadena con calles en cada vértice: la primera punta suelta va a
+    # (400, 200) y la última a (400, 220); corridas +5 m y −5 m caerían las dos en (400, 210) y cerrarían una cara
+    from caras import caras_de
+    tramos = [
+        {'linea': [[400, 200], [600, 200]], 'en1936': True, 'nueva': False},
+        {'linea': [[600, 200], [600, 400]], 'en1936': True, 'nueva': False},
+        {'linea': [[600, 400], [200, 400]], 'en1936': True, 'nueva': False},
+        {'linea': [[200, 400], [200, 220]], 'en1936': True, 'nueva': False},
+        {'linea': [[200, 220], [400, 220]], 'en1936': True, 'nueva': False},
+        {'linea': [[600, 200], [650, 150]], 'en1936': True, 'nueva': False},
+        {'linea': [[600, 400], [650, 450]], 'en1936': True, 'nueva': False},
+        {'linea': [[200, 400], [150, 450]], 'en1936': True, 'nueva': False},
+        {'linea': [[200, 220], [150, 170]], 'en1936': True, 'nueva': False},
+    ]
+    assert ej.centrar(tramos, {0: 5.0, 4: -5.0}, METRO)[0]['linea'][0] == pytest.approx([400, 210])
+    salida, descartados = ej.centrar_sin_cruces(tramos, {0: 5.0, 4: -5.0}, METRO)
+    assert descartados
+    assert len(caras_de([t['linea'] for t in salida])) == len(caras_de([t['linea'] for t in tramos])) == 0
