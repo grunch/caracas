@@ -48,8 +48,10 @@ describe('el medidor de la auditoría de manzanas (#490)', () => {
     const auditoria = fuente('tools/auditar-manzanas-1772.mjs')
 
     // Act / Assert: el visor es la verdad y la auditoría la copia; `hitosConPlanta()` no la da (ver abajo). El visor
-    // lee los hitos livianos (#422), que dan las mismas zonas que HITOS (tests/unit/hitos-livianos.test.js).
-    expect(visor.includes('zonasDeSupresion(HITOS_LIVIANOS)'), 'src/main.js ya no suprime con zonasDeSupresion(HITOS_LIVIANOS)').toBe(true)
+    // lee los hitos livianos con sus huellas (#422, src/hitos/huellas.js), que dan las mismas zonas que HITOS
+    // (tests/unit/hitos-livianos.test.js).
+    expect(visor.includes("import('./hitos/huellas.js')"), 'src/main.js ya no pide src/hitos/huellas.js').toBe(true)
+    expect(visor.includes('zonasDeSupresion(conHuellas)'), 'src/main.js ya no suprime con zonasDeSupresion(conHuellas)').toBe(true)
     expect(auditoria.includes('zonasDeSupresion(HITOS)'), 'la auditoría no suprime con zonasDeSupresion(HITOS)').toBe(true)
     expect(auditoria.includes('plantas.js'), 'la auditoría vuelve a medir con hitosConPlanta()').toBe(false)
   })
