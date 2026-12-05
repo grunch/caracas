@@ -34,8 +34,9 @@ def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None, filtrar=Tr
     """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id).
 
     Con `filtrar`, no cuentan la tinta sin manzana, las huellas en la calle (esta_en_la_calle) ni las que nacen
-    después del plano de 1936 sobre su verde: `verde(p)` es la parte de p sobre las plazas y jardines de ese plano
-    (la trama de la Plaza San Martín leída como edificado en 1946). Las que no cuentan se añaden a `quitadas`."""
+    después del plano de 1936 sobre su verde, dentro de su red: `verde(p)` es la parte de p sobre las plazas y
+    jardines de ese plano (la trama de la Plaza San Martín leída como edificado en 1946). Fuera de la red, ese verde
+    son cultivos sobre los que la ciudad creció para 1946. Las que no cuentan se añaden a `quitadas`."""
     indice = STRtree(caras)
     grupos, sueltas, interiores = {}, [], {}
 
@@ -52,8 +53,8 @@ def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None, filtrar=Tr
         if p.is_empty:
             continue
         k = cara_de(p, indice, caras)
-        if filtrar and (es_tinta_sin_manzana(p, t[3], sin_manzana) or sobre_el_verde(p, n, verde)
-                        or k is not None and esta_en_la_calle(p, caras[k], interior(k))):
+        if filtrar and (es_tinta_sin_manzana(p, t[3], sin_manzana)
+                        or k is not None and (sobre_el_verde(p, n, verde) or esta_en_la_calle(p, caras[k], interior(k)))):
             if quitadas is not None:
                 quitadas.append(p)
         elif k is None:
