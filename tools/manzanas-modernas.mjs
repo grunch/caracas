@@ -6,7 +6,7 @@ import {hitosConPlanta} from '../src/hitos/plantas.js'
 import {casasDeManzana,casasDeFila,cantidadPorDistancia} from './manzanas-1772-lib.mjs'
 import {integrarManzanasEpoca} from './manzanas-1843-lib.mjs'
 import {espacial,techosDeHitos} from './manzanas-completas.mjs'
-import {arbolesParaManzanas} from './manzanas-arboles-lib.mjs'
+import {arbolesParaManzanas,sinArbolesBajoTechos} from './manzanas-arboles-lib.mjs'
 import {codificarArboles} from './arboles-lib.mjs'
 import {retirarPorHitos,devolverPorHitos} from './hitos-manzanas.mjs'
 import {sueloOcupadoParaAmpliar,resumenDeRetiradas,resumenDeDevueltas,resumenDeSolares,solaresQueActuan,zonasDeArbolado,zonasSinArboles} from './hitos-manzanas-lib.mjs'
@@ -60,11 +60,12 @@ const trasFrentes=new Map(propias.quedan.flatMap(m=>(m.casasDetras??[]).map(c=>[
 const nuevas=espacial('recortar',{manzanas:propias.quedan,indexarHitos:epoca===6,obstaculosHitos:techosDeHitos(meta,epoca),metro:meta.metro})
 // Las heredadas que entran en un hito en pie sin que el visor las suprima pierden lo que cae en su recinto (#491).
 const {ciudad,informe}=integrarManzanasEpoca(datos,nuevas,epoca,{retiradas:[...heredadas.retiradas,...solar.zonas],calles:calles.casas,trasFrentes,recortadas:recortarHeredadas(datos,epoca,meta.metro),metro:meta.metro})
-const completas=[...heredadas.quedan,...devueltasAjustadas,...informe.manzanas].map(m=>({...m,arboles:m.arboles.map(a=>({...a,nace:epoca,muere:epoca===6?0:epoca+1}))}))
+// ningún árbol del patio viejo bajo la crujía nueva de una casa recortada tras un frente (#574)
+const completas=sinArbolesBajoTechos([...heredadas.quedan,...devueltasAjustadas,...informe.manzanas].map(m=>({...m,arboles:m.arboles.map(a=>({...a,nace:epoca,muere:epoca===6?0:epoca+1}))})),informe.techosRecortadosTrasFrente)
 // Mantener también la vegetación de expansión de 1946 que queda fuera de los nuevos solares.
 const archivosArboles=[`${anterior}/arboles.bin`,...(epoca===6?['fuentes/derivados/1946/arboles-base.bin']:[])],arboles=[]
 for(const bytes of await Promise.all(archivosArboles.map(p=>readFile(p))))for(let o=0;o<bytes.length;o+=8){const v=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:v&7,muere:(v>>3)&7,silvestre:!!(v&64)})}
-const arbolado=arbolesParaManzanas(arboles,[],[...zonasDeArbolado(completas,retiradas),...zonasSinArboles([...solar.zonas,...calles.zonas])],{epoca})
+const arbolado=arbolesParaManzanas(arboles,[],[...zonasDeArbolado(completas,retiradas),...zonasSinArboles([...solar.zonas,...calles.zonas,...informe.techosRecortadosTrasFrente.map(limite=>({limite}))])],{epoca})
 await mkdir(salida,{recursive:true})
 const guardar=(n,d)=>writeFile(`${salida}/${n}`,JSON.stringify(d))
 await guardar('ciudad.json',ciudad)

@@ -16,3 +16,12 @@ export function arbolesParaManzanas(arboles,nuevos,manzanas,{epoca=1}={}){
  for(const a of nuevos)if(a.nace===epoca&&a.muere===epoca+1&&dentro(a))salida.push(a)
  return salida
 }
+
+/** Las manzanas sin los árboles que caen bajo uno de `techos` (polígonos): los del patio viejo de una casa recortada,
+ * donde se levantó su crujía nueva (#574). Devuelve manzanas nuevas; las que no pierden ninguno quedan iguales. */
+export function sinArbolesBajoTechos(manzanas,techos){
+ if(!techos.length)return manzanas
+ const cajas=techos.map(p=>({p,x0:Math.min(...p.map(v=>v[0])),x1:Math.max(...p.map(v=>v[0])),y0:Math.min(...p.map(v=>v[1])),y1:Math.max(...p.map(v=>v[1]))}))
+ const bajo=a=>cajas.some(({p,x0,x1,y0,y1})=>a.x>=x0&&a.x<=x1&&a.y>=y0&&a.y<=y1&&puntoEnPoligono([a.x,a.y],p))
+ return manzanas.map(m=>{if(!m.arboles?.some(bajo))return m;return {...m,arboles:m.arboles.filter(a=>!bajo(a))}})
+}

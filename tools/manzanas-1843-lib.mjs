@@ -1,5 +1,6 @@
 import {casaEnZonas} from './hitos-manzanas-lib.mjs'
 import {casaDeLote} from './manzanas-1772-lib.mjs'
+import {ALA} from '../src/alas.js'
 import {compartenArea} from '../src/hitos/suprimir.js'
 /** Continúa el tejido generado de la época anterior y añade únicamente sus ampliaciones. */
 export const integrarManzanas1843=(datos,manzanas)=>integrarManzanasEpoca(datos,manzanas,2)
@@ -16,7 +17,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
  const fin=epoca===6?0:epoca+1
  const ciudad={...datos,vertices:[...datos.vertices],techos:[],vida:[],historia:[],paletas:[],vuelos:[],marcos:[],alas:(datos.alas??[]).map(a=>[...a])}
  const marcos=new Map((datos.marcos??[]).map(m=>[m[0],m]))
- const informe={casasHeredadas:0,casasSustituidas:0,casasNuevas:0,casasRetiradasPorHito:0,casasRecortadasPorHito:0,casasRetiradasPorPlaza:0,casasRetiradasPorCalle:0,casasRetiradasTrasFrente:0,casasRecortadasTrasFrente:0,manzanas:[]}
+ const informe={casasHeredadas:0,casasSustituidas:0,casasNuevas:0,casasRetiradasPorHito:0,casasRecortadasPorHito:0,casasRetiradasPorPlaza:0,casasRetiradasPorCalle:0,casasRetiradasTrasFrente:0,casasRecortadasTrasFrente:0,techosRecortadosTrasFrente:[],manzanas:[]}
  const huella=i=>{const [inicio,n]=datos.techos[i];return Array.from({length:n},(_,k)=>datos.vertices.slice((inicio+k)*2,(inicio+k)*2+2))}
  function copiar(i,vida,heredada=false){
   const n=ciudad.techos.length,h=[...datos.historia[i]];if(heredada&&epoca<6)h[epoca]=h[epoca-1]
@@ -46,6 +47,9 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
     ciudad.techos.push([inicio,casa.huella.length,...datos.techos[i].slice(2)]);ciudad.vida.push([epoca,fin]);ciudad.historia.push(h)
     ciudad.paletas.push(datos.paletas[i]);ciudad.vuelos.push(datos.vuelos?.[i]??255)
     ciudad.marcos.push([k,...casa.marco,ciudad.alas.length,casa.alas.length]);ciudad.alas.push(...casa.alas)
+    // los techos de sus alas (sin patio ni solar): ahí no puede quedar un árbol del patio viejo
+    const [ox,oy,eux,euy]=casa.marco,ev=[-euy,eux],en=(x,z)=>[ox+eux*x+ev[0]*z,oy+euy*x+ev[1]*z]
+    for(const [tipo,x0,z0,x1,z1] of casa.alas)if(tipo!==ALA.PATIO&&tipo!==ALA.SOLAR)informe.techosRecortadosTrasFrente.push([en(x0,z0),en(x1,z0),en(x1,z1),en(x0,z1)])
     informe.casasRecortadasTrasFrente++;return
    }
    if(recortadas.has(i)){
