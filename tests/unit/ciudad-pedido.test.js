@@ -83,11 +83,26 @@ describe('pedirCiudad (del lado de la página)', () => {
       datos, plano, primera: 1, cuantos: 2, crearTrabajador: () => { creados.push(trabajadorQueAtiende()); return creados.at(-1) },
       alLlegar: (b) => llegadas.push(b), alTerminarPase: (p) => pases.push(p),
     })
-    expect(creados.map((t) => t.pedido)).toEqual([{ datos, plano, primera: 1, parte: 0, de: 2 }, { datos, plano, primera: 1, parte: 1, de: 2 }])
+    // a cada uno, solo sus baldosas y las casas que hacen falta para levantarlas, no el pak entero
+    expect(creados.map((t) => t.pedido.baldosas.map((b) => b.id))).toEqual([['0,0'], ['2,0']])
+    expect(creados.map((t) => t.pedido.datos.techos.length / 4)).toEqual([3, 1])
+    expect(creados.every((t) => t.pedido.plano === plano && t.pedido.primera === 1)).toBe(true)
     expect(creados.every((t) => t.terminado)).toBe(true)
     expect(llegadas.map((b) => `${b.id}|${b.pase}`).sort()).toEqual(['0,0|0', '0,0|1', '2,0|0'])
     expect(verticesDe(llegadas.map((baldosa) => ({ baldosa })))).toBe(enteros)
     expect(pases).toEqual([0, 1]) // cada pase, una vez, cuando lo terminaron todas las partes
+  })
+  it('si no llega el módulo que reparte, cada worker recibe el pak entero y se queda con su parte, como antes', async () => {
+    const creados = []
+    const llegadas = []
+    const avisar = vi.fn()
+    await pedirCiudad({
+      datos, plano, cuantos: 2, crearTrabajador: () => { creados.push(trabajadorQueAtiende()); return creados.at(-1) },
+      alLlegar: (b) => llegadas.push(b), avisar, ceder: sinCeder, cargarReparto: () => Promise.reject(new Error('sin red')),
+    })
+    expect(creados.map((t) => t.pedido)).toEqual([{ datos, plano, primera: null, parte: 0, de: 2 }, { datos, plano, primera: null, parte: 1, de: 2 }])
+    expect(avisar).toHaveBeenCalledWith(expect.stringContaining('sin red'))
+    expect(verticesDe(llegadas.map((baldosa) => ({ baldosa })))).toBe(enteros)
   })
   it('sin workers, todo en este hilo y sin avisar, cediendo entre baldosa y baldosa', async () => {
     const avisar = vi.fn()
