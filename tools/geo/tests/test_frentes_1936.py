@@ -223,3 +223,18 @@ def test_se_retira_la_fila_vieja_que_queda_detras_del_frente():
              'marcos': [[0, 10, 16, 1, 0, 15, 14, 1, 4], [1, 4, 47, 0, -1, 15, 12, 1, 4]]}
     frente = box(3, 3, 97, 14)
     assert casas_tras_frentes(datos, [frente], 5, 1) == [0]
+
+
+def test_una_franja_sobre_una_calle_que_dobla_es_un_frente_con_sus_lotes_a_lo_largo():
+    # la calle dobla 90°: la franja en L delante de la heredada sigue siendo una fila de casas sobre la calle
+    eje = LineString([(-10, 0), (60, 0), (60, -70)])
+    # por dentro de la vuelta: la franja corre por y = -3…-14 y por x = 46…57, y la heredada queda detrás
+    vieja = box(-10, -70, 46, -14)
+    p = box(-7, -70, 57, -3)
+    (frente,) = frentes([ref(p)], [vieja], [], [eje], todo_edificado, [], 5, 1)
+    lotes = frente['lotes']
+    assert len(lotes) >= 8
+    for l in lotes:
+        # cada lote tiene la fachada sobre el eje: su primer lado a 3 m de la calle
+        medio = LineString(l[:2]).interpolate(.5, normalized=True)
+        assert abs(eje.distance(medio) - 3) < 1e-6
