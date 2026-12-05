@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, ShaderMaterial, Vector3 } from 'three'
-import { repartoDeSombra, crearReparto, mismaFirma, geometriaDeSombraDe, crearAcabado } from '../../src/acabado.js'
+import { repartoDeSombra, crearReparto, mismaFirma, geometriaDeSombraDe, crearAcabado, ojoDeSombraCorta, PASO_OJO_SOMBRA_CORTA_M } from '../../src/acabado.js'
 import { crearAvion } from '../../src/volar-modo.js'
 import { crearArboles } from '../../src/arboles.js'
 import { crearCoords } from '../../src/coords.js'
@@ -279,9 +279,9 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     // Act
     liviano.acabado.dibujar()
     completo.acabado.dibujar()
-    // Assert: el material de sombra sabe dónde está el ojo y hasta dónde tiran
+    // Assert: el material de sombra sabe dónde está el ojo (en pasos: ojoDeSombraCorta) y hasta dónde tiran
     const u = liviano.arboles.customDepthMaterial.uniforms.uSombraCorta.value
-    expect([u.x, u.y, u.z]).toEqual([camara.position.x, camara.position.y, camara.position.z])
+    expect([u.x, u.y, u.z]).toEqual(ojoDeSombraCorta(camara.position))
     expect(u.w).toBe(ALCANCE_SOMBRA_ARBOLES_LIVIANO_M)
     expect(completo.arboles.customDepthMaterial.uniforms.uSombraCorta.value.w).toBeGreaterThan(1e8)
     // y el vértice de sombra saca de la vista a la instancia que queda más lejos
@@ -291,5 +291,28 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     // el material de la escena no lo hace
     expect(liviano.arboles.material.defines?.SOMBRA_CORTA).toBeUndefined()
   })
+
+  test('en liviano, el ojo del corte árbol por árbol va en la firma del mapa: si cambia de paso, el mapa se rehace (revisión de #578)', () => {
+    // Arrange
+    const camara = camaraEn(37, 150, 211)
+    const liviano = armar({ camara, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_LIVIANO_M })
+    const completo = armar({ camara })
+    const contiene = (firma, trozo) => firma.some((_, i) => trozo.every((v, k) => firma[i + k] === v))
+    const ojo = [...ojoDeSombraCorta(camara.position), ALCANCE_SOMBRA_ARBOLES_LIVIANO_M]
+    // Act
+    liviano.acabado.dibujar()
+    completo.acabado.dibujar()
+    // Assert: en liviano la firma lleva el ojo (en pasos) y el alcance; sin límite, no hace falta
+    expect(contiene(liviano.acabado.firmaDeSombras, ojo)).toBe(true)
+    expect(contiene(completo.acabado.firmaDeSombras, ojo)).toBe(false)
+  })
 })
 
+describe('ojoDeSombraCorta', () => {
+  test('lleva el ojo al múltiplo de PASO_OJO_SOMBRA_CORTA_M más cercano: un paso corto no cambia el corte', () => {
+    const p = PASO_OJO_SOMBRA_CORTA_M
+    expect(ojoDeSombraCorta({ x: 0.2 * p, y: 3.7 * p, z: -1.6 * p })).toEqual([0, 4 * p, -2 * p])
+    expect(ojoDeSombraCorta({ x: 0.4 * p, y: 0, z: 0 })).toEqual(ojoDeSombraCorta({ x: 0.1 * p, y: 0, z: 0 }))
+    expect(PASO_OJO_SOMBRA_CORTA_M).toBeLessThanOrEqual(ALCANCE_SOMBRA_ARBOLES_LIVIANO_M / 50) // invisible a 1200 m
+  })
+})
