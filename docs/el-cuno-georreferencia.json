@@ -1,0 +1,38 @@
+{
+  "issue": 604,
+  "fecha": "2026-12-06",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El bloque de 1889 se leyó a ojo sobre el plano de Mestre calzado (fuentes/derivados/1889/calzado.tif, recorte [5853, 2729, …]: el píxel (i, j) del calzado es el (5853 + i, 2729 + j) del mosaico), ampliado seis veces con una cuadrícula de 10 px, en el eje del trazo: el rosado se confunde con el papel y la segmentación por color no lo separa. El de 1911 se leyó sobre el plano de Razetti calzado (fuentes/derivados/1911/calzado.tif, recorte [1900, 2353, …]): la mancha roja segmentada por color (r > 130, g < 80, b < 80, r − g > 80; cierre de 4 px y apertura de 2 px), 4.487 px (1.121,75 m²), su envolvente convexa simplificada a cinco vértices y ensanchada 2 px por lado (cuadrado, shapely buffer con join_style=2) para llevarla al eje del trazo negro.",
+  "calces": {
+    "1889": { "plano": "1889-bnf-mestre", "rmsLooM": 7.81 },
+    "1911": { "plano": "1911-princeton-plano-de-caracas-razetti", "rmsLooM": 6.89 }
+  },
+  "esquina": "Caja de Agua, [8838,1, 5583,3] en tools/geo/esquinas/1936-esquinas.json. Los dos bloques están en el ángulo noroeste de la manzana que queda al noreste de esa esquina, junto al barranco del Catuche.",
+  "leyenda": {
+    "1889": "20 «Casa de Moneda» (Explicaciones, Edificios, plano de Mestre). Recorte: docs/capturas/el-cuno-604/leyenda-1889.webp",
+    "1911": "37 «Cuartel del Cuño.—N. 4.—Caja de Agua.» (Edificios públicos, plano de Razetti). En el plano, el 37 va girado 90° dentro del bloque rojo. Recorte: docs/capturas/el-cuno-604/leyenda-1911.webp"
+  },
+  "bloque20": {
+    "esquinasPx": { "noroeste": [8872.5, 5394], "escalonNorte": [8961.5, 5412.5], "escalonInterior": [8960, 5433.5], "este": [8984.5, 5436.5], "sureste": [8975.5, 5490.5], "suroeste": [8862.5, 5466.5] },
+    "corte": [8956, 5486.5],
+    "areaM2": 2009,
+    "nota": "Rosado (edificio) con el n.º 20. El ala oriental baja un escalón de unos 10 m: la planta se parte en dos piezas convexas por la prolongación del escalón hasta el lado sur, en (8956, 5486,5). Lados: norte 45,4 m hasta el escalón, oeste 36,6 m, sur 57,8 m."
+  },
+  "bloque37": {
+    "esquinasPx": { "noroeste": [8886.5, 5434], "norte": [8923.5, 5437], "noreste": [8982, 5479], "sureste": [8977.5, 5510], "suroeste": [8875, 5491] },
+    "areaM2": 1325,
+    "rellenoM2": 1121.75,
+    "nota": "Rojo (edificio público) con el n.º 37. El lado noreste va en chaflán, del vértice norte al noreste, siguiendo la calle que baja junto al Catuche. Lados: oeste 29,1 m, sur 52,1 m."
+  },
+  "lecturas": {
+    "1772": "No se leyó: los hitos empiezan en 1889.",
+    "1843": "No se leyó: los hitos empiezan en 1889.",
+    "1889": "20 «Casa de Moneda» en el ángulo noroeste de la manzana; al sur, el resto de la manzana en blanco con un entrante. Recorte con las dos plantas: docs/capturas/el-cuno-604/plano-1889.webp (azul, 1889; magenta, 1911)",
+    "1911": "37 «Cuartel del Cuño» en el mismo ángulo, unos 20 m más al sur por el norte que el bloque de Mestre y más chico; el resto de la manzana en gris (edificación privada). Recorte: docs/capturas/el-cuno-604/plano-1911.webp",
+    "1936": "La manzana entera edificada (color de masa construida), sin división del edificio ni rótulo; «Caja de Agua» rotulado en la esquina. No permite separar la parcela del Cuño: no se levanta hito. Recorte: docs/capturas/el-cuno-604/plano-1936.webp",
+    "1946": "No se leyó aparte: el plano de 1946 repite la masa de 1936 en esta zona y la marca de la escuela no lleva hito."
+  },
+  "desacuerdos": [
+    "Las plantas de 1889 y 1911 no coinciden: la de Mestre empieza unos 20 m más al norte, mide 2.009 m² y tiene el ala oriental escalonada; la de Razetti mide 1.325 m² y tiene el lado noreste en chaflán. La diferencia pasa del error de los dos calces (7,81 y 6,89 m RMS): no se fuerza una planta común."
+  ],
+  "r13": "Medido el 6-12-2026 con tools/geo/hitos_manzanas.py (vía tools/hitos-manzanas.mjs, con hitosConPlanta más los dos hitos) contra los informes de fuentes/derivados/retiro1889 y retiro1911 (del 5-12-2026), con y sin los hitos. 1889: la Casa de Moneda (2.009 m²) cae en V1772-37022-0-0 (10.879 m²): la parte de la huella dentro de la manzana (1.664 m², el 82,8 %) cubre el 15,3 % de ella, clase «chico», se conserva. El resto de la huella (345 m²) queda al norte, hacia el barranco del Catuche, que el límite del modelo deja fuera. 1911: el Cuartel del Cuño (1.325 m²) cae entero en la misma manzana, el 12,2 % de ella, clase «chico», se conserva. Ninguna otra manzana ni otro hito cambia."
+}
