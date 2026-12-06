@@ -5,7 +5,8 @@
  * src/marcas-datos.js; posiciones en píxeles del mosaico de 1936, las del atlas (la letra leída en el facsímil de
  * la NYPL y llevada al mosaico con el TPS del calce de 1843: RMS 12,4 m, p90 18,3 m).
  *
- * Viven solo en 1843 (nace 2, muere 3): ningún plano posterior se leyó para su persistencia. Las de edificio
+ * Viven solo en 1843 (nace 2, muere 3): ningún plano posterior se leyó para su persistencia, salvo el Cementerio
+ * Británico, que #568 siguió hasta 1911 con su hito. Las de edificio
  * tienen su límite R9 «hito pendiente» en specs/reglas/limites-1843.json; los dos cementerios son `espacio`.
  * No va aquí la O (el oratorio iba dentro de la casona de San Lázaro, que ya tiene marca). La o «Campo Santo» y la
  * t «Matanza» entraron cuando el responsable decidió esas correcciones (#575); el rótulo «Campo de Marte», no.
@@ -28,10 +29,14 @@ export const MARCAS_EQUIPAMIENTOS_1843 = Object.freeze([
     nombres: [[2, 'Cementerio de San Pedro', 'La p del plano de Jesurún, junto a un edificio chico aislado al noreste del casco, al este del Catuche.']],
     fuente: `${L43('p', 'Cementerio de San Pedro')}; ${P43} (la p junto a un edificio chico rayado, sin recinto dibujado); ${ATLAS('p')}`,
     dudas: `${SOLO_1843} El plano no dibuja recinto, y la p se asigna por eliminación: en este dibujo una P y una p no se distinguen por el tamaño.` },
-  { id: 'cementerio-britanico', clase: 'espacio', x: 7998, y: 9194, nace: 2, muere: 3, nivel: 3,
-    nombres: [[2, 'Cementerio Británico', 'La q del plano de Jesurún, dentro de un recinto murado al suroeste del casco.']],
-    fuente: `${L43('q', 'Cementerio Britanico')}; ${P43} (la q dentro de un recinto murado de trazo grueso, con un cuerpo chico al norte); ${ATLAS('q')}`,
-    dudas: `${SOLO_1843} No se dibuja el muro: el recinto se conoce solo por el trazo del plano.` },
+  // #568: el Británico sigue hasta 1911 sobre su hito (src/hitos/datos/cementerios-extranjeros.js)
+  { id: 'cementerio-britanico', hito: 'cementerio-britanico', clase: 'espacio', x: 7998, y: 9194, nace: 2, muere: 5, nivel: 3,
+    nombres: [
+      [2, 'Cementerio Británico', 'La q del plano de Jesurún, dentro de un recinto murado al suroeste del casco.'],
+      [3, 'Cementerio Británico', 'El c de Mestre: el camposanto de los protestantes, al sur de la calle Oeste 18, ya cerrado.'],
+    ],
+    fuente: `${L43('q', 'Cementerio Britanico')}; ${P43} (la q dentro de un recinto murado de trazo grueso, con un cuerpo chico al norte); ${ATLAS('q')}; plano de Mestre de 1889 (c «Británico»); plano de Razetti de 1911 (leyenda «Cementerios»: q «Ingleses — O 18», sobre el recinto del norte; ver las dudas); docs/cementerios-extranjeros-georreferencia.json`,
+    dudas: 'Además del plano de 1843, Mestre (1889) y Razetti (1911) también lo dibujan, y el plano de 1936 ya no. Razetti pone su q «Ingleses» en el recinto del norte de la Oeste 18, al revés que Mestre; se sigue a Mestre (razones en el dossier). La posición de 1843 lleva el error de su calce (p90 18,3 m).' },
   { id: 'alcabala-del-valle', x: 9684, y: 9329, nace: 2, muere: 3, nivel: 3,
     nombres: [[2, 'Alcabala del Valle', 'La w del plano de Jesurún, en la salida hacia El Valle, al pie de la manzana 156.']],
     fuente: `${L43('w', 'Alcabala del Valle')}; ${P43} (la w al pie del borde sur de la manzana 156); ${ATLAS('w')}`,
