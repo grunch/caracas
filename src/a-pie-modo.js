@@ -2,9 +2,11 @@
  * El modo a pie (T60): primera persona por las calles de la época elegida. La cuenta está en src/a-pie.js; acá,
  * la cámara, el teclado, el ratón y los dedos. Mientras dura, la cámara del mapa (src/camara.js) queda en pausa
  * y conserva su vista: al salir se vuelve a ella. `casas()`: las partes de ciudad.pak (o null si no llegaron);
- * `epoca()`: la época que rige (src/epocas.js; 99 sin línea de tiempo).
+ * `epoca()`: la época que rige (src/epocas.js; 99 sin línea de tiempo). `puentes`: los tramos de los puentes
+ * (src/puentes-andar.js): sus tableros se pisan a la altura de la rasante y su cauce no se cruza (#600).
  */
-import { choca, entradaDeTeclas, joystick, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import { RADIO_M, choca, entradaDeTeclas, joystick, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 
 const OJOS_M = 1.6
 const NEAR_M = 0.1
@@ -13,24 +15,27 @@ const MIRAR_POR_PX = 0.004
 const MIRADA_MAX = 1.2
 const TECLAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space'])
 
-export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coords, suelo, casas, hitos = () => [], epoca, pedirCuadro, alCambiar = () => {} }) {
+export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coords, suelo, casas, hitos = () => [], puentes = tramosDePuentes(), epoca, pedirCuadro, alCambiar = () => {} }) {
   let activo = false
   let estado = null
   let rejilla = null
+  let superficie = null
   let epocaDeRejilla = null
   let hitosDeRejilla = null
   let antes = null
   const teclas = new Set()
   const punteros = new Map() // pointerId → { tipo: 'mirar' | 'joystick', inicio, ultimo }
 
-  const chocaEn = (x, z) => choca(rejilla, x, z)
+  // las casas y los hitos de la época, y el cauce abierto de sus puentes
+  const chocaEn = (x, z) => choca(rejilla, x, z) || superficie.cierra(x, z, RADIO_M)
   function armarRejilla() {
     epocaDeRejilla = epoca()
     hitosDeRejilla = hitos()
     // con las plantas de los hitos: lo visible choca (T33j.7b, I1772-013)
     rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
+    superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo })
   }
-  /** Cambió la época con el paseo en curso: si ahora hay una casa donde estaba, sale a la calle más cercana. */
+  /** Cambió la época con el paseo en curso: si ahora hay una casa o un cauce donde estaba, sale a donde se pisa. */
   function rearmarRejilla() {
     armarRejilla()
     if (!chocaEn(estado.x, estado.z)) return
@@ -38,7 +43,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     estado = { ...estado, x: p.x, z: p.z }
   }
   function aplicar() {
-    const y = suelo(estado.x, estado.z) + OJOS_M
+    const y = superficie.alturaEn(estado.x, estado.z) + OJOS_M
     const c = Math.cos(estado.mirada)
     camera.position.set(estado.x, y, estado.z)
     camera.lookAt(estado.x + Math.sin(estado.rumbo) * c, y + Math.sin(estado.mirada), estado.z - Math.cos(estado.rumbo) * c)

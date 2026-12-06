@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera, Scene } from 'three'
 import { crearModoManejar, crearVehiculo, crearSonido } from '../../src/manejar-modo.js'
+import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 import { VEHICULOS } from '../../src/manejar.js'
 import { repartoDeSombra } from '../../src/acabado.js'
 import { ACCIONES } from '../../src/controles.js'
@@ -207,5 +208,78 @@ describe('la huella del vehículo al subir y al cambiar de época', () => {
     // Assert
     expect(modo.vehiculo.id).toBe('ford-v8')
     expect(colaAdentro(modo.estado, modo.vehiculo)).toBe(false)
+  })
+})
+
+// #600: en coche también se cruza el Puente de Hierro por su tablero, y no por el cauce de al lado.
+describe('crearModoManejar sobre el Puente de Hierro (#600)', () => {
+  const aMundo = (px, py) => ({ x: px * 0.5, z: py * 0.5 })
+  const [A, B] = CALCE_HIERRO.cabezas.map(([px, py]) => aMundo(px, py))
+  const LARGO = Math.hypot(B.x - A.x, B.z - A.z)
+  const EJE = { x: (B.x - A.x) / LARGO, z: (B.z - A.z) / LARGO }
+  const LADO = { x: -EJE.z, z: EJE.x }
+  const CENTRO = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 }
+  const suelo = (x, z) => 900 + 0.01 * z - 3 * Math.exp(-((x - CENTRO.x) ** 2 + (z - CENTRO.z) ** 2) / 900)
+  const punto = (u, v = 0) => ({ x: CENTRO.x + EJE.x * u + LADO.x * v, z: CENTRO.z + EJE.z * u + LADO.z * v })
+  const avance = ({ x, z }) => (x - CENTRO.x) * EJE.x + (z - CENTRO.z) * EJE.z
+  const rasante = (p) => {
+    const t = Math.min(1, Math.max(0, (avance(p) + LARGO / 2) / LARGO))
+    return suelo(A.x, A.z) + (suelo(B.x, B.z) - suelo(A.x, A.z)) * t
+  }
+  const SOBRE_TABLERO = 0.12
+
+  function enElPuente({ desde, sentido = 1, epoca = 4 }) {
+    const oyentes = {}
+    const escena = new Scene()
+    const rumbo = Math.atan2(EJE.x * sentido, -EJE.z * sentido)
+    const modo = crearModoManejar({
+      camera: new PerspectiveCamera(35, 1, 5, 60000), escena,
+      ventana: { addEventListener: (t, f) => { oyentes[t] = f } }, lienzo: { addEventListener: (t, f) => { oyentes[`lienzo:${t}`] = f } },
+      cam: { now: { ...desde, dist: 10, yaw: -rumbo }, pausar: () => {} },
+      coords: { aMundo }, suelo, casas: () => datos, epoca: () => epoca, pedirCuadro: () => {},
+      sonido: crearSonido(() => contextoFalso()),
+    })
+    const manejar = (pasos) => {
+      oyentes.keydown({ code: 'KeyW', target: null, repeat: false, preventDefault() {}, stopImmediatePropagation() {} })
+      const muestras = []
+      for (let i = 0; i < pasos; i++) {
+        modo.update(0.05)
+        muestras.push({ ...modo.estado, y: escena.children.at(-1).position.y })
+      }
+      return muestras
+    }
+    return { modo, manejar }
+  }
+
+  test.each([
+    ['de norte a sur', 1],
+    ['de sur a norte', -1],
+  ])('en 1911 cruza %s sobre el tablero, a la altura de la rasante', (_, sentido) => {
+    const { modo, manejar } = enElPuente({ desde: punto(-sentido * (LARGO / 2 + 15)), sentido })
+    modo.entrar()
+
+    const muestras = manejar(400)
+
+    expect(avance(muestras.at(-1)) * sentido).toBeGreaterThan(LARGO / 2 + 10)
+    const medio = muestras.reduce((m, s) => (Math.abs(avance(s)) < Math.abs(avance(m)) ? s : m))
+    expect(medio.y).toBeCloseTo(rasante(medio) + SOBRE_TABLERO, 1)
+  })
+
+  test('en 1911 no cruza el cauce por fuera del tablero, 10 m al oeste del eje', () => {
+    const { modo, manejar } = enElPuente({ desde: punto(-(LARGO / 2 + 15), -10) })
+    modo.entrar()
+
+    const muestras = manejar(400)
+
+    expect(Math.max(...muestras.map(avance))).toBeLessThan(-LARGO / 4)
+  })
+
+  test('en 1946 no hay tablero invisible: va sobre el terreno', () => {
+    const { modo, manejar } = enElPuente({ desde: punto(-(LARGO / 2 + 15)), epoca: 6 })
+    modo.entrar()
+
+    const medio = manejar(400).reduce((m, s) => (Math.abs(avance(s)) < Math.abs(avance(m)) ? s : m))
+
+    expect(medio.y).toBeCloseTo(suelo(medio.x, medio.z), 1)
   })
 })
