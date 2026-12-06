@@ -717,8 +717,8 @@ describe('los atributos compactos de las casas', () => {
   const paquete = paqueteDeGeometria(crudo)
   const bytesPorVertice = Object.entries(ATRIBUTOS).reduce((s, [, a]) => s + a.n * a.Tipo.BYTES_PER_ELEMENT, 0)
 
-  test('59 bytes por vértice (eran 77; 69 antes del ancla en 16 bits y 65 antes de la posición en 16 bits)', () => {
-    expect(bytesPorVertice).toBe(59)
+  test('62 bytes por vértice (eran 77; 69 antes del ancla en 16 bits y 65 antes de la posición en 16 bits más su fracción)', () => {
+    expect(bytesPorVertice).toBe(62)
   })
   test('aInfo va en enteros de 16 bits: la distancia a la plaza en metros enteros; semilla, estilo y pisos, exactos', () => {
     expect(paquete.atributos.aInfo).toBeInstanceOf(Uint16Array)

@@ -17,16 +17,18 @@ function crudo({ posiciones = [4000.253, 0, -1200.507, 4010.751, 6.2, -1190.249,
   }
 }
 
-describe('compactarPosiciones: metros del mundo → enteros de 16 bits desde un origen', () => {
-  test('da enteros de 16 bits, un origen en metros enteros y el paso de un centímetro', () => {
+describe('compactarPosiciones: metros del mundo → enteros de 16 bits y su fracción en un byte, desde un origen', () => {
+  test('da enteros de 16 bits, la fracción en bytes, un origen en metros enteros y un paso que es potencia de dos', () => {
     // Act
-    const { enteros, origen, paso } = compactarPosiciones(crudo().posiciones)
+    const { enteros, finos, origen, paso } = compactarPosiciones(crudo().posiciones)
 
     // Assert
     expect(enteros).toBeInstanceOf(Int16Array)
     expect(enteros).toHaveLength(9)
+    expect(finos).toBeInstanceOf(Uint8Array)
+    expect(finos).toHaveLength(9)
     expect(paso).toBe(PASO_POSICION_M)
-    expect(PASO_POSICION_M).toBe(0.01)
+    expect(PASO_POSICION_M).toBe(1 / 64)
     expect(origen.every(Number.isInteger)).toBe(true)
   })
 
@@ -35,7 +37,7 @@ describe('compactarPosiciones: metros del mundo → enteros de 16 bits desde un 
     expect(origen).toEqual([200, 0, 400])
   })
 
-  test('cada vértice reconstruido queda a menos de medio paso del original', () => {
+  test('cada vértice reconstruido queda a menos de 0,04 mm del original', () => {
     // Arrange
     const c = crudo()
     const paquete = paqueteDeGeometria(c)
@@ -43,27 +45,46 @@ describe('compactarPosiciones: metros del mundo → enteros de 16 bits desde un 
     // Act + Assert
     for (let k = 0; k < 3; k++) {
       const p = posicionDeVertice(paquete, k)
-      for (let e = 0; e < 3; e++) expect(Math.abs(p[e] - c.posiciones[k * 3 + e])).toBeLessThanOrEqual(PASO_POSICION_M / 2 + 1e-3)
+      for (let e = 0; e < 3; e++) expect(Math.abs(p[e] - c.posiciones[k * 3 + e])).toBeLessThanOrEqual(PASO_POSICION_M / 512 + 1e-9)
     }
   })
 
   test('el pie de la casa (y = 0) sigue exactamente en 0: el shader lo reconoce por eso', () => {
-    const { enteros } = compactarPosiciones(new Float32Array([10, 0, 10, 20, 4.5, 20]))
-    expect(enteros[1]).toBe(0)
+    const { enteros, finos } = compactarPosiciones(new Float32Array([10, 0, 10, 20, 4.5, 20]))
+    expect([enteros[1], finos[1]]).toEqual([0, 0])
   })
 
-  test('una baldosa de más de 327 m desde su centro usa un paso del doble, en vez de fallar', () => {
+  test('lejos de la plaza, x y z vuelven exactas: dos paredes en el mismo plano siguen en el mismo plano', () => {
+    // Arrange: float32 a más de 512 m del origen del mundo (ahí su rejilla es más gruesa que la nuestra)
+    const posiciones = new Float32Array([4000.253, 0, -1200.507, 4010.751, 0, -1190.249, -777.123, 0, 2345.678])
+    const paquete = paqueteDeGeometria(crudo({ posiciones: [...posiciones] }))
+
+    // Act + Assert
+    for (let k = 0; k < 3; k++) {
+      const [x, , z] = posicionDeVertice(paquete, k)
+      expect(x).toBe(posiciones[k * 3])
+      expect(z).toBe(posiciones[k * 3 + 2])
+    }
+  })
+
+  test('la fracción de un vértice a la izquierda del origen también va de 0 a 255', () => {
+    const { enteros, finos, origen, paso } = compactarPosiciones(new Float32Array([-10.3, 0, 0, 10.3, 0, 0]))
+    expect(enteros[0]).toBeLessThan(0)
+    expect(origen[0] + (enteros[0] + finos[0] / 256) * paso).toBeCloseTo(-10.3, 4)
+  })
+
+  test('una baldosa de más de 512 m desde su centro usa un paso del doble, en vez de fallar', () => {
     // Act
-    const { enteros, origen, paso } = compactarPosiciones(new Float32Array([-400, 0, 0, 400, 0, 0]))
+    const { enteros, origen, paso } = compactarPosiciones(new Float32Array([-600, 0, 0, 600, 0, 0]))
 
     // Assert
     expect(paso).toBe(PASO_POSICION_M * 2)
-    expect(origen[0] + enteros[0] * paso).toBeCloseTo(-400, 5)
-    expect(origen[0] + enteros[3] * paso).toBeCloseTo(400, 5)
+    expect(origen[0] + enteros[0] * paso).toBeCloseTo(-600, 5)
+    expect(origen[0] + enteros[3] * paso).toBeCloseTo(600, 5)
   })
 
   test('sin vértices: nada, con el origen en la plaza', () => {
-    expect(compactarPosiciones(new Float32Array(0))).toEqual({ enteros: new Int16Array(0), origen: [0, 0, 0], paso: PASO_POSICION_M })
+    expect(compactarPosiciones(new Float32Array(0))).toEqual({ enteros: new Int16Array(0), finos: new Uint8Array(0), origen: [0, 0, 0], paso: PASO_POSICION_M })
   })
 
   test('posicionDeVertice lee también un paquete sin compactar (sin origen ni paso)', () => {
@@ -72,17 +93,19 @@ describe('compactarPosiciones: metros del mundo → enteros de 16 bits desde un 
 })
 
 describe('el paquete de una baldosa lleva la posición compacta (#614, fase 2.2)', () => {
-  test('position va en Int16, con el origen y el paso de la baldosa: 59 bytes por vértice', () => {
+  test('position va en Int16 y su fracción en aFino, con el origen y el paso de la baldosa: 62 bytes por vértice', () => {
     // Act
     const paquete = paqueteDeGeometria(crudo())
 
     // Assert
     expect(ATRIBUTOS.position.Tipo).toBe(Int16Array)
     expect(paquete.atributos.position).toBeInstanceOf(Int16Array)
+    expect(ATRIBUTOS.aFino).toMatchObject({ n: 3, Tipo: Uint8Array })
+    expect(paquete.atributos.aFino).toBeInstanceOf(Uint8Array)
     expect(paquete.origen).toEqual([4006, 0, -1195])
     expect(paquete.paso).toBe(PASO_POSICION_M)
     const bytes = Object.entries(ATRIBUTOS).reduce((s, [, { n, Tipo }]) => s + n * Tipo.BYTES_PER_ELEMENT, 0)
-    expect(bytes).toBe(59)
+    expect(bytes).toBe(62)
   })
 
   test('la esfera del paquete sigue en metros del mundo, medida con las posiciones originales', () => {
@@ -118,6 +141,8 @@ describe('la malla de la baldosa pone el origen y el paso en su matriz', () => {
     // Assert
     expect(g.attributes.position.array).toBeInstanceOf(Int16Array)
     expect(g.attributes.position.normalized).toBe(false)
+    expect(g.attributes.aFino.itemSize).toBe(3)
+    expect(g.attributes.aFino.normalized).toBe(false)
     expect(g.boundingSphere.center.x).toBeCloseTo((p.esfera.centro[0] - p.origen[0]) / p.paso, 3)
     expect(g.boundingSphere.radius).toBeCloseTo(p.esfera.radio / p.paso, 3)
   })
@@ -168,7 +193,8 @@ describe('los shaders de las casas llevan el vértice al mundo con la matriz de 
 
   test('el de la ciudad y el de sombra calculan enMundo y no vuelven a leer position como si fuera del mundo', () => {
     for (const v of [vertice(), crearMaterialSombraCiudad(U).vertexShader]) {
-      expect(v).toContain('vec3 enMundo = (modelMatrix * vec4(position, 1.0)).xyz;')
+      expect(v).toContain('attribute vec3 aFino;')
+      expect(v).toContain('vec3 enMundo = (modelMatrix * vec4(position + aFino * 0.00390625, 1.0)).xyz;')
       expect(v).toContain('vec3 transformed = enMundo;')
       expect(v).toContain(`vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M};`)
       expect(v).toContain('apoyoCasa(ancla, transformed.xz, enMundo.y < 0.01)')
@@ -207,8 +233,8 @@ describe('el detalle colonial lee los frentes de un paquete compacto', () => {
     const lejos = pared()
     for (let k = 0; k < 4; k++) lejos.atributos.position[k * 3] += 4000
     const m = { ...manzana, poligono: manzana.poligono.map(([x, z]) => [x + 4000, z]) }
-    const { enteros, origen, paso } = compactarPosiciones(lejos.atributos.position)
-    const compacto = { ...lejos, atributos: { ...lejos.atributos, position: enteros }, origen, paso }
+    const { enteros, finos, origen, paso } = compactarPosiciones(lejos.atributos.position)
+    const compacto = { ...lejos, atributos: { ...lejos.atributos, position: enteros, aFino: finos }, origen, paso }
 
     // Act
     const [enMetros] = extraerFrentes(lejos, [m])
