@@ -141,6 +141,23 @@ describe('rejillaDeCasas con las plantas de los hitos (T33j.7b, I1772-013)', () 
   test('la planta de un hito transitable (una plaza) se camina', () => {
     expect(choca(rejillaDeCasas(datos, 1, aMundo, plantas), 230, 230)).toBe(false)
   })
+
+  test('con `choque`, choca eso y no la planta: una galería abierta se camina entre el muro y los postes', () => {
+    const galeria = [{ id: 'estacion', nace: 1, muere: 0, planta: [[[300, 300], [340, 300], [340, 320], [300, 320]]],
+      choque: [[[300, 300], [340, 300], [340, 310], [300, 310]], [[319.8, 319.8], [320.2, 319.8], [320.2, 320.2], [319.8, 320.2]]] }]
+    const r = rejillaDeCasas(datos, 1, aMundo, galeria)
+    expect(choca(r, 320, 305)).toBe(true) // el cuerpo cerrado
+    expect(choca(r, 320, 315)).toBe(false) // la galería, a 5 m del muro y de los postes
+    expect(choca(r, 320, 320)).toBe(true) // un poste
+  })
+
+  test('una pieza de `choque` con su propia vida solo choca mientras está en pie', () => {
+    const corta = [{ id: 'estacion', nace: 1, muere: 0, planta: [[[300, 300], [340, 300], [340, 320], [300, 320]]],
+      choque: [{ nace: 1, muere: 3, poligono: [[319.8, 319.8], [320.2, 319.8], [320.2, 320.2], [319.8, 320.2]] }] }]
+    expect(choca(rejillaDeCasas(datos, 2, aMundo, corta), 320, 320)).toBe(true)
+    expect(choca(rejillaDeCasas(datos, 3, aMundo, corta), 320, 320)).toBe(false)
+    expect(choca(rejillaDeCasas(datos, 0, aMundo, corta), 320, 320)).toBe(false)
+  })
 })
 
 describe('la colisión de los hitos grandes y la entrada (revisión de #152)', () => {

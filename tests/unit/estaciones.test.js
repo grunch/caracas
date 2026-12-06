@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
   estaciones, estacionLaGuaira, MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA, ALTOS_LA_GUAIRA, GALERIA_M, RECORTE_OESTE_M,
 } from '../../src/hitos/datos/estaciones.js'
@@ -11,6 +12,11 @@ import { MARCAS } from '../../src/marcas-datos.js'
 import { validarMarcas, normalizarMarcas } from '../../src/marcas.js'
 import { TONO } from '../../src/hitos/piezas.js'
 import { crearCoords } from '../../src/coords.js'
+import { PARTES } from '../../src/hitos/partes.js'
+import { crearLienzo } from '../../src/hitos/lienzo.js'
+import { rejillaDeCasas, choca } from '../../src/a-pie.js'
+import { rectanguloPx } from '../../src/hitos/datos/marco.js'
+import { FICHAS_OESTE } from '../../src/oeste-fichas.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -52,6 +58,21 @@ describe('la galería: dónde van los apoyos', () => {
     const xs = apoyosDeGaleria(58.4, 14, 0.17)
     const pasos = xs.slice(1).map((x, i) => x - xs[i])
     for (const p of pasos) expect(p).toBeCloseTo(pasos[0], 9)
+  })
+
+  test('el techo apoya en los capiteles: no queda luz entre el tope de los apoyos y el agua', () => {
+    // sin piso alto, el techo de un agua baja hacia afuera; sobre el borde de adentro del capitel tiene que tocarlo
+    const lienzo = crearLienzo()
+    PARTES.galeria(lienzo.hito({ origen: { x: 0, z: 0 } }), { largo: 10, fondo: GALERIA_M, alto: ALTOS_LA_GUAIRA.galeria, subida: ALTOS_LA_GUAIRA.subida, apoyos: 3 })
+    const { posiciones } = lienzo.datos()
+    const ps = Array.from({ length: posiciones.length / 3 }, (_, i) => [posiciones[i * 3 + 1], posiciones[i * 3 + 2]])
+    const zs = ps.map(([, z]) => z)
+    const [zAfuera, zAdentro] = [Math.max(...zs), Math.min(...zs)] // los bordes del alero
+    const yEn = (z0) => Math.max(...ps.filter(([, z]) => Math.abs(z - z0) < 1e-6).map(([y]) => y))
+    const techo = (z) => yEn(zAfuera) + ((yEn(zAdentro) - yEn(zAfuera)) * (zAfuera - z)) / (zAfuera - zAdentro)
+    const capitel = ps.filter(([y, z]) => Math.abs(y - ALTOS_LA_GUAIRA.galeria) < 1e-6 && z > 0).map(([, z]) => z)
+    expect(capitel.length).toBeGreaterThan(0)
+    expect(techo(Math.min(...capitel))).toBeLessThanOrEqual(ALTOS_LA_GUAIRA.galeria + 1e-3)
   })
 
   test('rechaza menos de dos apoyos y un frente que no los cabe', () => {
@@ -171,5 +192,31 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
     expect(texto).toMatch(/no se copia en fuentes\/imagenes/)
     expect(texto).toMatch(/Los andenes no se dibujan/)
     expect(texto).toMatch(/Gran Ferrocarril/)
+  })
+
+  test('la ficha y el dossier dicen que en 1889 y 1911 la planta va más corta por el oeste', () => {
+    const { dudas } = FICHAS_OESTE['cano-amarillo']
+    expect(dudas).toMatch(new RegExp(`en 1889 y 1911, ${RECORTE_OESTE_M} m más cort`))
+    expect(dudas).not.toMatch(/planta del plano de 1936 en las cuatro épocas/)
+    expect(readFileSync('docs/rieles-evidencia.md', 'utf8')).toMatch(new RegExp(`en 1889 y 1911, ${RECORTE_OESTE_M} m más corta por el oeste`))
+  })
+
+  test('a pie, la galería se camina: chocan el cuerpo cerrado y los postes, no el corredor', () => {
+    const plantas = hitosConPlanta().filter((h) => h.id === 'estacion-la-guaira')
+    const aMundo = (px, py) => coords.aMundo(px, py)
+    const punto = (a, b) => { const [[px, py]] = rectanguloPx(MARCO_LA_GUAIRA, 0, 0, a, b); return coords.aMundo(px, py) }
+    const { ancho } = PLANTA_LA_GUAIRA
+    for (const e of [4, 5]) {
+      const r = rejillaDeCasas({ vertices: new Float32Array(), techos: new Uint32Array() }, e, aMundo, plantas)
+      const en = (a, b) => { const { x, z } = punto(a, b); return choca(r, x, z) }
+      expect(en(0, 0), `${e}: el cuerpo`).toBe(true)
+      expect(en(0, ancho / 2 - GALERIA_M / 2 - 0.4), `${e}: el corredor del frente`).toBe(false)
+      expect(en(0, ancho / 2 + 2), `${e}: la calle`).toBe(false)
+    }
+    // el poste de la esquina sureste del frente, desde 1936
+    const r = rejillaDeCasas({ vertices: new Float32Array(), techos: new Uint32Array() }, 5, aMundo, plantas)
+    const [xPoste] = apoyosDeGaleria(PLANTA_LA_GUAIRA.largo, 14, 0.12 * 1.4).slice(-1)
+    const poste = punto(xPoste, ancho / 2 - 0.12 * 1.4)
+    expect(choca(r, poste.x, poste.z)).toBe(true)
   })
 })
