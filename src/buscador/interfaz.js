@@ -222,7 +222,7 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
     borrar.hidden = !texto
     const posibles = sugerir(indice, texto, 2)
     cerrarLista()
-    const r = resolver(indice, texto)
+    const r = resolver(indice, texto, { epoca: epoca() })
     if (r.tipo === 'vacia') { limpiar(); return null }
     if (r.tipo !== 'moderna') return mostrar(r)
     // lo escrito no alcanza, pero solo puede ser una cosa: esa

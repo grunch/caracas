@@ -6,11 +6,12 @@
  * entre esas dos esquinas; "Esquina de Gradillas", un cruce; "Sociedad a Traposos n.º 12", una casa de esa
  * cuadra. Lo que no se reconoce queda como dirección moderna (la resuelve Nominatim, src/buscador/nominatim.js).
  *
- *   resolver(indice, consulta) → { tipo: 'cuadra' | 'esquina' | 'lugar' | 'moderna' | 'vacia', … }
+ *   resolver(indice, consulta, { epoca }) → { tipo: 'cuadra' | 'esquina' | 'lugar' | 'moderna' | 'vacia', … }
  *   sugerir(indice, consulta)  → lo que se ofrece mientras se escribe, cada cosa con su resultado
  *
  * Todo en píxeles del plano base; nada de DOM ni de red.
  */
+import { vivo } from './epocas.js'
 
 const ARTICULOS = new Set(['la', 'el', 'los', 'las'])
 const ABREVIATURAS = Object.freeze({
@@ -171,6 +172,14 @@ const resultadoEsquina = (indice, esquina, numero = null, exacta = true) => Obje
   otras: Object.freeze((indice.porClave.get(esquina.claves[0]) ?? []).filter((e) => e !== esquina && e.tipo === 'esquina' && e.nombre === esquina.nombre)),
 })
 
+/**
+ * De las entradas con el mismo nombre, la primera que está en pie en la época `epoca` (las esquinas siempre); sin
+ * época, o si ninguna lo está, la primera. Así un nombre que llevan dos edificios de épocas distintas (#601, la
+ * estación del Central de 1889 y la de 1911) lleva al de la época que se mira.
+ */
+const enPieEn = (entradas, epoca) => (epoca === null ? null
+  : entradas.find((e) => e.tipo !== 'lugar' || vivo(e.nace, e.muere, epoca) >= 0.5)) ?? entradas[0]
+
 const resultadoLugar = (lugar) => Object.freeze({ tipo: 'lugar', lugar, px: lugar.px })
 
 const resultadoCuadra = (indice, a, b, numero = null, exacta = true) => Object.freeze({
@@ -212,12 +221,12 @@ function particiones(indice, palabras) {
 }
 
 /** Entiende una consulta. Ver la gramática en specs/05. */
-export function resolver(indice, consulta) {
+export function resolver(indice, consulta, { epoca = null } = {}) {
   const { texto, numero } = separarNumero(consulta)
   const n = sinPrefijos(normalizar(texto.replace(/\s[-–—]\s/g, ' a ')))
   if (!n) return { tipo: 'vacia' }
   const entero = buscarNombre(indice, n)
-  if (entero?.exacta) return resultadoDe(indice, entero.entradas[0], numero, true)
+  if (entero?.exacta) return resultadoDe(indice, enPieEn(entero.entradas, epoca), numero, true)
 
   const lados = particiones(indice, n.split(' '))
   const [mejor] = lados.filter((l) => l.par).sort((p, q) => q.exactas - p.exactas)
@@ -225,7 +234,7 @@ export function resolver(indice, consulta) {
     const { par, exactas } = mejor
     return par.a === par.b ? resultadoEsquina(indice, par.a, numero, exactas === 2) : resultadoCuadra(indice, par.a, par.b, numero, exactas === 2)
   }
-  if (entero) return resultadoDe(indice, entero.entradas[0], numero, false)
+  if (entero) return resultadoDe(indice, enPieEn(entero.entradas, epoca), numero, false)
 
   // "de X a Y" con un solo lado conocido: se busca como dirección moderna, pero se puede decir qué falta
   const medio = lados.find((l) => l.separador === 'a' && (l.a?.exacta || l.b?.exacta))
