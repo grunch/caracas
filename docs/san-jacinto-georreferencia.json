@@ -70,5 +70,40 @@
   "cuerpo_sur_del_mercado": {
     "contorno_1936_px": "de x = 9405 a 9520 y de y ≈ 7140 a 7250: unos 57 × 55 m (3.135 m²)",
     "por_que_no_se_modela": "R13: el mercado (3.652 m²) más el cuerpo sur ocuparían el 67 % de la manzana del mapa V1772-37223-0-0 (10.092 m² desde 1889), por encima del 50 % de «ocupa buena parte»; la regla retiraría la manzana entera de 1911 a 1946, con sus 28 casas, también las que el plano de 1936 dibuja al sur del mercado y al oeste del pasaje. Hace falta antes la manzana por época en el generador (desde 1889, la cuadra del plano de 1936 con la plaza, el pasaje, el mercado y las casas como unidades propias)."
+  },
+  "plaza_por_plano": {
+    "nota": "#573. Lecturas de la plaza sobre cada plano calzado (píxeles del mosaico de 1936, 0,5 m por píxel), por color o por línea, en filas cada 10 px; medidas «unos», con un error de un par de metros más el del calce. El cuadro del mapa (43,5 × 23 m) es el mismo en las seis épocas: ver `en_el_mapa`.",
+    "1772": {
+      "lectura": "blanco sin rótulo al oeste y al norte del símbolo de la iglesia (x = 9380 a 9430, y = 7065 a 7125): de la calle del oeste (x ≈ 9283) a x ≈ 9370 a la altura de y = 7100, y del otro lado de la calle del norte hasta y ≈ 7155–7173 por el sur",
+      "en_el_mapa": "dentro de la manzana del mapa el blanco coincide con el cuadro por el este (a unos 5 m) y llega unos 15 m más al sur; lo que cruza la calle del norte no se dibuja"
+    },
+    "1843": {
+      "lectura": "blanco de x ≈ 9290 a 9415 y de y ≈ 7010 a 7150, con un recuadro suelto de 9345 a 9405 y de 7100 a 7150, sin letra",
+      "en_el_mapa": "llega unos 20 m más al este que el cuadro, hasta donde el mapa pone la iglesia de 1772 (que en 1843 se dibuja igual); el sur coincide"
+    },
+    "1889": {
+      "lectura": "plaza B en verde: a la altura de y = 7100, de x = 9298 a 9383 (42,5 m); de norte a sur, de y ≈ 7045 a 7140 (47 m); franja libre de x = 9383 a 9426 (unos 20 m) hasta el rosa del mercado 23",
+      "en_el_mapa": "unos 42 × 47 m contra 23 × 43,5: el solar de 1889 conserva el ancho del mercado de 1897 (83 m) y ocupa la franja y parte de la plaza"
+    },
+    "1911": {
+      "lectura": "blanco con la «S»: a la altura de y = 7100, de la línea del oeste (x ≈ 9306) al rojo del mercado 43 (x ≈ 9392), unos 42 m; de y ≈ 7055 a 7133, unos 40 m (la rosa de los vientos tapa el borde norte)",
+      "en_el_mapa": "unos 42 × 40 m, pegada al mercado; el cuadro se queda en 23 m por el ancho del mercado"
+    },
+    "1936": {
+      "lectura": "«Plaza El Venezolano»: de x ≈ 9305 a 9385 en la mitad norte y de 9298 a 9373 en la sur (el mercado entra en escalón), de y ≈ 7028 a 7125: unos 40 × 47 m; al sur, el pasaje",
+      "en_el_mapa": "unos 40 × 47 m, pegada al mercado; el cuadro se queda en 23 m",
+      "pedestal": {
+        "centro_px": [
+          9340.5,
+          7077.5
+        ],
+        "contorno_px": "de x = 9337 a 9344 y de y = 7075 a 7080: 3 × 2,5 m (±0,5 m)",
+        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en el mapa va en el centro del cuadro, a unos 14 m de este punto"
+      }
+    },
+    "1946": {
+      "lectura": "blanco sin rótulo y sin borde propio hacia las calles; no se ve el cuadrado del pedestal en la vista publicada (public/plano/1946, 2,27 px del mosaico por píxel); el original no se leyó a resolución completa",
+      "en_el_mapa": "el mismo cuadro, sin pedestal"
+    }
   }
 }
