@@ -48,7 +48,7 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
     // plazas de #389–#391 y #392–#394 las huellas de 1889 de #365 y #366 y la plaza de San Jacinto (#245), que entraron después
     const i = HITOS.findIndex((h) => h.id === IDS[0])
-    expect(HITOS.slice(i, HITOS.findIndex((h) => h.id === 'tranvia-la-pastora') + 1).map((h) => h.id)).toEqual([...IDS, ...[...plazasCentro, ...plazasEstatuas, ...ocio1889, ...calvarioPaseo].map((h) => h.id), 'plaza-venezolano', 'los-caobos', 'plazas-india', 'patio-la-guaira', 'patio-central', 'patio-palo-grande', 'tranvias-1911', 'tranvias-1889', 'tranvia-la-pastora'])
+    expect(HITOS.slice(i, HITOS.findIndex((h) => h.id === 'tranvias-1889') + 1).map((h) => h.id)).toEqual([...IDS, ...[...plazasCentro, ...plazasEstatuas, ...ocio1889, ...calvarioPaseo].map((h) => h.id), 'plaza-venezolano', 'los-caobos', 'plazas-india', 'patio-la-guaira', 'patio-central', 'patio-palo-grande', 'tranvias-1911', 'tranvias-1889'])
     expect(validarHitos(plazasHistoricas, PLANO)).toEqual([])
   })
 
