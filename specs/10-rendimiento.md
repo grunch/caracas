@@ -119,8 +119,8 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 334,4 kB con gzip, tope 337), los workers (287,7 kB,
-tope 290), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 252,3 kB con gzip, tope 255), los workers (283,7 kB,
+tope 286), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 
@@ -184,6 +184,23 @@ marcas. Medido: entrada 312,8 → 265,8 kB con gzip; los bloques de las marcas (
 (9,5 kB, compartido por marcas y fichas) se bajan igual al abrir. Lo vigila `tests/unit/entrada-sin-marcas.test.js`:
 ningún import estático desde `src/main.js` llega a `src/marcas-datos.js` ni a los módulos que reúne (tampoco a
 `src/hitos/fuentes.js`, que ya solo pedían las marcas: sale de la entrada con ellas).
+
+**three.js podado en los workers y los shaders sin comentarios** (06-12-2026, T76.A11,
+[#422](https://github.com/grunch/caracas/issues/422)). Cada hito nuevo sumaba unos kB a los workers y la tanda
+T81–T87 subió los topes a 316 y 265. Medido sobre `main` 233198a3, los workers se llevaban 313,4 kB y no por los
+hitos: `import … from 'three'` da `build/three.module.js`, que trae entero `build/three.core.js` (animación,
+texturas, cámaras, cargadores) porque Rollup no lo puede podar, y el worker de las casas, que solo usa
+`ShapeUtils` y `Vector2`, pesaba 39,6 kB, casi todo de three.js. En los workers, el plugin
+`tools/rendimiento/three-workers-vite.mjs` resuelve `'three'` a `three/src/Three.js`: el mismo código de la misma
+versión, en módulos que el paquete declara sin efectos al importarse, que sí se podan uno a uno. La página no lo
+usa: el build de three.js le quita los comentarios a sus shaders y con los fuentes la entrada crecía 3 kB. Y la
+entrada llevaba los comentarios de nuestros shaders: los literales `/* glsl */` explican en español cada función,
+y eso viajaba entero. `tools/rendimiento/glsl-min.mjs` (un plugin al servir y al construir, no en los tests, que
+leen los shaders como están escritos) quita los comentarios y la sangría y conserva los saltos de línea (las
+directivas del preprocesador terminan en el suyo) y cada interpolación `${…}`; un comentario que encierra una
+queda tal cual, porque su valor podría cerrarlo antes. `tests/unit/glsl-min.test.js` comprueba en cada shader del
+sitio que quedan las mismas palabras de GLSL en el mismo orden. Medido: entrada 264,7 → 252,3 kB, workers 313,4 →
+283,7 kB (casas 39,6 → 16,5, hitos 273,8 → 267,1); los mismos triángulos por cuadro en las tres vistas.
 
 ## 4. Cómo está hecho
 
