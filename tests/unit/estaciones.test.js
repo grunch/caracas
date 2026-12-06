@@ -290,14 +290,29 @@ describe('la estación Santa Rosa del Ferrocarril Central (#564)', () => {
     }
   })
 
-  test('la marca del Ferrocarril Central apunta al hito y cae sobre él desde 1911', () => {
-    const fila = MARCAS.find((m) => m.id === 'fc-central')
-    expect(fila.hito).toBe('estacion-central')
-    expect(fila.nace).toBe(3)
-    const [marca] = normalizarMarcas([fila], { hitos: HITOS, coords })
-    for (const e of [4, 5, 6]) expect(dentro('estacion-central', [marca.px, marca.py], e)).toBe(true)
-    // en 1889 el punto queda fuera del edificio de Mestre: límite R9 «punto fuera del antecedente»
-    expect(dentro('estacion-central-1889', [marca.px, marca.py], 3)).toBe(false)
+  test('la estación del Central tiene una marca por época, sobre el edificio de esa época, y nunca dos a la vez (#601)', () => {
+    // Arrange: las dos marcas de la estación, con vidas que no se pisan
+    const filas = MARCAS.filter((m) => ['fc-central', 'estacion-central-1889'].includes(m.id))
+    const marcas = normalizarMarcas(filas, { hitos: HITOS, coords })
+    const de = (id) => marcas.find((m) => m.id === id)
+
+    // Act / Assert: en 1889, la de Mestre sobre su planta; desde 1911, la de 1936 sobre la suya
+    expect(filas.map((f) => [f.id, f.hito]).sort()).toEqual([['estacion-central-1889', 'estacion-central-1889'], ['fc-central', 'estacion-central']])
+    expect([de('estacion-central-1889').nace, de('estacion-central-1889').muere]).toEqual([3, 4])
+    expect([de('fc-central').nace, de('fc-central').muere]).toEqual([4, 0])
+    for (const e of [3, 4, 5, 6]) {
+      const vivas = marcas.filter((m) => m.nace <= e && (m.muere === 0 || e < m.muere))
+      expect(vivas, `época ${e}`).toHaveLength(1)
+      const [m] = vivas
+      expect(dentro(m.hito, [m.px, m.py], e), `${m.id} en la época ${e}`).toBe(true)
+    }
+    // el punto de 1936 sigue donde estaba: las rutas del tren y el calce no se mueven
+    expect([de('fc-central').px, de('fc-central').py]).toEqual([13337, 7690])
+  })
+
+  test('el límite R9 «punto fuera del antecedente» de fc-central en 1889 ya no hace falta (#601)', () => {
+    const limites = JSON.parse(readFileSync(new URL('../../specs/reglas/limites-1889.json', import.meta.url), 'utf8')).marcas
+    expect(limites.filter((l) => l.elemento === 'fc-central' || l.elemento === 'estacion-central-1889')).toEqual([])
   })
 
   test('cita los planos, Gómez y la FAC con enlace, y dice lo que es estimado y lo que no se modela', () => {
