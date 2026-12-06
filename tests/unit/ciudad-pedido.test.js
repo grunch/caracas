@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { partesDeCiudad, atenderPedido, pedirCiudad } from '../../src/ciudad-pedido.js'
+import { pedirCiudad } from '../../src/ciudad-pedido.js'
+import { partesDeCiudad, atenderPedido } from '../../src/ciudad-partes.js'
 import { empacarTecho, extruirTechos, transferiblesDe } from '../../src/ciudad.js'
 import { crearCoords } from '../../src/coords.js'
 import { seVeEntre } from '../../src/baldosas.js'

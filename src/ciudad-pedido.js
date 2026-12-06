@@ -6,9 +6,6 @@
  * Si no hay worker, o uno falla, su parte se levanta acá mismo, cediendo el hilo entre baldosa y baldosa.
  */
 import { crearCoords } from './coords.js'
-import { partesDeCiudad } from './ciudad-partes.js'
-
-export { partesDeCiudad, atenderPedido } from './ciudad-partes.js'
 
 const cederElHilo = () => new Promise((ok) => setTimeout(ok))
 
@@ -18,11 +15,18 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * cuando todas las partes terminaron ese pase. La promesa se cumple cuando llegó la ciudad entera y falla si
  * los datos no sirven. `avisar` recibe el motivo cuando una parte se levanta en este hilo (o cuando no llegó el
  * módulo que reparte el pak: `cargarReparto`).
+ * Con `zonas` (las de supresión de los hitos), cada parte suprime sus casas antes de levantarlas (src/ciudad-partes.js)
+ * y `alSuprimir(vida)` recibe, una vez, la vida del pak entero con los hitos puestos, apenas la mandaron todas las
+ * partes (antes de que terminen de levantar); la promesa se cumple con `{ vida }` (sin zonas, con `{}`). Las casas sin
+ * huella no se levantan, pero van a la parte 0 para que las suprima (src/ciudad-reparto.js): chocan al caminar.
  */
 export function pedirCiudad({
-  datos, plano, primera = null, cuantos = 1, crearTrabajador = null,
-  alLlegar, alTerminarPase = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
+  datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null,
+  alLlegar, alTerminarPase = () => {}, alSuprimir = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
   cargarReparto = () => import('./ciudad-reparto.js'),
+  // lo que levanta las casas en este hilo (sin workers, o si uno falla) llega aparte: con él, la extrusión entera y la
+  // supresión de techos, que con workers no hacen falta en la página (#422, C1b)
+  cargarPartes = () => import('./ciudad-partes.js'),
 }) {
   const de = crearTrabajador ? Math.max(1, cuantos) : 1
   const terminaron = new Map() // pase → cuántas partes lo terminaron
@@ -30,13 +34,24 @@ export function pedirCiudad({
     terminaron.set(pase, (terminaron.get(pase) ?? 0) + 1)
     if (terminaron.get(pase) === de) alTerminarPase(pase)
   }
+  // la vida de todo el pak con los hitos puestos: cada parte escribe la de sus casas (las del halo, repetidas, dan igual)
+  const vida = zonas ? (datos.vida ? Uint32Array.from(datos.vida) : new Uint32Array(datos.techos.length / 4)) : null
+  let faltanVidas = de
+  const recibirVida = (suya, numeros) => {
+    if (numeros) numeros.forEach((t, k) => { vida[t] = suya[k] })
+    else vida.set(suya)
+    if (--faltanVidas === 0) alSuprimir(vida)
+  }
 
-  function unaParte({ datos: suyos, baldosas = null, parte = 0 }) {
-    const pedido = baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }
+  function unaParte({ datos: suyos, baldosas = null, parte = 0, numeros = null }) {
+    const pedido = { ...(baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }), ...(zonas ? { zonas } : {}) }
     const llegaron = new Set() // lo que esta parte ya entregó: si el worker se cae a medias, no se repite
     const pasesHechos = new Set()
+    let vidaHecha = false
     const recibir = (mensaje) => {
-      if (mensaje.baldosa) {
+      if (mensaje.vida) {
+        if (!vidaHecha) { vidaHecha = true; recibirVida(mensaje.vida, baldosas ? numeros : null) }
+      } else if (mensaje.baldosa) {
         const clave = `${mensaje.baldosa.id}|${mensaje.baldosa.pase}`
         if (!llegaron.has(clave)) { llegaron.add(clave); alLlegar(mensaje.baldosa) }
       } else if (mensaje.finDePase !== undefined && !pasesHechos.has(mensaje.finDePase)) {
@@ -46,6 +61,7 @@ export function pedirCiudad({
     }
     const aMano = async (motivo) => {
       if (motivo) avisar(`ciudad: las casas se levantan en el hilo de la página (${motivo})`)
+      const { partesDeCiudad } = await cargarPartes()
       for (const mensaje of partesDeCiudad(pedido)) {
         recibir(mensaje)
         await ceder() // entre baldosa y baldosa, la página atiende a quien la toca
@@ -75,8 +91,9 @@ export function pedirCiudad({
       trabajador.postMessage(pedido)
     })
   }
+  const fin = () => (vida ? { vida } : {})
   return (async () => {
-    if (de === 1) return unaParte({ datos })
+    if (de === 1) return unaParte({ datos }).then(fin)
     // cada worker recibe solo sus baldosas y el halo de sus vecinas, no el pak entero (src/ciudad-reparto.js); las
     // partes se arman de a una y entre una y otra la página respira. El módulo llega aparte (no hace falta al abrir);
     // si no llega, cada worker recibe el pak entero y se queda con su parte, como antes
@@ -92,5 +109,6 @@ export function pedirCiudad({
       enCamino.push(enviada)
     }
     await Promise.all(enCamino)
+    return fin()
   })()
 }
