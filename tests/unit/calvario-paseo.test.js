@@ -36,8 +36,9 @@ describe('el paseo de El Calvario, por plano, es suelo (#436)', () => {
     expect(HITOS.filter((h) => h.id === 'calvario-paseo')).toEqual([paseoCalvario])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás van los hitos de
     // suelo y de vías que entraron después (#245, #265, #273)
-    expect(HITOS.at(-9)).toBe(paseoCalvario)
-    expect(HITOS.slice(-8, -2).map((h) => h.id)).toEqual(['plaza-venezolano', 'los-caobos', 'plazas-india', 'patio-la-guaira', 'patio-central', 'patio-palo-grande']) // detrás, las líneas de tranvía de 1911 y de 1889 (#274)
+    const fin = HITOS.findIndex((h) => h.id === 'tranvias-1889') + 1 // hasta los tranvías de 1889 (#274): detrás van los que entraron después (#567)
+    expect(HITOS.at(fin - 9)).toBe(paseoCalvario)
+    expect(HITOS.slice(fin - 8, fin - 2).map((h) => h.id)).toEqual(['plaza-venezolano', 'los-caobos', 'plazas-india', 'patio-la-guaira', 'patio-central', 'patio-palo-grande']) // detrás, las líneas de tranvía de 1911 y de 1889 (#274)
     expect(validarHitos(calvarioPaseo, PLANO)).toEqual([])
   })
 
