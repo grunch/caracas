@@ -44,6 +44,7 @@ import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
 import { MARCAS_CAMINOS } from './caminos-datos.js'
 import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
+import { MARCAS_GASOMETRO } from './gasometro-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -446,4 +447,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CAMINOS, // #270: los caminos de salida del plano de 1889, La Guaira y Petare (src/caminos-datos.js)
   ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
   ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
+  ...MARCAS_GASOMETRO, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, en 1889 (src/gasometro-datos.js)
 ])
