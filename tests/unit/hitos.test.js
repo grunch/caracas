@@ -170,7 +170,10 @@ describe('construirHitos', () => {
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(728_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_208_000)
+    // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
+    // 1.207.046, se miden 727.597 y 1.208.050; el tope del total sube a 1.211.000 (lo medido más 2.000, redondeado hacia arriba)
+    // y el de antes de 1936 queda en 728.000, en los dos archivos.
+    expect(datos.indices.length / 3).toBeLessThan(1_211_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
@@ -200,7 +203,7 @@ describe('construirHitos', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
       // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366), la del Olimpia de 1911 (#571) y los trazados de #265 y #266
-      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'||id==='tranvias-1889'||id==='tranvia-la-pastora'||id==='lineas-ferrocarril'||id==='caminos-1889'||id==='circo-teatro-olimpia'
+      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'||id==='tranvias-1889'||id==='tranvia-la-pastora'||id==='lineas-ferrocarril'||id==='caminos-1889'||id==='cementerio-britanico'||id==='cementerio-aleman'||id==='circo-teatro-olimpia' // #568: muros y césped sobre el terreno; #571: la huella del Olimpia
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
       const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)
