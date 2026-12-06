@@ -34,5 +34,84 @@
   "desacuerdos": [
     "Las plantas de 1889 y 1911 no coinciden: la de Mestre empieza unos 20 m más al norte, mide 2.009 m² y tiene el ala oriental escalonada; la de Razetti mide 1.325 m² y tiene el lado noreste en chaflán. La diferencia pasa del error de los dos calces (7,81 y 6,89 m RMS): no se fuerza una planta común."
   ],
-  "r13": "Medido el 6-12-2026 con tools/geo/hitos_manzanas.py (vía tools/hitos-manzanas.mjs, con hitosConPlanta más los dos hitos) contra los informes de fuentes/derivados/retiro1889 y retiro1911 (del 5-12-2026), con y sin los hitos. 1889: la Casa de Moneda (2.009 m²) cae en V1772-37022-0-0 (10.879 m²): la parte de la huella dentro de la manzana (1.664 m², el 82,8 %) cubre el 15,3 % de ella, clase «chico», se conserva. El resto de la huella (345 m²) queda al norte, hacia el barranco del Catuche, que el límite del modelo deja fuera. 1911: el Cuartel del Cuño (1.325 m²) cae entero en la misma manzana, el 12,2 % de ella, clase «chico», se conserva. Ninguna otra manzana ni otro hito cambia."
+  "r13": "Medido el 6-12-2026 con tools/geo/hitos_manzanas.py (vía tools/hitos-manzanas.mjs, con hitosConPlanta más los dos hitos) contra los informes de fuentes/derivados/retiro1889 y retiro1911 (del 5-12-2026), con y sin los hitos. 1889: la Casa de Moneda (2.009 m²) cae en V1772-37022-0-0 (10.879 m²): la parte de la huella dentro de la manzana (1.664 m², el 82,8 %) cubre el 15,3 % de ella, clase «chico», se conserva. El resto de la huella (345 m²) queda al norte, hacia el barranco del Catuche, que el límite del modelo deja fuera. 1911: el Cuartel del Cuño (1.325 m²) cae entero en la misma manzana, el 12,2 % de ella, clase «chico», se conserva. Ninguna otra manzana ni otro hito cambia.",
+  "escuela1936": {
+    "fecha": "2026-12-06",
+    "datos": "release datos-2026-12-06-47a0503 (main 47a05037), public/datos/ciudad.pak",
+    "pak_sha256": "c3bd67e1a0eb9b8ca5d1c72bf39e4932d073dc3e32f95222626f891bffa3bf5a",
+    "centroAnterior_px": [
+      8930,
+      5472
+    ],
+    "marca_px": [
+      8900,
+      5462
+    ],
+    "casa": {
+      "techo": 2041,
+      "manzana": "V1772-37177-0-0 (el id que en los datos de #610 era V1772-37022-0-0; 23 casas, 11.224 m² en fuentes/derivados/retiro1936)",
+      "epocasEnPie": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "huella_px": [
+        [
+          8916.7,
+          5478.79
+        ],
+        [
+          8858,
+          5471.95
+        ],
+        [
+          8858,
+          5470.23
+        ],
+        [
+          8858.1,
+          5469
+        ],
+        [
+          8859,
+          5469
+        ],
+        [
+          8859,
+          5460
+        ],
+        [
+          8860,
+          5460
+        ],
+        [
+          8860,
+          5456.09
+        ],
+        [
+          8860.46,
+          5451
+        ],
+        [
+          8861,
+          5451
+        ],
+        [
+          8861,
+          5445.09
+        ],
+        [
+          8861.16,
+          5443.34
+        ],
+        [
+          8920.03,
+          5450.21
+        ]
+      ],
+      "areaM2": 424
+    },
+    "medicion": "tools/solares-vacios.mjs daba la marca sobre suelo vacío en 1936 y 1946. Las casas genéricas de la manzana (techos 2036–2055 del pak, vida 1772–1946) la rodean por el oeste, el sur y el este con unos 30 m de fondo, y el centro es el patio: ningún techo cubre [8930, 5472] en ninguna época, ni en la vida del pak ni con los hitos puestos (suprimirTechos). La supresión de casa-de-moneda-cuno y cuartel-del-cuno solo les quita 1889, 1911 o las dos a los techos 2040–2043; en 1936 y 1946 siguen en pie. No es un error de la supresión: es el hueco del patio. El techo más cercano es el 2041, a 6,2 m del centro del bloque. La marca va en [8900, 5462], el centro (promedio de vértices) de la parte de ese techo que cae dentro del bloque n.º 37 (273 m²), a 15,8 m del punto anterior. Así sigue dentro de la planta del cuartel de 1911 y queda sobre una casa en pie en 1936 y 1946, que representa la masa edificada que el DCN pinta en toda la manzana. No se declara «solar vacío»: el edificio existía; el hueco es del modelo, no del lugar."
+  }
 }

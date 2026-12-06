@@ -134,11 +134,11 @@ describe('marcas y fichas de El Cuño', () => {
     expect(nombreEn(marcas.find((x) => x.id === 'cuartel-del-cuno'), 4).nombre).toBe('Cuartel del Cuño')
   })
 
-  test('la escuela no lleva hito y su punto es el centro del cuartel de 1911', () => {
+  test('la escuela no lleva hito y su punto cae dentro del cuartel de 1911', () => {
     const escuela = MARCAS_EL_CUNO.find((m) => m.id === 'escuela-artes-plasticas-cuno')
     expect(escuela.hito).toBeUndefined()
     expect(puntoEnPoligono(PUNTO_ESCUELA_PX, CONTORNO_37_PX)).toBe(true)
-    expect([cuartelDelCuno.x, cuartelDelCuno.y]).toEqual([...PUNTO_ESCUELA_PX])
+    expect([cuartelDelCuno.x, cuartelDelCuno.y]).toEqual([8930, 5472])
   })
 
   test('el buscador encuentra los dos edificios con su época', () => {
