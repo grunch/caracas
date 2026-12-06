@@ -35,34 +35,50 @@ export const ALTOS_LA_GUAIRA = Object.freeze({ muro: 5, techo: 2, galeria: 3.5, 
 /** Apoyos de la galería: la foto deja contar unos 12 a 14 vanos en el frente. */
 export const APOYOS_LA_GUAIRA = Object.freeze({ frente: 14, lado: 4 })
 
-const plantaLaGuaira = rectanguloPx(MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA.largo, PLANTA_LA_GUAIRA.ancho)
-const reservaLaGuaira = rectanguloPx(MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA.largo + 2 * HOLGURA_M, PLANTA_LA_GUAIRA.ancho + 2 * HOLGURA_M)
+/**
+ * Antes de 1936 el edificio va 4 m más corto por el oeste, con el largo de la barra roja de Razetti (1911), que empieza
+ * en (6925, 6539): la vía del Gran Ferrocarril de ese plano pasa justo al oeste de ella, por donde el plano de 1936
+ * pone la punta oeste del edificio.
+ */
+export const RECORTE_OESTE_M = 4
 
-const partesLaGuaira = () => {
-  const { largo, ancho } = PLANTA_LA_GUAIRA
+/** La planta y la reserva (con su holgura) del edificio, recortado `recorte` metros por el oeste. */
+const plantaLaGuaira = (recorte, holgura = 0) => rectanguloPx(MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA.largo - recorte + 2 * holgura, PLANTA_LA_GUAIRA.ancho + 2 * holgura, recorte / 2)
+
+const partesLaGuaira = (recorte, vida) => {
+  const { ancho } = PLANTA_LA_GUAIRA
+  const largo = PLANTA_LA_GUAIRA.largo - recorte
+  const centro = recorte / 2
   const g = GALERIA_M
   const [cuerpoLargo, cuerpoAncho] = [largo - g, ancho - g]
   const { muro, techo, galeria, subida } = ALTOS_LA_GUAIRA
-  const comunGaleria = { tipo: 'galeria', fondo: g, alto: galeria, subida, colorApoyos: TONO.MADERA, teja: TONO.ZINC }
+  const comunGaleria = { tipo: 'galeria', fondo: g, alto: galeria, subida, colorApoyos: TONO.MADERA, teja: TONO.ZINC, ...vida }
   return [
     // el cuerpo cerrado, corrido hacia el noroeste lo que ocupa la galería: techo de chapa a cuatro aguas
-    { tipo: 'cuerpo', a: -g / 2, b: -g / 2, largo: cuerpoLargo, ancho: cuerpoAncho, alto: muro, techo: 'cuatro', altoTecho: techo, teja: TONO.ZINC },
+    { tipo: 'cuerpo', a: centro - g / 2, b: -g / 2, largo: cuerpoLargo, ancho: cuerpoAncho, alto: muro, techo: 'cuatro', altoTecho: techo, teja: TONO.ZINC, ...vida },
     // la galería del frente, a todo lo largo (dobla la esquina sureste), y la del lado este
-    { ...comunGaleria, a: 0, b: ancho / 2 - g / 2, largo, apoyos: APOYOS_LA_GUAIRA.frente },
-    { ...comunGaleria, a: largo / 2 - g / 2, b: -g / 2, giro: Math.PI / 2, largo: cuerpoAncho, apoyos: APOYOS_LA_GUAIRA.lado },
+    { ...comunGaleria, a: centro, b: ancho / 2 - g / 2, largo, apoyos: APOYOS_LA_GUAIRA.frente },
+    { ...comunGaleria, a: centro + largo / 2 - g / 2, b: -g / 2, giro: Math.PI / 2, largo: cuerpoAncho, apoyos: APOYOS_LA_GUAIRA.lado },
   ]
 }
+
+const ANTES_DE_1936 = Object.freeze({ nace: 3, muere: 5 })
+const DESDE_1936 = Object.freeze({ nace: 5, muere: 0 })
+const reservaLaGuaira = plantaLaGuaira(0, HOLGURA_M) // la reserva es la de 1936 en las cuatro épocas: la corta cabe en ella
 
 export const estacionLaGuaira = Object.freeze({
   // Nace en 1889: la línea abre en 1883 y el plano de Mestre ya dibuja el edificio de cabecera. No muere: la línea
   // cierra en 1951 o 1952, después de la última época.
   id: 'estacion-la-guaira', nombre: 'Estación del ferrocarril de La Guaira', ...MARCO_LA_GUAIRA, nace: 3, muere: 0,
-  planta: [plantaLaGuaira],
+  plantaPorEpoca: [
+    { ...ANTES_DE_1936, poligonos: [plantaLaGuaira(RECORTE_OESTE_M)] },
+    { ...DESDE_1936, poligonos: [plantaLaGuaira(0)] },
+  ],
   suprime: [reservaLaGuaira], sinArboles: [reservaLaGuaira], solarCompleto: true,
-  partes: partesLaGuaira(),
+  partes: [...partesLaGuaira(RECORTE_OESTE_M, ANTES_DE_1936), ...partesLaGuaira(0, DESDE_1936)],
   fuente: `${P89} («Estación»: el edificio de cabecera, de unos 57 × 20 m, que cierra por el sur los dos galpones del patio); ${P11} («Estación Caracas»: la barra roja de unos 56 m al sur de los dos galpones); ${P36} («Estación del F.C. de La Guaira»: el cuerpo de unos 58 × 15 m que cierra el patio frente a la «Plaza Sta. Inez»); ${P46} (el mismo frente sur del patio, sin el edificio distinguible); ${FOTO_DEGOLYER} (el edificio de pasajeros de un piso, con galería corrida sobre postes en el frente y en el lado este y techos de chapa, con los galpones detrás); ${ENGINEER} (en 1909 la estación de Caracas era de madera); ${CILENTO} (la estación Caracas en Santa Inés, Caño Amarillo)`,
   verificar: [
-    'Planta del plano DCN de 1936 leída a ojo, girada unos 10° (no es mensura): unos 58,4 × 14,8 m. La barra roja de Razetti (1911) mide lo mismo de largo y cae unos 5 m al sur, dentro de su calce. El plano de Mestre (1889) dibuja un cuerpo de unos 57 × 20 m unos 40 m al oeste-noroeste, como la vía férrea de ese mismo plano: se toma como el error del calce en el borde de la hoja y va la planta de 1936 en las cuatro épocas.',
+    'Planta del plano DCN de 1936 leída a ojo, girada unos 10° (no es mensura): unos 58,4 × 14,8 m. La barra roja de Razetti (1911) mide lo mismo de largo y cae unos 5 m al sur, dentro de su calce; su punta oeste empieza unos 4 m más al este, donde la vía del Gran Ferrocarril de ese plano pasa al oeste de ella, y antes de 1936 el edificio va con ese largo (54,4 m). El plano de Mestre (1889) dibuja un cuerpo de unos 57 × 20 m unos 40 m al oeste-noroeste, como la vía férrea de ese mismo plano: se toma como el error del calce en el borde de la hoja y va la planta de 1936 (o la de 1911) en las cuatro épocas.',
     'Que el edificio de 1936 sea el mismo de 1890 no está probado: The Engineer (1909) lo da de madera y cuenta un proyecto para ampliarlo o rehacerlo en concreto armado, sin decir si se hizo. Los planos de 1911 y 1936 dibujan un cuerpo del mismo largo en el mismo sitio. El plano de 1946 (4 m por píxel) no distingue el edificio del resto del patio: se sigue por continuidad hasta el cierre de la línea, en 1951 o 1952.',
     'Alturas, galería y techo salen de la foto DeGolyer (hacia 1890–1896), estimados por la escala de la gente y las carretas, no medidos: muros de 5 m, galería de 3,5 m al alero y 3 m de fondo, techo de chapa a cuatro aguas. La foto no tiene licencia registrada en el repo: va como referencia de consulta citada, no se copia en fuentes/imagenes.',
     'Los galpones y las naves de andén detrás del edificio siguen siendo casas genéricas del generador (tools/geo/estilos.py, ESTACIONES), con su techo de teja. Los andenes no se dibujan: ningún plano los dibuja ni hay medida.',
