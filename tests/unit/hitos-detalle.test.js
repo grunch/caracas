@@ -173,6 +173,29 @@ describe('crearDetalleDeHitos: qué juego de baldosas se dibuja', () => {
     expect(visibles(lejos)).toEqual([idDe(PUNTOS[0])])
   })
 
+  test('antesDeDibujar pone el detalle con la cámara con la que se dibuja: quien dibuja la escena a mano (un test, una captura) ve el juego que toca', () => {
+    // Arrange: el detalle quedó puesto para una cámara lejana
+    const { cerca, lejos, detalle } = armar()
+    detalle.actualizar(camaraEn(10, 9000, 10))
+    const principal = camaraEn(10, 100, 10)
+    const gancho = detalle.antesDeDibujar(principal)
+
+    // Act
+    gancho(null, null, principal)
+
+    // Assert
+    expect(visibles(cerca)).toEqual([idDe(PUNTOS[0])])
+    expect(visibles(lejos)).toEqual([idDe(PUNTOS[1])])
+  })
+
+  test('antesDeDibujar no mira otras cámaras: la del sol no cambia el detalle', () => {
+    const { cerca, detalle } = armar()
+    const principal = camaraEn(10, 9000, 10)
+    detalle.actualizar(principal)
+    detalle.antesDeDibujar(principal)(null, null, camaraEn(10, 100, 10))
+    expect(visibles(cerca)).toEqual([])
+  })
+
   test('en liviano el entero llega menos lejos', () => {
     const { U } = crearMaterialCiudad({ plano: PLANO, metro: PLANO.metro, mapa: null })
     const [cerca, lejos] = [crearMallaHitos({ datos: datosDePrueba(PUNTOS), U }), crearMallaHitos({ datos: datosDePrueba(PUNTOS), U })]
