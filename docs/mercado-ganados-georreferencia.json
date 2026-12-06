@@ -1,0 +1,33 @@
+{
+  "issue": 598,
+  "fecha": "2026-12-06",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El recinto se leyó sobre el plano de Mestre de 1889 calzado al mosaico (fuentes/derivados/1889/calzado.tif, recorte [5853, 2729, 15838, 10555]: el píxel (i, j) del calzado es el (5853 + i, 2729 + j) del mosaico), ampliado dos veces con una cuadrícula de 25 px. Las lecturas de 1911 son sobre fuentes/derivados/1911/calzado.tif y las de 1936, sobre fuentes/derivados/1936/mosaico.tif.",
+  "calce": {
+    "plano": "1889-bnf-mestre",
+    "rmsLooM": 7.81,
+    "p90M": 13.11,
+    "nota": "Aquí el calce no se corrige: el hito del matadero (34, matadero-san-martin) y el de la Escuela de Artes y Oficios (32, san-lazaro) ya están en los píxeles del calzado de Mestre, y el recinto se lee en el mismo calzado, entre los dos."
+  },
+  "leyenda": {
+    "1889": "32 «Escuela de artes y oficios», 33 «Mercado de ganados», 34 «Matadero» (columna Edificios de las Explicaciones del plano de Mestre). Recorte: docs/capturas/mercado-ganados-598/leyenda-1889.png"
+  },
+  "recinto1889": {
+    "verticesPx": [[10266, 7926], [10483, 7978], [10492, 7897], [10592, 7916], [10566, 8120], [10252, 8066]],
+    "orden": "noroeste (la esquina suroeste del 32, sobre la calle de San Martín), la esquina sureste del 32, el lado este del 32 sobre la línea que separa el solar del norte, el extremo este de esa línea, sureste y suroeste",
+    "ladosM": [111.6, 40.7, 50.9, 102.8, 159.3, 70.3],
+    "areaM2": 12514,
+    "nota": "El solar sin color (no edificado) que lleva el «33»: la parte de la manzana del 32 que el bloque rosado no ocupa, hasta la línea que al noreste separa otro solar chico, y al sur hasta la calle que lo separa del 34. Mestre no dibuja nada adentro: ni corrales, ni cercas, ni pabellón."
+  },
+  "piezasPx": {
+    "corte": [10495, 8107.8],
+    "nota": "El recinto es cóncavo en la esquina sureste del 32; se parte en dos piezas convexas por la vertical de esa esquina hasta la calle del sur (10495, 8107,8), sobre el lado sur."
+  },
+  "calleDelSur": "La calle que separa el 33 del 34 corre entre el lado sur del recinto y el lado norte del 34; el recinto del hito matadero-san-martin queda al sur de ella. Ni el recinto ni sus piezas la pisan.",
+  "lecturas": {
+    "1843": "No se leyó para este hito: nace en 1889.",
+    "1889": "33 «Mercado de ganados»: el solar en blanco entre el 32 (al norte) y la calle que lo separa del 34 «Matadero» (al sur).",
+    "1911": "El mismo solar sin número: un círculo rojo (edificio público) de unos 15 m en el medio, y la parte este gris (edificada); al sur, el 45 «Antiguo Matadero». No se modela: el plano no dice qué es el círculo y el issue pide no prolongar el mercado sin fuente para ese año.",
+    "1936": "En el lugar, un jardín geométrico con el rótulo «San Martín», al norte del Nuevo Circo y al sur del Liceo Andrés Bello. No se modela aquí (segunda fase del issue, con su propia planta)."
+  },
+  "r13": "Pendiente de medir"
+}
