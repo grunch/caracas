@@ -924,9 +924,12 @@ renderer.setAnimationLoop((t) => {
     sube: (d) => hinchado(d, uOla.value, uAnchoOla.value),
   })
   // de los árboles, lo que vive en la época que se mira, entero de cerca y simple de lejos (src/arboles.js)
-  arboles1946?.actualizar({ camara:camera, epocas:[uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value,uEpocaA.value], color:uColor.value, alturaEn:relieve ? alturaDelTerreno : null });
+  // (el alto de la vista con todos sus píxeles, no el del lienzo: la resolución adaptable lo baja mientras la
+  // vista se mueve, y con él los árboles cambiarían de detalle al empezar y al terminar cada arrastre)
+  const altoDeVistaPx = innerHeight * proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') })
+  arboles1946?.actualizar({ camara:camera, epocas:[uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value,uEpocaA.value], color:uColor.value, alturaEn:relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx });
   arboles?.actualizar({
-    camara: camera, color: ciudad.U.uColor.value, alturaEn: relieve ? alturaDelTerreno : null,
+    camara: camera, color: ciudad.U.uColor.value, alturaEn: relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx,
     epocas: [uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value, uEpocaA.value],
   })
   fichas.actualizar() // con la ficha abierta, sigue a la época que llega con la ola
