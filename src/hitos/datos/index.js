@@ -63,6 +63,7 @@ import { tranvias } from './tranvias.js'
 import { lineas as lineasFerrocarril } from './ferrocarriles-lineas.js'
 import { tranvias1889 } from './tranvias-1889.js'
 import { tranviaLaPastora } from './tranvia-la-pastora.js'
+import { caminos } from './caminos-1889.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -116,6 +117,7 @@ export const HITOS = Object.freeze([
   ...tranvias, // #274: las líneas de tranvía eléctrico del plano de 1911, como suelo, solo en 1911
   tranvias1889, // #274: las líneas de tranvía de caballos del plano de 1889 (trazo y punto negro), como suelo, solo en 1889
   tranviaLaPastora, // #274: el tranvía de La Pastora de Cilento por las esquinas del DCN, como suelo, en 1936 y 1946
+  ...caminos, // #270: los caminos de salida que el plano de 1889 dibuja fuera de la ciudad (La Guaira y Petare), como suelo
   ...teatros1911, // #571: la huella del Circo Teatro Olimpia del plano de 1911, sin techo, solo en 1911
 ])
 
