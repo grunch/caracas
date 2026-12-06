@@ -12,7 +12,7 @@ Este spec fija **qué se mide, cómo y contra qué tope**, y cuenta qué hace el
 ## 2. Cómo se mide
 
 ```sh
-npm run build && npx vite preview --port 4173 --strictPort   # el sitio construido, con los datos completos; queda sirviendo
+npm run build && node tools/rendimiento/servir.mjs dist --puerto 4173   # el sitio construido, con los datos completos; queda sirviendo
 # en otra terminal (o con el servidor en segundo plano):
 node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medicion.json
 ```
@@ -23,11 +23,13 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 |---|---|
 | **Hitos del arranque** (ms desde la navegación) | `window.lab.ready`, las primeras casas, todas las casas, la línea de tiempo y los árboles, cada uno cuando llega |
 | **Tareas largas** del hilo principal | `PerformanceObserver` de `longtask`: cuántas, cuánto suman y la mayor |
-| **Pedidos al abrir** | protocolo de DevTools, bytes que viajan (comprimidos), hasta 4 s después del último hito, sin tocar nada y sin service worker (`?sinsw`); de una descarga que sigue en curso al cortar se cuenta lo que ya llegó |
+| **Pedidos al abrir** | protocolo de DevTools, bytes que viajan (comprimidos como en GitHub Pages: ver «el servidor», abajo), hasta 4 s después del último hito, sin tocar nada y sin service worker (`?sinsw`); de una descarga que sigue en curso al cortar se cuenta lo que ya llegó |
 | **Segunda visita** | la misma página abierta otra vez con el service worker ya instalado: lo que pide la página a la red y lo que pide el service worker por su cuenta |
 | **Memoria** | heap de JS (`performance.memory`) y los arreglos de geometría que siguen vivos en JS, con la ciudad en pie y en color |
 | **VRAM estimada** (`vram`) | las texturas que alcanzan la escena (materiales y sus uniforms, sombras), los uniforms de la ciudad y el acabado, por formato, tipo, capas y mipmaps; la geometría, por atributo (cuenta × elementos × bytes por valor; los que soltaron su arreglo al subirlo guardan `bytesPorValor`, `src/ciudad-geometria.js`). Es una estimación: `texturasSupuestas`/`atributosSupuestos` cuentan lo que se supuso a 4 bytes, y `enRenderer` cuántas texturas y geometrías tiene vivas three.js, para ver lo que no se alcanzó |
 | **Cuadro** | llamadas de dibujo y triángulos de un cuadro entero (sombras incluidas) en tres vistas: centro, valle y cerca |
+| **Reparto del cuadro** (`desglose`, #614) | el mismo cuadro dibujado a mano rehaciendo el mapa de sombras y reusándolo (solo el pase principal), entero y con cada pieza de la escena escondida: triángulos y llamadas de casas, hitos, El Silencio, árboles y suelo, en el pase principal y en el de sombras. El total coincide con el del cuadro |
+| **Geometría por categoría** (`vram.geometriaPorCategoria`, #614) | los MB de geometría de cada categoría y cuánto es de cada atributo (`position`, `aTecho`, el índice…) |
 | **Tiempo por cuadro** (solo con `--gpu`) | 40 cuadros por vista girando la cámara, sin tope de vsync, con un `readPixels` de 1 píxel para esperar a la GPU; mediana y percentil 90 |
 
 - `--gpu` usa la GPU del equipo. Sin él corre con SwiftShader (lo que hay en el CI): ahí el tiempo por cuadro no
@@ -57,6 +59,8 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
   en silencio**: si otro checkout ya lo tiene, mides su sitio y no el tuyo. Pasó el 01-12-2026 y dio 12 687 008
   bytes con los campos de suelo en PNG, como si el #470 no estuviera. Usa `--strictPort` y comprueba que el
   `index.html` que te sirve el servidor trae el mismo chunk `assets/main-*.js` que tu `dist`.
+
+- **El servidor comprime como GitHub Pages** (`tools/rendimiento/servir.mjs`, [#614](https://github.com/grunch/caracas/issues/614) fase 0.4). `vite preview` no comprime nada, y en el sitio publicado el HTML, el JS, el JSON y también los binarios de los datos (`application/octet-stream`: `ciudad.pak`, `relieve.bin`, `arboles.bin`) viajan con gzip; las imágenes no (comprobado el 06-12-2026 con `curl -I` en caracas.city). Con `vite preview` la primera visita medía 12 361 707 bytes; con este servidor, el mismo build, 11 509 143. zlib no llega justo a lo de Pages (`relieve.bin`: 907 kB acá, 886 allá). Si el puerto está ocupado, falla en vez de correrse a otro, y solo escucha en esta máquina. Las mediciones anteriores al 06-12-2026 se hicieron con `vite preview`: sus bytes no se comparan con las nuevas.
 
 **En el equipo, sin herramientas: `?medir`.** Agrega un panel (`src/medir-panel.js`) con el tiempo por cuadro y
 los cuadros por segundo (mediana de los últimos 60), las llamadas de dibujo y los triángulos del cuadro, el tamaño
@@ -88,7 +92,7 @@ que es la única corroboración independiente que hay:
 |---|---|---|---|---|
 | Todas las casas visibles | `casasMs` | 5 000 ms | 6 000 | 4 330 / 4 430 / 5 569 |
 | Tarea más larga del hilo principal | `tareaMasLargaMs` | 200 ms | 500 | 346 / 404 / 369 |
-| Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 12,2 MB | 11 967 850, las tres iguales |
+| Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 11,7 MB | 11 509 143 el 06-12-2026, una corrida con el servidor que comprime como Pages (#614); antes, con `vite preview`, 11 967 850 las tres iguales contra un tope de 12,2 MB |
 | Heap de JS con la ciudad en pie | `heapMB` | 250 MB | 270 | 257 / 257 / 228 |
 | Triángulos por cuadro, vista del centro | `triangulosCentro` | 2 millones | 5,4 millones | 5 241 486, las tres iguales |
 | Tiempo por cuadro, vista del centro | `msPorCuadroCentro` | 16,6 ms | 16,6 | 8,2 las tres |
@@ -105,6 +109,18 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
   tocar el pak no se llega a 8 MB.
 - **Triángulos**: los árboles enteros cerca de la cámara y el pase de sombras, que dibuja todo otra vez.
 
+**El valle, la VRAM y 1946** (06-12-2026, [#614](https://github.com/grunch/caracas/issues/614), fase 0.3). La tabla de arriba mira solo el centro en 1772, la época con que abre el sitio. Desde el #614 el presupuesto mira también la vista del valle (`triangulosValle`, `llamadasValle`) y la VRAM estimada (`vramGeometriaMB`, `vramTexturasMB`), y tiene un juego propio para 1946 en `porEpoca`: las claves que declara van sobre las generales (`presupuestoDeEpoca`), y lo demás (los tiempos, los bytes) usa el tope general. Con `--epoca 1946` la medición se compara con él. Medido sobre `main` `233198a3` con los datos de `datos-2026-12-05-ee2da93`, **una corrida de cada época y con la máquina cargada** (las cuentas no dependen de eso; `heapMB` sí, y en 1946 dio 159 y 347 en dos corridas: ese tope se recalibra con la máquina quieta):
+
+| Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
+|---|---|---|
+| `triangulosCentro` | 2 852 936 / 5 400 000 / 2 000 000 | 6 341 974 / 6 500 000 / 2 500 000 |
+| `triangulosValle` | 2 012 731 / 2 100 000 / 1 500 000 | 6 761 659 / 6 950 000 / 2 500 000 |
+| `llamadasValle` | 293 / 310 / 200 | 778 / 800 / 300 |
+| `vramGeometriaMB` | 365,7 / 375 / 200 | 440,5 / 450 / 250 |
+| `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
+
+Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
+
 **Los deterministas** (bytes, triángulos y llamadas de dibujo) son los únicos que sirven para comparar dos ramas
 con una corrida cada una. Los de tiempo piden la máquina quieta y varias corridas: una sola por encima de su
 tope no es evidencia de nada. Medido el mismo día, en el mismo árbol y con el mismo build de `main`, pero con
@@ -119,8 +135,8 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 334,4 kB con gzip, tope 337), los workers (287,7 kB,
-tope 290), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 252,4 kB con gzip, tope 255), los workers (283,7 kB,
+tope 286), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 
@@ -184,6 +200,27 @@ marcas. Medido: entrada 312,8 → 265,8 kB con gzip; los bloques de las marcas (
 (9,5 kB, compartido por marcas y fichas) se bajan igual al abrir. Lo vigila `tests/unit/entrada-sin-marcas.test.js`:
 ningún import estático desde `src/main.js` llega a `src/marcas-datos.js` ni a los módulos que reúne (tampoco a
 `src/hitos/fuentes.js`, que ya solo pedían las marcas: sale de la entrada con ellas).
+
+**three.js podado en los workers y los shaders sin comentarios** (06-12-2026, T76.A11,
+[#422](https://github.com/grunch/caracas/issues/422)). Cada hito nuevo sumaba unos kB a los workers y la tanda
+T81–T87 subió los topes a 316 y 265. Medido sobre `main` 233198a3, los workers se llevaban 313,4 kB y no por los
+hitos: `import … from 'three'` da `build/three.module.js`, que trae entero `build/three.core.js` (animación,
+texturas, cámaras, cargadores) porque Rollup no lo puede podar, y el worker de las casas, que solo usa
+`ShapeUtils` y `Vector2`, pesaba 39,6 kB, casi todo de three.js. En los workers, el plugin
+`tools/rendimiento/three-workers-vite.mjs` resuelve `'three'` a `three/src/Three.js`: el mismo código de la misma
+versión, en módulos que el paquete declara sin efectos al importarse, que sí se podan uno a uno. La página no lo
+usa: el build de three.js le quita los comentarios a sus shaders y con los fuentes la entrada crecía 3 kB. Y la
+entrada llevaba los comentarios de nuestros shaders: los literales `/* glsl */` explican en español cada función,
+y eso viajaba entero. `tools/rendimiento/glsl-min.mjs` (un plugin al servir y al construir, no en los tests, que
+leen los shaders como están escritos) quita los comentarios y la sangría y conserva los saltos de línea (las
+directivas del preprocesador terminan en el suyo), también los de los bordes de cada literal (los trozos se pegan
+entre sí y con los `#include` de three.js: sin el del borde, una línea quedaba pegada a un `#endif` y el vértice
+de las casas no compilaba), y cada interpolación `${…}`; un comentario que encierra una
+queda tal cual, porque su valor podría cerrarlo antes. `tests/unit/glsl-min.test.js` comprueba en cada shader del
+sitio que quedan las mismas palabras de GLSL en el mismo orden. Medido: entrada 264,7 → 252,4 kB, workers 313,4 →
+283,7 kB (casas 39,6 → 16,5, hitos 273,8 → 267,1), primera visita −12.762 bytes; los mismos triángulos por
+cuadro en las tres vistas y el mismo `casasMs` (el código de three.js es el mismo: en Node, con el pak real, las
+casas salen con los mismos índices y no más lentas).
 
 ## 4. Cómo está hecho
 

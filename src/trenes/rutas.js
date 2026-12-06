@@ -226,7 +226,7 @@ const DATOS = {
    "largoM": 358.62,
    "paradas": [
     {
-     "id": "fc-central",
+     "id": "estacion-central-1889",
      "nombre": "Estación del Ferrocarril Central",
      "tipo": "estacion",
      "s": 0

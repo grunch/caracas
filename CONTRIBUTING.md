@@ -218,7 +218,7 @@ porque suma triángulos), la sección **Rendimiento** trae la medición de `main
 equipo y con los mismos datos:
 
 ```sh
-npm run build && npx vite preview --port 4173      # en cada rama; queda sirviendo
+npm run build && node tools/rendimiento/servir.mjs dist --puerto 4173   # en cada rama; queda sirviendo (comprime como GitHub Pages)
 node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu
 ```
 
