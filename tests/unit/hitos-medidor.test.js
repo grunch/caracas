@@ -77,7 +77,8 @@ describe('el medidor de la auditoría de manzanas (#490)', () => {
 
     // Assert: la lista queda fijada. Si crece o se arregla, hay que mirar qué más mide distinto.
     expect([...delVisor].filter((id) => !delMedidor.has(id)).sort()).toEqual([
-      'cementerio-sur', 'hipodromo', 'puente-dolores', 'puente-hierro', 'puente-restaurador',
+      // mercado-ganados (#598): suelo sin planta a propósito, para que R13 no vacíe en 1911 la manzana que pisa en 1889
+      'cementerio-sur', 'hipodromo', 'mercado-ganados', 'puente-dolores', 'puente-hierro', 'puente-restaurador',
       'puente-sucre', 'silencio-plaza-miranda', 'silencio-plaza-oleary', 'silencio-urbanizacion',
     ])
     expect([...delMedidor].filter((id) => !delVisor.has(id))).toEqual([])
