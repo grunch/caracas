@@ -141,22 +141,35 @@ responsable); se cita con su posición para que cualquiera la coteje.
 
 Siete letras ubicadas en el dibujo, con fuente y sin nada en el mapa que las nombrara, pasan a ser marcas de 1843 en
 `src/equipamientos-1843-datos.js`, con el patrón de las demás (`src/marcas-datos.js`, `src/religiosos-datos.js`): el
-punto es el del atlas, el nombre el de la leyenda, la fuente cita la letra, el plano y el recorte, y las dudas dicen
+punto es el del atlas (salvo San Antonio, que va sobre el edificio que rotula su letra: ver abajo), el nombre el de la leyenda, la fuente cita la letra, el plano y el recorte, y las dudas dicen
 que la letra da el lugar y no la forma. **Viven solo en 1843**: ningún plano posterior se leyó para su persistencia.
 
 | Marca | Letra | Clase | R9 en 1843 | Techo genérico más cercano en 1843 |
 |---|---|---|---|---|
-| `san-antonio-1843` | F «San Antonio» | edificio | límite «hito pendiente» | 6,6 m (libre) |
+| `san-antonio-1843` | F «San Antonio» | edificio | límite «hito pendiente» | en la letra, 6,6 m (libre); la marca va sobre el edificio en L (#566) |
 | `teatro-1843` | m «Teatro» | edificio | límite «hito pendiente» | cae sobre una casa genérica |
 | `cementerio-san-pedro` | p «Cementerio de San Pedro» | `espacio` | no aplica | 34,8 m |
 | `cementerio-britanico` | q «Cementerio Britanico» | `espacio` | no aplica | 39,6 m |
-| `alcabala-del-valle` | w «Alcabala del Valle» | edificio | límite «hito pendiente» | 5,4 m (libre) |
+| `alcabala-del-valle` | w «Alcabala del Valle» | edificio | límite «solar vacío» (#566) | 5,4 m (libre) |
 | `campo-santo` (#575) | o «Campo Santo» | `espacio` | no aplica | 5,1 m |
-| `matanza` (#575) | t «Matanza» | edificio | límite «hito pendiente» (el hito del matadero nace en 1889) | 61,2 m (libre) |
+| `matanza` (#575) | t «Matanza» | edificio | límite «solar vacío» (#566; el hito del matadero nace en 1889) | 61,2 m (libre; 44,1 m con los datos de `datos-2026-12-06-233198a`) |
 
 Los techos se midieron con los hitos puestos, sobre los datos del release `datos-2026-12-05-ee2da93` (las dos de
 #575 sobre `datos-2026-12-05-5d5bf49`, que da las mismas cifras para las otras cinco); los cuatro
-límites están en `specs/reglas/limites-1843.json`. **No entran** la O (el oratorio iba dentro de la casona de San
+límites están en `specs/reglas/limites-1843.json`.
+
+**Solares vacíos (#566).** La guardia de `tools/solares-vacios.mjs` (#588) encontró tres de estas marcas sobre suelo
+libre sin decirlo, y cada una se decidió aparte (medido con los datos de `datos-2026-12-06-233198a`):
+
+- `san-antonio-1843`: la F está a la derecha del edificio punteado en L y lo rotula; ese edificio está levantado en
+  1843 como casa genérica, a 6,6 m de la letra. La marca se movió sobre él, a (11078, 5954): el punto más cercano a
+  la letra que queda 1 m adentro del techo, a 10,5 m de ella, dentro del p90 del calce (18,3 m). El atlas guarda ese
+  punto en `marca_px`, aparte del de la letra. Su límite sigue siendo «hito pendiente».
+- `alcabala-del-valle`: la w está fuera de la manzana rayada, en el hueco al pie de la 156, y el plano no dibuja
+  edificio debajo. Correrla a la casa más cercana (5,4 m) diría que esa casa era la alcabala, y nada lo dice: el
+  suelo libre es lo que el plano da, y el límite pasa a «solar vacío».
+- `matanza`: los seis edificios chicos del recinto no están levantados en 1843 (ningún techo dentro del recinto),
+  así que ningún punto del recinto tendría casa debajo; el límite pasa a «solar vacío». **No entran** la O (el oratorio iba dentro de la casona de San
 Lázaro, que ya tiene marca), la r, la u y la v (fuera del calce: no tienen punto en el mosaico) ni el
 rótulo «Campo de Marte», que el responsable decidió no marcar (abajo). Las capturas de las siete, en 1843, están en
 [`capturas/equipamientos-267/`](capturas/equipamientos-267/) (`marca-*.jpg`); el Viaducto Unión, en 1889 (`marca-viaducto-union-*-1889.jpg`).

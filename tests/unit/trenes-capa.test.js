@@ -10,6 +10,9 @@ import { RUTAS } from '../../src/trenes/rutas.js'
 import { rutasConTren } from '../../src/trenes/servicio.js'
 import { crearCoords } from '../../src/coords.js'
 import { alcanzables } from '../../tools/rendimiento/grafo-imports.mjs'
+import { MARCOS_VIAS } from '../../src/trenes/capa.js'
+import { lineasFerrocarril } from '../../src/hitos/datos/ferrocarriles-lineas.js'
+import { patioLaGuaira, patioCentral, patioPaloGrande } from '../../src/hitos/datos/ferrocarriles.js'
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url))
 // el marco del sitio: medio metro por píxel, la plaza en (8968,2, 6839) (public/datos/ciudad.json)
@@ -403,5 +406,236 @@ describe('el JS de entrada', () => {
     // la guardia pilla un import estático de la capa
     const conImport = (ruta) => (ruta === `${SRC}main.js` ? `import { crearCapaTrenes } from './trenes/capa.js'\n${leer(ruta)}` : leer(ruta))
     expect(alcanzables(`${SRC}main.js`, conImport, { hojas }).has(`${SRC}trenes/modelos.js`)).toBe(true)
+  })
+})
+
+// #599: al cambiar de época, la vía espera a la ola de época (src/hitos/material.js, epocaAqui) y el tren tiene que
+// esperarla igual. Detrás del frente rige la época de destino y delante, la de origen: un tren de la época de destino
+// solo se dibuja (y se toca) donde la ola ya pasó entera, y uno de la de origen, donde todavía no llegó.
+describe('el cambio de época: el tren espera a su vía (#599)', () => {
+  const ANCHO = 260
+  const transicion = (de, a, ola) => ({ de, a, ola, ancho: ANCHO })
+  const distancias = (tren) => tren.vehiculos.map((v) => Math.hypot(v.x, v.z))
+  // los de la época que se mira y los que se están yendo con la ola (estado().saliendo)
+  const todos = (c) => [...c.estado().trenes, ...(c.estado().saliendo ?? [])]
+  const laGuaira = (c) => todos(c).find((t) => t.linea === 'la-guaira')
+
+  /** La capa quieta con la ciudad en pie y la cámara sobre la locomotora de La Guaira de 1889. */
+  function sobreLaGuaira() {
+    const toques = ventana()
+    const U = { uOla: { value: 1e6 }, uAnchoOla: { value: ANCHO } }
+    const { c, pedidos } = capa({ quieto: true, toques, U })
+    const v = estadoQuieto(planDeViaje(rutasConTren(E1889).find((r) => r.linea === 'la-guaira'))).vehiculos[0]
+    const cam = camara({ ...coords.aMundo(v.x, v.y), alto: 300 })
+    cam.aspect = 800 / 500
+    cam.updateProjectionMatrix()
+    return { c, toques, cam, pedidos }
+  }
+
+  test('de 1843 a 1889, con la ola sin llegar a La Guaira, su tren no se dibuja ni se toca; cuando pasa, sí', () => {
+    // Arrange: la ciudad en pie, el año de destino aceptado y la ola de época recién salida de la plaza
+    const { c, toques, cam, pedidos } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1843, E1889, 0) })
+    const antes = laGuaira(c)
+    const punto = enPantalla(cam, antes.vehiculos[0])
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    const tocadosAntes = toques.abiertos.length
+    const pedidosAntes = pedidos.length
+    const pasada = Math.max(...distancias(antes), ...distVias) + ANCHO + 1 // también por el origen de cada hito de vías
+    c.actualizar({ camara: cam, epoca: transicion(E1843, E1889, pasada) })
+    const despues = laGuaira(c)
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+
+    // Assert
+    expect(antes.vehiculos.some((v) => v.dibujado)).toBe(false)
+    expect(antes.enVista).toBe(false)
+    expect(tocadosAntes).toBe(0)
+    expect(despues.vehiculos.every((v) => v.opacidad === 0 || v.dibujado)).toBe(true)
+    expect(despues.enVista).toBe(true)
+    expect(pedidos.length).toBeGreaterThan(pedidosAntes) // un cuadro para que aparezca, aunque esté quieto
+    expect(toques.abiertos).toHaveLength(1)
+    expect(toques.abiertos[0].linea).toBe('la-guaira')
+  })
+
+  test('de 1889 a 1843, el tren sigue mientras la ola no llega a su vía, y se va cuando llega', () => {
+    // Arrange
+    const { c, cam } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1889, E1843, 0) })
+    const sinLlegar = laGuaira(c)
+    const llega = Math.min(...distancias(sinLlegar)) + 1
+    c.actualizar({ camara: cam, epoca: transicion(E1889, E1843, llega) })
+    const llegando = laGuaira(c)
+    c.actualizar({ camara: cam, epoca: E1843 })
+
+    // Assert
+    expect(sinLlegar.enVista).toBe(true)
+    expect(sinLlegar.vehiculos.every((v) => v.opacidad === 0 || v.dibujado)).toBe(true)
+    // la ola alcanza un vehículo: el tren entero se va (ningún vagón suelto delante de su vía)
+    expect(llegando.vehiculos.some((v) => v.dibujado)).toBe(false)
+    expect(llegando.enVista).toBe(false)
+    expect(c.estado().trenes).toEqual([])
+  })
+
+  test('de 1889 a 1911 (vías en otro lugar): en todo el paso, cada vehículo dibujado está en la época que rige allí', () => {
+    // Arrange
+    const { c, cam } = sobreLaGuaira()
+    const dibujados = { 1889: 0, 1911: 0 }
+    const faltas = []
+
+    // Act: la ola de época de la plaza al borde de la hoja, en pasos de 50 m
+    for (let ola = 0; ola <= 9000; ola += 50) {
+      c.actualizar({ camara: cam, epoca: transicion(E1889, E1911, ola) })
+      for (const tren of todos(c)) {
+        const vistos = tren.vehiculos.filter((v) => v.dibujado)
+        if (!vistos.length) continue
+        dibujados[tren.año]++
+        // el tren va entero: si se dibuja un vehículo, se dibujan todos los que no están en el túnel
+        if (vistos.length !== tren.vehiculos.filter((v) => v.opacidad > 0).length) faltas.push(`${tren.ruta} a medias, ola ${ola}`)
+        for (const v of vistos) {
+          const frente = ola - Math.hypot(v.x, v.z)
+          if (tren.año === 1911 && frente < ANCHO) faltas.push(`${tren.ruta} antes que su vía, ola ${ola}`)
+          if (tren.año === 1889 && frente > 0) faltas.push(`${tren.ruta} después de su vía, ola ${ola}`)
+        }
+      }
+    }
+
+    // Assert
+    expect(faltas).toEqual([])
+    expect(dibujados[1889]).toBeGreaterThan(0)
+    expect(dibujados[1911]).toBeGreaterThan(0)
+  })
+
+  test('con la época en los uniforms de la ciudad (como en src/main.js), lo mismo, y al pasar la ola se van los de origen', () => {
+    // Arrange: src/main.js pasa uEpocaA como `epoca`; la ola de época vive en ciudad.U, que la capa ya recibe
+    const U = { uOla: { value: 1e6 }, uAnchoOla: { value: ANCHO }, uEpocaDe: { value: E1843 }, uEpocaA: { value: E1889 }, uOlaEpoca: { value: 0 } }
+    const { c } = capa({ quieto: true, U })
+    const cam = camara({ alCielo: true })
+
+    // Act
+    c.actualizar({ camara: cam, epoca: E1889 })
+    const recien = laGuaira(c)
+    U.uOlaEpoca.value = 9000 // la ola llegó al borde de la hoja (OLA_EPOCA_MAX_M); uEpocaDe se queda como estaba
+    c.actualizar({ camara: cam, epoca: E1889 })
+    const pasada = laGuaira(c)
+    U.uEpocaDe.value = E1889; U.uEpocaA.value = E1911; U.uOlaEpoca.value = 0
+    c.actualizar({ camara: cam, epoca: E1911 })
+    const durante = todos(c).map((t) => t.ruta).sort()
+    U.uOlaEpoca.value = 9000
+    c.actualizar({ camara: cam, epoca: E1911 })
+
+    // Assert
+    expect(recien.vehiculos.some((v) => v.dibujado)).toBe(false)
+    expect(pasada.vehiculos.every((v) => v.opacidad === 0 || v.dibujado)).toBe(true)
+    expect(durante).toEqual([...rutasConTren(E1889), ...rutasConTren(E1911)].map((r) => r.id).sort())
+    expect(c.estado().trenes.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1911).map((r) => r.id).sort())
+  })
+
+  test('estado().trenes son solo los de la época que se mira, también en plena ola; los que se van, en saliendo', () => {
+    // Arrange: lo que leen los E2E (window.lab.trenes) apenas cambia uEpocaA, sin esperar a la ola (#607)
+    const { c, cam } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1911, E1889, 0) })
+    const { trenes, saliendo, epoca } = c.estado()
+
+    // Assert
+    expect(epoca).toBe(E1889)
+    expect(trenes.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1889).map((r) => r.id).sort())
+    expect(saliendo.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1911).map((r) => r.id).sort())
+  })
+
+  test('la opacidad propia de cada vehículo no cambia con la ola: un tren quieto se lee igual antes y después (#607)', () => {
+    // Arrange: lo que compara trenes.spec.js con ?quieto (la misma pose un rato después)
+    const { c, cam } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1843, E1889, 0) })
+    const enOla = laGuaira(c).vehiculos.map((v) => [v.x, v.z, v.opacidad])
+    c.actualizar({ camara: cam, epoca: E1889 })
+    const asentada = laGuaira(c).vehiculos.map((v) => [v.x, v.z, v.opacidad])
+
+    // Assert: lo que cambia es `dibujado`, no la pose ni la opacidad
+    expect(enOla).toEqual(asentada)
+    expect(asentada.some(([, , o]) => o > 0)).toBe(true)
+  })
+
+  // Las vías no cambian de época en la distancia del vehículo sino en la del hito que las lleva (src/hitos/lienzo.js
+  // fija aHito.x al origen del hito): las de fuera de los patios, en la plaza (distancia 0); las de cada patio, en
+  // el origen de su patio (#607, hilo de Codex).
+  const VIAS_HITOS = [lineasFerrocarril, patioLaGuaira, patioCentral, patioPaloGrande]
+  const distVias = VIAS_HITOS.map((h) => { const p = coords.aMundo(h.x, h.y); return Math.hypot(p.x, p.z) })
+
+  test('los marcos de las vías que mira la capa son los de los hitos que las dibujan', () => {
+    // Arrange
+    const deLosHitos = VIAS_HITOS.map(({ id, x, y }) => ({ id, x, y }))
+
+    // Act
+    const deLaCapa = MARCOS_VIAS.map(({ id, x, y }) => ({ id, x, y }))
+
+    // Assert
+    expect(deLaCapa).toEqual(deLosHitos)
+  })
+
+  test('de 1889 a 1843, con la ola a 1000 m (las vías de fuera de los patios ya se fueron), el tren no queda sobre el pasto', () => {
+    // Arrange: el caso del hilo de Codex; los vehículos de La Guaira quietos quedan lejos de la plaza
+    const { c, cam } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1889, E1843, 1000) })
+    const tren = laGuaira(c)
+
+    // Assert
+    expect(Math.min(...distancias(tren))).toBeGreaterThan(1000)
+    expect(tren.vehiculos.some((v) => v.dibujado)).toBe(false)
+    expect(tren.enVista).toBe(false)
+  })
+
+  test('en todo el paso entre épocas, un tren dibujado tiene en pie, en su época, todas las vías de los hitos', () => {
+    // Arrange
+    const { c, cam } = sobreLaGuaira()
+    const faltas = []
+    let dibujados = 0
+
+    // Act: ida y vuelta entre 1843, 1889 y 1911, la ola de la plaza al borde de la hoja
+    for (const [de, a] of [[E1843, E1889], [E1889, E1911], [E1911, E1889], [E1889, E1843]]) {
+      c.actualizar({ camara: cam, epoca: de })
+      for (let ola = 0; ola <= 9000; ola += 50) {
+        c.actualizar({ camara: cam, epoca: transicion(de, a, ola) })
+        for (const tren of todos(c)) {
+          if (!tren.vehiculos.some((v) => v.dibujado)) continue
+          dibujados++
+          const destino = tren.año === { [E1843]: 1843, [E1889]: 1889, [E1911]: 1911 }[a]
+          const enPie = distVias.every((d) => (destino ? ola - d >= ANCHO : ola - d <= 0))
+          if (!enPie) faltas.push(`${tren.ruta} sin su vía, ${de}→${a}, ola ${ola}`)
+        }
+      }
+    }
+
+    // Assert
+    expect(faltas).toEqual([])
+    expect(dibujados).toBeGreaterThan(0)
+  })
+
+  test('al asentarse la época quedan solo sus trenes, los mismos que venían corriendo (sin rearmarlos)', () => {
+    // Arrange
+    const { c, cam } = sobreLaGuaira()
+    c.actualizar({ camara: cam, epoca: transicion(E1889, E1911, 300) })
+    const durante = todos(c).map((t) => t.ruta).sort()
+    const grupos1911 = c.grupo.children.filter((g) => g.name.endsWith('1911'))
+
+    // Act
+    c.actualizar({ camara: cam, epoca: E1911 })
+
+    // Assert
+    expect(durante).toEqual([...rutasConTren(E1889), ...rutasConTren(E1911)].map((r) => r.id).sort())
+    expect(c.estado().trenes.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1911).map((r) => r.id).sort())
+    expect(c.grupo.children).toEqual(grupos1911)
+    expect(c.estado().epoca).toBe(E1911)
   })
 })
