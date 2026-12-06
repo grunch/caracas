@@ -3,7 +3,7 @@
 // buscador elige, entre los lugares con el mismo nombre, el que está en pie en la época que se mira.
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { indexarEsquinas, resolver } from '../../src/buscador.js'
+import { indexarEsquinas, resolver, sugerir } from '../../src/buscador.js'
 import { lugaresDe } from '../../src/buscador/lugares.js'
 import { estacionCentral, estacionCentral1889 } from '../../src/hitos/datos/estaciones.js'
 
@@ -33,5 +33,20 @@ describe('buscar la estación del Central por época (#601)', () => {
   test('«Santa Rosa» a secas sigue siendo la esquina, no la estación', () => {
     const r = resolver(indice, 'Santa Rosa', { epoca: 3 })
     expect(r.tipo).toBe('esquina')
+  })
+
+  test('al elegir la sugerencia (clic o flechas y Enter) también lleva al edificio de la época (#605, hilo de Codex)', () => {
+    // Arrange: las dos estaciones se sugieren con su nombre completo; la primera es la que se elige con Enter
+    const primera = (epoca) => sugerir(indice, 'Estación Santa Rosa', 8, { epoca }).filter((s) => s.tipo === 'lugar')
+
+    // Act
+    const en1889 = primera(3)
+    const en1936 = primera(5)
+    const sinEpoca = sugerir(indice, 'Estación Santa Rosa', 8).filter((s) => s.tipo === 'lugar')
+
+    // Assert: primero el edificio en pie; el otro se sigue ofreciendo detrás
+    expect(en1889.map((s) => s.resultado.lugar.id)).toEqual(['estacion-central-1889', 'estacion-central'])
+    expect(en1936.map((s) => s.resultado.lugar.id)).toEqual(['estacion-central', 'estacion-central-1889'])
+    expect(sinEpoca.map((s) => s.resultado.lugar.id)).toEqual(['estacion-central', 'estacion-central-1889'])
   })
 })
