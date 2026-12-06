@@ -14,9 +14,9 @@
  */
 import {
   WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
-  Matrix4, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, SRGBColorSpace,
+  Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, SRGBColorSpace,
 } from 'three'
-import { ajustarSombra, huellaDeVista, alcanceDeSombras } from './luz.js'
+import { ajustarSombra, huellaDeVista, alcanceDeSombras, SIN_ALCANCE_M } from './luz.js'
 import { VERTICE_ACABADO, FRAGMENTO_ACABADO } from './shader/acabado.js'
 
 const A_UV = new Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1) // de −1…1 a 0…1
@@ -25,36 +25,97 @@ const ALTURAS = Object.freeze({ yMin: -600, yMax: 3600 })
 // lo que mueve una sombra además de la cámara: si nada de esto cambió, el mapa del cuadro anterior sirve
 const MUEVEN_LA_SOMBRA = Object.freeze(['uOla', 'uOlaEpoca', 'uEpocaDe', 'uEpocaA', 'uColor', 'uExageracion'])
 
+// el ojo del corte árbol por árbol (modo liviano) va en pasos de tantos metros: así entra en la firma del mapa
+// sin rehacerlo por cada movimiento chico, y un árbol a 1200 m no se nota si su corte se corre 8 m
+export const PASO_OJO_SOMBRA_CORTA_M = 16
+const enPaso = (v) => Math.round(v / PASO_OJO_SOMBRA_CORTA_M) * PASO_OJO_SOMBRA_CORTA_M
+/** El ojo con el que se corta la sombra de los árboles: el de la vista, llevado al paso más cercano. */
+export const ojoDeSombraCorta = (p) => [enPaso(p.x), enPaso(p.y), enPaso(p.z)]
+
 const tiraSombra = (o) => o.isMesh && o.castShadow && Boolean(o.customDepthMaterial)
+const esfera = new Sphere()
+
+/**
+ * ¿Queda `o` más lejos que `alcance` metros de `ojo`? Solo para lo marcado `userData.sombraCorta` (los árboles,
+ * src/arboles.js), con su esfera en el mundo (la propia de una malla instanciada o la de su geometría).
+ */
+function fueraDeAlcance(o, ojo, alcance) {
+  if (!o.userData.sombraCorta || !ojo || !(alcance < Infinity)) return false
+  const base = o.boundingSphere ?? o.geometry?.boundingSphere
+  if (!base) return false
+  esfera.copy(base).applyMatrix4(o.matrixWorld)
+  return esfera.center.distanceTo(ojo) - esfera.radius > alcance
+}
+
+/** Los materiales de profundidad de las mallas de varios grupos (arrays): uno por malla, hecho una sola vez. */
+const materialesDeSombra = new WeakMap()
 
 /**
  * Con qué se dibuja una malla en el mapa de sombras: su material de profundidad. Si su material es un array
  * (las baldosas de casas, que dibujan solo los grupos de su geometría: src/casas.js), otro array igual de
- * largo: así en el mapa también se dibujan solo esos grupos.
+ * largo: así en el mapa también se dibujan solo esos grupos (guardado: no se arma uno nuevo en cada cuadro).
  */
-export const materialDeSombraDe = (o) => (Array.isArray(o.material) ? o.material.map(() => o.customDepthMaterial) : o.customDepthMaterial)
+export function materialDeSombraDe(o) {
+  if (!Array.isArray(o.material)) return o.customDepthMaterial
+  const guardado = materialesDeSombra.get(o)
+  if (guardado?.length === o.material.length && guardado[0] === o.customDepthMaterial) return guardado
+  const nuevo = o.material.map(() => o.customDepthMaterial)
+  materialesDeSombra.set(o, nuevo)
+  return nuevo
+}
+
+/** Con qué geometría tira sombra una malla: la suya o una más simple (los árboles: la copa de 20 triángulos). */
+export const geometriaDeSombraDe = (o) => o.userData.geometriaDeSombra ?? o.geometry
+
+/** Un reparto vacío, para llenarlo cuadro a cuadro con repartoDeSombra sin crear arreglos nuevos. */
+export const crearReparto = () => ({ tiran: [], ocultos: [], firma: [] })
+
+/** ¿Dos firmas iguales? Elemento a elemento (números, ids y objetos, comparados con ===). */
+export function mismaFirma(a, b) {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
+/** Las piezas de `o` que tiran sombra, contadas sin armar arreglos. */
+function piezasDe(o, ojo, alcance) {
+  if (tiraSombra(o)) return fueraDeAlcance(o, ojo, alcance) ? 0 : 1
+  if (!o.isGroup) return 0
+  let n = 0
+  for (const h of o.children) if (h.visible && tiraSombra(h) && !fueraDeAlcance(h, ojo, alcance)) n++
+  return n
+}
+
+/** La id de una pieza que tira y las de sus hijas visibles. */
+function anotar(firma, pieza) {
+  firma.push(pieza.id)
+  for (const h of pieza.children) if (h.visible) firma.push(h.id)
+  firma.push(-1) // fin de las hijas
+}
 
 /**
  * Quién tira sombra entre los hijos visibles de la escena: una malla con `castShadow` y `customDepthMaterial`,
- * o las piezas así de un grupo (la avioneta, src/volar-modo.js). `ocultos`: lo que se esconde en la pasada.
- * `pose`: la posición y el giro de lo que tira, y cuáles de sus hijas están visibles (si cambia, el mapa de
- * sombras se rehace).
+ * o las piezas así de un grupo (la avioneta, src/volar-modo.js; los árboles, src/arboles.js). `ocultos`: lo que
+ * se esconde en la pasada. `firma`: la posición y el giro de lo que tira, cuáles son sus piezas y cuáles de sus
+ * hijas están visibles (si cambia, el mapa de sombras se rehace).
+ * Lo marcado `userData.sombraCorta` (los árboles) que queda a más de `alcanceCorto` metros de `ojo` no tira:
+ * se oculta. Con `reparto` (crearReparto), llena sus arreglos en vez de crear otros: es lo que se hace en cada cuadro.
  */
-export function repartoDeSombra(objetos) {
-  const tiran = []
-  const ocultos = []
-  const poses = []
+export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null, alcanceCorto = Infinity } = {}) {
+  const { tiran, ocultos, firma } = reparto
+  tiran.length = ocultos.length = firma.length = 0
   for (const o of objetos) {
     if (!o.visible) continue
-    const piezas = tiraSombra(o) ? [o] : o.isGroup ? o.children.filter((h) => h.visible && tiraSombra(h)) : []
-    if (!piezas.length) { ocultos.push(o); continue }
-    tiran.push(...piezas)
-    if (o.isGroup) ocultos.push(...o.children.filter((h) => h.visible && !piezas.includes(h)))
-    // qué hijas de lo que tira están prendidas (los árboles cambian de detalle sin cambiar de cuenta ni de pose)
-    const hijas = piezas.flatMap((p) => p.children.filter((h) => h.visible).map((h) => h.id)).join('.')
-    poses.push([...o.position.toArray(), ...o.quaternion.toArray()].join(',') + (hijas ? `:${hijas}` : ''))
+    if (!piezasDe(o, ojo, alcanceCorto)) { ocultos.push(o); continue }
+    const { position: p, quaternion: q } = o
+    firma.push(o.id, p.x, p.y, p.z, q.x, q.y, q.z, q.w)
+    if (tiraSombra(o)) { tiran.push(o); anotar(firma, o); continue }
+    for (const h of o.children) {
+      if (!h.visible) continue
+      if (tiraSombra(h) && !fueraDeAlcance(h, ojo, alcanceCorto)) { tiran.push(h); anotar(firma, h) } else ocultos.push(h)
+    }
   }
-  return { tiran, ocultos, pose: poses.join(';') }
+  return reparto
 }
 
 /**
@@ -67,6 +128,8 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
   let sombras = null
   let lienzo = null
   let cuadrosDeSombra = 0
+  const ojo = new Vector3()
+  const haciaElSol = new Vector3()
 
   if (ajustes.sombras > 0) {
     const n = ajustes.sombras
@@ -78,7 +141,9 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     renderer.setRenderTarget(destino)
     renderer.clear()
     renderer.setRenderTarget(null)
-    sombras = { destino, camara: new OrthographicCamera(), n, estado: '' }
+    // estado: la firma del último mapa (ver dibujarSombras); siguiente: la del cuadro que se arma. Se alternan
+    // los dos arreglos, como el reparto: en cada cuadro se llenan los mismos, no se crean otros
+    sombras = { destino, camara: new OrthographicCamera(), n, estado: [], siguiente: [], valido: false, reparto: crearReparto(), materiales: [], geometrias: [] }
     U.tSombra.value = profundidad
   }
 
@@ -107,8 +172,8 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     lienzo = { destino, material, escena: new Scene().add(malla), camara: new OrthographicCamera(-1, 1, 1, -1, 0, 1) }
   }
 
-  /** La caja del mapa de sombras para la vista de ahora; devuelve su firma (para saber si cambió). */
-  function ajustarCamaraDeSombras(alcance) {
+  /** La caja del mapa de sombras para la vista de ahora; anota en `firma` lo que la define (para saber si cambió). */
+  function ajustarCamaraDeSombras(alcance, firma) {
     const e = camera.matrixWorld.elements
     const caja = ajustarSombra({
       puntos: huellaDeVista({
@@ -120,25 +185,56 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     const c = sombras.camara
     Object.assign(c, { left: caja.izquierda, right: caja.derecha, bottom: caja.abajo, top: caja.arriba, near: caja.cerca, far: caja.lejos })
     c.position.set(0, 0, 0)
-    c.lookAt(U.uSol.value.clone().negate())
+    c.lookAt(haciaElSol.copy(U.uSol.value).negate())
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
     U.uSombraMat.value.multiplyMatrices(A_UV, c.projectionMatrix).multiply(c.matrixWorldInverse)
     U.uSombra.value.set(1, 1 / sombras.n, caja.texel, 1 / (caja.lejos - caja.cerca))
-    return `${caja.izquierda},${caja.abajo},${caja.lado},${alcance}`
+    firma.push(caja.izquierda, caja.abajo, caja.lado, alcance)
   }
 
-  /** El mapa de sombras: la escena desde el sol, solo lo que tira sombra y con su material de profundidad. */
-  function dibujarSombras(firma) {
-    const reparto = repartoDeSombra(scene.children)
-    const tiran = reparto.tiran.map((o) => [o, o.material])
-    const { ocultos } = reparto
+  /**
+   * El mapa de sombras: la escena desde el sol, solo lo que tira sombra, con su material de profundidad y su
+   * geometría de sombra (geometriaDeSombraDe). Lo que lo define va a una firma de números y objetos que se
+   * compara con la del último mapa: si es igual, no se rehace. Los arreglos (reparto, firma, lo que se cambia y
+   * se devuelve) son siempre los mismos: mover la cámara no deja basura en cada cuadro (#422 B2).
+   */
+  function dibujarSombras(alcance) {
+    const firma = sombras.siguiente
+    firma.length = 0
+    ajustarCamaraDeSombras(alcance, firma)
+    const alcanceCorto = ajustes.alcanceSombraArboles ?? Infinity
+    // con límite (liviano), el ojo del corte va en pasos (ojoDeSombraCorta) y es el mismo para el descarte por
+    // grupo y para el de cada árbol en el vértice de su material de sombra (src/arboles.js), los dos en 3D;
+    // ese ojo y el alcance van en la firma: si cambian, el corte cambió y el mapa se rehace
+    ojo.setFromMatrixPosition(camera.matrixWorld)
+    const conLimite = alcanceCorto < Infinity
+    if (conLimite) {
+      ojo.set(enPaso(ojo.x), enPaso(ojo.y), enPaso(ojo.z))
+      firma.push(ojo.x, ojo.y, ojo.z, alcanceCorto)
+    }
+    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, { reparto: sombras.reparto, ojo, alcanceCorto })
+    for (const o of tiran) {
+      const u = o.userData.sombraCorta && o.customDepthMaterial.uniforms?.uSombraCorta
+      if (u) u.value.set(ojo.x, ojo.y, ojo.z, Math.min(alcanceCorto, SIN_ALCANCE_M))
+    }
     // (el relieve llega después de arrancar y cambia de textura: con él cambian todas las alturas;
     // la pose de lo que se mueve, como la avioneta, también rehace el mapa)
-    const estado = `${firma}|${tiran.length}|${reparto.pose}|${U.tRelieve?.value?.uuid}|${MUEVEN_LA_SOMBRA.map((k) => U[k]?.value).join(',')}`
-    if (estado === sombras.estado) return
-    sombras.estado = estado
-    for (const [o] of tiran) o.material = materialDeSombraDe(o)
+    firma.push(tiran.length, U.tRelieve?.value ?? null)
+    for (const k of MUEVEN_LA_SOMBRA) firma.push(U[k]?.value)
+    for (const v of pose) firma.push(v)
+    if (sombras.valido && mismaFirma(firma, sombras.estado)) return
+    sombras.siguiente = sombras.estado
+    sombras.estado = firma
+    sombras.valido = true
+    const { materiales, geometrias } = sombras
+    materiales.length = geometrias.length = 0
+    for (const o of tiran) {
+      materiales.push(o.material)
+      geometrias.push(o.geometry)
+      o.material = materialDeSombraDe(o)
+      o.geometry = geometriaDeSombraDe(o)
+    }
     for (const o of ocultos) o.visible = false
     const fondo = scene.background
     scene.background = null
@@ -149,7 +245,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     } finally {
       renderer.setRenderTarget(null)
       scene.background = fondo
-      for (const [o, material] of tiran) o.material = material
+      for (let i = 0; i < tiran.length; i++) { tiran[i].material = materiales[i]; tiran[i].geometry = geometrias[i] }
       for (const o of ocultos) o.visible = true
     }
     cuadrosDeSombra++
@@ -164,7 +260,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     U.uVista.value.set(alcance, radPorPixel, pixeles, 0)
     if (sombras) {
       // acostada en la hoja nada tira sombra: ni el mapa ni su lectura
-      if (U.uOla.value > 0) dibujarSombras(ajustarCamaraDeSombras(alcance))
+      if (U.uOla.value > 0) dibujarSombras(alcance)
       else U.uSombra.value.x = 0
     }
     if (!lienzo) { renderer.render(scene, camera); return }
@@ -180,7 +276,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
 
   return {
     dibujar,
-    invalidarSombras() { if (sombras) sombras.estado = null },
+    invalidarSombras() { if (sombras) sombras.valido = false },
     ajustes,
     /** Para las pruebas y las capturas: qué está prendido y cuántas veces se rehízo el mapa de sombras. */
     get estado() {
@@ -190,6 +286,8 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
       }
     },
     get mapaDeSombras() { return sombras?.destino ?? null },
+    /** Para las pruebas: la firma del último mapa de sombras (lo que, si cambia, lo rehace). */
+    get firmaDeSombras() { return sombras?.estado ?? null },
     get destino() { return lienzo?.destino ?? null },
   }
 }

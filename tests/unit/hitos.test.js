@@ -200,7 +200,7 @@ describe('construirHitos', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
       // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366) y los trazados de #265 y #266
-      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'||id==='tranvias-1889'||id==='lineas-ferrocarril'||id==='cementerio-britanico'||id==='cementerio-aleman' // #568: muros y césped sobre el terreno
+      const sigueSuelo=id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'||id==='tranvias-1889'||id==='tranvia-la-pastora'||id==='lineas-ferrocarril'||id==='caminos-1889'||id==='cementerio-britanico'||id==='cementerio-aleman' // #568: muros y césped sobre el terreno
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
       const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)
