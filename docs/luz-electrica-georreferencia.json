@@ -1,0 +1,31 @@
+{
+  "issue": 602,
+  "fecha": "2026-12-06",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El bloque se leyó sobre el plano de Razetti de 1911 calzado al mosaico (fuentes/derivados/1911/calzado.tif, recorte [1900, 2353, 16387, 13458]: el píxel (i, j) del calzado es el (1900 + i, 2353 + j) del mosaico). La mancha roja se segmentó por color (r > 130, g < 80, b < 80, r − g > 80; cierre de 4 px para tapar el número y apertura de 2 px) en la ventana [8537, 8381]–[8837, 8681]; su rectángulo de área mínima (cv2.minAreaRect) mide 120,0 × 71,0 px, girado −80,0°, con centro en (8701,56, 8496,83). Se le suman 4 px por lado (2 px por borde) para llevarlo al eje del trazo negro que lo rodea, que tiene unos 4 px de grueso, y las esquinas se redondean a medio píxel.",
+  "calce": {
+    "plano": "1911-princeton-plano-de-caracas-razetti",
+    "rmsLooM": 6.89,
+    "p90M": 12.19,
+    "maxM": 19.58,
+    "gcpsCercanos": "Los cinco puntos de apoyo del calce más cercanos al centro del bloque (tools/geo/gcp/calce-1911-princeton-plano-de-caracas-razetti.json) están a 57,3, 75,6, 85,0, 99,8 y 119,4 m y tienen residuos dejando uno fuera de 2,53, 0,39, 6,96, 6,51 y 5,74 m. El archivo de puntos de hoy da RMS 6,71 m con 738 puntos; el calzado.tif usado es el de calzado.json (6,89 m, 752 puntos)."
+  },
+  "leyenda": {
+    "1911": "49 «Oficina de la Luz Eléctrica.—Av. Sur.—Hoyo á Castán.» (Edificios públicos). En la misma columna: 39 «Cárcel Pública.—S. 2.—Hospital á Cárcel», 40 «Cuartel del Hoyo», 48 «Compañía de Teléfono.—O. 6.—Mercaderes á La Gorda». Recorte del original: docs/capturas/luz-electrica-602/leyenda-1911.webp",
+    "numero": "En el bloque, el número se lee «49» en el original (docs/capturas/luz-electrica-602/original-1911.webp); el 9, de ojo cerrado, se parece a un 8, igual que el 39 de la Cárcel Pública del bloque vecino. El 48 de la leyenda es la Compañía de Teléfono, en el oeste: no puede ser este bloque, que está en la Avenida Sur entre el Hoyo y Castán como dice el 49."
+  },
+  "bloque49": {
+    "esquinasPx": { "noroeste": [8675.5, 8429.5], "noreste": [8749.5, 8442.5], "sureste": [8727.5, 8564.5], "suroeste": [8654, 8551.5] },
+    "centroPx": [8701.6, 8497],
+    "anchoM": 37.4,
+    "fondoM": 62,
+    "areaM2": 2320,
+    "rellenoPx": { "pixeles": 7703, "areaM2": 1925.75, "rectanguloPx": [120.0, 71.0], "nota": "la mancha roja sola, sin el trazo" },
+    "nota": "Lados: norte 75,1 px, sur 74,6 px, oeste 123,9 px, este 124,0 px. El bloque ocupa el ancho entero de la cuadra; al norte y al sur Razetti deja dos solares en blanco (gris), dentro de la misma cuadra."
+  },
+  "lecturas": {
+    "1889": "31 «Gasómetro»: el círculo y el cuerpo de la esquina noreste en el sur de la cuadra (hito gasometro, docs/gasometro-georreferencia.json). El contorno del 49 cae encima del círculo y del cuerpo: es otra planta. Recorte: docs/capturas/luz-electrica-602/plano-1889-calzado.webp",
+    "1911": "El bloque rojo 49 en el medio de la cuadra, entre dos solares en blanco; el tranvía eléctrico por la Avenida Sur, al este. Recorte: docs/capturas/luz-electrica-602/plano-1911-calzado.webp",
+    "1936": "Sin rótulo de oficina eléctrica: dos cuerpos en el tercio norte del contorno de 1911, el resto en blanco y un cuadrito suelto en su borde sur. Recorte: docs/capturas/luz-electrica-602/plano-1936.webp"
+  },
+  "r13": "Medido el 6-12-2026 con tools/geo/hitos_manzanas.py (vía tools/hitos-manzanas.mjs, con hitosConPlanta más el hito) contra el informe de fuentes/derivados/retiro1911 (del 5-12-2026), con y sin el hito: en 1911 el recinto (el bloque entero, 2.320 m²) cae entero en U1843-0264-A0 (13.270 m², el 17,5 % de ella), clase «chico». Con La Rotunda (3.542 m², el 26,7 %), los recintos ocupan 5.862 m², el 44,2 % de esa manzana: se conserva. Las otras épocas no cambian: el hito vive solo en 1911."
+}
