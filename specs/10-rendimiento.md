@@ -28,6 +28,8 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 | **Memoria** | heap de JS (`performance.memory`) y los arreglos de geometría que siguen vivos en JS, con la ciudad en pie y en color |
 | **VRAM estimada** (`vram`) | las texturas que alcanzan la escena (materiales y sus uniforms, sombras), los uniforms de la ciudad y el acabado, por formato, tipo, capas y mipmaps; la geometría, por atributo (cuenta × elementos × bytes por valor; los que soltaron su arreglo al subirlo guardan `bytesPorValor`, `src/ciudad-geometria.js`). Es una estimación: `texturasSupuestas`/`atributosSupuestos` cuentan lo que se supuso a 4 bytes, y `enRenderer` cuántas texturas y geometrías tiene vivas three.js, para ver lo que no se alcanzó |
 | **Cuadro** | llamadas de dibujo y triángulos de un cuadro entero (sombras incluidas) en tres vistas: centro, valle y cerca |
+| **Reparto del cuadro** (`desglose`, #614) | el mismo cuadro dibujado a mano rehaciendo el mapa de sombras y reusándolo (solo el pase principal), entero y con cada pieza de la escena escondida: triángulos y llamadas de casas, hitos, El Silencio, árboles y suelo, en el pase principal y en el de sombras. El total coincide con el del cuadro |
+| **Geometría por categoría** (`vram.geometriaPorCategoria`, #614) | los MB de geometría de cada categoría y cuánto es de cada atributo (`position`, `aTecho`, el índice…) |
 | **Tiempo por cuadro** (solo con `--gpu`) | 40 cuadros por vista girando la cámara, sin tope de vsync, con un `readPixels` de 1 píxel para esperar a la GPU; mediana y percentil 90 |
 
 - `--gpu` usa la GPU del equipo. Sin él corre con SwiftShader (lo que hay en el CI): ahí el tiempo por cuadro no
