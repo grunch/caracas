@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { extruirTechos, historiaEnEpoca } from '../src/ciudad.js'
 import { CUBIERTA } from '../src/techos.js'
 import { AÑOS_DE_EPOCA } from '../src/fichas.js'
+import { epocasEnPie } from '../src/vida.js'
 
 const DE_TECHO = [CUBIERTA.TEJA, CUBIERTA.AZOTEA, CUBIERTA.ZINC, CUBIERTA.ALERO]
 const DE_PRETIL = [1, 2, 3]   // republicano, guzmancista, ecléctico: el shader quita el alero (conPretil)
@@ -15,8 +16,17 @@ const CUMBRE_M = 1e-3          // aTecho.t a menos de esto: el vértice está en
 
 const clave = (x, z) => `${Math.fround(x)},${Math.fround(z)}`
 
-/** {techo de cada ancla}: el centroide de la huella en metros, como leerCasas en src/ciudad.js. */
-function techosPorAncla({ vertices, techos }, coords) {
+/**
+ * {ancla → [{techo, enPie}]}: el centroide de la huella en metros, como leerCasas en src/ciudad.js, y las casas que
+ * lo tienen con la máscara de las épocas en que están en pie (epocasEnPie).
+ *
+ * Un ancla puede ser de más de una casa si sus vidas no se solapan: un hito grande retira su manzana solo en las
+ * épocas en que la pisa (specs/13, R13), y si en una época posterior ya no la pisa, la manzana vuelve y sus casas,
+ * generadas con la misma semilla, salen idénticas (V1772-36861-0-0, que el cementerio Británico retira en 1843 y
+ * no en 1889). El formato de la vida (un tramo [nace, muere)) no tiene hueco, así que van como dos techos. Dos
+ * casas con el mismo ancla en pie en una misma época sí son un error.
+ */
+function techosPorAncla({ vertices, techos, vida }, coords) {
   const ids = new Map()
   for (let t = 0; t < techos.length; t += 4) {
     const [inicio, n] = [techos[t], techos[t + 1]]
@@ -27,11 +37,16 @@ function techosPorAncla({ vertices, techos }, coords) {
       z += p.z / n
     }
     const k = clave(x, z)
-    if (ids.has(k)) throw new Error(`cubiertas: dos casas con el mismo ancla (techos ${ids.get(k)} y ${t / 4})`)
-    ids.set(k, t / 4)
+    const casa = { techo: t / 4, enPie: epocasEnPie(vida[t / 4]) }
+    const otra = ids.get(k)?.find((o) => o.enPie & casa.enPie)
+    if (otra) throw new Error(`cubiertas: dos casas con el mismo ancla (techos ${otra.techo} y ${casa.techo})`)
+    ids.set(k, [...(ids.get(k) ?? []), casa])
   }
   return ids
 }
+
+/** El techo de ese ancla en pie en la época, o undefined. */
+const techoEn = (casas, epoca) => casas?.find((c) => (c.enPie >> epoca) & 1)?.techo
 
 /**
  * La geometría de techos de toda la ciudad (extruirTechos) y el id de casa de cada ancla: no depende de la época, así
@@ -56,7 +71,7 @@ export function cubiertasDeEpoca(datos, coords, { epoca, altura, preparada = pre
     const h = historiaEnEpoca([g.historias[v * 2], g.historias[v * 2 + 1]], epoca)
     if ((tipo === CUBIERTA.ALERO || tipo >= CUBIERTA.VOLADA) && DE_PRETIL.includes(h.estilo)) continue
     const [ax, az] = [g.anclas[v * 2], g.anclas[v * 2 + 1]]
-    const techo = ids.get(clave(ax, az))
+    const techo = techoEn(ids.get(clave(ax, az)), epoca)
     if (techo === undefined) throw new Error('cubiertas: un vértice con un ancla que no es de ninguna casa')
     const suelo = altura(ax, az)
     const puntos = vs.map((i) => {

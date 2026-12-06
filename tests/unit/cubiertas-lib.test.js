@@ -66,6 +66,39 @@ describe('cubiertasDeEpoca: los triángulos de techo de una época, por casa', (
   })
 })
 
+describe('prepararCubiertas: una casa que falta en una época y vuelve igual en otra (mismo ancla, vidas sin solape)', () => {
+  // Un hito grande retira su manzana solo en las épocas en que la pisa (specs/13, R13): el cementerio Británico
+  // retira V1772-36861-0-0 en 1843 (recinto de Jesurún) y no en 1889 (el de Razetti, más chico), así que la manzana
+  // vuelve en 1889 y sus casas, generadas con la misma semilla, salen idénticas: dos techos con la misma huella.
+  const huella = rect(0, 0, 10, 24)
+  const vuelve = ciudadDe([
+    { puntos: huella, semilla: 5, nace: 1, muere: 2 },   // 1772, falta en 1843
+    { puntos: rect(10, 0, 20, 24), semilla: 11 },
+    { puntos: huella, semilla: 5, nace: 3 },             // vuelve en 1889
+  ])
+
+  test('no falla: cada época toma el techo de ese ancla que está en pie en ella', () => {
+    const preparada = prepararCubiertas(vuelve, coords)
+    const techosEn = (epoca) =>
+      new Set(cubiertasDeEpoca(vuelve, coords, { epoca, altura: () => 0, preparada }).triangulos.map((t) => t.techo))
+    expect(techosEn(1)).toEqual(new Set([0, 1]))
+    expect(techosEn(2)).toEqual(new Set([1]))
+    expect(techosEn(3)).toEqual(new Set([1, 2]))
+  })
+
+  test('con el hueco de un hito en la vida (suprimirTechos), cuenta solo las épocas en pie', () => {
+    const conHueco = { ...vuelve, vida: Uint32Array.from([1 + 8 * 2, 1, 1 + 64 * 0b100]) }   // en pie en 1772: solapa
+    expect(() => prepararCubiertas(conHueco, coords)).toThrow(/mismo ancla/)
+    const sinSolape = { ...vuelve, vida: Uint32Array.from([1 + 8 * 2, 1, 3 + 64 * 0b1000]) }
+    expect(() => prepararCubiertas(sinSolape, coords)).not.toThrow()
+  })
+
+  test('sigue fallando si dos casas con el mismo ancla están en pie en una misma época', () => {
+    const solapan = ciudadDe([{ puntos: huella, nace: 1 }, { puntos: huella, nace: 3 }])
+    expect(() => prepararCubiertas(solapan, coords)).toThrow(/mismo ancla \(techos 0 y 1\)/)
+  })
+})
+
 
 describe('huellasSha256: la procedencia que la puerta compara con la ciudad medida', () => {
   test('el sha256 de los vértices en float32 y de [inicio, cuántos] de cada techo en uint32, como cierre_fase6.py', () => {
