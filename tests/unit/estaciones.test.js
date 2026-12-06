@@ -81,7 +81,7 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
     const [so, se, ne] = L.esquinas1936
     expect(PLANTA_LA_GUAIRA.largo).toBeCloseTo(metros(so, se), 0)
     expect(PLANTA_LA_GUAIRA.ancho).toBeCloseTo(metros(se, ne), 0)
-    const [planta] = plantaEn('estacion-la-guaira', 5)
+    const planta = plantaEn('estacion-la-guaira', 5).at(-1)
     for (const esquina of L.esquinas1936) expect(Math.min(...planta.map((v) => metros(v, esquina)))).toBeLessThan(1.5)
   })
 
@@ -93,10 +93,10 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
   })
 
   test('antes de 1936, el largo de Razetti: la vía del Gran Ferrocarril de 1911 pasa al oeste, fuera del edificio', () => {
-    const [larga] = plantaEn('estacion-la-guaira', 5)
     const [corta] = plantaEn('estacion-la-guaira', 4)
+    const larga = plantaEn('estacion-la-guaira', 5).at(-1)
     expect(plantaEn('estacion-la-guaira', 3)).toEqual([corta])
-    expect(plantaEn('estacion-la-guaira', 6)).toEqual([larga])
+    expect(plantaEn('estacion-la-guaira', 6)).toEqual([corta, larga]) // la corta cabe en la entera
     // el borde oeste corrido lo que se recorta, y el este en el mismo sitio
     const oesteDe = (p) => Math.min(...p.map(([x]) => x))
     const esteDe = (p) => Math.max(...p.map(([x]) => x))

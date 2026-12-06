@@ -70,10 +70,9 @@ export const estacionLaGuaira = Object.freeze({
   // Nace en 1889: la línea abre en 1883 y el plano de Mestre ya dibuja el edificio de cabecera. No muere: la línea
   // cierra en 1951 o 1952, después de la última época.
   id: 'estacion-la-guaira', nombre: 'Estación del ferrocarril de La Guaira', ...MARCO_LA_GUAIRA, nace: 3, muere: 0,
-  plantaPorEpoca: [
-    { ...ANTES_DE_1936, poligonos: [plantaLaGuaira(RECORTE_OESTE_M)] },
-    { ...DESDE_1936, poligonos: [plantaLaGuaira(0)] },
-  ],
+  // la corta, en las cuatro épocas (cabe en la de 1936); desde 1936, también la entera
+  planta: [plantaLaGuaira(RECORTE_OESTE_M)],
+  plantaPorEpoca: [{ ...DESDE_1936, poligonos: [plantaLaGuaira(0)] }],
   suprime: [reservaLaGuaira], sinArboles: [reservaLaGuaira], solarCompleto: true,
   partes: [...partesLaGuaira(RECORTE_OESTE_M, ANTES_DE_1936), ...partesLaGuaira(0, DESDE_1936)],
   fuente: `${P89} («Estación»: el edificio de cabecera, de unos 57 × 20 m, que cierra por el sur los dos galpones del patio); ${P11} («Estación Caracas»: la barra roja de unos 56 m al sur de los dos galpones); ${P36} («Estación del F.C. de La Guaira»: el cuerpo de unos 58 × 15 m que cierra el patio frente a la «Plaza Sta. Inez»); ${P46} (el mismo frente sur del patio, sin el edificio distinguible); ${FOTO_DEGOLYER} (el edificio de pasajeros de un piso, con galería corrida sobre postes en el frente y en el lado este y techos de chapa, con los galpones detrás); ${ENGINEER} (en 1909 la estación de Caracas era de madera); ${CILENTO} (la estación Caracas en Santa Inés, Caño Amarillo)`,

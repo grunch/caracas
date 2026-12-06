@@ -167,10 +167,13 @@ describe('construirHitos', () => {
     // Las vías de ferrocarril de 1911 fuera de los patios (#273, el plano de Razetti: 3,6 km de lecho) suman 3.123: contra main
     // en caa95703, que mide 722.392 y 1.202.845, se miden 725.515 y 1.205.968; los topes suben a 728.000 y 1.208.000 (lo medido
     // más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(728_000)
+    // La estación de Caño Amarillo (#563, dos plantas: antes y desde 1936) suma 2.076: contra main en 59b453a9, que mide
+    // 725.515 y 1.205.968, se miden 727.591 y 1.208.044; los topes suben a 730.000 y 1.211.000 (lo medido más 2.000,
+    // redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(730_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_208_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_211_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
