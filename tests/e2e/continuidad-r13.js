@@ -2,7 +2,7 @@
 // en la época anterior solo puede faltar en esta si un hito retiró su manzana entera. Se mide con lo que el sitio
 // sirve: el campo de distancia a las manzanas de cada época (plano/suelo-manzanas*.png, positivo adentro) y los
 // recintos de los hitos (src/hitos/plantas.js). Lógica pura, sin efectos.
-import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { compartenArea, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 
 const ADENTRO = 128 // el byte de 0 m es 127,5 (tools/suelo-manzanas-lib.mjs, codificar): de 128 para arriba es manzana
 
@@ -226,12 +226,45 @@ export function calzadaServida({ ok, tipo, texto }) {
 }
 
 /**
+ * La holgura con que la fila vieja cede ante un frente de 1936, en px del plano: `HOLGURA_M` de
+ * `tools/manzanas-1843-lib.mjs` (0,8 m, el alero más largo de `src/alas.js`) sobre los 0,5 m que mide un píxel.
+ */
+export const HOLGURA_PX = 0.8 / 0.5
+
+/**
+ * La huella corrida `HOLGURA_PX` desde su fachada hacia la calle. `eu` es la dirección de la fachada del marco de la
+ * casa (campos 3 y 4 de su fila en `marcos`); la calle queda hacia −ev, con ev = [−eu₁, eu₀]. Es la misma cuenta que
+ * `filaQueCede` en `tools/manzanas-1843-lib.mjs`.
+ */
+export const corridaHaciaLaCalle = (huella, [eux, euy]) => huella.map(([x, y]) => [x + euy * HOLGURA_PX, y - eux * HOLGURA_PX])
+
+/**
+ * ¿Cede la casa ante una casa que nace en la época? Sí si su huella, o la misma corrida la holgura hacia la calle
+ * (`corrida`, si la casa tiene marco), comparte área con una de `nuevas` (huellas en px del plano). Es la condición con
+ * que el generador decide qué casas de la fila vieja ceden ante un frente de 1936 (`filaQueCede`, #574).
+ */
+export const cedeAnteUnaNueva = (muerta, nuevas) => cedeAnte(muerta, conCajas(nuevas))
+
+const conCajas = (huellas) => huellas.map((h) => ({ h, caja: cajaDe(h) }))
+
+/** `cedeAnteUnaNueva` con las cajas de las casas nuevas ya calculadas: en 1936 son miles y se miden una vez. */
+function cedeAnte({ huella, corrida }, cajas) {
+  const pisa = (p) => {
+    const [x0, y0, x1, y1] = cajaDe(p)
+    return cajas.some(({ h, caja: [a, b, c, d] }) => a < x1 && x0 < c && b < y1 && y0 < d && compartenArea(p, h))
+  }
+  return pisa(huella) || (!!corrida && pisa(corrida))
+}
+
+/**
  * Las casas que murieron sin que la R13 lo explique: [{ casa, motivo }]. `muertas` son las que estaban en pie en la
- * época anterior y no en esta ([{ casa, huella }], la huella en px del plano); `antes` y `ahora`, el campo y el canal
- * de cada época ({ campo, canal }); `recintos`, los de los hitos en pie en esta; `calzada`, los ejes de las calles
- * de 1936 (`[]` antes de esa época, donde el mecanismo no existe; `null` si el release no los trae).
+ * época anterior y no en esta ([{ casa, huella, corrida }], en px del plano; `corrida`, la huella corrida la holgura
+ * hacia la calle, `corridaHaciaLaCalle`, si la casa tiene marco); `antes` y `ahora`, el campo y el canal de cada época
+ * ({ campo, canal }); `recintos`, los de los hitos en pie en esta; `calzada`, los ejes de las calles de 1936 (`[]`
+ * antes de esa época, donde el mecanismo no existe; `null` si el release no los trae); `nuevas`, las huellas de las
+ * casas que nacen en esta época (`[]` fuera de 1936, donde no hay frentes del plano ante los que ceder).
  *
- * Tres cosas explican una muerte, que son los tres mecanismos que tiene el generador:
+ * Cinco cosas explican una muerte, que son los mecanismos que tiene el generador:
  *
  * 1. **El recinto de un hito cubre la casa.** Es la regla del dueño: «si es un edificio pequeño puedes agregarlo
  *    dentro de la manzana pero si es grande hay que quitar la manzana». Un hito chico se instala adentro y las casas
@@ -244,15 +277,25 @@ export function calzadaServida({ ok, tipo, texto }) {
  * 4. **El núcleo de calzada de una calle de 1936 le pasa encima** (mecanismo del #423, `casasRetiradasPorCalle`),
  *    con el mismo `ROCE`: un décimo o más de la huella a `MEDIO_NUCLEO_PX` o menos de un eje del plano. Hace falta
  *    además de la regla 3 porque el campo no ve una franja más angosta que su texel (2 m).
+ * 5. **Cedió ante una casa nueva del frente de 1936** (#574, decisión del dueño: «recortar, no retirar»): la casa
+ *    heredada cuya fachada mira a un frente del plano de 1936 se recorta hasta la franja (en el pak muere y renace con
+ *    la huella recortada) o, si no le quedan 4 m de fondo, se retira. Se excusa si su huella, o la misma corrida la
+ *    holgura del alero hacia la calle, comparte área con una casa que nace en esta época (`nuevas`, que solo se pasan
+ *    en 1936, la única época con frentes): es `filaQueCede`, la condición con que el generador decide que cede. No es
+ *    un hueco: sobre su suelo, o pegada a su fachada, hay una casa nueva.
  *
  * **Lo que la regla 4 no distingue** (declarado, no insinuado): el generador solo abre la franja cuando la calle
  * parte la manzana heredada en dos partes de 100 m² y 25 m de ancho, y acá eso no se comprueba. Así que excusa
  * algo más que el generador —una casa con un décimo sobre un núcleo que no partió nada—, pero nunca menos.
  *
+ * **Lo que la regla 5 no distingue** (declarado): el generador además exige que la casa mire a un frente a menos de
+ * 12 m sin cruzar una calle (`tools/geo/frentes_1936.py::casas_por_frente`), y acá no se comprueba. Así que en 1936
+ * excusa la muerte de cualquier heredada que una casa nueva pisa o tiene a la holgura de su fachada, pero nunca menos.
+ *
  * Lo que queda como falta: la casa desapareció, su suelo sigue siendo manzana —todo él—, ningún hito la cubre y
- * no hay calzada de 1936 encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
+ * no hay calzada de 1936 ni casa nueva encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
  */
-export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] }) {
+export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], nuevas = [] }) {
   const zonas = recintos.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
   const enUnRecinto = (p) => zonas.some(({ poligono, caja: [x0, y0, x1, y1] }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono))
   const pisaUnHito = (k) => enUnRecinto(centroDe(antes.campo, k))
@@ -261,7 +304,9 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] })
   const motivos = new Map() // por texel de la manzana de antes: por qué la R13 no explica sus muertes (null: sí)
   const suyos = new Map()   // por texel: los texeles de su manzana en la época vieja
   const sin = []
-  for (const { casa, huella } of muertas) {
+  const cajasNuevas = conCajas(nuevas)
+  for (const muerta of muertas) {
+    const { casa, huella } = muerta
     const k = texelDeCasa(antes, huella)
     if (!motivos.has(k)) {
       const manzana = manzanaDe(antes.campo, antes.canal, k)
@@ -274,7 +319,9 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] })
       if (!suyos.has(k)) suyos.set(k, texeles)
     }
     const motivo = motivos.get(k)
-    if (motivo === 'no estaba en una manzana') { sin.push({ casa, motivo }); continue }
+    // 5 (abajo) vale también para la casa que no estaba en una manzana: cedió igual, sin manzana que perder
+    const cedio = () => cajasNuevas.length > 0 && cedeAnte(muerta, cajasNuevas)
+    if (motivo === 'no estaba en una manzana') { if (!cedio()) sin.push({ casa, motivo }); continue }
     // 1: el solar de un hito se la llevó. Vale el centro o cualquier vértice: medido en los datos del release
     // 324c5f9, en 1936 hay 11 muertes de 23 que el recinto solo alcanza por un vértice (y 3 de 7 en 1911).
     const centro = centroDeHuella(huella)
@@ -287,6 +334,9 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [] })
     // ve tanto el núcleo de calzada como los restos que la partición descarta por angostos, que también son
     // aperturas. Va antes que la regla del núcleo porque no necesita ningún dato nuevo.
     if (fraccionQuePerdioManzana(antes, ahora, huella, suyos.get(k)) >= ROCE) continue
+    // 5: cedió ante una casa nueva del frente de 1936 (recortada o retirada). Va antes de la regla del núcleo porque
+    // no depende de la calzada: un release sin ella no deja sin decidir lo que esta regla sí decide.
+    if (cedio()) continue
     // 4: el núcleo de calzada de una calle de 1936 le pasa encima, para la franja más angosta que un texel del
     // campo. Sin los núcleos no se da por buena ni por mala: se reporta que no se pudo decidir, que es lo único
     // honesto y lo que no apaga la guardia en silencio.
