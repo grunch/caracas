@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
 
 // #594: un navegador que no puede crear un contexto WebGL (GPU en la lista negra, WebGL apagado, una nube sin GPU).
 // Antes del arreglo, al tocar «Entrar» la pantalla quedaba para siempre en «Desplegando el plano…», con los
@@ -33,6 +34,10 @@ test('sin WebGL, al entrar hay un aviso accesible con una salida y no queda «De
   for (const id of ['nombres', 'recorrer', 'color', 'hoy']) await expect(page.locator(`#${id}`)).toBeHidden()
   await expect(page.locator('#epocas')).toBeHidden()
   await expect(page.locator('#buscar')).toBeHidden()
+  // el aviso cumple WCAG 2.2 AA (contraste, nombres de los enlaces)
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))))
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   await page.locator('#ayuda').click()
   await expect(page.locator('#acerca')).toHaveClass(/ver/)
 })
