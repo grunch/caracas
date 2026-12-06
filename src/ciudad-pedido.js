@@ -18,7 +18,7 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * Con `zonas` (las de supresión de los hitos), cada parte suprime sus casas antes de levantarlas (src/ciudad-partes.js)
  * y `alSuprimir(vida)` recibe, una vez, la vida del pak entero con los hitos puestos, apenas la mandaron todas las
  * partes (antes de que terminen de levantar); la promesa se cumple con `{ vida }` (sin zonas, con `{}`). Las casas sin
- * huella no van a ninguna parte (no se levantan): conservan la vida del pak.
+ * huella no se levantan, pero van a la parte 0 para que las suprima (src/ciudad-reparto.js): chocan al caminar.
  */
 export function pedirCiudad({
   datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null,

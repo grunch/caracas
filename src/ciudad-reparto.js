@@ -117,10 +117,11 @@ export function crearReparto(datos, coords, de, { halo = HALO_M } = {}) {
   const casas = []
   const cajas = new Float64Array(n * 4) // la caja de cada huella: x0, z0, x1, z1
   let lejos = 0 // lo más que se aleja una huella de su centro (para saber en qué baldosas buscar vecinas)
+  const sinHuella = [] // las casas de menos de 3 vértices: no se levantan, pero la parte 0 las suprime (abajo)
   for (let t = 0; t < n; t++) {
     const [inicio, cuantos] = [techos[t * 4], techos[t * 4 + 1]]
     // sin huella (menos de 3 vértices), la casa no se levanta ni es vecina de nadie (src/ciudad.js)
-    if (cuantos < 3) { casas.push({ huella: null }); continue }
+    if (cuantos < 3) { casas.push({ huella: null }); sinHuella.push(t); continue }
     // el centro, con las mismas cuentas que centroDelAnillo (src/ciudad.js): de él sale la baldosa
     let [sx, sz, x0, z0, x1, z1] = [0, 0, Infinity, Infinity, -Infinity, -Infinity]
     for (let k = 0; k < cuantos; k++) {
@@ -165,6 +166,9 @@ export function crearReparto(datos, coords, de, { halo = HALO_M } = {}) {
       for (const t of baldosa.numeros) unir(zona, casas[t].alcance)
       vecinasEn([zona[0] - halo, zona[1] - halo, zona[2] + halo, zona[3] + halo], baldosa, llevar)
     }
+    // las casas sin huella no están en ninguna baldosa, pero chocan al caminar si quedan en pie (src/a-pie.js): la
+    // parte 0 las lleva para suprimirlas como el pak entero (src/ciudad-partes.js), sin levantarlas
+    if (parte === 0) for (const t of sinHuella) llevar.add(t)
     const numeros = Int32Array.from(llevar).sort()
     const local = new Map()
     numeros.forEach((t, k) => local.set(t, k))
