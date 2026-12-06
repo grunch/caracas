@@ -150,6 +150,14 @@ describe('1911: oficinas y cochera de los Tranvías Eléctricos de Caracas', () 
 })
 
 describe('las marcas y las fichas', () => {
+  test('el depósito sigue hasta poco antes del cierre de 1947, como dice Morrison, no hasta el cierre mismo', () => {
+    const textos = [FICHAS['tranvias-electricos-cochera'].dudas, tranviasElectricosCochera.verificar.join(' ')]
+    for (const t of textos) {
+      expect(t).toMatch(/poco antes del cierre/)
+      expect(t).not.toMatch(/hasta el cierre (del servicio|de 1947)/)
+    }
+  })
+
   test('las marcas entran una vez, apuntan a su hito y pasan la validación', () => {
     for (const m of MARCAS_COCHERAS_TRANVIA) {
       expect(MARCAS.filter((x) => x.id === m.id)).toEqual([m])
