@@ -51,6 +51,7 @@ describe('el presupuesto', () => {
   it('saca de la medición los valores que mira; lo no medido queda en null', () => {
     expect(valoresDelPresupuesto(medicion)).toEqual({
       casasMs: 12500, tareaMasLargaMs: 150, bytesAlAbrir: 23e6, heapMB: 600, triangulosCentro: null, msPorCuadroCentro: null,
+      triangulosValle: null, llamadasValle: null, vramGeometriaMB: null, vramTexturasMB: null,
     })
     expect(valoresDelPresupuesto({ cuadro: { centro: { triangulos: 6.5e6, medianaMs: 10.4 } } })).toMatchObject({ triangulosCentro: 6.5e6, msPorCuadroCentro: 10.4 })
   })
