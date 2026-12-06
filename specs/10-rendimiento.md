@@ -12,7 +12,7 @@ Este spec fija **qué se mide, cómo y contra qué tope**, y cuenta qué hace el
 ## 2. Cómo se mide
 
 ```sh
-npm run build && npx vite preview --port 4173 --strictPort   # el sitio construido, con los datos completos; queda sirviendo
+npm run build && node tools/rendimiento/servir.mjs dist --puerto 4173   # el sitio construido, con los datos completos; queda sirviendo
 # en otra terminal (o con el servidor en segundo plano):
 node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medicion.json
 ```
@@ -23,7 +23,7 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 |---|---|
 | **Hitos del arranque** (ms desde la navegación) | `window.lab.ready`, las primeras casas, todas las casas, la línea de tiempo y los árboles, cada uno cuando llega |
 | **Tareas largas** del hilo principal | `PerformanceObserver` de `longtask`: cuántas, cuánto suman y la mayor |
-| **Pedidos al abrir** | protocolo de DevTools, bytes que viajan (comprimidos), hasta 4 s después del último hito, sin tocar nada y sin service worker (`?sinsw`); de una descarga que sigue en curso al cortar se cuenta lo que ya llegó |
+| **Pedidos al abrir** | protocolo de DevTools, bytes que viajan (comprimidos como en GitHub Pages: ver «el servidor», abajo), hasta 4 s después del último hito, sin tocar nada y sin service worker (`?sinsw`); de una descarga que sigue en curso al cortar se cuenta lo que ya llegó |
 | **Segunda visita** | la misma página abierta otra vez con el service worker ya instalado: lo que pide la página a la red y lo que pide el service worker por su cuenta |
 | **Memoria** | heap de JS (`performance.memory`) y los arreglos de geometría que siguen vivos en JS, con la ciudad en pie y en color |
 | **VRAM estimada** (`vram`) | las texturas que alcanzan la escena (materiales y sus uniforms, sombras), los uniforms de la ciudad y el acabado, por formato, tipo, capas y mipmaps; la geometría, por atributo (cuenta × elementos × bytes por valor; los que soltaron su arreglo al subirlo guardan `bytesPorValor`, `src/ciudad-geometria.js`). Es una estimación: `texturasSupuestas`/`atributosSupuestos` cuentan lo que se supuso a 4 bytes, y `enRenderer` cuántas texturas y geometrías tiene vivas three.js, para ver lo que no se alcanzó |
@@ -60,6 +60,8 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
   bytes con los campos de suelo en PNG, como si el #470 no estuviera. Usa `--strictPort` y comprueba que el
   `index.html` que te sirve el servidor trae el mismo chunk `assets/main-*.js` que tu `dist`.
 
+- **El servidor comprime como GitHub Pages** (`tools/rendimiento/servir.mjs`, [#614](https://github.com/grunch/caracas/issues/614) fase 0.4). `vite preview` no comprime nada, y en el sitio publicado el HTML, el JS, el JSON y también los binarios de los datos (`application/octet-stream`: `ciudad.pak`, `relieve.bin`, `arboles.bin`) viajan con gzip; las imágenes no (comprobado el 06-12-2026 con `curl -I` en caracas.city). Con `vite preview` la primera visita medía 12 361 707 bytes; con este servidor, el mismo build, 11 509 143. zlib no llega justo a lo de Pages (`relieve.bin`: 907 kB acá, 886 allá). Si el puerto está ocupado, falla en vez de correrse a otro, y solo escucha en esta máquina. Las mediciones anteriores al 06-12-2026 se hicieron con `vite preview`: sus bytes no se comparan con las nuevas.
+
 **En el equipo, sin herramientas: `?medir`.** Agrega un panel (`src/medir-panel.js`) con el tiempo por cuadro y
 los cuadros por segundo (mediana de los últimos 60), las llamadas de dibujo y los triángulos del cuadro, el tamaño
 del lienzo, los píxeles por punto, el nivel de calidad, la memoria de JS (donde el navegador la dice) y el nivel
@@ -90,7 +92,7 @@ que es la única corroboración independiente que hay:
 |---|---|---|---|---|
 | Todas las casas visibles | `casasMs` | 5 000 ms | 6 000 | 4 330 / 4 430 / 5 569 |
 | Tarea más larga del hilo principal | `tareaMasLargaMs` | 200 ms | 500 | 346 / 404 / 369 |
-| Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 12,2 MB | 11 967 850, las tres iguales |
+| Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 11,7 MB | 11 509 143 el 06-12-2026, una corrida con el servidor que comprime como Pages (#614); antes, con `vite preview`, 11 967 850 las tres iguales contra un tope de 12,2 MB |
 | Heap de JS con la ciudad en pie | `heapMB` | 250 MB | 270 | 257 / 257 / 228 |
 | Triángulos por cuadro, vista del centro | `triangulosCentro` | 2 millones | 2 millones (5,4 hasta el #614, 1.1: la meta se cumple y el tope queda en ella) | 5 241 486, las tres iguales |
 | Tiempo por cuadro, vista del centro | `msPorCuadroCentro` | 16,6 ms | 16,6 | 8,2 las tres |
