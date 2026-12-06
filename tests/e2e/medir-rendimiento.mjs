@@ -14,7 +14,7 @@
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { PERFIL_MOVIL, opcionesDeContexto, ventanaDe, condicionesDeRed, usaMipmaps, estimarVram } from '../../tools/rendimiento/movil-lib.mjs'
-import { desglosarCuadro, resumirGeometria, mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
+import { desglosarCuadro, resumirGeometria, presupuestoDeEpoca, mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 const args = process.argv.slice(2)
 const bandera = (n) => args.includes(n)
@@ -319,7 +319,7 @@ const medicion = {
 }
 const presupuesto = JSON.parse(readFileSync(new URL('../../tools/rendimiento/presupuesto.json', import.meta.url), 'utf8'))
 // el presupuesto es del equipo de referencia (escritorio): un teléfono emulado no se compara con él (D2)
-const filas = MOVIL ? [] : compararConPresupuesto(medicion, presupuesto)
+const filas = MOVIL ? [] : compararConPresupuesto(medicion, presupuestoDeEpoca(presupuesto, medicion.año))
 const salida = JSON.stringify({ ...medicion, presupuesto: filas }, null, 2)
 if (valorDe('--salida')) writeFileSync(valorDe('--salida'), `${salida}\n`)
 console.log(salida)
