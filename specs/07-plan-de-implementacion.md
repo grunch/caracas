@@ -150,6 +150,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T62 | Manejar: vehículos de cada época (carreta, coche de caballos, tranvía, Ford T) con sonido por WebAudio | T60 | se maneja el vehículo del año elegido | ✅ #63 (sin tranvía: va por rieles) |
 | T62b | El **tranvía** de manejar: va por rieles (el trazado de las líneas, de las fuentes) en vez de andar libre por las calles | T62 | el tranvía sigue su línea en su época | ⏳ |
 | T60b | A pie, el **camino entero**: como en manejar (#63), revisar los choques a lo largo del paso y no solo en el destino (con cuadros lentos, corriendo se puede atravesar una casa delgada) | T60 | test del paso largo que no atraviesa una casa | ⏳ |
+| T60c | A pie y en coche, **los puentes** (#600): se cruzan por el tablero, a la altura de la rasante que se dibuja, y no por el cauce abierto de al lado | T60, T62 | `src/puentes-andar.js`: tableros y lechos de cada parte con alzado (`puentesGuaire`), por época; el lecho hondo y su franja de agua cierran el paso; en 1946 no queda tablero invisible. El resto del Guaire, pintado con la máscara de 1936 pero sin excavar, se pisa (#595) | 🔄 [PR #611](https://github.com/grunch/caracas/pull/611); prueba a mano pendiente de una persona |
 | T63 | El **cielo** de los recorridos: papel en tinta, celeste caraqueño en color, con algunas nubes y el sol de las sombras, suave (`src/cielo.js`) | T60 | caminando, manejando o volando no se ve el cielo negro | ✅ #136 |
 
 ## Fase 7 · Cierre
