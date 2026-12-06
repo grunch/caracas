@@ -38,7 +38,9 @@ doble trazo y su medio:
 | Petare | x 14450 | y 8040,0 | y 8060,0 | y 8050,0 |
 
 Las doce secciones de La Guaira y las cinco de Petare están en `tests/unit/caminos-1889.test.js`, que comprueba que
-el eje pasa a menos de 1,5 m del medio de cada una. El doble trazo de La Guaira mide unos 8 m de línea a línea y el
+el eje pasa a menos de 1,5 m del medio de cada una. En Petare se mide contra el eje entero, con el tramo del cauce
+incluido: la franja dibujada se corta ahí (§ Decisiones), y el medio de x 14350 queda a unos 2 m del tramo dibujado
+más cercano. El doble trazo de La Guaira mide unos 8 m de línea a línea y el
 de Petare unos 10 m. El de Petare termina en x 14473 (el último perfil con las dos líneas es x 14470; en x 14480 ya
 no hay ninguna).
 
@@ -74,7 +76,7 @@ En todas las épocas, rama contra `main` (09973d13), con los datos del release `
 | `node tools/techos-bajo-hitos.mjs` | 125 plantas, 331 pares hito-época, 0 con casas debajo | Igual, filas idénticas (el hito no tiene planta) |
 | Casas del sitio en 1889 con techo a menos de 2 m de la orilla de la franja | — | 0 (la más cercana: 7 m del eje en La Guaira, 16,7 m en Petare) |
 | Franja sobre el agua del sitio (canal rojo de `suelo.webp` > 10) | — | 0 m (La Guaira no cruza agua; Petare, cortado entre x 14306 y x 14354) |
-| Distancia de la orilla a las manzanas del sitio en 1889 | — | 4,9 m a `U1843-0008-A0`; más de 4 m en todas (test) |
+| Distancia de la orilla a las manzanas del sitio en 1889 más cercanas a cada camino (`U1843-0008-A0`, `U1843-0011-A0`, `M1889-0174-A0`) | — | 4,9 m a `U1843-0008-A0`, la menor; más de 4 m en las tres (test, medido en los vértices del eje y de cada manzana) |
 | Distancia a las vías de tren y tranvía de 1889 | — | 142 m (Central) la menor |
 | `node tests/e2e/medir-rendimiento.mjs --gpu`, dos corridas (sitio construido) | casas 4870/4918 ms · heap 242/257 MB · triángulos centro 5.372.234 · 8,4/8,6 ms por cuadro | casas 4915/4872 ms · heap 257/242 MB · triángulos centro 5.372.634 (+400) · 8,4/8,5 ms por cuadro |
 | Build (`tools/rendimiento/presupuesto-build.mjs`), kB gzip | entrada 261,6 · workers 296,1 | entrada 261,7 · workers 297,1 (topes 262 y 299) |
@@ -82,13 +84,16 @@ En todas las épocas, rama contra `main` (09973d13), con los datos del release `
 R13: el hito no tiene planta, así que no entra en la tabla de hitos y manzanas ni cambia ningún paso de datos
 (`hitosConPlanta()` da 125 hitos en las dos). Las capturas de las seis épocas, en color, con «Nombres» y la misma cámara, en
 [`capturas/caminos-1889/`](capturas/caminos-1889/) (`<camino>-antes-<año>` de `main`, `<camino>-despues-<año>` de la
-rama; `node tests/e2e/capturas-caminos-1889.mjs`, con GPU): comparadas píxel a píxel, solo 1889 cambia (9.832 píxeles
+rama). Para repetirlas: el sitio construido de cada uno servido con `npx vite preview`, y
+`CAMINOS_GPU=1 node tests/e2e/capturas-caminos-1889.mjs <url de main> <carpeta> antes` y lo mismo con la url de la
+rama y `despues` (sin `CAMINOS_GPU` usa SwiftShader); el script saca PNG, que aquí se pasaron a WebP (calidad 78).
+Comparadas píxel a píxel, solo 1889 cambia (9.832 píxeles
 distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada una).
 
 | | 1889 antes | 1889 después |
 |---|---|---|
-| La Guaira | ![](capturas/caminos-1889/la-guaira-antes-1889.webp) | ![](capturas/caminos-1889/la-guaira-despues-1889.webp) |
-| Petare | ![](capturas/caminos-1889/petare-antes-1889.webp) | ![](capturas/caminos-1889/petare-despues-1889.webp) |
+| La Guaira | ![1889 en main: campo verde con árboles al norte de La Pastora, sin camino](capturas/caminos-1889/la-guaira-antes-1889.webp) | ![1889 en la rama: la franja de tierra del Camino viejo de La Guaira baja recta hasta las casas de La Pastora, con su cartel](capturas/caminos-1889/la-guaira-despues-1889.webp) |
+| Petare | ![1889 en main: campo con árboles y una quebrada al este de la ciudad, sin camino](capturas/caminos-1889/petare-antes-1889.webp) | ![1889 en la rama: la franja de tierra del Camino de Petare, cortada a los dos lados de la quebrada, sin árboles encima y con su cartel](capturas/caminos-1889/petare-despues-1889.webp) |
 
 ## Lo que no se dibuja, y por qué
 
