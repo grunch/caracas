@@ -482,6 +482,14 @@ describe('la fila vieja que cede ante una casa nueva del frente de 1936', () => 
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
+  // medido en los datos completos de datos-2026-12-05-5d5bf49: una casa de 6 m² que ya en 1911 caía fuera de toda
+  // manzana cede en 1936 ante una casa del frente (la 3987 del pak, en px 10862, 7646)
+  it('explica también la de una casa que no estaba en una manzana: cedió igual', () => {
+    const fuera = { casa: 9, huella: cuadro(50, 20, 4) } // entre A y B, en la calle de antes
+    expect(muertesSinR13({ muertas: [fuera], antes, ahora, recintos: [] })).toEqual([{ casa: 9, motivo: 'no estaba en una manzana' }])
+    expect(muertesSinR13({ muertas: [fuera], antes, ahora, recintos: [], nuevas: [cuadro(48, 18, 4)] })).toEqual([])
+  })
+
   it('no excusa la muerte de una casa cuya manzana desapareció sin hito: eso es otra falta', () => {
     expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [], nuevas: [cuadro(18, 18, 8)] }))
       .toEqual([{ casa: 7, motivo: 'ningún hito pisa su manzana' }])
