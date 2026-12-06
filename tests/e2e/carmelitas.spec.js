@@ -72,7 +72,7 @@ test('el convento se ve en 1772 y 1843, Correos desde 1936 y ninguno en 1889 ni 
   expect(errores).toEqual([])
 })
 
-test('las marcas salen de sus hitos y las fichas dicen en 1911 que el edificio no se dibuja', async ({ page }) => {
+test('las marcas salen de sus hitos y las fichas dicen en 1911 qué se dibuja: Hacienda como volumen genérico, Guerra y Marina no', async ({ page }) => {
   await page.goto('/?sinintro&capture&sinsw')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.marcasDelMapa && window.lab?.fichas && window.lab?.lineaDeTiempo)
   const marcas = await page.evaluate(() => ['carmelitas', 'correos'].map((id) => { const m = window.lab.marcasDelMapa.find((x) => x.id === id); return [m.hito, m.nace] }))
@@ -81,7 +81,7 @@ test('las marcas salen de sus hitos y las fichas dicen en 1911 que el edificio n
   await page.waitForFunction(() => window.lab.ciudad.U.uEpocaA.value === 4)
   await page.evaluate(() => window.lab.fichas.abrir('carmelitas'))
   await expect(page.locator('#ficha h2')).toHaveText('Ministerio de Hacienda')
-  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('no se dibuja')
+  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('volumen genérico') // #565
   await page.evaluate(() => window.lab.fichas.abrir('correos'))
   await expect(page.locator('#ficha h2')).toHaveText('Ministerio de Guerra y Marina')
   await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('no se dibuja')

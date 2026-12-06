@@ -238,7 +238,8 @@ describe('La esquina de Carmelitas: el convento y Correos (#255)', () => {
       expect(textos.get(1)).toMatch(/Ninguna altura está medida/)
       expect(textos.get(2)).toMatch(/terremoto de 1812/)
       expect(textos.get(2)).toMatch(/va dibujado igual que en 1772/)
-      for (const e of [3, 4, 5]) expect(textos.get(e), `${e}`).toMatch(/no se dibuja/)
+      // desde 1889, el Ministerio de Hacienda como volumen genérico (#565): la ficha dice que no es el edificio
+      for (const e of [3, 4, 5]) expect(textos.get(e), `${e}`).toMatch(/volumen genérico/)
       expect(textos.get(3)).toMatch(/18/)
       expect(textos.get(4)).toMatch(/Leszek Zawisza/)
       expect(textos.get(5)).toMatch(/1953/)

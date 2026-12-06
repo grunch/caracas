@@ -73,7 +73,8 @@ describe('las quintas de El Paraíso sin hito', () => {
           const entrada = marcas.find((l) => l.elemento === id)
           expect(entrada, `falta el límite de ${id} en limites-${AÑO_DE_EPOCA[e]}.json`).toBeDefined()
           expect(entrada.regla).toBe('R9')
-          expect(entrada.tipo).toBe('hito pendiente')
+          // «solar vacío» donde el rótulo queda sobre el campo (#566, tools/solares-vacios.mjs)
+          expect(['hito pendiente', 'solar vacío']).toContain(entrada.tipo)
           for (const campo of ['evidencia', 'motivo', 'cierre', 'fecha', 'issue']) {
             expect(entrada[campo], `${id}/${AÑO_DE_EPOCA[e]}: falta ${campo}`).toBeTruthy()
           }
