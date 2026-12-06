@@ -87,7 +87,6 @@ export const cementerioAleman = Object.freeze({
   // Nace en 1889 (comprado en 1853; Mestre es el primer plano posterior) y muere en 1946 (demolido en 1941).
   id: 'cementerio-aleman', nombre: 'Cementerio Alemán', ...MARCO_ALEMAN, nace: 3, muere: 6,
   planta: murosDe(SOLAR_ALEMAN_PX), suprime: solarAleman, sueloPropio: solarAleman, sinArboles: solarAleman, solarCompleto: true,
-  poligonoConcavo: true,
   partes: partesDe(MARCO_ALEMAN, SOLAR_ALEMAN_PX),
   fuente: `${P36}; ${P89}; ${P11}; ${P46} (el solar ya sin árboles); ${MANONGO}; ${FAC}; ${ATYR}; ${DOSSIER}`,
   verificar: [
