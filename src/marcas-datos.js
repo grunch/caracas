@@ -48,6 +48,7 @@ import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 import { MARCAS_GASOMETRO } from './gasometro-datos.js'
 import { MARCAS_PLAZUELAS_TEMPLOS } from './plazuelas-templos-datos.js'
+import { MARCAS_AGUA } from './agua-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -454,4 +455,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
   ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
+  ...MARCAS_AGUA, // #596: el estanque del acueducto de Macarao en El Calvario (src/agua-datos.js)
 ])

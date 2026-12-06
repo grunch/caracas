@@ -12,6 +12,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { crearCoords } from '../../src/coords.js'
 import GEO from '../../docs/teatros-1911-georreferencia.json' with { type: 'json' }
 import LIMITES_1911 from '../../specs/reglas/limites-1911.json' with { type: 'json' }
+import { estanques } from '../../src/hitos/datos/estanque-calvario.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const EPOCAS = [1, 2, 3, 4, 5, 6]
@@ -49,9 +50,9 @@ describe('el Circo Teatro Olimpia de 1911 (#571) es la huella del recuadro de Ra
     expect(teatros1911).toEqual([olimpia1911])
     expect(HITOS.filter((h) => h.id === olimpia1911.id)).toEqual([olimpia1911])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
-    // cocheras de tranvía (#570), que entraron después
+    // cocheras de tranvía (#570) y el estanque de El Calvario (#596), que entraron después
     const i = HITOS.indexOf(olimpia1911)
-    expect(HITOS.slice(i + 1).map((h) => h.id)).toEqual(cocherasTranvia.map((h) => h.id))
+    expect(HITOS.slice(i + 1).map((h) => h.id)).toEqual([...cocherasTranvia, ...estanques].map((h) => h.id))
     expect(validarHitos(teatros1911, PLANO)).toEqual([])
   })
 
