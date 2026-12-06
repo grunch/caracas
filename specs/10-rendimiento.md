@@ -303,6 +303,8 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
+  los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
 - **Texturas en su formato justo**: la máscara de rótulos, que el shader lee solo en rojo, se sube con un canal
   (`deUnCanal`, `src/textura-canal.js`), y el mapa de sombras guarda la profundidad en 16 bits
   (`TIPO_DE_PROFUNDIDAD_DE_SOMBRA`, `src/acabado.js`): 44,8 MB menos (#614, fase 2.4).
