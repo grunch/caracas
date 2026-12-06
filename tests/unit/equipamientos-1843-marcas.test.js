@@ -29,6 +29,9 @@ const letra = (l) => atlas.elementos.find((e) => e.letra === l)
 const sinTildes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '')
 const nombreEnLeyenda = (l) => [...leyenda.iglesias, ...leyenda.puntos_notables].find((e) => e.letra === l)
 
+// #568 siguió el Cementerio Británico en Mestre y Razetti, hasta 1911, con su hito
+const SEGUIDA_HASTA_1911 = 'cementerio-britanico'
+
 describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo', () => {
   it('son siete, y todas entran en el catálogo de marcas', () => {
     expect(MARCAS_EQUIPAMIENTOS_1843.map((m) => m.id).toSorted()).toEqual(Object.keys(ESPERADAS).toSorted())
@@ -46,15 +49,17 @@ describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo'
       expect(sinTildes(m.nombres[0][1]), m.id).toBe(nombreEnLeyenda(l).nombre)
       expect(m.fuente, m.id).toContain(`(${l} «${nombreEnLeyenda(l).nombre}»)`)
       expect(m.fuente, m.id).toContain('docs/issue-267-equipamientos.md')
-      // la letra da el lugar, no la forma ni las fechas: lo dicen las dudas
-      expect(m.dudas, m.id).toMatch(/solo el plano de 1843/i)
+      // la letra da el lugar, no la forma ni las fechas: lo dicen las dudas (el Británico lo siguen Mestre y Razetti, #568)
+      if (m.id === SEGUIDA_HASTA_1911) expect(m.dudas, m.id).toMatch(/Mestre \(1889\) y Razetti \(1911\)/)
+      else expect(m.dudas, m.id).toMatch(/solo el plano de 1843/i)
       // el atlas apunta a la marca
       expect(e.marca, m.id).toBe(m.id)
     }
   })
 
-  it('viven solo en 1843: ningún plano posterior se leyó para su persistencia', () => {
-    for (const id of Object.keys(ESPERADAS)) {
+  it('viven solo en 1843: ningún plano posterior se leyó para su persistencia (salvo el Británico, #568)', () => {
+    expect(MARCAS.find((m) => m.id === SEGUIDA_HASTA_1911)).toMatchObject({ nace: EPOCA_1843, muere: EPOCA_1843 + 3, hito: SEGUIDA_HASTA_1911 })
+    for (const id of Object.keys(ESPERADAS).filter((id) => id !== SEGUIDA_HASTA_1911)) {
       const fila = MARCAS.find((m) => m.id === id)
       expect([fila.nace, fila.muere], id).toEqual([EPOCA_1843, EPOCA_1843 + 1])
       for (let epoca = 0; epoca <= 6; epoca++) {
