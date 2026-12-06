@@ -33,6 +33,8 @@ try {
     window.lab.alternarMarcas?.(false)
   })
   await page.waitForFunction(() => window.lab.ciudad.U.uColor.value === 1, null, { timeout: 60000 })
+  // la textura del suelo de las manzanas (src/suelo-manzanas.js): sin ella, la captura sale con el suelo de reserva
+  await page.waitForFunction(() => window.lab.ciudad.U.uManzanasOn?.value === 1, null, { timeout: 60000 })
   await page.waitForTimeout(4000)
   for (const [epoca, año] of AÑOS) {
     await page.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
