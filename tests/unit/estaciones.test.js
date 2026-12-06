@@ -1,0 +1,150 @@
+import { describe, test, expect } from 'vitest'
+import {
+  estaciones, estacionLaGuaira, MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA, ALTOS_LA_GUAIRA, GALERIA_M,
+} from '../../src/hitos/datos/estaciones.js'
+import { apoyosDeGaleria } from '../../src/hitos/galeria.js'
+import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
+import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
+import { hitosConPlanta } from '../../src/hitos/plantas.js'
+import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { MARCAS } from '../../src/marcas-datos.js'
+import { validarMarcas, normalizarMarcas } from '../../src/marcas.js'
+import { TONO } from '../../src/hitos/piezas.js'
+import { crearCoords } from '../../src/coords.js'
+
+const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
+const coords = crearCoords(PLANO)
+const datos = construirHitos(estaciones, coords)
+
+// Lo leído en los planos calzados (docs/estaciones-integracion.md), en píxeles del mosaico de 1936.
+const LECTURAS = {
+  laGuaira: {
+    esquinas1936: [[6915, 6555], [7030, 6575.5], [7033, 6546]], // suroeste, sureste y noreste del cuerpo de cabecera
+    razetti1911: [6980, 6560], // el centro de la barra roja al sur de los dos galpones
+    mestre1889: [6899, 6505], // el centro del cuerpo de cabecera de Mestre, calzado
+    plaza: [7000, 6600], // la «Plaza Sta. Inez», al sur
+    galponEste: [7040, 6420], // el galpón largo del este, donde estaba la marca: sigue siendo casa genérica
+  },
+}
+
+const vivoEn = (h, e) => h.nace <= e && !(h.muere && h.muere <= e)
+const plantaEn = (id, e) => hitosConPlanta().filter((h) => h.id === id && vivoEn(h, e)).flatMap((h) => h.planta)
+const dentro = (id, punto, e) => plantaEn(id, e).some((p) => puntoEnPoligono(punto, p))
+const metros = ([x0, y0], [x1, y1]) => Math.hypot(x1 - x0, y1 - y0) * PLANO.metro
+const grados = (eje) => (Math.atan2(eje[1], eje[0]) * 180) / Math.PI
+
+function verticesEn(id, epoca) {
+  const { desde, hasta } = datos.rangos.find((r) => r.id === id)
+  const vs = []
+  for (let i = desde; i < hasta; i++) {
+    const [nace, muere] = [datos.vidas[i * 2], datos.vidas[i * 2 + 1]]
+    if (nace <= epoca && !(muere && muere <= epoca)) vs.push(i)
+  }
+  return vs
+}
+
+describe('la galería: dónde van los apoyos', () => {
+  test('el primero y el último en las puntas, los demás parejos', () => {
+    expect(apoyosDeGaleria(10, 3)).toEqual([-5, 0, 5])
+    expect(apoyosDeGaleria(10, 2, 0.5)).toEqual([-4.5, 4.5])
+    const xs = apoyosDeGaleria(58.4, 14, 0.17)
+    const pasos = xs.slice(1).map((x, i) => x - xs[i])
+    for (const p of pasos) expect(p).toBeCloseTo(pasos[0], 9)
+  })
+
+  test('rechaza menos de dos apoyos y un frente que no los cabe', () => {
+    expect(() => apoyosDeGaleria(10, 1)).toThrow(/dos apoyos/)
+    expect(() => apoyosDeGaleria(10, 2.5)).toThrow(/dos apoyos/)
+    expect(() => apoyosDeGaleria(1, 2, 0.5)).toThrow(/no cabe/)
+  })
+})
+
+describe('las estaciones entran a HITOS', () => {
+  test('cada una está una sola vez y pasa la validación', () => {
+    for (const h of estaciones) expect(HITOS.filter((x) => x.id === h.id), h.id).toEqual([h])
+    expect(validarHitos(estaciones, PLANO)).toEqual([])
+  })
+})
+
+describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', () => {
+  const L = LECTURAS.laGuaira
+
+  test('el marco va girado con el edificio, unos 10° respecto del este del plano', () => {
+    expect(Math.hypot(...MARCO_LA_GUAIRA.eje)).toBeCloseTo(1, 3)
+    expect(grados(MARCO_LA_GUAIRA.eje)).toBeGreaterThan(9)
+    expect(grados(MARCO_LA_GUAIRA.eje)).toBeLessThan(11)
+  })
+
+  test('la planta es la del plano de 1936: largo y ancho salen de las esquinas leídas', () => {
+    const [so, se, ne] = L.esquinas1936
+    expect(PLANTA_LA_GUAIRA.largo).toBeCloseTo(metros(so, se), 0)
+    expect(PLANTA_LA_GUAIRA.ancho).toBeCloseTo(metros(se, ne), 0)
+    const [planta] = plantaEn('estacion-la-guaira', 5)
+    for (const esquina of L.esquinas1936) expect(Math.min(...planta.map((v) => metros(v, esquina)))).toBeLessThan(1.5)
+  })
+
+  test('en pie de 1889 a 1946, y nada antes del ferrocarril', () => {
+    for (const e of [1, 2]) expect(plantaEn('estacion-la-guaira', e), `época ${e}`).toEqual([])
+    for (const e of [3, 4, 5, 6]) expect(dentro('estacion-la-guaira', [MARCO_LA_GUAIRA.x, MARCO_LA_GUAIRA.y], e), `época ${e}`).toBe(true)
+    expect(verticesEn('estacion-la-guaira', 2)).toEqual([])
+    expect(verticesEn('estacion-la-guaira', 3).length).toBeGreaterThan(0)
+  })
+
+  test('la barra roja de Razetti cae dentro; el cuerpo de Mestre, a unos 40 m (el calce de 1889)', () => {
+    expect(dentro('estacion-la-guaira', L.razetti1911, 4)).toBe(true)
+    const centro = [MARCO_LA_GUAIRA.x, MARCO_LA_GUAIRA.y]
+    expect(metros(centro, L.mestre1889)).toBeGreaterThan(30)
+    expect(metros(centro, L.mestre1889)).toBeLessThan(50)
+  })
+
+  test('no pisa la plaza, el galpón del este ni las vías del patio de ninguna época', () => {
+    for (const e of [3, 4, 5, 6]) {
+      expect(dentro('estacion-la-guaira', L.plaza, e)).toBe(false)
+      expect(dentro('estacion-la-guaira', L.galponEste, e)).toBe(false)
+    }
+    const [planta] = plantaEn('estacion-la-guaira', 3)
+    for (const [anio, vias] of Object.entries(VIAS['la-guaira'])) {
+      for (const via of vias) for (const punto of via) expect(puntoEnPoligono(punto, planta), `${anio} ${punto}`).toBe(false)
+    }
+  })
+
+  test('un piso: nada pasa del techo estimado, y la galería es más baja que el muro', () => {
+    const { muro, techo, galeria, subida } = ALTOS_LA_GUAIRA
+    expect(galeria + subida).toBeLessThan(muro)
+    for (const e of [3, 6]) {
+      const ys = verticesEn('estacion-la-guaira', e).map((i) => datos.posiciones[i * 3 + 1])
+      expect(Math.max(...ys)).toBeLessThanOrEqual(muro + techo + 0.01)
+    }
+  })
+
+  test('cuerpo y galerías caben en la planta y los techos son de chapa', () => {
+    const [cuerpo, frente, lado] = estacionLaGuaira.partes
+    expect(cuerpo).toMatchObject({ tipo: 'cuerpo', techo: 'cuatro', teja: TONO.ZINC })
+    expect(cuerpo.largo + GALERIA_M).toBeCloseTo(PLANTA_LA_GUAIRA.largo, 9)
+    expect(cuerpo.ancho + GALERIA_M).toBeCloseTo(PLANTA_LA_GUAIRA.ancho, 9)
+    expect(frente).toMatchObject({ tipo: 'galeria', largo: PLANTA_LA_GUAIRA.largo, teja: TONO.ZINC })
+    expect(frente.b + GALERIA_M / 2).toBeCloseTo(PLANTA_LA_GUAIRA.ancho / 2, 9) // el borde de afuera, en el frente sur
+    expect(lado.a + GALERIA_M / 2).toBeCloseTo(PLANTA_LA_GUAIRA.largo / 2, 9) // y en el lado este
+  })
+
+  test('la marca de Caño Amarillo apunta al hito y cae sobre él', () => {
+    const fila = MARCAS.find((m) => m.id === 'cano-amarillo')
+    expect(fila.hito).toBe('estacion-la-guaira')
+    expect(validarMarcas(MARCAS, { hitos: HITOS, plano: PLANO })).toEqual([])
+    const [marca] = normalizarMarcas([fila], { hitos: HITOS, coords })
+    for (const e of [3, 4, 5, 6]) expect(dentro('estacion-la-guaira', [marca.px, marca.py], e)).toBe(true)
+  })
+
+  test('cita los planos y la foto con enlace, y dice lo que es estimado y lo que no se modela', () => {
+    const { fuente, verificar } = estacionLaGuaira
+    expect(fuente).toMatch(/Mestre de 1889 \(https:/)
+    expect(fuente).toMatch(/Razetti de 1911 \(https:/)
+    expect(fuente).toMatch(/DCN de 1936 \(https:/)
+    expect(fuente).toMatch(/digitalcollections\.smu\.edu\/digital\/collection\/lat\/id\/204/)
+    const texto = verificar.join(' ')
+    expect(texto).toMatch(/estimad/)
+    expect(texto).toMatch(/no se copia en fuentes\/imagenes/)
+    expect(texto).toMatch(/Los andenes no se dibujan/)
+    expect(texto).toMatch(/Gran Ferrocarril/)
+  })
+})
