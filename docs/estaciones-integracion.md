@@ -32,8 +32,11 @@ de su calce (19,14 m), pero en el mismo sentido en que ese plano corre la Villa 
 (unos 35 m, `src/hitos/datos/villa-santa-ines.js`): se toma como el error del calce en el borde
 de la hoja.
 
-**Decisión:** la planta de 1936 (la del plano de mejor calce) en las cuatro épocas. Que sea el mismo edificio de 1889
-a 1946 no está probado (abajo).
+**Decisión:** la planta de 1936 (la del plano de mejor calce) en las cuatro épocas, salvo la punta oeste. En el plano
+de 1911 la barra roja empieza en (6925, 6539), unos 4 m más al este que la esquina de 1936, y la vía del Gran
+Ferrocarril de ese plano pasa justo al oeste de ella (`gran-ferrocarril-1911` en `src/trenes/rutas.js`): con la planta
+de 1936 la ruta entraba 1 a 2 m en el edificio. En 1889 y 1911 el edificio va 4 m más corto por el oeste (54,4 m, el
+largo de Razetti); desde 1936, entero. Que sea el mismo edificio de 1889 a 1946 no está probado (abajo).
 
 ### La foto de época
 
@@ -61,7 +64,7 @@ izquierda) y mirando al norte, hacia el Ávila:
 
 | Pieza | Valor | De dónde sale |
 |---|---|---|
-| Planta | 58,4 × 14,8 m, girada 10,1° | plano DCN de 1936 (arriba) |
+| Planta | 58,4 × 14,8 m, girada 10,1°; en 1889 y 1911, 54,4 m de largo | plano DCN de 1936; la punta oeste de 1911, de Razetti (arriba) |
 | Galería | 3 m de fondo en el frente sur y el lado este, 14 postes en el frente y 4 en el lado | **estimado** de la foto: unos 12 a 14 vanos al frente; el fondo no se mide |
 | Muros | 5 m | **estimado** de la foto, por la escala de la gente y las carretas |
 | Alero de la galería | 3,5 m, con 0,8 m de subida hasta el muro | **estimado** de la foto (el issue estima 3,5–4 m) |
