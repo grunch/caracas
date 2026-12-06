@@ -7,7 +7,7 @@
  * cuadra. Lo que no se reconoce queda como dirección moderna (la resuelve Nominatim, src/buscador/nominatim.js).
  *
  *   resolver(indice, consulta, { epoca }) → { tipo: 'cuadra' | 'esquina' | 'lugar' | 'moderna' | 'vacia', … }
- *   sugerir(indice, consulta)  → lo que se ofrece mientras se escribe, cada cosa con su resultado
+ *   sugerir(indice, consulta, max, { epoca }) → lo que se ofrece mientras se escribe, cada cosa con su resultado
  *
  * Todo en píxeles del plano base; nada de DOM ni de red.
  */
@@ -254,7 +254,10 @@ function rango(nombre, escrito) {
 }
 
 const rangoDe = (entrada, escrito) => entrada.claves.map((k) => rango(k, escrito)).filter((r) => r !== null).sort()[0] ?? null
-const porRango = (p, q) => p.rango - q.rango || p.orden - q.orden || p.texto.localeCompare(q.texto, 'es')
+const porRango = (p, q) => p.rango - q.rango || (p.fuera ?? 0) - (q.fuera ?? 0) || p.orden - q.orden || p.texto.localeCompare(q.texto, 'es')
+
+/** 1 si la entrada es un lugar que no está en pie en la época `epoca` (sin época, 0): va detrás en las sugerencias. */
+const fueraDe = (e, epoca) => (epoca !== null && e.tipo === 'lugar' && vivo(e.nace, e.muere, epoca) < 0.5 ? 1 : 0)
 
 /** Las cuadras que salen de `a`; el número de casa escrito, si lo hay, se conserva en el texto y en el resultado. */
 const cuadrasDe = (indice, a, filtro = '', numero = null) => indice.vecinas(a)
@@ -270,7 +273,11 @@ const cuadrasDe = (indice, a, filtro = '', numero = null) => indice.vecinas(a)
  * escrito, después lo que tiene una palabra que empieza así y al final lo parecido. Con "X a …" (y X una
  * esquina), las cuadras que salen de X.
  */
-export function sugerir(indice, consulta, max = 8) {
+/**
+ * Lo que se ofrece mientras se escribe. Con `epoca`, entre las del mismo rango van primero los lugares en pie en esa
+ * época (#601): la primera sugerencia, la que se elige con Enter, lleva al edificio de la época que se mira.
+ */
+export function sugerir(indice, consulta, max = 8, { epoca = null } = {}) {
   const { texto, numero } = separarNumero(consulta)
   const n = sinPrefijos(normalizar(texto))
   if (!n) return []
@@ -290,7 +297,7 @@ export function sugerir(indice, consulta, max = 8) {
   const nombres = indice.entradas
     .map((e) => ({ e, rango: rangoDe(e, clave(n)) }))
     .filter((s) => s.rango !== null)
-    .map(({ e, rango: r }) => ({ tipo: e.tipo, texto: e.nombre, rango: r, orden: e.aLaPlaza, resultado: resultadoDe(indice, e, null, true) }))
+    .map(({ e, rango: r }) => ({ tipo: e.tipo, texto: e.nombre, rango: r, fuera: fueraDe(e, epoca), orden: e.aLaPlaza, resultado: resultadoDe(indice, e, null, true) }))
     .sort(porRango)
   // la esquina ya está completa: también sus cuadras
   const completa = nombres[0]?.rango === 0 && nombres[0].tipo === 'esquina' ? nombres.filter((s) => s.rango === 0 && s.tipo === 'esquina') : []
