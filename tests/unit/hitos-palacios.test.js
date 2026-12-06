@@ -8,6 +8,10 @@ import { METRO } from '../../src/hitos/datos/marco.js'
 import { crearCoords } from '../../src/coords.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
 
+// construir todos los hitos tarda 2–4 s y con el CI o la máquina cargados pasaba los 5 s por omisión: falló
+// sin cambios de por medio en #623, #624 y #629
+const LARGO_MS = 30_000
+
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
 const hito = (id) => HITOS.find((h) => h.id === id)
@@ -137,7 +141,7 @@ describe('los edificios civiles', () => {
     expect(hito('universidad').y).toBeGreaterThan(hito('capitolio').y)
   })
 
-  test('todo junto sigue siendo una malla liviana', () => {
+  test('todo junto sigue siendo una malla liviana', { timeout: LARGO_MS }, () => {
     const d = construirHitos(HITOS, coords)
     // T41c añade cinco etapas de Casa Amarilla (<220 mil, con envolvente compartida); T41d, el Capitolio desde
     // 1772 (~73 mil, con el cuerpo neoclásico compartido de 1889 a 1936); T41g, San Francisco en tres tramos
