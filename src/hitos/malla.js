@@ -95,7 +95,8 @@ class HitosEnBaldosas extends Group {
       const rangos = rangosVivos(tramos, ...epocasDeBaldosa(ola, ...distancias))
       malla.geometry.clearGroups()
       for (const r of rangos) malla.geometry.addGroup(r.desde, r.cuantos, 0)
-      malla.visible = rangos.length > 0
+      // (fueraDeNivel: de esta baldosa se dibuja el otro juego de detalle, src/hitos/detalle.js)
+      malla.visible = rangos.length > 0 && !malla.userData.fueraDeNivel
     }
     return true
   }

@@ -116,7 +116,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 | `triangulosCentro` | 1 672 386 / 2 000 000 / 2 000 000 (era 2 852 936 antes del #614, 1.1: meta cumplida) | 4 559 004 / 4 700 000 / 2 500 000 (era 6 341 974) |
 | `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 4 527 856 / 4 700 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
 | `llamadasValle` | 153 / 200 / 200 (era 293) | 484 / 500 / 300 (era 778) |
-| `vramGeometriaMB` | 365,7 / 375 / 200 | 440,5 / 450 / 250 |
+| `vramGeometriaMB` | 365,7 / 375 / 200 | 453,9 / 458 / 250 (era 440,5: el juego reducido de El Silencio suma 13,4 MB, #614, 1.3) |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
 Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
@@ -293,6 +293,11 @@ casas salen con los mismos índices y no más lentas).
 - Las **baldosas de casas** a más de 6 000 m de la cámara no entran al mapa de sombras (`ALCANCE_SOMBRA_CONSTRUIDO_M`,
   `src/luz.js`; 2 500 m en liviano): desde el valle eran 1,2 M de triángulos y 190 llamadas en 1946. Los hitos no
   llevan alcance: con 4 500 m para casas e hitos la ciudad se veía plana a 5 km (#614, fase 1.2).
+- **El Silencio tiene dos juegos de geometría** (`src/hitos/detalle.js`): el entero (447 mil triángulos) y uno reducido
+  (78 mil: los mismos volúmenes, sin columnas torneadas, arcos, marcos ni balcones), y de cada baldosa se dibuja uno
+  según lo lejos que quede de la cámara (entero hasta 900 m, reducido desde 1 000 m; 350 y 420 m en liviano). En
+  1946 son 818 mil triángulos menos por cuadro en las vistas del centro y del valle, a cambio de 13,4 MB más de
+  geometría, que la fase 2 del #614 recupera al compactar los atributos (#614, fase 1.3).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
