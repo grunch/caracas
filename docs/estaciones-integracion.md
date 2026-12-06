@@ -104,8 +104,11 @@ ni se marca una terminal aparte; los trenes del Gran Ferrocarril ya arrancan de 
 
 ### Las marcas y los límites
 
-La marca `cano-amarillo` pasa a tener `hito: 'estacion-la-guaira'` y toma de él su posición, que ahora cae sobre el
-edificio. Se retiran sus cuatro límites R9 «hito pendiente» (`specs/reglas/limites-1889.json` … `limites-1946.json`).
+La marca `cano-amarillo` pasa a tener `hito: 'estacion-la-guaira'` y su punto pasa de (7040, 6420), sobre el galpón
+del este, a (6990, 6541), dentro del edificio y junto a su muro norte, del lado de las vías. Conserva un punto propio
+porque `tests/unit/trenes-rutas.test.js` pide que cada tren arranque a menos de 200 m de su estación: el del Gran
+Ferrocarril de 1911 arranca en el extremo norte del patio, en (7050, 6150), a unos 198 m de ese punto (desde el
+centro del edificio serían 204 m). Se retiran sus cuatro límites R9 «hito pendiente» (`specs/reglas/limites-1889.json` … `limites-1946.json`).
 
 ## Santa Rosa: la estación del Ferrocarril Central (#564)
 
@@ -166,8 +169,9 @@ En 1911, 1936 y 1946 la planta suprime 1, 2 y 2 casas genéricas que caían dent
 
 ### La marca y los límites
 
-La marca `fc-central` pasa a tener `hito: 'estacion-central'` y toma su posición, que cae sobre el edificio desde
-1911. Una marca tiene un solo punto: en 1889 queda unos 125 m al oeste del centro del edificio de Mestre, y su límite
+La marca `fc-central` pasa a tener `hito: 'estacion-central'` y su punto pasa de (13380, 7640), al norte de las vías,
+a (13337, 7690), el centro del edificio de 1911–1946 (lleva el punto explícito, como `cano-amarillo`, porque
+`trenes-rutas.test.js` lee `x` e `y` de la fila: el tren arranca a 113–181 m según la época). Una marca tiene un solo punto: en 1889 queda unos 125 m al oeste del centro del edificio de Mestre, y su límite
 R9 de 1889 pasa de «hito pendiente» a «punto fuera del antecedente», con `estacion-central-1889` como antecedente. Se
 retiran los de 1911, 1936 y 1946. El nombre «Santa Rosa» (o «Caracas») es de la FAC; ningún plano lo rotula, y el de
 «Quebrada Honda» sigue sin fuente.
