@@ -107,8 +107,6 @@ en todos.
 | Sucre, Catia | (3200, 4601) | 13,25 m | 15,5 → 15,5 m |
 | San Martín, junto a Alcabala | (5560, 8960) | 11,25 m | 16,5 → **14,25 m** |
 | San Martín, Instituto Luis Razetti | (5200, 9096) | 29,5 m | 39,25 → 38 m |
-| Urdaneta, de Las Ibarras a La Pelota | (9500, 6540) | 7,5 m | 0,5 → **8,25 m** |
-| Urdaneta, de Las Ibarras a La Pelota | (9620, 6575) | 6 m | 0,5 → **8,25 m** |
 | Palo Negro | (10660, 5709) | 8,75 m | 18,5 → **13,5 m** |
 | Los otros siete de los nueve tramos de 2026-12-04 | | | sin cambio |
 
@@ -123,8 +121,9 @@ Lo que dice la tabla:
 - **La San Martín junto a Alcabala** queda en 14,25 m. #275 midió unos 16 m entre las líneas del plano, y la
   segmentación da 11,25 m de casa a casa. Junto al Instituto Luis Razetti no hay casas a los lados (jardines y
   sembrados), así que la medida es la del campo.
-- **En la Urdaneta de Las Ibarras a La Pelota** las manzanas de main quedaban a 0,5 m una de otra, encima de la
-  calle. Ahora la calle está libre, con 8,25 m.
+- **En la Urdaneta de Las Ibarras a La Pelota** el par se aplica, pero el perfil no sirve: los dos puntos caen dentro
+  de la manzana heredada `U1772-0110`. En la captura la calle se ve igual que en main; solo cambia la esquina de La
+  Pelota.
 
 En la Sucre de Catia (3800, 4795) y la San Martín (4900, 9212) el perfil no mide: el eje de 1936 más cercano queda
 a más de 10 m del punto, o no hay casas a los lados. No se citan.

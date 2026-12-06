@@ -481,46 +481,6 @@
    }
   },
   {
-   "via": "Urdaneta (Las Ibarras a La Pelota)",
-   "centro": [
-    9500,
-    6540
-   ],
-   "plano_m": 7.5,
-   "manzanas_1936_m": {
-    "main": 0.5,
-    "rama": 8.25
-   },
-   "manzanas_1946_m": {
-    "main": 0.5,
-    "rama": 8.25
-   },
-   "eje_de_1936_a_m": {
-    "main": 2.88,
-    "rama": 7.81
-   }
-  },
-  {
-   "via": "Urdaneta (Las Ibarras a La Pelota)",
-   "centro": [
-    9620,
-    6575
-   ],
-   "plano_m": 6.0,
-   "manzanas_1936_m": {
-    "main": 0.5,
-    "rama": 8.25
-   },
-   "manzanas_1946_m": {
-    "main": 0.5,
-    "rama": 8.25
-   },
-   "eje_de_1936_a_m": {
-    "main": 3.01,
-    "rama": 3.39
-   }
-  },
-  {
    "via": "Palo Negro",
    "centro": [
     10660,
@@ -543,6 +503,7 @@
  ],
  "notas": [
   "plano_m: la calle libre del plano (de fachada a fachada, segmentación); manzanas_*: entre las manzanas del sitio; mediana de 9 perfiles cada 4 m.",
-  "eje_de_1936_a_m: distancia del punto al eje de 1936 más cercano; con más de 10 m el perfil no mide esa calle y no se cita."
+  "eje_de_1936_a_m: distancia del punto al eje de 1936 más cercano; con más de 10 m el perfil no mide esa calle y no se cita.",
+  "Urdaneta de Las Ibarras a La Pelota (9500, 6540) y (9620, 6575): los puntos caen dentro de la manzana U1772-0110; el perfil no mide la calle y no se cita."
  ]
 }
