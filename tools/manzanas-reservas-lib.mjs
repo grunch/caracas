@@ -16,8 +16,10 @@ function local(p,q){
 /** Reserva las plantas reales y patios del hito. Retiene el mayor solar con frente a la misma calle.
  * Al cortar una parcela se redimensionan sus alas completas; no quedan tejados seccionados a mitad.
  * El espacio detrás del edificio permanece solar. No se mueve, escala ni duplica el hito.
+ * `fondoMinimoM`: el fondo que tiene que quedar (8 m; 4 m en las casas de fila de un frente de 1936, el fondo mínimo
+ * de sus lotes).
  */
-export function ajustarSolarAReservas(c,reservas,{metro}){
+export function ajustarSolarAReservas(c,reservas,{metro,fondoMinimoM=8}){
  const p=c.huella,forma=r=>[mezcla(p,r[0],0),mezcla(p,r[1],0),mezcla(p,r[1],r[2]),mezcla(p,r[0],r[2])]
  let candidatos=[[0,1,1]]
  for(const {poligono} of reservas){
@@ -29,7 +31,7 @@ export function ajustarSolarAReservas(c,reservas,{metro}){
    const u0=Math.max(r[0],Math.min(...uv.map(p=>p[0]))),u1=Math.min(r[1],Math.max(...uv.map(p=>p[0]))),v0=Math.max(0,Math.min(...uv.map(p=>p[1])))
    siguientes.push([r[0],u0,r[2]],[u1,r[1],r[2]],[r[0],r[1],v0])
   }
-  candidatos=siguientes.filter(r=>(r[1]-r[0])*c.marco[4]*metro>=4&&r[2]*c.marco[5]*metro>=8)
+  candidatos=siguientes.filter(r=>(r[1]-r[0])*c.marco[4]*metro>=4&&r[2]*c.marco[5]*metro>=fondoMinimoM)
  }
  candidatos=candidatos.filter(r=>reservas.every(({poligono})=>Math.abs(areaConSigno(recortarConvexo(poligono,forma(r))))<.01))
  candidatos.sort((a,b)=>(b[1]-b[0])*b[2]-(a[1]-a[0])*a[2])

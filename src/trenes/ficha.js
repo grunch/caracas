@@ -42,6 +42,10 @@ export const FUENTES_TRENES = congelar({
   plano1911: { nombre: 'Plano de Razetti (1911)', corto: 'plano de 1911', url: 'https://maps.princeton.edu/catalog/princeton-05741v14j' },
   plano1936: { nombre: 'Plano de la DCN (1936)', corto: 'plano de 1936', url: 'https://archive.org/details/WCWdb_18053' },
   plano1946: { nombre: 'Plano de la DCN (1946)', corto: 'plano de 1946', url: 'https://archive.org/details/WCWdb_18051' },
+  gfv1891: { nombre: 'Informe del Gran Ferrocarril de Venezuela al MOP, 15 de mayo de 1891 (Estadística del Estado Miranda, pp. 268–272; no cotejado)', corto: 'informe de 1891', url: 'https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda' },
+  eng1909: { nombre: '«The Railways of Venezuela», The Engineer, 26 de noviembre de 1909, pp. 545–546', corto: 'The Engineer, 1909', url: 'https://graces-guide-s3-live.s3.amazonaws.com/gracesguide/a/a1/Er19091126.pdf#page=2' },
+  bpau1913: { nombre: 'Bulletin of the Pan American Union, septiembre de 1913, pp. 391–392', corto: 'Bulletin of the Pan American Union, 1913', url: 'https://upload.wikimedia.org/wikipedia/commons/d/d2/Bulletin_of_the_Pan_American_Union_1913-09-_Vol_37_Iss_3_%28IA_sim_bulletin-of-the-pan-american-union_1913-09_37_3%29.pdf#page=85' },
+  perri04: { nombre: 'Gianfranco Perri, «Historia y actualidad de los túneles en Venezuela» (2004), p. 3', corto: 'Perri, 2004', url: 'https://gianfrancoperri.com/wp-content/uploads/2025/06/82-2004-historia-y-actualidad-de-los-tuneles-en-venezuela.pdf#page=3' },
 })
 
 /** Cómo se ve cada tren: estándar de su época (src/trenes/modelos.js), sin la cuenta de coches (sale de TRENES). */

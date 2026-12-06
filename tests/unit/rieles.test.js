@@ -112,6 +112,33 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
     }
   })
 
+  it('el túnel de El Calvario: las longitudes publicadas quedan en contradicción, sin promediar (#273)', () => {
+    const gf = de('gran-ferrocarril')
+    const largo = gf.contradicciones.find((c) => c.asunto === 'Largo del túnel de El Calvario')
+    expect(largo.estado).toBe('pendiente')
+    expect(largo.afirmaciones.map((a) => [a.fuente, a.dice.match(/\d+ m\b/)?.[0]])).toEqual([
+      ['gfv1891', '240 m'], ['eng1909', '285 m'], ['bpau1913', '285 m'], ['perri04', '100 m'],
+    ])
+    const construido = gf.contradicciones.find((c) => c.asunto === 'Si el túnel del Gran Ferrocarril se construyó')
+    expect(construido.estado).toBe('pendiente')
+    expect(construido.afirmaciones.map((a) => a.fuente)).toEqual(['perri04', 'gfv1891', 'eng1909', 'plano1911'])
+    // ninguna afirmación en disputa va como documentada, y ninguna cifra se promedia en el documento
+    for (const c of gf.cronologia.filter((x) => x.disputa?.includes('túnel'))) expect(c.certeza).not.toBe('documentada')
+    expect(documento).not.toMatch(/26[23] m de promedio|promedio de \d+ m/)
+  })
+
+  it('las medidas del informe de 1891 y la terminal común van como dudosas: no se cotejaron en el original (#273)', () => {
+    const gf = de('gran-ferrocarril')
+    const de1891 = gf.cronologia.filter((c) => c.fuentes.includes('gfv1891'))
+    expect(de1891.map((c) => c.certeza)).toEqual(['dudosa', 'dudosa', 'dudosa'])
+    const [instalaciones] = de1891.filter((c) => /taller/.test(c.dice))
+    for (const m of ['34 × 20 m', '30 × 10 m', '30 × 16 m', '100 × 18 m']) expect(instalaciones.cita).toContain(m)
+    expect(de1891.some((c) => /taquilla/.test(c.dice))).toBe(true)
+    expect(catalogo.fuentes.gfv1891).toMatchObject({ clase: 'informe de época', fecha_documento: { desde: 1891, hasta: 1891 } })
+    for (const [id, a] of [['eng1909', 1909], ['bpau1913', 1913]]) expect(catalogo.fuentes[id]).toMatchObject({ clase: 'informe de época', fecha_documento: { desde: a, hasta: a } })
+    expect(catalogo.fuentes.perri04.clase).toBe('secundaria sin referencias')
+  })
+
   it('Wikipedia sola no acredita nada como documentado, y cada fuente tiene su clase', () => {
     for (const t of catalogo.tramos) {
       for (const c of t.cronologia) {
