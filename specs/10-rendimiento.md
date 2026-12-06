@@ -116,7 +116,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 | `triangulosCentro` | 1 672 386 / 2 000 000 / 2 000 000 (era 2 852 936 antes del #614, 1.1: meta cumplida) | 4 559 004 / 4 700 000 / 2 500 000 (era 6 341 974) |
 | `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 4 527 856 / 4 700 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
 | `llamadasValle` | 153 / 200 / 200 (era 293) | 484 / 500 / 300 (era 778) |
-| `vramGeometriaMB` | 365,7 / 375 / 200 | 453,9 / 458 / 250 (era 440,5: el juego reducido de El Silencio suma 13,4 MB, #614, 1.3) |
+| `vramGeometriaMB` | 332,2 / 340 / 200 (era 366,2 antes del #614, 2.1) | 398,0 / 405 / 250 (era 454,4) |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
 Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
@@ -303,6 +303,9 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **Los atributos de los hitos van compactos** (`src/hitos/compactar.js`): la normal en bytes normalizados, la vida en
+  bytes y `aHito` en enteros de 16 bits; 61 bytes por vértice en vez de 84. `aColor` (lleva parámetros de hasta 421),
+  `aUv` (metros, leída al milímetro) y `aAncla` (la altura de apoyo) siguen en float32 (#614, fase 2.1).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
