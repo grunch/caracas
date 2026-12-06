@@ -5,7 +5,7 @@
  * - Son 37 mil, y enteros (90 triángulos cada uno) pesaban más que todas las casas. Van repartidos en grupos
  *   por baldosa de LADO_BALDOSA_ARBOLES_M y por vida (nace, muere, silvestre), y cada grupo tiene dos mallas
  *   instanciadas que comparten sus instancias: la de cerca, con el árbol entero, y la de lejos, con la copa en
- *   20 triángulos y sin tronco (a más de DIST_DETALLE_M un árbol mide pocos píxeles). `actualizar` prende, de
+ *   20 triángulos y sin tronco (cuando el árbol mide pocos píxeles: distanciaDeDetalle). `actualizar` prende, de
  *   cada grupo, la que toca: ninguna si en la época que se mira no vive, o si es monte y se mira en tinta.
  *   three.js saltea además los grupos que quedan fuera de la vista. En el mapa de sombras las dos tiran con la
  *   copa simple (userData.geometriaDeSombra) y, en modo liviano, solo cerca de la cámara (userData.sombraCorta).
@@ -27,10 +27,34 @@ import { GLSL_EPOCAS } from './shader/epocas.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from './shader/sombra.js'
 import { SIN_ALCANCE_M } from './luz.js'
 
+// (2 km. Con 1 km el detalle se elige más fino y el centro de 1946 baja otros 0,4 M de triángulos, pero las
+// llamadas del valle pasan de 778 a 1.111: medido en #614, 1.1; queda para cuando se junten llamadas, 1.5)
 export const LADO_BALDOSA_ARBOLES_M = 2048
-export const DIST_DETALLE_M = 1200 // más lejos que esto, la copa simple (el fragment ya lo aplana desde ahí)
+export const DIST_DETALLE_M = 1200 // más lejos que esto, siempre la copa simple (el fragment ya lo aplana desde ahí)
 const ALTO_DE_ARBOL = 3 // en radios: hasta dónde llega la copa más alta, con sus bultos
 const MARGEN_RELIEVE_M = 15
+// el árbol entero (90 triángulos) solo se distingue de la copa simple (20) cuando mide bastantes píxeles: uno
+// de este alto, a esta altura en pantalla. Antes el corte era fijo (DIST_DETALLE_M), y a 1.200 m un árbol de
+// 10 m mide 10 px en una ventana de 800: los árboles eran el 61–77 % de los triángulos del cuadro (#614, 1.1)
+const ALTO_DE_REFERENCIA_M = 10
+const PIXELES_DE_DETALLE = 24
+
+/**
+ * Hasta qué distancia (m) un árbol se dibuja entero: mientras uno de ALTO_DE_REFERENCIA_M mida al menos
+ * PIXELES_DE_DETALLE en una vista de `altoPx` píxeles de alto y `fov` grados, y nunca más allá de
+ * DIST_DETALLE_M. Sin el tamaño de la vista, DIST_DETALLE_M.
+ */
+export function distanciaDeDetalle({ fov, altoPx } = {}) {
+  if (!(altoPx > 0) || !(fov > 0)) return DIST_DETALLE_M
+  const pixelesPorMetroAUnMetro = altoPx / (2 * Math.tan((fov * Math.PI) / 360))
+  return Math.min(DIST_DETALLE_M, (ALTO_DE_REFERENCIA_M * pixelesPorMetroAUnMetro) / PIXELES_DE_DETALLE)
+}
+
+/** La distancia de un punto `[x, y, z]` a una caja `{ x0, x1, y0, y1, z0, z1 }`: 0 si está adentro. */
+export function distanciaACaja([x, y, z], { x0, x1, y0, y1, z0, z1 }) {
+  const fuera = (v, a, b) => Math.max(a - v, 0, v - b)
+  return Math.hypot(fuera(x, x0, x1), fuera(y, y0, y1), fuera(z, z0, z1))
+}
 
 const BYTES_POR_ARBOL = 8 // 4 × Uint16 LE: x, y (px del mosaico), radio (dm), vida (nace + 8·muere + 64·silvestre)
 const DM_POR_M = 10
@@ -111,12 +135,13 @@ export function gruposDeArboles({ posiciones, nace, muere, silvestre }, lado = L
 
 /**
  * Qué malla de un grupo se dibuja: 'cerca', 'lejos' o null. `epocas`: de qué época a cuál va la ola; `color`:
- * cuánto color hay (0 = tinta); `distancia`: metros de la cámara al borde del grupo.
+ * cuánto color hay (0 = tinta); `distancia`: metros de la cámara al árbol más cercano que puede tener el grupo
+ * (a su caja); `distDetalle`: hasta dónde se dibujan enteros (distanciaDeDetalle; sin él, DIST_DETALLE_M).
  */
-export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, distancia }) {
+export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, distancia, distDetalle = DIST_DETALLE_M }) {
   if (!seVeEntre(nace, muere, epocas[0], epocas[1])) return null
   if (silvestre && !(color > 0)) return null // el monte solo se ve en color
-  return distancia < DIST_DETALLE_M ? 'cerca' : 'lejos'
+  return distancia < distDetalle ? 'cerca' : 'lejos'
 }
 
 const VERTICE = /* glsl */ `
@@ -272,7 +297,11 @@ export function crearArboles({ datos, coords, U }) {
     const esfera = { centro: [(x0 + x1) / 2, alto / 2, (z0 + z1) / 2], radio: Math.hypot(x1 - x0, alto, z1 - z0) / 2 }
     lejos.visible = false
     grupo.add(cerca, lejos)
-    return { ...vida, cuantos: indices.length, cerca, lejos, esfera, apoyada: null }
+    // la caja de sus árboles en la hoja lisa (`actualizar` le pone las alturas del relieve): de ella sale la
+    // distancia con que se elige el detalle. Con la esfera, mirar una baldosa desde 1 km de alto era estar
+    // «dentro» del grupo, y todos sus árboles iban enteros
+    const caja = { x0, x1, z0, z1, y0: 0, y1: alto }
+    return { ...vida, cuantos: indices.length, cerca, lejos, esfera, apoyada: null, caja, alto }
   })
 
   let relieveVisto
@@ -280,10 +309,13 @@ export function crearArboles({ datos, coords, U }) {
   /**
    * Prende de cada grupo la malla que toca para lo que se mira (detalleDeGrupo). `camara`: la de la vista;
    * `epocas`: [de, a]; `color`: uColor; `alturaEn(x, z)`: la altura a la que el shader sube el suelo (null: la
-   * hoja lisa). Devuelve cuántos árboles quedan de cerca y de lejos.
+   * hoja lisa); `altoPx`: el alto de la vista en píxeles, con el que el detalle se elige por lo que mide un árbol
+   * en pantalla (distanciaDeDetalle; sin él, el corte fijo). Devuelve cuántos árboles quedan de cerca y de lejos.
    */
-  grupo.actualizar = ({ camara, epocas = [SIN_LINEA_DE_TIEMPO, SIN_LINEA_DE_TIEMPO], color = 0, alturaEn = null }) => {
+  grupo.actualizar = ({ camara, epocas = [SIN_LINEA_DE_TIEMPO, SIN_LINEA_DE_TIEMPO], color = 0, alturaEn = null, altoPx = null }) => {
     ojo.setFromMatrixPosition(camara.matrixWorld)
+    const punto = [ojo.x, ojo.y, ojo.z]
+    const distDetalle = distanciaDeDetalle({ fov: camara.fov, altoPx })
     const cuenta = { cerca: 0, lejos: 0 }
     for (const g of grupos) {
       if (!g.apoyada || alturaEn !== relieveVisto) {
@@ -291,8 +323,9 @@ export function crearArboles({ datos, coords, U }) {
         const e = esferaSobreRelieve(g.esfera, yMin, yMax, alturaEn ? MARGEN_RELIEVE_M : 0)
         g.apoyada = new Sphere(new Vector3(...e.centro), e.radio)
         g.cerca.boundingSphere = g.lejos.boundingSphere = g.apoyada
+        g.caja = { ...g.caja, y0: yMin, y1: yMax + g.alto }
       }
-      const detalle = detalleDeGrupo(g, { epocas, color, distancia: ojo.distanceTo(g.apoyada.center) - g.apoyada.radius })
+      const detalle = detalleDeGrupo(g, { epocas, color, distancia: distanciaACaja(punto, g.caja), distDetalle })
       g.cerca.visible = detalle === 'cerca'
       g.lejos.visible = detalle === 'lejos'
       if (detalle) cuenta[detalle] += g.cuantos
