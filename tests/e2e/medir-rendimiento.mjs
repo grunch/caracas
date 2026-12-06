@@ -132,13 +132,21 @@ await pagina.waitForTimeout(QUIETO_MS)
 const memoria = await pagina.evaluate(() => {
   const { scene, renderer } = window.lab
   let bytes = 0, vertices = 0, mallas = 0
+  // cada arreglo una vez: las baldosas de los hitos comparten sus atributos (src/hitos/malla.js)
+  const contados = new Set()
+  const sumar = (a) => {
+    if (!a || contados.has(a)) return false
+    contados.add(a)
+    bytes += a.array?.byteLength ?? 0
+    return true
+  }
   scene.traverse((m) => {
     if (!m.geometry) return
     mallas++
-    vertices += m.geometry.attributes.position?.count ?? 0
     // los arreglos que siguen vivos en JS (una geometría que ya soltó los suyos no suma)
-    for (const a of Object.values(m.geometry.attributes)) bytes += a.array?.byteLength ?? 0
-    bytes += m.geometry.index?.array?.byteLength ?? 0
+    if (sumar(m.geometry.attributes.position)) vertices += m.geometry.attributes.position.count
+    for (const a of Object.values(m.geometry.attributes)) sumar(a)
+    sumar(m.geometry.index)
   })
   return {
     heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
