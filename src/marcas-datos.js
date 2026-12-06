@@ -27,6 +27,7 @@ import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
+import { MARCAS_COCHERAS_TRANVIA } from './cocheras-tranvia-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
@@ -38,6 +39,7 @@ import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
 import { MARCAS_SAN_PABLO } from './san-pablo-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
+import { MARCAS_TEATROS_1911 } from './teatros-1911-datos.js'
 import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
@@ -45,6 +47,7 @@ import { MARCAS_CAMINOS } from './caminos-datos.js'
 import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 import { MARCAS_GASOMETRO } from './gasometro-datos.js'
+import { MARCAS_PLAZUELAS_TEMPLOS } from './plazuelas-templos-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -160,10 +163,10 @@ export const MARCAS = Object.freeze([
     fuente: `${P36} («Min. de Fomento»); terminado en 1935, proyecto de Carlos Guinand Sandoz: Fundación Arquitectura y Ciudad, https://fundaayc.com/2026/06/01/1935-ministerio-de-fomento/; descripción: Guía de arquitectura y paisaje de Caracas, https://guiaccs.com/obras/ministerio-de-fomento-actual-ministerio-de-relaciones-interiores/, y catálogo del IPC, citado por IAM Venezuela, https://iamvenezuela.org/2016/07/edificio-de-la-vicepresidencia-de-la-republica/`,
     dudas: `Ninguna altura del dibujo está medida. En 1889 y 1911 el Ministerio de Fomento estaba en otro lugar (12 del ${P89}; 8 del ${P11}, «esquina del Conde»): esta marca es la del edificio de 1935.` },
   // La esquina de Carmelitas: dos inmuebles, uno a cada lado del cruce (docs/carmelitas-integracion.md). El convento se
-  // dibuja en 1772 y 1843; del Ministerio de Hacienda que lo ocupó va solo el nombre.
+  // dibuja en 1772 y 1843; el Ministerio de Hacienda que lo ocupó, desde 1889, como volumen genérico (#565).
   { id: 'carmelitas', hito: 'carmelitas', nombres: [[1, 'Convento de las Carmelitas', 'El convento de las carmelitas descalzas, que dio nombre a la esquina.'], [3, 'Ministerio de Hacienda']], x: 8732, y: 6371, nace: 1, nivel: 3, alto: 9,
     fuente: `${L43('H', 'Conv. de Carmelitas')}; ${P89} (18 «Mº de Hacienda»); ${P11} (6 «Ministerio de Hacienda — Norte 4, esquina Carmelitas»); ${P36} («Minist. de Hacienda»); convento: planos de 1736 del Archivo General de Indias, redibujados por la Fundación CIEV, https://fundacionciev.com/convento-carmelitas-descalzas-caracas; palacio de 1907: Leszek Zawisza, Diccionario de Historia de Venezuela, https://bibliofep.fundacionempresaspolar.org/dhv/entradas/c/chataing-alejandro/`,
-    dudas: `${SIN_LEYENDA} El plano de 1946 no rotula el edificio: se mantiene el nombre de 1936. Desde 1889 el edificio no se dibuja: el hito del convento muere en esa época y ni el Ministerio de Hacienda de 1877–1906 ni el palacio que Chataing levantó en 1907 tienen pisos ni planta en ninguna fuente consultada, así que el rótulo va solo. La excepción a R9 queda registrada como límite «hito pendiente» en specs/reglas/limites-1889.json, -1911.json, -1936.json y -1946.json (#480). Medido con tools/cubiertas-lib.mjs sobre el release datos-2026-12-01-1bc80d4, en esas cuatro épocas el punto no cae sobre ninguna casa genérica —la más cercana está a 25,3 m— sino sobre suelo libre dentro del solar del convento; por qué el solar queda sin casas desde 1889 está **sin verificar**.` },
+    dudas: `${SIN_LEYENDA} El plano de 1946 no rotula el edificio: se mantiene el nombre de 1936. Desde 1889 el rótulo va sobre el hito ministerio-hacienda (#565): un volumen genérico con la planta del recuadro rayado del plano de 1936 y la altura que el generador da a un edificio rayado, porque ni el Ministerio de Hacienda de 1877–1906 ni el palacio que Chataing levantó en 1907 tienen pisos ni fachada en ninguna fuente consultada (src/hitos/datos/hacienda.js). Antes el solar quedaba baldío: las casas de la cuadra se heredan de 1772, cuando el convento lo ocupaba, y ninguna época lo vuelve a edificar.` },
   // La casa del ángulo suroeste: el nombre que le da cada plano. Se dibuja desde 1936, ya reformada para Correos.
   { id: 'correos', hito: 'correos', nombres: [[3, 'Comandancia de Armas'], [4, 'Ministerio de Guerra y Marina'], [5, 'Correos', 'La oficina principal de correos, en la esquina de Carmelitas.']], x: 8626, y: 6446, nace: 3, nivel: 3, alto: 10,
     fuente: `${P89} (17 «Comandancia de armas»); ${P11} (7 «Ministerio de Guerra y Marina — N. 4 y O. 1, esquina Carmelitas»); ${P36} («Ofic. Principal de Correos»); reforma de 1932: Caracas del valle al mar. Guía de arquitectura y paisaje, https://guiaccs.com/en/obras/post-and-telegraph-building/`,
@@ -448,4 +451,7 @@ export const MARCAS = Object.freeze([
   ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
   ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
   ...MARCAS_GASOMETRO, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, en 1889 (src/gasometro-datos.js)
+  ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
+  ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
+  ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
 ])

@@ -124,11 +124,11 @@ describe('la marca y la ficha: en obras en 1936, museo en 1946', () => {
     expect(nombreEn(normal, 6).nombre).toBe('Museo Boliviano')
   })
 
-  test('en 1936 queda su límite R9 «hito pendiente», y en 1946 ninguno', () => {
+  test('en 1936 queda su límite R9 «solar vacío» (#566: el rótulo va sobre la franja en blanco), y en 1946 ninguno', () => {
     const en = (año) => leer(`specs/reglas/limites-${año}.json`).marcas.filter((l) => l.elemento === 'museo-pajaritos')
     const [l36] = en(1936)
     expect(l36.regla).toBe('R9')
-    expect(l36.tipo).toBe('hito pendiente')
+    expect(l36.tipo).toBe('solar vacío')
     expect(l36.evidencia).toMatch(/en blanco/)
     expect(en(1946)).toEqual([])
   })

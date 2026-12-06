@@ -18,9 +18,14 @@ No hay estudio en `grunch/miraflores` (ni `src/`, ni `docs/`, ni `entregables/`)
   del Archivo General de Indias que publica redibujados la Fundación CIEV.
 - **Correos, desde 1936**: el edificio reformado en 1932, como lo describe la Guía de arquitectura de Caracas, sobre
   el recuadro del plano de 1936.
-- **Lo que no se dibuja, dicho en la ficha de cada época**: el Ministerio de Hacienda que ocupó el convento (1889)
-  y el palacio que Chataing levantó en 1907 (1911, 1936 y 1946), y la casa de la Comandancia de Armas y del
-  Ministerio de Guerra antes de la reforma (1889 y 1911). De ninguno se halló una fuente escrita del volumen.
+- **Lo que no se dibuja, dicho en la ficha de cada época**: la casa de la Comandancia de Armas y del Ministerio de
+  Guerra antes de la reforma (1889 y 1911), sin fuente escrita del volumen; su solar queda cubierto por las casas
+  genéricas de la cuadra.
+- **El Ministerio de Hacienda (1889–1946), como volumen genérico** (#565): ni del convento reformado ni del palacio
+  de Chataing de 1907 se halló una fuente del volumen, pero dejar el solar sin nada era peor: quedaba baldío, porque
+  las casas genéricas de la cuadra se heredan de 1772, cuando el convento ocupaba el solar, y ninguna época lo vuelve
+  a edificar. Va el recuadro rayado del plano de 1936 con sus dos patios (`src/hitos/datos/hacienda.js`), a la
+  altura con que el generador levanta un edificio rayado (tres pisos de 5 m), sin fachada ni cubierta.
 - Las marcas llevan el nombre que cada plano le da a su solar y apuntan a su hito.
 
 ## Ficha de evidencias por etapa
@@ -41,11 +46,11 @@ Certeza: **alta** = el documento lo dice o lo dibuja; **media** = fuente secunda
 | 1843 | H «Conv. de Carmelitas»; recuadro blanco de unos 28 × 8 m sobre el frente sur, a unos 10 m de la esquina | Plano de Jesurún (leyenda en `specs/auditoria-1843/leyenda.json`; calce 12,4 m RMS) | alta para el nombre y para la iglesia sobre el frente sur | **convento**, igual que en 1772 |
 | 1874 | Exclaustración por decreto de Guzmán Blanco: 9 de mayo (CIEV) o 6 de mayo (El Universal, visto solo en un resultado de búsqueda). Wikipedia: «cerrado por la fuerza y destruido» | CIEV; Wikipedia | media; el día, en disputa | — |
 | h. 1877 | «Tres años después el edificio fue transformado en sede del Ministerio de Hacienda» | CIEV | baja | — |
-| 1889 | 18 «Mº de Hacienda»: recuadro de unos 62 × 62 m en el ángulo de la cuadra | Plano de Mestre (leyenda «Explicaciones», leída en el original; calce 7,6 m RMS) | alta | **sin geometría**; marca «Ministerio de Hacienda» |
+| 1889 | 18 «Mº de Hacienda»: recuadro de unos 62 × 62 m en el ángulo de la cuadra | Plano de Mestre (leyenda «Explicaciones», leída en el original; calce 7,6 m RMS) | alta | **volumen genérico** con la planta de 1936 (`ministerio-hacienda`, #565); marca «Ministerio de Hacienda» |
 | 1907 | Chataing «construye el vistoso palacio del Ministerio de Hacienda en la esquina de Carmelitas, sobre los muros del antiguo edificio» (Zawisza). «Remodelación» inaugurada en 1907 (FAC). «Demolido en 1907 para la construcción del Palacio de Hacienda» (CIEV). «Neobarroco francés» que «logró romper la rígida alineación de la cuadrícula colonial» (IAM, investigación de Jesús Galíndez) | Leszek Zawisza, [Diccionario de Historia de Venezuela](https://bibliofep.fundacionempresaspolar.org/dhv/entradas/c/chataing-alejandro/); [Fundación Arquitectura y Ciudad](https://fundaayc.com/2018/08/04/1907-inauguracion-del-ministerio-de-hacienda-y-credito-publico-esquina-de-carmelitas/) (FAC, sin fuentes); CIEV; [IAM Venezuela](https://iamvenezuela.org/2019/05/alejandro-chataing-pieza-clave-de-la-arquitectura-en-la-venezuela-de-entresiglos/) | alta para autor y año; **nada sobre pisos ni planta** | — |
-| 1911 | 6 «Ministerio de Hacienda — Norte 4, esquina Carmelitas» | Plano de Razetti (leyenda leída en el original; calce 6,7 m RMS) | alta | **sin geometría** |
-| 1936 | Recuadro rayado «Minist. de Hacienda», unos 70 × 70 m, con dos patios | Plano DCN de 1936 | alta para la planta | **sin geometría** |
-| 1946 | El mismo contorno, sin rótulo | Plano DCN de fotos de 1946 (calce 2,1 m RMS) | alta para la planta | **sin geometría** |
+| 1911 | 6 «Ministerio de Hacienda — Norte 4, esquina Carmelitas» | Plano de Razetti (leyenda leída en el original; calce 6,7 m RMS) | alta | **volumen genérico** con la planta de 1936 (`ministerio-hacienda`, #565) |
+| 1936 | Recuadro rayado «Minist. de Hacienda», unos 70 × 70 m, con dos patios | Plano DCN de 1936 | alta para la planta | **volumen genérico** con la planta de 1936 (`ministerio-hacienda`, #565) |
+| 1946 | El mismo contorno, sin rótulo | Plano DCN de fotos de 1946 (calce 2,1 m RMS) | alta para la planta | **volumen genérico** con la planta de 1936 (`ministerio-hacienda`, #565) |
 | después | Sede del Banco Central; demolido en 1953 «para dar paso a la avenida Urdaneta» (FAC). Venta del terreno al BCV en 1957 y sede de Tomás Sanabria en 1965 (CIEV) | FAC; CIEV | media | fuera de las épocas |
 
 ### La casa de la esquina suroeste: Comandancia, Guerra y Marina, Correos

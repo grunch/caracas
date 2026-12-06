@@ -1,0 +1,68 @@
+{
+  "issues": [569],
+  "fecha": "2026-12-05",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). Cada cuadro se mide en el marco del hito de su iglesia: a a lo largo del eje (de la fachada hacia el altar en Santa Rosalía; de oeste a este en Altagracia), b perpendicular (positivo hacia el sur), en metros desde el origen del hito. En Altagracia, el verde del plano DCN de 1936 se segmenta dentro de la caja (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de 60 px o más, como en docs/plazas-historicas-georreferencia.json) y se proyecta al marco de la iglesia. En Santa Rosalía, el atrio no tiene verde en 1936: sus esquinas se leen a ojo sobre el escaneo ampliado y se llevan al marco. Las lecturas de 1889, 1911 y 1946 se hicieron a ojo sobre los calzados de fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp), con su error de calce: 1889 7,81 m, 1911 6,89 m RMS (fuentes/derivados/<año>/calzado.json), 1946 2,07 m.",
+  "plazas": {
+    "plaza-altagracia": {
+      "leyenda1911": "V ” Altagracia — N 4.",
+      "marcoIglesia": { "hito": "altagracia", "x": 8742, "y": 6218, "eje": [0.9861, 0.1659] },
+      "verde1936": { "caja": [8730, 6130, 8890, 6200], "componentes": 1, "areaM2": 764, "pixeles": [8742, 6148, 8857, 6194], "a": [-3.28, 53.18], "b": [-35.06, -16.71] },
+      "plantaIglesia": { "a": [0, 56], "b": [-11, 11] },
+      "lados": { "oeste": -3, "este": 53, "norte": -35, "sur": -12 },
+      "cuadro": { "anchoM": 56, "fondoM": 23, "nota": "El verde redondeado al metro por el oeste, el este y el norte; por el sur llega a 1 m (JUNTA_M) de la planta del hito de la iglesia (b = −11), porque el plano dibuja el verde pegado al templo y la planta del hito cae unos 5,7 m más al sur que el borde del verde." },
+      "lecturas": {
+        "1889": "Templo II en x 8760–8865, y 6160–6215; la calle llega a su costado norte. Sin plaza.",
+        "1911": "Franja lisa (color de calle, sin canteros) con la V en x 8735–8840, y 6150–6185, entre la calle y el templo rojo (3). Coincide con el verde de 1936.",
+        "1936": "Franja verde al norte de la «Iglesia de Altagracia», x 8742–8857, y 6148–6194.",
+        "1946": "La misma franja verde, con su borde a trazos sobre la calle."
+      },
+      "r13": "Medido el 5-12-2026 con medirHitos (tools/hitos-manzanas.mjs) contra las manzanas y las retiradas de los informes de fuentes/derivados/retiro1911, retiro1936 y retiro1946 (datos del 5-12-2026): ninguna manzana cruza el cuadro en ninguna época. La de la iglesia, U1772-0067, sigue como antes (la iglesia, chica, la conserva). techos-bajo-hitos: 0 casas genéricas debajo en 1911, 1936 y 1946, con y sin los hitos."
+    },
+    "plaza-santa-rosalia": {
+      "leyenda1911": "W ” Santa Rosalía — S 1.",
+      "marcoIglesia": { "hito": "santa-rosalia", "x": 9075.8, "y": 8535.8, "eje": [0.9701, 0.2425] },
+      "atrio1936": {
+        "esquinas": { "noroeste": [9043, 8492.5], "fachadaNorte": [9081, 8505], "sureste": [9065.5, 8585.5], "suroeste": [9026.5, 8579.5] },
+        "a": [-21.16, 1.03], "b": [-17.03, 27.2],
+        "nota": "a: −21,2 (noroeste) y −18,6 (suroeste) en la calle, oblicua al eje; −1,2 y 1,0 en la fachada. b: −17,0 y −15,6 al norte; 25,4 y 27,2 al sur."
+      },
+      "plantaIglesia": { "a": [0, 41], "b": [-12.9, 12.9] },
+      "lados": { "oeste": -19, "este": -1, "norte": -16, "sur": 25 },
+      "cuadro": { "anchoM": 18, "fondoM": 41, "nota": "Por el oeste, el borde del recinto del hito (el atrio de 19 m hasta la calle de docs/templos-259-integracion.md); por el este, a 1 m (JUNTA_M) de la fachada; por el norte y el sur, dentro de las esquinas leídas. Queda fuera la cuña entre a = −19 y la calle oblicua." },
+      "lecturas": {
+        "1889": "Templo IV con un blanco delante, x 9050–9080, y 8505–8580, sin letra de plaza.",
+        "1911": "Un blanco con la W entre la calle Sur 1 y el templo rojo, x 9040–9065, y 8525–8600; la leyenda trae (5) para el templo.",
+        "1936": "El atrio en blanco con tres canteros sin color, entre la calle y la «Iglesia Santa Rosalía»; sigue al sur del templo hasta y ≈ 8586.",
+        "1946": "Los canteros pintados de verde, x 9045–9075, y 8512–8590."
+      },
+      "r13": "Medido el 5-12-2026 con medirHitos contra los mismos informes: ninguna manzana cruza el cuadro en 1911, 1936 ni 1946. techos-bajo-hitos: sin los hitos, 2 casas genéricas con techo dentro del cuadro en cada época (al sur del recinto de la iglesia); con los hitos, 0: el cuadro las suprime."
+    }
+  },
+  "sinDibujar": {
+    "plaza-la-sabana": {
+      "leyendas": ["Mestre 1889: «K la Sabana»", "Razetti 1911: «A1 ” La Sabana — N 12.»"],
+      "lecturas": {
+        "1889": "La K en un redondel verde en el centro de una manzana entera ajardinada (ocho canteros), x 7470–7790, y 5110–5340, con el rótulo de calle «la Sabana» al oeste y «Matanza» al sureste. Es más ancha que la manzana de 1911 y 1936 en el mismo sitio: el calce de 1889 se aparta aquí del de 1911.",
+        "1911": "La A1 en un blanco irregular al este de la manzana de «Gobernador» y «Concordia», x 7580–7690, y 5140–5320, con casas al norte, al oeste y al sur.",
+        "1936": "La manzana de «La Concordia», x 7490–7665, y 5085–5335, edificada, sin plaza.",
+        "1946": "La misma manzana, edificada, sin plaza."
+      },
+      "porQueNo": "Ubicada, pero no se dibuja en este PR: en 1889 el contorno es una manzana entera y no coincide con la de 1911 ni con la de 1936 (habría que decidir cuál cuadra usar y retirarla entera en 1889, R13), y en 1911 es un blanco irregular dentro de una manzana con casas. Queda para un PR propio, con la medición de las casas que quita."
+    },
+    "redoma-palo-grande": {
+      "leyendas": ["Razetti 1911: «B1 ” Redoma Palo Grande — S 8.»"],
+      "lecturas": {
+        "1911": "«B1» con un signo de círculo (◎) junto al cruce de Palo Grande, en (5705, 8695), donde la línea del tranvía se abre en dos hacia el sur (x 5740–5760, y 8740–8750). No dibuja ningún contorno de redoma: solo el signo en la calle.",
+        "1936": "En ese cruce, calle; la «Plaza Italia», con su jardín, unos 80 m al sureste, x 5760–5830, y 8780–8840."
+      },
+      "porQueNo": "Ubicada, sin contorno: el plano de 1911 solo pone un signo en la calle. Que la redoma sea el antecedente de la Plaza Italia no está probado."
+    },
+    "plaza-urdaneta": {
+      "leyendas": ["Razetti 1911: «E1 ” Urdaneta — O 2.»"],
+      "lecturas": {
+        "1911": "La E1, vertical, en (7080, 6555), al este de la Estación Caracas (Caño Amarillo), donde termina la línea roja del tranvía y junto al puente VIII; el blanco que la rodea no tiene borde propio."
+      },
+      "porQueNo": "No es la Plaza La Candelaria (también llamada Urdaneta), que está al este y es la L de la misma leyenda: la E1 está en Caño Amarillo, al oeste. Ubicada, pero el plano no le dibuja contorno; sin contorno no se pone."
+    }
+  }
+}
