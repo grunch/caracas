@@ -48,6 +48,7 @@ import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 import { MARCAS_GASOMETRO } from './gasometro-datos.js'
 import { MARCAS_PLAZUELAS_TEMPLOS } from './plazuelas-templos-datos.js'
+import { MARCAS_MERCADO_GANADOS } from './mercado-ganados-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -454,4 +455,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
   ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
+  ...MARCAS_MERCADO_GANADOS, // #598: el Mercado de Ganados de San Martín, en 1889 (src/mercado-ganados-datos.js)
 ])
