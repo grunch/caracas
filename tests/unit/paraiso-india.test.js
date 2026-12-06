@@ -32,7 +32,8 @@ describe('el Monumento a Carabobo (La India) y las plazas Petión y Camilo Torre
   test('está en HITOS una vez, al final, y pasa la validación', () => {
     expect(parquesTrazados.at(-1)).toBe(plazasIndia)
     expect(HITOS.filter((h) => h.id === 'plazas-india')).toEqual([plazasIndia])
-    expect(HITOS.at(-7)).toBe(plazasIndia) // detrás, los patios ferroviarios (#273) y los tranvías de 1911, 1889 y La Pastora (#274)
+    const fin = HITOS.findIndex((h) => h.id === 'tranvia-la-pastora') + 1 // hasta el tranvía de La Pastora (#274): detrás van los que entraron después (#270)
+    expect(HITOS.at(fin - 7)).toBe(plazasIndia) // detrás, los patios ferroviarios (#273) y los tranvías de 1911, 1889 y La Pastora (#274)
     expect(validarHitos([plazasIndia], PLANO)).toEqual([])
   })
 
