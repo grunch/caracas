@@ -1,7 +1,8 @@
 // Capturas comparables de los caminos de salida de 1889 (#270) (no es un test):
 //   node tests/e2e/capturas-caminos-1889.mjs [url] [carpeta] [prefijo]
 // La ciudad levantada, en color y con «Nombres» prendido, con la misma cámara en las seis épocas sobre cada camino.
-// CAMINOS_EPOCA=1889 saca solo esa época; CAMINOS_LUGAR=petare, solo ese lugar; CAMINOS_GPU=1 usa la GPU del equipo.
+// CAMINOS_EPOCA=1889 saca solo esa época; CAMINOS_LUGAR=petare, solo ese lugar; CAMINOS_GPU=1 usa la GPU del equipo;
+// CAMINOS_TINTA=1 las saca en tinta en vez de en color.
 import { chromium } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
@@ -17,6 +18,7 @@ const LUGARES = {
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloLugar] = [lista(process.env.CAMINOS_EPOCA), lista(process.env.CAMINOS_LUGAR)]
+const color = !process.env.CAMINOS_TINTA
 const args = process.env.CAMINOS_GPU
   ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
@@ -30,14 +32,14 @@ try {
   for (const bandera of ['capture', 'sinintro', 'sinsw']) destino.searchParams.set(bandera, '')
   await pagina.goto(destino.href, { waitUntil: 'commit', timeout: 300000 })
   await pagina.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.casasListas, null, { timeout: 300000 })
-  await pagina.evaluate(() => {
+  await pagina.evaluate((enColor) => {
     window.lab.levantar(true)
     window.lab.ciudad.U.uOla.value = 1e5
     window.lab.ciudad.U.uOlaEpoca.value = 8999
-    window.lab.alternarColor(true)
+    window.lab.alternarColor(enColor)
     window.lab.alternarMarcas(true)
-  })
-  await pagina.waitForFunction(() => window.lab.ciudad.U.uColor.value === 1, null, { timeout: 60000 })
+  }, color)
+  await pagina.waitForFunction((enColor) => window.lab.ciudad.U.uColor.value === (enColor ? 1 : 0), color, { timeout: 60000 })
   await pagina.waitForTimeout(4000)
   for (const [epoca, año] of AÑOS.filter(([, año]) => !soloEpoca || soloEpoca.includes(año))) {
     await pagina.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
