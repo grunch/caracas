@@ -119,7 +119,7 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 252,3 kB con gzip, tope 255), los workers (283,7 kB,
+mismo `presupuesto.json`: el JS que se baja al abrir (hoy 252,4 kB con gzip, tope 255), los workers (283,7 kB,
 tope 286), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
 más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
@@ -201,7 +201,7 @@ directivas del preprocesador terminan en el suyo), también los de los bordes de
 entre sí y con los `#include` de three.js: sin el del borde, una línea quedaba pegada a un `#endif` y el vértice
 de las casas no compilaba), y cada interpolación `${…}`; un comentario que encierra una
 queda tal cual, porque su valor podría cerrarlo antes. `tests/unit/glsl-min.test.js` comprueba en cada shader del
-sitio que quedan las mismas palabras de GLSL en el mismo orden. Medido: entrada 264,7 → 252,3 kB, workers 313,4 →
+sitio que quedan las mismas palabras de GLSL en el mismo orden. Medido: entrada 264,7 → 252,4 kB, workers 313,4 →
 283,7 kB (casas 39,6 → 16,5, hitos 273,8 → 267,1), primera visita −12.762 bytes; los mismos triángulos por
 cuadro en las tres vistas y el mismo `casasMs` (el código de three.js es el mismo: en Node, con el pak real, las
 casas salen con los mismos índices y no más lentas).
