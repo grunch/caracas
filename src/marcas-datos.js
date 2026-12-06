@@ -27,6 +27,7 @@ import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
+import { MARCAS_COCHERAS_TRANVIA } from './cocheras-tranvia-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
@@ -440,4 +441,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_MUSEO_PAJARITOS, // la sede del Museo Boliviano en Pajaritos, 1936 en obras y 1946 (src/museo-pajaritos-datos.js)
   ...MARCAS_RELIGIOSOS, // el Convento de Dominicas, la Casona de San Lázaro y el Santuario Expiatorio (src/religiosos-datos.js)
   ...MARCAS_PARAISO, // #266: el Monumento a Carabobo («La India») de El Paraíso, desde 1911 (src/paraiso-monumentos-datos.js)
+  ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
 ])
