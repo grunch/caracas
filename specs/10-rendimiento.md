@@ -285,6 +285,11 @@ casas salen con los mismos índices y no más lentas).
 - Los árboles a más de 3 000 m de la cámara **no tiran sombra** tampoco en el modo completo (`ALCANCE_SOMBRA_ARBOLES_M`,
   `src/luz.js`; en liviano, 1 200 m): desde el valle su sombra mide uno o dos texeles del mapa y eran 0,63 M de
   triángulos en 1772 y 1,0 M en 1946, con más de cien llamadas (#614, fase 1.2).
+- **El suelo se lee solo donde hay suelo** (`src/material.js`): el fragmento de la ciudad leía el plano, la
+  segmentación, los rótulos, las calles y el verde (más de doce texturas) también en paredes y techos, para
+  multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
+  misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
+  es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
