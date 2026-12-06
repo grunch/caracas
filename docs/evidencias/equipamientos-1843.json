@@ -1,5 +1,5 @@
 {
-  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación: no agrega marcas, fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). Las letras F, O, l, m, o, p, q, r, t, u, v y w se leyeron después en el facsímil, a su resolución (5-12-2026): `ubicacion.px_facsimil` da su posición en el original.tiff y `ubicacion.recorte` el recorte del repo; las que caen fuera del calce no tienen posición en el mosaico. El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md.",
+  "nota": "Atlas de los equipamientos de la leyenda del plano de Jesurún de 1843 que no tienen hito (#267) y cotejo de las cuatro marcas de 1936 sin modelo (Escuela de Música, Liceo Andrés Bello, Viaducto Unión, Plaza Henry Clay). Es documentación; las únicas marcas que salieron de aquí son las cinco de 1843 de src/equipamientos-1843-datos.js (F, m, p, q, w), sin fichas ni geometría. Las posiciones son píxeles del mosaico de 1936 (0,5 m por píxel) leídos a ojo sobre el plano de 1843 calzado (fuentes/derivados/1843/calzado.tif, RMS 12,4 m, p90 18,3 m) o sobre el mosaico de 1936; `ubicacion.estado` dice si la letra se encontró en el dibujo («ubicada»), si la ubicó otro documento del repo («en otro documento»), si otro documento del repo la nombra pero ninguno la ubicó («nombrada sin ubicar»), si hay un candidato sin confirmar («candidata») o si nadie la buscó todavía («no buscada»). Las fechas de proyecto, obra, apertura y reforma van null cuando ninguna fuente leída las da: el plano solo da nombre y lugar. Las persistencias en 1889, 1911, 1936 y 1946 son «sin lectura» salvo donde otro documento del repo ya leyó ese plano para ese elemento, o donde se leyó la leyenda del plano en el cotejo del 4-12-2026 (la de 1911 del Viaducto Unión y las de 1889 y 1911 de la Plaza Henry Clay). Las letras F, O, l, m, o, p, q, r, t, u, v y w se leyeron después en el facsímil, a su resolución (5-12-2026): `ubicacion.px_facsimil` da su posición en el original.tiff y `ubicacion.recorte` el recorte del repo; las que caen fuera del calce no tienen posición en el mosaico. El estado se puso al día el 4-12-2026 con lo que entró después del atlas (PR #456, #299, #505, #521): ver docs/issue-267-equipamientos.md. Más tarde el 5-12-2026 la u pasó de candidata a ubicada con el ejemplar con sello de guiaccs.com; la r, la u y la ñ se cotejaron con el plano de Mestre de 1889 (37 «Polvorín», 38 «Acueducto de Catuche», 42 «Lazareto»), sin poder identificarlas; y las letras F, m, p, q y w tienen marca de 1843. El responsable decidió las cinco correcciones que quedaban (#575): la o, la t y el Viaducto Unión desde 1889 se aplicaron; el Campo de Marte y la S «Capuchinos» no. Ya no queda ningún campo `correccion` con una propuesta.",
   "fuentes": {
     "leyenda1843": {
       "clase": "plano de época",
@@ -74,6 +74,21 @@
       "clase": "plano de época",
       "que": "el facsímil de la NYPL del plano de 1843 (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler/original.tiff, 7216 × 5412 px), leído a ojo a su resolución, letra por letra; las posiciones de 1936 salen del TPS del calce (tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json) y los recortes están en docs/capturas/equipamientos-267/",
       "url": "https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas_(NYPL_b13925947-5382478).tiff"
+    },
+    "guiaccs1843": {
+      "clase": "plano de época",
+      "que": "el ejemplar con sello del plano de Jesurún de 1843 publicado por guiaccs.com (fuentes/mapas/1843-guiaccs-jesurun-con-sello/original.jpg, 4577 × 4202 px, sin licencia declarada para la imagen: no se recorta en el repo)",
+      "url": "https://guiaccs.com/planos/la-ciudad-de-la-independencia/"
+    },
+    "mestre1889": {
+      "clase": "plano de época",
+      "que": "plano de Mestre de 1889 (fuentes/mapas/1889-bnf-mestre/original.jpg, dominio público) y su calce (tools/geo/gcp/calce-1889-bnf-mestre.json, RMS 7,8 m, p90 13,1 m); leyenda «Explicaciones», edificios 37 «Polvorín», 38 «Acueducto de Catuche» y 42 «Lazareto»",
+      "url": "https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg"
+    },
+    "escalona2006": {
+      "clase": "secundaria con referencias",
+      "que": "Escalona, «Los hospitales de Caracas hasta 1891», Revista de la Sociedad Venezolana de Historia de la Medicina, 2006: el albergue de leprosos previo a 1752 «en el sector de San Juan, en la conocida esquina de Lazarinos»; el lazareto de Sarría (1776-1778); los enfermos vuelven «al Viejo en 1824»; en 1875 Guzmán Blanco levanta uno nuevo donde estuvo el Real Amparo (Sarría). Nada dice de dónde estaban en los años 1830 y 1840",
+      "url": "https://revista.svhm.org.ve/ediciones/2006/1-2/art-3"
     }
   },
   "elementos": [
@@ -147,9 +162,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "san-antonio-1843",
       "issue": null,
-      "correccion": null
+      "correccion": null,
+      "nota_cierre": "marca «san-antonio-1843» de 1843 en la posición del atlas (src/equipamientos-1843-datos.js, #267)"
     },
     {
       "id": "O",
@@ -257,7 +273,8 @@
       },
       "marca": null,
       "issue": 259,
-      "correccion": "la marca san-juan puede nacer en 1843 como «Capuchinos», con la letra S como fuente; el hito no, porque #259 decidió no levantar el templo de 1843, que estaba en obra"
+      "correccion": null,
+      "nota_cierre": "no se aplica por decisión del responsable (#575): la marca san-juan sigue naciendo en 1889; no se nombra en 1843 un templo en obra que no se dibuja"
     },
     {
       "id": "a",
@@ -596,9 +613,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "teatro-1843",
       "issue": 256,
-      "correccion": null
+      "correccion": null,
+      "nota_cierre": "marca «teatro-1843» de 1843 en la posición del atlas (src/equipamientos-1843-datos.js, #267)"
     },
     {
       "id": "n",
@@ -649,14 +667,17 @@
       "ubicacion": {
         "estado": "nombrada sin ubicar",
         "px": null,
-        "nota": "se buscó la letra en todo el dibujo del facsímil, a su resolución, y no se halló; la lectura del nombre es dudosa. #334 (PR #521) lo da por otro solar, distinto de la casona de San Lázaro, sin ubicarlo",
+        "nota": "se buscó la letra en todo el dibujo del facsímil, a su resolución, y no se halló; la lectura del nombre es dudosa. #334 (PR #521) lo da por otro solar, distinto de la casona de San Lázaro, sin ubicarlo. El 5-12-2026 se buscó además en el ejemplar con sello (guiaccs.com) junto a las esquinas 113 y 125 «de la Quebrada de Lazarinos» (donde Escalona, 2006, pone el albergue de leprosos de antes de 1752) y junto a la O, sin hallarla. El lazareto de Sarría, el 42 «Lazareto» de Mestre (1889), cae en (13727, 6571) del mosaico, fuera del marco del dibujo de 1843: si la ñ es ese, el plano lo nombra sin dibujarlo, pero ninguna fuente leída dice dónde estaban los enfermos en 1843",
         "certeza": null,
         "fuentes": [
-          "religiosos"
+          "religiosos",
+          "escalona2006",
+          "guiaccs1843",
+          "mestre1889"
         ]
       },
       "persistencia": {
-        "1889": "sin lectura",
+        "1889": "42 «Lazareto» de Mestre en Sarría, sin identificar con la ñ (recorte mestre-1889-42-lazareto.jpg)",
         "1911": "sin lectura",
         "1936": "sin lectura",
         "1946": "sin lectura"
@@ -702,9 +723,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "campo-santo",
       "issue": 250,
-      "correccion": "puede agregarse una marca «Campo Santo» en 1843 en (11275, 7865), con la letra o como fuente, después de cotejarla con los cementerios de #250 (no es el de los Hijos de Dios, que está al norte)"
+      "correccion": null,
+      "nota_cierre": "aplicada por decisión del responsable (#575): marca «campo-santo» de 1843, de clase espacio, con la o asignada por eliminación (src/equipamientos-1843-datos.js)"
     },
     {
       "id": "p",
@@ -743,9 +765,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "cementerio-san-pedro",
       "issue": 250,
-      "correccion": null
+      "correccion": null,
+      "nota_cierre": "marca «cementerio-san-pedro» de 1843 en la posición del atlas (src/equipamientos-1843-datos.js, #267)"
     },
     {
       "id": "q",
@@ -784,9 +807,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "cementerio-britanico",
       "issue": 250,
-      "correccion": null
+      "correccion": null,
+      "nota_cierre": "marca «cementerio-britanico» de 1843 en la posición del atlas (src/equipamientos-1843-datos.js, #267)"
     },
     {
       "id": "r",
@@ -807,8 +831,9 @@
         "nota": "la r está dentro de un edificio chico rayado y aislado, al noroeste del casco, al oeste del camino de La Guaira; queda fuera del calce (el plano calzado empieza en y 4136 del mosaico), así que no tiene posición en el mosaico de 1936",
         "certeza": "media",
         "fuentes": [
+          "calzado1843",
           "facsimil1843",
-          "calzado1843"
+          "mestre1889"
         ],
         "px_facsimil": [
           2265,
@@ -817,7 +842,7 @@
         "recorte": "docs/capturas/equipamientos-267/letra-r.jpg"
       },
       "persistencia": {
-        "1889": "sin lectura",
+        "1889": "sin identificar: Mestre dibuja el 37 «Polvorín» al oeste del camino viejo de La Guaira, en (7053, 3231) del mosaico, a unos 174 m de donde el TPS de 1843, extrapolado fuera del calce, lleva la r; la extrapolación no permite decir si es el mismo (recorte mestre-1889-37-polvorin.jpg)",
         "1911": "sin lectura",
         "1936": "sin lectura",
         "1946": "sin lectura"
@@ -895,9 +920,10 @@
         "1936": "sin lectura",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "matanza",
       "issue": null,
-      "correccion": "puede agregarse una marca «Matanza» en 1843 en (10325, 8070), con la letra t como fuente; antes, cotejar con el plano de 1889 (si Mestre numera el matadero)"
+      "correccion": null,
+      "nota_cierre": "aplicada por decisión del responsable (#575): marca «matanza» de 1843 con su límite R9, sin hacer nacer el hito matadero-san-martin; cita el recinto de 125 × 125 m y el 34 «Matadero» de Mestre (1889)"
     },
     {
       "id": "u",
@@ -913,13 +939,15 @@
         "reforma": null
       },
       "ubicacion": {
-        "estado": "candidata",
+        "estado": "ubicada",
         "px": null,
-        "nota": "una u borrosa junto a una construcción ochavada con un vacío al centro, al norte del casco, entre el camino de La Guaira y el Catuche; queda fuera del calce. La forma cuadra con un estanque, pero la letra no se lee con seguridad",
-        "certeza": "baja",
+        "nota": "la u junto a una construcción ochavada con un vacío al centro, al norte del casco, entre el camino de La Guaira y el Catuche; queda fuera del calce. En el facsímil la letra está empastada; en el ejemplar con sello (guiaccs.com, px (1605, 912)) se lee una u minúscula, abierta arriba, junto a la misma construcción, y la única otra letra de esa forma, la n, rotula la casona de San Lázaro: es la u por la lectura del segundo ejemplar, por eliminación y por la forma, que cuadra con un estanque",
+        "certeza": "media",
         "fuentes": [
+          "calzado1843",
           "facsimil1843",
-          "calzado1843"
+          "guiaccs1843",
+          "mestre1889"
         ],
         "px_facsimil": [
           2643,
@@ -928,7 +956,7 @@
         "recorte": "docs/capturas/equipamientos-267/letra-u.jpg"
       },
       "persistencia": {
-        "1889": "sin lectura",
+        "1889": "sin identificar: Mestre dibuja en el mismo entorno, entre el camino viejo de La Guaira y el Catuche, el 38 «Acueducto de Catuche» (una represa rectangular), en (8080, 4268) del mosaico, unos 260 m al sur de donde el TPS de 1843, extrapolado fuera del calce, lleva la u, y con otra forma: no se puede decir que sea el mismo (recorte mestre-1889-38-acueducto.jpg)",
         "1911": "sin lectura",
         "1936": "sin lectura",
         "1946": "sin lectura"
@@ -1013,9 +1041,10 @@
         "1936": "«Alcabala Vieja» al sur (#270), sin solar",
         "1946": "sin lectura"
       },
-      "marca": null,
+      "marca": "alcabala-del-valle",
       "issue": 270,
-      "correccion": null
+      "correccion": null,
+      "nota_cierre": "marca «alcabala-del-valle» de 1843 en la posición del atlas (src/equipamientos-1843-datos.js, #267)"
     },
     {
       "id": "x",
@@ -1210,7 +1239,8 @@
       },
       "marca": null,
       "issue": null,
-      "correccion": "puede agregarse una marca de sector «Campo de Marte» en 1843 en (10600, 8250), con el rótulo del plano como fuente"
+      "correccion": null,
+      "nota_cierre": "no se aplica por decisión del responsable (#575): el plano no dibuja el recinto del campo, solo el rótulo"
     },
     {
       "id": "escuela-musica",
@@ -1312,14 +1342,15 @@
         ]
       },
       "persistencia": {
-        "1889": "dibujado («Viaducto Unión» en la lectura de #251 del plano de Mestre)",
-        "1911": "VIII «Viaducto Unión», «Calv.», en la leyenda de puentes sobre el Caroata (Razetti)",
+        "1889": "13 «Gran viaducto “Unión”» en la leyenda de puentes de Mestre (recorte mestre-1889-leyenda-13-viaducto.jpg); dibujado hasta el pie de El Calvario (#251)",
+        "1911": "IX «Viaducto Unión», «Calv.», en la leyenda de puentes sobre el Caroata de Razetti (recorte razetti-1911-leyenda-ix-viaducto.jpg; el atlas había leído «VIII», que es el Macgregor)",
         "1936": "rótulo y trazo",
         "1946": "sin lectura (copia a 4 m por píxel)"
       },
       "marca": "viaducto-union",
       "issue": 251,
-      "correccion": "la marca puede nacer en 1889 (Mestre lo dibuja según #251; Almandoz da 1886) citando las dos fuentes y la clase de Almandoz; el puente «de la Unión» (h) de 1843 es otro, sobre el Caroata (#271)"
+      "correccion": null,
+      "nota_cierre": "aplicada por decisión del responsable (#575): la marca nace en 1889, con la leyenda de puentes de Mestre (13 «Gran viaducto “Unión”») y la de Razetti (IX «Viaducto Unión»); la fecha de 1886 de Almandoz no se usa como hecho"
     },
     {
       "id": "plaza-henry-clay",
