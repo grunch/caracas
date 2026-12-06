@@ -157,3 +157,146 @@ def test_dos_referencias_que_se_pisan_no_dan_dos_frentes_encima():
                      [CARA.exterior], todo_edificado, [], 5, 1)
     assert [p['id'] for p in piezas] == ['M5-0000-F0']
     assert Polygon(piezas[0]['limite']).bounds == (3, 3, 97, 15)
+
+
+# --- #559, revisión del dueño: solo franjas de fachada, en lotes, y sin la fila vieja detrás ---
+
+from shapely.geometry import LineString  # noqa: E402
+from shapely.ops import unary_union  # noqa: E402
+
+from frentes_1936 import AREA_MAXIMA_M2, FONDO_MAXIMO_M, HASTA_EL_EJE_M, LOTE_M, casas_tras_frentes, lotes_de  # noqa: E402
+
+CALLE_SUR = LineString([(-10, 0), (110, 0)])
+
+
+def test_el_frente_es_una_franja_de_fachada_y_no_rellena_la_cuadra():
+    # la heredada a 35 m de la calle: el frente llega solo hasta el fondo de una fila de casas
+    vieja = box(3, 35, 97, 57)
+    (frente,) = frentes([ref(box(3, 3, 97, 57))], [vieja], [], [CALLE_SUR], todo_edificado, [], 5, 1)
+    x0, y0, x1, y1 = Polygon(frente['limite']).bounds
+    assert (x0, x1) == (3, 97)
+    assert y1 <= HASTA_EL_EJE_M + FONDO_MAXIMO_M + 1e-9
+    assert len(frente['lotes']) == round(94 / LOTE_M)
+
+
+def test_una_pieza_irregular_no_es_un_frente():
+    # una L: la franja de la calle y un brazo que se mete entre dos heredadas
+    viejas = [box(3, 12, 40, 57), box(52, 12, 97, 57)]
+    (frente,) = frentes([ref(box(3, 3, 97, 57))], viejas, [], [CALLE_SUR], todo_edificado, [], 5, 1)
+    # el brazo se cae (más hondo que la fachada de la heredada) y queda solo la franja sobre la calle
+    assert Polygon(frente['limite']).bounds[3] <= 12 + 1e-9
+
+
+def test_lo_edificado_entre_dos_heredadas_no_es_un_frente():
+    # el hueco de 12 m entre dos heredadas que llegan a la calle es más hondo que ancho: no es una fila sobre la calle
+    a, b = box(3, 3, 44, 57), box(56, 3, 97, 57)
+    assert frentes([ref(box(3, 3, 97, 57))], [a, b], [], [CALLE_SUR], todo_edificado, [], 5, 1) == []
+
+
+def test_un_frente_mayor_que_el_maximo_no_entra():
+    # 400 m de calle con 14 m de fondo pasan de AREA_MAXIMA_M2
+    largo = AREA_MAXIMA_M2 / 14 + 20
+    vieja = box(0, 17, largo, 40)
+    eje = LineString([(-10, 0), (largo + 10, 0)])
+    assert frentes([ref(box(0, 3, largo, 40))], [vieja], [], [eje], todo_edificado, [], 5, 1) == []
+
+
+def test_los_lotes_del_frente_dan_a_la_calle():
+    franja = box(3, 3, 63, 15)
+    lotes = lotes_de(franja, [CALLE_SUR], 1)
+    assert len(lotes) == round(60 / LOTE_M)  # 60 m de calle en lotes del frente de una casa del plano
+    for l in lotes:
+        p = Polygon(l)
+        assert p.within(franja.buffer(1e-6))
+        # el primer lado del lote es la fachada: el que mira a la calle
+        (ax, ay), (bx, by) = l[0], l[1]
+        assert ay == by == 3
+        assert abs(bx - ax) >= 10
+
+
+def test_una_franja_sobre_una_calle_que_dobla_es_un_frente_con_sus_lotes_a_lo_largo():
+    # la calle dobla 90°: la franja en L delante de la heredada sigue siendo una fila de casas sobre la calle
+    eje = LineString([(-10, 0), (60, 0), (60, -70)])
+    # por dentro de la vuelta: la franja corre por y = -3…-14 y por x = 46…57, y la heredada queda detrás
+    vieja = box(-10, -70, 46, -14)
+    p = box(-7, -70, 57, -3)
+    (frente,) = frentes([ref(p)], [vieja], [], [eje], todo_edificado, [], 5, 1)
+    lotes = frente['lotes']
+    assert len(lotes) >= 8
+    for l in lotes:
+        # cada lote tiene la fachada sobre el eje: su primer lado a 3 m de la calle
+        medio = LineString(l[:2]).interpolate(.5, normalized=True)
+        assert abs(eje.distance(medio) - 3) < 1e-6
+
+
+def test_un_lote_sin_fondo_para_una_casa_no_cuenta():
+    # la franja se adelgaza a 1,5 m en sus últimos 24 m: ahí no cabe una casa
+    from frentes_1936 import FONDO_MINIMO_M
+    q = Polygon([(3, 3), (63, 3), (63, 4.5), (39, 4.5), (39, 15), (3, 15)])
+    lotes = lotes_de(q, [CALLE_SUR], 1)
+    assert lotes
+    for l in lotes:
+        assert abs(l[3][1] - l[0][1]) >= FONDO_MINIMO_M
+    assert max(v[0] for l in lotes for v in l) <= 39 + 1e-9
+
+
+def test_la_casa_de_enfrente_no_es_la_fila_vieja():
+    # la casa mira a una calle de 8 m (eje en y = 18) y el frente está en la otra acera: no se retira
+    enfrente = box(10, 22, 25, 34)
+    datos = {'vertices': [v for xy in list(enfrente.exterior.coords)[:-1] for v in xy],
+             'techos': [[0, 4, 1, 0, 0]], 'vida': [[1, 5]], 'paletas': [3],
+             'marcos': [[0, 10, 22, 1, 0, 15, 12, 1, 4]]}
+    frente = box(3, 3, 97, 14)
+    assert casas_tras_frentes(datos, [frente], 5, 1, ejes=[LineString([(-10, 18), (110, 18)])]) == []
+
+
+def test_un_frente_que_tras_el_retiro_no_da_lotes_no_entra():
+    # 5,5 m de fondo: tras el retiro de 1 m le quedan 3,5, menos que una casa
+    casas = datos([box(3, 3, 97, 57)])
+    vieja = heredada(box(3, 8.5, 97, 57))
+    assert preparar(casas, [vieja], [], [CARA], 5, 1, edificado=todo_edificado)['manzanas'] == []
+
+
+
+# --- #574, decisión del dueño: la fila vieja se recorta, no se retira ---
+
+def casas_de(*cajas):
+    """datos con una casa heredada por caja, con la fachada en su lado sur (y menor) y el fondo hacia el norte."""
+    return {'vertices': [v for p in cajas for xy in list(p.exterior.coords)[:-1] for v in xy],
+            'techos': [[4 * k, 4, 1, 0, 0] for k in range(len(cajas))], 'vida': [[1, 5] for _ in cajas],
+            'paletas': [3 for _ in cajas],
+            'marcos': [[k, p.bounds[0], p.bounds[1], 1, 0, p.bounds[2] - p.bounds[0], p.bounds[3] - p.bounds[1], 1, 4]
+                       for k, p in enumerate(cajas)]}
+
+
+def test_la_casa_que_entra_en_el_frente_se_recorta_y_su_fachada_mira_a_la_franja():
+    from frentes_1936 import HOLGURA_M
+    frente = box(3, 3, 97, 14)
+    # la fachada de la casa vieja cae 1 m dentro de la franja
+    (casa,) = casas_tras_frentes(casas_de(box(10, 13, 25, 33)), [frente], 5, 1)
+    assert casa['i'] == 0
+    lote = casa['lote']
+    # el lote nuevo arranca donde termina la franja más la holgura y conserva el ancho y el fondo de atrás
+    assert [round(v, 6) for v in lote[0]] == [10, 14 + HOLGURA_M]
+    assert [round(v, 6) for v in lote[1]] == [25, 14 + HOLGURA_M]
+    assert round(lote[2][1], 6) == 33
+    huella = Polygon(casa['huella'])
+    assert not huella.intersects(frente.buffer(HOLGURA_M - 1e-6))
+    assert abs(huella.area - 15 * (33 - 14 - HOLGURA_M)) < 1e-6
+
+
+def test_la_casa_que_tras_el_recorte_no_tiene_fondo_se_retira():
+    (casa,) = casas_tras_frentes(casas_de(box(10, 13, 25, 17)), [box(3, 3, 97, 14)], 5, 1)
+    assert casa['i'] == 0 and casa['huella'] is None and casa['lote'] is None
+
+
+def test_la_casa_que_no_entra_en_el_frente_no_se_toca():
+    # fachada a 2 m y a 8 m del frente (antejardín): las dos se quedan como están, ni recortadas ni retiradas
+    assert casas_tras_frentes(casas_de(box(10, 16, 25, 30), box(30, 22, 45, 40)), [box(3, 3, 97, 14)], 5, 1) == []
+
+
+def test_los_lotes_de_un_eje_quebrado_no_se_pisan():
+    # CodeRabbit en #574: el rectángulo del tramo quebrado volvía a pisar el lote anterior (unos 14 m²)
+    lotes = [Polygon(l) for l in lotes_de(box(0, 5, 36, 17), [LineString([(0, 0), (24, 0), (36, 2.4)])], 1)]
+    assert len(lotes) >= 2
+    assert all(a.intersection(b).area < 1e-6 for k, a in enumerate(lotes) for b in lotes[k + 1:])
