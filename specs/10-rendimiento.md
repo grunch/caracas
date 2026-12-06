@@ -192,7 +192,9 @@ ningún import estático desde `src/main.js` llega a `src/marcas-datos.js` ni a 
 - Las casas se levantan en **workers** (`src/ciudad-trabajador.js`, `src/ciudad-pedido.js`): hasta 4, 2 en un
   equipo liviano, 1 con render por software o en el nivel mínimo (`cuantosTrabajadores`, `src/calidad.js`). Si no
   hay workers o uno falla, su parte se levanta en la página, cediendo el hilo entre baldosas.
-  `?sintrabajador` lo fuerza.
+  `?sintrabajador` lo fuerza. Cada worker recibe **solo su parte del pak** (`src/ciudad-reparto.js`, #422 C1): las
+  casas de sus baldosas y el halo de vecinas que ellas miran para los lados libres y el alero; la geometría sale
+  idéntica a la de preparar el pak entero, sin copiarlo a cada worker ni preparar todas las casas en cada uno.
 - Llegan por **baldosas** de 512 m (`src/baldosas.js`), las de la plaza primero, y en dos pases: primero lo que se
   ve en la época con que abre el sitio (una octava parte), después el resto. La entrada levanta la ciudad cuando
   llegó el primer pase.
