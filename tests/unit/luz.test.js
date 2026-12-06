@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import {
   SOL, vectorSol, baseDeLuz, huellaDeVista, ajustarSombra, alcanceDeSombras, esRenderPorSoftware, ajustesDeAcabado,
-  profundidadCruda, saltoDeProfundidad, ALCANCE_SOMBRA_ARBOLES_LIVIANO_M, ALCANCE_SOMBRA_ARBOLES_M,
+  profundidadCruda, saltoDeProfundidad, ALCANCE_SOMBRA_ARBOLES_LIVIANO_M, ALCANCE_SOMBRA_ARBOLES_M, ALCANCE_SOMBRA_CONSTRUIDO_M, ALCANCE_SOMBRA_CONSTRUIDO_LIVIANO_M,
 } from '../../src/luz.js'
 import { DIST_DETALLE_M } from '../../src/arboles.js'
 
@@ -181,7 +181,7 @@ describe('qué se prende del acabado', () => {
   const con = (q, o = {}) => ajustesDeAcabado({ params: new URLSearchParams(q), ...o })
 
   test('por omisión: sombras de 4096, contorno y grano', () => {
-    expect(con('')).toEqual({ sombras: 4096, contorno: true, grano: true, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_M })
+    expect(con('')).toEqual({ sombras: 4096, contorno: true, grano: true, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_M, alcanceSombraConstruido: ALCANCE_SOMBRA_CONSTRUIDO_M })
   })
 
   test('en modo liviano el mapa de sombras es de 2048', () => {
@@ -204,12 +204,12 @@ describe('qué se prende del acabado', () => {
   })
 
   test('con render por software no hay sombras, salvo que la página las pida (así se prueban en CI)', () => {
-    expect(con('', { software: true })).toEqual({ sombras: 0, contorno: true, grano: true, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_M })
+    expect(con('', { software: true })).toEqual({ sombras: 0, contorno: true, grano: true, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_M, alcanceSombraConstruido: ALCANCE_SOMBRA_CONSTRUIDO_M })
     expect(con('sombras=512', { software: true }).sombras).toBe(512)
   })
 
   test('en el nivel mínimo no hay sombras, salvo que la página las pida; el contorno y el grano siguen', () => {
-    expect(con('', { minimo: true, liviano: true })).toEqual({ sombras: 0, contorno: true, grano: true, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_LIVIANO_M })
+    expect(con('', { minimo: true, liviano: true })).toEqual({ sombras: 0, contorno: true, grano: true, alcanceSombraArboles: ALCANCE_SOMBRA_ARBOLES_LIVIANO_M, alcanceSombraConstruido: ALCANCE_SOMBRA_CONSTRUIDO_LIVIANO_M })
     expect(con('sombras=1024', { minimo: true }).sombras).toBe(1024)
   })
 

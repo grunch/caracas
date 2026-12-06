@@ -23,6 +23,7 @@ const MARGEN_RELIEVE_M = 15 // lo que el terreno puede pasarse entre las muestra
 
 export function crearCasas({ material, materialDeSombra, soltarArreglos = false }) {
   const grupo = new Group()
+  grupo.userData.sombraLarga = true // sus baldosas lejanas no entran al mapa de sombras (src/acabado.js)
   const baldosas = []
   let epocas = [SIN_LINEA_DE_TIEMPO, SIN_LINEA_DE_TIEMPO]
   let alturaEn = null
