@@ -42,7 +42,8 @@ function pieDeFoto(foto, { marcarEpoca = false } = {}) {
  * final de `raiz`.
  */
 export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = {}, partes = [], epocaEn = () => NaN, alCerrar = () => {}, base = 'fotos/' }) {
-  const estado = { marca: null, epoca: null, contenido: null, fotos: [], visor: null }
+  // `propia`: la ficha abierta no es de una marca (un tren, #554) y trae su contenido por época
+  const estado = { marca: null, propia: null, epoca: null, contenido: null, fotos: [], visor: null }
   let textos = fichas
   // cada parte: el pedido en vuelo, si ya llegó y si falló la última vez. Mientras la de la ficha abierta viaja
   // (o si no llegó) la ficha lo dice: sin su texto muestra solo lo que sabe la marca, y una ficha a medias no se
@@ -97,7 +98,7 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
     panel.classList.toggle('ausente', !c.existe)
     const [principal, ...demas] = c.fotos
     const texto = crear('div', { clase: 'texto' },
-      ...c.parrafos.map((p) => crear('p', { clase: p.rige ? 'epoca rige' : 'epoca' }, c.parrafos.length > 1 ? crear('b', { textContent: String(p.año) }) : null, p.texto)),
+      ...c.parrafos.map((p) => crear('p', { clase: p.rige ? 'epoca rige' : 'epoca' }, c.parrafos.length > 1 ? crear('b', { textContent: p.rotulo ?? String(p.año) }) : null, p.texto)),
       c.hoy ? crear('p', { clase: 'hoyes' }, crear('b', { textContent: 'Hoy' }), ` · ${c.hoy}`) : null,
       c.dudas ? crear('p', { clase: 'dudas' }, crear('b', { textContent: 'Por verificar' }), ` · ${c.dudas}`) : null)
     const falta = avisoDeTexto()
@@ -109,13 +110,16 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
         ...c.nombres.map((n) => crear('li', { clase: n.rige ? 'rige' : '' }, crear('time', { textContent: n.periodo }), crear('span', { textContent: n.nombre })))) : null,
       texto,
       crear('div', { clase: 'fotos mas' }, ...demas.map((f, i) => figura(f, i + 1, c.hayDeEpoca))),
-      principal ? null : crear('p', { clase: 'sinfoto', textContent: SIN_FOTO }),
+      principal || c.propia ? null : crear('p', { clase: 'sinfoto', textContent: SIN_FOTO }),
       c.fuente ? crear('p', { clase: 'fuente' }, crear('b', { textContent: 'Fuente del nombre' }), ` · ${c.fuente}`) : null,
+      c.enlaces?.length ? crear('p', { clase: 'fuente' }, crear('b', { textContent: 'Fuentes' }),
+        ...c.enlaces.flatMap((e) => [' · ', /^https:\/\//.test(e.href) ? crear('a', { href: e.href, target: '_blank', rel: 'noopener', textContent: e.texto }) : e.texto])) : null,
     ].filter(Boolean))
   }
 
   function componer() {
-    estado.contenido = contenidoDeFicha({ marca: estado.marca, ficha: textos[estado.marca.id], fotos: estado.fotos, epoca: estado.epoca })
+    estado.contenido = estado.propia ? estado.propia(estado.epoca)
+      : contenidoDeFicha({ marca: estado.marca, ficha: textos[estado.marca.id], fotos: estado.fotos, epoca: estado.epoca })
     const focoAdentro = cuerpo.contains(document.activeElement) && document.activeElement !== cuerpo
     dibujar()
     if (focoAdentro) titulo.focus({ preventScroll: true }) // el botón que tenía el foco ya no existe
@@ -123,7 +127,7 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
 
   /** Lo que la ficha abierta dice de su texto: nada si ya está o si ninguna parte queda por llegar. */
   function avisoDeTexto() {
-    if (!estado.marca || Object.hasOwn(textos, estado.marca.id)) return null
+    if (!estado.marca || estado.propia || Object.hasOwn(textos, estado.marca.id)) return null
     // un bloque que falló pudo ser el suyo: lo dice aunque otros sigan viajando (si el texto llega igual, el
     // aviso se va en cuanto llega)
     if (bloques.some((b) => b.fallo)) return TEXTO_NO_LLEGO
@@ -176,9 +180,22 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
     const marcas = typeof lasMarcas === 'function' ? lasMarcas() : lasMarcas
     const marca = typeof marcaOId === 'string' ? marcas.find((m) => m.id === marcaOId) : marcaOId
     if (!marca) return false
+    return mostrar(marca, null, foco)
+  }
+
+  /**
+   * Abre una ficha que no es de una marca: `id`, su lugar (`x`, `z`, en el mundo, para la época de la ola) y
+   * `contenidoEn(epoca)`, que da lo que se muestra con la forma de `contenidoDeFicha` (un tren, src/trenes/ficha.js).
+   */
+  function abrirPropia({ id, x, z, contenidoEn }, { foco = true } = {}) {
+    return mostrar({ id, x, z }, contenidoEn, foco)
+  }
+
+  function mostrar(marca, propia, foco) {
     estado.marca = marca
+    estado.propia = propia
     estado.epoca = epocaDeFicha(epocaEn(marca))
-    precargar() // idempotente: si ya viajaron (o están viajando) no pide nada más
+    if (!propia) precargar() // idempotente: si ya viajaron (o están viajando) no pide nada más
     componer()
     cuerpo.scrollTop = 0
     panel.classList.add('ver')
@@ -192,7 +209,7 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
     const id = estado.marca.id
     const teniaFoco = panel.contains(document.activeElement)
     cerrarFoto()
-    estado.marca = estado.contenido = null
+    estado.marca = estado.contenido = estado.propia = null
     panel.classList.remove('ver')
     document.body.classList.remove('ficha')
     alCerrar(id)
@@ -283,7 +300,7 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
   }, { capture: true })
 
   return {
-    abrir, cerrar, actualizar, ponerFotos, ponerFichas, precargar, verFoto, pasarFoto, cerrarFoto,
+    abrir, abrirPropia, cerrar, actualizar, ponerFotos, ponerFichas, precargar, verFoto, pasarFoto, cerrarFoto,
     get abierta() { return estado.marca?.id ?? null },
     get epoca() { return estado.marca ? estado.epoca : null },
     get contenido() { return estado.contenido },
@@ -313,6 +330,9 @@ export function engancharFichas({ capa, U, pedir = (url) => fetch(url), partes =
   enReposo(() => fichas.precargar()) // sin bloquear nada: la ficha no espera el primer gesto para tener su texto
   // el evento que lanza el visor al abrir una marca; tocar de nuevo el cartel abierto lo cierra, y con él la ficha
   addEventListener('abrirmarca', ({ detail: marca }) => (capa.abierta === marca.id ? fichas.abrir(marca) : fichas.cerrar()))
+  // tocar un tren (src/trenes/capa.js): su ficha, que trae su propio contenido por época
+  // (el cartel de una marca que estaba abierta se cierra: la ficha ya no es la suya)
+  addEventListener('abrirtren', ({ detail }) => { if (capa.abierta) capa.cerrar(); fichas.abrirPropia(detail) })
   leerFotos(pedir).then(fichas.ponerFotos)
   return fichas
 }
