@@ -547,6 +547,21 @@ describe('el cambio de época: el tren espera a su vía (#599)', () => {
     expect(saliendo.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1911).map((r) => r.id).sort())
   })
 
+  test('la opacidad propia de cada vehículo no cambia con la ola: un tren quieto se lee igual antes y después (#607)', () => {
+    // Arrange: lo que compara trenes.spec.js con ?quieto (la misma pose un rato después)
+    const { c, cam } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1843, E1889, 0) })
+    const enOla = laGuaira(c).vehiculos.map((v) => [v.x, v.z, v.opacidad])
+    c.actualizar({ camara: cam, epoca: E1889 })
+    const asentada = laGuaira(c).vehiculos.map((v) => [v.x, v.z, v.opacidad])
+
+    // Assert: lo que cambia es `dibujado`, no la pose ni la opacidad
+    expect(enOla).toEqual(asentada)
+    expect(asentada.some(([, , o]) => o > 0)).toBe(true)
+  })
+
   test('al asentarse la época quedan solo sus trenes, los mismos que venían corriendo (sin rearmarlos)', () => {
     // Arrange
     const { c, cam } = sobreLaGuaira()

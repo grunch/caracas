@@ -119,14 +119,16 @@ export function crearCapaTrenes({
     // como en el vértice: con la ciudad acostada (la ola sin pasar) el vehículo no se dibuja
     const sube = (p) => (U?.uOla && U?.uAnchoOla ? suave((U.uOla.value - Math.hypot(p.x, p.z)) / U.uAnchoOla.value) : 1)
     const centros = tren.estado.vehiculos.map((v) => coords.aMundo(v.x, v.y))
-    const conVia = centros.every((p) => tieneVia(tren, Math.hypot(p.x, p.z)))
+    // sin su vía en pie (la ola de época, #599) el tren entero no se dibuja; su opacidad propia (el túnel, el borde)
+    // no cambia, para que el estado de un tren quieto sea el mismo antes y después de la ola
+    tren.conVia = centros.every((p) => tieneVia(tren, Math.hypot(p.x, p.z)))
     tren.mundo = tren.estado.vehiculos.map((v, k) => {
       const p = centros[k]
-      const opacidad = v.visible && conVia ? v.opacidad : 0
+      const opacidad = v.visible ? v.opacidad : 0
       // `dibujado`: con los mismos umbrales que el vértice (src/trenes/material.js); solo eso se puede tocar
-      return { ...p, y: suelo(p.x, p.z), opacidad, dibujado: opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
+      return { ...p, y: suelo(p.x, p.z), opacidad, dibujado: tren.conVia && opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
     })
-    const vistos = tren.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO)
+    const vistos = tren.conVia ? tren.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO) : []
     if (!vistos.length) return null
     const c = vistos.reduce((a, p) => a.set(a.x + p.x / vistos.length, a.y + p.y / vistos.length, a.z + p.z / vistos.length), new Vector3())
     const r = Math.max(...vistos.map((p) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z))) + MARGEN_ESFERA_M
@@ -147,7 +149,7 @@ export function crearCapaTrenes({
         s.crossVectors(f, arriba).normalize()
         u.crossVectors(s, f)
         malla.setMatrixAt(n, m.makeBasis(f, u, s).setPosition(p.x, (ya + yb) / 2, p.z))
-        aTren.setXY(n, p.opacidad, Math.hypot(p.x, p.z))
+        aTren.setXY(n, tren.conVia ? p.opacidad : 0, Math.hypot(p.x, p.z))
       })
       malla.instanceMatrix.needsUpdate = true
       aTren.needsUpdate = true
