@@ -70,7 +70,11 @@
   "fsr": {"tipo":"historica","anios":[],"clase":"secundaria sin referencias","fecha_documento":{"desde":2018,"hasta":2018},"consultada":"2026-12-05","url":"https://fundaayc.com/2018/04/15/1959-se-demuele-la-estacion-santa-rosa/"},
   "stiles49": {"tipo":"historica","anios":[],"clase":"informe de época","fecha_documento":{"desde":1949,"hasta":1949},"consultada":"2026-12-05","url":"https://publications.gc.ca/collections/collection_2026/isde-ised/c12-54/C12-54-5-119-eng.pdf#page=28"},
   "wen": {"tipo":"historica","anios":[],"clase":"terciaria","fecha_documento":null,"consultada":"2026-11-28","url":"https://en.wikipedia.org/wiki/Great_Venezuela_Railway"},
-  "wes": {"tipo":"historica","anios":[],"clase":"terciaria","fecha_documento":null,"consultada":"2026-11-28","url":"https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela"}
+  "wes": {"tipo":"historica","anios":[],"clase":"terciaria","fecha_documento":null,"consultada":"2026-11-28","url":"https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela"},
+  "gfv1891": {"tipo":"historica","anios":[],"clase":"informe de época","fecha_documento":{"desde":1891,"hasta":1891},"consultada":null,"nota":"Informe del Gran Ferrocarril de Venezuela al Ministerio de Obras Públicas, 15 de mayo de 1891, firmado por L. Schiricke y L. A. Müller, reproducido en Estadística del Estado Miranda, pp. 268–272. Lo que se toma de él viene del comentario del 4-12-2026 en #273 y va como dudoso hasta cotejarlo en el original.","url":"https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda"},
+  "eng1909": {"tipo":"historica","anios":[],"clase":"informe de época","fecha_documento":{"desde":1909,"hasta":1909},"consultada":"2026-12-05","nota":"«Progress of Engineering in South and Central America»: «The Railways of Venezuela», The Engineer, 26 de noviembre de 1909, pp. 545–546 (ejemplar de Grace's Guide).","url":"https://graces-guide-s3-live.s3.amazonaws.com/gracesguide/a/a1/Er19091126.pdf#page=2"},
+  "bpau1913": {"tipo":"historica","anios":[],"clase":"informe de época","fecha_documento":{"desde":1913,"hasta":1913},"consultada":"2026-12-05","nota":"Bulletin of the Pan American Union, vol. 37, n.º 3, septiembre de 1913, pp. 391–392: resumen de «The Great Venezuelan Railway», Pan American Magazine, abril de 1913.","url":"https://upload.wikimedia.org/wikipedia/commons/d/d2/Bulletin_of_the_Pan_American_Union_1913-09-_Vol_37_Iss_3_%28IA_sim_bulletin-of-the-pan-american-union_1913-09_37_3%29.pdf#page=85"},
+  "perri04": {"tipo":"historica","anios":[],"clase":"secundaria sin referencias","fecha_documento":{"desde":2004,"hasta":2004},"consultada":"2026-12-05","nota":"Gianfranco Perri, «Historia y actualidad de los túneles en Venezuela», XVIII Seminario Venezolano de Geotecnia, Caracas, noviembre de 2004, p. 3. No cita fuente para lo del túnel de El Calvario.","url":"https://gianfrancoperri.com/wp-content/uploads/2025/06/82-2004-historia-y-actualidad-de-los-tuneles-en-venezuela.pdf#page=3"}
  },
  "tramos": [
   {
@@ -102,7 +106,8 @@
     "Planta de la estación, andenes y talleres: los planos dibujan galpones, no su distribución",
     "Cuándo se levantan los rieles",
     "El nombre «Caño Amarillo» para la estación: Morrison no lo usa; Cilento dice «estación Caracas en Santa Inés (Caño Amarillo)»",
-    "Cruces a nivel en Catia"
+    "Cruces a nivel en Catia",
+    "Una estación o parada en Catia en 1936: el plano dibuja la vía doble entre (2850, 4750) y (3050, 5050), junto a la avenida y la «Capilla de Catia», y un edificio al lado de la vía en (3150–3300, 5100–5200), pero no rotula ninguna estación. No se halló otra fuente que la ubique"
    ],
    "nombres": [{"nombre":"Estación Caracas","desde":null,"hasta":null,"fuentes":["plano1911","cil"]},{"nombre":"Estación del F.C. de La Guaira","desde":null,"hasta":null,"fuentes":["plano1936","lcs"]}],
    "cronologia": [
@@ -147,6 +152,14 @@
      "dice": "La estación de Caracas estaba en Santa Inés (Caño Amarillo); 36 km de recorrido",
      "cita": "«con un recorrido de 36 Km. desde la estación Caracas en Santa Inés (Caño Amarillo)» (p. 12)",
      "fuentes": ["cil"],
+     "certeza": "documentada"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1909,"hasta":1909},
+     "dice": "En 1909 la estación de Caracas es de madera; se proyecta ampliarla o rehacerla en concreto armado, y The Engineer publica el proyecto (fig. 3)",
+     "cita": "«The La Guaira and Carácas termini are, however, substantial and commodious buildings; but in regard to the latter, which is a wooden construction, it is proposed to make considerable additions, or, if possible, to reconstruct of reinforced concrete.» (p. 545)",
+     "fuentes": ["eng1909"],
      "certeza": "documentada"
     },
     {
@@ -410,13 +423,24 @@
      "asunto": "Si en 1889 la vía ya estaba en servicio",
      "estado": "pendiente",
      "afirmaciones": [{"dice":"El texto del plano de 1889 cuenta la línea a Antímano entre las cuatro que «parten» de la ciudad, y el plano dibuja su vía","fuente":"plano1889"},{"dice":"El primer tramo abre en 1890","fuente":"css"},{"dice":"Llega a Las Adjuntas en febrero de 1890","fuente":"cil"}]
+    },
+    {
+     "asunto": "Largo del túnel de El Calvario",
+     "estado": "pendiente",
+     "afirmaciones": [{"dice":"Mide 240 m y enlaza con la terminal de Caracas junto al ferrocarril de La Guaira (informe de 1891, no cotejado)","fuente":"gfv1891"},{"dice":"Mide 285 m y está en el kilómetro 1 (1909)","fuente":"eng1909"},{"dice":"Mide 285 m; es el primero que pasa el tren al salir de Caracas (1913)","fuente":"bpau1913"},{"dice":"Mide unos 100 m y se hizo antes de 1896 para comunicar el Ferrocarril Central con Caño Amarillo (2004)","fuente":"perri04"}]
+    },
+    {
+     "asunto": "Si el túnel del Gran Ferrocarril se construyó",
+     "estado": "pendiente",
+     "afirmaciones": [{"dice":"Un túnel de 250 m bajo El Calvario para unir el Gran Ferrocarril con Caño Amarillo se planificó y nunca se construyó","fuente":"perri04"},{"dice":"En 1891 el túnel de El Calvario enlaza la línea con la terminal de Caracas (no cotejado)","fuente":"gfv1891"},{"dice":"En 1909 el túnel de El Calvario está en el kilómetro 1 del Gran Ferrocarril","fuente":"eng1909"},{"dice":"El plano de 1911 corta el signo de la vía del Gran Ferrocarril entre una barra al sur de la Estación Caracas y otra al sur de El Calvario","fuente":"plano1911"}]
     }
    ],
    "desconocido": [
-    "Desde cuándo es Palo Grande su estación de Caracas",
-    "Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución",
-    "El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1911 corta el signo entre dos barras a 277 m en línea recta en el suyo («lineas1911»), con la boca sur a 16 m de donde el de 1936 empieza a dibujar la vía, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en los planos de 1911 y 1936; en el de 1889, hasta el borde del calce, en El Guarataro",
-    "Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966"
+    "Desde cuándo Palo Grande hace de estación de Caracas del Gran Ferrocarril: el informe de 1891 (no cotejado) la llama primer paradero y pone la terminal junto a la del ferrocarril de La Guaira, de la que salen los trenes del sitio en 1911, 1936 y 1946 (src/trenes/rutas.js)",
+    "Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución. Las cuatro instalaciones con medidas del informe de 1891 se compararon con los edificios que dibuja cada plano (docs/ferrocarriles-georreferencia.json, «paloGrande1891», que escribe tools/geo/ferrocarriles_palo_grande.py): en 1911, un edificio de 27,5 × 17,6 m es candidato al cobertizo de locomotoras (30 × 16 m) y uno de 84 × 20 m se parece al gran almacén de mercancías (100 × 18 m), un 16 % más corto; en 1936 y 1946 ningún edificio tiene las medidas de ninguno de los cuatro. El informe no da posiciones ni alturas: ninguno se levanta como volumen",
+    "El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1911 corta el signo entre dos barras a 277 m en línea recta en el suyo («lineas1911»), con la boca sur a 16 m de donde el de 1936 empieza a dibujar la vía, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en los planos de 1911 y 1936; en el de 1889, hasta el borde del calce, en El Guarataro. Su largo no cierra entre las fuentes (contradicción «Largo del túnel de El Calvario»), y la recta de 277 m entre las barras del plano de 1911 no es una medida del túnel. The Engineer (1909) y el Bulletin of the Pan American Union (1913) dan las mismas tres cifras para los túneles más largos (285, 267 y 263 m) y el mismo total de 86 túneles: no son dos mediciones independientes",
+    "Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966",
+    "Estaciones al oeste de Palo Grande en 1936: el plano dibuja la vía, sin rótulo de estación, del patio por el Antiguo Matadero, en (3700, 9150), y al suroeste por (3250, 9300) y (2950, 9700) hasta el borde de este recorte; Antímano queda fuera de la hoja. Esa vía no se digitalizó: pide leerla como las de Catia y Sabana Grande y rehacer src/trenes/rutas.js y los árboles junto a la vía (tools/arboles-vias.mjs), que regeneran datos"
    ],
    "nombres": [{"nombre":"Estación Palo Grande","desde":null,"hasta":null,"fuentes":["plano1911","plano1936"]}],
    "cronologia": [
@@ -446,6 +470,31 @@
      "certeza": "documentada"
     },
     {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1891,"hasta":1891},
+     "dice": "En mayo de 1891 Palo Grande tiene en condiciones de funcionar un taller, un almacén de materiales, un cobertizo de locomotoras y un gran almacén de mercancías: el informe da su largo y su ancho, no su posición ni su altura",
+     "cita": "taller de reparaciones, equipado para 14 locomotoras, 34 × 20 m; almacén principal de materiales, 30 × 10 m; cobertizo de locomotoras, 30 × 16 m; gran almacén de mercancías, 100 × 18 m (p. 270; tabla y resumen del comentario del 4-12-2026 en #273; no se cotejó en el original: Scribd no se dejó leer en esta revisión)",
+     "fuentes": ["gfv1891"],
+     "certeza": "dudosa"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1891,"hasta":1891},
+     "dice": "La terminal del Gran Ferrocarril en Caracas está contigua a la del ferrocarril de La Guaira, conectada con ella y con la misma taquilla; Palo Grande es el primer paradero",
+     "cita": "(pp. 268–272; tabla y resumen del comentario del 4-12-2026 en #273; no se cotejó en el original: Scribd no se dejó leer en esta revisión)",
+     "fuentes": ["gfv1891"],
+     "certeza": "dudosa"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1891,"hasta":1891},
+     "dice": "El túnel de El Calvario mide 240 m y es el enlace con la terminal de Caracas, junto al ferrocarril de La Guaira",
+     "cita": "«240 metros de largo» (p. 268; tabla y resumen del comentario del 4-12-2026 en #273; no se cotejó en el original: Scribd no se dejó leer en esta revisión)",
+     "fuentes": ["gfv1891"],
+     "certeza": "dudosa",
+     "disputa": "Largo del túnel de El Calvario"
+    },
+    {
      "tipo": "apertura",
      "fecha": {"desde":1893,"hasta":1893},
      "dice": "Llega a Valencia el 30 de diciembre de 1893",
@@ -472,6 +521,24 @@
      "disputa": "Cuándo queda completa la línea a Valencia"
     },
     {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1909,"hasta":1909},
+     "dice": "El túnel de El Calvario está en el kilómetro 1 y mide 285 m",
+     "cita": "«the most important being those of Calvario at kilometre 1, of Corozal at kilometre 30, and the Cuñaote at kilometre 65. These three tunnels have respective lengths of 285 m., 267 m., and 263 m.» (p. 546)",
+     "fuentes": ["eng1909"],
+     "certeza": "dudosa",
+     "disputa": "Largo del túnel de El Calvario"
+    },
+    {
+     "tipo": "levantamiento",
+     "fecha": {"desde":1913,"hasta":1913},
+     "dice": "El túnel de El Calvario, el primero que pasa el tren al salir de Caracas, mide 285 m",
+     "cita": "«one is whisked through tunnel No. 1»; «The longest and most important of these tunnels are those of Calvario, Corozal, and Canote, which have a length of 285, 267, and 263 meters, respectively.» (pp. 391–392)",
+     "fuentes": ["bpau1913"],
+     "certeza": "dudosa",
+     "disputa": "Largo del túnel de El Calvario"
+    },
+    {
      "tipo": "reforma",
      "fecha": {"desde":1943,"hasta":1943},
      "dice": "El gobierno lo expropia en 1943",
@@ -486,6 +553,24 @@
      "cita": "«el Gran Ferrocarril de Venezuela dejó de correr trenes a Valencia en 1966»",
      "fuentes": ["css"],
      "certeza": "documentada"
+    },
+    {
+     "tipo": "obra",
+     "fecha": null,
+     "dice": "Perri (2004): el túnel de El Calvario, de unos 100 m, se hizo antes de 1896 para comunicar el Ferrocarril Central con la estación Caño Amarillo",
+     "cita": "«fue construido antes de 1896 para comunicar el Ferrocarril Central con la Estación Caño Amarillo del Ferrocarril Caracas-La Guaira, pasando debajo del cerro El Calvario. El túnel tiene una longitud de 100 metros aproximadamente» (p. 3)",
+     "fuentes": ["perri04"],
+     "certeza": "dudosa",
+     "disputa": "Largo del túnel de El Calvario"
+    },
+    {
+     "tipo": "proyecto",
+     "fecha": null,
+     "dice": "Perri (2004): un túnel de 250 m bajo El Calvario para unir el Gran Ferrocarril con Caño Amarillo se planificó y nunca se construyó",
+     "cita": "«Otro y más largo túnel de 250 metros debajo de El Calvario, para conectar el Gran Ferrocarril de Venezuela con la misma Estación Caño Amarillo del Ferrocarril Caracas-La Guaira, fue planificado pero nunca construido.» (p. 3)",
+     "fuentes": ["perri04"],
+     "certeza": "dudosa",
+     "disputa": "Si el túnel del Gran Ferrocarril se construyó"
     }
    ],
    "etapas": [
