@@ -32,7 +32,8 @@ describe('el papel antes de la ciudad: la hoja en tinta de cada época', () => {
   test('en tinta, el suelo y las casas acostadas llevan la hoja de la época; lo que está en pie no la calcula', () => {
     expect(fragmentShader).toContain('if (acostada > 0.0 && uColor < 1.0) hojaTinta = papelDeEpoca(papel, epoca, urbano, enSuelo, ribera, wRibera, calle, pxMundo);')
     expect(fragmentShader).toContain('vec2 calle = calleEn(uvPlano, epoca, pxMundo);')
-    expect(fragmentShader).toContain('mix(mix(diffuseColor.rgb, TINTA, casa.a), hojaTinta, acostada)')
+    expect(fragmentShader).toContain('vec3 enTinta = mix(diffuseColor.rgb, TINTA, casa.a);')
+    expect(fragmentShader).toContain('enTinta = mix(enTinta, hojaTinta, acostada);')
   })
 
   test('la época es la que rige en el punto: la hoja cambia con el frente de la ola, como las casas', () => {
