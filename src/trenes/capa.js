@@ -9,6 +9,11 @@
  * «reducir movimiento» no hay trenes. En el túnel el vehículo no se dibuja; en los bordes y en la maniobra se funde
  * (src/trenes/material.js).
  *
+ * El cambio de época (#599): la vía espera a la ola de época (src/hitos/material.js, epocaAqui) y el tren también.
+ * Mientras pasa, la capa tiene los trenes de las dos épocas; detrás del frente rige la de destino y delante, la de
+ * origen. Un tren de destino solo se dibuja (y se toca) si todos sus vehículos quedan donde la ola ya pasó entera,
+ * y uno de origen, si ninguno quedó alcanzado: entero o nada, nunca un vagón fuera del trazado de su época.
+ *
  * Tocar un tren (un clic o un toque en el lienzo, sin arrastrar) abre la ficha de su línea: la capa lanza el evento
  * `abrirtren` con su contenido por época (src/trenes/ficha.js), y src/ficha-panel.js lo muestra.
  *
@@ -27,6 +32,15 @@ const MARGEN_ESFERA_M = 15 // medio vehículo y la chimenea, alrededor de los ce
 const SUBE_MINIMO = 0.01 // por debajo, el vértice de src/trenes/material.js no dibuja el vehículo
 const OPACIDAD_MINIMA = 0.01 // lo mismo con la opacidad (el mismo vértice)
 const ARRASTRE_PX = 6 // un toque que se movió más que esto es un arrastre de la cámara, no un toque al tren
+
+/**
+ * El cambio de época que rige: { de, a, ola, ancho } (src/epocas.js, epocaAqui). `e` es la época de destino o ya el
+ * cambio entero; con un número, la ola sale de los uniforms de la ciudad (uEpocaDe, uOlaEpoca, uAnchoOla), que es lo
+ * que mira el vértice de las vías. Sin ellos, la época está asentada.
+ */
+const comoCambio = (e, U) => (typeof e === 'object' ? e : {
+  de: U?.uEpocaDe?.value ?? e, a: e, ola: U?.uOlaEpoca?.value ?? Infinity, ancho: U?.uAnchoOla?.value ?? 1,
+})
 
 const suave = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
 
@@ -54,7 +68,8 @@ export function crearCapaTrenes({
   grupo.name = 'trenes'
   const material = crearMaterialTrenes(U)
   const planes = new Map()
-  let epoca = null
+  let epoca = null // la de destino (uEpocaA)
+  let cambio = comoCambio(-1, null)
   let trenes = []
   let activoAntes = false
   let cuadrosPedidos = 0
@@ -89,7 +104,9 @@ export function crearCapaTrenes({
     grupo.add(g)
     const plan = planDe(ruta)
     const enReposo = quieto ? estadoQuieto(plan) : null
-    return { ruta, plan, grupo: g, mallas, enReposo, estado: enReposo, esfera: new Sphere(), enVista: false, mundo: [] }
+    // lo más lejos de la plaza que llega su vía: pasada la ola por ahí, un tren de origen ya no se ve en ningún punto
+    const alcance = Math.max(...ruta.puntos.map(([x, y]) => { const p = coords.aMundo(x, y); return Math.hypot(p.x, p.z) }))
+    return { ruta, plan, grupo: g, mallas, enReposo, estado: enReposo, esfera: new Sphere(), enVista: false, mundo: [], origen: false, alcance }
   }
 
   function soltar(tren) {
@@ -101,9 +118,11 @@ export function crearCapaTrenes({
   function medir(tren) {
     // como en el vértice: con la ciudad acostada (la ola sin pasar) el vehículo no se dibuja
     const sube = (p) => (U?.uOla && U?.uAnchoOla ? suave((U.uOla.value - Math.hypot(p.x, p.z)) / U.uAnchoOla.value) : 1)
-    tren.mundo = tren.estado.vehiculos.map((v) => {
-      const p = coords.aMundo(v.x, v.y)
-      const opacidad = v.visible ? v.opacidad : 0
+    const centros = tren.estado.vehiculos.map((v) => coords.aMundo(v.x, v.y))
+    const conVia = centros.every((p) => tieneVia(tren, Math.hypot(p.x, p.z)))
+    tren.mundo = tren.estado.vehiculos.map((v, k) => {
+      const p = centros[k]
+      const opacidad = v.visible && conVia ? v.opacidad : 0
       // `dibujado`: con los mismos umbrales que el vértice (src/trenes/material.js); solo eso se puede tocar
       return { ...p, y: suelo(p.x, p.z), opacidad, dibujado: opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
     })
@@ -135,18 +154,54 @@ export function crearCapaTrenes({
     }
   }
 
-  /** Pone la época: suelta los trenes de la anterior y arma los de esta. Devuelve si cambió algo. */
+  /**
+   * Si el tren tiene su vía a `dist` metros de la plaza: el de destino, con la ola ya pasada entera (allí la vía de
+   * su época está en pie); el de origen, con la ola sin llegar (allí sigue la suya). Asentada la época, siempre.
+   */
+  function tieneVia(tren, dist) {
+    const { de, a, ola, ancho } = cambio
+    if (de === a) return true
+    return tren.origen ? ola - dist <= 0 : ola - dist >= ancho
+  }
+
+  /**
+   * Pone la época (número o { de, a, ola, ancho }): los trenes de destino y, mientras pasa la ola, los de origen.
+   * Conserva los que siguen (al asentarse, los de destino no se rearman) y suelta los demás. Devuelve si cambió algo.
+   */
   function ponerEpoca(e) {
-    if (e === epoca) return false
-    epoca = e
-    trenes.forEach(soltar)
-    trenes = rutasDe(e).map(armar)
+    const c = comoCambio(e, U)
+    const antes = cambio
+    cambio = c
+    if (c.de === antes.de && c.a === antes.a) return soltarOrigenPasado()
+    epoca = c.a
+    const quedan = new Map(trenes.map((t) => [t.ruta.id, t]))
+    const conOrigen = c.de === c.a ? [] : rutasDe(c.de).map((ruta) => ({ ruta, origen: true }))
+    trenes = [...rutasDe(c.a).map((ruta) => ({ ruta, origen: false })), ...conOrigen].map(({ ruta, origen }) => {
+      const tren = quedan.get(ruta.id) ?? armar(ruta)
+      quedan.delete(ruta.id)
+      return { ...tren, origen }
+    })
+    quedan.forEach(soltar)
+    soltarOrigenPasado()
+    return true
+  }
+
+  /**
+   * Los trenes de origen que la ola ya pasó en toda su vía no vuelven a verse (la ola solo avanza): se sueltan. Así
+   * la época queda asentada aunque uEpocaDe siga con la de antes. Devuelve si soltó alguno.
+   */
+  function soltarOrigenPasado() {
+    const pasados = trenes.filter((t) => t.origen && cambio.ola > t.alcance)
+    if (!pasados.length) return false
+    pasados.forEach(soltar)
+    trenes = trenes.filter((t) => !pasados.includes(t))
     return true
   }
 
   /**
    * Un cuadro del bucle: mueve los trenes y, si alguno está a la vista, pide cuadros. `camara`: la de la vista;
-   * `epoca`: la que se mira (uEpocaA). Devuelve si pidió un cuadro.
+   * `epoca`: la que se mira (uEpocaA; la ola de época sale de los uniforms `U`), o el cambio entero
+   * { de, a, ola, ancho }. Devuelve si pidió un cuadro.
    */
   function actualizar({ camara, epoca: e }) {
     const ahoraActivo = activo()
@@ -167,6 +222,7 @@ export function crearCapaTrenes({
     frustum.setFromProjectionMatrix(m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
     let mover = false
     let salio = false
+    let entro = false
     const t = reloj()
     for (const tren of trenes) {
       const fijo = segundoFijo(tren)
@@ -179,10 +235,11 @@ export function crearCapaTrenes({
       if (tren.enVista) colocar(tren)
       if (tren.enVista && !quieto && fijo === undefined) mover = true
       if (antes && !tren.enVista) salio = true // un último cuadro: que no quede dibujado donde ya no está
+      if (!antes && tren.enVista) entro = true // y uno para que aparezca, aunque esté quieto (la ola lo alcanzó)
     }
     // (una época nueva, o la capa que vuelve tras «reducir movimiento», con un tren a la vista, aunque sea quieto:
     // un cuadro para que aparezca)
-    const pidio = pestañaVisible() && (mover || salio || fijadoNuevo || ((nueva || reactivada) && trenes.some((x) => x.enVista)))
+    const pidio = pestañaVisible() && (mover || salio || entro || fijadoNuevo || ((nueva || reactivada) && trenes.some((x) => x.enVista)))
     fijadoNuevo = false
     if (pidio) pedir()
     return pidio
