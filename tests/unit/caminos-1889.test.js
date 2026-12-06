@@ -68,25 +68,17 @@ describe('los caminos de salida del plano de 1889 (#270)', () => {
 
   it('cada eje pasa a menos de 1,5 m del medio del doble trazo en cada sección leída', () => {
     for (const [id, medios] of Object.entries(SECCIONES)) {
-      // el medio del doble trazo, contra la recta del camino entero (sin el corte del cauce)
       const entero = EJES_CAMINOS_1889[id].flat()
       for (const p of medios) expect(aEje(p, entero) * METRO, `${id} ${p}`).toBeLessThan(1.5)
     }
   })
 
-  it('miden lo que dice el documento: unos 510 m el de La Guaira y unos 140 m el de Petare, 24 m de ellos en el cauce', () => {
+  it('miden lo que dice el documento: unos 510 m el de La Guaira y unos 140 m el de Petare, entero', () => {
     const largo = (id) => EJES_CAMINOS_1889[id].reduce((s, eje) => s + largoM(eje), 0)
     expect(largo('camino-viejo-la-guaira')).toBeCloseTo(511, 0)
-    expect(largoM(EJES_CAMINOS_1889['camino-de-petare'].flat())).toBeCloseTo(137, 0)
-    expect(largo('camino-de-petare')).toBeCloseTo(113, 0)
-  })
-
-  it('el de Petare se corta 2 m antes de cada orilla del cauce que el sitio pone entre x 14314 y x 14345 (R10)', () => {
-    const [antes, despues] = EJES_CAMINOS_1889['camino-de-petare']
-    expect((14314 - antes.at(-1)[0]) * METRO).toBeGreaterThanOrEqual(2) // la franja termina en el extremo del eje, sin remate
-    expect((despues[0][0] - 14345) * METRO).toBeGreaterThanOrEqual(2)
-    expect(antes.at(-1)[0]).toBeLessThan(14314)
-    expect(despues[0][0]).toBeGreaterThan(14345)
+    expect(largo('camino-de-petare')).toBeCloseTo(137, 0)
+    // lo que se dibuja en 1889 es el eje entero: ninguna agua acreditada en 1889 lo corta (#595)
+    expect(TRAMOS_CAMINOS_1889.reduce((s, eje) => s + largoM(eje), 0)).toBeCloseTo(511 + 137, 0)
   })
 
   it('la franja tiene el ancho del camino: ningún vértice se aparta de su eje más de medio ancho', () => {

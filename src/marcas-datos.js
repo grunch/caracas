@@ -29,6 +29,7 @@ import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_COCHERAS_TRANVIA } from './cocheras-tranvia-datos.js'
 import { MARCAS_LUZ_ELECTRICA } from './luz-electrica-datos.js'
+import { MARCAS_EL_CUNO } from './el-cuno-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
@@ -460,5 +461,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
   ...MARCAS_LUZ_ELECTRICA, // #602: la Oficina de la Luz Eléctrica entre el Hoyo y Castán, en 1911 (src/luz-electrica-datos.js)
+  ...MARCAS_EL_CUNO, // #604: El Cuño frente a Caja de Agua: Casa de Moneda, Cuartel del Cuño y Escuela de Artes Plásticas (src/el-cuno-datos.js)
   ...MARCAS_AGUA, // #596: el estanque del acueducto de Macarao en El Calvario (src/agua-datos.js)
 ])
