@@ -44,7 +44,8 @@ describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo'
       const { letra: l, clase } = ESPERADAS[m.id]
       const e = letra(l)
       expect(e.ubicacion.estado, m.id).toBe('ubicada')
-      expect([m.x, m.y], m.id).toEqual(e.ubicacion.px)
+      // San Antonio va sobre el edificio que rotula su letra, no en ella (#566): el atlas lo guarda en marca_px
+      expect([m.x, m.y], m.id).toEqual(e.marca_px ?? e.ubicacion.px)
       expect(m.clase, m.id).toBe(clase)
       expect(sinTildes(m.nombres[0][1]), m.id).toBe(nombreEnLeyenda(l).nombre)
       expect(m.fuente, m.id).toContain(`(${l} «${nombreEnLeyenda(l).nombre}»)`)
@@ -68,12 +69,12 @@ describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo'
     }
   })
 
-  it('las de edificio tienen su límite R9 «hito pendiente» en 1843; los cementerios son espacios y no lo llevan', () => {
+  it('las de edificio tienen su límite R9 en 1843 («hito pendiente», o «solar vacío» si caen en suelo libre, #566); los cementerios son espacios y no lo llevan', () => {
     for (const [id, { clase }] of Object.entries(ESPERADAS)) {
       const limite = limites1843.find((x) => x.regla === 'R9' && x.elemento === id)
       if (clase) expect(limite, id).toBeUndefined()
       else {
-        expect(limite?.tipo, id).toBe('hito pendiente')
+        expect(['hito pendiente', 'solar vacío'], id).toContain(limite?.tipo)
         expect(limite.issue, id).toBe('https://github.com/grunch/caracas/issues/267')
       }
     }

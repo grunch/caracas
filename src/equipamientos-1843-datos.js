@@ -3,7 +3,8 @@
  * (docs/issue-267-equipamientos.md, docs/evidencias/equipamientos-1843.json): la F «San Antonio», la m «Teatro»,
  * la p «Cementerio de San Pedro», la q «Cementerio Britanico» y la w «Alcabala del Valle», más la o «Campo Santo» y la t «Matanza». Mismo formato que
  * src/marcas-datos.js; posiciones en píxeles del mosaico de 1936, las del atlas (la letra leída en el facsímil de
- * la NYPL y llevada al mosaico con el TPS del calce de 1843: RMS 12,4 m, p90 18,3 m).
+ * la NYPL y llevada al mosaico con el TPS del calce de 1843: RMS 12,4 m, p90 18,3 m). San Antonio no va en su letra
+ * sino sobre el edificio en L que la F rotula (el `marca_px` del atlas): la letra cae en suelo libre (#566).
  *
  * Viven solo en 1843 (nace 2, muere 3): ningún plano posterior se leyó para su persistencia, salvo el Cementerio
  * Británico, que #568 siguió hasta 1911 con su hito. Las de edificio
@@ -17,9 +18,9 @@ const ATLAS = (letra) => `atlas de #267, letra ${letra} (docs/issue-267-equipami
 const SOLO_1843 = 'Solo el plano de 1843 lo nombra, con una letra: da el lugar, no la forma, la altura ni las fechas. La posición lleva el error del calce de 1843 (p90 18,3 m).'
 
 export const MARCAS_EQUIPAMIENTOS_1843 = Object.freeze([
-  { id: 'san-antonio-1843', x: 11099, y: 5956, nace: 2, muere: 3, nivel: 3,
+  { id: 'san-antonio-1843', x: 11078, y: 5954, nace: 2, muere: 3, nivel: 3,
     nombres: [[2, 'San Antonio', 'La F del plano de Jesurún, entre las iglesias, capillas y conventos: un edificio en L aislado al noreste del casco.']],
-    fuente: `${L43('F', 'San Antonio')}; ${P43} (la F junto a un edificio punteado en L, fuera del damero); ${ATLAS('F')}`,
+    fuente: `${L43('F', 'San Antonio')}; ${P43} (la F junto a un edificio punteado en L, fuera del damero; la marca va sobre el edificio, unos 10 m al oeste de la letra); ${ATLAS('F')}`,
     dudas: `${SOLO_1843} No se halló fuente que diga qué capilla era ni cuándo se levantó o se perdió.` },
   { id: 'teatro-1843', x: 9711, y: 7457, nace: 2, muere: 3, nivel: 3,
     nombres: [[2, 'Teatro', 'La m del plano de Jesurún: un cuerpo chico en blanco dentro de una manzana al sureste de la plaza.']],
