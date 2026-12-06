@@ -93,8 +93,20 @@ const limiteR9 = (marcas, id) => marcas.find((l) => l.regla === 'R9' && l.elemen
  *   vida— está puesto sobre el edificio de las épocas de después y cae fuera de él. Cierra moviendo el punto o
  *   dándole a la marca un punto por época. El límite tiene que nombrar ese antecedente en su campo `antecedente`,
  *   y la guardia comprueba que sea un hito en pie ese año: si no, el tipo es una excusa y no una medición.
+ * - `solar vacío` (#566): como `hito pendiente`, y además el punto no cae sobre ninguna casa genérica ni recinto de
+ *   hito: el rótulo queda sobre suelo libre. Lo mide tools/solares-vacios.mjs con los datos generados, que exige este
+ *   tipo, con su motivo, a cada par marca-época sobre suelo libre. Cierra igual que `hito pendiente`, o poniendo el
+ *   punto sobre lo que lo representa.
  */
-const TIPOS_R9 = Object.freeze(['hito pendiente', 'punto fuera del antecedente'])
+const TIPOS_R9 = Object.freeze(['hito pendiente', 'punto fuera del antecedente', 'solar vacío'])
+
+/**
+ * Las causas que hoy no tienen ningún par en los datos. «Su hito muere antes que ella» tenía uno solo, la marca del
+ * Ministerio de Hacienda de 1889 a 1946, y el #565 lo cerró levantando su volumen genérico. Los casos literales de
+ * abajo siguen probando que el filtro la reconoce; aquí solo se deja de exigir que los datos de hoy la tengan.
+ */
+const CAUSAS_SIN_PARES_HOY = Object.freeze([CAUSAS.MUERE_ANTES])
+const CAUSAS_CON_PARES = Object.values(CAUSAS).filter((c) => !CAUSAS_SIN_PARES_HOY.includes(c))
 
 describe('R9: todo par marca-época sin representación tiene su límite registrado', () => {
   test('la clase de una marca sale de un vocabulario cerrado, para que un error de tipeo no exima a nadie', () => {
@@ -106,13 +118,15 @@ describe('R9: todo par marca-época sin representación tiene su límite registr
   test('hay pares marca-época sin representación: si no, esta guardia no estaría probando nada', () => {
     expect(CON_LIMITE_EXIGIDO.length).toBeGreaterThan(0)
     // y de las tres causas, no de una sola: si el día de mañana una se vacía, el test lo dice
-    for (const causa of Object.values(CAUSAS)) {
+    for (const causa of CAUSAS_CON_PARES) {
       expect(CON_LIMITE_EXIGIDO.filter((p) => p.causa === causa).length, causa).toBeGreaterThan(0)
     }
+    // y la que se vació lo está de verdad: si vuelve un par, hay que sacarla de CAUSAS_SIN_PARES_HOY
+    for (const causa of CAUSAS_SIN_PARES_HOY) expect(PARES.filter((p) => p.causa === causa), causa).toEqual([])
   })
 
   test.each(CON_LIMITE_EXIGIDO.map((p) => [`${p.id} en ${p.año}`, p]))(
-    '%s tiene su límite «hito pendiente»',
+    '%s tiene su límite de R9',
     (_, { id, año }) => {
       const faltan = []
       const marcas = limitesDe(año)
@@ -189,7 +203,7 @@ describe('R9: todo par marca-época sin representación tiene su límite registr
  */
 describe('R9 por época: ningún par se queda fuera de las tres causas', () => {
   test('las causas son las tres de la lib y nada más', () => {
-    expect([...new Set(PARES.map((p) => p.causa))].sort()).toEqual([...Object.values(CAUSAS)].sort())
+    expect([...new Set(PARES.map((p) => p.causa))].sort()).toEqual([...CAUSAS_CON_PARES].sort())
   })
 
   test('ninguna causa queda eximida de registrar su límite', () => {
@@ -198,7 +212,7 @@ describe('R9 por época: ningún par se queda fuera de las tres causas', () => {
     // el hueco del #447 vivió desde el #444. Comparar contra `CAUSAS`, que es la lista de referencia, y no
     // contra `PARES`, que saldría de lo mismo que se está comprobando.
     const exigidas = new Set(CON_LIMITE_EXIGIDO.map((p) => p.causa))
-    for (const causa of Object.values(CAUSAS)) expect([...exigidas], causa).toContain(causa)
+    for (const causa of CAUSAS_CON_PARES) expect([...exigidas], causa).toContain(causa)
     // y cada par tiene su propio caso: dos marcas con el mismo id dejarían uno sin comprobar
     expect(new Set(CON_LIMITE_EXIGIDO.map((p) => `${p.id} ${p.año}`)).size).toBe(PARES.length)
   })
