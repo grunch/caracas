@@ -87,12 +87,15 @@ describe('crearPlanosDeEpoca', () => {
     expect(U.uPlanoARect.value.v).toEqual([0, 0, 0.5, 0.4])
   })
 
-  test('en uso, sube al nivel mejor y libera el chico después de reemplazarlo', async () => {
+  test('en uso queda en el nivel chico hasta que la vista pida más (#614, 2.3); entonces sube y libera el chico', async () => {
     const { U, p, pedidos, llega } = crear()
     p.preparar(1911)
     await llega('plano/1911/chico.webp')
     p.usar(1911, 1911)
     const chico = U.uPlanoA.value
+    await esperar()
+    expect(pedidos.map((x) => x.url)).toEqual(['plano/1911/chico.webp'])
+    p.pedirNivel({ dist: 100, altoPx: 800, fov: 35 })
     await esperar()
     expect(pedidos.map((x) => x.url)).toContain('plano/1911/grande.webp')
     await llega('plano/1911/grande.webp')
