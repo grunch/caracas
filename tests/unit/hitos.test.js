@@ -9,6 +9,10 @@ import { crearCoords } from '../../src/coords.js'
 import { crearMaterialCiudad } from '../../src/material.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
 
+// construir todos los hitos tarda 2–4 s y con el CI o la máquina cargados pasaba los 5 s por omisión: falló
+// sin cambios de por medio en #623, #624 y #629
+const LARGO_MS = 30_000
+
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] } // public/datos/ciudad.json
 const coords = crearCoords(PLANO)
 const esquina = (nombre) => esquinas.find((e) => e.nombre === nombre).px
@@ -101,7 +105,7 @@ describe('construirHitos', () => {
     for (const a of [datos.posiciones, datos.normales, datos.colores, datos.anclas, datos.uvs]) expect(a.every(Number.isFinite)).toBe(true)
   })
 
-  test('presupuesto: pocos triángulos para un solo draw call', () => {
+  test('presupuesto: pocos triángulos para un solo draw call', { timeout: LARGO_MS }, () => {
     // Cementerio Sur sigue el relieve con malla subdividida: +2.774 triángulos; el Puente de Hierro (estructura única de
     // 1889 a 1936, dos cauces): +8.210, medido 611.786; Constitución (4.842) y Sucre metálico (3.918): medido 620.546.
     // Santa Rosalía (2.871, en dos fases), San Juan (470) y San José (1.406), #259: +4.747, medido 625.293; el tope sube
@@ -188,7 +192,7 @@ describe('construirHitos', () => {
     expect(datos.indices.length / 3).toBeLessThan(1_217_000)
   })
 
-  test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
+  test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', { timeout: LARGO_MS }, () => {
     expect(datos.rangos.map((r) => r.id)).toEqual(HITOS.map((h) => h.id))
     for (const { id, desde, hasta } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
@@ -338,7 +342,7 @@ describe('rectanguloPx', () => {
 describe('la malla', () => {
   const { U } = crearMaterialCiudad({ plano: PLANO, metro: PLANO.metro, mapa: null })
 
-  test('crearHitos arma una Mesh "hitos" con sus atributos y comparte los uniforms de la ciudad', () => {
+  test('crearHitos arma una Mesh "hitos" con sus atributos y comparte los uniforms de la ciudad', { timeout: LARGO_MS }, () => {
     const malla = crearHitos({ coords, U })
     expect(malla).toBeInstanceOf(Mesh)
     expect(malla.name).toBe('hitos')
