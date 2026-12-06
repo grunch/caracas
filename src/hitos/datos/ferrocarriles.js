@@ -8,8 +8,9 @@
  * Las vías salen de src/hitos/datos/ferrocarriles-vias.js: la línea media del signo de cada vía, leída a ojo en el
  * plano calzado de cada época. Cada etapa vive en la época de su plano; la de 1936 sigue en 1946, porque el plano de
  * 1946 todavía dibuja vías en los tres patios (a 4 m por píxel, que no deja leerlas de nuevo) y las tres líneas
- * seguían tendidas: la de La Guaira cierra en 1951 o 1952, la del Central deja de funcionar hacia 1947 y levanta los
- * rieles en 1953, y el Gran Ferrocarril corre hasta 1966 (docs/rieles-evidencia.md).
+ * seguían tendidas: la de La Guaira cierra en 1951 o 1952, la del Central circula hasta 1953 según la FAC y Cilento (otra
+ * entrada de la FAC dice que deja de funcionar en 1947) y levanta los rieles en 1953, y el Gran Ferrocarril corre hasta
+ * 1966 (docs/rieles-evidencia.md).
  */
 import { VIAS } from './ferrocarriles-vias.js'
 import { ALTO_SUELO_M, PIEDRA, triangularEnMarco } from './trazado-suelo.js'
@@ -27,6 +28,9 @@ const MORRISON_LG = 'Allen Morrison, «El ferrocarril La Guaira–Caracas» (cop
 const MORRISON_TR = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025; también trata los ferrocarriles Central y Gran Ferrocarril): https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html'
 const CILENTO = 'Alfredo Cilento Sarli, Infraestructura petrolera y comunicaciones, siglos XIX y XX (Academia Nacional de la Ingeniería y el Hábitat): https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf'
 const FAC = 'Fundación Arquitectura y Ciudad (2020): https://fundaayc.com/2020/10/page/5/'
+const FAC_SANTA_ROSA = 'Fundación Arquitectura y Ciudad, sobre la estación Santa Rosa (2018): https://fundaayc.com/2018/04/15/1959-se-demuele-la-estacion-santa-rosa/'
+const CILENTO_21 = 'Alfredo Cilento, Tribuna del Investigador (2021): https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5'
+const STILES = 'J. A. Stiles, informe fechado en Caracas el 26 de enero de 1949, p. 780: https://publications.gc.ca/collections/collection_2026/isde-ised/c12-54/C12-54-5-119-eng.pdf#page=28'
 
 const LECTURA = 'Las vías son la línea media del signo de cada una, leída a ojo sobre el plano calzado con una rejilla de 12,5 m y comprobada encima del plano: en 1936, a 1 o 2 m del signo; en 1889 y 1911, además, con el error del calce de su plano (7,8 m y 6,9 m de residuo medio dejando uno fuera), que corre la vía junto con las manzanas de esa época.'
 const ANCHO = 'El ancho del lecho (2,5 m) es el del signo de la vía en el plano de 1936, no una medida: ninguna fuente consultada da el ancho del balasto ni la entrevía. No se dibujan rieles, durmientes, cambios ni andenes.'
@@ -88,20 +92,20 @@ export const patioLaGuaira = Object.freeze({
 
 export const MARCO_CENTRAL = Object.freeze({ x: 13500, y: 7690, eje: Object.freeze([1, 0]) })
 export const patioCentral = Object.freeze({
-  // Nace en 1889: la línea abre en 1886 desde la estación Santa Rosa. No muere en el mapa: deja de funcionar hacia
-  // 1947 y levanta los rieles en 1953, así que en 1946 seguía tendida.
+  // Nace en 1889: la línea abre en 1886 desde la estación Santa Rosa. No muere en el mapa: circula hasta 1953 según la
+  // FAC y Cilento (en 1947 según otra entrada de la FAC) y levanta los rieles en 1953, así que en 1946 seguía tendida.
   id: 'patio-central', nombre: 'Patio del Ferrocarril Central', ...MARCO_CENTRAL, nace: 3, muere: 0, ...comun,
   partes: [
     etapa(MARCO_CENTRAL, VIAS.central['1889'], 3, 4),
     etapa(MARCO_CENTRAL, VIAS.central['1936'], 5, 0),
   ],
-  fuente: `${P89} («Estación» y «Ferrocarril Central»: la vía en trazo ajedrezado que sale al este del edificio de la estación); ${P11} («Estación del F.C.»: los dos edificios rojos, sin vía dibujada); ${P36} («Estación del F.C. Central»: el abanico de cuatro vías que se junta en una hacia el este); ${P46} (trazos de vía en la estación); ${MORRISON_TR} (abre en septiembre de 1886 entre la estación Santa Rosa y Petare; levanta los rieles en 1953); ${CILENTO} (primer tramo, 4-9-1886, p. 14); ${FAC} (deja de funcionar hacia 1947)`,
+  fuente: `${P89} («Estación» y «Ferrocarril Central»: la vía en trazo ajedrezado que sale al este del edificio de la estación); ${P11} («Estación del F.C.»: los dos edificios rojos, sin vía dibujada); ${P36} («Estación del F.C. Central»: el abanico de cuatro vías que se junta en una hacia el este); ${P46} (trazos de vía en la estación); ${MORRISON_TR} (abre en septiembre de 1886 entre la estación Santa Rosa y Petare; levanta los rieles en 1953); ${CILENTO} (primer tramo, 4-9-1886, p. 14); ${FAC} (deja de funcionar en 1947); ${FAC_SANTA_ROSA} (circula hasta 1953 entre la estación Santa Rosa y Ocumare del Tuy); ${CILENTO_21} (deja de operar en 1953, p. 50 de la revista); ${STILES} (todavía cuenta la línea estatal Caracas–Ocumare del Tuy, con vía de 1,067 m)`,
   verificar: [
     LECTURA,
     ANCHO,
     'El plano de 1911 dibuja los edificios de la estación y no la vía: en 1911 no se dibuja ninguna, aunque la línea funcionaba (servía tranvías eléctricos hasta Petare desde 1907). El mapa no la inventa.',
     'En el calce de 1889 la vía cae unos 68 m al norte de la de 1936 (mediana, docs/ferrocarriles-georreferencia.json): no se sabe si es el sitio o el calce, que tiene pocas anclas en ese borde de la hoja. Se dibuja donde la pone el calce, con las manzanas de 1889.',
-    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas (deja de funcionar hacia 1947 y levanta los rieles en 1953) y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Si había servicio en 1946 no se sabe. La estación no se modela: no hay planta ni alzado publicados.',
+    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Cuándo deja de funcionar está sin resolver: la FAC (2018) y Cilento (2021) lo hacen circular hasta 1953, otra entrada de la FAC (2020) dice que deja de funcionar en 1947, Stiles todavía cuenta la línea en enero de 1949 y Morrison levanta los rieles en 1953. En 1946 el tren del Central corre como reconstrucción probable (src/trenes/servicio.js): ninguna fuente de ese año atestigua el servicio. La estación no se modela: no hay planta ni alzado publicados.',
   ],
 })
 
