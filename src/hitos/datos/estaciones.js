@@ -110,4 +110,103 @@ export const estacionLaGuaira = Object.freeze({
   ],
 })
 
-export const estaciones = Object.freeze([estacionLaGuaira])
+// --- La estación Santa Rosa del Ferrocarril Central (#564) ---
+
+const GOMEZ = 'Hannia Gómez, «Primera fila», 2019 («En 1887 se construye la hermosa Estación del Ferrocarril Central, con sus cinco columnas toscanas y su gran terraza sur. Su simétrica arquitectura es perpendicular a una calle que baja desde el Lazareto por Sarría»; reproduce la postal «Estación del Ferrocarril Central», 1915, Archivo Fundación de la Memoria Urbana): http://hanniagomez.blogspot.com/2019/03/primera-fila.html'
+const FAC_SANTA_ROSA = 'Fundación Arquitectura y Ciudad, «1959• Se demuele la Estación Santa Rosa» (2018) («la Estación Santa Rosa, también llamada Caracas»; «diagonal a la Capilla Santa Rosa y a la Plaza frente a ésta»; el tren «había circulado hasta 1953»): https://fundaayc.com/2018/04/15/1959-se-demuele-la-estacion-santa-rosa/'
+const MORRISON_TR = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025): https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html'
+
+/**
+ * Desde 1911, el edificio que el plano DCN de 1936 dibuja al sur del haz de vías, bajo «Estación del F.C. Central»:
+ * esquinas noroeste (13291, 7666), noreste (13387, 7690), sureste (13385, 7712) y suroeste (13286, 7690), con un
+ * resalto centrado en el frente sur de (13311, 7697) a (13361, 7708) que baja unos 5 m. Unos 50 × 11,6 m, girado unos
+ * 13,3° del este. Es el de los dos edificios rojos de Razetti (1911) que tiene el mismo resalto, el del oeste.
+ */
+export const MARCO_CENTRAL = Object.freeze({ x: 13337.25, y: 7689.5, eje: Object.freeze([0.9732, 0.23]) })
+export const PLANTA_CENTRAL = Object.freeze({ largo: 50, ancho: 11.6, resalto: Object.freeze({ largo: 25, fondo: 5 }) })
+/**
+ * En 1889, el edificio rosado que el plano de Mestre dibuja bajo «Estacion», donde la vía empieza: esquinas noroeste
+ * (13510, 7599), noreste (13666, 7628), sureste (13659, 7684) y suroeste (13501, 7654), con un resalto en el frente
+ * sur de (13542, 7663) a (13610, 7694). Unos 79,5 × 28 m, girado unos 10,6°, y el resalto de unos 37 × 9,3 m.
+ */
+export const MARCO_CENTRAL_1889 = Object.freeze({ x: 13584, y: 7641.25, eje: Object.freeze([0.9829, 0.1840]) })
+export const PLANTA_CENTRAL_1889 = Object.freeze({ largo: 79.5, ancho: 28, resalto: Object.freeze({ largo: 37, fondo: 9.3, a: -3.5 }) })
+/**
+ * Alturas estimadas de la postal de 1915 (consulta, sin licencia): planta baja con las columnas toscanas del pórtico
+ * y un piso alto encima, con techo a cuatro aguas. Por la escala de la gente, no medidas.
+ */
+export const ALTOS_CENTRAL = Object.freeze({ bajo: 5, alto: 4.2, techo: 2.5, subida: 0.6 })
+/** Las «cinco columnas toscanas» de Gómez, en el frente del resalto sur. */
+export const COLUMNAS_CENTRAL = 5
+const RADIO_COLUMNA_M = 0.3
+
+/** El cuerpo de dos pisos y el pórtico de columnas con el piso alto encima, en el marco de su plano. */
+function partesCentral({ largo, ancho, resalto }) {
+  const { bajo, alto, techo, subida } = ALTOS_CENTRAL
+  const muro = bajo + 0.3 + alto // el entrepiso de la galería (src/hitos/galeria.js) a la misma altura
+  return [
+    { tipo: 'cuerpo', largo, ancho, alto: muro, techo: 'cuatro', altoTecho: techo, teja: TONO.ZINC },
+    {
+      tipo: 'galeria', a: resalto.a ?? 0, b: ancho / 2 + resalto.fondo / 2, largo: resalto.largo, fondo: resalto.fondo,
+      alto: bajo, piso: alto, subida, apoyos: COLUMNAS_CENTRAL, radio: RADIO_COLUMNA_M, colorApoyos: TONO.CAL, teja: TONO.ZINC,
+    },
+  ]
+}
+
+/** La planta (cuerpo y resalto) en píxeles del marco de su plano. */
+const plantaDe = (marco, { largo, ancho, resalto }, holgura = 0) => [
+  rectanguloPx(marco, largo + 2 * holgura, ancho + 2 * holgura),
+  rectanguloPx(marco, resalto.largo + 2 * holgura, resalto.fondo + 2 * holgura, resalto.a ?? 0, ancho / 2 + resalto.fondo / 2),
+]
+
+/**
+ * Lo que choca a pie (src/a-pie.js): el cuerpo y las columnas del pórtico, no el resalto entero, que dejaría macizo el
+ * corredor bajo el piso alto. Cada columna, un cuadrado del ancho de su capitel, donde la pone src/hitos/galeria.js.
+ */
+const choqueCentral = (marco, { largo, ancho, resalto }) => {
+  const [r, lado] = [RADIO_COLUMNA_M * 1.4, RADIO_COLUMNA_M * 2.8]
+  const b = ancho / 2 + resalto.fondo - r
+  return [
+    rectanguloPx(marco, largo, ancho),
+    ...apoyosDeGaleria(resalto.largo, COLUMNAS_CENTRAL, r).map((x) => rectanguloPx(marco, lado, lado, (resalto.a ?? 0) + x, b)),
+  ]
+}
+
+const FUENTE_CENTRAL = `${GOMEZ}; ${FAC_SANTA_ROSA}; ${MORRISON_TR} (abre en septiembre de 1886 de la estación Santa Rosa a Petare)`
+const VERIFICAR_CENTRAL = [
+  'Alturas y pisos: la postal «Estación del Ferrocarril Central» de 1915 (Archivo Fundación de la Memoria Urbana, reproducida por Gómez; sin licencia, solo consulta) muestra una planta baja con columnas toscanas y un piso alto encima, de madera, con techo a cuatro aguas y una linterna. Los altos (5 m la planta baja, 4,2 m el piso alto y 2,5 m de techo) son estimados por la escala de la gente, no medidos; el color del techo (zinc) y el de los muros no se saben. La linterna no se modela.',
+  'Las cinco columnas toscanas (Gómez) van como pórtico en el resalto sur, con el piso alto encima, como en la postal; que el resalto del plano sea ese pórtico es una interpretación. La «gran terraza sur» y el espacio semicircular al sur no se modelan: ningún plano les da forma.',
+  'El nombre «Santa Rosa» (o «Caracas») es de la FAC, que la ubica «diagonal a la Capilla Santa Rosa»; ningún plano lo rotula. El de «Quebrada Honda» sigue sin fuente. Los andenes no se dibujan.',
+]
+const conHolgura = (marco, planta) => plantaDe(marco, planta, HOLGURA_M)
+
+export const estacionCentral1889 = Object.freeze({
+  // Solo en 1889: es el edificio que dibuja Mestre, donde lo pone su calce. Gómez fecha la estación en 1887.
+  id: 'estacion-central-1889', nombre: 'Estación del Ferrocarril Central (plano de 1889)', ...MARCO_CENTRAL_1889, nace: 3, muere: 4,
+  planta: plantaDe(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889),
+  choque: choqueCentral(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889),
+  suprime: conHolgura(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889), sinArboles: conHolgura(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889), solarCompleto: true,
+  partes: partesCentral(PLANTA_CENTRAL_1889),
+  fuente: `${P89} («Estacion»: el edificio rosado de unos 79,5 × 28 m con un resalto al sur, del que sale la vía «Ferrocarril Central» hacia «Petare»); ${FUENTE_CENTRAL}`,
+  verificar: [
+    'Es el edificio que dibuja Mestre, donde lo pone el calce de su plano: unos 79,5 × 28 m con un resalto de unos 37 × 9,3 m, más grande que el de 1936 (estacion-central) y unos 125 m al este y 25 m al norte de él, en el extremo de la vía de 1889 (que el mismo calce corre unos 52 m al norte de la de 1936). No se sabe si es el mismo edificio dibujado más grande, otro edificio o el error del calce en el borde de la hoja: se levanta lo que dibuja el plano de la época, con las manzanas de su época, como la vía. Va como hito aparte porque cada hito se apoya en el terreno de su origen. La marca tiene una sola posición, la de 1936: en 1889 queda fuera de este edificio (límite R9 «punto fuera del antecedente»).',
+    ...VERIFICAR_CENTRAL,
+  ],
+})
+
+export const estacionCentral = Object.freeze({
+  // Desde 1911. No muere en el mapa: el tren corre hasta 1953 y el edificio se demuele en 1959 (FAC).
+  id: 'estacion-central', nombre: 'Estación Santa Rosa del Ferrocarril Central', ...MARCO_CENTRAL, nace: 4, muere: 0,
+  planta: plantaDe(MARCO_CENTRAL, PLANTA_CENTRAL),
+  choque: choqueCentral(MARCO_CENTRAL, PLANTA_CENTRAL),
+  suprime: conHolgura(MARCO_CENTRAL, PLANTA_CENTRAL), sinArboles: conHolgura(MARCO_CENTRAL, PLANTA_CENTRAL), solarCompleto: true,
+  partes: partesCentral(PLANTA_CENTRAL),
+  fuente: `${P11} («Estación del F.C.»: dos edificios rojos; el del oeste, de unos 55 m, con el mismo resalto al sur); ${P36} («Estación del F.C. Central»: el edificio de unos 50 × 11,6 m con su resalto al sur, junto al abanico de vías); ${P46} (el mismo sitio); ${FUENTE_CENTRAL}`,
+  verificar: [
+    'Planta del plano DCN de 1936 leída a ojo (no mensura): un cuerpo de unos 50 × 11,6 m girado unos 13,3° y un resalto de unos 25 × 5 m centrado en el frente sur. El edificio rojo del oeste de Razetti (1911) tiene el mismo largo y el mismo resalto y cae unos 13 m al sur, dentro de su calce. El cuerpo chico que el plano de 1936 dibuja pegado al este (unos 5 × 10 m) y el segundo edificio rojo de 1911, al este (unos 85 m de largo, que en 1936 es una barra de unos 114 m), no se modelan: no se sabe qué eran.',
+    'En 1946 sigue la misma planta: el plano DCN de 1946 dibuja en el mismo sitio un cuerpo con el mismo escalón en el frente sur, pegado a la barra del este; la estación se demolió en 1959 (FAC).',
+    ...VERIFICAR_CENTRAL,
+  ],
+})
+
+export const estaciones = Object.freeze([estacionLaGuaira, estacionCentral1889, estacionCentral])

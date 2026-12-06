@@ -2,6 +2,8 @@ import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   estaciones, estacionLaGuaira, MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA, ALTOS_LA_GUAIRA, GALERIA_M, RECORTE_OESTE_M,
+  estacionCentral, estacionCentral1889, MARCO_CENTRAL, MARCO_CENTRAL_1889, PLANTA_CENTRAL, PLANTA_CENTRAL_1889,
+  ALTOS_CENTRAL, COLUMNAS_CENTRAL,
 } from '../../src/hitos/datos/estaciones.js'
 import { apoyosDeGaleria } from '../../src/hitos/galeria.js'
 import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
@@ -32,6 +34,15 @@ const LECTURAS = {
     galponEste: [7040, 6420], // el galpón largo del este, donde estaba la marca: sigue siendo casa genérica
     razettiOeste: [6925, 6539], // la punta oeste del borde norte de la barra roja de 1911
     viaGranFerrocarril1911: [[6928, 6500], [6905, 6650]], // el tramo de la vía de 1911 que pasa al oeste de la barra
+  },
+  central: {
+    esquinas1936: [[13291, 7666], [13387, 7690], [13385, 7712], [13286, 7690]], // noroeste, noreste, sureste, suroeste
+    resalto1936: [13336, 7708], // el relleno del resalto del frente sur
+    anexo1936: [13400, 7712], // el cuerpo chico pegado al este: no se modela
+    barraEste1936: [13520, 7742], // la barra larga del este: no se modela
+    razetti1911: [13335, 7716], // el centro del edificio rojo del oeste, calzado
+    esquinas1889: [[13510, 7599], [13666, 7628], [13659, 7684], [13501, 7654]], // el edificio rosado de Mestre, calzado
+    resalto1889: [13577, 7686], // el relleno del resalto de Mestre
   },
 }
 
@@ -218,5 +229,105 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
     const [xPoste] = apoyosDeGaleria(PLANTA_LA_GUAIRA.largo, 14, 0.12 * 1.4).slice(-1)
     const poste = punto(xPoste, ancho / 2 - 0.12 * 1.4)
     expect(choca(r, poste.x, poste.z)).toBe(true)
+  })
+})
+
+describe('la estación Santa Rosa del Ferrocarril Central (#564)', () => {
+  const C = LECTURAS.central
+  const enPie = (id, e) => plantaEn(id, e).length > 0
+
+  test('las plantas salen de las esquinas leídas en cada plano', () => {
+    const [no, ne, se, so] = C.esquinas1936
+    expect(PLANTA_CENTRAL.largo).toBeCloseTo((metros(no, ne) + metros(so, se)) / 2, 0)
+    expect(PLANTA_CENTRAL.ancho).toBeCloseTo((metros(no, so) + metros(ne, se)) / 2, 0)
+    const [no9, ne9, se9, so9] = C.esquinas1889
+    expect(PLANTA_CENTRAL_1889.largo).toBeCloseTo((metros(no9, ne9) + metros(so9, se9)) / 2, 0)
+    expect(PLANTA_CENTRAL_1889.ancho).toBeCloseTo((metros(no9, so9) + metros(ne9, se9)) / 2, 0)
+    for (const [esquinas, id, epoca] of [[C.esquinas1936, 'estacion-central', 5], [C.esquinas1889, 'estacion-central-1889', 3]]) {
+      const [cuerpo] = plantaEn(id, epoca)
+      for (const esquina of esquinas) expect(Math.min(...cuerpo.map((v) => metros(v, esquina))), `${id} ${esquina}`).toBeLessThan(2.5)
+    }
+  })
+
+  test('en 1889 el edificio de Mestre; desde 1911 el de 1936; nada antes del ferrocarril', () => {
+    expect([1, 2, 3, 4, 5, 6].map((e) => enPie('estacion-central-1889', e))).toEqual([false, false, true, false, false, false])
+    expect([1, 2, 3, 4, 5, 6].map((e) => enPie('estacion-central', e))).toEqual([false, false, false, true, true, true])
+    expect(dentro('estacion-central-1889', C.resalto1889, 3)).toBe(true)
+    for (const e of [4, 5, 6]) {
+      expect(dentro('estacion-central', C.resalto1936, e), `época ${e}`).toBe(true)
+      expect(dentro('estacion-central', C.anexo1936, e)).toBe(false)
+      expect(dentro('estacion-central', C.barraEste1936, e)).toBe(false)
+    }
+    expect(verticesEn('estacion-central-1889', 2)).toEqual([])
+    expect(verticesEn('estacion-central-1889', 4)).toEqual([])
+    expect(verticesEn('estacion-central', 3)).toEqual([])
+    expect(verticesEn('estacion-central', 4).length).toBeGreaterThan(0)
+  })
+
+  test('el edificio rojo del oeste de Razetti cae a unos 13 m, dentro del calce de 1911', () => {
+    const d = metros([MARCO_CENTRAL.x, MARCO_CENTRAL.y], C.razetti1911)
+    expect(d).toBeGreaterThan(10)
+    expect(d).toBeLessThan(19.58) // el máximo del calce de 1911 dejando uno fuera
+  })
+
+  test('dos pisos y cinco columnas: nada pasa del techo estimado', () => {
+    const { bajo, alto, techo } = ALTOS_CENTRAL
+    for (const [id, e] of [['estacion-central-1889', 3], ['estacion-central', 5]]) {
+      const ys = verticesEn(id, e).map((i) => datos.posiciones[i * 3 + 1])
+      expect(Math.max(...ys)).toBeLessThanOrEqual(bajo + 0.3 + alto + techo + 0.01)
+    }
+    for (const h of [estacionCentral1889, estacionCentral]) {
+      expect(h.partes.filter((p) => p.tipo === 'galeria').map((p) => [p.apoyos, p.piso])).toEqual([[COLUMNAS_CENTRAL, alto]])
+    }
+  })
+
+  test('las vías del patio no entran en el edificio de su época', () => {
+    for (const [anio, id, epoca] of [['1889', 'estacion-central-1889', 3], ['1936', 'estacion-central', 5]]) {
+      const plantas = plantaEn(id, epoca)
+      for (const via of VIAS.central[anio]) {
+        for (const punto of via) expect(plantas.some((p) => puntoEnPoligono(punto, p)), `${anio} ${punto}`).toBe(false)
+      }
+    }
+  })
+
+  test('la marca del Ferrocarril Central apunta al hito y cae sobre él desde 1911', () => {
+    const fila = MARCAS.find((m) => m.id === 'fc-central')
+    expect(fila.hito).toBe('estacion-central')
+    expect(fila.nace).toBe(3)
+    const [marca] = normalizarMarcas([fila], { hitos: HITOS, coords })
+    for (const e of [4, 5, 6]) expect(dentro('estacion-central', [marca.px, marca.py], e)).toBe(true)
+    // en 1889 el punto queda fuera del edificio de Mestre: límite R9 «punto fuera del antecedente»
+    expect(dentro('estacion-central-1889', [marca.px, marca.py], 3)).toBe(false)
+  })
+
+  test('cita los planos, Gómez y la FAC con enlace, y dice lo que es estimado y lo que no se modela', () => {
+    expect(estacionCentral1889.fuente).toMatch(/Mestre de 1889 \(https:/)
+    for (const re of [/Razetti de 1911 \(https:/, /DCN de 1936 \(https:/]) expect(estacionCentral.fuente).toMatch(re)
+    for (const h of [estacionCentral1889, estacionCentral]) {
+      for (const re of [/hanniagomez\.blogspot\.com/, /fundaayc\.com\/2018/]) expect(h.fuente).toMatch(re)
+      const texto = h.verificar.join(' ')
+      expect(texto).toMatch(/estimad/)
+      expect(texto).toMatch(/sin licencia, solo consulta/)
+      expect(texto).toMatch(/no se modela/)
+      expect(texto).toMatch(/Quebrada Honda/)
+    }
+    expect(estacionCentral1889.verificar.join(' ')).toMatch(/punto fuera del antecedente/)
+  })
+
+  test('a pie, el pórtico se camina: chocan el cuerpo y las columnas, no el corredor bajo el piso alto', () => {
+    const vacio = { vertices: new Float32Array(), techos: new Uint32Array() }
+    const casos = [['estacion-central-1889', 3, MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889], ['estacion-central', 5, MARCO_CENTRAL, PLANTA_CENTRAL]]
+    for (const [id, e, marco, { largo, ancho, resalto }] of casos) {
+      const plantas = hitosConPlanta().filter((h) => h.id === id)
+      const r = rejillaDeCasas(vacio, e, (px, py) => coords.aMundo(px, py), plantas)
+      const en = (a, b) => { const [[px, py]] = rectanguloPx(marco, 0, 0, a, b); const { x, z } = coords.aMundo(px, py); return choca(r, x, z) }
+      const a0 = resalto.a ?? 0
+      const radio = 0.3 * 1.4
+      const xs = apoyosDeGaleria(resalto.largo, COLUMNAS_CENTRAL, radio)
+      expect(en(0, 0), `${id}: el cuerpo`).toBe(true)
+      expect(en(a0 + (xs[1] + xs[2]) / 2, ancho / 2 + resalto.fondo / 2), `${id}: el corredor entre columnas`).toBe(false)
+      expect(en(a0 + xs[1], ancho / 2 + resalto.fondo - radio), `${id}: una columna`).toBe(true)
+      expect(en(largo / 2 + 3, 0), `${id}: afuera`).toBe(false)
+    }
   })
 })
