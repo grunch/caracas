@@ -3,7 +3,7 @@
 // JS de entrada. El plugin las quita al servir y al construir; lo que queda compila igual:
 // - los comentarios (// y /* */) se van, y con ellos las líneas que quedan vacías;
 // - cada línea se recorta y sus espacios seguidos quedan en uno, pero los saltos de línea se conservan
-//   (una directiva #define o #ifdef termina en el suyo);
+//   (una directiva #define o #ifdef termina en el suyo), también los de los bordes: los trozos se pegan entre sí;
 // - las interpolaciones ${…} quedan todas, en orden. Un comentario que encierra una queda tal cual: su valor
 //   podría traer un salto de línea o un */, y lo que sigue ya no sería comentario.
 // Se trabaja sobre el texto crudo del literal: los escapes (\`, \\, la barra antes de un salto) quedan como están.
@@ -12,13 +12,26 @@ const MARCA = '/* glsl */'
 const HUECO = (i) => `\u0000${i}\u0000` // el lugar de una interpolación mientras se limpia el texto
 const COMENTARIO = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
 
-/** El texto GLSL sin comentarios (salvo los que encierran un hueco), cada línea recortada, sin líneas vacías. */
+/**
+ * El borde de un trozo de GLSL, sin comentarios: '' si no tenía espacio, '\n' si tenía un salto de línea, ' ' si no.
+ * Los trozos se pegan unos con otros (y con los #include de three.js): un literal que empezaba en su propia línea
+ * tiene que seguir así, o su primera línea quedaría pegada a un #endif.
+ */
+const borde = (espacio) => (espacio === '' ? '' : espacio.includes('\n') ? '\n' : ' ')
+
+/**
+ * El texto GLSL sin comentarios, cada línea recortada, sin líneas vacías, con sus bordes. Quedan los comentarios
+ * que encierran un hueco y uno de línea que llega al final sin salto (comentaría lo que se pegue después).
+ */
 export function minificarGlsl(glsl) {
-  return glsl.replace(COMENTARIO, (c) => (c.includes('\u0000') ? c : ''))
-    .split('\n')
+  const limpio = glsl.replace(COMENTARIO, (c, desde) =>
+    c.includes('\u0000') || (c.startsWith('//') && desde + c.length === glsl.length) ? c : '')
+  const cuerpo = limpio.split('\n')
     .map((linea) => linea.replace(/[ \t]+/g, ' ').trim())
     .filter((linea) => linea !== '')
     .join('\n')
+  if (cuerpo === '') return borde(limpio)
+  return borde(limpio.match(/^\s*/)[0]) + cuerpo + borde(limpio.match(/\s*$/)[0])
 }
 
 /** El índice del cierre de una cadena entre `comilla` que se abre en `i`. */

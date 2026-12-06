@@ -19,7 +19,7 @@ describe('minificarGlsl', () => {
     const min = minificarGlsl(glsl)
 
     // Assert
-    expect(min).toBe('float lleno(float d) { return d; }')
+    expect(min).toBe('\nfloat lleno(float d) { return d; }\n')
   })
 
   test('deja una directiva del preprocesador en su propia línea', () => {
@@ -30,7 +30,7 @@ describe('minificarGlsl', () => {
     const min = minificarGlsl(glsl)
 
     // Assert
-    expect(min.split('\n')).toEqual(['#define PI 3.14159', '#ifdef USE_SOMBRA', 'float a = PI;', '#endif'])
+    expect(min.split('\n')).toEqual(['', '#define PI 3.14159', '#ifdef USE_SOMBRA', 'float a = PI;', '#endif', ''])
   })
 
   test('junta los espacios seguidos dentro de una línea, pero no los quita entre dos palabras', () => {
@@ -54,6 +54,31 @@ describe('minificarGlsl', () => {
     // Assert
     expect(min).toBe(glsl)
   })
+  test('conserva el borde: un trozo que se pega a otro sigue empezando y terminando en su propia línea', () => {
+    // Arrange (como src/material.js, que pega un literal después de un #include o de un #endif)
+    const glsl = '\n  // la ola\n  float ola = 1.0;\n  #ifdef USE_X\n  ola = 0.0;\n  #endif\n  '
+
+    // Act
+    const pegado = '#endif' + minificarGlsl(glsl) + '#include <project_vertex>'
+
+    // Assert
+    expect(pegado.split('\n')).toEqual(['#endif', 'float ola = 1.0;', '#ifdef USE_X', 'ola = 0.0;', '#endif', '#include <project_vertex>'])
+  })
+
+  test('un comentario de línea al final, sin salto, queda: comenta lo que se pegue después', () => {
+    // Arrange
+    const glsl = 'float a; // y lo que siga'
+
+    // Act
+    const min = minificarGlsl(glsl)
+
+    // Assert
+    expect(min).toBe('float a; // y lo que siga')
+  })
+
+  test('sin espacio en los bordes, no agrega ninguno', () => {
+    expect(minificarGlsl('vec3(1.0)')).toBe('vec3(1.0)')
+  })
 })
 
 describe('minificarGlslDelModulo', () => {
@@ -65,7 +90,7 @@ describe('minificarGlslDelModulo', () => {
     const min = minificarGlslDelModulo(modulo)
 
     // Assert
-    expect(min).toBe(`// un comentario de JS\nconst x = 1 // otro\n${literal('float luz;')}\nconst y = \`  // no es glsl\n\``)
+    expect(min).toBe(`// un comentario de JS\nconst x = 1 // otro\n${literal('\nfloat luz;\n')}\nconst y = \`  // no es glsl\n\``)
   })
 
   test('conserva cada interpolación, en orden, también las que llevan llaves y plantillas adentro', () => {
@@ -76,7 +101,7 @@ describe('minificarGlslDelModulo', () => {
     const min = minificarGlslDelModulo(modulo)
 
     // Assert
-    expect(min).toBe('export const S = /* glsl */ `${A}\nfloat b = ${ {a:1}.a };\n${xs.map((x) => `float ${x};`).join(\'\')}`')
+    expect(min).toBe('export const S = /* glsl */ `\n${A}\nfloat b = ${ {a:1}.a };\n${xs.map((x) => `float ${x};`).join(\'\')}\n`')
   })
 
   test('un comentario que encierra una interpolación queda (su valor podría cerrarlo antes)', () => {
@@ -87,7 +112,7 @@ describe('minificarGlslDelModulo', () => {
     const min = minificarGlslDelModulo(modulo)
 
     // Assert
-    expect(min).toBe('export const S = /* glsl */ `// usa ${N} muestras\n/* a ${M}\nb */ float a;`')
+    expect(min).toBe('export const S = /* glsl */ `\n// usa ${N} muestras\n/* a ${M}\nb */ float a;\n`')
   })
 
   test('respeta los escapes del literal', () => {
@@ -98,7 +123,7 @@ describe('minificarGlslDelModulo', () => {
     const min = minificarGlslDelModulo(modulo)
 
     // Assert
-    expect(valor(min)).toBe('#define X(a) a') // la barra antes del salto de línea es la continuación de JS
+    expect(valor(min)).toBe('\n#define X(a) a\n') // la barra antes del salto de línea es la continuación de JS
   })
 
   test('un módulo sin /* glsl */ vuelve igual', () => {
@@ -164,7 +189,7 @@ describe('glslMinVite', () => {
     const css = plugin.transform(con, '/repo/src/x.css')
 
     // Assert
-    expect(hecho.code).toBe(literal('float a;'))
+    expect(hecho.code).toBe(literal('\nfloat a;\n'))
     expect(otro).toBeNull()
     expect(css).toBeNull()
   })
