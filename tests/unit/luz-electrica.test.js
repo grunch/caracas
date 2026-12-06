@@ -56,6 +56,8 @@ describe('la Oficina de la Luz Eléctrica de Hoyo a Castán (#602)', () => {
     expect(ESQUINAS_49_PX.map((p) => [...p])).toEqual([no, ne, se, so])
     expect(oficinaLuzElectrica.suprime).toEqual([[no, ne, se, so]])
     expect(oficinaLuzElectrica.sinArboles).toEqual([[no, ne, se, so]])
+    // solar completo: se va toda casa genérica que comparta área con el bloque (puerta del #466)
+    expect(oficinaLuzElectrica.solarCompleto).toBe(true)
     expect(CENTRO_49_PX[0]).toBeCloseTo(GEO.bloque49.centroPx[0], 1)
     expect(CENTRO_49_PX[0]).toBeCloseTo((no[0] + ne[0] + se[0] + so[0]) / 4, 1)
     expect(CENTRO_49_PX[1]).toBeCloseTo((no[1] + ne[1] + se[1] + so[1]) / 4, 1)

@@ -39,7 +39,7 @@ const [cx, cy] = CENTRO_49_PX
  */
 export const oficinaLuzElectrica = Object.freeze({
   id: 'oficina-luz-electrica', nombre: 'Oficina de la Luz Eléctrica', x: cx, y: cy, eje: [1, 0], nace: 4, muere: 5,
-  planta: planta(), suprime: planta(), sinArboles: planta(),
+  planta: planta(), suprime: planta(), sinArboles: planta(), solarCompleto: true,
   partes: [{ tipo: 'prismas', poligonos: [ESQUINAS_49_PX.map(([px, py]) => [(px - cx) * METRO, (py - cy) * METRO])], alto: PISOS_49 * ALTO_PISO_PUBLICO_M }],
   fuente: `${P11}; ${P89}; la Compañía del Gas, que hacia 1893 suma la luz eléctrica a su nombre: ${DHV}; ${FIGUERA}; contexto de la red eléctrica de 1903 (no nombra este edificio): ${JIMENEZ}; ${POLAR}; ver docs/luz-electrica-integracion.md`,
   verificar: [
