@@ -114,8 +114,8 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 | Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
 |---|---|---|
 | `triangulosCentro` | 2 852 936 / 5 400 000 / 2 000 000 | 6 341 974 / 6 500 000 / 2 500 000 |
-| `triangulosValle` | 2 012 731 / 2 100 000 / 1 500 000 | 6 761 659 / 6 950 000 / 2 500 000 |
-| `llamadasValle` | 293 / 310 / 200 | 778 / 800 / 300 |
+| `triangulosValle` | 1 384 591 / 1 500 000 / 1 500 000 (era 2 012 731 antes del #614, 1.2: meta cumplida, el tope queda en ella) | 5 757 859 / 5 950 000 / 2 500 000 (era 6 761 659) |
+| `llamadasValle` | 177 / 200 / 200 (era 293: meta cumplida) | 674 / 700 / 300 (era 778) |
 | `vramGeometriaMB` | 365,7 / 375 / 200 | 440,5 / 450 / 250 |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
@@ -282,6 +282,9 @@ casas salen con los mismos índices y no más lentas).
 - Los **árboles** van en grupos por baldosa de 2 km y por vida (`src/arboles.js`), con dos mallas instanciadas
   por grupo: el árbol entero y, a más de 1 200 m, la copa sola en 20 triángulos. No se dibujan los que no viven
   en la época ni, en tinta, el monte.
+- Los árboles a más de 3 000 m de la cámara **no tiran sombra** tampoco en el modo completo (`ALCANCE_SOMBRA_ARBOLES_M`,
+  `src/luz.js`; en liviano, 1 200 m): desde el valle su sombra mide uno o dos texeles del mapa y eran 0,63 M de
+  triángulos en 1772 y 1,0 M en 1946, con más de cien llamadas (#614, fase 1.2).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
