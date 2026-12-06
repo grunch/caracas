@@ -8,6 +8,10 @@ import { METRO } from '../../src/hitos/datos/marco.js'
 import { crearCoords } from '../../src/coords.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
 
+// construir todos los hitos tarda 2–4 s y con el CI o la máquina cargados pasaba los 5 s por omisión: falló
+// sin cambios de por medio en #623, #624 y #629
+const LARGO_MS = 30_000
+
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
 const hito = (id) => HITOS.find((h) => h.id === id)
@@ -137,7 +141,7 @@ describe('los edificios civiles', () => {
     expect(hito('universidad').y).toBeGreaterThan(hito('capitolio').y)
   })
 
-  test('todo junto sigue siendo una malla liviana', () => {
+  test('todo junto sigue siendo una malla liviana', { timeout: LARGO_MS }, () => {
     const d = construirHitos(HITOS, coords)
     // T41c añade cinco etapas de Casa Amarilla (<220 mil, con envolvente compartida); T41d, el Capitolio desde
     // 1772 (~73 mil, con el cuerpo neoclásico compartido de 1889 a 1936); T41g, San Francisco en tres tramos
@@ -195,14 +199,17 @@ describe('los edificios civiles', () => {
     // La estación Santa Rosa (#564, la planta de 1889) suma 656 sobre la de Caño Amarillo (#582): esa mide 729.683 y 1.210.136,
     // esta 730.339 y 1.210.792; el tope de antes de 1936 sube a 733.000 (lo medido más 2.000, redondeado hacia arriba) y el
     // del total queda en 1.214.000, en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(733_000) // los patios y las vías de 1889 y 1911 de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
+    // El estanque del acueducto en El Calvario (#596, cuatro contornos de agua desde 1889) suma 1.302: contra main en
+    // 233198a3, que mide 732.352 y 1.212.805, se miden 733.654 y 1.214.107; los topes suben a 736.000 y 1.217.000 (lo
+    // medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(736_000) // los patios y las vías de 1889 y 1911 de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
     // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
     // 1.207.046, se miden 727.597 y 1.208.050; el tope del total sube a 1.211.000 (lo medido más 2.000, redondeado hacia arriba)
     // y el de antes de 1936 queda en 728.000, en los dos archivos.
     // Al fusionar la estación de Caño Amarillo (#563) con los cementerios (#568) en main: cada uno subió el tope del total en
     // 3.000; juntos miden 729.673 y 1.210.126 (contra 727.597 y 1.208.050 de main en 949c8646). Topes: el total, la suma de los
     // dos aumentos (1.214.000); el de antes de 1936, el de la estación (730.000), en los dos archivos.
-    expect(d.indices.length / 3).toBeLessThan(1_214_000)
+    expect(d.indices.length / 3).toBeLessThan(1_217_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

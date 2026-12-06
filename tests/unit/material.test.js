@@ -54,7 +54,7 @@ describe('material con "lo de hoy"', () => {
     const { fragmentShader } = compilar()
     expect(fragmentShader).toContain('uniform sampler2D tHoyLejos, tHoyCerca;')
     const composicion = fragmentShader.indexOf('diffuseColor.rgb = mix(enTinta, enColor, uColor);')
-    const estampa = fragmentShader.indexOf('diffuseColor.rgb = mix(diffuseColor.rgb, hoyEn(uvPlano, diffuseColor.rgb), esSuelo);')
+    const estampa = fragmentShader.indexOf('if (esSuelo > 0.5) diffuseColor.rgb = hoyEn(uvPlano, diffuseColor.rgb);')
     expect(composicion).toBeGreaterThan(-1)
     expect(estampa).toBeGreaterThan(composicion)
   })
@@ -141,7 +141,7 @@ describe('color sin rótulos', () => {
     const { fragmentShader } = compilar()
     // (la casa es papel con los trazos de su fachada y de su tejado: src/shader/fachada.js y techo.js)
     expect(fragmentShader).toContain('vec3 hojaTinta = papel;')
-    expect(fragmentShader).toContain('vec3 enTinta = mix(mix(diffuseColor.rgb, TINTA, casa.a), hojaTinta, acostada);')
+    expect(fragmentShader).toContain('enTinta = mix(enTinta, hojaTinta, acostada);')
     // antes de 1936 la hoja es la de la época (src/shader/papel.js); en 1936 devuelve el plano tal cual
     expect(fragmentShader).toContain('float talCual = max(smoothstep(4.5, 5.0, epoca), planoViejo);')
     expect(fragmentShader).toContain('if (talCual >= 1.0) return papel;')

@@ -70,7 +70,11 @@ import { gasometro } from './gasometro.js'
 import { plazuelasTemplos } from './plazuelas-templos.js'
 import { cocherasTranvia } from './cocheras-tranvia.js'
 import { oficinaLuzElectrica } from './luz-electrica.js'
+import { elCuno } from './el-cuno.js'
 import { hacienda } from './hacienda.js'
+import { estanques } from './estanque-calvario.js'
+import { escuelaPolitecnica } from './escuela-politecnica.js'
+import { mercadoGanados } from './mercado-ganados.js'
 import { quintaGuzman } from './quinta-guzman.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
@@ -134,6 +138,10 @@ export const HITOS = Object.freeze([
   ...teatros1911, // #571: la huella del Circo Teatro Olimpia del plano de 1911, sin techo, solo en 1911
   ...cocherasTranvia, // #570: Tranvías Bolívar (n.º 40 de 1889) y la cochera de los Tranvías Eléctricos de la avenida Este (1911)
   oficinaLuzElectrica, // #602: la Oficina de la Luz Eléctrica (n.º 49 de Razetti) entre el Hoyo y Castán, solo en 1911
+  ...elCuno, // #604: El Cuño frente a Caja de Agua, la Casa de Moneda (1889) y el Cuartel del Cuño (1911)
+  ...estanques, // #596: el estanque del acueducto de Macarao en El Calvario, como agua a ras, con el contorno de cada plano desde 1889
+  escuelaPolitecnica, // #597: la Escuela Politécnica (n.º 44 de Mestre) en la esquina de El Mamey, solo en 1889
+  mercadoGanados, // #598: el Mercado de Ganados (n.º 33 de Mestre) en San Martín, como suelo, solo en 1889
   quintaGuzman, // #603: la Quinta Guzmán (rótulo de Mestre) junto al Cuartel San Carlos, solo en 1889
 ])
 

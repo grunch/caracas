@@ -58,7 +58,7 @@ export function elSilencio(p,{id}){
  const h=HUELLAS_SILENCIO.find(h=>h.id===id),pts=h.px.map(localSilencio),unicos=pts.slice(0,-1);
  const cx=unicos.reduce((s,v)=>s+v[0],0)/unicos.length,cz=unicos.reduce((s,v)=>s+v[1],0)/unicos.length,q=p.en(-cx,0,-cz);
  if(/^[1-7]$/.test(id)){
-  const planta=PLANTAS_SILENCIO[id],g=crearBloqueSilencio(planta),geos=new Set(),mats=new Set();g.updateMatrixWorld(true);
+  const planta=PLANTAS_SILENCIO[id],g=crearBloqueSilencio(planta,{lejos:p.estado.nivel==='lejos'}),geos=new Set(),mats=new Set();g.updateMatrixWorld(true);
   try{g.traverse(o=>{if(o.isMesh){geos.add(o.geometry);mats.add(o.material);q.geo(o.geometry.clone().applyMatrix4(o.matrixWorld),{color:o.material.color.toArray(),mat:MAT.LISO})}})}finally{geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose())}
   jardines(q,planta);
  }else{

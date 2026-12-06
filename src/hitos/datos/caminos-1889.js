@@ -14,12 +14,14 @@
  * perfiles cada 40 o 50 píxeles; los píxeles y las secciones están en docs/caminos-1889.md. El error es el del calce
  * del plano (p90 13,11 m dejando uno fuera). Ninguna franja entra en una manzana ni en una casa del sitio en 1889: la
  * de La Guaira se corta antes de la manzana heredada de 1843 que el sitio pone en La Pastora (U1843-0011-A0), y la de
- * Petare empieza al este de la última manzana del plano (M1889-0174-A0) y se corta donde cruza el cauce que el sitio
- * dibuja ahí (R10).
+ * Petare empieza al este de la última manzana del plano (M1889-0174-A0) y sigue entera, como el doble trazo: el agua
+ * que el sitio pinta en su cruce es la quebrada Canoa del plano de 1936, que en 1889 es solo referencia y no la corta
+ * (src/hidrografia-epocas.js, #595).
  */
 import { MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
 import { ALTO_SUELO_M, TIERRA } from './trazado-suelo.js'
 import { METRO } from './marco.js'
+import { EPOCA, tramosDeVia } from '../../hidrografia-epocas.js'
 
 const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
 const P11 = 'plano de Razetti de 1911 (https://maps.princeton.edu/catalog/princeton-05741v14j)'
@@ -36,22 +38,19 @@ export const ANCHO_CAMINO_M = 4
 const congelar = (ejes) => Object.freeze(ejes.map((eje) => Object.freeze(eje.map(Object.freeze))))
 
 /**
- * Los ejes de 1889 de cada camino, en píxeles del mosaico de 1936 (docs/caminos-1889.md): uno o más tramos, porque
- * la franja se corta donde cruza un cauce del sitio (R10: el agua sigue continua; el plano no dibuja ahí un puente).
+ * Los ejes de 1889 de cada camino, en píxeles del mosaico de 1936 (docs/caminos-1889.md), como los dibuja el plano.
+ * Lo que se dibuja son sus tramos en 1889 (`TRAMOS_CAMINOS_1889`): solo el agua acreditada en 1889 los cortaría (R10).
  */
 export const EJES_CAMINOS_1889 = Object.freeze({
   // del borde norte de la hoja (y 3105) a 13 m de la manzana U1843-0011-A0 del sitio (y 4126)
   'camino-viejo-la-guaira': congelar([[[7585, 3105], [7650, 3400], [7720, 3700], [7791, 4000], [7817, 4100]]]),
-  // del este de la manzana M1889-0174-A0 (x 14202) a donde el plano deja de dibujar el doble trazo (x 14473), cortado
-  // 2 m antes de cada orilla del cauce que el sitio pone entre x 14314 y x 14345 (public/plano/suelo.webp, canal rojo)
-  'camino-de-petare': congelar([
-    [[14202, 8011.5], [14306, 8027.3]],
-    [[14354, 8034.6], [14410, 8043.3], [14473, 8053]],
-  ]),
+  // del este de la manzana M1889-0174-A0 (x 14202) a donde el plano deja de dibujar el doble trazo (x 14473), entero:
+  // el cauce que el sitio pinta entre x 14314 y x 14345 es la quebrada Canoa de 1936, que el plano de 1889 no dibuja
+  'camino-de-petare': congelar([[[14202, 8011.5], [14306, 8027.3], [14354, 8034.6], [14410, 8043.3], [14473, 8053]]]),
 })
 
-/** Todos los tramos de todos los caminos. */
-export const TRAMOS_CAMINOS_1889 = Object.freeze(Object.values(EJES_CAMINOS_1889).flat())
+/** Todos los tramos de todos los caminos en 1889: los ejes, cortados solo por el agua acreditada en 1889. */
+export const TRAMOS_CAMINOS_1889 = congelar(Object.values(EJES_CAMINOS_1889).flat().flatMap((eje) => tramosDeVia(eje, EPOCA[1889])))
 
 /** Hasta dónde (m) a cada lado de la orilla no queda ningún árbol: el tronco de un árbol no cae sobre el camino. */
 export const SIN_ARBOLES_M = 2
@@ -93,7 +92,8 @@ export const caminos1889 = Object.freeze({
     'El ancho (4 m) no es una medida: el plano dibuja las dos líneas a unos 8 m, que es su signo, y ninguna fuente da el ancho del camino. Es el mismo núcleo con que el sitio dibuja las calles de 1772.',
     'La franja de La Guaira se corta 13 m antes de la manzana U1843-0011-A0, que el sitio hereda del plano de 1843 y que el plano de 1889 no dibuja: ahí el plano de 1889 solo tiene el camino. El sitio no se corrige en este cambio.',
     `El ${P11} pone la calle edificada que sube a la «Puerta de Caracas» unos 25 a 50 m al oeste de este eje entre Medina y San Rafael (lectura a ojo, docs/caminos-1889.md), y el plano de 1772 dibuja su camino de La Guaira (L1772-0077) unos 125 m al este: contradicciones sin resolver (docs/caminos-avenidas-evidencia.md). En 1911 el camino ya es una calle edificada y no se dibuja como camino.`,
-    'El camino de Petare se dibuja solo donde el plano lo trae: unos 140 m entre la última manzana y el rótulo, cortados donde cruza el cauce que el sitio toma del plano de 1936 (el de 1889 no dibuja ahí agua ni puente). Más allá del rótulo, hasta el borde de la hoja, el plano solo pone el nombre.',
+    'El camino de Petare se dibuja solo donde el plano lo trae: unos 140 m entre la última manzana y el rótulo, entero, como el doble trazo. Más allá del rótulo, hasta el borde de la hoja, el plano solo pone el nombre.',
+    `El agua que el sitio pinta donde el camino de Petare la cruza (x 14314 a 14345) es la quebrada Canoa del ${P36}, que en 1889 es solo referencia: el ${P89} no dibuja ahí ni agua ni puente, y el ${P11} dibuja una quebrada unos 50 m al oeste, sin el camino. El cruce queda sin documentar: no se sabe si había puente, vado o alcantarilla, ni dónde corría el cauce en 1889 (docs/hidrografia-epocas.md).`,
   ],
 })
 
