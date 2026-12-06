@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MEDIO_NUCLEO_PX, ROCE, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
+import { HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -419,5 +419,71 @@ describe('muertes que la R13 no explica, con campos de cajas distintas', () => {
     // en el campo nuevo, corrido, bajo la casa de A hay manzana: el texel se busca con la caja de cada campo
     expect(muertesSinR13({ muertas: [enA], antes: viejo, ahora: nuevo, recintos: [HITO_EN_A] }))
       .toEqual([{ casa: 7, motivo: 'su manzana sigue en pie' }])
+  })
+})
+
+// La fila vieja detrás de un frente de 1936 (#574, decisión del dueño): la heredada cuya fachada mira a la franja cede
+// ante la casa nueva del frente; se recorta hasta la franja o, si no le queda fondo, se retira. En el pak las dos cosas
+// son una muerte (la recortada renace con la huella nueva), y la guardia las ve con la misma condición con que el
+// generador decide que cede (tools/manzanas-1843-lib.mjs, filaQueCede): su huella, o la misma corrida la holgura del
+// alero hacia la calle, comparte área con una casa que nace en la época.
+describe('la fila vieja que cede ante una casa nueva del frente de 1936', () => {
+  // enB va de 80 a 90 × 20 a 30 px; su fachada mira hacia y = 20 (la calle, arriba): eu = [1, 0], ev = [0, 1]
+  const FACHADA_ARRIBA = [1, 0]
+
+  it('la holgura es la del generador: 0,8 m del alero más largo, en px de 0,5 m', () => {
+    expect(HOLGURA_PX).toBeCloseTo(1.6)
+  })
+
+  it('corre la huella la holgura desde su fachada hacia la calle, sin tocar la original', () => {
+    const huella = cuadro(80, 20)
+    expect(corridaHaciaLaCalle(huella, FACHADA_ARRIBA).map(([x, y]) => [x, +y.toFixed(6)]))
+      .toEqual([[80, 18.4], [90, 18.4], [90, 28.4], [80, 28.4]])
+    expect(huella).toEqual(cuadro(80, 20))
+    // con eu = [0, −1] es ev = [1, 0]: la calle queda hacia −ev, a la izquierda
+    expect(corridaHaciaLaCalle(huella, [0, -1])[0].map((v) => +v.toFixed(6))).toEqual([78.4, 20])
+  })
+
+  it('cede si su huella comparte área con una casa que nace en la época', () => {
+    const frente = cuadro(78, 14, 8) // pisa la esquina de arriba a la izquierda de enB
+    expect(cedeAnteUnaNueva({ huella: enB.huella }, [frente])).toBe(true)
+  })
+
+  it('cede si la toca su huella corrida la holgura hacia la calle, aunque la original no la pise', () => {
+    const frente = [[80, 10], [90, 10], [90, 19], [80, 19]] // a 1 px de la fachada: dentro de la holgura
+    expect(cedeAnteUnaNueva({ huella: enB.huella }, [frente])).toBe(false)
+    expect(cedeAnteUnaNueva({ huella: enB.huella, corrida: corridaHaciaLaCalle(enB.huella, FACHADA_ARRIBA) }, [frente])).toBe(true)
+  })
+
+  it('no cede ante la casa nueva que solo la toca por un borde, ni ante la que está más lejos que la holgura', () => {
+    const corrida = corridaHaciaLaCalle(enB.huella, FACHADA_ARRIBA)
+    expect(cedeAnteUnaNueva({ huella: enB.huella, corrida }, [[[90, 20], [100, 20], [100, 30], [90, 30]]])).toBe(false)
+    expect(cedeAnteUnaNueva({ huella: enB.huella, corrida }, [[[80, 10], [90, 10], [90, 18], [80, 18]]])).toBe(false)
+  })
+
+  it('explica la muerte de la casa que cede, con su manzana en pie', () => {
+    const frente = cuadro(78, 14, 8)
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], nuevas: [frente] })).toEqual([])
+    // también la recortada: renace dentro de su huella vieja, con la fachada mirando a la franja
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], nuevas: [cuadro(80, 22, 8)] })).toEqual([])
+  })
+
+  it('la explica aunque el release no traiga la calzada de 1936: no depende de ella', () => {
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], calzada: null, nuevas: [cuadro(78, 14, 8)] })).toEqual([])
+  })
+
+  it('sin una casa nueva encima ni a la holgura sigue siendo un hueco', () => {
+    const lejos = cuadro(40, 40, 5)
+    const enBCorrida = { ...enB, corrida: corridaHaciaLaCalle(enB.huella, FACHADA_ARRIBA) }
+    expect(muertesSinR13({ muertas: [enBCorrida], antes, ahora, recintos: [], nuevas: [lejos] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+    // y sin casas nuevas (antes de 1936 no hay frentes: no se pasan) nada se excusa
+    expect(muertesSinR13({ muertas: [enBCorrida], antes, ahora, recintos: [] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
+  it('no excusa la muerte de una casa cuya manzana desapareció sin hito: eso es otra falta', () => {
+    expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [], nuevas: [cuadro(18, 18, 8)] }))
+      .toEqual([{ casa: 7, motivo: 'ningún hito pisa su manzana' }])
   })
 })
