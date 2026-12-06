@@ -35,7 +35,8 @@ export function epocasDeBaldosa({ de, a, ola, ancho }, distMin, distMax) {
 function atributosHitos({ posiciones, normales, colores, hitos, vidas, anclas, uvs }) {
   return {
     position: new BufferAttribute(posiciones, 3),
-    normal: new BufferAttribute(normales, 3),
+    // (compactos, src/hitos/compactar.js: la normal en bytes va normalizada; vida y aHito, enteros tal cual)
+    normal: new BufferAttribute(normales, 3, normales instanceof Int8Array),
     aColor: new BufferAttribute(colores, 3),
     aHito: new BufferAttribute(hitos, 4),
     aVida: new BufferAttribute(vidas, 2),

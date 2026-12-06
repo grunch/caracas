@@ -8,13 +8,15 @@ import { construirHitos } from './hitos/construir.js'
 import { repartirHitosEnBaldosas } from './hitos/baldosas-hitos.js'
 import { HITOS_GEOMETRIA } from './hitos/datos/index.js'
 import { crearCoords } from './coords.js'
+import { compactarHitos } from './hitos/compactar.js'
 
 /**
  * Los arrays de los hitos, en este hilo, con sus baldosas (src/hitos/baldosas-hitos.js): `indicesPorBaldosa`,
  * los índices de nuevo, baldosa tras baldosa, y `baldosas`, lo que cada una dibuja.
  */
 export function datosDeHitos(plano, soloSilencio = false, nivel = null) {
-  const datos = construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano), { nivel })
+  // (compactos antes de repartirlos: las baldosas miden sus distancias con los mismos valores que verá el shader)
+  const datos = compactarHitos(construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano), { nivel }))
   const { indices: indicesPorBaldosa, baldosas } = repartirHitosEnBaldosas(datos)
   return { ...datos, indicesPorBaldosa, baldosas }
 }
