@@ -3,12 +3,17 @@
 import sharp from 'sharp'
 import { AÑOS_DE_EPOCA } from '../../src/fichas.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
-import { calzadaServida, muertesSinR13, recintosDe } from './continuidad-r13.js'
+import { CAMPOS_MARCO } from '../../src/alas.js'
+import { calzadaServida, corridaHaciaLaCalle, muertesSinR13, recintosDe } from './continuidad-r13.js'
 
 const INDICES = ['suelo-manzanas-modernas', 'suelo-manzanas']
 // Desde 1936 las calles de ese plano parten las manzanas heredadas y se llevan las casas que quedan sobre la franja
 // (#423). La calzada se le da a la guardia solo desde esa época: antes no, para que ese mecanismo no excuse nada.
 const DESDE_LAS_CALLES_DE_1936 = 1936
+// Y en 1936 la fila vieja de una heredada cede ante la casa nueva de un frente del plano (#574): se recorta o se
+// retira. Los frentes solo existen en esa época (tools/geo/manzanas_modernas.py::agregar_frentes), así que en las
+// demás las casas que nacen no se le dan a la guardia: no excusan nada.
+const LA_DE_LOS_FRENTES = 1936
 
 /**
  * El núcleo de calzada de 1936 que sirve el sitio: `[]` antes de esa época, `null` si este release no lo trae.
@@ -41,15 +46,20 @@ async function campoDe(page, año) {
 const vivaEn = (v, e) => v % 8 <= e && (!(v >> 3) || e < v >> 3)
 
 /**
- * Las casas del pak ({ vertices, techos, vida }) en pie en la época e − 1 que faltan en la e sin que la R13 lo
+ * Las casas del pak ({ vertices, techos, vida, marcos }) en pie en la época e − 1 que faltan en la e sin que la R13 lo
  * explique: [{ casa, motivo }]. Los campos solo se bajan si alguna casa murió.
  */
-export async function muertesSinR13En(page, { vertices, techos, vida }, e) {
+export async function muertesSinR13En(page, { vertices, techos, vida, marcos }, e) {
   const huella = (i) => Array.from({ length: techos[i * 4 + 1] }, (_, k) => [0, 1].map((c) => vertices[2 * (techos[i * 4] + k) + c]))
   const muertas = Array.from(vida).flatMap((v, i) => (vivaEn(v, e - 1) && !vivaEn(v, e) ? [{ casa: i, huella: huella(i) }] : []))
   if (!muertas.length) return []
+  const conFrentes = AÑOS_DE_EPOCA[e] === LA_DE_LOS_FRENTES
+  // la dirección de la fachada de cada casa con marco (campos 3 y 4 de su fila), para correrla hacia la calle
+  const fachadas = new Map()
+  for (let k = 0; conFrentes && marcos && k < marcos.length; k += CAMPOS_MARCO) fachadas.set(marcos[k], [marcos[k + 3], marcos[k + 4]])
   return muertesSinR13({
-    muertas,
+    muertas: muertas.map((m) => (fachadas.has(m.casa) ? { ...m, corrida: corridaHaciaLaCalle(m.huella, fachadas.get(m.casa)) } : m)),
+    nuevas: conFrentes ? Array.from(vida).flatMap((v, i) => (v % 8 === e ? [huella(i)] : [])) : [],
     antes: await campoDe(page, AÑOS_DE_EPOCA[e - 1]),
     ahora: await campoDe(page, AÑOS_DE_EPOCA[e]),
     recintos: recintosDe(hitosConPlanta(), e),
