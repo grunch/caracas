@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {taller} from './nuevo-circo-geometria.js';
-import {CATALOGO_PUENTES,ANIOS_PUENTES,estadoPuente} from './puentes-guaire-datos.js';
+import {CATALOGO_PUENTES,ANIOS_PUENTES,estadoPuente,medidasDeModelo} from './puentes-guaire-datos.js';
 export {CATALOGO_PUENTES,ANIOS_PUENTES,estadoPuente};
 /**
  * Puentes del Guaire: port del estudio de Miraflores (grunch/miraflores, src/puentes-guaire.js, 046338d),
@@ -16,12 +16,7 @@ export function crearPuente({id='sucre',anio=1911,nivelDetalle='estudio',largo=n
  const ficha=CATALOGO_PUENTES[id],metadatos={id,modelo:etapa.modelo,cotaTablero:0,apoyosIntermedios:0,dimensionesInterpretativas:true,orientacion:'+X longitudinal',instalado:false};
  if(!etapa.modelo)return {edificio,tablero,apoyos,cubiertas:tablero,etapa,ficha,metadatos};
  const t=taller(edificio,tablero,nivelDetalle),{caja,cilindro,pieza}=t;
- const tipo=etapa.modelo;let L=60,W=8,Y=5,N=0;
- if(tipo==='constitucion'){L=59.56;W=6.76;N=2;}
- if(tipo==='hierro'){L=90;W=7;N=9;}
- if(tipo==='restaurador'){L=100.5;N=8;}
- if(tipo==='diciembre'){L=60;N=2;}
- if(tipo==='ayacucho'){L=64;W=10;Y=7;N=1;}
+ const tipo=etapa.modelo;let {largo:L,ancho:W,cotaTablero:Y,apoyos:N}=medidasDeModelo(tipo);
  if(largo!==null){if(!(Number.isFinite(largo)&&largo>0))throw new RangeError('Largo no admitido');L=largo;}
  Object.assign(metadatos,{largo:L,ancho:W,cotaTablero:Y,apoyosIntermedios:N,largoMedido:largo!==null});
  // Un grupo por apoyo, con su eje en userData: estribos (de la rasante al terreno) y pilas (hasta el lecho).

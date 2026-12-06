@@ -20,3 +20,16 @@ export function estadoPuente(id,anio){
  if(id==='ayacucho'&&anio>=1936){presente=true;modelo='ayacucho';fase='Puente Ayacucho · posterior a 1924';}
  return {id,anio,presente,modelo,fase};
 }
+/**
+ * Las medidas de cada modelo del estudio (metros): largo nominal, ancho y cota del tablero sobre el lecho, y cuántos
+ * apoyos intermedios lleva. Las usa el modelo (puentes-guaire-modelo.js) y, para andar sobre el tablero, src/puentes-andar.js.
+ */
+const MEDIDAS_BASE={largo:60,ancho:8,cotaTablero:5,apoyos:0};
+const MEDIDAS_MODELO={
+ constitucion:{largo:59.56,ancho:6.76,apoyos:2},
+ hierro:{largo:90,ancho:7,apoyos:9},
+ restaurador:{largo:100.5,apoyos:8},
+ diciembre:{largo:60,apoyos:2},
+ ayacucho:{largo:64,ancho:10,cotaTablero:7,apoyos:1},
+};
+export function medidasDeModelo(modelo){return Object.freeze({...MEDIDAS_BASE,...MEDIDAS_MODELO[modelo]});}

@@ -250,8 +250,10 @@ describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
     // Act
     const muestras = caminar(900)
 
-    // Assert: se queda en la orilla norte, lejos del medio del río
-    expect(Math.max(...muestras.map(avance))).toBeLessThan(-LARGO / 4)
+    // Assert: no llega al agua, que cruza el lecho de 2,6 a 8,1 m al sur del centro (AGUA de puentes-guaire.js): por
+    // el lado hondo lo frena el talud; por la orilla baja, la franja del río
+    expect(Math.max(...muestras.map(avance))).toBeLessThan(2.7)
+    expect(muestras.every((s) => avance(s) < 0 || Math.abs(lado(s)) > 13)).toBe(true)
   })
 
   test('en 1946 no hay tablero invisible: el Puente de Hierro de 1875 ya no está y se anda sobre el terreno', () => {
