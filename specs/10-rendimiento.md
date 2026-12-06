@@ -245,8 +245,13 @@ ningún import estático desde `src/main.js` llega a `src/marcas-datos.js` ni a 
   `window.lab.hitos.geometry` sigue siendo la malla entera, en el orden de `userData.rangos`, sin dibujarse
   (con `?capture` o `?arreglos`, con sus índices).
 - Los **árboles** van en grupos por baldosa de 2 km y por vida (`src/arboles.js`), con dos mallas instanciadas
-  por grupo: el árbol entero y, a más de 1 200 m, la copa sola en 20 triángulos. No se dibujan los que no viven
-  en la época ni, en tinta, el monte.
+  por grupo: el árbol entero y la copa sola en 20 triángulos. El entero se dibuja mientras un árbol de 10 m mida
+  al menos 24 px en la vista (`distanciaDeDetalle`: unos 530 m en una ventana de 800 px de alto, y nunca más de
+  1 200 m), con la distancia tomada a la caja de la baldosa. Antes el corte era fijo a 1 200 m de su esfera, y
+  los árboles eran el 61–77 % de los triángulos del cuadro: con esto el centro baja de 2,85 M a 1,67 M en 1772
+  y de 6,34 M a 4,56 M en 1946 (#614, fase 1.1). Baldosas de 1 km bajarían otros 0,3–0,4 M, pero duplican las
+  llamadas del valle (293 → 644 en 1772, 778 → 1 111 en 1946): quedan para cuando se junten llamadas. No se
+  dibujan los que no viven en la época ni, en tinta, el monte.
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
