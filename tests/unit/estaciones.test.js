@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import {
-  estaciones, estacionLaGuaira, MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA, ALTOS_LA_GUAIRA, GALERIA_M,
+  estaciones, estacionLaGuaira, MARCO_LA_GUAIRA, PLANTA_LA_GUAIRA, ALTOS_LA_GUAIRA, GALERIA_M, RECORTE_OESTE_M,
   estacionCentral, estacionCentral1889, MARCO_CENTRAL, PLANTA_CENTRAL, PLANTA_CENTRAL_1889,
   ALTOS_CENTRAL, COLUMNAS_CENTRAL,
 } from '../../src/hitos/datos/estaciones.js'
@@ -26,6 +26,8 @@ const LECTURAS = {
     mestre1889: [6899, 6505], // el centro del cuerpo de cabecera de Mestre, calzado
     plaza: [7000, 6600], // la «Plaza Sta. Inez», al sur
     galponEste: [7040, 6420], // el galpón largo del este, donde estaba la marca: sigue siendo casa genérica
+    razettiOeste: [6925, 6539], // la punta oeste del borde norte de la barra roja de 1911
+    viaGranFerrocarril1911: [[6928, 6500], [6905, 6650]], // el tramo de la vía de 1911 que pasa al oeste de la barra
   },
   central: {
     esquinas1936: [[13291, 7666], [13387, 7690], [13385, 7712], [13286, 7690]], // noroeste, noreste, sureste, suroeste
@@ -90,7 +92,7 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
     const [so, se, ne] = L.esquinas1936
     expect(PLANTA_LA_GUAIRA.largo).toBeCloseTo(metros(so, se), 0)
     expect(PLANTA_LA_GUAIRA.ancho).toBeCloseTo(metros(se, ne), 0)
-    const [planta] = plantaEn('estacion-la-guaira', 5)
+    const planta = plantaEn('estacion-la-guaira', 5).at(-1)
     for (const esquina of L.esquinas1936) expect(Math.min(...planta.map((v) => metros(v, esquina)))).toBeLessThan(1.5)
   })
 
@@ -99,6 +101,29 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
     for (const e of [3, 4, 5, 6]) expect(dentro('estacion-la-guaira', [MARCO_LA_GUAIRA.x, MARCO_LA_GUAIRA.y], e), `época ${e}`).toBe(true)
     expect(verticesEn('estacion-la-guaira', 2)).toEqual([])
     expect(verticesEn('estacion-la-guaira', 3).length).toBeGreaterThan(0)
+  })
+
+  test('antes de 1936, el largo de Razetti: la vía del Gran Ferrocarril de 1911 pasa al oeste, fuera del edificio', () => {
+    const [corta] = plantaEn('estacion-la-guaira', 4)
+    const larga = plantaEn('estacion-la-guaira', 5).at(-1)
+    expect(plantaEn('estacion-la-guaira', 3)).toEqual([corta])
+    expect(plantaEn('estacion-la-guaira', 6)).toEqual([corta, larga]) // la corta cabe en la entera
+    // el borde oeste corrido lo que se recorta, y el este en el mismo sitio
+    const oesteDe = (p) => Math.min(...p.map(([x]) => x))
+    const esteDe = (p) => Math.max(...p.map(([x]) => x))
+    expect((oesteDe(corta) - oesteDe(larga)) * PLANO.metro).toBeCloseTo(RECORTE_OESTE_M * MARCO_LA_GUAIRA.eje[0], 1)
+    expect(esteDe(corta)).toBeCloseTo(esteDe(larga), 6)
+    // la punta oeste de la barra de Razetti, a menos de 2 m del borde oeste
+    const [x, y] = L.razettiOeste
+    const [no, so] = [...corta].sort((p, q) => p[0] - q[0]).slice(0, 2).sort((p, q) => p[1] - q[1])
+    const xBorde = no[0] + ((y - no[1]) * (so[0] - no[0])) / (so[1] - no[1])
+    expect(Math.abs(xBorde - x) * PLANO.metro).toBeLessThan(2)
+    const [a, b] = L.viaGranFerrocarril1911
+    for (let t = 0; t <= 1; t += 0.01) {
+      const punto = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
+      expect(puntoEnPoligono(punto, corta), `${punto}`).toBe(false)
+    }
+    expect(verticesEn('estacion-la-guaira', 4).length).toBe(verticesEn('estacion-la-guaira', 5).length)
   })
 
   test('la barra roja de Razetti cae dentro; el cuerpo de Mestre, a unos 40 m (el calce de 1889)', () => {
@@ -129,7 +154,7 @@ describe('la estación del ferrocarril de La Guaira en Caño Amarillo (#563)', (
   })
 
   test('cuerpo y galerías caben en la planta y los techos son de chapa', () => {
-    const [cuerpo, frente, lado] = estacionLaGuaira.partes
+    const [cuerpo, frente, lado] = estacionLaGuaira.partes.filter((p) => p.nace === 5)
     expect(cuerpo).toMatchObject({ tipo: 'cuerpo', techo: 'cuatro', teja: TONO.ZINC })
     expect(cuerpo.largo + GALERIA_M).toBeCloseTo(PLANTA_LA_GUAIRA.largo, 9)
     expect(cuerpo.ancho + GALERIA_M).toBeCloseTo(PLANTA_LA_GUAIRA.ancho, 9)
