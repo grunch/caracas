@@ -207,7 +207,7 @@
       "motivo": "El teatro estaba en pie en 1911 (Sueiro, 2014: «local pequeño, de funcionamiento esporádico y ambiente modesto») y dejarlo sin nombre sería peor que nombrarlo: el rótulo cae sobre la casa genérica del frente. No se levanta volumen porque ninguna fuente da su altura ni describe su exterior, y el plano no deja leer el largo de la franja.",
       "cierre": "Una descripción o una vista fechada del teatro (altura, fachada) y su fondo: con eso se levanta el hito sobre la franja del plano de 1911 y el límite se retira.",
       "fecha": "2026-12-05",
-      "pr": "https://github.com/grunch/caracas/pull/PRNUM",
+      "pr": "https://github.com/grunch/caracas/pull/589",
       "issue": "https://github.com/grunch/caracas/issues/571"
     },
     {
@@ -218,7 +218,7 @@
       "motivo": "El salón abrió el 20-4-1910 (Tacconi, 2014) y el plano de 1911 lo nombra; dejarlo sin nombre sería peor que nombrarlo. No se levanta volumen porque ninguna fuente da su altura ni su exterior, y que la franja roja sea el salón es inferencia (lo único rojo y sin número en ese tramo).",
       "cierre": "Una descripción, una planta o una vista fechada del Salón Apolo que confirme que la franja es el salón y dé su altura: con eso se levanta el hito y el límite se retira.",
       "fecha": "2026-12-05",
-      "pr": "https://github.com/grunch/caracas/pull/PRNUM",
+      "pr": "https://github.com/grunch/caracas/pull/589",
       "issue": "https://github.com/grunch/caracas/issues/571"
     }
   ]
