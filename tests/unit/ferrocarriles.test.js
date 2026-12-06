@@ -91,8 +91,8 @@ describe('las lecturas de las vías, por plano (#273)', () => {
 describe('los patios ferroviarios como hitos de suelo (#273)', () => {
   test('están en HITOS una vez cada uno, al final, y pasan la validación', () => {
     expect(ferrocarriles).toEqual([patioLaGuaira, patioCentral, patioPaloGrande])
-    const fin = HITOS.findIndex((h) => h.id === 'tranvia-la-pastora') + 1 // hasta el tranvía de La Pastora (#274): detrás van los que entraron después (#270)
-    expect(HITOS.slice(fin - 6, fin - 3)).toEqual(ferrocarriles) // detrás, los tranvías de 1911, de 1889 y de La Pastora (#274)
+    const fin = HITOS.findIndex((h) => h.id === 'tranvias-1889') + 1 // hasta los tranvías de 1889 (#274): detrás van los que entraron después (#567)
+    expect(HITOS.slice(fin - 5, fin - 2)).toEqual(ferrocarriles) // detrás, los tranvías de 1911 y de 1889 (#274)
     expect(validarHitos(ferrocarriles, { ancho: 18600, alto: 14800 })).toEqual([])
   })
 
