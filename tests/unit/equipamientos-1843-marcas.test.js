@@ -79,7 +79,10 @@ describe('marcas de 1843 de las letras que el atlas de #267 ubicó en el dibujo'
     expect(matanza.fuente).toMatch(/125 × 125 m/)
     expect(matanza.fuente).toMatch(/34 «Matadero»/)
     expect(matanza.hito).toBeUndefined()
-    expect(MARCAS.find((m) => m.id === 'matadero-san-martin')?.nace ?? 3).toBe(3)
+    const matadero = MARCAS.find((m) => m.id === 'matadero-san-martin')
+    expect(matadero, 'la marca del matadero existe').toBeDefined()
+    expect(matadero.hito).toBe('matadero-san-martin')
+    expect(matadero.nace).toBe(3) // el hito del matadero sigue naciendo en 1889
   })
 
   it('el Campo Santo dice que la o se asigna por eliminación', () => {
