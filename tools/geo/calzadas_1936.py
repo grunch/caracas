@@ -494,7 +494,8 @@ def _cuadras_intactas(red, nueva, cambiados, metro):
 
 
 def _probar(red, componente, emparejadas, clases, metro, lado=None):
-    """La red con el componente vuelto un eje, o None si deja un cruce sin nudo nuevo. Primero con el eje al medio de
+    """La red con el componente vuelto un eje, o None si deja un cruce sin nudo nuevo, cambia un trazado verificado o
+    pierde o funde una cuadra. Primero con el eje al medio de
     las dos calzadas; si no, con el eje sobre la calzada que queda (ejes_de_1936 lo centra después en el plano)."""
     for al_medio in (True, False):
         nueva = _aplicar(red, componente, emparejadas, clases, metro, al_medio, lado)
@@ -502,6 +503,8 @@ def _probar(red, componente, emparejadas, clases, metro, lado=None):
             return None
         nueva = _limpiar(nueva, red)
         cambiados = [k for k, t in enumerate(nueva) if k >= len(red) or t != red[k]]
+        if any(red[k].get('verificada') for k in cambiados if k < len(red)):
+            continue    # un trazado verificado (calles_historicas.completar) no se toca, tampoco su punta
         if (not _cruces_cerca(nueva, cambiados) - _cruces_cerca(red, [k for k in cambiados if k < len(red)])
                 and _cuadras_intactas(red, nueva, cambiados, metro)):
             return nueva
