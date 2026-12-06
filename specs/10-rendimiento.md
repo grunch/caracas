@@ -92,7 +92,7 @@ que es la única corroboración independiente que hay:
 | Tarea más larga del hilo principal | `tareaMasLargaMs` | 200 ms | 500 | 346 / 404 / 369 |
 | Bytes pedidos al abrir | `bytesAlAbrir` | 8 MB | 12,2 MB | 11 967 850, las tres iguales |
 | Heap de JS con la ciudad en pie | `heapMB` | 250 MB | 270 | 257 / 257 / 228 |
-| Triángulos por cuadro, vista del centro | `triangulosCentro` | 2 millones | 5,4 millones | 5 241 486, las tres iguales |
+| Triángulos por cuadro, vista del centro | `triangulosCentro` | 2 millones | 1,75 millones (5,4 hasta el #614, 1.1) | 5 241 486, las tres iguales |
 | Tiempo por cuadro, vista del centro | `msPorCuadroCentro` | 16,6 ms | 16,6 | 8,2 las tres |
 
 El **tiempo por cuadro** es el único que cumple su meta, y con el doble de margen: su tope no se mueve. Los
@@ -111,7 +111,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 
 | Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
 |---|---|---|
-| `triangulosCentro` | 2 852 936 / 5 400 000 / 2 000 000 | 6 341 974 / 6 500 000 / 2 500 000 |
+| `triangulosCentro` | 1 672 386 / 1 750 000 / 2 000 000 (era 2 852 936 antes del #614, 1.1: meta cumplida) | 4 559 004 / 4 700 000 / 2 500 000 (era 6 341 974) |
 | `triangulosValle` | 2 012 731 / 2 100 000 / 1 500 000 | 6 761 659 / 6 950 000 / 2 500 000 |
 | `llamadasValle` | 293 / 310 / 200 | 778 / 800 / 300 |
 | `vramGeometriaMB` | 365,7 / 375 / 200 | 440,5 / 450 / 250 |
