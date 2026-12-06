@@ -26,6 +26,7 @@ import { GLSL_RELIEVE, UNIFORMS_RELIEVE } from './relieve.js'
 import { GLSL_EPOCAS } from './shader/epocas.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from './shader/sombra.js'
 import { SIN_ALCANCE_M } from './luz.js'
+import { DETALLE } from './calidad.js'
 
 // (2 km. Con 1 km el detalle se elige más fino y el centro de 1946 baja otros 0,4 M de triángulos, pero las
 // llamadas del valle pasan de 778 a 1.111: medido en #614, 1.1; queda para cuando se junten llamadas, 1.5)
@@ -37,17 +38,17 @@ const MARGEN_RELIEVE_M = 15
 // de este alto, a esta altura en pantalla. Antes el corte era fijo (DIST_DETALLE_M), y a 1.200 m un árbol de
 // 10 m mide 10 px en una ventana de 800: los árboles eran el 61–77 % de los triángulos del cuadro (#614, 1.1)
 const ALTO_DE_REFERENCIA_M = 10
-const PIXELES_DE_DETALLE = 24
+// (cuántos píxeles: por nivel de calidad, `pixelesDeArbol` en la tabla DETALLE de src/calidad.js)
 
 /**
  * Hasta qué distancia (m) un árbol se dibuja entero: mientras uno de ALTO_DE_REFERENCIA_M mida al menos
- * PIXELES_DE_DETALLE en una vista de `altoPx` píxeles de alto y `fov` grados, y nunca más allá de
+ * `pixeles` (los del nivel de calidad; sin decirlo, los del completo) en una vista de `altoPx` píxeles de alto y `fov` grados, y nunca más allá de
  * DIST_DETALLE_M. Sin el tamaño de la vista, DIST_DETALLE_M.
  */
-export function distanciaDeDetalle({ fov, altoPx } = {}) {
+export function distanciaDeDetalle({ fov, altoPx, pixeles = DETALLE.completo.pixelesDeArbol } = {}) {
   if (!(altoPx > 0) || !(fov > 0)) return DIST_DETALLE_M
   const pixelesPorMetroAUnMetro = altoPx / (2 * Math.tan((fov * Math.PI) / 360))
-  return Math.min(DIST_DETALLE_M, (ALTO_DE_REFERENCIA_M * pixelesPorMetroAUnMetro) / PIXELES_DE_DETALLE)
+  return Math.min(DIST_DETALLE_M, (ALTO_DE_REFERENCIA_M * pixelesPorMetroAUnMetro) / pixeles)
 }
 
 /** La distancia de un punto `[x, y, z]` a una caja `{ x0, x1, y0, y1, z0, z1 }`: 0 si está adentro. */
@@ -312,10 +313,10 @@ export function crearArboles({ datos, coords, U }) {
    * hoja lisa); `altoPx`: el alto de la vista en píxeles, con el que el detalle se elige por lo que mide un árbol
    * en pantalla (distanciaDeDetalle; sin él, el corte fijo). Devuelve cuántos árboles quedan de cerca y de lejos.
    */
-  grupo.actualizar = ({ camara, epocas = [SIN_LINEA_DE_TIEMPO, SIN_LINEA_DE_TIEMPO], color = 0, alturaEn = null, altoPx = null }) => {
+  grupo.actualizar = ({ camara, epocas = [SIN_LINEA_DE_TIEMPO, SIN_LINEA_DE_TIEMPO], color = 0, alturaEn = null, altoPx = null, pixeles = undefined }) => {
     ojo.setFromMatrixPosition(camara.matrixWorld)
     const punto = [ojo.x, ojo.y, ojo.z]
-    const distDetalle = distanciaDeDetalle({ fov: camara.fov, altoPx })
+    const distDetalle = distanciaDeDetalle({ fov: camara.fov, altoPx, pixeles })
     const cuenta = { cerca: 0, lejos: 0 }
     for (const g of grupos) {
       if (!g.apoyada || alturaEn !== relieveVisto) {

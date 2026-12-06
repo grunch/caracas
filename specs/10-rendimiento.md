@@ -303,6 +303,8 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
+  los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
 - **Los hitos van en baldosas de 1 024 m** (`LADO_BALDOSA_HITOS_M`, `src/hitos/baldosas-hitos.js`), no en las de 512 m de
   las casas: cada baldosa es una llamada de dibujo y otra en el pase de sombras, y eran 124 en el valle de 1946;
   ahora 44, con menos de 1 % más de triángulos. El juego de 1946 sigue en 512 m: su detalle va por baldosa (#614, 1.5).
