@@ -115,7 +115,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 |---|---|---|
 | `triangulosCentro` | 1 672 386 / 2 000 000 / 2 000 000 (era 2 852 936 antes del #614, 1.1: meta cumplida) | 4 559 004 / 4 700 000 / 2 500 000 (era 6 341 974) |
 | `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 4 527 856 / 4 700 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
-| `llamadasValle` | 153 / 200 / 200 (era 293) | 484 / 500 / 300 (era 778) |
+| `llamadasValle` | 143 / 200 / 200 (era 293) | 404 / 420 / 300 (era 778) |
 | `vramGeometriaMB` | 365,7 / 375 / 200 | 453,9 / 458 / 250 (era 440,5: el juego reducido de El Silencio suma 13,4 MB, #614, 1.3) |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
@@ -298,6 +298,9 @@ casas salen con los mismos índices y no más lentas).
   según lo lejos que quede de la cámara (entero hasta 900 m, reducido desde 1 000 m; 350 y 420 m en liviano). En
   1946 son 818 mil triángulos menos por cuadro en las vistas del centro y del valle, a cambio de 13,4 MB más de
   geometría, que la fase 2 del #614 recupera al compactar los atributos (#614, fase 1.3).
+- **Los hitos van en baldosas de 1 024 m** (`LADO_BALDOSA_HITOS_M`, `src/hitos/baldosas-hitos.js`), no en las de 512 m de
+  las casas: cada baldosa es una llamada de dibujo y otra en el pase de sombras, y eran 124 en el valle de 1946;
+  ahora 44, con menos de 1 % más de triángulos. El juego de 1946 sigue en 512 m: su detalle va por baldosa (#614, 1.5).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
