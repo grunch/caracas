@@ -193,6 +193,9 @@ describe('los edificios civiles', () => {
     // contra main en b59ba595, que mide 712.986 y 1.193.439, se miden 719.286 y 1.199.739; los topes suben a 722.000 y 1.202.000
     // (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(730_000) // los patios y las vías de 1889 y 1911 de #273 y los tranvías de #274: ver tests/unit/hitos.test.js
+    // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
+    // 1.207.046, se miden 727.597 y 1.208.050; el tope del total sube a 1.211.000 (lo medido más 2.000, redondeado hacia arriba)
+    // y el de antes de 1936 queda en 728.000, en los dos archivos.
     expect(d.indices.length / 3).toBeLessThan(1_211_000)
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
