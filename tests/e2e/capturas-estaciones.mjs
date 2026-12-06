@@ -21,6 +21,12 @@ const VISTAS = [
   ['la-guaira-arriba-1936', 5, { x: -990, z: -220, dist: 520, yaw: 0, pitch: 1.15 }],
 ]
 const solo = process.env.ESTACIONES_SOLO?.split(',').map((s) => s.trim())
+// un nombre que no es de VISTAS no sacaría nada y saldría sin error: se rechaza antes de abrir el navegador
+const desconocidas = (solo ?? []).filter((n) => !VISTAS.some(([nombre]) => nombre === n))
+if (desconocidas.length) {
+  console.error(`ESTACIONES_SOLO: no hay vistas ${desconocidas.join(', ')}; las que hay: ${VISTAS.map(([n]) => n).join(', ')}`)
+  process.exit(1)
+}
 const browser = await chromium.launch({ args: gpu })
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })

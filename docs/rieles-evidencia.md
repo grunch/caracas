@@ -176,7 +176,7 @@ regenerar datos.
 
 ## Lo que no se modela
 
-El edificio de pasajeros de Caño Amarillo se levanta desde #563 con la planta del plano de 1936 y alturas estimadas
+El edificio de pasajeros de Caño Amarillo se levanta desde #563 con la planta del plano de 1936 (en 1889 y 1911, 4 m más corta por el oeste, con el largo de la barra roja de Razetti) y alturas estimadas
 sobre una foto de hacia 1890–1896 ([`estaciones-integracion.md`](estaciones-integracion.md)). Los otros dos quedan
 sin modelo: **no hay estudio en Miraflores** ni fuente para sus volúmenes (los planos dan galpones en planta, sin
 alturas ni fachadas). Tampoco postes, catenaria ni rieles: ninguna fuente
