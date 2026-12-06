@@ -81,7 +81,7 @@ export const patioLaGuaira = Object.freeze({
     LECTURA,
     ANCHO,
     'Las dos vías que en 1936 siguen al sur por la plaza Santa Inés serían las del Gran Ferrocarril hacia el túnel de El Calvario: es inferencia de Cilento, que lo hace salir de la estación Caracas en Caño Amarillo; el plano no las rotula. Se dibujan solo hasta el borde del patio: al sur el plano no dibuja más vía (el túnel). La vía de Catia, hacia La Guaira, sigue fuera del patio en src/hitos/datos/ferrocarriles-lineas.js.',
-    'La estación misma (el edificio de cabecera hacia la plaza que dibuja el plano de 1889) no se modela: no hay planta ni alzado publicados. Los galpones son casas genéricas del generador.',
+    'La estación misma (el edificio de cabecera hacia la plaza que dibujan los planos de 1889, 1911 y 1936) es otro hito, `estacion-la-guaira` (src/hitos/datos/estaciones.js, #563). Los galpones son casas genéricas del generador.',
     'En 1936 y 1946 parte del haz va sobre suelo de manzana: la lectura del plano tomó el haz de vías por manzana junto al galpón del este (docs/ferrocarriles-georreferencia.json, «medicion»). Arreglarlo es del generador de manzanas.',
   ],
 })
