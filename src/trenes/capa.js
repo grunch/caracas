@@ -264,25 +264,32 @@ export function crearCapaTrenes({
     fijadoNuevo = true
   }
 
-  /** Lo que ven los E2E (window.lab.trenes): cada tren con su línea, su ruta y sus vehículos en el mundo. */
+  /** Un tren como lo ven los E2E: su línea, su ruta y sus vehículos en el mundo. */
+  const vistaDe = (t) => ({
+    linea: t.ruta.linea,
+    ruta: t.ruta.id,
+    año: t.ruta.año,
+    traccion: traccion(t.ruta.linea, t.ruta.año),
+    enVista: t.enVista,
+    fase: t.estado?.fase ?? null,
+    vehiculos: (t.estado?.vehiculos ?? []).map((v, k) => ({
+      tipo: v.tipo, x: t.mundo[k]?.x, y: t.mundo[k]?.y, z: t.mundo[k]?.z, rumbo: v.rumbo, opacidad: t.mundo[k]?.opacidad ?? 0,
+      dibujado: t.mundo[k]?.dibujado ?? false,
+      largoM: TRENES[t.ruta.linea].vehiculos[k].largoM,
+    })),
+  })
+
+  /**
+   * Lo que ven los E2E (window.lab.trenes): en `trenes`, los de la época que se mira; en `saliendo`, los de la época
+   * de antes que la ola todavía no alcanzó (#599), que se sueltan cuando pasa (#607).
+   */
   const estado = () => ({
     epoca,
     activo: activo(),
     quieto,
     cuadrosPedidos,
-    trenes: trenes.map((t) => ({
-      linea: t.ruta.linea,
-      ruta: t.ruta.id,
-      año: t.ruta.año,
-      traccion: traccion(t.ruta.linea, t.ruta.año),
-      enVista: t.enVista,
-      fase: t.estado?.fase ?? null,
-      vehiculos: (t.estado?.vehiculos ?? []).map((v, k) => ({
-        tipo: v.tipo, x: t.mundo[k]?.x, y: t.mundo[k]?.y, z: t.mundo[k]?.z, rumbo: v.rumbo, opacidad: t.mundo[k]?.opacidad ?? 0,
-        dibujado: t.mundo[k]?.dibujado ?? false,
-        largoM: TRENES[t.ruta.linea].vehiculos[k].largoM,
-      })),
-    })),
+    trenes: trenes.filter((t) => !t.origen).map(vistaDe),
+    saliendo: trenes.filter((t) => t.origen).map(vistaDe),
   })
 
   /**
@@ -296,9 +303,11 @@ export function crearCapaTrenes({
       p.set(x, y, z).project(camaraVista)
       return { x: ((p.x + 1) / 2) * ancho, y: ((1 - p.y) / 2) * alto, delante: p.z > -1 && p.z < 1 }
     }
-    const tocado = trenTocado(estado().trenes, { x: px, y: py }, proyectar)
+    // se toca cualquiera que se dibuje, también uno de los que se van con la ola
+    const todos = trenes.map(vistaDe)
+    const tocado = trenTocado(todos, { x: px, y: py }, proyectar)
     if (!tocado) return null
-    const v = estado().trenes.find((t) => t.ruta === tocado.ruta).vehiculos[tocado.vehiculo]
+    const v = todos.find((t) => t.ruta === tocado.ruta).vehiculos[tocado.vehiculo]
     const { linea } = tocado
     return { id: `${ID_FICHA_TREN}${linea}`, linea, x: v.x, z: v.z, contenidoEn: (e) => contenidoDeTren(linea, e) }
   }
