@@ -1,5 +1,5 @@
 {
- "alcance": "#269, paso 2: las dos calzadas de hoy sobre una sola calle de 1936 quedan en un solo eje (tools/geo/calzadas_1936.py). main 75fa6e49 contra la rama feat/ejes-1936-calzadas, con los datos regenerados desde calles-nuevas. Medición automática.",
+ "alcance": "#269, paso 2: las dos calzadas de hoy sobre una sola calle de 1936 quedan en un solo eje (tools/geo/calzadas_1936.py). main: los datos de 5d5bf49f (el release datos-2026-12-05-5d5bf49, con #574); rama: feat/ejes-1936-calzadas con origin/main fusionado, datos regenerados desde calles-nuevas. Medición automática.",
  "red_1936": {
   "tramos": {
    "main": 8583,
@@ -144,53 +144,53 @@
   },
   "1936": {
    "manzanas": {
-    "antes": 7540,
-    "despues": 7535,
-    "iguales": 7263,
-    "cambian": 225,
-    "salen": 52,
-    "entran": 47,
-    "m2_antes": 6524246,
-    "m2_despues": 6536027
+    "antes": 7376,
+    "despues": 7375,
+    "iguales": 7122,
+    "cambian": 205,
+    "salen": 49,
+    "entran": 48,
+    "m2_antes": 6215242,
+    "m2_despues": 6226632
    },
    "casas_en_pie": {
-    "main": 16617,
-    "rama": 16630
+    "main": 15964,
+    "rama": 16004
    },
    "r13": {
     "main": {
-     "cruces": 96,
-     "retiradas": 59
+     "cruces": 93,
+     "retiradas": 58
     },
     "rama": {
-     "cruces": 96,
-     "retiradas": 59
+     "cruces": 92,
+     "retiradas": 57
     }
    }
   },
   "1946": {
    "manzanas": {
-    "antes": 10975,
-    "despues": 10964,
-    "iguales": 10681,
-    "cambian": 233,
-    "salen": 61,
-    "entran": 50,
-    "m2_antes": 6852792,
-    "m2_despues": 6865035
+    "antes": 10815,
+    "despues": 10808,
+    "iguales": 10544,
+    "cambian": 213,
+    "salen": 58,
+    "entran": 51,
+    "m2_antes": 6550907,
+    "m2_despues": 6563280
    },
    "casas_en_pie": {
-    "main": 20262,
-    "rama": 20264
+    "main": 19653,
+    "rama": 19684
    },
    "r13": {
     "main": {
-     "cruces": 152,
-     "retiradas": 103
+     "cruces": 144,
+     "retiradas": 98
     },
     "rama": {
-     "cruces": 152,
-     "retiradas": 103
+     "cruces": 143,
+     "retiradas": 97
     }
    }
   }
@@ -408,12 +408,12 @@
    ],
    "plano_m": 6.0,
    "manzanas_1936_m": {
-    "main": 7.0,
-    "rama": 7.0
+    "main": 8.0,
+    "rama": 8.0
    },
    "manzanas_1946_m": {
-    "main": 7.0,
-    "rama": 7.0
+    "main": 8.0,
+    "rama": 8.0
    },
    "eje_de_1936_a_m": {
     "main": 3.72,

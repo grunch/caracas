@@ -48,8 +48,9 @@ Después, `ejes_de_1936` lleva ese eje al centro de la calle del plano, como a l
 
 ## Medido
 
-`main` `75fa6e49` contra esta rama, con los datos regenerados desde `calles-nuevas` (`npm run datos`, salida 0).
-Cifras en [`mediciones/vialidad/calzadas-1936.json`](mediciones/vialidad/calzadas-1936.json).
+`main` (los datos de `5d5bf49f`, el release `datos-2026-12-05-5d5bf49`, que ya trae los frentes de 1936 de
+#574) contra esta rama con `origin/main` fusionado, con los datos regenerados desde `calles-nuevas`
+(`npm run datos`, salida 0). Cifras en [`mediciones/vialidad/calzadas-1936.json`](mediciones/vialidad/calzadas-1936.json).
 
 ### La red de 1936
 
@@ -75,20 +76,21 @@ Las cuadras de 1772 a 1911 también salen de esta red (`Red.caras72`: los tramos
 1772), así que un par sobre una calle que ya estaba en 1772 cambia también esas épocas. Es lo mismo que pasó con el
 paso 1.
 
-| Época | Manzanas (main → rama) | Iguales | Cambian | Salen / entran | m² (main → rama) | Casas en pie (main → rama) | R13 cruces / retiradas |
+| Época | Manzanas (main → rama) | Iguales | Cambian | Salen / entran | m² (main → rama) | Casas en pie (main → rama) | R13 cruces / retiradas (main → rama) |
 |---|---|---:|---:|---|---|---|---|
 | 1772 | 251 → 251 | 244 | 6 | 1 / 1 | 2.019.000 → 2.017.518 | 3.142 → 3.124 | 16 / 1, igual |
 | 1843 | 393 → 393 | 380 | 11 | 2 / 2 | 2.640.087 → 2.638.617 | 4.127 → 4.112 | 21 / 2, igual |
 | 1889 | 475 → 475 | 462 | 11 | 2 / 2 | 2.991.567 → 2.990.095 | 4.666 → 4.655 | 34 / 6, igual |
 | 1911 | 853 → 850 | 799 | 40 | 14 / 11 | 3.560.573 → 3.560.542 | 5.692 → 5.691 | 55 / 22, igual |
-| 1936 | 7.540 → 7.535 | 7.263 | 225 | 52 / 47 | 6.524.246 → 6.536.027 | 16.617 → 16.630 | 96 / 59, igual |
-| 1946 | 10.975 → 10.964 | 10.681 | 233 | 61 / 50 | 6.852.792 → 6.865.035 | 20.262 → 20.264 | 152 / 103, igual |
+| 1936 | 7.376 → 7.375 | 7.122 | 205 | 49 / 48 | 6.215.242 → 6.226.632 | 15.964 → 16.004 | 93 / 58 → 92 / 57 |
+| 1946 | 10.815 → 10.808 | 10.544 | 213 | 58 / 51 | 6.550.907 → 6.563.280 | 19.653 → 19.684 | 144 / 98 → 143 / 97 |
 
 Cómo se midió:
 
 - **Manzanas:** emparejadas por contorno; iguales si se solapan en más del 99,9 %.
 - **Casas en pie:** las casas genéricas con techo en cada época, con los hitos puestos (`ciudad.pak`).
-- **R13:** `tools/hitos-manzanas-tabla.mjs`, con la misma tabla.
+- **R13:** los cruces hito × manzana y las manzanas retiradas de `tools/hitos-manzanas.mjs` (lo que escribe
+  `tools/hitos-manzanas-tabla.mjs`). En 1936 y 1946 hay un cruce y una retirada menos.
 - **`node tools/techos-bajo-hitos.mjs`:** 0 pares hito-época con casas debajo, en main y en la rama.
 
 En 1772 la manzana que más cambia es `V1772-16746`, en (10202, 7276), junto al Puente Yanes: pasa de 863 a 437 m².
