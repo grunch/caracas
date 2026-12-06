@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { gasometro, MARCO_GASOMETRO, MEDIDAS_GASOMETRO } from '../../src/hitos/datos/gasometro.js'
+import { gasometro, MARCO_GASOMETRO, MEDIDAS_GASOMETRO, RESGUARDO_M } from '../../src/hitos/datos/gasometro.js'
 import { MARCAS_GASOMETRO } from '../../src/gasometro-datos.js'
 import { FICHAS_GASOMETRO } from '../../src/gasometro-fichas.js'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
@@ -86,7 +86,7 @@ describe('el gasómetro de la Compañía del Gas (#567)', () => {
 
   test('la campana es el círculo, y la campana y el cuerpo caen dentro del solar', () => {
     const [campana, cuerpo] = gasometro.planta
-    const [solar] = gasometro.suprime
+    const [solar] = gasometro.sinArboles
     const area = Math.PI * (MEDIDAS_GASOMETRO.diametro / 2) ** 2
     expect(areaM2(campana) / area).toBeGreaterThan(0.98)
     expect(areaM2(campana) / area).toBeLessThan(1)
@@ -95,11 +95,24 @@ describe('el gasómetro de la Compañía del Gas (#567)', () => {
     expect(secruzan(campana, cuerpo)).toBe(false)
   })
 
-  test('reserva el solar entero: sin casas ni árboles, y lo ven los pasos de retiro', () => {
-    expect(gasometro.sinArboles).toEqual(gasometro.suprime)
+  test('quita los árboles de todo el solar y las casas solo de la campana (con su resguardo) y del cuerpo', () => {
+    const [campana, cuerpo] = gasometro.planta
+    const [zona, cuerpoReservado] = gasometro.suprime
+    expect(gasometro.sinArboles).toHaveLength(1)
+    expect(areaM2(gasometro.sinArboles[0])).toBeCloseTo(MEDIDAS_GASOMETRO.solar.ancho * MEDIDAS_GASOMETRO.solar.fondo, 0)
+    expect(cuerpoReservado).toEqual(cuerpo)
+    expect(areaM2(zona) / (Math.PI * (MEDIDAS_GASOMETRO.diametro / 2 + RESGUARDO_M) ** 2)).toBeGreaterThan(0.98)
+    for (const p of campana) expect(puntoEnPoligono(p, zona)).toBe(true)
     expect(gasometro.solarCompleto).toBe(true)
     const [h] = hitosConPlanta().filter((x) => x.id === 'gasometro')
     expect(h.suprime).toEqual(gasometro.suprime)
+  })
+
+  test('R13: el recinto deja la manzana doble de 1889 por debajo de la mitad ocupada, para que no se retire', () => {
+    // U1843-0264-A0 mide 13.270 m²; La Rotunda y el Hospital Civil ya ocupan 5.502 m² (el 41,5 %). Retirarla en 1889 la
+    // devolvería sin casas en 1911, 1936 y 1946 (CodeRabbit en #584).
+    const recinto = gasometro.suprime.reduce((s, pol) => s + areaM2(pol), 0)
+    expect(5502 + recinto).toBeLessThan(0.5 * 13270)
   })
 
   test('no pisa la planta ni el recinto de otro hito en pie en 1889 (La Rotunda, el Hospital Civil)', () => {
@@ -143,13 +156,18 @@ describe('marca y ficha del gasómetro', () => {
     expect(gasometro.fuente).toMatch('bibliofep.fundacionempresaspolar.org/dhv/entradas/a/alumbrado-publico')
     expect(gasometro.verificar.join(' ')).toMatch(`${diametro} m de diámetro y el solar, ${S.ancho} × ${S.fondo} m`)
     expect(gasometro.verificar.join(' ')).toMatch(`La altura de la campana (${alto} m) es estimada`)
+    // lo estimado del cuerpo de la esquina también lo dicen la ficha y la marca (CodeRabbit en #584)
+    expect(ficha.dudas).toMatch(`su altura (${C.alto} metros) y su tejado son estimados`)
+    expect(MARCAS_GASOMETRO[0].dudas).toMatch(`La altura del cuerpo de la esquina (${C.alto} m) y su tejado también son estimados`)
   })
 
   test('las cifras de R13 del dossier salen de las áreas que dice', () => {
     const r = GEO.r13
-    expect(r).toMatch(/4\.032 m²/)
+    expect(r).toMatch(/699 m²/)
     expect(r).toMatch(/13\.270 m²/)
-    expect(r).toMatch(`el ${(4032 / 13270 * 100).toFixed(1).replace('.', ',')} % de ella`)
-    expect(Math.abs(areaM2(gasometro.suprime[0]) - 4032)).toBeLessThan(1)
+    expect(r).toMatch(`el ${(699 / 13270 * 100).toFixed(1).replace('.', ',')} % de ella`)
+    expect(r).toMatch(`${((5502 + 699) / 13270 * 100).toFixed(1).replace('.', ',')} %`)
+    const recinto = gasometro.suprime.reduce((s, pol) => s + areaM2(pol), 0)
+    expect(Math.abs(recinto - 699)).toBeLessThan(2)
   })
 })
