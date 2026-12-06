@@ -92,6 +92,21 @@ describe('la supresión de techos, en los workers de casas', { timeout: 60_000 }
     })
   }
 
+  it('una casa sin huella (dos vértices) dentro de una zona queda suprimida igual con uno o varios workers, y sin ellos', async () => {
+    // no se levanta, pero choca al caminar si queda en pie (src/a-pie.js): su vida tiene que ser la de suprimirTechos
+    const zs = [...zonas, { poligono: rect(-910, -10, -880, 10), desde: 1, hasta: 0 }]
+    const esperada = suprimirTechos(datos, zs)
+    const t = datos.techos.length / 4 - 1
+    expect(datos.techos[t * 4 + 1]).toBe(2)
+    expect(esperada[t]).not.toBe(datos.vida[t]) // si la zona no la suprime, el test no prueba nada
+    for (const cuantos of [1, 2, 4]) {
+      const { alSuprimir } = await ahora(datos, zs, { cuantos, crearTrabajador: trabajadorQueAtiende })
+      expect(alSuprimir.mock.calls[0][0][t], `${cuantos} worker(s)`).toBe(esperada[t])
+    }
+    const { alSuprimir } = await ahora(datos, zs, { cuantos: 3 })
+    expect(alSuprimir.mock.calls[0][0][t], 'sin workers').toBe(esperada[t])
+  })
+
   it('sin workers (todo en la página), igual', async () => {
     const { baldosas, alSuprimir } = await ahora(datos, zonas, { primera: 1, cuantos: 3 })
     igualesBaldosaPorBaldosa(await antes(datos, zonas, { primera: 1, cuantos: 3 }), baldosas)
