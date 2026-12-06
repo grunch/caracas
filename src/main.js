@@ -57,6 +57,8 @@ import { crearMenuRecorrer } from './recorrer.js'
 import { crearCielo, cieloDeModo } from './cielo.js'
 
 const params = new URLSearchParams(location.search)
+// si ni el aviso completo (src/sin-webgl.js) llega a bajar
+const AVISO_SIN_WEBGL = 'Tu navegador no puede mostrar la ciudad en 3D: no se pudo encender WebGL.'
 const EXAGERACION = 1.3 // el valle se lee mejor con el relieve un poco exagerado
 
 // --- la bienvenida y el «Acerca» (src/acerca-panel.js): antes que nada, para que la bienvenida se vea mientras
@@ -108,7 +110,21 @@ const meta = await pedirDato('datos/ciudad.json')
 const coords = crearCoords(meta.plano)
 const { hoja } = coords
 
-const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+// sin contexto WebGL no hay ciudad (three.js lanza un error): el cartel de carga pasa a ser el aviso, con los
+// planos como imágenes (#594). El aviso llega con un import() aparte: solo lo baja quien lo necesita
+let renderer
+try {
+  renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+} catch (e) {
+  await import('./sin-webgl.js')
+    .then((m) => { m.mostrarSinWebgl({ pedirIndice: () => fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : null)) }) })
+    .catch(() => {
+      document.body.classList.add('sin-webgl')
+      document.getElementById('loading').setAttribute('role', 'alert')
+      document.getElementById('loading').textContent = AVISO_SIN_WEBGL
+    })
+  throw e // corta el módulo aquí, como el error de los datos de arriba
+}
 const maxTextura = renderer.capabilities.maxTextureSize
 // el nivel mínimo (src/calidad.js) es el liviano y, además, sin sombras, un píxel por punto y un solo worker
 const minimo = esMinimo({ params, memoria: navigator.deviceMemory })

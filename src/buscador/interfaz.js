@@ -124,7 +124,7 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
   }
 
   function abrirLista() {
-    sugerencias = sugerir(indice, campo.value, MAX_SUGERENCIAS)
+    sugerencias = sugerir(indice, campo.value, MAX_SUGERENCIAS, { epoca: epoca() })
     if (!sugerencias.length) return cerrarLista()
     const ctx = contexto()
     lista.replaceChildren(...sugerencias.map((s, i) => {
@@ -220,9 +220,9 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
     if (esta !== pedido) return null // se borró o se buscó otra cosa mientras llegaba el diccionario
     campo.value = texto
     borrar.hidden = !texto
-    const posibles = sugerir(indice, texto, 2)
+    const posibles = sugerir(indice, texto, 2, { epoca: epoca() })
     cerrarLista()
-    const r = resolver(indice, texto)
+    const r = resolver(indice, texto, { epoca: epoca() })
     if (r.tipo === 'vacia') { limpiar(); return null }
     if (r.tipo !== 'moderna') return mostrar(r)
     // lo escrito no alcanza, pero solo puede ser una cosa: esa
@@ -303,7 +303,7 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
 
   return {
     buscar, limpiar, dibujar, listo, enfocar,
-    sugerir: (texto, max = MAX_SUGERENCIAS) => sugerir(indice, texto, max),
+    sugerir: (texto, max = MAX_SUGERENCIAS) => sugerir(indice, texto, max, { epoca: epoca() }),
     get indice() { return indice },
     get resultado() { return actual && { ...actual.respuesta, tipo: actual.resultado.tipo, mundo: actual.mundo } },
   }

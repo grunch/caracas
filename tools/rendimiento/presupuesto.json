@@ -7,8 +7,8 @@
     "heapMB": 270,
     "triangulosCentro": 5400000,
     "msPorCuadroCentro": 16.6,
-    "triangulosValle": 2100000,
-    "llamadasValle": 310,
+    "triangulosValle": 1500000,
+    "llamadasValle": 200,
     "vramGeometriaMB": 375,
     "vramTexturasMB": 220
   },
@@ -29,8 +29,8 @@
       "nota": "#614, fase 0.3. Guardias de 1946: lo medido el 06-12-2026 sobre main 233198a3 (RTX 2060, --gpu --epoca 1946, datos-2026-12-05-ee2da93) más un margen del 2-3 %. Medido: triangulosCentro 6.341.974, triangulosValle 6.761.659, llamadasValle 778, vramGeometriaMB 440,5, vramTexturasMB 551,1. heapMB dio 159 y 347 en dos corridas: el tope es el mayor más margen y hay que recalibrarlo con la máquina quieta (fase 0.1). Las metas son las que proponen las fases 1 y 2 del #614: no están decididas. Lo que no figura acá (los tiempos, los bytes) usa el tope general.",
       "topes": {
         "triangulosCentro": 6500000,
-        "triangulosValle": 6950000,
-        "llamadasValle": 800,
+        "triangulosValle": 5950000,
+        "llamadasValle": 700,
         "vramGeometriaMB": 458,
         "vramTexturasMB": 565,
         "heapMB": 380
