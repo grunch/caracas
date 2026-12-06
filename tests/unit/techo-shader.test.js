@@ -149,7 +149,8 @@ describe('techos: qué dibuja cada cubierta', () => {
 
   test('en tinta la casa es papel con trazos: ya no se pega el plano sobre el techo', () => {
     const { fragmentShader } = compilar()
-    expect(fragmentShader).toContain('vec3 enTinta = mix(mix(diffuseColor.rgb, TINTA, casa.a), hojaTinta, acostada);')
+    expect(fragmentShader).toContain('vec3 enTinta = mix(diffuseColor.rgb, TINTA, casa.a);')
+    expect(fragmentShader).toContain('enTinta = mix(enTinta, hojaTinta, acostada);')
     expect(fragmentShader).not.toMatch(/papel, vTecho\)/)
   })
 

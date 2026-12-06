@@ -68,7 +68,6 @@ const FRAGMENTO_COLOR = /* glsl */ `
   if (volado > 0.5 && conPretil(vInfo.z) > 0.5) discard;
   vec2 uvPlano = (vMundo.xz / uMetro + uPlaza) / uHoja;
   vec2 uv = vec2(uvPlano.x, 1.0 - uvPlano.y);
-  vec3 papel = planoEn(uvPlano);
   float esSuelo = step(vInfo.w, 0.5);
   // la fachada (src/shader/fachada.js) y el techo (src/shader/techo.js), con sus derivadas tomadas acá, fuera de toda rama
   vec2 wPared = max(fwidth(vec2(vPared.x, vMundo.y - vBase)), vec2(1e-4));
@@ -90,34 +89,43 @@ const FRAGMENTO_COLOR = /* glsl */ `
     else casa = techoLlano(vCubierta, vInfo.y);
   }
 
-  // el lugar en la época que rige ahí: lo que es ciudad y lo que todavía es valle. Las lecturas con mipmap
-  // y las derivadas van acá, fuera de toda rama
-  float epoca = epocaAqui(length(vMundo.xz));
-  float urbano = urbanoEn(uvPlano, epoca);
-  float ciudad = ciudadDe(urbano);
-  vec4 enSuelo = texture2D(uSuelo, uv);
-  float ribera = texture(uSuelo, uv, 3.5).r;
-  float rotulo = rotuloEn(uv);
-  float pxMundo = max(fwidth(vMundo.x), fwidth(vMundo.z));
-  vec2 calle = calleEn(uvPlano, epoca, pxMundo); // las calles de la época (src/shader/calles.js)
-  float verde = max(verdeEn(uvPlano, epoca, pxMundo), verdeModernoEn(uvPlano, epoca, pxMundo)); // patios y terreno libre de la época (src/shader/suelo-manzanas.js)
-  float wRibera = fwidth(ribera);
-
-  // tinta: el suelo es la hoja de la época (src/shader/papel.js): papel liso con sus calles donde ya hay
-  // ciudad (en 1936, el plano) y papel en blanco, con el valle a pluma, donde todavía no; la casa, papel con sus vanos, molduras y tejados a
-  // pluma. Acostada en la hoja (antes de la ola) la casa todavía es la hoja: el grabado aparece al levantarse
+  // el suelo (y la casa acostada en la hoja antes de la ola, en tinta) necesita la hoja: el plano, la época, la
+  // segmentación, los rótulos, las calles y el verde, más de doce lecturas de textura. Paredes y techos no
+  // usan nada de eso, y antes lo leían igual para multiplicarlo por cero (#614, fase 1.4; B3 del #422). vInfo y
+  // vAlzada son planos y uColor es un uniform: la decisión es la misma en todo el triángulo, también en los
+  // fragmentos auxiliares de su cuadrícula, así que las derivadas de las texturas siguen definidas adentro
   float acostada = max(esSuelo, 1.0 - smoothstep(0.0, 0.3, vAlzada));
-  vec3 hojaTinta = papel;
-  if (acostada > 0.0 && uColor < 1.0) hojaTinta = papelDeEpoca(papel, epoca, urbano, enSuelo, ribera, wRibera, calle, pxMundo);
-  vec3 enTinta = mix(mix(diffuseColor.rgb, TINTA, casa.a), hojaTinta, acostada);
-
-  // color: suelo pintado; techo y fachada según la casa
-  vec3 enColor = mix(casa.rgb, sueloColor(uv, papel, enSuelo, ribera, rotulo, epoca, ciudad, calle, verde), esSuelo);
+  bool necesitaHoja = esSuelo > 0.5 || (acostada > 0.0 && uColor < 1.0);
+  // tinta: la casa, papel con sus vanos, molduras y tejados a pluma; color: techo y fachada según la casa
+  vec3 enTinta = mix(diffuseColor.rgb, TINTA, casa.a);
+  vec3 enColor = casa.rgb;
+  if (necesitaHoja) {
+    vec3 papel = planoEn(uvPlano);
+    // el lugar en la época que rige ahí: lo que es ciudad y lo que todavía es valle
+    float epoca = epocaAqui(length(vMundo.xz));
+    float urbano = urbanoEn(uvPlano, epoca);
+    float ciudad = ciudadDe(urbano);
+    vec4 enSuelo = texture2D(uSuelo, uv);
+    float ribera = texture(uSuelo, uv, 3.5).r;
+    float rotulo = rotuloEn(uv);
+    float pxMundo = max(fwidth(vMundo.x), fwidth(vMundo.z));
+    vec2 calle = calleEn(uvPlano, epoca, pxMundo); // las calles de la época (src/shader/calles.js)
+    float verde = max(verdeEn(uvPlano, epoca, pxMundo), verdeModernoEn(uvPlano, epoca, pxMundo)); // patios y terreno libre de la época (src/shader/suelo-manzanas.js)
+    float wRibera = fwidth(ribera);
+    // tinta: el suelo es la hoja de la época (src/shader/papel.js): papel liso con sus calles donde ya hay
+    // ciudad (en 1936, el plano) y papel en blanco, con el valle a pluma, donde todavía no. Acostada en la hoja
+    // (antes de la ola) la casa todavía es la hoja: el grabado aparece al levantarse
+    vec3 hojaTinta = papel;
+    if (acostada > 0.0 && uColor < 1.0) hojaTinta = papelDeEpoca(papel, epoca, urbano, enSuelo, ribera, wRibera, calle, pxMundo);
+    enTinta = mix(enTinta, hojaTinta, acostada);
+    // color: suelo pintado
+    if (esSuelo > 0.5) enColor = sueloColor(uv, papel, enSuelo, ribera, rotulo, epoca, ciudad, calle, verde);
+  }
 
   diffuseColor.rgb = mix(enTinta, enColor, uColor);
 
   // lo de hoy (H): la ciudad actual en rojo, sobre el suelo en los dos modos; los techos, en su color
-  diffuseColor.rgb = mix(diffuseColor.rgb, hoyEn(uvPlano, diffuseColor.rgb), esSuelo);`
+  if (esSuelo > 0.5) diffuseColor.rgb = hoyEn(uvPlano, diffuseColor.rgb);`
 
 /**
  * La sombra arrojada (src/shader/sombra.js), sobre la luz ya calculada. En color, a la sombra no llega
