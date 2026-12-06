@@ -3,6 +3,8 @@ import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Sphere, Vector3 } from 'th
 import { repartoDeSombra } from '../../src/acabado.js'
 import { ajustesDeAcabado, ALCANCE_SOMBRA_ARBOLES_M, ALCANCE_SOMBRA_CONSTRUIDO_M, ALCANCE_SOMBRA_CONSTRUIDO_LIVIANO_M } from '../../src/luz.js'
 import { crearCasas } from '../../src/casas.js'
+import { crearMallaHitos } from '../../src/hitos/malla.js'
+import { crearMaterialCiudad } from '../../src/material.js'
 
 /** Una baldosa de prueba: una malla que tira sombra, con su esfera a `x` metros del origen. */
 function baldosa(x) {
@@ -15,7 +17,7 @@ function baldosa(x) {
 const construido = (...xs) => { const g = new Group(); g.userData.sombraLarga = true; g.add(...xs.map(baldosa)); return g }
 const ojo = new Vector3(0, 0, 0)
 
-describe('el alcance de sombra de lo construido (#614, fase 1.2)', () => {
+describe('el alcance de sombra de las casas (#614, fase 1.2)', () => {
   test('una baldosa de casas más lejos que el alcance no entra al mapa de sombras; la de cerca sí', () => {
     // Arrange
     const casas = construido(100, 6000)
@@ -78,5 +80,11 @@ describe('quién lleva la marca', () => {
   test('el grupo de las casas', () => {
     const casas = crearCasas({ material: new MeshBasicMaterial(), materialDeSombra: new MeshBasicMaterial() })
     expect(casas.grupo.userData.sombraLarga).toBe(true)
+  })
+
+  test('los hitos no: son altos, y sin su sombra la ciudad lejana queda plana', () => {
+    const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [500, 500] }, metro: 0.5, mapa: null })
+    const vacio = { posiciones: new Float32Array(0), normales: new Float32Array(0), colores: new Float32Array(0), hitos: new Float32Array(0), vidas: new Float32Array(0), anclas: new Float32Array(0), uvs: new Float32Array(0), indices: new Uint32Array(0), indicesPorBaldosa: new Uint32Array(0), baldosas: [], rangos: [] }
+    expect(crearMallaHitos({ datos: vacio, U }).userData.sombraLarga).toBeUndefined()
   })
 })

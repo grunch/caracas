@@ -134,6 +134,12 @@ export const ALCANCE_SOMBRA_ARBOLES_LIVIANO_M = 1200
 // hasta 14 km, un texel mide unos 3 m y la sombra de un árbol es uno o dos; ahí los árboles eran casi un tercio
 // del pase de sombras (0,63 M de triángulos en 1772 y 1,0 M en 1946) sin que se viera (#614, 1.2)
 export const ALCANCE_SOMBRA_ARBOLES_M = 3000
+// las baldosas de casas tiran sombra hasta más lejos que los árboles: desde el valle (7 km) la sombra de una casa
+// de 6 m mide dos texeles del mapa y menos de un píxel de la vista, y eran 1,5 M de triángulos por cuadro en 1946
+// (#614, 1.2). Los hitos no llevan alcance: son altos y sin su sombra la ciudad lejana queda plana (probado con
+// 4.500 m para casas e hitos: a 5 km se notaba). En liviano, antes
+export const ALCANCE_SOMBRA_CONSTRUIDO_M = 6000
+export const ALCANCE_SOMBRA_CONSTRUIDO_LIVIANO_M = 2500
 // el alcance «sin límite» que entiende un shader (Infinity no es un float de GLSL)
 export const SIN_ALCANCE_M = 1e9
 
@@ -142,7 +148,8 @@ export const SIN_ALCANCE_M = 1e9
  * CPU), contorno a tinta y grano de papel. Parámetros de la página: `sombras=0` las apaga y `sombras=N`
  * fija el lado del mapa (256…8192, también con render por software: así se prueban en CI);
  * `contorno=0` y `grano=0` apagan lo suyo. `alcanceSombraArboles`: hasta cuántos metros de la cámara tiran sombra
- * los árboles (ALCANCE_SOMBRA_ARBOLES_M; ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en modo liviano).
+ * los árboles (ALCANCE_SOMBRA_ARBOLES_M; ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en modo liviano); `alcanceSombraConstruido`:
+ * lo mismo para las baldosas de casas.
  */
 export function ajustesDeAcabado({ params, liviano = false, software = false, maxTextura = 4096, minimo = false }) {
   const pedido = params.get('sombras')
@@ -153,5 +160,6 @@ export function ajustesDeAcabado({ params, liviano = false, software = false, ma
   return Object.freeze({
     sombras, contorno: params.get('contorno') !== '0', grano: params.get('grano') !== '0',
     alcanceSombraArboles: liviano ? ALCANCE_SOMBRA_ARBOLES_LIVIANO_M : ALCANCE_SOMBRA_ARBOLES_M,
+    alcanceSombraConstruido: liviano ? ALCANCE_SOMBRA_CONSTRUIDO_LIVIANO_M : ALCANCE_SOMBRA_CONSTRUIDO_M,
   })
 }
