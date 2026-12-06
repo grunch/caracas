@@ -88,7 +88,7 @@ export const tranviasElectricosCochera = Object.freeze({
     'La planta es la mancha roja de Razetti (unos 2.000 m², a escala 1:10.000), que la leyenda no numera: se asigna a la empresa porque Morrison pone sus oficinas y su cochera en ese costado de la avenida Este, en la esquina de la avenida Vollmer, y su mapa marca el depósito ahí. El calce de 1911 cierra con RMS LOO 6,89 m.',
     'Oficinas de dos plantas sobre la avenida, un portón de coches al oeste, el patio y una nave alta detrás: es la disposición que describe Morrison («Los tranvías entraban por los portones de la izquierda para llegar al depósito ubicado atrás») y muestran la postal y la foto de 1911 que él publica, sin licencia identificada. Las medidas de cada cuerpo, las alturas y los vanos son estimados.',
     'Ningún plano dibuja las vías del patio ni el desvío desde la avenida: no se dibujan.',
-    'Siguió siendo el depósito de la avenida Este hasta el cierre de 1947 (Morrison), pero el plano DCN de 1936 no lo rotula: en 1936 y 1946 el mapa usa lo que dibuja ese plano y no lleva este hito.',
+    'Siguió siendo el depósito de la avenida Este hasta poco antes del cierre de 1947 (Morrison), pero el plano DCN de 1936 no lo rotula: en 1936 y 1946 el mapa usa lo que dibuja ese plano y no lleva este hito.',
   ],
 })
 
