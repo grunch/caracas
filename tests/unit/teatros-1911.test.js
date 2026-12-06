@@ -3,6 +3,7 @@ import { olimpia1911, teatros1911, MARCO_OLIMPIA, ESQUINAS_OLIMPIA, RUEDO_OLIMPI
 import { MARCAS_TEATROS_1911 } from '../../src/teatros-1911-datos.js'
 import { FICHAS_TEATROS_1911 } from '../../src/teatros-1911-fichas.js'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
+import { cocherasTranvia } from '../../src/hitos/datos/cocheras-tranvia.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
@@ -47,8 +48,10 @@ describe('el Circo Teatro Olimpia de 1911 (#571) es la huella del recuadro de Ra
   test('está en HITOS una vez, al final, y pasa la validación', () => {
     expect(teatros1911).toEqual([olimpia1911])
     expect(HITOS.filter((h) => h.id === olimpia1911.id)).toEqual([olimpia1911])
-    // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás
-    expect(HITOS.at(-1)).toBe(olimpia1911)
+    // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
+    // cocheras de tranvía (#570), que entraron después
+    const i = HITOS.indexOf(olimpia1911)
+    expect(HITOS.slice(i + 1).map((h) => h.id)).toEqual(cocherasTranvia.map((h) => h.id))
     expect(validarHitos(teatros1911, PLANO)).toEqual([])
   })
 
