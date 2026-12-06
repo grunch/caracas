@@ -167,13 +167,22 @@ describe('construirHitos', () => {
     // Las vías de ferrocarril de 1911 fuera de los patios (#273, el plano de Razetti: 3,6 km de lecho) suman 3.123: contra main
     // en caa95703, que mide 722.392 y 1.202.845, se miden 725.515 y 1.205.968; los topes suben a 728.000 y 1.208.000 (lo medido
     // más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(728_000)
+    // La estación de Caño Amarillo (#563, dos plantas: antes y desde 1936) suma 2.076: contra main en 59b453a9, que mide
+    // 725.515 y 1.205.968, se miden 727.591 y 1.208.044; los topes suben a 730.000 y 1.211.000 (lo medido más 2.000,
+    // redondeado hacia arriba), en los dos archivos.
+    // La estación Santa Rosa (#564, la planta de 1889) suma 656 sobre la de Caño Amarillo (#582): esa mide 729.683 y 1.210.136,
+    // esta 730.339 y 1.210.792; el tope de antes de 1936 sube a 733.000 (lo medido más 2.000, redondeado hacia arriba) y el
+    // del total queda en 1.214.000, en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(733_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
     // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
     // 1.207.046, se miden 727.597 y 1.208.050; el tope del total sube a 1.211.000 (lo medido más 2.000, redondeado hacia arriba)
     // y el de antes de 1936 queda en 728.000, en los dos archivos.
-    expect(datos.indices.length / 3).toBeLessThan(1_211_000)
+    // Al fusionar la estación de Caño Amarillo (#563) con los cementerios (#568) en main: cada uno subió el tope del total en
+    // 3.000; juntos miden 729.673 y 1.210.126 (contra 727.597 y 1.208.050 de main en 949c8646). Topes: el total, la suma de los
+    // dos aumentos (1.214.000); el de antes de 1936, el de la estación (730.000), en los dos archivos.
+    expect(datos.indices.length / 3).toBeLessThan(1_214_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {

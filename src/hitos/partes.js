@@ -32,6 +32,7 @@ import { arcoDeTriunfo } from './arco-triunfo.js'
 import { prismas } from './prisma.js'
 import { suelo } from './suelo.js'
 import { hotelMajestic } from './majestic.js'
+import { galeria } from './galeria.js'
 
 const ALTO_LOSA_M = 0.25
 const MARGEN_TOLDO_M = 0.7 // lo que un toldo pasa de su largo: el alero y el giro
@@ -103,6 +104,9 @@ export const PARTES = Object.freeze({
     cuerpo(q, medidas)
     if (v) for (const s of [-1, 1]) ventanas(q.mirando(0, 0, (s * medidas.ancho) / 2, 0, s), { largo: medidas.largo * 0.86, ...v })
   },
+
+  /** Galería sobre postes o columnas adosada a un frente, centrada en (a, b), con +b local hacia afuera (src/hitos/galeria.js). */
+  galeria(p, { a = 0, b = 0, giro = 0, ...medidas }) { galeria(p.en(a, 0, b, giro), medidas) },
 
   /** Un tronco (cilindro o prisma de `lados` caras) con el centro en (a, b): una esquina curva, un torreón. */
   tronco(p, { a = 0, b = 0, ...medidas }) { tronco(p.en(a, 0, b), medidas) },
