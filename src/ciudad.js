@@ -32,7 +32,7 @@ import { alzarCasa } from './alzado.js'
 import { leerMarcos, planDeAlas, esDePatio } from './alas.js'
 import { desempacarVida, enPieEntre, tramosDeVida } from './vida.js'
 import { PASO_ANCLA_M, anclaDeVertice } from './ancla.js'
-import { compactarPosiciones } from './posicion-compacta.js'
+import { compactarPosiciones, FINOS_POR_PASO } from './posicion-compacta.js'
 
 export { PASO_ANCLA_M, anclaDeVertice }
 
@@ -382,12 +382,13 @@ export function extruirTechos(datos, coords, opciones) {
 const MAX_I16 = 32767
 
 /** Las anclas (metros del mundo) como desplazamiento desde cada vértice, en pasos de PASO_ANCLA_M (src/ancla.js). */
-function anclasRelativas(anclas, { enteros, origen, paso }) {
+function anclasRelativas(anclas, { enteros, finos, origen, paso }) {
   const destino = new Int16Array(anclas.length)
   for (let k = 0; k < anclas.length / 2; k++) {
     for (const [c, eje] of [[0, 0], [1, 2]]) {
-      // desde el vértice como queda en la GPU (ya redondeado a su paso), no desde el original
-      const pasos = Math.round((anclas[k * 2 + c] - (origen[eje] + enteros[k * 3 + eje] * paso)) / PASO_ANCLA_M)
+      // desde el vértice como queda en la GPU (src/posicion-compacta.js), no desde el original
+      const vertice = origen[eje] + (enteros[k * 3 + eje] + finos[k * 3 + eje] / FINOS_POR_PASO) * paso
+      const pasos = Math.round((anclas[k * 2 + c] - vertice) / PASO_ANCLA_M)
       if (Math.abs(pasos) > MAX_I16) throw new Error(`ciudad: el ancla del vértice ${k} queda a ${pasos * PASO_ANCLA_M} m: no cabe en 16 bits`)
       destino[k * 2 + c] = pasos
     }
@@ -397,8 +398,10 @@ function anclasRelativas(anclas, { enteros, origen, paso }) {
 
 /** Los atributos de la geometría: de qué array de extruirCasas sale cada uno, cuántos números por vértice y su tipo. */
 export const ATRIBUTOS = Object.freeze({
-  // en enteros desde el origen de la baldosa (src/posicion-compacta.js): la malla lleva el origen y el paso
-  position: { campo: 'posiciones', n: 3, Tipo: Int16Array, compacta: true },
+  // en enteros desde el origen de la baldosa, y su fracción en un byte por eje (src/posicion-compacta.js): la
+  // malla lleva el origen y el paso
+  position: { campo: 'posiciones', n: 3, Tipo: Int16Array, compacta: 'enteros' },
+  aFino: { campo: 'posiciones', n: 3, Tipo: Uint8Array, compacta: 'finos' },
   // las normales en un byte por componente y la vida en bytes: son millones de vértices
   normal: { campo: 'normales', n: 3, Tipo: Int8Array, normalizado: true },
   // aInfo.z: estilo en el byte bajo, paleta colonial opcional en el alto.
@@ -441,7 +444,7 @@ export function paqueteDeGeometria(crudo) {
   const compacta = compactarPosiciones(crudo.posiciones)
   for (const [nombre, { campo, Tipo, normalizado, relativa, compacta: esPosicion }] of Object.entries(ATRIBUTOS)) {
     const origen = crudo[campo]
-    if (esPosicion) { atributos[nombre] = compacta.enteros; continue }
+    if (esPosicion) { atributos[nombre] = compacta[esPosicion]; continue }
     if (Tipo === Float32Array) { atributos[nombre] = origen; continue }
     if (relativa) { atributos[nombre] = anclasRelativas(origen, compacta); continue }
     const destino = new Tipo(origen.length)

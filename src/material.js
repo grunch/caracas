@@ -12,6 +12,7 @@ import {GLSL_MANZANAS_MODERNAS,uniformsManzanasModernas} from './suelo-manzanas-
 import { MeshLambertMaterial, ShaderMaterial, DoubleSide, Vector2, Vector4, DataTexture } from 'three'
 import { RANURAS } from './teselas.js'
 import { PASO_ANCLA_M } from './ancla.js'
+import { FINOS_POR_PASO } from './posicion-compacta.js'
 import { GLSL_RELIEVE, GLSL_TERRAZAS_TAPADAS, uniformsRelieve } from './relieve.js'
 import { SIN_LINEA_DE_TIEMPO } from './epocas.js'
 import { GLSL_AZAR, GLSL_PRETIL } from './shader/comun.js'
@@ -215,11 +216,11 @@ export function crearMaterialCiudad({
 }
 
 /**
- * El vértice, en metros del mundo. Las casas traen la posición en enteros desde el origen de su baldosa y la
- * matriz de su malla la lleva al mundo (src/posicion-compacta.js, src/casas.js); el suelo, con la matriz
- * identidad, ya viene en el mundo. Todo lo demás (la ola, el relieve, el apoyo) trabaja sobre este punto.
+ * El vértice, en metros del mundo. Las casas traen la posición en enteros desde el origen de su baldosa, con
+ * la fracción aparte (aFino), y la matriz de su malla la lleva al mundo (src/posicion-compacta.js,
+ * src/casas.js); el suelo, con la matriz identidad y sin aFino (un atributo que falta vale 0), ya viene en el mundo. Todo lo demás (la ola, el relieve, el apoyo) trabaja sobre este punto.
  */
-const VERTICE_EN_MUNDO = /* glsl */ 'vec3 enMundo = (modelMatrix * vec4(position, 1.0)).xyz;'
+const VERTICE_EN_MUNDO = /* glsl */ `vec3 enMundo = (modelMatrix * vec4(position + aFino * ${1 / FINOS_POR_PASO}, 1.0)).xyz;`
 
 /** En vez de worldpos_vertex: `transformed` ya está en el mundo, no hay que pasarlo otra vez por la matriz. */
 const VERTICE_YA_EN_MUNDO = /* glsl */ `

@@ -56,8 +56,9 @@ describe('compactarPosiciones: metros del mundo → enteros de 16 bits y su frac
 
   test('lejos de la plaza, x y z vuelven exactas: dos paredes en el mismo plano siguen en el mismo plano', () => {
     // Arrange: float32 a más de 512 m del origen del mundo (ahí su rejilla es más gruesa que la nuestra)
-    const posiciones = new Float32Array([4000.253, 0, -1200.507, 4010.751, 0, -1190.249, -777.123, 0, 2345.678])
-    const paquete = paqueteDeGeometria(crudo({ posiciones: [...posiciones] }))
+    const posiciones = new Float32Array([4000.253, 0, -1200.507, 4010.751, 0, -1190.249, 4123.456, 0, -1300.789])
+    const { enteros, finos, origen, paso } = compactarPosiciones(posiciones)
+    const paquete = { atributos: { position: enteros, aFino: finos }, origen, paso }
 
     // Act + Assert
     for (let k = 0; k < 3; k++) {
