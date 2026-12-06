@@ -30,6 +30,58 @@ export function resumirTareas(largas) {
   return { cuantas: largas.length, sumaMs: duraciones.reduce((s, d) => s + d, 0), mayorMs: duraciones.length ? Math.max(...duraciones) : 0 }
 }
 
+const SIN_NADA = Object.freeze({ t: 0, c: 0 })
+const restar = (a, b) => ({ triangulos: a.t - b.t, llamadas: a.c - b.c })
+const sumar = (a, b) => ({ triangulos: a.triangulos + b.triangulos, llamadas: a.llamadas + b.llamadas })
+const BYTES_SUPUESTOS = 4 // un atributo que soltó su arreglo sin anotar su tipo: se cuenta como float32
+const BYTES_POR_MB = 1048576
+const enMB = (bytes) => +(bytes / BYTES_POR_MB).toFixed(1)
+
+/**
+ * Un cuadro repartido por pase y por categoría (#614). Cada cuenta es `{ t: triángulos, c: llamadas }` de un
+ * cuadro entero: `todo` rehaciendo el mapa de sombras, `sinSombras` reusándolo (solo el pase principal), y
+ * `sinCada`, lo mismo con una pieza de la escena escondida (`{ categoria, conSombras, sinSombras }`). Lo que
+ * deja de dibujarse al esconder una pieza es lo que ella cuesta; las piezas de una misma categoría se suman y
+ * las que no dibujan nada no aparecen.
+ */
+export function desglosarCuadro({ todo, sinSombras, sinCada }) {
+  const total = {
+    triangulos: todo.t, llamadas: todo.c,
+    principal: restar(sinSombras, SIN_NADA), sombras: restar(todo, sinSombras),
+  }
+  const categorias = {}
+  for (const pieza of sinCada) {
+    const entera = restar(todo, pieza.conSombras)
+    if (entera.triangulos === 0 && entera.llamadas === 0) continue
+    const principal = restar(sinSombras, pieza.sinSombras)
+    const sombras = { triangulos: entera.triangulos - principal.triangulos, llamadas: entera.llamadas - principal.llamadas }
+    const previa = categorias[pieza.categoria]
+    categorias[pieza.categoria] = previa
+      ? { principal: sumar(previa.principal, principal), sombras: sumar(previa.sombras, sombras) }
+      : { principal, sombras }
+  }
+  return { total, categorias }
+}
+
+/**
+ * Lo que ocupa en la GPU la geometría de cada categoría, en MB, y cuánto de eso es de cada atributo (#614).
+ * `atributos`: `{ categoria, nombre, cuenta, porElemento, bytesPorValor }`, cada búfer una sola vez. Sin
+ * `bytesPorValor` se suponen 4, y `supuestos` dice en cuántos.
+ */
+export function resumirGeometria(atributos) {
+  const bytes = {}
+  for (const { categoria, nombre, cuenta, porElemento, bytesPorValor } of atributos) {
+    const grupo = (bytes[categoria] ??= { total: 0, porNombre: {}, supuestos: 0 })
+    const propios = cuenta * porElemento * (bytesPorValor ?? BYTES_SUPUESTOS)
+    grupo.total += propios
+    grupo.porNombre[nombre] = (grupo.porNombre[nombre] ?? 0) + propios
+    if (bytesPorValor == null) grupo.supuestos++
+  }
+  return Object.fromEntries(Object.entries(bytes).map(([categoria, { total, porNombre, supuestos }]) => [categoria, {
+    MB: enMB(total), atributos: Object.fromEntries(Object.entries(porNombre).map(([n, b]) => [n, enMB(b)])), supuestos,
+  }]))
+}
+
 /** Lo que el presupuesto mira, sacado de la medición entera (lo que no se midió queda en null). */
 export function valoresDelPresupuesto(medicion) {
   const centro = medicion.cuadro?.centro ?? null
@@ -40,6 +92,27 @@ export function valoresDelPresupuesto(medicion) {
     heapMB: medicion.memoria?.heapMB ?? null,
     triangulosCentro: centro?.triangulos ?? null,
     msPorCuadroCentro: centro?.medianaMs ?? null,
+    // la vista del valle y la VRAM estimada (#614): donde más se dibuja y lo que cierra pestañas en un teléfono
+    triangulosValle: medicion.cuadro?.valle?.triangulos ?? null,
+    llamadasValle: medicion.cuadro?.valle?.llamadas ?? null,
+    vramGeometriaMB: medicion.vram?.geometriaMB ?? null,
+    vramTexturasMB: medicion.vram?.texturasMB ?? null,
+  }
+}
+
+/**
+ * El presupuesto con que se compara una medición de la época `año` (#614): los topes y las metas generales
+ * (medidos en 1772, la época con que abre el sitio) y, encima, los propios de esa época si los declara en
+ * `porEpoca`. 1946 dibuja más del doble que 1772: con los topes generales viviría en rojo, y sin topes
+ * propios nadie avisaría de una subida ahí.
+ */
+export function presupuestoDeEpoca(presupuesto, año) {
+  const propio = presupuesto.porEpoca?.[año]
+  if (!propio) return presupuesto
+  return {
+    ...presupuesto,
+    topes: { ...presupuesto.topes, ...propio.topes },
+    metas: { ...presupuesto.metas, ...propio.metas },
   }
 }
 
