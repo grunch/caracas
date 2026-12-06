@@ -170,7 +170,10 @@ describe('construirHitos', () => {
     // La estación de Caño Amarillo (#563, dos plantas: antes y desde 1936) suma 2.076: contra main en 59b453a9, que mide
     // 725.515 y 1.205.968, se miden 727.591 y 1.208.044; los topes suben a 730.000 y 1.211.000 (lo medido más 2.000,
     // redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(730_000)
+    // La estación Santa Rosa (#564, la planta de 1889) suma 656 sobre la de Caño Amarillo (#582): esa mide 729.683 y 1.210.136,
+    // esta 730.339 y 1.210.792; el tope de antes de 1936 sube a 733.000 (lo medido más 2.000, redondeado hacia arriba) y el
+    // del total queda en 1.214.000, en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(733_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
     // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
