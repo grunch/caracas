@@ -413,7 +413,9 @@ describe('el cambio de época: el tren espera a su vía (#599)', () => {
   const ANCHO = 260
   const transicion = (de, a, ola) => ({ de, a, ola, ancho: ANCHO })
   const distancias = (tren) => tren.vehiculos.map((v) => Math.hypot(v.x, v.z))
-  const laGuaira = (c) => c.estado().trenes.find((t) => t.linea === 'la-guaira')
+  // los de la época que se mira y los que se están yendo con la ola (estado().saliendo)
+  const todos = (c) => [...c.estado().trenes, ...(c.estado().saliendo ?? [])]
+  const laGuaira = (c) => todos(c).find((t) => t.linea === 'la-guaira')
 
   /** La capa quieta con la ciudad en pie y la cámara sobre la locomotora de La Guaira de 1889. */
   function sobreLaGuaira() {
@@ -486,7 +488,7 @@ describe('el cambio de época: el tren espera a su vía (#599)', () => {
     // Act: la ola de época de la plaza al borde de la hoja, en pasos de 50 m
     for (let ola = 0; ola <= 9000; ola += 50) {
       c.actualizar({ camara: cam, epoca: transicion(E1889, E1911, ola) })
-      for (const tren of c.estado().trenes) {
+      for (const tren of todos(c)) {
         const vistos = tren.vehiculos.filter((v) => v.dibujado)
         if (!vistos.length) continue
         dibujados[tren.año]++
@@ -520,7 +522,7 @@ describe('el cambio de época: el tren espera a su vía (#599)', () => {
     const pasada = laGuaira(c)
     U.uEpocaDe.value = E1889; U.uEpocaA.value = E1911; U.uOlaEpoca.value = 0
     c.actualizar({ camara: cam, epoca: E1911 })
-    const durante = c.estado().trenes.map((t) => t.ruta).sort()
+    const durante = todos(c).map((t) => t.ruta).sort()
     U.uOlaEpoca.value = 9000
     c.actualizar({ camara: cam, epoca: E1911 })
 
@@ -531,11 +533,25 @@ describe('el cambio de época: el tren espera a su vía (#599)', () => {
     expect(c.estado().trenes.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1911).map((r) => r.id).sort())
   })
 
+  test('estado().trenes son solo los de la época que se mira, también en plena ola; los que se van, en saliendo', () => {
+    // Arrange: lo que leen los E2E (window.lab.trenes) apenas cambia uEpocaA, sin esperar a la ola (#607)
+    const { c, cam } = sobreLaGuaira()
+
+    // Act
+    c.actualizar({ camara: cam, epoca: transicion(E1911, E1889, 0) })
+    const { trenes, saliendo, epoca } = c.estado()
+
+    // Assert
+    expect(epoca).toBe(E1889)
+    expect(trenes.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1889).map((r) => r.id).sort())
+    expect(saliendo.map((t) => t.ruta).sort()).toEqual(rutasConTren(E1911).map((r) => r.id).sort())
+  })
+
   test('al asentarse la época quedan solo sus trenes, los mismos que venían corriendo (sin rearmarlos)', () => {
     // Arrange
     const { c, cam } = sobreLaGuaira()
     c.actualizar({ camara: cam, epoca: transicion(E1889, E1911, 300) })
-    const durante = c.estado().trenes.map((t) => t.ruta).sort()
+    const durante = todos(c).map((t) => t.ruta).sort()
     const grupos1911 = c.grupo.children.filter((g) => g.name.endsWith('1911'))
 
     // Act
