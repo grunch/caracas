@@ -303,6 +303,8 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
+  los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
