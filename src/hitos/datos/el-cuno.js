@@ -41,7 +41,7 @@ export const casaDeMoneda = Object.freeze({
   nace: 3, muere: 4,
   planta: PIEZAS_20_PX.map((p) => p.map((v) => [...v])),
   suprime: PIEZAS_20_PX.map((p) => p.map((v) => [...v])),
-  sinArboles: PIEZAS_20_PX.map((p) => p.map((v) => [...v])),
+  sinArboles: PIEZAS_20_PX.map((p) => p.map((v) => [...v])), solarCompleto: true,
   partes: [{ tipo: 'prismas', poligonos: enMetros(PIEZAS_20_PX, ORIGEN_1889), alto: PISOS_EL_CUNO * ALTO_PISO_PUBLICO_M }],
   fuente: `${MESTRE}; ${RECOPILACION}; ${TORREALBA}; ver docs/el-cuno-integracion.md`,
   verificar: [
@@ -61,7 +61,7 @@ export const cuartelDelCuno = Object.freeze({
   id: 'cuartel-del-cuno', nombre: 'Cuartel del Cuño', x: ORIGEN_1911[0], y: ORIGEN_1911[1], eje: [1, 0], nace: 4, muere: 5,
   planta: [CONTORNO_37_PX.map((v) => [...v])],
   suprime: [CONTORNO_37_PX.map((v) => [...v])],
-  sinArboles: [CONTORNO_37_PX.map((v) => [...v])],
+  sinArboles: [CONTORNO_37_PX.map((v) => [...v])], solarCompleto: true,
   partes: [{ tipo: 'prismas', poligonos: enMetros([CONTORNO_37_PX], ORIGEN_1911), alto: PISOS_EL_CUNO * ALTO_PISO_PUBLICO_M }],
   fuente: `${RAZETTI}; ${TORREALBA} («A partir de 1909 en el establecimiento funcionó el llamado «Cuartel del Cuño»»); ver docs/el-cuno-integracion.md`,
   verificar: [

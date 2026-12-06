@@ -72,6 +72,8 @@ describe('El Cuño frente a Caja de Agua (#604): un hito por plano', () => {
     expect(Math.abs(cruz) / Math.hypot(se[0] - so[0], se[1] - so[1])).toBeLessThan(0.5)
     expect(Math.round(PIEZAS_20_PX.reduce((s, p) => s + areaM2(p), 0))).toBe(GEO.bloque20.areaM2)
     expect(casaDeMoneda.planta).toEqual(PIEZAS_20_PX.map((p) => p.map((v) => [...v])))
+    // solar completo en las dos fases: se va toda casa genérica que comparta área con la planta (puerta del #466)
+    for (const h of elCuno) expect(h.solarCompleto, h.id).toBe(true)
   })
 
   test('la planta de 1911 es el bloque n.º 37 del dossier, sin forzar la de 1889', () => {
