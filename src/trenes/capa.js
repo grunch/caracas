@@ -10,9 +10,11 @@
  * (src/trenes/material.js).
  *
  * El cambio de época (#599): la vía espera a la ola de época (src/hitos/material.js, epocaAqui) y el tren también.
- * Mientras pasa, la capa tiene los trenes de las dos épocas; detrás del frente rige la de destino y delante, la de
- * origen. Un tren de destino solo se dibuja (y se toca) si todos sus vehículos quedan donde la ola ya pasó entera,
- * y uno de origen, si ninguno quedó alcanzado: entero o nada, nunca un vagón fuera del trazado de su época.
+ * La época de una vía no se mide en el vehículo sino en el origen del hito que la lleva (src/hitos/lienzo.js fija
+ * aHito.x ahí): las de fuera de los patios cambian en la plaza; las de cada patio, en el origen del patio
+ * (MARCOS_VIAS). Mientras pasa la ola, la capa tiene los trenes de las dos épocas: uno de destino solo se dibuja (y
+ * se toca) cuando la ola pasó entera por todos esos orígenes, y uno de origen, mientras no alcanzó a ninguno: entero
+ * o nada, nunca un vagón fuera del trazado de su época.
  *
  * Tocar un tren (un clic o un toque en el lienzo, sin arrastrar) abre la ficha de su línea: la capa lanza el evento
  * `abrirtren` con su contenido por época (src/trenes/ficha.js), y src/ficha-panel.js lo muestra.
@@ -41,6 +43,18 @@ const ARRASTRE_PX = 6 // un toque que se movió más que esto es un arrastre de 
 const comoCambio = (e, U) => (typeof e === 'object' ? e : {
   de: U?.uEpocaDe?.value ?? e, a: e, ola: U?.uOlaEpoca?.value ?? Infinity, ancho: U?.uAnchoOla?.value ?? 1,
 })
+
+/**
+ * Los hitos que llevan las vías de los trenes, con su origen en píxeles del escaneo (el marco de cada uno): las de
+ * fuera de los patios (src/hitos/datos/ferrocarriles-lineas.js) y los tres patios (src/hitos/datos/ferrocarriles.js).
+ * Copiados para no traer los datos de los hitos al JS de los trenes; tests/unit/trenes-capa.test.js los coteja.
+ */
+export const MARCOS_VIAS = Object.freeze([
+  Object.freeze({ id: 'lineas-ferrocarril', x: 8968.2, y: 6839 }),
+  Object.freeze({ id: 'patio-la-guaira', x: 7000, y: 6300 }),
+  Object.freeze({ id: 'patio-central', x: 13500, y: 7690 }),
+  Object.freeze({ id: 'patio-palo-grande', x: 4800, y: 8700 }),
+])
 
 const suave = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
 
@@ -79,6 +93,10 @@ export function crearCapaTrenes({
   const frustum = new Frustum()
   const m = new Matrix4()
   const [f, s, u, arriba] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(0, 1, 0)]
+
+  // dónde cambian de época las vías (la distancia de cada hito a la plaza): la más cercana y la más lejana
+  const distVias = MARCOS_VIAS.map(({ x, y }) => { const p = coords.aMundo(x, y); return Math.hypot(p.x, p.z) })
+  const [viaCerca, viaLejos] = [Math.min(...distVias), Math.max(...distVias)]
 
   const activo = () => !minimo && !reducirMovimiento()
   const pedir = () => { cuadrosPedidos++; pedirCuadro(2) }
@@ -157,13 +175,14 @@ export function crearCapaTrenes({
   }
 
   /**
-   * Si el tren tiene su vía a `dist` metros de la plaza: el de destino, con la ola ya pasada entera (allí la vía de
-   * su época está en pie); el de origen, con la ola sin llegar (allí sigue la suya). Asentada la época, siempre.
+   * Si el tren, con un vehículo a `dist` metros de la plaza, tiene sus vías en pie: el de destino, con la ola ya
+   * pasada entera por el origen de todos los hitos de vías y por el vehículo (que tampoco se adelante a la ciudad de
+   * alrededor); el de origen, con la ola sin llegar a ninguno de esos orígenes. Asentada la época, siempre.
    */
   function tieneVia(tren, dist) {
     const { de, a, ola, ancho } = cambio
     if (de === a) return true
-    return tren.origen ? ola - dist <= 0 : ola - dist >= ancho
+    return tren.origen ? ola - Math.min(viaCerca, dist) <= 0 : ola - Math.max(viaLejos, dist) >= ancho
   }
 
   /**

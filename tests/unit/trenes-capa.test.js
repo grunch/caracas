@@ -444,7 +444,7 @@ describe('el cambio de época: el tren espera a su vía (#599)', () => {
     toques.emitir('click', { target: LIENZO, ...punto })
     const tocadosAntes = toques.abiertos.length
     const pedidosAntes = pedidos.length
-    const pasada = Math.max(...distancias(antes)) + ANCHO + 1
+    const pasada = Math.max(...distancias(antes), ...distVias) + ANCHO + 1 // también por el origen de cada hito de vías
     c.actualizar({ camara: cam, epoca: transicion(E1843, E1889, pasada) })
     const despues = laGuaira(c)
     toques.emitir('pointerdown', { target: LIENZO, ...punto })
