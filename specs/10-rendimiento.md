@@ -298,6 +298,11 @@ casas salen con los mismos índices y no más lentas).
   según lo lejos que quede de la cámara (entero hasta 900 m, reducido desde 1 000 m; 350 y 420 m en liviano). En
   1946 son 818 mil triángulos menos por cuadro en las vistas del centro y del valle, a cambio de 13,4 MB más de
   geometría, que la fase 2 del #614 recupera al compactar los atributos (#614, fase 1.3).
+- **El suelo se lee solo donde hay suelo** (`src/material.js`): el fragmento de la ciudad leía el plano, la
+  segmentación, los rótulos, las calles y el verde (más de doce texturas) también en paredes y techos, para
+  multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
+  misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
+  es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
