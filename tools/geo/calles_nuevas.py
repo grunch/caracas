@@ -13,7 +13,9 @@ las calles de 1772 a las de 1936, con tools/geo/calce_correlacion.py) y se corri
 
 El eje de hoy de OpenStreetMap, llevado al mosaico, corre a veces unos metros fuera del centro de la calle del plano
 de 1936, sobre una fachada: cada tramo de 1936 se corre al centro de la calle del plano (tools/geo/ejes_1936.py,
-`ejes_de_1936`; queda anotado `desvio1936_m`), sin dejar cruces sin nudo y con las mismas caras.
+`ejes_de_1936`; queda anotado `desvio1936_m`), sin dejar cruces sin nudo y con las mismas caras. Antes, donde una
+avenida de hoy tiene dos calzadas sobre una sola calle del plano, queda un solo eje (tools/geo/calzadas_1936.py,
+`una_calzada`; la otra calzada sale de 1936 con `gemela1936`).
 
 Salidas: los tramos clasificados (JSON) y lo edificado de 1772 ya corregido (PNG, en píxeles del mosaico).
 Con ellos tools/geo/vectorizar.py arma las cuadras de cada época por las caras de la red.
@@ -32,6 +34,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from calce_correlacion import corrimiento  # noqa: E402
+from calzadas_1936 import una_calzada  # noqa: E402
 from ejes_1936 import ejes_de_1936  # noqa: E402
 
 PASO_M, VENTANA_M, BUSQUEDA_M = 60.0, 70.0, 28.0   # la malla del corrimiento local (la búsqueda, menos de media cuadra)
@@ -122,8 +125,9 @@ def main():
     verificadas = json.loads((Path(__file__).with_name('calles-historicas.json')).read_text())
     clasificados = completar(clasificados, verificadas['tramos'], a.escala)
     # el eje de cada tramo de 1936 en el centro de la calle del plano, no sobre una fachada (#269): de ese eje salen
-    # la reserva de calzada de vectorizar.py, las caras de las cuadras y el núcleo de calzada
-    clasificados = ejes_de_1936(clasificados, clases, a.escala)
+    # la reserva de calzada de vectorizar.py, las caras de las cuadras y el núcleo de calzada; antes, un solo eje
+    # donde hoy hay dos calzadas sobre una calle del plano (#269, paso 2)
+    clasificados = ejes_de_1936(una_calzada(clasificados, clases, a.escala), clases, a.escala)
     Path(a.salida).write_text(json.dumps({'tramos': clasificados}))
     grande = cv2.resize(edificado.astype(np.uint8), (forma[1] * escala, forma[0] * escala), interpolation=cv2.INTER_NEAREST)
     if not cv2.imwrite(a.edificado, grande[:clases.shape[0], :clases.shape[1]] * 255):

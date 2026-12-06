@@ -1,0 +1,70 @@
+{
+ "nota": "El tranvía de La Pastora (#274): esquinas, tramos y medición. El texto y las fuentes, en docs/tranvia-la-pastora.md; los datos, en src/hitos/datos/tranvia-la-pastora.js. La clave «generado» la escribe tools/tranvia-la-pastora.mjs.",
+ "metodo": [
+  "Las esquinas que nombra Cilento se buscaron por nombre en el callejero del plano DCN de 1936 (tools/geo/esquinas/1936-esquinas.json) y se usa su punto tal cual.",
+  "Cada tramo une dos esquinas; donde la calle no es recta, lleva puntos de paso: la esquina de La Torre y vértices de la línea roja del plano de 1911 (src/hitos/datos/tranvias-vias.js).",
+  "Confirmado: las dos esquinas las nombra Cilento y están en el callejero, y la línea de 1911 pasa a menos de 15 m de todo el tramo (sus huecos bajo los rótulos miden unos 30 m; lo comprueba tests/unit/tranvia-la-pastora.test.js). Provisional: falta alguna de las tres cosas.",
+  "Lo pisado: el largo del eje dentro de cada manzana de los informes de retiro de 1936 y 1946 (fuentes/derivados/retiro<año>/manzanas-<año>-informe.json; el límite de la manzana cuando lo tiene)."
+ ],
+ "guia1933": {
+  "fuente": "https://fundaayc.com/wp-content/uploads/2023/09/1933-copia.jpg",
+  "otraReproduccion": "https://www.bn.gov.ar/micrositios/admin_assets/issues/files/89fb1779c59655b848af6a66e3a9b2af.pdf#page=49",
+  "tamano": "690 × 552 px (FAC); la de la Biblioteca Nacional Mariano Moreno es una imagen de 791 × 564 px dentro del PDF",
+  "leyenda": [
+   "Ferrocarriles",
+   "Linderos de parroquia",
+   "Líneas de autobuses y camionetas",
+   "Líneas de tranvías"
+  ],
+  "lectura": "La tabla «Tranvías urbanos» trae una fila «Plaza Bolívar – La Pastora» (lectura dudosa: las letras miden 2 o 3 px). El plano dibuja una línea gruesa que sale del centro hacia el norte y sube en zigzag hasta La Pastora, como la describe Cilento. A esa resolución no se distingue el signo de tranvía del de autobuses y camionetas: los dos son líneas gruesas negras.",
+  "noPrueba": "La guía prueba la línea representada en 1933, no que siguiera en servicio en 1936 o en 1946."
+ },
+ "generado": {
+  "largoM": 1941.8,
+  "vertices": 21,
+  "pisado": {
+   "1936": {
+    "ejeDentroM": 187.8,
+    "manzanas": [
+     {
+      "id": "U1843-0024-A0-R1",
+      "ejeDentroM": 75.3
+     },
+     {
+      "id": "M5-0722-A1",
+      "ejeDentroM": 68.3
+     },
+     {
+      "id": "M4-0032-A0",
+      "ejeDentroM": 27.4
+     },
+     {
+      "id": "V1772-36949-0-0",
+      "ejeDentroM": 16.8
+     }
+    ]
+   },
+   "1946": {
+    "ejeDentroM": 187.8,
+    "manzanas": [
+     {
+      "id": "U1843-0024-A0-R1",
+      "ejeDentroM": 75.3
+     },
+     {
+      "id": "M5-0722-A1",
+      "ejeDentroM": 68.3
+     },
+     {
+      "id": "M4-0032-A0",
+      "ejeDentroM": 27.4
+     },
+     {
+      "id": "V1772-36949-0-0",
+      "ejeDentroM": 16.8
+     }
+    ]
+   }
+  }
+ }
+}

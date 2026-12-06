@@ -3,7 +3,7 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { PerspectiveCamera } from 'three'
+import { PerspectiveCamera, Vector3 } from 'three'
 import { crearCapaTrenes } from '../../src/trenes/capa.js'
 import { planDeViaje, estadoEn, estadoQuieto, TRENES } from '../../src/trenes/movimiento.js'
 import { RUTAS } from '../../src/trenes/rutas.js'
@@ -291,6 +291,104 @@ describe('la pose de cada vehículo', () => {
     expect(m[13]).toBeCloseTo(suelo(p.x, p.z), 1)
     expect(m[0]).toBeCloseTo(Math.cos(loco.rumbo), 3)
     expect(m[2]).toBeCloseTo(Math.sin(loco.rumbo), 3)
+  })
+})
+
+/** Un blanco de eventos de mentira (la ventana) y el lienzo de 800 × 500 px. */
+function ventana() {
+  const oyentes = {}
+  const abiertos = []
+  return {
+    oyentes, abiertos,
+    addEventListener: (tipo, f) => { (oyentes[tipo] ??= []).push(f) },
+    dispatchEvent: (ev) => { if (ev.type === 'abrirtren') abiertos.push(ev.detail); return true },
+    emitir: (tipo, ev) => { for (const f of oyentes[tipo] ?? []) f({ type: tipo, ...ev }) },
+  }
+}
+const LIENZO = { tagName: 'CANVAS', getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 500 }) }
+const enPantalla = (cam, p) => {
+  const v = new Vector3(p.x, p.y, p.z).project(cam)
+  return { clientX: ((v.x + 1) / 2) * 800, clientY: ((1 - v.y) / 2) * 500 }
+}
+
+describe('tocar un tren (#554, T82.TREN.5)', () => {
+  function sobreElCentral() {
+    const toques = ventana()
+    const { c } = capa({ quieto: true, toques })
+    const v = estadoQuieto(planDeViaje(rutasConTren(E1911).find((r) => r.linea === 'central'))).vehiculos[0]
+    const cam = camara({ ...coords.aMundo(v.x, v.y), alto: 150 })
+    cam.aspect = 800 / 500
+    cam.updateProjectionMatrix()
+    c.actualizar({ camara: cam, epoca: E1911 })
+    const central = c.estado().trenes.find((t) => t.linea === 'central')
+    return { c, toques, cam, central }
+  }
+
+  test('tocar la locomotora en pantalla abre la ficha de su línea (evento «abrirtren»), con su contenido por época', () => {
+    // Arrange
+    const { toques, cam, central } = sobreElCentral()
+    const punto = enPantalla(cam, central.vehiculos[0])
+    // Act
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    // Assert
+    expect(toques.abiertos).toHaveLength(1)
+    const [detalle] = toques.abiertos
+    expect(detalle).toMatchObject({ id: 'tren:central', linea: 'central' })
+    expect(detalle.x).toBeCloseTo(central.vehiculos[0].x, 6)
+    expect(detalle.z).toBeCloseTo(central.vehiculos[0].z, 6)
+    expect(detalle.contenidoEn(E1911)).toMatchObject({ titulo: 'Ferrocarril Central de Venezuela', año: 1911 })
+  })
+
+  test('arrastrar la vista (el toque se movió) o tocar lejos del tren no abre nada; tocar fuera del lienzo tampoco', () => {
+    const { toques, cam, central } = sobreElCentral()
+    const punto = enPantalla(cam, central.vehiculos[0])
+    toques.emitir('pointerdown', { target: LIENZO, clientX: punto.clientX - 40, clientY: punto.clientY })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    toques.emitir('pointerdown', { target: LIENZO, clientX: 2, clientY: 2 })
+    toques.emitir('click', { target: LIENZO, clientX: 2, clientY: 2 })
+    toques.emitir('pointerdown', { target: { tagName: 'BUTTON' }, ...punto })
+    toques.emitir('click', { target: { tagName: 'BUTTON' }, ...punto })
+    expect(toques.abiertos).toEqual([])
+  })
+
+  test('un arrastre que se aleja y vuelve al punto de partida tampoco abre la ficha', () => {
+    const { toques, cam, central } = sobreElCentral()
+    const punto = enPantalla(cam, central.vehiculos[0])
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('pointermove', { target: LIENZO, clientX: punto.clientX + 40, clientY: punto.clientY })
+    toques.emitir('pointermove', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    expect(toques.abiertos).toEqual([])
+    // y el siguiente toque quieto sí
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    expect(toques.abiertos).toHaveLength(1)
+  })
+
+  test('con la ola sin pasar sobre el tren (no se dibuja) no se puede tocar, aunque su opacidad sea 1', () => {
+    const toques = ventana()
+    const U = { uOla: { value: 1e5 }, uAnchoOla: { value: 260 } }
+    const { c } = capa({ quieto: true, toques, U })
+    const v = estadoQuieto(planDeViaje(rutasConTren(E1911).find((r) => r.linea === 'central'))).vehiculos[0]
+    const cam = camara({ ...coords.aMundo(v.x, v.y), alto: 150 })
+    cam.aspect = 800 / 500
+    cam.updateProjectionMatrix()
+    c.actualizar({ camara: cam, epoca: E1911 })
+    const central = c.estado().trenes.find((t) => t.linea === 'central')
+    expect(central.vehiculos[0].dibujado).toBe(true)
+    const punto = enPantalla(cam, central.vehiculos[0])
+    U.uOla.value = 0 // la ciudad vuelve a acostarse: el vértice ya no lo dibuja
+    c.actualizar({ camara: cam, epoca: E1911 })
+    expect(c.estado().trenes.find((t) => t.linea === 'central').vehiculos.every((x) => !x.dibujado && x.opacidad === 1)).toBe(true)
+    toques.emitir('pointerdown', { target: LIENZO, ...punto })
+    toques.emitir('click', { target: LIENZO, ...punto })
+    expect(toques.abiertos).toEqual([])
+  })
+
+  test('el estado de los E2E trae el largo de cada vehículo, que es lo que se toca', () => {
+    const { central } = sobreElCentral()
+    expect(central.vehiculos.map((v) => v.largoM)).toEqual(TRENES.central.vehiculos.map((v) => v.largoM))
   })
 })
 
