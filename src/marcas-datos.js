@@ -323,7 +323,7 @@ export const MARCAS = Object.freeze([
   // --- el oeste: Miraflores, Caño Amarillo, Palo Grande, El Paraíso ---
   { id: 'miraflores', hito: 'miraflores', nombre: 'Miraflores', nivel: 2, alto: 8, fuente: `${P36} («Palacio Miraflores»); panorámica de ~1903 (fuentes/imagenes)`,
     dudas: 'Como el hito: va desde 1911; si ya estaba en pie en 1889, a verificar.' },
-  { id: 'cano-amarillo', nombre: 'Estación de Caño Amarillo', x: 7040, y: 6420, nace: 3, nivel: 2, alto: 7, nota: 'El ferrocarril de La Guaira.',
+  { id: 'cano-amarillo', hito: 'estacion-la-guaira', nombre: 'Estación de Caño Amarillo', x: 6990, y: 6541, nace: 3, nivel: 2, alto: 7, nota: 'El ferrocarril de La Guaira.',
     fuente: `${P89} («Ferrocarril La Guaira a Caracas», estación); ${P36} («Estación del F.C. de La Guaira»)` },
   { id: 'viaducto-union', clase: 'obra-vial', nombre: 'Viaducto Unión', x: 7365, y: 6760, nace: 3, nivel: 3, alto: 6, fuente: `${P89} (leyenda de puentes: 13 «Gran viaducto “Unión”»; el dibujo lo trae hasta el pie de El Calvario); ${P11} (leyenda de puentes sobre el Caroata: IX «Viaducto Unión», «Calv.»); ${P36} («Viaducto Unión»)`, dudas: 'Nace en 1889 porque es el primer plano que lo nombra; la fecha de obra no está documentada con una fuente primaria (#267).' },
   { id: 'el-silencio', clase: 'sector', muere:6, nombre: 'El Silencio', x: 7850, y: 7180, nace: 5, nivel: 3, nota: 'El barrio, antes de la reurbanización.', fuente: `${P36} (esquina «El Silencio»)` },
