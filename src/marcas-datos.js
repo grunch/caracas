@@ -45,6 +45,7 @@ import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
 import { MARCAS_CAMINOS } from './caminos-datos.js'
 import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
+import { MARCAS_GASOMETRO } from './gasometro-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -323,7 +324,7 @@ export const MARCAS = Object.freeze([
   // --- el oeste: Miraflores, Caño Amarillo, Palo Grande, El Paraíso ---
   { id: 'miraflores', hito: 'miraflores', nombre: 'Miraflores', nivel: 2, alto: 8, fuente: `${P36} («Palacio Miraflores»); panorámica de ~1903 (fuentes/imagenes)`,
     dudas: 'Como el hito: va desde 1911; si ya estaba en pie en 1889, a verificar.' },
-  { id: 'cano-amarillo', nombre: 'Estación de Caño Amarillo', x: 7040, y: 6420, nace: 3, nivel: 2, alto: 7, nota: 'El ferrocarril de La Guaira.',
+  { id: 'cano-amarillo', hito: 'estacion-la-guaira', nombre: 'Estación de Caño Amarillo', x: 6990, y: 6541, nace: 3, nivel: 2, alto: 7, nota: 'El ferrocarril de La Guaira.',
     fuente: `${P89} («Ferrocarril La Guaira a Caracas», estación); ${P36} («Estación del F.C. de La Guaira»)` },
   { id: 'viaducto-union', clase: 'obra-vial', nombre: 'Viaducto Unión', x: 7365, y: 6760, nace: 3, nivel: 3, alto: 6, fuente: `${P89} (leyenda de puentes: 13 «Gran viaducto “Unión”»; el dibujo lo trae hasta el pie de El Calvario); ${P11} (leyenda de puentes sobre el Caroata: IX «Viaducto Unión», «Calv.»); ${P36} («Viaducto Unión»)`, dudas: 'Nace en 1889 porque es el primer plano que lo nombra; la fecha de obra no está documentada con una fuente primaria (#267).' },
   { id: 'el-silencio', clase: 'sector', muere:6, nombre: 'El Silencio', x: 7850, y: 7180, nace: 5, nivel: 3, nota: 'El barrio, antes de la reurbanización.', fuente: `${P36} (esquina «El Silencio»)` },
@@ -378,7 +379,7 @@ export const MARCAS = Object.freeze([
     nombres: [[3, 'Corazón de Jesús (en obras)', 'El plano de 1889 ya dibuja el templo; la capilla se inauguró en 1892.'], [4, 'Corazón de Jesús', 'La capilla del Catire, de los dominicos desde 1903.'], [5, 'Corazón de Jesús', 'Con las tres naves que los dominicos levantaron entre 1918 y 1923.']],
     fuente: `${P89} (templo XIV «Corazon de Jesus»); ${P11} (edificio rojo n.º 13 «Corazón de Jesús»); ${P36} (contorno del edificio en la esquina Corazón de Jesús); CCS Guía de arquitectura, ficha 56: https://guiaccs.com/obras/iglesia-del-sagrado-corazon-de-jesus/`,
     dudas: 'Plantas leídas a ojo sobre los planos de 1911 y 1936, sin mensura; ninguna altura está publicada. El plano de Mestre la dibuja en 1889, tres años antes de la inauguración, y no se sabe hasta dónde habían llegado las obras. No se copia la fachada de hoy: en 1956 se demolieron ocho metros de la principal para la avenida Fuerzas Armadas y la actual se reconstruyó en 1963 (docs/corazon-de-jesus-integracion.md).' },
-  { id: 'fc-central', nombre: 'Estación del Ferrocarril Central', x: 13380, y: 7640, nace: 3, nivel: 3, alto: 7, fuente: `${P89} (rótulos «Estación» y «Ferrocarril Central»); ${P36} («Estación del F.C. Central»)` },
+  { id: 'fc-central', hito: 'estacion-central', nombre: 'Estación del Ferrocarril Central', x: 13337, y: 7690, nace: 3, nivel: 3, alto: 7, fuente: `${P89} (rótulos «Estación» y «Ferrocarril Central»); ${P36} («Estación del F.C. Central»)` },
   { id: 'bellas-artes', hito: 'bellas-artes', nombres: [[5, 'Museo de Bellas Artes (sin inaugurar)', 'La nueva sede que dibuja el plano; inaugurada en 1938.'], [6, 'Museo de Bellas Artes', 'La sede inaugurada en 1938.']], nace: 5, nivel: 3, alto: 10, fuente: `${P36} («Museo de Bellas Artes»); Efraín Subero y Roldán Esteva Grillet, Museos, Fundación Empresas Polar: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/m/museos/; CCS Guía de arquitectura, ficha 75: https://guiaccs.com/obras/museo-de-bellas-artes/`, dudas: 'El plano muestra la sede, no acredita su apertura al público en 1936. Planta del plano de 1936; alturas sin fuente; pórtico, columnatas y relieves sin modelar (docs/museos-integracion.md).' },
   { id: 'museo-ciencias', hito: 'museo-ciencias', nombre: 'Museo de Ciencias', nace: 6, nivel: 3, alto: 13, nota: 'Inaugurado en 1940; el plano de 1946 lo rotula «Museo de Arqueología».', fuente: `plano DCN de 1946 («Museo de Arqueología»); ${P36} (el mismo contorno y el mismo rótulo, antes de construido); CCS Guía de arquitectura, ficha 74: https://guiaccs.com/obras/museo-de-ciencias/; Efraín Subero y Roldán Esteva Grillet, Museos, Fundación Empresas Polar: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/m/museos/`, dudas: 'El plano de 1936 ya lo dibuja, pero la guía CCS fecha el edificio en 1938 y el museo abrió en 1940: en 1936 no se dibuja. Alturas sin fuente (docs/museos-integracion.md).' },
   { id: 'san-bernardino', clase: 'sector', nombre: 'Urbanización San Bernardino', x: 12069, y: 5371, nace: 6, nivel: 1,
@@ -447,5 +448,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CAMINOS, // #270: los caminos de salida del plano de 1889, La Guaira y Petare (src/caminos-datos.js)
   ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
   ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
+  ...MARCAS_GASOMETRO, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, en 1889 (src/gasometro-datos.js)
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
 ])
