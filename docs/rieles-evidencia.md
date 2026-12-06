@@ -152,8 +152,9 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
   de 1911 (1.378 la del Gran Ferrocarril, casi todo entre La Cruz y Palo Grande, donde el modelo de 1911 conserva
   manzanas de 1843, «expansión de la época 2; conserva el tejido anterior»): la losa queda debajo de ellas, como en 1936.
 - Las cuatro instalaciones de Palo Grande del informe de 1891, comparadas con los edificios de los planos de 1911, 1936 y 1946 (hallazgo 10), sin volumen.
-- Un solo hito de estación: el edificio de pasajeros de Caño Amarillo (`estacion-la-guaira`, #563, con su dossier en
-  [`estaciones-integracion.md`](estaciones-integracion.md)). Ningún andén, taller ni placa giratoria, ningún riel de tranvía en 1936 ni 1946. `src/manejar.js` excluye el tranvía a propósito.
+- Dos hitos de estación: el edificio de pasajeros de Caño Amarillo (`estacion-la-guaira`, #563) y el de Santa Rosa
+  (`estacion-central-1889` y `estacion-central`, #564), con su dossier en
+  [`estaciones-integracion.md`](estaciones-integracion.md). Ningún andén, taller ni placa giratoria, ningún riel de tranvía en 1936 ni 1946. `src/manejar.js` excluye el tranvía a propósito.
 
 ## Correcciones listas para código
 
@@ -177,8 +178,8 @@ regenerar datos.
 ## Lo que no se modela
 
 El edificio de pasajeros de Caño Amarillo se levanta desde #563 con la planta del plano de 1936 y alturas estimadas
-sobre una foto de hacia 1890–1896 ([`estaciones-integracion.md`](estaciones-integracion.md)). Los otros dos quedan
-sin modelo: **no hay estudio en Miraflores** ni fuente para sus volúmenes (los planos dan galpones en planta, sin
+sobre una foto de hacia 1890–1896, y el de Santa Rosa desde #564 con la planta de cada plano y alturas estimadas sobre
+una postal de 1915 ([`estaciones-integracion.md`](estaciones-integracion.md)). La de Palo Grande queda sin modelo: **no hay estudio en Miraflores** ni fuente para sus volúmenes (los planos dan galpones en planta, sin
 alturas ni fachadas). Tampoco postes, catenaria ni rieles: ninguna fuente
 dice en qué calles había postes ni da el ancho de la vía, y la franja de 1911 es un signo, no los rieles.
 

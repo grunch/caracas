@@ -16,11 +16,11 @@ export const FICHAS_ESTE = Object.freeze({
   },
   'fc-central': {
     textos: [
-      [3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad: la línea abrió en 1886 hasta Petare. La vía que ves es la que el plano dibuja saliendo al este de la estación.'],
-      [4, 'El plano de 1911 dibuja los dos edificios de la «Estación del F.C.» y, al este de ellos, la vía que sigue por la calle hasta donde el plano la deja de dibujar: es la que ves. Las vías del patio no se leyeron. Desde 1907 la línea llevaba tranvías eléctricos hasta Petare.'],
+      [3, 'El plano de 1889 rotula aquí «Estación» y «Ferrocarril Central», al este de la ciudad: la línea abrió en 1886 hasta Petare. La vía que ves es la que el plano dibuja saliendo al este de la estación. El edificio es el que dibuja el plano, de unos 80 m con un resalto al sur, donde lo pone su calce: según Hannia Gómez se construyó en 1887, «con sus cinco columnas toscanas y su gran terraza sur».'],
+      [4, 'El plano de 1911 dibuja los dos edificios de la «Estación del F.C.» y, al este de ellos, la vía que sigue por la calle hasta donde el plano la deja de dibujar: es la que ves. Las vías del patio no se leyeron. Desde 1907 la línea llevaba tranvías eléctricos hasta Petare. El edificio que ves es el del oeste, el que tiene un resalto al sur, con la planta del plano de 1936: abajo, el pórtico de cinco columnas, y arriba un piso de madera, como en una postal de 1915. La Fundación Arquitectura y Ciudad la llama estación Santa Rosa, «también llamada Caracas»; se demolió en 1959.'],
       [5, 'El plano de 1936 rotula «Estación del F.C. Central» un abanico de cuatro vías que se juntan en una hacia el este, y esa sigue derecho por Sabana Grande hasta el borde del plano: son las que ves, también en 1946. La línea dejó de funcionar hacia 1947 y levantó los rieles en 1953.'],
     ],
-    dudas: 'Las vías van leídas a ojo sobre cada plano; la de 1889 cae, en el calce de su plano, unos 68 m al norte de la de 1936, y no se sabe si es el sitio o el calce. Si en 1946 había servicio no se sabe. La estación no se dibuja: no hay planta ni alzado publicados.',
+    dudas: 'Las vías van leídas a ojo sobre cada plano; la de 1889 cae, en el calce de su plano, unos 68 m al norte de la de 1936, y no se sabe si es el sitio o el calce. Si en 1946 había servicio no se sabe. Las plantas de la estación salen de los planos, leídas a ojo: la de 1889 es más grande y queda unos 125 m al este de la de 1911 y 1936, y no se sabe si es el mismo edificio dibujado de otro modo o el error del calce. Los pisos y las alturas se estiman sobre la postal de 1915; la terraza sur, la linterna y el segundo edificio no se dibujan.',
   },
   'corazon-de-jesus': {
     textos: [

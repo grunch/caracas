@@ -13,12 +13,20 @@ const gpu = process.env.ESTACIONES_GPU
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 // x y z en metros desde la Plaza Bolívar; la de Caño Amarillo, con la cámara al sur, como la foto DeGolyer
 const LA_GUAIRA = { x: -997, z: -144 }
+const CENTRAL = { x: 2184, z: 425 }
 const VISTAS = [
   ['la-guaira-1889', 3, { ...LA_GUAIRA, dist: 170, yaw: 0.35, pitch: 0.45 }],
   ['la-guaira-1911', 4, { ...LA_GUAIRA, dist: 170, yaw: 0.35, pitch: 0.45 }],
   ['la-guaira-1936', 5, { ...LA_GUAIRA, dist: 170, yaw: 0.35, pitch: 0.45 }],
   ['la-guaira-1946', 6, { ...LA_GUAIRA, dist: 170, yaw: 0.35, pitch: 0.45 }],
   ['la-guaira-arriba-1936', 5, { x: -990, z: -220, dist: 520, yaw: 0, pitch: 1.15 }],
+  // Santa Rosa: en 1889 el edificio de Mestre, donde lo pone su calce; desde 1911 el del plano de 1936
+  ['central-1889', 3, { x: 2300, z: 410, dist: 130, yaw: 0.35, pitch: 0.3 }],
+  ['central-1911', 4, { ...CENTRAL, dist: 150, yaw: 0.35, pitch: 0.45 }],
+  ['central-1936', 5, { ...CENTRAL, dist: 150, yaw: 0.35, pitch: 0.45 }],
+  ['central-1946', 6, { ...CENTRAL, dist: 150, yaw: 0.35, pitch: 0.45 }],
+  ['central-arriba-1889', 3, { x: 2250, z: 420, dist: 620, yaw: 0, pitch: 1.15 }],
+  ['central-arriba-1936', 5, { x: 2250, z: 420, dist: 620, yaw: 0, pitch: 1.15 }],
 ]
 const solo = process.env.ESTACIONES_SOLO?.split(',').map((s) => s.trim())
 const browser = await chromium.launch({ args: gpu })

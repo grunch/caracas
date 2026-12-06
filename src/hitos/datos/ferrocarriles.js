@@ -101,7 +101,7 @@ export const patioCentral = Object.freeze({
     ANCHO,
     'El plano de 1911 dibuja los edificios de la estación y no la vía: en 1911 no se dibuja ninguna, aunque la línea funcionaba (servía tranvías eléctricos hasta Petare desde 1907). El mapa no la inventa.',
     'En el calce de 1889 la vía cae unos 68 m al norte de la de 1936 (mediana, docs/ferrocarriles-georreferencia.json): no se sabe si es el sitio o el calce, que tiene pocas anclas en ese borde de la hoja. Se dibuja donde la pone el calce, con las manzanas de 1889.',
-    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas (deja de funcionar hacia 1947 y levanta los rieles en 1953) y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Si había servicio en 1946 no se sabe. La estación no se modela: no hay planta ni alzado publicados.',
+    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas (deja de funcionar hacia 1947 y levanta los rieles en 1953) y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Si había servicio en 1946 no se sabe. El edificio de la estación es otro hito: `estacion-central-1889` en 1889 y `estacion-central` desde 1911 (src/hitos/datos/estaciones.js, #564).',
   ],
 })
 

@@ -103,3 +103,68 @@ ni se marca una terminal aparte; los trenes del Gran Ferrocarril ya arrancan de 
 
 La marca `cano-amarillo` pasa a tener `hito: 'estacion-la-guaira'` y toma de él su posición, que ahora cae sobre el
 edificio. Se retiran sus cuatro límites R9 «hito pendiente» (`specs/reglas/limites-1889.json` … `limites-1946.json`).
+
+## Santa Rosa: la estación del Ferrocarril Central (#564)
+
+### Lo que dibuja cada plano
+
+| Plano | Lo leído | Medida | Dónde cae |
+|---|---|---|---|
+| Mestre, 1889 | El edificio rosado bajo «Estacion», del que sale al este la vía «Ferrocarril Central» hacia «Petare». Esquinas noroeste (13510, 7599), noreste (13666, 7628), sureste (13659, 7684) y suroeste (13501, 7654); un resalto en el frente sur de (13542, 7663) a (13610, 7694). Al norte, una franja sin color entre el edificio y la vía (¿andén?) | unos 79,5 × 28 m, girado unos 10,6°; el resalto, unos 37 × 9,3 m | centro en (13584, 7641): unos 125 m al este y 25 m al norte del de 1936 |
+| Razetti, 1911 | Dos edificios rojos bajo «Estación del F.C.». El del oeste, de unos 55 m con su filete, con un escalón en el frente sur; el del este, una barra de unos 85 m | — | el del oeste, centro en (13335, 7716): unos 13 m al sur del de 1936 |
+| DCN, 1936 | Al sur del abanico de vías, bajo «Estación del F.C. Central»: un cuerpo con esquinas noroeste (13291, 7666), noreste (13387, 7690), sureste (13385, 7712) y suroeste (13286, 7690), con un resalto centrado en el frente sur de (13311, 7697) a (13361, 7708); pegado al este, un cuerpo chico (13395–13405, 7700–7720); más al este, una barra de unos 114 × 14 m | unos 50 × 11,6 m, girado unos 13,3°; el resalto, unos 25 × 5 m | centro en (13337, 7689,5) |
+| DCN, 1946 | En el mismo sitio, un cuerpo con el mismo escalón en el frente sur, pegado a la barra del este | — | el mismo |
+
+En 1911, 1936 y 1946 el edificio del oeste tiene la misma forma (un cuerpo largo con un resalto centrado al sur) en el
+mismo sitio, dentro del calce de 1911. Esa forma simétrica es la que describe Gómez. El de Mestre tiene la misma forma,
+pero es más grande (79,5 m contra 50) y está unos 125 m al este, donde empieza la vía de 1889 (que el mismo calce corre
+unos 52 m al norte de la de 1936). No se sabe si es el mismo edificio dibujado de otro modo, otro edificio (la cabeza
+de la vía pudo correrse al oeste entre 1889 y 1911) o el error del calce en el borde de la hoja, que tiene pocas anclas
+ahí.
+
+**Decisión:** dos hitos. En 1889, `estacion-central-1889`, con la planta de Mestre donde la pone su calce, con las
+manzanas y la vía de su época (es lo que pedía el issue). Desde 1911, `estacion-central`, con la planta de 1936. Van
+separados porque cada hito se apoya en el terreno de su origen: uno solo, con su origen en el sitio de 1936, dejaba el
+edificio de 1889 hundido unos metros en el terreno, 125 m más allá.
+
+### Las fuentes escritas y la postal
+
+- Hannia Gómez (arquitecta, Fundación de la Memoria Urbana), «Primera fila», 2019,
+  <http://hanniagomez.blogspot.com/2019/03/primera-fila.html> (leída el 5-12-2026): «En 1887 se construye la hermosa
+  Estación del Ferrocarril Central, con sus cinco columnas toscanas y su gran terraza sur. Su simétrica arquitectura
+  es perpendicular a una calle que baja desde el Lazareto por Sarría». Fuente firmada, sin cita documental.
+- La misma entrada reproduce la postal **«Estación del Ferrocarril Central», 1915** (Archivo Fundación de la Memoria
+  Urbana). **Sin licencia: solo consulta**, no se copia. Muestra un edificio de **dos pisos**: abajo, un pórtico de
+  columnas toscanas sobre un zócalo; arriba, un piso de madera con ventanas seguidas, que vuela sobre las columnas;
+  techo a cuatro aguas con una linterna y un asta. Un tranvía espera al fondo.
+- Fundación Arquitectura y Ciudad, «1959• Se demuele la Estación Santa Rosa» (2018),
+  <https://fundaayc.com/2018/04/15/1959-se-demuele-la-estacion-santa-rosa/> (leída el 5-12-2026): «la Estación Santa
+  Rosa, también llamada Caracas, del Ferrocarril Central de Venezuela»; «La estación se ubicaba diagonal a la Capilla
+  Santa Rosa y a la Plaza frente a ésta»; el tren «había circulado hasta 1953 entre esta estación y Ocumare del Tuy»;
+  en 1973 se construyó en parte de esos terrenos la sede de la CANTV. No da fecha de construcción ni describe el
+  edificio.
+
+### Lo que se levanta y lo que se estima
+
+| Pieza | Valor | De dónde sale |
+|---|---|---|
+| Plantas | las de arriba, por plano | Mestre (1889); DCN de 1936 (desde 1911) |
+| Planta baja | 5 m, con el pórtico de **cinco columnas** toscanas (radio 0,3 m) en el resalto sur | las columnas, de Gómez; la altura, **estimada** de la postal por la escala de la gente |
+| Piso alto | 4,2 m (más 0,3 m de entrepiso), sobre las columnas en el resalto y en todo el cuerpo | la postal; la altura, **estimada** |
+| Techo | cuatro aguas de 2,5 m, color zinc | la postal muestra cuatro aguas; el material y el color no se saben |
+
+Que el resalto del plano sea el pórtico de la postal es una interpretación: es la única pieza del plano que puede
+llevar columnas, y está centrada, como pide la «simétrica arquitectura» de Gómez. No se modelan la linterna, la
+«gran terraza sur» ni el espacio semicircular al sur (ningún plano les da forma), el cuerpo chico pegado al este ni la
+barra del este (no se sabe qué eran), ni los andenes.
+
+En 1911, 1936 y 1946 la planta suprime 1, 2 y 2 casas genéricas que caían dentro (`tools/techos-bajo-hitos.mjs`); en
+1889 ninguna.
+
+### La marca y los límites
+
+La marca `fc-central` pasa a tener `hito: 'estacion-central'` y toma su posición, que cae sobre el edificio desde
+1911. Una marca tiene un solo punto: en 1889 queda unos 125 m al oeste del centro del edificio de Mestre, y su límite
+R9 de 1889 pasa de «hito pendiente» a «punto fuera del antecedente», con `estacion-central-1889` como antecedente. Se
+retiran los de 1911, 1936 y 1946. El nombre «Santa Rosa» (o «Caracas») es de la FAC; ningún plano lo rotula, y el de
+«Quebrada Honda» sigue sin fuente.
