@@ -293,6 +293,8 @@ casas salen con los mismos índices y no más lentas).
 - Las **baldosas de casas** a más de 6 000 m de la cámara no entran al mapa de sombras (`ALCANCE_SOMBRA_CONSTRUIDO_M`,
   `src/luz.js`; 2 500 m en liviano): desde el valle eran 1,2 M de triángulos y 190 llamadas en 1946. Los hitos no
   llevan alcance: con 4 500 m para casas e hitos la ciudad se veía plana a 5 km (#614, fase 1.2).
+- **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
+  los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
