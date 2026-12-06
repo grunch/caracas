@@ -5,7 +5,8 @@
  *   procesional y casa del capellán) y `carmelitas-celdas` (el cuerpo de celdas, el claustro de los lavaderos, los
  *   corrales y la huerta), porque el terreno sube unos 4 m hacia el norte y cada hito toma una sola cota. La planta
  *   es la de los «planos altos y bajos» de 1736 del Archivo General de Indias, en el redibujo de la Fundación CIEV.
- *   Desde 1889 el solar es el Ministerio de Hacienda y no se dibuja: no se halló fuente escrita de su volumen.
+ *   Desde 1889 el solar es el Ministerio de Hacienda: va como volumen genérico con la planta del plano de 1936 y sin
+ *   alzado con fuente (src/hitos/datos/hacienda.js, #565).
  * - Al suroeste, la casa que fue de los Tovar, Comandancia de Armas y Ministerio de Guerra y Marina: se dibuja
  *   desde 1936, reformada en 1932 para la Oficina Principal de Correos, como la describe la Guía de Caracas.
  *
