@@ -203,9 +203,8 @@ export function crearMaterialCiudad({
     Object.assign(s.uniforms, U)
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>${VERTICE_COMUN}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>${VERTICE_OLA}`)
-      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
-        vMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;`)
+      .replace('#include <begin_vertex>', `vec3 transformed = enMundo;${VERTICE_OLA}`)
+      .replace('#include <worldpos_vertex>', VERTICE_YA_EN_MUNDO)
     parchearRelieveVertex(s)
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>${FRAGMENTO_COMUN}${glslSuelosPropios(plano,metro)}`)
@@ -214,6 +213,20 @@ export function crearMaterialCiudad({
   }
   return { material, U }
 }
+
+/**
+ * El vértice, en metros del mundo. Las casas traen la posición en enteros desde el origen de su baldosa y la
+ * matriz de su malla la lleva al mundo (src/posicion-compacta.js, src/casas.js); el suelo, con la matriz
+ * identidad, ya viene en el mundo. Todo lo demás (la ola, el relieve, el apoyo) trabaja sobre este punto.
+ */
+const VERTICE_EN_MUNDO = /* glsl */ 'vec3 enMundo = (modelMatrix * vec4(position, 1.0)).xyz;'
+
+/** En vez de worldpos_vertex: `transformed` ya está en el mundo, no hay que pasarlo otra vez por la matriz. */
+const VERTICE_YA_EN_MUNDO = /* glsl */ `
+      #if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0
+        vec4 worldPosition = vec4(transformed, 1.0);
+      #endif
+      vMundo = transformed;`
 
 /**
  * La ciudad vista desde el sol, para el mapa de sombras: el mismo vértice (la ola, las épocas, el pretil,
@@ -227,7 +240,8 @@ export function crearMaterialSombraCiudad(U) {
       attribute vec2 aAncla;
       ${GLSL_RELIEVE}
       void main() {
-        vec3 transformed = position;
+        ${VERTICE_EN_MUNDO}
+        vec3 transformed = enMundo;
         ${VERTICE_OLA}
         ${VERTICE_APOYO}
         float volado = max(1.0 - step(0.5, abs(vCubierta - ${CUBIERTA.ALERO}.0)), step(${CUBIERTA.VOLADA}.0 - 0.5, vCubierta));
@@ -244,28 +258,30 @@ export function crearMaterialSombraCiudad(U) {
  * la normal del terreno, para que Lambert sombree la cuesta. Cada casa sube entera a la altura
  * del suelo en su ancla (si no, en la cuesta el techo quedaría inclinado) y el pie de sus
  * paredes baja hasta el suelo para que no flote. Va antes de project_vertex, después de la ola.
- * Las geometrías están en coordenadas del mundo: position.xz es el punto del terreno.
+ * `enMundo` es el vértice en coordenadas del mundo: enMundo.xz es el punto del terreno.
  */
 function parchearRelieveVertex(s) {
   s.vertexShader = s.vertexShader
     .replace('void main() {', `attribute vec2 aAncla;
       varying vec3 vNormalMundo;
       ${GLSL_RELIEVE}
-      void main() {`)
+      void main() {
+      ${VERTICE_EN_MUNDO}`)
     .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-      if (aInfo.w < 0.5) objectNormal = normalSuelo(position.xz);
+      if (aInfo.w < 0.5) objectNormal = normalSuelo(enMundo.xz);
       vNormalMundo = objectNormal; // las geometrías están en coordenadas del mundo`)
     .replace('#include <project_vertex>', `${VERTICE_APOYO}
-      #include <project_vertex>`)
+      vec4 mvPosition = viewMatrix * vec4(transformed, 1.0);
+      gl_Position = projectionMatrix * mvPosition;`)
 }
 
 /** Antes de proyectar: el suelo se hincha con el relieve y la casa se apoya en él (ver parchearRelieveVertex). */
 const VERTICE_APOYO = /* glsl */ `
       // el piso de un patio o de un solar se apoya en el terreno de cada punto: en la cuesta no lo tapa
-      vec2 ancla = position.xz + aAncla * ${PASO_ANCLA_M}; // src/ciudad.js: viaja relativa al vértice, en enteros
+      vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M}; // src/ciudad.js: viaja relativa al vértice, en enteros
       bool esPiso = aInfo.w > 0.5 && aTecho.w > ${CUBIERTA.PATIO}.0 - 0.5 && aTecho.w < ${CUBIERTA.SOLAR}.0 + 0.5;
-      vBase = aInfo.w < 0.5 || esPiso ? sueloEn(position.xz) : sueloEn(ancla);
-      vTerreno = aInfo.w < 0.5 ? terrenoEn(position.xz) : vec2(0.0);
-      vPendiente = aInfo.w < 0.5 ? pendienteEn(position.xz) : vec2(0.0);
-      transformed.y += aInfo.w < 0.5 || esPiso ? sueloEn(position.xz)
-        : apoyoCasa(ancla, transformed.xz, position.y < 0.01);`
+      vBase = aInfo.w < 0.5 || esPiso ? sueloEn(enMundo.xz) : sueloEn(ancla);
+      vTerreno = aInfo.w < 0.5 ? terrenoEn(enMundo.xz) : vec2(0.0);
+      vPendiente = aInfo.w < 0.5 ? pendienteEn(enMundo.xz) : vec2(0.0);
+      transformed.y += aInfo.w < 0.5 || esPiso ? sueloEn(enMundo.xz)
+        : apoyoCasa(ancla, transformed.xz, enMundo.y < 0.01);`

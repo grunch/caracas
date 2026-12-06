@@ -33,7 +33,23 @@ export function datosParaColision({ vertices, techos, vida }) {
  * `soltar`: que cada atributo suelte su arreglo de JS al subirlo a la GPU (la geometría queda solo allá: no
  * se puede clonar ni leer después; si el contexto de WebGL se pierde, la página se recarga).
  */
-export function geometriaDePaquete({ atributos, indices, esfera }, { soltar = false } = {}) {
+/**
+ * Una esfera del mundo, en las unidades de la malla de su baldosa: la posición viaja en pasos desde un origen
+ * (src/posicion-compacta.js) y three.js lleva la esfera al mundo con la matriz de la malla.
+ */
+export function esferaDeMalla({ centro, radio }, origen = [0, 0, 0], paso = 1) {
+  return new Sphere(new Vector3(...centro.map((c, e) => (c - origen[e]) / paso)), radio / paso)
+}
+
+/** Pone en la malla el origen y el paso de su paquete: con eso su matriz lleva los enteros al mundo. */
+export function colocarMalla(malla, { origen = [0, 0, 0], paso = 1 }) {
+  malla.position.set(...origen)
+  malla.scale.setScalar(paso)
+  malla.updateMatrixWorld()
+  return malla
+}
+
+export function geometriaDePaquete({ atributos, indices, esfera, origen = [0, 0, 0], paso = 1 }, { soltar = false } = {}) {
   const g = new BufferGeometry()
   for (const [nombre, { n, normalizado }] of Object.entries(ATRIBUTOS)) {
     g.setAttribute(nombre, new BufferAttribute(atributos[nombre], n, Boolean(normalizado)))
@@ -41,7 +57,7 @@ export function geometriaDePaquete({ atributos, indices, esfera }, { soltar = fa
   g.setIndex(new BufferAttribute(indices, 1))
   if (soltar) soltarArreglosAlSubir(g)
   // la esfera ya viene calculada: recorrer millones de vértices en la página es una tarea larga
-  g.boundingSphere = new Sphere(new Vector3(...esfera.centro), esfera.radio)
+  g.boundingSphere = esferaDeMalla(esfera, origen, paso)
   return g
 }
 

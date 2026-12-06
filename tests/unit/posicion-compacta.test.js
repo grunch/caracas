@@ -152,8 +152,9 @@ describe('la malla de la baldosa pone el origen y el paso en su matriz', () => {
     const enMundo = new Sphere().copy(malla.geometry.boundingSphere).applyMatrix4(malla.matrixWorld)
 
     // Assert
-    expect(enMundo.center.y).toBeGreaterThan(70)
-    expect(enMundo.center.y).toBeLessThan(100)
+    // la esfera cubre de la hoja (y = 0) al terreno (y = 80): su centro queda a media altura
+    expect(enMundo.center.y).toBeGreaterThan(30)
+    expect(enMundo.center.y + enMundo.radius).toBeGreaterThan(80)
   })
 })
 

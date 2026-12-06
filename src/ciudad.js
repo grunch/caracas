@@ -32,6 +32,7 @@ import { alzarCasa } from './alzado.js'
 import { leerMarcos, planDeAlas, esDePatio } from './alas.js'
 import { desempacarVida, enPieEntre, tramosDeVida } from './vida.js'
 import { PASO_ANCLA_M, anclaDeVertice } from './ancla.js'
+import { compactarPosiciones } from './posicion-compacta.js'
 
 export { PASO_ANCLA_M, anclaDeVertice }
 
@@ -381,11 +382,12 @@ export function extruirTechos(datos, coords, opciones) {
 const MAX_I16 = 32767
 
 /** Las anclas (metros del mundo) como desplazamiento desde cada vértice, en pasos de PASO_ANCLA_M (src/ancla.js). */
-function anclasRelativas(anclas, posiciones) {
+function anclasRelativas(anclas, { enteros, origen, paso }) {
   const destino = new Int16Array(anclas.length)
   for (let k = 0; k < anclas.length / 2; k++) {
     for (const [c, eje] of [[0, 0], [1, 2]]) {
-      const pasos = Math.round((anclas[k * 2 + c] - posiciones[k * 3 + eje]) / PASO_ANCLA_M)
+      // desde el vértice como queda en la GPU (ya redondeado a su paso), no desde el original
+      const pasos = Math.round((anclas[k * 2 + c] - (origen[eje] + enteros[k * 3 + eje] * paso)) / PASO_ANCLA_M)
       if (Math.abs(pasos) > MAX_I16) throw new Error(`ciudad: el ancla del vértice ${k} queda a ${pasos * PASO_ANCLA_M} m: no cabe en 16 bits`)
       destino[k * 2 + c] = pasos
     }
@@ -395,7 +397,8 @@ function anclasRelativas(anclas, posiciones) {
 
 /** Los atributos de la geometría: de qué array de extruirCasas sale cada uno, cuántos números por vértice y su tipo. */
 export const ATRIBUTOS = Object.freeze({
-  position: { campo: 'posiciones', n: 3, Tipo: Float32Array },
+  // en enteros desde el origen de la baldosa (src/posicion-compacta.js): la malla lleva el origen y el paso
+  position: { campo: 'posiciones', n: 3, Tipo: Int16Array, compacta: true },
   // las normales en un byte por componente y la vida en bytes: son millones de vértices
   normal: { campo: 'normales', n: 3, Tipo: Int8Array, normalizado: true },
   // aInfo.z: estilo en el byte bajo, paleta colonial opcional en el alto.
@@ -435,16 +438,18 @@ export function esferaDe(posiciones) {
  */
 export function paqueteDeGeometria(crudo) {
   const atributos = {}
-  for (const [nombre, { campo, Tipo, normalizado, relativa }] of Object.entries(ATRIBUTOS)) {
+  const compacta = compactarPosiciones(crudo.posiciones)
+  for (const [nombre, { campo, Tipo, normalizado, relativa, compacta: esPosicion }] of Object.entries(ATRIBUTOS)) {
     const origen = crudo[campo]
+    if (esPosicion) { atributos[nombre] = compacta.enteros; continue }
     if (Tipo === Float32Array) { atributos[nombre] = origen; continue }
-    if (relativa) { atributos[nombre] = anclasRelativas(origen, crudo.posiciones); continue }
+    if (relativa) { atributos[nombre] = anclasRelativas(origen, compacta); continue }
     const destino = new Tipo(origen.length)
     if (normalizado) for (let k = 0; k < origen.length; k++) destino[k] = Math.round(origen[k] * 127)
     else for (let k = 0; k < origen.length; k++) destino[k] = Math.round(origen[k])
     atributos[nombre] = destino
   }
-  return { atributos, indices: crudo.indices, esfera: esferaDe(crudo.posiciones) }
+  return { atributos, indices: crudo.indices, esfera: esferaDe(crudo.posiciones), origen: compacta.origen, paso: compacta.paso }
 }
 
 /** Los búferes de un paquete, para transferirlos sin copia (postMessage). */

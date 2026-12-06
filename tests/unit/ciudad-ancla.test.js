@@ -29,11 +29,11 @@ describe('el ancla de cada casa, en enteros de 16 bits (#614, fase 2.2)', () => 
   test('el ancla que se reconstruye (vértice + desplazamiento) queda a menos de un paso de la original, lejos del origen también', () => {
     // Arrange
     const c = crudo()
-    const { atributos } = paqueteDeGeometria(c)
+    const paquete = paqueteDeGeometria(c)
 
     // Act + Assert
     for (let k = 0; k < 2; k++) {
-      const [x, z] = anclaDeVertice(atributos, k)
+      const [x, z] = anclaDeVertice(paquete, k)
       expect(Math.abs(x - c.anclas[k * 2])).toBeLessThan(PASO_ANCLA_M)
       expect(Math.abs(z - c.anclas[k * 2 + 1])).toBeLessThan(PASO_ANCLA_M)
     }
@@ -48,9 +48,9 @@ describe('el ancla de cada casa, en enteros de 16 bits (#614, fase 2.2)', () => 
     expect(() => paqueteDeGeometria(crudo({ posiciones: [0, 0, 0, 1, 0, 1], centro: [lejos, 0] }))).toThrow(/ancla/)
   })
 
-  test('lo demás del paquete no cambia: la posición sigue en float32 y es el mismo arreglo', () => {
+  test('lo que queda en float32 viaja sin copia: es el mismo arreglo', () => {
     const c = crudo()
-    expect(paqueteDeGeometria(c).atributos.position).toBe(c.posiciones)
+    expect(paqueteDeGeometria(c).atributos.aPared).toBe(c.paredes)
   })
 })
 
@@ -61,13 +61,13 @@ describe('el shader arma el ancla con el vértice', () => {
     material.onBeforeCompile(s)
     return s.vertexShader
   }
-  const LINEA = `vec2 ancla = position.xz + aAncla * ${PASO_ANCLA_M};`
+  const LINEA = `vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M};`
 
   test('el de la ciudad y el de sombra reconstruyen el ancla igual, y la usan para apoyar la casa', () => {
     for (const v of [vertice(), crearMaterialSombraCiudad(U).vertexShader]) {
       expect(v).toContain(LINEA)
       expect(v).toContain('sueloEn(ancla)')
-      expect(v).toContain('apoyoCasa(ancla, transformed.xz, position.y < 0.01)')
+      expect(v).toContain('apoyoCasa(ancla, transformed.xz, enMundo.y < 0.01)')
       expect(v).not.toContain('sueloEn(aAncla)')
     }
   })
