@@ -7,6 +7,7 @@ import { textoDeRutas, viasDeEpoca, medir } from '../../tools/trenes-rutas.mjs'
 import { distanciaAPolilinea, cruzaPoligono, largoPx } from '../../tools/trenes-rutas-lib.mjs'
 import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
+import { HITOS } from '../../src/hitos/datos/index.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { alcanzables } from '../../tools/rendimiento/grafo-imports.mjs'
 import GEO from '../../docs/ferrocarriles-georreferencia.json'
@@ -159,10 +160,14 @@ describe('las paradas', () => {
   const marca = (id) => MARCAS.find((m) => m.id === id)
 
   test('cada ruta arranca en su estación, en el patio de la estación o donde empieza a dibujarse la vía', () => {
-    const estacion = { 'la-guaira': 'cano-amarillo', 'gran-ferrocarril': 'cano-amarillo', central: 'fc-central' }
+    // el Central de 1889 sale de la marca del edificio de Mestre (#601), que toma el punto de su hito
+    const estacion = { 'la-guaira': 'cano-amarillo', 'gran-ferrocarril': 'cano-amarillo', central: 'fc-central', 'central-1889': 'estacion-central-1889' }
+    const punto = (id) => { const m = marca(id); const h = HITOS.find((x) => x.id === m.hito); return [m.x ?? h.x, m.y ?? h.y] }
     for (const r of RUTAS) {
-      expect(r.paradas[0], r.id).toMatchObject({ id: estacion[r.linea], tipo: 'estacion', s: 0 })
-      expect(distanciaM(r.puntos[0], [marca(estacion[r.linea]).x, marca(estacion[r.linea]).y]), r.id).toBeLessThan(200)
+      const id = estacion[r.id] ?? estacion[r.linea]
+      expect(r.paradas[0], r.id).toMatchObject({ id, tipo: 'estacion', s: 0 })
+      expect(marca(id).nace <= r.epoca && (!marca(id).muere || r.epoca < marca(id).muere), `${r.id}: la marca de su estación vive`).toBe(true)
+      expect(distanciaM(r.puntos[0], punto(id)), r.id).toBeLessThan(200)
     }
   })
 
