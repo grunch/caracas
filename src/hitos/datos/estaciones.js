@@ -159,6 +159,19 @@ const plantaDe = (marco, { largo, ancho, resalto }, holgura = 0) => [
   rectanguloPx(marco, resalto.largo + 2 * holgura, resalto.fondo + 2 * holgura, resalto.a ?? 0, ancho / 2 + resalto.fondo / 2),
 ]
 
+/**
+ * Lo que choca a pie (src/a-pie.js): el cuerpo y las columnas del pórtico, no el resalto entero, que dejaría macizo el
+ * corredor bajo el piso alto. Cada columna, un cuadrado del ancho de su capitel, donde la pone src/hitos/galeria.js.
+ */
+const choqueCentral = (marco, { largo, ancho, resalto }) => {
+  const [r, lado] = [RADIO_COLUMNA_M * 1.4, RADIO_COLUMNA_M * 2.8]
+  const b = ancho / 2 + resalto.fondo - r
+  return [
+    rectanguloPx(marco, largo, ancho),
+    ...apoyosDeGaleria(resalto.largo, COLUMNAS_CENTRAL, r).map((x) => rectanguloPx(marco, lado, lado, (resalto.a ?? 0) + x, b)),
+  ]
+}
+
 const FUENTE_CENTRAL = `${GOMEZ}; ${FAC_SANTA_ROSA}; ${MORRISON_TR} (abre en septiembre de 1886 de la estación Santa Rosa a Petare)`
 const VERIFICAR_CENTRAL = [
   'Alturas y pisos: la postal «Estación del Ferrocarril Central» de 1915 (Archivo Fundación de la Memoria Urbana, reproducida por Gómez; sin licencia, solo consulta) muestra una planta baja con columnas toscanas y un piso alto encima, de madera, con techo a cuatro aguas y una linterna. Los altos (5 m la planta baja, 4,2 m el piso alto y 2,5 m de techo) son estimados por la escala de la gente, no medidos; el color del techo (zinc) y el de los muros no se saben. La linterna no se modela.',
@@ -171,6 +184,7 @@ export const estacionCentral1889 = Object.freeze({
   // Solo en 1889: es el edificio que dibuja Mestre, donde lo pone su calce. Gómez fecha la estación en 1887.
   id: 'estacion-central-1889', nombre: 'Estación del Ferrocarril Central (plano de 1889)', ...MARCO_CENTRAL_1889, nace: 3, muere: 4,
   planta: plantaDe(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889),
+  choque: choqueCentral(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889),
   suprime: conHolgura(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889), sinArboles: conHolgura(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889), solarCompleto: true,
   partes: partesCentral(PLANTA_CENTRAL_1889),
   fuente: `${P89} («Estacion»: el edificio rosado de unos 79,5 × 28 m con un resalto al sur, del que sale la vía «Ferrocarril Central» hacia «Petare»); ${FUENTE_CENTRAL}`,
@@ -184,6 +198,7 @@ export const estacionCentral = Object.freeze({
   // Desde 1911. No muere en el mapa: el tren corre hasta 1953 y el edificio se demuele en 1959 (FAC).
   id: 'estacion-central', nombre: 'Estación Santa Rosa del Ferrocarril Central', ...MARCO_CENTRAL, nace: 4, muere: 0,
   planta: plantaDe(MARCO_CENTRAL, PLANTA_CENTRAL),
+  choque: choqueCentral(MARCO_CENTRAL, PLANTA_CENTRAL),
   suprime: conHolgura(MARCO_CENTRAL, PLANTA_CENTRAL), sinArboles: conHolgura(MARCO_CENTRAL, PLANTA_CENTRAL), solarCompleto: true,
   partes: partesCentral(PLANTA_CENTRAL),
   fuente: `${P11} («Estación del F.C.»: dos edificios rojos; el del oeste, de unos 55 m, con el mismo resalto al sur); ${P36} («Estación del F.C. Central»: el edificio de unos 50 × 11,6 m con su resalto al sur, junto al abanico de vías); ${P46} (el mismo sitio); ${FUENTE_CENTRAL}`,
