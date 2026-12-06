@@ -10,7 +10,7 @@ for(const año of epocas)test(`manzanas completas, patios verdes y continuidad e
  test.skip(!m.ok()||!(m.headers()['content-type']??'').includes('json'),'El release todavía no contiene el suelo de manzanas modernas')
  const meta=await m.json();test.skip(!meta.canales.includes(año),`El paquete todavía no incluye ${año}`)
  const r=await page.request.get('/datos/ciudad.pak'),bytes=await r.body(),b=bytes[0]===31?gunzipSync(bytes):bytes
- const d=decodificarPak(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{vertices:Float32Array,techos:Uint32Array,vida:Uint32Array,paletas:Uint8Array},()=>{})
+ const d=decodificarPak(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{vertices:Float32Array,techos:Uint32Array,vida:Uint32Array,paletas:Uint8Array,marcos:Float32Array},()=>{})
  const e=[1911,1936,1946].indexOf(año)+4,vivos=e=>Array.from(d.vida).flatMap((v,i)=>v%8<=e&&(!(v>>3)||e<(v>>3))?[i]:[])
  const ahora=new Set(vivos(e))
  // continuidad, con la R13 (specs/13): una casa en pie en la época anterior solo falta si un hito retiró su manzana entera.
