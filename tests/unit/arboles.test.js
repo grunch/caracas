@@ -77,6 +77,15 @@ describe('crearArboles', () => {
     expect(g.lejos.geometry.attributes.aArbol).toBe(g.cerca.geometry.attributes.aArbol)
   })
 
+  test('desde el sol, las dos tiran sombra con la copa simple y solo dentro del alcance corto (#422 B2)', () => {
+    for (const g of grupos) {
+      expect(g.cerca.userData.geometriaDeSombra).toBe(g.lejos.geometry)
+      expect(g.lejos.userData.geometriaDeSombra).toBeUndefined()
+      expect(g.cerca.userData.sombraCorta).toBe(true)
+      expect(g.lejos.userData.sombraCorta).toBe(true)
+    }
+  })
+
   test('cada instancia está en su lugar, escalada por su radio', () => {
     const m = deVida(3).cerca.instanceMatrix.array
     expect([m[12], m[13], m[14]]).toEqual([50, 0, -50])
