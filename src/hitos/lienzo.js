@@ -114,9 +114,10 @@ export function crearLienzo() {
 
   return {
     /** El pintor de un hito: origen {x, z} en el mundo, eje (ux, uy), vida y ancla (por omisión, el origen). */
-    hito({ origen, eje = [1, 0], nace = 0, muere = 0, semilla = 0, ancla = origen }) {
+    hito({ origen, eje = [1, 0], nace = 0, muere = 0, semilla = 0, ancla = origen, nivel = null }) {
       return pintor({
-        matriz: matrizDeMarco(origen, eje), vida: [nace, muere], ancla, apoyo: null, rasante: null, semilla,
+        // (nivel: 'lejos' pide la versión reducida a la parte que sepa darla, src/hitos/detalle.js)
+        matriz: matrizDeMarco(origen, eje), vida: [nace, muere], ancla, apoyo: null, rasante: null, semilla, nivel,
         dist: Math.hypot(origen.x, origen.z),
       })
     },

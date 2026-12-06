@@ -13,8 +13,8 @@ import { crearCoords } from './coords.js'
  * Los arrays de los hitos, en este hilo, con sus baldosas (src/hitos/baldosas-hitos.js): `indicesPorBaldosa`,
  * los índices de nuevo, baldosa tras baldosa, y `baldosas`, lo que cada una dibuja.
  */
-export function datosDeHitos(plano, soloSilencio = false) {
-  const datos = construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano))
+export function datosDeHitos(plano, soloSilencio = false, nivel = null) {
+  const datos = construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano), { nivel })
   const { indices: indicesPorBaldosa, baldosas } = repartirHitosEnBaldosas(datos)
   return { ...datos, indicesPorBaldosa, baldosas }
 }
@@ -23,9 +23,9 @@ export function datosDeHitos(plano, soloSilencio = false) {
 const transferibles = (datos) => Object.values(datos).filter((v) => ArrayBuffer.isView(v)).map((v) => v.buffer)
 
 /** Del lado del worker: contesta `{ datos }` o `{ error }`. */
-export function atenderHitos({ plano, soloSilencio = false }, responder) {
+export function atenderHitos({ plano, soloSilencio = false, nivel = null }, responder) {
   try {
-    const datos = datosDeHitos(plano, soloSilencio)
+    const datos = datosDeHitos(plano, soloSilencio, nivel)
     responder({ datos }, transferibles(datos))
   } catch (e) {
     responder({ error: e.message })
@@ -33,10 +33,10 @@ export function atenderHitos({ plano, soloSilencio = false }, responder) {
 }
 
 /** Del lado de la página: la promesa de los arrays de los hitos. `crearTrabajador()`: un worker nuevo, o null. */
-export function pedirHitos({ plano, soloSilencio = false, crearTrabajador = null, avisar = (m) => console.warn(m) }) {
+export function pedirHitos({ plano, soloSilencio = false, nivel = null, crearTrabajador = null, avisar = (m) => console.warn(m) }) {
   const aMano = (motivo) => {
     if (motivo) avisar(`hitos: se construyen en el hilo de la página (${motivo})`)
-    return datosDeHitos(plano, soloSilencio)
+    return datosDeHitos(plano, soloSilencio, nivel)
   }
   if (!crearTrabajador) return Promise.resolve().then(() => aMano(null))
   return new Promise((listo, mal) => {
@@ -56,6 +56,6 @@ export function pedirHitos({ plano, soloSilencio = false, crearTrabajador = null
       if (data.error) mal(new Error(data.error)); else listo(data.datos)
     }
     trabajador.onerror = (e) => { e.preventDefault?.(); respaldo(e.message || 'el worker no arrancó') }
-    trabajador.postMessage(soloSilencio ? {plano,soloSilencio:true} : {plano})
+    trabajador.postMessage(soloSilencio ? {plano,soloSilencio:true,...(nivel ? {nivel} : {})} : {plano})
   })
 }

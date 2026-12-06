@@ -161,7 +161,7 @@ await pagina.evaluate(() => {
     const { casas, hitos, hitosSilencio, arboles, ciudad } = window.lab
     if (pieza === casas?.grupo) return 'casas'
     if (pieza === hitos) return 'hitos'
-    if (pieza === hitosSilencio) return 'elSilencio'
+    if (pieza === hitosSilencio || pieza === window.lab.hitosSilencioLejos) return 'elSilencio'
     if (pieza === arboles) return 'arboles'
     if (pieza.isMesh && pieza.material === ciudad.material) return 'suelo'
     return pieza.name || 'otros'
