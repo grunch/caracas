@@ -1,0 +1,113 @@
+# Los caminos de salida del plano de 1889 en el sitio (#270)
+
+Primer paso de [#270](https://github.com/grunch/caracas/issues/270) que llega al sitio. La ficha de evidencias de
+cada camino y alcabala, por plano y por fuente, está en [`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md);
+aquí va lo que se dibuja, cómo se leyó y qué queda.
+
+## Qué se dibuja
+
+En la época de 1889, y solo en ella, los dos caminos que el plano de Mestre dibuja **fuera de la ciudad**:
+
+| Camino | Eje (px del mosaico de 1936) | Largo | Desde | Hasta |
+|---|---|---:|---|---|
+| «Camino viejo de la Guaira» | (7585, 3105) → (7650, 3400) → (7720, 3700) → (7791, 4000) → (7817, 4100) | 511 m | el borde norte de la hoja | 13 m antes de la manzana `U1843-0011-A0` del sitio |
+| «Camino de Petare» | (14202, 8011,5) → (14306, 8027,3) y (14354, 8034,6) → (14410, 8043,3) → (14473, 8053) | 113 m (137 m con el cauce) | el este de la última manzana del plano (`M1889-0174-A0`) | donde el plano deja de dibujar el doble trazo; se corta en el cauce |
+
+Cada uno es una franja de tierra de 4 m a ras del suelo (el hito `caminos-1889`,
+[`src/hitos/datos/caminos-1889.js`](../src/hitos/datos/caminos-1889.js)), con el mismo mecanismo que las vías de
+tren y de tranvía: una losa de 15 cm que sigue el terreno, sin planta, que no retira manzanas ni casas. Cada camino
+tiene su marca (`obra-vial`, sobre un vértice de su eje) y su ficha de 1889
+([`src/caminos-datos.js`](../src/caminos-datos.js), [`src/caminos-fichas.js`](../src/caminos-fichas.js)).
+
+## Cómo se leyó
+
+Sobre el plano de 1889 calzado (`fuentes/derivados/1889/calzado.tif`, en los píxeles del mosaico de 1936; RMS dejando
+uno fuera 7,81 m, p90 13,11 m), un perfil por fila (La Guaira, cada 40 px) o por columna (Petare, cada 50 px): los
+píxeles oscuros (gris < 130) en una ventana de ±30 px alrededor del eje, agrupados en líneas. Las dos líneas del
+doble trazo y su medio:
+
+| Camino | Perfil | Línea 1 | Línea 2 | Medio |
+|---|---|---:|---:|---:|
+| La Guaira | y 3120 | x 7577,0 | x 7593,5 | x 7585,3 |
+| La Guaira | y 3400 | x 7642,0 | x 7658,5 | x 7650,3 |
+| La Guaira | y 3680 | x 7706,5 | x 7722,5 | x 7714,5 |
+| La Guaira | y 3960 | x 7774,5 | x 7789,0 | x 7781,8 |
+| La Guaira | y 4080 | x 7803,0 | x 7817,5 | x 7810,3 |
+| Petare | x 14250 | y 8009,0 | y 8029,0 | y 8019,0 |
+| Petare | x 14350 | y 8024,0 | y 8044,5 | y 8034,3 |
+| Petare | x 14450 | y 8040,0 | y 8060,0 | y 8050,0 |
+
+Las doce secciones de La Guaira y las cinco de Petare están en `tests/unit/caminos-1889.test.js`, que comprueba que
+el eje pasa a menos de 1,5 m del medio de cada una. El doble trazo de La Guaira mide unos 8 m de línea a línea y el
+de Petare unos 10 m. El de Petare termina en x 14473 (el último perfil con las dos líneas es x 14470; en x 14480 ya
+no hay ninguna).
+
+La línea sola que sigue de x 14473 al borde del dibujo, hacia (14950, 8198), y que la lectura de #525 daba como la
+vía, cierra por el sur la casa que el plano dibuja junto al doble trazo: es un lindero. No se dibuja, y la ficha de
+evidencias se corrigió.
+
+## Decisiones
+
+- **Solo lo que el plano dibuja fuera de la ciudad.** Dentro de la ciudad el camino es una calle, y las calles del
+  sitio ya son el espacio entre manzanas. Un camino entra en una época solo si el plano de esa época lo dibuja, y solo
+  donde lo dibuja: ni la franja de La Guaira sube más allá del borde de la hoja, ni la de Petare sigue al rótulo.
+- **4 m de ancho.** El plano dibuja las dos líneas a 8 y 10 m, pero ese es su signo, no una medida, y ninguna fuente
+  da el ancho de estos caminos. Se usa el núcleo de calzada con que el sitio ya dibuja las calles de 1772
+  (`NUCLEO_M` de `src/shader/calles.js`), que tampoco es una medida. Lo dicen el hito, la marca y la ficha.
+- **Se corta antes de las manzanas del sitio.** La franja de La Guaira se detiene en y 4100: más al sur el eje entra
+  en `U1843-0011-A0`, una manzana que el sitio hereda del plano de 1843 y que el plano de 1889 no dibuja (ahí solo
+  tiene el camino y «la Represa»). Corregir esa manzana es otro trabajo (R7); este no la toca.
+- **El agua sigue continua (R10).** La franja de Petare cruza un cauce que el sitio dibuja entre x 14314 y x 14345
+  (el canal rojo de `public/plano/suelo.webp`, que viene del plano de 1936). El plano de 1889 no dibuja ahí ni agua ni
+  puente: la franja se corta 2 m antes de cada orilla, en vez de tapar el cauce o inventar el cruce.
+- **Sin árboles encima.** El hito reserva la franja y 2 m a cada lado (`sinArboles`), solo en 1889: los árboles del
+  campo que caían sobre el camino faltan en esa época y vuelven en 1911.
+- **Marcas `obra-vial`.** Como los puentes, la marca nombra la vía y su punto va sobre ella; R9 no le pide un
+  edificio.
+
+## Medido
+
+En todas las épocas, rama contra `main` (09973d13), con los datos del release `datos-2026-12-05-5d5bf49`:
+
+| | `main` | Rama |
+|---|---|---|
+| `node tools/techos-bajo-hitos.mjs` | 125 plantas, 331 pares hito-época, 0 con casas debajo | Igual, filas idénticas (el hito no tiene planta) |
+| Casas del sitio en 1889 con techo a menos de 2 m de la orilla de la franja | — | 0 (la más cercana: 7 m del eje en La Guaira, 16,7 m en Petare) |
+| Franja sobre el agua del sitio (canal rojo de `suelo.webp` > 10) | — | 0 m (La Guaira no cruza agua; Petare, cortado entre x 14306 y x 14354) |
+| Distancia de la orilla a las manzanas del sitio en 1889 | — | 4,9 m a `U1843-0008-A0`; más de 4 m en todas (test) |
+| Distancia a las vías de tren y tranvía de 1889 | — | 142 m (Central) la menor |
+| Build (`tools/rendimiento/presupuesto-build.mjs`), kB gzip | entrada 261,6 · workers 296,1 | entrada 261,7 · workers 296,9 (topes 262 y 299) |
+
+R13: el hito no tiene planta, así que no entra en la tabla de hitos y manzanas ni cambia ningún paso de datos
+(`hitosConPlanta()` da 125 hitos en las dos). Las capturas de las seis épocas, en color, con «Nombres» y la misma cámara, en
+[`capturas/caminos-1889/`](capturas/caminos-1889/) (`<camino>-antes-<año>` de `main`, `<camino>-despues-<año>` de la
+rama; `node tests/e2e/capturas-caminos-1889.mjs`, con GPU): comparadas píxel a píxel, solo 1889 cambia (9.832 píxeles
+distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada una).
+
+| | 1889 antes | 1889 después |
+|---|---|---|
+| La Guaira | ![](capturas/caminos-1889/la-guaira-antes-1889.webp) | ![](capturas/caminos-1889/la-guaira-despues-1889.webp) |
+| Petare | ![](capturas/caminos-1889/petare-antes-1889.webp) | ![](capturas/caminos-1889/petare-despues-1889.webp) |
+
+## Lo que no se dibuja, y por qué
+
+| Camino o alcabala | Época | Por qué no |
+|---|---|---|
+| Camino de La Guaira | 1772 | El eje L1772-0077 está «inspeccionado y no aprobado para generación», en un sector de calce débil, y corre unos 125 m al este del de 1889. |
+| Camino de La Guaira, Catia, La Vega, Sabana Grande | 1843 | La leyenda los enumera, pero nadie ubicó su signo en el dibujo. |
+| Camino de La Guaira | 1911 | El plano dibuja ahí una calle edificada (San Rafael, Medina, Puerta de Caracas), de 25 a 50 m al oeste del eje de 1889 (lectura a ojo); al norte, la hoja se acaba. |
+| Carretera de La Guaira («Camino de la Guayra») | 1889 | El plano solo dibuja la vía dentro del caserío de Las Tinajitas; el rótulo va sobre papel en blanco. |
+| Camino del Valle | 1889 | El doble trazo que rotula se confunde con el cerco de la estación del Ferrocarril del Valle: no se puede separar la vía. |
+| Camino de Petare más allá de x 14473 | 1889 | El plano solo pone el nombre. |
+| Caminos de 1936 y 1946 | 1936, 1946 | Son calles del plano, y el sitio ya las tiene. |
+| Alcabalas | todas | Ningún plano dibuja un edificio de alcabala; en 1889–1946 son nombres de esquina. |
+
+## Lo que queda
+
+- La Alcabala de Candelaria de 1843 (la letra x, en (11420, 7160)) como marca, con su límite R9; la del Valle (la w)
+  la trae #575.
+- Las esquinas «Alcabala» de 1889 a 1946 como nombres de lugar: necesitan una clase de marca que no sea edificio ni
+  vía.
+- El camino del Valle, si otra lectura separa la vía del cerco de la estación; la carretera de La Guaira en 1911 (la
+  vía ocre que el plano dibuja de Las Tinajitas por Agua Salud hacia Catia), si se mide contra la ciudad de 1911.
+- La manzana `U1843-0011-A0`, que el sitio pone en 1889 donde el plano de 1889 solo dibuja el camino.
