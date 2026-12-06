@@ -27,8 +27,10 @@ const clave = (i, j) => `${i},${j}`
 
 /**
  * Las huellas de las casas en pie en la época (en metros del mundo, `aMundo` de src/coords.js), y las plantas de los
- * hitos en pie (`plantas`: [{ nace, muere, planta: [[[px, py]…]…], transitable, patio }]), repartidas en celdas de CELDA_M
- * para preguntar rápido. `epoca` 99: sin línea de tiempo (quedan las que no mueren).
+ * hitos en pie (`plantas`: [{ nace, muere, planta: [[[px, py]…]…], choque, transitable, patio }]), repartidas en celdas de
+ * CELDA_M para preguntar rápido. `choque`, si viene, reemplaza a la planta: lo que de verdad cierra el paso (el cuerpo y
+ * los postes de una galería abierta, src/hitos/datos/estaciones.js); cada pieza es un polígono o `{ nace, muere, poligono }`
+ * si vive menos que el hito. `epoca` 99: sin línea de tiempo (quedan las que no mueren).
  */
 export function rejillaDeCasas({ vertices, techos, vida }, epoca, aMundo, plantas = []) {
   const celdas = new Map()
@@ -41,14 +43,16 @@ export function rejillaDeCasas({ vertices, techos, vida }, epoca, aMundo, planta
   }
   // las plantas de los hitos en pie (src/hitos/plantas.js): lo visible choca (T33j.7b, I1772-013). La de un hito
   // transitable (una plaza) no: se camina, y chocan sus piezas
-  for (const { nace, muere, planta, transitable, patio } of plantas) {
+  for (const { nace, muere, planta, choque, transitable, patio } of plantas) {
     if (transitable || nace > epoca || (muere && muere <= epoca)) continue
-    for (const p of planta) {
+    for (const c of choque ?? planta) {
+      if (!Array.isArray(c) && (c.nace > epoca || (c.muere && c.muere <= epoca))) continue
+      const p = Array.isArray(c) ? c : c.poligono
       const anillo = p.map(([px, py]) => aMundo(px, py))
       // la planta choca entera (una nave, una iglesia: un cuerpo cerrado). Solo un hito que declara `patio` en sus
       // datos (el Capitolio con su claustro, Miraflores) choca en la crujía del borde y deja caminar el patio del
       // medio: el patio no se infiere del tamaño, que inventaría uno dentro de la Catedral (revisión de #152)
-      const hueco = patio ? patioDe(anillo) : null
+      const hueco = patio && !choque ? patioDe(anillo) : null
       if (hueco) anillo.hueco = hueco
       anillos.push(anillo)
     }
