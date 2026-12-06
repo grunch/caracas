@@ -43,13 +43,22 @@ function circuloPx({ x, y, eje }, radio) {
 
 const campana = circuloPx(MARCO_GASOMETRO, diametro / 2)
 const cuerpo = rectanguloPx(MARCO_GASOMETRO, C.ancho, C.fondo, C.a, C.b)
-const recinto = rectanguloPx(MARCO_GASOMETRO, S.ancho, S.fondo, S.a, S.b)
+const solar = rectanguloPx(MARCO_GASOMETRO, S.ancho, S.fondo, S.a, S.b)
+/**
+ * Lo que se reserva de casas: la campana con un anillo de RESGUARDO_M y el cuerpo, no el solar entero. Con el solar
+ * entero, los recintos de La Rotunda, el Hospital Civil y el gasómetro ocupaban el 71,8 % de la manzana doble del
+ * modelo (U1843-0264-A0) y R13 la retiraba en 1889; una manzana retirada vuelve sin sus casas, así que la cuadra
+ * perdía también las de 1911, 1936 y 1946 (CodeRabbit en #584). Los árboles sí se quitan de todo el solar: no cuentan
+ * para R13.
+ */
+export const RESGUARDO_M = 2
+const zonaCampana = circuloPx(MARCO_GASOMETRO, diametro / 2 + RESGUARDO_M)
 
 const HIERRO_PINTADO = 0x4b4f55 // TONO.PIZARRA de src/hitos/piezas.js (los datos no cargan las piezas)
 
 export const gasometro = Object.freeze({
   id: 'gasometro', nombre: 'Gasómetro de la Compañía del Gas', ...MARCO_GASOMETRO, nace: 3, muere: 4,
-  planta: [campana, cuerpo], suprime: [recinto], sinArboles: [recinto], solarCompleto: true,
+  planta: [campana, cuerpo], suprime: [zonaCampana, cuerpo], sinArboles: [solar], solarCompleto: true,
   partes: [
     // la campana primero: su centro es el origen del marco. Un cilindro de techo plano: ninguna fuente da su forma
     { tipo: 'tronco', radio: diametro / 2, alto, lados: LADOS, color: HIERRO_PINTADO },

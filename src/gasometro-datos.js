@@ -12,5 +12,5 @@ export const MARCAS_GASOMETRO = Object.freeze([
     nombre: 'Gasómetro',
     nota: 'El depósito de gas de la Compañía del Gas, entre las esquinas del Hoyo y Castán.',
     fuente: `${P89} (n.º 31 «Gasómetro»); ${P11} (n.º 49 «Oficina de la Luz Eléctrica.—Av. Sur.—Hoyo á Castán», sin círculo); ${FIGUERA}; ${DHV}`,
-    dudas: 'La altura y la forma de la campana son estimadas: el plano solo da el círculo. No se sabe hasta cuándo funcionó; el plano de 1911 ya no lo dibuja.' },
+    dudas: 'La altura y la forma de la campana son estimadas: el plano solo da el círculo. La altura del cuerpo de la esquina (5 m) y su tejado también son estimados. No se sabe hasta cuándo funcionó; el plano de 1911 ya no lo dibuja.' },
 ])

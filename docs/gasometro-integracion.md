@@ -36,7 +36,7 @@ Solo en 1889 (`nace: 3`, `muere: 4`): ni el plano de 1911 ni el de 1936 dibujan 
 |---|---|---|
 | Campana | cilindro de 20 m de diámetro y 9 m de alto, de 24 lados, gris oscuro | diámetro: el círculo de Mestre ajustado por mínimos cuadrados (20,25 m entre los ejes del trazo, RMS del ajuste 0,76 px); **altura y color estimados** |
 | Cuerpo de la esquina | 14 × 18 m, 5 m de alto con tejado a dos aguas | planta: el cuerpo rosado sin número de la esquina noreste del solar; **altura y tejado estimados**; su uso no se sabe |
-| Solar (recinto) | 48 × 84 m: sin casas ni árboles (`suprime`, `sinArboles`, `solarCompleto`) | la parte sur de la cuadra, que Mestre separa con una línea del solar en blanco del norte |
+| Solar | 48 × 84 m: sin árboles (`sinArboles`); las casas se quitan solo de la campana, con 2 m de resguardo, y del cuerpo (`suprime`, `solarCompleto`) | la parte sur de la cuadra, que Mestre separa con una línea del solar en blanco del norte; ver R13 |
 
 Decisiones sin fuente (aplicadas, como pide el responsable):
 
@@ -45,7 +45,7 @@ Decisiones sin fuente (aplicadas, como pide el responsable):
 - **Techo plano y sin armazón de guías.** Ningún plano ni fuente dibuja las guías ni el casquete; un cilindro liso
   es la forma mínima que dice lo que el plano dice (un círculo).
 - **Sin suelo propio para el solar.** El plano no distingue patio de tierra de otra cosa: el solar queda con el suelo
-  que ponga la regeneración de datos (ver R13).
+  de su manzana, que se conserva (ver R13).
 
 ## Calce
 
@@ -62,17 +62,22 @@ cuadra es parte de la manzana doble `U1843-0264-A0`, que llega hasta x = 8772, y
 | Época | Hito | Manzana | Recinto en la manzana | Manzana bajo el recinto | Ocupación | Decisión |
 |---|---|---|---|---|---|---|
 | 1889, sin el gasómetro | hospital-civil-hoyo, rotunda | `U1843-0264-A0` (13.270 m²) | 100 % | 14,8 %, 26,7 % | 41,5 % | conservar |
-| 1889, con el gasómetro | gasometro (4.032 m²) | `U1843-0264-A0` | 100 % | 30,4 % | 71,8 % | **retirar** |
+| 1889, con el gasómetro | gasometro (699 m²) | `U1843-0264-A0` | 100 % | 5,3 % | 46,7 % | conservar |
 
-Con el gasómetro, los recintos de los tres hitos ocupan la mayor parte de la manzana y la regeneración la retira
-entera en 1889: casas, árboles y suelo de manzana. Es lo que dibuja Mestre: las dos cuadras sin casas (29, 30 y el
-solar de 31, más el solar en blanco del norte). Las demás épocas no cambian. La retirada se ve cuando se regeneren
-los datos; con los del release `datos-2026-12-05-5d5bf49`, el visor ya quita en 1889 las casas que tocan el solar
-(`solarCompleto`).
+El recinto del gasómetro es la campana con 2 m de resguardo y el cuerpo de la esquina, no el solar entero. Con el
+solar entero (4.032 m²), los recintos de los tres hitos ocupaban el 71,8 % de la manzana, y R13 la retiraba en 1889.
+Una manzana retirada vuelve sin casas ni árboles (`tools/hitos-manzanas-lib.mjs`, `devolverManzanas`) y sus casas
+heredadas no pasan a las épocas siguientes (`tools/manzanas-1843-lib.mjs`): la cuadra se habría quedado vacía también
+en 1911, 1936 y 1946, cuando el plano de 1936 sí la dibuja edificada (CodeRabbit en #584). Con este recinto la
+manzana se conserva, el gasómetro va dentro como hito chico y las otras épocas no cambian.
+
+**Límite:** en 1889 queda una casa genérica en el sur del solar, que Mestre dibuja sin casas. Quitarla obligaría a
+reservar unos 600 m² más y la ocupación pasaría de la mitad (quedan 434 m² hasta el 50 %). Los árboles sí se quitan de
+todo el solar: `sinArboles` no cuenta para R13.
 
 `node tools/techos-bajo-hitos.mjs --sin-hitos`, en `main` y en la rama con los datos de ese release: 0 pares
 hito-época con casas debajo en los dos. El gasómetro tenía 5 casas genéricas bajo su planta sin los hitos; ninguna
-con ellos. Los techos con hueco que faltan en 1889 y vuelven después pasan de 11 a 18.
+con ellos. Los techos con hueco que faltan en 1889 y vuelven después pasan de 11 a 17.
 
 ## Lo que no se sabe
 
