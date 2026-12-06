@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera } from 'three'
 import { crearModoAPie } from '../../src/a-pie-modo.js'
+import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 
 const cuadrado = (x, y, lado) => [x, y, x + lado, y, x + lado, y + lado, x, y + lado]
 const datos = { vertices: Float32Array.from(cuadrado(0, 0, 10)), techos: Uint32Array.from([0, 4, 0, 0]), vida: Uint32Array.from([1]) }
@@ -169,5 +170,125 @@ describe('crearModoAPie', () => {
 
     const { x, z } = modo.estado
     expect(x > 0 && x < 10 && z > 15 && z < 25).toBe(false)
+  })
+})
+
+// #600: a pie se cruza el Puente de Hierro por su tablero, a la altura que se dibuja, y no por el cauce de al lado.
+// El puente es el de los datos (src/hitos/datos/puentes-guaire.js), en metros del mundo a 0,5 m por píxel.
+describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
+  const aMundo = (px, py) => ({ x: px * 0.5, z: py * 0.5 })
+  const [A, B] = CALCE_HIERRO.cabezas.map(([px, py]) => aMundo(px, py))
+  const LARGO = Math.hypot(B.x - A.x, B.z - A.z)
+  const EJE = { x: (B.x - A.x) / LARGO, z: (B.z - A.z) / LARGO }
+  const LADO = { x: -EJE.z, z: EJE.x }
+  const CENTRO = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 }
+  // el terreno baja 3 m bajo el medio del puente: el tablero no lo sigue, va recto de una cabeza a la otra
+  const suelo = (x, z) => 900 + 0.01 * z - 3 * Math.exp(-((x - CENTRO.x) ** 2 + (z - CENTRO.z) ** 2) / 900)
+  const punto = (u, v = 0) => ({ x: CENTRO.x + EJE.x * u + LADO.x * v, z: CENTRO.z + EJE.z * u + LADO.z * v })
+  const avance = ({ x, z }) => (x - CENTRO.x) * EJE.x + (z - CENTRO.z) * EJE.z
+  const lado = ({ x, z }) => (x - CENTRO.x) * LADO.x + (z - CENTRO.z) * LADO.z
+  const rasante = (p) => {
+    const t = Math.min(1, Math.max(0, (avance(p) + LARGO / 2) / LARGO))
+    return suelo(A.x, A.z) + (suelo(B.x, B.z) - suelo(A.x, A.z)) * t
+  }
+  const OJOS = 1.6
+  const SOBRE_TABLERO = 0.12 // lo que el material levanta los hitos (LEVANTE_M)
+
+  function enElPuente({ desde, sentido = 1, epoca = () => 4 }) {
+    const oyentes = {}
+    const de = () => ({ addEventListener: (t, f) => { oyentes[t] = f }, setPointerCapture() {}, getBoundingClientRect: () => ({ width: 800, height: 600 }) })
+    const camera = new PerspectiveCamera(35, 1, 5, 60000)
+    const rumbo = Math.atan2(EJE.x * sentido, -EJE.z * sentido)
+    const modo = crearModoAPie({
+      camera, lienzo: { ...de(), addEventListener: (t, f) => { oyentes[`lienzo:${t}`] = f } }, ventana: de(),
+      cam: { now: { ...desde, dist: 10, yaw: -rumbo }, pausar: () => {} },
+      coords: { aMundo }, suelo, casas: () => datos, epoca, pedirCuadro: () => {},
+    })
+    const caminar = (pasos) => {
+      oyentes.keydown({ code: 'KeyW', target: null, preventDefault() {}, stopImmediatePropagation() {} })
+      const muestras = []
+      for (let i = 0; i < pasos; i++) {
+        modo.update(0.05)
+        muestras.push({ ...modo.estado, y: camera.position.y })
+      }
+      return muestras
+    }
+    return { modo, camera, caminar }
+  }
+  const masCerca = (muestras, u) => muestras.reduce((m, s) => (Math.abs(avance(s) - u) < Math.abs(avance(m) - u) ? s : m))
+
+  test.each([
+    ['de norte a sur, en 1911', 1, 4],
+    ['de sur a norte, en 1911', -1, 4],
+    ['de norte a sur, en 1889', 1, 3],
+    ['de norte a sur, en 1936', 1, 5],
+  ])('cruza por el tablero %s, a la altura de la rasante y no a la del terreno', (_, sentido, epoca) => {
+    // Arrange: en el acceso, 15 m antes de la cabeza, mirando a lo largo del eje
+    const { modo, caminar } = enElPuente({ desde: punto(-sentido * (LARGO / 2 + 15)), sentido, epoca: () => epoca })
+    modo.entrar()
+
+    // Act
+    const muestras = caminar(900)
+
+    // Assert: llegó al otro lado, y en el medio y a un cuarto los ojos van sobre el tablero
+    expect(avance(muestras.at(-1)) * sentido).toBeGreaterThan(LARGO / 2 + 10)
+    for (const u of [0, LARGO / 4, -LARGO / 4]) {
+      const s = masCerca(muestras, u)
+      expect(Math.abs(lado(s))).toBeLessThan(1)
+      expect(s.y).toBeCloseTo(rasante(s) + SOBRE_TABLERO + OJOS, 1)
+    }
+  })
+
+  test.each([
+    ['al oeste', -10],
+    ['al este', 10],
+  ])('en 1911 no cruza el cauce por fuera del tablero, 10 m %s del eje', (_, v) => {
+    // Arrange: paralelo al puente, fuera de su ancho (7 m)
+    const { modo, caminar } = enElPuente({ desde: punto(-(LARGO / 2 + 15), v) })
+    modo.entrar()
+
+    // Act
+    const muestras = caminar(900)
+
+    // Assert: se queda en la orilla norte, lejos del medio del río
+    expect(Math.max(...muestras.map(avance))).toBeLessThan(-LARGO / 4)
+  })
+
+  test('en 1946 no hay tablero invisible: el Puente de Hierro de 1875 ya no está y se anda sobre el terreno', () => {
+    const { modo, caminar } = enElPuente({ desde: punto(-(LARGO / 2 + 15)), epoca: () => 6 })
+    modo.entrar()
+
+    const s = masCerca(caminar(900), 0)
+
+    expect(s.y).toBeCloseTo(suelo(s.x, s.z) + OJOS, 1)
+  })
+
+  test('si al cambiar de época queda en medio del cauce que se abre, sale a donde se puede pisar', () => {
+    // Arrange: en 1946, 10 m al oeste del medio del puente (ahí, en 1911, está el lecho hondo)
+    let epoca = 6
+    const { modo, camera } = enElPuente({ desde: punto(0, -10), epoca: () => epoca })
+    modo.entrar()
+    expect(lado(modo.estado)).toBeCloseTo(-10, 5)
+
+    // Act
+    epoca = 4
+    modo.update(0.02)
+
+    // Assert: o sobre el tablero, o en la orilla alta del cauce; nunca flotando sobre el lecho
+    const v = Math.abs(lado(modo.estado))
+    expect(v < 2.8 || v > 13).toBe(true)
+    if (v < 2.8) expect(camera.position.y).toBeCloseTo(rasante(modo.estado) + SOBRE_TABLERO + OJOS, 1)
+  })
+
+  test('si al cambiar de época desaparece el tablero, baja al terreno', () => {
+    let epoca = 4
+    const { modo, camera } = enElPuente({ desde: punto(0), epoca: () => epoca })
+    modo.entrar()
+    expect(camera.position.y).toBeCloseTo(rasante(modo.estado) + SOBRE_TABLERO + OJOS, 1)
+
+    epoca = 6
+    modo.update(0.02)
+
+    expect(camera.position.y).toBeCloseTo(suelo(modo.estado.x, modo.estado.z) + OJOS, 1)
   })
 })
