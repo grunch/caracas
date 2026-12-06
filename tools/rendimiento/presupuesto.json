@@ -31,7 +31,7 @@
         "triangulosCentro": 6500000,
         "triangulosValle": 6950000,
         "llamadasValle": 800,
-        "vramGeometriaMB": 450,
+        "vramGeometriaMB": 458,
         "vramTexturasMB": 565,
         "heapMB": 380
       },

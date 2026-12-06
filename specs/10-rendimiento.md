@@ -116,7 +116,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 | `triangulosCentro` | 2 852 936 / 5 400 000 / 2 000 000 | 6 341 974 / 6 500 000 / 2 500 000 |
 | `triangulosValle` | 2 012 731 / 2 100 000 / 1 500 000 | 6 761 659 / 6 950 000 / 2 500 000 |
 | `llamadasValle` | 293 / 310 / 200 | 778 / 800 / 300 |
-| `vramGeometriaMB` | 365,7 / 375 / 200 | 440,5 / 450 / 250 |
+| `vramGeometriaMB` | 365,7 / 375 / 200 | 453,9 / 458 / 250 (era 440,5: el juego reducido de El Silencio suma 13,4 MB, #614, 1.3) |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
 Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
@@ -282,6 +282,11 @@ casas salen con los mismos índices y no más lentas).
 - Los **árboles** van en grupos por baldosa de 2 km y por vida (`src/arboles.js`), con dos mallas instanciadas
   por grupo: el árbol entero y, a más de 1 200 m, la copa sola en 20 triángulos. No se dibujan los que no viven
   en la época ni, en tinta, el monte.
+- **El Silencio tiene dos juegos de geometría** (`src/hitos/detalle.js`): el entero (447 mil triángulos) y uno reducido
+  (78 mil: los mismos volúmenes, sin columnas torneadas, arcos, marcos ni balcones), y de cada baldosa se dibuja uno
+  según lo lejos que quede de la cámara (entero hasta 900 m, reducido desde 1 000 m; 350 y 420 m en liviano). En
+  1946 son 818 mil triángulos menos por cuadro en las vistas del centro y del valle, a cambio de 13,4 MB más de
+  geometría, que la fase 2 del #614 recupera al compactar los atributos (#614, fase 1.3).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
