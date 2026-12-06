@@ -69,6 +69,7 @@ import { estaciones } from './estaciones.js'
 import { gasometro } from './gasometro.js'
 import { plazuelasTemplos } from './plazuelas-templos.js'
 import { cocherasTranvia } from './cocheras-tranvia.js'
+import { oficinaLuzElectrica } from './luz-electrica.js'
 import { hacienda } from './hacienda.js'
 import { estanques } from './estanque-calvario.js'
 
@@ -132,6 +133,7 @@ export const HITOS = Object.freeze([
   ...plazuelasTemplos, // #569: las plazuelas de Altagracia y Santa Rosalía como suelo propio desde 1911
   ...teatros1911, // #571: la huella del Circo Teatro Olimpia del plano de 1911, sin techo, solo en 1911
   ...cocherasTranvia, // #570: Tranvías Bolívar (n.º 40 de 1889) y la cochera de los Tranvías Eléctricos de la avenida Este (1911)
+  oficinaLuzElectrica, // #602: la Oficina de la Luz Eléctrica (n.º 49 de Razetti) entre el Hoyo y Castán, solo en 1911
   ...estanques, // #596: el estanque del acueducto de Macarao en El Calvario, como agua a ras, con el contorno de cada plano desde 1889
 ])
 

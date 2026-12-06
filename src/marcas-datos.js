@@ -28,6 +28,7 @@ import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_COCHERAS_TRANVIA } from './cocheras-tranvia-datos.js'
+import { MARCAS_LUZ_ELECTRICA } from './luz-electrica-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
@@ -382,7 +383,10 @@ export const MARCAS = Object.freeze([
     nombres: [[3, 'Corazón de Jesús (en obras)', 'El plano de 1889 ya dibuja el templo; la capilla se inauguró en 1892.'], [4, 'Corazón de Jesús', 'La capilla del Catire, de los dominicos desde 1903.'], [5, 'Corazón de Jesús', 'Con las tres naves que los dominicos levantaron entre 1918 y 1923.']],
     fuente: `${P89} (templo XIV «Corazon de Jesus»); ${P11} (edificio rojo n.º 13 «Corazón de Jesús»); ${P36} (contorno del edificio en la esquina Corazón de Jesús); CCS Guía de arquitectura, ficha 56: https://guiaccs.com/obras/iglesia-del-sagrado-corazon-de-jesus/`,
     dudas: 'Plantas leídas a ojo sobre los planos de 1911 y 1936, sin mensura; ninguna altura está publicada. El plano de Mestre la dibuja en 1889, tres años antes de la inauguración, y no se sabe hasta dónde habían llegado las obras. No se copia la fachada de hoy: en 1956 se demolieron ocho metros de la principal para la avenida Fuerzas Armadas y la actual se reconstruyó en 1963 (docs/corazon-de-jesus-integracion.md).' },
-  { id: 'fc-central', hito: 'estacion-central', nombre: 'Estación del Ferrocarril Central', x: 13337, y: 7690, nace: 3, nivel: 3, alto: 7, fuente: `${P89} (rótulos «Estación» y «Ferrocarril Central»); ${P36} («Estación del F.C. Central»)` },
+  // #601: la estación tiene una marca por época, sobre el edificio de esa época y nunca dos a la vez. En 1889, el de
+  // Mestre donde lo pone su calce; desde 1911, el de 1936, con el punto de siempre (lo usan las rutas del tren).
+  { id: 'estacion-central-1889', hito: 'estacion-central-1889', nombre: 'Estación del Ferrocarril Central', nace: 3, muere: 4, nivel: 3, alto: 7, fuente: `${P89} (rótulos «Estacion» y «Ferrocarril Central», sobre el edificio rosado del que sale la vía)` },
+  { id: 'fc-central', hito: 'estacion-central', nombre: 'Estación del Ferrocarril Central', x: 13337, y: 7690, nace: 4, nivel: 3, alto: 7, fuente: `plano de Razetti de 1911 («Estación del F.C.»); ${P36} («Estación del F.C. Central»)` },
   { id: 'bellas-artes', hito: 'bellas-artes', nombres: [[5, 'Museo de Bellas Artes (sin inaugurar)', 'La nueva sede que dibuja el plano; inaugurada en 1938.'], [6, 'Museo de Bellas Artes', 'La sede inaugurada en 1938.']], nace: 5, nivel: 3, alto: 10, fuente: `${P36} («Museo de Bellas Artes»); Efraín Subero y Roldán Esteva Grillet, Museos, Fundación Empresas Polar: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/m/museos/; CCS Guía de arquitectura, ficha 75: https://guiaccs.com/obras/museo-de-bellas-artes/`, dudas: 'El plano muestra la sede, no acredita su apertura al público en 1936. Planta del plano de 1936; alturas sin fuente; pórtico, columnatas y relieves sin modelar (docs/museos-integracion.md).' },
   { id: 'museo-ciencias', hito: 'museo-ciencias', nombre: 'Museo de Ciencias', nace: 6, nivel: 3, alto: 13, nota: 'Inaugurado en 1940; el plano de 1946 lo rotula «Museo de Arqueología».', fuente: `plano DCN de 1946 («Museo de Arqueología»); ${P36} (el mismo contorno y el mismo rótulo, antes de construido); CCS Guía de arquitectura, ficha 74: https://guiaccs.com/obras/museo-de-ciencias/; Efraín Subero y Roldán Esteva Grillet, Museos, Fundación Empresas Polar: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/m/museos/`, dudas: 'El plano de 1936 ya lo dibuja, pero la guía CCS fecha el edificio en 1938 y el museo abrió en 1940: en 1936 no se dibuja. Alturas sin fuente (docs/museos-integracion.md).' },
   { id: 'san-bernardino', clase: 'sector', nombre: 'Urbanización San Bernardino', x: 12069, y: 5371, nace: 6, nivel: 1,
@@ -455,5 +459,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
   ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
+  ...MARCAS_LUZ_ELECTRICA, // #602: la Oficina de la Luz Eléctrica entre el Hoyo y Castán, en 1911 (src/luz-electrica-datos.js)
   ...MARCAS_AGUA, // #596: el estanque del acueducto de Macarao en El Calvario (src/agua-datos.js)
 ])

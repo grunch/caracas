@@ -163,9 +163,14 @@
         "1946": "sin lectura"
       },
       "marca": "san-antonio-1843",
+      "marca_px": [
+        11078,
+        5954
+      ],
+      "marca_nota": "la marca no va en la letra sino sobre el edificio en L que la F rotula, levantado en 1843 como casa genérica: en la letra caía sobre suelo libre, a 6,6 m del techo (tools/solares-vacios.mjs, #566). El punto es el más cercano a la letra que queda 1 m adentro del techo, unos 10,5 m al oeste de ella, dentro del p90 del calce (18,3 m)",
       "issue": null,
       "correccion": null,
-      "nota_cierre": "marca «san-antonio-1843» de 1843 en la posición del atlas (src/equipamientos-1843-datos.js, #267)"
+      "nota_cierre": "marca «san-antonio-1843» de 1843 sobre el edificio en L de la F, en marca_px (src/equipamientos-1843-datos.js, #267, #566)"
     },
     {
       "id": "O",
