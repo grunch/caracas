@@ -8,7 +8,8 @@
  * de 1911: es la única de las épocas del sitio cuyo plano dibuja la red con un signo de su leyenda. La red existía antes
  * y después (tracción animal desde 1882, eléctrica de 1907 a 1947): la de caballos de 1889 sale de una línea que la
  * leyenda de Mestre no nombra (src/hitos/datos/tranvias-1889.js); el plano de 1936 no dibuja tranvías y el de 1946 no
- * deja leerlos (docs/rieles-evidencia.md).
+ * deja leerlos (docs/rieles-evidencia.md). En 1936 y 1946 solo va el tranvía de La Pastora, por las esquinas que da
+ * Cilento (src/hitos/datos/tranvia-la-pastora.js).
  */
 import { EJES } from './tranvias-vias.js'
 import { ALTO_SUELO_M, LADO_MAXIMO_M, aMetrosDelMarco } from './trazado-suelo.js'
@@ -84,7 +85,7 @@ export const tranvias1911 = Object.freeze({
   verificar: [
     'Los ejes salen de la línea roja del plano de 1911 leída por color y adelgazada a su eje (tools/geo/tranvias_1911.py); los huecos donde la línea pasa bajo una letra o pegada a un edificio rojo se leyeron a mano. Quedan donde los pone el calce del plano (6,9 m de residuo medio dejando uno fuera), salvo donde el eje caía en una manzana de 1911: ahí se corrió hasta 8 m hacia la calle o se cortó (docs/tranvias-georreferencia.json).',
     'El ancho de la franja (1,5 m) y su color son un signo: ninguna fuente consultada da el ancho de la vía ni la entrevía, y no se dibujan rieles, cambios, postes ni catenaria.',
-    'La red de 1936 y 1946 no se dibuja: el plano de 1936 no tiene tranvías (sus líneas de puntos rojos coinciden con los linderos de las parroquias del plano de 1911) y el de 1946 no deja leerlos. Que las líneas seguían en servicio sale de las fuentes escritas, no de un plano.',
+    'La red de 1936 y 1946 no se dibuja entera: el plano de 1936 no tiene tranvías (sus líneas de puntos rojos coinciden con los linderos de las parroquias del plano de 1911) y el de 1946 no deja leerlos. Que las líneas seguían en servicio sale de las fuentes escritas, no de un plano; de ellas solo se dibuja el tranvía de La Pastora, por las esquinas que da Cilento (src/hitos/datos/tranvia-la-pastora.js).',
     'Qué empresa explotaba cada línea, sus nombres y la cochera de la avenida Este con la avenida Vollmer no se leen en el plano.',
   ],
 })
