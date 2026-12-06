@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { caminos1889, EJES_CAMINOS_1889, ANCHO_CAMINO_M, SIN_ARBOLES_M, contornoDeEje } from '../../src/hitos/datos/caminos-1889.js'
+import { caminos1889, EJES_CAMINOS_1889, TRAMOS_CAMINOS_1889, ANCHO_CAMINO_M, SIN_ARBOLES_M, contornoDeEje } from '../../src/hitos/datos/caminos-1889.js'
 import { suprimirArbolesDeHitos } from '../../src/hitos/suprimir-arboles.js'
 import { MARCO_TRANVIAS } from '../../src/hitos/datos/tranvias.js'
 import { TIERRA, LADO_MAXIMO_M, aMetrosDelMarco } from '../../src/hitos/datos/trazado-suelo.js'
@@ -61,25 +61,37 @@ describe('los caminos de salida del plano de 1889 (#270)', () => {
   it('trae los dos caminos que el plano dibuja fuera de la ciudad, dentro de la hoja calzada de 1889', () => {
     expect(Object.keys(EJES_CAMINOS_1889)).toEqual(['camino-viejo-la-guaira', 'camino-de-petare'])
     const [x0, y0, x1, y1] = [5853, 2729, 15838, 10555] // el recorte de fuentes/derivados/1889/calzado.json
-    for (const eje of Object.values(EJES_CAMINOS_1889)) {
+    for (const eje of TRAMOS_CAMINOS_1889) {
       for (const [x, y] of eje) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `${x},${y}`).toBe(true)
     }
   })
 
   it('cada eje pasa a menos de 1,5 m del medio del doble trazo en cada sección leída', () => {
     for (const [id, medios] of Object.entries(SECCIONES)) {
-      for (const p of medios) expect(aEje(p, EJES_CAMINOS_1889[id]) * METRO, `${id} ${p}`).toBeLessThan(1.5)
+      // el medio del doble trazo, contra la recta del camino entero (sin el corte del cauce)
+      const entero = EJES_CAMINOS_1889[id].flat()
+      for (const p of medios) expect(aEje(p, entero) * METRO, `${id} ${p}`).toBeLessThan(1.5)
     }
   })
 
-  it('miden lo que dice el documento: unos 510 m el de La Guaira y unos 140 m el de Petare', () => {
-    expect(largoM(EJES_CAMINOS_1889['camino-viejo-la-guaira'])).toBeCloseTo(511, 0)
-    expect(largoM(EJES_CAMINOS_1889['camino-de-petare'])).toBeCloseTo(137, 0)
+  it('miden lo que dice el documento: unos 510 m el de La Guaira y unos 140 m el de Petare, 24 m de ellos en el cauce', () => {
+    const largo = (id) => EJES_CAMINOS_1889[id].reduce((s, eje) => s + largoM(eje), 0)
+    expect(largo('camino-viejo-la-guaira')).toBeCloseTo(511, 0)
+    expect(largoM(EJES_CAMINOS_1889['camino-de-petare'].flat())).toBeCloseTo(137, 0)
+    expect(largo('camino-de-petare')).toBeCloseTo(113, 0)
+  })
+
+  it('el de Petare se corta 2 m antes de cada orilla del cauce que el sitio pone entre x 14314 y x 14345 (R10)', () => {
+    const [antes, despues] = EJES_CAMINOS_1889['camino-de-petare']
+    expect((14314 - antes.at(-1)[0]) * METRO).toBeGreaterThanOrEqual(2) // la franja termina en el extremo del eje, sin remate
+    expect((despues[0][0] - 14345) * METRO).toBeGreaterThanOrEqual(2)
+    expect(antes.at(-1)[0]).toBeLessThan(14314)
+    expect(despues[0][0]).toBeGreaterThan(14345)
   })
 
   it('la franja tiene el ancho del camino: ningún vértice se aparta de su eje más de medio ancho', () => {
     const aMetros = aMetrosDelMarco(MARCO_TRANVIAS)
-    const ejes = Object.values(EJES_CAMINOS_1889).map((eje) => eje.map(aMetros))
+    const ejes = TRAMOS_CAMINOS_1889.map((eje) => eje.map(aMetros))
     const triangulos = caminos1889.partes[0].triangulos
     expect(triangulos.length).toBeGreaterThan(0)
     for (const t of triangulos) {
@@ -89,7 +101,7 @@ describe('los caminos de salida del plano de 1889 (#270)', () => {
   })
 
   it('ninguna franja entra en una manzana del sitio en 1889: su orilla queda a más de 4 m del borde', () => {
-    for (const eje of Object.values(EJES_CAMINOS_1889)) {
+    for (const eje of TRAMOS_CAMINOS_1889) {
       for (const [id, poligono] of Object.entries(MANZANAS_1889)) {
         expect(ejeAPoligono(eje, poligono) * METRO - ANCHO_CAMINO_M / 2, id).toBeGreaterThan(4)
       }
@@ -106,9 +118,9 @@ describe('ningún árbol sobre los caminos de 1889 (#270)', () => {
   })
 
   it('cada camino reserva su franja y 2 m a cada lado, solo en 1889', () => {
-    expect(caminos1889.sinArboles).toHaveLength(2)
+    expect(caminos1889.sinArboles).toHaveLength(TRAMOS_CAMINOS_1889.length)
     // Arrange: un árbol en cada eje, uno a 3,5 m de la orilla y otro a 6 m, todos vivos de 1772 a hoy
-    const ejes = Object.values(EJES_CAMINOS_1889)
+    const ejes = TRAMOS_CAMINOS_1889
     const puntos = ejes.flatMap((eje) => {
       const [[x0, y0], [x1, y1]] = eje
       const n = Math.hypot(x1 - x0, y1 - y0)
@@ -146,7 +158,7 @@ describe('las marcas de los caminos de 1889 (#270)', () => {
 
   it('el punto de cada marca es un vértice del eje de su camino', () => {
     for (const m of MARCAS_CAMINOS) {
-      expect(EJES_CAMINOS_1889[m.id].some(([x, y]) => x === m.x && y === m.y), m.id).toBe(true)
+      expect(EJES_CAMINOS_1889[m.id].flat().some(([x, y]) => x === m.x && y === m.y), m.id).toBe(true)
     }
   })
 

@@ -12,7 +12,7 @@ export const MARCAS_CAMINOS = Object.freeze([
     nombres: [[3, 'Camino viejo de La Guaira', 'El camino de recuas colonial, que el plano de 1889 dibuja bajando del norte a La Pastora.']],
     fuente: `${P89} (rótulo «Camino viejo de la Guaira» a lo largo del doble trazo); docs/caminos-avenidas-evidencia.md`,
     dudas: 'El eje lleva el error del calce de 1889 (p90 13 m), mayor al norte de La Pastora, donde el plano no tiene casas que lo amarren. El ancho no es una medida.' },
-  { id: 'camino-de-petare', clase: 'obra-vial', x: 14350, y: 8034, nace: 3, muere: 4, nivel: 3,
+  { id: 'camino-de-petare', clase: 'obra-vial', x: 14410, y: 8043.3, nace: 3, muere: 4, nivel: 3,
     nombres: [[3, 'Camino de Petare', 'La salida al este de la ciudad, hacia Sabana Grande y Petare.']],
     fuente: `${P89} (rótulo «Camino de Petare» donde termina el doble trazo); docs/caminos-avenidas-evidencia.md`,
     dudas: 'Que sea el «Camino de Sabana Grande» de la leyenda de 1843 es una inferencia por el rumbo: ninguno de los dos planos se comparó tramo a tramo. El ancho no es una medida.' },
