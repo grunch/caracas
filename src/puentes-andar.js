@@ -32,9 +32,9 @@ export function tramosDePuentes(puentes = puentesGuaire) {
     return partes.filter((p) => p.tipo === 'puente').flatMap((parte) => {
       const { modelo } = estadoPuente(parte.id, parte.anio)
       if (!modelo) return []
-      const { ancho, cotaTablero } = medidasDeModelo(modelo)
+      const { ancho, cotaTablero, ensanche } = medidasDeModelo(modelo)
       const vida = { nace: parte.nace, muere: parte.muere ?? 0, cabezas }
-      const tablero = parte.capa === 'cauce' ? [] : [Object.freeze({ tipo: 'tablero', ...vida, ancho })]
+      const tablero = parte.capa === 'cauce' ? [] : [Object.freeze({ tipo: 'tablero', ...vida, ancho, ensanche })]
       const cauce = parte.capa === 'estructura' || !parte.vano ? [] : [Object.freeze({
         tipo: 'cauce', ...vida, vano: parte.vano, anchoCauce: parte.anchoCauce, taludAncho: parte.taludAncho, fondo: cotaTablero,
         agua: parte.agua ?? null, sesgoAgua: parte.sesgoAgua ?? 0,
@@ -71,10 +71,14 @@ export function crearSuperficie(tramos, { epoca, aMundo, suelo }) {
     ...t, lecho: lechoDe({ vano: t.vano, ancho: t.anchoCauce, fondo: t.fondo, taludAncho: t.taludAncho }),
   }))
 
-  /** El tablero que pisa un círculo de `radio` en (x, z), entero entre los bordillos; null si no pisa ninguno. */
+  /**
+   * El tablero que pisa un círculo de `radio` en (x, z), entero entre los bordillos o dentro del ensanche circular del
+   * medio (los miradores del Restaurador, cercados por su baranda); null si no pisa ninguno.
+   */
   function tableroEn(x, z, radio) {
     return tableros.find((t) => {
       const [u, v] = enMarco(t, x, z)
+      if (Math.hypot(u, v) <= (t.ensanche ?? 0) - radio) return true
       return Math.abs(u) <= t.largo / 2 && Math.abs(v) <= t.ancho / 2 - BORDILLO_M - radio
     }) ?? null
   }

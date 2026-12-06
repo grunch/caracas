@@ -4,6 +4,7 @@ import { LEVANTE_M } from '../../src/hitos/material.js'
 import { crearPuente } from '../../src/hitos/puentes-guaire-modelo.js'
 import { CATALOGO_PUENTES, ANIOS_PUENTES, estadoPuente, medidasDeModelo } from '../../src/hitos/puentes-guaire-datos.js'
 import { puenteHierro } from '../../src/hitos/datos/puentes-guaire.js'
+import { puenteRestaurador } from '../../src/hitos/datos/puentes-dolores-restaurador.js'
 
 // Un puente de prueba de norte a sur: cabezas a 100 px (50 m) en el eje y, a 0,5 m por píxel
 const aMundo = (px, py) => ({ x: px * 0.5, z: py * 0.5 })
@@ -50,6 +51,7 @@ describe('medidasDeModelo', () => {
     for (const [modelo, medidas] of Object.entries(antes)) {
       const m = medidasDeModelo(modelo)
       expect([m.largo, m.ancho, m.cotaTablero, m.apoyos], modelo).toEqual(medidas)
+      expect(m.ensanche, modelo).toBe(modelo === 'restaurador' ? 6.5 : 0) // el R = 6,5 del Restaurador
     }
   })
 
@@ -120,6 +122,28 @@ describe('crearSuperficie', () => {
     const libre = TABLERO.ancho / 2 - BORDILLO_M
     expect(s.cierra(libre - 1.1, 0, 1)).toBe(false)
     expect(s.cierra(libre - 0.9, 0, 1)).toBe(true)
+  })
+
+  test('el ensanche circular del medio (los miradores del Restaurador) se pisa a la altura del tablero', () => {
+    // Arrange: el Restaurador de los datos, en 1911
+    const tramos = tramosDePuentes([puenteRestaurador])
+    const tablero = tramos.find((t) => t.tipo === 'tablero')
+    const [a, b] = tablero.cabezas.map(([px, py]) => aMundo(px, py))
+    const largo = Math.hypot(b.x - a.x, b.z - a.z)
+    const lado = { x: -(b.z - a.z) / largo, z: (b.x - a.x) / largo }
+    const enMedio = (v) => ({ x: (a.x + b.x) / 2 + lado.x * v, z: (a.z + b.z) / 2 + lado.z * v })
+    const s = crearSuperficie(tramos, { epoca: 4, aMundo, suelo: () => 0 })
+
+    // Act / Assert: a 5 m del eje, dentro del radio de 6,5 m, es tablero; pasada la baranda, el cauce
+    for (const v of [5, -5]) {
+      const p = enMedio(v)
+      expect(s.alturaEn(p.x, p.z)).toBeCloseTo(SOBRE_TABLERO_M, 6)
+      expect(s.cierra(p.x, p.z, 0.4)).toBe(false)
+    }
+    const contraLaBaranda = enMedio(6.3) // el centro a 0,2 m de la baranda: el caminante de 0,4 m no cabe
+    expect(s.cierra(contraLaBaranda.x, contraLaBaranda.z, 0.4)).toBe(true)
+    const fuera = enMedio(7)
+    expect(s.alturaEn(fuera.x, fuera.z)).toBeLessThan(-1)
   })
 
   test('fuera de su época el puente no está: ni tablero invisible ni cauce cerrado', () => {

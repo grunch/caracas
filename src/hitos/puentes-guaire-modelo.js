@@ -16,7 +16,7 @@ export function crearPuente({id='sucre',anio=1911,nivelDetalle='estudio',largo=n
  const ficha=CATALOGO_PUENTES[id],metadatos={id,modelo:etapa.modelo,cotaTablero:0,apoyosIntermedios:0,dimensionesInterpretativas:true,orientacion:'+X longitudinal',instalado:false};
  if(!etapa.modelo)return {edificio,tablero,apoyos,cubiertas:tablero,etapa,ficha,metadatos};
  const t=taller(edificio,tablero,nivelDetalle),{caja,cilindro,pieza}=t;
- const tipo=etapa.modelo;let {largo:L,ancho:W,cotaTablero:Y,apoyos:N}=medidasDeModelo(tipo);
+ const tipo=etapa.modelo;let {largo:L,ancho:W,cotaTablero:Y,apoyos:N,ensanche}=medidasDeModelo(tipo);
  if(largo!==null){if(!(Number.isFinite(largo)&&largo>0))throw new RangeError('Largo no admitido');L=largo;}
  Object.assign(metadatos,{largo:L,ancho:W,cotaTablero:Y,apoyosIntermedios:N,largoMedido:largo!==null});
  // Un grupo por apoyo, con su eje en userData: estribos (de la rasante al terreno) y pilas (hasta el lecho).
@@ -78,7 +78,7 @@ export function crearPuente({id='sucre',anio=1911,nivelDetalle='estudio',largo=n
   }
   if(tipo==='restaurador'){
    // Dos ensanches semicirculares dejan la calzada longitudinal libre.
-   const R=6.5;cilindro(R,R,.28,0,Y-.14,0,'camino',tablero);
+   const R=ensanche;cilindro(R,R,.28,0,Y-.14,0,'camino',tablero);
    for(const lado of [-1,1])for(let i=0;i<30;i++){
     const a=Math.asin((W/2)/R)+(Math.PI-2*Math.asin((W/2)/R))*i/30,b=Math.asin((W/2)/R)+(Math.PI-2*Math.asin((W/2)/R))*(i+1)/30;
     const x=R*Math.cos(a),z=lado*R*Math.sin(a),xx=R*Math.cos(b),zz=lado*R*Math.sin(b);
