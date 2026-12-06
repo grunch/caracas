@@ -36,11 +36,14 @@ const tiraSombra = (o) => o.isMesh && o.castShadow && Boolean(o.customDepthMater
 const esfera = new Sphere()
 
 /**
- * ¿Queda `o` más lejos que `alcance` metros de `ojo`? Solo para lo marcado `userData.sombraCorta` (los árboles,
- * src/arboles.js), con su esfera en el mundo (la propia de una malla instanciada o la de su geometría).
+ * ¿Queda `o` más lejos de `ojo` que su alcance de sombra? Lo marcado `userData.sombraCorta` (los árboles,
+ * src/arboles.js) tiene el `corto`; lo marcado `userData.sombraLarga`, en la malla o en su grupo (las baldosas
+ * de casas), el `largo`; lo demás no tiene. Con su esfera en el mundo (la propia de una malla
+ * instanciada o la de su geometría).
  */
-function fueraDeAlcance(o, ojo, alcance) {
-  if (!o.userData.sombraCorta || !ojo || !(alcance < Infinity)) return false
+function fueraDeAlcance(o, ojo, corto, largo = Infinity) {
+  const alcance = o.userData.sombraCorta ? corto : (o.userData.sombraLarga || o.parent?.userData.sombraLarga) ? largo : Infinity
+  if (!ojo || !(alcance < Infinity)) return false
   const base = o.boundingSphere ?? o.geometry?.boundingSphere
   if (!base) return false
   esfera.copy(base).applyMatrix4(o.matrixWorld)
@@ -78,11 +81,11 @@ export function mismaFirma(a, b) {
 }
 
 /** Las piezas de `o` que tiran sombra, contadas sin armar arreglos. */
-function piezasDe(o, ojo, alcance) {
-  if (tiraSombra(o)) return fueraDeAlcance(o, ojo, alcance) ? 0 : 1
+function piezasDe(o, ojo, corto, largo) {
+  if (tiraSombra(o)) return fueraDeAlcance(o, ojo, corto, largo) ? 0 : 1
   if (!o.isGroup) return 0
   let n = 0
-  for (const h of o.children) if (h.visible && tiraSombra(h) && !fueraDeAlcance(h, ojo, alcance)) n++
+  for (const h of o.children) if (h.visible && tiraSombra(h) && !fueraDeAlcance(h, ojo, corto, largo)) n++
   return n
 }
 
@@ -99,20 +102,21 @@ function anotar(firma, pieza) {
  * se esconde en la pasada. `firma`: la posición y el giro de lo que tira, cuáles son sus piezas y cuáles de sus
  * hijas están visibles (si cambia, el mapa de sombras se rehace).
  * Lo marcado `userData.sombraCorta` (los árboles) que queda a más de `alcanceCorto` metros de `ojo` no tira:
- * se oculta. Con `reparto` (crearReparto), llena sus arreglos en vez de crear otros: es lo que se hace en cada cuadro.
+ * se oculta; igual lo marcado `userData.sombraLarga` (las baldosas de casas) a más de `alcanceLargo`.
+ * Con `reparto` (crearReparto), llena sus arreglos en vez de crear otros: es lo que se hace en cada cuadro.
  */
-export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null, alcanceCorto = Infinity } = {}) {
+export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null, alcanceCorto = Infinity, alcanceLargo = Infinity } = {}) {
   const { tiran, ocultos, firma } = reparto
   tiran.length = ocultos.length = firma.length = 0
   for (const o of objetos) {
     if (!o.visible) continue
-    if (!piezasDe(o, ojo, alcanceCorto)) { ocultos.push(o); continue }
+    if (!piezasDe(o, ojo, alcanceCorto, alcanceLargo)) { ocultos.push(o); continue }
     const { position: p, quaternion: q } = o
     firma.push(o.id, p.x, p.y, p.z, q.x, q.y, q.z, q.w)
     if (tiraSombra(o)) { tiran.push(o); anotar(firma, o); continue }
     for (const h of o.children) {
       if (!h.visible) continue
-      if (tiraSombra(h) && !fueraDeAlcance(h, ojo, alcanceCorto)) { tiran.push(h); anotar(firma, h) } else ocultos.push(h)
+      if (tiraSombra(h) && !fueraDeAlcance(h, ojo, alcanceCorto, alcanceLargo)) { tiran.push(h); anotar(firma, h) } else ocultos.push(h)
     }
   }
   return reparto
@@ -208,12 +212,14 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     // grupo y para el de cada árbol en el vértice de su material de sombra (src/arboles.js), los dos en 3D;
     // ese ojo y el alcance van en la firma: si cambian, el corte cambió y el mapa se rehace
     ojo.setFromMatrixPosition(camera.matrixWorld)
-    const conLimite = alcanceCorto < Infinity
+    // (las casas tienen su propio alcance, más largo: #614, 1.2)
+    const alcanceLargo = ajustes.alcanceSombraConstruido ?? Infinity
+    const conLimite = alcanceCorto < Infinity || alcanceLargo < Infinity
     if (conLimite) {
       ojo.set(enPaso(ojo.x), enPaso(ojo.y), enPaso(ojo.z))
-      firma.push(ojo.x, ojo.y, ojo.z, alcanceCorto)
+      firma.push(ojo.x, ojo.y, ojo.z, alcanceCorto, alcanceLargo)
     }
-    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, { reparto: sombras.reparto, ojo, alcanceCorto })
+    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, { reparto: sombras.reparto, ojo, alcanceCorto, alcanceLargo })
     for (const o of tiran) {
       const u = o.userData.sombraCorta && o.customDepthMaterial.uniforms?.uSombraCorta
       if (u) u.value.set(ojo.x, ojo.y, ojo.z, Math.min(alcanceCorto, SIN_ALCANCE_M))

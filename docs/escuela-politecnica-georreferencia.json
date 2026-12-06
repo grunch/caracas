@@ -1,0 +1,46 @@
+{
+  "issue": 597,
+  "fecha": "2026-12-06",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). El bloque se leyó sobre el plano de Mestre de 1889 calzado al mosaico (fuentes/derivados/1889/calzado.tif, recorte [5853, 2729, 15838, 10555]: el píxel (i, j) del calzado es el (5853 + i, 2729 + j) del mosaico), ampliado cuatro veces con una cuadrícula de 10 px. Las lecturas de 1843 son sobre fuentes/derivados/1843/calzado.tif, las de 1911 sobre fuentes/derivados/1911/calzado.tif y las de 1936 sobre fuentes/derivados/1936/mosaico.tif.",
+  "calce": {
+    "plano": "1889-bnf-mestre",
+    "rmsLooM": 7.81,
+    "p90M": 13.11,
+    "maxM": 19.14,
+    "desfaseLocalM": 47.2,
+    "nota": "En este borde sur el calce de 1889 corre la ciudad hacia el norte: la esquina noroeste de la manzana, que Mestre dibuja en (8219, 8743), está en (8194, 8834) en el modelo (la manzana U1772-0062) y en el plano de 1936, a 47,2 m. Es mucho más que el RMS: el mismo corrimiento lo midió #568 en los cementerios de Quinta Crespo, dos cuadras al oeste (unos 62 m). Por eso el bloque no se copia en los píxeles del calzado: se lee en el marco de su manzana en el plano de Mestre y se lleva al de la misma manzana en el modelo."
+  },
+  "leyenda": {
+    "1889": "44 «Escuela Politécnica» (columna Edificios de las Explicaciones del plano de Mestre, después de la nota del 43 «Hospital Vargas»). Recorte: docs/capturas/escuela-politecnica-597/leyenda-1889.png",
+    "1911": "38 «Cuartel de Artillería.—S. 4.—Esquina Mamey» (Edificios públicos, plano de Razetti), en el mismo ángulo de la manzana; ver docs/educacion-georreferencia.json, escuela-gran-colombia"
+  },
+  "bloque1889": {
+    "verticesPx": [[8219, 8743], [8349, 8771], [8330, 8840], [8251, 8823], [8246, 8843], [8195, 8840]],
+    "orden": "noroeste, noreste, sureste, la muesca del patio (norte y sur) y suroeste",
+    "areaM2": 2667,
+    "nota": "El bloque rosado (edificio público) que lleva el «44» y el rótulo «Oeste 16» de la calle, en el ángulo noroeste de la manzana al sureste de la esquina de El Mamey. Al sur, la manzana sigue en blanco con un contorno quebrado: el bloque tiene una muesca de unos 10 m donde ese contorno lo toca. El vértice noroeste es la esquina de la manzana."
+  },
+  "enElMarco": {
+    "origen": "la esquina noroeste de la manzana; a sobre su lado norte (la calle de El Mamey a Monzón), b hacia el sur",
+    "ejeMestre": [0.9776, 0.2106],
+    "verticesM": [[0, 0], [66.5, 0], [64.5, 35.7], [24.1, 35.7], [23.7, 46.0], [-1.5, 49.9]],
+    "nota": "Lados del bloque en Mestre: norte 66,5 m, este 36 m, oeste 50 m."
+  },
+  "manzanaDelModelo": {
+    "id": "U1772-0062",
+    "poligonoPx": [[8141, 9089], [8194, 8834], [8439, 8883], [8388, 9137]],
+    "fuente": "fuentes/derivados/retiro1889/manzanas-1889-informe.json (5-12-2026), redondeado al píxel",
+    "eje": [0.9806, 0.1961],
+    "nota": "El marco del hito: la esquina noroeste (8194, 8834) y la dirección del lado norte. El lado oeste de la manzana corre casi perpendicular (a = -0,0075 · b): el vértice suroeste del bloque se apoya en él, en (-0,4; 50), en vez de los -1,5 m de Mestre, que lo sacarían 1,1 m a la calle."
+  },
+  "lecturas": {
+    "1772": "No se leyó: el hito nace en 1889.",
+    "1843": "La manzana entera rayada como edificada, igual que las vecinas: ni contorno de casa, ni fachada, ni rótulo. No se puede ubicar La Viñeta.",
+    "1889": "44 «Escuela Politécnica»: el bloque rosado del ángulo noroeste de la manzana; al sur, el resto de la manzana en blanco con un contorno quebrado.",
+    "1911": "38 «Cuartel de Artillería»: un bloque rojo de unos 50 × 44 m en el mismo ángulo, en (8185–8300, 8838–8945). No se modela aquí.",
+    "1936": "La manzana en blanco (solar libre) con árboles y un cuerpo rayado chico al noreste; el rótulo «El Mamey» al norte de la esquina.",
+    "1946": "No se leyó para este hito: ver #359 (Escuela Gran Colombia), cerrado como límite."
+  },
+  "cotejo1911": "El bloque llevado a la manzana del modelo queda en (8171–8324, 8834–8934); el 38 de Razetti, en (8185–8300, 8838–8945): los dos ocupan el mismo ángulo. Que el cuartel de 1911 sea el mismo edificio no se sabe y no se supone.",
+  "r13": "Medido el 6-12-2026 con tools/geo/hitos_manzanas.py (vía tools/hitos-manzanas.mjs y hitosConPlanta) contra el informe de retiro de fuentes/derivados/retiro1889 (del 5-12-2026): en 1889 la planta (2.641 m², el 99,97 % dentro) cae en U1772-0062 (16.268 m²), clase «chico», ocupación 16,2 %: se conserva. Ningún otro hito cruza esa manzana en 1889. Las otras épocas no cambian: el hito solo vive en 1889."
+}

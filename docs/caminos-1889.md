@@ -11,7 +11,7 @@ En la época de 1889, y solo en ella, los dos caminos que el plano de Mestre dib
 | Camino | Eje (px del mosaico de 1936) | Largo | Desde | Hasta |
 |---|---|---:|---|---|
 | «Camino viejo de la Guaira» | (7585, 3105) → (7650, 3400) → (7720, 3700) → (7791, 4000) → (7817, 4100) | 511 m | el borde norte de la hoja | 13 m antes de la manzana `U1843-0011-A0` del sitio |
-| «Camino de Petare» | (14202, 8011,5) → (14306, 8027,3) y (14354, 8034,6) → (14410, 8043,3) → (14473, 8053) | 113 m (137 m con el cauce) | el este de la última manzana del plano (`M1889-0174-A0`) | donde el plano deja de dibujar el doble trazo; se corta en el cauce |
+| «Camino de Petare» | (14202, 8011,5) → (14306, 8027,3) → (14354, 8034,6) → (14410, 8043,3) → (14473, 8053) | 137 m | el este de la última manzana del plano (`M1889-0174-A0`) | donde el plano deja de dibujar el doble trazo |
 
 Cada uno es una franja de tierra de 4 m a ras del suelo (el hito `caminos-1889`,
 [`src/hitos/datos/caminos-1889.js`](../src/hitos/datos/caminos-1889.js)), con el mismo mecanismo que las vías de
@@ -38,9 +38,8 @@ doble trazo y su medio:
 | Petare | x 14450 | y 8040,0 | y 8060,0 | y 8050,0 |
 
 Las doce secciones de La Guaira y las cinco de Petare están en `tests/unit/caminos-1889.test.js`, que comprueba que
-el eje pasa a menos de 1,5 m del medio de cada una. En Petare se mide contra el eje entero, con el tramo del cauce
-incluido: la franja dibujada se corta ahí (§ Decisiones), y el medio de x 14350 queda a unos 2 m del tramo dibujado
-más cercano. El doble trazo de La Guaira mide unos 8 m de línea a línea y el
+el eje pasa a menos de 1,5 m del medio de cada una. En Petare se mide contra el eje entero, que es también la franja
+dibujada (§ Decisiones). El doble trazo de La Guaira mide unos 8 m de línea a línea y el
 de Petare unos 10 m. El de Petare termina en x 14473 (el último perfil con las dos líneas es x 14470; en x 14480 ya
 no hay ninguna).
 
@@ -59,9 +58,12 @@ evidencias se corrigió.
 - **Se corta antes de las manzanas del sitio.** La franja de La Guaira se detiene en y 4100: más al sur el eje entra
   en `U1843-0011-A0`, una manzana que el sitio hereda del plano de 1843 y que el plano de 1889 no dibuja (ahí solo
   tiene el camino y «la Represa»). Corregir esa manzana es otro trabajo (R7); este no la toca.
-- **El agua sigue continua (R10).** La franja de Petare cruza un cauce que el sitio dibuja entre x 14314 y x 14345
-  (el canal rojo de `public/plano/suelo.webp`, que viene del plano de 1936). El plano de 1889 no dibuja ahí ni agua ni
-  puente: la franja se corta 2 m antes de cada orilla, en vez de tapar el cauce o inventar el cruce.
+- **El agua de otra época no corta el camino (#595).** La franja de Petare cruza un cauce que el sitio pinta entre
+  x 14314 y x 14345 (el canal rojo de `public/plano/suelo.webp`): es la «Qda. Canoa» del plano de 1936, que el sitio
+  pinta en todas las épocas como fondo común. El plano de 1889 dibuja el doble trazo continuo y no dibuja ahí ni agua ni
+  puente, así que en 1889 esa agua es solo referencia y no corta la franja. Solo cortaría el agua acreditada en 1889
+  (R10), que ahí no hay; el cruce queda sin documentar, sin puente ni vado. El cotejo de los planos y la regla, en
+  [`hidrografia-epocas.md`](hidrografia-epocas.md). (Hasta #595 la franja se cortaba 2 m antes de cada orilla.)
 - **Sin árboles encima.** El hito reserva la franja y 2 m a cada lado (`sinArboles`), solo en 1889: los árboles del
   campo que caían sobre el camino faltan en esa época y vuelven en 1911.
 - **Marcas `obra-vial`.** Como los puentes, la marca nombra la vía y su punto va sobre ella; R9 no le pide un
@@ -75,7 +77,7 @@ En todas las épocas, rama contra `main` (09973d13), con los datos del release `
 |---|---|---|
 | `node tools/techos-bajo-hitos.mjs` | 125 plantas, 331 pares hito-época, 0 con casas debajo | Igual, filas idénticas (el hito no tiene planta) |
 | Casas del sitio en 1889 con techo a menos de 2 m de la orilla de la franja | — | 0 (la más cercana: 7 m del eje en La Guaira, 16,7 m en Petare) |
-| Franja sobre el agua del sitio (canal rojo de `suelo.webp` > 10) | — | 0 m (La Guaira no cruza agua; Petare, cortado entre x 14306 y x 14354) |
+| Franja sobre el agua del sitio (canal rojo de `suelo.webp` > 10) | — | 0 m de agua acreditada en 1889; Petare cruza la quebrada Canoa de 1936, solo referencia en 1889 (#595, [`hidrografia-epocas.md`](hidrografia-epocas.md)) |
 | Distancia de la orilla a las manzanas del sitio en 1889 más cercanas a cada camino (`U1843-0008-A0`, `U1843-0011-A0`, `M1889-0174-A0`) | — | 4,9 m a `U1843-0008-A0`, la menor; más de 4 m en las tres (test, medido en los vértices del eje y de cada manzana) |
 | Distancia a las vías de tren y tranvía de 1889 | — | 142 m (Central) la menor |
 | `node tests/e2e/medir-rendimiento.mjs --gpu`, dos corridas (sitio construido) | casas 4870/4918 ms · heap 242/257 MB · triángulos centro 5.372.234 · 8,4/8,6 ms por cuadro | casas 4915/4872 ms · heap 257/242 MB · triángulos centro 5.372.634 (+400) · 8,4/8,5 ms por cuadro |
@@ -93,7 +95,7 @@ distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada 
 | | 1889 antes | 1889 después |
 |---|---|---|
 | La Guaira | ![1889 en main: campo verde con árboles al norte de La Pastora, sin camino](capturas/caminos-1889/la-guaira-antes-1889.webp) | ![1889 en la rama: la franja de tierra del Camino viejo de La Guaira baja recta hasta las casas de La Pastora, con su cartel](capturas/caminos-1889/la-guaira-despues-1889.webp) |
-| Petare | ![1889 en main: campo con árboles y una quebrada al este de la ciudad, sin camino](capturas/caminos-1889/petare-antes-1889.webp) | ![1889 en la rama: la franja de tierra del Camino de Petare, cortada a los dos lados de la quebrada, sin árboles encima y con su cartel](capturas/caminos-1889/petare-despues-1889.webp) |
+| Petare | ![1889 en main: campo con árboles y una quebrada al este de la ciudad, sin camino](capturas/caminos-1889/petare-antes-1889.webp) | ![1889 en la rama de #593: la franja de tierra del Camino de Petare, cortada a los dos lados de la quebrada, sin árboles encima y con su cartel (desde #595 va entera: hidrografia-epocas.md)](capturas/caminos-1889/petare-despues-1889.webp) |
 
 ## Lo que no se dibuja, y por qué
 
