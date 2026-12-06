@@ -28,6 +28,7 @@ import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
 import { MARCAS_COCHERAS_TRANVIA } from './cocheras-tranvia-datos.js'
+import { MARCAS_LUZ_ELECTRICA } from './luz-electrica-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
@@ -455,5 +456,6 @@ export const MARCAS = Object.freeze([
   ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
   ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
+  ...MARCAS_LUZ_ELECTRICA, // #602: la Oficina de la Luz Eléctrica entre el Hoyo y Castán, en 1911 (src/luz-electrica-datos.js)
   ...MARCAS_QUINTA_GUZMAN, // #603: la Quinta Guzmán del plano de 1889, junto al Cuartel San Carlos (src/quinta-guzman-datos.js)
 ])
