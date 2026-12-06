@@ -27,7 +27,7 @@ export const MARCAS_INDUSTRIA = Object.freeze([
     nombre: 'Cervecería Nacional',
     nota: 'La primera compañía cervecera del país, en la avenida Este.',
     fuente: `${P11} (n.º 53 «Cervecería Nacional.—Av. E.—Puente Anauco á Paradero»); Fundación Empresas Polar, cronología: ${FEP_1893}; María F. Sigillo, «Esquina Cervecería» (2011): ${SIGILLO}`,
-    dudas: 'Solo en 1911: es el único plano que dice qué edificio era la cervecería. Siguió en La Candelaria hasta 1965 y llegó a ocupar toda la manzana, pero ningún plano posterior la rotula ni fija su forma. El mismo plano pinta de rojo, sin número, un cuerpo al otro lado de la avenida: no se modela.' },
+    dudas: 'Solo en 1911: es el único plano que dice qué edificio era la cervecería. Siguió en La Candelaria hasta 1965 y llegó a ocupar toda la manzana, pero ningún plano posterior la rotula ni fija su forma. El cuerpo rojo sin número que el mismo plano pinta al otro lado de la avenida es la cochera de los Tranvías Eléctricos.' },
 ])
 
 export const FICHAS_INDUSTRIA = Object.freeze({

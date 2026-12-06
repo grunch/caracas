@@ -100,7 +100,7 @@ export const cerveceriaNacional = Object.freeze({
   planta: [plantaCerveceria], suprime: [plantaCerveceria], sinArboles: [plantaCerveceria],
   fuente: `${P11C}; fundada en 1893, Cervecería Caracas desde abril de 1925: https://bibliofep.fundacionempresaspolar.org/_custom/static/cronologia_hv/zoom/s19/1893-2.html; ver docs/industria-integracion.md`,
   verificar: [
-    'La planta es la mancha roja n.º 53 de Razetti, de 24 × 48 m, a escala 1:10.000. El mismo plano pinta de rojo, sin número, un cuerpo al norte de la avenida; no se modela porque la leyenda no lo asigna.',
+    'La planta es la mancha roja n.º 53 de Razetti, de 24 × 48 m, a escala 1:10.000. El mismo plano pinta de rojo, sin número, un cuerpo al norte de la avenida: no es de la cervecería, sino la cochera de los Tranvías Eléctricos (tranvias-electricos-cochera, #570).',
     'Desde 1936 no se modela: la fábrica siguió en La Candelaria hasta 1965, pero el plano DCN no la rotula (el «Cervecería» de 1936 es el nombre de la esquina) y ninguna fuente fija qué edificios eran suyos cuando «llegó a ocupar toda la manzana».',
     'Alturas, cubiertas y vanos son interpretativos: las únicas vistas citadas (patio de la cisterna y salón de máquinas, 1894) no tienen licencia identificada.',
   ],
