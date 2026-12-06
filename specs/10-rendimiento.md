@@ -303,6 +303,8 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **El plano de época va por niveles**, como el plano base: entra en 2048 y sube a 4096 u 8192 solo cuando la vista
+  lo pide (`nivelDePlano`, `src/planos.js`). El de 1946 a 8192 son 272 MB; desde el valle quedan 17 (#614, fase 2.3).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
