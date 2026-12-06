@@ -65,6 +65,7 @@ import { tranviaLaPastora } from './tranvia-la-pastora.js'
 import { caminos } from './caminos-1889.js'
 import { CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros.js'
 import { estaciones } from './estaciones.js'
+import { gasometro } from './gasometro.js'
 import { plazuelasTemplos } from './plazuelas-templos.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
@@ -122,6 +123,7 @@ export const HITOS = Object.freeze([
   ...caminos, // #270: los caminos de salida que el plano de 1889 dibuja fuera de la ciudad (La Guaira y Petare), como suelo
   ...CEMENTERIOS_EXTRANJEROS, // #568: los cementerios Británico (1843–1911) y Alemán (1889–1936) de Quinta Crespo
   ...estaciones, // #563, #564: los edificios de pasajeros de las estaciones de ferrocarril, por plano
+  gasometro, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, solo en 1889
   ...plazuelasTemplos, // #569: las plazuelas de Altagracia y Santa Rosalía como suelo propio desde 1911
 ])
 
