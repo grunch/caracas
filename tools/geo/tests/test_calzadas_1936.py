@@ -230,3 +230,19 @@ def test_una_calle_que_dobla_y_corre_un_trecho_junto_a_la_avenida_no_es_su_calza
     abrir(clases, 292, 188, 308, 400)
     tramos = [tramo((100, 200), (700, 200)), tramo((300, 380), (300, 212), (340, 212))]
     assert {frozenset(p) for p in cz.pares_de_calzadas(tramos, clases, METRO)} == set()
+
+
+def test_una_calle_verificada_que_llega_a_la_calzada_que_queda_no_se_mueve():
+    # la calzada norte corre sobre la calle del plano y es la que queda; la calle del norte de x = 100 es un trazado
+    # verificado: su punta no se corre al medio de las dos calzadas
+    tramos, clases = avenida()
+    clases[:] = plano()
+    abrir(clases, 0, 184, 800, 206)
+    for x in (100, 300, 500, 700):
+        abrir(clases, x - 8, 0, x + 8, 400)
+    for y in (20, 380):
+        abrir(clases, 0, y - 8, 800, y + 8)
+    k = next(i for i, t in enumerate(tramos) if t['linea'] == [[100.0, 20.0], [100.0, 190.0]])
+    tramos[k] = {**tramos[k], 'verificada': 'calle-x'}
+    salida = cz.una_calzada(tramos, clases, METRO)
+    assert salida[k] == tramos[k]
