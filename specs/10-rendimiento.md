@@ -28,6 +28,8 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 | **Memoria** | heap de JS (`performance.memory`) y los arreglos de geometría que siguen vivos en JS, con la ciudad en pie y en color |
 | **VRAM estimada** (`vram`) | las texturas que alcanzan la escena (materiales y sus uniforms, sombras), los uniforms de la ciudad y el acabado, por formato, tipo, capas y mipmaps; la geometría, por atributo (cuenta × elementos × bytes por valor; los que soltaron su arreglo al subirlo guardan `bytesPorValor`, `src/ciudad-geometria.js`). Es una estimación: `texturasSupuestas`/`atributosSupuestos` cuentan lo que se supuso a 4 bytes, y `enRenderer` cuántas texturas y geometrías tiene vivas three.js, para ver lo que no se alcanzó |
 | **Cuadro** | llamadas de dibujo y triángulos de un cuadro entero (sombras incluidas) en tres vistas: centro, valle y cerca |
+| **Reparto del cuadro** (`desglose`, #614) | el mismo cuadro dibujado a mano rehaciendo el mapa de sombras y reusándolo (solo el pase principal), entero y con cada pieza de la escena escondida: triángulos y llamadas de casas, hitos, El Silencio, árboles y suelo, en el pase principal y en el de sombras. El total coincide con el del cuadro |
+| **Geometría por categoría** (`vram.geometriaPorCategoria`, #614) | los MB de geometría de cada categoría y cuánto es de cada atributo (`position`, `aTecho`, el índice…) |
 | **Tiempo por cuadro** (solo con `--gpu`) | 40 cuadros por vista girando la cámara, sin tope de vsync, con un `readPixels` de 1 píxel para esperar a la GPU; mediana y percentil 90 |
 
 - `--gpu` usa la GPU del equipo. Sin él corre con SwiftShader (lo que hay en el CI): ahí el tiempo por cuadro no
@@ -104,6 +106,18 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
   `plano/suelo-2k.webp` 1,36; `datos/arboles.bin` 0,91; `plano/chico.webp` 0,68; `plano/crece.webp` 0,46. Sin
   tocar el pak no se llega a 8 MB.
 - **Triángulos**: los árboles enteros cerca de la cámara y el pase de sombras, que dibuja todo otra vez.
+
+**El valle, la VRAM y 1946** (06-12-2026, [#614](https://github.com/grunch/caracas/issues/614), fase 0.3). La tabla de arriba mira solo el centro en 1772, la época con que abre el sitio. Desde el #614 el presupuesto mira también la vista del valle (`triangulosValle`, `llamadasValle`) y la VRAM estimada (`vramGeometriaMB`, `vramTexturasMB`), y tiene un juego propio para 1946 en `porEpoca`: las claves que declara van sobre las generales (`presupuestoDeEpoca`), y lo demás (los tiempos, los bytes) usa el tope general. Con `--epoca 1946` la medición se compara con él. Medido sobre `main` `233198a3` con los datos de `datos-2026-12-05-ee2da93`, **una corrida de cada época y con la máquina cargada** (las cuentas no dependen de eso; `heapMB` sí, y en 1946 dio 159 y 347 en dos corridas: ese tope se recalibra con la máquina quieta):
+
+| Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
+|---|---|---|
+| `triangulosCentro` | 2 852 936 / 5 400 000 / 2 000 000 | 6 341 974 / 6 500 000 / 2 500 000 |
+| `triangulosValle` | 2 012 731 / 2 100 000 / 1 500 000 | 6 761 659 / 6 950 000 / 2 500 000 |
+| `llamadasValle` | 293 / 310 / 200 | 778 / 800 / 300 |
+| `vramGeometriaMB` | 365,7 / 375 / 200 | 440,5 / 450 / 250 |
+| `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
+
+Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
 
 **Los deterministas** (bytes, triángulos y llamadas de dibujo) son los únicos que sirven para comparar dos ramas
 con una corrida cada una. Los de tiempo piden la máquina quieta y varias corridas: una sola por encima de su
