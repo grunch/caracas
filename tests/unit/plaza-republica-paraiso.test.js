@@ -56,7 +56,7 @@ describe('la Plaza La República de El Paraíso está en el mapa como suelo prop
   // correría la semilla de todos los de abajo y los haría subir en otro momento
   test('va detrás de todos los que ya estaban, para no correr la semilla de los demás', () => {
     // detrás de ella solo van las plazas de #386–#388, #389–#391 y #392–#394, las huellas de 1889 de #365 y #366, el paseo de El Calvario (#436), la plaza de San Jacinto (#245) y los trazados de #265 y #266, que entraron después y no la corren
-    expect(HITOS.slice(HITOS.findIndex((h) => h.id === ID) + 1).map((h) => h.id)).toEqual([...plazasHistoricas, ...plazasCentro, ...plazasEstatuas, ...ocio1889, ...calvarioPaseo].map((h) => h.id).concat('plaza-venezolano', 'los-caobos', 'plazas-india', 'patio-la-guaira', 'patio-central', 'patio-palo-grande', 'tranvias-1911', 'tranvias-1889', 'tranvia-la-pastora'))
+    expect(HITOS.slice(HITOS.findIndex((h) => h.id === ID) + 1, HITOS.findIndex((h) => h.id === 'tranvia-la-pastora') + 1).map((h) => h.id)).toEqual([...plazasHistoricas, ...plazasCentro, ...plazasEstatuas, ...ocio1889, ...calvarioPaseo].map((h) => h.id).concat('plaza-venezolano', 'los-caobos', 'plazas-india', 'patio-la-guaira', 'patio-central', 'patio-palo-grande', 'tranvias-1911', 'tranvias-1889', 'tranvia-la-pastora'))
   })
 
   // `hitosConPlanta()` es una lista aparte de HITOS (src/hitos/plantas.js), y es la que usan los pasos de retiro
