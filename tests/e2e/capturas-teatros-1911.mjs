@@ -2,6 +2,8 @@
 //   node tests/e2e/capturas-teatros-1911.mjs [url] [carpeta] [prefijo]
 // La ciudad levantada, con «Nombres» prendido y la misma cámara en las seis épocas, sobre cada lugar.
 // TEATROS_EPOCA=1911 saca solo esa época; TEATROS_LUGAR=olimpia, solo ese lugar; TEATROS_GPU=1 usa la GPU del equipo.
+// Un rótulo de la vista anterior puede quedar en pantalla en la siguiente: para una captura limpia, saca un lugar por corrida
+// (TEATROS_LUGAR); así se sacaron calcano-despues-1911 y las dos de olimpia de 1936.
 import { chromium } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
