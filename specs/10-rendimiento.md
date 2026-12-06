@@ -117,7 +117,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 | `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 4 527 856 / 4 700 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
 | `llamadasValle` | 153 / 200 / 200 (era 293) | 484 / 500 / 300 (era 778) |
 | `vramGeometriaMB` | 365,7 / 375 / 200 | 453,9 / 458 / 250 (era 440,5: el juego reducido de El Silencio suma 13,4 MB, #614, 1.3) |
-| `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
+| `vramTexturasMB` | 168,6 / 175 / 150 (era 213,4 antes del #614, 2.4) | 506,3 / 520 / 300 (era 551,1) |
 
 Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
 
@@ -303,6 +303,9 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **Texturas en su formato justo**: la máscara de rótulos, que el shader lee solo en rojo, se sube con un canal
+  (`deUnCanal`, `src/textura-canal.js`), y el mapa de sombras guarda la profundidad en 16 bits
+  (`TIPO_DE_PROFUNDIDAD_DE_SOMBRA`, `src/acabado.js`): 44,8 MB menos (#614, fase 2.4).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
