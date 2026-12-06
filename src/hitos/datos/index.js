@@ -73,6 +73,7 @@ import { oficinaLuzElectrica } from './luz-electrica.js'
 import { elCuno } from './el-cuno.js'
 import { hacienda } from './hacienda.js'
 import { estanques } from './estanque-calvario.js'
+import { escuelaPolitecnica } from './escuela-politecnica.js'
 
 /** Datos de hitos sin los constructores de geometría; lo usa el hilo principal para áreas y marcas. */
 export const HITOS = Object.freeze([
@@ -137,6 +138,7 @@ export const HITOS = Object.freeze([
   oficinaLuzElectrica, // #602: la Oficina de la Luz Eléctrica (n.º 49 de Razetti) entre el Hoyo y Castán, solo en 1911
   ...elCuno, // #604: El Cuño frente a Caja de Agua, la Casa de Moneda (1889) y el Cuartel del Cuño (1911)
   ...estanques, // #596: el estanque del acueducto de Macarao en El Calvario, como agua a ras, con el contorno de cada plano desde 1889
+  escuelaPolitecnica, // #597: la Escuela Politécnica (n.º 44 de Mestre) en la esquina de El Mamey, solo en 1889
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
