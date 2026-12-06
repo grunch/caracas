@@ -1,0 +1,62 @@
+{
+  "issue": 571,
+  "fecha": "2026-12-05",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). Cada forma se leyó a ojo sobre el plano de Razetti de 1911 calzado al mosaico (fuentes/derivados/1911/calzado.tif, recorte [1900, 2353, 16387, 13458]: un píxel del calzado (i, j) es el (1900 + i, 2353 + j) del mosaico; calce con RMS de 6,89 m dejando uno fuera, p90 12,19 m, máx. 19,58 m), ampliado dos a cinco veces con una cuadrícula de 10 o 50 px. Las esquinas de referencia son las de tools/geo/esquinas/1936-esquinas.json. Las lecturas de 1889 son sobre fuentes/derivados/1889/calzado.tif y las de 1936, sobre fuentes/derivados/1936/mosaico-costura.tif. La leyenda se leyó en el original (fuentes/mapas/1911-princeton-plano-de-caracas-razetti/original.tif, columna izquierda, «Teatros y locales de espectáculos»).",
+  "leyenda": {
+    "teatro-calcano": "Teatro Calcaño.—E. 6.—Camejo á Colón.",
+    "circo-teatro-olimpia": "Teatro Circo Olimpia.—S. 4.—Reducto á Glorieta.",
+    "salon-apolo": "Salón Apolo.—S. 4.—Mercaderes á San Pablo."
+  },
+  "leyenda_nota": "Ningún teatro de la leyenda lleva número; los edificios públicos sí (1 a 55). Por eso un recuadro rojo sin número sobre la calle y el tramo que da la leyenda se toma como el local.",
+  "lugares": {
+    "teatro-calcano": {
+      "esquinas_1936": { "Camejo": [8942.5, 7487], "Colón": [9206.5, 7543.1] },
+      "recuadroVisiblePx": [[9055, 7532], [9077, 7535], [9071, 7586], [9051, 7584]],
+      "lectura": "Una franja roja sin número, de unos 11 m de frente, en el lado sur de la calle de Camejo a Colón (la Este 6), a mitad de la cuadra. Se ve en unos 26 m de fondo; más abajo la tapan las letras de «SANTA TERESA» (la parroquia), así que su largo no se puede leer. Es lo único rojo en ese lado de la cuadra; el 47 (Banco Caracas, Av. Sur) y el 30 (Colegio Nacional de Varones) están más al sur.",
+      "marcaPx": [9065, 7534],
+      "marca_nota": "En el frente de la franja, sobre el techo de la casa genérica del frente en 1911 (techo 838 del ciudad.pak de datos-2026-12-05-5d5bf49, medido con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo).",
+      "lecturas": {
+        "1889": "Fuera de su vida: en 1898 seguía en construcción.",
+        "1911": "La franja roja descrita.",
+        "1936": "Fuera de su vida: cerró en 1929 (Tacconi)."
+      }
+    },
+    "circo-teatro-olimpia": {
+      "esquinas_1936": { "El Reducto": [8366, 7922.8], "La Glorieta": [8295.5, 8258] },
+      "esquinasPx": {
+        "noroeste": [8347, 8094],
+        "noreste": [8450, 8117],
+        "sureste": [8441, 8181],
+        "suroeste": [8339, 8159]
+      },
+      "centroPx": [8394.25, 8137.75],
+      "largoM": 52.5,
+      "anchoM": 32.5,
+      "areaM2": 1700.6,
+      "nota": "Esquinas a la mitad del trazo negro del contorno. Lado norte 105,5 px, sur 104,3 px; oeste 65,5 px, este 64,6 px. El lado oeste corre sobre la línea de la Sur 4.",
+      "circulo": {
+        "centroPx": [8393, 8135.5],
+        "diametroM": 16,
+        "lectura": "Un círculo de trazo negro: de x 8373 a 8413 por fuera y de 8380 a 8405 por dentro; de y 8117 a 8154 por fuera. A la mitad del trazo, unos 32 px."
+      },
+      "lecturas": {
+        "1889": "La cuadra en blanco, con la «S» roja de la parroquia; ningún recinto.",
+        "1911": "El recuadro rojo con el círculo, en el lado este de la Sur 4 entre El Reducto y La Glorieta.",
+        "1936": "La cuadra sin nada dibujado; el rótulo «La Glorieta». No se ve el Circo Olimpia de 1917."
+      },
+      "r13": "Medido el 5-12-2026 con tools/hitos-manzanas-tabla.mjs contra los informes de retiro de fuentes/derivados (datos del 5-12-2026): en 1911 el recinto (1.700,6 m²) cae entero en U1772-0064 (21.475 m²) y ocupa el 7,9 % de ella. Clase «chico»: la manzana se conserva y el recinto va dentro, sin casas ni árboles encima. Con tools/techos-bajo-hitos.mjs --sin-hitos sobre datos-2026-12-05-5d5bf49: 2 casas genéricas con techo dentro del recinto sin los hitos y 0 con ellos."
+    },
+    "salon-apolo": {
+      "esquinas_1936": { "Mercaderes": [8472.8, 7391.1], "San Pablo": [8405.9, 7644.1] },
+      "recuadroVisiblePx": [[8463, 7536], [8696, 7574], [8692, 7606], [8462, 7562]],
+      "lectura": "Una franja roja sin número, de unos 13 m de ancho y 116 m de largo, que cruza la cuadra del lado este de la Sur 4, de la Sur 4 a la Sur 2, a mitad de camino entre Mercaderes y San Pablo. El rótulo de la esquina «SAN PABLO» se escribe encima. Es lo único rojo en el lado este de ese tramo; el lado oeste no tiene nada rojo hasta el Teatro Municipal, al sur de San Pablo.",
+      "marcaPx": [8454, 7549],
+      "marca_nota": "En la punta oeste de la franja, sobre el techo de la casa genérica del frente de la Sur 4 en 1911 (techo 487 del mismo ciudad.pak), a unos 4,5 m del borde de la franja: el frente del modelo de 1911 queda unos 5 m al oeste del calzado.",
+      "lecturas": {
+        "1889": "Fuera de su vida: abrió el 20-4-1910 (Tacconi).",
+        "1911": "La franja roja descrita.",
+        "1936": "No se buscó: ninguna fuente lo sitúa después de 1911."
+      }
+    }
+  }
+}

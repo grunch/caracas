@@ -1,0 +1,53 @@
+{
+  "issue": "https://github.com/grunch/caracas/issues/570",
+  "que": "Las cocheras de las empresas de tranvía, como hitos (src/hitos/datos/cocheras-tranvia.js): el n.º 40 «Tranvías Bolívar» del plano de 1889 y las oficinas y la cochera de los Tranvías Eléctricos de Caracas de 1911. Coordenadas en píxeles del mosaico de 1936 (0,5 m por píxel).",
+  "fuentes": {
+    "mestre": "Plano de Mestre de 1889 (BnF, copia de Wikimedia Commons): https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg; calce fuentes/derivados/1889/calzado.json (RMS LOO 7,81 m, p90 13,11 m)",
+    "razetti": "Plano de Razetti de 1911 (Princeton): https://maps.princeton.edu/catalog/princeton-05741v14j; calce fuentes/derivados/1911/calzado.json (RMS LOO 6,89 m)",
+    "morrison": "Allen Morrison, «Los tranvías de Caracas»: https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html, y su mapa: https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/csm2.html",
+    "gomez": "Hannia Gómez, «Primera fila» (2019): http://hanniagomez.blogspot.com/2019/03/primera-fila.html"
+  },
+  "cocheras": {
+    "tranvias-bolivar": {
+      "epoca": 1889,
+      "lectura": "Bloque rosado (el color de los edificios numerados de la lista) con el número 40, sobre la calle que sale al este hacia San Bernardino y la estación del Ferrocarril Central, con la esquina más cercana a 8,9 m del eje de la línea de 1889 (src/hitos/datos/tranvias-vias-1889.js). Lista de edificios del plano: «40 Tranvías Bolívar».",
+      "esquinasPx": { "noroeste": [12050.5, 7229], "noreste": [12118, 7241.5], "sureste": [12103, 7316.5], "suroeste": [12035.5, 7309] },
+      "metodo": "Las cuatro esquinas, sobre el trazo, leídas a ojo en un recorte del plano calzado con rejilla de 50 px; el bloque del hito es el rectángulo de 34 × 40 m con el centro en el de las cuatro y el eje del lado norte (0,983; 0,183). Los lados leídos miden 34,3, 38,2, 34,0 y 40,7 m.",
+      "modelo": "Dos naves de 17 × 40 m con la cumbrera hacia la calle, 6 m de alto, y un portón de 4,5 m en cada testero sobre la calle. Todo el alzado es estimado."
+    },
+    "tranvias-electricos-cochera": {
+      "epoca": 1911,
+      "lectura": "Mancha roja sin número al norte de la avenida Este, al este de la calle que sube hacia el norte (la avenida Vollmer de Morrison); el plano DCN de 1936 rotula «Cervecería» ese lado de la esquina. La leyenda de edificios públicos del plano (n.º 1 a 55) no tiene ningún tranvía: el número 53 es la Cervecería Nacional, al sur de la avenida.",
+      "manchaPx": [[12096, 7156], [12074, 7231], [12169, 7251], [12202, 7183], [12160, 7167]],
+      "metodo": "Máscara del rojo de Razetti (r > 120, r − g > 60, r − b > 50, g < 110) en el plano calzado alrededor de (12135, 7205); el contorno es la envolvente convexa de la mancha, simplificada a 2 px. Mide 2.028 m².",
+      "asignacion": "Morrison: «TEC construyó su edificio de oficinas y los cobertizos para los carros en el costado norte de la Av. Este esquina Av. Vollmer», «Los tranvías entraban por los portones de la izquierda para llegar al depósito ubicado atrás», y publica una foto del patio y la cochera de la Revista Técnica del MOP de abril de 1911. Su mapa marca el depósito («depot») al norte de la avenida Este, junto a la avenida Vollmer, entre la avenida Fuerzas Armadas y la estación del Central. La única mancha roja en ese lugar del plano de 1911 es esta.",
+      "modelo": "Oficinas de dos plantas (9 m) sobre la avenida, de 38 × 10 m y techo plano; un muro bajo con el portón de coches al oeste; el patio sin construir; y una nave de 40 × 16 m y 8 m de alto con techo a dos aguas de zinc, detrás. Es la disposición que describe Morrison y que muestran la postal y la foto que él publica (sin licencia identificada: no se reproducen). Las medidas de cada cuerpo son estimadas."
+    }
+  },
+  "noEncontrado": [
+    {
+      "que": "El n.º 39 «Tranvías de Caracas» del plano de 1889.",
+      "buscado": "Se recorrieron las 73 manchas rosadas de más de 100 m² del plano calzado (el color de los edificios de la lista) y se miró cada una con su entorno: ninguna lleva el 39 ni lo tiene al lado (varias no llevan número). Antes, #274 lo había buscado por recortes, sin resultado.",
+      "porQue": "Morrison da al Tranvía Caracas la línea de la Plaza Bolívar a Palo Grande, que sigue fuera de la hoja, al oeste: la cochera pudo estar allí, pero ninguna fuente consultada lo dice.",
+      "haceFalta": "Una fuente que ubique la cochera del Tranvía Caracas o un plano de 1882–1906 que cubra Palo Grande."
+    },
+    {
+      "que": "La cochera en 1936 y 1946.",
+      "buscado": "El plano DCN de 1936 dibuja la cuadra al norte de la avenida Este como edificado corriente, sin rótulo de tranvías; el «Cervecería» que pone ahí es el nombre de la esquina.",
+      "porQue": "Morrison dice que el depósito de la avenida Este funcionó hasta poco antes del cierre de 1947, pero el mapa de 1936 y 1946 sale de lo que dibuja el plano DCN y no hay una forma con fuente.",
+      "haceFalta": "Un plano de 1936–1946 que rotule el depósito o una foto con licencia que fije su forma."
+    },
+    {
+      "que": "Ramales de las líneas hacia las cocheras.",
+      "buscado": "Ni Mestre (1889) ni Razetti (1911) dibujan un desvío desde la línea hacia los dos edificios.",
+      "porQue": "No se dibujan vías que los planos no muestran.",
+      "haceFalta": "Un plano o una foto con licencia que muestre las vías del patio."
+    },
+    {
+      "que": "Caballerizas del tranvía de caballos en 1889.",
+      "buscado": "El plano no separa ningún cuerpo dentro o junto al n.º 40, y ninguna fuente consultada las describe.",
+      "porQue": "No se inventan.",
+      "haceFalta": "Una descripción del edificio de 1889."
+    }
+  ]
+}

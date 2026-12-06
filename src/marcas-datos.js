@@ -27,6 +27,7 @@ import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
 import { MARCAS_INDUSTRIA } from './industria-datos.js'
+import { MARCAS_COCHERAS_TRANVIA } from './cocheras-tranvia-datos.js'
 import { MARCAS_PLAZAS } from './plazas-datos.js'
 import { MARCAS_SALESIANOS } from './salesianos-datos.js'
 import { MARCAS_SAN_JOSE_DEL_AVILA } from './san-jose-del-avila-datos.js'
@@ -38,6 +39,7 @@ import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
 import { MARCAS_SAN_PABLO } from './san-pablo-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
+import { MARCAS_TEATROS_1911 } from './teatros-1911-datos.js'
 import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
@@ -45,6 +47,7 @@ import { MARCAS_CAMINOS } from './caminos-datos.js'
 import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 import { MARCAS_GASOMETRO } from './gasometro-datos.js'
+import { MARCAS_PLAZUELAS_TEMPLOS } from './plazuelas-templos-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -448,4 +451,7 @@ export const MARCAS = Object.freeze([
   ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
   ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
   ...MARCAS_GASOMETRO, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, en 1889 (src/gasometro-datos.js)
+  ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
+  ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
+  ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
 ])
