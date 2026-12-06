@@ -4,6 +4,7 @@ const FIN_COMPLETAS=4+epocasCompletas.length
 import epocasRetiro from './manzanas/epocas-retiro.json'
 import retiros from './manzanas/retiro-1772-piloto.json'
 import {puntoEnPoligono} from './hitos/suprimir.js'
+import {anclaDeVertice} from './ancla.js'
 export const PILOTO_COLONIAL = [
  {id:'U1772-0080',poligono:[[8804.926,7177.362],[8850.839,6921.014],[9035.975,6955.786],[8986.062,7216.633]]},
  {id:'U1772-0095',poligono:[[9094.898,6749.251],[9137.991,6497.003],[9390.107,6543.511],[9342.907,6798.433]]},
@@ -24,7 +25,7 @@ export function extraerFrentes({atributos:a,indices},manzanas){
  for(let j=0;j<indices.length;j+=3){
   const k=indices[j],info=k*4
   if(a.aInfo[info+2]<256||a.aInfo[info+2]%256!==0||a.aVida[k*2]<1||a.aVida[k*2]>=FIN_COMPLETAS||a.aVida[k*2]>=(a.aVida[k*2+1]||7)||a.aPared[k*3+1]<1.8||Math.abs(a.normal[k*3+1])>.01||a.aTecho[k*4+3]>.5)continue
-  const ancla=Array.from(a.aAncla.slice(k*2,k*2+2)),m=manzanas.find(m=>puntoEnPoligono(ancla,m.poligono))
+  const ancla=anclaDeVertice(a,k),m=manzanas.find(m=>puntoEnPoligono(ancla,m.poligono))
   if(!m)continue
   const bajos=Array.from(indices.slice(j,j+3)).filter(v=>Math.abs(p[v*3+1])<.001).sort((x,y)=>a.aPared[x*3]-a.aPared[y*3])
   if(bajos.length!==2)continue

@@ -165,7 +165,7 @@ describe('la ciudad vista desde el sol', () => {
     expect(m.vertexShader).toContain('float sube = smoothstep(0.0, 1.0, (uOla - aInfo.x - azar(aInfo.y) * 60.0) / uAnchoOla);')
     expect(m.vertexShader).toContain('vExiste = vivoEn(aVida, epocaAqui(aInfo.x));')
     expect(m.vertexShader).toContain('transformed.y += aTecho.x * pretil;')
-    expect(m.vertexShader).toContain('apoyoCasa(aAncla, transformed.xz, position.y < 0.01)')
+    expect(m.vertexShader).toContain('apoyoCasa(ancla, transformed.xz, position.y < 0.01)')
   })
 
   test('lo que no se levantó, lo que no existe en la época y el suelo no tiran sombra: se van de la vista', () => {
