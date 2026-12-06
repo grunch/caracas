@@ -171,7 +171,7 @@
      "error_m": null,
      "medible": false,
      "recorte": null,
-     "lectura": "Letra z de la leyenda («id. de La Guaira»); la letra v es la «Puerta de La Guaira». La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+     "lectura": "Letra z de la leyenda («id. de La Guaira»); la letra v es la «Puerta de La Guaira». El atlas de #267 (docs/issue-267-equipamientos.md) pone la v junto a la z, en el borde norte del dibujo; la v queda fuera del calce y la z no tiene posición leída en el mosaico de 1936."
     },
     {
      "anio": 1889,
@@ -679,10 +679,11 @@
      "nombre": "Camino de Petare",
      "contradicciones": [],
      "ancho_m": null,
-     "error_m": null,
-     "medible": false,
+     "error_m": 13.11,
+     "puntos": [[14202,8011.5],[14350,8034],[14473,8053]],
+     "medible": true,
      "recorte": {"caja":[13600,7500,15400,8200]},
-     "lectura": "Rótulo «Camino de Petare» en (14450–14800, 8010–8120), sobre una vía que sale al este-sureste desde hacia (13600, 7960) hasta el borde del dibujo, hacia (14950, 8130), al sur del «Ferrocarril Central». No se comparó con la «Calle Real de Sabana Grande» de 1936, que el plano de 1889 no alcanza."
+     "lectura": "Rótulo «Camino de Petare» en (14450–14800, 8010–8120), al sur del «Ferrocarril Central». El plano dibuja la vía con un doble trazo, a unos 10 m de línea a línea, que sale al este-sureste entre las últimas manzanas desde hacia (13600, 7960) y termina en (14473, 8053), justo antes del rótulo; el eje es el de su tramo al este de la última manzana, de (14202, 8011,5) a (14473, 8053), unos 137 m de punta a punta; el sitio dibuja 113 m, porque corta la franja en el cauce que cruza entre x 14314 y x 14345 (docs/caminos-1889.md). La línea sola que sigue hasta el borde del dibujo, hacia (14950, 8198), cierra por el sur la casa que el plano dibuja junto al doble trazo, hacia (13780–13930, 7990–8030), así que es un lindero: no se toma como vía, y que el camino siga junto a ella no se puede saber (corrige la lectura anterior, que daba la vía hasta el borde). No se comparó con la «Calle Real de Sabana Grande» de 1936, que el plano de 1889 no alcanza. Error: p90 del calce del plano (13,11 m)."
     },
     {
      "anio": 1936,
@@ -841,7 +842,7 @@
      "error_m": null,
      "medible": false,
      "recorte": null,
-     "lectura": "Letra w de la leyenda. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+     "lectura": "Letra w de la leyenda. El atlas de #267 (docs/issue-267-equipamientos.md) ubica la w al pie del borde sur de la manzana 156, sobre la salida hacia El Valle, en (9684, 9329) del mosaico de 1936, con certeza media. No se cotejó aquí contra el calce: la posición es la de esa lectura."
     },
     {
      "anio": 1889,
@@ -1025,7 +1026,7 @@
      "error_m": null,
      "medible": false,
      "recorte": null,
-     "lectura": "Letra v de la leyenda. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+     "lectura": "Letra v de la leyenda. El atlas de #267 (docs/issue-267-equipamientos.md) ubica la v sobre el dibujo, entre dos edificios rayados a los lados del camino de La Guaira y junto a la z, en el borde norte; queda fuera del calce, así que no tiene posición en el mosaico de 1936."
     }
    ]
   },
