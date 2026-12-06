@@ -149,9 +149,9 @@ abierta en el ángulo noroeste de la cuadra: en blanco en 1772 y 1843, en verde 
 | Cuadro | 43,5 × 23 m (1.000,5 m²), en el marco de los hitos de San Jacinto |
 | De este a oeste | de 84,5 m (1 m al oeste del mercado) a 107,5 m (0,5 m antes del borde oeste de la manzana) |
 | De norte a sur | de 1 m a 44,5 m de la línea del norte: el fondo del cuerpo norte del mercado, que en el plano de 1936 es también el de la plaza |
-| Plaza del plano de 1936 | unos 42 × 47 m (de x = 9300 a 9385 y de y = 7030 a 7125) |
+| Plaza del plano de 1936 | unos 40 × 47 m (de x ≈ 9305 a 9385 en la mitad norte y de 9298 a 9373 en la sur, de y ≈ 7028 a 7125); antes se leyó 42 × 47 sobre su caja |
 
-**Por qué 23 m y no 42.** La manzana del mapa es 16 m más angosta que la cuadra del plano de 1936 y el mercado se
+**Por qué 23 m y no 40.** La manzana del mapa es 16 m más angosta que la cuadra del plano de 1936 y el mercado se
 queda con su ancho (83 m): queda lo que sobra hasta el borde oeste. Al sur del cuadro, de 44,5 a 57,5 m, queda una
 franja libre: la del pasaje del plano de 1936. En 1772 y 1843 el blanco de los planos es más grande (cruza la calle
 del norte) y llega hasta la iglesia; se usa el mismo cuadro, sin inventar otro borde.
@@ -162,13 +162,61 @@ del norte) y llega hasta la iglesia; se usa el mismo cuadro, sin inventar otro b
 ninguna época, y las filas del conjunto dominico (36,7 %) y del mercado (36,2 %) no cambian.
 
 **El piso es de tierra en las seis épocas.** El verde de 1889 es el color con que Mestre pinta todas las plazas y
-no prueba un jardín (la misma lectura que en [`plazas-centro`](../src/hitos/datos/plazas-centro.js)), y los planos
-de 1936 y 1946 la dejan en blanco, sin árboles ni canteros.
+no prueba un jardín (la misma lectura que en [`plazas-centro`](../src/hitos/datos/plazas-centro.js)). Los planos no
+dibujan árboles en la plaza en ninguna época y ninguna descripción dice si los había: no se ponen, sin afirmar que no
+los hubiera (#573).
+
+### Por época (#573)
+
+El [issue #573](https://github.com/grunch/caracas/issues/573) pidió un cuadro por época. Se midió otra vez sobre los
+planos calzados (`plaza_por_plano` en [`san-jacinto-georreferencia.json`](san-jacinto-georreferencia.json)):
+
+| Plano | La plaza en el plano | Contra el cuadro del mapa (43,5 × 23 m) |
+|---|---|---|
+| 1772 (Exato) | blanco sin rótulo, cruza la calle del norte | dentro de la manzana coincide por el este (a unos 5 m) y llega unos 15 m más al sur |
+| 1843 (Jesurún) | blanco con un recuadro suelto al sureste, cruza la calle del norte | llega unos 20 m más al este, hasta donde el mapa pone la iglesia, que en 1843 se dibuja como en 1772 |
+| 1889 (Mestre) | «B», verde: unos 42 × 47 m, con una franja libre de unos 20 m hasta el mercado | el solar de 1889 tiene el ancho del mercado de 1897 (83 m) y ocupa la franja y parte de la plaza |
+| 1911 (Razetti) | blanco con la «S»: unos 42 × 40 m, pegado al mercado (la rosa de los vientos tapa el borde norte) | el mercado conserva su ancho |
+| 1936 (DCN) | «Plaza El Venezolano»: unos 40 × 47 m, pegada al mercado, y un cuadrado de unos 3 m en el centro | el mercado conserva su ancho |
+| 1946 (DCN) | blanco sin rótulo ni borde propio; el cuadrado no se distingue en la vista leída | — |
+
+**Decisión: el cuadro no cambia.** En el mapa la manzana es la de 1772 en todas las épocas, 16 m más angosta que la
+cuadra de 1936, y el solar de 1889 y el mercado conservan su ancho de 83 m. Una plaza de 40 m pisaría el mercado; una
+más honda, las casas de la manzana. Ensancharla pide la manzana por época en el generador (abajo, en Pendiente). Lo
+que los planos de 1772 y 1843 dejan en blanco más allá del cuadro (la calle del norte, el frente de la iglesia) no
+tiene borde propio: no se inventa.
+
+**El pedestal, de 1889 a 1936.** El plano de 1936 dibuja en el centro de la plaza un cuadrado de unos 3 × 2,5 m
+(de x = 9337 a 9344 y de y = 7075 a 7080), como el del pedestal de la Plaza Bolívar en el mismo plano, y Landaeta
+dice que la estatua de Antonio Leocadio Guzmán se puso en el centro, donde estaba la pila «la India». Va como la
+huella del pedestal de La India en [`parques.js`](../src/hitos/datos/parques.js): un cuadrado de piedra de 3 m, a ras
+(15 cm sobre la losa), en el centro del cuadro del mapa, que queda a unos 14 m del punto del plano. Ni la altura del
+pedestal ni la de la estatua están publicadas: no se levantan. Va desde 1889 aunque la estatua cayó el 25-10-1889
+(Wikipedia), porque no se sabe en qué mes se levantó el plano de Mestre y la estatua estuvo en pie casi todo el año;
+en 1911 la lista Razetti («de A. L. Guzmán»); en 1936 la dibuja el plano y José Veloso Saad pone a los pajareros «casi
+al pie de la estatua». En 1946 no va: el plano no la muestra y ninguna fuente dice que siguiera.
 
 **Lo que no se dibuja.** La pila de piedra (traída de San Pablo en 1845), la de mármol «la India» (en el centro de
-la plaza de 1879 a 1883), la estatua de Antonio Leocadio Guzmán (desde 1883), la baranda y el reloj de sol: no se
-halló su forma ni sus medidas. Landaeta (*Pilas*) es la fuente de las pilas, la estatua y la baranda; el reloj de
-sol, de guiaccs.com, sin fuente citada.
+la plaza de 1879 a 1883; después, entre la baranda oriental y un pasaje, hasta 1891), la baranda y el reloj de sol:
+no se halló su forma ni sus medidas. Del reloj de sol (1802, guiaccs.com, Wikipedia y FAC, sin documento citado) solo
+se conoce la réplica que puso Sanabria en 1967, y ninguna fuente dice en qué punto de la plaza estaba antes. FAC dice
+que se desmontó con el mercado, y la crónica que sigue a Veloso Saad, que «lo único que se pudo conservar fue el reloj
+de Piedra».
+
+**Fechas que no coinciden.** La estatua y el nombre: 1882 (Wikipedia, guiaccs.com, FAC) o 1883 (Landaeta); la ficha
+da las dos. El fin del mercado: 1947 (guiaccs.com) o de 1948 a 1953 (FAC, Veloso Saad); en 1946 va en pie.
+
+**Fuentes de #573.** [Wikipedia, «Plaza El Venezolano»](https://es.wikipedia.org/wiki/Plaza_El_Venezolano) (estatua
+en 1882, derribada el 25-10-1889, repuesta el 24-7-1893 por Crespo; reloj de sol de 1802; Monumento Histórico
+Nacional el 17-10-1977; monumento de 47 m de 2010);
+[guiaccs.com](https://guiaccs.com/obras/plaza-el-venezolano-antigua-plaza-de-san-jacinto/) (reloj de 1802, mercado en
+1809, cárcel en 1828, nombre en 1882, mercado hasta 1947, reforma de Sanabria en 1967 con una réplica del reloj);
+[Fundación Arquitectura y Ciudad](https://fundaayc.com/2024/06/09/sabia-usted-117/) (estatua «instalada inicialmente
+en 1882, removida en 1889 y vuelta a colocar en 1893»; mercado eliminado desde 1948 y desmontado en 1953; reloj
+desmontado con el mercado); [Un paseo por el mercado de San Jacinto y la plaza El Venezolano de
+1900–1950](https://urbanoycotidiano.wordpress.com/2014/05/28/un-paseo-por-el-mercado-de-san-jacinto-y-la-plaza-el-venezolano-de-1900-1950/)
+(texto de «Caracas en Retrospectiva» sobre José Veloso Saad, *La Caracas de aquellos tiempos*, y fotos de Carlos
+Möller en la Revista Élite de 1933; no se cotejaron con los originales); Landaeta, *Pilas*, cotejado en el texto de Internet Archive.
 
 ## Referencias visuales
 
@@ -254,7 +302,9 @@ desarrollo de esta rama antes y después del cambio, y los datos del release.
   entera de 1911 a 1946, con sus 28 casas, también las que el plano de 1936 dibuja al sur del mercado y al oeste del
   pasaje. Hace falta antes la manzana por época (abajo).
 - Lo construido en 1889: ninguna fuente lo describe.
-- La pila, la estatua, la baranda y el reloj de sol de la plaza, con una vista fechada y con licencia y sus medidas.
+- La pila, la baranda, el reloj de sol y el alzado de la estatua y su pedestal, con una vista fechada y con licencia y sus medidas.
+- La plaza por época (#573): con la manzana por época, la plaza de 1889 a 1946 tendría los 40 a 42 m de los planos.
+- El cuadrado del pedestal en el original del plano de 1946, a resolución completa.
 - Iribarren, *De Catedral a San Jacinto* (2010), para la forma del mercado antes de 1897 y sus refacciones.
 - La fecha en que el mercado dejó de existir (1942 o 1947).
 - Fotos con licencia establecida para `fuentes/imagenes/`.
