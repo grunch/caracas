@@ -118,7 +118,7 @@ describe('queEstasViendo', () => {
 
   it('dice qué es del plano y qué es reconstrucción, sin vender de más', () => {
     const parrafos = queEstasViendo([1772])
-    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos'])
+    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes'])
     const texto = parrafos.map((p) => p.texto).join(' ')
     expect(texto).toMatch(/por regla/)
     expect(texto).toMatch(/verosímiles, no documentados/)
@@ -282,6 +282,17 @@ describe('seccionesDeAcerca', () => {
 
   it('«Qué estás viendo» nombra los años anteriores al plano base', () => {
     expect(textoDe(seccion('viendo'))).toContain('La ciudad de 1772 y 1889 no está dibujada de nuevo.')
+  })
+
+  it('«Qué estás viendo» dice que los trenes son ilustrativos y enlaza la ficha de evidencias de sus fuentes (#554)', () => {
+    const trenes = seccion('viendo').bloques.find((b) => b.partes[0]?.rotulo === 'Los trenes')
+    const t = textoDe(trenes)
+    expect(t).toMatch(/ilustrativ/)
+    expect(t).toMatch(/no una máquina concreta/)
+    expect(t).toMatch(/no hay horarios/)
+    expect(t).toMatch(/reconstrucción probable/)
+    expect(t).toMatch(/reducir el movimiento/)
+    expect(trenes.partes).toContainEqual({ texto: 'la ficha de evidencias de los rieles', url: `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md` })
   })
 
   it('«Cómo moverte» sale de la tabla de controles: todos los atajos, y solo los disponibles', () => {
