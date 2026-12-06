@@ -170,7 +170,10 @@ describe('construirHitos', () => {
     expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(728_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
-    expect(datos.indices.length / 3).toBeLessThan(1_208_000)
+    // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
+    // 1.207.046, se miden 727.597 y 1.208.050; el tope del total sube a 1.211.000 (lo medido más 2.000, redondeado hacia arriba)
+    // y el de antes de 1936 queda en 728.000, en los dos archivos.
+    expect(datos.indices.length / 3).toBeLessThan(1_211_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', () => {
