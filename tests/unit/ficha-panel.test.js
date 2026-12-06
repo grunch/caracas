@@ -428,4 +428,72 @@ describe('el panel de la ficha y el visor de fotos', () => {
     enEspera()
     expect(cargar).toHaveBeenCalledTimes(2)
   })
+
+  // una ficha que no es de una marca (los trenes, #554): trae su propio contenido, por época
+  const contenidoPropio = (e) => ({
+    id: 'tren:central', epoca: e, año: [1578, 1772, 1843, 1889, 1911, 1936, 1946][e], existe: e >= 3, propia: true,
+    titulo: 'Ferrocarril Central', cuando: `Hacia ${e}`, nombres: [], hoy: '', dudas: 'Cuándo deja de funcionar.', fuente: '',
+    fotos: [], hayDeEpoca: false,
+    parrafos: [{ rotulo: 'Apertura y cierre', texto: 'Abre en 1886.', rige: true }, { rotulo: 'El tren', texto: 'Ilustrativo.', rige: true }],
+    enlaces: [{ texto: 'Allen Morrison', href: 'https://web.archive.org/x' }, { texto: 'Stiles (1949)', href: 'https://publications.gc.ca/y' }],
+  })
+
+  test('abrirPropia: una ficha con su contenido, rótulos por párrafo y sus fuentes como enlaces, sin avisos de foto ni de texto', () => {
+    // Arrange
+    const contenidoEn = vi.fn(contenidoPropio)
+    const diferidas = crearFichas({ marcas, partes: [() => new Promise(() => {})], epocaEn: () => epoca })
+    const panelPropio = doc.body.hijos[2]
+    // Act
+    expect(diferidas.abrirPropia({ id: 'tren:central', x: 10, z: 20, contenidoEn })).toBe(true)
+    // Assert
+    expect(diferidas.abierta).toBe('tren:central')
+    expect(contenidoEn).toHaveBeenLastCalledWith(3)
+    expect(panelPropio.classList.contains('ver')).toBe(true)
+    expect(panelPropio.todos().find((h) => h.etiqueta === 'h2').textContent).toBe('Ferrocarril Central')
+    expect(panelPropio.porClase('rige').map((h) => h.textContent)).toEqual(['Apertura y cierreAbre en 1886.', 'El trenIlustrativo.'])
+    const fuentes = panelPropio.porClase('fuente')[0]
+    expect(fuentes.textContent).toBe('Fuentes · Allen Morrison · Stiles (1949)')
+    expect(fuentes.todos().filter((h) => h.etiqueta === 'a').map((a) => [a.href, a.target, a.rel]))
+      .toEqual([['https://web.archive.org/x', '_blank', 'noopener'], ['https://publications.gc.ca/y', '_blank', 'noopener']])
+    expect(panelPropio.porClase('sinfoto')).toEqual([])
+    expect(panelPropio.porClase('faltan')).toEqual([])
+  })
+
+  test('abrirPropia sigue a la época del lugar, y abrir una marca después vuelve a la ficha de la marca', () => {
+    const contenidoEn = vi.fn(contenidoPropio)
+    fichas.abrirPropia({ id: 'tren:central', x: 0, z: 0, contenidoEn })
+    epoca = 6
+    fichas.actualizar()
+    expect(contenidoEn).toHaveBeenLastCalledWith(6)
+    expect(fichas.contenido.año).toBe(1946)
+
+    fichas.abrir('plaza')
+    expect(fichas.abierta).toBe('plaza')
+    expect(titulo().textContent).toBe('Plaza Bolívar')
+    expect(panel().porClase('fuente')[0].textContent).toBe('Fuente del nombre · plano de 1936')
+    fichas.cerrar()
+    expect(cerradas).toEqual(['plaza'])
+  })
+
+  test('un enlace que no es https no se pone como enlace (los datos son texto)', () => {
+    fichas.abrirPropia({ id: 't', x: 0, z: 0, contenidoEn: (e) => ({ ...contenidoPropio(e), enlaces: [{ texto: 'malo', href: 'javascript:alert(1)' }] }) })
+    expect(panel().porClase('fuente')[0].todos().filter((h) => h.etiqueta === 'a')).toEqual([])
+  })
+
+  test('engancharFichas abre la ficha propia con el evento «abrirtren», a la época de la ola en su lugar', () => {
+    const capa = { marcas, abierta: null, cerrar: vi.fn() }
+    const U = { uEpocaDe: { value: 5 }, uEpocaA: { value: 6 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+    const enganchadas = engancharFichas({ capa, U, pedir: () => Promise.reject(new Error('sin fotos')), partes: [], enReposo: () => {} })
+    const contenidoEn = vi.fn(contenidoPropio)
+    for (const f of oyentes.abrirtren) f({ detail: { id: 'tren:central', x: 0, z: 0, contenidoEn } })
+    expect(enganchadas.abierta).toBe('tren:central')
+    expect(contenidoEn).toHaveBeenLastCalledWith(6)
+    enganchadas.cerrar()
+    expect(capa.cerrar).not.toHaveBeenCalled()
+    // con el cartel de una marca abierto, tocar el tren lo cierra: la ficha ya no es la suya
+    capa.abierta = 'plaza'
+    for (const f of oyentes.abrirtren) f({ detail: { id: 'tren:central', x: 0, z: 0, contenidoEn } })
+    expect(capa.cerrar).toHaveBeenCalledTimes(1)
+    expect(enganchadas.abierta).toBe('tren:central')
+  })
 })
