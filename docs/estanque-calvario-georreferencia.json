@@ -1,0 +1,112 @@
+{
+ "issue": 596,
+ "fecha": "2026-12-06",
+ "hito": "estanque-calvario (src/hitos/datos/estanque-calvario.js): agua a ras en 1889, 1911, 1936 y 1946, cada época con el contorno de su plano",
+ "metodo": "tools/geo/estanque_calvario.py. 1889 (Mestre) y 1911 (Razetti): el contorno del dibujo, leído a ojo sobre el plano calzado con una rejilla de 20 px (10 m), en píxeles del calzado (CONTORNO_1889, CONTORNO_1911), llevado al mosaico con el calce local del cerro de tools/geo/calvario_paseo.py (semejanza en 1889, afín en 1911; controles: capilla, pie del Viaducto Unión, escalinata y punta este del estanque). 1936 (DCN): lo azul del mosaico (b > r + 12 y b >= g − 5) en la ventana x 6470–6975, y 7180–7395, cerrado con un disco de 6 px, con los huecos rellenos y la pieza más grande, simplificado a 1 m. 1946 (DCN, plano de 1950): el contorno de líneas grises con agua azul, leído a ojo sobre el original remuestreado al mosaico con el calce de tools/geo/mapa_1946.py (CONTORNO_1946). Lo que cae en una manzana del modelo de la época o en el paseo de esa época se recorta.",
+ "lecturas": {
+  "1889": "Rótulo «Estanque» al oeste del dibujo: un depósito en V con el agua en líneas azules paralelas: un brazo oeste corto en gancho, la punta este junto a la línea de trazos y un brazo suroeste largo que remata en un trazo corto; de ahí sigue al suroeste un canal de una línea (no se toma como estanque).",
+  "1911": "Rótulo «ESTANQUE» y letra B: relleno azul verdoso con borde negro, en V, con el brazo oeste largo hasta x 6502 (calzado). Una banda oliva lisa cruza el brazo oeste cerca de la punta este y tapa el color: el contorno sigue el borde negro.",
+  "1936": "Sin rótulo: el depósito en V con líneas azules paralelas, al oeste del «Paseo Independencia». La máscara de agua del sitio (suelo.webp) no lo trae.",
+  "1946": "Sin rótulo: el mismo depósito en V con borde gris y agua azul; su brazo oeste cae unos 10 m al norte del de 1936."
+ },
+ "limites": [
+  "Los contornos a ojo tienen el error de la lectura (unos 2 m) más el del calce. En 1889 y 1911 la punta este es control del calce local (residuo 3,3 y 0,7 m), pero dejándola fuera el calce yerra 15,1 m (1889) y 108 m (1911): el resto del contorno puede estar corrido.",
+  "No se mide profundidad, nivel del agua, muros ni conducciones."
+ ],
+ "generado": {
+  "1889": {
+   "calceLocal": {
+    "parametros": [
+     1.181295,
+     -0.074957,
+     -1870.661558,
+     -653.014268
+    ],
+    "escala": 1.1837,
+    "giroGrados": -3.63,
+    "residuosM": {
+     "capilla": 4.26,
+     "viaducto": 3.59,
+     "escalinata": 3.84,
+     "estanque": 3.3
+    },
+    "dejandoUnoFueraM": {
+     "capilla": 5.83,
+     "viaducto": 5.25,
+     "escalinata": 10.47,
+     "estanque": 15.11
+    },
+    "sinCorregirM": {
+     "capilla": 24.78,
+     "viaducto": 15.21,
+     "escalinata": 37.44,
+     "estanque": 63.28
+    }
+   },
+   "areaM2": 2411,
+   "recortadoM2": {
+    "manzanas": 0.0,
+    "paseo": 0.0
+   },
+   "vertices": 16
+  },
+  "1911": {
+   "calceLocal": {
+    "parametros": [
+     1.046165,
+     0.027189,
+     -523.784603,
+     -0.038583,
+     0.872316,
+     1200.076703
+    ],
+    "residuosM": {
+     "capilla": 6.79,
+     "viaducto": 5.63,
+     "escalinata": 0.44,
+     "estanque": 0.73
+    },
+    "dejandoUnoFueraM": {
+     "capilla": 11.56,
+     "viaducto": 13.95,
+     "escalinata": 179.14,
+     "estanque": 108.03
+    },
+    "sinCorregirM": {
+     "capilla": 24.79,
+     "viaducto": 18.17,
+     "escalinata": 13.0,
+     "estanque": 3.91
+    },
+    "semejanzaResiduosM": {
+     "capilla": 13.47,
+     "viaducto": 9.12,
+     "escalinata": 13.67,
+     "estanque": 11.52
+    }
+   },
+   "areaM2": 3821,
+   "recortadoM2": {
+    "manzanas": -0.0,
+    "paseo": 0.0
+   },
+   "vertices": 18
+  },
+  "1936": {
+   "areaM2": 3655,
+   "recortadoM2": {
+    "manzanas": 13.2,
+    "paseo": 0.0
+   },
+   "vertices": 37
+  },
+  "1946": {
+   "areaM2": 2698,
+   "recortadoM2": {
+    "manzanas": 11.9,
+    "paseo": 0.0
+   },
+   "vertices": 20
+  }
+ }
+}
