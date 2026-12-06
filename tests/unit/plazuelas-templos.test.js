@@ -53,8 +53,10 @@ describe('las plazuelas de Altagracia y Santa Rosalía son hitos de suelo (#569)
     for (const h of plazuelasTemplos) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
     // la semilla de cada hito es su lugar en HITOS: van al final, para no correr la de los demás; detrás solo va la
     // huella del Circo Teatro Olimpia (#571) y las cocheras de tranvía (#570), que entraron después
+    // (lo que entró después de las cocheras va detrás y no se lista: solo se fija que nada se meta antes)
     const i = HITOS.findIndex((h) => h.id === IDS[0])
-    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...teatros1911.map((h) => h.id), ...cocherasTranvia.map((h) => h.id)])
+    const fijos = [...IDS, ...teatros1911.map((h) => h.id), ...cocherasTranvia.map((h) => h.id)]
+    expect(HITOS.slice(i, i + fijos.length).map((h) => h.id)).toEqual(fijos)
     expect(validarHitos(plazuelasTemplos, PLANO)).toEqual([])
   })
 

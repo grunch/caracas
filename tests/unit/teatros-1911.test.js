@@ -51,7 +51,8 @@ describe('el Circo Teatro Olimpia de 1911 (#571) es la huella del recuadro de Ra
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás; detrás solo van las
     // cocheras de tranvía (#570), que entraron después
     const i = HITOS.indexOf(olimpia1911)
-    expect(HITOS.slice(i + 1).map((h) => h.id)).toEqual(cocherasTranvia.map((h) => h.id))
+    // (lo que entró después de las cocheras va detrás y no se lista: solo se fija que nada se meta antes)
+    expect(HITOS.slice(i + 1, i + 1 + cocherasTranvia.length).map((h) => h.id)).toEqual(cocherasTranvia.map((h) => h.id))
     expect(validarHitos(teatros1911, PLANO)).toEqual([])
   })
 
