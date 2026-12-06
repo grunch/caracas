@@ -828,6 +828,10 @@ renderer.setAnimationLoop((t) => {
   const epocaA = ciudad.U.uEpocaA.value
   if (epocaA >= 4 && !manzanasModernasPedido) pedirManzanasModernas()
   if (casas.ponerEpocas(uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA)) pedirCuadro(2)
+  // los hitos leen la época de los uniforms; aquí, antes del mapa de sombras, que reparte lo que está visible
+  // (su updateMatrixWorld vuelve a mirar al dibujar, pero eso llega después de la pasada de sombras)
+  hitos?.ponerEpocas()
+  hitosSilencio?.ponerEpocas()
   if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn)){acabado.invalidarSombras();pedirCuadro(2)}
   if (uColor.value !== colorObjetivo) {
     uColor.value = acercar(uColor.value, colorObjetivo, dt / DURACION_COLOR_S)
