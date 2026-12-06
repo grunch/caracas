@@ -7,7 +7,8 @@
  *   instanciadas que comparten sus instancias: la de cerca, con el árbol entero, y la de lejos, con la copa en
  *   20 triángulos y sin tronco (a más de DIST_DETALLE_M un árbol mide pocos píxeles). `actualizar` prende, de
  *   cada grupo, la que toca: ninguna si en la época que se mira no vive, o si es monte y se mira en tinta.
- *   three.js saltea además los grupos que quedan fuera de la vista.
+ *   three.js saltea además los grupos que quedan fuera de la vista. En el mapa de sombras las dos tiran con la
+ *   copa simple (userData.geometriaDeSombra) y, en modo liviano, solo cerca de la cámara (userData.sombraCorta).
  * - Follaje en tres tonos (sombra, media tinta, luz) con el borde movido "como a mano"; en tinta, papel
  *   con la sombra rayada y el contorno a pluma (specs/04).
  * - Comparte con la ciudad los uniforms de tinta/color, la ola, las épocas y el relieve (ciudad.U): se
@@ -15,7 +16,7 @@
  */
 import {
   InstancedMesh, ShaderMaterial, IcosahedronGeometry, CylinderGeometry, BufferAttribute, BufferGeometry,
-  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3,
+  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3, Vector4,
 } from 'three'
 import { seVeEntre, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { suprimirArbolesDeHitos } from './hitos/suprimir-arboles.js'
@@ -24,6 +25,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLSL_RELIEVE, UNIFORMS_RELIEVE } from './relieve.js'
 import { GLSL_EPOCAS } from './shader/epocas.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from './shader/sombra.js'
+import { SIN_ALCANCE_M } from './luz.js'
 
 export const LADO_BALDOSA_ARBOLES_M = 2048
 export const DIST_DETALLE_M = 1200 // más lejos que esto, la copa simple (el fragment ya lo aplana desde ahí)
@@ -123,10 +125,18 @@ const VERTICE = /* glsl */ `
   ${GLSL_RELIEVE}
   attribute vec4 aArbol; // nace, muere (0 = no muere), semilla, silvestre
   attribute float aParte;
+  #ifdef SOMBRA_CORTA
+  uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js
+  #endif
   varying vec3 vNormal, vMundo; varying float vParte, vSemilla, vSilvestre;
   float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
   void main() {
     vec3 centro = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    #ifdef SOMBRA_CORTA
+    // en el mapa de sombras, el árbol que queda más lejos que el alcance no tira (una baldosa mide 2 km: el
+    // grupo puede estar a tiro y este árbol no); en 3D, desde su pie en el suelo, como el descarte por grupo
+    if (distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    #endif
     float radio = length(instanceMatrix[0].xyz);
     float dist = length(centro.xz);
     float s = aArbol.z;
@@ -222,7 +232,12 @@ export function crearArboles({ datos, coords, U }) {
   const uniforms = { ...uniformsDeLuz(), ...Object.fromEntries(comunes.map((k) => [k, U[k]])), ...luz }
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: FRAGMENTO })
   // vistos desde el sol (src/acabado.js): el mismo vértice, sin color
-  const materialDeSombra = new ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }' })
+  // (con su alcance: uSombraCorta lo pone el acabado en cada cuadro; sin límite, uno que no se alcanza)
+  const materialDeSombra = new ShaderMaterial({
+    uniforms: { ...uniforms, uSombraCorta: { value: new Vector4(0, 0, 0, SIN_ALCANCE_M) } },
+    defines: { SOMBRA_CORTA: '' },
+    vertexShader: VERTICE, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
+  })
 
   const grupo = new Group()
   grupo.name = 'arboles'
@@ -239,6 +254,10 @@ export function crearArboles({ datos, coords, U }) {
     }
     const cerca = crear(entero, 'cerca')
     const lejos = crear(simple, 'lejos')
+    // desde el sol basta la copa simple (src/acabado.js): 20 triángulos de sombra por árbol en vez de 90, y en
+    // modo liviano solo cerca de la cámara (sombraCorta, ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en src/luz.js)
+    cerca.userData.geometriaDeSombra = lejos.geometry
+    cerca.userData.sombraCorta = lejos.userData.sombraCorta = true
     indices.forEach((k, n) => {
       const [x, z, r] = [posiciones[k * 2], posiciones[k * 2 + 1], radios[k]]
       arbol.array.set([nace[k], muere[k], semillas[k], silvestre[k]], n * 4)
