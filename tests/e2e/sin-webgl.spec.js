@@ -42,6 +42,21 @@ test('sin WebGL, al entrar hay un aviso accesible con una salida y no queda «De
   await expect(page.locator('#acerca')).toHaveClass(/ver/)
 })
 
+test('en un teléfono acostado el aviso se desplaza y llega hasta el último enlace', async ({ page }) => {
+  // revisión de Codex en #608: con html y body sin desborde, la lista de planos se salía de la pantalla
+  await page.setViewportSize({ width: 667, height: 320 }) // un teléfono chico acostado, con las barras del navegador
+  await sinWebgl(page)
+  await page.goto('/?sinintro')
+  const ultimo = page.locator('#loading a').last()
+  await expect(ultimo).toContainText('catálogo')
+  await expect(page.locator('#loading a')).not.toHaveCount(2) // ya llegaron los planos de época
+  // con la rueda sobre el aviso, como lo haría alguien (scrollIntoView movería hasta lo que no se desplaza)
+  const hoja = await page.locator('#loading .sin-webgl').boundingBox()
+  await page.mouse.move(hoja.x + hoja.width / 2, 160)
+  await page.mouse.wheel(0, 2000)
+  await expect(ultimo).toBeInViewport({ ratio: 1 })
+})
+
 test('el aviso de los datos que no llegan sigue siendo otro que el de WebGL', async ({ page }) => {
   await sinWebgl(page)
   await page.route('**/datos/ciudad.json', (r) => r.fulfill({ status: 503, body: '' }))
