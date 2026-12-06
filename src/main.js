@@ -17,6 +17,7 @@ import { HITOS_LIVIANOS } from './hitos/livianos.js'
 import { conReintento } from './reintento.js'
 import { zonasDeSupresion } from './hitos/suprimir.js'
 import { crearMallaHitos } from './hitos/malla.js'
+import { crearDetalleDeHitos } from './hitos/detalle.js'
 import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
 import { texturasHoy, HOY_CERCA } from './hoy.js'
@@ -196,7 +197,7 @@ async function cargarRelieve() {
   relieve = crearRelieve(decodificarRelieve(await r.arrayBuffer()), hoja, terrazas)
   ponerRelieve(relieveU, relieve)
   casas.ponerRelieve(alturaDelTerreno)
-  for (const m of [hitos, hitosSilencio]) m?.ponerRelieve(alturaDelTerreno)
+  for (const m of [hitos, hitosSilencio, hitosSilencioLejos]) m?.ponerRelieve(alturaDelTerreno)
   pedirCuadro(3)
 }
 
@@ -320,7 +321,7 @@ casasPedidas.then(() => {
 // --- los hitos: edificios y lugares modelados a mano, por baldosas y con los uniforms de la ciudad ---
 // (se construyen en un worker: en este hilo eran más de un segundo y medio de página congelada al arrancar)
 let hitos = null
-let hitosSilencio = null, silencioPedido = null, arboles1946 = null, entorno1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
+let hitosSilencio = null, hitosSilencioLejos = null, detalleSilencio = null, silencioPedido = null, arboles1946 = null, entorno1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
 function prepararEntorno1946(){
  return entorno1946 ??= Promise.all([cargarCampo('plano/1946/crece.png'),hitosConHuellas().then(reservas=>cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas}))]).then(([t,m])=>{crece1946=t;
  const lienzo=document.createElement('canvas');lienzo.width=t.image.width;lienzo.height=t.image.height;
@@ -330,8 +331,16 @@ function prepararEntorno1946(){
  arboles1946=m;scene.add(m);pedirCuadro(3)}).catch(e=>{entorno1946=null;throw e})
 }
 function prepararSilencio(){
-  return silencioPedido ??= pedirHitos({plano:meta.plano,soloSilencio:true,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})}).then(datos=>{
-    hitosSilencio=crearMallaHitos({U:ciudad.U,datos,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija});hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
+  const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
+  const armar=(datos)=>crearMallaHitos({U:ciudad.U,datos,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
+  return silencioPedido ??= pedir(null).then(datos=>{
+    hitosSilencio=armar(datos);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
+    // el juego reducido para verlo de lejos (src/hitos/detalle.js): llega después y, si falla, queda el entero
+    pedir('lejos').then(lejos=>{
+      hitosSilencioLejos=armar(lejos);hitosSilencioLejos.name='el-silencio-lejos';hitosSilencioLejos.visible=hitosSilencio.visible
+      detalleSilencio=crearDetalleDeHitos({cerca:hitosSilencio,lejos:hitosSilencioLejos,liviano})
+      detalleSilencio.actualizar(camera);scene.onBeforeRender=detalleSilencio.antesDeDibujar(camera);scene.add(hitosSilencioLejos);pedirCuadro(3)
+    }).catch(e=>console.warn(`el silencio de lejos: ${e.message}`))
   }).catch(e=>{silencioPedido=null;throw e})
 }
 const hitosPedidos = pedirHitos({
@@ -850,6 +859,9 @@ renderer.setAnimationLoop((t) => {
   // (su updateMatrixWorld vuelve a mirar al dibujar, pero eso llega después de la pasada de sombras)
   hitos?.ponerEpocas()
   hitosSilencio?.ponerEpocas()
+  hitosSilencioLejos?.ponerEpocas()
+  // de cada baldosa de El Silencio, el juego entero o el reducido según lo lejos que quede (src/hitos/detalle.js)
+  if (detalleSilencio?.actualizar(camera)) pedirCuadro(2)
   if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn)){acabado.invalidarSombras();pedirCuadro(2)}
   if (uColor.value !== colorObjetivo) {
     uColor.value = acercar(uColor.value, colorObjetivo, dt / DURACION_COLOR_S)
@@ -869,7 +881,7 @@ renderer.setAnimationLoop((t) => {
     const nitida = resolucion?.quieta() ?? null
     if (nitida === null) {
       // nadie pidió un cuadro: de paso, se sube a la GPU una baldosa de casas o de hitos de las que todavía no se vieron
-      if (!casas.subirUna(renderer) && !hitos?.subirUna(renderer)) hitosSilencio?.subirUna(renderer)
+      if (!casas.subirUna(renderer) && !hitos?.subirUna(renderer) && !hitosSilencio?.subirUna(renderer)) hitosSilencioLejos?.subirUna(renderer)
       return
     }
     renderer.setPixelRatio(nitida)
@@ -924,6 +936,7 @@ renderer.setAnimationLoop((t) => {
   rotulos?.dibujar({ camera, dist: cam.now.dist, x: cam.now.x, z: cam.now.z, opacidad: ciudad.U.uHoy.value, ocupados })
   if (medicion) renderer.info.reset()
   if(hitosSilencio)hitosSilencio.visible=uEpocaA.value>=6||(uOlaEpoca.value<OLA_EPOCA_MAX_M&&uEpocaDe.value>=6)
+  if(hitosSilencioLejos)hitosSilencioLejos.visible=hitosSilencio.visible
   acabado.dibujar()
   medicion?.cuadro(performance.now())
 })
@@ -946,6 +959,7 @@ window.lab = {
   get arboles() { return arboles },
   get hitos() { return hitos },
   get hitosSilencio() { return hitosSilencio },
+  get hitosSilencioLejos() { return hitosSilencioLejos },
   get trenes() { return trenes?.estado() ?? null },
   fijarTren: (ruta, t) => trenes?.fijar(ruta, t),
   get calles() { return rotulos },
