@@ -27,6 +27,10 @@ const APODOS = Object.freeze({
   'san-felipe-neri': { corto: 'el Oratorio de San Felipe Neri', alias: ['San Felipe Neri', 'Oratorio de San Felipe'] },
   'escuela-musica': { corto: 'la Escuela de Música', alias: ['Escuela de Música', 'Academia de Bellas Artes', 'José Ángel Lamas'] },
   'templo-masonico': { corto: 'el Gran Templo Masónico', alias: ['Templo Masónico'] },
+  // #601: la estación tiene un edificio en 1889 y otro desde 1911; el mismo nombre lleva al de la época que se mira
+  // (src/buscador.js, `resolver`). «Estación Santa Rosa» es el nombre que le dan la FAC y Morrison.
+  'estacion-central': { corto: 'la estación del Ferrocarril Central', alias: ['Estación Santa Rosa'] },
+  'estacion-central-1889': { corto: 'la estación del Ferrocarril Central', alias: ['Estación Santa Rosa'] },
 })
 
 /** hitos ({ id, nombre, x, y, nace, muere }) → lugares para `indexarEsquinas`. */

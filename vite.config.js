@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import { hitosLivianosVite } from './tools/rendimiento/hitos-livianos-vite.mjs'
+import { glslMinVite } from './tools/rendimiento/glsl-min.mjs'
+import { threeEnWorkersVite } from './tools/rendimiento/three-workers-vite.mjs'
 
 /** El commit con que se construye, para la ayuda (src/acerca.js, `bloqueDeVersion`); null fuera de git. */
 function commitActual() {
@@ -15,8 +17,12 @@ function commitActual() {
 export default defineConfig({
   base: './',
   define: { __COMMIT__: JSON.stringify(commitActual()) },
-  // el JS de entrada lleva los hitos livianos ya calculados, sin la geometría de src/hitos/datos/ (#422)
-  plugins: [hitosLivianosVite()],
+  // el JS de entrada lleva los hitos livianos ya calculados, sin la geometría de src/hitos/datos/ (#422), y los
+  // shaders sin sus comentarios (tools/rendimiento/glsl-min.mjs): al servir y al construir, no en los tests, que
+  // leen los shaders tal como están escritos
+  plugins: [hitosLivianosVite(), ...(process.env.VITEST ? [] : [glslMinVite()])],
+  // los workers, con three.js podado módulo a módulo (tools/rendimiento/three-workers-vite.mjs)
+  worker: { plugins: () => [threeEnWorkersVite()] },
   // dos páginas: el visor y «la ciudad edificio por edificio» (T71), que lo embebe como vitrina; y el service
   // worker, que tiene que quedar en la raíz y con nombre fijo (su alcance es la carpeta donde vive)
   build: {

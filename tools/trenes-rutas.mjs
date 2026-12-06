@@ -46,7 +46,7 @@ const de89 = (linea, i) => fuera(VIAS_1889, 'ferrocarriles-vias-1889.js', linea,
 const de11 = (linea, i) => fuera(VIAS_1911, 'ferrocarriles-vias-1911.js', linea, i)
 const corte = (pieza, desde, hasta) => ({ ...pieza, puntos: recortar(pieza.puntos, desde, hasta), fuente: `${pieza.fuente} (de ${desde} a ${hasta})` })
 
-const MARCA = Object.fromEntries(MARCAS.filter((m) => ['cano-amarillo', 'palo-grande', 'fc-central'].includes(m.id)).map((m) => [m.id, m]))
+const MARCA = Object.fromEntries(MARCAS.filter((m) => ['cano-amarillo', 'palo-grande', 'fc-central', 'estacion-central-1889'].includes(m.id)).map((m) => [m.id, m]))
 const TUNEL_1911 = GEO.lineas1911.tunel
 
 const BORDE_1889 = 'donde el plano de Mestre termina el signo de la vía (con la flecha o el rótulo de su destino)'
@@ -74,7 +74,8 @@ function definiciones() {
       piezas: [corte(patio('la-guaira', '1911', 0), [6995, 6525], [7085, 5900]), de11('la-guaira', 0)] },
     { linea: 'la-guaira', epoca: 5, estacion: 'cano-amarillo', fin: fin36LG, piezas: LG36 },
     { linea: 'la-guaira', epoca: 6, estacion: 'cano-amarillo', fin: fin36LG, piezas: LG36 },
-    { linea: 'central', epoca: 3, estacion: 'fc-central', fin: { tipo: 'borde', motivo: `al este, hacia Petare: ${BORDE_1889}` },
+    // en 1889, la marca del edificio de Mestre (#601): la estación de esa época, en el extremo de su vía
+    { linea: 'central', epoca: 3, estacion: 'estacion-central-1889', fin: { tipo: 'borde', motivo: `al este, hacia Petare: ${BORDE_1889}` },
       piezas: [patio('central', '1889', 0), de89('central', 0)] },
     { linea: 'central', epoca: 4, estacion: 'fc-central', fin: { tipo: 'borde', motivo: 'al este, hacia Petare: donde el plano de Razetti termina el signo de la vía' },
       piezas: [de11('central', 0)] },
