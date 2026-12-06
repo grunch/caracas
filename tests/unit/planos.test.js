@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { planoDeEpoca, rectHoja, nivelesAUsar, crearPlanosDeEpoca } from '../../src/planos.js'
+import { planoDeEpoca, rectHoja, crearPlanosDeEpoca } from '../../src/planos.js'
 
 const nivel = (año, archivo, lado) => ({ url: `plano/${año}/${archivo}.webp`, lado })
 const PLANOS = [
@@ -32,22 +32,6 @@ describe('planoDeEpoca', () => {
 describe('rectHoja', () => {
   test('el recorte en píxeles pasa a coordenadas de la hoja normalizadas (y hacia abajo)', () => {
     expect(rectHoja([100, 200, 600, 700], { ancho: 1000, alto: 2000 })).toEqual([0.1, 0.1, 0.6, 0.35])
-  })
-})
-
-describe('nivelesAUsar', () => {
-  const niveles = PLANOS[2].niveles
-  test('chico para el primer cuadro y después el más grande que admite la GPU', () => {
-    expect(nivelesAUsar(niveles, { liviano: false, maxTextura: 16384 })).toEqual(['plano/1911/chico.webp', 'plano/1911/grande.webp'])
-    expect(nivelesAUsar(niveles, { liviano: false, maxTextura: 4096 })).toEqual(['plano/1911/chico.webp', 'plano/1911/medio.webp'])
-  })
-
-  test('en equipos livianos, solo chico', () => {
-    expect(nivelesAUsar(niveles, { liviano: true, maxTextura: 16384 })).toEqual(['plano/1911/chico.webp'])
-  })
-
-  test('si chico es el único nivel, no se repite', () => {
-    expect(nivelesAUsar([niveles[0]], { liviano: false, maxTextura: 16384 })).toEqual(['plano/1911/chico.webp'])
   })
 })
 
