@@ -53,6 +53,14 @@ export function crearDetalleDeHitos({ cerca, lejos, liviano = false }) {
     baldosa.malla.visible = !fuera && baldosa.malla.geometry.groups.length > 0
   }
   return {
+    /**
+     * Para `scene.onBeforeRender`: pone el detalle justo antes de cada dibujo hecho con `principal`, así quien
+     * dibuja la escena a mano, sin pasar por el bucle (un test, una captura), ve el juego que toca. Los dibujos
+     * con otra cámara (la del sol) no lo cambian.
+     */
+    antesDeDibujar(principal) {
+      return (_renderer, _escena, camara) => { if (camara === principal) this.actualizar(camara) }
+    },
     actualizar(camara) {
       ojo.setFromMatrixPosition(camara.matrixWorld)
       let cambio = false

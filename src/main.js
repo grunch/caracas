@@ -339,7 +339,7 @@ function prepararSilencio(){
     pedir('lejos').then(lejos=>{
       hitosSilencioLejos=armar(lejos);hitosSilencioLejos.name='el-silencio-lejos';hitosSilencioLejos.visible=hitosSilencio.visible
       detalleSilencio=crearDetalleDeHitos({cerca:hitosSilencio,lejos:hitosSilencioLejos,liviano})
-      detalleSilencio.actualizar(camera);scene.add(hitosSilencioLejos);pedirCuadro(3)
+      detalleSilencio.actualizar(camera);scene.onBeforeRender=detalleSilencio.antesDeDibujar(camera);scene.add(hitosSilencioLejos);pedirCuadro(3)
     }).catch(e=>console.warn(`el silencio de lejos: ${e.message}`))
   }).catch(e=>{silencioPedido=null;throw e})
 }
