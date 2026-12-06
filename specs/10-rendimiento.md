@@ -114,8 +114,8 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 | Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
 |---|---|---|
 | `triangulosCentro` | 1 672 386 / 2 000 000 / 2 000 000 (era 2 852 936 antes del #614, 1.1: meta cumplida) | 4 559 004 / 4 700 000 / 2 500 000 (era 6 341 974) |
-| `triangulosValle` | 1 384 591 / 1 500 000 / 1 500 000 (era 2 012 731 antes del #614, 1.2: meta cumplida, el tope queda en ella) | 5 757 859 / 5 950 000 / 2 500 000 (era 6 761 659) |
-| `llamadasValle` | 177 / 200 / 200 (era 293: meta cumplida) | 674 / 700 / 300 (era 778) |
+| `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 4 527 856 / 4 700 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
+| `llamadasValle` | 153 / 200 / 200 (era 293) | 484 / 500 / 300 (era 778) |
 | `vramGeometriaMB` | 365,7 / 375 / 200 | 453,9 / 458 / 250 (era 440,5: el juego reducido de El Silencio suma 13,4 MB, #614, 1.3) |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
@@ -290,6 +290,9 @@ casas salen con los mismos índices y no más lentas).
 - Los árboles a más de 3 000 m de la cámara **no tiran sombra** tampoco en el modo completo (`ALCANCE_SOMBRA_ARBOLES_M`,
   `src/luz.js`; en liviano, 1 200 m): desde el valle su sombra mide uno o dos texeles del mapa y eran 0,63 M de
   triángulos en 1772 y 1,0 M en 1946, con más de cien llamadas (#614, fase 1.2).
+- Las **baldosas de casas** a más de 6 000 m de la cámara no entran al mapa de sombras (`ALCANCE_SOMBRA_CONSTRUIDO_M`,
+  `src/luz.js`; 2 500 m en liviano): desde el valle eran 1,2 M de triángulos y 190 llamadas en 1946. Los hitos no
+  llevan alcance: con 4 500 m para casas e hitos la ciudad se veía plana a 5 km (#614, fase 1.2).
 - **El Silencio tiene dos juegos de geometría** (`src/hitos/detalle.js`): el entero (447 mil triángulos) y uno reducido
   (78 mil: los mismos volúmenes, sin columnas torneadas, arcos, marcos ni balcones), y de cada baldosa se dibuja uno
   según lo lejos que quede de la cámara (entero hasta 900 m, reducido desde 1 000 m; 350 y 420 m en liviano). En
