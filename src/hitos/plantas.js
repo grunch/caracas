@@ -35,8 +35,9 @@ const SUSTITUCIONES = new Map(bloquesSilencio.map(h => [h.id, h]))
 export const hitosConPlanta = () => HITOS.map(h => SUSTITUCIONES.get(h.id) ?? h)
   .flatMap(h=>{
    const comun={id:h.id,nace:h.nace,muere:h.muere,suprime:h.suprime??[],transitable:h.transitable,patio:h.patio}
-   const fijas=h.planta?.length?[{...comun,planta:h.planta}]:[]
+   // `choque`: lo que cierra el paso a pie, si no es la planta entera (una galería abierta: src/a-pie.js)
+   const fijas=h.planta?.length?[{...comun,planta:h.planta,...(h.choque?{choque:h.choque}:{})}]:[]
    // una etapa puede traer su propio recinto (`suprime`): lo que el hito reserva mientras esa etapa está en pie
-   const etapas=(h.plantaPorEpoca??[]).map(f=>({...comun,...(f.suprime?{suprime:f.suprime}:{}),nace:f.nace??h.nace,muere:f.muere??h.muere,planta:f.poligonos}))
+   const etapas=(h.plantaPorEpoca??[]).map(f=>({...comun,...(f.suprime?{suprime:f.suprime}:{}),nace:f.nace??h.nace,muere:f.muere??h.muere,planta:f.poligonos,...(f.choque?{choque:f.choque}:{})}))
    return [...fijas,...etapas]
   })

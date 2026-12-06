@@ -39,6 +39,10 @@ export function galeria(p, {
     caja(p.en(0, alto + ALTO_LOSA_M, 0), { ancho: largo, alto: piso, fondo, color, flota: true })
     arriba = alto + ALTO_LOSA_M + piso
   }
-  // el agua sube hacia el muro (−z): el tejado de un agua es alto en −z y bajo en +z
-  tejado(p.en(0, arriba, 0), { largo, ancho: fondo, alto: subida, tipo: 'una', alero: ALERO_M, color: teja, hastial: color })
+  // el agua sube hacia el muro (−z): el tejado de un agua es alto en −z y bajo en +z. Sin piso alto apoya en los
+  // capiteles: baja lo que sube el agua entre el alero y el borde de adentro del capitel, para que no quede luz
+  const semi = fondo / 2 + ALERO_M
+  const adentro = fondo / 2 - radio * 2.8
+  const baja = piso > 0 ? 0 : (subida * (semi - adentro)) / (2 * semi)
+  tejado(p.en(0, arriba - baja, 0), { largo, ancho: fondo, alto: subida, tipo: 'una', alero: ALERO_M, color: teja, hastial: color })
 }

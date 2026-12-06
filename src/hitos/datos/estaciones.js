@@ -9,6 +9,7 @@
  */
 import { rectanguloPx } from './marco.js'
 import { TONO } from '../piezas.js'
+import { apoyosDeGaleria } from '../galeria.js'
 
 const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
 const P11 = 'plano de Razetti de 1911 (https://maps.princeton.edu/catalog/princeton-05741v14j)'
@@ -34,6 +35,8 @@ export const GALERIA_M = 3
 export const ALTOS_LA_GUAIRA = Object.freeze({ muro: 5, techo: 2, galeria: 3.5, subida: 0.8 })
 /** Apoyos de la galería: la foto deja contar unos 12 a 14 vanos en el frente. */
 export const APOYOS_LA_GUAIRA = Object.freeze({ frente: 14, lado: 4 })
+/** El radio de los postes de la galería (el de src/hitos/galeria.js): de él salen dónde van y lo que chocan a pie. */
+export const RADIO_APOYO_M = 0.12
 
 /**
  * Antes de 1936 el edificio va 4 m más corto por el oeste, con el largo de la barra roja de Razetti (1911), que empieza
@@ -52,7 +55,7 @@ const partesLaGuaira = (recorte, vida) => {
   const g = GALERIA_M
   const [cuerpoLargo, cuerpoAncho] = [largo - g, ancho - g]
   const { muro, techo, galeria, subida } = ALTOS_LA_GUAIRA
-  const comunGaleria = { tipo: 'galeria', fondo: g, alto: galeria, subida, colorApoyos: TONO.MADERA, teja: TONO.ZINC, ...vida }
+  const comunGaleria = { tipo: 'galeria', fondo: g, alto: galeria, subida, radio: RADIO_APOYO_M, colorApoyos: TONO.MADERA, teja: TONO.ZINC, ...vida }
   return [
     // el cuerpo cerrado, corrido hacia el noroeste lo que ocupa la galería: techo de chapa a cuatro aguas
     { tipo: 'cuerpo', a: centro - g / 2, b: -g / 2, largo: cuerpoLargo, ancho: cuerpoAncho, alto: muro, techo: 'cuatro', altoTecho: techo, teja: TONO.ZINC, ...vida },
@@ -60,6 +63,26 @@ const partesLaGuaira = (recorte, vida) => {
     { ...comunGaleria, a: centro, b: ancho / 2 - g / 2, largo, apoyos: APOYOS_LA_GUAIRA.frente },
     { ...comunGaleria, a: centro + largo / 2 - g / 2, b: -g / 2, giro: Math.PI / 2, largo: cuerpoAncho, apoyos: APOYOS_LA_GUAIRA.lado },
   ]
+}
+
+/**
+ * Lo que choca a pie (src/a-pie.js): el cuerpo cerrado y los postes de las galerías, no la planta entera, que dejaría
+ * maciza la galería abierta. Cada poste, un cuadrado del ancho de su capitel. Con `vida`, cada pieza la lleva.
+ */
+const choqueLaGuaira = (recorte, vida = null) => {
+  const { ancho } = PLANTA_LA_GUAIRA
+  const largo = PLANTA_LA_GUAIRA.largo - recorte
+  const centro = recorte / 2
+  const g = GALERIA_M
+  const [cuerpoLargo, cuerpoAncho] = [largo - g, ancho - g]
+  const [r, lado] = [RADIO_APOYO_M * 1.4, RADIO_APOYO_M * 2.8]
+  const poste = (a, b) => rectanguloPx(MARCO_LA_GUAIRA, lado, lado, a, b)
+  const piezas = [
+    rectanguloPx(MARCO_LA_GUAIRA, cuerpoLargo, cuerpoAncho, centro - g / 2, -g / 2),
+    ...apoyosDeGaleria(largo, APOYOS_LA_GUAIRA.frente, r).map((x) => poste(centro + x, ancho / 2 - r)),
+    ...apoyosDeGaleria(cuerpoAncho, APOYOS_LA_GUAIRA.lado, r).map((x) => poste(centro + largo / 2 - r, -g / 2 + x)),
+  ]
+  return vida ? piezas.map((poligono) => ({ ...vida, poligono })) : piezas
 }
 
 const ANTES_DE_1936 = Object.freeze({ nace: 3, muere: 5 })
@@ -72,7 +95,9 @@ export const estacionLaGuaira = Object.freeze({
   id: 'estacion-la-guaira', nombre: 'Estación del ferrocarril de La Guaira', ...MARCO_LA_GUAIRA, nace: 3, muere: 0,
   // la corta, en las cuatro épocas (cabe en la de 1936); desde 1936, también la entera
   planta: [plantaLaGuaira(RECORTE_OESTE_M)],
-  plantaPorEpoca: [{ ...DESDE_1936, poligonos: [plantaLaGuaira(0)] }],
+  plantaPorEpoca: [{ ...DESDE_1936, poligonos: [plantaLaGuaira(0)], choque: choqueLaGuaira(0) }],
+  // a pie choca el cuerpo y los postes, no la galería: la corta antes de 1936, y desde 1936 la de su etapa
+  choque: choqueLaGuaira(RECORTE_OESTE_M, ANTES_DE_1936),
   suprime: [reservaLaGuaira], sinArboles: [reservaLaGuaira], solarCompleto: true,
   partes: [...partesLaGuaira(RECORTE_OESTE_M, ANTES_DE_1936), ...partesLaGuaira(0, DESDE_1936)],
   fuente: `${P89} («Estación»: el edificio de cabecera, de unos 57 × 20 m, que cierra por el sur los dos galpones del patio); ${P11} («Estación Caracas»: la barra roja de unos 56 m al sur de los dos galpones); ${P36} («Estación del F.C. de La Guaira»: el cuerpo de unos 58 × 15 m que cierra el patio frente a la «Plaza Sta. Inez»); ${P46} (el mismo frente sur del patio, sin el edificio distinguible); ${FOTO_DEGOLYER} (el edificio de pasajeros de un piso, con galería corrida sobre postes en el frente y en el lado este y techos de chapa, con los galpones detrás); ${ENGINEER} (en 1909 la estación de Caracas era de madera); ${CILENTO} (la estación Caracas en Santa Inés, Caño Amarillo)`,
