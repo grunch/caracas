@@ -197,10 +197,14 @@ usa: el build de three.js le quita los comentarios a sus shaders y con los fuent
 entrada llevaba los comentarios de nuestros shaders: los literales `/* glsl */` explican en español cada función,
 y eso viajaba entero. `tools/rendimiento/glsl-min.mjs` (un plugin al servir y al construir, no en los tests, que
 leen los shaders como están escritos) quita los comentarios y la sangría y conserva los saltos de línea (las
-directivas del preprocesador terminan en el suyo) y cada interpolación `${…}`; un comentario que encierra una
+directivas del preprocesador terminan en el suyo), también los de los bordes de cada literal (los trozos se pegan
+entre sí y con los `#include` de three.js: sin el del borde, una línea quedaba pegada a un `#endif` y el vértice
+de las casas no compilaba), y cada interpolación `${…}`; un comentario que encierra una
 queda tal cual, porque su valor podría cerrarlo antes. `tests/unit/glsl-min.test.js` comprueba en cada shader del
 sitio que quedan las mismas palabras de GLSL en el mismo orden. Medido: entrada 264,7 → 252,3 kB, workers 313,4 →
-283,7 kB (casas 39,6 → 16,5, hitos 273,8 → 267,1); los mismos triángulos por cuadro en las tres vistas.
+283,7 kB (casas 39,6 → 16,5, hitos 273,8 → 267,1), primera visita −12.762 bytes; los mismos triángulos por
+cuadro en las tres vistas y el mismo `casasMs` (el código de three.js es el mismo: en Node, con el pak real, las
+casas salen con los mismos índices y no más lentas).
 
 ## 4. Cómo está hecho
 
