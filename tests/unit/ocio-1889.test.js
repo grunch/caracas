@@ -44,7 +44,7 @@ describe('el Hipódromo (#365) y el Circo de Puente Nuevo (#366) son huellas de 
     expect(ocio1889.map((h) => h.id)).toEqual(IDS)
     for (const h of ocio1889) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
     // la semilla de cada hito es su lugar en HITOS: al final, para no correr la de los demás
-    expect(HITOS.slice(-11, -9).map((h) => h.id)).toEqual(IDS) // detrás, el paseo de El Calvario (#436), la plaza de San Jacinto (#245), los trazados de #265 y #266 los patios ferroviarios (#273) y los tranvías de 1911 y 1889 (#274)
+    expect(HITOS.slice(-12, -10).map((h) => h.id)).toEqual(IDS) // detrás, el paseo de El Calvario (#436), la plaza de San Jacinto (#245), los trazados de #265 y #266 los patios ferroviarios (#273), los tranvías de 1911 y 1889 (#274) y el Olimpia de 1911 (#571)
     expect(validarHitos(ocio1889, PLANO)).toEqual([])
   })
 

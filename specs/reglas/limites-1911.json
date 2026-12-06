@@ -198,6 +198,28 @@
       "fecha": "2026-12-03",
       "pr": "https://github.com/grunch/caracas/pull/513",
       "issue": "https://github.com/grunch/caracas/issues/384"
+    },
+    {
+      "regla": "R9",
+      "elemento": "teatro-calcano",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [9065, 7534] del mosaico de 1936, en el lado sur de la Este 6 entre Camejo ([8942,5, 7487]) y Colón ([9206,5, 7543,1], no verificada) de tools/geo/esquinas/1936-esquinas.json, en el frente de la franja roja sin número que el plano de Razetti de 1911 calzado (fuentes/derivados/1911/calzado.tif) dibuja ahí, de unos 11 m de frente; la leyenda dice «Teatro Calcaño.—E. 6.—Camejo á Colón.». La franja se ve en unos 26 m de fondo y más abajo la tapan las letras de la parroquia. Medido sobre datos-2026-12-05-5d5bf49 con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1911 el punto cae sobre el techo de una casa genérica (techo 838), no en la calle ni en suelo vacío. Plano de Mestre de 1889: fuera de su vida (en construcción en 1898). Detalle en docs/teatros-1911-georreferencia.json.",
+      "motivo": "El teatro estaba en pie en 1911 (Sueiro, 2014: «local pequeño, de funcionamiento esporádico y ambiente modesto») y dejarlo sin nombre sería peor que nombrarlo: el rótulo cae sobre la casa genérica del frente. No se levanta volumen porque ninguna fuente da su altura ni describe su exterior, y el plano no deja leer el largo de la franja.",
+      "cierre": "Una descripción o una vista fechada del teatro (altura, fachada) y su fondo: con eso se levanta el hito sobre la franja del plano de 1911 y el límite se retira.",
+      "fecha": "2026-12-05",
+      "pr": "https://github.com/grunch/caracas/pull/PRNUM",
+      "issue": "https://github.com/grunch/caracas/issues/571"
+    },
+    {
+      "regla": "R9",
+      "elemento": "salon-apolo",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8454, 7549] del mosaico de 1936, en el lado este de la Sur 4 entre Mercaderes ([8472,8, 7391,1]) y San Pablo ([8405,9, 7644,1]) de tools/geo/esquinas/1936-esquinas.json, en la punta oeste de la franja roja sin número que el plano de Razetti de 1911 calzado dibuja cruzando la cuadra de la Sur 4 a la Sur 2 (unos 116 × 13 m); la leyenda dice «Salón Apolo.—S. 4.—Mercaderes á San Pablo.». Medido sobre datos-2026-12-05-5d5bf49 con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1911 el punto cae sobre el techo de una casa genérica del frente (techo 487), a unos 4,5 m del borde de la franja, porque el frente del modelo queda unos 5 m al oeste del calzado. Detalle en docs/teatros-1911-georreferencia.json.",
+      "motivo": "El salón abrió el 20-4-1910 (Tacconi, 2014) y el plano de 1911 lo nombra; dejarlo sin nombre sería peor que nombrarlo. No se levanta volumen porque ninguna fuente da su altura ni su exterior, y que la franja roja sea el salón es inferencia (lo único rojo y sin número en ese tramo).",
+      "cierre": "Una descripción, una planta o una vista fechada del Salón Apolo que confirme que la franja es el salón y dé su altura: con eso se levanta el hito y el límite se retira.",
+      "fecha": "2026-12-05",
+      "pr": "https://github.com/grunch/caracas/pull/PRNUM",
+      "issue": "https://github.com/grunch/caracas/issues/571"
     }
   ]
 }

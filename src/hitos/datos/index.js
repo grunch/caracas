@@ -53,6 +53,7 @@ import { plazasEstatuas } from './plazas-estatuas.js'
 import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
+import { teatros1911 } from './teatros-1911.js'
 import { calvarioPaseo } from './calvario-paseo.js'
 import { plazaVenezolano } from './plaza-venezolano.js'
 import { museoPajaritos } from './museo-pajaritos.js'
@@ -113,6 +114,7 @@ export const HITOS = Object.freeze([
   ...ferrocarriles, // #273: las vías de los patios de Caño Amarillo (1889), el Central (1889) y Palo Grande (1911), solo suelo
   ...tranvias, // #274: las líneas de tranvía eléctrico del plano de 1911, como suelo, solo en 1911
   tranvias1889, // #274: las líneas de tranvía de caballos del plano de 1889 (trazo y punto negro), como suelo, solo en 1889
+  ...teatros1911, // #571: la huella del Circo Teatro Olimpia del plano de 1911, sin techo, solo en 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
