@@ -41,15 +41,27 @@ describe('tramosDePuentes', () => {
 })
 
 describe('medidasDeModelo', () => {
-  test('son las del modelo que se dibuja: ancho, cota del tablero y largo nominal de cada uno', () => {
+  test('son las que el modelo traía escritas en su cuerpo (largo, ancho, cota del tablero, apoyos intermedios)', () => {
+    // las de 046338d (estudio de Miraflores), antes de salir a puentes-guaire-datos.js
+    const antes = {
+      constitucion: [59.56, 6.76, 5, 2], bowstring: [60, 8, 5, 0], hierro: [90, 7, 5, 9], dolores: [60, 8, 5, 0],
+      restaurador: [100.5, 8, 5, 8], diciembre: [60, 8, 5, 2], ayacucho: [64, 10, 7, 1],
+    }
+    for (const [modelo, medidas] of Object.entries(antes)) {
+      const m = medidasDeModelo(modelo)
+      expect([m.largo, m.ancho, m.cotaTablero, m.apoyos], modelo).toEqual(medidas)
+    }
+  })
+
+  test('el modelo que se dibuja usa esas medidas en cada puente y época con alzado', () => {
     for (const id of Object.keys(CATALOGO_PUENTES)) {
       for (const anio of ANIOS_PUENTES) {
         const { modelo } = estadoPuente(id, anio)
         if (!modelo) continue
         const { metadatos } = crearPuente({ id, anio, nivelDetalle: 'ciudad' })
         const medidas = medidasDeModelo(modelo)
-        expect([medidas.largo, medidas.ancho, medidas.cotaTablero, medidas.apoyos], `${id} ${anio}`)
-          .toEqual([metadatos.largo, metadatos.ancho, metadatos.cotaTablero, metadatos.apoyosIntermedios])
+        expect([metadatos.largo, metadatos.ancho, metadatos.cotaTablero, metadatos.apoyosIntermedios], `${id} ${anio}`)
+          .toEqual([medidas.largo, medidas.ancho, medidas.cotaTablero, medidas.apoyos])
       }
     }
   })
