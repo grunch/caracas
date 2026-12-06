@@ -14,7 +14,7 @@
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { PERFIL_MOVIL, opcionesDeContexto, ventanaDe, condicionesDeRed, usaMipmaps, estimarVram } from '../../tools/rendimiento/movil-lib.mjs'
-import { mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
+import { desglosarCuadro, resumirGeometria, mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 const args = process.argv.slice(2)
 const bandera = (n) => args.includes(n)
@@ -155,6 +155,19 @@ const memoria = await pagina.evaluate(() => {
   }
 })
 
+// a qué categoría pertenece cada pieza de la escena (#614): la usan el reparto de la geometría y el del cuadro
+await pagina.evaluate(() => {
+  window.__categoriaDe = (pieza) => {
+    const { casas, hitos, hitosSilencio, arboles, ciudad } = window.lab
+    if (pieza === casas?.grupo) return 'casas'
+    if (pieza === hitos) return 'hitos'
+    if (pieza === hitosSilencio) return 'elSilencio'
+    if (pieza === arboles) return 'arboles'
+    if (pieza.isMesh && pieza.material === ciudad.material) return 'suelo'
+    return pieza.name || 'otros'
+  }
+})
+
 // lo que el sitio subió a la GPU, estimado (tools/rendimiento/movil-lib.mjs): las texturas que alcanzan la
 // escena (materiales, sus uniforms, las sombras), los uniforms de la ciudad y el acabado, y la geometría de la
 // escena. Lo que three.js guarda por su cuenta y no se alcanza desde ahí no se cuenta: `enRenderer` dice cuántas
@@ -170,20 +183,24 @@ const halladas = await pagina.evaluate(() => {
     if (x.isObject3D || x.isBufferGeometry || x.nodeType || ArrayBuffer.isView(x)) return
     for (const v of Array.isArray(x) ? x : Object.values(x)) buscar(v, hondo - 1)
   }
-  const anotar = (a) => {
+  // (con su nombre y la categoría de la pieza de la escena a la que pertenece: el reparto de `geometriaPorCategoria`)
+  const anotar = (a, nombre, categoria) => {
     if (!a) return
     const fuente = a.isInterleavedBufferAttribute ? a.data : a
     if (datos.has(fuente)) return
     datos.add(fuente)
-    atributos.push({ cuenta: fuente.count, porElemento: a.isInterleavedBufferAttribute ? fuente.stride : a.itemSize, bytesPorValor: fuente.array?.BYTES_PER_ELEMENT ?? fuente.bytesPorValor ?? null })
+    atributos.push({ categoria, nombre, cuenta: fuente.count, porElemento: a.isInterleavedBufferAttribute ? fuente.stride : a.itemSize, bytesPorValor: fuente.array?.BYTES_PER_ELEMENT ?? fuente.bytesPorValor ?? null })
   }
   buscar(scene.background, 0)
-  scene.traverse((o) => {
-    for (const m of [o.material].flat()) buscar(m, 4) // material → uniforms → { value } → [texturas]
-    if (o.shadow?.map) buscar(o.shadow.map, 0)
-    if (o.geometry) { for (const a of Object.values(o.geometry.attributes)) anotar(a); anotar(o.geometry.index) }
-    anotar(o.instanceMatrix); anotar(o.instanceColor)
-  })
+  for (const pieza of scene.children) {
+    const categoria = window.__categoriaDe(pieza)
+    pieza.traverse((o) => {
+      for (const m of [o.material].flat()) buscar(m, 4) // material → uniforms → { value } → [texturas]
+      if (o.shadow?.map) buscar(o.shadow.map, 0)
+      if (o.geometry) { for (const [nombre, a] of Object.entries(o.geometry.attributes)) anotar(a, nombre, categoria); anotar(o.geometry.index, 'index', categoria) }
+      anotar(o.instanceMatrix, 'instanceMatrix', categoria); anotar(o.instanceColor, 'instanceColor', categoria)
+    })
+  }
   buscar(ciudad?.U, 3)
   buscar(acabado, 3)
   const lado = (img, eje) => (Array.isArray(img) ? img[0]?.[eje] : img?.[eje]) ?? 0
@@ -199,6 +216,8 @@ const halladas = await pagina.evaluate(() => {
 })
 const vram = {
   ...estimarVram({ texturas: halladas.texturas.map((t) => ({ ...t, mipmaps: usaMipmaps(t) })), atributos: halladas.atributos }),
+  // de quién es la geometría y en qué atributos se va (#614): casas, hitos, El Silencio, árboles, suelo
+  geometriaPorCategoria: resumirGeometria(halladas.atributos),
   enRenderer: halladas.enRenderer,
 }
 
@@ -227,11 +246,30 @@ async function medirVista(vista) {
     pedirCuadro(1)
     await cuadro() // el del sitio se pidió antes que este: cuando este corre, ya se dibujó exactamente uno
     const { calls, triangles } = renderer.info.render
+    // el reparto del cuadro (#614): el mismo cuadro dibujado a mano, rehaciendo el mapa de sombras o reusándolo
+    // (solo el pase principal), entero y con cada pieza de la escena escondida. La cuenta que reusa el mapa va
+    // siempre después de una que lo rehízo con las mismas piezas a la vista: su firma no cambia y no se rehace
+    const { scene, acabado } = window.lab
+    const contar = (rehacerSombras) => {
+      if (rehacerSombras) acabado.invalidarSombras()
+      renderer.info.reset()
+      acabado.dibujar()
+      return { t: renderer.info.render.triangles, c: renderer.info.render.calls }
+    }
+    const todo = contar(true), sinSombras = contar(false)
+    const sinCada = []
+    for (const pieza of scene.children) {
+      if (!pieza.visible) continue
+      pieza.visible = false
+      sinCada.push({ categoria: window.__categoriaDe(pieza), conSombras: contar(true), sinSombras: contar(false) })
+      pieza.visible = true
+    }
+    contar(true) // el mapa de sombras queda como estaba, con todo a la vista
     renderer.info.autoReset = true
-    return { tiempos, llamadas: calls, triangulos: triangles }
+    return { tiempos, llamadas: calls, triangulos: triangles, partes: { todo, sinSombras, sinCada } }
   }, [vista, CUADROS, GPU])
   return {
-    llamadas: r.llamadas, triangulos: r.triangulos,
+    llamadas: r.llamadas, triangulos: r.triangulos, desglose: desglosarCuadro(r.partes),
     medianaMs: GPU ? +mediana(r.tiempos).toFixed(1) : null, p90Ms: GPU ? +percentil(r.tiempos, 0.9).toFixed(1) : null,
   }
 }
