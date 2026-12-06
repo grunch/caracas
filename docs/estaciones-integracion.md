@@ -104,5 +104,8 @@ ni se marca una terminal aparte; los trenes del Gran Ferrocarril ya arrancan de 
 
 ### Las marcas y los límites
 
-La marca `cano-amarillo` pasa a tener `hito: 'estacion-la-guaira'` y toma de él su posición, que ahora cae sobre el
-edificio. Se retiran sus cuatro límites R9 «hito pendiente» (`specs/reglas/limites-1889.json` … `limites-1946.json`).
+La marca `cano-amarillo` pasa a tener `hito: 'estacion-la-guaira'` y su punto pasa de (7040, 6420), sobre el galpón
+del este, a (6990, 6541), dentro del edificio y junto a su muro norte, del lado de las vías. Conserva un punto propio
+porque `tests/unit/trenes-rutas.test.js` pide que cada tren arranque a menos de 200 m de su estación: el del Gran
+Ferrocarril de 1911 arranca en el extremo norte del patio, en (7050, 6150), a unos 198 m de ese punto (desde el
+centro del edificio serían 204 m). Se retiran sus cuatro límites R9 «hito pendiente» (`specs/reglas/limites-1889.json` … `limites-1946.json`).
