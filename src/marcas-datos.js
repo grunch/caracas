@@ -50,6 +50,7 @@ import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 import { MARCAS_GASOMETRO } from './gasometro-datos.js'
 import { MARCAS_PLAZUELAS_TEMPLOS } from './plazuelas-templos-datos.js'
+import { MARCAS_AGUA } from './agua-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -461,4 +462,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_COCHERAS_TRANVIA, // #570: Tranvías Bolívar (1889) y la cochera de los Tranvías Eléctricos (1911) (src/cocheras-tranvia-datos.js)
   ...MARCAS_LUZ_ELECTRICA, // #602: la Oficina de la Luz Eléctrica entre el Hoyo y Castán, en 1911 (src/luz-electrica-datos.js)
   ...MARCAS_EL_CUNO, // #604: El Cuño frente a Caja de Agua: Casa de Moneda, Cuartel del Cuño y Escuela de Artes Plásticas (src/el-cuno-datos.js)
+  ...MARCAS_AGUA, // #596: el estanque del acueducto de Macarao en El Calvario (src/agua-datos.js)
 ])
