@@ -76,7 +76,8 @@ En todas las épocas, rama contra `main` (09973d13), con los datos del release `
 | Franja sobre el agua del sitio (canal rojo de `suelo.webp` > 10) | — | 0 m (La Guaira no cruza agua; Petare, cortado entre x 14306 y x 14354) |
 | Distancia de la orilla a las manzanas del sitio en 1889 | — | 4,9 m a `U1843-0008-A0`; más de 4 m en todas (test) |
 | Distancia a las vías de tren y tranvía de 1889 | — | 142 m (Central) la menor |
-| Build (`tools/rendimiento/presupuesto-build.mjs`), kB gzip | entrada 261,6 · workers 296,1 | entrada 261,7 · workers 296,9 (topes 262 y 299) |
+| `node tests/e2e/medir-rendimiento.mjs --gpu`, dos corridas (sitio construido) | casas 4870/4918 ms · heap 242/257 MB · triángulos centro 5.372.234 · 8,4/8,6 ms por cuadro | casas 4915/4872 ms · heap 257/242 MB · triángulos centro 5.372.634 (+400) · 8,4/8,5 ms por cuadro |
+| Build (`tools/rendimiento/presupuesto-build.mjs`), kB gzip | entrada 261,6 · workers 296,1 | entrada 261,7 · workers 297,1 (topes 262 y 299) |
 
 R13: el hito no tiene planta, así que no entra en la tabla de hitos y manzanas ni cambia ningún paso de datos
 (`hitosConPlanta()` da 125 hitos en las dos). Las capturas de las seis épocas, en color, con «Nombres» y la misma cámara, en
