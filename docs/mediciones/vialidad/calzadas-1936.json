@@ -1,0 +1,509 @@
+{
+ "alcance": "#269, paso 2: las dos calzadas de hoy sobre una sola calle de 1936 quedan en un solo eje (tools/geo/calzadas_1936.py). main: los datos de 5d5bf49f (el release datos-2026-12-05-5d5bf49, con #574); rama: feat/ejes-1936-calzadas con origin/main fusionado, datos regenerados desde calles-nuevas. Medición automática.",
+ "red_1936": {
+  "tramos": {
+   "main": 8583,
+   "rama": 8698
+  },
+  "en_1936": {
+   "main": 2486,
+   "rama": 2385
+  },
+  "gemelas_1936": {
+   "main": 0,
+   "rama": 216
+  },
+  "km_en_1936": {
+   "main": 209.5,
+   "rama": 197.7
+  },
+  "centrados_paso_1": {
+   "main": 487,
+   "rama": 500
+  },
+  "sin_correr_por_cruces": {
+   "main": 61,
+   "rama": 31
+  },
+  "caras": {
+   "main": 406,
+   "rama": 366
+  },
+  "pares_de_calzadas": 152,
+  "componentes": 67,
+  "componentes_aplicados": 37,
+  "casas_del_plano_en_la_reserva_m2": {
+   "main": 191619,
+   "rama": 170266
+  }
+ },
+ "epocas": {
+  "1772": {
+   "manzanas": {
+    "antes": 251,
+    "despues": 251,
+    "iguales": 244,
+    "cambian": 6,
+    "salen": 1,
+    "entran": 1,
+    "m2_antes": 2019000,
+    "m2_despues": 2017518
+   },
+   "casas_en_pie": {
+    "main": 3142,
+    "rama": 3124
+   },
+   "r13": {
+    "main": {
+     "cruces": 16,
+     "retiradas": 1
+    },
+    "rama": {
+     "cruces": 16,
+     "retiradas": 1
+    }
+   }
+  },
+  "1843": {
+   "manzanas": {
+    "antes": 393,
+    "despues": 393,
+    "iguales": 380,
+    "cambian": 11,
+    "salen": 2,
+    "entran": 2,
+    "m2_antes": 2640087,
+    "m2_despues": 2638617
+   },
+   "casas_en_pie": {
+    "main": 4127,
+    "rama": 4112
+   },
+   "r13": {
+    "main": {
+     "cruces": 21,
+     "retiradas": 2
+    },
+    "rama": {
+     "cruces": 21,
+     "retiradas": 2
+    }
+   }
+  },
+  "1889": {
+   "manzanas": {
+    "antes": 475,
+    "despues": 475,
+    "iguales": 462,
+    "cambian": 11,
+    "salen": 2,
+    "entran": 2,
+    "m2_antes": 2991567,
+    "m2_despues": 2990095
+   },
+   "casas_en_pie": {
+    "main": 4666,
+    "rama": 4655
+   },
+   "r13": {
+    "main": {
+     "cruces": 34,
+     "retiradas": 6
+    },
+    "rama": {
+     "cruces": 34,
+     "retiradas": 6
+    }
+   }
+  },
+  "1911": {
+   "manzanas": {
+    "antes": 853,
+    "despues": 850,
+    "iguales": 799,
+    "cambian": 40,
+    "salen": 14,
+    "entran": 11,
+    "m2_antes": 3560573,
+    "m2_despues": 3560542
+   },
+   "casas_en_pie": {
+    "main": 5692,
+    "rama": 5691
+   },
+   "r13": {
+    "main": {
+     "cruces": 55,
+     "retiradas": 22
+    },
+    "rama": {
+     "cruces": 55,
+     "retiradas": 22
+    }
+   }
+  },
+  "1936": {
+   "manzanas": {
+    "antes": 7376,
+    "despues": 7375,
+    "iguales": 7122,
+    "cambian": 205,
+    "salen": 49,
+    "entran": 48,
+    "m2_antes": 6215242,
+    "m2_despues": 6226632
+   },
+   "casas_en_pie": {
+    "main": 15964,
+    "rama": 16004
+   },
+   "r13": {
+    "main": {
+     "cruces": 93,
+     "retiradas": 58
+    },
+    "rama": {
+     "cruces": 92,
+     "retiradas": 57
+    }
+   }
+  },
+  "1946": {
+   "manzanas": {
+    "antes": 10815,
+    "despues": 10808,
+    "iguales": 10544,
+    "cambian": 213,
+    "salen": 58,
+    "entran": 51,
+    "m2_antes": 6550907,
+    "m2_despues": 6563280
+   },
+   "casas_en_pie": {
+    "main": 19653,
+    "rama": 19684
+   },
+   "r13": {
+    "main": {
+     "cruces": 144,
+     "retiradas": 98
+    },
+    "rama": {
+     "cruces": 143,
+     "retiradas": 97
+    }
+   }
+  }
+ },
+ "techos_bajo_hitos": {
+  "main": 0,
+  "rama": 0
+ },
+ "tramos": [
+  {
+   "via": "Sucre, Catia",
+   "centro": [
+    3200,
+    4601
+   ],
+   "plano_m": 13.25,
+   "manzanas_1936_m": {
+    "main": 15.5,
+    "rama": 15.5
+   },
+   "manzanas_1946_m": {
+    "main": 15.5,
+    "rama": 15.5
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.0,
+    "rama": 0.0
+   }
+  },
+  {
+   "via": "Sucre, Catia",
+   "centro": [
+    3800,
+    4795
+   ],
+   "plano_m": 23.0,
+   "manzanas_1936_m": {
+    "main": 26.25,
+    "rama": 26.25
+   },
+   "manzanas_1946_m": {
+    "main": 26.25,
+    "rama": 26.25
+   },
+   "eje_de_1936_a_m": {
+    "main": 4.76,
+    "rama": 9.98
+   }
+  },
+  {
+   "via": "Sucre, Las Tinajitas",
+   "centro": [
+    6974,
+    5640
+   ],
+   "plano_m": 12.75,
+   "manzanas_1936_m": {
+    "main": 19.5,
+    "rama": 14.75
+   },
+   "manzanas_1946_m": {
+    "main": 19.5,
+    "rama": 14.75
+   },
+   "eje_de_1936_a_m": {
+    "main": 2.74,
+    "rama": 3.03
+   }
+  },
+  {
+   "via": "Sucre, Las Tinajitas",
+   "centro": [
+    6840,
+    5622
+   ],
+   "plano_m": 11.75,
+   "manzanas_1936_m": {
+    "main": 19.5,
+    "rama": 14.0
+   },
+   "manzanas_1946_m": {
+    "main": 19.5,
+    "rama": 14.0
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.13,
+    "rama": 6.22
+   }
+  },
+  {
+   "via": "Sucre, Las Tinajitas (oeste)",
+   "centro": [
+    6400,
+    5420
+   ],
+   "plano_m": 11.5,
+   "manzanas_1936_m": {
+    "main": 17.88,
+    "rama": 17.88
+   },
+   "manzanas_1946_m": {
+    "main": 17.88,
+    "rama": 17.88
+   },
+   "eje_de_1936_a_m": {
+    "main": 2.63,
+    "rama": 2.63
+   }
+  },
+  {
+   "via": "San Martín",
+   "centro": [
+    5200,
+    9096
+   ],
+   "plano_m": 29.5,
+   "manzanas_1936_m": {
+    "main": 39.25,
+    "rama": 38.0
+   },
+   "manzanas_1946_m": {
+    "main": 39.25,
+    "rama": 38.0
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.22,
+    "rama": 5.63
+   }
+  },
+  {
+   "via": "Avenida Urdaneta",
+   "centro": [
+    10932,
+    6809
+   ],
+   "plano_m": 7.0,
+   "manzanas_1936_m": {
+    "main": 10.0,
+    "rama": 10.0
+   },
+   "manzanas_1946_m": {
+    "main": 10.0,
+    "rama": 10.0
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.11,
+    "rama": 0.11
+   }
+  },
+  {
+   "via": "Avenida Urdaneta",
+   "centro": [
+    7805,
+    6238
+   ],
+   "plano_m": 8.0,
+   "manzanas_1936_m": {
+    "main": 8.5,
+    "rama": 8.5
+   },
+   "manzanas_1946_m": {
+    "main": 8.5,
+    "rama": 8.5
+   },
+   "eje_de_1936_a_m": {
+    "main": 6.06,
+    "rama": 6.06
+   }
+  },
+  {
+   "via": "Avenida Fuerzas Armadas",
+   "centro": [
+    10513,
+    5134
+   ],
+   "plano_m": 7.5,
+   "manzanas_1936_m": {
+    "main": 9.25,
+    "rama": 9.25
+   },
+   "manzanas_1946_m": {
+    "main": 9.25,
+    "rama": 9.25
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.1,
+    "rama": 1.02
+   }
+  },
+  {
+   "via": "Avenida Baralt",
+   "centro": [
+    7952,
+    8626
+   ],
+   "plano_m": 5.75,
+   "manzanas_1936_m": {
+    "main": 9.25,
+    "rama": 9.25
+   },
+   "manzanas_1946_m": {
+    "main": 9.25,
+    "rama": 9.25
+   },
+   "eje_de_1936_a_m": {
+    "main": 4.87,
+    "rama": 4.87
+   }
+  },
+  {
+   "via": "Avenida Baralt",
+   "centro": [
+    8015,
+    8335
+   ],
+   "plano_m": 6.0,
+   "manzanas_1936_m": {
+    "main": 8.0,
+    "rama": 8.0
+   },
+   "manzanas_1946_m": {
+    "main": 8.0,
+    "rama": 8.0
+   },
+   "eje_de_1936_a_m": {
+    "main": 3.72,
+    "rama": 3.72
+   }
+  },
+  {
+   "via": "Avenida Lecuna",
+   "centro": [
+    11740,
+    8645
+   ],
+   "plano_m": 11.5,
+   "manzanas_1936_m": {
+    "main": 13.25,
+    "rama": 13.25
+   },
+   "manzanas_1946_m": {
+    "main": 13.25,
+    "rama": 13.25
+   },
+   "eje_de_1936_a_m": {
+    "main": 6.58,
+    "rama": 6.58
+   }
+  },
+  {
+   "via": "Avenida Lecuna",
+   "centro": [
+    11267,
+    8563
+   ],
+   "plano_m": 18.5,
+   "manzanas_1936_m": {
+    "main": 19.5,
+    "rama": 19.5
+   },
+   "manzanas_1946_m": {
+    "main": 19.5,
+    "rama": 19.5
+   },
+   "eje_de_1936_a_m": {
+    "main": 4.58,
+    "rama": 4.58
+   }
+  },
+  {
+   "via": "San Martín (Alcabala)",
+   "centro": [
+    5560,
+    8960
+   ],
+   "plano_m": 11.25,
+   "manzanas_1936_m": {
+    "main": 16.5,
+    "rama": 14.25
+   },
+   "manzanas_1946_m": {
+    "main": 16.5,
+    "rama": 14.25
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.6,
+    "rama": 0.6
+   }
+  },
+  {
+   "via": "Palo Negro",
+   "centro": [
+    10660,
+    5709
+   ],
+   "plano_m": 8.75,
+   "manzanas_1936_m": {
+    "main": 18.5,
+    "rama": 13.5
+   },
+   "manzanas_1946_m": {
+    "main": 18.5,
+    "rama": 13.5
+   },
+   "eje_de_1936_a_m": {
+    "main": 0.14,
+    "rama": 6.62
+   }
+  }
+ ],
+ "notas": [
+  "plano_m: la calle libre del plano (de fachada a fachada, segmentación); manzanas_*: entre las manzanas del sitio; mediana de 9 perfiles cada 4 m.",
+  "eje_de_1936_a_m: distancia del punto al eje de 1936 más cercano; con más de 10 m el perfil no mide esa calle y no se cita.",
+  "Urdaneta de Las Ibarras a La Pelota (9500, 6540) y (9620, 6575): los puntos caen dentro de la manzana U1772-0110; el perfil no mide la calle y no se cita."
+ ]
+}
