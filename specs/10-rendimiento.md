@@ -307,6 +307,9 @@ casas salen con los mismos índices y no más lentas).
   los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
 - **El ancla de cada casa viaja en 16 bits** (`src/ancla.js`): lo que hay del vértice al centroide, en pasos de 2 cm,
   y el shader la arma (`position.xz + aAncla × paso`). 65 bytes por vértice en vez de 69: 11,9 MB menos (#614, fase 2.2).
+- **La posición de las casas viaja en 16 bits** (`src/posicion-compacta.js`): enteros desde el origen de cada baldosa, en
+  pasos de 1 cm; la malla lleva el origen y el paso en su matriz y los shaders arman el punto del mundo (`enMundo`).
+  59 bytes por vértice en vez de 65: 17,9 MB menos (#614, fase 2.2).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
