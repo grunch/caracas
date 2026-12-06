@@ -154,6 +154,17 @@
       "fecha": "2026-12-03",
       "pr": "https://github.com/grunch/caracas/pull/513",
       "issue": "https://github.com/grunch/caracas/issues/378"
+    },
+    {
+      "regla": "R9",
+      "elemento": "escuela-artes-plasticas-cuno",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [8930, 5472] del mosaico de 1936, el centro del bloque rojo n.º 37 «Cuartel del Cuño.—N. 4.—Caja de Agua» del plano de Razetti de 1911 calzado, en el ángulo noroeste de la manzana que queda al noreste de la esquina de Caja de Agua ([8838,1, 5583,3] en tools/geo/esquinas/1936-esquinas.json). En 1946 el punto cae dentro de la manzana V1772-37022-0-0 del modelo (11.448 m², 25 casas genéricas en el informe de fuentes/derivados/retiro1946). No hay hito que la sostenga: el plano DCN de 1936 pinta la manzana entera como masa edificada, sin división del edificio ni rótulo (recorte en docs/capturas/el-cuno-604/plano-1936.webp). Detalle en docs/el-cuno-georreferencia.json y docs/el-cuno-integracion.md.",
+      "motivo": "El edificio de El Cuño existió en esta época y fue la Escuela de Artes Plásticas y Artes Aplicadas entre 1936 y 1958 (Víctor Torrealba, «La triste historia de la Casa de Moneda de Caracas, parte II», 2022); Carlos Cruz-Diez la recuerda en la esquina de El Cuño. Dejarla sin nombre sería peor que nombrarla: el rótulo cae sobre las casas genéricas de la manzana. Se prefiere el rótulo con su incertidumbre declarada antes que levantar en 1936 la planta de 1911, que nada confirma.",
+      "cierre": "Un plano de parcelas, una planta o una foto fechada del edificio entre 1936 y 1946 que permita separarlo de la masa del DCN y dar su altura: con eso se levanta el hito y el límite se retira.",
+      "fecha": "2026-12-06",
+      "pr": "https://github.com/grunch/caracas/pull/610",
+      "issue": "https://github.com/grunch/caracas/issues/604"
     }
   ]
 }
