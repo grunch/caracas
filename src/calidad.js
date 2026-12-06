@@ -63,3 +63,28 @@ export function anisotropiaMaxima({ maxAnisotropia, liviano = false, minimo = fa
 export function dimensionesProvisorias({ ancho, alto, lado = LADO_PROVISORIO }) {
   return { ancho: lado, alto: Math.max(1, Math.round((lado * alto) / ancho)) }
 }
+
+/**
+ * Los umbrales de detalle que dependen del nivel de calidad, todos acá (#614, fase 1.6): quien dibuja los lee de
+ * esta tabla en vez de traer su propio número por nivel.
+ * - `pixelesDeArbol`: cuánto tiene que medir en pantalla un árbol de 10 m para dibujarse entero (90 triángulos)
+ *   y no con la copa simple (20), src/arboles.js. Un teléfono tiene menos GPU por píxel: el entero llega menos lejos.
+ * - `sombraArbolesM`: hasta qué distancia de la cámara los árboles tiran sombra (src/acabado.js). En liviano el
+ *   mapa es de 2048 sobre hasta 14 km y más lejos la sombra de un árbol mide un texel (#422 B2); en completo, de
+ *   4096, y desde el valle eran casi un tercio del pase de sombras sin que se viera (#614, 1.2).
+ * - `sombraConstruidoM`: lo mismo para las baldosas de casas. Desde el valle (7 km) la sombra de una casa de 6 m
+ *   mide dos texeles y menos de un píxel (#614, 1.2). Los hitos no llevan alcance: sin su sombra la ciudad lejana
+ *   queda plana (probado con 4.500 m para casas e hitos: a 5 km se notaba).
+ * El nivel mínimo no dibuja sombras (src/luz.js): sus alcances son los del liviano y no se usan.
+ */
+export const DETALLE = Object.freeze({
+  completo: Object.freeze({ pixelesDeArbol: 24, sombraArbolesM: 3000, sombraConstruidoM: 6000 }),
+  liviano: Object.freeze({ pixelesDeArbol: 40, sombraArbolesM: 1200, sombraConstruidoM: 2500 }),
+  minimo: Object.freeze({ pixelesDeArbol: 64, sombraArbolesM: 1200, sombraConstruidoM: 2500 }),
+})
+
+/** 'completo', 'liviano' o 'minimo': el mínimo manda sobre el liviano. */
+export const nivelDeCalidad = ({ liviano = false, minimo = false } = {}) => (minimo ? 'minimo' : liviano ? 'liviano' : 'completo')
+
+/** Los umbrales de detalle (DETALLE) del nivel de `{ liviano, minimo }`. */
+export const detalleDe = (nivel) => DETALLE[nivelDeCalidad(nivel)]

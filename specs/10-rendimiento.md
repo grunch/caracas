@@ -303,6 +303,8 @@ casas salen con los mismos índices y no más lentas).
   multiplicarlo por cero. Ahora va en una rama que decide con varyings planos (`vInfo`, `vAlzada`) y `uColor`: la
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
+- **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
+  los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
 - **Los atributos de los hitos van compactos** (`src/hitos/compactar.js`): la normal en bytes normalizados, la vida en
   bytes y `aHito` en enteros de 16 bits; 61 bytes por vértice en vez de 84. `aColor` (lleva parámetros de hasta 421),
   `aUv` (metros, leída al milímetro) y `aAncla` (la altura de apoyo) siguen en float32 (#614, fase 2.1).

@@ -48,7 +48,7 @@ import { leerCreditos } from './acerca.js'
 import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
-import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias } from './calidad.js'
+import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
@@ -926,10 +926,11 @@ renderer.setAnimationLoop((t) => {
   // de los árboles, lo que vive en la época que se mira, entero de cerca y simple de lejos (src/arboles.js)
   // (el alto de la vista con todos sus píxeles, no el del lienzo: la resolución adaptable lo baja mientras la
   // vista se mueve, y con él los árboles cambiarían de detalle al empezar y al terminar cada arrastre)
+  const { pixelesDeArbol } = detalleDe({ liviano, minimo })
   const altoDeVistaPx = innerHeight * proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') })
-  arboles1946?.actualizar({ camara:camera, epocas:[uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value,uEpocaA.value], color:uColor.value, alturaEn:relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx });
+  arboles1946?.actualizar({ camara:camera, epocas:[uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value,uEpocaA.value], color:uColor.value, alturaEn:relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx, pixeles: pixelesDeArbol });
   arboles?.actualizar({
-    camara: camera, color: ciudad.U.uColor.value, alturaEn: relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx,
+    camara: camera, color: ciudad.U.uColor.value, alturaEn: relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx, pixeles: pixelesDeArbol,
     epocas: [uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value, uEpocaA.value],
   })
   fichas.actualizar() // con la ficha abierta, sigue a la época que llega con la ola
