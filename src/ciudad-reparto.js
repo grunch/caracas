@@ -95,8 +95,8 @@ function subconjunto(datos, numeros, filas) {
 
 /**
  * El pak repartido en `de` partes, como las repartía antes cada worker (una de cada `de` baldosas, por cercanía a
- * la plaza): [{ datos, baldosas: [{ id, numeros }] }], con `numeros` las casas a levantar de cada baldosa, contadas
- * en los `datos` de su parte. Con una sola parte, el pak como vino y `baldosas` null (el worker las reparte).
+ * la plaza): [{ datos, baldosas: [{ id, numeros }], numeros }], con los `numeros` de cada baldosa las casas a levantar,
+ * contadas en los `datos` de su parte, y los `numeros` de la parte los techos del pak que lleva, en orden. Con una sola parte, el pak como vino y `baldosas` null (el worker las reparte).
  * `halo`: los metros de más alrededor de lo que miran las casas (-Infinity: ninguna vecina; solo para los tests).
  */
 export function repartirDatos(datos, coords, de, opciones) {
@@ -170,6 +170,7 @@ export function crearReparto(datos, coords, de, { halo = HALO_M } = {}) {
     numeros.forEach((t, k) => local.set(t, k))
     return {
       datos: subconjunto(datos, numeros, filas),
+      numeros, // de qué techos del pak son las casas de la parte (para devolverle a la página su vida: src/ciudad-pedido.js)
       baldosas: mias.map(({ id, numeros: suyas }) => ({ id, numeros: suyas.map((t) => local.get(t)) })),
     }
   }

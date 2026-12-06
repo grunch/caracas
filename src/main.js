@@ -15,7 +15,7 @@ import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
 import { conReintento } from './reintento.js'
-import { suprimirTechos, zonasDeSupresion } from './hitos/suprimir.js'
+import { zonasDeSupresion } from './hitos/suprimir.js'
 import { crearMallaHitos } from './hitos/malla.js'
 import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
@@ -268,10 +268,12 @@ const detalleColonial = params.get('detallecasas') === '1' && !minimo
 if(detalleColonial)scene.add(detalleColonial.grupo)
 
 const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
-  // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js)
-  datosCiudad = { ...datos, vida: suprimirTechos(datos, zonasDeSupresion(conHuellas)) }
+  // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js): lo deciden los
+  // workers con las zonas de los hitos, cada uno con sus casas (#422, C1b), y avisan la vida que queda; hasta entonces
+  // el modo a pie no tiene con qué chocar
   return pedirCiudad({
-    datos: datosCiudad, plano: meta.plano, crearTrabajador,
+    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, crearTrabajador,
+    alSuprimir(vida) { datosCiudad = { ...datos, vida } },
     // primero lo que se ve en la época con que abre el sitio; el resto, después
     primera: PRIMERA_EPOCA, cuantos: cuantosTrabajadores({ nucleos: navigator.hardwareConcurrency, liviano, software: porSoftware, minimo }),
     alLlegar(baldosa) {

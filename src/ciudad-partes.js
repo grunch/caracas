@@ -6,14 +6,25 @@
 import { prepararCasas, extruirCasas, paqueteDeGeometria, transferiblesDe } from './ciudad.js'
 import { repartirEnBaldosas, ordenarPorVida, seVeEntre } from './baldosas.js'
 import { crearCoords } from './coords.js'
+import { suprimirTechos } from './hitos/suprimir.js'
 
 /**
- * Las baldosas de la parte, de a una: los mensajes `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada
- * pase, `{ finDePase }`. Una baldosa sin nada que levantar en un pase no se manda. Las baldosas son las que trae
- * `baldosas` ([{ id, numeros }], de repartirDatos: `datos` lleva solo esas casas y su halo) o, si no viene, la parte
- * `parte` de `de` del pak entero (una de cada `de`, por cercanía a la plaza).
+ * Con `zonas` (las de supresión de los hitos, zonasDeSupresion en src/hitos/suprimir.js), primero suprime las casas
+ * que recibió y manda `{ vida }`: la que les queda a esas casas, en su orden (#422, C1b: antes lo hacía la página con
+ * el pak entero, una tarea larga al abrir). Cada casa se suprime sola, así que suprimir la parte da lo mismo que
+ * suprimir el pak entero y repartirlo. Después, las baldosas de la parte, de a una: los mensajes
+ * `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada pase, `{ finDePase }`. Una baldosa sin nada que
+ * levantar en un pase no se manda. Las baldosas son las que trae `baldosas` ([{ id, numeros }], de repartirDatos:
+ * `datos` lleva solo esas casas y su halo) o, si no viene, la parte `parte` de `de` del pak entero (una de cada `de`,
+ * por cercanía a la plaza).
  */
-export function* partesDeCiudad({ datos, plano, primera = null, baldosas = null, parte = 0, de = 1 }) {
+export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldosas = null, parte = 0, de = 1, zonas = null }) {
+  let datos = recibidos
+  if (zonas) {
+    const vida = suprimirTechos(recibidos, zonas)
+    yield { vida }
+    datos = { ...recibidos, vida }
+  }
   const preparado = prepararCasas(datos, crearCoords(plano))
   const mias = baldosas ?? repartirEnBaldosas(preparado.casas).filter((_, k) => k % de === parte)
   const enLaPrimera = (t) => seVeEntre(t.nace, t.muere, primera, primera)

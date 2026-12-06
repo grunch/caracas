@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { MeshBasicMaterial } from 'three'
 import { crearCasas } from '../../src/casas.js'
-import { partesDeCiudad } from '../../src/ciudad-pedido.js'
+import { partesDeCiudad } from '../../src/ciudad-partes.js'
 import { empacarTecho } from '../../src/ciudad.js'
 import { materialDeSombraDe } from '../../src/acabado.js'
 import { SIN_LINEA_DE_TIEMPO } from '../../src/epocas.js'
