@@ -85,7 +85,7 @@ export const patioLaGuaira = Object.freeze({
     LECTURA,
     ANCHO,
     'Las dos vías que en 1936 siguen al sur por la plaza Santa Inés serían las del Gran Ferrocarril hacia el túnel de El Calvario: es inferencia de Cilento, que lo hace salir de la estación Caracas en Caño Amarillo; el plano no las rotula. Se dibujan solo hasta el borde del patio: al sur el plano no dibuja más vía (el túnel). La vía de Catia, hacia La Guaira, sigue fuera del patio en src/hitos/datos/ferrocarriles-lineas.js.',
-    'La estación misma (el edificio de cabecera hacia la plaza que dibuja el plano de 1889) no se modela: no hay planta ni alzado publicados. Los galpones son casas genéricas del generador.',
+    'La estación misma (el edificio de cabecera hacia la plaza que dibujan los planos de 1889, 1911 y 1936) es otro hito, `estacion-la-guaira` (src/hitos/datos/estaciones.js, #563). Los galpones son casas genéricas del generador.',
     'En 1936 y 1946 parte del haz va sobre suelo de manzana: la lectura del plano tomó el haz de vías por manzana junto al galpón del este (docs/ferrocarriles-georreferencia.json, «medicion»). Arreglarlo es del generador de manzanas.',
   ],
 })
@@ -105,7 +105,7 @@ export const patioCentral = Object.freeze({
     ANCHO,
     'El plano de 1911 dibuja los edificios de la estación y no la vía: en 1911 no se dibuja ninguna, aunque la línea funcionaba (servía tranvías eléctricos hasta Petare desde 1907). El mapa no la inventa.',
     'En el calce de 1889 la vía cae unos 68 m al norte de la de 1936 (mediana, docs/ferrocarriles-georreferencia.json): no se sabe si es el sitio o el calce, que tiene pocas anclas en ese borde de la hoja. Se dibuja donde la pone el calce, con las manzanas de 1889.',
-    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Cuándo deja de funcionar está sin resolver: la FAC (2018) y Cilento (2021) lo hacen circular hasta 1953, otra entrada de la FAC (2020) dice que deja de funcionar en 1947, Stiles todavía cuenta la línea en enero de 1949 y Morrison levanta los rieles en 1953. En 1946 el tren del Central corre como reconstrucción probable (src/trenes/servicio.js): ninguna fuente de ese año atestigua el servicio. La estación no se modela: no hay planta ni alzado publicados.',
+    'Que en 1946 siguiera la vía de 1936 sale de las fuentes escritas y de los trazos del plano de 1946, que no deja leerlas a 4 m por píxel. Cuándo deja de funcionar está sin resolver: la FAC (2018) y Cilento (2021) lo hacen circular hasta 1953, otra entrada de la FAC (2020) dice que deja de funcionar en 1947, Stiles todavía cuenta la línea en enero de 1949 y Morrison levanta los rieles en 1953. En 1946 el tren del Central corre como reconstrucción probable (src/trenes/servicio.js): ninguna fuente de ese año atestigua el servicio. El edificio de la estación es otro hito: `estacion-central-1889` en 1889 y `estacion-central` desde 1911 (src/hitos/datos/estaciones.js, #564).',
   ],
 })
 
