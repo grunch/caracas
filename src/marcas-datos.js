@@ -42,6 +42,7 @@ import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
 import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
+import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -442,4 +443,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_RELIGIOSOS, // el Convento de Dominicas, la Casona de San Lázaro y el Santuario Expiatorio (src/religiosos-datos.js)
   ...MARCAS_PARAISO, // #266: el Monumento a Carabobo («La India») de El Paraíso, desde 1911 (src/paraiso-monumentos-datos.js)
   ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
+  ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
 ])
