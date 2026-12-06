@@ -92,6 +92,27 @@ export function valoresDelPresupuesto(medicion) {
     heapMB: medicion.memoria?.heapMB ?? null,
     triangulosCentro: centro?.triangulos ?? null,
     msPorCuadroCentro: centro?.medianaMs ?? null,
+    // la vista del valle y la VRAM estimada (#614): donde más se dibuja y lo que cierra pestañas en un teléfono
+    triangulosValle: medicion.cuadro?.valle?.triangulos ?? null,
+    llamadasValle: medicion.cuadro?.valle?.llamadas ?? null,
+    vramGeometriaMB: medicion.vram?.geometriaMB ?? null,
+    vramTexturasMB: medicion.vram?.texturasMB ?? null,
+  }
+}
+
+/**
+ * El presupuesto con que se compara una medición de la época `año` (#614): los topes y las metas generales
+ * (medidos en 1772, la época con que abre el sitio) y, encima, los propios de esa época si los declara en
+ * `porEpoca`. 1946 dibuja más del doble que 1772: con los topes generales viviría en rojo, y sin topes
+ * propios nadie avisaría de una subida ahí.
+ */
+export function presupuestoDeEpoca(presupuesto, año) {
+  const propio = presupuesto.porEpoca?.[año]
+  if (!propio) return presupuesto
+  return {
+    ...presupuesto,
+    topes: { ...presupuesto.topes, ...propio.topes },
+    metas: { ...presupuesto.metas, ...propio.metas },
   }
 }
 
