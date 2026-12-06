@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { plazaVenezolano, MARCO_VENEZOLANO, CUADRO_VENEZOLANO } from '../../src/hitos/datos/plaza-venezolano.js'
+import { plazaVenezolano, MARCO_VENEZOLANO, CUADRO_VENEZOLANO, PEDESTAL_LADO_M } from '../../src/hitos/datos/plaza-venezolano.js'
 import { sanJacinto, mercadoSanJacinto, solarDelMercado } from '../../src/hitos/datos/san-jacinto.js'
 import { HITOS, validarHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
@@ -53,7 +53,7 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
   test('vive en las seis épocas, como suelo de tierra que se camina', () => {
     expect([plazaVenezolano.nace, plazaVenezolano.muere]).toEqual([1, 0])
     expect(plazaVenezolano.transitable).toBe(true)
-    expect(plazaVenezolano.partes).toEqual([{ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, piso: 'tierra' }])
+    expect(plazaVenezolano.partes[0]).toEqual({ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, piso: 'tierra' })
     const [h] = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano')
     expect(h.transitable).toBe(true)
   })
@@ -122,5 +122,82 @@ describe('la marca y la ficha de la plaza', () => {
     expect(dudas).toMatch(`${fmt(CUADRO_VENEZOLANO.ancho)} por ${fmt(CUADRO_VENEZOLANO.fondo)} metros`)
     expect(dudas).toMatch(/de tierra/)
     expect(dudas).toMatch(/no se dibujan/)
+  })
+})
+
+// #573: el cuadro y lo que hay en él, época por época, contra los planos calzados y las fuentes del issue
+describe('la plaza por época (#573)', () => {
+  const ficha = FICHAS['plaza-venezolano']
+  const texto = (e) => ficha.textos.filter(([desde]) => desde <= e).at(-1)[1]
+  const pedestal = plazaVenezolano.partes.find((p) => p.tipo === 'prismas')
+
+  test('el pedestal que dibuja el plano de 1936 va en el centro del cuadro, a ras, de 1889 a 1936', () => {
+    expect(pedestal).toBeDefined()
+    expect([pedestal.nace, pedestal.muere]).toEqual([3, 6])
+    expect(pedestal.alto).toBeLessThanOrEqual(0.5) // a ras: sin la altura del pedestal ni de la estatua
+    const [cuadrado] = pedestal.poligonos
+    const as = cuadrado.map(([a]) => a)
+    const bs = cuadrado.map(([, b]) => b)
+    expect(Math.max(...as) - Math.min(...as)).toBeCloseTo(PEDESTAL_LADO_M, 5)
+    expect(Math.max(...bs) - Math.min(...bs)).toBeCloseTo(PEDESTAL_LADO_M, 5)
+    expect((Math.max(...as) + Math.min(...as)) / 2).toBeCloseTo(0, 5)
+    expect((Math.max(...bs) + Math.min(...bs)) / 2).toBeCloseTo(0, 5)
+    expect(PEDESTAL_LADO_M).toBeGreaterThanOrEqual(2)
+    expect(PEDESTAL_LADO_M).toBeLessThanOrEqual(4)
+    // la lectura del plano de 1936 queda en el dossier, en el centro de la plaza de ese plano
+    const { centro_px: [x, y] } = GEO.plaza_por_plano['1936'].pedestal
+    expect(x).toBeGreaterThan(9330); expect(x).toBeLessThan(9350)
+    expect(y).toBeGreaterThan(7065); expect(y).toBeLessThan(7090)
+  })
+
+  test('el dossier lee la plaza en los seis planos y dice por qué el cuadro no cambia', () => {
+    const { nota, ...planos } = GEO.plaza_por_plano
+    expect(nota).toMatch(/43,5 × 23/)
+    expect(Object.keys(planos)).toEqual(['1772', '1843', '1889', '1911', '1936', '1946'])
+    for (const [año, l] of Object.entries(planos)) {
+      expect(l.lectura, año).toMatch(/\d/)
+      expect(l.en_el_mapa, año).toBeTruthy()
+    }
+    const verificar = plazaVenezolano.verificar.join(' ')
+    expect(verificar).toMatch(/1889/)
+    expect(verificar).toMatch(/42 × 47 m/)
+    expect(verificar).not.toMatch(/sin árboles/)
+  })
+
+  test('nada afirma «sin árboles»: los planos no los dibujan y no hay descripción', () => {
+    const todo = [ficha.dudas, ...ficha.textos.map(([, t]) => t), ...plazaVenezolano.verificar].join(' ')
+    expect(todo).not.toMatch(/sin árboles/i)
+    expect(ficha.dudas).toMatch(/árboles/)
+  })
+
+  test('hay texto para cada época, de 1772 a 1946', () => {
+    expect(ficha.textos.map(([desde]) => desde)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(ficha.hoy).toMatch(/Sanabria/)
+  })
+
+  test('la de 1843 no da como presente la pila de 1845, y cuenta el reloj de sol de 1802', () => {
+    expect(texto(2)).toMatch(/1802/)
+    expect(texto(2)).toMatch(/1845[^.]*después del plano|después del plano[^.]*1845/)
+  })
+
+  test('la de 1889 da las dos fechas de la estatua, su derribo y su reposición', () => {
+    expect(texto(3)).toMatch(/1882/)
+    expect(texto(3)).toMatch(/1883/)
+    expect(texto(3)).toMatch(/25 de octubre de 1889/)
+    expect(texto(3)).toMatch(/24 de julio de 1893/)
+  })
+
+  test('1911, 1936 y 1946 cuentan la plaza del mercado con su fuente', () => {
+    expect(texto(4)).toMatch(/de A\. L\. Guzmán/)
+    expect(texto(5)).toMatch(/Élite/)
+    expect(texto(5)).toMatch(/al pie de la estatua/)
+    expect(texto(6)).toMatch(/1946/)
+    expect(texto(6)).toMatch(/1948/)
+  })
+
+  test('el reloj de sol, la pila, la baranda y la estatua: la ficha dice por qué no se levantan', () => {
+    expect(ficha.dudas).toMatch(/reloj de sol[^.]*no se dibuja/)
+    expect(ficha.dudas).toMatch(/estatua[^.]*no se levanta/)
+    expect(ficha.dudas).toMatch(/«la India»/)
   })
 })

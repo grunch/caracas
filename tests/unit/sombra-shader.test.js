@@ -203,7 +203,8 @@ describe('los árboles y los hitos con sombra', () => {
   test.each([['árboles', arboles], ['hitos', hitos]])('los %s tiran sombra: el mismo vértice, sin color, con los mismos uniforms', (_, malla) => {
     expect(malla.castShadow).toBe(true)
     expect(malla.customDepthMaterial.vertexShader).toBe(malla.material.vertexShader)
-    expect(malla.customDepthMaterial.uniforms).toBe(malla.material.uniforms)
+    // cada uniform de la escena es el mismo objeto en el de sombra (los árboles suman el suyo: uSombraCorta)
+    for (const [k, u] of Object.entries(malla.material.uniforms)) expect(malla.customDepthMaterial.uniforms[k]).toBe(u)
     expect(malla.customDepthMaterial.fragmentShader).not.toContain('solEn')
   })
 

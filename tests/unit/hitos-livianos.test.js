@@ -21,6 +21,7 @@ import { suelosDelShader } from '../../src/hitos/suelos-propios.js'
 import { hijosDios } from '../../src/hitos/datos/hijos-dios.js'
 import { cementerioSur } from '../../src/hitos/datos/cementerio-sur.js'
 import { puentesGuaire } from '../../src/hitos/datos/puentes-guaire.js'
+import { CEMENTERIOS_EXTRANJEROS } from '../../src/hitos/datos/cementerios-extranjeros.js'
 
 const coords = { aMundo: (x, y) => ({ x: x * 0.5, z: y * 0.5 }) }
 
@@ -76,7 +77,7 @@ describe('HITOS_LIVIANOS', () => {
     // la lista que armaba suelos-propios.js antes de leer los livianos
     const antes = [
       ...hijosDios.sueloPropio.map((poligono) => ({ id: hijosDios.id, poligono, desde: hijosDios.nace, hasta: hijosDios.muere })),
-      ...[cementerioSur, ...puentesGuaire].flatMap((h) => poligonosConVida(h, 'sueloPropio').map((z) => ({ id: h.id, ...z }))),
+      ...[cementerioSur, ...puentesGuaire, ...CEMENTERIOS_EXTRANJEROS].flatMap((h) => poligonosConVida(h, 'sueloPropio').map((z) => ({ id: h.id, ...z }))),
     ]
     const ahora = suelosDelShader(HITOS_LIVIANOS).map(({ h, ...z }) => ({ id: h.id, ...z }))
     expect(ahora).toEqual(antes)
