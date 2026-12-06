@@ -6,6 +6,7 @@ import {
 import { MARCAS_PLAZUELAS_TEMPLOS } from '../../src/plazuelas-templos-datos.js'
 import { FICHAS_PLAZUELAS_TEMPLOS } from '../../src/plazuelas-templos-fichas.js'
 import { HITOS, validarHitos } from '../../src/hitos.js'
+import { teatros1911 } from '../../src/hitos/datos/teatros-1911.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
@@ -49,8 +50,10 @@ describe('las plazuelas de Altagracia y Santa Rosalía son hitos de suelo (#569)
   test('están en HITOS una vez cada una, al final, y pasan la validación', () => {
     expect(plazuelasTemplos.map((h) => h.id)).toEqual(IDS)
     for (const h of plazuelasTemplos) expect(HITOS.filter((x) => x.id === h.id)).toEqual([h])
-    // la semilla de cada hito es su lugar en HITOS: van al final, para no correr la de los demás
-    expect(HITOS.slice(-IDS.length).map((h) => h.id)).toEqual(IDS)
+    // la semilla de cada hito es su lugar en HITOS: van al final, para no correr la de los demás; detrás solo va la
+    // huella del Circo Teatro Olimpia (#571), que entró después
+    const i = HITOS.findIndex((h) => h.id === IDS[0])
+    expect(HITOS.slice(i).map((h) => h.id)).toEqual([...IDS, ...teatros1911.map((h) => h.id)])
     expect(validarHitos(plazuelasTemplos, PLANO)).toEqual([])
   })
 

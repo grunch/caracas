@@ -53,6 +53,7 @@ import { plazasEstatuas } from './plazas-estatuas.js'
 import { asistencia } from './asistencia.js'
 import { conjuntos } from './conjuntos.js'
 import { ocio1889 } from './ocio-1889.js'
+import { teatros1911 } from './teatros-1911.js'
 import { calvarioPaseo } from './calvario-paseo.js'
 import { plazaVenezolano } from './plaza-venezolano.js'
 import { museoPajaritos } from './museo-pajaritos.js'
@@ -125,6 +126,7 @@ export const HITOS = Object.freeze([
   ...estaciones, // #563, #564: los edificios de pasajeros de las estaciones de ferrocarril, por plano
   gasometro, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, solo en 1889
   ...plazuelasTemplos, // #569: las plazuelas de Altagracia y Santa Rosalía como suelo propio desde 1911
+  ...teatros1911, // #571: la huella del Circo Teatro Olimpia del plano de 1911, sin techo, solo en 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

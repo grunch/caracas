@@ -38,6 +38,7 @@ import { MARCAS_CASAS } from './casas-datos.js'
 import { MARCAS_PLAZAS_ESTATUAS } from './plazas-estatuas-datos.js'
 import { MARCAS_SAN_PABLO } from './san-pablo-datos.js'
 import { MARCAS_OCIO_1889 } from './ocio-1889-datos.js'
+import { MARCAS_TEATROS_1911 } from './teatros-1911-datos.js'
 import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
@@ -450,4 +451,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
   ...MARCAS_GASOMETRO, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, en 1889 (src/gasometro-datos.js)
   ...MARCAS_PLAZUELAS_TEMPLOS, // #569: las plazuelas de Altagracia y Santa Rosalía (src/plazuelas-templos-datos.js)
+  ...MARCAS_TEATROS_1911, // #571: el Teatro Calcaño, el Circo Teatro Olimpia y el Salón Apolo de 1911 (src/teatros-1911-datos.js)
 ])
