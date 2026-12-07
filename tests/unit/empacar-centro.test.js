@@ -1,6 +1,8 @@
 import { describe, test, expect } from 'vitest'
 import { centroDeCiudad, baldosasDistintas, TIPOS_DEL_PAK, REGISTROS_DEL_PAK } from '../../tools/empacar-centro-lib.mjs'
 import { partesDeCiudad } from '../../tools/empacar-lib.mjs'
+import { PASOS } from '../../tools/datos-pasos.mjs'
+import { existsSync } from 'node:fs'
 
 const plano = { ancho: 8000, alto: 8000, metro: 0.5, plaza: [4000, 4000] }
 /** Una casa de 10 × 24 m con la esquina en (x, z) metros de la plaza, en píxeles del plano. */
@@ -56,5 +58,17 @@ describe('baldosasDistintas: la garantía de que el centro sale igual que con la
 
     // Act + Assert
     expect(baldosasDistintas(entera, sinVecina, plano).some((d) => d.startsWith('0,0|'))).toBe(true)
+  })
+})
+
+describe('el paso `empacar-centro` del pipeline', () => {
+  const paso = PASOS.find((p) => p.id === 'empacar-centro')
+
+  test('su firma incluye el código que levanta las casas: si cambia, la comprobación se repite', () => {
+    for (const modulo of ['src/ciudad.js', 'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/coords.js', 'src/hitos/suprimir.js']) expect(paso.codigo).toContain(modulo)
+  })
+
+  test('todo el código que declara existe', () => {
+    expect(paso.codigo.filter((ruta) => !existsSync(new URL(`../../${ruta}`, import.meta.url)))).toEqual([])
   })
 })
