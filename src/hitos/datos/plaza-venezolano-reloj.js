@@ -73,7 +73,8 @@ export function relojesPorEpoca(marco) {
     // en 1843, sobre la terraza de la plaza (la losa a nivel del ancla del hito): en la cuesta, el terreno queda debajo
     enEpoca(2, 3, 0, 0, 'terraza'),
     enEpoca(3, 4, aSolar, bBaranda + DE_LA_BARANDA_M),
-    // hasta 1946, la última época: se desmontó hacia 1953 (el modo de hoy no es una época: no lo muestra)
+    // hasta 1946, la última época: se desmontó hacia 1953. «Ver lo de hoy» no es una época, sino la capa roja de OSM
+    // sobre la época elegida: con ella el reloj se sigue viendo y chocando como en esa época
     enEpoca(4, undefined, aFrente - DEL_FRENTE_M, bEsquina + DE_LA_PARED_M),
   ])
 }
