@@ -5,7 +5,7 @@
 import { describe, test, expect } from 'vitest'
 import { plazaVenezolano, PLAZA_1889_PX, PASAJE_1889_PX, PILA_INDIA_1889 } from '../../src/hitos/datos/plaza-venezolano.js'
 import { solarDelMercado, SOLAR_1889_PX, enSolar } from '../../src/hitos/datos/san-jacinto.js'
-import { hitosConPlanta } from '../../src/hitos/plantas.js'
+import { hitosConPlanta, plantasParaCaminar } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { areaConSigno, recortarConvexo } from '../../src/poligono.js'
 import { FICHAS } from '../../src/fichas-datos.js'
@@ -105,5 +105,29 @@ describe('la cuadra de San Jacinto en 1889 sigue al plano de Mestre (#639)', () 
   test('el marco del solar: enSolar lleva a la esquina noreste de la manzana', () => {
     const [x, y] = enSolar(0, 0)
     expect(Math.hypot(x - 9533, y - 7103)).toBeLessThan(0.01)
+  })
+})
+
+describe('a pie, en 1889 chocan la baranda y la pila; las entradas y la plaza se caminan (#639, revisión de Codex)', () => {
+  const piezas = (e) => plantasParaCaminar().filter((h) => h.id === 'plaza-venezolano' && enPie(h, e) && !h.transitable).flatMap((h) => h.planta)
+  const chocaEn = (e, p) => piezas(e).some((q) => puntoEnPoligono(p, q))
+  const entre = ([x0, y0], [x1, y1], t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]
+  const lados = PLAZA_1889_PX.map((p, i) => [p, PLAZA_1889_PX[(i + 1) % 4]])
+
+  test('la reja choca a lo largo de cada lado y deja libre la entrada del medio', () => {
+    for (const [p, q] of lados) {
+      expect(chocaEn(3, entre(p, q, 0.25)), `reja ${p}`).toBe(true)
+      expect(chocaEn(3, entre(p, q, 0.75)), `reja ${q}`).toBe(true)
+      expect(chocaEn(3, entre(p, q, 0.5)), `entrada ${p}`).toBe(false)
+    }
+  })
+
+  test('la pila choca; el medio de la plaza se camina; nada de esto choca en 1843 ni en 1911', () => {
+    expect(chocaEn(3, PILA_INDIA_1889.px)).toBe(true)
+    const centro = [0, 1].map((k) => PLAZA_1889_PX.reduce((s, p) => s + p[k], 0) / 4)
+    expect(chocaEn(3, centro)).toBe(false)
+    expect(chocaEn(2, PILA_INDIA_1889.px)).toBe(false)
+    expect(chocaEn(4, PILA_INDIA_1889.px)).toBe(false)
+    expect(chocaEn(4, entre(...lados[0], 0.25))).toBe(false)
   })
 })

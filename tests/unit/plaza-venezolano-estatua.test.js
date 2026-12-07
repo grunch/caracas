@@ -187,11 +187,14 @@ describe('a pie, la estatua y los mesones chocan; la plaza alrededor se camina (
       const lado = Math.hypot(grada[1][0] - grada[0][0], grada[1][1] - grada[0][1]) * 0.5
       expect(lado).toBeCloseTo(ESTATUA_GUZMAN.gradas[0][0], 5)
     }
-    // en 1911 choca solo la estatua (los mesones son de 1936); en 1889, nada
+    // en 1911 choca solo la estatua (los mesones son de 1936)
     const de1911 = hitosConPlanta().filter((h) => h.id === 'plaza-venezolano' && enPie(h, 4) && !h.transitable).flatMap((h) => h.planta)
     expect(de1911).toHaveLength(1)
     expect(puntoEnPoligono(PEDESTAL_1936_PX, de1911[0])).toBe(true)
-    expect(hitosConPlanta().filter((h) => h.id === 'plaza-venezolano' && enPie(h, 3) && !h.transitable)).toEqual([])
+    // en 1889, la baranda en ocho tramos y la pila (plaza-venezolano-1889.test.js), y nada de la estatua
+    const de1889 = hitosConPlanta().filter((h) => h.id === 'plaza-venezolano' && enPie(h, 3) && !h.transitable).flatMap((h) => h.planta)
+    expect(de1889).toHaveLength(9)
+    expect(de1889.some((p) => puntoEnPoligono(PEDESTAL_1936_PX, p))).toBe(false)
   })
 })
 
