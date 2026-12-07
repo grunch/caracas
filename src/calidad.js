@@ -34,6 +34,17 @@ export function esMinimo({ params, memoria }) {
   return (memoria ?? Infinity) <= MEMORIA_MINIMO_GB
 }
 
+/**
+ * Qué GPU pedirle al navegador al crear el contexto: la dedicada ('high-performance') solo si el equipo va a
+ * calidad completa; un teléfono o un equipo liviano no gana nada y gasta batería (#614, fase 4.1). Se decide
+ * antes de tener el contexto: lo que dice la GPU (maxTextura) todavía no se sabe y no cuenta. `perdidas`: los
+ * contextos WebGL que ya perdió esta pestaña (src/contexto-perdido.js).
+ */
+export function preferenciaDeEnergia({ params, pantalla, memoria, perdidas = 0 }) {
+  const baja = perdidas > 0 || esMinimo({ params, memoria }) || esLiviano({ params, maxTextura: Infinity, pantalla, memoria })
+  return baja ? 'default' : 'high-performance'
+}
+
 const TRABAJADORES = Object.freeze({ completo: 4, liviano: 2 })
 
 /**
@@ -75,12 +86,15 @@ export function dimensionesProvisorias({ ancho, alto, lado = LADO_PROVISORIO }) 
  * - `sombraConstruidoM`: lo mismo para las baldosas de casas. Desde el valle (7 km) la sombra de una casa de 6 m
  *   mide dos texeles y menos de un píxel (#614, 1.2). Los hitos no llevan alcance: sin su sombra la ciudad lejana
  *   queda plana (probado con 4.500 m para casas e hitos: a 5 km se notaba).
+ * - `hitosEnterosM` y `hitosReducidosM`: hasta qué distancia de la cámara una baldosa de El Silencio se dibuja con
+ *   su juego entero y desde cuál con el reducido (src/hitos/detalle.js); en medio se queda con el que tenía. En
+ *   liviano el entero llega menos lejos (menos píxeles, menos GPU).
  * El nivel mínimo no dibuja sombras (src/luz.js): sus alcances son los del liviano y no se usan.
  */
 export const DETALLE = Object.freeze({
-  completo: Object.freeze({ pixelesDeArbol: 24, sombraArbolesM: 3000, sombraConstruidoM: 6000 }),
-  liviano: Object.freeze({ pixelesDeArbol: 40, sombraArbolesM: 1200, sombraConstruidoM: 2500 }),
-  minimo: Object.freeze({ pixelesDeArbol: 64, sombraArbolesM: 1200, sombraConstruidoM: 2500 }),
+  completo: Object.freeze({ pixelesDeArbol: 24, sombraArbolesM: 3000, sombraConstruidoM: 6000, hitosEnterosM: 900, hitosReducidosM: 1000 }),
+  liviano: Object.freeze({ pixelesDeArbol: 40, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
+  minimo: Object.freeze({ pixelesDeArbol: 64, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
 })
 
 /** 'completo', 'liviano' o 'minimo': el mínimo manda sobre el liviano. */

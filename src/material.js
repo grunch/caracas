@@ -12,7 +12,7 @@ import {GLSL_MANZANAS_MODERNAS,uniformsManzanasModernas} from './suelo-manzanas-
 import { MeshLambertMaterial, ShaderMaterial, DoubleSide, Vector2, Vector4, DataTexture } from 'three'
 import { RANURAS } from './teselas.js'
 import { PASO_ANCLA_M } from './ancla.js'
-import { FINOS_POR_PASO } from './posicion-compacta.js'
+import { FINOS_POR_PASO, PASO_POSICION_M } from './posicion-compacta.js'
 import { GLSL_RELIEVE, GLSL_TERRAZAS_TAPADAS, uniformsRelieve } from './relieve.js'
 import { SIN_LINEA_DE_TIEMPO } from './epocas.js'
 import { GLSL_AZAR, GLSL_PRETIL } from './shader/comun.js'
@@ -279,7 +279,9 @@ function parchearRelieveVertex(s) {
 /** Antes de proyectar: el suelo se hincha con el relieve y la casa se apoya en él (ver parchearRelieveVertex). */
 const VERTICE_APOYO = /* glsl */ `
       // el piso de un patio o de un solar se apoya en el terreno de cada punto: en la cuesta no lo tapa
-      vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M}; // src/ciudad.js: viaja relativa al vértice, en enteros
+      // src/ciudad.js: viaja relativa al vértice, en enteros de un paso que sigue al de la posición de la baldosa
+      // (la escala de la matriz de la malla; en una baldosa común el factor es exactamente 1, src/ancla.js)
+      vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M} * (modelMatrix[0][0] * ${1 / PASO_POSICION_M}.0);
       bool esPiso = aInfo.w > 0.5 && aTecho.w > ${CUBIERTA.PATIO}.0 - 0.5 && aTecho.w < ${CUBIERTA.SOLAR}.0 + 0.5;
       vBase = aInfo.w < 0.5 || esPiso ? sueloEn(enMundo.xz) : sueloEn(ancla);
       vTerreno = aInfo.w < 0.5 ? terrenoEn(enMundo.xz) : vec2(0.0);

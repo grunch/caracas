@@ -12,9 +12,10 @@
  * - **Grano de papel**, fijo en la pantalla, al final.
  */
 export const VERTICE_ACABADO = /* glsl */ `
+  uniform vec2 uEscala; // qué parte del destino tiene el cuadro (1, 1 = entero): src/acabado.js, escalar
   varying vec2 vUv;
   void main() {
-    vUv = position.xy * 0.5 + 0.5;
+    vUv = (position.xy * 0.5 + 0.5) * uEscala;
     gl_Position = vec4(position.xy, 0.0, 1.0);
   }`
 
@@ -72,23 +73,26 @@ const f = (n, cifras = 2) => n.toFixed(cifras)
 
 export const FRAGMENTO_ACABADO = /* glsl */ `
   uniform sampler2D tColor, tProf;
-  uniform vec2 uTexel; // un píxel, en uv
-  uniform vec4 uCamara; // cerca, lejos, radianes por píxel, píxeles de pantalla por píxel de CSS
-  uniform vec3 uAjustes; // contorno (0/1), grano (0/1), —
+  uniform vec2 uTexel; // un píxel del destino, en uv
+  uniform vec2 uBorde; // el centro del último píxel dibujado: más allá el destino tiene restos de otro cuadro
+  uniform vec4 uCamara; // cerca, lejos, radianes por píxel, píxeles dibujados por píxel de CSS
+  uniform vec3 uAjustes; // contorno (0/1), grano (0/1), píxeles de la pantalla por píxel de CSS
   uniform float uColor;
   varying vec2 vUv;
   const vec3 TINTA_CONTORNO = vec3(0.024, 0.015, 0.011);
   const vec3 BRUMA = vec3(0.78, 0.80, 0.80);
 
-  float cruda(vec2 uv) { return texture2D(tProf, uv).r; }
+  float cruda(vec2 uv) { return texture2D(tProf, min(uv, uBorde)).r; }
+  // el id del techo va en el alfa y no es un color: se lee en el centro de su píxel, para que el filtro lineal
+  // (que estira el color a menos resolución) no mezcle el de dos casas vecinas
+  float idEn(vec2 uv) { return texture2D(tColor, min((floor(uv / uTexel) + 0.5) * uTexel, uBorde)).a; }
   /** De la profundidad del búfer (0 cerca … 1 lejos) a metros desde la cámara. */
   float metros(float d) { return uCamara.x * uCamara.y / (uCamara.y - d * (uCamara.y - uCamara.x)); }
   float azar2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
   /** ¿El píxel y sus cuatro vecinos son del tejado de una misma casa? (su id va en el alfa; 0 y 1 no son techos) */
   float mismoTecho(float id, vec2 t) {
-    vec4 otros = vec4(texture2D(tColor, vUv + vec2(t.x, 0.0)).a, texture2D(tColor, vUv - vec2(t.x, 0.0)).a,
-      texture2D(tColor, vUv + vec2(0.0, t.y)).a, texture2D(tColor, vUv - vec2(0.0, t.y)).a);
+    vec4 otros = vec4(idEn(vUv + vec2(t.x, 0.0)), idEn(vUv - vec2(t.x, 0.0)), idEn(vUv + vec2(0.0, t.y)), idEn(vUv - vec2(0.0, t.y)));
     vec4 igual = step(abs(otros - id), vec4(0.002));
     return igual.x * igual.y * igual.z * igual.w * step(0.002, id) * step(id, 0.998);
   }
@@ -121,20 +125,21 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
   }
 
   void main() {
-    vec4 escena = texture2D(tColor, vUv);
+    // (acotado al borde: con filtro lineal, el último medio píxel se mezclaría con lo que haya más allá)
+    vec4 escena = texture2D(tColor, min(vUv, uBorde));
     vec3 c = escena.rgb;
     float d = cruda(vUv);
     float z = metros(d);
     float hayAlgo = step(d, 0.9999999);
     if (uAjustes.x > 0.5) {
       float fuerza = mix(${f(CONTORNO.tinta)}, ${f(CONTORNO.enColor)}, uColor);
-      c = mix(c, TINTA_CONTORNO, fuerza * contorno(d, z, escena.a) * hayAlgo);
+      c = mix(c, TINTA_CONTORNO, fuerza * contorno(d, z, idEn(vUv)) * hayAlgo);
     }
     // la bruma del valle: solo en color y solo sobre lo dibujado (la mesa de alrededor no)
     c = mix(c, BRUMA, uColor * hayAlgo * 0.5 * (1.0 - exp(-z / 9000.0)));
     if (uAjustes.y > 0.5) {
       // el grano: la fibra del papel (ruido fino) y sus aguas (manchas grandes, apenas), en píxeles de CSS
-      vec2 p = gl_FragCoord.xy / max(uCamara.w, 1.0);
+      vec2 p = gl_FragCoord.xy / max(uAjustes.z, 1.0);
       float fibra = azar2(floor(p)) - 0.5;
       vec2 celda = floor(p / 3.0), f = fract(p / 3.0);
       float aguas = mix(mix(azar2(celda), azar2(celda + vec2(1.0, 0.0)), f.x), mix(azar2(celda + vec2(0.0, 1.0)), azar2(celda + 1.0), f.x), f.y) - 0.5;

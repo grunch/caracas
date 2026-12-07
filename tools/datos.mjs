@@ -13,6 +13,7 @@ import { decodificarPak } from '../src/pak.js'
 import { salidasPlanosEpocas } from './planos-epocas-lib.mjs'
 import { salidasDeFotos, fotosSinOrigen } from './fotos-lib.mjs'
 import { INDICE_DE_CAMPOS, salidasDeCampos } from './campos-webp-lib.mjs'
+import { salidasDeCompactar } from './compactar-datos-lib.mjs'
 import { leerCalzados } from './planos-epocas.mjs'
 import { fichasDeCreditos, creditosSinOrigen, paquetesDeCreditos } from './creditos-lib.mjs'
 import { PRIMERA_EPOCA } from '../src/epocas.js'
@@ -82,6 +83,7 @@ async function pasosCompletos({ regenerar = true } = {}) {
     if (p.id === 'fotos') return { ...p, entradas: imagenes, salidas: [...p.salidas, ...fotos], rehacer: rehacerFotos }
     if (p.id === 'plano') return { ...p, salidas: [...p.salidas, ...teselas] }
     if (p.id === 'campos-webp') return { ...p, salidas: campos }
+    if (p.id === 'compactar-datos') return { ...p, salidas: salidasDeCompactar(p.salidas, (ruta) => existsSync(path.join(RAIZ, ruta))) }
     if (p.id === 'epocas') return { ...p, entradas: [...new Set([...p.entradas, ...fichas])] }
     if (p.id === 'planos-epocas') return { ...p, salidas: planosEpocas }
     if (p.id === 'creditos') return { ...p, entradas: [...p.entradas, ...entradasCreditos], rehacer: rehacerCreditos }
