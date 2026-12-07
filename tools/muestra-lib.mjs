@@ -110,7 +110,9 @@ export function nivelesDeMuestra(epocas) {
   return { ...epocas, planos: epocas.planos.map((p) => ({ ...p, niveles: p.niveles.slice(0, 1) })) }
 }
 
-const RECORTES = Object.freeze({ 'public/datos/ciudad.pak': 'recortar-ciudad', 'public/datos/arboles.bin': 'recortar-arboles' })
+const RECORTES = Object.freeze({ 'public/datos/ciudad.pak': 'recortar-ciudad', 'public/datos/arboles.bin': 'recortar-arboles', 'public/datos/arboles-compacto.bin': 'recortar-arboles-compactos' })
+// los árboles compactos (src/datos-compactos.js) de la muestra se recortan de los clásicos y se vuelven a compactar
+const ORIGENES_DE_RECORTES = Object.freeze({ 'public/datos/arboles-compacto.bin': 'public/datos/arboles.bin' })
 const TESELA = /^public\/plano\/f\/(\d+-\d+)\.webp$/
 const PLANO_DE_EPOCA = /^public\/plano\/\d{4}\/(.+)$/
 
@@ -128,7 +130,7 @@ export function planDeMuestra(archivos, teselas) {
     const deEpoca = ruta.match(PLANO_DE_EPOCA)
     if (deEpoca && deEpoca[1] !== 'chico.webp' && !/^public\/plano\/1946\/crece(?:-2k)?\.(?:png|webp)$/.test(ruta)) continue
     const hacer = RECORTES[ruta] ?? (ruta === 'public/plano/epocas.json' ? 'epocas' : 'copiar')
-    plan.push({ destino: ruta, hacer, origen: SUSTITUTOS[ruta] ?? ruta })
+    plan.push({ destino: ruta, hacer, origen: SUSTITUTOS[ruta] ?? ORIGENES_DE_RECORTES[ruta] ?? ruta })
   }
   return plan
 }

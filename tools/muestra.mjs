@@ -7,6 +7,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { decodificarPak } from '../src/pak.js'
 import { codificarPak } from './pak.mjs'
+import { compactarArboles } from './compactar-datos-lib.mjs'
 import { cajaDeMuestra, nivelesDeMuestra, planDeMuestra, recortarArboles, recortarCiudad, teselasEnCaja } from './muestra-lib.mjs'
 
 const TIPOS = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
@@ -40,6 +41,8 @@ export async function armarMuestra(raiz, destino) {
       const { pak, techos } = ciudadRecortada(await leer(origen), caja)
       await writeFile(salida, pak)
       conteos.techos = techos
+    } else if (hacer === 'recortar-arboles-compactos') {
+      await writeFile(salida, compactarArboles(recortarArboles(new Uint8Array(await leer(origen)), caja)))
     } else if (hacer === 'recortar-arboles') {
       const arboles = recortarArboles(new Uint8Array(await leer(origen)), caja)
       await writeFile(salida, arboles)

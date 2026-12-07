@@ -249,6 +249,14 @@ export const PASOS = [
     cmd: () => ['node','tools/arboles-vias.mjs',`${RETIRO_ULTIMO}/arboles.bin`,'public/datos/arboles.bin'],
   },
   {
+    // los mismos árboles y el mismo relieve, sin pérdida, en el formato que el sitio baja (#614, fase 3.4); los
+    // clásicos siguen: los leen las herramientas y los releases anteriores
+    id: 'compactar-datos', entradas: ['public/datos/arboles.bin'], opcionales: ['public/datos/relieve.bin'],
+    salidas: ['public/datos/arboles-compacto.bin', 'public/datos/relieve-compacto.bin'],
+    codigo: ['tools/compactar-datos.mjs', 'tools/compactar-datos-lib.mjs', 'src/datos-compactos.js'],
+    cmd: () => ['node', 'tools/compactar-datos.mjs'],
+  },
+  {
     // con los patios que el vectorizador abrió por regla en las casas de patio: ahí el suelo es de patio
     id: 'suelo', entradas: [`${D}/segmentacion/mosaico/clases-costura.png`, `${D}/patios-de-casas.png`],
     salidas: ['public/plano/suelo.webp', 'public/plano/suelo-2k.webp'],
