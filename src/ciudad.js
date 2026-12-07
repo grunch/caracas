@@ -31,7 +31,7 @@ import { planDeTecho, elegirFrente, etapasDe, LADO_LIBRE } from './techos.js'
 import { alzarCasa } from './alzado.js'
 import { leerMarcos, planDeAlas, esDePatio } from './alas.js'
 import { desempacarVida, enPieEntre, tramosDeVida } from './vida.js'
-import { PASO_ANCLA_M, anclaDeVertice } from './ancla.js'
+import { PASO_ANCLA_M, anclaDeVertice, pasoDeAncla } from './ancla.js'
 import { compactarPosiciones, FINOS_POR_PASO } from './posicion-compacta.js'
 
 export { PASO_ANCLA_M, anclaDeVertice }
@@ -381,15 +381,21 @@ export function extruirTechos(datos, coords, opciones) {
 
 const MAX_I16 = 32767
 
-/** Las anclas (metros del mundo) como desplazamiento desde cada vértice, en pasos de PASO_ANCLA_M (src/ancla.js). */
+/**
+ * Las anclas (metros del mundo) como desplazamiento desde cada vértice, en pasos de pasoDeAncla(paso)
+ * (src/ancla.js). `null` si alguna no cabe en 16 bits con ese paso.
+ */
 function anclasRelativas(anclas, { enteros, finos, origen, paso }) {
   const destino = new Int16Array(anclas.length)
+  const pasoAncla = pasoDeAncla(paso)
+  // un ancla que no es un número no cabe con ningún paso: es un dato roto, y se dice
+  if (!anclas.every(Number.isFinite)) throw new Error('ciudad: hay un ancla que no es un número')
   for (let k = 0; k < anclas.length / 2; k++) {
     for (const [c, eje] of [[0, 0], [1, 2]]) {
       // desde el vértice como queda en la GPU (src/posicion-compacta.js), no desde el original
       const vertice = origen[eje] + (enteros[k * 3 + eje] + finos[k * 3 + eje] / FINOS_POR_PASO) * paso
-      const pasos = Math.round((anclas[k * 2 + c] - vertice) / PASO_ANCLA_M)
-      if (Math.abs(pasos) > MAX_I16) throw new Error(`ciudad: el ancla del vértice ${k} queda a ${pasos * PASO_ANCLA_M} m: no cabe en 16 bits`)
+      const pasos = Math.round((anclas[k * 2 + c] - vertice) / pasoAncla)
+      if (Math.abs(pasos) > MAX_I16) return null
       destino[k * 2 + c] = pasos
     }
   }
@@ -408,7 +414,7 @@ export const ATRIBUTOS = Object.freeze({
   // distancia a la plaza (en metros enteros: de ella sale cuándo pasa la ola), semilla (16 bits), estilo y pisos
   aInfo: { campo: 'info', n: 4, Tipo: Uint16Array },
   aVida: { campo: 'vidas', n: 2, Tipo: Uint8Array },
-  // (relativa al vértice, en pasos de PASO_ANCLA_M: anclasRelativas)
+  // (relativa al vértice, en pasos de pasoDeAncla: anclasRelativas)
   aAncla: { campo: 'anclas', n: 2, Tipo: Int16Array, relativa: true },
   // (aPared y aTecho quedan en Float32: el shader sortea los vanos y las tejas con el largo de la pared y del
   // faldón, y redondearlos, por ejemplo a medios floats, cambia el sorteo: salen otras fachadas)
@@ -441,12 +447,19 @@ export function esferaDe(posiciones) {
  */
 export function paqueteDeGeometria(crudo) {
   const atributos = {}
-  const compacta = compactarPosiciones(crudo.posiciones)
+  // el paso que le alcanza a la posición casi siempre le alcanza al ancla; si una casa enorme no cabe, se dobla
+  // hasta que quepa (el alcance del ancla crece con él) en vez de dejar la baldosa sin cargar
+  let compacta = compactarPosiciones(crudo.posiciones)
+  let anclas = anclasRelativas(crudo.anclas, compacta)
+  while (!anclas) {
+    compacta = compactarPosiciones(crudo.posiciones, { pasoMinimo: compacta.paso * 2 })
+    anclas = anclasRelativas(crudo.anclas, compacta)
+  }
   for (const [nombre, { campo, Tipo, normalizado, relativa, compacta: esPosicion }] of Object.entries(ATRIBUTOS)) {
     const origen = crudo[campo]
     if (esPosicion) { atributos[nombre] = compacta[esPosicion]; continue }
     if (Tipo === Float32Array) { atributos[nombre] = origen; continue }
-    if (relativa) { atributos[nombre] = anclasRelativas(origen, compacta); continue }
+    if (relativa) { atributos[nombre] = anclas; continue }
     const destino = new Tipo(origen.length)
     if (normalizado) for (let k = 0; k < origen.length; k++) destino[k] = Math.round(origen[k] * 127)
     else for (let k = 0; k < origen.length; k++) destino[k] = Math.round(origen[k])

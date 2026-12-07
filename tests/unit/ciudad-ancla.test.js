@@ -1,5 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { ATRIBUTOS, PASO_ANCLA_M, paqueteDeGeometria, anclaDeVertice } from '../../src/ciudad.js'
+import { pasoDeAncla } from '../../src/ancla.js'
+import { PASO_POSICION_M } from '../../src/posicion-compacta.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from '../../src/material.js'
 
 /** Lo que da extruirCasas para dos vértices de una casa cuyo centro está en (`cx`, `cz`). */
@@ -43,9 +45,37 @@ describe('el ancla de cada casa, en enteros de 16 bits (#614, fase 2.2)', () => 
     expect(PASO_ANCLA_M * 0.3).toBeLessThan(0.01)
   })
 
-  test('falla, en vez de recortar, si una casa mide tanto que el desplazamiento no cabe', () => {
-    const lejos = 40000 * PASO_ANCLA_M
-    expect(() => paqueteDeGeometria(crudo({ posiciones: [0, 0, 0, 1, 0, 1], centro: [lejos, 0] }))).toThrow(/ancla/)
+  test('una casa común no cambia: paso de posición de 1/64 m y ancla en pasos de 2 cm', () => {
+    const paquete = paqueteDeGeometria(crudo())
+    expect(paquete.paso).toBe(PASO_POSICION_M)
+    expect(pasoDeAncla(paquete.paso)).toBe(PASO_ANCLA_M)
+  })
+
+  test('una casa enorme (sus puntas a 700 m del ancla) no tumba la baldosa: usa un paso más grande, como la posición', () => {
+    // Arrange: el desplazamiento no cabe en 16 bits de 2 cm (±655 m)
+    const c = crudo({ posiciones: [-700, 0, 0, 700, 6, 10], centro: [0, 5] })
+
+    // Act
+    const paquete = paqueteDeGeometria(c)
+
+    // Assert: carga, con el paso doblado, y el ancla que se reconstruye sigue a menos de un paso de la original
+    expect(paquete.paso).toBeGreaterThan(PASO_POSICION_M)
+    for (let k = 0; k < 2; k++) {
+      const [x, z] = anclaDeVertice(paquete, k)
+      expect(Math.abs(x - c.anclas[k * 2])).toBeLessThan(pasoDeAncla(paquete.paso))
+      expect(Math.abs(z - c.anclas[k * 2 + 1])).toBeLessThan(pasoDeAncla(paquete.paso))
+    }
+  })
+
+  test('aunque el ancla quede fuera de la casa (dato roto), tampoco falla ni recorta', () => {
+    const c = crudo({ posiciones: [0, 0, 0, 1, 0, 1], centro: [40000 * PASO_ANCLA_M, 0] })
+    const paquete = paqueteDeGeometria(c)
+    expect(Math.abs(anclaDeVertice(paquete, 0)[0] - c.anclas[0])).toBeLessThan(pasoDeAncla(paquete.paso))
+  })
+
+  test('un ancla que no es un número sí falla, y lo dice', () => {
+    expect(() => paqueteDeGeometria(crudo({ centro: [Infinity, 0] }))).toThrow(/ancla/)
+    expect(() => paqueteDeGeometria(crudo({ centro: [NaN, 0] }))).toThrow(/ancla/)
   })
 
   test('lo que queda en float32 viaja sin copia: es el mismo arreglo', () => {
@@ -61,7 +91,8 @@ describe('el shader arma el ancla con el vértice', () => {
     material.onBeforeCompile(s)
     return s.vertexShader
   }
-  const LINEA = `vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M};`
+  // el paso del ancla sigue al de la posición, que la malla lleva en la escala de su matriz: × 1 en una baldosa común
+  const LINEA = `vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M} * (modelMatrix[0][0] * ${1 / PASO_POSICION_M}.0);`
 
   test('el de la ciudad y el de sombra reconstruyen el ancla igual, y la usan para apoyar la casa', () => {
     for (const v of [vertice(), crearMaterialSombraCiudad(U).vertexShader]) {
