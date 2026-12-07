@@ -52,7 +52,8 @@ import { leerCreditos } from './acerca.js'
 import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
-import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
+import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
+import { leerPerdidas, bajarNivel, alRestaurar, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
@@ -116,9 +117,15 @@ const { hoja } = coords
 
 // sin contexto WebGL no hay ciudad (three.js lanza un error): el cartel de carga pasa a ser el aviso, con los
 // planos como imágenes (#594). El aviso llega con un import() aparte: solo lo baja quien lo necesita
+// los contextos que ya perdió esta pestaña: cada uno baja un nivel de calidad (src/contexto-perdido.js)
+const pestaña = () => sessionStorage
+const perdidas = leerPerdidas(pestaña)
+const pantalla = { ancho: screen.width, alto: screen.height }
 let renderer
 try {
-  renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  renderer = new WebGLRenderer({
+    antialias: false, powerPreference: preferenciaDeEnergia({ params, pantalla, memoria: navigator.deviceMemory, perdidas }),
+  })
 } catch (e) {
   await import('./sin-webgl.js')
     .then((m) => { m.mostrarSinWebgl({ pedirIndice: () => fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : null)) }) })
@@ -131,8 +138,10 @@ try {
 }
 const maxTextura = renderer.capabilities.maxTextureSize
 // el nivel mínimo (src/calidad.js) es el liviano y, además, sin sombras, un píxel por punto y un solo worker
-const minimo = esMinimo({ params, memoria: navigator.deviceMemory })
-const liviano = minimo || esLiviano({ params, maxTextura, pantalla: { ancho: screen.width, alto: screen.height }, memoria: navigator.deviceMemory })
+const minimoDelEquipo = esMinimo({ params, memoria: navigator.deviceMemory })
+const { liviano, minimo } = bajarNivel({
+  liviano: minimoDelEquipo || esLiviano({ params, maxTextura, pantalla, memoria: navigator.deviceMemory }), minimo: minimoDelEquipo,
+}, perdidas)
 const anisotropia = anisotropiaMaxima({ maxAnisotropia: renderer.capabilities.getMaxAnisotropy(), liviano, minimo })
 const soltarGeometriaFija = !params.has('arreglos') && !params.has('capture')
 renderer.setPixelRatio(proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') }))
@@ -141,7 +150,19 @@ document.getElementById('view').appendChild(renderer.domElement)
 // la vista no tiene texto: su nombre accesible dice qué es y cómo se mueve (el resto, en #sobre y en el «Acerca»)
 renderer.domElement.setAttribute('role', 'img')
 renderer.domElement.setAttribute('aria-label', 'La ciudad en 3D sobre el plano. Muévete con las flechas, gira con Mayús y las flechas, acércate con + y −.')
-renderer.domElement.addEventListener('webglcontextrestored', () => location.reload())
+// si el equipo se queda sin memoria gráfica y pierde el contexto: sin preventDefault el navegador no lo devuelve.
+// Al volver se recarga con un nivel menos; en el mínimo, o si no vuelve, se avisa (src/contexto-perdido.js)
+const avisarSinMemoria = () => mostrarAviso(document, () => location.reload())
+let esperaDelContexto = 0
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  esperaDelContexto = setTimeout(avisarSinMemoria, ESPERA_DEL_CONTEXTO_MS)
+})
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  clearTimeout(esperaDelContexto)
+  if (alRestaurar({ minimo, almacen: pestaña, perdidas }) === 'recargar') location.reload()
+  else avisarSinMemoria()
+})
 const gl = renderer.getContext()
 const gpu = gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
 const porSoftware = esRenderPorSoftware(gpu) // SwiftShader en CI y en los E2E: cuadros de segundos
