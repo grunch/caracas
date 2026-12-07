@@ -138,7 +138,8 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
     })
 
     test('reserva el mismo solar que el mercado de 1897', () => {
-      expect(h.suprime).toEqual(mercadoSanJacinto.plantaPorEpoca[0].suprime) // el de 1911: desde 1936 va donde el plano (#639)
+      // el recinto del cuerpo norte de 1897 llevado a la manzana heredada; desde #639 el mercado va desde 1911 donde el plano
+      expect(h.suprime).not.toEqual(mercadoSanJacinto.plantaPorEpoca[0].suprime)
       // 83 × 44 m: la cifra que la ficha de 1889 declara como llevada hacia atrás
       expect(m2(h.suprime)).toBeCloseTo(83 * 44, 0)
       expect(zonasDe(h).every((z) => z.desde === 3 && z.hasta === 4)).toBe(true)
@@ -147,22 +148,14 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
 
   describe('el mercado de 1897 (desde 1911)', () => {
     const h = mercadoSanJacinto
-    // 1911 en la manzana heredada; desde 1936, en el lugar del plano de 1936, con el cuerpo norte igual (#639)
-    const de1911 = h.partes.filter((p) => p.muere === 5)
-    const de1936 = h.partes.filter((p) => p.nace === 5)
-    const naves = de1911.filter((p) => p.tipo === 'cuerpo' && p.techo !== 'plano')
-    const frente = de1911.find((p) => p.tipo === 'cuerpo' && p.techo === 'plano')
+    // desde 1911, en el lugar del plano de 1936, que el de Razetti de 1911 dibuja igual (#639)
+    const naves = h.partes.filter((p) => p.tipo === 'cuerpo' && p.techo !== 'plano').slice(0, 3)
+    const frente = h.partes.find((p) => p.tipo === 'cuerpo' && p.techo === 'plano')
 
-    test('todas las partes viven en una sola etapa: 1911, o desde 1936', () => {
-      expect(de1911.length + de1936.length).toBe(h.partes.length)
-      expect(de1936.every((p) => !p.muere)).toBe(true)
-      // el cuerpo norte de 1936 es el de 1911 con las naves 3 m más cortas (41 m de fondo, no 44), en otro lugar
-      const naves36 = de1936.filter((p) => p.tipo === 'cuerpo' && p.teja === TONO.ZINC).slice(0, 3)
-      expect(naves36.map(({ ancho, alto }) => [ancho, alto])).toEqual(naves.map(({ ancho, alto }) => [ancho, alto]))
-      expect(naves36.map((n) => n.largo)).toEqual(naves.map((n) => n.largo - 3))
-      const frente36 = de1936.find((p) => p.tipo === 'cuerpo' && p.techo === 'plano')
-      const forma = ({ tipo, giro, largo, ancho, alto, techo }) => ({ tipo, giro, largo, ancho, alto, techo })
-      expect(forma(frente36)).toEqual(forma(frente))
+    test('todas las partes viven lo que el hito, desde 1911: una sola etapa (#639)', () => {
+      expect([h.nace, h.muere]).toEqual([4, 0])
+      expect(h.partes.every((p) => p.nace === undefined && p.muere === undefined)).toBe(true)
+      expect(naves.map((n) => n.largo)).toEqual([33, 33, 33]) // 41 m de fondo menos los 8 del frente
     })
 
     test('«tres cuerpos autónomos adosados, de los cuales el central era de mayor altura y ancho que los laterales»', () => {
@@ -187,7 +180,7 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(frente.largo).toBe(83)
       expect(frente.alto).toBe(9)
       for (const n of naves) expect(frente.a + frente.ancho / 2).toBeCloseTo(n.a - n.largo / 2, 5) // las naves arrancan detrás
-      const filas = de1911.filter((p) => p.tipo === 'ventanas')
+      const filas = h.partes.filter((p) => p.tipo === 'ventanas')
       expect(filas).toHaveLength(2)
       expect(filas.every((f) => f.mira[0] === -1 && f.a === frente.a - frente.ancho / 2)).toBe(true) // en la cara norte
       expect(filas[1].y).toBeGreaterThan(filas[0].y + filas[0].alto)
@@ -200,28 +193,22 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       for (const e of [5, 6]) expect(cimaEn(datos, h.id, e).y).toBeCloseTo(alto, 1) // en otro lugar, igual de alto
     })
 
-    test('en 1911 solo el cuerpo norte: la reserva no llega al sur del solar, donde el plano de 1936 sigue', () => {
-      const [{ suprime }] = h.plantaPorEpoca
-      expect(m2(suprime)).toBeCloseTo(83 * 44, 0)
-      const de1911 = zonasDe(h).filter((z) => z.desde === 4 && z.hasta === 5)
-      const dentro = (p) => de1911.some((z) => puntoEnPoligono(p, z.poligono))
-      const [cx, cy] = centro(suprime[0])
-      expect(dentro([cx, cy])).toBe(true)
-      expect(dentro([cx - 0.2177 * 2 * 40, cy + 0.976 * 2 * 40])).toBe(false) // 40 m al sur del centro
-      expect(h.verificar.join(' ')).toMatch(/Solo el cuerpo norte/)
-    })
-
-    test('desde 1936, la L del plano: el cuerpo norte de 83 × 41 m, el escalón de 14 × 10 y el cuerpo sur de 45 × 58 (#639)', () => {
-      const [, { nace, muere, poligonos, suprime }] = h.plantaPorEpoca
-      expect([nace, muere]).toEqual([5, undefined])
+    test('desde 1911, la L del plano: el cuerpo norte de 83 × 41 m, el escalón de 14 × 10 y el cuerpo sur de 45 × 58 (#639)', () => {
+      const [{ nace, muere, poligonos, suprime }] = h.plantaPorEpoca
+      expect(h.plantaPorEpoca).toHaveLength(1)
+      expect([nace, muere]).toEqual([4, undefined])
       expect(suprime).toEqual(poligonos)
       expect(poligonos.map((p) => Math.round(m2([p])))).toEqual([83 * 41, 14 * 10, 45 * 58])
-      expect(zonasDe(h).filter((z) => z.desde === 5).map((z) => z.poligono)).toEqual(poligonos)
+      expect(zonasDe(h).filter((z) => z.desde === 4).map((z) => z.poligono)).toEqual(poligonos)
+      expect(h.verificar.join(' ')).toMatch(/Razetti de 1911 dibuja igual/)
       expect(h.verificar.join(' ')).toMatch(/ninguna altura está medida/)
     })
 
     test('ocupa el lugar de la iglesia: Dávila dice que se hizo «sobre los mismos cimientos»', () => {
-      expect(dentroDe(h, centro(sanJacinto.planta[0]))).toBe(true)
+      // en el marco de la manzana heredada, como la iglesia: el solar de 1889. Desde 1911 (#639) el mercado va donde el
+      // plano de 1936, y la iglesia, medida en la manzana del mapa, puede estar a 15 o 20 m de su sitio (su `verificar`)
+      expect(dentroDe(solarDelMercado, centro(sanJacinto.planta[0]))).toBe(true)
+      expect(dentroDe(solarDelMercado, centro(sanJacinto.planta[2]))).toBe(true)
       expect(dentroDe(h, centro(sanJacinto.planta[2]))).toBe(true)
     })
   })
@@ -229,7 +216,7 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
   test('las plantas de colisión llegan a hitosConPlanta con su vida; el solar de 1889, como transitable', () => {
     const etapas = hitosConPlanta().filter((p) => sanJacintoYMercado.some((h) => h.id === p.id))
     expect(etapas.map((p) => [p.id, p.nace, p.muere, Boolean(p.transitable)])).toEqual([
-      ['san-jacinto', 1, 3, false], ['solar-mercado-san-jacinto', 3, 4, true], ['mercado-san-jacinto', 4, 5, false], ['mercado-san-jacinto', 5, 0, false],
+      ['san-jacinto', 1, 3, false], ['solar-mercado-san-jacinto', 3, 4, true], ['mercado-san-jacinto', 4, 0, false],
     ])
   })
 
@@ -260,8 +247,8 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       const p = [plaza.px, plaza.py]
       for (const h of sanJacintoYMercado) expect(dentroDe(h, p), h.id).toBe(false)
       expect(puntoEnPoligono(p, MANZANA)).toBe(true)
-      const [{ suprime: de1911 }] = mercadoSanJacinto.plantaPorEpoca
-      const bordeOeste = centro([de1911[0][2], de1911[0][3]])
+      // el borde oeste del recinto heredado (el solar de 1889), del que se midió el cuadro de la plaza
+      const bordeOeste = centro([solarDelMercado.suprime[0][2], solarDelMercado.suprime[0][3]])
       const distancia = Math.hypot(p[0] - bordeOeste[0], p[1] - bordeOeste[1]) * PLANO.metro
       expect(plaza.px).toBeLessThan(bordeOeste[0])
       expect(distancia).toBeGreaterThan(8)
@@ -282,7 +269,7 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(textos.get(3)).toMatch(/un cuadro de unos 60 m de lado, con una franja libre/)
       expect(textos.get(4)).toMatch(/septiembre de 1897/)
       expect(textos.get(4)).toMatch(/Pérez Gallego/)
-      expect(textos.get(4)).toMatch(/solo se dibuja el cuerpo norte/)
+      expect(textos.get(4)).toMatch(/la L del plano de 1936/)
       expect(textos.get(6)).toMatch(/1942/)
       expect(textos.get(6)).toMatch(/1947/)
       expect(FICHAS['san-jacinto'].dudas).toMatch(/segunda mano/)

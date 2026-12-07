@@ -1,6 +1,25 @@
 {
- "nota": "Cuadras que el plano de 1936 dibuja partidas en unidades propias (plaza, pasaje, edificio público y casas) y que el modelo heredaba enteras de un plano anterior. En la época de la cuadra, tools/manzanas-modernas.mjs quita las heredadas que tienen al menos la mitad del área dentro de `zona` (sus casas y árboles mueren en esa época) y tools/geo/manzanas_modernas.py pone en su lugar cada `unidades[].poligono`, recortado como toda referencia de 1936 al interior de su cara (3 m de los ejes, interior_de) y medido con R13 como las demás. Las épocas siguientes la heredan. Lo que no es unidad (la plaza, el pasaje, el edificio) queda sin manzana: lo dibujan sus hitos o es suelo de calle. Lecturas a mano sobre el mosaico de 1936 (píxeles, 0,5 m por píxel), revisadas a ojo: no es un filtro general.",
+ "nota": "Cuadras que el plano de 1936 dibuja partidas en unidades propias (plaza, pasaje, edificio público y casas) y que el modelo heredaba enteras de un plano anterior. En la época de la cuadra, tools/manzanas-modernas.mjs quita las heredadas que tienen al menos la mitad del área dentro de `zona` (sus casas y árboles mueren en esa época) y tools/geo/manzanas_modernas.py pone en su lugar cada `unidades[].poligono`, recortado como toda referencia de 1936 al interior de su cara (3 m de los ejes, interior_de) y medido con R13 como las demás. Las épocas siguientes la heredan. Lo que no es unidad (la plaza, el pasaje, el edificio) queda sin manzana: lo dibujan sus hitos o es suelo de calle. Lecturas a mano sobre el mosaico de 1936 (píxeles, 0,5 m por píxel), revisadas a ojo: no es un filtro general. Una cuadra entra antes de 1936 si el plano de esa época la dibuja igual (San Jacinto en 1911, con las mismas unidades): la de 1936 la vuelve a partir.",
  "cuadras": [
+  {
+   "id": "san-jacinto-1911",
+   "epoca": 4,
+   "motivo": "#639: el plano de Razetti de 1911 dibuja la cuadra como el de 1936 (el mercado 43 en L desde la misma esquina, la plaza de la «S» pegada a él y el pasaje al sur que dobla entre las casas); con la manzana heredada de 1772 la plaza quedaba en 23 m y el mercado corrido y sin su cuerpo sur. Mismas zona y unidades que la de 1936, que vuelve a partir la cuadra en 1936.",
+   "evidencia": "plano de Razetti de 1911 calzado (fuentes/derivados/1911/calzado.tif): el rojo del mercado 43 en L, con el cuerpo norte desde x ≈ 9385–9400, y ≈ 7050 hasta x ≈ 9530 y el cuerpo sur de x ≈ 9415–9510 hasta y ≈ 7255; la plaza de la «S» al oeste, de x ≈ 9302 al mercado y hasta y ≈ 7140 (la rosa de los vientos tapa el borde norte); el pasaje en blanco al sur de la plaza (y ≈ 7140–7158) que dobla al sur en x ≈ 9395–9415 hasta y ≈ 7290, entre las casas del oeste y el mercado y las casas del sur. Coincide con las lecturas del plano DCN de 1936 de la cuadra `san-jacinto` dentro del error del calce.",
+   "zona": [[9318.9, 7017.5], [9579.2, 7075.3], [9524.5, 7350.3], [9263.3, 7290.5]],
+   "unidades": [
+    {
+     "id": "san-jacinto-oeste",
+     "lectura": "casas al oeste del pasaje y al sur de su tramo este–oeste, hasta la calle del oeste (San Jacinto a Traposos) y la del sur; por el oeste la costura de las dos hojas tapa la calle y el borde lo da el interior de la cara",
+     "poligono": [[9255, 7142], [9294, 7150], [9342, 7160], [9359, 7162], [9363, 7152], [9370, 7156], [9396, 7161], [9400, 7164], [9379, 7272], [9375, 7295], [9302, 7284], [9250, 7272]]
+    },
+    {
+     "id": "san-jacinto-sur",
+     "lectura": "casas al sur del cuerpo sur del mercado y al este del pasaje, hasta la calle del sur (Traposos a El Chorro)",
+     "poligono": [[9402, 7231], [9414, 7235], [9520, 7257], [9509, 7324], [9392, 7307], [9390, 7290]]
+    }
+   ]
+  },
   {
    "id": "san-jacinto",
    "epoca": 5,

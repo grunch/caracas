@@ -36,9 +36,9 @@ function pintar(dibujar) {
 describe('la estatua de Antonio Leocadio Guzmán, de pie sobre su pedestal, en 1936 y 1946 (#639)', () => {
   const [estatua] = partes('estatuaDePie')
 
-  test('va en el cuadrado del pedestal del plano de 1936, mirando al norte, de 1936 en adelante', () => {
+  test('va en el cuadrado del pedestal del plano de 1936, mirando al norte, de 1911 en adelante', () => {
     expect(partes('estatuaDePie')).toHaveLength(1)
-    expect([estatua.nace, estatua.muere ?? 0]).toEqual([5, 0])
+    expect([estatua.nace, estatua.muere ?? 0]).toEqual([4, 0])
     expect(estatua.a).toBeCloseTo(PEDESTAL_M[0], 6)
     expect(estatua.b).toBeCloseTo(PEDESTAL_M[1], 6)
     expect(estatua.mira).toEqual([-1, 0]) // -a: hacia la calle del norte

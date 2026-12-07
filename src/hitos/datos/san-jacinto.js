@@ -109,8 +109,6 @@ function cuerpoNorte({ a0, b0, fondo }) {
     })),
   ]
 }
-/** Con su vida: cada parte, de `nace` a `muere`. */
-const conVida = (partes, vida) => partes.map((p) => ({ ...p, ...vida }))
 
 /**
  * 1936 y 1946 (#639): el mercado en el lugar del plano DCN de 1936, no en la manzana heredada de 1772. Desde la
@@ -159,32 +157,23 @@ export const solarDelMercado = Object.freeze({
   ],
 })
 
-const porEtapaDelMercado = [
-  ...recintoMercado.map((poligono) => ({ nace: 4, muere: 5, poligono })),
-  ...RECINTO_MERCADO_1936.map((poligono) => ({ nace: 5, poligono })),
-]
+// desde 1911: el plano de Razetti lo dibuja en L como el de 1936 (#639)
+const porEtapaDelMercado = RECINTO_MERCADO_1936.map((poligono) => ({ nace: 4, poligono }))
 
 export const mercadoSanJacinto = Object.freeze({
   id: 'mercado-san-jacinto', nombre: 'Mercado de San Jacinto', ...mercado, nace: 4, muere: 0,
-  // 1911 en la manzana heredada; desde 1936, en el lugar del plano de 1936 (#639)
+  // desde 1911, en el lugar del plano de 1936, que el de Razetti de 1911 dibuja igual (#639)
   planta: [], solarCompleto: true,
-  plantaPorEpoca: [
-    { nace: 4, muere: 5, poligonos: recintoMercado, suprime: recintoMercado },
-    { nace: 5, poligonos: RECINTO_MERCADO_1936, suprime: RECINTO_MERCADO_1936 },
-  ],
+  plantaPorEpoca: [{ nace: 4, poligonos: RECINTO_MERCADO_1936, suprime: RECINTO_MERCADO_1936 }],
   suprimePorEpoca: porEtapaDelMercado, sinArbolesPorEpoca: porEtapaDelMercado,
-  partes: [
-    ...conVida(cuerpoNorte({ a0: -CUERPO_NORTE.fondo / 2, b0: CUERPO_NORTE.ancho / 2, fondo: CUERPO_NORTE.fondo }), { muere: 5 }),
-    ...conVida(partes1936, { nace: 5 }),
-  ],
-  fuente: `${PEREZ} (el proyecto de 1895 y su estructura metálica, por Silva, 2010, p. 213, de segunda mano; fotos de El Cojo Ilustrado del 1-11-1897); contorno «Mercado Principal» del plano DCN de 1936, contrastado con el «43» del plano de Razetti de 1911 y con el plano de 1946; el mercado sobre los cimientos de la iglesia: ${DAVILA}`,
+  partes: partes1936,
+  fuente: `${PEREZ} (el proyecto de 1895 y su estructura metálica, por Silva, 2010, p. 213, de segunda mano; fotos de El Cojo Ilustrado del 1-11-1897); contorno «Mercado Principal» del plano DCN de 1936, contrastado con el «43» del plano de Razetti de 1911 (la misma L desde la misma esquina) y con el plano de 1946; el mercado sobre los cimientos de la iglesia: ${DAVILA}`,
   verificar: [
     'Alturas sin fuente: ninguna está medida. Pérez Gallego solo dice que el cuerpo central era «de mayor altura y ancho que los laterales» y que el volumen de delante tenía dos pisos.',
-    'En 1911, el contorno de 1936 llevado a la manzana del mapa (la de 1772), contra su esquina noreste. Solo el cuerpo norte (83 × 44 m): con el cuerpo sur, R13 retiraba la manzana y sus casas.',
-    'Desde 1936 (#639), en el lugar del plano DCN de 1936: la L del cuerpo norte (83 × 41 m), el escalón que entra en la plaza (14 × 10 m) y el cuerpo sur (45 × 58 m); lecturas en docs/san-jacinto-georreferencia.json. El frente va recto, sin sus salientes. El escalón (4,5 m, techo plano) y el cuerpo sur (puestos según el plano de Manrique; nave baja de zinc) no tienen descripción: ninguna altura está medida.',
+    'Desde 1911 (#639), en el lugar del plano DCN de 1936, que el de Razetti de 1911 dibuja igual (la cuadra se parte desde 1911, tools/geo/referencias/1936-cuadras.json): la L del cuerpo norte (83 × 41 m), el escalón que entra en la plaza (14 × 10 m) y el cuerpo sur (45 × 58 m); lecturas en docs/san-jacinto-georreferencia.json. El frente va recto, sin sus salientes. El escalón (4,5 m, techo plano) y el cuerpo sur (puestos según el plano de Manrique; nave baja de zinc) no tienen descripción: ninguna altura está medida.',
     'Los anchos de los tres cuerpos (27, 34 y 22 m) salen del plano de Manrique de 1896 en la figura 2 de Dávila (0,25 m por píxel), ajustados a los 83 m del contorno de 1936. Que las cumbreras corran de norte a sur y el frente de mampostería dé a la calle del norte sale de esa figura y de la foto de 1897 con los rieles del tranvía.',
     'Los techos van a dos aguas, bajos y de color zinc: las «bóvedas rebajadas de metal galvanizado» no se modelan como bóvedas. El frente lleva dos hileras de vanos de arco sin el orden «neoclásico» que dice la fuente.',
-    'Las refacciones de 1928 (fundaayc.com) no se distinguen: 1936 y 1946 van iguales, y de 1911 solo cambian el lugar y el cuerpo sur.',
+    'Las refacciones de 1928 (fundaayc.com) no se distinguen: 1911, 1936 y 1946 van iguales.',
     'El final del mercado: «desaparición en 1942» según fundaayc.com; dejó de funcionar en 1947 según guiaccs.com; el plano levantado con fotos de 1946 todavía rotula «Mercado Principal». Va en pie en 1946, con la contradicción sin resolver.',
   ],
 })
