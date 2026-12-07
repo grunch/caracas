@@ -12,17 +12,20 @@
  * la ropa sugiere los años cuarenta), con las personas de escala: unos 4–4,5 m de alto y un fuste de 0,6–0,7 m de
  * diámetro. Las proporciones entre las piezas salen de la misma foto. Todo es estimado: ninguna medida está escrita.
  *
- * El lugar, por época:
+ * El lugar, por época, siempre dentro de la plaza de esa época (regla del dueño, #656), del lado más cercano a donde lo
+ * ponen las fuentes; nunca sobre la calzada, dentro del mercado ni sobre lo que choca en la plaza:
  * - 1843: en el centro del cuadro de la plaza. El Troudi lo pone en la plazuela de la esquina, y otra crónica dice que
  *   en los años sesenta volvió «a su sitio original», el centro; Esteva-Grillet dice «frente a la fachada del
  *   templo», que da al norte, a la calle. El cuadro no es un borde leído en el plano.
- * - 1889: en la esquina noroeste del solar del mercado «23» de Mestre, en el pasaje del norte: «la esquina del
- *   antiguo mercado» desde 1866 (Capriles), donde lo ponen después las memorias.
- * - 1911–1946: en la acera norte, delante del extremo oeste del frente del mercado de 1936. Moya Martínez: el frente
- *   del mercado llegaba «exactamente hasta donde estuvo ubicado, últimamente, “El Reloj de Piedra”, al frente de los
- *   Almacenes Caracas», con el «pedestal cilíndrico» «sobre la acera norte»; *Caracas ayer*: «frente al puesto de
- *   flores, en la parte norte del mercado». La foto lo muestra pegado al alero. Que estuviera ahí ya en 1911 no está
- *   verificado: las memorias son de los años treinta y cuarenta.
+ * - 1889: en la plaza B, a 1,5 m de la baranda oriental, a la altura del frente norte del solar del mercado «23»: el
+ *   punto de la plaza más cercano a «la esquina del antiguo mercado», donde lo pone desde 1866 J. Fernando Capriles
+ *   (sin fuente citada). La esquina misma queda al otro lado del pasaje, a unos 20 m.
+ * - 1911–1946: en la esquina noreste de la plaza, junto a la esquina noroeste del mercado de 1936, con su cara sur en
+ *   la línea del frente. Moya Martínez: el frente del mercado llegaba «exactamente hasta donde estuvo ubicado,
+ *   últimamente, “El Reloj de Piedra”, al frente de los Almacenes Caracas», con el «pedestal cilíndrico» «sobre la
+ *   acera norte»; *Caracas ayer*: «frente al puesto de flores, en la parte norte del mercado». La foto lo muestra
+ *   junto al alero. Va en la plaza y no en la acera, a 1,8 m de la pared del mercado. Que estuviera ahí ya en 1911 no
+ *   está verificado: las memorias son de los años treinta y cuarenta.
  */
 import { enSolar, CUADRA_MESTRE, MERCADO_1936 } from './san-jacinto.js'
 import { aMetrosDelMarco } from './trazado-suelo.js'
@@ -44,8 +47,9 @@ export const RELOJ_DE_SOL = Object.freeze({
 export const altoDelReloj = ({ basa, fuste, anillo, collarino, cornisa, esfera, disco }) =>
   basa.alto + fuste.alto + anillo.alto + collarino.alto + cornisa.alto + esfera.radio * 0.85 + 2 * disco.radio
 
-const AL_FRENTE_M = 1.5 // del frente (del mercado o del solar) al centro del reloj: pegado al alero, como en la foto
-const DESDE_LA_ESQUINA_M = 1.5 // de la esquina noroeste hacia el este, a lo largo del frente
+const DE_LA_BARANDA_M = 1.5 // 1889: de la baranda oriental de la plaza al centro del reloj, por dentro
+const DE_LA_PARED_M = 1.8 // 1911–1946: de la pared oeste del mercado al centro (1 m de junta hasta la plaza, 0,8 adentro)
+const DEL_FRENTE_M = 0.5 // 1911–1946: del frente del mercado al centro, hacia el norte: la cara sur de la basa en la línea
 const LADO_CHOQUE_M = 1 // lo que choca a pie: la basa, de 0,9 m entre caras
 
 /**
@@ -57,7 +61,9 @@ export function relojesPorEpoca(marco) {
   const aMetros = aMetrosDelMarco(marco)
   const [ux, uy] = marco.eje.map((v) => v / Math.hypot(...marco.eje))
   const mira = Object.freeze([uy, ux]) // el sur del plano (+y) en el marco, como lo lleva aMetrosDelMarco
-  const [aSolar, bSolar] = aMetros(enSolar(CUADRA_MESTRE.solar.oeste[1], CUADRA_MESTRE.solar.sur[0]))
+  // 1889: el frente norte del solar 23 (a) y la baranda oriental de la plaza B (b)
+  const [aSolar] = aMetros(enSolar(CUADRA_MESTRE.solar.oeste[1], CUADRA_MESTRE.solar.sur[0]))
+  const [, bBaranda] = aMetros(enSolar(CUADRA_MESTRE.plaza.oeste[0], CUADRA_MESTRE.solar.sur[0]))
   const [aFrente, bEsquina] = aMetros(MERCADO_1936.esquinaPx)
   const enEpoca = (nace, muere, a, b, sobre) => {
     const [x, y] = rectanguloPx(marco, 0, 0, a, b)[0]
@@ -66,9 +72,9 @@ export function relojesPorEpoca(marco) {
   return Object.freeze([
     // en 1843, sobre la terraza de la plaza (la losa a nivel del ancla del hito): en la cuesta, el terreno queda debajo
     enEpoca(2, 3, 0, 0, 'terraza'),
-    enEpoca(3, 4, aSolar - AL_FRENTE_M, bSolar - DESDE_LA_ESQUINA_M),
+    enEpoca(3, 4, aSolar, bBaranda + DE_LA_BARANDA_M),
     // hasta 1946, la última época: se desmontó hacia 1953 (el modo de hoy no es una época: no lo muestra)
-    enEpoca(4, undefined, aFrente - AL_FRENTE_M, bEsquina - DESDE_LA_ESQUINA_M),
+    enEpoca(4, undefined, aFrente - DEL_FRENTE_M, bEsquina + DE_LA_PARED_M),
   ])
 }
 
