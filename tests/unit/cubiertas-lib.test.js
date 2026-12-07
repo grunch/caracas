@@ -101,6 +101,10 @@ describe('prepararCubiertas: una casa que falta en una época y vuelve igual en 
 
 
 describe('huellasSha256: la procedencia que la puerta compara con la ciudad medida', () => {
+  test('da la misma huella que tools/geo/cierre_fase6.py para la misma ciudad (el valor está fijo en los dos tests)', () => {
+    const datos = { vertices: [0, 0, 10, 0, 10.1, 10, 1.5, 2.5, 4, 2, 3, 3], techos: [0, 3, 0, 0, 3, 3, 0, 0] }
+    expect(huellasSha256(datos)).toBe('3bf2d2092a6e3564e4b877635739747e546eab6f03a82524cb552356ac07c139')
+  })
   test('el sha256 de los vértices en float32 y de [inicio, cuántos] de cada techo en uint32, como cierre_fase6.py', () => {
     const datos = { vertices: new Float32Array([0, 0, 10, 0, 10.1, 10]), techos: new Uint32Array([0, 3, 2, 9]) }
     const bytes = Buffer.concat([Buffer.from(datos.vertices.buffer), Buffer.from(new Uint32Array([0, 3]).buffer)])
