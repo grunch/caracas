@@ -3,6 +3,7 @@
 // sirve: el campo de distancia a las manzanas de cada época (plano/suelo-manzanas*.png, positivo adentro) y los
 // recintos de los hitos (src/hitos/plantas.js). Lógica pura, sin efectos.
 import { compartenArea, puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { FRACCION_DENTRO } from '../../tools/cuadras-1936-lib.mjs'
 
 const ADENTRO = 128 // el byte de 0 m es 127,5 (tools/suelo-manzanas-lib.mjs, codificar): de 128 para arriba es manzana
 
@@ -292,15 +293,29 @@ function cedeAnte({ huella, corrida }, cajas) {
  * 12 m sin cruzar una calle (`tools/geo/frentes_1936.py::casas_por_frente`), y acá no se comprueba. Así que en 1936
  * excusa la muerte de cualquier heredada que una casa nueva pisa o tiene a la holgura de su fachada, pero nunca menos.
  *
+ * 6. **Una cuadra del plano de la época sustituyó su manzana** (#639, `tools/geo/referencias/1936-cuadras.json`): el
+ *    generador quita la heredada que tiene la mitad o más (`FRACCION_DENTRO`) de su área en la zona de la cuadra y pone
+ *    en su lugar las unidades del plano, con casas nuevas (`tools/cuadras-1936-lib.mjs::sustituidasPorCuadras`). El
+ *    suelo puede seguir siendo manzana —la de las unidades—, pero ya no es la de esas casas. `cuadras` son las zonas de
+ *    las cuadras de la época, y la fracción se mide con los texeles de la manzana vieja en el campo.
+ *
+ * **Lo que la regla 6 no distingue** (declarado): la fracción sale de los centros de los texeles del campo (2 m) y no
+ * del área del límite de la manzana, así que una heredada con casi justo la mitad en la zona puede caer del otro lado
+ * del umbral que el generador; y dos manzanas que el campo no separa se miden juntas.
+ *
  * Lo que queda como falta: la casa desapareció, su suelo sigue siendo manzana —todo él—, ningún hito la cubre y
  * no hay calzada de 1936 ni casa nueva encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
  */
-export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], nuevas = [] }) {
+export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], nuevas = [], cuadras = [] }) {
   const zonas = recintos.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
   const enUnRecinto = (p) => zonas.some(({ poligono, caja: [x0, y0, x1, y1] }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono))
   const pisaUnHito = (k) => enUnRecinto(centroDe(antes.campo, k))
   // la manzana se retira entera: no queda en pie ninguno de sus texeles (los campos pueden tener cajas distintas)
   const sigueEnPie = (k) => hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, centroDe(antes.campo, k)))
+  // 6: la mitad o más de la manzana vieja en la zona de una cuadra de la época
+  const zonasDeCuadra = cuadras.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
+  const enLaZona = ({ poligono, caja: [x0, y0, x1, y1] }, p) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono)
+  const sustituida = (manzana) => zonasDeCuadra.some((z) => manzana.filter((k) => enLaZona(z, centroDe(antes.campo, k))).length >= FRACCION_DENTRO * manzana.length)
   const motivos = new Map() // por texel de la manzana de antes: por qué la R13 no explica sus muertes (null: sí)
   const suyos = new Map()   // por texel: los texeles de su manzana en la época vieja
   const sin = []
@@ -311,6 +326,7 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], n
     if (!motivos.has(k)) {
       const manzana = manzanaDe(antes.campo, antes.canal, k)
       const motivo = !manzana.length ? 'no estaba en una manzana'
+        : sustituida(manzana) ? null
         : manzana.some(sigueEnPie) ? 'su manzana sigue en pie'
           : manzana.some(pisaUnHito) ? null : 'ningún hito pisa su manzana'
       const texeles = new Set(manzana)
