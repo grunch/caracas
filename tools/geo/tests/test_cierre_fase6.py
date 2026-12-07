@@ -107,6 +107,17 @@ def test_la_huella_de_la_ciudad_es_la_de_sus_vertices_y_techos_en_float32_como_e
     assert huellas_sha256({**ciudad, 'vertices': [0, 0, 10, 0, 10.2, 10]}) != esperado
 
 
+def test_la_huella_no_cuenta_los_vertices_que_ningun_techo_usa_como_el_pak():
+    # #614, fase 3.1: el pak ya no lleva los vértices huérfanos (tools/empacar-lib.mjs los saca y renumera los
+    # techos, en el orden de los techos); la huella de la ciudad medida tiene que seguir siendo la del pak
+    from cierre_fase6 import huellas_sha256
+    compacta = {'vertices': [0, 0, 10, 0, 10.1, 10, 1.5, 2.5, 4, 2, 3, 3], 'techos': [[0, 3, 2, 0, 9], [3, 3, 1, 9, 7]]}
+    con_huerfanos = {'vertices': [9, 9, 8, 8, 1.5, 2.5, 4, 2, 3, 3, 7, 7, 0, 0, 10, 0, 10.1, 10],
+                     'techos': [[6, 3, 2, 0, 9], [2, 3, 1, 9, 7]]}
+    assert huellas_sha256(con_huerfanos) == huellas_sha256(compacta)
+    assert huellas_sha256(compacta) == '3bf2d2092a6e3564e4b877635739747e546eab6f03a82524cb552356ac07c139'
+
+
 def test_en_una_union_en_t_la_cumbrera_del_frente_gana_el_empate():
     # el ala lateral nace en la cumbrera del frente: las dos quedan a la misma distancia del eje
     c = (True, True, False)

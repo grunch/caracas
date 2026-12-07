@@ -58,6 +58,6 @@ describe('el pedido temprano de index.html', () => {
   })
 
   test('si el release no trae el compacto, pide el clásico ahí mismo, sin esperar al JS del visor', () => {
-    expect(html).toMatch(/__temprano\['datos\/relieve\.bin'\]\s*=/)
+    expect(html).toMatch(/temprano\('datos\/relieve\.bin', /)
   })
 })

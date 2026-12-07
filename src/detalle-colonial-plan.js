@@ -4,6 +4,8 @@ const FIN_COMPLETAS=4+epocasCompletas.length
 import epocasRetiro from './manzanas/epocas-retiro.json'
 import retiros from './manzanas/retiro-1772-piloto.json'
 import {puntoEnPoligono} from './hitos/suprimir.js'
+import {anclaDeVertice} from './ancla.js'
+import {posicionDeVertice} from './posicion-compacta.js'
 export const PILOTO_COLONIAL = [
  {id:'U1772-0080',poligono:[[8804.926,7177.362],[8850.839,6921.014],[9035.975,6955.786],[8986.062,7216.633]]},
  {id:'U1772-0095',poligono:[[9094.898,6749.251],[9137.991,6497.003],[9390.107,6543.511],[9342.907,6798.433]]},
@@ -19,18 +21,18 @@ function enBorde(p,poligono){
   return t>=-.001&&t<=1.001&&Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz)<.3})
 }
 /** Se leen los triángulos YA extruidos: la altura y el reparto son los mismos de la fachada nativa. */
-export function extraerFrentes({atributos:a,indices},manzanas){
- const salida=[],vistos=new Set(),p=a.position
+export function extraerFrentes(paquete,manzanas){
+ const {atributos:a,indices}=paquete,salida=[],vistos=new Set(),en=v=>posicionDeVertice(paquete,v)
  for(let j=0;j<indices.length;j+=3){
   const k=indices[j],info=k*4
   if(a.aInfo[info+2]<256||a.aInfo[info+2]%256!==0||a.aVida[k*2]<1||a.aVida[k*2]>=FIN_COMPLETAS||a.aVida[k*2]>=(a.aVida[k*2+1]||7)||a.aPared[k*3+1]<1.8||Math.abs(a.normal[k*3+1])>.01||a.aTecho[k*4+3]>.5)continue
-  const ancla=Array.from(a.aAncla.slice(k*2,k*2+2)),m=manzanas.find(m=>puntoEnPoligono(ancla,m.poligono))
+  const ancla=anclaDeVertice(paquete,k),m=manzanas.find(m=>puntoEnPoligono(ancla,m.poligono))
   if(!m)continue
-  const bajos=Array.from(indices.slice(j,j+3)).filter(v=>Math.abs(p[v*3+1])<.001).sort((x,y)=>a.aPared[x*3]-a.aPared[y*3])
+  const bajos=Array.from(indices.slice(j,j+3)).filter(v=>Math.abs(en(v)[1])<.001).sort((x,y)=>a.aPared[x*3]-a.aPared[y*3])
   if(bajos.length!==2)continue
   const [v,w]=bajos,desde=a.aPared[v*3],hasta=a.aPared[w*3],du=hasta-desde
   if(du<.5)continue
-  const b=[p[v*3],p[v*3+2]],c=[p[w*3],p[w*3+2]]
+  const pv=en(v),pw=en(w),b=[pv[0],pv[2]],c=[pw[0],pw[2]]
   const nace=a.aVida[k*2],muere=a.aVida[k*2+1]||7
   const contornos=[{poligono:m.poligono,vida:[1,4]},...(m.contornos??[])]
   const contorno=contornos.find(t=>nace<t.vida[1]&&muere>t.vida[0]&&[b,c,[(b[0]+c[0])/2,(b[1]+c[1])/2]].every(p=>enBorde(p,t.poligono)))

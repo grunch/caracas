@@ -99,7 +99,7 @@ describe('el papel antes de la ciudad: la hoja en tinta de cada época', () => {
   })
 
   test('el vértice del suelo manda hacia dónde sube el terreno, sin la ola ni la exageración', () => {
-    expect(vertexShader).toContain('vPendiente = aInfo.w < 0.5 ? pendienteEn(position.xz) : vec2(0.0);')
+    expect(vertexShader).toContain('vPendiente = aInfo.w < 0.5 ? pendienteEn(enMundo.xz) : vec2(0.0);')
     expect(fragmentShader).toContain('varying vec2 vTerreno; varying vec2 vPendiente;')
     const fn = GLSL_RELIEVE.slice(GLSL_RELIEVE.indexOf('vec2 pendienteEn'), GLSL_RELIEVE.indexOf('vec2 terrenoEn'))
     expect(fn).toContain('relieveCrudo')

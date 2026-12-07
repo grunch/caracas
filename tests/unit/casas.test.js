@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MeshBasicMaterial } from 'three'
+import { MeshBasicMaterial, Sphere } from 'three'
 import { crearCasas } from '../../src/casas.js'
 import { partesDeCiudad } from '../../src/ciudad-partes.js'
 import { empacarTecho } from '../../src/ciudad.js'
@@ -23,6 +23,8 @@ function ciudad() {
   const mallas = baldosasDe({}).map((b) => casas.agregar(b))
   return { casas, mallas, material, materialDeSombra }
 }
+/** La esfera de una malla, en metros del mundo: la geometría la guarda en pasos desde el origen de su baldosa. */
+const enMundo = (malla) => new Sphere().copy(malla.geometry.boundingSphere).applyMatrix4(malla.matrixWorld)
 const dibujados = (malla) => (malla.visible ? malla.geometry.groups.reduce((s, g) => s + g.count, 0) : 0)
 
 describe('crearCasas', () => {
@@ -70,21 +72,21 @@ describe('crearCasas', () => {
     const [centro, lejos] = baldosasDe({}).map((b) => casas.agregar(b))
     expect(lejos.visible).toBe(false)
     expect(centro.visible).toBe(true)
-    expect(centro.geometry.boundingSphere.center.y).toBeGreaterThan(40)
+    expect(enMundo(centro).center.y).toBeGreaterThan(40)
   })
   it('la esfera de cada baldosa cubre la hoja lisa y, con relieve, también la baldosa levantada', () => {
     const { casas, mallas } = ciudad()
     const [centro] = mallas
-    const lisa = centro.geometry.boundingSphere.clone()
+    const lisa = enMundo(centro)
     expect(lisa.radius).toBeCloseTo(casas.baldosas[0].esfera.radio, 10)
     casas.ponerRelieve((x) => 200 + x) // una ladera
-    const alzada = centro.geometry.boundingSphere
+    const alzada = enMundo(centro)
     expect(alzada.radius).toBeGreaterThan(lisa.radius + 100)
     // un punto de la baldosa, en la hoja y arriba en la ladera, queda dentro
     const [x, , z] = casas.baldosas[0].esfera.centro
     for (const y of [0, 200 + x]) expect(Math.hypot(x - alzada.center.x, y - alzada.center.y, z - alzada.center.z)).toBeLessThan(alzada.radius)
     casas.ponerRelieve(null)
-    expect(centro.geometry.boundingSphere.radius).toBeCloseTo(lisa.radius, 10)
+    expect(enMundo(centro).radius).toBeCloseTo(lisa.radius, 10)
   })
   it('dice hasta dónde llegan las casas y cuánto hay y se dibuja', () => {
     const { casas } = ciudad()
