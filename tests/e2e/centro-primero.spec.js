@@ -46,7 +46,7 @@ test('sin pak del centro (un release anterior), la ciudad llega como siempre', a
   await page.route('**/datos/ciudad-centro.pak', (ruta) => ruta.fulfill({ status: 404 }))
   await page.goto('/?sinintro&sinsw')
   await page.waitForFunction(() => window.lab?.ready === true)
-  test.skip(!(await hayDato(page, 'datos/crece.json', 'json')), 'sin la ciudad real (datos fuera del repo)')
+  test.skip(!(await hayDato(page, 'datos/crece.json', 'json')), 'sin datos/crece.json (la ciudad real, fuera del repo)')
   await page.waitForFunction(() => window.lab.casasListas === true, null, { timeout: 120_000 })
   const claves = await page.evaluate(() => window.lab.casas.baldosas.map((b) => `${b.id}|${b.pase}`))
   expect(claves.length).toBeGreaterThan(0)
