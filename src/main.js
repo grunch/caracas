@@ -847,12 +847,16 @@ const reloj = new Timer()
 // (src/resolucion.js). En las capturas y con render por software no: ahí importa que el cuadro sea el mismo
 const resolucion = params.has('capture') || porSoftware ? null
   : crearResolucionAdaptable({ maxima: renderer.getPixelRatio(), minima: renderer.getPixelRatio() > 1 ? 1 : 0.75 })
+// el lienzo se queda con sus píxeles de siempre: con menos resolución, el acabado dibuja en una parte de su destino
+// y la estira (sin recrear texturas); sin pasada de acabado no hay destino y cambian los píxeles del lienzo
+const PIXELES_DEL_LIENZO = renderer.getPixelRatio()
+const ponerPixeles = (p) => { if (!acabado.escalar(p / PIXELES_DEL_LIENZO)) renderer.setPixelRatio(p) }
 let tic = 0
 // ?medir: un panel con lo que cuesta cada cuadro (src/medir-panel.js); con él la vista se dibuja sin parar
 const medicion = !params.has('medir') ? null : crearPanelDeMedicion({
   contenedor: document.body,
   leer: () => ({
-    llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio(),
+    llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio() * acabado.estado.escala,
     lienzo: [renderer.domElement.width, renderer.domElement.height],
     heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
     nivel: NIVELES[planoBase.puesto]?.lado ?? null, calidad: minimo ? 'mínima' : liviano ? 'liviana' : 'completa',
@@ -921,14 +925,14 @@ renderer.setAnimationLoop((t) => {
   if (medicion) pedirCuadro(1)
   if (pendientes <= 0) {
     // la vista quedó quieta: si venía dibujándose con menos píxeles, un último cuadro con todos, en este mismo
-    // callback (cambiar la proporción borra el lienzo: sin dibujar ahora, se vería un cuadro en blanco)
+    // callback (sin pasada de acabado, cambiar la proporción borra el lienzo: sin dibujar ahora, se vería un cuadro en blanco)
     const nitida = resolucion?.quieta() ?? null
     if (nitida === null) {
       // nadie pidió un cuadro: de paso, se sube a la GPU una baldosa de casas o de hitos de las que todavía no se vieron
       if (!casas.subirUna(renderer) && !hitos?.subirUna(renderer) && !hitosSilencio?.subirUna(renderer)) hitosSilencioLejos?.subirUna(renderer)
       return
     }
-    renderer.setPixelRatio(nitida)
+    ponerPixeles(nitida)
     pendientes = 1
   }
   pendientes--
@@ -939,7 +943,7 @@ renderer.setAnimationLoop((t) => {
     racha = tic - ticDibujado === 1 ? racha + 1 : 0
     // (mientras llega la ciudad no se mide: ahí los cuadros lentos son de la carga, no de dibujar)
     const cambio = casasListas && racha >= RACHA_DE_MOVIMIENTO ? resolucion.cuadro(ahora - msDibujado) : null
-    if (cambio !== null) renderer.setPixelRatio(cambio)
+    if (cambio !== null) ponerPixeles(cambio)
     ticDibujado = tic
     msDibujado = ahora
   }
