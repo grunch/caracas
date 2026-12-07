@@ -30,7 +30,7 @@
       "topes": {
         "triangulosCentro": 4700000,
         "triangulosValle": 4700000,
-        "llamadasValle": 500,
+        "llamadasValle": 420,
         "vramGeometriaMB": 405,
         "vramTexturasMB": 565,
         "heapMB": 380

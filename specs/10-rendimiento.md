@@ -115,7 +115,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
 |---|---|---|
 | `triangulosCentro` | 1 672 386 / 2 000 000 / 2 000 000 (era 2 852 936 antes del #614, 1.1: meta cumplida) | 4 559 004 / 4 700 000 / 2 500 000 (era 6 341 974) |
 | `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 4 527 856 / 4 700 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
-| `llamadasValle` | 153 / 200 / 200 (era 293) | 484 / 500 / 300 (era 778) |
+| `llamadasValle` | 143 / 200 / 200 (era 293) | 404 / 420 / 300 (era 778) |
 | `vramGeometriaMB` | 332,2 / 340 / 200 (era 366,2 antes del #614, 2.1) | 398,0 / 405 / 250 (era 454,4) |
 | `vramTexturasMB` | 213,4 / 220 / 150 | 551,1 / 565 / 300 |
 
@@ -305,6 +305,9 @@ casas salen con los mismos índices y no más lentas).
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
 - **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
   los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
+- **Los hitos van en baldosas de 1 024 m** (`LADO_BALDOSA_HITOS_M`, `src/hitos/baldosas-hitos.js`), no en las de 512 m de
+  las casas: cada baldosa es una llamada de dibujo y otra en el pase de sombras, y eran 124 en el valle de 1946;
+  ahora 44, con menos de 1 % más de triángulos. El juego de 1946 sigue en 512 m: su detalle va por baldosa (#614, 1.5).
 - **Los atributos de los hitos van compactos** (`src/hitos/compactar.js`): la normal en bytes normalizados, la vida en
   bytes y `aHito` en enteros de 16 bits; 61 bytes por vértice en vez de 84. `aColor` (lleva parámetros de hasta 421),
   `aUv` (metros, leída al milímetro) y `aAncla` (la altura de apoyo) siguen en float32 (#614, fase 2.1).
