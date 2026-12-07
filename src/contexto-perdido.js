@@ -33,10 +33,11 @@ export function bajarNivel({ liviano, minimo }, perdidas) {
 }
 
 /**
- * El contexto volvió: 'recargar' (queda anotada una pérdida más, y la recarga arranca más abajo) o 'avisar' si
- * ya estaba en el mínimo o la pérdida no se puede anotar (recargaría al mismo nivel, y otra vez).
+ * Se perdió el contexto. Qué hacer cuando vuelva: 'recargar' (la pérdida queda anotada desde ya, así la recarga
+ * arranca más abajo también si el contexto no vuelve y la persona recarga a mano) o 'avisar' si ya estaba en el
+ * mínimo o la pérdida no se puede anotar (recargaría al mismo nivel, y otra vez).
  */
-export function alRestaurar({ minimo, almacen, perdidas }) {
+export function alPerder({ minimo, almacen, perdidas }) {
   if (minimo) return 'avisar'
   try {
     almacen().setItem(CLAVE_PERDIDAS, String(perdidas + 1))

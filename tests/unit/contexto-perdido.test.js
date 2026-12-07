@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { CLAVE_PERDIDAS, leerPerdidas, bajarNivel, alRestaurar } from '../../src/contexto-perdido.js'
+import { CLAVE_PERDIDAS, leerPerdidas, bajarNivel, alPerder } from '../../src/contexto-perdido.js'
 import { preferenciaDeEnergia } from '../../src/calidad.js'
 
 /** Un sessionStorage de mentira; `roto`: lanza al leer y al escribir (modo privado, cookies bloqueadas). */
@@ -53,29 +53,35 @@ describe('el nivel baja un escalón por cada contexto perdido', () => {
   })
 })
 
-describe('qué hacer cuando el contexto vuelve', () => {
+describe('qué hacer cuando se pierde el contexto', () => {
   test('recarga con un nivel menos, y lo deja anotado', () => {
     const { almacen, datos } = almacenDe()
-    expect(alRestaurar({ minimo: false, almacen, perdidas: 0 })).toBe('recargar')
+    expect(alPerder({ minimo: false, almacen, perdidas: 0 })).toBe('recargar')
     expect(datos[CLAVE_PERDIDAS]).toBe('1')
-    expect(alRestaurar({ minimo: false, almacen, perdidas: 1 })).toBe('recargar')
+    expect(alPerder({ minimo: false, almacen, perdidas: 1 })).toBe('recargar')
     expect(datos[CLAVE_PERDIDAS]).toBe('2')
+  })
+
+  test('la pérdida queda anotada al perderlo, no al volver: si no vuelve y se recarga a mano, también arranca más abajo', () => {
+    const { almacen } = almacenDe()
+    alPerder({ minimo: false, almacen, perdidas: 0 }) // el contexto nunca vuelve; la persona toca «Recargar»
+    expect(bajarNivel({ liviano: false, minimo: false }, leerPerdidas(almacen))).toEqual({ liviano: true, minimo: false })
   })
 
   test('en el nivel mínimo ya no hay a dónde bajar: avisa en vez de recargar sin fin', () => {
     const { almacen, datos } = almacenDe({ [CLAVE_PERDIDAS]: '2' })
-    expect(alRestaurar({ minimo: true, almacen, perdidas: 2 })).toBe('avisar')
+    expect(alPerder({ minimo: true, almacen, perdidas: 2 })).toBe('avisar')
     expect(datos[CLAVE_PERDIDAS]).toBe('2')
   })
 
   test('si no puede anotar la pérdida (almacén bloqueado) tampoco recarga: volvería al mismo nivel', () => {
-    expect(alRestaurar({ minimo: false, almacen: almacenDe({}, { roto: true }).almacen, perdidas: 0 })).toBe('avisar')
+    expect(alPerder({ minimo: false, almacen: almacenDe({}, { roto: true }).almacen, perdidas: 0 })).toBe('avisar')
   })
 
   test('de completo a avisar pasan como mucho dos recargas', () => {
     const { almacen } = almacenDe()
     let nivel = { liviano: false, minimo: false }, recargas = 0
-    while (alRestaurar({ minimo: bajarNivel(nivel, leerPerdidas(almacen)).minimo, almacen, perdidas: leerPerdidas(almacen) }) === 'recargar') {
+    while (alPerder({ minimo: bajarNivel(nivel, leerPerdidas(almacen)).minimo, almacen, perdidas: leerPerdidas(almacen) }) === 'recargar') {
       if (++recargas > 5) break
     }
     expect(recargas).toBe(2)

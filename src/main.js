@@ -53,7 +53,7 @@ import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
 import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
-import { leerPerdidas, bajarNivel, alRestaurar, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
+import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
@@ -154,13 +154,15 @@ renderer.domElement.setAttribute('aria-label', 'La ciudad en 3D sobre el plano. 
 // Al volver se recarga con un nivel menos; en el mínimo, o si no vuelve, se avisa (src/contexto-perdido.js)
 const avisarSinMemoria = () => mostrarAviso(document, () => location.reload())
 let esperaDelContexto = 0
+let alVolver = null // qué hacer cuando vuelva el contexto; la pérdida se anota una sola vez, al perderlo
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
+  alVolver ??= alPerder({ minimo, almacen: pestaña, perdidas })
   esperaDelContexto = setTimeout(avisarSinMemoria, ESPERA_DEL_CONTEXTO_MS)
 })
 renderer.domElement.addEventListener('webglcontextrestored', () => {
   clearTimeout(esperaDelContexto)
-  if (alRestaurar({ minimo, almacen: pestaña, perdidas }) === 'recargar') location.reload()
+  if (alVolver === 'recargar') location.reload()
   else avisarSinMemoria()
 })
 const gl = renderer.getContext()

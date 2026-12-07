@@ -38,6 +38,19 @@ test('cada contexto perdido recarga con un nivel menos; en el mínimo avisa y no
   expect(recargas).toBe(0)
 })
 
+test('si el contexto no vuelve, el aviso aparece solo y recargar a mano también baja de nivel', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.goto('/?sinintro&pesado')
+  await page.waitForFunction(() => window.lab?.ready === true)
+  await page.evaluate(() => window.lab.renderer.getContext().getExtension('WEBGL_lose_context').loseContext())
+
+  const boton = page.getByRole('alert').filter({ hasText: 'sin memoria' }).getByRole('button', { name: 'Recargar' })
+  await expect(boton).toBeVisible({ timeout: 15_000 })
+  await Promise.all([page.waitForEvent('load'), boton.click()])
+  await page.waitForFunction(() => window.lab?.ready === true)
+  expect(await nivel(page)).toBe('liviano')
+})
+
 test('una pestaña nueva no hereda las pérdidas de otra', async ({ page, context }) => {
   test.setTimeout(240_000)
   await page.goto('/?sinintro&pesado')
