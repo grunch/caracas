@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { hayDato } from './datos.js'
+import { PASO_ANCLA_M } from '../../src/ancla.js'
 
 // Vista chica: estos tests dibujan la ciudad levantada varias veces y en CI el render es por software
 // (SwiftShader); a tamaño completo le quitan la CPU a los tests del visor, que corren en paralelo.
@@ -162,21 +163,26 @@ test('con la ciudad real, las casas genéricas no pisan la Plaza Bolívar', asyn
   const hay = await hayDato(page, 'datos/crece.json', 'json')
   test.skip(!hay, 'sin la ciudad real (datos fuera del repo)')
   await page.waitForFunction(() => window.lab.casasListas === true, null, { timeout: 60000 })
-  const pisan = await page.evaluate(() => {
+  const pisan = await page.evaluate((PASO_ANCLA_M) => {
     let n = 0
     // las casas van en una malla por baldosa (src/casas.js): se miran todas
     for (const { malla } of window.lab.casas.baldosas) {
-      const { aAncla, aVida } = malla.geometry.attributes
+      const { aAncla, aVida, position, aFino } = malla.geometry.attributes
+      // el ancla viaja como desplazamiento desde su vértice, en pasos de 2 cm (src/ancla.js), y el vértice en las
+      // unidades de su malla (src/posicion-compacta.js): se arma en metros del mundo como lo hace el shader
+      const enMundo = (i, eje) => malla.position.getComponent(eje) + (position.getComponent(i, eje) + (aFino ? aFino.getComponent(i, eje) / 256 : 0)) * malla.scale.x
+      const ancla = (i) => [enMundo(i, 0) + aAncla.getX(i) * PASO_ANCLA_M, enMundo(i, 2) + aAncla.getY(i) * PASO_ANCLA_M]
       // el recuadro de la plaza (86 × 82 m) alrededor de su centro, con margen: ningún techo que viva con ella tiene el ancla ahí
       for (let i = 0; i < aAncla.count; i++) {
         // la plaza es hito desde la época 1: cuenta el techo que vive en alguna época de 1 a 5
         const [nace, muere] = [aVida.getX(i), aVida.getY(i)]
         const viveConLaPlaza = nace < 6 && (muere === 0 || muere > 1)
-        if (Math.abs(aAncla.getX(i) - 4) < 36 && Math.abs(aAncla.getY(i) - 2.5) < 34 && viveConLaPlaza) n++
+        const [x, z] = ancla(i)
+        if (Math.abs(x - 4) < 36 && Math.abs(z - 2.5) < 34 && viveConLaPlaza) n++
       }
     }
     return n
-  })
+  }, PASO_ANCLA_M)
   expect(pisan).toBe(0)
 })
 

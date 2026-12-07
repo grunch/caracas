@@ -286,17 +286,68 @@ Build: 400,5 kB de entrada y 251,9 de workers, dentro de los topes (402/253).
 en las seis épocas (`TEMPLO=san-jacinto TEMPLO_GPU=1 node tests/e2e/capturas-templos.mjs`), con el servidor de
 desarrollo de esta rama antes y después del cambio, y los datos del release.
 
+## 1936: la cuadra del plano (#639)
+
+Desde 1936 la plaza, el mercado y las casas de la cuadra van donde los dibuja el plano DCN de 1936, y no en la manzana
+heredada de 1772. Lecturas en [`san-jacinto-georreferencia.json`](san-jacinto-georreferencia.json) (`cuadra_1936`).
+
+**El generador.** [`tools/geo/referencias/1936-cuadras.json`](../tools/geo/referencias/1936-cuadras.json) lista las
+cuadras que el plano de 1936 parte en unidades propias y el modelo heredaba enteras; por ahora, solo esta. En 1936,
+`tools/manzanas-modernas.mjs` quita las heredadas que tienen al menos la mitad del área en la zona de la cuadra
+(`V1772-37528-0-0`, la manzana del mapa, y `V1772-39407-0-0`, una franja de 6 casas sobre el frente del mercado): sus
+casas y árboles mueren en 1936 y se cuentan como `casasRetiradasPorCuadra`, no como retiradas por un hito, para que
+R13 no las devuelva después. `tools/geo/manzanas_modernas.py` pone en su lugar las dos unidades de casas leídas en el
+plano, recortadas a 3 m de los ejes como toda referencia de 1936, y en la zona descarta la envolvente de las huellas,
+que si no llenaba la cuadra entera. 1946 hereda las unidades. La plaza, el mercado y el pasaje quedan sin manzana.
+
+| | Medida |
+|---|---|
+| Plaza | unos 32 × 47 m (1.291 m²): el blanco del plano (37,5 × 46,5 m) recortado a 3 m del eje de la calle del oeste del modelo, que va por donde la costura de las dos hojas tapa la del plano, y a 1 m del mercado; tres piezas convexas |
+| Pedestal | en el cuadrado del plano (píxel 9340,5; 7077,5), 3 m de lado, a ras |
+| Mercado | la L del plano desde la esquina noroeste de su frente (píxel 9385, 7049): cuerpo norte de 83 × 41 m, escalón de 14 × 10 m y cuerpo sur de 45 × 58 m (6.153 m²) |
+| Unidades de casas | `san-jacinto-oeste`, al sur de la plaza y al oeste del pasaje (3.176 m², 17 casas), y `san-jacinto-sur`, al sur del mercado y al este del pasaje (1.989 m², 13 casas) |
+
+**R13, medido** con `medirHitos` sobre el informe `retiro-1936` regenerado (fuera del repo): ni la plaza ni el mercado
+tocan ninguna manzana en 1936. En `main` el mercado ocupa el 36 % de `V1772-37528-0-0` (chico, se conserva). Con el
+recinto de 1936 sobre la manzana heredada, el mercado ocuparía el 46 % y retiraría la franja `V1772-39407-0-0`: por
+eso la cuadra se parte en el generador y no se mueve solo el hito.
+
+**Decisiones sin fuente.** El borde oeste de la plaza: el plano pierde su calle en la unión de las hojas; se toma el
+eje del modelo con los 3 m de toda cara, y la plaza queda unos 5 m más angosta que en el plano. Las alturas del
+escalón (4,5 m, techo plano) y del cuerpo sur (5,5 m y 2,5 de techo de zinc) no están medidas. El frente del mercado
+va recto, sin los salientes de unos 5 m del plano. Las unidades de casas se leyeron a ojo sobre el mosaico, con un
+error de un par de metros. El pedestal de 1936 va como losa de suelo (30 cm) y no como prisma: el prisma se apoya en
+el ancla del hito, que sigue en el cuadro de antes, más abajo en la cuesta, y la tierra de la plaza lo tapaba.
+
+**1946.** Hereda las dos unidades. El plano de 1946 propone una manzana nueva (`M6-4754-A0`, de las huellas de ese
+plano) sobre la plaza y el mercado; R13 la retira entera (los dos hitos ocupan el 85 %) y no nace ninguna casa en ella.
+
+**Lo regenerado en seco** (`retiro-1936` y `retiro-1946` con esta rama, en una carpeta aparte): en 1936 mueren 22 casas
+heredadas por la cuadra (`casasRetiradasPorCuadra`), nacen 29 más que en `main` (10.457 contra 10.428) y quedan 7.370
+manzanas (7.371); en 1946, 7 heredadas más (15.847) y 10.804 manzanas (10.805). Ningún otro solar de hito cambia.
+
+**Rendimiento** (`tests/e2e/medir-rendimiento.mjs`, SwiftShader, sin GPU, con la máquina cargada por otros procesos):
+triángulos y llamadas iguales a `main` (666.402 en el centro; 899.076 y 138 en el valle); VRAM de geometría 309,8 MB
+contra 309,5; bytes al abrir 12.231.535 contra 12.227.497 (los dos por encima del tope, también en `main`). Los
+tiempos (`casasMs`, tarea más larga) no se comparan: sin GPU y con la máquina compartida varían más que la diferencia.
+Build: `jsAlAbrirKB` 254,3 igual que `main`; `trabajadoresKB` 291,8 contra 291,2 (tope 292), después de acortar los
+textos de `verificar`.
+
+**Capturas** en [`capturas/plaza-venezolano-1936/`](capturas/plaza-venezolano-1936/): `<año>-<cenital|calle>-<color|tinta>-<antes|despues>.webp`,
+1936 y 1946, la misma cámara en `main` y en esta rama (`PV_GPU=1 node tests/e2e/capturas-plaza-venezolano.mjs`), con
+los datos regenerados de cada una; `plano-1936.webp`, el recorte del mosaico de 1936 (a otra escala).
+
 ## Pendiente
 
-- **El mercado queda a caballo de la manzana (R13) y corrido unos 13 m al sur y 8 m al oeste de su contorno de
-  1936**, y el solar de 1889 usa esa misma huella de 1897 llevada hacia atrás (Mestre pinta un cuadro de unos 60 m
+- **En 1889 y 1911 el mercado sigue en la manzana heredada**, corrido unos 9 m al sur y 8 m al oeste de su contorno de
+  1936 (desde 1936 va en su lugar, #639), y el solar de 1889 usa esa misma huella de 1897 llevada hacia atrás (Mestre pinta un cuadro de unos 60 m
   con una franja libre hacia la plaza). Las dos cosas se arreglan con una manzana por época en el generador; hasta
   entonces son un límite declarado, no un resultado.
 - El estudio de Virginia Vivas (Fundapatrimonio, 1997) y los de fray Antonio Bueno (2004, 1998): con ellos se
   cotejan la orientación, las medidas en varas del plano de Lutowsky y la visita de Martí.
 - La manzana por época: desde 1889 la cuadra debería ser la del plano de 1936 (plaza al oeste, mercado al este,
   pasaje entre los dos). Mientras sea la de 1772, el mercado queda a caballo.
-- **El cuerpo sur del mercado** (puestos y ala suroeste): no se modela por R13. Su contorno de 1936 (de x = 9405 a
+- **El cuerpo sur del mercado en 1911** (desde 1936 se modela, #639): no se modela por R13. Su contorno de 1936 (de x = 9405 a
   9520 y de y ≈ 7140 a 7250) mide unos 57 × 55 m (3.135 m²); con él, el mercado (3.652 m²) ocuparía el 67 % de la
   manzana del mapa (10.092 m² desde 1889), por encima del 50 % de «ocupa buena parte», y la regla retiraría la manzana
   entera de 1911 a 1946, con sus 28 casas, también las que el plano de 1936 dibuja al sur del mercado y al oeste del
