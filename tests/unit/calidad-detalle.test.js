@@ -20,7 +20,7 @@ describe('el nivel de calidad', () => {
 describe('los umbrales de detalle, en un solo lugar (#614, fase 1.6)', () => {
   test('cada nivel trae los mismos umbrales', () => {
     const claves = Object.keys(DETALLE.completo).sort()
-    expect(claves).toEqual(['pixelesDeArbol', 'sombraArbolesM', 'sombraConstruidoM'])
+    expect(claves).toEqual(['hitosEnterosM', 'hitosReducidosM', 'pixelesDeArbol', 'sombraArbolesM', 'sombraConstruidoM'])
     for (const nivel of ['liviano', 'minimo']) expect(Object.keys(DETALLE[nivel]).sort(), nivel).toEqual(claves)
   })
 
@@ -70,5 +70,21 @@ describe('los árboles enteros llegan menos lejos en los niveles bajos', () => {
     // Assert
     expect(liviano).toBeCloseTo((completo * c) / l, 6)
     expect(distanciaDeDetalle({ ...vista, pixeles: DETALLE.minimo.pixelesDeArbol })).toBeLessThan(liviano)
+  })
+})
+
+describe('los umbrales del juego reducido de los hitos están en la misma tabla (#614, 1.6)', () => {
+  test('cada nivel dice hasta dónde llega el juego entero y desde dónde el reducido', async () => {
+    const { DETALLE_HITOS } = await import('../../src/hitos/detalle.js')
+    for (const nivel of ['completo', 'liviano', 'minimo']) {
+      expect(DETALLE[nivel].hitosReducidosM).toBeGreaterThan(DETALLE[nivel].hitosEnterosM)
+      expect(DETALLE_HITOS[nivel]).toEqual({ cerca: DETALLE[nivel].hitosEnterosM, lejos: DETALLE[nivel].hitosReducidosM })
+    }
+  })
+
+  test('en liviano el juego entero llega menos lejos que en completo', () => {
+    expect(DETALLE.liviano.hitosReducidosM).toBeLessThan(DETALLE.completo.hitosEnterosM)
+    expect(DETALLE.completo).toMatchObject({ hitosEnterosM: 900, hitosReducidosM: 1000 })
+    expect(DETALLE.liviano).toMatchObject({ hitosEnterosM: 350, hitosReducidosM: 420 })
   })
 })

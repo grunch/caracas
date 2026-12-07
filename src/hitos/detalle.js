@@ -8,15 +8,16 @@
  */
 import { Vector3 } from 'three'
 import { LADO_BALDOSA_M } from '../baldosas.js'
+import { DETALLE } from '../calidad.js'
 
 /**
  * Metros de la cámara al borde de la baldosa: hasta `cerca`, el juego entero; desde `lejos`, el reducido; en
- * medio, el que estaba. En liviano el entero llega menos lejos (menos píxeles, menos GPU).
+ * medio, el que estaba. Los metros de cada nivel están en la tabla DETALLE de src/calidad.js, con los demás umbrales
+ * de detalle.
  */
-export const DETALLE_HITOS = Object.freeze({
-  completo: Object.freeze({ cerca: 900, lejos: 1000 }),
-  liviano: Object.freeze({ cerca: 350, lejos: 420 }),
-})
+export const DETALLE_HITOS = Object.freeze(Object.fromEntries(Object.entries(DETALLE).map(
+  ([nivel, { hitosEnterosM, hitosReducidosM }]) => [nivel, Object.freeze({ cerca: hitosEnterosM, lejos: hitosReducidosM })],
+)))
 
 /** 'cerca' o 'lejos' para una baldosa a `dist` metros que estaba en `anterior` (null: recién llega). */
 export function nivelDeBaldosa(dist, anterior, { cerca, lejos }) {
