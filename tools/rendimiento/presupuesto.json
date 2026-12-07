@@ -10,7 +10,7 @@
     "triangulosValle": 1500000,
     "llamadasValle": 200,
     "vramGeometriaMB": 340,
-    "vramTexturasMB": 220
+    "vramTexturasMB": 175
   },
   "metas": {
     "casasMs": 5000,
@@ -32,7 +32,7 @@
         "triangulosValle": 4700000,
         "llamadasValle": 420,
         "vramGeometriaMB": 405,
-        "vramTexturasMB": 565,
+        "vramTexturasMB": 520,
         "heapMB": 380
       },
       "metas": {
