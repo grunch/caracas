@@ -8,7 +8,7 @@
  * Los tres comparten un marco: `a` corre hacia el sur (entra en el solar desde la calle del norte) y `b`, a la
  * derecha de quien entra: al oeste, hacia la plaza.
  */
-import { rectanguloPx } from './marco.js'
+import { METRO, rectanguloPx } from './marco.js'
 
 const DAVILA = 'Mariolly Dávila Cordido, «Estudio para la valoración y recuperación del patrimonio arquitectónico religioso venezolano a través de técnicas digitales: iglesia de San Jacinto, caso de estudio», SIGraDi 2013, pp. 177–181: https://pdf.blucher.com.br/designproceedings/sigradi2013/0032.pdf'
 const PEREZ = 'Francisco Pérez Gallego, «Juan Hurtado Manrique: ingeniero de formación, arquitecto de profesión», Trienal de Investigación FAU UCV 2017, p. 10: https://trienal.fau.ucv.ve/2017/publicacion/articulos/HP/extenso/TIFAU2017_Extenso_HP-10_FPerezG.pdf'
@@ -18,7 +18,7 @@ const ZINC = 0x9aa3a6 // TONO.ZINC (src/hitos/piezas.js): los datos no cargan la
 // angosta que la cuadra del plano de 1936 y unos 12 m más al sur. Los hitos van dentro de ella, medidos desde su
 // esquina noreste (Doctor Paúl), a lo largo de sus dos lados.
 const ESQUINA_PX = [9533, 7103]
-const OESTE = [-0.976, -0.2177]
+export const OESTE = Object.freeze([-0.976, -0.2177])
 export const SUR = Object.freeze([OESTE[1], -OESTE[0]])
 export const BORDE = 0.5 // m que se dejan entre el hito y la línea de fachada de la manzana
 /** El punto a `oeste` metros de la esquina por la calle del norte y `sur` metros hacia adentro, en píxeles del plano. */
@@ -84,17 +84,65 @@ const NAVES_MERCADO = [{ ancho: 27, alto: 7.5 }, { ancho: 34, alto: 10 }, { anch
 const [xMercado, yMercado] = enSolar(BORDE + CUERPO_NORTE.ancho / 2, BORDE + CUERPO_NORTE.fondo / 2)
 const mercado = { x: xMercado, y: yMercado, eje: SUR }
 const recintoMercado = [rectanguloPx(mercado, CUERPO_NORTE.fondo, CUERPO_NORTE.ancho)]
-const largoNaves = CUERPO_NORTE.fondo - FRENTE_FONDO
 
-const navesDelMercado = NAVES_MERCADO.map(({ ancho, alto }, i) => {
-  const desdeElOeste = NAVES_MERCADO.slice(0, i).reduce((s, n) => s + n.ancho, 0) + ancho / 2
-  return {
-    tipo: 'cuerpo', a: FRENTE_FONDO / 2, b: CUERPO_NORTE.ancho / 2 - desdeElOeste, largo: largoNaves, ancho, alto,
-    // «bóvedas rebajadas de metal galvanizado»: un techo bajo de zinc, no una bóveda
-    altoTecho: ancho * 0.12, teja: ZINC,
-  }
+/**
+ * El cuerpo norte (frente de dos pisos y las tres naves) de `fondo` metros, con la esquina noroeste del frente en
+ * (a0, b0) del marco del mercado: `a` hacia el sur, `b` hacia el oeste.
+ */
+function cuerpoNorte({ a0, b0, fondo }) {
+  const largoNaves = fondo - FRENTE_FONDO
+  const naves = NAVES_MERCADO.map(({ ancho, alto }, i) => {
+    const desdeElOeste = NAVES_MERCADO.slice(0, i).reduce((s, n) => s + n.ancho, 0) + ancho / 2
+    return {
+      tipo: 'cuerpo', a: a0 + FRENTE_FONDO + largoNaves / 2, b: b0 - desdeElOeste, largo: largoNaves, ancho, alto,
+      // «bóvedas rebajadas de metal galvanizado»: un techo bajo de zinc, no una bóveda
+      altoTecho: ancho * 0.12, teja: ZINC,
+    }
+  })
+  const [pisos, altoPiso, b] = [2, 4.5, b0 - CUERPO_NORTE.ancho / 2]
+  return [
+    ...naves,
+    { tipo: 'cuerpo', a: a0 + FRENTE_FONDO / 2, b, giro: Math.PI / 2, largo: CUERPO_NORTE.ancho, ancho: FRENTE_FONDO, alto: pisos * altoPiso, techo: 'plano' },
+    ...[0, 1].map((piso) => ({
+      tipo: 'ventanas', a: a0, b, mira: [-1, 0], largo: CUERPO_NORTE.ancho * 0.94, n: 17,
+      y: piso * altoPiso + (piso ? 1 : 0), ancho: 2.2, alto: altoPiso * (piso ? 0.6 : 0.8),
+    })),
+  ]
+}
+/** Con su vida: cada parte, de `nace` a `muere`. */
+const conVida = (partes, vida) => partes.map((p) => ({ ...p, ...vida }))
+
+/**
+ * 1936 y 1946 (#639): el mercado en el lugar del plano DCN de 1936, no en la manzana heredada de 1772. Desde la
+ * esquina noroeste de su frente, leída en el plano (la «L» rayada del «Mercado Principal»), en metros: `sur` hacia
+ * el sur y `oeste` hacia el oeste, con la orientación del marco. Lecturas en docs/san-jacinto-georreferencia.json
+ * (`cuadra_1936`); la cuadra se parte en tools/geo/referencias/1936-cuadras.json.
+ */
+export const MERCADO_1936 = Object.freeze({
+  esquinaPx: Object.freeze([9385, 7049]),
+  cuerpoNorte: Object.freeze({ fondo: 41 }), // hasta el fondo del ala oeste, que es el de la plaza
+  // el escalón: lo rayado que entra en la plaza a media cuadra, de 10 a 24 m de la calle y 10 m al oeste del frente
+  escalon: Object.freeze({ sur: [10, 24], oeste: [0, 10], alto: 4.5 }),
+  // el cuerpo sur: de los 41 m del cuerpo norte a los 86, del pasaje (28 m al este de la esquina) al borde este
+  cuerpoSur: Object.freeze({ sur: [41, 86], oeste: [-86, -28], alto: 5.5, altoTecho: 2.5 }),
 })
-const frenteDelMercado = { a: -(CUERPO_NORTE.fondo - FRENTE_FONDO) / 2, largo: CUERPO_NORTE.ancho, pisos: 2, altoPiso: 4.5 }
+// la esquina de 1936 en el marco del mercado (a hacia el sur, b hacia el oeste)
+const [dx1936, dy1936] = [(MERCADO_1936.esquinaPx[0] - xMercado) * METRO, (MERCADO_1936.esquinaPx[1] - yMercado) * METRO]
+const [a1936, b1936] = [dx1936 * SUR[0] + dy1936 * SUR[1], dx1936 * OESTE[0] + dy1936 * OESTE[1]]
+const rect1936 = ([s0, s1], [o0, o1]) => rectanguloPx(mercado, s1 - s0, o1 - o0, a1936 + (s0 + s1) / 2, b1936 + (o0 + o1) / 2)
+const { cuerpoNorte: CN36, escalon: ESC36, cuerpoSur: CS36 } = MERCADO_1936
+/** El recinto de 1936: tres rectángulos (convexos), el cuerpo norte, el escalón y el cuerpo sur. */
+export const RECINTO_MERCADO_1936 = Object.freeze([
+  rect1936([0, CN36.fondo], [-CUERPO_NORTE.ancho, 0]), rect1936(ESC36.sur, ESC36.oeste), rect1936(CS36.sur, CS36.oeste),
+])
+const centro1936 = ([s0, s1], [o0, o1]) => ({ a: a1936 + (s0 + s1) / 2, b: b1936 + (o0 + o1) / 2, largo: s1 - s0, ancho: o1 - o0 })
+const partes1936 = [
+  ...cuerpoNorte({ a0: a1936, b0: b1936, fondo: CN36.fondo }),
+  // ninguna fuente dice qué era el escalón ni qué altura tenía: un cuerpo bajo de techo plano
+  { tipo: 'cuerpo', ...centro1936(ESC36.sur, ESC36.oeste), alto: ESC36.alto, techo: 'plano' },
+  // el cuerpo sur, «hileras de puestos» en el plano de Manrique: una nave baja de zinc, sin altura medida
+  { tipo: 'cuerpo', ...centro1936(CS36.sur, CS36.oeste), alto: CS36.alto, altoTecho: CS36.altoTecho, teja: ZINC },
+]
 
 const FUENTE_SOLAR = `«Mercado público» (23) del plano de Mestre de 1889; ${PEREZ}; ampliación de 1891: Manuel Landaeta Rosales, Estatuas y pilas antiguas de Caracas: https://archive.org/details/estatuasypilasan00land`
 
@@ -111,25 +159,33 @@ export const solarDelMercado = Object.freeze({
   ],
 })
 
+const porEtapaDelMercado = [
+  ...recintoMercado.map((poligono) => ({ nace: 4, muere: 5, poligono })),
+  ...RECINTO_MERCADO_1936.map((poligono) => ({ nace: 5, poligono })),
+]
+
 export const mercadoSanJacinto = Object.freeze({
   id: 'mercado-san-jacinto', nombre: 'Mercado de San Jacinto', ...mercado, nace: 4, muere: 0,
-  planta: recintoMercado, suprime: recintoMercado, sinArboles: recintoMercado, solarCompleto: true,
+  // 1911 en la manzana heredada; desde 1936, en el lugar del plano de 1936 (#639)
+  planta: [], solarCompleto: true,
+  plantaPorEpoca: [
+    { nace: 4, muere: 5, poligonos: recintoMercado, suprime: recintoMercado },
+    { nace: 5, poligonos: RECINTO_MERCADO_1936, suprime: RECINTO_MERCADO_1936 },
+  ],
+  suprimePorEpoca: porEtapaDelMercado, sinArbolesPorEpoca: porEtapaDelMercado,
   partes: [
-    ...navesDelMercado,
-    { tipo: 'cuerpo', a: frenteDelMercado.a, b: 0, giro: Math.PI / 2, largo: frenteDelMercado.largo, ancho: FRENTE_FONDO, alto: frenteDelMercado.pisos * frenteDelMercado.altoPiso, techo: 'plano' },
-    ...[0, 1].map((piso) => ({
-      tipo: 'ventanas', a: -CUERPO_NORTE.fondo / 2, b: 0, mira: [-1, 0], largo: frenteDelMercado.largo * 0.94, n: 17,
-      y: piso * frenteDelMercado.altoPiso + (piso ? 1 : 0), ancho: 2.2, alto: frenteDelMercado.altoPiso * (piso ? 0.6 : 0.8),
-    })),
+    ...conVida(cuerpoNorte({ a0: -CUERPO_NORTE.fondo / 2, b0: CUERPO_NORTE.ancho / 2, fondo: CUERPO_NORTE.fondo }), { muere: 5 }),
+    ...conVida(partes1936, { nace: 5 }),
   ],
   fuente: `${PEREZ} (el proyecto de 1895 y su estructura metálica, por Silva, 2010, p. 213, de segunda mano; fotos de El Cojo Ilustrado del 1-11-1897); contorno «Mercado Principal» del plano DCN de 1936, contrastado con el «43» del plano de Razetti de 1911 y con el plano de 1946; el mercado sobre los cimientos de la iglesia: ${DAVILA}`,
   verificar: [
     'Alturas sin fuente: ninguna está medida. Pérez Gallego solo dice que el cuerpo central era «de mayor altura y ancho que los laterales» y que el volumen de delante tenía dos pisos.',
-    'El lugar: el contorno del plano de 1936 llevado a la manzana del mapa, que es la del plano de 1772 y queda unos 12 m al sur y 7 m al oeste de la cuadra de 1936; el mercado se puso contra su esquina noreste. Desde que el solar de un hito es de una sola manzana (#404), el recinto entero cae en ella (R13: chico, 36 % de la manzana); al oeste queda la plaza (src/hitos/datos/plaza-venezolano.js).',
-    'Solo se modela el cuerpo norte (83 × 44 m). El contorno de 1936 y de 1946 sigue hacia el sur, hasta 100 m de la calle: en el plano de Manrique que reproduce Dávila ahí hay hileras de puestos y un ala al suroeste, sin descripción escrita. No se modela: con un cuerpo sur de unos 57 × 55 m el mercado ocuparía el 67 % de la manzana del mapa, y R13 la retiraría entera de 1911 a 1946, con las casas que el plano de 1936 dibuja al sur del mercado y al oeste del pasaje. Hace falta antes una manzana por época en el generador. Esa parte queda con las casas genéricas del mapa.',
+    'El lugar en 1911: el contorno del plano de 1936 llevado a la manzana del mapa, que es la del plano de 1772 y queda unos 12 m al sur y 7 m al oeste de la cuadra de 1936; el mercado se puso contra su esquina noreste (R13: chico, 36 % de la manzana). Solo el cuerpo norte (83 × 44 m): con el cuerpo sur, R13 retiraba la manzana entera con sus casas. El plano de Razetti y su franja quedan para otra entrega (#639).',
+    'El lugar desde 1936 (#639): el del plano DCN de 1936, con la esquina noroeste del frente en el píxel (9385, 7049) del mosaico, unos 8 m al este y 9 m al norte de la de 1911; la cuadra se parte en unidades propias (tools/geo/referencias/1936-cuadras.json) y el mercado no queda dentro de ninguna manzana. La L del plano: el cuerpo norte de 83 × 41 m (hasta el fondo del ala oeste, que es también el de la plaza; 44 m en 1911), el escalón de unos 14 × 10 m que entra en la plaza a media cuadra y el cuerpo sur de unos 45 × 58 m, hasta 86 m de la calle. El frente va recto: el plano lo dibuja con salientes de unos 5 m que no se modelan.',
+    'El escalón y el cuerpo sur no tienen descripción: el plano los raya como edificio y el de Manrique que reproduce Dávila pone en el cuerpo sur hileras de puestos y un ala al suroeste. Van como un cuerpo bajo de techo plano (4,5 m) y una nave baja de zinc (5,5 m más 2,5 de techo): ninguna altura está medida.',
     'Los anchos de los tres cuerpos (27, 34 y 22 m) salen del plano de Manrique de 1896 en la figura 2 de Dávila (0,25 m por píxel), ajustados a los 83 m del contorno de 1936. Que las cumbreras corran de norte a sur y el frente de mampostería dé a la calle del norte sale de esa figura y de la foto de 1897 con los rieles del tranvía.',
     'Los techos van a dos aguas, bajos y de color zinc: las «bóvedas rebajadas de metal galvanizado» no se modelan como bóvedas. El frente lleva dos hileras de vanos de arco sin el orden «neoclásico» que dice la fuente.',
-    'Las refacciones de 1928 (fundaayc.com) no se distinguen: 1911, 1936 y 1946 van iguales.',
+    'Las refacciones de 1928 (fundaayc.com) no se distinguen: 1936 y 1946 van iguales, y de 1911 solo cambian el lugar y el cuerpo sur.',
     'El final del mercado: «desaparición en 1942» según fundaayc.com; dejó de funcionar en 1947 según guiaccs.com; el plano levantado con fotos de 1946 todavía rotula «Mercado Principal». Va en pie en 1946, con la contradicción sin resolver.',
   ],
 })
