@@ -132,8 +132,9 @@
     // los datos que el visor necesita sí o sí, pedidos ya: así viajan a la vez que el JS, y no después de que
     // se bajó y corrió (src/temprano.js los recoge)
     window.__temprano = {}
-    for (const url of ['datos/ciudad.json', 'datos/crece.json', 'datos/ciudad.pak', 'datos/relieve.bin']) {
-      window.__temprano[url] = fetch(url)
+    // (el pak del centro pesa una fracción del entero y con él ya se levanta la ciudad: va con prioridad alta)
+    for (const url of ['datos/ciudad.json', 'datos/crece.json', 'datos/ciudad-centro.pak', 'datos/ciudad.pak', 'datos/relieve.bin']) {
+      window.__temprano[url] = fetch(url, url === 'datos/ciudad-centro.pak' ? { priority: 'high' } : undefined)
       window.__temprano[url].catch(function () {}) // si falla, el visor lo vuelve a pedir y avisa
     }
   </script>

@@ -66,6 +66,8 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
       alcance = Math.max(alcance, Math.hypot(paquete.esfera.centro[0], paquete.esfera.centro[2]) + paquete.esfera.radio)
       return malla
     },
+    /** ¿Ya está la malla de esa baldosa en ese pase? (el centro llega dos veces: con su pak y con el entero) */
+    tiene: (id, pase) => baldosas.some((b) => b.id === id && b.pase === pase),
     /** La época que se mira va de `de` a `a` (iguales si no hay ola): solo se dibuja lo que vive entre las dos. */
     ponerEpocas(de, a) {
       if (de === epocas[0] && a === epocas[1]) return false
