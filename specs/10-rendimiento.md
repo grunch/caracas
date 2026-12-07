@@ -311,6 +311,9 @@ casas salen con los mismos índices y no más lentas).
 - **Los atributos de los hitos van compactos** (`src/hitos/compactar.js`): la normal en bytes normalizados, la vida en
   bytes y `aHito` en enteros de 16 bits; 61 bytes por vértice en vez de 84. `aColor` (lleva parámetros de hasta 421),
   `aUv` (metros, leída al milímetro) y `aAncla` (la altura de apoyo) siguen en float32 (#614, fase 2.1).
+- **El pak no lleva vértices huérfanos** (`tools/empacar-lib.mjs`): el pipeline retira casas sin sacar sus vértices, y en
+  el release del 05-12-2026 el 76 % no los usaba ningún techo. Sin ellos, `ciudad.pak` pasa de 6,66 a 3,46 MB con los
+  mismos polígonos. Cuantizar los vértices se descartó: reabre las astillas de I1772-011 (#614, fase 3.1).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
