@@ -283,7 +283,8 @@ export const PASOS = [
     id: 'empacar-centro', entradas: ['public/datos/ciudad.pak', 'public/datos/ciudad.json'], salidas: ['public/datos/ciudad-centro.pak'],
     codigo: ['tools/empacar-centro.mjs', 'tools/empacar-centro-lib.mjs', 'tools/muestra-lib.mjs', 'tools/pak.mjs', 'src/pak.js', 'src/ciudad-centro.js', 'src/ciudad-partes.js', 'src/ciudad.js', 'src/baldosas.js',
       // lo que levanta las casas para comparar (la firma no sigue los imports): si cambia, la comprobación se repite
-      'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/alas.js', 'src/vida.js', 'src/coords.js', 'src/hitos/suprimir.js', 'src/epocas.js'],
+      'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/alas.js', 'src/vida.js', 'src/coords.js', 'src/hitos/suprimir.js', 'src/epocas.js',
+      'src/ancla.js', 'src/posicion-compacta.js', 'src/hitos/datos/fases-geometricas.js'],
     cmd: () => ['node', 'tools/empacar-centro.mjs'],
   },
   {
