@@ -249,6 +249,14 @@ export const PASOS = [
     cmd: () => ['node','tools/arboles-vias.mjs',`${RETIRO_ULTIMO}/arboles.bin`,'public/datos/arboles.bin'],
   },
   {
+    // los mismos árboles y el mismo relieve, sin pérdida, en el formato que el sitio baja (#614, fase 3.4); los
+    // clásicos siguen: los leen las herramientas y los releases anteriores
+    id: 'compactar-datos', entradas: ['public/datos/arboles.bin'], opcionales: ['public/datos/relieve.bin'],
+    salidas: ['public/datos/arboles-compacto.bin', 'public/datos/relieve-compacto.bin'],
+    codigo: ['tools/compactar-datos.mjs', 'tools/compactar-datos-lib.mjs', 'src/datos-compactos.js'],
+    cmd: () => ['node', 'tools/compactar-datos.mjs'],
+  },
+  {
     // con los patios que el vectorizador abrió por regla en las casas de patio: ahí el suelo es de patio
     id: 'suelo', entradas: [`${D}/segmentacion/mosaico/clases-costura.png`, `${D}/patios-de-casas.png`],
     salidas: ['public/plano/suelo.webp', 'public/plano/suelo-2k.webp'],
@@ -277,6 +285,15 @@ export const PASOS = [
     salidas: ['public/plano/laminas.json', 'public/datos/ciudad.json', ...PLANO],
     codigo: ['tools/plano.mjs', 'tools/plano-lib.mjs'],
     cmd: () => ['node', 'tools/plano.mjs', `${D}/mosaico-costura.tif`, `${D}/mosaico.json`],
+  },
+  {
+    // las casas de las cuatro baldosas de la plaza y sus vecinas: lo primero que levanta el sitio (#614, fase 3.2)
+    id: 'empacar-centro', entradas: ['public/datos/ciudad.pak', 'public/datos/ciudad.json'], salidas: ['public/datos/ciudad-centro.pak'],
+    codigo: ['tools/empacar-centro.mjs', 'tools/empacar-centro-lib.mjs', 'tools/muestra-lib.mjs', 'tools/pak.mjs', 'src/pak.js', 'src/ciudad-centro.js', 'src/ciudad-partes.js', 'src/ciudad.js', 'src/baldosas.js',
+      // lo que levanta las casas para comparar (la firma no sigue los imports): si cambia, la comprobación se repite
+      'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/alas.js', 'src/vida.js', 'src/coords.js', 'src/hitos/suprimir.js', 'src/epocas.js',
+      'src/ancla.js', 'src/posicion-compacta.js', 'src/hitos/datos/fases-geometricas.js'],
+    cmd: () => ['node', 'tools/empacar-centro.mjs'],
   },
   {
     // los planos viejos calzados sobre 1936 (pasos calce-<año>): una textura con alfa por época; las

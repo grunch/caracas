@@ -5,12 +5,15 @@ import {
 import { cargarPak } from './pak.js'
 import { cargarIndiceCampos, rutaCampo } from './campos-textura.js'
 import { pedirDato } from './temprano.js'
+import { pedirBytes } from './datos-compactos.js'
 import { crearMascara } from './mascaras.js'
 import { registrarServiceWorker, avisarLoBajado } from './registrar-sw.js'
 import { crearPlanoPorNiveles, nivelNecesario, NIVEL_CHICO, NIVEL_4K } from './plano-niveles.js'
 import { crearCasas } from './casas.js'
 import { soltarArreglosAlSubir, datosParaColision } from './ciudad-geometria.js'
 import { pedirCiudad } from './ciudad-pedido.js'
+import { levantarCentro } from './centro-pedido.js'
+import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
@@ -193,9 +196,8 @@ scene.add(new Mesh(suelo, ciudad.material))
 const relievePedido = cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
 
 async function cargarRelieve() {
-  const r = await pedirDato('datos/relieve.bin')
-  if (!r.ok) throw new Error(`datos/relieve.bin: ${r.status}`)
-  relieve = crearRelieve(decodificarRelieve(await r.arrayBuffer()), hoja, terrazas)
+  // el compacto si el release lo trae (src/datos-compactos.js): pesa la cuarta parte
+  relieve = crearRelieve(decodificarRelieve(await pedirBytes('datos/relieve.bin', pedirDato)), hoja, terrazas)
   ponerRelieve(relieveU, relieve)
   casas.ponerRelieve(alturaDelTerreno)
   for (const m of [hitos, hitosSilencio, hitosSilencioLejos]) m?.ponerRelieve(alturaDelTerreno)
@@ -285,7 +287,29 @@ const detalleColonial = params.get('detallecasas') === '1' && !minimo
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
 
-const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
+const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
+/** Una baldosa de casas que llega (del pak del centro o del entero): la que ya está no se agrega dos veces. */
+function llegoBaldosa(baldosa) {
+  if (casas.tiene(baldosa.id, baldosa.pase)) return
+  detalleColonial?.agregar(baldosa.paquete)
+  casas.agregar(baldosa)
+  olaMax = Math.max(olaMax, casas.alcance + 400)
+  pedirCuadro(3)
+}
+// el centro primero (src/ciudad-centro.js, #614 fase 3.2): su pak pesa una fracción del entero; con sus cuatro
+// baldosas la entrada ya puede levantar la ciudad, y el resto llega después con el pak entero
+let llegoElPakEntero = false
+levantarCentro({
+  cargarCentro: () => cargarPak(RUTA_PAK_DEL_CENTRO, PARTES_DEL_PAK, pedirDato),
+  yaEstaLaEntera: () => llegoElPakEntero,
+  levantar: async (datos) => pedirCiudad({
+    datos, zonas: zonasDeSupresion(await hitosConHuellas()), plano: meta.plano, crearTrabajador, primera: PRIMERA_EPOCA,
+    soloBaldosas: BALDOSAS_DEL_CENTRO, alLlegar: llegoBaldosa, alTerminarPase(pase) { if (pase === 0) primerasCasas() },
+  }),
+  avisar: (m) => console.warn(m),
+})
+const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
+  llegoElPakEntero = true
   // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js): lo deciden los
   // workers con las zonas de los hitos, cada uno con sus casas (#422, C1b), y avisan la vida que queda; hasta entonces
   // el modo a pie no tiene con qué chocar
@@ -294,12 +318,7 @@ const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Floa
     alSuprimir(vida) { datosCiudad = { ...datos, vida } },
     // primero lo que se ve en la época con que abre el sitio; el resto, después
     primera: PRIMERA_EPOCA, cuantos: cuantosTrabajadores({ nucleos: navigator.hardwareConcurrency, liviano, software: porSoftware, minimo }),
-    alLlegar(baldosa) {
-      detalleColonial?.agregar(baldosa.paquete)
-      casas.agregar(baldosa)
-      olaMax = Math.max(olaMax, casas.alcance + 400)
-      pedirCuadro(3)
-    },
+    alLlegar: llegoBaldosa,
     alTerminarPase(pase) { if (pase === 0) primerasCasas() },
   })
 }).then(() => {

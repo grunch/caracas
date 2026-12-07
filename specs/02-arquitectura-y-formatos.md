@@ -145,6 +145,19 @@ Hasta Guzmán Blanco las plazas eran de tierra (la Plaza Mayor fue mercado hasta
 
 **Árboles silvestres** (`silvestre = 1`, `tools/silvestres-lib.mjs`): el monte del valle antes de la ciudad. Nacen en 0 y mueren cuando su lugar se urbaniza (`muere` = la etapa de `crece.png` G); fuera de la ciudad de 1936 no mueren (`muere = 0`), salvo donde el plano de 1936 dibuja un sembradío, un camino o una casa suelta (clases cultivo, calle, patio, edificado: mueren en 5). No hay en lo ya urbanizado en 1578, en el agua ni fuera del marco. Se plantan con una grilla de 19,5 m con un candidato sacudido por celda (azar reproducible, semilla 1578, propio de cada celda), que queda con probabilidad `monte × ralo`: `monte` es `crece.png` B y `ralo` baja de 1 a 0,2 entre 2 y 3,8 km de la plaza (de cerca no se ve el valle entero y de lejos un árbol es menos que un píxel); no se plantan a menos de 6 m de un árbol del plano. Radio de 1,6 a 6,5 m, mayor en el monte cerrado. El visor solo los muestra en color (en tinta el plano queda como está). Hoy: 6.342 del plano + 25.934 silvestres = 32.276 (258 KB). Un visor anterior a este formato leería `vida` como `nace`: los silvestres le quedarían sin nacer.
 
+### `datos/arboles-compacto.bin` y `datos/relieve-compacto.bin` *(#614, fase 3.4)*
+
+Los mismos datos que `arboles.bin` y `relieve.bin`, sin pérdida, en un formato que el gzip del servidor aprovecha
+mejor. Los arma `tools/compactar-datos.mjs` a partir de los clásicos (que siguen: los leen las herramientas) y los
+expande `src/datos-compactos.js` a los bytes exactos del formato clásico. Los dos guardan cada número de 16 bits
+partido en planos de bytes: todos los bytes bajos, después todos los altos.
+
+- **Relieve**: `RLC1`, `w` y `h` (Uint16 LE) y dos planos de `w·h` bytes con, por cada altura, lo que se aparta de
+  lo que predicen sus vecinas ya leídas (izquierda + arriba − arriba a la izquierda; en el borde, la que haya), en
+  zigzag de 16 bits.
+- **Árboles**: `ARC1`, `n` (Uint32 LE) y ocho planos de `n` bytes: Δx y Δy respecto del árbol anterior (zigzag de 16
+  bits, módulo 65536), radio y vida. Van ordenados por franjas de 64 px de alto y, dentro de cada una, de oeste a este.
+
 ### `datos/relieve.bin`
 `Uint16[ w, h, alturas… ]`, con las alturas en **decímetros**. Se sube como textura half‑float (canal R) y el vertex shader la muestrea.
 
