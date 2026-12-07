@@ -14,6 +14,7 @@
  * - Comparte con la ciudad los uniforms de tinta/color, la ola, las épocas y el relieve (ciudad.U): se
  *   apoyan en el suelo, suben con la misma ola y aparecen cuando nace su lugar.
  */
+import { pedirBytes } from './datos-compactos.js'
 import {
   InstancedMesh, ShaderMaterial, IcosahedronGeometry, CylinderGeometry, BufferAttribute, BufferGeometry,
   InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3, Vector4,
@@ -341,8 +342,6 @@ export function crearArboles({ datos, coords, U }) {
 
 /** Descarga arboles.bin y arma la malla (null si el dato no está: los árboles son opcionales). */
 export async function cargarArboles(url, opciones) {
-  const r = await fetch(url)
-  if (!r.ok) throw new Error(`${url}: ${r.status}`)
-  if ((r.headers.get('content-type') ?? '').includes('html')) throw new Error(`${url}: no está (fallback HTML)`)
-  return crearArboles({ ...opciones, datos: suprimirArbolesDeHitos(decodificarArboles(await r.arrayBuffer()), opciones.reservas ?? []) })
+  const bytes = await pedirBytes(url, (u) => fetch(u)) // el compacto si el release lo trae (src/datos-compactos.js)
+  return crearArboles({ ...opciones, datos: suprimirArbolesDeHitos(decodificarArboles(bytes), opciones.reservas ?? []) })
 }

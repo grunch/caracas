@@ -132,10 +132,17 @@
     // los datos que el visor necesita sí o sí, pedidos ya: así viajan a la vez que el JS, y no después de que
     // se bajó y corrió (src/temprano.js los recoge)
     window.__temprano = {}
-    for (const url of ['datos/ciudad.json', 'datos/crece.json', 'datos/ciudad.pak', 'datos/relieve.bin']) {
+    for (const url of ['datos/ciudad.json', 'datos/crece.json', 'datos/ciudad.pak', 'datos/relieve-compacto.bin']) {
       window.__temprano[url] = fetch(url)
       window.__temprano[url].catch(function () {}) // si falla, el visor lo vuelve a pedir y avisa
     }
+    // el relieve viaja compacto (src/datos-compactos.js); si el release no lo trae, el de siempre se pide ya, sin
+    // esperar al visor (si lo trae, este pedido se rechaza a propósito y nadie lo usa)
+    window.__temprano['datos/relieve.bin'] = window.__temprano['datos/relieve-compacto.bin'].then(function (r) {
+      if (r.ok && !/html/.test(r.headers.get('content-type') || '')) throw new Error('hay relieve compacto')
+      return fetch('datos/relieve.bin')
+    })
+    window.__temprano['datos/relieve.bin'].catch(function () {})
   </script>
   <script type="module" src="/src/main.js"></script>
 </body>
