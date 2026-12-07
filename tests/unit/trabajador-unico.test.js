@@ -59,14 +59,20 @@ describe('trabajadorUnico', () => {
     expect([a.terminado, b.terminado]).toEqual([false, true])
     expect(unico.crear()).toBe(a)
   })
-  it('cerrar sin worker suelto no hace nada, y después crea uno nuevo', () => {
+  it('cerrar sin worker suelto no hace nada; después de cerrar, el que se suelte se termina', () => {
     const creados = []
     const unico = trabajadorUnico(() => { creados.push(trabajadorQueAtiende()); return creados.at(-1) })
     unico.cerrar()
     unico.soltar(unico.crear())
+    expect(creados.map((t) => t.terminado)).toEqual([true])
+  })
+  it('si se cierra mientras un pedido usa el worker (el pak entero falló y el centro sigue), al soltarlo se termina', () => {
+    const t = trabajadorQueAtiende()
+    const unico = trabajadorUnico(() => t)
+    const enUso = unico.crear()
     unico.cerrar()
-    unico.crear()
-    expect(creados).toHaveLength(2)
-    expect(creados.map((t) => t.terminado)).toEqual([true, false])
+    expect(t.terminado).toBe(false)
+    unico.soltar(enUso)
+    expect(t.terminado).toBe(true)
   })
 })
