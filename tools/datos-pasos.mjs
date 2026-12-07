@@ -279,6 +279,12 @@ export const PASOS = [
     cmd: () => ['node', 'tools/plano.mjs', `${D}/mosaico-costura.tif`, `${D}/mosaico.json`],
   },
   {
+    // las casas de las cuatro baldosas de la plaza y sus vecinas: lo primero que levanta el sitio (#614, fase 3.2)
+    id: 'empacar-centro', entradas: ['public/datos/ciudad.pak', 'public/datos/ciudad.json'], salidas: ['public/datos/ciudad-centro.pak'],
+    codigo: ['tools/empacar-centro.mjs', 'tools/empacar-centro-lib.mjs', 'tools/muestra-lib.mjs', 'tools/pak.mjs', 'src/pak.js', 'src/ciudad-centro.js', 'src/ciudad-partes.js', 'src/ciudad.js', 'src/baldosas.js'],
+    cmd: () => ['node', 'tools/empacar-centro.mjs'],
+  },
+  {
     // los planos viejos calzados sobre 1936 (pasos calce-<año>): una textura con alfa por época; las
     // salidas según el recorte de cada calzado.json (se suman en pasosCompletos)
     id: 'planos-epocas', salidas: ['public/plano/epocas.json'],
