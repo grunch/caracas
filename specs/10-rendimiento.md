@@ -407,8 +407,8 @@ en 1772 y en 1946, con `?medir`:
 
 - lo de arriba (cuadros por segundo, nivel de calidad, cuánto tardan las casas, si la pestaña se cierra);
 - **si el navegador le quita el contexto WebGL**: el sitio debería volver con un nivel menos de calidad y, en el
-  mínimo, avisar (`src/contexto-perdido.js`). Es la única vía por la que un iPhone llega al nivel mínimo, y solo
-  se probó provocando la pérdida con `WEBGL_lose_context`;
+  mínimo, avisar (`src/contexto-perdido.js`). Es la única vía por la que un iPhone llega **solo** al nivel mínimo
+  (a mano siempre se puede con `?minimo`), y solo se probó provocando la pérdida con `WEBGL_lose_context`;
 - **cómo se ve la vista en movimiento cuando baja la resolución**: desde el #614 la estira la pasada de acabado
   (`acabado.escalar`) y no el navegador; en el equipo de referencia nunca baja sola;
 - si en una portátil con dos GPU y pantalla chica dejar de pedir la dedicada (`preferenciaDeEnergia`) se nota.
