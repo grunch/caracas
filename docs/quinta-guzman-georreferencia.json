@@ -1,0 +1,39 @@
+{
+  "issue": 603,
+  "fecha": "2026-12-06",
+  "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). La planta se leyó sobre el plano de Mestre de 1889 calzado al mosaico (fuentes/derivados/1889/calzado.tif, recorte [5853, 2729, 15838, 10555]: el píxel (i, j) del calzado es el (5853 + i, 2729 + j) del mosaico), ampliado seis veces con una cuadrícula de 10 px, por el eje del trazo. El rótulo de 1936 se leyó sobre fuentes/derivados/1936/mosaico.tif.",
+  "calce": {
+    "plano": "1889-bnf-mestre",
+    "rmsLooM": 7.81,
+    "p90M": 13.11,
+    "nota": "No se corrige: el hito del Cuartel San Carlos (san-carlos) y la planta de la quinta salen del mismo calce."
+  },
+  "rotulo1889": {
+    "texto": "Quinta Guzman",
+    "posicionPx": [8945, 5155],
+    "nota": "El rótulo corre en diagonal de (8800, 5110) a (9090, 5195), al norte de la planta; la planta es lo único dibujado junto a él, inmediatamente al sureste. Recorte: docs/capturas/quinta-guzman-603/plano-1889-calzado.webp"
+  },
+  "planta1889": {
+    "esquinasPx": { "oeste": [8951, 5221], "norte": [8996, 5212], "este": [9013, 5250], "sur": [8967, 5260] },
+    "centroPx": [8981.75, 5235.75],
+    "eje": [0.9789, -0.2044],
+    "areaM2": 477,
+    "enElMarco": { "oeste": [-13.54, -10.36], "norte": [9.4, -10.17], "este": [13.84, 10.17], "sur": [-9.7, 10.36] },
+    "anchoM": 23,
+    "fondoM": 20.5,
+    "nota": "Un cuadrilátero exento, sin color de edificio público, girado unos 12° respecto de la cuadrícula: el eje es el promedio de los lados norte y sur. Es casi un paralelogramo (el lado norte corre unos 4 m al oeste del sur); se levanta como un rectángulo de 23 × 20,5 m con el mismo centro y el mismo eje."
+  },
+  "rotulo1936": {
+    "texto": "Quinta Guzmán",
+    "posicionPx": [9001, 4957],
+    "distanciaM": 140,
+    "nota": "En rojo, al noroeste del cuartel, junto a un edificio rayado en L. Está a unos 140 m al norte del centro de la planta de 1889: es la distancia entre un rótulo y una planta, no prueba un traslado. El plano de 1936 no dibuja nada en el lugar de la planta de 1889 que se le parezca. No se pone marca en 1936: no se identifica un edificio."
+  },
+  "lecturas": {
+    "1843": "No se leyó para este hito: Guzmán enviuda en 1871 y la quinta es de sus últimos años (Lovera De Sola).",
+    "1889": "El rótulo «Quinta Guzman» y, al sureste, la planta exenta y girada; al noreste, el Cuartel San Carlos (n.º 21).",
+    "1911": "No se buscó el rótulo: el hito no se prolonga sin fuente para ese año.",
+    "1936": "El rótulo «Quinta Guzmán» a unos 140 m al norte, sin una planta que se le pueda atribuir."
+  },
+  "r13": "En 1889 la planta no cae en ninguna manzana del modelo (las más cercanas son U1843-0055-A0, al norte, y V1772-37022-0-0, al sur): R13 no tiene nada que medir."
+}

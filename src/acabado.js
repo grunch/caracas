@@ -14,7 +14,7 @@
  */
 import {
   WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
-  Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, SRGBColorSpace,
+  Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, UnsignedShortType, SRGBColorSpace,
 } from 'three'
 import { ajustarSombra, huellaDeVista, alcanceDeSombras, SIN_ALCANCE_M } from './luz.js'
 import { VERTICE_ACABADO, FRAGMENTO_ACABADO } from './shader/acabado.js'
@@ -31,6 +31,11 @@ export const PASO_OJO_SOMBRA_CORTA_M = 16
 const enPaso = (v) => Math.round(v / PASO_OJO_SOMBRA_CORTA_M) * PASO_OJO_SOMBRA_CORTA_M
 /** El ojo con el que se corta la sombra de los árboles: el de la vista, llevado al paso más cercano. */
 export const ojoDeSombraCorta = (p) => [enPaso(p.x), enPaso(p.y), enPaso(p.z)]
+
+// el mapa de sombras guarda la profundidad en 16 bits y no en 32: la mitad de la memoria (32 MB menos con el
+// mapa de 4096). La caja del sol mide unos kilómetros de fondo, así que un paso de 16 bits son decímetros: lo
+// cubre el sesgo con que se compara la sombra (src/shader/sombra.js); comparado en capturas (#614, fase 2.4)
+export const TIPO_DE_PROFUNDIDAD_DE_SOMBRA = UnsignedShortType
 
 const tiraSombra = (o) => o.isMesh && o.castShadow && Boolean(o.customDepthMaterial)
 const esfera = new Sphere()
@@ -137,7 +142,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
 
   if (ajustes.sombras > 0) {
     const n = ajustes.sombras
-    const profundidad = new DepthTexture(n, n, UnsignedIntType)
+    const profundidad = new DepthTexture(n, n, TIPO_DE_PROFUNDIDAD_DE_SOMBRA)
     profundidad.compareFunction = LessEqualCompare // el shader la lee con sampler2DShadow: compara y filtra
     profundidad.minFilter = profundidad.magFilter = LinearFilter
     const destino = new WebGLRenderTarget(n, n, { depthTexture: profundidad, minFilter: NearestFilter, magFilter: NearestFilter })

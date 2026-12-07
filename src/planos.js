@@ -20,18 +20,28 @@ export function planoDeEpoca(año, planos) {
 /** [x0, y0, x1, y1] del recorte (píxeles de la hoja) en coordenadas de la hoja normalizadas, y hacia abajo. */
 export const rectHoja = ([x0, y0, x1, y1], { ancho, alto }) => [x0 / ancho, y0 / alto, x1 / ancho, y1 / alto]
 
-/** Las URLs a bajar, en orden: chico para el primer cuadro; después, salvo en livianos, el mayor que admite la GPU. */
-export function nivelesAUsar(niveles, { liviano, maxTextura }) {
-  const [chico, ...resto] = niveles
-  const mejor = resto.filter((n) => n.lado <= maxTextura).at(-1)
-  return liviano || !mejor ? [chico.url] : [chico.url, mejor.url]
+const HOLGURA = 1.5 // un texel puede ocupar hasta un píxel y medio antes de pasar al nivel siguiente (como src/plano-niveles.js)
+
+/**
+ * El índice del nivel de `niveles` que pide la vista (#614, fase 2.3): `dist` metros de la cámara a lo que
+ * mira, `altoPx` píxeles de alto del lienzo, `fov` grados; `ladoM`, los metros que cubre el plano por su lado
+ * mayor. El chico alcanza mientras cada texel suyo ocupe poco más de un píxel. Nunca más de lo que admite la
+ * GPU; en un equipo liviano, siempre el chico.
+ */
+export function nivelDePlano(niveles, { dist, altoPx, fov, ladoM, liviano = false, maxTextura = 8192 }) {
+  if (liviano) return 0
+  const metrosPorPixel = (2 * dist * Math.tan((fov * Math.PI) / 360)) / altoPx
+  let nivel = 0
+  while (nivel + 1 < niveles.length && niveles[nivel + 1].lado <= maxTextura && ladoM / niveles[nivel].lado > metrosPorPixel * HOLGURA) nivel++
+  return nivel
 }
 
 /**
  * Las texturas de los planos de época: las baja la primera vez que hacen falta y guarda solo las de la ola
  * en curso (de, a) y la precargada; las demás se liberan. `cargar(url)` → promesa de textura; `vacio`, la
  * textura transparente de las ranuras sin plano (U.uPlanoDe/A, con su rectángulo en U.uPlanoDeRect/ARect).
- * Las épocas se nombran por el año de su plano (planoDeEpoca), null = 1936.
+ * Las épocas se nombran por el año de su plano (planoDeEpoca), null = 1936. Cada plano entra en su nivel
+ * chico y sube solo cuando la vista lo pide (`pedirNivel`): el de 1946 a 8192 son 272 MB de GPU.
  */
 export function crearPlanosDeEpoca({ planos, hoja, cargar, U, pedirCuadro, vacio, liviano, maxTextura }) {
   const porAño = new Map(planos.map((p) => [p.año, p]))
@@ -63,20 +73,25 @@ export function crearPlanosDeEpoca({ planos, hoja, cargar, U, pedirCuadro, vacio
     })
   }
 
-  function pedir(año, completo) {
+  function pedir(año) {
     if (año === null || !porAño.has(año)) return null
-    const urls = nivelesAUsar(porAño.get(año).niveles, { liviano, maxTextura })
     let e = cache.get(año)
     if (!e) {
-      e = { textura: null, mejor: null }
+      e = { textura: null, nivel: 0 }
       cache.set(año, e)
-      e.primero = traer(año, e, urls[0])
-    }
-    if (completo && urls.length > 1 && !e.mejor) {
-      const entrada = e
-      e.mejor = e.primero.then(() => (cache.get(año) === entrada ? traer(año, entrada, urls[1]) : null))
+      e.primero = e.ultimo = traer(año, e, porAño.get(año).niveles[0].url)
     }
     return e
+  }
+
+  /** Sube el plano de `año` al nivel `nivel` si todavía no lo pidió; nunca baja. Va detrás del que esté en camino. */
+  function subir(año, nivel) {
+    const e = cache.get(año)
+    if (!e || nivel <= e.nivel) return
+    e.nivel = nivel
+    const { url } = porAño.get(año).niveles[nivel]
+    // (si mientras tanto pidieron uno más alto, este se saltea)
+    e.ultimo = e.ultimo.then(() => (cache.get(año) === e && e.nivel === nivel ? traer(año, e, url) : null))
   }
 
   function descartar() {
@@ -92,17 +107,27 @@ export function crearPlanosDeEpoca({ planos, hoja, cargar, U, pedirCuadro, vacio
     /** Precarga el plano (solo el nivel chico); resuelve cuando llegó o falló (nunca rechaza). */
     preparar(año) {
       precargado = año
-      const e = pedir(año, false)
+      const e = pedir(año)
       descartar()
       return e ? e.primero : Promise.resolve()
     },
-    /** La ola va de la época `de` a la `a`: sus planos a las ranuras, y al nivel mejor. */
+    /** La ola va de la época `de` a la `a`: sus planos a las ranuras, en el nivel chico (o el que ya tengan). */
     usar(de, a) {
       enUso = [de, a]
-      pedir(de, true)
-      pedir(a, true)
+      pedir(de)
+      pedir(a)
       poner()
       descartar()
+    },
+    /** Los planos en uso suben al nivel que pide la vista (`{ dist, altoPx, fov }`); para llamar en cada cuadro. */
+    pedirNivel({ dist, altoPx, fov }) {
+      for (const año of new Set(enUso)) {
+        const plano = porAño.get(año)
+        if (!plano || !cache.has(año)) continue
+        const [x0, y0, x1, y1] = plano.recorte
+        const ladoM = Math.max(x1 - x0, y1 - y0) * (hoja.metro ?? 1)
+        subir(año, nivelDePlano(plano.niveles, { dist, altoPx, fov, ladoM, liviano, maxTextura }))
+      }
     },
     get cargados() { return [...cache.keys()] },
   }
