@@ -5,12 +5,15 @@ import {
 import { cargarPak } from './pak.js'
 import { cargarIndiceCampos, rutaCampo } from './campos-textura.js'
 import { pedirDato } from './temprano.js'
+import { pedirBytes } from './datos-compactos.js'
 import { crearMascara } from './mascaras.js'
 import { registrarServiceWorker, avisarLoBajado } from './registrar-sw.js'
 import { crearPlanoPorNiveles, nivelNecesario, NIVEL_CHICO, NIVEL_4K } from './plano-niveles.js'
 import { crearCasas } from './casas.js'
 import { soltarArreglosAlSubir, datosParaColision } from './ciudad-geometria.js'
 import { pedirCiudad } from './ciudad-pedido.js'
+import { levantarCentro } from './centro-pedido.js'
+import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
@@ -49,7 +52,8 @@ import { leerCreditos } from './acerca.js'
 import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
-import { esLiviano, esMinimo, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
+import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
+import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
@@ -113,9 +117,15 @@ const { hoja } = coords
 
 // sin contexto WebGL no hay ciudad (three.js lanza un error): el cartel de carga pasa a ser el aviso, con los
 // planos como imágenes (#594). El aviso llega con un import() aparte: solo lo baja quien lo necesita
+// los contextos que ya perdió esta pestaña: cada uno baja un nivel de calidad (src/contexto-perdido.js)
+const pestaña = () => sessionStorage
+const perdidas = leerPerdidas(pestaña)
+const pantalla = { ancho: screen.width, alto: screen.height }
 let renderer
 try {
-  renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  renderer = new WebGLRenderer({
+    antialias: false, powerPreference: preferenciaDeEnergia({ params, pantalla, memoria: navigator.deviceMemory, perdidas }),
+  })
 } catch (e) {
   await import('./sin-webgl.js')
     .then((m) => { m.mostrarSinWebgl({ pedirIndice: () => fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : null)) }) })
@@ -128,8 +138,10 @@ try {
 }
 const maxTextura = renderer.capabilities.maxTextureSize
 // el nivel mínimo (src/calidad.js) es el liviano y, además, sin sombras, un píxel por punto y un solo worker
-const minimo = esMinimo({ params, memoria: navigator.deviceMemory })
-const liviano = minimo || esLiviano({ params, maxTextura, pantalla: { ancho: screen.width, alto: screen.height }, memoria: navigator.deviceMemory })
+const minimoDelEquipo = esMinimo({ params, memoria: navigator.deviceMemory })
+const { liviano, minimo } = bajarNivel({
+  liviano: minimoDelEquipo || esLiviano({ params, maxTextura, pantalla, memoria: navigator.deviceMemory }), minimo: minimoDelEquipo,
+}, perdidas)
 const anisotropia = anisotropiaMaxima({ maxAnisotropia: renderer.capabilities.getMaxAnisotropy(), liviano, minimo })
 const soltarGeometriaFija = !params.has('arreglos') && !params.has('capture')
 renderer.setPixelRatio(proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') }))
@@ -138,7 +150,21 @@ document.getElementById('view').appendChild(renderer.domElement)
 // la vista no tiene texto: su nombre accesible dice qué es y cómo se mueve (el resto, en #sobre y en el «Acerca»)
 renderer.domElement.setAttribute('role', 'img')
 renderer.domElement.setAttribute('aria-label', 'La ciudad en 3D sobre el plano. Muévete con las flechas, gira con Mayús y las flechas, acércate con + y −.')
-renderer.domElement.addEventListener('webglcontextrestored', () => location.reload())
+// si el equipo se queda sin memoria gráfica y pierde el contexto: sin preventDefault el navegador no lo devuelve.
+// Al volver se recarga con un nivel menos; en el mínimo, o si no vuelve, se avisa (src/contexto-perdido.js)
+const avisarSinMemoria = () => mostrarAviso(document, () => location.reload())
+let esperaDelContexto = 0
+let alVolver = null // qué hacer cuando vuelva el contexto; la pérdida se anota una sola vez, al perderlo
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault()
+  alVolver ??= alPerder({ minimo, almacen: pestaña, perdidas })
+  esperaDelContexto = setTimeout(avisarSinMemoria, ESPERA_DEL_CONTEXTO_MS)
+})
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  clearTimeout(esperaDelContexto)
+  if (alVolver === 'recargar') location.reload()
+  else avisarSinMemoria()
+})
 const gl = renderer.getContext()
 const gpu = gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
 const porSoftware = esRenderPorSoftware(gpu) // SwiftShader en CI y en los E2E: cuadros de segundos
@@ -193,9 +219,8 @@ scene.add(new Mesh(suelo, ciudad.material))
 const relievePedido = cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
 
 async function cargarRelieve() {
-  const r = await pedirDato('datos/relieve.bin')
-  if (!r.ok) throw new Error(`datos/relieve.bin: ${r.status}`)
-  relieve = crearRelieve(decodificarRelieve(await r.arrayBuffer()), hoja, terrazas)
+  // el compacto si el release lo trae (src/datos-compactos.js): pesa la cuarta parte
+  relieve = crearRelieve(decodificarRelieve(await pedirBytes('datos/relieve.bin', pedirDato)), hoja, terrazas)
   ponerRelieve(relieveU, relieve)
   casas.ponerRelieve(alturaDelTerreno)
   for (const m of [hitos, hitosSilencio, hitosSilencioLejos]) m?.ponerRelieve(alturaDelTerreno)
@@ -285,7 +310,29 @@ const detalleColonial = params.get('detallecasas') === '1' && !minimo
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
 
-const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
+const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
+/** Una baldosa de casas que llega (del pak del centro o del entero): la que ya está no se agrega dos veces. */
+function llegoBaldosa(baldosa) {
+  if (casas.tiene(baldosa.id, baldosa.pase)) return
+  detalleColonial?.agregar(baldosa.paquete)
+  casas.agregar(baldosa)
+  olaMax = Math.max(olaMax, casas.alcance + 400)
+  pedirCuadro(3)
+}
+// el centro primero (src/ciudad-centro.js, #614 fase 3.2): su pak pesa una fracción del entero; con sus cuatro
+// baldosas la entrada ya puede levantar la ciudad, y el resto llega después con el pak entero
+let llegoElPakEntero = false
+levantarCentro({
+  cargarCentro: () => cargarPak(RUTA_PAK_DEL_CENTRO, PARTES_DEL_PAK, pedirDato),
+  yaEstaLaEntera: () => llegoElPakEntero,
+  levantar: async (datos) => pedirCiudad({
+    datos, zonas: zonasDeSupresion(await hitosConHuellas()), plano: meta.plano, crearTrabajador, primera: PRIMERA_EPOCA,
+    soloBaldosas: BALDOSAS_DEL_CENTRO, alLlegar: llegoBaldosa, alTerminarPase(pase) { if (pase === 0) primerasCasas() },
+  }),
+  avisar: (m) => console.warn(m),
+})
+const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
+  llegoElPakEntero = true
   // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js): lo deciden los
   // workers con las zonas de los hitos, cada uno con sus casas (#422, C1b), y avisan la vida que queda; hasta entonces
   // el modo a pie no tiene con qué chocar
@@ -294,12 +341,7 @@ const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', { vertices: Floa
     alSuprimir(vida) { datosCiudad = { ...datos, vida } },
     // primero lo que se ve en la época con que abre el sitio; el resto, después
     primera: PRIMERA_EPOCA, cuantos: cuantosTrabajadores({ nucleos: navigator.hardwareConcurrency, liviano, software: porSoftware, minimo }),
-    alLlegar(baldosa) {
-      detalleColonial?.agregar(baldosa.paquete)
-      casas.agregar(baldosa)
-      olaMax = Math.max(olaMax, casas.alcance + 400)
-      pedirCuadro(3)
-    },
+    alLlegar: llegoBaldosa,
     alTerminarPase(pase) { if (pase === 0) primerasCasas() },
   })
 }).then(() => {
@@ -805,12 +847,16 @@ const reloj = new Timer()
 // (src/resolucion.js). En las capturas y con render por software no: ahí importa que el cuadro sea el mismo
 const resolucion = params.has('capture') || porSoftware ? null
   : crearResolucionAdaptable({ maxima: renderer.getPixelRatio(), minima: renderer.getPixelRatio() > 1 ? 1 : 0.75 })
+// el lienzo se queda con sus píxeles de siempre: con menos resolución, el acabado dibuja en una parte de su destino
+// y la estira (sin recrear texturas); sin pasada de acabado no hay destino y cambian los píxeles del lienzo
+const PIXELES_DEL_LIENZO = renderer.getPixelRatio()
+const ponerPixeles = (p) => { if (!acabado.escalar(p / PIXELES_DEL_LIENZO)) renderer.setPixelRatio(p) }
 let tic = 0
 // ?medir: un panel con lo que cuesta cada cuadro (src/medir-panel.js); con él la vista se dibuja sin parar
 const medicion = !params.has('medir') ? null : crearPanelDeMedicion({
   contenedor: document.body,
   leer: () => ({
-    llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio(),
+    llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio() * acabado.estado.escala,
     lienzo: [renderer.domElement.width, renderer.domElement.height],
     heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
     nivel: NIVELES[planoBase.puesto]?.lado ?? null, calidad: minimo ? 'mínima' : liviano ? 'liviana' : 'completa',
@@ -879,14 +925,14 @@ renderer.setAnimationLoop((t) => {
   if (medicion) pedirCuadro(1)
   if (pendientes <= 0) {
     // la vista quedó quieta: si venía dibujándose con menos píxeles, un último cuadro con todos, en este mismo
-    // callback (cambiar la proporción borra el lienzo: sin dibujar ahora, se vería un cuadro en blanco)
+    // callback (sin pasada de acabado, cambiar la proporción borra el lienzo: sin dibujar ahora, se vería un cuadro en blanco)
     const nitida = resolucion?.quieta() ?? null
     if (nitida === null) {
       // nadie pidió un cuadro: de paso, se sube a la GPU una baldosa de casas o de hitos de las que todavía no se vieron
       if (!casas.subirUna(renderer) && !hitos?.subirUna(renderer) && !hitosSilencio?.subirUna(renderer)) hitosSilencioLejos?.subirUna(renderer)
       return
     }
-    renderer.setPixelRatio(nitida)
+    ponerPixeles(nitida)
     pendientes = 1
   }
   pendientes--
@@ -897,7 +943,7 @@ renderer.setAnimationLoop((t) => {
     racha = tic - ticDibujado === 1 ? racha + 1 : 0
     // (mientras llega la ciudad no se mide: ahí los cuadros lentos son de la carga, no de dibujar)
     const cambio = casasListas && racha >= RACHA_DE_MOVIMIENTO ? resolucion.cuadro(ahora - msDibujado) : null
-    if (cambio !== null) renderer.setPixelRatio(cambio)
+    if (cambio !== null) ponerPixeles(cambio)
     ticDibujado = tic
     msDibujado = ahora
   }

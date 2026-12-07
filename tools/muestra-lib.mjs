@@ -110,7 +110,14 @@ export function nivelesDeMuestra(epocas) {
   return { ...epocas, planos: epocas.planos.map((p) => ({ ...p, niveles: p.niveles.slice(0, 1) })) }
 }
 
-const RECORTES = Object.freeze({ 'public/datos/ciudad.pak': 'recortar-ciudad', 'public/datos/arboles.bin': 'recortar-arboles' })
+const RECORTES = Object.freeze({
+  'public/datos/ciudad.pak': 'recortar-ciudad', 'public/datos/ciudad-centro.pak': 'recortar-ciudad',
+  'public/datos/arboles.bin': 'recortar-arboles', 'public/datos/arboles-compacto.bin': 'recortar-arboles-compactos',
+})
+// De dónde sale un recorte cuando no es de su propio archivo. El pak del centro (src/ciudad-centro.js) cubre algo
+// más que la muestra: en ella se recorta del pak entero, con la misma caja, y queda igual al de la ciudad. Los árboles
+// compactos (src/datos-compactos.js) se recortan de los clásicos y se vuelven a compactar.
+const ORIGENES = Object.freeze({ 'public/datos/ciudad-centro.pak': 'public/datos/ciudad.pak', 'public/datos/arboles-compacto.bin': 'public/datos/arboles.bin' })
 const TESELA = /^public\/plano\/f\/(\d+-\d+)\.webp$/
 const PLANO_DE_EPOCA = /^public\/plano\/\d{4}\/(.+)$/
 
@@ -128,7 +135,7 @@ export function planDeMuestra(archivos, teselas) {
     const deEpoca = ruta.match(PLANO_DE_EPOCA)
     if (deEpoca && deEpoca[1] !== 'chico.webp' && !/^public\/plano\/1946\/crece(?:-2k)?\.(?:png|webp)$/.test(ruta)) continue
     const hacer = RECORTES[ruta] ?? (ruta === 'public/plano/epocas.json' ? 'epocas' : 'copiar')
-    plan.push({ destino: ruta, hacer, origen: SUSTITUTOS[ruta] ?? ruta })
+    plan.push({ destino: ruta, hacer, origen: SUSTITUTOS[ruta] ?? ORIGENES[ruta] ?? ruta })
   }
   return plan
 }

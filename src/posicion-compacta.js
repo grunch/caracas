@@ -20,9 +20,10 @@ const MAX_I16 = 32767
 
 /**
  * `posiciones` (x, y, z en metros del mundo) → `{ enteros, finos, origen, paso }`:
- * posición = origen + (enteros + finos / 256) × paso.
+ * posición = origen + (enteros + finos / 256) × paso. `pasoMinimo`: desde qué paso probar (src/ciudad.js lo sube
+ * si el ancla de alguna casa no cabe con el que alcanzaba para la posición).
  */
-export function compactarPosiciones(posiciones) {
+export function compactarPosiciones(posiciones, { pasoMinimo = PASO_POSICION_M } = {}) {
   const n = posiciones.length / 3
   if (!n) return { enteros: new Int16Array(0), finos: new Uint8Array(0), origen: [0, 0, 0], paso: PASO_POSICION_M }
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity]
@@ -33,7 +34,7 @@ export function compactarPosiciones(posiciones) {
   }
   const origen = [Math.round((min[0] + max[0]) / 2), 0, Math.round((min[2] + max[2]) / 2)]
   const lejos = Math.max(...origen.map((o, e) => Math.max(max[e] - o, o - min[e])))
-  let paso = PASO_POSICION_M
+  let paso = pasoMinimo
   while (Math.ceil(lejos / paso) > MAX_I16) paso *= 2
   const enteros = new Int16Array(posiciones.length), finos = new Uint8Array(posiciones.length)
   for (let k = 0; k < posiciones.length; k++) {
