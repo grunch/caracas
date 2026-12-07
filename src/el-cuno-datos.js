@@ -10,8 +10,13 @@ const RECOPILACION = 'Recopilación de leyes y decretos, t. XV, pp. 53–55: htt
 const TORREALBA = 'Víctor Torrealba (2022): https://www.monedasdevenezuela.com/numismatica/la-triste-historia-de-la-casa-de-moneda-de-caracas-parte-ii/'
 const CRUZ_DIEZ = 'Carlos Cruz-Diez en conversación con Ariel Jiménez (Fundación Cisneros), p. 12 del PDF: https://www.moma.org/momaorg/shared/pdfs/docs/learn/archives/Conversaciones_Diez-Jimenez.pdf#page=12'
 
-/** El punto de la marca de la escuela: el centro del bloque n.º 37 de 1911 (src/hitos/datos/el-cuno.js). */
-export const PUNTO_ESCUELA_PX = Object.freeze([8930, 5472])
+/**
+ * El punto de la marca de la escuela: dentro del bloque n.º 37 de 1911 (src/hitos/datos/el-cuno.js), sobre la fila de
+ * casas genéricas del oeste de la manzana. El centro del bloque ([8930, 5472]) cae en el patio de la manzana del modelo
+ * y la marca quedaba sobre suelo vacío (#604, tools/solares-vacios.mjs): medición en docs/el-cuno-georreferencia.json
+ * (escuela1936).
+ */
+export const PUNTO_ESCUELA_PX = Object.freeze([8900, 5462])
 
 export const MARCAS_EL_CUNO = Object.freeze([
   { id: 'casa-de-moneda-cuno', hito: 'casa-de-moneda-cuno', nace: 3, muere: 4, nivel: 3, alto: 12,
@@ -28,5 +33,5 @@ export const MARCAS_EL_CUNO = Object.freeze([
     nombre: 'Escuela de Artes Plásticas',
     nota: 'La Escuela de Artes Plásticas y Aplicadas, en el edificio de El Cuño.',
     fuente: `${TORREALBA} (la escuela, de 1936 a 1958); ${CRUZ_DIEZ}`,
-    dudas: 'Sin volumen propio: el plano de 1936 dibuja la cuadra edificada sin separar el edificio ni rotularlo, así que el punto es el centro del cuartel de 1911. Que la escuela estuviera ahí desde 1936 lo dice una sola fuente (Torrealba); Cruz-Diez, que estudió ahí, la recuerda en la esquina de El Cuño sin dar años.' },
+    dudas: 'Sin volumen propio: el plano de 1936 dibuja la cuadra edificada sin separar el edificio ni rotularlo, así que el punto va dentro de la planta del cuartel de 1911, sobre las casas genéricas que la ocupan en el modelo. Que la escuela estuviera ahí desde 1936 lo dice una sola fuente (Torrealba); Cruz-Diez, que estudió ahí, la recuerda en la esquina de El Cuño sin dar años.' },
 ])
