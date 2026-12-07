@@ -49,7 +49,8 @@ const DESDE_LA_ESQUINA_M = 1.5 // de la esquina noroeste hacia el este, a lo lar
 const LADO_CHOQUE_M = 1 // lo que choca a pie: la basa, de 0,9 m entre caras
 
 /**
- * El reloj en cada época: { nace, muere, a, b, px, mira } en el marco de la plaza. Mira al sur verdadero: el norte
+ * El reloj en cada época: { nace, muere, a, b, px, mira, sobre? } en el marco de la plaza (`sobre: 'terraza'` lo pone sobre la
+ * terraza del hito; si no, sobre el suelo dibujado bajo su punto). Mira al sur verdadero: el norte
  * del plano está arriba, y la cara del sur es la que se ve en la foto desde la plaza.
  */
 export function relojesPorEpoca(marco) {
@@ -58,12 +59,13 @@ export function relojesPorEpoca(marco) {
   const mira = Object.freeze([uy, ux]) // el sur del plano (+y) en el marco, como lo lleva aMetrosDelMarco
   const [aSolar, bSolar] = aMetros(enSolar(CUADRA_MESTRE.solar.oeste[1], CUADRA_MESTRE.solar.sur[0]))
   const [aFrente, bEsquina] = aMetros(MERCADO_1936.esquinaPx)
-  const enEpoca = (nace, muere, a, b) => {
+  const enEpoca = (nace, muere, a, b, sobre) => {
     const [x, y] = rectanguloPx(marco, 0, 0, a, b)[0]
-    return Object.freeze({ nace, ...(muere ? { muere } : {}), a, b, px: Object.freeze([x, y]), mira })
+    return Object.freeze({ nace, ...(muere ? { muere } : {}), a, b, px: Object.freeze([x, y]), mira, ...(sobre ? { sobre } : {}) })
   }
   return Object.freeze([
-    enEpoca(2, 3, 0, 0),
+    // en 1843, sobre la terraza de la plaza (la losa a nivel del ancla del hito): en la cuesta, el terreno queda debajo
+    enEpoca(2, 3, 0, 0, 'terraza'),
     enEpoca(3, 4, aSolar - AL_FRENTE_M, bSolar - DESDE_LA_ESQUINA_M),
     // hasta 1946, la última época: se desmontó hacia 1953 (el modo de hoy no es una época: no lo muestra)
     enEpoca(4, undefined, aFrente - AL_FRENTE_M, bEsquina - DESDE_LA_ESQUINA_M),

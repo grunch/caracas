@@ -289,6 +289,11 @@ export const PARTES = Object.freeze({
   /** La pila de mármol «la India» en (a, b), sobre el suelo dibujado (src/hitos/objetos-plaza-mercado.js). */
   pilaIndia(p, { a, b }) { pilaIndia(sobreElSuelo(p, a, b)) },
 
-  /** El reloj de sol de San Jacinto en (a, b), con la cara hacia `mira`, sobre el suelo (src/hitos/reloj-de-sol.js). */
-  relojDeSol(p, { a, b, mira, ...medidas }) { relojDeSol(sobreElSuelo(p, a, b, mira), medidas) },
+  /**
+   * El reloj de sol de San Jacinto en (a, b), con la cara hacia `mira` (src/hitos/reloj-de-sol.js): sobre la losa de la
+   * terraza del hito si `sobre` es 'terraza'; si no, sobre el suelo dibujado bajo su punto.
+   */
+  relojDeSol(p, { a, b, mira, sobre, ...medidas }) {
+    relojDeSol(sobre === 'terraza' ? p.mirando(a, ALTO_LOSA_M, b, ...mira) : sobreElSuelo(p, a, b, mira), medidas)
+  },
 })
