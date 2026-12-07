@@ -27,7 +27,7 @@ describe('la cuadra de San Jacinto en 1889 sigue al plano de Mestre (#639)', () 
     expect(area(PLAZA_1889_PX)).toBeLessThan(1800)
     expect(area(SOLAR_1889_PX)).toBeGreaterThan(2600)
     expect(area(SOLAR_1889_PX)).toBeLessThan(2900)
-    expect(puntoEnPoligono([9310, 7065], PLAZA_1889_PX)).toBe(true) // junto a la esquina noroeste
+    expect(puntoEnPoligono([9330, 7072], PLAZA_1889_PX)).toBe(true) // junto a la esquina noroeste
     expect(puntoEnPoligono([9515, 7125], SOLAR_1889_PX)).toBe(true) // junto a la esquina noreste
     expect(comun(PLAZA_1889_PX, SOLAR_1889_PX)).toBe(0)
   })

@@ -83,7 +83,6 @@ const FRENTE_FONDO = 8 // el «volumen de dos pisos de mampostería» que antece
 const NAVES_MERCADO = [{ ancho: 27, alto: 7.5 }, { ancho: 34, alto: 10 }, { ancho: 22, alto: 7.5 }]
 const [xMercado, yMercado] = enSolar(BORDE + CUERPO_NORTE.ancho / 2, BORDE + CUERPO_NORTE.fondo / 2)
 const mercado = { x: xMercado, y: yMercado, eje: SUR }
-const recintoMercado = [rectanguloPx(mercado, CUERPO_NORTE.fondo, CUERPO_NORTE.ancho)]
 
 /**
  * El cuerpo norte (frente de dos pisos y las tres naves) de `fondo` metros, con la esquina noroeste del frente en
@@ -145,15 +144,43 @@ const partes1936 = [
 const FUENTE_SOLAR = `«Mercado público» (23) del plano de Mestre de 1889; ${PEREZ}; ampliación de 1891: Manuel Landaeta Rosales, Estatuas y pilas antiguas de Caracas: https://archive.org/details/estatuasypilasan00land`
 
 /** 1889: el solar del mercado, con la iglesia ya demolida y el edificio de 1897 sin hacer. Sin volumen. */
+// --- 1889: la cuadra del plano de Mestre (#639) ---
+/**
+ * Las lecturas del plano de Mestre calzado (fuentes/derivados/1889/calzado.tif; perfiles de color a lo largo de
+ * y = 7100 y de x = 9340, 9405 y 9480): la cuadra mide unos 123 m de este a oeste y 116 de norte a sur. De oeste a
+ * este, la plaza «B» (42 m, el 34 %), el pasaje en blanco (22 m, el 18 %) y el solar «23» (59 m, el 48 %); de norte a
+ * sur, la plaza llega al 42 % de la cuadra y el pasaje que corre bajo ella al 49 %, el pasaje entre la plaza y el
+ * solar al 55 %, y el solar va del 6 % (con una tira libre sobre la calle) al 56 %; al sur, la cuadra de casas.
+ * La manzana del mapa (la de 1772) mide 108 × 109 m: las fracciones se llevan a ella, desde su esquina noreste
+ * (`oeste`) y su línea del norte (`sur`), en metros. Son proporciones del plano, no medidas en el terreno.
+ */
+export const CUADRA_MESTRE = Object.freeze({
+  solar: Object.freeze({ oeste: [BORDE, 51.4], sur: [6.4, 60.5] }),
+  pasajeNorte: Object.freeze({ oeste: [BORDE, 51.4], sur: [BORDE, 6.4] }),
+  franja: Object.freeze({ oeste: [51.4, 71.1], sur: [BORDE, 59.5] }),
+  plaza: Object.freeze({ oeste: [71.1, 107.5], sur: [BORDE, 45.3] }),
+  pasajeSur: Object.freeze({ oeste: [71.1, 107.5], sur: [45.3, 53.1] }),
+})
+/** El rectángulo de `oeste` × `sur` (metros desde la esquina noreste de la manzana del mapa), en píxeles del plano. */
+export const rectanguloEnSolar = ({ oeste: [o0, o1], sur: [s0, s1] }) =>
+  Object.freeze([enSolar(o0, s0), enSolar(o1, s0), enSolar(o1, s1), enSolar(o0, s1)].map((p) => Object.freeze(p)))
+/** El solar «23», «Mercado público», en 1889. */
+export const SOLAR_1889_PX = rectanguloEnSolar(CUADRA_MESTRE.solar)
+const medio = ([d0, d1]) => (d0 + d1) / 2
+const [xSolar, ySolar] = enSolar(medio(CUADRA_MESTRE.solar.oeste), medio(CUADRA_MESTRE.solar.sur))
+
 export const solarDelMercado = Object.freeze({
-  id: 'solar-mercado-san-jacinto', nombre: 'Mercado de San Jacinto (solar)', ...mercado, nace: 3, muere: 4,
-  planta: recintoMercado, transitable: true, // se camina: no hay nada que chocar
-  suprime: recintoMercado, sinArboles: recintoMercado, solarCompleto: true,
-  partes: [{ tipo: 'terraza', ancho: CUERPO_NORTE.fondo, fondo: CUERPO_NORTE.ancho, piso: 'tierra' }],
+  id: 'solar-mercado-san-jacinto', nombre: 'Mercado de San Jacinto (solar)', x: xSolar, y: ySolar, eje: SUR, nace: 3, muere: 4,
+  planta: [SOLAR_1889_PX], transitable: true, // se camina: no hay nada que chocar
+  suprime: [SOLAR_1889_PX], sinArboles: [SOLAR_1889_PX], solarCompleto: true,
+  partes: [{
+    tipo: 'terraza', piso: 'tierra',
+    ancho: CUADRA_MESTRE.solar.sur[1] - CUADRA_MESTRE.solar.sur[0], fondo: CUADRA_MESTRE.solar.oeste[1] - CUADRA_MESTRE.solar.oeste[0],
+  }],
   fuente: FUENTE_SOLAR,
   verificar: [
     'No se dibuja ningún edificio, solo el piso de tierra del solar: la iglesia se empezó a demoler en 1874 y las obras del mercado «se extendieron hasta 1895» (Pérez Gallego). No se halló descripción ni vista fechada de lo que había construido en 1889; Landaeta dice que en 1891 el mercado se amplió sobre un pasaje del lado de la plaza.',
-    'El plano de Mestre pinta un cuadro de unos 60 m de lado (23, «Mercado público»), con una franja libre hacia la plaza y corrido al este respecto del contorno de 1936: acá va la misma reserva que la del mercado de 1897 (83 × 44 m), no ese cuadro.',
+    'El solar es el «23» («Mercado público») del plano de Mestre (#639), no el contorno del mercado de 1897: unos 51 × 54 m en el ángulo noreste de la manzana, con una tira libre sobre la calle del norte y, al oeste, el pasaje hasta la plaza. Son las proporciones del plano llevadas a la manzana del mapa, que es unos 15 m más angosta que la cuadra de Mestre (CUADRA_MESTRE).',
   ],
 })
 

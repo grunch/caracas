@@ -22,7 +22,8 @@ const r=spawnSync(process.env.PY??'.venv/bin/python',['tools/geo/retiro_manzanas
 if(r.error||r.status!==0)throw Error(r.error?.message??r.stderr)
 // Las plazas del plano de la época abren las manzanas heredadas (specs/13, R7; mecanismo 2 de #245): lo que una
 // unidad `plaza` de la referencia pisa deja de ser suelo de manzana; sus casas y árboles heredados mueren acá.
-const referencia=año===1843?await leer('tools/geo/referencias/1843-manzanas.json'):{unidades:[]}
+// en 1889, la plaza «B» y el pasaje del plano de Mestre en la cuadra de San Jacinto (#639)
+const referencia=await leer(`tools/geo/referencias/${año===1843?'1843-manzanas':'1889-plazas'}.json`)
 const apertura=abrirPlazas(heredado.manzanas,plazasDeReferencia(referencia),meta.metro,sueloDeHitos(hitosConPlanta(),epoca))
 // Ningún hito sobre una manzana (specs/13, R13): la que un hito ocupa en esta época se retira entera, sea heredada o nueva.
 const heredadas=retirarPorHitos(apertura.manzanas,epoca,meta.metro),propias=retirarPorHitos(JSON.parse(r.stdout),epoca,meta.metro)

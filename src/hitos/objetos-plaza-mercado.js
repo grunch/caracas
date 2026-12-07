@@ -16,6 +16,8 @@ const CAJON = 0x8a6a45 // los cajones de madera sin pintar
 
 /** El pintor en (a, b) del marco, con el frente (+z local) hacia `mira`, sobre el suelo dibujado de la plaza. */
 export const sobreElSuelo = (p, a, b, [da, db] = [0, 1]) => p.mirando(a, ALTO_SUELO_M, b, da, db).rasante([0, 0], [0, 0.01])
+/** Lo mismo para un tramo de `largo` m a lo largo de su +x: sigue la recta del suelo entre sus dos puntas. */
+export const tramoSobreElSuelo = (p, a, b, [da, db], largo) => p.mirando(a, ALTO_SUELO_M, b, da, db).rasante([0, 0], [largo, 0])
 
 /** Un cuadrado de `lado` como tronco de cuatro caras con las caras hacia los ejes (el radio llega a la esquina). */
 const cuadrado = (lado) => lado / Math.SQRT2
@@ -87,4 +89,24 @@ export function jaula(p, { pisos = 1 } = {}) {
     caja(p.en(0, h, 0, i * 0.3), { ancho: 0.5 * k, alto: 0.36 * k, fondo: 0.36 * k, color: CAÑA, flota: i > 0 })
     h += 0.36 * k
   }
+}
+
+/** La huella a ras de un pedestal: una losa de piedra de `lado` m y `alto` sobre el suelo. */
+export function huellaDePedestal(p, { lado, alto, color }) {
+  caja(p, { ancho: lado, alto, fondo: lado, color })
+}
+
+const MARMOL = 0xe6e1d6
+/**
+ * La pila de mármol «la India» (Landaeta Rosales: «representando una india, con su carcaj y plumaje»): taza
+ * redonda, fuste y la figura encima. Ninguna fuente da sus medidas: van las de una pila de plaza de unos 3 m de
+ * diámetro y 3,4 m de alto, una decisión declarada en el hito.
+ */
+export function pilaIndia(p) {
+  tronco(p, { radio: 1.5, alto: 0.6, lados: 12, color: MARMOL }) // la taza
+  tronco(p.en(0, 0.6, 0), { radio: 0.3, alto: 1, lados: 8, color: MARMOL }) // el fuste
+  tronco(p.en(0, 1.6, 0), { radio: 0.22, radioArriba: 0.16, alto: 1.3, lados: 6, color: MARMOL }) // la figura
+  bulto(p, [0, 3.05, 0], [0.14, 0.16, 0.14], { color: MARMOL })
+  caja(p.en(0, 3.15, -0.04), { ancho: 0.32, alto: 0.25, fondo: 0.06, color: MARMOL }) // el plumaje
+  caja(p.en(0.08, 2.1, -0.2), { ancho: 0.1, alto: 0.6, fondo: 0.1, color: MARMOL }) // el carcaj, a la espalda
 }

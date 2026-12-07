@@ -3,7 +3,7 @@ import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { TONO } from '../../src/hitos/piezas.js'
-import { sanJacinto, solarDelMercado, mercadoSanJacinto, sanJacintoYMercado } from '../../src/hitos/datos/san-jacinto.js'
+import { sanJacinto, solarDelMercado, mercadoSanJacinto, sanJacintoYMercado, SOLAR_1889_PX } from '../../src/hitos/datos/san-jacinto.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { normalizarMarcas, nombreEn } from '../../src/marcas.js'
@@ -124,7 +124,10 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
     const h = solarDelMercado
 
     test('no tiene edificio: una sola parte, el piso de tierra, y nada se levanta más que la losa', () => {
-      expect(h.partes).toEqual([{ tipo: 'terraza', ancho: 44, fondo: 83, piso: 'tierra' }])
+      const [terraza] = h.partes
+      expect(h.partes).toHaveLength(1)
+      expect(terraza).toMatchObject({ tipo: 'terraza', piso: 'tierra' })
+      expect([terraza.ancho, terraza.fondo]).toEqual([expect.closeTo(54.1, 5), expect.closeTo(50.9, 5)])
       let [bajo, alto] = [Infinity, -Infinity]
       const { desde, hasta } = datos.rangos.find((r) => r.id === h.id)
       for (let i = desde; i < hasta; i++) { bajo = Math.min(bajo, datos.posiciones[i * 3 + 1]); alto = Math.max(alto, datos.posiciones[i * 3 + 1]) }
@@ -137,11 +140,11 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(h.verificar.join(' ')).toMatch(/se extendieron hasta 1895/)
     })
 
-    test('reserva el mismo solar que el mercado de 1897', () => {
-      // el recinto del cuerpo norte de 1897 llevado a la manzana heredada; desde #639 el mercado va desde 1911 donde el plano
+    test('reserva el solar «23» del plano de Mestre, no el del mercado de 1897 (#639)', () => {
+      expect(h.suprime).toEqual([SOLAR_1889_PX])
       expect(h.suprime).not.toEqual(mercadoSanJacinto.plantaPorEpoca[0].suprime)
-      // 83 × 44 m: la cifra que la ficha de 1889 declara como llevada hacia atrás
-      expect(m2(h.suprime)).toBeCloseTo(83 * 44, 0)
+      // unos 51 × 54 m, más chico que el cuerpo norte de 1897 (83 × 41), que en 1891 creció sobre el pasaje
+      expect(m2(h.suprime)).toBeCloseTo(50.9 * 54.1, 0)
       expect(zonasDe(h).every((z) => z.desde === 3 && z.hasta === 4)).toBe(true)
     })
   })
@@ -205,10 +208,11 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
     })
 
     test('ocupa el lugar de la iglesia: Dávila dice que se hizo «sobre los mismos cimientos»', () => {
-      // en el marco de la manzana heredada, como la iglesia: el solar de 1889. Desde 1911 (#639) el mercado va donde el
-      // plano de 1936, y la iglesia, medida en la manzana del mapa, puede estar a 15 o 20 m de su sitio (su `verificar`)
-      expect(dentroDe(solarDelMercado, centro(sanJacinto.planta[0]))).toBe(true)
+      // en el marco de la manzana heredada, como la iglesia: el solar 23 de 1889 se lleva el claustro y el lado este de
+      // la iglesia (#639). Desde 1911 el mercado va donde el plano de 1936, y la iglesia, medida en la manzana del mapa,
+      // puede estar a 15 o 20 m de su sitio (su `verificar`)
       expect(dentroDe(solarDelMercado, centro(sanJacinto.planta[2]))).toBe(true)
+      expect(sanJacinto.planta[0].some((p) => dentroDe(solarDelMercado, p))).toBe(true)
       expect(dentroDe(h, centro(sanJacinto.planta[2]))).toBe(true)
     })
   })
@@ -247,12 +251,12 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       const p = [plaza.px, plaza.py]
       for (const h of sanJacintoYMercado) expect(dentroDe(h, p), h.id).toBe(false)
       expect(puntoEnPoligono(p, MANZANA)).toBe(true)
-      // el borde oeste del recinto heredado (el solar de 1889), del que se midió el cuadro de la plaza
-      const bordeOeste = centro([solarDelMercado.suprime[0][2], solarDelMercado.suprime[0][3]])
+      // al oeste del solar 23 de 1889, del otro lado del pasaje (#639)
+      const bordeOeste = centro([solarDelMercado.suprime[0][1], solarDelMercado.suprime[0][2]])
       const distancia = Math.hypot(p[0] - bordeOeste[0], p[1] - bordeOeste[1]) * PLANO.metro
       expect(plaza.px).toBeLessThan(bordeOeste[0])
-      expect(distancia).toBeGreaterThan(8)
-      expect(distancia).toBeLessThan(30)
+      expect(distancia).toBeGreaterThan(20)
+      expect(distancia).toBeLessThan(60)
       expect([1, 3].map((e) => nombreEn(plaza, e).nombre)).toEqual(['Plaza de San Jacinto', 'Plaza El Venezolano'])
     })
 
@@ -265,8 +269,8 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(textos.get(2)).toMatch(/no se halló cuándo se reparó/)
       expect(textos.get(2)).toMatch(/va dibujado igual que en 1772/)
       expect(textos.get(3)).toMatch(/no se dibuja ningún edificio/)
-      expect(textos.get(3)).toMatch(/el del mercado de 1897 \(83 × 44 m\) llevado hacia atrás/)
-      expect(textos.get(3)).toMatch(/un cuadro de unos 60 m de lado, con una franja libre/)
+      expect(textos.get(3)).toMatch(/el «23» del plano de 1889, un cuadro de unos 51 por 54 metros/)
+      expect(textos.get(3)).toMatch(/un pasaje libre entre él y la plaza/)
       expect(textos.get(4)).toMatch(/septiembre de 1897/)
       expect(textos.get(4)).toMatch(/Pérez Gallego/)
       expect(textos.get(4)).toMatch(/la L del plano de 1936/)
@@ -281,7 +285,7 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(textos.get(2)).toMatch(/1845/)
       expect(textos.get(3)).toMatch(/1883/)
       expect(textos.get(3)).toMatch(/Landaeta/)
-      expect(FICHAS['plaza-venezolano'].dudas).toMatch(/no se dibujan/)
+      expect(FICHAS['plaza-venezolano'].dudas).toMatch(/La pila de piedra no se dibuja/)
     })
   })
 })

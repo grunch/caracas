@@ -72,7 +72,7 @@
     "por_que_no_se_modela": "R13: el mercado (3.652 m²) más el cuerpo sur ocuparían el 67 % de la manzana del mapa V1772-37223-0-0 (10.092 m² desde 1889), por encima del 50 % de «ocupa buena parte»; la regla retiraría la manzana entera, con sus 28 casas. Resuelto en #639 con la cuadra partida en unidades propias (tools/geo/referencias/1936-cuadras.json): desde 1936 y, como Razetti dibuja la misma L, también en 1911; en 1889 sigue sin modelarse (el solar de Mestre es otro)."
   },
   "plaza_por_plano": {
-    "nota": "#573. Lecturas de la plaza sobre cada plano calzado (píxeles del mosaico de 1936, 0,5 m por píxel), por color o por línea, en filas cada 10 px; medidas «unos», con un error de un par de metros más el del calce. El cuadro del mapa (43,5 × 23 m) va de 1772 a 1889: ver `en_el_mapa`; desde 1911, la plaza del plano de 1936 (`cuadra_1936`, #639).",
+    "nota": "#573. Lecturas de la plaza sobre cada plano calzado (píxeles del mosaico de 1936, 0,5 m por píxel), por color o por línea, en filas cada 10 px; medidas «unos», con un error de un par de metros más el del calce. El cuadro del mapa (43,5 × 23 m) va en 1772 y 1843: ver `en_el_mapa`; en 1889, la cuadra de Mestre (#639); desde 1911, la plaza del plano de 1936 (`cuadra_1936`, #639).",
     "1772": {
       "lectura": "blanco sin rótulo al oeste y al norte del símbolo de la iglesia (x = 9380 a 9430, y = 7065 a 7125): de la calle del oeste (x ≈ 9283) a x ≈ 9370 a la altura de y = 7100, y del otro lado de la calle del norte hasta y ≈ 7155–7173 por el sur",
       "en_el_mapa": "dentro de la manzana del mapa el blanco coincide con el cuadro por el este (a unos 5 m) y llega unos 15 m más al sur; lo que cruza la calle del norte no se dibuja"
@@ -83,7 +83,8 @@
     },
     "1889": {
       "lectura": "plaza B en verde: a la altura de y = 7100, de x = 9298 a 9383 (42,5 m); de norte a sur, de y ≈ 7045 a 7140 (47 m); franja libre de x = 9383 a 9426 (unos 20 m) hasta el rosa del mercado 23",
-      "en_el_mapa": "unos 42 × 47 m contra 23 × 43,5: el solar de 1889 conserva el ancho del mercado de 1897 (83 m) y ocupa la franja y parte de la plaza"
+      "en_el_mapa": "desde #639, la cuadra de Mestre con sus proporciones llevadas a la manzana del mapa (108 × 109 m contra unos 123 × 116): la plaza B de unos 36 × 45 m, el pasaje de unos 20 m y el solar 23 de unos 51 × 54 m (CUADRA_MESTRE en src/hitos/datos/san-jacinto.js); la plaza y el pasaje abren la manzana (tools/geo/referencias/1889-plazas.json)",
+      "perfiles": "a lo largo de y = 7100: el borde de B en x ≈ 9296 y 9382, el del 23 en 9428 y 9548; a lo largo de x = 9340: B de y ≈ 7044 a 7143 y la cuadra de casas desde 7160 hasta la calle (≈ 7282); x = 9405: el pasaje hasta y ≈ 7176; x = 9480: el 23 de y ≈ 7074 a 7192"
     },
     "1911": {
       "lectura": "blanco con la «S»: a la altura de y = 7100, de la línea del oeste (x ≈ 9306) al rojo del mercado 43 (x ≈ 9392), unos 42 m; de y ≈ 7055 a 7133, unos 40 m (la rosa de los vientos tapa el borde norte)",
@@ -95,7 +96,7 @@
       "pedestal": {
         "centro_px": [9340.5, 7077.5],
         "contorno_px": "de x = 9337 a 9344 y de y = 7075 a 7080: 3 × 2,5 m (±0,5 m)",
-        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en 1889 va en el centro del cuadro, a unos 14 m de este punto; desde 1911, en este punto, la estatua de pie sobre su pedestal (#639), con las medidas de la fig. 4 de la FAC: la grada de abajo, de unos 6 m, es más ancha que este cuadrado"
+        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en 1889 va en el centro de la plaza B, a unos 10 m de este punto; desde 1911, en este punto, la estatua de pie sobre su pedestal (#639), con las medidas de la fig. 4 de la FAC: la grada de abajo, de unos 6 m, es más ancha que este cuadrado"
       }
     },
     "1946": {

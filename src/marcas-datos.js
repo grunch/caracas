@@ -192,7 +192,8 @@ export const MARCAS = Object.freeze([
 
   // --- San Jacinto y el sur del centro ---
   // sobre la nave de la iglesia y, desde 1889, sobre el solar y el cuerpo central del mercado (los tres hitos, uno por etapa)
-  { id: 'san-jacinto', hito: 'san-jacinto', x: 9417, y: 7128, nace: 1, nivel: 2, alto: 12,
+  // sobre la iglesia, el solar «23» de 1889 y la L del mercado de 1911 a 1946 (#639)
+  { id: 'san-jacinto', hito: 'san-jacinto', x: 9426, y: 7141, nace: 1, nivel: 2, alto: 12,
     nombres: [[1, 'Convento de San Jacinto'], [2, 'San Jacinto'], [3, 'Mercado de San Jacinto', 'El mercado, mudado aquí desde la plaza.'], [5, 'Mercado Principal']],
     fuente: `${P89} (23 «Mercado público»); ${P36} («Mercado Principal»); convento: Mariolly Dávila Cordido, SIGraDi 2013, pp. 177–181, https://pdf.blucher.com.br/designproceedings/sigradi2013/0032.pdf; demolición en 1875: Landaeta Rosales, Los cementerios de Caracas (1906), pp. 7–8, https://studylib.es/doc/5233149/los-cementerios-de-caracas---desde-1567-hasta-1906; nueva sede en 1897: https://fundaayc.com/2017/03/12/algo-mas-sobre-la-postal-no-53/; el mercado de 1897: Francisco Pérez Gallego, «Juan Hurtado Manrique: ingeniero de formación, arquitecto de profesión», Trienal de Investigación FAU UCV 2017, p. 10, https://trienal.fau.ucv.ve/2017/publicacion/articulos/HP/extenso/TIFAU2017_Extenso_HP-10_FPerezG.pdf; en 1843: ${L43('M', 'San Jacinto')}`, dudas: 'La visita de Martí se conoce de segunda mano, por Dávila Cordido. El lugar del conjunto puede errar 15 o 20 m; no se halló cómo quedó la iglesia después de 1812 ni qué había construido en 1889, y no se presume que el convento siguiera activo en 1843 (docs/san-jacinto-integracion.md).' },
   // dentro de la plaza del plano de 1936 y al oeste del mercado: en (9265, 7040) caía al otro lado de la calle, sobre casas
