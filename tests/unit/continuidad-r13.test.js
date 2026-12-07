@@ -136,6 +136,33 @@ describe('muertes que la R13 no explica', () => {
   // seguía siendo cierto —la convención del punto medio de `decodificarCalles`— se prueba donde nace,
   // en tests/unit/calles.test.js « lee punto medio, dirección unitaria, nombre y largo de cada tramo ».
 
+  // #639: la cuadra que el plano de la época parte en unidades propias (tools/geo/referencias/1936-cuadras.json).
+  // El generador quita las heredadas con la mitad o más del área en su zona (tools/cuadras-1936-lib.mjs), sus casas
+  // mueren, y pone las unidades del plano, que vuelven a ser manzana con casas nuevas. En 1911 (San Jacinto, #649)
+  // eso dejaba 11 «manzana sigue en pie» en la muestra de datos-2026-12-07-3a722f5.
+  it('la manzana que sustituye una cuadra de la época: sus casas mueren aunque las unidades la vuelvan a cubrir', () => {
+    // la zona cubre toda B (de 70 a 110 px en x): B sigue siendo manzana ahora, pero es la de las unidades
+    const zonaSobreB = [[65, 5], [115, 5], [115, 55], [65, 55]]
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], cuadras: [zonaSobreB] })).toEqual([])
+  })
+
+  it('la cuadra no excusa la manzana que tiene menos de la mitad en su zona, como el generador', () => {
+    // la zona toma una columna de las cuatro de B (de 100 a 110 px): un cuarto
+    const zonaDeUnCuarto = [[98, 5], [115, 5], [115, 55], [98, 55]]
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], cuadras: [zonaDeUnCuarto] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+    // con justo la mitad, sí (FRACCION_DENTRO): dos columnas de cuatro
+    const zonaDeLaMitad = [[88, 5], [115, 5], [115, 55], [88, 55]]
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], cuadras: [zonaDeLaMitad] })).toEqual([])
+  })
+
+  it('la cuadra solo excusa las manzanas de su zona: la de al lado sigue siendo un hueco', () => {
+    const zonaSobreA = [[5, 5], [55, 5], [55, 55], [5, 55]]
+    const AMBAS = { campo: campoDe(ANTES, ANTES), canal: 1 }
+    expect(muertesSinR13({ muertas: [enA, enB], antes, ahora: AMBAS, recintos: [], cuadras: [zonaSobreA] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
   it('una manzana que desaparece sin que ningún hito la pise', () => {
     expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [] }))
       .toEqual([{ casa: 7, motivo: 'ningún hito pisa su manzana' }])
