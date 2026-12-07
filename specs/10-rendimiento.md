@@ -325,6 +325,9 @@ casas salen con los mismos índices y no más lentas).
 - **El pak no lleva vértices huérfanos** (`tools/empacar-lib.mjs`): el pipeline retira casas sin sacar sus vértices, y en
   el release del 05-12-2026 el 76 % no los usaba ningún techo. Sin ellos, `ciudad.pak` pasa de 6,66 a 3,46 MB con los
   mismos polígonos. Cuantizar los vértices se descartó: reabre las astillas de I1772-011 (#614, fase 3.1).
+- **El centro llega primero**: `datos/ciudad-centro.pak` trae las casas de las cuatro baldosas de la plaza y sus
+  vecinas a 64 m (`src/ciudad-centro.js`): 259 kB contra los megas del pak entero. `tools/empacar-centro.mjs` comprueba
+  cada vez que esas baldosas salen idénticas a las del pak entero (#614, fase 3.2).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
