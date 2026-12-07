@@ -72,3 +72,19 @@ describe('los árboles enteros llegan menos lejos en los niveles bajos', () => {
     expect(distanciaDeDetalle({ ...vista, pixeles: DETALLE.minimo.pixelesDeArbol })).toBeLessThan(liviano)
   })
 })
+
+describe('los umbrales del juego reducido de los hitos están en la misma tabla (#614, 1.6)', () => {
+  test('cada nivel dice hasta dónde llega el juego entero y desde dónde el reducido', async () => {
+    const { DETALLE_HITOS } = await import('../../src/hitos/detalle.js')
+    for (const nivel of ['completo', 'liviano', 'minimo']) {
+      expect(DETALLE[nivel].hitosReducidosM).toBeGreaterThan(DETALLE[nivel].hitosEnterosM)
+      expect(DETALLE_HITOS[nivel]).toEqual({ cerca: DETALLE[nivel].hitosEnterosM, lejos: DETALLE[nivel].hitosReducidosM })
+    }
+  })
+
+  test('en liviano el juego entero llega menos lejos que en completo', () => {
+    expect(DETALLE.liviano.hitosReducidosM).toBeLessThan(DETALLE.completo.hitosEnterosM)
+    expect(DETALLE.completo).toMatchObject({ hitosEnterosM: 900, hitosReducidosM: 1000 })
+    expect(DETALLE.liviano).toMatchObject({ hitosEnterosM: 350, hitosReducidosM: 420 })
+  })
+})
