@@ -73,6 +73,11 @@ function esferaDe({ posiciones, anclas: anclasPorVertice, hitos }, indices, marc
   return { esfera: { centro, radio: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 }, anclas: [...fuera.values()], distancias: [distMin, distMax] }
 }
 
+// los hitos van en baldosas más grandes que las casas: son muchos menos, y con las de 512 m eran 124 llamadas
+// de dibujo (con las del pase de sombras) en la vista del valle de 1946; con estas, 44, y los mismos triángulos
+// (#614, fase 1.5). El juego de 1946 sigue en las de 512: su detalle se elige por baldosa (src/hitos/detalle.js)
+export const LADO_BALDOSA_HITOS_M = 1024
+
 /**
  * Reparte los triángulos de los hitos (los arrays de construirHitos) en baldosas de `lado` metros. Devuelve
  * `indices`: todos los índices de nuevo, baldosa tras baldosa y, dentro de cada una, por vida; y `baldosas`:

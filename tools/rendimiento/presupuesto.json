@@ -9,7 +9,7 @@
     "msPorCuadroCentro": 16.6,
     "triangulosValle": 1500000,
     "llamadasValle": 200,
-    "vramGeometriaMB": 375,
+    "vramGeometriaMB": 340,
     "vramTexturasMB": 175
   },
   "metas": {
@@ -30,8 +30,8 @@
       "topes": {
         "triangulosCentro": 4700000,
         "triangulosValle": 4700000,
-        "llamadasValle": 500,
-        "vramGeometriaMB": 458,
+        "llamadasValle": 420,
+        "vramGeometriaMB": 405,
         "vramTexturasMB": 520,
         "heapMB": 380
       },
