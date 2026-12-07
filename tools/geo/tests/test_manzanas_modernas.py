@@ -346,3 +346,23 @@ def test_preparar_sin_la_cuadra_de_la_epoca_no_cambia_nada():
     sin = preparar(ds, [], [], [box(0, 0, 100, 100)], 5, 1)
     otra = preparar(ds, [], [], [box(0, 0, 100, 100)], 5, 1, cuadras=[cuadra_de_prueba(6)])
     assert otra == sin
+
+
+def test_en_la_zona_de_la_cuadra_solo_cuentan_sus_unidades_y_no_las_huellas():
+    # Arrange: una huella al norte de la unidad, dentro de la zona; sin la cuadra arma su propia manzana (M5-…)
+    ds = datos([box(5, 5, 45, 45)])
+
+    # Act
+    r = preparar(ds, [], [], [box(0, 0, 100, 100)], 5, 1, cuadras=[cuadra_de_prueba()])
+
+    # Assert: lo que la cuadra no pone (la plaza, el mercado, el pasaje) no lo llena la envolvente de las huellas
+    assert [m['referencia'] for m in r['manzanas']] == ['C5-prueba-casas']
+
+
+def test_la_huella_que_sale_de_la_zona_de_la_cuadra_se_recorta_a_su_borde():
+    from manzanas_modernas import sin_zonas_de_cuadras
+    refs = [{'id': 'M5-0001', 'poligono': [[50, 0], [150, 0], [150, 50], [50, 50]], 'huecos': []},
+            {'id': 'M5-0002', 'poligono': [[10, 10], [40, 10], [40, 40], [10, 40]], 'huecos': []}]
+    quedan = sin_zonas_de_cuadras(refs, [cuadra_de_prueba()])
+    assert [q['id'] for q in quedan] == ['M5-0001']
+    assert Polygon(quedan[0]['poligono']).bounds == (100, 0, 150, 50)

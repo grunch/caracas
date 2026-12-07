@@ -194,6 +194,25 @@ def referencias_de_cuadras(cuadras, caras, metro):
     return salida
 
 
+def sin_zonas_de_cuadras(refs, cuadras):
+    """Las referencias de las huellas sin lo que cae en la zona de una cuadra (#639): ahí solo cuentan las unidades
+    leídas en el plano. Sin esto, la envolvente de las casas de la cuadra la llenaría entera, plaza y pasaje incluidos.
+    Cada pedazo que queda conserva el id (con -c<n> desde el segundo)."""
+    if not cuadras:
+        return refs
+    zonas = unary_union([Polygon(c['zona']) for c in cuadras])
+    salida = []
+    for r in refs:
+        p = Polygon(r['poligono'], r.get('huecos', [])).buffer(0)
+        if not p.intersects(zonas):
+            salida.append(r)
+            continue
+        for i, q in enumerate(partes(p.difference(zonas))):
+            salida.append({**r, 'id': r['id'] if i == 0 else f"{r['id']}-c{i}", 'poligono': anillo(q),
+                           'huecos': [anillo(Polygon(h)) for h in q.interiors]})
+    return salida
+
+
 def quitar_franjas_sin_espacio(seleccion, metro):
     utiles, descartadas = [], []
     for m in seleccion['manzanas']:
@@ -245,8 +264,9 @@ def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde
              cuadras=()):
     """`ejes`: las líneas de los tramos de 1936, contra las que se mide si un frente llega a la calle (sin ellas, los
     bordes de las caras). `cuadras`: las de tools/geo/referencias/1936-cuadras.json; solo cuentan las de `epoca`."""
-    refs = referencias(datos, epoca, caras, metro, sin_manzana, verde)
-    refs += referencias_de_cuadras([c for c in cuadras if c['epoca'] == epoca], caras, metro)
+    de_la_epoca = [c for c in cuadras if c['epoca'] == epoca]
+    refs = sin_zonas_de_cuadras(referencias(datos, epoca, caras, metro, sin_manzana, verde), de_la_epoca)
+    refs += referencias_de_cuadras(de_la_epoca, caras, metro)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     ejes = [c.exterior for c in caras] if ejes is None else ejes
     seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado)
