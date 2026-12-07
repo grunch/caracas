@@ -54,7 +54,7 @@ const LADO_CHOQUE_M = 1 // lo que choca a pie: la basa, de 0,9 m entre caras
 export function relojesPorEpoca(marco) {
   const aMetros = aMetrosDelMarco(marco)
   const [ux, uy] = marco.eje.map((v) => v / Math.hypot(...marco.eje))
-  const mira = Object.freeze([uy, -ux]) // el sur del plano (+y) en el marco
+  const mira = Object.freeze([uy, ux]) // el sur del plano (+y) en el marco, como lo lleva aMetrosDelMarco
   const [aSolar, bSolar] = aMetros(enSolar(CUADRA_MESTRE.solar.oeste[1], CUADRA_MESTRE.solar.sur[0]))
   const [aFrente, bEsquina] = aMetros(MERCADO_1936.esquinaPx)
   const enEpoca = (nace, muere, a, b) => {
