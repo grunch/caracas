@@ -166,3 +166,27 @@ describe('la ficha y las fechas de la estatua (#639)', () => {
     expect(dudas).toMatch(/medidas[^.]*foto/)
   })
 })
+
+describe('a pie, la estatua y los mesones chocan; la plaza alrededor se camina (#639)', () => {
+  test('hitosConPlanta trae, en 1936 y 1946, la grada de la estatua y cada mesón como plantas que no se caminan', async () => {
+    const { hitosConPlanta } = await import('../../src/hitos/plantas.js')
+    const { PEDESTAL_1936_PX } = await import('../../src/hitos/datos/plaza-venezolano.js')
+    const { puntoEnPoligono } = await import('../../src/hitos/suprimir.js')
+    const { MESONES, ESTATUA_GUZMAN } = await import('../../src/hitos/datos/plaza-venezolano-mercado.js')
+    const enPie = (h, e) => (h.nace ?? 0) <= e && (!h.muere || h.muere > e)
+    for (const e of [5, 6]) {
+      const solidas = hitosConPlanta().filter((h) => h.id === 'plaza-venezolano' && enPie(h, e) && !h.transitable)
+      const plantas = solidas.flatMap((h) => h.planta)
+      expect(plantas.some((p) => puntoEnPoligono(PEDESTAL_1936_PX, p)), `en ${e}`).toBe(true)
+      expect(plantas).toHaveLength(1 + MESONES.length)
+      for (const h of solidas) expect(h.suprime).toEqual([])
+      // la grada de abajo: unos 6 × 6 m (0,5 m de píxel)
+      const grada = plantas.find((p) => puntoEnPoligono(PEDESTAL_1936_PX, p))
+      const lado = Math.hypot(grada[1][0] - grada[0][0], grada[1][1] - grada[0][1]) * 0.5
+      expect(lado).toBeCloseTo(ESTATUA_GUZMAN.gradas[0][0], 5)
+    }
+    // antes de 1936, nada de la estatua choca
+    expect(hitosConPlanta().filter((h) => h.id === 'plaza-venezolano' && enPie(h, 4) && !h.transitable)).toEqual([])
+  })
+})
+
