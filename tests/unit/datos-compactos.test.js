@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from 'vitest'
 import { gzipSync } from 'node:zlib'
 import { esRelieveCompacto, expandirRelieve, esArbolesCompacto, expandirArboles, pedirCompacto, RUTAS_COMPACTAS } from '../../src/datos-compactos.js'
-import { compactarRelieve, compactarArboles } from '../../tools/compactar-datos-lib.mjs'
+import { compactarRelieve, compactarArboles, salidasDeCompactar } from '../../tools/compactar-datos-lib.mjs'
 import { decodificarRelieve } from '../../src/relieve.js'
 import { decodificarArboles } from '../../src/arboles.js'
 import { codificarArboles } from '../../tools/arboles-lib.mjs'
@@ -148,6 +148,12 @@ describe('el pipeline y la muestra', () => {
     expect(paso.opcionales).toEqual(['public/datos/relieve.bin'])
     expect(paso.salidas).toEqual(['public/datos/arboles-compacto.bin', 'public/datos/relieve-compacto.bin'])
     expect(PASOS.findIndex((p) => p.id === 'compactar-datos')).toBeGreaterThan(PASOS.findIndex((p) => p.id === 'arboles'))
+  })
+
+  test('sin relieve.bin (se genera fuera del pipeline), el paso no declara el relieve compacto: el manifiesto no puede exigir un archivo que no se escribe', () => {
+    const paso = PASOS.find((p) => p.id === 'compactar-datos')
+    expect(salidasDeCompactar(paso.salidas, () => false)).toEqual(['public/datos/arboles-compacto.bin'])
+    expect(salidasDeCompactar(paso.salidas, (ruta) => ruta === 'public/datos/relieve.bin')).toEqual(paso.salidas)
   })
 
   test('en la muestra, los árboles compactos se recortan de los clásicos y el relieve compacto se copia', () => {
