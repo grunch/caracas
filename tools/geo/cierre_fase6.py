@@ -189,9 +189,16 @@ PROCEDENCIA = (('pak_sha256', 'el ciudad.pak'), ('relieve_sha256', 'el relieve.b
 def huellas_sha256(ciudad):
     """sha256 de los vértices (float32) y de [primer vértice, cuántos] de cada techo (uint32), como el ciudad.pak:
     lo mismo que tools/cubiertas-lib.mjs (huellasSha256) registra en las cubiertas."""
-    vertices = np.array(ciudad['vertices'], '<f4').tobytes()
-    techos = np.array([t[:2] for t in ciudad['techos']], '<u4').tobytes()
-    return hashlib.sha256(vertices + techos).hexdigest()
+    # el pak lleva solo los vértices que usa algún techo, en el orden de los techos (tools/empacar-lib.mjs, #614
+    # fase 3.1): aquí se arma lo mismo, para que la huella de la ciudad medida siga siendo la del pak
+    todos = np.array(ciudad['vertices'], '<f4').reshape(-1, 2)
+    usados, techos, escritos = [], [], 0
+    for inicio, cuantos, *_ in ciudad['techos']:
+        usados.append(todos[inicio:inicio + cuantos])
+        techos.append((escritos, cuantos))
+        escritos += cuantos
+    vertices = (np.concatenate(usados) if usados else todos[:0]).astype('<f4').tobytes()
+    return hashlib.sha256(vertices + np.array(techos, '<u4').tobytes()).hexdigest()
 
 
 def cubiertas_de_estos_datos(cubiertas, datos):

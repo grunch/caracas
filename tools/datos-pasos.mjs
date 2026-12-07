@@ -219,9 +219,9 @@ export const PASOS = [
   ...EPOCAS_RETIRO.slice(1).map((año,i)=>{
     const previo=`fuentes/derivados/retiro${EPOCAS_RETIRO[i]}`,salida=`fuentes/derivados/retiro${año}`
     if(EPOCAS_COMPLETAS.includes(año))return {
-      id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,`${previo}/manzanas-${EPOCAS_RETIRO[i]}-informe.json`,`${D}/tramos.json`,`${D}/mosaico.json`,'tools/geo/referencias/1936-sin-manzana.json',...(año===1946?['fuentes/derivados/1946/arboles-base.bin',`${D}/segmentacion/mosaico/clases-costura.png`]:[]),...(año===1936?[`${D}/segmentacion/mosaico/clases-costura.png`,`${D}/costura-mascara.png`]:[])],
+      id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,`${previo}/manzanas-${EPOCAS_RETIRO[i]}-informe.json`,`${D}/tramos.json`,`${D}/mosaico.json`,'tools/geo/referencias/1936-sin-manzana.json','tools/geo/referencias/1936-cuadras.json',...(año===1946?['fuentes/derivados/1946/arboles-base.bin',`${D}/segmentacion/mosaico/clases-costura.png`]:[]),...(año===1936?[`${D}/segmentacion/mosaico/clases-costura.png`,`${D}/costura-mascara.png`]:[])],
       salidas:[`${salida}/ciudad.json`,`${salida}/arboles.bin`,`${salida}/manzanas-${año}-informe.json`,`${salida}/resumen.json`,...(año===1946?[`${salida}/arboles-1946.bin`]:[])],
-      codigo:['tools/manzanas-modernas.mjs','tools/heredadas-hitos.mjs','tools/heredadas-hitos-lib.mjs','tools/geo/heredadas_hitos.py','tools/calles-manzanas.mjs','tools/geo/calles_manzanas.py',...REGLA_HITOS,'tools/geo/manzanas_modernas.py','tools/geo/frentes_1936.py','tools/geo/ampliacion_manzanas.py','tools/geo/retiro_manzanas.py','tools/geo/caras.py','tools/geo/lados.py','tools/manzanas-1843-lib.mjs','tools/hitos-manzanas-lib.mjs','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/epocas-completas.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/coords.js','src/hitos.js',...CODIGO_HITOS],
+      codigo:['tools/manzanas-modernas.mjs','tools/cuadras-1936-lib.mjs','tools/heredadas-hitos.mjs','tools/heredadas-hitos-lib.mjs','tools/geo/heredadas_hitos.py','tools/calles-manzanas.mjs','tools/geo/calles_manzanas.py',...REGLA_HITOS,'tools/geo/manzanas_modernas.py','tools/geo/frentes_1936.py','tools/geo/ampliacion_manzanas.py','tools/geo/retiro_manzanas.py','tools/geo/caras.py','tools/geo/lados.py','tools/manzanas-1843-lib.mjs','tools/hitos-manzanas-lib.mjs','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/epocas-completas.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/coords.js','src/hitos.js',...CODIGO_HITOS],
       cmd:()=>['node','tools/manzanas-modernas.mjs',String(año),previo,salida]}
     if(año>=1911)return {id:`retiro-${año}`,entradas:[`${previo}/ciudad.json`,`${previo}/arboles.bin`,'fuentes/derivados/1946/ciudad-1946.json','fuentes/derivados/1946/informe.json',`${D}/tramos.json`,`${D}/segmentacion/mosaico/clases-costura.png`,`${D}/mosaico.json`,...(año===1946?['fuentes/derivados/1946/arboles-base.bin']:[])],
       salidas:[`${salida}/ciudad.json`,`${salida}/arboles.bin`,`${salida}/resumen.json`,`${salida}/hitos-fijos.json`,...(año===1946?[`${salida}/arboles-1946.bin`]:[])],
@@ -285,6 +285,14 @@ export const PASOS = [
     salidas: ['public/plano/laminas.json', 'public/datos/ciudad.json', ...PLANO],
     codigo: ['tools/plano.mjs', 'tools/plano-lib.mjs'],
     cmd: () => ['node', 'tools/plano.mjs', `${D}/mosaico-costura.tif`, `${D}/mosaico.json`],
+  },
+  {
+    // las casas de las cuatro baldosas de la plaza y sus vecinas: lo primero que levanta el sitio (#614, fase 3.2)
+    id: 'empacar-centro', entradas: ['public/datos/ciudad.pak', 'public/datos/ciudad.json'], salidas: ['public/datos/ciudad-centro.pak'],
+    codigo: ['tools/empacar-centro.mjs', 'tools/empacar-centro-lib.mjs', 'tools/muestra-lib.mjs', 'tools/pak.mjs', 'src/pak.js', 'src/ciudad-centro.js', 'src/ciudad-partes.js', 'src/ciudad.js', 'src/baldosas.js',
+      // lo que levanta las casas para comparar (la firma no sigue los imports): si cambia, la comprobación se repite
+      'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/alas.js', 'src/vida.js', 'src/coords.js', 'src/hitos/suprimir.js', 'src/epocas.js'],
+    cmd: () => ['node', 'tools/empacar-centro.mjs'],
   },
   {
     // los planos viejos calzados sobre 1936 (pasos calce-<año>): una textura con alfa por época; las

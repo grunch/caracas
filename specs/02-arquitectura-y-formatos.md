@@ -104,7 +104,7 @@ gzip(
 
 | parte | tipo | registro (bytes) | contenido |
 |---|---|---|---|
-| `vertices` | Float32 | 8 (px, py) | vértices de las huellas, en píxeles del mosaico de 1936 |
+| `vertices` | Float32 | 8 (px, py) | vértices de las huellas, en píxeles del mosaico de 1936; solo los que usa algún techo, en el orden de los techos |
 | `techos` | Uint32 | 16 (4 u32) | `[primer vértice, cuántos, empacarTecho({pisos, estilo}), semilla]` (`src/ciudad.js`) |
 | `vida` *(opcional)* | Uint32 | 4 | una por techo, en el mismo orden: `nace + 8·muere` |
 | `historia` *(opcional)* | Uint8 | 6 | una por techo, en el mismo orden: un byte por época (0 = 1578 … 5 = 1936) = `estilo + 16·pisos` |

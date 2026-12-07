@@ -314,6 +314,20 @@ casas salen con los mismos índices y no más lentas).
 - **Texturas en su formato justo**: la máscara de rótulos, que el shader lee solo en rojo, se sube con un canal
   (`deUnCanal`, `src/textura-canal.js`), y el mapa de sombras guarda la profundidad en 16 bits
   (`TIPO_DE_PROFUNDIDAD_DE_SOMBRA`, `src/acabado.js`): 44,8 MB menos (#614, fase 2.4).
+- **El plano de época va por niveles**, como el plano base: entra en 2048 y sube a 4096 u 8192 solo cuando la vista
+  lo pide (`nivelDePlano`, `src/planos.js`). El de 1946 a 8192 son 272 MB; desde el valle quedan 17 (#614, fase 2.3).
+- **El ancla de cada casa viaja en 16 bits** (`src/ancla.js`): lo que hay del vértice al centroide, en pasos de 2 cm,
+  y el shader la arma (`position.xz + aAncla × paso`). 65 bytes por vértice en vez de 69: 11,9 MB menos (#614, fase 2.2).
+- **La posición de las casas viaja compacta** (`src/posicion-compacta.js`): desde el origen de cada baldosa, la parte
+  entera en 16 bits (pasos de 1/64 m) y la fracción en un byte por eje; la malla lleva el origen y el paso en su matriz
+  y los shaders arman el punto del mundo (`enMundo`). 9 bytes en vez de 12: 9 MB menos. Con los enteros solos (1 cm)
+  ahorraba 18, pero cambiaba qué pared se ve donde dos casas coinciden (#614, fase 2.2).
+- **El pak no lleva vértices huérfanos** (`tools/empacar-lib.mjs`): el pipeline retira casas sin sacar sus vértices, y en
+  el release del 05-12-2026 el 76 % no los usaba ningún techo. Sin ellos, `ciudad.pak` pasa de 6,66 a 3,46 MB con los
+  mismos polígonos. Cuantizar los vértices se descartó: reabre las astillas de I1772-011 (#614, fase 3.1).
+- **El centro llega primero**: `datos/ciudad-centro.pak` trae las casas de las cuatro baldosas de la plaza y sus
+  vecinas a 64 m (`src/ciudad-centro.js`): 259 kB contra los megas del pak entero. `tools/empacar-centro.mjs` comprueba
+  cada vez que esas baldosas salen idénticas a las del pak entero (#614, fase 3.2).
 - **El relieve y los árboles viajan compactos** (`src/datos-compactos.js`, `tools/compactar-datos.mjs`): los mismos
   datos, sin pérdida, en deltas y planos de bytes que el gzip del servidor aprovecha. Relieve: de 886 a 205 kB;
   árboles: de 540 a 219 kB. Los archivos clásicos siguen para las herramientas (#614, fase 3.4).

@@ -1,13 +1,16 @@
 import { test, expect } from '@playwright/test'
 
 // Plaza El Venezolano (#573): el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, se ve de 1889 a 1936 y en
-// ninguna otra época; la ficha tiene un texto propio en 1936.
+// ninguna otra época; la ficha tiene un texto propio en 1936. En 1889 y 1911 va en el centro del cuadro; en 1936, en el
+// punto del plano de 1936 (#639).
 const CENTRO = { x: 184, z: 133 } // metros del mundo: el centro del cuadro (docs/san-jacinto-georreferencia.json)
+const CENTRO_1936 = { x: 186, z: 119 } // el pedestal del plano de 1936, píxel (9340,5; 7077,5)
+const VIDAS_DEL_PEDESTAL = [[3, 5], [5, 6]]
 
 test.use({ viewport: { width: 400, height: 300 } })
 
-/** Píxeles que cambian al esconder los vértices del pedestal (los de la plaza que viven de 1889 a 1936). */
-const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca]) => {
+/** Píxeles que cambian al esconder los vértices del pedestal (los de la plaza que viven de 1889 a 1911 o en 1936). */
+const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca, vidas]) => {
   const l = window.lab
   const U = l.ciudad.U
   l.levantar(true)
@@ -19,7 +22,8 @@ const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca]) => {
   const r = l.hitos.userData.rangos.find((x) => x.id === 'plaza-venezolano')
   const vida = l.hitos.geometry.attributes.aVida
   const del = []
-  for (let i = r.desde; i < r.hasta; i++) if (vida.array[i * 2] === 3 && vida.array[i * 2 + 1] === 6) del.push(i)
+  const esDelPedestal = (i) => vidas.some(([n, m]) => vida.array[i * 2] === n && vida.array[i * 2 + 1] === m)
+  for (let i = r.desde; i < r.hasta; i++) if (esDelPedestal(i)) del.push([i, vida.array[i * 2], vida.array[i * 2 + 1]])
   const gl = l.renderer.getContext()
   const leer = () => {
     l.renderer.render(l.scene, l.camera)
@@ -29,20 +33,20 @@ const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca]) => {
   }
   const con = leer()
   try {
-    for (const i of del) { vida.array[i * 2] = 99; vida.array[i * 2 + 1] = 0 }
+    for (const [i] of del) { vida.array[i * 2] = 99; vida.array[i * 2 + 1] = 0 }
     vida.needsUpdate = true
     const sin = leer()
     let n = 0
     for (let i = 0; i < con.length; i += 4) if (con[i] !== sin[i] || con[i + 1] !== sin[i + 1] || con[i + 2] !== sin[i + 2]) n++
     return { vertices: del.length, n }
   } finally {
-    for (const i of del) { vida.array[i * 2] = 3; vida.array[i * 2 + 1] = 6 }
+    for (const [i, n, m] of del) { vida.array[i * 2] = n; vida.array[i * 2 + 1] = m }
     vida.needsUpdate = true
     l.renderer.render(l.scene, l.camera)
     U.uOlaEpoca.value = 8999
     l.pedirCuadro(3)
   }
-}, [CENTRO, epoca])
+}, [epoca === 5 ? CENTRO_1936 : CENTRO, epoca, VIDAS_DEL_PEDESTAL])
 
 test('el pedestal se ve de 1889 a 1936 y en ninguna otra época', async ({ page }) => {
   test.setTimeout(240_000)

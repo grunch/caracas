@@ -7,6 +7,7 @@ const LUZ_TECHO = Object.freeze(['0.30', '0.76'])
 /** Declaraciones del vértice: atributos de cada casa, la ola y la línea de tiempo. */
 export const VERTICE_COMUN = /* glsl */ `
   attribute vec4 aInfo; attribute vec2 aVida; attribute vec3 aPared; attribute vec4 aTecho; attribute vec2 aHistoria;
+  attribute vec3 aFino; // la fracción de la posición de las casas (src/posicion-compacta.js)
   uniform float uOla, uAnchoOla;
   varying float vExiste;
   ${GLSL_EPOCAS}

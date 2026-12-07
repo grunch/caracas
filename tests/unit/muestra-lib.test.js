@@ -111,6 +111,13 @@ describe('nivelesDeMuestra', () => {
 })
 
 describe('planDeMuestra', () => {
+  test('el pak del centro de la muestra se recorta del pak entero, como el de la ciudad: en la muestra son el mismo', () => {
+    expect(planDeMuestra(['public/datos/ciudad.pak', 'public/datos/ciudad-centro.pak'], [])).toEqual([
+      { destino: 'public/datos/ciudad.pak', hacer: 'recortar-ciudad', origen: 'public/datos/ciudad.pak' },
+      { destino: 'public/datos/ciudad-centro.pak', hacer: 'recortar-ciudad', origen: 'public/datos/ciudad.pak' },
+    ])
+  })
+
   test('qué se hace con cada archivo de los datos: recortar, copiar, sustituir o dejar afuera', () => {
     // Arrange
     const archivos = [

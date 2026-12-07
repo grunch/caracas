@@ -706,8 +706,9 @@ describe('paqueteDeGeometria: lo que viaja del worker a la página', () => {
     for (const nombre of Object.keys(ATRIBUTOS)) expect([...g.attributes[nombre].array], nombre).toEqual([...otra.attributes[nombre].array])
     expect([...g.index.array]).toEqual([...otra.index.array])
     expect(g.attributes.normal.normalized).toBe(true)
-    expect(g.boundingSphere.radius).toBeCloseTo(paquete.esfera.radio, 10)
-    expect(g.boundingSphere.center.toArray()).toEqual(paquete.esfera.centro)
+    // la esfera va en las unidades de la malla: pasos desde el origen de la baldosa (src/posicion-compacta.js)
+    expect(g.boundingSphere.radius).toBeCloseTo(paquete.esfera.radio / paquete.paso, 6)
+    expect(g.boundingSphere.center.x).toBeCloseTo((paquete.esfera.centro[0] - paquete.origen[0]) / paquete.paso, 6)
   })
 })
 
@@ -716,8 +717,8 @@ describe('los atributos compactos de las casas', () => {
   const paquete = paqueteDeGeometria(crudo)
   const bytesPorVertice = Object.entries(ATRIBUTOS).reduce((s, [, a]) => s + a.n * a.Tipo.BYTES_PER_ELEMENT, 0)
 
-  test('69 bytes por vértice (eran 77)', () => {
-    expect(bytesPorVertice).toBe(69)
+  test('62 bytes por vértice (eran 77; 69 antes del ancla en 16 bits y 65 antes de la posición en 16 bits más su fracción)', () => {
+    expect(bytesPorVertice).toBe(62)
   })
   test('aInfo va en enteros de 16 bits: la distancia a la plaza en metros enteros; semilla, estilo y pisos, exactos', () => {
     expect(paquete.atributos.aInfo).toBeInstanceOf(Uint16Array)
