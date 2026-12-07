@@ -263,7 +263,7 @@ describe('el acabado: contorno, bruma y grano', () => {
   test('dentro del tejado de una casa el umbral es otro: el id va en el alfa del píxel y de sus cuatro vecinos', () => {
     expect(FRAGMENTO_ACABADO).toContain('float techo = mismoTecho(id, t) * (1.0 - uColor);')
     expect(FRAGMENTO_ACABADO).toContain(`mix(${CONTORNO.desde.toFixed(2)}, ${CONTORNO.techoDesde.toFixed(2)}, techo) * sube`)
-    expect(FRAGMENTO_ACABADO).toContain('contorno(d, z, escena.a)')
+    expect(FRAGMENTO_ACABADO).toContain('contorno(d, z, idEn(vUv))')
     // el alfa 0 (piso, pared) y el 1 (hitos, árboles, la mesa) no son techos
     expect(FRAGMENTO_ACABADO).toContain('step(0.002, id) * step(id, 0.998)')
   })
@@ -280,7 +280,7 @@ describe('el acabado: contorno, bruma y grano', () => {
   test('no desenfoca: el color sale de su píxel; de los vecinos solo se lee el alfa (el id del techo)', () => {
     expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor, min\(vUv, uBorde\)\)/g)).toHaveLength(1)
     // (los vecinos, por idEn: solo el alfa, y sin salirse de lo dibujado)
-    expect(FRAGMENTO_ACABADO).toContain('float idEn(vec2 uv) { return texture2D(tColor, min(uv, uBorde)).a; }')
+    expect(FRAGMENTO_ACABADO).toContain('float idEn(vec2 uv) { return texture2D(tColor, min((floor(uv / uTexel) + 0.5) * uTexel, uBorde)).a; }')
     expect(FRAGMENTO_ACABADO.match(/idEn\(vUv [+-] [^)]*\)\)/g)).toHaveLength(4)
     expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor/g)).toHaveLength(2)
     expect(FRAGMENTO_ACABADO).toContain('gl_FragColor = vec4(c, 1.0);')

@@ -128,6 +128,10 @@ describe('la resolución adaptable no recrea las texturas del cuadro (#614, fase
     expect(FRAGMENTO_ACABADO).toContain('vec4 escena = texture2D(tColor, min(vUv, uBorde));')
     // ningún vecino se lee sin pasar por el borde
     expect(FRAGMENTO_ACABADO).not.toMatch(/texture2D\(tColor, vUv [+-]/)
+    // el id del techo (el alfa) no se interpola: el del píxel y los de sus vecinos se leen en el centro de su texel
+    expect(FRAGMENTO_ACABADO).toContain('min((floor(uv / uTexel) + 0.5) * uTexel, uBorde)).a;')
+    expect(FRAGMENTO_ACABADO).toContain('contorno(d, z, idEn(vUv))')
+    expect(FRAGMENTO_ACABADO).not.toContain('escena.a')
     // el grano, en píxeles de CSS de la pantalla
     expect(FRAGMENTO_ACABADO).toContain('vec2 p = gl_FragCoord.xy / max(uAjustes.z, 1.0);')
   })

@@ -83,7 +83,9 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
   const vec3 BRUMA = vec3(0.78, 0.80, 0.80);
 
   float cruda(vec2 uv) { return texture2D(tProf, min(uv, uBorde)).r; }
-  float idEn(vec2 uv) { return texture2D(tColor, min(uv, uBorde)).a; }
+  // el id del techo va en el alfa y no es un color: se lee en el centro de su píxel, para que el filtro lineal
+  // (que estira el color a menos resolución) no mezcle el de dos casas vecinas
+  float idEn(vec2 uv) { return texture2D(tColor, min((floor(uv / uTexel) + 0.5) * uTexel, uBorde)).a; }
   /** De la profundidad del búfer (0 cerca … 1 lejos) a metros desde la cámara. */
   float metros(float d) { return uCamara.x * uCamara.y / (uCamara.y - d * (uCamara.y - uCamara.x)); }
   float azar2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -131,7 +133,7 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
     float hayAlgo = step(d, 0.9999999);
     if (uAjustes.x > 0.5) {
       float fuerza = mix(${f(CONTORNO.tinta)}, ${f(CONTORNO.enColor)}, uColor);
-      c = mix(c, TINTA_CONTORNO, fuerza * contorno(d, z, escena.a) * hayAlgo);
+      c = mix(c, TINTA_CONTORNO, fuerza * contorno(d, z, idEn(vUv)) * hayAlgo);
     }
     // la bruma del valle: solo en color y solo sobre lo dibujado (la mesa de alrededor no)
     c = mix(c, BRUMA, uColor * hayAlgo * 0.5 * (1.0 - exp(-z / 9000.0)));
