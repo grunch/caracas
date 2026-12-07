@@ -311,6 +311,9 @@ casas salen con los mismos índices y no más lentas).
 - **Los atributos de los hitos van compactos** (`src/hitos/compactar.js`): la normal en bytes normalizados, la vida en
   bytes y `aHito` en enteros de 16 bits; 61 bytes por vértice en vez de 84. `aColor` (lleva parámetros de hasta 421),
   `aUv` (metros, leída al milímetro) y `aAncla` (la altura de apoyo) siguen en float32 (#614, fase 2.1).
+- **El centro llega primero**: `datos/ciudad-centro.pak` trae las casas de las cuatro baldosas de la plaza y sus
+  vecinas a 64 m (`src/ciudad-centro.js`): 259 kB contra los megas del pak entero. `tools/empacar-centro.mjs` comprueba
+  cada vez que esas baldosas salen idénticas a las del pak entero (#614, fase 3.2).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
