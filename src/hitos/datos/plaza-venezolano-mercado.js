@@ -63,13 +63,14 @@ export const JAULAS_1946 = congelar([
 /**
  * Las partes de la plaza del mercado para el hito: la estatua en el cuadrado del pedestal del plano de 1936, mirando
  * al norte (en la vista con el mercado de hierro, el frente del pedestal da a la cámara y el mercado queda a la
- * izquierda, detrás: se mira desde el norte; la orientación es una lectura, no un dato), de 1936 en adelante; los
+ * izquierda, detrás: se mira desde el norte; la orientación es una lectura, no un dato), de 1911 en adelante; los
  * mesones, de 1936 en adelante; las jaulas al pie de la estatua en 1936 y en el ángulo noreste en 1946.
  */
 export function partesDeLaPlazaDelMercado(marco, pedestalPx) {
   const [a, b] = aMetrosDelMarco(marco)(pedestalPx)
   return [
-    { tipo: 'estatuaDePie', nace: 5, a, b, mira: [-1, 0], ...ESTATUA_GUZMAN },
+    // la estatua, desde 1911: Razetti la lista entre los monumentos («de A. L. Guzmán») y su plaza es la de 1936
+    { tipo: 'estatuaDePie', nace: 4, a, b, mira: [-1, 0], ...ESTATUA_GUZMAN },
     { tipo: 'mesones', nace: 5, puntos: MESONES },
     { tipo: 'jaulas', nace: 5, muere: 6, puntos: JAULAS_1936 },
     { tipo: 'jaulas', nace: 6, puntos: JAULAS_1946 },

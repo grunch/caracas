@@ -65,7 +65,8 @@ describe('las cuadras que el plano de 1936 parte en unidades (#639)', () => {
   describe('la referencia de 1936', () => {
     test('cada cuadra trae su época, su zona convexa, sus unidades con lectura y su evidencia', () => {
       for (const c of REFERENCIA.cuadras) {
-        expect(c.epoca).toBe(5)
+        // 1936, o antes si el plano de esa época dibuja la cuadra igual (San Jacinto en 1911, #639)
+        expect([4, 5]).toContain(c.epoca)
         expect(c.evidencia).toMatch(/plano DCN de 1936/)
         expect(() => sustituidasPorCuadras([], [c])).not.toThrow()
         expect(c.unidades.length).toBeGreaterThan(0)

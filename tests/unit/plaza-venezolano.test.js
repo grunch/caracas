@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { plazaVenezolano, MARCO_VENEZOLANO, CUADRO_VENEZOLANO, CUADRO_VENEZOLANO_PX, PLAZA_1936_PX, PEDESTAL_1936_PX, PEDESTAL_LADO_M } from '../../src/hitos/datos/plaza-venezolano.js'
-import { sanJacinto, mercadoSanJacinto, solarDelMercado } from '../../src/hitos/datos/san-jacinto.js'
+import { sanJacinto, solarDelMercado } from '../../src/hitos/datos/san-jacinto.js'
 import { HITOS, validarHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
@@ -18,9 +18,10 @@ const vivo = (h, e) => h.nace <= e && (!h.muere || e < h.muere)
 const fmt = (n) => String(n).replace('.', ',')
 // la manzana del mapa (hoy V1772-37223-0-0): sus cuatro esquinas en los informes de retiro de las seis épocas
 const MANZANA = GEO.manzana_del_mapa.esquinas_px
-// la planta de la plaza en cada época: el cuadro hasta 1911, la plaza del plano de 1936 desde 1936 (#639)
+// la planta de la plaza en cada época: el cuadro hasta 1889, la plaza del plano de 1936 desde 1911 (#639)
 const plantaEn = (e) => plazaVenezolano.plantaPorEpoca.find((f) => vivo(f, e)).poligonos
-const [{ suprime: MERCADO_1911 }] = mercadoSanJacinto.plantaPorEpoca
+// el solar del mercado de 1889 en la manzana heredada (el mismo recinto que tuvo el mercado de 1911 hasta #639)
+const MERCADO_HEREDADO = solarDelMercado.suprime
 
 /** ¿Se cruzan dos polígonos convexos? Separación por ejes. */
 function secruzan(p, q) {
@@ -56,18 +57,18 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
   test('vive en las seis épocas, como suelo de tierra que se camina', () => {
     expect([plazaVenezolano.nace, plazaVenezolano.muere]).toEqual([1, 0])
     expect(plazaVenezolano.transitable).toBe(true)
-    expect(plazaVenezolano.partes[0]).toEqual({ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 5, piso: 'tierra' })
-    expect(plazaVenezolano.partes[1]).toMatchObject({ tipo: 'suelo', nace: 5 })
+    expect(plazaVenezolano.partes[0]).toEqual({ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 4, piso: 'tierra' })
+    expect(plazaVenezolano.partes[1]).toMatchObject({ tipo: 'suelo', nace: 4 })
     // las etapas de la plaza; la estatua y los mesones que chocan a pie, aparte (plaza-venezolano-estatua.test.js)
     const etapas = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano' && x.transitable)
-    expect(etapas.map((h) => [h.nace, h.muere, h.transitable])).toEqual([[1, 5, true], [5, 0, true]])
+    expect(etapas.map((h) => [h.nace, h.muere, h.transitable])).toEqual([[1, 4, true], [4, 0, true]])
   })
 
-  test('hasta 1911, el cuadro mide 43,5 × 23 m: del mercado (1 m de junta) al borde oeste de la manzana, y tan hondo como el cuerpo norte', () => {
+  test('hasta 1889, el cuadro mide 43,5 × 23 m: del mercado (1 m de junta) al borde oeste de la manzana, y tan hondo como el cuerpo norte', () => {
     expect([CUADRO_VENEZOLANO.ancho, CUADRO_VENEZOLANO.fondo]).toEqual([43.5, 23])
-    expect(plantaEn(4)).toEqual([CUADRO_VENEZOLANO_PX])
+    expect(plantaEn(3)).toEqual([CUADRO_VENEZOLANO_PX])
     const oestes = CUADRO_VENEZOLANO_PX.map(oesteDesdeLaEsquina)
-    const oestesMercado = MERCADO_1911[0].map(oesteDesdeLaEsquina)
+    const oestesMercado = MERCADO_HEREDADO[0].map(oesteDesdeLaEsquina)
     expect(Math.min(...oestes) - Math.max(...oestesMercado)).toBeCloseTo(1, 1)
     expect(Math.max(...oestes)).toBeCloseTo(107.5, 1)
     // el cuadro cae dentro de las cuatro esquinas de la cuadra del mapa: en el ángulo noroeste que el límite de su
@@ -83,7 +84,7 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
       expect(pisados.map((h) => h.id), `en ${e}`).toEqual([])
     }
     // y queda al oeste del conjunto dominico y del mercado, en el ángulo noroeste de la cuadra
-    for (const suprime of [sanJacinto.suprime, solarDelMercado.suprime, MERCADO_1911]) {
+    for (const suprime of [sanJacinto.suprime, solarDelMercado.suprime]) {
       expect(Math.min(...CUADRO_VENEZOLANO_PX.map(oesteDesdeLaEsquina))).toBeGreaterThan(Math.max(...suprime.flat().map(oesteDesdeLaEsquina)))
     }
   })
@@ -103,7 +104,7 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
     const verificar = plazaVenezolano.verificar.join(' ')
     expect(verificar).toMatch(`${fmt(CUADRO_VENEZOLANO.ancho)} × ${fmt(CUADRO_VENEZOLANO.fondo)} m`)
     expect(verificar).toMatch(/la baranda y el reloj de sol no se dibujan/)
-    expect(verificar).toMatch(/Desde 1936, la estatua de pie/) // #639: ya se levanta
+    expect(verificar).toMatch(/Desde 1911, la estatua de pie/) // #639: ya se levanta
   })
 })
 
@@ -129,7 +130,7 @@ describe('la marca y la ficha de la plaza', () => {
   test('la ficha dice lo que se dibuja: el cuadro de tierra con sus medidas, la plaza del plano desde 1936, y que la pila y la estatua no están', () => {
     const { dudas } = FICHAS['plaza-venezolano']
     expect(dudas).toMatch(`${fmt(CUADRO_VENEZOLANO.ancho)} por ${fmt(CUADRO_VENEZOLANO.fondo)} metros`)
-    expect(dudas).toMatch(/desde 1936[^.]*plano de 1936/i)
+    expect(dudas).toMatch(/desde 1911[^.]*plano de 1936/i)
     expect(dudas).toMatch(/de tierra/)
     expect(dudas).toMatch(/no se dibujan/)
   })
@@ -142,9 +143,9 @@ describe('la plaza por época (#573)', () => {
   const pedestal = plazaVenezolano.partes.find((p) => p.tipo === 'prismas')
   const estatua = plazaVenezolano.partes.find((p) => p.tipo === 'estatuaDePie')
 
-  test('el pedestal que dibuja el plano de 1936 va en el centro del cuadro, a ras, en 1889 y 1911', () => {
+  test('el pedestal que dibuja el plano de 1936 va en el centro del cuadro, a ras, en 1889', () => {
     expect(pedestal).toBeDefined()
-    expect([pedestal.nace, pedestal.muere]).toEqual([3, 5])
+    expect([pedestal.nace, pedestal.muere]).toEqual([3, 4])
     expect(pedestal.alto).toBeLessThanOrEqual(0.5) // a ras: sin la altura del pedestal ni de la estatua
     const [cuadrado] = pedestal.poligonos
     const as = cuadrado.map(([a]) => a)
@@ -161,8 +162,8 @@ describe('la plaza por época (#573)', () => {
     expect(y).toBeGreaterThan(7065); expect(y).toBeLessThan(7090)
   })
 
-  test('desde 1936 la estatua (que reemplaza la losa del pedestal) va en el punto del plano (#639)', () => {
-    expect([estatua.nace, estatua.muere ?? 0]).toEqual([5, 0])
+  test('desde 1911 la estatua (que reemplaza la losa del pedestal) va en el punto del plano (#639)', () => {
+    expect([estatua.nace, estatua.muere ?? 0]).toEqual([4, 0])
     expect(plazaVenezolano.partes.some((p) => p.tipo === 'suelo' && p.muere === 6)).toBe(false)
     expect(PEDESTAL_1936_PX).toEqual(GEO.plaza_por_plano['1936'].pedestal.centro_px)
     expect(PLAZA_1936_PX.some((p) => puntoEnPoligono(PEDESTAL_1936_PX, p))).toBe(true)
@@ -215,7 +216,7 @@ describe('la plaza por época (#573)', () => {
 
   test('el reloj de sol, la pila, la baranda y la estatua: la ficha dice por qué no se levantan', () => {
     expect(ficha.dudas).toMatch(/reloj de sol[^.]*no se dibuja/)
-    expect(ficha.dudas).toMatch(/Desde 1936, la estatua de pie/)
+    expect(ficha.dudas).toMatch(/Desde 1911, la estatua de pie/)
     expect(ficha.dudas).toMatch(/«la India»/)
   })
 })
