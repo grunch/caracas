@@ -332,6 +332,9 @@ casas salen con los mismos índices y no más lentas).
   cuatro baldosas de la plaza; las que después trae el pak entero se descartan. `index.html` pide primero el pak del
   centro y el entero recién cuando ese terminó de bajar: juntos se reparten el ancho de banda. En 4G lenta emulada las
   primeras casas pasaron de 46,7 s a 12,6 s (63,9 s con los datos de hoy). Un release sin pak del centro carga como antes.
+- **El relieve y los árboles viajan compactos** (`src/datos-compactos.js`, `tools/compactar-datos.mjs`): los mismos
+  datos, sin pérdida, en deltas y planos de bytes que el gzip del servidor aprovecha. Relieve: de 886 a 205 kB;
+  árboles: de 540 a 219 kB. Los archivos clásicos siguen para las herramientas (#614, fase 3.4).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
