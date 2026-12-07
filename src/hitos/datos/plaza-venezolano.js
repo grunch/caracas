@@ -73,8 +73,9 @@ const etapas = [
   { nace: 1, muere: 5, poligonos: [CUADRO_VENEZOLANO_PX] },
   { nace: 5, poligonos: PLAZA_1936_PX },
 ]
+// el pedestal de 1936, en píxeles: un cuadrado de PEDESTAL_LADO_M alineado con el marco, centrado en el del plano
 const [pa, pb] = aMetrosDelMarco(MARCO_VENEZOLANO)(PEDESTAL_1936_PX)
-const pedestal1936 = PEDESTAL.map(([a, b]) => [a + pa, b + pb])
+const PEDESTAL_1936_CUADRADO_PX = rectanguloPx(MARCO_VENEZOLANO, PEDESTAL_LADO_M, PEDESTAL_LADO_M, pa, pb)
 
 export const plazaVenezolano = Object.freeze({
   id: 'plaza-venezolano', nombre: 'Plaza de San Jacinto', ...MARCO_VENEZOLANO, nace: 1, muere: 0,
@@ -88,7 +89,9 @@ export const plazaVenezolano = Object.freeze({
     // de 1889 (la estatua, de 1882 o 1883, cayó el 25-10-1889) a 1936 (el plano la dibuja); en 1946, nada la muestra.
     // En 1889 y 1911, en el centro del cuadro; en 1936, en el punto del plano
     { tipo: 'prismas', poligonos: [PEDESTAL], alto: ALTO_PEDESTAL_M, color: PIEDRA, nace: 3, muere: 5 },
-    { tipo: 'prismas', poligonos: [pedestal1936], alto: ALTO_PEDESTAL_1936_M, color: PIEDRA, nace: 5, muere: 6 },
+    // como suelo y no como prisma: va sobre el suelo dibujado, como la plaza, y no sobre el ancla del hito, que queda
+    // en el cuadro de antes, a unos 14 m y más abajo en la cuesta (como prisma, el suelo de la plaza lo tapaba)
+    sueloDeCapa(MARCO_VENEZOLANO, [[PEDESTAL_1936_CUADRADO_PX.flat()]], { nace: 5, muere: 6, alto: ALTO_PEDESTAL_1936_M, color: PIEDRA }),
   ],
   fuente: `Exato mapa de 1772 (la plaza en blanco al oeste y al norte del símbolo de la iglesia); plano de Jesurún de 1843 (plaza en blanco, y «San Jacinto» entre las plazas en el texto al pie); plano de Mestre de 1889 («B», plaza «del Venezolano», en verde); plano de Razetti de 1911, leyenda «PASEOS, PLAZAS Y JARDINES PUBLICOS» («S ” El Venezolano — E 2.», y en monumentos «” de A. L. Guzmán»); plano DCN de 1936 («Plaza El Venezolano»); plano DCN de 1946 (el mismo blanco, sin rótulo); pilas, estatua y baranda: ${LANDAETA_PILAS}; el pedestal: el cuadrado de unos 3 m que el plano DCN de 1936 dibuja en el centro de la plaza; derribo de la estatua el 25-10-1889 y reposición el 24-7-1893: Wikipedia, «Plaza El Venezolano», https://es.wikipedia.org/wiki/Plaza_El_Venezolano; reloj de sol de 1802, mercado de 1809, cárcel de 1828, estatua de 1882, reforma de 1967: https://guiaccs.com/obras/plaza-el-venezolano-antigua-plaza-de-san-jacinto/ y Fundación Arquitectura y Ciudad, https://fundaayc.com/2024/06/09/sabia-usted-117/; la plaza de 1933 a 1953 (Revista Élite, 1933; José Veloso Saad): https://urbanoycotidiano.wordpress.com/2014/05/28/un-paseo-por-el-mercado-de-san-jacinto-y-la-plaza-el-venezolano-de-1900-1950/`,
   verificar: [

@@ -137,7 +137,8 @@ describe('la marca y la ficha de la plaza', () => {
 describe('la plaza por época (#573)', () => {
   const ficha = FICHAS['plaza-venezolano']
   const texto = (e) => ficha.textos.filter(([desde]) => desde <= e).at(-1)[1]
-  const [pedestal, pedestal1936] = plazaVenezolano.partes.filter((p) => p.tipo === 'prismas')
+  const pedestal = plazaVenezolano.partes.find((p) => p.tipo === 'prismas')
+  const pedestal1936 = plazaVenezolano.partes.find((p) => p.tipo === 'suelo' && p.muere === 6)
 
   test('el pedestal que dibuja el plano de 1936 va en el centro del cuadro, a ras, en 1889 y 1911', () => {
     expect(pedestal).toBeDefined()
@@ -161,7 +162,8 @@ describe('la plaza por época (#573)', () => {
   test('en 1936 el pedestal va en el punto del plano, del mismo lado y a ras sobre el suelo de tierra (#639)', () => {
     expect([pedestal1936.nace, pedestal1936.muere]).toEqual([5, 6])
     expect(pedestal1936.alto).toBeLessThanOrEqual(0.5)
-    const lados = [0, 1].map((k) => pedestal1936.poligonos[0].map((v) => v[k])).map((vs) => Math.max(...vs) - Math.min(...vs))
+    expect(pedestal1936.alto).toBeGreaterThan(plazaVenezolano.partes.find((p) => p.tipo === 'suelo' && !p.muere).alto) // asoma sobre la tierra
+    const lados = [0, 1].map((k) => pedestal1936.triangulos.flat().map((v) => v[k])).map((vs) => Math.max(...vs) - Math.min(...vs))
     expect(lados.map((l) => l.toFixed(5))).toEqual([PEDESTAL_LADO_M, PEDESTAL_LADO_M].map((l) => l.toFixed(5)))
     expect(PEDESTAL_1936_PX).toEqual(GEO.plaza_por_plano['1936'].pedestal.centro_px)
     expect(PLAZA_1936_PX.some((p) => puntoEnPoligono(PEDESTAL_1936_PX, p))).toBe(true)

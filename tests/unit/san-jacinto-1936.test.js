@@ -46,10 +46,12 @@ describe('la cuadra de San Jacinto en 1936 sigue al plano de 1936 (#639)', () =>
   test('en 1936 el pedestal va en el cuadrado del plano, el ancla de la plaza', () => {
     // Arrange
     const { partes, x, y, eje } = HITOS.find((h) => h.id === 'plaza-venezolano')
-    const pedestal = partes.find((p) => p.tipo === 'prismas' && enPie(p, 5))
+    // la losa de piedra de 1936 (un suelo, como el de la plaza, para que vaya sobre el suelo dibujado)
+    const pedestal = partes.find((p) => p.tipo === 'suelo' && p.muere === 6)
 
     // Act: su centro, de metros del marco (a sobre el eje, b a su derecha) a píxeles del plano
-    const [a, b] = [0, 1].map((k) => pedestal.poligonos[0].reduce((s, v) => s + v[k], 0) / pedestal.poligonos[0].length)
+    const vertices = pedestal.triangulos.flat()
+    const [a, b] = [0, 1].map((k) => (Math.min(...vertices.map((v) => v[k])) + Math.max(...vertices.map((v) => v[k]))) / 2)
     const px = [x + (a * eje[0] - b * eje[1]) / METRO, y + (a * eje[1] + b * eje[0]) / METRO]
 
     // Assert
