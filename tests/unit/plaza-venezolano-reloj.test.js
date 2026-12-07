@@ -12,7 +12,8 @@ import { RECINTO_MERCADO_1936, MERCADO_1936, SOLAR_1889_PX, CUADRA_MESTRE, enSol
 import { aMetrosDelMarco } from '../../src/hitos/datos/trazado-suelo.js'
 import { relojDeSol } from '../../src/hitos/reloj-de-sol.js'
 import { PARTES } from '../../src/hitos/partes.js'
-import { crearLienzo } from '../../src/hitos/lienzo.js'
+import { crearLienzo, matrizDeMarco } from '../../src/hitos/lienzo.js'
+import { Vector3 } from 'three'
 import { plantasParaCaminar, hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { FICHAS } from '../../src/fichas-datos.js'
@@ -103,13 +104,14 @@ describe('el reloj de sol está de 1843 a 1946, y en cada época donde lo ponen 
     expect(r.a).toBeGreaterThan(norteDeLaPlaza + 1)
   })
 
-  test('la cara del cuadrante mira al sur verdadero (el plano tiene el norte arriba)', () => {
+  test('la cara del cuadrante mira al sur verdadero en el mundo (el plano tiene el norte arriba; revisión de Codex)', () => {
+    // el marco del hito al mundo, con la misma matriz que usa el lienzo: el sur del plano es +z del mundo
+    const matriz = matrizDeMarco({ x: 0, z: 0 }, MARCO_VENEZOLANO.eje)
     for (const e of [2, 3, 5]) {
       const [{ mira: [da, db] }] = relojes(e)
-      // el sur del plano en el marco: a corre hacia el sur girado 12,6°, b hacia el oeste
-      const [ux, uy] = MARCO_VENEZOLANO.eje
-      const sur = [uy, -ux]
-      expect(da * sur[0] + db * sur[1]).toBeGreaterThan(0.99)
+      const enElMundo = new Vector3(da, 0, db).transformDirection(matriz)
+      expect(enElMundo.z, `época ${e}`).toBeGreaterThan(0.999)
+      expect(Math.abs(enElMundo.x), `época ${e}`).toBeLessThan(0.01)
     }
   })
 })
