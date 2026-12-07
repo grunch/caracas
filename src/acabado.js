@@ -139,6 +139,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
   let cuadrosDeSombra = 0
   const ojo = new Vector3()
   const haciaElSol = new Vector3()
+  let escala = 1 // qué fracción de la resolución se dibuja (escalar)
 
   if (ajustes.sombras > 0) {
     const n = ajustes.sombras
@@ -157,7 +158,9 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
   }
 
   if (ajustes.contorno || ajustes.grano) {
-    const destino = new WebGLRenderTarget(1, 1, { minFilter: NearestFilter, magFilter: NearestFilter, colorSpace: SRGBColorSpace })
+    // (el color, con filtro lineal: a menos resolución la pasada final lo estira; a escala 1 lee el centro de cada
+    // píxel y da lo mismo que el más cercano. La profundidad sigue sin filtrar: de ella sale el contorno)
+    const destino = new WebGLRenderTarget(1, 1, { minFilter: LinearFilter, magFilter: LinearFilter, colorSpace: SRGBColorSpace })
     destino.depthTexture = new DepthTexture(1, 1, UnsignedIntType)
     destino.depthTexture.minFilter = destino.depthTexture.magFilter = NearestFilter
     const material = new ShaderMaterial({
@@ -165,6 +168,8 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
         tColor: { value: destino.texture },
         tProf: { value: destino.depthTexture },
         uTexel: { value: new Vector2(1, 1) },
+        uEscala: { value: new Vector2(1, 1) },
+        uBorde: { value: new Vector2(1, 1) },
         uCamara: { value: new Vector4(1, 1000, 0.001, 1) },
         uAjustes: { value: new Vector3(ajustes.contorno ? 1 : 0, ajustes.grano ? 1 : 0, 0) },
         uColor: U.uColor,
@@ -265,8 +270,11 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
   /** Un cuadro entero: las sombras (si cambiaron), la escena y el acabado. */
   function dibujar() {
     renderer.getDrawingBufferSize(tamaño)
-    const radPorPixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / tamaño.y
-    const pixeles = renderer.getPixelRatio()
+    // con menos resolución (escalar) el cuadro ocupa una esquina del destino, de un número entero de píxeles
+    const s = lienzo ? escala : 1
+    const ancho = Math.max(1, Math.round(tamaño.x * s)), alto = Math.max(1, Math.round(tamaño.y * s))
+    const radPorPixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / alto
+    const pixeles = renderer.getPixelRatio() * s // los que de verdad se dibujan por píxel de CSS
     const alcance = alcanceDeSombras(vista().dist)
     U.uVista.value.set(alcance, radPorPixel, pixeles, 0)
     if (sombras) {
@@ -276,9 +284,15 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     }
     if (!lienzo) { renderer.render(scene, camera); return }
     if (lienzo.destino.width !== tamaño.x || lienzo.destino.height !== tamaño.y) lienzo.destino.setSize(tamaño.x, tamaño.y)
+    lienzo.destino.viewport.set(0, 0, ancho, alto)
+    lienzo.destino.scissor.set(0, 0, ancho, alto)
+    lienzo.destino.scissorTest = true
     const u = lienzo.material.uniforms
     u.uTexel.value.set(1 / tamaño.x, 1 / tamaño.y)
+    u.uEscala.value.set(ancho / tamaño.x, alto / tamaño.y)
+    u.uBorde.value.set((ancho - 0.5) / tamaño.x, (alto - 0.5) / tamaño.y)
     u.uCamara.value.set(camera.near, camera.far, radPorPixel, pixeles)
+    u.uAjustes.value.z = renderer.getPixelRatio() // el grano va en píxeles de la pantalla, que no cambia
     renderer.setRenderTarget(lienzo.destino)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
@@ -287,13 +301,27 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
 
   return {
     dibujar,
+    /**
+     * Dibuja el cuadro con `s` (0…1) de la resolución, sin cambiar el tamaño de nada: la escena va a una esquina
+     * del mismo destino y la pasada final la estira a la pantalla. Antes la resolución adaptable cambiaba los
+     * píxeles del lienzo, y con ellos se recreaban el lienzo y las dos texturas del destino en cada cambio
+     * (#614, fase 4.1). Devuelve false si no hay pasada de acabado (sin contorno ni grano): ahí no hay destino,
+     * y quien llama cambia los píxeles del lienzo como antes.
+     */
+    escalar(s) {
+      if (!lienzo) return false
+      escala = Math.min(1, Math.max(0, s))
+      return true
+    },
+    /** Para las pruebas: el destino del cuadro y el material de la pasada final (null sin pasada). */
+    get lienzo() { return lienzo },
     invalidarSombras() { if (sombras) sombras.valido = false },
     ajustes,
     /** Para las pruebas y las capturas: qué está prendido y cuántas veces se rehízo el mapa de sombras. */
     get estado() {
       return {
         sombras: sombras ? sombras.n : 0, contorno: ajustes.contorno, grano: ajustes.grano, pasada: Boolean(lienzo),
-        cuadrosDeSombra, texel: sombras ? U.uSombra.value.z : null,
+        cuadrosDeSombra, texel: sombras ? U.uSombra.value.z : null, escala: lienzo ? escala : 1,
       }
     },
     get mapaDeSombras() { return sombras?.destino ?? null },
