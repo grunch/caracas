@@ -1,0 +1,102 @@
+{
+ "nota": "Las plazas y pasajes que el plano de Mestre de 1889 deja en blanco o en verde dentro de la cuadra de San Jacinto (#639): abren la manzana heredada (specs/13, R7), como las unidades `plaza` de la referencia de 1843. Las figuras son las de src/hitos/datos/plaza-venezolano.js (PLAZA_1889_PX y PASAJE_1889_PX), con las proporciones del plano llevadas a la manzana del mapa (CUADRA_MESTRE en src/hitos/datos/san-jacinto.js); un test comprueba que coinciden.",
+ "evidencia": "plano de Mestre de 1889 calzado (fuentes/derivados/1889/calzado.tif, 7,8 m RMS): perfiles de color a lo largo de y = 7100 y de x = 9340, 9405 y 9480 (docs/san-jacinto-georreferencia.json, `plaza_por_plano` 1889)",
+ "unidades": [
+  {
+   "id": "plaza-b",
+   "ocupacion": "plaza",
+   "estado": "aprobada",
+   "lectura": "la plaza «B» «del Venezolano», en verde: de x ≈ 9296 a 9382 a la altura de y = 7100 (42 m, el 34 % de la cuadra) y de y ≈ 7044 a 7143 a la altura de x = 9340 (48 m, el 42 %)",
+   "poligono": [
+    [
+     9394,
+     7073.02
+    ],
+    [
+     9322.94,
+     7057.17
+    ],
+    [
+     9303.44,
+     7144.62
+    ],
+    [
+     9374.49,
+     7160.47
+    ]
+   ]
+  },
+  {
+   "id": "pasaje-norte",
+   "ocupacion": "plaza",
+   "estado": "aprobada",
+   "lectura": "la tira en blanco entre la calle del norte y el solar 23: a la altura de x = 9480, de la línea de la cuadra (y ≈ 7060) al borde del rosa (y ≈ 7074), unos 7 m (el 6 %)",
+   "poligono": [
+    [
+     9531.81,
+     7103.76
+    ],
+    [
+     9432.45,
+     7081.6
+    ],
+    [
+     9429.88,
+     7093.11
+    ],
+    [
+     9529.24,
+     7115.28
+    ]
+   ]
+  },
+  {
+   "id": "pasaje-franja",
+   "ocupacion": "plaza",
+   "estado": "aprobada",
+   "lectura": "el pasaje en blanco entre la plaza y el solar 23: de x ≈ 9382 a 9428 a la altura de y = 7100 (22 m, el 18 %), de la calle del norte a la cuadra de casas (y ≈ 7176 a la altura de x = 9405, el 55 %)",
+   "poligono": [
+    [
+     9432.45,
+     7081.6
+    ],
+    [
+     9394,
+     7073.02
+    ],
+    [
+     9368.31,
+     7188.19
+    ],
+    [
+     9406.76,
+     7196.76
+    ]
+   ]
+  },
+  {
+   "id": "pasaje-sur",
+   "ocupacion": "plaza",
+   "estado": "aprobada",
+   "lectura": "la tira en blanco entre la plaza y la cuadra de casas: a la altura de x = 9340, de y ≈ 7144 a 7160, unos 8 m (hasta el 49 %)",
+   "poligono": [
+    [
+     9374.49,
+     7160.47
+    ],
+    [
+     9303.44,
+     7144.62
+    ],
+    [
+     9300.04,
+     7159.85
+    ],
+    [
+     9371.09,
+     7175.69
+    ]
+   ]
+  }
+ ]
+}

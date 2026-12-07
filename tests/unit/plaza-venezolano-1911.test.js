@@ -14,10 +14,10 @@ const plantasDe = (id, e) => hitosConPlanta().filter((h) => h.id === id && enPie
 const partes = (tipo) => plazaVenezolano.partes.filter((p) => p.tipo === tipo)
 
 describe('la cuadra de San Jacinto en 1911 sigue al plano de Razetti, que la dibuja como el de 1936 (#639)', () => {
-  test('en 1911 la plaza es la del plano y el cuadro de la manzana heredada queda solo hasta 1889', () => {
+  test('en 1911 la plaza es la del plano y el cuadro de la manzana heredada queda en 1772 y 1843', () => {
     expect(plantasDe('plaza-venezolano', 4)).toEqual([...PLAZA_1936_PX])
-    expect(plantasDe('plaza-venezolano', 3)).toEqual([CUADRO_VENEZOLANO_PX])
-    expect(partes('terraza').map((p) => [p.nace, p.muere])).toEqual([[1, 4]])
+    expect(plantasDe('plaza-venezolano', 2)).toEqual([CUADRO_VENEZOLANO_PX])
+    expect(partes('terraza').map((p) => [p.nace, p.muere])).toEqual([[1, 3]])
   })
 
   test('en 1911 el mercado es la L del plano, con el cuerpo sur, y no la reserva de la manzana heredada', () => {
@@ -28,7 +28,7 @@ describe('la cuadra de San Jacinto en 1911 sigue al plano de Razetti, que la dib
 
   test('la estatua de pie va desde 1911 (Razetti la lista entre los monumentos); la huella a ras, solo en 1889', () => {
     expect(partes('estatuaDePie').map((p) => [p.nace, p.muere ?? 0])).toEqual([[4, 0]])
-    expect(partes('prismas').map((p) => [p.nace, p.muere])).toEqual([[3, 4]])
+    expect(partes('huella').map((p) => [p.nace, p.muere])).toEqual([[3, 4]])
     // los mesones y las jaulas siguen desde 1936: las fotos y las memorias son de los treinta y los cuarenta
     expect(partes('mesones').map((p) => p.nace)).toEqual([5])
   })

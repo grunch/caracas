@@ -33,7 +33,7 @@ import { prismas } from './prisma.js'
 import { suelo } from './suelo.js'
 import { hotelMajestic } from './majestic.js'
 import { galeria } from './galeria.js'
-import { estatuaDePie, mesonDeFrutas, jaula, sobreElSuelo } from './objetos-plaza-mercado.js'
+import { estatuaDePie, mesonDeFrutas, jaula, huellaDePedestal, pilaIndia, sobreElSuelo, tramoSobreElSuelo } from './objetos-plaza-mercado.js'
 
 const ALTO_LOSA_M = 0.25
 const MARGEN_TOLDO_M = 0.7 // lo que un toldo pasa de su largo: el alero y el giro
@@ -267,4 +267,24 @@ export const PARTES = Object.freeze({
   jaulas(p, { puntos }) {
     for (const [a, b, pisos] of puntos) jaula(sobreElSuelo(p, a, b, [Math.sin(a + b), Math.cos(a + b)]), { pisos })
   },
+
+  /** La huella a ras de un pedestal de `lado` m en (a, b), sobre el suelo dibujado. */
+  huella(p, { a, b, lado, alto = 0.15, color = TONO.PIEDRA }) {
+    huellaDePedestal(sobreElSuelo(p, a, b), { lado, alto, color })
+  },
+
+  /**
+   * Una baranda alrededor del rectángulo de `ancho` (a lo largo de a) × `fondo` (de b) con centro en (a, b), sobre el
+   * suelo dibujado, con una entrada de `entrada` m en el medio de cada lado.
+   */
+  baranda(p, { a, b, ancho, fondo, alto = 1.25, entrada = 3 }) {
+    for (const [, [ca, cb], [da, db], , largo] of ladosDe(ancho, fondo)) {
+      for (const [t0, t1] of tramosSinHuecos(-largo / 2, largo / 2, [[0, entrada]])) {
+        verja(tramoSobreElSuelo(p, a + ca + da * t0, b + cb + db * t0, [-db, da], t1 - t0), { largo: t1 - t0, alto })
+      }
+    }
+  },
+
+  /** La pila de mármol «la India» en (a, b), sobre el suelo dibujado (src/hitos/objetos-plaza-mercado.js). */
+  pilaIndia(p, { a, b }) { pilaIndia(sobreElSuelo(p, a, b)) },
 })

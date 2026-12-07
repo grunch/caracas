@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 // Plaza El Venezolano (#573): el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, se ve en 1889, en el centro
-// del cuadro, y en ninguna otra época; desde 1911 la estatua de pie, en el punto del plano de 1936, que Razetti dibuja
+// de la plaza B de Mestre, y en ninguna otra época; desde 1911 la estatua de pie, en el punto del plano de 1936, que Razetti dibuja
 // igual, se ve de 1911 a 1946 (#639). La ficha tiene un texto propio en 1936.
-const CENTRO = { x: 184, z: 133 } // metros del mundo: el centro del cuadro (docs/san-jacinto-georreferencia.json)
+const CENTRO = { x: 190, z: 135 } // metros del mundo: el centro de la plaza B de 1889 (#639)
 const CENTRO_1936 = { x: 186, z: 119 } // el pedestal del plano de 1936, píxel (9340,5; 7077,5)
 const HUELLA = { vidas: [[3, 4]], sobre: -1 } // la huella a ras de 1889
 const ESTATUA = { vidas: [[4, 0]], sobre: 2.5 } // de lo que nace en 1911, solo lo que pasa de 2,5 m: la estatua
