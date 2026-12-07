@@ -53,6 +53,7 @@ import { MARCAS_PLAZUELAS_TEMPLOS } from './plazuelas-templos-datos.js'
 import { MARCAS_AGUA } from './agua-datos.js'
 import { MARCAS_POLITECNICA } from './escuela-politecnica-datos.js'
 import { MARCAS_MERCADO_GANADOS } from './mercado-ganados-datos.js'
+import { MARCAS_QUINTA_GUZMAN } from './quinta-guzman-datos.js'
 
 const P36 = 'plano DCN de 1936'
 const P89 = 'plano de Mestre de 1889'
@@ -467,4 +468,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_AGUA, // #596: el estanque del acueducto de Macarao en El Calvario (src/agua-datos.js)
   ...MARCAS_POLITECNICA, // #597: la Escuela Politécnica de El Mamey, en 1889 (src/escuela-politecnica-datos.js)
   ...MARCAS_MERCADO_GANADOS, // #598: el Mercado de Ganados de San Martín, en 1889 (src/mercado-ganados-datos.js)
+  ...MARCAS_QUINTA_GUZMAN, // #603: la Quinta Guzmán del plano de 1889, junto al Cuartel San Carlos (src/quinta-guzman-datos.js)
 ])
