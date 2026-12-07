@@ -58,7 +58,8 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
     expect(plazaVenezolano.transitable).toBe(true)
     expect(plazaVenezolano.partes[0]).toEqual({ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 5, piso: 'tierra' })
     expect(plazaVenezolano.partes[1]).toMatchObject({ tipo: 'suelo', nace: 5 })
-    const etapas = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano')
+    // las etapas de la plaza; la estatua y los mesones que chocan a pie, aparte (plaza-venezolano-estatua.test.js)
+    const etapas = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano' && x.transitable)
     expect(etapas.map((h) => [h.nace, h.muere, h.transitable])).toEqual([[1, 5, true], [5, 0, true]])
   })
 
@@ -101,7 +102,8 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
     expect(plazaVenezolano.fuente).toMatch(/https:\/\/archive\.org\/details\/estatuasypilasan00land/)
     const verificar = plazaVenezolano.verificar.join(' ')
     expect(verificar).toMatch(`${fmt(CUADRO_VENEZOLANO.ancho)} × ${fmt(CUADRO_VENEZOLANO.fondo)} m`)
-    expect(verificar).toMatch(/estatua de Antonio Leocadio Guzmán .*no se dibujan/)
+    expect(verificar).toMatch(/la baranda y el reloj de sol no se dibujan/)
+    expect(verificar).toMatch(/Desde 1936, la estatua de pie/) // #639: ya se levanta
   })
 })
 
@@ -138,7 +140,7 @@ describe('la plaza por época (#573)', () => {
   const ficha = FICHAS['plaza-venezolano']
   const texto = (e) => ficha.textos.filter(([desde]) => desde <= e).at(-1)[1]
   const pedestal = plazaVenezolano.partes.find((p) => p.tipo === 'prismas')
-  const pedestal1936 = plazaVenezolano.partes.find((p) => p.tipo === 'suelo' && p.muere === 6)
+  const estatua = plazaVenezolano.partes.find((p) => p.tipo === 'estatuaDePie')
 
   test('el pedestal que dibuja el plano de 1936 va en el centro del cuadro, a ras, en 1889 y 1911', () => {
     expect(pedestal).toBeDefined()
@@ -159,12 +161,9 @@ describe('la plaza por época (#573)', () => {
     expect(y).toBeGreaterThan(7065); expect(y).toBeLessThan(7090)
   })
 
-  test('en 1936 el pedestal va en el punto del plano, del mismo lado y a ras sobre el suelo de tierra (#639)', () => {
-    expect([pedestal1936.nace, pedestal1936.muere]).toEqual([5, 6])
-    expect(pedestal1936.alto).toBeLessThanOrEqual(0.5)
-    expect(pedestal1936.alto).toBeGreaterThan(plazaVenezolano.partes.find((p) => p.tipo === 'suelo' && !p.muere).alto) // asoma sobre la tierra
-    const lados = [0, 1].map((k) => pedestal1936.triangulos.flat().map((v) => v[k])).map((vs) => Math.max(...vs) - Math.min(...vs))
-    expect(lados.map((l) => l.toFixed(5))).toEqual([PEDESTAL_LADO_M, PEDESTAL_LADO_M].map((l) => l.toFixed(5)))
+  test('desde 1936 la estatua (que reemplaza la losa del pedestal) va en el punto del plano (#639)', () => {
+    expect([estatua.nace, estatua.muere ?? 0]).toEqual([5, 0])
+    expect(plazaVenezolano.partes.some((p) => p.tipo === 'suelo' && p.muere === 6)).toBe(false)
     expect(PEDESTAL_1936_PX).toEqual(GEO.plaza_por_plano['1936'].pedestal.centro_px)
     expect(PLAZA_1936_PX.some((p) => puntoEnPoligono(PEDESTAL_1936_PX, p))).toBe(true)
   })
@@ -203,7 +202,7 @@ describe('la plaza por época (#573)', () => {
     expect(texto(3)).toMatch(/1882/)
     expect(texto(3)).toMatch(/1883/)
     expect(texto(3)).toMatch(/25 de octubre de 1889/)
-    expect(texto(3)).toMatch(/24 de julio de 1893/)
+    expect(texto(3)).toMatch(/6 de octubre de 1893/) // #639: el decreto de Crespo, no el 24-7-1893
   })
 
   test('1911, 1936 y 1946 cuentan la plaza del mercado con su fuente', () => {
@@ -216,7 +215,7 @@ describe('la plaza por época (#573)', () => {
 
   test('el reloj de sol, la pila, la baranda y la estatua: la ficha dice por qué no se levantan', () => {
     expect(ficha.dudas).toMatch(/reloj de sol[^.]*no se dibuja/)
-    expect(ficha.dudas).toMatch(/estatua[^.]*no se levanta/)
+    expect(ficha.dudas).toMatch(/Desde 1936, la estatua de pie/)
     expect(ficha.dudas).toMatch(/«la India»/)
   })
 })

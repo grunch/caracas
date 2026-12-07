@@ -4,8 +4,8 @@
 // La usa tools/choca-a-pie.mjs para la puerta de la fase 7 de 1772.
 import { rejillaDeCasas } from '../src/a-pie.js'
 import { HITOS, suprimirTechos, zonasDeSupresion } from '../src/hitos.js'
-import { hitosConPlanta } from '../src/hitos/plantas.js'
+import { plantasParaCaminar } from '../src/hitos/plantas.js'
 
 export function rejillaComoElVisor(datos, epoca, aMundo) {
-  return rejillaDeCasas({ ...datos, vida: suprimirTechos(datos, zonasDeSupresion(HITOS)) }, epoca, aMundo, hitosConPlanta())
+  return rejillaDeCasas({ ...datos, vida: suprimirTechos(datos, zonasDeSupresion(HITOS)) }, epoca, aMundo, plantasParaCaminar())
 }

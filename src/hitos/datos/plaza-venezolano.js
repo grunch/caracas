@@ -20,15 +20,18 @@
  * plano deja en blanco al oeste de él, con el escalón que el mercado le mete a media cuadra, recortada a 3 m de los
  * ejes de las calles de 1936 como toda unidad de esa época y a 1 m del mercado.
  *
- * En el centro, de 1889 a 1936, el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, como suelo de piedra
+ * En el centro, en 1889 y 1911, el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, como suelo de piedra
  * (como el de La India en src/hitos/datos/parques.js): el plano de 1936 dibuja un cuadrado de unos 3 m en el centro de
- * la plaza, y Landaeta Rosales dice que la estatua se puso en el centro, donde estaba la pila. Ninguna fuente da la
- * altura del pedestal ni de la estatua: no se levantan. La pila de piedra (1845–1879), la de mármol (1879–1883), la
- * baranda y el reloj de sol no se dibujan: ninguna fuente da su forma, sus medidas ni, para el reloj, su sitio.
+ * la plaza, y Landaeta Rosales dice que la estatua se puso en el centro, donde estaba la pila. Desde 1936, en ese
+ * cuadrado, la estatua de pie sobre su pedestal, con las medidas y la silueta de las fotos, y los mesones y las jaulas
+ * del mercado al aire libre (src/hitos/datos/plaza-venezolano-mercado.js, #639). La pila de piedra (1845–1879), la de
+ * mármol (1879–1883), la baranda y el reloj de sol no se dibujan: ninguna fuente da su forma, sus medidas ni, para el
+ * reloj, su sitio dentro de la plaza.
  */
 import { rectanguloPx } from './marco.js'
 import { BORDE, CUERPO_NORTE, SUR, enSolar } from './san-jacinto.js'
-import { PIEDRA, TIERRA, ALTO_SUELO_M, aMetrosDelMarco, sueloDeCapa } from './trazado-suelo.js'
+import { PIEDRA, TIERRA, sueloDeCapa } from './trazado-suelo.js'
+import { partesDeLaPlazaDelMercado, chocanEnLaPlazaDelMercado } from './plaza-venezolano-mercado.js'
 
 const JUNTA_M = 1 // entre la plaza y el borde oeste del mercado
 const OESTE_MANZANA_M = 108 // el borde oeste de la manzana del mapa, desde su esquina noreste
@@ -67,37 +70,34 @@ export const PLAZA_1936_PX = Object.freeze([
 const CONTORNO_1936_PX = [[9323.6, 7024.7], [9383.1, 7037.9], [9383.5, 7046.6], [9379.1, 7066.1], [9359.6, 7061.8], [9352.6, 7093.0], [9372.2, 7097.4], [9365.1, 7129.0], [9304.9, 7116.4]]
 /** El cuadrado del pedestal en el plano de 1936 (de x = 9337 a 9344 y de y = 7075 a 7080): el ancla de la plaza. */
 export const PEDESTAL_1936_PX = Object.freeze([9340.5, 7077.5])
-const ALTO_PEDESTAL_1936_M = ALTO_SUELO_M + 0.15 // 15 cm sobre el suelo de tierra, como el de antes sobre la losa
 
 const etapas = [
   { nace: 1, muere: 5, poligonos: [CUADRO_VENEZOLANO_PX] },
   { nace: 5, poligonos: PLAZA_1936_PX },
 ]
-// el pedestal de 1936, en píxeles: un cuadrado de PEDESTAL_LADO_M alineado con el marco, centrado en el del plano
-const [pa, pb] = aMetrosDelMarco(MARCO_VENEZOLANO)(PEDESTAL_1936_PX)
-const PEDESTAL_1936_CUADRADO_PX = rectanguloPx(MARCO_VENEZOLANO, PEDESTAL_LADO_M, PEDESTAL_LADO_M, pa, pb)
 
 export const plazaVenezolano = Object.freeze({
   id: 'plaza-venezolano', nombre: 'Plaza de San Jacinto', ...MARCO_VENEZOLANO, nace: 1, muere: 0,
   // el cuadro hasta 1911; desde 1936, la plaza del plano de 1936 (#639)
   planta: [], transitable: true,
   plantaPorEpoca: etapas.map(({ nace, muere, poligonos }) => ({ nace, muere, poligonos, suprime: poligonos })),
+  // a pie, la estatua y los mesones chocan; la plaza alrededor se camina (#639)
+  chocanPorEpoca: chocanEnLaPlazaDelMercado(MARCO_VENEZOLANO, PEDESTAL_1936_PX),
   suprimePorEpoca: etapas.flatMap(({ nace, muere, poligonos }) => poligonos.map((poligono) => ({ nace, muere, poligono }))),
   partes: [
     { tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 5, piso: 'tierra' },
     sueloDeCapa(MARCO_VENEZOLANO, [[CONTORNO_1936_PX.flat()]], { nace: 5, color: TIERRA }),
-    // de 1889 (la estatua, de 1882 o 1883, cayó el 25-10-1889) a 1936 (el plano la dibuja); en 1946, nada la muestra.
-    // En 1889 y 1911, en el centro del cuadro; en 1936, en el punto del plano
+    // en 1889 y 1911 (la estatua, de 1883, cayó el 25-10-1889 y volvió en 1894), la huella en el centro del cuadro
     { tipo: 'prismas', poligonos: [PEDESTAL], alto: ALTO_PEDESTAL_M, color: PIEDRA, nace: 3, muere: 5 },
-    // como suelo y no como prisma: va sobre el suelo dibujado, como la plaza, y no sobre el ancla del hito, que queda
-    // en el cuadro de antes, a unos 14 m y más abajo en la cuesta (como prisma, el suelo de la plaza lo tapaba)
-    sueloDeCapa(MARCO_VENEZOLANO, [[PEDESTAL_1936_CUADRADO_PX.flat()]], { nace: 5, muere: 6, alto: ALTO_PEDESTAL_1936_M, color: PIEDRA }),
+    // desde 1936, la estatua de pie en el cuadrado del plano, los mesones y las jaulas, sobre el suelo dibujado
+    ...partesDeLaPlazaDelMercado(MARCO_VENEZOLANO, PEDESTAL_1936_PX),
   ],
-  fuente: `Exato mapa de 1772 (la plaza en blanco al oeste y al norte del símbolo de la iglesia); plano de Jesurún de 1843 (plaza en blanco, y «San Jacinto» entre las plazas en el texto al pie); plano de Mestre de 1889 («B», plaza «del Venezolano», en verde); plano de Razetti de 1911, leyenda «PASEOS, PLAZAS Y JARDINES PUBLICOS» («S ” El Venezolano — E 2.», y en monumentos «” de A. L. Guzmán»); plano DCN de 1936 («Plaza El Venezolano»); plano DCN de 1946 (el mismo blanco, sin rótulo); pilas, estatua y baranda: ${LANDAETA_PILAS}; el pedestal: el cuadrado de unos 3 m que el plano DCN de 1936 dibuja en el centro de la plaza; derribo de la estatua el 25-10-1889 y reposición el 24-7-1893: Wikipedia, «Plaza El Venezolano», https://es.wikipedia.org/wiki/Plaza_El_Venezolano; reloj de sol de 1802, mercado de 1809, cárcel de 1828, estatua de 1882, reforma de 1967: https://guiaccs.com/obras/plaza-el-venezolano-antigua-plaza-de-san-jacinto/ y Fundación Arquitectura y Ciudad, https://fundaayc.com/2024/06/09/sabia-usted-117/; la plaza de 1933 a 1953 (Revista Élite, 1933; José Veloso Saad): https://urbanoycotidiano.wordpress.com/2014/05/28/un-paseo-por-el-mercado-de-san-jacinto-y-la-plaza-el-venezolano-de-1900-1950/`,
+  fuente: `Exato mapa de 1772 (la plaza en blanco al oeste y al norte del símbolo de la iglesia); plano de Jesurún de 1843 (plaza en blanco, y «San Jacinto» entre las plazas en el texto al pie); plano de Mestre de 1889 («B», plaza «del Venezolano», en verde); plano de Razetti de 1911, leyenda «PASEOS, PLAZAS Y JARDINES PUBLICOS» («S ” El Venezolano — E 2.», y en monumentos «” de A. L. Guzmán»); plano DCN de 1936 («Plaza El Venezolano»); plano DCN de 1946 (el mismo blanco, sin rótulo); pilas, estatua y baranda: ${LANDAETA_PILAS}; el pedestal: el cuadrado de unos 3 m que el plano DCN de 1936 dibuja en el centro de la plaza; derribo de la estatua el 25-10-1889: Wikipedia, «Plaza El Venezolano», https://es.wikipedia.org/wiki/Plaza_El_Venezolano; la estatua de pie, de bronce y en traje civil, sobre pedestal de granito (decreto n.º 2408 del 2-5-1882, arts. 1–3) y su inauguración el 5-7-1883 (acuerdo del 22-6-1883): https://cidep.online/files/recopilacion/tomo-10-1882-1883.pdf#page=21; su reposición, decreto n.º 5704 del 6-10-1893, que fija el 5-7-1894: https://www.cidep.online/files/recopilacion/tomo-17-1893-1894.pdf#page=124, repuesta en 1894: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/por-aqui-pasaron/plaza-de-san-jacinto/, desmontada hacia 1953: https://bibliofep.fundacionempresaspolar.org/dhv/entradas/g/guzman-antonio-leocadio/; su silueta y sus medidas: la fig. 4 de la Fundación Arquitectura y Ciudad (abajo); pajareros en el ángulo noreste en los cuarenta: Alfredo Cilento Sarli, Testigo presencial: Caracas 1940–1960, https://www.academia.edu/39601663/ACS_TESTIGO_PRESENCIAL_CARACAS_1940_1960; reloj de sol de 1802, mercado de 1809, cárcel de 1828, estatua de 1882, reforma de 1967: https://guiaccs.com/obras/plaza-el-venezolano-antigua-plaza-de-san-jacinto/ y Fundación Arquitectura y Ciudad, https://fundaayc.com/2024/06/09/sabia-usted-117/; la plaza de 1933 a 1953 (Revista Élite, 1933; José Veloso Saad): https://urbanoycotidiano.wordpress.com/2014/05/28/un-paseo-por-el-mercado-de-san-jacinto-y-la-plaza-el-venezolano-de-1900-1950/`,
   verificar: [
     `El cuadro (${String(CUADRO_VENEZOLANO.ancho).replace('.', ',')} × ${CUADRO_VENEZOLANO.fondo} m) es el espacio entre el mercado y el borde oeste de la manzana del mapa, no un borde leído en un plano, y va de 1772 a 1911. Los planos calzados dan otra plaza: la «B» de 1889 mide unos 42 × 47 m, con una franja libre de unos 20 m hasta el mercado; la de 1911, unos 42 × 40 m, pegada al mercado (la rosa de los vientos tapa su borde norte); la de 1936, unos 40 × 47 m, también pegada al mercado. No se usan: la manzana del mapa (la de 1772, en todas las épocas) es 16 m más angosta que la cuadra de 1936 y el solar de 1889 y el mercado se quedan con su ancho; por eso, hasta 1911, no se ensancha. Desde 1936 (#639) va la plaza de ese plano, unos 32 × 47 m: su calle del oeste se pierde en la unión de las hojas y se recorta a 3 m del eje del modelo. En 1772 y 1843 el blanco de los planos cruza la calle del norte; dentro de la manzana, en 1772 llega unos 15 m más al sur que el cuadro, y en 1843 unos 20 m más al este, hasta donde el mapa pone la iglesia.`,
-    'El piso es de tierra en las seis épocas: el verde de 1889 es el color con que Mestre pinta todas las plazas y no prueba un jardín. Los planos no dibujan árboles en la plaza en ninguna época, y ninguna descripción dice si los había: no se ponen, sin afirmar que no los hubiera.',
-    'El pedestal es la huella del cuadrado de unos 3 m que el plano de 1936 dibuja en el centro de la plaza, a ras: ni la altura del pedestal ni la de la estatua de Antonio Leocadio Guzmán están publicadas, así que no se levantan. En 1889 y 1911 va en el centro del cuadro, a unos 14 m del punto del plano; en 1936, en ese punto. En 1889 va aunque la estatua cayó el 25-10-1889: no se sabe en qué mes se levantó el plano de Mestre. En 1946 no va: el plano no lo dibuja y ninguna fuente dice que la estatua siguiera.',
+    'El piso es de tierra en las seis épocas: el verde de 1889 es el color con que Mestre pinta todas las plazas y no prueba un jardín. Los planos no dibujan árboles; las fotos de la Revista Élite de 1933 muestran árboles grandes entre los puestos, pero no se puede leer dónde: no se ponen.',
+    'En 1889 y 1911, la huella del pedestal, a ras, en el centro del cuadro, a unos 14 m del cuadrado del plano de 1936; en 1889 va aunque la estatua cayó el 25-10-1889: no se sabe en qué mes se levantó el plano de Mestre. Desde 1936, la estatua de pie en ese cuadrado: ni el decreto ni otra fuente dan medidas, que salen de la fig. 4 de la FAC con una persona de escala (±20 %), y la grada de abajo, de unos 6 m, es más ancha que el cuadrado del plano; la orientación, al norte, es una lectura de otra vista. En 1946 sigue: se desmontó hacia 1953 (FEP).',
+    'Los mesones van en hilera junto al mercado y las jaulas al pie de la estatua (1936) o en el ángulo noreste (1946): las fuentes dan la actividad y el rincón, no cada puesto. El texto de Cilento Sarli no se pudo abrir (academia.edu pide cuenta): el ángulo noreste es el que cita el #639.',
     'La pila de piedra (traída de San Pablo en 1845), la de mármol «la India» (en el centro de 1879 a 1883, y después junto a la baranda oriental hasta 1891), la baranda y el reloj de sol no se dibujan: no se halló su forma ni sus medidas, y del reloj de sol tampoco su sitio antes de la reforma de 1967.',
   ],
 })

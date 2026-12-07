@@ -95,12 +95,12 @@
       "pedestal": {
         "centro_px": [9340.5, 7077.5],
         "contorno_px": "de x = 9337 a 9344 y de y = 7075 a 7080: 3 × 2,5 m (±0,5 m)",
-        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en 1889 y 1911 va en el centro del cuadro, a unos 14 m de este punto; en 1936, en este punto (#639)"
+        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en 1889 y 1911 va en el centro del cuadro, a unos 14 m de este punto; desde 1936, en este punto, la estatua de pie sobre su pedestal (#639), con las medidas de la fig. 4 de la FAC: la grada de abajo, de unos 6 m, es más ancha que este cuadrado"
       }
     },
     "1946": {
       "lectura": "blanco sin rótulo y sin borde propio hacia las calles; no se ve el cuadrado del pedestal en la vista publicada (public/plano/1946, 2,27 px del mosaico por píxel); el original no se leyó a resolución completa",
-      "en_el_mapa": "el mismo cuadro, sin pedestal"
+      "en_el_mapa": "la plaza de 1936 (desde #639); la estatua de pie sigue en pie aunque el cuadrado no se distinga en la vista publicada: se desmontó hacia 1953 (Fundación Empresas Polar)"
     }
   },
   "cuadra_1936": {

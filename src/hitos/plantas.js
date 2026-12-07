@@ -41,3 +41,14 @@ export const hitosConPlanta = () => HITOS.map(h => SUSTITUCIONES.get(h.id) ?? h)
    const etapas=(h.plantaPorEpoca??[]).map(f=>({...comun,...(f.suprime?{suprime:f.suprime}:{}),nace:f.nace??h.nace,muere:f.muere??h.muere,planta:f.poligonos,...(f.choque?{choque:f.choque}:{})}))
    return [...fijas,...etapas]
   })
+
+/**
+ * Lo que choca a pie dentro de un hito que se camina (la estatua y los mesones de una plaza, `chocanPorEpoca`): planta
+ * propia, que no se camina. No va en hitosConPlanta, que lee el pipeline de datos: no es recinto ni reserva nada.
+ */
+export const piezasQueChocan = () => HITOS.flatMap(h => (h.chocanPorEpoca ?? []).map(f => ({
+  id: h.id, nace: f.nace ?? h.nace, muere: f.muere ?? h.muere, suprime: [], transitable: false, planta: f.poligonos,
+})))
+
+/** Las plantas que mira el modo a pie (src/a-pie.js, `rejillaDeCasas`): las de los hitos y las piezas que chocan. */
+export const plantasParaCaminar = () => [...hitosConPlanta(), ...piezasQueChocan()]

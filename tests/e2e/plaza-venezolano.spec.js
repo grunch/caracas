@@ -1,16 +1,17 @@
 import { test, expect } from '@playwright/test'
 
-// Plaza El Venezolano (#573): el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, se ve de 1889 a 1936 y en
-// ninguna otra época; la ficha tiene un texto propio en 1936. En 1889 y 1911 va en el centro del cuadro; en 1936, en el
-// punto del plano de 1936 (#639).
+// Plaza El Venezolano (#573): el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, se ve en 1889 y 1911, en el
+// centro del cuadro, y en ninguna otra época; desde 1936 la estatua de pie, en el punto del plano de 1936, se ve en 1936
+// y 1946 (#639). La ficha tiene un texto propio en 1936.
 const CENTRO = { x: 184, z: 133 } // metros del mundo: el centro del cuadro (docs/san-jacinto-georreferencia.json)
 const CENTRO_1936 = { x: 186, z: 119 } // el pedestal del plano de 1936, píxel (9340,5; 7077,5)
-const VIDAS_DEL_PEDESTAL = [[3, 5], [5, 6]]
+const HUELLA = { vidas: [[3, 5]], sobre: -1 } // la huella a ras de 1889 y 1911
+const ESTATUA = { vidas: [[5, 0]], sobre: 2.5 } // de lo que nace en 1936, solo lo que pasa de 2,5 m: la estatua
 
 test.use({ viewport: { width: 400, height: 300 } })
 
-/** Píxeles que cambian al esconder los vértices del pedestal (los de la plaza que viven de 1889 a 1911 o en 1936). */
-const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca, vidas]) => {
+/** Píxeles que cambian al esconder los vértices de la plaza con esas vidas y más altos que `sobre` (m sobre su piso). */
+const pixelesDe = (page, epoca, centro, { vidas, sobre }) => page.evaluate(([centro, epoca, vidas, sobre]) => {
   const l = window.lab
   const U = l.ciudad.U
   l.levantar(true)
@@ -21,9 +22,10 @@ const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca, vidas
   l.cam.update(0)
   const r = l.hitos.userData.rangos.find((x) => x.id === 'plaza-venezolano')
   const vida = l.hitos.geometry.attributes.aVida
+  const alto = l.hitos.geometry.attributes.position
   const del = []
-  const esDelPedestal = (i) => vidas.some(([n, m]) => vida.array[i * 2] === n && vida.array[i * 2 + 1] === m)
-  for (let i = r.desde; i < r.hasta; i++) if (esDelPedestal(i)) del.push([i, vida.array[i * 2], vida.array[i * 2 + 1]])
+  const esDe = (i) => alto.getY(i) > sobre && vidas.some(([n, m]) => vida.array[i * 2] === n && vida.array[i * 2 + 1] === m)
+  for (let i = r.desde; i < r.hasta; i++) if (esDe(i)) del.push([i, vida.array[i * 2], vida.array[i * 2 + 1]])
   const gl = l.renderer.getContext()
   const leer = () => {
     l.renderer.render(l.scene, l.camera)
@@ -46,19 +48,23 @@ const pixelesDelPedestal = (page, epoca) => page.evaluate(([centro, epoca, vidas
     U.uOlaEpoca.value = 8999
     l.pedirCuadro(3)
   }
-}, [epoca === 5 ? CENTRO_1936 : CENTRO, epoca, VIDAS_DEL_PEDESTAL])
+}, [centro, epoca, vidas, sobre])
 
-test('el pedestal se ve de 1889 a 1936 y en ninguna otra época', async ({ page }) => {
+test('la huella del pedestal se ve en 1889 y 1911, y la estatua de pie en 1936 y 1946', async ({ page }) => {
   test.setTimeout(240_000)
   await page.goto('/?sinintro&capture&sinsw')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.hitos?.userData?.rangos)
   for (const epoca of [2, 3, 4, 5, 6]) {
     await page.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
     await page.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e, epoca)
-    const { vertices, n } = await pixelesDelPedestal(page, epoca)
-    expect(vertices, 'el pedestal tiene vértices').toBeGreaterThan(0)
-    if (epoca >= 3 && epoca <= 5) expect(n, `se ve en la época ${epoca}`).toBeGreaterThan(5)
-    else expect(n, `no está en la época ${epoca}`).toBe(0)
+    const huella = await pixelesDe(page, epoca, CENTRO, HUELLA)
+    expect(huella.vertices, 'la huella tiene vértices').toBeGreaterThan(0)
+    if (epoca === 3 || epoca === 4) expect(huella.n, `la huella se ve en la época ${epoca}`).toBeGreaterThan(5)
+    else expect(huella.n, `la huella no está en la época ${epoca}`).toBe(0)
+    const estatua = await pixelesDe(page, epoca, CENTRO_1936, ESTATUA)
+    expect(estatua.vertices, 'la estatua tiene vértices').toBeGreaterThan(0)
+    if (epoca >= 5) expect(estatua.n, `la estatua se ve en la época ${epoca}`).toBeGreaterThan(50)
+    else expect(estatua.n, `la estatua no está en la época ${epoca}`).toBe(0)
   }
 })
 

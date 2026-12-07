@@ -630,7 +630,7 @@ let plantasDeHitos = []
 let plantasPedidas = null
 function pedirPlantasDeHitos() {
   return (plantasPedidas ??= import('./hitos/plantas.js').then((m) => {
-    plantasDeHitos = m.hitosConPlanta()
+    plantasDeHitos = m.plantasParaCaminar()
     if (aPie.activo) pedirCuadro(2)
     return plantasDeHitos
   }).catch((e) => {
