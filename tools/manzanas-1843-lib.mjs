@@ -13,12 +13,12 @@ export const integrarManzanas1843=(datos,manzanas)=>integrarManzanasEpoca(datos,
  * el visor las suprima (#491, tools/heredadas-hitos.mjs): la casa termina en la época anterior y sigue desde esta con
  * la huella recortada, el mismo marco y sin alero (como las nuevas); sin huella, no pasa a la época.
  */
-export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abiertas=[],calles=new Set(),trasFrentes=new Map(),recortadas=new Map(),metro=.5}={}){
+export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abiertas=[],cuadras=[],calles=new Set(),trasFrentes=new Map(),recortadas=new Map(),metro=.5}={}){
  if(![2,3,4,5,6].includes(epoca))throw new Error("Época de ampliación no soportada")
  const fin=epoca===6?0:epoca+1
  const ciudad={...datos,vertices:[...datos.vertices],techos:[],vida:[],historia:[],paletas:[],vuelos:[],marcos:[],alas:(datos.alas??[]).map(a=>[...a])}
  const marcos=new Map((datos.marcos??[]).map(m=>[m[0],m]))
- const informe={casasHeredadas:0,casasSustituidas:0,casasNuevas:0,casasRetiradasPorHito:0,casasRecortadasPorHito:0,casasRetiradasPorPlaza:0,casasRetiradasPorCalle:0,casasRetiradasTrasFrente:0,casasRecortadasTrasFrente:0,techosRecortadosTrasFrente:[],manzanas:[]}
+ const informe={casasHeredadas:0,casasSustituidas:0,casasNuevas:0,casasRetiradasPorHito:0,casasRetiradasPorCuadra:0,casasRecortadasPorHito:0,casasRetiradasPorPlaza:0,casasRetiradasPorCalle:0,casasRetiradasTrasFrente:0,casasRecortadasTrasFrente:0,techosRecortadosTrasFrente:[],manzanas:[]}
  const huella=i=>{const [inicio,n]=datos.techos[i];return Array.from({length:n},(_,k)=>datos.vertices.slice((inicio+k)*2,(inicio+k)*2+2))}
  function copiar(i,vida,heredada=false){
   const n=ciudad.techos.length,h=[...datos.historia[i]];if(heredada&&epoca<6)h[epoca]=h[epoca-1]
@@ -32,6 +32,8 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
   if(datos.paletas?.[i]>0&&n>=1&&n<epoca&&f===epoca){
    if(casaEnZonas(huella(i),retiradas)){copiar(i,[n,f]);informe.casasRetiradasPorHito++;return}
    if(casaEnZonas(huella(i),abiertas)){copiar(i,[n,f]);informe.casasRetiradasPorPlaza++;return}
+   // la heredada que la cuadra del plano de 1936 sustituye por sus unidades (#639, tools/cuadras-1936-lib.mjs)
+   if(casaEnZonas(huella(i),cuadras)){copiar(i,[n,f]);informe.casasRetiradasPorCuadra++;return}
    if(calles.has(i)){copiar(i,[n,f]);informe.casasRetiradasPorCalle++;return}
    // la fila vieja de la heredada detrás de un frente de 1936 (tools/geo/frentes_1936.py): recortada hasta donde
    // termina la franja, con su fachada nueva mirando a ella, o retirada si no le queda fondo (decisión del dueño en #574)
@@ -73,7 +75,7 @@ export function integrarManzanasEpoca(datos,manzanas,epoca,{retiradas=[],abierta
   if(n<epoca)copiar(i,[n,epoca])
   if(fin&&(!f||f>fin))copiar(i,[fin,f])
  })
- if(!informe.casasHeredadas&&!informe.casasRetiradasPorHito&&!informe.casasRecortadasPorHito&&!informe.casasRetiradasPorPlaza&&!informe.casasRetiradasPorCalle&&!informe.casasRetiradasTrasFrente&&!informe.casasRecortadasTrasFrente)throw new Error('Faltan las manzanas generadas de la época anterior')
+ if(!informe.casasHeredadas&&!informe.casasRetiradasPorHito&&!informe.casasRetiradasPorCuadra&&!informe.casasRecortadasPorHito&&!informe.casasRetiradasPorPlaza&&!informe.casasRetiradasPorCalle&&!informe.casasRetiradasTrasFrente&&!informe.casasRecortadasTrasFrente)throw new Error('Faltan las manzanas generadas de la época anterior')
  for(const m of manzanas){
   for(const c of m.casas){
    const n=ciudad.techos.length,inicio=ciudad.vertices.length/2

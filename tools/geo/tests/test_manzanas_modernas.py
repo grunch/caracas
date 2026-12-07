@@ -300,3 +300,49 @@ def test_una_envolvente_invalida_no_rompe_sin_la_tinta_ni_cambia_ids():
     assert [i for i,_ in pares]==['M5-0000','M5-0001']
     assert pares[0][1] is invalida
     assert pares[1][1].equals(box(20,0,28,10))
+
+
+# #639: las cuadras que el plano de 1936 parte en unidades (tools/geo/referencias/1936-cuadras.json)
+def cuadra_de_prueba(epoca=5):
+    return {'id': 'prueba', 'epoca': epoca, 'zona': [[0, 0], [100, 0], [100, 100], [0, 100]],
+            'unidades': [{'id': 'casas', 'lectura': 'prueba', 'poligono': [[-20, 60], [120, 60], [120, 120], [-20, 120]]}]}
+
+
+def test_la_unidad_de_una_cuadra_es_una_referencia_recortada_al_interior_de_su_cara():
+    from manzanas_modernas import referencias_de_cuadras, RETIRO_DE_CARA_M
+    # Arrange: la lectura se pasa de la cara (los ejes van por x, y = 0 y 100) y a 1 m por píxel
+    caras = [box(0, 0, 100, 100), box(100, 0, 200, 100)]
+
+    # Act
+    refs = referencias_de_cuadras([cuadra_de_prueba()], caras, 1)
+
+    # Assert
+    assert [r['id'] for r in refs] == ['C5-prueba-casas']
+    r = refs[0]
+    assert (r['estado'], r['ocupacion']) == ('extraida', 'edificada')
+    assert 'plano de 1936' in r['procedencia']
+    assert Polygon(r['poligono']).bounds == (RETIRO_DE_CARA_M, 60, 100 - RETIRO_DE_CARA_M, 100 - RETIRO_DE_CARA_M)
+
+
+def test_la_unidad_fuera_de_toda_cara_no_da_referencia():
+    from manzanas_modernas import referencias_de_cuadras
+    assert referencias_de_cuadras([cuadra_de_prueba()], [box(500, 500, 600, 600)], 1) == []
+
+
+def test_preparar_pone_la_unidad_de_la_cuadra_aunque_ninguna_casa_la_dibuje():
+    # Arrange: en la cara no hay ninguna huella viva; solo la cuadra del plano
+    ds = datos([])
+
+    # Act
+    r = preparar(ds, [], [], [box(0, 0, 100, 100)], 5, 1, cuadras=[cuadra_de_prueba()])
+
+    # Assert: una manzana nueva, con su retiro de 1 m como todas
+    assert [m['referencia'] for m in r['manzanas']] == ['C5-prueba-casas']
+    assert Polygon(r['manzanas'][0]['limite']).bounds == (4, 61, 96, 96)
+
+
+def test_preparar_sin_la_cuadra_de_la_epoca_no_cambia_nada():
+    ds = datos([box(5, 5, 45, 45)])
+    sin = preparar(ds, [], [], [box(0, 0, 100, 100)], 5, 1)
+    otra = preparar(ds, [], [], [box(0, 0, 100, 100)], 5, 1, cuadras=[cuadra_de_prueba(6)])
+    assert otra == sin
