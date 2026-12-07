@@ -31,7 +31,7 @@
 import { rectanguloPx } from './marco.js'
 import { BORDE, CUERPO_NORTE, SUR, enSolar } from './san-jacinto.js'
 import { PIEDRA, TIERRA, sueloDeCapa } from './trazado-suelo.js'
-import { partesDeLaPlazaDelMercado } from './plaza-venezolano-mercado.js'
+import { partesDeLaPlazaDelMercado, chocanEnLaPlazaDelMercado } from './plaza-venezolano-mercado.js'
 
 const JUNTA_M = 1 // entre la plaza y el borde oeste del mercado
 const OESTE_MANZANA_M = 108 // el borde oeste de la manzana del mapa, desde su esquina noreste
@@ -81,6 +81,8 @@ export const plazaVenezolano = Object.freeze({
   // el cuadro hasta 1911; desde 1936, la plaza del plano de 1936 (#639)
   planta: [], transitable: true,
   plantaPorEpoca: etapas.map(({ nace, muere, poligonos }) => ({ nace, muere, poligonos, suprime: poligonos })),
+  // a pie, la estatua y los mesones chocan; la plaza alrededor se camina (#639)
+  chocanPorEpoca: chocanEnLaPlazaDelMercado(MARCO_VENEZOLANO, PEDESTAL_1936_PX),
   suprimePorEpoca: etapas.flatMap(({ nace, muere, poligonos }) => poligonos.map((poligono) => ({ nace, muere, poligono }))),
   partes: [
     { tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 5, piso: 'tierra' },

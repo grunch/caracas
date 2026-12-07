@@ -15,6 +15,7 @@
  * mercado de hierro (sin fecha, «Caracas en Retrospectiva») muestra el mismo pedestal de gradas anchas.
  */
 import { aMetrosDelMarco } from './trazado-suelo.js'
+import { rectanguloPx } from './marco.js'
 
 /** La estatua: lados y altos en metros (ver arriba). */
 export const ESTATUA_GUZMAN = Object.freeze({
@@ -74,3 +75,21 @@ export function partesDeLaPlazaDelMercado(marco, pedestalPx) {
     { tipo: 'jaulas', nace: 6, puntos: JAULAS_1946 },
   ]
 }
+
+const MESON_CHOQUE = Object.freeze({ largo: 2, fondo: 1.6, corrido: 0.3 }) // el mesón con su cajón, a lo largo de a
+
+/**
+ * Lo que choca a pie dentro de la plaza, que se camina (src/hitos/plantas.js, `chocanPorEpoca`): la grada de abajo de
+ * la estatua y cada mesón con su cajón, desde que están. Las jaulas no: son chicas y se rodean a pie.
+ */
+export function chocanEnLaPlazaDelMercado(marco, pedestalPx) {
+  const [a, b] = aMetrosDelMarco(marco)(pedestalPx)
+  const [estatua, mesones] = partesDeLaPlazaDelMercado(marco, pedestalPx)
+  const [lado] = ESTATUA_GUZMAN.gradas[0]
+  const { largo, fondo, corrido } = MESON_CHOQUE
+  return [
+    { nace: estatua.nace, poligonos: [rectanguloPx(marco, lado, lado, a, b)] },
+    { nace: mesones.nace, poligonos: MESONES.map(([am, bm]) => rectanguloPx(marco, largo, fondo, am, bm + corrido)) },
+  ]
+}
+

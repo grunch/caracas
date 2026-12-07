@@ -58,7 +58,8 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
     expect(plazaVenezolano.transitable).toBe(true)
     expect(plazaVenezolano.partes[0]).toEqual({ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 5, piso: 'tierra' })
     expect(plazaVenezolano.partes[1]).toMatchObject({ tipo: 'suelo', nace: 5 })
-    const etapas = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano')
+    // las etapas de la plaza; la estatua y los mesones que chocan a pie, aparte (plaza-venezolano-estatua.test.js)
+    const etapas = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano' && x.transitable)
     expect(etapas.map((h) => [h.nace, h.muere, h.transitable])).toEqual([[1, 5, true], [5, 0, true]])
   })
 
