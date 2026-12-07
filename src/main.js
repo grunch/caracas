@@ -14,6 +14,7 @@ import { soltarArreglosAlSubir, datosParaColision } from './ciudad-geometria.js'
 import { pedirCiudad } from './ciudad-pedido.js'
 import { levantarCentro } from './centro-pedido.js'
 import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
+import { trabajadorUnico } from './trabajador-unico.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
@@ -306,6 +307,11 @@ const primerasCasasPedidas = new Promise((ok) => { primerasCasas = ok })
 // ?sintrabajador las levanta en este hilo (para comparar, o si los workers dan problemas)
 const crearTrabajador = sinTrabajadores ? null
   : () => new Worker(new URL('./ciudad-trabajador.js', import.meta.url), { type: 'module' })
+const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurrency, liviano, software: porSoftware, minimo })
+// con un solo worker de casas (el nivel mínimo, el render por software), el centro y la ciudad entera lo comparten,
+// uno detrás de otro, en vez de abrir dos (src/trabajador-unico.js)
+const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
+const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
 const detalleColonial = params.get('detallecasas') === '1' && !minimo
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
@@ -322,25 +328,30 @@ function llegoBaldosa(baldosa) {
 // el centro primero (src/ciudad-centro.js, #614 fase 3.2): su pak pesa una fracción del entero; con sus cuatro
 // baldosas la entrada ya puede levantar la ciudad, y el resto llega después con el pak entero
 let llegoElPakEntero = false
+let centroLevantando = null // mientras el centro usa el worker (no mientras baja: eso puede tardar o quedarse colgado)
 levantarCentro({
   cargarCentro: () => cargarPak(RUTA_PAK_DEL_CENTRO, PARTES_DEL_PAK, pedirDato),
   yaEstaLaEntera: () => llegoElPakEntero,
-  levantar: async (datos) => pedirCiudad({
-    datos, zonas: zonasDeSupresion(await hitosConHuellas()), plano: meta.plano, crearTrabajador, primera: PRIMERA_EPOCA,
+  // (se anota en el mismo instante en que empieza, para que el pak entero que llegue después lo vea)
+  levantar: (datos) => (centroLevantando = hitosConHuellas().then((conHuellas) => pedirCiudad({
+    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador, primera: PRIMERA_EPOCA,
     soloBaldosas: BALDOSAS_DEL_CENTRO, alLlegar: llegoBaldosa, alTerminarPase(pase) { if (pase === 0) primerasCasas() },
-  }),
+  }))),
   avisar: (m) => console.warn(m),
 })
-const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato), hitosConHuellas()]).then(([datos, conHuellas]) => {
-  llegoElPakEntero = true
+// apenas baja el pak entero, el centro que todavía no empezó ya no hace falta (levantarCentro lo descarta)
+const pakEntero = cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato).then((datos) => { llegoElPakEntero = true; return datos })
+const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([datos, conHuellas]) => {
+  // con un solo worker, la ciudad entera espera a que el centro lo suelte, si lo está usando
+  if (unico) await centroLevantando?.catch(() => {})
   // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js): lo deciden los
   // workers con las zonas de los hitos, cada uno con sus casas (#422, C1b), y avisan la vida que queda; hasta entonces
   // el modo a pie no tiene con qué chocar
   return pedirCiudad({
-    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, crearTrabajador,
+    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador,
     alSuprimir(vida) { datosCiudad = { ...datos, vida } },
     // primero lo que se ve en la época con que abre el sitio; el resto, después
-    primera: PRIMERA_EPOCA, cuantos: cuantosTrabajadores({ nucleos: navigator.hardwareConcurrency, liviano, software: porSoftware, minimo }),
+    primera: PRIMERA_EPOCA, cuantos: cuantosDeCasas,
     alLlegar: llegoBaldosa,
     alTerminarPase(pase) { if (pase === 0) primerasCasas() },
   })
@@ -349,7 +360,10 @@ const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, 
   casasListas = true
   detalleColonial?.finalizar()
   pedirCuadro(3)
-}).catch((e) => console.warn(`ciudad: ${e.message}`)).finally(() => primerasCasas()) // con casas o sin ellas, la entrada sigue
+}).catch((e) => console.warn(`ciudad: ${e.message}`)).finally(() => {
+  unico?.cerrar() // ya no hay más casas que levantar
+  primerasCasas() // con casas o sin ellas, la entrada sigue
+})
 casasPedidas.then(() => {
   // los árboles, después de la ciudad entera (quien espera a los árboles sabe que ya llegó todo lo demás)
   // los árboles, después de la ciudad: una malla instanciada que comparte sus uniforms (src/arboles.js)

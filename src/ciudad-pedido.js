@@ -20,10 +20,13 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * partes (antes de que terminen de levantar); la promesa se cumple con `{ vida }` (sin zonas, con `{}`). Las casas sin
  * huella no se levantan, pero van a la parte 0 para que las suprima (src/ciudad-reparto.js): chocan al caminar.
  * Con `soloBaldosas` (ids), solo se levantan esas (src/ciudad-partes.js).
+ * `soltarTrabajador(t)` recibe el worker que terminó bien, para otro pedido (src/trabajador-unico.js); por omisión se
+ * termina. El que falla se termina siempre.
  */
 export function pedirCiudad({
   datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null, soloBaldosas = null,
   alLlegar, alTerminarPase = () => {}, alSuprimir = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
+  soltarTrabajador = (t) => t.terminate(),
   cargarReparto = () => import('./ciudad-reparto.js'),
   // lo que levanta las casas en este hilo (sin workers, o si uno falla) llega aparte: con él, la extrusión entera y la
   // supresión de techos, que con workers no hacen falta en la página (#422, C1b)
@@ -82,7 +85,7 @@ export function pedirCiudad({
         return
       }
       trabajador.onmessage = ({ data }) => {
-        if (data.fin) { trabajador.terminate(); listo() }
+        if (data.fin) { soltarTrabajador(trabajador); listo() }
         // un error del worker al levantar es de los datos: en este hilo fallaría igual
         else if (data.error) { trabajador.terminate(); mal(new Error(data.error)) }
         else recibir(data)

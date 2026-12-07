@@ -146,6 +146,22 @@ describe('pedirCiudad (del lado de la página)', () => {
     expect(llegadas).toHaveLength(2)
     expect(avisar).toHaveBeenCalledWith(expect.stringContaining('bloqueado'))
   })
+  it('con `soltarTrabajador`, el worker que terminó bien no se termina: se suelta, para otro pedido (src/trabajador-unico.js)', async () => {
+    const t = trabajadorQueAtiende()
+    const soltados = []
+    const llegadas = []
+    await pedirCiudad({ datos, plano, crearTrabajador: () => t, soltarTrabajador: (w) => soltados.push(w), alLlegar: (b) => llegadas.push(b) })
+    expect(soltados).toEqual([t])
+    expect(t.terminado).toBe(false)
+    expect(llegadas.map((b) => b.id)).toEqual(['0,0', '2,0'])
+  })
+  it('un worker que contestó un error se termina aunque haya `soltarTrabajador`', async () => {
+    const t = trabajadorFalso((w) => w.onmessage({ data: { error: 'pak roto' } }))
+    const soltarTrabajador = vi.fn()
+    await expect(pedirCiudad({ datos, plano, crearTrabajador: () => t, soltarTrabajador, alLlegar() {} })).rejects.toThrow('pak roto')
+    expect(soltarTrabajador).not.toHaveBeenCalled()
+    expect(t.terminado).toBe(true)
+  })
   it('si el worker dice que los datos no sirven, falla (en este hilo fallaría igual)', async () => {
     const crearTrabajador = () => trabajadorFalso((t) => t.onmessage({ data: { error: 'pak roto' } }))
     await expect(pedirCiudad({ datos, plano, crearTrabajador, alLlegar() {} })).rejects.toThrow('pak roto')

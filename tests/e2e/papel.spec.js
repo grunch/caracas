@@ -28,7 +28,7 @@ async function abrir(page, { urbano, calles = null }) {
   // no lleguen a mitad de una medición; y sin las casas ni los árboles (con la muestra de datos del CI hay casas
   // en el centro de la hoja, y se mide el papel)
   await page.route(/\/plano\/((primero|chico|medio|suelo|rotulos)(-[24]k)?\.webp|f\/)/, (ruta) => ruta.abort())
-  await page.route(/\/datos\/(ciudad\.pak|arboles\.bin)/, (ruta) => ruta.abort())
+  await page.route(/\/datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin)/, (ruta) => ruta.abort())
   // las calles de época (src/calles-epoca.js): solo las de prueba, si las hay; si no, se mide el suelo liso
   await page.route(/\/datos\/calles-\d{4}\.json/, (ruta) => (calles ? ruta.fulfill({ json: calles.meta }) : ruta.abort()))
   if (calles) await page.route('**/plano/calles-1772.png', (ruta) => ruta.fulfill({ body: calles.png, contentType: 'image/png' }))
