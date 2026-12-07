@@ -197,7 +197,7 @@ describe('los shaders de las casas llevan el vértice al mundo con la matriz de 
       expect(v).toContain('attribute vec3 aFino;')
       expect(v).toContain('vec3 enMundo = (modelMatrix * vec4(position + aFino * 0.00390625, 1.0)).xyz;')
       expect(v).toContain('vec3 transformed = enMundo;')
-      expect(v).toContain(`vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M};`)
+      expect(v).toContain(`vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M} * (modelMatrix[0][0] * 64.0);`)
       expect(v).toContain('apoyoCasa(ancla, transformed.xz, enMundo.y < 0.01)')
       expect(v).not.toMatch(/position\.(xz|y)\b/)
     }
