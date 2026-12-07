@@ -33,6 +33,7 @@ import { prismas } from './prisma.js'
 import { suelo } from './suelo.js'
 import { hotelMajestic } from './majestic.js'
 import { galeria } from './galeria.js'
+import { estatuaDePie, mesonDeFrutas, jaula, sobreElSuelo } from './objetos-plaza-mercado.js'
 
 const ALTO_LOSA_M = 0.25
 const MARGEN_TOLDO_M = 0.7 // lo que un toldo pasa de su largo: el alero y el giro
@@ -252,5 +253,18 @@ export const PARTES = Object.freeze({
         puesto(q, { largo, ancho: 2.5 + r3 * 0.9, alto: 1.9 + r4 * 0.45, lona: r1 > 0.7 ? TONO.CAL_SOMBRA : TONO.LONA })
       }
     }
+  },
+
+  /** Estatua de pie sobre su pedestal en (a, b), mirando hacia `mira`, sobre el suelo dibujado (src/hitos/objetos-plaza-mercado.js). */
+  estatuaDePie(p, { a, b, mira, ...medidas }) { estatuaDePie(sobreElSuelo(p, a, b, mira), medidas) },
+
+  /** Mesones de frutas sobre el suelo dibujado: `puntos` = [[a, b, giro]…]; el largo corre a lo largo de a. */
+  mesones(p, { puntos }) {
+    for (const [a, b, giro = 0] of puntos) mesonDeFrutas(sobreElSuelo(p, a, b, [Math.sin(giro), Math.cos(giro)]))
+  },
+
+  /** Jaulas de pájaros apiladas sobre el suelo dibujado: `puntos` = [[a, b, pisos]…]. */
+  jaulas(p, { puntos }) {
+    for (const [a, b, pisos] of puntos) jaula(sobreElSuelo(p, a, b, [Math.sin(a + b), Math.cos(a + b)]), { pisos })
   },
 })

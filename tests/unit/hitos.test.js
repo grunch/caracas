@@ -180,7 +180,10 @@ describe('construirHitos', () => {
     // El estanque del acueducto en El Calvario (#596, cuatro contornos de agua desde 1889) suma 1.302: contra main en
     // 233198a3, que mide 732.352 y 1.212.805, se miden 733.654 y 1.214.107; los topes suben a 736.000 y 1.217.000 (lo
     // medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(736_000)
+    // La estatua de A. L. Guzmán de pie, los mesones y las jaulas de la Plaza El Venezolano desde 1936 (#639) suman 1.178:
+    // contra main en fa5e07b3, que mide 734.837 y 1.215.290, se miden 736.015 y 1.216.468; los topes suben a 739.000 y
+    // 1.219.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(739_000)
     // Total medido con terrenos siguiendo el DEM: 1.080.573 entonces; con el Puente de Hierro, 1.091.159; con el cruce de Sur 7, 1.099.919;
     // con los tres templos de #259, 1.104.666; con Dolores y Restaurador, 1.120.992 (tope de 1.110.000 a 1.125.000).
     // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
@@ -189,7 +192,7 @@ describe('construirHitos', () => {
     // Al fusionar la estación de Caño Amarillo (#563) con los cementerios (#568) en main: cada uno subió el tope del total en
     // 3.000; juntos miden 729.673 y 1.210.126 (contra 727.597 y 1.208.050 de main en 949c8646). Topes: el total, la suma de los
     // dos aumentos (1.214.000); el de antes de 1936, el de la estación (730.000), en los dos archivos.
-    expect(datos.indices.length / 3).toBeLessThan(1_217_000)
+    expect(datos.indices.length / 3).toBeLessThan(1_219_000)
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', { timeout: LARGO_MS }, () => {
