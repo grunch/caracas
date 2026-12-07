@@ -14,13 +14,16 @@ const MARMOL = 0xe6e1d6 // pintado de blanco en las fotos (y bajo «gruesas capa
 const LATITUD = (10.5 * Math.PI) / 180 // la de Caracas: la inclinación del plano del ecuador sobre la vertical
 
 /**
- * Reloj de sol sobre pilar: `basa` { lado, alto } (ochavada; `lado` entre caras), `fuste` { radio, alto }, `anillo`
+ * Reloj de sol sobre pilar: `basa` { lado, alto, hundido } (ochavada; `lado` entre caras; `hundido`, bajo el piso), `fuste` { radio, alto }, `anillo`
  * { radio, alto }, `collarino` { radio, alto }, `cornisa` { radio, alto } (de collarino a vuelo), `esfera` { radio },
  * `disco` { radio, grueso }.
  */
 export function relojDeSol(p, { basa, fuste, anillo, collarino, cornisa, esfera, disco }) {
   let h = 0
-  tronco(p, { radio: basa.lado / 2 / Math.cos(Math.PI / 8), alto: basa.alto, lados: 8, color: TONO.PIEDRA_CLARA })
+  // la basa arranca `hundido` m bajo el piso: sobre la losa de la plaza queda tapada; en la acera, donde no hay losa,
+  // llega al terreno aunque el pintor vaya a la altura de la losa y el suelo tenga cuesta
+  const hundido = basa.hundido ?? 0
+  tronco(p.en(0, -hundido, 0), { radio: basa.lado / 2 / Math.cos(Math.PI / 8), alto: basa.alto + hundido, lados: 8, color: TONO.PIEDRA_CLARA })
   h += basa.alto
   tronco(p.en(0, h, 0), { radio: fuste.radio, alto: fuste.alto, lados: 12, color: MARMOL, flota: true })
   h += fuste.alto

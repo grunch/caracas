@@ -30,7 +30,8 @@ import { rectanguloPx } from './marco.js'
 
 /** Las piezas, de abajo arriba, en metros (estimadas por la foto; ver arriba). */
 export const RELOJ_DE_SOL = Object.freeze({
-  basa: Object.freeze({ lado: 0.9, alto: 0.95 }),
+  // `hundido`: lo que la basa sigue bajo el piso del pintor, para que en la acera (sin losa) toque el suelo con su cuesta
+  basa: Object.freeze({ lado: 0.9, alto: 0.95, hundido: 0.5 }),
   fuste: Object.freeze({ radio: 0.325, alto: 1.7 }),
   anillo: Object.freeze({ radio: 0.37, alto: 0.12 }),
   collarino: Object.freeze({ radio: 0.34, alto: 0.25 }),
