@@ -314,9 +314,10 @@ casas salen con los mismos índices y no más lentas).
 - **El centro llega primero**: `datos/ciudad-centro.pak` trae las casas de las cuatro baldosas de la plaza y sus
   vecinas a 64 m (`src/ciudad-centro.js`): 259 kB contra los megas del pak entero. `tools/empacar-centro.mjs` comprueba
   cada vez que esas baldosas salen idénticas a las del pak entero (#614, fase 3.2).
-- **El sitio levanta el centro sin esperar al pak entero** (`src/centro-pedido.js`): pide los dos paks a la vez y, con el
-  del centro, levanta las cuatro baldosas de la plaza; las que después trae el pak entero se descartan. En 4G lenta
-  emulada las primeras casas pasaron de 46,7 s a 26,6 s. Un release sin pak del centro carga como antes.
+- **El sitio levanta el centro sin esperar al pak entero** (`src/centro-pedido.js`): con el pak del centro levanta las
+  cuatro baldosas de la plaza; las que después trae el pak entero se descartan. `index.html` pide primero el pak del
+  centro y el entero recién cuando ese terminó de bajar: juntos se reparten el ancho de banda. En 4G lenta emulada las
+  primeras casas pasaron de 46,7 s a 12,6 s (63,9 s con los datos de hoy). Un release sin pak del centro carga como antes.
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y

@@ -1,4 +1,5 @@
 import { describe, test, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { MeshBasicMaterial } from 'three'
 import { levantarCentro } from '../../src/centro-pedido.js'
 import { pedirCiudad } from '../../src/ciudad-pedido.js'
@@ -92,5 +93,18 @@ describe('las casas saben qué baldosas ya tienen', () => {
     expect(casas.tiene(primera.id, primera.pase)).toBe(true)
     expect(casas.tiene(primera.id, 1 - primera.pase)).toBe(false)
     expect(casas.tiene('9,9', 0)).toBe(false)
+  })
+})
+
+describe('el pedido temprano de index.html', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+
+  test('pide el pak del centro ya, con prioridad', () => {
+    expect(html).toMatch(/fetch\('datos\/ciudad-centro\.pak', \{ priority: 'high' \}\)/)
+  })
+
+  test('el pak entero sale cuando el del centro terminó o falló, no a la vez', () => {
+    expect(html).toMatch(/temprano\('datos\/ciudad\.pak', centro\.then\(/)
+    expect(html).not.toMatch(/for \(const url of \[[^\]]*'datos\/ciudad\.pak'/)
   })
 })
