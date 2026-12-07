@@ -52,11 +52,14 @@ describe('la forma del reloj de sol sale de la foto del original (#639)', () => 
     expect(disco.radio).toBeGreaterThan(esfera.radio * 0.6)
   })
 
-  test('se dibuja sano, del suelo a su alto, y la pieza está registrada', () => {
+  test('se dibuja sano, de bajo el suelo a su alto, y la pieza está registrada', () => {
     const { ys, vertices, sano } = pintar((p) => relojDeSol(p, RELOJ_DE_SOL))
     expect(sano).toBe(true)
     expect(vertices).toBeGreaterThan(100)
-    expect(Math.min(...ys)).toBeCloseTo(0, 5)
+    // la basa sigue bajo el suelo: en la acera de 1911–1946 no hay losa debajo, y sin esto queda en el aire los 0,27 m
+    // de la losa y del levante (revisión de CodeRabbit); bajo la losa de la plaza queda tapada
+    expect(RELOJ_DE_SOL.basa.hundido).toBeGreaterThanOrEqual(0.4)
+    expect(Math.min(...ys)).toBeCloseTo(-RELOJ_DE_SOL.basa.hundido, 5)
     expect(Math.max(...ys)).toBeGreaterThan(altoDelReloj(RELOJ_DE_SOL) - 0.1)
     expect(Math.max(...ys)).toBeLessThan(altoDelReloj(RELOJ_DE_SOL) + 0.1)
     expect(typeof PARTES.relojDeSol).toBe('function')
