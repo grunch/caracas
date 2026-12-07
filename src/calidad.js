@@ -34,6 +34,17 @@ export function esMinimo({ params, memoria }) {
   return (memoria ?? Infinity) <= MEMORIA_MINIMO_GB
 }
 
+/**
+ * Qué GPU pedirle al navegador al crear el contexto: la dedicada ('high-performance') solo si el equipo va a
+ * calidad completa; un teléfono o un equipo liviano no gana nada y gasta batería (#614, fase 4.1). Se decide
+ * antes de tener el contexto: lo que dice la GPU (maxTextura) todavía no se sabe y no cuenta. `perdidas`: los
+ * contextos WebGL que ya perdió esta pestaña (src/contexto-perdido.js).
+ */
+export function preferenciaDeEnergia({ params, pantalla, memoria, perdidas = 0 }) {
+  const baja = perdidas > 0 || esMinimo({ params, memoria }) || esLiviano({ params, maxTextura: Infinity, pantalla, memoria })
+  return baja ? 'default' : 'high-performance'
+}
+
 const TRABAJADORES = Object.freeze({ completo: 4, liviano: 2 })
 
 /**

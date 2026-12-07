@@ -352,6 +352,11 @@ casas salen con los mismos índices y no más lentas).
   pie en cada tramo de épocas, y eso lo cambia la supresión por hitos, que se queda en el cliente (§ 4); solo las
   huellas simplificadas (5 %) son independientes, y no justifican un campo más en el pak. Lo que sí bajó la espera
   fue no depender del pak entero para ver las primeras casas (fase 3.2).
+- **El contexto WebGL perdido** (`src/contexto-perdido.js`): si el equipo se queda sin memoria gráfica, el sitio
+  recarga **un nivel de calidad más abajo** (completo → liviano → mínimo; la pérdida queda anotada en la pestaña,
+  en `sessionStorage`) y en el mínimo avisa en vez de recargar. Antes recargaba igual y podía entrar en bucle. Es
+  también la única señal para un iPhone, que no da `navigator.deviceMemory` y por sí solo nunca llegaba al mínimo.
+  La GPU dedicada (`powerPreference: 'high-performance'`) se pide solo en calidad completa (#614, fase 4.1).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
