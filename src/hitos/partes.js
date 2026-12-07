@@ -34,6 +34,7 @@ import { suelo } from './suelo.js'
 import { hotelMajestic } from './majestic.js'
 import { galeria } from './galeria.js'
 import { estatuaDePie, mesonDeFrutas, jaula, huellaDePedestal, pilaIndia, sobreElSuelo, tramoSobreElSuelo } from './objetos-plaza-mercado.js'
+import { relojDeSol } from './reloj-de-sol.js'
 
 const ALTO_LOSA_M = 0.25
 const MARGEN_TOLDO_M = 0.7 // lo que un toldo pasa de su largo: el alero y el giro
@@ -287,4 +288,12 @@ export const PARTES = Object.freeze({
 
   /** La pila de mármol «la India» en (a, b), sobre el suelo dibujado (src/hitos/objetos-plaza-mercado.js). */
   pilaIndia(p, { a, b }) { pilaIndia(sobreElSuelo(p, a, b)) },
+
+  /**
+   * El reloj de sol de San Jacinto en (a, b), con la cara hacia `mira` (src/hitos/reloj-de-sol.js): sobre la losa de la
+   * terraza del hito si `sobre` es 'terraza'; si no, sobre el suelo dibujado bajo su punto.
+   */
+  relojDeSol(p, { a, b, mira, sobre, ...medidas }) {
+    relojDeSol(sobre === 'terraza' ? p.mirando(a, ALTO_LOSA_M, b, ...mira) : sobreElSuelo(p, a, b, mira), medidas)
+  },
 })

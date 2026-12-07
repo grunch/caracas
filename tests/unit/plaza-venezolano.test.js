@@ -106,7 +106,7 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
     expect(plazaVenezolano.fuente).toMatch(/https:\/\/archive\.org\/details\/estatuasypilasan00land/)
     const verificar = plazaVenezolano.verificar.join(' ')
     expect(verificar).toMatch(`${fmt(CUADRO_VENEZOLANO.ancho)} × ${fmt(CUADRO_VENEZOLANO.fondo)} m`)
-    expect(verificar).toMatch(/el reloj de sol no se dibujan/)
+    expect(verificar).toMatch(/La pila de piedra[^.]*no se dibuja/)
     expect(verificar).toMatch(/Desde 1911, la estatua de pie/) // #639: ya se levanta
   })
 })
@@ -214,7 +214,7 @@ describe('la plaza por época (#573)', () => {
   })
 
   test('el reloj de sol, la pila, la baranda y la estatua: la ficha dice cuáles se levantan y por qué', () => {
-    expect(ficha.dudas).toMatch(/reloj de sol[^.]*no se dibuja/)
+    expect(ficha.dudas).toMatch(/La pila de piedra no se dibuja/)
     expect(ficha.dudas).toMatch(/Desde 1911, la estatua de pie/)
     expect(ficha.dudas).toMatch(/«la India»/)
   })
