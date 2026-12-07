@@ -1,13 +1,15 @@
 // #639: el reloj de sol de San Jacinto («el reloj de piedra»), de 1843 a 1946. La forma, de la foto del original junto
 // al alero del mercado de hierro (Haiman El Troudi, 2024): basa prismática alta, fuste cilíndrico liso con anillo,
 // capitel con cornisa saliente, media esfera y el disco del cuadrante con su gnomon; unos 4–4,5 m de alto y un fuste de
-// 0,6–0,7 m, estimados por la foto. El lugar: en la plazuela hasta 1866; después, en la esquina del mercado y, en los
-// años treinta y cuarenta, en la acera norte, en el extremo oeste del frente del mercado (Moya Martínez, Caracas ayer).
+// 0,6–0,7 m, estimados por la foto. El lugar: siempre en la plaza de cada época (regla del dueño, #656), del lado más
+// cercano a donde lo ponen las fuentes: la esquina del mercado desde 1866 (Capriles) y, en los años treinta y cuarenta,
+// el extremo oeste del frente del mercado (Moya Martínez, Caracas ayer).
 import { describe, test, expect } from 'vitest'
 import {
-  plazaVenezolano, MARCO_VENEZOLANO, CUADRO_VENEZOLANO_PX, PLAZA_1936_PX, PASAJE_1889_PX, RELOJ_POR_EPOCA,
+  plazaVenezolano, MARCO_VENEZOLANO, CUADRO_VENEZOLANO_PX, PLAZA_1936_PX, PLAZA_1889_PX, RELOJ_POR_EPOCA,
 } from '../../src/hitos/datos/plaza-venezolano.js'
-import { RELOJ_DE_SOL, altoDelReloj } from '../../src/hitos/datos/plaza-venezolano-reloj.js'
+import { RELOJ_DE_SOL, altoDelReloj, chocanDelReloj } from '../../src/hitos/datos/plaza-venezolano-reloj.js'
+import { JAULAS_1936, JAULAS_1946 } from '../../src/hitos/datos/plaza-venezolano-mercado.js'
 import { RECINTO_MERCADO_1936, MERCADO_1936, SOLAR_1889_PX, CUADRA_MESTRE, enSolar } from '../../src/hitos/datos/san-jacinto.js'
 import { aMetrosDelMarco } from '../../src/hitos/datos/trazado-suelo.js'
 import { relojDeSol } from '../../src/hitos/reloj-de-sol.js'
@@ -15,7 +17,7 @@ import { PARTES } from '../../src/hitos/partes.js'
 import { crearLienzo, matrizDeMarco, APOYO } from '../../src/hitos/lienzo.js'
 import { Vector3 } from 'three'
 import { plantasParaCaminar, hitosConPlanta } from '../../src/hitos/plantas.js'
-import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { puntoEnPoligono, seSolapan } from '../../src/hitos/suprimir.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 
 const enMetros = aMetrosDelMarco(MARCO_VENEZOLANO)
@@ -81,32 +83,25 @@ describe('el reloj de sol está de 1843 a 1946, y en cada época donde lo ponen 
     expect(dist([r.a, r.b], [0, 0])).toBeLessThan(1)
   })
 
-  test('1889: en la esquina del solar del mercado, en el pasaje del norte, a menos de 3 m de la esquina noroeste', () => {
+  test('1889: dentro de la plaza B, junto a la baranda oriental, del lado de la esquina noroeste del solar del mercado', () => {
     const [r] = relojes(3)
-    const esquina = enMetros(enSolar(CUADRA_MESTRE.solar.oeste[1], CUADRA_MESTRE.solar.sur[0]))
-    expect(dist([r.a, r.b], esquina)).toBeLessThan(3)
-    expect(puntoEnPoligono(r.px, PASAJE_1889_PX[0])).toBe(true)
-    expect(puntoEnPoligono(r.px, SOLAR_1889_PX)).toBe(false)
+    const [aEsquina, bEsquina] = enMetros(enSolar(CUADRA_MESTRE.solar.oeste[1], CUADRA_MESTRE.solar.sur[0]))
+    const bBaranda = Math.min(...PLAZA_1889_PX.map((p) => enMetros(p)[1])) // la baranda oriental (b menor: al este)
+    // a la altura del frente norte del solar y a menos de 3 m de la baranda, por dentro
+    expect(Math.abs(r.a - aEsquina)).toBeLessThan(3)
+    expect(r.b).toBeGreaterThan(bBaranda)
+    expect(r.b - bBaranda).toBeLessThan(3)
+    expect(r.b).toBeGreaterThan(bEsquina) // al oeste del solar: del lado de la plaza
   })
 
-  test('1911–1946: en la acera norte, delante del extremo oeste del frente del mercado, fuera de la plaza y del mercado', () => {
+  test('1911–1946: dentro de la plaza, en su esquina con el frente del mercado, donde terminaba el frente (Moya)', () => {
     const [r] = relojes(5)
     expect(relojes(4)[0]).toEqual(r)
     expect(relojes(6)[0]).toEqual(r)
-    const [aFrente, bEsquina] = enMetros(MERCADO_1936.esquinaPx)
-    // al norte del frente (a menor), a menos de 2,5 m: pegado al alero, como en la foto
-    expect(r.a).toBeLessThan(aFrente)
-    expect(aFrente - r.a).toBeLessThan(2.5)
-    // al este de la esquina noroeste (b menor), en el tramo del frente, a menos de 4 m de ella
-    expect(r.b).toBeLessThan(bEsquina)
-    expect(bEsquina - r.b).toBeLessThan(4)
-    for (const pieza of PLAZA_1936_PX) expect(puntoEnPoligono(r.px, pieza)).toBe(false)
-    for (const pieza of RECINTO_MERCADO_1936) expect(puntoEnPoligono(r.px, pieza)).toBe(false)
-    // no se mete en la calle más que la línea de la plaza, que va a 3 m del eje (la esquina noreste de la plaza)
-    const norteDeLaPlaza = Math.min(...PLAZA_1936_PX[0].map((p) => enMetros(p)[0]))
-    expect(r.a).toBeGreaterThan(norteDeLaPlaza + 1)
+    const esquina = enMetros(MERCADO_1936.esquinaPx)
+    expect(dist([r.a, r.b], esquina)).toBeLessThan(3)
+    expect(r.b).toBeGreaterThan(esquina[1]) // al oeste de la pared del mercado: en la plaza
   })
-
   test('la cara del cuadrante mira al sur verdadero en el mundo (el plano tiene el norte arriba; revisión de Codex)', () => {
     // el marco del hito al mundo, con la misma matriz que usa el lienzo: el sur del plano es +z del mundo
     const matriz = matrizDeMarco({ x: 0, z: 0 }, MARCO_VENEZOLANO.eje)
@@ -115,6 +110,49 @@ describe('el reloj de sol está de 1843 a 1946, y en cada época donde lo ponen 
       const enElMundo = new Vector3(da, 0, db).transformDirection(matriz)
       expect(enElMundo.z, `época ${e}`).toBeGreaterThan(0.999)
       expect(Math.abs(enElMundo.x), `época ${e}`).toBeLessThan(0.01)
+    }
+  })
+})
+
+// La regla del dueño (#656): el reloj siempre está en la plaza de su época, del lado más cercano al lugar documentado;
+// nunca sobre la calzada, dentro del mercado o del solar, ni sobre lo que choca en la plaza ni en una entrada de la baranda.
+describe('el reloj de sol está siempre dentro de la plaza de su época (#656)', () => {
+  const LADO = 1 // la huella que choca a pie (la basa mide 0,9 m entre caras)
+  const huella = ({ a, b }) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sa, sb]) => [a + (sa * LADO) / 2, b + (sb * LADO) / 2])
+  const enMetrosTodo = (poligonos) => poligonos.map((q) => q.map(enMetros))
+  const plazaDe = (e) => enMetrosTodo(e === 2 ? [CUADRO_VENEZOLANO_PX] : e === 3 ? [PLAZA_1889_PX] : PLAZA_1936_PX)
+  const propias = new Set(chocanDelReloj(MARCO_VENEZOLANO).flatMap((c) => c.poligonos).map((q) => JSON.stringify(q)))
+  const otrasQueChocan = (e) => enMetrosTodo(plazaVenezolano.chocanPorEpoca.filter((c) => vivas(c, e))
+    .flatMap((c) => c.poligonos).filter((q) => !propias.has(JSON.stringify(q))))
+
+  test.each([2, 3, 4, 5, 6])('época %i: toda la basa queda dentro de la plaza (y así fuera de las calzadas)', (e) => {
+    const [r] = relojes(e)
+    const plaza = plazaDe(e)
+    for (const v of huella(r)) expect(plaza.some((q) => puntoEnPoligono(v, q)), `época ${e}, vértice ${v}`).toBe(true)
+  })
+
+  test.each([3, 4, 5, 6])('época %i: fuera del mercado (el solar 23 en 1889, el recinto de 1936 después)', (e) => {
+    const [r] = relojes(e)
+    const mercado = enMetrosTodo(e === 3 ? [SOLAR_1889_PX] : RECINTO_MERCADO_1936)
+    for (const q of mercado) expect(seSolapan(huella(r), q), `época ${e}`).toBe(false)
+  })
+
+  test.each([2, 3, 4, 5, 6])('época %i: no pisa la baranda, la pila, el pedestal ni los mesones', (e) => {
+    const [r] = relojes(e)
+    for (const q of otrasQueChocan(e)) expect(seSolapan(huella(r), q), `época ${e}`).toBe(false)
+  })
+
+  test('1889: lejos de las entradas, en el medio de cada lado de la baranda', () => {
+    const [r] = relojes(3)
+    const esquinas = PLAZA_1889_PX.map(enMetros)
+    const medios = esquinas.map((p, i) => p.map((v, k) => (v + esquinas[(i + 1) % 4][k]) / 2))
+    for (const m of medios) expect(dist([r.a, r.b], m)).toBeGreaterThan(3) // media entrada (1,5) + media basa + 1 m
+  })
+
+  test('1936 y 1946: no pisa las jaulas de los pajareros', () => {
+    for (const [e, jaulas] of [[5, JAULAS_1936], [6, JAULAS_1946]]) {
+      const [r] = relojes(e)
+      for (const [a, b] of jaulas) expect(dist([r.a, r.b], [a, b]), `época ${e}`).toBeGreaterThan(1.2)
     }
   })
 })
@@ -134,7 +172,7 @@ describe('el reloj se apoya en lo que tiene debajo (#639)', () => {
     expect(apoyos(r).has(APOYO.RASANTE)).toBe(false)
   })
 
-  test('1889 y 1911–1946: sobre el suelo dibujado bajo su punto (la capa del pasaje, la acera)', () => {
+  test('1889 y 1911–1946: sobre el suelo dibujado bajo su punto (la capa de tierra de la plaza)', () => {
     for (const e of [3, 5]) {
       const [r] = relojes(e)
       expect(r.sobre, `época ${e}`).toBeUndefined()
