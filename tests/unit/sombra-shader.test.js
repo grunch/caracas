@@ -278,16 +278,18 @@ describe('el acabado: contorno, bruma y grano', () => {
   })
 
   test('no desenfoca: el color sale de su píxel; de los vecinos solo se lee el alfa (el id del techo)', () => {
-    expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor, vUv\)/g)).toHaveLength(1)
-    expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor, vUv [+-] [^)]*\)\)\.a/g)).toHaveLength(4)
-    expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor/g)).toHaveLength(5)
+    expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor, min\(vUv, uBorde\)\)/g)).toHaveLength(1)
+    // (los vecinos, por idEn: solo el alfa, y sin salirse de lo dibujado)
+    expect(FRAGMENTO_ACABADO).toContain('float idEn(vec2 uv) { return texture2D(tColor, min(uv, uBorde)).a; }')
+    expect(FRAGMENTO_ACABADO.match(/idEn\(vUv [+-] [^)]*\)\)/g)).toHaveLength(4)
+    expect(FRAGMENTO_ACABADO.match(/texture2D\(tColor/g)).toHaveLength(2)
     expect(FRAGMENTO_ACABADO).toContain('gl_FragColor = vec4(c, 1.0);')
   })
 
   test('el grano va al final, fijo en la pantalla, y cada cosa se puede apagar', () => {
     expect(FRAGMENTO_ACABADO.indexOf('uAjustes.y > 0.5')).toBeGreaterThan(FRAGMENTO_ACABADO.indexOf('BRUMA,'))
     expect(FRAGMENTO_ACABADO).toContain('if (uAjustes.x > 0.5)')
-    expect(FRAGMENTO_ACABADO).toContain('gl_FragCoord.xy / max(uCamara.w, 1.0)')
+    expect(FRAGMENTO_ACABADO).toContain('gl_FragCoord.xy / max(uAjustes.z, 1.0)')
   })
 
   test('el vértice es un triángulo que cubre la pantalla, sin cámara', () => {

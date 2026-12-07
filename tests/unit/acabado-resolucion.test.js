@@ -125,6 +125,7 @@ describe('la resolución adaptable no recrea las texturas del cuadro (#614, fase
     expect(VERTICE_ACABADO).toContain('vUv = (position.xy * 0.5 + 0.5) * uEscala;')
     expect(FRAGMENTO_ACABADO).toContain('uniform vec2 uBorde;')
     expect(FRAGMENTO_ACABADO).toContain('float cruda(vec2 uv) { return texture2D(tProf, min(uv, uBorde)).r; }')
+    expect(FRAGMENTO_ACABADO).toContain('vec4 escena = texture2D(tColor, min(vUv, uBorde));')
     // ningún vecino se lee sin pasar por el borde
     expect(FRAGMENTO_ACABADO).not.toMatch(/texture2D\(tColor, vUv [+-]/)
     // el grano, en píxeles de CSS de la pantalla
