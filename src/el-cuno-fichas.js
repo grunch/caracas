@@ -25,6 +25,6 @@ export const FICHAS_EL_CUNO = Object.freeze({
       [5, 'En el edificio de El Cuño funcionó la Escuela de Artes Plásticas y Artes Aplicadas: según Torrealba, de 1936 a 1958. Carlos Cruz-Diez, que estudió ahí, la recuerda en la esquina de El Cuño, en la parroquia Altagracia, en el edificio que había sido sede de los «Chácharos», los policías andinos que Juan Vicente Gómez había traído a Caracas.'],
     ],
     hoy: 'la esquina del Cuño, en Altagracia, frente a la esquina de Caja de Agua.',
-    dudas: 'Sin volumen propio: el plano de 1936 dibuja la cuadra edificada sin separar el edificio ni rotularlo, así que la marca va en el centro del cuartel de 1911. Que la escuela estuviera ahí desde 1936 lo dice una sola fuente (Torrealba); Cruz-Diez no da años. Lo de Cruz-Diez está tomado de la edición en inglés de la conversación, sin citarlo textual. Otros usos del edificio, como un museo hacia 1933, no se pudieron verificar y no se muestran.',
+    dudas: 'Sin volumen propio: el plano de 1936 dibuja la cuadra edificada sin separar el edificio ni rotularlo, así que la marca va dentro de la planta del cuartel de 1911, sobre las casas que la ocupan en el modelo. Que la escuela estuviera ahí desde 1936 lo dice una sola fuente (Torrealba); Cruz-Diez no da años. Lo de Cruz-Diez está tomado de la edición en inglés de la conversación, sin citarlo textual. Otros usos del edificio, como un museo hacia 1933, no se pudieron verificar y no se muestran.',
   },
 })

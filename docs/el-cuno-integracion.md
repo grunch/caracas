@@ -55,7 +55,9 @@ Decisiones sin fuente (aplicadas, como pide el responsable):
 - **Una planta por plano, sin una común.** La de Razetti empieza unos 20 m más al sur y es un tercio más chica: más
   que el error de los dos calces (7,81 y 6,89 m RMS). Cada época lleva la suya.
 - **La escuela, solo como marca en 1936 y 1946.** El DCN de 1936 dibuja la manzana edificada sin separar el edificio:
-  no hay planta. La marca va en el centro del bloque de 1911 y tiene su límite R9 «hito pendiente» en
+  no hay planta. La marca va dentro del bloque de 1911, sobre la fila de casas genéricas del oeste de la manzana (el
+  centro del bloque es el patio de la manzana del modelo: `escuela1936` en `docs/el-cuno-georreferencia.json`), y tiene
+  su límite R9 «hito pendiente» en
   `specs/reglas/limites-1936.json` y `limites-1946.json`. Que la escuela estuviera ahí en 1936 lo dice solo Torrealba;
   1946 cae dentro de su rango y del recuerdo de Cruz-Diez.
 

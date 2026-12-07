@@ -17,6 +17,7 @@ import { HITOS_LIVIANOS } from './hitos/livianos.js'
 import { conReintento } from './reintento.js'
 import { zonasDeSupresion } from './hitos/suprimir.js'
 import { crearMallaHitos } from './hitos/malla.js'
+import { deUnCanal } from './textura-canal.js'
 import { crearDetalleDeHitos } from './hitos/detalle.js'
 import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
@@ -498,7 +499,8 @@ const mascaraDeSuelo = crearMascara({
 // sin la máscara de rótulos todo anda igual: el plano se marca entero, con sus nombres
 const mascaraDeRotulos = crearMascara({
   nombre: 'rótulos del plano', chica: 'plano/rotulos-2k.webp', completa: 'plano/rotulos.webp',
-  cargar: (url) => cargarTextura(url, false), poner: (t) => ponerTextura(ciudad.U.uRotulos, t),
+  // (el shader la lee solo en rojo, src/shader/suelo.js: se sube con un canal)
+  cargar: (url) => cargarTextura(url, false).then(deUnCanal), poner: (t) => ponerTextura(ciudad.U.uRotulos, t),
 })
 function pedirMascaras() {
   mascaraDeSuelo.pedir()
