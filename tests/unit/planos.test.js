@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { planoDeEpoca, rectHoja, nivelesAUsar, crearPlanosDeEpoca } from '../../src/planos.js'
+import { planoDeEpoca, rectHoja, crearPlanosDeEpoca } from '../../src/planos.js'
 
 const nivel = (año, archivo, lado) => ({ url: `plano/${año}/${archivo}.webp`, lado })
 const PLANOS = [
@@ -32,22 +32,6 @@ describe('planoDeEpoca', () => {
 describe('rectHoja', () => {
   test('el recorte en píxeles pasa a coordenadas de la hoja normalizadas (y hacia abajo)', () => {
     expect(rectHoja([100, 200, 600, 700], { ancho: 1000, alto: 2000 })).toEqual([0.1, 0.1, 0.6, 0.35])
-  })
-})
-
-describe('nivelesAUsar', () => {
-  const niveles = PLANOS[2].niveles
-  test('chico para el primer cuadro y después el más grande que admite la GPU', () => {
-    expect(nivelesAUsar(niveles, { liviano: false, maxTextura: 16384 })).toEqual(['plano/1911/chico.webp', 'plano/1911/grande.webp'])
-    expect(nivelesAUsar(niveles, { liviano: false, maxTextura: 4096 })).toEqual(['plano/1911/chico.webp', 'plano/1911/medio.webp'])
-  })
-
-  test('en equipos livianos, solo chico', () => {
-    expect(nivelesAUsar(niveles, { liviano: true, maxTextura: 16384 })).toEqual(['plano/1911/chico.webp'])
-  })
-
-  test('si chico es el único nivel, no se repite', () => {
-    expect(nivelesAUsar([niveles[0]], { liviano: false, maxTextura: 16384 })).toEqual(['plano/1911/chico.webp'])
   })
 })
 
@@ -87,12 +71,15 @@ describe('crearPlanosDeEpoca', () => {
     expect(U.uPlanoARect.value.v).toEqual([0, 0, 0.5, 0.4])
   })
 
-  test('en uso, sube al nivel mejor y libera el chico después de reemplazarlo', async () => {
+  test('en uso queda en el nivel chico hasta que la vista pida más (#614, 2.3); entonces sube y libera el chico', async () => {
     const { U, p, pedidos, llega } = crear()
     p.preparar(1911)
     await llega('plano/1911/chico.webp')
     p.usar(1911, 1911)
     const chico = U.uPlanoA.value
+    await esperar()
+    expect(pedidos.map((x) => x.url)).toEqual(['plano/1911/chico.webp'])
+    p.pedirNivel({ dist: 100, altoPx: 800, fov: 35 })
     await esperar()
     expect(pedidos.map((x) => x.url)).toContain('plano/1911/grande.webp')
     await llega('plano/1911/grande.webp')

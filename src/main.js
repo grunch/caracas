@@ -918,6 +918,8 @@ renderer.setAnimationLoop((t) => {
       liviano, maxTextura, distTeselas: teselas ? DIST_TESELAS_M : null,
     }))?.catch(() => {})
   }
+  // los planos de época, igual: cada uno en el nivel que pide la vista (src/planos.js)
+  planos?.pedirNivel({ dist: enRecorrido ? foco.dist : cam.destino.dist, altoPx: renderer.domElement.height, fov: camera.fov })
   // las marcas primero: sus carteles tienen prioridad sobre los nombres de las calles
   const { uEpocaDe, uEpocaA, uAnchoOla } = ciudad.U
   const ocupados = marcas.dibujar({
