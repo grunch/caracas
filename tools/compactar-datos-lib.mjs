@@ -56,3 +56,10 @@ export function compactarArboles(bytes) {
   })
   return salida
 }
+
+/**
+ * Las salidas del paso `compactar-datos` (tools/datos-pasos.mjs) según lo que hay: `relieve.bin` se genera fuera
+ * del pipeline, y sin él el relieve compacto no se escribe, así que tampoco se declara (el manifiesto no puede
+ * exigir un archivo que no existe). `existe(ruta)`: ¿está ese archivo?
+ */
+export const salidasDeCompactar = (salidas, existe) => salidas.filter((s) => !s.endsWith('/relieve-compacto.bin') || existe('public/datos/relieve.bin'))
