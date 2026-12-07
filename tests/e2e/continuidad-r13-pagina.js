@@ -5,6 +5,8 @@ import { AÑOS_DE_EPOCA } from '../../src/fichas.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { CAMPOS_MARCO } from '../../src/alas.js'
 import { calzadaServida, corridaHaciaLaCalle, muertesSinR13, recintosDe } from './continuidad-r13.js'
+import { cuadrasDeEpoca } from '../../tools/cuadras-1936-lib.mjs'
+import referenciaDeCuadras from '../../tools/geo/referencias/1936-cuadras.json' with { type: 'json' }
 
 const INDICES = ['suelo-manzanas-modernas', 'suelo-manzanas']
 // Desde 1936 las calles de ese plano parten las manzanas heredadas y se llevan las casas que quedan sobre la franja
@@ -64,5 +66,7 @@ export async function muertesSinR13En(page, { vertices, techos, vida, marcos }, 
     ahora: await campoDe(page, AÑOS_DE_EPOCA[e]),
     recintos: recintosDe(hitosConPlanta(), e),
     calzada: await calzadaDe(page, AÑOS_DE_EPOCA[e]),
+    // las cuadras que el plano de la época parte en unidades propias (#639): las mismas que lee el generador
+    cuadras: cuadrasDeEpoca(referenciaDeCuadras.cuadras, e).map((c) => c.zona),
   })
 }
