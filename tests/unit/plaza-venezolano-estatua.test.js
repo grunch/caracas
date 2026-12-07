@@ -168,8 +168,10 @@ describe('la ficha y las fechas de la estatua (#639)', () => {
 })
 
 describe('a pie, la estatua y los mesones chocan; la plaza alrededor se camina (#639)', () => {
-  test('hitosConPlanta trae, en 1936 y 1946, la grada de la estatua y cada mesón como plantas que no se caminan', async () => {
-    const { hitosConPlanta } = await import('../../src/hitos/plantas.js')
+  test('plantasParaCaminar trae, en 1936 y 1946, la grada de la estatua y cada mesón como plantas que no se caminan', async () => {
+    const { hitosConPlanta: soloHitos, plantasParaCaminar: hitosConPlanta } = await import('../../src/hitos/plantas.js')
+    // el pipeline de datos (hitosConPlanta) no las ve: no son recintos ni abren o reservan nada
+    expect(soloHitos().filter((h) => h.id === 'plaza-venezolano' && !h.transitable)).toEqual([])
     const { PEDESTAL_1936_PX } = await import('../../src/hitos/datos/plaza-venezolano.js')
     const { puntoEnPoligono } = await import('../../src/hitos/suprimir.js')
     const { MESONES, ESTATUA_GUZMAN } = await import('../../src/hitos/datos/plaza-venezolano-mercado.js')
