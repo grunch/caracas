@@ -83,7 +83,7 @@ const PLAZA_1889 = Object.freeze({
   a: aPlaza, b: bPlaza,
   ancho: CUADRA_MESTRE.plaza.sur[1] - CUADRA_MESTRE.plaza.sur[0], fondo: CUADRA_MESTRE.plaza.oeste[1] - CUADRA_MESTRE.plaza.oeste[0],
 })
-const PILA_AL_ESTE_M = 1.5 // del centro de la pila a la baranda oriental: entre la baranda y el pasaje
+const PILA_AL_ESTE_M = 2.5 // del centro de la pila a la baranda oriental: entre la baranda y el pasaje, a 1 m de la reja
 const pilaPx = enSolar(CUADRA_MESTRE.plaza.oeste[0] - PILA_AL_ESTE_M, medio(CUADRA_MESTRE.plaza.sur))
 /** La pila «la India» en 1889: frente al centro de la baranda oriental de la plaza, del lado del pasaje. */
 export const PILA_INDIA_1889 = Object.freeze({ px: Object.freeze(pilaPx), ...Object.fromEntries(['a', 'b'].map((k, i) => [k, aMetros(pilaPx)[i]])) })
@@ -95,20 +95,46 @@ const etapas = [
   { nace: 4, poligonos: PLAZA_1936_PX },
 ]
 const DE_1889 = { nace: 3, muere: 4 }
+const ENTRADA_M = 3 // la entrada en el medio de cada lado de la baranda (partes.js, `baranda`)
+const REJA_M = 0.4 // lo que choca a pie de la reja, a lo ancho
+const TAZA_M = 3 // la taza de la pila (objetos-plaza-mercado.js, `pilaIndia`: radio 1,5)
+
+/**
+ * Lo que choca a pie en 1889 (src/hitos/plantas.js, `chocanPorEpoca`): cada lado de la baranda en dos tramos, con la
+ * entrada libre en el medio, y la taza de la pila. La plaza de adentro se camina.
+ */
+function chocanEn1889({ a, b, ancho, fondo }) {
+  const tramo = (largo) => (largo - ENTRADA_M) / 2
+  const reja = (centro, lado, aLoLargoDeA) =>
+    [-1, 1].map((s) => {
+      const corrido = (s * (lado + ENTRADA_M)) / 4 // el medio del tramo, de la entrada a la esquina
+      return aLoLargoDeA
+        ? rectanguloPx(MARCO_VENEZOLANO, tramo(lado), REJA_M, a + corrido, b + centro)
+        : rectanguloPx(MARCO_VENEZOLANO, REJA_M, tramo(lado), a + centro, b + corrido)
+    })
+  return [{
+    ...DE_1889,
+    poligonos: [
+      ...reja(-fondo / 2, ancho, true), ...reja(fondo / 2, ancho, true),
+      ...reja(-ancho / 2, fondo, false), ...reja(ancho / 2, fondo, false),
+      rectanguloPx(MARCO_VENEZOLANO, TAZA_M, TAZA_M, PILA_INDIA_1889.a, PILA_INDIA_1889.b),
+    ],
+  }]
+}
 
 export const plazaVenezolano = Object.freeze({
   id: 'plaza-venezolano', nombre: 'Plaza de San Jacinto', ...MARCO_VENEZOLANO, nace: 1, muere: 0,
   planta: [], transitable: true,
   plantaPorEpoca: etapas.map(({ nace, muere, poligonos }) => ({ nace, muere, poligonos, suprime: poligonos })),
   // a pie, la estatua y los mesones chocan; la plaza alrededor se camina (#639)
-  chocanPorEpoca: chocanEnLaPlazaDelMercado(MARCO_VENEZOLANO, PEDESTAL_1936_PX),
+  chocanPorEpoca: [...chocanEn1889(PLAZA_1889), ...chocanEnLaPlazaDelMercado(MARCO_VENEZOLANO, PEDESTAL_1936_PX)],
   suprimePorEpoca: etapas.flatMap(({ nace, muere, poligonos }) => poligonos.map((poligono) => ({ nace, muere, poligono }))),
   partes: [
     { tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 3, piso: 'tierra' },
     // 1889: la tierra de la plaza B y del pasaje, la baranda (Landaeta nombra la oriental), la huella del pedestal en el
     // centro (la estatua, de 1883, cayó el 25-10-1889) y la pila «la India», entre la baranda oriental y el pasaje
     sueloDeCapa(MARCO_VENEZOLANO, [PLAZA_1889_PX, ...PASAJE_1889_PX].map((p) => [p.flat()]), { ...DE_1889, color: TIERRA }),
-    { tipo: 'baranda', ...PLAZA_1889, ...DE_1889 },
+    { tipo: 'baranda', ...PLAZA_1889, entrada: ENTRADA_M, ...DE_1889 },
     { tipo: 'huella', a: aPlaza, b: bPlaza, lado: PEDESTAL_LADO_M, ...DE_1889 },
     { tipo: 'pilaIndia', a: PILA_INDIA_1889.a, b: PILA_INDIA_1889.b, ...DE_1889 },
     sueloDeCapa(MARCO_VENEZOLANO, [[CONTORNO_1936_PX.flat()]], { nace: 4, color: TIERRA }),
@@ -121,7 +147,7 @@ export const plazaVenezolano = Object.freeze({
     'El piso es de tierra en las seis épocas: el verde de 1889 es el color con que Mestre pinta todas las plazas y no prueba un jardín. Los planos no dibujan árboles; las fotos de la Revista Élite de 1933 muestran árboles grandes entre los puestos, pero no se puede leer dónde: no se ponen.',
     'En 1889, la huella del pedestal, a ras, en el centro de la plaza B, a unos 10 m del cuadrado del plano de 1936, aunque la estatua cayó el 25-10-1889: no se sabe en qué mes se levantó el plano de Mestre. Desde 1911, la estatua de pie en ese cuadrado: ni el decreto ni otra fuente dan medidas, que salen de la fig. 4 de la FAC con una persona de escala (±20 %), y la grada de abajo, de unos 6 m, es más ancha que el cuadrado del plano; la orientación, al norte, es una lectura de otra vista. En 1946 sigue: se desmontó hacia 1953 (FEP).',
     'Los mesones van en hilera junto al mercado y las jaulas al pie de la estatua (1936) o en el ángulo noreste (1946): las fuentes dan la actividad y el rincón, no cada puesto. El texto de Cilento Sarli no se pudo abrir (academia.edu pide cuenta): el ángulo noreste es el que cita el #639.',
-    'La pila de mármol «la India» va en 1889 «entre la baranda oriental de la plaza y un pasaje que quedaba donde hoy están las ventas de frutas» (Landaeta, 1907; allí de 1883 a 1891), a 1,5 m de la baranda y a la altura del centro de la plaza, que es una decisión. Su forma no está medida: Landaeta dice que representa «una india, con su carcaj y plumaje»; va una taza de 3 m con fuste y figura (3,4 m en total), supuesta.',
+    'La pila de mármol «la India» va en 1889 «entre la baranda oriental de la plaza y un pasaje que quedaba donde hoy están las ventas de frutas» (Landaeta, 1907; allí de 1883 a 1891), a 2,5 m de la baranda (su taza queda a 1 m de la reja) y a la altura del centro de la plaza, que es una decisión. Su forma no está medida: Landaeta dice que representa «una india, con su carcaj y plumaje»; va una taza de 3 m con fuste y figura (3,4 m en total), supuesta.',
     'La baranda va en 1889 alrededor de la plaza B, como una reja de hierro de 1,25 m con una entrada de 3 m en el medio de cada lado: Landaeta nombra «la baranda oriental», pero ni él ni otra fuente dan su forma, su alto ni sus entradas, y no se sabe si seguía en 1911 (no se dibuja).',
     'La pila de piedra (traída de San Pablo en 1845, en el centro hasta 1879) y el reloj de sol no se dibujan: no se halló su forma ni sus medidas, y del reloj de sol tampoco su sitio antes de la reforma de 1967.',
   ],
