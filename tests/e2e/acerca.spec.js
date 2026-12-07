@@ -13,7 +13,7 @@ async function quieta(page) {
   await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })
 }
 
-const PESADOS = /\/(datos\/(ciudad\.pak|arboles\.bin|relieve\.bin)|plano\/[^?]*\.(webp|png))(\?.*)?$/
+const PESADOS = /\/(datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin|relieve(-compacto)?\.bin)|plano\/[^?]*\.(webp|png))(\?.*)?$/
 const CREDITOS = {
   mapas: [
     { id: 'viejo', año: 1889, titulo: 'Plano de prueba de 1889', hojas: 1, autor: 'Un agrimensor', institucion: 'Archivo de prueba', url: 'https://commons.wikimedia.org/wiki/File:Prueba.jpg', licencia: 'Dominio público (Wikimedia Commons)', porVerificar: false, base: false, epocas: [1889] },

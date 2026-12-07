@@ -128,7 +128,7 @@ test('con ?sombras=0&contorno=0&grano=0 no hay ni mapa ni pasada: el render de s
 test('cada techo deja el id de su casa en el alfa del cuadro (de ahí el contorno sabe qué es un mismo tejado); el piso, cero', async ({ page }) => {
   let liberarCasas
   const casasRetenidas = new Promise((ok) => { liberarCasas = ok })
-  await page.route('**/datos/ciudad.pak', async (ruta) => {
+  await page.route(/\/datos\/ciudad(-centro)?\.pak$/, async (ruta) => {
     await casasRetenidas
     await ruta.continue()
   })

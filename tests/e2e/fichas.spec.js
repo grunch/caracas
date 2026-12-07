@@ -20,7 +20,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 
 // Las fichas no necesitan la ciudad ni el plano: sin ellos (como si no hubiera datos pesados) la página carga
 // en un instante también donde sí están, y el render por software no se pasa de tiempo.
-const PESADOS = /\/(datos\/(ciudad\.pak|arboles\.bin|relieve\.bin)|plano\/[^?]*\.(webp|png))(\?.*)?$/
+const PESADOS = /\/(datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin|relieve(-compacto)?\.bin)|plano\/[^?]*\.(webp|png))(\?.*)?$/
 
 /** Sin línea de tiempo (la época se fija con los uniforms, como en marcas.spec.js), datos pesados ni animaciones. */
 async function sinDatos(page) {
