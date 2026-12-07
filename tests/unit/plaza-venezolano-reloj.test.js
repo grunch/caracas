@@ -12,7 +12,7 @@ import { RECINTO_MERCADO_1936, MERCADO_1936, SOLAR_1889_PX, CUADRA_MESTRE, enSol
 import { aMetrosDelMarco } from '../../src/hitos/datos/trazado-suelo.js'
 import { relojDeSol } from '../../src/hitos/reloj-de-sol.js'
 import { PARTES } from '../../src/hitos/partes.js'
-import { crearLienzo, matrizDeMarco } from '../../src/hitos/lienzo.js'
+import { crearLienzo, matrizDeMarco, APOYO } from '../../src/hitos/lienzo.js'
 import { Vector3 } from 'three'
 import { plantasParaCaminar, hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
@@ -115,6 +115,30 @@ describe('el reloj de sol está de 1843 a 1946, y en cada época donde lo ponen 
       const enElMundo = new Vector3(da, 0, db).transformDirection(matriz)
       expect(enElMundo.z, `época ${e}`).toBeGreaterThan(0.999)
       expect(Math.abs(enElMundo.x), `época ${e}`).toBeLessThan(0.01)
+    }
+  })
+})
+
+describe('el reloj se apoya en lo que tiene debajo (#639)', () => {
+  // el apoyo de cada vértice (aHito.w): sobre la terraza del hito o sobre el suelo dibujado bajo su punto
+  const apoyos = (parte) => {
+    const lienzo = crearLienzo()
+    PARTES.relojDeSol(lienzo.hito({ origen: { x: 0, z: 0 } }), parte)
+    const { hitos } = lienzo.datos()
+    return new Set(Array.from({ length: hitos.length / 4 }, (_, i) => hitos[4 * i + 3]))
+  }
+
+  test('1843: sobre la terraza de la plaza, no sobre el terreno, que en la cuesta queda debajo de ella', () => {
+    const [r] = relojes(2)
+    expect(r.sobre).toBe('terraza')
+    expect(apoyos(r).has(APOYO.RASANTE)).toBe(false)
+  })
+
+  test('1889 y 1911–1946: sobre el suelo dibujado bajo su punto (la capa del pasaje, la acera)', () => {
+    for (const e of [3, 5]) {
+      const [r] = relojes(e)
+      expect(r.sobre, `época ${e}`).toBeUndefined()
+      expect([...apoyos(r)], `época ${e}`).toEqual([APOYO.RASANTE])
     }
   })
 })
