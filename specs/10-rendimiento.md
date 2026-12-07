@@ -109,7 +109,7 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
   tocar el pak no se llega a 8 MB.
 - **Triángulos**: los árboles enteros cerca de la cámara y el pase de sombras, que dibuja todo otra vez.
 
-**El valle, la VRAM y 1946** (06-12-2026, [#614](https://github.com/grunch/caracas/issues/614), fase 0.3). La tabla de arriba mira solo el centro en 1772, la época con que abre el sitio. Desde el #614 el presupuesto mira también la vista del valle (`triangulosValle`, `llamadasValle`) y la VRAM estimada (`vramGeometriaMB`, `vramTexturasMB`), y tiene un juego propio para 1946 en `porEpoca`: las claves que declara van sobre las generales (`presupuestoDeEpoca`), y lo demás (los tiempos, los bytes) usa el tope general. Con `--epoca 1946` la medición se compara con él. Medido sobre `main` `233198a3` con los datos de `datos-2026-12-05-ee2da93`, **una corrida de cada época y con la máquina cargada** (las cuentas no dependen de eso; `heapMB` sí, y en 1946 dio 159 y 347 en dos corridas: ese tope se recalibra con la máquina quieta):
+**El valle, la VRAM y 1946** (06-12-2026, [#614](https://github.com/grunch/caracas/issues/614), fase 0.3). La tabla de arriba mira solo el centro en 1772, la época con que abre el sitio. Desde el #614 el presupuesto mira también la vista del valle (`triangulosValle`, `llamadasValle`) y la VRAM estimada (`vramGeometriaMB`, `vramTexturasMB`), y tiene un juego propio para 1946 en `porEpoca`: las claves que declara van sobre las generales (`presupuestoDeEpoca`), y lo demás (los tiempos, los bytes) usa el tope general. Con `--epoca 1946` la medición se compara con él. Los valores «era» se midieron sobre `main` `233198a3`, antes de las fases 1 y 2; los «medido» de `triangulosCentro`, `triangulosValle`, `vramGeometriaMB` y `vramTexturasMB`, el 06-12-2026 sobre `main` `fddc693f` (fases 1 y 2 enteras), y `llamadasValle` con el #631. Todo con los datos de `datos-2026-12-05-ee2da93`, **una corrida de cada época y con la máquina cargada** (las cuentas no dependen de eso; `heapMB` sí, y en 1946 dio 159 y 347 en dos corridas: ese tope se recalibra con la máquina quieta):
 
 | Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
 |---|---|---|
@@ -304,7 +304,8 @@ casas salen con los mismos índices y no más lentas).
   misma en todo el triángulo, así que las derivadas siguen definidas. La imagen no cambia (#614, fase 1.4; la idea
   es del B3 del #422, rama `feat/rendimiento-422-b3`, que quedó 122 commits atrás y no se pudo fusionar).
 - **Los umbrales de detalle por nivel** (completo, liviano, mínimo) están en la tabla `DETALLE` de `src/calidad.js`:
-  los píxeles que mide un árbol para dibujarse entero y los alcances de sombra de árboles y casas (#614, fase 1.6).
+  los píxeles que mide un árbol para dibujarse entero, los alcances de sombra de árboles y casas y las distancias
+  del juego entero y del reducido de los hitos (#614, fase 1.6).
 - **Los hitos van en baldosas de 1 024 m** (`LADO_BALDOSA_HITOS_M`, `src/hitos/baldosas-hitos.js`), no en las de 512 m de
   las casas: cada baldosa es una llamada de dibujo y otra en el pase de sombras, y eran 124 en el valle de 1946;
   ahora 44, con menos de 1 % más de triángulos. El juego de 1946 sigue en 512 m: su detalle va por baldosa (#614, 1.5).

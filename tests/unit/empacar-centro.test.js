@@ -4,6 +4,7 @@ import { partesDeCiudad } from '../../tools/empacar-lib.mjs'
 import { PASOS } from '../../tools/datos-pasos.mjs'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const plano = { ancho: 8000, alto: 8000, metro: 0.5, plaza: [4000, 4000] }
 /** Una casa de 10 × 24 m con la esquina en (x, z) metros de la plaza, en píxeles del plano. */
@@ -71,7 +72,7 @@ describe('el paso `empacar-centro` del pipeline', () => {
 
   test('su firma cubre todos los módulos propios que alcanza por imports: la firma no los sigue sola', () => {
     // Arrange: los imports relativos, desde la herramienta, hasta el fondo
-    const raiz = new URL('../../', import.meta.url).pathname
+    const raiz = fileURLToPath(new URL('../../', import.meta.url))
     const alcanzados = new Set()
     const pendientes = ['tools/empacar-centro.mjs']
     while (pendientes.length) {
