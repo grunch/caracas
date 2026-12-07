@@ -77,6 +77,34 @@ export function texelDeCasa({ campo, canal }, huella) {
   return pisados.reduce((a, b) => (adentro(b) > adentro(a) ? b : a), pisados[0]) ?? centro
 }
 
+/**
+ * Los texeles de una manzana con sus patios: los que encierra, aunque no sean manzana. Es el contorno de afuera, el
+ * área con que `tools/cuadras-1936-lib.mjs` mide la heredada (su `limite`, sin restar los `huecos`).
+ */
+export function conSusPatios({ ancho, alto }, manzana) {
+  const ij = manzana.map((k) => [k % ancho, Math.floor(k / ancho)])
+  const [i0, j0] = [Math.min(...ij.map((p) => p[0])) - 1, Math.min(...ij.map((p) => p[1])) - 1]
+  const [w, h] = [Math.max(...ij.map((p) => p[0])) - i0 + 2, Math.max(...ij.map((p) => p[1])) - j0 + 2]
+  const suya = new Set(manzana)
+  const local = (i, j) => (j + j0) * ancho + (i + i0)
+  const esSuya = (i, j) => i + i0 >= 0 && i + i0 < ancho && j + j0 >= 0 && j + j0 < alto && suya.has(local(i, j))
+  // lo de afuera: lo que se alcanza desde el borde de la caja (crecida un texel) sin pasar por la manzana
+  const afuera = new Uint8Array(w * h)
+  const pila = [[0, 0]]
+  afuera[0] = 1
+  while (pila.length) {
+    const [i, j] = pila.pop()
+    for (const [ni, nj] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+      if (ni < 0 || nj < 0 || ni >= w || nj >= h || afuera[nj * w + ni] || esSuya(ni, nj)) continue
+      afuera[nj * w + ni] = 1
+      pila.push([ni, nj])
+    }
+  }
+  const llena = []
+  for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) if (!afuera[j * w + i]) llena.push(local(i, j))
+  return llena
+}
+
 const cajaDe = (poligono) => poligono.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity])
 
 /**
@@ -315,7 +343,11 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], n
   // 6: la mitad o más de la manzana vieja en la zona de una cuadra de la época
   const zonasDeCuadra = cuadras.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
   const enLaZona = ({ poligono, caja: [x0, y0, x1, y1] }, p) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono)
-  const sustituida = (manzana) => zonasDeCuadra.some((z) => manzana.filter((k) => enLaZona(z, centroDe(antes.campo, k))).length >= FRACCION_DENTRO * manzana.length)
+  const sustituida = (manzana) => {
+    if (!zonasDeCuadra.length) return false
+    const llena = conSusPatios(antes.campo, manzana) // el generador mide el contorno de afuera, sin restar los huecos
+    return zonasDeCuadra.some((z) => llena.filter((k) => enLaZona(z, centroDe(antes.campo, k))).length >= FRACCION_DENTRO * llena.length)
+  }
   const motivos = new Map() // por texel de la manzana de antes: por qué la R13 no explica sus muertes (null: sí)
   const suyos = new Map()   // por texel: los texeles de su manzana en la época vieja
   const sin = []

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
+import { conSusPatios, HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -174,6 +174,13 @@ describe('muertes que la R13 no explica', () => {
     const zonaOeste = [[5, 5], [38, 5], [38, 75], [5, 75]]
     expect(muertesSinR13({ muertas: [casa], antes: { campo: c, canal: 0 }, ahora: { campo: c, canal: 1 }, recintos: [], cuadras: [zonaOeste] }))
       .toEqual([{ casa: 9, motivo: 'su manzana sigue en pie' }])
+  })
+
+  it('el contorno lleno de una manzana suma sus patios, también si la manzana toca los bordes del campo', () => {
+    const c = campoDe(['####', '#..#', '####'])
+    const manzana = manzanaDe(c, 0, 0)
+    expect(manzana).toHaveLength(10)
+    expect(conSusPatios(c, manzana).sort((a, b) => a - b)).toEqual([...Array(12).keys()])
   })
 
   it('la cuadra solo excusa las manzanas de su zona: la de al lado sigue siendo un hueco', () => {
