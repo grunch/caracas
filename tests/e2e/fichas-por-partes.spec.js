@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test'
 // que corre igual sobre la muestra de CI y sobre los datos completos.
 test.use({ viewport: { width: 1100, height: 720 } })
 
-const PESADOS = /\/(datos\/(ciudad\.pak|arboles\.bin|relieve\.bin)|plano\/[^?]*\.(webp|png))(\?.*)?$/
+const PESADOS = /\/(datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin|relieve(-compacto)?\.bin)|plano\/[^?]*\.(webp|png))(\?.*)?$/
 // en el servidor de desarrollo, /src/<tema>-fichas.js; en el sitio construido, assets/<tema>-fichas-<hash>.js
 const BLOQUE = /\/([a-z0-9-]+-fichas)(?:-[\w-]+)?\.js(?:\?.*)?$/
 
