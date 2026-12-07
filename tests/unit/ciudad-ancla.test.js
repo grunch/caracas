@@ -73,6 +73,11 @@ describe('el ancla de cada casa, en enteros de 16 bits (#614, fase 2.2)', () => 
     expect(Math.abs(anclaDeVertice(paquete, 0)[0] - c.anclas[0])).toBeLessThan(pasoDeAncla(paquete.paso))
   })
 
+  test('un ancla que no es un número sí falla, y lo dice', () => {
+    expect(() => paqueteDeGeometria(crudo({ centro: [Infinity, 0] }))).toThrow(/ancla/)
+    expect(() => paqueteDeGeometria(crudo({ centro: [NaN, 0] }))).toThrow(/ancla/)
+  })
+
   test('lo que queda en float32 viaja sin copia: es el mismo arreglo', () => {
     const c = crudo()
     expect(paqueteDeGeometria(c).atributos.aPared).toBe(c.paredes)
