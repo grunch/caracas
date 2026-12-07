@@ -229,7 +229,8 @@ casas salen con los mismos índices y no más lentas).
 - Las casas se levantan en **workers** (`src/ciudad-trabajador.js`, `src/ciudad-pedido.js`): hasta 4, 2 en un
   equipo liviano, 1 con render por software o en el nivel mínimo (`cuantosTrabajadores`, `src/calidad.js`). Si no
   hay workers o uno falla, su parte se levanta en la página, cediendo el hilo entre baldosas.
-  `?sintrabajador` lo fuerza. Cada worker recibe **solo su parte del pak** (`src/ciudad-reparto.js`, #422 C1): las
+  `?sintrabajador` lo fuerza. Con uno solo, el pak del centro y el entero lo comparten, uno detrás de otro: el
+  entero espera a que el centro suelte el worker (`src/trabajador-unico.js`); antes abría un segundo worker. Cada worker recibe **solo su parte del pak** (`src/ciudad-reparto.js`, #422 C1): las
   casas de sus baldosas y el halo de vecinas que ellas miran para los lados libres y el alero; la geometría sale
   idéntica a la de preparar el pak entero, sin copiarlo a cada worker ni preparar todas las casas en cada uno.
   También **suprimen** ahí las casas que pisan un hito (`suprimirTechos`, #422 C1b): la página les manda las zonas
