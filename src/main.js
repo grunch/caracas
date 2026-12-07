@@ -328,18 +328,22 @@ function llegoBaldosa(baldosa) {
 // el centro primero (src/ciudad-centro.js, #614 fase 3.2): su pak pesa una fracción del entero; con sus cuatro
 // baldosas la entrada ya puede levantar la ciudad, y el resto llega después con el pak entero
 let llegoElPakEntero = false
-const centroHecho = levantarCentro({
+let centroLevantando = null // mientras el centro usa el worker (no mientras baja: eso puede tardar o quedarse colgado)
+levantarCentro({
   cargarCentro: () => cargarPak(RUTA_PAK_DEL_CENTRO, PARTES_DEL_PAK, pedirDato),
   yaEstaLaEntera: () => llegoElPakEntero,
-  levantar: async (datos) => pedirCiudad({
-    datos, zonas: zonasDeSupresion(await hitosConHuellas()), plano: meta.plano, ...conTrabajador, primera: PRIMERA_EPOCA,
+  // (se anota en el mismo instante en que empieza, para que el pak entero que llegue después lo vea)
+  levantar: (datos) => (centroLevantando = hitosConHuellas().then((conHuellas) => pedirCiudad({
+    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador, primera: PRIMERA_EPOCA,
     soloBaldosas: BALDOSAS_DEL_CENTRO, alLlegar: llegoBaldosa, alTerminarPase(pase) { if (pase === 0) primerasCasas() },
-  }),
+  }))),
   avisar: (m) => console.warn(m),
 })
-// (con un solo worker, la ciudad entera espera a que el centro lo suelte; levantarCentro no rechaza)
-const casasPedidas = Promise.all([cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato), hitosConHuellas(), unico && centroHecho]).then(([datos, conHuellas]) => {
-  llegoElPakEntero = true
+// apenas baja el pak entero, el centro que todavía no empezó ya no hace falta (levantarCentro lo descarta)
+const pakEntero = cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato).then((datos) => { llegoElPakEntero = true; return datos })
+const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([datos, conHuellas]) => {
+  // con un solo worker, la ciudad entera espera a que el centro lo suelte, si lo está usando
+  if (unico) await centroLevantando?.catch(() => {})
   // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js): lo deciden los
   // workers con las zonas de los hitos, cada uno con sus casas (#422, C1b), y avisan la vida que queda; hasta entonces
   // el modo a pie no tiene con qué chocar
