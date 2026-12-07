@@ -9,7 +9,8 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import REFERENCIA from '../../tools/geo/referencias/1936-cuadras.json' with { type: 'json' }
 
 const enPie = (h, e) => (h.nace ?? 0) <= e && (!h.muere || h.muere > e)
-const plantasDe = (id, e) => hitosConPlanta().filter((h) => h.id === id && enPie(h, e)).flatMap((h) => h.planta)
+// las plantas de cada etapa; las piezas que chocan dentro de la plaza (la estatua, los mesones) quedan aparte
+const plantasDe = (id, e) => hitosConPlanta().filter((h) => h.id === id && enPie(h, e) && !(id === 'plaza-venezolano' && !h.transitable)).flatMap((h) => h.planta)
 const partes = (tipo) => plazaVenezolano.partes.filter((p) => p.tipo === tipo)
 
 describe('la cuadra de San Jacinto en 1911 sigue al plano de Razetti, que la dibuja como el de 1936 (#639)', () => {
