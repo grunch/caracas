@@ -16,9 +16,10 @@ import { suprimirTechos } from './hitos/suprimir.js'
  * `{ baldosa: { id, pase, paquete, tramos } }` y, al terminar cada pase, `{ finDePase }`. Una baldosa sin nada que
  * levantar en un pase no se manda. Las baldosas son las que trae `baldosas` ([{ id, numeros }], de repartirDatos:
  * `datos` lleva solo esas casas y su halo) o, si no viene, la parte `parte` de `de` del pak entero (una de cada `de`,
- * por cercanía a la plaza).
+ * por cercanía a la plaza). Con `soloBaldosas` (ids), de esas solo se levantan las nombradas: las demás casas quedan
+ * de vecinas (el centro de la ciudad, que llega antes en su propio pak: src/ciudad-centro.js).
  */
-export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldosas = null, parte = 0, de = 1, zonas = null }) {
+export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldosas = null, parte = 0, de = 1, zonas = null, soloBaldosas = null }) {
   let datos = recibidos
   if (zonas) {
     const vida = suprimirTechos(recibidos, zonas)
@@ -26,7 +27,8 @@ export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldo
     datos = { ...recibidos, vida }
   }
   const preparado = prepararCasas(datos, crearCoords(plano))
-  const mias = baldosas ?? repartirEnBaldosas(preparado.casas).filter((_, k) => k % de === parte)
+  const todas = baldosas ?? repartirEnBaldosas(preparado.casas).filter((_, k) => k % de === parte)
+  const mias = soloBaldosas ? todas.filter((b) => soloBaldosas.includes(b.id)) : todas
   const enLaPrimera = (t) => seVeEntre(t.nace, t.muere, primera, primera)
   const pases = primera === null ? [null] : [enLaPrimera, (t) => !enLaPrimera(t)]
   for (const [pase, quiere] of pases.entries()) {

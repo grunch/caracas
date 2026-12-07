@@ -19,9 +19,10 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * y `alSuprimir(vida)` recibe, una vez, la vida del pak entero con los hitos puestos, apenas la mandaron todas las
  * partes (antes de que terminen de levantar); la promesa se cumple con `{ vida }` (sin zonas, con `{}`). Las casas sin
  * huella no se levantan, pero van a la parte 0 para que las suprima (src/ciudad-reparto.js): chocan al caminar.
+ * Con `soloBaldosas` (ids), solo se levantan esas (src/ciudad-partes.js).
  */
 export function pedirCiudad({
-  datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null,
+  datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null, soloBaldosas = null,
   alLlegar, alTerminarPase = () => {}, alSuprimir = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
   cargarReparto = () => import('./ciudad-reparto.js'),
   // lo que levanta las casas en este hilo (sin workers, o si uno falla) llega aparte: con él, la extrusión entera y la
@@ -44,7 +45,7 @@ export function pedirCiudad({
   }
 
   function unaParte({ datos: suyos, baldosas = null, parte = 0, numeros = null }) {
-    const pedido = { ...(baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }), ...(zonas ? { zonas } : {}) }
+    const pedido = { ...(baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }), ...(zonas ? { zonas } : {}), ...(soloBaldosas ? { soloBaldosas } : {}) }
     const llegaron = new Set() // lo que esta parte ya entregó: si el worker se cae a medias, no se repite
     const pasesHechos = new Set()
     let vidaHecha = false

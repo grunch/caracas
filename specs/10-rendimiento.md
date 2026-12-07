@@ -328,6 +328,10 @@ casas salen con los mismos índices y no más lentas).
 - **El centro llega primero**: `datos/ciudad-centro.pak` trae las casas de las cuatro baldosas de la plaza y sus
   vecinas a 64 m (`src/ciudad-centro.js`): 259 kB contra los megas del pak entero. `tools/empacar-centro.mjs` comprueba
   cada vez que esas baldosas salen idénticas a las del pak entero (#614, fase 3.2).
+- **El sitio levanta el centro sin esperar al pak entero** (`src/centro-pedido.js`): con el pak del centro levanta las
+  cuatro baldosas de la plaza; las que después trae el pak entero se descartan. `index.html` pide primero el pak del
+  centro y el entero recién cuando ese terminó de bajar: juntos se reparten el ancho de banda. En 4G lenta emulada las
+  primeras casas pasaron de 46,7 s a 12,6 s (63,9 s con los datos de hoy). Un release sin pak del centro carga como antes.
 - **El relieve y los árboles viajan compactos** (`src/datos-compactos.js`, `tools/compactar-datos.mjs`): los mismos
   datos, sin pérdida, en deltas y planos de bytes que el gzip del servidor aprovecha. Relieve: de 886 a 205 kB;
   árboles: de 540 a 219 kB. Los archivos clásicos siguen para las herramientas (#614, fase 3.4).
