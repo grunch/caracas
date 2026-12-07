@@ -156,6 +156,26 @@ describe('muertes que la R13 no explica', () => {
     expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [], cuadras: [zonaDeLaMitad] })).toEqual([])
   })
 
+  it('con patio, la fracción es sobre el contorno de afuera, como el generador (que no resta los huecos)', () => {
+    // 8 × 6 texeles de manzana con un patio de 4 × 4 al este: el contorno lleno son 48 y el anillo, 32
+    const CON_PATIO = [
+      '..........',
+      '.########.',
+      '.###....#.',
+      '.###....#.',
+      '.###....#.',
+      '.###....#.',
+      '.########.',
+      '..........',
+    ]
+    const c = campoDe(CON_PATIO, CON_PATIO)
+    const casa = { casa: 9, huella: cuadro(20, 30) }
+    // la zona toma las tres columnas del oeste: 18 de 48 del contorno (menos de la mitad), aunque sean 18 de 32 del anillo
+    const zonaOeste = [[5, 5], [38, 5], [38, 75], [5, 75]]
+    expect(muertesSinR13({ muertas: [casa], antes: { campo: c, canal: 0 }, ahora: { campo: c, canal: 1 }, recintos: [], cuadras: [zonaOeste] }))
+      .toEqual([{ casa: 9, motivo: 'su manzana sigue en pie' }])
+  })
+
   it('la cuadra solo excusa las manzanas de su zona: la de al lado sigue siendo un hueco', () => {
     const zonaSobreA = [[5, 5], [55, 5], [55, 55], [5, 55]]
     const AMBAS = { campo: campoDe(ANTES, ANTES), canal: 1 }
