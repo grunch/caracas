@@ -9,6 +9,7 @@ import { repartirHitosEnBaldosas, LADO_BALDOSA_HITOS_M } from './hitos/baldosas-
 import { LADO_BALDOSA_M } from './baldosas.js'
 import { HITOS_GEOMETRIA } from './hitos/datos/index.js'
 import { crearCoords } from './coords.js'
+import { compactarHitos } from './hitos/compactar.js'
 
 /** De qué lado son las baldosas de un juego de hitos: el de 1946 (`soloSilencio`), como las de las casas. */
 export const ladoDeBaldosasDeHitos = (soloSilencio) => (soloSilencio ? LADO_BALDOSA_M : LADO_BALDOSA_HITOS_M)
@@ -18,7 +19,8 @@ export const ladoDeBaldosasDeHitos = (soloSilencio) => (soloSilencio ? LADO_BALD
  * los índices de nuevo, baldosa tras baldosa, y `baldosas`, lo que cada una dibuja.
  */
 export function datosDeHitos(plano, soloSilencio = false, nivel = null) {
-  const datos = construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano), { nivel })
+  // (compactos antes de repartirlos: las baldosas miden sus distancias con los mismos valores que verá el shader)
+  const datos = compactarHitos(construirHitos(HITOS_GEOMETRIA.filter(h=>soloSilencio ? h.nace===6 : h.nace<6), crearCoords(plano), { nivel }))
   const { indices: indicesPorBaldosa, baldosas } = repartirHitosEnBaldosas(datos, ladoDeBaldosasDeHitos(soloSilencio))
   return { ...datos, indicesPorBaldosa, baldosas }
 }
