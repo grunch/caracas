@@ -322,6 +322,9 @@ casas salen con los mismos índices y no más lentas).
   entera en 16 bits (pasos de 1/64 m) y la fracción en un byte por eje; la malla lleva el origen y el paso en su matriz
   y los shaders arman el punto del mundo (`enMundo`). 9 bytes en vez de 12: 9 MB menos. Con los enteros solos (1 cm)
   ahorraba 18, pero cambiaba qué pared se ve donde dos casas coinciden (#614, fase 2.2).
+- **El pak no lleva vértices huérfanos** (`tools/empacar-lib.mjs`): el pipeline retira casas sin sacar sus vértices, y en
+  el release del 05-12-2026 el 76 % no los usaba ningún techo. Sin ellos, `ciudad.pak` pasa de 6,66 a 3,46 MB con los
+  mismos polígonos. Cuantizar los vértices se descartó: reabre las astillas de I1772-011 (#614, fase 3.1).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y

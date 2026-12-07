@@ -13,14 +13,26 @@ export function partesDeCiudad({ vertices, techos, vida, historia, marcos, alas,
   if (vertices.length % 2 !== 0) throw new Error('ciudad: los vértices deben venir de a pares (px, py)')
   const nVertices = vertices.length / 2
   const datosTechos = new Uint32Array(techos.length * 4)
-  techos.forEach(([inicio, cuantos, pisos, estilo, semilla], k) => {
+  // Al pak van solo los vértices que usa algún techo, en el orden de los techos. El pipeline retira casas sin
+  // sacar sus vértices del JSON: en el release del 05-12-2026 eran huérfanos 1.130.476 de 1.478.704, más de la
+  // mitad del pak. Nadie los lee: todo llega a los vértices por `techos` (#614, fase 3.1). La huella de
+  // procedencia (tools/cubiertas-lib.mjs, tools/geo/cierre_fase6.py) se calcula igual, sobre lo que queda.
+  let usados = 0
+  techos.forEach(([inicio, cuantos], k) => {
     if (inicio + cuantos > nVertices || cuantos < 3) {
       throw new Error(`ciudad: el techo ${k} apunta fuera de los vértices (${inicio}+${cuantos} de ${nVertices})`)
     }
-    datosTechos.set([inicio, cuantos, empacarTecho({ pisos, estilo }), semilla], k * 4)
+    usados += cuantos
+  })
+  const datosVertices = new Float32Array(usados * 2)
+  let escritos = 0
+  techos.forEach(([inicio, cuantos, pisos, estilo, semilla], k) => {
+    for (let j = 0; j < cuantos * 2; j++) datosVertices[escritos * 2 + j] = vertices[inicio * 2 + j]
+    datosTechos.set([escritos, cuantos, empacarTecho({ pisos, estilo }), semilla], k * 4)
+    escritos += cuantos
   })
   const partes = {
-    vertices: { datos: Float32Array.from(vertices), registro: 8 },
+    vertices: { datos: datosVertices, registro: 8 },
     techos: { datos: datosTechos, registro: 16 },
   }
   if (vida !== undefined) partes.vida = { datos: empacarVida(vida, techos.length), registro: 4 }
