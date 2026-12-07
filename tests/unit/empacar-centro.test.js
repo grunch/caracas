@@ -2,7 +2,8 @@ import { describe, test, expect } from 'vitest'
 import { centroDeCiudad, baldosasDistintas, TIPOS_DEL_PAK, REGISTROS_DEL_PAK } from '../../tools/empacar-centro-lib.mjs'
 import { partesDeCiudad } from '../../tools/empacar-lib.mjs'
 import { PASOS } from '../../tools/datos-pasos.mjs'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 
 const plano = { ancho: 8000, alto: 8000, metro: 0.5, plaza: [4000, 4000] }
 /** Una casa de 10 × 24 m con la esquina en (x, z) metros de la plaza, en píxeles del plano. */
@@ -66,6 +67,29 @@ describe('el paso `empacar-centro` del pipeline', () => {
 
   test('su firma incluye el código que levanta las casas: si cambia, la comprobación se repite', () => {
     for (const modulo of ['src/ciudad.js', 'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/coords.js', 'src/hitos/suprimir.js']) expect(paso.codigo).toContain(modulo)
+  })
+
+  test('su firma cubre todos los módulos propios que alcanza por imports: la firma no los sigue sola', () => {
+    // Arrange: los imports relativos, desde la herramienta, hasta el fondo
+    const raiz = new URL('../../', import.meta.url).pathname
+    const alcanzados = new Set()
+    const pendientes = ['tools/empacar-centro.mjs']
+    while (pendientes.length) {
+      const ruta = pendientes.pop()
+      if (alcanzados.has(ruta)) continue
+      alcanzados.add(ruta)
+      const fuente = readFileSync(path.join(raiz, ruta), 'utf8')
+      for (const [, relativa] of fuente.matchAll(/^(?:import|export)\s[^'"]*?from\s+['"](\.{1,2}\/[^'"]+)['"]/gm)) {
+        pendientes.push(path.posix.normalize(path.posix.join(path.posix.dirname(ruta), relativa)))
+      }
+    }
+
+    // Act
+    const sinDeclarar = [...alcanzados].filter((ruta) => !paso.codigo.includes(ruta)).sort()
+
+    // Assert
+    expect(alcanzados.has('src/alzado.js')).toBe(true) // el recorrido llega al fondo
+    expect(sinDeclarar).toEqual([])
   })
 
   test('todo el código que declara existe', () => {
