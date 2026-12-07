@@ -72,7 +72,7 @@
     "por_que_no_se_modela": "R13: el mercado (3.652 m²) más el cuerpo sur ocuparían el 67 % de la manzana del mapa V1772-37223-0-0 (10.092 m² desde 1889), por encima del 50 % de «ocupa buena parte»; la regla retiraría la manzana entera de 1911 a 1946, con sus 28 casas, también las que el plano de 1936 dibuja al sur del mercado y al oeste del pasaje. Hace falta antes la manzana por época en el generador (desde 1889, la cuadra del plano de 1936 con la plaza, el pasaje, el mercado y las casas como unidades propias)."
   },
   "plaza_por_plano": {
-    "nota": "#573. Lecturas de la plaza sobre cada plano calzado (píxeles del mosaico de 1936, 0,5 m por píxel), por color o por línea, en filas cada 10 px; medidas «unos», con un error de un par de metros más el del calce. El cuadro del mapa (43,5 × 23 m) es el mismo en las seis épocas: ver `en_el_mapa`.",
+    "nota": "#573. Lecturas de la plaza sobre cada plano calzado (píxeles del mosaico de 1936, 0,5 m por píxel), por color o por línea, en filas cada 10 px; medidas «unos», con un error de un par de metros más el del calce. El cuadro del mapa (43,5 × 23 m) va de 1772 a 1911: ver `en_el_mapa`; desde 1936, la plaza del plano (`cuadra_1936`, #639).",
     "1772": {
       "lectura": "blanco sin rótulo al oeste y al norte del símbolo de la iglesia (x = 9380 a 9430, y = 7065 a 7125): de la calle del oeste (x ≈ 9283) a x ≈ 9370 a la altura de y = 7100, y del otro lado de la calle del norte hasta y ≈ 7155–7173 por el sur",
       "en_el_mapa": "dentro de la manzana del mapa el blanco coincide con el cuadro por el este (a unos 5 m) y llega unos 15 m más al sur; lo que cruza la calle del norte no se dibuja"
@@ -91,19 +91,38 @@
     },
     "1936": {
       "lectura": "«Plaza El Venezolano»: de x ≈ 9305 a 9385 en la mitad norte y de 9298 a 9373 en la sur (el mercado entra en escalón), de y ≈ 7028 a 7125: unos 40 × 47 m; al sur, el pasaje",
-      "en_el_mapa": "unos 40 × 47 m, pegada al mercado; el cuadro se queda en 23 m",
+      "en_el_mapa": "desde #639, la plaza del plano: unos 32 × 47 m, recortada a 3 m del eje de la calle del oeste del modelo (la del plano se pierde en la unión de las dos hojas)",
       "pedestal": {
-        "centro_px": [
-          9340.5,
-          7077.5
-        ],
+        "centro_px": [9340.5, 7077.5],
         "contorno_px": "de x = 9337 a 9344 y de y = 7075 a 7080: 3 × 2,5 m (±0,5 m)",
-        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en el mapa va en el centro del cuadro, a unos 14 m de este punto"
+        "nota": "cuadrado chico en el centro de la plaza, dentro del rótulo («nezo□lano»), como el del pedestal de la Plaza Bolívar en el mismo plano; en 1889 y 1911 va en el centro del cuadro, a unos 14 m de este punto; en 1936, en este punto (#639)"
       }
     },
     "1946": {
       "lectura": "blanco sin rótulo y sin borde propio hacia las calles; no se ve el cuadrado del pedestal en la vista publicada (public/plano/1946, 2,27 px del mosaico por píxel); el original no se leyó a resolución completa",
       "en_el_mapa": "el mismo cuadro, sin pedestal"
     }
+  },
+  "cuadra_1936": {
+    "issue": "#639",
+    "nota": "Lecturas a ojo sobre el mosaico del plano DCN de 1936 (píxeles, 0,5 m por píxel), con un error de un par de metros. Los ejes de las calles de 1936 del modelo salen de los tramos de OSM y aquí no caen sobre las calles del plano: el del oeste va sobre el borde oeste de la plaza (la calle del plano se pierde en la unión de las dos hojas, x ≈ 9240–9292) y el del este, unos 7 m al este de la calle Doctor Paúl del plano. Todo se recorta al interior de cara de 1936 (3 m de los ejes), como las demás unidades de esa época. Lo que se usa está en src/hitos/datos/plaza-venezolano.js (PLAZA_1936_PX, PEDESTAL_1936_PX), src/hitos/datos/san-jacinto.js (MERCADO_1936) y tools/geo/referencias/1936-cuadras.json (las unidades de casas).",
+    "plaza_px": {
+      "contorno_del_plano": [[9312, 7022], [9383, 7037], [9384, 7047], [9380, 7069], [9360, 7068], [9355, 7092], [9375, 7096], [9370, 7130], [9298, 7115]],
+      "medida": "unos 37,5 × 46,5 m en el plano; unos 32 × 47 m (1291 m²) recortada y sin el mercado"
+    },
+    "pedestal_px": {
+      "centro": [9340.5, 7077.5],
+      "lado_m": "3 × 2,5 (±0,5)"
+    },
+    "mercado_px": {
+      "esquina_noroeste_del_frente": [9385, 7049],
+      "eje": "el de la calle del norte, unos 12,6°: el mismo del marco de los hitos de San Jacinto (oeste = [-0,976; -0,2177])",
+      "cuerpo_norte": "83 m de frente por 41 m, hasta el fondo del ala oeste (el de la plaza); el frente tiene salientes de unos 5 m que no se modelan",
+      "escalon": "lo rayado que entra en la plaza: de 10 a 24 m de la calle, 10 m al oeste del frente",
+      "cuerpo_sur": "de 41 a 86 m de la calle, de 28 a 86 m al este de la esquina: unos 45 × 58 m; cara oeste (9418,7138)–(9406,7228), esquina sureste (9520,7257)",
+      "respecto_de_1911": "la esquina de 1911 (en la manzana heredada) queda unos 8 m al oeste y 9 m al sur"
+    },
+    "pasaje": "el pasaje de San Jacinto, entre la plaza y el cuerpo sur, hacia el sur hasta la calle: queda sin manzana (suelo de calle)",
+    "unidades_de_casas": "san-jacinto-oeste (las casas al sur de la plaza y al oeste del pasaje) y san-jacinto-sur (las del sur del mercado, al este del pasaje), en tools/geo/referencias/1936-cuadras.json, con su lectura"
   }
 }

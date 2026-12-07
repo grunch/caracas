@@ -12,6 +12,7 @@ from retiro_manzanas import retraer
 from frentes_1936 import casas_por_frente, frentes, lotes_de
 
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
+CUADRAS_1936 = Path(__file__).resolve().parent / 'referencias' / '1936-cuadras.json'  # #639
 ESTILO_PUBLICO = 9      # tools/geo/vectorizar.py: la tinta oscura del plano de 1936 (rayados, y también vías y letras)
 DENTRO_DE_LA_ZONA = .5  # parte de la huella que tiene que caer en la zona para no contar
 RETIRO_DE_CARA_M = 3    # la envolvente de una cara queda a esta distancia de los ejes que la rodean
@@ -172,6 +173,46 @@ def referencias(datos, epoca, caras, metro, sin_manzana=(), verde=None):
             for ident, p in pares if p.area*metro**2 >= 12]
 
 
+def referencias_de_cuadras(cuadras, caras, metro):
+    """Las unidades de las cuadras que el plano de 1936 parte (#639, tools/geo/referencias/1936-cuadras.json) como
+    referencias de la época: cada lectura recortada al interior de su cara (`interior_de`, la de menor índice que
+    cubre su punto representativo), como la envolvente de las huellas de una cara. Se suman a las de las huellas
+    porque ninguna casa del plano las dibuja: la cuadra estaba heredada entera. La que no cae en ninguna cara no
+    da referencia."""
+    indice, salida = STRtree(caras), []
+    for c in cuadras:
+        for u in c['unidades']:
+            p = Polygon(u['poligono']).buffer(0)
+            k = cara_de(p, indice, caras)
+            if k is None:
+                continue
+            for q in partes(p.intersection(interior_de(caras[k], metro))):
+                salida.append({'id': f"C{c['epoca']}-{c['id']}-{u['id']}", 'poligono': anillo(q), 'huecos': [],
+                               'estado': 'extraida', 'ocupacion': 'edificada',
+                               'procedencia': f"unidad de la cuadra {c['id']} del plano de 1936, leída a mano "
+                                              '(tools/geo/referencias/1936-cuadras.json)'})
+    return salida
+
+
+def sin_zonas_de_cuadras(refs, cuadras):
+    """Las referencias de las huellas sin lo que cae en la zona de una cuadra (#639): ahí solo cuentan las unidades
+    leídas en el plano. Sin esto, la envolvente de las casas de la cuadra la llenaría entera, plaza y pasaje incluidos.
+    Cada pedazo que queda conserva el id (con -c<n> desde el segundo)."""
+    if not cuadras:
+        return refs
+    zonas = unary_union([Polygon(c['zona']) for c in cuadras])
+    salida = []
+    for r in refs:
+        p = Polygon(r['poligono'], r.get('huecos', [])).buffer(0)
+        if not p.intersects(zonas):
+            salida.append(r)
+            continue
+        for i, q in enumerate(partes(p.difference(zonas))):
+            salida.append({**r, 'id': r['id'] if i == 0 else f"{r['id']}-c{i}", 'poligono': anillo(q),
+                           'huecos': [anillo(Polygon(h)) for h in q.interiors]})
+    return salida
+
+
 def quitar_franjas_sin_espacio(seleccion, metro):
     utiles, descartadas = [], []
     for m in seleccion['manzanas']:
@@ -219,10 +260,13 @@ def casas_detras(manzanas, datos, epoca, metro, ejes):
     return [{**m, 'casasDetras': por_k[k]} if k in por_k else m for k, m in enumerate(manzanas)]
 
 
-def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde=None, edificado=None, ejes=None):
+def preparar(datos, heredadas, hitos, caras, epoca, metro, sin_manzana=(), verde=None, edificado=None, ejes=None,
+             cuadras=()):
     """`ejes`: las líneas de los tramos de 1936, contra las que se mide si un frente llega a la calle (sin ellas, los
-    bordes de las caras)."""
-    refs = referencias(datos, epoca, caras, metro, sin_manzana, verde)
+    bordes de las caras). `cuadras`: las de tools/geo/referencias/1936-cuadras.json; solo cuentan las de `epoca`."""
+    de_la_epoca = [c for c in cuadras if c['epoca'] == epoca]
+    refs = sin_zonas_de_cuadras(referencias(datos, epoca, caras, metro, sin_manzana, verde), de_la_epoca)
+    refs += referencias_de_cuadras(de_la_epoca, caras, metro)
     seleccion = seleccionar_ampliacion(refs, heredadas, hitos, metro, epoca, 'extraida', indexar_ocupacion=epoca >= 5)
     ejes = [c.exterior for c in caras] if ejes is None else ejes
     seleccion = agregar_frentes(seleccion, refs, heredadas, hitos, ejes, epoca, metro, edificado)
@@ -266,5 +310,7 @@ if __name__ == '__main__':
                 sys.exit(f'falta {COSTURA_1936}: la costura del plano de 1936 (tools/geo/README.md)')
             del_plano, tinta = edificado_de(clases, costura), unary_union(sin_manzana)
             edificado = lambda g: del_plano(g).difference(tinta)
+    # las cuadras que el plano de 1936 parte en unidades propias (#639): tools/manzanas-modernas.mjs ya quitó sus heredadas
+    cuadras = json.loads(CUADRAS_1936.read_text())['cuadras']
     json.dump(preparar(datos, d['heredadas'], d['hitos'], caras, d['epoca'], d['metro'], sin_manzana, verde, edificado,
-                       ejes), sys.stdout)
+                       ejes, cuadras), sys.stdout)
