@@ -17,6 +17,30 @@ describe('partesDeCiudad', () => {
     expect(desempacarTecho(t[6])).toEqual({ pisos: 1, estilo: 9 })
   })
 
+  test('no lleva al pak los vértices que ningún techo usa, y renumera los techos (#614, fase 3.1)', () => {
+    // Arrange: dos vértices huérfanos al principio y uno en el medio, como los que deja el pipeline al retirar casas
+    const conHuerfanos = { vertices: [9, 9, 8, 8, 0, 0, 10, 0, 10, 10, 7, 7, 1.5, 2.5, 4, 2, 3, 3], techos: [[2, 3, 2, 0, 99], [6, 3, 1, 9, 7]] }
+
+    // Act
+    const p = partesDeCiudad(conHuerfanos)
+
+    // Assert: quedan los seis vértices de los dos techos, en su orden, y cada techo apunta a los suyos
+    expect(Array.from(p.vertices.datos)).toEqual([0, 0, 10, 0, 10, 10, 1.5, 2.5, 4, 2, 3, 3])
+    const t = Array.from(p.techos.datos)
+    expect([t[0], t[1], t[4], t[5]]).toEqual([0, 3, 3, 3])
+    expect([t[3], t[7]]).toEqual([99, 7])
+  })
+
+  test('los vértices salen en el orden de los techos, aunque en el JSON estén en otro', () => {
+    const p = partesDeCiudad({ vertices: [1.5, 2.5, 4, 2, 3, 3, 0, 0, 10, 0, 10, 10], techos: [[3, 3, 2, 0, 99], [0, 3, 1, 9, 7]] })
+    expect(Array.from(p.vertices.datos)).toEqual([0, 0, 10, 0, 10, 10, 1.5, 2.5, 4, 2, 3, 3])
+    expect([p.techos.datos[0], p.techos.datos[4]]).toEqual([0, 3])
+  })
+
+  test('una ciudad sin huérfanos y en orden queda igual: lo que ya estaba empacado no cambia', () => {
+    expect(Array.from(partesDeCiudad(json).vertices.datos)).toEqual(json.vertices)
+  })
+
   test('rechaza techos que apuntan fuera de los vértices', () => {
     expect(() => partesDeCiudad({ ...json, techos: [[4, 3, 1, 0, 0]] })).toThrow(/vértices/)
   })
