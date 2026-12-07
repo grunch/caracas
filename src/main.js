@@ -5,6 +5,7 @@ import {
 import { cargarPak } from './pak.js'
 import { cargarIndiceCampos, rutaCampo } from './campos-textura.js'
 import { pedirDato } from './temprano.js'
+import { pedirBytes } from './datos-compactos.js'
 import { crearMascara } from './mascaras.js'
 import { registrarServiceWorker, avisarLoBajado } from './registrar-sw.js'
 import { crearPlanoPorNiveles, nivelNecesario, NIVEL_CHICO, NIVEL_4K } from './plano-niveles.js'
@@ -195,9 +196,8 @@ scene.add(new Mesh(suelo, ciudad.material))
 const relievePedido = cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
 
 async function cargarRelieve() {
-  const r = await pedirDato('datos/relieve.bin')
-  if (!r.ok) throw new Error(`datos/relieve.bin: ${r.status}`)
-  relieve = crearRelieve(decodificarRelieve(await r.arrayBuffer()), hoja, terrazas)
+  // el compacto si el release lo trae (src/datos-compactos.js): pesa la cuarta parte
+  relieve = crearRelieve(decodificarRelieve(await pedirBytes('datos/relieve.bin', pedirDato)), hoja, terrazas)
   ponerRelieve(relieveU, relieve)
   casas.ponerRelieve(alturaDelTerreno)
   for (const m of [hitos, hitosSilencio, hitosSilencioLejos]) m?.ponerRelieve(alturaDelTerreno)

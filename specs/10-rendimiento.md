@@ -335,6 +335,7 @@ casas salen con los mismos índices y no más lentas).
 - **El relieve y los árboles viajan compactos** (`src/datos-compactos.js`, `tools/compactar-datos.mjs`): los mismos
   datos, sin pérdida, en deltas y planos de bytes que el gzip del servidor aprovecha. Relieve: de 886 a 205 kB;
   árboles: de 540 a 219 kB. Los archivos clásicos siguen para las herramientas (#614, fase 3.4).
+  El sitio pide los compactos y, si el release no los trae, los clásicos (`pedirBytes`).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y

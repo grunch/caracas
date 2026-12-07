@@ -88,6 +88,7 @@ export const INVENTARIO = [
   { archivo: 'tests/e2e/visor.spec.js', motivo: 'sin datos/relieve.bin (dato pesado fuera de git)', familia: 'faltan-datos' },
   { archivo: 'tests/e2e/visor.spec.js', motivo: 'sin datos/arboles.bin (dato pesado fuera del repo)', familia: 'faltan-datos' },
   { archivo: 'tests/e2e/visor.spec.js', motivo: 'sin datos/calles.bin (dato pesado fuera de git)', familia: 'faltan-datos' },
+  { archivo: 'tests/e2e/datos-compactos.spec.js', motivo: 'sin el relieve o los árboles (datos fuera del repo)', familia: 'faltan-datos' },
   { archivo: 'tests/e2e/centro-primero.spec.js', motivo: 'sin la ciudad real (datos fuera del repo)', familia: 'faltan-datos' },
   { archivo: 'tests/e2e/centro-primero.spec.js', motivo: 'sin datos/crece.json (la ciudad real, fuera del repo)', familia: 'faltan-datos' },
   // --- `otra`: el salto no depende de lo publicado ---

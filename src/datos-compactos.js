@@ -98,7 +98,26 @@ export async function pedirCompacto({ pedir, compacta, clasica, es, expandir }) 
   } catch {
     // sin el compacto, el clásico: si la red está caída, el error lo da el pedido que sigue
   }
-  const r = await pedir(clasica)
-  if (!r.ok) throw new Error(`${clasica}: ${r.status}`)
+  return pedirClasico(pedir, clasica)
+}
+
+async function pedirClasico(pedir, url) {
+  const r = await pedir(url)
+  if (!r.ok) throw new Error(`${url}: ${r.status}`)
+  if ((r.headers?.get('content-type') ?? '').includes('html')) throw new Error(`${url}: no está (fallback HTML)`)
   return r.arrayBuffer()
+}
+
+const COMPACTOS = Object.freeze({
+  'datos/relieve.bin': { es: esRelieveCompacto, expandir: expandirRelieve },
+  'datos/arboles.bin': { es: esArbolesCompacto, expandir: expandirArboles },
+})
+
+/**
+ * Los bytes de un dato en su formato clásico: si tiene versión compacta (RUTAS_COMPACTAS), de ella; si no la tiene
+ * o el release no la trae, del archivo de siempre. `url`: la ruta clásica; `pedir(url)` → Response.
+ */
+export function pedirBytes(url, pedir) {
+  const compacto = COMPACTOS[url]
+  return compacto ? pedirCompacto({ pedir, compacta: RUTAS_COMPACTAS[url], clasica: url, ...compacto }) : pedirClasico(pedir, url)
 }
