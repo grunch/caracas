@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test'
 
-// Plaza El Venezolano (#573): el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, se ve en 1889 y 1911, en el
-// centro del cuadro, y en ninguna otra época; desde 1936 la estatua de pie, en el punto del plano de 1936, se ve en 1936
-// y 1946 (#639). La ficha tiene un texto propio en 1936.
+// Plaza El Venezolano (#573): el pedestal de la estatua de Antonio Leocadio Guzmán, a ras, se ve en 1889, en el centro
+// del cuadro, y en ninguna otra época; desde 1911 la estatua de pie, en el punto del plano de 1936, que Razetti dibuja
+// igual, se ve de 1911 a 1946 (#639). La ficha tiene un texto propio en 1936.
 const CENTRO = { x: 184, z: 133 } // metros del mundo: el centro del cuadro (docs/san-jacinto-georreferencia.json)
 const CENTRO_1936 = { x: 186, z: 119 } // el pedestal del plano de 1936, píxel (9340,5; 7077,5)
-const HUELLA = { vidas: [[3, 5]], sobre: -1 } // la huella a ras de 1889 y 1911
-const ESTATUA = { vidas: [[5, 0]], sobre: 2.5 } // de lo que nace en 1936, solo lo que pasa de 2,5 m: la estatua
+const HUELLA = { vidas: [[3, 4]], sobre: -1 } // la huella a ras de 1889
+const ESTATUA = { vidas: [[4, 0]], sobre: 2.5 } // de lo que nace en 1911, solo lo que pasa de 2,5 m: la estatua
 
 test.use({ viewport: { width: 400, height: 300 } })
 
@@ -50,7 +50,7 @@ const pixelesDe = (page, epoca, centro, { vidas, sobre }) => page.evaluate(([cen
   }
 }, [centro, epoca, vidas, sobre])
 
-test('la huella del pedestal se ve en 1889 y 1911, y la estatua de pie en 1936 y 1946', async ({ page }) => {
+test('la huella del pedestal se ve en 1889, y la estatua de pie de 1911 a 1946', async ({ page }) => {
   test.setTimeout(240_000)
   await page.goto('/?sinintro&capture&sinsw')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.hitos?.userData?.rangos)
@@ -59,11 +59,11 @@ test('la huella del pedestal se ve en 1889 y 1911, y la estatua de pie en 1936 y
     await page.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e, epoca)
     const huella = await pixelesDe(page, epoca, CENTRO, HUELLA)
     expect(huella.vertices, 'la huella tiene vértices').toBeGreaterThan(0)
-    if (epoca === 3 || epoca === 4) expect(huella.n, `la huella se ve en la época ${epoca}`).toBeGreaterThan(5)
+    if (epoca === 3) expect(huella.n, `la huella se ve en la época ${epoca}`).toBeGreaterThan(5)
     else expect(huella.n, `la huella no está en la época ${epoca}`).toBe(0)
     const estatua = await pixelesDe(page, epoca, CENTRO_1936, ESTATUA)
     expect(estatua.vertices, 'la estatua tiene vértices').toBeGreaterThan(0)
-    if (epoca >= 5) expect(estatua.n, `la estatua se ve en la época ${epoca}`).toBeGreaterThan(50)
+    if (epoca >= 4) expect(estatua.n, `la estatua se ve en la época ${epoca}`).toBeGreaterThan(50)
     else expect(estatua.n, `la estatua no está en la época ${epoca}`).toBe(0)
   }
 })
