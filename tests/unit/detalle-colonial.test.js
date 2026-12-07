@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest'
 import {nivelDetalle,extraerFrentes,piezasDeFrente} from '../../src/detalle-colonial-plan.js'
 const m={id:'M',poligono:[[0,0],[20,0],[20,20],[0,20]]}
-function paquete(){return {atributos:{position:new Float32Array([0,0,0,20,0,0,20,9.2,0,0,9.2,0]),normal:new Float32Array([0,0,-1,0,0,-1,0,0,-1,0,0,-1]),aPared:new Float32Array([0,20,4.6,20,20,4.6,20,20,4.6,0,20,4.6]),aInfo:new Uint16Array([10,123,256,2,10,123,256,2,10,123,256,2,10,123,256,2]),aVida:new Uint8Array([1,2,1,2,1,2,1,2]),aAncla:new Float32Array([10,10,10,10,10,10,10,10]),aTecho:new Float32Array(16)},indices:new Uint32Array([0,1,2,0,2,3])}}
+function paquete(){return {atributos:{position:new Float32Array([0,0,0,20,0,0,20,9.2,0,0,9.2,0]),normal:new Float32Array([0,0,-1,0,0,-1,0,0,-1,0,0,-1]),aPared:new Float32Array([0,20,4.6,20,20,4.6,20,20,4.6,0,20,4.6]),aInfo:new Uint16Array([10,123,256,2,10,123,256,2,10,123,256,2,10,123,256,2]),aVida:new Uint8Array([1,2,1,2,1,2,1,2]),aAncla:new Int16Array([500,500,-500,500,-500,500,500,500]),aTecho:new Float32Array(16)},indices:new Uint32Array([0,1,2,0,2,3])}}
 it('LOD con histéresis, sin detalle lejano y nivel reducido en modo liviano',()=>{
  expect(nivelDetalle(100,0)).toBe(2);expect(nivelDetalle(300,0)).toBe(1);expect(nivelDetalle(500,2)).toBe(0)
  expect(nivelDetalle(185,2)).toBe(2);expect(nivelDetalle(185,1)).toBe(1)
