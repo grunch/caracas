@@ -388,6 +388,31 @@ texturas (213,4 en escritorio) y 345,3 de geometría, la misma que en escritorio
 las casas ni los hitos. El tiempo por cuadro de esas corridas es el de la GPU del equipo que mide, no el de un
 teléfono.
 
+**La emulación después del #614 (`--movil`, 06 y 07-12-2026).** Misma máquina, una corrida por fila, con otros
+procesos corriendo (dos corridas iguales difirieron hasta en 5 s):
+
+| | primeras casas | casas completas | árboles |
+|---|---|---|---|
+| `main` antes de la fase 3, con `datos-2026-12-05-ee2da93` | 63,9 s | 75,6 s | 81,1 s |
+| `main` con la fase 3 y los datos regenerados en local con sus pasos nuevos | 17,2 s | 61,0 s | 65,0 s |
+
+La segunda fila no es el sitio publicado mientras el release de datos no traiga `ciudad-centro.pak`,
+`relieve-compacto.bin` y `arboles-compacto.bin` (pasos `empacar-centro` y `compactar-datos`): hasta entonces el
+sitio los pide, recibe tres 404 y sigue con los archivos de siempre.
+
+**Lo que el #614 dejó sin medir en un equipo real** (fase 4.2: hace falta una persona con los equipos). No hay
+topes móviles en `presupuesto.json` porque no hay de dónde sacarlos: la emulación frena la CPU y la red, pero
+dibuja con la GPU del equipo que mide. En un Android de gama media, un iPhone y una portátil con GPU integrada,
+en 1772 y en 1946, con `?medir`:
+
+- lo de arriba (cuadros por segundo, nivel de calidad, cuánto tardan las casas, si la pestaña se cierra);
+- **si el navegador le quita el contexto WebGL**: el sitio debería volver con un nivel menos de calidad y, en el
+  mínimo, avisar (`src/contexto-perdido.js`). Es la única vía por la que un iPhone llega **solo** al nivel mínimo
+  (a mano siempre se puede con `?minimo`), y solo se probó provocando la pérdida con `WEBGL_lose_context`;
+- **cómo se ve la vista en movimiento cuando baja la resolución**: desde el #614 la estira la pasada de acabado
+  (`acabado.escalar`) y no el navegador; en el equipo de referencia nunca baja sola;
+- si en una portátil con dos GPU y pantalla chica dejar de pedir la dedicada (`preferenciaDeEnergia`) se nota.
+
 Dos cosas de este trabajo **solo se pueden juzgar ahí**: si las llamadas de dibujo de más (de 8 a unas 150 por
 cuadro) pesan en un teléfono, y si la resolución adaptable se activa cuando lo lento es la GPU (en el equipo de
 referencia solo se pudo probar frenando la CPU).
