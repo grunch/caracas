@@ -19,7 +19,9 @@ import { FICHAS } from '../../src/fichas-datos.js'
 
 const enMetros = aMetrosDelMarco(MARCO_VENEZOLANO)
 const vivas = (p, e) => (p.nace ?? 0) <= e && (!p.muere || p.muere > e)
+// las partes del reloj vivas en la época `e`, con el píxel de su lugar (RELOJ_POR_EPOCA)
 const relojes = (e) => plazaVenezolano.partes.filter((p) => p.tipo === 'relojDeSol' && vivas(p, e))
+  .map((p) => ({ ...p, px: RELOJ_POR_EPOCA.find((r) => r.nace === p.nace).px }))
 const dist = ([a0, b0], [a1, b1]) => Math.hypot(a1 - a0, b1 - b0)
 const enPie = (h, e) => (h.nace ?? 0) <= e && (!h.muere || h.muere > e)
 const piezas = (e) => plantasParaCaminar().filter((h) => h.id === 'plaza-venezolano' && enPie(h, e) && !h.transitable).flatMap((h) => h.planta)
@@ -65,7 +67,7 @@ describe('el reloj de sol está de 1843 a 1946, y en cada época donde lo ponen 
     expect(relojes(0)).toEqual([])
     expect(relojes(1)).toEqual([])
     for (const e of [2, 3, 4, 5, 6]) expect(relojes(e), `época ${e}`).toHaveLength(1)
-    expect(RELOJ_POR_EPOCA.map(({ nace, muere }) => [nace, muere])).toEqual([[2, 3], [3, 4], [4, 7]])
+    expect(RELOJ_POR_EPOCA.map(({ nace, muere }) => [nace, muere])).toEqual([[2, 3], [3, 4], [4, undefined]])
   })
 
   test('1843: en la plazuela, dentro del cuadro de la plaza', () => {
@@ -115,7 +117,7 @@ describe('el reloj de sol está de 1843 a 1946, y en cada época donde lo ponen 
 describe('a pie, la basa del reloj choca y lo de alrededor se camina (#639)', () => {
   test('choca en su época y en su lugar; no en las otras', () => {
     for (const { nace, muere, px } of RELOJ_POR_EPOCA) {
-      for (let e = 0; e <= 6; e++) expect(chocaEn(e, px), `época ${e}, el de ${nace}–${muere}`).toBe(e >= nace && e < muere)
+      for (let e = 0; e <= 6; e++) expect(chocaEn(e, px), `época ${e}, el de ${nace}–${muere}`).toBe(e >= nace && (!muere || e < muere))
     }
     const [r] = relojes(5)
     expect(chocaEn(5, [r.px[0] + 3, r.px[1]])).toBe(false) // a 1,5 m se camina
@@ -148,7 +150,8 @@ describe('la ficha y las fuentes del reloj (#639)', () => {
     expect(plazaVenezolano.fuente).toMatch(/Moya Martínez/)
     const verificar = plazaVenezolano.verificar.join(' ')
     expect(verificar).not.toMatch(/el reloj de sol no se dibujan/)
-    expect(verificar).toMatch(/reloj de sol[^.]*estimad/)
+    expect(verificar).toMatch(/El reloj de sol va de 1843 a 1946/)
+    expect(verificar).toMatch(/medidas[^.]*estimadas por la foto/)
     expect(verificar).toMatch(/1866/)
   })
 })
