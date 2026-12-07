@@ -335,6 +335,7 @@ casas salen con los mismos índices y no más lentas).
 - **El relieve y los árboles viajan compactos** (`src/datos-compactos.js`, `tools/compactar-datos.mjs`): los mismos
   datos, sin pérdida, en deltas y planos de bytes que el gzip del servidor aprovecha. Relieve: de 886 a 205 kB;
   árboles: de 540 a 219 kB. Los archivos clásicos siguen para las herramientas (#614, fase 3.4).
+  El sitio pide los compactos y, si el release no los trae, los clásicos (`pedirBytes`).
 - **Texturas comprimidas para GPU (KTX2/Basis), evaluadas y descartadas** (#614, fase 2.5). Prueba con una tesela fina
   de 3072² y `basisu` 1.16: la WebP pesa 1,4 MB; en UASTC, 8,7 MB (PSNR 41,0 dB, la letra chica intacta) o 7,9 MB con
   RDO (34,9 dB); en ETC1S, 1,8 MB a calidad máxima (33,0 dB) y la letra chica del plano se empasta. En la GPU serían
