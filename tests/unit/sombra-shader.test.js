@@ -140,7 +140,7 @@ describe('la ciudad recibe la sombra', () => {
     const { vertexShader, fragmentShader } = compilar()
     expect(vertexShader).toContain('varying vec3 vNormalMundo;')
     expect(fragmentShader).toContain('varying vec3 vNormalMundo;')
-    const suelo = vertexShader.indexOf('if (aInfo.w < 0.5) objectNormal = normalSuelo(position.xz);')
+    const suelo = vertexShader.indexOf('if (aInfo.w < 0.5) objectNormal = normalSuelo(enMundo.xz);')
     expect(suelo).toBeGreaterThan(-1)
     expect(vertexShader.indexOf('vNormalMundo = objectNormal;')).toBeGreaterThan(suelo)
   })
@@ -165,7 +165,7 @@ describe('la ciudad vista desde el sol', () => {
     expect(m.vertexShader).toContain('float sube = smoothstep(0.0, 1.0, (uOla - aInfo.x - azar(aInfo.y) * 60.0) / uAnchoOla);')
     expect(m.vertexShader).toContain('vExiste = vivoEn(aVida, epocaAqui(aInfo.x));')
     expect(m.vertexShader).toContain('transformed.y += aTecho.x * pretil;')
-    expect(m.vertexShader).toContain('apoyoCasa(ancla, transformed.xz, position.y < 0.01)')
+    expect(m.vertexShader).toContain('apoyoCasa(ancla, transformed.xz, enMundo.y < 0.01)')
   })
 
   test('lo que no se levantó, lo que no existe en la época y el suelo no tiran sombra: se van de la vista', () => {

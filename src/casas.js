@@ -12,9 +12,9 @@
  * Con `soltarArreglos`, cada geometría suelta sus arreglos de JS apenas quedan en la GPU: nadie los vuelve a
  * leer (a pie y en coche se choca con el pak, no con la geometría) y son cientos de MB.
  */
-import { Group, Mesh, Sphere, Vector3 } from 'three'
+import { Group, Mesh } from 'three'
 import { crearSubidor } from './subir-geometria.js'
-import { geometriaDePaquete } from './ciudad-geometria.js'
+import { geometriaDePaquete, esferaDeMalla, colocarMalla } from './ciudad-geometria.js'
 import { rangosVivos, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { SIN_LINEA_DE_TIEMPO } from './epocas.js'
 
@@ -37,10 +37,10 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
     malla.visible = rangos.length > 0
   }
 
-  function apoyar({ malla, esfera }) {
+  function apoyar({ malla, esfera, origen, paso }) {
     const { yMin, yMax } = alturaEn ? alturasBajo(esfera, alturaEn) : { yMin: 0, yMax: 0 }
     const e = esferaSobreRelieve(esfera, yMin, yMax, alturaEn ? MARGEN_RELIEVE_M : 0)
-    malla.geometry.boundingSphere = new Sphere(new Vector3(...e.centro), e.radio)
+    malla.geometry.boundingSphere = esferaDeMalla(e, origen, paso) // en las unidades de la malla
   }
 
   return {
@@ -48,7 +48,8 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
     /** Una baldosa que llega (`{ id, pase, paquete, tramos }`): su malla, ya con las épocas y el relieve de ahora. */
     agregar({ id, pase, paquete, tramos }) {
       // el material va en un array: así three.js dibuja los grupos de la geometría (los tramos vivos) y no todo
-      const malla = new Mesh(geometriaDePaquete(paquete, { soltar: soltarArreglos }), [material])
+      // la posición llega en enteros desde el origen de la baldosa: la matriz de la malla la lleva al mundo
+      const malla = colocarMalla(new Mesh(geometriaDePaquete(paquete, { soltar: soltarArreglos }), [material]), paquete)
       malla.name = `casas ${id} · pase ${pase}`
       // las casas tiran sombra: desde el sol se dibujan con el mismo vértice (src/acabado.js)
       malla.customDepthMaterial = materialDeSombra
@@ -57,7 +58,7 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
       // altura del suelo, y cuál de los dos queda arriba depende de quién se dibuja primero. three.js ordena lo
       // opaco por la profundidad del centro de cada malla: sin esto, unas baldosas irían antes y otras después
       malla.renderOrder = ANTES_QUE_EL_SUELO
-      const baldosa = { id, pase, malla, tramos, esfera: paquete.esfera, subida: false }
+      const baldosa = { id, pase, malla, tramos, esfera: paquete.esfera, origen: paquete.origen, paso: paquete.paso, subida: false }
       malla.onAfterRender = () => { baldosa.subida = true } // se dibujó: su geometría ya está en la GPU
       aplicarEpocas(baldosa)
       apoyar(baldosa)

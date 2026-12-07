@@ -94,7 +94,7 @@ describe('el valle antes de la ciudad, en el shader del suelo', () => {
   })
 
   test('el vértice del suelo manda la altura y la pendiente del terreno, sin la ola ni la exageración', () => {
-    expect(vertexShader).toContain('vTerreno = aInfo.w < 0.5 ? terrenoEn(position.xz) : vec2(0.0)')
+    expect(vertexShader).toContain('vTerreno = aInfo.w < 0.5 ? terrenoEn(enMundo.xz) : vec2(0.0)')
     const terreno = GLSL_RELIEVE.slice(GLSL_RELIEVE.indexOf('vec2 terrenoEn'), GLSL_RELIEVE.indexOf('float apoyoCasa'))
     expect(terreno).toContain('relieveCrudo')
     expect(terreno).not.toMatch(/uExageracion|uOla|sueloEn/)

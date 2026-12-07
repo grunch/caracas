@@ -318,6 +318,10 @@ casas salen con los mismos índices y no más lentas).
   lo pide (`nivelDePlano`, `src/planos.js`). El de 1946 a 8192 son 272 MB; desde el valle quedan 17 (#614, fase 2.3).
 - **El ancla de cada casa viaja en 16 bits** (`src/ancla.js`): lo que hay del vértice al centroide, en pasos de 2 cm,
   y el shader la arma (`position.xz + aAncla × paso`). 65 bytes por vértice en vez de 69: 11,9 MB menos (#614, fase 2.2).
+- **La posición de las casas viaja compacta** (`src/posicion-compacta.js`): desde el origen de cada baldosa, la parte
+  entera en 16 bits (pasos de 1/64 m) y la fracción en un byte por eje; la malla lleva el origen y el paso en su matriz
+  y los shaders arman el punto del mundo (`enMundo`). 9 bytes en vez de 12: 9 MB menos. Con los enteros solos (1 cm)
+  ahorraba 18, pero cambiaba qué pared se ve donde dos casas coinciden (#614, fase 2.2).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
