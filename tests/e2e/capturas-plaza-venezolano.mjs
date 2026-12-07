@@ -16,7 +16,10 @@ const VISTAS = [
   // a unos 4 m del suelo, al norte de la estatua y mirándola de frente: la figura, el pedestal y las jaulas (#639)
   { nombre: 'estatua', x: PLAZA.x, z: PLAZA.z + 2, dist: 24, yaw: 2.92, pitch: 0.16 },
 ]
-const EPOCAS = [[5, '1936'], [6, '1946']]
+// PV_EPOCAS=4:1911,5:1936 elige otras épocas (índice de la línea de tiempo y año del archivo)
+const EPOCAS = process.env.PV_EPOCAS
+  ? process.env.PV_EPOCAS.split(',').map((par) => { const [e, año] = par.split(':'); return [Number(e), año] })
+  : [[5, '1936'], [6, '1946']]
 const gpu = process.env.PV_GPU ? ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 const navegador = await chromium.launch({ args: gpu })
 try {
