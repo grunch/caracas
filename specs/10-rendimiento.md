@@ -352,6 +352,9 @@ casas salen con los mismos índices y no más lentas).
   fue no depender del pak entero para ver las primeras casas (fase 3.2).
 - **Resolución adaptable** (`src/resolucion.js`): si los cuadros salen lentos mientras la vista se mueve, se
   dibuja con menos píxeles por punto; quieta, con todos.
+  Bajar la resolución **no recrea nada**: el lienzo se queda con sus píxeles y el acabado dibuja la escena en
+  una esquina de su destino (`acabado.escalar`, con `viewport` y `scissor`) que la pasada final estira a la
+  pantalla. Antes cada cambio recreaba el lienzo y las dos texturas del destino (#614, fase 4.1).
 - **Tres niveles de calidad** (`src/calidad.js`): completo, liviano (teléfonos, GPUs chicas, menos de 4 GB) y
   mínimo (`?minimo`, o 2 GB o menos: sin sombras, un píxel por punto, un worker).
 
