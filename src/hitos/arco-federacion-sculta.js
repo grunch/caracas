@@ -28,8 +28,10 @@ export function arcoFederacionSculta(p,medidas) {
    // central del arco queda más abajo y enterraría los pedestales del frente.
    let soporte=p;
    const figura=o.name.match(/^(?:pedestal|mensula|ropaje|torso|cabeza|brazo)_(izq|der)$/);
-   if(figura){
-    const [a,,b]=ajustarArco(figura[1]==='izq'?-6.05:6.05,0,2.55,medidas);
+   const pliegue=o.name.match(/^pliegue_(0|2)_\d+$/);
+   const lado=figura?.[1]??(pliegue?(pliegue[1]==='0'?'izq':'der'):null);
+   if(lado){
+    const [a,,b]=ajustarArco(lado==='izq'?-6.05:6.05,0,2.55,medidas);
     soporte=p.en(a,0,b).apoyado().en(-a,0,-b);
    }
    soporte.geo(o.geometry,{color:o.material.color.toArray(),mat:MAT.LISO});

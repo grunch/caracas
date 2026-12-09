@@ -31,3 +31,20 @@ test('los dos grupos del pie apoyan en su suelo local y el cuerpo conserva el an
  for(let i=0;i<d.anclas.length;i+=4)apoyos.add(`${d.anclas[i+2].toFixed(3)},${d.anclas[i+3].toFixed(3)}`);
  expect(apoyos.size).toBe(3);
 });
+
+test('cada pliegue de la túnica comparte el apoyo de su figura en la ladera',async()=>{
+ const {crearArcoFederacion}=await import('../../src/hitos/arco-federacion-modelo.js');
+ const {arco}=crearArcoFederacion({nivelDetalle:'ciudad'});
+ const rangos=new Map();let cursor=0;const materiales=new Set();
+ arco.traverse(o=>{if(o.isMesh){rangos.set(o.name,[cursor,cursor+o.geometry.attributes.position.count]);cursor+=o.geometry.attributes.position.count;o.geometry.dispose();materiales.add(o.material)}});
+ materiales.forEach(m=>m.dispose());
+ const d=construirHitos([arcoFederacion],coords);
+ expect(cursor).toBe(d.posiciones.length/3);
+ for(const [n,lado] of [[0,'izq'],[2,'der']]){
+  const inicio=rangos.get(`ropaje_${lado}`)[0];const apoyo=Array.from(d.anclas.slice(inicio*4+2,inicio*4+4));
+  for(let k=0;k<4;k++){
+   const [desde,hasta]=rangos.get(`pliegue_${n}_${k}`);
+   for(let v=desde;v<hasta;v++)expect(Array.from(d.anclas.slice(v*4+2,v*4+4))).toEqual(apoyo);
+  }
+ }
+});

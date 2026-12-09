@@ -62,7 +62,9 @@ Las tres pruebas de recuperación del contexto WebGL pasan con el backend habitu
 ## Resultado final de las pruebas
 
 - Miraflores: 109 tests, build y validador del visor aprobados; [PR #5](https://github.com/grunch/miraflores/pull/5).
-- Caracas: 333 archivos unitarios aprobados, 4.599 tests aprobados y 1 omitido (checkout sin datos, como CI); 1.366 tests Python aprobados. Las 28 pruebas específicas del arco y El Calvario pasan. Build y presupuesto del build pasan.
+- Caracas: 333 archivos unitarios aprobados, 4.600 tests aprobados y 1 omitido (checkout sin datos, como CI); 1.366 tests Python aprobados. Las 29 pruebas específicas del arco y El Calvario pasan. Build y presupuesto del build pasan.
 - Navegador: 213 aprobadas y 2 fallos previos de Plaza Bolívar en la ejecución de escenas con GPU (11 min). Las 3 pruebas de recuperación del contexto se ejecutaron por separado con el backend habitual: 3 aprobadas (3,3 min). Total: **216 aprobadas y 2 fallos reproducidos en main**. La primera salida indica 3 no ejecutadas por la dependencia entre proyectos usada entonces; se cubrieron en la segunda ejecución y no se cuentan dos veces.
 
 El PR de integración es [#662](https://github.com/grunch/caracas/pull/662). Queda por documentar la prueba humana antes de fusionar. Las salidas completas están en `e2e-rama.txt`, `e2e-contexto-software.txt` y `e2e-plaza-main.txt` dentro de la carpeta de capturas.
+
+La revisión de Codex señaló que los ocho pliegues de las túnicas debían compartir el apoyo de sus figuras. Se corrigió el agrupamiento y se añadió una regresión que verifica el apoyo de cada vértice de esos pliegues. Tras la corrección: 4.600 unitarias aprobadas y 1 omitida; 29 pruebas específicas aprobadas; 3 E2E de El Calvario aprobadas (47,3 s); build y presupuesto aprobados. Se actualizó la captura de 1911. No cambian el número de triángulos ni las dimensiones; el build de workers sigue en 313,4 kB gzip.
