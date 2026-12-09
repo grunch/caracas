@@ -49,7 +49,7 @@ Builds de main `5a40727ab` y esta rama, datos completos `datos-2026-12-07-e2ca9a
 
 El presupuesto de carga de casas (6000 ms) falla en esa medición de main y pasa en la rama. El presupuesto de workers se propone subir de 298 a 316 kB por los 15,8 kB añadidos; no se oculta el coste del nuevo modelo. La malla del arco pasa de 208 a 7.592 triángulos; las vistas pueden dibujar la geometría en varias pasadas.
 
-La lectura automática de heap antes de recoger basura varió de 58 a 290 MB. Para distinguir memoria retenida de temporales se ejecutó `node tools/arco-sculta/medir-heap.mjs URL_MAIN URL_RAMA`: después de `HeapProfiler.collectGarbage`, `Runtime.getHeapUsage` dio 11,76 → 11,68 MB usados y 30,187 → 30,206 MB de backing storage. No se presenta el salto transitorio como memoria retenida ni se omite del informe original.
+La lectura automática de heap antes de recoger basura varió de 58 a 290 MB. Para distinguir memoria retenida de temporales se ejecutó `node tools/arco-sculta/medir-heap.mjs URL_MAIN URL_RAMA`: después de `HeapProfiler.collectGarbage`, `Runtime.getHeapUsage` dio 11,77 → 11,90 MB usados y 30,187 → 24,440 MB de backing storage. No se presenta el salto transitorio como memoria retenida ni se omite del informe original.
 
 Los JSON completos y las capturas comparables de 1911 están en [capturas/arco-federacion-sculta](capturas/arco-federacion-sculta). No se midieron teléfonos ni otras GPU. La suite E2E puede usar la GPU disponible sin cambiar sus aserciones: `PUERTO_E2E=5262 CI=true npx playwright test --config tools/arco-sculta/playwright-gpu.config.mjs --workers=4`.
 
@@ -62,9 +62,11 @@ Las tres pruebas de recuperación del contexto WebGL pasan con el backend habitu
 ## Resultado final de las pruebas
 
 - Miraflores: 109 tests, build y validador del visor aprobados; [PR #5](https://github.com/grunch/miraflores/pull/5).
-- Caracas: 333 archivos unitarios aprobados, 4.600 tests aprobados y 1 omitido (checkout sin datos, como CI); 1.366 tests Python aprobados. Las 29 pruebas específicas del arco y El Calvario pasan. Build y presupuesto del build pasan.
+- Caracas: 334 archivos unitarios aprobados, 4.604 tests aprobados y 1 omitido (checkout sin datos, como CI); 1.366 tests Python aprobados. Las 29 pruebas específicas del arco y El Calvario pasan. Build y presupuesto del build pasan.
 - Navegador: 213 aprobadas y 2 fallos previos de Plaza Bolívar en la ejecución de escenas con GPU (11 min). Las 3 pruebas de recuperación del contexto se ejecutaron por separado con el backend habitual: 3 aprobadas (3,3 min). Total: **216 aprobadas y 2 fallos reproducidos en main**. La primera salida indica 3 no ejecutadas por la dependencia entre proyectos usada entonces; se cubrieron en la segunda ejecución y no se cuentan dos veces.
 
 El PR de integración es [#662](https://github.com/grunch/caracas/pull/662). Queda por documentar la prueba humana antes de fusionar. Las salidas completas están en `e2e-rama.txt`, `e2e-contexto-software.txt` y `e2e-plaza-main.txt` dentro de la carpeta de capturas.
 
 La revisión de Codex señaló que los ocho pliegues de las túnicas debían compartir el apoyo de sus figuras. Se corrigió el agrupamiento y se añadió una regresión que verifica el apoyo de cada vértice de esos pliegues. Tras la corrección: 4.600 unitarias aprobadas y 1 omitida; 29 pruebas específicas aprobadas; 3 E2E de El Calvario aprobadas (47,3 s); build y presupuesto aprobados. Se actualizó la captura de 1911. No cambian el número de triángulos ni las dimensiones; el build de workers sigue en 313,4 kB gzip.
+
+La revisión de la espera de memoria detectó que la época podía estar lista antes que los árboles iniciales y el worker lejano de El Silencio. Se reemplazaron las muestras tras esperar explícitamente `lab.arboles` y `lab.hitosSilencioLejos`, además de casas, escena y transición a 1946. Se mantiene el timeout de 180 s si una carga no termina. El JSON nuevo registra ambas cargas completas; las muestras anteriores no permiten establecer si la carrera ocurrió. Cuatro regresiones cubren cargas que terminan en distinto orden y estados incompletos; una comprobación con Playwright verificó la espera de señales tardías y el timeout. Resultado unitario final: 4.604 aprobadas y 1 omitida en 334 archivos.
