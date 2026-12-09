@@ -28,6 +28,7 @@ import { torre, fachadaBarroca, portadaLateral, cupulaConTambor, ventanas, igles
 import { palacio, portico, remateConEscudo, frenteNeogotico } from './palacios.js'
 import { temploDeNaves } from './templo-naves.js'
 import { palacioMunicipal } from './palacio-municipal.js'
+import {arcoFederacionSculta} from './arco-federacion-sculta.js'
 import { arcoDeTriunfo } from './arco-triunfo.js'
 import { prismas } from './prisma.js'
 import { suelo } from './suelo.js'
@@ -141,6 +142,7 @@ export const PARTES = Object.freeze({
   palacioMunicipal(p, medidas) { palacioMunicipal(p, medidas) },
 
   /** Arco de triunfo de un vano, centrado en (a, b): el ancho va a lo largo del eje y el vano lo cruza (src/hitos/arco-triunfo.js). */
+  arcoFederacionSculta(p, { a = 0, b = 0, ...medidas }) { arcoFederacionSculta(p.en(a, 0, b), medidas) },
   arcoDeTriunfo(p, { a = 0, b = 0, ...medidas }) { arcoDeTriunfo(p.en(a, 0, b), medidas) },
 
   /**

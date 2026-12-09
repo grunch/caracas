@@ -1,0 +1,30 @@
+[
+  {
+    "url": "http://localhost:5260/",
+    "epoca": 1946,
+    "cargas": {
+      "arboles": true,
+      "silencioLejos": true
+    },
+    "despuesDeGC": {
+      "usedSize": 11772592,
+      "totalSize": 12652544,
+      "embedderHeapUsedSize": 2024528,
+      "backingStorageSize": 30187278
+    }
+  },
+  {
+    "url": "http://localhost:5261/",
+    "epoca": 1946,
+    "cargas": {
+      "arboles": true,
+      "silencioLejos": true
+    },
+    "despuesDeGC": {
+      "usedSize": 11895428,
+      "totalSize": 12652544,
+      "embedderHeapUsedSize": 1886408,
+      "backingStorageSize": 24440375
+    }
+  }
+]

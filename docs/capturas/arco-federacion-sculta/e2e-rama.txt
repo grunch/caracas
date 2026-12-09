@@ -1,0 +1,290 @@
+
+Running 218 tests using 4 workers
+
+(node:1666870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:1666871) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:1666878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:1666877) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/218] [gpu] › tests/e2e/a-pie.spec.js:6:1 › «Caminar» baja a la calle; W camina, las flechas no mueven el mapa y Esc vuelve a la vista de antes
+[2/218] [gpu] › tests/e2e/acerca.spec.js:27:1 › la bienvenida sale una vez y se cierra con el teclado; «?» abre el Acerca con sus fuentes, y sin la lista lo dice
+[3/218] [gpu] › tests/e2e/acabado.spec.js:39:1 › el acabado está prendido: la escena pasa por su textura y llega a la pantalla; el sol es uno solo
+[4/218] [gpu] › tests/e2e/accesibilidad.spec.js:22:1 › sin violaciones de WCAG 2.2 AA: la bienvenida, la vista, el Acerca y el buscador
+[5/218] [gpu] › tests/e2e/andar-puentes.spec.js:8:1 › a pie, en 1911, el Puente de Hierro se cruza por el tablero y no por el cauce de al lado
+[6/218] [gpu] › tests/e2e/acabado.spec.js:77:1 › con ?sombras=512 el mapa de sombras se dibuja (también por software), sus shaders compilan y no se rehace de más
+[7/218] [gpu] › tests/e2e/accesibilidad.spec.js:38:1 › la vista se mueve con el teclado: flechas, Mayús y flechas, + y −; dentro del Acerca, no
+[8/218] [gpu] › tests/e2e/acabado.spec.js:118:1 › con ?sombras=0&contorno=0&grano=0 no hay ni mapa ni pasada: el render de siempre
+[9/218] [gpu] › tests/e2e/asistencia.spec.js:5:1 › Beneficencia, Huérfanos, Mendigos de Cotiza y el Psiquiátrico viven en sus épocas
+[10/218] [gpu] › tests/e2e/avenida-bolivar-1946.spec.js:18:1 › las casas del corredor Este 6–Este 8 de 1936 siguen en 1946
+[11/218] [gpu] › tests/e2e/buscador.spec.js:59:1 › "De La Torre a Veroes" ubica la cuadra en el plano: cartel en prosa, alfiler y cámara
+[12/218] [gpu] › tests/e2e/calvario.spec.js:52:3 › capilla-lourdes se dibuja desde la época 3 y no antes
+[13/218] [gpu] › tests/e2e/acabado.spec.js:128:1 › cada techo deja el id de su casa en el alfa del cuadro (de ahí el contorno sabe qué es un mismo tejado); el piso, cero
+[14/218] [gpu] › tests/e2e/buscador.spec.js:81:1 › la respuesta habla de la época elegida y cambia con ella
+[15/218] [gpu] › tests/e2e/buscador.spec.js:92:1 › las sugerencias se manejan con el teclado y Escape quita el alfiler
+[16/218] [gpu] › tests/e2e/buscador.spec.js:132:1 › una dirección de hoy va a Nominatim (simulado) solo al mandarla, y se muestra con su atribución
+[17/218] [gpu] › tests/e2e/buscador.spec.js:157:1 › lo que no existe, lo que queda fuera del plano y la red caída se dicen con amabilidad
+[18/218] [gpu] › tests/e2e/calvario.spec.js:52:3 › arco-federacion se dibuja desde la época 4 y no antes
+[19/218] [gpu] › tests/e2e/buscador.spec.js:179:1 › una respuesta que llega tarde no pisa lo que se buscó después
+[20/218] [gpu] › tests/e2e/campos-webp.spec.js:3:1 › los campos completos conservan sus bytes al subirlos a WebGL
+[21/218] [gpu] › tests/e2e/buscador.spec.js:195:1 › lo que responde Nominatim se escribe como texto, nunca como HTML
+[22/218] [gpu] › tests/e2e/buscador.spec.js:204:1 › la cámara llega volando (salvo que se pida menos movimiento) y el alfiler la espera en su sitio
+[23/218] [gpu] › tests/e2e/buscador.spec.js:219:1 › en pantalla angosta la caja no se sale ni pisa los años
+[24/218] [gpu] › tests/e2e/capitolio.spec.js:3:1 › Capitolio: convento desde 1772, cúpula al norte por épocas, tinta y relieve compartidos
+[25/218] [gpu] › tests/e2e/capturas-epocas.spec.js:7:1 › cada época que el guion de capturas pone es la del año con que rotula la captura
+[26/218] [gpu] › tests/e2e/calvario.spec.js:71:1 › las marcas salen de sus hitos y cada ficha dice lo que el mapa muestra y lo que no
+[27/218] [gpu] › tests/e2e/carmelitas.spec.js:53:1 › el convento se ve en 1772 y 1843, Correos desde 1936 y ninguno en 1889 ni en 1911, sin errores de shader
+[28/218] [gpu] › tests/e2e/casa-amarilla.spec.js:3:1 › Casa Amarilla: cinco fechas, fachada hacia la plaza, tinta y relieve compartidos
+[29/218] [gpu] › tests/e2e/carmelitas.spec.js:75:1 › las marcas salen de sus hitos y las fichas dicen en 1911 qué se dibuja: Hacienda como volumen genérico, Guerra y Marina no
+[30/218] [gpu] › tests/e2e/casa-natal.spec.js:48:1 › la Casa Natal se dibuja en las seis épocas, con una fachada distinta por fase y sin errores de shader
+[31/218] [gpu] › tests/e2e/casas-coloniales-centro.spec.js:17:1 › las tres casas tienen marca sin hito y no suman geometría
+[32/218] [gpu] › tests/e2e/cementerio-sur.spec.js:5:1 › el General del Sur conserva sus tres fases y no aparece antes de 1889
+[33/218] [gpu] › tests/e2e/casa-natal.spec.js:82:1 › la marca sale del hito y la ficha dice qué se dibuja en cada etapa
+[34/218] [gpu] › tests/e2e/casas-coloniales-centro.spec.js:33:1 › la Casa de los Jesuitas se llama Casa Mendoza desde 1911 y dice que no se dibuja
+[35/218] [gpu] › tests/e2e/casas-coloniales-centro.spec.js:46:1 › la casa de la familia Miranda vive de 1772 a 1946 y no dice que Miranda naciera allí
+[36/218] [gpu] › tests/e2e/casa-natal.spec.js:104:1 › el frente de la casa no pisa la calle: cae en el borde de su manzana en el campo de manzanas del sitio
+[37/218] [gpu] › tests/e2e/centro-primero.spec.js:10:1 › las cuatro baldosas del centro se levantan antes de que llegue el pak entero, y después no se repiten
+[38/218] [gpu] › tests/e2e/centro-primero.spec.js:44:1 › sin pak del centro (un release anterior), la ciudad llega como siempre
+[39/218] [gpu] › tests/e2e/casas-coloniales-centro.spec.js:58:1 › la Casa del Conde de San Javier está en 1911 y ya no en 1936
+[40/218] [gpu] › tests/e2e/cielo.spec.js:30:3 › al caminar el cielo es papel en tinta, celeste en color, y al volver al mapa se va
+[41/218] [gpu] › tests/e2e/civiles-1935.spec.js:51:1 › la Gobernación y Fomento no existen en 1911 y se ven en 1936, sin errores de shader
+[42/218] [gpu] › tests/e2e/colegio-la-salle.spec.js:7:1 › la marca nace en 1936 y no hay hito: solo rótulo y ficha
+[43/218] [gpu] › tests/e2e/convento-san-francisco.spec.js:4:1 › convento de San Francisco: claustro del norte en 1772, los tres patios en 1843 y nada desde 1889
+[44/218] [gpu] › tests/e2e/civiles-1935.spec.js:71:1 › las marcas: la Gobernación y Fomento salen de su hito desde 1936; el Banco de Venezuela nace en 1911 y dice que no se dibuja
+[45/218] [gpu] › tests/e2e/cuadra-bolivar.spec.js:50:1 › la Cuadra de Bolívar se dibuja desde 1843 y no en 1772
+[46/218] [gpu] › tests/e2e/cielo.spec.js:30:3 › al manejar el cielo es papel en tinta, celeste en color, y al volver al mapa se va
+[47/218] [gpu] › tests/e2e/datos-compactos.spec.js:27:1 › con los archivos compactos, el sitio carga el mismo relieve y los mismos árboles sin pedir los clásicos
+[48/218] [gpu] › tests/e2e/cielo.spec.js:30:3 › al volar el cielo es papel en tinta, celeste en color, y al volver al mapa se va
+[49/218] [gpu] › tests/e2e/detalle-colonial.spec.js:4:1 › piloto colonial: balcones de cerca, LOD distante y continuidad según las épocas del paquete
+[50/218] [gpu] › tests/e2e/cuadra-bolivar.spec.js:68:1 › la marca sale del hito y la ficha dice qué dibuja el plano de cada época
+[51/218] [gpu] › tests/e2e/edificios.spec.js:7:1 › la lista tiene los edificios modelados; al leer uno, la vitrina va a su año y vuela hasta él
+[52/218] [gpu] › tests/e2e/el-silencio.spec.js:3:1 › El Silencio aparece en1946, conserva1936 y abre el plano base correcto
+[53/218] [gpu] › tests/e2e/entrada.spec.js:8:1 › sin bienvenida: se pone en color, la ciudad se levanta y la cámara vuela al centro
+[54/218] [gpu] › tests/e2e/edificios.spec.js:54:1 › al bajar por la lista en una ventana apaisada, el edificio activo va cambiando
+[55/218] [gpu] › tests/e2e/edificios.spec.js:67:1 › la época pedida antes de que cargue la línea de tiempo se aplica cuando llega
+[56/218] [gpu] › tests/e2e/edificios.spec.js:91:1 › si el visor avisa «lista» antes de que la página escuche, la página igual se entera
+[57/218] [gpu] › tests/e2e/el-silencio.spec.js:27:1 › si falla el worker de1946 se puede reintentar sin bloquear la línea de tiempo
+[58/218] [gpu] › tests/e2e/entrada.spec.js:42:1 › con la bienvenida abierta, la ciudad espera a que se cierre para levantarse
+[59/218] [gpu] › tests/e2e/escuela-musica.spec.js:52:1 › la Escuela de Música se dibuja desde 1936 y no antes
+[60/218] [gpu] › tests/e2e/edificios.spec.js:107:1 › si un bloque de las fichas no llega, la lista se arma igual y avisa que faltan textos
+[61/218] [gpu] › tests/e2e/fichas-por-partes.spec.js:37:1 › sin tocar nada, el visor pide los bloques de las fichas por separado cuando queda libre
+[62/218] [gpu] › tests/e2e/el-silencio.spec.js:36:1 › sin índice de épocas se conserva1936, sin un vacío de El Silencio
+[63/218] [gpu] › tests/e2e/entrada.spec.js:52:1 › ?quieto empieza quieto: en tinta, acostada y sin vuelo
+[64/218] [gpu] › tests/e2e/fichas-por-partes.spec.js:44:1 › las fichas de dos épocas, cada una de su bloque, se abren con su texto y sin aviso de que falta
+[65/218] [gpu] › tests/e2e/fichas.spec.js:56:1 › tocar una marca abre su ficha: nombre, época, texto y fuente; sin fotos, lo dice
+[66/218] [gpu] › tests/e2e/hijos-dios.spec.js:3:1 › Hijos de Dios carga y se dibuja en 1889–1946 sin errores de shader
+[67/218] [gpu] › tests/e2e/escuela-musica.spec.js:70:1 › la marca sale del hito y la ficha cuenta la sede de 1887 y la obra de Chataing
+[68/218] [gpu] › tests/e2e/entrada.spec.js:61:1 › con «reducir movimiento» llega directo al final: en color, levantada y en el centro, sin animar
+[69/218] [gpu] › tests/e2e/fichas.spec.js:79:1 › con la ficha abierta, al cambiar la época cambian el nombre y el texto que rige
+[70/218] [gpu] › tests/e2e/hitos.spec.js:45:1 › los hitos son una sola malla con los atributos de su material y los uniforms de la ciudad
+[71/218] [gpu] › tests/e2e/fichas.spec.js:94:1 › un lugar que todavía no existe en la época elegida lo dice
+[72/218] [gpu] › tests/e2e/entrada.spec.js:94:1 › si la persona levanta y vuelve a acostar la ciudad durante la bienvenida, la entrada no se la levanta
+[73/218] [gpu] › tests/e2e/hospital-vargas.spec.js:3:1 › el Hospital Vargas aparece desde 1889 y conserva fases hasta 1946
+[74/218] [gpu] › tests/e2e/hitos.spec.js:89:1 › al cambiar de época cambia lo que se ve en la Plaza Bolívar: vacía, mercado, jardín con estatua
+[75/218] [gpu] › tests/e2e/fichas.spec.js:103:1 › Escape cierra la ficha, cierra el cartel y devuelve el foco a la marca; la × también la cierra
+  1) [gpu] › tests/e2e/hitos.spec.js:89:1 › al cambiar de época cambia lo que se ve en la Plaza Bolívar: vacía, mercado, jardín con estatua
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 3
+    Received:   4.262777758545481
+
+      80 |   // 1578: sin hito, se ve la hoja; 1772 y 1843: el piso de tierra del mercado; desde 1889, la estatua en el centro
+      81 |   expect(distancia(vacia, mercado)).toBeGreaterThan(12)
+    > 82 |   expect(distancia(mercado, mercado43)).toBeLessThan(3)
+         |                                         ^
+      83 |   expect(distancia(mercado43, jardin)).toBeGreaterThan(12)
+      84 |   expect(distancia(jardin, damero)).toBeLessThan(25)
+      85 |   // la estatua de bronce sobre piedra oscura: el centro es más oscuro que la tierra del mercado
+        at verLaPlaza (/tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:82:41)
+        at /tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:94:3
+
+    Error Context: test-results/hitos-al-cambiar-de-época--b11e9--mercado-jardín-con-estatua-gpu/error-context.md
+
+
+[76/218] [gpu] › tests/e2e/hospitales.spec.js:5:1 › los hospitales de la Caridad, el Civil del Hoyo y el Linares viven en sus épocas
+(node:1671782) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[77/218] [gpu] › tests/e2e/hitos.spec.js:97:1 › con el relieve real, el piso del mercado de la plaza se ve entero (T41b)
+[78/218] [gpu] › tests/e2e/fichas.spec.js:129:1 › las fotos llevan autor, fecha, licencia y fuente, con medidas y carga diferida; las de la época van primero
+[79/218] [gpu] › tests/e2e/fichas.spec.js:156:1 › el visor de fotos: imagen grande con su crédito, flechas y Escape
+  2) [gpu] › tests/e2e/hitos.spec.js:97:1 › con el relieve real, el piso del mercado de la plaza se ve entero (T41b)
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 3
+    Received:   4.262777758545481
+
+      80 |   // 1578: sin hito, se ve la hoja; 1772 y 1843: el piso de tierra del mercado; desde 1889, la estatua en el centro
+      81 |   expect(distancia(vacia, mercado)).toBeGreaterThan(12)
+    > 82 |   expect(distancia(mercado, mercado43)).toBeLessThan(3)
+         |                                         ^
+      83 |   expect(distancia(mercado43, jardin)).toBeGreaterThan(12)
+      84 |   expect(distancia(jardin, damero)).toBeLessThan(25)
+      85 |   // la estatua de bronce sobre piedra oscura: el centro es más oscuro que la tierra del mercado
+        at verLaPlaza (/tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:82:41)
+        at /tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:102:3
+
+    Error Context: test-results/hitos-con-el-relieve-real--efa22-la-plaza-se-ve-entero-T41b--gpu/error-context.md
+
+
+(node:1672122) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[80/218] [gpu] › tests/e2e/hitos.spec.js:105:1 › la Catedral aparece en 1772 y no cambia; en la esquina de San Mauricio el edificio cambia con la época (#253)
+[81/218] [gpu] › tests/e2e/hotel-avila.spec.js:53:1 › el Hotel Ávila se dibuja en 1946 y en ninguna época anterior
+[82/218] [gpu] › tests/e2e/fichas.spec.js:194:1 › una marca sin fotos en el manifiesto muestra solo texto; una fila sin crédito completo no se muestra
+[83/218] [gpu] › tests/e2e/hitos.spec.js:134:1 › acostada la ciudad, los hitos no se dibujan (la hoja queda limpia)
+[84/218] [gpu] › tests/e2e/hotel-klindt.spec.js:5:1 › la marca nace en 1911, cambia de nombre en 1936 y no hay hito: solo rótulo y ficha
+[85/218] [gpu] › tests/e2e/fichas.spec.js:213:3 › en un teléfono › la ficha es una hoja desde abajo, a todo el ancho, y no se sale de la pantalla
+[86/218] [gpu] › tests/e2e/hitos.spec.js:158:1 › con la ciudad real, las casas genéricas no pisan la Plaza Bolívar
+[87/218] [gpu] › tests/e2e/instituto-anatomico.spec.js:50:1 › el Instituto Anatómico se dibuja desde 1911 y no antes
+[88/218] [gpu] › tests/e2e/fichas.spec.js:232:1 › con las fotos de verdad: la Plaza Bolívar tiene fotos acreditadas que cargan
+[89/218] [gpu] › tests/e2e/hitos.spec.js:189:1 › Miraflores aparece en 1911 y conserva el modelo en 1936
+[90/218] [gpu] › tests/e2e/hotel-avila.spec.js:73:1 › la marca sale del hito y la ficha de 1946 cuenta lo que dibuja el plano
+[91/218] [gpu] › tests/e2e/issue-100-cementerio.spec.js:2:1 › la ficha de cementerio-sur documenta 1889 y conserva la etapa posterior
+[92/218] [gpu] › tests/e2e/fichas.spec.js:261:1 › Candelaria aparece en 1772 con la visita de Martí y mantiene la ficha de 1843
+[93/218] [gpu] › tests/e2e/instituto-anatomico.spec.js:68:1 › la marca sale del hito y la ficha dice qué dibuja el plano de cada época
+[94/218] [gpu] › tests/e2e/issue-101-calvario.spec.js:2:1 › la ficha de arco-federacion documenta 1911 y conserva la etapa posterior
+[95/218] [gpu] › tests/e2e/issue-103-caracas.spec.js:2:1 › la ficha de hotel-majestic documenta 1936 y conserva la etapa posterior
+[96/218] [gpu] › tests/e2e/issue-90-1772.spec.js:2:1 › la ficha de las-mercedes documenta 1772 y conserva la etapa posterior
+[97/218] [gpu] › tests/e2e/issue-91-san-carlos.spec.js:2:1 › la ficha de san-carlos documenta 1843 y conserva la etapa posterior
+[98/218] [gpu] › tests/e2e/issue-92-vargas.spec.js:2:1 › la ficha de hospital-vargas documenta 1889 y conserva la etapa posterior
+[99/218] [gpu] › tests/e2e/issue-93-bellas-artes.spec.js:2:1 › la ficha de bellas-artes documenta 1936 y conserva la etapa posterior
+[100/218] [gpu] › tests/e2e/issue-96-1772.spec.js:2:1 › la ficha de san-jacinto documenta 1772 y conserva la etapa posterior
+[101/218] [gpu] › tests/e2e/issue-97-1772.spec.js:4:1 › la iglesia de San Pablo tiene su ficha en 1772 y el teatro la suya desde 1889
+[102/218] [gpu] › tests/e2e/issue-99-1772.spec.js:2:1 › la ficha de casa-natal documenta 1772 y conserva la etapa posterior
+[103/218] [gpu] › tests/e2e/letrero-modo.spec.js:18:1 › al bajarse del coche y volver a subir, el letrero dice el vehículo y su velocidad
+[104/218] [gpu] › tests/e2e/manejar.spec.js:6:1 › «Manejar» sube al vehículo de la época; anda, V cambia la vista, N cambia de vehículo y Esc se baja
+[105/218] [gpu] › tests/e2e/manzanas-1843.spec.js:5:1 › 1843 conserva tejido colonial y expansión tras el retiro exclusivo de 1772
+[106/218] [gpu] › tests/e2e/manzanas-1889.spec.js:6:1 › 1889 mantiene las casas generadas de 1843 y añade tejido con la misma paleta
+[107/218] [gpu] › tests/e2e/letrero-modo.spec.js:36:1 › al aterrizar y volver a despegar, el letrero dice la altura
+[108/218] [gpu] › tests/e2e/manzanas-modernas.spec.js:7:25 › manzanas completas, patios verdes y continuidad en 1911
+[109/218] [gpu] › tests/e2e/marcas.spec.js:30:1 › las marcas cambian con la época: Plaza Mayor en 1772, Plaza Bolívar y Capitolio en 1889
+[110/218] [gpu] › tests/e2e/maternidad.spec.js:54:3 › maternidad se dibuja desde la época 6 y no antes
+[111/218] [gpu] › tests/e2e/mercado-san-pablo.spec.js:49:1 › el Mercado de San Pablo se dibuja en 1889 y en ninguna otra época
+[112/218] [gpu] › tests/e2e/manzanas-modernas.spec.js:7:25 › manzanas completas, patios verdes y continuidad en 1936
+[113/218] [gpu] › tests/e2e/marcas.spec.js:50:1 › de lejos solo se ven las marcas de nivel 1; al acercarse aparecen las demás, sin pisarse
+[114/218] [gpu] › tests/e2e/marcas.spec.js:69:1 › la M y el botón «Nombres» muestran y ocultan las marcas
+[115/218] [gpu] › tests/e2e/mercado-san-pablo.spec.js:67:1 › la marca vive de 1889 a 1911 y la ficha declara el plano, la foto y lo estimado
+[116/218] [gpu] › tests/e2e/maternidad.spec.js:74:1 › la marca sale del hito, vive solo en 1946 y la ficha dice qué se dibuja y por qué no está en 1936
+[117/218] [gpu] › tests/e2e/museo-boliviano.spec.js:5:1 › la marca nace en 1911 y no hay hito: solo rótulo y ficha
+[118/218] [gpu] › tests/e2e/marcas.spec.js:90:1 › pasar el mouse por una marca vela las demás; al tocarla la cámara vuela al lugar y avisa
+[119/218] [gpu] › tests/e2e/manzanas-modernas.spec.js:7:25 › manzanas completas, patios verdes y continuidad en 1946
+[120/218] [gpu] › tests/e2e/museos.spec.js:55:3 › bellas-artes se dibuja desde la época 5 y no antes
+[121/218] [gpu] › tests/e2e/palacio-arzobispal.spec.js:3:1 › Palacio Arzobispal: frente a la plaza desde 1772, reforma de 1876–1877 desde 1889, tinta y relieve compartidos
+[122/218] [gpu] › tests/e2e/marcas.spec.js:115:1 › las marcas son botones con nombre: se llega con el teclado
+[123/218] [gpu] › tests/e2e/palacio-municipal.spec.js:45:1 › el Palacio Municipal se dibuja desde 1911, no antes, y sin errores de shader
+[124/218] [gpu] › tests/e2e/museos.spec.js:55:3 › museo-ciencias se dibuja desde la época 6 y no antes
+[125/218] [gpu] › tests/e2e/panteon.spec.js:3:1 › Trinidad y Panteón se dibujan distintos en sus cuatro épocas y comparten tinta y relieve
+[126/218] [gpu] › tests/e2e/papel.spec.js:74:1 › en tinta, antes de 1936, donde todavía no hay ciudad la hoja es papel en blanco; en 1936 es el plano
+[127/218] [gpu] › tests/e2e/palacio-municipal.spec.js:65:1 › una sola marca para el conjunto: cambia de nombre con la época y la ficha dice cuándo no se dibuja
+[128/218] [gpu] › tests/e2e/paraiso.spec.js:50:1 › la pista del hipódromo se dibuja desde 1911 y no antes
+[129/218] [gpu] › tests/e2e/papel.spec.js:89:1 › «Ver el plano de {año}» (o P) abre el plano de la época aparte, con su crédito; y donde ya es ciudad, antes de 1936, el suelo es liso
+[130/218] [gpu] › tests/e2e/parques.spec.js:51:1 › el suelo del Parque Carabobo se dibuja desde 1889 y no en 1772 ni en 1843
+[131/218] [gpu] › tests/e2e/paraiso.spec.js:68:1 › la marca sale del hito y las fichas dicen qué pista dibuja cada plano y qué no se dibuja
+[132/218] [gpu] › tests/e2e/museos.spec.js:75:1 › las marcas salen de sus hitos y cada ficha dice lo que el mapa muestra y lo que no
+[133/218] [gpu] › tests/e2e/papel.spec.js:150:1 › en 1772 el suelo liso lleva las calles de su referencia; en 1843, que todavía no la tiene, no
+[134/218] [gpu] › tests/e2e/parques.spec.js:73:3 › el suelo de los-caobos se dibuja desde la época 5 y no antes
+[135/218] [gpu] › tests/e2e/plaza-19-de-abril.spec.js:6:1 › la marca nace en 1911, no tiene hito y vive hasta 1946
+[136/218] [gpu] › tests/e2e/plaza-republica-paraiso.spec.js:6:1 › la marca nace en 1911, sale del hito y vive hasta 1946
+[137/218] [gpu] › tests/e2e/plaza-venezolano.spec.js:53:1 › la huella del pedestal se ve en 1889, y la estatua de pie de 1911 a 1946
+[138/218] [gpu] › tests/e2e/plaza-19-de-abril.spec.js:16:1 › la ficha cuenta lo del plano de cada época y dice que no se dibuja nada
+[139/218] [gpu] › tests/e2e/parques.spec.js:73:3 › el suelo de plazas-india se dibuja desde la época 4 y no antes
+[140/218] [gpu] › tests/e2e/plaza-republica-paraiso.spec.js:13:1 › el suelo de la plaza llega a la escena, con vértices propios y vida desde 1911
+[141/218] [gpu] › tests/e2e/plaza-venezolano.spec.js:71:1 › la ficha de 1936 cuenta la plaza del mercado al pie de la estatua
+[142/218] [gpu] › tests/e2e/puente-hierro.spec.js:6:1 › el Puente de Hierro se dibuja en 1889, 1911 y 1936, y no antes ni en 1946
+[143/218] [gpu] › tests/e2e/plaza-republica-paraiso.spec.js:30:1 › la ficha cuenta la plaza y la estatua, y dice que la estatua no se levanta
+[144/218] [gpu] › tests/e2e/parques.spec.js:90:1 › la marca del parque sale del hito; las fichas de los dos parques dicen qué dibuja cada plano y qué no
+[145/218] [gpu] › tests/e2e/puente-sucre.spec.js:7:1 › en la calle Sur 7 se dibuja el Constitución en 1889 y el Sucre metálico en 1911, y nada más
+[146/218] [gpu] › tests/e2e/puentes-cruces-modelos.spec.js:12:3 › puente-dolores: la estructura se dibuja en 1911 y en ninguna otra época
+[147/218] [gpu] › tests/e2e/quinta-anauco.spec.js:50:1 › la Quinta de Anauco se dibuja desde 1843 y no en 1772
+[148/218] [gpu] › tests/e2e/quinta-anauco.spec.js:68:1 › la marca sale del hito y la ficha de cada época dice qué plano la dibuja y qué no
+[149/218] [gpu] › tests/e2e/puente-hierro.spec.js:60:1 › el puente no le cambia la vida a ninguna casa: solo reserva su cauce
+[150/218] [gpu] › tests/e2e/puente-sucre.spec.js:62:1 › el cruce no le cambia la vida a ninguna casa: solo reserva su cauce
+[151/218] [gpu] › tests/e2e/recorrer.spec.js:5:1 › «Recorrer» despliega los modos, se cierra con Esc o tocando afuera, y el color es un ícono
+[152/218] [gpu] › tests/e2e/puentes-cruces-modelos.spec.js:12:3 › puente-restaurador: la estructura se dibuja en 1911 y en ninguna otra época
+[153/218] [gpu] › tests/e2e/rendimiento.spec.js:4:1 › las casas se levantan en workers y llegan por baldosas: la página no hace ese trabajo
+[154/218] [gpu] › tests/e2e/puente-sucre.spec.js:77:1 › ningún hito va encima de una manzana: tablero, cabezas, accesos y cauce quedan fuera en 1889 y 1911
+[155/218] [gpu] › tests/e2e/recorrer.spec.js:49:1 › con el teclado, abrir «Recorrer» y apretar Tab lleva a los modos, en orden
+[156/218] [gpu] › tests/e2e/rendimiento.spec.js:26:1 › con ?sintrabajador las casas se levantan en el hilo de la página y son las mismas
+[gpu] › tests/e2e/puente-sucre.spec.js:77:1 › ningún hito va encima de una manzana: tablero, cabezas, accesos y cauce quedan fuera en 1889 y 1911
+distancia a la manzana más cercana (negativa = afuera): {"1889":{"peor":-0.8760913719112656,"muestras":10130},"1911":{"peor":-1.8696458606069641,"muestras":13460}}
+
+[157/218] [gpu] › tests/e2e/rotunda-concordia.spec.js:4:1 › la cárcel carga al iniciar y Concordia llega al seleccionar 1946 sin errores de relieve ni shader
+[158/218] [gpu] › tests/e2e/san-agustin.spec.js:3:1 › San Agustín carga y se dibuja en 1936/1946 sin errores de shader
+[159/218] [gpu] › tests/e2e/rendimiento.spec.js:49:1 › de las casas solo se manda a dibujar lo que vive en la época que se mira
+[160/218] [gpu] › tests/e2e/puentes-cruces-modelos.spec.js:64:1 › los dos cruces no le cambian la vida a ninguna casa, y en 1911 no queda casa ni árbol en la huella ni en los accesos
+[161/218] [gpu] › tests/e2e/san-carlos.spec.js:48:1 › el cuartel se dibuja desde 1889, crece en 1911 y no existe en 1772 ni en 1843
+[162/218] [gpu] › tests/e2e/rendimiento.spec.js:71:1 › el plano grande no se baja al abrir: cada nivel se pide cuando la vista lo necesita
+[163/218] [gpu] › tests/e2e/san-francisco.spec.js:3:1 › San Francisco: portada de 1745 y campanario en 1772 y 1843, fachada de Hurtado Manrique desde 1889, tinta y relieve compartidos
+[gpu] › tests/e2e/puentes-cruces-modelos.spec.js:64:1 › los dos cruces no le cambian la vida a ninguna casa, y en 1911 no queda casa ni árbol en la huella ni en los accesos
+casas y árboles en los dos cruces: {"cambiadas":0,"casasEnLaHuella":0,"arbolesEnLaHuella":0,"zonas":4}
+
+[164/218] [gpu] › tests/e2e/puentes-cruces-modelos.spec.js:103:1 › ningún hito va encima de una manzana: tablero, cabezas, accesos y cauce quedan fuera en 1911, y después no hay nada que medir
+[165/218] [gpu] › tests/e2e/san-carlos.spec.js:69:1 › la marca sale del hito desde 1843 y la ficha de cada época dice lo que el mapa muestra
+[166/218] [gpu] › tests/e2e/rendimiento.spec.js:100:1 › con ?minimo: un píxel por punto, sin sombras y un solo worker para las casas
+[167/218] [gpu] › tests/e2e/san-jacinto.spec.js:53:1 › el convento, el solar y el mercado se relevan en el mismo lugar, sin errores de shader
+[168/218] [gpu] › tests/e2e/rendimiento.spec.js:113:1 › con ?medir aparece el panel con lo que cuesta cada cuadro, y no estorba
+[169/218] [gpu] › tests/e2e/santa-capilla.spec.js:12:1 › la marca sale del hito de la Santa Capilla desde 1772 y los dos hitos están en la malla
+[gpu] › tests/e2e/puentes-cruces-modelos.spec.js:103:1 › ningún hito va encima de una manzana: tablero, cabezas, accesos y cauce quedan fuera en 1911, y después no hay nada que medir
+distancia a la manzana más cercana en 1911 (negativa = afuera): {"puente-dolores":{"peor":-16,"muestras":10547,"despues":false},"puente-restaurador":{"peor":-16,"muestras":14009,"despues":false}}
+
+[170/218] [gpu] › tests/e2e/sin-webgl.spec.js:19:1 › sin WebGL, al entrar hay un aviso accesible con una salida y no queda «Desplegando el plano…»
+[171/218] [gpu] › tests/e2e/sin-webgl.spec.js:45:1 › en un teléfono acostado el aviso se desplaza y llega hasta el último enlace
+[172/218] [gpu] › tests/e2e/san-jacinto.spec.js:75:1 › la marca sale del hito y la ficha de 1889 dice que no se dibuja ningún edificio
+[173/218] [gpu] › tests/e2e/sin-webgl.spec.js:60:1 › el aviso de los datos que no llegan sigue siendo otro que el de WebGL
+[174/218] [gpu] › tests/e2e/suelo-moderno-1946.spec.js:8:1 › 1946 recibe su plano aunque el índice de planos de época llegue tarde
+[175/218] [gpu] › tests/e2e/santa-capilla.spec.js:20:1 › la ficha se llama San Mauricio hasta 1843 y Santa Capilla desde 1889, con el texto de cada etapa
+[176/218] [gpu] › tests/e2e/teatro-ayacucho.spec.js:4:1 › la marca nace en 1936 y no hay hito: solo rótulo y ficha
+[177/218] [gpu] › tests/e2e/rendimiento.spec.js:127:1 › en modo liviano no activa las teselas finas de 3072 px al acercarse
+[178/218] [gpu] › tests/e2e/teatro-municipal.spec.js:5:1 › Teatro Municipal: ausente hasta 1843, pórtico histórico compartido desde 1889 y tinta
+[179/218] [gpu] › tests/e2e/suelo-moderno-1946.spec.js:25:1 › el plano automático de 1946 no tiñe el verde de los solares en modo color
+[180/218] [gpu] › tests/e2e/rendimiento.spec.js:145:1 › al abrir en 1772 y en tinta no pide las manzanas modernas, el verde colonial ni las plantas de los hitos
+[181/218] [gpu] › tests/e2e/teatros.spec.js:48:1 › el Teatro Nacional no existe en 1889 y se ve en 1911 y 1936, sin errores de shader
+[182/218] [gpu] › tests/e2e/telefono.spec.js:23:1 › acostado, el buscador y los botones caben sin pisarse; separar dos dedos acerca y girarlos gira
+[183/218] [gpu] › tests/e2e/templos-parroquiales.spec.js:55:1 › los templos se dibujan desde su época, no antes, y sin errores de shader
+[184/218] [gpu] › tests/e2e/teatros.spec.js:66:1 › las marcas de los tres teatros: el Nacional sale de su hito; el Caracas y el Principal dicen que no se dibujan
+[185/218] [gpu] › tests/e2e/trenes-ficha.spec.js:41:1 › sin ?quieto, un tren a la vista cambia de posición entre dos instantes
+[186/218] [gpu] › tests/e2e/telefono.spec.js:47:1 › de pie, en un teléfono angosto, los años y los botones quedan dentro de la pantalla
+[187/218] [gpu] › tests/e2e/templos-parroquiales.spec.js:80:1 › las marcas de los tres templos salen de su hito y San José tiene ficha propia
+[188/218] [gpu] › tests/e2e/trenes.spec.js:18:1 › con ?quieto: tres trenes en 1911, dos en 1889 y ninguno en 1843, quietos
+[189/218] [gpu] › tests/e2e/universidad.spec.js:6:1 › la Universidad aparece en 1889, no cambia en 1911 y cierra sus patios del sur en 1936
+[190/218] [gpu] › tests/e2e/templos-parroquiales.spec.js:91:1 › la marca de La Candelaria sale de su hito desde 1772 y su ficha cuenta la torre de tres cuerpos
+[191/218] [gpu] › tests/e2e/templos-parroquiales.spec.js:101:1 › la marca de Las Mercedes sale de su hito, vive desde 1772 y su ficha dice que el templo es de 1857
+[192/218] [gpu] › tests/e2e/vialidad-hoy.spec.js:6:1 › los nombres de las vías de hoy no se bajan ni se dibujan hasta prender «lo de hoy»
+[193/218] [gpu] › tests/e2e/trenes-ficha.spec.js:65:1 › tocar el tren abre la ficha de su línea con su fuente: La Guaira en 1889 y el Central probable en 1946
+[194/218] [gpu] › tests/e2e/templos-parroquiales.spec.js:111:1 › la iglesia de San Pablo se dibuja en 1772 y 1843 y ya no en 1889, cuando está el teatro
+[195/218] [gpu] › tests/e2e/visor.spec.js:4:1 › el visor arranca y expone window.lab
+[196/218] [gpu] › tests/e2e/trenes.spec.js:44:1 › «reducir movimiento»: sin trenes mientras está prendido; al quitarlo con la página abierta, aparecen
+[197/218] [gpu] › tests/e2e/visor.spec.js:13:1 › no hay botón para levantar o acostar la ciudad, ni Espacio lo hace: se levanta sola al abrir la página
+[198/218] [gpu] › tests/e2e/volar.spec.js:6:1 › «Volar» despega con el avión a la vista; vuela solo, gira con D y Esc aterriza
+[199/218] [gpu] › tests/e2e/visor.spec.js:25:1 › la C alterna entre tinta y color
+[200/218] [gpu] › tests/e2e/visor.spec.js:37:1 › al prender el color se pide la máscara de rótulos del plano, y sin ella el color anda igual
+[201/218] [gpu] › tests/e2e/visor.spec.js:50:1 › Espacio sobre un botón con foco activa ese botón, no levanta la ciudad
+[202/218] [gpu] › tests/e2e/visor.spec.js:59:1 › la H prende y apaga lo de hoy: botón, leyenda y estampa
+[203/218] [gpu] › tests/e2e/visor.spec.js:77:1 › la H no hace nada con el foco en un botón
+[204/218] [gpu] › tests/e2e/visor.spec.js:85:1 › lo de hoy baja su textura de lejos la primera vez que se prende
+[205/218] [gpu] › tests/e2e/visor.spec.js:94:1 › de cerca carga las teselas finas que rodean lo que se mira
+[206/218] [gpu] › tests/e2e/visor.spec.js:105:1 › la línea de tiempo arranca en la primera época y lleva la ciudad a la elegida
+[207/218] [gpu] › tests/e2e/visor.spec.js:123:1 › al elegir 1843 la hoja recibe el plano de Jesurún calzado: la ola va hacia su textura
+[208/218] [gpu] › tests/e2e/visor.spec.js:140:1 › el relieve se hincha con la ola: acostado es liso, levantado aparece el Ávila
+[209/218] [gpu] › tests/e2e/visor.spec.js:160:1 › los árboles llegan después de la ciudad: mallas instanciadas que suman un árbol por registro
+[210/218] [gpu] › tests/e2e/visor.spec.js:180:1 › el material de la ciudad compila con las fachadas, en tinta y en color
+[211/218] [gpu] › tests/e2e/visor.spec.js:199:1 › con lo de hoy, los nombres de las calles se dibujan sobre la vista y se borran al apagarlo
+[212/218] [gpu] › tests/e2e/visor.spec.js:212:1 › sin ?planos carga el índice para1946 pero no pega hojas antiguas al abrir
+[213/218] [gpu] › tests/e2e/visor.spec.js:227:3 › a 700 px con la ciudad levantada, todos los botones de abajo quedan dentro de la ventana
+[214/218] [gpu] › tests/e2e/visor.spec.js:227:3 › a 800 px con la ciudad levantada, todos los botones de abajo quedan dentro de la ventana
+[215/218] [gpu] › tests/e2e/visor.spec.js:252:1 › en la vitrina, mover la vista con el teclado detiene el giro
+  2 failed
+    [gpu] › tests/e2e/hitos.spec.js:89:1 › al cambiar de época cambia lo que se ve en la Plaza Bolívar: vacía, mercado, jardín con estatua
+    [gpu] › tests/e2e/hitos.spec.js:97:1 › con el relieve real, el piso del mercado de la plaza se ve entero (T41b)
+  3 did not run
+  213 passed (11.0m)

@@ -85,7 +85,7 @@ test('las marcas salen de sus hitos y cada ficha dice lo que el mapa muestra y l
 
   await page.evaluate(() => window.lab.fichas.abrir('arco-federacion'))
   await expect(page.locator('#ficha h2')).toHaveText('Arco de la Federación')
-  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('no se dibujan')
+  await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('formas simplificadas')
 
   await enEpoca(3)
   await page.evaluate(() => window.lab.fichas.abrir('calvario'))
