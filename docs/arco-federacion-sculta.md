@@ -57,4 +57,12 @@ Los JSON completos y las capturas comparables de 1911 están en [capturas/arco-f
 
 Con la misma muestra y GPU, `tests/e2e/hitos.spec.js:89` y `:97` fallan tanto en main `5a40727ab` como en la rama: la diferencia de color entre el mercado de Plaza Bolívar de 1772 y 1843 es `4.262777758545481`, contra un límite `< 3`. El test y la plaza no se modifican en este PR; no se amplía la tolerancia. El contraste contra main terminó con 2 fallos y 1 aprobado en 45,6 s. Se conserva la salida en `capturas/arco-federacion-sculta/e2e-plaza-main.txt`.
 
-El fallo inicial de conducción no se reprodujo al ejecutarlo solo en main (9,8 s). El test del convento también pasó solo en main (7,9 s); los tiempos de espera de la primera ejecución aparecieron junto a errores de recuperación del contexto. La configuración auxiliar separa el backend de esa prueba, sin cambiar aserciones ni eliminar casos.
+Las tres pruebas de recuperación del contexto WebGL pasan con el backend habitual (3 aprobadas en 3,3 min), usando un servidor separado en el puerto 5263. La configuración auxiliar permite las escenas con GPU real y conserva el backend habitual para recuperación del contexto, sin cambiar aserciones ni eliminar casos. La salida está en `capturas/arco-federacion-sculta/e2e-contexto-software.txt`.
+
+## Resultado final de las pruebas
+
+- Miraflores: 109 tests, build y validador del visor aprobados; [PR #5](https://github.com/grunch/miraflores/pull/5).
+- Caracas: 333 archivos unitarios aprobados, 4.599 tests aprobados y 1 omitido (checkout sin datos, como CI); 1.366 tests Python aprobados. Las 28 pruebas específicas del arco y El Calvario pasan. Build y presupuesto del build pasan.
+- Navegador: 213 aprobadas y 2 fallos previos de Plaza Bolívar en la ejecución de escenas con GPU (11 min). Las 3 pruebas de recuperación del contexto se ejecutaron por separado con el backend habitual: 3 aprobadas (3,3 min). Total: **216 aprobadas y 2 fallos reproducidos en main**. La primera salida indica 3 no ejecutadas por la dependencia entre proyectos usada entonces; se cubrieron en la segunda ejecución y no se cuentan dos veces.
+
+El PR de integración es [#662](https://github.com/grunch/caracas/pull/662). Queda por documentar la prueba humana antes de fusionar. Las salidas completas están en `e2e-rama.txt`, `e2e-contexto-software.txt` y `e2e-plaza-main.txt` dentro de la carpeta de capturas.
