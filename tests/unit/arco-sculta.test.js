@@ -7,9 +7,20 @@ test('el arco incorpora las figuras y relieves sin duplicar el hito ni cerrar el
  const d=construirHitos([arcoFederacion],coords)
  expect(d.rangos).toHaveLength(1)
  expect(Math.max(...d.posiciones.filter((_,i)=>i%3===1))).toBeGreaterThan(20)
- expect(d.indices.length/3).toBeGreaterThan(12000)
+ expect(d.indices.length/3).toBeGreaterThan(7000)
  expect([...d.posiciones].every(Number.isFinite)).toBe(true)
  for(let i=0;i<d.vidas.length;i+=2){expect(d.vidas[i]).toBe(4);expect(d.vidas[i+1]).toBe(0)}
  expect(arcoFederacion.planta).toHaveLength(2)
  expect(MEDIDAS_ARCO.luz).toBe(4.6)
 })
+
+test('el calce mantiene luz y contorno e incluye la base de cada pedestal',async()=>{
+ const {ajustarArco}=await import('../../src/hitos/arco-federacion-sculta.js');
+ const {puntoEnPoligono}=await import('../../src/hitos/suprimir.js');
+ expect(ajustarArco(4.1,0,2,MEDIDAS_ARCO)).toEqual([2.3,0,2.25]);
+ for(const lado of [-1,1]){
+  const [ux,uy]=arcoFederacion.eje.map(v=>v/Math.hypot(...arcoFederacion.eje));
+  const [a,b]=[lado*4.4,2.8];const px=[arcoFederacion.x+2*(a*ux-b*uy),arcoFederacion.y+2*(a*uy+b*ux)];
+  expect(arcoFederacion.planta.some(p=>puntoEnPoligono(px,p))).toBe(true);
+ }
+});

@@ -78,24 +78,28 @@ export const MEDIDAS_ARCO = Object.freeze({
 })
 const recintoArco = [rectanguloPx(arco, BASAMENTO_ARCO_M.ancho, BASAMENTO_ARCO_M.fondo)]
 // La colisión son los dos machones: el vano queda libre y se cruza a pie, como el camino de la foto
-const ANCHO_MACHON_M = (MEDIDAS_ARCO.ancho - MEDIDAS_ARCO.luz) / 2
-const machonesArco = [-1, 1].map((lado) => rectanguloPx(arco, ANCHO_MACHON_M, MEDIDAS_ARCO.fondo, (lado * (MEDIDAS_ARCO.luz + ANCHO_MACHON_M)) / 2, 0))
+const machonesArco = [-1, 1].map(lado => {
+  const interior=MEDIDAS_ARCO.luz/2, exterior=MEDIDAS_ARCO.ancho/2;
+  const puntos=[[interior,-2.25],[exterior,-2.25],[exterior,2.25],[5.65,2.25],[5.65,3],[3.15,3],[3.15,2.25],[interior,2.25]];
+  const [ux,uy]=arco.eje.map(v=>v/Math.hypot(...arco.eje));
+  return puntos.map(([a,b])=>[arco.x+2*(lado*a*ux-b*uy),arco.y+2*(lado*a*uy+b*ux)]);
+})
 
 export const arcoFederacion = Object.freeze({
   // Inaugurado el 28 de octubre de 1895: no existe en 1889. Nace en 1911, la primera época posterior.
   id: 'arco-federacion', nombre: 'Arco de la Federación', ...arco, nace: 4, muere: 0,
   planta: machonesArco,
   suprime: recintoArco, sinArboles: recintoArco, solarCompleto: true,
-  // La silueta de piedra: sin el grupo escultórico, las figuras al pie, los relieves ni la inscripción.
-  partes: [{ tipo: 'arcoDeTriunfo', ...MEDIDAS_ARCO }],
+  // Receta Sculta de Miraflores adaptada a este marco; conserva el vano y las reservas.
+  partes: [{ tipo: 'arcoFederacionSculta', ...MEDIDAS_ARCO }],
   fuente: `${FOTO_ARCO} (un vano de medio punto entre dos machones, cornisa con la inscripción «FEDERACION», ático, grupo escultórico y dos figuras al pie); https://es.wikipedia.org/wiki/Arco_de_la_Federación (inaugurado el 28 de octubre de 1895 por Joaquín Crespo; cita a Veloso Saad, 1976, y a Schael, 1985, que no se leyeron); Fundación Arquitectura y Ciudad, «Algo más sobre la postal n.º 279» (2021): https://fundaayc.com/2021/10/03/algo-mas-sobre-la-postal-no-279/ (1895; Alejandro Chataing con Juan Hurtado Manrique); ${P36}; posición contrastada con el nodo «Arco de la Federación» de OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0), a 6 m`,
   verificar: [
-    'Ninguna medida del arco está publicada. El ancho de 12,9 m es el del rectángulo interior que dibuja el plano de 1936; el exterior mide 18 × 6,9 m y se toma por el basamento. Si el cuerpo fuera el rectángulo exterior, todo el arco sería un 40 % mayor. Con 12,9 m las figuras del pie miden unos 3 m en la foto; con 18 m, más de 4.',
+    'El MPPC publica 22 × 17 m (https://www.mincultura.gob.ve/eventos/28-de-octubre-se-inaugura-el-arco-de-la-federacion-en-caracas/), sin método de medición. Aquí se conserva el calce previo: El ancho de 12,9 m es el del rectángulo interior que dibuja el plano de 1936; el exterior mide 18 × 6,9 m y se toma por el basamento. Si el cuerpo fuera el rectángulo exterior, todo el arco sería un 40 % mayor. Con 12,9 m las figuras del pie miden unos 3 m en la foto; con 18 m, más de 4.',
     'Alturas por proporción sobre la foto de hacia 1903, que es casi frontal: clave del vano a 0,81 del ancho, cornisa a 1,04 y cima del ático a 1,40 (18,1 m). Tolerancia: ±2,5 m en el ancho, que arrastra ±3,5 m en la cima.',
     'El fondo de 4,5 m no sale de ninguna fuente: la foto es frontal y el plano da 2 m (adentro) y 6,9 m (afuera).',
     'El plano de 1936 no rotula el arco: se lo identifica con el doble rectángulo porque el nodo «Arco de la Federación» de OpenStreetMap cae a 6 m y la foto lo muestra en el borde norte del cerro, con la ciudad y el Ávila detrás del vano. El plano de 1946 dibuja el mismo símbolo. La coordenada de Wikipedia, redondeada al segundo, cae 35 m al sureste.',
     'El plano de Razetti de 1911 no lo dibuja ni lo nombra en ese lugar: la presencia en 1911 sale de la fecha de 1895 y de la foto de hacia 1903, no de ese plano.',
-    'No se modelan el grupo escultórico del remate, las dos figuras al pie con sus pedestales, los relieves, el escudo ni la inscripción.',
+    'El estudio Sculta de grunch/miraflores agrega grupo escultórico, figuras al pie, pedestales, relieves, escudos e inscripción, todos esquemáticos. Referencia moderna: Muago, 2021, CC0, https://commons.wikimedia.org/wiki/File:Arco_de_la_Federaci%C3%B3n_3.jpg. El reverso es una hipótesis; no se afirma fidelidad escultórica ni que la foto moderna pruebe el acabado antiguo.',
     'Según EcuRed, el arco fue reconstruido en su sitio y reinaugurado en 1997, y Wikipedia da una restauración en 2010: es posterior a las épocas del mapa y no se cotejó.',
   ],
 })

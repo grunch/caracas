@@ -52,8 +52,8 @@ export const FICHAS_VALLE = Object.freeze({
     dudas: 'Fecha en disputa (1883, 1885 o 1896). La aguja y su lugar, sobre la cabecera, salen de fotos actuales (2013 a 2016), que no prueban el aspecto antiguo. No se dibujan ojivas, rosetones, pináculos ni contrafuertes.',
   },
   'arco-federacion': {
-    textos: [[4, 'El Arco de la Federación fue inaugurado el 28 de octubre de 1895 por Joaquín Crespo; se atribuye a Juan Hurtado Manrique con Alejandro Chataing. Es posterior al paseo de 1873 y no corresponde a la vista de 1889. Lo que ves es su silueta: un vano de medio punto, cornisa y ático, con el ancho que dibuja el plano de 1936 y las alturas tomadas por proporción de una foto de hacia 1903. El grupo escultórico del remate, las dos figuras del pie, los relieves y la inscripción «FEDERACION» no se dibujan.']],
-    dudas: 'Ninguna medida del arco está publicada: el ancho (12,9 m) se lee en el plano de 1936 y la altura (unos 18 m) sale de la foto, con una tolerancia de ±3,5 m. El plano de 1936 no lo rotula y el de 1911 no lo dibuja: el lugar se identifica con el nodo de OpenStreetMap, a 6 m.',
+    textos: [[4, 'El Arco de la Federación fue inaugurado el 28 de octubre de 1895 por Joaquín Crespo; se atribuye a Juan Hurtado Manrique con Alejandro Chataing. Es posterior al paseo de 1873 y no corresponde a la vista de 1889. Lo que ves es una reconstrucción interpretativa: un vano de medio punto, cornisa y ático, con el ancho que dibuja el plano de 1936 y las alturas tomadas por proporción de una foto de hacia 1903. El estudio de Miraflores incorpora un grupo escultórico en el remate, dos figuras al pie, relieves e inscripción «FEDERACION». Son formas simplificadas; no se dibuja la iconografía en detalle.']],
+    dudas: 'El MPPC publica 22 × 17 m sin método de medición. Aquí se conserva el calce anterior: el ancho (12,9 m) se lee en el plano de 1936 y la altura del ático (unos 18 m) sale de la foto; las esculturas se elevan sobre esa cota, con una tolerancia de ±3,5 m. El plano de 1936 no lo rotula y el de 1911 no lo dibuja: el lugar se identifica con el nodo de OpenStreetMap, a 6 m.',
   },
   'colegio-la-salle-tienda-honda': {
     textos: [

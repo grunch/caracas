@@ -162,7 +162,7 @@ describe('Arco de la Federación', () => {
     expect(MEDIDAS_ARCO.luz / ANCHO_ARCO_M).toBeCloseTo(luz, 1)
     expect(MEDIDAS_ARCO.altoArco / ANCHO_ARCO_M).toBeCloseTo(clave, 1)
     expect(MEDIDAS_ARCO.altoCornisa / ANCHO_ARCO_M).toBeCloseTo(cornisa, 1)
-    for (const epoca of [4, 5, 6]) expect(cimaEn('arco-federacion', epoca) / ANCHO_ARCO_M).toBeCloseTo(cima, 1)
+    for (const epoca of [4, 5, 6]) expect(cimaEn('arco-federacion', epoca)).toBeCloseTo(ANCHO_ARCO_M*cima+3.76,0)
     // el fondo, sin fuente, queda entre los dos rectángulos del plano
     expect(MEDIDAS_ARCO.fondo).toBeGreaterThan(2)
     expect(MEDIDAS_ARCO.fondo).toBeLessThan(BASAMENTO_ARCO_M.fondo)
@@ -189,7 +189,7 @@ describe('Arco de la Federación', () => {
     expect(arcoFederacion.fuente).toMatch(/OpenStreetMap contributors, ODbL/)
     expect(arcoFederacion.fuente).toMatch(/que no se leyeron/)
     const pendientes = arcoFederacion.verificar.join(' ')
-    expect(pendientes).toMatch(/Ninguna medida del arco está publicada/)
+    expect(pendientes).toMatch(/MPPC publica 22 × 17 m/)
     expect(pendientes).toMatch(/no rotula el arco/)
     expect(pendientes).toMatch(/grupo escultórico/)
     expect(pendientes).toMatch(/Razetti de 1911 no lo dibuja/)
@@ -231,7 +231,7 @@ describe('marcas y fichas de El Calvario', () => {
     expect(t.get(4)).toMatch(/28 de octubre de 1895/)
     expect(t.get(4)).toMatch(/no se dibuja/)
     expect(t.get(4)).toMatch(/foto de hacia 1903/)
-    expect(FICHAS['arco-federacion'].dudas).toMatch(/Ninguna medida/)
+    expect(FICHAS['arco-federacion'].dudas).toMatch(/MPPC publica/)
     expect(FICHAS['arco-federacion'].dudas).not.toMatch(/todavía no tiene un modelo/)
   })
 
