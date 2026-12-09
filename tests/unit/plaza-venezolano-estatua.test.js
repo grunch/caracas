@@ -124,23 +124,34 @@ describe('los puestos de frutas y flores junto al mercado, y los pajareros (#639
     }
   })
 
+  test('el mesón tiene ocho frutas separadas encima de la tabla, sin una losa de fruta', () => {
+    const { d } = pintar((p) => mesonDeFrutas(p))
+    const centros = new Set()
+    for (let i = 0; i < d.posiciones.length; i += 3) {
+      const [x, y, z] = d.posiciones.slice(i, i + 3)
+      if (y > 1) centros.add(`${x.toFixed(2)},${z.toFixed(2)}`)
+    }
+    expect(centros.size).toBe(8)
+  })
+
   test('los objetos chicos se apoyan sobre el suelo dibujado y son pocos triángulos', () => {
     for (const dibujar of [(p) => mesonDeFrutas(p), (p) => jaula(p)]) {
       const { ys, apoyos, triangulos } = pintar((p) => dibujar(sobreElSuelo(p, 3, 4)))
       expect(Math.min(...ys)).toBeCloseTo(ALTO_SUELO_M, 6)
       expect(new Set(apoyos)).toEqual(new Set([APOYO.RASANTE]))
-      expect(triangulos).toBeLessThanOrEqual(48)
+      // Jaula abierta: 56; mesón: dos cajas y ocho frutas (216).
+      expect(triangulos).toBeLessThanOrEqual(216)
     }
   })
 
-  test('el hito sigue siendo válido y todo lo nuevo suma menos de 2.500 triángulos', () => {
+  test('el hito sigue siendo válido y todo lo nuevo suma menos de 4.000 triángulos', () => {
     expect(validarHitos([plazaVenezolano], PLANO)).toEqual([])
     const sin = { ...plazaVenezolano, partes: plazaVenezolano.partes.filter((p) => !['estatuaDePie', 'mesones', 'jaulas'].includes(p.tipo)) }
     const coords = crearCoords(PLANO)
     const con = construirHitos([plazaVenezolano], coords).indices.length / 3
     const antes = construirHitos([sin], coords).indices.length / 3
     expect(con - antes).toBeGreaterThan(0)
-    expect(con - antes).toBeLessThan(2500)
+    expect(con - antes).toBeLessThan(4000)
     expect(HITOS.find((h) => h.id === 'plaza-venezolano')).toBe(plazaVenezolano)
   })
 })

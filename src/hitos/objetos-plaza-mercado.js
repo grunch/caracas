@@ -7,10 +7,12 @@
  * y más abajo en la cuesta: `sobreElSuelo` pone el pintor sobre una rasante sin largo en su punto (como la losa del
  * pedestal y el lecho de los puentes), a la altura del suelo de la plaza.
  */
+import { BoxGeometry, SphereGeometry } from 'three'
+import { piezasJaula } from './plaza-venezolano-jaulas.js'
 import { TONO, caja, tronco, barra, bulto, cornisa, vano } from './piezas.js'
 import { ALTO_SUELO_M } from './datos/trazado-suelo.js'
 
-const FRUTA = 0xb9772f // piñas, cambures, lechosas y mangos en montón: un tono, de lejos
+const FRUTAS = [0x79934c, 0xbc8e39] // paleta interpretativa del estudio; no identifica especies
 const CAÑA = 0xcdb98c // las jaulas de caña o de alambre, claras en las fotos de 1933
 const CAJON = 0x8a6a45 // los cajones de madera sin pintar
 
@@ -77,17 +79,30 @@ export function estatuaDePie(p, { gradas, basa, dado, cornisa: altoCornisa, plin
 /** Mesón de frutas: un cajón de madera de `largo` (a lo largo de x) con la fruta en montón encima y un cajón al pie. */
 export function mesonDeFrutas(p, { largo = 2, ancho = 0.9, alto = 0.8 } = {}) {
   caja(p, { ancho: largo, alto, fondo: ancho, color: TONO.MADERA })
-  caja(p.en(0, alto, 0), { ancho: largo * 0.92, alto: 0.14, fondo: ancho * 0.8, color: FRUTA, flota: true })
+  // Ocho elipsoides en dos hileras, como en Miraflores. 24 triángulos por fruta;
+  // quedan fusionados en la malla del hito, sin materiales ni draw calls nuevos.
+  for (let i = 0; i < 8; i++) {
+    const x = (Math.floor(i / 2) * 0.4 - 0.6) * largo / 2
+    const z = (i % 2 - 0.5) * 0.35 * ancho / 0.9
+    const g = new SphereGeometry(1, 6, 3).scale(0.17 * largo / 2, 0.13, 0.17 * ancho / 0.9)
+    p.geo(g.translate(x, alto + 0.13, z), { color: FRUTAS[i % 2], flota: true })
+  }
   caja(p.en(largo * 0.28, 0, ancho * 0.85), { ancho: 0.6, alto: 0.4, fondo: 0.45, color: CAJON })
 }
 
 /** Jaulas de pájaros apiladas en el suelo: `pisos` jaulas, cada una algo más chica que la de abajo. */
 export function jaula(p, { pisos = 1 } = {}) {
-  let h = 0
-  for (let i = 0; i < pisos; i++) {
-    const k = 1 - 0.12 * i
-    caja(p.en(0, h, 0, i * 0.3), { ancho: 0.5 * k, alto: 0.36 * k, fondo: 0.36 * k, color: CAÑA, flota: i > 0 })
-    h += 0.36 * k
+  for (const { centro: [x, y, z], tamano: [ancho, alto, fondo] } of piezasJaula({ pisos })) {
+    if (alto > ancho * 2) {
+      // Los extremos de los postes quedan contra las tablas: sus tapas internas no se ven.
+      const g = new BoxGeometry(ancho, alto, fondo).translate(x, y, z)
+      const indices = Array.from(g.index.array)
+      g.setIndex([...indices.slice(0, 12), ...indices.slice(24)])
+      g.clearGroups()
+      p.geo(g, { color: CAÑA, flota: true })
+    } else {
+      caja(p.en(x, y - alto / 2, z), { ancho, alto, fondo, color: CAÑA, flota: y - alto / 2 > 0.001 })
+    }
   }
 }
 

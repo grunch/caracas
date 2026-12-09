@@ -72,7 +72,7 @@ describe('la cuadra de San Jacinto en 1889 sigue al plano de Mestre (#639)', () 
 
   test('en 1889: el suelo de la plaza y el pasaje, la baranda, la huella del pedestal en el centro de la plaza, la pila y el reloj de sol', () => {
     const de1889 = plazaVenezolano.partes.filter((p) => vivas(p, 3))
-    expect(de1889.map((p) => p.tipo).sort()).toEqual(['baranda', 'huella', 'pilaIndia', 'relojDeSol', 'suelo'])
+    expect(de1889.map((p) => p.tipo).sort()).toEqual(['baranda', 'huella', 'pilaIndia', 'relojDeSol', 'suelo', 'suelo'])
     expect(plazaVenezolano.partes.filter((p) => vivas(p, 2)).map((p) => p.tipo).sort()).toEqual(['relojDeSol', 'terraza'])
     for (const p of de1889) expect([p.nace, p.muere]).toEqual([3, 4])
     const [huella] = partes('huella')

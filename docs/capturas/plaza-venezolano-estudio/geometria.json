@@ -1,0 +1,38 @@
+{
+  "base": "e2ca9ae62",
+  "triangulosAntes": 3251,
+  "triangulosDespues": 6031,
+  "plantasYColisionesIdenticas": true,
+  "porEpoca": [
+    {
+      "anio": 1772,
+      "antes": 200,
+      "despues": 200
+    },
+    {
+      "anio": 1843,
+      "antes": 642,
+      "despues": 642
+    },
+    {
+      "anio": 1889,
+      "antes": 914,
+      "despues": 930
+    },
+    {
+      "anio": 1911,
+      "antes": 1059,
+      "despues": 1059
+    },
+    {
+      "anio": 1936,
+      "antes": 1503,
+      "despues": 3563
+    },
+    {
+      "anio": 1946,
+      "antes": 1575,
+      "despues": 3899
+    }
+  ]
+}
