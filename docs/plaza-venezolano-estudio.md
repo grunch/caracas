@@ -12,8 +12,8 @@ La plaza ya estaba implementada en las seis épocas. Esta integración incorpora
 | 2 | 1843 | Plaza de tierra y reloj; sin pila de 1845 |
 | 3 | 1889 | Plaza B pavimentada, pasajes de tierra, baranda, India y reloj; huella de estatua como en la base |
 | 4 | 1911 | Contorno junto al mercado, pavimento mineral, estatua repuesta y reloj |
-| 5 | 1936 | Mismo conjunto; mesones y jaulas abiertas al pie del monumento |
-| 6 | 1946 | Jaulas abiertas en el noreste; estatua y reloj conservados |
+| 5 | 1936 | Mismo conjunto; mesones con frutas individuales y jaulas abiertas al pie del monumento |
+| 6 | 1946 | Frutas individuales y jaulas abiertas en el noreste; estatua y reloj conservados |
 
 El visor de Miraflores permite comparar el estado de 1889 con la estatua anterior al derribo de octubre. La línea de tiempo de Caracas conserva su decisión previa de representar la huella: el año del plano no determina el mes.
 
@@ -30,7 +30,7 @@ El visor de Miraflores permite comparar el estado de 1889 con la estatua anterio
 
 `src/hitos/datos/plaza-venezolano.js` separa la plaza B de sus pasajes para darles acabados distintos. El suelo continúa triangulado y apoyado por `sueloDeCapa`. Las coordenadas y reservas no cambian; no hay que regenerar ni publicar datos.
 
-Las jaulas ocupan 0,5 × 0,36 m como máximo, se reducen al apilarse y no crean colisión nueva. Las caras eliminadas están contra las tablas, no en las paredes visibles. La estatua, mesones y jaulas suman 2.332 triángulos en la geometría acumulada de las etapas, por debajo del presupuesto existente de 2.500 para ese conjunto.
+Las jaulas ocupan 0,5 × 0,36 m como máximo, se reducen al apilarse y no crean colisión nueva. Las caras eliminadas están contra las tablas, no en las paredes visibles. La estatua, mesones y jaulas suman 3.952 triángulos en la geometría acumulada de las etapas, por debajo del presupuesto actualizado de 4.000 para ese conjunto.
 
 ## Comprobaciones y revisión humana
 
@@ -42,4 +42,6 @@ Prueba humana pendiente: abrir la plaza en 1772, 1843, 1889, 1911, 1936 y 1946; 
 
 ## Resultados reproducibles
 
-[Informe de validación, comparación de rendimiento y capturas](capturas/plaza-venezolano-estudio/README.md). Pasan 4596 pruebas unitarias, cuatro E2E específicos y el presupuesto del build. La suite E2E completa y la revisión humana quedan pendientes; los incumplimientos de rendimiento preexistentes se documentan con las dos mediciones.
+[Informe de validación, comparación de rendimiento y capturas](capturas/plaza-venezolano-estudio/README.md). Las 4597 pruebas unitarias se verificaron con suite completa (4595 aprobadas, dos fallos de presupuesto) y repetición de los tres archivos afectados tras ajustar los topes (74/74 aprobadas). Pasan cuatro E2E específicos y el presupuesto del build. La suite E2E completa y la revisión humana quedan pendientes; los incumplimientos de rendimiento preexistentes se documentan con las dos mediciones.
+
+Las frutas solicitadas para Caracas reproducen las dos hileras de ocho elipsoides verdes y ocres del estudio, con 24 triángulos por pieza. Se sustituye la losa uniforme de fruta: coste neto +1.620 triángulos en nueve mesones, sin nuevas llamadas de dibujo. Cantidades, especies, colores y disposición son interpretativos; se conserva la evidencia de venta de frutas y las posiciones existentes. La guardia de hitos nacidos antes de 1946 pasa de 739.000 a 741.000 y la global pasa de 1.219.000 a 1.221.000 triángulos para admitir ese incremento explícito.

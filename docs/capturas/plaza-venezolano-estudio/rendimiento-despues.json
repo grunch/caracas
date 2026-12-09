@@ -14,20 +14,20 @@
   ],
   "año": 1936,
   "hitos": {
-    "lineaDeTiempo": 924,
-    "arboles": 4426,
-    "listo": 5516,
-    "casas": 5516,
-    "primerasCasas": 5516
+    "lineaDeTiempo": 844,
+    "arboles": 5418,
+    "listo": 6571,
+    "casas": 6571,
+    "primerasCasas": 6571
   },
   "tareas": {
-    "cuantas": 8,
-    "sumaMs": 1261,
-    "mayorMs": 368
+    "cuantas": 9,
+    "sumaMs": 1445,
+    "mayorMs": 374
   },
   "pedidos": {
     "cuantos": 85,
-    "bytes": 12823326,
+    "bytes": 12823314,
     "mayores": [
       {
         "url": "datos/ciudad.pak",
@@ -58,8 +58,8 @@
         "bytes": 404517
       },
       {
-        "url": "assets/main-BvenFZ9z.js",
-        "bytes": 158179
+        "url": "assets/main-Bq21f8pv.js",
+        "bytes": 158177
       }
     ]
   },
@@ -73,7 +73,7 @@
           "bytes": 0
         },
         {
-          "url": "assets/main-BvenFZ9z.js",
+          "url": "assets/main-Bq21f8pv.js",
           "bytes": 0
         },
         {
@@ -134,17 +134,17 @@
     }
   },
   "memoria": {
-    "heapMB": 202,
+    "heapMB": 58,
     "geometriaEnJsMB": 5,
-    "vertices": 4532271,
+    "vertices": 4534071,
     "mallas": 795,
     "geometrias": 452,
     "texturas": 19
   },
   "vram": {
     "texturasMB": 234.7,
-    "geometriaMB": 294,
-    "totalMB": 528.8,
+    "geometriaMB": 294.1,
+    "totalMB": 528.9,
     "texturas": 14,
     "texturasSupuestas": 0,
     "atributos": 3046,
@@ -212,7 +212,7 @@
         "supuestos": 0
       },
       "hitos": {
-        "MB": 99.2,
+        "MB": 99.4,
         "atributos": {
           "position": 17.9,
           "normal": 4.5,
@@ -221,7 +221,7 @@
           "aVida": 3,
           "aAncla": 23.8,
           "aUv": 11.9,
-          "index": 8.4
+          "index": 8.5
         },
         "supuestos": 0
       }
@@ -234,17 +234,17 @@
   "cuadro": {
     "centro": {
       "llamadas": 325,
-      "triangulos": 3323178,
+      "triangulos": 3326418,
       "desglose": {
         "total": {
-          "triangulos": 3323178,
+          "triangulos": 3326418,
           "llamadas": 325,
           "principal": {
-            "triangulos": 1578004,
+            "triangulos": 1579624,
             "llamadas": 131
           },
           "sombras": {
-            "triangulos": 1745174,
+            "triangulos": 1746794,
             "llamadas": 194
           }
         },
@@ -291,32 +291,32 @@
           },
           "hitos": {
             "principal": {
-              "triangulos": 375193,
+              "triangulos": 376813,
               "llamadas": 18
             },
             "sombras": {
-              "triangulos": 398563,
+              "triangulos": 400183,
               "llamadas": 25
             }
           }
         }
       },
-      "medianaMs": 8.6,
-      "p90Ms": 10.7
+      "medianaMs": 15.5,
+      "p90Ms": 17.8
     },
     "valle": {
       "llamadas": 430,
-      "triangulos": 3099531,
+      "triangulos": 3102771,
       "desglose": {
         "total": {
-          "triangulos": 3099531,
+          "triangulos": 3102771,
           "llamadas": 430,
           "principal": {
-            "triangulos": 2499923,
+            "triangulos": 2501543,
             "llamadas": 350
           },
           "sombras": {
-            "triangulos": 599608,
+            "triangulos": 601228,
             "llamadas": 80
           }
         },
@@ -363,32 +363,32 @@
           },
           "hitos": {
             "principal": {
-              "triangulos": 413266,
+              "triangulos": 414886,
               "llamadas": 30
             },
             "sombras": {
-              "triangulos": 414596,
+              "triangulos": 416216,
               "llamadas": 32
             }
           }
         }
       },
-      "medianaMs": 11.2,
-      "p90Ms": 12.8
+      "medianaMs": 16.6,
+      "p90Ms": 18.4
     },
     "cerca": {
       "llamadas": 223,
-      "triangulos": 3504886,
+      "triangulos": 3508126,
       "desglose": {
         "total": {
-          "triangulos": 3504886,
+          "triangulos": 3508126,
           "llamadas": 223,
           "principal": {
-            "triangulos": 2258675,
+            "triangulos": 2260295,
             "llamadas": 105
           },
           "sombras": {
-            "triangulos": 1246211,
+            "triangulos": 1247831,
             "llamadas": 118
           }
         },
@@ -425,67 +425,67 @@
           },
           "hitos": {
             "principal": {
-              "triangulos": 344114,
+              "triangulos": 345734,
               "llamadas": 16
             },
             "sombras": {
-              "triangulos": 352411,
+              "triangulos": 354031,
               "llamadas": 18
             }
           }
         }
       },
-      "medianaMs": 9.6,
-      "p90Ms": 11.3
+      "medianaMs": 16.6,
+      "p90Ms": 19.4
     }
   },
   "detalleCasas": null,
   "presupuesto": [
     {
       "clave": "casasMs",
-      "valor": 5516,
+      "valor": 6571,
       "tope": 6000,
       "meta": 5000,
-      "pasa": true
+      "pasa": false
     },
     {
       "clave": "tareaMasLargaMs",
-      "valor": 368,
+      "valor": 374,
       "tope": 500,
       "meta": 200,
       "pasa": true
     },
     {
       "clave": "bytesAlAbrir",
-      "valor": 12823326,
+      "valor": 12823314,
       "tope": 11700000,
       "meta": 8000000,
       "pasa": false
     },
     {
       "clave": "heapMB",
-      "valor": 202,
+      "valor": 58,
       "tope": 270,
       "meta": 250,
       "pasa": true
     },
     {
       "clave": "triangulosCentro",
-      "valor": 3323178,
+      "valor": 3326418,
       "tope": 2000000,
       "meta": 2000000,
       "pasa": false
     },
     {
       "clave": "msPorCuadroCentro",
-      "valor": 8.6,
+      "valor": 15.5,
       "tope": 16.6,
       "meta": 16.6,
       "pasa": true
     },
     {
       "clave": "triangulosValle",
-      "valor": 3099531,
+      "valor": 3102771,
       "tope": 1500000,
       "meta": 1500000,
       "pasa": false
@@ -499,7 +499,7 @@
     },
     {
       "clave": "vramGeometriaMB",
-      "valor": 294,
+      "valor": 294.1,
       "tope": 320,
       "meta": 200,
       "pasa": true

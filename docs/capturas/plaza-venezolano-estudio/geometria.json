@@ -1,7 +1,7 @@
 {
   "base": "e2ca9ae62",
   "triangulosAntes": 3251,
-  "triangulosDespues": 4411,
+  "triangulosDespues": 6031,
   "plantasYColisionesIdenticas": true,
   "porEpoca": [
     {
@@ -27,12 +27,12 @@
     {
       "anio": 1936,
       "antes": 1503,
-      "despues": 1943
+      "despues": 3563
     },
     {
       "anio": 1946,
       "antes": 1575,
-      "despues": 2279
+      "despues": 3899
     }
   ]
 }
