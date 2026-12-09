@@ -1,6 +1,6 @@
 # Plaza El Venezolano: integración del estudio de seis épocas
 
-Tarea: T82.PSJ8. Base: `e2ca9ae62`. Estudio y modelos: [PR #3 de grunch/miraflores](https://github.com/grunch/miraflores/pull/3). [Investigación con 18 entradas bibliográficas y límites](https://github.com/grunch/miraflores/blob/feat/plaza-el-venezolano/docs/plaza-venezolano-investigacion.md).
+Tarea: T82.PSJ8. [PR de integración #661](https://github.com/grunch/caracas/pull/661). Base: `e2ca9ae62`. Estudio y modelos: [PR #3 de grunch/miraflores](https://github.com/grunch/miraflores/pull/3). [Investigación con 18 entradas bibliográficas y límites](https://github.com/grunch/miraflores/blob/feat/plaza-el-venezolano/docs/plaza-venezolano-investigacion.md).
 
 La plaza ya estaba implementada en las seis épocas. Esta integración incorpora las mejoras del estudio a ese hito y conserva su georreferencia, reloj, monumento, pilas, plantas, supresiones y colisiones. No añade otro modelo encima ni carga GLB.
 
