@@ -52,3 +52,9 @@ El presupuesto de carga de casas (6000 ms) falla en esa medición de main y pasa
 La lectura automática de heap antes de recoger basura varió de 58 a 290 MB. Para distinguir memoria retenida de temporales se ejecutó `node tools/arco-sculta/medir-heap.mjs URL_MAIN URL_RAMA`: después de `HeapProfiler.collectGarbage`, `Runtime.getHeapUsage` dio 11,76 → 11,68 MB usados y 30,187 → 30,206 MB de backing storage. No se presenta el salto transitorio como memoria retenida ni se omite del informe original.
 
 Los JSON completos y las capturas comparables de 1911 están en [capturas/arco-federacion-sculta](capturas/arco-federacion-sculta). No se midieron teléfonos ni otras GPU. La suite E2E puede usar la GPU disponible sin cambiar sus aserciones: `PUERTO_E2E=5262 CI=true npx playwright test --config tools/arco-sculta/playwright-gpu.config.mjs --workers=4`.
+
+## Fallos generales reproducidos en main
+
+Con la misma muestra y GPU, `tests/e2e/hitos.spec.js:89` y `:97` fallan tanto en main `5a40727ab` como en la rama: la diferencia de color entre el mercado de Plaza Bolívar de 1772 y 1843 es `4.262777758545481`, contra un límite `< 3`. El test y la plaza no se modifican en este PR; no se amplía la tolerancia. El contraste contra main terminó con 2 fallos y 1 aprobado en 45,6 s. Se conserva la salida en `capturas/arco-federacion-sculta/e2e-plaza-main.txt`.
+
+El fallo inicial de conducción no se reprodujo al ejecutarlo solo en main (9,8 s). El test del convento también pasó solo en main (7,9 s); los tiempos de espera de la primera ejecución aparecieron junto a errores de recuperación del contexto. La configuración auxiliar separa el backend de esa prueba, sin cambiar aserciones ni eliminar casos.

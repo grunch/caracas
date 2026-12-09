@@ -1,0 +1,52 @@
+
+Running 3 tests using 1 worker
+(node:1672915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+F(node:1673482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+F(node:1673894) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+·
+
+  1) [gpu] › tests/e2e/hitos.spec.js:89:1 › al cambiar de época cambia lo que se ve en la Plaza Bolívar: vacía, mercado, jardín con estatua 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 3
+    Received:   4.262777758545481
+
+      80 |   // 1578: sin hito, se ve la hoja; 1772 y 1843: el piso de tierra del mercado; desde 1889, la estatua en el centro
+      81 |   expect(distancia(vacia, mercado)).toBeGreaterThan(12)
+    > 82 |   expect(distancia(mercado, mercado43)).toBeLessThan(3)
+         |                                         ^
+      83 |   expect(distancia(mercado43, jardin)).toBeGreaterThan(12)
+      84 |   expect(distancia(jardin, damero)).toBeLessThan(25)
+      85 |   // la estatua de bronce sobre piedra oscura: el centro es más oscuro que la tierra del mercado
+        at verLaPlaza (/tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:82:41)
+        at /tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:94:3
+
+    Error Context: ../arco-base-plaza-results/hitos-al-cambiar-de-época--b11e9--mercado-jardín-con-estatua-gpu/error-context.md
+
+  2) [gpu] › tests/e2e/hitos.spec.js:97:1 › con el relieve real, el piso del mercado de la plaza se ve entero (T41b) 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 3
+    Received:   4.262777758545481
+
+      80 |   // 1578: sin hito, se ve la hoja; 1772 y 1843: el piso de tierra del mercado; desde 1889, la estatua en el centro
+      81 |   expect(distancia(vacia, mercado)).toBeGreaterThan(12)
+    > 82 |   expect(distancia(mercado, mercado43)).toBeLessThan(3)
+         |                                         ^
+      83 |   expect(distancia(mercado43, jardin)).toBeGreaterThan(12)
+      84 |   expect(distancia(jardin, damero)).toBeLessThan(25)
+      85 |   // la estatua de bronce sobre piedra oscura: el centro es más oscuro que la tierra del mercado
+        at verLaPlaza (/tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:82:41)
+        at /tmp/caracas-arco-sculta/tests/e2e/hitos.spec.js:102:3
+
+    Error Context: ../arco-base-plaza-results/hitos-con-el-relieve-real--efa22-la-plaza-se-ve-entero-T41b--gpu/error-context.md
+
+  2 failed
+    [gpu] › tests/e2e/hitos.spec.js:89:1 › al cambiar de época cambia lo que se ve en la Plaza Bolívar: vacía, mercado, jardín con estatua 
+    [gpu] › tests/e2e/hitos.spec.js:97:1 › con el relieve real, el piso del mercado de la plaza se ve entero (T41b) 
+  1 passed (45.6s)
