@@ -24,3 +24,10 @@ test('el calce mantiene luz y contorno e incluye la base de cada pedestal',async
   expect(arcoFederacion.planta.some(p=>puntoEnPoligono(px,p))).toBe(true);
  }
 });
+
+test('los dos grupos del pie apoyan en su suelo local y el cuerpo conserva el ancla central',()=>{
+ const d=construirHitos([arcoFederacion],coords);
+ const apoyos=new Set();
+ for(let i=0;i<d.anclas.length;i+=4)apoyos.add(`${d.anclas[i+2].toFixed(3)},${d.anclas[i+3].toFixed(3)}`);
+ expect(apoyos.size).toBe(3);
+});

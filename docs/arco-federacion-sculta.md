@@ -8,7 +8,7 @@ Solo la parte visual del hito `arco-federacion`. Se conserva el centro `[7568.5,
 
 El adaptador `arco-federacion-sculta.js` ajusta por tramos las coordenadas del estudio: ancho interior de 8,2→4,6 m, cuerpo 16→12,9 m; arranque, clave, cornisa y ático conservan las cotas del modelo anterior. Las esculturas sobresalen aproximadamente 3,76 m sobre el ático. Es una adaptación interpretativa al calce previo, no un nuevo levantamiento. El frente decorado queda hacia +b, al sur, como la cámara histórica existente.
 
-Los pedestales amplían solo el frente de las colisiones de los dos machones, dentro de la misma reserva; el vano queda abierto. El lienzo común integra las geometrías en la malla de hitos, con sus atributos de vida, tinta/color y apoyo en el relieve. No hay 231 draw calls: los objetos temporales se liberan tras pasarlos al lienzo.
+Los pedestales amplían solo el frente de las colisiones de los dos machones, dentro de la misma reserva; el vano queda abierto. Los pedestales y sus figuras toman el apoyo del suelo local bajo cada grupo para no quedar enterrados en la ladera. El lienzo común integra las geometrías en la malla de hitos, con sus atributos de vida, tinta/color y apoyo en el relieve. No hay 231 draw calls: los objetos temporales se liberan tras pasarlos al lienzo.
 
 ## Calidad y límites
 
@@ -30,3 +30,25 @@ El test añadido falla contra main porque la coronación anterior no supera 20 m
 Se ejecutan capturas antes/después con la misma cámara en 1911, medición del build y medición runtime con los mismos datos. Los resultados se adjuntan en esta carpeta de capturas y en la descripción del PR. La prueba a mano de una persona y las revisiones de CodeRabbit/Codex son requisitos pendientes antes de fusionar; las verificaciones de navegador del agente no se presentan como prueba humana.
 
 No cambia el pipeline ni se requiere publicar un nuevo release de datos por este cambio.
+
+## Comparación medida
+
+Builds de main `5a40727ab` y esta rama, datos completos `datos-2026-12-07-e2ca9ae`, época 1946, misma RTX 2060, escritorio y modo color. Medición estándar con `node tests/e2e/medir-rendimiento.mjs URL --epoca 1946 --gpu --salida archivo.json`. Son ejecuciones individuales: no se infiere una mejora de velocidad de las diferencias de tiempo.
+
+| Magnitud | main | Sculta |
+| --- | ---: | ---: |
+| Entrada, kB gzip | 257,4 | 257,5 |
+| Workers, kB gzip | 297,6 | 313,4 |
+| Casas listas, ms | 6923 | 5310 |
+| Tarea más larga, ms | 422 | 397 |
+| Triángulos, vista central | 3.631.986 | 3.646.938 |
+| Tiempo por cuadro central, ms | 14,1 | 11,3 |
+| Llamadas de dibujo, valle | 406 | 406 |
+| VRAM de geometría estimada, MB | 365,3 | 366,0 |
+| VRAM de texturas estimada, MB | 251,7 | 251,7 |
+
+El presupuesto de carga de casas (6000 ms) falla en esa medición de main y pasa en la rama. El presupuesto de workers se propone subir de 298 a 316 kB por los 15,8 kB añadidos; no se oculta el coste del nuevo modelo. La malla del arco pasa de 208 a 7.592 triángulos; las vistas pueden dibujar la geometría en varias pasadas.
+
+La lectura automática de heap antes de recoger basura varió de 58 a 290 MB. Para distinguir memoria retenida de temporales se ejecutó `node tools/arco-sculta/medir-heap.mjs URL_MAIN URL_RAMA`: después de `HeapProfiler.collectGarbage`, `Runtime.getHeapUsage` dio 11,76 → 11,68 MB usados y 30,187 → 30,206 MB de backing storage. No se presenta el salto transitorio como memoria retenida ni se omite del informe original.
+
+Los JSON completos y las capturas comparables de 1911 están en [capturas/arco-federacion-sculta](capturas/arco-federacion-sculta). No se midieron teléfonos ni otras GPU. La suite E2E puede usar la GPU disponible sin cambiar sus aserciones: `PUERTO_E2E=5262 CI=true npx playwright test --config tools/arco-sculta/playwright-gpu.config.mjs --workers=4`.

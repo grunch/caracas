@@ -24,7 +24,15 @@ export function arcoFederacionSculta(p,medidas) {
    const pos=o.geometry.attributes.position;
    for(let i=0;i<pos.count;i++)pos.setXYZ(i,...ajustarArco(pos.getX(i),pos.getY(i),pos.getZ(i),medidas));
    o.geometry.computeVertexNormals();
-   p.geo(o.geometry,{color:o.material.color.toArray(),mat:MAT.LISO});
+   // Las figuras del pie necesitan su propio apoyo en la cuesta: el ancla
+   // central del arco queda más abajo y enterraría los pedestales del frente.
+   let soporte=p;
+   const figura=o.name.match(/^(?:pedestal|mensula|ropaje|torso|cabeza|brazo)_(izq|der)$/);
+   if(figura){
+    const [a,,b]=ajustarArco(figura[1]==='izq'?-6.05:6.05,0,2.55,medidas);
+    soporte=p.en(a,0,b).apoyado().en(-a,0,-b);
+   }
+   soporte.geo(o.geometry,{color:o.material.color.toArray(),mat:MAT.LISO});
   });
  }finally{arco.traverse(o=>o.geometry?.dispose());materiales.forEach(m=>m.dispose())}
 }
