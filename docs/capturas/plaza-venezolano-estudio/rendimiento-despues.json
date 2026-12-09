@@ -1,0 +1,515 @@
+{
+  "url": "http://localhost:5253/",
+  "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2060/PCIe/SSE2, OpenGL ES 3.2)",
+  "conGpu": true,
+  "liviano": false,
+  "movil": false,
+  "calidad": {
+    "liviano": false,
+    "minimo": false
+  },
+  "ventana": [
+    1280,
+    800
+  ],
+  "año": 1936,
+  "hitos": {
+    "lineaDeTiempo": 924,
+    "arboles": 4426,
+    "listo": 5516,
+    "casas": 5516,
+    "primerasCasas": 5516
+  },
+  "tareas": {
+    "cuantas": 8,
+    "sumaMs": 1261,
+    "mayorMs": 368
+  },
+  "pedidos": {
+    "cuantos": 85,
+    "bytes": 12823326,
+    "mayores": [
+      {
+        "url": "datos/ciudad.pak",
+        "bytes": 6389827
+      },
+      {
+        "url": "datos/relieve.bin",
+        "bytes": 1376690
+      },
+      {
+        "url": "plano/suelo-2k.webp",
+        "bytes": 1357588
+      },
+      {
+        "url": "datos/arboles.bin",
+        "bytes": 919364
+      },
+      {
+        "url": "plano/crece.png",
+        "bytes": 899872
+      },
+      {
+        "url": "plano/chico.webp",
+        "bytes": 676404
+      },
+      {
+        "url": "plano/calles-1772.png",
+        "bytes": 404517
+      },
+      {
+        "url": "assets/main-BvenFZ9z.js",
+        "bytes": 158179
+      }
+    ]
+  },
+  "segundaVisita": {
+    "pagina": {
+      "cuantos": 85,
+      "bytes": 0,
+      "mayores": [
+        {
+          "url": "?sinintro",
+          "bytes": 0
+        },
+        {
+          "url": "assets/main-BvenFZ9z.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/preload-helper-DclECHGd.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/livianos-lib-B8eNpMvt.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/fichas-partes-ClliZBH9.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/three.core-CCmot0Y5.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/campos-textura-CdMdiWJb.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/vida-DJs5gqzb.js",
+          "bytes": 0
+        }
+      ]
+    },
+    "servicio": {
+      "cuantos": 6,
+      "bytes": 762,
+      "mayores": [
+        {
+          "url": "datos/manifiesto.json",
+          "bytes": 127
+        },
+        {
+          "url": "?sinintro",
+          "bytes": 127
+        },
+        {
+          "url": "datos/relieve-compacto.bin",
+          "bytes": 127
+        },
+        {
+          "url": "datos/ciudad-centro.pak",
+          "bytes": 127
+        },
+        {
+          "url": "datos/campos.json",
+          "bytes": 127
+        },
+        {
+          "url": "datos/arboles-compacto.bin",
+          "bytes": 127
+        }
+      ]
+    }
+  },
+  "memoria": {
+    "heapMB": 202,
+    "geometriaEnJsMB": 5,
+    "vertices": 4532271,
+    "mallas": 795,
+    "geometrias": 452,
+    "texturas": 19
+  },
+  "vram": {
+    "texturasMB": 234.7,
+    "geometriaMB": 294,
+    "totalMB": 528.8,
+    "texturas": 14,
+    "texturasSupuestas": 0,
+    "atributos": 3046,
+    "atributosSupuestos": 0,
+    "geometriaPorCategoria": {
+      "cielo": {
+        "MB": 0.1,
+        "atributos": {
+          "position": 0,
+          "normal": 0,
+          "uv": 0,
+          "index": 0
+        },
+        "supuestos": 0
+      },
+      "suelo": {
+        "MB": 9,
+        "atributos": {
+          "position": 1.4,
+          "normal": 1.4,
+          "uv": 0.9,
+          "aInfo": 1.8,
+          "aAncla": 0.9,
+          "index": 2.7
+        },
+        "supuestos": 0
+      },
+      "casas": {
+        "MB": 176.7,
+        "atributos": {
+          "position": 16.3,
+          "aFino": 8.1,
+          "normal": 8.1,
+          "aInfo": 21.7,
+          "aVida": 5.4,
+          "aAncla": 10.9,
+          "aPared": 32.6,
+          "aTecho": 43.4,
+          "aHistoria": 21.7,
+          "index": 8.5
+        },
+        "supuestos": 0
+      },
+      "trenes": {
+        "MB": 0.2,
+        "atributos": {
+          "position": 0.1,
+          "normal": 0.1,
+          "aColor": 0.1,
+          "aTren": 0,
+          "index": 0,
+          "instanceMatrix": 0
+        },
+        "supuestos": 0
+      },
+      "arboles": {
+        "MB": 8.8,
+        "atributos": {
+          "position": 0,
+          "normal": 0,
+          "aParte": 0,
+          "aArbol": 1.8,
+          "instanceMatrix": 7
+        },
+        "supuestos": 0
+      },
+      "hitos": {
+        "MB": 99.2,
+        "atributos": {
+          "position": 17.9,
+          "normal": 4.5,
+          "aColor": 17.9,
+          "aHito": 11.9,
+          "aVida": 3,
+          "aAncla": 23.8,
+          "aUv": 11.9,
+          "index": 8.4
+        },
+        "supuestos": 0
+      }
+    },
+    "enRenderer": {
+      "texturas": 19,
+      "geometrias": 452
+    }
+  },
+  "cuadro": {
+    "centro": {
+      "llamadas": 325,
+      "triangulos": 3323178,
+      "desglose": {
+        "total": {
+          "triangulos": 3323178,
+          "llamadas": 325,
+          "principal": {
+            "triangulos": 1578004,
+            "llamadas": 131
+          },
+          "sombras": {
+            "triangulos": 1745174,
+            "llamadas": 194
+          }
+        },
+        "categorias": {
+          "suelo": {
+            "principal": {
+              "triangulos": 235008,
+              "llamadas": 1
+            },
+            "sombras": {
+              "triangulos": 0,
+              "llamadas": 0
+            }
+          },
+          "casas": {
+            "principal": {
+              "triangulos": 378694,
+              "llamadas": 56
+            },
+            "sombras": {
+              "triangulos": 645671,
+              "llamadas": 100
+            }
+          },
+          "trenes": {
+            "principal": {
+              "triangulos": 3068,
+              "llamadas": 3
+            },
+            "sombras": {
+              "triangulos": 0,
+              "llamadas": 0
+            }
+          },
+          "arboles": {
+            "principal": {
+              "triangulos": 586040,
+              "llamadas": 52
+            },
+            "sombras": {
+              "triangulos": 700940,
+              "llamadas": 69
+            }
+          },
+          "hitos": {
+            "principal": {
+              "triangulos": 375193,
+              "llamadas": 18
+            },
+            "sombras": {
+              "triangulos": 398563,
+              "llamadas": 25
+            }
+          }
+        }
+      },
+      "medianaMs": 8.6,
+      "p90Ms": 10.7
+    },
+    "valle": {
+      "llamadas": 430,
+      "triangulos": 3099531,
+      "desglose": {
+        "total": {
+          "triangulos": 3099531,
+          "llamadas": 430,
+          "principal": {
+            "triangulos": 2499923,
+            "llamadas": 350
+          },
+          "sombras": {
+            "triangulos": 599608,
+            "llamadas": 80
+          }
+        },
+        "categorias": {
+          "suelo": {
+            "principal": {
+              "triangulos": 235008,
+              "llamadas": 1
+            },
+            "sombras": {
+              "triangulos": 0,
+              "llamadas": 0
+            }
+          },
+          "casas": {
+            "principal": {
+              "triangulos": 994392,
+              "llamadas": 196
+            },
+            "sombras": {
+              "triangulos": 185012,
+              "llamadas": 48
+            }
+          },
+          "trenes": {
+            "principal": {
+              "triangulos": 5876,
+              "llamadas": 7
+            },
+            "sombras": {
+              "triangulos": 0,
+              "llamadas": 0
+            }
+          },
+          "arboles": {
+            "principal": {
+              "triangulos": 851380,
+              "llamadas": 115
+            },
+            "sombras": {
+              "triangulos": 0,
+              "llamadas": 0
+            }
+          },
+          "hitos": {
+            "principal": {
+              "triangulos": 413266,
+              "llamadas": 30
+            },
+            "sombras": {
+              "triangulos": 414596,
+              "llamadas": 32
+            }
+          }
+        }
+      },
+      "medianaMs": 11.2,
+      "p90Ms": 12.8
+    },
+    "cerca": {
+      "llamadas": 223,
+      "triangulos": 3504886,
+      "desglose": {
+        "total": {
+          "triangulos": 3504886,
+          "llamadas": 223,
+          "principal": {
+            "triangulos": 2258675,
+            "llamadas": 105
+          },
+          "sombras": {
+            "triangulos": 1246211,
+            "llamadas": 118
+          }
+        },
+        "categorias": {
+          "suelo": {
+            "principal": {
+              "triangulos": 235008,
+              "llamadas": 1
+            },
+            "sombras": {
+              "triangulos": 0,
+              "llamadas": 0
+            }
+          },
+          "casas": {
+            "principal": {
+              "triangulos": 294872,
+              "llamadas": 39
+            },
+            "sombras": {
+              "triangulos": 336380,
+              "llamadas": 54
+            }
+          },
+          "arboles": {
+            "principal": {
+              "triangulos": 1384680,
+              "llamadas": 48
+            },
+            "sombras": {
+              "triangulos": 557420,
+              "llamadas": 46
+            }
+          },
+          "hitos": {
+            "principal": {
+              "triangulos": 344114,
+              "llamadas": 16
+            },
+            "sombras": {
+              "triangulos": 352411,
+              "llamadas": 18
+            }
+          }
+        }
+      },
+      "medianaMs": 9.6,
+      "p90Ms": 11.3
+    }
+  },
+  "detalleCasas": null,
+  "presupuesto": [
+    {
+      "clave": "casasMs",
+      "valor": 5516,
+      "tope": 6000,
+      "meta": 5000,
+      "pasa": true
+    },
+    {
+      "clave": "tareaMasLargaMs",
+      "valor": 368,
+      "tope": 500,
+      "meta": 200,
+      "pasa": true
+    },
+    {
+      "clave": "bytesAlAbrir",
+      "valor": 12823326,
+      "tope": 11700000,
+      "meta": 8000000,
+      "pasa": false
+    },
+    {
+      "clave": "heapMB",
+      "valor": 202,
+      "tope": 270,
+      "meta": 250,
+      "pasa": true
+    },
+    {
+      "clave": "triangulosCentro",
+      "valor": 3323178,
+      "tope": 2000000,
+      "meta": 2000000,
+      "pasa": false
+    },
+    {
+      "clave": "msPorCuadroCentro",
+      "valor": 8.6,
+      "tope": 16.6,
+      "meta": 16.6,
+      "pasa": true
+    },
+    {
+      "clave": "triangulosValle",
+      "valor": 3099531,
+      "tope": 1500000,
+      "meta": 1500000,
+      "pasa": false
+    },
+    {
+      "clave": "llamadasValle",
+      "valor": 430,
+      "tope": 200,
+      "meta": 200,
+      "pasa": false
+    },
+    {
+      "clave": "vramGeometriaMB",
+      "valor": 294,
+      "tope": 320,
+      "meta": 200,
+      "pasa": true
+    },
+    {
+      "clave": "vramTexturasMB",
+      "valor": 234.7,
+      "tope": 175,
+      "meta": 150,
+      "pasa": false
+    }
+  ]
+}

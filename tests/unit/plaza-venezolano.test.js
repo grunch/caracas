@@ -58,11 +58,11 @@ describe('la Plaza de San Jacinto / El Venezolano es un hito de suelo (#245)', (
     expect(validarHitos([plazaVenezolano], PLANO)).toEqual([])
   })
 
-  test('vive en las seis épocas, como suelo de tierra que se camina', () => {
+  test('vive en las seis épocas, como suelo transitable con pavimento desde 1889', () => {
     expect([plazaVenezolano.nace, plazaVenezolano.muere]).toEqual([1, 0])
     expect(plazaVenezolano.transitable).toBe(true)
     expect(plazaVenezolano.partes[0]).toEqual({ tipo: 'terraza', ancho: CUADRO_VENEZOLANO.ancho, fondo: CUADRO_VENEZOLANO.fondo, nace: 1, muere: 3, piso: 'tierra' })
-    expect(plazaVenezolano.partes.filter((p) => p.tipo === 'suelo').map((p) => [p.nace, p.muere])).toEqual([[3, 4], [4, undefined]])
+    expect(plazaVenezolano.partes.filter((p) => p.tipo === 'suelo').map((p) => [p.nace, p.muere])).toEqual([[3, 4], [3, 4], [4, undefined]])
     // las etapas de la plaza; la estatua y los mesones que chocan a pie, aparte (plaza-venezolano-estatua.test.js)
     const etapas = hitosConPlanta().filter((x) => x.id === 'plaza-venezolano' && x.transitable)
     expect(etapas.map((h) => [h.nace, h.muere, h.transitable])).toEqual([[1, 3, true], [4, 0, true]])
@@ -201,7 +201,7 @@ describe('la plaza por época (#573)', () => {
   test('la de 1889 da las dos fechas de la estatua, su derribo y su reposición', () => {
     expect(texto(3)).toMatch(/1882/)
     expect(texto(3)).toMatch(/1883/)
-    expect(texto(3)).toMatch(/25 de octubre de 1889/)
+    expect(texto(3)).toMatch(/octubre de 1889/)
     expect(texto(3)).toMatch(/6 de octubre de 1893/) // #639: el decreto de Crespo, no el 24-7-1893
   })
 

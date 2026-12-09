@@ -7,6 +7,8 @@
  * y más abajo en la cuesta: `sobreElSuelo` pone el pintor sobre una rasante sin largo en su punto (como la losa del
  * pedestal y el lecho de los puentes), a la altura del suelo de la plaza.
  */
+import { BoxGeometry } from 'three'
+import { piezasJaula } from './plaza-venezolano-jaulas.js'
 import { TONO, caja, tronco, barra, bulto, cornisa, vano } from './piezas.js'
 import { ALTO_SUELO_M } from './datos/trazado-suelo.js'
 
@@ -83,11 +85,17 @@ export function mesonDeFrutas(p, { largo = 2, ancho = 0.9, alto = 0.8 } = {}) {
 
 /** Jaulas de pájaros apiladas en el suelo: `pisos` jaulas, cada una algo más chica que la de abajo. */
 export function jaula(p, { pisos = 1 } = {}) {
-  let h = 0
-  for (let i = 0; i < pisos; i++) {
-    const k = 1 - 0.12 * i
-    caja(p.en(0, h, 0, i * 0.3), { ancho: 0.5 * k, alto: 0.36 * k, fondo: 0.36 * k, color: CAÑA, flota: i > 0 })
-    h += 0.36 * k
+  for (const { centro: [x, y, z], tamano: [ancho, alto, fondo] } of piezasJaula({ pisos })) {
+    if (alto > ancho * 2) {
+      // Los extremos de los postes quedan contra las tablas: sus tapas internas no se ven.
+      const g = new BoxGeometry(ancho, alto, fondo).translate(x, y, z)
+      const indices = Array.from(g.index.array)
+      g.setIndex([...indices.slice(0, 12), ...indices.slice(24)])
+      g.clearGroups()
+      p.geo(g, { color: CAÑA, flota: true })
+    } else {
+      caja(p.en(x, y - alto / 2, z), { ancho, alto, fondo, color: CAÑA, flota: y - alto / 2 > 0.001 })
+    }
   }
 }
 

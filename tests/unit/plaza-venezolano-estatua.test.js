@@ -129,7 +129,8 @@ describe('los puestos de frutas y flores junto al mercado, y los pajareros (#639
       const { ys, apoyos, triangulos } = pintar((p) => dibujar(sobreElSuelo(p, 3, 4)))
       expect(Math.min(...ys)).toBeCloseTo(ALTO_SUELO_M, 6)
       expect(new Set(apoyos)).toEqual(new Set([APOYO.RASANTE]))
-      expect(triangulos).toBeLessThanOrEqual(48)
+      // Jaula abierta: seis cajas (72 triángulos); mesón: tres (36).
+      expect(triangulos).toBeLessThanOrEqual(72)
     }
   })
 
