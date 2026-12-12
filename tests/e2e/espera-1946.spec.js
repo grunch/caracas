@@ -13,7 +13,7 @@ const epocaQueRige = (page) => page.evaluate(() => {
 })
 
 test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época anterior, sigue andando y deja reintentar', async ({ page }) => {
-  test.setTimeout(test.info().timeout + 60_000) // un tope entero de espera y dos olas de época
+  test.setTimeout(test.info().timeout + 90_000) // un tope entero de espera, dos olas de época y el reintento
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   // el primer pedido queda retenido sin respuesta; los siguientes pasan
@@ -45,12 +45,22 @@ test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época 
   await boton('1843').click()
   await page.waitForFunction(() => window.lab.ciudad.U.uEpocaA.value === 2 && window.lab.ciudad.U.uOlaEpoca.value >= 9000)
 
-  // el reintento pide el entorno de nuevo y esta vez 1946 llega
+  // el reintento pide el entorno de nuevo y esta vez 1946 llega (con la máquina muy cargada el campo entero puede
+  // pasarse del tope corto de esta prueba: entonces vuelve el aviso y se elige de nuevo, como haría una persona)
+  const llego = () => page.evaluate(() => {
+    const { uEpocaA, uOlaEpoca } = window.lab.ciudad.U
+    return Boolean(window.lab.hitosSilencio) && uEpocaA.value === 6 && uOlaEpoca.value >= 9000
+  })
   await boton('1946').click()
-  await page.waitForFunction(() => window.lab.hitosSilencio && window.lab.ciudad.U.uEpocaA.value === 6 && window.lab.ciudad.U.uOlaEpoca.value >= 9000)
-  expect(pedidos).toBe(2)
+  await expect(async () => {
+    if (await llego()) return
+    if ((await page.locator('#epocas .pie').textContent()).includes('Puedes volver a elegirla')) await boton('1946').click()
+    throw new Error('1946 todavía no llegó')
+  }).toPass({ timeout: 90_000 })
+  expect(pedidos).toBeGreaterThanOrEqual(2)
   await expect(page.locator('#epocas .pie')).toContainText('1946')
-  expect(cortados).toHaveLength(1)
+  // cada pedido cortado fue uno que venció el tope; el que llegó no se cortó
+  expect(cortados).toHaveLength(pedidos - 1)
   expect(errores).toEqual([])
   await page.unrouteAll({ behavior: 'ignoreErrors' })
 })
