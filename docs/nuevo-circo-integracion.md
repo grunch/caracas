@@ -68,6 +68,22 @@ La cámara se mantiene fija durante la secuencia 1936 → 1946 → 1936 → 1911
 |---|---|---|
 | ![Tendidos continuos](capturas/palco-625/base-1936.webp) | ![Palco al sureste](capturas/palco-625/rama-1936.webp) | ![Gradas restituidas](capturas/palco-625/rama-1946.webp) |
 
+La vista de [1911](capturas/palco-625/rama-1911.webp) muestra el Antiguo Matadero.
+Las capturas originales de 1936 antes y después de pasar por 1946 coinciden byte por byte.
+
+### Coste de T82.NC1
+
+En la malla del Nuevo Circo se pasa de 26.398 a 25.218 triángulos, incluidos
+24.592 compartidos, 164 del palco y 462 del tramo de tendido de 1946.
+Se omiten las caras inferiores ocultas de los sectores. El límite global sigue intacto.
+
+Mediciones del visor en [main 335b0919](mediciones/palco-625/main.json) y
+[la rama](mediciones/palco-625/rama.json), con Vite en desarrollo y
+`medir-rendimiento.mjs --liviano --sin-entrada --epoca 1936`.
+Se mantuvieron las 66 llamadas en la vista del valle. Ambas versiones excedieron
+los presupuestos de tiempo de casas, tarea más larga y bytes de arranque.
+Una medición por versión con renderizado por software no estima los tiempos en GPU.
+
 ## Solar, relieve y vida
 
 La reserva es la unión de círculo y portada, no una manzana completa. El modo
