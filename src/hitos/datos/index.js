@@ -97,7 +97,6 @@ export const HITOS = Object.freeze([
   maternidadConcepcionPalacios, // #263: el cuerpo original de 1938, en 1946
   quintaAnauco, // #262: la casa de hacienda de 1797, desde 1843
   hipodromo, // #266: la pista del hipódromo de El Paraíso, por plano, desde 1911
-  yerbera, // #640: béisbol en San Agustín, 1936 y 1946
   ...parques, // #265: el Parque Carabobo como suelo propio desde 1889
   hotelMajestic, // #103: el hotel de 1930 frente al Teatro Municipal, en 1936 y 1946
   hotelAvila, // #372: el Hotel Ávila de San Bernardino, en 1946
@@ -145,6 +144,7 @@ export const HITOS = Object.freeze([
   escuelaPolitecnica, // #597: la Escuela Politécnica (n.º 44 de Mestre) en la esquina de El Mamey, solo en 1889
   mercadoGanados, // #598: el Mercado de Ganados (n.º 33 de Mestre) en San Martín, como suelo, solo en 1889
   quintaGuzman, // #603: la Quinta Guzmán (rótulo de Mestre) junto al Cuartel San Carlos, solo en 1889
+  yerbera, // #640: béisbol en San Agustín, 1936 y 1946
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
