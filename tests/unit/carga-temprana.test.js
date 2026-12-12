@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 
 // El script de index.html que pide los datos antes de que llegue el JS del visor (src/temprano.js lo recoge). No es
@@ -16,9 +16,10 @@ const asentar = async () => { for (let k = 0; k < 20; k++) await Promise.resolve
 /**
  * Corre el script con una red y una página de mentira. Cada pedido queda pendiente hasta que el test lo responde, y
  * se rechaza si lo cancelan (como `fetch` con su `signal`). `visor` hace lo que hace src/main.js y el script mira:
- * poner su lienzo en #view cuando hay renderer, o marcar `body.sin-webgl` cuando no pudo crearlo.
+ * poner su lienzo en #view cuando hay renderer, o marcar `body.sin-webgl` cuando no pudo crearlo. `busqueda`: la
+ * de la dirección (`?esperacentro=ms`).
  */
-function arrancar() {
+function arrancar(busqueda = '') {
   const pedidos = []
   const fetchFalso = (url, opciones = {}) => {
     const pedido = { url, opciones, cancelado: false }
@@ -49,7 +50,7 @@ function arrancar() {
     otroCambio: avisar, // algo más cambia en lo que el script mira
   }
   const window = {}
-  new Function('window', 'fetch', 'document', 'MutationObserver', guion)(window, fetchFalso, document, MiradorFalso)
+  new Function('window', 'fetch', 'document', 'MutationObserver', 'location', guion)(window, fetchFalso, document, MiradorFalso, { search: busqueda })
   const de = (url) => pedidos.filter((p) => p.url === url)
   return { window, pedidos, de, tempranos: window.__temprano, visor }
 }
@@ -152,6 +153,179 @@ describe('el script de index.html: sin WebGL se corta el 3D (#663)', () => {
     await new Promise((ok) => setTimeout(ok, 20))
     process.off('unhandledRejection', anotar)
     expect(sueltos).toEqual([])
+  })
+})
+
+describe('el script de index.html: el centro que no avanza no retiene a la ciudad (#663)', () => {
+  const ESPERA = 8000 // el límite por omisión
+  /** Una respuesta 200 cuyo cuerpo entrega el test trozo a trozo; si cancelan el pedido, la lectura falla. */
+  function conCuerpoRetenido(pedido) {
+    let control
+    const cuerpo = new ReadableStream({ start(c) { control = c } })
+    pedido.opciones.signal?.addEventListener('abort', () => { try { control.error(new DOMException('cancelado', 'AbortError')) } catch { /* ya cerrado */ } })
+    pedido.responder(new Response(cuerpo, { status: 200, headers: { 'content-type': 'application/octet-stream' } }))
+    return { trozo: (bytes) => control.enqueue(new Uint8Array(bytes)), cerrar: () => control.close() }
+  }
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  test('sin respuesta del centro, al vencer el límite se cancela y sale el pak entero, una sola vez', async () => {
+    // Arrange
+    const { de, visor, tempranos } = arrancar()
+    visor.ponerLienzo()
+
+    // Act: casi todo el límite sin noticias
+    await vi.advanceTimersByTimeAsync(ESPERA - 1)
+
+    // Assert: todavía se lo espera
+    expect(de(CENTRO)[0].cancelado).toBe(false)
+    expect(de(ENTERO)).toHaveLength(0)
+
+    // Act: vence
+    await vi.advanceTimersByTimeAsync(2)
+
+    // Assert
+    expect(de(CENTRO)[0].cancelado).toBe(true)
+    expect(de(ENTERO)).toHaveLength(1)
+    // el visor recibe un «no está» que no se reintenta (src/temprano.js): no vuelve a pedir el centro
+    const r = await tempranos[CENTRO]
+    expect(r.ok).toBe(false)
+    expect(r.status).toBeGreaterThanOrEqual(400)
+    expect(r.status).toBeLessThan(500)
+
+    // Act: pasa mucho más tiempo
+    await vi.advanceTimersByTimeAsync(10 * ESPERA)
+
+    // Assert: ni otro pak entero ni otro centro
+    expect(de(ENTERO)).toHaveLength(1)
+    expect(de(CENTRO)).toHaveLength(1)
+  })
+
+  test('cabeceras que llegan sin cuerpo: el límite corre igual desde las cabeceras', async () => {
+    const { de, visor, tempranos } = arrancar()
+    visor.ponerLienzo()
+    await vi.advanceTimersByTimeAsync(ESPERA - 1000)
+    conCuerpoRetenido(de(CENTRO)[0]) // llegan las cabeceras y nada más
+
+    await vi.advanceTimersByTimeAsync(ESPERA - 1)
+    expect(de(ENTERO)).toHaveLength(0) // las cabeceras cuentan como actividad
+
+    await vi.advanceTimersByTimeAsync(2)
+    expect(de(CENTRO)[0].cancelado).toBe(true)
+    expect(de(ENTERO)).toHaveLength(1)
+    expect((await tempranos[CENTRO]).ok).toBe(false)
+  })
+
+  test('un centro lento pero con progreso no se cancela, aunque tarde varias veces el límite', async () => {
+    const { de, visor, tempranos } = arrancar()
+    visor.ponerLienzo()
+    const cuerpo = conCuerpoRetenido(de(CENTRO)[0])
+
+    // un trozo cada tres cuartos del límite, diez veces
+    for (let k = 0; k < 10; k++) {
+      await vi.advanceTimersByTimeAsync(ESPERA * 0.75)
+      cuerpo.trozo([k])
+    }
+    expect(de(CENTRO)[0].cancelado).toBe(false)
+    expect(de(ENTERO)).toHaveLength(0) // el entero no compite con un centro que avanza
+
+    cuerpo.cerrar()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(de(ENTERO)).toHaveLength(1)
+    const r = await tempranos[CENTRO]
+    expect(r.ok).toBe(true)
+    expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+
+    // el reloj quedó apagado: nada se cancela después
+    await vi.advanceTimersByTimeAsync(10 * ESPERA)
+    expect(de(CENTRO)[0].cancelado).toBe(false)
+    expect(de(ENTERO)).toHaveLength(1)
+  })
+
+  test('un cuerpo que empieza y se detiene se cancela al límite contado desde el último trozo', async () => {
+    const { de, visor } = arrancar()
+    visor.ponerLienzo()
+    const cuerpo = conCuerpoRetenido(de(CENTRO)[0])
+    await vi.advanceTimersByTimeAsync(ESPERA / 2)
+    cuerpo.trozo([1])
+
+    await vi.advanceTimersByTimeAsync(ESPERA - 1)
+    expect(de(ENTERO)).toHaveLength(0)
+
+    await vi.advanceTimersByTimeAsync(2)
+    expect(de(CENTRO)[0].cancelado).toBe(true)
+    expect(de(ENTERO)).toHaveLength(1)
+  })
+
+  test('un error del centro (404 o la red) suelta al entero enseguida, sin esperar el límite, y apaga el reloj', async () => {
+    for (const soltar of [(p) => p.responder(respuesta(404)), (p) => p.fallar(new TypeError('red'))]) {
+      const { de, visor } = arrancar()
+      visor.ponerLienzo()
+      soltar(de(CENTRO)[0])
+      await vi.advanceTimersByTimeAsync(0)
+      expect(de(ENTERO)).toHaveLength(1)
+
+      await vi.advanceTimersByTimeAsync(10 * ESPERA)
+      expect(de(CENTRO)[0].cancelado).toBe(false)
+      expect(de(ENTERO)).toHaveLength(1)
+    }
+  })
+
+  test('una llegada tardía, después del límite, no cambia nada: ni otro entero ni un centro a destiempo', async () => {
+    const { de, visor, tempranos } = arrancar()
+    visor.ponerLienzo()
+    await vi.advanceTimersByTimeAsync(ESPERA + 1)
+    expect(de(ENTERO)).toHaveLength(1)
+
+    // Act: el servidor contesta al fin (el pedido ya está cancelado)
+    de(CENTRO)[0].responder(respuesta())
+    await vi.advanceTimersByTimeAsync(ESPERA)
+
+    // Assert
+    expect(de(ENTERO)).toHaveLength(1)
+    expect((await tempranos[CENTRO]).ok).toBe(false)
+  })
+
+  test('si el centro venció antes de que hubiera renderer, el entero sale al haberlo; sin WebGL, nunca', async () => {
+    const con = arrancar()
+    await vi.advanceTimersByTimeAsync(ESPERA + 1)
+    expect(con.de(ENTERO)).toHaveLength(0)
+    con.visor.ponerLienzo()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(con.de(ENTERO)).toHaveLength(1)
+
+    const sin = arrancar()
+    sin.visor.quedarSinWebgl()
+    await vi.advanceTimersByTimeAsync(10 * ESPERA)
+    expect(sin.de(CENTRO)[0].cancelado).toBe(true)
+    expect(sin.de(ENTERO)).toHaveLength(0)
+  })
+
+  test('el límite es configurable con ?esperacentro=ms; un valor que no sirve deja el de siempre', async () => {
+    const corto = arrancar('?sinintro&esperacentro=500')
+    corto.visor.ponerLienzo()
+    await vi.advanceTimersByTimeAsync(499)
+    expect(corto.de(ENTERO)).toHaveLength(0)
+    await vi.advanceTimersByTimeAsync(2)
+    expect(corto.de(ENTERO)).toHaveLength(1)
+
+    for (const malo of ['?esperacentro=', '?esperacentro=nada', '?esperacentro=-5', '?esperacentro=0', '?esperacentro=Infinity']) {
+      const { de, visor } = arrancar(malo)
+      visor.ponerLienzo()
+      await vi.advanceTimersByTimeAsync(ESPERA - 1)
+      expect(de(ENTERO), malo).toHaveLength(0)
+      await vi.advanceTimersByTimeAsync(2)
+      expect(de(ENTERO), malo).toHaveLength(1)
+    }
+  })
+
+  test('avisa por la consola que el centro se dejó de esperar', async () => {
+    const avisos = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    arrancar()
+    await vi.advanceTimersByTimeAsync(ESPERA + 1)
+    expect(avisos).toHaveBeenCalledTimes(1)
+    expect(avisos.mock.calls[0][0]).toMatch(/centro/)
+    avisos.mockRestore()
   })
 })
 
