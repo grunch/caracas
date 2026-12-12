@@ -490,6 +490,20 @@ describe('crearServidor', () => {
       await dejarCorrer()
       expect(guardadas(caches, CACHE_DATOS)).toEqual(['datos/ciudad.pak?sha256=aaa'])
     })
+    it('si la respuesta no se deja copiar, llega igual y no deja ningún lugar ocupado', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(1) })
+      const caches = cachesFalsas()
+      const sinCopia = vi.fn(async () => ({ ok: true, cuerpo: 'js', clone() { throw new TypeError('ya tiene quien la lea') } }))
+      const pedir = (p, opciones) => (String(p.url ?? p).endsWith('main-abc.js') ? sinCopia() : red.pedir(p, opciones))
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      expect((await s.responder(pedido('assets/main-abc.js'), plano.opciones)).cuerpo).toBe('js')
+      expect(plano.pendientes).toEqual([])
+      // el único lugar sigue libre: lo siguiente se copia y se guarda
+      expect((await s.responder(pedido('assets/a1.js'), plano.opciones)).cuerpo).toBe('js 1')
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_APP)).toEqual(['assets/a1.js'])
+    })
     it('lo que la página avisa que bajó espera su lugar como lo demás, y no repite lo que ya se está guardando', async () => {
       const red = redFalsa({ ...publicado('aaa'), ...conAssets(3) })
       const { caches, cuenta, soltar } = cachesLentas()

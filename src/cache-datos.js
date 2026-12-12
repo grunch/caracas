@@ -122,8 +122,12 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     let tarea = () => bajarYGuardar(d)
     if (copiando < copiasALaVez) {
       // la copia se saca ahora: después de entregarla, la respuesta ya tiene quien la lea
-      const copia = respuesta.clone()
-      tarea = () => asentar(d, copia)
+      try {
+        const copia = respuesta.clone()
+        tarea = () => asentar(d, copia)
+      } catch {
+        return respuesta // no se deja copiar: se entrega igual y se guardará otra vez
+      }
     }
     enSegundoPlano(turno(d.clave, tarea).catch(() => {}))
     return respuesta
