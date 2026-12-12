@@ -31,6 +31,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T10.CI1 | Métricas de Playwright (#672) | T10 | Informes por tanda y resumen de tiempos | 🔄 En revisión |
 | T10.CI2 | Reparto de Playwright (#672) | T10.CI1 | Inventario exacto en las cinco tandas | 🔄 En revisión |
 | T10.CI3 | Selección en observación (#672) | T10.CI2 | Diff del PR completo y registro de exclusiones | 🔄 En revisión |
+| T10.CI4 | Coste de renderizado de las pruebas (#672) | T10.CI3 | Mantener interacciones y medir la ola de 1946 | 🔄 En revisión |
 | T11 | **Pipeline reproducible**: `npm run datos` corre todo el pipeline de 1936 (y luego el de las épocas) con caché por paso y verifica conteos esperados | T08 | desde los `original.tif`, un comando regenera `public/` idéntico (hash) | ✅ #6 |
 | T12 | **Muestra de datos chica** para E2E y CI: un recorte de 1 km² alrededor de la plaza (plano, `.pak`, suelo) generado por el pipeline | T11 | los E2E corren en CI sin los datos pesados | ✅ #60: la muestra (`tools/muestra.mjs`) viaja como `muestra.tar.gz` en el release `datos-*` y el CI la baja con `npm run datos:bajar -- --muestra` |
 

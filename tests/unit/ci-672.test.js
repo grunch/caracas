@@ -76,3 +76,13 @@ test('recorre todas las páginas y no confunde un PR grande con su primera pági
   expect(clasificar((await cambiosDelPR(meta, leer)).rutas).perfil).toBe('completo')
   await expect(cambiosDelPR({ ...meta, changed_files: 3001 }, leer)).rejects.toThrow()
 })
+
+import { casasSinPaleta } from '../e2e/paletas-modernas.js'
+
+test('solo exige paleta a las casas en pie en el corte y detecta el dato ausente', () => {
+  const vida = Uint32Array.from([4 + 8 * 5, 5, 6, 4])
+  const paletas = Uint8Array.from([0, 1, 0])
+  expect(casasSinPaleta({ vida, paletas }, 4)).toEqual([0, 3])
+  expect(casasSinPaleta({ vida, paletas }, 5)).toEqual([3])
+  expect(casasSinPaleta({ vida, paletas }, 6)).toEqual([2, 3])
+})
