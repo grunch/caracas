@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { conTope, crearPedidoReintentable } from '../../src/pedido-reintentable.js'
+import { conTope, crearPedidoReintentable, urlCancelable } from '../../src/pedido-reintentable.js'
 
 /** Una promesa que se resuelve o se rechaza a mano. */
 function retenida() {
@@ -21,6 +21,16 @@ describe('conTope', () => {
     const esperado = expect(resultado).rejects.toThrow('no respondió')
     await vi.advanceTimersByTimeAsync(1000)
     await esperado
+  })
+
+  it('marca el error del tope para distinguirlo del fallo del pedido', async () => {
+    vi.useFakeTimers()
+    const vencido = conTope(new Promise(() => {}), 50, 'tarde').catch((e) => e)
+    await vi.advanceTimersByTimeAsync(50)
+    const propio = await conTope(Promise.reject(new Error('404')), 50, 'tarde').catch((e) => e)
+
+    expect((await vencido).vencio).toBe(true)
+    expect(propio.vencio).toBeUndefined()
   })
 
   it('no rechaza antes de que venza el tope', async () => {
@@ -98,10 +108,10 @@ describe('crearPedidoReintentable', () => {
   it('le dice al intento abandonado que su resultado ya no sirve, y al nuevo que el suyo sí', async () => {
     const intentos = []
     const instalados = []
-    const pedido = crearPedidoReintentable((vigente) => {
+    const pedido = crearPedidoReintentable((señal) => {
       const r = retenida()
       intentos.push(r)
-      return r.promesa.then((v) => { if (vigente()) instalados.push(v) })
+      return r.promesa.then((v) => { if (!señal.aborted) instalados.push(v) })
     })
 
     pedido.pedir()
@@ -117,7 +127,7 @@ describe('crearPedidoReintentable', () => {
   it('descarta también el resultado tardío de un intento abandonado sin reintento', async () => {
     const r = retenida()
     const instalados = []
-    const pedido = crearPedidoReintentable((vigente) => r.promesa.then((v) => { if (vigente()) instalados.push(v) }))
+    const pedido = crearPedidoReintentable((señal) => r.promesa.then((v) => { if (!señal.aborted) instalados.push(v) }))
 
     const abandonado = pedido.pedir()
     pedido.abandonar()
@@ -142,11 +152,74 @@ describe('crearPedidoReintentable', () => {
     expect(lanzar).toHaveBeenCalledTimes(2)
   })
 
+  it('un lanzamiento que falla al llamarlo cuenta como intento fallido y se puede repetir', async () => {
+    const lanzar = vi.fn()
+      .mockImplementationOnce(() => { throw new Error('ni arrancó') })
+      .mockImplementationOnce(() => Promise.resolve('datos'))
+    const pedido = crearPedidoReintentable(lanzar)
+
+    await expect(pedido.pedir()).rejects.toThrow('ni arrancó')
+
+    await expect(pedido.pedir()).resolves.toBe('datos')
+  })
+
+  it('abandonar aborta la señal del intento pendiente, para cortar sus pedidos de red', () => {
+    const señales = []
+    const pedido = crearPedidoReintentable((señal) => { señales.push(señal); return new Promise(() => {}) })
+
+    pedido.pedir()
+    pedido.abandonar()
+    pedido.pedir()
+
+    expect(señales.map((s) => s.aborted)).toEqual([true, false])
+  })
+
+  it('no aborta la señal de lo que ya llegó', async () => {
+    let suSeñal
+    const pedido = crearPedidoReintentable((señal) => { suSeñal = señal; return Promise.resolve('datos') })
+
+    await pedido.pedir()
+    pedido.abandonar()
+
+    expect(suSeñal.aborted).toBe(false)
+  })
+
   it('abandonar sin ningún pedido no hace nada', () => {
     const lanzar = vi.fn(() => Promise.resolve())
     const pedido = crearPedidoReintentable(lanzar)
 
     expect(() => pedido.abandonar()).not.toThrow()
     expect(lanzar).not.toHaveBeenCalled()
+  })
+})
+
+describe('urlCancelable', () => {
+  it('pide con la señal dada y entrega la URL del blob recibido', async () => {
+    const blob = { tipo: 'blob de prueba' }
+    const pedir = vi.fn(() => Promise.resolve({ ok: true, blob: () => Promise.resolve(blob) }))
+    const crearUrl = vi.fn(() => 'blob:prueba')
+    const señal = new AbortController().signal
+
+    const url = await urlCancelable('plano/1946/crece.webp', señal, { pedir, crearUrl })
+
+    expect(url).toBe('blob:prueba')
+    expect(pedir).toHaveBeenCalledWith('plano/1946/crece.webp', { signal: señal })
+    expect(crearUrl).toHaveBeenCalledWith(blob)
+  })
+
+  it('rechaza con la ruta y el estado cuando el servidor no la tiene', async () => {
+    const pedir = () => Promise.resolve({ ok: false, status: 404 })
+
+    await expect(urlCancelable('plano/1946/crece.webp', null, { pedir })).rejects.toThrow('plano/1946/crece.webp: 404')
+  })
+
+  it('rechaza cuando abortan el pedido', async () => {
+    const control = new AbortController()
+    const pedir = (_, { signal }) => new Promise((_ok, mal) => signal.addEventListener('abort', () => mal(signal.reason)))
+
+    const resultado = urlCancelable('plano/1946/crece.webp', control.signal, { pedir })
+    control.abort()
+
+    await expect(resultado).rejects.toThrow()
   })
 })
