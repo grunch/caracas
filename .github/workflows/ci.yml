@@ -75,7 +75,10 @@ jobs:
       # Los datos reales no están en el repo (ver .gitignore): los E2E corren sobre la muestra (T12),
       # 1 km² alrededor de la plaza del release datos-* más nuevo, verificada contra su sha256.
       - name: Muestra de datos para los E2E
-        run: npm run datos:bajar -- --muestra
+        run: |
+          npm run datos:bajar -- --muestra | tee "$RUNNER_TEMP/muestra.log"
+          sed -nE 's/^(datos-[0-9a-f-]+): .*/CI_RELEASE=\1/p' "$RUNNER_TEMP/muestra.log" >> "$GITHUB_ENV"
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # el release de datos es del repo principal: en un fork, GITHUB_REPOSITORY no tiene ningún datos-*
@@ -85,7 +88,19 @@ jobs:
         # segundo intento con el índice recargado suele bastar
         run: npx playwright install --with-deps chromium || (sleep 30 && sudo apt-get update && npx playwright install --with-deps chromium)
       - name: E2E
-        run: npx playwright test --shard=${{ matrix.tanda }}/5 --reporter=line,html
+        run: npx playwright test --shard=${{ matrix.tanda }}/5 --reporter=line,html,./tools/ci/reportero.mjs
+        env:
+          CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_CABEZA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Métricas de Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-metricas-${{ matrix.tanda }}
+          path: metricas-e2e.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
       - name: Reporte de Playwright
         if: failure()
         uses: actions/upload-artifact@v4
