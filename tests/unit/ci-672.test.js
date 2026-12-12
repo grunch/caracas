@@ -35,3 +35,120 @@ test('rechaza omisiones y duplicados y escapa rutas tratadas como regex por Play
   expect(re.test('/tmp/proyecto/' + ruta)).toBe(true)
   expect(re.test('/tmp/proyecto/' + ruta + '.otra')).toBe(false)
 })
+
+import { clasificar, cambiosDelPR, seleccionar } from '../../tools/ci/plan.mjs'
+
+test('el diff acumulado prevalece aunque el último commit solo toque el plan', () => {
+  const plan = 'specs/07-plan-de-implementacion.md'
+  expect(clasificar([plan]).perfil).toBe('documentacion')
+  expect(clasificar([plan, 'src/hitos/partes.js']).perfil).toBe('completo')
+  expect(clasificar(['tools/geo/estilos.py']).perfil).toBe('completo')
+  expect(clasificar(['fuentes/imagenes/README.md']).perfil).toBe('completo')
+  expect(clasificar([]).perfil).toBe('completo')
+  const mixto = clasificar(['src/yerbera-fichas.js', 'src/hitos/datos/yerbera.js'])
+  expect(mixto.archivos).toContain('tests/e2e/a-pie.spec.js')
+  expect(mixto.archivos).toContain('tests/e2e/fichas.spec.js')
+  expect(() => seleccionar(mixto, [])).toThrow()
+})
+
+test('la API del PR debe coincidir en ambos SHA, número de archivos y lado anterior de un rename', async () => {
+  const meta = { base: { sha: 'A' }, head: { sha: 'B' }, changed_files: 1 }
+  const cambios = [{ status: 'renamed', previous_filename: 'scripts/x', filename: 'README.md' }]
+  const leer = async ruta => ruta.includes('/files') ? cambios : meta
+  const { rutas } = await cambiosDelPR(meta, leer)
+  expect(clasificar(rutas).perfil).toBe('completo')
+  await expect(cambiosDelPR({ ...meta, base: { sha: 'C' } }, leer)).rejects.toThrow()
+  await expect(cambiosDelPR({ ...meta, changed_files: 2 }, leer)).rejects.toThrow()
+  await expect(cambiosDelPR(meta, async ruta => ruta.includes('/files') ? [] : meta)).rejects.toThrow()
+})
+
+test('la supresión de una spec, los helpers y las rutas inciertas requieren todo', () => {
+  expect(clasificar(['tests/e2e/marcas.spec.js']).perfil).toBe('parcial')
+  expect(clasificar(['tests/e2e/marcas.spec.js'], ['tests/e2e/marcas.spec.js']).perfil).toBe('completo')
+  expect(clasificar(['tests/e2e/datos.js']).perfil).toBe('completo')
+  expect(clasificar(['.github/workflows/ci.yml']).perfil).toBe('completo')
+})
+
+test('recorre todas las páginas y no confunde un PR grande con su primera página documental', async () => {
+  const meta = { base: { sha: 'A' }, head: { sha: 'B' }, changed_files: 101 }
+  const docs = Array.from({ length: 100 }, (_, i) => ({ filename: 'docs/d' + i + '.md', status: 'modified' }))
+  const leer = async ruta => !ruta ? meta : ruta.endsWith('=1') ? docs : [{ filename: 'src/main.js', status: 'modified' }]
+  expect(clasificar((await cambiosDelPR(meta, leer)).rutas).perfil).toBe('completo')
+  await expect(cambiosDelPR({ ...meta, changed_files: 3001 }, leer)).rejects.toThrow()
+})
+
+import { casasSinPaleta } from '../e2e/paletas-modernas.js'
+
+test('solo exige paleta a las casas en pie en el corte y detecta el dato ausente', () => {
+  const vida = Uint32Array.from([4 + 8 * 5, 5, 6, 4])
+  const paletas = Uint8Array.from([0, 1, 0])
+  expect(casasSinPaleta({ vida, paletas }, 4)).toEqual([0, 3])
+  expect(casasSinPaleta({ vida, paletas }, 5)).toEqual([3])
+  expect(casasSinPaleta({ vida, paletas }, 6)).toEqual([2, 3])
+})
+
+import { decidir, validarResultado } from '../../tools/ci/resultado.mjs'
+
+const propuesta = clasificar(['src/yerbera-fichas.js'])
+const activar = { CI_SELECTIVO: 'true', CI_PERFILES: 'documentacion,parcial', GITHUB_EVENT_NAME: 'pull_request' }
+
+test('la activación es explícita por perfil y el escape completo domina', () => {
+  expect(decidir(propuesta, {}).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, CI_SELECTIVO: 'false' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, CI_PERFILES: 'documentacion' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, GITHUB_EVENT_NAME: 'push' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, GITHUB_EVENT_NAME: 'schedule' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, CI_FORZAR: 'true' }).perfil).toBe('completo')
+  expect(decidir(propuesta, activar).perfil).toBe('parcial')
+  expect(decidir(clasificar(['README.md']), activar).tandas).toEqual([])
+})
+
+test('resultado distingue la omisión autorizada de una tanda fallida, cancelada o incompleta', () => {
+  const jobs = { plan: 'success', js: 'success', python: 'success', e2e: 'success' }
+  const plan = { perfil: 'completo', tandas: [1, 2], archivos: [] }
+  const inventario = ['a', 'b'].map(id => ({ id, archivo: id }))
+  const informes = inventario.map(({ id, archivo }, i) => ({
+    tanda: i + 1, estado: 'passed', sha: 'sha', muestra: 'datos', version: '1', run: '42',
+    esperadas: [id], intentos: [{ id, archivo, estado: 'passed' }],
+  }))
+  const validar = (cambios = {}) => validarResultado({ plan, jobs, inventario, informes, sha: 'sha', run: '42', ...cambios })
+  expect(() => validar()).not.toThrow()
+  for (const e2e of ['failure', 'cancelled', 'skipped']) expect(() => validar({ jobs: { ...jobs, e2e } })).toThrow()
+  expect(() => validar({ informes: informes.slice(1) })).toThrow()
+  for (const cambio of [{ sha: 'otra' }, { run: '99' }, { estado: 'incompleto' }, { muestra: 'otra' },
+    { intentos: [] }, { esperadas: ['b'] }, { tanda: 2 }]) {
+    expect(() => validar({ informes: [{ ...informes[0], ...cambio }, informes[1]] })).toThrow()
+  }
+  const docs = { plan: decidir(clasificar(['README.md']), activar), jobs: { ...jobs, python: 'skipped', e2e: 'skipped' }, informes: [] }
+  expect(() => validar(docs)).not.toThrow()
+  expect(() => validar({ ...docs, jobs: { ...docs.jobs, js: 'failure' } })).toThrow()
+  expect(() => validar({ plan: { ...plan, perfil: 'parcial', archivos: ['a', 'b'] },
+    informes: [{ ...informes[0], intentos: [{ id: 'a', archivo: 'a', estado: 'skipped' }] }, informes[1]] })).toThrow()
+})
+
+import { sello, reutilizable } from '../../tools/ci/noche.mjs'
+
+test('solo reutiliza otra ejecución completa exitosa de main para el mismo entorno y datos', () => {
+  const env = { GITHUB_SHA: 'abc', ImageVersion: '1', GITHUB_RUN_ID: '2' }
+  const clave = sello(env, 'datos-1', 'hash')
+  expect(clave).toBeTruthy()
+  expect(sello(env, 'datos-2', 'hash')).not.toBe(clave)
+  expect(sello(env, 'datos-1', 'otro')).not.toBe(clave)
+  expect(sello({ ...env, ImageVersion: '2' }, 'datos-1', 'hash')).not.toBe(clave)
+  expect(sello({}, 'datos-1', 'hash')).toBeFalsy()
+  const run = { id: 1, head_sha: 'abc', head_branch: 'main', event: 'push', conclusion: 'success',
+    path: '.github/workflows/ci.yml', status: 'completed' }
+  expect(reutilizable(env, run)).toBe(true)
+  for (const cambio of [{ id: 2 }, { event: 'pull_request' }, { head_sha: 'otra' }, { conclusion: 'failure' },
+    { conclusion: 'cancelled' }, { head_branch: 'otra' }, { path: 'otro.yml' }]) {
+    expect(reutilizable(env, { ...run, ...cambio })).toBe(false)
+  }
+})
+
+test('un éxito nocturno previo no cubre un job fallido', () => {
+  const jobs = { plan: 'success', js: 'skipped', python: 'skipped', e2e: 'skipped' }
+  const plan = { perfil: 'vigente', previa: 42 }
+  expect(() => validarResultado({ plan, jobs })).not.toThrow()
+  expect(() => validarResultado({ plan, jobs: { ...jobs, js: 'failure' } })).toThrow()
+  expect(() => validarResultado({ plan: { perfil: 'vigente' }, jobs })).toThrow()
+})

@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  schedule:
+    - cron: '23 6 * * *'
   push:
     branches: [main]
   # A pedido, para volver a correr los E2E contra un release de datos recién publicado: las guardias que
@@ -11,14 +13,55 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    name: Plan de pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      propuesta: ${{ steps.plan.outputs.propuesta }}
+      perfil: ${{ steps.plan.outputs.perfil }}
+      plan: ${{ steps.plan.outputs.plan }}
+      tandas: ${{ steps.plan.outputs.tandas }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Identificar la muestra nocturna
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATOS_REPO: grunch/caracas
+        run: |
+          npm run datos:bajar -- --muestra | tee "$RUNNER_TEMP/muestra.log"
+          sed -nE 's/^(datos-[0-9a-f-]+): .*/CI_RELEASE=\1/p' "$RUNNER_TEMP/muestra.log" >> "$GITHUB_ENV"
+      - id: plan
+        run: node tools/ci/planificar.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_REPARTO: ${{ vars.CI_REPARTO }}
+          CI_SELECTIVO: ${{ vars.CI_SELECTIVO }}
+          CI_PERFILES: ${{ vars.CI_PERFILES }}
+          CI_FORZAR: ${{ vars.CI_FORZAR }}
+
   js:
+    needs: plan
+    if: needs.plan.outputs.perfil != 'vigente'
     name: JS (vitest, build)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -29,20 +72,39 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Documentación y plan
+        if: needs.plan.outputs.perfil == 'documentacion'
+        run: npx vitest run tests/unit/plan-al-dia.test.js tests/unit/triaje.test.js tests/unit/ci-672.test.js
+      - name: Inventario E2E independiente
+        if: needs.plan.outputs.perfil != 'documentacion'
+        run: npx playwright test --list --reporter=./tools/ci/inventario.mjs
+        env:
+          CI_LISTA: lista.json
+      - uses: actions/upload-artifact@v4
+        if: needs.plan.outputs.perfil != 'documentacion'
+        with:
+          name: inventario-e2e
+          path: lista.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
       - name: Tests unitarios
+        if: needs.plan.outputs.perfil != 'documentacion'
         run: npx vitest run
       # Solo avisa: un PR del pipeline se fusiona antes de que se puedan publicar sus datos. Además lista las
       # guardias que validan esos datos publicados, que con el release viejo no prueban nada del cambio (#473).
       - name: ¿Los datos publicados siguen al día?
-        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        if: needs.plan.outputs.perfil != 'documentacion' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
         run: npm run datos:al-dia
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build
+        if: needs.plan.outputs.perfil != 'documentacion'
         run: npx vite build
       # el JS que se baja al abrir, los workers y el service worker no pasan de su tope (specs/10-rendimiento.md)
       - name: Presupuesto del build
+        if: needs.plan.outputs.perfil != 'documentacion'
         run: node tools/rendimiento/presupuesto-build.mjs
 
   # Los E2E dibujan por software (SwiftShader) y son lo lento del CI: van en tandas paralelas, por archivo.
@@ -58,13 +120,15 @@ jobs:
   # abiertos a la vez la cola de corridas ya era el cuello de botella del repo (13 encoladas). Si algún día la tanda
   # más lenta vuelve a acercarse a este tope haciendo trabajo de verdad, entonces sí toca repartir en más tandas.
   e2e:
-    name: E2E (Playwright, tanda ${{ matrix.tanda }} de 5)
+    needs: plan
+    if: needs.plan.outputs.perfil != 'documentacion' && needs.plan.outputs.perfil != 'vigente'
+    name: E2E (Playwright, tanda ${{ matrix.tanda }} de ${{ strategy.job-total }})
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        tanda: [1, 2, 3, 4, 5]
+        tanda: ${{ fromJSON(needs.plan.outputs.tandas) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -90,6 +154,8 @@ jobs:
       - name: E2E
         run: node tools/ci/playwright.mjs ${{ matrix.tanda }}
         env:
+          CI_PLAN: ${{ needs.plan.outputs.plan }}
+          CI_PROPUESTA: ${{ needs.plan.outputs.propuesta }}
           CI_REPARTO: ${{ vars.CI_REPARTO }}
           CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           CI_CABEZA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -111,6 +177,8 @@ jobs:
           retention-days: 7
 
   python:
+    needs: plan
+    if: needs.plan.outputs.perfil != 'documentacion' && needs.plan.outputs.perfil != 'vigente'
     name: Python (pytest de tools/geo)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -130,3 +198,48 @@ jobs:
       - run: npm ci
       - name: Tests (todos con imágenes sintéticas)
         run: python -m pytest tools/geo/tests -q
+
+  resultado:
+    name: resultado
+    if: always()
+    needs: [plan, js, python, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.perfil != 'documentacion' && needs.js.result == 'success' && needs.e2e.result == 'success'
+        with:
+          name: inventario-e2e
+          path: inventario
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.perfil != 'documentacion' && needs.js.result == 'success' && needs.e2e.result == 'success'
+        with:
+          pattern: e2e-metricas-*
+          path: informes
+      - name: Comprobar todos los trabajos y pruebas previstos
+        id: final
+        run: node tools/ci/final.mjs
+        env:
+          CI_REPARTO: ${{ vars.CI_REPARTO }}
+          CI_PLAN: ${{ needs.plan.outputs.plan }}
+          PLAN: ${{ needs.plan.result }}
+          JS: ${{ needs.js.result }}
+          PYTHON: ${{ needs.python.result }}
+          E2E: ${{ needs.e2e.result }}
+
+      - uses: actions/upload-artifact@v4
+        if: steps.final.outputs.sello
+        with:
+          name: ${{ steps.final.outputs.sello }}
+          path: inventario/lista.json
+          overwrite: true
+          retention-days: 14
+      - name: Seguimiento nocturno
+        if: failure() && github.event_name == 'schedule'
+        run: echo "CI completo fallido. Mantenedores de CI, revisar $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"

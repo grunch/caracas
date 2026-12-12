@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { seleccionar } from './plan.mjs'
 import { comprobarIds, parametros, repartir } from './repartir.mjs'
 
 const cli = createRequire(import.meta.url).resolve('@playwright/test/cli')
@@ -18,14 +19,17 @@ function listar(args) {
 }
 
 function ejecutar() {
-  const total = 5
-  const todas = listar([])
+  const plan = process.env.CI_PLAN ? JSON.parse(process.env.CI_PLAN) : null
+  const total = plan?.tandas.length ?? 5
+  const inventario = listar([])
+  const todas = plan ? seleccionar(plan, inventario) : inventario
   const ids = pruebas => pruebas.map(t => t.id)
   comprobarIds(ids(todas), ids(todas))
   let pesos
   try { pesos = leer('tools/ci/duraciones.json') } catch { console.warn('Sin histórico legible') }
   const grupos = process.env.CI_REPARTO === 'nativo' ? null : repartir(todas.map(t => t.archivo), pesos, total)
-  const args = i => grupos ? parametros(grupos[i - 1].archivos) : ['--shard=' + i + '/' + total]
+  const incluir = plan?.perfil === 'parcial' ? parametros(plan.archivos) : []
+  const args = i => grupos ? parametros(grupos[i - 1].archivos) : [...incluir, '--shard=' + i + '/' + total]
   const cantidad = grupos?.length ?? total
   console.log('Previsión por tanda (s)', grupos?.map(g => g.segundos) ?? 'reparto nativo')
   for (const f of grupos?.flatMap(g => g.nuevos) ?? []) console.warn('Archivo sin histórico', f)
