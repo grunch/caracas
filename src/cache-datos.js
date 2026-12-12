@@ -80,7 +80,11 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   let huellasPedidas = null
   let copiando = 0
   const enEspera = []
-  const guardando = new Set() // las claves que ya tienen quien las guarde: dos pestañas no copian lo mismo
+  // las claves que ya tienen quien las guarde: dos pestañas no copian lo mismo. Vale para lo que no cambia bajo
+  // su clave (el JS con hash, un dato con su sha); la página y el manifiesto cambian sin cambiar de clave
+  const guardando = new Set()
+  const ultima = new Map() // de cada clave que cambia (`d.cambia`), la última respuesta que llegó
+  const escribiendo = new Map() // y su escritura en curso: la siguiente espera a que termine
 
   // si no se puede guardar o leer (la cuota llena, el almacenamiento bloqueado), lo bajado se entrega igual
   // y lo guardado cuenta como que no está
@@ -111,14 +115,28 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   async function asentar(d, copia) {
     if (!copia.ok) return
     if (d.dato && ((await huellaDe(copia)) !== d.dato.sha || (await servidor.huellas()).get(d.dato.ruta) !== d.dato.sha)) return
-    await (await caches.open(d.nombre)).put(d.clave, copia)
+    const escribir = async () => (await caches.open(d.nombre)).put(d.clave, copia)
+    if (!d.cambia) return escribir()
+    ultima.set(d.clave, copia)
+    // de lo que cambia queda guardado lo último que llegó: cada escritura espera a la anterior de su clave, y la
+    // que ya no es la última no escribe
+    const anterior = escribiendo.get(d.clave)
+    const esta = (async () => {
+      await anterior
+      if (ultima.get(d.clave) === copia) await escribir()
+    })().catch(() => {}).finally(() => {
+      if (escribiendo.get(d.clave) === esta) escribiendo.delete(d.clave)
+      if (ultima.get(d.clave) === copia) ultima.delete(d.clave)
+    })
+    escribiendo.set(d.clave, esta)
+    return esta
   }
   /** Lo pide y lo guarda, sin entregarlo a nadie. */
   const bajarYGuardar = async (d) => asentar(d, await pedir(d.pedido.url ?? d.pedido, d.opciones))
 
   /** Entrega `respuesta`, recién llegada de la red, y deja en marcha (`enSegundoPlano`) el guardarla. */
   function entregar(respuesta, enSegundoPlano, d) {
-    if (!respuesta.ok || guardando.has(d.clave)) return respuesta
+    if (!respuesta.ok || (!d.cambia && guardando.has(d.clave))) return respuesta
     let tarea = () => bajarYGuardar(d)
     if (copiando < copiasALaVez) {
       // la copia se saca ahora: después de entregarla, la respuesta ya tiene quien la lea
@@ -141,7 +159,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
 
   /** De la red, y se guarda; si la red falla, lo guardado. */
   async function redPrimero(pedido, clave, enSegundoPlano) {
-    const d = { nombre: CACHE_APP, clave, pedido, opciones: { cache: 'no-cache' } }
+    const d = { nombre: CACHE_APP, clave, pedido, opciones: { cache: 'no-cache' }, cambia: true }
     try {
       return entregar(await pedir(pedido, d.opciones), enSegundoPlano, d)
     } catch (e) {

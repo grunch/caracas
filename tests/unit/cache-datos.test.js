@@ -388,6 +388,8 @@ describe('crearServidor', () => {
       caches.open = async (nombre) => ({ ...(await abrir(nombre)), async put() { throw new DOMException('lleno', 'QuotaExceededError') } })
       const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 1 })
       const plano = segundoPlano()
+      await s.huellas()
+      await dejarCorrer() // la escritura del manifiesto, que también falla, ya devolvió el único lugar
       for (const [ruta, cuerpo] of [['datos/ciudad.pak', 'pak aaa'], ['plano/chico.webp', 'chico'], ['assets/main-abc.js', 'js']]) {
         expect((await s.responder(pedido(ruta), plano.opciones)).cuerpo).toBe(cuerpo)
         await expect(plano.terminar()).resolves.toBeDefined()
