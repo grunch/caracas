@@ -1,5 +1,5 @@
 // Medición de rendimiento del sitio (no es un test; specs/10-rendimiento.md):
-//   node tests/e2e/medir-rendimiento.mjs [url] [--gpu] [--liviano] [--movil] [--salida archivo.json] [--estricto]
+//   node tests/e2e/medir-rendimiento.mjs [url] [--gpu] [--liviano] [--movil] [--epoca año] [--sin-entrada] [--salida archivo.json] [--estricto]
 // --movil emula un teléfono (390 × 844 a 3×, táctil) con la CPU 4 veces más lenta y la red «4G lenta» de
 // Lighthouse (tools/rendimiento/movil-lib.mjs, #422 D1). El presupuesto es de escritorio: con --movil no se
 // compara. Con o sin --movil, la medición trae la VRAM estimada de texturas y geometría (`vram`).
@@ -9,11 +9,18 @@
 // (heap de JS y arreglos de geometría) y lo que se dibuja por cuadro en tres vistas. Imprime un JSON y la
 // comparación con tools/rendimiento/presupuesto.json. Conviene medir el sitio construido (`npm run build` y
 // `npx vite preview`) con los datos completos: el servidor de desarrollo sirve los módulos sin empaquetar.
+// Además (#663): las marcas del arranque que no esperan a `lab.ready` (`marcas`: primer plano pintado, primera
+// baldosa visible, centro listo para mover), con los bytes que habían viajado hasta cada una; lo que cuesta
+// pasar a la época de --epoca (`cambioDeEpoca`); y, en otra visita en frío con la bienvenida, la entrada como
+// la ve una persona, con el primer cuadro después de un arrastre (`entrada`; --sin-entrada la saltea).
 // --gpu usa la GPU del equipo, sin tope de vsync: solo así el tiempo por cuadro dice algo (con SwiftShader,
 // que es lo que hay en el CI, no se mide). --estricto sale con error si algún tope medido no pasa.
 import { chromium } from '@playwright/test'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { PERFIL_MOVIL, opcionesDeContexto, ventanaDe, condicionesDeRed, usaMipmaps, estimarVram } from '../../tools/rendimiento/movil-lib.mjs'
+import { crearRegistroDeRed, instalarMarcas, marcasConBytes } from '../../tools/rendimiento/marcas-lib.mjs'
+import { BALDOSAS_DEL_CENTRO } from '../../src/ciudad-centro.js'
+import { TEXTO_INTRO } from '../../src/intro.js'
 import { desglosarCuadro, resumirGeometria, presupuestoDeEpoca, mediana, percentil, resumirPedidos, resumirTareas, compararConPresupuesto, informeDelPresupuesto, mensajeDeEspera, funcionesDeEspera, conPlazo } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
 const args = process.argv.slice(2)
@@ -38,10 +45,11 @@ if(valorDe('--vistas'))Object.assign(VISTAS,JSON.parse(readFileSync(valorDe('--v
 
 // para ver también lo que pide el service worker por su cuenta (Playwright lo trae detrás de esta variable)
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ??= '1'
-const navegador = await chromium.launch({
+const lanzar = () => chromium.launch({
   args: GPU ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
+const navegador = await lanzar()
 const contexto = await navegador.newContext(opcionesDeContexto(MOVIL))
 const pagina = await contexto.newPage()
 pagina.on('pageerror', (e) => console.error('pageerror:', e.message))
@@ -49,7 +57,8 @@ pagina.on('pageerror', (e) => console.error('pageerror:', e.message))
 // La única espera del guion (#492): hasta que se cumplan todas las `condiciones` ({ nombre: (arg) => valor },
 // evaluadas en la página) o `ESPERA_MS`. Si se agota, dice cuáles no llegaron en vez de un TimeoutError pelado.
 const PLAZO_DIAGNOSTICO_MS = 5000 // leer el estado tras agotar la espera: si el hilo está trabado, no esperarlo
-const esperar = async (que, condiciones, arg = null) => {
+// (`esperarEn(página)` da la espera de esa página: la visita de la entrada, #663, es otra)
+const esperarEn = (pagina) => async (que, condiciones, arg = null) => {
   const { leer, todas } = funcionesDeEspera(condiciones)
   try {
     await pagina.waitForFunction(todas, arg, { timeout: ESPERA_MS, polling: 50 })
@@ -59,27 +68,47 @@ const esperar = async (que, condiciones, arg = null) => {
     throw new Error(mensajeDeEspera({ que, ms: ESPERA_MS, url: pagina.url(), estado, causa }), { cause: error })
   }
 }
+const esperar = esperarEn(pagina)
 
-// los pedidos, con los bytes que viajaron de verdad (comprimidos), por el protocolo de DevTools
-const cdp = await contexto.newCDPSession(pagina)
-await cdp.send('Network.enable')
-// el teléfono: CPU y red frenadas en la sesión de la página, antes de abrirla
-if (MOVIL) {
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: PERFIL_MOVIL.cpu })
-  await cdp.send('Network.emulateNetworkConditions', condicionesDeRed(PERFIL_MOVIL.red))
+/**
+ * Lo que se le pone a una página antes de abrirla: el registro de sus pedidos, con los bytes que viajaron de
+ * verdad (comprimidos) y cuándo, por el protocolo de DevTools; el teléfono (CPU y red frenadas en la sesión de
+ * la página); las tareas largas y las marcas del arranque (tools/rendimiento/marcas-lib.mjs).
+ */
+async function instrumentar(deContexto, dePagina, { conGesto = false } = {}) {
+  const sesion = await deContexto.newCDPSession(dePagina)
+  await sesion.send('Network.enable')
+  if (MOVIL) {
+    await sesion.send('Emulation.setCPUThrottlingRate', { rate: PERFIL_MOVIL.cpu })
+    await sesion.send('Network.emulateNetworkConditions', condicionesDeRed(PERFIL_MOVIL.red))
+  }
+  const registro = crearRegistroDeRed()
+  sesion.on('Network.requestWillBeSent', registro.alPedir)
+  // lo que va llegando se suma: una descarga todavía en curso cuando se corta la medición cuenta lo que ya viajó
+  sesion.on('Network.dataReceived', registro.alRecibir)
+  // al terminar, el total exacto (con las cabeceras) reemplaza a la suma
+  sesion.on('Network.loadingFinished', registro.alTerminar)
+  await dePagina.addInitScript(() => {
+    window.__largas = []
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__largas.push([Math.round(e.startTime), Math.round(e.duration)]) })
+      .observe({ entryTypes: ['longtask'] })
+  })
+  await dePagina.addInitScript(instalarMarcas, { centro: [...BALDOSAS_DEL_CENTRO], conGesto })
+  return registro
 }
-const pedidos = new Map()
-cdp.on('Network.requestWillBeSent', (e) => pedidos.set(e.requestId, { url: e.request.url }))
-// lo que va llegando se suma: una descarga todavía en curso cuando se corta la medición cuenta lo que ya viajó
-cdp.on('Network.dataReceived', (e) => { const p = pedidos.get(e.requestId); if (p) p.bytes = (p.bytes ?? 0) + e.encodedDataLength })
-// al terminar, el total exacto (con las cabeceras) reemplaza a la suma
-cdp.on('Network.loadingFinished', (e) => { const p = pedidos.get(e.requestId); if (p) p.bytes = e.encodedDataLength })
-
-await pagina.addInitScript(() => {
-  window.__largas = []
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__largas.push([Math.round(e.startTime), Math.round(e.duration)]) })
-    .observe({ entryTypes: ['longtask'] })
-})
+/** Las marcas que dejó el instrumento en la página, fechadas desde `desde` y con sus bytes. */
+const leerMarcas = async (dePagina, registro, desde) => {
+  const { ms, origenMs } = await dePagina.evaluate(ORIGEN_Y_MARCAS)
+  return marcasConBytes({ ms, origenMs, t0: desde, red: registro })
+}
+// (el origen de `performance.now()` en el reloj de pared, leído ahora: `timeOrigin` se aparta de él con las horas)
+const ORIGEN_Y_MARCAS = () => ({ ms: window.__marcas.ms, gesto: window.__marcas.gesto, largas: window.__largas, origenMs: Date.now() - performance.now() })
+const MARCAS_DEL_ARRANQUE = {
+  'el primer plano pintado': () => 'primerPlano' in window.__marcas.ms,
+  'la primera baldosa visible': () => 'primeraBaldosa' in window.__marcas.ms,
+  'el centro listo para mover': () => 'centroListo' in window.__marcas.ms,
+}
+const red = await instrumentar(contexto, pagina)
 
 const t0 = Date.now()
 // la primera visita, sin service worker (?sinsw): si tomara la página a mitad de la carga, parte de los
@@ -101,10 +130,13 @@ await Promise.all([
   hito('primerasCasas', () => window.lab?.ready && (window.lab.casas ? window.lab.casas.baldosas.length > 0 : window.lab.casasListas)),
   hito('lineaDeTiempo', () => Boolean(window.lab?.lineaDeTiempo)),
   hito('arboles', () => Boolean(window.lab?.arboles)),
+  // las marcas que no esperan a `lab.ready` (#663): las anota la página, cuadro a cuadro
+  esperar('las marcas del arranque', MARCAS_DEL_ARRANQUE),
 ])
+const marcas = await leerMarcas(pagina, red, t0)
 await pagina.waitForTimeout(QUIETO_MS)
 
-const alAbrir = resumirPedidos([...pedidos.values()], url)
+const alAbrir = resumirPedidos(red.lista(), url)
 const tareas = resumirTareas(await pagina.evaluate(() => window.__largas))
 // el nivel que eligió el sitio (src/calidad.js): con --movil, el lado corto lo pone liviano por su cuenta
 const calidad = await pagina.evaluate(() => ({ liviano: window.lab.liviano, minimo: window.lab.minimo }))
@@ -114,11 +146,21 @@ const gpu = await pagina.evaluate(() => {
 })
 
 // la época que se mide (--epoca), después de las medidas del arranque: esa ventana sigue sin tocar nada
+// (y lo que cuesta ese cambio, #663: hasta que llegan sus datos y arranca la ola, y hasta que la ola termina)
+const alElegir = Date.now()
 await pagina.evaluate(e=>window.lab.lineaDeTiempo.elegir(e),epoca)
+await esperar(`los datos de la época ${años[epoca-1]}`, { 'la época elegida': (e) => window.lab.ciudad.U.uEpocaA.value === e }, epoca)
+const conDatos = Date.now()
 await esperar(`la época ${años[epoca-1]}`, {
   'la época elegida': (e) => window.lab.ciudad.U.uEpocaA.value === e,
   'la ola de la época terminada': () => window.lab.ciudad.U.uOlaEpoca.value >= 9000,
 }, epoca)
+const conOla = Date.now()
+// el sitio abre en la primera época: elegirla otra vez no cambia nada, y no hay cambio que medir
+const cambioDeEpoca = epoca === 1 ? null : {
+  año: años[epoca-1], datosMs: conDatos - alElegir, olaMs: conOla - alElegir,
+  ...red.entre(red.aRelojDeRed(alElegir), red.aRelojDeRed(conOla), url),
+}
 // la ciudad en pie y en color, que es como se mira
 await pagina.evaluate(() => {
   const { levantar, alternarColor, ciudad } = window.lab
@@ -306,16 +348,71 @@ if (conServicio) {
     delServicio.push({ url: pedido.url(), bytes: tamaños ? tamaños.responseHeadersSize + tamaños.responseBodySize : 0 })
   }
   contexto.on('requestfinished', anotar)
-  pedidos.clear()
+  red.vaciar()
   await abrir('la segunda visita, con el service worker')
   contexto.off('requestfinished', anotar)
-  segundaVisita = { pagina: resumirPedidos([...pedidos.values()], url), servicio: resumirPedidos(delServicio, url) }
+  segundaVisita = { pagina: resumirPedidos(red.lista(), url), servicio: resumirPedidos(delServicio, url) }
 }
 await navegador.close()
 
+/**
+ * La entrada como la ve una persona (#663): otra visita en frío, sin `?sinintro`, en un navegador recién
+ * abierto (sin caché, sin service worker, sin el recuerdo de la bienvenida y sin los shaders ya compilados por
+ * la visita anterior). Con el centro listo para mover se cierra la
+ * bienvenida con «Entrar» y enseguida se arrastra la vista con el ratón (también con --movil: el puntero es de
+ * ratón, no un dedo): el primer cuadro tras el gesto es el primero que se dibuja con la cámara ya movida.
+ */
+const ARRASTRE = { pasos: 12, pasoPx: 10, pausaMs: 40 }
+async function medirEntrada() {
+  const navegadorDeEntrada = await lanzar()
+  const contextoDeEntrada = await navegadorDeEntrada.newContext(opcionesDeContexto(MOVIL))
+  const entrada = await contextoDeEntrada.newPage()
+  entrada.on('pageerror', (e) => console.error('pageerror (entrada):', e.message))
+  const redDeEntrada = await instrumentar(contextoDeEntrada, entrada, { conGesto: true })
+  const esperarEntrada = esperarEn(entrada)
+  const inicio = Date.now()
+  await entrada.goto(`${url}?sinsw${extra}`, { waitUntil: 'commit', timeout: ESPERA_MS })
+  await esperarEntrada('la entrada con la bienvenida', { 'la bienvenida a la vista': () => 'bienvenida' in window.__marcas.ms, ...MARCAS_DEL_ARRANQUE })
+  await entrada.getByRole('button', { name: TEXTO_INTRO.entrar, exact: true }).click()
+  const cierreMs = Date.now() - inicio
+  const [ancho, alto] = ventanaDe(MOVIL)
+  const centro = [ancho / 2, alto / 2]
+  // la bienvenida se va desvaneciendo (src/acerca.css): hasta que suelta el lienzo, un arrastre no movería la vista
+  await esperarEntrada('el lienzo libre en el centro de la ventana', { 'el lienzo bajo el puntero': ([x, y]) => document.elementFromPoint(x, y)?.tagName === 'CANVAS' }, centro)
+  await entrada.mouse.move(...centro)
+  await entrada.mouse.down()
+  for (let i = 1; i <= ARRASTRE.pasos; i++) {
+    await entrada.mouse.move(centro[0] + i * ARRASTRE.pasoPx, centro[1])
+    await entrada.waitForTimeout(ARRASTRE.pausaMs)
+  }
+  await entrada.mouse.up()
+  await esperarEntrada('el primer cuadro tras el gesto', { 'un cuadro con la cámara movida': () => window.__marcas.gesto?.cerrado === true })
+  const { gesto, origenMs, largas } = await entrada.evaluate(ORIGEN_Y_MARCAS)
+  const marcasDeEntrada = await leerMarcas(entrada, redDeEntrada, inicio)
+  const alPrimerCuadro = origenMs + gesto.primerCuadroMs
+  // El instrumento marcó el cuadro en que llegó lo último, aunque fuera antes del gesto.
+  await esperarEntrada('la ciudad entera en la entrada', { 'las casas y los árboles': () => Number.isFinite(window.__marcas.ciudadCompletaMs) })
+  const completa = origenMs + await entrada.evaluate(() => window.__marcas.ciudadCompletaMs)
+  await navegadorDeEntrada.close()
+  return {
+    marcas: marcasDeEntrada, cierreMs,
+    gesto: {
+      inicioMs: Math.round(origenMs + gesto.abajoMs - inicio),
+      // desde que el navegador recibió el primer movimiento hasta el cuadro dibujado con la cámara movida
+      hastaPrimerCuadroMs: +(gesto.primerCuadroMs - gesto.movidoMs).toFixed(1),
+      cuadros: gesto.cuadros, mayorEsperaMs: +gesto.mayorEsperaMs.toFixed(1),
+      ...redDeEntrada.hasta(redDeEntrada.aRelojDeRed(alPrimerCuadro)),
+    },
+    // hasta que terminó el arrastre
+    tareas: resumirTareas(largas),
+    ciudadCompleta: { ms: Math.round(completa - inicio), ...redDeEntrada.hasta(redDeEntrada.aRelojDeRed(completa)) },
+  }
+}
+const entrada = bandera('--sin-entrada') ? null : await medirEntrada()
+
 const medicion = {
   url, gpu, conGpu: GPU, liviano: bandera('--liviano'), movil: MOVIL, calidad, ventana: ventanaDe(MOVIL),
-  año: años[epoca-1], hitos, tareas, pedidos: alAbrir, segundaVisita, memoria, vram, cuadro, detalleCasas,
+  año: años[epoca-1], hitos, marcas, tareas, pedidos: alAbrir, cambioDeEpoca, entrada, segundaVisita, memoria, vram, cuadro, detalleCasas,
 }
 const presupuesto = JSON.parse(readFileSync(new URL('../../tools/rendimiento/presupuesto.json', import.meta.url), 'utf8'))
 // el presupuesto es del equipo de referencia (escritorio): un teléfono emulado no se compara con él (D2)
@@ -325,4 +422,7 @@ if (valorDe('--salida')) writeFileSync(valorDe('--salida'), `${salida}\n`)
 console.log(salida)
 console.error(`\n${MOVIL ? 'teléfono emulado: sin presupuesto propio todavía (#422 D2)' : informeDelPresupuesto(filas)}`)
 console.error(`vram estimada: ${vram.totalMB} MB (texturas ${vram.texturasMB}, geometría ${vram.geometriaMB})`)
+const enLinea = (m) => Object.entries(m).map(([nombre, { ms, bytes }]) => `${nombre} ${ms} ms / ${bytes} bytes`).join(' · ')
+console.error(`marcas (?sinintro): ${enLinea(marcas)}`)
+if (entrada) console.error(`entrada con bienvenida: ${enLinea(entrada.marcas)} · primer cuadro tras el gesto ${entrada.gesto.hastaPrimerCuadroMs} ms`)
 if (bandera('--estricto') && filas.some((f) => f.pasa === false)) process.exit(1)
