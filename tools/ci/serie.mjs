@@ -1,3 +1,4 @@
+import { inicioDelIntento } from './inicio.mjs'
 // Lee la salida paginada de la API de GitHub guardada por el operador. Sin token en el PR.
 import { readFileSync } from 'node:fs'
 import { percentil } from './metricas.mjs'
@@ -9,7 +10,8 @@ for (const archivo of process.argv.slice(2)) {
   const e2e = jobs.filter(j => j.name.startsWith('E2E ('))
   if (!jobs.length || jobs.some(j => !j.completed_at)) throw Error('Run incompleto en ' + archivo)
   const duracion = j => segundos(j.started_at, j.completed_at)
-  const cola = j => segundos(run.created_at, j.started_at)
+  const inicio = inicioDelIntento(run)
+  const cola = j => segundos(inicio, j.started_at)
   const perfil = [run.event, run.conclusion, run.perfil ?? 'completo'].join('/')
   const datos = {
     espera: Math.max(...jobs.map(j => cola(j) + duracion(j))),
