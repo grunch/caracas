@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
+import { epocasEnPie } from '../../src/vida.js'
 import { HITOS, construirHitos } from '../../src/hitos.js'
-import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { zonasDeSupresion, puntoEnPoligono, suprimirTechos } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { normalizarMarcas, nombreEn, vivaEn } from '../../src/marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
@@ -35,4 +36,15 @@ test('cada fase reserva el campo transitable sin ocupar Sur 13 bis, la casa del 
     }
   }
   expect(construirHitos([hito], coords).rangos[0].hasta).toBeGreaterThan(0)
+})
+
+test('el techo central se oculta solo desde 1936 y las casas de la ribera siguen visibles', () => {
+  const casa = (x, y) => [x, y, x + 8, y, x + 8, y + 8, x, y + 8]
+  const vidas = suprimirTechos({
+    vertices: Float32Array.from([...casa(10980, 8910), ...casa(10987, 9075)]),
+    techos: Uint32Array.from([0, 4, 1, 0, 4, 4, 1, 0]),
+    vida: [4, 4],
+  }, zonasDeSupresion([hito]))
+  expect(epocasEnPie(vidas[0])).toBe(1 << 4)
+  expect(epocasEnPie(vidas[1])).toBe((1 << 4) | (1 << 5) | (1 << 6))
 })
