@@ -134,8 +134,10 @@ export function instalarMarcas({ centro = [], conGesto = false } = {}, entorno =
     if (dibujadas.size) marcar('primeraBaldosa')
     const elCentro = centro.length > 0 && centro.every((id) => dibujadas.has(id))
     if ('primerPlano' in marcas.ms && lab.cam && (elCentro || lab.casasListas === true)) marcar('centroListo')
+    // La ciudad puede terminar antes de cerrar la bienvenida o después del arrastre.
+    if (conGesto && lab.casasListas && lab.arboles) marcas.ciudadCompletaMs ??= ahora
     mirarGesto(ahora, n)
-    if ('centroListo' in marcas.ms && (!conGesto || marcas.gesto?.cerrado)) marcas.detenido = true
+    if ('centroListo' in marcas.ms && (!conGesto || (marcas.gesto?.cerrado && marcas.ciudadCompletaMs !== undefined))) marcas.detenido = true
   }
 
   if (conGesto) {

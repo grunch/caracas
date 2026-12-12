@@ -390,9 +390,9 @@ async function medirEntrada() {
   const { gesto, origenMs, largas } = await entrada.evaluate(ORIGEN_Y_MARCAS)
   const marcasDeEntrada = await leerMarcas(entrada, redDeEntrada, inicio)
   const alPrimerCuadro = origenMs + gesto.primerCuadroMs
-  // lo que falta para la ciudad entera, ya sin tocar nada más
-  await esperarEntrada('la ciudad entera en la entrada', { 'las casas': () => window.lab.casasListas === true, 'los árboles': () => Boolean(window.lab.arboles) })
-  const completa = Date.now()
+  // El instrumento marcó el cuadro en que llegó lo último, aunque fuera antes del gesto.
+  await esperarEntrada('la ciudad entera en la entrada', { 'las casas y los árboles': () => Number.isFinite(window.__marcas.ciudadCompletaMs) })
+  const completa = origenMs + await entrada.evaluate(() => window.__marcas.ciudadCompletaMs)
   await navegadorDeEntrada.close()
   return {
     marcas: marcasDeEntrada, cierreMs,
@@ -405,7 +405,7 @@ async function medirEntrada() {
     },
     // hasta que terminó el arrastre
     tareas: resumirTareas(largas),
-    ciudadCompleta: { ms: completa - inicio, ...redDeEntrada.hasta(redDeEntrada.aRelojDeRed(completa)) },
+    ciudadCompleta: { ms: Math.round(completa - inicio), ...redDeEntrada.hasta(redDeEntrada.aRelojDeRed(completa)) },
   }
 }
 const entrada = bandera('--sin-entrada') ? null : await medirEntrada()

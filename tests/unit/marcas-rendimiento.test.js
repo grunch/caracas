@@ -247,6 +247,18 @@ describe('el instrumento que marca el arranque en la página (#663)', () => {
     expect(pagina.entorno.__marcas.ms.bienvenida).toBe(25)
   })
 
+  it('fecha la ciudad completa aunque llegue antes de cerrar la bienvenida', () => {
+    const pagina = paginaFalsa()
+    instalarMarcas({ conGesto: true }, pagina.entorno)
+    pagina.lab.casasListas = true
+    pagina.cuadro(100)
+    expect(pagina.entorno.__marcas.ciudadCompletaMs).toBeUndefined()
+    pagina.lab.arboles = {}
+    pagina.cuadro(120)
+    pagina.cuadro(900)
+    expect(pagina.entorno.__marcas.ciudadCompletaMs).toBe(120)
+  })
+
   it('el primer cuadro tras el gesto es el primero dibujado con la cámara ya movida', () => {
     // Arrange: el centro listo
     const pagina = paginaFalsa()
@@ -273,6 +285,11 @@ describe('el instrumento que marca el arranque en la página (#663)', () => {
     expect(pagina.entorno.__marcas.gesto).toMatchObject({
       abajoMs: 100, movidoMs: 110, primerCuadroMs: 150, arribaMs: 235, cuadros: 3, mayorEsperaMs: 70, cerrado: true,
     })
+    expect(pagina.entorno.__marcas.detenido).toBe(false)
+    pagina.lab.casasListas = true
+    pagina.lab.arboles = {}
+    pagina.cuadro(300)
+    expect(pagina.entorno.__marcas.ciudadCompletaMs).toBe(300)
     expect(pagina.entorno.__marcas.detenido).toBe(true)
   })
 })
