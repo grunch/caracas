@@ -5,7 +5,7 @@ function nuevoCirco(t,techo,meta){
  const {caja,cilindro,grupo,muro,anillo,techoAnular,pieza,vano,cornisa,reja}=t;
  meta.ruedoAbierto=true;meta.torres=2;
  cilindro(24,24,.14,0,.07,0,'arena');anillo(24,24.3,0,1.4,'ocre');
- for(let i=0;i<21;i++)anillo(24.5+i*.65,25.15+i*.65,.3+i*.36,.3,'piedra');
+ tendidos(t,false)
  anillo(39,39.65,0,9.4,'ocre');anillo(39.1,40,9.3,.4,'claro');
  for(let i=0;i<48;i++){
   const a=i*Math.PI/24;const g=grupo(39.6*Math.sin(a),0,39.6*Math.cos(a),a);vano(1.3,3.2,0,2.5,.08,g,'sombra',true);caja(.45,9.6,.65,1.8,4.8,0,'claro',g);
@@ -38,8 +38,40 @@ function nuevoCirco(t,techo,meta){
  for(const x of [-21,21])caja(.6,12,10,x,6,35,'ocre');caja(42,.35,8,0,13.4,36,'metal',techo);
 }
 
+// La portada mira al NO (+Z). Frente a ella, el palco ocupa una cuña
+// interpretativa de 30° en el SE (−Z), dentro de la corona no transitable.
+const borde=Math.PI/2-Math.PI/12
+function tendidos(t,cuña){
+ const desde=cuña?borde:borde+Math.PI/6
+ for(let i=0;i<21;i++)t.sector(24.5+i*.65,25.15+i*.65,.3+i*.36,.3,desde,cuña?3:33,'piedra')
+}
+
+function palco(t){
+ // Tarima, embocadura y fondo en sombra. Medidas aproximadas, sin
+ // identificar el pequeño rectángulo del plano de 1946 con el escenario.
+ t.sector(24.5,38.15,.12,1.68,borde,3,'ocre')
+ t.sector(24.5,38.15,1.8,.18,borde,3,'madera')
+ t.caja(13,6.4,.45,0,5.18,-32.3,'sombra')
+ for(const lado of [-1,1]){
+  t.caja(.5,6.4,6,lado*6.25,5.18,-29.3,'ocre')
+  t.caja(1.15,6.4,.65,lado*5.9,5.18,-26.3,'claro')
+  t.caja(1.4,.52,.9,lado*5.9,2.24,-26.3,'zocalo')
+ }
+ t.caja(13,.85,6.25,0,8.53,-29.3,'ocre')
+ t.caja(13.4,.24,6.65,0,9.075,-29.3,'claro')
+ t.caja(13.4,.16,6.65,0,9.275,-29.3,'metal')
+}
+
 export function crearNuevoCirco(){
  const edificio=new T.Group(),cubiertas=new T.Group(),metadatos={};edificio.add(cubiertas);
  const t=taller(edificio,cubiertas,'ciudad');t.caja(PLATAFORMA_NUEVO_CIRCO.ancho/1.1,.12,PLATAFORMA_NUEVO_CIRCO.fondo/1.1,0,.06,0,'camino');nuevoCirco(t,cubiertas,metadatos);t.cerrar();
+ // Fusionar los materiales de cada fase por separado para no mezclar vidas.
+ for(const [vida,dibujar] of [[{nace:5,muere:6},palco],[{nace:6,muere:0},t=>tendidos(t,true)]]){
+  const grupo=new T.Group(),fase=taller(grupo,new T.Group(),'ciudad')
+  dibujar(fase)
+  fase.cerrar()
+  for(const m of grupo.children)m.userData.vida=vida
+  edificio.add(grupo)
+ }
  edificio.scale.set(1.1,1,1.1);return {edificio,cubiertas,metadatos};
 }

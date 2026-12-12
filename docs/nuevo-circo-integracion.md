@@ -1,6 +1,6 @@
 # Nuevo Circo: integración del estudio de Miraflores
 
-Tarea T82.NC, parte de #257; integrado por el [PR #283](https://github.com/grunch/caracas/pull/283) (fusionado el 27-11-2026). Geometría desde 1936 (índice 5), conservada en 1946
+Tarea T82.NC, parte de #257; integrado por el [PR #283](https://github.com/grunch/caracas/pull/283) (fusionado el 27-11-2026). El edificio aparece en 1936 (índice 5) y cambia de interior en 1946
 (índice 6); no aparece en 1772, 1843, 1889 ni 1911. Inauguración: 26 de enero de 1919 según la Cámara de Caracas; la cronología de FAC dice 25 de enero (ver [evidencia por etapa](#evidencia-por-etapa)).
 
 ## Fuentes y calce
@@ -29,14 +29,44 @@ los datos existentes y el modelo propio.
 `src/hitos/nuevo-circo-modelo.js` conserva el estudio de Miraflores: ruedo abierto,
 graderío anular, cubierta solo de la grada alta, portada con dos torres y balcones.
 Los detalles no medidos, alturas, materiales y pigmentos siguen siendo interpretativos.
-No se inventa una fecha para la reducción del ruedo o ampliación de tendidos que
-relata la fuente: el modelo no certifica esas fases interiores.
+La reducción del ruedo sigue sin cuantificarse. Se mantiene su radio en ambos cortes.
 
 Se añade al final del catálogo para conservar las semillas de todos los hitos anteriores.
 El adaptador usa el lienzo existente, colores lineales y una sola parte compartida
 entre épocas. La cubierta tiene espesor y caras inferiores; no depende de DoubleSide.
 Gradas con menor subdivisión angular mantienen las 21 filas del estudio. No hay
 loader GLB, renderer adicional ni una nueva llamada de dibujo por edificio.
+
+## El palco antes de la reforma de 1944 · T82.NC1 (#625)
+
+[Orlando Marín Castañeda, 2011, p. 162, figs. 3.3.6 y 3.3.8 y nota 350](https://www.researchgate.net/profile/Orlando-Marin/publication/311808636_VALORACION_HISTORICA_DEL_PATRIMONIO_ARQUITECTONICO_Estudio_de_Casos_en_el_Centro_Historico_de_Caracas/links/585bbc6108aebf17d386477f/VALORACION-HISTORICA-DEL-PATRIMONIO-ARQUITECTONICO-Estudio-de-Casos-en-el-Centro-Historico-de-Caracas.pdf#page=161)
+reproduce la vista aérea hacia 1936 y una fotografía interior anterior a la demolición.
+El autor sitúa el palco en el extremo sureste y vincula su derribo a la reforma
+iniciada en abril de 1944, citando a Carlos Salas. La [segunda planta del proyecto,
+fig. 3.2.14](https://www.researchgate.net/profile/Orlando-Marin/publication/311808636_VALORACION_HISTORICA_DEL_PATRIMONIO_ARQUITECTONICO_Estudio_de_Casos_en_el_Centro_Historico_de_Caracas/links/585bbc6108aebf17d386477f/VALORACION-HISTORICA-DEL-PATRIMONIO-ARQUITECTONICO-Estudio-de-Casos-en-el-Centro-Historico-de-Caracas.pdf#page=150)
+sirve para orientar la entrada y el lado opuesto. No acredita las medidas de lo construido.
+
+La portada al noroeste fija el eje local +Z. En el lado opuesto (−Z) coinciden la
+interrupción de los tendidos de la foto y la orientación de la cuña descrita en el
+[contraste cartográfico](#contraste-con-el-plano-de-1946). El borde interior sigue el
+ruedo. Los bordes laterales, el fondo, la altura, el color y la embocadura son
+aproximaciones, sin calce métrico de la foto. El rectángulo de 1946 sigue sin identificar.
+
+- En 1936 la tarima y el palco sustituyen 30° del anillo. La cubierta del palco
+  queda dentro de la corona y deja el ruedo abierto.
+- En 1946 ese tramo vuelve a tener las 21 filas del estudio como aproximación.
+  No se conoce el número exacto de filas tras la reforma.
+- Los otros 330°, la fachada, el techo alto, la terraza y las colisiones se comparten.
+  Las vidas por vértice son [5, 6) para el palco y [6, ∞) para el tramo repuesto.
+  La pieza más próxima al centro comienza a 24,5 × 1,1 m, dentro de la corona
+  de colisión de 26,4 a 44 m. No cambia la zona de paso.
+
+Con el sitio en el puerto 5199, ejecutar `node tests/e2e/capturas-palco.mjs`.
+La cámara se mantiene fija durante la secuencia 1936 → 1946 → 1936 → 1911.
+
+| 1936 antes de #625 | 1936 con palco | 1946 tras la reforma |
+|---|---|---|
+| ![Tendidos continuos](capturas/palco-625/base-1936.webp) | ![Palco al sureste](capturas/palco-625/rama-1936.webp) | ![Gradas restituidas](capturas/palco-625/rama-1946.webp) |
 
 ## Solar, relieve y vida
 
@@ -75,7 +105,7 @@ las seis épocas. Este PR no publica nuevos datos.
 - Medición del navegador en base y rama con el script del repo; el PR incorpora
   las salidas y sus limitaciones. Sin GPU no se certifican FPS.
 
-Pendientes para cerrar #257: precisar reformas interiores, alturas y color con
+Queda por precisar el alcance de la reforma, las alturas y el color con
 evidencia, y la revisión humana cartográfica. El contraste con el documento de 1946
 está hecho (abajo). No presentar la interpretación procedural como un levantamiento.
 

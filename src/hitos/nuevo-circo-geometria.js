@@ -27,6 +27,23 @@ export function taller(edificio,cubiertas,nivelDetalle){
   const s=new T.Shape();s.absarc(0,0,ro,0,2*Math.PI,false);const p=new T.Path();p.absarc(0,0,ri,0,2*Math.PI,true);s.holes.push(p);
   const geo=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:nivelDetalle==='ciudad'?18:48});geo.rotateX(-Math.PI/2);return pieza(geo,mat,0,y,0,g);
  }
+ // Conservar el paso angular de 10° del anillo de ciudad. Las dos partes
+ // comparten extremos exactos incluso al cambiar de época.
+ function sector(ri,ro,y,h,desde,pasos,mat){
+  const puntos=[]
+  for(const r of [ro,ri])for(let i=0;i<=pasos;i++){
+   const a=desde+(r===ro?i:pasos-i)*Math.PI/18
+   puntos.push(new T.Vector2(r*Math.cos(a),r*Math.sin(a)))
+  }
+  const geo=new T.ExtrudeGeometry(new T.Shape(puntos),{depth:h,bevelEnabled:false})
+  // El intradós queda oculto bajo el tendido. Antes del giro mira a −Z.
+  const indices=[],normales=geo.attributes.normal
+  for(let i=0;i<normales.count;i+=3){
+   if(normales.getZ(i)>-.99)indices.push(i,i+1,i+2)
+  }
+  geo.setIndex(indices)
+  return pieza(geo.rotateX(-Math.PI/2),mat,0,y,0)
+ }
  function techoAnular(ri,ro,yi,yo,g=cubiertas,mat='metal'){
   const n=96,p=[],ind=[];
   for(let i=0;i<=n;i++){const a=i*2*Math.PI/n;for(const [r,y] of [[ri,yi],[ro,yo]])p.push(r*Math.sin(a),y,r*Math.cos(a));}
@@ -56,5 +73,5 @@ export function taller(edificio,cubiertas,nivelDetalle){
    for(const [material,geos] of grupos){const g=mergeGeometries(geos);geos.forEach(g=>g.dispose());const m=new T.Mesh(g,material);m.castShadow=true;m.receiveShadow=true;destino.add(m);}
   }
  }
- return {pieza,caja,cilindro,grupo,arco,vano,muro,anillo,techoAnular,tejado,cornisa,reja,cipres,cruz,cerrar};
+ return {pieza,caja,cilindro,grupo,arco,vano,muro,anillo,sector,techoAnular,tejado,cornisa,reja,cipres,cruz,cerrar};
 }

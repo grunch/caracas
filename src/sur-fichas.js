@@ -149,9 +149,9 @@ export const FICHAS_SUR = Object.freeze({
     dudas: 'Va solo el volumen de la nave que dibuja el plano de 1936: no se halló descripción ni vista fechada de la fachada, la torre o la cubierta, y ninguna altura está medida. La leyenda de 1843 nombra «Capuchinos» (S) sobre este solar, pero el templo estaba en obra: aparece desde 1889.',
   },
   'nuevo-circo': {
-    textos: [[5, 'Inaugurado el 26 de enero de 1919, el Nuevo Circo aparece como plaza de toros en el plano de 1936. Su ruedo permanece abierto: la cubierta total proyectada no llegó a ejecutarse.'],
-      [6, 'Leído a ojo, el plano DCN de fotografías de 1946 dibuja el anillo del Nuevo Circo en el mismo sitio que el de 1936 y con la portada al noroeste. No dibuja el cuerpo en cuña del sureste que sí está en 1936, y dibuja un elemento rectangular chico en ese lado: el modelo no representa ese cambio. Es el mismo modelo de 1936; ninguna fuente fecha las reformas de sus tendidos.']],
-    dudas: 'Modelo interpretativo contrastado con el plano de 1936, con una lectura a ojo del de 1946 y con una fotografía histórica de la portada; alturas, pigmentos y reformas interiores sin datación precisa. La Cámara de Caracas da la inauguración el 26 de enero de 1919; la cronología de FAC, el 25. Fuente: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/',
+    textos: [[5, 'Inaugurado el 26 de enero de 1919, el Nuevo Circo aparece como plaza de toros en el plano de 1936. Frente a la portada, el palco escénico interrumpe las gradas en el extremo sureste. El ruedo sigue abierto al cielo.'],
+      [6, 'En la reforma iniciada en abril de 1944 se demolió el palco escénico. Leído a ojo, el plano DCN de fotografías de 1946 dibuja el anillo del Nuevo Circo en el mismo sitio que el de 1936 y con la portada al noroeste. No dibuja el cuerpo en cuña del sureste que sí está en 1936. El pequeño rectángulo que aparece allí sigue sin identificar.']],
+    dudas: 'Modelo interpretativo contrastado con el plano de 1936, con una lectura a ojo del de 1946 y con una fotografía histórica de la portada; la forma y las medidas del palco son aproximadas. Las 21 filas del modelo no son un recuento histórico. Para la reforma, véase Orlando Marín Castañeda (2011), p. 162, nota 350. La Cámara de Caracas da la inauguración el 26 de enero de 1919; la cronología de FAC, el 25. Fuente: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/',
   },
   'parque-carabobo': {
     textos: [
