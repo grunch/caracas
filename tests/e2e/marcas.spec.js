@@ -4,11 +4,16 @@ import { test, expect } from '@playwright/test'
 // uniforms (como en hitos.spec.js), así que corren igual sobre la ciudad de demostración de CI.
 test.use({ viewport: { width: 900, height: 640 } })
 
-const listo = async (page) => {
+const listo = async (page, soloInteraccion = false) => {
   // sin línea de tiempo, también con los datos reales: si crece.json llegara después de fijar los uniforms, la
   // línea de tiempo volvería la época a la primera en medio del test
   await page.route('**/datos/crece.json', (ruta) => ruta.fulfill({ status: 404 }))
-  await page.goto('/?sinintro&capture')
+  // Teclado, clic y foco solo necesitan las etiquetas. La visibilidad por época
+  // y los solapes de los carteles siguen probándose con la muestra completa.
+  if (soloInteraccion) {
+    await page.route(/\/datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin)(\?.*)?$/, r => r.fulfill({ status: 404 }))
+  }
+  await page.goto('/?sinintro&capture' + (soloInteraccion ? '&liviano&sombras=0' : ''))
   await page.waitForFunction(() => window.lab?.ready === true)
 }
 
@@ -67,7 +72,7 @@ test('de lejos solo se ven las marcas de nivel 1; al acercarse aparecen las dem�
 })
 
 test('la M y el botón «Nombres» muestran y ocultan las marcas', async ({ page }) => {
-  await listo(page)
+  await listo(page, true)
   await ver(page, 5)
   const boton = page.getByRole('button', { name: 'Nombres' })
   await expect(boton).toHaveAttribute('aria-pressed', 'true')
@@ -88,7 +93,7 @@ test('la M y el botón «Nombres» muestran y ocultan las marcas', async ({ page
 })
 
 test('pasar el mouse por una marca vela las demás; al tocarla la cámara vuela al lugar y avisa', async ({ page }) => {
-  await listo(page)
+  await listo(page, true)
   await ver(page, 5)
   await page.evaluate(() => {
     window.__abiertas = []
@@ -113,7 +118,7 @@ test('pasar el mouse por una marca vela las demás; al tocarla la cámara vuela 
 })
 
 test('las marcas son botones con nombre: se llega con el teclado', async ({ page }) => {
-  await listo(page)
+  await listo(page, true)
   await ver(page, 5)
   await expect(page.getByRole('group', { name: 'Lugares de la ciudad' })).toBeVisible()
   const plaza = page.getByRole('button', { name: /Plaza Bolívar/ })
