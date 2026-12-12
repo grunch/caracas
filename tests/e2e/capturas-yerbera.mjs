@@ -9,7 +9,8 @@ const prefijo = process.argv[4] ?? 'despues'
 const gpu = process.env.TR_GPU ? ['--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 // [nombre, época (índice), cámara]: x y z en metros desde la Plaza Bolívar
 const campo = { x: 1010, z: 1042, dist: 335, yaw: 0, pitch: 1.32 }
-const VISTAS = [[1936, 5, campo], [1946, 6, campo], [1911, 4, campo]]
+const tribuna = { x: 984, z: 1017, dist: 110, yaw: 0.61, pitch: 0.43 }
+const VISTAS = [[1936, 5, tribuna], [1946, 6, tribuna], [1911, 4, campo]]
 const browser = await chromium.launch({ args: gpu })
 const page = await browser.newPage({ viewport: { width: 960, height: 680 } })
 page.on('pageerror', (e) => console.error('pageerror:', e.message))
