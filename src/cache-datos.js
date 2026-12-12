@@ -5,6 +5,8 @@
  *   uno: se guardan con ese sha en la clave, así un archivo solo se vuelve a bajar cuando cambió, y un
  *   `datos:publicar` nunca deja a nadie con datos viejos;
  * - la página y el manifiesto se piden siempre a la red (son chicos) y la copia guardada solo sirve sin conexión.
+ *   Al navegar salen los dos pedidos a la vez: la página y el JS no esperan el manifiesto, solo los datos, que
+ *   necesitan su sha.
  * GitHub Pages sirve todo con diez minutos de caché: sin esto, quien vuelve al rato revalida cada archivo.
  */
 
@@ -12,6 +14,7 @@ export const CACHE_APP = 'caracas-app-v1'
 export const CACHE_DATOS = 'caracas-datos-v1'
 export const RUTA_MANIFIESTO = 'datos/manifiesto.json'
 const PREFIJO_PUBLICO = 'public/'
+const SIN_HUELLAS = new Map()
 
 /** El manifiesto ({ archivos: { 'public/datos/x': sha256 } }) → Map de la ruta servida ('datos/x') a su sha. */
 export function huellasDelManifiesto(manifiesto) {
@@ -131,17 +134,24 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex }) {
       if (renovar || !huellasPedidas) huellasPedidas = leerHuellas()
       return huellasPedidas
     },
-    async responder(pedido) {
+    /**
+     * `enSegundoPlano(promesa)`: lo que sigue en marcha después de responder (en el service worker,
+     * `event.waitUntil`, para que no lo detengan antes de que termine).
+     */
+    async responder(pedido, { enSegundoPlano = () => {} } = {}) {
       const { url, method: metodo, mode } = pedido
       const navegacion = mode === 'navigate'
-      // cada visita vuelve a mirar el manifiesto: ahí se entera de los datos nuevos
-      const huellas = await this.huellas({ renovar: navegacion })
-      const clase = claseDePedido({ url, metodo, navegacion }, { raiz, huellas })
-      if (clase === 'pagina') return redPrimero(pedido, url)
-      if (clase === 'manifiesto') return redPrimero(pedido, url)
+      // cada visita vuelve a mirar el manifiesto: ahí se entera de los datos nuevos. Se pide ya, a la vez que la
+      // página, y nadie lo espera salvo los datos, que comparten esa misma promesa
+      if (navegacion) enSegundoPlano(this.huellas({ renovar: true }))
+      // la página, el manifiesto y el JS con hash se reconocen sin las huellas: no esperan el manifiesto
+      const clase = claseDePedido({ url, metodo, navegacion }, { raiz, huellas: SIN_HUELLAS })
+      if (clase === 'pagina' || clase === 'manifiesto') return redPrimero(pedido, url)
       if (clase === 'app') return guardadoPrimero(CACHE_APP, pedido, url)
-      if (clase === 'dato') return datoGuardadoPrimero(pedido, rutaEnElSitio(url, raiz), huellas)
-      return null
+      const ruta = rutaEnElSitio(url, raiz)
+      if (metodo !== 'GET' || ruta === null) return null
+      const huellas = await this.huellas()
+      return huellas.has(ruta) ? datoGuardadoPrimero(pedido, ruta, huellas) : null
     },
     /**
      * Guarda lo que la página ya bajó en esta visita (`urls`): en la primera, el service worker toma la página
