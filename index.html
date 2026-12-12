@@ -182,11 +182,15 @@
       console.warn('ciudad: el centro lleva ' + esperaDelCentro + ' ms sin avanzar; llega con la ciudad entera')
     }
     // (vencido el plazo se cede una vuelta antes de cancelar: si la página estuvo ocupada, lo que ya llegó se lee antes)
-    function latir() {
+    function latir(veces) {
       clearTimeout(reloj)
-      reloj = setTimeout(function () { reloj = setTimeout(vencer) }, esperaDelCentro)
+      reloj = setTimeout(function () { reloj = setTimeout(vencer) }, esperaDelCentro * (veces || 1))
     }
-    latir()
+    // Con un service worker al mando, un dato que él no tiene guardado llega entero o no llega: lo baja, comprueba su
+    // sha y recién entonces lo entrega (src/cache-datos.js). Hasta las cabeceras la página no ve si avanza, así que
+    // ese primer tramo se espera cuatro veces más; desde las cabeceras corre el límite de siempre
+    const alMando = navigator.serviceWorker && navigator.serviceWorker.controller
+    latir(alMando ? 4 : 1)
     const centro = temprano('datos/ciudad-centro.pak', fetch('datos/ciudad-centro.pak', { priority: 'high', signal: corteDelCentro.signal }).then(function (r) {
       if (!r.ok) return r
       const lector = r.body.getReader()
