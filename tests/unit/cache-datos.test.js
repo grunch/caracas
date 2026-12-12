@@ -306,7 +306,7 @@ describe('crearServidor', () => {
     })
   })
   describe('lo bajado se entrega sin esperar a guardarlo (#663)', () => {
-    /** Una CacheStorage de mentira cuyas escrituras esperan a `soltar()`; anota sus claves y cuántas hubo a la vez. */
+    /** Una CacheStorage de mentira cuyas escrituras esperan a `soltar()`; anota sus claves y cuántas hubo a la vez (del JS y los datos). */
     function cachesLentas() {
       const caches = cachesFalsas()
       const abrir = caches.open.bind(caches)
@@ -318,9 +318,11 @@ describe('crearServidor', () => {
           ...cache,
           async put(clave, r) {
             cuenta.claves.push(clave.replace(raiz, ''))
-            cuenta.aLaVez = Math.max(cuenta.aLaVez, ++cuenta.enCurso)
+            // el tope de copias es para el JS y los datos: la página y el manifiesto no cuentan
+            const cuenta1 = /assets\/|sha256=/.test(clave) ? 1 : 0
+            cuenta.aLaVez = Math.max(cuenta.aLaVez, cuenta.enCurso += cuenta1)
             await escritura.promesa
-            cuenta.enCurso--
+            cuenta.enCurso -= cuenta1
             return cache.put(clave, r)
           },
         }

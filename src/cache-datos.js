@@ -74,7 +74,8 @@ export const COPIAS_A_LA_VEZ = 6
  * Lo que llega de la red se entrega enseguida y se guarda aparte: quien pidió no espera ni la lectura del
  * cuerpo, ni su sha, ni la escritura. Lo que se guarda es una copia (`clone`), y a lo sumo `copiasALaVez` a la
  * vez; lo que llega sin lugar se entrega sin copiar y se vuelve a pedir cuando hay lugar (recién bajado, está
- * en la caché HTTP del navegador, como en `guardarLoBajado`).
+ * en la caché HTTP del navegador, como en `guardarLoBajado`). El tope es para el JS y los datos, que no cambian
+ * bajo su clave; la página y el manifiesto, chicos, se copian siempre.
  */
 export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copiasALaVez = COPIAS_A_LA_VEZ }) {
   let huellasPedidas = null
@@ -138,7 +139,9 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   function entregar(respuesta, enSegundoPlano, d) {
     if (!respuesta.ok || (!d.cambia && guardando.has(d.clave))) return respuesta
     let tarea = () => bajarYGuardar(d)
-    if (copiando < copiasALaVez) {
+    // la página y el manifiesto (`d.cambia`) se copian siempre, sin esperar lugar: son chicos, y lo que queda
+    // guardado tiene que ser esta respuesta (las huellas en uso salen de este manifiesto), no otra pedida después
+    if (d.cambia || copiando < copiasALaVez) {
       // la copia se saca ahora: después de entregarla, la respuesta ya tiene quien la lea
       try {
         const copia = respuesta.clone()
@@ -147,7 +150,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         return respuesta // no se deja copiar: se entrega igual y se guardará otra vez
       }
     }
-    enSegundoPlano(turno(d.clave, tarea).catch(() => {}))
+    enSegundoPlano((d.cambia ? tarea() : turno(d.clave, tarea)).catch(() => {}))
     return respuesta
   }
 
