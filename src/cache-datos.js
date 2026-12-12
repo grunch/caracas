@@ -79,6 +79,7 @@ export const COPIAS_A_LA_VEZ = 6
  */
 export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copiasALaVez = COPIAS_A_LA_VEZ }) {
   let huellasPedidas = null
+  let renovacion = 0
   let copiando = 0
   const enEspera = []
   // las claves que ya tienen quien las guarde: dos pestañas no copian lo mismo. Vale para lo que no cambia bajo
@@ -161,10 +162,11 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   }
 
   /** De la red, y se guarda; si la red falla, lo guardado. */
-  async function redPrimero(pedido, clave, enSegundoPlano) {
+  async function redPrimero(pedido, clave, enSegundoPlano, vigente = () => true) {
     const d = { nombre: CACHE_APP, clave, pedido, opciones: { cache: 'no-cache' }, cambia: true }
     try {
-      return entregar(await pedir(pedido, d.opciones), enSegundoPlano, d)
+      const respuesta = await pedir(pedido, d.opciones)
+      return vigente() ? entregar(respuesta, enSegundoPlano, d) : respuesta
     } catch (e) {
       const copia = await guardado(CACHE_APP, clave)
       if (copia) return copia
@@ -177,21 +179,27 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     return (await guardado(CACHE_APP, clave)) ?? entregar(await pedir(pedido), enSegundoPlano, { nombre: CACHE_APP, clave, pedido })
   }
 
-  async function leerHuellas(enSegundoPlano) {
+  async function leerHuellas(enSegundoPlano, turnoDeLectura) {
+    // Dos pestañas pueden renovar en paralelo. Solo la última renovación puede guardar el manifiesto
+    // y retirar datos. Si la anterior llega tarde, sus lectores también usan la renovación vigente.
+    const vigente = () => turnoDeLectura === renovacion
     const url = new URL(RUTA_MANIFIESTO, raiz).href
     try {
-      const huellas = huellasDelManifiesto(await (await redPrimero(url, url, enSegundoPlano)).json())
-      limpiar(huellas).catch(() => {})
+      const huellas = huellasDelManifiesto(await (await redPrimero(url, url, enSegundoPlano, vigente)).json())
+      if (!vigente()) return huellasPedidas
+      limpiar(huellas, vigente).catch(() => {})
       return huellas
     } catch {
+      if (!vigente()) return huellasPedidas
       return new Map() // sin manifiesto (una copia sin datos): no se guarda ningún dato
     }
   }
 
   /** Borra de la caché de datos lo que el manifiesto ya no nombra con ese sha. */
-  async function limpiar(huellas) {
+  async function limpiar(huellas, vigente) {
     const cache = await caches.open(CACHE_DATOS)
     const claves = (await cache.keys()).map((p) => p.url)
+    if (!vigente()) return
     await Promise.all(clavesQueSobran(claves, huellas, raiz).map((clave) => cache.delete(clave)))
   }
 
@@ -200,7 +208,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
      * Las huellas de ahora (se piden una vez; `renovar` las pide de nuevo). `enSegundoPlano`: como en `responder`.
      */
     huellas({ renovar = false, enSegundoPlano = () => {} } = {}) {
-      if (renovar || !huellasPedidas) huellasPedidas = leerHuellas(enSegundoPlano)
+      if (renovar || !huellasPedidas) huellasPedidas = leerHuellas(enSegundoPlano, ++renovacion)
       return huellasPedidas
     },
     /**

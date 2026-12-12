@@ -563,6 +563,29 @@ describe('crearServidor', () => {
       await plano.terminar()
       expect(caches.todas.get(CACHE_APP).get(raiz).cuerpo).toBe('<html nuevo>')
     })
+    it('una renovación vieja que responde tarde no reemplaza el manifiesto nuevo ni borra sus datos', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      const original = red.pedir.getMockImplementation()
+      const soltar = retenerManifiesto(red)
+      const anterior = s.huellas({ renovar: true, ...plano.opciones })
+      red.pedir.mockImplementation(original)
+      red.archivos = publicado('bbb')
+      await s.huellas({ renovar: true, ...plano.opciones })
+      await s.responder(pedido('datos/ciudad.pak'), plano.opciones)
+      await plano.terminar()
+      soltar()
+      await anterior
+      await plano.terminar()
+      await dejarCorrer()
+      red.caida = true
+      const offline = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      expect((await offline.huellas()).get('datos/ciudad.pak')).toBe('bbb')
+      expect((await offline.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak bbb')
+    })
+
     it('sin lugar de copia, el manifiesto y la página que quedan guardados son los que se usaron, no otros pedidos después (revisión de #665)', async () => {
       const red = redFalsa({ ...publicado('aaa'), ...conAssets(1) })
       const { caches, soltar } = cachesConEscriturasRetenidas('assets/a1.js', 1)
