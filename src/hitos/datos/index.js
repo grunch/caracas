@@ -1,3 +1,4 @@
+import { yerbera } from './yerbera.js'
 import { hijosDios } from './hijos-dios.js'
 import { rotundaYConcordia } from './rotunda.js'
 import { sanAgustin } from './san-agustin.js'
@@ -143,6 +144,7 @@ export const HITOS = Object.freeze([
   escuelaPolitecnica, // #597: la Escuela Politécnica (n.º 44 de Mestre) en la esquina de El Mamey, solo en 1889
   mercadoGanados, // #598: el Mercado de Ganados (n.º 33 de Mestre) en San Martín, como suelo, solo en 1889
   quintaGuzman, // #603: la Quinta Guzmán (rótulo de Mestre) junto al Cuartel San Carlos, solo en 1889
+  yerbera, // #640: béisbol en San Agustín, 1936 y 1946
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
