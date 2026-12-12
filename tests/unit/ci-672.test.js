@@ -86,3 +86,69 @@ test('solo exige paleta a las casas en pie en el corte y detecta el dato ausente
   expect(casasSinPaleta({ vida, paletas }, 5)).toEqual([3])
   expect(casasSinPaleta({ vida, paletas }, 6)).toEqual([2, 3])
 })
+
+import { decidir, validarResultado } from '../../tools/ci/resultado.mjs'
+
+const propuesta = clasificar(['src/yerbera-fichas.js'])
+const activar = { CI_SELECTIVO: 'true', CI_PERFILES: 'documentacion,parcial', GITHUB_EVENT_NAME: 'pull_request' }
+
+test('la activación es explícita por perfil y el escape completo domina', () => {
+  expect(decidir(propuesta, {}).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, CI_SELECTIVO: 'false' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, CI_PERFILES: 'documentacion' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, GITHUB_EVENT_NAME: 'push' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, GITHUB_EVENT_NAME: 'schedule' }).perfil).toBe('completo')
+  expect(decidir(propuesta, { ...activar, CI_FORZAR: 'true' }).perfil).toBe('completo')
+  expect(decidir(propuesta, activar).perfil).toBe('parcial')
+  expect(decidir(clasificar(['README.md']), activar).tandas).toEqual([])
+})
+
+test('resultado distingue la omisión autorizada de una tanda fallida, cancelada o incompleta', () => {
+  const jobs = { plan: 'success', js: 'success', python: 'success', e2e: 'success' }
+  const plan = { perfil: 'completo', tandas: [1, 2], archivos: [] }
+  const inventario = ['a', 'b'].map(id => ({ id, archivo: id }))
+  const informes = inventario.map(({ id, archivo }, i) => ({
+    tanda: i + 1, estado: 'passed', sha: 'sha', muestra: 'datos', version: '1', run: '42',
+    esperadas: [id], intentos: [{ id, archivo, estado: 'passed' }],
+  }))
+  const validar = (cambios = {}) => validarResultado({ plan, jobs, inventario, informes, sha: 'sha', run: '42', ...cambios })
+  expect(() => validar()).not.toThrow()
+  for (const e2e of ['failure', 'cancelled', 'skipped']) expect(() => validar({ jobs: { ...jobs, e2e } })).toThrow()
+  expect(() => validar({ informes: informes.slice(1) })).toThrow()
+  for (const cambio of [{ sha: 'otra' }, { run: '99' }, { estado: 'incompleto' }, { muestra: 'otra' },
+    { intentos: [] }, { esperadas: ['b'] }, { tanda: 2 }]) {
+    expect(() => validar({ informes: [{ ...informes[0], ...cambio }, informes[1]] })).toThrow()
+  }
+  const docs = { plan: decidir(clasificar(['README.md']), activar), jobs: { ...jobs, python: 'skipped', e2e: 'skipped' }, informes: [] }
+  expect(() => validar(docs)).not.toThrow()
+  expect(() => validar({ ...docs, jobs: { ...docs.jobs, js: 'failure' } })).toThrow()
+  expect(() => validar({ plan: { ...plan, perfil: 'parcial', archivos: ['a', 'b'] },
+    informes: [{ ...informes[0], intentos: [{ id: 'a', archivo: 'a', estado: 'skipped' }] }, informes[1]] })).toThrow()
+})
+
+import { sello, reutilizable } from '../../tools/ci/noche.mjs'
+
+test('solo reutiliza otra ejecución completa exitosa de main para el mismo entorno y datos', () => {
+  const env = { GITHUB_SHA: 'abc', ImageVersion: '1', GITHUB_RUN_ID: '2' }
+  const clave = sello(env, 'datos-1', 'hash')
+  expect(clave).toBeTruthy()
+  expect(sello(env, 'datos-2', 'hash')).not.toBe(clave)
+  expect(sello(env, 'datos-1', 'otro')).not.toBe(clave)
+  expect(sello({ ...env, ImageVersion: '2' }, 'datos-1', 'hash')).not.toBe(clave)
+  expect(sello({}, 'datos-1', 'hash')).toBeFalsy()
+  const run = { id: 1, head_sha: 'abc', head_branch: 'main', event: 'push', conclusion: 'success',
+    path: '.github/workflows/ci.yml', status: 'completed' }
+  expect(reutilizable(env, run)).toBe(true)
+  for (const cambio of [{ id: 2 }, { event: 'pull_request' }, { head_sha: 'otra' }, { conclusion: 'failure' },
+    { conclusion: 'cancelled' }, { head_branch: 'otra' }, { path: 'otro.yml' }]) {
+    expect(reutilizable(env, { ...run, ...cambio })).toBe(false)
+  }
+})
+
+test('un éxito nocturno previo no cubre un job fallido', () => {
+  const jobs = { plan: 'success', js: 'skipped', python: 'skipped', e2e: 'skipped' }
+  const plan = { perfil: 'vigente', previa: 42 }
+  expect(() => validarResultado({ plan, jobs })).not.toThrow()
+  expect(() => validarResultado({ plan, jobs: { ...jobs, js: 'failure' } })).toThrow()
+  expect(() => validarResultado({ plan: { perfil: 'vigente' }, jobs })).toThrow()
+})

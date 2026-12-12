@@ -16,6 +16,7 @@ export default class Reportero {
       propuesta: env.CI_PROPUESTA ? JSON.parse(env.CI_PROPUESTA) : null,
       run: env.GITHUB_RUN_ID, intento: env.GITHUB_RUN_ATTEMPT, evento: env.GITHUB_EVENT_NAME,
       sha: env.GITHUB_SHA, base: env.CI_BASE, cabeza: env.CI_CABEZA, runner: env.RUNNER_NAME,
+      imagen: env.ImageVersion, node: process.version,
       version, tanda: config.shard?.current ?? Number(env.CI_TANDA || 1),
       release: env.CI_RELEASE, muestra: existsSync(manifiesto)
         ? createHash('sha256').update(readFileSync(manifiesto)).digest('hex') : null,

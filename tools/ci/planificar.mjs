@@ -1,4 +1,6 @@
+import { anterior } from './noche.mjs'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { decidir } from './resultado.mjs'
 import { cambiosDelPR, clasificar, completo } from './plan.mjs'
 
 const env = process.env
@@ -22,11 +24,19 @@ async function proponer() {
 }
 
 const propuesta = await proponer()
+const previa = await anterior(env)
+const plan = previa ? { perfil: 'vigente', previa, archivos: [], tandas: [] } : decidir(propuesta, env)
 const json = JSON.stringify(propuesta)
 console.log(json)
 if (env.GITHUB_OUTPUT) {
+  if (previa) appendFileSync(env.GITHUB_STEP_SUMMARY,
+    'Ya verificado en ' + env.GITHUB_SERVER_URL + '/' + env.GITHUB_REPOSITORY + '/actions/runs/' + previa + '\n')
   const { perfil, archivos } = propuesta
+  appendFileSync(env.GITHUB_OUTPUT, 'plan=' + JSON.stringify(plan) + '\n')
+  appendFileSync(env.GITHUB_OUTPUT, 'perfil=' + plan.perfil + '\n')
+  // Una matriz de relleno evita evaluar una matriz vacía en la ruta documental.
+  appendFileSync(env.GITHUB_OUTPUT, 'tandas=' + JSON.stringify(plan.tandas.length ? plan.tandas : [1]) + '\n')
   appendFileSync(env.GITHUB_OUTPUT, 'propuesta=' + JSON.stringify({ perfil, archivos }) + '\n')
   const seguro = json.replace(/[^a-zA-Z0-9 .,:/_→"-]/g, ' ').slice(0, 6000)
-  appendFileSync(env.GITHUB_STEP_SUMMARY, '### Selección en observación · se ejecuta todo\n\n' + seguro + '\n')
+  appendFileSync(env.GITHUB_STEP_SUMMARY, '### Plan efectivo · ' + plan.perfil + ' · propuesta en observación\n\n' + seguro + '\n')
 }

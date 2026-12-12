@@ -314,3 +314,26 @@ Para actualizar los pesos, descargar los cinco artefactos de cada run completo d
 `node tools/ci/planificar.mjs src/yerbera-fichas.js` muestra la propuesta para rutas modificadas. En Actions se comprueban los SHA del evento antes y después de leer el diff paginado del PR contra su destino real. Cualquier baja, movimiento, cambio compartido, fallo de API o ruta desconocida exige la suite completa. Un cambio de código seguido de un commit de documentación conserva las pruebas del código. Al cambiar la base, ejecutar de nuevo el plan sobre el nuevo diff.
 
 En observación, comparar `propuesta` y `fallosExcluidos` de los JSON de cada tanda con el resultado real. Revisar cada ID excluido que falló, incluidas las intermitencias. No habilitar un perfil con fallos relevantes omitidos. Antes de activar, reunir al menos 20 ejecuciones comparables, con ejemplos reales de cada perfil, casos sintéticos y fallos históricos. Una ruta nueva se añade a la lista positiva con su prueba y su análisis de dependencias.
+
+### Activar y revertir por perfil (#672)
+
+La configuración inicial ejecuta todo. Mantenerla hasta completar la observación. Antes de habilitar perfiles, revisar las protecciones de rama y los rulesets, validar `resultado` en casos verdes y rojos y migrar los checks individuales obligatorios que dejarían de aparecer. Mantener el triaje de calidad aparte. Un cambio de destino en un PR apilado requiere comprobar la nueva base y generar una nueva revisión antes de integrar.
+
+1. En las variables de Actions, establecer `CI_PERFILES=documentacion` y `CI_SELECTIVO=true`. Solo las rutas documentales reconocidas ejecutan las guardias de documentación, plan y selector sin build, Python ni navegador.
+2. Una vez validada la cobertura de todas las reglas parciales, ampliar a `CI_PERFILES=documentacion,parcial`. El perfil parcial conserva JS, build, presupuesto y Python. Reparte las pruebas de navegador previstas en una a cinco tandas. Para ensayar el reparto local de una propuesta, usar el ejemplo de abajo. Cambiar `--verificar` por `1` para correr la primera tanda con la muestra instalada.
+3. Retirar de la lista cualquier perfil que omita un fallo, convertir el caso en prueba y volver a observar. Para desactivar toda selección, usar `CI_SELECTIVO=false`. Para forzar temporalmente todo, usar `CI_FORZAR=true` y lanzar una revisión nueva. Para recuperar el reparto original, usar además `CI_REPARTO=nativo`. Una ejecución manual como `gh workflow run ci.yml --ref main` siempre prueba todo.
+
+```sh
+propuesta=$(node tools/ci/planificar.mjs src/yerbera-fichas.js)
+export CI_PLAN=$(node --input-type=module -e '
+  import { decidir } from "./tools/ci/resultado.mjs"
+  console.log(JSON.stringify(decidir(JSON.parse(process.argv[1]), {
+    CI_SELECTIVO:"true", CI_PERFILES:"parcial", GITHUB_EVENT_NAME:"pull_request"
+  })))' "$propuesta")
+CI=true node tools/ci/playwright.mjs --verificar
+unset CI_PLAN
+```
+
+El check `resultado` coteja los jobs y las tandas con el plan y contrasta los IDs reportados con un inventario independiente. Un reintento puede repetir un ID dentro de la misma tanda. Revisar los motivos de `skipped` en los informes, en particular las guardias que necesitan un release nuevo (#473). Una prueba omitida no demuestra cobertura. En modo parcial, cada archivo seleccionado necesita al menos una prueba aprobada. Si cambia la muestra entre tandas, repetir la ejecución completa.
+
+A las 06:23 UTC se programa la auditoría de main. Solo puede reutilizar un éxito completo de CI en main con el mismo SHA, imagen del runner, Node, reparto, release y hash del manifiesto. Se comprueba el artefacto de validación entre las tres últimas ejecuciones exitosas candidatas. En caso de duda o caducidad se ejecuta todo. El resumen enlaza la ejecución reutilizada. Ante un fallo, los mantenedores de CI deben revisar el run, localizar el primer PR afectado y comprobar qué perfil habría omitido el fallo.
