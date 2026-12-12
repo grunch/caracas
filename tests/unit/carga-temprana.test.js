@@ -201,6 +201,17 @@ describe('el script de index.html: el centro que no avanza no retiene a la ciuda
     expect(de(CENTRO)).toHaveLength(1)
   })
 
+  test('un cuerpo que no sigue la señal del fetch también se corta al vencer el plazo', async () => {
+    const { de, visor, tempranos } = arrancar()
+    visor.ponerLienzo()
+    const cancelar = vi.fn()
+    de(CENTRO)[0].responder(new Response(new ReadableStream({ cancel: cancelar })))
+    await vi.advanceTimersByTimeAsync(ESPERA + 2)
+    expect(de(ENTERO)).toHaveLength(1)
+    expect(cancelar).toHaveBeenCalledOnce()
+    expect((await tempranos[CENTRO]).status).toBe(408)
+  })
+
   test('cabeceras que llegan sin cuerpo: el límite corre igual desde las cabeceras', async () => {
     const { de, visor, tempranos } = arrancar()
     visor.ponerLienzo()

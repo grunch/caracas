@@ -190,16 +190,21 @@
     const centro = temprano('datos/ciudad-centro.pak', fetch('datos/ciudad-centro.pak', { priority: 'high', signal: corteDelCentro.signal }).then(function (r) {
       if (!r.ok) return r
       const lector = r.body.getReader()
+      // Si la respuesta trae un stream independiente de fetch, abortar la red no resuelve su read().
+      // Cancelar el lector también libera la espera, sin aceptar como completo un cuerpo truncado.
+      function cancelarLectura() { lector.cancel().catch(function () {}) }
+      corteDelCentro.signal.addEventListener('abort', cancelarLectura, { once: true })
       const trozos = []
       latir()
       return (function leer() {
         return lector.read().then(function (trozo) {
+          if (corteDelCentro.signal.aborted) throw corteDelCentro.signal.reason
           if (trozo.done) return new Response(new Blob(trozos), { status: 200, headers: r.headers })
           trozos.push(trozo.value)
           latir()
           return leer()
         })
-      })()
+      })().finally(function () { corteDelCentro.signal.removeEventListener('abort', cancelarLectura) })
     }).catch(function (e) {
       // vencido, el visor recibe un «no está» (4xx), que no se vuelve a pedir (src/temprano.js)
       if (centroVencido) return new Response(null, { status: 408 })
