@@ -71,14 +71,17 @@ test('el aviso de los datos que no llegan sigue siendo otro que el de WebGL', as
 test('sin WebGL no se pide la ciudad entera, y los planos de la salida responden', async ({ page }) => {
   const pedidos = []
   page.on('request', (r) => pedidos.push(new URL(r.url()).pathname))
-  const centro = page.waitForResponse('**/datos/ciudad-centro.pak')
+  // el pak del centro termina de una de dos maneras: bajó entero antes del aviso, o el corte lo canceló (quizá sin
+  // haber recibido ni las cabeceras: ahí no hay respuesta que esperar)
+  const esElCentro = (r) => new URL(r.url()).pathname.endsWith('/datos/ciudad-centro.pak')
+  const centro = Promise.race([page.waitForEvent('requestfinished', esElCentro), page.waitForEvent('requestfailed', esElCentro)])
   await sinWebgl(page)
   await page.goto('/?sinintro&sinsw')
 
   await expect(page.locator('#loading')).toHaveAttribute('role', 'alert')
   await expect(page.locator('#loading a')).not.toHaveCount(2) // ya llegaron los planos de época
   // el pak entero salía cuando terminaba el del centro (o no estaba): se le da tiempo de sobra
-  await centro.then((r) => r.finished())
+  await centro
   await page.waitForTimeout(1500)
   expect(pedidos.filter((ruta) => ruta.endsWith('/datos/ciudad.pak'))).toEqual([])
 
