@@ -561,6 +561,26 @@ describe('crearServidor', () => {
       await plano.terminar()
       expect(caches.todas.get(CACHE_APP).get(raiz).cuerpo).toBe('<html nuevo>')
     })
+    it('sin lugar de copia, el manifiesto y la página que quedan guardados son los que se usaron, no otros pedidos después (revisión de #665)', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(1) })
+      const { caches, soltar } = cachesConEscriturasRetenidas('assets/a1.js', 1)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      // el único lugar lo ocupa la escritura de un JS
+      await s.responder(pedido('assets/a1.js'), plano.opciones)
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html>')
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      await dejarCorrer()
+      // sale un release nuevo antes de que se libere el lugar
+      red.archivos = { ...publicado('nuevo'), '': '<html nuevo>' }
+      soltar(0)
+      await plano.terminar()
+      const enApp = (ruta) => caches.todas.get(CACHE_APP).get(new URL(ruta, raiz).href).cuerpo
+      expect(enApp('datos/manifiesto.json')).toContain('aaa')
+      expect(enApp('')).toBe('<html>')
+      // ni el manifiesto ni la página se volvieron a pedir
+      expect(red.pedidos.map(([u]) => u).filter((u) => u === '' || u === 'datos/manifiesto.json')).toEqual(['datos/manifiesto.json', ''])
+    })
     it('lo que la página avisa que bajó espera su lugar como lo demás, y no repite lo que ya se está guardando', async () => {
       const red = redFalsa({ ...publicado('aaa'), ...conAssets(3) })
       const { caches, cuenta, soltar } = cachesLentas()
