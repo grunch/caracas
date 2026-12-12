@@ -17,9 +17,9 @@ const asentar = async () => { for (let k = 0; k < 20; k++) await Promise.resolve
  * Corre el script con una red y una página de mentira. Cada pedido queda pendiente hasta que el test lo responde, y
  * se rechaza si lo cancelan (como `fetch` con su `signal`). `visor` hace lo que hace src/main.js y el script mira:
  * poner su lienzo en #view cuando hay renderer, o marcar `body.sin-webgl` cuando no pudo crearlo. `busqueda`: la
- * de la dirección (`?esperacentro=ms`).
+ * de la dirección (`?esperacentro=ms`); `conServiceWorker`: un service worker ya controla la página.
  */
-function arrancar(busqueda = '') {
+function arrancar(busqueda = '', { conServiceWorker = false } = {}) {
   const pedidos = []
   const fetchFalso = (url, opciones = {}) => {
     const pedido = { url, opciones, cancelado: false }
@@ -50,7 +50,8 @@ function arrancar(busqueda = '') {
     otroCambio: avisar, // algo más cambia en lo que el script mira
   }
   const window = {}
-  new Function('window', 'fetch', 'document', 'MutationObserver', 'location', guion)(window, fetchFalso, document, MiradorFalso, { search: busqueda })
+  const navigator = { serviceWorker: { controller: conServiceWorker ? {} : null } }
+  new Function('window', 'fetch', 'document', 'MutationObserver', 'location', 'navigator', guion)(window, fetchFalso, document, MiradorFalso, { search: busqueda }, navigator)
   const de = (url) => pedidos.filter((p) => p.url === url)
   return { window, pedidos, de, tempranos: window.__temprano, visor }
 }
@@ -317,6 +318,41 @@ describe('el script de index.html: el centro que no avanza no retiene a la ciuda
       await vi.advanceTimersByTimeAsync(2)
       expect(de(ENTERO), malo).toHaveLength(1)
     }
+  })
+
+  // revisión de Codex en #668: el service worker de hoy entrega un dato nuevo recién cuando lo bajó entero y comprobó
+  // su sha (src/cache-datos.js, `guardarDato`). Hasta ahí la página no ve ni las cabeceras, aunque la descarga avance
+  test('con un service worker al mando, el centro sin cabeceras se espera cuatro veces el límite', async () => {
+    const { de, visor } = arrancar('', { conServiceWorker: true })
+    visor.ponerLienzo()
+
+    // Act: pasa el límite de siempre, y bastante más, sin cabeceras
+    await vi.advanceTimersByTimeAsync(4 * ESPERA - 1)
+
+    // Assert: se lo sigue esperando
+    expect(de(CENTRO)[0].cancelado).toBe(false)
+    expect(de(ENTERO)).toHaveLength(0)
+
+    // Act: vence el plazo largo
+    await vi.advanceTimersByTimeAsync(2)
+
+    // Assert: tampoco retiene a la ciudad para siempre
+    expect(de(CENTRO)[0].cancelado).toBe(true)
+    expect(de(ENTERO)).toHaveLength(1)
+  })
+
+  test('con un service worker al mando, desde las cabeceras corre el límite de siempre', async () => {
+    const { de, visor } = arrancar('', { conServiceWorker: true })
+    visor.ponerLienzo()
+    await vi.advanceTimersByTimeAsync(2 * ESPERA)
+    conCuerpoRetenido(de(CENTRO)[0])
+
+    await vi.advanceTimersByTimeAsync(ESPERA - 1)
+    expect(de(ENTERO)).toHaveLength(0)
+
+    await vi.advanceTimersByTimeAsync(2)
+    expect(de(CENTRO)[0].cancelado).toBe(true)
+    expect(de(ENTERO)).toHaveLength(1)
   })
 
   test('avisa por la consola que el centro se dejó de esperar', async () => {
