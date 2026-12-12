@@ -17,13 +17,17 @@ npm run build && node tools/rendimiento/servir.mjs dist --puerto 4173   # el sit
 node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medicion.json
 ```
 
-`tests/e2e/medir-rendimiento.mjs` abre el sitio con `?sinintro` en Chromium (1280 × 800) y mide:
+`tests/e2e/medir-rendimiento.mjs` abre el sitio con `?sinintro` en Chromium (1280 × 800) y mide (lo nuevo se
+agrega al JSON; ninguna clave anterior cambia de nombre ni de sentido):
 
 | Qué | Cómo |
 |---|---|
 | **Hitos del arranque** (ms desde la navegación) | `window.lab.ready`, las primeras casas, todas las casas, la línea de tiempo y los árboles, cada uno cuando llega |
+| **Marcas del arranque** (`marcas`, #663) | lo que ve quien abre el sitio, sin esperar a `window.lab.ready` (que espera a los hitos y a las marcas): `primerPlano`, `primeraBaldosa` y `centroListo`, cada una con su `ms` y con los `bytes` y `pedidos` que habían viajado hasta ese instante. Ver «Las marcas», abajo |
 | **Tareas largas** del hilo principal | `PerformanceObserver` de `longtask`: cuántas, cuánto suman y la mayor |
 | **Pedidos al abrir** | protocolo de DevTools, bytes que viajan (comprimidos como en GitHub Pages: ver «el servidor», abajo), hasta 4 s después del último hito, sin tocar nada y sin service worker (`?sinsw`); de una descarga que sigue en curso al cortar se cuenta lo que ya llegó |
+| **Cambio de época** (`cambioDeEpoca`, con `--epoca`) | lo que cuesta pasar de 1772 a la época pedida, que ocurre después del corte de «pedidos al abrir»: `datosMs` hasta que llegan sus datos y arranca la ola, `olaMs` hasta que la ola termina (la ola dura lo suyo: es animación, no carga), los `bytes` que viajaron en esa ventana y los pedidos que empezaron en ella. `null` en 1772, donde no hay cambio |
+| **Entrada con la bienvenida** (`entrada`, #663) | otra visita en frío, sin `?sinintro`, en un navegador recién abierto: las mismas marcas más `bienvenida`, el cierre con «Entrar», un arrastre de la vista (`gesto`) y la ciudad entera (`ciudadCompleta`). `--sin-entrada` la saltea |
 | **Segunda visita** | la misma página abierta otra vez con el service worker ya instalado: lo que pide la página a la red y lo que pide el service worker por su cuenta |
 | **Memoria** | heap de JS (`performance.memory`) y los arreglos de geometría que siguen vivos en JS, con la ciudad en pie y en color |
 | **VRAM estimada** (`vram`) | las texturas que alcanzan la escena (materiales y sus uniforms, sombras), los uniforms de la ciudad y el acabado, por formato, tipo, capas y mipmaps; la geometría, por atributo (cuenta × elementos × bytes por valor; los que soltaron su arreglo al subirlo guardan `bytesPorValor`, `src/ciudad-geometria.js`). Es una estimación: `texturasSupuestas`/`atributosSupuestos` cuentan lo que se supuso a 4 bytes, y `enRenderer` cuántas texturas y geometrías tiene vivas three.js, para ver lo que no se alcanzó |
@@ -31,6 +35,39 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --salida medic
 | **Reparto del cuadro** (`desglose`, #614) | el mismo cuadro dibujado a mano rehaciendo el mapa de sombras y reusándolo (solo el pase principal), entero y con cada pieza de la escena escondida: triángulos y llamadas de casas, hitos, El Silencio, árboles y suelo, en el pase principal y en el de sombras. El total coincide con el del cuadro |
 | **Geometría por categoría** (`vram.geometriaPorCategoria`, #614) | los MB de geometría de cada categoría y cuánto es de cada atributo (`position`, `aTecho`, el índice…) |
 | **Tiempo por cuadro** (solo con `--gpu`) | 40 cuadros por vista girando la cámara, sin tope de vsync, con un `readPixels` de 1 píxel para esperar a la GPU; mediana y percentil 90 |
+
+**Las marcas (#663).** Los hitos de arriba se conservan como estaban, para no cortar la serie: `primerasCasas` y
+`casas` exigen además `lab.ready`, así que en la práctica fechan los hitos modelados, no las casas. Las marcas
+nuevas las anota la propia página, cuadro a cuadro, con un instrumento que el guion le inyecta antes de abrirla
+(`instalarMarcas`, `tools/rendimiento/marcas-lib.mjs`): el sitio no cambia. Mira después de cada cuadro (un
+mensaje pedido desde `requestAnimationFrame`, que corre cuando el sitio ya dibujó) y deja de mirar en cuanto
+tiene lo suyo, para no estorbar a lo que se mide después.
+
+| Marca | Qué fecha | Cómo se sabe |
+|---|---|---|
+| `primerPlano` | el primer plano pintado | el primer cuadro dibujado (`renderer.info.render.frame` avanza) con `plano/primero.webp` ya puesto (`lab.planoBase.puesto >= 0`); antes solo hay una cuadrícula. Como mucho un cuadro tarde: el cuadro en que se ve puesto pudo dibujarse antes de que llegara |
+| `primeraBaldosa` | la primera baldosa de casas visible | el primer cuadro en que three.js dibujó una baldosa (`onAfterRender` de su malla, envuelto conservando el aviso del sitio). No es cuando llega: una baldosa de otra época o fuera de la vista no se dibuja. Con `?sinintro` la ciudad está acostada: lo que se dibuja es la casa todavía plana sobre el plano |
+| `centroListo` | el centro listo para mover | el plano pintado, las cuatro baldosas del centro (`BALDOSAS_DEL_CENTRO`, `src/ciudad-centro.js`) dibujadas y la cámara creada. Si la copia no trae esas baldosas, vale cuando llegó la ciudad entera |
+| `bienvenida` (solo en `entrada`) | la bienvenida a la vista | `#intro.ver` |
+
+- **Los bytes de cada marca son los que habían viajado hasta ese instante**, no los que hacían falta para
+  llegar a ella: cada trozo de cada pedido se anota con su hora (`Network.dataReceived` de DevTools) y la marca
+  se lleva al mismo reloj. En un servidor local la red no frena nada y a los dos segundos ya bajó casi todo, lo
+  necesite la marca o no: ese número dice algo con la red frenada (`--movil`) y casi nada sin ella. Un cambio
+  que solo reordena los pedidos lo mueve aunque no ahorre nada.
+- **El gesto** (`entrada.gesto`). Con el centro listo, el guion cierra la bienvenida con «Entrar», espera a que
+  su hoja suelte el lienzo (se desvanece en 0,4 s) y arrastra la vista 120 px en doce pasos con el ratón (también
+  con `--movil`: el puntero es de ratón, no un dedo). `hastaPrimerCuadroMs` va desde que el navegador recibió el
+  primer movimiento (`timeStamp` del evento: si el hilo estaba ocupado, la espera cuenta) hasta el primer cuadro
+  dibujado con la cámara ya movida; `cuadros` y `mayorEsperaMs`, los cuadros que salieron mientras duró el
+  arrastre y la mayor espera entre dos. Es el gesto más temprano que puede hacer alguien: la ciudad entera
+  todavía está llegando. `entrada.tareas` cuenta las tareas largas hasta el final del arrastre.
+- La visita de `entrada` baja todo otra vez, pero el servidor y el sistema ya tienen los archivos en memoria: es
+  fría para el navegador, no para el disco.
+- **Varias corridas.** `node tools/rendimiento/resumir-corridas.mjs corrida-*.json` da la mediana y el rango de
+  cada número de varias corridas de la misma variante (la mediana es un valor de la muestra, como en el resto de
+  la medición). Para comparar dos variantes: al menos cinco corridas de cada una, intercaladas, con el mismo
+  release de datos, equipo, navegador y red.
 
 - `--gpu` usa la GPU del equipo. Sin él corre con SwiftShader (lo que hay en el CI): ahí el tiempo por cuadro no
   se mide, porque no dice nada de un equipo real.
