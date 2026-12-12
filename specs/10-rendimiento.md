@@ -48,7 +48,7 @@ tiene lo suyo, para no estorbar a lo que se mide después.
 | `primerPlano` | el primer plano pintado | el primer cuadro dibujado (`renderer.info.render.frame` avanza) con `plano/primero.webp` ya puesto (`lab.planoBase.puesto >= 0`); antes solo hay una cuadrícula. Como mucho un cuadro tarde: el cuadro en que se ve puesto pudo dibujarse antes de que llegara |
 | `primeraBaldosa` | la primera baldosa de casas visible | el primer cuadro en que three.js dibujó una baldosa (`onAfterRender` de su malla, envuelto conservando el aviso del sitio). No es cuando llega: una baldosa de otra época o fuera de la vista no se dibuja. Con `?sinintro` la ciudad está acostada: lo que se dibuja es la casa todavía plana sobre el plano |
 | `centroListo` | el centro listo para mover | el plano pintado, las cuatro baldosas del centro (`BALDOSAS_DEL_CENTRO`, `src/ciudad-centro.js`) dibujadas y la cámara creada. Si la copia no trae esas baldosas, vale cuando llegó la ciudad entera |
-| `bienvenida` (solo en `entrada`) | la bienvenida a la vista | `#intro.ver` |
+| `bienvenida` (solo en `entrada`) | la bienvenida a la vista | el primer cuadro del navegador con `#intro.ver` puesto. Depende de cuándo el navegador da su primer cuadro: sin GPU salió a los 0,1 s en dos corridas y a los 1,5 s en tres |
 
 - **Los bytes de cada marca son los que habían viajado hasta ese instante**, no los que hacían falta para
   llegar a ella: cada trozo de cada pedido se anota con su hora (`Network.dataReceived` de DevTools) y la marca
@@ -455,3 +455,115 @@ en 1772 y en 1946, con `?medir`:
 Dos cosas de este trabajo **solo se pueden juzgar ahí**: si las llamadas de dibujo de más (de 8 a unas 150 por
 cuadro) pesan en un teléfono, y si la resolución adaptable se activa cuando lo lento es la GPU (en el equipo de
 referencia solo se pudo probar frenando la CPU).
+
+## 6. Línea base del #663 (12-12-2026)
+
+Antes del primer cambio del [#663](https://github.com/grunch/caracas/issues/663), con las marcas de § 2. `main`
+`27542d3d6`, release `datos-2026-12-09-5a40727` (datos completos), build local con los cuatro topes de
+`presupuesto-build.mjs` pasando (entrada 257,5 kB, workers 313,4), `tools/rendimiento/servir.mjs` y el Chromium
+de Playwright 1.65, headless. Equipo: el de referencia de § 3 (RTX 2060 con `--gpu`, 16 hilos). **Cinco corridas
+por variante, intercaladas** (1772, 1946, teléfono emulado; y otra vez), cada una en frío, en un navegador recién
+abierto. En cada celda, la mediana y entre paréntesis el rango; tiempos en ms, tamaños en bytes.
+
+| Qué | 1772 (`--gpu`) | 1946 (`--gpu --epoca 1946`) | teléfono emulado (`--gpu --movil`) |
+|---|---:|---:|---:|
+| `hitos.lineaDeTiempo` | 886 (829 – 1.037) | 1.081 (815 – 1.141) | 4.453 (4.445 – 5.023) |
+| `hitos.listo` | 5.104 (4.955 – 5.754) | 5.309 (5.109 – 8.269) | 11.857 (11.819 – 13.354) |
+| `hitos.primerasCasas` | 5.104 (4.955 – 5.754) | 5.309 (5.110 – 8.269) | 12.116 (12.093 – 13.356) |
+| `hitos.casas` | 5.104 (4.955 – 5.754) | 5.309 (5.109 – 8.269) | 49.748 (49.628 – 53.794) |
+| `hitos.arboles` | 4.383 (4.319 – 5.033) | 4.695 (4.435 – 7.283) | 52.516 (52.393 – 57.112) |
+| `marcas.primerPlano.ms` | 997 (937 – 1.152) | 1.075 (922 – 1.296) | 15.773 (15.749 – 15.855) |
+| `marcas.primerPlano.bytes` | 6.476.818 (6.476.818 – 6.476.818) | 4.998.437 (3.155.204 – 6.476.818) | 1.796.886 (1.793.886 – 1.802.164) |
+| `marcas.primeraBaldosa.ms` | 1.477 (1.418 – 1.647) | 1.614 (1.443 – 1.896) | 12.086 (11.910 – 12.097) |
+| `marcas.primeraBaldosa.bytes` | 7.161.482 (7.161.482 – 7.161.482) | 7.161.482 (7.129.231 – 7.161.482) | 1.105.375 (1.060.375 – 1.108.375) |
+| `marcas.centroListo.ms` | 1.785 (1.690 – 2.006) | 1.920 (1.769 – 2.559) | 15.773 (15.749 – 15.855) |
+| `marcas.centroListo.bytes` | 7.161.482 (7.161.482 – 7.161.482) | 7.161.482 (7.161.482 – 7.161.482) | 1.796.886 (1.793.886 – 1.802.164) |
+| `pedidos.bytes` | 7.388.744 (7.388.744 – 7.388.744) | 7.388.744 (7.388.744 – 7.388.744) | 7.388.402 (7.388.402 – 7.388.402) |
+| `tareas.mayorMs` | 386 (362 – 413) | 378 (375 – 461) | 991 (935 – 1.491) |
+| `cambioDeEpoca.datosMs` | — | 1.975 (1.900 – 2.986) | — |
+| `cambioDeEpoca.olaMs` | — | 5.745 (5.563 – 6.365) | — |
+| `cambioDeEpoca.bytes` | — | 3.534.166 (3.534.166 – 3.534.166) | — |
+| `entrada.marcas.bienvenida.ms` | 677 (621 – 866) | 681 (659 – 688) | 3.314 (3.304 – 3.500) |
+| `entrada.marcas.bienvenida.bytes` | 2.455.282 (2.455.282 – 2.455.282) | 2.455.282 (2.455.282 – 5.776.896) | 281.108 (281.108 – 281.108) |
+| `entrada.marcas.primerPlano.ms` | 1.087 (1.009 – 1.329) | 1.054 (954 – 1.105) | 16.003 (15.989 – 16.103) |
+| `entrada.marcas.primerPlano.bytes` | 6.477.522 (6.477.522 – 6.477.522) | 6.477.522 (3.155.908 – 6.477.522) | 1.803.575 (1.800.811 – 1.805.239) |
+| `entrada.marcas.primeraBaldosa.ms` | 1.449 (1.293 – 2.014) | 1.391 (1.352 – 1.436) | 12.056 (12.030 – 12.158) |
+| `entrada.marcas.primeraBaldosa.bytes` | 7.496.264 (7.426.189 – 7.533.725) | 7.426.189 (7.426.189 – 7.426.189) | 1.066.261 (1.045.866 – 1.088.761) |
+| `entrada.marcas.centroListo.ms` | 1.780 (1.599 – 2.411) | 1.744 (1.651 – 1.788) | 16.004 (15.990 – 16.103) |
+| `entrada.marcas.centroListo.bytes` | 7.533.725 (7.533.725 – 7.533.725) | 7.533.725 (7.533.725 – 7.533.725) | 1.804.528 (1.800.811 – 1.805.239) |
+| `entrada.gesto.hastaPrimerCuadroMs` | 12,4 (5,3 – 16,9) | 4,1 (3,5 – 12,1) | 22,2 (20,5 – 40,4) |
+| `entrada.gesto.mayorEsperaMs` | 55,9 (19,4 – 60,7) | 55,1 (21,5 – 57,1) | 112,2 (109 – 169,5) |
+| `entrada.tareas.mayorMs` | 430 (392 – 488) | 399 (381 – 531) | 461 (445 – 620) |
+| `entrada.ciudadCompleta.ms` | 5.556 (4.645 – 6.695) | 5.203 (5.079 – 5.731) | 54.624 (54.487 – 56.175) |
+| `entrada.ciudadCompleta.bytes` | 7.760.987 (7.760.987 – 7.760.987) | 7.760.987 (7.760.987 – 7.760.987) | 7.760.645 (7.760.645 – 7.760.645) |
+| `cuadro.centro.medianaMs` | 6,1 (5,9 – 6,7) | 15 (14,2 – 17,9) | 11,2 (10,6 – 27,8) |
+| `cuadro.valle.medianaMs` | 7,3 (7,2 – 7,6) | 11,7 (10,5 – 12,4) | 11,6 (10,9 – 27,6) |
+| `cuadro.cerca.medianaMs` | 6,6 (6,5 – 7) | 9,3 (8,8 – 10,4) | 12 (11,6 – 31,6) |
+
+Las columnas de 1772 y 1946 miden el mismo arranque (la época se elige después de las marcas): son diez corridas
+del mismo comienzo, y su diferencia en `hitos`, `marcas` y `entrada` es ruido. Lo que cambia con la época son
+`cambioDeEpoca` y `cuadro`.
+
+**Cómo se corrió, y lo que eso le quita.**
+
+- La máquina no estuvo quieta: la compartían otros procesos que corrían suites de tests. Cada corrida esperó a
+  que la carga de un minuto bajara de 6 (de 16 hilos) antes de empezar, y aun así algunas terminaron con la carga
+  en 7–13. Una corrida del teléfono terminó con la carga en 27 y se reemplazó por otra; las primeras, hechas con
+  la carga entre 25 y 100, se descartaron enteras (`hitos.listo` daba de 11 a 16 s). Los máximos de los rangos
+  (los 8,3 s de `hitos.listo` en 1946) son de las corridas con más carga: la mediana es lo que vale.
+- En dos de las cinco corridas de 1946 un tope del presupuesto no pasó (`casasMs` 8.269 contra 6.000 en una,
+  `msPorCuadroCentro` 17,9 contra 16,6 en otra); en las otras tres y en las cinco de 1772 pasaron todos.
+- **Todo es emulación o escritorio.** El teléfono es `--movil`: CPU 4 veces más lenta y red «4G lenta», pero con
+  la GPU y la memoria del equipo que mide; su tiempo por cuadro no es el de un teléfono. Ninguna cifra es de un
+  equipo real (§ 5 sigue pendiente).
+- **Todo es en frío** (sin caché ni service worker); la visita en caliente es `segundaVisita`: 0 bytes de la
+  página y 12.355 del service worker en las quince corridas.
+- El servidor local habla HTTP/1.1 (seis conexiones por origen); GitHub Pages, HTTP/2. El orden en que llegan
+  los recursos con la red frenada puede no ser el del sitio publicado.
+- Las dos primeras rondas se midieron antes de la corrección que fecha `entrada.ciudadCompleta` dentro de la
+  página; en todas la ciudad entera llegó después del arrastre, así que el número no cambia.
+
+**Lo que dice.**
+
+- **`primerasCasas` no fechaba las primeras casas.** En escritorio la primera baldosa se dibuja a los 1,5 s y el
+  centro está listo para mover a los 1,8 s; el hito, atado a `lab.ready`, marcaba 5,1 s.
+- **Con la red frenada el plano llega después que las casas.** En el teléfono emulado la primera baldosa se
+  dibuja a los 12,1 s y el primer plano recién a los 15,8 s: hasta entonces las casas están sobre la cuadrícula
+  provisoria. `plano/primero.webp` (154.850 bytes) se pide a los 3,8 s y termina de bajar a los 15,7 s, detrás
+  del paquete del centro (7,6 s), del relieve (7,3 s) y de los bloques de fichas del centro (una corrida aparte,
+  con Resource Timing). Por eso `centroListo` (15,8 s) queda detrás de `hitos.listo` (11,9 s).
+- **Hasta el centro listo viajaron 1,80 MB** en el teléfono emulado (1,11 MB hasta la primera baldosa), de los
+  7,39 MB que se bajan al abrir. En escritorio la red local no frena nada y a los 1,8 s ya habían bajado 7,16 MB:
+  ahí los bytes por marca no dicen lo que hacía falta (§ 2).
+- **La ciudad entera** en la entrada con bienvenida: 5,6 s y 7,76 MB en escritorio; 54,6 s en el teléfono
+  emulado (7,76 MB a 184 kB/s son unos 42 s de pura descarga).
+- **El primer gesto** no espera: 4–12 ms hasta el primer cuadro en escritorio y 22 ms en el teléfono emulado,
+  con la ciudad entera todavía llegando; la mayor espera entre dos cuadros del arrastre, 56 y 112 ms.
+- **Pasar a 1946** cuesta 2,0 s hasta que llegan sus datos (5,7 s con la ola) y **3,53 MB** que no entran en
+  «pedidos al abrir»: `plano/suelo-manzanas-modernas.webp` (2,36 MB), `plano/1946/chico.webp` (0,68) y
+  `plano/1946/crece.webp` (0,49).
+
+**Sin GPU (SwiftShader, lo que hay en el CI).** Las mismas cinco corridas de 1772 sin `--gpu`, en el mismo equipo,
+para tener con qué comparar donde no hay GPU. No son tiempos de ningún equipo real: el hilo principal también dibuja.
+
+| Qué | 1772 sin `--gpu` (n=5) |
+|---|---:|
+| `hitos.lineaDeTiempo` | 3.233 (3.041 – 3.535) |
+| `hitos.listo` y `hitos.primerasCasas` | 8.664 (8.476 – 8.913) |
+| `hitos.casas` | 16.515 (15.877 – 16.714) |
+| `hitos.arboles` | 17.615 (16.400 – 18.055) |
+| `marcas.primerPlano.ms` | 2.989 (2.937 – 3.170) |
+| `marcas.primeraBaldosa.ms` | 3.829 (3.611 – 3.910) |
+| `marcas.centroListo.ms` | 4.159 (4.090 – 4.297) |
+| `pedidos.bytes` | 7.386.906 (igual en las cinco) |
+| `entrada.marcas.centroListo.ms` | 4.279 (4.026 – 4.412) |
+| `entrada.ciudadCompleta.ms` | 18.369 (16.738 – 19.684) |
+
+**El gesto no se compara sin GPU.** Ahí la hoja de la bienvenida tarda más de 0,9 s en soltar el lienzo, el vuelo
+de la entrada ya arrancó cuando llega el arrastre y la vista, más cerca, pide planos más finos: en cuatro de las
+cinco corridas la entrada bajó 14,2 MB en vez de 7,76, y el primer cuadro tras el gesto tardó de 0,35 a 8,3 s.
+Con `--gpu` (también con `--movil`) el arrastre empieza unos 0,45 s después del cierre, antes del vuelo, y es
+siempre la misma escena.
+
+Los JSON de las corridas no se guardan en el repo. Para repetirla sobre un cambio: las mismas tres variantes, cinco
+corridas de cada una intercaladas con las de `main`, y `node tools/rendimiento/resumir-corridas.mjs`.
