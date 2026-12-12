@@ -31,6 +31,8 @@ const APODOS = Object.freeze({
   // (src/buscador.js, `resolver`). «Estación Santa Rosa» es el nombre que le dan la FAC y Morrison.
   'estacion-central': { corto: 'la estación del Ferrocarril Central', alias: ['Estación Santa Rosa'] },
   'estacion-central-1889': { corto: 'la estación del Ferrocarril Central', alias: ['Estación Santa Rosa'] },
+  // #640: la marca dice «Estadio Cerveza Caracas» en 1946; «La Yerbera» es el nombre del lugar (docs/yerbera.md)
+  'estadio-san-agustin': { corto: 'el Stadium San Agustín', alias: ['Estadio Cerveza Caracas', 'La Yerbera'] },
 })
 
 /** hitos ({ id, nombre, x, y, nace, muere }) → lugares para `indexarEsquinas`. */
