@@ -100,7 +100,7 @@ describe('el pedido temprano de index.html', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
 
   test('pide el pak del centro ya, con prioridad', () => {
-    expect(html).toMatch(/fetch\('datos\/ciudad-centro\.pak', \{ priority: 'high' \}\)/)
+    expect(html).toMatch(/pedir3d\('datos\/ciudad-centro\.pak', \{ priority: 'high' \}\)/)
   })
 
   test('el pak entero sale cuando el del centro terminó o falló, no a la vez', () => {

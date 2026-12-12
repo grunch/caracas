@@ -140,21 +140,39 @@
       pedido.catch(function () {}) // si falla, el visor lo vuelve a pedir y avisa
       return pedido
     }
-    for (const url of ['datos/ciudad.json', 'datos/crece.json', 'datos/relieve-compacto.bin']) temprano(url, fetch(url))
+    // lo que solo sirve al 3D se puede cortar (#663): el pak entero no sale hasta que el visor tiene renderer, y si no
+    // logra crearlo (sin WebGL, #594) lo que siga bajando se cancela. ciudad.json y crece.json quedan fuera: los usan
+    // el aviso y el «Acerca». El visor no avisa con una llamada: se mira lo que ya hace en cada caso (src/main.js),
+    // poner su lienzo en #view o marcar body.sin-webgl
+    const corte = new AbortController()
+    const hayRenderer = new Promise(function (si) {
+      const mirador = new MutationObserver(function () {
+        const sinWebgl = document.body.classList.contains('sin-webgl')
+        if (!sinWebgl && !document.querySelector('#view canvas')) return
+        mirador.disconnect()
+        if (sinWebgl) corte.abort(); else si()
+      })
+      mirador.observe(document.getElementById('view'), { childList: true })
+      mirador.observe(document.body, { attributes: true, attributeFilter: ['class'] })
+    })
+    function pedir3d(url, opciones) { return fetch(url, Object.assign({ signal: corte.signal }, opciones)) }
+    for (const url of ['datos/ciudad.json', 'datos/crece.json']) temprano(url, fetch(url))
+    temprano('datos/relieve-compacto.bin', pedir3d('datos/relieve-compacto.bin'))
     // el relieve viaja compacto (src/datos-compactos.js); si el release no lo trae, el de siempre se pide ya, sin
     // esperar al visor (si lo trae, este pedido se rechaza a propósito y nadie lo usa)
     temprano('datos/relieve.bin', window.__temprano['datos/relieve-compacto.bin'].then(function (r) {
       if (r.ok && !/html/.test(r.headers.get('content-type') || '')) throw new Error('hay relieve compacto')
-      return fetch('datos/relieve.bin')
+      return pedir3d('datos/relieve.bin')
     }))
     // el centro primero (src/ciudad-centro.js): su pak pesa una fracción del entero y con él ya se levanta la ciudad.
     // El pak entero sale recién cuando el del centro terminó de bajar (o no está): si viajan juntos, en una red
-    // lenta se reparten el ancho de banda y el centro tarda lo mismo que todo
-    const centro = temprano('datos/ciudad-centro.pak', fetch('datos/ciudad-centro.pak', { priority: 'high' }).then(function (r) {
+    // lenta se reparten el ancho de banda y el centro tarda lo mismo que todo. Y cuando ya hay renderer: sin 3D,
+    // sus megas no le sirven a nadie
+    const centro = temprano('datos/ciudad-centro.pak', pedir3d('datos/ciudad-centro.pak', { priority: 'high' }).then(function (r) {
       if (!r.ok) return r
       return r.arrayBuffer().then(function (bytes) { return new Response(bytes, { status: 200, headers: r.headers }) })
     }))
-    temprano('datos/ciudad.pak', centro.then(function () {}, function () {}).then(function () { return fetch('datos/ciudad.pak') }))
+    temprano('datos/ciudad.pak', centro.then(function () {}, function () {}).then(function () { return hayRenderer }).then(function () { return pedir3d('datos/ciudad.pak') }))
   </script>
   <script type="module" src="/src/main.js"></script>
 </body>
