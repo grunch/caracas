@@ -504,6 +504,61 @@ describe('crearServidor', () => {
       await plano.terminar()
       expect(guardadas(caches, CACHE_APP)).toEqual(['assets/a1.js'])
     })
+    /** Una CacheStorage de mentira donde cada escritura de `ruta` espera su propia promesa, en orden de llegada. */
+    function cachesConEscriturasRetenidas(ruta, cuantas) {
+      const caches = cachesFalsas()
+      const abrir = caches.open.bind(caches)
+      const esperas = Array.from({ length: cuantas }, retenida)
+      let llegadas = 0
+      caches.open = async (nombre) => {
+        const cache = await abrir(nombre)
+        return {
+          ...cache,
+          async put(clave, r) {
+            if (clave === new URL(ruta, raiz).href) await esperas[llegadas++]?.promesa
+            return cache.put(clave, r)
+          },
+        }
+      }
+      return { caches, soltar: (k) => esperas[k].soltar() }
+    }
+    it('cambio de release con la escritura del manifiesto anterior pendiente: queda guardado el manifiesto nuevo (revisión de #665)', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const { caches, soltar } = cachesConEscriturasRetenidas('datos/manifiesto.json', 2)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      await dejarCorrer()
+      // otra navegación, ya con un release nuevo, mientras el manifiesto anterior sigue escribiéndose
+      red.archivos = publicado('nuevo')
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak nuevo')
+      await dejarCorrer()
+      // las dos escrituras terminan, la más nueva primero si de la caché dependiera
+      soltar(1)
+      soltar(0)
+      await plano.terminar()
+      expect(caches.todas.get(CACHE_APP).get(new URL('datos/manifiesto.json', raiz).href).cuerpo).toContain('nuevo')
+      // una recarga sin conexión encuentra el manifiesto nuevo y, con él, el dato que quedó guardado
+      red.caida = true
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html>')
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak nuevo')
+    })
+    it('dos navegaciones seguidas con la escritura de la página pendiente: queda guardada la última página (revisión de #665)', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const { caches, soltar } = cachesConEscriturasRetenidas('', 2)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      await dejarCorrer()
+      red.archivos[''] = '<html nuevo>'
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html nuevo>')
+      await dejarCorrer()
+      soltar(1)
+      soltar(0)
+      await plano.terminar()
+      expect(caches.todas.get(CACHE_APP).get(raiz).cuerpo).toBe('<html nuevo>')
+    })
     it('lo que la página avisa que bajó espera su lugar como lo demás, y no repite lo que ya se está guardando', async () => {
       const red = redFalsa({ ...publicado('aaa'), ...conAssets(3) })
       const { caches, cuenta, soltar } = cachesLentas()
