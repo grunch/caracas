@@ -1,6 +1,6 @@
 // #640. Lecturas en el mosaico DCN (0,5 m/px), fuentes y límites en docs/yerbera.md.
 import { CESPED, MAT_JARDIN, TIERRA, sueloDeCapa } from './trazado-suelo.js'
-import { METRO } from './marco.js'
+import { METRO, rectanguloPx } from './marco.js'
 
 const marco = { x: 11002, y: 8956, eje: [1, 0] }
 // El borde sur de 1936 deja fuera el solar que entra desde Falcón.
@@ -42,18 +42,49 @@ const diamante = [
   capa([[[-0.18, 0], [0.18, 0], [0.18, 77], [-0.18, 77]]], { color: cal.color, alto: 0.3 }),
 ]
 
+// La planta y el dibujo parten de los mismos módulos. El ángulo se mide desde
+// la línea de tercera. La central mira hacia segunda y las alas hacia el diamante.
+function tribuna(u, v, angulo, ancho, fondo, filas, cubiertaDesde = 0, balcon = false) {
+  const [x, y] = px([u, v])
+  const rotacion = angulo - giro
+  const eje = [Math.cos(rotacion), -Math.sin(rotacion)]
+  return {
+    planta: rectanguloPx({ x, y, eje }, ancho, fondo),
+    parte: { tipo: 'gradasYerbera', a: (x - marco.x) * METRO, b: (y - marco.y) * METRO,
+      angulo: rotacion, ancho, fondo, filas, cubiertaDesde, balcon },
+  }
+}
+
+// Los bancos laterales se comparten entre cortes. Solo la cubierta nace en 1946.
+const primera = Math.PI / 2
+const laterales = [tribuna(16, -14, 0, 28, 10, 6, 6), tribuna(-13, 19, primera, 32, 10, 6, 6)]
+const tribunas = etapas.map(({ nace, muere }) => {
+  const ampliado = nace === 6
+  const modulos = [
+    tribuna(-7, -7, Math.PI / 4, 13, 8, 5, nace, !ampliado),
+    tribuna(ampliado ? 43 : 39, -14, 0, ampliado ? 20 : 12, 8, 5),
+    tribuna(-13, ampliado ? 58 : 48, primera, ampliado ? 40 : 20, 8, 5),
+  ]
+  return {
+    huellas: { nace, muere, poligonos: [...modulos, ...laterales].map(m => m.planta) },
+    partes: modulos.map(m => ({ ...m.parte, nace, muere })),
+  }
+})
+
 export const yerbera = Object.freeze({
   id: 'estadio-san-agustin', nombre: 'Stadium San Agustín', ...marco, nace: 5, muere: 0,
-  planta: [], transitable: true, solarCompleto: true, poligonoConcavo: true,
+  planta: [], plantaPorEpoca: tribunas.map(t => t.huellas), solarCompleto: true, poligonoConcavo: true,
   suprimePorEpoca: etapas, sinArbolesPorEpoca: etapas,
   partes: [
     ...etapas.map(({ poligono, nace, muere }) =>
       sueloDeCapa(marco, [[poligono.flat()]], { nace, muere, color: CESPED, mat: MAT_JARDIN })),
     ...diamante,
+    ...laterales.map(m => m.parte),
+    ...tribunas.flatMap(t => t.partes),
   ],
   fuente: 'Planos DCN de 1936 y 1946, Stadium San Agustín. Magallanes, contra viento y marea, pp. 72 y 186 (docs/yerbera.md).',
   verificar: [
     'Linderos aproximados, especialmente al sur. Home al noroeste inferido. El diamante es un símbolo, sin medidas locales.',
-    'Faltan plantas orientadas y alturas para las tribunas y la fachada de cada época.',
+    'Tribunas esquemáticas según la monografía de San Agustín y la foto de la p. 186. Posiciones, alturas y cubiertas inferidas.',
   ],
 })
