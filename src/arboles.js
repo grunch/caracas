@@ -341,7 +341,8 @@ export function crearArboles({ datos, coords, U }) {
 }
 
 /** Descarga arboles.bin y arma la malla (null si el dato no está: los árboles son opcionales). */
-export async function cargarArboles(url, opciones) {
-  const bytes = await pedirBytes(url, (u) => fetch(u)) // el compacto si el release lo trae (src/datos-compactos.js)
+export async function cargarArboles(url, { señal, ...opciones }) {
+  // (`señal`: una AbortSignal para cortar la descarga de quien abandona el pedido, #663)
+  const bytes = await pedirBytes(url, (u) => fetch(u, { signal: señal })) // el compacto si el release lo trae (src/datos-compactos.js)
   return crearArboles({ ...opciones, datos: suprimirArbolesDeHitos(decodificarArboles(bytes), opciones.reservas ?? []) })
 }

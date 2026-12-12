@@ -30,6 +30,7 @@ import { crearBuscador } from './buscador/interfaz.js'
 import { crearTeselasFinas, usarTeselasFinas } from './teselas.js'
 import {retirarMonte1946} from './monte-1946.js'
 import {conElSilencio,planoBaseDe,campoDeEpoca} from './el-silencio-epoca.js'
+import { conTope, crearPedidoReintentable, urlCancelable } from './pedido-reintentable.js'
 import { crearLineaDeTiempo, crearSecuencia, escalaCrece, PRIMERA_EPOCA } from './epocas.js'
 import { crearPlanosDeEpoca, planoDeEpoca } from './planos.js'
 import { cargarCallesDeEpoca } from './calles-epoca.js'
@@ -246,19 +247,21 @@ async function cargarPlano() {
 // (después de crear planoBase: llamarla antes fallaba sin avisar y la hoja quedaba con la cuadrícula)
 cargarPlano().catch(() => { /* todavía no hay escaneo procesado: queda la cuadrícula */ })
 
-async function cargarTextura(url, esColor) {
+async function cargarTextura(url, esColor, señal) {
   if (/\/(?:suelo-manzanas(?:-modernas)?|crece|calles-1772)\.png$/.test(url)) {
     url = rutaCampo(url, await cargarIndiceCampos(), liviano)
   }
-  const t = await new TextureLoader().loadAsync(url)
+  // con señal, la imagen se pide de modo que se pueda cancelar (src/pedido-reintentable.js)
+  const deBlob = señal && await urlCancelable(url, señal)
+  const t = await new TextureLoader().loadAsync(deBlob || url).finally(() => deBlob && URL.revokeObjectURL(deBlob))
   if (esColor) t.colorSpace = SRGBColorSpace // la máscara de suelo son datos, no color
   t.anisotropy = anisotropia
   return t
 }
 
 /** Un campo de datos (las calles de época): sin espacio de color ni mipmaps, que promediarían distancias. */
-async function cargarCampo(url) {
-  const t = await cargarTextura(url, false)
+async function cargarCampo(url, señal) {
+  const t = await cargarTextura(url, false, señal)
   t.generateMipmaps = false
   t.minFilter = LinearFilter
   return t
@@ -378,19 +381,22 @@ casasPedidas.then(() => {
 // --- los hitos: edificios y lugares modelados a mano, por baldosas y con los uniforms de la ciudad ---
 // (se construyen en un worker: en este hilo eran más de un segundo y medio de página congelada al arrancar)
 let hitos = null
-let hitosSilencio = null, hitosSilencioLejos = null, detalleSilencio = null, silencioPedido = null, arboles1946 = null, entorno1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
-function prepararEntorno1946(){
- return entorno1946 ??= Promise.all([cargarCampo('plano/1946/crece.png'),hitosConHuellas().then(reservas=>cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas}))]).then(([t,m])=>{crece1946=t;
+let hitosSilencio = null, hitosSilencioLejos = null, detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
+// 1946 espera a El Silencio y a su entorno con un tope (#663): si lo vence, los intentos pendientes se abandonan
+// (src/pedido-reintentable.js: se cortan sus pedidos de red) y lo que contesten tarde no entra a la escena;
+// elegir 1946 otra vez los repite
+const entorno1946=crearPedidoReintentable((señal)=>
+ Promise.all([cargarCampo('plano/1946/crece.png',señal),hitosConHuellas().then(reservas=>cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas,señal}))]).then(([t,m])=>{if(señal.aborted)return;crece1946=t;
  const lienzo=document.createElement('canvas');lienzo.width=t.image.width;lienzo.height=t.image.height;
  const ctx=lienzo.getContext('2d',{willReadFrequently:true});ctx.drawImage(t.image,0,0);
  const imagen=ctx.getImageData(0,0,lienzo.width,lienzo.height);lienzo.width=lienzo.height=0;
  if(arboles)retirarMonte1946(arboles,imagen,coords,meta.plano);else mascara1946=imagen;
- arboles1946=m;scene.add(m);pedirCuadro(3)}).catch(e=>{entorno1946=null;throw e})
-}
-function prepararSilencio(){
+ arboles1946=m;scene.add(m);pedirCuadro(3)}))
+const silencio1946=crearPedidoReintentable((señal)=>{
   const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
   const armar=(datos)=>crearMallaHitos({U:ciudad.U,datos,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
-  return silencioPedido ??= pedir(null).then(datos=>{
+  return pedir(null).then(datos=>{
+    if(señal.aborted)return
     hitosSilencio=armar(datos);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
     // el juego reducido para verlo de lejos (src/hitos/detalle.js): llega después y, si falla, queda el entero
     pedir('lejos').then(lejos=>{
@@ -398,8 +404,8 @@ function prepararSilencio(){
       detalleSilencio=crearDetalleDeHitos({cerca:hitosSilencio,lejos:hitosSilencioLejos,liviano})
       detalleSilencio.actualizar(camera);scene.onBeforeRender=detalleSilencio.antesDeDibujar(camera);scene.add(hitosSilencioLejos);pedirCuadro(3)
     }).catch(e=>console.warn(`el silencio de lejos: ${e.message}`))
-  }).catch(e=>{silencioPedido=null;throw e})
-}
+  })
+})
 const hitosPedidos = pedirHitos({
   plano: meta.plano,
   crearTrabajador: sinTrabajadores ? null : () => new Worker(new URL('./hitos-trabajador.js', import.meta.url), { type: 'module' }),
@@ -416,6 +422,10 @@ const OLA_EPOCA_MAX_M = 9000 // más que la distancia de la plaza a la esquina m
 // la ola espera al plano de su época (el nivel chico) hasta este tiempo; si no llega, sale igual con el
 // de 1936 debajo y el plano viejo aparece cuando llegue
 const ESPERA_PLANO_MS = 2500
+// 1946 no puede salir sin El Silencio ni su entorno (se vería una mezcla de épocas): los espera hasta este tope
+// y, si no llegan, vuelve a la época anterior con el aviso de reintento. Holgado: en una conexión lenta el
+// campo de 1946 (~0,5 MB) y el worker de El Silencio tardan varios segundos. `?espera1946=<ms>` lo cambia (pruebas)
+const ESPERA_1946_MS = Number(params.get('espera1946')) > 0 ? Number(params.get('espera1946')) : 20000
 let lineaDeTiempo = null
 let epocaPedida = null // la época que pidió la vitrina antes de que llegara la línea de tiempo (crece.json)
 let visorPlano = null // el plano de la época, aparte (P; el botón en src/visor-plano-boton.js, el panel llega con import())
@@ -485,7 +495,7 @@ Promise.all([crecePedido, indicePlanos])
     secuencia = crearSecuencia((de, a) => {
       const esperar = new Promise((ok) => setTimeout(ok, ESPERA_PLANO_MS))
       const modernas = a >= 4 ? Promise.race([pedirManzanasModernas(), esperar]) : null
-      Promise.all([Promise.race([planos.preparar(planoDe(a)), esperar]), modernas, a===6?Promise.all([prepararSilencio(),prepararEntorno1946()]):null]).then(() => {
+      Promise.all([Promise.race([planos.preparar(planoDe(a)), esperar]), modernas, a===6?conTope(Promise.all([silencio1946.pedir(),entorno1946.pedir()]),ESPERA_1946_MS,`1946 no respondió en ${ESPERA_1946_MS} ms`):null]).then(() => {
         planos.usar(planoDe(de), planoDe(a))
         planos.preparar(planoDe(a + 1)) // ▶ las recorre en orden: la siguiente, precargada
         if(crece1946&&(de===6||a===6))U.uCrece.value=crece1946
@@ -495,6 +505,7 @@ Promise.all([crecePedido, indicePlanos])
         U.uOlaEpoca.value = 0
         pedirCuadro(3)
       }).catch(e=>{
+        if(e.vencio){silencio1946.abandonar();entorno1946.abandonar()}
         secuencia.cancelar(de);lineaDeTiempo.elegir(de);
         document.querySelector('#epocas .pie').textContent='No se pudo cargar esta vista. Puedes volver a elegirla para reintentar.';
         console.warn(`época: ${e.message}`);pedirCuadro(3)
