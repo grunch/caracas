@@ -1,3 +1,4 @@
+import { gradasYerbera } from './gradas-yerbera.js'
 import {plazaBolivarModelo} from './plaza-bolivar.js'
 import {hijosDios} from './hijos-dios.js'
 import {conjuntoRotunda} from './rotunda.js'
@@ -79,6 +80,7 @@ const frente = (p, { a = 0, b = 0, h = 0, mira = [0, 1] }) => p.mirando(a, h, b,
 export const parteDe = (tipo) => (Object.hasOwn(PARTES, tipo) ? PARTES[tipo] : undefined)
 
 export const PARTES = Object.freeze({
+  gradasYerbera,
   'plaza-bolivar': plazaBolivarModelo,
   'conjunto-rotunda':conjuntoRotunda,
   'hijos-de-dios':hijosDios,
