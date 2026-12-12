@@ -88,8 +88,9 @@ jobs:
         # segundo intento con el índice recargado suele bastar
         run: npx playwright install --with-deps chromium || (sleep 30 && sudo apt-get update && npx playwright install --with-deps chromium)
       - name: E2E
-        run: npx playwright test --shard=${{ matrix.tanda }}/5 --reporter=line,html,./tools/ci/reportero.mjs
+        run: node tools/ci/playwright.mjs ${{ matrix.tanda }}
         env:
+          CI_REPARTO: ${{ vars.CI_REPARTO }}
           CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           CI_CABEZA: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Métricas de Playwright

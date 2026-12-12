@@ -300,3 +300,11 @@ node tools/ci/serie.mjs /tmp/ci-*.json
 ```
 
 Usar la misma ventana y separar por evento, conclusión y perfil (`run.perfil` si se conoce). Para un intento anterior, usar `runs/$id/attempts/N` y `runs/$id/attempts/N/jobs`. La cola se cuenta desde que arrancó el intento, y los trabajos que un reintento no repitió no suman. Contar los cancelados en el consumo. La espera se mide hasta el último job, la cola hasta el último inicio y el consumo suma segundos de runner. Los tiempos por archivo se calculan del primer inicio al último fin con un worker. No sacar conclusiones de un único run.
+
+### Reparto de Playwright
+
+`CI=true node tools/ci/playwright.mjs --verificar` enumera las pruebas reales de cada tanda sin abrir Chromium y comprueba sus IDs contra el inventario completo. Cambiar `--verificar` por un número del 1 al 5 para ejecutar una tanda. Para restaurar el reparto anterior, poner `CI_REPARTO=nativo` en el entorno o en Variables de Actions. Un histórico vacío o ilegible también usa el reparto nativo. Un error de inventario detiene el job.
+
+Los pesos de partida (segundos) son medianas aproximadas entre inicios consecutivos de pruebas de los diez logs de #672. Los logs antiguos incluyen esperas del runner y no siempre identifican las omisiones. El selector siempre incorpora archivos nuevos con el percentil 75 del histórico. La simulación inicial dio 911–1420 s por tanda nativa y 1141–1145 s con el reparto por duración. Comparar con las mediciones reales, incluida la cola, antes de cambiar el número de runners.
+
+Para actualizar los pesos, descargar los cinco artefactos de cada run completo de main en un directorio por run, por ejemplo con `gh run download ID -p 'e2e-metricas-*' -D /tmp/historico/ID`. Ejecutar `node tools/ci/actualizar-pesos.mjs /tmp/historico/* > /tmp/duraciones.json`. Revisar la procedencia y el diff con `tools/ci/duraciones.json`, luego sustituirlo y repetir la verificación. Los archivos con fallos, omisiones o reintentos conservan su peso previo si no tienen muestras limpias.
