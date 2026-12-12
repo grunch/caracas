@@ -14,6 +14,7 @@ self.addEventListener('message', (e) => { if (Array.isArray(e.data?.guardar)) e.
 self.addEventListener('fetch', (e) => {
   const { request } = e
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope) || request.headers.has('range')) return
-  // la renovación del manifiesto sigue después de entregar la página: que no detengan al worker antes
+  // la renovación del manifiesto y el guardado de lo que se entrega siguen después de responder: que no
+  // detengan al worker antes
   e.respondWith(servidor.responder(request, { enSegundoPlano: (p) => e.waitUntil(p) }).then((r) => r ?? fetch(request)))
 })

@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
-  CACHE_APP, CACHE_DATOS, huellasDelManifiesto, rutaEnElSitio, claveDeDato, claseDePedido, clavesQueSobran, crearServidor, sha256Hex,
+  CACHE_APP, CACHE_DATOS, COPIAS_A_LA_VEZ, huellasDelManifiesto, rutaEnElSitio, claveDeDato, claseDePedido, clavesQueSobran, crearServidor, sha256Hex,
 } from '../../src/cache-datos.js'
 
 const raiz = 'https://caracas.city/'
@@ -79,7 +79,10 @@ function cachesFalsas() {
 }
 /** El sha de mentira de cada cuerpo publicado (el de verdad lo calcula sha256Hex sobre los bytes). */
 const huellaFalsa = async (r) => (r.cuerpo.startsWith('pak ') ? r.cuerpo.slice(4) : r.cuerpo === 'chico' ? 'bbb' : `sha de ${r.cuerpo}`)
-const respuesta = (cuerpo, ok = true) => ({ ok, cuerpo, clone() { return this }, async json() { return JSON.parse(cuerpo) } })
+/** Cuántas copias (`clone`) se sacaron de las respuestas de mentira en este test. */
+let copias = 0
+beforeEach(() => { copias = 0 })
+const respuesta = (cuerpo, ok = true) => ({ ok, cuerpo, clone() { copias++; return this }, async json() { return JSON.parse(cuerpo) } })
 const pedido = (ruta, extra = {}) => ({ url: new URL(ruta, raiz).href, method: 'GET', mode: 'cors', ...extra })
 
 /** Una red de mentira: `archivos` es lo que hay publicado ahora; anota cada pedido. */
@@ -127,6 +130,7 @@ describe('crearServidor', () => {
     const red = redFalsa(publicado('aaa'))
     const s = crearServidor({ huellaDe: huellaFalsa, caches: cachesFalsas(), pedir: red.pedir, raiz })
     expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak aaa')
+    await dejarCorrer()
     expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak aaa')
     expect(red.pedidos).toEqual([['datos/manifiesto.json', 'no-cache'], ['datos/ciudad.pak', 'no-cache']])
   })
@@ -134,6 +138,7 @@ describe('crearServidor', () => {
     const red = redFalsa(publicado('aaa'))
     const s = crearServidor({ huellaDe: huellaFalsa, caches: cachesFalsas(), pedir: red.pedir, raiz })
     await s.responder(pedido('assets/main-abc.js'))
+    await dejarCorrer()
     await s.responder(pedido('assets/main-abc.js'))
     expect(red.pedidos.filter(([u]) => u.startsWith('assets/'))).toHaveLength(1)
   })
@@ -168,10 +173,12 @@ describe('crearServidor', () => {
     const caches = cachesFalsas()
     const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
     expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak viejo')
+    await dejarCorrer()
     expect(caches.todas.get(CACHE_DATOS)?.size ?? 0).toBe(0)
     // cuando la publicación termina, el que corresponde se baja y se guarda
     red.archivos['datos/ciudad.pak'] = 'pak aaa'
     expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak aaa')
+    await dejarCorrer()
     expect(caches.todas.get(CACHE_DATOS).size).toBe(1)
     expect(red.pedidos.filter(([u]) => u === 'datos/ciudad.pak')).toHaveLength(2)
   })
@@ -181,6 +188,7 @@ describe('crearServidor', () => {
     const caches = cachesFalsas()
     const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
     expect((await s.responder(pedido('datos/ciudad.pak'))).ok).toBe(false)
+    await dejarCorrer()
     expect(caches.todas.get(CACHE_DATOS).size).toBe(0)
   })
   it('después de publicar datos nuevos, la visita siguiente baja solo lo que cambió y borra lo viejo', async () => {
@@ -190,6 +198,7 @@ describe('crearServidor', () => {
     await s.responder(pedido('', { mode: 'navigate' }))
     await s.responder(pedido('datos/ciudad.pak'))
     await s.responder(pedido('plano/chico.webp'))
+    await dejarCorrer()
     red.archivos = publicado('nuevo')
     red.pedidos.length = 0
     // otra visita: la navegación renueva el manifiesto
@@ -272,7 +281,8 @@ describe('crearServidor', () => {
       const { red, s } = await trasUnaVisita()
       const soltar = retenerManifiesto(red)
       const enSegundoPlano = []
-      await s.responder(pedido('', { mode: 'navigate' }), { enSegundoPlano: (p) => enSegundoPlano.push(p) })
+      s.responder(pedido('', { mode: 'navigate' }), { enSegundoPlano: (p) => enSegundoPlano.push(p) })
+      // lo primero que entrega, antes de ceder el turno, es la renovación
       expect(enSegundoPlano).toHaveLength(1)
       let terminada = false
       enSegundoPlano[0].then(() => { terminada = true })
@@ -280,9 +290,11 @@ describe('crearServidor', () => {
       expect(terminada).toBe(false)
       soltar()
       expect([...(await enSegundoPlano[0])]).toEqual([['datos/ciudad.pak', 'aaa'], ['plano/chico.webp', 'bbb']])
-      // un pedido que no navega no renueva nada: no entrega trabajo pendiente
-      await s.responder(pedido('datos/ciudad.pak'), { enSegundoPlano: (p) => enSegundoPlano.push(p) })
-      expect(enSegundoPlano).toHaveLength(1)
+      // un pedido que no navega y sale de lo guardado no renueva ni guarda nada: no entrega trabajo pendiente
+      await Promise.all(enSegundoPlano)
+      const deUnDato = []
+      await s.responder(pedido('datos/ciudad.pak'), { enSegundoPlano: (p) => deUnDato.push(p) })
+      expect(deUnDato).toEqual([])
     })
     it('sin conexión y con el manifiesto retenido, la página sale de lo guardado', async () => {
       const { red, s } = await trasUnaVisita()
@@ -293,11 +305,329 @@ describe('crearServidor', () => {
       expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak aaa')
     })
   })
+  describe('lo bajado se entrega sin esperar a guardarlo (#663)', () => {
+    /** Una CacheStorage de mentira cuyas escrituras esperan a `soltar()`; anota sus claves y cuántas hubo a la vez (del JS y los datos). */
+    function cachesLentas() {
+      const caches = cachesFalsas()
+      const abrir = caches.open.bind(caches)
+      const escritura = retenida()
+      const cuenta = { claves: [], enCurso: 0, aLaVez: 0 }
+      caches.open = async (nombre) => {
+        const cache = await abrir(nombre)
+        return {
+          ...cache,
+          async put(clave, r) {
+            cuenta.claves.push(clave.replace(raiz, ''))
+            // el tope de copias es para el JS y los datos: la página y el manifiesto no cuentan
+            const cuenta1 = /assets\/|sha256=/.test(clave) ? 1 : 0
+            cuenta.aLaVez = Math.max(cuenta.aLaVez, cuenta.enCurso += cuenta1)
+            await escritura.promesa
+            cuenta.enCurso -= cuenta1
+            return cache.put(clave, r)
+          },
+        }
+      }
+      return { caches, cuenta, soltar: escritura.soltar }
+    }
+    /** Lo que `responder` deja en marcha, para esperarlo. */
+    function segundoPlano() {
+      const pendientes = []
+      return { pendientes, opciones: { enSegundoPlano: (p) => pendientes.push(p) }, terminar: () => Promise.all(pendientes) }
+    }
+    const guardadas = (caches, nombre) => [...(caches.todas.get(nombre)?.keys() ?? [])].map((c) => c.replace(raiz, '')).sort()
+    const conAssets = (n) => Object.fromEntries(Array.from({ length: n }, (_, k) => [`assets/a${k + 1}.js`, `js ${k + 1}`]))
+
+    it('la página, el JS y un dato llegan aunque ninguna escritura haya terminado, y después quedan guardados', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const { caches, soltar } = cachesLentas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html>')
+      expect((await s.responder(pedido('assets/main-abc.js'), plano.opciones)).cuerpo).toBe('js')
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      await dejarCorrer()
+      expect([guardadas(caches, CACHE_APP), guardadas(caches, CACHE_DATOS)]).toEqual([[], []])
+      soltar()
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_APP)).toEqual(['', 'assets/main-abc.js', 'datos/manifiesto.json'])
+      expect(guardadas(caches, CACHE_DATOS)).toEqual(['datos/ciudad.pak?sha256=aaa'])
+    })
+    it('un dato llega sin esperar a que se calcule su sha, y no se guarda hasta tenerlo', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      const sha = retenida()
+      const s = crearServidor({ huellaDe: async (r) => { await sha.promesa; return huellaFalsa(r) }, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      await dejarCorrer()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual([])
+      sha.soltar()
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual(['datos/ciudad.pak?sha256=aaa'])
+    })
+    it('sha incorrecto: el dato se entrega, no queda bajo esa huella y lo pendiente termina sin error', async () => {
+      const red = redFalsa({ ...publicado('aaa'), 'datos/ciudad.pak': 'pak viejo' })
+      const caches = cachesFalsas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak viejo')
+      await expect(plano.terminar()).resolves.toBeDefined()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual([])
+    })
+    it('si el cuerpo no se puede leer para calcular el sha, el dato no se guarda', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      const s = crearServidor({ huellaDe: async () => { throw new TypeError('se cortó') }, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      await expect(plano.terminar()).resolves.toBeDefined()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual([])
+    })
+    it('cuota llena: todo se entrega, lo pendiente termina sin error y cada escritura fallida devuelve su lugar', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      const abrir = caches.open.bind(caches)
+      caches.open = async (nombre) => ({ ...(await abrir(nombre)), async put() { throw new DOMException('lleno', 'QuotaExceededError') } })
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      await s.huellas()
+      await dejarCorrer() // la escritura del manifiesto, que también falla, ya devolvió el único lugar
+      for (const [ruta, cuerpo] of [['datos/ciudad.pak', 'pak aaa'], ['plano/chico.webp', 'chico'], ['assets/main-abc.js', 'js']]) {
+        expect((await s.responder(pedido(ruta), plano.opciones)).cuerpo).toBe(cuerpo)
+        await expect(plano.terminar()).resolves.toBeDefined()
+      }
+      // el manifiesto y los tres pedidos: con un solo lugar, cada uno encontró el suyo libre
+      expect(copias).toBe(4)
+      expect(red.pedidos.map(([u]) => u)).toEqual(['datos/manifiesto.json', 'datos/ciudad.pak', 'plano/chico.webp', 'assets/main-abc.js'])
+    })
+    it('cambio de release mientras se guardaba: el dato del release anterior no queda guardado', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      let sha = null
+      const s = crearServidor({ huellaDe: async (r) => { await sha?.promesa; return huellaFalsa(r) }, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      sha = retenida()
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      // otra pestaña navega: ya hay un release nuevo
+      red.archivos = publicado('nuevo')
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      await dejarCorrer()
+      sha.soltar()
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual([])
+      // el del release nuevo sí, bajo su sha
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak nuevo')
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual(['datos/ciudad.pak?sha256=nuevo'])
+    })
+    it('dos pestañas piden el mismo dato a la vez: las dos lo reciben y se copia y se escribe una sola vez', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const { caches, cuenta, soltar } = cachesLentas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await s.huellas()
+      const antes = copias
+      const [una, otra] = await Promise.all([s.responder(pedido('datos/ciudad.pak'), plano.opciones), s.responder(pedido('datos/ciudad.pak'), plano.opciones)])
+      expect([una.cuerpo, otra.cuerpo]).toEqual(['pak aaa', 'pak aaa'])
+      expect(copias - antes).toBe(1)
+      soltar()
+      await plano.terminar()
+      expect(cuenta.claves.filter((c) => c.startsWith('datos/ciudad.pak'))).toEqual(['datos/ciudad.pak?sha256=aaa'])
+      // después, cualquiera de las dos lo recibe de lo guardado
+      red.pedidos.length = 0
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      expect(red.pedidos).toEqual([])
+    })
+    it('a lo sumo `copiasALaVez` copias a la vez: lo demás se entrega sin copiar y se vuelve a pedir cuando hay lugar', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(5) })
+      const { caches, cuenta, soltar } = cachesLentas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 2 })
+      const plano = segundoPlano()
+      const rutas = Object.keys(conAssets(5))
+      const respuestas = await Promise.all(rutas.map((ruta) => s.responder(pedido(ruta), plano.opciones)))
+      // las cinco llegaron, con dos escrituras en curso y ninguna terminada
+      expect(respuestas.map((r) => r.cuerpo)).toEqual(['js 1', 'js 2', 'js 3', 'js 4', 'js 5'])
+      await dejarCorrer()
+      expect([copias, cuenta.enCurso, guardadas(caches, CACHE_APP)]).toEqual([2, 2, []])
+      expect(red.pedidos.map(([u]) => u)).toEqual(rutas)
+      soltar()
+      await plano.terminar()
+      expect(red.pedidos.map(([u]) => u)).toEqual([...rutas, 'assets/a3.js', 'assets/a4.js', 'assets/a5.js'])
+      expect([copias, cuenta.aLaVez]).toEqual([2, 2])
+      expect(guardadas(caches, CACHE_APP)).toEqual(rutas)
+    })
+    it(`sin decirle otra cosa, el tope es de ${COPIAS_A_LA_VEZ} copias`, async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(COPIAS_A_LA_VEZ + 2) })
+      const { caches, soltar } = cachesLentas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await Promise.all(Object.keys(conAssets(COPIAS_A_LA_VEZ + 2)).map((ruta) => s.responder(pedido(ruta), plano.opciones)))
+      expect(copias).toBe(COPIAS_A_LA_VEZ)
+      soltar()
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_APP)).toHaveLength(COPIAS_A_LA_VEZ + 2)
+    })
+    it('si lo que quedó para después no se puede volver a bajar, no se guarda y lo pendiente termina sin error', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(2) })
+      const { caches, soltar } = cachesLentas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      await Promise.all(['assets/a1.js', 'assets/a2.js'].map((ruta) => s.responder(pedido(ruta), plano.opciones)))
+      red.caida = true
+      soltar()
+      await expect(plano.terminar()).resolves.toBeDefined()
+      expect(guardadas(caches, CACHE_APP)).toEqual(['assets/a1.js'])
+      // y la próxima vez que se pide, se guarda
+      red.caida = false
+      await s.responder(pedido('assets/a2.js'), plano.opciones)
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_APP)).toEqual(['assets/a1.js', 'assets/a2.js'])
+    })
+    it('si el evento ya no admite trabajo pendiente, la respuesta llega igual y se guarda', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const enSegundoPlano = () => { throw new DOMException('el evento ya terminó', 'InvalidStateError') }
+      expect((await s.responder(pedido('', { mode: 'navigate' }), { enSegundoPlano })).cuerpo).toBe('<html>')
+      expect((await s.responder(pedido('datos/ciudad.pak'), { enSegundoPlano })).cuerpo).toBe('pak aaa')
+      await dejarCorrer()
+      expect(guardadas(caches, CACHE_DATOS)).toEqual(['datos/ciudad.pak?sha256=aaa'])
+    })
+    it('si la respuesta no se deja copiar, llega igual y no deja ningún lugar ocupado', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(1) })
+      const caches = cachesFalsas()
+      const sinCopia = vi.fn(async () => ({ ok: true, cuerpo: 'js', clone() { throw new TypeError('ya tiene quien la lea') } }))
+      const pedir = (p, opciones) => (String(p.url ?? p).endsWith('main-abc.js') ? sinCopia() : red.pedir(p, opciones))
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      expect((await s.responder(pedido('assets/main-abc.js'), plano.opciones)).cuerpo).toBe('js')
+      expect(plano.pendientes).toEqual([])
+      // el único lugar sigue libre: lo siguiente se copia y se guarda
+      expect((await s.responder(pedido('assets/a1.js'), plano.opciones)).cuerpo).toBe('js 1')
+      await plano.terminar()
+      expect(guardadas(caches, CACHE_APP)).toEqual(['assets/a1.js'])
+    })
+    /** Una CacheStorage de mentira donde cada escritura de `ruta` espera su propia promesa, en orden de llegada. */
+    function cachesConEscriturasRetenidas(ruta, cuantas) {
+      const caches = cachesFalsas()
+      const abrir = caches.open.bind(caches)
+      const esperas = Array.from({ length: cuantas }, retenida)
+      let llegadas = 0
+      caches.open = async (nombre) => {
+        const cache = await abrir(nombre)
+        return {
+          ...cache,
+          async put(clave, r) {
+            if (clave === new URL(ruta, raiz).href) await esperas[llegadas++]?.promesa
+            return cache.put(clave, r)
+          },
+        }
+      }
+      return { caches, soltar: (k) => esperas[k].soltar() }
+    }
+    it('cambio de release con la escritura del manifiesto anterior pendiente: queda guardado el manifiesto nuevo (revisión de #665)', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const { caches, soltar } = cachesConEscriturasRetenidas('datos/manifiesto.json', 2)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      await dejarCorrer()
+      // otra navegación, ya con un release nuevo, mientras el manifiesto anterior sigue escribiéndose
+      red.archivos = publicado('nuevo')
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak nuevo')
+      await dejarCorrer()
+      // las dos escrituras terminan, la más nueva primero si de la caché dependiera
+      soltar(1)
+      soltar(0)
+      await plano.terminar()
+      expect(caches.todas.get(CACHE_APP).get(new URL('datos/manifiesto.json', raiz).href).cuerpo).toContain('nuevo')
+      // una recarga sin conexión encuentra el manifiesto nuevo y, con él, el dato que quedó guardado
+      red.caida = true
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html>')
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak nuevo')
+    })
+    it('dos navegaciones seguidas con la escritura de la página pendiente: queda guardada la última página (revisión de #665)', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const { caches, soltar } = cachesConEscriturasRetenidas('', 2)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)
+      await dejarCorrer()
+      red.archivos[''] = '<html nuevo>'
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html nuevo>')
+      await dejarCorrer()
+      soltar(1)
+      soltar(0)
+      await plano.terminar()
+      expect(caches.todas.get(CACHE_APP).get(raiz).cuerpo).toBe('<html nuevo>')
+    })
+    it('una renovación vieja que responde tarde no reemplaza el manifiesto nuevo ni borra sus datos', async () => {
+      const red = redFalsa(publicado('aaa'))
+      const caches = cachesFalsas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      const original = red.pedir.getMockImplementation()
+      const soltar = retenerManifiesto(red)
+      const anterior = s.huellas({ renovar: true, ...plano.opciones })
+      red.pedir.mockImplementation(original)
+      red.archivos = publicado('bbb')
+      await s.huellas({ renovar: true, ...plano.opciones })
+      await s.responder(pedido('datos/ciudad.pak'), plano.opciones)
+      await plano.terminar()
+      soltar()
+      await anterior
+      await plano.terminar()
+      await dejarCorrer()
+      red.caida = true
+      const offline = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      expect((await offline.huellas()).get('datos/ciudad.pak')).toBe('bbb')
+      expect((await offline.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak bbb')
+    })
+
+    it('sin lugar de copia, el manifiesto y la página que quedan guardados son los que se usaron, no otros pedidos después (revisión de #665)', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(1) })
+      const { caches, soltar } = cachesConEscriturasRetenidas('assets/a1.js', 1)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      // el único lugar lo ocupa la escritura de un JS
+      await s.responder(pedido('assets/a1.js'), plano.opciones)
+      expect((await s.responder(pedido('', { mode: 'navigate' }), plano.opciones)).cuerpo).toBe('<html>')
+      expect((await s.responder(pedido('datos/ciudad.pak'), plano.opciones)).cuerpo).toBe('pak aaa')
+      await dejarCorrer()
+      // sale un release nuevo antes de que se libere el lugar
+      red.archivos = { ...publicado('nuevo'), '': '<html nuevo>' }
+      soltar(0)
+      await plano.terminar()
+      const enApp = (ruta) => caches.todas.get(CACHE_APP).get(new URL(ruta, raiz).href).cuerpo
+      expect(enApp('datos/manifiesto.json')).toContain('aaa')
+      expect(enApp('')).toBe('<html>')
+      // ni el manifiesto ni la página se volvieron a pedir
+      expect(red.pedidos.map(([u]) => u).filter((u) => u === '' || u === 'datos/manifiesto.json')).toEqual(['datos/manifiesto.json', ''])
+    })
+    it('lo que la página avisa que bajó espera su lugar como lo demás, y no repite lo que ya se está guardando', async () => {
+      const red = redFalsa({ ...publicado('aaa'), ...conAssets(3) })
+      const { caches, cuenta, soltar } = cachesLentas()
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz, copiasALaVez: 1 })
+      const plano = segundoPlano()
+      await s.responder(pedido('assets/a1.js'), plano.opciones)
+      const avisado = s.guardarLoBajado(['assets/a1.js', 'assets/a2.js', 'assets/a3.js'].map((u) => new URL(u, raiz).href))
+      await dejarCorrer()
+      // a1 ya tiene quien lo guarde; a2 espera el lugar que ocupa a1
+      expect(red.pedidos.map(([u]) => u).filter((u) => u.startsWith('assets/'))).toEqual(['assets/a1.js'])
+      soltar()
+      expect(await avisado).toBe(3)
+      await plano.terminar()
+      expect([cuenta.aLaVez, cuenta.claves.filter((c) => c.startsWith('assets/'))]).toEqual([1, ['assets/a1.js', 'assets/a2.js', 'assets/a3.js']])
+    })
+  })
   it('sin conexión, la página, el manifiesto y los datos salen de lo guardado', async () => {
     const red = redFalsa(publicado('aaa'))
     const s = crearServidor({ huellaDe: huellaFalsa, caches: cachesFalsas(), pedir: red.pedir, raiz })
     await s.responder(pedido('', { mode: 'navigate' }))
     await s.responder(pedido('datos/ciudad.pak'))
+    await dejarCorrer()
     red.caida = true
     expect((await s.responder(pedido('', { mode: 'navigate' }))).cuerpo).toBe('<html>')
     expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak aaa')
