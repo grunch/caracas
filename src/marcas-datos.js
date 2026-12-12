@@ -293,6 +293,9 @@ export const MARCAS = Object.freeze([
   { id: 'san-juan', hito: 'san-juan', nombre: 'San Juan', nace: 3, nivel: 2, alto: 14, nota: 'La iglesia de los capuchinos.', fuente: `${P36} («Iglesia San Juan», «Plaza de Capuchinos»); ${P89} (templo V); H. D. Elschnig, guía histórica-cultural de Caracas, p. 99: https://bibliodor.wordpress.com/wp-content/uploads/2012/03/parroquia-san-juan.pdf`,
     dudas: 'La leyenda de 1843 nombra «Capuchinos» (S) y su letra cae sobre este solar, pero el templo estaba en obra (1841–1868): va desde 1889, con el primer plano que lo dibuja terminado.' },
   { id: 'san-agustin', hito: 'san-agustin', nombre: 'San Agustín', nace: 5, nivel: 3, alto: 32, fuente: `${P36} («Iglesia San Agustín»); IPC, Lo construido, pp.216–217: https://albaciudad.org/wp-content/uploads/2017/01/Libertador-Construido2.pdf` },
+  { id: 'estadio-san-agustin', hito: 'estadio-san-agustin', nace: 5, nivel: 2,
+    nombres: [[5, 'Stadium San Agustín', 'Béisbol en La Yerbera.'], [6, 'Estadio Cerveza Caracas', 'Aquí comenzó la liga profesional en 1946.']],
+    fuente: 'Planos DCN de 1936 y 1946. Magallanes, contra viento y marea, pp. 72 y 186, https://www.banescopedia.banesco.com/bitstream/handle/100/585/BD41_411_000027.pdf' },
   { id: 'nuevo-circo', hito: 'nuevo-circo', nombre: 'Nuevo Circo', nace: 5, nivel: 2, alto: 12, nota: 'La plaza de toros.', fuente: `${P36} («Nuevo Circo»); plano DCN de fotografías de 1946 («Nuevo Circo»): https://archive.org/details/WCWdb_18051; inauguración: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-nuevo-circo-de-caracas/` },
   // el «Liceo Andrés Bello» del plano de 1936 es la Casona de San Lázaro: un nombre de su marca (src/religiosos-datos.js, #334)
   // sobre el cuadro de los canteros del plano de 1936 (el hito: solo el suelo ajardinado)
