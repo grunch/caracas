@@ -6,12 +6,20 @@ import { createServer } from 'node:http'
 // árboles hasta recargar. Ahora el centro tiene un límite de inactividad (index.html, `?esperacentro=ms`).
 const ESPERA_MS = 1500
 
-/** Lo que se pidió (y cuándo, la primera vez), lo que se canceló y los avisos de la consola. */
+/** Lo que se pidió (y cuándo, la primera vez), lo que se canceló y los avisos de la consola, desde la última carga. */
 function anotarRed(page) {
-  const red = { pedidos: [], cancelados: [], avisos: [], reloj: {} }
+  const red = { pedidos: [], cancelados: [], avisos: [], reloj: {}, cargas: 0 }
   const ruta = (r) => new URL(r.url()).pathname
   page.on('request', (r) => { red.pedidos.push(ruta(r)); red.reloj[`pedido ${ruta(r)}`] ??= Date.now() })
   page.on('requestfailed', (r) => red.cancelados.push(ruta(r)))
+  // cada carga de la página empieza la cadena de nuevo: el servidor de desarrollo recarga sola la primera página que
+  // abre con la caché de dependencias fría (Vite), y lo de la carga anterior no cuenta
+  page.on('framenavigated', (marco) => {
+    if (marco !== page.mainFrame()) return
+    red.cargas++
+    red.pedidos.length = red.cancelados.length = red.avisos.length = 0
+    red.reloj = {}
+  })
   page.on('console', (m) => { if (m.type() === 'warning') red.avisos.push(m.text()) })
   return red
 }
@@ -55,9 +63,8 @@ test('con el pak del centro retenido sin responder, la ciudad llega entera sin r
   const claves = await esperarCiudadEntera(page)
 
   // Assert: el centro se pidió una vez, se canceló, y el entero salió una sola vez
-  expect(cuantos(red.pedidos, 'ciudad-centro.pak')).toBe(1)
-  expect(cuantos(red.cancelados, 'ciudad-centro.pak')).toBe(1)
-  expect(cuantos(red.pedidos, 'ciudad.pak')).toBe(1)
+  expect({ centro: cuantos(red.pedidos, 'ciudad-centro.pak'), cancelados: cuantos(red.cancelados, 'ciudad-centro.pak'), entero: cuantos(red.pedidos, 'ciudad.pak') }, `cargas de la página: ${red.cargas}`)
+    .toEqual({ centro: 1, cancelados: 1, entero: 1 })
   expect(red.avisos.filter((a) => /el centro lleva/.test(a))).toHaveLength(1)
 
   // Act: el centro contesta tarde, cuando ya nadie lo espera
