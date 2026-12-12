@@ -101,6 +101,27 @@ const publicado = (sha) => ({
   'plano/chico.webp': 'chico', 'assets/main-abc.js': 'js', 'datos/desconocido.bin': 'x',
 })
 
+/** Una promesa que se cumple cuando el test la suelta. */
+function retenida() {
+  let soltar
+  const promesa = new Promise((ok) => { soltar = ok })
+  return { promesa, soltar }
+}
+/** Deja correr lo que ya puede correr (las promesas cumplidas), sin soltar nada retenido. */
+const dejarCorrer = () => new Promise((ok) => setTimeout(ok))
+/** Hace que el manifiesto tarde en llegar: el pedido sale y queda anotado, pero su respuesta espera a `soltar()`. */
+function retenerManifiesto(red) {
+  const manifiestoRetenido = retenida()
+  const pedirDeVerdad = red.pedir.getMockImplementation()
+  red.pedir.mockImplementation(async (p, opciones) => {
+    const r = pedirDeVerdad(p, opciones)
+    r.catch(() => {}) // si la red está caída, el fallo se entrega igual al soltar
+    if (String(p.url ?? p).endsWith('datos/manifiesto.json')) await manifiestoRetenido.promesa
+    return r
+  })
+  return manifiestoRetenido.soltar
+}
+
 describe('crearServidor', () => {
   it('un dato se baja una vez (revalidando) y después sale de la caché', async () => {
     const red = redFalsa(publicado('aaa'))
@@ -178,6 +199,99 @@ describe('crearServidor', () => {
     expect(red.pedidos.map(([u]) => u)).toEqual(['datos/manifiesto.json', '', 'datos/ciudad.pak'])
     await new Promise((ok) => setTimeout(ok))
     expect([...caches.todas.get(CACHE_DATOS).keys()].sort()).toEqual([claveDeDato('datos/ciudad.pak', 'nuevo', raiz), claveDeDato('plano/chico.webp', 'bbb', raiz)])
+  })
+  describe('la página no espera el manifiesto (#663)', () => {
+    /** Un servidor con una visita ya hecha: la página, el JS y un dato quedaron guardados. */
+    async function trasUnaVisita() {
+      const red = redFalsa(publicado('aaa'))
+      const s = crearServidor({ huellaDe: huellaFalsa, caches: cachesFalsas(), pedir: red.pedir, raiz })
+      await s.responder(pedido('', { mode: 'navigate' }))
+      await s.responder(pedido('assets/main-abc.js'))
+      await s.responder(pedido('datos/ciudad.pak'))
+      await dejarCorrer()
+      red.pedidos.length = 0
+      return { red, s }
+    }
+    it('al navegar salen a la vez el pedido de la página y el del manifiesto, y la página llega sin esperarlo', async () => {
+      const { red, s } = await trasUnaVisita()
+      const soltar = retenerManifiesto(red)
+      const pagina = s.responder(pedido('', { mode: 'navigate' }))
+      // todavía no corrió ni una promesa: los dos pedidos ya salieron
+      expect(red.pedidos.map(([u]) => u)).toEqual(['datos/manifiesto.json', ''])
+      expect((await pagina).cuerpo).toBe('<html>')
+      soltar()
+    })
+    it('con el manifiesto retenido se sirve el JS guardado, y un dato espera su sha', async () => {
+      const { red, s } = await trasUnaVisita()
+      const soltar = retenerManifiesto(red)
+      await s.responder(pedido('', { mode: 'navigate' }))
+      expect((await s.responder(pedido('assets/main-abc.js'))).cuerpo).toBe('js')
+      let dato = 'espera'
+      const llega = s.responder(pedido('datos/ciudad.pak')).then((r) => { dato = r.cuerpo })
+      await dejarCorrer()
+      expect(dato).toBe('espera')
+      soltar()
+      await llega
+      expect(dato).toBe('pak aaa')
+      // nada de lo guardado se volvió a pedir
+      expect(red.pedidos.map(([u]) => u)).toEqual(['datos/manifiesto.json', ''])
+    })
+    it('el dato que esperaba usa las huellas de esa renovación, no las de la visita anterior', async () => {
+      const { red, s } = await trasUnaVisita()
+      red.archivos = publicado('nuevo')
+      const soltar = retenerManifiesto(red)
+      await s.responder(pedido('', { mode: 'navigate' }))
+      const llega = s.responder(pedido('datos/ciudad.pak'))
+      await dejarCorrer()
+      soltar()
+      expect((await llega).cuerpo).toBe('pak nuevo')
+    })
+    it('un JS con hash que no estaba guardado se baja sin esperar el manifiesto', async () => {
+      const { red, s } = await trasUnaVisita()
+      red.archivos['assets/otro-def.js'] = 'otro js'
+      const soltar = retenerManifiesto(red)
+      await s.responder(pedido('', { mode: 'navigate' }))
+      expect((await s.responder(pedido('assets/otro-def.js'))).cuerpo).toBe('otro js')
+      soltar()
+    })
+    it('lo que no es del sitio ni es un GET se descarta sin esperar; lo demás espera a saber si es un dato', async () => {
+      const { red, s } = await trasUnaVisita()
+      const soltar = retenerManifiesto(red)
+      await s.responder(pedido('', { mode: 'navigate' }))
+      expect(await s.responder({ url: 'https://nominatim.openstreetmap.org/search', method: 'GET', mode: 'cors' })).toBe(null)
+      expect(await s.responder(pedido('datos/ciudad.pak', { method: 'POST' }))).toBe(null)
+      let clase = 'espera'
+      const llega = s.responder(pedido('datos/desconocido.bin')).then((r) => { clase = r })
+      await dejarCorrer()
+      expect(clase).toBe('espera')
+      soltar()
+      await llega
+      expect(clase).toBe(null)
+    })
+    it('la renovación del manifiesto se entrega para que el service worker siga vivo hasta que termine', async () => {
+      const { red, s } = await trasUnaVisita()
+      const soltar = retenerManifiesto(red)
+      const enSegundoPlano = []
+      await s.responder(pedido('', { mode: 'navigate' }), { enSegundoPlano: (p) => enSegundoPlano.push(p) })
+      expect(enSegundoPlano).toHaveLength(1)
+      let terminada = false
+      enSegundoPlano[0].then(() => { terminada = true })
+      await dejarCorrer()
+      expect(terminada).toBe(false)
+      soltar()
+      expect([...(await enSegundoPlano[0])]).toEqual([['datos/ciudad.pak', 'aaa'], ['plano/chico.webp', 'bbb']])
+      // un pedido que no navega no renueva nada: no entrega trabajo pendiente
+      await s.responder(pedido('datos/ciudad.pak'), { enSegundoPlano: (p) => enSegundoPlano.push(p) })
+      expect(enSegundoPlano).toHaveLength(1)
+    })
+    it('sin conexión y con el manifiesto retenido, la página sale de lo guardado', async () => {
+      const { red, s } = await trasUnaVisita()
+      const soltar = retenerManifiesto(red)
+      red.caida = true
+      expect((await s.responder(pedido('', { mode: 'navigate' }))).cuerpo).toBe('<html>')
+      soltar()
+      expect((await s.responder(pedido('datos/ciudad.pak'))).cuerpo).toBe('pak aaa')
+    })
   })
   it('sin conexión, la página, el manifiesto y los datos salen de lo guardado', async () => {
     const red = redFalsa(publicado('aaa'))
