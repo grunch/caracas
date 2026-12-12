@@ -145,12 +145,13 @@
     // el aviso y el «Acerca». El visor no avisa con una llamada: se mira lo que ya hace en cada caso (src/main.js),
     // poner su lienzo en #view o marcar body.sin-webgl
     const corte = new AbortController()
+    const corteDelCentro = new AbortController() // el centro tiene además su propio límite (más abajo)
     const hayRenderer = new Promise(function (si) {
       const mirador = new MutationObserver(function () {
         const sinWebgl = document.body.classList.contains('sin-webgl')
         if (!sinWebgl && !document.querySelector('#view canvas')) return
         mirador.disconnect()
-        if (sinWebgl) corte.abort(); else si()
+        if (sinWebgl) { corte.abort(); corteDelCentro.abort() } else si()
       })
       mirador.observe(document.getElementById('view'), { childList: true })
       mirador.observe(document.body, { attributes: true, attributeFilter: ['class'] })
@@ -167,11 +168,43 @@
     // el centro primero (src/ciudad-centro.js): su pak pesa una fracción del entero y con él ya se levanta la ciudad.
     // El pak entero sale recién cuando el del centro terminó de bajar (o no está): si viajan juntos, en una red
     // lenta se reparten el ancho de banda y el centro tarda lo mismo que todo. Y cuando ya hay renderer: sin 3D,
-    // sus megas no le sirven a nadie
-    const centro = temprano('datos/ciudad-centro.pak', pedir3d('datos/ciudad-centro.pak', { priority: 'high' }).then(function (r) {
+    // sus megas no le sirven a nadie.
+    // Y el centro tampoco puede retener a la ciudad (#663): si pasan `esperaDelCentro` ms sin que llegue nada suyo (ni
+    // las cabeceras ni un trozo más del cuerpo), se cancela y el pak entero sale sin él. Lento pero avanzando, se lo
+    // espera lo que tarde. `?esperacentro=ms` cambia el límite, para probar
+    const pedida = parseInt(new URLSearchParams(location.search).get('esperacentro'), 10)
+    const esperaDelCentro = pedida > 0 ? Math.min(pedida, 600000) : 8000
+    let centroVencido = false
+    let reloj
+    function vencer() {
+      centroVencido = true
+      corteDelCentro.abort()
+      console.warn('ciudad: el centro lleva ' + esperaDelCentro + ' ms sin avanzar; llega con la ciudad entera')
+    }
+    // (vencido el plazo se cede una vuelta antes de cancelar: si la página estuvo ocupada, lo que ya llegó se lee antes)
+    function latir() {
+      clearTimeout(reloj)
+      reloj = setTimeout(function () { reloj = setTimeout(vencer) }, esperaDelCentro)
+    }
+    latir()
+    const centro = temprano('datos/ciudad-centro.pak', fetch('datos/ciudad-centro.pak', { priority: 'high', signal: corteDelCentro.signal }).then(function (r) {
       if (!r.ok) return r
-      return r.arrayBuffer().then(function (bytes) { return new Response(bytes, { status: 200, headers: r.headers }) })
-    }))
+      const lector = r.body.getReader()
+      const trozos = []
+      latir()
+      return (function leer() {
+        return lector.read().then(function (trozo) {
+          if (trozo.done) return new Response(new Blob(trozos), { status: 200, headers: r.headers })
+          trozos.push(trozo.value)
+          latir()
+          return leer()
+        })
+      })()
+    }).catch(function (e) {
+      // vencido, el visor recibe un «no está» (4xx), que no se vuelve a pedir (src/temprano.js)
+      if (centroVencido) return new Response(null, { status: 408 })
+      throw e
+    }).finally(function () { clearTimeout(reloj) }))
     temprano('datos/ciudad.pak', centro.then(function () {}, function () {}).then(function () { return hayRenderer }).then(function () { return pedir3d('datos/ciudad.pak') }))
   </script>
   <script type="module" src="/src/main.js"></script>
