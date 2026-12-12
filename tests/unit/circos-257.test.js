@@ -44,6 +44,8 @@ describe('cierre de #257: los dos circos', () => {
     expect(nuevoCirco.nace).toBe(5)
     expect(nuevoCirco.muere).toBe(0)
     const textos = FICHAS['nuevo-circo'].textos
+    expect(textos.find(([e]) => e === 5)?.[1]).toMatch(/palco escénico.*sureste/)
+    expect(textos.find(([e]) => e === 6)?.[1]).toMatch(/abril de 1944/)
     expect(textos.find(([e]) => e === 6)?.[1]).toMatch(/1946/)
     expect(textos.find(([e]) => e === 6)?.[1]).toMatch(/a ojo/)
     expect(textos.find(([e]) => e === 6)?.[1]).toMatch(/No dibuja el cuerpo en cuña del sureste/)
