@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { hayDato } from './datos.js'
 
 // #594: un navegador que no puede crear un contexto WebGL (GPU en la lista negra, WebGL apagado, una nube sin GPU).
 // Antes del arreglo, al tocar «Entrar» la pantalla quedaba para siempre en «Desplegando el plano…», con los
@@ -63,4 +64,52 @@ test('el aviso de los datos que no llegan sigue siendo otro que el de WebGL', as
   await page.goto('/?sinintro')
   await expect(page.locator('#loading')).toContainText('No se pudo cargar el plano')
   await expect(page.locator('#loading')).not.toContainText('WebGL')
+})
+
+// #663: sin 3D no hace falta la ciudad. Antes, el script de index.html pedía el pak entero (3,3 MB) apenas bajaba el
+// del centro, sin saber todavía si el navegador podía crear el contexto.
+test('sin WebGL no se pide la ciudad entera, y los planos de la salida responden', async ({ page }) => {
+  const pedidos = []
+  page.on('request', (r) => pedidos.push(new URL(r.url()).pathname))
+  const centro = page.waitForResponse('**/datos/ciudad-centro.pak')
+  await sinWebgl(page)
+  await page.goto('/?sinintro&sinsw')
+
+  await expect(page.locator('#loading')).toHaveAttribute('role', 'alert')
+  await expect(page.locator('#loading a')).not.toHaveCount(2) // ya llegaron los planos de época
+  // el pak entero salía cuando terminaba el del centro (o no estaba): se le da tiempo de sobra
+  await centro.then((r) => r.finished())
+  await page.waitForTimeout(1500)
+  expect(pedidos.filter((ruta) => ruta.endsWith('/datos/ciudad.pak'))).toEqual([])
+
+  // los enlaces siguen operativos: cada plano de la salida responde con una imagen
+  const planos = await page.locator('#loading a').evaluateAll((as) => as.map((a) => a.href).filter((h) => h.startsWith(location.origin)))
+  expect(planos.length).toBeGreaterThan(0)
+  test.skip(!(await hayDato(page, 'plano/medio-4k.webp', 'image/')), 'sin los planos (datos fuera del repo)')
+  for (const href of planos) {
+    const r = await page.request.get(href)
+    expect(r.ok(), href).toBe(true)
+    expect(r.headers()['content-type'], href).toContain('image/')
+  }
+})
+
+test('sin WebGL, los pedidos del 3D que todavía bajan se cancelan', async ({ page }) => {
+  // el centro y el relieve quedan en camino, sin responder, como en una red lenta
+  const cancelados = []
+  page.on('requestfailed', (r) => cancelados.push(new URL(r.url()).pathname))
+  const pedidos = []
+  page.on('request', (r) => pedidos.push(new URL(r.url()).pathname))
+  await page.route('**/datos/ciudad-centro.pak', () => {})
+  await page.route('**/datos/relieve-compacto.bin', () => {})
+  await sinWebgl(page)
+  await page.goto('/?sinintro&sinsw')
+
+  await expect(page.locator('#loading')).toHaveAttribute('role', 'alert')
+  await expect.poll(() => cancelados.filter((ruta) => /ciudad-centro\.pak$|relieve-compacto\.bin$/.test(ruta)).sort())
+    .toEqual(['/datos/ciudad-centro.pak', '/datos/relieve-compacto.bin'])
+  // ni el pak entero ni el relieve clásico salen como respaldo de lo cancelado
+  await page.waitForTimeout(500)
+  expect(pedidos.filter((ruta) => /\/datos\/(ciudad\.pak|relieve\.bin)$/.test(ruta))).toEqual([])
+  // el aviso sigue entero, con los planos de época
+  await expect(page.locator('#loading a')).not.toHaveCount(2)
 })
