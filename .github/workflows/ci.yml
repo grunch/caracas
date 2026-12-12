@@ -18,6 +18,27 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    name: Plan de pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      propuesta: ${{ steps.plan.outputs.propuesta }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: plan
+        run: node tools/ci/planificar.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   js:
     name: JS (vitest, build)
     runs-on: ubuntu-24.04
@@ -58,6 +79,7 @@ jobs:
   # abiertos a la vez la cola de corridas ya era el cuello de botella del repo (13 encoladas). Si algún día la tanda
   # más lenta vuelve a acercarse a este tope haciendo trabajo de verdad, entonces sí toca repartir en más tandas.
   e2e:
+    needs: plan
     name: E2E (Playwright, tanda ${{ matrix.tanda }} de 5)
     runs-on: ubuntu-24.04
     timeout-minutes: 50
@@ -90,6 +112,7 @@ jobs:
       - name: E2E
         run: node tools/ci/playwright.mjs ${{ matrix.tanda }}
         env:
+          CI_PROPUESTA: ${{ needs.plan.outputs.propuesta }}
           CI_REPARTO: ${{ vars.CI_REPARTO }}
           CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           CI_CABEZA: ${{ github.event.pull_request.head.sha || github.sha }}

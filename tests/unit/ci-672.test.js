@@ -35,3 +35,44 @@ test('rechaza omisiones y duplicados y escapa rutas tratadas como regex por Play
   expect(re.test('/tmp/proyecto/' + ruta)).toBe(true)
   expect(re.test('/tmp/proyecto/' + ruta + '.otra')).toBe(false)
 })
+
+import { clasificar, cambiosDelPR, seleccionar } from '../../tools/ci/plan.mjs'
+
+test('el diff acumulado prevalece aunque el último commit solo toque el plan', () => {
+  const plan = 'specs/07-plan-de-implementacion.md'
+  expect(clasificar([plan]).perfil).toBe('documentacion')
+  expect(clasificar([plan, 'src/hitos/partes.js']).perfil).toBe('completo')
+  expect(clasificar(['tools/geo/estilos.py']).perfil).toBe('completo')
+  expect(clasificar(['fuentes/imagenes/README.md']).perfil).toBe('completo')
+  expect(clasificar([]).perfil).toBe('completo')
+  const mixto = clasificar(['src/yerbera-fichas.js', 'src/hitos/datos/yerbera.js'])
+  expect(mixto.archivos).toContain('tests/e2e/a-pie.spec.js')
+  expect(mixto.archivos).toContain('tests/e2e/fichas.spec.js')
+  expect(() => seleccionar(mixto, [])).toThrow()
+})
+
+test('la API del PR debe coincidir en ambos SHA, número de archivos y lado anterior de un rename', async () => {
+  const meta = { base: { sha: 'A' }, head: { sha: 'B' }, changed_files: 1 }
+  const cambios = [{ status: 'renamed', previous_filename: 'scripts/x', filename: 'README.md' }]
+  const leer = async ruta => ruta.includes('/files') ? cambios : meta
+  const { rutas } = await cambiosDelPR(meta, leer)
+  expect(clasificar(rutas).perfil).toBe('completo')
+  await expect(cambiosDelPR({ ...meta, base: { sha: 'C' } }, leer)).rejects.toThrow()
+  await expect(cambiosDelPR({ ...meta, changed_files: 2 }, leer)).rejects.toThrow()
+  await expect(cambiosDelPR(meta, async ruta => ruta.includes('/files') ? [] : meta)).rejects.toThrow()
+})
+
+test('la supresión de una spec, los helpers y las rutas inciertas requieren todo', () => {
+  expect(clasificar(['tests/e2e/marcas.spec.js']).perfil).toBe('parcial')
+  expect(clasificar(['tests/e2e/marcas.spec.js'], ['tests/e2e/marcas.spec.js']).perfil).toBe('completo')
+  expect(clasificar(['tests/e2e/datos.js']).perfil).toBe('completo')
+  expect(clasificar(['.github/workflows/ci.yml']).perfil).toBe('completo')
+})
+
+test('recorre todas las páginas y no confunde un PR grande con su primera página documental', async () => {
+  const meta = { base: { sha: 'A' }, head: { sha: 'B' }, changed_files: 101 }
+  const docs = Array.from({ length: 100 }, (_, i) => ({ filename: 'docs/d' + i + '.md', status: 'modified' }))
+  const leer = async ruta => !ruta ? meta : ruta.endsWith('=1') ? docs : [{ filename: 'src/main.js', status: 'modified' }]
+  expect(clasificar((await cambiosDelPR(meta, leer)).rutas).perfil).toBe('completo')
+  await expect(cambiosDelPR({ ...meta, changed_files: 3001 }, leer)).rejects.toThrow()
+})
