@@ -280,3 +280,23 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu
 
 El código del proyecto es [`AGPL-3.0-or-later`](LICENSE). Al abrir un PR aceptas que tu aporte se publique bajo
 esa misma licencia. Las fuentes que agregues conservan la suya, que declaras en su ficha.
+
+## Tiempos del CI (#672)
+
+Cada tanda sube `e2e-metricas-N` durante 14 días, también al fallar. El JSON distingue intentos y omisiones. Un informe incompleto o ausente nunca acredita que se ejecutó una prueba. El resumen del job indica los cinco archivos más costosos. Para repetir localmente con la muestra instalada:
+
+```sh
+CI=true CI_INFORME=/tmp/tanda.json npx playwright test --shard=1/5 --reporter=line,./tools/ci/reportero.mjs
+```
+
+Para medir cola y consumo sin dar más permisos al workflow, guardar por ejecución un JSON con `run` (respuesta de la API Actions para el run) y `jobs` (array de trabajos del intento). Ejemplo para el último intento de un run:
+
+```sh
+id=49031341273
+gh api "repos/grunch/caracas/actions/runs/$id" > /tmp/run.json
+gh api --paginate "repos/grunch/caracas/actions/runs/$id/jobs" |
+  jq -s --slurpfile r /tmp/run.json '{run:$r[0],jobs:[.[].jobs[]]}' > "/tmp/ci-$id.json"
+node tools/ci/serie.mjs /tmp/ci-*.json
+```
+
+Usar la misma ventana y separar por evento, conclusión y perfil (`run.perfil` si se conoce). Para un intento anterior, usar `runs/$id/attempts/N` y `runs/$id/attempts/N/jobs`. La cola se cuenta desde que arrancó el intento, y los trabajos que un reintento no repitió no suman. Contar los cancelados en el consumo. La espera se mide hasta el último job, la cola hasta el último inicio y el consumo suma segundos de runner. Los tiempos por archivo se calculan del primer inicio al último fin con un worker. No sacar conclusiones de un único run.
