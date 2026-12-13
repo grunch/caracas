@@ -34,3 +34,9 @@ MARCAS_SEDES.push({
   nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
   fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
 })
+
+MARCAS_SEDES.push({
+  id: 'gran-hotel-caracas', hito: 'gran-hotel-caracas', nivel: 3, alto: 9, nace: 3, muere: 6,
+  nombres: [[3, 'Gran Hotel', 'En el antiguo local del León de Oro.'], [4, 'Gran Hotel', 'Reconstruido por Juan Rodríguez Cordero en 1909.'], [5, 'Gran Hotel Caracas', 'Nombre adoptado en la reforma de 1921.']],
+  fuente: 'https://fundaayc.com/2026/06/17/1909-gran-hotel-caracas/',
+})
