@@ -158,8 +158,9 @@ describe('las teselas del destino primero (#663)', () => {
   })
 
   test('ir y venir por el borde de un bloque no corta nada: las vecinas siguen en camino', () => {
-    const { pedidos, mirar, vivos } = montar()
-    for (const i of [2, 1, 2, 1]) mirar([i, 0], [i, 0])
+    const { t, pedidos, vivos } = montar()
+    // el bloque cambia a mitad de la tesela 2: a un lado, la 1 y la 2; al otro, la 2 y la 3
+    for (const px of [2.6, 2.4, 2.6, 2.4].map((k) => k * 3072)) t.update(px, 2000, true)
     expect(vivos()).toHaveLength(pedidos.length)
     expect(pedidos).toHaveLength(6)
   })
