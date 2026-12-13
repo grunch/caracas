@@ -17,9 +17,11 @@ import { suprimirTechos } from './hitos/suprimir.js'
  * levantar en un pase no se manda. Las baldosas son las que trae `baldosas` ([{ id, numeros }], de repartirDatos:
  * `datos` lleva solo esas casas y su halo) o, si no viene, la parte `parte` de `de` del pak entero (una de cada `de`,
  * por cercanía a la plaza). Con `soloBaldosas` (ids), de esas solo se levantan las nombradas: las demás casas quedan
- * de vecinas (el centro de la ciudad, que llega antes en su propio pak: src/ciudad-centro.js).
+ * de vecinas (el centro de la ciudad, que llega antes en su propio pak: src/ciudad-centro.js). Con `salvo`
+ * (claves «id|pase»), esos pares no se levantan porque ya están en la escena (#663): sus casas siguen de vecinas, se
+ * suprimen igual y el fin del pase se avisa como siempre.
  */
-export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldosas = null, parte = 0, de = 1, zonas = null, soloBaldosas = null }) {
+export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldosas = null, parte = 0, de = 1, zonas = null, soloBaldosas = null, salvo = null }) {
   let datos = recibidos
   if (zonas) {
     const vida = suprimirTechos(recibidos, zonas)
@@ -33,6 +35,7 @@ export function* partesDeCiudad({ datos: recibidos, plano, primera = null, baldo
   const pases = primera === null ? [null] : [enLaPrimera, (t) => !enLaPrimera(t)]
   for (const [pase, quiere] of pases.entries()) {
     for (const { id, numeros } of mias) {
+      if (salvo?.includes(`${id}|${pase}`)) continue
       const crudo = extruirCasas(preparado, { numeros, quiere })
       if (!crudo.indices.length) continue
       const { indices, tramos } = ordenarPorVida(crudo.indices, crudo.vidas)

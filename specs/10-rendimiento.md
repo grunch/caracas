@@ -273,7 +273,9 @@ casas salen con los mismos índices y no más lentas).
   entero espera a que el centro suelte el worker si lo está usando, no si todavía baja (`src/trabajador-unico.js`);
   antes abría un segundo worker. Cada worker recibe **solo su parte del pak** (`src/ciudad-reparto.js`, #422 C1): las
   casas de sus baldosas y el halo de vecinas que ellas miran para los lados libres y el alero; la geometría sale
-  idéntica a la de preparar el pak entero, sin copiarlo a cada worker ni preparar todas las casas en cada uno.
+  idéntica a la de preparar el pak entero, sin copiarlo a cada worker ni preparar todas las casas en cada uno. Las
+  baldosas que ya llegaron con el pak del centro **no se levantan otra vez** (#663): cada parte sale con la lista de
+  las que ya están en la escena, y sus casas quedan solo de vecinas.
   También **suprimen** ahí las casas que pisan un hito (`suprimirTechos`, #422 C1b): la página les manda las zonas
   de los hitos, cada worker suprime las casas que recibió antes de levantarlas y le devuelve la vida que les quedó
   (la que usa el modo a pie para chocar). Antes la página suprimía el pak entero antes de repartirlo: unos 180 ms
