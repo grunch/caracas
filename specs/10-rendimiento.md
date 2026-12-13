@@ -50,6 +50,9 @@ tiene lo suyo, para no estorbar a lo que se mide después.
 | `centroListo` | el centro listo para mover | el plano pintado, las cuatro baldosas del centro (`BALDOSAS_DEL_CENTRO`, `src/ciudad-centro.js`) dibujadas y la cámara creada. Si la copia no trae esas baldosas, vale cuando llegó la ciudad entera |
 | `bienvenida` (solo en `entrada`) | el comienzo de la bienvenida | la primera mirada (una por cuadro del navegador) que encuentra `#intro.ver`. No es cuando se pinta: ahí empieza su transición de opacidad de 0,4 s (`src/acerca.css`). Depende de cuándo el navegador da su primer cuadro: sin GPU salió a los 0,1 s en dos corridas y a los 1,5 s en tres |
 
+- **`centroListo` no es lo que ve quien abre el sitio.** Espera al plano, que en 1772 no se ve, y no mira cuándo se
+  levanta la ciudad. Un cambio puede mejorarla y atrasar la entrada (§ 7, «El primer plano antes»). Para decidir
+  sobre el arranque hay que medir también cuándo `lab.ciudad.U.uOla` pasa de 0, sin `?sinintro`, que apaga la entrada.
 - **Los bytes de cada marca son los que habían viajado hasta ese instante**, no los que hacían falta para
   llegar a ella: cada trozo de cada pedido se anota con su hora (`Network.dataReceived` de DevTools) y la marca
   se lleva al mismo reloj. En un servidor local la red no frena nada y a los dos segundos ya bajó casi todo, lo
@@ -289,6 +292,10 @@ casas salen con los mismos índices y no más lentas).
 - El plano general sube de **nivel** (2048 → 4096 → 8192) según la vista de destino y los píxeles del lienzo
   (`src/plano-niveles.js`); el de 8192 (12 MB) solo se baja si hace falta. Las máscaras de suelo y de rótulos
   empiezan en 2048 y suben con el plano.
+- De cerca se bajan las teselas finas de **adonde va la vista**, no las del camino, y las que venían para otro destino
+  se cortan (`src/teselas.js`, #663): cada una pesa más de 1 MB.
+- La textura de 8192 de «lo de hoy» (1,5 MB; unos 272 MiB en la GPU, estimados) se pide cuando la vista se acerca
+  tanto que el shader la usa, y se libera tras 30 s lejos o apagada (`src/hoy-capa.js`, #663).
 - Un **service worker** (`src/sw.js`, `src/cache-datos.js`) guarda el JS, que lleva hash, y los datos con su
   sha256 de `datos/manifiesto.json` en la clave: después de un `datos:publicar` solo se baja lo que cambió. La
   página y el manifiesto van siempre a la red. Solo existe en el sitio construido; `?sinsw` lo da de baja. El JS de
@@ -530,8 +537,9 @@ del mismo comienzo, y su diferencia en `hitos`, `marcas` y `entrada` es ruido. L
 - **`primerasCasas` no fechaba las primeras casas.** En escritorio la primera baldosa se dibuja a los 1,5 s y el
   centro está listo para mover a los 1,8 s; el hito, atado a `lab.ready`, marcaba 5,1 s.
 - **Con la red frenada el plano llega después que las casas.** En el teléfono emulado la primera baldosa se
-  dibuja a los 12,1 s y el primer plano recién a los 15,8 s: hasta entonces las casas están sobre la cuadrícula
-  provisoria. `plano/primero.webp` (154.850 bytes) se pide a los 3,8 s y termina de bajar a los 15,7 s, detrás
+  dibuja a los 12,1 s y el primer plano recién a los 15,8 s. Eso no se ve al abrir: en 1772 la hoja está en blanco,
+  con plano o sin él, y la cuadrícula provisoria solo queda a la vista hasta entonces si se elige 1936 en tinta
+  (§ 7). `plano/primero.webp` (154.850 bytes) se pide a los 3,8 s y termina de bajar a los 15,7 s, detrás
   del paquete del centro (7,6 s), del relieve (7,3 s) y de los bloques de fichas del centro (una corrida aparte,
   con Resource Timing). Por eso `centroListo` (15,8 s) queda detrás de `hitos.listo` (11,9 s).
 - **Hasta el centro listo viajaron 1,80 MB** en el teléfono emulado (1,11 MB hasta la primera baldosa), de los
@@ -577,3 +585,46 @@ variante por vez.
 
 Los JSON de las corridas no se guardan en el repo. Para repetirla sobre un cambio: las mismas tres variantes, cinco
 corridas de cada una intercaladas con las de `main`, y `node tools/rendimiento/resumir-corridas.mjs`.
+
+## 7. Lo que se probó para el #663 y no se adoptó (13-12-2026)
+
+Mediciones sobre `f2324eabd`, salvo donde se dice otra cosa, con el equipo y las condiciones de § 6: todo es
+emulación o escritorio. Lo que sí se propone está en los PR
+[#709](https://github.com/grunch/caracas/pull/709) («Hoy» según el zoom),
+[#710](https://github.com/grunch/caracas/pull/710) (teselas del destino),
+[#711](https://github.com/grunch/caracas/pull/711) (no levantar dos veces el centro) y
+[#712](https://github.com/grunch/caracas/pull/712) (caché).
+
+**El primer plano antes: descartado.** Pedir `plano/primero.webp` desde `index.html`, con prioridad alta, mejora las
+marcas en el teléfono emulado: `centroListo` baja de 16,0 a 13,4 s (−16,5 %) y sus bytes, de 1,78 a 1,25 MB (−30 %).
+Pero el plano ocupa antes la conexión y atrasa las casas, y la entrada real sale **1 s más tarde**. Mediana y rango
+de cinco entradas por variante, intercaladas, en frío, con la bienvenida ya vista, sobre `66230f134`:
+
+| Teléfono emulado, ms | `main` | primer plano antes |
+|---|---:|---:|
+| Primera baldosa en la escena | 12.217 (12.196 – 12.246) | 13.191 (13.184 – 13.210) |
+| La ciudad empieza a levantarse (`uOla` > 0) | 14.017 (14.000 – 14.050) | 15.004 (14.993 – 15.016) |
+| La cámara llega al centro (a menos de 2.500 m) | 17.163 (17.146 – 17.196) | 18.150 (18.138 – 18.176) |
+
+A cambio no se ve nada antes: entre los 8 y los 14 s las dos versiones muestran la misma hoja en blanco. El plano
+solo adelanta algo si en esos segundos se elige 1936: aparece a los 10 s y no a los 16 (una corrida, en tinta). La
+meta de −20 % hasta el centro sigue sin cumplirse.
+
+**Las máscaras de suelo y de rótulos, a 1024 al abrir: pendiente de decisión.** El centro no llega antes (16,0 s en
+ambas), pero en el teléfono emulado las casas terminan 5,4 s antes (50,0 → 44,6 s) y al abrir se bajan 6,38 MB en vez
+de 7,40. Es una cota superior, con máscaras reducidas a mano: hace falta publicar datos nuevos y revisar cómo se ven
+los bordes de calles y quebradas.
+
+**Sacar las fichas y los recorridos del JS de entrada: descartado.** Ahorra 108 kB, pero el primer clic en una ficha
+pasa de 17 a 465 ms y entrar a caminar, de 78 a 377 ms.
+
+**Cargar la ciudad por zonas: sin probar.** `ciudad.pak` es 3,3 de los 7,4 MB que se bajan al abrir, así que es
+donde más queda por ganar. Pide partir el paquete en el pipeline y resolver qué pasa con las casas vecinas, los
+choques al caminar y la búsqueda mientras falta una zona.
+
+**Sin explorar: las teselas finas en color.** En color, con el suelo ya cargado, bloquear el plano y sus teselas dejó
+la imagen igual en seis vistas de 1772 y 1936 (a lo sumo 0,09 % de los canales cambian en más de 8 niveles). Aun
+así, de cerca se bajan cuatro teselas de más de 1 MB. No pedirlas en color ahorraría esa descarga; falta comprobarlo
+en las demás épocas y al pasar a tinta.
+
+**Falta todavía** medir en teléfonos reales (§ 5) y en el sitio publicado, que usa HTTP/2.

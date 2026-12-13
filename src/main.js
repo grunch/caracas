@@ -25,7 +25,6 @@ import { deUnCanal } from './textura-canal.js'
 import { crearDetalleDeHitos } from './hitos/detalle.js'
 import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
-import { texturasHoy, HOY_CERCA } from './hoy.js'
 import { crearBuscador } from './buscador/interfaz.js'
 import { crearTeselasFinas, usarTeselasFinas } from './teselas.js'
 import {retirarMonte1946} from './monte-1946.js'
@@ -37,7 +36,6 @@ import { cargarCallesDeEpoca } from './calles-epoca.js'
 import { SIN_PLANO } from './shader/plano.js'
 import { crearCoords } from './coords.js'
 import { crearCamara } from './camara.js'
-import { cargarCalles, crearRotulos } from './calles.js'
 import { decodificarRelieve, crearRelieve, uniformsRelieve, ponerRelieve, ponerMallaDelSuelo, alturaSuelo, hinchado, subdivisionDeLaHoja, terrazasDeHitos } from './relieve.js'
 import { COLOR_MESA } from './mesa.js'
 import { vectorSol, ajustesDeAcabado, esRenderPorSoftware } from './luz.js'
@@ -283,7 +281,7 @@ if (!liviano && !minimo) {
   fetch('plano/laminas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((laminas) => {
     if (!usarTeselasFinas({ laminas, maxTextura, liviano, minimo })) return // la GPU no las admite: queda la textura general
     teselas = crearTeselasFinas({
-      laminas, cargar: (url) => cargarTextura(url, true), U: ciudad.U, pedirCuadro, respaldo: () => ciudad.U.uMapa.value,
+      laminas, cargar: (url, señal) => cargarTextura(url, true, señal), U: ciudad.U, pedirCuadro, respaldo: () => ciudad.U.uMapa.value,
     })
     pedirCuadro(3) // si la cámara ya está cerca y el render quedó quieto, que empiece a pedir teselas
   }).catch((e) => console.warn(`teselas: ${e.message}`))
@@ -605,6 +603,7 @@ function alternarHoy(prender = hoyObjetivo === 0) {
   boton.classList.toggle('on', prender)
   document.body.classList.toggle('hoy', prender)
   if (prender) hoyPedido ??= cargarHoy().catch((e) => { hoyPedido = null; console.warn(`hoy: ${e.message}`) })
+  capaHoy?.activar(prender)
   if (prender) callesPedidas ??= cargarRotulos().catch((e) => { callesPedidas = null; console.warn(`calles: ${e.message}`) })
   pedirCuadro(3)
 }
@@ -613,6 +612,7 @@ function alternarHoy(prender = hoyObjetivo === 0) {
 let rotulos = null
 let callesPedidas = null
 async function cargarRotulos() {
+  const { cargarCalles, crearRotulos } = await import('./calles.js') // solo hacen falta con «lo de hoy»
   const indice = await cargarCalles('datos/', coords)
   const lienzo = Object.assign(document.createElement('canvas'), { id: 'calles' })
   lienzo.setAttribute('aria-hidden', 'true')
@@ -625,19 +625,16 @@ async function cargarRotulos() {
   pedirCuadro(3)
 }
 
-/** La de lejos primero (sin ella no hay nada que estampar); la de cerca, después y si se puede. */
+/** Sus texturas: la de lejos al encender; la de cerca, solo mientras la vista la aprovecha (src/hoy-capa.js). */
+let capaHoy = null
 async function cargarHoy() {
-  const U = ciudad.U
-  const [lejos, cerca] = texturasHoy({ maxTextura, liviano })
-  const t = await cargarTextura(lejos, false) // datos, no color: sin sRGB
-  U.uHoyLejosRes.value.set(t.image.width, t.image.height)
-  ponerTextura(U.tHoyLejos, t)
-  if (cerca !== HOY_CERCA) return
-  cargarTextura(cerca, false).then((c) => {
-    U.uHoyCercaRes.value.set(c.image.width, c.image.height)
-    ponerTextura(U.tHoyCerca, c)
-    U.uHoyCercaOn.value = 1
-  }).catch((e) => console.warn(`hoy de cerca: ${e.message}`))
+  const { crearCapaHoy } = await import('./hoy-capa.js')
+  capaHoy = crearCapaHoy({
+    U: ciudad.U, cargar: (url, señal) => cargarTextura(url, false, señal), // datos, no color: sin sRGB
+    maxTextura, liviano, anchoHoja: hoja.ancho, pedirCuadro,
+  })
+  capaHoy.activar(hoyObjetivo === 1)
+  pedirCuadro(3)
 }
 
 document.getElementById('color').addEventListener('click', () => alternarColor())
@@ -978,8 +975,13 @@ renderer.setAnimationLoop((t) => {
   const foco = aPie.activo ? { ...aPie.modo.estado, dist: 0 } : enCoche.activo ? { ...enCoche.modo.estado, dist: 0 } : enAvion.activo ? { ...enAvion.modo.estado, dist: enAvion.modo.altura } : cam.now
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
-    teselas.update(px, py, foco.dist < DIST_TESELAS_M)
+    const adonde = enRecorrido ? foco : cam.destino // en el mapa se piden las de adonde va la vista, no las del camino
+    teselas.update(px, py, foco.dist < DIST_TESELAS_M, { ...coords.aPixel(adonde.x, adonde.z), activo: adonde.dist < DIST_TESELAS_M })
   }
+  capaHoy?.mirar({
+    dist: enRecorrido ? foco.dist : cam.destino.dist, pitch: enRecorrido ? undefined : cam.destino.pitch,
+    altoPx: renderer.domElement.height, fov: camera.fov,
+  })
   // el plano general, en el nivel que pide la vista; en el mapa, la de destino: un vuelo (también el de la
   // entrada, con guion) no baja los niveles intermedios por los que pasa. Se espera a que el chico haya
   // llegado o fallado: si falla, los de arriba igual se pueden pedir
