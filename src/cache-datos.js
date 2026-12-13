@@ -1,6 +1,7 @@
 /**
  * La caché del service worker (src/sw.js), en lógica pura para poder probarla:
- * - el JS y el CSS que construye Vite llevan un hash en el nombre: se guardan y no se vuelven a pedir;
+ * - el JS y el CSS que construye Vite llevan un hash en el nombre: se guardan y no se vuelven a pedir, hasta que un
+ *   build nuevo deja de usarlos (`limpiarApp`);
  * - los datos (datos/, plano/, fotos/) no llevan hash, pero datos/manifiesto.json trae el sha256 de cada
  *   uno: se guardan con ese sha en la clave, así un archivo solo se vuelve a bajar cuando cambió, y un
  *   `datos:publicar` nunca deja a nadie con datos viejos;
@@ -57,6 +58,9 @@ export function clavesQueSobran(claves, huellas, raiz) {
   return claves.filter((clave) => !vigentes.has(clave))
 }
 
+/** El hash que Vite le pone al nombre de un asset («main-Bc6wvkuy.js» → «Bc6wvkuy»); null si no lleva. */
+export const huellaDeAsset = (ruta) => /-([\w-]{8})\.\w+$/.exec(ruta)?.[1] ?? null
+
 /** El sha256 de los bytes de una respuesta, en hexadecimal (la respuesta queda sin leer). */
 export async function sha256Hex(respuesta) {
   const bytes = await respuesta.clone().arrayBuffer()
@@ -69,6 +73,7 @@ export const COPIAS_A_LA_VEZ = 6
 /**
  * El que atiende los pedidos. `caches`: la CacheStorage; `pedir`: fetch; `raiz`: el alcance del service worker;
  * `huellaDe(respuesta)`: el sha256 de sus bytes (para no guardar un dato bajo un sha que no es el suyo).
+ * `huellasDelBuild`: los hashes de los assets del build de este service worker (src/sw.js).
  * `responder(pedido)` devuelve la promesa de la respuesta, o null si ese pedido no es asunto suyo.
  *
  * Lo que llega de la red se entrega enseguida y se guarda aparte: quien pidió no espera ni la lectura del
@@ -77,7 +82,7 @@ export const COPIAS_A_LA_VEZ = 6
  * en la caché HTTP del navegador, como en `guardarLoBajado`). El tope es para el JS y los datos, que no cambian
  * bajo su clave; la página y el manifiesto, chicos, se copian siempre.
  */
-export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copiasALaVez = COPIAS_A_LA_VEZ }) {
+export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copiasALaVez = COPIAS_A_LA_VEZ, huellasDelBuild = [] }) {
   let huellasPedidas = null
   let renovacion = 0
   let copiando = 0
@@ -133,8 +138,11 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     escribiendo.set(d.clave, esta)
     return esta
   }
-  /** Lo pide y lo guarda, sin entregarlo a nadie. */
-  const bajarYGuardar = async (d) => asentar(d, await pedir(d.pedido.url ?? d.pedido, d.opciones))
+  /**
+   * Lo pide y lo guarda, sin entregarlo a nadie. Está recién bajado: sale de la caché HTTP sin revalidarlo (#663). Si
+   * ahí quedó el de antes, su sha no es el del manifiesto y no se guarda (`asentar`).
+   */
+  const bajarYGuardar = async (d) => asentar(d, await pedir(d.pedido.url ?? d.pedido))
 
   /** Entrega `respuesta`, recién llegada de la red, y deja en marcha (`enSegundoPlano`) el guardarla. */
   function entregar(respuesta, enSegundoPlano, d) {
@@ -246,9 +254,9 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         let d
         if (clase === 'app') d = { nombre: CACHE_APP, clave: url, pedido: url }
         else if (clase === 'dato') {
-          const [ruta, opciones] = [rutaEnElSitio(url, raiz), { cache: 'no-cache' }]
+          const ruta = rutaEnElSitio(url, raiz)
           const sha = huellas.get(ruta)
-          d = { nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido: url, opciones, dato: { ruta, sha } }
+          d = { nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido: url, dato: { ruta, sha } }
         } else continue
         try {
           if (!(await guardado(d.nombre, d.clave)) && !guardando.has(d.clave)) await turno(d.clave, () => bajarYGuardar(d))
@@ -256,6 +264,26 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         } catch { /* se guardará cuando se vuelva a pedir */ }
       }
       return guardados
+    },
+    /**
+     * Borra de la caché el JS y el CSS de otros builds: cada despliegue deja los suyos. `urls`: lo que bajó la página
+     * que avisa; `ventanas()`: cuántas hay abiertas. Solo si esa página es de este mismo build y es la única: una
+     * pestaña vieja todavía puede pedir sus módulos, que el sitio ya no publica. Si no, quedan para otra visita.
+     * Devuelve cuántos borró.
+     */
+    async limpiarApp(urls, ventanas) {
+      const vigentes = new Set(huellasDelBuild)
+      const esViejo = (url) => {
+        if (!rutaEnElSitio(url, raiz)?.startsWith('assets/')) return false
+        const huella = huellaDeAsset(new URL(url).pathname)
+        return huella !== null && !vigentes.has(huella)
+      }
+      const suyos = urls.filter((url) => rutaEnElSitio(url, raiz)?.startsWith('assets/'))
+      if (!vigentes.size || !suyos.length || suyos.some(esViejo) || (await ventanas()) !== 1) return 0
+      const cache = await caches.open(CACHE_APP)
+      const sobran = (await cache.keys()).map((p) => p.url).filter(esViejo)
+      await Promise.all(sobran.map((url) => cache.delete(url)))
+      return sobran.length
     },
     /** Al activarse una versión nueva del service worker: fuera las cachés de versiones anteriores. */
     async borrarCachesViejas() {
