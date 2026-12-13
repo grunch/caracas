@@ -53,9 +53,10 @@ Diferencias con Mostro, por lo que es este proyecto:
 
 - **En español**, como todo el repo (Mostro exige inglés).
 - **Fuentes**: una sección y una revisión que Mostro no tiene. Los datos históricos son la materia del proyecto.
-- **Capturas**: el resultado de casi todo PR es algo que se ve; si el diff lo cambia, la Prueba a mano pide la
-  captura de antes (`main`) y la de después, misma vista, época y modo, sea fix o mejora (un cambio de tono o de
-  forma solo se juzga comparando). Es lo que una persona compara en dos segundos.
+- **Capturas**. Cada PR visual muestra por defecto [una pareja de imágenes](../CONTRIBUTING.md#capturas-para-revisión)
+  en su descripción, antes (rama base) y después (este PR), misma vista, época y modo. El bot comprueba
+  el mínimo de dos imágenes e ignora el ejemplo comentado y sus marcadores `URL_ANTES` y `URL_DESPUES`.
+  La selección, la vigencia y la visibilidad se revisan al publicar.
 - **Quien mantiene el repo también llena la plantilla.** En Mostro sus PRs se saltan el contenido; aquí la mayoría
   de los PRs los abren agentes de IA para quien mantiene el repo, y son justamente los que la plantilla guía. Solo
   se salta el issue aceptado.
