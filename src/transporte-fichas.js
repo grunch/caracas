@@ -1,6 +1,7 @@
-import { MARCAS_ALCABALAS } from './caminos-datos.js'
+import { MARCAS_ALCABALAS, MARCAS_AVENIDAS } from './caminos-datos.js'
 
 export const FICHAS_TRANSPORTE = {
+  ...Object.fromEntries(MARCAS_AVENIDAS.map(m=>[m.id,{textos:[[5,m.nota]],dudas:m.dudas}])),
   ...Object.fromEntries(
     MARCAS_ALCABALAS.map((m) => [
       m.id,

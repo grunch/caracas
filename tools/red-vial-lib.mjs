@@ -15,7 +15,7 @@ export const ESTADOS = Object.freeze(['existente', 'obra', 'proyecto', 'ausente'
 /** documentada: leída sobre el documento de la época · inferida: deducida de otro dato · dudosa: las fuentes no cierran. */
 export const CERTEZAS = Object.freeze(['documentada', 'inferida', 'dudosa'])
 export const TIPOS_DE_HECHO = Object.freeze(['levantamiento', 'proyecto', 'obra', 'apertura', 'reforma', 'nombre', 'demolicion'])
-export const TIPOS_DE_TRAMO = Object.freeze(['calle', 'avenida', 'autopista', 'carretera', 'puente', 'tunel', 'viaducto', 'distribuidor', 'ferrocarril', 'tranvia'])
+export const TIPOS_DE_TRAMO = Object.freeze(['calle', 'avenida', 'autopista', 'carretera', 'puente', 'tunel', 'viaducto', 'distribuidor', 'ferrocarril', 'tranvia', 'camino'])
 /** Qué parte del tramo cae dentro de la hoja del sitio; «sin medir» mientras nadie lo georreferencie. */
 export const ENCUADRES = Object.freeze(['dentro', 'parcial', 'fuera', 'sin medir'])
 

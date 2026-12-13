@@ -48,3 +48,15 @@ test('el radio está en metros y no inventa curvas en una recta', () => {
   expect(radioLocal([100, 0], [0, 100], [-100, 0])).toBe(50)
   expect(radioLocal([100, 0], [0, 0], [-100, 0])).toBeNull()
 })
+
+import { MARCAS_ALCABALAS, MARCAS_AVENIDAS } from '../../src/caminos-datos.js'
+import { FICHAS_TRANSPORTE } from '../../src/transporte-fichas.js'
+test('vida de puestos, nombres y estructuras en los seis cortes', () => {
+  const cuenta = (items) =>
+    [1, 2, 3, 4, 5, 6].map((e) => items.filter((h) => h.nace <= e && (!h.muere || h.muere > e)).length)
+  expect(cuenta(galpones)).toEqual([0, 0, 0, 3, 3, 3])
+  expect(cuenta(corredores.filter((h) => h.id.startsWith('hilo-')))).toEqual([0, 0, 0, 1, 1, 1])
+  expect(cuenta(MARCAS_ALCABALAS)).toEqual([0, 1, 2, 3, 3, 3])
+  expect(cuenta(MARCAS_AVENIDAS)).toEqual([0,0,0,0,3,3])
+  expect(FICHAS_TRANSPORTE['viaducto-union'].textos[0][0]).toBe(3)
+})

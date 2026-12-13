@@ -77,3 +77,13 @@ Es una tolerancia de dibujo propuesta, sin valor estadístico. El error de calce
 Los radios ferroviarios aproximan el círculo por tres puntos consecutivos.
 La cuantización hace inestables los radios grandes, por lo que sirven para
 detectar quiebres del calco y no para inferir velocidades ni parámetros de ingeniería.
+
+## Fuentes específicas del Viaducto Unión
+
+- [La Rábida, n.º 67, enero de 1917, reproducción n.º 94 en el catálogo UNIA](https://dspace.unia.es/bitstreams/fab78c69-fa3a-4208-86bc-e9285b6a2fa8/download#page=182).
+  Vista histórica con ese nombre. Autor y fecha de toma sin confirmar. Enero de 1917
+  es fecha de publicación. Sin licencia de la reproducción verificada. Solo enlace.
+- [José Ochoa Iturbe, Boletín 37 de la Academia Nacional de la Ingeniería y el Hábitat](https://acading.org.ve/wp-content/uploads/2023/02/BOLETIN_37.pdf#page=109).
+  Atribuye 1886 al viaducto y menciona su desmontaje durante las obras del Metro en Agua Salud.
+  Esta última localización no coincide de forma inequívoca con el punto de los planos.
+  No se usa el relato para trasladar el cruce ni fechar una reconstrucción.

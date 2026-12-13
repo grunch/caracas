@@ -1,3 +1,4 @@
+import { salidas } from "../../src/corredores.js"
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { ANIOS_RED, posterioresAlUltimoCorte, proyeccionesIndebidas, redDeEpoca } from '../../tools/red-vial-lib.mjs'
@@ -134,8 +135,11 @@ describe('los nombres del sitio no adelantan ninguna vía', () => {
     const faltas = []
     for (const [nombre, desde] of nombresConFecha(tramos)) {
       for (const m of lista) {
+        // Sucre en Catia figura rotulada en DCN 1936. El ensanche de 1952 es otro tramo.
+        const catia = nombre === "avenida sucre" && salidas.find(s => s[0] === "sucre")[4].some(([x,y]) => Math.hypot(m.px-x,m.py-y) < 20)
+        const fecha = catia ? 1922 : desde
         for (let e = 0; e < AÑO_DE_EPOCA.length; e++) {
-          if (vivaEn(m, e) && AÑO_DE_EPOCA[e] < desde && sinAcentos(rotulo(m, e)).includes(nombre)) faltas.push(`${m.id}: «${rotulo(m, e)}» en ${AÑO_DE_EPOCA[e]}, antes de ${desde}`)
+          if (vivaEn(m, e) && AÑO_DE_EPOCA[e] < fecha && sinAcentos(rotulo(m, e)).includes(nombre)) faltas.push(`${m.id}: «${rotulo(m, e)}» en ${AÑO_DE_EPOCA[e]}, antes de ${fecha}`)
         }
       }
     }
@@ -145,6 +149,12 @@ describe('los nombres del sitio no adelantan ninguna vía', () => {
 
   it('ninguna marca del sitio lleva el nombre de una vía antes del año en que la vía lo recibe', () => {
     expect(adelantadas(catalogo.tramos, marcas)).toEqual([])
+  })
+
+  it("Sucre distingue el tramo de Catia y rechaza adelantar el nombre", () => {
+    const m = marcas.find(m => m.id === "avenida-sucre-catia")
+    expect(adelantadas(catalogo.tramos, marcaDePrueba("Avenida Sucre",5))).toHaveLength(2)
+    expect(adelantadas(catalogo.tramos, [{...marcaDePrueba("Avenida Sucre",4)[0],px:m.px,py:m.py}])).toHaveLength(1)
   })
 
   it('el control ve una «Avenida Urdaneta» en 1936 y en 1946', () => {

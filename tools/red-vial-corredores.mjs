@@ -33,8 +33,8 @@ export function transporte(fuentes, atlas) {
   for (const t of atlas.tramos.filter((t) => t.id.startsWith('camino:') && t.id !== 'camino:carretera-la-guaira')) {
     tramos.push({
       id: t.id,
-      tipo: 'carretera',
-      procedencia: { archivo: 'docs/evidencias/caminos-avenidas.json', id: t.id },
+      tipo: 'camino',
+      procedencia: { archivo: 'docs/evidencias/caminos-avenidas.json', id: t.id, clase: t.tipo },
       etapas: t.etapas.filter((e) => !e.medible || t.id === 'camino:catia'),
     })
   }
@@ -73,7 +73,7 @@ export function transporte(fuentes, atlas) {
       nombre,
     )
   for (const [nombre, ejes] of Object.entries(EJES_CAMINOS_1889))
-    ejes.forEach((e, i) => agregar(nombre + ':' + i, 'carretera', e, [1889], 'docs/caminos-avenidas-evidencia.md'))
+    ejes.forEach((e, i) => agregar(nombre + ':' + i, 'camino', e, [1889], 'docs/caminos-avenidas-evidencia.md'))
   for (const [id, cortes] of Object.entries(VIAS))
     for (const [a, ejes] of Object.entries(cortes))
       ejes.forEach((e, i) =>

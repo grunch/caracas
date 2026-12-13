@@ -30,3 +30,14 @@ export const MARCAS_ALCABALAS = [
   fuente:nace===2?'leyenda del plano de Jesurún de 1843 (x «Alcabala de Candelaria»)':'Mestre, Razetti y DCN. docs/caminos-avenidas-evidencia.md',
   dudas:'Posición aproximada. Los nombres no acreditan un edificio ni la continuidad del cobro.'
 }))
+
+// Las fechas apuntan al primer corte con ese rótulo. La travesía de 1911 no llevaba aún el nombre San Martín.
+export const MARCAS_AVENIDAS = [
+  ['sucre-catia',3200,4602,'Avenida Sucre (Catia)','Desde la plaza de Catia hacia Agua Salud. El plano de 1936 muestra entre 9 y 10 m en el tramo occidental.'],
+  ['espana-catia',1887,5530,'Avenida España','Eje de Nueva Caracas entre las plazas de Catia y Pérez Bonalde. En 1946 el damero conserva las calles y gana casas.'],
+  ['san-martin',5000,9182,'Avenida San Martín','Desde Alcabala hacia el suroeste. En 1911 por aquí pasa el tranvía. En 1936 la sección ronda los 16 m.'],
+].map(([id,x,y,nombre,nota])=>({
+  id:'avenida-'+id,clase:'obra-vial',x,y,nombre,nota,nace:5,nivel:3,
+  fuente:'DCN, hojas de 1936 y 1946. docs/caminos-avenidas-evidencia.md',
+  dudas:'La sección es local y estimada. Los ensanches de los años cincuenta quedan fuera de estas épocas.',
+}))
