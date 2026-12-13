@@ -67,9 +67,9 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
 
   // --- los datos: el diccionario de esquinas, los alias de los lugares y el calce a WGS84, cada uno en su trozo del bundle ---
   const listo = Promise.all([
-    import('../../tools/geo/esquinas/1936-esquinas.json').then((m) => { esquinas = m.default; indexar() })
+    import('../../tools/geo/esquinas/1936-esquinas.json').then((m) => { esquinas = m.default; reindexar() })
       .catch((e) => console.warn(`buscador: sin diccionario de esquinas (${e.message})`)),
-    import('./lugares.js').then(({ lugaresDe }) => { lugares = lugaresDe(hitos); indexar() })
+    import('./lugares.js').then(({ lugaresDe }) => { lugares = lugaresDe(hitos); reindexar() })
       .catch((e) => console.warn(`buscador: sin los alias de los lugares (${e.message})`)),
     import('../../tools/geo/gcp/1936-wgs84.json').then((m) => { geo = crearGeo({ transformacion: m.default.transformacion, plano }) })
       .catch((e) => console.warn(`buscador: sin calce a WGS84 (${e.message})`)),
@@ -146,6 +146,12 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
     aviso.hidden = true
     campo.setAttribute('aria-expanded', 'true')
     campo.removeAttribute('aria-activedescendant')
+  }
+
+  /** Llegó otro trozo de los datos: rehace el índice y, si se está escribiendo, las sugerencias (salvo que ya haya una elegida). */
+  function reindexar() {
+    indexar()
+    if (document.activeElement === campo && campo.value && activa < 0 && !actual) abrirLista()
   }
 
   /** Quita el alfiler y los avisos. */
