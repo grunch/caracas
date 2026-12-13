@@ -1,7 +1,8 @@
 // El JS de entrada no arrastra lo que solo se usa al tocar un control (#422, Fase A4): los tres modos de
 // recorrido (src/a-pie-modo.js, src/volar-modo.js, src/manejar-modo.js, con la avioneta, la flota y el
 // sintetizador) y el panel del visor del plano (src/visor-plano-panel.js) llegan con un import() al abrir
-// «Recorrer» o al tocar «Ver el plano de…» (src/main.js, src/visor-plano-boton.js). Un import estático de
+// «Recorrer» o al tocar «Ver el plano de…» (src/main.js, src/visor-plano-boton.js).
+// «Lo de hoy» (src/hoy-capa.js, src/hoy.js y los rótulos de src/calles.js) llega al encenderlo (#663). Un import estático de
 // cualquiera de ellos desde el camino de la página los devolvería a la entrada sin que nada más avise.
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -11,7 +12,7 @@ import { alcanzables } from '../../tools/rendimiento/grafo-imports.mjs'
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url))
 const leer = (ruta) => readFileSync(ruta, 'utf8')
 const hojas = [`${SRC}hitos/livianos.js`]
-const DIFERIDOS = ['a-pie-modo.js', 'volar-modo.js', 'manejar-modo.js', 'manejar.js', 'volar.js', 'visor-plano-panel.js', 'visor-plano.js']
+const DIFERIDOS = ['a-pie-modo.js', 'volar-modo.js', 'manejar-modo.js', 'manejar.js', 'volar.js', 'visor-plano-panel.js', 'visor-plano.js', 'hoy-capa.js', 'hoy.js', 'calles.js']
 
 describe('el JS de entrada sin los modos de recorrido ni el visor del plano', () => {
   test('desde src/main.js ningún import estático llega a los modos ni al panel del visor', () => {

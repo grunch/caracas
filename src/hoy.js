@@ -4,7 +4,7 @@
  */
 export const HOY_LEJOS = 'plano/hoy-lejos.webp'
 export const HOY_CERCA = 'plano/hoy-cerca.webp'
-const LADO_CERCA = 8192
+export const LADO_CERCA = 8192
 
 /** La de lejos siempre; la de cerca, si la GPU la admite y el equipo no va en modo liviano. */
 export function texturasHoy({ maxTextura, liviano }) {
