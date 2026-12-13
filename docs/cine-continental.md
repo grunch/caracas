@@ -49,3 +49,19 @@ y a los permisos no sustituyen sus originales a escala. Para modelar se necesita
 linderos, fondo y alturas comprobables, sin proyectar una vista posterior sobre ambos años.
 Se registran los dos límites R9. Todas las fuentes externas se citan para consulta.
 No se redistribuyen fotografías, facsímiles ni planos de terceros.
+
+## Comparación visual
+
+[Antes, desde el Capitolio en 1936](capturas/continental-660/base-1936-costado.webp).
+La arquitectura de fondo es genérica en todas las capturas. La ficha identifica
+la Casa n.º 22 entre ambas salas sin adjudicarle una de esas construcciones.
+
+| Vista | 1936 | 1946 |
+|---|---|---|
+| Desde el Capitolio | ![Sur 4 en 1936](capturas/continental-660/rama-1936-costado.webp) | ![Sur 4 en 1946](capturas/continental-660/rama-1946-costado.webp) |
+| Planta | ![Frente en 1936](capturas/continental-660/rama-1936-arriba.webp) | ![Frente en 1946](capturas/continental-660/rama-1946-arriba.webp) |
+
+Cámaras de comparación con color y nombres activos, sombras apagadas y ventana
+de 960 × 680. Desde el Capitolio se usó `{x:-230,z:91,dist:155,yaw:1.6,pitch:0.6}`.
+En planta se usó `{x:-230,z:77,dist:155,yaw:0,pitch:1.38}`. El encuadre deja
+las etiquetas fuera del panel de épocas.
