@@ -4,7 +4,7 @@ import {construirConcordia} from './concordia-modelo.js';
 function rotunda(t,techo,meta){
  const {caja,cilindro,grupo,muro,anillo,tejado,reja,pieza}=t;
  meta.diametroPatio=24;meta.recintos=2;meta.centrosPatios=[[-19,0],[19,0]];
- // Dos recintos: ampliación norte descrita por Polar; separaciones nominales.
+ // Dos recintos documentados (Memoria del MOP 1881/1888); separaciones nominales.
  for(const xc of [-19,19]){
  const recinto=grupo(xc,0,0),cubierta=grupo(xc,0,0,0,techo);
  // Patio descubierto: se conserva el suelo verde del visor, sin duplicar su pavimento.

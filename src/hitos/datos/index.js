@@ -1,3 +1,4 @@
+import { plazaVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
 import { clubParaiso } from './club-paraiso.js'
 import { yerbera } from './yerbera.js'
@@ -150,6 +151,7 @@ export const HITOS = Object.freeze([
   yerbera, // #640: béisbol en San Agustín, 1936 y 1946
   ...surCuatro, // #660: las dos salas y la Casa n.º 22
   clubParaiso, // #634: sede de Los Samanes
+  plazaVenezuela,
   plazaLaSabana, // #681: jardín de 1889 y claro de 1911
 ])
 

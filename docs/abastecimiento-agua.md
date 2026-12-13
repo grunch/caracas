@@ -12,7 +12,7 @@ mapa sin inventar.
 ## Lo que se dibuja: el estanque del acueducto en El Calvario
 
 Hito `estanque-calvario` ([`src/hitos/datos/estanque-calvario.js`](../src/hitos/datos/estanque-calvario.js)): agua a
-ras, una losa de 15 cm que sigue el terreno, del color del agua del valle, con **el contorno de cada plano**
+ras en 1889 y 1911, cubierta neutra en 1936 y 1946, con **el contorno de cada plano**
 (1889, 1911, 1936 y 1946), leído con [`tools/geo/estanque_calvario.py`](../tools/geo/estanque_calvario.py). Marca
 «Estanque del acueducto» ([`src/agua-datos.js`](../src/agua-datos.js)) y ficha con un texto por época
 ([`src/agua-fichas.js`](../src/agua-fichas.js)). Método, lecturas y cifras en
@@ -36,6 +36,25 @@ el paseo. La marca va en (6920, 7255), dentro del contorno de las cuatro épocas
 - **Agua a ras, sin muros ni hondura**: la foto de hacia 1878 (Molina 2010, fig. 9) muestra un borde de mampostería,
   pero no permite medirlo, y ninguna fuente da la profundidad ni el nivel del agua.
 - **El canal de una línea** que sigue del brazo suroeste en 1889 no se dibuja: no se sabe si es desagüe o conducción.
+
+### La cubierta de El Calvario Bajo ([#635](https://github.com/grunch/caracas/issues/635))
+
+La foto de hacia 1878 de Molina (fig. 9) respalda la fase abierta. Para la segunda fase hay dos testimonios.
+
+- [Douglas Hernández Mantellini, *El Acueducto de Caracas*, p. 102](https://es.scribd.com/document/855051298/ACUEDUCTO-DE-CARACAS-libro-de-Douglas-Hernandez-final),
+  según la lectura recogida en el issue, fecha la ampliación y cubierta de concreto armado entre 1919 y 1921.
+  Los 3.925 m² citados corresponden a la obra. No se usaron para modificar las áreas de los planos.
+- [Alfredo Figueroa, *Élite*, 16 de marzo de 1935, transcripción](https://juanvicentegomezpresidente.blogspot.com/2019/02/acueductos-de-caracas-construccion-y.html)
+  describe los depósitos protegidos de la intemperie y reproduce el texto de una placa que fecha la inauguración
+  el 19 de julio de 1921. Quedan por cotejar el ejemplar original y la placa. No se reproducen imágenes de estas fuentes.
+
+En 1936 se representa la cubierta documentada en 1935. En 1946 su continuidad es probable. El desplazamiento de
+unos 10 m en el brazo oeste entre los planos del DCN puede deberse al calce. Cada modelo conserva el trazado de
+su año. El azul del escaneo se conserva en el plano y no determina el material de la superficie en 3D.
+
+La superficie gris es provisional. Sigue el relieve con una separación gráfica de 80 cm para que la pendiente
+no la atraviese en el codo de la V. El agua conserva los 15 cm de separación originales. Se desconocen la cota, el perímetro
+exacto y el acabado de la cubierta. Se mantienen la exclusión de árboles por época y los caminos del paseo.
 
 ## Las fuentes del estanque
 
