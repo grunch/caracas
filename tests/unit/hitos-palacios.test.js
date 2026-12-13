@@ -212,7 +212,7 @@ describe('los edificios civiles', () => {
     // Al fusionar la estación de Caño Amarillo (#563) con los cementerios (#568) en main: cada uno subió el tope del total en
     // 3.000; juntos miden 729.673 y 1.210.126 (contra 727.597 y 1.208.050 de main en 949c8646). Topes: el total, la suma de los
     // dos aumentos (1.214.000); el de antes de 1936, el de la estación (730.000), en los dos archivos.
-    expect(d.indices.length / 3).toBeLessThan(1_233_000) // #634: 1.230.885 con 1946 (+1.030 del club).
+    expect(d.indices.length / 3).toBeLessThan(1_236_000) // Plaza Venezuela (+1.962) y La Sabana (#681, +978) juntas: 1.233.825; el tope, lo medido más 2.000.
     expect(d.rangos.length).toBe(HITOS.length)
   }, 15_000)
 })

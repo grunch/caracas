@@ -1,6 +1,6 @@
 {
-  "issues": [569],
-  "fecha": "2026-12-05",
+  "issues": [569, 681],
+  "fecha": "2026-12-13",
   "metodo": "Coordenadas en píxeles del mosaico de 1936 (0,5 m/px). Cada cuadro se mide en el marco del hito de su iglesia: a a lo largo del eje (de la fachada hacia el altar en Santa Rosalía; de oeste a este en Altagracia), b perpendicular (positivo hacia el sur), en metros desde el origen del hito. En Altagracia, el verde del plano DCN de 1936 se segmenta dentro de la caja (umbral g−r > 18 y g−b > 18, cierre morfológico de 9 px, componentes de 60 px o más, como en docs/plazas-historicas-georreferencia.json) y se proyecta al marco de la iglesia. En Santa Rosalía, el atrio no tiene verde en 1936: sus esquinas se leen a ojo sobre el escaneo ampliado y se llevan al marco. Las lecturas de 1889, 1911 y 1946 se hicieron a ojo sobre los calzados de fuentes/derivados/<año>/calzado.tif (1946: public/plano/1946/grande.webp), con su error de calce: 1889 7,81 m, 1911 6,89 m RMS (fuentes/derivados/<año>/calzado.json), 1946 2,07 m.",
   "plazas": {
     "plaza-altagracia": {
@@ -36,9 +36,7 @@
         "1946": "Los canteros pintados de verde, x 9045–9075, y 8512–8590."
       },
       "r13": "Medido el 5-12-2026 con medirHitos contra los mismos informes: ninguna manzana cruza el cuadro en 1911, 1936 ni 1946. techos-bajo-hitos: sin los hitos, 2 casas genéricas con techo dentro del cuadro en cada época (al sur del recinto de la iglesia); con los hitos, 0: el cuadro las suprime."
-    }
-  },
-  "sinDibujar": {
+    },
     "plaza-la-sabana": {
       "leyendas": ["Mestre 1889: «K la Sabana»", "Razetti 1911: «A1 ” La Sabana — N 12.»"],
       "lecturas": {
@@ -47,8 +45,15 @@
         "1936": "La manzana de «La Concordia», x 7490–7665, y 5085–5335, edificada, sin plaza.",
         "1946": "La misma manzana, edificada, sin plaza."
       },
-      "porQueNo": "Ubicada, pero no se dibuja en este PR: en 1889 el contorno es una manzana entera y no coincide con la de 1911 ni con la de 1936 (habría que decidir cuál cuadra usar y retirarla entera en 1889, R13), y en 1911 es un blanco irregular dentro de una manzana con casas. Queda para un PR propio, con la medición de las casas que quita."
-    },
+      "contornos": {
+        "1889": [[7584, 5100], [7817, 5135], [7772, 5366], [7499, 5323]],
+        "1911": [[7598, 5162], [7665, 5175], [7665, 5197], [7694, 5201], [7690, 5227], [7710, 5232], [7702, 5300], [7656, 5292], [7652, 5270], [7585, 5256]]
+      },
+      "criterio": "Relectura sobre las láminas grandes de public/plano con el recorte de epocas.json. Se conservan arriba las cajas aproximadas de #569. En 1889 se siguen las cuatro esquinas del jardín de Mestre, más ancho que la cuadra posterior pero libre de casas. Se simplifican las curvas alrededor de la K. En 1911 se toma el interior del blanco de A1 con su entrante al este. Al norte y sur se limita a los fondos de los solares del visor para no borrar los frentes edificados. No hay lindero medido.",
+      "r13": "Estimación sobre el release publicado. Sin informes vectoriales originales, se extrajeron los contornos del campo suelo-manzanas (azul de 1889) y suelo-manzanas-modernas (rojo de 1911) en x 7330–7879, y 5010–5439. Interpolación bilineal a 0,5 m/px, umbral 128 y simplificación de 1,5 px. medirHitos no encuentra manzana en 1889. En 1911, 2744,375 m² dentro de una sola manzana de unos 13751 m² (20 %). Clase chico, se conserva. techos-bajo-hitos mide 0 y 3 casas sin la plaza, 0 y 0 con ella. Solo se suprimen los solares 5204–5206 de ciudad.pak en 1911, que vuelven en 1936."
+    }
+  },
+  "sinDibujar": {
     "redoma-palo-grande": {
       "leyendas": ["Razetti 1911: «B1 ” Redoma Palo Grande — S 8.»"],
       "lecturas": {

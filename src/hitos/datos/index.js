@@ -71,6 +71,7 @@ import { caminos } from './caminos-1889.js'
 import { CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros.js'
 import { estaciones } from './estaciones.js'
 import { gasometro } from './gasometro.js'
+import { plazaLaSabana } from './la-sabana.js'
 import { plazuelasTemplos } from './plazuelas-templos.js'
 import { cocherasTranvia } from './cocheras-tranvia.js'
 import { oficinaLuzElectrica } from './luz-electrica.js'
@@ -151,6 +152,7 @@ export const HITOS = Object.freeze([
   ...surCuatro, // #660: las dos salas y la Casa n.º 22
   clubParaiso, // #634: sede de Los Samanes
   plazaVenezuela,
+  plazaLaSabana, // #681: jardín de 1889 y claro de 1911
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

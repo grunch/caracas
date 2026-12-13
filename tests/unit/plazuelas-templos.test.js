@@ -9,7 +9,8 @@ import { HITOS, validarHitos } from '../../src/hitos.js'
 import { teatros1911 } from '../../src/hitos/datos/teatros-1911.js'
 import { cocherasTranvia } from '../../src/hitos/datos/cocheras-tranvia.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
-import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { epocasEnPie } from '../../src/vida.js'
+import { puntoEnPoligono, suprimirTechos, zonasDeSupresion } from '../../src/hitos/suprimir.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { validarMarcas, normalizarMarcas, nombreEn, vivaEn } from '../../src/marcas.js'
 import { FICHAS } from '../../src/fichas-datos.js'
@@ -189,5 +190,54 @@ describe('las marcas y las fichas de las dos plazuelas', () => {
     expect(texto('plaza-altagracia', 4)).toMatch(/«V Altagracia»/)
     expect(texto('plaza-altagracia', 5)).toMatch(/1921/)
     expect(texto('plaza-santa-rosalia', 4)).toMatch(/«W Santa Rosalía»/)
+  })
+})
+
+describe('La Sabana entre el jardín de Mestre y el claro de Razetti (#681)', () => {
+  const id = 'plaza-la-sabana'
+  const plaza = HITOS.find(h => h.id === id)
+  test('la marca, la ficha y el suelo solo viven en 1889 y 1911', () => {
+    expect(plaza).toMatchObject({ nace: 3, muere: 5, transitable: true })
+    expect(MARCAS.find(m => m.id === id)).toMatchObject({ clase: 'espacio', hito: id })
+    expect(EPOCAS.filter(e => vivaEn(marca(id), e))).toEqual([3, 4])
+    expect(EPOCAS.filter(e => plazasDeEpoca(MARCAS, HITOS, e).some(p => p.id === id))).toEqual([3, 4])
+    expect(FICHAS[id].textos.map(([e]) => e)).toEqual([3, 4])
+    expect(FICHAS[id].textos[0][1]).toMatch(/Mestre/)
+    expect(FICHAS[id].textos[1][1]).toMatch(/Razetti/)
+    expect(validarHitos([plaza], PLANO)).toEqual([])
+  })
+
+  test('cada planta reserva solo su época y coincide con el contorno documentado', () => {
+    const fases = hitosConPlanta().filter(h => h.id === id)
+    expect(fases.map(h => [h.nace, h.muere])).toEqual([[3, 4], [4, 5]])
+    expect(GEO.sinDibujar[id]).toBeUndefined()
+    for (const [i, fase] of fases.entries()) {
+      const anillo = GEO.plazas[id].contornos[i ? 1911 : 1889]
+      expect(fase.planta).toEqual([anillo])
+      expect(fase.suprime).toEqual(fase.planta)
+      expect(plaza.suprimePorEpoca[i]).toEqual({ nace: fase.nace, muere: fase.muere, poligono: anillo })
+      expect(puntoEnPoligono([plaza.x, plaza.y], anillo)).toBe(true)
+    }
+    expect(fases[0].planta).not.toEqual(fases[1].planta)
+  })
+
+  test('un solar que roza el claro cede solo en 1911 y vuelve en 1936', () => {
+    // Dos solares desde 1911. El primero pisa el borde sur del claro en menos de un
+    // cuarto de su área y el segundo queda en la entrante del este.
+    const datos = {
+      vida: Uint32Array.of(4, 4), techos: Uint32Array.of(0, 4, 1, 0, 4, 4, 1, 0),
+      vertices: Float32Array.of(7660, 5290, 7700, 5290, 7700, 5330, 7660, 5330,
+        7699, 5205, 7710, 5205, 7710, 5220, 7699, 5220),
+    }
+    const vidas = suprimirTechos(datos, zonasDeSupresion([plaza]))
+    const visible = vida => EPOCAS.filter(e => epocasEnPie(vida) & (1 << e))
+    expect(visible(vidas[0])).toEqual([5, 6])
+    expect(visible(vidas[1])).toEqual([4, 5, 6])
+  })
+
+  test('ocho canteros y redondel solo en 1889, suelo sin jardín en 1911', () => {
+    expect(plaza.partes.filter(p => vivo(p, 3))).toHaveLength(10)
+    expect(plaza.partes.filter(p => vivo(p, 4))).toHaveLength(1)
+    for (const e of [1, 2, 5, 6]) expect(plaza.partes.some(p => vivo(p, e))).toBe(false)
   })
 })

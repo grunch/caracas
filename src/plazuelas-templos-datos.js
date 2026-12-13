@@ -9,6 +9,10 @@ const P46 = 'plano DCN de 1946'
 const SIGILLO = 'http://mariafsigillo.blogspot.com/2011/11/esquina-de-altagracia.html'
 
 export const MARCAS_PLAZUELAS_TEMPLOS = Object.freeze([
+  { id: 'plaza-la-sabana', clase: 'espacio', hito: 'plaza-la-sabana', nace: 3, muere: 5, nivel: 3,
+    nombres: [[3, 'Plaza La Sabana', 'El jardín de Mestre y el claro de Razetti.']],
+    fuente: `Mestre 1889 (K), ${P11} (A1), ${P36} y ${P46}.`,
+    dudas: 'Calce incierto en 1889 y borde impreciso en 1911.' },
   { id: 'plaza-altagracia', clase: 'espacio', hito: 'plaza-altagracia', nace: 4, nivel: 3,
     nombres: [[4, 'Plaza de Altagracia', 'La plazuela al norte de la iglesia de Altagracia.']],
     fuente: `${P11} («V ” Altagracia — N 4.»); ${P36} (la franja verde al norte de la iglesia); ${P46}; el monumento a Martí de 1921: Caracas en Retrospectiva, ${SIGILLO}`,
