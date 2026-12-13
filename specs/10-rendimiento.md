@@ -291,6 +291,8 @@ casas salen con los mismos índices y no más lentas).
   empiezan en 2048 y suben con el plano.
 - De cerca se bajan las teselas finas de **adonde va la vista**, no las del camino, y las que venían para otro destino
   se cortan (`src/teselas.js`, #663): cada una pesa más de 1 MB.
+- La textura de 8192 de «lo de hoy» (1,5 MB; unos 272 MiB en la GPU, estimados) se pide cuando la vista se acerca
+  tanto que el shader la usa, y se libera tras 30 s lejos o apagada (`src/hoy-capa.js`, #663).
 - Un **service worker** (`src/sw.js`, `src/cache-datos.js`) guarda el JS, que lleva hash, y los datos con su
   sha256 de `datos/manifiesto.json` en la clave: después de un `datos:publicar` solo se baja lo que cambió. La
   página y el manifiesto van siempre a la red. Solo existe en el sitio construido; `?sinsw` lo da de baja.
