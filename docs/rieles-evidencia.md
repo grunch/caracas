@@ -4,8 +4,8 @@ Avance de [#273](https://github.com/grunch/caracas/issues/273) (ferrocarriles: e
 [#274](https://github.com/grunch/caracas/issues/274) (tranvías). Nació como documentación (#312), sin geometría; las vías
 de los tres patios se agregaron después como suelo (T82.FC), y las líneas de tranvía del plano de 1911 también (T82.TR,
 #274; las dos, abajo en «Qué hay implementado»), y después las vías de 1936 fuera de los patios y las líneas de
-tranvía de caballos del plano de 1889, y las vías de ferrocarril de 1889 y de 1911 fuera de los patios. Las
-estaciones y los tranvías de 1936 y 1946 siguen sin geometría.
+tranvía de caballos del plano de 1889, y las vías de ferrocarril de 1889 y de 1911 fuera de los patios. Los
+edificios de pasajeros de Caño Amarillo y Santa Rosa tienen modelos propios. En Palo Grande se representan las huellas de 1911 y el patio por época.
 
 Los datos viven en [`evidencias/rieles.json`](evidencias/rieles.json), con la ficha de evidencias del registro vial
 ([`red-vial-temporal.md`](red-vial-temporal.md)): una fuente por afirmación, fecha del documento aparte de la del
@@ -120,7 +120,7 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
   manzanas de cada época: [`ferrocarriles-georreferencia.json`](ferrocarriles-georreferencia.json).
 - Las vías de 1936 fuera de los patios (parte de #273): un hito de suelo sin planta
   (`src/hitos/datos/ferrocarriles-lineas.js`) con el mismo lecho, desde 1936 y en 1946. La de La Guaira, del norte del
-  patio de Caño Amarillo por Catia hasta el pie de la montaña; la del Gran Ferrocarril, desde donde el plano la empieza
+  patio de Caño Amarillo por Catia hasta las curvas de Blandín; la del Gran Ferrocarril, desde donde el plano la empieza
   a dibujar al pie de El Calvario (el túnel no se dibuja) por Potrerito y la calle Sucre hasta Palo Grande; la del
   Central, del este de su patio por Sabana Grande hasta el borde del dibujo. Seguidas por el camino más oscuro del
   trazo entre guías leídas a mano; método, guías, largos y lo que pisan en el mismo JSON.
@@ -154,7 +154,7 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
 - Las cuatro instalaciones de Palo Grande del informe de 1891, comparadas con los edificios de los planos de 1911, 1936 y 1946 (hallazgo 10), sin volumen.
 - Dos hitos de estación: el edificio de pasajeros de Caño Amarillo (`estacion-la-guaira`, #563) y el de Santa Rosa
   (`estacion-central-1889` y `estacion-central`, #564), con su dossier en
-  [`estaciones-integracion.md`](estaciones-integracion.md). Ningún andén, taller ni placa giratoria, ningún riel de tranvía en 1936 ni 1946. `src/manejar.js` excluye el tranvía a propósito.
+  [`estaciones-integracion.md`](estaciones-integracion.md). En [Palo Grande](palo-grande-273.md) se dibujan tres contornos en 1911 y el círculo de la placa desde 1936. Faltan los andenes y la identificación de los talleres. `src/manejar.js` excluye el tranvía a propósito.
 
 ## Correcciones listas para código
 
@@ -166,11 +166,10 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
 3. ~~Rieles de tranvía de 1936 desde las líneas de puntos del plano base~~: no son tranvías (hallazgo 5). Los
    tranvías de 1911 y los de 1889 (la línea negra de trazo y punto de Mestre) ya están (#274).
 4. Vías de 1889, 1911 y 1936: digitalizar los trazos ajedrezados y de trazos de cada plano como una capa propia.
-   **Hecho para los patios** (T82.FC) **y, en 1936, fuera de ellos**: Catia hasta el pie de la montaña, El Calvario
+   **Hecho para los patios** (T82.FC) **y, en 1936, fuera de ellos**: Catia hasta las curvas de Blandín, El Calvario
    (sin el túnel) hasta Palo Grande y Sabana Grande; **y en 1889, fuera de ellos**: las cuatro líneas de Mestre,
    con el túnel de El Calvario sin losa; **y en 1911, fuera de ellos**: La Guaira hasta Agua Salud, el Gran
-   Ferrocarril a los dos lados del túnel y al suroeste de Palo Grande, y el Central al este de su estación. Faltan la
-   subida de Catia, el Gran Ferrocarril hacia Antímano en 1936 y el haz del patio del Central en 1911.
+   Ferrocarril a los dos lados del túnel y al suroeste de Palo Grande, y el Central al este de su estación. La prolongación occidental y la subida de Catia se detallan en [Palo Grande](palo-grande-273.md). Sigue pendiente el haz del Central de 1911.
 
 Las correcciones 1, 2 y 4 siguen pendientes: tocan el pipeline o el visor y piden capturas, medición y, la primera,
 regenerar datos.
@@ -345,7 +344,7 @@ Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibu
 - Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución. Las cuatro instalaciones con medidas del informe de 1891 se compararon con los edificios que dibuja cada plano (docs/ferrocarriles-georreferencia.json, «paloGrande1891», que escribe tools/geo/ferrocarriles_palo_grande.py): en 1911, un edificio de 27,5 × 17,6 m es candidato al cobertizo de locomotoras (30 × 16 m) y uno de 84 × 20 m se parece al gran almacén de mercancías (100 × 18 m), un 16 % más corto; en 1936 y 1946 ningún edificio tiene las medidas de ninguno de los cuatro. El informe no da posiciones ni alturas: ninguno se levanta como volumen.
 - El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1911 corta el signo entre dos barras a 277 m en línea recta en el suyo («lineas1911»), con la boca sur a 16 m de donde el de 1936 empieza a dibujar la vía, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en los planos de 1911 y 1936; en el de 1889, hasta el borde del calce, en El Guarataro. Su largo no cierra entre las fuentes (contradicción «Largo del túnel de El Calvario»), y la recta de 277 m entre las barras del plano de 1911 no es una medida del túnel. The Engineer (1909) y el Bulletin of the Pan American Union (1913) dan las mismas tres cifras para los túneles más largos (285, 267 y 263 m) y el mismo total de 86 túneles: no son dos mediciones independientes.
 - Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966.
-- Estaciones al oeste de Palo Grande en 1936: el plano dibuja la vía, sin rótulo de estación, del patio por el Antiguo Matadero, en (3700, 9150), y al suroeste por (3250, 9300) y (2950, 9700) hasta el borde de este recorte; Antímano queda fuera de la hoja. Esa vía no se digitalizó: pide leerla como las de Catia y Sabana Grande y rehacer src/trenes/rutas.js y los árboles junto a la vía (tools/arboles-vias.mjs), que regeneran datos.
+- Estaciones al oeste de Palo Grande en 1936: el plano dibuja la vía, sin rótulo de estación, del patio por el Antiguo Matadero, en (3700, 9150), y al suroeste por (3250, 9300) y (2950, 9700) hasta el borde de este recorte; Antímano queda fuera de la hoja. La vía se digitalizó hasta el marco occidental, por La Quebradita y Bella Vista (docs/palo-grande-273.md). El trazado no prueba la presencia de paradas adicionales.
 
 ### Ferrocarril del Sur o de El Valle
 

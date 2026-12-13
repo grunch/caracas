@@ -8,7 +8,7 @@ import { HITOS, validarHitos } from '../../src/hitos.js'
 import GEO from '../../docs/ferrocarriles-georreferencia.json'
 
 const METRO = 0.5
-const LINEAS = ['catia', 'calvario', 'sabana-grande']
+const LINEAS = ['catia', 'calvario', 'sabana-grande', 'bella-vista']
 const LINEAS_1889 = ['la-guaira', 'gran-ferrocarril', 'central', 'el-valle']
 const LINEAS_1911 = ['la-guaira', 'gran-ferrocarril', 'central']
 const RECORTE_1889 = [5853, 2729, 15838, 10555] // el calce del plano de Mestre (docs/ferrocarriles-georreferencia.json)
@@ -18,16 +18,16 @@ const puntas = (vias) => vias.flatMap((v) => [v[0], v.at(-1)])
 const lado = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1])
 
 describe('las vías fuera de los patios, leídas en el plano de 1936 (#273)', () => {
-  test('cada línea tiene una sola vía, solo del plano de 1936', () => {
+  test('el plano de 1936 deja dos tramos en Catia y uno en cada otra línea', () => {
     for (const l of LINEAS) {
       expect(Object.keys(VIAS[l]), l).toEqual(['1936'])
-      expect(VIAS[l]['1936']).toHaveLength(1)
+      expect(VIAS[l]['1936']).toHaveLength(l === 'catia' ? 2 : 1)
       expect(VIAS[l]['1936'][0].length).toBeGreaterThan(10)
     }
   })
 
   test('cada una empalma con su patio: a menos de 3 m de una punta de las vías de 1936 del patio', () => {
-    const empalme = { catia: ['la-guaira', 0], calvario: ['palo-grande', -1], 'sabana-grande': ['central', 0] }
+    const empalme = { 'bella-vista': ['palo-grande', 0], catia: ['la-guaira', 0], calvario: ['palo-grande', -1], 'sabana-grande': ['central', 0] }
     for (const [l, [patio, i]] of Object.entries(empalme)) {
       const punta = VIAS[l]['1936'][0].at(i)
       const cerca = Math.min(...puntas(VIAS[patio]['1936']).map((p) => distanciaM(punta, p)))
@@ -49,9 +49,9 @@ describe('las vías fuera de los patios, leídas en el plano de 1936 (#273)', ()
     for (const l of LINEAS) {
       const m = GEO.medicion[`${l}-1936`]
       expect(m, l).toBeTruthy()
-      expect(m.vias).toBe(1)
+      expect(m.vias).toBe(VIAS[l]['1936'].length)
       expect(Object.keys(m.pisa)).toEqual(['1936', '1946'])
-      const largo = VIAS[l]['1936'][0].slice(1).reduce((s, p, i) => s + lado(VIAS[l]['1936'][0][i], p), 0) * METRO
+      const largo = VIAS[l]['1936'].reduce((total, via) => total + via.slice(1).reduce((s, p, i) => s + lado(via[i], p), 0) * METRO, 0)
       expect(Math.abs(m.largoM - largo)).toBeLessThanOrEqual(1)
     }
   })
@@ -243,4 +243,25 @@ describe('las fichas de las tres estaciones cuentan las vías de 1911 (#273)', (
     expect(texto1911(FICHAS_OESTE, 'palo-grande')).toMatch(/Antímano/)
     expect(texto1911(FICHAS_OESTE, 'palo-grande')).toMatch(/El Calvario/)
   })
+})
+
+test('el signo del puente al suroeste del Antiguo Matadero queda a ambos lados de la vía desde 1936', () => {
+  const parte = lineasFerrocarril.partes[LINEAS.indexOf('bella-vista')]
+  const vertices = parte.triangulos.flat()
+  for (const [x, y] of [[3302, 9323], [3332, 9323]]) {
+    expect(vertices.some(([a, b]) => Math.hypot(MARCO_LINEAS.x + a / METRO - x, MARCO_LINEAS.y + b / METRO - y) < 0.01)).toBe(true)
+  }
+  expect([parte.nace, parte.muere]).toEqual([5, 0])
+})
+
+test('en las curvas de Blandín se respeta la interrupción del dibujo y el tren termina antes del vacío', async () => {
+  const { RUTAS } = await import('../../src/trenes/rutas.js')
+  const [subida, salida] = VIAS.catia['1936']
+  expect(subida.at(-1)).toEqual([2473, 1439])
+  expect(salida[0]).toEqual([2140, 1382])
+  expect(salida.at(-1)).toEqual([598, 1645])
+  for (const r of RUTAS.filter(r => r.linea === 'la-guaira' && r.epoca >= 5)) {
+    expect(r.puntos.at(-1)).toEqual(subida.at(-1))
+    expect(r.fin.motivo).toContain('Blandín')
+  }
 })

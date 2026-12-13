@@ -1,7 +1,7 @@
 /**
- * Los patios de las tres estaciones de ferrocarril (#273): el haz de vías que dibuja cada plano, como suelo. Es solo el
- * lecho de las vías (una losa de piedra de 15 cm que sigue el terreno, como los caminos de los parques): ni andenes,
- * ni galpones, ni los edificios de las estaciones, de los que no hay planta ni alzado publicados. Los galpones que ya
+ * Los patios de las tres estaciones de ferrocarril (#273). El lecho de las vías sigue el terreno con una losa
+ * de piedra de 15 cm. En Palo Grande se añaden las huellas de 1911 y el signo de la placa desde 1936.
+ * No se adjudica función a los galpones. Los edificios de Caño Amarillo y Santa Rosa están en estaciones.js. Los galpones que ya
  * hay junto a los patios son casas del generador (tools/geo/estilos.py, `ESTACIONES`), que nacen cuando su plano dibuja
  * la casa o el galpón. Fuera de los patios, las vías de 1936 están en src/hitos/datos/ferrocarriles-lineas.js.
  *
@@ -13,8 +13,8 @@
  * 1966 (docs/rieles-evidencia.md).
  */
 import { VIAS } from './ferrocarriles-vias.js'
-import { ALTO_SUELO_M, PIEDRA, triangularEnMarco } from './trazado-suelo.js'
-import { METRO } from './marco.js'
+import { ALTO_SUELO_M, LADO_MAXIMO_M, PIEDRA, triangularEnMarco } from './trazado-suelo.js'
+import { METRO, rectanguloPx } from './marco.js'
 
 /** El ancho del lecho: el del signo de la vía en el plano de 1936 (de 4 a 5 px), no una medida del balasto. */
 export const ANCHO_LECHO_M = 2.5
@@ -59,14 +59,30 @@ export function lechoDeVia(marco, via, ancho = ANCHO_LECHO_M) {
   })
   return juntas.slice(1).flatMap(([i1, d1], k) => {
     const [i0, d0] = juntas[k]
-    return triangularEnMarco(marco, [[...i0, ...i1, ...d1, ...d0]])
+    // Cortar a lo largo antes de triangular evita subdividir una y otra vez la diagonal de una tira
+    // angosta. En curvas, triangularEnMarco sigue acotando las diagonales que alargue el inglete.
+    const p = via[k]
+    const paso = Math.sqrt(LADO_MAXIMO_M ** 2 - ancho ** 2)
+    const largo = Math.hypot(via[k + 1][0] - p[0], via[k + 1][1] - p[1]) * METRO
+    const n = paso > 0 ? Math.ceil(largo / paso) : 1
+    const interpolar = (a, b, j) => j === n ? b : a.map((x, i) => x + (b[i] - x) * j / n)
+    const tramos = []
+    let izq = i0, der = d0
+    for (let j = 1; j <= n; j++) {
+      const izqFin = interpolar(i0, i1, j)
+      const derFin = interpolar(d0, d1, j)
+      tramos.push(...triangularEnMarco(marco, [[...izq, ...izqFin, ...derFin, ...der]]))
+      izq = izqFin
+      der = derFin
+    }
+    return tramos
   })
 }
 
 /** La parte de suelo de una etapa: las vías que dibuja el plano de ese año, con su vida. */
-const etapa = (marco, vias, nace, muere) => ({
+const etapa = (marco, vias, nace, muere, huellas = []) => ({
   tipo: 'suelo', nace, muere, alto: ALTO_SUELO_M, color: PIEDRA,
-  triangulos: vias.flatMap((via) => lechoDeVia(marco, via)),
+  triangulos: vias.flatMap((via) => lechoDeVia(marco, via)).concat(huellas.flatMap(p => triangularEnMarco(marco, p))),
 })
 
 const comun = { planta: [], transitable: true } // no retira manzanas ni reserva nada: es suelo, y se camina
@@ -110,13 +126,34 @@ export const patioCentral = Object.freeze({
 })
 
 export const MARCO_PALO_GRANDE = Object.freeze({ x: 4800, y: 8700, eje: Object.freeze([1, 0]) })
+// Contornos de las tres manchas rectangulares de Razetti, sin adjudicarles función ni altura.
+// docs/ferrocarriles-georreferencia.json → paloGrande1891.planos.1911. El trazo usa el ancho del lecho.
+function huella(x, y, largo, ancho, grados) {
+  const r = grados * Math.PI / 180
+  const marco = { x, y, eje: [Math.cos(r), Math.sin(r)] }
+  const borde = 2 * ANCHO_LECHO_M
+  return [rectanguloPx(marco, largo, ancho).flat(), rectanguloPx(marco, largo - borde, ancho - borde).flat()]
+}
+export const huellas1911 = [
+  huella(4652, 8542, 27.5, 17.6, -6.7),
+  huella(4553, 8676, 64.5, 14.1, -29.7),
+  huella(4734, 8680, 84, 20, -11),
+]
+
+// DCN, 1936. Radio gráfico del círculo entre las vías, no el diámetro mecánico de la placa.
+const aro = radio => Array.from({ length: 24 }, (_, i) => {
+  const r = i * Math.PI / 12
+  return [4846 + radio * Math.cos(r), 8666 + radio * Math.sin(r)]
+}).flat()
+export const placa1936 = [aro(11), aro(11 - ANCHO_LECHO_M / METRO)]
+
 export const patioPaloGrande = Object.freeze({
   // Nace en 1911: el primer tramo del Gran Ferrocarril abre en 1890, y el plano de 1889 no llega a Palo Grande. No
   // muere: corre a Valencia hasta 1966.
   id: 'patio-palo-grande', nombre: 'Patio de la estación Palo Grande', ...MARCO_PALO_GRANDE, nace: 4, muere: 0, ...comun,
   partes: [
-    etapa(MARCO_PALO_GRANDE, VIAS['palo-grande']['1911'], 4, 5),
-    etapa(MARCO_PALO_GRANDE, VIAS['palo-grande']['1936'], 5, 0),
+    etapa(MARCO_PALO_GRANDE, VIAS['palo-grande']['1911'], 4, 5, huellas1911),
+    etapa(MARCO_PALO_GRANDE, VIAS['palo-grande']['1936'], 5, 0, [placa1936]),
   ],
   fuente: `${P11} («G.F.V.» y «Estación Palo Grande»: una vía en trazo ajedrezado de oeste a este junto a los edificios rojos); ${P36} («Estación Palo Grande»: el patio con su haz de vías, la placa giratoria y la vía que sube al norte); ${P46} («Est. Palo Grande»: el mismo patio); ${MORRISON_TR} (primer tramo en 1890; trenes a Valencia hasta 1966); ${CILENTO} (de Caño Amarillo por el túnel de El Calvario a Palo Grande y Antímano, p. 15)`,
   verificar: [
@@ -124,7 +161,7 @@ export const patioPaloGrande = Object.freeze({
     ANCHO,
     'El plano de 1911 dibuja una sola vía y el de 1936 un patio con su haz de vías: entre los dos no hay plano calzado que diga cuándo se amplió. La vía de 1911 cae, en su calce, entre la que sube al norte y el haz de 1936.',
     'En 1911 la vía pasaba por casas genéricas al norte del patio: no salían de las letras de «G.F.V.» y «PALO GRANDE» sino de los galpones de 1936 que la regla ESTACIONES de tools/geo/estilos.py hacía nacer en 1911, donde el plano de Razetti no los dibuja. Desde #273 nacen en 1936; se van del sitio cuando se regeneren los datos (docs/ferrocarriles-georreferencia.json, «galpones»).',
-    'La placa giratoria que dibuja el plano de 1936 no se levanta, ni la estación: no hay planta ni alzado publicados. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril, no se pudo documentar.',
+    'En 1911 se trazan tres huellas sin función comprobada. Desde 1936 se marca el círculo de la placa giratoria. No se infieren alzados de la estación ni mecanismos de la placa. Desde cuándo Palo Grande es la estación de Caracas del Gran Ferrocarril, no se pudo documentar.',
   ],
 })
 
