@@ -1,3 +1,4 @@
+import { MARCAS_SEDES } from './sedes-datos.js'
 /**
  * Las marcas de Caracas: los lugares con nombre, por época (formato en src/marcas.js y specs/05).
  *
@@ -486,4 +487,5 @@ export const MARCAS = Object.freeze([
   ...MARCAS_POLITECNICA, // #597: la Escuela Politécnica de El Mamey, en 1889 (src/escuela-politecnica-datos.js)
   ...MARCAS_MERCADO_GANADOS, // #598: el Mercado de Ganados de San Martín, en 1889 (src/mercado-ganados-datos.js)
   ...MARCAS_QUINTA_GUZMAN, // #603: la Quinta Guzmán del plano de 1889, junto al Cuartel San Carlos (src/quinta-guzman-datos.js)
+  ...MARCAS_SEDES,
 ])
