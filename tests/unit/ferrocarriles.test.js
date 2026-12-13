@@ -29,6 +29,7 @@ describe('el lecho de una vía: una tira de ancho fijo a lo largo de la polilín
 
   test('un tramo recto de 100 m da una tira de 100 m por el ancho del lecho, sin lados de más de 16 m', () => {
     const tris = lechoDeVia(marco, [[0, 0], [200, 0]])
+    expect(tris.length).toBeLessThanOrEqual(16) // ocho paños como máximo, sin subdividir la diagonal recursivamente
     expect(tris.reduce((s, t) => s + areaTri(t), 0)).toBeCloseTo(100 * ANCHO_LECHO_M, 6)
     for (const t of tris) for (let i = 0; i < 3; i++) expect(largo(t[i], t[(i + 1) % 3])).toBeLessThanOrEqual(LADO_MAXIMO_M + 1e-9)
   })
@@ -50,7 +51,7 @@ describe('el lecho de una vía: una tira de ancho fijo a lo largo de la polilín
 describe('las lecturas de las vías, por plano (#273)', () => {
   test('cada patio trae solo los planos que lo dibujan: el de 1911 no dibuja la vía del Central, el de 1889 no llega a Palo Grande', () => {
     // los tres patios y, fuera de ellos, las líneas de 1936 (tests/unit/ferrocarriles-lineas.test.js)
-    expect(Object.keys(VIAS).sort()).toEqual(['calvario', 'catia', 'central', 'la-guaira', 'palo-grande', 'sabana-grande'])
+    expect(Object.keys(VIAS).sort()).toEqual(['bella-vista', 'calvario', 'catia', 'central', 'la-guaira', 'palo-grande', 'sabana-grande'])
     expect(Object.keys(VIAS['la-guaira'])).toEqual(['1889', '1911', '1936'])
     expect(Object.keys(VIAS.central)).toEqual(['1889', '1936'])
     expect(Object.keys(VIAS['palo-grande'])).toEqual(['1911', '1936'])

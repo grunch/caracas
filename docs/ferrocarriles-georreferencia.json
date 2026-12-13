@@ -6,12 +6,14 @@
     "Las de 1889 (Mestre) y 1911 (Razetti) quedan donde las pone el calce de su plano, el mismo que ubica las manzanas de esa época; no se corren al plano de 1936.",
     "El sitio dibuja cada vía como un lecho de 2,5 m (el ancho del signo en el plano de 1936), una losa de 15 cm que sigue el terreno. La etapa de 1936 sigue en 1946.",
     "La clave «medicion» la escribe tools/geo/ferrocarriles_manzanas.py: por patio y plano, el largo de vía, el área del lecho y lo que pisa de las manzanas (informes de retiro) de cada época en que se dibuja.",
-    "Las vías fuera de los patios (claves catia, calvario y sabana-grande de las lecturas) se siguieron sobre el plano de 1936 como el camino de menor costo por lo negro sin color del dibujo (255 menos el mayor de los tres canales, que deja fuera las curvas de nivel naranja, los árboles y el agua), promediado en 5×5 px, dentro de un corredor de 8 a 30 px alrededor de puntos guía leídos a mano («guiasLineas»); el camino se suavizó con una media de 9 px y se simplificó a 0,8 px, y se comprobó dibujándolo encima del plano. Donde la vía es doble se siguió la del norte."
+    "Las vías fuera de los patios (claves catia, calvario y sabana-grande de las lecturas) se siguieron sobre el plano de 1936 como el camino de menor costo por lo negro sin color del dibujo (255 menos el mayor de los tres canales, que deja fuera las curvas de nivel naranja, los árboles y el agua), promediado en 5×5 px, dentro de un corredor de 8 a 30 px alrededor de puntos guía leídos a mano («guiasLineas»); el camino se suavizó con una media de 9 px y se simplificó a 0,8 px, y se comprobó dibujándolo encima del plano. Donde la vía es doble se siguió la del norte.",
+    "Revisión de Palo Grande y prolongación al oeste en 1936 y 1946 (bella-vista). Ver docs/palo-grande-273.md. La medición vectorial anterior a la corrección se conserva en paloGrandeAntes273.",
+    "La subida de Catia se lee sobre el mosaico completo del DCN. Las guías anteriores cubren solo el tramo hasta (2447, 3801)."
   ],
   "noSeLeyo": [
     "El plano de 1946 (a 4 m por píxel en el catálogo): se ve que dibuja vías en los tres patios, pero no deja leerlas.",
     "El plano de 1911 en la estación del Central: dibuja los edificios y no la vía.",
-    "Las vías fuera de los patios en 1889 y 1911, y en 1936 la de La Guaira al norte de (2447, 3801), donde sube en curvas por la montaña, y la del Gran Ferrocarril al oeste de Palo Grande, hacia Antímano.",
+    "Al norte de Blandín el dibujo se interrumpe entre (2473, 1439) y (2140, 1382).",
     "Las bocas del túnel de El Calvario: el plano de 1936 no dibuja vía entre el sur del patio de Caño Amarillo y (7042, 7410), al pie del cerro."
   ],
   "planos": {
@@ -348,351 +350,35 @@
           ]
         }
       },
-      "aLaDe1936M": 35.5
+      "aLaDe1936M": 35.9
     },
     "palo-grande-1936": {
-      "vias": 8,
-      "largoM": 2607,
-      "lechoM2": 6446,
+      "vias": 13,
+      "largoM": 2749,
+      "lechoM2": 6612,
       "pisa": {
         "1936": {
-          "m2": 888,
-          "manzanas": [
-            {
-              "manzana": "M5-5369-A0",
-              "m2": 265,
-              "deLaManzana": 0.457
-            },
-            {
-              "manzana": "M5-5339-A0",
-              "m2": 261,
-              "deLaManzana": 0.369
-            },
-            {
-              "manzana": "M5-5316-A0",
-              "m2": 88,
-              "deLaManzana": 0.186
-            },
-            {
-              "manzana": "M5-5312-A0",
-              "m2": 72,
-              "deLaManzana": 0.324
-            },
-            {
-              "manzana": "M5-5253-A1",
-              "m2": 46,
-              "deLaManzana": 0.226
-            },
-            {
-              "manzana": "M5-5322-A0",
-              "m2": 38,
-              "deLaManzana": 0.155
-            },
-            {
-              "manzana": "M4-0418-A0",
-              "m2": 36,
-              "deLaManzana": 0.092
-            },
-            {
-              "manzana": "M5-5361-A0",
-              "m2": 22,
-              "deLaManzana": 0.62
-            },
-            {
-              "manzana": "M5-5286-A0",
-              "m2": 17,
-              "deLaManzana": 0.296
-            },
-            {
-              "manzana": "M5-5274-A0",
-              "m2": 11,
-              "deLaManzana": 0.807
-            },
-            {
-              "manzana": "M5-5320-A0",
-              "m2": 9,
-              "deLaManzana": 0.179
-            },
-            {
-              "manzana": "M5-5341-A0",
-              "m2": 9,
-              "deLaManzana": 0.389
-            },
-            {
-              "manzana": "M5-5421-A0",
-              "m2": 9,
-              "deLaManzana": 0.088
-            },
-            {
-              "manzana": "M4-0439-A0",
-              "m2": 3,
-              "deLaManzana": 0.009
-            },
-            {
-              "manzana": "M5-5259-A0",
-              "m2": 2,
-              "deLaManzana": 0.015
-            }
-          ]
+          "m2": 173
         },
         "1946": {
-          "m2": 888,
-          "manzanas": [
-            {
-              "manzana": "M5-5369-A0",
-              "m2": 265,
-              "deLaManzana": 0.457
-            },
-            {
-              "manzana": "M5-5339-A0",
-              "m2": 261,
-              "deLaManzana": 0.369
-            },
-            {
-              "manzana": "M5-5316-A0",
-              "m2": 88,
-              "deLaManzana": 0.186
-            },
-            {
-              "manzana": "M5-5312-A0",
-              "m2": 72,
-              "deLaManzana": 0.324
-            },
-            {
-              "manzana": "M5-5253-A1",
-              "m2": 46,
-              "deLaManzana": 0.226
-            },
-            {
-              "manzana": "M5-5322-A0",
-              "m2": 38,
-              "deLaManzana": 0.155
-            },
-            {
-              "manzana": "M4-0418-A0",
-              "m2": 36,
-              "deLaManzana": 0.092
-            },
-            {
-              "manzana": "M5-5361-A0",
-              "m2": 22,
-              "deLaManzana": 0.62
-            },
-            {
-              "manzana": "M5-5286-A0",
-              "m2": 17,
-              "deLaManzana": 0.296
-            },
-            {
-              "manzana": "M5-5274-A0",
-              "m2": 11,
-              "deLaManzana": 0.807
-            },
-            {
-              "manzana": "M5-5320-A0",
-              "m2": 9,
-              "deLaManzana": 0.179
-            },
-            {
-              "manzana": "M5-5341-A0",
-              "m2": 9,
-              "deLaManzana": 0.389
-            },
-            {
-              "manzana": "M5-5421-A0",
-              "m2": 9,
-              "deLaManzana": 0.088
-            },
-            {
-              "manzana": "M4-0439-A0",
-              "m2": 3,
-              "deLaManzana": 0.009
-            },
-            {
-              "manzana": "M5-5259-A0",
-              "m2": 2,
-              "deLaManzana": 0.015
-            }
-          ]
+          "m2": 173
         }
-      }
+      },
+      "metodo": "Estimación en suelo-manzanas-modernas.png del release datos-2026-12-09-5a40727, campo de 2 m muestreado cada 0,5 m dentro del lecho. Pendiente de los informes vectoriales de retiro."
     },
     "catia-1936": {
-      "vias": 1,
-      "largoM": 3026,
-      "lechoM2": 7566,
+      "vias": 2,
+      "largoM": 6155,
+      "lechoM2": 15387,
       "pisa": {
         "1936": {
-          "m2": 891,
-          "manzanas": [
-            {
-              "manzana": "M5-2226-A2",
-              "m2": 157,
-              "deLaManzana": 0.081
-            },
-            {
-              "manzana": "M5-1743-A0",
-              "m2": 141,
-              "deLaManzana": 0.051
-            },
-            {
-              "manzana": "M5-1385-A0",
-              "m2": 98,
-              "deLaManzana": 0.121
-            },
-            {
-              "manzana": "M5-2226-A0",
-              "m2": 72,
-              "deLaManzana": 0.02
-            },
-            {
-              "manzana": "M5-2010-A0",
-              "m2": 70,
-              "deLaManzana": 0.483
-            },
-            {
-              "manzana": "V1772-38788-0-0",
-              "m2": 62,
-              "deLaManzana": 0.149
-            },
-            {
-              "manzana": "M5-1819-A0",
-              "m2": 54,
-              "deLaManzana": 0.443
-            },
-            {
-              "manzana": "M5-1540-A0",
-              "m2": 48,
-              "deLaManzana": 0.129
-            },
-            {
-              "manzana": "M5-1799-A0",
-              "m2": 48,
-              "deLaManzana": 0.062
-            },
-            {
-              "manzana": "M5-1703-A0",
-              "m2": 42,
-              "deLaManzana": 0.009
-            },
-            {
-              "manzana": "M5-1928-A0",
-              "m2": 39,
-              "deLaManzana": 0.505
-            },
-            {
-              "manzana": "M5-1641-A0",
-              "m2": 35,
-              "deLaManzana": 0.201
-            },
-            {
-              "manzana": "M5-1936-A0",
-              "m2": 15,
-              "deLaManzana": 0.542
-            },
-            {
-              "manzana": "M5-0750-A0",
-              "m2": 5,
-              "deLaManzana": 0.087
-            },
-            {
-              "manzana": "M5-1926-A0",
-              "m2": 4,
-              "deLaManzana": 0.059
-            },
-            {
-              "manzana": "M5-1947-A0",
-              "m2": 1,
-              "deLaManzana": 0.001
-            }
-          ]
+          "m2": 974
         },
         "1946": {
-          "m2": 891,
-          "manzanas": [
-            {
-              "manzana": "M5-2226-A2",
-              "m2": 157,
-              "deLaManzana": 0.081
-            },
-            {
-              "manzana": "M5-1743-A0",
-              "m2": 141,
-              "deLaManzana": 0.051
-            },
-            {
-              "manzana": "M5-1385-A0",
-              "m2": 98,
-              "deLaManzana": 0.121
-            },
-            {
-              "manzana": "M5-2226-A0",
-              "m2": 72,
-              "deLaManzana": 0.02
-            },
-            {
-              "manzana": "M5-2010-A0",
-              "m2": 70,
-              "deLaManzana": 0.483
-            },
-            {
-              "manzana": "V1772-38788-0-0",
-              "m2": 62,
-              "deLaManzana": 0.149
-            },
-            {
-              "manzana": "M5-1819-A0",
-              "m2": 54,
-              "deLaManzana": 0.443
-            },
-            {
-              "manzana": "M5-1540-A0",
-              "m2": 48,
-              "deLaManzana": 0.129
-            },
-            {
-              "manzana": "M5-1799-A0",
-              "m2": 48,
-              "deLaManzana": 0.062
-            },
-            {
-              "manzana": "M5-1703-A0",
-              "m2": 42,
-              "deLaManzana": 0.009
-            },
-            {
-              "manzana": "M5-1928-A0",
-              "m2": 39,
-              "deLaManzana": 0.505
-            },
-            {
-              "manzana": "M5-1641-A0",
-              "m2": 35,
-              "deLaManzana": 0.201
-            },
-            {
-              "manzana": "M5-1936-A0",
-              "m2": 15,
-              "deLaManzana": 0.542
-            },
-            {
-              "manzana": "M5-0750-A0",
-              "m2": 5,
-              "deLaManzana": 0.087
-            },
-            {
-              "manzana": "M5-1926-A0",
-              "m2": 4,
-              "deLaManzana": 0.059
-            },
-            {
-              "manzana": "M5-1947-A0",
-              "m2": 1,
-              "deLaManzana": 0.001
-            }
-          ]
+          "m2": 974
         }
-      }
+      },
+      "metodo": "Estimación en suelo-manzanas-modernas.png del release datos-2026-12-09-5a40727, campo de 2 m muestreado cada 0,5 m dentro del lecho. Pendiente de los informes vectoriales de retiro."
     },
     "calvario-1936": {
       "vias": 1,
@@ -1027,6 +713,20 @@
           ]
         }
       }
+    },
+    "bella-vista-1936": {
+      "vias": 1,
+      "largoM": 2814,
+      "lechoM2": 7036,
+      "pisa": {
+        "1936": {
+          "m2": 41
+        },
+        "1946": {
+          "m2": 41
+        }
+      },
+      "metodo": "Estimación en suelo-manzanas-modernas.png del release datos-2026-12-09-5a40727, campo de 2 m muestreado cada 0,5 m dentro del lecho. Pendiente de los informes vectoriales de retiro."
     }
   },
   "guiasLineas": {
@@ -2960,6 +2660,350 @@
           "cobertizo-locomotoras": [],
           "almacen-mercancias": []
         }
+      }
+    }
+  },
+  "paloGrandeAntes273": {
+    "vias": 8,
+    "largoM": 2607,
+    "lechoM2": 6446,
+    "pisa": {
+      "1936": {
+        "m2": 888,
+        "manzanas": [
+          {
+            "manzana": "M5-5369-A0",
+            "m2": 265,
+            "deLaManzana": 0.457
+          },
+          {
+            "manzana": "M5-5339-A0",
+            "m2": 261,
+            "deLaManzana": 0.369
+          },
+          {
+            "manzana": "M5-5316-A0",
+            "m2": 88,
+            "deLaManzana": 0.186
+          },
+          {
+            "manzana": "M5-5312-A0",
+            "m2": 72,
+            "deLaManzana": 0.324
+          },
+          {
+            "manzana": "M5-5253-A1",
+            "m2": 46,
+            "deLaManzana": 0.226
+          },
+          {
+            "manzana": "M5-5322-A0",
+            "m2": 38,
+            "deLaManzana": 0.155
+          },
+          {
+            "manzana": "M4-0418-A0",
+            "m2": 36,
+            "deLaManzana": 0.092
+          },
+          {
+            "manzana": "M5-5361-A0",
+            "m2": 22,
+            "deLaManzana": 0.62
+          },
+          {
+            "manzana": "M5-5286-A0",
+            "m2": 17,
+            "deLaManzana": 0.296
+          },
+          {
+            "manzana": "M5-5274-A0",
+            "m2": 11,
+            "deLaManzana": 0.807
+          },
+          {
+            "manzana": "M5-5320-A0",
+            "m2": 9,
+            "deLaManzana": 0.179
+          },
+          {
+            "manzana": "M5-5341-A0",
+            "m2": 9,
+            "deLaManzana": 0.389
+          },
+          {
+            "manzana": "M5-5421-A0",
+            "m2": 9,
+            "deLaManzana": 0.088
+          },
+          {
+            "manzana": "M4-0439-A0",
+            "m2": 3,
+            "deLaManzana": 0.009
+          },
+          {
+            "manzana": "M5-5259-A0",
+            "m2": 2,
+            "deLaManzana": 0.015
+          }
+        ]
+      },
+      "1946": {
+        "m2": 888,
+        "manzanas": [
+          {
+            "manzana": "M5-5369-A0",
+            "m2": 265,
+            "deLaManzana": 0.457
+          },
+          {
+            "manzana": "M5-5339-A0",
+            "m2": 261,
+            "deLaManzana": 0.369
+          },
+          {
+            "manzana": "M5-5316-A0",
+            "m2": 88,
+            "deLaManzana": 0.186
+          },
+          {
+            "manzana": "M5-5312-A0",
+            "m2": 72,
+            "deLaManzana": 0.324
+          },
+          {
+            "manzana": "M5-5253-A1",
+            "m2": 46,
+            "deLaManzana": 0.226
+          },
+          {
+            "manzana": "M5-5322-A0",
+            "m2": 38,
+            "deLaManzana": 0.155
+          },
+          {
+            "manzana": "M4-0418-A0",
+            "m2": 36,
+            "deLaManzana": 0.092
+          },
+          {
+            "manzana": "M5-5361-A0",
+            "m2": 22,
+            "deLaManzana": 0.62
+          },
+          {
+            "manzana": "M5-5286-A0",
+            "m2": 17,
+            "deLaManzana": 0.296
+          },
+          {
+            "manzana": "M5-5274-A0",
+            "m2": 11,
+            "deLaManzana": 0.807
+          },
+          {
+            "manzana": "M5-5320-A0",
+            "m2": 9,
+            "deLaManzana": 0.179
+          },
+          {
+            "manzana": "M5-5341-A0",
+            "m2": 9,
+            "deLaManzana": 0.389
+          },
+          {
+            "manzana": "M5-5421-A0",
+            "m2": 9,
+            "deLaManzana": 0.088
+          },
+          {
+            "manzana": "M4-0439-A0",
+            "m2": 3,
+            "deLaManzana": 0.009
+          },
+          {
+            "manzana": "M5-5259-A0",
+            "m2": 2,
+            "deLaManzana": 0.015
+          }
+        ]
+      }
+    }
+  },
+  "catiaAntes273": {
+    "vias": 1,
+    "largoM": 3026,
+    "lechoM2": 7566,
+    "pisa": {
+      "1936": {
+        "m2": 891,
+        "manzanas": [
+          {
+            "manzana": "M5-2226-A2",
+            "m2": 157,
+            "deLaManzana": 0.081
+          },
+          {
+            "manzana": "M5-1743-A0",
+            "m2": 141,
+            "deLaManzana": 0.051
+          },
+          {
+            "manzana": "M5-1385-A0",
+            "m2": 98,
+            "deLaManzana": 0.121
+          },
+          {
+            "manzana": "M5-2226-A0",
+            "m2": 72,
+            "deLaManzana": 0.02
+          },
+          {
+            "manzana": "M5-2010-A0",
+            "m2": 70,
+            "deLaManzana": 0.483
+          },
+          {
+            "manzana": "V1772-38788-0-0",
+            "m2": 62,
+            "deLaManzana": 0.149
+          },
+          {
+            "manzana": "M5-1819-A0",
+            "m2": 54,
+            "deLaManzana": 0.443
+          },
+          {
+            "manzana": "M5-1540-A0",
+            "m2": 48,
+            "deLaManzana": 0.129
+          },
+          {
+            "manzana": "M5-1799-A0",
+            "m2": 48,
+            "deLaManzana": 0.062
+          },
+          {
+            "manzana": "M5-1703-A0",
+            "m2": 42,
+            "deLaManzana": 0.009
+          },
+          {
+            "manzana": "M5-1928-A0",
+            "m2": 39,
+            "deLaManzana": 0.505
+          },
+          {
+            "manzana": "M5-1641-A0",
+            "m2": 35,
+            "deLaManzana": 0.201
+          },
+          {
+            "manzana": "M5-1936-A0",
+            "m2": 15,
+            "deLaManzana": 0.542
+          },
+          {
+            "manzana": "M5-0750-A0",
+            "m2": 5,
+            "deLaManzana": 0.087
+          },
+          {
+            "manzana": "M5-1926-A0",
+            "m2": 4,
+            "deLaManzana": 0.059
+          },
+          {
+            "manzana": "M5-1947-A0",
+            "m2": 1,
+            "deLaManzana": 0.001
+          }
+        ]
+      },
+      "1946": {
+        "m2": 891,
+        "manzanas": [
+          {
+            "manzana": "M5-2226-A2",
+            "m2": 157,
+            "deLaManzana": 0.081
+          },
+          {
+            "manzana": "M5-1743-A0",
+            "m2": 141,
+            "deLaManzana": 0.051
+          },
+          {
+            "manzana": "M5-1385-A0",
+            "m2": 98,
+            "deLaManzana": 0.121
+          },
+          {
+            "manzana": "M5-2226-A0",
+            "m2": 72,
+            "deLaManzana": 0.02
+          },
+          {
+            "manzana": "M5-2010-A0",
+            "m2": 70,
+            "deLaManzana": 0.483
+          },
+          {
+            "manzana": "V1772-38788-0-0",
+            "m2": 62,
+            "deLaManzana": 0.149
+          },
+          {
+            "manzana": "M5-1819-A0",
+            "m2": 54,
+            "deLaManzana": 0.443
+          },
+          {
+            "manzana": "M5-1540-A0",
+            "m2": 48,
+            "deLaManzana": 0.129
+          },
+          {
+            "manzana": "M5-1799-A0",
+            "m2": 48,
+            "deLaManzana": 0.062
+          },
+          {
+            "manzana": "M5-1703-A0",
+            "m2": 42,
+            "deLaManzana": 0.009
+          },
+          {
+            "manzana": "M5-1928-A0",
+            "m2": 39,
+            "deLaManzana": 0.505
+          },
+          {
+            "manzana": "M5-1641-A0",
+            "m2": 35,
+            "deLaManzana": 0.201
+          },
+          {
+            "manzana": "M5-1936-A0",
+            "m2": 15,
+            "deLaManzana": 0.542
+          },
+          {
+            "manzana": "M5-0750-A0",
+            "m2": 5,
+            "deLaManzana": 0.087
+          },
+          {
+            "manzana": "M5-1926-A0",
+            "m2": 4,
+            "deLaManzana": 0.059
+          },
+          {
+            "manzana": "M5-1947-A0",
+            "m2": 1,
+            "deLaManzana": 0.001
+          }
+        ]
       }
     }
   }

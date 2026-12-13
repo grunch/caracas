@@ -117,10 +117,19 @@ describe('revisiones', () => {
     expect(revisarCapturas(s, visual, cfg).paso).toBe(false)
     const una = secciones(cuerpo({}, { Capturas: '![después](https://github.com/user-attachments/assets/1)' }))
     expect(revisarCapturas(una, visual, cfg).motivos).toEqual([
-      'Capturas: el PR cambia lo que se ve; lleva captura de antes (main) y de después (esta rama), misma vista y época (trae 1)',
+      'Capturas: inserta en la descripción una pareja de imágenes, antes (rama base) y después (este PR), con la misma vista, época y modo (trae 1)',
     ])
     const dos = secciones(cuerpo({}, { Capturas: '<img src="https://x/a.png"> <img src="https://x/b.png">' }))
     expect(revisarCapturas(dos, visual, cfg).paso).toBe(true)
+  })
+  it('capturas: exige las imágenes en la descripción aunque la plantilla traiga un ejemplo comentado', () => {
+    const visual = [archivo('src/hitos/ejemplo.js')]
+    const revisar = Capturas => revisarCapturas(secciones(cuerpo({}, { Capturas })), visual, cfg).paso
+    expect(revisarCapturas(secciones(PLANTILLA_MD), visual, cfg).paso).toBe(false)
+    expect(revisar('![Antes](URL_ANTES) ![Después](URL_DESPUES)')).toBe(false)
+    expect(revisar('![Antes](https://example.org/a.webp) ![Después](URL_DESPUES)')).toBe(false)
+    expect(revisar('[Descargar capturas](https://example.org/vistas.zip)')).toBe(false)
+    expect(revisar('| Antes | Después |\n| --- | --- |\n| ![Antes](https://example.org/a.webp) | ![Después](https://example.org/b.webp) |')).toBe(true)
   })
   it('capturas: las rutas visuales incluyen los .css y las páginas', () => {
     const s = secciones(cuerpo())

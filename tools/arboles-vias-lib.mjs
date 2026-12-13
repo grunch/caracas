@@ -10,7 +10,7 @@ import { rutasConTren } from '../src/trenes/servicio.js'
 import { VIAS } from '../src/hitos/datos/ferrocarriles-vias.js'
 import { VIAS_1889 } from '../src/hitos/datos/ferrocarriles-vias-1889.js'
 import { VIAS_1911 } from '../src/hitos/datos/ferrocarriles-vias-1911.js'
-import { ANCHO_LECHO_M } from '../src/hitos/datos/ferrocarriles.js'
+import { ANCHO_LECHO_M, huellas1911, placa1936 } from '../src/hitos/datos/ferrocarriles.js'
 import { EPOCAS_DE_VIDA, mascaraDeEpocas, vidaDeEpocas, desempacarVida, tramosDeVida } from '../src/vida.js'
 
 /** El medio ancho de la vía: el del lecho de piedra de los hitos (2,5 m, el signo del plano de 1936). */
@@ -41,7 +41,17 @@ const VIDA_DE_PLANO = Object.freeze({ 1889: [3, 4], 1911: [4, 5], 1936: [5, 0] }
 /** Las vías de los hitos con su vida: `[{ nace, muere, puntos, ocultos: [] }]`. */
 export function lineasDeHitos() {
   const linea = ([nace, muere]) => (puntos) => ({ nace, muere, puntos, ocultos: [] })
+  // Eje del trazo entre los dos anillos homólogos de cada huella. Solo se despeja el contorno.
+  const borde = (año, [exterior, interior]) => {
+    const puntos = []
+    for (let i = 0; i < exterior.length; i += 2) {
+      puntos.push([(exterior[i] + interior[i]) / 2, (exterior[i + 1] + interior[i + 1]) / 2])
+    }
+    return { ...linea(VIDA_DE_PLANO[año])([...puntos, puntos[0]]), contorno: true }
+  }
   return [
+    ...huellas1911.map(h => borde(1911, h)),
+    borde(1936, placa1936),
     ...Object.values(VIAS).flatMap((porPlano) => Object.entries(porPlano).flatMap(([año, vias]) => vias.map(linea(VIDA_DE_PLANO[año])))),
     ...Object.values(VIAS_1889).flatMap((vias) => vias.map(linea(VIDA_DE_PLANO[1889]))),
     ...Object.values(VIAS_1911).flatMap((vias) => vias.map(linea(VIDA_DE_PLANO[1911]))),

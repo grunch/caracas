@@ -4,8 +4,9 @@ import { describe, test, expect } from 'vitest'
 import {
   MARGEN_M, SEMIANCHO_VIA_M, holguraM, lineasDeRutas, lineasDeHitos, retirarArbolesDeVias,
 } from '../../tools/arboles-vias-lib.mjs'
-import { ANCHO_LECHO_M, lechoDeVia, patioLaGuaira, patioCentral, patioPaloGrande } from '../../src/hitos/datos/ferrocarriles.js'
-import { lineasFerrocarril, MARCO_LINEAS } from '../../src/hitos/datos/ferrocarriles-lineas.js'
+import { triangularEnMarco } from '../../src/hitos/datos/trazado-suelo.js'
+import { ANCHO_LECHO_M, huellas1911, placa1936, MARCO_PALO_GRANDE, lechoDeVia, patioLaGuaira, patioCentral, patioPaloGrande } from '../../src/hitos/datos/ferrocarriles.js'
+import { lineasFerrocarril, MARCO_LINEAS, bordesPuenteMatadero } from '../../src/hitos/datos/ferrocarriles-lineas.js'
 import { RUTAS } from '../../src/trenes/rutas.js'
 import { rutasConTren } from '../../src/trenes/servicio.js'
 
@@ -118,11 +119,23 @@ describe('lineasDeHitos', () => {
     const hitos = [patioLaGuaira, patioCentral, patioPaloGrande, lineasFerrocarril]
       .flatMap((h) => h.partes).filter((p) => p.tipo === 'suelo')
     const deHitos = contar(hitos.map((p) => [`${p.nace}-${p.muere}`, p.triangulos.length]))
-    const deLineas = contar(lineasDeHitos().map((l) => [`${l.nace}-${l.muere}`, lechoDeVia(MARCO_LINEAS, l.puntos).length]))
+    const deLineas = contar([
+      ...lineasDeHitos().filter(l => !l.contorno).map(l => [`${l.nace}-${l.muere}`, lechoDeVia(MARCO_LINEAS, l.puntos).length]),
+      ...huellas1911.map(h => ['4-5', triangularEnMarco(MARCO_PALO_GRANDE, h).length]),
+      ['5-0', triangularEnMarco(MARCO_PALO_GRANDE, placa1936).length],
+      ...bordesPuenteMatadero.map(b => ['5-0', triangularEnMarco(MARCO_LINEAS, [b]).length]),
+    ])
     expect(deLineas).toEqual(deHitos)
   })
 
   test('sin lados ocultos: el lecho de los hitos se dibuja entero', () => {
     expect(lineasDeHitos().every((l) => l.ocultos.length === 0)).toBe(true)
   })
+})
+
+test('Palo Grande despeja el contorno de Razetti solo en 1911 y la placa desde 1936', () => {
+  const arbol = (x, y) => ({ x, y, r: 2, nace: 1, muere: 0, silvestre: false })
+  const bordes = lineasDeHitos().filter(l => l.contorno)
+  const { retiradosPorEpoca } = retirar([arbol(4650, 8525), arbol(4846, 8655)], bordes)
+  expect(retiradosPorEpoca.slice(1)).toEqual([0, 0, 0, 1, 1, 1])
 })

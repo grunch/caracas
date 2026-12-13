@@ -175,7 +175,10 @@ describe('las paradas', () => {
     for (const r of RUTAS.filter((x) => x.linea === 'gran-ferrocarril')) {
       const pg = r.paradas.find((p) => p.id === 'palo-grande')
       expect(pg?.tipo, r.id).toBe('intermedia')
-      expect(pg.s).toBeGreaterThan(r.largoM / 2)
+      // En 1936 la línea continúa por Bella Vista más allá del punto medio de la ruta.
+      const hastaPatio = r.epoca === 4 ? r.largoM : r.largoM - r.tramos.at(-1).largoM
+      expect(pg.s).toBeGreaterThan(hastaPatio / 2)
+      expect(pg.s).toBeLessThan(hastaPatio)
       expect(pg.s).toBeLessThan(r.largoM)
       expect(r.paradas.filter((p) => p.tipo === 'intermedia')).toHaveLength(1)
     }

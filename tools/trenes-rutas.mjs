@@ -50,7 +50,6 @@ const MARCA = Object.fromEntries(MARCAS.filter((m) => ['cano-amarillo', 'palo-gr
 const TUNEL_1911 = GEO.lineas1911.tunel
 
 const BORDE_1889 = 'donde el plano de Mestre termina el signo de la vía (con la flecha o el rótulo de su destino)'
-const BORDE_LECTURA_1936 = 'el plano de 1936 sigue dibujando la vía, pero no se leyó'
 
 /**
  * Las rutas, en orden de la estación al extremo. Cada pieza sale de una vía de main; `estacion` es la marca de la
@@ -63,10 +62,11 @@ function definiciones() {
     { oculto: 'tunel', hasta: VIAS.calvario['1936'][0][0], fuente: 'túnel de El Calvario: el plano de 1936 no dibuja la vía entre el sur del patio de Caño Amarillo y el pie del cerro (docs/ferrocarriles-georreferencia.json, «noSeLeyo»)' },
     patio('calvario', '1936', 0),
     patio('palo-grande', '1936', 1),
+    patio('bella-vista', '1936', 0),
   ]
   const CE36 = [patio('central', '1936', 0), patio('sabana-grande', '1936', 0)]
-  const fin36LG = { tipo: 'borde', motivo: `al pie de la montaña, al norte de Catia: ${BORDE_LECTURA_1936} (sube en curvas hasta el borde de la hoja)` }
-  const fin36GF = { tipo: 'borde', motivo: `al oeste del patio de Palo Grande: ${BORDE_LECTURA_1936} hacia Antímano` }
+  const fin36LG = { tipo: 'borde', motivo: 'borde del dibujo del plano de 1936 al norte de Blandín, antes de la interrupción de la vía' }
+  const fin36GF = { tipo: 'borde', motivo: 'borde oeste del plano de 1936, después de Bella Vista hacia Antímano' }
   return [
     { linea: 'la-guaira', epoca: 3, estacion: 'cano-amarillo', fin: { tipo: 'borde', motivo: `al noroeste, junto al río Caroata: ${BORDE_1889}` },
       piezas: [corte(patio('la-guaira', '1889', 1), [6910, 6450], [6975, 6135]), corte(patio('la-guaira', '1889', 0), [6975, 6135], [6948, 5900]), de89('la-guaira', 0)] },

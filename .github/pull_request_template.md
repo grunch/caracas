@@ -47,7 +47,15 @@ cada uno con una línea «Se ve:». En un fix, un paso marcado «(falla en main)
 
 ### Capturas
 
-<!-- Si el cambio se ve (fix o mejora): captura de antes (main) y de después (esta rama), misma vista, época y modo. Si no se ve: «No aplica». -->
+<!-- Para un cambio visible, publica por defecto una pareja (dos imágenes por PR).
+Misma cámara, época, modo y resolución. En PRs apilados usa la rama base real.
+Copia la tabla fuera del comentario y sustituye los textos y las URL por los de las imágenes publicadas.
+Si no hay cambio visible, escribe «No aplica» y explica por qué. Ver CONTRIBUTING.md § Capturas para revisión.
+
+| Antes · rama base | Después · este PR |
+| --- | --- |
+| ![Lugar y época antes](URL_ANTES) | ![Lugar y época después](URL_DESPUES) |
+-->
 
 ### No cubierto
 
@@ -60,7 +68,8 @@ cada uno con una línea «Se ve:». En un fix, un paso marcado «(falla en main)
 - [ ] `npx vitest run` pasa (y `npx playwright test` o `pytest tools/geo/tests` si toqué lo que prueban); pegué la línea de resumen en Tests automáticos
 - [ ] El código cambiado no pasa de 3000 líneas sin contar tests ni documentación
 - [ ] Si corresponde a una tarea del plan, actualicé su fila en `specs/07-plan-de-implementacion.md`
-- [ ] Ningún dato histórico sin fuente; ningún binario generado en el diff
+- [ ] Cada dato histórico tiene fuente y el diff excluye los binarios del pipeline. Se permiten capturas en `docs/capturas/<tema>/`
+- [ ] Si el cambio es visible, verifiqué que el antes y el después se ven en la descripción y corresponden a la última versión visual
 - [ ] Hice yo los pasos de la Prueba a mano y puedo explicar cada línea del diff
 
 ## Asistencia de IA
