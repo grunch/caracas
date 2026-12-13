@@ -48,8 +48,8 @@ it('limita las dos mallas y conserva cada silueta al alejarse', () => {
     cerca+=completo
     lejos+=reducido
   }
-  expect(cerca).toBeLessThanOrEqual(7801)
-  expect(lejos).toBeLessThanOrEqual(832)
+  expect(cerca).toBeLessThanOrEqual(7731)
+  expect(lejos).toBeLessThanOrEqual(712)
 })
 
 it('ambos pasos y sus accesos quedan abiertos entre plantas contemporáneas', () => {
@@ -122,5 +122,15 @@ it('deja un margen desde el eje de las calles del DCN hasta los cines', () => {
       const metros = signo * (dx*(v-y) - dy*(u-x)) * .5 / Math.hypot(dx,dy)
       expect(metros, '#'+n).toBeGreaterThanOrEqual(5)
     }
+  }
+})
+
+it('el frente del Rialto y las letras del Pimentel cambian sin duplicar el solar', () => {
+  for (const id of ['cine-rialto','teatro-pimentel']) {
+    const {vidas}=construirHitos([sedes.find(h=>h.id===id)],coords)
+    const etapas=new Set()
+    for(let i=0;i<vidas.length;i+=2) etapas.add(vidas[i]+','+vidas[i+1])
+    expect(etapas.has('5,6')).toBe(true)
+    expect(etapas.has('6,0')).toBe(true)
   }
 })
