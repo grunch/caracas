@@ -138,10 +138,12 @@ export function buscarNombre(indice, texto, { soloEsquinas = false, conEmpates =
     if (!validas.length) return null
     // "El Rosario" y "Rosario" comparten clave: si lo escrito coincide con artículo y todo, gana ese
     const literales = validas.filter((e) => normalizar(e.nombre) === escrito)
-    // Un hito puede cambiar de nombre. Conservar sus etapas para enPieEn.
-    const entradas = literales.length ? validas.filter(e => literales.includes(e) ||
-      (e.tipo === 'lugar' && literales.some(l => l.tipo === 'lugar' && l.id === e.id))) : validas
-    return { entradas, exacta, ambigua: false }
+    if (!literales.length) return { entradas: validas, exacta, ambigua: false }
+    // un hito puede cambiar de nombre: sus otras etapas van detrás, para que enPieEn elija la que está en pie
+    // y, si no hay ninguna, se quede con el nombre escrito
+    const etapas = validas.filter((e) => e.tipo === 'lugar' && !literales.includes(e) &&
+      literales.some((l) => l.tipo === 'lugar' && l.id === e.id))
+    return { entradas: [...literales, ...etapas], exacta, ambigua: false }
   }
   const exactas = elegir(indice.porClave.get(k) ?? [], true)
   if (exactas) return exactas
