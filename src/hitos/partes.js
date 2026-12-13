@@ -1,3 +1,4 @@
+import { fuentesVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
 import { clubParaiso } from './club-paraiso.js'
 import { gradasYerbera } from './gradas-yerbera.js'
@@ -83,6 +84,7 @@ export const parteDe = (tipo) => (Object.hasOwn(PARTES, tipo) ? PARTES[tipo] : u
 
 export const PARTES = Object.freeze({
   clubParaiso,
+  fuentesVenezuela,
   gradasYerbera,
   'plaza-bolivar': plazaBolivarModelo,
   'conjunto-rotunda':conjuntoRotunda,

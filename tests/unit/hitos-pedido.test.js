@@ -79,8 +79,8 @@ it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Matern
  expect(referencia.rangos.some(r=>r.id==='museo-pajaritos')).toBe(false)
  expect(futuro.rangos.filter(r=>r.id==='santuario-expiatorio')).toHaveLength(1) // #339
  expect(referencia.rangos.some(r=>r.id==='santuario-expiatorio')).toBe(false)
- // #360, #375
- for(const id of ['liceo-fermin-toro','palacio-educacion']){
+ // #360, #375, #683
+ for(const id of ['liceo-fermin-toro','palacio-educacion','plaza-venezuela']){
   expect(futuro.rangos.filter(r=>r.id===id)).toHaveLength(1)
   expect(referencia.rangos.some(r=>r.id===id)).toBe(false)
  }
@@ -88,6 +88,6 @@ it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Matern
  expect(referencia.rangos.some(r=>r.id==='maternidad')).toBe(false)
  expect(referencia.rangos.some(r=>r.id==='hotel-avila')).toBe(false)
  expect(futuro.rangos.filter(r=>r.id==='concordia')).toHaveLength(1)
- expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad'||r.id==='hotel-avila'||r.id==='museo-pajaritos'||r.id==='bomberos-plaza-lopez'||r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico'||r.id==='liceo-fermin-toro'||r.id==='palacio-educacion'||r.id==='santuario-expiatorio')).toBe(true)
+ expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='plaza-venezuela'||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad'||r.id==='hotel-avila'||r.id==='museo-pajaritos'||r.id==='bomberos-plaza-lopez'||r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico'||r.id==='liceo-fermin-toro'||r.id==='palacio-educacion'||r.id==='santuario-expiatorio')).toBe(true)
  expect(futuro.indices.length/3).toBeLessThan(500_000)
 },15000)
