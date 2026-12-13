@@ -27,7 +27,7 @@ function montar(opciones = {}) {
   const res = () => ({ value: { x: 1, y: 1, set(x, y) { this.x = x; this.y = y } } })
   const U = { tHoyLejos: { value: respaldo }, tHoyCerca: { value: respaldo }, uHoyCercaOn: { value: 0 }, uHoyLejosRes: res(), uHoyCercaRes: res() }
   const avisar = vi.fn()
-  const capa = crearCapaHoy({ U, cargar, conCerca: true, anchoHoja: 9300, pedirCuadro: () => {}, avisar, ...opciones })
+  const capa = crearCapaHoy({ U, cargar, maxTextura: 16384, liviano: false, anchoHoja: 9300, pedirCuadro: () => {}, avisar, ...opciones })
   const deCerca = () => pedidos.filter((p) => p.url === HOY_CERCA)
   return { capa, U, pedidos, deCerca, vivas, respaldo, avisar }
 }
@@ -77,8 +77,8 @@ describe('la capa de «Hoy»', () => {
     expect(U.uHoyCercaRes.value).toMatchObject({ x: 8192, y: 8192 })
   })
 
-  test('si el equipo no admite la de cerca, nunca la pide', () => {
-    const { capa, deCerca } = montar({ conCerca: false })
+  test.each([{ liviano: true }, { maxTextura: 4096 }])('si el equipo no admite la de cerca (%o), nunca la pide', (equipo) => {
+    const { capa, deCerca } = montar(equipo)
     capa.activar(true)
     capa.mirar(CERCA)
     expect(deCerca()).toHaveLength(0)
