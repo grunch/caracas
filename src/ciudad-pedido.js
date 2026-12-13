@@ -19,12 +19,13 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * y `alSuprimir(vida)` recibe, una vez, la vida del pak entero con los hitos puestos, apenas la mandaron todas las
  * partes (antes de que terminen de levantar); la promesa se cumple con `{ vida }` (sin zonas, con `{}`). Las casas sin
  * huella no se levantan, pero van a la parte 0 para que las suprima (src/ciudad-reparto.js): chocan al caminar.
- * Con `soloBaldosas` (ids), solo se levantan esas (src/ciudad-partes.js).
+ * Con `soloBaldosas` (ids), solo se levantan esas (src/ciudad-partes.js). `yaEstan()`: las claves «id|pase» de las
+ * baldosas que ya están en la escena; se pregunta al mandar cada parte, que no las levanta otra vez (#663).
  * `soltarTrabajador(t)` recibe el worker que terminó bien, para otro pedido (src/trabajador-unico.js); por omisión se
  * termina. El que falla se termina siempre.
  */
 export function pedirCiudad({
-  datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null, soloBaldosas = null,
+  datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null, soloBaldosas = null, yaEstan = () => [],
   alLlegar, alTerminarPase = () => {}, alSuprimir = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
   soltarTrabajador = (t) => t.terminate(),
   cargarReparto = () => import('./ciudad-reparto.js'),
@@ -49,6 +50,8 @@ export function pedirCiudad({
 
   function unaParte({ datos: suyos, baldosas = null, parte = 0, numeros = null }) {
     const pedido = { ...(baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }), ...(zonas ? { zonas } : {}), ...(soloBaldosas ? { soloBaldosas } : {}) }
+    const salvo = yaEstan()
+    if (salvo.length) pedido.salvo = salvo
     const llegaron = new Set() // lo que esta parte ya entregó: si el worker se cae a medias, no se repite
     const pasesHechos = new Set()
     let vidaHecha = false

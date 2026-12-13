@@ -355,7 +355,7 @@ const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([da
     alSuprimir(vida) { datosCiudad = { ...datos, vida } },
     // primero lo que se ve en la época con que abre el sitio; el resto, después
     primera: PRIMERA_EPOCA, cuantos: cuantosDeCasas,
-    alLlegar: llegoBaldosa,
+    alLlegar: llegoBaldosa, yaEstan: () => casas.claves,
     alTerminarPase(pase) { if (pase === 0) primerasCasas() },
   })
 }).then(() => {
