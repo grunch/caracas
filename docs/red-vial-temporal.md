@@ -85,7 +85,7 @@ Salida de `node tools/red-vial.mjs auditar`:
 |---|---:|---:|---:|---:|---:|---:|
 | 1772 | 449 | 0 | 33 | 194 | 30 | 0 |
 | 1843 | 0 | 1 | 5 | 670 | 29 | 0 |
-| 1889 | 2 | 20 | 2 | 653 | 29 | 0 |
+| 1889 | 2 | 18 | 2 | 653 | 29 | 0 |
 | 1911 | 3 | 114 | 4 | 552 | 33 | 3 |
 | 1936 | 14 | 50 | 11 | 602 | 29 | 1 |
 | 1946 | 0 | 48 | 10 | 619 | 29 | 0 |
@@ -95,6 +95,7 @@ recuperados pueden coincidir espacialmente con partes de la referencia extensa.
 No se concatenan en producción sin resolver identidad, nudos y duplicados espaciales.
 Los 29 segmentos posteriores a 1946 del catálogo ([`vialidad-posterior-1946.md`](vialidad-posterior-1946.md))
 salen como ausentes en los seis cortes; la carretera vieja de La Guaira (1845), solo en 1772. En 1843 aparece en obras (columna adicional del comando).
+En 1889 las dos trazas del Gran Ferrocarril también figuran en obras, antes de la apertura de 1890.
 
 ### Qué acredita cada plano en los cruces del Guaire
 

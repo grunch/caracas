@@ -12,6 +12,7 @@ test('El registro no adelanta los ensanches ni prolonga el servicio del Paraíso
   ])
   expect(etapas('electrico:paraiso').map((e) => e.anio)).toEqual([1936])
   expect(etapas('electrico:vargas')[1].certeza).toBe('inferida')
+  expect(etapas('linea:gran-ferrocarril:1889:0')[0].estado).toBe('obra')
 })
 
 test('Los edificios dejan paso al tren en ambos patios (2,5 m al eje incluyendo aleros)', () => {

@@ -20,6 +20,7 @@ export function transporte(fuentes, atlas) {
         nombre,
         error_m: null,
         certeza: 'inferida',
+        estado: id.startsWith("linea:gran-ferrocarril:1889:") ? "obra" : "existente",
         fuentes: [...new Set(['plano' + anio, 'plano' + años[0]])],
       }),
     )
