@@ -50,8 +50,12 @@ function crearRespuesta() {
  */
 export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, pedirCuadro, hitos = [], epoca = () => null, animar = true, geocodificador = crearGeocodificador() }) {
   const opcionesIndice = { metro: plano.metro, plaza: plano.plaza }
-  // Si no llega el catálogo, siguen disponibles los hitos por su nombre.
-  let indice = indexarEsquinas([], { ...opcionesIndice, lugares: lugaresBase(hitos) })
+  // Las esquinas y los alias llegan en dos trozos: si falla uno, el índice conserva el otro (y siempre los nombres).
+  let esquinas = []
+  let lugares = lugaresBase(hitos)
+  let indice = null
+  const indexar = () => { indice = indexarEsquinas(esquinas, { ...opcionesIndice, lugares }) }
+  indexar()
   let geo = null
   let crece = null
   let crecePedido = null
@@ -61,12 +65,12 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
   let epocaPintada = null
   let pedido = 0
 
-  // --- los datos: el diccionario de esquinas y el calce a WGS84 van en un trozo aparte del bundle ---
+  // --- los datos: el diccionario de esquinas, los alias de los lugares y el calce a WGS84, cada uno en su trozo del bundle ---
   const listo = Promise.all([
-    import('./catalogo.js').then(({ esquinas, lugaresDe }) => {
-      indice = indexarEsquinas(esquinas, { ...opcionesIndice, lugares: lugaresDe(hitos) })
-    })
+    import('../../tools/geo/esquinas/1936-esquinas.json').then((m) => { esquinas = m.default; indexar() })
       .catch((e) => console.warn(`buscador: sin diccionario de esquinas (${e.message})`)),
+    import('./lugares.js').then(({ lugaresDe }) => { lugares = lugaresDe(hitos); indexar() })
+      .catch((e) => console.warn(`buscador: sin los alias de los lugares (${e.message})`)),
     import('../../tools/geo/gcp/1936-wgs84.json').then((m) => { geo = crearGeo({ transformacion: m.default.transformacion, plano }) })
       .catch((e) => console.warn(`buscador: sin calce a WGS84 (${e.message})`)),
   ]).then(() => true)
