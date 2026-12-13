@@ -25,19 +25,23 @@ export const FICHAS_SEDES = Object.freeze({
       ],
       [
         6,
-        "Abierto desde diciembre de 1936 en Pirineos, futuro J. M. de los Ríos. Su traslado a la avenida Vollmer ocurrió en 1958."
+        "Abierto en diciembre de 1936 como Hospital Municipal de Niños. Desde 1943 lleva el nombre del médico José Manuel de los Ríos. La sede de la avenida Vollmer es de 1958."
       ]
     ],
-    "dudas": "Solar y distribución hipotéticos junto al Vargas. La superficie publicada suma plantas, incluido posiblemente el semisótano."
+    "dudas": "Se infiere un solar escalonado junto al Vargas. Los 15.500 m² publicados suman varios niveles. La inclusión del semisótano es una hipótesis."
   },
   "policlinica-caracas": {
     "textos": [
       [
         5,
         "Carlos Guinand Sandoz proyectó esta clínica privada de dos plantas, inaugurada en 1932 en el número 120 de Velásquez a Santa Rosalía."
+      ],
+      [
+        6,
+        "Tras adquirir la sede de la avenida México para maternidad, la Policlínica conservó servicios médicos y quirúrgicos en la sede original. Se desconoce el año preciso de esa división."
       ]
     ],
-    "dudas": "Acera, ancho y patio supuestos. No incluye la posterior maternidad de avenida México."
+    "dudas": "El n.º 120 y los dos pisos están documentados. La fachada repite el tramo de la foto. Acera, portal, número de ejes y patio inferidos."
   },
   "sinagoga-el-conde": {
     "textos": [
@@ -46,7 +50,7 @@ export const FICHAS_SEDES = Object.freeze({
         "Templo de la Asociación Israelita de Venezuela, Sur 17 número 25. La primera piedra se colocó en marzo de 1936. Se inauguró en 1939 y fue demolido en 1954."
       ]
     ],
-    "dudas": "Ubicación aproximada sobre Sur 17. Se infieren las proporciones del salón y sus arcos."
+    "dudas": "La fotografía atribuida a Luis F. Toro en 1944 muestra tres arcos y tres ventanas altas. Sur 17 n.º 25 está documentado. Se estiman el solar y las dimensiones."
   },
   "pasaje-linares": {
     "textos": [
@@ -64,7 +68,7 @@ export const FICHAS_SEDES = Object.freeze({
         "Galería comercial de fines de los años veinte, con un portal elevado y una cubierta de vidrio sobre cerchas entre las avenidas Oeste y Oeste 2."
       ]
     ],
-    "dudas": "Se propone el paso completo. La apertura del extremo norte, el eje preciso y la sección siguen en estudio."
+    "dudas": "El acceso norte se abrió al adquirir los Boulton la casona vecina. Se ensaya abierto desde 1936, sin fecha confirmada. La cubierta es opaca en el modelo."
   },
   "banco-caracas": {
     "textos": [
@@ -73,7 +77,7 @@ export const FICHAS_SEDES = Object.freeze({
         "Sede de Alejandro Chataing en la avenida Sur, de Camejo a Santa Teresa. Desapareció en 1949 con las obras del Centro Simón Bolívar."
       ]
     ],
-    "dudas": "La fotografía se atribuye a 1899. Acera, parcela, alturas y continuidad hasta 1946 son hipótesis."
+    "dudas": "FAC atribuye a 1899 la foto de dos portadas con balcón y fecha la demolición en 1949. Se infieren la acera, la profundidad y el cierre entre portadas."
   },
   "club-venezuela": {
     "textos": [
@@ -86,7 +90,7 @@ export const FICHAS_SEDES = Object.freeze({
         "La antigua residencia alojó al Club Venezuela. Los testimonios recuerdan un gran portal y jardines hacia Jesuitas. La continuidad en 1946 es probable."
       ]
     ],
-    "dudas": "Se propone el lado oriental. Faltan la planta colonial, la fecha de compra y la del traslado del club."
+    "dudas": "El jardín hacia Jesuitas favorece el costado oriental. Seguimos sin fecha firme para la compra y el traslado del club, ni planta de la casa antes del terremoto de 1812."
   },
   "edificio-phelps": {
     "textos": [
@@ -95,16 +99,16 @@ export const FICHAS_SEDES = Object.freeze({
         "Clifford Wendehack proyectó esta torre para William H. Phelps entre Veroes e Ibarras, antes del ensanche de la avenida Urdaneta. Destacan el arco y el remate de lajas."
       ]
     ],
-    "dudas": "Se ensayan siete niveles. La parcela, las alturas y el estado al mes del vuelo son aproximados."
+    "dudas": "Se usan las tres bandas y los siete niveles descritos por CCS City 450. Patios, altura y estado al mes del vuelo estimados."
   },
   "teatro-avila": {
     "textos": [
       [
         6,
-        "Abrió en 1939 en Sur 4 número 50, en el solar del Gran Hotel Caracas. Bergamín y García Maldonado combinaron cine, fuente de soda, oficinas y comercio."
+        "Abrió en 1939 en Sur 4, en el solar del Gran Hotel Caracas (número 50). Bergamín y García Maldonado combinaron cine, fuente de soda, oficinas y comercio."
       ]
     ],
-    "dudas": "Se estima la sala a partir de 784 asientos de patio. Falta delimitar el hotel anterior."
+    "dudas": "El frente sigue las bandas y el rótulo de la foto. Se estima la sala a partir del patio de 784 asientos. Falta delimitar el solar del hotel anterior."
   },
   "cine-hollywood": {
     "textos": [
@@ -113,7 +117,7 @@ export const FICHAS_SEDES = Object.freeze({
         "En Ña Romualda abrió en 1941 el cine de Bergamín, Velutini y Manrique. Su esquina curva reunía marquesina, oficinas y un hotel lateral."
       ]
     ],
-    "dudas": "El cuadrante, el radio de giro y las dimensiones son provisionales."
+    "dudas": "La foto muestra un frente curvo con banda continua y rótulo. El radio de 7 m y la esquina noroeste frente al bulevar Macuro son hipótesis."
   },
   "cine-rialto": {
     "textos": [
@@ -126,7 +130,7 @@ export const FICHAS_SEDES = Object.freeze({
         "Rafael Bergamín amplió la sala en 1943. El nombre actual Teatro Bolívar es posterior."
       ]
     ],
-    "dudas": "Hay discrepancias de autoría y fechas. Se infieren parcela y frentes anteriores a la reforma de 1951."
+    "dudas": "Autoría inicial discutida. El portal antiguo es conjetural. Se ensayan dos balcones en el frente nuevo sin dar por anterior a 1951 toda la fotografía."
   },
   "teatro-pimentel": {
     "textos": [
@@ -139,7 +143,7 @@ export const FICHAS_SEDES = Object.freeze({
         "El antiguo Teatro Pimentel funcionaba como Coliseo, de Doctor Díaz a Peinero. Fue demolido en 1954."
       ]
     ],
-    "dudas": "Acera y altura tentativas. Se adopta la cabida menor entre los aforos publicados de 600 y 1.288."
+    "dudas": "La foto del Pimentel muestra dos remates y una marquesina. Se infieren siete arcos y la sustitución del letrero. La reapertura se fecha en 1936 sin mes confirmado."
   },
   "cine-dorado": {
     "textos": [
@@ -148,7 +152,7 @@ export const FICHAS_SEDES = Object.freeze({
         "Sala de barrio de 675 localidades inaugurada en 1929 en Pichincha, San Agustín. El inventario patrimonial sitúa el solar en Este 14 con Sur 9."
       ]
     ],
-    "dudas": "Se infieren acera y volumen. La imagen de 2021 no documenta la fachada original."
+    "dudas": "La foto de 2021 permite ensayar un remate escalonado y dos medallones. Ni el acabado en 1929 ni el cuadrante están verificados."
   },
   "teatro-boyaca": {
     "textos": [
@@ -157,6 +161,6 @@ export const FICHAS_SEDES = Object.freeze({
         "Cine art déco de Guinand Sandoz y Henry Brons, abierto en 1940 en San Agustín del Norte. Tenía patio, balcón, galería y murales de Rafael Rosales en el vestíbulo."
       ]
     ],
-    "dudas": "Solar tentativo cerca de Bermúdez. Se usa el desglose de 1.597 plazas de FAC para estimar el interior."
+    "dudas": "FAC identifica el frente norte en Este 10. La posición entre cruces y las medidas son aproximadas. Se omite el anuncio plástico tardío."
   }
 })

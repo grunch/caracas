@@ -27,4 +27,19 @@ for (const epoca of [4, 5, 6]) {
     if (!choca(rejilla, x - 7*u, z - 7*v)) throw Error('Falta la pared de ' + id)
     console.log(id, epoca, largo * 2, 'metros libres')
   }
+  if(epoca===6) {
+    const h=sedes.find(s=>s.id==='cine-hollywood')
+    const [u,v]=h.eje
+    const {x,z}=mundo(h.x,h.y)
+    const libre=(a,b)=>{
+      if(choca(rejilla,x+a*u-b*v,z+a*v+b*u)) throw Error('Hollywood, '+[a,b])
+    }
+    // A 1,50 m del frente, girando por la marquesina hasta la acera lateral.
+    for(let d=-17;d<=11;d+=.25) {
+      libre(d,19.5)
+      libre(19.5,d)
+    }
+    for(let i=0;i<=60;i++) libre(11+8.5*Math.sin(i*Math.PI/120),11+8.5*Math.cos(i*Math.PI/120))
+    console.log(h.id,epoca,'giro y dos aceras libres')
+  }
 }

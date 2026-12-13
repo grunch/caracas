@@ -51,7 +51,7 @@ export function lugaresDe(hitos) {
     if (!nombres) return [lugar]
     const alias = nombres.map(([, nombre]) => nombre)
     if (lugar.id === 'cine-rialto') alias.push('Princesa', 'Teatro Princesa', 'Teatro Rialto')
-    if (lugar.id === 'hospital-pirineos') alias.push('Hospital J. M. de los Ríos')
+    if (lugar.id === 'hospital-pirineos') alias.push('Hospital Municipal de Niños')
     return nombres.map(([nace, nombre], i) => ({
       ...lugar, nombre, corto: nombre, alias, nace, muere: nombres[i + 1]?.[0] ?? 0, aproximado: true,
     }))

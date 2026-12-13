@@ -48,8 +48,8 @@ it('limita las dos mallas y conserva cada silueta al alejarse', () => {
     cerca+=completo
     lejos+=reducido
   }
-  expect(cerca).toBeLessThanOrEqual(7801)
-  expect(lejos).toBeLessThanOrEqual(832)
+  expect(cerca).toBeLessThanOrEqual(7731)
+  expect(lejos).toBeLessThanOrEqual(712)
 })
 
 it('ambos pasos y sus accesos quedan abiertos entre plantas contemporáneas', () => {
@@ -104,4 +104,33 @@ it('retira la huella escolar anacrónica sin anticipar el edificio', async () =>
   expect(antes).toHaveLength(1)
   expect(antes[0]).toMatchObject({desde:5, hasta:6})
   expect(sedes[1].nace).toBe(6)
+})
+
+it('el nombre adoptado en 1943 se reserva al corte de 1946', () => {
+  expect(MARCAS.find(m=>m.id==='hospital-pirineos').nombres.map(e=>e[1]))
+    .toEqual(['Hospital de Pirineos','Hospital J. M. de los Ríos'])
+})
+
+it('deja un margen desde el eje de las calles del DCN hasta los cines', () => {
+  // El signo expresa la acera. Distancia perpendicular de TODOS los vértices.
+  for (const [n,x,y,dx,dy,signo] of [
+    [702,10171,6945,-.19,1,1], [702,10171,6945,1,.19,-1],
+    [704,9475,7600,260,57,-1], [705,10035,8917,153,32,-1],
+    [706,10468,8406,162,32,1],
+  ]) {
+    for (const [u,v] of sedes[n-691].planta.flat()) {
+      const metros = signo * (dx*(v-y) - dy*(u-x)) * .5 / Math.hypot(dx,dy)
+      expect(metros, '#'+n).toBeGreaterThanOrEqual(5)
+    }
+  }
+})
+
+it('el frente del Rialto y las letras del Pimentel cambian sin duplicar el solar', () => {
+  for (const id of ['cine-rialto','teatro-pimentel']) {
+    const {vidas}=construirHitos([sedes.find(h=>h.id===id)],coords)
+    const etapas=new Set()
+    for(let i=0;i<vidas.length;i+=2) etapas.add(vidas[i]+','+vidas[i+1])
+    expect(etapas.has('5,6')).toBe(true)
+    expect(etapas.has('6,0')).toBe(true)
+  }
 })
