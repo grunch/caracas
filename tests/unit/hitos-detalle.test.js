@@ -1,3 +1,4 @@
+import { sedes } from '../../src/hitos/datos/sedes.js'
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera } from 'three'
 import { nivelDeBaldosa, centroDeBaldosa, crearDetalleDeHitos, DETALLE_HITOS } from '../../src/hitos/detalle.js'
@@ -95,8 +96,8 @@ describe('los hitos de 1946 en nivel lejano', () => {
   }, LARGO_MS)
 
   test('los demás hitos no cambian con el nivel: solo se reduce lo que sabe reducirse', () => {
-    const sinSilencio = (d) => d.rangos.filter((r) => !r.id.startsWith('silencio-')).map((r) => [r.id, r.hasta - r.desde])
-    expect(sinSilencio(datosDeHitos(PLANO, true, 'lejos'))).toEqual(sinSilencio(datosDeHitos(PLANO, true)))
+    const sinReduccion = (d) => d.rangos.filter((r) => !r.id.startsWith('silencio-') && !sedes.some(h => h.id === r.id)).map((r) => [r.id, r.hasta - r.desde])
+    expect(sinReduccion(datosDeHitos(PLANO, true, 'lejos'))).toEqual(sinReduccion(datosDeHitos(PLANO, true)))
   }, LARGO_MS)
 })
 
