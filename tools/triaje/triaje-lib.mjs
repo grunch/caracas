@@ -125,13 +125,14 @@ export function revisarPruebaAMano(s, esFix) {
   return revision('prueba-a-mano', motivos)
 }
 
-/** Si el diff cambia lo que se ve, la comparación: captura de antes (main) y de después, sea fix o mejora. */
+/** Si el diff cambia lo que se ve, la comparación: captura de antes (rama base) y de después, sea fix o mejora. */
 export function revisarCapturas(s, archivos, cfg) {
   const seVe = (n) => !esTest(n) && enRutas(n, cfg.rutas.visuales) && !enRutas(n, cfg.rutas.no_visuales ?? [])
   if (!archivos.some((a) => seVe(a.nombre))) return revision('capturas')
-  const hay = (subseccion(s, 'Prueba a mano', 'Capturas').replace(COMENTARIO, '').match(IMAGEN) ?? []).length
+  const imagenes = subseccion(s, 'Prueba a mano', 'Capturas').replace(COMENTARIO, '').match(IMAGEN) ?? []
+  const hay = imagenes.filter(imagen => !/\(URL_(ANTES|DESPUES)\)$/.test(imagen)).length
   if (hay >= 2) return revision('capturas')
-  return revision('capturas', [`Capturas: el PR cambia lo que se ve; lleva captura de antes (main) y de después (esta rama), misma vista y época (trae ${hay})`])
+  return revision('capturas', [`Capturas: inserta en la descripción una pareja de imágenes, antes (rama base) y después (este PR), con la misma vista, época y modo (trae ${hay})`])
 }
 
 export function revisarFuentes(s, archivos, cfg) {

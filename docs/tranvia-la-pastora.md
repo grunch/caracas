@@ -135,11 +135,10 @@ R2 del modelo de 1936, que este cambio no crea.
 
 ## Lo que queda de #274
 
-- El tranvía de la avenida Norte al Hospital Vargas («un desvío de Jesuitas a Tienda Honda»): Tienda Honda no está en el
-  callejero de 1936.
-- Las demás líneas que describe Cilento hacia el sur (Parque Carabobo, Nuevo Circo, Puente de Hierro, El Valle,
-  avenida Sur, El Paraíso, Palo Grande), por el mismo método. La de El Paraíso no va en 1946: cerró en 1941.
+El [estudio de los demás ramales](tranvias-dcn.md) incorpora Tienda Honda y los tramos identificados hacia
+el sur. Quedan pendientes la continuación a El Valle y el tramo de plaza Italia al nuevo Matadero.
+
 - Una reproducción de la guía de 1933 con resolución suficiente para separar el signo de tranvía del de autobús, o la
   edición de la guía que cita Morrison. Con ella, la red de 1936 se podría leer de su leyenda.
 - El *Anuario Estadístico* (1937–1946), para saber qué líneas corrían en 1946.
-- Los apartaderos, las cocheras (la de la avenida Este con la avenida Vollmer), los postes y la catenaria.
+- Los apartaderos, la cochera n.º 39, los postes y la catenaria.
