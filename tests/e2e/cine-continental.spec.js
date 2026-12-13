@@ -55,3 +55,24 @@ test('sin el diccionario de esquinas, el buscador conserva los alias de los dem�
     await expect(page.locator('#hallazgo .titulo')).toHaveText(titulo)
   }
 })
+
+test('las sugerencias abiertas se rehacen cuando llegan los alias', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 900, height: 640 })
+  await page.route(/\/datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin|crece\.json)(\?.*)?$/, r => r.fulfill({ status: 404 }))
+  let soltar
+  const retenido = new Promise((ok) => { soltar = ok })
+  await page.route(/\/buscador\/lugares\.js(\?.*)?$/, async r => { await retenido; await r.continue() })
+  await page.goto('/?sinintro&capture&sinsw&liviano&sombras=0')
+  await page.waitForFunction(() => window.lab?.ready)
+  const campo = page.getByRole('combobox')
+  const plaza = page.getByRole('option', { name: 'Plaza Bolívar' })
+  await campo.fill('Plaza Mayor')
+  await expect(plaza).toHaveCount(0)
+  soltar()
+  await page.evaluate(() => window.lab.buscador.listo)
+  await expect(plaza).toHaveCount(1)
+  await campo.press('ArrowDown')
+  await campo.press('Enter')
+  await expect(page.locator('#hallazgo .titulo')).toHaveText('Plaza Bolívar')
+})
