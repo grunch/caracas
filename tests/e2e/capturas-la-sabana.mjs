@@ -40,7 +40,13 @@ try {
         window.lab.ciudad.U.uColor.value = 1
         window.lab.pedirCuadro(4)
       }, vista)
-      await page.waitForFunction(() => window.lab.ciudad.U.uColor.value === 1)
+      // El color pide aparte las máscaras y el verde de las manzanas. Si algo no llega, falla en vez de guardar la captura incompleta.
+      await page.waitForFunction(e => {
+        const U = window.lab.ciudad.U
+        const lista = t => t.value?.image?.width > 1
+        return lista(U.uSuelo) && lista(U.uRotulos) && (e < 4 ? U.uManzanasOn.value === 1 : lista(U.uManzanasModernas))
+      }, e, { timeout: 60000 })
+      await page.evaluate(() => window.lab.pedirCuadro(4))
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
       const path = dir + '/' + version + '-' + año + '-' + nombre + '.png'
       await page.screenshot({ path })
