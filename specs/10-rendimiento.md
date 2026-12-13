@@ -291,7 +291,9 @@ casas salen con los mismos índices y no más lentas).
   empiezan en 2048 y suben con el plano.
 - Un **service worker** (`src/sw.js`, `src/cache-datos.js`) guarda el JS, que lleva hash, y los datos con su
   sha256 de `datos/manifiesto.json` en la clave: después de un `datos:publicar` solo se baja lo que cambió. La
-  página y el manifiesto van siempre a la red. Solo existe en el sitio construido; `?sinsw` lo da de baja.
+  página y el manifiesto van siempre a la red. Solo existe en el sitio construido; `?sinsw` lo da de baja. El JS de
+  los builds anteriores se borra cuando la página es del build del service worker y no hay otra ventana abierta, que
+  podría necesitarlo (`limpiarApp`, #663).
 
 **Menos memoria**
 
