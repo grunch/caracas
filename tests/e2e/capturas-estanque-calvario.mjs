@@ -21,6 +21,21 @@ const args = process.env.CAMINOS_GPU
   ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 
+// El verde de las manzanas se baja aparte: el colonial recién al prender el color y el moderno desde 1911, con un tope
+// tras el que el sitio sigue sin él. Es opcional: si no llega, se avisa y la captura sale sin ese verde.
+const ESPERA_SUELO_MS = 60000
+async function esperarSueloDeManzanas(pagina, epoca, año) {
+  try {
+    await pagina.waitForFunction((e) => {
+      const U = window.lab.ciudad.U
+      return e < 4 ? U.uManzanasOn.value === 1 : U.uManzanasModernas.value?.image?.width > 1
+    }, epoca, { timeout: ESPERA_SUELO_MS })
+  } catch (e) {
+    if (e.name !== 'TimeoutError') throw e
+    console.warn(`${año}: el suelo de manzanas no llegó en ${ESPERA_SUELO_MS / 1000} s; la captura en color sale sin su verde`)
+  }
+}
+
 const navegador = await chromium.launch({ args })
 try {
   const pagina = await navegador.newPage({ viewport: { width: 1280, height: 800 } })
@@ -53,9 +68,12 @@ try {
         await pagina.evaluate((enColor) => {
           window.lab.alternarColor(enColor)
           window.lab.ciudad.U.uColor.value = Number(enColor)
-          window.lab.pedirCuadro(4)
         }, color)
-        await pagina.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+        if (color) await esperarSueloDeManzanas(pagina, epoca, año)
+        await pagina.evaluate(() => {
+          window.lab.pedirCuadro(4)
+          return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+        })
         const sufijo = modos.length === 1 ? '' : color ? '-color' : '-tinta'
         const path = `${carpeta}/${nombre}-${prefijo}-${año}${sufijo}.png`
         await pagina.screenshot({ path, timeout: 400000 })
