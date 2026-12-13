@@ -67,6 +67,7 @@ import { tranvias } from './tranvias.js'
 import { lineas as lineasFerrocarril } from './ferrocarriles-lineas.js'
 import { tranvias1889 } from './tranvias-1889.js'
 import { tranviaLaPastora } from './tranvia-la-pastora.js'
+import { tranviasDCN } from './tranvias-dcn.js'
 import { caminos } from './caminos-1889.js'
 import { CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros.js'
 import { estaciones } from './estaciones.js'
@@ -135,6 +136,7 @@ export const HITOS = Object.freeze([
   ...tranvias, // #274: las líneas de tranvía eléctrico del plano de 1911, como suelo, solo en 1911
   tranvias1889, // #274: las líneas de tranvía de caballos del plano de 1889 (trazo y punto negro), como suelo, solo en 1889
   tranviaLaPastora, // #274: el tranvía de La Pastora de Cilento por las esquinas del DCN, como suelo, en 1936 y 1946
+  tranviasDCN, // #274: avenidas Norte y Sur y ramales de la plaza Bolívar
   ...caminos, // #270: los caminos de salida que el plano de 1889 dibuja fuera de la ciudad (La Guaira y Petare), como suelo
   ...CEMENTERIOS_EXTRANJEROS, // #568: los cementerios Británico (1843–1911) y Alemán (1889–1936) de Quinta Crespo
   ...estaciones, // #563, #564: los edificios de pasajeros de las estaciones de ferrocarril, por plano

@@ -48,3 +48,38 @@ describe('Palo Grande en 1891 contra los planos calzados (#273)', () => {
     expect(FICHAS_OESTE['cano-amarillo'].textos.find(([e]) => e === 4)[1]).toMatch(/Gran Ferrocarril salía de esta misma estación/)
   })
 })
+
+import { patioPaloGrande } from '../../src/hitos/datos/ferrocarriles.js'
+import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
+import { RUTAS } from '../../src/trenes/rutas.js'
+import { distanciaAPolilinea } from '../../tools/trenes-rutas-lib.mjs'
+
+describe('Palo Grande en el visor (#273)', () => {
+  const vertices = (epoca) => patioPaloGrande.partes
+    .filter(p => p.nace <= epoca && (!p.muere || epoca < p.muere))
+    .flatMap(p => p.triangulos.flat()).map(([a, b]) => [4800 + 2 * a, 8700 + 2 * b])
+
+  it('marca las huellas rectangulares de Razetti solo en 1911, sin extrapolar el uso de 1891', () => {
+    for (const m of pg.planos[1911].manchas.filter(m => m.relleno >= 0.75)) {
+      const [x, y] = m.centro
+      const r = m.angulo * Math.PI / 180
+      const esquina = ([a, b]) => Math.abs(Math.abs((a-x)*Math.cos(r)+(b-y)*Math.sin(r))-m.largo_m)<0.2 &&
+        Math.abs(Math.abs((b-y)*Math.cos(r)-(a-x)*Math.sin(r))-m.ancho_m)<0.2
+      expect([1,2,3,4,5,6].filter(e => vertices(e).some(esquina))).toEqual([4])
+    }
+  })
+
+  it('la placa circular de 1936 sigue en 1946 y queda fuera de la vía de paso', () => {
+    const centro = [4846, 8666]
+    for (const e of [1, 2, 3, 4, 5, 6]) {
+      const borde = vertices(e).filter(([x,y]) => Math.abs(Math.hypot(x-centro[0], y-centro[1])-11)<0.01)
+      expect(new Set(borde.map(String)).size >= 16).toBe(e >= 5)
+    }
+    for (const r of RUTAS.filter(r => r.linea === 'gran-ferrocarril' && r.epoca >= 5)) {
+      expect(distanciaAPolilinea(centro, r.puntos)).toBeGreaterThan(13.5)
+      expect(distanciaAPolilinea([4750,8690], r.puntos)).toBeGreaterThan(35)
+      expect(r.puntos.at(-1)).toEqual([302,12454])
+      expect(r.puntos.slice(-VIAS['bella-vista']['1936'][0].length)).toEqual(VIAS['bella-vista']['1936'][0])
+    }
+  })
+})
