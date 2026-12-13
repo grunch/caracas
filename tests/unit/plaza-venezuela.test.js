@@ -4,6 +4,7 @@ import { suprimirTechos, zonasDeSupresion } from '../../src/hitos/suprimir.js'
 import { HITOS } from '../../src/hitos.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
+import { contenidoDeFicha } from '../../src/fichas.js'
 import { normalizarMarcas, vivaEn, nombreEn } from '../../src/marcas.js'
 import { crearCoords } from '../../src/coords.js'
 
@@ -19,6 +20,12 @@ test('la Plaza Monumental aparece solo en la última época', () => {
   expect(lugaresDe([plaza])[0].alias).toContain('Plaza Venezuela')
   expect(FICHAS[id].textos.map(([e]) => e)).toEqual([6])
   expect(FICHAS[id].hoy).toMatch(/Plaza Venezuela.*1954.*1968.*Metro.*2009/)
+})
+
+test('la ficha dice que los venados en 1946 son una hipótesis', () => {
+  // El panel muestra las dudas de la ficha, no las de la marca (src/fichas.js).
+  const marca = normalizarMarcas(MARCAS, { hitos: HITOS, coords }).find(m => m.id === id)
+  expect(contenidoDeFicha({ marca, ficha: FICHAS[id], epoca: 6 }).dudas).toMatch(/venados en 1946 es una hipótesis/)
 })
 
 test('el óvalo queda al este del parque y la calzada se puede recorrer', () => {
