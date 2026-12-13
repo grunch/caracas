@@ -141,11 +141,11 @@ export function arqueria(p, { largo, alto, arcos, luz, altoArco, espesor = 0.6, 
 }
 
 /** Un vano pintado (puerta, ventana, nicho): calcomanía oscura apenas delante del plano xy, centrada en x. */
-export function vano(p, { ancho, alto, arco = true, color = TONO.VANO, mat = MAT.LISO, saliente = 0.06 }) {
+export function vano(p, { ancho, alto, arco = true, color = TONO.VANO, mat = MAT.LISO, saliente = 0.06, segmentos = SEGMENTOS_ARCO }) {
   const forma = new Shape()
   forma.moveTo(-ancho / 2, 0)
   trazarVano(forma, -ancho / 2, ancho, alto, arco)
-  p.geo(new ShapeGeometry(forma, SEGMENTOS_ARCO).translate(0, 0, saliente), { color, mat, flota: true })
+  p.geo(new ShapeGeometry(forma, segmentos).translate(0, 0, saliente), { color, mat, flota: true })
 }
 
 /** Disco de frente (reloj, óculo), centrado en el origen del pintor. */
