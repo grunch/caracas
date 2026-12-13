@@ -78,11 +78,14 @@ En la malla del Nuevo Circo se pasa de 26.398 a 25.218 triángulos, incluidos
 Se omiten las caras inferiores ocultas de los sectores. El límite global sigue intacto.
 
 Mediciones del visor en [main 335b0919](mediciones/palco-625/main.json) y
-[la rama](mediciones/palco-625/rama.json), con Vite en desarrollo y
+[la rama](mediciones/palco-625/rama.json), sobre el sitio construido (`npm run build`),
+servido con `tools/rendimiento/servir.mjs dist`, con la misma muestra de datos y
 `medir-rendimiento.mjs --liviano --sin-entrada --epoca 1936`.
-Se mantuvieron las 66 llamadas en la vista del valle. Ambas versiones excedieron
-los presupuestos de tiempo de casas, tarea más larga y bytes de arranque.
-Una medición por versión con renderizado por software no estima los tiempos en GPU.
+Son tres corridas alternadas por versión. Se guarda la de `casasMs` mediano.
+Se mantuvieron las 66 llamadas en la vista del valle, y en ella se dibujan 1.642
+triángulos menos. Al abrir se bajan 65 bytes más (3.954.205 → 3.954.270), dentro del
+presupuesto. Ambas versiones excedieron los de tiempo de casas y tarea más larga.
+El renderizado por software no estima los tiempos en GPU, y el tiempo por cuadro quedó sin medir.
 
 ## Solar, relieve y vida
 

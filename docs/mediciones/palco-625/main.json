@@ -1,5 +1,5 @@
 {
-  "url": "http://127.0.0.1:5213/",
+  "url": "http://localhost:5314/",
   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
   "conGpu": false,
   "liviano": true,
@@ -14,105 +14,158 @@
   ],
   "año": 1936,
   "hitos": {
-    "lineaDeTiempo": 4368,
-    "arboles": 6737,
-    "listo": 9717,
-    "casas": 9717,
-    "primerasCasas": 9717
+    "lineaDeTiempo": 3452,
+    "arboles": 5981,
+    "casas": 9294,
+    "primerasCasas": 9297,
+    "listo": 9298
   },
   "marcas": {
     "primerPlano": {
-      "ms": 4343,
-      "bytes": 21829601,
-      "pedidos": 319
+      "ms": 3317,
+      "bytes": 3259176,
+      "pedidos": 45
     },
     "primeraBaldosa": {
-      "ms": 5174,
-      "bytes": 22915101,
-      "pedidos": 329
+      "ms": 3946,
+      "bytes": 3942876,
+      "pedidos": 81
     },
     "centroListo": {
-      "ms": 5766,
-      "bytes": 22915101,
-      "pedidos": 329
+      "ms": 4230,
+      "bytes": 3942876,
+      "pedidos": 81
     }
   },
   "tareas": {
-    "cuantas": 11,
-    "sumaMs": 4641,
-    "mayorMs": 1729
+    "cuantas": 9,
+    "sumaMs": 3786,
+    "mayorMs": 1361
   },
   "pedidos": {
-    "cuantos": 330,
-    "bytes": 23012415,
+    "cuantos": 82,
+    "bytes": 3954205,
     "mayores": [
       {
-        "url": "node_modules/.vite/deps/three.module-BNC7vN2P.js?v=4c86f367",
-        "bytes": 6000160
-      },
-      {
         "url": "plano/suelo-2k.webp",
-        "bytes": 1377028
-      },
-      {
-        "url": "datos/relieve-compacto.bin",
-        "bytes": 1376694
+        "bytes": 1376906
       },
       {
         "url": "plano/chico.webp",
-        "bytes": 676392
-      },
-      {
-        "url": "src/marcas-datos.js",
-        "bytes": 559300
+        "bytes": 676271
       },
       {
         "url": "plano/crece.webp",
-        "bytes": 465110
+        "bytes": 464989
       },
       {
-        "url": "tools/geo/esquinas/1936-esquinas.json?import",
-        "bytes": 355104
+        "url": "datos/relieve-compacto.bin",
+        "bytes": 213250
       },
       {
-        "url": "src/main.js",
-        "bytes": 338247
+        "url": "datos/ciudad-centro.pak",
+        "bytes": 166198
+      },
+      {
+        "url": "datos/ciudad.pak",
+        "bytes": 166198
+      },
+      {
+        "url": "assets/main-DV-vztwW.js",
+        "bytes": 158531
+      },
+      {
+        "url": "plano/primero.webp",
+        "bytes": 155051
       }
     ]
   },
   "cambioDeEpoca": {
     "año": 1936,
-    "datosMs": 78,
-    "olaMs": 4175,
-    "bytes": 1463013,
+    "datosMs": 419,
+    "olaMs": 4274,
+    "bytes": 1457340,
     "pedidos": 5,
     "mayores": [
       {
         "url": "plano/suelo-manzanas-modernas-2k.webp",
-        "bytes": 773784
+        "bytes": 773663
       },
       {
         "url": "plano/1946/chico.webp",
-        "bytes": 682050
+        "bytes": 681929
       },
       {
-        "url": "src/cargar-manzanas-modernas.js",
-        "bytes": 5598
+        "url": "assets/cargar-manzanas-modernas-GL33r0IA.js",
+        "bytes": 740
       },
       {
         "url": "datos/suelo-manzanas-modernas.json",
-        "bytes": 945
+        "bytes": 685
       },
       {
-        "url": "src/manzanas/epocas-completas.json?import",
-        "bytes": 636
+        "url": "assets/epocas-completas-TheKZyxk.js",
+        "bytes": 323
       }
     ]
   },
   "entrada": null,
-  "segundaVisita": null,
+  "segundaVisita": {
+    "pagina": {
+      "cuantos": 82,
+      "bytes": 0,
+      "mayores": [
+        {
+          "url": "?sinintro&liviano",
+          "bytes": 0
+        },
+        {
+          "url": "assets/main-DV-vztwW.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/preload-helper-DclECHGd.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/livianos-lib-B8eNpMvt.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/fichas-partes-Crw3G5ig.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/three.core-0TE0MwMJ.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/campos-textura-CdMdiWJb.js",
+          "bytes": 0
+        },
+        {
+          "url": "assets/vida-DJs5gqzb.js",
+          "bytes": 0
+        }
+      ]
+    },
+    "servicio": {
+      "cuantos": 2,
+      "bytes": 11865,
+      "mayores": [
+        {
+          "url": "?sinintro&liviano",
+          "bytes": 7051
+        },
+        {
+          "url": "datos/manifiesto.json",
+          "bytes": 4814
+        }
+      ]
+    }
+  },
   "memoria": {
-    "heapMB": 48,
+    "heapMB": 133,
     "geometriaEnJsMB": 3.5,
     "vertices": 1737947,
     "mallas": 145,
@@ -421,28 +474,28 @@
   "presupuesto": [
     {
       "clave": "casasMs",
-      "valor": 9717,
+      "valor": 9294,
       "tope": 6000,
       "meta": 5000,
       "pasa": false
     },
     {
       "clave": "tareaMasLargaMs",
-      "valor": 1729,
+      "valor": 1361,
       "tope": 500,
       "meta": 200,
       "pasa": false
     },
     {
       "clave": "bytesAlAbrir",
-      "valor": 23012415,
+      "valor": 3954205,
       "tope": 11700000,
       "meta": 8000000,
-      "pasa": false
+      "pasa": true
     },
     {
       "clave": "heapMB",
-      "valor": 48,
+      "valor": 133,
       "tope": 270,
       "meta": 250,
       "pasa": true
