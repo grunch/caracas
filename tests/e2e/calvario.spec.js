@@ -88,6 +88,17 @@ test('las marcas salen de sus hitos y cada ficha dice lo que el mapa muestra y l
   await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('formas simplificadas')
 
   await enEpoca(3)
+  await page.evaluate(() => window.lab.fichas.abrir('estanque-calvario'))
+  const vigente = page.locator('#ficha .texto p.epoca.rige')
+  await expect(vigente).toContainText('agua a ras')
+  await enEpoca(4)
+  await expect(vigente).toContainText('Razetti')
+  await enEpoca(5)
+  await expect(vigente).toContainText('concreto armado')
+  await enEpoca(6)
+  await expect(vigente).toContainText('Es probable')
+
+  await enEpoca(3)
   await page.evaluate(() => window.lab.fichas.abrir('calvario'))
   await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText('no se modelan')
   await expect(page.locator('#ficha .texto p.epoca.rige')).not.toContainText('Arco')
