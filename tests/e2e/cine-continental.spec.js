@@ -38,3 +38,20 @@ test('Sur 4 distingue las dos salas desde 1936 y encuentra el Continental con su
   await expect(page.locator('#hallazgo .titulo')).toHaveText('Cine Continental')
   await expect(page.locator('#hallazgo .texto')).toContainText('Ubicación aproximada')
 })
+
+test('sin el diccionario de esquinas, el buscador conserva los alias de los demás lugares', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 900, height: 640 })
+  await page.route(/\/datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin|crece\.json)(\?.*)?$/, r => r.fulfill({ status: 404 }))
+  await page.route(/1936-esquinas[^/]*$/, r => r.abort())
+  await page.goto('/?sinintro&capture&sinsw&liviano&sombras=0')
+  await page.waitForFunction(() => window.lab?.ready)
+  await page.evaluate(() => window.lab.buscador.listo)
+  expect(await page.evaluate(() => window.lab.buscador.indice.esquinas.length)).toBe(0)
+  const campo = page.getByRole('combobox')
+  for (const [texto, titulo] of [['Plaza Mayor', 'Plaza Bolívar'], ['Metro’s Continental', 'Cine Continental']]) {
+    await campo.fill(texto)
+    await campo.press('Enter')
+    await expect(page.locator('#hallazgo .titulo')).toHaveText(titulo)
+  }
+})
