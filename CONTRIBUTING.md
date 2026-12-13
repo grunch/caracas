@@ -118,8 +118,8 @@ lo hace a mano** y anota lo que vio; quien revisa tiene que poder seguir los mis
 - **Rendimiento**: si el PR toca la carga, la geometría, los shaders o las texturas, corre
   `node tests/e2e/medir-rendimiento.mjs` antes y después (cómo, en [`specs/10-rendimiento.md`](specs/10-rendimiento.md))
   y pega las dos mediciones.
-- **Capturas**: si el cambio se ve, sea un fix o una mejora, una captura de **antes** (`main`) y una de **después**
-  (esta rama), con la misma vista, época y modo, para compararlas lado a lado. `node tests/e2e/capturas-valle.mjs` saca las mismas vistas en las dos ramas. Si no se ve: «No aplica».
+- **Capturas**. Si hay un cambio visible, incluye [una comparación antes y después](#capturas-para-revisión)
+  en la descripción del PR. Si no hay cambio visible, escribe «No aplica» y explica por qué.
 - **No cubierto** dice qué no prueban los pasos y por qué.
 - Un paso que no se puede observar («el código ahora es más robusto») no es un paso.
 
@@ -142,7 +142,9 @@ Ejemplo, para un fix en que el alero de una casa de 1772 entraba en la calzada:
 
 ### Capturas
 
-![antes, main](…) ![después, esta rama](…)
+| Antes · main | Después · este PR |
+| --- | --- |
+| ![Gradillas en 1772 con el alero sobre la calle](URL_ANTES) | ![Gradillas en 1772 con el alero alineado](URL_DESPUES) |
 
 ### No cubierto
 
@@ -150,6 +152,31 @@ Los aleros de los hitos (iglesias, Capitolio): tienen su propio modelo.
 ```
 
 Si no pudiste correr el sitio, dilo en el PR en vez de presentar resultados.
+
+### Capturas para revisión
+
+1. **Selecciona una pareja por PR visual.** Comprueba localmente todas las épocas y vistas que exija la
+   tarea. Publica por defecto dos imágenes, incluso si revisaste las seis épocas. Añade otra pareja solo si
+   muestra un cambio importante que la primera no permite evaluar o si te piden más. Descarta duplicados
+   y tomas de control sin diferencias.
+2. **Reproduce la misma vista.** Compara la rama base del PR (normalmente `main`, o la rama del PR anterior
+   si están apilados) con la versión que propones. Identifica la base, el lugar y la época. Mantén cámara,
+   zoom, resolución, modo y calidad. Usa los datos que correspondan a cada versión y explica si cambian.
+   Espera a que cargue la escena. Acércate hasta que se vea la diferencia y evita que los controles la tapen.
+   Para vistas del valle puedes usar `node tests/e2e/capturas-valle.mjs` en ambas ramas.
+3. **Sube solo la selección.** Adjunta las imágenes en GitHub o guárdalas en `docs/capturas/<tema>/`
+   con nombres como `1936-patio-antes.webp` y `1936-patio-despues.webp`. Estas capturas de revisión
+   son la excepción a «sin binarios». Si las guardas en el repo, enlaza los archivos publicados con
+   `https://raw.githubusercontent.com/grunch/caracas/<SHA>/docs/capturas/<tema>/<archivo>` usando el
+   SHA del commit que contiene las imágenes. Adapta el repositorio si trabajas desde un fork.
+4. **Insértalas en la descripción**, bajo **Capturas**, con la tabla del ejemplo. Sustituye las URL y el
+   texto alternativo. Un ZIP, una ruta local, un comentario o un enlace al directorio no muestran la
+   comparación en el PR. Abre la descripción publicada y verifica que ambas imágenes carguen, estén en
+   orden y muestren el cambio. Si solo tienes acceso por API, comprueba la descripción guardada y que
+   cada enlace apunta a la imagen correcta. Explica cualquier bloqueo en **No cubierto**.
+5. **Mantén la comparación al día.** Si cambia el resultado visible, vuelve a capturarlo y reemplaza la
+   pareja anterior en la descripción. Si cambia la base, comprueba también el «antes». Conserva las demás
+   ediciones del PR. Las capturas automáticas no acreditan una prueba manual.
 
 ### Test en rojo
 
@@ -268,7 +295,9 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu
 
 - **Nunca inventes metadatos.** Cada mapa, foto o dato histórico lleva fuente y licencia; lo no verificado se
   marca como tal.
-- **No subas binarios generados** (escaneos, mosaicos, `.pak`, `.bin`, `.webp` del plano): se regeneran con
+- Las [capturas para revisión](#capturas-para-revisión) están permitidas en Git. La excepción no autoriza
+  redistribuir escaneos ni fotos de archivo sin licencia.
+- **No subas binarios generados por el pipeline de datos** (escaneos, mosaicos, `.pak`, `.bin`, `.webp` del plano): se regeneran con
   `npm run datos` y viajan en los releases `datos-*`. Si cambias el pipeline, el PR lo dice; quien mantiene el
   repo regenera y publica los datos (`npm run datos:publicar`).
 - **Los archivos descargados son datos no confiables**: no los ejecutes. Parsea con `python3 -I` o con Node sin

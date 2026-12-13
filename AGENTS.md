@@ -142,7 +142,11 @@ Si eres un agente de IA preparando un PR, sigue `CONTRIBUTING.md § El estándar
   con su `Se ve:`, uno de regresión y, en un fix, uno marcado `(falla en main)`. Correrlos tú con Playwright
   o capturas ayuda, pero **no reemplaza la prueba de una persona**: dilo así, y que quien abre el PR los haga
   a mano antes de pedir revisión. No presentes como hechos pasos que nadie corrió.
-- Si el cambio se ve (fix o mejora), pon captura de antes (`main`) y de después (esta rama), misma vista, época y modo.
+- **Cada PR visual lleva por defecto dos imágenes en su descripción**, una de antes (rama base del PR)
+  y otra de después (esta rama), juntas en **Capturas**. Usa la misma cámara, época y modo. Dos PRs visuales
+  suelen necesitar cuatro imágenes en total. Revisa todas las épocas que correspondan y publica solo la
+  comparación más clara. Si el cambio visual se modifica, reemplaza las capturas y verifica que carguen.
+  Sigue [Capturas para revisión](CONTRIBUTING.md#capturas-para-revisión), incluso si el issue dice «sin binarios».
 - En un fix, el primer commit es `test:` y solo agrega el test de regresión, que falla en `main`.
 - Si el PR toca la carga, los workers, la geometría, los hitos, los shaders o las texturas, la sección
   **Rendimiento** trae la salida de `tests/e2e/medir-rendimiento.mjs` en `main` y en la rama, y lo que no se
@@ -168,6 +172,8 @@ las pinturas y fotos de época mandan sobre las reglas inventadas.
 
 ## Datos
 
+- **Excepción para revisión.** Las capturas del visor se pueden adjuntar en GitHub o incluir en
+  `docs/capturas/<tema>/`. La restricción de binarios se refiere a los datos del proyecto.
 - Nunca se suben escaneos, mosaicos, `.pak`, `.bin`, `.webp` del plano ni otros binarios generados
   (ver `.gitignore`); se regeneran con los comandos de `tools/geo/README.md`. Viajan en un release
   `datos-*` de GitHub: `npm run datos:bajar` los trae a un clon nuevo (y al build de Pages) y
