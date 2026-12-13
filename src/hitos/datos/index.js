@@ -1,3 +1,4 @@
+import { sedes } from './sedes.js'
 import { plazaVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
 import { clubParaiso } from './club-paraiso.js'
@@ -155,6 +156,7 @@ export const HITOS = Object.freeze([
   clubParaiso, // #634: sede de Los Samanes
   plazaVenezuela,
   plazaLaSabana, // #681: jardín de 1889 y claro de 1911
+  ...sedes,
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

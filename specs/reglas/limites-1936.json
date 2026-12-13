@@ -3,6 +3,17 @@
   "marcas": [
     {
       "regla": "R9",
+      "elemento": "primera-piedra-el-conde",
+      "tipo": "hito pendiente",
+      "evidencia": "La ceremonia del 8 de marzo de 1936 se sitúa provisionalmente en [11496, 8138] en el mosaico del plano DCN de 1936. El plano de 1946 no permite distinguir con certeza el lindero cerca de Sur 17 n.º 25. FAC y Nuevo Mundo Israelita documentan la primera piedra y la inauguración de 1939 (docs/sedes-691-706.md).",
+      "motivo": "Se nombra el acto sin adelantar el templo. No conocemos la huella del solar de obras ni qué casas ocupaban sus bordes. En 1946 la marca del acto da paso al hito sinagoga-el-conde.",
+      "cierre": "Localizar el número 25 y el estado de las obras en marzo con un plano o una fotografía fechada. Representar el emplazamiento de la piedra sin adelantar el alzado del templo.",
+      "fecha": "2026-12-13",
+      "pr": "https://github.com/grunch/caracas/pull/707",
+      "issue": "https://github.com/grunch/caracas/issues/695"
+    },
+    {
+      "regla": "R9",
       "elemento": "hotel-klindt",
       "tipo": "hito pendiente",
       "evidencia": "La marca va en el píxel [9049, 6723] del mosaico de 1936, en el cuadrante noroeste del cruce de La Torre. No hay hito que la sostenga: ningún plano del catálogo dibuja la huella del edificio (plano de Razetti de 1911, ventana x 8830–9160 · y 6600–6790: la manzana sale gris de x 9024 a La Torre, porque los edificios privados no se trazan; plano DCN de 1936, ventana x 8870–9120 · y 6630–6760: solo el recuadro rayado del Palacio de la Gobernación, x 8900–8975, y el resto bajo su rótulo; plano DCN de 1946, escaneo de 1950 a 0,64 m por píxel: un único polígono rayado que junta el palacio con lo contiguo, sin división interna). Tampoco hay estudio en grunch/miraflores, ni medidas publicadas: las fuentes solo dicen «tres pisos». Detalle en docs/hotel-klindt-georreferencia.json y docs/hotel-klindt-integracion.md.",

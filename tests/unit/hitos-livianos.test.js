@@ -235,3 +235,11 @@ describe('el plugin del build', () => {
     expect(hitosLivianosVite().apply).toBe('build')
   })
 })
+
+test('las columnas incompletas distinguen una propiedad ausente, null y cero', async () => {
+  const hitos = [{id: 'a', muere: 0}, {id: 'b'}, {id: 'c', muere: null}]
+  const codigo = codigoDeHitosLivianos(hitos)
+  const url = new URL('../../src/hitos/livianos-lib.js', import.meta.url).href
+  const modulo = await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(codigo.replace('./livianos-lib.js', url))}`)
+  expect(modulo.HITOS_LIVIANOS).toStrictEqual(hitos)
+})
