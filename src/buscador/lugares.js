@@ -1,3 +1,4 @@
+import { sedesHistoricas } from '../sedes-datos.js'
 import { lugaresBase } from './lugares-base.js'
 
 /**
@@ -39,5 +40,20 @@ const APODOS = Object.freeze({
 })
 
 export function lugaresDe(hitos) {
-  return lugaresBase(hitos, APODOS)
+  // El nombre del liceo se mudó en 1945. San Lázaro sigue en pie en ambos cortes.
+  const etapas = new Map(sedesHistoricas.map(h => [h.id, h.nombres]))
+  return lugaresBase(hitos, APODOS).flatMap(lugar => {
+    if (lugar.id === 'san-lazaro') {
+      const nombre = 'Liceo Andrés Bello'
+      return [lugar, { ...lugar, nombre, corto: nombre, alias: [], nace: 5, muere: 6 }]
+    }
+    const nombres = etapas.get(lugar.id)
+    if (!nombres) return [lugar]
+    const alias = nombres.map(([, nombre]) => nombre)
+    if (lugar.id === 'cine-rialto') alias.push('Princesa', 'Teatro Princesa', 'Teatro Rialto')
+    if (lugar.id === 'hospital-pirineos') alias.push('Hospital J. M. de los Ríos')
+    return nombres.map(([nace, nombre], i) => ({
+      ...lugar, nombre, corto: nombre, alias, nace, muere: nombres[i + 1]?.[0] ?? 0, aproximado: true,
+    }))
+  })
 }

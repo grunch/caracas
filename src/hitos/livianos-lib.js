@@ -43,7 +43,13 @@ export function livianoDe(hito, campos = CAMPOS_LIVIANOS) {
 
 /** El JSON de `hitos.map(livianoDe)` → los hitos livianos, congelados como los de src/hitos/livianos.js. */
 export function hitosLivianosDeJSON(texto) {
-  return Object.freeze(JSON.parse(texto).map((h) => Object.freeze(h)))
+  const datos = JSON.parse(texto)
+  if (Array.isArray(datos)) return Object.freeze(datos.map(Object.freeze))
+  const hitos = Array.from({ length: datos.n }, () => ({}))
+  for (const [campo, valores] of Object.entries(datos.columnas)) {
+    for (const [i, valor] of Object.entries(valores)) hitos[i][campo] = valor
+  }
+  return Object.freeze(hitos.map(Object.freeze))
 }
 
 /** Un número que JSON vuelve `null` (NaN, ±Infinity) cambiaría el dato: mejor que el build falle. */
@@ -59,6 +65,15 @@ function comprobarNumeros(valor, id) {
 export function codigoDeHitosLivianos(hitos, { campos, nombre } = LIVIANOS_AL_ABRIR) {
   const livianos = hitos.map((h) => livianoDe(h, campos))
   for (const h of livianos) comprobarNumeros(h, h.id)
+  // En la entrada, agrupar campos iguales comprime mejor. Las columnas
+  // incompletas usan índices explícitos para distinguir ausente de null.
+  const datos = campos === CAMPOS_AL_ABRIR ? {
+    n: livianos.length,
+    columnas: Object.fromEntries(campos.map(campo => {
+      const valores = livianos.map(h => h[campo])
+      return [campo, valores.includes(undefined) ? { ...valores } : valores]
+    })),
+  } : livianos
   return `import { hitosLivianosDeJSON } from './livianos-lib.js'\n`
-    + `export const ${nombre} = hitosLivianosDeJSON(${JSON.stringify(JSON.stringify(livianos))})\n`
+    + `export const ${nombre} = hitosLivianosDeJSON(${JSON.stringify(JSON.stringify(datos))})\n`
 }
