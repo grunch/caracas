@@ -62,8 +62,8 @@ describe('nada posterior a 1946 se proyecta en las épocas del sitio (#277, #278
     const vieja = catalogo.tramos.find((t) => t.id === 'moderno:carretera-vieja-la-guaira')
     expect(vieja).toMatchObject({ tipo: 'carretera', desde: 1845 })
     expect(redDeEpoca(red, 1889).ausentes).not.toContain(vieja.id)
-    expect(redDeEpoca(red, 1889).pendientes).toContain(vieja.id)
-    expect(redDeEpoca(red, 1843).ausentes).toContain(vieja.id)
+    expect(redDeEpoca(red, 1889).sinMedir).toContain(vieja.id)
+    expect(redDeEpoca(red, 1843).obras).toContain(vieja.id)
   })
 
   it('una vía sin año de apertura queda pendiente, no ausente', () => {

@@ -1,3 +1,4 @@
+import { corredores } from "./corredores.js"
 import { sedes } from './sedes.js'
 import { plazaVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
@@ -138,6 +139,7 @@ export const HITOS = Object.freeze([
   tranvias1889, // #274: las líneas de tranvía de caballos del plano de 1889 (trazo y punto negro), como suelo, solo en 1889
   tranviaLaPastora, // #274: el tranvía de La Pastora de Cilento por las esquinas del DCN, como suelo, en 1936 y 1946
   tranviasDCN, // #274: avenidas Norte y Sur y ramales de la plaza Bolívar
+  ...corredores,
   ...caminos, // #270: los caminos de salida que el plano de 1889 dibuja fuera de la ciudad (La Guaira y Petare), como suelo
   ...CEMENTERIOS_EXTRANJEROS, // #568: los cementerios Británico (1843–1911) y Alemán (1889–1936) de Quinta Crespo
   ...estaciones, // #563, #564: los edificios de pasajeros de las estaciones de ferrocarril, por plano

@@ -1,0 +1,79 @@
+# Accesos, rieles y alcabalas por época
+
+La [matriz histórica](caminos-avenidas-evidencia.md) distingue tramo, fecha de obra, nombre y duda.
+Ver [láminas, atribuciones y derechos](red-vial-temporal.md), [ferrocarriles](ferrocarriles-georreferencia.json),
+[tranvías](tranvias-dcn.md). La coordenada está en píxeles del mosaico DCN (0,5 m/px).
+El registro offline une polilíneas del visor. Cada etapa nueva se exporta como inferida.
+Los documentos acreditan el contexto, sin garantizar cada vértice, ancho ni servicio.
+En particular la evidencia del tranvía tardío viene del itinerario de Cilento sobre el callejero.
+La fecha de 1946 corresponde al vuelo.
+
+| Corte | Lectura incorporada |
+|---|---|
+|1772|Se conserva la red del plano y su incertidumbre.|
+|1843|La letra x fija la alcabala oriental. En el registro se estima un tramo de 65 m desde ella hacia f con el rumbo del damero. El extremo no fija la cabeza del puente.|
+|1889|Dos salidas medidas, ferrocarriles y tranvías de sangre. Los rótulos de esquina se separan del puesto fiscal.|
+|1911|Carretera ocre de Catia por Agua Salud, ancho gráfico aproximado de 9 m, hasta el borde legible. Vías de Razetti y tendido representativo junto al Hospital Vargas.|
+|1936|Sucre (9,5 m) y San Martín (16 m) en los sectores medidos, sin ensanche posterior. Planta distinta de Palo Grande.|
+|1946|Se estima continuidad de sección y volúmenes. No se prolonga el ramal del Paraíso. Hoy conserva su red independiente.|
+
+## Centro y bordes
+
+Ejecutar `node tools/medir-corredores.mjs public/datos` con el paquete completo.
+El muestreo de eje y bordes cada 2 m incluye las juntas a ambos lados. En el paquete base,
+Agua Salud (428 secciones), Sucre (426) y San Martín (162) no chocan con la rejilla.
+Al este de Catia el primer eje seguía el borde norte. Se corrigió hasta 16 m mirando la hoja,
+sin cambiar la reserva de casas. La Vega tiene 145 de 260 muestras de eje en conflicto.
+Solo se exporta offline. No se eliminan manzanas para abrir paso. Quedan por verificar
+el suplemento de 1946, agua y enlaces fuera de los sectores medidos.
+La clasificación de caras del generador requiere otro calce y otra publicación para corregir las manzanas.
+
+## Palo Grande
+
+Lectura de las manchas al comparar las láminas en la caja (4250,8300)–(5120,8960).
+Los datos del [informe de 1891](palo-grande-273.md) permiten comparar tamaños.
+No identifican individualmente las manchas.
+
+| Hoja | Envolventes modeladas en metros | Interpretación |
+|---|---|---|
+|1911|27,5 × 17,6 / 64,5 × 14,1 / 84 × 20|Primera compatible con el cobertizo, tercera más corta que el almacén. Segunda desplazada 8,3 m al noroeste para despejar la vía. Se conserva el contorno original.|
+|1936 y 1946|40 × 10 / 116 × 16 / 45 × 36|Nave occidental, barra sur y cuerpo principal norte. Plantas aproximadas de las manchas comunes, sin adjudicarles la función de 1891.|
+
+Altura de muro 6 m, tejado de 2 m, ventanas y materiales estimados. Se reserva la planta antes de sustituir cubiertas genéricas.
+El test mide distancia al eje cada 0,5 m. El tramo aéreo del hospital usa ménsulas laterales y vanos de hasta 30 m con hilo a 5,4 m.
+Son dimensiones ilustrativas. No se extienden apoyos a calles cuya sección se desconoce.
+
+## Viaducto Unión y persistencia
+
+La vista en torno a (7365,6760) muestra la calle que salva el Caroata hacia El Calvario.
+Mestre 13 y Razetti IX identifican el cruce. En Razetti la franja recta ocupa aproximadamente
+130 × 14 px (65 × 7 m). No se distinguen los estribos de los accesos. La ficha
+conserva 1886 como referencia secundaria y 1889 como primera evidencia cartográfica.
+No se encontró acta fechada ni fotografía con permiso verificable para deducir la elevación.
+Como referencias visuales se enlazan las hojas originales y sus licencias arriba.
+
+Cotejo local de los siete puntos de 1843 en ventanas de 160 × 160 m, centradas en
+`src/equipamientos-1843-datos.js`, usando el recorte propio de cada lámina.
+
+|Signo|1889|1911|1946|
+|---|---|---|---|
+|F San Antonio|Sin identificación|Casas junto al Juego de Pelota|Manzanas sin atribución|
+|m Teatro|Sur 5|Cruce con tranvía|Rótulo Coliseo, insuficiente para identificar el edificio|
+|p San Pedro|Relieve|Manzana al pie de la loma|Ocupación urbana|
+|q Británico|Recinto junto a la calle|Recinto rojo, ver #568|Sin identificación del recinto|
+|w Valle|Puente 15|Puente I|Puente Sucre. El topónimo de alcabala está más al norte|
+|o Campo Santo|Entorno de Palo Verde|Manzana junto a plaza|Parque Carabobo y edificios|
+|t Matanza|Manzana al sur del 33|Círculo rojo|Nuevo Circo|
+
+Un uso posterior no fecha el derribo. Se mantiene la vida conservadora de cada marca y la excepción del Británico.
+La ñ sigue sin ubicación. Para los restantes signos rige la [matriz](issue-267-equipamientos.md).
+
+## Alcance de las estimaciones del registro
+
+El eje España une los bordes de ambas plazas en el damero ya visible de Nueva Caracas.
+Leído sobre la lámina DCN de 1936, sin sección acreditada, solo se exporta.
+Para las franjas modeladas el intervalo de ancho asume ±2 m por lectura de los dos bordes.
+Es una tolerancia de dibujo propuesta, sin valor estadístico. El error de calce es aparte.
+Los radios ferroviarios aproximan el círculo por tres puntos consecutivos.
+La cuantización hace inestables los radios grandes, por lo que sirven para
+detectar quiebres del calco y no para inferir velocidades ni parámetros de ingeniería.

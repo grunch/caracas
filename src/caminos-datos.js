@@ -17,3 +17,16 @@ export const MARCAS_CAMINOS = Object.freeze([
     fuente: `${P89} (rótulo «Camino de Petare» donde termina el doble trazo); docs/caminos-avenidas-evidencia.md`,
     dudas: 'Que sea el «Camino de Sabana Grande» de la leyenda de 1843 es una inferencia por el rumbo: ninguno de los dos planos se comparó tramo a tramo. El ancho no es una medida.' },
 ])
+
+// El rótulo designa un lugar. La x de Jesurún y la esquina posterior tienen posiciones distintas.
+export const MARCAS_ALCABALAS = [
+  ['candelaria-1843',11420,7160,2,3,[[2,'Alcabala de Candelaria']]],
+  ['candelaria',11310,7151,3,0,[[3,'Alcabala']]],
+  ['sur',9745,9120,3,0,[[3,'Alcabala Sur'],[4,'Alcabala'],[5,'Alcabala Vieja'],[6,'Alcabala']]],
+  ['vega',5480,8980,4,0,[[4,'Alcabala Palo Grande'],[5,'Alcabala']]],
+].map(([id,x,y,nace,muere,nombres])=>({
+  id:'alcabala-'+id,x,y,nace,muere,clase:'sector',nivel:3,
+  nombres:nombres.map(([e,n])=>[e,n,e===2?'Letra x en el camino de salida.':'Nombre de lugar.']),
+  fuente:nace===2?'leyenda del plano de Jesurún de 1843 (x «Alcabala de Candelaria»)':'Mestre, Razetti y DCN. docs/caminos-avenidas-evidencia.md',
+  dudas:'Posición aproximada. Los nombres no acreditan un edificio ni la continuidad del cobro.'
+}))
