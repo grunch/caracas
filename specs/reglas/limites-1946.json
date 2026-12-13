@@ -3,6 +3,17 @@
   "marcas": [
     {
       "regla": "R9",
+      "elemento": "cine-continental",
+      "tipo": "hito pendiente",
+      "evidencia": "El plano de 1936 fija Padre Sierra y La Bolsa, sin dividir la acera oeste. El derivado de 1946 tiene 4 m/px. El IPC y Meza ubican la Casa n.º 22 entre el Ayacucho y el Continental (docs/cine-continental.md).",
+      "motivo": "El rótulo aproximado [8500, 7054] conserva la identidad de la sala sin atribuirle una planta inventada.",
+      "cierre": "Cotejar los planos de los permisos de 1935 y 1944 con fotos aéreas a escala y delimitar las tres parcelas.",
+      "fecha": "2026-12-12",
+      "pr": "https://github.com/grunch/caracas/pull/679",
+      "issue": "https://github.com/grunch/caracas/issues/660"
+    },
+    {
+      "regla": "R9",
       "elemento": "hotel-klindt",
       "tipo": "hito pendiente",
       "evidencia": "La marca va en el píxel [9049, 6723] del mosaico de 1936, en el cuadrante noroeste del cruce de La Torre. No hay hito que la sostenga: ningún plano del catálogo dibuja la huella del edificio (plano de Razetti de 1911, ventana x 8830–9160 · y 6600–6790: la manzana sale gris de x 9024 a La Torre, porque los edificios privados no se trazan; plano DCN de 1936, ventana x 8870–9120 · y 6630–6760: solo el recuadro rayado del Palacio de la Gobernación, x 8900–8975, y el resto bajo su rótulo; plano DCN de 1946, escaneo de 1950 a 0,64 m por píxel: un único polígono rayado que junta el palacio con lo contiguo, sin división interna). Tampoco hay estudio en grunch/miraflores, ni medidas publicadas: las fuentes solo dicen «tres pisos». Detalle en docs/hotel-klindt-georreferencia.json y docs/hotel-klindt-integracion.md.",

@@ -62,7 +62,7 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
 
   // --- los datos: el diccionario de esquinas y el calce a WGS84 van en un trozo aparte del bundle ---
   const listo = Promise.all([
-    import('../../tools/geo/esquinas/1936-esquinas.json').then((m) => { indice = indexarEsquinas(m.default, opcionesIndice) })
+    import('./catalogo.js').then((m) => { indice = indexarEsquinas(m.esquinas, { ...opcionesIndice, lugares: [...opcionesIndice.lugares, m.sala] }) })
       .catch((e) => console.warn(`buscador: sin diccionario de esquinas (${e.message})`)),
     import('../../tools/geo/gcp/1936-wgs84.json').then((m) => { geo = crearGeo({ transformacion: m.default.transformacion, plano }) })
       .catch((e) => console.warn(`buscador: sin calce a WGS84 (${e.message})`)),

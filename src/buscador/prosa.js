@@ -65,7 +65,7 @@ const enPie = (lugar, ctx) => { const e = epocaDe(ctx); return e === null || viv
  */
 function referencia(px, ctx, excepto = null) {
   const cerca = ctx.indice.lugares
-    .filter((l) => l !== excepto)
+    .filter((l) => l !== excepto && !l.aproximado)
     .map((l) => ({ l, m: ctx.indice.metros({ px }, l) }))
     .filter((c) => c.m <= RADIO_HITO_M)
     .sort((p, q) => enPie(q.l, ctx) - enPie(p.l, ctx) || (enPie(p.l, ctx) ? 0 : p.l.nace - q.l.nace) || p.m - q.m)[0]
@@ -155,7 +155,7 @@ function lugar(r, ctx) {
   const esLaPlaza = ctx.indice.metros({ px: r.px }, { px: ctx.indice.plaza }) < JUNTO_M
   return {
     titulo: r.lugar.nombre, px: r.px, vista: 0,
-    texto: juntar(esLaPlaza ? '' : queda(r.px, ctx, r.lugar), fraseVida(r.lugar, ctx)),
+    texto: juntar(r.lugar.aproximado ? 'Ubicación aproximada.' : esLaPlaza ? '' : queda(r.px, ctx, r.lugar), fraseVida(r.lugar, ctx)),
   }
 }
 

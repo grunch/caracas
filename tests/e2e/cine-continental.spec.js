@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test'
+
+test('Sur 4 distingue las dos salas desde 1936 y encuentra el Continental con su alias', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 900, height: 640 })
+  // Rótulos, ficha y búsqueda usan el catálogo local, sin depender del paquete publicado.
+  await page.route(/\/datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin)(\?.*)?$/, r => r.fulfill({ status: 404 }))
+  // Evitar que la carga de la línea de tiempo cambie los años fijados por la prueba.
+  await page.route('**/datos/crece.json', r => r.fulfill({ status: 404 }))
+  await page.goto('/?sinintro&capture&sinsw&liviano&sombras=0')
+  await page.waitForFunction(() => window.lab?.ready && window.lab?.marcasDelMapa)
+  await page.evaluate(() => window.lab.buscador.listo)
+  const cine = page.locator('#marcas .marca.ver .tag', { hasText: 'Cine Continental' })
+  const teatro = page.locator('#marcas .marca.ver .tag', { hasText: 'Teatro Ayacucho' })
+  for (const e of [5, 6, 4]) {
+    await page.evaluate(e => {
+      const { ciudad: { U }, cam, pedirCuadro } = window.lab
+      U.uEpocaDe.value = U.uEpocaA.value = e
+      U.uOlaEpoca.value = 9000
+      cam.jump({ x: -230, z: 91, dist: 145, yaw: 0, pitch: 1.25 })
+      pedirCuadro(4)
+    }, e)
+    await expect(cine).toHaveCount(e === 4 ? 0 : 1, { timeout: 20000 })
+    await expect(teatro).toHaveCount(e === 4 ? 0 : 1)
+    if (e === 4) continue
+    await cine.click()
+    await expect(page.locator('#ficha h2')).toHaveText('Cine Continental')
+    await expect(page.locator('#ficha .texto p.epoca.rige')).toContainText(e === 5 ? 'Casa n.º 22' : '1944')
+    await page.keyboard.press('Escape')
+  }
+  const campo = page.getByRole('combobox')
+  await campo.fill('Metro’s Continental')
+  await campo.press('Enter')
+  await expect(page.locator('#hallazgo .titulo')).toHaveText('Cine Continental')
+  await expect(page.locator('#hallazgo .texto')).toContainText('Ubicación aproximada')
+})

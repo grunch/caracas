@@ -84,6 +84,13 @@ export const FICHAS_SUR = Object.freeze({
     ],
     dudas: 'El oratorio de San Felipe Neri, que estuvo antes en esta manzana, tiene ahora su propia ficha en 1772 y 1843. Que ocupara exactamente este solar no está probado: los dos planos antiguos lo ponen contra el lado este de la manzana, con el error de sus calces (19 y 12 metros), y la letra Q de la leyenda de 1843 no se pudo leer sobre el escaneo.',
   },
+  'cine-continental': {
+    textos: [
+      [5, 'El 11 de enero de 1936 abrió el Cine Continental frente al Capitolio. El inventario patrimonial atribuye a Guillermo Salas y Félix Aguilú el proyecto de la sala en el n.º 24 de la avenida Sur 4, donde estuvo la casa de Martín Tovar y Tovar. Entre el cine y el Teatro Ayacucho, en el n.º 20, quedaba la Casa n.º 22. Al arrendar la sala, la Metro-Goldwyn-Mayer la anunció como Metro’s Continental.'],
+      [6, 'En 1946 el Continental seguía frente al Capitolio, entre Padre Sierra y La Bolsa. Beatriz Meza cita un permiso de modificación del 12 de diciembre de 1944 a nombre de Carlos Guinand Sandoz. La Fundación Arquitectura y Ciudad sitúa una remodelación en 1942. No se sabe si ambos documentos describen la misma obra ni cómo quedó la fachada.'],
+    ],
+    dudas: 'La ubicación es aproximada. Los planos permiten reconocer la cuadra, pero no medir los tres frentes. El punto señala el sector del cine y las casas que ves son genéricas. No se conoce la duración del nombre Metro’s Continental.',
+  },
   'teatro-ayacucho': {
     textos: [
       [5, 'El Teatro Ayacucho se inauguró el 19 de diciembre de 1925, «en el Boulevard Oeste del Capitolio», según la Fundación Arquitectura y Ciudad: era «propiedad de V. Vallenilla Lecuna y diseñado por Alejandro Chataing», y «fue el primer teatro-cine de América del Sur y el segundo cine de Venezuela después del Rialto (1917)». La Guía de arquitectura y paisaje de Caracas lo sitúa en la «Avenida Sur 4, de La Bolsa a Padre Sierra», «en una parcela alargada, frente al Congreso Nacional», y describe una fachada simétrica de «referencias al academicismo francés», con «un gran arco apoyado sobre dos cuerpos sobresalientes que enmarcan el acceso principal» y «cuatro columnas y una escalinata que conducía al hall de acceso». Del aforo, las dos fuentes no coinciden: «capacidad para 1600 espectadores» (FAC) o «mil 300 espectadores, entre platea, balcón y gradería» (guiaccs). Aquí no ves el edificio, solo su nombre: ningún plano del repo dibuja su huella, así que no se modela nada que no tenga fuente. El punto está en el medio de esa cuadra y puede errar hasta 60 m a lo largo del frente.'],
