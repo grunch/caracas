@@ -11,6 +11,7 @@ const coords = crearCoords({ ancho: 18600, alto: 14800, plaza: [8968, 6839], met
 const cortes = [6,6,5,5,6,4,5,4,3,6,6,6,5,5,5,6]
 it('las dieciséis sedes tienen vida, geometría, nombre y límites por corte', () => {
   expect(sedes).toHaveLength(16)
+  expect(sedes.find(h=>h.id==="club-venezuela").partes[0].cuerpos[0].ejes[2]).toBe(7)
   expect(MARCAS.find(m=>m.id==='primera-piedra-el-conde')).toMatchObject({nace:5,muere:6})
   for (const [i,h] of sedes.entries()) {
     expect(HITOS).toContain(h)

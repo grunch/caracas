@@ -21,7 +21,7 @@ const plantas = {
   696: [cuerpo(-18,0,27,68,12,3,'balcon'), cuerpo(14,22,19,24,12,3,'balcon')],
   697: [-7,7].map(x=>cuerpo(x,0,9,88,6,1,'galeria')),
   698: [cuerpo(0,0,20,24,9,2,'banco')],
-  699: [cuerpo(0,5,23,13,5,1,'casa'), cuerpo(-8,-9,7,15,4,1,'casa')],
+  699: [{...cuerpo(0,5,23,13,5,1,'casa'), ejes:[5,3,7,3]}, cuerpo(-8,-9,7,15,4,1,'casa')],
   700: [cuerpo(0,7,22,12,25,7,'torre'), cuerpo(0,-12,11,26,23,7)],
   701: sala(22,34,15,'avila'),
   702: [{pol:[[-18,8],[18,8],...curva,[-18,18]],alto:13,pisos:3,estilo:'curva'},

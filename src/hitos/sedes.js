@@ -16,10 +16,10 @@ function vano(p,x,y,w,h,arco=false,color=TONO.VANO,z=.07) {
   p.geo(deTriangulos(borde.slice(2).map((v,i)=>[borde[0],borde[i+1],v])),{color,flota:true})
 }
 
-function fachada(p,largo,alto,pisos,estilo,frente) {
+function fachada(p,largo,alto,pisos,estilo,frente,ejes) {
   const torre=estilo==='torre' && frente
   const templo=estilo==='templo'
-  const modulos=torre?5:Math.max(1,Math.floor(largo/(templo?4:3.6)))
+  const modulos=ejes ?? (torre?5:Math.max(1,Math.floor(largo/(templo?4:3.6))))
   const paso=largo/modulos, piso=alto/pisos
   for(let k=0;k<pisos;k++) {
     const balcon=estilo==='balcon' && k>0
@@ -40,7 +40,7 @@ function fachada(p,largo,alto,pisos,estilo,frente) {
   }
 }
 
-function envolvente(p,{pol,alto,pisos,estilo},detalle) {
+function envolvente(p,{pol,alto,pisos,estilo,ejes},detalle) {
   const color=['banco','torre','balcon'].includes(estilo)?TONO.CAL_SOMBRA:TONO.CAL
   prismas(p,{poligonos:[pol],alto,color})
   const [[x,y],[u],[,v]]=pol
@@ -53,7 +53,7 @@ function envolvente(p,{pol,alto,pisos,estilo},detalle) {
     const [a,b]=pol[i], [c,d]=pol[(i+1)%pol.length]
     const l=Math.hypot(c-a,d-b)
     const q=p.mirando((a+c)/2,0,(b+d)/2,d-b,a-c)
-    fachada(q,l,alto,pisos,estilo,i===2)
+    fachada(q,l,alto,pisos,estilo,i===2,ejes?.[i])
     vano(q,0,alto-.55,l,.28,false,TONO.PIEDRA,.10)
     if(estilo==='curva' && i>0 && i<pol.length-1)
       bloque(q,0,3.4,.55,l+.16,.4,1.25,TONO.PIEDRA_CLARA)
