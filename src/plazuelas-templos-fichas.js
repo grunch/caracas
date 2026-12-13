@@ -4,6 +4,13 @@
  * src/plazuelas-templos-datos.js.
  */
 export const FICHAS_PLAZUELAS_TEMPLOS = Object.freeze({
+  'plaza-la-sabana': {
+    textos: [
+      [3, 'Busca la K en el plano de Mestre de 1889. Está en un redondel verde, en medio de ocho canteros. La plaza ocupa la cuadra entera, con La Sabana al oeste y Matanza al sureste.'],
+      [4, 'Razetti identifica La Sabana con A1 en 1911. Al este de la manzana de Gobernador y Concordia queda un claro irregular entre las casas. Los planos de 1936 y 1946 ya muestran la cuadra edificada.'],
+    ],
+    dudas: 'El jardín de 1889 resulta más ancho al ajustar los planos. En 1911 el espacio en blanco carece de borde propio. Su forma y el piso de tierra son aproximaciones. Los planos no permiten fechar la desaparición de la plaza.',
+  },
   'plaza-altagracia': {
     textos: [
       [4, 'La plazuela al norte de la iglesia de Altagracia. El plano de Razetti de 1911 la cuenta entre las plazas de la ciudad como «V Altagracia», en la calle Norte 4, y la dibuja como una franja lisa entre la calle y el costado del templo. Lo que ves es un suelo de tierra con el cuadro del plano de 1936.'],
