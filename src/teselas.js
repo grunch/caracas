@@ -4,6 +4,9 @@
  */
 export const RANURAS = 4
 const EN_CACHE = 8
+// una tesela en camino se corta cuando el destino queda a más de una tesela de ella: las del bloque están, a lo sumo, a
+// media, así que ir y venir por un borde no corta nada
+const LEJOS_EN_TESELAS = 1
 
 /** En un equipo liviano o mínimo alcanza el plano de 4096: las teselas de 3072 px suman cientos de MB de VRAM. */
 export function usarTeselasFinas({ laminas, maxTextura, liviano = false, minimo = false }) {
@@ -35,7 +38,9 @@ export function rectTesela(nombre, { ancho, alto, tesela }) {
 
 /**
  * Mantiene cargadas las teselas que tocan y las pone en las ranuras del shader
- * (U.uFino[k], U.uFinoRect[k], U.uFinoOn[k]). `cargar(url)` devuelve una promesa de textura;
+ * (U.uFino[k], U.uFinoRect[k], U.uFinoOn[k]). Se muestran las que rodean la vista y se piden las del destino: de un
+ * vuelo no se bajan las del camino, y las que venían para otro destino se cortan (#663; cada una pesa más de 1 MB).
+ * `cargar(url, señal)` devuelve una promesa de textura y corta la descarga si se aborta la señal;
  * `respaldo()`, la textura viva que ocupa las ranuras inactivas (el shader muestrea todas, y una
  * textura liberada que siguiera ahí la volvería a subir three.js y se perdería esa memoria).
  */
@@ -46,10 +51,10 @@ export function crearTeselasFinas({ laminas, cargar, U, pedirCuadro, respaldo })
   function pedir(nombre) {
     let e = cache.get(nombre)
     if (!e) {
-      e = { textura: null, uso: 0 }
+      e = { textura: null, uso: 0, corte: new AbortController() }
       // un pedido cuya entrada ya fue expulsada (o reemplazada) no toca el caché: si trae textura, se libera
       const vigente = () => cache.get(nombre) === e
-      e.pedida = cargar(`plano/f/${nombre}.webp`)
+      e.pedida = cargar(`plano/f/${nombre}.webp`, e.corte.signal)
         .then((t) => {
           if (!vigente()) return t.dispose()
           e.textura = t
@@ -62,27 +67,48 @@ export function crearTeselasFinas({ laminas, cargar, U, pedirCuadro, respaldo })
     return e
   }
 
+  /** Corta las que siguen en camino y ya no hacen falta: lejos de `destino`, o todas si allá no se usan. */
+  function cortarLejanas({ px, py, activo }) {
+    const { tesela } = laminas
+    const aTeselas = (pos, k) => Math.max(k * tesela - pos, pos - (k + 1) * tesela, 0) / tesela
+    for (const [nombre, e] of cache) {
+      if (e.textura) continue
+      const [i, j] = nombre.split('-').map(Number)
+      if (activo && Math.max(aTeselas(px, i), aTeselas(py, j)) <= LEJOS_EN_TESELAS) continue
+      cache.delete(nombre)
+      e.corte.abort()
+    }
+  }
+
   function descartarViejas(enUso) {
     const sobrantes = [...cache.entries()].filter(([n]) => !enUso.has(n)).sort((a, b) => a[1].uso - b[1].uso)
     while (cache.size > EN_CACHE && sobrantes.length) {
       const [nombre, e] = sobrantes.shift()
       e.textura?.dispose()
       cache.delete(nombre)
+      if (!e.textura) e.corte.abort()
     }
   }
 
-  /** px, py: píxel del plano que se mira; activo: si la cámara está lo bastante cerca. */
-  function update(px, py, activo) {
+  /**
+   * px, py: píxel del plano que se mira; activo: si la cámara está lo bastante cerca. `destino`: lo mismo, de adonde va
+   * la vista (si no viene, está quieta).
+   */
+  function update(px, py, activo, destino = { px, py, activo }) {
+    cortarLejanas(destino)
+    const pedidas = destino.activo ? teselasCercanas(destino.px, destino.py, laminas) : []
+    pedidas.forEach(pedir)
     const nombres = activo ? teselasCercanas(px, py, laminas) : []
     for (let k = 0; k < RANURAS; k++) {
       const nombre = nombres[k]
-      const e = nombre ? pedir(nombre) : null
+      const e = cache.get(nombre)
       const lista = Boolean(e?.textura)
+      if (lista) e.uso = ++reloj
       U.uFinoOn.value[k] = lista ? 1 : 0
       U.uFino.value[k] = lista ? e.textura : respaldo()
       if (lista) U.uFinoRect.value[k].fromArray(rectTesela(nombre, laminas))
     }
-    descartarViejas(new Set(nombres))
+    descartarViejas(new Set([...nombres, ...pedidas]))
   }
 
   return { update, get cargadas() { return [...cache.keys()] } }

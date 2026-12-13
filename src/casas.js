@@ -69,6 +69,8 @@ export function crearCasas({ material, materialDeSombra, soltarArreglos = false 
     },
     /** ¿Ya está la malla de esa baldosa en ese pase? (el centro llega dos veces: con su pak y con el entero) */
     tiene: (id, pase) => baldosas.some((b) => b.id === id && b.pase === pase),
+    /** Las claves «id|pase» de las mallas que ya están, para no levantarlas otra vez (src/ciudad-pedido.js). */
+    get claves() { return baldosas.map((b) => `${b.id}|${b.pase}`) },
     /** La época que se mira va de `de` a `a` (iguales si no hay ola): solo se dibuja lo que vive entre las dos. */
     ponerEpocas(de, a) {
       if (de === epocas[0] && a === epocas[1]) return false
