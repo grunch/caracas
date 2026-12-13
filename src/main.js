@@ -283,7 +283,7 @@ if (!liviano && !minimo) {
   fetch('plano/laminas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((laminas) => {
     if (!usarTeselasFinas({ laminas, maxTextura, liviano, minimo })) return // la GPU no las admite: queda la textura general
     teselas = crearTeselasFinas({
-      laminas, cargar: (url) => cargarTextura(url, true), U: ciudad.U, pedirCuadro, respaldo: () => ciudad.U.uMapa.value,
+      laminas, cargar: (url, señal) => cargarTextura(url, true, señal), U: ciudad.U, pedirCuadro, respaldo: () => ciudad.U.uMapa.value,
     })
     pedirCuadro(3) // si la cámara ya está cerca y el render quedó quieto, que empiece a pedir teselas
   }).catch((e) => console.warn(`teselas: ${e.message}`))
@@ -978,7 +978,8 @@ renderer.setAnimationLoop((t) => {
   const foco = aPie.activo ? { ...aPie.modo.estado, dist: 0 } : enCoche.activo ? { ...enCoche.modo.estado, dist: 0 } : enAvion.activo ? { ...enAvion.modo.estado, dist: enAvion.modo.altura } : cam.now
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
-    teselas.update(px, py, foco.dist < DIST_TESELAS_M)
+    const adonde = enRecorrido ? foco : cam.destino // en el mapa se piden las de adonde va la vista, no las del camino
+    teselas.update(px, py, foco.dist < DIST_TESELAS_M, { ...coords.aPixel(adonde.x, adonde.z), activo: adonde.dist < DIST_TESELAS_M })
   }
   // el plano general, en el nivel que pide la vista; en el mapa, la de destino: un vuelo (también el de la
   // entrada, con guion) no baja los niveles intermedios por los que pasa. Se espera a que el chico haya
