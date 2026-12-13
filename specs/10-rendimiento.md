@@ -48,7 +48,7 @@ tiene lo suyo, para no estorbar a lo que se mide después.
 | `primerPlano` | el primer plano pintado | el primer cuadro dibujado (`renderer.info.render.frame` avanza) con `plano/primero.webp` ya puesto (`lab.planoBase.puesto >= 0`); antes solo hay una cuadrícula. Como mucho un cuadro tarde: el cuadro en que se ve puesto pudo dibujarse antes de que llegara |
 | `primeraBaldosa` | la primera baldosa de casas visible | el primer cuadro en que three.js dibujó una baldosa (`onAfterRender` de su malla, envuelto conservando el aviso del sitio). No es cuando llega: una baldosa de otra época o fuera de la vista no se dibuja. Con `?sinintro` la ciudad está acostada: lo que se dibuja es la casa todavía plana sobre el plano |
 | `centroListo` | el centro listo para mover | el plano pintado, las cuatro baldosas del centro (`BALDOSAS_DEL_CENTRO`, `src/ciudad-centro.js`) dibujadas y la cámara creada. Si la copia no trae esas baldosas, vale cuando llegó la ciudad entera |
-| `bienvenida` (solo en `entrada`) | la bienvenida a la vista | el primer cuadro del navegador con `#intro.ver` puesto. Depende de cuándo el navegador da su primer cuadro: sin GPU salió a los 0,1 s en dos corridas y a los 1,5 s en tres |
+| `bienvenida` (solo en `entrada`) | el comienzo de la bienvenida | la primera mirada (una por cuadro del navegador) que encuentra `#intro.ver`. No es cuando se pinta: ahí empieza su transición de opacidad de 0,4 s (`src/acerca.css`). Depende de cuándo el navegador da su primer cuadro: sin GPU salió a los 0,1 s en dos corridas y a los 1,5 s en tres |
 
 - **Los bytes de cada marca son los que habían viajado hasta ese instante**, no los que hacían falta para
   llegar a ella: cada trozo de cada pedido se anota con su hora (`Network.dataReceived` de DevTools) y la marca
@@ -564,6 +564,14 @@ de la entrada ya arrancó cuando llega el arrastre y la vista, más cerca, pide 
 cinco corridas la entrada bajó 14,2 MB en vez de 7,76, y el primer cuadro tras el gesto tardó de 0,35 a 8,3 s.
 Con `--gpu` (también con `--movil`) el arrastre empieza unos 0,45 s después del cierre, antes del vuelo, y es
 siempre la misma escena.
+
+**El instrumento no está en `27542d3d6`.** Las marcas, `entrada`, `cambioDeEpoca` y `resumir-corridas.mjs` entraron
+después, en el [PR #667](https://github.com/grunch/caracas/pull/667) (`91397e873`), que no toca `src/`. Para repetir
+la línea base hacen falta dos checkouts: en el de `27542d3d6`, con los datos de ese release, `npx vite build` y
+`node tools/rendimiento/servir.mjs dist --puerto 4173`; en el de `91397e873`,
+`node tests/e2e/medir-rendimiento.mjs http://127.0.0.1:4173/ --gpu --salida corrida-1.json` (con `--epoca 1946` o
+`--movil` para las otras variantes) y después `node tools/rendimiento/resumir-corridas.mjs corrida-*.json`, una
+variante por vez.
 
 Los JSON de las corridas no se guardan en el repo. Para repetirla sobre un cambio: las mismas tres variantes, cinco
 corridas de cada una intercaladas con las de `main`, y `node tools/rendimiento/resumir-corridas.mjs`.
