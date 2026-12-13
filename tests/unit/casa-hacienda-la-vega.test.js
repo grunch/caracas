@@ -1,10 +1,21 @@
 import { expect, it } from 'vitest'
 import { HITOS } from '../../src/hitos/datos/index.js'
+import { hitosConPlanta } from '../../src/hitos/plantas.js'
+import { poligonosConVida } from '../../src/hitos/datos/fases-geometricas.js'
 
-it('sitúa la casa de 1760 en 1772 y el volumen documentado tras la reforma en 1936', () => {
-  const casa = HITOS.find(h => h.id === 'casa-hacienda-la-vega')
-  expect(casa?.nace).toBe(1)
-  expect(casa.muere).toBe(0)
-  expect(casa.partes.filter(p => p.nace === 5).length).toBeGreaterThan(0)
-  expect(casa.partes.some(p => !p.nace)).toBe(true)
+const casa = HITOS.find(h => h.id === 'casa-hacienda-la-vega')
+const viva = (desde, hasta, epoca) => desde <= epoca && (!hasta || epoca < hasta)
+
+it.each([
+  [0, 0], [1, 1], [2, 1], [3, 1], [4, 1], [5, 4], [6, 4],
+])('en la época %i reserva y levanta las mismas %i crujías', (epoca, cantidad) => {
+  const partes = casa.partes.filter(p => viva(p.nace ?? casa.nace, p.muere ?? casa.muere, epoca))
+  const plantas = hitosConPlanta().filter(h => h.id === casa.id && viva(h.nace, h.muere, epoca))
+    .flatMap(h => h.planta)
+  expect(partes).toHaveLength(cantidad)
+  expect(plantas).toHaveLength(cantidad)
+  for (const campo of ['suprime', 'sinArboles']) {
+    const reservas = poligonosConVida(casa, campo).filter(f => viva(f.desde, f.hasta, epoca))
+    expect(reservas.map(f => f.poligono)).toEqual(plantas)
+  }
 })
