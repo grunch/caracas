@@ -3,17 +3,6 @@
   "marcas": [
     {
       "regla": "R9",
-      "elemento": "cine-continental",
-      "tipo": "hito pendiente",
-      "evidencia": "El plano de 1936 fija Padre Sierra y La Bolsa, sin dividir la acera oeste. El derivado de 1946 tiene 4 m/px. El IPC y Meza ubican la Casa n.º 22 entre el Ayacucho y el Continental (docs/cine-continental.md).",
-      "motivo": "El rótulo aproximado [8500, 7054] conserva la identidad de la sala sin atribuirle una planta inventada.",
-      "cierre": "Cotejar los planos de los permisos de 1935 y 1944 con fotos aéreas a escala y delimitar las tres parcelas.",
-      "fecha": "2026-12-12",
-      "pr": "https://github.com/grunch/caracas/pull/679",
-      "issue": "https://github.com/grunch/caracas/issues/660"
-    },
-    {
-      "regla": "R9",
       "elemento": "hotel-klindt",
       "tipo": "hito pendiente",
       "evidencia": "La marca va en el píxel [9049, 6723] del mosaico de 1936, en el cuadrante noroeste del cruce de La Torre. No hay hito que la sostenga: ningún plano del catálogo dibuja la huella del edificio (plano de Razetti de 1911, ventana x 8830–9160 · y 6600–6790: la manzana sale gris de x 9024 a La Torre, porque los edificios privados no se trazan; plano DCN de 1936, ventana x 8870–9120 · y 6630–6760: solo el recuadro rayado del Palacio de la Gobernación, x 8900–8975, y el resto bajo su rótulo; plano DCN de 1946, escaneo de 1950 a 0,64 m por píxel: un único polígono rayado que junta el palacio con lo contiguo, sin división interna). Tampoco hay estudio en grunch/miraflores, ni medidas publicadas: las fuentes solo dicen «tres pisos». Detalle en docs/hotel-klindt-georreferencia.json y docs/hotel-klindt-integracion.md.",
@@ -33,17 +22,6 @@
       "fecha": "2026-11-29",
       "pr": "https://github.com/grunch/caracas/pull/428",
       "issue": "https://github.com/grunch/caracas/issues/367"
-    },
-    {
-      "regla": "R9",
-      "elemento": "teatro-ayacucho",
-      "tipo": "hito pendiente",
-      "evidencia": "La marca va en el píxel [8516, 6988] del mosaico de 1936, en el frente oeste de la Avenida Sur 4 entre las esquinas Padre Sierra [8581,6 · 6865,4] y La Bolsa [8518 · 7127], metida 12 m en la manzana. No hay hito que la sostenga: ningún plano del catálogo dibuja la huella del teatro. El mosaico del plano DCN de 1936, leído a 4 aumentos en la ventana x 8380–8560 · y 6850–7150 (mosaico.tif y mosaico-costura.tif), deja esa manzana como un polígono liso de color de edificado, sin líneas de parcela ni de patio, a diferencia de la del Capitolio, que sale rayada; el derivado del plano DCN de 1946 llega a 4 m por píxel y a esa resolución no se lee una parcela; los planos de 1772, 1843, 1889, 1897, 1906 y 1911 son anteriores al teatro, inaugurado el 19-12-1925; el plano de Sosa de 1935 es una vista pictórica de fecha insegura y no se usa para medir ni para ubicar; el volcado de OpenStreetMap del repo trae solo calles, vías férreas y agua, sin edificios, y no hay estudio del teatro en grunch/miraflores. Detalle en docs/teatro-ayacucho-georreferencia.json y docs/teatro-ayacucho-integracion.md. Medido sobre los datos publicados (release datos-2026-11-30-ff08480, public/datos/ciudad.pak sha256 f62a92c30d81b570) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1936 y 1946 el punto cae sobre un techo de casa genérica, y en ninguna época cae sobre la reserva de un hito. La medición completa que pide R9 —punto contra hitos, casas Y calzada de la época— no está cerrada: la calzada no se midió acá.",
-      "motivo": "El teatro estuvo en pie en las dos épocas y dejarlo sin nombre sería peor que nombrarlo: el rótulo cae sobre las casas genéricas de la manzana del boulevard oeste del Capitolio. Se prefiere el rótulo con su incertidumbre declarada (hasta ±60 m a lo largo del frente, dicho en la marca y en la ficha) antes que inventar una huella y un volumen sin fuente: ninguna fuente leída publica una sola medida en metros.",
-      "cierre": "Una planta acotada o un levantamiento del teatro, o un plano de parcelas o de seguros de la cuadra posterior a 1925 (el Goad del catálogo es de 1897, anterior, y además es el plano índice: sus hojas de detalle no se hallaron en línea), más una altura publicada. Con eso el hito se instala y el límite se retira.",
-      "fecha": "2026-11-30",
-      "pr": "https://github.com/grunch/caracas/pull/444",
-      "issue": "https://github.com/grunch/caracas/issues/374"
     },
     {
       "regla": "R9",

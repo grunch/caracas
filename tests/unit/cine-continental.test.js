@@ -5,8 +5,11 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { HITOS } from '../../src/hitos.js'
 import { vivaEn } from '../../src/marcas.js'
 import { indexarEsquinas, resolver, sugerir } from '../../src/buscador.js'
-import { esquinas, sala } from '../../src/buscador/catalogo.js'
+import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
+import { lugaresBase } from '../../src/buscador/lugares-base.js'
+import { lugaresDe } from '../../src/buscador/lugares.js'
 
+const lugares = lugaresDe(HITOS)
 const cine = MARCAS.find(m => m.id === 'cine-continental')
 const teatro = MARCAS.find(m => m.id === 'teatro-ayacucho')
 
@@ -20,8 +23,19 @@ test('Sur 4 mantiene dos salas distintas al oeste de la calle y espacio para la 
     expect(oeste).toBeCloseTo(17.5, 0)
     expect(-.2362 * dx + .9717 * dy).toBeLessThan(134.6)
   }
-  expect(cine.hito).toBeUndefined()
-  expect(HITOS.some(h => h.id === cine.id)).toBe(false)
+  expect(cine.hito).toBe(cine.id)
+  const frente = [cine.id, 'casa-sur-4-22', teatro.id].map(id => HITOS.find(h => h.id === id))
+  let fin = -Infinity
+  for (const h of frente) {
+    expect(h.nace).toBe(5)
+    expect(h.muere).toBe(0)
+    expect(h.suprime).toEqual(h.planta)
+    const limites = h.planta[0].map(([x, y]) => (16 * x - 66 * y) / Math.hypot(16, 66) / 2)
+    expect(Math.min(...limites)).toBeGreaterThanOrEqual(fin)
+    if (Number.isFinite(fin)) expect(Math.min(...limites) - fin).toBeLessThan(.1)
+    fin = Math.max(...limites)
+    expect(lugares.find(l => l.id === h.id).aproximado).toBe(true)
+  }
   expect([4, 5, 6, 4].map(e => vivaEn(cine, e))).toEqual([false, true, true, false])
   const ficha = FICHAS[cine.id]
   expect(ficha.textos.map(([e]) => e)).toEqual([5, 6])
@@ -30,8 +44,14 @@ test('Sur 4 mantiene dos salas distintas al oeste de la calle y espacio para la 
   expect(ficha.dudas).toMatch(/aproximada/)
 })
 
+test('sin el catálogo diferido se conservan los nombres y la incertidumbre', () => {
+  const indice = indexarEsquinas([], { metro: .5, plaza: [8968.2, 6839], lugares: lugaresBase(HITOS) })
+  expect(resolver(indice, 'Metro’s Continental').lugar.aproximado).toBe(true)
+  expect(resolver(indice, 'Teatro Ayacucho').lugar.aproximado).toBe(true)
+})
+
 test('nombre y alias recuperan una sola ubicación local y conservan la época', () => {
-  const indice = indexarEsquinas(esquinas, { metro: .5, plaza: [8968.2, 6839], lugares: [sala] })
+  const indice = indexarEsquinas(esquinas, { metro: .5, plaza: [8968.2, 6839], lugares })
   for (const texto of ['Cine Continental', 'Metro’s Continental', "Metro's Continental", 'Metros Continental']) {
     const { lugar } = resolver(indice, texto, { epoca: 5 })
     expect(lugar.id).toBe(cine.id)
@@ -43,7 +63,7 @@ test('nombre y alias recuperan una sola ubicación local y conservan la época',
 
 test('una posición aproximada no sirve para orientar al visitante hacia otra dirección', () => {
   const indice = indexarEsquinas([{ nombre: 'Prueba', px: [8501, 7055] }], {
-    metro: .5, plaza: [8968.2, 6839], lugares: [sala],
+    metro: .5, plaza: [8968.2, 6839], lugares,
   })
   const ctx = { indice, epoca: 5, primera: 1, epocas: null }
   expect(responder(resolver(indice, 'Prueba'), ctx).texto).not.toContain('Continental')

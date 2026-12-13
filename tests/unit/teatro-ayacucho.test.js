@@ -23,13 +23,7 @@ function alSegmento(p, a, b) {
   return metros(p, [a[0] + t * dx, a[1] + t * dy])
 }
 
-describe('el Teatro Ayacucho se marca, pero no se modela (#374)', () => {
-  test('no hay hito: ninguna fuente da la huella, así que no se dibuja volumen', () => {
-    expect(HITOS.filter((h) => h.id === 'teatro-ayacucho')).toEqual([])
-    expect(marca().hito).toBeUndefined()
-    expect(marca().alto).toBeUndefined()
-  })
-
+describe('el Teatro Ayacucho con planta estimada (#660)', () => {
   test('la marca nace en 1936, no muere, y pasa la validación', () => {
     expect(validarMarcas(MARCAS, { hitos: HITOS, plano: PLANO })).toEqual([])
     expect(marca().nace).toBe(5)
@@ -37,7 +31,7 @@ describe('el Teatro Ayacucho se marca, pero no se modela (#374)', () => {
     const normal = normalizarMarcas(MARCAS, { hitos: HITOS, coords }).filter((m) => m.id === 'teatro-ayacucho')
     expect(normal).toHaveLength(1)
     expect(normal[0].nombres.map((n) => n.nombre)).toEqual(['Teatro Ayacucho'])
-    expect(normal[0].hito).toBeNull()
+    expect(normal[0].hito).toBe('teatro-ayacucho')
   })
 
   test('cae en el tramo de Avenida Sur 4 que dan las fuentes, del lado de enfrente del Capitolio', () => {

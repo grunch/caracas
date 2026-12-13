@@ -4,7 +4,13 @@ Tarea T82.TA del plan, para el [issue #374](https://github.com/grunch/caracas/is
 nada suyo: el único «Ayacucho» del repo es el puente del Guaire (#272), y #256 trata los teatros Caracas,
 Nacional y Principal, no este.
 
-## Qué se hizo y qué no
+## Actualización de la representación
+
+El [estudio de Sur 4](cine-continental.md) de #660 añade un modelo hipotético en
+1936 y 1946. Conserva la incertidumbre de ubicación de #374. El resto de este
+documento registra el estado anterior a esa reconstrucción.
+
+## Alcance original de #374
 
 **No se instala modelo 3D.** El issue lo pide en 1936 y 1946, y el teatro existía (se inauguró en 1925 y sigue
 en pie), pero **ningún plano del catálogo dibuja su huella** y **no hay estudio en el repo hermano

@@ -1,3 +1,4 @@
+import { surCuatro } from './sur-cuatro.js'
 import { yerbera } from './yerbera.js'
 import { hijosDios } from './hijos-dios.js'
 import { rotundaYConcordia } from './rotunda.js'
@@ -145,6 +146,7 @@ export const HITOS = Object.freeze([
   mercadoGanados, // #598: el Mercado de Ganados (n.º 33 de Mestre) en San Martín, como suelo, solo en 1889
   quintaGuzman, // #603: la Quinta Guzmán (rótulo de Mestre) junto al Cuartel San Carlos, solo en 1889
   yerbera, // #640: béisbol en San Agustín, 1936 y 1946
+  ...surCuatro, // #660: las dos salas y la Casa n.º 22
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

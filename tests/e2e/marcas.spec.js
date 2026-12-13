@@ -100,7 +100,7 @@ test('pasar el mouse por una marca vela las demás; al tocarla la cámara vuela 
     window.lab.marcas.alAbrirMarca = (m) => window.__abiertas.push(`callback:${m.id}`)
     addEventListener('abrirmarca', (e) => window.__abiertas.push(`evento:${e.detail.id}`))
   })
-  const cartel = page.locator('#marcas .marca.ver .tag', { hasText: 'Capitolio' })
+  const cartel = page.locator('#marcas .marca.ver .tag', { has: page.locator('b', { hasText: /^Capitolio$/ }) })
   await cartel.hover()
   await expect(page.locator('#marcas')).toHaveClass(/velo/)
   expect(await page.evaluate(() => window.lab.marcas.sobre)).toBe('capitolio')

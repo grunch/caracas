@@ -10,6 +10,10 @@ test('Sur 4 distingue las dos salas desde 1936 y encuentra el Continental con su
   await page.goto('/?sinintro&capture&sinsw&liviano&sombras=0')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.marcasDelMapa)
   await page.evaluate(() => window.lab.buscador.listo)
+  await page.waitForFunction(() => window.lab.hitos?.userData?.rangos)
+  const edificios = await page.evaluate(() => window.lab.hitos.userData.rangos
+    .filter(r => r.hasta > r.desde).map(r => r.id))
+  expect(edificios).toEqual(expect.arrayContaining(['cine-continental', 'casa-sur-4-22', 'teatro-ayacucho']))
   const cine = page.locator('#marcas .marca.ver .tag', { hasText: 'Cine Continental' })
   const teatro = page.locator('#marcas .marca.ver .tag', { hasText: 'Teatro Ayacucho' })
   for (const e of [5, 6, 4]) {

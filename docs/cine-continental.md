@@ -6,9 +6,9 @@ T82.CINE · [#660](https://github.com/grunch/caracas/issues/660)
 
 | Frente | Evidencia | Representación |
 |---|---|---|
-| N.º 20 · Teatro Ayacucho | Meza, p. 151 | Sigue en el punto de #374 |
-| N.º 22 · Casa entre las dos salas | Inventario del IPC, pp. 28–29 | Se conserva el espacio entre los rótulos. Sin linderos ni pin propio |
-| N.º 24 · Cine Continental | Meza, p. 153, nota 288 | Marca propia y ficha desde 1936 |
+| N.º 20 · Teatro Ayacucho | Meza, p. 151 | Arco, cuatro columnas y escalinata en el punto de #374 |
+| N.º 22 · Casa entre las dos salas | Inventario del IPC, pp. 28–29 | Casa baja de dos pisos con balcón, sin pin propio |
+| N.º 24 · Cine Continental | Meza, p. 153, nota 288 | Cine con marquesina, ficha y marca desde 1936 |
 
 El [inventario del IPC](https://www.academia.edu/36618563/Libertador_Construido)
 fecha la inauguración el 11 de enero de 1936 y sitúa la casa entre los cines.
@@ -19,7 +19,7 @@ los proyectistas Guillermo Salas y Félix Aguilú y el permiso ADIML 3497-A de e
 recoge el nombre Metro’s Continental en el anuncio de arrendamiento de enero de 1936.
 El alias sirve para buscar el cine. No se le atribuye vigencia hasta 1946 ni se reconstruye su letrero.
 
-## Cómo leer el punto
+## Cómo se estimó la posición
 
 Se usan los extremos del [frente georreferenciado del Ayacucho](teatro-ayacucho-georreferencia.json),
 en píxeles del mosaico DCN de 1936, a 0,5 m/px. El eje de Padre Sierra (8581,6 · 6865,4)
@@ -30,10 +30,34 @@ La acera oeste se estima a 5,52 m del eje. Ambas etiquetas entran otros 12 m hac
 Se mantiene el Ayacucho en (8516 · 6988). El punto del Continental (8500 · 7054)
 queda unos 34 m más hacia La Bolsa, siguiendo el eje del tramo. La separación se
 eligió para distinguir los carteles. La orientación hacia La Bolsa se toma como
-hipótesis de ordenación, no como medición. No se interpolaron anchos ni se repartió
-la cuadra en lotes iguales. La precisión es de cuadra. Si se toma el frente entero
+hipótesis de ordenación, no como medición. La precisión es de cuadra. Si se toma el frente entero
 como intervalo posible, el extremo más lejano está a unos 101 m del punto elegido.
 La posición aproximada no sirve de referencia para dar indicaciones a otros destinos.
+
+## Reconstrucción hipotética
+
+El modelo conserva los dos puntos de las salas. Como distan 33,96 m, se asignaron
+11 m a cada medio frente y 11,9 m al frente intermedio. La fachada mira al
+Capitolio. El frente de cada parcela queda a 11 m del punto hacia la calle.
+Son decisiones de dibujo. **Los planos no permiten medir los linderos.**
+
+- La [Guía de arquitectura y paisaje](https://guiaccs.com/obras/teatro-ayacucho/)
+  describe la simetría del Ayacucho, su gran arco entre dos cuerpos salientes,
+  cuatro columnas y una escalinata. La luneta, los vanos laterales y las
+  proporciones son interpretaciones. Se ensayaron 22 × 37 m y 14,2 m de altura.
+- La casa del n.º 22 ocupa 11,9 × 19 m. Se le dio una cubierta de tejas, un
+  balcón corrido y una altura de cornisa de 6,6 m para distinguirla de las salas.
+  El IPC documenta su posición relativa. Su aspecto aquí es conjetural.
+- El Continental ocupa 22 × 37 m. Se ensayó una composición art déco con
+  remate de 15,3 m, bandas de ventanas y marquesina verde y dorada. El letrero
+  identifica la sala. Ni las letras ni los colores reproducen un anuncio de época.
+  La atribución del anteproyecto no prueba cómo se ejecutó la fachada.
+
+Ambas salas tienen un vestíbulo y un volumen trasero con cubierta de zinc.
+Las tres plantas sustituyen a las casas genéricas y sirven de obstáculo al
+caminar. Los salientes sobre la acera quedan fuera de los rectángulos de colisión.
+Se retiraron las excepciones de hito pendiente de R9 para ambos años.
+La búsqueda advierte la imprecisión y excluye los tres puntos al dar indicaciones.
 
 ## Lo que cambia con el año
 
@@ -45,23 +69,21 @@ La posición aproximada no sirve de referencia para dar indicaciones a otros des
 
 El plano de 1936 no subdivide la manzana y el derivado de 1946 tiene 4 m/px.
 Las referencias a las aerofotografías de 1936 y 1945 (Meza, figs. 118 y 119)
-y a los permisos no sustituyen sus originales a escala. Para modelar se necesitan
-linderos, fondo y alturas comprobables, sin proyectar una vista posterior sobre ambos años.
-Se registran los dos límites R9. Todas las fuentes externas se citan para consulta.
-No se redistribuyen fotografías, facsímiles ni planos de terceros.
+y a los permisos no sustituyen sus originales a escala. Queda por contrastar
+la propuesta con los expedientes y revisar cada fecha por separado. No se
+redistribuyen fotografías, facsímiles ni planos de terceros.
 
 ## Comparación visual
 
-[Antes, desde el Capitolio en 1936](capturas/continental-660/base-1936-costado.webp).
-La arquitectura de fondo es genérica en todas las capturas. La ficha identifica
-la Casa n.º 22 entre ambas salas sin adjudicarle una de esas construcciones.
+[Antes de modelar, con las dos marcas](capturas/continental-660/rama-1936-costado.webp).
+Las vistas frontales ocultan los paneles de búsqueda y fechas para ver las fachadas.
 
 | Vista | 1936 | 1946 |
 |---|---|---|
-| Desde el Capitolio | ![Sur 4 en 1936](capturas/continental-660/rama-1936-costado.webp) | ![Sur 4 en 1946](capturas/continental-660/rama-1946-costado.webp) |
-| Planta | ![Frente en 1936](capturas/continental-660/rama-1936-arriba.webp) | ![Frente en 1946](capturas/continental-660/rama-1946-arriba.webp) |
+| Fachadas | ![Fachadas en 1936](capturas/continental-660/despues-1936-frente.webp) | ![Fachadas en 1946](capturas/continental-660/despues-1946-frente.webp) |
+| Desde el Capitolio | ![Sur 4 en 1936](capturas/continental-660/despues-1936-costado.webp) | ![Sur 4 en 1946](capturas/continental-660/despues-1946-costado.webp) |
+| Planta | ![Frente en 1936](capturas/continental-660/despues-1936-arriba.webp) | ![Frente en 1946](capturas/continental-660/despues-1946-arriba.webp) |
 
-Cámaras de comparación con color y nombres activos, sombras apagadas y ventana
-de 960 × 680. Desde el Capitolio se usó `{x:-230,z:91,dist:155,yaw:1.6,pitch:0.6}`.
-En planta se usó `{x:-230,z:77,dist:155,yaw:0,pitch:1.38}`. El encuadre deja
-las etiquetas fuera del panel de épocas.
+Para repetir las vistas con el visor en marcha y los datos de muestra instalados,
+ejecutar `node tests/e2e/capturas-sur-cuatro.mjs http://localhost:5199/ /tmp/sur4`.
+El script fija las cámaras y la ventana de 960 × 680. Guarda PNG, aquí convertidos a WebP.

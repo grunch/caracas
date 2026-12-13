@@ -5,9 +5,9 @@
  * al mandar a buscar). Todo lo que viene de afuera se escribe con textContent.
  */
 import './buscador.css'
+import { lugaresBase } from './lugares-base.js'
 import { Vector3 } from 'three'
 import { indexarEsquinas, resolver, sugerir } from '../buscador.js'
-import { lugaresDe } from './lugares.js'
 import { responder, pista, noEncontre, avisoDeError } from './prosa.js'
 import { crearGeocodificador } from './nominatim.js'
 import { crearGeo, elegirLugar } from './geo.js'
@@ -49,8 +49,9 @@ function crearRespuesta() {
  * el resultado (si no, salto). Devuelve { buscar, sugerir, limpiar, dibujar, listo, resultado, indice }.
  */
 export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, pedirCuadro, hitos = [], epoca = () => null, animar = true, geocodificador = crearGeocodificador() }) {
-  const opcionesIndice = { metro: plano.metro, plaza: plano.plaza, lugares: lugaresDe(hitos) }
-  let indice = indexarEsquinas([], opcionesIndice)
+  const opcionesIndice = { metro: plano.metro, plaza: plano.plaza }
+  // Si no llega el catálogo, siguen disponibles los hitos por su nombre.
+  let indice = indexarEsquinas([], { ...opcionesIndice, lugares: lugaresBase(hitos) })
   let geo = null
   let crece = null
   let crecePedido = null
@@ -62,7 +63,9 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
 
   // --- los datos: el diccionario de esquinas y el calce a WGS84 van en un trozo aparte del bundle ---
   const listo = Promise.all([
-    import('./catalogo.js').then((m) => { indice = indexarEsquinas(m.esquinas, { ...opcionesIndice, lugares: [...opcionesIndice.lugares, m.sala] }) })
+    import('./catalogo.js').then(({ esquinas, lugaresDe }) => {
+      indice = indexarEsquinas(esquinas, { ...opcionesIndice, lugares: lugaresDe(hitos) })
+    })
       .catch((e) => console.warn(`buscador: sin diccionario de esquinas (${e.message})`)),
     import('../../tools/geo/gcp/1936-wgs84.json').then((m) => { geo = crearGeo({ transformacion: m.default.transformacion, plano }) })
       .catch((e) => console.warn(`buscador: sin calce a WGS84 (${e.message})`)),
