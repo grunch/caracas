@@ -1,0 +1,36 @@
+// Posiciones en el mosaico DCN. Las cotas y el solar propuesto se explican en docs/sedes-691-706.md.
+export const sedesHistoricas = [
+  [691,"liceo-mexico",11382,7864,0,12,[[6,"Liceo Andrés Bello"]]],
+  [692,"experimental-venezuela",12348,7850,0,8,[[6,"Escuela Experimental Venezuela"]]],
+  [693,"hospital-pirineos",9894,4646,0,13,[[5,"Hospital de Pirineos"],[6,"Hospital Municipal de Niños"]]],
+  [694,"policlinica-caracas",9125,8255,1,8,[[5,"Policlínica Caracas"]]],
+  [695,"sinagoga-el-conde",11496,8138,1,10,[[6,"Sinagoga de El Conde"]]],
+  [696,"pasaje-linares",9396,7218,0,12,[[4,"Pasaje Linares"]]],
+  [697,"pasaje-capitolio",8682,6783,0,9,[[5,"Pasaje Capitolio"]]],
+  [698,"banco-caracas",8958,7620,1,10,[[4,"Banco Caracas"]]],
+  [699,"club-venezuela",9020,6236,1,7,[[3,"Casa del Marqués de Mijares"],[4,"Club Venezuela"]]],
+  [700,"edificio-phelps",9257,6467,0,30,[[6,"Edificio Phelps"]]],
+  [701,"teatro-avila",8465,7247,-1,16,[[6,"Teatro Ávila"]]],
+  [702,"cine-hollywood",10120,6887,0,14,[[6,"Cine Hollywood"]]],
+  [703,"cine-rialto",8825,6862,-1,14,[[5,"Teatro Rialto (Princesa)"],[6,"Cine Rialto"]]],
+  [704,"teatro-pimentel",9606,7602,0,12,[[5,"Teatro Pimentel"],[6,"Teatro Coliseo"]]],
+  [705,"cine-dorado",10070,8896,0,10,[[5,"Cine El Dorado"]]],
+  [706,"teatro-boyaca",10550,8453,2,15,[[6,"Teatro Boyacá"]]],
+].map(([numero,id,x,y,cuartos,alto,etapas]) => ({
+  numero,id,x,y,cuartos,alto,nace: etapas[0][0], nombre: etapas[0][1],
+  nombres: etapas.map(([e,n]) => [e,n,'Reconstrucción aproximada. Consulta la ficha para conocer sus límites.']),
+  fuente: 'Planos DCN y fuentes históricas en https://github.com/grunch/caracas/issues/'+numero,
+}))
+
+export const MARCAS_SEDES = sedesHistoricas.map(({id,alto,nombres,fuente}) => ({
+  id, hito:id, nivel:3, alto, nombres, fuente, dudas:'Posición y volumen aproximados.',
+}))
+
+// El acto de marzo no anticipa la vida ni la planta del templo construido.
+const templo = sedesHistoricas.find(h => h.numero === 695)
+MARCAS_SEDES.push({
+  id: 'primera-piedra-el-conde', x: templo.x, y: templo.y, nace: 5, muere: 6, nivel: 3,
+  nombre: 'Primera piedra de la sinagoga de El Conde',
+  nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
+  fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
+})

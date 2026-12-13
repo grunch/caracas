@@ -1,3 +1,4 @@
+import { sedes } from '../../src/hitos/datos/sedes.js'
 import { describe, it, expect, vi } from 'vitest'
 import { datosDeHitos, atenderHitos, pedirHitos } from '../../src/hitos-pedido.js'
 import { METRO } from '../../src/hitos/datos/marco.js'
@@ -88,6 +89,11 @@ it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Matern
  expect(referencia.rangos.some(r=>r.id==='maternidad')).toBe(false)
  expect(referencia.rangos.some(r=>r.id==='hotel-avila')).toBe(false)
  expect(futuro.rangos.filter(r=>r.id==='concordia')).toHaveLength(1)
- expect(futuro.rangos.every(r=>r.id.startsWith('silencio-')||r.id==='plaza-venezuela'||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad'||r.id==='hotel-avila'||r.id==='museo-pajaritos'||r.id==='bomberos-plaza-lopez'||r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico'||r.id==='liceo-fermin-toro'||r.id==='palacio-educacion'||r.id==='santuario-expiatorio')).toBe(true)
+ const nuevas = sedes.filter(h => h.nace === 6).map(h => h.id)
+ for(const id of nuevas) {
+  expect(futuro.rangos.filter(r=>r.id===id)).toHaveLength(1)
+  expect(referencia.rangos.some(r=>r.id===id)).toBe(false)
+ }
+ expect(futuro.rangos.every(r=>nuevas.includes(r.id)||r.id.startsWith('silencio-')||r.id==='plaza-venezuela'||r.id==='concordia'||r.id==='museo-ciencias'||r.id==='maternidad'||r.id==='hotel-avila'||r.id==='museo-pajaritos'||r.id==='bomberos-plaza-lopez'||r.id==='asilo-mendigos-cotiza'||r.id==='hospital-psiquiatrico'||r.id==='liceo-fermin-toro'||r.id==='palacio-educacion'||r.id==='santuario-expiatorio')).toBe(true)
  expect(futuro.indices.length/3).toBeLessThan(500_000)
 },15000)
