@@ -1,0 +1,60 @@
+{
+  "id": "plaza-venezuela",
+  "marco": "Píxeles del mosaico de 1936, 18600 × 14800, 0,5 m/px. Norte hacia arriba en la imagen, sin corregir la rotación de la cuadrícula.",
+  "busqueda": {
+    "referencia": "docs/evidencias/expansion-oriental-1946.json, OSM relation/3815752 (ODbL)",
+    "metrosCuadricula": [4749, -718],
+    "estimacionPx": [15298, 8836],
+    "criterio": "Solo orienta la búsqueda. La proyección del centro moderno extrapola los controles. Se ancla la marca en el centro del óvalo dibujado, unos 61 m al ENE de esa estimación."
+  },
+  "lecturas": [
+    {
+      "año": 1936,
+      "raster": "public/plano/medio.webp",
+      "recorte": "590x480+6438+3648",
+      "punto": [348, 220],
+      "observacion": "Carretera del Este, con un camino lateral, construcciones dispersas y parcelas con signos de cultivo al sur y al este. Sin isla ni fuentes. Ya existe el ensanche menor al oeste junto a la Escuela Experimental Tamanaco."
+    },
+    {
+      "año": 1946,
+      "raster": "public/plano/1946/grande.webp",
+      "recorte": "590x480+6438+3648 ampliado al 150 %, origen superior izquierdo",
+      "punto": [522, 330],
+      "centroPx": [15408, 8783],
+      "conversion": "x = (6438 + u/1,5) × 18600/8192, y = (3648 + v/1,5) × 14800/6518. Un píxel ampliado equivale a unos 0,757 m.",
+      "observacion": "Isla ovalada de unos 43 por 22 píxeles, dos círculos azules cerca de (509,325) y (535,336) y un rectángulo central. Sin rótulo propio. Venezuela se lee sobre una avenida al norte. Dos salidas al norte hacia la urbanización y el corredor de la actual Andrés Bello, una rama al noreste, carretera al oeste y sureste, salida al suroeste hacia el Guaire. No se prolongan las avenidas ni se les atribuye un destino a partir del recorte.",
+      "modelo": "Óvalo de 32 × 16 m a unos 24° al sur del este del papel. Bordes de calzada tomados a mano en el recorte, con cierres de los ramales aproximados. Incertidumbre gráfica de varios metros. Los símbolos no dan alturas, perfiles, colores, cantidad de chorros ni número o pose de los animales. Interpretamos dos estanques y una pareja de venados sobre pedestal."
+    }
+  ],
+  "decision": "Solo época 6. Espacio con hito, sin excepción R9 en specs/reglas/limites-1946.json. El parque los-caobos queda al oeste incluso contando sus caminos. Solo la isla bloquea el paso. La calzada retira en 1946 los techos genéricos 12481, 12482 y 12497 heredados del plano anterior. No se interpretan como demoliciones fechadas. No se modelan las reformas posteriores.",
+  "fuentes": [
+    {
+      "url": "https://guiaccs.com/obras/plaza-venezuela-y-urbanizacion-los-caobos/",
+      "uso": "Guía de Caracas, ficha 196. Urbanización, función de la redoma, promotor y proyectistas."
+    },
+    {
+      "url": "https://www.academia.edu/43709500/ENRIQUE_GARC%C3%8DA_MALDONADO_LA_GENERACI%C3%93N_DEL_28_Y_LA_REINVENCI%C3%93N_DE_LA_PLAZA",
+      "uso": "Entre Rayas 84, pp. 30–32. La memoria del proyecto citada allí habla de Plaza Monumental y dos fuentes luminosas. La leyenda retrospectiva de la figura 5 usa Plaza Venezuela. No encontramos un acta que fije el nombre oficial en 1946. Preferimos el nombre inaugural con el actual como alias."
+    },
+    {
+      "url": "https://fundaayc.com/2014/06/09/1941-plaza-monumental-los-caobos-hoy-plaza-venezuela/",
+      "uso": "Fotografía de la isla y noticia de la inauguración el 30 de marzo de 1941. No se reproduce la foto."
+    },
+    {
+      "url": "https://www.desdelaplaza.com/raiz/plaza-venezuela-espacio-publico-para-disfrute-caraquenos/",
+      "uso": "Diciembre de 1940 y atribución a Ernesto Maragall. Cronología de reformas. Referencia secundaria de #683."
+    },
+    {
+      "url": "https://haimaneltroudi.com/plaza-venezuela-un-espacio-de-arte-para-la-vida/",
+      "uso": "Atribuye la primera fuente a Eduardo Arnal y José Antonio De la Madrid. Sin contrato o plano firmado localizado, dejamos la autoría abierta."
+    },
+    {
+      "url": "https://www.icomos.org/images/DOCUMENTS/Secretariat/2014/18_April_2014/18April_2014_Uploads/VENEZUELA_document_18april2014.pdf#page=7",
+      "uso": "Sitúa la sustitución en 1945. El plano puede recoger un estado anterior a su publicación."
+    },
+    {
+      "url": "https://fundaayc.com/2018/05/20/la-plaza-venezuela/",
+      "uso": "Traslado de los venados en los años cincuenta y reformas. Conservamos el grupo inaugural como hipótesis por la doble taza y la pieza central todavía visibles en el plano. Para el distribuidor de 1954 véase docs/vialidad-posterior-1946.md [12]."
+    }
+  ]
+}
