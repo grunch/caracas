@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { estanqueCalvario, ETAPAS_ESTANQUE, AGUA_ESTANQUE } from '../../src/hitos/datos/estanque-calvario.js'
+import { estanqueCalvario, AGUA_ESTANQUE, CONCRETO_ESTANQUE } from '../../src/hitos/datos/estanque-calvario.js'
 import { ESTANQUE_1889, ESTANQUE_1911, ESTANQUE_1936, ESTANQUE_1946 } from '../../src/hitos/datos/estanque-calvario-trazado.js'
 import { PASEO_1889, PASEO_1911, PASEO_1936, PASEO_1946 } from '../../src/hitos/datos/calvario-paseo-trazado.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
@@ -36,12 +36,17 @@ const POR_EPOCA = { 3: [ESTANQUE_1889, PASEO_1889], 4: [ESTANQUE_1911, PASEO_191
 const dossier = JSON.parse(readFileSync(new URL('../../docs/estanque-calvario-georreferencia.json', import.meta.url), 'utf8'))
 
 describe('el estanque del acueducto en El Calvario (#596)', () => {
-  it('es un hito de agua a ras que nace con el plano de 1889 y sigue hasta hoy, sin planta', () => {
+  it('conserva el agua en 1889 y 1911 y la sustituye por la cubierta en 1936 y 1946 (#635)', () => {
     expect(HITOS.filter((h) => h.id === 'estanque-calvario')).toEqual([estanqueCalvario])
     expect([estanqueCalvario.nace, estanqueCalvario.muere]).toEqual([3, 0])
     expect(estanqueCalvario.planta).toEqual([])
-    expect(estanqueCalvario.partes.map((p) => [p.tipo, p.color, p.nace, p.muere])).toEqual(
-      ETAPAS_ESTANQUE.map(([nace, muere]) => ['suelo', AGUA_ESTANQUE, nace, muere]))
+    expect(CONCRETO_ESTANQUE).not.toBe(AGUA_ESTANQUE)
+    expect(estanqueCalvario.partes.map((p) => [p.tipo, p.capa, p.color, p.nace, p.muere])).toEqual([
+      ['suelo', 'agua', AGUA_ESTANQUE, 3, 4],
+      ['suelo', 'agua', AGUA_ESTANQUE, 4, 5],
+      ['suelo', 'cubierta', CONCRETO_ESTANQUE, 5, 6],
+      ['suelo', 'cubierta', CONCRETO_ESTANQUE, 6, 0],
+    ])
     for (const p of estanqueCalvario.partes) expect(p.triangulos.length).toBeGreaterThan(0)
   })
 
@@ -78,7 +83,7 @@ describe('el estanque del acueducto en El Calvario (#596)', () => {
 })
 
 describe('la marca y la ficha del estanque (#596)', () => {
-  it('está en las marcas, con su hito, y su punto cae en el agua de las cuatro épocas', () => {
+  it('está en las marcas, con su hito, y su punto cae dentro de los cuatro contornos', () => {
     expect(MARCAS.filter((m) => MARCAS_AGUA.includes(m))).toEqual([...MARCAS_AGUA])
     const [m] = MARCAS_AGUA
     expect([m.id, m.hito, m.clase]).toEqual(['estanque-calvario', 'estanque-calvario', undefined])
@@ -90,19 +95,23 @@ describe('la marca y la ficha del estanque (#596)', () => {
     expect(ficha.textos.map(([e]) => e)).toEqual([3, 4, 5, 6])
     expect(ficha.textos[0][1]).toMatch(/Macarao/)
     expect(ficha.textos[0][1]).toMatch(/No es el agua del Catuche/)
+    const [, , [, en1936], [, en1946]] = ficha.textos
+    for (const texto of [en1936, en1946]) expect(texto).toMatch(/1919.*1921/)
+    expect(en1936).toMatch(/1935/)
+    expect(en1946).toMatch(/probable/)
     expect(ficha.dudas).toMatch(/a ras del suelo, sin muros/)
   })
 })
 
-describe('ningún árbol en el agua del estanque (#596)', () => {
+describe('ningún árbol sobre el estanque (#596)', () => {
   it('cada contorno quita los árboles solo en su época', async () => {
     const { suprimirArbolesDeHitos } = await import('../../src/hitos/suprimir-arboles.js')
-    // Arrange: un árbol en la marca (dentro del agua de las cuatro épocas) y otro lejos, vivos de 1772 a hoy
+    // Arrange: un árbol en la marca (dentro de los cuatro contornos) y otro lejos, vivos de 1772 a hoy
     const datos = { n: 2, x: Uint16Array.from([6920, 6000]), y: Uint16Array.from([7255, 6000]), radio: new Float32Array(2).fill(3),
       silvestre: new Uint8Array(2), nace: new Uint16Array(2).fill(1), muere: new Uint16Array(2) }
     // Act
     const quedan = suprimirArbolesDeHitos(datos, [estanqueCalvario])
-    // Assert: el del agua vive en 1772 y 1843 y ya no desde 1889; el de afuera, entero
+    // Assert: el del estanque vive en 1772 y 1843 y ya no desde 1889; el de afuera, entero
     expect([quedan.nace[0], quedan.muere[0]]).toEqual([1, 3])
     expect([quedan.nace[1], quedan.muere[1]]).toEqual([1, 0])
     expect(quedan.n).toBe(2)
