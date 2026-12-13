@@ -80,6 +80,24 @@ it('el buscador mueve el liceo, conserva los alias y distingue los cambios de us
   expect(sitio('Hospital Municipal de Niños',5).nombre).toBe('Hospital de Pirineos')
 })
 
+it('fuera de las etapas en pie, el buscador responde con el nombre escrito (#704)', async () => {
+  const { lugaresDe }=await import('../../src/buscador/lugares.js')
+  const { indexarEsquinas,resolver }=await import('../../src/buscador.js')
+  const { HITOS_LIVIANOS }=await import('../../src/hitos/livianos.js')
+  const indice=indexarEsquinas([],{plaza:[8968,6839],metro:.5,lugares:lugaresDe(HITOS_LIVIANOS)})
+  const sitio=(nombre,epoca)=>resolver(indice,nombre,{epoca}).lugar
+  // en 1911 no existe ninguna de las dos etapas, y sin época no hay cuál elegir: manda lo escrito
+  for(const epoca of [null,4]) {
+    expect(sitio('Teatro Coliseo',epoca)).toMatchObject({nombre:'Teatro Coliseo',nace:6})
+    expect(sitio('Teatro Pimentel',epoca)).toMatchObject({nombre:'Teatro Pimentel',nace:5})
+  }
+  // con una etapa en pie gana ella, se escriba el nombre que se escriba
+  for(const nombre of ['Teatro Coliseo','Teatro Pimentel']) {
+    expect(sitio(nombre,5).nombre).toBe('Teatro Pimentel')
+    expect(sitio(nombre,6).nombre).toBe('Teatro Coliseo')
+  }
+})
+
 it('retira la huella escolar anacrónica sin anticipar el edificio', async () => {
   const { zonasDeSupresion } = await import('../../src/hitos/suprimir.js')
   const antes = zonasDeSupresion([sedes[1]]).filter(z => z.desde < 6)
