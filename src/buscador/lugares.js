@@ -1,3 +1,5 @@
+import { lugaresBase } from './lugares-base.js'
+
 /**
  * Los hitos (src/hitos.js) como lugares del buscador: se encuentran por su nombre o un alias y sirven de
  * referencia en la prosa ("la cuadra al norte de la Catedral"), para lo que hace falta el nombre con artículo.
@@ -35,10 +37,6 @@ const APODOS = Object.freeze({
   'estadio-san-agustin': { corto: 'el Stadium San Agustín', alias: ['Estadio Cerveza Caracas', 'La Yerbera'] },
 })
 
-/** hitos ({ id, nombre, x, y, nace, muere }) → lugares para `indexarEsquinas`. */
 export function lugaresDe(hitos) {
-  return hitos.filter((h) => h?.id && h.nombre && Number.isFinite(h.x) && Number.isFinite(h.y)).map((h) => Object.freeze({
-    id: h.id, nombre: h.nombre, corto: APODOS[h.id]?.corto ?? h.nombre, alias: APODOS[h.id]?.alias ?? [],
-    px: Object.freeze([h.x, h.y]), nace: h.nace ?? 0, muere: h.muere ?? 0,
-  }))
+  return lugaresBase(hitos, APODOS)
 }

@@ -98,7 +98,7 @@ export function indexarEsquinas(lista, { metro, plaza, lugares = [] }) {
       verificado: e.verificado === true, aLaPlaza: aLaPlaza(e.px),
     })))
   const sitios = Object.freeze(lugares.filter((l) => l?.nombre && esPunto(l.px)).map((l) => Object.freeze({
-    tipo: 'lugar', id: l.id, nombre: l.nombre, claves: Object.freeze([...new Set([l.nombre, ...(l.alias ?? [])].map(clave))]),
+    tipo: 'lugar', id: l.id, nombre: l.nombre, aproximado: l.aproximado, claves: Object.freeze([...new Set([l.nombre, ...(l.alias ?? [])].map(clave))]),
     px: Object.freeze([...l.px]), nace: l.nace ?? 0, muere: l.muere ?? 0, corto: l.corto ?? l.nombre, aLaPlaza: aLaPlaza(l.px),
   })))
   // por clave, las esquinas antes que los lugares y, entre iguales, la más cercana a la plaza

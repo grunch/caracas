@@ -23,6 +23,7 @@
  * entonces R9 de specs/13 le exige su hito o su límite «hito pendiente» en specs/reglas/limites-<año>.json
  * (lo comprueba tests/unit/limites-r9.test.js).
  */
+import { continental } from './cine-continental.js'
 import { MARCAS_PUENTES_CRUCES } from './puentes-cruces-datos.js'
 import { MARCAS_PUENTES_RESTANTES } from './puentes-restantes-datos.js'
 import { MARCAS_CIUDAD_UNIVERSITARIA } from './ucv-1946-datos.js'
@@ -65,6 +66,7 @@ const P06 = 'leyenda del plano de Razetti de 1906 (fuentes/mapas/1906-guiaccs-ra
 const CG = 'conocimiento general, sin cotejar'
 const L43 = (letra, nombre) => `leyenda del plano de Jesurún de 1843 (${letra} «${nombre}»)`
 const SIN_LEYENDA = 'Nombre de la época 1772 sin cotejar con la leyenda de ese plano.'
+
 
 export const MARCAS = Object.freeze([
   {id:'reurbanizacion-el-silencio',fuente:'https://entrerayas.com/a-66-anos-de-la-inauguracion-de-la-reurbanizacion-el-silencio/ · Geografía © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright',hito:'silencio-bloque-1',nombre:'Reurbanización El Silencio',nace:6,nivel:1,nota:'Siete bloques y dos plazas, inaugurados en 1945. En la vista del levantamiento de 1946.'},
@@ -239,13 +241,17 @@ export const MARCAS = Object.freeze([
   { id: 'teatro-nacional', hito: 'teatro-nacional', nombre: 'Teatro Nacional', x: 8785, y: 7964, nace: 4, nivel: 3, alto: 16,
     fuente: `${P11} («Teatro Nacional — Av. Sur — Esquina Los Cipreses»); ${P36} («Teatro Nacional»); inauguración el 11-6-1905: Fundación Arquitectura y Ciudad, https://fundaayc.com/2025/07/21/1905-inauguracion-del-teatro-nacional/; descripción: catálogo del IPC, citado por IAM Venezuela, https://iamvenezuela.org/2015/08/teatro-nacional/`,
     dudas: 'Inaugurado en 1905: por eso aparece desde 1911. Ninguna altura del dibujo está medida.' },
-  // Sin hito: ningún plano del catálogo dibuja la huella del teatro (docs/teatro-ayacucho-integracion.md).
+  { ...continental, hito: continental.id, alto: 15.3, nivel: 3,
+    nota: 'Sala de Sur 4 frente al Capitolio. Ubicación aproximada.',
+    fuente: 'Instituto del Patrimonio Cultural, Libertador, Lo construido, pp. 28–29, https://www.academia.edu/36618563/Libertador_Construido · Beatriz Meza Suinaga, El Palacio Federal Legislativo de Caracas, pp. 151–155, nota 288, https://es.scribd.com/document/697491205/Capitolio-Federal-de-Venezuela · José Miguel Acosta, El comercio del cine en Caracas, nota 7, https://es.scribd.com/document/462485884/el-comercio-del-cine-en-caracas-y-la-produccion-nacional-1935-a-1945-jose-acosta',
+    dudas: 'Se conoce la cuadra. El punto es aproximado y no mide la parcela (docs/cine-continental.md).' },
+  // Planta y alturas estimadas (docs/cine-continental.md).
   // El punto es el medio del frente oeste de la Avenida Sur 4 entre Padre Sierra y La Bolsa, metido 12 m en la
   // manzana; el teatro está en algún lugar de ese frente, con hasta ±60 m de error a lo largo (#374).
-  { id: 'teatro-ayacucho', nombre: 'Teatro Ayacucho', x: 8516, y: 6988, nace: 5, nivel: 3,
+  { id: 'teatro-ayacucho', nombre: 'Teatro Ayacucho', x: 8516, y: 6988, nace: 5, hito: 'teatro-ayacucho', alto: 14.2, nivel: 3,
     nota: 'El teatro-cine de Chataing, en la acera de enfrente del Congreso Nacional.',
     fuente: `Guía de arquitectura y paisaje de Caracas, ficha «16. Teatro Ayacucho, 1925» («F8 Avenida Sur 4, de La Bolsa a Padre Sierra»; «frente al Congreso Nacional, en pleno casco colonial»; «un gran arco apoyado sobre dos cuerpos sobresalientes»; «cuatro columnas y una escalinata»; aforo de «mil 300 espectadores»): https://guiaccs.com/obras/teatro-ayacucho/; Fundación Arquitectura y Ciudad, inauguración el 19-12-1925 («El día 19 de diciembre se inaugura, en el Boulevard Oeste del Capitolio, el Teatro Ayacucho», «diseñado por Alejandro Chataing», «capacidad para 1600 espectadores»): https://fundaayc.com/2014/05/05/1926-inauguracion-del-teatro-ayacucho/; las dos esquinas del tramo, rotuladas en el ${P36} (tools/geo/esquinas/1936-esquinas.json)`,
-    dudas: 'Sin huella: ni el plano de 1936 (la manzana sale lisa, sin parcelas) ni el de 1946 (4 m por píxel) dibujan el teatro, y no hay estudio en miraflores; por eso va solo como marca, sin volumen. El punto es el medio de la cuadra que da la dirección publicada: puede errar hasta 60 m a lo largo del frente. Las fuentes discrepan en el aforo (1600 según la FAC, 1300 según guiaccs) y el año aparece como 1925 en el título de la FAC y en guiaccs, y como 1926 en la URL de la FAC (docs/teatro-ayacucho-integracion.md).' },
+    dudas: 'Sin huella: ni el plano de 1936 (la manzana sale lisa, sin parcelas) ni el de 1946 (4 m por píxel) dibujan el teatro, y no hay estudio en miraflores; la reconstrucción es hipotética. El punto es el medio de la cuadra que da la dirección publicada: puede errar hasta 60 m a lo largo del frente. Las fuentes discrepan en el aforo (1600 según la FAC, 1300 según guiaccs) y el año aparece como 1925 en el título de la FAC y en guiaccs, y como 1926 en la URL de la FAC (docs/teatro-ayacucho-integracion.md).' },
   // Sin hito: ningún plano del catálogo dibuja la huella del hotel (docs/hotel-klindt-integracion.md).
   // El punto está en el frente norte de la Plaza Bolívar, del lado de La Torre y al este del rayado de la
   // Gobernación, metido 12 m en la manzana; el edificio ocupaba ese cuadrante, con ±30 m de error (#373).

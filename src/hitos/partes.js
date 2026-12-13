@@ -1,3 +1,4 @@
+import { surCuatro } from './sur-cuatro.js'
 import { gradasYerbera } from './gradas-yerbera.js'
 import {plazaBolivarModelo} from './plaza-bolivar.js'
 import {hijosDios} from './hijos-dios.js'
@@ -97,6 +98,7 @@ export const PARTES = Object.freeze({
   mataderoSanMartin(p, medidas) { mataderoSanMartin(p, medidas) },
   mataderoEmpedrado(p, medidas) { mataderoEmpedrado(p, medidas) },
   cerveceriaNacional(p, medidas) { cerveceriaNacional(p, medidas) },
+  surCuatro,
   hotelMajestic(p, medidas) { hotelMajestic(p, medidas) },
   panteon(p, medidas) { panteon(p, medidas) },
   sanFrancisco(p, medidas) { sanFrancisco(p, medidas) },

@@ -51,7 +51,7 @@ async function ver(page, epoca, vista = { x: 0, z: 40, dist: 800, yaw: 0, pitch:
   }, { epoca, vista })
   await page.waitForFunction(() => window.__cuadro === true)
 }
-const cartel = (page, nombre) => page.locator('#marcas .marca.ver .tag', { hasText: nombre })
+const cartel = (page, nombre) => page.locator('#marcas .marca.ver .tag', { has: page.locator('b', { hasText: nombre }) })
 
 test('tocar una marca abre su ficha: nombre, época, texto y fuente; sin fotos, lo dice', async ({ page }) => {
   const errores = []
