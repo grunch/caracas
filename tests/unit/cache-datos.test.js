@@ -679,6 +679,7 @@ describe('limpiarApp: el JS de otros builds no se acumula (#663)', () => {
   const VIGENTES = ['AAAAAAA1', 'BBBB-_B2']
   const deAhora = ['assets/main-AAAAAAA1.js', 'assets/main-BBBB-_B2.css']
   const deAntes = ['assets/main-ZZZZZZZ9.js', 'assets/volar-modo-YY-_YYY8.js']
+  const SOLA = { quien: 'la que avisa', ventanas: async () => ['la que avisa'] }
   const url = (ruta) => new URL(ruta, raiz).href
   async function conGuardado(opciones = {}) {
     const caches = cachesFalsas()
@@ -691,13 +692,23 @@ describe('limpiarApp: el JS de otros builds no se acumula (#663)', () => {
 
   it('borra los assets cuyo hash no es de este build, y nada más', async () => {
     const { s, quedan, datos } = await conGuardado()
-    expect(await s.limpiarApp(deAhora.map(url), async () => 1)).toBe(2)
+    expect(await s.limpiarApp(deAhora.map(url), SOLA)).toBe(2)
     expect(await quedan()).toEqual([...deAhora, 'datos/manifiesto.json', ''])
     expect(datos.size).toBe(1)
   })
   it('con otra pestaña abierta no borra: puede ser de un build anterior y pedir todavía sus módulos', async () => {
     const { s, quedan } = await conGuardado()
-    expect(await s.limpiarApp(deAhora.map(url), async () => 2)).toBe(0)
+    expect(await s.limpiarApp(deAhora.map(url), { quien: 'la que avisa', ventanas: async () => ['la que avisa', 'otra'] })).toBe(0)
+    expect(await quedan()).toHaveLength(6)
+  })
+  it('si la que avisó se cerró y queda una sola, vieja, no borra: todavía puede pedir sus módulos', async () => {
+    const { s, quedan } = await conGuardado()
+    expect(await s.limpiarApp(deAhora.map(url), { quien: 'la que avisa', ventanas: async () => ['la vieja'] })).toBe(0)
+    expect(await quedan()).toHaveLength(6)
+  })
+  it('si no se sabe quién avisó, no borra', async () => {
+    const { s, quedan } = await conGuardado()
+    expect(await s.limpiarApp(deAhora.map(url), { quien: undefined, ventanas: async () => [undefined] })).toBe(0)
     expect(await quedan()).toHaveLength(6)
   })
   it.each([
@@ -705,12 +716,12 @@ describe('limpiarApp: el JS de otros builds no se acumula (#663)', () => {
     ['la página no dice de qué build es', ['datos/ciudad.pak']],
   ])('no borra si %s', async (_, urls) => {
     const { s, quedan } = await conGuardado()
-    expect(await s.limpiarApp(urls.map(url), async () => 1)).toBe(0)
+    expect(await s.limpiarApp(urls.map(url), SOLA)).toBe(0)
     expect(await quedan()).toHaveLength(6)
   })
   it('sin la lista del build no borra nada', async () => {
     const { s, quedan } = await conGuardado({ huellasDelBuild: [] })
-    expect(await s.limpiarApp(deAhora.map(url), async () => 1)).toBe(0)
+    expect(await s.limpiarApp(deAhora.map(url), SOLA)).toBe(0)
     expect(await quedan()).toHaveLength(6)
   })
 })

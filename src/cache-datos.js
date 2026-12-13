@@ -267,11 +267,12 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     },
     /**
      * Borra de la caché el JS y el CSS de otros builds: cada despliegue deja los suyos. `urls`: lo que bajó la página
-     * que avisa; `ventanas()`: cuántas hay abiertas. Solo si esa página es de este mismo build y es la única: una
-     * pestaña vieja todavía puede pedir sus módulos, que el sitio ya no publica. Si no, quedan para otra visita.
-     * Devuelve cuántos borró.
+     * que avisa; `quien`: su id; `ventanas()`: los ids de las abiertas. Solo si esa página es de este mismo build y es
+     * la única: una pestaña vieja todavía puede pedir sus módulos, que el sitio ya no publica. No alcanza con contar:
+     * la que avisó se puede haber cerrado mientras se guardaba lo bajado, y la que queda ser la vieja. Si no, quedan
+     * para otra visita. Devuelve cuántos borró.
      */
-    async limpiarApp(urls, ventanas) {
+    async limpiarApp(urls, { quien, ventanas }) {
       const vigentes = new Set(huellasDelBuild)
       const esViejo = (url) => {
         if (!rutaEnElSitio(url, raiz)?.startsWith('assets/')) return false
@@ -279,7 +280,9 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         return huella !== null && !vigentes.has(huella)
       }
       const suyos = urls.filter((url) => rutaEnElSitio(url, raiz)?.startsWith('assets/'))
-      if (!vigentes.size || !suyos.length || suyos.some(esViejo) || (await ventanas()) !== 1) return 0
+      if (!quien || !vigentes.size || !suyos.length || suyos.some(esViejo)) return 0
+      const abiertas = await ventanas()
+      if (abiertas.length !== 1 || abiertas[0] !== quien) return 0
       const cache = await caches.open(CACHE_APP)
       const sobran = (await cache.keys()).map((p) => p.url).filter(esViejo)
       await Promise.all(sobran.map((url) => cache.delete(url)))

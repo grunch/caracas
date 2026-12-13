@@ -8,7 +8,7 @@ import { crearServidor } from './cache-datos.js'
 // los hashes de los assets de este build: los escribe el build (tools/rendimiento/huellas-del-build.mjs)
 const huellasDelBuild = '@@huellas-del-build@@'.split(' ')
 const servidor = crearServidor({ caches, pedir: (pedido, opciones) => fetch(pedido, opciones), raiz: self.registration.scope, huellasDelBuild })
-const ventanasAbiertas = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).length
+const ventanas = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).map((v) => v.id)
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(servidor.borrarCachesViejas().then(() => self.clients.claim())))
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => e.waitUntil(servidor.borrarCachesViejas
 // se borra el JS de los builds anteriores
 self.addEventListener('message', (e) => {
   const urls = e.data?.guardar
-  if (Array.isArray(urls)) e.waitUntil(servidor.guardarLoBajado(urls).then(() => servidor.limpiarApp(urls, ventanasAbiertas)))
+  if (Array.isArray(urls)) e.waitUntil(servidor.guardarLoBajado(urls).then(() => servidor.limpiarApp(urls, { quien: e.source?.id, ventanas })))
 })
 self.addEventListener('fetch', (e) => {
   const { request } = e
