@@ -1,4 +1,4 @@
-import { CircleGeometry, CylinderGeometry, RingGeometry, Float32BufferAttribute, QuadraticBezierCurve3, TubeGeometry, Vector3 } from 'three'
+import { CircleGeometry, CylinderGeometry, Float32BufferAttribute, LatheGeometry, QuadraticBezierCurve3, TubeGeometry, Vector2, Vector3 } from 'three'
 import { barra, bulto, caja, tronco } from './piezas.js'
 import { sobreElSuelo } from './objetos-plaza-mercado.js'
 
@@ -10,7 +10,8 @@ function fuente(p) {
   // El muro baja dentro de la isla por el desnivel. El agua queda bajo el labio.
   const muro = new CylinderGeometry(5.15, 5.15, 1.5, 20, 1, true)
   p.geo(muro.translate(0, -.09, 0), { color: piedra })
-  const borde = new RingGeometry(4.76, 5.15, 20).rotateX(-Math.PI / 2)
+  // Un anillo plano. RingGeometry sumaría su clase al JS que se baja al abrir; LatheGeometry ya está en él.
+  const borde = new LatheGeometry([new Vector2(5.15, 0), new Vector2(4.76, 0)], 20)
   p.geo(borde.translate(0, .66, 0), { color: piedra })
   const interior = new CylinderGeometry(4.76, 4.76, .14, 20, 1, true).scale(-1, 1, 1)
   p.geo(interior.translate(0, .59, 0), { color: 0xbba887 })
