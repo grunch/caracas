@@ -1,3 +1,4 @@
+import { hitosWorkerVite } from './tools/rendimiento/hitos-worker-vite.mjs'
 import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import { hitosLivianosVite } from './tools/rendimiento/hitos-livianos-vite.mjs'
@@ -22,7 +23,7 @@ export default defineConfig({
   // leen los shaders tal como están escritos
   plugins: [hitosLivianosVite(), ...(process.env.VITEST ? [] : [glslMinVite()])],
   // los workers, con three.js podado módulo a módulo (tools/rendimiento/three-workers-vite.mjs)
-  worker: { plugins: () => [threeEnWorkersVite()] },
+  worker: { plugins: () => [threeEnWorkersVite(), hitosWorkerVite()] },
   // dos páginas: el visor y «la ciudad edificio por edificio» (T71), que lo embebe como vitrina; y el service
   // worker, que tiene que quedar en la raíz y con nombre fijo (su alcance es la carpeta donde vive)
   build: {
