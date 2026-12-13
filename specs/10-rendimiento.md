@@ -289,6 +289,8 @@ casas salen con los mismos índices y no más lentas).
 - El plano general sube de **nivel** (2048 → 4096 → 8192) según la vista de destino y los píxeles del lienzo
   (`src/plano-niveles.js`); el de 8192 (12 MB) solo se baja si hace falta. Las máscaras de suelo y de rótulos
   empiezan en 2048 y suben con el plano.
+- De cerca se bajan las teselas finas de **adonde va la vista**, no las del camino, y las que venían para otro destino
+  se cortan (`src/teselas.js`, #663): cada una pesa más de 1 MB.
 - Un **service worker** (`src/sw.js`, `src/cache-datos.js`) guarda el JS, que lleva hash, y los datos con su
   sha256 de `datos/manifiesto.json` en la clave: después de un `datos:publicar` solo se baja lo que cambió. La
   página y el manifiesto van siempre a la red. Solo existe en el sitio construido; `?sinsw` lo da de baja.
