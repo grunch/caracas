@@ -70,6 +70,7 @@ const SIN_LEYENDA = 'Nombre de la época 1772 sin cotejar con la leyenda de ese 
 
 
 export const MARCAS = Object.freeze([
+  { id: 'casa-hacienda-la-vega', hito: 'casa-hacienda-la-vega', nivel: 3, nombres: [[1, 'Casa de la Hacienda La Vega', 'Casa de la hacienda cañera, fechada en 1760. Su volumen anterior a 1935 es aproximado.'], [5, 'Casa de la Hacienda La Vega', 'La casa tras la reconstrucción de Mujica en 1935.']], fuente: 'Guía de arquitectura y paisaje: https://guiaccs.com/obras/hacienda-la-vega/; ver las fuentes de la cronología en el hito.' },
   {id:'reurbanizacion-el-silencio',fuente:'https://entrerayas.com/a-66-anos-de-la-inauguracion-de-la-reurbanizacion-el-silencio/ · Geografía © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright',hito:'silencio-bloque-1',nombre:'Reurbanización El Silencio',nace:6,nivel:1,nota:'Siete bloques y dos plazas, inaugurados en 1945. En la vista del levantamiento de 1946.'},
   // --- el valle: sierra, cerro, río y quebradas ---
   { id: 'avila', clase: 'accidente', nombre: 'El Ávila', x: 9000, y: 2300, nace: 1, nivel: 1, nota: 'La sierra que cierra el valle por el norte.',
