@@ -21,7 +21,7 @@ const planta = cuerpos.map(c => c.pol.map(([a, b]) => [
 ]))
 
 export const edificio = {
-  id: 'puente-anauco-residencial', nombre: "Edificio Puente Anauco", x, y, eje, nace: 6, muere: 0,
+  id: 'edificio-anauco-residencial', nombre: "Edificio Puente Anauco", x, y, eje, nace: 6, muere: 0,
   planta, suprime: planta, sinArboles: planta,
   partes: [{ tipo: 'sedeHistorica', cuerpos }],
   fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/ · https://banesco-prod-2020.s3.amazonaws.com/wp-content/uploads/Caracas-en-450.pdf#page=260",

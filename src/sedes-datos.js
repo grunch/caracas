@@ -36,6 +36,6 @@ MARCAS_SEDES.push({
 })
 
 MARCAS_SEDES.push({
-  id: 'puente-anauco-residencial', hito: 'puente-anauco-residencial', nombre: "Edificio Puente Anauco", nivel: 3, alto: 13, nace: 6,
+  id: 'edificio-anauco-residencial', hito: 'edificio-anauco-residencial', nombre: "Edificio Puente Anauco", nivel: 3, alto: 13, nace: 6,
   fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
 })

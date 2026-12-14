@@ -3,7 +3,7 @@ import { HITOS } from '../../src/hitos/datos/index.js'
 import { MARCAS_SEDES } from '../../src/sedes-datos.js'
 
 it("Edificio Puente Anauco se incorpora en 1946 con su parcela propia", () => {
-  const hito = HITOS.find(h => h.id === 'puente-anauco-residencial')
+  const hito = HITOS.find(h => h.id === 'edificio-anauco-residencial')
   expect(hito).toBeDefined()
   expect([hito.nace, hito.muere]).toEqual([6, 0])
   expect(hito.planta[0].length).toBe(9)
