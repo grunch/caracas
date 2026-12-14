@@ -160,7 +160,10 @@ export const PARTES = Object.freeze({
    * Con `sobreTerreno`, cada vértice toma la cota del terreno que tiene debajo (un pavimento extenso, como una pista),
    * en vez de apoyarse en el ancla del hito.
    */
-  prismas(p, { sobreTerreno = false, ...medidas }) { prismas(sobreTerreno ? p.sobreTerreno() : p, medidas) },
+  prismas(p, { sobreTerreno = false, h = 0, ...medidas }) {
+    const suelo = sobreTerreno ? p.sobreTerreno() : p
+    prismas(h ? suelo.en(0, h, 0) : suelo, medidas)
+  },
 
   /**
    * Suelo leído de un plano: triángulos con techo y pared solo en el borde (src/hitos/suelo.js). Cada vértice va

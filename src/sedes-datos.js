@@ -34,3 +34,8 @@ MARCAS_SEDES.push({
   nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
   fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
 })
+
+MARCAS_SEDES.push({
+  id: 'granja-amparito', hito: 'granja-amparito', nombre: 'Granja Amparito (White Hall)', alto: 12, nivel: 3, nace: 5,
+  nota: 'Residencia de la familia Phelps. Ubicación probable.', fuente: 'https://fundaayc.com/2018/01/31/1912-granja-amparito/', dudas: 'Solar probable de la avenida Páez. El recorrido La Caracas que conocí sitúa White Hall detrás del museo, y el DCN dibuja una villa en la falda al sur de la intersección con Santander. El edificio de la ladera carece de rótulo. Cotas y orientación del frente interpretativas.',
+})
