@@ -31,3 +31,7 @@ npm run datos
 Sobre los árboles ya publicados, el filtro de vías despejó otras nueve copas en 1911 y veinte en cada uno de los cortes de 1936 y 1946. No reemplaza la regeneración desde los originales porque no puede recuperar árboles ya retirados. No se incluyen imágenes de archivo ni datos binarios.
 
 Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, el plano interior del Central de 1911 y la comprobación de cruces y puentes del resto de las líneas. Se mantienen los límites R9.
+
+## La terminal y el túnel
+
+El resumen publicado en el issue #273 del informe de Schiricke y Müller al MOP, fechado el 15 de mayo de 1891, distingue la terminal compartida de Caracas y el primer paradero de Palo Grande. El resumen le atribuye 240 m para el túnel. El original sigue pendiente de cotejo. Un relato de viaje de 1913 describe el paso al salir de la terminal y publica 285 m. La diferencia afecta a la distancia que se podría interpolar bajo El Calvario. Se conservan las dos cifras en la ficha de Caño Amarillo. Las bocas siguen sin posición comprobada. [Informe de 1891, pp. 268–272](https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda). [Bulletin of the Pan American Union, septiembre de 1913, pp. 391–392](https://upload.wikimedia.org/wikipedia/commons/d/d2/Bulletin_of_the_Pan_American_Union_1913-09-_Vol_37_Iss_3_%28IA_sim_bulletin-of-the-pan-american-union_1913-09_37_3%29.pdf#page=85).
