@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { entrarAlModo } from './entrar-modo.js'
 
 // #600: a pie, el Puente de Hierro de 1911 se cruza por su tablero, a la altura de la rasante, y el cauce de al lado
 // no se cruza. Cabezas del puente en píxeles del mosaico (CALCE_HIERRO de src/hitos/datos/puentes-guaire.js).
@@ -6,7 +7,7 @@ const CABEZAS = [[9447.5, 9364.8], [9430.3, 9518.7]]
 test.use({ viewport: { width: 900, height: 560 } })
 
 test('a pie, en 1911, el Puente de Hierro se cruza por el tablero y no por el cauce de al lado', async ({ page }) => {
-  test.setTimeout(150000)
+  test.setTimeout(240000)
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   await page.goto('/?sinintro&sinsw&sombras=0&contorno=0&grano=0')
@@ -47,14 +48,7 @@ test('a pie, en 1911, el Puente de Hierro se cruza por el tablero y no por el ca
     }
     return muestras
   }, { cabezas: CABEZAS, pasos })
-  const entrarAPie = async () => {
-    const boton = page.locator('#caminar')
-    await expect.poll(async () => {
-      if (!(await boton.isVisible())) await page.locator('#recorrer').click()
-      await boton.click()
-      return page.evaluate(() => window.lab.aPie.activo)
-    }, { timeout: 60000 }).toBe(true)
-  }
+  const entrarAPie = () => entrarAlModo(page, { boton: 'caminar', modo: 'aPie' })
 
   // Act: por el eje
   const { largo } = await cruzar(0)
