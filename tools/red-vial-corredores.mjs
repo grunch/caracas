@@ -1,3 +1,4 @@
+import { EJE_CANDELARIA_1843 } from '../src/hitos/datos/candelaria-1843.js'
 import { VIAS_1889 } from '../src/hitos/datos/ferrocarriles-vias-1889.js'
 import { VIAS_1911 } from '../src/hitos/datos/ferrocarriles-vias-1911.js'
 import { etapaDePlano, SISTEMA_RED, VERSION_RED } from './red-vial-lib.mjs'
@@ -56,12 +57,9 @@ export function transporte(fuentes, atlas) {
   agregar(
     'candelaria:1843',
     'calle',
-    [
-      [11420, 7160],
-      [11548, 7181],
-    ],
+    EJE_CANDELARIA_1843,
     [1843],
-    'Letra x hacia f. Rumbo del damero y 65 m estimados en docs/caminos-avenidas-evidencia.md',
+    'Doble trazo de Jesurún: de la cuadra anterior a la x hacia f, hasta la margen oeste. docs/candelaria-1843.md',
   )
   for (const [id, nombre, año, ancho, eje] of salidas)
     agregar(
