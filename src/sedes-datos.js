@@ -34,3 +34,10 @@ MARCAS_SEDES.push({
   nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
   fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
 })
+
+MARCAS_SEDES.push({
+  id: 'templo-vega', hito: 'templo-vega', alto: 8, nivel: 3, nace: 1,
+  nombres: [[1, 'Iglesia del pueblo de La Vega', 'Templo colonial de tres naves. Solar aproximado en el margen del plano.'],
+    [2, 'Templo parroquial de La Vega', 'Reconstrucciones posteriores a 1812. Volumen esquemático.']],
+  fuente: 'https://guiaccs.com/obras/plaza-bolivar-de-la-vega/',
+})
