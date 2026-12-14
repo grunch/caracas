@@ -7,6 +7,8 @@ import { lugaresBase } from './lugares-base.js'
  * Un hito sin entrada acá igual entra, con su nombre tal cual.
  */
 const APODOS = Object.freeze({
+  'casa-escofet': { corto: 'la casa de Jaime Escofet', alias: ['Casa Escofet'] },
+  'hotel-madrid': { corto: 'el Hotel Madrid', alias: ['Edificio Alcázar'] },
   'plaza-venezuela': { corto: 'la Plaza Monumental', alias: ['Plaza Venezuela', 'Plaza Monumental de Los Caobos'] },
   'plaza-bolivar': { corto: 'la Plaza Bolívar', alias: ['Plaza Mayor'] },
   catedral: { corto: 'la Catedral', alias: ['Catedral'] },
