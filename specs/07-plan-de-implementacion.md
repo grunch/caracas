@@ -137,6 +137,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T42.90 | Cronología documentada de 1772: issue #90 | T42, T43 | Marca, ficha y transición a épocas posteriores | ✅ [PR #229](https://github.com/grunch/caracas/pull/229); validación visual humana pendiente |
 | T42a | **Candelaria desde 1772**: rótulo y ficha respaldados por la visita de Martí | T42, T43 | Cronología corregida, referencias posteriores conservadas; issue #89 | ✅ [PR #228](https://github.com/grunch/caracas/pull/228) |
 | T43 | Fichas con fotos de época (Commons, autor, fecha, licencia) y visor de fotos | T42 | cada marca abre su ficha con fotos acreditadas | ✅ #43 |
+| T43.IMG | Abrir la ficha con la imagen más antigua (#748) | T43 | Orden por año representado e identificador en todas las épocas | 🔄 En revisión |
 | T44 | Intro y "Acerca": qué estás viendo, la Caracas de cada época, fuentes y créditos (incluida la inspiración de @mormonnegro) | T25 | intro con todas las fuentes y licencias | ✅ #44 |
 
 ## Fase 5 · Lo de hoy y el buscador

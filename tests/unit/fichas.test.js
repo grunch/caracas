@@ -72,17 +72,27 @@ describe('contenidoDeFicha', () => {
     expect(en1889.titulo).toBe('Plaza Bolívar')
     // el párrafo que rige va primero; los demás, después y en orden
     expect(en1889.parrafos.map((p) => [p.año, p.rige])).toEqual([[1889, true], [1772, false]])
-    expect(en1889.fotos.map((f) => [f.id, f.deEpoca])).toEqual([['estatua', true], ['mercado', false], ['damero', false]])
+    expect(en1889.fotos.map((f) => [f.id, f.deEpoca])).toEqual([['mercado', false], ['estatua', true], ['damero', false]])
     expect(en1889.hayDeEpoca).toBe(true)
 
     const en1936 = contenido('plaza-bolivar', 5)
-    expect(en1936.fotos.map((f) => [f.id, f.deEpoca])).toEqual([['damero', true], ['mercado', false], ['estatua', false]])
+    expect(en1936.fotos.map((f) => [f.id, f.deEpoca])).toEqual([['mercado', false], ['estatua', false], ['damero', true]])
   })
 
   it('si ninguna foto es de la época elegida, van todas en orden y sin destacar', () => {
     const c = contenido('plaza-bolivar', 1)
     expect(c.fotos.map((f) => f.id)).toEqual(['mercado', 'estatua', 'damero'])
     expect(c.hayDeEpoca).toBe(false)
+  })
+
+  it('ordena por año representado, desempata por id y deja las imágenes sin año al final', () => {
+    const fotos = [
+      foto('sin-fecha', [3], ['catedral'], null),
+      { ...foto('publicada-despues', [], ['catedral'], 1853), fecha: 'publicada en 1878' },
+      { ...foto('acuarela', [], ['catedral'], 1853), fecha: 'hacia 1853' },
+    ]
+    expect(contenido('catedral', 3, { fotos }).fotos.map(f => f.id))
+      .toEqual(['acuarela', 'publicada-despues', 'sin-fecha'])
   })
 
   it('solo trae las fotos de la marca', () => {
