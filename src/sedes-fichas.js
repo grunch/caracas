@@ -1,4 +1,24 @@
 export const FICHAS_SEDES = Object.freeze({
+  'templo-vega': {
+    textos: [
+      [1, 'En 1772 el obispo Martí visitó la iglesia del pueblo de La Vega, que ya mostraba problemas en su cubierta. El modelo recoge su organización en tres naves.'],
+      [2, 'El terremoto de 1812 arruinó el templo y los vecinos discutieron el traslado a Las Barrancas. El modelo representa la tipología transmitida para las reconstrucciones, cuyas fechas y dimensiones se desconocen.'],
+      [5, 'La foto aérea de 1936 sitúa el casco al sur de la hacienda. La Guía de arquitectura y paisaje describe un templo de tres naves en el solar de la iglesia inaugurada en 1970.'],
+    ],
+    dudas: 'Solar aproximado sobre el margen de la hoja. La documentación disponible no permite individualizar las sucesivas fachadas.',
+  },
+  'gran-hotel-caracas': {
+    textos: [
+      [3, 'En 1889 Baiz Pereira y Salas operaban el Gran Hotel en el antiguo local del León de Oro. Su primera fachada se desconoce.'],
+      [4, 'Juan Rodríguez Cordero reconstruyó el edificio y reabrió el hotel en 1909. Las fotos muestran balcones individuales sobre la calle y una galería sobre el patio.'],
+      [5, 'Una nueva reforma en 1921 acompañó el nombre Gran Hotel Caracas. A fines de los años treinta el establecimiento dejó paso al Teatro Ávila.'],
+    ],
+    dudas: 'Las cotas y el patio son aproximados. Las fotos no permiten aislar los cambios exteriores de 1921.',
+  },
+  'waldorf': {
+    textos: [[6, "El hotel abrió en 1944 en la calle Las Industrias. El alzado previo a la intervención muestra planta baja y tres niveles de habitaciones. El frente horizontal lindaba al sur con dos residencias independientes."]],
+    dudas: "La fachada inicial ocupa el tramo norte del conjunto. La medianera y el fondo son aproximados. La torre y el estacionamiento de la ampliación son posteriores.",
+  },
   'edificio-anauco-residencial': {
     textos: [[6, "En la esquina de Puente Anauco se levantaba esta casa de apartamentos. El extremo redondeado y sus balcones se reconocen en la fotografía anterior a la integración con el hotel."]],
     dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
