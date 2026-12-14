@@ -326,7 +326,7 @@ Comprobado en el código de `origin/main` `97070ea8` (`src/hitos/datos/`, `src/m
 | Plaza Henry Clay | Suelo propio desde 1889 (`plaza-washington`) | #505 (#390) |
 | Escuela de Música | Hito desde 1936 | #463 |
 | ñ «Hospital de Lazarinos» | Nada: #521 lo da por otro solar, sin ubicarlo | — |
-| Viaducto Unión | Nada nuevo en el código: sigue la marca de 1936, sin ficha; el paseo de El Calvario de 1889 (#516) usa el pie del viaducto como punto de calce | #516 solo lo usa |
+| Viaducto Unión | Marca desde 1889, ficha por época y expediente de los planos de Mestre y Razetti | [Expediente](corredores.md#viaducto-unión-y-persistencia) |
 | Puentes a–h | Ubicados y documentados en `docs/puentes-quebradas-evidencia.md`; los planos de 1911 y 1946 se leyeron en #523 | #313, #523 |
 
 ## Criterios del issue
@@ -336,21 +336,15 @@ Comprobado en el código de `origin/main` `97070ea8` (`src/hitos/datos/`, `src/m
 | Matriz de elementos, ubicación, fechas y fuentes por afirmación | Hecha para los 36 elementos (32 de 1843 y 4 de 1936); fechas solo donde hay fuente (s, Viaducto Unión, Escuela de Música); por `ubicacion.estado`: 17 ubicadas (F, O, l, m, o, p, q, r, t, u, v, w y Campo de Marte en 1843; las 4 de 1936), ninguna candidata, 18 en otro documento (D, Q, S, n, a–h, s, x, y, z, Catia, Vega), 1 nombrada sin ubicar (ñ, buscada en todo el dibujo); ninguna queda «no buscada» |
 | Contradicciones y datos desconocidos explícitos | La fecha del Viaducto Unión (1886 según Almandoz, sin documento citado); el nombre de la plaza (Washington / Henry Clay, sin fecha del cambio); las lecturas dudosas (e, ñ, Catia) conservadas; la Q, ilegible sobre el escaneo; O/o y P/p, que el dibujo no distingue por el tamaño y se asignan por eliminación; la u, empastada en el facsímil y leída en el ejemplar con sello; la r, la u y la ñ, que 1889 no deja identificar |
 | Comparación con lo implementado y correcciones listas para código | Hecha y al día: de las nueve propuestas, dos aplicadas (Escuela de Música; la l en la marca `universidad`, aquí), dos resueltas de otro modo (Plaza Washington, San Felipe Neri) y cinco decididas por el responsable en #575 (tres aplicadas, dos no), en [Correcciones decididas](#correcciones-decididas) |
-| Referencias visuales con procedencia, fecha y licencia | **Sin cumplir**: no hay imagen de ninguno de estos equipamientos en `fuentes/imagenes/`; no se buscó |
-| Expedientes de Viaducto Unión y Plaza Henry Clay | Plaza Henry Clay: cerrado con #505 (suelo, marcas, fichas y `docs/plazas-centro-georreferencia.json`). Viaducto Unión: nace en 1889 con las leyendas de Mestre y Razetti (#575); **sin ficha ni expediente propio** |
+| Referencias visuales con procedencia, fecha y licencia | [Recortes de los signos](capturas/equipamientos-267/) y [vista publicada en enero de 1917 con procedencia y estado de derechos](corredores.md#fuentes-específicas-del-viaducto-unión). Se enlaza la reproducción de la UNIA para consulta. |
+| Expedientes de Viaducto Unión y Plaza Henry Clay | Plaza Henry Clay: cerrado con #505 (suelo, marcas, fichas y `docs/plazas-centro-georreferencia.json`). Viaducto Unión: nace en 1889 con las leyendas de Mestre y Razetti (#575); [ficha, dimensiones gráficas y referencias visuales](corredores.md#viaducto-unión-y-persistencia) |
 | Sedes de la Escuela de Música y del Liceo Andrés Bello | **Las dos cumplidas**: la Escuela de Música con el decreto del 4-8-1887 y la obra de Chataing de 1903-1904 (`docs/escuela-musica-integracion.md`, PR #463); el Liceo Andrés Bello de 1936 es la casona de San Lázaro (`docs/religiosos-integracion.md`, PR #521), no el edificio de 1945 de la avenida México |
 | Implementación derivada con pruebas y capturas | La que hubo vino por sus propios issues (#463, #456, #505, #521), con sus pruebas y capturas; de este atlas salen las siete marcas de 1843 de la F, la m, la o, la p, la q, la t y la w, y el nacimiento en 1889 del Viaducto Unión (`tests/unit/equipamientos-1843-marcas.test.js`, capturas `marca-*.jpg`) |
 
-## Balance previo al cotejo de transporte
+## Resultado del cotejo
 
-Actualización en [Viaducto Unión y persistencia](corredores.md#viaducto-unión-y-persistencia), con ficha y comparación de los siete puntos. Los pendientes de abajo reflejan el estado anterior.
+La lectura de dos ejemplares de Jesurún confirmó la u y dejó una sola letra sin localizar, la ñ. El atlas conserva esa incertidumbre. La matriz distingue las ubicaciones del mapa de los edificios identificados en fuentes independientes.
 
-- ~~Buscar en el dibujo las letras l, m, ñ, p, r, u y confirmar las candidatas F y q~~ y ~~los recortes legibles de
-  la leyenda y de cada letra en el repo~~: hechos el 5-12-2026. Queda la u como candidata (letra borrosa) y la ñ sin
-  hallar; una lectura de otro ejemplar (el de guiaccs.com, con sello, `fuentes/mapas/1843-guiaccs-jesurun-con-sello/`)
-  podría decidirlas. **Hecho**: con ese ejemplar la u quedó ubicada; la ñ sigue sin hallarse en ninguno de los dos.
-- Leer los planos de 1889, 1911 y 1946 para la persistencia de cada equipamiento de 1843 (hoy solo la de los que
-  otro documento ya leyó).
-- El expediente propio del Viaducto Unión (ficha, fecha con fuente primaria, huella). Las cinco correcciones ya están decididas ([Correcciones decididas](#correcciones-decididas)).
-- Leer en 1889 y 1911 la persistencia de las siete marcas nuevas de 1843, que por ahora mueren en 1889 por falta de lectura.
-- Referencias visuales con licencia, o la constancia de que se buscaron y no hay.
+El [cotejo posterior](corredores.md#viaducto-unión-y-persistencia) registra por separado qué dibujan Mestre, Razetti y la DCN para F, m, p, q, w, o y t. El rótulo «Coliseo» de 1946 en el entorno de la m, por ejemplo, no permite prolongar la vida del teatro de 1843 hasta ese año. Los demás signos conservan la lectura y las referencias de su fila en la matriz.
+
+Para el Viaducto Unión, la identificación del paso se apoya en la leyenda de 1889 y en la de 1911. La fecha de 1886 procede de fuentes secundarias. La fotografía reproducida en 1917 prueba que para entonces se publicaba una vista con ese nombre. Se desconocen su fecha de toma y los derechos de reproducción. [Fuentes del expediente](corredores.md#fuentes-específicas-del-viaducto-unión).
