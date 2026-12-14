@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test'
+import { entrarAlModo } from './entrar-modo.js'
 
 // A pie (T60): baja a la calle, camina con el teclado, no tapa los años y vuelve al mapa con Esc.
 test.use({ viewport: { width: 900, height: 560 } })
 
 test('«Caminar» baja a la calle; W camina, las flechas no mueven el mapa y Esc vuelve a la vista de antes', async ({ page }) => {
+  test.setTimeout(240000) // espera a que lleguen las casas: la entrada sola puede llevar 120 s
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
@@ -12,12 +14,7 @@ test('«Caminar» baja a la calle; W camina, las flechas no mueven el mapa y Esc
   const boton = page.locator('#caminar')
   await expect(page.locator('#recorrer')).toBeVisible()   // los modos, bajo «Recorrer»
   // las casas llegan después de ready: el botón entra cuando están
-  // los modos están bajo «Recorrer»: se abre si hace falta (el clic se repite hasta que lleguen los datos)
-  await expect.poll(async () => {
-    if (!(await boton.isVisible())) await page.locator('#recorrer').click()
-    await boton.click()
-    return page.evaluate(() => window.lab.aPie.activo)
-  }, { timeout: 60000 }).toBe(true)
+  await entrarAlModo(page, { boton: 'caminar', modo: 'aPie' })
 
   await expect(page.locator('body')).toHaveClass(/modo-caminar/)
   await expect(boton).toHaveText('Volver al mapa')
