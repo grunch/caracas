@@ -15,6 +15,10 @@ export const FICHAS_SEDES = Object.freeze({
     ],
     dudas: 'Las cotas y el patio son aproximados. Las fotos no permiten aislar los cambios exteriores de 1921.',
   },
+  'waldorf': {
+    textos: [[6, "El hotel abrió en 1944 en la calle Las Industrias. El alzado previo a la intervención muestra planta baja y tres niveles de habitaciones. El frente horizontal lindaba al sur con dos residencias independientes."]],
+    dudas: "La fachada inicial ocupa el tramo norte del conjunto. La medianera y el fondo son aproximados. La torre y el estacionamiento de la ampliación son posteriores.",
+  },
   "liceo-mexico": {
     "textos": [
       [

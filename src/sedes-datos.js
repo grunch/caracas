@@ -47,3 +47,8 @@ MARCAS_SEDES.push({
   nombres: [[3, 'Gran Hotel', 'En el antiguo local del León de Oro.'], [4, 'Gran Hotel', 'Reconstruido por Juan Rodríguez Cordero en 1909.'], [5, 'Gran Hotel Caracas', 'Nombre adoptado en la reforma de 1921.']],
   fuente: 'https://fundaayc.com/2026/06/17/1909-gran-hotel-caracas/',
 })
+
+MARCAS_SEDES.push({
+  id: 'waldorf', hito: 'waldorf', nombre: "Hotel Waldorf", nivel: 3, alto: 15, nace: 6,
+  fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "La fachada inicial ocupa el tramo norte del conjunto. La medianera y el fondo son aproximados. La torre y el estacionamiento de la ampliación son posteriores.",
+})
