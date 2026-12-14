@@ -1,24 +1,24 @@
-import { MARCAS_ALCABALAS, MARCAS_AVENIDAS } from './caminos-datos.js'
+import { MARCAS_AVENIDAS } from './caminos-datos.js'
 
 export const FICHAS_TRANSPORTE = {
   ...Object.fromEntries(MARCAS_AVENIDAS.map(m=>[m.id,{textos:[[5,m.nota]],dudas:m.dudas}])),
-  ...Object.fromEntries(
-    MARCAS_ALCABALAS.map((m) => [
-      m.id,
-      {
-        textos: m.nombres.map(([e, n]) => [
-          e,
-          e === 2
-            ? 'Jesurún señala la alcabala con la letra x en la salida hacia el puente de Anauco. La esquina que después lleva su nombre está unos 55 metros al oeste.'
-            : 'El plano conserva el nombre «' +
-              n +
-              '». El punto sigue la esquina del plano de 1936 para comparar los distintos rótulos.',
-        ]),
-        hoy: 'El punto indica el entorno de la antigua salida de la ciudad.',
-        dudas: m.dudas,
-      },
-    ]),
-  ),
+  'alcabala-candelaria-1843': {
+    textos: [[2, 'La x en el plano de Jesurún identifica la Alcabala de Candelaria sobre la salida oriental de la ciudad. La letra f del puente de Anauco está unos 65 metros más al este.']],
+    dudas: 'El signo localiza el puesto. El plano carece de una planta que permita reconstruir su edificio.',
+  },
+  'alcabala-candelaria': {
+    textos: [[3, 'Alcabala es el nombre de esta esquina en los planos posteriores. La x con la que Jesurún situó el antiguo puesto de Candelaria en 1843 cae unos 55 metros más al este.']],
+    dudas: 'El topónimo por sí solo no demuestra que siguiera funcionando un puesto de cobro.',
+  },
+  'alcabala-sur': {
+    textos: [[3, 'Mestre rotula la esquina Alcabala Sur.'], [4, 'Razetti conserva el topónimo Alcabala.'],
+      [5, 'La hoja de 1936 registra Alcabala Vieja.'], [6, 'La hoja de 1946 vuelve a rotularla Alcabala.']],
+    dudas: 'El cambio de nombre no permite fechar el traslado de un puesto fiscal.',
+  },
+  'alcabala-vega': {
+    textos: [[4, 'La salida occidental pasa por la esquina que Razetti llama Alcabala Palo Grande.'], [5, 'En la hoja de 1936 la esquina figura como Alcabala, en el corredor de San Martín.']],
+    dudas: 'La marca sigue el nombre de la esquina a través de las hojas. La arquitectura de la alcabala se desconoce.',
+  },
   'viaducto-union': {
     textos: [
       [

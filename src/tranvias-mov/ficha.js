@@ -24,6 +24,11 @@ export const FUENTES_TRANVIAS = congelar({
     corto: 'Morrison',
     url: 'https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/cs.html',
   },
+  cilento: {
+    nombre: 'Alfredo Cilento-Sarli, Caminos de hierro en Venezuela, siglos XIX–XX',
+    corto: 'Cilento',
+    url: 'https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5',
+  },
   fac1908: {
     nombre: 'Fundación Arquitectura y Ciudad, electrificación El Valle–Plaza Bolívar (1908)',
     corto: 'FAC, 1908',
