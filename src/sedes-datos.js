@@ -62,3 +62,8 @@ MARCAS_SEDES.push({
   id: 'granja-amparito', hito: 'granja-amparito', nombre: 'Granja Amparito (White Hall)', alto: 12, nivel: 3, nace: 5,
   nota: 'Residencia de la familia Phelps. Ubicación probable.', fuente: 'https://fundaayc.com/2018/01/31/1912-granja-amparito/', dudas: 'Solar probable de la avenida Páez. El recorrido La Caracas que conocí sitúa White Hall detrás del museo, y el DCN dibuja una villa en la falda al sur de la intersección con Santander. El edificio de la ladera carece de rótulo. Cotas y orientación del frente interpretativas.',
 })
+
+MARCAS_SEDES.push({
+  id: 'edificio-veroes', hito: 'edificio-veroes', nombre: "Edificio Veroes", nivel: 3, alto: 21, nace: 6,
+  fuente: "https://fundaayc.com/2017/04/17/1940-edificio-veroes/", dudas: "La posición en el ángulo nordeste es interpretativa a partir de la foto, del damero y del plano DCN. La fotografía sustenta los niveles y la curva; el fondo y las alturas se estiman. ICOMOS propone hacia 1935 para el hotel. Aquí se adopta la terminación del edificio publicada por FAC.",
+})

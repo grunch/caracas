@@ -27,6 +27,10 @@ export const FICHAS_SEDES = Object.freeze({
     textos: [[5, 'La Granja Amparito, también conocida como White Hall, fue terminada en 1912. La fotografía de Luis Felipe Toro muestra tres niveles y galerías sobre postes hacia la ladera. Sigue en los cortes de 1936 y 1946; FAC fecha la demolición en 1983.']],
     dudas: 'Solar probable de la avenida Páez. El recorrido La Caracas que conocí sitúa White Hall detrás del museo, y el DCN dibuja una villa en la falda al sur de la intersección con Santander. El edificio de la ladera carece de rótulo. Cotas y orientación del frente interpretativas.',
   },
+  'edificio-veroes': {
+    textos: [[6, "Gustavo Wallis diseñó el edificio terminado en 1940. Sobre la planta comercial se levantaban cinco pisos. El uso como Hotel Anauco corresponde a finales de los años cuarenta; el ensanche de 1953 recortó el basamento."]],
+    dudas: "La posición en el ángulo nordeste es interpretativa a partir de la foto, del damero y del plano DCN. La fotografía sustenta los niveles y la curva; el fondo y las alturas se estiman. ICOMOS propone hacia 1935 para el hotel. Aquí se adopta la terminación del edificio publicada por FAC.",
+  },
   "liceo-mexico": {
     "textos": [
       [
