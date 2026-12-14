@@ -1,3 +1,4 @@
+import { edificiosLaTorre } from './la-torre.js'
 import { corredores } from "./corredores.js"
 import { temploVega } from './templo-vega.js'
 import { granHotel } from './gran-hotel.js'
@@ -175,6 +176,7 @@ export const HITOS = Object.freeze([
   edificioVeroes,
   casaPrimerasLetras,
   casaHaciendaLaVega,
+  ...edificiosLaTorre,
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

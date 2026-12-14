@@ -1,4 +1,13 @@
 export const FICHAS_SEDES = Object.freeze({
+  'casa-escofet': {
+    textos: [[4, 'Un grabado de fines del siglo XIX muestra la casa comercial de Jaime Escofet después de una reforma, con dos plantas y un chaflán frente a la Plaza Bolívar.']],
+    dudas: 'El plano de 1911 no individualiza el inmueble. Se desconoce la fecha en que cambió la fachada.',
+  },
+  'hotel-madrid': {
+    textos: [[5, 'El Hotel Madrid ocupaba la esquina frente a la torre de la Catedral. Una fotografía muestra el bajo comercial, dos pisos con balcones y un nivel superior con ventanales.'],
+      [6, 'En la terraza funcionó el Roof Garden, donde Billo Frómeta debutó en 1937. La crónica de Yerena llama Alcázar al edificio.']],
+    dudas: 'En esta esquina abrió posteriormente el Hotel Plaza Catedral, hoy Edificio La Torre. Se desconoce cuánto se conservó del hotel anterior.',
+  },
   'templo-vega': {
     textos: [
       [1, 'En 1772 el obispo Martí visitó la iglesia del pueblo de La Vega, que ya mostraba problemas en su cubierta. El modelo recoge su organización en tres naves.'],
