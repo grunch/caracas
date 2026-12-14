@@ -31,7 +31,10 @@ export const LINEAS_SERVICIO = congelar(
       nombre: r.nombre,
       traccion: animal ? 'animal' : 'electrico',
       epocaRuta: r.epoca,
-      nace: animal
+      nace: r.linea === 'caballos-este'
+        ? fecha(1886, 'inferida', ['cilento', 'plano1889'],
+          'Cilento sitúa el servicio de Plaza Bolívar a la estación de La Guaira en 1885 y su extensión a Santa Rosa en 1886. Mestre dibuja el trazado oriental completo en 1889')
+        : animal
         ? fecha(1882, 'documentada', ['css', 'plano1889'],
           'El Tranvía Caracas abre hacia 1882 (Morrison); el plano de Mestre de 1889 dibuja la red de caballos')
         : fecha(1907, 'documentada', ['css', 'plano1911'],
