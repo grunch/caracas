@@ -1,4 +1,12 @@
 export const FICHAS_SEDES = Object.freeze({
+  'casas-primeras-letras': {
+    textos: [
+      [1, 'La casa n.º 29, hoy parte del conjunto de las Primeras Letras, está documentada desde 1743. El registro de la propiedad permite distinguirla de las casas vecinas vinculadas a la escuela.'],
+      [2, 'La casa continuó habitada tras 1812. Marín sitúa entre 1791 y 1820 una posible cesión de terreno al norte.'],
+      [5, 'Los García Dávila compraron la vivienda en 1919. Un comedor dividió el patio durante la reforma. En 1930 se adquirió terreno al oeste, donde las fotografías aéreas muestran un cuerpo de dos niveles.'],
+    ],
+    dudas: 'El nombre contemporáneo identifica varias casas. La atribución de la escuela a una parcela concreta es discutida.',
+  },
   "liceo-mexico": {
     "textos": [
       [

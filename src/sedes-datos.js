@@ -34,3 +34,10 @@ MARCAS_SEDES.push({
   nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
   fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
 })
+
+MARCAS_SEDES.push({
+  id: 'casas-primeras-letras', hito: 'casas-primeras-letras', alto: 8, nivel: 3, nace: 1,
+  nombres: [[1, 'Casa de los Tovar (n.º 29)', 'Una de las casas del actual conjunto de las Primeras Letras.'],
+    [5, 'Casa García Dávila (n.º 29)', 'Reforma de 1919 y ampliación de 1930.']],
+  fuente: 'Orlando Marín Castañeda, 2011, capítulo 2.3: https://www.academia.edu/12565798/',
+})
