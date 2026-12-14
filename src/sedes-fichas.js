@@ -1,4 +1,8 @@
 export const FICHAS_SEDES = Object.freeze({
+  'puente-anauco-residencial': {
+    textos: [[6, "En la esquina de Puente Anauco se levantaba esta casa de apartamentos. El extremo redondeado y sus balcones se reconocen en la fotografía anterior a la integración con el hotel."]],
+    dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
+  },
   "liceo-mexico": {
     "textos": [
       [

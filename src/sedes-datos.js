@@ -34,3 +34,8 @@ MARCAS_SEDES.push({
   nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
   fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
 })
+
+MARCAS_SEDES.push({
+  id: 'puente-anauco-residencial', hito: 'puente-anauco-residencial', nombre: "Edificio Puente Anauco", nivel: 3, alto: 13, nace: 6,
+  fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
+})
