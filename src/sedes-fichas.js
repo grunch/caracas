@@ -31,6 +31,14 @@ export const FICHAS_SEDES = Object.freeze({
     textos: [[6, "Gustavo Wallis diseñó el edificio terminado en 1940. Sobre la planta comercial se levantaban cinco pisos. El uso como Hotel Anauco corresponde a finales de los años cuarenta; el ensanche de 1953 recortó el basamento."]],
     dudas: "La posición en el ángulo nordeste es interpretativa a partir de la foto, del damero y del plano DCN. La fotografía sustenta los niveles y la curva; el fondo y las alturas se estiman. ICOMOS propone hacia 1935 para el hotel. Aquí se adopta la terminación del edificio publicada por FAC.",
   },
+  'casas-primeras-letras': {
+    textos: [
+      [1, 'La casa n.º 29, hoy parte del conjunto de las Primeras Letras, está documentada desde 1743. El registro de la propiedad permite distinguirla de las casas vecinas vinculadas a la escuela.'],
+      [2, 'La casa continuó habitada tras 1812. Marín sitúa entre 1791 y 1820 una posible cesión de terreno al norte.'],
+      [5, 'Los García Dávila compraron la vivienda en 1919. Un comedor dividió el patio durante la reforma. En 1930 se adquirió terreno al oeste, donde las fotografías aéreas muestran un cuerpo de dos niveles.'],
+    ],
+    dudas: 'El nombre contemporáneo identifica varias casas. La atribución de la escuela a una parcela concreta es discutida.',
+  },
   "liceo-mexico": {
     "textos": [
       [
