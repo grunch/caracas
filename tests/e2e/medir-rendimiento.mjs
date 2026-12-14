@@ -313,6 +313,8 @@ async function medirVista(vista) {
   return {
     llamadas: r.llamadas, triangulos: r.triangulos, desglose: desglosarCuadro(r.partes),
     medianaMs: GPU ? +mediana(r.tiempos).toFixed(1) : null, p90Ms: GPU ? +percentil(r.tiempos, 0.9).toFixed(1) : null,
+    p95Ms: GPU ? +percentil(r.tiempos, 0.95).toFixed(1) : null,
+    cuadrosMedidos: r.tiempos.length,
   }
 }
 const cuadro = {}
