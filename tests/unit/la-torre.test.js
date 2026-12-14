@@ -22,8 +22,22 @@ test('La Torre conserva la esquina genérica hasta 1889 y distingue las dos fach
 
 test('ambas fachadas caben en el presupuesto de la esquina', () => {
   const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
-  for (const [id, maximo] of [['casa-escofet', 171], ['hotel-madrid', 655]]) {
+  for (const [id, maximo] of [['casa-escofet', 171], ['hotel-madrid', 509]]) {
     const edificio = HITOS.find(h => h.id === id)
     expect(construirHitos([edificio], coords).indices.length / 3).toBeLessThanOrEqual(maximo)
   }
+})
+
+test('el Hotel Madrid tiene balcones en dos pisos y el nivel superior cerrado; la casa Escofet, en su único alto', () => {
+  const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
+  const cuerpo = id => HITOS.find(h => h.id === id).partes[0].cuerpos[0]
+  expect([cuerpo('hotel-madrid').balcones, cuerpo('casa-escofet').balcones]).toEqual([2, 1])
+  const conBalcones = balcones => {
+    const h = HITOS.find(x => x.id === 'hotel-madrid')
+    const cuerpos = [{ ...cuerpo('hotel-madrid'), balcones }]
+    return construirHitos([{ ...h, partes: [{ ...h.partes[0], cuerpos }] }], coords).indices.length / 3
+  }
+  // sin el dato, balcón en todos los altos, como en los demás edificios de este estilo
+  expect(conBalcones(2)).toBeLessThan(conBalcones(undefined))
+  expect(conBalcones(3)).toBe(conBalcones(undefined))
 })

@@ -192,7 +192,7 @@ describe('construirHitos', () => {
     // Al fusionar la estación de Caño Amarillo (#563) con los cementerios (#568) en main: cada uno subió el tope del total en
     // 3.000; juntos miden 729.673 y 1.210.126 (contra 727.597 y 1.208.050 de main en 949c8646). Topes: el total, la suma de los
     // dos aumentos (1.214.000); el de antes de 1936, el de la estación (730.000), en los dos archivos.
-    expect(datos.indices.length / 3).toBeLessThan(1_236_000 + 7_801 + 1_732 + 826) // La Torre aporta 171 y 655 (la-torre.test.js). Transporte (corredores.test.js). // #691–706, coste completo medido y limitado en sedes.test.js.
+    expect(datos.indices.length / 3).toBeLessThan(1_248_000) // Con La Torre (#740: 171 y 509, la-torre.test.js) se miden 1.245.919; el tope, lo medido más 2.000, redondeado hacia arriba. Transporte (corredores.test.js). // #691–706, coste completo medido y limitado en sedes.test.js.
   })
 
   test('cada hito ocupa un rango de vértices y queda cerca de su lugar en el plano', { timeout: LARGO_MS }, () => {
