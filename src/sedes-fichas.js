@@ -23,6 +23,10 @@ export const FICHAS_SEDES = Object.freeze({
     textos: [[6, "En la esquina de Puente Anauco se levantaba esta casa de apartamentos. El extremo redondeado y sus balcones se reconocen en la fotografía anterior a la integración con el hotel."]],
     dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
   },
+  'granja-amparito': {
+    textos: [[5, 'La Granja Amparito, también conocida como White Hall, fue terminada en 1912. La fotografía de Luis Felipe Toro muestra tres niveles y galerías sobre postes hacia la ladera. Sigue en los cortes de 1936 y 1946; FAC fecha la demolición en 1983.']],
+    dudas: 'Solar probable de la avenida Páez. El recorrido La Caracas que conocí sitúa White Hall detrás del museo, y el DCN dibuja una villa en la falda al sur de la intersección con Santander. El edificio de la ladera carece de rótulo. Cotas y orientación del frente interpretativas.',
+  },
   "liceo-mexico": {
     "textos": [
       [

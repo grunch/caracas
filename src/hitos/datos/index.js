@@ -3,6 +3,7 @@ import { temploVega } from './templo-vega.js'
 import { granHotel } from './gran-hotel.js'
 import { edificio as waldorf } from './waldorf.js'
 import { edificio as puenteAnaucoResidencial } from './puente-anauco-residencial.js'
+import { amparito } from './granja-amparito.js'
 import { casaHaciendaLaVega } from './casa-hacienda-la-vega.js'
 import { sedes } from './sedes.js'
 import { plazaVenezuela } from './plaza-venezuela.js'
@@ -168,6 +169,7 @@ export const HITOS = Object.freeze([
   granHotel,
   waldorf,
   puenteAnaucoResidencial,
+  amparito,
   casaHaciendaLaVega,
 ])
 

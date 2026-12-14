@@ -205,7 +205,7 @@ describe('los edificios civiles', () => {
     // La estatua de A. L. Guzmán de pie, los mesones y las jaulas de la Plaza El Venezolano desde 1936 (#639) suman 1.178:
     // contra main en fa5e07b3, que mide 734.837 y 1.215.290, se miden 736.015 y 1.216.468; los topes suben a 739.000 y
     // 1.219.000 (lo medido más 2.000, redondeado hacia arriba), en los dos archivos.
-    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(752_000 + 3_810 + 1_732) // Transporte (corredores.test.js). // #691–706, nueve sedes anteriores a 1946.
+    expect(construirHitos(HITOS.filter(h=>h.nace<6),coords).indices.length / 3).toBeLessThan(760_000) // Con la Granja Amparito (#732), el templo de La Vega (#720), el Gran Hotel (#728) y la casa n.º 29 (#734): 757.900 antes de 1946; el tope, lo medido más 2.100. // Transporte (corredores.test.js). // #691–706, nueve sedes anteriores a 1946.
     // Los cementerios Británico y Alemán de Quinta Crespo (#568) suman 1.004: contra main en 9b990e3d, que mide 726.593 y
     // 1.207.046, se miden 727.597 y 1.208.050; el tope del total sube a 1.211.000 (lo medido más 2.000, redondeado hacia arriba)
     // y el de antes de 1936 queda en 728.000, en los dos archivos.
