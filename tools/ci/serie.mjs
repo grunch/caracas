@@ -30,6 +30,7 @@ export function tiempos(run, listados, archivo = 'entrada') {
         : [],
     espera: Math.max(...jobs.map((j) => cola(j) + duracion(j))),
     consumo: jobs.reduce((s, j) => s + duracion(j), 0),
+    colaInicial: Math.min(...jobs.map(cola)),
     cola: Math.max(...jobs.map(cola)),
     preparacion: e2e
       .map((j) =>

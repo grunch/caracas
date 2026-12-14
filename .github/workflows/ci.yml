@@ -148,9 +148,14 @@ jobs:
           # el release de datos es del repo principal: en un fork, GITHUB_REPOSITORY no tiene ningún datos-*
           DATOS_REPO: grunch/caracas
       - name: Navegador para Playwright
-        # --with-deps instala fuentes con apt; si el mirror del runner falla («Unable to locate package»), un
-        # segundo intento con el índice recargado suele bastar
-        run: npx playwright install --with-deps chromium || (sleep 30 && sudo apt-get update && npx playwright install --with-deps chromium)
+        # Chromium y sus dependencias vienen de Playwright y Ubuntu. Un 403 de un
+        # repositorio de terceros de la imagen no debe impedir arrancar los tests.
+        run: |
+          if test -s /etc/apt/sources.list.d/ubuntu.sources; then
+            printf '%s\n' 'Dir::Etc::sourcelist "sources.list.d/ubuntu.sources";' 'Dir::Etc::sourceparts "-";' |
+              sudo tee /etc/apt/apt.conf.d/99-playwright-ubuntu >/dev/null
+          fi
+          npx playwright install --with-deps chromium || (sleep 30 && sudo apt-get update && npx playwright install --with-deps chromium)
       - name: E2E
         run: node tools/ci/playwright.mjs ${{ matrix.tanda }}
         env:
