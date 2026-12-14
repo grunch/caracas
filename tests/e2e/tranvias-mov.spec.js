@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test'
+
+// Tranvías en movimiento (#735): con ?quieto, coches en 1889 (animal) y 1911 (eléctrico); ninguno en 1843 ni 1936.
+test.use({ viewport: { width: 400, height: 300 } })
+
+const tranviasEn = (page, epoca) => page.evaluate(async (e) => {
+  window.lab.lineaDeTiempo.elegir(e)
+  for (let k = 0; k < 600; k++) {
+    const t = window.lab.tranvias
+    if (t && t.epoca === e && window.lab.ciudad.U.uEpocaA.value === e) return t
+    await new Promise((ok) => setTimeout(ok, 100))
+  }
+  return window.lab.tranvias
+}, epoca)
+
+test('con ?quieto: coches en 1889 y 1911, ninguno en 1843 ni 1936', async ({ page }) => {
+  test.setTimeout(170000)
+  const errores = []
+  page.on('pageerror', (e) => errores.push(e.message))
+  await page.goto('/?quieto&sinsw')
+  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.tranvias, null, { timeout: 150000 })
+
+  const de1911 = await tranviasEn(page, 4)
+  expect(de1911.quieto).toBe(true)
+  expect(de1911.tranvias.length).toBeGreaterThanOrEqual(5)
+  expect(de1911.tranvias.every((t) => t.traccion === 'electrico')).toBe(true)
+
+  const de1889 = await tranviasEn(page, 3)
+  expect(de1889.tranvias.length).toBeGreaterThanOrEqual(5)
+  expect(de1889.tranvias.every((t) => t.traccion === 'animal')).toBe(true)
+
+  expect((await tranviasEn(page, 2)).tranvias).toEqual([])
+  expect((await tranviasEn(page, 5)).tranvias).toEqual([])
+
+  const antes = await tranviasEn(page, 4)
+  await page.waitForTimeout(1500)
+  const despues = await page.evaluate(() => window.lab.tranvias)
+  expect(despues.tranvias.map((t) => t.vehiculos[0])).toEqual(antes.tranvias.map((t) => t.vehiculos[0]))
+  expect(errores).toEqual([])
+})
+
+test('«reducir movimiento»: sin tranvías mientras está prendido', async ({ page }) => {
+  test.setTimeout(170000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?quieto&sinsw')
+  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo, null, { timeout: 150000 })
+  await page.evaluate(() => window.lab.lineaDeTiempo.elegir(4))
+  await page.waitForFunction(() => window.lab.ciudad.U.uEpocaA.value === 4, null, { timeout: 60000 })
+  await page.waitForTimeout(2000)
+  expect(await page.evaluate(() => window.lab.tranvias?.tranvias.length ?? 0)).toBe(0)
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.waitForFunction(() => window.lab.tranvias?.activo && window.lab.tranvias.epoca === 4, null, { timeout: 60000 })
+  expect((await page.evaluate(() => window.lab.tranvias)).tranvias.length).toBeGreaterThanOrEqual(5)
+})
