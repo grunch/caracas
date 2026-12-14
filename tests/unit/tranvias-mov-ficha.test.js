@@ -22,6 +22,14 @@ describe('ficha de tranvías (#735)', () => {
     expect(e).toMatch(/eléctrico/)
   })
 
+  test('en una época en que no corre, la ficha describe el coche de su línea y no el del año', () => {
+    const coche = (linea, epoca) => contenidoDeTranvia(linea, epoca).parrafos.find((p) => p.rotulo === 'El coche').texto
+    expect(coche(linea1889, 5)).toMatch(/caballos|mulas/)
+    expect(coche(linea1889, 5)).not.toMatch(/eléctrico/)
+    expect(coche(linea1911, 2)).toMatch(/eléctrico/)
+    expect(coche(linea1911, 2)).not.toMatch(/caballos|mulas/)
+  })
+
   test('en una época sin servicio, existe es false y explica por qué', () => {
     const f = contenidoDeTranvia(linea1889, 2)
     expect(f.existe).toBe(false)

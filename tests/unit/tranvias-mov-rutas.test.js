@@ -42,6 +42,16 @@ describe('rutas de tranvías (#735)', () => {
     }
   })
 
+  test('cada empalme apunta a su hueco (o al punto compartido) en la ruta', () => {
+    for (const r of RUTAS) {
+      for (const { indice, separacionM } of r.empalmes) {
+        if (separacionM === 0) continue
+        const [a, b] = [r.puntos[indice], r.puntos[indice + 1]]
+        expect(Math.hypot(a[0] - b[0], a[1] - b[1]) * METRO, `${r.id} ${indice}`).toBeCloseTo(separacionM, 1)
+      }
+    }
+  })
+
   test('calcularRutas cuadra con RUTAS y la tolerancia es 12 m', () => {
     expect(TOL).toBe(12)
     expect(TOLERANCIA_EMPALME_M).toBe(12)

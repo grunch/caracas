@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { largoPx, unirTramos, orientarHacia, rumboDe } from '../../tools/tranvias-mov-rutas-lib.mjs'
+import { largoPx, unirTramos, orientarCadena, orientarHacia, rumboDe } from '../../tools/tranvias-mov-rutas-lib.mjs'
 
 describe('unirTramos', () => {
   test('une dos tramos cuyas puntas quedan a menos de la tolerancia', () => {
@@ -25,12 +25,41 @@ describe('unirTramos', () => {
     const [ruta] = unirTramos([corto, largo], { toleranciaM: 1, metro: 1 })
     expect(largoPx(ruta.puntos)).toBeGreaterThan(15)
   })
+
+  test('si un tramo puede pegarse de dos formas a una punta, no se pega aunque también toque la otra', () => {
+    const semilla = [[0, 0], [100, 0], [1, 0]]
+    expect(unirTramos([semilla, [[0, 0], [0.5, 0]]], { toleranciaM: 1, metro: 1 })).toHaveLength(2)
+  })
+
+  test('al pegar por delante con hueco, el índice es el del punto anterior al hueco', () => {
+    const [ruta] = unirTramos([[[10, 0], [40, 0]], [[0, 0], [4, 0], [9, 0]]], { toleranciaM: 1, metro: 1 })
+    expect(ruta.empalmes).toEqual([{ indice: 2, separacionM: 1, otraPuntaM: null }])
+  })
+
+  test('al pegar más puntos por delante, los empalmes de antes se corren', () => {
+    const tramos = [[[10, 0], [40, 0]], [[40, 0], [60, 0]], [[0, 0], [4, 0], [9, 0]]]
+    const [ruta] = unirTramos(tramos, { toleranciaM: 1, metro: 1 })
+    expect(ruta.puntos).toEqual([[0, 0], [4, 0], [9, 0], [10, 0], [40, 0], [60, 0]])
+    const porHueco = Object.fromEntries(ruta.empalmes.map((e) => [e.separacionM, e.indice]))
+    expect(porHueco).toEqual({ 0: 4, 1: 2 })
+  })
 })
 
 describe('orientarHacia y rumboDe', () => {
   test('pone el extremo cercano al origen al inicio', () => {
     const pts = orientarHacia([[100, 0], [0, 0]], [0, 0])
     expect(pts[0]).toEqual([0, 0])
+  })
+
+  test('orientarCadena da la vuelta también a los índices de los empalmes', () => {
+    const cadena = {
+      puntos: [[60, 0], [41, 0], [40, 0], [10, 0], [0, 0]],
+      empalmes: [{ indice: 1, separacionM: 1, otraPuntaM: null }, { indice: 3, separacionM: 0, otraPuntaM: null }],
+    }
+    const vuelta = orientarCadena(cadena, [0, 0])
+    expect(vuelta.puntos[0]).toEqual([0, 0])
+    expect(vuelta.empalmes.map((e) => e.indice)).toEqual([2, 1]) // el hueco 40→41 y el punto compartido [10, 0]
+    expect(orientarCadena(cadena, [60, 0])).toEqual(cadena)
   })
 
   test('rumboDe nombra el este y el sur', () => {
