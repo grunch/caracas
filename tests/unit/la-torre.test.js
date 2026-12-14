@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { HITOS, construirHitos } from '../../src/hitos.js'
+import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { crearCoords } from '../../src/coords.js'
 import { MARCAS_SEDES } from '../../src/sedes-datos.js'
 import { FICHAS_SEDES } from '../../src/sedes-fichas.js'
@@ -12,7 +13,8 @@ test('La Torre conserva la esquina genérica hasta 1889 y distingue las dos fach
   expect(edificios[0].planta[0]).toHaveLength(5)
   expect(edificios[1].planta[0].length).toBeGreaterThan(5)
   for (const h of edificios) {
-    expect(MARCAS_SEDES.some(m => m.hito === h.id)).toBe(true)
+    const marca = MARCAS_SEDES.find(m => m.hito === h.id)
+    expect(puntoEnPoligono([marca.x, marca.y], h.planta[0])).toBe(true)
     expect(FICHAS_SEDES[h.id].textos[0][0]).toBe(h.nace)
     expect(h.planta[0].every(([x,y]) => x >= 9094 && y < 6760)).toBe(true)
   }
