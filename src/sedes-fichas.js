@@ -1,4 +1,8 @@
 export const FICHAS_SEDES = Object.freeze({
+  'edificio-veroes': {
+    textos: [[6, "Gustavo Wallis diseñó el edificio terminado en 1940. Sobre la planta comercial se levantaban cinco pisos. El uso como Hotel Anauco corresponde a finales de los años cuarenta; el ensanche de 1953 recortó el basamento."]],
+    dudas: "La posición en el ángulo nordeste es interpretativa a partir de la foto, del damero y del plano DCN. La fotografía sustenta los niveles y la curva; el fondo y las alturas se estiman. ICOMOS propone hacia 1935 para el hotel. Aquí se adopta la terminación del edificio publicada por FAC.",
+  },
   "liceo-mexico": {
     "textos": [
       [

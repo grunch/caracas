@@ -1,3 +1,4 @@
+import { edificio as edificioVeroes } from './edificio-veroes.js'
 import { casaHaciendaLaVega } from './casa-hacienda-la-vega.js'
 import { sedes } from './sedes.js'
 import { plazaVenezuela } from './plaza-venezuela.js'
@@ -158,6 +159,7 @@ export const HITOS = Object.freeze([
   plazaVenezuela,
   plazaLaSabana, // #681: jardín de 1889 y claro de 1911
   ...sedes,
+  edificioVeroes,
   casaHaciendaLaVega,
 ])
 

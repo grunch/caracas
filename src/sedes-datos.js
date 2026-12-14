@@ -34,3 +34,8 @@ MARCAS_SEDES.push({
   nota: 'La Asociación Israelita de Venezuela colocó la primera piedra el 8 de marzo de 1936. El templo abrió en 1939.',
   fuente: templo.fuente, dudas: 'Solar aproximado de Sur 17.',
 })
+
+MARCAS_SEDES.push({
+  id: 'edificio-veroes', hito: 'edificio-veroes', nombre: "Edificio Veroes", nivel: 3, alto: 21, nace: 6,
+  fuente: "https://fundaayc.com/2017/04/17/1940-edificio-veroes/", dudas: "La posición en el ángulo nordeste es interpretativa a partir de la foto, del damero y del plano DCN. La fotografía sustenta los niveles y la curva; el fondo y las alturas se estiman. ICOMOS propone hacia 1935 para el hotel. Aquí se adopta la terminación del edificio publicada por FAC.",
+})
