@@ -1,3 +1,4 @@
+import { hiloTranvia } from "./corredores.js"
 import { sedeHistorica } from './sedes.js'
 import { fuentesVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
@@ -171,6 +172,7 @@ export const PARTES = Object.freeze({
    * vértices «al suelo»), no sobre el relieve: con la malla gruesa del suelo, el relieve se aparta decímetros del
    * suelo dibujado y una losa de 15 cm quedaría enterrada a trechos.
    */
+  hiloTranvia,
   suelo(p, medidas) { suelo(p.rasante([0, 0], [0, 0]), medidas) },
 
   /** Palacio de crujías alrededor de un patio, centrado en (a, b). */

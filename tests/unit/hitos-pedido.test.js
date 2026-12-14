@@ -1,4 +1,4 @@
-import { sedes } from '../../src/hitos/datos/sedes.js'
+import { HITOS } from '../../src/hitos/datos/index.js'
 import { describe, it, expect, vi } from 'vitest'
 import { datosDeHitos, atenderHitos, pedirHitos } from '../../src/hitos-pedido.js'
 import { METRO } from '../../src/hitos/datos/marco.js'
@@ -89,7 +89,7 @@ it('lo que nace en 1946 (El Silencio, Concordia, el Museo de Ciencias, la Matern
  expect(referencia.rangos.some(r=>r.id==='maternidad')).toBe(false)
  expect(referencia.rangos.some(r=>r.id==='hotel-avila')).toBe(false)
  expect(futuro.rangos.filter(r=>r.id==='concordia')).toHaveLength(1)
- const nuevas = sedes.filter(h => h.nace === 6).map(h => h.id)
+ const nuevas = HITOS.filter(h => h.nace === 6 && h.partes.some(p => p.tipo === 'sedeHistorica')).map(h => h.id)
  for(const id of nuevas) {
   expect(futuro.rangos.filter(r=>r.id===id)).toHaveLength(1)
   expect(referencia.rangos.some(r=>r.id===id)).toBe(false)

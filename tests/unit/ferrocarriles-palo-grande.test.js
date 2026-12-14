@@ -38,12 +38,12 @@ describe('Palo Grande en 1891 contra los planos calzados (#273)', () => {
     for (const anio of ['1936', '1946']) for (const filas of Object.values(pg.planos[anio].candidatos)) expect(filas, anio).toEqual([])
   })
 
-  it('las fichas lo cuentan sin levantar volúmenes ni dar por identificado un edificio', () => {
+  it('las fichas lo cuentan sin dar por identificado un edificio', () => {
     const palo = FICHAS_OESTE['palo-grande']
     expect(palo.dudas).toMatch(/1891/)
     expect(palo.dudas).toMatch(/30 × 16 m/)
     expect(palo.dudas).not.toMatch(/\bes el cobertizo\b/)
-    expect(palo.dudas).toMatch(/ninguno se levanta/)
+    expect(palo.dudas).toMatch(/son esquemáticos/)
     // la terminal del Gran Ferrocarril en Caracas era la de La Guaira (Cilento, p. 15)
     expect(FICHAS_OESTE['cano-amarillo'].textos.find(([e]) => e === 4)[1]).toMatch(/Gran Ferrocarril salía de esta misma estación/)
   })

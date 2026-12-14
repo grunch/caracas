@@ -83,18 +83,19 @@ Salida de `node tools/red-vial.mjs auditar`:
 
 | Año | Tramos | Inferidos | Sin medir | Pendientes | Ausentes | Contradicciones |
 |---|---:|---:|---:|---:|---:|---:|
-| 1772 | 449 | 0 | 29 | 7 | 30 | 0 |
-| 1843 | 0 | 0 | 0 | 485 | 30 | 0 |
-| 1889 | 2 | 0 | 0 | 484 | 29 | 0 |
-| 1911 | 2 | 3 | 0 | 480 | 30 | 3 |
-| 1936 | 12 | 0 | 5 | 469 | 29 | 0 |
-| 1946 | 0 | 0 | 4 | 482 | 29 | 0 |
+| 1772 | 449 | 0 | 33 | 194 | 30 | 0 |
+| 1843 | 0 | 1 | 5 | 670 | 29 | 0 |
+| 1889 | 2 | 18 | 2 | 653 | 29 | 0 |
+| 1911 | 3 | 114 | 4 | 552 | 33 | 3 |
+| 1936 | 14 | 50 | 11 | 602 | 29 | 1 |
+| 1946 | 0 | 48 | 10 | 619 | 29 | 0 |
 
 Son conteos de registros, no calles únicas ni kilómetros: los once trazados
 recuperados pueden coincidir espacialmente con partes de la referencia extensa.
 No se concatenan en producción sin resolver identidad, nudos y duplicados espaciales.
 Los 29 segmentos posteriores a 1946 del catálogo ([`vialidad-posterior-1946.md`](vialidad-posterior-1946.md))
-salen como ausentes en los seis cortes; la carretera vieja de La Guaira (1845), solo en 1772 y 1843.
+salen como ausentes en los seis cortes; la carretera vieja de La Guaira (1845), solo en 1772. En 1843 aparece en obras (columna adicional del comando).
+En 1889 las dos trazas del Gran Ferrocarril también figuran en obras, antes de la apertura de 1890.
 
 ### Qué acredita cada plano en los cruces del Guaire
 
@@ -122,16 +123,16 @@ puentes: son una decisión de montaje, no la lectura de un plano.
 
 ### Lo que sigue sin cobertura
 
-- **1843 no tiene ningún tramo.** Nadie ha digitalizado ejes sobre el plano de Jesurún.
+- **1843 solo tiene la salida inferida de Candelaria.** Nadie ha digitalizado ejes sobre el plano de Jesurún.
   Una prueba exploratoria de esta tarea, sin código versionado, comparó los 438 ejes
   medibles de 1772 con las 361 unidades aprobadas de `tools/geo/referencias/1843-manzanas.json`:
   148 ejes entran más de 5 m en alguna unidad y solo 78 corren libres entre dos de ellas.
   Los dos calces discrepan más que el ancho de una calle, así que esa comparación **no
   sirve para inferir** la red de 1843 y no se registró ninguna etapa con ella.
-- **1889, 1911 y 1946** solo tienen los cruces del Guaire. Sus calles siguen pendientes.
-- **1936** tiene los once trazados recuperados y un cruce medible. El resto de la red del
+- **1889, 1911 y 1946** incluyen los [corredores de transporte](corredores.md). Sus calles siguen pendientes.
+- **1936** tiene los once trazados recuperados y los cruces y corredores medidos. El resto de la red del
   plano base no está en el registro: el sitio la dibuja con el propio plano.
-- **Ningún tramo importado de calle lleva nombre de época ni ancho**: las referencias de
+- **Ningún tramo importado de 1772 lleva nombre de época ni ancho**: las referencias de
   1772 no transcriben rótulos, y ningún plano da un ancho de calle que se haya medido.
 - Las manzanas de 1911 del sitio se agrupan por las caras de la red clasificada de 1936
   (`docs/retiro-epocas.md` § 1911): no son una prueba independiente de las calles de 1911.

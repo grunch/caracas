@@ -36,6 +36,29 @@ MARCAS_SEDES.push({
 })
 
 MARCAS_SEDES.push({
+  id: 'templo-vega', hito: 'templo-vega', alto: 8, nivel: 3, nace: 1,
+  nombres: [[1, 'Iglesia del pueblo de La Vega', 'Templo colonial de tres naves. Solar aproximado en el margen del plano.'],
+    [2, 'Templo parroquial de La Vega', 'Reconstrucciones posteriores a 1812. Volumen esquemático.']],
+  fuente: 'https://guiaccs.com/obras/plaza-bolivar-de-la-vega/',
+})
+
+MARCAS_SEDES.push({
+  id: 'gran-hotel-caracas', hito: 'gran-hotel-caracas', nivel: 3, alto: 9, nace: 3, muere: 6,
+  nombres: [[3, 'Gran Hotel', 'En el antiguo local del León de Oro.'], [4, 'Gran Hotel', 'Reconstruido por Juan Rodríguez Cordero en 1909.'], [5, 'Gran Hotel Caracas', 'Nombre adoptado en la reforma de 1921.']],
+  fuente: 'https://fundaayc.com/2026/06/17/1909-gran-hotel-caracas/',
+})
+
+MARCAS_SEDES.push({
+  id: 'waldorf', hito: 'waldorf', nombre: "Hotel Waldorf", nivel: 3, alto: 15, nace: 6,
+  fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "La fachada inicial ocupa el tramo norte del conjunto. La medianera y el fondo son aproximados. La torre y el estacionamiento de la ampliación son posteriores.",
+})
+
+MARCAS_SEDES.push({
+  id: 'edificio-anauco-residencial', hito: 'edificio-anauco-residencial', nombre: "Edificio Puente Anauco", nivel: 3, alto: 13, nace: 6,
+  fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
+})
+
+MARCAS_SEDES.push({
   id: 'granja-amparito', hito: 'granja-amparito', nombre: 'Granja Amparito (White Hall)', alto: 12, nivel: 3, nace: 5,
   nota: 'Residencia de la familia Phelps. Ubicación probable.', fuente: 'https://fundaayc.com/2018/01/31/1912-granja-amparito/', dudas: 'Solar probable de la avenida Páez. El recorrido La Caracas que conocí sitúa White Hall detrás del museo, y el DCN dibuja una villa en la falda al sur de la intersección con Santander. El edificio de la ladera carece de rótulo. Cotas y orientación del frente interpretativas.',
 })
