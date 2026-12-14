@@ -101,6 +101,11 @@ export function queEstasViendo(años = []) {
       texto: 'Desde 1889 corren por las vías que dibujan los planos los trenes de La Guaira–Caracas, del Central y del Gran Ferrocarril, cada uno solo en los años en que las fuentes escritas lo hacen correr; el Central de 1946 es una reconstrucción probable. Los trenes son ilustrativos: una locomotora y unos coches estándar de su época, no una máquina concreta. El movimiento, las paradas y las velocidades también, porque no hay horarios con fuente. Si tu equipo pide reducir el movimiento, o el sitio va en su calidad mínima, no se muestran. Toca un tren para ver su ficha, con las fechas de su línea y sus fuentes, que están reunidas en ',
       enlace: { texto: 'la ficha de evidencias de los rieles', url: RIELES },
     },
+    {
+      rotulo: 'Los tranvías',
+      texto: 'En 1889 ves coches de tracción animal (sin pértiga) por las líneas negras del plano de Mestre; en 1911, coches eléctricos con pértiga por el signo rojo de Razetti. El movimiento y las velocidades son ilustrativos: no hay horarios con fuente. En 1936 y 1946 no se ponen coches: el plano DCN no dibuja la red. Tampoco se manejan (van por sus rieles). Si tu equipo pide reducir el movimiento, o el sitio va en su calidad mínima, no se muestran. Toca un coche para ver su ficha. El relato de las vías está en ',
+      enlace: { texto: 'la ficha de evidencias de los rieles', url: RIELES },
+    },
   ]
 }
 

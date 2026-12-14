@@ -333,6 +333,8 @@ export function engancharFichas({ capa, U, pedir = (url) => fetch(url), partes =
   // tocar un tren (src/trenes/capa.js): su ficha, que trae su propio contenido por época
   // (el cartel de una marca que estaba abierta se cierra: la ficha ya no es la suya)
   addEventListener('abrirtren', ({ detail }) => { if (capa.abierta) capa.cerrar(); fichas.abrirPropia(detail) })
+  // tocar un tranvía en movimiento (#735, src/tranvias-mov/capa.js)
+  addEventListener('abrirtranvia', ({ detail }) => { if (capa.abierta) capa.cerrar(); fichas.abrirPropia(detail) })
   leerFotos(pedir).then(fichas.ponerFotos)
   return fichas
 }

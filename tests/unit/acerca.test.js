@@ -118,7 +118,7 @@ describe('queEstasViendo', () => {
 
   it('dice qué es del plano y qué es reconstrucción, sin vender de más', () => {
     const parrafos = queEstasViendo([1772])
-    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes'])
+    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes', 'Los tranvías'])
     const texto = parrafos.map((p) => p.texto).join(' ')
     expect(texto).toMatch(/por regla/)
     expect(texto).toMatch(/verosímiles, no documentados/)
@@ -293,6 +293,17 @@ describe('seccionesDeAcerca', () => {
     expect(t).toMatch(/reconstrucción probable/)
     expect(t).toMatch(/reducir el movimiento/)
     expect(trenes.partes).toContainEqual({ texto: 'la ficha de evidencias de los rieles', url: `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md` })
+  })
+
+  it('«Qué estás viendo» dice que los tranvías son ilustrativos y solo en 1889 y 1911 (#735)', () => {
+    const bloque = seccion('viendo').bloques.find((b) => b.partes[0]?.rotulo === 'Los tranvías')
+    const t = textoDe(bloque)
+    expect(t).toMatch(/ilustrativ/)
+    expect(t).toMatch(/1889/)
+    expect(t).toMatch(/1911/)
+    expect(t).toMatch(/sin pértiga|pértiga/)
+    expect(t).toMatch(/1936 y 1946 no se ponen/)
+    expect(bloque.partes).toContainEqual({ texto: 'la ficha de evidencias de los rieles', url: `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md` })
   })
 
   it('«Cómo moverte» sale de la tabla de controles: todos los atajos, y solo los disponibles', () => {

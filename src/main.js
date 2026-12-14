@@ -511,7 +511,7 @@ Promise.all([crecePedido, indicePlanos])
     }, PRIMERA_EPOCA)
     lineaDeTiempo = crearLineaDeTiempo({
       contenedor: document.getElementById('epocas'), epocas, desde: PRIMERA_EPOCA,
-      alElegir: (i) => { if (i >= 4) pedirManzanasModernas(); secuencia.elegir(i); visorPlano?.elegir(planoBaseDe(epocas, epocas[i])) },
+      alElegir: (i) => { if (i >= 4) pedirManzanasModernas(); pedirTranviasMov(i); secuencia.elegir(i); visorPlano?.elegir(planoBaseDe(epocas, epocas[i])) },
     })
     visorPlano = crearVisorDiferido({
       contenedor: document.getElementById('epocas'), liviano, añoBase: epocas.at(-1).base ?? epocas.at(-1).año,
@@ -818,7 +818,27 @@ function pedirTrenes() {
   }).catch((e) => { trenesPedidos = null; console.warn(`trenes: ${e.message}`) })
 }
 pedirTrenes()
-sinAnimar.addEventListener('change', () => { pedirTrenes(); pedirCuadro(2) })
+
+// --- los tranvías en movimiento (#735): misma puerta que los trenes (import diferido, quieto, reducir movimiento,
+// calidad mínima). Un coche por ruta principal de 1889 (caballos) y 1911 (eléctrico); no entran en manejar.js.
+// Se piden al elegir una de esas dos épocas: quien no entra a ellas no baja nada ---
+const EPOCAS_CON_TRANVIA = Object.freeze([3, 4])
+let tranviasMov = null
+let tranviasMovPedidos = null
+function pedirTranviasMov(epoca) {
+  if (minimo || sinAnimar.matches || !EPOCAS_CON_TRANVIA.includes(epoca)) return
+  tranviasMovPedidos ??= relievePedido.then(() => import('./tranvias-mov/capa.js')).then(({ crearCapaTranvias, sueloDeLaHoja }) => {
+    tranviasMov = crearCapaTranvias({
+      coords, U: ciudad.U, pedirCuadro, minimo, suelo: sueloDeLaHoja({ sueloEn, hoja, U: ciudad.U }),
+      quieto: ['capture', 'vitrina', 'quieto'].some((p) => params.has(p)),
+      reducirMovimiento: () => sinAnimar.matches, pestañaVisible: () => document.visibilityState === 'visible',
+    })
+    scene.add(tranviasMov.grupo)
+    pedirCuadro(2)
+  }).catch((e) => { tranviasMovPedidos = null; console.warn(`tranvías: ${e.message}`) })
+}
+pedirTranviasMov(PRIMERA_EPOCA)
+sinAnimar.addEventListener('change', () => { pedirTrenes(); pedirTranviasMov(lineaDeTiempo?.actual); pedirCuadro(2) })
 
 // --- la vitrina (T71): embebido en edificios.html, el visor obedece las órdenes del mismo origen (src/vitrina.js) ---
 const VITRINA = Object.freeze({ dist: 320, pitch: 0.75, giro: 0.12 }) // m, rad, rad/s alrededor del edificio
@@ -943,6 +963,7 @@ renderer.setAnimationLoop((t) => {
     pedirCuadro(2)
   }
   trenes?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value }) // pide sus cuadros solo con un tren a la vista
+  tranviasMov?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value })
   tic++
   if (medicion) pedirCuadro(1)
   if (pendientes <= 0) {
@@ -1040,6 +1061,8 @@ window.lab = {
   get hitosSilencioLejos() { return hitosSilencioLejos },
   get trenes() { return trenes?.estado() ?? null },
   fijarTren: (ruta, t) => trenes?.fijar(ruta, t),
+  get tranvias() { return tranviasMov?.estado() ?? null },
+  fijarTranvia: (ruta, t) => tranviasMov?.fijar(ruta, t),
   get calles() { return rotulos },
   get lineaDeTiempo() { return lineaDeTiempo },
   get planos() { return planos },
