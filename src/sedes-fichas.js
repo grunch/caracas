@@ -7,6 +7,14 @@ export const FICHAS_SEDES = Object.freeze({
     ],
     dudas: 'Solar aproximado sobre el margen de la hoja. La documentación disponible no permite individualizar las sucesivas fachadas.',
   },
+  'gran-hotel-caracas': {
+    textos: [
+      [3, 'En 1889 Baiz Pereira y Salas operaban el Gran Hotel en el antiguo local del León de Oro. Su primera fachada se desconoce.'],
+      [4, 'Juan Rodríguez Cordero reconstruyó el edificio y reabrió el hotel en 1909. Las fotos muestran balcones individuales sobre la calle y una galería sobre el patio.'],
+      [5, 'Una nueva reforma en 1921 acompañó el nombre Gran Hotel Caracas. A fines de los años treinta el establecimiento dejó paso al Teatro Ávila.'],
+    ],
+    dudas: 'Las cotas y el patio son aproximados. Las fotos no permiten aislar los cambios exteriores de 1921.',
+  },
   "liceo-mexico": {
     "textos": [
       [

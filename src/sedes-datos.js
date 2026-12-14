@@ -41,3 +41,9 @@ MARCAS_SEDES.push({
     [2, 'Templo parroquial de La Vega', 'Reconstrucciones posteriores a 1812. Volumen esquemático.']],
   fuente: 'https://guiaccs.com/obras/plaza-bolivar-de-la-vega/',
 })
+
+MARCAS_SEDES.push({
+  id: 'gran-hotel-caracas', hito: 'gran-hotel-caracas', nivel: 3, alto: 9, nace: 3, muere: 6,
+  nombres: [[3, 'Gran Hotel', 'En el antiguo local del León de Oro.'], [4, 'Gran Hotel', 'Reconstruido por Juan Rodríguez Cordero en 1909.'], [5, 'Gran Hotel Caracas', 'Nombre adoptado en la reforma de 1921.']],
+  fuente: 'https://fundaayc.com/2026/06/17/1909-gran-hotel-caracas/',
+})
