@@ -630,3 +630,17 @@ así, de cerca se bajan cuatro teselas de más de 1 MB. No pedirlas en color aho
 en las demás épocas y al pasar a tinta.
 
 **Falta todavía** medir en teléfonos reales (§ 5) y en el sitio publicado, que usa HTTP/2.
+
+
+### Medición de cuadros del 14 de diciembre de 2026
+
+Se alternaron cinco visitas a 1772 y cinco a 1946 sobre el mismo checkout (9dcc3bf39) con Chromium, Vite, los datos locales completos y una GeForce RTX 2060, ventana de 1280 × 800 y calidad normal. Se usó `--gpu --sin-entrada --epoca AÑO`. Cada visita mide 40 cuadros por vista. Las columnas p50 y p95 son las medianas de los cinco percentiles por corrida, en milisegundos. La última columna suma los cuadros de las cinco visitas. La actividad de desarrollo concurrente y el servidor local limitan la comparación con producción.
+
+| Año | Vista | p50 (ms) | p95 (ms) | Rango de p95 (ms) | Cuadros |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1772 | centro | 6.2 | 214.7 | 15.7–340.0 | 200 |
+| 1772 | valle | 6.8 | 8.1 | 7.3–8.3 | 200 |
+| 1772 | cerca | 6.5 | 41.9 | 31.9–50.5 | 200 |
+| 1946 | centro | 14.9 | 606.0 | 221.5–631.8 | 200 |
+| 1946 | valle | 11.6 | 13.7 | 12.2–14.9 | 200 |
+| 1946 | cerca | 8.9 | 83.3 | 73.1–92.6 | 200 |

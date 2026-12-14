@@ -12,9 +12,9 @@ if (!archivos.length) {
   process.exit(2)
 }
 const corridas = archivos.map((a) => JSON.parse(readFileSync(a, 'utf8')))
-const variante = (m) => JSON.stringify([m.año, m.conGpu, m.movil, m.liviano])
+const variante = (m) => JSON.stringify([m.año, m.conGpu, m.gpu, m.movil, m.ventana, m.liviano, m.calidad?.liviano, m.calidad?.minimo, m.url])
 if (new Set(corridas.map(variante)).size > 1) {
-  console.error('Las corridas no son de la misma variante (época, GPU, teléfono o liviano): no se resumen juntas.')
+  console.error('Las corridas no son de la misma variante (sitio, época, GPU, ventana, teléfono o calidad efectiva): no se resumen juntas.')
   process.exit(2)
 }
 const resumen = resumirCorridas(corridas)
