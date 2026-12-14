@@ -341,7 +341,9 @@ Comprobado en el código de `origin/main` `97070ea8` (`src/hitos/datos/`, `src/m
 | Sedes de la Escuela de Música y del Liceo Andrés Bello | **Las dos cumplidas**: la Escuela de Música con el decreto del 4-8-1887 y la obra de Chataing de 1903-1904 (`docs/escuela-musica-integracion.md`, PR #463); el Liceo Andrés Bello de 1936 es la casona de San Lázaro (`docs/religiosos-integracion.md`, PR #521), no el edificio de 1945 de la avenida México |
 | Implementación derivada con pruebas y capturas | La que hubo vino por sus propios issues (#463, #456, #505, #521), con sus pruebas y capturas; de este atlas salen las siete marcas de 1843 de la F, la m, la o, la p, la q, la t y la w, y el nacimiento en 1889 del Viaducto Unión (`tests/unit/equipamientos-1843-marcas.test.js`, capturas `marca-*.jpg`) |
 
-## Qué falta para cerrar #267
+## Balance previo al cotejo de transporte
+
+Actualización en [Viaducto Unión y persistencia](corredores.md#viaducto-unión-y-persistencia), con ficha y comparación de los siete puntos. Los pendientes de abajo reflejan el estado anterior.
 
 - ~~Buscar en el dibujo las letras l, m, ñ, p, r, u y confirmar las candidatas F y q~~ y ~~los recortes legibles de
   la leyenda y de cada letra en el repo~~: hechos el 5-12-2026. Queda la u como candidata (letra borrosa) y la ñ sin
