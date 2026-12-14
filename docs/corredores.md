@@ -71,7 +71,7 @@ La ñ sigue sin ubicación. Para los restantes signos rige la [matriz](issue-267
 ## Alcance de las estimaciones del registro
 
 El eje España une los bordes de ambas plazas en el damero ya visible de Nueva Caracas.
-Leído sobre la lámina DCN de 1936, sin sección acreditada, solo se exporta.
+El eje entre plazas se exporta. Dos cuadras interiores cuentan con sección medida y se dibujan desde 1936. Véase [la medición](avenida-espana-seccion.md).
 Para las franjas modeladas el intervalo de ancho asume ±2 m por lectura de los dos bordes.
 Es una tolerancia de dibujo propuesta, sin valor estadístico. El error de calce es aparte.
 Los radios ferroviarios aproximan el círculo por tres puntos consecutivos.

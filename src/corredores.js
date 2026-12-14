@@ -38,6 +38,9 @@ export const salidas = [
       [4200, 4913],
     ],
   ],
+  // Dos cuadras interiores de Nueva Caracas. Secciones y error en docs/avenida-espana-seccion.md.
+  ['espana-central', 'Avenida España', 1936, 12.7,
+    [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],
   [
     'san-martin',
     'Avenida San Martín',
