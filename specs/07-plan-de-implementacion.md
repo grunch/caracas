@@ -401,6 +401,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.RFR | Abrir los PR listos para revisión | T82 | La revisión técnica puede comenzar mientras queda registrada la prueba humana pendiente. | 🔄 En revisión #731 |
 | T82.GHC | Gran Hotel Caracas (#722) | T82 | Hotel de 1889, reconstrucción de 1909 y relevo por el Teatro Ávila. | 🔄 En revisión #728 |
 | T82.WAL | Hotel Waldorf (#724) | T82 | Edificio y ficha de 1946. | 🔄 En revisión #729 |
+| T82.EAN | Edificio Puente Anauco (#725) | T82 | Edificio y ficha de 1946. | 🔄 En revisión #730 |
 | T82.PV | Plaza Monumental de Los Caobos (#683) | T82 | Redoma, dos fuentes y grupo escultórico interpretativo solo en 1946. Ficha y búsqueda por Plaza Venezuela. | ✅ fusionado [PR #686](https://github.com/grunch/caracas/pull/686), prueba humana pendiente |
 | T82.YER | El estadio de La Yerbera (#640) | T82 | Recinto transitable, diamante esquemático, nombre y ficha de 1936 y 1946. Ausente en 1911. | ✅ [PR #670](https://github.com/grunch/caracas/pull/670); prueba humana pendiente |
 | T82.YER2 | Tribunas del estadio de La Yerbera (#640) | T82.YER | Cinco sectores, doble nivel central en 1936 y ampliación en 1946. Colisiones limitadas a las gradas. | ✅ PR #671 fusionado |

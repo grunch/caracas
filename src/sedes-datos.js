@@ -52,3 +52,8 @@ MARCAS_SEDES.push({
   id: 'waldorf', hito: 'waldorf', nombre: "Hotel Waldorf", nivel: 3, alto: 15, nace: 6,
   fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "La fachada inicial ocupa el tramo norte del conjunto. La medianera y el fondo son aproximados. La torre y el estacionamiento de la ampliación son posteriores.",
 })
+
+MARCAS_SEDES.push({
+  id: 'edificio-anauco-residencial', hito: 'edificio-anauco-residencial', nombre: "Edificio Puente Anauco", nivel: 3, alto: 13, nace: 6,
+  fuente: "https://arquitecturapanamericana.com/rehabilitacion-hotel-waldorf/", dudas: "Las fuentes sitúan el edificio entre 1940 y 1944. Se estima la profundidad de la parcela en la lámina de conjunto; el local intermedio sigue separado del Waldorf.",
+})
