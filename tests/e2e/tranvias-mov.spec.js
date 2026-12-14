@@ -10,7 +10,7 @@ const tranviasEn = (page, epoca) => page.evaluate(async (e) => {
     if (t && t.epoca === e && window.lab.ciudad.U.uEpocaA.value === e) return t
     await new Promise((ok) => setTimeout(ok, 100))
   }
-  return window.lab.tranvias
+  throw new Error(`la época ${e} no llegó con sus tranvías en 60 s`)
 }, epoca)
 
 test('con ?quieto: coches en 1889 y 1911, ninguno en 1843 ni 1936', async ({ page }) => {
@@ -18,7 +18,13 @@ test('con ?quieto: coches en 1889 y 1911, ninguno en 1843 ni 1936', async ({ pag
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   await page.goto('/?quieto&sinsw')
-  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.tranvias, null, { timeout: 150000 })
+  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo, null, { timeout: 150000 })
+
+  // en una época sin tranvías no se pide ni la capa
+  await page.evaluate(() => window.lab.lineaDeTiempo.elegir(2))
+  await page.waitForFunction(() => window.lab.ciudad.U.uEpocaA.value === 2, null, { timeout: 60000 })
+  await page.waitForTimeout(1500)
+  expect(await page.evaluate(() => window.lab.tranvias)).toBeNull()
 
   const de1911 = await tranviasEn(page, 4)
   expect(de1911.quieto).toBe(true)

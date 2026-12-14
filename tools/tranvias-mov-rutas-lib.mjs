@@ -15,7 +15,8 @@ export const largoPx = (via) => via.slice(1).reduce((s, p, i) => s + distancia(v
  * Une tramos por sus puntas: empieza por el más largo y va pegando el vecino cuya punta queda a ≤ `toleranciaM`
  * metros de un extremo de la cadena. Si varios candidatos empatan, gana el más cercano; si dos puntas distintas
  * del mismo tramo quedan dentro de la tolerancia del mismo extremo, no se pega (empalme ambiguo). Devuelve las
- * polilíneas de más a menos largo, cada una `{ puntos, fuentes, empalmes, largoM }`.
+ * polilíneas de más a menos largo, cada una `{ puntos, fuentes, empalmes, largoM }`. El `indice` de un empalme es
+ * el del punto anterior al hueco, o el del punto compartido si no hay hueco (`separacionM` 0).
  */
 export function unirTramos(tramos, { toleranciaM, metro }) {
   if (!(toleranciaM > 0) || !(metro > 0)) throw new Error('unirTramos: toleranciaM y metro tienen que ser > 0')
@@ -32,7 +33,7 @@ export function unirTramos(tramos, { toleranciaM, metro }) {
     semilla.usado = true
     let puntos = semilla.puntos.map((p) => [...p])
     const fuentes = [semilla.fuente]
-    const empalmes = []
+    let empalmes = []
     let crecio = true
     while (crecio) {
       crecio = false
@@ -46,7 +47,7 @@ export function unirTramos(tramos, { toleranciaM, metro }) {
           { sep: distancia(puntos[0], p.puntos[0]) * metro, lado: 'ini', rev: true },
         ].filter((c) => c.sep <= toleranciaM)
         // dos formas de pegar el mismo tramo al mismo extremo: ambiguo, se salta
-        if (cands.length >= 2 && new Set(cands.map((c) => c.lado)).size === 1) continue
+        if (['fin', 'ini'].some((lado) => cands.filter((c) => c.lado === lado).length >= 2)) continue
         for (const c of cands) {
           if (!mejor || c.sep < mejor.sep || (c.sep === mejor.sep && p.largo > mejor.p.largo)) {
             mejor = { ...c, p }
@@ -58,11 +59,15 @@ export function unirTramos(tramos, { toleranciaM, metro }) {
       const add = mejor.rev ? [...mejor.p.puntos].reverse() : mejor.p.puntos
       const sep = redondear(mejor.sep)
       if (mejor.lado === 'fin') {
-        empalmes.push({ indice: puntos.length - 1, separacionM: sep, otraPuntaM: null })
+        empalmes = [...empalmes, { indice: puntos.length - 1, separacionM: sep, otraPuntaM: null }]
         puntos = [...puntos, ...(iguales(puntos.at(-1), add[0]) ? add.slice(1) : add.map((q) => [...q]))]
       } else {
-        empalmes.push({ indice: add.length - (iguales(add.at(-1), puntos[0]) ? 1 : 0), separacionM: sep, otraPuntaM: null })
-        puntos = [...(iguales(add.at(-1), puntos[0]) ? add.slice(0, -1) : add.map((q) => [...q])), ...puntos]
+        const delante = iguales(add.at(-1), puntos[0]) ? add.slice(0, -1) : add.map((q) => [...q])
+        empalmes = [
+          ...empalmes.map((e) => ({ ...e, indice: e.indice + delante.length })), // lo de antes se corre
+          { indice: add.length - 1, separacionM: sep, otraPuntaM: null },
+        ]
+        puntos = [...delante, ...puntos]
       }
       fuentes.push(mejor.p.fuente)
       crecio = true
@@ -93,4 +98,15 @@ export function orientarHacia(puntos, origen) {
   const d0 = distancia(puntos[0], origen)
   const d1 = distancia(puntos.at(-1), origen)
   return d0 <= d1 ? puntos.map((p) => [...p]) : [...puntos].reverse().map((p) => [...p])
+}
+
+/** Como `orientarHacia`, para una cadena de `unirTramos`: al darle la vuelta, los empalmes siguen a sus puntos. */
+export function orientarCadena({ puntos, empalmes }, origen) {
+  const orientados = orientarHacia(puntos, origen)
+  if (iguales(orientados[0], puntos[0])) return { puntos: orientados, empalmes }
+  const ultimo = puntos.length - 1
+  return {
+    puntos: orientados,
+    empalmes: empalmes.map((e) => ({ ...e, indice: ultimo - e.indice - (e.separacionM > 0 ? 1 : 0) })),
+  }
 }

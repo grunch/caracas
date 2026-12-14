@@ -2,7 +2,7 @@
  * La ficha de cada tranvía (#735): lógica pura. Dice que el coche y el movimiento son ilustrativos (sin horario).
  * En 1889, tracción animal sin pértiga; en 1911, eléctrico con pértiga. Fuentes con enlace.
  */
-import { LINEAS_SERVICIO, AÑOS, servicio, traccionDe } from './servicio.js'
+import { LINEAS_SERVICIO, AÑOS, servicio } from './servicio.js'
 import { TRANVIAS } from './movimiento.js'
 
 export const ID_FICHA_TRANVIA = 'tranvia:'
@@ -62,8 +62,8 @@ function lineaDe(linea) {
   return l
 }
 
-function parrafoDelCoche(linea, año, corre) {
-  const traccion = traccionDe(año)
+/** El coche es el de la línea, no el del año elegido: la ficha sigue abierta al cambiar de época. */
+function parrafoDelCoche(traccion, corre) {
   const sujeto = corre ? 'Lo que ves es' : 'En los años en que corre, lo que ves es'
   if (traccion === 'animal') {
     return `${sujeto} un coche de tranvía de madera tirado por caballos o mulas, sin pértiga ni catenaria `
@@ -99,7 +99,7 @@ export function contenidoDeTranvia(linea, epoca) {
   const parrafos = [
     ...(fila.corre ? [] : [parrafo(`En ${año}`, fila.motivo)]),
     parrafo('Apertura y cierre', `${fecha('Apertura', l.nace)} ${fecha('Cierre', l.muere)}`),
-    parrafo('El coche', parrafoDelCoche(linea, año, fila.corre)),
+    parrafo('El coche', parrafoDelCoche(l.traccion, fila.corre)),
     parrafo('El movimiento', parrafoDelMovimiento()),
   ]
   void TRANVIAS // documenta la composición en tests de modelos

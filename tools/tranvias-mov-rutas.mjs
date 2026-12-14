@@ -15,7 +15,7 @@ import { dirname } from 'node:path'
 import { EJES_1889 } from '../src/hitos/datos/tranvias-vias-1889.js'
 import { EJES } from '../src/hitos/datos/tranvias-vias.js'
 import { METRO } from '../src/hitos/datos/marco.js'
-import { unirTramos, orientarHacia, rumboDe } from './tranvias-mov-rutas-lib.mjs'
+import { unirTramos, orientarCadena, rumboDe } from './tranvias-mov-rutas-lib.mjs'
 
 const SALIDA = fileURLToPath(new URL('../src/tranvias-mov/rutas.js', import.meta.url))
 const PLAZA = Object.freeze([8968.2, 6839])
@@ -71,7 +71,7 @@ function bautizar(puntos, epoca, usados) {
 export function calcularRutas() {
   const usados = new Set()
   const de = (ejes, epoca, archivo) => cadenasDe(ejes, epoca).map((c) => {
-    const puntos = orientarHacia(c.puntos, PLAZA)
+    const { puntos, empalmes } = orientarCadena(c, PLAZA)
     const { id: linea, nombre } = bautizar(puntos, epoca, usados)
     const año = AÑOS[epoca]
     const tramos = c.fuentes.map((fuente, i) => ({
@@ -89,7 +89,7 @@ export function calcularRutas() {
       puntos,
       ocultos: [],
       tramos: [tramos[0]],
-      empalmes: c.empalmes,
+      empalmes,
       largoM: c.largoM,
       paradas: [{ id: 'arranque', nombre: 'Extremo hacia la Plaza Bolívar', tipo: 'estacion', s: 0 }],
       fin: {
