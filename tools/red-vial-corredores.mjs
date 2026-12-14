@@ -1,4 +1,4 @@
-import { EJE_CANDELARIA_1843 } from '../src/hitos/datos/candelaria-1843.js'
+import { EJE_CANDELARIA_1843, EJE_VALLE_1843 } from '../src/hitos/datos/candelaria-1843.js'
 import { VIAS_1889 } from '../src/hitos/datos/ferrocarriles-vias-1889.js'
 import { VIAS_1911 } from '../src/hitos/datos/ferrocarriles-vias-1911.js'
 import { etapaDePlano, SISTEMA_RED, VERSION_RED } from './red-vial-lib.mjs'
@@ -61,6 +61,8 @@ export function transporte(fuentes, atlas) {
     [1843],
     'Doble trazo de Jesurún: de la cuadra anterior a la x hacia f, hasta la margen oeste. docs/candelaria-1843.md',
   )
+  agregar('acceso-valle:1843', 'calle', EJE_VALLE_1843, [1843],
+    'Calle delimitada por dos fachadas hasta la w junto a la cuadra 156. docs/candelaria-1843.md')
   for (const [id, nombre, año, ancho, eje] of salidas)
     agregar(
       'salida:' + id,
