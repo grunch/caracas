@@ -87,3 +87,9 @@ detectar quiebres del calco y no para inferir velocidades ni parámetros de inge
   Atribuye 1886 al viaducto y menciona su desmontaje durante las obras del Metro en Agua Salud.
   Esta última localización no coincide de forma inequívoca con el punto de los planos.
   No se usa el relato para trasladar el cruce ni fechar una reconstrucción.
+
+### Localización de choques con las casas
+
+`node tools/medir-corredores.mjs public/datos --json` devuelve por época los conteos y las posiciones de cada muestra que toca una casa. Las coordenadas px y py pertenecen al mosaico de 1936. El lado 0 marca el eje y los lados −1 y 1 sus bordes, respecto al sentido del tramo. Cada segmento conserva sus dos extremos para comprobar el cambio de normal en las juntas.
+
+En el paquete local, para la salida de La Vega hay 166 muestras afectadas en un borde, 145 en el eje y 158 en el otro, sobre 260 secciones en cada época tardía. Son recuentos de muestras, no de edificios distintos. La salida localiza en el plano dónde revisar la reserva de casas antes de incorporar la franja al visor.
