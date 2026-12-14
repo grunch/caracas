@@ -152,6 +152,7 @@ export function suprimirTechos({ vertices, techos, vida = null, marcos = null, a
     }
   }
   const cajas = zonas.map(({ poligono }) => cajaDe(poligono))
+  const buscar = indiceZonas(cajas)
   const geometriasConcavas = zonas.map(({ poligono, poligonoConcavo }) => {
     if (!poligonoConcavo) return null
     const triangulos = triangular(poligono)
@@ -162,7 +163,8 @@ export function suprimirTechos({ vertices, techos, vida = null, marcos = null, a
     const anillo = Array.from({ length: cuantos }, (_, k) => [vertices[(inicio + k) * 2], vertices[(inicio + k) * 2 + 1]])
     const caja = cajaDe(anillo)
     let construidas = null
-    zonas.forEach(({ poligono, desde, hasta, solarCompleto, poligonoConcavo }, z) => {
+    buscar(caja).forEach(z => {
+      const { poligono, desde, hasta, solarCompleto, poligonoConcavo } = zonas[z]
       if (!cajasSePisan(caja, cajas[z])) return
       const pisa = poligonoConcavo ? pisaLaZonaCompleta(anillo, poligono, geometriasConcavas[z]) : solarCompleto ? compartenArea(anillo, poligono) : pisaLaZona(anillo, poligono)
       if (!pisa) return
@@ -230,3 +232,23 @@ function cajaDe(poligono) {
 }
 
 const cajasSePisan = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]
+
+// Cada banda incluye las zonas de su vecina derecha. Un techo que ocupa una
+// o dos bandas consulta una sola lista ordenada, sin copiarla ni deduplicar.
+// Para los techos mayores se conserva la búsqueda exhaustiva.
+export function indiceZonas(cajas) {
+  const banda = x => Math.floor(x / 192)
+  const todas = [...cajas.keys()], vacia = [], bandas = new Map()
+  for (const i of todas) {
+    const desde = banda(cajas[i][0]) - 1, hasta = banda(cajas[i][2])
+    if (!Number.isSafeInteger(desde) || !Number.isSafeInteger(hasta) || hasta - desde > 128) return () => todas
+    for (let x = desde; x <= hasta; x++) {
+      if (!bandas.has(x)) bandas.set(x, [])
+      bandas.get(x).push(i)
+    }
+  }
+  return caja => {
+    const primera = banda(caja[0])
+    return banda(caja[2]) > primera + 1 ? todas : (bandas.get(primera) ?? vacia)
+  }
+}
