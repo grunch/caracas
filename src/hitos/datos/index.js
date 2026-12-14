@@ -1,4 +1,5 @@
 import { corredores } from "./corredores.js"
+import { casaHaciendaLaVega } from './casa-hacienda-la-vega.js'
 import { sedes } from './sedes.js'
 import { plazaVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
@@ -159,6 +160,7 @@ export const HITOS = Object.freeze([
   plazaVenezuela,
   plazaLaSabana, // #681: jardín de 1889 y claro de 1911
   ...sedes,
+  casaHaciendaLaVega,
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { MeshBasicMaterial } from 'three'
 import { levantarCentro } from '../../src/centro-pedido.js'
 import { pedirCiudad } from '../../src/ciudad-pedido.js'
-import { partesDeCiudad } from '../../src/ciudad-partes.js'
+import { atenderPedido, partesDeCiudad } from '../../src/ciudad-partes.js'
 import { crearCasas } from '../../src/casas.js'
 import { empacarTecho } from '../../src/ciudad.js'
 import { BALDOSAS_DEL_CENTRO } from '../../src/ciudad-centro.js'
@@ -80,6 +80,69 @@ describe('solo las baldosas pedidas', () => {
   })
 })
 
+describe('la ciudad entera no repite lo que ya levantó el centro (#663)', () => {
+  const claves = (baldosas) => baldosas.map((b) => `${b.id}|${b.pase}`).sort()
+  // cada casa, en las dos épocas de los pases: así las baldosas del centro tienen algo que levantar en ambos
+  const enDosPases = { ...datos, vida: new Uint32Array([1, 2, 1, 2]) }
+  const todo = (pedido) => [...partesDeCiudad({ datos: enDosPases, plano, primera: 1, ...pedido })]
+  const levantadas = (pedido) => todo(pedido).filter((m) => m.baldosa).map((m) => m.baldosa)
+
+  test('partesDeCiudad con `salvo` omite solo esos pares de baldosa y pase', () => {
+    // Arrange
+    const completas = claves(levantadas({}))
+    const [omitida] = completas
+
+    // Act
+    const quedan = claves(levantadas({ salvo: [omitida] }))
+
+    // Assert
+    expect(quedan).toEqual(completas.filter((c) => c !== omitida))
+  })
+
+  test('las demás salen idénticas: las casas omitidas siguen siendo vecinas', () => {
+    const antes = levantadas({})
+    const salvo = [`${antes[0].id}|${antes[0].pase}`]
+    const despues = levantadas({ salvo })
+    for (const b of despues) {
+      const a = antes.find((x) => x.id === b.id && x.pase === b.pase)
+      expect(b.tramos).toEqual(a.tramos)
+      for (const [k, v] of Object.entries(b.paquete.atributos)) expect([...v]).toEqual([...a.paquete.atributos[k]])
+    }
+  })
+
+  test('aunque se omita todo, avisa el fin de cada pase y la vida de todas las casas', () => {
+    const mensajes = todo({ zonas: [], salvo: claves(levantadas({})) })
+    expect(mensajes.filter((m) => m.baldosa)).toEqual([])
+    expect(mensajes.filter((m) => m.finDePase !== undefined).map((m) => m.finDePase)).toEqual([0, 1])
+    expect(mensajes[0].vida).toHaveLength(4)
+  })
+
+  test.each([1, 2])('pedirCiudad pregunta qué está ya al mandar cada parte (%i workers)', async (cuantos) => {
+    // Arrange
+    const completas = claves(levantadas({}))
+    const puestas = [completas[0]]
+    const pedidos = []
+    const crearTrabajador = () => ({
+      terminate() {},
+      postMessage(pedido) {
+        pedidos.push(pedido)
+        queueMicrotask(() => atenderPedido(pedido, (m) => this.onmessage({ data: m })))
+        // el centro sigue llegando mientras se arman las demás partes
+        if (pedidos.length === 1) puestas.push(completas[1])
+      },
+    })
+    const llegadas = []
+
+    // Act
+    await pedirCiudad({ datos: enDosPases, plano, primera: 1, cuantos, crearTrabajador, yaEstan: () => [...puestas], alLlegar: (b) => llegadas.push(b), ceder: async () => {} })
+
+    // Assert
+    expect(pedidos[0].salvo).toEqual([completas[0]])
+    if (cuantos === 2) expect(pedidos[1].salvo).toEqual(completas.slice(0, 2))
+    expect(claves(llegadas)).not.toContain(completas[0])
+  })
+})
+
 describe('las casas saben qué baldosas ya tienen', () => {
   test('`tiene(id, pase)`: para no agregar dos veces la que ya llegó con el centro', () => {
     // Arrange
@@ -93,6 +156,7 @@ describe('las casas saben qué baldosas ya tienen', () => {
     expect(casas.tiene(primera.id, primera.pase)).toBe(true)
     expect(casas.tiene(primera.id, 1 - primera.pase)).toBe(false)
     expect(casas.tiene('9,9', 0)).toBe(false)
+    expect(casas.claves).toEqual([`${primera.id}|${primera.pase}`])
   })
 })
 
