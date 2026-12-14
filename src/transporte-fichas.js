@@ -14,7 +14,7 @@ export const FICHAS_TRANSPORTE = {
   'avenida-espana-catia': {
     textos: [[5, 'La avenida España recorre de norte a sur el damero del Banco Obrero, trazado en 1928, y enlaza dos plazas de Nueva Caracas.'],
       [6, 'La hoja de 1946 conserva el damero y registra más casas. La hoja anterior rotula la plaza como La Libertad. Una cronología posterior recoge también el nombre de Agustín Codazzi y fecha el de plaza Sucre en 1941.']],
-    dudas: 'El eje se identifica en los planos. No se ha documentado la anchura histórica de la avenida.',
+    dudas: 'El eje se identifica en los planos. En dos cuadras interiores del plano de 1936 la separación normal entre bordes ronda 12,7 m. Es una medida gráfica local.',
   },
   ...Object.fromEntries(
     MARCAS_ALCABALAS.map((m) => [
