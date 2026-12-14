@@ -30,3 +30,5 @@ Todos los valores están en segundos. Espera va desde la creación hasta el fin 
 | p95 | 3450 | 8021 | 1179 | 788 | 3396 | 7672 |
 
 Los percentiles usan el rango más próximo. La espera mediana aún supera la meta de 25 minutos del perfil completo. El diagnóstico inicial registró 2029 s hasta el último E2E y 6437 s de consumo E2E. Con veinte ejecuciones posteriores se obtienen 3014 s y 6465 s respectivamente. Son ventanas de trabajo y máquinas diferentes. [Método y diagnóstico de referencia](https://github.com/grunch/caracas/issues/672).
+
+En la [tanda 2 de #747](https://github.com/grunch/caracas/actions/runs/49270564329/job/151587980392), los dos intentos de actualizar APT fallaron con HTTP 403 en el repositorio externo de Microsoft. Chromium nunca llegó a instalarse. En la imagen efímera Ubuntu 24.04, el paso del navegador utiliza el archivo de orígenes oficial de Ubuntu cuando está presente. Se conserva el segundo intento para fallos transitorios.
