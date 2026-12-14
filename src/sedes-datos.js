@@ -74,3 +74,10 @@ MARCAS_SEDES.push({
     [5, 'Casa García Dávila (n.º 29)', 'Reforma de 1919 y ampliación de 1930.']],
   fuente: 'Orlando Marín Castañeda, 2011, capítulo 2.3: https://www.academia.edu/12565798/',
 })
+
+MARCAS_SEDES.push(
+  { id: 'casa-escofet', hito: 'casa-escofet', x: 9110, y: 6735, nombre: 'Casa de Jaime Escofet', nivel: 3, alto: 9, nace: 4, muere: 5,
+    fuente: 'https://mariafsigillo.blogspot.com/2010/09/nuevo-edificio-de-jaime-escofet.html' },
+  { id: 'hotel-madrid', hito: 'hotel-madrid', x: 9110, y: 6735, nombre: 'Hotel Madrid', nivel: 3, alto: 15, nace: 5,
+    fuente: 'https://mariafsigillo.blogspot.com/2011/07/la-torre.html' },
+)

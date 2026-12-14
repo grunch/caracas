@@ -80,8 +80,8 @@ describe('responder', () => {
   })
 
   test('sin datos de épocas (la ciudad de demostración) la respuesta no habla de años', () => {
-    // sin época elegida todos los hitos cuentan como en pie y gana el más cercano: desde #267, la Escuela de Música
-    expect(responde('De La Torre a Veroes', SIN_EPOCAS).texto).toBe('La cuadra al sureste de la Escuela de Música. Va hacia el norte, unos 135 m.')
+    // sin época elegida todos los hitos cuentan como en pie y gana el más cercano: en esta esquina, la casa de Jaime Escofet
+    expect(responde('De La Torre a Veroes', SIN_EPOCAS).texto).toBe('La cuadra al norte de la casa de Jaime Escofet. Va hacia el norte, unos 135 m.')
   })
 
   test('donde hubo dos edificios sucesivos, la referencia es el que está en pie: San Mauricio hasta 1843, la Santa Capilla desde 1889', () => {
@@ -170,7 +170,7 @@ describe('responder', () => {
     expect(responde('Plaza Bolívar', ctx(1)).texto).toBe('En 1772 ya figura en esta reconstrucción.')
     // `nace` es desde cuándo está modelado, no cuándo se construyó: la prosa no habla de construir ni de existir
     for (const q of ['Capitolio', 'Casa Amarilla', 'Universidad', 'De Padre Sierra a La Bolsa']) expect(responde(q, ctx(1)).texto).not.toMatch(/exist|levant|(?<!re)constru/)
-    expect(responde('Catedral', SIN_EPOCAS).texto).toBe('Queda a media cuadra al norte del Palacio Arzobispal.')
+    expect(responde('Catedral', SIN_EPOCAS).texto).toBe('Queda junto a la casa de Jaime Escofet.')
   })
 
   test('una dirección de hoy que cae sobre una cuadra o una esquina del diccionario lo dice', () => {

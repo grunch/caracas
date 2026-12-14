@@ -4,13 +4,14 @@ import { prismas } from './prisma.js'
 
 import { bloque, vano, frente, hollywood } from './frentes-sedes.js'
 
-function fachada(p,largo,alto,pisos,estilo,frente,ejes) {
+// `balcones`: en cuántos altos, desde el primero, lleva balcón el estilo «balcon»; sin el dato, en todos.
+function fachada(p,largo,alto,pisos,estilo,frente,ejes,balcones=pisos) {
   const torre=estilo==='torre' && frente
   const templo=estilo==='templo'
   const modulos=ejes ?? (torre?5:Math.max(1,Math.floor(largo/(templo?4:3.6))))
   const paso=largo/modulos, piso=alto/pisos
   for(let k=0;k<pisos;k++) {
-    const balcon=estilo==='balcon' && k>0
+    const balcon=estilo==='balcon' && k>0 && k<=balcones
     for(let i=0;i<modulos;i++) {
       const x=torre ? [-9,-6,0,6,9][i] : (i+.5)*paso-largo/2
       if(torre && k<2 && i===2) continue
@@ -38,7 +39,7 @@ function medianera(cuerpos,pol,alto,a,b) {
   return cuerpos.some(c => c.pol!==pol && c.alto>=alto && dentro(c.pol,a) && dentro(c.pol,b))
 }
 
-function envolvente(p,{pol,alto,pisos,estilo,ejes},detalle,cuerpos) {
+function envolvente(p,{pol,alto,pisos,estilo,ejes,balcones},detalle,cuerpos) {
   const color=['banco','torre','balcon'].includes(estilo)?TONO.CAL_SOMBRA:TONO.CAL
   prismas(p,{poligonos:[pol],alto,color})
   const [[x,y],[u],[,v]]=pol
@@ -73,7 +74,7 @@ function envolvente(p,{pol,alto,pisos,estilo,ejes},detalle,cuerpos) {
         bloque(nuevo,0,h,.33,17,.82,.75,TONO.CAL)
       }
     } else {
-      fachada(q,l,alto,pisos,estilo,i===2,ejes?.[i])
+      fachada(q,l,alto,pisos,estilo,i===2,ejes?.[i],balcones)
     }
     vano(q,0,alto-.55,l,.28,false,TONO.PIEDRA,.10)
     if(estilo==='curva' && i>0 && i<pol.length-1)
