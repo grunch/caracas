@@ -1,4 +1,11 @@
 import { corredores } from "./corredores.js"
+import { temploVega } from './templo-vega.js'
+import { granHotel } from './gran-hotel.js'
+import { edificio as waldorf } from './waldorf.js'
+import { edificio as puenteAnaucoResidencial } from './puente-anauco-residencial.js'
+import { amparito } from './granja-amparito.js'
+import { edificio as edificioVeroes } from './edificio-veroes.js'
+import { casaPrimerasLetras } from './casas-primeras-letras.js'
 import { casaHaciendaLaVega } from './casa-hacienda-la-vega.js'
 import { sedes } from './sedes.js'
 import { plazaVenezuela } from './plaza-venezuela.js'
@@ -160,6 +167,13 @@ export const HITOS = Object.freeze([
   plazaVenezuela,
   plazaLaSabana, // #681: jardín de 1889 y claro de 1911
   ...sedes,
+  temploVega,
+  granHotel,
+  waldorf,
+  puenteAnaucoResidencial,
+  amparito,
+  edificioVeroes,
+  casaPrimerasLetras,
   casaHaciendaLaVega,
 ])
 
