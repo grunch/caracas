@@ -128,7 +128,8 @@ falla en el CI de cada PR es un **código de tarea repetido**: dos filas con el 
 3. Commits convencionales (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`…), en español.
 4. `git push -u origin <rama>` y `gh pr create` con título y cuerpo en español, con **cada sección de
    `.github/pull_request_template.md`** llena (ver abajo).
-5. Se espera la revisión de **CodeRabbit** y **Codex**; se corrigen los comentarios que apliquen en la
+5. Abre cada PR como **Ready for review** con `gh pr create`. Declara en la plantilla las comprobaciones pendientes.
+   Se espera la revisión de **CodeRabbit** y **Codex**; se corrigen los comentarios que apliquen en la
    misma rama y se responde cada hilo. No se mergea sin revisión.
 
 ## Antes de abrir un PR
@@ -140,8 +141,8 @@ Si eres un agente de IA preparando un PR, sigue `CONTRIBUTING.md § El estándar
 - Llena cada sección de `.github/pull_request_template.md`, aunque el PR sea para quien mantiene el repo.
   La **Prueba a mano** son pasos que alguien hizo de verdad en el sitio corriendo (`npm run dev`), cada uno
   con su `Se ve:`, uno de regresión y, en un fix, uno marcado `(falla en main)`. Correrlos tú con Playwright
-  o capturas ayuda, pero **no reemplaza la prueba de una persona**: dilo así, y que quien abre el PR los haga
-  a mano antes de pedir revisión. No presentes como hechos pasos que nadie corrió.
+  o capturas ayuda. Si falta la prueba humana al abrir el PR, déjala marcada como pendiente y registra por separado
+  los pasos automatizados que sí corriste. Quien haga la prueba humana anotará sus observaciones antes de fusionar.
 - **Cada PR visual lleva por defecto dos imágenes en su descripción**, una de antes (rama base del PR)
   y otra de después (esta rama), juntas en **Capturas**. Usa la misma cámara, época y modo. Dos PRs visuales
   suelen necesitar cuatro imágenes en total. Revisa todas las épocas que correspondan y publica solo la

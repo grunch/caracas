@@ -51,6 +51,8 @@ python3.12 -m venv .venv
 6. **El PR**, con título y cuerpo en español, llena **cada sección de la
    [plantilla](.github/pull_request_template.md)** (ver [El estándar de calidad](#el-estándar-de-calidad)). Si
    corresponde a una tarea del plan, actualiza su fila.
+   Abre el PR como **Ready for review**. Si la prueba manual sigue pendiente, indícalo en la plantilla y
+   registra por separado las comprobaciones automatizadas. La persona que lo pruebe añade lo observado antes de fusionar.
 7. **Revisión**: CodeRabbit y Codex revisan cada PR. Corrige en la misma rama los comentarios que apliquen y
    responde cada hilo, también cuando no aplica (di por qué). No se fusiona sin revisión.
 
@@ -63,7 +65,7 @@ Las reglas son sobre la evidencia que trae el PR, no sobre cómo se escribió.
 1. **Se pueden usar herramientas de IA.** Respondes por cada línea y tienes que poder explicar cualquiera cuando
    te lo pregunten. «Lo escribió la herramienta» no es una respuesta.
 2. Un PR que no sigue la [plantilla](#la-plantilla), no enlaza un [issue aceptado](#issue-antes-del-pr) cuando hace
-   falta, o no cumple la [Prueba a mano](#prueba-a-mano), el [Test en rojo](#test-en-rojo) o las
+   falta, o no cumple el [Test en rojo](#test-en-rojo) o las
    [Fuentes](#fuentes) o la [medición de Rendimiento](#rendimiento) **se cierra sin revisión técnica**, con el [mensaje de siempre](.github/mensaje-de-cierre.md).
    Lo puedes reabrir cuando lo cumpla.
 3. Un PR cuya descripción no coincide con su diff, o cuyos pasos de la Prueba a mano no funcionan cuando alguien
