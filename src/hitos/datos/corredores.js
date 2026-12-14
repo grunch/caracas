@@ -1,0 +1,89 @@
+import { salidas } from '../../corredores.js'
+import { MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
+import { contornoDeEje } from './caminos-1889.js'
+import { rectanguloPx } from './marco.js'
+import { aMetrosDelMarco } from './trazado-suelo.js'
+import { ejesDCN } from './tranvias-dcn.js'
+import { EJES } from './tranvias-vias.js'
+
+const fuente = 'Razetti 1911 y hojas DCN de 1936 y 1946. Lectura y límites en docs/corredores.md'
+const vida = (año) => (año === 1911 ? { nace: 4, muere: 5 } : { nace: 5, muere: 0 })
+const calles = salidas
+  .filter(([id]) => id !== 'vega')
+  .map(([id, nombre, año, ancho, eje]) => ({
+    id: 'salida-' + id,
+    nombre,
+    ...MARCO_TRANVIAS,
+    ...vida(año),
+    planta: [],
+    transitable: true,
+    sinArboles: [contornoDeEje(eje, ancho / 2)],
+    partes: [
+      {
+        tipo: 'suelo',
+        alto: 0.09,
+        color: año === 1911 ? 0xb39a72 : 0x918b80,
+        triangulos: franjaDeEje(MARCO_TRANVIAS, eje, ancho, 18),
+      },
+    ],
+    fuente,
+    verificar: ['Sección interpolada entre muestras. Continuidad hasta 1946 estimada.'],
+  }))
+
+// Nave occidental de 1911 ajustada hacia el norte para despejar el lecho.
+export const galpones = [
+  [1911, 4652, 8542, 27.5, 17.6, -6.7],
+  [1911, 4546, 8661, 64.5, 14.1, -29.7],
+  [1911, 4734, 8680, 84, 20, -11],
+  [1936, 4390, 8750, 40, 10, -53],
+  [1936, 4760, 8817, 116, 16, -9],
+  [1936, 4925, 8567, 45, 36, -6],
+].map(([año, x, y, largo, ancho, grados], i) => {
+  const r = (grados * Math.PI) / 180,
+    marco = { x, y, eje: [Math.cos(r), Math.sin(r)] }
+  const planta = [rectanguloPx(marco, largo, ancho)]
+  return {
+    id: 'nave-palo-' + i,
+    nombre: 'Nave de Palo Grande',
+    ...marco,
+    ...vida(año),
+    planta,
+    suprime: planta,
+    sinArboles: planta,
+    solarCompleto: true,
+    partes: [
+      {
+        tipo: 'cuerpo',
+        largo,
+        ancho,
+        alto: 6,
+        altoTecho: 2,
+        techo: 'cuatro',
+        teja: 0x7c8382,
+        ventanas: { n: Math.round(largo / 6), y: 2, ancho: 1.8, alto: 2, arco: false },
+      },
+    ],
+    fuente,
+    verificar: ['Volumen aproximado. No se conoce la altura ni la función de cada nave.'],
+  }
+})
+
+// Un tramo representativo del acceso al Hospital Vargas. Cada época usa su eje.
+const cables = [
+  [1911, EJES[1911][0]],
+  [1936, ejesDCN.vargas.slice(-2)],
+].map(([año, eje]) => ({
+  id: 'hilo-vargas-' + año,
+  nombre: 'Tendido del tranvía',
+  x: eje[0][0],
+  y: eje[0][1],
+  eje: [1, 0],
+  ...vida(año),
+  planta: [],
+  transitable: true,
+  fuente,
+  verificar: ['Apoyos y altura esquemáticos.'],
+  partes: [{ tipo: 'hiloTranvia', puntos: eje.map(aMetrosDelMarco({ x: eje[0][0], y: eje[0][1], eje: [1, 0] })) }],
+}))
+
+export const corredores = [...calles, ...galpones, ...cables]

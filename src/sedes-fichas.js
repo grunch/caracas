@@ -1,4 +1,12 @@
 export const FICHAS_SEDES = Object.freeze({
+  'templo-vega': {
+    textos: [
+      [1, 'En 1772 el obispo Martí visitó la iglesia del pueblo de La Vega, que ya mostraba problemas en su cubierta. El modelo recoge su organización en tres naves.'],
+      [2, 'El terremoto de 1812 arruinó el templo y los vecinos discutieron el traslado a Las Barrancas. El modelo representa la tipología transmitida para las reconstrucciones, cuyas fechas y dimensiones se desconocen.'],
+      [5, 'La foto aérea de 1936 sitúa el casco al sur de la hacienda. La Guía de arquitectura y paisaje describe un templo de tres naves en el solar de la iglesia inaugurada en 1970.'],
+    ],
+    dudas: 'Solar aproximado sobre el margen de la hoja. La documentación disponible no permite individualizar las sucesivas fachadas.',
+  },
   'gran-hotel-caracas': {
     textos: [
       [3, 'En 1889 Baiz Pereira y Salas operaban el Gran Hotel en el antiguo local del León de Oro. Su primera fachada se desconoce.'],

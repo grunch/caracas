@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { transporte } from './red-vial-corredores.mjs'
 // Herramienta offline: no toca public/, reservas, casas ni la red moderna del sitio.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
@@ -45,7 +46,15 @@ export async function registroDelProyecto() {
   const puentes = importarPuentes(await leer('docs/puentes-guaire-calce.json'), fuentes)
   const modernos = await leer(VIALIDAD_POSTERIOR)
   const posteriores = validarRedVial({ version: VERSION_RED, sistema: SISTEMA_RED, fuentes: modernos.fuentes, tramos: modernos.tramos })
-  return unirRegistros(calles, puentes, posteriores)
+  const atlas = await leer('docs/evidencias/caminos-avenidas.json')
+  const red = unirRegistros(calles, puentes, posteriores, transporte(fuentes, atlas))
+  // El catálogo ya identifica esta carretera por su apertura. La obra pertenece al mismo tramo.
+  const vieja = red.tramos.find(t => t.id === 'moderno:carretera-vieja-la-guaira')
+  const obra = atlas.tramos.find(t => t.id === 'camino:carretera-la-guaira')
+  vieja.etapas = obra.etapas
+  red.fuentes['atlas-varg'] = atlas.fuentes.varg
+  vieja.cronologia.push({...obra.cronologia.find(c => c.tipo === 'obra' && c.fecha), fuentes:['atlas-varg']})
+  return validarRedVial(red)
 }
 
 const fila = (r) => ({
