@@ -41,7 +41,7 @@ import { construirHitos } from '../../src/hitos.js'
 import { crearCoords } from '../../src/coords.js'
 test('presupuesto del transporte', () => {
   const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
-  expect(construirHitos(corredores, coords).indices.length / 3).toBeLessThanOrEqual(1732 + 76 + 28) // Dos cuadras de la avenida España, 76 triángulos; Las Tinajitas, 28.
+  expect(construirHitos(corredores, coords).indices.length / 3).toBeLessThanOrEqual(1732 + 76 + 28 + 132) // Dos cuadras de la avenida España, 76 triángulos; Las Tinajitas, 28; la San Martín hasta Alcabala, 132.
 })
 
 import { radioLocal } from '../../tools/red-vial-corredores.mjs'

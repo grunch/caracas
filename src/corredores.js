@@ -54,6 +54,10 @@ export const salidas = [
     1936,
     16,
     [
+      // Desde la esquina de Alcabala: tres perfiles de 1936 en docs/san-martin-alcabala-275.md.
+      [5500, 8991],
+      [5400, 9027],
+      [5300, 9062],
       [5200, 9090],
       [5000, 9182],
       [4630, 9368],
