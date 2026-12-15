@@ -45,14 +45,66 @@ export function tiempos(run, listados, archivo = 'entrada') {
   }
 }
 
+// Cada fila de entrada corresponde a un intento del workflow. Los informes de Playwright
+// son opcionales: sus denominadores se limitan a tandas realmente observadas.
+export function incidenciasPorPerfil(muestras) {
+  const perfiles = new Map()
+  const vistos = new Set()
+  for (const { run, informes = [] } of muestras) {
+    const intento = run.run_attempt ?? 1
+    const clave = run.id + '/' + intento
+    if (!run.id || vistos.has(clave)) throw Error('Run sin identificador o intento duplicado: ' + clave)
+    vistos.add(clave)
+    const perfil = run.perfil ?? 'desconocido'
+    const grupo = run.event + '/' + perfil
+    if (!perfiles.has(grupo)) perfiles.set(grupo, {
+      evento: run.event, perfil, intentos: 0, repetidos: 0, fallidos: 0, cancelados: 0,
+      tandasObservadas: 0, pruebasEjecutadas: 0, omitidas: 0, reintentos: 0, intermitentes: 0,
+    })
+    const fila = perfiles.get(grupo)
+    fila.intentos++
+    if (intento > 1) fila.repetidos++
+    if (['failure', 'timed_out'].includes(run.conclusion)) fila.fallidos++
+    if (run.conclusion === 'cancelled') fila.cancelados++
+    const tandas = new Set()
+    for (const informe of informes) {
+      if (String(informe.run) !== String(run.id) || Number(informe.intento) !== intento)
+        throw Error('Informe de otro intento: ' + clave)
+      if (tandas.has(informe.tanda)) throw Error('Informe duplicado para la tanda ' + informe.tanda)
+      tandas.add(informe.tanda)
+      fila.tandasObservadas++
+      const pruebas = new Map()
+      for (const prueba of informe.intentos) {
+        if (!pruebas.has(prueba.id)) pruebas.set(prueba.id, [])
+        pruebas.get(prueba.id).push(prueba)
+        if (prueba.intento > 0) fila.reintentos++
+      }
+      for (const estados of pruebas.values()) {
+        if (estados.every(p => p.estado === 'skipped')) { fila.omitidas++; continue }
+        fila.pruebasEjecutadas++
+        const fallos = estados.filter(p => ['failed', 'timedOut'].includes(p.estado))
+        if (estados.some(p => p.estado === 'passed' && fallos.some(f => f.intento < p.intento)))
+          fila.intermitentes++
+      }
+    }
+  }
+  return [...perfiles.values()]
+}
+
 if (
   process.argv[1] &&
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
+  const archivos = process.argv.slice(2).filter(a => a !== '--incidencias')
+  const muestras = archivos.map(a => JSON.parse(readFileSync(a, 'utf8')))
+  if (process.argv.includes('--incidencias')) {
+    console.log(JSON.stringify(incidenciasPorPerfil(muestras), null, 2))
+    process.exit(0)
+  }
   const series = new Map()
-  for (const archivo of process.argv.slice(2)) {
-    const { run, jobs: listados } = JSON.parse(readFileSync(archivo, 'utf8'))
-    const perfil = [run.event, run.conclusion, run.perfil ?? 'completo'].join(
+  for (const [i, { run, jobs: listados }] of muestras.entries()) {
+    const archivo = archivos[i]
+    const perfil = [run.event, run.conclusion, run.perfil ?? 'desconocido'].join(
       '/',
     )
     const datos = tiempos(run, listados, archivo)
