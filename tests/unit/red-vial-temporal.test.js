@@ -89,10 +89,10 @@ describe('el registro del proyecto', () => {
     }
   })
 
-  it('en 1843 solo se infiere la salida de Candelaria', async () => {
+  it('en 1843 se infieren los dos accesos a alcabalas', async () => {
     const corte = redDeEpoca(await registroDelProyecto(), 1843)
     expect(corte.tramos).toHaveLength(0)
-    expect(corte.inferidos.map(e => e.tramo)).toEqual(['candelaria:1843'])
+    expect(corte.inferidos.map(e => e.tramo).sort()).toEqual(['acceso-valle:1843', 'candelaria:1843'])
     expect(corte.sinMedir).toHaveLength(5)
     expect(corte.obras).toContain("moderno:carretera-vieja-la-guaira")
   })
