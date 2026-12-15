@@ -10,6 +10,8 @@ import { MARCAS_CAMINOS_1843 } from '../../src/caminos-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { EPOCA, tramosDeVia } from '../../src/hidrografia-epocas.js'
 import { EJE_CANDELARIA_1843 } from '../../src/hitos/datos/candelaria-1843.js'
+import { indexarEsquinas, resolver, sugerir } from '../../src/buscador.js'
+import { lugaresDe } from '../../src/buscador/lugares.js'
 
 const METRO = 0.5 // metros por píxel del mosaico de 1936
 const largoM = (eje) => eje.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - eje[i][0], p[1] - eje[i][1]), 0) * METRO
@@ -253,5 +255,33 @@ describe('las marcas y las fichas de los caminos de 1843 (#270)', () => {
       expect(FICHAS[m.id].textos[0][1]).toMatch(/Jesurún/)
       expect(FICHAS[m.id].dudas).toMatch(/no es una medida/)
     }
+  })
+})
+
+// CodeRabbit en #771: el hito agrupa los dos caminos en el origen compartido del trazado (MARCO_TRANVIAS, la Plaza
+// Bolívar), así que el buscador llevaba «Sabana Grande» a más de 1 km del camino. Cada camino entra al buscador con
+// el punto de su marca; la geometría sigue en el marco compartido.
+describe('el buscador lleva a cada camino de 1843, no al origen del hito (#270)', () => {
+  const indice = indexarEsquinas([], { metro: METRO, plaza: [MARCO_TRANVIAS.x, MARCO_TRANVIAS.y], lugares: lugaresDe(HITOS) })
+  const marca = (id) => MARCAS_CAMINOS_1843.find((m) => m.id === id)
+
+  it('la geometría sigue en el marco compartido', () => {
+    expect([caminos1843.x, caminos1843.y]).toEqual([MARCO_TRANVIAS.x, MARCO_TRANVIAS.y])
+  })
+
+  it('«Sabana Grande» y «Camino de Catia» llevan en 1843 al punto de la marca de su camino', () => {
+    for (const [consulta, id] of [['Sabana Grande', 'camino-de-sabana-grande-1843'], ['Camino de Catia', 'camino-de-catia-1843']]) {
+      const { lugar } = resolver(indice, consulta, { epoca: 2 })
+      expect(lugar?.id, consulta).toBe(id)
+      expect(lugar.px, consulta).toEqual([marca(id).x, marca(id).y])
+      expect([lugar.nace, lugar.muere], consulta).toEqual([2, 3])
+    }
+  })
+
+  it('ninguna sugerencia de los caminos de 1843 lleva al origen del hito', () => {
+    const sugerencias = ['Sabana Grande', 'Catia', 'Caminos de Catia'].flatMap((c) => sugerir(indice, c, 20, { epoca: 2 }))
+    const deCaminos = sugerencias.filter((s) => s.resultado.lugar?.id?.endsWith('-1843') || s.resultado.lugar?.id === caminos1843.id)
+    expect(deCaminos.length).toBeGreaterThan(0)
+    for (const s of deCaminos) expect(s.resultado.px, s.texto).not.toEqual([MARCO_TRANVIAS.x, MARCO_TRANVIAS.y])
   })
 })
