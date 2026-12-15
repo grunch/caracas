@@ -180,8 +180,7 @@ retiran los de 1911, 1936 y 1946. El nombre «Santa Rosa» (o «Caracas») es de
 `estacion-central-1889`, vive solo en 1889) toma el punto de su hito, el centro de la planta de Mestre, y `fc-central`
 nace en 1911 con el punto de siempre. El límite R9 «punto fuera del antecedente» de 1889 se retira, y la ruta del
 Central de 1889 (`tools/trenes-rutas.mjs`) arranca en la nueva marca: cambia solo el `id` de su parada, no la vía.
-El alzado de 1889 sigue siendo el de la postal de 1915: la torre y la teja que el issue atribuye al informe de Weir
-(1891) y a una vista de 1888 no se dibujan mientras no se coteje el original (ver `verificar` del hito).
+El primer alzado provisional de 1889 usaba la postal de 1915. La revisión que sigue lo sustituye con evidencia de 1888 y 1891.
 
 
 ## La estación del Este en 1889
