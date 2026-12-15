@@ -665,10 +665,11 @@
      "nombre": "Camino de Sabana Grande",
      "contradicciones": [],
      "ancho_m": null,
-     "error_m": null,
-     "medible": false,
-     "recorte": null,
-     "lectura": "Letra y de la leyenda. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+     "error_m": 18.27,
+     "puntos": [[11612,7251.2],[11956,7315.8],[12058.2,7338.5],[12192.6,7377],[12472.1,7434.3],[12605.5,7475.9],[12657.4,7499.4],[12732.8,7546.3]],
+     "medible": true,
+     "recorte": {"caja":[11500,7150,12900,7700]},
+     "lectura": "Letra y de la leyenda. La y está en el borde este del dibujo, hacia (4935, 2685) del facsímil, junto al camino de dos líneas (unos 11 m de una a otra) que sale de la Alcabala de Candelaria (x), cruza el Anauco por su puente (f) y sigue al este entre huertas hasta el marco. Ese tramo queda fuera del recorte calzado (x hasta 11596) y de los puntos de control del calce (el más oriental, en x 10994): el eje es el medio de la banda blanca entre las dos líneas, un perfil por columna del facsímil, llevado al mosaico con el calce (Calce.a_1936, como la referencia de manzanas de 1843), de (11612, 7251), al este del puente, a (12733, 7546), unos 583 m. El plano de 1889 calzado dibuja el mismo camino a menos de 16 m de cada perfil; en los últimos 50 m antes del marco el dibujo de 1843 se curva al sureste y se aparta más de 18,27 m (el p90 del calce de 1843): ese trozo no se mide. Error: p90 del calce del plano (18,27 m), extrapolado. En el sitio, solo en 1843 (docs/caminos-1843.md)."
     },
     {
      "anio": 1889,

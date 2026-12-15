@@ -19,14 +19,18 @@ export const MARCAS_CAMINOS = Object.freeze([
 ])
 
 /**
- * La marca del camino de Catia que el plano de Jesurún de 1843 dibuja fuera de la ciudad (#270): obra vial, sobre un
- * vértice del eje de su franja (src/hitos/datos/caminos-1843.js; tests/unit/caminos-1843.test.js lo comprueba).
+ * Las marcas de los caminos de Catia y de Sabana Grande que el plano de Jesurún de 1843 dibuja fuera de la ciudad
+ * (#270): obra vial, cada una sobre un vértice del eje de su franja (src/hitos/datos/caminos-1843.js; tests/unit/caminos-1843.test.js lo comprueba).
  */
 export const MARCAS_CAMINOS_1843 = Object.freeze([
   { id: 'camino-de-catia-1843', clase: 'obra-vial', x: 6883.6, y: 5480.3, nace: 2, muere: 3, nivel: 3,
     nombres: [[2, 'Camino de Catia', 'El punteado que sale del signo ȝ̃ de la leyenda de 1843 y baja al sureste, hacia la ciudad.']],
     fuente: 'leyenda del plano de Jesurún de 1843 (ȝ̃ «id. de Catia»), signo de lectura dudosa (specs/auditoria-1843/leyenda.json); el signo y su punteado en el dibujo (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler); docs/caminos-1843.md',
     dudas: 'La leyenda da el signo como de lectura dudosa. El eje lleva el error del calce de 1843 (p90 18 m), mayor fuera de la ciudad. El plano dibuja una sola línea punteada: el ancho no es una medida.' },
+  { id: 'camino-de-sabana-grande-1843', clase: 'obra-vial', x: 12058.2, y: 7338.5, nace: 2, muere: 3, nivel: 3,
+    nombres: [[2, 'Camino de Sabana Grande', 'El camino que sale al este por el puente de Anauco, junto a la letra y de la leyenda de 1843.']],
+    fuente: 'leyenda del plano de Jesurún de 1843 (y «Camino de Sabana Grande») (specs/auditoria-1843/leyenda.json); la y y el camino de dos líneas que sale del puente de Anauco (f) en el dibujo (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler); el mismo camino en el plano de Mestre de 1889 calzado; docs/caminos-1843.md',
+    dudas: 'Fuera del recorte calzado del plano de 1843: el eje es una extrapolación del calce, que el plano de 1889 confirma a menos de 18 m. El ancho no es una medida.' },
 ])
 
 // El rótulo designa un lugar. La x de Jesurún y la esquina posterior tienen posiciones distintas.
