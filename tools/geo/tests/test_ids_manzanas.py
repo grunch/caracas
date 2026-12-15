@@ -7,6 +7,7 @@ de la ciudad corría los ids de toda la ciudad y la re-sembraba entera (#758: 15
 """
 from shapely.geometry import box
 
+from ids_manzanas import ancla, ids_estables
 from manzanas_completas import completar
 from manzanas_modernas import referencias
 
@@ -32,6 +33,52 @@ def _bbox(anillo):
 
 # Arrange compartido: cuatro cuadras de 1772 en fila, lejos unas de otras
 CUADRAS = [box(x, 1000, x+60, 1060) for x in (1000, 1200, 1400, 1600)]
+
+
+def test_el_ancla_es_la_esquina_suroeste_de_la_caja_en_pixeles_enteros():
+    # Arrange
+    g = box(1234.4, 567.6, 1300, 600)
+
+    # Act
+    x, y = ancla(g)
+
+    # Assert
+    assert (x, y) == (1234, 568)
+
+
+def test_los_ids_no_dependen_del_orden_de_la_lista():
+    # Arrange
+    gs = [box(10, 10, 20, 20), box(100, 5, 120, 30), box(300, 300, 310, 320)]
+
+    # Act
+    directo = ids_estables(gs, 'M5')
+    al_reves = ids_estables(gs[::-1], 'M5')[::-1]
+
+    # Assert
+    assert directo == al_reves
+    assert directo == ['M5-00010-00010', 'M5-00100-00005', 'M5-00300-00300']
+
+
+def test_dos_anclas_iguales_se_desempatan_por_la_geometria_y_no_por_el_orden():
+    # Arrange: dos envolventes con la misma esquina suroeste redondeada
+    a, b = box(10, 10, 20, 20), box(10.2, 10.1, 40, 15)
+
+    # Act
+    ab = ids_estables([a, b], 'M5')
+    ba = ids_estables([b, a], 'M5')[::-1]
+
+    # Assert
+    assert ab == ba
+    assert len(set(ab)) == 2
+    assert all(i.startswith('M5-00010-00010') for i in ab)
+
+
+def test_una_coordenada_negativa_da_un_id_legible():
+    # Act
+    (i,) = ids_estables([box(-12, 5, 3, 9)], 'M6')
+
+    # Assert
+    assert i == 'M6-m00012-00005'
 
 
 def test_insertar_casas_al_principio_de_la_lista_no_cambia_los_ids_de_1772_lejos_de_ahi():

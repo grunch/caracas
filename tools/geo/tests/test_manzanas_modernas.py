@@ -110,15 +110,16 @@ def test_las_zonas_sin_manzana_de_1936_cubren_los_casos_medidos():
 
 
 def test_quitar_la_tinta_de_una_zona_no_renumera_las_demas_manzanas():
-    # El id de cada manzana (M5-0007…) siembra sus casas: si quitar una referencia corriera la numeración, todas las
-    # manzanas que siguen cambiarían de casas sin motivo. Las que no tocan la zona conservan su id y su forma.
+    # El id de cada manzana siembra sus casas: si quitar una referencia corriera los ids, todas las manzanas que siguen
+    # cambiarían de casas sin motivo. Las que no tocan la zona conservan su id y su forma. El id es el ancla de la
+    # envolvente (su esquina suroeste en píxeles, ids_manzanas.py, #269).
     caras=[box(i*60,0,i*60+50,50) for i in range(4)]
     hs=[(box(5,5,45,45),9),(box(65,5,105,45),1),(box(125,5,165,45),1),(box(185,5,225,45),1)]
     ds=datos_con_estilos(hs)
     antes=referencias(ds,5,caras,1)
     despues=referencias(ds,5,caras,1,sin_manzana=[box(0,0,50,50)])
-    assert [r['id'] for r in antes]==['M5-0000','M5-0001','M5-0002','M5-0003']
-    assert [r['id'] for r in despues]==['M5-0001','M5-0002','M5-0003']
+    assert [r['id'] for r in antes]==['M5-00005-00005','M5-00065-00005','M5-00125-00005','M5-00185-00005']
+    assert [r['id'] for r in despues]==['M5-00065-00005','M5-00125-00005','M5-00185-00005']
     assert [r['poligono'] for r in despues]==[r['poligono'] for r in antes[1:]]
 
 
@@ -139,8 +140,8 @@ def test_la_junta_que_parte_la_tinta_deja_dos_piezas_con_el_id_de_la_vieja():
     ds=datos_con_estilos(hs)
     antes=referencias(ds,5,[],1)
     despues=referencias(ds,5,[],1,sin_manzana=[box(9,-5,21,15)])
-    assert [r['id'] for r in antes]==['M5-0000','M5-0001']
-    assert [r['id'] for r in despues]==['M5-0000','M5-0000b','M5-0001']
+    assert [r['id'] for r in antes]==['M5-00000-00000','M5-00100-00000']
+    assert [r['id'] for r in despues]==['M5-00000-00000','M5-00000-00000b','M5-00100-00000']
     assert despues[2]['poligono']==antes[1]['poligono']
 
 
@@ -152,7 +153,8 @@ def test_la_tinta_que_solo_agranda_la_envolvente_dentro_del_retiro_tambien_se_qu
     antes=referencias(ds,5,caras,1)
     despues=referencias(ds,5,caras,1,sin_manzana=[box(-5,55,5,85)])
     assert Polygon(antes[0]['poligono']).bounds[3]>70
-    assert [r['id'] for r in despues]==['M5-0000']
+    assert antes[0]['id']=='M5-00003-00020'
+    assert [r['id'] for r in despues]==[antes[0]['id']]
     assert Polygon(despues[0]['poligono']).equals(box(20,20,40,40))
 
 
@@ -245,10 +247,10 @@ def test_quitar_huellas_no_corre_los_ids_de_las_demas_envolventes():
     sobre_el_verde=(box(10,10,30,30),6)           # sola en la cara del oeste
     al_sur=(box(10,120,90,190),4)
     ds=datos_con_vida([sobre_el_verde,en_la_calle,al_sur])
-    sin_verde=referencias(ds,6,caras,1)       # sin el verde solo se va la de la calle (M6-0001), sin correr la del sur
-    assert [r['id'] for r in sin_verde]==['M6-0000','M6-0002']
+    sin_verde=referencias(ds,6,caras,1)       # sin el verde solo se va la de la calle, sin cambiar la del sur
+    assert [r['id'] for r in sin_verde]==['M6-00010-00010','M6-00010-00120']
     refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(0,0,40,40)))
-    assert [r['id'] for r in refs]==['M6-0002']
+    assert [r['id'] for r in refs]==['M6-00010-00120']
     assert Polygon(refs[0]['poligono']).bounds==(10,120,90,190)
 
 
@@ -283,8 +285,8 @@ def test_una_pieza_que_cae_bajo_una_envolvente_suelta_conserva_el_id_de_su_cara(
     ds=datos_con_vida([suelta]+cuadra+[sobre_el_verde])
     refs=referencias(ds,6,caras,1,verde=fraccion_sobre(box(55,35,75,55)))
     ids={r['id']:Polygon(r['poligono']).bounds for r in refs}
-    assert set(ids)=={'M6-0000','M6-0001'}
-    assert ids['M6-0001']==(10,10,30,90)
+    assert set(ids)=={'M6-m00020-00005','M6-00010-00010'}
+    assert ids['M6-00010-00010']==(10,10,30,90)
 
 
 def test_una_envolvente_invalida_no_rompe_sin_la_tinta_ni_cambia_ids():
@@ -297,7 +299,7 @@ def test_una_envolvente_invalida_no_rompe_sin_la_tinta_ni_cambia_ids():
     todos=[invalida,box(20,0,30,10)]
     limpios=[invalida,box(20,0,28,10)]
     pares=sin_la_tinta(todos,limpios,[box(28,0,30,10)],5)
-    assert [i for i,_ in pares]==['M5-0000','M5-0001']
+    assert [i for i,_ in pares]==['M5-00000-00000','M5-00020-00000']
     assert pares[0][1] is invalida
     assert pares[1][1].equals(box(20,0,28,10))
 

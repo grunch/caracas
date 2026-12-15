@@ -14,6 +14,7 @@ from shapely.geometry.polygon import orient
 from union_robusta import unir
 from hitos_manzanas import hitos_de_epoca, OCUPA_BUENA_PARTE, ROCE_M2
 from plazas_manzanas import abrir_plazas
+from ids_manzanas import ids_estables
 
 
 def partes(g):
@@ -113,9 +114,15 @@ def completar(datos, seleccion, hitos, metro, plazuelas=()):
     reservas = [(h['id'], Polygon(p)) for h in hitos if h.get('nace', 0) <= 1 and (not h.get('muere') or h['muere'] > 1)
                 for p in (h.get('suprime') or h.get('planta', []))]
     protegidos = unary_union([p for id, p in reservas if id == PLAZA])
-    for grupo in sorted(grupos.values(), key=lambda g: (-unary_union([restantes[i] for i in g]).convex_hull.area, min(originales[i] for i in g))):
+    # El id sale del ancla de la cuadra (ids_manzanas.py), no del índice de sus casas en la lista de la ciudad: un
+    # cambio en un punto ya no corre los ids (ni re-siembra las casas) del resto de la ciudad (#269).
+    lista = list(grupos.values())
+    uniones = [unary_union([restantes[i] for i in g]+solares_de.get(raiz(g[0]), [])) for g in lista]
+    nombres = ids_estables(uniones, 'V1772')
+    orden = sorted(range(len(lista)), key=lambda n: (-unary_union([restantes[i] for i in lista[n]]).convex_hull.area, nombres[n]))
+    for n in orden:
+        grupo, union = lista[n], uniones[n]
         del_grupo = solares_de.get(raiz(grupo[0]), [])
-        union = unary_union([restantes[i] for i in grupo]+del_grupo)
         # Cerrar juntas y rellenar patios interiores, conservando las concavidades del perímetro.
         cerrada = union.buffer(.51/metro, join_style=2).buffer(-.51/metro, join_style=2)
         for k, q in enumerate(partes(cerrada)):
@@ -123,7 +130,7 @@ def completar(datos, seleccion, hitos, metro, plazuelas=()):
             for l, p in enumerate(partes(limite)):
                 if p.area*metro*metro < 1:
                     continue
-                id = f"V1772-{min(originales[i] for i in grupo):05d}-{k}-{l}"
+                id = f"{nombres[n]}-{k}-{l}"
                 rect = orient(p.minimum_rotated_rectangle, sign=1)
                 puntos = anillo(rect)
                 # El frente largo evita solares diminutos en las bandas estrechas de la periferia.
