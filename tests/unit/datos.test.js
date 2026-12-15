@@ -235,3 +235,12 @@ test('calles-nuevas aplica las calles de 1936 leídas a mano y se rehace si camb
  expect(paso.codigo).toContain('tools/geo/calles_1936.py')
  expect(paso.entradas).toContain('tools/geo/referencias/1936-calles.json')
 })
+
+test('los pasos que arman manzanas dependen de los ids estables: el id siembra las casas (#269)',async()=>{
+ // tools/geo/manzanas_completas.py y manzanas_modernas.py importan ids_manzanas.py: si cambia cómo sale el id,
+ // cambian las casas y los árboles de todas las épocas, y esos pasos tienen que rehacerse
+ const {PASOS}=await import('../../tools/datos-pasos.mjs')
+ const pasos=PASOS.filter(p=>p.codigo.includes('tools/geo/manzanas_completas.py')||p.codigo.includes('tools/geo/manzanas_modernas.py'))
+ expect(pasos.map(p=>p.id)).toEqual(expect.arrayContaining(['manzanas-1772','manzanas-1843','manzanas-1889','retiro-1772','retiro-1936','retiro-1946']))
+ for(const p of pasos)expect(p.codigo.filter(r=>r==='tools/geo/ids_manzanas.py'),p.id).toHaveLength(1)
+})
