@@ -22,3 +22,13 @@ test('separa los intentos de workflow de las intermitencias observadas en Playwr
   expect(() => incidenciasPorPerfil([repetido, repetido])).toThrow(/duplicado/)
   expect(() => incidenciasPorPerfil([evento(9, 1, 'success', 'completo', repetido.informes)])).toThrow(/otro intento/)
 })
+
+test('rechaza informes del mismo run con otro intento', () => {
+  const informes = [informe(1, [prueba('a', 0, 'passed')])]
+  expect(() => incidenciasPorPerfil([evento(8, 1, 'success', 'completo', informes)])).toThrow(/otro intento/)
+})
+
+test('rechaza informes de otro run con el mismo intento', () => {
+  const informes = [informe(1, [prueba('a', 0, 'passed')])]
+  expect(() => incidenciasPorPerfil([evento(9, 2, 'success', 'completo', informes)])).toThrow(/otro intento/)
+})
