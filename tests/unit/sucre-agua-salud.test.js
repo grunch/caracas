@@ -24,20 +24,17 @@ const PERFILES_ALCABALA = [
   [4650, 4932.5, 4963.5],
 ]
 const tramo = (id) => salidas.find(([i]) => i === id)
+// El segmento del eje que cruza la vertical x: su altura en x y su pendiente.
 const ejeEn = (eje, x) => {
   for (let i = 1; i < eje.length; i++) {
     const [a, b] = eje[i - 1],
       [c, d] = eje[i]
-    if (x >= a && x <= c) return b + ((d - b) * (x - a)) / (c - a)
+    if (x >= a && x <= c) return { y: b + ((d - b) * (x - a)) / (c - a), pendiente: (d - b) / (c - a) }
   }
-  return null
+  throw new Error(`x ${x} fuera del eje`)
 }
 // Anchura normal: separación vertical por el coseno de la pendiente local del eje.
-const anchoNormal = (eje, [x, norte, sur]) => {
-  const y = ejeEn(eje, x),
-    dy = ejeEn(eje, x + 1) - y
-  return (sur - norte) * 0.5 * Math.cos(Math.atan(dy))
-}
+const anchoNormal = (eje, [x, norte, sur]) => (sur - norte) * 0.5 * Math.cos(Math.atan(ejeEn(eje, x).pendiente))
 
 test('la Sucre de 1936 sigue al este de x 4200 en dos tramos: El Nacimiento (12 m) y Alcabala (16 m)', () => {
   const nacimiento = tramo('sucre-nacimiento')
@@ -76,7 +73,7 @@ test('cada anchura cabe en ±2 m de todos sus perfiles y el eje se aparta del pu
     const [, , , ancho, eje] = tramo(id)
     for (const p of perfiles) {
       expect(Math.abs(anchoNormal(eje, p) - ancho), `${id} en x ${p[0]}`).toBeLessThanOrEqual(2)
-      const desvio = (ejeEn(eje, p[0]) - (p[1] + p[2]) / 2) * 0.5
+      const desvio = (ejeEn(eje, p[0]).y - (p[1] + p[2]) / 2) * 0.5
       // El eje solo se corre al sur: las casas del paquete pisan la línea norte del plano (docs/sucre-agua-salud-275.md).
       expect(desvio, `${id} en x ${p[0]}`).toBeGreaterThanOrEqual(0)
       expect(desvio, `${id} en x ${p[0]}`).toBeLessThanOrEqual(2.5)
