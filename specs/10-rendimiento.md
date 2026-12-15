@@ -595,7 +595,8 @@ emulación o escritorio. Lo que sí se propone está en los PR
 [#709](https://github.com/grunch/caracas/pull/709) («Hoy» según el zoom),
 [#710](https://github.com/grunch/caracas/pull/710) (teselas del destino),
 [#711](https://github.com/grunch/caracas/pull/711) (no levantar dos veces el centro) y
-[#712](https://github.com/grunch/caracas/pull/712) (caché).
+[#712](https://github.com/grunch/caracas/pull/712) (caché). Lo que se adoptó en el
+[#763](https://github.com/grunch/caracas/pull/763) está en § 8.
 
 **El primer plano antes: descartado.** Pedir `plano/primero.webp` desde `index.html`, con prioridad alta, mejora las
 marcas en el teléfono emulado: `centroListo` baja de 16,0 a 13,4 s (−16,5 %) y sus bytes, de 1,78 a 1,25 MB (−30 %).
@@ -620,9 +621,7 @@ los bordes de calles y quebradas.
 **Sacar las fichas y los recorridos del JS de entrada: descartado.** Ahorra 108 kB, pero el primer clic en una ficha
 pasa de 17 a 465 ms y entrar a caminar, de 78 a 377 ms.
 
-**Carga por zonas.** El [prototipo offline](../docs/prototipo-zonas-663.md) compara las mallas del paquete publicado con 69 zonas y cuantifica sus márgenes, transferencia y CPU. Para adoptarlo falta validar la carga parcial y el movimiento en navegador.
-
-**Teselas finas en color.** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md).
+**Carga por zonas: prototipo, sin adoptar.** El [prototipo offline](../docs/prototipo-zonas-663.md) compara las mallas del paquete publicado con 69 zonas y cuantifica sus márgenes, transferencia y CPU. Para adoptarlo falta validar la carga parcial y el movimiento en navegador.
 
 **Falta todavía** medir en teléfonos reales (§ 5) y en el sitio publicado, que usa HTTP/2.
 
@@ -639,3 +638,7 @@ Se alternaron cinco visitas a 1772 y cinco a 1946 sobre el mismo checkout (9dcc3
 | 1946 | centro | 14.9 | 606.0 | 221.5–631.8 | 200 |
 | 1946 | valle | 11.6 | 13.7 | 12.2–14.9 | 200 |
 | 1946 | cerca | 8.9 | 83.3 | 73.1–92.6 | 200 |
+
+## 8. Lo que se adoptó para el #663
+
+**Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md).
