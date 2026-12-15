@@ -135,3 +135,22 @@ def test_una_aguja_sin_area_entre_dos_piezas_del_recinto_tambien_se_quita():
     norte, sur = cuadro(20, -10, 40, 30 - 1e-7), cuadro(20, 20, 40, 30)
     r = recortar(huella, [norte, sur], METRO)
     assert Polygon(r['huella']).bounds[2] <= 20 + 1e-6
+
+
+def test_una_astilla_descartada_con_punta_no_hace_reescribir_el_trozo_grande():
+    # CodeRabbit en #767: `quita` miraba todo el resto, también las astillas que el filtro de área descarta. Una
+    # astilla con punta lo ponía en verdadero y el trozo grande salía de la apertura con otro anillo, aunque a él no
+    # le quitara nada. Arrange: la esquina del Teatro Ávila y un tajo que separa una astilla de menos de AREA_MINIMA_M2
+    import heredadas_hitos as hh
+    huella = [[8496.4, 7205.8], [8490.8, 7238.6], [8416.9, 7223.0], [8422.6, 7190.5]]
+    recinto = [[8467.5, 7233.7], [8469.1, 7225.4], [8484.8, 7228.4], [8483.2, 7237.0], [8480, 7260], [8460, 7260]]
+    tajo = [[8418, 7196], [8430, 7189], [8431, 7190.6], [8419, 7197.6]]
+    # Act
+    abierta = recortar(huella, [recinto, tajo], METRO)['huella']
+    punta, hh.PUNTA_M = hh.PUNTA_M, 0
+    try:
+        cerrada = recortar(huella, [recinto, tajo], METRO)['huella']
+    finally:
+        hh.PUNTA_M = punta
+    # Assert: el anillo del trozo grande es el de utiles(resto), sin apertura
+    assert abierta == cerrada
