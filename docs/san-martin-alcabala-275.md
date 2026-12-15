@@ -20,9 +20,13 @@ la separación vertical por el coseno de la pendiente del eje (unos 19°, coseno
 | 5500 | ≈ 8977 | ≈ 9006 | 8991 | ≈ 29 px | ≈ 13,7 m |
 
 La lectura de cada borde tiene un error de un píxel, más el del calce del mosaico. En x 5500 los dos bordes se
-leen junto a la esquina, donde la línea sur se corta con el solar de la esquina: es el perfil menos seguro. Las tres
-anchuras caben en los 16 m ± 2 m que el registro ya usa para la San Martín ([`corredores.md`](corredores.md) §
-Alcance de las estimaciones), así que la franja conserva una sola anchura de 16 m. No se cambió ninguno de los tres
+leen junto a la esquina, donde la línea sur se corta con el solar de la esquina: es el perfil menos seguro. Los
+perfiles de x 5300 y x 5400 caben en los 16 m ± 2 m (de 14 a 18 m) que el registro ya usa para la San Martín
+([`corredores.md`](corredores.md) § Alcance de las estimaciones). El de x 5500 (≈ 13,7 m) queda 0,3 m por debajo de
+ese intervalo; con un píxel de error en cada borde (≈ 0,9 m en total) podría estar dentro o fuera, así que no lo
+confirma ni lo descarta. La franja conserva una sola anchura de 16 m por decisión: no hay lectura segura que pida
+estrecharla en la esquina, y dejarla en 16 m no toca ninguna casa (`tools/medir-corredores.mjs`). Si una lectura
+mejor de la esquina confirma el estrechamiento, ese último tramo tendría que llevar su propia anchura. No se cambió ninguno de los tres
 vértices anteriores. En x 5200 la misma rejilla lee los bordes en 9081 y 9111, unos 3 m al sur del vértice
 (5200, 9090). No se corrige porque moverlo hace que el borde sur toque una casa del paquete en (5213, 9109).
 
