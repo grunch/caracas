@@ -11,7 +11,7 @@ import { partesDeFichas } from './fichas-partes.js'
 import './fichas.css'
 
 const SIN_FOTO = 'Sin imagen de época confiable de este lugar.'
-const DE_OTROS_AÑOS = 'No hay imagen de esta época: las que siguen son de otros años.'
+const DE_OTROS_AÑOS = 'No hay imagen de esta época. Las imágenes disponibles son de otros años.'
 const TEXTO_EN_CAMINO = 'Buscando lo que se sabe de este lugar…'
 const TEXTO_NO_LLEGO = 'No se pudo traer lo que se sabe de los lugares: recarga la página para leerlo.'
 const DESLIZ_PX = 44 // cuánto hay que arrastrar la foto del visor para pasar a la otra
@@ -103,13 +103,13 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
       c.dudas ? crear('p', { clase: 'dudas' }, crear('b', { textContent: 'Por verificar' }), ` · ${c.dudas}`) : null)
     const falta = avisoDeTexto()
     cuerpo.replaceChildren(...[
+      principal ? crear('div', { clase: 'fotos una' }, figura(principal, 0, c.hayDeEpoca)) : null,
       falta ? crear('p', { clase: 'faltan', textContent: falta }) : null,
       principal && !c.hayDeEpoca ? crear('p', { clase: 'aviso', textContent: DE_OTROS_AÑOS }) : null,
-      crear('div', { clase: 'fotos una' }, principal ? figura(principal, 0, c.hayDeEpoca) : null),
       c.nombres.length ? crear('ul', { clase: 'nombres', attrs: { 'aria-label': 'Los nombres del lugar en la línea de tiempo' } },
         ...c.nombres.map((n) => crear('li', { clase: n.rige ? 'rige' : '' }, crear('time', { textContent: n.periodo }), crear('span', { textContent: n.nombre })))) : null,
       texto,
-      crear('div', { clase: 'fotos mas' }, ...demas.map((f, i) => figura(f, i + 1, c.hayDeEpoca))),
+      demas.length ? crear('div', { clase: 'fotos mas' }, ...demas.map((f, i) => figura(f, i + 1, c.hayDeEpoca))) : null,
       principal || c.propia ? null : crear('p', { clase: 'sinfoto', textContent: SIN_FOTO }),
       c.fuente ? crear('p', { clase: 'fuente' }, crear('b', { textContent: 'Fuente del nombre' }), ` · ${c.fuente}`) : null,
       c.enlaces?.length ? crear('p', { clase: 'fuente' }, crear('b', { textContent: 'Fuentes' }),

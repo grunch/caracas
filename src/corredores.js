@@ -42,6 +42,13 @@ export const salidas = [
   ['espana-central', 'Avenida España', 1936, 12.7,
     [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],
   [
+    'sucre-tinajitas',
+    'Avenida Sucre (Las Tinajitas)',
+    1936,
+    12.5,
+    [[6960, 5640], [7007, 5654], [7053, 5669]],
+  ],
+  [
     'san-martin',
     'Avenida San Martín',
     1936,
