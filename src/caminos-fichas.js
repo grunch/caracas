@@ -1,10 +1,16 @@
 /**
- * Las fichas de los caminos de salida del plano de 1889 (#270). Mismo formato que src/fichas-datos.js, que las reúne:
+ * Las fichas de los caminos de salida de los planos de 1843 y 1889 (#270). Mismo formato que src/fichas-datos.js, que las reúne:
  * viajan en su bloque, no en el JS de entrada. Las marcas están en src/caminos-datos.js y la franja, en
- * src/hitos/datos/caminos-1889.js. Lo que sale de cada fuente, con cita y página, está en
+ * src/hitos/datos/caminos-1843.js y caminos-1889.js. Lo que sale de cada fuente, con cita y página, está en
  * docs/caminos-avenidas-evidencia.md.
  */
 export const FICHAS_CAMINOS = Object.freeze({
+  'camino-de-catia-1843': {
+    textos: [
+      [2, 'La leyenda del plano de Jesurún de 1843 enumera el «Camino de Catia» con un signo propio, una z con tilde. En el dibujo ese signo está al noroeste de la ciudad, en la punta de una línea punteada que baja al sureste, distinta de las líneas de la cuadrícula, que corren casi de oeste a este. Lo que ves es una franja de tierra sobre esa línea, unos 560 metros, desde el signo hasta donde el punteado se junta con la cuadrícula, antes de las primeras manzanas.'],
+    ],
+    dudas: 'El ancho de la franja (4 metros) no es una medida: el plano dibuja el camino con una sola línea punteada. El eje lleva el error del calce del plano (18 metros en el 90 % de los puntos de control), y fuera de la ciudad puede ser mayor. La leyenda da el signo como de lectura dudosa. No se sabe si es el camino de Catia de 1772, que el plano de ese año dibuja más al sur, ni qué relación tiene con la carretera a La Guaira, que en 1843 estaba en obra. Más allá de donde se junta con la cuadrícula, el plano no deja ver si el camino seguía esa línea.',
+  },
   'camino-viejo-la-guaira': {
     textos: [
       [3, 'El plano de Mestre de 1889 dibuja con doble línea un camino recto que baja del borde norte de la hoja, entre la quebrada de Los Padrones y el Catuche, hasta La Pastora, y lo rotula «Camino viejo de la Guaira». Es el camino colonial a La Guaira: según Rogelio Altez (2008), un camino «usado por recuas de mulas y gente a pie», cuyo «nombre formal fuese el de Camino Real». No es la carretera de carruajes de 1837 a 1845, que el mismo plano rotula aparte, «Camino de la Guayra», por Las Tinajitas hacia Catia. Lo que ves es una franja de tierra sobre el eje del plano, desde el borde de la hoja hasta donde empiezan las casas de La Pastora.'],
