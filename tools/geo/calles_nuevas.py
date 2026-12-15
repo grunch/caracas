@@ -15,7 +15,8 @@ El eje de hoy de OpenStreetMap, llevado al mosaico, corre a veces unos metros fu
 de 1936, sobre una fachada: cada tramo de 1936 se corre al centro de la calle del plano (tools/geo/ejes_1936.py,
 `ejes_de_1936`; queda anotado `desvio1936_m`), sin dejar cruces sin nudo y con las mismas caras. Antes, donde una
 avenida de hoy tiene dos calzadas sobre una sola calle del plano, queda un solo eje (tools/geo/calzadas_1936.py,
-`una_calzada`; la otra calzada sale de 1936 con `gemela1936`).
+`una_calzada`; la otra calzada sale de 1936 con `gemela1936`). Al final, las calles que el plano dibuja y la red no
+trae, leídas a mano en tools/geo/referencias/1936-calles.json, entran solo a la red de 1936 (tools/geo/calles_1936.py).
 
 Salidas: los tramos clasificados (JSON) y lo edificado de 1772 ya corregido (PNG, en píxeles del mosaico).
 Con ellos tools/geo/vectorizar.py arma las cuadras de cada época por las caras de la red.
@@ -34,6 +35,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from calce_correlacion import corrimiento  # noqa: E402
+from calles_1936 import con_calles_1936  # noqa: E402
 from calzadas_1936 import una_calzada  # noqa: E402
 from ejes_1936 import ejes_de_1936  # noqa: E402
 
@@ -41,6 +43,7 @@ PASO_M, VENTANA_M, BUSQUEDA_M = 60.0, 70.0, 28.0   # la malla del corrimiento lo
 CALIDAD_MINIMA = 0.3      # correlación mínima para creer un corrimiento
 SUAVIZADO_PX = 1.5
 CALLE = 1                 # tools/geo/vectorizar.py: CLASE['calle']
+CALLES_1936 = Path(__file__).resolve().parent / 'referencias' / '1936-calles.json'   # tools/geo/calles_1936.py
 # las calles del plano de 1772: claras y sin color (entre el rojo de lo edificado y el amarillo de los solares)
 CLARO_MINIMO, COLOR_MAXIMO = 200, 14
 
@@ -128,6 +131,8 @@ def main():
     # la reserva de calzada de vectorizar.py, las caras de las cuadras y el núcleo de calzada; antes, un solo eje
     # donde hoy hay dos calzadas sobre una calle del plano (#269, paso 2)
     clasificados = ejes_de_1936(una_calzada(clasificados, clases, a.escala), clases, a.escala)
+    # las calles que el plano de 1936 dibuja y la red no trae, y los tramos que no dibuja, leídos a mano (#269, Candilito)
+    clasificados = con_calles_1936(clasificados, json.loads(CALLES_1936.read_text()), a.escala)
     Path(a.salida).write_text(json.dumps({'tramos': clasificados}))
     grande = cv2.resize(edificado.astype(np.uint8), (forma[1] * escala, forma[0] * escala), interpolation=cv2.INTER_NEAREST)
     if not cv2.imwrite(a.edificado, grande[:clases.shape[0], :clases.shape[1]] * 255):

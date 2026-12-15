@@ -227,7 +227,7 @@ a 4,4 m del eje de la calle del oeste, en la fachada. Ya no cruza el recinto de 
 1936 y 1946 la cuadra vuelve a tener su anillo de casas (en `main` solo quedaba la manzana heredada de adentro). Queda
 una cuña sobre la calle del norte de la plaza, con una casa entre la plaza y la iglesia, como antes del paso 1: esa
 calle (y la vuelta de la plaza) no está en la red de 1936 que arma las caras, así que la cara de la cuadra llega hasta
-la calle del sur de la plaza. Queda pendiente.
+la calle del sur de la plaza. Arreglada después: § Candilito, la calle del norte de la plaza.
 
 **Las demás que cambian**, miradas una por una sobre el plano de 1936 (capturas de trabajo, fuera del PR): en 1936, la
 manzana junto a la plaza San Martín ((10437, 8049)) deja de tapar la plaza (3.533 → 1.979 m²) y la cuadra del este
@@ -248,6 +248,64 @@ ni en 1936 ni en 1946 (en `main`, la heredada `M5-4670-A0` le tapa 882 m² en la
 Las cifras están en [`mediciones/vialidad/candilito-1911.json`](mediciones/vialidad/candilito-1911.json); las capturas
 del sitio, `main` a la izquierda y la rama a la derecha, en
 [`capturas/vialidad-1936-ejes/candilito/`](capturas/vialidad-1936-ejes/candilito/) (`tests/e2e/capturas-candilito-1911.mjs`).
+
+## Candilito, la calle del norte de la plaza
+
+Lo que dejó el arreglo anterior: la manzana de Candilito (`M4-0252-A0`, 2.679 m²) seguía bajando por la calle del norte
+de la plaza de la Candelaria hasta la iglesia, con una cuña de casas entre la plaza y la iglesia, de 1911 a 1946. La
+causa es la red: la plaza, la iglesia y la manzana eran **una sola cara** de la red de 1936, por tres cosas que se ven en
+el plano de 1936 (hoja 1):
+
+- el eje de hoy de la calle del norte de la plaza corre de 3 a 5 m dentro de la manzana del plano, así que no da con la
+  calle y no entra a la red de 1936 (tools/geo/caras.py exige que el 60 % del eje caiga a 3 m de calle);
+- la calle que sube al este de la manzana, del norte de la iglesia a la calle de Candilito, no está en la red de hoy;
+- y un sendero de hoy que cruza la plaza por su jardín del oeste sí entraba (los caminos de la plaza son blancos como la
+  calle), de 10 a 15 m al este de la calle del oeste.
+
+**El arreglo** no es una regla general: son lecturas a mano sobre el mosaico de 1936, en
+[`tools/geo/referencias/1936-calles.json`](../tools/geo/referencias/1936-calles.json), con la medida de cada punto.
+`tools/geo/calles_1936.py` las aplica en `calles-nuevas`, después de centrar los ejes: la calle del plano (en el centro,
+de fachada a fachada, o de la fachada al borde dibujado de la plaza) entra a la red de 1936 anudada a la calle del oeste
+y a la de Candilito (`calle1936`); el sendero de la plaza sale de 1936 (`fuera1936`), y también el cabo de 6,8 m que deja
+el tramo que pasa entre la plaza y la iglesia del otro lado de la calle nueva. Las caras de 1772 no ven nada de eso
+(`Red.caras72`): en 1772 el plano dibuja la plaza pegada a la manzana. El plano de Mestre de 1889 calzado dibuja las dos
+calles, como el de 1936.
+
+**Medido en las seis épocas** (`main` `fff24d059` y la rama, regenerados los dos desde `calles-nuevas`; manzanas
+emparejadas por su contorno; casas en pie de `ciudad.pak` con los hitos puestos; R13, cruces · retiradas):
+
+| Época | Manzanas | Iguales · cambian · salen · entran | m² de manzanas | Casas en pie | R13 |
+|---|---:|---|---:|---:|---|
+| 1772 | 251 → 251 | 251 · 0 · 0 · 0 | 2.017.518 → 2.017.518 | 3.106 → 3.134 | 17 · 1 → 17 · 1 |
+| 1843 | 392 → 392 | 392 · 0 · 0 · 0 | 2.633.585 → 2.633.585 | 4.088 → 4.115 | 23 · 3 → 23 · 3 |
+| 1889 | 475 → 475 | 475 · 0 · 0 · 0 | 2.986.932 → 2.986.932 | 4.641 → 4.665 | 42 · 6 → 42 · 6 |
+| 1911 | 846 → 847 | 845 · 0 · 1 · 2 | 3.556.957 → 3.555.874 | 5.649 → 5.668 | 71 · 28 → 72 · 29 |
+| 1936 | 7.363 → 7.365 | 7.362 · 0 · 1 · 3 | 6.217.682 → 6.216.853 | 15.919 → 15.947 | 122 · 71 → 122 · 72 |
+| 1946 | 10.772 → 10.774 | 10.771 · 0 · 1 · 3 | 6.548.329 → 6.547.500 | 19.544 → 19.563 | 186 · 118 → 186 · 119 |
+
+- **Lo único que cambia de forma es Candilito.** `M4-0252-A0` pasa de 2.679 a 1.127 m² y termina en la calle; al este de
+  la calle que sube queda `M4-0254-A0` (467 m²), y en 1936 y 1946 un frente de 253 m² (`M5-3537-F0`) sobre la fachada sur
+  de la manzana. Las manzanas sobre la calle nueva, a 2 m de su eje, pasan de 398 m² a 0 (a 3 m, de 573 a 16 m²).
+- **R13** cambia solo en la Candelaria: en `main` una envolvente de 6.222 m² sobre la plaza y la iglesia se retiraba en
+  1936 y 1946; ahora las dos caras dan dos piezas chicas, una de 253 m² sobre la iglesia (de 1911 a 1946) y otra de
+  910 m² sobre la plaza (1936 y 1946), y R13 las retira. `node tools/techos-bajo-hitos.mjs` da 5 pares en `main` y 4 en
+  la rama: los del Gran Hotel Caracas, que ya estaban.
+- **Las casas que cambian fuera de la Candelaria son resiembras.** `vectorizar` saca 22 casas de 1936 más, todas en la
+  Candelaria; desde ellas la lista de la ciudad es la misma, corrida 22 lugares. El id de las manzanas heredadas de 1772
+  (`V1772-<n>-…`, `tools/geo/manzanas_completas.py`) es el menor índice de sus casas en esa lista, y el id siembra las
+  casas: 157 manzanas de 1772 (6.438 en 1946) conservan la forma y cambian de id, y sus casas se vuelven a sembrar. De las
+  1.216 casas de 1772 de `main` que no siguen fuera de la Candelaria, 1.203 caen dentro de una de esas manzanas (en 1936,
+  3.058 de 3.162; casi todas las demás, a menos de 5 m de una). Ninguna manzana cambia de forma fuera de la Candelaria.
+  Es la misma fragilidad que anotó el paso 1 (los ids son su posición); arreglarla es otro cambio.
+
+Cifras en [`mediciones/vialidad/candilito-calle-norte.json`](mediciones/vialidad/candilito-calle-norte.json); capturas,
+`main` y la rama, en [`capturas/vialidad-1936-ejes/candilito-norte/`](capturas/vialidad-1936-ejes/candilito-norte/).
+
+**Lo que queda.** El quiebre del eje de la calle del oeste en el nudo de Candilito (el nudo de arriba se corre 3,1 m y el
+tramo 6,25 m; `ejes_1936.py` lo frena porque el tramo corto que llega al nudo no se deja medir): arreglarlo toca el
+centrado de toda la red y va en otro PR. La reserva de `vectorizar.py` (±3,5 m) es más ancha que la calle nueva donde esta
+es más angosta (5,5 m de fachada a fachada en la que sube al este de la manzana y junto a la iglesia) y le quita hasta
+0,75 m a las casas del plano, como en toda calle de menos de 7 m. La prueba a mano de una persona.
 
 ## Paso 3, hecho: los frentes de 1936 delante de las heredadas
 

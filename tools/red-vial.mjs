@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { callesDeJesurun } from './red-vial-plaza-1843.mjs'
 import { transporte } from './red-vial-corredores.mjs'
 // Herramienta offline: no toca public/, reservas, casas ni la red moderna del sitio.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
@@ -47,7 +48,7 @@ export async function registroDelProyecto() {
   const modernos = await leer(VIALIDAD_POSTERIOR)
   const posteriores = validarRedVial({ version: VERSION_RED, sistema: SISTEMA_RED, fuentes: modernos.fuentes, tramos: modernos.tramos })
   const atlas = await leer('docs/evidencias/caminos-avenidas.json')
-  const red = unirRegistros(calles, puentes, posteriores, transporte(fuentes, atlas))
+  const red = unirRegistros(calles, callesDeJesurun(fuentes), puentes, posteriores, transporte(fuentes, atlas))
   // El catálogo ya identifica esta carretera por su apertura. La obra pertenece al mismo tramo.
   const vieja = red.tramos.find(t => t.id === 'moderno:carretera-vieja-la-guaira')
   const obra = atlas.tramos.find(t => t.id === 'camino:carretera-la-guaira')

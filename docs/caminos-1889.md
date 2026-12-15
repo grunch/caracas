@@ -102,7 +102,7 @@ distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada 
 | Camino o alcabala | Época | Por qué no |
 |---|---|---|
 | Camino de La Guaira | 1772 | El eje L1772-0077 está «inspeccionado y no aprobado para generación», en un sector de calce débil, y corre unos 125 m al este del de 1889. |
-| Camino de La Guaira, Catia, La Vega, Sabana Grande | 1843 | La leyenda los enumera, pero nadie ubicó su signo en el dibujo. |
+| Camino de La Guaira, La Vega | 1843 | La leyenda los enumera, pero nadie ubicó su signo en el dibujo. El de Catia sí se dibuja en 1843 ([`caminos-1843.md`](caminos-1843.md)); la salida de Candelaria hacia el Anauco y el acceso a la Alcabala del Valle, desde #751 ([`candelaria-1843.md`](candelaria-1843.md)). |
 | Camino de La Guaira | 1911 | El plano dibuja ahí una calle edificada (San Rafael, Medina, Puerta de Caracas), de 25 a 50 m al oeste del eje de 1889 (lectura a ojo); al norte, la hoja se acaba. |
 | Carretera de La Guaira («Camino de la Guayra») | 1889 | El plano solo dibuja la vía dentro del caserío de Las Tinajitas; el rótulo va sobre papel en blanco. |
 | Camino del Valle | 1889 | El doble trazo que rotula se confunde con el cerco de la estación del Ferrocarril del Valle: no se puede separar la vía. |
@@ -112,10 +112,12 @@ distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada 
 
 ## Lo que queda
 
-- La Alcabala de Candelaria de 1843 (la letra x, en (11420, 7160)) como marca, con su límite R9; la del Valle (la w)
-  la trae #575.
-- Las esquinas «Alcabala» de 1889 a 1946 como nombres de lugar: necesitan una clase de marca que no sea edificio ni
-  vía.
-- El camino del Valle, si otra lectura separa la vía del cerco de la estación; la carretera de La Guaira en 1911 (la
-  vía ocre que el plano dibuja de Las Tinajitas por Agua Salud hacia Catia), si se mide contra la ciudad de 1911.
-- La manzana `U1843-0011-A0`, que el sitio pone en 1889 donde el plano de 1889 solo dibuja el camino.
+Estado al 15-12-2026 (los puntos de la primera versión que ya entraron, con su PR):
+
+- Las alcabalas como marcas: la de Candelaria de 1843 (la x) y las esquinas «Alcabala» de 1889 a 1946, como nombres
+  de lugar (clase `sector`), en `src/caminos-datos.js` (#743); la del Valle (la w) la trajo #575.
+- La carretera de La Guaira en 1911 (la vía ocre de Las Tinajitas por Agua Salud hacia Catia): `salida-agua-salud`,
+  en [`corredores.md`](corredores.md) (#717).
+- Sigue pendiente el camino del Valle, si otra lectura separa la vía del cerco de la estación.
+- Sigue pendiente la manzana `U1843-0011-A0`, que el sitio pone en 1889 donde el plano de 1889 solo dibuja el camino:
+  corregirla pide regenerar los datos (R7).

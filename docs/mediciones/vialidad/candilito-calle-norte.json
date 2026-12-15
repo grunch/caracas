@@ -1,0 +1,364 @@
+{
+ "issue": "#269, Candilito: la calle del norte de la plaza de la Candelaria en la red de 1936",
+ "base": "main fff24d059, regenerado desde calles-nuevas (npm run datos -- --desde calles-nuevas)",
+ "rama": "fix/candilito-calle-norte-1936 sobre fff24d059, regenerada igual",
+ "como": "manzanas de fuentes/derivados/retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (iguales si coinciden en más del 99,9 %); casas en pie de public/datos/ciudad.pak con los hitos puestos (suprimirTechos); R13 de tools/hitos-manzanas-tabla.mjs; techos bajo hitos de tools/techos-bajo-hitos.mjs",
+ "red_1936": {
+  "tramos": [
+   8698,
+   8703
+  ],
+  "en1936": [
+   2385,
+   2388
+  ],
+  "caras36": [
+   366,
+   368
+  ],
+  "caras72": [
+   361,
+   361
+  ],
+  "tramos_que_cambian": "la calle nueva (2 piezas, calle1936), la calle del oeste y la de Candilito partidas donde se anuda, el tramo entre la plaza y la iglesia partido en el cruce, su cabo de 6,8 m fuera de 1936 y el sendero de la plaza fuera de 1936"
+ },
+ "vectorizar_1936": {
+  "techos": [
+   40027,
+   40049
+  ],
+  "nota": "las 22 casas de más y todas las que cambian están en la Candelaria; desde el índice 14.770 la lista sigue igual, corrida 22 lugares"
+ },
+ "epocas": {
+  "1772": {
+   "manzanas": [
+    251,
+    251
+   ],
+   "iguales": 251,
+   "cambian": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    2017518,
+    2017518
+   ],
+   "casas_en_pie": [
+    3106,
+    3134
+   ],
+   "r13_cruces_retiradas": [
+    [
+     17,
+     1
+    ],
+    [
+     17,
+     1
+    ]
+   ],
+   "salen_ids": [],
+   "entran_ids": []
+  },
+  "1843": {
+   "manzanas": [
+    392,
+    392
+   ],
+   "iguales": 392,
+   "cambian": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    2633585,
+    2633585
+   ],
+   "casas_en_pie": [
+    4088,
+    4115
+   ],
+   "r13_cruces_retiradas": [
+    [
+     23,
+     3
+    ],
+    [
+     23,
+     3
+    ]
+   ],
+   "salen_ids": [],
+   "entran_ids": []
+  },
+  "1889": {
+   "manzanas": [
+    475,
+    475
+   ],
+   "iguales": 475,
+   "cambian": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    2986932,
+    2986932
+   ],
+   "casas_en_pie": [
+    4641,
+    4665
+   ],
+   "r13_cruces_retiradas": [
+    [
+     42,
+     6
+    ],
+    [
+     42,
+     6
+    ]
+   ],
+   "salen_ids": [],
+   "entran_ids": []
+  },
+  "1911": {
+   "manzanas": [
+    846,
+    847
+   ],
+   "iguales": 845,
+   "cambian": 0,
+   "salen": 1,
+   "entran": 2,
+   "m2": [
+    3556957,
+    3555874
+   ],
+   "casas_en_pie": [
+    5649,
+    5668
+   ],
+   "r13_cruces_retiradas": [
+    [
+     71,
+     28
+    ],
+    [
+     72,
+     29
+    ]
+   ],
+   "salen_ids": [
+    [
+     "sale",
+     "M4-0252-A0",
+     2679,
+     [
+      11055,
+      6838,
+      11337,
+      6982
+     ]
+    ]
+   ],
+   "entran_ids": [
+    [
+     "M4-0252-A0",
+     1127,
+     [
+      11056,
+      6841,
+      11237,
+      6951
+     ]
+    ],
+    [
+     "M4-0254-A0",
+     467,
+     [
+      11240,
+      6865,
+      11337,
+      6955
+     ]
+    ]
+   ]
+  },
+  "1936": {
+   "manzanas": [
+    7363,
+    7365
+   ],
+   "iguales": 7362,
+   "cambian": 0,
+   "salen": 1,
+   "entran": 3,
+   "m2": [
+    6217682,
+    6216853
+   ],
+   "casas_en_pie": [
+    15919,
+    15947
+   ],
+   "r13_cruces_retiradas": [
+    [
+     122,
+     71
+    ],
+    [
+     122,
+     72
+    ]
+   ],
+   "salen_ids": [
+    [
+     "sale",
+     "M4-0252-A0",
+     2679,
+     [
+      11055,
+      6838,
+      11337,
+      6982
+     ]
+    ]
+   ],
+   "entran_ids": [
+    [
+     "M4-0252-A0",
+     1127,
+     [
+      11056,
+      6841,
+      11237,
+      6951
+     ]
+    ],
+    [
+     "M4-0254-A0",
+     467,
+     [
+      11240,
+      6865,
+      11337,
+      6955
+     ]
+    ],
+    [
+     "M5-3537-F0",
+     253,
+     [
+      11078,
+      6915,
+      11206,
+      6950
+     ]
+    ]
+   ]
+  },
+  "1946": {
+   "manzanas": [
+    10772,
+    10774
+   ],
+   "iguales": 10771,
+   "cambian": 0,
+   "salen": 1,
+   "entran": 3,
+   "m2": [
+    6548329,
+    6547500
+   ],
+   "casas_en_pie": [
+    19544,
+    19563
+   ],
+   "r13_cruces_retiradas": [
+    [
+     186,
+     118
+    ],
+    [
+     186,
+     119
+    ]
+   ],
+   "salen_ids": [
+    [
+     "sale",
+     "M4-0252-A0",
+     2679,
+     [
+      11055,
+      6838,
+      11337,
+      6982
+     ]
+    ]
+   ],
+   "entran_ids": [
+    [
+     "M4-0252-A0",
+     1127,
+     [
+      11056,
+      6841,
+      11237,
+      6951
+     ]
+    ],
+    [
+     "M4-0254-A0",
+     467,
+     [
+      11240,
+      6865,
+      11337,
+      6955
+     ]
+    ],
+    [
+     "M5-3537-F0",
+     253,
+     [
+      11078,
+      6915,
+      11206,
+      6950
+     ]
+    ]
+   ]
+  }
+ },
+ "manzanas_sobre_la_calle_nueva_m2": {
+  "a_2m_del_eje": [
+   398,
+   0
+  ],
+  "a_3m_del_eje": [
+   573,
+   16
+  ],
+  "epocas": "1911, 1936 y 1946 (iguales)"
+ },
+ "r13_candelaria": {
+  "base": "1936 y 1946: M5-3537-A0 (6.222 m², plaza e iglesia juntas) retirada por candelaria y plaza-candelaria",
+  "rama": "1911 a 1946: M4-0254-A1 (253 m², sobre la iglesia) retirada por candelaria; 1936 y 1946: M5-3615-A0 (910 m², sobre la plaza) retirada por plaza-candelaria"
+ },
+ "techos_bajo_hitos": {
+  "base": "5 pares (gran-hotel-caracas 1911 y 1936, dos veces cada uno; cine-hollywood 1946)",
+  "rama": "4 pares (los del gran-hotel-caracas); los dos ya estaban en main"
+ },
+ "ids_resembrados": {
+  "manzanas_misma_forma_otro_id": {
+   "1772": 157,
+   "1843": 156,
+   "1889": 155,
+   "1911": 400,
+   "1936": 4042,
+   "1946": 6438
+  },
+  "casas_distintas_fuera_de_la_candelaria": "casas de la base que no siguen en la rama, fuera de la Candelaria: 1772, 1.216, de ellas 1.203 dentro de una manzana que solo cambió de id; 1936, 3.162, de ellas 3.058 dentro y casi todas las demás a menos de 5 m de una manzana que cambió de id (la casa queda un poco fuera del contorno tras el retiro); 1946, 3.182 y 3.069. Ninguna manzana cambia de forma fuera de la Candelaria.",
+  "causa": "el id de las manzanas heredadas de 1772 (V1772-<n>-…, tools/geo/manzanas_completas.py) es el menor índice de sus casas en la lista de la ciudad; las 22 casas nuevas de la Candelaria corren 22 lugares todos los índices que siguen y el id siembra las casas"
+ }
+}

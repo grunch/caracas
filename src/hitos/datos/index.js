@@ -1,3 +1,5 @@
+import { callesJesurun } from './calles-jesurun.js'
+import { accesos1843 } from './candelaria-1843.js'
 import { edificiosLaTorre } from './la-torre.js'
 import { corredores } from "./corredores.js"
 import { temploVega } from './templo-vega.js'
@@ -80,6 +82,7 @@ import { tranvias1889 } from './tranvias-1889.js'
 import { tranviaLaPastora } from './tranvia-la-pastora.js'
 import { tranviasDCN } from './tranvias-dcn.js'
 import { caminos } from './caminos-1889.js'
+import { caminosDe1843 } from './caminos-1843.js'
 import { CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros.js'
 import { estaciones } from './estaciones.js'
 import { gasometro } from './gasometro.js'
@@ -177,6 +180,9 @@ export const HITOS = Object.freeze([
   casaPrimerasLetras,
   casaHaciendaLaVega,
   ...edificiosLaTorre,
+  ...accesos1843,
+  callesJesurun,
+  ...caminosDe1843, // #270: el camino de Catia que el plano de 1843 dibuja fuera de la ciudad (el signo ȝ̃ y su punteado), como suelo; al final, para no correr semillas
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
