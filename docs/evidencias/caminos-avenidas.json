@@ -380,10 +380,11 @@
      "nombre": "Camino de Catia",
      "contradicciones": [],
      "ancho_m": null,
-     "error_m": null,
-     "medible": false,
-     "recorte": null,
-     "lectura": "«id. de Catia», con un signo de lectura dudosa. La leyenda lo enumera; nadie ubicó su signo sobre el dibujo, así que no tiene posición."
+     "error_m": 18.27,
+     "puntos": [[6588.5,5099.7],[6883.6,5480.3],[7008.1,5622.9],[7086.7,5698],[7196.4,5788.1],[7264.3,5824.9],[7380.1,5861.9]],
+     "medible": true,
+     "recorte": {"caja":[6500,5000,7450,5950]},
+     "lectura": "«id. de Catia», con un signo de lectura dudosa (ȝ̃, una z con tilde). El signo está en el dibujo hacia (6545, 5065), en la punta noroeste de un punteado sencillo que baja al sureste, distinto de la cuadrícula proyectada, de (6589, 5100) a (7380, 5862), donde se junta con una línea de la cuadrícula: unos 560 m. A la altura de x 7000 corre unos 125 m al norte del eje L1772-0076: que sean la misma vía no está resuelto. Error: p90 del calce del plano (18,27 m), mayor fuera de la ciudad. En el sitio, solo en 1843 (docs/caminos-1843.md)."
     },
     {
      "anio": 1936,

@@ -228,3 +228,10 @@ test('calles-nuevas depende de los ejes de 1936: centra cada tramo de 1936 en la
  const {PASOS}=await import('../../tools/datos-pasos.mjs')
  expect(PASOS.find(p=>p.id==='calles-nuevas').codigo).toContain('tools/geo/ejes_1936.py')
 })
+
+test('calles-nuevas aplica las calles de 1936 leídas a mano y se rehace si cambian (#269, Candilito)',async()=>{
+ const {PASOS}=await import('../../tools/datos-pasos.mjs')
+ const paso=PASOS.find(p=>p.id==='calles-nuevas')
+ expect(paso.codigo).toContain('tools/geo/calles_1936.py')
+ expect(paso.entradas).toContain('tools/geo/referencias/1936-calles.json')
+})
