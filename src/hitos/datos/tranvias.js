@@ -1,21 +1,14 @@
 /**
  * Las líneas de tranvía eléctrico de 1911 (#274): la red que dibuja en rojo el plano de Razetti, cuya leyenda dice
- * «Tranvías Eléctricos», como una franja oscura de suelo sobre las calles. Es un signo, no los rieles: ni durmientes,
- * ni cambios, ni postes, ni catenaria, ni cocheras (ninguna fuente consultada dice en qué calles había postes ni da el
- * ancho de la vía).
- *
- * Los ejes salen de src/hitos/datos/tranvias-vias.js (los escribe tools/geo/tranvias_1911.py). Vive solo en la época
- * de 1911: es la única de las épocas del sitio cuyo plano dibuja la red con un signo de su leyenda. La red existía antes
- * y después (tracción animal desde 1882, eléctrica de 1907 a 1947): la de caballos de 1889 sale de una línea que la
- * leyenda de Mestre no nombra (src/hitos/datos/tranvias-1889.js); el plano de 1936 no dibuja tranvías y el de 1946 no
- * deja leerlos (docs/rieles-evidencia.md). En 1936 y 1946 solo va el tranvía de La Pastora, por las esquinas que da
- * Cilento (src/hitos/datos/tranvia-la-pastora.js).
+ * «Tranvías Eléctricos». Los dos rieles siguen los ejes calzados de Razetti.
+ * La distancia entre caras interiores corresponde a la red electrificada por J. G. White.
+ * El servicio de caballos de 1889 conserva su representación esquemática.
  */
 import { EJES } from './tranvias-vias.js'
 import { ALTO_SUELO_M, LADO_MAXIMO_M, aMetrosDelMarco } from './trazado-suelo.js'
 import { METRO } from './marco.js'
 
-/** El ancho de la franja. No es una medida: ninguna fuente consultada da el ancho de la vía ni la entrevía. */
+/** Ancho gráfico para ejes sin medida, incluidos los de tracción animal. */
 export const ANCHO_FRANJA_M = 1.5
 export const HIERRO = 0x5e5850 // TONO.PIEDRA_OSCURA de src/hitos/piezas.js (los datos no cargan las piezas)
 const INGLETE_MAXIMO = 2 // en un quiebre cerrado, la junta no se alarga más del doble del medio ancho
@@ -70,6 +63,28 @@ export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXI
   })
 }
 
+// Cilento (2021) documenta una trocha de 1,067 m para la red eléctrica de Caracas.
+// La cabeza del riel se representa con una cinta de 7 cm; la fuente no da su perfil.
+const TROCHA_ELECTRICA_M = 1.067
+const CABEZA_RIEL_M = 0.07
+
+export function rielesElectricos(marco, eje) {
+  const exterior = TROCHA_ELECTRICA_M + 2 * CABEZA_RIEL_M
+  const franja = franjaDeEje(marco, eje, exterior)
+  const fraccion = CABEZA_RIEL_M / exterior
+  const interior = ([a, b], [c, d]) => [a + (c - a) * fraccion, b + (d - b) * fraccion]
+  const rieles = []
+  // Los dos triángulos de cada sección comparten la diagonal ia–db.
+  for (let i = 0; i < franja.length; i += 2) {
+    const [ia, ib, db] = franja[i]
+    const da = franja[i + 1][2]
+    const li = interior(ia, da), lf = interior(ib, db)
+    const di = interior(da, ia), df = interior(db, ib)
+    rieles.push([ia, ib, lf], [ia, lf, li], [di, df, db], [di, db, da])
+  }
+  return rieles
+}
+
 /** El marco del hito: la Plaza Bolívar (el origen del mundo, src/coords.js), con el eje al este. */
 export const MARCO_TRANVIAS = Object.freeze({ x: 8968.2, y: 6839, eje: Object.freeze([1, 0]) })
 
@@ -78,14 +93,14 @@ export const tranvias1911 = Object.freeze({
   id: 'tranvias-1911', nombre: 'Líneas de tranvía eléctrico (1911)', ...MARCO_TRANVIAS, nace: 4, muere: 5,
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
   partes: [{
-    tipo: 'suelo', alto: ALTO_SUELO_M, color: HIERRO,
-    triangulos: EJES['1911'].flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje)),
+    tipo: 'suelo', soloCaraSuperior: true, alto: ALTO_SUELO_M, color: HIERRO,
+    triangulos: EJES['1911'].flatMap((eje) => rielesElectricos(MARCO_TRANVIAS, eje)),
   }],
-  fuente: `${P11} (la leyenda: «Tranvías Eléctricos», una línea roja continua; las líneas rojas sobre las calles, de la Estación Caracas, la Est. Palo Grande, el Matadero, La Pastora, el Hospital Vargas, San José, la Estación del F.C. Central, El Paraíso y El Portachuelo); ${MORRISON} (servicio eléctrico desde el 15-1-1907 y todas las líneas a las estaciones electrificadas en febrero de 1908; cierre el 13-8-1947); ${P89} (la leyenda no tiene signo de tranvía; el texto dice «cinco líneas de tranvías que van á los extremos de la ciudad»); ${P36} (las líneas de puntos rojos son linderos de parroquia, no tranvías)`,
+  fuente: `Alfredo Cilento Sarli, 2021 (https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5); ${P11} (la leyenda: «Tranvías Eléctricos», una línea roja continua; las líneas rojas sobre las calles, de la Estación Caracas, la Est. Palo Grande, el Matadero, La Pastora, el Hospital Vargas, San José, la Estación del F.C. Central, El Paraíso y El Portachuelo); ${MORRISON} (servicio eléctrico desde el 15-1-1907 y todas las líneas a las estaciones electrificadas en febrero de 1908; cierre el 13-8-1947); ${P89} (la leyenda no tiene signo de tranvía; el texto dice «cinco líneas de tranvías que van á los extremos de la ciudad»); ${P36} (las líneas de puntos rojos son linderos de parroquia, no tranvías)`,
   verificar: [
     'Los ejes salen de la línea roja del plano de 1911 leída por color y adelgazada a su eje (tools/geo/tranvias_1911.py); los huecos donde la línea pasa bajo una letra o pegada a un edificio rojo se leyeron a mano. Quedan donde los pone el calce del plano (6,9 m de residuo medio dejando uno fuera), salvo donde el eje caía en una manzana de 1911: ahí se corrió hasta 8 m hacia la calle o se cortó (docs/tranvias-georreferencia.json).',
-    'El ancho de la franja (1,5 m) y su color son un signo: ninguna fuente consultada da el ancho de la vía ni la entrevía, y no se dibujan rieles, cambios, postes ni catenaria.',
-    'La red de 1936 y 1946 no se dibuja entera: el plano de 1936 no tiene tranvías (sus líneas de puntos rojos coinciden con los linderos de las parroquias del plano de 1911) y el de 1946 no deja leerlos. Que las líneas seguían en servicio sale de las fuentes escritas, no de un plano; de ellas solo se dibuja el tranvía de La Pastora, por las esquinas que da Cilento (src/hitos/datos/tranvia-la-pastora.js).',
+    'La trocha de 1,067 m es la de la red eléctrica descrita por Alfredo Cilento Sarli. El perfil y la sección de los rieles son estimados.',
+    'La red de 1936 y 1946 no se dibuja entera: el plano de 1936 no tiene tranvías (sus líneas de puntos rojos coinciden con los linderos de las parroquias del plano de 1911) y el de 1946 no deja leerlos. Que las líneas seguían en servicio sale de las fuentes escritas, no de un plano; se dibujan La Pastora y los recorridos identificables desde la plaza Bolívar por las esquinas descritas por Cilento (docs/tranvias-dcn.md).',
     'Qué empresa explotaba cada línea, sus nombres y la cochera de la avenida Este con la avenida Vollmer no se leen en el plano.',
   ],
 })

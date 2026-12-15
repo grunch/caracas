@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { ANCHO_FRANJA_M, MARCO_TRANVIAS, franjaDeEje, tranvias1911 } from '../../src/hitos/datos/tranvias.js'
+import { ANCHO_FRANJA_M, rielesElectricos, MARCO_TRANVIAS, franjaDeEje, tranvias1911 } from '../../src/hitos/datos/tranvias.js'
 import { EJES } from '../../src/hitos/datos/tranvias-vias.js'
 import { LADO_MAXIMO_M } from '../../src/hitos/datos/trazado-suelo.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
@@ -89,10 +89,19 @@ describe('las líneas de tranvía de 1911 (#274)', () => {
     expect(() => franjaDeEje(MARCO_TRANVIAS, [[x, y]])).toThrow(/al menos dos puntos/)
   })
 
+  it('la vía eléctrica deja 1,067 m libres entre las caras interiores de los dos rieles', () => {
+    const { x, y } = MARCO_TRANVIAS
+    const tris = rielesElectricos(MARCO_TRANVIAS, [[x, y], [x + 64, y]])
+    const bordes = [...new Set(tris.flat().map(([, b]) => +b.toFixed(5)))].sort((a,b) => a-b)
+    expect(bordes).toHaveLength(4)
+    expect(bordes[2] - bordes[1]).toBeCloseTo(1.067, 4)
+    for (const t of tris) expect(t.every(([, b]) => b < 0) || t.every(([, b]) => b > 0)).toBe(true)
+  })
+
   it('el texto dice de dónde sale y lo que no dibuja', () => {
     expect(tranvias1911.fuente).toContain('«Tranvías Eléctricos»')
     expect(tranvias1911.fuente).toContain('https://maps.princeton.edu/catalog/princeton-05741v14j')
     expect(tranvias1911.verificar.join(' ')).toMatch(/linderos de las parroquias/)
-    expect(tranvias1911.verificar.join(' ')).toMatch(/no se dibujan rieles, cambios, postes ni catenaria/)
+    expect(tranvias1911.verificar.join(' ')).toMatch(/trocha de 1,067 m/)
   })
 })
