@@ -16,7 +16,7 @@
 
 /** Los campos de un hito que se leen fuera del worker. Uno nuevo que lea la página va acá. */
 export const CAMPOS_LIVIANOS = Object.freeze([
-  'id', 'nombre', 'x', 'y', 'eje', 'nace', 'muere', 'terraza',
+  'id', 'nombre', 'x', 'y', 'eje', 'nace', 'muere', 'terraza', 'enBuscador',
   'suprime', 'suprimePorEpoca', 'solarCompleto', 'poligonoConcavo',
   'sinArboles', 'sinArbolesPorEpoca', 'sueloPropio', 'sueloPropioPorEpoca',
 ])
