@@ -58,7 +58,10 @@ def recortar(huella, recintos, metro):
     sin_puntas = resto.buffer(-PUNTA_M/metro, join_style=2).buffer(PUNTA_M/metro, join_style=2).intersection(resto)
     utiles = lambda g: [p for p in _partes(g) if p.area*m2 >= AREA_MINIMA_M2 and not p.interiors]
     # una casa que entera es más angosta que eso (las de 1 m de 1843) no es una punta: se recorta sin abrir
-    trozos = [_sin_repetidos(p) for p in utiles(sin_puntas)] or utiles(resto)
+    # si la apertura no quita nada, el resto tal cual: la apertura reescribe el anillo (vértices, punto de partida) y
+    # el techo del visor sobre una huella cóncava depende de él (Teatro Ávila en 1946, #767)
+    quita = (resto.area - sin_puntas.area)*m2 >= ROCE_M2
+    trozos = (quita and [_sin_repetidos(p) for p in utiles(sin_puntas)]) or utiles(resto)
     if not trozos:
         return {'igual': False, 'huella': None}
     trozo = orient(max(trozos, key=lambda p: p.area), sign=1 if Polygon(huella).exterior.is_ccw else -1)
