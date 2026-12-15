@@ -100,3 +100,13 @@ def test_una_esquina_recta_del_recorte_no_se_redondea():
     r = recortar(huella, [recinto], METRO)
     # Assert: la L conserva su área (el recorte de las puntas no come las esquinas)
     assert abs(area(r['huella']) - (40*40 - 20*20)) < 1e-6
+
+
+def test_donde_estaba_la_punta_no_quedan_vertices_repetidos():
+    # Arrange: la rendija del caso anterior
+    huella = cuadro(0, 0, 40, 40)
+    norte, sur = cuadro(20, -10, 40, 29.5), cuadro(20, 20.5, 40, 30)
+    # Act
+    vs = [tuple(v) for v in recortar(huella, [norte, sur], METRO)['huella']]
+    # Assert
+    assert len(vs) == len(set(vs))

@@ -19,6 +19,10 @@ from shapely.ops import unary_union
 # quedaba con 0,71 m² de techo dentro del Circo de Puente Nuevo en 1889 y la puerta la contaba.
 ROCE_M2 = .01
 AREA_MINIMA_M2 = 3  # como recortar_y_arbolar: un resto menor no es una casa
+# Lo que del recorte queda más angosto que 2 × PUNTA_M (una punta metida en la rendija entre dos piezas del recinto)
+# no es casa: el techo que levanta el visor (src/ciudad.js) une esa punta con el resto y cruza el hito. Cine Hollywood
+# en 1946: una punta de 0,3 m de ancho dejaba 8,56 m² de techo dentro de la planta (#767).
+PUNTA_M = .5
 
 
 def _partes(g):
@@ -29,6 +33,18 @@ def _partes(g):
     return [p for q in getattr(g, 'geoms', []) for p in _partes(q)]
 
 
+def _sin_repetidos(p, tolerancia=1e-6):
+    """El polígono sin los vértices que repiten al anterior (a menos de `tolerancia` px): la apertura los deja donde
+    estaba la punta."""
+    vs = []
+    for v in p.exterior.coords[:-1]:
+        if not vs or abs(v[0]-vs[-1][0]) > tolerancia or abs(v[1]-vs[-1][1]) > tolerancia:
+            vs.append(v)
+    while len(vs) > 1 and abs(vs[0][0]-vs[-1][0]) <= tolerancia and abs(vs[0][1]-vs[-1][1]) <= tolerancia:
+        vs.pop()
+    return Polygon(vs)
+
+
 def recortar(huella, recintos, metro):
     """{igual, huella}: la huella sin lo que cae en los recintos. `igual` si lo común es menor que ROCE_M2 (la huella
     vuelve tal cual); `huella` None si no queda un trozo útil. El anillo conserva el sentido de la huella."""
@@ -37,7 +53,12 @@ def recortar(huella, recintos, metro):
     recinto = unary_union([Polygon(r).buffer(0) for r in recintos])
     if casa.intersection(recinto).area*m2 < ROCE_M2:
         return {'igual': True, 'huella': huella}
-    trozos = [p for p in _partes(casa.difference(recinto)) if p.area*m2 >= AREA_MINIMA_M2 and not p.interiors]
+    resto = casa.difference(recinto)
+    # apertura: se encoge y se vuelve a estirar con inglete (las esquinas rectas quedan), y nunca pasa del resto
+    sin_puntas = resto.buffer(-PUNTA_M/metro, join_style=2).buffer(PUNTA_M/metro, join_style=2).intersection(resto)
+    utiles = lambda g: [p for p in _partes(g) if p.area*m2 >= AREA_MINIMA_M2 and not p.interiors]
+    # una casa que entera es más angosta que eso (las de 1 m de 1843) no es una punta: se recorta sin abrir
+    trozos = [_sin_repetidos(p) for p in utiles(sin_puntas)] or utiles(resto)
     if not trozos:
         return {'igual': False, 'huella': None}
     trozo = orient(max(trozos, key=lambda p: p.area), sign=1 if Polygon(huella).exterior.is_ccw else -1)
