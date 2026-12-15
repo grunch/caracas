@@ -54,16 +54,21 @@ def recortar(huella, recintos, metro):
     recinto = unary_union([Polygon(r).buffer(0) for r in recintos])
     if casa.intersection(recinto).area*m2 < ROCE_M2:
         return {'igual': True, 'huella': huella}
-    resto = casa.difference(recinto)
+    utiles = lambda g: [p for p in _partes(g) if p.area*m2 >= AREA_MINIMA_M2 and not p.interiors]
+    enteros = utiles(casa.difference(recinto))
+    if not enteros:
+        return {'igual': False, 'huella': None}
+    # la apertura se mide solo sobre lo que conserva el filtro de área: una astilla descartada con punta no cuenta
+    # (CodeRabbit en #767)
+    resto = unary_union(enteros)
     # apertura: se encoge y se vuelve a estirar con inglete (las esquinas rectas quedan), y nunca pasa del resto
     sin_puntas = resto.buffer(-PUNTA_M/metro, join_style=2).buffer(PUNTA_M/metro, join_style=2).intersection(resto)
-    utiles = lambda g: [p for p in _partes(g) if p.area*m2 >= AREA_MINIMA_M2 and not p.interiors]
-    # una casa que entera es más angosta que eso (las de 1 m de 1843) no es una punta: se recorta sin abrir
     # si la apertura no quita nada, el resto tal cual: la apertura reescribe el anillo (vértices, punto de partida) y
     # el techo del visor sobre una huella cóncava depende de él (Teatro Ávila en 1946, #767)
     # (por distancia y no por área: la punta del Cine Hollywood es una aguja de área nula)
     quita = resto.hausdorff_distance(sin_puntas)*metro >= QUITA_M
-    trozos = (quita and [_sin_repetidos(p) for p in utiles(sin_puntas)]) or utiles(resto)
+    # una casa que entera es más angosta que la apertura (las de 1 m de 1843) no es una punta: se recorta sin abrir
+    trozos = (quita and [_sin_repetidos(p) for p in utiles(sin_puntas)]) or enteros
     if not trozos:
         return {'igual': False, 'huella': None}
     trozo = orient(max(trozos, key=lambda p: p.area), sign=1 if Polygon(huella).exterior.is_ccw else -1)
