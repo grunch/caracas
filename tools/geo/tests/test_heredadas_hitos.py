@@ -110,3 +110,19 @@ def test_donde_estaba_la_punta_no_quedan_vertices_repetidos():
     vs = [tuple(v) for v in recortar(huella, [norte, sur], METRO)['huella']]
     # Assert
     assert len(vs) == len(set(vs))
+
+
+def test_sin_puntas_que_quitar_el_anillo_sale_igual_que_sin_apertura():
+    # Teatro Ávila, 1946 (#767): la apertura reescribía el anillo aunque no quitara nada (otros vértices, otro punto
+    # de partida), y el techo que el visor levanta sobre una huella cóncava depende de ellos. La casa de 1772 de la
+    # esquina del teatro, recortada en 1889:
+    import heredadas_hitos as hh
+    huella = [[8496.4, 7205.8], [8490.8, 7238.6], [8416.9, 7223.0], [8422.6, 7190.5]]
+    recinto = [[8467.5, 7233.7], [8469.1, 7225.4], [8484.8, 7228.4], [8483.2, 7237.0], [8480, 7260], [8460, 7260]]
+    abierta = recortar(huella, [recinto], METRO)['huella']
+    punta, hh.PUNTA_M = hh.PUNTA_M, 0
+    try:
+        cerrada = recortar(huella, [recinto], METRO)['huella']
+    finally:
+        hh.PUNTA_M = punta
+    assert abierta == cerrada
