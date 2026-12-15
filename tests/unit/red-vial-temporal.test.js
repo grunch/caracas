@@ -89,12 +89,15 @@ describe('el registro del proyecto', () => {
     }
   })
 
-  it('en 1843 se infieren los dos accesos a alcabalas y el camino de Catia', async () => {
+  it('en 1843 se infieren los dos accesos a alcabalas y el camino de Catia; el de Sabana Grande se mide', async () => {
     const corte = redDeEpoca(await registroDelProyecto(), 1843)
     expect(corte.tramos.filter(t => t.tramo.startsWith('jesurun:'))).toHaveLength(16)
-    // #270: el camino de Catia de 1843 tiene eje leído (docs/caminos-1843.md), así que deja de estar sin medir
+    // #270: los caminos de Catia y de Sabana Grande de 1843 tienen eje leído (docs/caminos-1843.md), así que dejan de estar
+    // sin medir. El de Catia es dudoso (la lectura del signo); el de Sabana Grande, documentado (la y), con la banda del calce.
     expect(corte.inferidos.map(e => e.tramo).sort()).toEqual(['acceso-valle:1843', 'camino:catia', 'candelaria:1843'])
-    expect(corte.sinMedir).toHaveLength(4)
+    const sabanaGrande = corte.tramos.find(t => t.tramo === 'camino:sabana-grande')
+    expect([sabanaGrande?.documento, sabanaGrande?.banda_m]).toEqual(['plano1843', 18.27])
+    expect(corte.sinMedir).toHaveLength(3)
     expect(corte.obras).toContain("moderno:carretera-vieja-la-guaira")
   })
 })
@@ -112,7 +115,7 @@ describe('la herramienta', () => {
       const resumen = await ejecutar(['auditar'])
       expect(resumen.map((r) => r.año)).toEqual([1772, 1843, 1889, 1911, 1936, 1946])
       expect(resumen.find((r) => r.año === 1911).contradicciones).toBe(3)
-      expect(resumen.find((r) => r.año === 1843).tramos).toBe(16)
+      expect(resumen.find((r) => r.año === 1843).tramos).toBe(17) // las 16 calles de Jesurún y el camino de Sabana Grande (#270)
     } finally { restaurar() }
   })
 
