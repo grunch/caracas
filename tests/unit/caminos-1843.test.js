@@ -269,13 +269,20 @@ describe('el buscador lleva a cada camino de 1843, no al origen del hito (#270)'
     expect([caminos1843.x, caminos1843.y]).toEqual([MARCO_TRANVIAS.x, MARCO_TRANVIAS.y])
   })
 
-  it('«Sabana Grande» y «Camino de Catia» llevan en 1843 al punto de la marca de su camino', () => {
-    for (const [consulta, id] of [['Sabana Grande', 'camino-de-sabana-grande-1843'], ['Camino de Catia', 'camino-de-catia-1843']]) {
+  it('el nombre de cada camino lleva en 1843 al punto de la marca de su camino', () => {
+    for (const [consulta, id] of [['Camino de Sabana Grande', 'camino-de-sabana-grande-1843'], ['Camino de Catia', 'camino-de-catia-1843']]) {
       const { lugar } = resolver(indice, consulta, { epoca: 2 })
       expect(lugar?.id, consulta).toBe(id)
       expect(lugar.px, consulta).toEqual([marca(id).x, marca(id).y])
       expect([lugar.nace, lugar.muere], consulta).toEqual([2, 3])
     }
+  })
+
+  it('al escribir «Sabana Grande», la sugerencia del camino lleva al punto de su marca', () => {
+    const id = 'camino-de-sabana-grande-1843'
+    const s = sugerir(indice, 'Sabana Grande', 20, { epoca: 2 }).find((x) => x.resultado.lugar?.id === id)
+    expect(s?.texto).toBe('Camino de Sabana Grande')
+    expect(s.resultado.px).toEqual([marca(id).x, marca(id).y])
   })
 
   it('ninguna sugerencia de los caminos de 1843 lleva al origen del hito', () => {
