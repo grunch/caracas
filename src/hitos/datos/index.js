@@ -178,9 +178,9 @@ export const HITOS = Object.freeze([
   edificioVeroes,
   casaPrimerasLetras,
   casaHaciendaLaVega,
-  callesJesurun,
   ...edificiosLaTorre,
   ...accesos1843,
+  callesJesurun,
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */
