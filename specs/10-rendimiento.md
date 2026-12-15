@@ -620,14 +620,9 @@ los bordes de calles y quebradas.
 **Sacar las fichas y los recorridos del JS de entrada: descartado.** Ahorra 108 kB, pero el primer clic en una ficha
 pasa de 17 a 465 ms y entrar a caminar, de 78 a 377 ms.
 
-**Cargar la ciudad por zonas: sin probar.** `ciudad.pak` es 3,3 de los 7,4 MB que se bajan al abrir, así que es
-donde más queda por ganar. Pide partir el paquete en el pipeline y resolver qué pasa con las casas vecinas, los
-choques al caminar y la búsqueda mientras falta una zona.
+**Carga por zonas.** El [prototipo offline](../docs/prototipo-zonas-663.md) compara las mallas del paquete publicado con 69 zonas y cuantifica sus márgenes, transferencia y CPU. Para adoptarlo falta validar la carga parcial y el movimiento en navegador.
 
-**Sin explorar: las teselas finas en color.** En color, con el suelo ya cargado, bloquear el plano y sus teselas dejó
-la imagen igual en seis vistas de 1772 y 1936 (a lo sumo 0,09 % de los canales cambian en más de 8 niveles). Aun
-así, de cerca se bajan cuatro teselas de más de 1 MB. No pedirlas en color ahorraría esa descarga; falta comprobarlo
-en las demás épocas y al pasar a tinta.
+**Teselas finas en color.** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md).
 
 **Falta todavía** medir en teléfonos reales (§ 5) y en el sitio publicado, que usa HTTP/2.
 

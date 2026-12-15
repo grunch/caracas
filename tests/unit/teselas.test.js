@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { teselasCercanas, rectTesela, usarTeselasFinas } from '../../src/teselas.js'
+import { teselasCercanas, rectTesela, mostrarDetalleDelPlano, usarTeselasFinas } from '../../src/teselas.js'
 
 const laminas = { ancho: 7000, alto: 4000, tesela: 3072, cols: 3, rows: 2 }
 
@@ -183,4 +183,15 @@ describe('las teselas del destino primero (#663)', () => {
     expect(vivos()).toEqual([])
     expect(pedidos).toHaveLength(4)
   })
+})
+
+test('el mapa fino se conserva cuando la tinta o la hoja de 1936 aportan al suelo', () => {
+  const vista = { color: 1, planos: false, transicion: false }
+  for (const epoca of [1, 2, 3, 4, 6]) {
+    expect(mostrarDetalleDelPlano({ ...vista, epoca })).toBe(false)
+    for (const cambio of [{ color: 0 }, { color: 0.99 }, { planos: true }, { transicion: true }]) {
+      expect(mostrarDetalleDelPlano({ ...vista, epoca, ...cambio })).toBe(true)
+    }
+  }
+  expect(mostrarDetalleDelPlano({ ...vista, epoca: 5 })).toBe(true)
 })
