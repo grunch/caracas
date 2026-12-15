@@ -79,8 +79,7 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    Caracas; 1882, el servicio) y a la vez dice que «la fecha de su inauguración es incierta»: las dos van como
    inferidas.
 
-9. **El túnel de El Calvario no tiene un largo que cierre.** El informe del Gran Ferrocarril de 1891 da 240 m (según
-   el comentario del 4-12-2026 en #273; no se cotejó en el original). *The Engineer* (26-11-1909, p. 546) lo pone en el
+9. **El túnel de El Calvario no tiene un largo que cierre.** El informe del Gran Ferrocarril de 1891 da 240 m (pp. 267–268 de la transcripción cotejada). *The Engineer* (26-11-1909, p. 546) lo pone en el
    kilómetro 1 con 285 m, y el *Bulletin of the Pan American Union* (septiembre de 1913, pp. 391–392) también da
    285 m; los dos dan las mismas tres cifras (285, 267 y 263 m) y los mismos 86 túneles, así que no son mediciones
    independientes. Perri (2004, p. 3) lo da de unos 100 m, hecho antes de 1896 para el **Ferrocarril Central**, y dice
@@ -88,7 +87,7 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
    miden el túnel: entre las bocas hay 194 m en el calce de 1889 y 277 m en línea recta en el de 1911. Quedan dos
    contradicciones pendientes («Largo del túnel de El Calvario» y «Si el túnel del Gran Ferrocarril se construyó»);
    no se promedia ni se elige una cifra.
-10. **Palo Grande en 1891: cuatro medidas sin posición.** El mismo informe (p. 270, sin cotejar) da un taller de
+10. **Palo Grande en 1891: cuatro medidas sin posición.** El mismo informe (p. 269, maestranza) da un taller de
     34 × 20 m, un almacén de 30 × 10 m, un cobertizo de locomotoras de 30 × 16 m y un gran almacén de mercancías de
     100 × 18 m. Medidos los edificios que dibuja cada plano en el patio (`tools/geo/ferrocarriles_palo_grande.py`,
     [`ferrocarriles-georreferencia.json`](ferrocarriles-georreferencia.json), «paloGrande1891»), solo el de 1911 tiene
@@ -97,7 +96,7 @@ abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se des
     identificación: el informe no da posiciones ni alturas, y entre 1891 y cada plano el patio pudo cambiar. No se
     levanta ningún volumen.
 11. **La terminal del Gran Ferrocarril era la de La Guaira.** Cilento (p. 15) lo hace salir de la estación Caracas en
-    Caño Amarillo, y el informe de 1891 (sin cotejar) pone su terminal contigua a la del ferrocarril de La Guaira, con
+    Caño Amarillo, y el informe de 1891 (pp. 268–269) pone su terminal contigua a la del ferrocarril de La Guaira, con
     la misma taquilla, y llama a Palo Grande «primer paradero». El sitio ya lo refleja: los trenes del Gran Ferrocarril
     arrancan en el patio de Caño Amarillo en 1911, 1936 y 1946 (`src/trenes/rutas.js`), y la ficha de la estación lo
     dice desde 1911. *The Engineer* (1909, p. 545) cuenta que la estación de Caracas del ferrocarril de La Guaira era
@@ -299,9 +298,9 @@ Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibu
 | 1889 | Obra | El plano de 1889 dibuja la vía del sur del patio de Caño Amarillo, con un túnel bajo el Paseo El Calvario, hacia El Guarataro, y su texto cuenta la línea a Antímano. Que esa vía sea la del Gran Ferrocarril es una inferencia: el plano no la rotula | «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle» (texto «Datos generales» del plano) | inferida | [12] |
 | 1890 | Apertura | El primer tramo abre en 1890 | «el Gran Ferrocarril de Venezuela abrió el primer segmento de su ferrocarril a Valencia en 1890» | documentada | [1] |
 | 1890 | Apertura | Llega a Las Adjuntas en febrero de 1890 | «a la estación de Las Adjuntas en febrero de 1890» (p. 15) | documentada | [3] |
-| 1891 | Levantamiento | En mayo de 1891 Palo Grande tiene en condiciones de funcionar un taller, un almacén de materiales, un cobertizo de locomotoras y un gran almacén de mercancías: el informe da su largo y su ancho, no su posición ni su altura | taller de reparaciones, equipado para 14 locomotoras, 34 × 20 m; almacén principal de materiales, 30 × 10 m; cobertizo de locomotoras, 30 × 16 m; gran almacén de mercancías, 100 × 18 m (p. 270; tabla y resumen del comentario del 4-12-2026 en #273; no se cotejó en el original: Scribd no se dejó leer en esta revisión) | dudosa | [13] |
-| 1891 | Levantamiento | La terminal del Gran Ferrocarril en Caracas está contigua a la del ferrocarril de La Guaira, conectada con ella y con la misma taquilla; Palo Grande es el primer paradero | (pp. 268–272; tabla y resumen del comentario del 4-12-2026 en #273; no se cotejó en el original: Scribd no se dejó leer en esta revisión) | dudosa | [13] |
-| 1891 | Levantamiento | El túnel de El Calvario mide 240 m y es el enlace con la terminal de Caracas, junto al ferrocarril de La Guaira | «240 metros de largo» (p. 268; tabla y resumen del comentario del 4-12-2026 en #273; no se cotejó en el original: Scribd no se dejó leer en esta revisión) | dudosa | [13] |
+| 1891 | Levantamiento | En mayo de 1891 Palo Grande tiene en condiciones de funcionar un taller, un almacén de materiales, un cobertizo de locomotoras y un gran almacén de mercancías: el informe da su largo y su ancho, no su posición ni su altura | taller de reparaciones, equipado para 14 locomotoras, 34 × 20 m; almacén principal de materiales, 30 × 10 m; cobertizo de locomotoras, 30 × 16 m; gran almacén de mercancías, 100 × 18 m (p. 269, apartado Gran estación de Palo Grande) | documentada | [13] |
+| 1891 | Levantamiento | La terminal del Gran Ferrocarril en Caracas está contigua a la del ferrocarril de La Guaira, conectada con ella y con la misma taquilla; Palo Grande es el primer paradero | (pp. 268–269, apartado Material fijo) | documentada | [13] |
+| 1891 | Levantamiento | El túnel de El Calvario mide 240 m y es el enlace con la terminal de Caracas, junto al ferrocarril de La Guaira | «240 metros de largo» (pp. 267–268, apartado de túneles) | dudosa | [13] |
 | 1893 | Apertura | Llega a Valencia el 30 de diciembre de 1893 | «y el 30 de diciembre del mismo año [1893] a la estación de San Blas en Valencia» (p. 15) | dudosa | [3] |
 | Sin fecha | Levantamiento | Salía de la estación Caracas en Caño Amarillo, pasaba el túnel de El Calvario y seguía a Palo Grande y Antímano | «partía de la estación Caracas en Caño Amarillo, pasaba por el túnel de El Calvario… hasta la estación Palo Grande y de allí hacia Antímano» (p. 15) | documentada | [3] |
 | 1894 | Apertura | Línea completa en febrero de 1894 | «The railway was completed in February 1894.» | dudosa | [14] |
@@ -326,7 +325,7 @@ Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibu
 
 **Contradicción pendiente — Largo del túnel de El Calvario:**
 
-- Mide 240 m y enlaza con la terminal de Caracas junto al ferrocarril de La Guaira (informe de 1891, no cotejado) [13]
+- Mide 240 m y enlaza con la terminal de Caracas junto al ferrocarril de La Guaira (informe de 1891) [13]
 - Mide 285 m y está en el kilómetro 1 (1909) [4]
 - Mide 285 m; es el primero que pasa el tren al salir de Caracas (1913) [15]
 - Mide unos 100 m y se hizo antes de 1896 para comunicar el Ferrocarril Central con Caño Amarillo (2004) [16]
@@ -334,13 +333,13 @@ Su primer tramo abre en 1890. El plano de 1889 no llega a Palo Grande, pero dibu
 **Contradicción pendiente — Si el túnel del Gran Ferrocarril se construyó:**
 
 - Un túnel de 250 m bajo El Calvario para unir el Gran Ferrocarril con Caño Amarillo se planificó y nunca se construyó [16]
-- En 1891 el túnel de El Calvario enlaza la línea con la terminal de Caracas (no cotejado) [13]
+- En 1891 el túnel de El Calvario enlaza la línea con la terminal de Caracas [13]
 - En 1909 el túnel de El Calvario está en el kilómetro 1 del Gran Ferrocarril [4]
 - El plano de 1911 corta el signo de la vía del Gran Ferrocarril entre una barra al sur de la Estación Caracas y otra al sur de El Calvario [6]
 
 **No se pudo documentar:**
 
-- Desde cuándo Palo Grande hace de estación de Caracas del Gran Ferrocarril: el informe de 1891 (no cotejado) la llama primer paradero y pone la terminal junto a la del ferrocarril de La Guaira, de la que salen los trenes del sitio en 1911, 1936 y 1946 (src/trenes/rutas.js).
+- Desde cuándo Palo Grande hace de estación de Caracas del Gran Ferrocarril: el informe de 1891 la llama primer paradero y pone la terminal junto a la del ferrocarril de La Guaira, de la que salen los trenes del sitio en 1911, 1936 y 1946 (src/trenes/rutas.js).
 - Planta de la estación, talleres y patio de maniobras: los planos dibujan galpones y el haz de vías, no su distribución. Las cuatro instalaciones con medidas del informe de 1891 se compararon con los edificios que dibuja cada plano (docs/ferrocarriles-georreferencia.json, «paloGrande1891», que escribe tools/geo/ferrocarriles_palo_grande.py): en 1911, un edificio de 27,5 × 17,6 m es candidato al cobertizo de locomotoras (30 × 16 m) y uno de 84 × 20 m se parece al gran almacén de mercancías (100 × 18 m), un 16 % más corto; en 1936 y 1946 ningún edificio tiene las medidas de ninguno de los cuatro. El informe no da posiciones ni alturas: ninguno se levanta como volumen.
 - El túnel de El Calvario: el plano de 1889 lo dibuja bajo el Paseo El Calvario, con sus bocas a 194 m en su calce (docs/ferrocarriles-georreferencia.json, «lineas1889»); el de 1911 corta el signo entre dos barras a 277 m en línea recta en el suyo («lineas1911»), con la boca sur a 16 m de donde el de 1936 empieza a dibujar la vía, unos 82 m al suroeste de la boca sur de 1889. Las bocas no se documentaron en una fuente de ingeniería ni en una foto fechada. La vía entre el túnel y Palo Grande se leyó en los planos de 1911 y 1936; en el de 1889, hasta el borde del calce, en El Guarataro. Su largo no cierra entre las fuentes (contradicción «Largo del túnel de El Calvario»), y la recta de 277 m entre las barras del plano de 1911 no es una medida del túnel. The Engineer (1909) y el Bulletin of the Pan American Union (1913) dan las mismas tres cifras para los túneles más largos (285, 267 y 263 m) y el mismo total de 86 túneles: no son dos mediciones independientes.
 - Estado en 1946 más allá del rótulo: el servicio a Valencia sigue hasta 1966.

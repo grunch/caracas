@@ -270,15 +270,12 @@ describe('la estación Santa Rosa del Ferrocarril Central (#564)', () => {
     expect(d).toBeLessThan(19.58) // el máximo del calce de 1911 dejando uno fuera
   })
 
-  test('dos pisos y cinco columnas: nada pasa del techo estimado', () => {
-    const { bajo, alto, techo } = ALTOS_CENTRAL
-    for (const [id, e] of [['estacion-central-1889', 3], ['estacion-central', 5]]) {
-      const ys = verticesEn(id, e).map((i) => datos.posiciones[i * 3 + 1])
-      expect(Math.max(...ys)).toBeLessThanOrEqual(bajo + 0.3 + alto + techo + 0.01)
-    }
-    for (const h of [estacionCentral1889, estacionCentral]) {
-      expect(h.partes.filter((p) => p.tipo === 'galeria').map((p) => [p.apoyos, p.piso])).toEqual([[COLUMNAS_CENTRAL, alto]])
-    }
+  test('la vista de 1888 distingue el pabellón con torre y el andén abierto del pórtico posterior', () => {
+    const alturas = (id, e) => verticesEn(id, e).map(i => datos.posiciones[i * 3 + 1])
+    expect(Math.max(...alturas('estacion-central-1889', 3))).toBeGreaterThan(13)
+    expect(estacionCentral1889.partes.find(p => p.tipo === 'galeria')).toMatchObject({ giro: Math.PI, piso: 0 })
+    expect(Math.max(...alturas('estacion-central', 5))).toBeLessThanOrEqual(12.01)
+    expect(estacionCentral.partes.find(p => p.tipo === 'galeria')).toMatchObject({ apoyos: COLUMNAS_CENTRAL, piso: ALTOS_CENTRAL.alto })
   })
 
   test('las vías del patio no entran en el edificio de su época', () => {
@@ -326,12 +323,12 @@ describe('la estación Santa Rosa del Ferrocarril Central (#564)', () => {
       expect(texto).toMatch(/no se modela/)
       expect(texto).toMatch(/Quebrada Honda/)
     }
-    expect(estacionCentral1889.verificar.join(' ')).toMatch(/punto fuera del antecedente/)
+    expect(estacionCentral1889.fuente).toMatch(/Tesis_Carmen_Adams_V_II/)
   })
 
   test('a pie, el pórtico se camina: chocan el cuerpo y las columnas, no el corredor bajo el piso alto', () => {
     const vacio = { vertices: new Float32Array(), techos: new Uint32Array() }
-    const casos = [['estacion-central-1889', 3, MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889], ['estacion-central', 5, MARCO_CENTRAL, PLANTA_CENTRAL]]
+    const casos = [['estacion-central', 5, MARCO_CENTRAL, PLANTA_CENTRAL]]
     for (const [id, e, marco, { largo, ancho, resalto }] of casos) {
       const plantas = hitosConPlanta().filter((h) => h.id === id)
       const r = rejillaDeCasas(vacio, e, (px, py) => coords.aMundo(px, py), plantas)

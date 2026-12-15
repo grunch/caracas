@@ -180,18 +180,41 @@ const VERIFICAR_CENTRAL = [
 ]
 const conHolgura = (marco, planta) => plantaDe(marco, planta, HOLGURA_M)
 
+// La lámina de la primera estación mira desde las vías. La planta y su resalto sur
+// son de Mestre. La sección de la cubierta de andén se estima dentro de esa planta.
+const ADAMS = 'Carmen Adams, tomo II, lámina 174, vista de la primera estación al este de Caracas, catalogada en 1888 (https://digibuo.uniovi.es/dspace/bitstream/handle/10651/28708/Tesis_Carmen_Adams_V_II.pdf?isAllowed=y&sequence=3#page=174)'
+const WEIR = 'Informe del ingeniero residente al MOP, 14 de agosto de 1891, Estadística del Estado Miranda, pp. 282–283 (https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda)'
+const anden = { tipo: 'galeria', largo: 48, fondo: 5, alto: 4.2, apoyos: 6, radio: 0.14, piso: 0, giro: Math.PI, b: -11.5, teja: TONO.ZINC }
+const cuerpoBajo = { tipo: 'cuerpo', largo: PLANTA_CENTRAL_1889.largo, ancho: 23, b: 2.5, alto: 4.8, techo: 'dos', altoTecho: 1.4, teja: TONO.TEJA }
+const resalto89 = PLANTA_CENTRAL_1889.resalto
+const piezas1889 = [
+  cuerpoBajo,
+  { tipo: 'cuerpo', a: resalto89.a, b: 14 + resalto89.fondo / 2, largo: resalto89.largo, ancho: resalto89.fondo, alto: 4.8, techo: 'dos', altoTecho: 1.2, teja: TONO.TEJA },
+  { tipo: 'cuerpo', largo: 33, ancho: 18, b: 2.5, alto: 9, techo: 'cuatro', altoTecho: 2.6, teja: TONO.TEJA, ventanas: { n: 6, y: 6, alto: 1.8 } },
+  { tipo: 'cuerpo', largo: 4.2, ancho: 4.2, b: 2.5, alto: 12.5, techo: 'cuatro', altoTecho: 2.5, teja: TONO.TEJA },
+  anden,
+]
+const poste89 = anden.radio * 1.4
+const choque1889 = [
+  rectanguloPx(MARCO_CENTRAL_1889, cuerpoBajo.largo, cuerpoBajo.ancho, 0, cuerpoBajo.b),
+  plantaDe(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889)[1],
+  ...apoyosDeGaleria(anden.largo, anden.apoyos, poste89).map(a =>
+    rectanguloPx(MARCO_CENTRAL_1889, 2 * poste89, 2 * poste89, a, anden.b - anden.fondo / 2 + poste89)),
+]
+
 export const estacionCentral1889 = Object.freeze({
   // Solo en 1889: es el edificio que dibuja Mestre, donde lo pone su calce. Gómez fecha la estación en 1887.
   id: 'estacion-central-1889', nombre: 'Estación del Ferrocarril Central (plano de 1889)', ...MARCO_CENTRAL_1889, nace: 3, muere: 4,
   planta: plantaDe(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889),
-  choque: choqueCentral(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889),
+  choque: choque1889,
   suprime: conHolgura(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889), sinArboles: conHolgura(MARCO_CENTRAL_1889, PLANTA_CENTRAL_1889), solarCompleto: true,
-  partes: partesCentral(PLANTA_CENTRAL_1889),
-  fuente: `${P89} («Estacion»: el edificio rosado de unos 79,5 × 28 m con un resalto al sur, del que sale la vía «Ferrocarril Central» hacia «Petare»); ${FUENTE_CENTRAL}`,
+  partes: piezas1889,
+  fuente: `${P89} («Estacion»: el edificio rosado de unos 79,5 × 28 m con un resalto al sur, del que sale la vía «Ferrocarril Central» hacia «Petare»); ${ADAMS}; ${WEIR}; ${FUENTE_CENTRAL}`,
   verificar: [
-    'Es el edificio que dibuja Mestre, donde lo pone el calce de su plano: unos 79,5 × 28 m con un resalto de unos 37 × 9,3 m, más grande que el de 1936 (estacion-central) y unos 125 m al este y 25 m al norte de él, en el extremo de la vía de 1889 (que el mismo calce corre unos 52 m al norte de la de 1936). No se sabe si es el mismo edificio dibujado más grande, otro edificio o el error del calce en el borde de la hoja: se levanta lo que dibuja el plano de la época, con las manzanas de su época, como la vía. Va como hito aparte porque cada hito se apoya en el terreno de su origen. La marca tiene una sola posición, la de 1936: en 1889 queda fuera de este edificio (límite R9 «punto fuera del antecedente»).',
-    'El alzado de 1889 no está documentado y repite el de la postal de 1915, que es del edificio posterior (#601). Según ese issue, el informe de Tomás D. Weir al MOP del 14-8-1891 (Estadística del Estado Miranda, pp. 282–283: https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda) describe un edificio principal de dos pisos, de mampostería, con torre y tejas, y una vista catalogada en 1888 (Carmen Adams, tesis, vol. II, p. 174: https://digibuo.uniovi.es/dspace/bitstream/handle/10651/28708/Tesis_Carmen_Adams_V_II.pdf) lo muestra con torre. No se pudieron cotejar (Scribd y el repositorio de Oviedo no dejan leerlos sin navegador): la torre no se dibuja porque sin la vista no se sabe dónde va, y la teja tampoco, hasta leer el informe.',
-    ...VERIFICAR_CENTRAL,
+    'Es el edificio que dibuja Mestre, donde lo pone el calce de su plano: unos 79,5 × 28 m con un resalto de unos 37 × 9,3 m, más grande que el de 1936 (estacion-central) y unos 125 m al este y 25 m al norte de él, en el extremo de la vía de 1889 (que el mismo calce corre unos 52 m al norte de la de 1936). No se sabe si es el mismo edificio dibujado más grande, otro edificio o el error del calce en el borde de la hoja: se levanta lo que dibuja el plano de la época, con las manzanas de su época, como la vía. Va como hito aparte porque cada hito se apoya en el terreno de su origen.',
+    'La vista catalogada en 1888, sin licencia, solo consulta, muestra un pabellón dominante con torre y un andén cubierto del lado de la vía. El informe de Weir confirma dos pisos, mampostería y tejas. Posición de la torre sobre la cumbrera, altura de 15 m y cubierta de 48 × 5 m del andén son estimadas. El interior no se modela.',
+    'Cilento sitúa la estación en Quebrada Honda. Mestre identifica el edificio como estación, sin nombrar el barrio.',
+
   ],
 })
 

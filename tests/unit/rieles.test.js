@@ -127,10 +127,10 @@ describe('ferrocarriles y tranvías: ficha de evidencias (#273, #274)', () => {
     expect(documento).not.toMatch(/26[23] m de promedio|promedio de \d+ m/)
   })
 
-  it('las medidas del informe de 1891 y la terminal común van como dudosas: no se cotejaron en el original (#273)', () => {
+  it('las medidas del informe de 1891 y la terminal común concuerdan con el texto cotejado en la Estadística del Estado Miranda (#273)', () => {
     const gf = de('gran-ferrocarril')
     const de1891 = gf.cronologia.filter((c) => c.fuentes.includes('gfv1891'))
-    expect(de1891.map((c) => c.certeza)).toEqual(['dudosa', 'dudosa', 'dudosa'])
+    expect(de1891.map((c) => c.certeza)).toEqual(['documentada', 'documentada', 'dudosa'])
     const [instalaciones] = de1891.filter((c) => /taller/.test(c.dice))
     for (const m of ['34 × 20 m', '30 × 10 m', '30 × 16 m', '100 × 18 m']) expect(instalaciones.cita).toContain(m)
     expect(de1891.some((c) => /taquilla/.test(c.dice))).toBe(true)

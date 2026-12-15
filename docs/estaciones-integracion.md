@@ -182,3 +182,10 @@ nace en 1911 con el punto de siempre. El límite R9 «punto fuera del antecedent
 Central de 1889 (`tools/trenes-rutas.mjs`) arranca en la nueva marca: cambia solo el `id` de su parada, no la vía.
 El alzado de 1889 sigue siendo el de la postal de 1915: la torre y la teja que el issue atribuye al informe de Weir
 (1891) y a una vista de 1888 no se dibujan mientras no se coteje el original (ver `verificar` del hito).
+
+
+## La estación del Este en 1889
+
+La primera vista de la [lámina 174 de Carmen Adams, tomo II](https://digibuo.uniovi.es/dspace/bitstream/handle/10651/28708/Tesis_Carmen_Adams_V_II.pdf?isAllowed=y&sequence=3#page=174) está titulada *La primera estación, al este de Caracas*. La hoja lleva la fecha 1888. Se observa desde el patio un cuerpo alto con remate en la cumbrera, cuerpos más bajos y una cubierta abierta sobre apoyos junto al ferrocarril. La vista inferior, del Encantado, corresponde a otra estación. La reproducción se enlaza para consulta.
+
+El [informe del ingeniero residente del 14 de agosto de 1891, pp. 282–283](https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda) confirma la torre, la mampostería, los dos pisos y la teja de la terminal de Caracas. Distingue de ella el depósito de mercancías y el sotechado de locomotoras, con cubierta metálica. El grabado carece de escala. Para 1889 el modelo conserva la planta de Mestre y distingue estos rasgos con dimensiones estimadas. Reserva una galería transitable del lado norte de la planta; desde 1911 se aplica la lectura por separado de la postal de 1915.
