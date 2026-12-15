@@ -89,11 +89,12 @@ describe('el registro del proyecto', () => {
     }
   })
 
-  it('en 1843 solo se infiere la salida de Candelaria', async () => {
+  it('en 1843 se infieren los dos accesos a alcabalas y el camino de Catia', async () => {
     const corte = redDeEpoca(await registroDelProyecto(), 1843)
-    expect(corte.tramos).toHaveLength(0)
-    expect(corte.inferidos.map(e => e.tramo)).toEqual(['candelaria:1843'])
-    expect(corte.sinMedir).toHaveLength(5)
+    expect(corte.tramos.filter(t => t.tramo.startsWith('jesurun:'))).toHaveLength(16)
+    // #270: el camino de Catia de 1843 tiene eje leído (docs/caminos-1843.md), así que deja de estar sin medir
+    expect(corte.inferidos.map(e => e.tramo).sort()).toEqual(['acceso-valle:1843', 'camino:catia', 'candelaria:1843'])
+    expect(corte.sinMedir).toHaveLength(4)
     expect(corte.obras).toContain("moderno:carretera-vieja-la-guaira")
   })
 })
@@ -111,7 +112,7 @@ describe('la herramienta', () => {
       const resumen = await ejecutar(['auditar'])
       expect(resumen.map((r) => r.año)).toEqual([1772, 1843, 1889, 1911, 1936, 1946])
       expect(resumen.find((r) => r.año === 1911).contradicciones).toBe(3)
-      expect(resumen.find((r) => r.año === 1843).tramos).toBe(0)
+      expect(resumen.find((r) => r.año === 1843).tramos).toBe(16)
     } finally { restaurar() }
   })
 

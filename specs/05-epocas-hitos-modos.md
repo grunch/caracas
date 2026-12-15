@@ -200,9 +200,7 @@ tests); `src/ficha-panel.js`, el panel y el visor de fotos (DOM); `src/fichas-da
   «Por verificar». Un lugar sin entrada muestra las notas de su marca.
 - **Con la ola**: la época de la ficha es la que rige en el lugar (`epocaAqui`, redondeada: `epocaDeFicha`), así
   que la ficha cambia en el mismo cuadro en que cambia el cartel de su marca.
-- **Fotos**: solo las de `datos/fotos.json` (abajo). Las «de esta época» (las que traen la época elegida en
-  `epocas`) van primero y marcadas; si ninguna lo es, la ficha lo avisa («No hay imagen de esta época: las que
-  siguen son de otros años»). Sin fotos: «Sin imagen de época confiable de este lugar.» Cada foto lleva título,
+- **Fotos**: solo las de `datos/fotos.json` (abajo). La imagen principal es la de menor año representado y aparece antes del texto. Las demás siguen en orden cronológico, con desempate por identificador y las de año desconocido al final. Las imágenes correspondientes al corte conservan la etiqueta «de esta época». Si ninguna corresponde, el aviso aparece debajo de la principal. Sin fotos se muestra «Sin imagen de época confiable de este lugar».  Cada foto lleva título,
   autor, fecha, licencia y enlace a la fuente, en el panel y en el visor; `validarFotos` descarta en el visor
   cualquier fila del manifiesto a la que le falte uno de esos datos. Miniaturas con `loading="lazy"`, `width` y
   `height`.

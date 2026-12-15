@@ -1,4 +1,4 @@
-// Capturas comparables de los caminos de salida de 1889 (#270) (no es un test):
+// Capturas comparables de los caminos de salida de 1889 y del de Catia de 1843 (#270) (no es un test):
 //   node tests/e2e/capturas-caminos-1889.mjs [url] [carpeta] [prefijo]
 // La ciudad levantada, en color y con «Nombres» prendido, con la misma cámara en las seis épocas sobre cada camino.
 // CAMINOS_EPOCA=1889 saca solo esa época; CAMINOS_LUGAR=petare, solo ese lugar; CAMINOS_GPU=1 usa la GPU del equipo;
@@ -15,6 +15,8 @@ const AÑOS = [[1, '1772'], [2, '1843'], [3, '1889'], [4, '1911'], [5, '1936'], 
 const LUGARES = {
   'la-guaira': { x: -600, z: -1470, dist: 520, yaw: 0.35, pitch: 0.8 },
   petare: { x: 2691, z: 598, dist: 260, yaw: 0.2, pitch: 0.8 },
+  // el medio del camino de Catia de 1843 (src/hitos/datos/caminos-1843.js), entre (6589, 5100) y (7380, 5862)
+  'catia-1843': { x: -992, z: -679, dist: 650, yaw: 0.35, pitch: 0.8 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloLugar] = [lista(process.env.CAMINOS_EPOCA), lista(process.env.CAMINOS_LUGAR)]

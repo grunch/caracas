@@ -42,11 +42,22 @@ export const salidas = [
   ['espana-central', 'Avenida España', 1936, 12.7,
     [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],
   [
+    'sucre-tinajitas',
+    'Avenida Sucre (Las Tinajitas)',
+    1936,
+    12.5,
+    [[6960, 5640], [7007, 5654], [7053, 5669]],
+  ],
+  [
     'san-martin',
     'Avenida San Martín',
     1936,
     16,
     [
+      // Desde la esquina de Alcabala: tres perfiles de 1936 en docs/san-martin-alcabala-275.md.
+      [5500, 8991],
+      [5400, 9027],
+      [5300, 9062],
       [5200, 9090],
       [5000, 9182],
       [4630, 9368],

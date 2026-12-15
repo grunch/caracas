@@ -18,6 +18,17 @@ export const MARCAS_CAMINOS = Object.freeze([
     dudas: 'Que sea el «Camino de Sabana Grande» de la leyenda de 1843 es una inferencia por el rumbo: ninguno de los dos planos se comparó tramo a tramo. El ancho no es una medida.' },
 ])
 
+/**
+ * La marca del camino de Catia que el plano de Jesurún de 1843 dibuja fuera de la ciudad (#270): obra vial, sobre un
+ * vértice del eje de su franja (src/hitos/datos/caminos-1843.js; tests/unit/caminos-1843.test.js lo comprueba).
+ */
+export const MARCAS_CAMINOS_1843 = Object.freeze([
+  { id: 'camino-de-catia-1843', clase: 'obra-vial', x: 6883.6, y: 5480.3, nace: 2, muere: 3, nivel: 3,
+    nombres: [[2, 'Camino de Catia', 'El punteado que sale del signo ȝ̃ de la leyenda de 1843 y baja al sureste, hacia la ciudad.']],
+    fuente: 'leyenda del plano de Jesurún de 1843 (ȝ̃ «id. de Catia»), signo de lectura dudosa (specs/auditoria-1843/leyenda.json); el signo y su punteado en el dibujo (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler); docs/caminos-1843.md',
+    dudas: 'La leyenda da el signo como de lectura dudosa. El eje lleva el error del calce de 1843 (p90 18 m), mayor fuera de la ciudad. El plano dibuja una sola línea punteada: el ancho no es una medida.' },
+])
+
 // El rótulo designa un lugar. La x de Jesurún y la esquina posterior tienen posiciones distintas.
 export const MARCAS_ALCABALAS = [
   ['candelaria-1843',11420,7160,2,3,[[2,'Alcabala de Candelaria']]],
