@@ -13,6 +13,11 @@ export function usarTeselasFinas({ laminas, maxTextura, liviano = false, minimo 
   return !liviano && !minimo && laminas.tesela <= maxTextura
 }
 
+/** En color estable solo el corte de 1936 usa el dibujo base en sueloColor. Al fundir se conservan ambas hojas. */
+export function mostrarDetalleDelPlano({ color, epoca, planos, transicion }) {
+  return color < 1 || planos || transicion || epoca === 5
+}
+
 /** Las columnas (o filas) del par más cercano al punto: la suya y la vecina hacia el borde más próximo. */
 function par(pos, largo, tesela, cuantas) {
   const p = Math.min(largo - 1, Math.max(0, pos))

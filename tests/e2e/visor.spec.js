@@ -97,7 +97,15 @@ test('de cerca carga las teselas finas que rodean lo que se mira', async ({ page
   // laminas.json está en el repo, las teselas no (datos fuera de git): sin la primera, no hay qué probar
   const hay = await hayDato(page, 'plano/f/0-0.webp', 'image/webp')
   test.skip(!hay, 'sin teselas en plano/f/ (datos fuera del repo)')
+  // lab.ready no espera a laminas.json: sin el controlador creado, la caché vacía de abajo no probaría nada
+  await page.waitForFunction(() => window.lab.teselas != null, null, { timeout: 30000 })
+  // La tinta usa la hoja a cualquier época. En color estable de 1772 el suelo omite el dibujo de 1936.
+  await page.locator('#color').click()
+  await page.waitForFunction(() => window.lab.ciudad.U.uColor.value === 1)
   await page.evaluate(() => window.lab.cam.jump({ x: 0, z: 0, dist: 600 }))
+  await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))))
+  expect(await page.evaluate(() => window.lab.teselas.cargadas)).toEqual([])
+  await page.locator('#color').click()
   await page.waitForFunction(() => window.lab.teselas?.cargadas.length >= 4, null, { timeout: 30000 })
   await page.waitForFunction(() => window.lab.ciudad.U.uFinoOn.value.some((v) => v === 1), null, { timeout: 30000 })
 })

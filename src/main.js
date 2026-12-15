@@ -26,7 +26,7 @@ import { crearDetalleDeHitos } from './hitos/detalle.js'
 import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
 import { crearBuscador } from './buscador/interfaz.js'
-import { crearTeselasFinas, usarTeselasFinas } from './teselas.js'
+import { crearTeselasFinas, usarTeselasFinas, mostrarDetalleDelPlano } from './teselas.js'
 import {retirarMonte1946} from './monte-1946.js'
 import {conElSilencio,planoBaseDe,campoDeEpoca} from './el-silencio-epoca.js'
 import { conTope, crearPedidoReintentable, urlCancelable } from './pedido-reintentable.js'
@@ -997,7 +997,12 @@ renderer.setAnimationLoop((t) => {
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
     const adonde = enRecorrido ? foco : cam.destino // en el mapa se piden las de adonde va la vista, no las del camino
-    teselas.update(px, py, foco.dist < DIST_TESELAS_M, { ...coords.aPixel(adonde.x, adonde.z), activo: adonde.dist < DIST_TESELAS_M })
+    const usaHoja = mostrarDetalleDelPlano({
+      color: uColor.value, epoca: epocaA, planos: params.has('planos'), transicion: uOlaEpoca.value < OLA_EPOCA_MAX_M,
+    })
+    teselas.update(px, py, usaHoja && foco.dist < DIST_TESELAS_M, {
+      ...coords.aPixel(adonde.x, adonde.z), activo: usaHoja && adonde.dist < DIST_TESELAS_M,
+    })
   }
   capaHoy?.mirar({
     dist: enRecorrido ? foco.dist : cam.destino.dist, pitch: enRecorrido ? undefined : cam.destino.pitch,
