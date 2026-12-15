@@ -91,7 +91,7 @@ describe('el registro del proyecto', () => {
 
   it('en 1843 se infieren los dos accesos a alcabalas', async () => {
     const corte = redDeEpoca(await registroDelProyecto(), 1843)
-    expect(corte.tramos).toHaveLength(0)
+    expect(corte.tramos.filter(t => t.tramo.startsWith('jesurun:'))).toHaveLength(16)
     expect(corte.inferidos.map(e => e.tramo).sort()).toEqual(['acceso-valle:1843', 'candelaria:1843'])
     expect(corte.sinMedir).toHaveLength(5)
     expect(corte.obras).toContain("moderno:carretera-vieja-la-guaira")
@@ -111,7 +111,7 @@ describe('la herramienta', () => {
       const resumen = await ejecutar(['auditar'])
       expect(resumen.map((r) => r.año)).toEqual([1772, 1843, 1889, 1911, 1936, 1946])
       expect(resumen.find((r) => r.año === 1911).contradicciones).toBe(3)
-      expect(resumen.find((r) => r.año === 1843).tramos).toBe(0)
+      expect(resumen.find((r) => r.año === 1843).tramos).toBe(16)
     } finally { restaurar() }
   })
 

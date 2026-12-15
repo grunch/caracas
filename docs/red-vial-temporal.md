@@ -123,7 +123,7 @@ puentes: son una decisión de montaje, no la lectura de un plano.
 
 ### Lo que sigue sin cobertura
 
-- **1843 solo tiene la salida inferida de Candelaria.** Nadie ha digitalizado ejes sobre el plano de Jesurún.
+- **1843 tiene dieciséis enlaces del damero leídos directamente en Jesurún y la salida de Candelaria.** Falta digitalizar el resto del dibujo.
   Una prueba exploratoria de esta tarea, sin código versionado, comparó los 438 ejes
   medibles de 1772 con las 361 unidades aprobadas de `tools/geo/referencias/1843-manzanas.json`:
   148 ejes entran más de 5 m en alguna unidad y solo 78 corren libres entre dos de ellas.
@@ -168,3 +168,15 @@ escaneo nuevo. Las medidas y los nombres de los cruces vienen de
 [`puentes-guaire-calce-cruces.md`](puentes-guaire-calce-cruces.md). Las fuentes de fechas
 modernas están enlazadas una por una en el JSON; su contenido e imágenes se consultan, no
 se redistribuyen.
+
+## Calles del damero de Jesurún
+
+Se leyó una cuadrícula de 24 intersecciones (cuatro filas A–D de norte a sur, seis columnas de oeste a este) en el facsímil georreferenciado, sobre la doble línea de calle alrededor de la plaza. La posición se expresa en píxeles del mosaico de 1936 usado por el visor. El calce de 57 controles arroja un error p90 de 18,27 m. El facsímil representa 1843 y su fecha de impresión se desconoce. [Facsímil digitalizado por la NYPL](https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas_(NYPL_b13925947-5382478).tiff).
+
+De 38 segmentos entre intersecciones vecinas, 16 (1.966 m) tienen el eje libre de los polígonos del censo de manzanas aprobado. Los otros 22 atraviesan una o más unidades del mismo censo. En el registro del corte de 1843 se exportan solo los 16, con su fuente y su incertidumbre. Ninguno se extrapola a las calles de otra época. Se conserva el ancho físico desconocido.
+
+La rejilla de colisiones del paquete de la ciudad agrega otra comprobación: de los 16 segmentos, cinco también están libres por el eje y sus dos laterales a 2 m del centro, muestreados cada 2 m. Esos cinco se dibujan en el visor con el mismo núcleo convencional de tierra de 4 m usado para caminos históricos. No se eliminan casas para dar paso a los otros once. Los cruces compartidos conservan las mismas coordenadas en ambos segmentos.
+
+| Tramos que se dibujan | Tramos reservados en el registro por colisiones en el visor |
+| --- | --- |
+| B4–B5, C4–D4, C5–D5, D1–D2 y D2–D3 | A1–A2, A1–B1, A2–B2, A3–B3, A4–A5, B2–B3, B3–B4, B4–C4, B5–C5, C2–C3 y D3–D4 |
