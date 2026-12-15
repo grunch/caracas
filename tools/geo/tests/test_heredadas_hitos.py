@@ -126,3 +126,12 @@ def test_sin_puntas_que_quitar_el_anillo_sale_igual_que_sin_apertura():
     finally:
         hh.PUNTA_M = punta
     assert abierta == cerrada
+
+
+def test_una_aguja_sin_area_entre_dos_piezas_del_recinto_tambien_se_quita():
+    # El caso real del Cine Hollywood: las dos piezas casi se tocan y la punta es una aguja de área nula, que el
+    # visor igual convierte en techo
+    huella = cuadro(0, 0, 40, 40)
+    norte, sur = cuadro(20, -10, 40, 30 - 1e-7), cuadro(20, 20, 40, 30)
+    r = recortar(huella, [norte, sur], METRO)
+    assert Polygon(r['huella']).bounds[2] <= 20 + 1e-6
