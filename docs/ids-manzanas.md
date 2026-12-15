@@ -61,3 +61,19 @@ cuentan lo que medían con los datos de su fecha. No se reescriben: el id nuevo 
 `fuentes/derivados/retiro<año>/manzanas-<año>-informe.json`. `docs/manzanas-hitos.json` ya no coincidía con los datos de
 `main` regenerados (955 líneas de diferencia) y se regenera con `node tools/hitos-manzanas-tabla.mjs` después de
 publicar.
+
+## Lo que la re-siembra destapó: puntas en el recorte de las heredadas
+
+Con la semilla nueva, la puerta de techos bajo hitos (`node tools/techos-bajo-hitos.mjs`, #466/#491) contó un caso
+nuevo: Cine Hollywood en 1946, con 8,56 m² de techo de una casa dentro de la planta. Esa casa es el trozo que
+`tools/geo/heredadas_hitos.py` deja de una heredada al recortarla contra el cine. La planta del cine son tres polígonos,
+y entre dos de ellos queda una rendija. El recorte dejaba en la huella una aguja de área nula metida en esa rendija.
+La huella no tocaba la planta, pero el techo que levanta `src/ciudad.js` unía la aguja con el resto y cruzaba el cine.
+
+El arreglo está en `recortar`. Al resto se le aplica una apertura de 0,5 m con inglete (`PUNTA_M`): se encoge, se vuelve
+a estirar y se corta con el resto. La apertura se usa solo si mueve el borde 5 cm o más (`QUITA_M`, distancia de
+Hausdorff, porque la aguja no tiene área). Si no quita nada, el anillo sale como antes: la apertura reescribe los
+vértices y el punto de partida, y con eso cambia el techo de una huella cóncava. Una primera versión sin esa condición
+movió un techo 0,13 m² dentro del Teatro Ávila. Una casa entera más angosta que 1 m se recorta como antes. Con el
+arreglo, la puerta vuelve a los 4 pares de `main` (Gran Hotel Caracas, un hito que muere). La comparación de las seis
+épocas y R13 no cambian.
