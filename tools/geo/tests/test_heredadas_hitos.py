@@ -76,3 +76,27 @@ def test_recortar_casas_conserva_el_indice_y_no_toca_la_entrada():
     assert casas == antes
     assert [c['i'] for c in r] == [7]
     assert r[0]['igual'] is False
+
+
+def test_la_rendija_entre_dos_piezas_del_recinto_no_deja_una_punta_en_la_casa():
+    # Cine Hollywood, 1946 (#767): la planta del cine son tres polígonos, y entre dos de ellos queda una rendija de
+    # menos de un metro. El recorte dejaba en la casa una punta metida en esa rendija, y el techo que levanta el visor
+    # sobre esa huella (src/ciudad.js) unía la punta con el resto y caía 8,56 m² dentro del cine.
+    # Arrange: la casa (40 × 40 px) entra 20 px en dos piezas separadas por una rendija de 1 px (0,5 m)
+    huella = cuadro(0, 0, 40, 40)
+    norte, sur = cuadro(20, -10, 40, 29.5), cuadro(20, 20.5, 40, 30)
+    # Act
+    r = recortar(huella, [norte, sur], METRO)
+    # Assert: queda la mitad oeste, sin la punta que entraba en la rendija
+    casa = Polygon(r['huella'])
+    assert abs(casa.area - 20*40) < 1e-6
+    assert casa.bounds[2] <= 20 + 1e-9
+
+
+def test_una_esquina_recta_del_recorte_no_se_redondea():
+    # Arrange: la casa entra en una esquina del recinto; el resto es una L
+    huella, recinto = cuadro(0, 0, 40, 40), cuadro(20, 20, 40, 40)
+    # Act
+    r = recortar(huella, [recinto], METRO)
+    # Assert: la L conserva su área (el recorte de las puntas no come las esquinas)
+    assert abs(area(r['huella']) - (40*40 - 20*20)) < 1e-6
