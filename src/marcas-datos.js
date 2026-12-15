@@ -47,7 +47,7 @@ import { MARCAS_TEATROS_1911 } from './teatros-1911-datos.js'
 import { MARCAS_PARAISO } from './paraiso-monumentos-datos.js'
 import { MARCAS_MUSEO_PAJARITOS } from './museo-pajaritos-datos.js'
 import { MARCAS_RELIGIOSOS } from './religiosos-datos.js'
-import { MARCAS_CAMINOS, MARCAS_ALCABALAS, MARCAS_AVENIDAS } from './caminos-datos.js'
+import { MARCAS_CAMINOS, MARCAS_CAMINOS_1843, MARCAS_ALCABALAS, MARCAS_AVENIDAS } from './caminos-datos.js'
 import { MARCAS_EQUIPAMIENTOS_1843 } from './equipamientos-1843-datos.js'
 import { MARCAS_CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros-datos.js'
 import { MARCAS_GASOMETRO } from './gasometro-datos.js'
@@ -478,6 +478,7 @@ export const MARCAS = Object.freeze([
   ...MARCAS_ALCABALAS,
   ...MARCAS_AVENIDAS,
   ...MARCAS_CAMINOS, // #270: los caminos de salida del plano de 1889, La Guaira y Petare (src/caminos-datos.js)
+  ...MARCAS_CAMINOS_1843, // #270: el camino de Catia del plano de 1843, solo en 1843 (src/caminos-datos.js)
   ...MARCAS_EQUIPAMIENTOS_1843, // #267: San Antonio, el Teatro, dos cementerios y la Alcabala del Valle, solo en 1843 (src/equipamientos-1843-datos.js)
   ...MARCAS_CEMENTERIOS_EXTRANJEROS, // #568: el Cementerio Alemán de Quinta Crespo, de 1889 a 1936 (src/cementerios-extranjeros-datos.js)
   ...MARCAS_GASOMETRO, // #567: el gasómetro de la Compañía del Gas, entre el Hoyo y Castán, en 1889 (src/gasometro-datos.js)

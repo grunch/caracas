@@ -82,10 +82,10 @@ export const PASOS = [
     // la red de calles de hoy en tramos, cada uno con lo que dicen los planos (¿estaba en 1936?, ¿es nuevo desde
     // 1772?), y lo edificado de 1772 ya corregido: con eso vectorizar arma las cuadras de cada época
     id: 'calles-nuevas',
-    entradas: [`${D}/segmentacion/mosaico/clases-costura.png`, `${D}/mosaico.json`, OSM_HOY, 'tools/geo/gcp/1936-wgs84.json', 'tools/geo/calles-historicas.json',
+    entradas: [`${D}/segmentacion/mosaico/clases-costura.png`, `${D}/mosaico.json`, OSM_HOY, 'tools/geo/gcp/1936-wgs84.json', 'tools/geo/calles-historicas.json', 'tools/geo/referencias/1936-calles.json',
       'fuentes/derivados/1772/calzado.tif', 'fuentes/derivados/1772/calzado.json', 'tools/geo/epocas/epocas.json'],
     salidas: [`${D}/tramos.json`, `${D}/edificado-1772.png`],
-    codigo: GEO('calles_nuevas', 'calles_historicas', 'caras', 'lados', 'calce_correlacion', 'epocas', 'hoy_osm', 'geo1936', 'ejes_1936', 'calzadas_1936'),
+    codigo: GEO('calles_nuevas', 'calles_historicas', 'caras', 'lados', 'calce_correlacion', 'epocas', 'hoy_osm', 'geo1936', 'ejes_1936', 'calzadas_1936', 'calles_1936'),
     cmd: async () => {
       const { metro } = await leerJson(`${D}/mosaico.json`)
       return [PY, 'tools/geo/calles_nuevas.py', `${D}/segmentacion/mosaico/clases-costura.png`, `${D}/tramos.json`,

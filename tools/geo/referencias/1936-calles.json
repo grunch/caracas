@@ -1,0 +1,69 @@
+{
+ "nota": "Calles que el plano de 1936 dibuja y la red de 1936 (la de hoy clasificada contra el plano, tools/geo/caras.py) no trae, y tramos de esa red que el plano no dibuja. tools/geo/calles_1936.py las aplica en el paso calles-nuevas, después de centrar los ejes, y solo en la red de 1936: las cuadras de 1772 no cambian. Lecturas a mano sobre el mosaico de 1936 (píxeles, 0,5 m por píxel; fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1), en el centro de la calle del plano, medido de fachada a fachada en clases-costura.png y, donde el otro lado es una plaza, hasta su borde dibujado. No es una regla general: cada entrada se revisó sobre el plano.",
+ "calles": [
+  {
+   "id": "candelaria-norte",
+   "motivo": "#269, Candilito: la calle entre la manzana de Candilito y la plaza de la Candelaria, de la calle del oeste de la plaza hasta el norte de la iglesia, donde dobla al norte por el este de la manzana hasta la calle de Candilito (al este no sigue: ahí la manzana del este llega hasta la iglesia). El eje de hoy (OpenStreetMap) del primer trecho corre de 3 a 5 m dentro de la manzana del plano y no entra a la red de 1936, y el segundo no está en la red de hoy, así que la plaza, la iglesia y la manzana eran una sola cara y la manzana de 1911 a 1946 se estiraba sobre la calle.",
+   "evidencia": "Plano DCN de 1936, hoja 1. Trecho este–oeste: la manzana del norte termina en (11057, 6932)–(11225, 6955) y la plaza empieza en y ≈ 6950 (x 11060–11135); al este, la iglesia en y ≈ 6967. Centro: y 6940 en x 11045, 6944,5 en 11100, 6949 en 11140, 6958 en 11190 y 6961 en 11234. Trecho norte–sur (clases-costura.png): calle de fachada a fachada de x 11229–11240 en y 6950, 11232–11243 en 6930, 11237–11247 en 6900 y 11240–11252 en 6870. El plano de Mestre de 1889 calzado (fuentes/derivados/1889/calzado.tif) dibuja las dos: la manzana separada de la plaza por una calle y una calle al este de la manzana.",
+   "linea": [
+    [
+     11045,
+     6940
+    ],
+    [
+     11100,
+     6944.5
+    ],
+    [
+     11140,
+     6949
+    ],
+    [
+     11190,
+     6958
+    ],
+    [
+     11234,
+     6961
+    ],
+    [
+     11234.5,
+     6950
+    ],
+    [
+     11237.5,
+     6930
+    ],
+    [
+     11242,
+     6900
+    ],
+    [
+     11246,
+     6870
+    ],
+    [
+     11246,
+     6856
+    ]
+   ]
+  }
+ ],
+ "fuera": [
+  {
+   "id": "plaza-candelaria-oeste",
+   "motivo": "#269, Candilito: un tramo de hoy que corre dentro de la plaza de la Candelaria, a lo largo de su jardín del oeste, de 10 a 15 m al este de la calle del oeste de la plaza. Entraba a la red de 1936 porque los caminos de la plaza son blancos como la calle; con la calle del norte de la plaza dejaría una cara angosta entre las dos.",
+   "evidencia": "Plano DCN de 1936, hoja 1 (clases-costura.png): en y 6960 la calle del oeste va de x 11033 a 11061 y desde x 11062 empieza el jardín de la plaza (CULTIVO); el tramo pasa por x ≈ 11068.",
+   "extremos": [
+    [
+     11023,
+     7104
+    ],
+    [
+     11086,
+     6929
+    ]
+   ]
+  }
+ ]
+}
