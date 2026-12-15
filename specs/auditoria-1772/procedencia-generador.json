@@ -77,6 +77,11 @@
     "nota": "Calles verificadas en ambos planos que OSM omite (San Jacinto–Traposos y otras)."
    },
    {
+    "entrada": "tools/geo/referencias/1936-calles.json",
+    "clase": "heuristica_1936",
+    "nota": "Calles leídas a mano sobre el plano de 1936 que la red de hoy no trae (la del norte de la plaza de la Candelaria, #269): solo cambian la red de 1936; las caras de 1772 (Red.caras72) no las ven."
+   },
+   {
     "entrada": "fuentes/derivados/1772/calzado.tif",
     "clase": "historica_reproyectada",
     "nota": "El original de 1772 llevado a 1936 por el calce por identidad; error por sector en calce-identidad.md."
