@@ -74,7 +74,7 @@ La medición de rendimiento y las capturas van en el PR.
 | Camino | Época | Por qué no |
 |---|---|---|
 | Camino de Catia más allá del signo o de la cuadrícula | 1843 | El plano calzado no lo dibuja al noroeste del signo, y al este no se separa de la cuadrícula. |
-| Camino de La Guaira (z) y Puerta de La Guaira (v) | 1843 | La v y la z quedan fuera del calce con la hoja de 1936 (`issue-267-equipamientos.md`). |
+| Camino de La Guaira (z) y Puerta de La Guaira (v) | 1843 | La v queda fuera del calce con la hoja de 1936 (`issue-267-equipamientos.md`). La z se ve junto a ella, en el borde norte del dibujo, pero nadie leyó su posición: sigue como pista abierta. |
 | Camino de La Vega (+) | 1843 | La leyenda lo enumera con una cruz; nadie ubicó el signo en el dibujo, que termina por el oeste en x 6202, cerca del eje de 1772 (x 5923 a 6332). |
 | Camino de Sabana Grande (y) | 1843 | La letra no está ubicada. La salida de Candelaria hacia el Anauco, que va en esa dirección, ya se dibuja (#751). |
 
