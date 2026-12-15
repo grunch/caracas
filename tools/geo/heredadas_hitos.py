@@ -23,6 +23,7 @@ AREA_MINIMA_M2 = 3  # como recortar_y_arbolar: un resto menor no es una casa
 # no es casa: el techo que levanta el visor (src/ciudad.js) une esa punta con el resto y cruza el hito. Cine Hollywood
 # en 1946: una punta de 0,3 m de ancho dejaba 8,56 m² de techo dentro de la planta (#767).
 PUNTA_M = .5
+QUITA_M = .05  # la apertura que mueve el borde menos que esto no quitó una punta: es ruido de coma flotante
 
 
 def _partes(g):
@@ -60,7 +61,8 @@ def recortar(huella, recintos, metro):
     # una casa que entera es más angosta que eso (las de 1 m de 1843) no es una punta: se recorta sin abrir
     # si la apertura no quita nada, el resto tal cual: la apertura reescribe el anillo (vértices, punto de partida) y
     # el techo del visor sobre una huella cóncava depende de él (Teatro Ávila en 1946, #767)
-    quita = (resto.area - sin_puntas.area)*m2 >= ROCE_M2
+    # (por distancia y no por área: la punta del Cine Hollywood es una aguja de área nula)
+    quita = resto.hausdorff_distance(sin_puntas)*metro >= QUITA_M
     trozos = (quita and [_sin_repetidos(p) for p in utiles(sin_puntas)]) or utiles(resto)
     if not trozos:
         return {'igual': False, 'huella': None}
