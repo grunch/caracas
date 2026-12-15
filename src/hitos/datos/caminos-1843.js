@@ -21,6 +21,7 @@ import { MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
 import { ALTO_SUELO_M, TIERRA } from './trazado-suelo.js'
 import { ANCHO_CAMINO_M, SIN_ARBOLES_M, contornoDeEje } from './caminos-1889.js'
 import { EPOCA, tramosDeVia } from '../../hidrografia-epocas.js'
+import { MARCAS_CAMINOS_1843 } from '../../caminos-datos.js'
 
 const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
 const P43 = 'plano de Jesurún de 1843, facsímil de Müller & Stapler en la NYPL (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas_(NYPL_b13925947-5382478).tiff)'
@@ -48,6 +49,8 @@ export const caminos1843 = Object.freeze({
   // Nace y muere con la época de 1843 (índice 2; 3 es 1889, cuya hoja no llega aquí con un camino propio).
   id: 'caminos-1843', nombre: 'Caminos de Catia y de Sabana Grande del plano de 1843', ...MARCO_TRANVIAS, nace: 2, muere: 3,
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
+  // (x, y) es el origen del trazado, en la Plaza Bolívar: el buscador lleva a cada camino, al punto de su marca
+  enBuscador: Object.freeze(MARCAS_CAMINOS_1843.map(({ id, x, y, nombres: [[, nombre]] }) => Object.freeze({ id, nombre, x, y }))),
   sinArboles: TRAMOS_CAMINOS_1843.map((eje) => contornoDeEje(eje, ANCHO_CAMINO_M / 2 + SIN_ARBOLES_M)),
   partes: [{
     tipo: 'suelo', alto: ALTO_SUELO_M, color: TIERRA,
