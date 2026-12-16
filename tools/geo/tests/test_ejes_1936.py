@@ -381,3 +381,14 @@ def test_el_tramo_sin_voto_lleva_sus_vertices_con_los_nudos():
     salida = ej.centrar(tramos, {2: 4.0}, METRO, sin_voto={3})
     # la punta de abajo se corre 8 px al oeste, la de arriba no: el vértice del medio, la mitad
     assert np.asarray(salida[3]['linea']) == pytest.approx(np.array([[302, 100], [308, 85], [310, 70]]), abs=0.11)
+
+
+def test_el_tramo_sin_voto_que_se_cruza_a_si_mismo_hace_volver_al_que_lo_mueve():
+    # (CodeRabbit en #775) sin el voto del cabo, el nudo baja 4 px y el cabo, que sigue sus puntas, se cruza a sí mismo
+    # (su primer lado con el último): la red deja de estar anudada. El corrido que mueve el nudo vuelve a su eje
+    tramos = [{'linea': [[0, 0], [0, -10], [2, -2], [3, -8]], 'en1936': True},
+              {'linea': [[0, 0], [0, 100]], 'en1936': True},
+              {'linea': [[0, 0], [-100, 0]], 'en1936': False}]
+    salida, descartados = ej.centrar_sin_cruces(tramos, {1: -2.}, .5, frozenset({0}))
+    assert LineString(salida[0]['linea']).is_simple
+    assert descartados == [1]

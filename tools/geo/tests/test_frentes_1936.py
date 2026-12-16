@@ -1,6 +1,7 @@
 """Los frentes de 1936: donde el plano de 1936 dibuja la cuadra edificada hasta su fachada y la manzana heredada
 se queda atrás, lo que falta hasta la fachada es una manzana del plano (#269, paso 3)."""
 import numpy as np
+import pytest
 from shapely.geometry import Polygon, box
 
 from frentes_1936 import edificado_de, frentes
@@ -334,3 +335,13 @@ def test_el_frente_de_candilito_sigue_saliendo_con_la_esquina_recta():
     lotes = lotes_de(q, ejes, .5)
     assert unary_union([Polygon(l) for l in lotes]).intersection(q).area >= FORMA_MINIMA * q.area
     assert es_franja(q, lotes, .5)
+
+
+def test_el_lote_acortado_prueba_tambien_el_fondo_minimo():
+    # (CodeRabbit en #775) con 4,2 m de fondo, el primer paso de medio metro (3,7 m) ya queda bajo FONDO_MINIMO_M:
+    # el lote de 4 m, que la franja llena en un 60 %, también se prueba
+    from frentes_1936 import FONDO_MINIMO_M, LLENO_MINIMO, _fondo_lleno
+    p0, u, nv = np.array([0., 0.]), np.array([1., 0.]), np.array([0., 1.])
+    tramo = box(0, 3, 10, 5.4)
+    assert tramo.area / (10 * 4.2) < LLENO_MINIMO
+    assert _fondo_lleno(tramo, p0, u, nv, 0, 10, 3, 7.2, 1) == pytest.approx(3 + FONDO_MINIMO_M)
