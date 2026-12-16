@@ -1,0 +1,169 @@
+{
+ "alcance": "El nudo de un tramo de 1936 demasiado corto para medirse (#269, Candilito). La red de 1936 que recibe ejes_de_1936 en calles-nuevas, centrada con origin/main (base) y con la rama: los tramos cortos sin medida dejan de votar en sus nudos. Medición automática sobre la segmentación del plano de 1936 (clases-costura.png).",
+ "entradas": {
+  "clases-costura.png": "8ac920aa5e7635ae23c6feac4295f2b41f0a3d3276eeb46d8d4bac84f6c3a3f6",
+  "osm.json": "1a79e34e2002946b187e034651a9ae510c1a5c836bb2ea9a699400a8106cffd7",
+  "tramos.json (base)": "9f3bd59e90015e209fb56ef1a58040177d7ca72ab34b902af43fdc6b7a0b008f",
+  "tramos.json (rama)": "7fce6c57d3f44110dcf1b553c74d317a1bd578cb2058cd723c1ac0b81ca23c18"
+ },
+ "red": {
+  "tramos_1936": 2385,
+  "medidos": 682,
+  "fiables": 531,
+  "cortos_sin_voto": 302,
+  "cortos_sin_voto_en_un_nudo_con_corridos": 82
+ },
+ "base": {
+  "corridos": 500,
+  "sin_correr_por_cruces": 31,
+  "caras_1936": 366,
+  "cruces_sin_nudo": 0,
+  "reserva_casas_del_plano_m2": 170266,
+  "puntas_corridas": 1000,
+  "quiebre_en_la_punta": {
+   "mas_de_0.5_m": 615,
+   "mas_de_1_m": 410,
+   "mas_de_2_m": 168,
+   "mas_de_3_m": 49
+  },
+  "quiebre_mediano_m": 0.76
+ },
+ "rama": {
+  "corridos": 503,
+  "sin_correr_por_cruces": 28,
+  "caras_1936": 366,
+  "cruces_sin_nudo": 0,
+  "reserva_casas_del_plano_m2": 168874,
+  "puntas_corridas": 1006,
+  "quiebre_en_la_punta": {
+   "mas_de_0.5_m": 565,
+   "mas_de_1_m": 373,
+   "mas_de_2_m": 158,
+   "mas_de_3_m": 48
+  },
+  "quiebre_mediano_m": 0.63
+ },
+ "cambian": {
+  "tramos": 258,
+  "tramos_1936": 199,
+  "nudos_movidos": 76,
+  "nudo_movido_m": {
+   "mediana": 1.24,
+   "p90": 2.75,
+   "max": 3.66
+  },
+  "nudos_mas_de_2_m": 16
+ },
+ "candilito": {
+  "tramo": "la calle del oeste de la plaza, del nudo de arriba a la calle del norte de la plaza",
+  "eje_de_hoy_nudo_px": [
+   11069.2,
+   6828.4
+  ],
+  "desvio1936_m": 6.25,
+  "llegan_al_nudo": [
+   {
+    "largo_m": 139.1,
+    "medido": true,
+    "corrido": false,
+    "corto_sin_voto": false
+   },
+   {
+    "largo_m": 136.6,
+    "medido": true,
+    "corrido": true,
+    "corto_sin_voto": false
+   },
+   {
+    "largo_m": 142.2,
+    "medido": true,
+    "corrido": false,
+    "corto_sin_voto": false
+   },
+   {
+    "largo_m": 10.2,
+    "medido": false,
+    "corrido": false,
+    "corto_sin_voto": true
+   }
+  ],
+  "base": {
+   "nudo_px": [
+    11063.0,
+    6827.5
+   ],
+   "nudo_corrido_m": 3.13,
+   "quiebre_m": 3.12
+  },
+  "rama": {
+   "nudo_px": [
+    11056.8,
+    6826.7
+   ],
+   "nudo_corrido_m": 6.26,
+   "quiebre_m": 0.01
+  }
+ },
+ "nudos_que_mas_se_mueven_px": [
+  [
+   6604.3,
+   6988.4,
+   3.66
+  ],
+  [
+   7598.0,
+   10091.6,
+   3.64
+  ],
+  [
+   8686.0,
+   6397.3,
+   3.28
+  ],
+  [
+   8383.7,
+   6616.5,
+   3.25
+  ],
+  [
+   8630.6,
+   6665.3,
+   3.19
+  ],
+  [
+   11069.2,
+   6828.4,
+   3.13
+  ],
+  [
+   11071.4,
+   6808.2,
+   2.84
+  ],
+  [
+   9152.8,
+   6489.5,
+   2.75
+  ],
+  [
+   7211.8,
+   4995.8,
+   2.43
+  ],
+  [
+   10081.0,
+   7181.1,
+   2.43
+  ],
+  [
+   9043.2,
+   5951.8,
+   2.26
+  ],
+  [
+   10794.2,
+   6787.1,
+   2.15
+  ]
+ ]
+}

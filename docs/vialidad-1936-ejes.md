@@ -302,10 +302,94 @@ Cifras en [`mediciones/vialidad/candilito-calle-norte.json`](mediciones/vialidad
 `main` y la rama, en [`capturas/vialidad-1936-ejes/candilito-norte/`](capturas/vialidad-1936-ejes/candilito-norte/).
 
 **Lo que queda.** El quiebre del eje de la calle del oeste en el nudo de Candilito (el nudo de arriba se corre 3,1 m y el
-tramo 6,25 m; `ejes_1936.py` lo frena porque el tramo corto que llega al nudo no se deja medir): arreglarlo toca el
-centrado de toda la red y va en otro PR. La reserva de `vectorizar.py` (±3,5 m) es más ancha que la calle nueva donde esta
+tramo 6,25 m; `ejes_1936.py` lo frena porque el tramo corto que llega al nudo no se deja medir): arreglado después,
+§ Candilito, el nudo de arriba. La reserva de `vectorizar.py` (±3,5 m) es más ancha que la calle nueva donde esta
 es más angosta (5,5 m de fachada a fachada en la que sube al este de la manzana y junto a la iglesia) y le quita hasta
 0,75 m a las casas del plano, como en toda calle de menos de 7 m. La prueba a mano de una persona.
+
+## Candilito, el nudo de arriba: el tramo corto no frena el nudo
+
+Lo que dejó el arreglo anterior: la calle del oeste de la plaza de la Candelaria corre 6,25 m al oeste de su eje de hoy
+en el plano de 1936 (medida fiable de `ejes_1936.py`), pero el nudo de arriba, donde la cruza una calle este–oeste
+((11069, 6828) en el mosaico de 1936), se corría solo 3,1 m. El primer lado del tramo salía en diagonal desde el nudo
+hasta el eje corrido: un quiebre de 3,1 m.
+
+**La causa.** `centrar` pone cada nudo donde se cruzan los ejes corridos de sus tramos, y los tramos que no se corren
+votan con desvío cero (por mínimos cuadrados, sobre la normal de cada uno). Al nudo llegan cuatro tramos de 1936: la
+calle del oeste, corrida; las dos mitades de la calle este–oeste que la cruza, medidas y sin correr, y un
+cabo de 10,2 m que sigue al norte. El cabo no se deja medir: sin las dos esquinas (`PUNTA_M`, 8 m de cada lado) no le
+queda lugar para un perfil. Su desvío no es cero, **no se sabe**; pero votaba cero, en la misma dirección que la calle
+corrida, y el nudo quedaba a mitad de camino.
+
+**El arreglo** (`tools/geo/ejes_1936.py`). Los tramos de 1936 sin verificar demasiado cortos para medirse
+(`es_corto`, `cortos_de_1936`: menos de 18 m) no votan en sus nudos; los siguen, y sus vértices se corren con sus
+puntas, repartido según el largo. Los tramos medidos que no se corren siguen votando cero, como antes, y también los
+largos que no se dejan medir (una plaza de un lado, una fachada que la segmentación no ve): de esos no se sabe si la
+calle es la de hoy, y no son la causa de este quiebre. La guardia de `centrar_sin_cruces` (sin cruces nuevos ni nudos
+fundidos) no cambia.
+
+**Medido en la red de 1936** (la entrada de `ejes_de_1936` en `calles-nuevas`, centrada con `main` y con el arreglo;
+[`mediciones/vialidad/candilito-nudo.json`](mediciones/vialidad/candilito-nudo.json)):
+
+| | `main` | arreglo |
+|---|---:|---:|
+| Tramos corridos | 500 | 503 |
+| Sin correr porque dejarían un cruce sin nudo | 31 | 28 |
+| Caras de la red de 1936 · cruces sin nudo | 366 · 0 | 366 · 0 |
+| Casas y patios del plano que borra la reserva de `vectorizar.py` | 170.266 m² | 168.874 m² |
+| Puntas de tramos corridos con un quiebre de más de 1 m · de más de 2 m | 410 · 168 | 373 · 158 |
+| Quiebre mediano en la punta | 0,76 m | 0,63 m |
+| Candilito: el nudo se corre · quiebre | 3,13 m · 3,12 m | 6,26 m · 0,01 m |
+
+- De los 302 tramos cortos sin medida, 82 llegan a un nudo con un tramo corrido. Se mueven 76 nudos (mediana 1,24 m,
+  p90 2,75 m, máximo 3,66 m) y cambian 199 tramos de 1936.
+- «Quiebre en la punta»: la diferencia entre el desvío del tramo y lo que se movió su punta sobre su normal. No todo
+  quiebre es un error (donde llegan dos calles corridas distinto, el nudo no puede seguir a las dos), por eso se cuenta
+  y no se exige cero.
+- Contra el plano, en los 76 nudos que se mueven: 40 quedan más adentro de la calle libre del plano (más lejos de la
+  casa más cercana, por más de 0,25 m), 22 quedan menos y 14 igual; la distancia media a la casa más cercana pasa de 4,33
+  a 4,63 m, y los nudos que caen sobre una casa del plano bajan de 4 a 1. Se miraron sobre el plano el de Candilito y los
+  cuatro que más se mueven: el de Candilito queda en el cruce de los dos ejes del plano y la calle sale recta; en los otros
+  cuatro, el nudo se corre dentro del cruce sin quedar claramente mejor ni peor.
+- Tres tramos que antes no se corrían porque el nudo a medias los hacía cruzar a un vecino ahora se corren.
+
+**Medido en las seis épocas** (`main` `7bee717fc` y la rama, regenerados los dos: la base desde `manzanas-1772`, porque
+sus datos eran de #767, y la rama desde `calles-nuevas`; manzanas emparejadas por su contorno, iguales si coinciden en
+más del 99,9 %; casas en pie de cada `retiro<año>/ciudad.json`; R13, cruces · retiradas de `tools/hitos-manzanas-tabla.mjs`):
+
+| Época | Manzanas | Mismo id · otro id · cambian · salen · entran | m² de manzanas | Casas en pie | R13 |
+|---|---:|---|---:|---:|---|
+| 1772 | 251 → 251 | 242 · 0 · 8 · 1 · 1 | 2.017.518 → 2.017.325 | 3.134 → 3.136 | 17 · 1 → 17 · 1 |
+| 1843 | 392 → 393 | 381 · 0 · 10 · 1 · 2 | 2.618.119 → 2.617.918 | 4.123 → 4.126 | 23 · 3 → 23 · 3 |
+| 1889 | 475 → 476 | 462 · 0 · 12 · 1 · 2 | 2.966.263 → 2.966.069 | 4.723 → 4.726 | 42 · 6 → 42 · 6 |
+| 1911 | 847 → 848 | 823 · 0 · 23 · 1 · 2 | 3.530.973 → 3.531.361 | 5.751 → 5.755 | 72 · 29 → 72 · 29 |
+| 1936 | 7.365 → 7.364 | 7.270 · 14 · 75 · 6 · 5 | 6.191.622 → 6.189.035 | 16.036 → 16.027 | 122 · 72 → 122 · 72 |
+| 1946 | 10.774 → 10.775 | 10.670 · 14 · 76 · 14 · 15 | 6.526.694 → 6.525.131 | 19.727 → 19.720 | 186 · 119 → 184 · 118 |
+
+- Los ids estables de #767 se notan: de 1772 a 1911 ninguna manzana con la misma forma cambia de id, y en 1936 y 1946
+  solo 14. Ya no hay re-siembra de toda la ciudad.
+- Lo que cambia de forma son las cuadras junto a los 76 nudos que se mueven y a los tramos que los siguen. En 1772–1889
+  son ocho heredadas `V1772-…` (las arma `vectorizar` con las casas de 1936 que deja la reserva): de 1 a 3 m en un borde
+  (la que más, `V1772-08720-05410-0-0`, coincide en un 89 %).
+- **Candilito.** La manzana de Candilito (`M4-11051-06836-A0`) pasa de 1.127 a 1.170 m² de 1911 a 1946: con el nudo en el
+  cruce, su esquina noroeste llega a la esquina del plano.
+- **Un frente que se pierde, al norte del nudo.** En 1936 y 1946, el frente en L de la cuadra del norte
+  (`M5-11070-06555-F0`, 1.171 m², sobre la calle del oeste y la de arriba) no sale en la rama: su pieza es casi la misma
+  (1.608 → 1.632 m²), pero con la esquina recta los lotes de `frentes_1936.lotes_de` cubren el 65,6 % de ella (antes, el
+  74,2 %) y `es_franja` pide el 70 % (`FORMA_MINIMA`): falta el lote de la esquina. Se ve en las capturas: la fila de
+  casas sobre la calle de arriba, al este del nudo, ya no está. Es un umbral de `frentes_1936.py` que este cambio cruza,
+  no la red; queda para el PR siguiente. En toda la ciudad, los frentes de 1936 pasan de 145 a 142 (105.035 → 101.714 m²).
+- `node tools/techos-bajo-hitos.mjs` da 4 pares en `main` y 4 en la rama, los mismos (el Gran Hotel Caracas y un hito que
+  muere).
+
+Capturas desde arriba, `main` y la rama, en 1936 y 1946:
+[`capturas/vialidad-1936-ejes/candilito-nudo/`](capturas/vialidad-1936-ejes/candilito-nudo/)
+(`tests/e2e/capturas-candilito-nudo.mjs`).
+
+**Lo que queda.** El lote de la esquina del frente en L (`frentes_1936.lotes_de`), para que el frente al norte del nudo
+vuelva a salir; la reserva de `vectorizar.py` (±3,5 m), más ancha que las calles de menos de 7 m; los tramos largos que
+no se dejan medir siguen votando cero en sus nudos, y ningún documento leído dice si ahí la calle de 1936 es la de hoy.
+Publicar los datos regenerados y la prueba a mano de una persona.
 
 ## Paso 3, hecho: los frentes de 1936 delante de las heredadas
 
