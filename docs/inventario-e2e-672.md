@@ -1,0 +1,294 @@
+# Inventario E2E: qué necesita navegador y qué es lógica pura (#672, fase 3)
+
+Primera casilla de la fase 3 del #672: inventariar en `tests/e2e/` lo que requiere navegador real y lo que se
+decide con funciones puras. Este documento es la foto de `main` en `178ccbafb` (16-12-2026). **No migra ninguna
+prueba**: dice cuáles conviene migrar primero y con qué cuidado.
+
+Para repetirlo:
+
+```sh
+node tools/ci/inventario-e2e.mjs                       # resumen legible
+node tools/ci/inventario-e2e.mjs --json inventario.json   # además, el JSON por prueba (señales, grupo y motivos)
+```
+
+La herramienta lee el código, no lo ejecuta. Es determinista: el mismo árbol da el mismo JSON. Las duraciones salen
+de `tools/ci/duraciones.json`, que guarda la mediana por archivo del #674.
+
+## Cifras
+
+| | Pruebas | Segundos estimados¹ |
+|---|---:|---:|
+| **a** · necesitan navegador (WebGL, render, interacción, red) | 34 | 615 |
+| **b** · solo comprueban lógica pura | 10 | 243 |
+| **c** · mixtas | 180 | 4602 |
+| **Total** | **224** | **5458** |
+
+¹ La mediana del archivo repartida en partes iguales entre sus pruebas. No hay tiempos por prueba en el
+histórico, y en un archivo con una prueba lenta y otras rápidas el reparto engaña.
+
+- Son **224 declaraciones `test(...)` en 100 specs**. `playwright test --list` cuenta **233**, porque 8
+  declaraciones viven en un bucle (`for … of`) y Playwright las cuenta una vez por vuelta (`enBucle` en el JSON).
+  La diferencia está en `calvario`, `cielo`, `manzanas-modernas`, `museos`, `parques`, `puentes-cruces-modelos` y
+  `visor`. En `maternidad`, el bucle tiene una sola vuelta.
+- Ninguna prueba de los specs hace capturas (`screenshot`/`toHaveScreenshot`). Las capturas viven en los guiones
+  `capturas-*.mjs`, que el CI no corre como pruebas.
+- c es la mayoría: casi toda prueba fija la época escribiendo los uniforms (`U.uEpocaA`) o pide un cuadro, y luego
+  lee `window.lab`. De las 180:
+  - 135 además tocan el DOM o interactúan;
+  - 30 solo dependen del render (WebGL o ciclo de cuadros), y ahí está la costura más fácil de abrir;
+  - 6 solo dependen de la red.
+
+### `waitForTimeout`
+
+En `tests/e2e/` hay **250** llamadas, las «unas 246» del issue. Solo **22 están en los specs**: en 10 archivos, con
+38,5 s de espera fija en total (sumando por prueba las de sus ayudantes). Las otras **228 están fuera de las
+pruebas**: 224 en los guiones `capturas-*.mjs` (99 archivos) y 4 en `medir-rendimiento.mjs`. Quitar pausas fijas de
+los guiones de capturas no acorta el CI.
+
+| Spec | `waitForTimeout` |
+|---|---:|
+| visor.spec.js | 5 |
+| entrada.spec.js | 4 |
+| tranvias-mov.spec.js | 3 |
+| manejar.spec.js | 2 |
+| sin-webgl.spec.js | 2 |
+| trenes.spec.js | 2 |
+| buscador.spec.js | 1 |
+| centro-pendiente.spec.js | 1 |
+| contexto-perdido.spec.js | 1 |
+| rendimiento.spec.js | 1 |
+
+Fuera de los specs, los que más tienen son `capturas-marcas.mjs` (6), `capturas-acabado.mjs`, `capturas-intro.mjs`
+y `capturas-techos.mjs` (5 cada uno), y `medir-rendimiento.mjs` y `capturas-papel.mjs` (4). La lista completa está
+en `fueraDeSpecs.porArchivo` del JSON.
+
+## Criterio
+
+Para cada `test(...)` (también `test.skip`/`only`/`fixme`/`fail` con título, dentro o fuera de `describe`), la
+herramienta junta el texto que se ejecuta:
+
+- el callback, sin el título: el nombre de la prueba no decide su grupo, pero sí cuentan los selectores y eventos
+  que el callback escribe como literales (`locator('canvas')`, `page.on('worker')`);
+- los ganchos `beforeEach`/`beforeAll`/`afterEach`/`afterAll` del archivo;
+- los ayudantes que alcanza, con sus llamadas entre ellos: las `function` y las `const f = (…) =>` del spec, y las
+  que importa de módulos vecinos de `tests/e2e/` (`datos.js`, `capturas-epocas-lib.mjs`…).
+
+Lo lee sin comentarios, con un escáner que respeta cadenas, plantillas y regex. En ese texto busca estas señales:
+
+| Señal | Qué busca | Cuenta como |
+|---|---|---|
+| `webgl` | `canvas`, `webgl`, `getContext`, `readPixels`, `toDataURL`, `renderer`, `pedirCuadro`, `shader` | navegador |
+| `cuadros` | uniforms (`U.u…`, `.uniforms`, `uOla…`), `requestAnimationFrame`, `levantar(`, la cámara (`cam.`, `camera.`) | navegador (ciclo de render) |
+| `capturas` | `screenshot(`, `toHaveScreenshot`, `toMatchSnapshot` | navegador |
+| `interaccion` | `click`, `fill`, `press`, `hover`, `keyboard.`, `mouse.`… | navegador |
+| `dom` | `locator`, `getBy…`, `page.$`, `frames()` | navegador |
+| `asercionesNavegador` | `await expect(…)`: las aserciones web de Playwright sobre un localizador | navegador |
+| `workers` | `page.on('worker')`, `?sintrabajador` | navegador |
+| `red`, `intercepta` | `waitForRequest/Response`, eventos de pedidos, `page.route` | navegador (red) |
+| `evaluate`, `lab` | `page.evaluate`/`waitForFunction`, y qué partes de `window.lab.*` lee | lógica, si hay aserciones de valor |
+| `funcionesNode` | funciones importadas de `src/` o `tools/` que la prueba usa en Node | lógica, si hay aserciones de valor |
+| `leeDatos` | `page.request.get`, `fetch`, `readFileSync` | lógica, si hay aserciones de valor |
+| `asercionesValor` | `expect(valor)` y `expect.poll` | lógica |
+| `waitForTimeout`, `msEsperados` | pausas fijas y la suma de sus milisegundos literales | (solo se informa) |
+| `skipCondicional`, `erroresDePagina`, `enBucle` | `test.skip(cond)`, `page.on('pageerror')`, declaración dentro de un bucle | (solo se informa) |
+
+La regla:
+
+- con alguna señal de navegador y aserciones de valor, la prueba es **c**;
+- con alguna señal de navegador y sin aserciones de valor, es **a**;
+- sin señales de navegador y con aserciones de valor sobre `evaluate`, funciones de `src/` o datos servidos, es
+  **b**, y también si la prueba no pide `page`;
+- sin señales de ningún tipo, es **a**: no hay lógica que llevar a vitest.
+
+## Revisión a mano
+
+La herramienta se ajustó en dos pasadas de lectura. La primera versión ponía 29 pruebas en b. Al leer
+`manzanas-1843:5` se vio que espera a que la ola avance por cuadros, y de ahí salió la señal `cuadros`. Con ella
+quedaron 17 en b. Leí esas 17 completas y otras 5 de a y c (`visor:85`, `issue-90-1772:2`, `trenes:18`,
+`fichas:57` y `manzanas-1843:5`), 22 pruebas en total. 7 de las 17 no eran b. Cada error se volvió una regla, con su
+caso en los tests de la herramienta:
+
+| Prueba | Por qué no era b | Regla añadida |
+|---|---|---|
+| `manzanas-1843:5` (primera pasada) | además de decodificar el paquete, espera a que la ola avance por cuadros | uniforms y `uOla…` son ciclo de render. Con ella pasaron a c también `manzanas-1889:6` y `detalle-colonial:4`, que no leí |
+| `capturas-epocas:7` | los clics viven en `capturas-epocas-lib.mjs` | seguir los ayudantes importados de módulos vecinos |
+| `visor:148` | espera a que la ola de `levantar` llegue al Ávila y mira la cámara | `levantar(` y la cámara son ciclo de render |
+| `rendimiento:4`, `rendimiento:26` | prueban que las casas se levantan en workers | señal `workers` |
+| `edificios:91` | carrera entre el iframe del visor y un módulo retenido con `page.route` | `frames()` es DOM; `page.route` es red |
+| `centro-primero:10`, `centro-primero:44` | prueban el orden de carga reteniendo o negando un `.pak` | `page.route` es red |
+
+Con las reglas nuevas, de las 10 b que quedan, 9 son lógica pura de verdad. La décima, `hitos:158`, lee las mallas
+de casas que levantan los workers y rehace en el navegador la cuenta del shader: se podría rehacer en Node desde el
+paquete, pero es una prueba mixta disfrazada. En a, `visor:85` comprueba con `waitForFunction` que la textura de
+«Hoy» baja al apretar `H`: es navegador de verdad, aunque la herramienta no ve su aserción. Las 10 `issue-9x`
+caen en a por el clic sobre la marca, pero lo que comprueban época por época es lógica: ver la primera candidata.
+
+## Candidatas para migrar
+
+Las diez b ordenadas por tiempo sirven de punto de partida. Esta lista sale de leerlas, y de leer las que la
+herramienta no podía ver. Ninguna se migra en este PR. Para cada migración, la fase 3 pide registrar la aserción
+original, la prueba que la sustituye y el flujo E2E que se conserva.
+
+1. **La familia `issue-90-1772` … `issue-103-caracas`: 10 pruebas, grupo a, unos 199 s.** Cada una corta los
+   datos pesados, fija una época, hace clic en una marca y comprueba el nombre, la época y el texto de su ficha en
+   dos épocas. El texto por época es `contenidoDeFicha` (`src/fichas.js`) y `nombreEn` (`src/marcas.js`): sale en
+   vitest, como `tests/unit/yerbera.test.js`. El clic, el panel y el cambio de época con la ficha abierta ya los
+   cubren `fichas.spec.js:57` y `:80`. Es la familia con más tiempo recuperable, y es el ejemplo de ficha del issue.
+2. **`santa-capilla.spec.js:12`, b, unos 27 s.** Comprueba `[hito, nace, px, py]` de la marca y que los dos hitos
+   estén en la malla. La marca sale de `normalizarMarcas(MARCAS, { hitos, coords })` y los rangos de
+   `construirHitos`. `tests/unit/santa-capilla.test.js` ya usa las dos funciones: faltan dos aserciones.
+3. **`plaza-19-de-abril.spec.js:6`, b, unos 21 s.** La marca nace en 1911, sin hito, y no hay rango propio.
+   `tests/unit/plaza-19-de-abril.test.js` ya comprueba que no lleva hito y que nace en 4. Probablemente sobra:
+   confirmar aserción por aserción y retirarla.
+4. **`plaza-republica-paraiso.spec.js:6` y `:13`, b, unos 15 s cada una.** `:13` mide los vértices del hito y su
+   vida desde 1911, lo mismo que `tests/unit/plaza-republica-paraiso.test.js` con `construirHitos` («desde 1911 está
+   y no cambia hasta 1946»). `:6` agrega que la marca sale del hito, y es una línea en ese test.
+5. **`casas-coloniales-centro.spec.js:17`, b, unos 17 s.** Las tres casas tienen marca sin hito y no tienen rango.
+   `tests/unit/casas-coloniales-centro.test.js` ya lo comprueba («tiene marca con punto propio, sin hito que la
+   sostenga» y «no debe haber un hito»). Candidata a retirarse.
+6. **`puente-hierro.spec.js:60` y `puente-sucre.spec.js:62`, b, unos 41 y 33 s.** Importan `src/pak.js` y
+   `src/hitos/suprimir.js` dentro de `page.evaluate` y comparan `suprimirTechos` con y sin el puente sobre el
+   `ciudad.pak` servido. Es lógica pura, pero necesita la muestra, y **el job JS del CI no la baja** (solo los E2E
+   corren `npm run datos:bajar -- --muestra`). En vitest se saltarían en el CI: sería una guardia apagada, lo que
+   advierte `CONTRIBUTING.md § Las guardias que validan datos publicados`. El paso seguro es pasarlas a pruebas de
+   Playwright **sin página**, como `avenida-bolivar-1946.spec.js:18`: `page.request.get` del `.pak` y la cuenta en
+   Node. Ahorran el arranque del visor sin perder los datos. Para vitest haría falta bajar la muestra también en
+   el job JS.
+7. **`puentes-cruces-modelos.spec.js:64`, b, unos 60 s.** Hace lo mismo con los dos cruces, más los árboles
+   (`arboles.bin`). Tiene la misma salvedad de datos y el mismo paso seguro que la anterior.
+8. **`manzanas-1843.spec.js:5`, c, unos 47 s.** La primera mitad decodifica el paquete y comprueba la continuidad
+   de 1772 a 1843 en Node. La segunda cambia de época y cuenta las mallas del detalle colonial en el navegador.
+   Separar la primera mitad en una prueba sin página y conservar la segunda es el ejemplo de 1946 del issue,
+   aplicado a 1843. `manzanas-1889.spec.js:6` tiene la misma forma.
+
+Quedan fuera:
+
+- **`hitos:158`**: migrarla exige rehacer en Node el levantado de casas por baldosa.
+- **`avenida-bolivar-1946:18`**: ya no abre página y tarda 1 s. Es el modelo a seguir, no una candidata.
+- **Las 30 c que solo dependen del render**: hace falta leerlas una por una.
+
+## Límites de la clasificación
+
+- **Lee texto, no ejecuta.** No sabe qué hace por dentro una función de `window.lab`: `lab.casas.cuenta` y
+  `lab.fichas.contenidoDeFicha(…)` pesan igual. Una prueba b puede depender de lo que el visor construyó en workers,
+  como `hitos:158`.
+- **«Navegador» es cualquier señal**, aunque sea preparación. Fijar la época con un uniform o cortar datos pesados
+  con `page.route` vuelve mixta una prueba cuya aserción es pura, así que c está inflado a propósito. Antes de
+  descartar una c, hay que mirar sus motivos en el JSON.
+- **Las aserciones con `waitForFunction`** («espera hasta que X») no cuentan como aserciones de valor: una prueba
+  que solo comprueba así cae en a, como `visor:85`.
+- **Ayudantes**: sigue las `function` y las `const f = (…) =>` del spec y de los módulos relativos que importa, por
+  nombre. No sigue métodos de objetos ni funciones pasadas por variable, ni respeta el alcance de un `describe`:
+  un gancho dentro de un `describe` se aplica a todo el archivo.
+- **Bucles**: marca la declaración (`enBucle`), pero no cuenta las vueltas. Para el número real de pruebas, usar
+  `playwright test --list`.
+- **Tiempos**: es la mediana del archivo repartida entre sus pruebas. Si un archivo no tiene histórico
+  (`tranvias-mov.spec.js`), queda sin tiempo y sus candidatas van al final.
+- **Regex**: decide si una `/` abre una regex por el carácter anterior, la heurística de siempre. Con el código de
+  hoy no falla, y los tests de la herramienta cubren regex con paréntesis sin cerrar, `regex.test(…)` y
+  plantillas con `test(` dentro, pero un caso raro podría cortar mal un cuerpo.
+
+## Por archivo
+
+| Archivo | Pruebas | a | b | c | waitForTimeout | s (mediana) |
+|---|---:|---:|---:|---:|---:|---:|
+| a-pie.spec.js | 1 | 0 | 0 | 1 | 0 | 32 |
+| acabado.spec.js | 4 | 0 | 0 | 4 | 0 | 71 |
+| accesibilidad.spec.js | 2 | 0 | 0 | 2 | 0 | 45 |
+| acerca.spec.js | 1 | 0 | 0 | 1 | 0 | 38 |
+| andar-puentes.spec.js | 1 | 0 | 0 | 1 | 0 | 44 |
+| asistencia.spec.js | 1 | 0 | 0 | 1 | 0 | 52 |
+| avenida-bolivar-1946.spec.js | 1 | 0 | 1 | 0 | 0 | 1 |
+| buscador.spec.js | 9 | 3 | 0 | 6 | 1 | 72 |
+| calvario.spec.js | 2 | 0 | 0 | 2 | 0 | 79 |
+| campos-webp.spec.js | 1 | 0 | 0 | 1 | 0 | 17 |
+| capitolio.spec.js | 1 | 0 | 0 | 1 | 0 | 22 |
+| capturas-epocas.spec.js | 1 | 0 | 0 | 1 | 0 | 57 |
+| carmelitas.spec.js | 2 | 0 | 0 | 2 | 0 | 51 |
+| casa-amarilla.spec.js | 1 | 0 | 0 | 1 | 0 | 19 |
+| casa-natal.spec.js | 3 | 0 | 0 | 3 | 0 | 49 |
+| casas-coloniales-centro.spec.js | 4 | 3 | 1 | 0 | 0 | 68 |
+| cementerio-sur.spec.js | 1 | 0 | 0 | 1 | 0 | 36 |
+| centro-pendiente.spec.js | 3 | 0 | 0 | 3 | 1 | 44 |
+| centro-primero.spec.js | 2 | 0 | 0 | 2 | 0 | 29 |
+| cielo.spec.js | 1 | 0 | 0 | 1 | 0 | 77 |
+| cine-continental.spec.js | 3 | 1 | 0 | 2 | 0 | 59 |
+| civiles-1935.spec.js | 2 | 0 | 0 | 2 | 0 | 41 |
+| club-paraiso.spec.js | 1 | 0 | 0 | 1 | 0 | 32 |
+| colegio-la-salle.spec.js | 1 | 0 | 0 | 1 | 0 | 19 |
+| contexto-perdido.spec.js | 3 | 0 | 0 | 3 | 1 | 96 |
+| convento-san-francisco.spec.js | 1 | 0 | 0 | 1 | 0 | 23 |
+| cuadra-bolivar.spec.js | 2 | 0 | 0 | 2 | 0 | 55 |
+| datos-compactos.spec.js | 1 | 0 | 0 | 1 | 0 | 30 |
+| detalle-colonial.spec.js | 1 | 0 | 0 | 1 | 0 | 57 |
+| edificios.spec.js | 5 | 1 | 0 | 4 | 0 | 72 |
+| el-silencio.spec.js | 3 | 1 | 0 | 2 | 0 | 75 |
+| entrada.spec.js | 5 | 0 | 0 | 5 | 4 | 75 |
+| escuela-musica.spec.js | 2 | 0 | 0 | 2 | 0 | 55 |
+| espera-1946.spec.js | 2 | 0 | 0 | 2 | 0 | 69 |
+| fichas-por-partes.spec.js | 2 | 0 | 0 | 2 | 0 | 35 |
+| fichas.spec.js | 10 | 3 | 0 | 7 | 0 | 223 |
+| hijos-dios.spec.js | 1 | 0 | 0 | 1 | 0 | 22 |
+| hitos.spec.js | 7 | 0 | 1 | 6 | 0 | 97 |
+| hospital-vargas.spec.js | 1 | 0 | 0 | 1 | 0 | 49 |
+| hospitales.spec.js | 1 | 0 | 0 | 1 | 0 | 49 |
+| hotel-avila.spec.js | 2 | 0 | 0 | 2 | 0 | 48 |
+| hotel-klindt.spec.js | 1 | 0 | 0 | 1 | 0 | 29 |
+| instituto-anatomico.spec.js | 2 | 0 | 0 | 2 | 0 | 37 |
+| issue-100-cementerio.spec.js | 1 | 1 | 0 | 0 | 0 | 22 |
+| issue-101-calvario.spec.js | 1 | 1 | 0 | 0 | 0 | 21 |
+| issue-103-caracas.spec.js | 1 | 1 | 0 | 0 | 0 | 20 |
+| issue-90-1772.spec.js | 1 | 1 | 0 | 0 | 0 | 22 |
+| issue-91-san-carlos.spec.js | 1 | 1 | 0 | 0 | 0 | 17 |
+| issue-92-vargas.spec.js | 1 | 1 | 0 | 0 | 0 | 18 |
+| issue-93-bellas-artes.spec.js | 1 | 1 | 0 | 0 | 0 | 18 |
+| issue-96-1772.spec.js | 1 | 1 | 0 | 0 | 0 | 18 |
+| issue-97-1772.spec.js | 1 | 1 | 0 | 0 | 0 | 24 |
+| issue-99-1772.spec.js | 1 | 1 | 0 | 0 | 0 | 19 |
+| la-sabana.spec.js | 1 | 0 | 0 | 1 | 0 | 55 |
+| letrero-modo.spec.js | 2 | 0 | 0 | 2 | 0 | 51 |
+| manejar.spec.js | 1 | 0 | 0 | 1 | 2 | 63 |
+| manzanas-1843.spec.js | 1 | 0 | 0 | 1 | 0 | 47 |
+| manzanas-1889.spec.js | 1 | 0 | 0 | 1 | 0 | 65 |
+| manzanas-modernas.spec.js | 1 | 0 | 0 | 1 | 0 | 113 |
+| marcas.spec.js | 5 | 0 | 0 | 5 | 0 | 124 |
+| maternidad.spec.js | 2 | 0 | 0 | 2 | 0 | 46 |
+| mercado-san-pablo.spec.js | 2 | 0 | 0 | 2 | 0 | 51 |
+| museo-boliviano.spec.js | 1 | 0 | 0 | 1 | 0 | 20 |
+| museos.spec.js | 2 | 0 | 0 | 2 | 0 | 81 |
+| palacio-arzobispal.spec.js | 1 | 0 | 0 | 1 | 0 | 17 |
+| palacio-municipal.spec.js | 2 | 0 | 0 | 2 | 0 | 54 |
+| panteon.spec.js | 1 | 0 | 0 | 1 | 0 | 18 |
+| papel.spec.js | 3 | 0 | 0 | 3 | 0 | 111 |
+| paraiso.spec.js | 2 | 0 | 0 | 2 | 0 | 45 |
+| parques.spec.js | 3 | 0 | 0 | 3 | 0 | 99 |
+| plaza-19-de-abril.spec.js | 2 | 1 | 1 | 0 | 0 | 42 |
+| plaza-republica-paraiso.spec.js | 3 | 1 | 2 | 0 | 0 | 44 |
+| plaza-venezolano.spec.js | 2 | 1 | 0 | 1 | 0 | 66 |
+| plaza-venezuela.spec.js | 1 | 0 | 0 | 1 | 0 | 40 |
+| puente-hierro.spec.js | 2 | 0 | 1 | 1 | 0 | 82 |
+| puente-sucre.spec.js | 3 | 0 | 1 | 2 | 0 | 98 |
+| puentes-cruces-modelos.spec.js | 3 | 0 | 1 | 2 | 0 | 179 |
+| quinta-anauco.spec.js | 2 | 0 | 0 | 2 | 0 | 46 |
+| recorrer.spec.js | 2 | 0 | 0 | 2 | 0 | 75 |
+| rendimiento.spec.js | 8 | 0 | 0 | 8 | 1 | 166 |
+| rotunda-concordia.spec.js | 1 | 0 | 0 | 1 | 0 | 16 |
+| san-agustin.spec.js | 1 | 0 | 0 | 1 | 0 | 22 |
+| san-carlos.spec.js | 2 | 0 | 0 | 2 | 0 | 39 |
+| san-francisco.spec.js | 1 | 0 | 0 | 1 | 0 | 18 |
+| san-jacinto.spec.js | 2 | 0 | 0 | 2 | 0 | 48 |
+| santa-capilla.spec.js | 2 | 1 | 1 | 0 | 0 | 54 |
+| sin-webgl.spec.js | 5 | 3 | 0 | 2 | 2 | 5 |
+| suelo-moderno-1946.spec.js | 2 | 0 | 0 | 2 | 0 | 57 |
+| teatro-ayacucho.spec.js | 1 | 0 | 0 | 1 | 0 | 20 |
+| teatro-municipal.spec.js | 1 | 0 | 0 | 1 | 0 | 13 |
+| teatros.spec.js | 2 | 0 | 0 | 2 | 0 | 41 |
+| telefono.spec.js | 2 | 0 | 0 | 2 | 0 | 40 |
+| templos-parroquiales.spec.js | 5 | 0 | 0 | 5 | 0 | 110 |
+| tranvias-mov.spec.js | 2 | 0 | 0 | 2 | 3 | — |
+| trenes-ficha.spec.js | 2 | 0 | 0 | 2 | 0 | 102 |
+| trenes.spec.js | 2 | 0 | 0 | 2 | 2 | 39 |
+| universidad.spec.js | 1 | 0 | 0 | 1 | 0 | 21 |
+| vialidad-hoy.spec.js | 1 | 0 | 0 | 1 | 0 | 19 |
+| visor.spec.js | 18 | 5 | 0 | 13 | 5 | 419 |
+| volar.spec.js | 1 | 0 | 0 | 1 | 0 | 28 |
