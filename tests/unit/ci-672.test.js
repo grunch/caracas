@@ -152,3 +152,65 @@ test('un éxito nocturno previo no cubre un job fallido', () => {
   expect(() => validarResultado({ plan, jobs: { ...jobs, js: 'failure' } })).toThrow()
   expect(() => validarResultado({ plan: { perfil: 'vigente' }, jobs })).toThrow()
 })
+
+import { readFileSync } from 'node:fs'
+
+// Sin parser de YAML en el repo: se leen las pocas líneas que importan y se evalúan sus expresiones como
+// las evaluaría Actions (propiedades ausentes = null, `==`/`!=` estrictos sobre estos valores).
+const flujoCI = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8')
+const trabajo = id => {
+  const desde = flujoCI.indexOf('\n  ' + id + ':\n')
+  if (desde < 0) throw Error('Sin job ' + id)
+  const resto = flujoCI.slice(desde + 1)
+  const fin = resto.slice(1).search(/\n {2}\S/)
+  return fin < 0 ? resto : resto.slice(0, fin + 1)
+}
+const campo = (texto, nombre, sangria) => texto.match(new RegExp('^' + ' '.repeat(sangria) + nombre + ': (.+)$', 'm'))?.[1]
+const traducir = expr => expr
+  .replace(/\b(github|needs)((?:\.[\w-]+)+)/g, (_, raiz, ruta) => raiz + ruta.replaceAll('.', '?.'))
+  .replace(/([!=])=/g, '$1==')
+function evaluar(expr, github) {
+  // Un `if:` es una expresión (con o sin ${{ }}); un valor con texto alrededor es una plantilla.
+  const sola = expr.match(/^\$\{\{(.*)\}\}$/)?.[1]
+  const js = !expr.includes('${{') ? traducir(expr)
+    : sola && !sola.includes('${{') ? traducir(sola)
+      : '`' + expr.replace(/\$\{\{(.*?)\}\}/g, (_, e) => '${' + traducir(e) + '}') + '`'
+  const format = (s, ...a) => s.replace(/\{(\d+)\}/g, (_, i) => a[i])
+  return new Function('github', 'needs', 'always', 'format', 'return (' + js + ')')(
+    github, { plan: { outputs: { perfil: 'completo' } } }, () => true, format)
+}
+const pr = (action, changes, run_id = 1) =>
+  ({ event_name: 'pull_request', ref: 'refs/pull/9/merge', run_id, event: { action, changes } })
+const eventos = {
+  sincronizado: pr('synchronize'),
+  base: pr('edited', { base: { ref: { from: 'feat/a' }, sha: { from: 'abc' } } }),
+  titulo: pr('edited', { title: { from: 'antes' } }),
+  cuerpo: pr('edited', { body: { from: 'antes' } }, 2),
+  push: { event_name: 'push', ref: 'refs/heads/main', run_id: 3, event: {} },
+}
+
+test('un cambio de base en un PR apilado vuelve a calcular el plan; editar título o cuerpo no corre el CI', () => {
+  const disparadores = flujoCI.slice(flujoCI.indexOf('\non:'), flujoCI.indexOf('\nconcurrency:'))
+  const tipos = disparadores.match(/pull_request:\n\s+types: \[([^\]]*)\]/)?.[1].split(',').map(t => t.trim())
+  expect(tipos).toEqual(expect.arrayContaining(['opened', 'synchronize', 'reopened', 'edited']))
+
+  // Los jobs pesados cuelgan del plan sin always(): si el plan se salta, se saltan con él.
+  for (const id of ['js', 'e2e', 'python']) {
+    expect(campo(trabajo(id), 'needs', 4)).toBe('plan')
+    expect(campo(trabajo(id), 'if', 4)).not.toMatch(/always\(\)/)
+  }
+  for (const id of ['plan', 'resultado']) {
+    const si = campo(trabajo(id), 'if', 4) ?? 'true'
+    expect(evaluar(si, eventos.sincronizado), id).toBeTruthy()
+    expect(evaluar(si, eventos.base), id).toBeTruthy()
+    expect(evaluar(si, eventos.push), id).toBeTruthy()
+    expect(evaluar(si, eventos.titulo), id).toBeFalsy()
+    expect(evaluar(si, eventos.cuerpo), id).toBeFalsy()
+  }
+
+  // Una edición sin cambio de base no cancela la corrida en curso; un cambio de base sí la reemplaza.
+  const grupo = github => evaluar(campo(flujoCI.slice(flujoCI.indexOf('\nconcurrency:')), 'group', 2), github)
+  expect(grupo(eventos.base)).toBe(grupo(eventos.sincronizado))
+  expect(grupo(eventos.titulo)).not.toBe(grupo(eventos.sincronizado))
+  expect(grupo(eventos.titulo)).not.toBe(grupo(eventos.cuerpo))
+})
