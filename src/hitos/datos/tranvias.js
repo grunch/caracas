@@ -122,6 +122,44 @@ function rielesDeTramo(marco, eje) {
   return rieles
 }
 
+/**
+ * Une en un solo eje los que comparten un extremo donde no llega nadie más (dos extremos en el mismo punto, en
+ * cualquier sentido). Dibujados por separado, cada extremo corta los rieles en su propia normal y por fuera del giro el
+ * riel queda abierto (#764); seguidos, la junta es un inglete (o un codo, si el giro es cerrado). Donde se juntan tres
+ * o más extremos hay un desvío y no se une nada: ahí los rieles se separan.
+ */
+export function encadenar(ejes) {
+  const clave = (p) => `${p[0]},${p[1]}`
+  const enPunto = new Map()
+  ejes.forEach((e, i) => [false, true].forEach((fin) => {
+    const k = clave(fin ? e.at(-1) : e[0])
+    enPunto.set(k, [...(enPunto.get(k) ?? []), { i, fin }])
+  }))
+  // el otro extremo que llega al extremo `fin` del eje i, si es el único y de otro eje
+  const pareja = (i, fin) => {
+    const v = enPunto.get(clave(fin ? ejes[i].at(-1) : ejes[i][0]))
+    const otro = v.length === 2 ? v.find((x) => x.i !== i) : null
+    return otro ?? null
+  }
+  const usados = new Set()
+  return ejes.flatMap((eje, i) => {
+    if (usados.has(i)) return []
+    usados.add(i)
+    let cadena = eje
+    for (const haciaAdelante of [true, false]) {
+      for (let o = pareja(i, haciaAdelante); o && !usados.has(o.i); ) {
+        usados.add(o.i)
+        const otro = ejes[o.i]
+        // hacia adelante, el otro empieza donde acaba la cadena; hacia atrás, acaba donde ella empieza
+        const orientado = o.fin === haciaAdelante ? [...otro].reverse() : otro
+        cadena = haciaAdelante ? [...cadena, ...orientado.slice(1)] : [...orientado.slice(0, -1), ...cadena]
+        o = pareja(o.i, !o.fin)
+      }
+    }
+    return [cadena]
+  })
+}
+
 /** El marco del hito: la Plaza Bolívar (el origen del mundo, src/coords.js), con el eje al este. */
 export const MARCO_TRANVIAS = Object.freeze({ x: 8968.2, y: 6839, eje: Object.freeze([1, 0]) })
 
@@ -131,7 +169,7 @@ export const tranvias1911 = Object.freeze({
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
   partes: [{
     tipo: 'suelo', soloCaraSuperior: true, alto: ALTO_SUELO_M, color: HIERRO,
-    triangulos: EJES['1911'].flatMap((eje) => rielesElectricos(MARCO_TRANVIAS, eje)),
+    triangulos: encadenar(EJES['1911']).flatMap((eje) => rielesElectricos(MARCO_TRANVIAS, eje)),
   }],
   fuente: `Alfredo Cilento Sarli, 2021 (https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5); ${P11} (la leyenda: «Tranvías Eléctricos», una línea roja continua; las líneas rojas sobre las calles, de la Estación Caracas, la Est. Palo Grande, el Matadero, La Pastora, el Hospital Vargas, San José, la Estación del F.C. Central, El Paraíso y El Portachuelo); ${MORRISON} (servicio eléctrico desde el 15-1-1907 y todas las líneas a las estaciones electrificadas en febrero de 1908; cierre el 13-8-1947); ${P89} (la leyenda no tiene signo de tranvía; el texto dice «cinco líneas de tranvías que van á los extremos de la ciudad»); ${P36} (las líneas de puntos rojos son linderos de parroquia, no tranvías)`,
   verificar: [
