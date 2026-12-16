@@ -31,13 +31,14 @@ export function transporte(fuentes, atlas) {
       procedencia.radios_locales_m = puntos.slice(1, -1).map((b, i) => radioLocal(puntos[i], b, puntos[i + 2]))
     tramos.push({ id, tipo, nota, procedencia, etapas })
   }
-  // Alcance general de cada camino. La geometría parcial se registra aparte.
+  // Alcance general de cada camino. La geometría parcial se registra aparte, salvo la de 1843 (Catia y Sabana Grande,
+  // docs/caminos-1843.md), que solo tiene la etapa del catálogo.
   for (const t of atlas.tramos.filter((t) => t.id.startsWith('camino:') && t.id !== 'camino:carretera-la-guaira')) {
     tramos.push({
       id: t.id,
       tipo: 'camino',
       procedencia: { archivo: 'docs/evidencias/caminos-avenidas.json', id: t.id, clase: t.tipo },
-      etapas: t.etapas.filter((e) => !e.medible || t.id === 'camino:catia'),
+      etapas: t.etapas.filter((e) => !e.medible || t.id === 'camino:catia' || e.anio === 1843),
     })
   }
   agregar(

@@ -102,7 +102,7 @@ distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada 
 | Camino o alcabala | Época | Por qué no |
 |---|---|---|
 | Camino de La Guaira | 1772 | El eje L1772-0077 está «inspeccionado y no aprobado para generación», en un sector de calce débil, y corre unos 125 m al este del de 1889. |
-| Camino de La Guaira, La Vega | 1843 | La leyenda los enumera, pero nadie ubicó su signo en el dibujo. El de Catia sí se dibuja en 1843 ([`caminos-1843.md`](caminos-1843.md)); la salida de Candelaria hacia el Anauco y el acceso a la Alcabala del Valle, desde #751 ([`candelaria-1843.md`](candelaria-1843.md)). |
+| Camino de La Guaira, La Vega | 1843 | Sus signos (la z y la +) ya están ubicados en el dibujo, pero caen fuera del calce del plano con la hoja de 1936 ([`caminos-1843.md`](caminos-1843.md)). Los de Catia y Sabana Grande sí se dibujan en 1843 (mismo documento); la salida de Candelaria hacia el Anauco y el acceso a la Alcabala del Valle, desde #751 ([`candelaria-1843.md`](candelaria-1843.md)). |
 | Camino de La Guaira | 1911 | El plano dibuja ahí una calle edificada (San Rafael, Medina, Puerta de Caracas), de 25 a 50 m al oeste del eje de 1889 (lectura a ojo); al norte, la hoja se acaba. |
 | Carretera de La Guaira («Camino de la Guayra») | 1889 | El plano solo dibuja la vía dentro del caserío de Las Tinajitas; el rótulo va sobre papel en blanco. |
 | Camino del Valle | 1889 | El doble trazo que rotula se confunde con el cerco de la estación del Ferrocarril del Valle: no se puede separar la vía. |
