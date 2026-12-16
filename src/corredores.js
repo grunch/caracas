@@ -53,6 +53,14 @@ export const salidas = [
   // Dos cuadras interiores de Nueva Caracas. Secciones y error en docs/avenida-espana-seccion.md.
   ['espana-central', 'Avenida España', 1936, 12.7,
     [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],
+  // Al oeste de Las Tinajitas, más angosta. Seis perfiles de 1936 en docs/sucre-tinajitas-oeste-275.md.
+  [
+    'sucre-tinajitas-oeste',
+    'Avenida Sucre (Las Tinajitas, oeste)',
+    1936,
+    11,
+    [[6825, 5602.5], [6870, 5616], [6925, 5632], [6950, 5639], [6960, 5640]],
+  ],
   [
     'sucre-tinajitas',
     'Avenida Sucre (Las Tinajitas)',
