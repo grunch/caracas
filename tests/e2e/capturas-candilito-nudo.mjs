@@ -4,15 +4,18 @@
 // arriba en 1911, 1936 y 1946, con la misma cámara antes (main) y después (la rama).
 import { chromium } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
+import { esperar } from './capturas-epocas-lib.mjs'
 
 const url = process.argv[2] ?? 'http://localhost:5199/'
 const carpeta = process.argv[3] ?? 'test-results/capturas-candilito-nudo'
 const prefijo = process.argv[4] ?? 'despues'
-const ESPERA_DEL_PLANO_MS = 20000
+const ESPERA_DEL_PLANO_MS = 120000 // tope: si el plano de la época no llega, la captura falla en vez de salir sin él
 const PLAZA = [8968.2, 6839]
 const METRO = 0.5
 const NUDO = [11057, 6850]   // px del mosaico de 1936: el nudo y el primer trecho de la calle que baja a la plaza
-const VISTAS = [[4, '1911'], [5, '1936'], [6, '1946']]
+// [época, año, plano en uPlanoA]: sin ?planos, el visor solo pone en la ranura el de 1946 (src/main.js, planoDe); 1911
+// va sin plano y 1936 lleva el mosaico en el suelo
+const VISTAS = [[4, '1911', false], [5, '1936', false], [6, '1946', true]]
 const arriba = ([px, py], dist) => ({ x: (px - PLAZA[0]) * METRO, z: (py - PLAZA[1]) * METRO, dist, yaw: 0, pitch: 1.45 })
 
 const navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
@@ -28,12 +31,15 @@ await pagina.evaluate(() => {
 })
 await pagina.waitForTimeout(4000)
 
-for (const [epoca, nombre] of VISTAS) {
+for (const [epoca, nombre, conPlano] of VISTAS) {
   await pagina.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), epoca)
   await pagina.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e && window.lab.ciudad.U.uOlaEpoca.value >= 9000, epoca, { timeout: 300000 })
   await pagina.evaluate((v) => { window.lab.cam.jump(v); window.lab.pedirCuadro(6) }, arriba(NUDO, 110))
-  // el plano de la época se baja aparte y entra después de las casas
-  await pagina.waitForTimeout(ESPERA_DEL_PLANO_MS)
+  // el plano de la época se baja aparte y entra después de las casas: sin él, el visor muestra la ranura vacía
+  if (conPlano) {
+    await esperar(pagina, `el plano de ${nombre} en uPlanoA`,
+      (a) => window.lab.ciudad.U.uPlanoA.value.image?.src?.includes(`plano/${a}/`), nombre, { timeout: ESPERA_DEL_PLANO_MS })
+  }
   await pagina.evaluate(() => window.lab.pedirCuadro(6))
   await pagina.waitForTimeout(1500)
   await pagina.screenshot({ path: `${carpeta}/${prefijo}-${nombre}.png`, timeout: 400000 })
