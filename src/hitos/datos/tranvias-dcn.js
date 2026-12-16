@@ -37,9 +37,35 @@ export const ejesDCN = Object.freeze({
 })
 
 const franja = eje => rielesElectricos(MARCO_TRANVIAS, eje)
+const mismo = (p, q) => p[0] === q[0] && p[1] === q[1]
+/**
+ * Encadena los ejes de una misma parte donde uno sigue a otro sin desvío: el que acaba donde empieza solo otro (y a
+ * ese punto no llega ningún eje más). Dibujados por separado, cada extremo corta los rieles en su propia normal y por
+ * fuera del giro queda una abertura (7,3 cm entre oeste y paloGrande en Jesús, #764); seguidos, la junta es un inglete.
+ * Donde nacen dos ramales (El Coliseo) se dejan como están: ahí los rieles se separan.
+ */
+function encadenar(ejes) {
+  const siguiente = a => {
+    const llegan = ejes.filter(e => mismo(e.at(-1), a.at(-1))).length
+    const salen = ejes.filter(e => e !== a && mismo(e[0], a.at(-1)))
+    return llegan === 1 && salen.length === 1 ? salen[0] : null
+  }
+  const seguidos = new Set(ejes.map(siguiente).filter(Boolean))
+  const usados = new Set()
+  // primero los que no siguen a nadie; después lo que quede (un anillo no tiene primero)
+  return [...ejes.filter(e => !seguidos.has(e)), ...ejes].flatMap(primero => {
+    if (usados.has(primero)) return []
+    const cadena = []
+    for (let e = primero; e && !usados.has(e); e = siguiente(e)) {
+      usados.add(e)
+      cadena.push(e)
+    }
+    return [cadena.reduce((eje, e) => [...eje, ...e.slice(1)])]
+  })
+}
 const parte = (ejes, muere) => ({
   tipo: 'suelo', soloCaraSuperior: true, alto: ALTO_SUELO_M, color: HIERRO, nace: 5, muere,
-  triangulos: ejes.flatMap(franja),
+  triangulos: encadenar(ejes).flatMap(franja),
 })
 const { paraiso, ...comunes } = ejesDCN
 export const tranviasDCN = Object.freeze({
