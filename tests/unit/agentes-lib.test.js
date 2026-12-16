@@ -242,6 +242,19 @@ test('la sesión registra su directorio de trabajo', () => conRaiz((raiz) => {
   assert.equal(estado({raiz, ahora: T0}).sesiones[0].directorio, '/tmp/caracas-teatro')
 }))
 
+// Marca la sesión como caducada hasta que `hijo` termine. Una sola escritura no basta: el test escribe sin el
+// cerrojo, y si cae entre la comprobación y la escritura de un latido de `ejecutar`, ese latido la pisa con uno
+// fresco y la caducidad se pierde (así falló en el CI). Repetirla hace que el latido siguiente siempre la vea.
+function caducarMientrasCorra(ruta, hijo) {
+  const caducar = () => {
+    const s = JSON.parse(readFileSync(ruta, 'utf8'))
+    writeFileSync(ruta, JSON.stringify({...s, latido: new Date(Date.now() - INACTIVIDAD_MS - 1000).toISOString()}))
+  }
+  caducar()
+  const reloj = setInterval(caducar, 20)
+  hijo.on('exit', () => clearInterval(reloj))
+}
+
 test('ejecutar detiene el comando y falla si la sesión caduca mientras corre', async () => {
   const raiz = mkdtempSync(join(tmpdir(), 'agentes-'))
   try {
@@ -250,11 +263,7 @@ test('ejecutar detiene el comando y falla si la sesión caduca mientras corre', 
     const id = spawnSync('node', [cli, 'iniciar', '--agente', 'A', '--tarea', 'build'], {env, encoding: 'utf8'}).stdout.trim()
     const inicio = Date.now()
     const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', 'setTimeout(()=>{},10000)'], {env, stdio: 'ignore'})
-    setTimeout(() => {
-      const ruta = join(raiz, 'sesiones', `${id}.json`)
-      const s = JSON.parse(readFileSync(ruta, 'utf8'))
-      writeFileSync(ruta, JSON.stringify({...s, latido: new Date(Date.now() - INACTIVIDAD_MS - 1000).toISOString()}))
-    }, 200)
+    setTimeout(() => caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo), 200)
     const codigo = await new Promise((ok) => hijo.on('exit', ok))
     assert.notEqual(codigo, 0)
     // El comando dura 10 s: si cortó antes, fue el latido caducado y no su final.
@@ -358,10 +367,9 @@ test('si la sesión caduca, ejecutar detiene también los procesos que lanzó el
     const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
     while (!existsSync(archivoPid)) await esperar(20)
     const nieto = Number(readFileSync(archivoPid, 'utf8'))
-    const ruta = join(raiz, 'sesiones', `${id}.json`)
-    const s = JSON.parse(readFileSync(ruta, 'utf8'))
-    writeFileSync(ruta, JSON.stringify({...s, latido: new Date(Date.now() - INACTIVIDAD_MS - 1000).toISOString()}))
-    assert.notEqual(await new Promise((ok) => hijo.on('exit', ok)), 0)
+    const salida = new Promise((ok) => hijo.on('exit', ok))
+    caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo)
+    assert.notEqual(await salida, 0)
     const vivo = () => { try { process.kill(nieto, 0); return true } catch { return false } }
     for (let i = 0; i < 50 && vivo(); i += 1) await esperar(50)
     const quedo = vivo()
