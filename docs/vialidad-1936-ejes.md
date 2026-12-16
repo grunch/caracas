@@ -363,11 +363,14 @@ más del 99,9 %; casas en pie de cada `retiro<año>/ciudad.json`; R13, cruces ·
 | 1843 | 392 → 393 | 381 · 0 · 10 · 1 · 2 | 2.618.119 → 2.617.918 | 4.123 → 4.126 | 23 · 3 → 23 · 3 |
 | 1889 | 475 → 476 | 462 · 0 · 12 · 1 · 2 | 2.966.263 → 2.966.069 | 4.723 → 4.726 | 42 · 6 → 42 · 6 |
 | 1911 | 847 → 848 | 823 · 0 · 23 · 1 · 2 | 3.530.973 → 3.531.361 | 5.751 → 5.755 | 72 · 29 → 72 · 29 |
-| 1936 | 7.365 → 7.390 | 7.258 · 26 · 77 · 4 · 29 | 6.191.622 → 6.200.796 | 16.036 → 16.155 | 122 · 72 → 123 · 72 |
-| 1946 | 10.774 → 10.800 | 10.658 · 26 · 78 · 12 · 38 | 6.526.694 → 6.536.325 | 19.727 → 19.846 | 186 · 119 → 185 · 119 |
+| 1936 | 7.365 → 7.391 | 7.258 · 26 · 77 · 4 · 30 | 6.191.622 → 6.200.945 | 16.036 → 16.158 | 122 · 72 → 123 · 72 |
+| 1946 | 10.774 → 10.801 | 10.658 · 26 · 78 · 12 · 39 | 6.526.694 → 6.536.474 | 19.727 → 19.849 | 186 · 119 → 185 · 119 |
 
-- Los ids estables de #767 se notan: de 1772 a 1911 ninguna manzana con la misma forma cambia de id, y en 1936 y 1946
-  solo 14. Ya no hay re-siembra de toda la ciudad.
+- Los ids estables de #767 se notan: de 1772 a 1911 ninguna manzana con la misma forma cambia de id. En 1936 y 1946
+  cambian 26 (la columna «otro id»; eran 14 antes del lote de la esquina, que suma frentes): 23 y 22 son frentes, y
+  los demás, 3 y 4 heredadas o modernas. De los frentes, 12 cambian solo el número `-F<k>` porque un frente nuevo de
+  la misma referencia entra antes que ellos, y 11 (10 en 1946) porque su manzana de referencia se corre con un nudo
+  (`M5-09794-06433` pasa a `M5-09794-06432`). Ya no hay re-siembra de toda la ciudad.
 - Lo que cambia de forma son las cuadras junto a los 76 nudos que se mueven y a los tramos que los siguen. En 1772–1889
   son ocho heredadas `V1772-…` (las arma `vectorizar` con las casas de 1936 que deja la reserva): de 1 a 3 m en un borde
   (la que más, `V1772-08720-05410-0-0`, coincide en un 89 %).
@@ -384,11 +387,12 @@ más del 99,9 %; casas en pie de cada `retiro<año>/ciudad.json`; R13, cruces ·
 
   | | `main` | rama sin el lote de la esquina | rama |
   |---|---:|---:|---:|
-  | Frentes de 1936 | 145 · 105.035 m² | 142 · 101.714 m² | 168 · 113.476 m² |
-  | Frentes de 1946 | 140 · 101.816 m² | 139 · 99.658 m² | 164 · 110.852 m² |
+  | Frentes de 1936 | 145 · 105.035 m² | 142 · 101.714 m² | 169 · 113.624 m² |
+  | Frentes de 1946 | 140 · 101.816 m² | 139 · 99.658 m² | 165 · 111.001 m² |
 
-  Los 26 frentes de más sobre la rama sin el arreglo salen porque `lotes_de` ya no descarta su lote a caballo; no los
-  revisé uno por uno (queda para la prueba a mano). De los de `main`,
+  Los 27 frentes de más sobre la rama sin el arreglo salen porque `lotes_de` ya no descarta su lote a caballo (uno de
+  ellos, `M5-10606-05989-F1`, de 149 m², porque además prueba el fondo mínimo cuando el lote tiene entre 4 y 4,5 m); no
+  los revisé uno por uno (queda para la prueba a mano). De los de `main`,
   en 1936 no salen tres: `M5-07156-07820-F0` (38 m²) queda entero dentro de `M5-07168-07820-F0` (237 m²), el mismo frente
   con otro id; `M5-07586-07513-F2` (103 m²) lo cubre en un 57 % la heredada `V1772-07570-07542-0-0`, que el nudo de al
   lado corre; y `M5-07586-07513-F1` (1.061 m², centro en x 7976, y 7569) se pierde, por el nudo que se mueve junto a su
