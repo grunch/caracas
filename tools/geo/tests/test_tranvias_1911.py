@@ -102,3 +102,37 @@ def test_sin_duplicados_quita_las_repetidas_y_las_invertidas_y_conserva_el_orden
     # con coordenadas numpy y tuplas mezcladas
     import numpy as np
     assert t.sin_duplicados([[(np.int64(1), np.int64(2)), (3, 4)], [(3, 4), (1, 2)]]) == [[(1, 2), (3, 4)]]
+
+
+def test_descartar_quita_las_ramas_que_repiten_un_puente():
+    # #274: bajo la «R» de CATEDRAL el puente leído a mano va de (9311, 7011) a (9365, 7024); el esqueleto rodeó la
+    # letra y dejó una rama paralela a menos de 3 px que, unida a la vía, hacía un nodo de tres ramales falso
+    puente = [(9311, 7011), (9365, 7024)]
+    rodea = [(9329, 7013), (9347, 7022), (9364, 7024)]
+    lejos = [(9329, 7030), (9364, 7040)]  # a más de medio ancho de la línea: otra calle
+    tronco = [(9046, 6944), (9311, 7011)]  # llega a la punta del puente, pero corre fuera de él
+    assert t.descartar([tronco, rodea, lejos], zonas=[], puentes=[puente]) == [tronco, lejos]
+
+
+def test_descartar_sin_puentes_conserva_las_ramas_paralelas():
+    rodea = [(9329, 7013), (9347, 7022), (9364, 7024)]
+    assert t.descartar([[(0, 0), (100, 0)], rodea], zonas=[]) == [[(0, 0), (100, 0)], rodea]
+
+
+def test_la_zona_de_la_estacion_cubre_el_relleno_rojo_del_edificio_y_no_la_linea():
+    # #274: el relleno rojo del edificio de la Estación del F.C. (Central) ocupa x 13279–13385, y 7693–7742 en el
+    # mosaico (componente del rojo del plano calzado); las ramas del esqueleto que dejaba dentro (13277–13339,
+    # 7693–7720) hacían un nodo de tres ramales falso. La línea llega por el sur (y ≥ 7745) y no cae entera en la zona.
+    estacion = [z for z in t.ZONAS_DE_DESCARTE if z[0] <= 13300 <= z[2] and z[1] <= 7715 <= z[3]]
+    assert len(estacion) == 1
+    edificio = [[13285, 7693], [13292, 7710], [13277, 7720], [13339, 7708], [13309, 7714]]
+    assert t.dentro_de(estacion[0], edificio)
+    assert t.dentro_de(estacion[0], [[13279, 7693], [13385, 7742]])
+    assert not t.dentro_de(estacion[0], [[13298, 7746], [13302, 7749], [13319, 7750]])
+
+
+def test_solo_los_puentes_bajo_una_letra_descartan_las_ramas_de_al_lado():
+    # junto al puente de Monjas, las ramas del esqueleto son la línea misma: quitarlas cambia las uniones del nodo
+    assert t.BAJO_LA_R in t.PUENTES_BAJO_LETRA and t.BAJO_LA_O in t.PUENTES_BAJO_LETRA
+    assert all(p in t.PUENTES for p in t.PUENTES_BAJO_LETRA)
+    assert len(t.PUENTES_BAJO_LETRA) == 2

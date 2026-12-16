@@ -12,7 +12,10 @@ La leyenda del plano dice «Tranvías Eléctricos» junto a una línea roja cont
    apertura de LADO_GRUESO px (la línea mide unos 10 px de ancho; un edificio, mucho más).
 2. Se cierra la máscara, se adelgaza a un esqueleto y se descarta lo que no llega a COMPONENTE_MINIMA px de extensión.
 3. El esqueleto se parte en ramas de nodo a nodo; se descartan las ramas que caen enteras en ZONAS_DE_DESCARTE
-   (interiores de edificios rojos, revisados a ojo) y los espolones de menos de ESPOLON_MAXIMO_M con una punta suelta.
+   (interiores de edificios rojos, revisados a ojo), las que corren enteras a menos de MEDIO_ANCHO_PX de un puente
+   bajo una letra (PUENTES_BAJO_LETRA: el puente ya es la lectura de ese tramo, y lo de al lado es el borde de la
+   letra) y los
+   espolones de menos de ESPOLON_MAXIMO_M con una punta suelta.
 4. Las ramas se simplifican (Douglas–Peucker, 1,5 px) y se agregan los PUENTES: los huecos donde la línea pasa bajo
    una letra o pegada a un edificio rojo, leídos a mano sobre el plano. Las puntas sueltas a menos de UNION_PX de otra
    se unen, sin repetir un tramo que ya existe; las líneas repetidas (también las invertidas) se quitan.
@@ -40,6 +43,7 @@ FILA_MAXIMA = 8500  # px del calzado: de ahí abajo están las tablas rojas de l
 COMPONENTE_MINIMA = 150  # px de extensión: lo más chico es una letra o un borde de edificio
 ESPOLON_MAXIMO_M = 12
 EPS_PX = 1.5
+MEDIO_ANCHO_PX = 5  # la mitad de la línea roja (unos 10 px): una rama tan cerca de un puente es la misma línea
 UNION_PX = 45
 HOLGURA_M = 1.25  # el medio ancho del lecho (0,75 m, src/hitos/datos/tranvias.js) y medio metro más
 MAXIMO_DENTRO_M = 8
@@ -50,16 +54,25 @@ PASO_PX = 3
 ZONAS_DE_DESCARTE = [
     [8760, 6450, 8910, 6590],  # los edificios 6, 9, 15, 19 y 22 de la leyenda, frente a Mijares y Carmelitas
     [8515, 7172, 8580, 7210],  # el edificio 24, al sur del Capitolio
-    [13285, 7705, 13325, 7749.5],  # el edificio de la Estación del F.C. (Central): la línea llega por el sur
+    # el edificio de la Estación del F.C. (Central): su relleno rojo es el componente de x 13279–13385, y 7693–7742
+    # (#274; la caja anterior, 13285–13325 por 7705–7749,5, dejaba fuera ramas que hacían un nodo de tres ramales).
+    # La línea llega por el sur y no cae entera en la caja
+    [13277, 7691, 13387, 7749.5],
 ]
 # huecos de la línea leídos a mano sobre el plano calzado (px del mosaico)
+BAJO_LA_O = [[7521, 4528], [7600, 4545], [7713, 4566]]  # La Pastora: la línea pasa bajo la «O» de LA PASTORA
+BAJO_LA_R = [[9311, 7011], [9365, 7024]]  # bajo la «R» de CATEDRAL
 PUENTES = [
-    [[7521, 4528], [7600, 4545], [7713, 4566]],  # La Pastora: la línea pasa bajo la «O» de LA PASTORA
+    BAJO_LA_O,
     [[8584, 6879], [8590, 6857], [8607, 6848], [8660, 6848], [8730, 6860], [8800, 6874], [8842, 6885], [8893, 6900]],  # Monjas, junto al Capitolio
     [[8860, 6900], [8850, 6888]],  # la llegada de la calle Sur 2 a la de Monjas
-    [[9311, 7011], [9365, 7024]],  # bajo la «R» de CATEDRAL
+    BAJO_LA_R,
     [[9556, 7090], [9549, 7150], [9543, 7208]],  # Chorro, pegada al edificio 43
 ]
+# los puentes donde la línea pasa bajo una letra: el esqueleto rodea la letra y deja ramas junto al puente que repiten la
+# línea (#274: bajo la «R», un nodo de tres ramales falso). En los otros, las ramas de al lado son la línea misma
+# (Monjas, Chorro) y se quedan
+PUENTES_BAJO_LETRA = [BAJO_LA_O, BAJO_LA_R]
 DESPLAZAMIENTO_1911 = (1900, 2353)  # el recorte del calzado en el mosaico (fuentes/derivados/1911/calzado.json)
 
 
@@ -115,10 +128,24 @@ def dentro_de(caja, linea):
     return all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in linea)
 
 
-def descartar(lineas, zonas=ZONAS_DE_DESCARTE, espolon_px=ESPOLON_MAXIMO_M / METRO, tolerancia=3):
-    """Quita las líneas que caen enteras en una zona de descarte y los espolones: líneas cortas con una punta suelta y
-    la otra en un cruce (tres o más puntas a menos de `tolerancia` px)."""
-    lineas = [l for l in lineas if not any(dentro_de(z, l) for z in zonas)]
+def _a_tramo(p, a, b):
+    """La distancia de p al tramo a–b."""
+    (x, y), (ax, ay), (bx, by) = p, a, b
+    largo2 = (bx - ax) ** 2 + (by - ay) ** 2
+    t = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / largo2)) if largo2 else 0.0
+    return math.dist(p, (ax + (bx - ax) * t, ay + (by - ay) * t))
+
+
+def junto_a(linea, puente, medio_ancho=MEDIO_ANCHO_PX):
+    """Si la línea corre entera a menos de `medio_ancho` px del puente (cada vértice, cerca de alguno de sus tramos)."""
+    return all(min(_a_tramo(p, a, b) for a, b in zip(puente, puente[1:])) <= medio_ancho for p in linea)
+
+
+def descartar(lineas, zonas=ZONAS_DE_DESCARTE, espolon_px=ESPOLON_MAXIMO_M / METRO, tolerancia=3, puentes=()):
+    """Quita las líneas que caen enteras en una zona de descarte, las que repiten un puente (corren enteras a su lado)
+    y los espolones: líneas cortas con una punta suelta y la otra en un cruce (tres o más puntas a menos de
+    `tolerancia` px)."""
+    lineas = [l for l in lineas if not any(dentro_de(z, l) for z in zonas) and not any(junto_a(l, p) for p in puentes)]
     puntas = [p for l in lineas for p in (l[0], l[-1])]
     grado = lambda p: sum(1 for q in puntas if math.dist(p, q) <= tolerancia)
     return [l for l in lineas if not (largo_px(l) < espolon_px and sorted((grado(l[0]), grado(l[-1]))) [0] == 1 and max(grado(l[0]), grado(l[-1])) >= 3)]
@@ -273,7 +300,7 @@ def main():
     from shapely.geometry import LineString
     from shapely.ops import unary_union
     ramas = leer_plano()
-    limpias = descartar(ramas)
+    limpias = descartar(ramas, puentes=PUENTES_BAJO_LETRA)
     unidas = sin_duplicados(unir_puntas(limpias + [[tuple(p) for p in puente] for puente in PUENTES]))
     manzanas = manzanas_1911()
     lineas, cortes, corridos = despejar(unidas, manzanas)

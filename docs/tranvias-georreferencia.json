@@ -19,20 +19,21 @@
     "1889: el plano de Mestre no tiene signo de tranvía en la leyenda; su texto cuenta «cinco líneas de tranvías» y su lista numera las cocheras 39 (no se encontró en el plano) y 40. La línea negra de trazo y punto que corre por varias calles se recorrió y se digitalizó aparte: docs/tranvias-1889-georreferencia.json.",
     "1936: el plano no dibuja tranvías; sus líneas de puntos rojos son linderos de parroquia.",
     "1946: el plano está a 4 m por píxel en el catálogo y no deja leer la red.",
-    "Postes, catenaria, cambios, el ancho de la vía y la cochera de la avenida Este con la avenida Vollmer."
+    "Postes, catenaria, cambios, el ancho de la vía y la cochera de la avenida Este con la avenida Vollmer.",
+    "Monjas (#274): las líneas del este, del oeste y de la calle Sur 2 se juntan en una sola mancha roja en la esquina, y el plano no deja ver qué vías se unen. Puede ser un cambio o un triángulo con la curva del oeste al sur, que es lo que lee el puente a mano. Cilento da los recorridos de Gradillas a Monjas y de ahí al sur y al oeste (docs/tranvias-dcn.md), pero no la forma del cambio. Los dos nodos de tres ramales de la esquina, [8860, 6900] y [8893, 6900], quedan sin unir. Los otros dos nodos que dejó el #764 eran lecturas falsas: bajo la «R» de CATEDRAL la línea pasa recta, y en la Estación del Central las ramas caían en el relleno rojo del edificio. Se quitaron del generador (PUENTES_BAJO_LETRA y la zona de la estación)."
   ],
   "cortesFormato": "[desde [x, y], hasta [x, y], metros]: en píxeles del mosaico, cada tramo del eje leído que el despeje quitó porque cae a más de 8 m dentro de una manzana de 1911.",
   "generado": {
     "ramasDelEsqueleto": 96,
-    "ramasDescartadas": 25,
+    "ramasDescartadas": 29,
     "puentes": 5,
-    "largoLeidoM": 18242,
+    "largoLeidoM": 18151,
     "verticesCorridos": 1850,
     "cortes": 12,
     "cortadoM": 916,
-    "lineas": 102,
-    "vertices": 1097,
-    "largoM": 17428,
+    "lineas": 94,
+    "vertices": 1075,
+    "largoM": 17337,
     "ejeDentroDeManzanasM": 586,
     "lechoPisaManzanasM2": 866
   },
