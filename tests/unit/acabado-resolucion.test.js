@@ -26,7 +26,7 @@ function armar({ contorno = true, grano = true } = {}) {
   const renderer = rendererDePrueba()
   const acabado = crearAcabado({
     renderer, scene: new Scene(), camera, U, limite: { x0: -5000, z0: -5000, x1: 5000, z1: 5000 },
-    ajustes: { sombras: 0, contorno, grano }, vista: () => ({ dist: 1000, y: 0 }),
+    ajustes: { sombras: 0, contorno, grano, paresContacto: 4 }, vista: () => ({ dist: 1000, y: 0 }),
   })
   return { acabado, U, camera, renderer }
 }
@@ -86,6 +86,8 @@ describe('la resolución adaptable no recrea las texturas del cuadro (#614, fase
     expect(U.uVista.value.z).toBe(PIXELES / 2)
     // el grano del papel va en la pantalla, que no cambió: sigue con los píxeles del lienzo
     expect(u.uAjustes.value.z).toBe(PIXELES)
+    expect(u.uAjustes.value.w).toBe(1000) // metros al punto de mira, independientes de la resolución
+    expect(acabado.lienzo.material.defines.PARES_CONTACTO).toBe(4)
     expect(acabado.estado.escala).toBe(0.5)
   })
 

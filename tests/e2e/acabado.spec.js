@@ -162,3 +162,67 @@ test('cada techo deja el id de su casa en el alfa del cuadro (de ahí el contorn
   expect(await dibujarYRevisar(page)).toMatchObject({ error: 0, rotos: 0 })
   expect(errores).toEqual([])
 })
+
+// Dos planos del mismo gris que se encuentran en el centro del cuadro. En vez de depender de
+// una casa concreta o del mapa de sombras, se mide la luz que pierde el piso cerca del encuentro.
+test('en color el rincón se oscurece gradualmente, sin halos en siluetas ni manchas en tinta', async ({ page }) => {
+  await page.route('**/prueba-acabado', (ruta) => ruta.fulfill({ contentType: 'text/html', body: '<body></body>' }))
+  await page.goto('/prueba-acabado')
+  const medidas = await page.evaluate(async () => {
+    const { WebGLRenderer, Scene, PerspectiveCamera, Mesh, MeshBasicMaterial, PlaneGeometry, Vector4 } =
+      await import('/node_modules/three/build/three.module.js')
+    const { crearAcabado } = await import('/src/acabado.js')
+    const renderer = new WebGLRenderer()
+    renderer.setSize(192, 128)
+    const scene = new Scene(), camera = new PerspectiveCamera(35, 1.5, 1, 1000)
+    const gris = new MeshBasicMaterial({ color: 0xbbbbbb })
+    const fondo = new Mesh(new PlaneGeometry(60, 60), gris)
+    fondo.position.z = -30
+    const pared = new Mesh(new PlaneGeometry(20, 20).translate(-10, 0, 0), gris)
+    pared.position.z = -30
+    scene.add(fondo, pared)
+    const U = { uVista: { value: new Vector4() }, uColor: { value: 1 }, uOla: { value: 1000 } }
+    const acabado = crearAcabado({ renderer, scene, camera, U, vista: () => ({ dist: 30, y: 0 }),
+      ajustes: { sombras: 0, grano: false, contorno: true, paresContacto: 8 } })
+    const gl = renderer.getContext()
+    function medir(color, giro, z, escala = 1, x0 = 96) {
+      U.uColor.value = color
+      pared.rotation.y = giro
+      pared.position.z = z
+      acabado.escalar(escala)
+      acabado.dibujar()
+      const fila = new Uint8Array(48 * 32 * 4)
+      gl.readPixels(x0, 48, 48, 32, gl.RGBA, gl.UNSIGNED_BYTE, fila)
+      function media(x) {
+        let suma = 0
+        for (let i = 0; i < 32; i++) suma += fila[(48 * i + x) * 4]
+        return suma / 32
+      }
+      return { cerca: media(2), medio: media(6), lejos: media(36), extremo: media(44) }
+    }
+    // La pantalla recorta el plano inclinado. Usar el último texel como si siguiera la pendiente
+    // haría aparecer un falso rincón en el borde derecho al bajar la resolución.
+    fondo.rotation.y = Math.PI / 6
+    pared.visible = false
+    const borde = medir(1, 0, -30, 0.75, 144)
+    fondo.rotation.y = 0
+    pared.visible = true
+    return {
+      borde, rincon: medir(1, Math.PI / 4, -30), tinta: medir(0, Math.PI / 4, -30),
+      plano: medir(1, 0, -30), silueta: medir(1, 0, -5), reducido: medir(1, Math.PI / 4, -30, 0.75),
+      error: gl.getError(),
+    }
+  })
+  expect(medidas.error).toBe(0)
+  expect(Math.abs(medidas.borde.extremo - medidas.borde.cerca)).toBeLessThan(2)
+  for (const { cerca, medio, lejos } of [medidas.rincon, medidas.reducido]) {
+    expect(cerca).toBeLessThan(medio - 2)
+    expect(medio).toBeLessThan(lejos - 1)
+    expect(cerca).toBeGreaterThan(lejos * 0.6)
+  }
+  for (const { cerca, medio, lejos } of [medidas.plano, medidas.tinta, medidas.silueta]) {
+    expect(lejos).toBeGreaterThan(100)
+    expect(Math.abs(cerca - lejos)).toBeLessThan(2)
+    expect(Math.abs(medio - lejos)).toBeLessThan(2)
+  }
+})

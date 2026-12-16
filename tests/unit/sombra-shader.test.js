@@ -231,7 +231,7 @@ describe('los árboles y los hitos con sombra', () => {
 
 describe('el acabado: contorno, bruma y grano', () => {
   test('el contorno sale de la segunda diferencia de la profundidad cruda, en cuatro direcciones', () => {
-    expect(FRAGMENTO_ACABADO.match(/cruda\(vUv [+-] /g)).toHaveLength(8)
+    expect(FRAGMENTO_ACABADO.slice(FRAGMENTO_ACABADO.indexOf('float contorno(')).match(/cruda\(vUv [+-] /g)).toHaveLength(8)
     expect(FRAGMENTO_ACABADO).toMatch(/\) - 2\.0 \* d;/)
   })
 
@@ -261,7 +261,7 @@ describe('el acabado: contorno, bruma y grano', () => {
   })
 
   test('dentro del tejado de una casa el umbral es otro: el id va en el alfa del píxel y de sus cuatro vecinos', () => {
-    expect(FRAGMENTO_ACABADO).toContain('float techo = mismoTecho(id, t) * (1.0 - uColor);')
+    expect(FRAGMENTO_ACABADO).toContain('float techo = uColor < 1.0 ? mismoTecho(id, t) * (1.0 - uColor) : 0.0;')
     expect(FRAGMENTO_ACABADO).toContain(`mix(${CONTORNO.desde.toFixed(2)}, ${CONTORNO.techoDesde.toFixed(2)}, techo) * sube`)
     expect(FRAGMENTO_ACABADO).toContain('contorno(d, z, idEn(vUv))')
     // el alfa 0 (piso, pared) y el 1 (hitos, árboles, la mesa) no son techos

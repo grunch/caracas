@@ -1,6 +1,6 @@
 /**
  * El acabado: la última pasada, a pantalla completa, sobre el cuadro ya dibujado y su profundidad
- * (src/acabado.js). No desenfoca nada: solo agrega tinta, grano y bruma.
+ * (src/acabado.js). No desenfoca nada: solo agrega tinta, sombra de contacto, grano y bruma.
  *
  * - **Contorno por profundidad**: la segunda diferencia de la profundidad cruda (la del búfer, que en
  *   la pantalla es lineal sobre cualquier plano: da cero en una pared o en el suelo por más rasante que
@@ -76,11 +76,11 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
   uniform vec2 uTexel; // un píxel del destino, en uv
   uniform vec2 uBorde; // el centro del último píxel dibujado: más allá el destino tiene restos de otro cuadro
   uniform vec4 uCamara; // cerca, lejos, radianes por píxel, píxeles dibujados por píxel de CSS
-  uniform vec3 uAjustes; // contorno (0/1), grano (0/1), píxeles de la pantalla por píxel de CSS
+  uniform vec4 uAjustes; // contorno, grano, píxeles por píxel de CSS, distancia al punto de mira en m
   uniform float uColor;
   varying vec2 vUv;
   const vec3 TINTA_CONTORNO = vec3(0.024, 0.015, 0.011);
-  const vec3 BRUMA = vec3(0.78, 0.80, 0.80);
+  const vec3 BRUMA = vec3(0.58, 0.72, 0.83);
 
   float cruda(vec2 uv) { return texture2D(tProf, min(uv, uBorde)).r; }
   // el id del techo va en el alfa y no es un color: se lee en el centro de su píxel, para que el filtro lineal
@@ -96,6 +96,36 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
     vec4 igual = step(abs(otros - id), vec4(0.002));
     return igual.x * igual.y * igual.z * igual.w * step(0.002, id) * step(id, 0.998);
   }
+
+  // Oclusión de contacto. Dos vecinos opuestos cancelan la inclinación de un plano en profundidad
+  // cruda. Solo un pliegue hacia dentro quita luz. Un salto de varios metros es una silueta ajena.
+  #if PARES_CONTACTO > 0
+  float contacto(float d, float z) {
+    float pixel = z * uCamara.z;
+    float radio = min(14.0 * uCamara.w, 3.0 / pixel);
+    // Cuando el radio de tres metros apenas ocupa tres píxeles basta con el contorno.
+    if (radio <= 3.0) return 0.0;
+    // Un ángulo fijo por píxel evita que se dibujen bandas concéntricas o que el grano baile.
+    float a = 3.14159 * fract(dot(gl_FragCoord.xy, vec2(0.754878, 0.56984)));
+    vec2 dir = vec2(cos(a), sin(a));
+    float suma = 0.0;
+    // Descartar el par entero si se sale de la parte dibujada. Repetir el último texel de una
+    // pared inclinada crearía un pliegue falso a lo largo del marco.
+    vec2 margen = min(vUv, uBorde + 0.5 * uTexel - vUv);
+    // Espiral de pares. Ajustar a texeles enteros conserva la simetría con resolución adaptable.
+    for (int i = 0; i < PARES_CONTACTO; i++) {
+      vec2 p = round(dir * (1.0 + (radio - 1.0) * float(i) / float(PARES_CONTACTO - 1)));
+      dir = mat2(0.3624, 0.9320, -0.9320, 0.3624) * dir; // giro de 1,2 radianes
+      vec2 t = p * uTexel;
+      if (any(greaterThan(abs(t), margen))) continue;
+      // Diferencial en metros, como en el contorno. Usar la misma escala para ambos lados.
+      vec2 salto = (d - vec2(cruda(vUv + t), cruda(vUv - t))) * z * z * (1.0 / uCamara.x - 1.0 / uCamara.y);
+      float pliegue = (salto.x + salto.y) / (length(p) * pixel);
+      suma += smoothstep(0.08, 1.0, pliegue) * (1.0 - smoothstep(2.0, 7.0, max(abs(salto.x), abs(salto.y))));
+    }
+    return suma * (0.64 / float(PARES_CONTACTO)) * smoothstep(3.0, 5.0, radio);
+  }
+  #endif
 
   /** La arista en este píxel (0 … 1): d = su profundidad cruda, z = sus metros, id = el de su techo. */
   float contorno(float d, float z, float id) {
@@ -117,7 +147,7 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
     float lejos = smoothstep(mix(${f(CONTORNO.lejos.desde, 1)}, ${f(CONTORNO.lejosEnColor.desde, 1)}, uColor), mix(${f(CONTORNO.lejos.hasta, 1)}, ${f(CONTORNO.lejosEnColor.hasta, 1)}, uColor), z);
     float sube = 1.0 + ${f(CONTORNO.lejosUmbral, 1)} * lejos;
     // dentro del tejado de una casa solo se marca un escalón de verdad, y con menos tinta (en tinta: el color no cambia)
-    float techo = mismoTecho(id, t) * (1.0 - uColor);
+    float techo = uColor < 1.0 ? mismoTecho(id, t) * (1.0 - uColor) : 0.0;
     float desde = mix(${f(CONTORNO.desde)}, ${f(CONTORNO.techoDesde)}, techo) * sube, hasta = mix(${f(CONTORNO.hasta)}, ${f(CONTORNO.techoHasta)}, techo) * sube;
     float silueta = smoothstep(desde, hasta, adelante);
     float entrante = smoothstep(desde, hasta, atras) * (1.0 - smoothstep(${f(CONTORNO.ecoDesde, 1)}, ${f(CONTORNO.ecoHasta, 1)}, atras));
@@ -135,8 +165,19 @@ export const FRAGMENTO_ACABADO = /* glsl */ `
       float fuerza = mix(${f(CONTORNO.tinta)}, ${f(CONTORNO.enColor)}, uColor);
       c = mix(c, TINTA_CONTORNO, fuerza * contorno(d, z, idEn(vUv)) * hayAlgo);
     }
+    if (uColor > 0.0 && hayAlgo > 0.5) {
+      // Luz tibia sobre la cal, rincones frescos. La curva conserva el negro y el blanco.
+      float luz = dot(c, vec3(0.213, 0.715, 0.072));
+      vec3 claro = c + 0.85 * c * (1.0 - c) * (luz - vec3(0.38, 0.31, 0.19));
+      #if PARES_CONTACTO > 0
+      claro *= 1.0 - contacto(d, z) * vec3(1.0, 0.91, 0.78);
+      #endif
+      c = mix(c, claro, uColor);
+    }
     // la bruma del valle: solo en color y solo sobre lo dibujado (la mesa de alrededor no)
-    c = mix(c, BRUMA, uColor * hayAlgo * 0.5 * (1.0 - exp(-z / 9000.0)));
+    // Al alejar el mapa lo que se mira sigue nítido. El aire se nota más detrás, hacia el cerro.
+    float aire = 0.14 * z + max(0.0, z - 0.8 * uAjustes.w);
+    c = mix(c, BRUMA, uColor * hayAlgo * 0.54 * (1.0 - exp(-aire / 5600.0)));
     if (uAjustes.y > 0.5) {
       // el grano: la fibra del papel (ruido fino) y sus aguas (manchas grandes, apenas), en píxeles de CSS
       vec2 p = gl_FragCoord.xy / max(uAjustes.z, 1.0);

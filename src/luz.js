@@ -150,9 +150,14 @@ export function ajustesDeAcabado({ params, liviano = false, software = false, ma
   const porOmision = software || minimo ? 0 : liviano ? TAMAÑOS.liviano : TAMAÑOS.completo
   const n = pedido === null || pedido === '' ? porOmision : Number(pedido)
   const sombras = Number.isFinite(n) && n >= 1 ? Math.min(maxTextura, 8192, Math.max(256, Math.round(n))) : 0
+  const contorno = params.get('contorno') !== '0'
+  const detalle = detalleDe({ liviano, minimo })
+  // Sin mapa por software todavía hay profundidad para el contacto. Con sombras=0 se apagan las dos.
+  const contacto = detalleDe({ liviano: liviano || software, minimo })
+  const paresContacto = !contorno || pedido === '0' ? 0 : contacto.paresContacto
   return Object.freeze({
-    sombras, contorno: params.get('contorno') !== '0', grano: params.get('grano') !== '0',
-    alcanceSombraArboles: detalleDe({ liviano, minimo }).sombraArbolesM,
-    alcanceSombraConstruido: detalleDe({ liviano, minimo }).sombraConstruidoM,
+    sombras, paresContacto, contorno, grano: params.get('grano') !== '0',
+    alcanceSombraArboles: detalle.sombraArbolesM,
+    alcanceSombraConstruido: detalle.sombraConstruidoM,
   })
 }
