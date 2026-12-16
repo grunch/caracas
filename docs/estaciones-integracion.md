@@ -95,7 +95,7 @@ La planta reserva su recinto con 1 m de holgura (`suprime`, `sinArboles`): las c
 ### La terminal del Gran Ferrocarril: lo que pide el issue y lo que dicen las fuentes
 
 El issue pide una terminal propia del Gran Ferrocarril «al lado» o «frente» a la de La Guaira desde 1911. Las fuentes
-del repo dicen otra cosa: el informe de la compañía de 1891 (no cotejado en el original) pone su terminal **contigua**
+del repo dicen otra cosa: el informe de la compañía de 1891 (cotejado en la transcripción de la *Estadística del Estado Miranda*) pone su terminal **contigua**
 a la del ferrocarril de La Guaira, conectada con ella y **con la misma taquilla**, y Cilento (p. 15) hace salir la
 línea «de la estación Caracas en Caño Amarillo» (`docs/rieles-evidencia.md`, hallazgo 11, PR #576). Ningún plano
 calzado (1889, 1911, 1936, 1946) dibuja una segunda estación junto a la de La Guaira: al sur del patio solo hay la
@@ -180,5 +180,11 @@ retiran los de 1911, 1936 y 1946. El nombre «Santa Rosa» (o «Caracas») es de
 `estacion-central-1889`, vive solo en 1889) toma el punto de su hito, el centro de la planta de Mestre, y `fc-central`
 nace en 1911 con el punto de siempre. El límite R9 «punto fuera del antecedente» de 1889 se retira, y la ruta del
 Central de 1889 (`tools/trenes-rutas.mjs`) arranca en la nueva marca: cambia solo el `id` de su parada, no la vía.
-El alzado de 1889 sigue siendo el de la postal de 1915: la torre y la teja que el issue atribuye al informe de Weir
-(1891) y a una vista de 1888 no se dibujan mientras no se coteje el original (ver `verificar` del hito).
+El primer alzado provisional de 1889 usaba la postal de 1915. La revisión que sigue lo sustituye con evidencia de 1888 y 1891.
+
+
+## La estación del Este en 1889
+
+La primera vista de la [lámina 174 de Carmen Adams, tomo II](https://digibuo.uniovi.es/dspace/bitstream/handle/10651/28708/Tesis_Carmen_Adams_V_II.pdf?isAllowed=y&sequence=3#page=174) está titulada *La primera estación, al este de Caracas*. La hoja lleva la fecha 1888. Se observa desde el patio un cuerpo alto con remate en la cumbrera, cuerpos más bajos y una cubierta abierta sobre apoyos junto al ferrocarril. La vista inferior, del Encantado, corresponde a otra estación. La reproducción se enlaza para consulta.
+
+El [informe del ingeniero residente del 14 de agosto de 1891, pp. 282–283](https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda) confirma la torre, la mampostería, los dos pisos y la teja de la terminal de Caracas. Distingue de ella el depósito de mercancías y el sotechado de locomotoras, con cubierta metálica. El grabado carece de escala. Para 1889 el modelo conserva la planta de Mestre y distingue estos rasgos con dimensiones estimadas. Reserva una galería transitable del lado norte de la planta; desde 1911 se aplica la lectura por separado de la postal de 1915.
