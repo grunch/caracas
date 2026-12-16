@@ -128,6 +128,37 @@ describe('las líneas de tranvía de 1911 (#274)', () => {
     expect(Math.max(...EJES['1911'].flatMap((e) => rielesElectricos(MARCO_TRANVIAS, e).map(ladoMayor)))).toBeLessThanOrEqual(LADO_MAXIMO_M)
   })
 
+  it('donde dos ejes de 1911 comparten un extremo y nadie más llega, el riel exterior no se corta (#764)', () => {
+    // Dibujados eje por eje, cada extremo cortaba los rieles en su propia normal: en [8721, 7716] (ejes 30 y 90, giro
+    // de 55,1°) quedaban casi 0,5 m sin riel por fuera del giro. Se miden todas las juntas de dos extremos (37); las de
+    // tres ramales (4) quedan como desvíos, igual que El Coliseo en el DCN.
+    const ejes = EJES['1911']
+    const extremos = new Map()
+    ejes.forEach((e, i) => [[e[0], e[1]], [e.at(-1), e.at(-2)]].forEach(([p, vecino]) => {
+      extremos.set(String(p), [...(extremos.get(String(p)) ?? []), { p, vecino, i }])
+    }))
+    const juntas = [...extremos.values()].filter((v) => v.length === 2)
+    expect([juntas.length, [...extremos.values()].filter((v) => v.length > 2).length]).toEqual([37, 4])
+    const aM = ([px, py]) => [(px - MARCO_TRANVIAS.x) * METRO, (py - MARCO_TRANVIAS.y) * METRO]
+    const unidad = ([x0, y0], [x1, y1]) => [(x1 - x0) / Math.hypot(x1 - x0, y1 - y0), (y1 - y0) / Math.hypot(x1 - x0, y1 - y0)]
+    const tris = tranvias1911.partes[0].triangulos
+    const huecos = []
+    for (const [{ p, vecino: a }, { vecino: b }] of juntas) {
+      const [pa, pp, pb] = [a, p, b].map(aM)
+      const [da, db] = [unidad(pa, pp), unidad(pp, pb)]
+      const [ex, ey] = [da[0] - db[0], da[1] - db[1]]
+      if (Math.hypot(ex, ey) < 1e-9) continue // sin giro no hay lado de fuera
+      const [ux, uy] = unidad([0, 0], [ex, ey])
+      // el medio de la cabeza del riel por la bisectriz: en un inglete, a 0,5685 m / cos(giro / 2) del vértice; en el
+      // codo de un giro de más de 120°, a 0,5685 m
+      const giro = Math.acos(Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1])))
+      const r = (1.067 / 2 + 0.07 / 2) / (giro > (2 * Math.PI) / 3 ? 1 : Math.cos(giro / 2))
+      const cerca = tris.filter((t) => t.some(([x, y]) => Math.hypot(x - pp[0], y - pp[1]) < 20))
+      if (!cerca.some((t) => dentro([pp[0] + ux * r, pp[1] + uy * r], t))) huecos.push([String(p), +(giro * 180 / Math.PI).toFixed(1)])
+    }
+    expect(huecos).toEqual([])
+  })
+
   it('el texto dice de dónde sale y lo que no dibuja', () => {
     expect(tranvias1911.fuente).toContain('«Tranvías Eléctricos»')
     expect(tranvias1911.fuente).toContain('https://maps.princeton.edu/catalog/princeton-05741v14j')
