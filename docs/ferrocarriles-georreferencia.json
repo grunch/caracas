@@ -3006,5 +3006,71 @@
         ]
       }
     }
+  },
+  "puentesCentral1936": {
+    "que": "Los signos de puente que el plano DCN de 1936 (hoja del este, https://archive.org/details/WCWdb_18053) dibuja donde la vía del Ferrocarril Central cruza quebradas en Sabana Grande, entre el patio de Santa Rosa y el borde del dibujo. Se dibujan en src/hitos/datos/ferrocarriles-lineas.js («puentesCentral»), con la vía, desde 1936 y en 1946.",
+    "metodo": [
+      "Se recorrió la vía «sabana-grande» de 1936 (2.268 m) sobre fuentes/derivados/1936/mosaico.tif, primero reducida a 0,45 y después a tamaño real en cada cruce con el trazo azul de una quebrada.",
+      "En cada cruce con signo, los dos trazos se leyeron a ojo con una rejilla de 5 px dibujada encima (12 px de pantalla por px del mosaico). Cada trazo va de una punta abierta a la otra; el error de lectura es de 1 o 2 px (0,5 a 1 m).",
+      "El signo es el mismo que el del puente al suroeste del Antiguo Matadero («bordesPuenteMatadero», #688): dos líneas finas, una a cada lado de la vía, con las puntas dobladas hacia afuera. El plano no trae leyenda que lo nombre; el plano no da luz, material, cota del tablero ni alzado.",
+      "La distancia por la vía se mide desde la punta de la vía de 1936 junto al patio (13951, 7830), proyectando el cruce sobre la polilínea de «sabana-grande»."
+    ],
+    "puentes": [
+      {
+        "quebrada": "Canoa",
+        "rotulo": "Qbda. Canoa",
+        "rotuloEn": [
+          14345,
+          8020
+        ],
+        "cruce": [
+          14307,
+          7942
+        ],
+        "mDeVia": 188,
+        "largoTrazosM": [
+          17.0,
+          18.2
+        ],
+        "separacionM": 7.2,
+        "lectura": "La quebrada cruza la vía de norte a sur; el rótulo «Qbda. Canoa» corre al sur de la vía, a lo largo de su cauce. El signo encierra la vía a unos 3 a 4 m a cada lado de la línea media del trazo negro. En ese punto la línea leída de la vía («sabana-grande») se corre unos 2,5 m al sur: el camino más oscuro tomó parte del trazo sur del signo. No se corrige aquí: la ruta del tren la usa."
+      },
+      {
+        "quebrada": "Maripérez",
+        "rotulo": "Qbda. Maripérez",
+        "rotuloEn": [
+          15133,
+          7960
+        ],
+        "cruce": [
+          15131,
+          8184
+        ],
+        "mDeVia": 619,
+        "largoTrazosM": [
+          12.5,
+          13.9
+        ],
+        "separacionM": 6.0,
+        "lectura": "La quebrada baja del norte con el rótulo «Qbda. Maripérez» a lo largo de su cauce, entre curvas de nivel rojas apretadas. El signo, más corto que el de Canoa, encierra la vía a 3 m al norte y 3 m al sur de su línea media."
+      }
+    ],
+    "sinSigno": [
+      {
+        "donde": "La quebrada de orillas rayadas (talud) que baja junto a la avenida Los Cedros, sin rótulo en esa parte de la hoja",
+        "cruce": [
+          16565,
+          8625
+        ],
+        "mDeVia": 1370,
+        "lectura": "Los taludes rayados llegan a la vía por el norte y vuelven a empezar al sur de la calle paralela; el trazo azul se corta entre los dos. El plano no dibuja signo de puente ni alcantarilla: no se dibuja nada y la vía sigue a ras del terreno."
+      }
+    ],
+    "anchoTrazoM": 1,
+    "noSeDibuja": [
+      "Las barandas, el tablero o los estribos: el signo es gráfico. La separación entre los dos trazos (6 a 7 m) es la del dibujo, no el ancho de una obra.",
+      "Los puentes en 1889 y 1911: la vía de 1889 no llega a esas quebradas y la de 1911 termina unos 30 m al este de donde el plano de Razetti cruza una quebrada con un trazo corto, en (14232, 7882) de su calce, a 48 m del cruce de la Canoa de 1936. No se comprobó que ese trazo sea el signo de puente de la leyenda: queda sin dibujar.",
+      "Los cruces a nivel con calles y caminos: siguen a ras del terreno, como en el resto de las líneas."
+    ]
   }
 }

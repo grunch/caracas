@@ -30,8 +30,22 @@ npm run datos
 
 Sobre los árboles ya publicados, el filtro de vías despejó otras nueve copas en 1911 y veinte en cada uno de los cortes de 1936 y 1946. No reemplaza la regeneración desde los originales porque no puede recuperar árboles ya retirados. No se incluyen imágenes de archivo ni datos binarios.
 
-Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, el plano interior del Central de 1911 y la comprobación de cruces y puentes del resto de las líneas. Se mantienen los límites R9.
+Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, el plano interior del Central de 1911 y la comprobación de cruces y puentes de las líneas de Catia y de El Calvario. Los del Central en Sabana Grande se leyeron en 1936: ver más abajo. Se mantienen los límites R9.
 
 ## La terminal y el túnel
 
 El informe de Schiricke y Müller al MOP, fechado el 15 de mayo de 1891, distingue la terminal compartida de Caracas y el primer paradero de Palo Grande. La transcripción digital cotejada distingue la taquilla común, el agua del primer paradero y los 240 m atribuidos al túnel. Un relato de viaje de 1913 describe el paso al salir de la terminal y publica 285 m. La diferencia afecta a la distancia que se podría interpolar bajo El Calvario. Se conservan las dos cifras en la ficha de Caño Amarillo. Las bocas siguen sin posición comprobada. [Informe de 1891, pp. 268–272](https://es.scribd.com/document/844582373/Estadistica-del-estado-Miranda). [Bulletin of the Pan American Union, septiembre de 1913, pp. 391–392](https://upload.wikimedia.org/wikipedia/commons/d/d2/Bulletin_of_the_Pan_American_Union_1913-09-_Vol_37_Iss_3_%28IA_sim_bulletin-of-the-pan-american-union_1913-09_37_3%29.pdf#page=85).
+
+## Los puentes del Central en Sabana Grande (1936)
+
+Se recorrió la vía del Central de 1936, del patio de Santa Rosa al borde del dibujo (2.268 m), sobre el [plano DCN de 1936](https://archive.org/details/WCWdb_18053), buscando cada cruce con el trazo azul de una quebrada. Hay tres:
+
+| Quebrada | Por la vía desde el patio | Lo que dibuja el plano | Decisión |
+| --- | ---: | --- | --- |
+| «Qbda. Canoa» | 188 m | El signo de puente del Antiguo Matadero: dos trazos finos a los lados de la vía, con las puntas abiertas hacia afuera | Se dibujan los dos trazos, de 17 y 18 m |
+| «Qbda. Maripérez» | 619 m | El mismo signo, más corto | Se dibujan los dos trazos, de 12,5 y 14 m |
+| Sin rótulo, de orillas rayadas, junto a la avenida Los Cedros | 1.370 m | Los taludes llegan a la vía y el trazo azul se corta. No hay signo de puente ni de alcantarilla | No se dibuja nada |
+
+Los trazos se leyeron a ojo con una rejilla de 5 px, con 1 o 2 px de error. Se dibujan como suelo con la vía, con el grosor del dibujo (1 m), desde 1936. Siguen en 1946 con el resto de la geometría de 1936. La separación entre los trazos (6 a 7 m) es la del dibujo, no el ancho de la obra. El plano no da luz, material, cota del tablero ni alzado, así que se conserva la rasante de la vía. Las lecturas están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCentral1936».
+
+En la Canoa, la línea leída de la vía se corre unos 2,5 m al sur, porque el camino más oscuro tomó parte del trazo sur del signo. No se corrige en este paso porque la ruta del tren usa esa línea. El plano de Razetti de 1911 cruza una quebrada con un trazo corto unos 30 m antes del final de su vía del Central, a 48 m del cruce de 1936. No se comprobó que sea el signo de puente de su leyenda, así que en 1911 no se dibuja.
