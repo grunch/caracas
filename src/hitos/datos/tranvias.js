@@ -13,7 +13,15 @@ export const ANCHO_FRANJA_M = 1.5
 export const HIERRO = 0x5e5850 // TONO.PIEDRA_OSCURA de src/hitos/piezas.js (los datos no cargan las piezas)
 const INGLETE_MAXIMO = 2 // en un quiebre cerrado, la junta no se alarga más del doble del medio ancho
 const TROZOS_DE_MAS = 64 // cuántos trozos más que los del largo se prueban para que las diagonales quepan en el lado
+const PASO_CODO = Math.PI / 9 // en el codo de un giro cerrado, el riel exterior avanza en pasos de 20° como máximo
 const distancia = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1])
+/** La normal unitaria (a la izquierda) del tramo p→q. */
+const normalDe = ([x0, y0], [x1, y1]) => {
+  const n = Math.hypot(x1 - x0, y1 - y0)
+  return [-(y1 - y0) / n, (x1 - x0) / n]
+}
+/** El coseno de la mitad del giro entre dos tramos, dadas sus normales. */
+const cosenoMedioGiro = (na, nb) => Math.hypot(na[0] + nb[0], na[1] + nb[1]) / 2
 
 const P11 = 'plano de Razetti de 1911 (https://maps.princeton.edu/catalog/princeton-05741v14j)'
 const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
@@ -30,16 +38,12 @@ const MORRISON = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025): 
 export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXIMO_M) {
   if (eje.length < 2) throw new Error(`franjaDeEje: un eje necesita al menos dos puntos (vino ${eje.length})`)
   const medio = ancho / 2 / METRO // en píxeles
-  const normal = ([x0, y0], [x1, y1]) => {
-    const n = Math.hypot(x1 - x0, y1 - y0)
-    return [-(y1 - y0) / n, (x1 - x0) / n]
-  }
-  const normales = eje.slice(1).map((p, i) => normal(eje[i], p))
+  const normales = eje.slice(1).map((p, i) => normalDe(eje[i], p))
   const aMetros = aMetrosDelMarco(marco)
   const juntas = eje.map((p, i) => {
     const [na, nb] = [normales[Math.max(0, i - 1)], normales[Math.min(normales.length - 1, i)]]
     const [bx, by] = [na[0] + nb[0], na[1] + nb[1]]
-    const coseno = Math.hypot(bx, by) / 2 // el coseno de la mitad del giro
+    const coseno = cosenoMedioGiro(na, nb)
     const escala = medio / Math.max(coseno, 1 / INGLETE_MAXIMO)
     const [ux, uy] = coseno ? [bx / (2 * coseno), by / (2 * coseno)] : na
     return [aMetros([p[0] + ux * escala, p[1] + uy * escala]), aMetros([p[0] - ux * escala, p[1] - uy * escala])]
@@ -68,7 +72,40 @@ export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXI
 const TROCHA_ELECTRICA_M = 1.067
 const CABEZA_RIEL_M = 0.07
 
+/**
+ * Los dos rieles de la vía eléctrica a lo largo de un eje. Donde el giro es tan cerrado que franjaDeEje limitaría el
+ * inglete, la junta acercaría los rieles al eje y estrecharía la trocha (#764): ahí el eje se parte, cada tramo lleva sus
+ * rieles a la trocha entera y el riel de fuera del giro se cierra con un codo alrededor del vértice.
+ */
 export function rielesElectricos(marco, eje) {
+  const cortes = eje.slice(1, -1).flatMap((p, k) =>
+    cosenoMedioGiro(normalDe(eje[k], p), normalDe(p, eje[k + 2])) < 1 / INGLETE_MAXIMO ? [k + 1] : [])
+  const tramos = [0, ...cortes].map((desde, k) => eje.slice(desde, (cortes[k] ?? eje.length - 1) + 1))
+  return [...tramos.flatMap((tramo) => rielesDeTramo(marco, tramo)), ...cortes.flatMap((i) => codo(marco, eje[i - 1], eje[i], eje[i + 1]))]
+}
+
+/** El riel de fuera del giro alrededor del vértice `p`, entre el corte del tramo que llega y el del que sale. */
+function codo(marco, a, p, b) {
+  const aMetros = aMetrosDelMarco(marco)
+  const [na, nb] = [normalDe(a, p), normalDe(p, b)]
+  const [da, db] = [[na[1], -na[0]], [nb[1], -nb[0]]] // las direcciones de los dos tramos
+  // del lado de fuera, la normal del tramo que llega mira contra el tramo que sale
+  const lado = na[0] * db[0] + na[1] * db[1] > 0 ? -1 : 1
+  const inicio = Math.atan2(lado * na[1], lado * na[0])
+  const giro = Math.acos(Math.max(-1, Math.min(1, na[0] * nb[0] + na[1] * nb[1])))
+  // el sentido que pasa por fuera: la mitad del codo apunta como la diferencia de las direcciones
+  const mitad = [da[0] - db[0], da[1] - db[1]]
+  const sentido = Math.cos(inicio + giro / 2) * mitad[0] + Math.sin(inicio + giro / 2) * mitad[1] >= 0 ? 1 : -1
+  const pasos = Math.max(1, Math.ceil(giro / PASO_CODO))
+  const [r0, r1] = [TROCHA_ELECTRICA_M / 2 / METRO, (TROCHA_ELECTRICA_M / 2 + CABEZA_RIEL_M) / METRO]
+  const en = (r, k) => {
+    const angulo = inicio + sentido * giro * k / pasos
+    return aMetros([p[0] + Math.cos(angulo) * r, p[1] + Math.sin(angulo) * r])
+  }
+  return Array.from({ length: pasos }, (_, k) => [[en(r0, k), en(r1, k), en(r1, k + 1)], [en(r0, k), en(r1, k + 1), en(r0, k + 1)]]).flat()
+}
+
+function rielesDeTramo(marco, eje) {
   const exterior = TROCHA_ELECTRICA_M + 2 * CABEZA_RIEL_M
   const franja = franjaDeEje(marco, eje, exterior)
   const fraccion = CABEZA_RIEL_M / exterior
