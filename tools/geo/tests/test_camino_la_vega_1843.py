@@ -98,6 +98,45 @@ def test_la_revision_solo_mueve_el_borde_del_camino():
         assert all(v in ref[i]['poligono_px'] for v in vertices), i
 
 
+# Cada extremo del borde medido es la intersección de la línea del camino con el lado contiguo, que no cambia: el lado
+# va del vértice que queda (el primero) hacia el vértice del censo que se movió (el segundo), y el extremo nuevo es
+# el vecino del primero en el polígono revisado. CodeRabbit en #784: en la esquina noreste de U1843-0306 y de
+# U1843-0318 el extremo era el último perfil medido, a 1,06 y 3,42 px de ese lado, así que el lado giraba.
+LADOS_CONTIGUOS = {
+    'U1843-0306': [([2400, 3462], [2450, 3512]), ([1950, 3605], [1950, 3700])],
+    'U1843-0308': [([2132, 3740], [2132, 3676]), ([2376, 3738], [2376, 3586])],
+    'U1843-0310': [([1950, 3757], [1950, 3703]), ([2124, 3740], [2124, 3678])],
+    'U1843-0318': [([2495, 3505], [2450, 3512]), ([2381, 3617], [2381, 3586])],
+}
+# Los vértices se guardan redondeados a 0,1 px: el error de redondeo llega a 0,07 px
+SOBRE_EL_LADO_PX = 0.1
+
+
+def _a_la_recta(p, a, b):
+    (px, py), (ax, ay), (bx, by) = p, a, b
+    return abs((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+
+
+def test_cada_extremo_del_borde_cae_sobre_el_lado_contiguo_del_censo():
+    censo = {u['id']: u for u in _json(AUD / 'censo.json')['unidades']}
+    ref = _referencia()
+    lejos = []
+    for i, lados in LADOS_CONTIGUOS.items():
+        pol = ref[i]['poligono_px']
+        for queda, movido in lados:
+            original = censo[i]['poligono_px']
+            # el lado es un lado del censo: sus dos vértices son vecinos en el polígono original
+            assert (original.index(queda) - original.index(movido)) % len(original) in (1, len(original) - 1), i
+            k = pol.index(queda)
+            # el extremo nuevo: el vecino del vértice que queda que no es un vértice del censo
+            nuevo = [v for v in (pol[k - 1], pol[(k + 1) % len(pol)]) if v not in censo[i]['poligono_px']]
+            assert len(nuevo) == 1, f'{i} {queda}'
+            d = _a_la_recta(nuevo[0], queda, movido)
+            if d > SOBRE_EL_LADO_PX:
+                lejos.append(f'{i}: {nuevo[0]} a {d:.2f} px del lado {queda}–{movido}')
+    assert not lejos, '; '.join(lejos)
+
+
 def test_la_referencia_guardada_es_la_que_sale_del_censo_y_las_revisiones():
     censo = _json(AUD / 'censo.json')
     revisiones = [r for p in sorted((AUD / 'revision-dudosas').glob('*.json')) for r in _json(p)['revisiones']]
