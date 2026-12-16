@@ -3,7 +3,7 @@
  * Los desvíos nombrados indican calles, no la separación de los dos rieles.
  * Evidencias y extremos provisionales en docs/tranvias-dcn.md.
  */
-import { HIERRO, MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
+import { HIERRO, MARCO_TRANVIAS, encadenar, rielesElectricos } from './tranvias.js'
 import { ALTO_SUELO_M } from './trazado-suelo.js'
 import { ESQUINAS_LA_PASTORA } from './tranvia-la-pastora.js'
 
@@ -36,10 +36,12 @@ export const ejesDCN = Object.freeze({
   paraiso: [jesus, [7137, 8187], [7104.1, 8330.1], [7065, 8608], [7009, 9132], [6995, 9272]],
 })
 
-const franja = eje => franjaDeEje(MARCO_TRANVIAS, eje)
+const franja = eje => rielesElectricos(MARCO_TRANVIAS, eje)
+// Los ejes que siguen a otro sin desvío se dibujan seguidos (encadenar): oeste con paloGrande en Jesús y regreso con sur
+// en Las Gradillas. En El Coliseo nacen dos ramales y no se une.
 const parte = (ejes, muere) => ({
-  tipo: 'suelo', alto: ALTO_SUELO_M, color: HIERRO, nace: 5, muere,
-  triangulos: ejes.flatMap(franja),
+  tipo: 'suelo', soloCaraSuperior: true, alto: ALTO_SUELO_M, color: HIERRO, nace: 5, muere,
+  triangulos: encadenar(ejes).flatMap(franja),
 })
 const { paraiso, ...comunes } = ejesDCN
 export const tranviasDCN = Object.freeze({
