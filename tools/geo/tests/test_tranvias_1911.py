@@ -129,3 +129,10 @@ def test_la_zona_de_la_estacion_cubre_el_relleno_rojo_del_edificio_y_no_la_linea
     assert t.dentro_de(estacion[0], edificio)
     assert t.dentro_de(estacion[0], [[13279, 7693], [13385, 7742]])
     assert not t.dentro_de(estacion[0], [[13298, 7746], [13302, 7749], [13319, 7750]])
+
+
+def test_solo_los_puentes_bajo_una_letra_descartan_las_ramas_de_al_lado():
+    # junto al puente de Monjas, las ramas del esqueleto son la línea misma: quitarlas cambia las uniones del nodo
+    assert t.BAJO_LA_R in t.PUENTES_BAJO_LETRA and t.BAJO_LA_O in t.PUENTES_BAJO_LETRA
+    assert all(p in t.PUENTES for p in t.PUENTES_BAJO_LETRA)
+    assert len(t.PUENTES_BAJO_LETRA) == 2
