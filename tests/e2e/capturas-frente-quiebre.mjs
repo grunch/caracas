@@ -9,6 +9,7 @@ import { esperar } from './capturas-epocas-lib.mjs'
 const url = process.argv[2] ?? 'http://localhost:5199/'
 const carpeta = process.argv[3] ?? 'test-results/capturas-frente-quiebre'
 const prefijo = process.argv[4] ?? 'despues'
+const ESPERA_DE_TEXTURA_MS = 60000 // tope de la textura de manzanas modernas: si no llega, la captura falla
 const ESPERA_DEL_PLANO_MS = 120000 // tope: si el plano de la época no llega, la captura falla en vez de salir sin él
 const PLAZA = [8968.2, 6839]
 const METRO = 0.5
@@ -40,6 +41,10 @@ for (const [epoca, nombre, conPlano] of VISTAS) {
     await esperar(pagina, `el plano de ${nombre} en uPlanoA`,
       (a) => window.lab.ciudad.U.uPlanoA.value.image?.src?.includes(`plano/${a}/`), nombre, { timeout: ESPERA_DEL_PLANO_MS })
   }
+  // la textura de las manzanas modernas tiene su propio tope en el cambio de época (src/main.js): sin esperarla, la
+  // captura puede salir sin esa capa
+  await esperar(pagina, `las manzanas modernas en ${nombre}`,
+    () => window.lab.ciudad.U.uManzanasModernas.value?.image?.width > 1, null, { timeout: ESPERA_DE_TEXTURA_MS })
   await pagina.evaluate(() => window.lab.pedirCuadro(6))
   await pagina.waitForTimeout(1500)
   await pagina.screenshot({ path: `${carpeta}/${prefijo}-${nombre}.png`, timeout: 400000 })
