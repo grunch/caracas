@@ -1,7 +1,11 @@
 name: CI
 
 on:
+  # `edited` para que un cambio de base (PR apilado cuya rama de abajo se fusionó) vuelva a calcular el plan
+  # sobre el diff nuevo (#672). Una edición del título o del cuerpo no trae `changes.base`: esa corrida salta
+  # todos sus jobs (GUARDA, en `plan` y `resultado`) y no cancela la que está en curso (ver concurrency).
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   schedule:
     - cron: '23 6 * * *'
   push:
@@ -13,7 +17,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -22,6 +26,8 @@ permissions:
 jobs:
   plan:
     name: Plan de pruebas
+    # GUARDA: una edición sin cambio de base no planifica; js, e2e y python cuelgan de este job y se saltan.
+    if: github.event.action != 'edited' || github.event.changes.base
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -206,7 +212,7 @@ jobs:
 
   resultado:
     name: resultado
-    if: always()
+    if: always() && (github.event.action != 'edited' || github.event.changes.base)
     needs: [plan, js, python, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
