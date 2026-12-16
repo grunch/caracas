@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera, Scene } from 'three'
 import { crearAcabado } from '../../src/acabado.js'
+import { alcanceDeSombras } from '../../src/luz.js'
 import { crearMaterialCiudad } from '../../src/material.js'
 import { VERTICE_ACABADO, FRAGMENTO_ACABADO } from '../../src/shader/acabado.js'
 
@@ -20,13 +21,13 @@ function rendererDePrueba() {
   }
 }
 
-function armar({ contorno = true, grano = true } = {}) {
+function armar({ contorno = true, grano = true, distanciaDeFoco } = {}) {
   const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [500, 500] }, metro: 0.5, mapa: null })
   const camera = new PerspectiveCamera(35, ANCHO / ALTO, 1, 20000)
   const renderer = rendererDePrueba()
   const acabado = crearAcabado({
     renderer, scene: new Scene(), camera, U, limite: { x0: -5000, z0: -5000, x1: 5000, z1: 5000 },
-    ajustes: { sombras: 0, contorno, grano }, vista: () => ({ dist: 1000, y: 0 }),
+    ajustes: { sombras: 0, contorno, grano, paresContacto: 4 }, vista: () => ({ dist: 1000, y: 0 }), distanciaDeFoco,
   })
   return { acabado, U, camera, renderer }
 }
@@ -86,6 +87,8 @@ describe('la resolución adaptable no recrea las texturas del cuadro (#614, fase
     expect(U.uVista.value.z).toBe(PIXELES / 2)
     // el grano del papel va en la pantalla, que no cambió: sigue con los píxeles del lienzo
     expect(u.uAjustes.value.z).toBe(PIXELES)
+    expect(u.uAjustes.value.w).toBe(1000) // metros al punto de mira, independientes de la resolución
+    expect(acabado.lienzo.material.defines.PARES_CONTACTO).toBe(4)
     expect(acabado.estado.escala).toBe(0.5)
   })
 
@@ -134,5 +137,31 @@ describe('la resolución adaptable no recrea las texturas del cuadro (#614, fase
     expect(FRAGMENTO_ACABADO).not.toContain('escena.a')
     // el grano, en píxeles de CSS de la pantalla
     expect(FRAGMENTO_ACABADO).toContain('vec2 p = gl_FragCoord.xy / max(uAjustes.z, 1.0);')
+  })
+})
+
+describe('la bruma mide desde lo que mira el modo activo, no desde el mapa en pausa (#796)', () => {
+  test('a pie, en coche o en avión la bruma usa la distancia del recorrido y las sombras siguen con la del mapa', () => {
+    // Arrange: el mapa quedó a 1000 m; el caminante mira desde el suelo (0 m)
+    let distancia = 0
+    const { acabado, U } = armar({ distanciaDeFoco: () => distancia })
+
+    // Act
+    acabado.dibujar()
+    const aPie = acabado.lienzo.material.uniforms.uAjustes.value.w
+    distancia = 350 // en avión, su altura
+    acabado.dibujar()
+    const enAvion = acabado.lienzo.material.uniforms.uAjustes.value.w
+
+    // Assert
+    expect(aPie).toBe(0)
+    expect(enAvion).toBe(350)
+    expect(U.uVista.value.x).toBe(alcanceDeSombras(1000))
+  })
+
+  test('sin distanciaDeFoco, la bruma usa la distancia del mapa', () => {
+    const { acabado } = armar()
+    acabado.dibujar()
+    expect(acabado.lienzo.material.uniforms.uAjustes.value.w).toBe(1000)
   })
 })

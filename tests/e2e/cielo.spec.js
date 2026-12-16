@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { entrarAlModo } from './entrar-modo.js'
 
 // El cielo de los recorridos (src/cielo.js): al caminar, manejar o volar, papel en tinta y celeste en color; en el
 // mapa, la mesa (src/mesa.js).
@@ -52,3 +53,31 @@ for (const modo of ['caminar', 'manejar', 'volar']) {
     expect(errores).toEqual([])
   })
 }
+
+test('la bruma sigue la cámara del recorrido y recupera el zoom al volver al mapa', async ({ page }) => {
+  await page.goto('/?sinintro&sombras=0&grano=0')
+  await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas)
+  await page.evaluate(() => {
+    lab.cam.jump({ x: 0, z: 0, dist: 5900 })
+    lab.ciudad.U.uOlaEpoca.value = 9000
+    lab.alternarColor(true)
+  })
+  const distancias = () => page.evaluate(() => {
+    lab.acabado.dibujar()
+    return {
+      bruma: lab.acabado.lienzo.material.uniforms.uAjustes.value.w,
+      mapa: lab.cam.now.dist,
+      altura: lab.enAvion.activo ? lab.enAvion.altura : 0,
+    }
+  })
+  for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['volar', 'enAvion']]) {
+    await entrarAlModo(page, { boton, modo })
+    const { bruma, mapa, altura } = await distancias()
+    expect(bruma, modo).toBe(altura)
+    expect(bruma).toBeLessThan(mapa)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('body')).not.toHaveClass(new RegExp('modo-' + boton))
+    const vuelta = await distancias()
+    expect(vuelta.bruma).toBe(vuelta.mapa)
+  }
+})
