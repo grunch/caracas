@@ -183,8 +183,11 @@ def es_franja(q, lotes, metro):
 def _fondo_lleno(tramo, p0, u, nv, a, b, d0, d1, metro):
     """El fondo más hondo (≤ d1, de medio en medio metro) con el que el rectángulo del lote, desde la fachada d0, queda
     lleno de `tramo` al menos en LLENO_MINIMO, o None si no llega a FONDO_MINIMO_M."""
-    paso = .5 / metro
-    for d in np.arange(d1 - paso, d0 + FONDO_MINIMO_M / metro - 1e-9, -paso):
+    paso, minimo = .5 / metro, d0 + FONDO_MINIMO_M / metro
+    fondos = list(np.arange(d1 - paso, minimo - 1e-9, -paso))
+    if not fondos or fondos[-1] > minimo + 1e-9:
+        fondos.append(minimo)  # el último intento es siempre el fondo mínimo, aunque los pasos no caigan en él
+    for d in fondos:
         rect = Polygon([p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d, p0 + u * a + nv * d])
         if tramo.intersection(rect).area >= LLENO_MINIMO * rect.area:
             return float(d)

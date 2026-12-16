@@ -246,17 +246,27 @@ def nudos_fundidos(entrada, salida, tolerancia_px=0.5):
     return {puntas[n][0] for par in nuevos for n in par}
 
 
+def _que_se_cruzan_a_si_mismos(entrada, salida):
+    """{tramos}: los que en `salida` se cruzan a sí mismos y en `entrada` no (un cabo sin voto que sigue sus puntas
+    puede doblarse sobre sí: `cruces_sin_nudo` solo mira pares de tramos distintos)."""
+    return {k for k, (a, b) in enumerate(zip(entrada, salida))
+            if a['linea'] != b['linea'] and len(b['linea']) > 2
+            and not LineString(b['linea']).is_simple and LineString(a['linea']).is_simple}
+
+
 def centrar_sin_cruces(tramos, desvios, metro, sin_voto=frozenset()):
     """(tramos centrados, índices que no se corrieron): como `centrar`, pero el tramo corrido que deja la red con
-    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936) o con dos nudos fundidos
-    en uno (`nudos_fundidos`), por él mismo o por el nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al
+    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936), con dos nudos fundidos
+    en uno (`nudos_fundidos`) o con un tramo que se cruza a sí mismo, por él mismo o por el nudo que mueve, vuelve a su
+    eje de hoy. Cada vuelta descarta al
     menos uno: termina, y la red que devuelve no tiene cruces ni nudos fundidos que no estuvieran ya en la red de hoy."""
     desvios, descartados = dict(desvios), []
     previos = set(cruces_sin_nudo(tramos))
     while True:
         salida = centrar(tramos, desvios, metro, sin_voto)
         mueven = _corridos_que_lo_mueven(tramos, desvios)
-        tocados = {k for par in set(cruces_sin_nudo(salida)) - previos for k in par} | nudos_fundidos(tramos, salida)
+        tocados = ({k for par in set(cruces_sin_nudo(salida)) - previos for k in par} | nudos_fundidos(tramos, salida)
+                   | _que_se_cruzan_a_si_mismos(tramos, salida))
         culpables = sorted({v for k in tocados for v in mueven[k]})
         if not culpables:
             return salida, sorted(descartados)
