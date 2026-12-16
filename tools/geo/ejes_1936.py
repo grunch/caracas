@@ -84,15 +84,20 @@ def _perfil(lleno, punto, normal, metro):
     return lleno[py, px]
 
 
+def es_corto(linea, metro):
+    """El tramo no se deja medir: sin las dos esquinas (`PUNTA_M`) no le queda lugar para un perfil."""
+    return LineString(np.asarray(linea, float)).length * metro < 2 * PUNTA_M + PASO_M
+
+
 def medir_tramo(linea, lleno, metro):
     """{desvio_m, dispersion_m, ancho_m, muestras, perfiles} de un tramo contra el plano, o None si no se deja medir.
 
     `desvio_m`: dónde está el centro de la calle libre, sobre la normal (-ty, tx) del sentido del tramo (en píxeles
     con y hacia abajo: a la derecha de quien recorre el tramo). `ancho_m`: de fachada a fachada."""
+    if es_corto(linea, metro):
+        return None
     eje = LineString(np.asarray(linea, float))
     largo_m = eje.length * metro
-    if largo_m < 2 * PUNTA_M + PASO_M:
-        return None
     lleno = np.asarray(lleno, bool)
     distancias = np.arange(PUNTA_M, largo_m - PUNTA_M + 1e-9, PASO_M) / metro
     centros, anchos = [], []
@@ -139,9 +144,21 @@ def _clave(p):
     return (round(float(p[0]), 1), round(float(p[1]), 1))
 
 
-def centrar(tramos, desvios, metro):
+def _seguir_puntas(antes, despues):
+    """Los vértices de `antes` corridos como sus puntas en `despues`, repartido según el largo recorrido."""
+    tramo = np.r_[0.0, np.cumsum(np.hypot(*np.diff(antes, axis=0).T))]
+    t = (tramo / tramo[-1])[:, None] if tramo[-1] > 0 else np.zeros((len(antes), 1))
+    return antes + (1 - t) * (despues[0] - antes[0]) + t * (despues[-1] - antes[-1])
+
+
+def centrar(tramos, desvios, metro, sin_voto=frozenset()):
     """Los tramos con el eje de 1936: los de `desvios` ({índice: metros sobre su normal}) corridos en paralelo, y
     cada nudo donde se cruzan los ejes corridos de sus tramos (los demás tramos lo dejan sobre su eje).
+
+    Los de `sin_voto` (los que no se dejan medir por cortos: su desvío no es cero, no se sabe) no deciden dónde va el
+    nudo; lo siguen, y sus vértices se corren con sus puntas. Si votaran, el nudo quedaría entre el eje corrido y el de
+    hoy, y el tramo corrido tendría un quiebre en la punta (#269, el nudo de Candilito: el nudo se corría 3,1 m y el
+    tramo 6,25 m).
 
     Copia los tramos (no muta la entrada), anota `desvio1936_m` en los corridos y no toca los `verificada` ni sus
     nudos: el tramo corrido que llega a uno de ellos conserva ahí su punta."""
@@ -158,7 +175,7 @@ def centrar(tramos, desvios, metro):
     tope = 2 * max(abs(v) for v in desvios.values()) / metro
     nudos = {}
     for clave, incidentes in llegan.items():
-        corridos = [(n, desvios.get(k, 0.0) / metro) for k, n in incidentes]
+        corridos = [(n, desvios.get(k, 0.0) / metro) for k, n in incidentes if k not in sin_voto]
         if clave in fijos or not any(k in desvios for k, _ in incidentes):
             continue
         a = np.asarray([n for n, _ in corridos])
@@ -178,6 +195,8 @@ def centrar(tramos, desvios, metro):
                 linea[i] = nudos[clave]
             elif clave in fijos:
                 linea[i] = t['linea'][i]
+        if k in sin_voto and len(linea) > 2:
+            linea = _seguir_puntas(np.asarray(t['linea'], float), linea)
         nuevo = {**t, 'linea': [[round(float(x), 1), round(float(y), 1)] for x, y in linea]}
         if k in desvios:
             nuevo['desvio1936_m'] = round(desvios[k], 2)
@@ -227,17 +246,27 @@ def nudos_fundidos(entrada, salida, tolerancia_px=0.5):
     return {puntas[n][0] for par in nuevos for n in par}
 
 
-def centrar_sin_cruces(tramos, desvios, metro):
+def _que_se_cruzan_a_si_mismos(entrada, salida):
+    """{tramos}: los que en `salida` se cruzan a sí mismos y en `entrada` no (un cabo sin voto que sigue sus puntas
+    puede doblarse sobre sí: `cruces_sin_nudo` solo mira pares de tramos distintos)."""
+    return {k for k, (a, b) in enumerate(zip(entrada, salida))
+            if a['linea'] != b['linea'] and len(b['linea']) > 2
+            and not LineString(b['linea']).is_simple and LineString(a['linea']).is_simple}
+
+
+def centrar_sin_cruces(tramos, desvios, metro, sin_voto=frozenset()):
     """(tramos centrados, índices que no se corrieron): como `centrar`, pero el tramo corrido que deja la red con
-    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936) o con dos nudos fundidos
-    en uno (`nudos_fundidos`), por él mismo o por el nudo que mueve, vuelve a su eje de hoy. Cada vuelta descarta al
+    un cruce sin nudo (las dos calzadas de una avenida de hoy sobre una sola calle de 1936), con dos nudos fundidos
+    en uno (`nudos_fundidos`) o con un tramo que se cruza a sí mismo, por él mismo o por el nudo que mueve, vuelve a su
+    eje de hoy. Cada vuelta descarta al
     menos uno: termina, y la red que devuelve no tiene cruces ni nudos fundidos que no estuvieran ya en la red de hoy."""
     desvios, descartados = dict(desvios), []
     previos = set(cruces_sin_nudo(tramos))
     while True:
-        salida = centrar(tramos, desvios, metro)
+        salida = centrar(tramos, desvios, metro, sin_voto)
         mueven = _corridos_que_lo_mueven(tramos, desvios)
-        tocados = {k for par in set(cruces_sin_nudo(salida)) - previos for k in par} | nudos_fundidos(tramos, salida)
+        tocados = ({k for par in set(cruces_sin_nudo(salida)) - previos for k in par} | nudos_fundidos(tramos, salida)
+                   | _que_se_cruzan_a_si_mismos(tramos, salida))
         culpables = sorted({v for k in tocados for v in mueven[k]})
         if not culpables:
             return salida, sorted(descartados)
@@ -260,9 +289,16 @@ def medir_red(tramos, clases, metro):
 def ejes_de_1936(tramos, clases, metro):
     """Los tramos con el eje de 1936 (el paso calles-nuevas): cada tramo de 1936 cuya medida es fiable, corrido al
     centro de la calle del plano (`centrar_sin_cruces`: sin cruces nuevos y con las mismas caras). `clases` es la
-    segmentación del plano de 1936 en los píxeles de los tramos; `metro`, metros por píxel. No muta la entrada."""
+    segmentación del plano de 1936 en los píxeles de los tramos; `metro`, metros por píxel. No muta la entrada.
+    Los tramos de 1936 demasiado cortos para medirlos no votan en sus nudos (`centrar`)."""
     desvios = {k: m['desvio_m'] for k, m in medir_red(tramos, clases, metro).items() if es_fiable(m)}
-    return centrar_sin_cruces(tramos, desvios, metro)[0]
+    return centrar_sin_cruces(tramos, desvios, metro, cortos_de_1936(tramos, metro))[0]
+
+
+def cortos_de_1936(tramos, metro):
+    """{índices} de los tramos de 1936 sin verificar que no se dejan medir por cortos (`es_corto`)."""
+    return frozenset(k for k, t in enumerate(tramos)
+                     if t['en1936'] and not t.get('verificada') and es_corto(t['linea'], metro))
 
 
 def banda_de_reserva(lineas, forma, metro):
@@ -441,7 +477,8 @@ def main(argv=None):
     tramos = json.loads(Path(a.tramos).read_text())['tramos']
     medidas = medir_red(tramos, clases, a.metro)
     desvios = {k: m['desvio_m'] for k, m in medidas.items() if es_fiable(m)}
-    centrados, descartados = centrar_sin_cruces(tramos, desvios, a.metro)
+    cortos = cortos_de_1936(tramos, a.metro)
+    centrados, descartados = centrar_sin_cruces(tramos, desvios, a.metro, cortos)
     de_1936 = lambda ts: [t['linea'] for t in ts if t['en1936']]
     bandas = [banda_de_reserva(de_1936(ts), lleno.shape, a.metro) for ts in (tramos, centrados)]
     informe = {
@@ -453,7 +490,8 @@ def main(argv=None):
                        'ancho_maximo_m': ANCHO_MAXIMO_M, 'cerca_del_eje_m': CERCA_DEL_EJE_M, 'fraccion_minima': FRACCION_MINIMA,
                        'dispersion_maxima_m': DISPERSION_MAXIMA_M, 'desvio_minimo_m': DESVIO_MINIMO_M, 'desvio_maximo_m': DESVIO_MAXIMO_M,
                        'reserva_m': RETIRO_MINIMO_M + a.metro},
-        'resumen': {**_resumen(medidas, tramos, a.metro), 'sin_correr_por_cruces': len(descartados)},
+        'resumen': {**_resumen(medidas, tramos, a.metro), 'sin_correr_por_cruces': len(descartados),
+                    'cortos_sin_voto_en_el_nudo': len(cortos)},
         'reserva': {'casas_del_plano_borradas_m2': {'red_de_hoy': round(float(np.count_nonzero(bandas[0] & borrable)) * a.metro ** 2),
                                                     'ejes_centrados': round(float(np.count_nonzero(bandas[1] & borrable)) * a.metro ** 2)},
                     'caras_1936': {'red_de_hoy': len(caras_de(de_1936(tramos))), 'ejes_centrados': len(caras_de(de_1936(centrados)))}},

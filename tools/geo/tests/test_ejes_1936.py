@@ -319,3 +319,76 @@ def test_dos_puntas_que_corridas_caen_en_el_mismo_punto_no_cierran_una_cara_nuev
     salida, descartados = ej.centrar_sin_cruces(tramos, {0: 5.0, 4: -5.0}, METRO)
     assert descartados
     assert len(caras_de([t['linea'] for t in salida])) == len(caras_de([t['linea'] for t in tramos])) == 0
+
+
+# --- el nudo de un tramo demasiado corto para medirse (#269, Candilito) ---------------------------------------
+
+def red_de_candilito():
+    """Una calle norte-sur (eje de hoy en x 310) que cruza una este-oeste (y 100); al norte del cruce sigue solo un
+    cabo de 15 m, demasiado corto para medirlo. Es la forma del nudo de arriba de la calle del oeste de la plaza de la
+    Candelaria en 1936."""
+    return [
+        {'linea': [[0, 100], [310, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[310, 100], [600, 100]], 'en1936': True, 'nueva': False},
+        {'linea': [[310, 100], [310, 400]], 'en1936': True, 'nueva': False},
+        {'linea': [[310, 100], [310, 70]], 'en1936': True, 'nueva': False},
+    ]
+
+
+def test_el_tramo_corto_no_se_deja_medir():
+    lleno = np.ones((400, 600), bool)
+    lleno[:, 296:308] = False
+    assert ej.es_corto([[310, 100], [310, 70]], METRO)
+    assert not ej.es_corto([[310, 100], [310, 400]], METRO)
+    assert ej.medir_tramo([[310, 100], [310, 70]], lleno, METRO) is None
+
+
+def test_el_tramo_sin_voto_no_frena_el_nudo():
+    # sin voto, el cabo no tira del nudo hacia su eje de hoy: el nudo baja entero por la este-oeste, sin quiebre
+    tramos = red_de_candilito()
+    salida = ej.centrar(tramos, {2: 4.0}, METRO, sin_voto={3})
+    nudo = salida[2]['linea'][0]
+    assert nudo == pytest.approx([302, 100])
+    assert salida[0]['linea'][-1] == salida[1]['linea'][0] == salida[3]['linea'][0] == nudo
+    # el cabo sigue anudado y su punta suelta queda donde estaba
+    assert salida[3]['linea'][-1] == [310, 70]
+
+
+def test_el_tramo_que_vota_sigue_frenando_el_nudo():
+    # con voto (un tramo medido que no se corre: su desvío es cero), el nudo queda entre los dos, como antes
+    salida = ej.centrar(red_de_candilito(), {2: 4.0}, METRO)
+    assert salida[2]['linea'][0][0] == pytest.approx(306)
+
+
+def test_ejes_de_1936_no_deja_quiebre_en_el_nudo_del_tramo_corto():
+    # el plano: la este-oeste centrada en y 100 y la norte-sur 4 m (8 px) al oeste del eje de hoy, de x 296 a 308
+    clases = np.full((400, 600), 3, np.uint8)
+    clases[90:111, :] = 1
+    clases[:, 296:309] = 1
+    salida = ej.ejes_de_1936(red_de_candilito(), clases, METRO)
+    assert salida[2]['desvio1936_m'] == pytest.approx(4.0, abs=0.5)   # al oeste: la normal de un tramo que baja
+    nudo, siguiente = np.array(salida[2]['linea'][0]), np.array(salida[2]['linea'][1])
+    # el nudo cae en el eje corrido del tramo: el primer lado sigue vertical (antes, el nudo se corría la mitad)
+    assert nudo[0] == pytest.approx(siguiente[0], abs=0.5)
+    assert nudo[1] == pytest.approx(100, abs=0.5)
+    assert salida[3]['linea'][0] == pytest.approx(list(nudo))
+
+
+def test_el_tramo_sin_voto_lleva_sus_vertices_con_los_nudos():
+    # sin medida no se sabe dónde corre el cabo: sus vértices siguen a sus puntas, no se quedan en el eje de hoy
+    tramos = red_de_candilito()
+    tramos[3] = {**tramos[3], 'linea': [[310, 100], [312, 85], [310, 70]]}
+    salida = ej.centrar(tramos, {2: 4.0}, METRO, sin_voto={3})
+    # la punta de abajo se corre 8 px al oeste, la de arriba no: el vértice del medio, la mitad
+    assert np.asarray(salida[3]['linea']) == pytest.approx(np.array([[302, 100], [308, 85], [310, 70]]), abs=0.11)
+
+
+def test_el_tramo_sin_voto_que_se_cruza_a_si_mismo_hace_volver_al_que_lo_mueve():
+    # (CodeRabbit en #775) sin el voto del cabo, el nudo baja 4 px y el cabo, que sigue sus puntas, se cruza a sí mismo
+    # (su primer lado con el último): la red deja de estar anudada. El corrido que mueve el nudo vuelve a su eje
+    tramos = [{'linea': [[0, 0], [0, -10], [2, -2], [3, -8]], 'en1936': True},
+              {'linea': [[0, 0], [0, 100]], 'en1936': True},
+              {'linea': [[0, 0], [-100, 0]], 'en1936': False}]
+    salida, descartados = ej.centrar_sin_cruces(tramos, {1: -2.}, .5, frozenset({0}))
+    assert LineString(salida[0]['linea']).is_simple
+    assert descartados == [1]

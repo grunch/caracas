@@ -47,6 +47,7 @@ NUCLEO_M = 2                    # tools/solar-hitos.mjs, NUCLEO_DE_CALZADA_M / 2
 FONDO_MAXIMO_M = 24             # el fondo de una casa del plano (la mediana): una fila, no la cuadra
 LOTE_M = 12                     # el frente de una casa del plano (la mediana)
 AREA_MAXIMA_M2 = 5000           # decisión del dueño en #559: más es un relleno, no una franja
+LLENO_MINIMO = .6               # lo que la franja llena del rectángulo de un lote: menos es una esquina, no una casa
 FORMA_MINIMA = .7               # lo que sus lotes cubren de la franja: menos es una pieza irregular
 # La fila vieja: las casas heredadas que miran a un frente tienen la fachada a 0–3 m de él o, con el antejardín de
 # su manzana, a 6–11 m (las 864 que miran a uno a menos de 20 m, en la regeneración de #559); más adentro es otra fila.
@@ -179,11 +180,26 @@ def es_franja(q, lotes, metro):
     return unary_union([Polygon(l) for l in lotes]).intersection(q).area >= FORMA_MINIMA * q.area
 
 
+def _fondo_lleno(tramo, p0, u, nv, a, b, d0, d1, metro):
+    """El fondo más hondo (≤ d1, de medio en medio metro) con el que el rectángulo del lote, desde la fachada d0, queda
+    lleno de `tramo` al menos en LLENO_MINIMO, o None si no llega a FONDO_MINIMO_M."""
+    paso, minimo = .5 / metro, d0 + FONDO_MINIMO_M / metro
+    fondos = list(np.arange(d1 - paso, minimo - 1e-9, -paso))
+    if not fondos or fondos[-1] > minimo + 1e-9:
+        fondos.append(minimo)  # el último intento es siempre el fondo mínimo, aunque los pasos no caigan en él
+    for d in fondos:
+        rect = Polygon([p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d, p0 + u * a + nv * d])
+        if tramo.intersection(rect).area >= LLENO_MINIMO * rect.area:
+            return float(d)
+    return None
+
+
 def lotes_de(q, ejes, metro):
     """Los lotes de la franja q, de unos LOTE_M de frente, a lo largo del eje que tiene delante (también en una calle
     que dobla): cada uno es el rectángulo de lo que q tiene entre dos perpendiculares al eje, con la fachada (el lado
-    del eje) como primer lado. Los que q no llena en un 60 %, de menos de la mitad de un lote o de menos de
-    FONDO_MINIMO_M de fondo (ahí no cabe una casa), no cuentan."""
+    del eje) como primer lado. El que q no llena en LLENO_MINIMO (a caballo de la pierna de una L) se acorta de fondo
+    hasta que la llene; los que ni así, de menos de la mitad de un lote o de menos de FONDO_MINIMO_M de fondo (ahí no
+    cabe una casa), no cuentan."""
     import shapely
     hasta = (HASTA_EL_EJE_M + TOLERANCIA_M + 1) / metro
     cerca = [e for e, d in zip(ejes, shapely.distance(np.array(ejes, dtype=object), q)) if d <= hasta]
@@ -232,8 +248,15 @@ def lotes_de(q, ejes, metro):
                 lote = [p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]
                 if Polygon(lote).intersection(usado).area > 1e-6:
                     continue
-                if (b - a) * metro < LOTE_M / 2 or (d1 - d0) * metro < FONDO_MINIMO_M or tramo.intersection(Polygon(lote)).area < .6 * Polygon(lote).area:
+                if (b - a) * metro < LOTE_M / 2 or (d1 - d0) * metro < FONDO_MINIMO_M:
                     continue
+                if tramo.intersection(Polygon(lote)).area < LLENO_MINIMO * Polygon(lote).area:
+                    # a caballo del borde de la pierna de una L, el rectángulo llega hasta el fondo de la pierna: el
+                    # lote es el de la fila sobre la calle, tan hondo como la franja lo llene (#775, Candilito)
+                    d1 = _fondo_lleno(tramo, p0, u, nv, a, b, d0, d1, metro)
+                    if d1 is None:
+                        continue
+                    lote = [p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]
                 salida.append([[float(c) for c in v] for v in lote])
                 usado = usado.union(Polygon(lote))
     return salida
