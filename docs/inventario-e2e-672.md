@@ -67,7 +67,8 @@ en `fueraDeSpecs.porArchivo` del JSON.
 Para cada `test(...)` (también `test.skip`/`only`/`fixme`/`fail` con título, dentro o fuera de `describe`), la
 herramienta junta el texto que se ejecuta:
 
-- el cuerpo;
+- el callback, sin el título: el nombre de la prueba no decide su grupo, pero sí cuentan los selectores y eventos
+  que el callback escribe como literales (`locator('canvas')`, `page.on('worker')`);
 - los ganchos `beforeEach`/`beforeAll`/`afterEach`/`afterAll` del archivo;
 - los ayudantes que alcanza, con sus llamadas entre ellos: las `function` y las `const f = (…) =>` del spec, y las
   que importa de módulos vecinos de `tests/e2e/` (`datos.js`, `capturas-epocas-lib.mjs`…).

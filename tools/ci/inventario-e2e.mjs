@@ -153,7 +153,7 @@ export function extraerPruebas(fuente, escaneo = escanear(fuente)) {
       linea: lineaDe(fuente, m.index),
       modo: m[1] ?? 'normal',
       enBucle: bucles.some(([desde, hasta]) => desde < m.index && m.index < hasta),
-      cuerpo: limpio.slice(abre, fin + 1),
+      cuerpo: limpio.slice(finTitulo + 1, fin + 1), // el callback, sin el título: el nombre no decide el grupo
       parametros: resto.slice(0, Math.max(0, resto.search(/=>|\)\s*\{/))),
     })
   }
@@ -336,16 +336,21 @@ function pruebasDe({ ruta, fuente }, modulos) {
 
 const redondeo = (x) => Math.round(x * 10) / 10
 
+/** Una ruta en su forma canónica (sin ./, barras dobles ni barra final), la misma para specs, módulos y duraciones. */
+export const rutaCanonica = (ruta) => posix.normalize(ruta.replace(/\\/g, '/')).replace(/^\.\//, '').replace(/(.)\/$/, '$1')
+const canonico = (f) => ({ ...f, ruta: rutaCanonica(f.ruta) })
+
 /** El inventario de una lista de specs ({ ruta, fuente }), con la duración por archivo si se conoce. */
 export function inventariar(specs, duraciones = {}, { otros = [] } = {}) {
-  const ordenados = [...specs].sort((x, y) => (x.ruta < y.ruta ? -1 : x.ruta > y.ruta ? 1 : 0))
-  const modulos = new Map(otros.map(({ ruta, fuente }) => [ruta, fuente]))
+  const porRuta = Object.fromEntries(Object.entries(duraciones).map(([r, s]) => [rutaCanonica(r), s]))
+  const ordenados = specs.map(canonico).sort((x, y) => (x.ruta < y.ruta ? -1 : x.ruta > y.ruta ? 1 : 0))
+  const modulos = new Map(otros.map(canonico).map(({ ruta, fuente }) => [ruta, fuente]))
   const pruebas = []
   const archivos = {}
   for (const spec of ordenados) {
     const propias = pruebasDe(spec, modulos)
     const porGrupo = (g) => propias.filter((p) => p.grupo === g).length
-    const segundos = duraciones[spec.ruta] ?? null
+    const segundos = porRuta[spec.ruta] ?? null
     archivos[spec.ruta] = {
       pruebas: propias.length, a: porGrupo('a'), b: porGrupo('b'), c: porGrupo('c'),
       waitForTimeout: cuenta(sinComentarios(spec.fuente), RE.espera), segundos,
@@ -362,7 +367,7 @@ export function inventariar(specs, duraciones = {}, { otros = [] } = {}) {
     .filter((p) => p.grupo === 'b')
     .sort((x, y) => (y.segundosEstimados ?? 0) - (x.segundosEstimados ?? 0) || (x.archivo < y.archivo ? -1 : x.archivo > y.archivo ? 1 : x.linea - y.linea))
     .map(({ archivo, titulo, linea, segundosEstimados, motivos }) => ({ archivo, titulo, linea, segundosEstimados, motivos }))
-  return { totales, fueraDeSpecs: esperasFuera(otros), archivos, pruebas, candidatas }
+  return { totales, fueraDeSpecs: esperasFuera(otros.map(canonico)), archivos, pruebas, candidatas }
 }
 
 /** waitForTimeout en los demás archivos de la carpeta (scripts de capturas, mediciones, ayudantes). */
@@ -401,7 +406,7 @@ function argumento(args, nombre, porDefecto) {
 }
 
 function main(args) {
-  const dir = argumento(args, '--dir', 'tests/e2e').replace(/\/$/, '')
+  const dir = rutaCanonica(argumento(args, '--dir', 'tests/e2e'))
   const rutaDuraciones = argumento(args, '--duraciones', 'tools/ci/duraciones.json')
   const json = argumento(args, '--json', null)
   const leer = (nombre) => ({ ruta: `${dir}/${nombre}`, fuente: readFileSync(`${dir}/${nombre}`, 'utf8') })
