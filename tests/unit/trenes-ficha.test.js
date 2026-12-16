@@ -33,6 +33,16 @@ describe('las fuentes de la ficha de los trenes', () => {
     }
   })
 
+  test('el nombre no dice «no cotejado» de una fuente que el catálogo registra como cotejada (#762)', () => {
+    // Arrange
+    const cotejadas = Object.keys(FUENTES_TRENES).filter((clave) => /Se cotejó/.test(RIELES.fuentes[clave]?.nota ?? ''))
+    // Act
+    const desfasadas = cotejadas.filter((clave) => /no cotejad/i.test(FUENTES_TRENES[clave].nombre))
+    // Assert
+    expect(cotejadas).toContain('gfv1891')
+    expect(desfasadas).toEqual([])
+  })
+
   test('están todas las que usa la tabla de servicio (src/trenes/servicio.js)', () => {
     for (const clave of clavesDeServicio()) expect(FUENTES_TRENES[clave], clave).toBeDefined()
   })

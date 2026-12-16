@@ -343,3 +343,17 @@ describe('la estación Santa Rosa del Ferrocarril Central (#564)', () => {
     }
   })
 })
+
+describe('el informe de 1891 en las notas de la estación de La Guaira (#762)', () => {
+  test('no lo da por «no cotejado»: el catálogo de rieles registra el cotejo de su transcripción', () => {
+    // Arrange
+    const rieles = JSON.parse(readFileSync(new URL('../../docs/evidencias/rieles.json', import.meta.url), 'utf8'))
+    const notas = estacionLaGuaira.verificar.filter((v) => /informe de 1891/.test(v))
+    // Act
+    const desfasadas = notas.filter((v) => /no cotejad/i.test(v))
+    // Assert
+    expect(rieles.fuentes.gfv1891.nota).toMatch(/Se cotejó/)
+    expect(notas.length).toBeGreaterThan(0)
+    expect(desfasadas).toEqual([])
+  })
+})
