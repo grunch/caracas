@@ -9,6 +9,11 @@ const METRO = 0.5
 const dossier = JSON.parse(readFileSync(new URL('../../docs/tranvias-georreferencia.json', import.meta.url), 'utf8'))
 const largoM = (eje) => eje.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - eje[i][0], p[1] - eje[i][1]), 0) * METRO
 const area = ([[a0, b0], [a1, b1], [a2, b2]]) => Math.abs((a1 - a0) * (b2 - b0) - (a2 - a0) * (b1 - b0)) / 2
+const dentro = ([x, y], [[a0, b0], [a1, b1], [a2, b2]]) => {
+  const lado = (ax, ay, bx, by) => (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+  const [s0, s1, s2] = [lado(a0, b0, a1, b1), lado(a1, b1, a2, b2), lado(a2, b2, a0, b0)]
+  return (s0 >= 0 && s1 >= 0 && s2 >= 0) || (s0 <= 0 && s1 <= 0 && s2 <= 0)
+}
 const distanciaM = ([x, y]) => Math.min(...EJES['1911'].flat().map(([a, b]) => Math.hypot(a - x, b - y))) * METRO
 
 describe('las líneas de tranvía de 1911 (#274)', () => {
@@ -96,6 +101,31 @@ describe('las líneas de tranvía de 1911 (#274)', () => {
     expect(bordes).toHaveLength(4)
     expect(bordes[2] - bordes[1]).toBeCloseTo(1.067, 4)
     for (const t of tris) expect(t.every(([, b]) => b < 0) || t.every(([, b]) => b > 0)).toBe(true)
+  })
+
+  it('en un giro cerrado los rieles conservan la trocha: el inglete limitado no los acerca al eje (#764)', () => {
+    // El eje real que empieza en [6947, 6438] gira 149,9° en [6934, 6442]: el inglete de franjaDeEje se limita y, con
+    // los rieles sacados de esa franja, la cara interior quedaba a 0,277 m del eje en la junta en vez de 0,5335 m.
+    const eje = EJES['1911'].find((e) => String(e[0]) === '6947,6438').slice(0, 3)
+    expect(eje).toEqual([[6947, 6438], [6934, 6442], [6947, 6445]])
+    const aM = ([px, py]) => [(px - MARCO_TRANVIAS.x) * METRO, (py - MARCO_TRANVIAS.y) * METRO]
+    const [p0, p1, p2] = eje.map(aM)
+    const distanciaARecta = ([a, b], [x0, y0], [x1, y1]) => Math.abs((x1 - x0) * (b - y0) - (y1 - y0) * (a - x0)) / Math.hypot(x1 - x0, y1 - y0)
+    const caras = [1.067 / 2, 1.067 / 2 + 0.07] // cara interior y exterior de cada riel
+    const tris = rielesElectricos(MARCO_TRANVIAS, eje)
+    // cada vértice de los rieles cae en una cara de riel: a esa distancia normal de uno de los dos tramos o, en el codo
+    // de la junta, a esa distancia del vértice del eje
+    const fuera = tris.flat().map((v) => Math.min(...caras.flatMap((c) => [
+      Math.abs(distanciaARecta(v, p0, p1) - c), Math.abs(distanciaARecta(v, p1, p2) - c), Math.abs(Math.hypot(v[0] - p1[0], v[1] - p1[1]) - c),
+    ])))
+    expect(Math.max(...fuera)).toBeLessThan(1e-6)
+    // por fuera del giro el riel no se abre: la bisectriz exterior pasa por riel a media cabeza
+    const [ux, uy] = [(p1[0] - p0[0]) / Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) - (p2[0] - p1[0]) / Math.hypot(p2[0] - p1[0], p2[1] - p1[1]),
+      (p1[1] - p0[1]) / Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) - (p2[1] - p1[1]) / Math.hypot(p2[0] - p1[0], p2[1] - p1[1])]
+    const medio = (caras[0] + caras[1]) / 2 / Math.hypot(ux, uy)
+    expect(tris.some((t) => dentro([p1[0] + ux * medio, p1[1] + uy * medio], t))).toBe(true)
+    const ladoMayor = (t) => Math.max(...t.map((v, i) => Math.hypot(t[(i + 1) % 3][0] - v[0], t[(i + 1) % 3][1] - v[1])))
+    expect(Math.max(...EJES['1911'].flatMap((e) => rielesElectricos(MARCO_TRANVIAS, e).map(ladoMayor)))).toBeLessThanOrEqual(LADO_MAXIMO_M)
   })
 
   it('el texto dice de dónde sale y lo que no dibuja', () => {
