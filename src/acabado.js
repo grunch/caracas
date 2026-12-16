@@ -41,6 +41,22 @@ const tiraSombra = (o) => o.isMesh && o.castShadow && Boolean(o.customDepthMater
 const esfera = new Sphere()
 
 /**
+ * La esfera de `o` en sus unidades: la propia de una malla instanciada o la de su geometría. Si todavía no la
+ * tiene (llegó entre dos cuadros: los árboles, antes de su primer `actualizar`), se calcula ahora, como lo hace
+ * three.js al dibujarla (Frustum.intersectsObject, solo con frustumCulled). Sin esto, el primer mapa la contaba
+ * al alcance, el render le ponía la esfera y el cuadro siguiente la descartaba y rehacía el mapa (#672).
+ */
+function esferaDe(o) {
+  if (o.boundingSphere !== undefined) {
+    if (o.boundingSphere === null && o.frustumCulled) o.computeBoundingSphere()
+    return o.boundingSphere
+  }
+  const g = o.geometry
+  if (g && !g.boundingSphere && o.frustumCulled) g.computeBoundingSphere()
+  return g?.boundingSphere ?? null
+}
+
+/**
  * ¿Queda `o` más lejos de `ojo` que su alcance de sombra? Lo marcado `userData.sombraCorta` (los árboles,
  * src/arboles.js) tiene el `corto`; lo marcado `userData.sombraLarga`, en la malla o en su grupo (las baldosas
  * de casas), el `largo`; lo demás no tiene. Con su esfera en el mundo (la propia de una malla
@@ -49,7 +65,7 @@ const esfera = new Sphere()
 function fueraDeAlcance(o, ojo, corto, largo = Infinity) {
   const alcance = o.userData.sombraCorta ? corto : (o.userData.sombraLarga || o.parent?.userData.sombraLarga) ? largo : Infinity
   if (!ojo || !(alcance < Infinity)) return false
-  const base = o.boundingSphere ?? o.geometry?.boundingSphere
+  const base = esferaDe(o)
   if (!base) return false
   esfera.copy(base).applyMatrix4(o.matrixWorld)
   return esfera.center.distanceTo(ojo) - esfera.radius > alcance
