@@ -202,8 +202,11 @@ perpendicular, de ±14 px, con el gris suavizado (gaussiano de 3 px). En cada pe
 (gris ≥ 150) es la banda, y el primer píxel oscuro a cada lado es su línea. Se descartan los perfiles con una banda de
 menos de 3,5 px o de más de 10 (una mancha, la boca de una calle) y los que se apartan más de 2 px de la mediana de
 sus ocho vecinos: quedan 151 de 188. La banda mide de 3,5 a 9,5 px, con mediana de 6,5 px (unos 6 m). La línea norte,
-simplificada a 0,75 px, es el nuevo borde de `U1843-0306`; la línea sur, el de las otras tres. Los demás lados de
-cada manzana quedan donde los puso el censo. La revisión está en
+simplificada a 0,75 px, es el nuevo borde de `U1843-0306`; la línea sur, el de las otras tres. Cada borde termina
+donde su línea corta el lado contiguo del censo, así que los demás lados de cada manzana quedan donde los puso el
+censo: en los lados verticales, en la x del lado; en las esquinas noreste de `U1843-0306` y de `U1843-0318`, en la
+intersección del último tramo medido con el lado diagonal o el este-oeste (CodeRabbit en #784: el último perfil
+quedaba a 1,06 y 3,42 px de esos lados). La revisión está en
 `specs/auditoria-1843/revision-dudosas/camino-la-vega-1843.json`; uno de cada dos medios de la banda, en
 `tools/geo/tests/test_camino_la_vega_1843.py`.
 
@@ -213,10 +216,10 @@ cada manzana quedan donde los puso el censo. La revisión está en
 | | Antes | Después |
 |---|---|---|
 | Medios de la banda dentro de una manzana del sitio en 1843 (una por manzana que lo tapa) | 72: `U1843-0306-A0` 26, `U1843-0308-A0` 28, `V1772-36283-0-0` 12, `U1843-0306-A1` 3, `V1772-36247-0-0` 2, `U1843-0318-A0` 1 | 14: `V1772-06557-08312-0-0` 12 y `V1772-06449-08089-0-0` 2 (las mismas dos heredadas de 1772, con los ids estables que `main` ya genera) |
-| `U1843-0306-A0` / `-A1` | 46.771 m², 18 casas / 3.523 m², 6 | 45.095 m², 18 / 3.234 m², 5 |
+| `U1843-0306-A0` / `-A1` | 46.771 m², 18 casas / 3.523 m², 6 | 45.095 m², 18 / 3.262 m², 5 |
 | `U1843-0308-A0` | 32.853 m², 17 casas | 31.335 m², 17 |
 | `U1843-0310-A0` | 12.847 m², 11 casas | 13.984 m², 11 |
-| `U1843-0318-A0` | 9.007 m², 8 casas | 8.926 m², 8 |
+| `U1843-0318-A0` | 9.007 m², 8 casas | 9.014 m², 8 |
 
 `U1843-0310-A0` crece porque en el tramo oeste, donde la banda baja en V, el censo la cortaba por encima de la línea
 sur. Las dos manzanas que quedan sobre el camino, al este, entre la boca de la cuadrícula y la 113, son envolventes de
