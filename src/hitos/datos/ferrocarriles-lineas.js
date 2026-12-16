@@ -85,12 +85,28 @@ export const puentesCentral = Object.freeze([
     [[15117, 8191], [15120, 8187], [15138, 8192], [15139, 8196]],
   ] },
 ])
-const central = linea('sabana-grande')
-const centralConPuentes = {
-  ...central,
-  triangulos: central.triangulos.concat(puentesCentral.flatMap((p) => p.trazos)
+// El mismo signo en la vía del Gran Ferrocarril entre El Calvario y Palo Grande, leído igual («puentesCalvario1936»):
+// donde la vía pasa sobre el callejón «G», al pie de El Paradero, y en la calle Sucre, al oeste de El Carmen, donde el
+// plano no dibuja qué pasa por debajo.
+export const puentesCalvario = Object.freeze([
+  { donde: 'callejón «G»', trazos: [
+    [[6415, 8159], [6416, 8162], [6452, 8153], [6452, 8148]],
+    [[6422, 8177], [6422, 8173], [6455, 8165], [6457, 8168]],
+  ] },
+  { donde: 'calle Sucre', trazos: [
+    [[5769, 8613], [5769, 8617], [5783, 8619], [5785, 8615]],
+    [[5766, 8630], [5768, 8627], [5782, 8629], [5782, 8632]],
+  ] },
+])
+/** Una línea con los trazos de sus signos de puente, con el grosor del dibujo. */
+const conTrazos = (parte, puentes) => ({
+  ...parte,
+  triangulos: parte.triangulos.concat(puentes.flatMap((p) => p.trazos)
     .flatMap((t) => lechoDeVia(MARCO_LINEAS, t, ANCHO_TRAZO_PUENTE_M))),
-}
+})
+const calvarioConPuentes = conTrazos(linea('calvario'), puentesCalvario)
+const central = linea('sabana-grande')
+const centralConPuentes = conTrazos(central, puentesCentral)
 
 export const lineasFerrocarril = Object.freeze({
   // Nace en 1889, con las vías que dibuja el plano de Mestre; en 1911, las del plano de Razetti, y desde 1936 las de su
@@ -98,14 +114,14 @@ export const lineasFerrocarril = Object.freeze({
   id: 'lineas-ferrocarril', nombre: 'Vías de ferrocarril fuera de los patios (1889, 1911 y 1936)', ...MARCO_LINEAS, nace: 3, muere: 0,
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
   partes: [
-    linea('catia'), linea('calvario'), centralConPuentes, viaConPuente,
+    linea('catia'), calvarioConPuentes, centralConPuentes, viaConPuente,
     linea1889('la-guaira'), linea1889('gran-ferrocarril'), linea1889('central'), linea1889('el-valle'),
     linea1911('la-guaira'), linea1911('gran-ferrocarril'), linea1911('central'),
   ],
   fuente: `${P89} (el texto «Datos generales»: «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle»; el trazo ajedrezado de «Ferrocarril La Guaira a Caracas», que sale del patio de la «Estación» al noroeste hacia «La Guayra» y al sur hasta el Paseo El Calvario, lo cruza con dos líneas finas de trazos y sigue por la Pedrera de San Felipe y El Guarataro hasta el borde; el que sale de la «Estación» del Central hacia «Ferrocarril Central Petare →», y el que sale de la «Estación del Ferrocarril del Valle», junto al Puente de Hierro); ${P11} (el signo «Ferrocarriles» de su leyenda, una línea negra gruesa con trazos blancos por dentro: el que sale del patio de la «Estación Caracas» al noroeste y sigue al oeste por debajo de Agua Salud hasta el rótulo «F. L. G. C.»; el que sale al sur del mismo patio y termina en una barra al pie de El Calvario, el que empieza en otra barra al sur del cerro y baja por Luzón, Brisas, La Cruz y Pueblo Nuevo hasta la «Est. Palo Gr.», y el que sigue al suroeste, junto al Matadero, con el rótulo «G. F. V.»; y el que sale al este de la «Estación del F. C.» del Central); ${P36} (el trazo ajedrezado de las vías: la de La Guaira, que baja por Catia junto al rótulo «Carretera Caracas–La Guaira», la que sube de Palo Grande por Potrerito hasta el pie de El Calvario y la del Central por Sabana Grande hasta el borde del dibujo); ${P46} (todavía dibuja las vías en Catia y, en Sabana Grande, una línea de trazos con el rótulo «Calle La Línea» sobre la traza del Central; leído reducido a 2 m por píxel, docs/rieles-evidencia.md); ${CILENTO} (el Gran Ferrocarril salía de la estación Caracas en Caño Amarillo, pasaba el túnel de El Calvario y seguía a Palo Grande y Antímano, p. 15); ${MORRISON_LG} (la línea de La Guaira no vuelve a operar tras las tormentas de 1951); ${MORRISON_TR} (el Central lleva tranvías eléctricos hasta Petare desde 1907 y quita la electrificación más allá de Sabana Grande en 1933)`,
   verificar: [
     'Cada vía es la línea media del signo del plano de 1936: el camino más oscuro del trazo negro entre puntos guía leídos a mano, comprobado encima del plano (docs/ferrocarriles-georreferencia.json). Donde la vía es doble (Catia, junto al río Caroata) se dibuja una sola, la del norte.',
-    'El ancho del lecho (2,5 m) es el del signo de la vía en el plano de 1936, no una medida, como en los patios. Al suroeste del Antiguo Matadero se dibuja el signo del puente sobre la quebrada. En Sabana Grande, la del Central cruza dos quebradas rotuladas con el mismo signo, dos trazos finos que abren sus puntas a cada lado de la vía: la «Qbda. Canoa», a unos 190 m de vía del patio, y la «Qbda. Maripérez», a unos 620 m; se dibujan sus trazos, con el grosor del dibujo (1 m). La quebrada de orillas rayadas que baja junto a la avenida Los Cedros, sin rótulo en esa parte de la hoja, a unos 1,37 km, llega a la vía sin signo de puente: el plano no dice si pasa por una alcantarilla y no se dibuja nada. Se conservan los cruces a ras del terreno. No se dibujan rieles, durmientes, cambios ni estaciones intermedias.',
+    'El ancho del lecho (2,5 m) es el del signo de la vía en el plano de 1936, no una medida, como en los patios. Al suroeste del Antiguo Matadero se dibuja el signo del puente sobre la quebrada. En Sabana Grande, la del Central cruza dos quebradas rotuladas con el mismo signo, dos trazos finos que abren sus puntas a cada lado de la vía: la «Qbda. Canoa», a unos 190 m de vía del patio, y la «Qbda. Maripérez», a unos 620 m; se dibujan sus trazos, con el grosor del dibujo (1 m). La quebrada de orillas rayadas que baja junto a la avenida Los Cedros, sin rótulo en esa parte de la hoja, a unos 1,37 km, llega a la vía sin signo de puente: el plano no dice si pasa por una alcantarilla y no se dibuja nada. En la del Gran Ferrocarril, entre El Calvario y Palo Grande, el plano dibuja el mismo signo dos veces y no cruza ninguna quebrada: donde la vía pasa sobre el callejón «G», al pie de El Paradero, a unos 520 m de vía del pie de El Calvario, con trazos de 17 y 18,5 m; y en la calle Sucre, al oeste de El Carmen, a unos 1.000 m, con trazos de 7 m. Ahí el plano no dibuja qué pasa por debajo: una línea fina llega del noroeste hasta el signo y no sigue al sur. Se dibujan sus trazos, con el grosor del dibujo (1 m). Se conservan los cruces a ras del terreno. No se dibujan rieles, durmientes, cambios ni estaciones intermedias.',
     'El túnel de El Calvario no se dibuja: entre el sur del patio de Caño Amarillo y el pie de El Calvario el plano no tiene vía. Dónde están sus bocas y cuánto mide no se pudo documentar; la vía del Gran Ferrocarril empieza donde el plano la empieza a dibujar.',
     'El plano de 1936 interrumpe la línea al norte de Blandín. Se conservan los dos tramos separados, sin prolongar el recorrido del tren por el vacío. La del Gran Ferrocarril hacia Antímano se sigue por Bella Vista hasta el marco del DCN. En 1911 se conserva el trazado de Razetti.',
     'En 1889 las vías son las que dibuja el plano de Mestre (src/hitos/datos/ferrocarriles-vias-1889.js): el camino más oscuro del trazo ajedrezado entre guías leídas a mano, donde lo pone el calce del plano (docs/ferrocarriles-georreferencia.json, «lineas1889»). El plano no rotula la vía que sale al sur del patio de Caño Amarillo: que sea la del Gran Ferrocarril es una inferencia. La sostienen el texto del plano, que cuenta entre las cuatro líneas la de «Antímano (Gran Ferrocarril de Venezuela)»; el signo, el mismo de la línea de La Guaira; el recorrido, el que Cilento da al Gran Ferrocarril (de la estación de Caño Amarillo por el túnel de El Calvario hacia Antímano); y el túnel mismo, que el plano dibuja bajo el Paseo El Calvario. Su primer tramo abre en 1890 (llega a Las Adjuntas en febrero): si en 1889 la vía estaba en obra o en servicio, el plano no lo dice.',

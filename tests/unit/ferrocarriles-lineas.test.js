@@ -377,11 +377,15 @@ describe('los signos de puente en la vía del Gran Ferrocarril entre El Calvario
     }
   })
 
-  test('cada trazo es corto, como el signo del plano (de 5 a 20 m), y abre sus extremos hacia afuera', () => {
-    for (const p of puentesCalvario) {
+  test('cada trazo es corto, como el signo del plano (de 5 a 20 m entre sus codos), y abre sus extremos hacia afuera', () => {
+    const evidencia = GEO.puentesCalvario1936.puentes
+    for (const [k, p] of puentesCalvario.entries()) {
       for (const [i, t] of p.trazos.entries()) {
-        expect(largoM(t), p.donde).toBeGreaterThan(5)
-        expect(largoM(t), p.donde).toBeLessThan(20)
+        // el largo entre los dos codos, sin las puntas dobladas: el que anota la evidencia
+        const recto = largoM(t.slice(1, -1))
+        expect(recto, p.donde).toBeGreaterThan(5)
+        expect(recto, p.donde).toBeLessThan(20)
+        expect(Math.abs(recto - evidencia[k].largoTrazosM[i]), `${p.donde} ${i}`).toBeLessThan(1)
         const lejos = (q) => ladoDe(q).d
         expect(lejos(t[0]), `${p.donde} ${i}`).toBeGreaterThan(lejos(t[1]))
         expect(lejos(t.at(-1)), `${p.donde} ${i}`).toBeGreaterThan(lejos(t.at(-2)))

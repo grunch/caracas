@@ -3072,5 +3072,66 @@
       "Los puentes en 1889 y 1911: la vía de 1889 no llega a esas quebradas y la de 1911 termina unos 30 m al este de donde el plano de Razetti cruza una quebrada con un trazo corto, en (14232, 7882) de su calce, a 48 m del cruce de la Canoa de 1936. No se comprobó que ese trazo sea el signo de puente de la leyenda: queda sin dibujar.",
       "Los cruces a nivel con calles y caminos: siguen a ras del terreno, como en el resto de las líneas."
     ]
+  },
+  "puentesCalvario1936": {
+    "que": "Los signos de puente que el plano DCN de 1936 (https://archive.org/details/WCWdb_18053) dibuja sobre la vía del Gran Ferrocarril entre el pie de El Calvario y el patio de Palo Grande («calvario», 1.235 m). Se dibujan en src/hitos/datos/ferrocarriles-lineas.js («puentesCalvario»), con la vía, desde 1936 y en 1946.",
+    "metodo": [
+      "Se recorrió la vía «calvario» de 1936 sobre fuentes/derivados/1936/mosaico.tif enderezada a lo largo de su polilínea, en una tira de ±30 px a 3 px de pantalla por px del mosaico, buscando signos sobre la vía y cruces con el trazo azul de una quebrada.",
+      "En cada signo, la imagen se remuestreó en un marco girado con la vía (u a lo largo, v de través) y se anotaron, fila por fila, los píxeles con más de 30 % de oscuridad. Cada trazo va de una punta abierta a la otra; las puntas y los codos se leyeron de esas filas y se comprobaron dibujados encima del plano a 8 y 12 px de pantalla por px. El error de lectura es de 1 o 2 px (0,5 a 1 m).",
+      "El signo es el mismo que el del Antiguo Matadero («bordesPuenteMatadero») y el de las quebradas Canoa y Maripérez («puentesCentral1936»): dos líneas finas, una a cada lado de la vía, con las puntas dobladas hacia afuera. El plano no trae leyenda que lo nombre y no da luz, material, cota del tablero ni alzado.",
+      "La distancia por la vía se mide desde la punta de la vía de 1936 al pie de El Calvario (7041, 7411), proyectando el centro del signo sobre la polilínea de «calvario»."
+    ],
+    "puentes": [
+      {
+        "donde": "callejón «G»",
+        "rotulo": "Callejón \"G\"",
+        "rotuloEn": [
+          6505,
+          8220
+        ],
+        "cruce": [
+          6436,
+          8163
+        ],
+        "mDeVia": 524,
+        "largoTrazosM": [
+          18.6,
+          17.0
+        ],
+        "separacionM": 6.0,
+        "debajo": "El callejón: sus dos bordes bajan del noroeste, entre El Paradero y la manzana del oeste, pasan bajo el signo y siguen al sureste junto al rótulo «Callejón \"G\"».",
+        "lectura": "El signo encierra la vía a unos 3 m a cada lado de la línea media de su trazo negro. Ahí la línea leída de la vía («calvario») queda unos 2 m al sur del centro del signo: el camino más oscuro tomó parte del trazo sur, como en la Canoa. No se corrige aquí: la ruta del tren usa esa línea."
+      },
+      {
+        "donde": "calle Sucre",
+        "rotulo": null,
+        "rotuloEn": null,
+        "cruce": [
+          5775,
+          8623
+        ],
+        "mDeVia": 996,
+        "largoTrazosM": [
+          7.1,
+          7.1
+        ],
+        "separacionM": 5.3,
+        "debajo": "No se sabe. La vía corre por la calle Sucre, al oeste de El Carmen y al norte del rótulo «Palo Grande». Una línea negra fina llega del noroeste, curvada, hasta la punta norte del signo y no sigue al sur; no hay trazo azul ni calle que pase por debajo. El plano no dice si es un puente sobre un cauce cubierto, una alcantarilla u otra cosa.",
+        "lectura": "Es el signo más corto de los leídos en las vías de 1936. Encierra la vía a unos 2,5 m a cada lado de su línea media, que aquí coincide con la línea leída de la vía."
+      }
+    ],
+    "sinSigno": [
+      {
+        "donde": "El resto de la vía, de 1.235 m",
+        "lectura": "No hay otro signo sobre la vía ni cruza ningún trazo azul de quebrada. Donde cruza calles y caminos sin signo, sigue a ras del terreno, como en el resto de las líneas."
+      }
+    ],
+    "anchoTrazoM": 1,
+    "noSeDibuja": [
+      "Las barandas, el tablero o los estribos: el signo es gráfico. La separación entre los dos trazos (5 a 6 m) es la del dibujo, no el ancho de una obra.",
+      "Lo que pasa bajo el signo de la calle Sucre: el plano no lo dibuja.",
+      "Los puentes de esa vía en 1889 y 1911: no se buscaron en los planos de Mestre ni de Razetti.",
+      "La vía de La Guaira por Catia («catia»): sus cruces quedan por recorrer."
+    ]
   }
 }
