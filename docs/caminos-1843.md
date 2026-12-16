@@ -1,9 +1,13 @@
-# El camino de Catia del plano de 1843 en el sitio (#270)
+# Los caminos de Catia y de Sabana Grande del plano de 1843 en el sitio (#270)
 
 Paso de [#270](https://github.com/grunch/caracas/issues/270). La ficha de evidencias de cada camino, por plano y por
 fuente, está en [`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md); los caminos de 1889, en
 [`caminos-1889.md`](caminos-1889.md); las salidas de Candelaria y del Valle de 1843, en
 [`candelaria-1843.md`](candelaria-1843.md). Aquí va lo que se dibuja, cómo se leyó y qué queda.
+
+Dos caminos: el de Catia (#757), en las secciones que siguen, y el de Sabana Grande, en
+[su propia sección](#el-camino-de-sabana-grande-y). Lo que no se dibuja de ninguno, y los signos de La Guaira y La Vega,
+al final.
 
 ## Qué se dibuja
 
@@ -69,14 +73,108 @@ Con los datos del release `datos-2026-12-09-5a40727`:
 
 La medición de rendimiento y las capturas van en el PR.
 
+## El camino de Sabana Grande (y)
+
+### Qué se dibuja
+
+En la época de 1843, y solo en ella, el camino junto al que el plano pone la letra **y** de la leyenda, «Camino de
+Sabana Grande»:
+
+| Camino | Eje (px del mosaico de 1936) | Largo | Desde | Hasta |
+|---|---|---:|---|---|
+| «Camino de Sabana Grande» (y) | (11612, 7251,2) → (11956, 7315,8) → (12058,2, 7338,5) → (12192,6, 7377) → (12472,1, 7434,3) → (12605,5, 7475,9) → (12657,4, 7499,4) → (12732,8, 7546,3) | 583 m | el primer perfil al este del puente de Anauco (f) | el último perfil que el plano de 1889 confirma, unos 50 m antes del marco del dibujo |
+
+Es la misma franja de tierra de 4 m del hito `caminos-1843`, con su marca (`obra-vial`, en el vértice
+(12058,2, 7338,5)) y su ficha de 1843.
+
+### Cómo se leyó
+
+**La letra.** La y está en el borde este del dibujo, hacia (4935, 2685) del facsímil, al sur de un camino de dos líneas
+que corre de oeste a este hasta el marco. Siguiendo ese camino hacia el oeste se llega al puente de Anauco (f) y, del
+otro lado del río, a la x de la Alcabala de Candelaria: es la continuación de la salida que dibuja #751
+([`candelaria-1843.md`](candelaria-1843.md)). Entre el puente y el marco pasa entre huertas (las unidades `U1843-0203`,
+`U1843-0204` y `U1843-0205` de la referencia de 1843) y, al final, por campo abierto, curvándose al sureste.
+
+**Fuera del calce.** El plano calzado (`fuentes/derivados/1843/calzado.tif`) termina en x 11596 del mosaico, justo en
+el Anauco, y el punto de control más oriental del calce está en x 10994. El camino de la y queda entero al este. Por
+eso no se lee sobre el plano calzado sino en el facsímil (`fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler/original.tiff`),
+y cada punto se lleva al mosaico con el calce del plano (`Calce.a_1936` de `tools/geo/calce.py`, ajustado con los 57
+puntos de `tools/geo/gcp/calce-1843-nypl-jesurun-facsimil-muller-stapler.json`): es la misma proyección con que
+`tools/geo/referencia_1843.py` lleva al mosaico las manzanas de 1843, así que el camino y sus huertas quedan en el
+mismo marco. Al este de los puntos de control esa proyección es una extrapolación; el plano de 1889 la pone a prueba
+(abajo).
+
+**El perfil.** Un perfil por columna del facsímil (cada 15 px hasta la columna 4715 y cada 6 px desde la 4805): en la
+media de tres columnas, desde una guía puesta a ojo dentro del camino, se sube y se baja hasta el primer píxel con gris
+< 120. Esos son los bordes de la banda blanca entre las dos líneas, y el medio de la banda es el punto del eje. Se
+descartan las columnas donde la banda mide menos de 6 px: una mancha o el rayado de una huerta dentro del camino
+(columnas 4430, sobre el puente, 4535, 4550, 4565, 4580, 4610 y 4685). Entre las columnas 4715 y 4805 el camino pasa
+entre las dos huertas sin línea por el norte: no hay perfil. Quedan 37 perfiles de la columna 4445 a la 4943 (la tabla
+completa, ya en px del mosaico, está en `tests/unit/caminos-1843.test.js`); el eje es esa fila simplificada con
+Douglas-Peucker a 3 px, ocho vértices que pasan a menos de 1,4 m de cada perfil (el test pide menos de 1,5 m). Las dos
+líneas van a unos 10 px del facsímil, unos 11 m.
+
+**La prueba de 1889.** El plano de Mestre de 1889 está calzado aparte (`fuentes/derivados/1889/calzado.tif`, p90
+13,11 m) y su recorte sí llega hasta x 15838. Dibuja el mismo camino: sale de la esquina «Alcabala», cruza el Anauco y
+sigue al este con doble trazo (y, en 1889, con el tranvía por el medio). Su eje, el medio de las dos líneas exteriores
+en un perfil por columna cada 25 px del mosaico (gris < 150, las dos líneas a 18–28 px), está también en el test. Cada
+perfil de 1843 cae a menos de 15,5 m de ese eje, por debajo de 18,27 m, el p90 del calce de 1843. En los siete perfiles
+siguientes, de la columna 4949 al marco, el dibujo de 1843 se curva al sureste y el de 1889 sigue recto: la distancia
+pasa de 19,1 a 38,9 m. Ahí termina la franja.
+
+| Columna del facsímil | Borde norte (fila) | Borde sur (fila) | Medio, en el mosaico | Al eje de 1889 (m) |
+|---:|---:|---:|---|---:|
+| 4445 | 2631,5 | 2638,5 | (11612,0, 7251,2) | 13,4 |
+| 4490 | 2629,5 | 2636,5 | (11715,9, 7268,6) | 8,1 |
+| 4595 | 2628,5 | 2634,5 | (11956,0, 7315,8) | 5,3 |
+| 4655 | 2629,5 | 2637,5 | (12091,7, 7348,9) | 8,9 |
+| 4715 | 2633,5 | 2639,5 | (12226,7, 7384,2) | 1,9 |
+| 4805 | 2631,5 | 2640,5 | (12431,2, 7425,8) | 15,5 |
+| 4841 | 2632,5 | 2641,5 | (12512,5, 7445,0) | 12,9 |
+| 4877 | 2637,5 | 2644,5 | (12592,3, 7470,9) | 7,6 |
+| 4913 | 2645,5 | 2654,5 | (12669,8, 7507,8) | 3,4 |
+| 4943 | 2656,5 | 2665,5 | (12732,8, 7546,3) | 14,9 |
+| 4949 (no se dibuja) | 2660,5 | 2668,5 | (12744,8, 7556,9) | 19,1 |
+| 4983 (junto al marco) | 2676,5 | 2684,5 | (12814,5, 7608,3) | 38,9 |
+
+### Decisiones
+
+- **Solo lo que dos planos sostienen.** Fuera del calce, la posición de 1843 es una extrapolación. Se dibuja solo donde
+  el plano de 1889, calzado por su cuenta, pone el mismo camino a menos del error del calce de 1843. No es una prueba
+  de que el camino no se moviera entre 1843 y 1889: es la prueba de que la extrapolación no se aparta del lugar que
+  otro plano da para la misma vía más de lo que el calce de 1843 se aparta dentro de la ciudad.
+- **No se cruza el Anauco.** La franja empieza en el primer perfil al este del puente (f), unos 43 m después de donde
+  termina la salida de la Alcabala de Candelaria. El puente no se modela: ningún plano da su forma.
+- **4 m de ancho**, como los demás caminos: las dos líneas a unos 11 m son el signo del plano, no una medida.
+- **La proyección de la referencia de 1843.** Se usa `Calce.a_1936`, no el plano calzado (que es la inversa, ajustada
+  aparte): dentro del recorte las dos difieren en hasta unos 4 m (en su borde este), pero fuera de él la referencia de manzanas usa la
+  primera, y el camino tiene que quedar en el mismo marco que las huertas que lo bordean.
+- **Nada se corta.** Ninguna agua acreditada en 1843 cruza el eje (`tramosDeVia`, R10).
+
+### Medido
+
+Con los datos del release `datos-2026-12-09-5a40727`:
+
+| | Resultado |
+|---|---|
+| Rejilla de colisión del modo a pie en 1843 (`rejillaComoElVisor`), cada 1 m sobre el eje y a ±2, ±4, ±6 y ±12 m | 0 choques en 587 muestras sobre el eje y a ±2 m; a ±4 m, 10 de un lado y 0 del otro; a ±6 y ±12 m, las casas de las huertas que bordean el camino. En 1772, 0 en todas |
+| Distancia del eje al borde (`limite`) de las manzanas del sitio en 1843 (`fuentes/derivados/epocas/manzanas-1843-informe.json`) | `U1843-0204-A0` 2,6 m, `U1843-0205-A0` 3,8 m, `U1843-0203-A0` 4,0 m (el test pide que la orilla quede a más de 0,5 m) |
+| Triángulos de la franja | 82 (el hito pasa de 80 a 162) |
+| R13 | el hito no tiene planta: no cambia ningún paso de datos |
+
+El rectángulo simplificado (`poligono`) de `U1843-0205-A0` en el informe cubre la franja en unos 42 m: su borde sur
+corta la esquina que la referencia dibuja junto al camino. El borde de la manzana es su `limite` (como en
+`tools/geo/hitos_manzanas.py`), y ninguna casa de la rejilla cae en la franja.
+
 ## Lo que no se dibuja, y por qué
 
 | Camino | Época | Por qué no |
 |---|---|---|
 | Camino de Catia más allá del signo o de la cuadrícula | 1843 | El plano calzado no lo dibuja al noroeste del signo, y al este no se separa de la cuadrícula. |
-| Camino de La Guaira (z) y Puerta de La Guaira (v) | 1843 | La v queda fuera del calce con la hoja de 1936 (`issue-267-equipamientos.md`). La z se ve junto a ella, en el borde norte del dibujo, pero nadie leyó su posición: sigue como pista abierta. |
-| Camino de La Vega (+) | 1843 | La leyenda lo enumera con una cruz; nadie ubicó el signo en el dibujo, que termina por el oeste en x 6202, cerca del eje de 1772 (x 5923 a 6332). |
-| Camino de Sabana Grande (y) | 1843 | La letra no está ubicada. La salida de Candelaria hacia el Anauco, que va en esa dirección, ya se dibuja (#751). |
+| Camino de Sabana Grande en los últimos 50 m antes del marco | 1843 | El dibujo de 1843 se curva al sureste y se aparta del de 1889 más que el p90 del calce: con la extrapolación, no se puede saber dónde estaba. |
+| Puente de Anauco (f) | 1843 | Ningún plano da su forma; las dos franjas se detienen a cada lado. |
+| Camino de La Guaira (z) y Puerta de La Guaira (v) | 1843 | Ubicadas en el facsímil: la z hacia (2458, 1192), en el borde norte, sobre un camino de línea punteada que baja al sur-sureste hasta la punta norte de La Pastora, y la v hacia (2472, 1253), junto a dos edificios a sus lados. Todo queda al norte del recorte calzado (que empieza en y 4136 del mosaico) y de los puntos de control (ninguno al norte de la fila 1700 del facsímil). Extrapolado con el calce, el camino cae, a ojo, unos 50 a 80 m al este del «Camino viejo de la Guaira» de 1889: no hay un segundo plano que confirme el lugar, y no se dibuja. |
+| Camino de La Vega (+) | 1843 | La + está en el facsímil hacia (1782, 3665), en el marco oeste, sobre el camino de dos líneas que sale de San Juan (al oeste de la cuadra de Capuchinos, S) hacia el oeste-suroeste. El signo queda unos 540 m al oeste del recorte calzado; lo que sí entra en el calce, de x 6202 a la cuadrícula de San Juan, es una calle entre manzanas de la parroquia, y en el sitio una línea puesta a ojo sobre ella, de (6202, 8533) a (6735, 8300), cruza las manzanas `V1772-36283-0-0`, `U1843-0306-A0` y `U1843-0306-A1`: dibujarla pide antes corregir esas manzanas, y eso es regenerar los datos (R7). |
 
 ## La manzana del final
 

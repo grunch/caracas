@@ -12,6 +12,24 @@ Los datos viven en [`evidencias/rieles.json`](evidencias/rieles.json), con la fi
 hecho, certeza, contradicciones sin resolver y lo que no se pudo documentar. Las tablas que siguen a la marca de
 abajo se generan desde ahí; `tests/unit/rieles.test.js` comprueba que no se desfasen.
 
+## Material rodante eléctrico hacia 1911
+
+La tabla distingue la empresa que explotaba el coche, el constructor de su carrocería y el proveedor de su tren de ruedas. La fecha de un encargo puede preceder a la puesta en servicio. [Cilento, apartado sobre Caracas y nota 41](https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5) remite a [Allen Morrison, historia gráfica y pies de imagen](https://tramz.com/ve/cs/cs.html); ambas narraciones comparten fuentes.
+
+| Fecha y empresa | Familia y fabricante de la carrocería | Bogie o bastidor | Evidencia visual y certeza |
+| --- | --- | --- | --- |
+| 1906–1907 · Tranvías Eléctricos de Caracas | Stephenson. Pruebas en octubre de 1906 y apertura al Valle en enero de 1907. | Proveedor sin identificar. | Morrison atribuye tentativamente un coche con número 2 a esta familia. Otra postal lleva el mismo número y muestra un diseño diferente. Identificación individual incierta. |
+| Pedido de 1907 · Tranvías Eléctricos de Caracas | 30 coches encargados a Milnes Voss, Birkenhead. | La atribución del bastidor de un coche importado concreto requiere una orden de fábrica. | Pedido documentado por Morrison. El parecido exterior con otros coches de la red impide atribuir por sí solo una foto a este lote. |
+| Primera electrificación · talleres locales de Caracas | Coches armados localmente. El taller y los números de flota de cada unidad quedan por confirmar. | Cilento atribuye a United Electric Co., Preston, los conjuntos de ruedas de coches de fabricación local. | Atribución escrita a la familia. Falta una placa, plano con número de pedido o fotografía fechada que ligue un bastidor concreto a un coche caraqueño activo en 1911. |
+| Pedido de 1909 · Tranvías Eléctricos de Caracas | J. G. Brill, Filadelfia, números previstos 35–37. | Proveedor del conjunto específico sin identificar. | Ocho bancos según la descripción de la ilustración de fábrica en *Brill Magazine*, febrero de 1910, p. 53, reproducida por Morrison. La foto de fábrica del 41 corresponde a otro lote, de 1914, y muestra el coche antes de montar el bastidor. |
+| Compras de 1924–1927 · Tranvías Eléctricos de Caracas | Compras a Brill y Brush y nuevos montajes en Venezuela. | Nuevo suministro de motores y bastidores de United Electric. | Cronología posterior documentada por Cilento y Morrison. Sus fotografías corresponden a una flota posterior a la escena de 1911. |
+
+**Referencias visuales caraqueñas.** A. Guerra Toro publicó en *El Cojo Ilustrado* n.º 397 (1 de julio de 1908) vistas de la estación de carros (p. 395), del servicio de las avenidas Este y Norte y El Paraíso (p. 396) y del cruce de La Torre (p. 397). La identificación y las páginas proceden del índice de Navarrete. Los pies identifican lugares y servicios; la autoría industrial del bastidor sigue abierta. Licencia de las reproducciones sin verificar. [Navarrete, nota 134](https://www.in-cubadora.com/wp-content/uploads/2022/04/Jose-Antonio-Navarrete.-Fotografiando-en-America-Latina.-Ensayos-de-critica-historica-segunda-edicion-revisada-y-ampliada.-Montevideo-Centro-de-Fotografia-Ediciones-2017.pdf#page=112).
+
+Morrison reproduce además el patio y la cochera de la avenida Este con Vollmer, publicados por el Ministerio de Obras Públicas en abril de 1911, y la ilustración de Brill de 1910. La primera documenta el depósito en el corte del visor; la segunda identifica un fabricante de coches. Licencia de ambas reproducciones y de las postales de la colección Morrison sin verificar. Se enlazan para consulta. [Fotografías, procedencias y pies de Morrison](https://tramz.com/ve/cs/cs.html).
+
+**Comparación porteña.** Amigos del Tranvía identifica el Peregrino n.º 291 como United Electric de Preston de 1908. Buenos Aires documenta por separado los cuatro coches ingleses de Preston de la Línea A y los 46 coches de carrocería belga de La Brugeoise. Las imágenes de restauración son testimonios de esas unidades argentinas; su licencia de reproducción está sin verificar. El visor mantiene el coche caraqueño de 1911 como ilustración de la tracción eléctrica. Para añadir un detalle de Preston hace falta identificar su forma en una unidad local. [Catálogo de Amigos del Tranvía](https://tranvia.org.ar/flota/index.html) · [Buenos Aires, historia de la flota](https://buenosaires.gob.ar/sites/default/files/media/document/2017/08/23/7423dc6be8b67ceda83e9a95a5fb4d5b8af73d39.pdf#page=48).
+
 ## Qué se hizo y cómo
 
 - **Planos.** Se leyeron recortes con rejilla de los planos de 1889 (Mestre), 1911 (Razetti), 1936 (DCN) y 1946

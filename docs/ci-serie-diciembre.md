@@ -32,3 +32,16 @@ Todos los valores están en segundos. Espera va desde la creación hasta el fin 
 Los percentiles usan el rango más próximo. La espera mediana aún supera la meta de 25 minutos del perfil completo. El diagnóstico inicial registró 2029 s hasta el último E2E y 6437 s de consumo E2E. Con veinte ejecuciones posteriores se obtienen 3014 s y 6465 s respectivamente. Son ventanas de trabajo y máquinas diferentes. [Método y diagnóstico de referencia](https://github.com/grunch/caracas/issues/672).
 
 En la [tanda 2 de #747](https://github.com/grunch/caracas/actions/runs/49270564329/job/151587980392), los dos intentos de actualizar APT fallaron con HTTP 403 en el repositorio externo de Microsoft. Chromium nunca llegó a instalarse. En la imagen efímera Ubuntu 24.04, el paso del navegador utiliza el archivo de orígenes oficial de Ubuntu cuando está presente. Se conserva el segundo intento para fallos transitorios.
+
+## Reintentos por perfil
+
+`node tools/ci/serie.mjs --incidencias intento1.json intento2.json` lee un JSON por intento de GitHub. Cada archivo contiene `run` de la API, con su `id`, `event`, `run_attempt`, `conclusion` y el `perfil` efectivo del log del job resultado si se conoce. Su campo opcional `informes` contiene los objetos de los artefactos e2e-metricas de ese intento. El perfil propuesto puede diferir del efectivo.
+
+Entre [49379172870](https://github.com/grunch/caracas/actions/runs/49379172870) y [49551255850](https://github.com/grunch/caracas/actions/runs/49551255850) se tomaron los veinte runs completados de PR más recientes de esa consulta. Se leyó CI_PLAN en los logs de los jobs resultado exitosos y se descargaron los artefactos disponibles de cada intento.
+
+| Perfil efectivo | Intentos de workflow | Cancelados | Tandas observadas | Pruebas ejecutadas | Omitidas | Reintentos de Playwright | Fallaron y después pasaron |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Completo | 15 | 0 | 75 | 3480 | 15 | 0 | 0 |
+| Desconocido | 5 | 5 | 10 | 438 | 2 | 0 | 0 |
+
+Todas las corridas de esta ventana eran primeros intentos. Una prueba que falla y luego pasa dentro de la misma tanda cuenta una vez como intermitente. El denominador comprende las pruebas efectivamente ejecutadas en los informes disponibles, incluso si el workflow terminó cancelado. Los trabajos que se cancelan antes de escribir un informe solo aportan al conteo de intentos de workflow y cancelaciones. La ventana carece de observaciones de perfil parcial identificado.

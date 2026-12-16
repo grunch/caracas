@@ -10,6 +10,7 @@ from manzanas_completas import partes, anillo
 from ampliacion_manzanas import seleccionar_ampliacion
 from retiro_manzanas import retraer
 from frentes_1936 import casas_por_frente, frentes, lotes_de
+from ids_manzanas import ids_estables
 
 ZONAS_SIN_MANZANA = Path(__file__).resolve().parent / 'referencias' / '1936-sin-manzana.json'
 CUADRAS_1936 = Path(__file__).resolve().parent / 'referencias' / '1936-cuadras.json'  # #639
@@ -35,7 +36,7 @@ def es_tinta_sin_manzana(p, estilo, zonas):
 
 
 def contornos(datos, epoca, caras, metro, sin_manzana=(), verde=None, filtrar=True, quitadas=None):
-    """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (de ese orden sale el id).
+    """Las envolventes de las huellas vivas en la época, ordenadas de norte a sur (el id sale de la geometría, ids_manzanas.py).
 
     Con `filtrar`, no cuentan la tinta sin manzana, las huellas en la calle (esta_en_la_calle) ni las que nacen
     después del plano de 1936 sobre su verde, dentro de su red: `verde(p)` es la parte de p sobre las plazas y
@@ -129,12 +130,13 @@ def valida(g):
 
 
 def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
-    """(id, envolvente) de las referencias sin las huellas quitadas, con la numeración de `todos` (sin quitar nada).
+    """(id, envolvente) de las referencias sin las huellas quitadas, con los ids de `todos` (sin quitar nada).
 
     Solo cambian las envolventes que toca una huella quitada; las demás salen tal cual de `todos`, con su id y su
     anillo: el id siembra las casas (tools/manzanas-modernas.mjs) y unary_union, con otras entradas, puede mover
     vértices o juntas lejos de las zonas. Quitar huellas solo achica las envolventes: cada pieza nueva cae dentro de
     la vieja de la que sale y lleva su id; la segunda pieza de una misma vieja, una letra."""
+    nombres = ids_estables(todos, f'M{epoca}')
     indice, validas = STRtree(quitadas), [valida(t) for t in todos]
     # Las áreas y los cruces se miden con copias válidas (una envolvente suelta puede salir con un hueco que toca su
     # borde); la salida lleva las envolventes tal cual.
@@ -143,7 +145,7 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
     en_cara = lambda t: any(caras[k].covers(t.representative_point()) for k in caras_con_tinta)
     tocadas = {i for i, t in enumerate(validas) if any(t.intersects(quitadas[int(j)]) for j in indice.query(t)) or en_cara(t)}
     if not tocadas:
-        return [(f'M{epoca}-{i:04d}', t) for i, t in enumerate(todos)]
+        return list(zip(nombres, todos))
     indice_todos, piezas = STRtree(todos), {}
     for p in limpios:
         # la envolvente de la que sale es la que más la cubre (una suelta puede pisar la de una cara)
@@ -154,10 +156,10 @@ def sin_la_tinta(todos, limpios, quitadas, epoca, caras=(), caras_con_tinta=()):
     salida = []
     for i, t in enumerate(todos):
         if i not in tocadas:
-            salida.append((f'M{epoca}-{i:04d}', t))
+            salida.append((nombres[i], t))
             continue
         for n, p in enumerate(piezas.get(i, [])):
-            salida.append((f'M{epoca}-{i:04d}' + ('' if n == 0 else chr(97 + n)), p))
+            salida.append((nombres[i] + ('' if n == 0 else chr(97 + n)), p))
     return salida
 
 
@@ -167,7 +169,7 @@ def referencias(datos, epoca, caras, metro, sin_manzana=(), verde=None):
     if quitadas:
         pares = sin_la_tinta(todos, limpios, quitadas, epoca, caras, caras_de(quitadas, caras))
     else:
-        pares = [(f'M{epoca}-{i:04d}', p) for i, p in enumerate(todos)]
+        pares = list(zip(ids_estables(todos, f'M{epoca}'), todos))
     return [{'id': ident, 'poligono': anillo(p), 'huecos': [[list(v) for v in h.coords[:-1]] for h in p.interiors], 'estado': 'extraida',
              'ocupacion': 'edificada', 'procedencia': 'envolvente de huellas vivas del mapa, limitada por calles'}
             for ident, p in pares if p.area*metro**2 >= 12]

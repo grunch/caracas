@@ -43,12 +43,12 @@ def test_la_heredada_detras_de_la_fachada_gana_un_frente_hasta_ella():
     vieja = heredada(box(3, 15, 97, 57))
     r = preparar(casas, [vieja], [], [CARA], 5, 1, edificado=todo_edificado)
     (frente,) = r['manzanas']
-    assert frente['id'] == 'M5-0000-F0'
+    assert frente['id'] == 'M5-00003-00003-F0'
     limite = Polygon(frente['limite'])
     # pegada a la heredada (sin la calle de 6 m que separa la expansión del tejido viejo), con su retiro de 1 m
     assert limite.bounds == (4, 4, 96, 14)
     (cobertura,) = r['cobertura']
-    assert (cobertura['estado'], cobertura['frentes']) == ('heredada', ['M5-0000-F0'])
+    assert (cobertura['estado'], cobertura['frentes']) == ('heredada', ['M5-00003-00003-F0'])
 
 
 def test_sin_el_plano_de_1936_no_hay_frentes():
