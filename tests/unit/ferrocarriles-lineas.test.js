@@ -317,10 +317,9 @@ describe('los puentes del Central sobre las quebradas de Sabana Grande, en el pl
     expect(ANCHO_TRAZO_PUENTE_M).toBe(1)
     const vertices = parte.triangulos.flat()
     for (const p of puentesCentral) {
-      for (const t of p.trazos) {
-        const [x, y] = medio(t)
+      for (const [x, y] of p.trazos.flat()) {
         const cerca = vertices.some(([a, b]) => Math.hypot(MARCO_LINEAS.x + a / METRO - x, MARCO_LINEAS.y + b / METRO - y) < 2)
-        expect(cerca, p.quebrada).toBe(true)
+        expect(cerca, `${p.quebrada} (${x}, ${y})`).toBe(true)
       }
     }
   })
