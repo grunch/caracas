@@ -34,3 +34,22 @@ test('sin errores al cargar', async ({ page }) => {
   await page.goto('/')
   await pedido
 })
+
+test('las casas se levantan en workers', async ({ page }) => {
+  const trabajadores = []
+  page.on('worker', (w) => trabajadores.push(w.url()))
+  await page.goto('/')
+  expect(await page.evaluate(() => window.lab.casas.baldosas.length)).toBeGreaterThan(0)
+})
+
+test('la vitrina avisa desde su marco', async ({ page }) => {
+  await page.goto('/edificios.html')
+  const marco = page.frames().find((f) => f.url().includes('vitrina'))
+  expect(await marco.evaluate(() => window.lab.ready)).toBe(true)
+})
+
+test('levantar la ciudad lleva la cámara al suelo', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => window.lab.levantar(true))
+  expect(await page.evaluate(() => window.lab.cam.goal.y)).toBeGreaterThan(0)
+})

@@ -1,7 +1,7 @@
 // Fixture de tests/unit/inventario-e2e.test.js: ayudantes locales, ganchos y sintaxis que confunde a un escáner
 // ingenuo. Este comentario menciona page.screenshot( y waitForTimeout( sin que cuenten.
 import { test, expect } from '@playwright/test'
-import { hayDato } from './datos.js'
+import { hayDato, entrar } from './datos.js'
 
 const PESADOS = /\/(datos\/(ciudad\.pak|arboles\.bin))(\?.*)?$/
 const plantilla = (n) => `test(${n}, () => { ${'(' + n} }`
@@ -34,4 +34,5 @@ test('cambia la época y cuenta las casas', async ({ page }) => {
 
 test.fixme('pendiente', async ({ page }) => {
   await page.goto('/')
+  await entrar(page)
 })

@@ -13,6 +13,8 @@ import {
 const DIR = 'tests/unit/fixtures/inventario-e2e'
 const leer = (nombre) => ({ ruta: `${DIR}/${nombre}`, fuente: readFileSync(`${DIR}/${nombre}`, 'utf8') })
 const FIXTURES = ['mixta.spec.js', 'navegador.spec.js', 'pura.spec.js'].map(leer)
+const OTROS = [leer('datos.js')]
+const DURACIONES = { [`${DIR}/navegador.spec.js`]: 40, [`${DIR}/pura.spec.js`]: 10 }
 const prueba = (inv, titulo) => inv.pruebas.find((p) => p.titulo === titulo)
 
 describe('sinComentarios', () => {
@@ -39,6 +41,9 @@ describe('extraerPruebas', () => {
       ['captura del valle', 13, 'skip'],
       ['el lienzo pinta algo', 19, 'normal'],
       ['sin errores al cargar', 30, 'normal'],
+      ['las casas se levantan en workers', 38, 'normal'],
+      ['la vitrina avisa desde su marco', 45, 'normal'],
+      ['levantar la ciudad lleva la cámara al suelo', 51, 'normal'],
     ])
   })
 
@@ -58,7 +63,7 @@ describe('extraerPruebas', () => {
 })
 
 describe('inventariar', () => {
-  const inv = inventariar(FIXTURES, { [`${DIR}/navegador.spec.js`]: 40, [`${DIR}/pura.spec.js`]: 10 })
+  const inv = inventariar(FIXTURES, DURACIONES, { otros: OTROS })
 
   test('una prueba sin página que llama funciones de src es lógica pura', () => {
     const p = prueba(inv, 'decodifica el paquete sin abrir la página')
@@ -106,43 +111,72 @@ describe('inventariar', () => {
     const p = prueba(inv, 'cambia la época y cuenta las casas')
     expect(p.senales.ayudantes).toEqual(['esperar', 'plantilla', 'ver'])
     expect(p.senales.externos).toEqual(['hayDato'])
-    expect(p.senales).toMatchObject({ webgl: true, intercepta: true, skipCondicional: true, waitForTimeout: 1 })
+    expect(p.senales).toMatchObject({ webgl: true, cuadros: true, intercepta: true, skipCondicional: true, waitForTimeout: 1 })
     expect(p.senales.lab).toEqual(['casas', 'ciudad', 'pedirCuadro'])
     expect(p.senales.asercionesValor).toBe(3)
     expect(p.grupo).toBe('c')
+    expect(p.motivos).toContain('red')
   })
 
-  test('una prueba sin señales de lógica cae en navegador', () => {
-    expect(prueba(inv, 'pendiente').grupo).toBe('a')
+  test('una prueba dentro de un bucle se marca: Playwright la cuenta una vez por vuelta', () => {
+    expect(prueba(inv, 'la época ${epoca} existe').enBucle).toBe(true)
+    expect(prueba(inv, 'la ficha de 1772 se llama Plaza Mayor').enBucle).toBe(false)
+  })
+
+  test('esperar a que la ola avance por cuadros depende del ciclo de render: es mixta', () => {
+    const p = prueba(inv, 'cambiar de época termina la ola')
+    expect(p.senales.cuadros).toBe(true)
+    expect(p.senales.webgl).toBe(false)
+    expect(p.grupo).toBe('c')
+    expect(p.motivos).toContain('ciclo de render')
+  })
+
+  test('workers, marcos y levantar la ciudad necesitan navegador aunque comprueben valores', () => {
+    expect(prueba(inv, 'las casas se levantan en workers')).toMatchObject({ grupo: 'c', senales: { workers: true } })
+    expect(prueba(inv, 'la vitrina avisa desde su marco')).toMatchObject({ grupo: 'c', senales: { dom: true } })
+    expect(prueba(inv, 'levantar la ciudad lleva la cámara al suelo')).toMatchObject({ grupo: 'c', senales: { cuadros: true } })
+  })
+
+  test('sigue los ayudantes importados de un archivo vecino, también los que estos llaman', () => {
+    const p = prueba(inv, 'pendiente')
+    expect(p.senales.externos).toEqual(['entrar'])
+    expect(p.senales.ayudantes).toEqual([])
+    expect(p.senales).toMatchObject({ interaccion: true, dom: true })
+    expect(p.grupo).toBe('a')
+  })
+
+  test('cuenta los waitForTimeout de los archivos que no son specs aparte', () => {
+    expect(inv.fueraDeSpecs).toEqual({ archivos: 1, waitForTimeout: 0, porArchivo: {} })
   })
 
   test('cuenta por archivo y en total, sin contar waitForTimeout de los comentarios', () => {
     expect(inv.archivos[`${DIR}/mixta.spec.js`]).toMatchObject({ pruebas: 2, a: 1, b: 0, c: 1, waitForTimeout: 1 })
     expect(inv.archivos[`${DIR}/navegador.spec.js`]).toMatchObject({
-      pruebas: 4, a: 3, b: 0, c: 1, waitForTimeout: 2, segundos: 40,
+      pruebas: 7, a: 3, b: 0, c: 4, waitForTimeout: 2, segundos: 40,
     })
     expect(inv.archivos[`${DIR}/mixta.spec.js`].segundos).toBeNull()
-    expect(inv.totales).toEqual({ archivos: 3, pruebas: 8, a: 4, b: 2, c: 2, waitForTimeout: 3 })
+    expect(inv.totales).toEqual({ archivos: 3, pruebas: 13, a: 4, b: 3, c: 6, waitForTimeout: 3, enBucle: 1 })
   })
 
   test('las candidatas son las del grupo b, primero las de archivos más lentos por prueba', () => {
     expect(inv.candidatas.map((p) => p.titulo)).toEqual([
       'decodifica el paquete sin abrir la página',
       'la ficha de 1772 se llama Plaza Mayor',
+      'la época ${epoca} existe',
     ])
-    expect(inv.candidatas[0].segundosEstimados).toBe(5)
+    expect(inv.candidatas[0].segundosEstimados).toBe(2.5)
   })
 
   test('es determinista: el orden de entrada no cambia la salida', () => {
-    const otra = inventariar([...FIXTURES].reverse(), { [`${DIR}/navegador.spec.js`]: 40, [`${DIR}/pura.spec.js`]: 10 })
+    const otra = inventariar([...FIXTURES].reverse(), DURACIONES, { otros: OTROS })
     expect(JSON.stringify(otra)).toBe(JSON.stringify(inv))
   })
 
   test('el resumen da los totales y una línea por archivo', () => {
     const texto = resumen(inv)
-    expect(texto).toContain('8 pruebas en 3 archivos')
-    expect(texto).toMatch(/a \(navegador\): 4.*b \(lógica pura\): 2.*c \(mixtas\): 2/s)
-    expect(texto).toMatch(/navegador\.spec\.js +4 +3 +0 +1 +2/)
+    expect(texto).toContain('13 pruebas en 3 archivos')
+    expect(texto).toMatch(/a \(navegador\): 4.*b \(lógica pura\): 3.*c \(mixtas\): 6/s)
+    expect(texto).toMatch(/navegador\.spec\.js +7 +3 +0 +4 +2/)
   })
 })
 
@@ -152,8 +186,8 @@ describe('la línea de comandos', () => {
       encoding: 'utf8',
     })
     const inv = JSON.parse(salida)
-    expect(inv.totales.pruebas).toBe(8)
+    expect(inv.totales.pruebas).toBe(13)
     const texto = execFileSync(process.execPath, ['tools/ci/inventario-e2e.mjs', '--dir', DIR], { encoding: 'utf8' })
-    expect(texto).toContain('8 pruebas en 3 archivos')
+    expect(texto).toContain('13 pruebas en 3 archivos')
   })
 })
