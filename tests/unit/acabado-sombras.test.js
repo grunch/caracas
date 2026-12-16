@@ -247,6 +247,40 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     expect(acabado.estado.cuadrosDeSombra).toBe(2)
   })
 
+  test('lo que llega entre dos cuadros, todavía sin esfera, no rehace el mapa en el cuadro siguiente (#672)', () => {
+    // Arrange: la cámara a ~4,5 km, más allá del alcance de los árboles. Un renderer que, como el de three.js,
+    // calcula al dibujar la esfera de lo que no la tiene (Frustum.intersectsObject)
+    const camara = camaraEn(0, 2000, 4000)
+    const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [500, 500] }, metro: 0.5, mapa: null })
+    U.uOla.value = 1e6
+    const scene = new Scene()
+    const renderer = {
+      ...rendererDePrueba(),
+      render(escena) {
+        escena.traverseVisible((o) => {
+          if (!o.isMesh || !o.frustumCulled) return
+          if (o.boundingSphere === null) o.computeBoundingSphere()
+          else if (!o.boundingSphere && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere()
+        })
+      },
+    }
+    const acabado = crearAcabado({
+      renderer, scene, camera: camara, U, limite: { x0: -5000, z0: -5000, x1: 5000, z1: 5000 },
+      ajustes: { sombras: 512, contorno: false, grano: false, alcanceSombraArboles: 3000 },
+      vista: () => ({ dist: camara.position.length(), y: 0 }),
+    })
+    acabado.dibujar()
+    // los árboles llegan (src/main.js los agrega al terminar de bajar) sin pasar todavía por su `actualizar`
+    scene.add(crearArboles({ datos, coords, U }))
+    // Act
+    acabado.dibujar()
+    const primero = acabado.estado.cuadrosDeSombra
+    acabado.dibujar()
+    acabado.dibujar()
+    // Assert: el primer dibujo ya los reparte como los siguientes, con la esfera que tendrán al dibujarse
+    expect(acabado.estado.cuadrosDeSombra).toBe(primero)
+  })
+
   test('invalidarSombras rehace el mapa aunque nada se haya movido', () => {
     const { acabado, sombra } = armar({ camara: camaraEn(0, 150, 200) })
     acabado.dibujar()
