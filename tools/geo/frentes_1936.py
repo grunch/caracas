@@ -56,6 +56,7 @@ FILA_M = 12
 # (src/alas.js: 0,5 + 0,3 m), para que el de su fachada nueva no se meta en la casa del frente (specs/13, R2 y R3).
 HOLGURA_M = .8
 ABERTURA_M = 1                  # las astillas de menos de 2 m de ancho entre la heredada y la casa no cuentan
+REJILLA = 1e-6                  # px: la rejilla con que se repite una diferencia que GEOS dio inválida (lotes_de)
 
 
 def edificado_de(clases, costura):
@@ -228,7 +229,12 @@ def lotes_de(q, ejes, metro):
             u = (p1 - p0) / np.linalg.norm(p1 - p0)
             for lado in (1, -1):
                 nv = np.array([-u[1], u[0]]) * lado
-                tramo = Polygon([p0, p1, p1 + nv * largo_max, p0 + nv * largo_max]).intersection(q).difference(usado)
+                franja = Polygon([p0, p1, p1 + nv * largo_max, p0 + nv * largo_max]).intersection(q)
+                tramo = franja.difference(usado)
+                if not tramo.is_valid:
+                    # con un lado casi igual al del lote vecino, GEOS puede dar un polígono inválido (un hueco fuera
+                    # del contorno, de área negativa) y el lote se perdía: se repite sobre una rejilla fija (#269)
+                    tramo = shapely.difference(franja, usado, grid_size=REJILLA)
                 if tramo.area < 1e-9:
                     continue
                 xy = np.array([c for g in partes(tramo) for c in g.exterior.coords]) - p0
@@ -236,8 +242,11 @@ def lotes_de(q, ejes, metro):
                 d0, d1 = (xy @ nv).min(), (xy @ nv).max()
                 # el rectángulo de un tramo quebrado puede volver a pisar un lote ya puesto: se acorta por ese lado
                 pisado = Polygon([p0 + u * a + nv * d0, p0 + u * b + nv * d0, p0 + u * b + nv * d1, p0 + u * a + nv * d1]).intersection(usado)
-                if pisado.area > 1e-9:
-                    t = np.array([c for g in partes(pisado) for c in g.exterior.coords]) - p0
+                # solo lo que de verdad pisa: el lado que comparte con el lote vecino sale como un trozo de área nula,
+                # y sus puntos tiraban el recorte hacia el lado equivocado (M5-07586-07513-F1, #269)
+                pisados = [g for g in partes(pisado) if g.area > 1e-9]
+                if pisados:
+                    t = np.array([c for g in pisados for c in g.exterior.coords]) - p0
                     ts = t @ u
                     if ts.mean() < (a + b) / 2:
                         a = max(a, ts.max())

@@ -405,9 +405,47 @@ Capturas desde arriba, `main` y la rama, en 1936 y 1946:
 [`capturas/vialidad-1936-ejes/candilito-nudo/`](capturas/vialidad-1936-ejes/candilito-nudo/)
 (`tests/e2e/capturas-candilito-nudo.mjs`).
 
-**Lo que queda.** El frente `M5-07586-07513-F1` de 1936, que se pierde con el nudo de al lado; la reserva de `vectorizar.py` (±3,5 m), más ancha que las calles de menos de 7 m; los tramos largos que
+**Lo que queda.** El frente `M5-07586-07513-F1` de 1936, que se pierde con el nudo de al lado (arreglado abajo); la reserva de `vectorizar.py` (±3,5 m), más ancha que las calles de menos de 7 m; los tramos largos que
 no se dejan medir siguen votando cero en sus nudos, y ningún documento leído dice si ahí la calle de 1936 es la de hoy.
 Publicar los datos regenerados y la prueba a mano de una persona.
+
+## El frente del quiebre del eje: `M5-07586-07513-F1` vuelve
+
+El frente de 1936 `M5-07586-07513-F1` (1.061 m², centro en x 7976, y 7569) no se perdía por el nudo. Su pieza sale casi
+igual antes y después de #775 (1.264 y 1.254 m²). Lo que cambia es la cobertura: sus lotes la cubrían en un 70,2 % y
+ahora en un 69,6 %, y `es_franja` pide el 70 % (`FORMA_MINIMA`). Estaba en el borde desde antes: la franja corre por un
+eje que dobla dos veces, y a `lotes_de` le faltaba el segundo lote del tramo del medio (153 m² sin lote). El nudo de #775
+corre ese eje unos décimos de píxel, y eso basta para quedar bajo el 70 %.
+
+El lote faltaba por dos fallas de `lotes_de` que se suman en el quiebre:
+
+- **El lado que comparte con el lote vecino.** El rectángulo de un lote se recorta por el lado en que pisa un lote ya
+  puesto, y ese lado sale del promedio de los puntos de lo pisado. El lado que comparte con el lote anterior de su mismo
+  tramo salía como un trozo de área nula. Sus puntos, en el otro extremo, tiraban el recorte hacia el lado equivocado y
+  el lote quedaba sin largo. Ahora solo cuentan los trozos con área.
+- **Una diferencia inválida.** Con un lado casi igual al de un lote vecino, GEOS daba a veces un tramo inválido, con un
+  hueco fuera del contorno y área negativa, y el lote no se ponía. En una franja sintética que dobla entre 2° y 15°, pasaba
+  con 3°, 7° y 8°. Ahora esa diferencia se repite sobre una rejilla de 1e-6 px (`REJILLA`).
+
+Medido contra `main` regenerado en el mismo worktree (`main` desde `calles-nuevas`, la rama desde `retiro-1911`). Los
+frentes se emparejan por contorno y cuentan como iguales si coinciden en más de la mitad:
+
+| | `main` | rama |
+|---|---:|---:|
+| Frentes de 1936 | 170 · 113.689 m² | 171 · 114.740 m² |
+| Frentes de 1946 | 166 · 111.066 m² | 166 · 111.066 m² |
+| Manzanas de 1936 | 7.393 · 6.198.928 m² | 7.394 · 6.199.979 m² |
+| Manzanas de 1946 | 10.803 · 6.534.456 m² | 10.803 · 6.534.456 m² |
+
+- En 1936 aparece un frente, el que faltaba (1.051 m² tras el retiro, con cuatro lotes), y no desaparece ninguno. Toma
+  el número `-F1` de su referencia. El frente que en `main` era `M5-07586-07515-F1` (568 m², centro en x 7842, y 7541)
+  pasa a `-F2` con la misma forma. Ninguna otra manzana de 1936 cambia de id ni de forma.
+- En 1946 no cambia ninguna manzana: ese frente tampoco estaba en 1946 antes de #775.
+- En 1936 se retira una casa vieja más detrás del frente (de 22 a 23), y el frente suma 5 casas nuevas.
+
+Capturas desde arriba de `main` y de la rama en 1936 (en 1946, con la misma cámara, salen idénticas píxel a píxel):
+[`capturas/vialidad-1936-ejes/frente-quiebre/`](capturas/vialidad-1936-ejes/frente-quiebre/)
+(`tests/e2e/capturas-frente-quiebre.mjs`).
 
 ## Paso 3, hecho: los frentes de 1936 delante de las heredadas
 
