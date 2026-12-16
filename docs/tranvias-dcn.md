@@ -1,7 +1,6 @@
 # Tranvías de la plaza Bolívar en 1936 y 1946
 
-Parte de [#274](https://github.com/grunch/caracas/issues/274). La franja oscura de 1,5 m indica el eje de
-la calle recorrida. No mide el ancho de vía. Los empalmes usan un solo eje aunque pasen varias líneas.
+Parte de [#274](https://github.com/grunch/caracas/issues/274). Cada eje eléctrico lleva dos rieles empotrados. La distancia libre de 1,067 m corresponde a la trocha adoptada durante la electrificación, descrita por Cilento. La cabeza de 7 cm es una aproximación gráfica. Los empalmes usan un solo eje aunque pasen varias líneas.
 
 ## Fuentes y certeza por época
 
@@ -40,7 +39,7 @@ en 1946. Gradillas–Torre–Jesuitas ya pertenece a [La Pastora](tranvia-la-pas
 
 La [prueba](../tests/unit/tranvias-dcn.test.js) controla empalmes, aparición, retirada, segmentos repetidos,
 tamaño de los triángulos y cruces del eje con plantas de hitos en pie. Tras ajustar Panteón, San Francisco y
-Capuchinos no hay cruces con esas plantas. La malla añade 990 triángulos comunes y 82 para El Paraíso.
+Capuchinos no hay cruces con esas plantas. Los rieles se dibujan por sus caras superiores, sin paredes laterales bajo la calzada.
 
 Las manzanas genéricas requieren una revisión distinta. Muestreo cada píxel del eje, umbral 128 en los
 canales verde y azul de suelo-manzanas-modernas.png de datos-2026-12-09-5a40727, redondeado al metro.

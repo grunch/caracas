@@ -127,7 +127,7 @@ describe('el tranvía de La Pastora (#274, Cilento 2021)', () => {
     }
     const eje = ejeDeTramos(IDA_LA_PASTORA, ESQUINAS_LA_PASTORA)
     const superficie = tris.reduce((s, t) => s + area(t), 0)
-    expect(superficie / largoM(eje)).toBeCloseTo(1.5, 1)
+    expect(superficie / largoM(eje)).toBeCloseTo(0.14, 2)
   })
 
   it('el dossier mide el mismo eje: largo, vértices y lo que pisa de las manzanas de 1936 y 1946', () => {

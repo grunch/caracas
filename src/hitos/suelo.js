@@ -16,13 +16,14 @@ function haciaArriba(t) {
 
 const clave = ([a, b]) => `${a},${b}`
 
-export function suelo(p, { triangulos, alto, color = TONO.CAL, mat = MAT.LISO }) {
+export function suelo(p, { triangulos, alto, color = TONO.CAL, mat = MAT.LISO, soloCaraSuperior = false }) {
   if (!(alto > 0)) throw new Error(`suelo: el alto debe ser mayor que cero (vino ${alto})`)
   const girados = triangulos.map(haciaArriba)
-  const aristas = new Set(girados.flatMap((t) => t.map((v, i) => `${clave(v)}>${clave(t[(i + 1) % 3])}`)))
+  const aristas = soloCaraSuperior ? null : new Set(girados.flatMap((t) => t.map((v, i) => `${clave(v)}>${clave(t[(i + 1) % 3])}`)))
   const tris = []
   for (const t of girados) {
     tris.push(t.map(([a, b]) => [a, alto, b]))
+    if (soloCaraSuperior) continue // rieles empotrados en la calzada
     for (let i = 0; i < 3; i++) {
       const [[a0, b0], [a1, b1]] = [t[i], t[(i + 1) % 3]]
       if (aristas.has(`${clave(t[(i + 1) % 3])}>${clave(t[i])}`)) continue // la comparte otro triángulo: va por dentro

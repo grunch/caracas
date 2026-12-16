@@ -1,7 +1,7 @@
 /**
  * El tranvía de La Pastora (#274), por las esquinas que nombra Cilento (2021), atadas al callejero del plano DCN de
  * 1936 (tools/geo/esquinas/1936-esquinas.json). Se dibuja con el signo de las redes de 1889 y 1911
- * (src/hitos/datos/tranvias.js): una franja oscura de 1,5 m al ras del suelo, sin rieles, cambios, postes ni catenaria.
+ * (src/hitos/datos/tranvias.js): dos rieles al ras por las calles documentadas.
  *
  * Vive desde 1936 y sigue en 1946: 1889 y 1911 ya dibujan esta subida desde su propio plano. Ningún plano del catálogo
  * dibuja tranvías en 1936 ni en 1946, así que el trazado sale del texto de Cilento y de la línea roja del plano de 1911,
@@ -11,7 +11,7 @@
  * callejero de 1936, y el plano de 1911 dibuja la línea por esa calle. Provisional: falta alguna de las tres cosas, y el
  * tramo dice cuál en `motivo`.
  */
-import { HIERRO, MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
+import { HIERRO, MARCO_TRANVIAS, rielesElectricos } from './tranvias.js'
 import { ALTO_SUELO_M } from './trazado-suelo.js'
 
 const CILENTO = 'Alfredo Cilento Sarli, «Caminos de hierro en Venezuela siglos XIX-XX. Ferrocarriles y tranvías», Tribuna del Investigador 22 (1-2), 2021, sección «Tranvías hacia el Norte»: https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5'
@@ -117,13 +117,13 @@ export const tranviaLaPastora = Object.freeze({
   // Nace con la época de 1936 (índice 5; en 1889 y 1911 la dibuja su plano) y no muere: sigue en 1946.
   id: 'tranvia-la-pastora', nombre: 'Tranvía de La Pastora (1936 y 1946)', ...MARCO_TRANVIAS, nace: 5, muere: 0,
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
-  partes: [{ tipo: 'suelo', alto: ALTO_SUELO_M, color: HIERRO, triangulos: franjaDeEje(MARCO_TRANVIAS, EJE_LA_PASTORA) }],
+  partes: [{ tipo: 'suelo', soloCaraSuperior: true, alto: ALTO_SUELO_M, color: HIERRO, triangulos: rielesElectricos(MARCO_TRANVIAS, EJE_LA_PASTORA) }],
   fuente: `${CILENTO} («El tranvía de La Pastora hacía su recorrido desde la esquina de Las Gradillas hasta la de Veroes y Jesuitas», dos cuadras al oeste hasta Altagracia, dos al norte hasta Caja de Agua, al oeste a Truco, al norte a El Guanábano, al oeste a Los Amadores y Urapal, al norte «para cruzar al sur de la Plaza del Templo», dos cuadras a Torrero y al oeste a Negro Primero, «en su ruta hasta la esquina de La Natividad»; los desvíos del regreso; verificó las rutas en el mapa de Morrison); ${P11} (la línea roja de «Tranvías Eléctricos» pasa a menos de 15 m de todo tramo confirmado); ${P36} (las esquinas; el plano no dibuja tranvías); ${P46} (rotula «Urapal» junto al cruce del este de la plaza); ${GUIA33} (la tabla «Tranvías urbanos» trae una línea «Plaza Bolívar – La Pastora» y el plano dibuja una línea gruesa que sube en zigzag hasta La Pastora); ${MORRISON} (la guía de 1933 muestra once líneas; Catia pasa a trolebús en 1938 y El Paraíso cierra en 1941; en los años cuarenta los tranvías se reemplazan uno a uno por autobuses; el sistema cierra el 13-8-1947 y los rieles quedan en las calles)`,
   verificar: [
     'Los tramos de Gradillas a Los Amadores y de Torrero a Negro Primero son confirmados: Cilento nombra sus esquinas, están en el callejero de 1936 y el plano de 1911 dibuja la línea por esa calle. Son provisionales los de Los Amadores a Urapal, de Urapal a Torrero (las vueltas de la Plaza La Pastora salen del plano de 1911, y del templo a Torrero se sigue la calle de 1936) y de Negro Primero a La Natividad (Cilento termina en Negro Primero «en su ruta hasta» La Natividad).',
     'En 1936 la línea es probable: la guía de 1933 la nombra en su tabla y dibuja la subida en zigzag, pero la reproducción consultada mide 690 px de ancho y no deja distinguir el signo del tranvía del de los autobuses; el plano de 1936 no dibuja tranvías, y el primer reemplazo que fecha Morrison es de 1938 (Catia).',
     'En 1946 la franja es provisional: ninguna fuente consultada fecha el fin del servicio a La Pastora (Morrison dice que en los años cuarenta los tranvías se reemplazaron uno a uno y que el sistema cerró el 13-8-1947); lo que se dibuja son los rieles, que según Morrison quedaron en las calles.',
-    'El ancho de la franja (1,5 m) y su color son un signo: Cilento da una trocha de 1,067 m para la red eléctrica, pero ninguna fuente consultada da el ancho de la vía en estas calles. No se dibujan los apartaderos del regreso, ni postes ni catenaria.',
+    'La trocha de 1,067 m procede de Cilento. El ancho gráfico de cada cabeza es estimado. No se dibujan los apartaderos del regreso, ni postes ni catenaria.',
     'El eje pisa manzanas del modelo de 1936 y de 1946 que cubren la calle (docs/tranvia-la-pastora.json): la calle es la del plano; no se corrió la línea fuera de ellas.',
   ],
 })
