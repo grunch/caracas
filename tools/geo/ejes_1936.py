@@ -156,8 +156,9 @@ def centrar(tramos, desvios, metro, sin_voto=frozenset()):
     cada nudo donde se cruzan los ejes corridos de sus tramos (los demás tramos lo dejan sobre su eje).
 
     Los de `sin_voto` (los que no se dejan medir por cortos: su desvío no es cero, no se sabe) no deciden dónde va el
-    nudo; lo siguen, y sus vértices se corren con sus puntas. Si votaran, el nudo quedaría entre el eje corrido y el de hoy, y el tramo corrido tendría un
-    quiebre en la punta (#269, el nudo de Candilito: el nudo se corría 3,1 m y el tramo 6,25 m).
+    nudo; lo siguen, y sus vértices se corren con sus puntas. Si votaran, el nudo quedaría entre el eje corrido y el de
+    hoy, y el tramo corrido tendría un quiebre en la punta (#269, el nudo de Candilito: el nudo se corría 3,1 m y el
+    tramo 6,25 m).
 
     Copia los tramos (no muta la entrada), anota `desvio1936_m` en los corridos y no toca los `verificada` ni sus
     nudos: el tramo corrido que llega a uno de ellos conserva ahí su punta."""
