@@ -174,7 +174,53 @@ corta la esquina que la referencia dibuja junto al camino. El borde de la manzan
 | Camino de Sabana Grande en los últimos 50 m antes del marco | 1843 | El dibujo de 1843 se curva al sureste y se aparta del de 1889 más que el p90 del calce: con la extrapolación, no se puede saber dónde estaba. |
 | Puente de Anauco (f) | 1843 | Ningún plano da su forma; las dos franjas se detienen a cada lado. |
 | Camino de La Guaira (z) y Puerta de La Guaira (v) | 1843 | Ubicadas en el facsímil: la z hacia (2458, 1192), en el borde norte, sobre un camino de línea punteada que baja al sur-sureste hasta la punta norte de La Pastora, y la v hacia (2472, 1253), junto a dos edificios a sus lados. Todo queda al norte del recorte calzado (que empieza en y 4136 del mosaico) y de los puntos de control (ninguno al norte de la fila 1700 del facsímil). Extrapolado con el calce, el camino cae, a ojo, unos 50 a 80 m al este del «Camino viejo de la Guaira» de 1889: no hay un segundo plano que confirme el lugar, y no se dibuja. |
-| Camino de La Vega (+) | 1843 | La + está en el facsímil hacia (1782, 3665), en el marco oeste, sobre el camino de dos líneas que sale de San Juan (al oeste de la cuadra de Capuchinos, S) hacia el oeste-suroeste. El signo queda unos 540 m al oeste del recorte calzado; lo que sí entra en el calce, de x 6202 a la cuadrícula de San Juan, es una calle entre manzanas de la parroquia, y en el sitio una línea puesta a ojo sobre ella, de (6202, 8533) a (6735, 8300), cruza las manzanas `V1772-36283-0-0`, `U1843-0306-A0` y `U1843-0306-A1`: dibujarla pide antes corregir esas manzanas, y eso es regenerar los datos (R7). |
+| Camino de La Vega (+) | 1843 | La + está en el facsímil hacia (1782, 3665), en el marco oeste, sobre el camino de dos líneas que sale de San Juan (al oeste de la cuadra de Capuchinos, S) hacia el oeste-suroeste. El signo queda unos 540 m al oeste del recorte calzado. Desde #270 (esta rama), las manzanas de 1843 ya no tapan el camino ([abajo](#el-camino-de-la-vega-en-la-referencia-de-manzanas)). Al este todavía lo cruzan dos manzanas heredadas de 1772, y la franja no se dibuja. |
+
+## El camino de La Vega en la referencia de manzanas
+
+Antes de dibujar el camino de La Vega (la +) hay que despejarlo, y este paso hace solo eso: corrige las manzanas de
+1843. No agrega franja, marca ni ficha.
+
+**Por qué no se amplió el calce.** Los 57 puntos de control del calce de 1843 son esquinas con nombre que sobrevive en
+1936. Ninguno está al norte de la fila 1785 del facsímil (Dos Pilitas) ni al oeste de la columna 2500 (El Aguacate).
+La + está unos 720 px más al oeste y la z de La Guaira unos 600 px más al norte; a casi un metro por píxel, son de
+0,6 a 1,3 km. Las esquinas del censo más cercanas no tienen pareja única en el diccionario de esquinas de 1936
+(`omitidas` de `specs/auditoria-1843/controles-calce-correlacion.json`): 1 «de tío Pedrito», 2 «de la Alameda»,
+5 «del padre Gusmán», 101 «de Jesús, María y José», 111 «del León», 113 y 125 «de la Quebrada de Lazarinos»,
+114 «del Guarataro», 124 «de Palo grande» y 127 «de Amaro». Agrandar el recorte con los mismos puntos solo extrapola.
+El plano de 1936 tampoco confirma la extrapolación: la + cae hacia (5129, 8387), unos 385 m al noroeste del extremo
+de la «Sur Ocho», que la ficha da por el camino de La Vega, y la esquina 124 cae unos 95 m al norte de esa calle.
+Falta una fuente que no está en el repo: un punto de control con nombre o forma que sobreviva, al oeste de San Juan o
+al norte de La Pastora.
+
+**Qué estaba mal.** El censo (`specs/auditoria-1843/censo.json`) dibujó las manzanas de los dos lados del camino con
+un mismo borde, puesto sobre la banda blanca: `U1843-0306` (f de S1843-51) al norte, y `U1843-0310` (h), `U1843-0308`
+(k) y `U1843-0318` (b de S1843-52, la 113) al sur. En la referencia el camino no tenía ancho.
+
+**La lectura.** Sobre ese borde del censo, de (1950, 3700) a (2450, 3512) del facsímil, un perfil cada 3 px,
+perpendicular, de ±14 px, con el gris suavizado (gaussiano de 3 px). En cada perfil, la corrida clara más larga
+(gris ≥ 150) es la banda, y el primer píxel oscuro a cada lado es su línea. Se descartan los perfiles con una banda de
+menos de 3,5 px o de más de 10 (una mancha, la boca de una calle) y los que se apartan más de 2 px de la mediana de
+sus ocho vecinos: quedan 151 de 188. La banda mide de 3,5 a 9,5 px, con mediana de 6,5 px (unos 6 m). La línea norte,
+simplificada a 0,75 px, es el nuevo borde de `U1843-0306`; la línea sur, el de las otras tres. Los demás lados de
+cada manzana quedan donde los puso el censo. La revisión está en
+`specs/auditoria-1843/revision-dudosas/camino-la-vega-1843.json`; uno de cada dos medios de la banda, en
+`tools/geo/tests/test_camino_la_vega_1843.py`.
+
+**Medido** con `npm run datos` en la rama (sin publicar), contra los datos con que se generó el release
+`datos-2026-12-09-5a40727`. Los 76 medios de la banda del test, llevados al mosaico con el calce (de x 5505 a 6725):
+
+| | Antes | Después |
+|---|---|---|
+| Medios de la banda dentro de una manzana del sitio en 1843 (una por manzana que lo tapa) | 72: `U1843-0306-A0` 26, `U1843-0308-A0` 28, `V1772-36283-0-0` 12, `U1843-0306-A1` 3, `V1772-36247-0-0` 2, `U1843-0318-A0` 1 | 14: `V1772-06557-08312-0-0` 12 y `V1772-06449-08089-0-0` 2 (las mismas dos heredadas de 1772, con los ids estables que `main` ya genera) |
+| `U1843-0306-A0` / `-A1` | 46.771 m², 18 casas / 3.523 m², 6 | 45.095 m², 18 / 3.234 m², 5 |
+| `U1843-0308-A0` | 32.853 m², 17 casas | 31.335 m², 17 |
+| `U1843-0310-A0` | 12.847 m², 11 casas | 13.984 m², 11 |
+| `U1843-0318-A0` | 9.007 m², 8 casas | 8.926 m², 8 |
+
+`U1843-0310-A0` crece porque en el tramo oeste, donde la banda baja en V, el censo la cortaba por encima de la línea
+sur. Las dos manzanas que quedan sobre el camino, al este, entre la boca de la cuadrícula y la 113, son envolventes de
+parcelas del plano de 1772 («lindero inferido»). Recortarlas por el camino es el paso que sigue; después, la franja.
 
 ## La manzana del final
 

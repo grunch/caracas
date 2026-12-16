@@ -19,6 +19,8 @@ const LUGARES = {
   'catia-1843': { x: -992, z: -679, dist: 650, yaw: 0.35, pitch: 0.8 },
   // el medio del camino de Sabana Grande de 1843, en (12192,6, 7377), entre (11612, 7251) y (12732,8, 7546,3)
   'sabana-grande-1843': { x: 1612, z: 269, dist: 650, yaw: 0.35, pitch: 0.8 },
+  // el camino de La Vega de 1843 entre las manzanas f y k del plano de Jesurún, hacia (6250, 8500) (docs/caminos-1843.md)
+  'la-vega-1843': { x: -1359, z: 830, dist: 420, yaw: 0, pitch: 1.1 },
 }
 const lista = (valor) => valor?.split(',').map((v) => v.trim()).filter(Boolean)
 const [soloEpoca, soloLugar] = [lista(process.env.CAMINOS_EPOCA), lista(process.env.CAMINOS_LUGAR)]
