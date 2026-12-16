@@ -95,7 +95,7 @@ La planta reserva su recinto con 1 m de holgura (`suprime`, `sinArboles`): las c
 ### La terminal del Gran Ferrocarril: lo que pide el issue y lo que dicen las fuentes
 
 El issue pide una terminal propia del Gran Ferrocarril «al lado» o «frente» a la de La Guaira desde 1911. Las fuentes
-del repo dicen otra cosa: el informe de la compañía de 1891 (no cotejado en el original) pone su terminal **contigua**
+del repo dicen otra cosa: el informe de la compañía de 1891 (cotejado en la transcripción de la *Estadística del Estado Miranda*) pone su terminal **contigua**
 a la del ferrocarril de La Guaira, conectada con ella y **con la misma taquilla**, y Cilento (p. 15) hace salir la
 línea «de la estación Caracas en Caño Amarillo» (`docs/rieles-evidencia.md`, hallazgo 11, PR #576). Ningún plano
 calzado (1889, 1911, 1936, 1946) dibuja una segunda estación junto a la de La Guaira: al sur del patio solo hay la

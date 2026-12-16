@@ -106,7 +106,7 @@ export const estacionLaGuaira = Object.freeze({
     'Que el edificio de 1936 sea el mismo de 1890 no está probado: The Engineer (1909) lo da de madera y cuenta un proyecto para ampliarlo o rehacerlo en concreto armado, sin decir si se hizo. Los planos de 1911 y 1936 dibujan un cuerpo del mismo largo en el mismo sitio. El plano de 1946 (4 m por píxel) no distingue el edificio del resto del patio: se sigue por continuidad hasta el cierre de la línea, en 1951 o 1952.',
     'Alturas, galería y techo salen de la foto DeGolyer (hacia 1890–1896), estimados por la escala de la gente y las carretas, no medidos: muros de 5 m, galería de 3,5 m al alero y 3 m de fondo, techo de chapa a cuatro aguas. La foto no tiene licencia registrada en el repo: va como referencia de consulta citada, no se copia en fuentes/imagenes.',
     'Los galpones y las naves de andén detrás del edificio siguen siendo casas genéricas del generador (tools/geo/estilos.py, ESTACIONES), con su techo de teja. Los andenes no se dibujan: ningún plano los dibuja ni hay medida.',
-    'La terminal del Gran Ferrocarril de Venezuela no es otro edificio: el informe de 1891 (no cotejado) la pone contigua a la de La Guaira, con la misma taquilla, y Cilento hace salir la línea de la estación Caracas en Caño Amarillo (docs/rieles-evidencia.md, hallazgo 11). Ningún plano calzado dibuja una segunda estación al lado.',
+    'La terminal del Gran Ferrocarril de Venezuela no es otro edificio: el informe de 1891 la pone contigua a la de La Guaira, con la misma taquilla, y Cilento hace salir la línea de la estación Caracas en Caño Amarillo (docs/rieles-evidencia.md, hallazgo 11). Ningún plano calzado dibuja una segunda estación al lado.',
   ],
 })
 
