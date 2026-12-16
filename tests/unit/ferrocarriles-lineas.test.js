@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { lineasFerrocarril, lineas, MARCO_LINEAS } from '../../src/hitos/datos/ferrocarriles-lineas.js'
+import { lineasFerrocarril, lineas, MARCO_LINEAS, puentesCentral, ANCHO_TRAZO_PUENTE_M } from '../../src/hitos/datos/ferrocarriles-lineas.js'
 import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
 import { VIAS_1889 } from '../../src/hitos/datos/ferrocarriles-vias-1889.js'
 import { VIAS_1911 } from '../../src/hitos/datos/ferrocarriles-vias-1911.js'
@@ -264,4 +264,73 @@ test('en las curvas de Blandín se respeta la interrupción del dibujo y el tren
     expect(r.puntos.at(-1)).toEqual(subida.at(-1))
     expect(r.fin.motivo).toContain('Blandín')
   }
+})
+
+describe('los puentes del Central sobre las quebradas de Sabana Grande, en el plano de 1936 (#273)', () => {
+  const via = () => VIAS['sabana-grande']['1936'][0]
+  // Lado de p respecto de la vía, en el lado más cercano: > 0 al sur (y crece hacia el sur), < 0 al norte.
+  const ladoDe = ([x, y]) => {
+    let mejor = { d: Infinity, s: 0 }
+    const v = via()
+    for (let i = 1; i < v.length; i++) {
+      const [[ax, ay], [bx, by]] = [v[i - 1], v[i]]
+      const [dx, dy] = [bx - ax, by - ay]
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      const d = Math.hypot(ax + t * dx - x, ay + t * dy - y)
+      if (d < mejor.d) mejor = { d, s: Math.sign(dx * (y - ay) - dy * (x - ax)) }
+    }
+    return mejor
+  }
+  const medio = (t) => [(t[0][0] + t.at(-1)[0]) / 2, (t[0][1] + t.at(-1)[1]) / 2]
+
+  test('son dos, sobre las quebradas que el plano rotula Canoa y Maripérez, cada uno con sus dos trazos', () => {
+    expect(puentesCentral.map((p) => p.quebrada)).toEqual(['Canoa', 'Maripérez'])
+    for (const p of puentesCentral) expect(p.trazos, p.quebrada).toHaveLength(2)
+  })
+
+  test('los dos trazos de cada signo quedan uno a cada lado de la vía, a menos de 8 m de ella', () => {
+    for (const p of puentesCentral) {
+      const [norte, sur] = p.trazos.map((t) => ladoDe(medio(t)))
+      expect(norte.s, p.quebrada).toBe(-1)
+      expect(sur.s, p.quebrada).toBe(1)
+      for (const l of [norte, sur]) expect(l.d * METRO, p.quebrada).toBeLessThan(8)
+    }
+  })
+
+  test('cada trazo es corto, como el signo del plano (de 10 a 20 m), y abre sus extremos hacia afuera', () => {
+    for (const p of puentesCentral) {
+      for (const [i, t] of p.trazos.entries()) {
+        const largo = t.slice(1).reduce((s, q, j) => s + lado(t[j], q), 0) * METRO
+        expect(largo, p.quebrada).toBeGreaterThan(10)
+        expect(largo, p.quebrada).toBeLessThan(20)
+        const lejos = (q) => ladoDe(q).d
+        // las puntas quedan más lejos de la vía que el tramo del medio: el signo abre hacia afuera
+        expect(lejos(t[0]), `${p.quebrada} ${i}`).toBeGreaterThan(lejos(t[1]))
+        expect(lejos(t.at(-1)), `${p.quebrada} ${i}`).toBeGreaterThan(lejos(t.at(-2)))
+      }
+    }
+  })
+
+  test('se dibujan con la vía del Central, desde 1936 y también en 1946, con el grosor del trazo', () => {
+    const parte = lineasFerrocarril.partes[LINEAS.indexOf('sabana-grande')]
+    expect([parte.nace, parte.muere]).toEqual([5, 0])
+    expect(ANCHO_TRAZO_PUENTE_M).toBe(1)
+    const vertices = parte.triangulos.flat()
+    for (const p of puentesCentral) {
+      for (const [x, y] of p.trazos.flat()) {
+        const cerca = vertices.some(([a, b]) => Math.hypot(MARCO_LINEAS.x + a / METRO - x, MARCO_LINEAS.y + b / METRO - y) < 2)
+        expect(cerca, `${p.quebrada} (${x}, ${y})`).toBe(true)
+      }
+    }
+  })
+
+  test('la vía y la evidencia dicen qué se dibuja y qué no: la quebrada junto a Los Cedros, sin signo de puente', () => {
+    const texto = lineasFerrocarril.verificar.join(' ')
+    expect(texto).toMatch(/Canoa/)
+    expect(texto).toMatch(/Maripérez/)
+    expect(texto).toMatch(/Los Cedros/)
+    const puentes = GEO.puentesCentral1936
+    expect(puentes.puentes.map((p) => p.quebrada)).toEqual(['Canoa', 'Maripérez'])
+    expect(puentes.sinSigno.map((p) => p.donde)).toHaveLength(1)
+  })
 })

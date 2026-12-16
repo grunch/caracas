@@ -69,20 +69,43 @@ const viaConPuente = {
   triangulos: oeste.triangulos.concat(bordesPuenteMatadero.flatMap(b => triangularEnMarco(MARCO_LINEAS, [b]))),
 }
 
+/** El grosor del trazo del signo de puente en el plano de 1936 (2 px, 1 m): no es el ancho de un pretil. */
+export const ANCHO_TRAZO_PUENTE_M = 1
+// El signo de puente del DCN donde la vía del Central cruza una quebrada rotulada en Sabana Grande: dos trazos finos,
+// uno a cada lado de la vía, con los extremos abiertos hacia afuera. Cada trazo va de punta a punta, en px del mosaico
+// leídos a ojo con rejilla de 5 px (docs/ferrocarriles-georreferencia.json, «puentesCentral1936»). Se conserva la
+// rasante de la vía: el plano no da luz, cota del tablero, material ni alzado.
+export const puentesCentral = Object.freeze([
+  { quebrada: 'Canoa', trazos: [
+    [[14299, 7931], [14300, 7935], [14325, 7941], [14326, 7937]],
+    [[14290, 7951], [14292, 7947], [14319, 7954], [14320, 7958]],
+  ] },
+  { quebrada: 'Maripérez', trazos: [
+    [[15123, 8174], [15125, 8177], [15143, 8180], [15144, 8177]],
+    [[15117, 8191], [15120, 8187], [15138, 8192], [15139, 8196]],
+  ] },
+])
+const central = linea('sabana-grande')
+const centralConPuentes = {
+  ...central,
+  triangulos: central.triangulos.concat(puentesCentral.flatMap((p) => p.trazos)
+    .flatMap((t) => lechoDeVia(MARCO_LINEAS, t, ANCHO_TRAZO_PUENTE_M))),
+}
+
 export const lineasFerrocarril = Object.freeze({
   // Nace en 1889, con las vías que dibuja el plano de Mestre; en 1911, las del plano de Razetti, y desde 1936 las de su
   // plano. No muere: en 1946 las tres líneas de 1936 seguían tendidas.
   id: 'lineas-ferrocarril', nombre: 'Vías de ferrocarril fuera de los patios (1889, 1911 y 1936)', ...MARCO_LINEAS, nace: 3, muere: 0,
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
   partes: [
-    linea('catia'), linea('calvario'), linea('sabana-grande'), viaConPuente,
+    linea('catia'), linea('calvario'), centralConPuentes, viaConPuente,
     linea1889('la-guaira'), linea1889('gran-ferrocarril'), linea1889('central'), linea1889('el-valle'),
     linea1911('la-guaira'), linea1911('gran-ferrocarril'), linea1911('central'),
   ],
   fuente: `${P89} (el texto «Datos generales»: «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle»; el trazo ajedrezado de «Ferrocarril La Guaira a Caracas», que sale del patio de la «Estación» al noroeste hacia «La Guayra» y al sur hasta el Paseo El Calvario, lo cruza con dos líneas finas de trazos y sigue por la Pedrera de San Felipe y El Guarataro hasta el borde; el que sale de la «Estación» del Central hacia «Ferrocarril Central Petare →», y el que sale de la «Estación del Ferrocarril del Valle», junto al Puente de Hierro); ${P11} (el signo «Ferrocarriles» de su leyenda, una línea negra gruesa con trazos blancos por dentro: el que sale del patio de la «Estación Caracas» al noroeste y sigue al oeste por debajo de Agua Salud hasta el rótulo «F. L. G. C.»; el que sale al sur del mismo patio y termina en una barra al pie de El Calvario, el que empieza en otra barra al sur del cerro y baja por Luzón, Brisas, La Cruz y Pueblo Nuevo hasta la «Est. Palo Gr.», y el que sigue al suroeste, junto al Matadero, con el rótulo «G. F. V.»; y el que sale al este de la «Estación del F. C.» del Central); ${P36} (el trazo ajedrezado de las vías: la de La Guaira, que baja por Catia junto al rótulo «Carretera Caracas–La Guaira», la que sube de Palo Grande por Potrerito hasta el pie de El Calvario y la del Central por Sabana Grande hasta el borde del dibujo); ${P46} (todavía dibuja las vías en Catia y, en Sabana Grande, una línea de trazos con el rótulo «Calle La Línea» sobre la traza del Central; leído reducido a 2 m por píxel, docs/rieles-evidencia.md); ${CILENTO} (el Gran Ferrocarril salía de la estación Caracas en Caño Amarillo, pasaba el túnel de El Calvario y seguía a Palo Grande y Antímano, p. 15); ${MORRISON_LG} (la línea de La Guaira no vuelve a operar tras las tormentas de 1951); ${MORRISON_TR} (el Central lleva tranvías eléctricos hasta Petare desde 1907 y quita la electrificación más allá de Sabana Grande en 1933)`,
   verificar: [
     'Cada vía es la línea media del signo del plano de 1936: el camino más oscuro del trazo negro entre puntos guía leídos a mano, comprobado encima del plano (docs/ferrocarriles-georreferencia.json). Donde la vía es doble (Catia, junto al río Caroata) se dibuja una sola, la del norte.',
-    'El ancho del lecho (2,5 m) es el del signo de la vía en el plano de 1936, no una medida, como en los patios. Al suroeste del Antiguo Matadero se dibuja el signo del puente sobre la quebrada. Se conservan los cruces a ras del terreno. No se dibujan rieles, durmientes, cambios ni estaciones intermedias.',
+    'El ancho del lecho (2,5 m) es el del signo de la vía en el plano de 1936, no una medida, como en los patios. Al suroeste del Antiguo Matadero se dibuja el signo del puente sobre la quebrada. En Sabana Grande, la del Central cruza dos quebradas rotuladas con el mismo signo, dos trazos finos que abren sus puntas a cada lado de la vía: la «Qbda. Canoa», a unos 190 m de vía del patio, y la «Qbda. Maripérez», a unos 620 m; se dibujan sus trazos, con el grosor del dibujo (1 m). La quebrada de orillas rayadas que baja junto a la avenida Los Cedros, sin rótulo en esa parte de la hoja, a unos 1,37 km, llega a la vía sin signo de puente: el plano no dice si pasa por una alcantarilla y no se dibuja nada. Se conservan los cruces a ras del terreno. No se dibujan rieles, durmientes, cambios ni estaciones intermedias.',
     'El túnel de El Calvario no se dibuja: entre el sur del patio de Caño Amarillo y el pie de El Calvario el plano no tiene vía. Dónde están sus bocas y cuánto mide no se pudo documentar; la vía del Gran Ferrocarril empieza donde el plano la empieza a dibujar.',
     'El plano de 1936 interrumpe la línea al norte de Blandín. Se conservan los dos tramos separados, sin prolongar el recorrido del tren por el vacío. La del Gran Ferrocarril hacia Antímano se sigue por Bella Vista hasta el marco del DCN. En 1911 se conserva el trazado de Razetti.',
     'En 1889 las vías son las que dibuja el plano de Mestre (src/hitos/datos/ferrocarriles-vias-1889.js): el camino más oscuro del trazo ajedrezado entre guías leídas a mano, donde lo pone el calce del plano (docs/ferrocarriles-georreferencia.json, «lineas1889»). El plano no rotula la vía que sale al sur del patio de Caño Amarillo: que sea la del Gran Ferrocarril es una inferencia. La sostienen el texto del plano, que cuenta entre las cuatro líneas la de «Antímano (Gran Ferrocarril de Venezuela)»; el signo, el mismo de la línea de La Guaira; el recorrido, el que Cilento da al Gran Ferrocarril (de la estación de Caño Amarillo por el túnel de El Calvario hacia Antímano); y el túnel mismo, que el plano dibuja bajo el Paseo El Calvario. Su primer tramo abre en 1890 (llega a Las Adjuntas en febrero): si en 1889 la vía estaba en obra o en servicio, el plano no lo dice.',
