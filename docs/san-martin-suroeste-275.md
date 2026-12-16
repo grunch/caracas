@@ -112,8 +112,8 @@ en 1946:
 - `san-martin-suroeste`: 139 secciones por época;
 - `san-martin`: 200 secciones por época (eran 245, hasta x 4630).
 
-Las demás franjas no cambian. La nueva suma 70 triángulos a la malla de los corredores (de 2214 a 2284). Recortar la
-de 16 m no cambia sus triángulos: conserva sus seis vértices.
+Las demás franjas no cambian. La malla de la franja se subdivide según su largo: la nueva tiene 136 triángulos y la de
+16 m, recortada, pasa de 376 a 310. En total, la malla de los corredores sube 70 triángulos (de 2214 a 2284).
 
 ## Lo que queda de la San Martín
 
