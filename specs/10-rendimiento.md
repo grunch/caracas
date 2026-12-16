@@ -149,6 +149,34 @@ otros cinco siguen lejos, y las metas no se bajaron para que la tabla diera verd
   tocar el pak no se llega a 8 MB.
 - **Triángulos**: los árboles enteros cerca de la cámara y el pase de sombras, que dibuja todo otra vez.
 
+**Las metas después del #614 y del #663 (cifras de los PR, no medidas para este spec).** Lo de arriba es del
+01-12-2026. Desde entonces el #614 (fase 3.1) dejó `ciudad.pak` en 3,32 MB (§ 4; 3.322.332 bytes en el release
+`datos-2026-12-09-5a40727`, § 5), y los PR del #663 midieron de nuevo en el mismo equipo de referencia. Dos
+fuentes: la línea base de § 6 (`main` `27542d3d6`, cinco corridas intercaladas,
+12-12-2026) y la columna `main` común a los [#709](https://github.com/grunch/caracas/pull/709),
+[#710](https://github.com/grunch/caracas/pull/710), [#711](https://github.com/grunch/caracas/pull/711) y
+[#712](https://github.com/grunch/caracas/pull/712) (`f2324eabd`, cinco corridas intercaladas, 13-12-2026; sus
+descripciones no dicen con qué servidor). Los deterministas son de los [#664](https://github.com/grunch/caracas/pull/664) a
+[#669](https://github.com/grunch/caracas/pull/669), con `tools/rendimiento/servir.mjs`, iguales en todas sus corridas. La máquina no estuvo quieta en
+ninguna (§ 6):
+
+| Clave (1772, escritorio) | Meta | Cifra | Fuente | ¿Se cumple? |
+|---|---|---|---|---|
+| `casasMs` (`hitos.casas`) | 5 000 ms | 5.104 (4.955 – 5.754) | § 6 | no, por poco |
+| `tareaMasLargaMs` (`tareas.mayorMs`) | 200 ms | 386 (362 – 413); 364 (360 – 383) | § 6; #709–#712 | no |
+| `bytesAlAbrir` (`pedidos.bytes`) | 8 MB | 7.388.744; 7.397.481 | § 6 y #664–#669; #709–#712 | **sí** |
+| `heapMB` | 250 MB | 215 (202 – 215) | #709–#712 | **sí** |
+| `triangulosCentro` | 2 millones | 1.664.197 | #664–#669 | **sí** (desde el #614) |
+| `msPorCuadroCentro` (`cuadro.centro.medianaMs`) | 16,6 ms | 6,1 (5,9 – 6,7); 6,5 (5,8 – 6,8) | § 6; #709–#712 | **sí** |
+| `triangulosValle` / `llamadasValle` | 1,5 millones / 200 | 1.236.202 / 144 | #664–#669 | **sí** |
+| `vramGeometriaMB` / `vramTexturasMB` | 200 / 150 | 300,1 / 168,6 | #664–#669 | no |
+
+`bytesAlAbrir` ya no está lejos: bajó a 7,39 MB con el pak de 3,32 MB, y el «sin tocar el pak» de arriba quedó
+atrás. Siguen sin cumplirse las casas (por poco y con la máquina cargada), la tarea más larga y la VRAM. El
+[#763](https://github.com/grunch/caracas/pull/763) midió una sola corrida por rama sobre el servidor de Vite, que
+no comprime (§ 2): sus 27.539.843 bytes al abrir no se comparan con estos, y sus deterministas (1.665.137
+triángulos en el centro, 1.236.288 en el valle, 147 llamadas, 302,1 MB de geometría) son de un `main` posterior.
+
 **El valle, la VRAM y 1946** (06-12-2026, [#614](https://github.com/grunch/caracas/issues/614), fase 0.3). La tabla de arriba mira solo el centro en 1772, la época con que abre el sitio. Desde el #614 el presupuesto mira también la vista del valle (`triangulosValle`, `llamadasValle`) y la VRAM estimada (`vramGeometriaMB`, `vramTexturasMB`), y tiene un juego propio para 1946 en `porEpoca`: las claves que declara van sobre las generales (`presupuestoDeEpoca`), y lo demás (los tiempos, los bytes) usa el tope general. Con `--epoca 1946` la medición se compara con él. Los valores «era» se midieron sobre `main` `233198a3`, antes de las fases 1 y 2; los «medido» de `triangulosCentro`, `triangulosValle`, `vramGeometriaMB` y `vramTexturasMB`, el 06-12-2026 sobre `main` `fddc693f` (fases 1 y 2 enteras), y `llamadasValle` con el #631. Todo con los datos de `datos-2026-12-05-ee2da93`, **una corrida de cada época y con la máquina cargada** (las cuentas no dependen de eso; `heapMB` sí, y en 1946 dio 159 y 347 en dos corridas: ese tope se recalibra con la máquina quieta):
 
 | Clave | 1772: medido / tope / meta | 1946: medido / tope / meta |
@@ -175,9 +203,13 @@ que la medición esté (`specs/09` § 5.1).
 
 **En el CI** se comprueba lo que se puede comprobar sin GPU: el tamaño del build
 (`node tools/rendimiento/presupuesto-build.mjs`, después de `npx vite build`), con los topes de `build` en el
-mismo `presupuesto.json`: el JS que se baja al abrir (hoy 252,4 kB con gzip, tope 255), los workers (283,7 kB,
-tope 286), el service worker (1,3 kB, tope 3) y el texto de las fichas (por bloque: el mayor, 15,3 kB, tope 20). Son el tamaño de hoy
-más un margen: pasarlos tiene que ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
+mismo `presupuesto.json`: el JS que se baja al abrir (tope 258 kB con gzip), los workers (tope 316), el service
+worker (tope 3) y el texto de las fichas (por bloque, el mayor: tope 20). Lo último anotado, en los PR del #663 del
+12 y 13-12-2026: entrada 257,5 kB ([#664](https://github.com/grunch/caracas/pull/664)), 256,0 tras el
+[#709](https://github.com/grunch/caracas/pull/709) y 257,9 en el [#711](https://github.com/grunch/caracas/pull/711);
+workers 313,4; service worker 1,8 ([#665](https://github.com/grunch/caracas/pull/665)); el mayor bloque de fichas,
+16,1 (no se volvieron a anotar aquí después). Los topes son un tamaño medido más un margen: pasarlos tiene que
+ser una decisión. Los tiempos y los triángulos no se comprueban en el CI: con
 render por software y la muestra de datos no dicen nada.
 
 **El texto de las fichas** (`src/fichas-datos.js`) tiene su propio tope, `fichasKB`, desde
@@ -286,8 +318,11 @@ casas salen con los mismos índices y no más lentas).
   llegó el primer pase.
 - Los **hitos** se construyen en otro worker (`src/hitos-trabajador.js`). `window.lab.ready` pasa a `true`
   cuando ya están en la escena.
-- Los datos imprescindibles (`ciudad.json`, `crece.json`, `ciudad.pak`, `relieve.bin`) se piden desde un script
-  en `index.html`, a la vez que el JS (`src/temprano.js`).
+- Los datos imprescindibles (`ciudad.json`, `crece.json`, `ciudad-centro.pak`, `ciudad.pak` y
+  `relieve-compacto.bin`, o `relieve.bin` si el release no trae el compacto) se piden desde un script en
+  `index.html`, a la vez que el JS (`src/temprano.js`). Lo que solo sirve al 3D va con una señal de corte: si el
+  visor no logra crear el renderer (sin WebGL), se cancela, y el pak entero no sale hasta que hay renderer
+  ([#666](https://github.com/grunch/caracas/pull/666)).
 
 **Bajar menos**
 
@@ -382,9 +417,13 @@ casas salen con los mismos índices y no más lentas).
   vecinas a 64 m (`src/ciudad-centro.js`): 259 kB contra los megas del pak entero. `tools/empacar-centro.mjs` comprueba
   cada vez que esas baldosas salen idénticas a las del pak entero (#614, fase 3.2).
 - **El sitio levanta el centro sin esperar al pak entero** (`src/centro-pedido.js`): con el pak del centro levanta las
-  cuatro baldosas de la plaza; las que después trae el pak entero se descartan. `index.html` pide primero el pak del
-  centro y el entero recién cuando ese terminó de bajar: juntos se reparten el ancho de banda. En 4G lenta emulada las
-  primeras casas pasaron de 46,7 s a 12,6 s (63,9 s con los datos de hoy). Un release sin pak del centro carga como antes.
+  cuatro baldosas de la plaza; desde el [#711](https://github.com/grunch/caracas/pull/711) los workers no las
+  levantan otra vez con el pak entero (antes se levantaban y se descartaban). `index.html` pide primero el pak del
+  centro y el entero recién cuando ese terminó de bajar: juntos se reparten el ancho de banda. Si el centro pasa 8 s
+  sin que llegue nada suyo (ni cabeceras ni un trozo más del cuerpo; `?esperacentro=ms` cambia el límite), se cancela
+  y el entero sale sin él ([#668](https://github.com/grunch/caracas/pull/668)). En 4G lenta emulada las primeras casas
+  pasaron de 46,7 s a 12,6 s (63,9 s con los datos de `datos-2026-12-05-ee2da93`, § 5). Un release sin pak del centro
+  carga como antes.
 - **El relieve y los árboles viajan compactos** (`src/datos-compactos.js`, `tools/compactar-datos.mjs`): los mismos
   datos, sin pérdida, en deltas y planos de bytes que el gzip del servidor aprovecha. Relieve: de 886 a 205 kB;
   árboles: de 540 a 219 kB. Los archivos clásicos siguen para las herramientas (#614, fase 3.4).
@@ -446,9 +485,16 @@ procesos corriendo (dos corridas iguales difirieron hasta en 5 s):
 | `main` antes de la fase 3, con `datos-2026-12-05-ee2da93` | 63,9 s | 75,6 s | 81,1 s |
 | `main` con la fase 3 y los datos regenerados en local con sus pasos nuevos | 17,2 s | 61,0 s | 65,0 s |
 
-La segunda fila no es el sitio publicado mientras el release de datos no traiga `ciudad-centro.pak`,
-`relieve-compacto.bin` y `arboles-compacto.bin` (pasos `empacar-centro` y `compactar-datos`): hasta entonces el
-sitio los pide, recibe tres 404 y sigue con los archivos de siempre.
+La segunda fila se midió con datos regenerados en local porque el release de entonces no traía `ciudad-centro.pak`,
+`relieve-compacto.bin` ni `arboles-compacto.bin` (pasos `empacar-centro` y `compactar-datos`). **Hoy el release sí
+los trae.** El más nuevo, [`datos-2026-12-09-5a40727`](https://github.com/grunch/caracas/releases/tag/datos-2026-12-09-5a40727)
+(publicado el 09-12-2026, el que bajan `npm run datos:bajar` y el build de Pages), lleva en `datos.tar.gz` los tres
+con su sha256 en `datos/manifiesto.json`: `ciudad-centro.pak` (229.882 bytes), `relieve-compacto.bin` y
+`arboles-compacto.bin`, además de `ciudad.pak` (3.322.332 bytes) y los `relieve.bin` y `arboles.bin` de siempre,
+que siguen para las herramientas. El manifiesto que sirve caracas.city es idéntico al del paquete (comprobado el
+16-12-2026), y el #663 midió el 12-12-2026 los tres pedidos en el sitio publicado con gzip: 229.128, 226.967 y
+235.211 bytes ([#663](https://github.com/grunch/caracas/issues/663), «Qué se midió»). Con ese release los tres 404
+ya no ocurren; la emulación con él está en § 6 (primeras casas a los 12,1 s, todas a los 49,7 s).
 
 **Lo que el #614 dejó sin medir en un equipo real** (fase 4.2: hace falta una persona con los equipos). No hay
 topes móviles en `presupuesto.json` porque no hay de dónde sacarlos: la emulación frena la CPU y la red, pero
@@ -591,12 +637,10 @@ corridas de cada una intercaladas con las de `main`, y `node tools/rendimiento/r
 ## 7. Lo que se probó para el #663 y no se adoptó (13-12-2026)
 
 Mediciones sobre `f2324eabd`, salvo donde se dice otra cosa, con el equipo y las condiciones de § 6: todo es
-emulación o escritorio. Lo que sí se propone está en los PR
-[#709](https://github.com/grunch/caracas/pull/709) («Hoy» según el zoom),
-[#710](https://github.com/grunch/caracas/pull/710) (teselas del destino),
-[#711](https://github.com/grunch/caracas/pull/711) (no levantar dos veces el centro) y
-[#712](https://github.com/grunch/caracas/pull/712) (caché). Lo que se adoptó en el
-[#763](https://github.com/grunch/caracas/pull/763) está en § 8.
+emulación o escritorio. Lo que se adoptó (los [#664](https://github.com/grunch/caracas/pull/664) a
+[#669](https://github.com/grunch/caracas/pull/669), los [#709](https://github.com/grunch/caracas/pull/709) a
+[#712](https://github.com/grunch/caracas/pull/712), fusionados el 12 y el 13-12-2026, y el
+[#763](https://github.com/grunch/caracas/pull/763)) está en § 8, con sus cifras.
 
 **El primer plano antes: descartado.** Pedir `plano/primero.webp` desde `index.html`, con prioridad alta, mejora las
 marcas en el teléfono emulado: `centroListo` baja de 16,0 a 13,4 s (−16,5 %) y sus bytes, de 1,78 a 1,25 MB (−30 %).
@@ -623,6 +667,23 @@ pasa de 17 a 465 ms y entrar a caminar, de 78 a 377 ms.
 
 **Carga por zonas: prototipo, sin adoptar.** El [prototipo offline](../docs/prototipo-zonas-663.md) compara las mallas del paquete publicado con 69 zonas y cuantifica sus márgenes, transferencia y CPU. Para adoptarlo falta validar la carga parcial y el movimiento en navegador.
 
+**Las metas del #663, al 16-12-2026.** El issue propone tres, para discutir después de la línea base, y ninguna está
+decidida ni cumplida. Comparado con la línea base de § 6 (teléfono emulado, mediana de cinco corridas), con la
+columna «esta rama» del [#711](https://github.com/grunch/caracas/pull/711), el último cambio del arranque, medido
+sobre `f2324eabd`:
+
+| Meta propuesta | Línea base (§ 6) | Después (#711) | Cambio |
+|---|---:|---:|---:|
+| −20 % de tiempo hasta el centro (`marcas.centroListo.ms`) | 15.773 | 15.987 | +1,4 % (su `main` dio 16.000) |
+| −15 % de bytes hasta el centro (`marcas.centroListo.bytes`) | 1.796.886 | 1.784.680 | −0,7 % (su `main`, 1.783.120) |
+| 30 cuadros por segundo de mediana en movimiento en el teléfono de referencia | sin medir | sin medir | — |
+
+El issue pide además el tiempo y los bytes hasta la ciudad completa: `entrada.ciudadCompleta.ms` 54.624 en § 6 y
+54.548 en la rama del #711 (54.846 en su `main`); `pedidos.bytes` 7.388.402 y 7.397.199. `centroListo` no es lo que
+ve quien abre el sitio (§ 2); con `uOla`, la única medición está arriba, en «El primer plano antes». El tiempo por
+cuadro del teléfono emulado es el de la GPU del equipo que mide, no el de un teléfono, así que la tercera meta solo
+se puede medir en un equipo real.
+
 **Falta todavía** medir en teléfonos reales (§ 5) y en el sitio publicado, que usa HTTP/2.
 
 
@@ -641,4 +702,56 @@ Se alternaron cinco visitas a 1772 y cinco a 1946 sobre el mismo checkout (9dcc3
 
 ## 8. Lo que se adoptó para el #663
 
-**Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md).
+Las cifras de cada uno son las de su PR, en el equipo de referencia y con la máquina compartida con otros agentes
+salvo donde se dice. Ninguna es de un teléfono real ni del sitio publicado. Los tiempos de los PR del 12-12-2026
+(#664 a #669) se midieron con carga media de entre 6 y 58 en 16 hilos: no sirven para compararlos con los topes, y
+sus autores lo dicen.
+
+**Sin WebGL no se pide la ciudad entera ([#666](https://github.com/grunch/caracas/pull/666)).** Con
+`getContext('webgl*')` devolviendo `null`, una visita bajó 4.077.622 bytes en `main` y 543.274 en la rama:
+`ciudad.pak` ya no se pide y el relieve se cancela en vuelo. `bytesAlAbrir` con WebGL: 7.388.744 → 7.389.260 (+516,
+el script de `index.html`); triángulos, llamadas y VRAM iguales.
+
+**El centro que no avanza no retiene a la ciudad ([#668](https://github.com/grunch/caracas/pull/668)).** Con
+`ciudad-centro.pak` retenido sin responder, a los 45 s `main` no tenía casas ni árboles y la rama tenía las 245
+baldosas y los árboles. `bytesAlAbrir` +1.128 junto con el #666. En `casasMs` la rama salió más lenta en 5 de 6 pares
+(mediana 9.386 contra 9.280 ms, con `main` entre 5,7 y 11 s): el PR no descarta un costo de pocos cientos de ms y
+pide repetirlo con la máquina quieta, cosa que no se hizo.
+
+**1946 espera a El Silencio y a su entorno con un tope ([#669](https://github.com/grunch/caracas/pull/669)).**
+`bytesAlAbrir` +402 (el módulo nuevo); triángulos, llamadas y VRAM iguales en 1772 y en 1946. Los tiempos de sus
+seis corridas no son concluyentes.
+
+**El service worker pide la página y el manifiesto a la vez ([#664](https://github.com/grunch/caracas/pull/664)).**
+Con el manifiesto demorado 600 ms a propósito, en la segunda visita el pedido de la página llega al servidor 1 ms
+(0 – 3) después del del manifiesto en vez de 632 (624 – 645), y `responseStart − fetchStart` de la navegación baja de 649 a
+17 ms. Cinco corridas por rama, no intercaladas, con SwiftShader.
+
+**El service worker entrega lo bajado sin esperar a guardarlo ([#665](https://github.com/grunch/caracas/pull/665)).**
+Con el cuerpo de `ciudad.pak` repartido en 2 s, las cabeceras llegan a la página a los 21 ms en vez de 2.082. Medido
+sobre `6d45abb19`, antes de los últimos commits del PR; los picos de memoria quedaron sin medir (casilla abierta en
+el #663).
+
+**«Hoy» baja su textura de 8192 solo cuando la vista la usa ([#709](https://github.com/grunch/caracas/pull/709)).**
+Mirando el valle ya no se pide `hoy-cerca.webp`; diez ciclos de acercarse, apagar y alejarse dejan siempre 23 texturas
+con ella y 22 sin ella. Con «Hoy» apagada el arranque no cambia; el JS de entrada baja de 257,8 a 256,0 kB.
+
+**Las teselas del destino primero ([#710](https://github.com/grunch/caracas/pull/710)).** Con una red de 10 Mb/s el
+vuelo baja de 13,7 a 3,5 MB y cuatro búsquedas de 26,7 a 7,3 MB; arrastrar despacio no ahorra nada. El p90 del
+cuadro sube en «centro» (7 → 16,4 ms) y en «cerca» (7,4 → 10,9): la subida de las teselas a la GPU cuesta lo mismo
+(unos 430 ms), pero en dos tirones de unos 210 ms en vez de uno de unos 410.
+
+**No levantar dos veces el centro ([#711](https://github.com/grunch/caracas/pull/711)).** En escritorio todos los
+rangos se cruzan. En el teléfono emulado, `hitos.casas` 49.991 → 49.641 ms, `entrada.ciudadCompleta.ms` 54.846 →
+54.548 y `memoria.heapMB` 141 → 65, con la salvedad de que el heap depende de cuándo pasa el recolector.
+
+**La caché no acumula JS viejo ni revalida lo recién bajado ([#712](https://github.com/grunch/caracas/pull/712)).**
+Con un servidor que responde como Pages (ETag y 304): en la primera visita, 8 archivos revalidados tras bajarlos →
+ninguno; el JS guardado tras un despliegue, 2.903 → 2.363 kB. La segunda visita sigue en 0 bytes de la página y
+13.689 del service worker. El arranque no cambia.
+
+**El instrumento ([#667](https://github.com/grunch/caracas/pull/667) y [#747](https://github.com/grunch/caracas/pull/747)).**
+El #667 trajo las marcas, `entrada`, `cambioDeEpoca` y `resumir-corridas.mjs` (§ 2 y § 6). El #747 separa equipos y
+vistas en las mediciones y trajo la medición de cuadros del 14-12-2026 de § 7, que se hizo con el servidor de Vite.
+
+**Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md). Su medición es una corrida por rama en 1772, con el servidor de Vite: triángulos, llamadas y VRAM iguales a la base; los tiempos y el heap de una sola corrida no permiten comparar. El mismo PR trajo el prototipo offline de carga por zonas (§ 7).
