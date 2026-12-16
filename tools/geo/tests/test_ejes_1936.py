@@ -372,3 +372,12 @@ def test_ejes_de_1936_no_deja_quiebre_en_el_nudo_del_tramo_corto():
     assert nudo[0] == pytest.approx(siguiente[0], abs=0.5)
     assert nudo[1] == pytest.approx(100, abs=0.5)
     assert salida[3]['linea'][0] == pytest.approx(list(nudo))
+
+
+def test_el_tramo_sin_voto_lleva_sus_vertices_con_los_nudos():
+    # sin medida no se sabe dónde corre el cabo: sus vértices siguen a sus puntas, no se quedan en el eje de hoy
+    tramos = red_de_candilito()
+    tramos[3] = {**tramos[3], 'linea': [[310, 100], [312, 85], [310, 70]]}
+    salida = ej.centrar(tramos, {2: 4.0}, METRO, sin_voto={3})
+    # la punta de abajo se corre 8 px al oeste, la de arriba no: el vértice del medio, la mitad
+    assert np.asarray(salida[3]['linea']) == pytest.approx(np.array([[302, 100], [308, 85], [310, 70]]), abs=0.11)
