@@ -11,6 +11,12 @@ export const FICHAS_CAMINOS = Object.freeze({
     ],
     dudas: 'El ancho de la franja (4 metros) no es una medida: el plano dibuja el camino con una sola línea punteada. El eje lleva el error del calce del plano (18 metros en el 90 % de los puntos de control), y fuera de la ciudad puede ser mayor. La leyenda da el signo como de lectura dudosa. No se sabe si es el camino de Catia de 1772, que el plano de ese año dibuja más al sur, ni qué relación tiene con la carretera a La Guaira, que en 1843 estaba en obra. Más allá de donde se junta con la cuadrícula, el plano no deja ver si el camino seguía esa línea.',
   },
+  'camino-de-sabana-grande-1843': {
+    textos: [
+      [2, 'La leyenda del plano de Jesurún de 1843 enumera el «Camino de Sabana Grande» con la letra y. En el dibujo la y está en el borde este de la hoja, junto al camino que sale de la Alcabala de Candelaria, cruza el Anauco por su puente y sigue al este entre huertas, con dos líneas. Lo que ves es una franja de tierra sobre ese camino, unos 580 metros, desde el otro lado del puente hasta poco antes del borde del dibujo. En 1889 el plano de Mestre dibuja el mismo camino en el mismo lugar.'],
+    ],
+    dudas: 'El ancho de la franja (4 metros) no es una medida: el plano dibuja las dos líneas a unos 11 metros, que es su signo. Este tramo queda fuera de la parte del plano que se pudo calzar sobre el de 1936: su lugar es una extrapolación, que el plano de 1889 confirma a menos de 18 metros. En los últimos 50 metros antes del borde el dibujo de 1843 se curva al sureste y se aparta del de 1889, y no se dibuja. El puente no se modela, y no se sabe cómo era. Que sea el camino que el plano de 1889 llama «Camino de Petare», más al este, es una inferencia por el rumbo.',
+  },
   'camino-viejo-la-guaira': {
     textos: [
       [3, 'El plano de Mestre de 1889 dibuja con doble línea un camino recto que baja del borde norte de la hoja, entre la quebrada de Los Padrones y el Catuche, hasta La Pastora, y lo rotula «Camino viejo de la Guaira». Es el camino colonial a La Guaira: según Rogelio Altez (2008), un camino «usado por recuas de mulas y gente a pie», cuyo «nombre formal fuese el de Camino Real». No es la carretera de carruajes de 1837 a 1845, que el mismo plano rotula aparte, «Camino de la Guayra», por Las Tinajitas hacia Catia. Lo que ves es una franja de tierra sobre el eje del plano, desde el borde de la hoja hasta donde empiezan las casas de La Pastora.'],

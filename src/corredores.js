@@ -28,6 +28,9 @@ export const salidas = [
     1936,
     9.5,
     [
+      // Desde la Plaza La Libertad: doce perfiles de 1936 en docs/sucre-catia-plaza-275.md.
+      [2275, 4411],
+      [2400, 4438],
       [2600, 4484],
       [2800, 4522],
       [3200, 4602],
@@ -38,6 +41,15 @@ export const salidas = [
       [4200, 4913],
     ],
   ],
+  // Hacia Agua Salud el plano la dibuja más ancha. Catorce perfiles de 1936 en docs/sucre-agua-salud-275.md.
+  [
+    'sucre-nacimiento',
+    'Avenida Sucre (El Nacimiento)',
+    1936,
+    12,
+    [[4225, 4914], [4290, 4921], [4350, 4928], [4395, 4932], [4475, 4938], [4580, 4943]],
+  ],
+  ['sucre-alcabala', 'Avenida Sucre (Alcabala)', 1936, 16, [[4580, 4940], [4650, 4949]]],
   // Dos cuadras interiores de Nueva Caracas. Secciones y error en docs/avenida-espana-seccion.md.
   ['espana-central', 'Avenida España', 1936, 12.7,
     [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],

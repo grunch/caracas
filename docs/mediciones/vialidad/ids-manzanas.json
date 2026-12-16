@@ -1,0 +1,194 @@
+{
+ "issue": "#269 (c): ids de manzana estables, que no dependan del orden de la lista de casas",
+ "base": "main bb4e5528f, regenerado (npm run datos) desde los datos de #758: pasos manzanas-1772 → creditos",
+ "rama": "fix/ids-manzanas-estables-269 sobre bb4e5528f, regenerada igual (manzanas-1772 → campos-webp)",
+ "como": "manzanas de fuentes/derivados/retiro<año>/manzanas-<año>-informe.json emparejadas por su contorno (misma forma si la intersección sobre la unión es ≥ 0,999); casas en pie de fuentes/derivados/retiro<año>/ciudad.json; árboles de los informes",
+ "epocas": {
+  "1772": {
+   "manzanas": [
+    251,
+    251
+   ],
+   "misma_forma_mismo_id": 85,
+   "misma_forma_otro_id": 166,
+   "cambia_forma": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    2017518,
+    2017518
+   ],
+   "arboles": [
+    4907,
+    4875
+   ],
+   "casas_en_pie": [
+    3143,
+    3134
+   ],
+   "ids_repetidos": [
+    0,
+    0
+   ]
+  },
+  "1843": {
+   "manzanas": [
+    392,
+    392
+   ],
+   "misma_forma_mismo_id": 227,
+   "misma_forma_otro_id": 165,
+   "cambia_forma": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    2618119,
+    2618119
+   ],
+   "arboles": [
+    6286,
+    6256
+   ],
+   "casas_en_pie": [
+    4131,
+    4123
+   ],
+   "ids_repetidos": [
+    0,
+    0
+   ]
+  },
+  "1889": {
+   "manzanas": [
+    475,
+    475
+   ],
+   "misma_forma_mismo_id": 311,
+   "misma_forma_otro_id": 164,
+   "cambia_forma": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    2966263,
+    2966263
+   ],
+   "arboles": [
+    7156,
+    7120
+   ],
+   "casas_en_pie": [
+    4733,
+    4723
+   ],
+   "ids_repetidos": [
+    0,
+    0
+   ]
+  },
+  "1911": {
+   "manzanas": [
+    847,
+    847
+   ],
+   "misma_forma_mismo_id": 311,
+   "misma_forma_otro_id": 536,
+   "cambia_forma": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    3530973,
+    3530973
+   ],
+   "arboles": [
+    8842,
+    8695
+   ],
+   "casas_en_pie": [
+    5761,
+    5751
+   ],
+   "ids_repetidos": [
+    0,
+    0
+   ]
+  },
+  "1936": {
+   "manzanas": [
+    7365,
+    7365
+   ],
+   "misma_forma_mismo_id": 336,
+   "misma_forma_otro_id": 7029,
+   "cambia_forma": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    6191622,
+    6191622
+   ],
+   "arboles": [
+    23890,
+    23696
+   ],
+   "casas_en_pie": [
+    16065,
+    16036
+   ],
+   "ids_repetidos": [
+    1,
+    1
+   ]
+  },
+  "1946": {
+   "manzanas": [
+    10774,
+    10774
+   ],
+   "misma_forma_mismo_id": 329,
+   "misma_forma_otro_id": 10445,
+   "cambia_forma": 0,
+   "salen": 0,
+   "entran": 0,
+   "m2": [
+    6526694,
+    6526694
+   ],
+   "arboles": [
+    30124,
+    29910
+   ],
+   "casas_en_pie": [
+    19747,
+    19727
+   ],
+   "ids_repetidos": [
+    1,
+    1
+   ]
+  }
+ },
+ "ids_repetidos_nota": "el único id repetido (1936 y 1946) ya estaba en main: V1772-36882-0-0-R1, en la rama V1772-07764-08985-0-0-R1; lo deja el recorte -R1, no este cambio",
+ "demo_datos_reales": {
+  "1772": {
+   "cambio": "22 casas de 6 × 6 px al principio de la lista de la ciudad (ciudad-estilos.json), en (11180, 6700), como las de #758; completar con la entrada real capturada en la regeneración",
+   "misma_forma": 252,
+   "cambian_de_id_main": 166,
+   "cambian_de_id_rama": 0
+  },
+  "1936": {
+   "cambio": "sin las 38 casas de la cara de Candilito (cara 309, punto (11180, 6920)) en referencias(época 5) desde retiro1911/ciudad.json",
+   "misma_forma": 7124,
+   "cambian_de_id_main": 4035,
+   "cambian_de_id_rama": 0
+  }
+ },
+ "r13": "node tools/hitos-manzanas-tabla.mjs: mismos cruces y decisiones en las seis épocas (17, 23, 42, 72, 122, 186), con otros ids",
+ "techos_bajo_hitos": {
+  "main": "4 pares hito-época con casas debajo (gran-hotel-caracas 1911 y 1936, dos plantas; hito que muere)",
+  "rama_antes_del_arreglo": "5: los mismos 4 y cine-hollywood 1946 (techo 2113, nace en 1946, 8,56 m² de techo dentro de la planta)",
+  "causa": "techo 2113 es el trozo que tools/geo/heredadas_hitos.py deja de la casa heredada 2112 al recortarla contra la planta del cine. La planta son tres polígonos, y entre dos de ellos queda una rendija. El recorte dejaba en la huella una aguja de área nula metida en esa rendija. La huella no tocaba la planta (0 m² en común), pero el techo que levanta src/ciudad.js unía la aguja con el resto y cruzaba el cine. En main la cuadra salía con otros lotes (otra semilla) y no pasaba por ahí.",
+  "arreglo": "heredadas_hitos.recortar aplica al resto una apertura de 0,5 m con inglete (PUNTA_M) y se queda con ella solo si mueve el borde 5 cm o más (QUITA_M, distancia de Hausdorff). Si no quita nada, el anillo sale como antes: la apertura reescribía vértices y punto de partida, y con eso cambiaba el techo de una huella cóncava (apareció un caso de 0,13 m² en teatro-avila 1946 en la primera versión del arreglo). Una casa entera más angosta que 1 m se recorta como antes.",
+  "rama": "4 pares, los mismos de main (gran-hotel-caracas 1911 y 1936)",
+  "efecto": "regenerado con el arreglo: la comparación con main de las seis épocas y R13 salen idénticas a las de antes del arreglo (mismas manzanas, casas en pie y árboles)"
+ }
+}

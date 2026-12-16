@@ -76,3 +76,81 @@ def test_recortar_casas_conserva_el_indice_y_no_toca_la_entrada():
     assert casas == antes
     assert [c['i'] for c in r] == [7]
     assert r[0]['igual'] is False
+
+
+def test_la_rendija_entre_dos_piezas_del_recinto_no_deja_una_punta_en_la_casa():
+    # Cine Hollywood, 1946 (#767): la planta del cine son tres polígonos, y entre dos de ellos queda una rendija de
+    # menos de un metro. El recorte dejaba en la casa una punta metida en esa rendija, y el techo que levanta el visor
+    # sobre esa huella (src/ciudad.js) unía la punta con el resto y caía 8,56 m² dentro del cine.
+    # Arrange: la casa (40 × 40 px) entra 20 px en dos piezas separadas por una rendija de 1 px (0,5 m)
+    huella = cuadro(0, 0, 40, 40)
+    norte, sur = cuadro(20, -10, 40, 29.5), cuadro(20, 20.5, 40, 30)
+    # Act
+    r = recortar(huella, [norte, sur], METRO)
+    # Assert: queda la mitad oeste, sin la punta que entraba en la rendija
+    casa = Polygon(r['huella'])
+    assert abs(casa.area - 20*40) < 1e-6
+    assert casa.bounds[2] <= 20 + 1e-9
+
+
+def test_una_esquina_recta_del_recorte_no_se_redondea():
+    # Arrange: la casa entra en una esquina del recinto; el resto es una L
+    huella, recinto = cuadro(0, 0, 40, 40), cuadro(20, 20, 40, 40)
+    # Act
+    r = recortar(huella, [recinto], METRO)
+    # Assert: la L conserva su área (el recorte de las puntas no come las esquinas)
+    assert abs(area(r['huella']) - (40*40 - 20*20)) < 1e-6
+
+
+def test_donde_estaba_la_punta_no_quedan_vertices_repetidos():
+    # Arrange: la rendija del caso anterior
+    huella = cuadro(0, 0, 40, 40)
+    norte, sur = cuadro(20, -10, 40, 29.5), cuadro(20, 20.5, 40, 30)
+    # Act
+    vs = [tuple(v) for v in recortar(huella, [norte, sur], METRO)['huella']]
+    # Assert
+    assert len(vs) == len(set(vs))
+
+
+def test_sin_puntas_que_quitar_el_anillo_sale_igual_que_sin_apertura():
+    # Teatro Ávila, 1946 (#767): la apertura reescribía el anillo aunque no quitara nada (otros vértices, otro punto
+    # de partida), y el techo que el visor levanta sobre una huella cóncava depende de ellos. La casa de 1772 de la
+    # esquina del teatro, recortada en 1889:
+    import heredadas_hitos as hh
+    huella = [[8496.4, 7205.8], [8490.8, 7238.6], [8416.9, 7223.0], [8422.6, 7190.5]]
+    recinto = [[8467.5, 7233.7], [8469.1, 7225.4], [8484.8, 7228.4], [8483.2, 7237.0], [8480, 7260], [8460, 7260]]
+    abierta = recortar(huella, [recinto], METRO)['huella']
+    punta, hh.PUNTA_M = hh.PUNTA_M, 0
+    try:
+        cerrada = recortar(huella, [recinto], METRO)['huella']
+    finally:
+        hh.PUNTA_M = punta
+    assert abierta == cerrada
+
+
+def test_una_aguja_sin_area_entre_dos_piezas_del_recinto_tambien_se_quita():
+    # El caso real del Cine Hollywood: las dos piezas casi se tocan y la punta es una aguja de área nula, que el
+    # visor igual convierte en techo
+    huella = cuadro(0, 0, 40, 40)
+    norte, sur = cuadro(20, -10, 40, 30 - 1e-7), cuadro(20, 20, 40, 30)
+    r = recortar(huella, [norte, sur], METRO)
+    assert Polygon(r['huella']).bounds[2] <= 20 + 1e-6
+
+
+def test_una_astilla_descartada_con_punta_no_hace_reescribir_el_trozo_grande():
+    # CodeRabbit en #767: `quita` miraba todo el resto, también las astillas que el filtro de área descarta. Una
+    # astilla con punta lo ponía en verdadero y el trozo grande salía de la apertura con otro anillo, aunque a él no
+    # le quitara nada. Arrange: la esquina del Teatro Ávila y un tajo que separa una astilla de menos de AREA_MINIMA_M2
+    import heredadas_hitos as hh
+    huella = [[8496.4, 7205.8], [8490.8, 7238.6], [8416.9, 7223.0], [8422.6, 7190.5]]
+    recinto = [[8467.5, 7233.7], [8469.1, 7225.4], [8484.8, 7228.4], [8483.2, 7237.0], [8480, 7260], [8460, 7260]]
+    tajo = [[8418, 7196], [8430, 7189], [8431, 7190.6], [8419, 7197.6]]
+    # Act
+    abierta = recortar(huella, [recinto, tajo], METRO)['huella']
+    punta, hh.PUNTA_M = hh.PUNTA_M, 0
+    try:
+        cerrada = recortar(huella, [recinto, tajo], METRO)['huella']
+    finally:
+        hh.PUNTA_M = punta
+    # Assert: el anillo del trozo grande es el de utiles(resto), sin apertura
+    assert abierta == cerrada
