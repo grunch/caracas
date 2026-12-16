@@ -22,6 +22,10 @@ const VISTAS = {
   'catia-arriba': { x: -2484, z: -630, dist: 700, yaw: 0, pitch: 1.2 },
   'calvario-arriba': { x: -1384, z: 630, dist: 700, yaw: 0, pitch: 1.2 },
   'sg-arriba': { x: 3716, z: 860, dist: 600, yaw: 0, pitch: 1.2 },
+  // Los signos de puente de la vía de El Calvario en 1936: sobre el callejón «G» en (6436, 8163) y en la calle Sucre en
+  // (5775, 8623).
+  'callejon-g-arriba': { x: -1266, z: 662, dist: 70, yaw: 0, pitch: 1.2 },
+  'sucre-arriba': { x: -1597, z: 892, dist: 45, yaw: 0, pitch: 1.2 },
   // Las vías de 1889 fuera de los patios: La Guaira junto al río Caroata en (6700, 5820); el túnel de El Calvario en
   // (7010, 7120); El Guarataro en (6500, 7900); el Central al este en (14130, 7710); El Valle en (9050, 9850).
   'lg-norte-arriba': { x: -1134, z: -510, dist: 350, yaw: 0, pitch: 1.2 },

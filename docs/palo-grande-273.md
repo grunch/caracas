@@ -30,7 +30,7 @@ npm run datos
 
 Sobre los árboles ya publicados, el filtro de vías despejó otras nueve copas en 1911 y veinte en cada uno de los cortes de 1936 y 1946. No reemplaza la regeneración desde los originales porque no puede recuperar árboles ya retirados. No se incluyen imágenes de archivo ni datos binarios.
 
-Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, el plano interior del Central de 1911 y la comprobación de cruces y puentes de las líneas de Catia y de El Calvario. Los del Central en Sabana Grande se leyeron en 1936: ver más abajo. Se mantienen los límites R9.
+Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, el plano interior del Central de 1911 y la comprobación de cruces y puentes de la línea de Catia. Los del Central en Sabana Grande y los de la vía de El Calvario se leyeron en 1936: ver más abajo. Se mantienen los límites R9.
 
 ## La terminal y el túnel
 
@@ -49,3 +49,16 @@ Se recorrió la vía del Central de 1936, del patio de Santa Rosa al borde del d
 Los trazos se leyeron a ojo con una rejilla de 5 px, con 1 o 2 px de error. Se dibujan como suelo con la vía, con el grosor del dibujo (1 m), desde 1936. Siguen en 1946 con el resto de la geometría de 1936. La separación entre los trazos (6 a 7 m) es la del dibujo, no el ancho de la obra. El plano no da luz, material, cota del tablero ni alzado, así que se conserva la rasante de la vía. Las lecturas están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCentral1936».
 
 En la Canoa, la línea leída de la vía se corre unos 2,5 m al sur, porque el camino más oscuro tomó parte del trazo sur del signo. No se corrige en este paso porque la ruta del tren usa esa línea. El plano de Razetti de 1911 cruza una quebrada con un trazo corto unos 30 m antes del final de su vía del Central, a 48 m del cruce de 1936. No se comprobó que sea el signo de puente de su leyenda, así que en 1911 no se dibuja.
+
+## Los puentes de la vía de El Calvario (1936)
+
+Se recorrió la vía del Gran Ferrocarril de 1936 entre el pie de El Calvario y el patio de Palo Grande (1.235 m) sobre el [plano DCN de 1936](https://archive.org/details/WCWdb_18053), enderezada a lo largo de su línea. No cruza ninguna quebrada dibujada en azul. El plano pone el mismo signo de puente que en el Antiguo Matadero y en Sabana Grande en dos sitios:
+
+| Sitio | Por la vía desde el pie de El Calvario | Qué pasa por debajo | Decisión |
+| --- | ---: | --- | --- |
+| Callejón «G», al pie de El Paradero | 524 m | El callejón: sus bordes bajan del noroeste y siguen al sureste junto al rótulo «Callejón "G"» | Se dibujan los dos trazos, de 18,5 y 17 m |
+| Calle Sucre, al oeste de El Carmen | 996 m | No se sabe. Una línea fina llega del noroeste hasta el signo y no sigue al sur. No hay trazo azul ni calle debajo | Se dibujan los dos trazos, de 7 m |
+
+Cada signo se leyó en un marco girado con la vía, fila por fila de píxeles, y se comprobó dibujado encima del plano. El error es de 1 o 2 px. Se dibujan como suelo con la vía, con el grosor del dibujo (1 m), desde 1936. Siguen en 1946 con el resto de la geometría de 1936. Como en Sabana Grande, la separación entre los trazos (5 a 6 m) es la del dibujo. El plano no da luz, material, cota del tablero ni alzado, así que se conserva la rasante de la vía. Los demás cruces con calles siguen a ras del terreno. Las lecturas están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCalvario1936».
+
+En el callejón «G», la línea leída de la vía queda unos 2 m al sur del centro del signo, como en la Canoa, y por la misma razón. No se corrige aquí porque la ruta del tren usa esa línea. Falta recorrer los cruces de la vía de Catia y buscar estos signos en los planos de 1889 y 1911.
