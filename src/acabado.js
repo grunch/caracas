@@ -146,9 +146,9 @@ export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null,
 /**
  * `ajustes`: { sombras: lado del mapa (0 = sin mapa), paresContacto, contorno, grano } (ajustesDeAcabado, src/luz.js).
  * `U`: los uniforms de la ciudad. `vista()`: { dist, y } de lo que mira la cámara (src/camara.js).
- * `limite`: { x0, z0, x1, z1 }, la hoja.
+ * `limite`: { x0, z0, x1, z1 }, la hoja. `distanciaDeFoco()`: distancia para la bruma si se pausa el mapa.
  */
-export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vista }) {
+export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
   const tamaño = new Vector2()
   let sombras = null
   let lienzo = null
@@ -311,7 +311,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     u.uBorde.value.set((ancho - 0.5) / tamaño.x, (alto - 0.5) / tamaño.y)
     u.uCamara.value.set(camera.near, camera.far, radPorPixel, pixeles)
     u.uAjustes.value.z = renderer.getPixelRatio() // el grano va en píxeles de la pantalla, que no cambia
-    u.uAjustes.value.w = dist
+    u.uAjustes.value.w = distanciaDeFoco?.() ?? dist
     renderer.setRenderTarget(lienzo.destino)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
