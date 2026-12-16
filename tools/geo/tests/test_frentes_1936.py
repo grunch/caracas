@@ -300,3 +300,37 @@ def test_los_lotes_de_un_eje_quebrado_no_se_pisan():
     lotes = [Polygon(l) for l in lotes_de(box(0, 5, 36, 17), [LineString([(0, 0), (24, 0), (36, 2.4)])], 1)]
     assert len(lotes) >= 2
     assert all(a.intersection(b).area < 1e-6 for k, a in enumerate(lotes) for b in lotes[k + 1:])
+
+
+# --- la esquina de un frente en L (#269, el nudo de Candilito, #775) ------------------------------------------
+
+def test_el_lote_que_cruza_la_pierna_de_una_l_no_deja_sin_lote_la_franja_de_al_lado():
+    # una franja de 10 m sobre la calle del sur (y 0) y, en su punta oeste, una pierna de 15 m de ancho que sube 40 m:
+    # el segundo lote de la calle cae a caballo del borde de la pierna. Su rectángulo llega hasta el fondo de la
+    # pierna y la franja lo llena menos del 60 %: antes se descartaba y dejaba un hueco en la fila sobre la calle
+    metro = .5
+    sur = LineString([(-20, 0), (300, 0)])
+    q = Polygon([(0, 8), (240, 8), (240, 28), (30, 28), (30, 108), (0, 108)])
+    lotes = lotes_de(q, [sur], metro)
+    cubiertos = unary_union([Polygon(l) for l in lotes])
+    assert cubiertos.contains(Polygon([(32, 10), (46, 10), (46, 26), (32, 26)]))
+    # los lotes no se pisan
+    assert abs(sum(Polygon(l).area for l in lotes) - cubiertos.area) < 1e-6
+
+
+def test_el_frente_de_candilito_sigue_saliendo_con_la_esquina_recta():
+    # la pieza del frente de la cuadra al norte del nudo de Candilito (M5-11070-06555-F0 en main), tal como sale con
+    # el nudo en el cruce de los dos ejes del plano (#775), simplificada a 1 px, y los ejes de 1936 que tiene cerca
+    from frentes_1936 import FORMA_MINIMA, es_franja
+    q = Polygon([(11095, 6825), (11097, 6827), (11116, 6828), (11169, 6835), (11171, 6818), (11169, 6817), (11110, 6809),
+                 (11099, 6809), (11099, 6804), (11089, 6803), (11103, 6665), (11105, 6586), (11106, 6587), (11106, 6584),
+                 (11111, 6584), (11173, 6593), (11175, 6576), (11124, 6568), (11119, 6568), (11118, 6571), (11108, 6569),
+                 (11103, 6565), (11095, 6565), (11093, 6569), (11090, 6609), (11088, 6617), (11087, 6672), (11086, 6684),
+                 (11085, 6683), (11085, 6731), (11067, 6821)])
+    ejes = [LineString(c) for c in [
+        [(11132, 6284), (11086, 6553)], [(10836, 6515), (11038, 6547), (11086, 6553)], [(11086, 6553), (11490, 6610)],
+        [(11086, 6553), (11062, 6792), (11060, 6806)], [(11060, 6806), (11058, 6816), (11057, 6827)],
+        [(11057, 6827), (11094, 6832), (11246, 6853)]]]
+    lotes = lotes_de(q, ejes, .5)
+    assert unary_union([Polygon(l) for l in lotes]).intersection(q).area >= FORMA_MINIMA * q.area
+    assert es_franja(q, lotes, .5)
