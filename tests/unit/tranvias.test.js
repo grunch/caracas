@@ -138,7 +138,8 @@ describe('las líneas de tranvía de 1911 (#274)', () => {
       extremos.set(String(p), [...(extremos.get(String(p)) ?? []), { p, vecino, i }])
     }))
     const juntas = [...extremos.values()].filter((v) => v.length === 2)
-    expect([juntas.length, [...extremos.values()].filter((v) => v.length > 2).length]).toEqual([37, 4])
+    // 33 juntas y los 2 nodos de Monjas: los de la «R» de CATEDRAL y la estación eran lecturas falsas (#274)
+    expect([juntas.length, [...extremos.values()].filter((v) => v.length > 2).length]).toEqual([33, 2])
     const aM = ([px, py]) => [(px - MARCO_TRANVIAS.x) * METRO, (py - MARCO_TRANVIAS.y) * METRO]
     const unidad = ([x0, y0], [x1, y1]) => [(x1 - x0) / Math.hypot(x1 - x0, y1 - y0), (y1 - y0) / Math.hypot(x1 - x0, y1 - y0)]
     const tris = tranvias1911.partes[0].triangulos
@@ -157,6 +158,50 @@ describe('las líneas de tranvía de 1911 (#274)', () => {
       if (!cerca.some((t) => dentro([pp[0] + ux * r, pp[1] + uy * r], t))) huecos.push([String(p), +(giro * 180 / Math.PI).toFixed(1)])
     }
     expect(huecos).toEqual([])
+  })
+
+  describe('los nodos de tres ramales (#274)', () => {
+    const ejes = EJES['1911']
+    const nodos = () => {
+      const extremos = new Map()
+      ejes.forEach((e) => [e[0], e.at(-1)].forEach((p) => extremos.set(String(p), (extremos.get(String(p)) ?? 0) + 1)))
+      return [...extremos].filter(([, n]) => n > 2).map(([k]) => k).sort()
+    }
+
+    it('solo quedan en Monjas, donde el plano de 1911 dibuja la bifurcación de la calle Sur 2', () => {
+      // [8860, 6900] y [8893, 6900]: las líneas del este, del oeste y del sur se juntan en la esquina de Monjas
+      expect(nodos()).toEqual(['8860,6900', '8893,6900'])
+    })
+
+    it('ningún eje cae en el relleno rojo del edificio de la Estación del F.C. (Central)', () => {
+      // el componente rojo del edificio en el plano calzado: x 13279–13385, y 7693–7742 (px del mosaico). La línea pasa
+      // junto a su esquina de abajo (y ≥ 7733 desde x 13277) y su extremo sigue a menos de 30 m de la estación (test de
+      // los extremos); se mira la parte del edificio que queda por encima de ella
+      const dentro = ejes.flatMap((e, i) => e.filter(([x, y]) => x >= 13277 && x <= 13387 && y >= 7691 && y <= 7725).map((p) => [i, p]))
+      expect(dentro).toEqual([])
+    })
+
+    it('bajo la «R» de CATEDRAL hay una sola vía: el puente leído a mano, sin la rama que rodea la letra', () => {
+      const [a, b] = [[9311, 7011], [9365, 7024]]
+      const aRecta = ([x, y]) => Math.abs((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1])
+      const enElTramo = ([x, y]) => (x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1]) >= 0 && x <= b[0]
+      const paralelas = ejes.filter((e) => e.every((p) => enElTramo(p) && aRecta(p) <= 5))
+      expect(paralelas).toEqual([[a, b]])
+    })
+
+    it('en [9311, 7011] el riel exterior sigue de un eje al otro (la junta pasa a ser de dos extremos)', () => {
+      const tris = tranvias1911.partes[0].triangulos
+      const aM = ([px, py]) => [(px - MARCO_TRANVIAS.x) * METRO, (py - MARCO_TRANVIAS.y) * METRO]
+      // 32 llega por [9304, 7014] y el puente sigue a [9365, 7024]: giro de 36,7°; por fuera, la mitad de la cabeza del
+      // riel queda a 0,5685 m / cos(giro / 2) del vértice por la bisectriz exterior
+      const [pa, pp, pb] = [[9304, 7014], [9311, 7011], [9365, 7024]].map(aM)
+      const u = (p, q) => [(q[0] - p[0]) / Math.hypot(q[0] - p[0], q[1] - p[1]), (q[1] - p[1]) / Math.hypot(q[0] - p[0], q[1] - p[1])]
+      const [da, db] = [u(pa, pp), u(pp, pb)]
+      const e = u([0, 0], [da[0] - db[0], da[1] - db[1]])
+      const giro = Math.acos(da[0] * db[0] + da[1] * db[1])
+      const r = (1.067 / 2 + 0.07 / 2) / Math.cos(giro / 2)
+      expect(tris.some((t) => dentro([pp[0] + e[0] * r, pp[1] + e[1] * r], t))).toBe(true)
+    })
   })
 
   it('el texto dice de dónde sale y lo que no dibuja', () => {
