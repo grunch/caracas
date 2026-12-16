@@ -363,8 +363,8 @@ más del 99,9 %; casas en pie de cada `retiro<año>/ciudad.json`; R13, cruces ·
 | 1843 | 392 → 393 | 381 · 0 · 10 · 1 · 2 | 2.618.119 → 2.617.918 | 4.123 → 4.126 | 23 · 3 → 23 · 3 |
 | 1889 | 475 → 476 | 462 · 0 · 12 · 1 · 2 | 2.966.263 → 2.966.069 | 4.723 → 4.726 | 42 · 6 → 42 · 6 |
 | 1911 | 847 → 848 | 823 · 0 · 23 · 1 · 2 | 3.530.973 → 3.531.361 | 5.751 → 5.755 | 72 · 29 → 72 · 29 |
-| 1936 | 7.365 → 7.364 | 7.270 · 14 · 75 · 6 · 5 | 6.191.622 → 6.189.035 | 16.036 → 16.027 | 122 · 72 → 122 · 72 |
-| 1946 | 10.774 → 10.775 | 10.670 · 14 · 76 · 14 · 15 | 6.526.694 → 6.525.131 | 19.727 → 19.720 | 186 · 119 → 184 · 118 |
+| 1936 | 7.365 → 7.390 | 7.258 · 26 · 77 · 4 · 29 | 6.191.622 → 6.200.796 | 16.036 → 16.155 | 122 · 72 → 123 · 72 |
+| 1946 | 10.774 → 10.800 | 10.658 · 26 · 78 · 12 · 38 | 6.526.694 → 6.536.325 | 19.727 → 19.846 | 186 · 119 → 185 · 119 |
 
 - Los ids estables de #767 se notan: de 1772 a 1911 ninguna manzana con la misma forma cambia de id, y en 1936 y 1946
   solo 14. Ya no hay re-siembra de toda la ciudad.
@@ -373,12 +373,27 @@ más del 99,9 %; casas en pie de cada `retiro<año>/ciudad.json`; R13, cruces ·
   (la que más, `V1772-08720-05410-0-0`, coincide en un 89 %).
 - **Candilito.** La manzana de Candilito (`M4-11051-06836-A0`) pasa de 1.127 a 1.170 m² de 1911 a 1946: con el nudo en el
   cruce, su esquina noroeste llega a la esquina del plano.
-- **Un frente que se pierde, al norte del nudo.** En 1936 y 1946, el frente en L de la cuadra del norte
-  (`M5-11070-06555-F0`, 1.171 m², sobre la calle del oeste y la de arriba) no sale en la rama: su pieza es casi la misma
-  (1.608 → 1.632 m²), pero con la esquina recta los lotes de `frentes_1936.lotes_de` cubren el 65,6 % de ella (antes, el
-  74,2 %) y `es_franja` pide el 70 % (`FORMA_MINIMA`): falta el lote de la esquina. Se ve en las capturas: la fila de
-  casas sobre la calle de arriba, al este del nudo, ya no está. Es un umbral de `frentes_1936.py` que este cambio cruza,
-  no la red; queda para el PR siguiente. En toda la ciudad, los frentes de 1936 pasan de 145 a 142 (105.035 → 101.714 m²).
+- **El frente al norte del nudo, y el lote de la esquina.** Con la esquina recta, el frente en L de la cuadra del norte
+  (`M5-11070-06555-F0` en `main`, 1.171 m², sobre la calle del oeste y la de arriba) dejaba de salir: su pieza es casi
+  la misma (1.608 → 1.632 m²), pero el lote de la calle de arriba que cae a caballo del borde de la pierna llegaba hasta
+  el fondo de la pierna (26 m), la franja lo llenaba en un 50 % y `lotes_de` lo descartaba (pide el 60 %); sin él, los
+  lotes cubrían el 65,6 % de la pieza y `es_franja` pide el 70 % (`FORMA_MINIMA`). Ahora ese lote se acorta de fondo,
+  de medio en medio metro, hasta que la franja lo llene en un 60 % (`LLENO_MINIMO`), y no se descarta: la pieza vuelve a
+  73,8 % y el frente sale (`M5-11066-06555-F0`). `FORMA_MINIMA` no cambia.
+- **Frentes en toda la ciudad** (centroides emparejados por contorno, iguales si coinciden en más de la mitad):
+
+  | | `main` | rama sin el lote de la esquina | rama |
+  |---|---:|---:|---:|
+  | Frentes de 1936 | 145 · 105.035 m² | 142 · 101.714 m² | 168 · 113.476 m² |
+  | Frentes de 1946 | 140 · 101.816 m² | 139 · 99.658 m² | 164 · 110.852 m² |
+
+  Los 26 frentes de más sobre la rama sin el arreglo salen porque `lotes_de` ya no descarta su lote a caballo; no los
+  revisé uno por uno (queda para la prueba a mano). De los de `main`,
+  en 1936 no salen tres: `M5-07156-07820-F0` (38 m²) queda entero dentro de `M5-07168-07820-F0` (237 m²), el mismo frente
+  con otro id; `M5-07586-07513-F2` (103 m²) lo cubre en un 57 % la heredada `V1772-07570-07542-0-0`, que el nudo de al
+  lado corre; y `M5-07586-07513-F1` (1.061 m², centro en x 7976, y 7569) se pierde, por el nudo que se mueve junto a su
+  manzana de referencia (`M5-07586-07513` pasa a `M5-07586-07515`), no por el lote. En 1946 solo falta el primero, con
+  el mismo reemplazo.
 - `node tools/techos-bajo-hitos.mjs` da 4 pares en `main` y 4 en la rama, los mismos (el Gran Hotel Caracas y un hito que
   muere).
 
@@ -386,8 +401,7 @@ Capturas desde arriba, `main` y la rama, en 1936 y 1946:
 [`capturas/vialidad-1936-ejes/candilito-nudo/`](capturas/vialidad-1936-ejes/candilito-nudo/)
 (`tests/e2e/capturas-candilito-nudo.mjs`).
 
-**Lo que queda.** El lote de la esquina del frente en L (`frentes_1936.lotes_de`), para que el frente al norte del nudo
-vuelva a salir; la reserva de `vectorizar.py` (±3,5 m), más ancha que las calles de menos de 7 m; los tramos largos que
+**Lo que queda.** El frente `M5-07586-07513-F1` de 1936, que se pierde con el nudo de al lado; la reserva de `vectorizar.py` (±3,5 m), más ancha que las calles de menos de 7 m; los tramos largos que
 no se dejan medir siguen votando cero en sus nudos, y ningún documento leído dice si ahí la calle de 1936 es la de hoy.
 Publicar los datos regenerados y la prueba a mano de una persona.
 
