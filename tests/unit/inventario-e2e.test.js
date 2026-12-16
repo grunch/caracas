@@ -1,5 +1,7 @@
 import { describe, test, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import {
   sinComentarios,
@@ -180,6 +182,29 @@ describe('inventariar', () => {
   })
 })
 
+describe('lo que no debe cambiar la clasificación (CodeRabbit en #791)', () => {
+  test('el título no cuenta: una prueba que se llama «canvas» sin tocar el lienzo sigue siendo lógica pura', () => {
+    const fuente = "import { test, expect } from '@playwright/test'\ntest('canvas y webgl con click()', () => { expect(1).toBe(1) })\n"
+    const [p] = inventariar([{ ruta: 'x/titulo.spec.js', fuente }]).pruebas
+    expect(p.senales).toMatchObject({ webgl: false, interaccion: false })
+    expect(p.grupo).toBe('b')
+  })
+
+  test('los literales del callback sí cuentan: un selector «canvas» es WebGL', () => {
+    const fuente = "import { test, expect } from '@playwright/test'\ntest('x', async ({ page }) => { await page.locator('canvas').click() })\n"
+    const [p] = inventariar([{ ruta: 'x/selector.spec.js', fuente }]).pruebas
+    expect(p.senales).toMatchObject({ webgl: true, interaccion: true })
+  })
+
+  test('rutas con ./ o barras de más: la misma forma en specs, módulos vecinos y duraciones', () => {
+    const conPunto = (f) => ({ ...f, ruta: `./${f.ruta.replace('inventario-e2e/', 'inventario-e2e//')}` })
+    const inv = inventariar(FIXTURES.map(conPunto), DURACIONES, { otros: OTROS.map(conPunto) })
+    expect(Object.keys(inv.archivos)).toEqual(FIXTURES.map((f) => f.ruta).sort())
+    expect(inv.archivos[`${DIR}/pura.spec.js`].segundos).toBe(10)
+    expect(prueba(inv, 'pendiente').senales).toMatchObject({ externos: ['entrar'], interaccion: true })
+  })
+})
+
 describe('la línea de comandos', () => {
   test('escribe el JSON y muestra el resumen de los specs que recibe', () => {
     const salida = execFileSync(process.execPath, ['tools/ci/inventario-e2e.mjs', '--dir', DIR, '--json', '-'], {
@@ -189,5 +214,17 @@ describe('la línea de comandos', () => {
     expect(inv.totales.pruebas).toBe(13)
     const texto = execFileSync(process.execPath, ['tools/ci/inventario-e2e.mjs', '--dir', DIR], { encoding: 'utf8' })
     expect(texto).toContain('13 pruebas en 3 archivos')
+  })
+
+  test('con --dir ./carpeta/ da las mismas rutas, ayudantes y duraciones que con carpeta', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'inventario-e2e-'))
+    const duraciones = join(tmp, 'duraciones.json')
+    writeFileSync(duraciones, JSON.stringify(DURACIONES))
+    const correr = (dir) => JSON.parse(execFileSync(process.execPath,
+      ['tools/ci/inventario-e2e.mjs', '--dir', dir, '--duraciones', duraciones, '--json', '-'], { encoding: 'utf8' }))
+    const conPunto = correr(`./${DIR}/`)
+    expect(conPunto).toEqual(correr(DIR))
+    expect(conPunto.archivos[`${DIR}/pura.spec.js`].segundos).toBe(10)
+    expect(prueba(conPunto, 'pendiente').senales.externos).toEqual(['entrar'])
   })
 })
