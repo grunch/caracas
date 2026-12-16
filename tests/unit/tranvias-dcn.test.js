@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { HITOS, validarHitos } from '../../src/hitos.js'
 import { ejesDCN, tranviasDCN } from '../../src/hitos/datos/tranvias-dcn.js'
 import { EJE_LA_PASTORA } from '../../src/hitos/datos/tranvia-la-pastora.js'
-import { HIERRO } from '../../src/hitos/datos/tranvias.js'
+import { HIERRO, MARCO_TRANVIAS } from '../../src/hitos/datos/tranvias.js'
 import { LADO_MAXIMO_M } from '../../src/hitos/datos/trazado-suelo.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
 
@@ -63,4 +63,31 @@ it('los ejes no entran en la planta de otro hito en pie', () => {
     }
   }
   expect(cruces).toEqual([])
+})
+
+it('donde un eje sigue a otro, los rieles no se abren en la junta (#764)', () => {
+  // En 1946 oeste acaba en Jesús y paloGrande sigue desde ahí; dibujados por separado, cada extremo cortaba el riel en
+  // su propia normal y por fuera del giro de 7,8° quedaba una abertura de 7,3 cm (2 · 0,5335 · sen 3,9°). Lo mismo, de
+  // 2,3 cm, entre regreso y sur en Las Gradillas.
+  const aM = ([px, py]) => [(px - MARCO_TRANVIAS.x) * 0.5, (py - MARCO_TRANVIAS.y) * 0.5]
+  const dentro = ([x, y], [[a0, b0], [a1, b1], [a2, b2]]) => {
+    const lado = (ax, ay, bx, by) => (bx - ax) * (y - ay) - (by - ay) * (x - ax)
+    const [s0, s1, s2] = [lado(a0, b0, a1, b1), lado(a1, b1, a2, b2), lado(a2, b2, a0, b0)]
+    return (s0 >= 0 && s1 >= 0 && s2 >= 0) || (s0 <= 0 && s1 <= 0 && s2 <= 0)
+  }
+  const unidad = ([x0, y0], [x1, y1]) => [(x1 - x0) / Math.hypot(x1 - x0, y1 - y0), (y1 - y0) / Math.hypot(x1 - x0, y1 - y0)]
+  const huecos = []
+  for (const [epoca, desde, hacia] of [[6, 'oeste', 'paloGrande'], [5, 'oeste', 'paloGrande'], [6, 'regreso', 'sur']]) {
+    const tris = tranviasDCN.partes.filter(p => p.nace <= epoca && (!p.muere || epoca < p.muere)).flatMap(p => p.triangulos)
+    const [a, p, b] = [ejesDCN[desde].at(-2), ejesDCN[desde].at(-1), ejesDCN[hacia][1]].map(aM)
+    expect(ejesDCN[hacia][0]).toEqual(ejesDCN[desde].at(-1))
+    const [da, db] = [unidad(a, p), unidad(p, b)]
+    // por fuera del giro, en la dirección que va del corte de un extremo al del otro, de cara a cara del riel
+    const [ux, uy] = unidad([0, 0], [da[0] - db[0], da[1] - db[1]])
+    for (const r of [0.54, 0.5685, 0.6]) {
+      const punto = [p[0] + ux * r, p[1] + uy * r]
+      if (!tris.some(t => dentro(punto, t))) huecos.push([epoca, desde, hacia, r])
+    }
+  }
+  expect(huecos).toEqual([])
 })
