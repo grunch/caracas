@@ -20,6 +20,10 @@ const NORTE = -10.85 // la calle del norte, medida desde el eje de la nave norte
 const SUR = 32.55
 /** El recuadro en blanco del plano de 1936, en píxeles: esquinas noroeste, noreste, sureste y suroeste. */
 export const SOLAR_SANTA_CAPILLA = rect(0, FRENTE, NORTE, SUR)
+// Entre el pie de la fachada y el núcleo de la calle del oeste (#797): el plano de 1936 dibuja ahí la calle, y el
+// eje de la de 1772 (public/plano/calles-1772.png) pasa a unos 7 m del frontis, con un núcleo de 4 m. Sin esta franja,
+// una tira de casas de la manzana reconstruida de 1772 (3 a 5 m de fondo) tapaba las puertas en todas las épocas.
+const ATRIO = -5
 
 const ASCENSO = 'Francisco Pérez Gallego, «De la ermita de San Sebastián a la Santa Capilla, Caracas: la vocación religiosa de un lugar. 1567-1900», trabajo de ascenso, Facultad de Arquitectura y Urbanismo, Universidad Central de Venezuela, 2017: https://saber.ucv.ve/jspui/handle/10872/21681'
 const MAESTRIA = 'Francisco Pérez Gallego, «Santuario Eucarístico Santa Capilla: estudio y proyecto para su restauración y puesta en valor», trabajo final de maestría, Universidad Central de Venezuela, 2011, vol. I: https://saber.ucv.ve/jspui/handle/10872/24360'
@@ -35,8 +39,8 @@ const TORRE_MAURICIO = { lado: 5.5, a: NAVES_MAURICIO.a + 2.75, b: NAVES_MAURICI
 const CUERPOS_MAURICIO = [{ alto: 9.5, vanos: 'ventana' }, { alto: 6.5, vanos: 'arco' }, { alto: 5, lado: 4.6, vanos: 'arco' }]
 const SACRISTIA_MAURICIO = { a: 26, b: NAVES_MAURICIO.ancho / 2 + 2.7, largo: 5.4, ancho: 5.4 }
 const cuadro = ({ a, b, lado, largo = lado, ancho = lado }) => rect(a - largo / 2, a + largo / 2, b - ancho / 2, b + ancho / 2)
-// el templo con su atrio, la torre, el corredor del sur y la sacristía; las casas de las cofradías, al sur, quedan fuera
-const recintoMauricio = [rect(0, FRENTE, NORTE, NAVES_MAURICIO.ancho / 2 + 6.9)]
+// el templo con su atrio hasta la calle, la torre, el corredor del sur y la sacristía; las casas de las cofradías, al sur, quedan fuera
+const recintoMauricio = [rect(ATRIO, FRENTE, NORTE, NAVES_MAURICIO.ancho / 2 + 6.9)]
 
 export const sanMauricio = Object.freeze({
   id: 'san-mauricio', nombre: 'Iglesia de San Mauricio', ...marco, nace: 1, muere: 3,
@@ -73,6 +77,7 @@ export const sanMauricio = Object.freeze({
     'Tres cuerpos en 1772 y uno en 1843: Pérez Gallego la describe de tres cuerpos y cita a Rojas, para quien quedó «su primer cuerpo»; su alzado tiene cuatro niveles.',
     'La media naranja sigue en 1843 por el dibujo de Geldner (1863 o 1866, según el lugar de la tesis).',
     'Sin modelar: el corredor del sur y las casas de las cofradías. Los calces de 1772 (18,7 m) y 1843 (12,4 m) dan el lugar, no el contorno.',
+    'La franja libre de 5 m delante del frontis (#797) no tiene fuente de época para su forma: es el trecho entre el pie de la fachada y la calle del plano de 1936, que Martí describe solo como «al frente un hermoso frontispicio».',
   ],
 })
 
@@ -144,6 +149,9 @@ const reformaDeCastillo = [
 
 const plantasDe = (partes) => partes.filter((p) => p.tipo !== 'torre' && !p.giro).map(plantaDe)
 
+// el solar de 1936 con la franja de delante de la fachada, hasta la calle (#797)
+const reservaCapilla = [rect(ATRIO, FRENTE, NORTE, SUR)]
+
 export const santaCapilla = Object.freeze({
   id: 'santa-capilla', nombre: 'Santa Capilla', ...marco, nace: 3, muere: 0,
   planta: [],
@@ -153,7 +161,7 @@ export const santaCapilla = Object.freeze({
     { nace: 4, muere: 5, poligonos: [...plantasDe(ensancheDe1891), rect(PASADIZO.a - PASADIZO.ancho / 2, PASADIZO.a + PASADIZO.ancho / 2, MEDIO.desde, MEDIO.hasta)] },
     { nace: 5, muere: 0, poligonos: [...plantasDe(reformaDeCastillo), rect(TORRE.a - 2.5, NAVE_CENTRAL.desde, TORRE.b - 2.5, TORRE.b + 2.5)] },
   ],
-  suprime: [SOLAR_SANTA_CAPILLA], sinArboles: [SOLAR_SANTA_CAPILLA], solarCompleto: true,
+  suprime: reservaCapilla, sinArboles: reservaCapilla, solarCompleto: true,
   partes: [...capillaDe1883, ...desdeElEnsanche, ...ensancheDe1891, ...reformaDeCastillo],
   fuente: `Plano de Caracas de 1936 (rótulo «Iglesia Santa Capilla»: el solar); ${ASCENSO} (pp. 195 y 212–214: la capilla de 1883, con Leszek Zawisza citado por Pérez Gallego; pp. 277–305: el ensanche de 1889–1891 y los recibos de obra de 1890, citados por Pérez Gallego); ${MAESTRIA} (pp. 226 y 266–284: la torre, el terremoto de 1900, los techos de 1910 y la nave central de Luis B. Castillo, de 1917 a 1924, con monseñor Pacheco citado por Pérez Gallego)`,
   verificar: [

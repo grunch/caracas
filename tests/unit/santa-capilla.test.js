@@ -253,7 +253,11 @@ describe('San Mauricio y la Santa Capilla por etapas (#253)', () => {
     const dentro = (h, p) => zonas(h).some((z) => puntoEnPoligono(p, z.poligono))
 
     // Assert
-    expect(santaCapilla.suprime).toEqual([SOLAR_SANTA_CAPILLA])
+    // el solar del plano de 1936 entero, más la franja de delante de la fachada (#797)
+    expect(santaCapilla.suprime).toHaveLength(1)
+    expect(area(santaCapilla.suprime[0]) * PLANO.metro ** 2).toBeCloseTo((28.7 + 5) * 43.4, 0)
+    const centroSolar = SOLAR_SANTA_CAPILLA.reduce(([sx, sy], [x, y]) => [sx + x / 4, sy + y / 4], [0, 0])
+    expect(puntoEnPoligono(centroSolar, santaCapilla.suprime[0])).toBe(true)
     expect(m2(sanMauricio.suprime)).toBeLessThan(m2(santaCapilla.suprime) * 0.7)
     expect(zonas(sanMauricio).every((z) => z.desde === 1 && z.hasta === 3)).toBe(true)
     expect(zonas(santaCapilla).every((z) => z.desde === 3 && z.hasta === 0)).toBe(true)

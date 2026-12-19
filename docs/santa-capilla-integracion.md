@@ -117,11 +117,11 @@ No se usó ninguna foto actual como prueba de una fachada antigua.
 |---|---|
 | Solar del plano de 1936 | 28,7 × 43,4 m: 1.246 m² |
 | San Mauricio: planta (colisión) | naves de 26 × 21,4 m, torre de 5,5 m y sacristía: 616 m² |
-| San Mauricio: reserva (1772 y 1843) | 28,7 × 28,45 m: 817 m², sin las casas de las cofradías del sur |
+| San Mauricio: reserva (1772 y 1843) | 33,7 × 28,45 m: 959 m², sin las casas de las cofradías del sur; desde #797 empieza 5 m delante de la fachada |
 | Santa Capilla: planta en 1889 | 286 m² (la capilla y sus dos oratorios) |
 | Santa Capilla: planta en 1911 | 1.028 m² |
 | Santa Capilla: planta en 1936 y 1946 | 1.134 m² |
-| Santa Capilla: reserva (desde 1889) | todo el solar: 1.246 m² (en `main`, 22 × 50 m: 1.100 m²) |
+| Santa Capilla: reserva (desde 1889) | todo el solar y la franja de 5 m delante de la fachada (#797): 33,7 × 43,4 m, 1.463 m² |
 
 Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) sobre los informes `retiro-<año>` de los datos completos
 (`/disco/dev/caracas-datos-sur`), fuera del repo:
@@ -134,6 +134,20 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) sobre los informes `retiro-
 
 Los dos son **chicos**: van dentro de su manzana, sin casas ni árboles encima, y no retiran nada. No se regeneró
 `docs/manzanas-hitos.json`: sale de los informes de retiro de los datos, que este PR no regenera.
+
+## La fachada a la calle (#797)
+
+La auditoría de 1772 (#800) encontró una tira de casas genéricas entre el frontis y la calle del oeste: la casa 712
+del release `datos-2026-12-09-5a40727`, de 3 a 5 m de fondo y 29 m de largo, en pie de 1772 a 1946. Las reservas
+empezaban en el pie de la fachada (a = 0, el borde del solar de 1936) y no la alcanzaban. El plano de 1936 dibuja la
+calle justo ahí, entre el solar y la Oficina de Telégrafos; el eje de la calle de 1772 (`public/plano/calles-1772.png`,
+a 2 m por píxel) pasa a unos 7 m del frontis y su núcleo, de 4 m, empieza a unos 5 m.
+
+Las dos reservas empiezan ahora en a = −5 m. Con los datos publicados, solo cambia esa casa (de seis épocas en pie a
+ninguna mientras está la iglesia, es decir, siempre desde 1772); ningún árbol (1.169 muertes con su reserva en pie,
+igual que en `main`) ni ningún otro techo. La franja no tiene fuente de época para su forma: Martí solo dice «al frente
+un hermoso frontispicio». Queda en `verificar` de `san-mauricio`. El suelo de esa franja sigue siendo el del patio de
+la manzana (verde) hasta que se regeneren los datos, y puede que también después: el paso de suelo no lo comprueba nadie.
 
 ## Datos generados
 
