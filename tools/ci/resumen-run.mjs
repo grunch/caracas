@@ -9,6 +9,9 @@ import { resumen } from './metricas.mjs'
 
 const POR_PAGINA = 100
 const LENTOS = 5
+// Plazo total de los pedidos a la API (run y páginas de trabajos, cuerpos incluidos): la telemetría no decide
+// nada y no puede comerse el tope de 5 minutos del job resultado. El paso tiene además su propio tope en ci.yml.
+const PLAZO_API_MS = 30_000
 const segundos = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000
 
 function archivosDe(informe) {
@@ -30,6 +33,18 @@ function masLentos(informes) {
 
 /** ¿El informe es de este run y de este intento? Al repetir solo lo fallido se descargan también los de antes. */
 const delIntento = (run) => (i) => String(i.run) === String(run.id) && Number(i.intento) === (run.run_attempt ?? 1)
+
+/** La tanda de un job E2E por su nombre en ci.yml («E2E (Playwright, tanda N de M)»), o null. */
+const tandaDelJob = (nombre) => {
+  const m = /^E2E \(Playwright, tanda (\d+) de \d+\)$/.exec(nombre)
+  return m ? Number(m[1]) : null
+}
+
+/** Tandas que corrieron en este intento sin dejar informe (canceladas antes de que el reportero escribiera). */
+function tandasSinInforme(trabajos, informes) {
+  const conInforme = new Set(informes.map((i) => Number(i.tanda)))
+  return trabajos.map((j) => tandaDelJob(j.name)).filter((t) => t !== null && !conInforme.has(t)).sort((a, b) => a - b)
+}
 
 export function resumenDelRun({ run, jobs, informes: todos = [], plan = null, propuesta = null, actual = 'resultado' }) {
   const inicio = inicioDelIntento(run)
@@ -53,6 +68,7 @@ export function resumenDelRun({ run, jobs, informes: todos = [], plan = null, pr
     reintentos: informes.reduce((s, i) => s + reintentosDe(i), 0),
     informesDeOtroIntento: todos.length - informes.length,
     informesIncompletos: informes.filter((i) => i.estado === 'incompleto').map((i) => i.tanda),
+    tandasSinInforme: tandasSinInforme(trabajos, informes),
     lentos: masLentos(informes),
   }
 }
@@ -79,6 +95,7 @@ export function markdownDelResumen(r) {
   if (r.sinTerminar.length) lineas.push('- Resumen parcial: sin terminar ' + r.sinTerminar.map(seguro).join(', '))
   if (r.informesDeOtroIntento) lineas.push('- Informes de otro intento, sin contar · ' + r.informesDeOtroIntento)
   if (r.informesIncompletos.length) lineas.push('- Informes incompletos de las tandas ' + r.informesIncompletos.join(', '))
+  if (r.tandasSinInforme.length) lineas.push('- Tandas sin informe de Playwright (fuera de reintentos y lentos) · ' + r.tandasSinInforme.join(', '))
   if (r.lentos.length) {
     lineas.push('', 'Archivos E2E más lentos (todas las tandas):', '')
     for (const [archivo, ms] of r.lentos) lineas.push('- ' + seguro(archivo).replace(/[ (),]/g, '_') + ' · ' + decimal(ms / 1000) + ' s')
@@ -87,12 +104,12 @@ export function markdownDelResumen(r) {
 }
 
 // Los trabajos de un intento, por páginas. Una lista más corta que total_count no se acepta.
-export async function leerJobs({ api, repo, run, intento, token, pedir = fetch }) {
+export async function leerJobs({ api, repo, run, intento, token, pedir = fetch, signal }) {
   const jobs = []
   for (let pagina = 1; ; pagina++) {
     const url = api + '/repos/' + repo + '/actions/runs/' + run + '/attempts/' + intento +
       '/jobs?per_page=' + POR_PAGINA + '&page=' + pagina
-    const r = await pedir(url, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
+    const r = await pedir(url, { headers: token ? { Authorization: 'Bearer ' + token } : {}, signal })
     if (!r.ok) throw Error('HTTP ' + r.status + ' al leer los trabajos')
     const datos = await r.json()
     jobs.push(...datos.jobs)
@@ -110,12 +127,13 @@ export function leerInformes(dir) {
 
 export async function principal(env, pedir = fetch) {
   const api = env.GITHUB_API_URL, repo = env.GITHUB_REPOSITORY, token = env.GITHUB_TOKEN
+  const signal = AbortSignal.timeout(PLAZO_API_MS)
   const r = await pedir(api + '/repos/' + repo + '/actions/runs/' + env.GITHUB_RUN_ID, {
-    headers: { Authorization: 'Bearer ' + token },
+    headers: { Authorization: 'Bearer ' + token }, signal,
   })
   if (!r.ok) throw Error('HTTP ' + r.status + ' al leer el run')
   const run = await r.json()
-  const jobs = await leerJobs({ api, repo, run: run.id, intento: run.run_attempt ?? 1, token, pedir })
+  const jobs = await leerJobs({ api, repo, run: run.id, intento: run.run_attempt ?? 1, token, pedir, signal })
   const datos = resumenDelRun({
     run, jobs, informes: leerInformes(env.CI_INFORMES || 'resumen'),
     plan: env.CI_PLAN ? JSON.parse(env.CI_PLAN) : null,

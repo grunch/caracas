@@ -256,15 +256,18 @@ jobs:
           overwrite: true
           retention-days: 14
       # Va también cuando algo falló o se canceló: el resumen de tiempos no decide nada, solo informa (#672).
+      # Topes propios (1 + 1 min) bajo los 5 del job: si la telemetría se cuelga, se corta el paso, no el job.
       - uses: actions/download-artifact@v4
         if: always() && needs.e2e.result != 'skipped'
         continue-on-error: true
+        timeout-minutes: 1
         with:
           pattern: e2e-metricas-*
           path: resumen
       - name: Resumen de tiempos del run
         if: always()
         continue-on-error: true
+        timeout-minutes: 1
         run: node tools/ci/resumen-run.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
