@@ -77,6 +77,20 @@ la página impresa. «Landaeta» es *La antigua Calle del Comercio de Caracas* (
   una manzana con casas (`U1772-0051`), y delante de la fachada quedan casas genéricas donde los dos planos dibujan
   la plazuela. Abrirla pide tocar el generador de manzanas y regenerar los datos: **no se hizo**. Tampoco se
   dibujan la fuente de piedra (1771–1845) ni la pila de mármol (1847–1876).
+- **Actualización (#798):** la plazuela de 1772 está ahora en el registro (`P1772-005` de
+  `tools/geo/referencias/1772-plazuelas.json`) y el paso `manzanas-1772` la abre (R7). Medido sobre copias de los
+  intermedios, con `npm run datos -- --desde epocas` en `main` y en la rama (sin publicar), contando los techos
+  con 1 m² o más dentro del polígono de la plazuela llevado a 1936:
+
+  | Época | 1772 | 1843 | 1889 | 1911 | 1936 | 1946 |
+  |---|---|---|---|---|---|---|
+  | `main` | 9 (1.939 m²) | 3 (697 m²) | 2 (429 m²) | 2 (429 m²) | 3 (445 m²) | 3 (445 m²) |
+  | rama | 0 | 0 | 0 | 0 | 0 | 0 |
+
+  Las dos que seguían desde 1843 (techos 261 y 282 de `main`) están también dentro de `U1843-0249`, la plaza de
+  1843: la apertura de 1843 no las mataba y la de 1772 sí, y no vuelven (R7). La de 1936 (16 m²) es el resto que
+  el frente de 1936 dejaba de la 261. Quedan tres casas de 1772 al este del polígono, que la plaza de 1843 sí pisa
+  (47 a 65 m² cada una): su forma en 1772 no sale del original, así que no se tocaron.
 - **Hospital Real y Hospicio de la Caridad**: pegados a la torre por el oeste (el orden, de este a oeste, es templo,
   hospital, hospicio en el plano de 1757); después Cuartel de Artillería. **No se modelan**: el plano de 1757 da
   la distribución (patios con fuente, salas, capilla del hospicio), pero no su escala, y no hay alzado. La
