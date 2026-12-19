@@ -11,6 +11,13 @@ const literal = (codigo) => `export const S = /* glsl */ \`${codigo}\``
 const valor = (modulo) => new Function(`${modulo.replace('export const S =', 'return')}`)()
 
 describe('minificarGlsl', () => {
+  test('recorta separadores y operadores sin unir signos, alterar macros ni tocar interpolaciones', () => {
+    const glsl = '#define PAR (x + y)\nvec2 v = vec2(a * b + 2., a - -b);\nfloat c = x / (a + b);'
+    expect(minificarGlsl(glsl)).toBe('#define PAR (x + y)\nvec2 v=vec2(a*b+2.,a - -b);\nfloat c=x/(a+b);')
+    const modulo = literal('float n = ${valor(1, 2)} + 1.;')
+    expect(minificarGlslDelModulo(modulo)).toBe(modulo)
+  })
+
   test('quita los comentarios de línea y de bloque', () => {
     // Arrange
     const glsl = '  /** Relleno suavizado. */\n  float lleno(float d) { return d; } // al final\n  /* dos\n     líneas */\n'
@@ -30,7 +37,7 @@ describe('minificarGlsl', () => {
     const min = minificarGlsl(glsl)
 
     // Assert
-    expect(min.split('\n')).toEqual(['', '#define PI 3.14159', '#ifdef USE_SOMBRA', 'float a = PI;', '#endif', ''])
+    expect(min.split('\n')).toEqual(['', '#define PI 3.14159', '#ifdef USE_SOMBRA', 'float a=PI;', '#endif', ''])
   })
 
   test('junta los espacios seguidos dentro de una línea, pero no los quita entre dos palabras', () => {
@@ -41,7 +48,7 @@ describe('minificarGlsl', () => {
     const min = minificarGlsl(glsl)
 
     // Assert
-    expect(min).toBe('vec3 c = mix(a, b, t);')
+    expect(min).toBe('vec3 c=mix(a,b,t);')
   })
 
   test('una barra sola (una división) no es un comentario', () => {
@@ -52,7 +59,7 @@ describe('minificarGlsl', () => {
     const min = minificarGlsl(glsl)
 
     // Assert
-    expect(min).toBe(glsl)
+    expect(min).toBe('float r=a/b; float s=c /d;')
   })
   test('conserva el borde: un trozo que se pega a otro sigue empezando y terminando en su propia línea', () => {
     // Arrange (como src/material.js, que pega un literal después de un #include o de un #endif)
@@ -62,7 +69,7 @@ describe('minificarGlsl', () => {
     const pegado = '#endif' + minificarGlsl(glsl) + '#include <project_vertex>'
 
     // Assert
-    expect(pegado.split('\n')).toEqual(['#endif', 'float ola = 1.0;', '#ifdef USE_X', 'ola = 0.0;', '#endif', '#include <project_vertex>'])
+    expect(pegado.split('\n')).toEqual(['#endif', 'float ola=1.0;', '#ifdef USE_X', 'ola=0.0;', '#endif', '#include <project_vertex>'])
   })
 
   test('un comentario de línea al final, sin salto, queda: comenta lo que se pegue después', () => {
@@ -164,7 +171,7 @@ describe('los shaders del sitio', () => {
     const literales = (c) => [...c.matchAll(/\/\* glsl \*\/\s*`/g)].length
     const interpolaciones = (c) => (c.match(/\$\{/g) ?? []).length
     // sin comentarios (los de JS se van igual de los dos lados), las mismas palabras en el mismo orden
-    const palabras = (c) => c.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').split(/[\s`]+/).filter(Boolean)
+    const palabras = (c) => c.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').match(/\w+|\+\+|--|[-+*/=!<>]=|[^\s`]/g)
 
     // Act
     const min = minificarGlslDelModulo(codigo)
