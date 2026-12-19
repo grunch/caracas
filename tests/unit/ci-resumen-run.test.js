@@ -45,10 +45,10 @@ test('un reintento del workflow cuenta desde su propio arranque y deja fuera lo 
 
 test('junta los cinco archivos más lentos de todas las tandas, también de un informe incompleto', () => {
   const informes = [
-    { tanda: 1, estado: 'passed', reintentos: 1, archivos: [['a.spec.js', 900], ['b.spec.js', 100]], intentos: [] },
-    { tanda: 2, estado: 'failed', reintentos: 0, archivos: [['c.spec.js', 700], ['d.spec.js', 300], ['e.spec.js', 200]], intentos: [] },
+    { run: 7, intento: 1, tanda: 1, estado: 'passed', reintentos: 1, archivos: [['a.spec.js', 900], ['b.spec.js', 100]], intentos: [] },
+    { run: 7, intento: 1, tanda: 2, estado: 'failed', reintentos: 0, archivos: [['c.spec.js', 700], ['d.spec.js', 300], ['e.spec.js', 200]], intentos: [] },
     {
-      tanda: 3, estado: 'incompleto',
+      run: '7', intento: '1', tanda: 3, estado: 'incompleto',
       intentos: [
         { archivo: 'f.spec.js', inicio: 0, ms: 500, estado: 'passed', intento: 0 },
         { archivo: 'f.spec.js', inicio: 600, ms: 400, estado: 'failed', intento: 1 },
@@ -71,7 +71,7 @@ test('un job sin terminar que no es el del resumen deja el resumen marcado como 
 test('el markdown separa evento y perfil y no deja pasar caracteres raros de los nombres', () => {
   const r = resumenDelRun({
     run, jobs: [job('JS (vitest, build)', 50, 230)], plan: { perfil: 'completo' },
-    informes: [{ tanda: 1, estado: 'passed', reintentos: 0, archivos: [['tests/e2e/x`<b>.spec.js', 1500]], intentos: [] }],
+    informes: [{ run: 7, intento: 1, tanda: 1, estado: 'passed', reintentos: 0, archivos: [['tests/e2e/x`<b>.spec.js', 1500]], intentos: [] }],
   })
   const md = markdownDelResumen(r)
   expect(md).toContain('### Tiempos del run · pull_request · perfil completo')
@@ -107,7 +107,7 @@ test('principal lee el run, sus trabajos y los informes descargados y escribe el
   const dir = mkdtempSync(join(tmpdir(), 'resumen-run-'))
   mkdirSync(join(dir, 'e2e-metricas-1'))
   writeFileSync(join(dir, 'e2e-metricas-1', 'metricas-e2e.json'),
-    JSON.stringify({ tanda: 1, estado: 'passed', reintentos: 0, archivos: [['a.spec.js', 2000]], intentos: [] }))
+    JSON.stringify({ run: '7', intento: '1', tanda: 1, estado: 'passed', reintentos: 0, archivos: [['a.spec.js', 2000]], intentos: [] }))
   const salida = join(dir, 'resumen.md')
   const pedir = async (url) => ({
     ok: true,
@@ -128,4 +128,24 @@ test('principal lee el run, sus trabajos y los informes descargados y escribe el
 test('principal falla si la API del run responde con error', async () => {
   const pedir = async () => ({ ok: false, status: 403 })
   await expect(principal({ GITHUB_API_URL: 'https://api', GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '7' }, pedir)).rejects.toThrow(/403/)
+})
+
+test('solo cuenta los informes de Playwright de este run y de este intento (Codex, #801)', () => {
+  // Arrange: al repetir solo lo fallido, la descarga trae también los informes del intento anterior
+  const reintento = { ...run, run_attempt: 2, run_started_at: fecha(5000) }
+  const informes = [
+    { run: '7', intento: '1', tanda: 1, estado: 'passed', reintentos: 3, archivos: [['viejo.spec.js', 9000]], intentos: [] },
+    { run: '7', intento: '2', tanda: 2, estado: 'passed', reintentos: 1, archivos: [['nuevo.spec.js', 100]], intentos: [] },
+    { run: '8', intento: '2', tanda: 3, estado: 'incompleto', intentos: [] },
+  ]
+
+  // Act
+  const r = resumenDelRun({ run: reintento, jobs: [job('E2E (Playwright, tanda 2 de 5)', 5010, 5600)], informes })
+
+  // Assert
+  expect(r.lentos).toEqual([['nuevo.spec.js', 100]])
+  expect(r.reintentos).toBe(1)
+  expect(r.informesIncompletos).toEqual([])
+  expect(r.informesDeOtroIntento).toBe(2)
+  expect(markdownDelResumen(r)).toContain('Informes de otro intento, sin contar · 2')
 })

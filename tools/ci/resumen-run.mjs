@@ -28,10 +28,14 @@ function masLentos(informes) {
   return [...total].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, LENTOS)
 }
 
-export function resumenDelRun({ run, jobs, informes = [], plan = null, propuesta = null, actual = 'resultado' }) {
+/** ¿El informe es de este run y de este intento? Al repetir solo lo fallido se descargan también los de antes. */
+const delIntento = (run) => (i) => String(i.run) === String(run.id) && Number(i.intento) === (run.run_attempt ?? 1)
+
+export function resumenDelRun({ run, jobs, informes: todos = [], plan = null, propuesta = null, actual = 'resultado' }) {
   const inicio = inicioDelIntento(run)
-  const delIntento = trabajosDelIntento(run, jobs).filter((j) => j.name !== actual)
-  const terminados = delIntento.filter((j) => j.completed_at && j.started_at)
+  const informes = todos.filter(delIntento(run))
+  const trabajos = trabajosDelIntento(run, jobs).filter((j) => j.name !== actual)
+  const terminados = trabajos.filter((j) => j.completed_at && j.started_at)
   const fallos = terminados
     .filter((j) => ['failure', 'timed_out'].includes(j.conclusion))
     .flatMap((j) => [j, ...(j.steps ?? []).filter((p) => p.conclusion === 'failure' && p.completed_at)])
@@ -45,8 +49,9 @@ export function resumenDelRun({ run, jobs, informes = [], plan = null, propuesta
     primerFallo: fallos.length ? Math.min(...fallos) : null,
     consumo: terminados.reduce((s, j) => s + segundos(j.started_at, j.completed_at), 0),
     cancelados: terminados.filter((j) => j.conclusion === 'cancelled').map((j) => j.name),
-    sinTerminar: delIntento.filter((j) => !j.completed_at).map((j) => j.name),
+    sinTerminar: trabajos.filter((j) => !j.completed_at).map((j) => j.name),
     reintentos: informes.reduce((s, i) => s + reintentosDe(i), 0),
+    informesDeOtroIntento: todos.length - informes.length,
     informesIncompletos: informes.filter((i) => i.estado === 'incompleto').map((i) => i.tanda),
     lentos: masLentos(informes),
   }
@@ -72,6 +77,7 @@ export function markdownDelResumen(r) {
     '- Reintentos de Playwright · ' + r.reintentos,
   ]
   if (r.sinTerminar.length) lineas.push('- Resumen parcial: sin terminar ' + r.sinTerminar.map(seguro).join(', '))
+  if (r.informesDeOtroIntento) lineas.push('- Informes de otro intento, sin contar · ' + r.informesDeOtroIntento)
   if (r.informesIncompletos.length) lineas.push('- Informes incompletos de las tandas ' + r.informesIncompletos.join(', '))
   if (r.lentos.length) {
     lineas.push('', 'Archivos E2E más lentos (todas las tandas):', '')
