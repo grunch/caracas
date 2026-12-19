@@ -74,8 +74,12 @@ suelo de manzana. `tools/geo/plazas_manzanas.py` (`abrir_plazas`):
   blanco sin letra y con pila de `U1843-0249`: con solo el plano no se puede afirmar que sea espacio abierto, así
   que no se reclasifica (R7 abre solo `plaza`). Queda dicho en
   [`docs/convento-san-francisco-integracion.md`](convento-san-francisco-integracion.md).
-- **La plazuela de San Pablo en 1772**: no está trazada en `1772-plazuelas.json`; si se traza (con el original a la
-  vista), este mecanismo la abre solo.
+- **La plazuela de San Pablo en 1772** (#798): trazada como `P1772-005` sobre el original (el blanco entre las
+  muescas de dos manzanas, al norte del símbolo de la iglesia, que queda en su esquina sureste). Llevada a 1936 por
+  el calce mide unos 5.000 m² y coincide con la plaza de 1843 (`U1843-0249`: IoU 0,62, centros a 13,7 m, menos
+  que el error del calce de 1772). Este mecanismo la abre desde 1772: con los datos regenerados en seco, las nueve
+  casas que pisaban el polígono en 1772 (1.939 m²) y las dos heredadas que seguían en pie dentro de la plaza de
+  1843 hasta 1946 (261 y 282, 429 m²) dejan de estar. Medición en `docs/san-pablo-integracion.md`.
 
 ## Medición en seco
 
