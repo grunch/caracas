@@ -30,7 +30,7 @@ npm run datos
 
 Sobre los árboles ya publicados, el filtro de vías despejó otras nueve copas en 1911 y veinte en cada uno de los cortes de 1936 y 1946. No reemplaza la regeneración desde los originales porque no puede recuperar árboles ya retirados. No se incluyen imágenes de archivo ni datos binarios.
 
-Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, el plano interior del Central de 1911 y la comprobación de cruces y puentes de la línea de Catia. Los del Central en Sabana Grande y los de la vía de El Calvario se leyeron en 1936: ver más abajo. Se mantienen los límites R9.
+Siguen pendientes la identificación y los alzados del edificio de pasajeros, talleres y andenes de Palo Grande, los andenes de los otros patios, y el plano interior del Central de 1911. Los cruces del Central en Sabana Grande, de la vía de El Calvario y de la de Catia se leyeron en 1936: ver más abajo. Se mantienen los límites R9.
 
 ## La terminal y el túnel
 
@@ -61,4 +61,22 @@ Se recorrió la vía del Gran Ferrocarril de 1936 entre el pie de El Calvario y 
 
 Cada signo se leyó en un marco girado con la vía, fila por fila de píxeles, y se comprobó dibujado encima del plano. El error es de 1 o 2 px. Se dibujan como suelo con la vía, con el grosor del dibujo (1 m), desde 1936. Siguen en 1946 con el resto de la geometría de 1936. Como en Sabana Grande, la separación entre los trazos (5 a 6 m) es la del dibujo. El plano no da luz, material, cota del tablero ni alzado, así que se conserva la rasante de la vía. Los demás cruces con calles siguen a ras del terreno. Las lecturas están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCalvario1936».
 
-En el callejón «G», la línea leída de la vía queda unos 2 m al sur del centro del signo, como en la Canoa, y por la misma razón. No se corrige aquí porque la ruta del tren usa esa línea. Falta recorrer los cruces de la vía de Catia y buscar estos signos en los planos de 1889 y 1911.
+En el callejón «G», la línea leída de la vía queda unos 2 m al sur del centro del signo, como en la Canoa, y por la misma razón. No se corrige aquí porque la ruta del tren usa esa línea. Falta buscar estos signos en los planos de 1889 y 1911.
+
+## Los puentes de la vía de Catia (1936)
+
+Se recorrieron los dos tramos de la vía de La Guaira de 1936 («catia»: 5.126 m desde el empalme con el patio de Caño Amarillo y 1.029 m al norte del vacío del dibujo) sobre el [plano DCN de 1936](https://archive.org/details/WCWdb_18053), enderezados a lo largo de su línea; los cruces con agua se cotejaron con una búsqueda automática de píxeles azules a ±5 m de la vía. El plano pone signos en cinco sitios, todos en el primer tramo:
+
+| Sitio | Por la vía desde el patio | Qué pasa por debajo | Decisión |
+| --- | ---: | --- | --- |
+| Quebrada al sureste de Agua Salud | 1.018 m | Un trazo azul sin rótulo que baja del norte y se junta al sur con el del río Caroata | Se dibujan los dos trazos, de 6 m |
+| La subida | 3.289 m | Ningún cauce: solo una curva de nivel de trazos, donde la ladera baja hacia la vía | Se dibujan los dos trazos, de 4,5 y 5 m |
+| «Qbda. Blandín» | 4.613 m | La quebrada rotulada, en el brazo este de la curva de Blandín | Se dibujan los dos trazos, de 9,5 y 11,5 m |
+| Quebrada de la curva de Blandín | 4.662 m | Un trazo azul sin rótulo, más arriba en el mismo brazo | Se dibujan los dos trazos, de 8 y 8,5 m |
+| Quebrada al norte de la curva de Blandín | 4.768 m | Un trazo azul sin rótulo que baja del norte | Otro signo: una caja de unos 14 m con diagonales en aspa, como una celosía. Se dibujan sus dos lados largos, de 13,5 y 15 m, con las puntas; las diagonales no |
+
+Los cuatro primeros son el mismo signo del Antiguo Matadero, de Sabana Grande y de la vía de El Calvario. Cada uno se leyó en un marco girado con la vía y se comprobó dibujado encima del plano; el error es de 1 o 2 px. Se dibujan como suelo con la vía, con el grosor del dibujo (1 m), desde 1936, y siguen en 1946 con el resto de la geometría de 1936. La separación entre los trazos (5 a 9 m) es la del dibujo. El plano no tiene leyenda para ninguno de los dos signos ni da luz, material, cota del tablero o alzado, así que se conserva la rasante de la vía. Suman 220 triángulos a los hitos.
+
+Otros siete cruces con un trazo azul no tienen signo: a 775, 2.355, 4.122, 4.453 y 5.053 m del patio, y a 560 y 728 m de la punta sur del tramo norte. Siguen a ras del terreno. A 2.520 m un camino cruza la vía, sus bordes se estrechan y la vía se interrumpe unos 13 m bajo él: puede ser un paso superior, pero no hay signo de puente, y no se dibuja nada. Las lecturas, con sus puntos, están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCatia1936».
+
+En 1889 el plano de Mestre no llega a Catia. En 1911 la vía de Razetti llega hasta el oeste de Agua Salud; sus signos no se buscaron.
