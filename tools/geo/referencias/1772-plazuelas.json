@@ -115,6 +115,30 @@
      982
     ]
    ]
+  },
+  {
+   "id": "P1772-005",
+   "hallazgo": "#798",
+   "sector": "S1772-22",
+   "descripcion": "plazuela de San Pablo: el blanco entre las muescas de dos manzanas, al norte del símbolo de la iglesia (la cruz), que queda en su esquina sureste; la iglesia no entra. Trazada el 19-12-2026 sobre el original ampliado ×7 y ×14 con una grilla de 10 px, con el mismo método que las otras",
+   "contorno_original": [
+    [
+     754,
+     690
+    ],
+    [
+     794,
+     690
+    ],
+    [
+     794,
+     721
+    ],
+    [
+     754,
+     721
+    ]
+   ]
   }
  ]
 }
