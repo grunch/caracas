@@ -1,6 +1,6 @@
 import {test} from 'vitest'
 import assert from 'node:assert/strict'
-import {mkdtempSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync, chmodSync} from 'node:fs'
+import {mkdtempSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, renameSync, utimesSync, chmodSync} from 'node:fs'
 import {spawn, spawnSync} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -242,24 +242,59 @@ test('la sesión registra su directorio de trabajo', () => conRaiz((raiz) => {
   assert.equal(estado({raiz, ahora: T0}).sesiones[0].directorio, '/tmp/caracas-teatro')
 }))
 
+// Marca la sesión como caducada hasta que `hijo` termine. Una sola escritura no basta: el test escribe sin el
+// cerrojo, y si cae entre la comprobación y la escritura de un latido de `ejecutar`, ese latido la pisa con uno
+// fresco y la caducidad se pierde (así falló en el CI). Repetirla hace que el latido siguiente siempre la vea.
+// Cada escritura va a un temporal y se renombra, como escribirAtomico: truncar el archivo en su sitio dejaría al
+// latido leer una sesión a medias, `exigirSesion` fallaría con «No existe la sesión» y el test pasaría sin caducidad.
+function caducarMientrasCorra(ruta, hijo) {
+  const caducar = () => {
+    const s = JSON.parse(readFileSync(ruta, 'utf8'))
+    const tmp = `${ruta}.test.tmp`
+    writeFileSync(tmp, JSON.stringify({...s, latido: new Date(Date.now() - INACTIVIDAD_MS - 1000).toISOString()}))
+    renameSync(tmp, ruta)
+  }
+  caducar()
+  const reloj = setInterval(caducar, 20)
+  hijo.on('exit', () => clearInterval(reloj))
+}
+
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
+
+// Espera, con plazo, a que el comando escriba su marcador de arranque: caducar la sesión antes haría que
+// `ejecutar` la rechazara al empezar, con el mismo «está caducada», y el test pasaría sin probar nada.
+async function esperarArchivo(ruta, plazoMs = 15_000) {
+  const limite = Date.now() + plazoMs
+  while (!existsSync(ruta)) {
+    if (Date.now() > limite) throw new Error(`el comando no arrancó en ${plazoMs} ms (falta ${ruta})`)
+    await esperar(20)
+  }
+}
+
+// Lo que `hijo` escribe en stderr, para comprobar que se detuvo por la caducidad y no por otro error.
+function errores(hijo) {
+  let texto = ''
+  hijo.stderr.on('data', (d) => { texto += d })
+  return () => texto
+}
+
 test('ejecutar detiene el comando y falla si la sesión caduca mientras corre', async () => {
   const raiz = mkdtempSync(join(tmpdir(), 'agentes-'))
   try {
     const cli = new URL('../../tools/agentes.mjs', import.meta.url).pathname
     const env = {...process.env, AGENTES_DIR: raiz, AGENTES_LATIDO_MS: '50'}
     const id = spawnSync('node', [cli, 'iniciar', '--agente', 'A', '--tarea', 'build'], {env, encoding: 'utf8'}).stdout.trim()
+    const marcador = join(raiz, 'arranco')
+    const comando = `require('node:fs').writeFileSync(${JSON.stringify(marcador)},'');setTimeout(()=>{},10000)`
+    const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', comando], {env, stdio: ['ignore', 'ignore', 'pipe']})
+    const stderr = errores(hijo)
+    const salida = new Promise((ok) => hijo.on('close', ok))
+    await esperarArchivo(marcador)
     const inicio = Date.now()
-    const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', 'setTimeout(()=>{},10000)'], {env, stdio: 'ignore'})
-    setTimeout(() => {
-      const ruta = join(raiz, 'sesiones', `${id}.json`)
-      const s = JSON.parse(readFileSync(ruta, 'utf8'))
-      writeFileSync(ruta, JSON.stringify({...s, latido: new Date(Date.now() - INACTIVIDAD_MS - 1000).toISOString()}))
-    }, 200)
-    const codigo = await new Promise((ok) => hijo.on('exit', ok))
-    assert.notEqual(codigo, 0)
-    // El comando dura 10 s: si cortó antes, fue el latido caducado y no su final.
-    // El margen es ancho a propósito, porque arrancar dos procesos de Node en una
-    // máquina cargada (el CI) tarda lo suyo y eso no es lo que este test mide.
+    caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo)
+    assert.notEqual(await salida, 0)
+    assert.match(stderr(), /está caducada/)
+    // El comando ya corría y dura 10 s: si cortó antes, fue el latido caducado y no su final.
     assert.ok(Date.now() - inicio < 8000, 'no esperó a que el comando terminara solo')
   } finally { rmSync(raiz, {recursive: true, force: true}) }
 }, 30_000)
@@ -354,14 +389,14 @@ test('si la sesión caduca, ejecutar detiene también los procesos que lanzó el
     const archivoPid = join(raiz, 'nieto.pid')
     // como npm o npx: el comando lanza la herramienta de verdad en otro proceso y la espera
     const comando = `const h=require('node:child_process').spawn(process.execPath,['-e','setTimeout(()=>{},20000)'],{stdio:'ignore'});require('node:fs').writeFileSync(${JSON.stringify(archivoPid)},String(h.pid));setTimeout(()=>{},20000)`
-    const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', comando], {env, stdio: 'ignore'})
-    const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
-    while (!existsSync(archivoPid)) await esperar(20)
+    const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', comando], {env, stdio: ['ignore', 'ignore', 'pipe']})
+    const stderr = errores(hijo)
+    await esperarArchivo(archivoPid)
     const nieto = Number(readFileSync(archivoPid, 'utf8'))
-    const ruta = join(raiz, 'sesiones', `${id}.json`)
-    const s = JSON.parse(readFileSync(ruta, 'utf8'))
-    writeFileSync(ruta, JSON.stringify({...s, latido: new Date(Date.now() - INACTIVIDAD_MS - 1000).toISOString()}))
-    assert.notEqual(await new Promise((ok) => hijo.on('exit', ok)), 0)
+    const salida = new Promise((ok) => hijo.on('close', ok))
+    caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo)
+    assert.notEqual(await salida, 0)
+    assert.match(stderr(), /está caducada/)
     const vivo = () => { try { process.kill(nieto, 0); return true } catch { return false } }
     for (let i = 0; i < 50 && vivo(); i += 1) await esperar(50)
     const quedo = vivo()
