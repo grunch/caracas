@@ -149,3 +149,43 @@ test('solo cuenta los informes de Playwright de este run y de este intento (Code
   expect(r.informesDeOtroIntento).toBe(2)
   expect(markdownDelResumen(r)).toContain('Informes de otro intento, sin contar · 2')
 })
+
+test('nombra las tandas de este intento que no dejaron informe de Playwright (CodeRabbit, #801)', () => {
+  // Arrange: la tanda 2 se canceló antes de que el reportero escribiera su archivo; la 3 es de un intento anterior
+  const reintento = { ...run, run_attempt: 2, run_started_at: fecha(5000) }
+  const jobs = [
+    job('E2E (Playwright, tanda 1 de 3)', 5010, 5600),
+    job('E2E (Playwright, tanda 2 de 3)', 5010, 5020, 'cancelled'),
+    job('E2E (Playwright, tanda 3 de 3)', 10, 600),
+    job('JS (vitest, build)', 5010, 5200),
+  ]
+  const informes = [
+    { run: 7, intento: 2, tanda: 1, estado: 'passed', reintentos: 0, archivos: [['a.spec.js', 100]], intentos: [] },
+    { run: 7, intento: 1, tanda: 3, estado: 'passed', reintentos: 0, archivos: [], intentos: [] },
+  ]
+
+  // Act
+  const r = resumenDelRun({ run: reintento, jobs, informes })
+
+  // Assert
+  expect(r.tandasSinInforme).toEqual([2])
+  expect(markdownDelResumen(r)).toContain('- Tandas sin informe de Playwright (fuera de reintentos y lentos) · 2')
+  expect(markdownDelResumen(resumenDelRun({ run: reintento, jobs: jobs.slice(0, 1), informes }))).not.toContain('sin informe')
+})
+
+test('principal da a cada pedido a la API una señal con plazo, para que la telemetría no agote el job (CodeRabbit, #801)', async () => {
+  // Arrange
+  const señales = []
+  const pedir = async (url, opciones) => {
+    señales.push(opciones.signal)
+    return { ok: true, json: async () => (url.includes('/jobs') ? { total_count: 0, jobs: [] } : run) }
+  }
+
+  // Act
+  await principal({ GITHUB_API_URL: 'https://api', GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '7', CI_INFORMES: '/no/existe' }, pedir)
+
+  // Assert: un mismo plazo total para el run y todas las páginas de trabajos
+  expect(señales).toHaveLength(2)
+  expect(señales[0]).toBeInstanceOf(AbortSignal)
+  expect(señales[1]).toBe(señales[0])
+})
