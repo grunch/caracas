@@ -216,6 +216,10 @@ jobs:
     needs: [plan, js, python, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # actions: read solo para leer los tiempos de los trabajos de este run (resumen de tiempos, #672).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -251,6 +255,24 @@ jobs:
           path: inventario/lista.json
           overwrite: true
           retention-days: 14
+      # Va también cuando algo falló o se canceló: el resumen de tiempos no decide nada, solo informa (#672).
+      # Topes propios (1 + 1 min) bajo los 5 del job: si la telemetría se cuelga, se corta el paso, no el job.
+      - uses: actions/download-artifact@v4
+        if: always() && needs.e2e.result != 'skipped'
+        continue-on-error: true
+        timeout-minutes: 1
+        with:
+          pattern: e2e-metricas-*
+          path: resumen
+      - name: Resumen de tiempos del run
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node tools/ci/resumen-run.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_PLAN: ${{ needs.plan.outputs.plan }}
+          CI_PROPUESTA: ${{ needs.plan.outputs.propuesta }}
       - name: Seguimiento nocturno
         if: failure() && github.event_name == 'schedule'
         run: echo "CI completo fallido. Mantenedores de CI, revisar $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
