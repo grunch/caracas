@@ -40,7 +40,9 @@ vértices anteriores. En x 5200 la misma rejilla lee los bordes en 9081 y 9111, 
   más angosta: en x 4500 las dos líneas quedan a unos 19 px en la vertical, unos 8 a 9 m. La rotulación también es
   más chica allí. Un eje de prueba de 16 m hasta x 4300 toca casas del paquete en el borde sur entre x 4383 y x 4354.
   Con 8 m también las toca. Hace falta medir esa parte con perfiles propios antes de dibujarla, y quizás revisar las
-  manzanas del sur.
+  manzanas del sur. **Actualización:** medida en [`san-martin-suroeste-275.md`](san-martin-suroeste-275.md). Al oeste
+  de la plazoleta de x 4790 la calle es angosta, de unos 10 a 12,9 m, y tiene su propia franja de 11 m. Esta franja de
+  16 m termina ahora en (4790, 9288), sobre la misma recta.
 
 ## Comprobación contra las casas
 
