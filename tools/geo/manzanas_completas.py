@@ -7,7 +7,7 @@ import sys
 import random
 import hashlib
 from pathlib import Path
-from shapely.geometry import Polygon, Point
+from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union, polylabel
 from shapely.strtree import STRtree
 from shapely.geometry.polygon import orient
@@ -228,7 +228,16 @@ def sin_arboles(m):
     m['arboles'], m['arbolesObjetivo'], m['cubiertaPorHito'] = [], 0, True
 
 
-def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=False):
+def calzada_de_ejes(ejes, nucleo_m, metro):
+    """El núcleo de calzada de unos ejes (listas de puntos en px): `nucleo_m` de ancho, la mitad a cada lado del eje,
+    como lo dibuja el suelo del sitio (tools/calles-epoca-lib.mjs: NUCLEO_M y la distancia al segmento)."""
+    return unary_union([LineString(e).buffer(nucleo_m / 2 / metro) for e in ejes if len(e) > 1])
+
+
+def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=False, calzada=None):
+    """Recorta las casas al límite de su manzana y siembra los árboles en lo que queda libre. Con `calzada` (el núcleo
+    de las calles de la época, en px), tampoco entra ahí ninguna casa ni ningún árbol (R2, #799): la casa conserva el
+    trozo mayor fuera de la calle y la manzana anota en `recorteCalzadaM2` cuánto perdieron sus casas."""
     if intento == 0:
         ms = deepcopy(ms)
     plantas = [Polygon(p).buffer(0) for p in obstaculos_hitos]
@@ -238,17 +247,23 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
         limite = Polygon(m.get('limite', m['poligono']),m.get('huecos',[])).buffer(0)
         if indice is not None:
             edificios = unir([plantas[int(i)] for i in indice.query(limite)])
-        casas = []
+        libre = limite if calzada is None else limite.difference(calzada)
+        casas, recorte = [], 0.0
         for c in m['casas']:
-            inter = Polygon(c['huella']).intersection(limite)
+            huella = Polygon(c['huella'])
+            inter = huella.intersection(libre)
+            if calzada is not None:
+                recorte += huella.intersection(limite).intersection(calzada).area
             trozos = [p for p in partes(inter) if p.area*metro*metro >= 3 and not p.interiors]
             if not trozos:
                 continue
             p = max(trozos, key=lambda p: p.area)
             casas.append({**c, 'huella': anillo(p)})
         m['casas'] = casas
+        if recorte > 0:
+            m['recorteCalzadaM2'] = round(recorte * metro * metro, 3)
         techos = [techos_de_casa(c, metro) for c in casas]
-        verde = limite.difference(unary_union(techos)).difference(edificios).buffer(-.25/metro)
+        verde = libre.difference(unary_union(techos)).difference(edificios).buffer(-.25/metro)
         zonas = [p for p in partes(verde) if p.area*metro*metro > AREA_MINIMA_PATIO_M2]
         if not zonas:
             if cubierta_por_hitos(m, limite, edificios):
@@ -256,7 +271,7 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
                 continue
             if intento >= 12: raise ValueError(f"{m['id']}: no queda espacio libre para árboles")
             abrir_corral(m)
-            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos)
+            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos, calzada=calzada)
             continue
         rng = random.Random(semilla(m['id']))
         area = limite.area*metro*metro
@@ -286,7 +301,7 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
                 continue
             if intento >= 12: raise ValueError(f"{m['id']}: ningún árbol cabe sin invadir tejados")
             abrir_corral(m)
-            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos)
+            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos, calzada=calzada)
             continue
         m['arboles'] = arboles
         m['arbolesObjetivo'] = objetivo
@@ -303,5 +318,8 @@ if __name__ == '__main__':
             plazuelas = [{'id': p['id'], 'poligono': anillo(p['poligono'])} for p in plazuelas_en_1936()]
         resultado = completar(datos, entrada['seleccion'], entrada['hitos'], entrada['metro'], plazuelas)
     else:
-        resultado = recortar_y_arbolar(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'], indexar_hitos=entrada.get('indexarHitos',False))
+        ejes = entrada.get('ejesCalzada')
+        calzada = calzada_de_ejes(ejes, entrada['nucleoCalzadaM'], entrada['metro']) if ejes else None
+        resultado = recortar_y_arbolar(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'],
+                                       indexar_hitos=entrada.get('indexarHitos',False), calzada=calzada)
     json.dump(resultado, sys.stdout, separators=(',', ':'))
