@@ -259,6 +259,18 @@ function caducarMientrasCorra(ruta, hijo) {
   hijo.on('exit', () => clearInterval(reloj))
 }
 
+const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
+
+// Espera, con plazo, a que el comando escriba su marcador de arranque: caducar la sesión antes haría que
+// `ejecutar` la rechazara al empezar, con el mismo «está caducada», y el test pasaría sin probar nada.
+async function esperarArchivo(ruta, plazoMs = 15_000) {
+  const limite = Date.now() + plazoMs
+  while (!existsSync(ruta)) {
+    if (Date.now() > limite) throw new Error(`el comando no arrancó en ${plazoMs} ms (falta ${ruta})`)
+    await esperar(20)
+  }
+}
+
 // Lo que `hijo` escribe en stderr, para comprobar que se detuvo por la caducidad y no por otro error.
 function errores(hijo) {
   let texto = ''
@@ -272,16 +284,17 @@ test('ejecutar detiene el comando y falla si la sesión caduca mientras corre', 
     const cli = new URL('../../tools/agentes.mjs', import.meta.url).pathname
     const env = {...process.env, AGENTES_DIR: raiz, AGENTES_LATIDO_MS: '50'}
     const id = spawnSync('node', [cli, 'iniciar', '--agente', 'A', '--tarea', 'build'], {env, encoding: 'utf8'}).stdout.trim()
-    const inicio = Date.now()
-    const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', 'setTimeout(()=>{},10000)'], {env, stdio: ['ignore', 'ignore', 'pipe']})
+    const marcador = join(raiz, 'arranco')
+    const comando = `require('node:fs').writeFileSync(${JSON.stringify(marcador)},'');setTimeout(()=>{},10000)`
+    const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', comando], {env, stdio: ['ignore', 'ignore', 'pipe']})
     const stderr = errores(hijo)
-    setTimeout(() => caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo), 200)
-    const codigo = await new Promise((ok) => hijo.on('close', ok))
-    assert.notEqual(codigo, 0)
+    const salida = new Promise((ok) => hijo.on('close', ok))
+    await esperarArchivo(marcador)
+    const inicio = Date.now()
+    caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo)
+    assert.notEqual(await salida, 0)
     assert.match(stderr(), /está caducada/)
-    // El comando dura 10 s: si cortó antes, fue el latido caducado y no su final.
-    // El margen es ancho a propósito, porque arrancar dos procesos de Node en una
-    // máquina cargada (el CI) tarda lo suyo y eso no es lo que este test mide.
+    // El comando ya corría y dura 10 s: si cortó antes, fue el latido caducado y no su final.
     assert.ok(Date.now() - inicio < 8000, 'no esperó a que el comando terminara solo')
   } finally { rmSync(raiz, {recursive: true, force: true}) }
 }, 30_000)
@@ -378,8 +391,7 @@ test('si la sesión caduca, ejecutar detiene también los procesos que lanzó el
     const comando = `const h=require('node:child_process').spawn(process.execPath,['-e','setTimeout(()=>{},20000)'],{stdio:'ignore'});require('node:fs').writeFileSync(${JSON.stringify(archivoPid)},String(h.pid));setTimeout(()=>{},20000)`
     const hijo = spawn('node', [cli, 'ejecutar', '--id', id, '--', 'node', '-e', comando], {env, stdio: ['ignore', 'ignore', 'pipe']})
     const stderr = errores(hijo)
-    const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms))
-    while (!existsSync(archivoPid)) await esperar(20)
+    await esperarArchivo(archivoPid)
     const nieto = Number(readFileSync(archivoPid, 'utf8'))
     const salida = new Promise((ok) => hijo.on('close', ok))
     caducarMientrasCorra(join(raiz, 'sesiones', `${id}.json`), hijo)
