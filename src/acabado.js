@@ -144,11 +144,11 @@ export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null,
 }
 
 /**
- * `ajustes`: { sombras: lado del mapa (0 = sin sombras), contorno, grano } (ajustesDeAcabado, src/luz.js).
+ * `ajustes`: { sombras: lado del mapa (0 = sin mapa), paresContacto, contorno, grano } (ajustesDeAcabado, src/luz.js).
  * `U`: los uniforms de la ciudad. `vista()`: { dist, y } de lo que mira la cámara (src/camara.js).
- * `limite`: { x0, z0, x1, z1 }, la hoja.
+ * `limite`: { x0, z0, x1, z1 }, la hoja. `distanciaDeFoco()`: distancia para la bruma si se pausa el mapa.
  */
-export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vista }) {
+export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
   const tamaño = new Vector2()
   let sombras = null
   let lienzo = null
@@ -180,6 +180,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     destino.depthTexture = new DepthTexture(1, 1, UnsignedIntType)
     destino.depthTexture.minFilter = destino.depthTexture.magFilter = NearestFilter
     const material = new ShaderMaterial({
+      defines: { PARES_CONTACTO: ajustes.paresContacto ?? 0 },
       uniforms: {
         tColor: { value: destino.texture },
         tProf: { value: destino.depthTexture },
@@ -187,7 +188,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
         uEscala: { value: new Vector2(1, 1) },
         uBorde: { value: new Vector2(1, 1) },
         uCamara: { value: new Vector4(1, 1000, 0.001, 1) },
-        uAjustes: { value: new Vector3(ajustes.contorno ? 1 : 0, ajustes.grano ? 1 : 0, 0) },
+        uAjustes: { value: new Vector4(ajustes.contorno ? 1 : 0, ajustes.grano ? 1 : 0, 0, 0) },
         uColor: U.uColor,
       },
       vertexShader: VERTICE_ACABADO,
@@ -291,7 +292,8 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     const ancho = Math.max(1, Math.round(tamaño.x * s)), alto = Math.max(1, Math.round(tamaño.y * s))
     const radPorPixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / alto
     const pixeles = renderer.getPixelRatio() * s // los que de verdad se dibujan por píxel de CSS
-    const alcance = alcanceDeSombras(vista().dist)
+    const { dist } = vista()
+    const alcance = alcanceDeSombras(dist)
     U.uVista.value.set(alcance, radPorPixel, pixeles, 0)
     if (sombras) {
       // acostada en la hoja nada tira sombra: ni el mapa ni su lectura
@@ -309,6 +311,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
     u.uBorde.value.set((ancho - 0.5) / tamaño.x, (alto - 0.5) / tamaño.y)
     u.uCamara.value.set(camera.near, camera.far, radPorPixel, pixeles)
     u.uAjustes.value.z = renderer.getPixelRatio() // el grano va en píxeles de la pantalla, que no cambia
+    u.uAjustes.value.w = distanciaDeFoco?.() ?? dist
     renderer.setRenderTarget(lienzo.destino)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

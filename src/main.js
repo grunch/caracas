@@ -871,11 +871,17 @@ if (params.has('vitrina')) {
 }
 
 // --- la luz y el acabado: sombras arrojadas, contorno a tinta, bruma y grano de papel (src/acabado.js) ---
+// En los recorridos el mapa se queda en pausa. La bruma sigue el mismo foco que las teselas.
+function distanciaDeFoco() {
+  if (aPie.activo || enCoche.activo) return 0
+  return enAvion.activo ? enAvion.modo.altura : cam.now.dist
+}
+
 const acabado = crearAcabado({
   renderer, scene, camera, U: ciudad.U,
   ajustes: ajustesDeAcabado({ params, liviano, software: porSoftware, maxTextura, minimo }),
   limite: { x0: hoja.x0, z0: hoja.z0, x1: hoja.x0 + hoja.ancho, z1: hoja.z0 + hoja.alto },
-  vista: () => cam.now,
+  vista: () => cam.now, distanciaDeFoco,
 })
 
 // --- el buscador: esquinas, cuadras y direcciones de hoy; su alfiler sigue al terreno (src/buscador/) ---
@@ -992,8 +998,9 @@ renderer.setAnimationLoop((t) => {
   }
   buscador.dibujar() // el alfiler del buscador sigue a su punto del terreno
   // a pie, lo que se mira es donde está el caminante
-  const enRecorrido = aPie.activo || enCoche.activo || enAvion.activo
-  const foco = aPie.activo ? { ...aPie.modo.estado, dist: 0 } : enCoche.activo ? { ...enCoche.modo.estado, dist: 0 } : enAvion.activo ? { ...enAvion.modo.estado, dist: enAvion.modo.altura } : cam.now
+  const recorrido = aPie.activo ? aPie.modo : enCoche.activo ? enCoche.modo : enAvion.activo ? enAvion.modo : null
+  const enRecorrido = recorrido !== null
+  const foco = enRecorrido ? { ...recorrido.estado, dist: distanciaDeFoco() } : cam.now
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
     const adonde = enRecorrido ? foco : cam.destino // en el mapa se piden las de adonde va la vista, no las del camino

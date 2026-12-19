@@ -345,3 +345,41 @@ def test_el_lote_acortado_prueba_tambien_el_fondo_minimo():
     tramo = box(0, 3, 10, 5.4)
     assert tramo.area / (10 * 4.2) < LLENO_MINIMO
     assert _fondo_lleno(tramo, p0, u, nv, 0, 10, 3, 7.2, 1) == pytest.approx(3 + FONDO_MINIMO_M)
+
+
+# --- el lote que solo toca al de al lado en el quiebre del eje (#269, M5-07586-07513-F1, #775) -------------------
+
+@pytest.mark.parametrize('lado', [1, -1])
+@pytest.mark.parametrize('grados', range(2, 16))
+def test_el_lote_que_solo_toca_al_de_al_lado_no_se_pierde_en_el_quiebre_del_eje(grados, lado):
+    # una franja de 3 a 20 m de un eje que dobla: 24 m y, tras el quiebre, 48 m. Son seis lotes. El segundo lote del
+    # tramo corto pisa la esquina del primero del tramo largo y comparte un lado con el primero del suyo; ese lado
+    # salía como un trozo de área nula que tiraba el recorte hacia el lado equivocado y dejaba el lote sin largo
+    t = np.radians(grados)
+    eje = LineString([(-24, 0), (0, 0), (48 * np.cos(t), lado * 48 * np.sin(t))])
+    q = eje.buffer(20 * lado, single_sided=True).difference(eje.buffer(3)).intersection(eje.buffer(20, cap_style='flat'))
+    q = max(getattr(q, 'geoms', [q]), key=lambda g: g.area)
+    lotes = [Polygon(l) for l in lotes_de(q, [eje], 1)]
+    assert len(lotes) == 6
+    assert all(a.intersection(b).area < 1e-6 for k, a in enumerate(lotes) for b in lotes[k + 1:])
+
+
+def test_el_frente_del_nudo_que_se_mueve_sigue_saliendo():
+    # la pieza de M5-07586-07513-F1 (1.061 m², centro en x 7976, y 7569) como sale con el nudo de #775, que corre su
+    # manzana de referencia a M5-07586-07515, simplificada a medio píxel, y los ejes de 1936 que tiene cerca. Sus
+    # lotes la cubrían en un 69,6 % (FORMA_MINIMA pide el 70 %): faltaba el segundo lote del tramo del medio
+    from frentes_1936 import FORMA_MINIMA, es_franja
+    q = Polygon([(7915.0, 7577.5), (7915.0, 7575.5), (7921.9, 7577.0), (7933.8, 7578.2), (7933.7, 7579.0), (7939.5, 7579.0),
+                 (7959.2, 7581.4), (8004.8, 7588.9), (8024.0, 7591.2), (8024.0, 7592.0), (8029.5, 7592.0), (8032.9, 7593.0),
+                 (8066.5, 7597.3), (8064.0, 7575.0), (7960.5, 7546.6), (7918.5, 7542.7), (7902.0, 7543.0), (7896.0, 7539.9),
+                 (7896.0, 7543.0), (7895.0, 7543.0), (7895.0, 7547.0), (7894.0, 7547.0), (7894.0, 7551.0), (7893.0, 7551.0),
+                 (7893.0, 7558.0), (7894.0, 7558.0), (7894.0, 7560.2), (7899.2, 7561.5), (7899.0, 7577.4)],
+                [[(7923.0, 7555.7), (7962.7, 7561.6), (7963.2, 7566.3), (7917.2, 7559.6)]])
+    ejes = [LineString(c) for c in [
+        [(7860.9, 7491.5), (7866.2, 7504.8), (7870.1, 7512.5), (7878.4, 7521.3), (7890.6, 7530.2), (7903.4, 7537.0),
+         (7918.7, 7536.7)],
+        [(7918.7, 7536.7), (7965.6, 7541.1)],
+        [(7965.6, 7541.1), (8136.4, 7579.9), (8154.0, 7584.5), (8166.2, 7587.6)]]]
+    lotes = lotes_de(q, ejes, .5)
+    assert unary_union([Polygon(l) for l in lotes]).intersection(q).area >= FORMA_MINIMA * q.area
+    assert es_franja(q, lotes, .5)

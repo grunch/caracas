@@ -19,6 +19,15 @@ const COMENTARIO = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
  */
 const borde = (espacio) => (espacio === '' ? '' : espacio.includes('\n') ? '\n' : ' ')
 
+// Un operador entre operandos no puede formar otro signo (++ o --) al perder los espacios.
+// Las directivas y los comentarios conservados se dejan tal cual. Los huecos de interpolación
+// no cuentan como operandos: solo al ejecutar el módulo se sabrá qué contienen.
+function compactarLinea(linea) {
+  const s = linea.replace(/[ \t]+/g, ' ').trim()
+  if (s.startsWith('#') || s.includes('//') || s.includes('/*')) return s
+  return s.replace(/, /g, ',').replace(/([\w)\]]) ([-+*/=]) (?=[\w(])/g, '$1$2')
+}
+
 /**
  * El texto GLSL sin comentarios, cada línea recortada, sin líneas vacías, con sus bordes. Quedan los comentarios
  * que encierran un hueco y uno de línea que llega al final sin salto (comentaría lo que se pegue después).
@@ -27,7 +36,7 @@ export function minificarGlsl(glsl) {
   const limpio = glsl.replace(COMENTARIO, (c, desde) =>
     c.includes('\u0000') || (c.startsWith('//') && desde + c.length === glsl.length) ? c : '')
   const cuerpo = limpio.split('\n')
-    .map((linea) => linea.replace(/[ \t]+/g, ' ').trim())
+    .map(compactarLinea)
     .filter((linea) => linea !== '')
     .join('\n')
   if (cuerpo === '') return borde(limpio)

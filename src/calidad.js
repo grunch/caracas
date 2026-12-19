@@ -80,6 +80,7 @@ export function dimensionesProvisorias({ ancho, alto, lado = LADO_PROVISORIO }) 
  * esta tabla en vez de traer su propio número por nivel.
  * - `pixelesDeArbol`: cuánto tiene que medir en pantalla un árbol de 10 m para dibujarse entero (90 triángulos)
  *   y no con la copa simple (20), src/arboles.js. Un teléfono tiene menos GPU por píxel: el entero llega menos lejos.
+ * - `paresContacto`: pares de muestras de profundidad para sombrear un rincón en color (cero en mínimo).
  * - `sombraArbolesM`: hasta qué distancia de la cámara los árboles tiran sombra (src/acabado.js). En liviano el
  *   mapa es de 2048 sobre hasta 14 km y más lejos la sombra de un árbol mide un texel (#422 B2); en completo, de
  *   4096, y desde el valle eran casi un tercio del pase de sombras sin que se viera (#614, 1.2).
@@ -92,9 +93,9 @@ export function dimensionesProvisorias({ ancho, alto, lado = LADO_PROVISORIO }) 
  * El nivel mínimo no dibuja sombras (src/luz.js): sus alcances son los del liviano y no se usan.
  */
 export const DETALLE = Object.freeze({
-  completo: Object.freeze({ pixelesDeArbol: 24, sombraArbolesM: 3000, sombraConstruidoM: 6000, hitosEnterosM: 900, hitosReducidosM: 1000 }),
-  liviano: Object.freeze({ pixelesDeArbol: 40, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
-  minimo: Object.freeze({ pixelesDeArbol: 64, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
+  completo: Object.freeze({ pixelesDeArbol: 24, paresContacto: 8, sombraArbolesM: 3000, sombraConstruidoM: 6000, hitosEnterosM: 900, hitosReducidosM: 1000 }),
+  liviano: Object.freeze({ pixelesDeArbol: 40, paresContacto: 4, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
+  minimo: Object.freeze({ pixelesDeArbol: 64, paresContacto: 0, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
 })
 
 /** 'completo', 'liviano' o 'minimo': el mínimo manda sobre el liviano. */

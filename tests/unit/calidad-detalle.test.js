@@ -20,7 +20,7 @@ describe('el nivel de calidad', () => {
 describe('los umbrales de detalle, en un solo lugar (#614, fase 1.6)', () => {
   test('cada nivel trae los mismos umbrales', () => {
     const claves = Object.keys(DETALLE.completo).sort()
-    expect(claves).toEqual(['hitosEnterosM', 'hitosReducidosM', 'pixelesDeArbol', 'sombraArbolesM', 'sombraConstruidoM'])
+    expect(claves).toEqual(['hitosEnterosM', 'hitosReducidosM', 'paresContacto', 'pixelesDeArbol', 'sombraArbolesM', 'sombraConstruidoM'])
     for (const nivel of ['liviano', 'minimo']) expect(Object.keys(DETALLE[nivel]).sort(), nivel).toEqual(claves)
   })
 
@@ -28,7 +28,7 @@ describe('los umbrales de detalle, en un solo lugar (#614, fase 1.6)', () => {
     const [c, l, m] = [DETALLE.completo, DETALLE.liviano, DETALLE.minimo]
     expect(l.pixelesDeArbol).toBeGreaterThan(c.pixelesDeArbol)
     expect(m.pixelesDeArbol).toBeGreaterThan(l.pixelesDeArbol)
-    for (const k of ['sombraArbolesM', 'sombraConstruidoM']) {
+    for (const k of ['paresContacto', 'sombraArbolesM', 'sombraConstruidoM']) {
       expect(l[k], k).toBeLessThan(c[k])
       expect(m[k], k).toBeLessThanOrEqual(l[k])
     }
