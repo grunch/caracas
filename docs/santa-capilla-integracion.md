@@ -132,6 +132,20 @@ Medido con `medirHitos` (`tools/hitos-manzanas.mjs`) sobre los informes `retiro-
 | 1889 a 1946 | `santa-capilla` | `U1772-0081` | 10,3 % | 97,1 % | chico | se conserva |
 | 1889 a 1946, en `main` | `santa-capilla` | `U1772-0081` | 8,9 % | 95,4 % | chico | se conserva |
 
+Esa tabla es de antes de la franja de #797. Con la franja, `medirHitos` sobre los informes `retiro-<año>` regenerados
+en seco (`npm run datos -- --desde epocas` sobre una copia de los intermedios, con los PRs #797 a #799 apilados; sin
+publicar), contra los de `main` regenerados igual:
+
+| Épocas | Hito | Manzana | Recinto | Manzana bajo el recinto | Recinto en la manzana | Clase | Decisión |
+|---|---|---|---|---|---|---|---|
+| 1772, 1843, `main` | `san-mauricio` | `U1772-0081` (11.825 m²) | 817 m² | 6,9 % | 100 % | chico | se conserva |
+| 1772, 1843, con #797 | `san-mauricio` | `U1772-0081` (11.856 m²) | 959 m² | 8,1 % | 99,8 % | chico | se conserva |
+| 1889 a 1946, `main` | `santa-capilla` | `U1772-0081` (11.825–11.841 m²) | 1.246 m² | 10,5 % | 100 % | chico | se conserva |
+| 1889 a 1946, con #797 | `santa-capilla` | `U1772-0081` (11.856–11.872 m²) | 1.463 m² | 12,3 % | 99,8 % | chico | se conserva |
+
+Los dos siguen **chicos** y en una sola manzana: la franja cae casi entera dentro de `U1772-0081` (lo que queda
+fuera, 0,2 %, es calle).
+
 Los dos son **chicos**: van dentro de su manzana, sin casas ni árboles encima, y no retiran nada. No se regeneró
 `docs/manzanas-hitos.json`: sale de los informes de retiro de los datos, que este PR no regenera.
 
