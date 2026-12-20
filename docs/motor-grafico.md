@@ -47,7 +47,7 @@ En la RTX 2060, el contexto ofreció 32 unidades por etapa, 64 combinadas, 16 at
 | Acabado | 1 | 0 | 2 | 14 |
 | Básico sin uso atribuido | 1 | 0 | 0 | 16 |
 
-Las 16 unidades de fragmento de la ciudad se reparten en 13 nombres. El arreglo `uFino` ocupa cuatro. El relieve usa otra unidad en el vértice. La cuenta de atributos indica variables activas, no ranuras de matrices. Las filas estimadas de interpolación tampoco equivalen a una medida del empaquetado del controlador. La instrumentación vuelve a enlazar cada etapa con una pareja mínima para separar los uniformes activos.
+Las 16 unidades de fragmento de la ciudad se reparten en 13 nombres. El arreglo `uFino` ocupa cuatro. El relieve usa otra unidad en el vértice. La cuenta de atributos indica variables activas, no ranuras de matrices. Las filas estimadas de interpolación tampoco equivalen a una medida del empaquetado del controlador. La instrumentación enlaza de nuevo ambos shaders con un prefijo en los uniformes de vértice. Así mantiene los cálculos que solo alimentan al fragmento, como la luz interpolada, y distingue los uniformes compartidos. Para ciudad y suelo se estiman 39 filas sin empaquetar en vértice y 64 en fragmento en los tres perfiles de la RTX 2060.
 
 | Perfil | Programas | Referencias de textura / UUID únicos inspeccionados | Sombra / pares de contacto | Dibujos centro tinta / color | En color, cambios de programa / enlaces de textura / llamadas uniform |
 |---|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Las 16 unidades de fragmento de la ciudad se reparten en 13 nombres. El arreglo 
 
 Los enlaces son llamadas `bindTexture` en un cuadro ya calentado. El inventario recorre uniformes de ciudad, hitos, árboles y acabado. Las referencias compartidas se deduplican por UUID. La tabla de programas incluye los enlazados antes de la traza, aunque no se usen en ese cuadro.
 
-En el centro en color con perfil completo se contaron 204 dibujos de sombra, 130 de escena y uno de pantalla. La mediana de 20 cuadros con sombra renovada fue 2,2 ms de envío en JS y 7,0 ms hasta leer un píxel. Con el mapa reutilizado fue 1,5 y 5,0 ms. En liviano, los totales fueron 6,7 y 5,0 ms. En mínimo, sin ese pase, 4,7 y 4,6 ms. Incluyen la instrumentación. El coste de cambiar material se aproxima por llamadas y enlaces. No se aisló su tiempo en GPU. La corrida por software, con solo dos cuadros, se usa para verificar rutas y límites. Las cifras de la escena dependen también de la presencia de trenes, el encuadre y la carga de fondo.
+En el centro en color con perfil completo se contaron 204 dibujos de sombra, 130 de escena y uno de pantalla. La mediana de 20 cuadros con sombra renovada fue 2,5 ms de envío en JS y 7,8 ms hasta leer un píxel. Con el mapa reutilizado fue 1,4 y 4,9 ms. En liviano, los totales fueron 6,4 y 5,1 ms. En mínimo, sin ese pase, 4,5 y 4,2 ms. Incluyen la instrumentación. El coste de cambiar material se aproxima por llamadas y enlaces. No se aisló su tiempo en GPU. La corrida por software, con solo dos cuadros, se usa para verificar rutas y límites. Las cifras de la escena dependen también de la presencia de trenes, el encuadre y la carga de fondo.
 
 ## Reproducción
 

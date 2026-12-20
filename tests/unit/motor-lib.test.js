@@ -3,7 +3,7 @@ import { SOL, vectorSol } from "../../src/luz.js"
 import { GLSL_PALETA_MANZANA } from "../../src/manzanas/paleta.js"
 import {
   MINIMOS_WEBGL2, compararLimites, contarMuestreadores, filasDeUniform, contarFilasDeUniforms,
-  salidasDelVertice, estimarVaryings, verticeMinimo, FRAGMENTO_MINIMO, resumirTraza, margenDeAtlas,
+  salidasDelVertice, estimarVaryings, verticeConPrefijo, separarUniforms, resumirTraza, margenDeAtlas,
   anguloEntre, direccionDeLaPaleta, preprocesar,
 } from '../../tools/rendimiento/motor-lib.mjs'
 
@@ -186,22 +186,19 @@ void main() { gl_Position = vec4(0.0); }`
     expect(e).toEqual({ variables: 8, componentes: 27, filasSinEmpaquetar: 12, filasMinimas: 7 })
   })
 
-  it('arma un vértice mínimo con las mismas salidas, para medir solo el fragment de un programa', () => {
-    // Act
-    const v = verticeMinimo(FUENTE)
-
-    // Assert
-    expect(v.startsWith('#version 300 es\n')).toBe(true)
-    expect(v).toContain('flat out vec4 vInfo;')
-    expect(v).toContain('out vec3 vNormal, vColor;')
-    expect(v).toContain('out float vPesos[3];')
-    expect(v).not.toContain('uniform')
-    expect(v).toMatch(/void main\(\) \{ gl_Position = vec4\(0\.0\); \}\s*$/)
+  it('mantiene el vértice y distingue los uniforms compartidos y los usados solo por un varying', () => {
+    const vs = '#version 300 es\nuniform vec3 uSol; out vec3 vLuz; void main(){ vLuz = uSol; }'
+    const fuente = verticeConPrefijo(vs, [{ nombre: 'uSol' }, { nombre: 'uFino[0]' }])
+    expect(fuente).toContain('#version 300 es\n#define uSol auditoriaVS_uSol\n#define uFino auditoriaVS_uFino\n')
+    expect(fuente).toContain('vLuz = uSol;')
+    expect(separarUniforms([{ nombre: 'auditoriaVS_uSol' }, { nombre: 'uSol' }])).toEqual({
+      vertice: [{ nombre: 'uSol' }], fragmento: [{ nombre: 'uSol' }],
+    })
   })
 
-  it('el fragment mínimo no declara uniforms ni entradas', () => {
-    expect(FRAGMENTO_MINIMO.startsWith('#version 300 es\n')).toBe(true)
-    expect(FRAGMENTO_MINIMO).not.toMatch(/uniform|\bin\b/)
+  it('solo renombra la raíz de cada arreglo de estructuras una vez', () => {
+    const vs = verticeConPrefijo('void main() {}', [{ nombre: 'luz[0].color' }, { nombre: 'luz[1].color' }])
+    expect(vs).toBe('#define luz auditoriaVS_luz\nvoid main() {}')
   })
 })
 

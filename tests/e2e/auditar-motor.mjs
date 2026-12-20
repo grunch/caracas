@@ -4,8 +4,7 @@
 // página y sin tocar el código del sitio:
 // - los límites de WebGL2 del equipo contra los mínimos de OpenGL ES 3.0 (tools/rendimiento/motor-lib.mjs);
 // - cada programa que three.js enlazó: quién lo usa (casas, hitos, árboles, suelo, acabado…), sus atributos, sus
-//   muestreadores y filas de uniforms, por etapa (el vértice y el fragment de verdad, cada uno con un compañero
-//   mínimo: motor-lib.mjs, verticeMinimo y FRAGMENTO_MINIMO), y sus salidas del vértice;
+//   muestreadores y filas de uniforms, por etapa (se renombran los del vértice), y sus salidas del vértice;
 // - un cuadro entero (acabado.dibujar) en tinta y en color en las vistas de medir-rendimiento, repartido en pases
 //   (sombras, escena, pantalla) con sus dibujos, cambios de programa, enlaces de textura y llamadas a uniform: lo que
 //   cuesta cambiar de material, en llamadas;
@@ -18,7 +17,7 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   MINIMOS_WEBGL2, compararLimites, contarMuestreadores, contarFilasDeUniforms, salidasDelVertice, estimarVaryings,
-  verticeMinimo, FRAGMENTO_MINIMO, resumirTraza, margenDeAtlas,
+  verticeConPrefijo, separarUniforms, resumirTraza, margenDeAtlas,
 } from '../../tools/rendimiento/motor-lib.mjs'
 import { mediana, percentil } from '../../tools/rendimiento/rendimiento-lib.mjs'
 
@@ -73,7 +72,7 @@ await pagina.addInitScript(() => {
 const parametros = `?sinintro&sinsw${PERFIL === 'completo' ? '' : `&${PERFIL}`}`
 const t0 = Date.now()
 await pagina.goto(`${url}${parametros}`, { waitUntil: 'commit', timeout: ESPERA_MS })
-await pagina.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.arboles && window.lab.hitos, null, { timeout: ESPERA_MS, polling: 200 })
+await pagina.waitForFunction(() => window.lab?.ready && window.lab.lineaDeTiempo && window.lab.casasListas && window.lab.arboles && window.lab.hitos, null, { timeout: ESPERA_MS, polling: 200 })
 const listoMs = Date.now() - t0
 await pagina.evaluate((e) => window.lab.lineaDeTiempo.elegir(e), EPOCA)
 await pagina.waitForFunction((e) => window.lab.ciudad.U.uEpocaA.value === e && window.lab.ciudad.U.uOlaEpoca.value >= 9000, EPOCA, { timeout: ESPERA_MS, polling: 200 })
@@ -167,8 +166,8 @@ const texturas = await pagina.evaluate(() => {
   return filas
 })
 
-// por etapa: cada shader de verdad con un compañero mínimo (los uniforms activos que quedan son solo los suyos)
-const porEtapa = await pagina.evaluate(([minimos, fragmentoMinimo]) => {
+// Se conservan ambos shaders y se distinguen los uniforms de vértice por su prefijo.
+const porEtapa = await pagina.evaluate((vertices) => {
   const gl = window.lab.renderer.getContext()
   const compilar = (tipo, fuente) => { const s = gl.createShader(tipo); gl.shaderSource(s, fuente); gl.compileShader(s); return s }
   const activos = (vs, fs) => {
@@ -182,8 +181,8 @@ const porEtapa = await pagina.evaluate(([minimos, fragmentoMinimo]) => {
     gl.deleteProgram(p); gl.deleteShader(a); gl.deleteShader(b)
     return { ok, lista, error }
   }
-  return window.__programas.map(({ vs, fs }, k) => ({ vertice: activos(vs, fragmentoMinimo), fragmento: activos(minimos[k], fs) }))
-}, [programas.map((p) => verticeMinimo(p.vs)), FRAGMENTO_MINIMO])
+  return window.__programas.map(({ fs }, k) => activos(vertices[k], fs))
+}, programas.map(p => verticeConPrefijo(p.vs, p.uniforms)))
 
 // --fuentes dir: el GLSL final de cada programa, para leerlo o repetir el cálculo por etapa a mano
 if (valorDe('--fuentes')) {
@@ -192,16 +191,17 @@ if (valorDe('--fuentes')) {
 }
 
 const tablaProgramas = programas.map((p, k) => {
-  const etapa = porEtapa[k]
+  const { ok, lista, error } = porEtapa[k]
+  const { vertice, fragmento } = separarUniforms(lista)
   const varyings = estimarVaryings(salidasDelVertice(p.vs))
   return {
     nombre: p.nombre, usos: p.usos, atributos: p.atributos.length, nombresDeAtributos: p.atributos,
     muestreadores: contarMuestreadores(p.uniforms),
-    muestreadoresVertice: etapa.vertice.ok ? contarMuestreadores(etapa.vertice.lista) : null,
-    muestreadoresFragmento: etapa.fragmento.ok ? contarMuestreadores(etapa.fragmento.lista) : null,
-    filasVertice: etapa.vertice.ok ? contarFilasDeUniforms(etapa.vertice.lista) : null,
-    filasFragmento: etapa.fragmento.ok ? contarFilasDeUniforms(etapa.fragmento.lista) : null,
-    errorPorEtapa: etapa.vertice.error ?? etapa.fragmento.error,
+    muestreadoresVertice: ok ? contarMuestreadores(vertice) : null,
+    muestreadoresFragmento: ok ? contarMuestreadores(fragmento) : null,
+    filasVertice: ok ? contarFilasDeUniforms(vertice) : null,
+    filasFragmento: ok ? contarFilasDeUniforms(fragmento) : null,
+    errorPorEtapa: error,
     varyings,
   }
 })

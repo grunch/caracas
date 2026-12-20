@@ -122,18 +122,24 @@ export function estimarVaryings(salidas) {
   return { variables, componentes, filasSinEmpaquetar, filasMinimas: Math.ceil(componentes / 4) }
 }
 
-/**
- * Un vértice que solo declara las salidas de `fuente`: enlazado con el fragment de verdad, los uniforms activos
- * del programa son los del fragment solo (GLSL ES 3.00 exige que cada entrada del fragment tenga su salida).
- */
-export function verticeMinimo(fuente) {
-  const salidas = salidasDelVertice(fuente)
-    .map(({ calificador, tipo, nombres }) => `${calificador ? `${calificador} ` : ''}out ${tipo} ${nombres.join(', ')};`)
-  return ['#version 300 es', 'precision highp float;', 'precision highp int;', ...salidas, 'void main() { gl_Position = vec4(0.0); }', ''].join('\n')
+// Enlazar las dos etapas reales conserva los cálculos que solo alimentan al fragmento (uSol → vLuz).
+// Los nombres distintos permiten contar un uniform compartido en ambas etapas.
+const PREFIJO = 'auditoriaVS_'
+export function verticeConPrefijo(vs, uniforms) {
+  const nombres = new Set(uniforms.map(({ nombre }) => nombre.match(/^\w+/)[0]).filter(n => !n.startsWith('gl_')))
+  const version = vs.match(/^\s*#version[^\n]*\n/)?.[0] ?? ''
+  const macros = [...nombres].map(n => `#define ${n} ${PREFIJO}${n}\n`).join('')
+  return version + macros + vs.slice(version.length)
 }
 
-/** Un fragment sin uniforms ni entradas: enlazado con el vértice de verdad, quedan los uniforms del vértice solo. */
-export const FRAGMENTO_MINIMO = '#version 300 es\nprecision highp float;\nlayout(location = 0) out vec4 color;\nvoid main() { color = vec4(1.0); }\n'
+export function separarUniforms(lista) {
+  const vertice = [], fragmento = []
+  for (const u of lista) {
+    if (u.nombre.startsWith(PREFIJO)) vertice.push({ ...u, nombre: u.nombre.slice(PREFIJO.length) })
+    else fragmento.push(u)
+  }
+  return { vertice, fragmento }
+}
 
 const pasoVacio = (destino) => ({ destino, dibujos: 0, instanciados: 0, programas: new Set(), cambiosDePrograma: 0, texturas: 0, uniforms: 0 })
 const cerrarPaso = ({ programas, ...resto }) => ({ ...resto, programas: programas.size })
