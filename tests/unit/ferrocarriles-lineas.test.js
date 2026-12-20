@@ -536,14 +536,16 @@ describe('los cruces de la vía de La Guaira en el plano de Razetti de 1911 (#27
       expect(c.lectura, c.donde).toBeTruthy()
       expect(c.decision, c.donde).toBeTruthy()
     }
-    expect(cruces.map((c) => c.mDeVia)).toEqual([...cruces.map((c) => c.mDeVia)].sort((a, b) => a - b))
+    // el orden, el de los puntos proyectados sobre la vía (no el de las cifras anotadas, que admiten ±5 m cada una)
+    const proyectados = metros.map((p) => p.m)
+    expect(proyectados).toEqual([...proyectados].sort((a, b) => a - b))
   })
 
   test('el plano no pone ningún signo de puente que se pueda leer: la vía de 1911 se dibuja sin trazos', () => {
     expect(evidencia().puentes).toEqual([])
     const parte = lineasFerrocarril.partes[LINEAS.length + LINEAS_1889.length + LINEAS_1911.indexOf('la-guaira')]
     expect([parte.nace, parte.muere]).toEqual([4, 5])
-    expect(parte.triangulos.length).toBe(lechoDeVia(MARCO_LINEAS, via()).length)
+    expect(parte.triangulos).toEqual(lechoDeVia(MARCO_LINEAS, via()))
   })
 
   test('la quebrada al sureste de Agua Salud cruza la de 1911 cerca del primer signo de 1936; los otros cuatro quedan fuera del dibujo', () => {
