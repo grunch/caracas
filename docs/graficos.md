@@ -19,7 +19,7 @@ La propiedad `detalleColonial` de la configuración indica si se habilitó la ca
 
 1. Con los datos completos, ejecutar `npm run dev` y abrir la misma vista con las consultas de la tabla. Alternar tinta y color. Comprobar que se conserva el modo elegido y que la cámara y la época siguen respondiendo.
 2. Revisar las solicitudes de red y los hijos de `window.lab.scene`. El grupo «Piloto de detalle colonial» aparece una sola vez cuando corresponde. La selección experimental por sí sola no solicita el módulo de balcones.
-3. Para contrastar imágenes, usar las [capturas de referencia](capturas-referencia.md) con cámara, datos y semilla fijos. Repetir con `--parametros graficos=clasico` y `--parametros graficos=experimental`. Comparar los PNG por separado porque el manifiesto conserva la consulta y el comparador estricto detecta esa diferencia.
+3. Para contrastar imágenes, usar las [capturas de referencia](capturas-referencia.md) con cámara, datos y semilla fijos. Repetir con `--parametros graficos=clasico` y `--parametros graficos=experimental`. Ejecutar el comparador estricto entre las carpetas. Al cambiar solo la consulta se espera código 1, una diferencia de `perfil.parametros` por toma y cero píxeles distintos. Revisar que el perfil de calidad coincida y que no haya avisos, imágenes ausentes ni otras diferencias de parámetros. Si se repite la misma consulta, el código esperado es 0.
 
 ```sh
 npx vitest run tests/unit/graficos.test.js tests/unit/calidad.test.js

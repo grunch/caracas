@@ -13,10 +13,21 @@ for (const [query, modo, cantidad] of [
       if (mensaje.text().startsWith('relieve:')) avisos.push(mensaje.text())
     })
     if (cantidad) {
-      // El relieve puede terminar mientras main espera el import de la capa de balcones.
-      const relieve = page.waitForEvent('requestfinished', r => /\/relieve(-compacto)?\.bin$/.test(new URL(r.url()).pathname))
+      // Fuerza la reserva clásica y señala la aplicación real, incluso si el compacto responde 404.
+      await page.route('**/datos/relieve-compacto.bin', ruta => ruta.fulfill({ status: 404 }))
+      await page.route(/\/src\/relieve\.js(?:\?t=\d+)?$/, ruta => ruta.fulfill({
+        contentType: 'text/javascript',
+        body: `
+          export * from '/src/relieve.js?original'
+          import { ponerRelieve as aplicar } from '/src/relieve.js?original'
+          export function ponerRelieve(...args) {
+            aplicar(...args)
+            performance.mark('relieve-aplicado')
+          }
+        `,
+      }))
       await page.route('**/src/detalle-colonial.js*', async ruta => {
-        await relieve
+        await page.waitForFunction(() => performance.getEntriesByName('relieve-aplicado').length > 0)
         await ruta.continue()
       })
     }
