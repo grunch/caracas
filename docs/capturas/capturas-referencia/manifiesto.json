@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "generado": "2026-12-20T17:12:54.090Z",
+  "revision": "600358304fafd41a54aa1f2e7ec65156cf0c3d81",
+  "url": "http://localhost:4385/",
+  "parametros": "?capture&sinintro&planos&sinsw&pesado",
+  "navegador": {
+    "chromium": "159.0.8154.6",
+    "webgl": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2060/PCIe/SSE2, OpenGL ES 3.2)",
+    "gpu": true
+  },
+  "datos": {
+    "manifiestoSha256": "64157fde9cae953134ebce3b2031a206682e83b5ae9ec333a00e4f00a4806092",
+    "conteos": {
+      "techos": 20561,
+      "arboles": 113392
+    }
+  },
+  "semilla": 1,
+  "sinRecurso": [],
+  "interfaz": false,
+  "tomas": [
+    {
+      "id": "1772-color-la-torre-a-pie",
+      "archivo": "1772-color-la-torre-a-pie.png",
+      "existe": true,
+      "escena": "la-torre",
+      "camara": "a-pie",
+      "vista": {
+        "x": 51.86551354512957,
+        "z": -36.86640791506327,
+        "yaw": -0.9618462494418691
+      },
+      "plano": {
+        "base": 2,
+        "epoca": "plano/1772/medio.webp"
+      },
+      "posicion": [
+        51.866,
+        3.234,
+        -36.866
+      ],
+      "objetivo": [
+        60.068,
+        3.234,
+        -42.586
+      ],
+      "fov": 60,
+      "resolucion": {
+        "ancho": 960,
+        "alto": 600,
+        "dpr": 1
+      },
+      "perfil": {
+        "calidad": "completo",
+        "parametros": "?capture&sinintro&planos&sinsw&pesado"
+      },
+      "modo": "color",
+      "epoca": {
+        "indice": 1,
+        "año": 1772
+      },
+      "semilla": 1,
+      "aPie": {
+        "x": 51.86551354512957,
+        "z": -36.86640791506327,
+        "rumbo": 0.9618462494418691,
+        "mirada": 0
+      },
+      "carga": {
+        "listo": true,
+        "casasListas": true,
+        "hitos": true,
+        "arboles": true,
+        "olaTerminada": true,
+        "planoAlDia": true,
+        "nivelDelPlano": 2,
+        "planoCorrecto": true,
+        "estable": true,
+        "pendientes": 0,
+        "fallidos": [],
+        "esperaMs": 550
+      },
+      "imagen": {
+        "vacia": false,
+        "fraccionDominante": 0.35219965277777776,
+        "desviacion": 29.33614399366476
+      },
+      "avisos": []
+    },
+    {
+      "id": "1936-color-la-torre-a-pie",
+      "archivo": "1936-color-la-torre-a-pie.png",
+      "existe": true,
+      "escena": "la-torre",
+      "camara": "a-pie",
+      "vista": {
+        "x": 51.86551354512957,
+        "z": -36.86640791506327,
+        "yaw": -0.9618462494418691
+      },
+      "plano": {
+        "base": 2,
+        "epoca": null
+      },
+      "posicion": [
+        51.866,
+        3.234,
+        -36.866
+      ],
+      "objetivo": [
+        60.068,
+        3.234,
+        -42.586
+      ],
+      "fov": 60,
+      "resolucion": {
+        "ancho": 960,
+        "alto": 600,
+        "dpr": 1
+      },
+      "perfil": {
+        "calidad": "completo",
+        "parametros": "?capture&sinintro&planos&sinsw&pesado"
+      },
+      "modo": "color",
+      "epoca": {
+        "indice": 5,
+        "año": 1936
+      },
+      "semilla": 1,
+      "aPie": {
+        "x": 51.86551354512957,
+        "z": -36.86640791506327,
+        "rumbo": 0.9618462494418691,
+        "mirada": 0
+      },
+      "carga": {
+        "listo": true,
+        "casasListas": true,
+        "hitos": true,
+        "arboles": true,
+        "olaTerminada": true,
+        "planoAlDia": true,
+        "nivelDelPlano": 2,
+        "planoCorrecto": true,
+        "estable": true,
+        "pendientes": 0,
+        "fallidos": [],
+        "esperaMs": 289
+      },
+      "imagen": {
+        "vacia": false,
+        "fraccionDominante": 0.4051371527777778,
+        "desviacion": 56.087897026022496
+      },
+      "avisos": []
+    }
+  ],
+  "resumen": {
+    "tomas": 2,
+    "capturadas": 2,
+    "noAplica": 0,
+    "vacias": 0,
+    "incompletas": 0
+  }
+}
