@@ -75,9 +75,10 @@ test('cada perfil medido cabe en ±2 m de 12 m y el eje va por el punto medio, a
   }
 })
 
-test('la franja de 16 m termina en x 5200 y ya no cruza la plazoleta en diagonal', () => {
+test('la franja que viene de Alcabala termina en x 5200 y ya no cruza la plazoleta en diagonal', () => {
   const eje = tramo('san-martin')[4]
-  expect(eje.at(-1)).toEqual([5200, 9090])
+  // Termina donde empieza la de 12 m (docs/san-martin-alcabala-275.md).
+  expect(eje.at(-1)).toEqual(tramo('san-martin-razetti')[4][0])
   expect(Math.min(...eje.map(([x]) => x))).toBe(5200)
   // Ninguna franja tiene un vértice dentro de la plazoleta: ahí manda su contorno.
   for (const [id, , , , puntos] of salidas.filter(([id]) => id.startsWith('san-martin')))
