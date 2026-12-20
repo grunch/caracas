@@ -80,8 +80,16 @@ export const salidas = [
       [5300, 9062],
       [5200, 9090],
       [5000, 9182],
-      [4630, 9368],
+      [4790, 9288],
     ],
+  ],
+  // Al oeste de la plazoleta, la calle angosta y su curva. Diecisiete perfiles de 1936 en docs/san-martin-suroeste-275.md.
+  [
+    'san-martin-suroeste',
+    'Avenida San Martín (suroeste)',
+    1936,
+    11,
+    [[4790, 9272.5], [4700, 9316.75], [4550, 9388.25], [4500, 9419.75], [4450, 9459.75], [4400, 9503], [4375, 9524.75], [4355, 9537]],
   ],
   [
     'vega',

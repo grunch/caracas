@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { lineasFerrocarril, lineas, MARCO_LINEAS, puentesCentral, puentesCalvario, ANCHO_TRAZO_PUENTE_M } from '../../src/hitos/datos/ferrocarriles-lineas.js'
+import { lineasFerrocarril, lineas, MARCO_LINEAS, puentesCentral, puentesCalvario, puentesCatia, ANCHO_TRAZO_PUENTE_M } from '../../src/hitos/datos/ferrocarriles-lineas.js'
 import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
 import { VIAS_1889 } from '../../src/hitos/datos/ferrocarriles-vias-1889.js'
 import { VIAS_1911 } from '../../src/hitos/datos/ferrocarriles-vias-1911.js'
@@ -416,5 +416,93 @@ describe('los signos de puente en la vía del Gran Ferrocarril entre El Calvario
     const ficha = FICHAS_OESTE['palo-grande']
     const en1936 = ficha.textos.find(([e]) => e === 5)[1]
     expect(en1936).toMatch(/callejón «G»/)
+  })
+})
+
+describe('los signos de puente en la vía de La Guaira por Catia, en el plano de 1936 (#273)', () => {
+  const via = () => VIAS.catia['1936'][0]
+  // Lado de p respecto de la vía, en el lado más cercano (1 a la derecha del sentido de la vía, -1 a la izquierda),
+  // y cuánto camino de vía hay desde su empalme con el patio de Caño Amarillo hasta ahí.
+  const ladoDe = ([x, y]) => {
+    let mejor = { d: Infinity, s: 0, m: 0 }
+    let recorrido = 0
+    const v = via()
+    for (let i = 1; i < v.length; i++) {
+      const [[ax, ay], [bx, by]] = [v[i - 1], v[i]]
+      const [dx, dy] = [bx - ax, by - ay]
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      const d = Math.hypot(ax + t * dx - x, ay + t * dy - y)
+      if (d < mejor.d) mejor = { d, s: Math.sign(dx * (y - ay) - dy * (x - ax)), m: (recorrido + t * Math.hypot(dx, dy)) * METRO }
+      recorrido += Math.hypot(dx, dy)
+    }
+    return mejor
+  }
+  const medio = (t) => [(t[1][0] + t[2][0]) / 2, (t[1][1] + t[2][1]) / 2]
+  const centro = (p) => { const [a, b] = p.trazos.map(medio); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
+  const largoM = (t) => t.slice(1).reduce((s, q, j) => s + lado(t[j], q), 0) * METRO
+  const DONDE = ['quebrada al sureste de Agua Salud', 'la subida, sin cauce dibujado', 'Qbda. Blandín', 'quebrada de la curva de Blandín', 'quebrada al norte de la curva de Blandín']
+
+  test('son cinco, en el primer tramo de la vía, cada uno con sus dos trazos', () => {
+    expect(puentesCatia.map((p) => p.donde)).toEqual(DONDE)
+    for (const p of puentesCatia) expect(p.trazos, p.donde).toHaveLength(2)
+  })
+
+  test('van en el orden de la vía, a la distancia que anota la evidencia (±10 m), desde el empalme con el patio', () => {
+    const evidencia = GEO.puentesCatia1936.puentes
+    const metros = puentesCatia.map((p) => ladoDe(centro(p)).m)
+    expect([...metros].sort((a, b) => a - b)).toEqual(metros)
+    for (const [k, m] of metros.entries()) expect(Math.abs(m - evidencia[k].mDeVia), DONDE[k]).toBeLessThan(10)
+    expect(metros[0]).toBeGreaterThan(1000)
+    expect(metros.at(-1)).toBeLessThan(4800)
+  })
+
+  test('los dos trazos de cada signo quedan uno a cada lado de la vía, a menos de 8 m de ella', () => {
+    for (const p of puentesCatia) {
+      const lados = p.trazos.map((t) => ladoDe(medio(t)))
+      expect(lados.map((l) => l.s).sort(), p.donde).toEqual([-1, 1])
+      for (const l of lados) expect(l.d * METRO, p.donde).toBeLessThan(8)
+    }
+  })
+
+  test('cada trazo es corto, como el signo del plano (de 4 a 20 m entre sus codos), y abre sus extremos hacia afuera', () => {
+    const evidencia = GEO.puentesCatia1936.puentes
+    for (const [k, p] of puentesCatia.entries()) {
+      for (const [i, t] of p.trazos.entries()) {
+        const recto = largoM(t.slice(1, -1))
+        expect(recto, p.donde).toBeGreaterThan(4)
+        expect(recto, p.donde).toBeLessThan(20)
+        expect(Math.abs(recto - evidencia[k].largoTrazosM[i]), `${p.donde} ${i}`).toBeLessThan(1)
+        const lejos = (q) => ladoDe(q).d
+        expect(lejos(t[0]), `${p.donde} ${i}`).toBeGreaterThan(lejos(t[1]))
+        expect(lejos(t.at(-1)), `${p.donde} ${i}`).toBeGreaterThan(lejos(t.at(-2)))
+      }
+    }
+  })
+
+  test('se dibujan con la vía de Catia, desde 1936 y también en 1946, con el grosor del trazo', () => {
+    const parte = lineasFerrocarril.partes[LINEAS.indexOf('catia')]
+    expect([parte.nace, parte.muere]).toEqual([5, 0])
+    const vertices = parte.triangulos.flat()
+    for (const p of puentesCatia) {
+      for (const [x, y] of p.trazos.flat()) {
+        const cerca = vertices.some(([a, b]) => Math.hypot(MARCO_LINEAS.x + a / METRO - x, MARCO_LINEAS.y + b / METRO - y) < 2)
+        expect(cerca, `${p.donde} (${x}, ${y})`).toBe(true)
+      }
+    }
+  })
+
+  test('la vía, la evidencia y la ficha de Caño Amarillo dicen qué se dibuja y qué no', async () => {
+    const texto = lineasFerrocarril.verificar.join(' ')
+    expect(texto).toMatch(/Qbda\. Blandín/)
+    expect(texto).toMatch(/celosía/)
+    const puentes = GEO.puentesCatia1936
+    expect(puentes.puentes.map((p) => p.donde)).toEqual(DONDE)
+    for (const p of puentes.puentes) expect(p.debajo, p.donde).toBeTruthy()
+    // los cruces de la vía con un trazo azul sin signo de puente quedan anotados, con su punto
+    expect(puentes.sinSigno.length).toBeGreaterThanOrEqual(5)
+    for (const c of puentes.sinSigno) expect(c.en, c.donde).toHaveLength(2)
+    const { FICHAS_OESTE } = await import('../../src/oeste-fichas.js')
+    const en1936 = FICHAS_OESTE['cano-amarillo'].textos.find(([e]) => e === 5)[1]
+    expect(en1936).toMatch(/signos? de puente/)
   })
 })
