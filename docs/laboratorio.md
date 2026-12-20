@@ -27,3 +27,9 @@ diff -rq test-results/lab-a test-results/lab-b
 ```
 
 Cada ejecución escribe ocho PNG de 960 × 600 sin interfaz con Chromium, SwiftShader, semilla 1 y perfil completo. Usa los nombres `aerea`, `oblicua`, `intermedia` y `a-pie` de las [cámaras de referencia](capturas-referencia.md). En las tres primeras se mantienen la distancia y la inclinación de G00. En la última, el ojo está a 1,6 m de altura y a 14 m del centro. El zoom óptico recorta el campo para llenar la pantalla con la muestra. Las tomas están centradas en la maqueta, por lo que se comparan entre sí dentro del mismo entorno y encuadre. Para ver la ciudad completa, sigue usando las capturas de referencia de G00.
+
+### Probar la distancia
+
+Añadir `&niveles=1` activa el gestor de [niveles](graficos-niveles.md) en la baldosa sintética de la maqueta. En experimental, pasar de aérea a pie y volver a oblicua. Las casillas expresan la preferencia. La distancia y el tamaño proyectado deciden si se aplican los tonos por teja y el grano del friso. El friso libera el mapa cuando deja de usarse. Sin esta opción el laboratorio permite comparar los tratamientos incluso desde lejos. El mínimo siempre usa los materiales de base.
+
+El ensayo de integración con atlas sintético de 384 × 256 texeles repite tres recorridos entre dos baldosas y el valle. Cada entrada cercana comparte una sola textura entre cinco categorías. En completo y liviano se estiman 393 216 bytes por visita y cero al volver al valle. En mínimo no se pide ninguna. Los [costes del visor](mediciones-g01.md) se miden aparte.

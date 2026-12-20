@@ -89,3 +89,17 @@ test('mínimo táctil conserva el visor y sale con Esc', async ({ browser, baseU
     await pagina.close()
   }
 })
+
+test('aplica los niveles de la maqueta por distancia sin modificar el encuadre de referencia', async ({ page }) => {
+  await page.goto('/?laboratorio=1&niveles=1&graficos=experimental&pesado&capture&sinsw')
+  await page.waitForFunction(() => window.lab?.laboratorio)
+  const mapas = await page.evaluate(() => {
+    const lab = window.lab.laboratorio
+    return ['aerea', 'a-pie', 'oblicua'].map(camara => {
+      lab.configurar({ camara })
+      lab.dibujar()
+      return Boolean(lab.escena.getObjectByName('Friso').material.map)
+    })
+  })
+  expect(mapas).toEqual([false, true, false])
+})

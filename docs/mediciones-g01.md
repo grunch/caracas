@@ -46,3 +46,7 @@ Para G00 se indica la mediana de tres corridas por vista orbital. Para cada SHA 
 | M36 | Laboratorio | 18,2 / 219 | 19,8 / 242 | 16,5 / 163 | 73 | 301,7 / 93,8 | 473 / 19 |
 
 La estimación de VRAM y la lectura del heap son previas al recorrido. Las dos últimas cifras son contadores de Three.js al salir de cada tramo y se presenta el intervalo si varían. Los p90 están en milisegundos por cuadro con sincronización de GPU. El móvil sigue usando la GPU de escritorio. No se midió un teléfono físico. El presupuesto general se calibra en 1772 y los excesos conocidos de 1936 se describen en G00.
+
+### Repetición de la medición móvil
+
+Tras añadir la recuperación de WebGL, se repitió M36 en orden alternado. La mediana del p90 de los tres tramos a pie fue de 16,3 y 15,7 ms con la base de #838 y de 15,5 y 15,6 ms con la rama (58f547a8e). En ambas versiones se registraron 163, 163 y 88 llamadas en los sucesivos tramos. El aumento de la primera pareja no se reprodujo a pie. El p90 del centro sí subió en estas dos parejas, de 16,6 y 15,8 ms a 17,7 y 17,2 ms. Se conserva esta diferencia para contrastarla al incorporar materiales a la ciudad. El arranque ordinario no descarga la maqueta.

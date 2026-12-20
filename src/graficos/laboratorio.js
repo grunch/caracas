@@ -1,3 +1,4 @@
+import { crearNiveles } from './niveles.js'
 import { CAMARAS, EPOCAS } from '../../tools/capturas-referencia-lib.mjs'
 import { crearMuestra, encuadrar } from './muestra.js'
 import './laboratorio.css'
@@ -50,6 +51,30 @@ export function abrirLaboratorio(visor, params, alCerrar) {
   const casillas = panel.querySelectorAll('input')
   const estado = { modo: graficos.modo, camara: 'oblicua', luz: true, tejas: true, friso: true }
 
+  // El encuadre de referencia conserva los tratamientos para poder aislarlos a cualquier altura.
+  const porDistancia = params.get('niveles') === '1'
+  const activas = new Set()
+  const niveles = porDistancia ? crearNiveles({
+    perfil, cambiar: ({ categoria }, activa) => activa ? activas.add(categoria) : activas.delete(categoria),
+  }) : null
+  for (const categoria of ['teja', 'friso']) {
+    niveles?.agregar({ id: 'muestra', categoria, centro: [0, 2, 0], metros: 1 })
+  }
+  const permite = categoria => !minimo && (!niveles || activas.has(categoria))
+  let anterior = ''
+  function preparar() {
+    camara.aspect = camera.aspect
+    encuadrar(camara, estado.camara)
+    niveles?.actualizar({ camara, altoPx: renderer.domElement.height })
+    const activo = estado.modo === 'experimental' && !minimo
+    const luz = activo && estado.luz
+    const tejas = activo && estado.tejas && permite('teja')
+    const friso = activo && estado.friso && permite('friso')
+    const clave = Number(luz) + 2 * tejas + 4 * friso
+    if (clave !== anterior) muestra.aplicar({ luz, tejas, friso })
+    anterior = clave
+  }
+
   function configurar(cambios) {
     if (Object.hasOwn(CAMARAS, cambios.camara)) estado.camara = cambios.camara
     if (['clasico', 'experimental'].includes(cambios.modo)) estado.modo = cambios.modo
@@ -58,20 +83,19 @@ export function abrirLaboratorio(visor, params, alCerrar) {
     for (const boton of botones) boton.setAttribute('aria-pressed', boton.dataset.modo === estado.modo)
     for (const casilla of casillas) {
       if (typeof cambios[casilla.name] === 'boolean') estado[casilla.name] = cambios[casilla.name]
-      casilla.checked = experimental && estado[casilla.name]
-      casilla.disabled = !experimental
+      casilla.checked = experimental && !minimo && estado[casilla.name]
+      casilla.disabled = !experimental || minimo
     }
-    muestra.aplicar(experimental ? estado : {})
+    preparar()
     pedirCuadro()
   }
 
   function dibujar() {
     if (!panel.open) return
     const año = EPOCAS.find(e => e.indice === visor.lineaDeTiempo?.actual)?.año ?? 'Sin época'
-    const texto = `${año} · ${perfil} · Semilla ${semilla} · Frente 8 m`
+    const texto = `${año} · ${perfil} · Semilla ${semilla} · Frente 8 m${porDistancia ? ' · Con niveles' : ''}`
     if (datos.textContent !== texto) datos.textContent = texto
-    camara.aspect = camera.aspect
-    encuadrar(camara, estado.camara)
+    preparar()
     const sombras = renderer.shadowMap.enabled
     try {
       renderer.shadowMap.enabled = !minimo && estado.modo === 'experimental' && estado.luz
@@ -85,6 +109,7 @@ export function abrirLaboratorio(visor, params, alCerrar) {
     panel.close()
     panel.remove()
     alCerrar()
+    niveles?.liberar()
     muestra.liberar()
     pedirCuadro()
   }

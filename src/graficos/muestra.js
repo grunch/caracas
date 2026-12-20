@@ -118,7 +118,7 @@ export function crearMuestra({ cielo, sol, semilla, perfil }) {
   lote('Carpintería', 'madera', new BoxGeometry(), carpinteria)
   const pared = lote('Friso', 'friso', new BoxGeometry(), muros)
   const cal = muestra('friso')
-  const textura = grano(crearAleatorio(cal.semilla), cal.desgaste)
+  let textura = null
 
   const tejas = []
   const soporte = []
@@ -165,7 +165,12 @@ export function crearMuestra({ cielo, sol, semilla, perfil }) {
     luz.castShadow = Boolean(iluminar && perfil !== 'minimo')
     ambiente.intensity = cielo.intensity * (iluminar ? 0.78 : 1)
     if (Boolean(pared.material.map) !== Boolean(friso)) {
+      if (friso) textura = grano(crearAleatorio(cal.semilla), cal.desgaste)
       pared.material.map = friso ? textura : null
+      if (!friso) {
+        textura.dispose()
+        textura = null
+      }
       pared.material.needsUpdate = true
     }
     tejas.forEach((pieza, i) => cubierta.setColorAt(i, variar ? new Color(pieza[6]) : plano))
@@ -177,7 +182,7 @@ export function crearMuestra({ cielo, sol, semilla, perfil }) {
       pieza.material?.dispose()
       pieza.dispose?.()
     }
-    textura.dispose()
+    textura?.dispose()
     escena.clear()
   }
   return { escena, aplicar, liberar }
