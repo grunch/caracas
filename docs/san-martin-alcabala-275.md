@@ -44,6 +44,11 @@ vértices anteriores. En x 5200 la misma rejilla lee los bordes en 9081 y 9111, 
   de la plazoleta de x 4790 la calle es angosta, de unos 10 a 12,9 m, y tiene su propia franja de 11 m. Esta franja de
   16 m termina ahora en (4790, 9288), sobre la misma recta.
 
+**Actualización:** al suroeste de x 5200 la franja de 16 m ya no sigue: frente al Instituto Luis Razetti la calle
+mide 12 m entre sus dos líneas y la plazoleta tiene su contorno
+([`san-martin-plazoleta-275.md`](san-martin-plazoleta-275.md)). Esa lectura también pone en duda los perfiles de esta
+tabla: en x 5330 y x 5400, de la línea norte de dentro a la línea sur hay unos 13,4 m.
+
 ## Comprobación contra las casas
 
 `node tools/medir-corredores.mjs public/datos` con el paquete completo del release `datos-2026-12-09-5a40727`

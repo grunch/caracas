@@ -79,9 +79,15 @@ export const salidas = [
       [5400, 9027],
       [5300, 9062],
       [5200, 9090],
-      [5000, 9182],
-      [4790, 9288],
     ],
+  ],
+  // Frente al Instituto Luis Razetti, hasta la plazoleta. Veintiún perfiles de 1936 en docs/san-martin-plazoleta-275.md.
+  [
+    'san-martin-razetti',
+    'Avenida San Martín (Instituto Luis Razetti)',
+    1936,
+    12,
+    [[5200, 9096.5], [5100, 9138], [5000, 9180.5], [4950, 9202]],
   ],
   // Al oeste de la plazoleta, la calle angosta y su curva. Diecisiete perfiles de 1936 en docs/san-martin-suroeste-275.md.
   [
@@ -104,6 +110,29 @@ export const salidas = [
       [6458, 8530],
       [6556, 8414],
       [6670, 8314],
+    ],
+  ],
+]
+
+// Espacios abiertos que el plano dibuja en una avenida y que no son una franja: [id, nombre, año, [contorno, ...huecos]],
+// cada anillo en píxeles del mosaico de 1936, por el medio de las líneas del plano.
+export const plazoletas = [
+  // De x 4790 (cuello oeste, donde sale la franja de 11 m) a x 4950 (cuello este, donde llega la de 12 m). El hueco es
+  // el cuadrado sin rótulo del medio. Lectura en docs/san-martin-plazoleta-275.md.
+  [
+    'san-martin',
+    'Plazoleta de la avenida San Martín',
+    1936,
+    [
+      [
+        [4790, 9261], [4800, 9247], [4810, 9231], [4820, 9218], [4830, 9210], [4840, 9203.5], [4850, 9198.5],
+        [4860, 9194.5], [4870, 9190.5], [4880, 9189], [4890, 9187.5], [4900, 9188], [4910, 9190], [4920, 9192.5],
+        [4930, 9195], [4940, 9192.5], [4950, 9188.5],
+        [4950, 9215.5], [4940, 9222.5], [4930, 9237], [4920, 9248.5], [4910, 9258.5], [4900, 9266.5], [4890, 9272.5],
+        [4880, 9277], [4870, 9281], [4860, 9284], [4840, 9287.5], [4830, 9287], [4820, 9284.5], [4810, 9282.5],
+        [4800, 9280.5], [4790, 9284],
+      ],
+      [[4871.3, 9224.2], [4880.3, 9239.7], [4865.3, 9247.5], [4856.2, 9232]],
     ],
   ],
 ]

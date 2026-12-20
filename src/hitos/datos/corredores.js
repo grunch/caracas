@@ -1,8 +1,8 @@
-import { salidas } from '../../corredores.js'
+import { plazoletas, salidas } from '../../corredores.js'
 import { MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
 import { contornoDeEje } from './caminos-1889.js'
 import { rectanguloPx } from './marco.js'
-import { aMetrosDelMarco } from './trazado-suelo.js'
+import { aMetrosDelMarco, triangularEnMarco } from './trazado-suelo.js'
 import { ejesDCN } from './tranvias-dcn.js'
 import { EJES } from './tranvias-vias.js'
 
@@ -29,6 +29,27 @@ const calles = salidas
     fuente,
     verificar: ['Sección interpolada entre muestras. Continuidad hasta 1946 estimada.'],
   }))
+
+// El contorno de la plazoleta, con el mismo suelo que las avenidas de 1936; el cuadrado del medio queda fuera.
+const plazas = plazoletas.map(([id, nombre, año, [contorno, ...huecos]]) => ({
+  id: 'plazoleta-' + id,
+  nombre,
+  ...MARCO_TRANVIAS,
+  ...vida(año),
+  planta: [],
+  transitable: true,
+  sinArboles: [contorno],
+  partes: [
+    {
+      tipo: 'suelo',
+      alto: 0.09,
+      color: 0x918b80,
+      triangulos: triangularEnMarco(MARCO_TRANVIAS, [contorno, ...huecos].map((anillo) => anillo.flat())),
+    },
+  ],
+  fuente,
+  verificar: ['Contorno leído por el medio de las líneas del plano de 1936. Continuidad hasta 1946 estimada.'],
+}))
 
 // Nave occidental de 1911 ajustada hacia el norte para despejar el lecho.
 export const galpones = [
@@ -86,4 +107,4 @@ const cables = [
   partes: [{ tipo: 'hiloTranvia', puntos: eje.map(aMetrosDelMarco({ x: eje[0][0], y: eje[0][1], eje: [1, 0] })) }],
 }))
 
-export const corredores = [...calles, ...galpones, ...cables]
+export const corredores = [...calles, ...plazas, ...galpones, ...cables]
