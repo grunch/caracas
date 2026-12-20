@@ -1,0 +1,84 @@
+# La Habana de 1870 y el piloto de La Torre
+
+T82.G00.4 · [#823](https://github.com/grunch/caracas/issues/823) · [Proyecto #819](https://github.com/grunch/caracas/issues/819) · 20 de diciembre de 2026
+
+**Primera prueba propuesta.** Mantener las mismas casas, hora y cámara de U1772-0095. Cambiar por separado la variación del friso, la mezcla de las tejas y la dirección del sol. Solo después agregar volumen a los marcos y aleros. Así se puede distinguir qué mejora las vistas medias y cuánto cuesta el detalle que se aprecia a pie.
+
+## Qué se pudo verificar
+
+Se inspeccionaron los archivos públicos de [La Habana](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) y la [explicación del directorio](https://cubaresearchproject.com/es/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana). Se midieron los tamaños de cinco recursos de superficie. Los efectos indicados abajo se deducen de las rutas de código de esta versión. **Queda pendiente la comprobación visual en vivo** de las cuatro combinaciones de cámara y perfil. El navegador conectado no estaba disponible. No se midieron fotogramas ni consumo real de GPU del sitio cubano.
+
+| Recurso público | Identificación de la descarga (primeros 16 caracteres del SHA-256) | Qué buscar |
+|---|---|---|
+| [Escena](https://cubaresearchproject.com/assets/scene-BDwNKtmG.js) | `d7a0a977f57e9c9e` | `vFacade`, `uPlasterDetail`, `STREET_LEVEL`, `passesFor`, `renderProfile` |
+| [Calidad](https://cubaresearchproject.com/assets/tiers-BtOcmFmM.js) | `4f417caf380c5f5d` | `pixelRatio`, `textureMax`, `shadowMapSize` |
+| [Datos base](https://cubaresearchproject.com/havana-1870/scene.json) | `e844ebecb594b802` | 4.584 entradas en `buildings`, 494 en `roads`. No equivalen a viviendas históricas verificadas ni a los techos del paquete de Caracas. |
+
+Los nombres de los módulos pueden cambiar al publicar. Si cambian, seguir las importaciones del módulo HavanaCity desde el HTML y volver a comprobar las condiciones. [Caracas en esta revisión](https://github.com/grunch/caracas/tree/600358304fafd41a54aa1f2e7ec65156cf0c3d81) usa los datos completos `datos-2026-12-20-7925089`. Para el método histórico de La Torre consultar [la ficha de la esquina](esquina-la-torre.md).
+
+### Cuatro rutas que conviene contrastar
+
+| Cámara prevista | Alta | Baja |
+|---|---|---|
+| Oblicua, con comercios y cubiertas | El material común atenúa la fachada entre 220 y 900 m y parte del detalle entre 50 y 140 m. El tope de píxeles por punto es 2. | El mismo material aéreo puede conservar detalle. El tope es 1,5 y el renderizador apaga las sombras aunque la tabla de calidad reserve un tamaño. |
+| A pie, mirando un local | A una altura de cámara de hasta 4 m cambia el material. En locales elegibles se abre un hueco a menos de 32 m. La selección de edificios próximos usa un radio de 320 m. | A esa altura se usa una variante simplificada de tiendas y el radio se reduce a 134 m. Comprobar el cambio con la misma tienda. |
+
+- **Detalle local.** Sin objetivo de inspección, la carpintería se habilita con la cámara por debajo de 48 m. La búsqueda filtra por orientación y radio de 39 m, con más piezas dentro de 19 m y selección de locales dentro de 24 m. Al inspeccionar un objetivo hay otro criterio hasta 255 m. Son distancias distintas del radio de selección de edificios.
+- **Coste de imagen.** En alta, el mapa de sombras llega a 4096 y el reflejo a 1024. Con lado menor de 600 píxeles bajan a 2048 y 512. El espejo se desactiva en baja y cuando la altura de cámara alcanza 245 m. Un plano de agua reflejante puede requerir volver a dibujar la escena.
+- **Efectos que no se deben dar por activos.** Hay módulos importables de composición, corrección de color y SMAA. En esta revisión `passesFor` devuelve la configuración sin oclusión, LUT ni SMAA, que selecciona dibujo directo. El renderizador configura ACES y exposición 1,09. La existencia de las opciones en la tabla no acredita que se ejecuten esos pases.
+- **Alturas.** Las probabilidades iniciales de uno, dos y tres pisos para comercio y residencia difieren. Después intervienen área, plazas y excepciones. Para Caracas conservar las fuentes y la historia de sus parcelas. No trasladar los porcentajes del algoritmo cubano.
+
+## Coste comprobable de materiales
+
+Descargas individuales de [friso](https://cubaresearchproject.com/havana-1870/surfaces/white_plaster_02_diff_1k.webp), [detalle](https://cubaresearchproject.com/havana-1870/surfaces/building_detail_1k.webp), [adoquín](https://cubaresearchproject.com/havana-1870/surfaces/cobblestone_floor_08_diff_1k.webp), [madera](https://cubaresearchproject.com/havana-1870/surfaces/weathered_planks_diff_1k.webp) y [normales de madera](https://cubaresearchproject.com/havana-1870/surfaces/weathered_planks_nor_gl_1k.webp). Todos fueron WebP de 1024 × 1024. Para repetir, guardar cada respuesta con `curl -fsSL`, comprobar dimensiones con `file` y contar bytes con `wc -c`.
+
+| Friso | Detalle | Adoquín | Madera | Normales | Total |
+|---:|---:|---:|---:|---:|---:|
+| 222.816 B | 259.840 B | 229.230 B | 69.752 B | 54.514 B | 836.152 B |
+
+Si los cinco se expandieran a RGBA8 con mipmaps completos, ocuparían unos 26,7 MiB (5 × 1024² × 4 × 4/3 bytes). A 512² serían 6,7 MiB. Son escenarios de memoria, no tráfico inicial ni una medida de residencia simultánea. La madera se solicita al activar la carpintería. El piloto debe partir de un único mapa de datos compartido y medir el margen antes de añadir otro. Obtener materiales de origen con licencia verificable o generarlos. Ningún archivo de La Habana se incluye en Caracas.
+
+### Cómo separar grano y desgaste en La Torre
+
+El material cubano consulta el verde de `uPlasterDetail` a dos escalas y el azul de `uBuildingDetail` para formar parches en una de sus variantes. Son lecturas del programa. Su número efectivo depende del camino que toma el fragmento. [La fachada de Caracas](../src/shader/fachada.js) ya calcula paños, pisos, semilla por pared y metros por píxel. Incluye salpicaduras en el zócalo colonial. Para la prueba se puede partir de `fachadaEn` y conservar su salida temprana para paredes lejanas.
+
+| Variante propia | Qué se mantiene fijo | Coste incremental previsto |
+|---|---|---|
+| A · Referencia | Material actual sin cambios | 0 |
+| B · Desgaste bajo alféizares | Mismos vanos y semilla. Modular una mancha existente por la distancia al borde del vano | Aritmética de fragmento, sin nuevas texturas, mallas ni llamadas |
+| C · Añadir grano independiente a B | Misma máscara, un mapa propio de datos RGBA8 de 512², coordenadas en metros | Una lectura adicional cerca y 1,33 MiB con mipmaps si reside el mapa completo |
+
+Revisar el color de dos paños contiguos, girar la cámara y comprobar que la tinta coincida con A. Comparar bytes, llamadas y p90 con [las mediciones de referencia](rendimiento-g00.md). Si B y C se distinguen solo al caminar, cargar el mapa al acercarse y liberarlo al salir del área. Si C no mejora la lectura, descartar el recurso. Las estimaciones deben contrastarse con el programa compilado antes de adoptar una variante.
+
+## Matriz de decisiones para G01–G11
+
+| Técnica observada en el código | Aplicación en Caracas | Coste y alternativa móvil | Prueba que decide |
+|---|---|---|---|
+| Grano fino, parches de cal, manchas bajo huecos y zócalos | G04.1–2. Extender [la textura de paredes](../src/shader/fachada.js) con humedad ligada a cada vano y semilla de parcela. Aprovechar funciones existentes. | Lecturas por fragmento. En liviano usar un canal compartido, en mínimo conservar zócalo procedural. | Dos fachadas vecinas a 160 m y a pie. Deben variar sin rayas verticales ni manchas que se muevan con la cámara. |
+| Variación de cubiertas y pretiles según lote | G03 y G04.4. Conservar la paleta base. Comparar el factor 0,18 de [techo](../src/shader/techo.js) con 0,45 y 0,70 en el laboratorio. | Cambiar un factor reutiliza el cálculo. Mantener atenuación por píxel en todos los perfiles. | Girar cámara a 600, 420 y 160 m. Descartar valores con vibración o que apaguen el tono de terracota. |
+| Balcones, portones y locales cercanos | G05 y G08. Extender [el piloto de #212](../specs/15-detalle-colonial-piloto.md) con datos de los vanos, piezas fusionadas y prioridad a frentes visibles. Respetar la vida del edificio. | Más vértices, sombras y subidas de buffers. Omitir barrotes finos en liviano y dibujar el vano en mínimo. | Entrar, salir y regresar a la esquina. Sin duplicar rejas ni conservar piezas de 1936 en 1772. Registrar p90 y memoria tras volver. |
+| Pavimentos diferenciados y aceras | G06. Usar las secciones acreditadas en #269 y [el campo de calles](../src/shader/calles.js). Mantener tierra como reserva. | Una máscara adicional compite por muestreadores. Reutilizar la distancia y simplificar juntas en móvil. | Seguir el borde en una intersección y una pendiente. Comparar anchura y libre paso contra la base. |
+| Follaje con textura recortada | G07. Mantener anclas y copas simples de [árboles](../src/arboles.js) en la distancia. Probar grupos de hojas solo cerca. | Sobrepintado y sombras de hojas. Sustituir por copa simple según píxeles en móvil. | Medir llamadas, triángulos y p90 en plaza y valle. Revisar bordes y sombras al alejarse. |
+| Luz direccional, niebla y respuesta tonal | G09. Compartir el vector solar y aislar el efecto de las sombras de contacto de #796. | Reutilizar la luz existente antes de añadir pases de pantalla. En mínimo probar sin sombras. | Comparar paredes al sol y en sombra con exposición fija y sin cambio de tinta. |
+| Agua con reflejo selectivo | G11. Empezar por normales en el cauce comprobado y limitar la animación a agua visible. | Un reflejo planar añade otra vista. En móvil preferir color y normales, estáticos en mínimo. | Revisar bajo un puente, desde la ribera y desde el valle. El coste del espejo debe desaparecer al alejarse. |
+
+### Primera prueba de iluminación en Caracas
+
+[La paleta de manzana](../src/manzanas/paleta.js) usa una dirección fija para la componente directa. [La luz de escena](../src/luz.js) orienta el mapa de sombras según azimut 233° y elevación 38°. El ángulo entre las dos direcciones es **13,77°**. Es una diferencia calculada. Para atribuirle un cambio visible, mantener el mapa de sombras y variar únicamente la dirección de la componente directa en el laboratorio.
+
+```sh
+node --input-type=module <<'JS'
+import { SOL, vectorSol } from './src/luz.js'
+const a = vectorSol(SOL)
+const b = [-65, 100, 45]
+const coseno = a.reduce((s, x, i) => s + x * b[i], 0) / Math.hypot(...b)
+console.log(Math.acos(coseno) * 180 / Math.PI)
+JS
+```
+
+### Verificación visual que falta para cerrar #823
+
+1. Abrir [alta](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) y [baja](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=low) con acceso normal al mapa. Confirmar el perfil efectivo, el navegador, la GPU y el tamaño de ventana.
+2. Desde Plaza de Armas mirar hacia Obispo. Registrar encuadre, orientación, punto de referencia y hora. Comparar la misma cubierta y la separación de las fachadas desde arriba.
+3. A pie, acercarse al mismo local, retroceder y repetir. Registrar en cada perfil el primer cambio visible de vanos, carpintería, pavimento y sombra. Documentar efectos ausentes, sin deducir distancias exactas a partir de una captura.
+4. Adjuntar las cuatro observaciones fechadas al informe y contrastarlas con las rutas de código. Si el visor cambia de versión, revisar las huellas de los módulos antes de comparar.
