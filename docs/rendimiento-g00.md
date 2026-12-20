@@ -120,13 +120,16 @@ Se midió [main en 600358304](https://github.com/grunch/caracas/tree/600358304fa
 - Pop!_OS 24.04 LTS, Ryzen 7 4800H, 31 GiB de RAM visibles, RTX 2060 con ANGLE y OpenGL ES 3.2. Node 24.9.0, Playwright 1.65.1 y Chromium Headless Shell 159.0.8154.6. GPU habilitada, sin límite de cuadros ni sincronización vertical.
 - Servidor local HTTP/1.1 con compresión. Escritorio de 1280 × 800 sin limitar la red. [Emulación](../tools/rendimiento/movil-lib.mjs) táctil de 390 × 844 a 3× con CPU ralentizada 4×, latencia de 562,5 ms, 1.474,56 kb/s de bajada y 675 kb/s de subida. El sitio limita la resolución interna en liviano. El freno de red de la pestaña no garantiza la misma latencia para el servicio de caché.
 
-En una copia limpia de esa revisión, con el puerto libre y reclamado, ejecutar en la raíz del proyecto. Se usó `npm run datos:bajar` cuando ese paquete era el último. Si cambió el último, obtener el archivo `datos.tar.gz` de la etiqueta indicada en una copia limpia y verificar el manifiesto y sus archivos antes de compilar.
+En una copia limpia de esa revisión, con el puerto libre y reclamado, ejecutar en la raíz del proyecto. Se usó `npm run datos:bajar` cuando ese paquete era el último. Instalar los datos una sola vez. Si la etiqueta indicada sigue siendo la más reciente, usar `npm run datos:bajar`. Si hay una más nueva, instalar el archivo `datos.tar.gz` de la etiqueta indicada en la copia limpia. El bloque común solo verifica los datos instalados y se detiene ante cualquier diferencia.
 
 ```sh
+set -e
 npm ci
 npx playwright install chromium
-npm run datos:bajar
-echo '64157fde9cae953134ebce3b2031a206682e83b5ae9ec333a00e4f00a4806092  public/datos/manifiesto.json' | sha256sum -c - &&
+echo '64157fde9cae953134ebce3b2031a206682e83b5ae9ec333a00e4f00a4806092  public/datos/manifiesto.json' | sha256sum -c -
+mkdir -p .cache/g00
+node -e 'for (const [ruta, suma] of Object.entries(require("./public/datos/manifiesto.json").archivos)) console.log(suma + "  " + ruta)' > .cache/g00/sumas
+sha256sum --quiet -c .cache/g00/sumas
 npm run build &&
 node tools/rendimiento/servir.mjs dist --puerto 4385
 ```
