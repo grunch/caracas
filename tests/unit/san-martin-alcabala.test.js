@@ -16,17 +16,18 @@ test('la San Martín llega a la esquina de Alcabala, donde empieza su rótulo en
   ])
 })
 
-test('conserva los tres vértices medidos antes y no pasa de la calle transversal de Alcabala', () => {
+test('conserva los vértices medidos antes y no pasa de la calle transversal de Alcabala', () => {
   const eje = tramo()[4]
   expect(eje.slice(-3)).toEqual([
     [5200, 9090],
     [5000, 9182],
-    [4630, 9368],
+    [4790, 9288],
   ])
   // Al este de x 5500 están la calle de Alcabala y las casas de la esquina: la franja no entra ahí.
   expect(Math.max(...eje.map(([x]) => x))).toBeLessThanOrEqual(5500)
-  // Al suroeste, donde la vía se angosta y se curva, la franja sigue sin pasar del último perfil medido.
-  expect(Math.min(...eje.map(([x]) => x))).toBe(4630)
+  // Al suroeste termina en la plazoleta de x 4790: la calle angosta sigue con su propia franja
+  // (docs/san-martin-suroeste-275.md).
+  expect(Math.min(...eje.map(([x]) => x))).toBe(4790)
 })
 
 test('la franja sale en 1936, sigue en 1946 y se puede recorrer a pie', async () => {
