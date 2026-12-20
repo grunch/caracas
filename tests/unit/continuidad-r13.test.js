@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { conSusPatios, HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
+import { conSusPatios, HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionAbierta, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -381,6 +381,14 @@ describe('la fracción de la huella que perdió su suelo de manzana', () => {
       expect(fraccionSobreLaCalzada(calzada, roza.huella)).toBeLessThan(ROCE)
       expect(fraccionQuePerdioManzana(viejo, nuevo, roza.huella, suyos)).toBeLessThan(ROCE)
       expect(muertesSinR13({ muertas: [roza], antes: viejo, ahora: nuevo, recintos: [], calzada })).toEqual([])
+    })
+
+    it('cuenta una vez la muestra que está a la vez sobre el núcleo y sobre suelo perdido', () => {
+      const huella = casa(32, 28) // toda sobre los texeles abiertos 3 a 5
+      expect(fraccionAbierta(viejo, nuevo, huella, suyos, [[[30, 20], [60, 20]]])).toBe(1)
+      expect(fraccionAbierta(viejo, nuevo, huella, suyos, [])).toBe(fraccionQuePerdioManzana(viejo, nuevo, huella, suyos))
+      expect(fraccionAbierta(viejo, nuevo, casa(12, 16), new Set(), [[[0, 20], [60, 20]]]))
+        .toBeCloseTo(fraccionSobreLaCalzada([[[0, 20], [60, 20]]], casa(12, 16)), 6)
     })
 
     it('no la explica si la calzada no la toca: el suelo perdido solo no llega', () => {
