@@ -107,6 +107,16 @@ los cuadros por segundo (mediana de los últimos 60), las llamadas de dibujo y l
 del lienzo, los píxeles por punto, el nivel de calidad, la memoria de JS (donde el navegador la dice) y el nivel
 del plano. Con él la vista se dibuja sin parar. Es lo que hay que abrir en un teléfono para anotar su línea base.
 
+**La memoria del service worker: `tests/e2e/medir-memoria-sw.mjs`** (#663). Sobre el sitio construido, cada corrida
+abre un navegador nuevo y hace tres visitas: `primera` (el service worker se registra y guarda lo que la página ya
+bajó), `renovar` (con el service worker al mando y las cachés borradas: entrega lo que llega y lo copia para
+guardarlo, el caso de una actualización de datos) y `caliente` (todo sale de la caché). Cada 100 ms pregunta por CDP
+(`Runtime.getHeapUsage`) lo que ocupan el service worker, la página y sus workers, cada uno con su heap de V8 y sus
+`ArrayBuffer`; antes de cada visita recolecta la basura, y `sw.subida.*` es lo que sube el service worker sobre lo
+que ocupaba al empezar. `node tests/e2e/medir-memoria-sw.mjs http://localhost:4173/ --corridas 5 --salida m.json`
+(abre el puerto de depuración 9473). No ve la memoria que el navegador tiene fuera de JS: los cuerpos de las
+respuestas mientras viajan, el reparto (`tee`) de una respuesta copiada ni la escritura de la caché.
+
 **Lo que no se mide:** la memoria de la GPU de verdad (se estima, ver `vram`), ni la red real de GitHub Pages.
 
 ## 3. El presupuesto
@@ -729,8 +739,24 @@ Con el manifiesto demorado 600 ms a propósito, en la segunda visita el pedido d
 
 **El service worker entrega lo bajado sin esperar a guardarlo ([#665](https://github.com/grunch/caracas/pull/665)).**
 Con el cuerpo de `ciudad.pak` repartido en 2 s, las cabeceras llegan a la página a los 21 ms en vez de 2.082. Medido
-sobre `6d45abb19`, antes de los últimos commits del PR; los picos de memoria quedaron sin medir (casilla abierta en
-el #663).
+sobre `6d45abb19`, antes de los últimos commits del PR. Los picos de memoria se midieron después, sobre `main`
+(`f4bbff746`), con `tests/e2e/medir-memoria-sw.mjs` (§ 2): cinco corridas con SwiftShader, los datos completos
+locales (manifiesto `cecda4acb447…`, `ciudad.pak` de 3,3 MB) y la máquina compartida con otros agentes. Mediana
+(rango) de lo que sube el service worker sobre lo que ocupaba al empezar cada visita:
+
+| Visita | Service worker: heap + ArrayBuffer | De eso, ArrayBuffer | Página (heap + ArrayBuffer, pico) |
+|---|---:|---:|---:|
+| `primera` (guarda lo que la página ya bajó) | 3,0 MB (3,0 – 3,0) | 2,0 MB | 49,4 MB (49,2 – 51,0) |
+| `renovar` (entrega y copia, #665) | 3,9 MB (3,8 – 5,7) | 3,8 MB (3,8 – 5,2) | 54,5 MB (36,0 – 74,4) |
+| `caliente` (todo de la caché) | 0,2 MB (0,2 – 0,4) | 0 | 211,6 MB (206,0 – 216,3) |
+
+El pico del service worker al renovar ronda el tamaño de `ciudad.pak` (3,3 MB): la copia que se lee entera para
+sacarle el sha256 antes de guardarla. En estas corridas el tope de seis copias a la vez (`COPIAS_A_LA_VEZ`) no juntó
+varias grandes (el pico no pasó de 5,2 MB de `ArrayBuffer`), y lo leído no queda retenido: tras recolectar, la
+visita caliente empieza con el service worker en 0 MB de `ArrayBuffer`. La columna de
+la página no mide el efecto del service worker: la ventana de cada visita termina en un momento distinto de la
+carga (la caliente llega a `lab.ready` con la ciudad entera ya armada) y la copia de la respuesta se reparte fuera
+de JS, donde esta medición no ve. Tampoco se midió en un teléfono.
 
 **«Hoy» baja su textura de 8192 solo cuando la vista la usa ([#709](https://github.com/grunch/caracas/pull/709)).**
 Mirando el valle ya no se pide `hoy-cerca.webp`; diez ciclos de acercarse, apagar y alejarse dejan siempre 23 texturas
