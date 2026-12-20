@@ -192,6 +192,43 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
     expect(ancho).toMatch(/^13,5 m hasta x 5200/)
   })
 
+  // #269 y #275: el registro de la Sucre se quedó con el eje de #525 (x 2600–4200) y sin los tramos que el visor dibuja
+  // después con sus perfiles. La etapa de 1936 es la franja `sucre`; la lectura nombra las demás, con su ancho y su tramo.
+  const coma = (n) => String(n).replace('.', ',')
+  const franja = (id) => salidas.find(([clave]) => clave === id)
+
+  it('la etapa de 1936 de la Sucre es la franja medida desde la Plaza La Libertad, con el eje y el ancho del visor', () => {
+    const e36 = etapa('avenida:sucre', 1936)
+    const [, , anio, ancho, eje] = franja('sucre')
+    expect([e36.ancho_m, e36.puntos]).toEqual([ancho, eje])
+    expect(anio).toBe(1936)
+    const [x0, y0, x1, y1] = e36.recorte.caja
+    for (const [x, y] of e36.puntos) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `(${x}, ${y})`).toBe(true)
+  })
+
+  it('la lectura de 1936 de la Sucre nombra cada tramo que el visor dibuja aparte, con su ancho, sus extremos y sus perfiles', () => {
+    const { lectura } = etapa('avenida:sucre', 1936)
+    for (const id of ['sucre-nacimiento', 'sucre-alcabala', 'sucre-tinajitas-oeste', 'sucre-tinajitas']) {
+      const [, , anio, ancho, eje] = franja(id)
+      expect(anio, id).toBe(1936)
+      expect(lectura, id).toContain(`${coma(ancho)} m de x ${eje[0][0]} a x ${eje.at(-1)[0]}`)
+    }
+    for (const texto of ['sucre-catia-plaza-275.md', 'sucre-agua-salud-275.md', 'sucre-tinajitas-oeste-275.md', 'las-tinajitas-275.md',
+      '8,31 a 10,27 m', '11,43 a 13,21 m', '15,37 a 16,37 m', '12,21 a 12,52 m'])
+      expect(lectura).toContain(texto)
+    // de x 2600 a x 4200 no hay perfiles: el ancho sale de la lectura a ojo, que el perfil de x 2625 no confirma
+    expect(lectura).toContain('10,5 m en x 2625')
+  })
+
+  it('la tabla de anchos del documento da la Sucre desde la Plaza La Libertad, con los perfiles de cada tramo', () => {
+    const fila = documento.split('\n').find((l) => l.startsWith('| Avenida Sucre, de la Plaza La Libertad'))
+    expect(fila).toBeDefined()
+    const [, secciones, ancho] = fila.split(' | ')
+    for (const texto of ['8,31–10,27 m', '11,43–13,21 m', '15,37–16,37 m', '12,21–12,52 m', '10,5 m en x 2625']) expect(secciones).toContain(texto)
+    expect(ancho).toMatch(/^9,5 m hasta x 4200/)
+    for (const texto of ['12 m', '16 m', '11 m', '12,5 m']) expect(ancho).toContain(texto)
+  })
+
   it('los anchos medianos que cita el documento son los de la medición de #303', () => {
     const via = (id) => medicion.vias.find((v) => v.id === id).epocas
     const sucre = via('moderno:sucre-tercer-tramo-1952'), sanMartin = via('moderno:san-martin-ampliacion-1954')
