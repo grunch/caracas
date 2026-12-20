@@ -99,8 +99,11 @@ if (escenario === 'ficha') {
     document.getElementById(nombre).click()
     while (!window.lab[prop].activo && performance.now() - t1 < 120000) {
       await new Promise((r) => setTimeout(r, 10))
-      if (document.getElementById(nombre).title.includes('todavía')) return { fallo: document.getElementById(nombre).title, ms: performance.now() - t1 }
+      // «Las casas todavía no llegaron…» o «No se pudo cargar este modo…» (src/main.js): no entró
+      const aviso = document.getElementById(nombre).title
+      if (aviso.includes('todavía') || aviso.includes('No se pudo')) return { fallo: aviso, ms: performance.now() - t1 }
     }
+    if (!window.lab[prop].activo) return { fallo: 'no entró en 120 s', ms: performance.now() - t1 }
     return { activoMs: performance.now() - t1, desdeMenuMs: performance.now() - t }
   }, escenario)
   clic = r
@@ -112,7 +115,7 @@ const marcasPag = await pag.evaluate(() => ({ ...Object.fromEntries(Object.entri
 const lista = [...pedidos.values()].map((p) => ({ ...p, ini: Math.round((p.ini - t0) * 1000), fin: p.fin ? Math.round((p.fin - t0) * 1000) : null }))
   .sort((a, b) => a.ini - b.ini)
 const tras = lista.filter((p) => p.ini >= clicMs - 50 && !/\/(plano|fotos)\//.test(p.url)).map((p) => `${p.url.slice(0, 50)} ${p.ini}-${p.fin} ${p.bytes}`)
-const salida = { escenario, aLos, marcasMs, clicMs, clic, marcasPag, pedidos: lista }
+const salida = { entrada, escenario, aLos, marcasMs, clicMs, clic, marcasPag, pedidos: lista }
 console.log(JSON.stringify({ entrada, escenario, aLos, marcasMs, clicMs, clic, marcasPag, tras: tras.slice(0, args.includes('--tras') ? 12 : 0) }))
 if (valor('--salida')) writeFileSync(valor('--salida'), JSON.stringify(salida, null, 1))
 await nav.close()
