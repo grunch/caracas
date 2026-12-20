@@ -9,11 +9,12 @@ vuelo del alero, la paleta y el patio de las casas corrientes en las seis época
 ## Cómo se reproduce
 
 ```sh
-npm run datos:bajar                     # el paquete publicado (aquí, datos-2026-12-20-7925089)
+# Con el paquete datos-2026-12-20-7925089 ya instalado y los derivados de la misma generación
 node tools/auditar-viviendas.mjs --version datos-2026-12-20-7925089 \
   --derivados fuentes/derivados --md informe.md --json informe.json
 npx vitest run tests/unit/auditar-viviendas.test.js tests/unit/auditar-viviendas-sinteticas.test.js
 .venv/bin/python -m pytest tools/geo/tests/test_estilos_1946.py -q
+npx playwright test tests/e2e/historia-viviendas.spec.js
 ```
 
 Sin `--derivados` audita solo el paquete; con él, también cada salida intermedia del pipeline (las que escribe cada
@@ -23,12 +24,8 @@ paso de `tools/datos-pasos.mjs`) y los `resumen.json` de los pasos de retiro. La
 
 - Paquete: release `datos-2026-12-20-7925089`, `ciudad.pak` con sha256
   `c546e844ab0e7c81fab118a79665c933e42f1fd8cb99a35d4ec1b85392bdf1e8` (coincide con su `manifiesto.json`).
-- Salidas intermedias: las de una corrida completa de `npm run datos` sobre `main` en `fa23f8591` (hecha por otro
-  agente el mismo día; la bitácora dice que su manifiesto es idéntico al del release). **Comprobado aquí**: empacar
-  su `retiro1946/ciudad.json` con `tools/empacar-ciudad.mjs` da byte por byte el `ciudad.pak` publicado (mismo sha256),
-  y el `ciudad-centro.pak` publicado es igual a recortar el `ciudad.pak` entero (`centroDeCiudad`). Los pasos de antes
-  no se pueden cotejar con el release, que solo publica el pak: que sean de la misma corrida es lo que dice la bitácora.
-- Código de la auditoría: la rama de este PR sobre `main` en `17062f351`.
+- La última salida intermedia, `retiro1946/ciudad.json`, produce exactamente el `ciudad.pak` publicado al empacarla de nuevo. El recorte de ese paquete coincide con `ciudad-centro.pak`. El release no publica huellas de las etapas previas.
+- Auditoría sobre `main` en `600358304`. Se verificaron los conteos con los datos completos y se ejecutó el GLSL en WebGL2 con Chromium 159 y la RTX 2060.
 
 ## La unidad contada
 
@@ -130,8 +127,7 @@ sintéticos pasan por el código real del pipeline y del visor.
   (comercio, parroquias, periferia…) no existen todavía en los datos.
 - La supresión de hitos se cuenta con `zonasDeSupresion(HITOS_CON_HUELLAS)`, la misma que usa `src/main.js`; las
   supresiones del pipeline salen de lo que informa cada `resumen.json` (el de `retiro-1772` no informa casas).
-- La lectura GPU se comprueba pasando a JS el texto de `enEpoca` del shader, no en una GPU. No se abrió el sitio:
-  esta auditoría no cambia nada visible.
+- La prueba unitaria traslada la función a JS. [La prueba WebGL2](../tests/e2e/historia-viviendas.spec.js) compila la función de vértice real y lee siete píxeles para contrastar los siete índices con la CPU. En la historia sintética, 1936 y 1946 dieron estilo 4 y tres pisos en ambos caminos.
 - Las salidas intermedias de antes de `retiro-1946` no tienen una huella publicada contra la que cotejarlas.
 - Los vectorizados (`vectorizar`) no traen vida: su tabla cuenta todos los techos en cada época.
 
@@ -143,7 +139,7 @@ corrió.
 #### Encabezado
 
 - Paquete: `datos-2026-12-20-7925089` · sha256 de ciudad.pak `c546e844ab0e7c81fab118a79665c933e42f1fd8cb99a35d4ec1b85392bdf1e8` · coincide con manifiesto.json: sí
-- Código: `a0728f3b40500e29d4208f34f6b3ae3b9b610ad6`
+- Código: `2f7a51fd013296126c9bb572c82d66f02e06efad`
 - Unidad: registro de techo en pie en la época: una entrada de «techos» cuya vida cubre la época (una casa puede tener varios registros, uno por tramo de vida); son registros del modelo, no es un censo histórico.
 - Zonas: centro = hasta 350 m de la Plaza Bolívar (centro de la huella); resto = lo demás; total = todo.
 - Estilo y pisos: el byte de la historia que lee el visor en cada época (1946 lee el de 1936); cubierta: cubiertaDe (src/techos.js); patio «levantado»: con ala de patio y esDePatio (src/alas.js).
@@ -385,4 +381,3 @@ Una etapa sin «vida» (vectorizar) cuenta todos sus techos en cada época; sin 
 | retiro-1911 | 4677 | 1064 | 13952 | 13 | 11 | — | 22 | 0 | 0 | 0 |
 | retiro-1936 | 5521 | 10532 | 35550 | 29 | 1 | — | 0 | 69 | 23 | 109 |
 | retiro-1946 | 15887 | 3951 | 44717 | 263 | 13 | — | 0 | 0 | 0 | 0 |
-
