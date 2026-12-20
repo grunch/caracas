@@ -53,6 +53,7 @@ import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
 import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
+import { elegirGraficos } from './graficos.js'
 import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
@@ -142,6 +143,7 @@ const minimoDelEquipo = esMinimo({ params, memoria: navigator.deviceMemory })
 const { liviano, minimo } = bajarNivel({
   liviano: minimoDelEquipo || esLiviano({ params, maxTextura, pantalla, memoria: navigator.deviceMemory }), minimo: minimoDelEquipo,
 }, perdidas)
+const graficos = elegirGraficos(params, minimo)
 const anisotropia = anisotropiaMaxima({ maxAnisotropia: renderer.capabilities.getMaxAnisotropy(), liviano, minimo })
 const soltarGeometriaFija = !params.has('arreglos') && !params.has('capture')
 renderer.setPixelRatio(proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') }))
@@ -313,7 +315,7 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 // uno detrás de otro, en vez de abrir dos (src/trabajador-unico.js)
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
-const detalleColonial = params.get('detallecasas') === '1' && !minimo
+const detalleColonial = graficos.detalleColonial
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
 
@@ -1064,6 +1066,7 @@ window.lab = {
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
+  graficos,
   detalleColonial,
   casas,
   get teselas() { return teselas },
