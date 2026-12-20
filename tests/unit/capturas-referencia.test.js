@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { crearCoords } from '../../src/coords.js'
 import { PILOTO_COLONIAL } from '../../src/detalle-colonial-plan.js'
@@ -433,4 +437,20 @@ test('el silencio de red no alcanza si faltan objetos, el plano o el estado de c
   const avisos = avisosDeToma({ carga, imagen: { vacia: false } })
   expect(avisos).toHaveLength(6)
   expect(avisos.every(a => a.tipo === 'incompleta')).toBe(true)
+})
+
+test('el comparador omite PNG de escenas que aún no existen y comprueba los demás', () => {
+  const carpeta = mkdtempSync(join(tmpdir(), 'capturas-referencia-'))
+  try {
+    cpSync('docs/capturas/capturas-referencia', carpeta, { recursive: true })
+    const ruta = join(carpeta, 'manifiesto.json')
+    const datos = JSON.parse(readFileSync(ruta, 'utf8'))
+    datos.tomas.push({ id: '1772-color-el-paraiso-oblicua', existe: false, archivo: 'ausente.png' })
+    writeFileSync(ruta, JSON.stringify(datos))
+    const salida = execFileSync(process.execPath, ['tests/e2e/capturas-referencia-comparar.mjs', carpeta, carpeta], { encoding: 'utf8' })
+    expect(salida).toContain('igual 1936-color-la-torre-a-pie')
+    expect(salida).toContain('las dos corridas coinciden')
+  } finally {
+    rmSync(carpeta, { recursive: true, force: true })
+  }
 })

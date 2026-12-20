@@ -51,7 +51,7 @@ for (const d of compararManifiestos(ma, mb)) {
 }
 if (carpetaDiferencias) await mkdir(carpetaDiferencias, { recursive: true })
 const deB = new Map(mb.tomas.map((t) => [t.id, t]))
-for (const t of ma.tomas.filter((x) => x.archivo && deB.get(x.id)?.archivo)) {
+for (const t of ma.tomas.filter((x) => x.existe && x.archivo && deB.get(x.id)?.existe && deB.get(x.id).archivo)) {
   const [ia, ib] = await Promise.all([crudo(path.join(a, t.archivo)), crudo(path.join(b, deB.get(t.id).archivo))])
   const r = compararPixeles(ia.data, ib.data, { tolerancia })
   const pasa = r.fraccion <= fraccionMaxima
@@ -60,7 +60,7 @@ for (const t of ma.tomas.filter((x) => x.archivo && deB.get(x.id)?.archivo)) {
   if (!pasa && carpetaDiferencias) {
     const marca = Buffer.from(ia.data)
     for (let i = 0; i < marca.length; i += 4) {
-      const d = Math.max(...[0, 1, 2].map((k) => Math.abs(ia.data[i + k] - ib.data[i + k])))
+      const d = Math.max(...[0, 1, 2, 3].map((k) => Math.abs(ia.data[i + k] - ib.data[i + k])))
       if (d > tolerancia) marca.set([255, 0, 0, 255], i)
     }
     await sharp(marca, { raw: { width: ia.info.width, height: ia.info.height, channels: 4 } }).png()
