@@ -6,6 +6,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
 import { plazasDeEpoca } from '../../tools/suelo-manzanas-lib.mjs'
+import { marcasDelMapa, tieneGeometria } from './escena-sin-navegador.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -104,5 +105,17 @@ describe('la ficha cuenta lo que dibuja cada plano y lo que no se dibuja', () =>
     expect(ficha.dudas).toMatch(/lo describe pieza por pieza pero no publica ninguna/)
     expect(ficha.dudas).toMatch(/«Vicente Salías».*«Francisco Salias»/)
     expect(ficha.dudas).toMatch(/Nadie fecha ni explica cuándo pasó a llamarse Madariaga/)
+  })
+})
+
+// Lo que comprobaba tests/e2e/plaza-19-de-abril.spec.js («la marca nace en 1911, no tiene hito y vive hasta 1946»)
+// leyendo window.lab, sin navegador (#672, fase 3; docs/inventario-e2e-672.md § Migraciones)
+describe('la marca, como la ve el visor', () => {
+  test('window.lab.marcasDelMapa tiene una sola marca, sin hito, que nace en 1911 y no muere', () => {
+    expect(marcasDelMapa(ID)).toEqual([[ID, null, 4, 0]])
+  })
+
+  test('no suma geometría: ningún hito con ese id llega a una malla de hitos', () => {
+    expect(tieneGeometria(ID)).toBe(false)
   })
 })

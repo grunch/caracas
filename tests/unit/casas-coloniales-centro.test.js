@@ -24,6 +24,7 @@ import { HITOS } from '../../src/hitos/datos/index.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { normalizarMarcas, vivaEn } from '../../src/marcas.js'
 import { crearCoords } from '../../src/coords.js'
+import { marcasDelMapa, tieneGeometria } from './escena-sin-navegador.js'
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const rutaLimites = (año) => path.join(RAIZ, `specs/reglas/limites-${año}.json`)
@@ -163,5 +164,19 @@ describe('las casas coloniales del centro sin hito', () => {
         expect(cartel, `el cartel de ${id} nombra «${buscado}»`).not.toContain(buscado)
       }
     }
+  })
+})
+
+// Lo que comprobaba tests/e2e/casas-coloniales-centro.spec.js («las tres casas tienen marca sin hito y no suman
+// geometría») leyendo window.lab, sin navegador (#672, fase 3; docs/inventario-e2e-672.md § Migraciones)
+describe('las tres casas, como las ve el visor', () => {
+  const VIDAS = [['casa-jesuitas', 1, 0], ['casa-miranda', 1, 0], ['casa-conde-san-javier', 1, 5]]
+
+  test('cada una tiene una sola marca en window.lab.marcasDelMapa, sin hito, con su nacimiento y su muerte', () => {
+    expect(VIDAS.map(([id]) => marcasDelMapa(id))).toEqual(VIDAS.map(([id, nace, muere]) => [[id, null, nace, muere]]))
+  })
+
+  test('ninguna de las tres suma geometría a una malla de hitos', () => {
+    expect(VIDAS.map(([id]) => id).filter(tieneGeometria)).toEqual([])
   })
 })
