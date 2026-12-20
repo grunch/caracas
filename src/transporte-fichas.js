@@ -22,7 +22,7 @@ export const FICHAS_TRANSPORTE = {
     dudas: 'La anchura cambia a lo largo de la avenida. Se desconoce la fecha de construcción de sus dos primeros tramos.',
   },
   'avenida-san-martin': {
-    textos: [[5, 'Al suroeste de Alcabala se midieron unos 16 metros entre los bordes en el plano de 1936. Hacia Capuchinos la hoja rotula Sur Ocho, de unos 13 metros. El tranvía ya recorría este corredor en el plano de 1911.'],
+    textos: [[5, 'En el plano de 1936 la calle mide unos 13,5 metros de línea a línea al suroeste de Alcabala, 12 frente al Instituto Luis Razetti y 11 al oeste de su plazoleta. Hacia Capuchinos la hoja rotula Sur Ocho, de unos 13 metros. El tranvía ya recorría este corredor en el plano de 1911.'],
       [6, 'La reconstrucción conserva la sección estimada del plano anterior. Las fuentes sitúan en 1954 el ensanche a 30 metros y difieren sobre sus extremos.']],
     dudas: 'La inscripción Sur Ocho impide extender con seguridad el nombre San Martín a toda la travesía en 1936.',
   },

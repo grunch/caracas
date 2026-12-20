@@ -94,7 +94,9 @@ mide 12 m entre sus dos líneas y la plazoleta tiene su contorno
 (bajado con `npm run datos:bajar`, que lo verifica contra `manifiesto.json`) da cero choques en el eje y en los dos
 bordes, en 1936 y en 1946: `san-martin`, 84 secciones por época (eran 83, con 16 m); las demás franjas y la
 plazoleta, igual que antes. La primera lectura, con el release `datos-2026-12-09-5a40727`, también había dado cero
-choques con 16 m. La malla no cambia de triángulos: la franja tiene los mismos cuatro vértices.
+choques con 16 m. La franja tiene los mismos cuatro vértices, pero la malla baja de 42 a 30 triángulos: `franjaDeEje`
+(`src/hitos/datos/tranvias.js`) parte cada tramo hasta que los lados y las diagonales caben en 18 m, y con 13,5 m
+hacen falta menos trozos.
 
 ## Lo que no cambia
 
