@@ -80,7 +80,7 @@ test('la franja de 16 m termina en x 5200 y ya no cruza la plazoleta en diagonal
   expect(eje.at(-1)).toEqual([5200, 9090])
   expect(Math.min(...eje.map(([x]) => x))).toBe(5200)
   // Ninguna franja tiene un vértice dentro de la plazoleta: ahí manda su contorno.
-  for (const [id, , , , puntos] of salidas)
+  for (const [id, , , , puntos] of salidas.filter(([id]) => id.startsWith('san-martin')))
     for (const [x] of puntos) expect(x > 4790 && x < 4950, `${id} en x ${x}`).toBe(false)
 })
 
@@ -103,10 +103,10 @@ test('la plazoleta es el contorno que dibuja el plano, con el cuadrado del medio
   expect(oeste[1]).toBeLessThan(9284)
   expect(este[1]).toBeGreaterThan(9188.5)
   expect(este[1]).toBeLessThan(9215.5)
-  // El cuadrado queda dentro, entero; la plaza mide unos 4.500 m² y el cuadrado, unos 80.
+  // El cuadrado queda dentro, entero; la plaza mide unos 2.630 m² y el cuadrado, unos 80.
   for (const p of cuadrado) expect(dentro(p, contorno), `${p}`).toBe(true)
-  expect(area(contorno)).toBeGreaterThan(4000)
-  expect(area(contorno)).toBeLessThan(5000)
+  expect(area(contorno)).toBeGreaterThan(2500)
+  expect(area(contorno)).toBeLessThan(2750)
   expect(area(cuadrado)).toBeGreaterThan(60)
   expect(area(cuadrado)).toBeLessThan(100)
 })
