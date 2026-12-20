@@ -53,6 +53,7 @@ import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
 import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
+import { elegirGraficos } from './graficos.js'
 import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { crearPanelDeMedicion } from './medir-panel.js'
@@ -142,6 +143,7 @@ const minimoDelEquipo = esMinimo({ params, memoria: navigator.deviceMemory })
 const { liviano, minimo } = bajarNivel({
   liviano: minimoDelEquipo || esLiviano({ params, maxTextura, pantalla, memoria: navigator.deviceMemory }), minimo: minimoDelEquipo,
 }, perdidas)
+const graficos = elegirGraficos(params, minimo)
 const anisotropia = anisotropiaMaxima({ maxAnisotropia: renderer.capabilities.getMaxAnisotropy(), liviano, minimo })
 const soltarGeometriaFija = !params.has('arreglos') && !params.has('capture')
 renderer.setPixelRatio(proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') }))
@@ -216,6 +218,8 @@ suelo.setAttribute('aAncla', new BufferAttribute(new Float32Array(suelo.attribut
 if (soltarGeometriaFija) soltarArreglosAlSubir(suelo)
 scene.add(new Mesh(suelo, ciudad.material))
 
+// El relieve puede llegar durante el import de detalle colonial, antes de pedir los hitos.
+let hitos = null, hitosSilencio = null, hitosSilencioLejos = null
 const relievePedido = cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
 
 async function cargarRelieve() {
@@ -313,7 +317,7 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 // uno detrás de otro, en vez de abrir dos (src/trabajador-unico.js)
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
-const detalleColonial = params.get('detallecasas') === '1' && !minimo
+const detalleColonial = graficos.detalleColonial
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
 
@@ -378,8 +382,7 @@ casasPedidas.then(() => {
 
 // --- los hitos: edificios y lugares modelados a mano, por baldosas y con los uniforms de la ciudad ---
 // (se construyen en un worker: en este hilo eran más de un segundo y medio de página congelada al arrancar)
-let hitos = null
-let hitosSilencio = null, hitosSilencioLejos = null, detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
+let detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
 // 1946 espera a El Silencio y a su entorno con un tope (#663): si lo vence, los intentos pendientes se abandonan
 // (src/pedido-reintentable.js: se cortan sus pedidos de red) y lo que contesten tarde no entra a la escena;
 // elegir 1946 otra vez los repite
@@ -1064,6 +1067,7 @@ window.lab = {
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
+  graficos,
   detalleColonial,
   casas,
   get teselas() { return teselas },
