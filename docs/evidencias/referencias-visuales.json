@@ -1,0 +1,356 @@
+{
+  "observaciones": [
+    {
+      "id": "agi",
+      "epocas": [
+        1772
+      ],
+      "tipo": "plano",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "1772",
+      "autor": "Juan Vicente Bolívar y Ponte (atribución en Commons)",
+      "enlace": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/description/26112",
+      "licencia": "Imagen de PARES (Portal de Archivos Españoles), descarga libre desde el visor; marca de agua '© Archivos Estatales, https://pares.cultura.gob.es'. Obra original de dominio público por antigüedad.",
+      "redistribuible": false,
+      "observacion": "El plano muestra la manzana frente a la Catedral.",
+      "inferencia": "Conservar la relación de la esquina y la plaza.",
+      "incognita": "No identifica la casa ni sus colores.",
+      "confianza": "alta",
+      "ficha": "../fuentes/mapas/1772-pares-agi-exato-mapa/ficha.json"
+    },
+    {
+      "id": "vista",
+      "epocas": [
+        1772,
+        1843
+      ],
+      "tipo": "material",
+      "lugar": "Casco y valle",
+      "fecha": "Representa 1812, edición sin fechar",
+      "autor": "Sin identificar",
+      "enlace": "https://commons.wikimedia.org/wiki/File:View_of_Caracas,_1812.jpg",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": false,
+      "observacion": "Se repiten cubiertas inclinadas y crujías a lo largo de la calle.",
+      "inferencia": "Ensayar variación de teja y cumbreras por parcela. Es una analogía.",
+      "incognita": "No hay alero medido para esta esquina.",
+      "confianza": "baja",
+      "ficha": "../fuentes/imagenes/1812-commons-vista-de-caracas/ficha.json"
+    },
+    {
+      "id": "jesurun",
+      "epocas": [
+        1843
+      ],
+      "tipo": "plano",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "1843",
+      "autor": "Ángel Jacob Jesurún",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Plano_topogr%C3%A1fico_de_la_ciudad_de_Caracas,_%C3%81ngel_Jacob_Jesur%C3%BAn,_1843.jpg",
+      "licencia": "Public domain (Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "Permanece el contorno de manzana.",
+      "inferencia": "Mantener la calle y una fachada genérica.",
+      "incognita": "Propietario, uso e inmueble sin atribuir.",
+      "confianza": "alta",
+      "ficha": "../fuentes/mapas/1843-commons-jesurun/ficha.json"
+    },
+    {
+      "id": "mercado",
+      "epocas": [
+        1843
+      ],
+      "tipo": "uso",
+      "lugar": "Plaza Bolívar y Catedral",
+      "fecha": "1852–1854",
+      "autor": "Camille Pissarro (1830–1903)",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Plaza_Mayor,_Caracas_-_Camille_Pissarro.jpg",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "La vista de Pissarro muestra mercado y Catedral al fondo.",
+      "inferencia": "Estudiar puestos móviles para la plaza.",
+      "incognita": "El cuadro posterior no fija la posición de puestos en 1843.",
+      "confianza": "media",
+      "ficha": "../fuentes/imagenes/1853-commons-plaza-mayor-pissarro/ficha.json"
+    },
+    {
+      "id": "torre",
+      "epocas": [
+        1843,
+        1889
+      ],
+      "tipo": "fachada",
+      "lugar": "Plaza Bolívar y Catedral",
+      "fecha": "1867, fecha atribuida",
+      "autor": "Autor desconocido",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Catedral_de_Caracas_1867.jpg",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": false,
+      "observacion": "La torre lateral tiene cuerpos superpuestos, arcos y reloj.",
+      "inferencia": "Cotejar la silueta con las vistas de plaza.",
+      "incognita": "Falta verificar la procedencia del impreso y la fecha de cada remate.",
+      "confianza": "baja",
+      "ficha": "../fuentes/imagenes/1867-commons-catedral/ficha.json"
+    },
+    {
+      "id": "lessmann",
+      "epocas": [
+        1889
+      ],
+      "tipo": "vegetación",
+      "lugar": "Plaza Bolívar y Catedral",
+      "fecha": "Hacia 1870",
+      "autor": "Federico Carlos Lessmann",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Lessman,_Federico_Carlos_-_Plaza_Major_mit_Kathedrale_(Zeno_Fotografie).jpg",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "Se ven árboles jóvenes y la plaza aún sin monumento ecuestre.",
+      "inferencia": "Separar crecimiento de copas e instalación de mobiliario.",
+      "incognita": "El tamaño de copa de 1889 requiere otra vista.",
+      "confianza": "media",
+      "ficha": "../fuentes/imagenes/1870-commons-plaza-mayor-y-catedral-lessmann/ficha.json"
+    },
+    {
+      "id": "mestre",
+      "epocas": [
+        1889
+      ],
+      "tipo": "plano",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "1889",
+      "autor": "Vicente S. Mestre (1858-1919)",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg",
+      "licencia": "Public domain (Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "El plano ubica la esquina en la trama urbana.",
+      "inferencia": "Usar el contorno sin adelantar la reforma de Escofet.",
+      "incognita": "El plano no permite identificar la reforma.",
+      "confianza": "alta",
+      "ficha": "../fuentes/mapas/1889-bnf-mestre/ficha.json"
+    },
+    {
+      "id": "razetti",
+      "epocas": [
+        1911
+      ],
+      "tipo": "plano",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "1911",
+      "autor": "Ricardo Razetti",
+      "enlace": "https://maps.princeton.edu/catalog/princeton-05741v14j",
+      "licencia": "No Known Copyright (http://rightsstatements.org/vocab/NKC/1.0/). Princeton University Library reasonably believes that the Item is not restricted by copyright or related rights, but a conclusive determination could not be made.",
+      "redistribuible": true,
+      "observacion": "El plano da la posición respecto de la plaza y la Catedral.",
+      "inferencia": "Alinear el frente del modelo con el tramo.",
+      "incognita": "La altura no se deduce de planta.",
+      "confianza": "alta",
+      "ficha": "../fuentes/mapas/1911-princeton-plano-de-caracas-razetti/ficha.json"
+    },
+    {
+      "id": "escofet",
+      "epocas": [
+        1911
+      ],
+      "tipo": "fachada",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "Finales del siglo XIX, reproducción de 2010",
+      "autor": "Grabador sin identificar, reproducción de María F. Sigillo",
+      "enlace": "https://mariafsigillo.blogspot.com/2010/09/nuevo-edificio-de-jaime-escofet.html",
+      "licencia": "Sin licencia comprobada",
+      "redistribuible": false,
+      "observacion": "La reproducción citada por la ficha local documenta una reforma y el chaflán de la casa de Jaime Escofet.",
+      "inferencia": "Usar el primer corte posterior como hipótesis de representación.",
+      "incognita": "Número y fecha de El Cojo Ilustrado, página 225, y continuidad hasta 1911.",
+      "confianza": "media"
+    },
+    {
+      "id": "plaza",
+      "epocas": [
+        1911
+      ],
+      "tipo": "vegetación",
+      "lugar": "Plaza Bolívar y Catedral",
+      "fecha": "1910",
+      "autor": "Autor desconocido",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Plaza_Bol%C3%ADvar_de_Caracas,_1910_Autor_desconocido_Archivo_Fotograf%C3%ADa_Urbana.jpg",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "Estatua ecuestre, faroles y copas desarrolladas.",
+      "inferencia": "Dejar visible la torre entre las copas desde la plaza.",
+      "incognita": "Especie y densidad exacta del arbolado.",
+      "confianza": "media",
+      "ficha": "../fuentes/imagenes/1910-commons-plaza-bolivar/ficha.json"
+    },
+    {
+      "id": "bain",
+      "epocas": [
+        1911,
+        1936
+      ],
+      "tipo": "calle",
+      "lugar": "Plaza Bolívar y Catedral",
+      "fecha": "1915–1920",
+      "autor": "Bain News Service (editor)",
+      "enlace": "https://tile.loc.gov/storage-services/service/pnp/ggbain/22500/22589v.jpg",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "En la placa ggbain.22589 se distinguen damero, farol con brazos, pedestal escalonado, reloj y guirnaldas.",
+      "inferencia": "Probar juntas del pavimento en el interior de la plaza. Evitar trasladarlas a toda la calzada.",
+      "incognita": "La decoración puede ser temporal. No fija colores ni fecha de instalación.",
+      "confianza": "alta",
+      "ficha": "../fuentes/imagenes/1917-commons-estatua-de-bolivar-bain/ficha.json"
+    },
+    {
+      "id": "detroit",
+      "epocas": [],
+      "tipo": "descarte",
+      "lugar": "Localización por corroborar",
+      "fecha": "Hacia 1901",
+      "autor": "Detroit Publishing Co., editor",
+      "enlace": "https://www.loc.gov/resource/det.4a05487/",
+      "licencia": "La Library of Congress no conoce restricciones de publicación. No equivale a licencia expresa.",
+      "redistribuible": false,
+      "observacion": "El negativo LC-D4-8912 está rotulado Cathedral and plaza. Muestra estatua de pie, luminarias y un frente con espadaña.",
+      "inferencia": "Excluirlo del piloto. El monumento no coincide con el ecuestre de la plaza en otras vistas.",
+      "incognita": "Falta identificar con certeza la plaza y el edificio.",
+      "confianza": "baja"
+    },
+    {
+      "id": "dcn36",
+      "epocas": [
+        1936
+      ],
+      "tipo": "plano",
+      "lugar": "Centro",
+      "fecha": "1936",
+      "autor": "Ministerio de Obras Públicas, Dirección de Cartografía Nacional (Venezuela). Restitución fotogramétrica; dibujo D. Viera, J. Nunés, S. Marichal; jefe del Servicio de Topógrafos Luis Felipe Vegas",
+      "enlace": "https://archive.org/details/WCWdb_18053",
+      "licencia": "Sin licencia comprobada",
+      "redistribuible": false,
+      "observacion": "La hoja fotogramétrica registra la trama y los frentes.",
+      "inferencia": "Ajustar la huella al plano y contrastarla con la foto.",
+      "incognita": "Las dimensiones verticales del hotel siguen estimadas.",
+      "confianza": "media",
+      "ficha": "../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1/ficha.json"
+    },
+    {
+      "id": "registro",
+      "epocas": [
+        1936
+      ],
+      "tipo": "uso",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "1936",
+      "autor": "Biblioteca Nacional de Venezuela, institución depositaria",
+      "enlace": "https://bibliotecadigital.bnv.gob.ve/?p=2597",
+      "licencia": "Sin licencia comprobada",
+      "redistribuible": false,
+      "observacion": "La ficha local de La Torre remite a un registro de la Biblioteca Nacional para el Hotel Madrid.",
+      "inferencia": "Adoptar el hotel en el corte de 1936.",
+      "incognita": "Validar autor y contenido del documento original, no accesible en esta revisión.",
+      "confianza": "media"
+    },
+    {
+      "id": "hotel",
+      "epocas": [
+        1936,
+        1946
+      ],
+      "tipo": "fachada",
+      "lugar": "La Torre, U1772-0095",
+      "fecha": "1939, reproducción de 2011",
+      "autor": "Fotógrafo sin identificar, colección Manuel Mosquera Ramírez",
+      "enlace": "https://mariafsigillo.blogspot.com/2011/07/la-torre.html",
+      "licencia": "Sin licencia comprobada",
+      "redistribuible": false,
+      "observacion": "La fotografía descrita en el estudio de la esquina muestra esquina curva, local de pastelería, dos niveles con balcones y ventanales encima.",
+      "inferencia": "Diferenciar la esquina y el ritmo de vanos del modelo de Escofet. Mantener la continuidad en 1946 como hipótesis.",
+      "incognita": "La foto recorta la coronación. No permite medir profundidad, color ni cambios posteriores.",
+      "confianza": "media"
+    },
+    {
+      "id": "pastora",
+      "epocas": [
+        1911,
+        1936
+      ],
+      "tipo": "fachada",
+      "lugar": "Calle Real de La Pastora",
+      "fecha": "1930, fecha atribuida",
+      "autor": "Sin identificar",
+      "enlace": "https://github.com/grunch/caracas/blob/600358304/fuentes/imagenes/1930-facebook-calle-real-la-pastora/ficha.json",
+      "licencia": "Sin licencia comprobada",
+      "redistribuible": false,
+      "observacion": "Hilera de casas bajas con frentes angostos en pendiente.",
+      "inferencia": "Variar pretiles de barrio sin aplicar la escala del hotel.",
+      "incognita": "Origen de la fotografía y año por corroborar. Se enlaza la ficha local.",
+      "confianza": "baja",
+      "ficha": "../fuentes/imagenes/1930-facebook-calle-real-la-pastora/ficha.json"
+    },
+    {
+      "id": "patio",
+      "epocas": [
+        1936
+      ],
+      "tipo": "material",
+      "lugar": "Casa natal de Bolívar",
+      "fecha": "1930",
+      "autor": "Fotógrafo sin identificar; publicada en la revista Plus Ultra (Buenos Aires)",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Patio_de_la_Casa_Natal_de_Bol%C3%ADvar,_1930.png",
+      "licencia": "Public domain (según Wikimedia Commons)",
+      "redistribuible": true,
+      "observacion": "El patio conserva corredores y vegetación alrededor del espacio abierto.",
+      "inferencia": "Comparar sombra de galería y proporciones de patio.",
+      "incognita": "Es un ejemplo singular, no una distribución estadística.",
+      "confianza": "media",
+      "ficha": "../fuentes/imagenes/1930-commons-patio-de-la-casa-natal/ficha.json"
+    },
+    {
+      "id": "dcn46",
+      "epocas": [
+        1946
+      ],
+      "tipo": "plano",
+      "lugar": "Caracas",
+      "fecha": "1946",
+      "autor": "Venezuela. Dirección de Cartografía Nacional",
+      "enlace": "https://maps.princeton.edu/catalog/princeton-4j03d351f",
+      "licencia": "In Copyright (http://rightsstatements.org/vocab/InC/1.0/); dct_accessRights_s: Restricted",
+      "redistribuible": false,
+      "observacion": "La ficha de Princeton describe un levantamiento con fotografía aérea. La imagen está restringida.",
+      "inferencia": "Registrar la referencia bibliográfica sin atribuir rasgos visuales al plano.",
+      "incognita": "Falta una vista del solar fechada en 1946.",
+      "confianza": "baja",
+      "ficha": "../fuentes/mapas/1946-princeton-plano-de-caracas-dcn/ficha.json"
+    },
+    {
+      "id": "gradillas",
+      "epocas": [
+        1946
+      ],
+      "tipo": "calle",
+      "lugar": "Gradillas a Sociedad",
+      "fecha": "1950",
+      "autor": "Desconocido (Colección Pozueta); archivo de Commons subido por Wilfredor",
+      "enlace": "https://commons.wikimedia.org/wiki/File:Esquina_de_Gradillas_a_Sociedad,_Caracas,_1950._Colecci%C3%B3n_Pozueta,_Archivo_Audiovisual_de_la_Biblioteca_Nacional.jpg",
+      "licencia": "Public domain (según Wikimedia Commons, que la marca como «Own work» del que la subió: contradictorio)",
+      "redistribuible": false,
+      "observacion": "La fotografía posterior muestra la calle comercial y sus avisos.",
+      "inferencia": "Contrastar densidad de rótulos y escala peatonal como analogía.",
+      "incognita": "Excluir vehículos y letreros cuya vigencia en 1946 no se ha probado.",
+      "confianza": "baja",
+      "ficha": "../fuentes/imagenes/1950-commons-gradillas-a-sociedad/ficha.json"
+    }
+  ],
+  "vacios": {
+    "G03": "Identificar el inmueble anterior a Escofet, la fecha de la reforma y el alzado de 1946.",
+    "G04": "Contrastar colores con fuentes cromáticas y distinguir cal, piedra y teja.",
+    "G05": "Medir vuelos de aleros, balcones y profundidad de vanos por tipología.",
+    "G06": "Verificar la sección de calle y dónde termina el damero de plaza.",
+    "G07": "Determinar especies y altura de copas por década.",
+    "G08": "Fechar comercios y avisos de cada frente por separado.",
+    "G09": "Separar sombra de la fotografía y pigmento del muro. No inferir hora de la imagen sin fecha y orientación.",
+    "G10": "Fechar mobiliario y distinguir fiestas de escenas habituales.",
+    "G11": "Buscar imágenes de cauces y puentes. La plaza no informa sobre materiales de la ribera."
+  }
+}
