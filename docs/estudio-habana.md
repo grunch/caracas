@@ -6,7 +6,7 @@ T82.G00.4 · [#823](https://github.com/grunch/caracas/issues/823) · [Proyecto #
 
 ## Qué se pudo verificar
 
-Se inspeccionaron los archivos públicos de [La Habana](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) y la [explicación del directorio](https://cubaresearchproject.com/es/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana). Se midieron los tamaños de cinco recursos de superficie. Los efectos indicados abajo se deducen de las rutas de código de esta versión. **Queda pendiente la comprobación visual en vivo** de las cuatro combinaciones de cámara y perfil. El navegador conectado no estaba disponible. No se midieron fotogramas ni consumo real de GPU del sitio cubano.
+Se inspeccionaron los archivos públicos de [La Habana](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) y la [explicación del directorio](https://cubaresearchproject.com/es/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana). Se midieron los tamaños de cinco recursos de superficie. La [comprobación en vivo](#comprobación-en-vivo) distingue lo observado de las condiciones extraídas del código. No se midieron fotogramas ni consumo real de GPU del sitio cubano.
 
 | Recurso público | Identificación de la descarga (primeros 16 caracteres del SHA-256) | Qué buscar |
 |---|---|---|
@@ -16,7 +16,7 @@ Se inspeccionaron los archivos públicos de [La Habana](https://cubaresearchproj
 
 Los nombres de los módulos pueden cambiar al publicar. Si cambian, seguir las importaciones del módulo HavanaCity desde el HTML y volver a comprobar las condiciones. [Caracas en esta revisión](https://github.com/grunch/caracas/tree/600358304fafd41a54aa1f2e7ec65156cf0c3d81) usa los datos completos `datos-2026-12-20-7925089`. Para el método histórico de La Torre consultar [la ficha de la esquina](esquina-la-torre.md).
 
-### Cuatro rutas que conviene contrastar
+### Cuatro rutas del código
 
 | Cámara prevista | Alta | Baja |
 |---|---|---|
@@ -76,9 +76,25 @@ console.log(Math.acos(coseno) * 180 / Math.PI)
 JS
 ```
 
-### Verificación visual que falta para cerrar #823
+## Comprobación en vivo
 
-1. Abrir [alta](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) y [baja](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=low) con acceso normal al mapa. Confirmar el perfil efectivo, el navegador, la GPU y el tamaño de ventana.
-2. Desde Plaza de Armas mirar hacia Obispo. Registrar encuadre, orientación, punto de referencia y hora. Comparar la misma cubierta y la separación de las fachadas desde arriba.
-3. A pie, acercarse al mismo local, retroceder y repetir. Registrar en cada perfil el primer cambio visible de vanos, carpintería, pavimento y sombra. Documentar efectos ausentes, sin deducir distancias exactas a partir de una captura.
-4. Adjuntar las cuatro observaciones fechadas al informe y contrastarlas con las rutas de código. Si el visor cambia de versión, revisar las huellas de los módulos antes de comparar.
+20 de diciembre de 2026, UTC. Chromium 159.0.8154.6 con Playwright, 1280 × 800, DPR 1, WebGL2 sobre ANGLE GL y GeForce RTX 2060. Los prefijos SHA-256 de las respuestas de escena, perfiles y datos coincidieron con la tabla inicial. Las huellas de las imágenes identifican esta ejecución. Las animaciones y la carga pueden cambiar los píxeles al repetirla. Las capturas se conservan fuera del sitio.
+
+### Recorrido y observaciones
+
+Se usó el encuadre inicial y el acceso directo **Obispo** para fijar un punto reproducible junto al reloj y los toldos, entre Cuba y Mercaderes. El encuadre sustituye el recorrido propuesto desde Plaza de Armas. Se anotaron el perfil visible, la posición del uniforme `cameraPosition` cuando se pudo leer y las dimensiones de las vistas de dibujo. Las coordenadas están en el espacio local de La Habana.
+
+| Perfil y hora | Evidencia visible | Comprobación técnica | SHA-256 del PNG, 16 caracteres |
+|---|---|---|---|
+| [Alta, aérea](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) · 18:53:45 | Bahía a la derecha. Se distinguen crujías, patios, tejados rojizos y terrazas claras. Los puntos de negocio se agrupan por calle. | HIGH en el selector. Lienzo de 1280 × 800. | `6db9fa8647b0c8a2` |
+| Alta, a pie · 18:54:51 | El reloj sobresale a la izquierda. Bajo los toldos rojos y azules se ven arcos de colores, huecos con mostrador, balcones, sombras y juntas irregulares en el adoquín. | Posición (140,98 / 1,46 / −299,65). Dos programas de fachada con `uPlasterDetail` y `STREET_LEVEL` usaron sombras PCF. | `c7f5c207bfafe236` |
+| [Baja, aérea](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=low) · 18:56:13 | La solicitud de inicio de sesión cubrió la escena antes de poder contrastar las cubiertas. | El selector indicaba LOW y el lienzo medía 1173 × 733. La diferencia de resolución no permite deducir por sí sola qué efectos estaban activos. | Sin toma comparable |
+| Baja, a pie | Pendiente de acceso al mapa en el mismo perfil. | No se pudo observar el material en uso. | Sin toma |
+
+Al avanzar con W durante 1,65 s y retroceder con S el mismo tiempo, la posición pasó por (143,18 / 1,46 / −300,38) y volvió a (141,61 / 1,46 / −299,86). El borde del toldo oculta más cielo, el reloj queda recortado en el margen izquierdo y la tienda derecha gana profundidad aparente. El suelo conserva la escala de las juntas. Las dos vistas usaron la variante de calle durante todo el tramo. La prueba no permite asignar una distancia exacta al cambio de material. Huellas de ida y vuelta a las 18:55:05 y 18:55:08 UTC, `15c8b210b5bc4db0` y `ff5fad7d1b849dff`.
+
+Para contrastar las observaciones se registraron los programas activados por `useProgram`, sus definiciones en `shaderSource` y el `VIEWPORT` de las llamadas de dibujo durante una muestra de medio segundo. En alta a pie hubo dibujos a 4096² y 1024² además de la vista principal. Los tamaños concuerdan con sombra y reflexión en el código. Por sí solos no prueban la contribución de un reflejo a la imagen de la calle. Tampoco se atribuye el relieve a un pase de oclusión ambiental.
+
+### Qué trasladar a Caracas
+
+En la vista general se distinguen sobre todo las formas de las cubiertas y la proporción de patio. A pie resultan visibles el espesor del vano, el solape de piezas y la textura a escala humana. Probar primero vanos con profundidad y un pavimento continuo en una calle documentada de La Torre. Mantener fijas la hora y la cámara. Medir su coste por separado y conservar el modo tinta. La [auditoría de WebGL2](motor-grafico.md) encontró 16 de 16 unidades de textura de fragmento garantizadas en el programa de ciudad. Reutilizar canales o separar el material de proximidad antes de añadir un mapa. No trasladar los toldos, comercios o pavimentos cubanos sin respaldo caraqueño.
