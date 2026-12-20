@@ -1,17 +1,8 @@
 import { test, expect } from '@playwright/test'
 
-// La Plaza 19 de Abril de El Paraíso (#395): marca y ficha desde 1911, sin hito ni monumento.
+// La Plaza 19 de Abril de El Paraíso (#395): marca y ficha desde 1911, sin hito ni monumento. La marca
+// (sin hito, de 1911 en adelante, sin geometría) la comprueba tests/unit/plaza-19-de-abril.test.js (#672).
 const ID = 'plaza-19-de-abril'
-
-test('la marca nace en 1911, no tiene hito y vive hasta 1946', async ({ page }) => {
-  await page.goto('/?sinintro&capture&sinsw')
-  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo && window.lab?.marcasDelMapa && window.lab?.fichas)
-  const marca = await page.evaluate((id) => window.lab.marcasDelMapa.filter((m) => m.id === id).map((m) => [m.id, m.hito ?? null, m.nace, m.muere ?? 0]), ID)
-  expect(marca).toEqual([[ID, null, 4, 0]])
-  // sin hito: no hay geometría propia en ninguna época
-  const enHitos = await page.evaluate((id) => (window.lab.hitos.userData.rangos ?? []).some((r) => r.id === id), ID)
-  expect(enHitos).toBe(false)
-})
 
 test('la ficha cuenta lo del plano de cada época y dice que no se dibuja nada', async ({ page }) => {
   await page.goto('/?sinintro&capture&sinsw')

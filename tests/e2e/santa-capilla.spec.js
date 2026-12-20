@@ -1,21 +1,14 @@
 import { test, expect } from '@playwright/test'
 
 // La esquina de San Mauricio / Santa Capilla (#253): la marca y la ficha cambian con la época. La geometría de cada
-// etapa la mide tests/e2e/hitos.spec.js («en la esquina de San Mauricio el edificio cambia con la época»).
+// etapa la mide tests/e2e/hitos.spec.js («en la esquina de San Mauricio el edificio cambia con la época»); la marca y los
+// dos hitos en la malla, tests/unit/santa-capilla.test.js (#672).
 test.use({ viewport: { width: 900, height: 600 } })
 
 const listo = async (page) => {
   await page.goto('/?sinintro&capture&sinsw')
   await page.waitForFunction(() => window.lab?.ready && window.lab?.marcasDelMapa && window.lab?.fichas && window.lab?.lineaDeTiempo)
 }
-
-test('la marca sale del hito de la Santa Capilla desde 1772 y los dos hitos están en la malla', async ({ page }) => {
-  await listo(page)
-  const marca = await page.evaluate(() => { const m = window.lab.marcasDelMapa.find((x) => x.id === 'santa-capilla'); return [m.hito, m.nace, m.px, m.py] })
-  expect(marca).toEqual(['santa-capilla', 1, 8949, 6487])
-  const ids = await page.evaluate(() => window.lab.hitos.userData.rangos.map((r) => r.id))
-  expect(ids).toEqual(expect.arrayContaining(['san-mauricio', 'santa-capilla']))
-})
 
 test('la ficha se llama San Mauricio hasta 1843 y Santa Capilla desde 1889, con el texto de cada etapa', async ({ page }) => {
   test.setTimeout(180_000) // seis épocas seguidas con el render por software del CI
