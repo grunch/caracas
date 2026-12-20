@@ -80,14 +80,16 @@ cuadrado, 76 m². De norte a sur, en x 4890, la plazoleta mide 85 px en la verti
   (4950, 9202). En los demás perfiles el eje queda a menos de 0,4 m del punto medio; el test lo acota en 0,75 m. El
   nombre entre paréntesis no es un rótulo del plano: dice dónde queda el tramo.
 - **La franja de 16 m termina en x 5200,** en su vértice de siempre, (5200, 9090). Desde la esquina de Alcabala hasta
-  ahí no cambia.
+  ahí no cambia. **Actualización:** la relectura de ese tramo la dejó en 13,5 m y con su final en (5200, 9096,5), el
+  primer vértice de la de 12 m ([`san-martin-alcabala-275.md`](san-martin-alcabala-275.md)).
 - **La plazoleta se dibuja por su contorno,** con el mismo suelo y la misma vida que las franjas: sale en 1936 y se
   conserva en 1946 como continuidad estimada. El cuadrado del medio queda fuera del suelo y no se modela: el plano no
   da su altura ni dice qué es. La plazoleta se camina y no lleva árboles encima.
 - **Las juntas.** La franja de 12 m llega al cuello este por el medio (y 9202, entre 9188,5 y 9215,5), y la de 11 m sale
   del cuello oeste por el medio (y 9272,5, entre 9261 y 9284): el contorno de la plazoleta cierra cada cuello con la
   vertical de las dos líneas. En x 5200 la franja de 12 m empieza 6,5 px al sur del final de la de 16 m; las dos se
-  solapan y se ve un escalón, como en x 4790 entre la de 16 m y la de 11 m hasta ahora.
+  solapan y se ve un escalón, como en x 4790 entre la de 16 m y la de 11 m hasta ahora. **Actualización:** el
+  escalón de x 5200 ya no está: las dos franjas comparten el vértice (5200, 9096,5).
 - **Épocas.** Las mismas que el resto de la San Martín: 1936 y 1946. El ensanche de 1954, a 30 m, queda fuera.
 
 ## Comprobación contra las casas
@@ -104,10 +106,9 @@ Las demás franjas no cambian. La malla de los corredores sube 107 triángulos (
 
 ## Lo que queda de la San Martín
 
-- **De x 5200 a la esquina de Alcabala.** Con este criterio (de línea a línea de la calle) la calle mide unos 13,4 m
-  en x 5330 y x 5400 (28,5 px en la vertical, coseno 0,94), no 16. Ahí el plano también dibuja dos líneas al norte, y
-  los perfiles de [`san-martin-alcabala-275.md`](san-martin-alcabala-275.md) parecen tomar la de fuera. No se
-  corrige en este cambio: pide releer los tres perfiles de ese documento.
+- ~~De x 5200 a la esquina de Alcabala.~~ Releído con veinticinco perfiles: la calle mide de 12,69 a 13,83 m y la
+  franja pasa a 13,5 m ([`san-martin-alcabala-275.md`](san-martin-alcabala-275.md)). La diferencia no venía de la
+  línea norte de fuera, que solo existe de x 5295 a x 5357, sino de la lectura a ojo de las dos líneas.
 - **El cruce de x 4350** y lo que sigue al sur y al suroeste.
 - **El cuadrado de la plazoleta:** qué es y si tenía volumen.
 - **La faja entre la línea norte de dentro y la de fuera,** de x 5190 a x 4950: el plano no dice si es acera o jardín.

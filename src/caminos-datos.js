@@ -50,7 +50,7 @@ export const MARCAS_ALCABALAS = [
 export const MARCAS_AVENIDAS = [
   ['sucre-catia',3200,4602,'Avenida Sucre (Catia)','Desde la plaza de Catia hacia Agua Salud. El plano de 1936 muestra entre 9 y 10 m en el tramo occidental.'],
   ['espana-catia',1887,5530,'Avenida España','Eje de Nueva Caracas entre las plazas de Catia y Pérez Bonalde. En 1946 el damero conserva las calles y gana casas.'],
-  ['san-martin',5000,9182,'Avenida San Martín','Desde Alcabala hacia el suroeste. En 1911 por aquí pasa el tranvía. En 1936 la sección ronda los 16 m.'],
+  ['san-martin',5000,9182,'Avenida San Martín','Desde Alcabala hacia el suroeste. En 1911 por aquí pasa el tranvía. En 1936 la calle mide 13,5 m de Alcabala al Instituto Luis Razetti, 12 m frente a él y 11 m al oeste de la plazoleta.'],
 ].map(([id,x,y,nombre,nota])=>({
   id:'avenida-'+id,clase:'obra-vial',x,y,nombre,nota,nace:5,nivel:3,
   fuente:'DCN, hojas de 1936 y 1946. docs/caminos-avenidas-evidencia.md',
