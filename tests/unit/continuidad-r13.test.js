@@ -113,6 +113,21 @@ describe('muertes que la R13 no explica', () => {
     expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [cuadro(75, 15, 20)] })).toEqual([])
   })
 
+  // El recorte de las heredadas (#491, tools/heredadas-hitos-lib.mjs): la casa que comparte área con el recinto de un
+  // hito en pie termina en la época anterior y renace sin lo que el recinto le pisa. Es la forma del Gran Hotel
+  // (#728) en 1889, en datos-2026-12-19-f4bbff7: la esquina de su recinto entra 37,7 m² en una casa de 618,5 m² de
+  // 1843 sin cubrir su centro ni ninguno de sus vértices, y la casa renace en 1889 con esa muesca.
+  it('el recinto de un hito que se mete en la casa sin cubrir su centro ni sus vértices: la recortó', () => {
+    const muesca = [[84, 40], [86, 27], [88, 27], [90, 40]] // entra 3 px por el lado de abajo de B (y = 30), entre x 84 y 90
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [muesca] })).toEqual([])
+  })
+
+  it('un recinto que solo toca el borde de la casa no explica su muerte', () => {
+    const alLado = [[90, 22], [100, 22], [100, 28], [90, 28]] // comparte un tramo del lado x = 90 con B, sin área común
+    expect(muertesSinR13({ muertas: [enB], antes, ahora, recintos: [alLado] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+  })
+
   it('la casa cuyo suelo dejó de ser manzana, con el resto en pie: la partió una calle', () => {
     // la franja bajo la casa deja de ser manzana y el resto de B sigue (las calles de 1936 del #423)
     const partida = ['............', '.......####.', '.......####.', '.......#.##.', '.......####.', '............']
