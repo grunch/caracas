@@ -450,6 +450,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.PV | Plaza Monumental de Los Caobos (#683) | T82 | Redoma, dos fuentes y grupo escultórico interpretativo solo en 1946. Ficha y búsqueda por Plaza Venezuela. | ✅ fusionado [PR #686](https://github.com/grunch/caracas/pull/686), prueba humana pendiente |
 | T82.YER | El estadio de La Yerbera (#640) | T82 | Recinto transitable, diamante esquemático, nombre y ficha de 1936 y 1946. Ausente en 1911. | ✅ [PR #670](https://github.com/grunch/caracas/pull/670); prueba humana pendiente |
 | T82.YER2 | Tribunas del estadio de La Yerbera (#640) | T82.YER | Cinco sectores, doble nivel central en 1936 y ampliación en 1946. Colisiones limitadas a las gradas. | ✅ PR #671 fusionado |
+| T82.AU72.SM | San Mauricio 1772: la fachada oeste da a la calle (#797, auditoría #800) | T82 | La reserva de San Mauricio y de la Santa Capilla empieza 5 m delante del frontis: la casa que tapaba las puertas no está en pie en ninguna época. | 🔄 PR #804 abierto, prueba humana pendiente |
 
 ## Riesgos que el plan vigila
 
