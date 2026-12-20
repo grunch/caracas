@@ -72,13 +72,13 @@ export const salidas = [
     'san-martin',
     'Avenida San Martín',
     1936,
-    16,
+    13.5,
     [
-      // Desde la esquina de Alcabala: tres perfiles de 1936 en docs/san-martin-alcabala-275.md.
-      [5500, 8991],
-      [5400, 9027],
-      [5300, 9062],
-      [5200, 9090],
+      // Desde la esquina de Alcabala: veinticinco perfiles de 1936 en docs/san-martin-alcabala-275.md.
+      [5500, 8986],
+      [5400, 9023],
+      [5300, 9060.25],
+      [5200, 9096.5],
     ],
   ],
   // Frente al Instituto Luis Razetti, hasta la plazoleta. Veintiún perfiles de 1936 en docs/san-martin-plazoleta-275.md.
