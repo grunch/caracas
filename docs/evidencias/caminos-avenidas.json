@@ -1259,12 +1259,12 @@
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": "Avenida San Martín",
      "contradicciones": [],
-     "ancho_m": 16,
+     "ancho_m": 13.5,
      "error_m": 1,
-     "puntos": [[5200,9080],[5000,9182],[4630,9368]],
+     "puntos": [[5500,8986],[5400,9023],[5300,9060.25],[5200,9096.5]],
      "medible": true,
      "recorte": {"caja":[4600,8300,6850,9600]},
-     "lectura": "Rótulo «AVENIDA SAN MARTIN» al suroeste de la esquina Alcabala, de (5400, 9000) a (4700, 9500), frente a la Casa de Maternidad. Entre las líneas de sus dos orillas mide unos 16 m (16 m en x 5200 y 15,5 m en x 4630, leídos a ojo a dos aumentos). Al noreste, de la Plaza Italia a Capuchinos, la misma vía se rotula «Sur Ocho»."
+     "lectura": "Rótulo «AVENIDA SAN MARTIN» al suroeste de la esquina Alcabala, de (5400, 9000) a (4700, 9500), frente a la Casa de Maternidad. El eje y el ancho de esta etapa son los del tramo de la esquina de Alcabala a x 5200: veinticinco perfiles de la tinta, de línea a línea, dan de 12,69 a 13,83 m (media 13,37 m), y la franja tiene 13,5 m, con el eje por el punto medio de las dos líneas (docs/san-martin-alcabala-275.md). Más al suroeste la calle es más angosta: 12 m de x 5200 a x 4950, frente al Instituto Luis Razetti (veintiún perfiles, de 11,55 a 12,63 m), luego la plazoleta de x 4790–4950, que se dibuja por su contorno (docs/san-martin-plazoleta-275.md), y 11 m de x 4790 al cruce de x 4355 (diecisiete perfiles, de 9,87 a 12,90 m; docs/san-martin-suroeste-275.md). La lectura a ojo de antes, sobre una rejilla ampliada, daba más ancho, y los perfiles de la tinta no lo confirman (docs/san-martin-alcabala-275.md § La lectura anterior). Al noreste, de la Plaza Italia a Capuchinos, la misma vía se rotula «Sur Ocho»."
     },
     {
      "anio": 1946,
