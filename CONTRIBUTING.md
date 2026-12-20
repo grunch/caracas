@@ -314,7 +314,7 @@ esa misma licencia. Las fuentes que agregues conservan la suya, que declaras en 
 
 ## Tiempos del CI (#672)
 
-Cada tanda sube `e2e-metricas-N` durante 14 días, también al fallar. El JSON distingue intentos y omisiones. Un informe incompleto o ausente nunca acredita que se ejecutó una prueba. El resumen del job indica los cinco archivos más costosos. Para repetir localmente con la muestra instalada:
+Cada tanda sube `e2e-metricas-N` durante 14 días, también al fallar. El JSON distingue intentos y omisiones. Un informe incompleto o ausente nunca acredita que se ejecutó una prueba. El resumen del job indica los cinco archivos más costosos. Al final, el job `resultado` publica en el resumen del run, también si algo falló o se canceló, el evento y el perfil, la espera desde el arranque del intento hasta el último check (cola incluida, sin contar `resultado`), el primer fallo, los minutos de runner con los trabajos cancelados, los reintentos de Playwright y los cinco archivos más lentos de todas las tandas (`tools/ci/resumen-run.mjs`). Para la serie con mediana y p95, `tools/ci/serie.mjs`. Para repetir localmente con la muestra instalada:
 
 ```sh
 CI=true CI_INFORME=/tmp/tanda.json npx playwright test --shard=1/5 --reporter=line,./tools/ci/reportero.mjs
