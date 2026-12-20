@@ -79,4 +79,27 @@ Los cuatro primeros son el mismo signo del Antiguo Matadero, de Sabana Grande y 
 
 Otros siete cruces con un trazo azul no tienen signo: a 775, 2.355, 4.122, 4.453 y 5.053 m del patio, y a 560 y 728 m de la punta sur del tramo norte. Siguen a ras del terreno. A 2.520 m un camino cruza la vía, sus bordes se estrechan y la vía se interrumpe unos 13 m bajo él: puede ser un paso superior, pero no hay signo de puente, y no se dibuja nada. Las lecturas, con sus puntos, están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCatia1936».
 
-En 1889 el plano de Mestre no llega a Catia. En 1911 la vía de Razetti llega hasta el oeste de Agua Salud; sus signos no se buscaron.
+En 1889 el plano de Mestre no llega a Catia. Los cruces de la vía de 1911 se leyeron después: ver abajo.
+
+## Los cruces de la vía de Catia en 1911
+
+Se recorrió la vía de La Guaira que dibuja el [plano de Razetti de 1911](https://maps.princeton.edu/catalog/princeton-05741v14j) (1.230 m, del patio de la Estación Caracas al rótulo «F. L. G. C.», al oeste de Agua Salud) con el método de 1936: enderezada a lo largo de su línea sobre el plano calzado, cada cruce mirado de cerca y leído fila por fila, y cotejado en el original de Princeton a su resolución. La leyenda del plano no trae signo de puente: su lista «Puentes» (I a XLV) son puentes de calle, que se dibujan sin signo, con su número, y ninguna entrada nombra el ferrocarril.
+
+**No hay un signo de puente que se pueda leer, y no se dibuja nada en 1911.** La vía cruza o toca otras líneas en cuatro sitios:
+
+| Sitio | Por la vía desde el patio | Qué dibuja el plano | Decisión |
+| --- | ---: | --- | --- |
+| Calle al salir del patio | 123 m | Los dos bordes de una calle que llega del sur atraviesan la vía, que queda cortada por una franja de 1 a 1,5 m, y al norte se abren en curva, como un embudo | No se dibuja: puede ser una calle sobre la vía o un paso a nivel; no es el signo de 1936 |
+| Calle a nivel | 577 m | La vía sigue entera sobre los bordes de una calle que cruza en diagonal | Paso a nivel |
+| Empalme con el camino del sur, por Colombia | 768 m | Dos caminos y una línea del río se juntan con la vía en una mancha de unos 10 m | No se lee un signo |
+| Quebrada al sureste de Agua Salud | 991 m | Cuatro trazos cortos abren hacia afuera en el cruce, como un asterisco | No se dibuja: ver abajo |
+
+La quebrada al sureste de Agua Salud es la del primer signo de 1936: baja del norte, cruza la vía y se junta al sur con el río en los dos planos. El cruce de 1911 queda a 37 m del signo de 1936, casi todo al sur, porque ahí la vía de 1911 corre 36 m al sur de la de 1936. El asterisco puede ser el mismo signo, más chico, pero está en el límite de la resolución del escaneo: leído fila por fila en el original, tres de sus cuatro trazos son las líneas que llegan al cruce (las dos de la quebrada y una del río) y solo uno, al noroeste, sobresale unos 4 m del borde de la vía por su cuenta. Los trazos que en 1936 enmarcan la vía no se separan del grueso de la vía de 1911. Como en la vía del Central (más arriba), lo que no se comprueba en 1911 no se dibuja.
+
+| Razetti 1911 | DCN 1936 |
+| --- | --- |
+| ![El cruce de la quebrada al sureste de Agua Salud en el plano de 1911, sin un signo de puente claro](capturas/cruces-catia-1911-273/1911-agua-salud-razetti.webp) | ![El mismo cruce en el plano de 1936, con su signo de puente](capturas/cruces-catia-1911-273/1936-agua-salud-dcn.webp) |
+
+Los dos recortes cubren el mismo cuadro del mosaico, de (5140, 5130) a (5370, 5360), a 3 px de pantalla por px; el círculo marca el cruce de cada plano.
+
+Los otros cuatro signos de 1936 (la subida y los tres de la curva de Blandín) quedan a 1,5 a 2,1 km de la punta oeste de la vía de 1911: el plano de Razetti no sigue la vía al oeste del rótulo «F. L. G. C.». Las lecturas, con sus puntos, están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCatia1911».

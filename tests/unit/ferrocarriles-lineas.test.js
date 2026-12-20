@@ -3,6 +3,7 @@ import { lineasFerrocarril, lineas, MARCO_LINEAS, puentesCentral, puentesCalvari
 import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
 import { VIAS_1889 } from '../../src/hitos/datos/ferrocarriles-vias-1889.js'
 import { VIAS_1911 } from '../../src/hitos/datos/ferrocarriles-vias-1911.js'
+import { lechoDeVia } from '../../src/hitos/datos/ferrocarriles.js'
 import { ALTO_SUELO_M, LADO_MAXIMO_M, PIEDRA } from '../../src/hitos/datos/trazado-suelo.js'
 import { HITOS, validarHitos } from '../../src/hitos.js'
 import GEO from '../../docs/ferrocarriles-georreferencia.json'
@@ -504,5 +505,68 @@ describe('los signos de puente en la vía de La Guaira por Catia, en el plano de
     const { FICHAS_OESTE } = await import('../../src/oeste-fichas.js')
     const en1936 = FICHAS_OESTE['cano-amarillo'].textos.find(([e]) => e === 5)[1]
     expect(en1936).toMatch(/signos? de puente/)
+  })
+})
+
+describe('los cruces de la vía de La Guaira en el plano de Razetti de 1911 (#273)', () => {
+  const via = () => VIAS_1911['la-guaira'][0]
+  // Lo más cerca que pasa la vía de 1911 de p (m) y cuánto camino de vía hay hasta ahí desde la punta del patio (m).
+  const sobreLaVia = ([x, y], v = via()) => {
+    let mejor = { d: Infinity, m: 0 }
+    let recorrido = 0
+    for (let i = 1; i < v.length; i++) {
+      const [[ax, ay], [bx, by]] = [v[i - 1], v[i]]
+      const [dx, dy] = [bx - ax, by - ay]
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      const d = Math.hypot(ax + t * dx - x, ay + t * dy - y)
+      if (d < mejor.d) mejor = { d, m: recorrido + t * Math.hypot(dx, dy) }
+      recorrido += Math.hypot(dx, dy)
+    }
+    return { d: mejor.d * METRO, m: mejor.m * METRO }
+  }
+  const evidencia = () => GEO.puentesCatia1911
+
+  test('la evidencia anota cada cruce sobre la vía (a menos de 3 m), en su orden y a la distancia que dice (±5 m)', () => {
+    const { cruces } = evidencia()
+    expect(cruces.length).toBeGreaterThanOrEqual(4)
+    const metros = cruces.map((c) => sobreLaVia(c.en))
+    for (const [k, c] of cruces.entries()) {
+      expect(metros[k].d, c.donde).toBeLessThan(3)
+      expect(Math.abs(metros[k].m - c.mDeVia), c.donde).toBeLessThan(5)
+      expect(c.lectura, c.donde).toBeTruthy()
+      expect(c.decision, c.donde).toBeTruthy()
+    }
+    // el orden, el de los puntos proyectados sobre la vía (no el de las cifras anotadas, que admiten ±5 m cada una)
+    const proyectados = metros.map((p) => p.m)
+    expect(proyectados).toEqual([...proyectados].sort((a, b) => a - b))
+  })
+
+  test('el plano no pone ningún signo de puente que se pueda leer: la vía de 1911 se dibuja sin trazos', () => {
+    expect(evidencia().puentes).toEqual([])
+    const parte = lineasFerrocarril.partes[LINEAS.length + LINEAS_1889.length + LINEAS_1911.indexOf('la-guaira')]
+    expect([parte.nace, parte.muere]).toEqual([4, 5])
+    expect(parte.triangulos).toEqual(lechoDeVia(MARCO_LINEAS, via()))
+  })
+
+  test('la quebrada al sureste de Agua Salud cruza la de 1911 cerca del primer signo de 1936; los otros cuatro quedan fuera del dibujo', () => {
+    const de1936 = GEO.puentesCatia1936.puentes
+    const { cruces, fueraDelDibujo } = evidencia()
+    const quebrada = cruces.find((c) => c.signo1936 === de1936[0].donde)
+    expect(quebrada).toBeTruthy()
+    const separacion = distanciaM(quebrada.en, de1936[0].cruce)
+    expect(separacion).toBeLessThan(50)
+    expect(Math.abs(separacion - quebrada.aSigno1936M)).toBeLessThan(1)
+    // los demás, a más de 1,5 km de la vía de 1911, que termina en el rótulo «F. L. G. C.»; la cifra de la evidencia, recalculada
+    expect(fueraDelDibujo.map((f) => f.donde)).toEqual(de1936.slice(1).map((p) => p.donde))
+    for (const [k, f] of fueraDelDibujo.entries()) {
+      const d = sobreLaVia(de1936[k + 1].cruce).d
+      expect(d, f.donde).toBeGreaterThan(1500)
+      expect(Math.abs(d - f.aLaVia1911M), f.donde).toBeLessThan(5)
+    }
+  })
+
+  test('la evidencia de 1936 ya no dice que los signos de Razetti no se buscaron', () => {
+    expect(GEO.puentesCatia1936.noSeDibuja.join(' ')).not.toMatch(/no se buscaron/)
+    expect(GEO.puentesCatia1936.noSeDibuja.join(' ')).toMatch(/puentesCatia1911/)
   })
 })
