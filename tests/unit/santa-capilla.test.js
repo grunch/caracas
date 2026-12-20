@@ -11,6 +11,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { normalizarMarcas, nombreEn } from '../../src/marcas.js'
 import { crearCoords } from '../../src/coords.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
+import { marcasDelMapa, marcaDelMapa, idsDeLaEscena } from './escena-sin-navegador.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -427,5 +428,22 @@ describe('la fachada oeste da a la calle, sin casas delante (#797)', () => {
       }
       expect(h.sinArboles).toEqual(h.suprime)
     }
+  })
+})
+
+// Lo que comprobaba tests/e2e/santa-capilla.spec.js («la marca sale del hito de la Santa Capilla desde 1772 y los dos
+// hitos están en la malla») leyendo window.lab, sin navegador (#672, fase 3; docs/inventario-e2e-672.md § Migraciones)
+describe('la marca y los dos hitos, como los ve el visor', () => {
+  test('la marca de window.lab.marcasDelMapa sale del hito de la Santa Capilla, nace en 1772 y cae en (8949, 6487)', () => {
+    // Act
+    const marca = marcaDelMapa('santa-capilla')
+
+    // Assert
+    expect(marcasDelMapa('santa-capilla')).toEqual([['santa-capilla', 'santa-capilla', 1, 0]])
+    expect([marca.px, marca.py]).toEqual([8949, 6487])
+  })
+
+  test('San Mauricio y la Santa Capilla tienen rango en la malla de hitos de la escena', () => {
+    expect(idsDeLaEscena()).toEqual(expect.arrayContaining(['san-mauricio', 'santa-capilla']))
   })
 })

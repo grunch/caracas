@@ -13,6 +13,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
 import { plazasEstatuas } from '../../src/hitos/datos/plazas-estatuas.js'
+import { marcasDelMapa, vidaEnLaEscena } from './escena-sin-navegador.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -185,5 +186,23 @@ describe('la marca y la ficha de la plaza', () => {
     expect(visible).not.toMatch(/\*\*|\[[^\]]*\]\(/)
     expect(visible).not.toMatch(/\b(issue|pull request|PR|commit|dossier|repo)\b/i)
     expect(visible).not.toMatch(/#\d/)
+  })
+})
+
+// Lo que comprobaban las dos primeras pruebas de tests/e2e/plaza-republica-paraiso.spec.js leyendo window.lab, sin
+// navegador (#672, fase 3; docs/inventario-e2e-672.md § Migraciones)
+describe('la marca y el suelo, como los ve el visor', () => {
+  test('window.lab.marcasDelMapa tiene una sola marca, que sale del hito, nace en 1911 y no muere', () => {
+    expect(marcasDelMapa(ID)).toEqual([[ID, ID, 4, 0]])
+  })
+
+  test('el suelo de la plaza llega a la malla de hitos de la escena, con vértices propios que nacen todos en 1911', () => {
+    // Act
+    const medido = vidaEnLaEscena(ID)
+
+    // Assert
+    expect(medido).not.toBeNull()
+    expect(medido.vertices).toBeGreaterThan(0)
+    expect(medido.nace).toEqual([4]) // 4 = 1911: ni antes, ni en dos tandas
   })
 })
