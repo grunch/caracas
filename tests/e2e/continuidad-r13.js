@@ -221,6 +221,33 @@ export function fraccionQuePerdioManzana(antes, ahora, huella, suyos) {
 }
 
 /**
+ * La fracción de la huella (0 a 1) sobre la **unión** de las dos aperturas: las muestras de adentro que perdieron el
+ * suelo de su propia manzana (como `fraccionQuePerdioManzana`) **o** quedan a `MEDIO_NUCLEO_PX` o menos de un eje de
+ * `ejes` (como `fraccionSobreLaCalzada`), cada muestra contada una vez. Es lo que mide el generador:
+ * `tools/geo/calles_manzanas.py::casas_sobre_franjas` corta la huella con `unary_union` de las aperturas de la
+ * manzana, núcleo y restos descartados juntos, así que una casa con el 6 % sobre el núcleo y el 5 % sobre un resto
+ * muere aunque ninguna de las dos fracciones llegue sola al décimo. En 1936, con los datos completos, la casa de
+ * (8965, 5122) da 9,95 % y 9,44 % por separado y 10,40 % sobre la unión (el generador midió 10,40 % con shapely).
+ * Lo que no distingue (declarado): una muestra que el campo da por perdida pero que el generador no abrió (el borde de
+ * un texel de 2 m) cuenta igual; excusa algo más que el generador, nunca menos.
+ */
+export function fraccionAbierta(antes, ahora, huella, suyos, ejes) {
+  const caja = cajaDe(huella)
+  const [x0, y0, x1, y1] = caja
+  const cerca = segmentosCerca(ejes, caja)
+  let [dentro, abierto] = [0, 0]
+  for (let y = y0 + PASO_PX / 2; y < y1; y += PASO_PX) {
+    for (let x = x0 + PASO_PX / 2; x < x1; x += PASO_PX) {
+      if (!puntoEnPoligono([x, y], huella)) continue
+      dentro++
+      const perdio = suyos.has(texelDe(antes.campo, [x, y])) && !hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, [x, y]))
+      if (perdio || cerca.some(([a, b]) => alSegmento(x, y, a, b) <= MEDIO_NUCLEO_PX)) abierto++
+    }
+  }
+  return dentro ? abierto / dentro : 0
+}
+
+/**
  * Los ejes de las calles de 1936 que sirve el sitio, o **null** si este release todavía no los trae. Es el filtro
  * de esta guardia, y el filtro es la parte frágil: cuando deja pasar lo que no debe, el test pasa. Por eso
  * distingue tres cosas y no dos:
@@ -312,7 +339,9 @@ function cedeAnte({ huella, corrida }, cajas) {
  *    calzada pisa y los restos que descarta por angostos.
  * 4. **El núcleo de calzada de una calle de 1936 le pasa encima** (mecanismo del #423, `casasRetiradasPorCalle`),
  *    con el mismo `ROCE`: un décimo o más de la huella a `MEDIO_NUCLEO_PX` o menos de un eje del plano. Hace falta
- *    además de la regla 3 porque el campo no ve una franja más angosta que su texel (2 m).
+ *    además de la regla 3 porque el campo no ve una franja más angosta que su texel (2 m). El décimo se cuenta sobre
+ *    la unión del núcleo con el suelo perdido de la regla 3 (`fraccionAbierta`), como el generador, que corta la
+ *    huella con todas las aperturas juntas: dos fracciones que solas no llegan pueden sumarlo.
  * 5. **Cedió ante una casa nueva del frente de 1936** (#574, decisión del dueño: «recortar, no retirar»): la casa
  *    heredada cuya fachada mira a un frente del plano de 1936 se recorta hasta la franja (en el pak muere y renace con
  *    la huella recortada) o, si no le quedan 4 m de fondo, se retira. Se excusa si su huella, o la misma corrida la
@@ -401,7 +430,8 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], n
     // campo. Sin los núcleos no se da por buena ni por mala: se reporta que no se pudo decidir, que es lo único
     // honesto y lo que no apaga la guardia en silencio.
     if (calzada === null) { sin.push({ casa, motivo: SIN_CALZADA_DE_1936 }); continue }
-    if (calzada.length && fraccionSobreLaCalzada(calzada, huella) >= ROCE) continue
+    // Se mide sobre la unión con el suelo perdido, como `casas_sobre_franjas`: núcleo y resto suman (`fraccionAbierta`).
+    if (calzada.length && fraccionAbierta(antes, ahora, huella, suyos.get(k), calzada) >= ROCE) continue
     sin.push({ casa, motivo })
   }
   return sin

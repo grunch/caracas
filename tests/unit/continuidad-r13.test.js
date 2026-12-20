@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { conSusPatios, HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
+import { conSusPatios, HOLGURA_PX, MEDIO_NUCLEO_PX, ROCE, cedeAnteUnaNueva, corridaHaciaLaCalle, SIN_CALZADA_DE_1936, calzadaServida, centroDeHuella, fraccionAbierta, fraccionQuePerdioManzana, fraccionSobreLaCalzada, hayManzana, manzanaDe, muertesSinR13, recintosDe, segmentosCerca, texelDe } from '../e2e/continuidad-r13.js'
 
 // Un campo de 12 × 6 texeles de 10 px de lado, un canal por época. `filas`: una cadena por canal y fila, '#' manzana.
 function campoDe(...canales) {
@@ -366,6 +366,36 @@ describe('la fracción de la huella que perdió su suelo de manzana', () => {
     expect(f).toBeLessThan(ROCE)
     expect(muertesSinR13({ muertas: [roza], antes: viejo, ahora: nuevo, recintos: [], calzada: [] }))
       .toEqual([{ casa: 4, motivo: 'su manzana sigue en pie' }])
+  })
+
+  // `casas_sobre_franjas` mide la huella contra la UNIÓN de las aperturas de su manzana (núcleo de calzada y restos
+  // descartados): un 6 % sobre el núcleo y un 5 % sobre un resto suman el décimo, aunque ninguno lo alcance solo.
+  // Pasó en 1936 con los datos completos de datos-2026-12-19-f4bbff7: la casa 3553 (8965, 5122) tenía el 9,95 % sobre
+  // el núcleo y el 9,44 % sobre suelo perdido, y el 10,40 % sobre la unión, que es lo que el generador midió.
+  describe('suma el núcleo de calzada y el suelo perdido, como el generador', () => {
+    const roza = { casa: 5, huella: casa(12, 19) } // x 12 a 31, y 12 a 28: 1 px de 19 sobre el texel 3 que se abrió
+
+    it('explica la casa que llega al décimo solo con las dos aperturas juntas', () => {
+      // el núcleo de un eje por y=9 llega a y=13: 1 px de los 16 de fondo, el 6 %, casi sin pisar el texel 3
+      const calzada = [[[0, 9], [60, 9]]]
+      expect(fraccionSobreLaCalzada(calzada, roza.huella)).toBeLessThan(ROCE)
+      expect(fraccionQuePerdioManzana(viejo, nuevo, roza.huella, suyos)).toBeLessThan(ROCE)
+      expect(muertesSinR13({ muertas: [roza], antes: viejo, ahora: nuevo, recintos: [], calzada })).toEqual([])
+    })
+
+    it('cuenta una vez la muestra que está a la vez sobre el núcleo y sobre suelo perdido', () => {
+      const huella = casa(32, 28) // toda sobre los texeles abiertos 3 a 5
+      expect(fraccionAbierta(viejo, nuevo, huella, suyos, [[[30, 20], [60, 20]]])).toBe(1)
+      expect(fraccionAbierta(viejo, nuevo, huella, suyos, [])).toBe(fraccionQuePerdioManzana(viejo, nuevo, huella, suyos))
+      expect(fraccionAbierta(viejo, nuevo, casa(12, 16), new Set(), [[[0, 20], [60, 20]]]))
+        .toBeCloseTo(fraccionSobreLaCalzada([[[0, 20], [60, 20]]], casa(12, 16)), 6)
+    })
+
+    it('no la explica si la calzada no la toca: el suelo perdido solo no llega', () => {
+      // el núcleo de un eje por y=7 llega a y=11, justo antes de la huella
+      expect(muertesSinR13({ muertas: [roza], antes: viejo, ahora: nuevo, recintos: [], calzada: [[[0, 7], [60, 7]]] }))
+        .toEqual([{ casa: 5, motivo: 'su manzana sigue en pie' }])
+    })
   })
 
   it('una huella fuera del campo no perdió nada: ahí nunca hubo manzana', () => {
