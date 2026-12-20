@@ -3312,7 +3312,95 @@
       "Las diagonales de la celosía al norte de la curva de Blandín.",
       "Lo que pasa bajo el signo de la subida: el plano no dibuja cauce.",
       "El tramo de la vía entre las dos piezas de «catia»: el plano no lo dibuja.",
-      "Los puentes de esa vía en 1889 y 1911: el plano de Mestre no llega a Catia, y en el de Razetti, cuya vía llega hasta el oeste de Agua Salud, no se buscaron."
+      "Los puentes de esa vía en 1889 y 1911: el plano de Mestre no llega a Catia, y en el de Razetti, cuya vía llega hasta el oeste de Agua Salud, no hay un signo de puente que se pueda leer («puentesCatia1911»)."
+    ]
+  },
+  "puentesCatia1911": {
+    "que": "Los cruces de la vía de La Guaira de 1911 («la-guaira» de src/hitos/datos/ferrocarriles-vias-1911.js: 1.230 m desde su punta en el patio de la Estación Caracas, (7085, 5900), hasta el rótulo «F. L. G. C.», en (4785, 5330)) sobre el plano de Razetti (https://maps.princeton.edu/catalog/princeton-05741v14j), buscados con el método de «puentesCatia1936». Ninguno lleva un signo de puente que se pueda leer, y no se dibuja nada: la vía de 1911 sigue sin trazos.",
+    "metodo": [
+      "Se recorrió la vía sobre fuentes/derivados/1911/calzado.tif enderezada a lo largo de su polilínea, en una tira de ±60 px a 1,8 px de pantalla por px del mosaico y en otra de ±30 px a 4 px de pantalla por px, buscando signos sobre la vía y líneas que la cruzan.",
+      "Cada cruce se miró a 7 u 8 px de pantalla por px del mosaico con rejilla de 10 y 50 px, se leyó fila por fila con un umbral de oscuridad (gris < 100 de 255) y se cotejó en el original de Princeton (fuentes/mapas/1911-princeton-plano-de-caracas-razetti/original.tif, sin calzar) a su resolución, donde un px del original son unos 1,6 px del mosaico (0,8 m). El punto de cada cruce es el centro leído en el calzado; el error de lectura es de 2 o 3 px (1 a 1,5 m), más el del calce (p90 12,19 m, «planos»).",
+      "La distancia por la vía se mide desde la punta de «la-guaira» de 1911 en el patio, proyectando el punto sobre la polilínea.",
+      "La leyenda del plano trae el signo «Ferrocarriles» y ninguno de puente. Su lista «Puentes» numera del I al XLV puentes de calle, agrupados por quebrada, y ninguna entrada nombra el ferrocarril. Esos puentes de calle se dibujan sin signo, con su número encima (el XXV, Carlos III: docs/puentes-quebradas-evidencia.md)."
+    ],
+    "puentes": [],
+    "cruces": [
+      {
+        "donde": "calle al salir del patio",
+        "en": [
+          6899,
+          5750
+        ],
+        "mDeVia": 123,
+        "lectura": "Una calle llega del sur con sus dos bordes, que atraviesan la vía: el signo de la vía queda cortado por una franja clara de 1 a 1,5 m, y al norte los dos bordes se abren hacia afuera en curva, como un embudo, y terminan. Es el único cruce del recorrido dibujado así: en el de 577 m la vía sigue entera sobre los bordes de la calle.",
+        "decision": "No se dibuja. Puede ser una calle que pasa sobre la vía o un paso a nivel dibujado de otra manera; no es el signo de puente de 1936 (dos trazos a lo largo de la vía con las puntas abiertas), y el plano no tiene leyenda que lo nombre. Como el camino sobre la vía de 1936 a 2.520 m («puentesCatia1936», «otros»), la losa sigue a ras."
+      },
+      {
+        "donde": "calle que cruza a nivel",
+        "en": [
+          6065,
+          5422
+        ],
+        "mDeVia": 577,
+        "lectura": "Una calle de dos bordes baja de la carretera, cruza las líneas del río y la vía en diagonal y sigue al sur. La vía se dibuja entera por encima de los bordes; no hay puntas ni trazos junto a ella.",
+        "decision": "Paso a nivel: no se dibuja nada."
+      },
+      {
+        "donde": "empalme con el camino del sur",
+        "en": [
+          5695,
+          5330
+        ],
+        "mDeVia": 768,
+        "lectura": "El camino de dos bordes que sube del sur, por Colombia, llega a la vía donde también llegan un camino de dos bordes que baja de la carretera y una de las líneas del río. Las líneas se juntan en una mancha negra de unos 10 m; a su lado este salen dos puntas cortas, de unos 3 m, que no se distinguen de los bordes que llegan ahí. El plano de 1936 cruza su vía a la misma distancia del patio (775 m por su vía) con un trazo azul de raya y punto, sin signo («puentesCatia1936», «sinSigno»).",
+        "decision": "No se puede leer un signo en la mancha: no se dibuja nada."
+      },
+      {
+        "donde": "quebrada al sureste de Agua Salud",
+        "en": [
+          5256,
+          5278
+        ],
+        "mDeVia": 991,
+        "signo1936": "quebrada al sureste de Agua Salud",
+        "aSigno1936M": 37.0,
+        "lectura": "La quebrada baja del norte con una línea hasta la carretera; entre la carretera y la vía la dibujan dos líneas paralelas, a unos 9 m, y al sur de la vía la del este sigue sola hasta la del río. En el cruce se ven cuatro trazos cortos que abren hacia afuera, como un asterisco. Leído fila por fila en el original, tres son las líneas que llegan ahí: al noreste, la del este de la quebrada, que se dobla al oeste al tocar la vía; al suroeste, la del oeste, que sigue unos 5 m al sur de la vía y termina; y al sureste, una línea del río que se junta con la vía. Solo el del noroeste, donde llega la línea del oeste, sobresale unos 4 m del borde de la vía hacia afuera. Los trazos a lo largo de la vía, que en el signo de 1936 la enmarcan, no se separan del grueso de la vía de 1911.",
+        "decision": "No se dibuja: puede ser el mismo signo de 1936 dibujado más chico, pero en el límite de la resolución del escaneo se explica casi entero por las líneas que se cruzan ahí, y el plano no tiene signo de puente en su leyenda. Es el mismo cruce que el primer signo de 1936: la misma quebrada, que en los dos planos se junta al sur con el río, a 37 m de aquel, casi todo al sur (la vía de 1911 corre ahí 36 m al sur de la de 1936)."
+      }
+    ],
+    "otros": [
+      {
+        "donde": "calle que termina en la vía",
+        "en": [
+          4979,
+          5291
+        ],
+        "mDeVia": 1130,
+        "lectura": "Una calle de dos bordes baja del norte y termina en la vía sin cruzarla."
+      }
+    ],
+    "fueraDelDibujo": [
+      {
+        "donde": "la subida, sin cauce dibujado",
+        "aLaVia1911M": 1562
+      },
+      {
+        "donde": "Qbda. Blandín",
+        "aLaVia1911M": 1950
+      },
+      {
+        "donde": "quebrada de la curva de Blandín",
+        "aLaVia1911M": 1993
+      },
+      {
+        "donde": "quebrada al norte de la curva de Blandín",
+        "aLaVia1911M": 2081
+      }
+    ],
+    "noSeDibuja": [
+      "Ningún trazo de puente en 1911: la vía de La Guaira de ese año es solo su lecho (src/hitos/datos/ferrocarriles-lineas.js, linea1911).",
+      "Los otros cuatro signos de 1936 (la subida y los tres de la curva de Blandín, de 3.289 a 4.768 m de su vía) quedan a 1,5 a 2,1 km de la punta oeste de la vía de 1911 («fueraDelDibujo»): el plano de Razetti no sigue la vía al oeste del rótulo «F. L. G. C.».",
+      "Qué había bajo la vía en la quebrada al sureste de Agua Salud en 1911 (un puente, una alcantarilla o un relleno): ninguna fuente consultada lo dice."
     ]
   }
 }
