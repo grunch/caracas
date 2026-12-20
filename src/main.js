@@ -796,7 +796,9 @@ const marcasPedidas = import('./marcas-datos.js').then(({ MARCAS }) => {
   pedirCuadro(2)
 }).catch((e) => console.warn(`marcas: ${e.message}`))
 // --- las fichas: al abrir una marca, el panel con sus nombres, su texto por época y sus fotos (src/ficha-panel.js) ---
-const fichas = engancharFichas({ capa: marcas, U: ciudad.U })
+// las partes de las fichas, en reposo después de las casas del centro: con la red lenta le quitaban ancho de banda
+// al pak del centro y a las marcas (#663; esperar solo a que baje el pak no adelanta la ola, specs/10 § 8)
+const fichas = engancharFichas({ capa: marcas, U: ciudad.U, despues: primerasCasasPedidas })
 if (params.has('sinmarcas')) alternarMarcas(false)
 
 // --- los trenes (#554): la capa llega con un import(), después del relieve (para la montaña), y nunca en calidad
