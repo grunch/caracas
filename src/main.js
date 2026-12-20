@@ -63,6 +63,8 @@ import { crearMenuRecorrer } from './recorrer.js'
 import { crearCielo, cieloDeModo } from './cielo.js'
 
 const params = new URLSearchParams(location.search)
+const conLaboratorio = params.get('laboratorio') === '1'
+let laboratorio = null
 // si ni el aviso completo (src/sin-webgl.js) llega a bajar
 const AVISO_SIN_WEBGL = 'Tu navegador no puede mostrar la ciudad en 3D: no se pudo encender WebGL.'
 const EXAGERACION = 1.3 // el valle se lee mejor con el relieve un poco exagerado
@@ -89,7 +91,7 @@ let listo = false // el módulo terminó de arrancar: ya se puede levantar la ci
 let crecerPedido = false // «Ver crecer la ciudad» se tocó antes de tiempo: se cumple al estar listo
 let andarAlLlegar = false // …o antes de que llegara la línea de tiempo: echa a andar cuando llegue
 const almacen = () => localStorage
-const conIntro = debeMostrarIntro(params, almacen)
+const conIntro = !conLaboratorio && debeMostrarIntro(params, almacen)
 let introCerrada = () => {}
 const cierreDeIntro = new Promise((r) => { introCerrada = r })
 const acerca = crearAcerca({
@@ -1051,7 +1053,8 @@ renderer.setAnimationLoop((t) => {
   if (medicion) renderer.info.reset()
   if(hitosSilencio)hitosSilencio.visible=uEpocaA.value>=6||(uOlaEpoca.value<OLA_EPOCA_MAX_M&&uEpocaDe.value>=6)
   if(hitosSilencioLejos)hitosSilencioLejos.visible=hitosSilencio.visible
-  acabado.dibujar()
+  if (laboratorio) laboratorio.dibujar()
+  else acabado.dibujar()
   medicion?.cuadro(performance.now())
 })
 
@@ -1059,7 +1062,7 @@ if (params.has('hoy')) alternarHoy(true)
 document.body.classList.add('listo')
 listo = true
 if (crecerPedido) verCrecer()
-if (debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
+if (!conLaboratorio && debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
 // la página que embebe la vitrina espera este aviso para mandar sus órdenes, que nombran marcas: va cuando llegaron
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
@@ -1068,6 +1071,7 @@ window.lab = {
   get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
   graficos,
+  get laboratorio() { return laboratorio },
   detalleColonial,
   casas,
   get teselas() { return teselas },
@@ -1151,3 +1155,7 @@ function cuadriculaProvisoria() {
   t.colorSpace = SRGBColorSpace
   return t
 }
+
+if (conLaboratorio) import('./graficos/laboratorio.js').then(({ abrirLaboratorio }) => {
+  laboratorio = abrirLaboratorio(window.lab, params, () => { laboratorio = null })
+}).catch(e => console.warn('laboratorio:', e))
