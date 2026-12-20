@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { hayDato } from './datos.js'
+import { decodificarArboles } from '../../src/arboles.js'
+import { HITOS } from '../../src/hitos/datos/index.js'
+import { poligonosConVida } from '../../src/hitos/datos/fases-geometricas.js'
+import { puntoEnPoligono, suprimirTechos, zonasDeSupresion } from '../../src/hitos/suprimir.js'
+import { suprimirArbolesDeHitos } from '../../src/hitos/suprimir-arboles.js'
+import { enPieEn } from '../../src/vida.js'
+import { TIPOS_CASAS, bytesServidos, cajaDeLaMuestra, fueraDeLaMuestra, hayDato, paqueteServido } from './datos.js'
 
 // El centro del tablero en metros del mundo y lo que mide cada puente (docs/puentes-cruces-integracion.md)
 const PUENTES = [
@@ -61,39 +67,40 @@ for (const puente of PUENTES) {
   })
 }
 
-test('los dos cruces no le cambian la vida a ninguna casa, y en 1911 no queda casa ni árbol en la huella ni en los accesos', async ({ page }) => {
-  await page.goto('/?sinintro&capture&sinsw')
-  await page.waitForFunction(() => window.lab?.ready)
-  test.skip(!(await hayDato(page, 'datos/arboles.bin', 'octet-stream')), 'sin los árboles')
-  const medido = await page.evaluate(async (ids) => {
-    const [{ cargarPak }, { HITOS }, { suprimirTechos, zonasDeSupresion, puntoEnPoligono }, { decodificarArboles }, { suprimirArbolesDeHitos }, { poligonosConVida }, { enPieEn }] = await Promise.all([
-      import('/src/pak.js'), import('/src/hitos/datos/index.js'), import('/src/hitos/suprimir.js'), import('/src/arboles.js'),
-      import('/src/hitos/suprimir-arboles.js'), import('/src/hitos/datos/fases-geometricas.js'), import('/src/vida.js'),
-    ])
-    const casas = await cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array })
-    const sin = suprimirTechos(casas, zonasDeSupresion(HITOS.filter(h => !ids.includes(h.id))))
-    const con = suprimirTechos(casas, zonasDeSupresion(HITOS))
-    const nuevos = HITOS.filter(h => ids.includes(h.id))
-    // la huella con sus accesos (la reserva sin árboles la cubre entera) y el cauce
-    const zonas = nuevos.flatMap(h => ['suprime', 'sinArboles'].flatMap(campo => poligonosConVida(h, campo))).map(z => z.poligono)
-    const vivoEn1911 = (nace, muere) => nace <= 4 && (muere === 0 || muere > 4)
-    let casasEnLaHuella = 0
-    for (let t = 0; t < casas.techos.length / 4; t++) {
-      // enPieEn, no nace/muere a mano: la vida que dejan los hitos puede traer un hueco de épocas (src/vida.js)
-      if (!enPieEn(con[t], 4)) continue
-      const [inicio, cuantos] = [casas.techos[t * 4], casas.techos[t * 4 + 1]]
-      for (let k = inicio; k < inicio + cuantos; k++) {
-        if (zonas.some(z => puntoEnPoligono([casas.vertices[k * 2], casas.vertices[k * 2 + 1]], z))) { casasEnLaHuella++; break }
-      }
+// Sin página (#672): las cuentas son lógica pura sobre el paquete y los árboles servidos, las mismas que hacía dentro
+// de page.evaluate.
+test('los dos cruces no le cambian la vida a ninguna casa, y en 1911 no queda casa ni árbol en la huella ni en los accesos', async ({ request }) => {
+  const bytesArboles = await bytesServidos(request, '/datos/arboles.bin', 'octet-stream')
+  test.skip(!bytesArboles, 'sin los árboles')
+  // en el CI (la muestra de 1 km² alrededor de la plaza) no hay casas ni árboles cerca de los cruces: nada que contar
+  const caja = await cajaDeLaMuestra(request)
+  test.skip(HITOS.filter(h => IDS.includes(h.id)).every(h => fueraDeLaMuestra(caja, [h.x, h.y])), 'la muestra no llega a los cruces')
+  const casas = await paqueteServido(request, '/datos/ciudad.pak', TIPOS_CASAS)
+  expect(casas, 'el sitio no sirve datos/ciudad.pak').not.toBeNull()
+  const sin = suprimirTechos(casas, zonasDeSupresion(HITOS.filter(h => !IDS.includes(h.id))))
+  const con = suprimirTechos(casas, zonasDeSupresion(HITOS))
+  const nuevos = HITOS.filter(h => IDS.includes(h.id))
+  // la huella con sus accesos (la reserva sin árboles la cubre entera) y el cauce
+  const zonas = nuevos.flatMap(h => ['suprime', 'sinArboles'].flatMap(campo => poligonosConVida(h, campo))).map(z => z.poligono)
+  const vivoEn1911 = (nace, muere) => nace <= 4 && (muere === 0 || muere > 4)
+  let casasEnLaHuella = 0
+  for (let t = 0; t < casas.techos.length / 4; t++) {
+    // enPieEn, no nace/muere a mano: la vida que dejan los hitos puede traer un hueco de épocas (src/vida.js)
+    if (!enPieEn(con[t], 4)) continue
+    const [inicio, cuantos] = [casas.techos[t * 4], casas.techos[t * 4 + 1]]
+    for (let k = inicio; k < inicio + cuantos; k++) {
+      if (zonas.some(z => puntoEnPoligono([casas.vertices[k * 2], casas.vertices[k * 2 + 1]], z))) { casasEnLaHuella++; break }
     }
-    const arboles = suprimirArbolesDeHitos(decodificarArboles(await (await fetch('datos/arboles.bin')).arrayBuffer()), HITOS)
-    let arbolesEnLaHuella = 0
-    for (let i = 0; i < arboles.n; i++) {
-      if (vivoEn1911(arboles.nace[i], arboles.muere[i]) && zonas.some(z => puntoEnPoligono([arboles.x[i], arboles.y[i]], z))) arbolesEnLaHuella++
-    }
-    return { cambiadas: [...con].filter((v, i) => v !== sin[i]).length, casasEnLaHuella, arbolesEnLaHuella, zonas: zonas.length }
-  }, IDS)
+  }
+  const crudo = bytesArboles.buffer.slice(bytesArboles.byteOffset, bytesArboles.byteOffset + bytesArboles.byteLength)
+  const arboles = suprimirArbolesDeHitos(decodificarArboles(crudo), HITOS)
+  let arbolesEnLaHuella = 0
+  for (let i = 0; i < arboles.n; i++) {
+    if (vivoEn1911(arboles.nace[i], arboles.muere[i]) && zonas.some(z => puntoEnPoligono([arboles.x[i], arboles.y[i]], z))) arbolesEnLaHuella++
+  }
+  const medido = { cambiadas: [...con].filter((v, i) => v !== sin[i]).length, casasEnLaHuella, arbolesEnLaHuella, zonas: zonas.length }
   console.log(`casas y árboles en los dos cruces: ${JSON.stringify(medido)}`)
+  expect(con.length).toBe(casas.vida.length)
   expect(medido.zonas).toBe(4)
   expect(medido.cambiadas).toBe(0)
   expect(medido.casasEnLaHuella).toBe(0)

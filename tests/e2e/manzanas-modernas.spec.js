@@ -19,7 +19,7 @@ for(const año of epocas)test(`manzanas completas, patios verdes y continuidad e
  const e=[1911,1936,1946].indexOf(año)+4
  // continuidad, con la R13 (specs/13): una casa en pie en la época anterior solo falta si un hito retiró su manzana entera.
  // No se compara la cantidad de casas: en el km² de la muestra, El Silencio retira en 1946 más de las que nacen.
- const faltas=await muertesSinR13En(page,d,e)
+ const faltas=await muertesSinR13En(page.request,d,e)
  // Desde el #442 la tercera regla se mide contra el núcleo de calzada de 1936 (datos/calles-1936.json). Un release
  // anterior al paso que lo genera no lo trae, y entonces las muertes que SOLO ese mecanismo podría explicar quedan
  // sin decidir: se anotan y no se dan por buenas, mientras las otras dos reglas se siguen juzgando enteras. En el

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { hayDato } from './datos.js'
+import { HITOS } from '../../src/hitos/datos/index.js'
+import { suprimirTechos, zonasDeSupresion } from '../../src/hitos/suprimir.js'
+import { TIPOS_CASAS, cajaDeLaMuestra, fueraDeLaMuestra, hayDato, paqueteServido } from './datos.js'
 
 // El centro del tablero en metros del mundo (docs/puente-sucre-integracion.md)
 const CRUCE = { x: 369, z: 1299 }
@@ -59,19 +61,17 @@ test('en la calle Sur 7 se dibuja el Constitución en 1889 y el Sucre metálico 
   expect(errores).toEqual([])
 })
 
-test('el cruce no le cambia la vida a ninguna casa: solo reserva su cauce', async ({ page }) => {
-  await page.goto('/?sinintro&capture&sinsw')
-  await page.waitForFunction(() => window.lab?.ready)
-  const cambiadas = await page.evaluate(async () => {
-    const [{ cargarPak }, { HITOS }, { suprimirTechos, zonasDeSupresion }] = await Promise.all([
-      import('/src/pak.js'), import('/src/hitos/datos/index.js'), import('/src/hitos/suprimir.js'),
-    ])
-    const casas = await cargarPak('datos/ciudad.pak', { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array })
-    const sin = suprimirTechos(casas, zonasDeSupresion(HITOS.filter(h => h.id !== 'puente-sucre')))
-    const con = suprimirTechos(casas, zonasDeSupresion(HITOS))
-    return [...con].filter((v, i) => v !== sin[i]).length
-  })
-  expect(cambiadas).toBe(0)
+// Sin página (#672): la cuenta es lógica pura sobre el paquete servido, la misma que hacía dentro de page.evaluate.
+test('el cruce no le cambia la vida a ninguna casa: solo reserva su cauce', async ({ request }) => {
+  // en el CI (la muestra de 1 km² alrededor de la plaza) no hay casas cerca del puente: no hay nada que contar
+  const { x, y } = HITOS.find(h => h.id === 'puente-sucre')
+  test.skip(fueraDeLaMuestra(await cajaDeLaMuestra(request), [x, y]), 'la muestra no llega al puente')
+  const casas = await paqueteServido(request, '/datos/ciudad.pak', TIPOS_CASAS)
+  expect(casas, 'el sitio no sirve datos/ciudad.pak').not.toBeNull()
+  const sin = suprimirTechos(casas, zonasDeSupresion(HITOS.filter(h => h.id !== 'puente-sucre')))
+  const con = suprimirTechos(casas, zonasDeSupresion(HITOS))
+  expect(con.length).toBe(casas.vida.length)
+  expect([...con].filter((v, i) => v !== sin[i]).length).toBe(0)
 })
 
 test('ningún hito va encima de una manzana: tablero, cabezas, accesos y cauce quedan fuera en 1889 y 1911', async ({ page }) => {
