@@ -3131,7 +3131,188 @@
       "Las barandas, el tablero o los estribos: el signo es gráfico. La separación entre los dos trazos (5 a 6 m) es la del dibujo, no el ancho de una obra.",
       "Lo que pasa bajo el signo de la calle Sucre: el plano no lo dibuja.",
       "Los puentes de esa vía en 1889 y 1911: no se buscaron en los planos de Mestre ni de Razetti.",
-      "La vía de La Guaira por Catia («catia»): sus cruces quedan por recorrer."
+      "La vía de La Guaira por Catia («catia»): sus cruces se recorrieron después, en «puentesCatia1936»."
+    ]
+  },
+  "puentesCatia1936": {
+    "que": "Los signos de puente que el plano DCN de 1936 (https://archive.org/details/WCWdb_18053) dibuja sobre la vía de La Guaira por Catia («catia», 5.126 m desde el empalme con el patio de Caño Amarillo, más 1.029 m al norte del vacío del dibujo). Se dibujan en src/hitos/datos/ferrocarriles-lineas.js («puentesCatia»), con la vía, desde 1936 y en 1946.",
+    "metodo": [
+      "Se recorrieron los dos tramos de «catia» sobre fuentes/derivados/1936/mosaico.tif enderezados a lo largo de su polilínea, en una tira de ±40 px a 2 px de pantalla por px del mosaico, buscando signos sobre la vía y cruces con el trazo azul de una quebrada. Los cruces con azul se contrastaron con una búsqueda automática de píxeles azules (azul − rojo > 40 y azul − verde > 10) a ±10 px de la vía, y cada uno se miró a 6 u 8 px de pantalla por px.",
+      "En cada signo, la imagen se remuestreó en un marco girado con la vía (u a lo largo, v de través), a 11 a 14 px de pantalla por px, y se leyeron las puntas y los codos de cada trazo. Se llevaron al mosaico con el mismo marco y se comprobaron dibujados encima del plano a 10 px de pantalla por px. El error de lectura es de 1 o 2 px (0,5 a 1 m).",
+      "Los cuatro primeros son el mismo signo que el del Antiguo Matadero, las quebradas Canoa y Maripérez y la vía de El Calvario: dos líneas finas, una a cada lado de la vía, con las puntas dobladas hacia afuera. El quinto es otro: una caja con diagonales en aspa entre sus dos lados largos, con las cuatro esquinas prolongadas hacia afuera. El plano no trae leyenda que nombre ninguno de los dos y no da luz, material, cota del tablero ni alzado.",
+      "La distancia por la vía se mide desde la punta de «catia» en el empalme con el patio de Caño Amarillo (7065, 5899), proyectando el centro del signo sobre la polilínea."
+    ],
+    "puentes": [
+      {
+        "donde": "quebrada al sureste de Agua Salud",
+        "rotulo": null,
+        "cruce": [
+          5255,
+          5204
+        ],
+        "mDeVia": 1018,
+        "largoTrazosM": [
+          6.2,
+          6.2
+        ],
+        "separacionM": 5.1,
+        "debajo": "Un trazo azul sin rótulo que baja del norte, entre las casas, pasa bajo el signo y se junta al sur con el del río Caroata (rotulado «Río Caroata» más al este). La vía corre ahí entre dos taludes rayados.",
+        "lectura": "El signo encierra la vía a unos 2,5 m a cada lado de su línea media. El tramo de vía bajo el signo va relleno de negro."
+      },
+      {
+        "donde": "la subida, sin cauce dibujado",
+        "rotulo": null,
+        "cruce": [
+          2429,
+          3278
+        ],
+        "mDeVia": 3289,
+        "largoTrazosM": [
+          5.0,
+          4.5
+        ],
+        "separacionM": 6.8,
+        "debajo": "No hay trazo azul ni camino. Una curva de nivel de trazos cruza la vía bajo el signo, donde las curvas de la ladera bajan hacia la vía: puede ser una vaguada seca o una alcantarilla. El plano no lo dice.",
+        "lectura": "Es el más corto de los leídos. Entre los dos trazos, dos barras cruzan la vía y cierran una caja; se dibujan solo los dos trazos, como en los demás. La línea leída de la vía queda a menos de 1 m del centro del signo."
+      },
+      {
+        "donde": "Qbda. Blandín",
+        "rotulo": "Qbda. Blandín",
+        "rotuloEn": [
+          2990,
+          1770
+        ],
+        "cruce": [
+          3241,
+          1749
+        ],
+        "mDeVia": 4613,
+        "largoTrazosM": [
+          11.4,
+          9.6
+        ],
+        "separacionM": 8.5,
+        "debajo": "La «Qbda. Blandín», rotulada al oeste a lo largo de su trazo, cruza la vía abajo, en el brazo este de la curva de Blandín.",
+        "lectura": "Los trazos son oblicuos a la vía, como el cruce, y se juntan con los dos bordes del signo de la vía: el error de lectura puede llegar a 2 px."
+      },
+      {
+        "donde": "quebrada de la curva de Blandín",
+        "rotulo": null,
+        "cruce": [
+          3236,
+          1658
+        ],
+        "mDeVia": 4662,
+        "largoTrazosM": [
+          7.8,
+          8.5
+        ],
+        "separacionM": 9.1,
+        "debajo": "Un trazo azul sin rótulo que corre de este a oeste y cruza la vía más arriba en el mismo brazo de la curva.",
+        "lectura": "Los dos trazos están corridos uno respecto del otro a lo largo de la vía, como el cruce oblicuo de la quebrada."
+      },
+      {
+        "donde": "quebrada al norte de la curva de Blandín",
+        "rotulo": null,
+        "cruce": [
+          3063,
+          1542
+        ],
+        "mDeVia": 4768,
+        "largoTrazosM": [
+          13.5,
+          15.0
+        ],
+        "separacionM": 5.4,
+        "debajo": "Un trazo azul sin rótulo que baja del norte, pasa bajo el signo, donde la vía vuelve al oeste, y se junta al sur con la quebrada anterior.",
+        "lectura": "Es otro signo: una caja de unos 14 m con diagonales en aspa entre sus dos lados largos (una celosía) y las cuatro esquinas prolongadas hacia afuera. Se dibujan los dos lados largos con las puntas, como trazos de 1 m; las diagonales no. El plano no dice si es un puente de hierro ni da su luz."
+      }
+    ],
+    "sinSigno": [
+      {
+        "donde": "trazo azul de raya y punto, a unos 775 m del patio",
+        "en": [
+          5727,
+          5276
+        ],
+        "mDeVia": 775,
+        "lectura": "Cruza la vía sin signo."
+      },
+      {
+        "donde": "quebrada que cruza la vía doble",
+        "en": [
+          2976,
+          4843
+        ],
+        "mDeVia": 2355,
+        "lectura": "Llega del este y sigue al sur de la vía, que ahí es doble; no hay signo."
+      },
+      {
+        "donde": "quebrada en la subida",
+        "en": [
+          2691,
+          2317
+        ],
+        "mDeVia": 4122,
+        "lectura": "Cruza la vía sin signo."
+      },
+      {
+        "donde": "quebrada junto al rótulo «F.C. Caracas – La Guaira»",
+        "en": [
+          2957,
+          1862
+        ],
+        "mDeVia": 4453,
+        "lectura": "Cruza la vía sin signo."
+      },
+      {
+        "donde": "quebrada al oeste de la curva de Blandín",
+        "en": [
+          2537,
+          1568
+        ],
+        "mDeVia": 5053,
+        "lectura": "Cruza la vía sin signo."
+      },
+      {
+        "donde": "primera quebrada del tramo norte, hacia La Guaira",
+        "en": [
+          1298,
+          1354
+        ],
+        "mDeVia": 560,
+        "tramo": "norte",
+        "lectura": "Cruza la vía sin signo; se mide desde la punta sur del tramo norte."
+      },
+      {
+        "donde": "segunda quebrada del tramo norte",
+        "en": [
+          997,
+          1294
+        ],
+        "mDeVia": 728,
+        "tramo": "norte",
+        "lectura": "Cruza la vía sin signo; se mide desde la punta sur del tramo norte."
+      }
+    ],
+    "otros": [
+      {
+        "donde": "camino que pasa sobre la vía",
+        "en": [
+          2871,
+          4539
+        ],
+        "mDeVia": 2520,
+        "lectura": "Un camino cruza la vía; sus bordes se estrechan y la vía se interrumpe bajo él unos 13 m. Puede ser un paso superior, pero el plano no tiene signo de puente ahí ni leyenda: no se dibuja nada y la losa sigue a ras."
+      }
+    ],
+    "anchoTrazoM": 1,
+    "noSeDibuja": [
+      "Las barandas, el tablero o los estribos: los signos son gráficos. La separación entre los dos trazos (5 a 9 m) es la del dibujo, no el ancho de una obra.",
+      "Las diagonales de la celosía al norte de la curva de Blandín.",
+      "Lo que pasa bajo el signo de la subida: el plano no dibuja cauce.",
+      "El tramo de la vía entre las dos piezas de «catia»: el plano no lo dibuja.",
+      "Los puentes de esa vía en 1889 y 1911: el plano de Mestre no llega a Catia, y en el de Razetti, cuya vía llega hasta el oeste de Agua Salud, no se buscaron."
     ]
   }
 }

@@ -295,9 +295,16 @@ function cedeAnte({ huella, corrida }, cajas) {
  *
  * Cinco cosas explican una muerte, que son los mecanismos que tiene el generador:
  *
- * 1. **El recinto de un hito cubre la casa.** Es la regla del dueño: «si es un edificio pequeño puedes agregarlo
- *    dentro de la manzana pero si es grande hay que quitar la manzana». Un hito chico se instala adentro y las casas
- *    le hacen sitio, así que la manzana sigue en pie. Los informes de retiro lo cuentan en `casasRetiradasPorHito`.
+ * 1. **El recinto de un hito cubre la casa o se mete en ella.** Es la regla del dueño: «si es un edificio pequeño
+ *    puedes agregarlo dentro de la manzana pero si es grande hay que quitar la manzana». Un hito chico se instala
+ *    adentro y las casas le hacen sitio, así que la manzana sigue en pie. Los informes de retiro lo cuentan en
+ *    `casasRetiradasPorHito` y `casasRecortadasPorHito`: la heredada que **comparte área** con el recinto de un hito en
+ *    pie termina en la época anterior y renace sin lo que el recinto le pisa, o no renace si no le queda un resto útil
+ *    (#491, `tools/heredadas-hitos-lib.mjs::heredadasEnHitos`, con el mismo `compartenArea`). Basta con eso aunque el
+ *    recinto no le cubra el centro ni ningún vértice: la esquina del Gran Hotel (#728) entra así 37,7 m² en una casa
+ *    de 618,5 m² de 1843, en 1889. **Lo que no distingue** (declarado): el generador deja tal cual la casa que comparte
+ *    menos de 0,01 m² (`ROCE_M2` de `tools/geo/heredadas_hitos.py`), y acá se excusa su muerte igual; y no comprueba
+ *    que la casa renazca recortada. Excusa algo más que el generador, nunca menos.
  * 2. **El suelo bajo la casa dejó de ser manzana**, aunque el resto siga: ahí se retiró una franja. El propio campo
  *    lo corrobora, y eso lo distingue de un hueco: un hueco deja el suelo como manzana y la casa desaparecida.
  * 3. **Un décimo o más de la huella perdió su suelo de manzana** (`fraccionQuePerdioManzana`). Es el `ROCE` del
@@ -337,6 +344,11 @@ function cedeAnte({ huella, corrida }, cajas) {
 export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], nuevas = [], cuadras = [] }) {
   const zonas = recintos.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
   const enUnRecinto = (p) => zonas.some(({ poligono, caja: [x0, y0, x1, y1] }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono))
+  // 1b: la casa que comparte área con un recinto, aunque no le cubra el centro ni un vértice (#491)
+  const recortadaPorUnHito = (huella) => {
+    const [x0, y0, x1, y1] = cajaDe(huella)
+    return zonas.some(({ poligono, caja: [a, b, c, d] }) => a < x1 && x0 < c && b < y1 && y0 < d && compartenArea(huella, poligono))
+  }
   const pisaUnHito = (k) => enUnRecinto(centroDe(antes.campo, k))
   // la manzana se retira entera: no queda en pie ninguno de sus texeles (los campos pueden tener cajas distintas)
   const sigueEnPie = (k) => hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, centroDe(antes.campo, k)))
@@ -373,7 +385,7 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], n
     // 1: el solar de un hito se la llevó. Vale el centro o cualquier vértice: medido en los datos del release
     // 324c5f9, en 1936 hay 11 muertes de 23 que el recinto solo alcanza por un vértice (y 3 de 7 en 1911).
     const centro = centroDeHuella(huella)
-    if (enUnRecinto(centro) || huella.some(enUnRecinto)) continue
+    if (enUnRecinto(centro) || huella.some(enUnRecinto) || recortadaPorUnHito(huella)) continue
     if (motivo !== 'su manzana sigue en pie') { if (motivo) sin.push({ casa, motivo }); continue }
     // de aquí abajo, la manzana sobrevive. 2: el texel de la casa dejó de ser manzana (se retiró su franja); se mira
     // su texel y no su centro crudo, porque el centro de una casa angosta contra un chaflán cae fuera de la manzana.
