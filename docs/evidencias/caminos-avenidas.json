@@ -517,12 +517,19 @@
    "nombre": "Camino de El Valle",
    "sistema": "Caminos de salida",
    "encuadre": "parcial",
-   "contradicciones": [],
+   "contradicciones": [
+    {
+     "asunto": "Por dónde baja la calle de El Portachuelo",
+     "estado": "pendiente",
+     "afirmaciones": [{"dice":"El eje L1772-0084 baja por x 9605–9640 entre y 10070 y y 10378","fuente":"plano1772"},{"dice":"La calle del tranvía baja por x 9575–9640 entre y 10160 y y 10540, a 14 m o menos del eje de 1772","fuente":"plano1911"},{"dice":"La calle que baja junto al rótulo «El Portachuelo» va por x 9659–9674, de 41 a 46 m al este de la de 1911 y a 34 m o más del eje de 1772","fuente":"plano1936"}]
+    }
+   ],
    "desconocido": [
     "Ninguna fuente escrita leída lo describe",
     "Fecha de una carretera de carruajes a El Valle",
     "Por dónde cruzaba el Guaire en 1772: el eje llega a la ribera y el plano no define un puente",
-    "Si la calle del tranvía de 1911 es el mismo camino que rotula el plano de 1889: no se compararon sus ejes"
+    "Si la calle del tranvía de 1911 es el mismo camino que rotula el plano de 1889: los dos planos lo ponen donde su calce extrapola (a más de 420 m y de 220 m del punto de control más cercano) y no se pueden comparar tramo a tramo (docs/camino-valle-270.md)",
+    "Cuál de los tres planos acierta en el lugar de la calle de El Portachuelo: hace falta un punto de control al sur del Guaire en los calces de 1889 y 1911"
    ],
    "cronologia": [
     {
@@ -586,7 +593,7 @@
      "error_m": null,
      "medible": false,
      "recorte": {"caja":[9200,9900,9700,10250]},
-     "lectura": "Rótulo «Camino del Valle» en (9330–9550, 10030–10160), sobre un doble trazo que va de (9290, 9985) a (9560, 10165), al sur de la «Estación del Ferrocarril del Valle» y del puente n.º 14. Su extremo este queda a unos 35 m del eje L1772-0084."
+     "lectura": "Rótulo «Camino del Valle» en (9330–9550, 10030–10160), entre las dos líneas de un doble trazo que sale en curva de la calle del puente n.º 14, hacia (9294, 10000), y baja al sureste hasta la esquina sur del cerco de la «Estación del Ferrocarril del Valle», en (9521, 10159), donde se junta con la calle del puente n.º 15 y sigue al marco de la hoja. Medido en diez perfiles: de 9,6 a 10,4 m, unos 10 m de línea a línea, con las letras entre las dos; la línea del noreste es también el cerco de la estación, pero la vía se separa. No se dibuja: el punto de control del calce más cercano está a unos 430 m, al norte del Guaire, y su lugar es una extrapolación (docs/camino-valle-270.md)."
     },
     {
      "anio": 1911,
@@ -601,7 +608,22 @@
      "error_m": null,
      "medible": false,
      "recorte": {"caja":[9300,8900,10200,10500]},
-     "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo» (9550, 10100)."
+     "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo». Al sur de las casas, de (9640, 10160) a (9582, 10540), el plano dibuja solo su orilla oeste en negro y la línea roja del tranvía donde iría la del este, de 8 a 10 m una de otra (veinte filas). Ese medio va a 14 m o menos del eje L1772-0084, pero queda de 41 a 46 m al oeste de la calle de 1936: los puntos de control del calce están de unos 220 a 380 m. No se dibuja (docs/camino-valle-270.md)."
+    },
+    {
+     "anio": 1936,
+     "estado": "existente",
+     "certeza": "inferida",
+     "documento": "plano1936",
+     "fuentes": ["plano1936"],
+     "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
+     "nombre": null,
+     "contradicciones": [],
+     "ancho_m": null,
+     "error_m": null,
+     "medible": false,
+     "recorte": {"caja":[9600,10300,9720,10560]},
+     "lectura": "La calle que baja de Roca Tarpeya al sur, junto al rótulo «El Portachuelo», hacia El Peaje: su medio, leído por filas entre sus dos orillas (de 7,5 a 10 m), va de (9674, 10360) a (9663, 10520). Que sea el camino de El Valle es una inferencia por el rumbo. Es el plano base: no tiene error de calce, pero el sitio no la dibuja como camino, porque en 1936 es una calle entre manzanas (docs/camino-valle-270.md)."
     }
    ]
   },
