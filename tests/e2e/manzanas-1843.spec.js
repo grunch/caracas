@@ -1,20 +1,29 @@
 import {test,expect} from '@playwright/test'
-import {gunzipSync} from 'node:zlib'
-import {decodificarPak} from '../../src/pak.js'
+import {paqueteServido} from './datos.js'
 
-test('1843 conserva tejido colonial y expansión tras el retiro exclusivo de 1772',async({page})=>{
- // tres cambios de época y de cámara que avanzan por cuadros: con render por software (CI) cada uno tarda decenas de segundos
- test.setTimeout(180_000)
- const respuesta=await page.request.get('/datos/ciudad.pak');expect(respuesta.ok()).toBe(true)
- const bytes=await respuesta.body(),b=bytes[0]===31&&bytes[1]===139?gunzipSync(bytes):bytes
- const d=decodificarPak(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),{vida:Uint32Array,paletas:Uint8Array,historia:Uint8Array},()=>{})
+// El paquete servido, decodificado en Node, con las casas en pie en 1772 y en 1843. Lo usan las dos pruebas, y las
+// dos se saltan si el release todavía no trae la continuidad.
+async function paqueteDe1843(request){
+ const d=await paqueteServido(request,'/datos/ciudad.pak',{vida:Uint32Array,paletas:Uint8Array,historia:Uint8Array})
+ expect(d,'el sitio no sirve datos/ciudad.pak').not.toBeNull()
  test.skip(!d.paletas?.some((p,i)=>p>0&&d.vida[i]%8===1&&(!(d.vida[i]>>3)||(d.vida[i]>>3)>=3)),'El release aún no incluye la continuidad de las manzanas en 1843')
  const vivos=e=>Array.from(d.vida).flatMap((v,i)=>v%8<=e&&(!(v>>3)||e<(v>>3))?[i]:[])
- const antes=vivos(1),despues=vivos(2),indices=new Set(despues)
+ return {d,antes:vivos(1),despues:vivos(2)}
+}
+
+// Sin página (#672): la continuidad de 1772 a 1843 es lógica pura sobre el paquete servido.
+test('1843 conserva tejido colonial y expansión tras el retiro exclusivo de 1772',async({request})=>{
+ const {d,antes,despues}=await paqueteDe1843(request),indices=new Set(despues)
  // Las versiones retraídas terminan en 1843; las demás deben seguir presentes.
  expect(antes.every(i=>indices.has(i)||d.vida[i]===17)).toBe(true);expect(despues.length).toBeGreaterThan(antes.length)
  expect(despues.every(i=>d.paletas[i]>0)).toBe(true)
  expect(antes.every(i=>d.historia[i*6+1]===d.historia[i*6+2])).toBe(true)
+})
+
+test('el detalle colonial de 1772 no cambia en 1843, y en 1911 sigue solo si el paquete lo continúa',async({page})=>{
+ // tres cambios de época y de cámara que avanzan por cuadros: con render por software (CI) cada uno tarda decenas de segundos
+ test.setTimeout(180_000)
+ const {d,antes}=await paqueteDe1843(page.request)
  const continua1911=antes.some(i=>d.paletas[i]>0&&(!(d.vida[i]>>3)||(d.vida[i]>>3)>4))
  const errores=[];page.on('pageerror',e=>errores.push(e.message))
  await page.goto('/?sinintro&sinsw&detallecasas=1&verbalcones')

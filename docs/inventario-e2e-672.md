@@ -156,13 +156,14 @@ original, la prueba que la sustituye y el flujo E2E que se conserva.
    advierte `CONTRIBUTING.md § Las guardias que validan datos publicados`. El paso seguro es pasarlas a pruebas de
    Playwright **sin página**, como `avenida-bolivar-1946.spec.js:18`: `page.request.get` del `.pak` y la cuenta en
    Node. Ahorran el arranque del visor sin perder los datos. Para vitest haría falta bajar la muestra también en
-   el job JS.
+   el job JS. **Migradas**: ver [Migraciones](#migraciones).
 7. **`puentes-cruces-modelos.spec.js:64`, b, unos 60 s.** Hace lo mismo con los dos cruces, más los árboles
-   (`arboles.bin`). Tiene la misma salvedad de datos y el mismo paso seguro que la anterior.
+   (`arboles.bin`). Tiene la misma salvedad de datos y el mismo paso seguro que la anterior. **Migrada**: ver
+   [Migraciones](#migraciones).
 8. **`manzanas-1843.spec.js:5`, c, unos 47 s.** La primera mitad decodifica el paquete y comprueba la continuidad
    de 1772 a 1843 en Node. La segunda cambia de época y cuenta las mallas del detalle colonial en el navegador.
    Separar la primera mitad en una prueba sin página y conservar la segunda es el ejemplo de 1946 del issue,
-   aplicado a 1843. `manzanas-1889.spec.js:6` tiene la misma forma.
+   aplicado a 1843. `manzanas-1889.spec.js:6` tiene la misma forma. **Separadas**: ver [Migraciones](#migraciones).
 
 Quedan fuera:
 
@@ -255,6 +256,68 @@ corrida (`vitest run … -t "ve el visor"`, 8 pruebas):
 | `HITOS_GEOMETRIA` gana dos hitos con los ids `casa-miranda` y `plaza-19-de-abril` | 2: las dos que niegan geometría |
 
 Sin alterar, pasan las 79 pruebas de los cuatro `tests/unit/<lugar>.test.js`.
+
+### `puente-hierro:60`, `puente-sucre:62` y `puentes-cruces-modelos:64` a Playwright sin página; `manzanas-1843:5` y `manzanas-1889:6` partidas (unos 55 s estimados por corrida completa)
+
+Estas cinco hacen cuentas sobre los datos servidos (`ciudad.pak`, `arboles.bin` y, en 1889, los campos de manzanas),
+que el job JS del CI no baja. En vitest se saltarían en el CI. Por eso siguen en Playwright, pero sin página: piden los
+datos con el fixture `request` (un `APIRequestContext`, sin Chromium) y hacen la cuenta en Node con las mismas funciones
+de `src/`, como `avenida-bolivar-1946.spec.js:18`. Los ayudantes nuevos están en `tests/e2e/datos.js`:
+`paqueteServido` decodifica un `.pak` como `cargarPak` (gzip o crudo), `bytesServidos` baja un dato y `cajaDeLaMuestra`
+reconoce la muestra por la `caja` de su manifiesto. `muertesSinR13En` (`tests/e2e/continuidad-r13-pagina.js`) pide ahora
+un `APIRequestContext` en vez de la página, y `manzanas-modernas.spec.js` le pasa `page.request`.
+
+| Aserción original | Prueba que la sustituye |
+|---|---|
+| `puente-hierro:60`, en `page.evaluate`: `cargarPak('datos/ciudad.pak')` y `suprimirTechos` con y sin el puente no difieren en ninguna casa | `puente-hierro:64`, sin página: `paqueteServido` y la misma comparación en Node, y además que `suprimirTechos` da una vida por casa |
+| `puente-sucre:62`: lo mismo con el Sucre | `puente-sucre:65`, igual |
+| `puentes-cruces-modelos:64`: lo mismo con los dos cruces de 1911; ninguna casa en pie en 1911 (`enPieEn`) ni árbol vivo en 1911 dentro de las cuatro zonas (`suprime` y `sinArboles`) | `puentes-cruces-modelos:72`, sin página: las mismas cuentas en Node, con `decodificarArboles` sobre los bytes de `bytesServidos` |
+| `manzanas-1843:5`, primera mitad (ya en Node): continuidad de 1772 a 1843 en el paquete | `manzanas-1843:15`, sin página, con las mismas aserciones |
+| `manzanas-1843:5`, segunda mitad: mallas y balcones del detalle colonial iguales en 1843; en 1911, mallas si el paquete lo continúa | `manzanas-1843:23`, con página, igual que antes |
+| `manzanas-1889:6`, primera mitad: `muertesSinR13En(…, 3)` vacía, más casas en 1889 con los datos completos, paleta y historia | `manzanas-1889:16`, sin página, con las mismas aserciones |
+| `manzanas-1889:6`, segunda mitad: el detalle colonial en 1889 y en 1911 | `manzanas-1889:31`, con página, igual que antes |
+
+**Flujo que se conserva en Chromium**: que cada puente se dibuje en sus épocas, con su marca, y que recorrer la línea de
+tiempo sobre él no rompa el render (la primera prueba de cada archivo de puentes), y el detalle colonial de las dos
+pruebas de manzanas con página. Las dos de manzanas se saltan con el mismo motivo de antes si el release no trae la
+continuidad, porque las dos llaman al mismo ayudante del archivo.
+
+**Las del puente estaban ciegas en el CI, y lo siguen**: los cuatro puentes quedan unos 800 m o más al sur del borde de la
+caja de la muestra (y de 9437 a 10122 px; la caja llega a 7839, a 0,5 m por px), así que el paquete de la muestra no tiene casas ni árboles que
+contar ahí, y las E2E pasaban sin comprobar nada. Ahora lo dicen: con la muestra se saltan con «la muestra no llega al
+puente» o «… a los cruces», declarados en `tools/guardias-de-datos-lib.mjs` como `faltan-datos`. Corren con los datos
+completos (`npm run datos:bajar`).
+
+**Lo que deja de probarse en el navegador**: que `cargarPak` (con `DecompressionStream`) y `decodificarArboles` lean lo
+mismo en Chromium que en Node. El visor los usa en cada carga (`src/main.js` y `src/arboles.js`), así que los ejercen
+todas las E2E que abren el sitio, y en vitest `decodificarPak` lo prueba `tests/unit/pak.test.js` y `decodificarArboles`,
+`tests/unit/arboles-lib.test.js`.
+
+**Las sustitutas fallan con el defecto**: con el código alterado a mano, sin commitear, y restaurado después de cada
+corrida, con los datos completos de `datos-2026-12-19-f4bbff7`:
+
+| Defecto | Falla | Con la muestra |
+|---|---|---|
+| El cauce de 1936 del Puente de Hierro mide 60 m en vez de 22 (`ANCHO_CAUCE_1936_M`) | `puente-hierro:64`: 1 casa cambia de vida | se salta |
+| El cauce del Sucre se alarga 150 m por cada cabeza y se ensancha 150 m (`puentes-sur7.js`) | `puente-sucre:65`: 32 casas | se salta |
+| El cauce de los cruces de 1911 se ensancha 100 m (`puentes-dolores-restaurador.js`) | `puentes-cruces-modelos:72`: 15 árboles en las zonas | se salta |
+| `suprimirArbolesDeHitos` no suprime nada | `puentes-cruces-modelos:72`: 11 árboles | se salta |
+| `hitosConPlanta` pierde el Gran Hotel Caracas, así que su recinto ya no excusa a las casas de 1843 | `manzanas-1889:16`: casas con «su manzana sigue en pie» | también falla |
+| `decodificarPak` invierte un bit de la vida (`^ 32` en el byte bajo de cada registro de 4 bytes) | `manzanas-1843:15` | también falla |
+
+Sin alterar, las cinco pasan con los datos completos (`5 passed`). Con la muestra pasan las dos de manzanas y las tres
+del puente se saltan. Dos defectos que probé antes no hicieron fallar nada, y por eso la tabla trae otros: ensanchar el
+cauce del Sucre a 152 m sin alargarlo no cambia ninguna casa, y correr un registro en `desordenar` corre todas las partes
+del paquete a la vez, así que las cuentas no cambian.
+
+El ahorro sale de la mediana de cada prueba retirada en los cinco runs completos y verdes de `main` del 20-12-2026
+(50577277740, 50587256837, 50598794412, 50603545782 y 50606501000; `intentos[].ms` de los `e2e-metricas-*`):
+`puente-hierro:60` 18,5 s, `puente-sucre:62` 18,4 s y `puentes-cruces-modelos:64` 18,9 s, unos **55 s**. Las
+sustitutas tardan de 0,2 a 0,7 s en esta máquina con los datos completos, y con la muestra se saltan. Las de manzanas no
+ahorran: la mitad con página sigue, y la mitad en Node ya no abría nada (0,1 a 0,6 s). Es una estimación con medianas, no
+una medición antes y después: el ahorro real en Actions falta medirlo con el resumen del job `resultado`. Los pesos de
+`tools/ci/duraciones.json` bajan eso mismo, redondeado: puente-hierro 82 → 64, puente-sucre 98 → 80 y
+puentes-cruces-modelos 179 → 160. Los de manzanas no cambian.
 
 ## Límites de la clasificación
 
