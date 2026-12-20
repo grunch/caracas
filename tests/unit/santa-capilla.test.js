@@ -1,7 +1,8 @@
 import { describe, test, expect } from 'vitest'
 import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
-import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { zonasDeSupresion, puntoEnPoligono, suprimirTechos } from '../../src/hitos/suprimir.js'
+import { empacarVida, enPieEn } from '../../src/vida.js'
 import { sanMauricio, santaCapilla, SOLAR_SANTA_CAPILLA } from '../../src/hitos/datos/santa-capilla.js'
 import { crearLienzo } from '../../src/hitos/lienzo.js'
 import { PARTES } from '../../src/hitos/partes.js'
@@ -252,7 +253,11 @@ describe('San Mauricio y la Santa Capilla por etapas (#253)', () => {
     const dentro = (h, p) => zonas(h).some((z) => puntoEnPoligono(p, z.poligono))
 
     // Assert
-    expect(santaCapilla.suprime).toEqual([SOLAR_SANTA_CAPILLA])
+    // el solar del plano de 1936 entero, más la franja de delante de la fachada (#797)
+    expect(santaCapilla.suprime).toHaveLength(1)
+    expect(area(santaCapilla.suprime[0]) * PLANO.metro ** 2).toBeCloseTo((28.7 + 5) * 43.4, 0)
+    const centroSolar = SOLAR_SANTA_CAPILLA.reduce(([sx, sy], [x, y]) => [sx + x / 4, sy + y / 4], [0, 0])
+    expect(puntoEnPoligono(centroSolar, santaCapilla.suprime[0])).toBe(true)
     expect(m2(sanMauricio.suprime)).toBeLessThan(m2(santaCapilla.suprime) * 0.7)
     expect(zonas(sanMauricio).every((z) => z.desde === 1 && z.hasta === 3)).toBe(true)
     expect(zonas(santaCapilla).every((z) => z.desde === 3 && z.hasta === 0)).toBe(true)
@@ -378,5 +383,49 @@ describe('San Mauricio y la Santa Capilla por etapas (#253)', () => {
     expect(Math.round(cima(5))).toBe(37)
     expect(cima(6)).toBe(cima(5))
     expect(f.dudas).not.toMatch(/falta ver dónde cae su letra/)
+  })
+})
+
+describe('la fachada oeste da a la calle, sin casas delante (#797)', () => {
+  // La casa 712 del release datos-2026-12-09-5a40727, en píxeles del plano: una tira de 3 a 5 m de fondo y 29 m de
+  // largo entre el pie de la fachada (a = 0) y el núcleo de la calle del oeste. El plano de 1936 dibuja ahí la calle.
+  const CASA_712 = [[8942.2998046875, 6525.8955078125], [8932.75, 6524.263671875], [8945.8203125, 6467.12158203125], [8952.1611328125, 6468.17041015625]]
+  // La casa de enfrente (1651), del otro lado de la calle, que sigue en pie
+  const CASA_1651 = [[8930.0576171875, 6464.2763671875], [8919.53125, 6510.29833984375], [8798.8359375, 6486.75], [8809.0185546875, 6440.76318359375]]
+  const casas = (anillos) => ({
+    vertices: Float32Array.from(anillos.flat(2)),
+    techos: Uint32Array.from(anillos.flatMap((a, i) => [anillos.slice(0, i).reduce((s, b) => s + b.length, 0), a.length, 0, 0])),
+    vida: Uint32Array.from(anillos.map(() => empacarVida({ nace: 1 }))),
+  })
+
+  test('la casa entre el frontis y la calle no está en pie mientras está la iglesia: 1772 a 1946', () => {
+    // Arrange
+    const zonas = zonasDeSupresion([sanMauricio, santaCapilla])
+
+    // Act
+    const [casa, enfrente] = suprimirTechos(casas([CASA_712, CASA_1651]), zonas)
+
+    // Assert
+    for (const e of [1, 2, 3, 4, 5, 6]) {
+      expect(enPieEn(casa, e), `la casa de delante en ${e}`).toBe(false)
+      expect(enPieEn(enfrente, e), `la casa de enfrente en ${e}`).toBe(true)
+    }
+  })
+
+  test('las dos reservas llegan hasta el núcleo de la calle del oeste (a = −5 m) y no lo pasan', () => {
+    // Arrange: puntos del marco de la iglesia (a hacia el este desde el pie de la fachada, b hacia el sur)
+    const [ux, uy] = [sanMauricio.eje[0] / Math.hypot(...sanMauricio.eje), sanMauricio.eje[1] / Math.hypot(...sanMauricio.eje)]
+    const px = (a, b) => [sanMauricio.x + (a * ux - b * uy) / PLANO.metro, sanMauricio.y + (a * uy + b * ux) / PLANO.metro]
+    const dentro = (h, p) => zonasDeSupresion([h]).some((z) => puntoEnPoligono(p, z.poligono))
+
+    // Assert
+    for (const h of [sanMauricio, santaCapilla]) {
+      for (const b of [-9, 0, 10]) {
+        expect(dentro(h, px(-1, b)), `${h.id}: delante del frontis, b = ${b}`).toBe(true)
+        expect(dentro(h, px(-4.5, b)), `${h.id}: al borde de la calle, b = ${b}`).toBe(true)
+        expect(dentro(h, px(-6, b)), `${h.id}: en la calle, b = ${b}`).toBe(false)
+      }
+      expect(h.sinArboles).toEqual(h.suprime)
+    }
   })
 })

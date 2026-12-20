@@ -64,6 +64,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T10.CI9 | Recalcular el plan al cambiar la base del PR (#672) | T10.CI3 | `edited` con `changes.base` recalcula el plan; editar el título o el cuerpo no corre el CI | ✅ fusionado [#777](https://github.com/grunch/caracas/pull/777) |
 | T10.CI10 | Sombra rehecha de más en acabado.spec (#672) | T10.CI8 | Calcular la esfera de lo que llega entre cuadros (los árboles) antes de repartir el mapa | ✅ fusionado [#789](https://github.com/grunch/caracas/pull/789) |
 | T10.CI11 | Inventario E2E por necesidad de navegador (#672) | T10.CI4 | `tools/ci/inventario-e2e.mjs` clasifica cada prueba en navegador, lógica pura o mixta; `docs/inventario-e2e-672.md` con candidatas para vitest y `waitForTimeout` por archivo | ✅ fusionado [#791](https://github.com/grunch/caracas/pull/791) |
+| T10.CI12 | Caducidad pisada en los tests de `ejecutar` (#672) | T10.CI10 | Los dos tests que caducan la sesión la reescriben hasta que el comando termina: una sola escritura sin cerrojo podía quedar debajo de un latido de `ejecutar` | 🔄 En revisión (#795) |
 | T10.CI13 | Resumen de tiempos del run en el workflow (#672) | T10.CI7 | Espera hasta el último check, primer fallo, minutos de runner con cancelados y cinco archivos más lentos por evento y perfil | 🔄 En revisión (#801) |
 | T32 | Fachadas procedurales por estilo: puertas, ventanas con rejas, aleros, zócalo, cornisas; LOD por distancia | T31 | a nivel de calle se distinguen los estilos | ✅ #24 |
 | T33 | Techos de teja de verdad: crujía al frente con la cumbrera paralela a la calle, alas y patio, alero o pretil según la época, teja criolla dibujada en el shader; azoteas en los públicos y los modernos; zinc en ranchos y galpones; alto de piso por estilo y por casa | T31, T31c | el perfil de tejados se ve de costado; las vistas de control (vuelo de pájaro, El Calvario, calle) se parecen al grabado de 1812, la litografía de 1839 y la foto de 1903 | ✅ #35 |
@@ -450,6 +451,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.PV | Plaza Monumental de Los Caobos (#683) | T82 | Redoma, dos fuentes y grupo escultórico interpretativo solo en 1946. Ficha y búsqueda por Plaza Venezuela. | ✅ fusionado [PR #686](https://github.com/grunch/caracas/pull/686), prueba humana pendiente |
 | T82.YER | El estadio de La Yerbera (#640) | T82 | Recinto transitable, diamante esquemático, nombre y ficha de 1936 y 1946. Ausente en 1911. | ✅ [PR #670](https://github.com/grunch/caracas/pull/670); prueba humana pendiente |
 | T82.YER2 | Tribunas del estadio de La Yerbera (#640) | T82.YER | Cinco sectores, doble nivel central en 1936 y ampliación en 1946. Colisiones limitadas a las gradas. | ✅ PR #671 fusionado |
+| T82.AU72.SM | San Mauricio 1772: la fachada oeste da a la calle (#797, auditoría #800) | T82 | La reserva de San Mauricio y de la Santa Capilla empieza 5 m delante del frontis: la casa que tapaba las puertas no está en pie en ninguna época. | 🔄 PR #804 abierto, prueba humana pendiente |
 
 ## Riesgos que el plan vigila
 
