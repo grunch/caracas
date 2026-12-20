@@ -92,8 +92,7 @@ const sumar = (obj, clave) => { obj[clave] = (obj[clave] ?? 0) + 1 }
 /** El recuento de una época y una zona ('centro', 'resto' o 'total'). */
 export function contar(registros, e, zona) {
   if (!ZONAS.includes(zona)) throw new Error(`auditoría: zona desconocida «${zona}» (${ZONAS.join(', ')})`)
-  const c = { registros: 0, estilos: {}, pisos: {}, vuelo: { cero: 0, conTope: 0, sinTope: 0, sinDato: 0 }, cubiertas: {}, patios: { conAla: 0, levantados: 0 }, paletas: { con: 0, sin: 0, sinDato: 0, distintas: 0 } }
-  const distintas = new Set()
+  const c = { registros: 0, estilos: {}, pisos: {}, vuelo: { cero: 0, conTope: 0, sinTope: 0, sinDato: 0 }, cubiertas: {}, patios: { conAla: 0, levantados: 0 }, paletas: { con: 0, sin: 0, sinDato: 0, distintas: 0, porId: {} } }
   for (const r of registros) {
     if (!enPie(r, e) || !enZona(r, zona)) continue
     const { estilo, pisos } = lectura(r, e)
@@ -111,9 +110,9 @@ export function contar(registros, e, zona) {
       if (esDePatio(estilo, r.semilla, posicion)) c.patios.levantados++
     }
     if (r.paleta === null) c.paletas.sinDato++
-    else if (r.paleta > 0) { c.paletas.con++; distintas.add(r.paleta) } else c.paletas.sin++
+    else if (r.paleta > 0) { c.paletas.con++; sumar(c.paletas.porId, r.paleta) } else c.paletas.sin++
   }
-  c.paletas.distintas = distintas.size
+  c.paletas.distintas = Object.keys(c.paletas.porId).length
   return c
 }
 
@@ -146,7 +145,7 @@ const ATRIBUTOS = Object.freeze({
   vuelo: { reparto: ({ vuelo: { cero, conTope, sinTope } }) => ({ cero, conTope, sinTope }), hay: (c) => c.vuelo.sinDato < c.registros },
   cubiertas: { reparto: (c) => c.cubiertas, hay: (c) => c.registros > 0 },
   patios: { reparto: (c) => ({ conAla: c.patios.conAla, sinAla: c.registros - c.patios.conAla }), hay: (c) => c.registros > 0 },
-  paletas: { reparto: (c) => ({ con: c.paletas.con, sin: c.paletas.sin }), hay: (c) => c.paletas.con > 0 },
+  paletas: { reparto: (c) => ({ ...c.paletas.porId, sin: c.paletas.sin }), hay: (c) => c.paletas.con > 0 },
 })
 const firma = (reparto) => JSON.stringify(Object.entries(reparto).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b)))
 const UNIFORME = 0.999

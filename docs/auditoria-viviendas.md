@@ -213,6 +213,8 @@ corrió.
 
 ### Primera etapa que cambia / que deja uniforme cada dato (total, desde estilos)
 
+Las paletas se comparan por identificador. El JSON guarda su frecuencia en `porId` y la cobertura por separado. En 1946 todos los registros publicados tienen paleta colonial, pero se conservan 36 identificadores. El retiro cambia el reparto sin volverlo uniforme.
+
 Cada celda: la primera etapa cuyo reparto difiere del de la anterior / la primera en que un valor cubre el 99,9 % de los registros (si en la fuente no lo cubría, o era otro valor). — = no pasa.
 
 | Época | estilos | pisos | vuelo | cubiertas | patios | paletas |
@@ -222,7 +224,7 @@ Cada celda: la primera etapa cuyo reparto difiere del de la anterior / la primer
 | 1889 | manzanas-1889 / manzanas-1889 | manzanas-1889 / — | manzanas-1889 / manzanas-1889 | manzanas-1889 / manzanas-1889 | manzanas-1889 / manzanas-1889 | retiro-1889 / — |
 | 1911 | retiro-1911 / retiro-1911 | retiro-1911 / — | retiro-1911 / retiro-1911 | retiro-1911 / retiro-1911 | retiro-1911 / retiro-1911 | — / — |
 | 1936 | retiro-1936 / retiro-1936 | retiro-1936 / retiro-1936 | retiro-1936 / retiro-1936 | retiro-1936 / retiro-1936 | retiro-1936 / — | — / — |
-| 1946 | mapa-1946 / retiro-1946 | mapa-1946 / retiro-1946 | mapa-1946 / retiro-1946 | mapa-1946 / retiro-1946 | mapa-1946 / — | retiro-1946 / retiro-1946 |
+| 1946 | mapa-1946 / retiro-1946 | mapa-1946 / retiro-1946 | mapa-1946 / retiro-1946 | mapa-1946 / retiro-1946 | mapa-1946 / — | retiro-1946 / — |
 
 ### Cada etapa del pipeline, total
 

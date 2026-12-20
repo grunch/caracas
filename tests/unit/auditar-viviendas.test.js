@@ -148,7 +148,7 @@ describe('el recuento por época y zona', () => {
       vuelo: { cero: 2, conTope: 1, sinTope: 1, sinDato: 0 },
       cubiertas: { teja: 2, azotea: 1, zinc: 1 },
       patios: { conAla: 2, levantados: 2 },
-      paletas: { con: 2, sin: 2, sinDato: 0, distintas: 2 },
+      paletas: { con: 2, sin: 2, sinDato: 0, distintas: 2, porId: { 3: 1, 9: 1 } },
     })
   })
 
@@ -203,6 +203,14 @@ describe('en qué etapa cambia o se vuelve uniforme cada dato', () => {
     expect(en1843.pisos).toEqual({ fuente: 'estilos', cambia: null, uniforme: null })
     // la paleta aparece en «manzanas»: esa es su fuente
     expect(en1843.paletas.fuente).toBe('manzanas')
+  })
+
+  it('detecta la pérdida de variedad aunque todas las casas conserven paleta', () => {
+    const etapa = (nombre, paletas) => ({
+      nombre, porEpoca: informePorEpoca(registrosDeJson({ ...uniforme, paletas }, PLANO)),
+    })
+    const p = perdidas([etapa('original', [1, 2]), etapa('reordenada', [2, 1]), etapa('final', [1, 1])])
+    expect(p.find((x) => x.año === 1843).paletas).toEqual({ fuente: 'original', cambia: 'final', uniforme: 'final' })
   })
 
   it('también es uniforme el dato que pasa de un valor único a otro (vuelo sin tope → vuelo 0)', () => {
