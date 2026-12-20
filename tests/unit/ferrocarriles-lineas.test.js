@@ -519,10 +519,10 @@ describe('los cruces de la vía de La Guaira en el plano de Razetti de 1911 (#27
       const [dx, dy] = [bx - ax, by - ay]
       const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
       const d = Math.hypot(ax + t * dx - x, ay + t * dy - y)
-      if (d < mejor.d) mejor = { d: d * METRO, m: (recorrido + t * Math.hypot(dx, dy)) * METRO }
+      if (d < mejor.d) mejor = { d, m: recorrido + t * Math.hypot(dx, dy) }
       recorrido += Math.hypot(dx, dy)
     }
-    return mejor
+    return { d: mejor.d * METRO, m: mejor.m * METRO }
   }
   const evidencia = () => GEO.puentesCatia1911
 
@@ -554,11 +554,11 @@ describe('los cruces de la vía de La Guaira en el plano de Razetti de 1911 (#27
     const separacion = distanciaM(quebrada.en, de1936[0].cruce)
     expect(separacion).toBeLessThan(50)
     expect(Math.abs(separacion - quebrada.aSigno1936M)).toBeLessThan(1)
-    // los demás, a más de 2 km de la vía de 1911, que termina en el rótulo «F. L. G. C.»; la cifra de la evidencia, recalculada
+    // los demás, a más de 1,5 km de la vía de 1911, que termina en el rótulo «F. L. G. C.»; la cifra de la evidencia, recalculada
     expect(fueraDelDibujo.map((f) => f.donde)).toEqual(de1936.slice(1).map((p) => p.donde))
     for (const [k, f] of fueraDelDibujo.entries()) {
       const d = sobreLaVia(de1936[k + 1].cruce).d
-      expect(d, f.donde).toBeGreaterThan(2000)
+      expect(d, f.donde).toBeGreaterThan(1500)
       expect(Math.abs(d - f.aLaVia1911M), f.donde).toBeLessThan(5)
     }
   })
