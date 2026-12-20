@@ -13,7 +13,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
 import { plazasEstatuas } from '../../src/hitos/datos/plazas-estatuas.js'
-import { marcasDelMapa, vidaEnLaEscena } from './escena-sin-navegador.js'
+import { marcasDelMapa, vidaEnLaEscena, PLAZO_ESCENA_MS } from './escena-sin-navegador.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -204,5 +204,5 @@ describe('la marca y el suelo, como los ve el visor', () => {
     expect(medido).not.toBeNull()
     expect(medido.vertices).toBeGreaterThan(0)
     expect(medido.nace).toEqual([4]) // 4 = 1911: ni antes, ni en dos tandas
-  })
+  }, PLAZO_ESCENA_MS)
 })

@@ -22,10 +22,17 @@ export const marcasDelMapa = (id) => MARCAS_DEL_MAPA
 /** La marca entera de `window.lab.marcasDelMapa` con ese id (la primera), para leer su posición. */
 export const marcaDelMapa = (id) => MARCAS_DEL_MAPA.find((m) => m.id === id)
 
+/**
+ * Plazo de la prueba que arma la escena: aquí tarda unos 4 s y en el CI pasa de los 5 s por omisión de vitest (como en
+ * tests/unit/maternidad.test.js); 20 s deja margen sin tapar una regresión grande.
+ */
+export const PLAZO_ESCENA_MS = 20_000
+
 let escena = null
 /**
  * Los arrays que el worker le manda a `window.lab.hitos` (src/main.js: `pedirHitos({ plano })`, sin `soloSilencio`),
- * de donde sale `userData.rangos`. Tarda unos 4 s: se arman una sola vez por archivo de test.
+ * de donde sale `userData.rangos`. Se arman una sola vez por archivo de test; la prueba que los pide lleva
+ * `PLAZO_ESCENA_MS`.
  */
 export const hitosDeLaEscena = () => (escena ??= datosDeHitos(PLANO))
 

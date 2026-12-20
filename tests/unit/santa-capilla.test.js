@@ -11,7 +11,7 @@ import { FICHAS } from '../../src/fichas-datos.js'
 import { normalizarMarcas, nombreEn } from '../../src/marcas.js'
 import { crearCoords } from '../../src/coords.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
-import { marcasDelMapa, marcaDelMapa, idsDeLaEscena } from './escena-sin-navegador.js'
+import { marcasDelMapa, marcaDelMapa, idsDeLaEscena, PLAZO_ESCENA_MS } from './escena-sin-navegador.js'
 
 const PLANO = { ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] }
 const coords = crearCoords(PLANO)
@@ -445,5 +445,5 @@ describe('la marca y los dos hitos, como los ve el visor', () => {
 
   test('San Mauricio y la Santa Capilla tienen rango en la malla de hitos de la escena', () => {
     expect(idsDeLaEscena()).toEqual(expect.arrayContaining(['san-mauricio', 'santa-capilla']))
-  })
+  }, PLAZO_ESCENA_MS)
 })
