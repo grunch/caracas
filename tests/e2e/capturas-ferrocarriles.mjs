@@ -26,6 +26,10 @@ const VISTAS = {
   // (5775, 8623).
   'callejon-g-arriba': { x: -1266, z: 662, dist: 70, yaw: 0, pitch: 1.2 },
   'sucre-arriba': { x: -1597, z: 892, dist: 45, yaw: 0, pitch: 1.2 },
+  // Los de la vía de Catia en 1936: la curva de Blandín, con sus tres signos, hacia (3150, 1650), y el de la quebrada al
+  // sureste de Agua Salud en (5255, 5204).
+  'blandin-arriba': { x: -2909, z: -2595, dist: 140, yaw: 0, pitch: 1.2 },
+  'agua-salud-puente-arriba': { x: -1857, z: -818, dist: 45, yaw: 0, pitch: 1.2 },
   // Las vías de 1889 fuera de los patios: La Guaira junto al río Caroata en (6700, 5820); el túnel de El Calvario en
   // (7010, 7120); El Guarataro en (6500, 7900); el Central al este en (14130, 7710); El Valle en (9050, 9850).
   'lg-norte-arriba': { x: -1134, z: -510, dist: 350, yaw: 0, pitch: 1.2 },

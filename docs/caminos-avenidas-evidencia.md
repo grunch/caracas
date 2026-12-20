@@ -96,7 +96,7 @@ la distancia entre las dos orillas que dibuja:
 | Vía en 1936 | Secciones | Ancho de la etapa | Después del ensanche |
 |---|---|---:|---:|
 | Avenida Sucre, de (2600, 4484) a (4200, 4881) | 8,8 m en x 2620; 10 m en x 3800 | 9,5 m | 26 m (1952) |
-| Avenida San Martín, al suroeste de Alcabala | 16 m en x 5200; 15,5 m en x 4630 | 16 m | 30 m (1954) |
+| Avenida San Martín, al suroeste de Alcabala | 16 m en x 5200; 15,5 m en x 4630, hasta el frente de los solares (10 m hasta la línea de la calle; ver [`san-martin-suroeste-275.md`](san-martin-suroeste-275.md)) | 16 m; 11 m al oeste de x 4790 | 30 m (1954) |
 | «Sur Ocho», de la Plaza Italia a Capuchinos | 13,5 m en x 6080; 12,4 m en y 8530 | 13 m | 30 m (1954) |
 
 En la avenida Sucre las dos líneas no son fachadas: las casas quedan atrás y sueltas, así que es el ancho de la vía
