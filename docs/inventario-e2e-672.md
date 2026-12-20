@@ -138,15 +138,17 @@ original, la prueba que la sustituye y el flujo E2E que se conserva.
 2. **`santa-capilla.spec.js:12`, b, unos 27 s.** Comprueba `[hito, nace, px, py]` de la marca y que los dos hitos
    estén en la malla. La marca sale de `normalizarMarcas(MARCAS, { hitos, coords })` y los rangos de
    `construirHitos`. `tests/unit/santa-capilla.test.js` ya usa las dos funciones: faltan dos aserciones.
+   **Migrada**: ver [Migraciones](#migraciones).
 3. **`plaza-19-de-abril.spec.js:6`, b, unos 21 s.** La marca nace en 1911, sin hito, y no hay rango propio.
    `tests/unit/plaza-19-de-abril.test.js` ya comprueba que no lleva hito y que nace en 4. Probablemente sobra:
-   confirmar aserción por aserción y retirarla.
+   confirmar aserción por aserción y retirarla. **Migrada**: ver [Migraciones](#migraciones).
 4. **`plaza-republica-paraiso.spec.js:6` y `:13`, b, unos 15 s cada una.** `:13` mide los vértices del hito y su
    vida desde 1911, lo mismo que `tests/unit/plaza-republica-paraiso.test.js` con `construirHitos` («desde 1911 está
    y no cambia hasta 1946»). `:6` agrega que la marca sale del hito, y es una línea en ese test.
+   **Migradas**: ver [Migraciones](#migraciones).
 5. **`casas-coloniales-centro.spec.js:17`, b, unos 17 s.** Las tres casas tienen marca sin hito y no tienen rango.
    `tests/unit/casas-coloniales-centro.test.js` ya lo comprueba («tiene marca con punto propio, sin hito que la
-   sostenga» y «no debe haber un hito»). Candidata a retirarse.
+   sostenga» y «no debe haber un hito»). Candidata a retirarse. **Migrada**: ver [Migraciones](#migraciones).
 6. **`puente-hierro.spec.js:60` y `puente-sucre.spec.js:62`, b, unos 41 y 33 s.** Importan `src/pak.js` y
    `src/hitos/suprimir.js` dentro de `page.evaluate` y comparan `suprimirTechos` con y sin el puente sobre el
    `ciudad.pak` servido. Es lógica pura, pero necesita la muestra, y **el job JS del CI no la baja** (solo los E2E
@@ -198,6 +200,57 @@ esa vista (el reparto de carteles lo prueba `marcas.spec.js` en general, no luga
 **Las sustitutas fallan con el defecto**: con `src/fichas.js` alterado a mano, sin commitear, fallan las diez si
 `cuando` usa el año de la época anterior; ocho (todas menos `issue-97` y `issue-101`) si rige siempre el primer
 párrafo; seis si el título es siempre el último nombre. Sin alterar, pasan las 27 pruebas de `tests/unit/issue-*`.
+
+### `santa-capilla:12`, `plaza-19-de-abril:6`, `plaza-republica-paraiso:6` y `:13`, `casas-coloniales-centro:17` (5 pruebas, unos 55 s por corrida completa)
+
+Las cinco leían de `window.lab` lo que el visor arma con funciones puras: `marcasDelMapa` y los rangos (y `aVida`) de
+la malla de hitos. Pasan a un `describe` «…como la(s) ve el visor» al final del `tests/unit/<lugar>.test.js` de cada
+una, con el ayudante `tests/unit/escena-sin-navegador.js`, que calcula lo mismo que `src/main.js`:
+`normalizarMarcas(MARCAS, { hitos: HITOS_LIVIANOS, coords })` y `datosDeHitos(plano)` (src/hitos-pedido.js), que es lo
+que el worker manda a `window.lab.hitos`. Las fichas de esos cuatro specs (abrir el panel y cambiar de época) siguen en
+Playwright.
+
+El inventario estimaba unos 95 s repartiendo la mediana de cada archivo en partes iguales entre sus pruebas. Lo
+medido es menos: la mediana de cada prueba en los cinco runs completos de `main` del 19 y el 20-12-2026 (50487990461,
+50566488853, 50577277740, 50587256837 y 50598794412; `intentos[].ms` de los `e2e-metricas-*`) da 10,6 + 11,9 + 10,7 +
+10,9 + 11,0 = **55 s**. Las fichas que quedan son las lentas (la de la Santa Capilla, 45 s). Los pesos de
+`tools/ci/duraciones.json` bajan eso mismo, redondeado: santa-capilla 54 → 43, plaza-19-de-abril 42 → 30,
+plaza-republica-paraiso 44 → 22 y casas-coloniales-centro 68 → 57.
+
+| Aserción original (Chromium) | Prueba que la sustituye (vitest) |
+|---|---|
+| `santa-capilla:12`: `[hito, nace, px, py]` de la marca es `['santa-capilla', 1, 8949, 6487]` | `marcasDelMapa('santa-capilla')` es `[['santa-capilla', 'santa-capilla', 1, 0]]` y `[px, py]` de la marca es `[8949, 6487]` (más estricta: también exige una sola marca y que no muera) |
+| `santa-capilla:12`: los ids de `lab.hitos.userData.rangos` contienen `san-mauricio` y `santa-capilla` | `idsDeLaEscena()`, los rangos de `datosDeHitos(PLANO)` |
+| `plaza-19-de-abril:6`: las marcas con ese id son `[[id, null, 4, 0]]` | `marcasDelMapa(ID)` es `[[ID, null, 4, 0]]` |
+| `plaza-19-de-abril:6`: ningún rango de la malla lleva ese id | `tieneGeometria(ID)` es falso: ningún hito de `HITOS_GEOMETRIA`, de donde salen los rangos de toda malla de hitos (también la de 1946), lleva ese id |
+| `plaza-republica-paraiso:6`: las marcas con ese id son `[[id, id, 4, 0]]` | `marcasDelMapa(ID)` es `[[ID, ID, 4, 0]]` |
+| `plaza-republica-paraiso:13`: el rango existe, tiene vértices y la x de `aVida` es 4 en todos | `vidaEnLaEscena(ID)`: rango de `datosDeHitos(PLANO)`, vértices > 0 y `vidas[2i]` es `[4]` |
+| `casas-coloniales-centro:17`: `[id, hito, nace, muere]` de las tres casas, sin hito, con muere 0, 0 y 5 | `marcasDelMapa(id)` de cada una, una sola marca con la misma tupla |
+| `casas-coloniales-centro:17`: ninguna tiene rango en la malla | `tieneGeometria(id)` es falso para las tres |
+
+**Flujo que se conserva en Chromium**: las fichas de los cuatro lugares por época (`santa-capilla.spec.js`,
+`plaza-19-de-abril.spec.js`, `plaza-republica-paraiso.spec.js` y las tres de `casas-coloniales-centro.spec.js`), y que
+`window.lab.marcasDelMapa` y `window.lab.hitos` existan y lleguen a la escena, que lo comprueban esas mismas pruebas al
+esperar `window.lab.ready` y otras como `hitos.spec.js`.
+
+**Lo que deja de probarse en el navegador**: que la malla que el worker transfiere al visor conserve esos rangos y esa
+`aVida` en esta plaza concreta (lo prueba `tests/unit/hitos-pedido.test.js` en general: los arrays del worker son los
+de `datosDeHitos`), y el build con `HITOS_LIVIANOS` en JSON (`tools/rendimiento/hitos-livianos-vite.mjs`, con sus
+propios tests) en vez del módulo de `src/`.
+
+**Las sustitutas fallan con el defecto**: con el código alterado a mano, sin commitear, y restaurado después de cada
+corrida (`vitest run … -t "ve el visor"`, 8 pruebas):
+
+| Defecto | Fallan |
+|---|---|
+| `datosDeHitos` arma solo los hitos que nacen antes de 1889 (`h.nace<3` en vez de `<6`) | 2: los rangos de la Santa Capilla y el suelo de la Plaza La República |
+| `normalizarMarcas` pierde el hito (`hito: null`) | 2: las marcas de la Santa Capilla y de la Plaza La República |
+| `normalizarMarcas` ignora `muere` | 1: las tres casas (la del Conde muere en 1936) |
+| `normalizarMarcas` repite las marcas sin hito que nacen en 1911 | 1: la marca de la Plaza 19 de Abril |
+| `compactarHitos` adelanta una época el nacimiento de cada vértice | 1: el suelo de la Plaza La República |
+| `HITOS_GEOMETRIA` gana dos hitos con los ids `casa-miranda` y `plaza-19-de-abril` | 2: las dos que niegan geometría |
+
+Sin alterar, pasan las 79 pruebas de los cuatro `tests/unit/<lugar>.test.js`.
 
 ## Límites de la clasificación
 
