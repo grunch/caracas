@@ -161,6 +161,7 @@ let esperaDelContexto = 0
 let alVolver = null // qué hacer cuando vuelva el contexto; la pérdida se anota una sola vez, al perderlo
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
+  laboratorio?.cerrar()
   alVolver ??= alPerder({ minimo, almacen: pestaña, perdidas })
   esperaDelContexto = setTimeout(avisarSinMemoria, ESPERA_DEL_CONTEXTO_MS)
 })
@@ -1157,5 +1158,6 @@ function cuadriculaProvisoria() {
 }
 
 if (conLaboratorio) import('./graficos/laboratorio.js').then(({ abrirLaboratorio }) => {
+  if (alVolver || gl.isContextLost()) return
   laboratorio = abrirLaboratorio(window.lab, params, () => { laboratorio = null })
 }).catch(e => console.warn('laboratorio:', e))
