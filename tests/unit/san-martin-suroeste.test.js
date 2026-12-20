@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { salidas } from '../../src/corredores.js'
+import { plazoletas, salidas } from '../../src/corredores.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { registroDelProyecto } from '../../tools/red-vial.mjs'
 
@@ -61,13 +61,11 @@ test('cada perfil medido cabe en ±2 m de 11 m y el eje va por el punto medio, a
   }
 })
 
-test('la franja de 16 m termina en la plazoleta de x 4790 y no se monta sobre la calle angosta', () => {
-  const eje = tramo('san-martin')[4]
-  // El último vértice queda sobre la recta que iba de (5000, 9182) a (4630, 9368), a medio píxel.
-  const [x, y] = eje.at(-1)
-  expect(x).toBe(4790)
-  expect(Math.abs(y - (9182 + ((5000 - x) * (9368 - 9182)) / (5000 - 4630)))).toBeLessThanOrEqual(0.5)
-  expect(Math.min(...eje.map(([v]) => v))).toBe(tramo('san-martin-suroeste')[4][0][0])
+test('la franja de 11 m sale del cuello oeste de la plazoleta, en x 4790', () => {
+  // La plazoleta tiene su propio contorno (docs/san-martin-plazoleta-275.md); la de 16 m ya no llega hasta aquí.
+  const [contorno] = plazoletas.find(([id]) => id === 'san-martin')[3]
+  expect(tramo('san-martin-suroeste')[4][0][0]).toBe(Math.min(...contorno.map(([x]) => x)))
+  expect(Math.min(...tramo('san-martin')[4].map(([x]) => x))).toBeGreaterThan(4790)
 })
 
 test('la franja nueva sale en 1936, sigue en 1946 y se recorre a pie', async () => {

@@ -119,6 +119,8 @@ Las demás franjas no cambian. La malla de la franja se subdivide según su larg
 
 - **El cruce de x 4350** y lo que sigue al sur y al suroeste. No se midió.
 - **La franja de 16 m entre x 4790 y x 5000.** Cruza la plazoleta y su borde sur entra unos 10 m en el solar de la
-  esquina, al sur de la línea fina, en x 4790. No choca con casas. No se revisó.
+  esquina, al sur de la línea fina, en x 4790. No choca con casas. No se revisó. **Actualización:** revisada en
+  [`san-martin-plazoleta-275.md`](san-martin-plazoleta-275.md): de x 5200 a x 4950 la calle mide 12 m y tiene su
+  franja, y la plazoleta se dibuja por su contorno.
 - **La faja del lado sur**, de x 4790 a x 4550, entre la línea fina y el frente de los solares. No se dibuja: el plano
   no dice si es acera o jardín.

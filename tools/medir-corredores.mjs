@@ -5,7 +5,8 @@ import { decodificarPak } from '../src/pak.js'
 import { crearCoords } from '../src/coords.js'
 import { choca } from '../src/a-pie.js'
 import { rejillaComoElVisor } from './choca-a-pie-lib.mjs'
-import { salidas } from '../src/corredores.js'
+import { plazoletas, salidas } from '../src/corredores.js'
+import { puntoEnPoligono } from '../src/hitos/suprimir.js'
 
 const args = process.argv.slice(2)
 const ruta = args.find(a => a !== '--json') ?? 'public/datos'
@@ -51,6 +52,30 @@ for (const epoca of [4, 5, 6]) {
     }
     if (id !== 'vega' && choques.some(Boolean)) process.exitCode = 1
     const fila = { epoca, id, muestras, choques }
+    if (args.includes('--json')) informe.push({ ...fila, conflictos })
+    else console.log(fila)
+  }
+}
+// Las plazoletas, en una rejilla de 4 px dentro del contorno y fuera de sus huecos (1936 y 1946).
+for (const epoca of [5, 6]) {
+  const rejilla = rejillaComoElVisor(datos, epoca, aMundo)
+  for (const [id, , , [contorno, ...huecos]] of plazoletas) {
+    const xs = contorno.map(([x]) => x),
+      ys = contorno.map(([, y]) => y)
+    let muestras = 0,
+      choques = 0
+    const conflictos = []
+    for (let px = Math.min(...xs); px <= Math.max(...xs); px += 4)
+      for (let py = Math.min(...ys); py <= Math.max(...ys); py += 4) {
+        if (!puntoEnPoligono([px, py], contorno) || huecos.some((h) => puntoEnPoligono([px, py], h))) continue
+        muestras++
+        const { x, z } = aMundo(px, py)
+        if (!choca(rejilla, x, z)) continue
+        choques++
+        conflictos.push({ px, py })
+      }
+    if (choques) process.exitCode = 1
+    const fila = { epoca, id: 'plazoleta-' + id, muestras, choques }
     if (args.includes('--json')) informe.push({ ...fila, conflictos })
     else console.log(fila)
   }
