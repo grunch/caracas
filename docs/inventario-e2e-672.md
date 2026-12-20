@@ -201,7 +201,7 @@ esa vista (el reparto de carteles lo prueba `marcas.spec.js` en general, no luga
 `cuando` usa el año de la época anterior; ocho (todas menos `issue-97` y `issue-101`) si rige siempre el primer
 párrafo; seis si el título es siempre el último nombre. Sin alterar, pasan las 27 pruebas de `tests/unit/issue-*`.
 
-### `santa-capilla:12`, `plaza-19-de-abril:6`, `plaza-republica-paraiso:6` y `:13`, `casas-coloniales-centro:17` (5 pruebas, unos 55 s por corrida completa)
+### `santa-capilla:12`, `plaza-19-de-abril:6`, `plaza-republica-paraiso:6` y `:13`, `casas-coloniales-centro:17` (5 pruebas, unos 55 s estimados por corrida completa)
 
 Las cinco leían de `window.lab` lo que el visor arma con funciones puras: `marcasDelMapa` y los rangos (y `aVida`) de
 la malla de hitos. Pasan a un `describe` «…como la(s) ve el visor» al final del `tests/unit/<lugar>.test.js` de cada
@@ -213,7 +213,9 @@ Playwright.
 El inventario estimaba unos 95 s repartiendo la mediana de cada archivo en partes iguales entre sus pruebas. Lo
 medido es menos: la mediana de cada prueba en los cinco runs completos de `main` del 19 y el 20-12-2026 (50487990461,
 50566488853, 50577277740, 50587256837 y 50598794412; `intentos[].ms` de los `e2e-metricas-*`) da 10,6 + 11,9 + 10,7 +
-10,9 + 11,0 = **55 s**. Las fichas que quedan son las lentas (la de la Santa Capilla, 45 s). Los pesos de
+10,9 + 11,0 = **55 s**. Es una estimación con las medianas de las pruebas retiradas, no una medición antes y después:
+el ahorro real en Actions falta medirlo con el resumen del job `resultado`. Las fichas que quedan son las lentas (la de
+la Santa Capilla, 45 s). Los pesos de
 `tools/ci/duraciones.json` bajan eso mismo, redondeado: santa-capilla 54 → 43, plaza-19-de-abril 42 → 30,
 plaza-republica-paraiso 44 → 22 y casas-coloniales-centro 68 → 57.
 
@@ -229,9 +231,11 @@ plaza-republica-paraiso 44 → 22 y casas-coloniales-centro 68 → 57.
 | `casas-coloniales-centro:17`: ninguna tiene rango en la malla | `tieneGeometria(id)` es falso para las tres |
 
 **Flujo que se conserva en Chromium**: las fichas de los cuatro lugares por época (`santa-capilla.spec.js`,
-`plaza-19-de-abril.spec.js`, `plaza-republica-paraiso.spec.js` y las tres de `casas-coloniales-centro.spec.js`), y que
-`window.lab.marcasDelMapa` y `window.lab.hitos` existan y lleguen a la escena, que lo comprueban esas mismas pruebas al
-esperar `window.lab.ready` y otras como `hitos.spec.js`.
+`plaza-19-de-abril.spec.js`, `plaza-republica-paraiso.spec.js` y las tres de `casas-coloniales-centro.spec.js`). Que la
+malla de hitos llegue a la escena no lo garantiza esperar `window.lab.ready`: si `pedirHitos` falla, `src/main.js` lo
+avisa y pone `ready` igual, con `window.lab.hitos` en `null`. Lo comprueba `hitos.spec.js` («los hitos son una sola malla
+con los atributos de su material y los uniforms de la ciudad»), y que la Santa Capilla cambie con la época en esa malla,
+«la Catedral aparece en 1772…; en la esquina de San Mauricio el edificio cambia con la época» del mismo archivo.
 
 **Lo que deja de probarse en el navegador**: que la malla que el worker transfiere al visor conserve esos rangos y esa
 `aVida` en esta plaza concreta (lo prueba `tests/unit/hitos-pedido.test.js` en general: los arrays del worker son los
