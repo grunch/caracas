@@ -218,6 +218,8 @@ suelo.setAttribute('aAncla', new BufferAttribute(new Float32Array(suelo.attribut
 if (soltarGeometriaFija) soltarArreglosAlSubir(suelo)
 scene.add(new Mesh(suelo, ciudad.material))
 
+// El relieve puede llegar durante el import de detalle colonial, antes de pedir los hitos.
+let hitos = null, hitosSilencio = null, hitosSilencioLejos = null
 const relievePedido = cargarRelieve().catch((e) => console.warn(`relieve: ${e.message}`))
 
 async function cargarRelieve() {
@@ -380,8 +382,7 @@ casasPedidas.then(() => {
 
 // --- los hitos: edificios y lugares modelados a mano, por baldosas y con los uniforms de la ciudad ---
 // (se construyen en un worker: en este hilo eran más de un segundo y medio de página congelada al arrancar)
-let hitos = null
-let hitosSilencio = null, hitosSilencioLejos = null, detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
+let detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
 // 1946 espera a El Silencio y a su entorno con un tope (#663): si lo vence, los intentos pendientes se abandonan
 // (src/pedido-reintentable.js: se cortan sus pedidos de red) y lo que contesten tarde no entra a la escena;
 // elegir 1946 otra vez los repite
