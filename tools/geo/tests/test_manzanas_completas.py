@@ -253,3 +253,30 @@ def test_la_plazuela_no_abre_el_recinto_de_un_hito_en_pie_ni_abre_nada_si_ya_tie
     assert Polygon(porId['U1']['limite']).buffer(1e-6).covers(Polygon(iglesia))
     assert 'limite' not in porId['U2']
     assert {a['plaza'] for a in r['plazuelasAbiertas']}=={'P1'}
+
+
+def test_las_casas_de_1772_no_entran_en_el_nucleo_de_las_calles_que_dibuja_el_sitio():
+    # #799: en las esquinas del oeste y el sur, la envolvente de una cuadra llegaba hasta el eje de una calle de 1772
+    # (tools/geo/referencias/1772-calles-1936.json) y la casa del borde quedaba con la punta dentro de la calzada.
+    from manzanas_completas import calzada_de_ejes
+    casa={'huella':[[100,20],[190,20],[190,60],[100,60]],'marco':[100,20,1,0,90,40,0,12],'alas':[[2,0,0,90,12]]}
+    m={'id':'borde','poligono':[[0,0],[200,0],[200,200],[0,200]],'casas':[casa]}
+    calzada=calzada_de_ejes([[[180,-50],[180,250]]],4,.5)   # eje en x = 180: el núcleo va de x = 176 a 184
+    r=recortar_y_arbolar([m],[],.5,calzada=calzada)[0]
+    (queda,)=r['casas']
+    assert Polygon(queda['huella']).intersection(calzada).area < 1e-6
+    assert Polygon(queda['huella']).bounds[2] == pytest.approx(176)          # recortada hasta el borde del núcleo
+    assert r['recorteCalzadaM2'] == pytest.approx(8 * 40 * .25)            # 8 × 40 px a 0,5 m
+    assert all(not Point(t['x'], t['y']).buffer(t['r']).intersects(calzada) for t in r['arboles'])
+    # sin calzada, la casa queda como estaba y la manzana no lleva la cuenta
+    s=recortar_y_arbolar([m],[],.5)[0]
+    assert Polygon(s['casas'][0]['huella']).bounds[2] == pytest.approx(190)
+    assert 'recorteCalzadaM2' not in s
+
+
+def test_la_calzada_de_ejes_es_el_nucleo_de_cada_tramo():
+    from manzanas_completas import calzada_de_ejes
+    nucleo=calzada_de_ejes([[[0,0],[100,0]],[[0,0],[0,100]]],4,.5)          # 4 m a 0,5 m por px: 4 px a cada lado
+    assert nucleo.contains(Point(50,3)) and not nucleo.contains(Point(50,5))
+    assert nucleo.contains(Point(3,50)) and not nucleo.contains(Point(5,50))
+    assert calzada_de_ejes([],4,.5).is_empty
