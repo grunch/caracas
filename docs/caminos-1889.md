@@ -105,7 +105,7 @@ distintos en La Guaira y 17.437 en Petare; 0 en las otras cinco épocas de cada 
 | Camino de La Guaira, La Vega | 1843 | Sus signos (la z y la +) ya están ubicados en el dibujo, pero caen fuera del calce del plano con la hoja de 1936 ([`caminos-1843.md`](caminos-1843.md)). Los de Catia y Sabana Grande sí se dibujan en 1843 (mismo documento); la salida de Candelaria hacia el Anauco y el acceso a la Alcabala del Valle, desde #751 ([`candelaria-1843.md`](candelaria-1843.md)). |
 | Camino de La Guaira | 1911 | El plano dibuja ahí una calle edificada (San Rafael, Medina, Puerta de Caracas), de 25 a 50 m al oeste del eje de 1889 (lectura a ojo); al norte, la hoja se acaba. |
 | Carretera de La Guaira («Camino de la Guayra») | 1889 | El plano solo dibuja la vía dentro del caserío de Las Tinajitas; el rótulo va sobre papel en blanco. |
-| Camino del Valle | 1889 | El doble trazo que rotula se confunde con el cerco de la estación del Ferrocarril del Valle: no se puede separar la vía. |
+| Camino del Valle | 1889 | El doble trazo se separa del cerco de la estación (unos 10 m de línea a línea, con el rótulo adentro), pero su lugar es una extrapolación del calce: el punto de control más cercano está a unos 430 m, al norte del Guaire, y los planos de 1911 y 1936 ponen la salida en otro lugar ([`camino-valle-270.md`](camino-valle-270.md)). |
 | Camino de Petare más allá de x 14473 | 1889 | El plano solo pone el nombre. |
 | Caminos de 1936 y 1946 | 1936, 1946 | Son calles del plano, y el sitio ya las tiene. |
 | Alcabalas | todas | Ningún plano dibuja un edificio de alcabala; en 1889–1946 son nombres de esquina. |
@@ -118,6 +118,6 @@ Estado al 15-12-2026 (los puntos de la primera versión que ya entraron, con su 
   de lugar (clase `sector`), en `src/caminos-datos.js` (#743); la del Valle (la w) la trajo #575.
 - La carretera de La Guaira en 1911 (la vía ocre de Las Tinajitas por Agua Salud hacia Catia): `salida-agua-salud`,
   en [`corredores.md`](corredores.md) (#717).
-- Sigue pendiente el camino del Valle, si otra lectura separa la vía del cerco de la estación.
+- Sigue pendiente el camino del Valle: la vía ya se separa del cerco (#270, [`camino-valle-270.md`](camino-valle-270.md)), pero falta un punto de control al sur del Guaire en el calce de 1889, lo que obliga a regenerar los datos.
 - Sigue pendiente la manzana `U1843-0011-A0`, que el sitio pone en 1889 donde el plano de 1889 solo dibuja el camino:
   corregirla pide regenerar los datos (R7).
