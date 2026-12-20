@@ -9,7 +9,7 @@ import { gunzipSync } from 'node:zlib'
 import {
   NOMBRE_DE_ESTILO, EPOCAS_VISIBLES, RADIO_CENTRO_M, UNIDAD, posicionDeHistoria, registrosDeJson, registrosDePak,
   enPie, lectura, contar, informePorEpoca, perdidas, trazarCasa, primeraEtapaQuePierde, diferenciasConReferencia,
-  tablaDeEpocas, tablaDePerdidas, REFERENCIA_1936, TIPOS_DEL_PAK,
+  tablaDeEpocas, tablaDePerdidas, REFERENCIA_1936, TIPOS_DEL_PAK, armarInforme, ETAPAS_DEL_PIPELINE,
 } from '../../tools/auditar-viviendas-lib.mjs'
 import { partesDeCiudad } from '../../tools/empacar-lib.mjs'
 import { codificarPak } from '../../tools/pak.mjs'
@@ -205,6 +205,13 @@ describe('en qué etapa cambia o se vuelve uniforme cada dato', () => {
     expect(en1843.paletas.fuente).toBe('manzanas')
   })
 
+  it('también es uniforme el dato que pasa de un valor único a otro (vuelo sin tope → vuelo 0)', () => {
+    const sinTope = ciudad([{ dx: 10, vida: [2, 0], historia: Array(6).fill(16) }, { dx: 20, vida: [2, 0], historia: Array(6).fill(16) }])
+    const p = perdidas([{ nombre: 'estilos', porEpoca: informePorEpoca(registrosDeJson(sinTope, PLANO)) }, etapas[2]])
+    expect(p.find((x) => x.año === 1843).vuelo).toEqual({ fuente: 'estilos', cambia: 'manzanas', uniforme: 'manzanas' })
+    expect(p.find((x) => x.año === 1843).estilos.uniforme).toBe(null)
+  })
+
   it('la tabla de pérdidas nombra la etapa o «—»', () => {
     const md = tablaDePerdidas(perdidas(etapas))
     expect(md).toMatch(/\| 1843 \| manzanas \/ manzanas \|/)
@@ -234,6 +241,14 @@ describe('el rastro de una casa por las etapas', () => {
     expect(primeraEtapaQuePierde(traza, 1, 'paleta')).toBe(null)
   })
 
+  it('no compara una época en las etapas que todavía no la procesaron (hecha)', () => {
+    const conHecha = etapas.map((e, k) => ({ ...e, hecha: [6, 1, 6][k] }))
+    const corta = { ...conHecha[1], registros: conHecha[1].registros.map((r) => ({ ...r, muere: 2 })) }
+    const t = trazarCasa([conHecha[0], corta, conHecha[2]], (r) => r.semilla === 7)
+    expect(t[1].hecha).toBe(1)
+    expect(primeraEtapaQuePierde(t, 2, 'estilo')).toBe('recorta')
+  })
+
   it('una casa que deja de estar en pie pierde el dato en esa etapa', () => {
     const muerta = [...etapas, etapa('retira', [{ semilla: 7, vida: [1, 4], historia: [16, 16, 16, 18, 18, 18], vuelo: 50, paleta: 2, patio: true }])]
     const t = trazarCasa(muerta, (r) => r.semilla === 7)
@@ -252,5 +267,44 @@ describe('las diferencias con los registros que cita #819', () => {
     expect(diferenciasConReferencia(conteo)).toEqual({
       registros: 7, pisos: { 1: -4, 2: 11 }, estilos: { colonial: -163, republicano: 170 }, vueloCero: 0,
     })
+  })
+})
+
+describe('el informe entero', () => {
+  const c = ciudad([
+    { dx: 10, vida: [1, 0], historia: Array(6).fill(byte(0, 1)), vuelo: 0, paleta: 3, patio: true },
+    { dx: 900, vida: [5, 0], historia: Array(6).fill(byte(1, 1)), vuelo: 255, paleta: 0, patio: true },
+  ])
+  const registros = registrosDeJson(c, PLANO)
+  const suprimidos = registros.map((r, k) => (k === 1 ? { ...r, hueco: 1 << 6 } : r))
+  const paquete = { version: 'datos-X', revision: 'abc', sha: 'f00', shaManifiesto: 'f00', registros, suprimidos, centroIgual: true }
+  const porEpoca = informePorEpoca(registros)
+
+  it('sin etapas: el paquete antes y después de la supresión, y las diferencias con #819', () => {
+    const { md, json } = armarInforme({ paquete })
+    expect(md).toMatch(/`datos-X`/)
+    expect(md).toMatch(/coincide con manifiesto.json: sí/)
+    expect(md).toMatch(/sale igual a recortar el pak entero: sí/)
+    expect(md).toMatch(/\| 1946 \| 2 \| 1 \| 1 \|/) // la supresión del visor
+    expect(md).not.toMatch(/Primera etapa/)
+    expect(json.diferencias1936.registros).toBe(2 - 16163)
+    expect(json.despues[5].total.registros).toBe(1)
+  })
+
+  it('con etapas: mide las pérdidas desde «estilos» y nombra el reempacado', () => {
+    const etapas = [{ nombre: 'vectorizar', porEpoca }, { nombre: 'estilos', porEpoca }, { nombre: 'retiro-1946', porEpoca }]
+    const resumenes = [{ año: 1946, resumen: { casasHeredadas: 4, casasRetiradasPorHito: 1 } }]
+    const { md, json } = armarInforme({ paquete: { ...paquete, shaManifiesto: null, centroIgual: null }, etapas, resumenes, reempacado: 'f00' })
+    expect(md).toMatch(/desde estilos/)
+    expect(md).toMatch(/da el mismo ciudad.pak: sí/)
+    expect(md).toMatch(/coincide con manifiesto.json: no se comprobó/)
+    expect(md).toMatch(/\| retiro-1946 \| 4 \| — \| — \| 1 \|/)
+    expect(json.perdidas[0].estilos.fuente).toBe('estilos')
+  })
+
+  it('las etapas del pipeline van de la vectorización al último retiro', () => {
+    expect(ETAPAS_DEL_PIPELINE[0]).toEqual({ paso: 'vectorizar', ruta: '1936/ciudad-1936.json' })
+    expect(ETAPAS_DEL_PIPELINE.at(-1)).toEqual({ paso: 'retiro-1946', ruta: 'retiro1946/ciudad.json' })
+    expect(ETAPAS_DEL_PIPELINE.map((e) => e.paso)).toContain('estilos')
   })
 })

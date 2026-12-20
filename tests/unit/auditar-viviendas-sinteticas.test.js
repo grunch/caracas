@@ -31,11 +31,11 @@ const cuadrado = (cx, cy, l = 10) => [[cx, cy], [cx + l, cy], [cx + l, cy + l], 
  * La ciudad que sale de manzanas-1772 con: generadas de 1772 (paleta > 0, vida [1, 2], como las deja
  * integrarManzanas1772) y una casa del plano de 1936 con la historia de tools/geo/estilos.py (paleta 0).
  */
-function ciudad1772() {
+function ciudad1772({ fuente = false } = {}) {
   const casas = [
     { semilla: HEREDADA, x: 1000, vida: [1, 2], historia: Array(6).fill(COL1), paleta: 7, vuelo: 0 },
     { semilla: REFORMADA, x: 1030, vida: [1, 2], historia: REFORMA, paleta: 8, vuelo: 30 },
-    { semilla: DEL_PLANO, x: 1060, vida: [2, 0], historia: REFORMA, paleta: 0, vuelo: 255 },
+    { semilla: DEL_PLANO, x: 1060, vida: [fuente ? 1 : 2, 0], historia: REFORMA, paleta: 0, vuelo: 255 },
     { semilla: RETIRADA, x: 1090, vida: [1, 2], historia: Array(6).fill(COL1), paleta: 9, vuelo: 0 },
     { semilla: RECORTADA, x: 1120, vida: [1, 2], historia: Array(6).fill(COL1), paleta: 10, vuelo: 40 },
   ]
@@ -44,7 +44,8 @@ function ciudad1772() {
     const inicio = c.vertices.length / 2
     c.vertices.push(...cuadrado(casa.x, 1000).flat())
     c.techos.push([inicio, 4, Math.floor(casa.historia[5] / 16), casa.historia[5] % 16, casa.semilla])
-    c.vida.push(casa.vida); c.historia.push(casa.historia); c.paletas.push(casa.paleta); c.vuelos.push(casa.vuelo)
+    // en la fuente, la vida que la casa tendría si cada paso la heredara tal cual
+    c.vida.push(fuente ? [casa.vida[0], 0] : casa.vida); c.historia.push(casa.historia); c.paletas.push(casa.paleta); c.vuelos.push(casa.vuelo)
     c.marcos.push([k, casa.x, 1000, 1, 0, 10, 10, 0, 3, c.alas.length, 2])
     c.alas.push([ALA.FRENTE, 0, 0, 10, 3], [ALA.PATIO, 3, 3, 10, 10])
   })
@@ -54,30 +55,35 @@ function ciudad1772() {
 const indiceDe = (ciudad, semilla, epoca) => ciudad.techos.findIndex((t, i) => t[4] === semilla && ciudad.vida[i][0] < epoca && ciudad.vida[i][1] === epoca)
 const huellaDe = (ciudad, i) => { const [inicio, n] = ciudad.techos[i]; return Array.from({ length: n }, (_, k) => ciudad.vertices.slice((inicio + k) * 2, (inicio + k) * 2 + 2)) }
 
-/** Las etapas del pipeline por las que pasan las casas, cada una con sus registros, y el pak que resulta. */
+/**
+ * Las etapas del pipeline por las que pasan las casas, cada una con sus registros, y el pak que resulta. La primera,
+ * «estilos», es la fuente: lo que cada casa debería leer en cada época. `hecha`: la última época que la etapa ya
+ * procesó (una heredada solo se alarga hasta ahí; las épocas posteriores no se comparan todavía).
+ */
 function recorrer() {
   const etapas = []
-  const anotar = (nombre, ciudad) => etapas.push({ nombre, ciudad, registros: registrosDeJson(ciudad, PLANO) })
+  const anotar = (nombre, ciudad, hecha) => etapas.push({ nombre, ciudad, hecha, registros: registrosDeJson(ciudad, PLANO) })
+  anotar('estilos', ciudad1772({ fuente: true }), 6)
   let ciudad = ciudad1772()
-  anotar('entrada (estilos + manzanas-1772)', ciudad)
+  anotar('manzanas-1772', ciudad, 1)
   ciudad = integrarManzanasEpoca(ciudad, [], 2).ciudad
-  anotar('manzanas-1843', ciudad)
+  anotar('manzanas-1843', ciudad, 2)
   // en 1889 un hito retira la manzana de RETIRADA (specs/13, R13)
   const zona = { poligono: cuadrado(1085, 995, 20) }
   ciudad = integrarManzanasEpoca(ciudad, [], 3, { retiradas: [zona] }).ciudad
-  anotar('manzanas-1889', ciudad)
+  anotar('manzanas-1889', ciudad, 3)
   // en 1911 el recinto de un hito recorta a RECORTADA (#491): sigue con la huella recortada
   const i = indiceDe(ciudad, RECORTADA, 4)
   const recortada = huellaDe(ciudad, i).map(([x, y]) => [x, Math.min(y, 1006)])
   ciudad = integrarManzanasEpoca(ciudad, [], 4, { recortadas: new Map([[i, recortada]]) }).ciudad
-  anotar('retiro-1911', ciudad)
+  anotar('retiro-1911', ciudad, 4)
   ciudad = integrarManzanasEpoca(ciudad, [], 5).ciudad
-  anotar('retiro-1936', ciudad)
+  anotar('retiro-1936', ciudad, 5)
   ciudad = integrarManzanasEpoca(ciudad, [], 6).ciudad
-  anotar('retiro-1946', ciudad)
+  anotar('retiro-1946', ciudad, 6)
   const crudo = gunzipSync(codificarPak(partesDeCiudad(ciudad)))
   const partes = decodificarPak(Uint8Array.from(crudo).buffer, TIPOS_DEL_PAK, () => {})
-  etapas.push({ nombre: 'ciudad.pak', registros: registrosDePak(partes, PLANO), partes })
+  etapas.push({ nombre: 'ciudad.pak', hecha: 6, registros: registrosDePak(partes, PLANO), partes })
   return etapas
 }
 
@@ -98,21 +104,28 @@ describe('la vivienda heredada (generada en 1772, sin reforma)', () => {
 describe('la vivienda reformada', () => {
   it('generada y heredada: la primera herencia copia la época anterior encima de la reforma (manzanas-1843)', () => {
     const t = traza(REFORMADA)
-    expect(t[0].epocas[2]).toMatchObject({ estilo: 'republicano', pisos: 1 })
-    expect(t[1].epocas[2]).toMatchObject({ estilo: 'colonial', pisos: 1 })
+    const en = (nombre) => t.find((x) => x.nombre === nombre)
+    expect(en('estilos').epocas[2]).toMatchObject({ estilo: 'republicano', pisos: 1 })
+    expect(en('manzanas-1843').epocas[2]).toMatchObject({ estilo: 'colonial', pisos: 1 })
     expect(primeraEtapaQuePierde(t, 2, 'estilo')).toBe('manzanas-1843')
     expect(primeraEtapaQuePierde(t, 3, 'estilo')).toBe('manzanas-1889')
     expect(primeraEtapaQuePierde(t, 4, 'pisos')).toBe('retiro-1911')
     expect(primeraEtapaQuePierde(t, 5, 'pisos')).toBe('retiro-1936')
-    // en 1946 no hay posición propia: la lee de 1936 y la pierde con ella
-    expect(primeraEtapaQuePierde(t, 6, 'estilo')).toBe('retiro-1936')
+    // en 1946 no hay posición propia: lee la de 1936, que ya pisó retiro-1936; la primera etapa que procesa 1946
+    // (retiro-1946) es la primera que lo muestra
+    expect(primeraEtapaQuePierde(t, 6, 'estilo')).toBe('retiro-1946')
+    const c = ETAPAS.find((e) => e.nombre === 'retiro-1936').ciudad
+    const k = c.techos.findIndex((x, i) => x[4] === REFORMADA && c.vida[i][1] === 6)
+    expect(c.historia[k][5]).toBe(COL1)
     expect(t.at(-1).epocas[5]).toEqual({ enPie: 1, estilo: 'colonial', pisos: 1, vuelo: 30, paleta: 8, patio: true })
   })
 
   it('del plano de 1936 (paleta 0): cada paso de época la saca de su época, esté o no bajo una manzana nueva', () => {
     const t = traza(DEL_PLANO)
     expect(t[0].epocas[2]).toMatchObject({ enPie: 1, estilo: 'republicano' })
-    expect(t[1].epocas[2]).toEqual({ enPie: 0 })
+    expect(t.find((x) => x.nombre === 'manzanas-1843').epocas[2]).toEqual({ enPie: 0 })
+    // manzanas-1772 reemplaza todo lo que estaba en pie en 1772 (reemplazarTodo)
+    expect(primeraEtapaQuePierde(t, 1, 'estilo')).toBe('manzanas-1772')
     expect(primeraEtapaQuePierde(t, 2, 'estilo')).toBe('manzanas-1843')
     expect(primeraEtapaQuePierde(t, 3, 'estilo')).toBe('manzanas-1889')
     expect(primeraEtapaQuePierde(t, 4, 'estilo')).toBe('retiro-1911')
