@@ -467,6 +467,29 @@ describe('el panel de la ficha y el visor de fotos', () => {
     expect(enReposo).not.toHaveBeenCalled()
   })
 
+  test('engancharFichas no espera para siempre lo que tiene prioridad: a los `plazoDespuesMs` pide en reposo igual', async () => {
+    // Arrange: el centro dio 404 y el pak entero quedó detenido, así que las primeras casas no llegan nunca
+    vi.useFakeTimers()
+    const cargar = vi.fn(() => new Promise(() => {}))
+    const enReposo = vi.fn((f) => f())
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+    try {
+      // Act
+      engancharFichas({
+        capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')),
+        partes: [cargar], enReposo, despues: new Promise(() => {}), plazoDespuesMs: 20_000,
+      })
+      await vi.advanceTimersByTimeAsync(19_999)
+
+      // Assert
+      expect(cargar).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(cargar).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test('engancharFichas pide en reposo aunque lo que tenía prioridad falle', async () => {
     // Arrange
     const cargar = vi.fn(() => new Promise(() => {}))
