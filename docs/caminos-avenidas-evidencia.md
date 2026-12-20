@@ -280,7 +280,7 @@ Lo continúa la avenida San Martín, más abajo.
 
 - El eje L1772-0084 baja por x 9605–9640 entre y 10070 y y 10378 [5]
 - La calle del tranvía baja por x 9575–9640 entre y 10160 y y 10540; de y 10160 a y 10378, donde termina el eje de 1772, queda a 14 m o menos de él [10]
-- La calle que baja junto al rótulo «El Portachuelo» va por x 9659–9674; de y 10360 a y 10520 queda de 41 a 46 m al este de la de 1911, y en y 10360 a 34 m del extremo sur del eje de 1772 [7]
+- La calle que baja junto al rótulo «El Portachuelo» va por x 9659–9674; de y 10360 a y 10520 queda de 41 a 46 m al este de la de 1911, y en y 10360, cerca de donde termina el eje de 1772, a 34 m de él [7]
 
 **No se pudo documentar:**
 
