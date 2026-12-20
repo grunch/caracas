@@ -521,7 +521,7 @@
     {
      "asunto": "Por dónde baja la calle de El Portachuelo",
      "estado": "pendiente",
-     "afirmaciones": [{"dice":"El eje L1772-0084 baja por x 9605–9640 entre y 10070 y y 10378","fuente":"plano1772"},{"dice":"La calle del tranvía baja por x 9575–9640 entre y 10160 y y 10540, a 14 m o menos del eje de 1772","fuente":"plano1911"},{"dice":"La calle que baja junto al rótulo «El Portachuelo» va por x 9659–9674, de 41 a 46 m al este de la de 1911 y a 34 m o más del eje de 1772","fuente":"plano1936"}]
+     "afirmaciones": [{"dice":"El eje L1772-0084 baja por x 9605–9640 entre y 10070 y y 10378","fuente":"plano1772"},{"dice":"La calle del tranvía baja por x 9575–9640 entre y 10160 y y 10540; de y 10160 a y 10378, donde termina el eje de 1772, queda a 14 m o menos de él","fuente":"plano1911"},{"dice":"La calle que baja junto al rótulo «El Portachuelo» va por x 9659–9674; de y 10360 a y 10520 queda de 41 a 46 m al este de la de 1911, y en y 10360 a 34 m del extremo sur del eje de 1772","fuente":"plano1936"}]
     }
    ],
    "desconocido": [
@@ -608,7 +608,7 @@
      "error_m": null,
      "medible": false,
      "recorte": {"caja":[9300,8900,10200,10500]},
-     "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo». Al sur de las casas, de (9640, 10160) a (9582, 10540), el plano dibuja solo su orilla oeste en negro y la línea roja del tranvía donde iría la del este, de 8 a 10 m una de otra (veinte filas). Ese medio va a 14 m o menos del eje L1772-0084, pero queda de 41 a 46 m al oeste de la calle de 1936: los puntos de control del calce están de unos 220 a 380 m. No se dibuja (docs/camino-valle-270.md)."
+     "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo». Al sur de las casas, de (9640, 10160) a (9582, 10540), el plano dibuja solo su orilla oeste en negro y la línea roja del tranvía donde iría la del este, de 8 a 10 m una de otra (veinte filas). De y 10160 a y 10378, donde termina el eje L1772-0084, ese medio va a 14 m o menos de él; de y 10360 a y 10520, donde se midió la calle de 1936, queda de 41 a 46 m al oeste de ella: los puntos de control del calce están de unos 220 a 380 m. No se dibuja (docs/camino-valle-270.md)."
     },
     {
      "anio": 1936,
