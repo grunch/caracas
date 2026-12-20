@@ -134,6 +134,7 @@ original, la prueba que la sustituye y el flujo E2E que se conserva.
    dos épocas. El texto por época es `contenidoDeFicha` (`src/fichas.js`) y `nombreEn` (`src/marcas.js`): sale en
    vitest, como `tests/unit/yerbera.test.js`. El clic, el panel y el cambio de época con la ficha abierta ya los
    cubren `fichas.spec.js:57` y `:80`. Es la familia con más tiempo recuperable, y es el ejemplo de ficha del issue.
+   **Migrada**: ver [Migraciones](#migraciones).
 2. **`santa-capilla.spec.js:12`, b, unos 27 s.** Comprueba `[hito, nace, px, py]` de la marca y que los dos hitos
    estén en la malla. La marca sale de `normalizarMarcas(MARCAS, { hitos, coords })` y los rangos de
    `construirHitos`. `tests/unit/santa-capilla.test.js` ya usa las dos funciones: faltan dos aserciones.
@@ -166,6 +167,37 @@ Quedan fuera:
 - **`hitos:158`**: migrarla exige rehacer en Node el levantado de casas por baldosa.
 - **`avenida-bolivar-1946:18`**: ya no abre página y tarda 1 s. Es el modelo a seguir, no una candidata.
 - **Las 30 c que solo dependen del render**: hace falta leerlas una por una.
+
+## Migraciones
+
+Cada migración registra la aserción original, la prueba que la sustituye y el flujo E2E que se conserva. Las cifras
+de arriba siguen siendo la foto de `178ccbafb`; `node tools/ci/inventario-e2e.mjs` da las de hoy.
+
+### Familia `issue-90-1772` … `issue-103-caracas` (10 pruebas, unos 199 s por corrida completa)
+
+Se retiraron los diez specs y sus pesos de `tools/ci/duraciones.json` (22 + 21 + 20 + 22 + 17 + 18 + 18 + 18 + 24 +
+19 s). Cada aserción pasó al `tests/unit/issue-*.test.js` del mismo número, con el ayudante
+`tests/unit/ficha-de-issue.js` (`fichaEn`: lo que `contenidoDeFicha` le da al panel, que lo pinta tal cual en
+`dibujar`, `src/ficha-panel.js`).
+
+| Aserción original (Chromium) | Prueba que la sustituye (vitest) |
+|---|---|
+| `#marcas .marca.ver .tag` con el nombre, con la cámara a 450 m sobre `aMundo(x, y)` | `vivaEn` en la época (`fichaEn(…).existe`) y la marca a menos de `CERCA_PX` (250 px, 125 m) de `(x, y)` |
+| `#ficha h2` tiene el nombre | `fichaEn(id, época).titulo` |
+| `#ficha .era` dice «Hacia AÑO» tras cambiar de época | `fichaEn(id, época).cuando` |
+| `#ficha .texto p.epoca.rige` contiene el texto | `fichaEn(id, época).rige`, solo el texto del párrafo: más estricto que la E2E, que también aceptaba el año del rótulo `<b>` |
+| `issue-97`: el Teatro Municipal sin marca en 1772 y la iglesia sin marca en 1889 | ya lo comprobaba el primer `it` de `tests/unit/issue-97-1772.test.js` (`vivaEn` de las dos marcas en cada época) |
+
+**Flujo que se conserva en Chromium**: tocar una marca, abrir el panel con su título enfocado, la época y el texto
+que rige (`fichas.spec.js`, «tocar una marca abre su ficha…»), y cambiar de época con la ficha abierta
+(«con la ficha abierta, al cambiar la época cambian el nombre y el texto que rige»).
+
+**Lo que deja de probarse en el navegador**: que el cartel de esas diez marcas concretas no quede tapado por otro en
+esa vista (el reparto de carteles lo prueba `marcas.spec.js` en general, no lugar por lugar).
+
+**Las sustitutas fallan con el defecto**: con `src/fichas.js` alterado a mano, sin commitear, fallan las diez si
+`cuando` usa el año de la época anterior; ocho (todas menos `issue-97` y `issue-101`) si rige siempre el primer
+párrafo; seis si el título es siempre el último nombre. Sin alterar, pasan las 27 pruebas de `tests/unit/issue-*`.
 
 ## Límites de la clasificación
 
