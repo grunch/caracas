@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { documentoDe, validarCatalogo } from '../../tools/catalogo-evidencias.mjs'
+import { salidas } from '../../src/corredores.js'
 
 const texto = (ruta) => readFileSync(new URL(`../../${ruta}`, import.meta.url), 'utf8')
 const leer = (ruta) => JSON.parse(texto(ruta))
@@ -163,9 +164,32 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
       expect(etapa(id, 1946).ancho_m, `${id} 1946: el plano reducido no deja medir`).toBeNull()
       expect(t.desconocido.join(' '), id).toMatch(/ancho anterior a 195[24]: ningún documento escrito lo da; el plano de 1936 sí lo deja medir/)
     }
-    expect([etapa('avenida:sucre', 1936).ancho_m, etapa('avenida:san-martin', 1936).ancho_m, etapa('camino:la-vega', 1936).ancho_m]).toEqual([9.5, 16, 13])
+    expect([etapa('avenida:sucre', 1936).ancho_m, etapa('avenida:san-martin', 1936).ancho_m, etapa('camino:la-vega', 1936).ancho_m]).toEqual([9.5, 13.5, 13])
     expect(posteriores.find((t) => t.id === 'moderno:sucre-tercer-tramo-1952').desde).toBe(1952)
     expect(posteriores.find((t) => t.id === 'moderno:san-martin-ampliacion-1954').desde).toBe(1954)
+  })
+
+  // #269: el registro quedó con los «16 m en x 5200» leídos a ojo, que #811 (25 perfiles, 12,69–13,83 m) y #810
+  // (21 perfiles, 11,55–12,63 m) corrigieron en el visor. La etapa de 1936 es la franja medida desde Alcabala.
+  it('la etapa de 1936 de la San Martín es la franja medida de Alcabala a x 5200, con el eje y el ancho del visor', () => {
+    const e36 = etapa('avenida:san-martin', 1936)
+    const [, , anio, ancho, eje] = salidas.find(([id]) => id === 'san-martin')
+    expect([e36.ancho_m, e36.puntos]).toEqual([ancho, eje])
+    expect(anio).toBe(1936)
+    const [x0, y0, x1, y1] = e36.recorte.caja
+    for (const [x, y] of e36.puntos) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `(${x}, ${y})`).toBe(true)
+    // los dos tramos siguientes, con su ancho y sus perfiles, y nada de la lectura a ojo
+    for (const texto of ['san-martin-alcabala-275.md', 'san-martin-plazoleta-275.md', 'san-martin-suroeste-275.md', '12 m', '11 m', '12,69 a 13,83 m'])
+      expect(e36.lectura).toContain(texto)
+    expect(e36.lectura).not.toMatch(/\b16 m\b/)
+  })
+
+  it('la tabla de anchos del documento da los perfiles de la San Martín, no la lectura a ojo de 16 m', () => {
+    const fila = documento.split('\n').find((l) => l.startsWith('| Avenida San Martín, al suroeste de Alcabala |'))
+    const [, secciones, ancho] = fila.split(' | ')
+    expect(secciones).not.toMatch(/\b1[56](,5)? m\b/)
+    for (const texto of ['12,69–13,83 m', '11,55–12,63 m', '9,87–12,90 m']) expect(secciones).toContain(texto)
+    expect(ancho).toMatch(/^13,5 m hasta x 5200/)
   })
 
   it('los anchos medianos que cita el documento son los de la medición de #303', () => {
