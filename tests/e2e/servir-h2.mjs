@@ -9,6 +9,7 @@ import { createReadStream, readFileSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { createGzip } from 'node:zlib'
 import { pipeline } from 'node:stream'
+import { relative, resolve, isAbsolute } from 'node:path'
 import { tipoDe, seComprime, aceptaGzip, archivoPedido } from '../../tools/rendimiento/servir-lib.mjs'
 
 const args = process.argv.slice(2)
@@ -23,6 +24,17 @@ if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
 if (!valorDe('--clave') || !valorDe('--certificado')) {
   console.error('faltan --clave y --certificado (ver la cabecera de este archivo)')
   process.exit(2)
+}
+// la clave no se sirve: si está dentro de la carpeta servida, cualquiera en esta máquina la podría pedir
+const dentroDe = (carpeta, archivo) => {
+  const rel = relative(resolve(carpeta), resolve(archivo))
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
+}
+for (const opcion of ['--clave', '--certificado']) {
+  if (dentroDe(raiz, valorDe(opcion))) {
+    console.error(`${opcion} está dentro de la carpeta servida (${raiz}): ponlo fuera de ella`)
+    process.exit(2)
+  }
 }
 
 const responder = (res, codigo, texto) => {

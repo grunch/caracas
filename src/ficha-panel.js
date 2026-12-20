@@ -309,6 +309,12 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
   }
 }
 
+/**
+ * Lo más que la precarga espera a `despues` (las casas del centro). En 4G lenta emulada llegan hacia los 8–12 s;
+ * el plazo solo cuenta si se traban (#663).
+ */
+const PLAZO_DESPUES_MS = 20_000
+
 /** Corre `f` cuando el navegador queda libre (con un plazo, para que no espere para siempre). */
 const enReposoDelNavegador = (f) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 1))
 
@@ -318,11 +324,11 @@ const enReposoDelNavegador = (f) => (typeof requestIdleCallback === 'function' ?
  * Los textos históricos salen del paquete de entrada (#419) y viajan por partes, un bloque por cada
  * src/*-fichas.js (src/fichas-partes.js), pedidos todos en paralelo en cuanto el navegador queda libre: no
  * cuentan en el JS que se baja al abrir, no compiten con la ciudad y ninguna ficha espera un gesto para tener su
- * texto. Con `despues` (una promesa), el reposo se cuenta desde que se cumple, falle o no: lo que tiene prioridad
- * sobre las fichas. Abrir una ficha antes de eso, o pasar sobre una marca (src/main.js), los pide enseguida.
+ * texto. Con `despues` (una promesa), el reposo se cuenta desde que se cumple, falle o no, o a los `plazoDespuesMs`
+ * si no se cumple: lo que tiene prioridad sobre las fichas. Abrir una ficha antes de eso, o pasar sobre una marca (src/main.js), los pide enseguida.
  * Las fotos llegan después, si hay manifiesto (datos/fotos.json).
  */
-export function engancharFichas({ capa, U, pedir = (url) => fetch(url), partes = partesDeFichas(), enReposo = enReposoDelNavegador, despues = null }) {
+export function engancharFichas({ capa, U, pedir = (url) => fetch(url), partes = partesDeFichas(), enReposo = enReposoDelNavegador, despues = null, plazoDespuesMs = PLAZO_DESPUES_MS }) {
   const fichas = crearFichas({
     marcas: () => capa.marcas, partes, // las marcas llegan después del primer cuadro (src/main.js): se buscan al abrir
     epocaEn: (m) => epocaAqui({ de: U.uEpocaDe.value, a: U.uEpocaA.value, ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(m.x, m.z)),
@@ -332,8 +338,13 @@ export function engancharFichas({ capa, U, pedir = (url) => fetch(url), partes =
   // del centro, src/main.js): con la red lenta, las 36 partes salían con prioridad alta en medio del pak del centro y
   // lo atrasaban 1,4 s (#663). Abrir una ficha o pasar sobre una marca las sigue pidiendo enseguida.
   const precargarEnReposo = () => enReposo(() => fichas.precargar())
-  if (despues) despues.catch(() => {}).then(precargarEnReposo)
-  else precargarEnReposo()
+  if (!despues) precargarEnReposo()
+  else {
+    // con un plazo: si el centro y la ciudad se traban (un 404 y un pak detenido), las fichas no esperan para siempre
+    let plazo = null
+    const tope = new Promise((ok) => { plazo = setTimeout(ok, plazoDespuesMs) })
+    Promise.race([despues.catch(() => {}), tope]).then(() => { clearTimeout(plazo); precargarEnReposo() })
+  }
   // el evento que lanza el visor al abrir una marca; tocar de nuevo el cartel abierto lo cierra, y con él la ficha
   addEventListener('abrirmarca', ({ detail: marca }) => (capa.abierta === marca.id ? fichas.abrir(marca) : fichas.cerrar()))
   // tocar un tren (src/trenes/capa.js): su ficha, que trae su propio contenido por época

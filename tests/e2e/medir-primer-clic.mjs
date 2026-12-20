@@ -23,11 +23,14 @@ const escenario = valor('--escenario', 'nada')
 const aLos = Number(valor('--a-los', '0'))
 const GPU = args.includes('--gpu')
 const ID_FICHA = valor('--ficha', 'catedral')
+const PLAZO_MS = 60_000 // lo más que se espera el texto de una ficha o la cámara: si no llega, se informa el fallo
 
 const nav = await chromium.launch({
   args: GPU ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit']
     : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 })
+// el navegador se cierra también si algo falla: un guion colgado no deja Chromium abierto
+try {
 const ctx = await nav.newContext({ ...opcionesDeContexto(true), ignoreHTTPSErrors: true })
 const pag = await ctx.newPage()
 const cdp = await ctx.newCDPSession(pag)
@@ -56,19 +59,28 @@ let entrada = null
 if (ENTRADA) {
   await pag.getByRole('button', { name: TEXTO_INTRO.entrar, exact: true }).click({ timeout: 300_000 })
   const cierre = ms()
-  entrada = await pag.evaluate(async (id) => {
-    const t0 = performance.now()
+  entrada = await pag.evaluate(async ({ id, plazoMs }) => {
     const lab = () => window.lab
-    while (!(lab()?.ciudad?.U.uOla.value > 0)) await new Promise((r) => setTimeout(r, 20))
+    const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
+    while (!(lab()?.ciudad?.U.uOla.value > 0)) await dormir(20)
     const ola = performance.now()
+    // la llegada de la cámara se mira aparte, desde ya: si llega mientras se espera el texto, cuenta su instante
+    let llega = null
+    const mirarCamara = setInterval(() => { if (llega === null && lab().cam.now.dist < 2500) llega = performance.now() }, 20)
     lab().fichas.abrir(id, { foco: false })
     const panel = document.querySelector('#ficha')
-    while (panel.querySelector('.faltan') || !panel.querySelector('.texto p')) await new Promise((r) => setTimeout(r, 10))
-    const texto = performance.now()
+    const conTexto = () => !panel.querySelector('.faltan') && panel.querySelector('.texto p')
+    while (!conTexto() && performance.now() - ola < plazoMs) await dormir(10)
+    const texto = conTexto() ? performance.now() : null
+    const aviso = texto === null ? panel.querySelector('.faltan')?.textContent ?? 'sin texto' : null
     lab().fichas.cerrar()
-    while (!(lab().cam.now.dist < 2500)) await new Promise((r) => setTimeout(r, 20))
-    return { olaMs: Math.round(ola), fichaTrasOlaMs: Math.round(texto - ola), llegaMs: Math.round(performance.now()) }
-  }, ID_FICHA)
+    while (llega === null && performance.now() - ola < plazoMs) await dormir(20)
+    clearInterval(mirarCamara)
+    return {
+      olaMs: Math.round(ola), fichaTrasOlaMs: texto === null ? null : Math.round(texto - ola),
+      llegaMs: llega === null ? null : Math.round(llega), ...(aviso ? { fallo: aviso } : {}),
+    }
+  }, { id: ID_FICHA, plazoMs: PLAZO_MS })
   entrada.cierreMs = cierre
 }
 if (!ENTRADA) await pag.waitForFunction(() => window.lab?.marcasDelMapa?.length > 0, null, { timeout: 300_000, polling: 50 })
@@ -79,16 +91,17 @@ const clicMs = ms()
 
 let clic = null
 if (escenario === 'ficha') {
-  const r = await pag.evaluate(async (id) => {
+  const r = await pag.evaluate(async ({ id, plazoMs }) => {
     const t = performance.now()
     window.lab.fichas.abrir(id, { foco: false })
     const panel = document.querySelector('#ficha')
     const conTexto = () => !panel.querySelector('.faltan') && panel.querySelector('.texto p')
     const primerCuadro = await new Promise((r) => requestAnimationFrame(() => r(performance.now() - t)))
-    while (!conTexto()) await new Promise((r) => setTimeout(r, 10))
+    while (!conTexto() && performance.now() - t < plazoMs) await new Promise((r) => setTimeout(r, 10))
+    if (!conTexto()) return { fallo: panel.querySelector('.faltan')?.textContent ?? 'sin texto', ms: performance.now() - t, desdeOrigen: t }
     return { conTextoMs: performance.now() - t, primerCuadroMs: primerCuadro, desdeOrigen: t }
-  }, ID_FICHA)
-  clic = { ...r, aLos: ms() - r.conTextoMs }
+  }, { id: ID_FICHA, plazoMs: PLAZO_MS })
+  clic = { ...r, aLos: ms() - (r.conTextoMs ?? r.ms) }
 } else if (escenario === 'caminar' || escenario === 'volar' || escenario === 'manejar') {
   const r = await pag.evaluate(async (nombre) => {
     const prop = { caminar: 'aPie', volar: 'enAvion', manejar: 'enCoche' }[nombre]
@@ -118,4 +131,6 @@ const tras = lista.filter((p) => p.ini >= clicMs - 50 && !/\/(plano|fotos)\//.te
 const salida = { entrada, escenario, aLos, marcasMs, clicMs, clic, marcasPag, pedidos: lista }
 console.log(JSON.stringify({ entrada, escenario, aLos, marcasMs, clicMs, clic, marcasPag, tras: tras.slice(0, args.includes('--tras') ? 12 : 0) }))
 if (valor('--salida')) writeFileSync(valor('--salida'), JSON.stringify(salida, null, 1))
-await nav.close()
+} finally {
+  await nav.close()
+}

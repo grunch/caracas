@@ -246,9 +246,11 @@ se abre porque saber cuál es exigiría un índice en el JS de entrada y una lí
 ahora **por bloque**, `fichasParteKB` (el mayor; tope 20 kB): uno que lo pase se parte en dos archivos. El total
 y cuántos bloques son se informan sin tope (15 bloques y 70,9 kB al partir: +11 kB por perder el diccionario
 común del gzip, el 0,09 % de la primera visita) y cuentan en `bytesAlAbrir` si se piden dentro de su ventana
-(4 s de quietud después del último hito): las partes arrancan a más tardar 3 s después de enganchar las fichas,
-que es mucho antes, pero una parte que siga bajando en ese momento cuenta solo lo que ya llegó, y una que no haya
-arrancado no cuenta. La medición del 03-12 dio 45 pedidos contra 33 de `main`.
+(4 s de quietud después del último hito). Al partirlas, el 03-12, las partes arrancaban a más tardar 3 s después de
+enganchar las fichas; desde T76.G5a (§ 8) esos 3 s se cuentan desde que llegan las primeras casas del centro (o, si
+se traban, desde los 20 s), que sigue siendo antes del corte. Una parte que siga bajando en ese momento cuenta solo
+lo que ya llegó, y una que no haya arrancado no cuenta. La medición del 03-12, antes de ese cambio, dio 45 pedidos
+contra 33 de `main`.
 
 **Los hitos livianos** (04-12-2026, [#422](https://github.com/grunch/caracas/issues/422), Fase A4). La geometría
 de los hitos la arma un worker, pero el hilo de la página importaba `src/hitos/datos/index.js` entero para leer
@@ -783,7 +785,8 @@ vistas en las mediciones y trajo la medición de cuadros del 14-12-2026 de § 7,
 **Las fichas se piden después de las casas del centro (T76.G5a, 20-12-2026).** Con la red lenta, el reposo de
 `requestIdleCallback` llegaba enseguida: a los ~5 s salían las 36 partes de las fichas (110 kB) con prioridad alta,
 en medio del pak del centro, el relieve y las marcas. Ahora `engancharFichas` recibe `despues` (en `src/main.js`, las
-primeras casas del centro) y cuenta el reposo desde ahí. Abrir una ficha o pasar sobre una marca las sigue pidiendo
+primeras casas del centro) y cuenta el reposo desde ahí, con un tope de 20 s por si el centro y la ciudad se traban
+(`plazoDespuesMs`; en 4G lenta las primeras casas llegan hacia los 8–13 s, así que no cambia lo medido). Abrir una ficha o pasar sobre una marca las sigue pidiendo
 enseguida. Esperar solo a que *baje* el pak del centro no sirve: las fichas compiten entonces con los hitos y la
 ola empieza 0,15 s *más tarde* que en `main`. Medido sobre `0371f1666` con los datos completos, en el teléfono emulado
 (`--movil`: CPU ×4, 4G lenta), con `--gpu`, en frío y sin service worker. La mediana (rango) de cinco corridas
