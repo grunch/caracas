@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { salidas } from '../../src/corredores.js'
 import { MARCAS_AVENIDAS } from '../../src/caminos-datos.js'
+import { FICHAS_TRANSPORTE } from '../../src/transporte-fichas.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { registroDelProyecto } from '../../tools/red-vial.mjs'
 
@@ -74,6 +75,13 @@ test('la marca de la avenida no promete 16 m en 1936', () => {
   const marca = MARCAS_AVENIDAS.find((m) => m.id === 'avenida-san-martin')
   expect(marca.nota).not.toMatch(/16 m/)
   expect(marca.nota).toMatch(/13,5 m/)
+})
+
+test('la ficha de la avenida en 1936 da los anchos medidos, no 16 m', () => {
+  // La ficha manda sobre la nota de la marca en el panel (parrafosDe, src/fichas.js).
+  const texto1936 = FICHAS_TRANSPORTE['avenida-san-martin'].textos.find(([epoca]) => epoca === 5)[1]
+  expect(texto1936).not.toMatch(/16 metros/)
+  expect(texto1936).toMatch(/13,5 metros/)
 })
 
 test('la franja sale en 1936, sigue en 1946 y se puede recorrer a pie', async () => {
