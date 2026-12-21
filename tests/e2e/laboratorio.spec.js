@@ -103,3 +103,21 @@ test('aplica los niveles de la maqueta por distancia sin modificar el encuadre d
   })
   expect(mapas).toEqual([false, true, false])
 })
+
+test('el perfil liviano distingue el tamaño proyectado de una teja y del friso', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 400 })
+  await page.goto('/?laboratorio=1&niveles=1&graficos=experimental&liviano&capture&sinsw&camara=a-pie')
+  await page.waitForFunction(() => window.lab?.laboratorio)
+  const muestra = () => page.evaluate(() => {
+    const lab = window.lab.laboratorio
+    lab.dibujar()
+    const colores = lab.escena.getObjectByName('Tejas').instanceColor.array
+    return {
+      grano: Boolean(lab.escena.getObjectByName('Friso').material.map),
+      variacion: colores.some((c, i) => c !== colores[i % 3]),
+    }
+  })
+  expect(await muestra()).toEqual({ grano: true, variacion: false })
+  await page.setViewportSize({ width: 960, height: 600 })
+  await expect.poll(muestra).toEqual({ grano: true, variacion: true })
+})
