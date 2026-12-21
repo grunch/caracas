@@ -179,8 +179,10 @@ async function alDia() {
   const elegido = elegirRelease(await api('releases?per_page=50'))
   if (!elegido) return console.log(`${REPO} no tiene ningún release de datos todavía`)
   const ref = `refs/tags/${elegido.etiqueta}`
-  // el checkout del CI es superficial: basta con el árbol de la etiqueta para comparar
-  await correr('git', ['fetch', '--quiet', '--depth=1', '--no-tags', 'origin', `+${ref}:${ref}`])
+  // el checkout del CI es superficial: basta con el árbol de la etiqueta para comparar. En un clon completo no:
+  // ahí `--depth` recorta la historia de todo el repositorio, y `git pull` cree que las ramas han divergido
+  const esSuperficial = (await correr('git', ['rev-parse', '--is-shallow-repository'])).trim() === 'true'
+  await correr('git', ['fetch', '--quiet', ...(esSuperficial ? ['--depth=1'] : []), '--no-tags', 'origin', `+${ref}:${ref}`])
   const cambiados = (await correr('git', ['diff', '--name-only', ref, 'HEAD'])).split('\n').filter(Boolean)
   const aviso = avisoDeDatos({
     etiqueta: elegido.etiqueta,
