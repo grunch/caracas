@@ -21,7 +21,7 @@ function estimar(t) {
 }
 
 // Cada objeto se factura una sola vez aunque se repita en sombras o en varias categorías.
-function inventario(dibujos, categorias, total) {
+function inventario(dibujos, categorias, total, renderer) {
   const recursos = new Map()
   for (const [nombre, objetos] of dibujos) {
     const ver = (id, tipo, coste) => {
@@ -44,7 +44,9 @@ function inventario(dibujos, categorias, total) {
       if (o.isTexture) textura(o)
       else if (o.isMaterial) {
         for (const t of Object.values(o)) textura(t)
-        for (const u of Object.values(o.uniforms ?? {})) textura(u?.value)
+        // Three guarda aquí los uniformes añadidos por onBeforeCompile, incluida la ciudad.
+        const uniformes = renderer.properties?.get(o)?.uniforms ?? o.uniforms
+        for (const u of Object.values(uniformes ?? {})) textura(u?.value)
       } else if (o.isBufferGeometry) {
         ver(o, 'geometrias')
         for (const a of Object.values(o.attributes)) atributo(a)
@@ -108,7 +110,7 @@ export function instrumentar({ renderer, scene, camera, acabado, laboratorio = (
       const sombras = new Set([...(mapa.textures ?? [mapa.texture]), mapa.depthTexture].filter(Boolean))
       dibujos.set('sombra', sombras)
     }
-    inventario(dibujos, categorias, total)
+    inventario(dibujos, categorias, total, renderer)
     return { pases: structuredClone(pases), categorias, total }
   }
   return { iniciar, leer }
