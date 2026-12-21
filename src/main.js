@@ -53,7 +53,6 @@ import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
 import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
-import { elegirGraficos } from './graficos.js'
 import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
 import { NIVELES } from './plano-niveles.js'
@@ -145,7 +144,6 @@ const minimoDelEquipo = esMinimo({ params, memoria: navigator.deviceMemory })
 const { liviano, minimo } = bajarNivel({
   liviano: minimoDelEquipo || esLiviano({ params, maxTextura, pantalla, memoria: navigator.deviceMemory }), minimo: minimoDelEquipo,
 }, perdidas)
-const graficos = elegirGraficos(params, minimo)
 const anisotropia = anisotropiaMaxima({ maxAnisotropia: renderer.capabilities.getMaxAnisotropy(), liviano, minimo })
 const soltarGeometriaFija = !params.has('arreglos') && !params.has('capture')
 renderer.setPixelRatio(proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') }))
@@ -320,18 +318,14 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 // uno detrás de otro, en vez de abrir dos (src/trabajador-unico.js)
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
-const detalleColonial = graficos.detalleColonial
-  ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
-if(detalleColonial)scene.add(detalleColonial.grupo)
-let torre = null
-if (conTorre && !minimo) {
-  try {
-    const { crearPiloto } = await import('./graficos/torre-piloto.js')
-    torre = crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo: graficos.modo, obtenerArboles: () => arboles })
-  } catch (error) {
-    console.warn('No se pudo abrir el piloto de La Torre. Se mantiene la vista clásica.', error)
-  }
-}
+const [graficos, detalleColonial, torre] = await import('./graficos/capas.js')
+  .then(m => m.cargarCapas({ params, minimo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
+    pedirCuadro, obtenerArboles: () => arboles }))
+  .catch(error => {
+    console.warn('Sin detalle gráfico', error)
+    return [{ modo: 'clasico', detalleColonial: false }, null, null]
+  })
+if (detalleColonial) scene.add(detalleColonial.grupo)
 if (torre) scene.add(...torre.grupos)
 
 const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, historia1946: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
@@ -1082,7 +1076,7 @@ if (params.has('hoy')) alternarHoy(true)
 document.body.classList.add('listo')
 listo = true
 if (crecerPedido) verCrecer()
-if (!torre && !conLaboratorio && debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
+if (!(torre && conTorre) && !conLaboratorio && debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
 // la página que embebe la vitrina espera este aviso para mandar sus órdenes, que nombran marcas: va cuando llegaron
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
@@ -1119,7 +1113,7 @@ window.lab.buscador = buscador
 // «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,
 // y con las marcas puestas en su capa
 Promise.all([hitosPedidos, marcasPedidas]).then(() => { window.lab.ready = true })
-if (torre) torre.abrir(window.lab)
+if (conTorre && torre) torre.abrir(window.lab)
 else if(detalleColonial && params.has('verbalcones'))Promise.all([casasPedidas,hitosPedidos]).then(()=>{
   if(!detalleColonial.vista)return
   levantar(true);alternarColor(true);cam.jump(detalleColonial.vista);pedirCuadro(3)

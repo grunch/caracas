@@ -146,11 +146,11 @@ function geometria(piezas) {
   return g
 }
 
-export function crearFachadas({ coords, ciudad, U, liviano = false, traza = trazarTorre(coords) }) {
+export function crearFachadas({ coords, ciudad, U, liviano = false, general = false, traza = trazarTorre(coords) }) {
   const grupo = new Group(), activo = { value: 0 }
   grupo.name = 'La Torre · fachadas'
   grupo.userData.categoria = 'fachadas'
-  const restaurar = instalarAcabados(ciudad.material, traza, activo)
+  const restaurar = instalarAcabados(ciudad.material, traza, activo, general)
   const { material, sombra } = materialesDePiezas(U, activo)
   const frentes = [], niveles = new Map()
   let listo = false

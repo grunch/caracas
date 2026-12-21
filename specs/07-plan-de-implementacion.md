@@ -273,6 +273,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.G03.6 | [Aleros](../docs/diversidad.md) (#862, #819) | G03.2 | Limitar el vuelo por distancia a vecinos y calzada | 🔄 PR #867 |
 | T82.G03.7 | [Fachadas contiguas](../docs/diversidad.md) (#863, #819) | G03.2 | Recuperar los acabados y ritmos propios de cada estilo sin cerrar patios | 🔄 PR #867 |
 | T82.G03.8 | [Auditoría de diversidad](../docs/diversidad.md) (#864, #819) | G03.2 | Contrastar seis épocas, la muestra, el centro y la supresión por hitos | 🔄 PR #867 |
+| T82.G03.9 | [Mejoras gráficas al entrar](../docs/graficos.md) (#865, #819) | G03.8 | Activar el detalle sin abrir el comparador. Respetar el perfil mínimo y el clásico explícito | 🔄 PR #868 |
 | T82.8 | **Piloto de retiro adicional en 1772**: más espacio entre manzanas, hitos fijos | T82.7 | Comparación visual de 1 m adicional por frente; otras épocas sin cambios | ✅ [PR #222](https://github.com/grunch/caracas/pull/222); generador y balcones integrados; [guía](../docs/retiro-manzanas-1772.md), pendiente publicar datos |
 | T82.9 | **Retiro en 1843** y continuidad exacta de 1772 | T82.8 | 399 manzanas, 4193 casas; otras épocas conservadas | ✅ [PR #223](https://github.com/grunch/caracas/pull/223) |
 | T82.10 | **Retiro en 1889** y continuidad de 1843 | T82.9 | 486 manzanas, 4873 casas; otras épocas conservadas | ✅ [PR #224](https://github.com/grunch/caracas/pull/224) |

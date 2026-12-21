@@ -7,7 +7,7 @@ Abrir [el piloto en color](https://caracas.city/?torre=1&graficos=experimental) 
 3. **Balcones** encuadra la esquina noroeste, con dos pisos. **La esquina** devuelve la vista a la Catedral. Estos dos botones mueven la cámara y restablecen el color. Para probar el recorrido a pie, entrar desde el menú Recorrer y usar los mismos selectores. Los botones de encuadre vuelven al salir del recorrido.
 4. Al volver a tinta, a la vista de hoy o a otro corte se ocultan las capas. Durante una transición se espera a que el relieve y el año se estabilicen.
 
-La ruta normal y el perfil mínimo omiten el módulo. El laboratorio se abre por separado. Con `?torre=1&detallecasas=1` se suprime el detalle anterior de esta manzana solo mientras lo sustituye el volumen del piloto. Las otras dos manzanas de #212 conservan su detalle. Los cambios de modo viven en la página abierta.
+La visita normal activa las cuatro capas sin abrir el panel ni mover la cámara. El modo clásico explícito y el perfil mínimo omiten el módulo en la visita normal. El laboratorio se abre por separado. Con `?torre=1&detallecasas=1` se suprime el detalle anterior de esta manzana solo mientras lo sustituye el volumen del piloto. Las otras dos manzanas de #212 conservan su detalle. Los cambios de modo viven en la página abierta.
 
 ## Qué se compara
 

@@ -56,13 +56,13 @@ const caliza = /* glsl */ `
     return muro * (0.89 + 0.19 * parche + 0.17 * grano - 0.3 * humedo);
   }`
 
-/** Solo se instala bajo la bandera. La distancia aInfo.x ya se consumió en el vértice.
+/** La distancia aInfo.x ya se consumió en el vértice.
  * En el fragmento aprovechamos el signo de su copia plana, sin interpoladores extra. */
-export function instalarAcabados(material, traza, activo) {
+export function instalarAcabados(material, traza, activo, general = false) {
   const compilar = material.onBeforeCompile, clave = material.customProgramCacheKey
   const base = clave.call(material)
   const limites = { value: bordes(traza) }
-  material.customProgramCacheKey = () => base + ':torre-v1'
+  material.customProgramCacheKey = () => base + (general ? ':ciudad-v1' : ':torre-v1')
   material.onBeforeCompile = function (s, renderer) {
     compilar.call(this, s, renderer)
     s.uniforms.uAcabadoTorre = activo
@@ -86,7 +86,7 @@ export function instalarAcabados(material, traza, activo) {
       .replace('vec3 teja(float semilla) {', '$& if (deTorre()) return arcillaTorre(semilla);')
       .replace(/* glsl */ `c *= mix(0.84, detalleTeja, cerca);`, `$&
         if (deTorre()) c *= 1.0 + cerca * (0.32 * (tono - 0.5) + 0.2 * lomo - 0.2 * labio);`)
-      .replace('mix(teja(semilla),c,0.18)', 'mix(teja(semilla), c, deTorre() ? 0.84 : 0.18)')
+      .replace('mix(teja(semilla),c,0.18)', `mix(teja(semilla), c, deTorre() ? 0.84 : ${general ? '0.55' : '0.18'})`)
   }
   material.needsUpdate = true
   return () => {

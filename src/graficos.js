@@ -1,10 +1,10 @@
-/**
- * La variante gráfica es independiente del perfil del equipo y del modo tinta/color.
- * El piloto existente sigue siendo explícito y usa una sola capa en ambas variantes.
- */
+/** La visita normal usa los acabados nuevos. Los comparadores conservan su punto de partida. */
 export function elegirGraficos(params, minimo) {
+  const visita = params.get('torre') !== '1' && params.get('laboratorio') !== '1'
+  const experimental = params.has('graficos') ? params.get('graficos') === 'experimental' : visita
+  const detalle = params.has('detallecasas') ? params.get('detallecasas') === '1' : visita && experimental
   return Object.freeze({
-    modo: params.get('graficos') === 'experimental' ? 'experimental' : 'clasico',
-    detalleColonial: !minimo && params.get('detallecasas') === '1',
+    modo: experimental ? 'experimental' : 'clasico',
+    detalleColonial: !minimo && detalle,
   })
 }
