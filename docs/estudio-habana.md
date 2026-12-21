@@ -1,6 +1,6 @@
 # La Habana de 1870 y el piloto de La Torre
 
-T82.G00.4 · [#823](https://github.com/grunch/caracas/issues/823) · [Proyecto #819](https://github.com/grunch/caracas/issues/819) · 20 de diciembre de 2026
+T82.G00.4 · [#823](https://github.com/grunch/caracas/issues/823) · [Proyecto #819](https://github.com/grunch/caracas/issues/819) · 20 y 21 de diciembre de 2026
 
 **Primera prueba propuesta.** Mantener las mismas casas, hora y cámara de U1772-0095. Cambiar por separado la variación del friso, la mezcla de las tejas y la dirección del sol. Solo después agregar volumen a los marcos y aleros. Así se puede distinguir qué mejora las vistas medias y cuánto cuesta el detalle que se aprecia a pie.
 
@@ -80,7 +80,7 @@ JS
 
 20 de diciembre de 2026, UTC. Chromium 159.0.8154.6 con Playwright, 1280 × 800, DPR 1, WebGL2 sobre ANGLE GL y GeForce RTX 2060. Los prefijos SHA-256 de las respuestas de escena, perfiles y datos coincidieron con la tabla inicial. Las huellas de las imágenes identifican esta ejecución. Las animaciones y la carga pueden cambiar los píxeles al repetirla. Las capturas se conservan fuera del sitio.
 
-### Recorrido y observaciones
+### Primera comprobación del 20 de diciembre
 
 Se usó el encuadre inicial y el acceso directo **Obispo** para fijar un punto reproducible junto al reloj y los toldos, entre Cuba y Mercaderes. El encuadre sustituye el recorrido propuesto desde Plaza de Armas. Se anotaron el perfil visible, la posición del uniforme `cameraPosition` cuando se pudo leer y las dimensiones de las vistas de dibujo. Las coordenadas están en el espacio local de La Habana.
 
@@ -89,11 +89,28 @@ Se usó el encuadre inicial y el acceso directo **Obispo** para fijar un punto r
 | [Alta, aérea](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) · 18:53:45 | Bahía a la derecha. Se distinguen crujías, patios, tejados rojizos y terrazas claras. Los puntos de negocio se agrupan por calle. | HIGH en el selector. Lienzo de 1280 × 800. | `6db9fa8647b0c8a2` |
 | Alta, a pie · 18:54:51 | El reloj sobresale a la izquierda. Bajo los toldos rojos y azules se ven arcos de colores, huecos con mostrador, balcones, sombras y juntas irregulares en el adoquín. | Posición (140,98 / 1,46 / −299,65). Dos programas de fachada con `uPlasterDetail` y `STREET_LEVEL` usaron sombras PCF. | `c7f5c207bfafe236` |
 | [Baja, aérea](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=low) · 18:56:13 | La solicitud de inicio de sesión cubrió la escena antes de poder contrastar las cubiertas. | El selector indicaba LOW y el lienzo medía 1173 × 733. La diferencia de resolución no permite deducir por sí sola qué efectos estaban activos. | Sin toma comparable |
-| Baja, a pie | Pendiente de acceso al mapa en el mismo perfil. | No se pudo observar el material en uso. | Sin toma |
+| Baja, a pie | La solicitud de acceso interrumpió la primera visita. | No se pudo observar el material en uso. | Sin toma |
 
 Al avanzar con W durante 1,65 s y retroceder con S el mismo tiempo, la posición pasó por (143,18 / 1,46 / −300,38) y volvió a (141,61 / 1,46 / −299,86). El borde del toldo oculta más cielo, el reloj queda recortado en el margen izquierdo y la tienda derecha gana profundidad aparente. El suelo conserva la escala de las juntas. Las dos vistas usaron la variante de calle durante todo el tramo. La prueba no permite asignar una distancia exacta al cambio de material. Huellas de ida y vuelta a las 18:55:05 y 18:55:08 UTC, `15c8b210b5bc4db0` y `ff5fad7d1b849dff`.
 
 Para contrastar las observaciones se registraron los programas activados por `useProgram`, sus definiciones en `shaderSource` y el `VIEWPORT` de las llamadas de dibujo durante una muestra de medio segundo. En alta a pie hubo dibujos a 4096² y 1024² además de la vista principal. Los tamaños concuerdan con sombra y reflexión en el código. Por sí solos no prueban la contribución de un reflejo a la imagen de la calle. Tampoco se atribuye el relieve a un pase de oclusión ambiental.
+
+### Comparación del 21 de diciembre de 2026
+
+Se completaron las cuatro vistas con Playwright y Chromium 159.0.8154.6 en el mismo equipo (GeForce RTX 2060, ANGLE GL, WebGL2, ventana de 1280 × 800 y DPR 1). Las cuatro respuestas compartían la misma [escena](https://cubaresearchproject.com/assets/scene-7mRLqO9D.js) (`cf7eeaf0dc13a07b`) y [perfiles](https://cubaresearchproject.com/assets/tiers-DDDEsBsX.js) (`d62bce0c2c13ee81`). Cambiaron ambos módulos respecto al día 20. El [archivo de datos](https://cubaresearchproject.com/havana-1870/scene.json) mantuvo la huella `e844ebecb594b802`. Se volvieron a comprobar en el código las condiciones de sombra, la variante de calle y los radios de 134 y 320 m.
+
+Para repetir, abrir el mapa en [alta](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=high) o [baja](https://cubaresearchproject.com/all-databases/1870-list-of-names-of-business-owners-and-addresses-in-old-havana/?city=1&tier=low). Esperar a que el selector 3D indique HIGH o LOW. Para la toma aérea dejar terminar el vuelo. Para la peatonal elegir **Obispo** en la barra del mapa 3D y comprobar el perfil sobre el reloj. El directorio 2D también muestra Obispo y conduce a otra pantalla. Se usó la vista previa pública y se detuvo la observación al aparecer la solicitud de acceso.
+
+| Toma y hora UTC | Lienzo WebGL | Vistas de dibujo observadas en 500 ms | Programa de fachada en uso | SHA-256 del PNG, prefijo |
+|---|---|---|---|---|
+| Aérea alta · 18:11:07 | 1280 × 800 | 1280 × 800 y 4096² | Con sombras PCF | `ff6cc2bc20f49268` |
+| Aérea baja · 18:08:04 | 1173 × 733 | 1173 × 733 | Sin definición de sombras | `d8ee954faee1d068` |
+| Obispo alta · 18:10:44 | 1280 × 800 | 1280 × 800, 4096² y 1024² | Dos programas con `STREET_LEVEL` y PCF | `874d93f97f29b5f6` |
+| Obispo baja · 18:09:27 | 1280 × 800 | 1280 × 800 | Un programa sin `STREET_LEVEL` ni definición de sombras | `8a270c541c20fa98` |
+
+- **Vista aérea.** La cámara principal coincidió en (60 / 1320 / 1180). En ambas se distinguen patios, cubiertas rojizas y la bahía a la derecha. El lienzo de baja tuvo menos píxeles que el de alta.
+- **Obispo.** La cámara principal coincidió en (140,98 / 1,46 / −299,65). En baja permanecen el reloj, los toldos, los escaparates y las juntas del adoquín. En alta se aprecia más variación en el friso y el sombreado. En esta toma ambos lienzos tienen la misma resolución. El selector de calidad también cambia el programa con el que se dibuja la fachada.
+- **Alcance.** Se identificaron los programas mediante `vFacade` y `uPlasterDetail` al dibujar. En baja el código usa una variante propia para la calle. La ausencia de la definición `STREET_LEVEL` en esa variante es compatible con ver tiendas. Los tamaños de los pases secundarios son indicios y por sí solos no prueban cuánto aportó el reflejo. Los transeúntes se mueven y las capturas no están sincronizadas entre perfiles.
 
 ### Qué trasladar a Caracas
 
