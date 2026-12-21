@@ -246,6 +246,9 @@ export const GLSL_FACHADA = /* glsl */ `
    *  metros por píxel a lo largo y a lo alto (fwidth, tomado en el main fuera de toda rama). La pared se
    *  parte en paños y pisos; cada paño lleva su vano según el estilo y la semilla. */
   vec4 fachadaEn(vec2 pared, float h, vec4 info, vec3 base, vec2 w2) {
+#if SUPERFICIES > 0
+    if (uColor>0.) base = encalado(base,info.z,info.y,h,w2.y);
+#endif
     float largo = pared.y;
     if (largo < 0.01 || info.w < 0.5) return vec4(base, 0.0);
     float u = pared.x, semilla = info.y, estilo = info.z, pisos = info.w;
@@ -268,6 +271,10 @@ export const GLSL_FACHADA = /* glsl */ `
     vec3 c = base;
     float k = 0.0;
     textura(c, k, estilo, semilla, sem, piso, u, h, w2);
+#if SUPERFICIES > 0
+    if (uColor>0. && !es(estilo,ESTILO_RANCHO))
+      c = friso(c,estilo,sem,vec2(u,h),t-m.remate,max(w2.x,w2.y));
+#endif
     pilastras(c, k, estilo, x, p, h, alto - m.remate, w2);
     losas(c, k, estilo, piso, pisos, y, w2);
     if (n > 0.5 && t > m.remate) vano(c, k, tipoDeVano(m, estilo, sem, i, n, piso), m, estilo, semilla, sem, i, piso, p, x, y, w2);

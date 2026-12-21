@@ -12,7 +12,7 @@ const apagado = (rgb) => {
 
 /**
  * Los techos, por dentro del faldón: aTecho (src/ciudad.js) trae s (metros a lo largo del alero), t
- * (metros bajando por la pendiente desde la cumbrera), el largo del faldón y qué lo cubre.
+ * (metros bajando por la pendiente desde la cumbrera) y el largo del faldón. La cubierta viene en aInfo.z.
  *
  * - Teja criolla: hileras de canal y cobija que bajan por la pendiente, cada teja con su tono; cada casa,
  *   el suyo, de marrón grisáceo a naranja de teja nueva, gastado de forma despareja (litografía de 1839), con
@@ -160,10 +160,31 @@ export const GLSL_TECHO = /* glsl */ `
     float sombra = 1.0 - smoothstep(0.5, 0.92, luz);
     vec3 c = teja(semilla);
     float k = 0.0;
-    if (es(cubierta, CUB_AZOTEA)) { c = azotea(semilla); losa(c, k, semilla, s, t, w2); }
+    if (es(cubierta, CUB_AZOTEA)) {
+      c = azotea(semilla);
+      losa(c, k, semilla, s, t, w2);
+#if SUPERFICIES > 0
+      // Juntas de dilatación del cemento y marca de agua al pie del pretil.
+      float w = max(w2.x,w2.y);
+      float junta = max(barras(s,2.4,.032,w2.x),barras(t,2.4,.032,w2.y));
+      // En planos largo es cero y t mide desde el frente (coordsFaldon).
+      float borde = abs(t);
+      float charco = ruido(vec2(s*.57,t)+fract(semilla*.17)*31.);
+      c *= 1.-detalle(2.4,w)*(.21*junta+.35*charco*(1.-smoothstep(.0,.62,borde)));
+      c += vec3(.093)*lleno(borde-.105,w)*detalle(.38,w);
+#endif
+    }
     else if (es(cubierta, CUB_ZINC)) {
       c = zinc(semilla);
       chapaAcanalada(c, k, fract(semilla * 0.0137) * 97.0, s, t, w2);
+#if SUPERFICIES > 0
+      float w = max(w2.x,w2.y);
+      float chapa = azar(floor(s/.84)+semilla);
+      float solape = barras(t,2.1,.044,w2.y);
+      float lavado = smoothstep(.44,.92,ruido(vec2(s*2.,t*.27)+chapa));
+      c *= 1.+(.24*(chapa-.5)-.3*solape)*detalle(.84,w);
+      c = mix(c,vec3(.375,.195,.103),.49*lavado*detalle(.84,w)*smoothstep(.45,1.,t/max(largo,.1)));
+#endif
       k = max(0.6 * k, max(trazo(t - 0.03, 0.03, w2.y), trazo(largo - t - 0.03, 0.03, w2.y)));
     }
     else if (es(cubierta, CUB_ALERO)) bajoAlero(c, k, s, t, w2);
@@ -171,8 +192,16 @@ export const GLSL_TECHO = /* glsl */ `
     else if (es(cubierta, CUB_SOLAR)) pisoDePatio(c, k, semilla, s, t, 1.0, w2);
     else {
       tejado(c, k, semilla, s, t, largo, sombra, w2);
-      // El estudio conserva la terracota con variación leve, sin la pátina gris del mapa.
+#if SUPERFICIES > 0
+      // La teja criolla conserva el canal, la cobija y la cumbrera de tejado().
+      // Por encima de la escala de las hileras se ve la cocción de cada lote.
+      float coccion = azar(semilla*2.79);
+      vec3 barro = mix(vec3(.73,.72,.69),vec3(1.13,1.04,.93),coccion);
+      float contraste = mix(.44,.73,coccion)+.24*detalle(.52,max(w2.x,w2.y));
+      c = mix(teja(semilla),c,contraste)*barro;
+#else
       if(vPaleta>0.5)c=mix(teja(semilla),c,0.18);
+#endif
     }
     return vec4(c, clamp(k, 0.0, 1.0));
   }`

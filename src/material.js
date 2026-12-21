@@ -23,6 +23,7 @@ import { GLSL_PAPEL } from './shader/papel.js'
 import { GLSL_CALLES, uniformsCalles } from './shader/calles.js'
 import { GLSL_SUELO_MANZANAS, uniformsSueloManzanas, EPOCAS_CANALES } from './shader/suelo-manzanas.js'
 import { GLSL_FACHADA } from './shader/fachada.js'
+import { hayAcabado } from './shader/vanos.js'
 import { GLSL_TECHO } from './shader/techo.js'
 import { GLSL_PALETA_MANZANA } from './manzanas/paleta.js'
 import { CUBIERTA } from './techos.js'
@@ -163,7 +164,7 @@ const SIN_ROTULOS = Object.assign(new DataTexture(new Uint8Array([0, 0, 0, 255])
 const SIN_HOY = Object.assign(new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1), { needsUpdate: true })
 
 export function crearMaterialCiudad({
-  plano, metro, mapa, suelo = null, relieve = uniformsRelieve({ x0: 0, z0: 0, ancho: 1, alto: 1 }),
+  plano, metro, mapa, superficies = 0, suelo = null, relieve = uniformsRelieve({ x0: 0, z0: 0, ancho: 1, alto: 1 }),
 }) {
   const U = {
     ...relieve, // tRelieve, uRelieveHoja, uRelieveCelda, uExageracion (ver relieve.js)
@@ -200,6 +201,7 @@ export function crearMaterialCiudad({
     ...uniformsDeLuz(), // el sol y el mapa de sombras (src/shader/sombra.js, src/acabado.js)
   }
   const material = new MeshLambertMaterial({ color: 0xf1e6cd })
+  material.defines = { ...material.defines, SUPERFICIES: hayAcabado ? superficies : 0 }
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U)
     s.vertexShader = s.vertexShader

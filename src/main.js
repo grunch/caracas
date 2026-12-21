@@ -15,6 +15,7 @@ import { pedirCiudad } from './ciudad-pedido.js'
 import { levantarCentro } from './centro-pedido.js'
 import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
 import { trabajadorUnico } from './trabajador-unico.js'
+import { nivelSuperficies } from './graficos.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
@@ -203,7 +204,10 @@ const terrazas = terrazasDeHitos(HITOS_LIVIANOS, coords)
 const relieveU = uniformsRelieve(hoja, terrazas)
 relieveU.uExageracion.value = Number(params.get('exagerar')) || EXAGERACION
 let relieve = null
-const ciudad = crearMaterialCiudad({ plano: meta.plano, metro: meta.plano.metro, mapa: cuadriculaProvisoria(), relieve: relieveU })
+const ciudad = crearMaterialCiudad({
+  plano: meta.plano, metro: meta.plano.metro, mapa: cuadriculaProvisoria(), relieve: relieveU,
+  superficies: nivelSuperficies(params, { minimo, liviano }),
+})
 // el cielo de los recorridos, solo a pie, en coche o en avión: papel en tinta, celeste en color (src/cielo.js)
 const cielo = crearCielo({ U: ciudad.U })
 scene.add(cielo.malla)
