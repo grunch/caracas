@@ -265,14 +265,15 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.G02.5 | Árboles y entorno (#848, #819) | G02.4 | Respetar la vegetación entregada, los accesos y las reservas | ✅ [PR #853](https://github.com/grunch/caracas/pull/853) |
 | T82.G02.6 | [Comparador de La Torre](../docs/torre-piloto.md) (#849, #819) | G02.1–5 | Aislar las capas con la misma cámara, escala y época | ✅ [PR #853](https://github.com/grunch/caracas/pull/853) |
 | T82.G02.7 | [Dictamen de La Torre](../docs/torre-revision.md) (#850, #819) | G02.1–6 | Comparar ocho vistas y los costes por perfil, registrar fuentes, correcciones y límites | ✅ [PR #854](https://github.com/grunch/caracas/pull/854) |
-| T82.G03.2 | Historia independiente para 1946 (#858, #819) | G00.2 | Leer y repartir el séptimo byte opcional en paquetes, recortes, CPU y GPU. Conservar 1936 como respaldo | 🔄 PR #866 |
-| T82.G03.1 | [Historia de los solares definitivos](../docs/diversidad.md) (#857, #819) | G03.2 | Aplicar estilos después de los retiros y conservar las semillas y vidas | 🔄 PR #867 |
-| T82.G03.3 | [Zonas](../docs/diversidad.md) (#859, #819) | G03.2 | Distinguir eje comercial, parroquias, residencia, periferia, industria y estaciones | 🔄 PR #867 |
-| T82.G03.4 | [Alturas](../docs/diversidad.md) (#860, #819) | G03.2 | Modelar pisos por época, esquina y uso sin rebajar los altos heredados | 🔄 PR #867 |
-| T82.G03.5 | [Reformas](../docs/diversidad.md) (#861, #819) | G03.2 | Cambiar el frente o cubierta respetando la continuidad de cada solar | 🔄 PR #867 |
-| T82.G03.6 | [Aleros](../docs/diversidad.md) (#862, #819) | G03.2 | Limitar el vuelo por distancia a vecinos y calzada | 🔄 PR #867 |
-| T82.G03.7 | [Fachadas contiguas](../docs/diversidad.md) (#863, #819) | G03.2 | Recuperar los acabados y ritmos propios de cada estilo sin cerrar patios | 🔄 PR #867 |
-| T82.G03.8 | [Auditoría de diversidad](../docs/diversidad.md) (#864, #819) | G03.2 | Contrastar seis épocas, la muestra, el centro y la supresión por hitos | 🔄 PR #867 |
+| T82.G03.2 | Historia independiente para 1946 (#858, #819) | G00.2 | Leer y repartir el séptimo byte opcional en paquetes, recortes, CPU y GPU. Conservar 1936 como respaldo | ✅ [PR #866](https://github.com/grunch/caracas/pull/866) |
+| T82.G03.1 | [Historia de los solares definitivos](../docs/diversidad.md) (#857, #819) | G03.2 | Aplicar estilos después de los retiros y conservar las semillas y vidas | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.3 | [Zonas](../docs/diversidad.md) (#859, #819) | G03.2 | Distinguir eje comercial, parroquias, residencia, periferia, industria y estaciones | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.4 | [Alturas](../docs/diversidad.md) (#860, #819) | G03.2 | Modelar pisos por época, esquina y uso sin rebajar los altos heredados | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.5 | [Reformas](../docs/diversidad.md) (#861, #819) | G03.2 | Cambiar el frente o cubierta respetando la continuidad de cada solar | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.6 | [Aleros](../docs/diversidad.md) (#862, #819) | G03.2 | Limitar el vuelo por distancia a vecinos y calzada | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.7 | [Fachadas contiguas](../docs/diversidad.md) (#863, #819) | G03.2 | Recuperar los acabados y ritmos propios de cada estilo sin cerrar patios | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.8 | [Auditoría de diversidad](../docs/diversidad.md) (#864, #819) | G03.2 | Contrastar seis épocas, la muestra, el centro y la supresión por hitos | ✅ [PR #867](https://github.com/grunch/caracas/pull/867) |
+| T82.G03.9 | [Mejoras gráficas al entrar](../docs/graficos.md) (#865, #819) | G03.8 | Activar el detalle sin abrir el comparador. Respetar el perfil mínimo y el clásico explícito | 🔄 PR #868 |
 | T82.8 | **Piloto de retiro adicional en 1772**: más espacio entre manzanas, hitos fijos | T82.7 | Comparación visual de 1 m adicional por frente; otras épocas sin cambios | ✅ [PR #222](https://github.com/grunch/caracas/pull/222); generador y balcones integrados; [guía](../docs/retiro-manzanas-1772.md), pendiente publicar datos |
 | T82.9 | **Retiro en 1843** y continuidad exacta de 1772 | T82.8 | 399 manzanas, 4193 casas; otras épocas conservadas | ✅ [PR #223](https://github.com/grunch/caracas/pull/223) |
 | T82.10 | **Retiro en 1889** y continuidad de 1843 | T82.9 | 486 manzanas, 4873 casas; otras épocas conservadas | ✅ [PR #224](https://github.com/grunch/caracas/pull/224) |

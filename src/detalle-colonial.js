@@ -1,7 +1,7 @@
-/** Capa experimental, cargada solo con ?detallecasas=1. Geometría fusionada por cuadra y nivel. */
+/** Capa colonial de la visita normal y de ?detallecasas=1. Geometría fusionada por cuadra y nivel. */
 import {BoxGeometry,Group,Mesh} from 'three'
 import {lineal} from './hitos/lienzo.js'
-import {geometriaHitos} from './hitos.js'
+import {geometriaHitos} from './hitos/geometria.js'
 import {crearMaterialHitos,crearMaterialSombraHitos} from './hitos/material.js'
 import {PILOTO_COLONIAL,extraerFrentes,piezasDeFrente,nivelDetalle} from './detalle-colonial-plan.js'
 

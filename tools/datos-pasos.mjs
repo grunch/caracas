@@ -186,7 +186,7 @@ export const PASOS = [
   {
     // la ciudad que se publica: la de las épocas, con estilos (la de 1936 sola no tiene "vida")
     id: 'empacar-base', entradas: ['fuentes/derivados/1946/ciudad-1946.json'], salidas: ['fuentes/derivados/retiro1772/base.pak'],
-    codigo: ['tools/empacar-ciudad.mjs', 'tools/empacar-lib.mjs', 'tools/pak.mjs', 'src/ciudad.js'],
+    codigo: ['tools/empacar-ciudad.mjs', 'tools/empacar-lib.mjs', 'tools/pak.mjs', 'src/ciudad.js', 'src/historia-casa.js'],
     cmd: () => ['node', 'tools/empacar-ciudad.mjs', 'fuentes/derivados/1946/ciudad-1946.json', 'fuentes/derivados/retiro1772/base.pak'],
   },
   {
@@ -243,7 +243,7 @@ export const PASOS = [
   },
   {
     id: 'empacar', entradas: [`${RETIRO_ULTIMO}/diversidad.json`], salidas: ['public/datos/ciudad.pak'],
-    codigo: ['tools/empacar-ciudad.mjs','tools/empacar-lib.mjs','tools/pak.mjs','src/ciudad.js'],
+    codigo: ['tools/empacar-ciudad.mjs','tools/empacar-lib.mjs','tools/pak.mjs','src/ciudad.js', 'src/historia-casa.js'],
     cmd: () => ['node','tools/empacar-ciudad.mjs',`${RETIRO_ULTIMO}/diversidad.json`],
   },
   // sin los árboles que tapan el tren: por época, ninguna copa sobre la vía de una ruta con tren ni sobre el lecho de una vía (#554)
@@ -298,7 +298,7 @@ export const PASOS = [
   {
     // las casas de las cuatro baldosas de la plaza y sus vecinas: lo primero que levanta el sitio (#614, fase 3.2)
     id: 'empacar-centro', entradas: ['public/datos/ciudad.pak', 'public/datos/ciudad.json'], salidas: ['public/datos/ciudad-centro.pak'],
-    codigo: ['tools/empacar-centro.mjs', 'tools/empacar-centro-lib.mjs', 'tools/muestra-lib.mjs', 'tools/pak.mjs', 'src/pak.js', 'src/ciudad-centro.js', 'src/ciudad-partes.js', 'src/ciudad.js', 'src/baldosas.js',
+    codigo: ['tools/empacar-centro.mjs', 'tools/empacar-centro-lib.mjs', 'tools/muestra-lib.mjs', 'tools/pak.mjs', 'src/pak.js', 'src/ciudad-centro.js', 'src/ciudad-partes.js', 'src/ciudad.js', 'src/historia-casa.js', 'src/baldosas.js',
       // lo que levanta las casas para comparar (la firma no sigue los imports): si cambia, la comprobación se repite
       'src/alzado.js', 'src/techos.js', 'src/poligono.js', 'src/alas.js', 'src/vida.js', 'src/coords.js', 'src/hitos/suprimir.js', 'src/epocas.js',
       'src/ancla.js', 'src/posicion-compacta.js', 'src/hitos/datos/fases-geometricas.js'],

@@ -10,13 +10,14 @@ import {poligonosConVida} from './hitos/datos/fases-geometricas.js'
  * atributos que su material necesita para la ola, las épocas, el relieve y tinta/color.
  * Las casas genéricas que pisan un hito se apagan al cargar la ciudad (src/hitos/suprimir.js).
  */
-import { BufferGeometry, BufferAttribute, Mesh } from 'three'
+import { Mesh } from 'three'
 import { parteDe } from './hitos/partes.js'
 import { crearMaterialHitos, crearMaterialSombraHitos } from './hitos/material.js'
 import { construirHitos } from './hitos/construir.js'
 import { HITOS } from './hitos/datos/index.js'
 
-export { construirHitos }
+import { geometriaHitos } from './hitos/geometria.js'
+export { construirHitos, geometriaHitos }
 export { suprimirTechos, zonasDeSupresion } from './hitos/suprimir.js'
 
 /** Todos los hitos, en el orden en que se dibujan. */
@@ -64,20 +65,6 @@ export function validarHitos(hitos, plano) {
     }
   }
   return problemas
-}
-
-export function geometriaHitos({ posiciones, normales, colores, hitos, vidas, anclas, uvs, indices }) {
-  const g = new BufferGeometry()
-  g.setAttribute('position', new BufferAttribute(posiciones, 3))
-  g.setAttribute('normal', new BufferAttribute(normales, 3))
-  g.setAttribute('aColor', new BufferAttribute(colores, 3))
-  g.setAttribute('aHito', new BufferAttribute(hitos, 4))
-  g.setAttribute('aVida', new BufferAttribute(vidas, 2))
-  g.setAttribute('aAncla', new BufferAttribute(anclas, 4))
-  g.setAttribute('aUv', new BufferAttribute(uvs, 2))
-  g.setIndex(new BufferAttribute(indices, 1))
-  g.computeBoundingSphere()
-  return g
 }
 
 /**

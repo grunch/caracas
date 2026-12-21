@@ -1,5 +1,5 @@
 import { Group, Mesh } from 'three'
-import { geometriaHitos } from '../hitos.js'
+import { geometriaHitos } from '../hitos/geometria.js'
 import { APOYO, MAT, lineal } from '../hitos/lienzo.js'
 import { crearMaterialSombraHitos } from '../hitos/material.js'
 import { materialDeDetalles } from '../detalle-colonial.js'

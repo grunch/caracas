@@ -4,10 +4,10 @@ import { crearFachadas } from './torre-fachadas.js'
 import { crearCalle } from './torre-suelo.js'
 import { montarPanel } from './torre-panel.js'
 
-export function crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo, obtenerArboles }) {
+export function crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo, general = false, obtenerArboles }) {
   const { U } = ciudad
   const traza = trazarTorre(coords)
-  const opciones = { coords, ciudad, U, liviano, pedirCuadro, traza, obtenerArboles }
+  const opciones = { coords, ciudad, U, liviano, pedirCuadro, general, traza, obtenerArboles }
   const fachadas = crearFachadas(opciones)
   const calle = crearCalle(opciones)
   // El reparto de sombras inspecciona los hijos directos de cada grupo de la escena.

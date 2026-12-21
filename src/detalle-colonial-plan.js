@@ -1,4 +1,4 @@
-import { historiaEnEpoca } from './ciudad.js'
+import { historiaEnEpoca } from './historia-casa.js'
 import epocasCompletas from './manzanas/epocas-completas.json'
 const FIN_COMPLETAS=4+epocasCompletas.length
 /** Piloto visual: tres cuadras existentes; no cambia la parcelación ni los datos históricos. */
