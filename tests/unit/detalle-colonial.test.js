@@ -50,6 +50,11 @@ it('crea los lotes solo al acercarse, reutiliza la geometría y se apaga en otra
  expect(capa.actualizar({position:{x:10,y:600,z:10}},[1,1])).toBe(false)
  expect(capa.actualizar({position:{x:10,y:100,z:10}},[1,1])).toBe(true)
  expect(capa.cuenta.mallas).toBe(2);const g=capa.grupo.children[0].geometry
+ // A 181 m la histéresis conserva los barrotes incluso si el piloto los sustituye un instante.
+ const borde={position:{x:10,y:200,z:10}}
+ capa.actualizar(borde,[1]);expect(capa.cuenta.mallas).toBe(2)
+ capa.actualizar(borde,[1],undefined,m.id);expect(capa.cuenta.mallas).toBe(0)
+ capa.actualizar(borde,[1]);expect(capa.cuenta.mallas).toBe(2)
  capa.actualizar({position:{x:10,y:100,z:10}},[2,2]);expect(capa.cuenta.mallas).toBe(0)
  capa.actualizar({position:{x:10,y:100,z:10}},[1,1]);expect(capa.grupo.children[0].geometry).toBe(g)
  expect(capa.cuenta.liviano).toBe(false)

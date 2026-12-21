@@ -3,6 +3,7 @@
 // --movil emula un teléfono (390 × 844 a 3×, táctil) con la CPU 4 veces más lenta y la red «4G lenta» de
 // Lighthouse (tools/rendimiento/movil-lib.mjs, #422 D1). El presupuesto es de escritorio: con --movil no se
 // compara. Con o sin --movil, la medición trae la VRAM estimada de texturas y geometría (`vram`).
+// --torre agrega tres caminatas por La Torre con GPU. --minimo fuerza el perfil mínimo.
 // --detalle-casas activa el piloto; --vistas archivo.json añade cámaras fijas para comparar el detalle.
 // Mide el arranque (hitos, tareas largas del hilo principal), lo que se baja antes de tocar nada (y en una
 // segunda visita, si hay service worker), la memoria
@@ -41,6 +42,11 @@ const VISTAS = { // las de tests/e2e/capturas-valle.mjs
   cerca: { x: -150, z: 450, dist: 420, yaw: 0.5, pitch: 0.55 },
 }
 
+const conTorre = bandera('--torre')
+if (conTorre) {
+  const { default: vistasTorre } = await import('./torre-vistas.json', { with: { type: 'json' } })
+  Object.assign(VISTAS, vistasTorre)
+}
 if(valorDe('--vistas'))Object.assign(VISTAS,JSON.parse(readFileSync(valorDe('--vistas'),'utf8')))
 
 // para ver también lo que pide el service worker por su cuenta (Playwright lo trae detrás de esta variable)
@@ -110,10 +116,13 @@ const MARCAS_DEL_ARRANQUE = {
 }
 const red = await instrumentar(contexto, pagina)
 
+const recorrido = conTorre ? await import('./torre-recorrido.mjs') : null
+const esperarPlano = recorrido?.vigilarPlano(pagina)
 const t0 = Date.now()
 // la primera visita, sin service worker (?sinsw): si tomara la página a mitad de la carga, parte de los
 // pedidos pasarían por él y no se contarían acá
-const extra = (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
+const extra = (conTorre ? '&torre=1&graficos=experimental' : '') + (bandera('--minimo') ? '&minimo' : '')
+  + (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
 // (`commit`: sin esperar a `load`, para que un hito que llegue antes no quede fechado en `load`)
 await pagina.goto(`${url}?sinintro&sinsw${extra}`, { waitUntil: 'commit', timeout: ESPERA_MS })
 const hitos = {}
@@ -169,8 +178,15 @@ await pagina.evaluate(() => {
   ciudad.U.uOla.value = 1e5
   ciudad.U.uColor.value = 1
 })
+// El zoom dispara niveles más detallados del plano y sus máscaras. Medir
+// memoria en la misma esquina incluso en la base, que desconoce ?torre.
+if (conTorre) await pagina.evaluate(v => {
+  window.lab.cam.jump(v)
+  window.lab.pedirCuadro(4)
+}, VISTAS.torre_esquina)
 await pagina.waitForTimeout(QUIETO_MS)
 
+if (esperarPlano) await esperarPlano(ESPERA_MS)
 const memoria = await pagina.evaluate(() => {
   const { scene, renderer } = window.lab
   let bytes = 0, vertices = 0, mallas = 0
@@ -320,6 +336,10 @@ async function medirVista(vista) {
 const cuadro = {}
 for (const [nombre, vista] of Object.entries(VISTAS)) cuadro[nombre] = await medirVista(vista)
 
+const recorridoTorre = conTorre && GPU
+  ? await recorrido.recorrerTorre({ pagina, esperar, medirVista, cuadros: CUADROS })
+  : undefined
+
 const detalleCasas=await pagina.evaluate(()=>window.lab.detalleColonial?.cuenta??null)
 
 // la segunda visita: la misma página abierta de nuevo, con lo que el service worker guardó (src/sw.js);
@@ -410,12 +430,14 @@ async function medirEntrada() {
     ciudadCompleta: { ms: Math.round(completa - inicio), ...redDeEntrada.hasta(redDeEntrada.aRelojDeRed(completa)) },
   }
 }
-const entrada = bandera('--sin-entrada') ? null : await medirEntrada()
+// El comparador arranca sin bienvenida.
+const entrada = conTorre || bandera('--sin-entrada') ? null : await medirEntrada()
 
 const medicion = {
   url, gpu, conGpu: GPU, liviano: bandera('--liviano'), movil: MOVIL, calidad, ventana: ventanaDe(MOVIL),
   año: años[epoca-1], hitos, marcas, tareas, pedidos: alAbrir, cambioDeEpoca, entrada, segundaVisita, memoria, vram, cuadro, detalleCasas,
 }
+if (recorridoTorre) medicion.recorridoTorre = recorridoTorre
 const presupuesto = JSON.parse(readFileSync(new URL('../../tools/rendimiento/presupuesto.json', import.meta.url), 'utf8'))
 // el presupuesto es del equipo de referencia (escritorio): un teléfono emulado no se compara con él (D2)
 const filas = MOVIL ? [] : compararConPresupuesto(medicion, presupuestoDeEpoca(presupuesto, medicion.año))

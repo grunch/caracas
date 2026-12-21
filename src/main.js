@@ -90,7 +90,8 @@ let listo = false // el módulo terminó de arrancar: ya se puede levantar la ci
 let crecerPedido = false // «Ver crecer la ciudad» se tocó antes de tiempo: se cumple al estar listo
 let andarAlLlegar = false // …o antes de que llegara la línea de tiempo: echa a andar cuando llegue
 const almacen = () => localStorage
-const conIntro = !conLaboratorio && debeMostrarIntro(params, almacen)
+const conTorre = !conLaboratorio && params.get('torre') === '1'
+const conIntro = !conTorre && !conLaboratorio && debeMostrarIntro(params, almacen)
 let introCerrada = () => {}
 const cierreDeIntro = new Promise((r) => { introCerrada = r })
 const acerca = crearAcerca({
@@ -322,12 +323,23 @@ const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: 
 const detalleColonial = graficos.detalleColonial
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
+let torre = null
+if (conTorre && !minimo) {
+  try {
+    const { crearPiloto } = await import('./graficos/torre-piloto.js')
+    torre = crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo: graficos.modo, obtenerArboles: () => arboles })
+  } catch (error) {
+    console.warn('No se pudo abrir el piloto de La Torre. Se mantiene la vista clásica.', error)
+  }
+}
+if (torre) scene.add(...torre.grupos)
 
 const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
 /** Una baldosa de casas que llega (del pak del centro o del entero): la que ya está no se agrega dos veces. */
 function llegoBaldosa(baldosa) {
   if (casas.tiene(baldosa.id, baldosa.pase)) return
   detalleColonial?.agregar(baldosa.paquete)
+  torre?.agregar(baldosa.paquete)
   casas.agregar(baldosa)
   olaMax = Math.max(olaMax, casas.alcance + 400)
   pedirCuadro(3)
@@ -366,6 +378,7 @@ const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([da
   datosCiudad = datosCiudad && datosParaColision(datosCiudad)
   casasListas = true
   detalleColonial?.finalizar()
+  torre?.finalizar()
   pedirCuadro(3)
 }).catch((e) => console.warn(`ciudad: ${e.message}`)).finally(() => {
   unico?.cerrar() // ya no hay más casas que levantar
@@ -966,7 +979,6 @@ renderer.setAnimationLoop((t) => {
   hitosSilencioLejos?.ponerEpocas()
   // de cada baldosa de El Silencio, el juego entero o el reducido según lo lejos que quede (src/hitos/detalle.js)
   if (detalleSilencio?.actualizar(camera)) pedirCuadro(2)
-  if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn)){acabado.invalidarSombras();pedirCuadro(2)}
   if (uColor.value !== colorObjetivo) {
     uColor.value = acercar(uColor.value, colorObjetivo, dt / DURACION_COLOR_S)
     pedirCuadro(2)
@@ -976,6 +988,11 @@ renderer.setAnimationLoop((t) => {
     ciudad.U.uHoy.value = acercar(ciudad.U.uHoy.value, hoyObjetivo, dt / DURACION_HOY_S)
     pedirCuadro(2)
   }
+  if (torre?.actualizar(camera, sueloEn, uOlaEpoca.value >= OLA_EPOCA_MAX_M && uOla.value >= olaObjetivo && olaObjetivo > 0)) {
+    acabado.invalidarSombras()
+    pedirCuadro(2)
+  }
+  if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn,torre?.sustituida)){acabado.invalidarSombras();pedirCuadro(2)}
   trenes?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value }) // pide sus cuadros solo con un tren a la vista
   tranviasMov?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value })
   tic++
@@ -1065,7 +1082,7 @@ if (params.has('hoy')) alternarHoy(true)
 document.body.classList.add('listo')
 listo = true
 if (crecerPedido) verCrecer()
-if (!conLaboratorio && debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
+if (!torre && !conLaboratorio && debeArrancar(params) && !(detalleColonial && params.has('verbalcones'))) arrancar()
 // la página que embebe la vitrina espera este aviso para mandar sus órdenes, que nombran marcas: va cuando llegaron
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
@@ -1073,7 +1090,7 @@ window.lab = {
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
-  graficos,
+  graficos, torre,
   medicion,
   get laboratorio() { return laboratorio },
   detalleColonial,
@@ -1102,7 +1119,8 @@ window.lab.buscador = buscador
 // «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,
 // y con las marcas puestas en su capa
 Promise.all([hitosPedidos, marcasPedidas]).then(() => { window.lab.ready = true })
-if(detalleColonial && params.has('verbalcones'))Promise.all([casasPedidas,hitosPedidos]).then(()=>{
+if (torre) torre.abrir(window.lab)
+else if(detalleColonial && params.has('verbalcones'))Promise.all([casasPedidas,hitosPedidos]).then(()=>{
   if(!detalleColonial.vista)return
   levantar(true);alternarColor(true);cam.jump(detalleColonial.vista);pedirCuadro(3)
 })

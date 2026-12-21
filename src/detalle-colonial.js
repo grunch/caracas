@@ -36,7 +36,7 @@ export function crearDetalleColonial({coords,U,liviano=false,manzanas=PILOTO_COL
   const poligono=m.poligono.map(([x,y])=>{const p=coords.aMundo(x,y);return[p.x,p.z]})
   const centro=[0,1].map(k=>poligono.reduce((s,p)=>s+p[k],0)/4)
   const contornos=(m.contornos??[]).map(c=>({...c,poligono:c.poligono.map(([x,y])=>{const p=coords.aMundo(x,y);return[p.x,p.z]})}))
-  return {...m,poligono,contornos,centro,radio:Math.max(...poligono.map(p=>Math.hypot(p[0]-centro[0],p[1]-centro[1]))),frentes:[],nivel:0,mallas:null}
+  return {...m,poligono,contornos,centro,radio:Math.max(...poligono.map(p=>Math.hypot(p[0]-centro[0],p[1]-centro[1]))),frentes:[],nivel:0,nivelPrevio:0,mallas:null}
  })
  const material=materialDeDetalles(U),sombra=crearMaterialSombraHitos(material);sombra.vertexShader=material.vertexShader
  let listo=false,creacionMs=0
@@ -56,12 +56,14 @@ export function crearDetalleColonial({coords,U,liviano=false,manzanas=PILOTO_COL
    for(const f of extraerFrentes(paquete,cercanas))unidades.find(m=>m.id===f.manzana).frentes.push(f)
   },
   finalizar(){listo=true},
-  actualizar(camera,epocas,alturaEn=()=>0){
+  actualizar(camera,epocas,alturaEn=()=>0,excluir=null){
    if(!listo)return false
    let cambio=false
    for(const m of unidades){
     const y=alturaEn(...m.centro)+5,d=Math.max(0,Math.hypot(camera.position.x-m.centro[0],camera.position.y-y,camera.position.z-m.centro[1])-m.radio)
-    const nivel=m.frentes.some(f=>epocas.some(e=>e>=f.vida[0]&&e<f.vida[1]))?nivelDetalle(d,m.nivel,liviano):0
+    // Ocultar los lotes sustituidos no debe reiniciar la histéresis de #212.
+    if(m.id!==excluir)m.nivelPrevio=m.frentes.some(f=>epocas.some(e=>e>=f.vida[0]&&e<f.vida[1]))?nivelDetalle(d,m.nivelPrevio,liviano):0
+    const nivel=m.id===excluir?0:m.nivelPrevio
     if(nivel===m.nivel)continue
     if(nivel&&!m.mallas)construir(m)
     m.nivel=nivel;cambio=true
