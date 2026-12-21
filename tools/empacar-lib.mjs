@@ -9,7 +9,7 @@ export const CAMPOS_MARCO = 11 // techo, ox, oy, eux, euy, ancho, fondo, calles,
 export const CAMPOS_ALA = 5 // tipo, u0, v0, u1, v1
 const TIPOS_DE_ALA = 9 // tools/geo/alas.py: patio, solar, frente, cruzada, laterales, esquinas, fondo
 
-export function partesDeCiudad({ vertices, techos, vida, historia, marcos, alas, vuelos, paletas }) {
+export function partesDeCiudad({ vertices, techos, vida, historia, historia1946, marcos, alas, vuelos, paletas }) {
   if (vertices.length % 2 !== 0) throw new Error('ciudad: los vértices deben venir de a pares (px, py)')
   const nVertices = vertices.length / 2
   const datosTechos = new Uint32Array(techos.length * 4)
@@ -37,6 +37,13 @@ export function partesDeCiudad({ vertices, techos, vida, historia, marcos, alas,
   }
   if (vida !== undefined) partes.vida = { datos: empacarVida(vida, techos.length), registro: 4 }
   if (historia !== undefined) partes.historia = { datos: empacarHistorias(historia, techos.length), registro: CUANTAS_EPOCAS }
+  if (historia1946 !== undefined) {
+    if (!historia || !Array.isArray(historia1946) || historia1946.length !== techos.length ||
+        historia1946.some(b => !Number.isInteger(b) || b < 16 || b > 255)) {
+      throw new Error('ciudad: historia1946 requiere historia y un byte de estilo y pisos por techo')
+    }
+    partes.historia1946 = { datos: Uint8Array.from(historia1946), registro: 1 }
+  }
   if (marcos?.length) Object.assign(partes, empacarAlas(marcos, alas ?? [], techos.length))
   if (vuelos !== undefined) partes.vuelos = { datos: empacarVuelos(vuelos, techos.length), registro: 1 }
   if(paletas !== undefined){

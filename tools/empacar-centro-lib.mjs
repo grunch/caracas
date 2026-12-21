@@ -6,8 +6,8 @@ import { partesDeCiudad } from '../src/ciudad-partes.js'
 import { PRIMERA_EPOCA } from '../src/epocas.js'
 
 /** Las partes de ciudad.pak y el tipo con que se leen (src/pak.js), y los bytes de cada registro (tools/pak.mjs). */
-export const TIPOS_DEL_PAK = Object.freeze({ vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array })
-export const REGISTROS_DEL_PAK = Object.freeze({ vertices: 8, techos: 16, vida: 4, historia: 6, marcos: 44, alas: 20, vuelos: 1, paletas: 1 })
+export const TIPOS_DEL_PAK = Object.freeze({ vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, historia1946: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array })
+export const REGISTROS_DEL_PAK = Object.freeze({ vertices: 8, techos: 16, vida: 4, historia: 6, historia1946: 1, marcos: 44, alas: 20, vuelos: 1, paletas: 1 })
 
 /** Las partes del pak (arreglos tipados) con solo las casas del centro y las vecinas que miran. */
 export const centroDeCiudad = (partes, plano) => recortarCiudad(partes, cajaDelCentro(plano))

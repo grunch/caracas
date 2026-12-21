@@ -18,7 +18,7 @@ const datos = decodificarPak(
     vertices: Float32Array,
     techos: Uint32Array,
     vida: Uint32Array,
-    historia: Uint8Array,
+    historia: Uint8Array, historia1946: Uint8Array,
     marcos: Float32Array,
     alas: Float32Array,
   },

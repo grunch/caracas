@@ -99,7 +99,7 @@ export function etapasDe({ estilo, pisos, semilla, nace = 0, muere = 0, hueco = 
   if (!historia) return partir({ estilo, pisos, nace, muere, conAlero: !pretil, conPretil: pretil })
   const etapas = []
   let clave = null
-  for (let e = 0; e < (muere || EPOCAS); e++) {
+  for (let e = 0; e < Math.min(muere || historia.length, historia.length); e++) {
     const [est, alt] = [historia[e] % 16, Math.floor(historia[e] / 16) || pisos]
     // una casa con alas (conAlas) cambia de forma también cuando deja de ser de patio: pasa a techarse entera
     const nueva = `${cubiertaDe(est, semilla, e)}·${alt}·${est === QUINTA}·${est === GALPON}·${conAlas && ESTILOS_DE_PATIO.includes(est)}`

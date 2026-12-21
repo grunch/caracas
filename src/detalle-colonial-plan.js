@@ -40,7 +40,7 @@ export function extraerFrentes(paquete,manzanas){
   const vida=[Math.max(nace,contorno.vida[0]),Math.min(muere,contorno.vida[1])]
   const eje=[(c[0]-b[0])/du,(c[1]-b[1])/du],origen=[b[0]-desde*eje[0],b[1]-desde*eje[1]],normal=[a.normal[k*3],a.normal[k*3+2]].map(x=>x/Math.hypot(a.normal[k*3],a.normal[k*3+2]))
   const clave=[...vida,...ancla,...b,...c].map(x=>x.toFixed(3)).join(',');if(vistos.has(clave))continue;vistos.add(clave)
-  salida.push({manzana:m.id,vida,ancla,origen,eje,normal,desde,hasta,largo:a.aPared[k*3+1],altoPiso:a.aPared[k*3+2],pisos:a.aInfo[info+3],semilla:a.aInfo[info+1]})
+  salida.push({manzana:m.id,vida,ancla,origen,eje,normal,desde,hasta,largo:a.aPared[k*3+1],altoPiso:a.aPared[k*3+2],pisos:a.aInfo[info+3]%256,semilla:a.aInfo[info+1]})
  }
  return salida
 }

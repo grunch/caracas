@@ -68,7 +68,7 @@ export function cubiertasDeEpoca(datos, coords, { epoca, altura, preparada = pre
     const v = vs[0]
     const [nace, muere, tipo] = [g.vidas[v * 2], g.vidas[v * 2 + 1], g.cubiertas[v * 4 + 3]]
     if (nace > epoca || (muere && muere <= epoca) || !DE_TECHO.includes(tipo % 8)) continue
-    const h = historiaEnEpoca([g.historias[v * 2], g.historias[v * 2 + 1]], epoca)
+    const h = historiaEnEpoca([g.historias[v * 2], g.historias[v * 2 + 1], g.info[v * 4 + 3] >> 8], epoca)
     if ((tipo === CUBIERTA.ALERO || tipo >= CUBIERTA.VOLADA) && DE_PRETIL.includes(h.estilo)) continue
     const [ax, az] = [g.anclas[v * 2], g.anclas[v * 2 + 1]]
     const techo = techoEn(ids.get(clave(ax, az)), epoca)
@@ -76,7 +76,7 @@ export function cubiertasDeEpoca(datos, coords, { epoca, altura, preparada = pre
     const suelo = altura(ax, az)
     const puntos = vs.map((i) => {
       const { px, py } = coords.aPixel(g.posiciones[i * 3], g.posiciones[i * 3 + 2])
-      const y = (g.posiciones[i * 3 + 1] * h.pisos) / g.info[i * 4 + 3] + suelo
+      const y = (g.posiciones[i * 3 + 1] * h.pisos) / (g.info[i * 4 + 3] & 255) + suelo
       return [px, py, y]
     })
     triangulos.push({ techo, tipo, cumbre: vs.map((i) => Math.abs(g.cubiertas[i * 4 + 1]) < CUMBRE_M), puntos })

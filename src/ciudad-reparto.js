@@ -20,7 +20,7 @@ import { CAMPOS_MARCO, CAMPOS_ALA } from './alas.js'
 
 export const HALO_M = 8
 // las partes del pak que van una por techo, y cuántos números lleva cada una
-const POR_TECHO = { vida: 1, historia: EPOCAS_HISTORIA, vuelos: 1, paletas: 1 }
+const POR_TECHO = { vida: 1, historia: EPOCAS_HISTORIA, historia1946: 1, vuelos: 1, paletas: 1 }
 
 const unir = (a, b) => { a[0] = Math.min(a[0], b[0]); a[1] = Math.min(a[1], b[1]); a[2] = Math.max(a[2], b[2]); a[3] = Math.max(a[3], b[3]); return a }
 
