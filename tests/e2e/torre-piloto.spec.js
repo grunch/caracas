@@ -11,10 +11,20 @@ const instantanea = page => page.evaluate(() => {
   return [pose, camera.fov, U.uEpocaA.value, U.uColor.value]
 })
 
-test('La Torre cambia capas y conserva el encuadre y la época', async ({ page }) => {
+const vigilarErrores = page => {
   const errores = []
   page.on('pageerror', e => errores.push(e.message))
   page.on('console', e => { if (e.type() === 'error' && /Shader Error|VALIDATE_STATUS/.test(e.text())) errores.push(e.text()) })
+  return errores
+}
+
+// SwiftShader dibuja cada cuadro en CPU. La compilación y el cambio de
+// época se comprueban por separado, con el mismo plazo que el resto del visor.
+// El lienzo es de 400 × 300. El panel mantiene sus dimensiones en píxeles CSS.
+test.use({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 0.5 })
+
+test('La Torre cambia capas y conserva el encuadre y la época', async ({ page }) => {
+  const errores = vigilarErrores(page)
   await abrir(page, 'torre=1&pesado&detallecasas=1')
   await page.evaluate(() => {
     const { ciudad: { U }, pedirCuadro } = window.lab
@@ -50,14 +60,27 @@ test('La Torre cambia capas y conserva el encuadre y la época', async ({ page }
   await panel.getByLabel('Materiales').press('Space')
   await page.waitForFunction(() => !window.lab.torre.activas.materiales)
   expect(await instantanea(page)).toEqual(antes)
-  await panel.getByRole('button', { name: 'Clásico' }).click()
+  await panel.getByRole('button', { name: 'Clásico' }).press('Enter')
   await page.waitForFunction(() => !window.lab.torre.activas.volumen)
   expect(await instantanea(page)).toEqual(antes)
+  expect(errores).toEqual([])
+})
+
+test('La Torre conserva las capas al pasar a 1936 y se apaga en tinta', async ({ page }) => {
+  const errores = vigilarErrores(page)
+  await abrir(page, 'torre=1&liviano&graficos=experimental')
+  const panel = page.locator('#torre')
+  await page.waitForFunction(() => window.lab.torre.activas?.volumen)
+  await panel.locator('summary').press('Enter')
+  await panel.getByLabel('Materiales').press('Space')
+  await page.waitForFunction(() => !window.lab.torre.activas.materiales)
+  await panel.getByRole('button', { name: 'Clásico' }).press('Enter')
+  await page.waitForFunction(() => !window.lab.torre.activas.volumen)
   await page.evaluate(() => window.lab.lineaDeTiempo.elegir(5))
-  await panel.getByRole('button', { name: 'Piloto' }).click()
+  await panel.getByRole('button', { name: 'Piloto' }).press('Enter')
   await page.waitForFunction(() => window.lab.ciudad.U.uEpocaA.value === 5 && window.lab.torre.activas.volumen)
   expect(await panel.getByLabel('Materiales').isChecked()).toBe(false)
-  await page.evaluate(() => { window.lab.alternarColor(false); window.lab.ciudad.U.uColor.value = 0 })
+  await page.locator('#color').press('Enter')
   await page.waitForFunction(() => Object.values(window.lab.torre.activas).every(v => !v))
   expect(errores).toEqual([])
 })
@@ -70,11 +93,11 @@ test.describe('La Torre táctil', () => {
     // La barra inferior se reparte en dos o tres filas según el ancho.
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 })
-      await expect.poll(async () => {
-        const barra = await page.locator('#botones').boundingBox()
-        const caja = await panel.boundingBox()
-        return caja.y + caja.height <= barra.y
-      }).toBe(true)
+      await page.waitForFunction(ancho => {
+        const barra = document.querySelector('#botones').getBoundingClientRect()
+        const caja = document.querySelector('#torre').getBoundingClientRect()
+        return innerWidth === ancho && caja.height > 0 && caja.bottom <= barra.top
+      }, width)
     }
     await panel.locator('summary').tap()
     for (const nombre of ['Volumen', 'Suelo', 'Entorno']) await panel.getByLabel(nombre).tap()
