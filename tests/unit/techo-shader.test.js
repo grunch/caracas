@@ -33,7 +33,7 @@ describe('techos: la geometría llega al fragment', () => {
   const { vertexShader, fragmentShader } = compilar()
 
   test('el vértice pasa aTecho: las coordenadas del faldón interpoladas y la cubierta sin interpolar', () => {
-    expect(vertexShader).toContain('attribute vec4 aTecho;')
+    expect(vertexShader).toContain('attribute vec3 aTecho;')
     expect(vertexShader).toMatch(/vFaldon\s*=\s*aTecho\.xyz;/)
     for (const s of [vertexShader, fragmentShader]) {
       expect(s).toContain('varying vec3 vFaldon;')
@@ -43,7 +43,7 @@ describe('techos: la geometría llega al fragment', () => {
   })
 
   test('el suelo no trae aTecho (un atributo que falta vale 0, 0, 0, 1): no cuenta como techo', () => {
-    expect(vertexShader).toMatch(/vCubierta = aInfo\.w < 0\.5 \? 0\.0 : aTecho\.w;/)
+    expect(vertexShader).toMatch(/vCubierta = aInfo\.w < 0\.5 \? 0\.0 : mod\(floor\(aInfo\.z \/ 16\.0\), 16\.0\);/)
     expect(vertexShader).toMatch(/vTecho = step\(0\.5, vCubierta\);/)
   })
 

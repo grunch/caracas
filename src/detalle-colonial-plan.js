@@ -34,7 +34,8 @@ export function extraerFrentes(paquete,manzanas){
  const {atributos:a,indices}=paquete,salida=[],vistos=new Set(),en=v=>posicionDeVertice(paquete,v)
  for(let j=0;j<indices.length;j+=3){
   const k=indices[j],info=k*4
-  if(a.aInfo[info+2]<256||a.aInfo[info+2]%256!==0||a.aVida[k*2]<1||a.aVida[k*2]>=FIN_COMPLETAS||a.aVida[k*2]>=(a.aVida[k*2+1]||7)||a.aPared[k*3+1]<1.8||Math.abs(a.normal[k*3+1])>.01||a.aTecho[k*4+3]>.5)continue
+  // El byte bajo debe indicar estilo colonial y cubierta de pared (ambos cero).
+  if(a.aInfo[info+2]<256||a.aInfo[info+2]%256!==0||a.aVida[k*2]<1||a.aVida[k*2]>=FIN_COMPLETAS||a.aVida[k*2]>=(a.aVida[k*2+1]||7)||a.aPared[k*3+1]<1.8||Math.abs(a.normal[k*3+1])>.01)continue
   const ancla=anclaDeVertice(paquete,k),m=manzanas.find(m=>puntoEnPoligono(ancla,m.poligono))
   if(!m)continue
   const bajos=Array.from(indices.slice(j,j+3)).filter(v=>Math.abs(en(v)[1])<.001).sort((x,y)=>a.aPared[x*3]-a.aPared[y*3])

@@ -451,7 +451,7 @@ describe('geometriaCiudad', () => {
   const n = g.attributes.position.count
 
   test('una sola geometría con todos los atributos que lee el shader', () => {
-    const tamaños = { position: 3, normal: 3, aInfo: 4, aVida: 2, aAncla: 2, aPared: 3, aTecho: 4, aHistoria: 2 }
+    const tamaños = { position: 3, normal: 3, aInfo: 4, aVida: 2, aAncla: 2, aPared: 3, aTecho: 3, aHistoria: 2 }
     for (const [nombre, tamaño] of Object.entries(tamaños)) {
       expect(g.attributes[nombre].itemSize, nombre).toBe(tamaño)
       expect(g.attributes[nombre].count, nombre).toBe(n)
@@ -717,19 +717,22 @@ describe('los atributos compactos de las casas', () => {
   const paquete = paqueteDeGeometria(crudo)
   const bytesPorVertice = Object.entries(ATRIBUTOS).reduce((s, [, a]) => s + a.n * a.Tipo.BYTES_PER_ELEMENT, 0)
 
-  test('62 bytes por vértice (eran 77; 69 antes del ancla en 16 bits y 65 antes de la posición en 16 bits más su fracción)', () => {
-    expect(bytesPorVertice).toBe(62)
+  test('58 bytes por vértice (eran 77; 69 antes del ancla en 16 bits y 65 antes de la posición en 16 bits más su fracción)', () => {
+    expect(bytesPorVertice).toBe(58)
   })
   test('aInfo va en enteros de 16 bits: la distancia a la plaza en metros enteros; semilla, estilo y pisos, exactos', () => {
     expect(paquete.atributos.aInfo).toBeInstanceOf(Uint16Array)
     for (let v = 0; v < crudo.info.length; v += 4) {
       expect(paquete.atributos.aInfo[v]).toBe(Math.round(crudo.info[v]))
-      for (const k of [1, 2, 3]) expect(paquete.atributos.aInfo[v + k]).toBe(crudo.info[v + k])
+      for (const k of [1, 3]) expect(paquete.atributos.aInfo[v + k]).toBe(crudo.info[v + k])
+      const z = paquete.atributos.aInfo[v+2]
+      expect(z & 0xff0f).toBe(crudo.info[v+2])
+      expect((z >> 4) & 15).toBe(crudo.cubiertas[v+3])
     }
   })
   test('aPared y aTecho quedan exactos, en Float32: de su largo sale el sorteo de vanos y tejas', () => {
     expect(paquete.atributos.aPared).toBe(crudo.paredes)
-    expect(paquete.atributos.aTecho).toBe(crudo.cubiertas)
+    expect(paquete.atributos.aTecho).toEqual(crudo.cubiertas.filter((_, i) => i % 4 !== 3))
   })
 })
 

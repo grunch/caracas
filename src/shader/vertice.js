@@ -6,7 +6,7 @@ const LUZ_TECHO = Object.freeze(['0.30', '0.76'])
 
 /** Declaraciones del vértice: atributos de cada casa, la ola y la línea de tiempo. */
 export const VERTICE_COMUN = /* glsl */ `
-  attribute vec4 aInfo; attribute vec2 aVida; attribute vec3 aPared; attribute vec4 aTecho; attribute vec2 aHistoria;
+  attribute vec4 aInfo; attribute vec2 aVida; attribute vec3 aPared; attribute vec3 aTecho; attribute vec2 aHistoria;
   attribute vec3 aFino; // la fracción de la posición de las casas (src/posicion-compacta.js)
   uniform float uOla, uAnchoOla;
   varying float vExiste;
@@ -40,7 +40,7 @@ export const VERTICE_OLA = /* glsl */ `
   // y en la línea de tiempo: la casa está en pie si ya nació y todavía no se fue, en la época de acá
   vExiste = vivoEn(aVida, epocaAqui(aInfo.x));
   // el suelo no trae aTecho (un atributo que falta vale 0, 0, 0, 1): no es techo
-  vCubierta = aInfo.w < 0.5 ? 0.0 : aTecho.w;
+  vCubierta = aInfo.w < 0.5 ? 0.0 : mod(floor(aInfo.z / 16.0), 16.0);
   vTecho = step(0.5, vCubierta);
   vFaldon = aTecho.xyz;
   // cuánto le da el sol a esta cara: los faldones a la sombra van más oscuros. Los tonos del tejado
@@ -48,7 +48,7 @@ export const VERTICE_OLA = /* glsl */ `
   vLuz = ${LUZ_TECHO[0]} + ${LUZ_TECHO[1]} * dot(normalize(normal), uSol);
   vInfo = aInfo;
   vPaleta = floor(aInfo.z / 256.0);
-  vInfo.z = mod(aInfo.z,256.0);
+  vInfo.z = mod(aInfo.z,16.0);
   vPretil = 0.0;
   // la casa cambia con las épocas (su historia, tools/geo/estilos.py): a mitad del frente de la ola toma
   // el estilo y los pisos de la época nueva, y la altura (hecha con aInfo.w pisos) va de unos a otros
