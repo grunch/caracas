@@ -119,6 +119,7 @@ describe('teclaAjena', () => {
     // Arrange
     const boton = en(['button'])
     // Act y Assert
+    expect(teclaAjena({ code: 'Space', target: en(['summary']) })).toBe(true)
     expect(teclaAjena({ code: 'Space', target: boton })).toBe(true)
     expect(teclaAjena({ code: 'Space', target: en(['a']) })).toBe(true)
     expect(teclaAjena({ code: 'KeyW', target: boton })).toBe(false)

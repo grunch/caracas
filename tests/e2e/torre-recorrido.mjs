@@ -45,3 +45,34 @@ export async function recorrerTorre({ pagina, esperar, medirVista, cuadros }) {
   }
   return { inicio, pasos }
 }
+
+// Las máscaras y las hojas finas pueden empezar antes del salto o encadenarse
+// después. Esperar un intervalo completo sin actividad del plano, incluso en 4G.
+export function vigilarPlano(pagina) {
+  const pendientes = new Set()
+  let cambios = 0
+  const inicio = pedido => {
+    if (!new URL(pedido.url()).pathname.includes('/plano/')) return
+    pendientes.add(pedido)
+    cambios++
+  }
+  const fin = pedido => { if (pendientes.delete(pedido)) cambios++ }
+  pagina.on('request', inicio)
+  pagina.on('requestfinished', fin)
+  pagina.on('requestfailed', fin)
+  return async plazo => {
+    const limite = Date.now() + plazo
+    try {
+      while (Date.now() < limite) {
+        const antes = cambios
+        await pagina.waitForTimeout(500)
+        if (!pendientes.size && antes === cambios) return
+      }
+      throw Error('El plano no se estabilizó. Pendientes: ' + [...pendientes].map(p => p.url()).join(', '))
+    } finally {
+      pagina.off('request', inicio)
+      pagina.off('requestfinished', fin)
+      pagina.off('requestfailed', fin)
+    }
+  }
+}

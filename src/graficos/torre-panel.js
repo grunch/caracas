@@ -22,6 +22,11 @@ export function montarPanel(lab, configurar) {
     </details>
     <small role="status"></small>`
   document.body.append(panel)
+  // La barra puede ocupar de una a tres filas según el ancho y el modo.
+  const barra = new ResizeObserver(([entrada]) => {
+    panel.style.setProperty('--alto-barra', entrada.contentRect.height + 'px')
+  })
+  barra.observe(document.getElementById('botones'))
   const estado = panel.querySelector('small')
   const modos = panel.querySelectorAll('[data-modo]')
   const capas = panel.querySelectorAll('input')
@@ -51,6 +56,6 @@ export function montarPanel(lab, configurar) {
         : hoy || color !== 1 ? 'Activa el color histórico.' : estable ? '' : 'Esperando el cambio de vista…'
       if (estado.textContent !== aviso) estado.textContent = aviso
     },
-    quitar() { panel.remove() },
+    quitar() { barra.disconnect(); panel.remove() },
   }
 }

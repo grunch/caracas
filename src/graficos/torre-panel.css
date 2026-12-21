@@ -29,8 +29,18 @@ body.modo #torre [data-encuadres] { display: none }
 #torre details button { width: 100% }
 #torre small:not(:empty) { display: block; padding: .4rem; color: #873819 }
 @media (max-width: 920px) {
-  #torre { bottom: 7rem; left: .6rem; max-width: calc(100vw - 1.2rem); font-size: .92rem }
+  #torre {
+    --pie: calc(var(--alto-barra, 96px) + 36px + env(safe-area-inset-bottom, 0px));
+    bottom: var(--pie);
+    left: calc(.6rem + env(safe-area-inset-left, 0px));
+    max-width: calc(100vw - 1.2rem);
+    max-height: calc(100dvh - var(--pie) - 9rem);
+    font-size: .92rem;
+  }
 }
-@media (max-height: 550px) {
-  #torre { bottom: 4rem; max-height: 45dvh }
+@media (max-height: 500px) and (max-width: 920px) {
+  #torre {
+    --pie: calc(var(--alto-barra, 44px) + 20px + env(safe-area-inset-bottom, 0px));
+    max-height: min(45dvh, 100dvh - var(--pie) - 4rem);
+  }
 }

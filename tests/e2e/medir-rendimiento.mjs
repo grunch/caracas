@@ -42,6 +42,11 @@ const VISTAS = { // las de tests/e2e/capturas-valle.mjs
   cerca: { x: -150, z: 450, dist: 420, yaw: 0.5, pitch: 0.55 },
 }
 
+const conTorre = bandera('--torre')
+if (conTorre) {
+  const { default: vistasTorre } = await import('./torre-vistas.json', { with: { type: 'json' } })
+  Object.assign(VISTAS, vistasTorre)
+}
 if(valorDe('--vistas'))Object.assign(VISTAS,JSON.parse(readFileSync(valorDe('--vistas'),'utf8')))
 
 // para ver también lo que pide el service worker por su cuenta (Playwright lo trae detrás de esta variable)
@@ -111,14 +116,11 @@ const MARCAS_DEL_ARRANQUE = {
 }
 const red = await instrumentar(contexto, pagina)
 
+const recorrido = conTorre ? await import('./torre-recorrido.mjs') : null
+const esperarPlano = recorrido?.vigilarPlano(pagina)
 const t0 = Date.now()
 // la primera visita, sin service worker (?sinsw): si tomara la página a mitad de la carga, parte de los
 // pedidos pasarían por él y no se contarían acá
-const conTorre = bandera('--torre')
-if (conTorre) {
-  const { default: vistasTorre } = await import('./torre-vistas.json', { with: { type: 'json' } })
-  Object.assign(VISTAS, vistasTorre)
-}
 const extra = (conTorre ? '&torre=1&graficos=experimental' : '') + (bandera('--minimo') ? '&minimo' : '')
   + (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
 // (`commit`: sin esperar a `load`, para que un hito que llegue antes no quede fechado en `load`)
@@ -184,6 +186,7 @@ if (conTorre) await pagina.evaluate(v => {
 }, VISTAS.torre_esquina)
 await pagina.waitForTimeout(QUIETO_MS)
 
+if (esperarPlano) await esperarPlano(ESPERA_MS)
 const memoria = await pagina.evaluate(() => {
   const { scene, renderer } = window.lab
   let bytes = 0, vertices = 0, mallas = 0
@@ -334,7 +337,7 @@ const cuadro = {}
 for (const [nombre, vista] of Object.entries(VISTAS)) cuadro[nombre] = await medirVista(vista)
 
 const recorridoTorre = conTorre && GPU
-  ? await (await import('./torre-recorrido.mjs')).recorrerTorre({ pagina, esperar, medirVista, cuadros: CUADROS })
+  ? await recorrido.recorrerTorre({ pagina, esperar, medirVista, cuadros: CUADROS })
   : undefined
 
 const detalleCasas=await pagina.evaluate(()=>window.lab.detalleColonial?.cuenta??null)
