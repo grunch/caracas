@@ -194,3 +194,30 @@ it('el paseo de La Torre omite la bienvenida y sólo añade datos a petición', 
   expect(GUION).toContain("conTorre || bandera('--sin-entrada') ? null")
   expect(GUION).toContain('if (recorridoTorre) medicion.recorridoTorre = recorridoTorre')
 })
+
+it('respeta las vistas externas y excluye la lectura de cámaras del tiempo de arranque', () => {
+  expect(GUION.indexOf("import('./torre-vistas.json'")).toBeLessThan(GUION.indexOf('const t0 ='))
+  expect(GUION.indexOf('Object.assign(VISTAS, vistasTorre)')).toBeLessThan(GUION.indexOf('Object.assign(VISTAS,JSON.parse'))
+})
+
+it('espera las hojas del plano incluso si una termina y desencadena otra', async () => {
+  const { EventEmitter } = await import('node:events')
+  const { vigilarPlano } = await import('../e2e/torre-recorrido.mjs')
+  const pagina = new EventEmitter()
+  const esperarPlano = vigilarPlano(pagina)
+  const hoja = { url: () => 'https://ejemplo.test/plano/f/2-3.webp' }
+  const otra = { url: () => 'https://ejemplo.test/plano/1946/chico.webp' }
+  pagina.emit('request', hoja)
+  pagina.emit('request', { url: () => 'https://ejemplo.test/datos/ciudad.pak' })
+  let pasos = 0
+  pagina.waitForTimeout = async () => {
+    if (++pasos === 1) {
+      pagina.emit('requestfinished', hoja)
+      pagina.emit('request', otra)
+    } else if (pasos === 2) pagina.emit('requestfinished', otra)
+    if (pasos > 4) throw Error('Espera sin fin')
+  }
+  await esperarPlano(5000)
+  expect(pasos).toBeGreaterThanOrEqual(3)
+  expect(pagina.listenerCount('request')).toBe(0)
+})

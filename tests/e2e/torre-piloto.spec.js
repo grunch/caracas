@@ -67,6 +67,15 @@ test.describe('La Torre táctil', () => {
   test('permite aislar las capas en una pantalla pequeña', async ({ page }) => {
     await abrir(page, 'torre=1&liviano')
     const panel = page.locator('#torre')
+    // La barra inferior se reparte en dos o tres filas según el ancho.
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      await expect.poll(async () => {
+        const barra = await page.locator('#botones').boundingBox()
+        const caja = await panel.boundingBox()
+        return caja.y + caja.height <= barra.y
+      }).toBe(true)
+    }
     await panel.locator('summary').tap()
     for (const nombre of ['Volumen', 'Suelo', 'Entorno']) await panel.getByLabel(nombre).tap()
     expect(await page.evaluate(() => window.lab.torre.estado)).toEqual({
@@ -78,6 +87,9 @@ test.describe('La Torre táctil', () => {
     await page.waitForFunction(() => window.lab.aPie.activo)
     await expect(panel.locator('[data-balcones]')).toBeHidden()
     await expect(panel.getByLabel('Materiales')).toBeVisible()
+    await panel.locator('summary').press('Space')
+    await expect(panel.getByLabel('Materiales')).toBeHidden()
+    await panel.locator('summary').press('Space')
     await page.evaluate(() => window.lab.aPie.salir())
     await expect(panel.locator('[data-balcones]')).toBeVisible()
   })
@@ -86,9 +98,21 @@ test.describe('La Torre táctil', () => {
 for (const query of ['graficos=experimental', 'torre=1&minimo']) {
   test('sin descarga del piloto en ' + query, async ({ page }) => {
     const descargas = []
-    page.on('request', r => { if (r.url().includes('/graficos/torre-')) descargas.push(r.url()) })
+    page.on('request', r => { if (/\/torre-piloto[^/]*\.js/.test(r.url())) descargas.push(r.url()) })
     await abrir(page, query)
     expect(descargas).toEqual([])
     await expect(page.locator('#torre')).toHaveCount(0)
   })
 }
+
+test('si falla el módulo de La Torre se puede seguir usando la ciudad', async ({ page }) => {
+  let bloqueado = false
+  await page.route('**/torre-piloto*.js*', r => {
+    bloqueado = true
+    return r.abort()
+  })
+  await abrir(page, 'torre=1&graficos=experimental')
+  expect(bloqueado).toBe(true)
+  expect(await page.evaluate(() => window.lab.torre)).toBeNull()
+  await expect(page.locator('#torre')).toHaveCount(0)
+})

@@ -323,9 +323,15 @@ const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: 
 const detalleColonial = graficos.detalleColonial
   ? (await import('./detalle-colonial.js')).crearDetalleColonial({coords,U:ciudad.U,liviano:liviano||porSoftware}) : null
 if(detalleColonial)scene.add(detalleColonial.grupo)
-const torre = conTorre && !minimo
-  ? (await import('./graficos/torre-piloto.js')).crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo: graficos.modo, obtenerArboles: () => arboles })
-  : null
+let torre = null
+if (conTorre && !minimo) {
+  try {
+    const { crearPiloto } = await import('./graficos/torre-piloto.js')
+    torre = crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo: graficos.modo, obtenerArboles: () => arboles })
+  } catch (error) {
+    console.warn('No se pudo abrir el piloto de La Torre. Se mantiene la vista clásica.', error)
+  }
+}
 if (torre) scene.add(...torre.grupos)
 
 const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }

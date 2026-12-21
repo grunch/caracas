@@ -16,7 +16,7 @@ const PATIO_MINIMO_M = 10 // menos que esto de patio: la planta choca entera
 const RADIO_JOYSTICK_PX = 52
 const AJENO = 'input, textarea, select, [contenteditable], dialog, [role="dialog"]'
 // los controles que Espacio activa por sí solo (los mismos que respeta accionDeTecla en src/controles.js)
-const PULSABLE = 'button, a, [role="button"]'
+const PULSABLE = 'button, summary, a, [role="button"]'
 const ADELANTE = new Set(['KeyW', 'ArrowUp'])
 const ATRAS = new Set(['KeyS', 'ArrowDown'])
 const IZQUIERDA = new Set(['KeyA', 'ArrowLeft'])
