@@ -52,3 +52,14 @@ def test_alero_no_invade_el_solar_vecino_ni_la_calzada():
     assert tope(p, [box(10,1,18,7)], [box(0,-5,10,-2)], 1) == 0
     assert 0 < tope(p, [box(12,0,18,7)], [box(0,-5,10,-.32)], 1) < 32
     assert tope(p, [], [box(0,-5,10,.1)], 1) == 0
+
+
+def test_reemplazo_recortado_conserva_los_pisos_heredados_al_nacer():
+    for nace in (4, 6):
+        heredada = [16] * 6
+        heredada[min(nace, 5)] = 32
+        d = dict(techos=[[0,4,2,0,61]], vertices=[0,0, 10,0, 10,8, 0,8],
+                 marcos=[], vida=[[nace,0]], historia=[heredada], vuelos=[0], paletas=[1])
+        salida = aplicar(d, dict(metro=1, plaza=[3000,0]), [])
+        serie = [*salida['historia'][0], salida['historia1946'][0]]
+        assert all(b // 16 >= 2 for b in serie[nace:])

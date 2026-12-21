@@ -48,7 +48,10 @@ def historia_final(casa, inicial):
         if lugar == 'industria' and casa.nace == e and casa.largo_m >= es.GALPON_LARGO_M and (
                 casa.largo_m >= es.GALPON_PROPORCION * casa.ancho_m):
             estilo, pisos = 'galpon', 1
-        if serie:
+        if not serie:
+            # Un recorte posterior hereda el alto de la vivienda en ese corte.
+            pisos = max(pisos, inicial // 16)
+        else:
             anterior = es.NOMBRE[serie[-1] % 16]
             if anterior == 'galpon':
                 estilo, pisos = anterior, 1
@@ -95,7 +98,7 @@ def aplicar(d, plano, calles):
             esquina = bool(m and m[7] in (1, 4, 5))
             casa = es.Casa(nace, (x-plaza[0])*metro, (y-plaza[1])*metro,
                            area*metro**2, semilla, esquina, largo*metro, ancho*metro)
-            h = historia_final(casa, anterior[1])
+            h = historia_final(casa, h[nace])
             ultimo = h[(muere or 7)-1]
             pisos, estilo = divmod(ultimo, 16)
             vuelo = 0
