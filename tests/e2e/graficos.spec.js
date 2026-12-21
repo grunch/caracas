@@ -40,10 +40,10 @@ for (const [query, modo, cantidad] of [
     const estado = await page.evaluate(() => {
       const { graficos, detalleColonial, scene } = window.lab
       const grupos = scene.children.filter(g => g.name === 'Piloto de detalle colonial')
-      return { modo: graficos?.modo, grupos: grupos.length, conectado: grupos.includes(detalleColonial?.grupo) }
+      return { superficies: window.lab.ciudad.material.defines.SUPERFICIES, modo: graficos?.modo, grupos: grupos.length, conectado: grupos.includes(detalleColonial?.grupo) }
     })
     expect(avisos).toEqual([])
-    expect(estado).toEqual({ modo, grupos: cantidad, conectado: cantidad === 1 })
+    expect(estado).toEqual({ superficies: cantidad ? 2 : 0, modo, grupos: cantidad, conectado: cantidad === 1 })
     expect(solicitudes).toHaveLength(cantidad)
   })
 }
