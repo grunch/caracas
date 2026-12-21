@@ -194,7 +194,7 @@ test('el material de la ciudad compila con las fachadas, en tinta y en color', a
   if (await hayDato(page, 'datos/ciudad.pak', 'octet-stream')) {
     // con la ciudad: sus paredes traen dónde está cada punto de la pared (aPared) y sus techos, el faldón (aTecho)
     await page.waitForFunction(() => window.lab.casasListas && window.lab.casas.baldosas.every(({ malla }) =>
-      malla.geometry.attributes.aPared.itemSize === 3 && malla.geometry.attributes.aTecho.itemSize === 4), null, { timeout: 60000 })
+      malla.geometry.attributes.aPared.itemSize === 3 && malla.geometry.attributes.aTecho.itemSize === 3), null, { timeout: 60000 })
   }
   await page.evaluate(() => window.lab.pedirCuadro(4))
   await dosCuadros()

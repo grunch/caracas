@@ -94,7 +94,7 @@ describe('compactarPosiciones: metros del mundo → enteros de 16 bits y su frac
 })
 
 describe('el paquete de una baldosa lleva la posición compacta (#614, fase 2.2)', () => {
-  test('position va en Int16 y su fracción en aFino, con el origen y el paso de la baldosa: 62 bytes por vértice', () => {
+  test('position va en Int16 y su fracción en aFino, con el origen y el paso de la baldosa: 58 bytes por vértice', () => {
     // Act
     const paquete = paqueteDeGeometria(crudo())
 
@@ -106,7 +106,7 @@ describe('el paquete de una baldosa lleva la posición compacta (#614, fase 2.2)
     expect(paquete.origen).toEqual([4006, 0, -1195])
     expect(paquete.paso).toBe(PASO_POSICION_M)
     const bytes = Object.entries(ATRIBUTOS).reduce((s, [, { n, Tipo }]) => s + n * Tipo.BYTES_PER_ELEMENT, 0)
-    expect(bytes).toBe(62)
+    expect(bytes).toBe(58)
   })
 
   test('la esfera del paquete sigue en metros del mundo, medida con las posiciones originales', () => {

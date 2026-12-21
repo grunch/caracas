@@ -8,7 +8,7 @@
  * el estilo; aAncla = del vértice al centroide de su casa, en pasos de PASO_ANCLA_M: la altura del terreno a la que sube entera;
  * aPared = (metros desde la esquina de arranque de su pared, largo de esa pared, alto de piso): las
  * coordenadas con las que el shader dibuja la fachada (src/shader/fachada.js; largo 0 = sin vanos); y
- * aTecho = (s a lo largo del alero, t bajando desde la cumbrera, largo del faldón, cubierta): las del
+ * aTecho = (s a lo largo del alero, t bajando desde la cumbrera, largo del faldón): las del
  * tejado (src/shader/techo.js; cubierta 0 = pared).
  *
  * aHistoria = el estilo y los pisos de su casa en cada época (empacarHistoria): el shader elige los de
@@ -263,6 +263,9 @@ function proyectar(casa, numero, indice, ahora = null) {
   if (casa.huella && casa.marco) {
     const lote = proyectarEnMarco(casa, undefined, ahora)
     // para las etapas en que no es de patio, el rectángulo de la huella entera: el techo cubre también sus salientes
+    // En los solares generados con historia completa, el patio y los árboles
+    // permanecen aunque se reforme la cubierta.
+    if (casa.paleta && casa.historia.length === 3) return lote
     return lote && lote.alas.length ? { ...lote, entero: proyectarEnMarco(casa, false, ahora) } : lote
   }
   const rect = casa.huella && rectanguloMinimo(casa.huella)
@@ -419,7 +422,7 @@ export const ATRIBUTOS = Object.freeze({
   // las normales en un byte por componente y la vida en bytes: son millones de vértices
   normal: { campo: 'normales', n: 3, Tipo: Int8Array, normalizado: true },
   // aInfo.w conserva los pisos en el byte bajo y guarda la reforma de 1946 en el alto (0 si falta).
-  // aInfo.z: estilo en el byte bajo, paleta colonial opcional en el alto.
+  // aInfo.z: 4 bits de estilo, 4 de cubierta, 8 de paleta.
   // distancia a la plaza (en metros enteros: de ella sale cuándo pasa la ola), semilla (16 bits), estilo y pisos
   aInfo: { campo: 'info', n: 4, Tipo: Uint16Array },
   aVida: { campo: 'vidas', n: 2, Tipo: Uint8Array },
@@ -428,7 +431,7 @@ export const ATRIBUTOS = Object.freeze({
   // (aPared y aTecho quedan en Float32: el shader sortea los vanos y las tejas con el largo de la pared y del
   // faldón, y redondearlos, por ejemplo a medios floats, cambia el sorteo: salen otras fachadas)
   aPared: { campo: 'paredes', n: 3, Tipo: Float32Array },
-  aTecho: { campo: 'cubiertas', n: 4, Tipo: Float32Array },
+  aTecho: { campo: 'cubiertas', n: 3, Tipo: Float32Array },
   aHistoria: { campo: 'historias', n: 2, Tipo: Float32Array },
 })
 
@@ -467,6 +470,19 @@ export function paqueteDeGeometria(crudo) {
   for (const [nombre, { campo, Tipo, normalizado, relativa, compacta: esPosicion }] of Object.entries(ATRIBUTOS)) {
     const origen = crudo[campo]
     if (esPosicion) { atributos[nombre] = compacta[esPosicion]; continue }
+    // El tipo de cubierta cabe en cuatro bits. Los tres valores que
+    // determinan el dibujo de las tejas siguen siendo Float32 exactos.
+    if (nombre === 'aTecho') {
+      const techo = new Float32Array(origen.length / 4 * 3)
+      for (let i = 0, j = 0; i < origen.length; i += 4) {
+        techo[j++] = origen[i]
+        techo[j++] = origen[i+1]
+        techo[j++] = origen[i+2]
+        atributos.aInfo[i+2] |= origen[i+3] << 4
+      }
+      atributos.aTecho = techo
+      continue
+    }
     if (Tipo === Float32Array) { atributos[nombre] = origen; continue }
     if (relativa) { atributos[nombre] = anclas; continue }
     const destino = new Tipo(origen.length)

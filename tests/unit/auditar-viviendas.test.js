@@ -310,9 +310,9 @@ describe('el informe entero', () => {
     expect(json.perdidas[0].estilos.fuente).toBe('estilos')
   })
 
-  it('las etapas del pipeline van de la vectorización al último retiro', () => {
+  it('las etapas del pipeline van de la vectorización a los estilos definitivos', () => {
     expect(ETAPAS_DEL_PIPELINE[0]).toEqual({ paso: 'vectorizar', ruta: '1936/ciudad-1936.json' })
-    expect(ETAPAS_DEL_PIPELINE.at(-1)).toEqual({ paso: 'retiro-1946', ruta: 'retiro1946/ciudad.json' })
+    expect(ETAPAS_DEL_PIPELINE.at(-1)).toEqual({ paso: 'diversidad', ruta: 'retiro1946/diversidad.json' })
     expect(ETAPAS_DEL_PIPELINE.map((e) => e.paso)).toContain('estilos')
   })
 })

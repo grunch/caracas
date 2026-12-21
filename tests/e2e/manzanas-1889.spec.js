@@ -5,7 +5,7 @@ import {muertesSinR13En} from './continuidad-r13-pagina.js'
 // El paquete servido, decodificado en Node, con las casas en pie en 1843 y en 1889. Lo usan las dos pruebas, y las
 // dos se saltan si el release todavía no trae la continuidad.
 async function paqueteDe1889(request){
- const d=await paqueteServido(request,'/datos/ciudad.pak',{vertices:Float32Array,techos:Uint32Array,vida:Uint32Array,paletas:Uint8Array,historia:Uint8Array})
+ const d=await paqueteServido(request,'/datos/ciudad.pak',{vertices:Float32Array,techos:Uint32Array,vida:Uint32Array,paletas:Uint8Array,historia:Uint8Array,historia1946:Uint8Array})
  expect(d,'el sitio no sirve datos/ciudad.pak').not.toBeNull()
  test.skip(!d.paletas?.some((p,i)=>p>0&&d.vida[i]%8===2&&(!(d.vida[i]>>3)||(d.vida[i]>>3)>=4)),'El release aún no incluye la continuidad de las manzanas en 1889')
  const vivos=e=>Array.from(d.vida).flatMap((v,i)=>v%8<=e&&(!(v>>3)||e<(v>>3))?[i]:[])
@@ -23,10 +23,17 @@ test('1889 mantiene las casas generadas de 1843 y añade tejido con la misma pal
  // a 4.801. El manifiesto de la muestra se reconoce porque trae `caja` (tools/muestra.mjs); el completo, no.
  if(!(await cajaDeLaMuestra(request)))expect(despues.length).toBeGreaterThan(antes.length)
  expect(despues.every(i=>d.paletas[i]>0)).toBe(true)
- expect(antes.every(i=>d.historia[i*6+2]===d.historia[i*6+3])).toBe(true)
+ // El mismo índice conserva huella, semilla y paleta. Puede reformarse en la época siguiente.
+ const vivos=antes.filter(i=>!(d.vida[i]>>3)||(d.vida[i]>>3)>3)
+ const cambios=vivos.filter(i=>d.historia[i*6+2]!==d.historia[i*6+3])
+ expect(cambios.length>0).toBe(Boolean(d.historia1946))
+ expect(cambios.every(i=>(d.historia[i*6+3]>>4)>=(d.historia[i*6+2]>>4))).toBe(true)
+ // De orillas (7) puede pasar al damero. Los estilos urbanos 0–4 siguen su orden histórico.
+ const urbanos=cambios.filter(i=>(d.historia[i*6+2]&15)<=4)
+ expect(urbanos.every(i=>(d.historia[i*6+3]&15)>=(d.historia[i*6+2]&15)&&(d.historia[i*6+3]&15)<=4)).toBe(true)
 })
 
-test('el detalle colonial de 1843 no cambia en 1889, y en 1911 sigue solo si el paquete lo continúa',async({page})=>{
+test('el detalle colonial de 1843 sigue en 1889, y en 1911 sigue solo si el paquete lo continúa',async({page})=>{
  // tres cambios de época y de cámara que avanzan por cuadros: con render por software (CI) cada uno tarda decenas de segundos
  test.setTimeout(180_000)
  const {d,antes,despues}=await paqueteDe1889(page.request),indices=new Set(despues)
@@ -38,7 +45,8 @@ test('el detalle colonial de 1843 no cambia en 1889, y en 1911 sigue solo si el 
  await page.evaluate(()=>window.lab.lineaDeTiempo.elegir(3))
  await page.waitForFunction(()=>window.lab.ciudad.U.uEpocaA.value===3&&window.lab.ciudad.U.uOlaEpoca.value>=9000)
  const actual=await page.evaluate(()=>window.lab.detalleColonial.cuenta)
- expect(actual.mallas).toBe(inicial.mallas);expect(actual.unidades.map(m=>m.balcones)).toEqual(inicial.unidades.map(m=>m.balcones))
+ expect(actual.mallas).toBeGreaterThan(0)
+ expect(actual.unidades.map(m=>m.balcones)).toEqual(inicial.unidades.map(m=>m.balcones))
  await page.evaluate(()=>window.lab.lineaDeTiempo.elegir(4))
  // la ola avanza por cuadros (paso máximo de 1 s con render por software): se espera que termine, no un plazo fijo; después, un cuadro más (por software tarda segundos)
  await page.waitForFunction(()=>window.lab.ciudad.U.uEpocaA.value===4&&window.lab.ciudad.U.uOlaEpoca.value>=9000)

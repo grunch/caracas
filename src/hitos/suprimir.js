@@ -141,7 +141,7 @@ export function zonasDeSupresion(hitos) {
  * (ver vidaSinHito).
  * Sin `vida` (la ciudad de demostración), todos los techos vivían siempre.
  */
-export function suprimirTechos({ vertices, techos, vida = null, marcos = null, alas = null, historia = null, historia1946 = null }, zonas) {
+export function suprimirTechos({ vertices, techos, vida = null, marcos = null, alas = null, historia = null, historia1946 = null, paletas = null }, zonas) {
   const n = techos.length / 4
   const salida = vida ? Uint32Array.from(vida) : new Uint32Array(n)
   if (!zonas.length) return salida
@@ -172,6 +172,7 @@ export function suprimirTechos({ vertices, techos, vida = null, marcos = null, a
       if (marco && !solarCompleto) {
         construidas ??= huellasConstruidas(anillo, marco, alas)
         if (!construidas.some((huella) => seSolapan(huella, poligono))) {
+          if (historia1946 && paletas?.[t]) return // la reforma respeta el patio
           // El solar puede quedar bajo el hito sin borrar la fachada. Si una etapa
           // posterior ocupa el lote entero, vuelve a regir la supresión normal.
           for (let e = desde; e < (hasta || 7); e++) {

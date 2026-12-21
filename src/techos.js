@@ -14,7 +14,7 @@
 import { tramosDeVida } from './vida.js'
 
 /**
- * Qué cubre cada superficie (aTecho.w, lo lee src/shader/techo.js). PATIO es el piso del patio y SOLAR,
+ * Qué cubre cada superficie (bits 4 a 7 de aInfo.z, lo lee src/shader/techo.js). PATIO es el piso del patio y SOLAR,
  * la tierra del solar del fondo (src/alas.js). ALERO
  * es la cara de abajo de un alero; la de arriba lleva su cubierta + VOLADA: el shader quita las dos
  * cuando la fachada de la época tiene pretil.

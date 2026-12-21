@@ -282,7 +282,7 @@ const VERTICE_APOYO = /* glsl */ `
       // src/ciudad.js: viaja relativa al vértice, en enteros de un paso que sigue al de la posición de la baldosa
       // (la escala de la matriz de la malla; en una baldosa común el factor es exactamente 1, src/ancla.js)
       vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M} * (modelMatrix[0][0] * ${1 / PASO_POSICION_M}.0);
-      bool esPiso = aInfo.w > 0.5 && aTecho.w > ${CUBIERTA.PATIO}.0 - 0.5 && aTecho.w < ${CUBIERTA.SOLAR}.0 + 0.5;
+      bool esPiso = aInfo.w > 0.5 && vCubierta > ${CUBIERTA.PATIO}.0 - 0.5 && vCubierta < ${CUBIERTA.SOLAR}.0 + 0.5;
       vBase = aInfo.w < 0.5 || esPiso ? sueloEn(enMundo.xz) : sueloEn(ancla);
       vTerreno = aInfo.w < 0.5 ? terrenoEn(enMundo.xz) : vec2(0.0);
       vPendiente = aInfo.w < 0.5 ? pendienteEn(enMundo.xz) : vec2(0.0);

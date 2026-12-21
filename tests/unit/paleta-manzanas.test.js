@@ -12,7 +12,7 @@ it('conserva las 36 combinaciones de colores del prototipo hasta la GPU',()=>{
   const datos=Object.fromEntries(Object.entries(partesDeCiudad(raw)).map(([k,v])=>[k,v.datos]))
   expect(datos.paletas[0]).toBe(codigo)
   const g=paqueteDeGeometria(extruirTechos(datos,crearCoords({ancho:100,alto:100,metro:.5,plaza:[0,0]})))
-  expect(g.atributos.aInfo[2]).toBe(codigo*256)
+  expect(g.atributos.aInfo[2] & 0xff0f).toBe(codigo*256)
  }
 })
 it('rechaza paletas inválidas sin truncarlas al empacar',()=>{

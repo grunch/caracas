@@ -1,3 +1,4 @@
+import { historiaEnEpoca } from './ciudad.js'
 import epocasCompletas from './manzanas/epocas-completas.json'
 const FIN_COMPLETAS=4+epocasCompletas.length
 /** Piloto visual: tres cuadras existentes; no cambia la parcelación ni los datos históricos. */
@@ -20,12 +21,21 @@ function enBorde(p,poligono){
  return poligono.some((a,i)=>{const b=poligono[(i+1)%poligono.length],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz,t=((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l2
   return t>=-.001&&t<=1.001&&Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dz)<.3})
 }
+// Las fachadas que comparten cubierta pueden compartir malla. La carpintería
+// colonial deja de existir cuando cambia el ritmo de vanos o aparece el pretil.
+export function vidaColonial([desde,hasta], historia) {
+ for(let e=desde;e<hasta;e++) {
+  if(historiaEnEpoca(historia,e).estilo!==0) return e===desde ? null : [desde,e]
+ }
+ return [desde,hasta]
+}
 /** Se leen los triángulos YA extruidos: la altura y el reparto son los mismos de la fachada nativa. */
 export function extraerFrentes(paquete,manzanas){
  const {atributos:a,indices}=paquete,salida=[],vistos=new Set(),en=v=>posicionDeVertice(paquete,v)
  for(let j=0;j<indices.length;j+=3){
   const k=indices[j],info=k*4
-  if(a.aInfo[info+2]<256||a.aInfo[info+2]%256!==0||a.aVida[k*2]<1||a.aVida[k*2]>=FIN_COMPLETAS||a.aVida[k*2]>=(a.aVida[k*2+1]||7)||a.aPared[k*3+1]<1.8||Math.abs(a.normal[k*3+1])>.01||a.aTecho[k*4+3]>.5)continue
+  // El byte bajo debe indicar estilo colonial y cubierta de pared (ambos cero).
+  if(a.aInfo[info+2]<256||a.aInfo[info+2]%256!==0||a.aVida[k*2]<1||a.aVida[k*2]>=FIN_COMPLETAS||a.aVida[k*2]>=(a.aVida[k*2+1]||7)||a.aPared[k*3+1]<1.8||Math.abs(a.normal[k*3+1])>.01)continue
   const ancla=anclaDeVertice(paquete,k),m=manzanas.find(m=>puntoEnPoligono(ancla,m.poligono))
   if(!m)continue
   const bajos=Array.from(indices.slice(j,j+3)).filter(v=>Math.abs(en(v)[1])<.001).sort((x,y)=>a.aPared[x*3]-a.aPared[y*3])
@@ -37,7 +47,9 @@ export function extraerFrentes(paquete,manzanas){
   const contornos=[{poligono:m.poligono,vida:[1,4]},...(m.contornos??[])]
   const contorno=contornos.find(t=>nace<t.vida[1]&&muere>t.vida[0]&&[b,c,[(b[0]+c[0])/2,(b[1]+c[1])/2]].every(p=>enBorde(p,t.poligono)))
   if(!contorno)continue
-  const vida=[Math.max(nace,contorno.vida[0]),Math.min(muere,contorno.vida[1])]
+  const tramo=[Math.max(nace,contorno.vida[0]),Math.min(muere,contorno.vida[1])]
+  const vida=a.aHistoria ? vidaColonial(tramo,[a.aHistoria[2*k],a.aHistoria[2*k+1],a.aInfo[info+3]>>8]) : tramo
+  if(!vida)continue
   const eje=[(c[0]-b[0])/du,(c[1]-b[1])/du],origen=[b[0]-desde*eje[0],b[1]-desde*eje[1]],normal=[a.normal[k*3],a.normal[k*3+2]].map(x=>x/Math.hypot(a.normal[k*3],a.normal[k*3+2]))
   const clave=[...vida,...ancla,...b,...c].map(x=>x.toFixed(3)).join(',');if(vistos.has(clave))continue;vistos.add(clave)
   salida.push({manzana:m.id,vida,ancla,origen,eje,normal,desde,hasta,largo:a.aPared[k*3+1],altoPiso:a.aPared[k*3+2],pisos:a.aInfo[info+3]%256,semilla:a.aInfo[info+1]})
