@@ -45,3 +45,22 @@ test('incluye la sombra reutilizada y deduplica la profundidad referenciada por 
   expect(r.categorias.sombra.bytesEstimados).toBe(16)
   expect(r.categorias.compartidos.texturas).toBe(1)
 })
+
+test('mantiene los uniformes inyectados por onBeforeCompile al reutilizar la sombra', () => {
+  const mapa = new DataTexture(new Uint8Array(16), 2, 2)
+  const ciudad = new MeshBasicMaterial()
+  ciudad.onBeforeCompile = shader => { shader.uniforms.uMapa = { value: mapa } }
+  const shader = { uniforms: {} }
+  ciudad.onBeforeCompile(shader)
+  const scene = new Scene(), camera = {}
+  const render = { calls: 0, triangles: 0 }
+  const renderer = { info: { render }, properties: new Map([[ciudad, shader]]), renderBufferDirect() { render.calls++ } }
+  const m = instrumentar({ renderer, scene, camera })
+  const suelo = new Mesh(new BoxGeometry(), ciudad)
+  for (const recalcular of [true, false]) {
+    m.iniciar()
+    if (recalcular) renderer.renderBufferDirect({}, scene, suelo.geometry, new MeshBasicMaterial({ map: mapa }), suelo)
+    renderer.renderBufferDirect(camera, scene, suelo.geometry, ciudad, suelo)
+    expect(m.leer().total.texturas).toBe(1)
+  }
+})
