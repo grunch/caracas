@@ -2,6 +2,12 @@
 
 La [auditoría inicial](auditoria-viviendas.md) localizó la pérdida del estilo al sustituir las huellas por solares de manzana. El paso `diversidad` aplica [el generador original](../tools/geo/estilos.py) a los solares que quedan después del último retiro. La identidad de cada registro, la semilla, la vida, la planta, las alas, el patio y las 36 combinaciones de paleta se conservan. El visor comparte esta historia entre tinta y color.
 
+## Cómo ver los cambios
+
+En [Caracas](https://caracas.city/) elige 1936 en la línea de tiempo y acerca la cámara a la Plaza Bolívar. Busca los edificios de varios pisos y las azoteas entre los tejados del centro. Al retroceder a 1772 predominan las casas bajas de teja. Se pueden comparar [las mismas manzanas en 1936](https://github.com/grunch/caracas/pull/867) y [los acabados a pie en La Torre en 1772](https://github.com/grunch/caracas/pull/868) con la cámara fija.
+
+La visita normal activa los detalles. El [modo clásico](https://caracas.city/?graficos=clasico) sirve para comparar los acabados y comparte los edificios del [paquete de la fase 3](https://github.com/grunch/caracas/releases/tag/datos-2026-12-21-c00660c). Las cuatro capas de La Torre se muestran en color en 1772 y 1936. El perfil mínimo prescinde del detalle opcional.
+
 ## Qué se infiere
 
 - Las [referencias de Caracas](../fuentes/imagenes/README.md) muestran los aleros y la escala baja, las fachadas con pretil, la arquitectura de fin de siglo y las calles comerciales. Se conservan las reglas originales de distancia a la plaza, posición de esquina, superficie, proporciones, edad y semilla. Los radios de influencia y las probabilidades son decisiones del modelo. No conocemos la fachada exacta de cada casa.
