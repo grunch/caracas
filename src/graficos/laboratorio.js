@@ -1,3 +1,4 @@
+import { materialPara } from './materiales.js'
 import { crearNiveles } from './niveles.js'
 import { CAMARAS, EPOCAS } from '../../tools/capturas-referencia-lib.mjs'
 import { crearMuestra, encuadrar } from './muestra.js'
@@ -58,7 +59,7 @@ export function abrirLaboratorio(visor, params, alCerrar) {
     perfil, cambiar: ({ categoria }, activa) => activa ? activas.add(categoria) : activas.delete(categoria),
   }) : null
   for (const categoria of ['teja', 'friso']) {
-    niveles?.agregar({ id: 'muestra', categoria, centro: [0, 2, 0], metros: 1 })
+    niveles?.agregar({ id: 'muestra', categoria, centro: [0, 2, 0], metros: materialPara(categoria).escalaM })
   }
   const permite = categoria => !minimo && (!niveles || activas.has(categoria))
   let anterior = ''
