@@ -107,7 +107,7 @@ export function contar(registros, e, zona) {
     else c.vuelo.conTope++
     if (r.alaDePatio) {
       c.patios.conAla++
-      if (esDePatio(estilo, r.semilla, posicion)) c.patios.levantados++
+      if ((r.bytes?.length === 7 && r.paleta > 0) || esDePatio(estilo, r.semilla, posicion)) c.patios.levantados++
     }
     if (r.paleta === null) c.paletas.sinDato++
     else if (r.paleta > 0) { c.paletas.con++; sumar(c.paletas.porId, r.paleta) } else c.paletas.sin++
@@ -248,6 +248,7 @@ export const ETAPAS_DEL_PIPELINE = Object.freeze([
   ['manzanas-1772', 'epocas/ciudad-manzanas.json'], ['manzanas-1843', 'epocas/ciudad-manzanas-1843.json'],
   ['manzanas-1889', 'epocas/ciudad-manzanas-1889.json'], ['mapa-1946', '1946/ciudad-1946.json'],
   ...[1772, 1843, 1889, 1911, 1936, 1946].map((año) => [`retiro-${año}`, `retiro${año}/ciudad.json`]),
+  ['diversidad', 'retiro1946/diversidad.json'],
 ].map(([paso, ruta]) => Object.freeze({ paso, ruta })))
 
 const sino = (v) => (v === null || v === undefined ? 'no se comprobó' : v ? 'sí' : 'no')
@@ -273,7 +274,7 @@ export function armarInforme({ paquete, etapas = [], resumenes = [], reempacado 
     `- Zonas: centro = hasta ${RADIO_CENTRO_M} m de la Plaza Bolívar (centro de la huella); resto = lo demás; total = todo.`,
     '- Estilo y pisos: el byte de la historia que lee el visor en cada época (1946 usa su parte opcional o lee 1936); cubierta: cubiertaDe (src/techos.js); patio «levantado»: con ala de patio y esDePatio (src/alas.js).',
     `- El pak del centro (ciudad-centro.pak) sale igual a recortar el pak entero: ${sino(paquete.centroIgual)}`,
-    ...(reempacado ? [`- Empacar la ciudad de retiro-1946 da el mismo ciudad.pak: ${sino(reempacado === paquete.sha)} (\`${reempacado}\`)`] : []), '',
+    ...(reempacado ? [`- Empacar la ciudad con diversidad da el mismo ciudad.pak: ${sino(reempacado === paquete.sha)} (\`${reempacado}\`)`] : []), '',
     '## Paquete, antes de la supresión de hitos del visor', '', '### Total', '', tablaDeEpocas(antes, 'total'), '', '### Centro', '', tablaDeEpocas(antes, 'centro'), '',
     '## Paquete, después de la supresión de hitos del visor (src/hitos/suprimir.js)', '', '### Total', '', tablaDeEpocas(despues, 'total'), '',
     '### Centro', '', tablaDeEpocas(despues, 'centro'), '', '### Registros que suprime el visor', '', tablaDeSupresion(antes, despues), '',

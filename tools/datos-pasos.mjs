@@ -234,9 +234,17 @@ export const PASOS = [
       cmd:()=>['node','tools/retiro-manzanas-epoca.mjs',String(año),previo,salida]}
   }),
   {
-    id: 'empacar', entradas: [`${RETIRO_ULTIMO}/ciudad.json`], salidas: ['public/datos/ciudad.pak'],
+    id: 'diversidad',
+    entradas: [`${RETIRO_ULTIMO}/ciudad.json`, `${D}/mosaico.json`, `${D}/tramos.json`, 'tools/geo/referencias/1772-calles-1936.json'],
+    salidas: [`${RETIRO_ULTIMO}/diversidad.json`],
+    codigo: GEO('diversidad', 'estilos'),
+    cmd: () => [PY, 'tools/geo/diversidad.py', `${RETIRO_ULTIMO}/ciudad.json`, `${D}/mosaico.json`, `${D}/tramos.json`,
+      'tools/geo/referencias/1772-calles-1936.json', `${RETIRO_ULTIMO}/diversidad.json`],
+  },
+  {
+    id: 'empacar', entradas: [`${RETIRO_ULTIMO}/diversidad.json`], salidas: ['public/datos/ciudad.pak'],
     codigo: ['tools/empacar-ciudad.mjs','tools/empacar-lib.mjs','tools/pak.mjs','src/ciudad.js'],
-    cmd: () => ['node','tools/empacar-ciudad.mjs',`${RETIRO_ULTIMO}/ciudad.json`],
+    cmd: () => ['node','tools/empacar-ciudad.mjs',`${RETIRO_ULTIMO}/diversidad.json`],
   },
   // sin los árboles que tapan el tren: por época, ninguna copa sobre la vía de una ruta con tren ni sobre el lecho de una vía (#554)
   {

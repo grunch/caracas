@@ -8,7 +8,9 @@ it('el retiro usa ciudad y árboles base independientes, sin ciclos ni productor
  for(const [i,p] of PASOS.entries())for(const e of p.entradas??[])if(producidos.has(e))expect(producidos.get(e),`${p.id}: ${e}`).toBeLessThan(i)
  const retiro=PASOS.find(p=>p.id==='retiro-1772'),empacar=PASOS.find(p=>p.id==='empacar')
  expect(retiro.entradas).toContain('fuentes/derivados/retiro1772/base-arboles.bin')
- expect(empacar.entradas).toContain(`fuentes/derivados/retiro${epocas.at(-1)}/ciudad.json`)
+ const diversidad=PASOS.find(p=>p.id==="diversidad")
+ expect(diversidad.entradas).toContain(`fuentes/derivados/retiro${epocas.at(-1)}/ciudad.json`)
+ expect(empacar.entradas).toEqual(diversidad.salidas)
  expect(PASOS.find(p=>p.id==='suelo-manzanas').entradas).toContain('fuentes/derivados/retiro1772/manzanas-1772-informe.json')
 })
 it('los contornos del piloto corresponden al metro adicional del generador',async()=>{

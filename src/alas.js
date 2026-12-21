@@ -83,7 +83,7 @@ function dosAguas(a, e, alero, tan, cubierta) {
 /** Media agua: un plano que baja desde `alto`, en el borde de arriba, en el sentido `hacia`. */
 function mediaAgua(a, e, alto, hacia, cubierta) {
   const ancho = hacia[0] !== 0 ? a.u1 - a.u0 : a.v1 - a.v0
-  const tan = Math.max(0.05, Math.min(TAN_ALA, (alto - ALTO_MINIMO_ALA_M) / ancho))
+  const tan = cubierta === CUBIERTA.AZOTEA ? 0 : Math.max(0.05, Math.min(TAN_ALA, (alto - ALTO_MINIMO_ALA_M) / ancho))
   const origen = [hacia[0] < 0 ? a.u1 : a.u0, hacia[1] < 0 ? a.v1 : a.v0]
   return faldon(caja(e), caja(a), cubierta, alto, origen, hacia, tan)
 }
@@ -130,7 +130,7 @@ export function planDeAlas({
   const altoPiso = altoDePiso(estilo, semilla)
   const alto = pisos * altoPiso
   const cubierta = cubiertaDe(estilo, semilla, nace)
-  const tan = Math.tan(((25 + 5 * azar(semilla, 11)) * Math.PI) / 180)
+  const tan = cubierta === CUBIERTA.AZOTEA ? 0 : cubierta === CUBIERTA.ZINC ? Math.tan(14 * Math.PI / 180) : Math.tan(((25 + 5 * azar(semilla, 11)) * Math.PI) / 180)
   // las alas de adentro son de un piso y arrancan algo más abajo que la crujía: sus tejados se meten bajo su alero
   const bajo = Math.max(altoPiso - BAJA_EL_INTERIOR_M, ALTO_MINIMO_ALA_M + 0.6)
   const estirada = (a) => ({

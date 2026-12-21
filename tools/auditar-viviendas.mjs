@@ -45,7 +45,7 @@ if (a.derivados) {
     if (!existsSync(archivo)) { console.error(`(falta ${archivo}: se salta ${paso})`); continue }
     const ciudad = leerJson(archivo)
     etapas.push({ nombre: paso, porEpoca: informePorEpoca(registrosDeJson(ciudad, plano)) })
-    if (paso === 'retiro-1946') reempacado = sha(codificarPak(partesDeCiudad(ciudad)))
+    if (paso === 'diversidad') reempacado = sha(codificarPak(partesDeCiudad(ciudad)))
   }
   for (const año of [1772, 1843, 1889, 1911, 1936, 1946]) {
     const archivo = path.join(a.derivados, `retiro${año}`, 'resumen.json')

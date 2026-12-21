@@ -263,6 +263,9 @@ function proyectar(casa, numero, indice, ahora = null) {
   if (casa.huella && casa.marco) {
     const lote = proyectarEnMarco(casa, undefined, ahora)
     // para las etapas en que no es de patio, el rectángulo de la huella entera: el techo cubre también sus salientes
+    // En los solares generados con historia completa, el patio y los árboles
+    // permanecen aunque se reforme la cubierta.
+    if (casa.paleta && casa.historia.length === 3) return lote
     return lote && lote.alas.length ? { ...lote, entero: proyectarEnMarco(casa, false, ahora) } : lote
   }
   const rect = casa.huella && rectanguloMinimo(casa.huella)
