@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { runnerImport } from 'vite'
-import { ALA, esDePatio } from '../src/alas.js'
+import { patios } from './torre-trazado-lib.mjs'
 import { enPieEntre } from '../src/vida.js'
 import { decodificarPak } from '../src/pak.js'
 import { puntoEnPoligono, suprimirTechos, zonasDeSupresion } from '../src/hitos/suprimir.js'
@@ -27,17 +27,6 @@ const locales = casas.filter(c => puntoEnPoligono(c.centro, traza.poligono))
 const todos = []
 for (const { baldosa } of partesDeCiudad({ datos, plano, zonas })) {
   if (baldosa) todos.push(...frentesTorre(baldosa.paquete, traza))
-}
-
-function patios({ marco, semilla, etapas }, enPie) {
-  const etapa = etapas.find(enPie)
-  if (!marco || !etapa || !esDePatio(etapa.estilo, semilla, etapa.nace)) return []
-  const { origen, eu, ev, alas } = marco
-  return alas.filter(a => a.tipo === ALA.PATIO).map(({ u0, u1, v0, v1 }) => ({
-    semilla,
-    centro: origen.map((x, i) => x + eu[i] * (u0 + u1) / 2 + ev[i] * (v0 + v1) / 2),
-    radio: Math.min(u1 - u0, v1 - v0) / 2,
-  }))
 }
 
 const cortes = [[1, 1772], [5, 1936]].map(([e, año]) => {

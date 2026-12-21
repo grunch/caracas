@@ -42,3 +42,17 @@ it('separa épocas, respeta el solar del hotel y omite muros interiores', () => 
   expect(frentesTorre(muro(30, [2, 5]), traza)).toEqual([])
   expect(frentesTorre(muro(30, [1, 0], 8), traza)).toEqual([])
 })
+
+it('distingue las etapas sin patio y proyecta el patio con sus dos ejes', async () => {
+  const { patios } = await import('../../tools/torre-trazado-lib.mjs')
+  const marco = {
+    origen: [5, 20], eu: [0, 1], ev: [-1, 0],
+    alas: [{ tipo: 1 }, { tipo: 0, u0: 1, u1: 7, v0: 2, v1: 10 }],
+  }
+  const casa = { marco, semilla: 56322, etapas: [{ nace: 1, estilo: 0 }, { nace: 5, estilo: 99 }] }
+  const en = e => etapa => etapa.nace === e
+  expect(patios({ ...casa, marco: null }, en(1))).toEqual([])
+  expect(patios(casa, en(3))).toEqual([])
+  expect(patios(casa, en(5))).toEqual([])
+  expect(patios(casa, en(1))).toEqual([{ semilla: 56322, centro: [-1, 24], radio: 3 }])
+})
