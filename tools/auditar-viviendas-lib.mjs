@@ -272,7 +272,7 @@ export function armarInforme({ paquete, etapas = [], resumenes = [], reempacado 
     `- Código: \`${paquete.revision}\``,
     `- Unidad: ${UNIDAD}.`,
     `- Zonas: centro = hasta ${RADIO_CENTRO_M} m de la Plaza Bolívar (centro de la huella); resto = lo demás; total = todo.`,
-    '- Estilo y pisos: el byte de la historia que lee el visor en cada época (1946 usa su parte opcional o lee 1936); cubierta: cubiertaDe (src/techos.js); patio «levantado»: con ala de patio y esDePatio (src/alas.js).',
+    '- Estilo y pisos: el byte de la historia que lee el visor en cada época (1946 usa su parte opcional o lee 1936); cubierta: cubiertaDe (src/techos.js); patio «levantado»: con ala de patio y estilo de patio o solar con paleta e historia de siete épocas.',
     `- El pak del centro (ciudad-centro.pak) sale igual a recortar el pak entero: ${sino(paquete.centroIgual)}`,
     ...(reempacado ? [`- Empacar la ciudad con diversidad da el mismo ciudad.pak: ${sino(reempacado === paquete.sha)} (\`${reempacado}\`)`] : []), '',
     '## Paquete, antes de la supresión de hitos del visor', '', '### Total', '', tablaDeEpocas(antes, 'total'), '', '### Centro', '', tablaDeEpocas(antes, 'centro'), '',
