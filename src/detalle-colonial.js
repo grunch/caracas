@@ -56,12 +56,12 @@ export function crearDetalleColonial({coords,U,liviano=false,manzanas=PILOTO_COL
    for(const f of extraerFrentes(paquete,cercanas))unidades.find(m=>m.id===f.manzana).frentes.push(f)
   },
   finalizar(){listo=true},
-  actualizar(camera,epocas,alturaEn=()=>0){
+  actualizar(camera,epocas,alturaEn=()=>0,excluir=null){
    if(!listo)return false
    let cambio=false
    for(const m of unidades){
     const y=alturaEn(...m.centro)+5,d=Math.max(0,Math.hypot(camera.position.x-m.centro[0],camera.position.y-y,camera.position.z-m.centro[1])-m.radio)
-    const nivel=m.frentes.some(f=>epocas.some(e=>e>=f.vida[0]&&e<f.vida[1]))?nivelDetalle(d,m.nivel,liviano):0
+    const nivel=m.id!==excluir&&m.frentes.some(f=>epocas.some(e=>e>=f.vida[0]&&e<f.vida[1]))?nivelDetalle(d,m.nivel,liviano):0
     if(nivel===m.nivel)continue
     if(nivel&&!m.mallas)construir(m)
     m.nivel=nivel;cambio=true

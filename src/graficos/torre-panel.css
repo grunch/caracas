@@ -1,0 +1,35 @@
+#torre {
+  position: fixed;
+  z-index: 8;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 9rem);
+  overflow: auto;
+  color: #332317;
+  background: #f7edd7;
+  border: 1px solid #705838;
+  box-shadow: 0 3px 14px #21140455;
+  padding: .5rem;
+  font: 1rem Georgia, serif;
+}
+#torre header, #torre div { display: flex; gap: .4rem; align-items: center }
+#torre strong { margin: 0 .5rem; font-weight: normal; font-size: 1.2rem }
+#torre button, #torre summary, #torre label {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  padding: .6rem;
+}
+#torre button { background: transparent; border: 1px solid #a78b64 }
+#torre button[aria-pressed=true] { background: #422d1d; color: #fff4df }
+#torre div { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #c8ae84 }
+#torre input { accent-color: #863c20 }
+#torre details button { width: 100% }
+#torre small:not(:empty) { display: block; padding: .4rem; color: #873819 }
+@media (max-width: 920px) {
+  #torre { bottom: 7rem; left: .6rem; max-width: calc(100vw - 1.2rem); font-size: .92rem }
+}
+@media (max-height: 550px) {
+  #torre { bottom: 4rem; max-height: 45dvh }
+}

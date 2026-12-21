@@ -3,6 +3,7 @@
 // --movil emula un teléfono (390 × 844 a 3×, táctil) con la CPU 4 veces más lenta y la red «4G lenta» de
 // Lighthouse (tools/rendimiento/movil-lib.mjs, #422 D1). El presupuesto es de escritorio: con --movil no se
 // compara. Con o sin --movil, la medición trae la VRAM estimada de texturas y geometría (`vram`).
+// --torre agrega tres caminatas por La Torre con GPU. --minimo fuerza el perfil mínimo.
 // --detalle-casas activa el piloto; --vistas archivo.json añade cámaras fijas para comparar el detalle.
 // Mide el arranque (hitos, tareas largas del hilo principal), lo que se baja antes de tocar nada (y en una
 // segunda visita, si hay service worker), la memoria
@@ -113,7 +114,9 @@ const red = await instrumentar(contexto, pagina)
 const t0 = Date.now()
 // la primera visita, sin service worker (?sinsw): si tomara la página a mitad de la carga, parte de los
 // pedidos pasarían por él y no se contarían acá
-const extra = (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
+const conTorre = bandera('--torre')
+const extra = (conTorre ? '&torre=1&graficos=experimental' : '') + (bandera('--minimo') ? '&minimo' : '')
+  + (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
 // (`commit`: sin esperar a `load`, para que un hito que llegue antes no quede fechado en `load`)
 await pagina.goto(`${url}?sinintro&sinsw${extra}`, { waitUntil: 'commit', timeout: ESPERA_MS })
 const hitos = {}
@@ -320,6 +323,10 @@ async function medirVista(vista) {
 const cuadro = {}
 for (const [nombre, vista] of Object.entries(VISTAS)) cuadro[nombre] = await medirVista(vista)
 
+const recorridoTorre = conTorre && GPU
+  ? await (await import('./torre-recorrido.mjs')).recorrerTorre({ pagina, esperar, medirVista, cuadros: CUADROS })
+  : undefined
+
 const detalleCasas=await pagina.evaluate(()=>window.lab.detalleColonial?.cuenta??null)
 
 // la segunda visita: la misma página abierta de nuevo, con lo que el service worker guardó (src/sw.js);
@@ -414,7 +421,7 @@ const entrada = bandera('--sin-entrada') ? null : await medirEntrada()
 
 const medicion = {
   url, gpu, conGpu: GPU, liviano: bandera('--liviano'), movil: MOVIL, calidad, ventana: ventanaDe(MOVIL),
-  año: años[epoca-1], hitos, marcas, tareas, pedidos: alAbrir, cambioDeEpoca, entrada, segundaVisita, memoria, vram, cuadro, detalleCasas,
+  año: años[epoca-1], hitos, marcas, tareas, pedidos: alAbrir, cambioDeEpoca, entrada, segundaVisita, memoria, vram, cuadro, detalleCasas, recorridoTorre,
 }
 const presupuesto = JSON.parse(readFileSync(new URL('../../tools/rendimiento/presupuesto.json', import.meta.url), 'utf8'))
 // el presupuesto es del equipo de referencia (escritorio): un teléfono emulado no se compara con él (D2)

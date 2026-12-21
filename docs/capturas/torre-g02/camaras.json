@@ -1,0 +1,256 @@
+{
+  "1772-aerea": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      53.037,
+      120.043,
+      -8.314
+    ],
+    "objetivo": [
+      113,
+      7.882,
+      -84
+    ],
+    "fov": 35,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 1,
+    "aPie": null
+  },
+  "1772-sur": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      51.866,
+      3.234,
+      -36.866
+    ],
+    "objetivo": [
+      60.068,
+      3.234,
+      -42.586
+    ],
+    "fov": 60,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 1,
+    "aPie": {
+      "x": 51.86551,
+      "z": -36.86641,
+      "rumbo": 0.96185,
+      "mirada": 0
+    }
+  },
+  "1772-oeste": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      64,
+      7.869,
+      -87
+    ],
+    "objetivo": [
+      68.274,
+      7.869,
+      -77.959
+    ],
+    "fov": 60,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 1,
+    "aPie": {
+      "x": 64,
+      "z": -87,
+      "rumbo": 2.7,
+      "mirada": 0
+    }
+  },
+  "1772-balcones": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      77,
+      16.03,
+      -162
+    ],
+    "objetivo": [
+      84.578,
+      16.03,
+      -168.524
+    ],
+    "fov": 60,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 1,
+    "aPie": {
+      "x": 77,
+      "z": -162,
+      "rumbo": 0.86,
+      "mirada": 0
+    }
+  },
+  "1936-aerea": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      53.037,
+      120.043,
+      -8.314
+    ],
+    "objetivo": [
+      113,
+      7.882,
+      -84
+    ],
+    "fov": 35,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 5,
+    "aPie": null
+  },
+  "1936-sur": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      51.866,
+      3.234,
+      -36.866
+    ],
+    "objetivo": [
+      60.068,
+      3.234,
+      -42.586
+    ],
+    "fov": 60,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 5,
+    "aPie": {
+      "x": 51.86551,
+      "z": -36.86641,
+      "rumbo": 0.96185,
+      "mirada": 0
+    }
+  },
+  "1936-oeste": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      64,
+      7.869,
+      -87
+    ],
+    "objetivo": [
+      68.274,
+      7.869,
+      -77.959
+    ],
+    "fov": 60,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 5,
+    "aPie": {
+      "x": 64,
+      "z": -87,
+      "rumbo": 2.7,
+      "mirada": 0
+    }
+  },
+  "1936-balcones": {
+    "plano": {
+      "base": 2,
+      "epoca": null
+    },
+    "posicion": [
+      77,
+      16.03,
+      -162
+    ],
+    "objetivo": [
+      84.578,
+      16.03,
+      -168.524
+    ],
+    "fov": 60,
+    "resolucion": {
+      "ancho": 1440,
+      "alto": 900,
+      "dpr": 1
+    },
+    "perfil": {
+      "calidad": "completo",
+      "parametros": "?sinsw&sinintro&pesado&torre=1&capture"
+    },
+    "epoca": 5,
+    "aPie": {
+      "x": 77,
+      "z": -162,
+      "rumbo": 0.86,
+      "mirada": 0
+    }
+  }
+}
