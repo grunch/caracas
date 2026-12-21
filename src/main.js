@@ -910,7 +910,7 @@ const medicion = !params.has('medir') ? null : (await import('./graficos/medicio
   renderer, scene, camera, acabado, laboratorio: () => laboratorio,
   contenedor: document.body,
   leer: () => ({
-    llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio() * acabado.estado.escala,
+    llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio() * (laboratorio ? 1 : acabado.estado.escala),
     lienzo: [renderer.domElement.width, renderer.domElement.height],
     heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
     nivel: NIVELES[planoBase.puesto]?.lado ?? null, calidad: minimo ? 'mínima' : liviano ? 'liviana' : 'completa',
