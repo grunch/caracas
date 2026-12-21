@@ -55,9 +55,9 @@ python3.12 -m venv .venv
 7. **Revisión y fusión.** El agente a cargo revisa los cambios directamente o con subagentes. Atiende las
    observaciones de CodeRabbit y Codex y responde cada hilo, explicando también las que no apliquen.
    Si un servicio no está disponible, documenta el límite y completa la revisión por agentes.
-   Con autorización de fusión, la decisión corresponde al agente tras verificar las pruebas, el triaje
-   y la CI del último cambio. No hace falta una aprobación humana adicional. Si hay PR apilados, revisa
-   de nuevo cada uno al cambiar de base.
+   Con autorización de fusión, espera los informes disponibles y resuelve los hilos. El agente decide
+   la fusión cuando el triaje y la CI del último cambio hayan terminado en verde. No hace falta una
+   aprobación humana adicional. Si hay PR apilados, revisa de nuevo cada uno al cambiar de base.
 
 ## El estándar de calidad
 

@@ -70,7 +70,7 @@ Si no hay cambio visible, escribe «No aplica» y explica por qué. Ver CONTRIBU
 - [ ] Si corresponde a una tarea del plan, actualicé su fila en `specs/07-plan-de-implementacion.md`
 - [ ] Cada dato histórico tiene fuente y el diff excluye los binarios del pipeline. Se permiten capturas en `docs/capturas/<tema>/`
 - [ ] Si el cambio es visible, verifiqué que el antes y el después se ven en la descripción y corresponden a la última versión visual
-- [ ] Ejecuté los pasos, documenté el método y revisé el diff
+- [ ] Hice yo los pasos de la Prueba a mano y puedo explicar cada línea del diff
 
 ## Asistencia de IA
 

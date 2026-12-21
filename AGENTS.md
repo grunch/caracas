@@ -133,8 +133,10 @@ falla en el CI de cada PR es un **código de tarea repetido**: dos filas con el 
    **Codex**, corrige en la misma rama los hallazgos que apliquen y responde cada hilo. Si un servicio no
    pudo revisar, registra el límite y cubre el cambio con la revisión de agentes.
 6. Para las tareas delegadas con permiso de fusión, el agente decide y fusiona sin esperar revisión humana.
-   Comprueba la CI del último cambio, la base, el triaje de calidad y los hilos antes de fusionar. Un trabajo
-   omitido no acredita una prueba. Fusiona los PR apilados desde la base, redirige el siguiente a `main` y
+   Espera los informes de CodeRabbit y Codex, salvo la limitación documentada en el paso 5. Fusiona solo
+   cuando la CI del último cambio haya terminado en verde, el triaje haya pasado y los hilos estén resueltos.
+   Un trabajo omitido no acredita una prueba. Comprueba la rama base y el commit revisado antes de integrar.
+   Fusiona los PR apilados desde la base, redirige el siguiente a `main` y
    vuelve a comprobar el diff y la CI resultantes.
 
 ## Antes de abrir un PR
