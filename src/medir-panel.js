@@ -35,7 +35,7 @@ const CADA_MS = 500 // cada cuánto se reescribe el panel
  * pixeles, lienzo, heapMB, nivel, calidad }). `cuadro(ahora)` se llama después de dibujar cada cuadro.
  * `documento`: con qué crear el elemento (por omisión, el de la página).
  */
-export function crearPanelDeMedicion({ contenedor, leer, documento = document }) {
+export function crearPanelDeMedicion({ contenedor, leer, desglose, documento = document }) {
   const panel = Object.assign(documento.createElement('pre'), { id: 'medir' })
   Object.assign(panel.style, {
     position: 'fixed', left: '8px', top: '8px', zIndex: 1000, margin: 0, padding: '6px 9px', pointerEvents: 'none',
@@ -53,7 +53,16 @@ export function crearPanelDeMedicion({ contenedor, leer, documento = document })
       anterior = ahora
       if (ahora - escrito < CADA_MS) return
       escrito = ahora
-      panel.textContent = lineasDeMedicion({ ms, ...leer() }).join('\n')
+      const lineas = lineasDeMedicion({ ms, ...leer() })
+      if (desglose) {
+        const { pases, categorias } = desglose()
+        lineas.push(Object.entries(pases).map(([p, f]) => p + ' ' + f.llamadas).join(' · '))
+        lineas.push('Categoría · llamadas · triángulos · MiB est. · texturas')
+        for (const [nombre, f] of Object.entries(categorias)) {
+          lineas.push([nombre, f.llamadas, numero(f.triangulos), numero(f.bytesEstimados / 1048576, 2), f.texturas].join(' · '))
+        }
+      }
+      panel.textContent = lineas.join('\n')
     },
   }
 }
