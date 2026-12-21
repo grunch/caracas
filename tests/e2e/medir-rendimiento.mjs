@@ -115,6 +115,10 @@ const t0 = Date.now()
 // la primera visita, sin service worker (?sinsw): si tomara la página a mitad de la carga, parte de los
 // pedidos pasarían por él y no se contarían acá
 const conTorre = bandera('--torre')
+if (conTorre) {
+  const { default: vistasTorre } = await import('./torre-vistas.json', { with: { type: 'json' } })
+  Object.assign(VISTAS, vistasTorre)
+}
 const extra = (conTorre ? '&torre=1&graficos=experimental' : '') + (bandera('--minimo') ? '&minimo' : '')
   + (bandera('--liviano') ? '&liviano' : '') + (bandera('--detalle-casas') ? '&detallecasas=1' : '')
 // (`commit`: sin esperar a `load`, para que un hito que llegue antes no quede fechado en `load`)
@@ -172,6 +176,12 @@ await pagina.evaluate(() => {
   ciudad.U.uOla.value = 1e5
   ciudad.U.uColor.value = 1
 })
+// El zoom dispara niveles más detallados del plano y sus máscaras. Medir
+// memoria en la misma esquina incluso en la base, que desconoce ?torre.
+if (conTorre) await pagina.evaluate(v => {
+  window.lab.cam.jump(v)
+  window.lab.pedirCuadro(4)
+}, VISTAS.torre_esquina)
 await pagina.waitForTimeout(QUIETO_MS)
 
 const memoria = await pagina.evaluate(() => {
@@ -417,12 +427,14 @@ async function medirEntrada() {
     ciudadCompleta: { ms: Math.round(completa - inicio), ...redDeEntrada.hasta(redDeEntrada.aRelojDeRed(completa)) },
   }
 }
-const entrada = bandera('--sin-entrada') ? null : await medirEntrada()
+// El comparador arranca sin bienvenida.
+const entrada = conTorre || bandera('--sin-entrada') ? null : await medirEntrada()
 
 const medicion = {
   url, gpu, conGpu: GPU, liviano: bandera('--liviano'), movil: MOVIL, calidad, ventana: ventanaDe(MOVIL),
-  año: años[epoca-1], hitos, marcas, tareas, pedidos: alAbrir, cambioDeEpoca, entrada, segundaVisita, memoria, vram, cuadro, detalleCasas, recorridoTorre,
+  año: años[epoca-1], hitos, marcas, tareas, pedidos: alAbrir, cambioDeEpoca, entrada, segundaVisita, memoria, vram, cuadro, detalleCasas,
 }
+if (recorridoTorre) medicion.recorridoTorre = recorridoTorre
 const presupuesto = JSON.parse(readFileSync(new URL('../../tools/rendimiento/presupuesto.json', import.meta.url), 'utf8'))
 // el presupuesto es del equipo de referencia (escritorio): un teléfono emulado no se compara con él (D2)
 const filas = MOVIL ? [] : compararConPresupuesto(medicion, presupuestoDeEpoca(presupuesto, medicion.año))

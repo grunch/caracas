@@ -73,6 +73,13 @@ test.describe('La Torre táctil', () => {
       modo: 'experimental', materiales: true, volumen: false, suelo: false, ambiente: false,
     })
     await expect(panel).toBeInViewport({ ratio: 1 })
+    await page.locator('#recorrer').tap()
+    await page.locator('#caminar').tap()
+    await page.waitForFunction(() => window.lab.aPie.activo)
+    await expect(panel.locator('[data-balcones]')).toBeHidden()
+    await expect(panel.getByLabel('Materiales')).toBeVisible()
+    await page.evaluate(() => window.lab.aPie.salir())
+    await expect(panel.locator('[data-balcones]')).toBeVisible()
   })
 })
 

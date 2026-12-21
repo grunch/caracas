@@ -189,3 +189,8 @@ describe('--movil en el guion (#422, D1)', () => {
     expect(codigo).toMatch(/vram[,\s}]/)
   })
 })
+
+it('el paseo de La Torre omite la bienvenida y sólo añade datos a petición', () => {
+  expect(GUION).toContain("conTorre || bandera('--sin-entrada') ? null")
+  expect(GUION).toContain('if (recorridoTorre) medicion.recorridoTorre = recorridoTorre')
+})

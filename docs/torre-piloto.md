@@ -1,10 +1,10 @@
 # Comparar La Torre a cámara fija
 
-Abrir [el piloto en color](https://grunch.github.io/caracas/?torre=1&graficos=experimental) o añadir `?torre=1` al visor local para empezar en **Clásico**. En 1772 se ve la casa baja frente a la Catedral. Elegir 1936 en la línea de tiempo para ver el Hotel Madrid. El edificio de la esquina tiene modelo propio y debe conservarse al alternar.
+Abrir [el piloto en color](https://caracas.city/?torre=1&graficos=experimental) o añadir `?torre=1` al visor local para empezar en **Clásico**. En 1772 se ve la casa baja frente a la Catedral. Elegir 1936 en la línea de tiempo para ver el Hotel Madrid. El edificio de la esquina tiene modelo propio y debe conservarse al alternar.
 
 1. Pulsar **Clásico** y **Piloto**. La posición, la orientación, el campo de visión, la luz y el año quedan fijos.
 2. Abrir **Capas y encuadre**. Al cambiar una casilla se vuelve al piloto y se conserva la selección anterior. Desmarcar tres para aislar la cuarta. Los botones responden a Intro y las casillas a Espacio.
-3. **Balcones** encuadra la esquina noroeste, con dos pisos. **La esquina** devuelve la vista a la Catedral. Estos dos botones mueven la cámara y restablecen el color. Para probar el recorrido a pie, entrar desde el menú Recorrer y usar los mismos selectores.
+3. **Balcones** encuadra la esquina noroeste, con dos pisos. **La esquina** devuelve la vista a la Catedral. Estos dos botones mueven la cámara y restablecen el color. Para probar el recorrido a pie, entrar desde el menú Recorrer y usar los mismos selectores. Los botones de encuadre vuelven al salir del recorrido.
 4. Al volver a tinta, a la vista de hoy o a otro corte se ocultan las capas. Durante una transición se espera a que el relieve y el año se estabilicen.
 
 La ruta normal y el perfil mínimo omiten el módulo. El laboratorio se abre por separado. Con `?torre=1&detallecasas=1` se suprime el detalle anterior de esta manzana solo mientras lo sustituye el volumen del piloto. Las otras dos manzanas de #212 conservan su detalle. Los cambios de modo viven en la página abierta.

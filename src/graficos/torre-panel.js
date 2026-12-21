@@ -15,7 +15,7 @@ export function montarPanel(lab, configurar) {
         <label><input type="checkbox" name="suelo"> Suelo</label>
         <label><input type="checkbox" name="ambiente"> Entorno</label>
       </div>
-      <div>
+      <div data-encuadres>
         <button type="button" data-volver>La esquina</button>
         <button type="button" data-balcones>Balcones</button>
       </div>

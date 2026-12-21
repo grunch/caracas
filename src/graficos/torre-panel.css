@@ -1,6 +1,6 @@
 #torre {
   position: fixed;
-  z-index: 8;
+  z-index: 4;
   left: 1.5rem;
   bottom: 1.5rem;
   box-sizing: border-box;
@@ -25,6 +25,7 @@
 #torre button[aria-pressed=true] { background: #422d1d; color: #fff4df }
 #torre div { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #c8ae84 }
 #torre input { accent-color: #863c20 }
+body.modo #torre [data-encuadres] { display: none }
 #torre details button { width: 100% }
 #torre small:not(:empty) { display: block; padding: .4rem; color: #873819 }
 @media (max-width: 920px) {
