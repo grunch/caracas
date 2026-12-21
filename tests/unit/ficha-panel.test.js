@@ -429,6 +429,83 @@ describe('el panel de la ficha y el visor de fotos', () => {
     expect(cargar).toHaveBeenCalledTimes(2)
   })
 
+  test('engancharFichas deja pasar primero lo que tiene prioridad (las casas del centro, #663) antes de pedir en reposo', async () => {
+    // Arrange
+    const cargar = vi.fn(() => new Promise(() => {}))
+    const enReposo = vi.fn((f) => f())
+    let soltar = null
+    const despues = new Promise((ok) => { soltar = ok })
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+
+    // Act
+    engancharFichas({ capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')), partes: [cargar, cargar], enReposo, despues })
+    await Promise.resolve()
+
+    // Assert: con la red lenta, las partes no compiten con el centro mientras baja
+    expect(enReposo).not.toHaveBeenCalled()
+    expect(cargar).not.toHaveBeenCalled()
+    soltar()
+    await vi.waitFor(() => expect(cargar).toHaveBeenCalledTimes(2))
+    expect(enReposo).toHaveBeenCalledTimes(1)
+  })
+
+  test('engancharFichas pide las partes enseguida si se abre una ficha antes de que llegue el centro', () => {
+    // Arrange
+    const cargar = vi.fn(() => new Promise(() => {}))
+    const enReposo = vi.fn()
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+    const enganchadas = engancharFichas({
+      capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')),
+      partes: [cargar, cargar], enReposo, despues: new Promise(() => {}),
+    })
+
+    // Act
+    enganchadas.abrir('plaza')
+
+    // Assert: la prioridad no deja a nadie esperando un texto que pidió
+    expect(cargar).toHaveBeenCalledTimes(2)
+    expect(enReposo).not.toHaveBeenCalled()
+  })
+
+  test('engancharFichas no espera para siempre lo que tiene prioridad: a los `plazoDespuesMs` pide en reposo igual', async () => {
+    // Arrange: el centro dio 404 y el pak entero quedó detenido, así que las primeras casas no llegan nunca
+    vi.useFakeTimers()
+    const cargar = vi.fn(() => new Promise(() => {}))
+    const enReposo = vi.fn((f) => f())
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+    try {
+      // Act
+      engancharFichas({
+        capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')),
+        partes: [cargar], enReposo, despues: new Promise(() => {}), plazoDespuesMs: 20_000,
+      })
+      await vi.advanceTimersByTimeAsync(19_999)
+
+      // Assert
+      expect(cargar).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(cargar).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('engancharFichas pide en reposo aunque lo que tenía prioridad falle', async () => {
+    // Arrange
+    const cargar = vi.fn(() => new Promise(() => {}))
+    const enReposo = vi.fn((f) => f())
+    const U = { uEpocaDe: { value: 3 }, uEpocaA: { value: 3 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 260 } }
+
+    // Act
+    engancharFichas({
+      capa: { marcas, abierta: null, cerrar: vi.fn() }, U, pedir: () => Promise.reject(new Error('sin fotos')),
+      partes: [cargar], enReposo, despues: Promise.reject(new Error('sin centro')),
+    })
+
+    // Assert
+    await vi.waitFor(() => expect(cargar).toHaveBeenCalledTimes(1))
+  })
+
   // una ficha que no es de una marca (los trenes, #554): trae su propio contenido, por época
   const contenidoPropio = (e) => ({
     id: 'tren:central', epoca: e, año: [1578, 1772, 1843, 1889, 1911, 1936, 1946][e], existe: e >= 3, propia: true,

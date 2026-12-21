@@ -246,9 +246,11 @@ se abre porque saber cuál es exigiría un índice en el JS de entrada y una lí
 ahora **por bloque**, `fichasParteKB` (el mayor; tope 20 kB): uno que lo pase se parte en dos archivos. El total
 y cuántos bloques son se informan sin tope (15 bloques y 70,9 kB al partir: +11 kB por perder el diccionario
 común del gzip, el 0,09 % de la primera visita) y cuentan en `bytesAlAbrir` si se piden dentro de su ventana
-(4 s de quietud después del último hito): las partes arrancan a más tardar 3 s después de enganchar las fichas,
-que es mucho antes, pero una parte que siga bajando en ese momento cuenta solo lo que ya llegó, y una que no haya
-arrancado no cuenta. La medición del 03-12 dio 45 pedidos contra 33 de `main`.
+(4 s de quietud después del último hito). Al partirlas, el 03-12, las partes arrancaban a más tardar 3 s después de
+enganchar las fichas; desde T76.G5a (§ 8) esos 3 s se cuentan desde que llegan las primeras casas del centro (o, si
+se traban, desde los 20 s), que sigue siendo antes del corte. Una parte que siga bajando en ese momento cuenta solo
+lo que ya llegó, y una que no haya arrancado no cuenta. La medición del 03-12, antes de ese cambio, dio 45 pedidos
+contra 33 de `main`.
 
 **Los hitos livianos** (04-12-2026, [#422](https://github.com/grunch/caracas/issues/422), Fase A4). La geometría
 de los hitos la arma un worker, pero el hilo de la página importaba `src/hitos/datos/index.js` entero para leer
@@ -779,5 +781,41 @@ ninguno; el JS guardado tras un despliegue, 2.903 → 2.363 kB. La segunda visit
 **El instrumento ([#667](https://github.com/grunch/caracas/pull/667) y [#747](https://github.com/grunch/caracas/pull/747)).**
 El #667 trajo las marcas, `entrada`, `cambioDeEpoca` y `resumir-corridas.mjs` (§ 2 y § 6). El #747 separa equipos y
 vistas en las mediciones y trajo la medición de cuadros del 14-12-2026 de § 7, que se hizo con el servidor de Vite.
+
+**Las fichas se piden después de las casas del centro (T76.G5a, 20-12-2026).** Con la red lenta, el reposo de
+`requestIdleCallback` llegaba enseguida: a los ~5 s salían las 36 partes de las fichas (110 kB) con prioridad alta,
+en medio del pak del centro, el relieve y las marcas. Ahora `engancharFichas` recibe `despues` (en `src/main.js`, las
+primeras casas del centro) y cuenta el reposo desde ahí, con un tope de 20 s por si el centro y la ciudad se traban
+(`plazoDespuesMs`; en 4G lenta las primeras casas llegan hacia los 8–13 s, así que no cambia lo medido). Abrir una ficha o pasar sobre una marca las sigue pidiendo
+enseguida. Esperar solo a que *baje* el pak del centro no sirve: las fichas compiten entonces con los hitos y la
+ola empieza 0,15 s *más tarde* que en `main`. Medido sobre `0371f1666` con los datos completos, en el teléfono emulado
+(`--movil`: CPU ×4, 4G lenta), con `--gpu`, en frío y sin service worker. La mediana (rango) de cinco corridas
+intercaladas, servidas por **HTTP/2** como Pages (`tests/e2e/servir-h2.mjs`) y medidas con `tests/e2e/medir-primer-clic.mjs`:
+
+| Teléfono emulado, HTTP/2, ms | `main` | esta rama |
+|---|---:|---:|
+| Entrada con bienvenida: la ciudad empieza a levantarse (`uOla` > 0) | 10.058 (9.965 – 10.073) | 9.529 (9.399 – 9.626) |
+| Entrada: la cámara llega al centro (a menos de 2.500 m) | 13.165 (13.160 – 13.230) | 12.682 (12.559 – 12.812) |
+| Entrada: espera del texto de una ficha abierta justo cuando arranca la ola | 31 (30 – 35) | 1.152 (1.122 – 1.171) |
+| `?sinintro`: llega `ciudad-centro.pak` | 7.448 (7.360 – 7.512) | 6.550 (6.494 – 6.987) |
+| `?sinintro`: las marcas a la vista | 7.642 (7.610 – 7.646) | 6.703 (6.646 – 6.709) |
+| `?sinintro`: espera del texto de una ficha abierta en cuanto aparecen las marcas | 38 (34 – 40) | 2.342 (2.324 – 2.374) |
+| `?sinintro`: `centroListo` | 12.487 (12.459 – 12.510) | 12.398 (12.385 – 12.407) |
+
+Tres corridas más por variante, sin abrir fichas: `lab.ready` 18.037 → 17.941 ms y la primera baldosa 9.087 → 8.154.
+**Lo que cuesta:** quien abre una ficha antes de que lleguen las partes ve «Buscando lo que se sabe de este lugar…»
+hasta 1,2 s en la entrada y 2,3 s con `?sinintro`. En la entrada, las partes llegan antes que la cámara: a los
+10,7 s, y la cámara llega a los 12,7. Después de eso el primer clic tarda lo mismo que en `main`, unos 35 ms.
+Con `medir-rendimiento.mjs --movil --gpu` y `servir.mjs` (**HTTP/1.1**, seis conexiones por origen), mediana de
+tres corridas intercaladas por variante: `marcas.centroListo.ms` 16.411 → 12.199, sus bytes 1.816.649 →
+1.554.979 (−14 %), `entrada.ciudadCompleta.ms` 55.271 → 52.329 y `hitos.casas` 50.063 → 47.387. Pero `hitos.listo`
+sube de 11.792 a 13.175 y `entrada.marcas.primeraBaldosa.ms` de 12.592 a 12.965. Por HTTP/2 `lab.ready` no empeora,
+así que eso se atribuye al tope de conexiones de HTTP/1.1, que Pages no tiene, y no a la espera de las fichas.
+`pedidos.bytes` +32 (7.426.068 → 7.426.100); el JS de entrada queda en 257,6 kB. **Los recorridos no se
+tocaron.** Por HTTP/1.1, elegir «Volar» a los 20 s, con la ciudad entera todavía bajando, tardaba 4,2 s: los nueve
+módulos del menú se ponían en fila por las seis conexiones. Por HTTP/2 tarda 0,49 s, una ida y vuelta. «Caminar»
+espera a la ciudad entera (`datosCiudad`, a los ~50 s en 4G lenta) y, desde ahí, entra en 1,0 s por HTTP/1.1. Nada
+de eso es la prioridad de los módulos: queda como está (los mismos guiones, escenarios `volar` y `caminar`).
+Ninguna cifra es de un teléfono real ni del sitio publicado.
 
 **Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md). Su medición es una corrida por rama en 1772, con el servidor de Vite: triángulos, llamadas y VRAM iguales a la base; los tiempos y el heap de una sola corrida no permiten comparar. El mismo PR trajo el prototipo offline de carga por zonas (§ 7).
