@@ -36,7 +36,7 @@ qué no mediste (sin `--gpu` no hay tiempo por cuadro). Si no: «No aplica» y p
 
 ## Prueba a mano
 
-<!-- Obligatoria. Ver CONTRIBUTING.md § Prueba a mano: pasos numerados que alguien hizo a mano en el sitio,
+<!-- Obligatoria. Ver CONTRIBUTING.md § Prueba a mano: pasos numerados ejecutados en el sitio, a mano o con Playwright,
 cada uno con una línea «Se ve:». En un fix, un paso marcado «(falla en main)»; y un paso de regresión. -->
 
 ### Preparación
