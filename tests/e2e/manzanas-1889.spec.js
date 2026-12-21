@@ -28,6 +28,9 @@ test('1889 mantiene las casas generadas de 1843 y añade tejido con la misma pal
  const cambios=vivos.filter(i=>d.historia[i*6+2]!==d.historia[i*6+3])
  expect(cambios.length>0).toBe(Boolean(d.historia1946))
  expect(cambios.every(i=>(d.historia[i*6+3]>>4)>=(d.historia[i*6+2]>>4))).toBe(true)
+ // De orillas (7) puede pasar al damero. Los estilos urbanos 0–4 siguen su orden histórico.
+ const urbanos=cambios.filter(i=>(d.historia[i*6+2]&15)<=4)
+ expect(urbanos.every(i=>(d.historia[i*6+3]&15)>=(d.historia[i*6+2]&15)&&(d.historia[i*6+3]&15)<=4)).toBe(true)
 })
 
 test('el detalle colonial de 1843 sigue en 1889, y en 1911 sigue solo si el paquete lo continúa',async({page})=>{
