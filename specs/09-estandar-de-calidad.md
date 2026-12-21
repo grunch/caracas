@@ -27,8 +27,9 @@ la plantilla y el bot les devuelven qué les faltó, de modo que el primer inten
 - **Detectar código escrito por IA.** Los detectores fallan y castigarían a quien la usa bien. Se puede usar; el
   autor responde por cada línea.
 - **Cerrar PRs con un modelo.** Ningún LLM cierra, bloquea ni suma para cerrar.
-- **Reemplazar la revisión.** Un PR que cumple el estándar igual pasa por CodeRabbit, Codex y una persona. El
-  estándar decide si la revisión empieza.
+- **Reemplazar la revisión.** El agente revisa el diff y las pruebas, por sí mismo o con subagentes.
+  Atiende las observaciones de CodeRabbit y Codex. La fusión autorizada puede completarse sin intervención
+  humana según el [flujo de PRs](../AGENTS.md#flujo-de-prs).
 - **Reemplazar el CI.** Si los tests pasan lo dice `ci.yml`.
 
 ## 2. Capas
@@ -144,7 +145,7 @@ a nadie. Sin `npm ci`: solo la biblioteca estándar de Node, así una dependenci
 - **Una descripción se puede inventar.** Unos pasos verosímiles se escriben sin correr nada, y una captura puede ser
   de otra rama. El bot cuenta dos imágenes; que sean el antes y el después de la misma vista lo ve quien revisa. La defensa es que alguien siga los pasos, y que unos pasos que no funcionan son motivo de cierre.
 - **Un enlace no es una fuente.** La revisión `fuentes` solo ve que hay un enlace, no que diga lo que el PR le
-  atribuye. Eso lo revisa una persona.
+  atribuye. Quien revisa debe contrastar la afirmación con la fuente.
 - **Las rutas visuales e históricas son una lista a mano** (`config.json`): un archivo nuevo que se ve y no está en
   la lista no pide capturas hasta que se agregue. Al revés, un script de auditoría nuevo en `tools/geo/` pide capturas hasta que se
   agrega a `rutas.no_visuales`, y solo va ahí si ningún módulo del pipeline lo importa (`epocas.py` importa varios

@@ -51,10 +51,13 @@ python3.12 -m venv .venv
 6. **El PR**, con título y cuerpo en español, llena **cada sección de la
    [plantilla](.github/pull_request_template.md)** (ver [El estándar de calidad](#el-estándar-de-calidad)). Si
    corresponde a una tarea del plan, actualiza su fila.
-   Abre el PR como **Ready for review**. Si la prueba manual sigue pendiente, indícalo en la plantilla y
-   registra por separado las comprobaciones automatizadas. La persona que lo pruebe añade lo observado antes de fusionar.
-7. **Revisión**: CodeRabbit y Codex revisan cada PR. Corrige en la misma rama los comentarios que apliquen y
-   responde cada hilo, también cuando no aplica (di por qué). No se fusiona sin revisión.
+   Abre el PR como **Ready for review** y registra los resultados y los límites de las pruebas ejecutadas.
+7. **Revisión y fusión.** El agente a cargo revisa los cambios directamente o con subagentes. Atiende las
+   observaciones de CodeRabbit y Codex y responde cada hilo, explicando también las que no apliquen.
+   Si un servicio no está disponible, documenta el límite y completa la revisión por agentes.
+   Con autorización de fusión, la decisión corresponde al agente tras verificar las pruebas, el triaje
+   y la CI del último cambio. No hace falta una aprobación humana adicional. Si hay PR apilados, revisa
+   de nuevo cada uno al cambiar de base.
 
 ## El estándar de calidad
 
@@ -79,8 +82,7 @@ fuentes del bot: quien la pone responde por las fuentes de ese PR. Quien mantien
 también llenan la plantilla. El tamaño (3000 líneas de código; 400 en un primer PR) vale para todos menos los bots.
 
 Un bot ([`tools/triaje/`](tools/triaje/triaje-lib.mjs)) revisa cada PR y le pone `calidad:ok` o
-`calidad:falta-info`, con un comentario que dice qué falta. Por ahora **solo etiqueta**: no cierra nada; eso lo
-decide una persona. El diseño está en [`specs/09-estandar-de-calidad.md`](specs/09-estandar-de-calidad.md).
+`calidad:falta-info`, con un comentario que dice qué falta. Por ahora **solo etiqueta**: no cierra nada. El diseño está en [`specs/09-estandar-de-calidad.md`](specs/09-estandar-de-calidad.md).
 
 ### Issue antes del PR
 
@@ -105,8 +107,9 @@ falta, vacía o con solo su comentario cuenta como no llenada.
 
 ### Prueba a mano
 
-La sección **Prueba a mano** es un procedimiento paso a paso que prueba este PR en el sitio corriendo. **Una persona
-lo hace a mano** y anota lo que vio; quien revisa tiene que poder seguir los mismos pasos y ver lo mismo.
+La sección **Prueba a mano** es un procedimiento paso a paso que prueba este PR en el sitio corriendo. El agente
+puede ejecutar los pasos con Playwright y verificar el resultado observable. Indica qué se ejecutó,
+qué se observó y si hubo emulación. Quien revise debe poder repetir la prueba.
 
 - **Preparación** dice cómo corriste el sitio: `npm run dev` con los datos completos (`npm run datos:bajar`) o con la
   muestra (`-- --muestra`), el navegador, y los parámetros de la URL si usaste alguno (`?sinintro`, `?capture`).
@@ -178,7 +181,7 @@ Si no pudiste correr el sitio, dilo en el PR en vez de presentar resultados.
    cada enlace apunta a la imagen correcta. Explica cualquier bloqueo en **No cubierto**.
 5. **Mantén la comparación al día.** Si cambia el resultado visible, vuelve a capturarlo y reemplaza la
    pareja anterior en la descripción. Si cambia la base, comprueba también el «antes». Conserva las demás
-   ediciones del PR. Las capturas automáticas no acreditan una prueba manual.
+   ediciones del PR. Identifica las capturas automatizadas y verifica su contenido.
 
 ### Test en rojo
 

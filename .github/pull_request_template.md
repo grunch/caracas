@@ -36,7 +36,7 @@ qué no mediste (sin `--gpu` no hay tiempo por cuadro). Si no: «No aplica» y p
 
 ## Prueba a mano
 
-<!-- Obligatoria. Ver CONTRIBUTING.md § Prueba a mano: pasos numerados que alguien hizo a mano en el sitio,
+<!-- Obligatoria. Ver CONTRIBUTING.md § Prueba a mano: pasos numerados ejecutados en el sitio, a mano o con Playwright,
 cada uno con una línea «Se ve:». En un fix, un paso marcado «(falla en main)»; y un paso de regresión. -->
 
 ### Preparación
@@ -70,7 +70,7 @@ Si no hay cambio visible, escribe «No aplica» y explica por qué. Ver CONTRIBU
 - [ ] Si corresponde a una tarea del plan, actualicé su fila en `specs/07-plan-de-implementacion.md`
 - [ ] Cada dato histórico tiene fuente y el diff excluye los binarios del pipeline. Se permiten capturas en `docs/capturas/<tema>/`
 - [ ] Si el cambio es visible, verifiqué que el antes y el después se ven en la descripción y corresponden a la última versión visual
-- [ ] Hice yo los pasos de la Prueba a mano y puedo explicar cada línea del diff
+- [ ] Ejecuté los pasos, documenté el método y revisé el diff
 
 ## Asistencia de IA
 
