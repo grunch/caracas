@@ -118,7 +118,25 @@ test.describe('La Torre táctil', () => {
   })
 })
 
-for (const query of ['graficos=experimental', 'torre=1&minimo']) {
+test('al entrar se activan las mejoras sin abrir el comparador', async ({ page }) => {
+  const errores = vigilarErrores(page)
+  await abrir(page, 'liviano')
+  await expect(page.locator('#torre')).toHaveCount(0)
+  expect(await page.evaluate(() => window.lab.torre.estado)).toEqual({
+    modo: 'experimental', materiales: true, volumen: true, suelo: true, ambiente: true,
+  })
+  await page.evaluate(() => {
+    window.lab.levantar(true)
+    window.lab.alternarColor(true)
+  })
+  await page.waitForFunction(() => window.lab.torre.activas?.volumen)
+  expect(await page.evaluate(() => Object.values(window.lab.torre.activas))).toEqual([true, true, true, true])
+  await page.evaluate(() => window.lab.alternarColor(false))
+  await page.waitForFunction(() => Object.values(window.lab.torre.activas).every(v => !v))
+  expect(errores).toEqual([])
+})
+
+for (const query of ['graficos=clasico', 'minimo', 'torre=1&minimo']) {
   test('sin descarga del piloto en ' + query, async ({ page }) => {
     const descargas = []
     page.on('request', r => { if (/\/torre-piloto[^/]*\.js/.test(r.url())) descargas.push(r.url()) })

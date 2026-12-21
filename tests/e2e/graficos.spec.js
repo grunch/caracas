@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test'
 
 for (const [query, modo, cantidad] of [
   ['graficos=clasico', 'clasico', 0],
-  ['graficos=experimental', 'experimental', 0],
+  ['', 'experimental', 1],
+  ['graficos=experimental', 'experimental', 1],
   ['graficos=experimental&detallecasas=1&pesado', 'experimental', 1],
   ['graficos=experimental&detallecasas=1&minimo', 'experimental', 0],
 ]) {
