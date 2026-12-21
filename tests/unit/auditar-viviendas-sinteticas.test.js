@@ -168,21 +168,21 @@ describe('la casa nueva de una época', () => {
 
 // La lectura de la GPU: la función enEpoca del shader (src/shader/vertice.js) pasada a JS tal cual, línea por línea.
 function enEpocaDelShader() {
-  const cuerpo = VERTICE_COMUN.match(/vec2 enEpoca\(vec2 historia, float epoca\) \{([\s\S]*?)\n\s*\}/)[1]
+  const cuerpo = VERTICE_COMUN.match(/vec2 enEpoca\(vec2 historia, float epoca, float ultimo\) \{([\s\S]*?)\n\s*\}/)[1]
   const js = cuerpo.replace(/\bfloat\b/g, 'let').replace(/historia\.x/g, 'historia[0]').replace(/historia\.y/g, 'historia[1]')
   const glsl = 'const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),floor=Math.floor,mod=(a,b)=>a-b*Math.floor(a/b),vec2=(a,b)=>({estilo:a,pisos:b});'
-  return new Function('historia', 'epoca', glsl + js)
+  return new Function('historia', 'epoca', 'ultimo = 0', glsl + js)
 }
 
 describe('la vivienda que cambia entre 1936 y 1946', () => {
   const conCambio = [...REFORMA, byte(4, 4)] // lo que haría falta: una séptima posición para 1946
 
-  it('la historia no tiene posición para 1946: el empaquetado rechaza una de siete', () => {
+  it('la parte base conserva seis bytes: el empaquetado rechaza una de siete', () => {
     expect(() => empacarHistorias([conCambio], 1)).toThrow(/6 épocas/)
     expect(empacarHistorias([REFORMA], 1)).toHaveLength(6)
   })
 
-  it('la herencia de 1946 no escribe nada en la historia (no hay dónde)', () => {
+  it('el trazado de 1946 conserva los seis bytes anteriores', () => {
     const c = ETAPAS.find((e) => e.nombre === 'retiro-1936').ciudad
     const i = c.techos.findIndex((t, k) => t[4] === REFORMADA && c.vida[k][1] === 6)
     const { ciudad } = integrarManzanasEpoca(c, [], 6)

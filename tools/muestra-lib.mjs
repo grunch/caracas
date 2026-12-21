@@ -77,6 +77,7 @@ export function recortarCiudad(partes, caja) {
   const salida = { vertices: Float32Array.from(vertices), techos: Uint32Array.from(techos) }
   if (partes.vida) salida.vida = Uint32Array.from(quedan.map((k) => partes.vida[k]))
   if (partes.historia) salida.historia = Uint8Array.from(registros(partes.historia, CAMPOS_HISTORIA, quedan))
+  if (partes.historia1946) salida.historia1946 = Uint8Array.from(quedan, k => partes.historia1946[k])
   if (partes.vuelos) salida.vuelos = Uint8Array.from(quedan.map((k) => partes.vuelos[k]))
   if (partes.paletas) salida.paletas = Uint8Array.from(quedan.map((k) => partes.paletas[k]))
   if (partes.marcos && partes.alas) Object.assign(salida, recortarPatios(partes, nuevo))

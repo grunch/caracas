@@ -25,7 +25,8 @@ export const VERTICE_COMUN = /* glsl */ `
   ${GLSL_PRETIL}
   /** (estilo, pisos) de la casa en una época (0…5; fuera de ahí, la más cercana). aHistoria trae un
    *  byte por época, estilo + 16·pisos, de a tres por número (empacarHistoria, src/ciudad.js). */
-  vec2 enEpoca(vec2 historia, float epoca) {
+  vec2 enEpoca(vec2 historia, float epoca, float ultimo) {
+    if (epoca >= 5.5 && ultimo > 0.0) return vec2(mod(ultimo, 16.0), floor(ultimo / 16.0));
     float e = clamp(floor(epoca + 0.5), 0.0, 5.0);
     float k = e < 2.5 ? e : e - 3.0;
     float byte = mod(floor((e < 2.5 ? historia.x : historia.y) / (k < 0.5 ? 1.0 : k < 1.5 ? 256.0 : 65536.0)), 256.0);
@@ -53,14 +54,15 @@ export const VERTICE_OLA = /* glsl */ `
   // el estilo y los pisos de la época nueva, y la altura (hecha con aInfo.w pisos) va de unos a otros
   if (aInfo.w > 0.5) {
     float frente = frenteEpoca(aInfo.x);
-    vec2 de = enEpoca(aHistoria, uEpocaDe), a = enEpoca(aHistoria, uEpocaA);
+    float ultimo = floor(aInfo.w / 256.0);
+    vec2 de = enEpoca(aHistoria, uEpocaDe, ultimo), a = enEpoca(aHistoria, uEpocaA, ultimo);
     vInfo.zw = frente < 0.5 ? de : a;
     // el pretil: cuando la fachada de la época lo lleva, las paredes que dan a la calle suben sobre el
     // arranque del tejado (en las paredes, aTecho.x = lo que sube este vértice; aTecho.y, lo que sube la pared)
     float pretil = (1.0 - vTecho) * mix(conPretil(de.x), conPretil(a.x), frente);
     transformed.y += aTecho.x * pretil;
     vPretil = aTecho.y * pretil;
-    transformed.y *= mix(de.y, a.y, frente) / aInfo.w;
+    transformed.y *= mix(de.y, a.y, frente) / mod(aInfo.w, 256.0);
   }
   transformed.y *= sube * vExiste;
   vAlzada = sube;

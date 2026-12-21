@@ -48,11 +48,15 @@ export const desempacarTecho = (v) => ({ pisos: v & 0xff, estilo: (v >> 8) & 0xf
 
 export const EPOCAS_HISTORIA = 6 // un byte por época de la línea de tiempo: estilo + 16·pisos
 /** Los 6 bytes de la historia de una casa → 2 números de 3 bytes (exactos en Float32): el atributo aHistoria. */
-export const empacarHistoria = (b) => [b[0] + 256 * b[1] + 65536 * b[2], b[3] + 256 * b[4] + 65536 * b[5]]
+export function empacarHistoria(b) {
+  const par = [b[0] + 256 * b[1] + 65536 * b[2], b[3] + 256 * b[4] + 65536 * b[5]]
+  if (b.length > 6) par.push(b[6])
+  return par
+}
 /** Espejo de enEpoca() del shader (src/shader/vertice.js): estilo y pisos en la época e (se redondea y se acota). */
-export function historiaEnEpoca([h0, h1], e) {
+export function historiaEnEpoca([h0, h1, ultimo], e) {
   const k = Math.min(EPOCAS_HISTORIA - 1, Math.max(0, Math.round(e)))
-  const byte = Math.floor((k < 3 ? h0 : h1) / 256 ** (k % 3)) % 256
+  const byte = ultimo && Math.round(e) >= 6 ? ultimo : Math.floor((k < 3 ? h0 : h1) / 256 ** (k % 3)) % 256
   return { estilo: byte % 16, pisos: Math.floor(byte / 16) }
 }
 
@@ -70,10 +74,13 @@ export function anilloDelPak(vertices, inicio, cuantos, coords) {
 export const centroDelAnillo = (anillo) => anillo.reduce((s, p) => [s[0] + p[0] / anillo.length, s[1] + p[1] / anillo.length], [0, 0])
 
 /** Las casas del pak, con su huella en metros (la original y la simplificada) y su vida. */
-function leerCasas({ vertices, techos, vida = null, historia = null, marcos = null, alas = null, vuelos = null, paletas = null }, coords, tolerancia) {
+function leerCasas({ vertices, techos, vida = null, historia = null, historia1946 = null, marcos = null, alas = null, vuelos = null, paletas = null }, coords, tolerancia) {
   const conMarco = leerMarcos({ marcos, alas }, coords)
   if (historia && historia.length !== (techos.length / 4) * EPOCAS_HISTORIA) {
     throw new Error(`ciudad: la historia trae ${historia.length} bytes y hacen falta ${EPOCAS_HISTORIA} por techo`)
+  }
+  if (historia1946 && (!historia || historia1946.length !== techos.length / 4 || historia1946.some(b => b < 16))) {
+    throw new Error('ciudad: historia1946 inválida')
   }
   const casas = []
   for (let t = 0; t < techos.length; t += 4) {
@@ -86,7 +93,8 @@ function leerCasas({ vertices, techos, vida = null, historia = null, marcos = nu
     // "vuelos" (opcional): centímetros que puede volar el alero; SIN_TOPE (o sin la parte), lo que diga el estilo
     const vuelo = vuelos && vuelos[t / 4] !== SIN_TOPE ? vuelos[t / 4] / 100 : Infinity
     const marco = conMarco.get(t / 4) ?? null
-    const bytes = historia?.subarray((t / 4) * EPOCAS_HISTORIA, (t / 4 + 1) * EPOCAS_HISTORIA)
+    const base = historia?.subarray((t / 4) * EPOCAS_HISTORIA, (t / 4 + 1) * EPOCAS_HISTORIA)
+    const bytes = historia1946 ? [...base, historia1946[t / 4]] : base
     casas.push({
       ...casa, paleta:paletas?.[t/4]??0, vuelo, centro, huella: cuantos >= 3 ? simplificarAdentro(anillo, tolerancia) : null, marco,
       etapas: etapasDe(casa, bytes, { conAlas: Boolean(marco?.alas.length) }),
@@ -159,7 +167,7 @@ function escritor(b, casa, etapa, { origen: o, eu, ev }) {
       b.normales[k * 3] = n[0] * eu[0] + n[2] * ev[0]
       b.normales[k * 3 + 1] = n[1]
       b.normales[k * 3 + 2] = n[0] * eu[1] + n[2] * ev[1]
-      b.info.set([dist, semilla, etapa.estilo+256*(casa.paleta??0), etapa.pisos], k * 4)
+      b.info.set([dist, semilla, etapa.estilo+256*(casa.paleta??0), etapa.pisos + 256 * (casa.historia[2] ?? 0)], k * 4)
       b.vidas[k * 2] = etapa.nace
       b.vidas[k * 2 + 1] = etapa.muere
       b.historias[k * 2] = casa.historia[0]
@@ -410,6 +418,7 @@ export const ATRIBUTOS = Object.freeze({
   aFino: { campo: 'posiciones', n: 3, Tipo: Uint8Array, compacta: 'finos' },
   // las normales en un byte por componente y la vida en bytes: son millones de vértices
   normal: { campo: 'normales', n: 3, Tipo: Int8Array, normalizado: true },
+  // aInfo.w conserva los pisos en el byte bajo y guarda la reforma de 1946 en el alto (0 si falta).
   // aInfo.z: estilo en el byte bajo, paleta colonial opcional en el alto.
   // distancia a la plaza (en metros enteros: de ella sale cuándo pasa la ola), semilla (16 bits), estilo y pisos
   aInfo: { campo: 'info', n: 4, Tipo: Uint16Array },

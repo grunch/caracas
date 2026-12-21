@@ -54,7 +54,7 @@ export function registrosDeJson(ciudad, plano) {
     const [nace, muere] = ciudad.vida?.[i] ?? [0, 0]
     return {
       ...centro(ciudad.vertices, inicio, cuantos, plano), nace, muere, hueco: 0, semilla, estiloTecho: estilo, pisosTecho: pisos,
-      bytes: ciudad.historia ? [...ciudad.historia[i]] : null, vuelo: ciudad.vuelos ? ciudad.vuelos[i] : null,
+      bytes: ciudad.historia ? ciudad.historia[i].concat(ciudad.historia1946?.[i] ?? []) : null, vuelo: ciudad.vuelos ? ciudad.vuelos[i] : null,
       paleta: ciudad.paletas ? ciudad.paletas[i] : null, alaDePatio: patio.has(i),
     }
   })
@@ -70,7 +70,7 @@ export function registrosDePak(partes, plano, { vida = partes.vida } = {}) {
     return {
       ...centro(vertices, techos[i * 4], techos[i * 4 + 1], plano), ...(vida ? desempacarVida(vida[i]) : { nace: 0, muere: 0, hueco: 0 }),
       semilla: techos[i * 4 + 3], estiloTecho: estilo, pisosTecho: pisos,
-      bytes: historia ? Array.from(historia.subarray(i * EPOCAS_HISTORIA, (i + 1) * EPOCAS_HISTORIA)) : null,
+      bytes: historia ? Array.from(historia.subarray(i * EPOCAS_HISTORIA, (i + 1) * EPOCAS_HISTORIA)).concat(partes.historia1946?.[i] ?? []) : null,
       vuelo: vuelos ? vuelos[i] : null, paleta: paletas ? paletas[i] : null, alaDePatio: patio.has(i),
     }
   })
@@ -271,7 +271,7 @@ export function armarInforme({ paquete, etapas = [], resumenes = [], reempacado 
     `- Código: \`${paquete.revision}\``,
     `- Unidad: ${UNIDAD}.`,
     `- Zonas: centro = hasta ${RADIO_CENTRO_M} m de la Plaza Bolívar (centro de la huella); resto = lo demás; total = todo.`,
-    '- Estilo y pisos: el byte de la historia que lee el visor en cada época (1946 lee el de 1936); cubierta: cubiertaDe (src/techos.js); patio «levantado»: con ala de patio y esDePatio (src/alas.js).',
+    '- Estilo y pisos: el byte de la historia que lee el visor en cada época (1946 usa su parte opcional o lee 1936); cubierta: cubiertaDe (src/techos.js); patio «levantado»: con ala de patio y esDePatio (src/alas.js).',
     `- El pak del centro (ciudad-centro.pak) sale igual a recortar el pak entero: ${sino(paquete.centroIgual)}`,
     ...(reempacado ? [`- Empacar la ciudad de retiro-1946 da el mismo ciudad.pak: ${sino(reempacado === paquete.sha)} (\`${reempacado}\`)`] : []), '',
     '## Paquete, antes de la supresión de hitos del visor', '', '### Total', '', tablaDeEpocas(antes, 'total'), '', '### Centro', '', tablaDeEpocas(antes, 'centro'), '',

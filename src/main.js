@@ -334,7 +334,7 @@ if (conTorre && !minimo) {
 }
 if (torre) scene.add(...torre.grupos)
 
-const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
+const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, historia1946: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
 /** Una baldosa de casas que llega (del pak del centro o del entero): la que ya está no se agrega dos veces. */
 function llegoBaldosa(baldosa) {
   if (casas.tiene(baldosa.id, baldosa.pase)) return
