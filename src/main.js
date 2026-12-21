@@ -56,7 +56,6 @@ import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantos
 import { elegirGraficos } from './graficos.js'
 import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
 import { crearResolucionAdaptable } from './resolucion.js'
-import { crearPanelDeMedicion } from './medir-panel.js'
 import { NIVELES } from './plano-niveles.js'
 import { crearModoDiferido, crearTurnos, crearVentanaDeModos } from './modo-diferido.js'
 import { crearMenuRecorrer } from './recorrer.js'
@@ -907,7 +906,8 @@ const PIXELES_DEL_LIENZO = renderer.getPixelRatio()
 const ponerPixeles = (p) => { if (!acabado.escalar(p / PIXELES_DEL_LIENZO)) renderer.setPixelRatio(p) }
 let tic = 0
 // ?medir: un panel con lo que cuesta cada cuadro (src/medir-panel.js); con él la vista se dibuja sin parar
-const medicion = !params.has('medir') ? null : crearPanelDeMedicion({
+const medicion = !params.has('medir') ? null : (await import('./graficos/medicion.js')).medir({
+  renderer, scene, camera, acabado, laboratorio: () => laboratorio,
   contenedor: document.body,
   leer: () => ({
     llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, pixeles: renderer.getPixelRatio() * acabado.estado.escala,
@@ -1051,7 +1051,7 @@ renderer.setAnimationLoop((t) => {
   })
   fichas.actualizar() // con la ficha abierta, sigue a la época que llega con la ola
   rotulos?.dibujar({ camera, dist: cam.now.dist, x: cam.now.x, z: cam.now.z, opacidad: ciudad.U.uHoy.value, ocupados })
-  if (medicion) renderer.info.reset()
+  if (medicion) { renderer.info.reset(); medicion.iniciar() }
   if(hitosSilencio)hitosSilencio.visible=uEpocaA.value>=6||(uOlaEpoca.value<OLA_EPOCA_MAX_M&&uEpocaDe.value>=6)
   if(hitosSilencioLejos)hitosSilencioLejos.visible=hitosSilencio.visible
   if (laboratorio) laboratorio.dibujar()
@@ -1072,6 +1072,7 @@ window.lab = {
   get marcasDelMapa() { return marcasDelMapa },
   get casasListas() { return casasListas },
   graficos,
+  medicion,
   get laboratorio() { return laboratorio },
   detalleColonial,
   casas,

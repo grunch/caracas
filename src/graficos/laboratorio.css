@@ -1,4 +1,4 @@
-body:has(#laboratorio[open]) > :not(#view, #laboratorio, #sin-memoria),
+body:has(#laboratorio[open]) > :not(#view, #laboratorio, #sin-memoria, #medir),
 body:has(#laboratorio[open]) #view > canvas:not(:first-child) { display: none !important }
 #laboratorio::backdrop { background: transparent }
 #laboratorio {
@@ -63,4 +63,11 @@ body:has(#laboratorio[open]) #view > canvas:not(:first-child) { display: none !i
   #laboratorio small { display: none }
   #laboratorio h1 { font-size: 18px }
   #laboratorio footer { max-width: none }
+}
+
+body:has(#laboratorio[open]) > #medir {
+  top: 128px !important;
+  max-width: calc(100vw - 34px);
+  white-space: pre-wrap;
+  font-size: clamp(9px, 1.6vw, 12px) !important;
 }
