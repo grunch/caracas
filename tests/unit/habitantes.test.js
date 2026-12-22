@@ -1,3 +1,4 @@
+import { puestos } from '../../src/hitos/datos/plaza-bolivar.js'
 import { expect, test } from 'vitest'
 import { reparto, caminar, crearHabitantes } from '../../src/graficos/habitantes.js'
 import { Group, PerspectiveCamera } from 'three'
@@ -13,7 +14,7 @@ test('los pasillos están libres de mesas, pedestal, parterres y vías',()=>{
       if(a.estacion) {
         expect(z).toBeGreaterThan(4.7)
         expect(Math.abs(x)).toBeLessThan(22)
-      } else if(e<=2) expect(Math.abs(x)<3.6||Math.abs(z%8)>=2.5).toBe(true)
+      } else if(e<=2) expect(puestos.every(p=>Math.abs(x-p.x)>2||Math.abs(z-p.z)>.92)).toBe(true)
       else expect(Math.min(Math.abs(x),Math.abs(z))<5 && Math.max(Math.abs(x),Math.abs(z))>9).toBe(true)
     }
   }

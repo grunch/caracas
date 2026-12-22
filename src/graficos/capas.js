@@ -8,7 +8,7 @@ export async function cargarCapas({ params, minimo, cielo, conTorre, conLaborato
   const graficos = elegirGraficos(params, minimo)
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
-  const opciones = { coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
+  const opciones = { params, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
   const [perfil, piloto, torre, arquitectura] = await Promise.all([
     graficos,
     graficos.detalleColonial ? import('../detalle-colonial.js')
