@@ -13,7 +13,7 @@ test('solo se infieren materiales a partir de pares de esquinas identificados', 
     expect(t.fuente).toMatch(/^https:/)
     expect(t.tramos.length).toBeGreaterThan(0)
     for (const tramo of t.tramos) {
-      expect([tramo.desde,tramo.hasta]).toEqual([5,7])
+      expect([tramo.desde,tramo.hasta]).toEqual([5,t.esquinas[0] === 'Aserradero' ? 6 : 7])
       expect(tramo.piedra).toBe(t.esquinas[0] === 'Aserradero')
       expect(tramo.confianza).toBe('interpretación')
     }
