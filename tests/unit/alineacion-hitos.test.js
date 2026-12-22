@@ -72,6 +72,27 @@ describe('frentesDeHito', () => {
     expect(medir(rect(98, 4, 130, 30))).toEqual([])
   })
 
+  test('un hito que cruza la calle entera se sigue midiendo por más que avance', () => {
+    expect(medir(rect(35, -20.2, 65, 45))[0].hitoM).toBeCloseTo(-20.2)
+    expect(medir(rect(35, -30, 65, 45))[0].hitoM).toBeCloseTo(-30)
+  })
+
+  test('cuenta todas las casas de delante, no solo la primera', () => {
+    const [f] = medir(rect(35, 15, 65, 30), [...vecinas, ...casa(9, 40, 4, 50, 8), ...casa(10, 40, 9, 50, 13)])
+    expect(f.delante).toEqual([{ techo: 9, frenteM: 10 }, { techo: 10, frenteM: 10 }])
+  })
+
+  test('un cuerpo del hito al otro lado de la calle no cuenta como cruce', () => {
+    const [f] = frentesDeHito({ poligonos: [rect(35, 4, 65, 30), rect(35, -12, 65, -6)], triangulos: vecinas, ejes: [calle], metro: 1 })
+    expect(f.hitoM).toBeCloseTo(4)
+    expect(clasificar(f)).toEqual([])
+  })
+
+  test('clasifica con la medida sin redondear', () => {
+    expect(clasificar(medir(rect(35, 3.48, 65, 30))[0])).toEqual(['sale'])
+    expect(clasificar(medir(rect(35, 1.96, 65, 30))[0])).toContain('calzada')
+  })
+
   test('no toca sus entradas', () => {
     const planta = Object.freeze(rect(35, 4, 65, 30).map(Object.freeze))
     expect(() => medir(planta, Object.freeze([...vecinas]))).not.toThrow()
@@ -103,6 +124,14 @@ describe('compararConRegistro', () => {
     const registro = [{ clave: claveDe(sola), fallas: ['calzada'], saleM: null, hitoM: 1.5, delanteM: 0 }]
     expect(compararConRegistro([sola], registro).nuevas).toEqual([])
     expect(compararConRegistro([{ ...sola, hitoM: -10 }], registro).nuevas).toHaveLength(1)
+  })
+
+  test('la holgura es de un décimo justo, sin error de coma flotante', () => {
+    const con = (saleM, hitoM) => ({ ...fila, fallas: ['sale', 'calzada'], saleM, hitoM })
+    const registro = [{ clave: claveDe(fila), fallas: ['sale', 'calzada'], saleM: 0.7, hitoM: 0.8, delanteM: 0 }]
+    expect(compararConRegistro([con(0.8, 0.7)], registro).nuevas).toEqual([])
+    expect(compararConRegistro([con(0.9, 0.8)], registro).nuevas).toHaveLength(1)
+    expect(compararConRegistro([con(0.7, 0.6)], registro).nuevas).toHaveLength(1)
   })
 
   test('más frente tapado por casas también falla', () => {
