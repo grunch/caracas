@@ -1,3 +1,4 @@
+import { GLSL_MEDIDAS } from '../medidas.js'
 import { GLSL_DIBUJO, GLSL_VANOS } from './vanos.js'
 
 /**
@@ -11,10 +12,7 @@ import { GLSL_DIBUJO, GLSL_VANOS } from './vanos.js'
  * techos van aparte (src/shader/techo.js).
  */
 export const GLSL_FACHADA = /* glsl */ `
-  const float ESTILO_COLONIAL = 0.0, ESTILO_REPUBLICANO = 1.0, ESTILO_GUZMANCISTA = 2.0, ESTILO_ECLECTICO = 3.0,
-    ESTILO_MODERNO = 4.0, ESTILO_QUINTA = 5.0, ESTILO_RANCHO = 6.0, ESTILO_ORILLAS = 7.0, ESTILO_GALPON = 8.0, ESTILO_PUBLICO = 9.0;
-  bool es(float estilo, float cual) { return abs(estilo - cual) < 0.5; }
-
+  ${GLSL_MEDIDAS}
   /** La cal: blanca las más; si no, crema, ocre, rosa viejo o añil claro. */
   vec3 cal(float semilla) {
     float k = azar(semilla * 5.3);
@@ -60,26 +58,6 @@ export const GLSL_FACHADA = /* glsl */ `
   float gAltoPiso = 4.2, gPretil = 0.0;
   const vec3 TINTA = vec3(0.16, 0.13, 0.11);
   const vec3 OSCURO = vec3(0.10, 0.09, 0.085); // el adentro de un vano abierto
-
-  /** Las medidas de cada estilo, en metros: el paño (de eje a eje de los vanos), el medio ancho del
-   *  vano, el alféizar y el dintel de la ventana (desde el piso), el medio ancho y el alto de la puerta,
-   *  qué parte de los paños de la planta baja quedan ciegos y cuánto ocupa el remate (alero, cornisa,
-   *  balaustrada o pretil) en lo alto de la pared. */
-  struct Medidas { float pano; float medio; float alfeizar; float dintel; float puertaMedio; float puertaAlto; float ciegos; float remate; };
-  Medidas medidas(float estilo) {
-    // colonial y republicano, como en la litografía de la calle de Caracas (1843): muro liso, una ventana
-    // alta y angosta cada 3,5 m (casi de piso a techo), puerta grande, cornisa corrida y alero corto
-    if (es(estilo, ESTILO_COLONIAL)) return Medidas(3.8, 0.48, 0.55, 3.25, 1.1, 3.3, 0.3, 0.55);
-    if (es(estilo, ESTILO_REPUBLICANO)) return Medidas(3.4, 0.5, 0.5, 3.25, 0.85, 3.3, 0.15, 0.55);
-    if (es(estilo, ESTILO_GUZMANCISTA)) return Medidas(3.4, 0.55, 0.6, 2.6, 0.7, 3.0, 0.1, 1.05);
-    if (es(estilo, ESTILO_ECLECTICO)) return Medidas(3.3, 0.6, 0.75, 2.75, 0.75, 3.05, 0.1, 1.0);
-    if (es(estilo, ESTILO_MODERNO)) return Medidas(4.4, 1.6, 0.95, 2.55, 0.9, 2.9, 0.05, 0.8);
-    if (es(estilo, ESTILO_QUINTA)) return Medidas(4.0, 0.65, 0.85, 2.85, 0.7, 2.9, 0.2, 0.55);
-    if (es(estilo, ESTILO_RANCHO)) return Medidas(3.0, 0.35, 1.05, 1.8, 0.45, 2.0, 0.5, 0.12);
-    if (es(estilo, ESTILO_ORILLAS)) return Medidas(3.4, 0.5, 1.0, 2.6, 0.6, 2.8, 0.45, 0.3);
-    if (es(estilo, ESTILO_GALPON)) return Medidas(6.0, 0.8, 2.2, 3.3, 1.5, 3.4, 0.5, 0.15); // muro largo, ventanas altas, portón
-    return Medidas(4.2, 0.7, 0.8, 2.7, 1.1, 3.3, 0.0, 1.0); // público
-  }
 
   /** Las medidas a la altura de esta pared: en un piso bajo, puerta y ventanas se achican para caber
    *  bajo el remate; en uno muy alto se estiran (ventanas casi de piso a techo, calle de 1843). */
@@ -168,74 +146,6 @@ export const GLSL_FACHADA = /* glsl */ `
     k = max(k, max(trazo(y - (gAltoPiso - 0.3), 0.012, w2.y), trazo(y - (gAltoPiso - 0.14), 0.012, w2.y)));
   }
 
-  // --- el remate: t = cuánto falta hasta lo alto de la pared ---
-
-  /** El alero: la sombra honda bajo el tejado y, en las coloniales, los canecillos (las puntas de las vigas). */
-  void alero(inout vec3 c, inout float k, float conCanecillos, float u, float t, float alto, vec2 w2) {
-    float sombra = 1.0 - smoothstep(0.0, alto, t);
-    float canecillos = conCanecillos * barras(u, 0.5, 0.1, w2.x) * banda(t, 0.04, 0.17, w2.y);
-    c *= 1.0 - 0.5 * sombra;
-    c = mix(c, vec3(0.24, 0.16, 0.10), max(canecillos, banda(t, -0.1, 0.04, w2.y)));
-    k = max(k, max(sombra * rayadoPantalla(0.2 + 0.5 * sombra), canecillos));
-  }
-  /** Cornisa moldurada de alto 'alto': corona clara, su sombra, el friso, un filete y la sombra de abajo. */
-  void cornisa(inout vec3 c, inout float k, float t, float alto, vec2 w2) {
-    float w = w2.y;
-    c = mix(c, c * 1.12 + 0.03, banda(t, -0.1, 0.1, w));
-    c *= 1.0 - 0.38 * banda(t, 0.1, 0.17, w);
-    c = mix(c, c * 1.1 + 0.02, banda(t, alto - 0.12, alto - 0.06, w));
-    c *= 1.0 - 0.25 * banda(t, alto - 0.06, alto, w) * (1.0 - smoothstep(alto - 0.06, alto, t));
-    k = max(k, max(max(trazo(t - 0.1, 0.012, w), trazo(t - 0.17, 0.012, w)), max(trazo(t - (alto - 0.12), 0.01, w), trazo(t - alto, 0.012, w))));
-    k = max(k, 0.7 * banda(t, 0.1, 0.17, w));
-  }
-  /** Dentículos: tacos de 10 cm cada 20, en una banda de 16 cm que arranca en t = 0. */
-  void denticulos(inout vec3 c, inout float k, float u, float t, vec2 w2) {
-    float hueco = (1.0 - barras(u, 0.2, 0.1, w2.x)) * banda(t, 0.0, 0.16, w2.y);
-    c *= 1.0 - 0.3 * hueco;
-    k = max(k, 0.75 * hueco);
-  }
-  /** Balaustrada en el pretil: pasamanos, balaustres torneados con pedestales en los ejes y la base. */
-  void balaustrada(inout vec3 c, inout float k, float x, float p, float t, float alto, vec2 w2) {
-    float pedestal = lleno(0.5 * p - abs(x) - 0.2, w2.x);
-    float torneado = 0.07 + 0.04 * sin((t - 0.09) / (alto - 0.17) * 3.1416);
-    float entre = banda(t, 0.09, alto - 0.08, w2.y) * (1.0 - pedestal);
-    float hueco = (1.0 - barras(x, 0.26, 2.0 * torneado, w2.x)) * entre;
-    c = mix(c, c * 1.08 + 0.02, banda(t, -0.1, alto, w2.y)); // la piedra del pretil, clara
-    c *= 1.0 - 0.45 * hueco;
-    k = max(k, max(0.7 * hueco, max(trazo(t - 0.09, 0.012, w2.y), trazo(t - alto + 0.08, 0.012, w2.y)) * (1.0 - pedestal)));
-    k = max(k, trazo(0.5 * p - abs(x) - 0.2, 0.012, w2.x) * banda(t, 0.0, alto, w2.y));
-  }
-  /** El pretil liso de las modernas: albardilla, su sombra, y el canto de la losa del techo abajo. */
-  void pretil(inout vec3 c, inout float k, float t, float alto, vec2 w2) {
-    float w = w2.y;
-    c = mix(c, c * 1.1 + 0.03, banda(t, -0.1, 0.07, w));
-    c *= (1.0 - 0.35 * banda(t, 0.07, 0.11, w)) * (1.0 - 0.14 * banda(t, alto - 0.08, alto, w));
-    k = max(k, max(trazo(t - 0.07, 0.015, w), trazo(t - alto, 0.015, w)));
-  }
-  /** Lo alto de la pared de cada estilo. */
-  void remate(inout vec3 c, inout float k, float estilo, float semilla, Medidas m, float x, float p, float u, float t, vec2 w2) {
-    if (t > m.remate + 0.1) return;
-    bool quintaColonial = es(estilo, ESTILO_QUINTA) && azar(semilla * 4.1) < 0.5;
-    if (es(estilo, ESTILO_COLONIAL) || quintaColonial) { // la cornisa corrida y, encima, el alero corto
-      cornisa(c, k, t - 0.2, 0.35, w2);
-      alero(c, k, 1.0, u, t, 0.2, w2);
-    }
-    else if (es(estilo, ESTILO_ORILLAS) || es(estilo, ESTILO_RANCHO) || es(estilo, ESTILO_GALPON)) alero(c, k, 0.0, u, t, m.remate, w2);
-    else if (es(estilo, ESTILO_MODERNO)) pretil(c, k, t, m.remate, w2);
-    else if (es(estilo, ESTILO_GUZMANCISTA)) {
-      balaustrada(c, k, x, p, t, 0.55, w2);
-      cornisa(c, k, t - 0.55, 0.5, w2);
-      denticulos(c, k, u, t - 0.55 - 0.2, w2);
-    } else if (es(estilo, ESTILO_ECLECTICO) || es(estilo, ESTILO_PUBLICO)) {
-      cornisa(c, k, t, 0.62, w2);
-      denticulos(c, k, u, t - 0.2, w2);
-      // el friso, con una tarja en cada paño
-      float tarja = caja(vec2(x, t - 0.8), vec2(max(0.5 * p - 0.5, 0.2), 0.1));
-      c = mix(c, c * 1.06, lleno(tarja, w2.y) * step(0.5, p));
-      k = max(k, max(trazo(tarja, 0.01, max(w2.x, w2.y)), trazo(t - m.remate, 0.012, w2.y)));
-    } else if (es(estilo, ESTILO_REPUBLICANO) || es(estilo, ESTILO_QUINTA)) cornisa(c, k, t, m.remate, w2);
-  }
-
   /** Cuánto de la pared son vanos, para el tono medio de lejos. */
   float cobertura(Medidas m) {
     return clamp(2.0 * m.medio / m.pano * (m.dintel - m.alfeizar) / gAltoPiso * (1.0 - 0.5 * m.ciegos), 0.0, 0.6);
@@ -251,6 +161,13 @@ export const GLSL_FACHADA = /* glsl */ `
 #endif
     float largo = pared.y;
     if (largo < 0.01 || info.w < 0.5) return vec4(base, 0.0);
+#if SUPERFICIES > 0
+    if (uColor > 0.99 && vFaldon.z < -0.5) {
+      // Medianera ciega o puerta sencilla al corredor del patio.
+      float paso = vFaldon.z < -1.5 && largo > 2.0 ? lleno(caja(vec2(pared.x-largo*.5,h-1.12),vec2(.46,1.1)), w2.x) : 0.;
+      return vec4(mix(base,madera(info.y,info.z)*.67,paso),0.);
+    }
+#endif
     float u = pared.x, semilla = info.y, estilo = info.z, pisos = info.w;
     float alto = pisos * gAltoPiso + gPretil, t = alto - h;
     if (t < -0.12) return vec4(base, 0.0); // el hastial: la pared que sube hasta la cumbrera, lisa
@@ -279,6 +196,8 @@ export const GLSL_FACHADA = /* glsl */ `
     losas(c, k, estilo, piso, pisos, y, w2);
     if (n > 0.5 && t > m.remate) vano(c, k, tipoDeVano(m, estilo, sem, i, n, piso), m, estilo, semilla, sem, i, piso, p, x, y, w2);
     porche(c, k, estilo, i, n, piso, x, y, p, w2);
+#ifdef CON_REMATE
     remate(c, k, estilo, semilla, m, x, p, u, t, w2);
+#endif
     return mix(lejos, vec4(c, clamp(k, 0.0, 1.0)), cerca);
   }`

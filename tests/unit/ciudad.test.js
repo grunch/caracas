@@ -252,7 +252,19 @@ describe('extruirTechos: la fachada de cada pared (aPared)', () => {
 
   test('los tejados no llevan pared (largo 0) y las paredes no llevan cubierta', () => {
     for (const v of todos.filter((q) => !esPared(q))) expect(v.pared[1]).toBe(0)
-    expect(todos.filter(esPared).every((v) => v.faldon[2] === 0)).toBe(true)
+    // La tercera coordenada de una pared guarda uso, descenso y vuelo, no largo de faldón.
+    for (const v of todos.filter(esPared)) {
+      const uso = v.faldon[2]
+      if (uso < 1) expect([-2,-1,0]).toContain(uso)
+      else {
+        const vuelo = uso - Math.floor(uso), caida = (Math.floor(uso)-1)/1000
+        expect(vuelo).toBeLessThanOrEqual(.801)
+        expect(caida).toBeGreaterThanOrEqual(0)
+        expect(caida).toBeLessThanOrEqual(vuelo+.001)
+        if (vuelo>0) expect(caida).toBeGreaterThan(0)
+      }
+      expect(v.cubierta).toBe(CUBIERTA.PARED)
+    }
     for (const v of todos.filter(esPared)) expect(Math.abs(v.n[1])).toBeLessThan(1e-6)
   })
 

@@ -7,7 +7,7 @@ import { crearServidor } from './cache-datos.js'
 
 // los hashes de los assets de este build: los escribe el build (tools/rendimiento/huellas-del-build.mjs)
 const huellasDelBuild = '@@huellas-del-build@@'.split(' ')
-const servidor = crearServidor({ caches, pedir: (pedido, opciones) => fetch(pedido, opciones), raiz: self.registration.scope, huellasDelBuild })
+const servidor = crearServidor({ caches, pedir: fetch.bind(self), raiz: self.registration.scope, huellasDelBuild })
 const ventanas = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).map((v) => v.id)
 
 self.addEventListener('install', () => self.skipWaiting())

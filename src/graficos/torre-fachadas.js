@@ -1,3 +1,4 @@
+import { GLSL_MEDIDAS, GLSL_TIPOS } from '../medidas.js'
 import { BoxGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh } from 'three'
 import { nivelDetalle, piezasDeFrente } from '../detalle-colonial-plan.js'
 import { crearMaterialHitos, crearMaterialSombraHitos } from '../hitos/material.js'
@@ -75,21 +76,22 @@ const instancias = /* glsl */ `
   uniform float uAcabadoTorre;
   attribute vec4 aVano, aMarco;
   attribute vec3 aCentro, aTam, aAcabado;
+  ${GLSL_MEDIDAS}
+  ${GLSL_TIPOS}
   bool corresponde() {
     if (aVano.w == 0.0) return true;
     float largo = aVano.x, i = aVano.y, n = aVano.z;
     float sem = fract(aHito.y * 0.0137) * 97.0 + fract(largo * 0.731) * 13.0;
-    float puerta = floor(azar(sem * 1.9 + 0.3) * n);
-    bool entrada = abs(i - puerta) < 0.5 && azar(sem * 2.3 + 0.7) < 0.35 + 0.15 * n;
-    if (entrada) return aVano.w == 2.0;
-    return aVano.w == 1.0 && azar(sem + i * 7.77) >= 0.3;
+    float estilo = aAncla.z, piso = aAncla.w;
+    if (aVano.w < 0. && azar(sem * 3.3 + i * 5.1 + piso * 1.7) < (aVano.w == -2. ? 0.4 : 0.5)) return false;
+    return tipoDeVano(medidas(estilo), estilo, sem, i, n, piso) == abs(aVano.w);
   }
   vec3 orientar(vec3 p) {
     vec2 planta = aMarco.xy * p.x + aMarco.zw * p.z;
     return vec3(planta.x, p.y, planta.y);
   }`
 
-function materialesDePiezas(U, activo) {
+export function materialesDePiezas(U, activo) {
   const material = crearMaterialHitos({ U })
   material.uniforms.uAcabadoTorre = activo
   // Como en #212, conservamos del hito el contrato de ola, época, luz y sombra. Cada pieza
@@ -118,7 +120,7 @@ function materialesDePiezas(U, activo) {
 }
 
 /** Una sola caja por nivel. Sin matrices ni índices replicados por pieza. */
-function geometria(piezas) {
+export function geometria(piezas, general = false) {
   const unidad = new BoxGeometry()
   const g = new InstancedBufferGeometry().copy(unidad)
   unidad.dispose()
@@ -135,14 +137,14 @@ function geometria(piezas) {
   ])
   atributo('aMarco', 4, f => [...f.eje, ...f.normal])
   atributo('aTam', 3, (f, c) => [c.w, c.h, c.d])
-  atributo('aVano', 4, (f, c) => [f.largo, c.i ?? 0, panos(f.largo), c.vano ?? 0])
-  atributo('aAncla', 4, f => [...f.ancla, ...f.ancla])
+  atributo('aVano', 4, (f, c) => [f.largo, c.i ?? 0, c.n ?? panos(f.largo), (c.vano ?? 0) * (c.cerrado ? -1 : 1)])
+  atributo('aAncla', 4, (f,c) => [...f.ancla, f.estilo ?? 0, c.piso ?? 0])
   atributo('aHito', 4, (f, c) => [
-    Math.round(Math.hypot(...f.ancla)), f.semilla, 0, c.tipo === 'basa' ? 2 : c.tipo === 'jamba' ? 1 : 0,
+    Math.round(Math.hypot(...f.ancla)), f.semilla, 0, ['basa','umbral'].includes(c.tipo) ? 2 : ['jamba','hoja'].includes(c.tipo) ? 1 : 0,
   ])
   atributo('aVida', 2, f => f.vida)
   atributo('aColor', 3, (f, c) => lineal(c.color))
-  atributo('aAcabado', 3, (f, c) => lineal(acabado(f, c)))
+  atributo('aAcabado', 3, (f, c) => lineal(general ? c.color : acabado(f, c)))
   return g
 }
 

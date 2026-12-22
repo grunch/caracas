@@ -354,7 +354,7 @@ levantarCentro({
   yaEstaLaEntera: () => llegoElPakEntero,
   // (se anota en el mismo instante en que empieza, para que el pak entero que llegue después lo vea)
   levantar: (datos) => (centroLevantando = hitosConHuellas().then((conHuellas) => pedirCiudad({
-    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador, primera: PRIMERA_EPOCA,
+    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador, conFrentes: detalleColonial?.conFrentes, primera: PRIMERA_EPOCA,
     soloBaldosas: BALDOSAS_DEL_CENTRO, alLlegar: llegoBaldosa, alTerminarPase(pase) { if (pase === 0) primerasCasas() },
   }))),
   avisar: (m) => console.warn(m),
@@ -368,7 +368,7 @@ const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([da
   // workers con las zonas de los hitos, cada uno con sus casas (#422, C1b), y avisan la vida que queda; hasta entonces
   // el modo a pie no tiene con qué chocar
   return pedirCiudad({
-    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador,
+    datos, zonas: zonasDeSupresion(conHuellas), plano: meta.plano, ...conTrabajador, conFrentes: detalleColonial?.conFrentes,
     alSuprimir(vida) { datosCiudad = { ...datos, vida } },
     // primero lo que se ve en la época con que abre el sitio; el resto, después
     primera: PRIMERA_EPOCA, cuantos: cuantosDeCasas,

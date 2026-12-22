@@ -29,6 +29,7 @@ test('el material de las casas cambia el color, conserva la tinta y filtra el de
         #define SUPERFICIES ${nivel}
         const float vPaleta=4., uColor=1.; float vLuz=.75;
         vec3 vMundo=vec3(120.,1.,200.);
+        const vec3 cameraPosition=vec3(121.,2.,204.), vFaldon=vec3(0.);
         const vec4 vInfo=vec4(0.,83.,1.,1.);
         float epoca=5.; float epocaAqui(float d){return epoca;}
         ${fuentes}
@@ -126,5 +127,6 @@ test('al faltar los acabados se conservan las puertas y ventanas', async ({page}
   })
   expect(shader).toContain('vec3r=rectVano(tipo,m,p)')
   expect(shader).toContain('vano(c,k,tipoDeVano')
+  expect(shader).toContain('voidremate(')
   expect(errores).toEqual([])
 })

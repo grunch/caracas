@@ -1,17 +1,24 @@
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
-export function cargarCapas({ params, minimo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
+export async function cargarCapas({ params, minimo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
   const graficos = elegirGraficos(params, minimo)
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
-  return Promise.all([
+  const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
+  const opciones = { coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
+  const [perfil, piloto, torre, arquitectura] = await Promise.all([
     graficos,
     graficos.detalleColonial ? import('../detalle-colonial.js')
-      .then(m => m.crearDetalleColonial({ coords, U: ciudad.U, liviano: liviano || porSoftware }))
+      .then(m => m.crearDetalleColonial(opciones))
       .catch(error => { console.warn('Sin balcones coloniales', error); return null }) : null,
     conAcabados ? import('./torre-piloto.js')
       .then(m => m.crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo: graficos.modo,
         general: !conTorre, obtenerArboles }))
       .catch(error => { console.warn('Sin acabados de La Torre', error); return null }) : null,
+    general ? import('./arquitectura.js').catch(error => { console.warn('Sin detalle cercano',error); return null }) : null,
   ])
+  if (!arquitectura || !piloto) return [perfil,piloto,torre]
+  const detalle = arquitectura.ampliarDetalle(piloto, opciones)
+  torre?.usarDetalleGeneral()
+  return [perfil,detalle,torre]
 }

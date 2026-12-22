@@ -1,0 +1,102 @@
+import { Mesh } from 'three'
+import { geometria, materialesDePiezas } from './torre-fachadas.js'
+import { registrarFrentes, frentesVivos, LADO } from './frentes.js'
+import { carpinteria } from './carpinteria.js'
+
+/** Conservar el piloto para tinta y comparaciones. En color usar un solo juego
+ * de piezas para toda la ciudad, también en la cuadra de La Torre. */
+export function ampliarDetalle(piloto, {U, liviano, pedirCuadro}) {
+  const { grupo } = piloto
+  const celdas = new Map(), visibles = new Map()
+  const { material,sombra } = materialesDePiezas(U,{value:0})
+  let listo=false, epoca=-1, ultimo='', pendientes=false
+  const alcance=liviano?64:160, finos=liviano?0:40
+  let margen=LADO*.71
+  function quitar(id) {
+    const lote=visibles.get(id)
+    if (lote.mesh) {
+      grupo.remove(lote.mesh)
+      lote.mesh.geometry.dispose()
+    }
+    visibles.delete(id)
+    return !!lote.mesh
+  }
+  function crear(id,celda,nivel) {
+    const piezas=[]
+    for (const f of frentesVivos(celda,epoca)) {
+      for (const c of carpinteria(f)) if (!c.fino || nivel===2) piezas.push({f,c})
+    }
+    const mesh=piezas.length ? new Mesh(geometria(piezas,true),material) : null
+    if (mesh) {
+      mesh.name='Fachadas · '+id
+      mesh.frustumCulled=false
+      mesh.castShadow=true
+      mesh.customDepthMaterial=sombra
+      grupo.add(mesh)
+    }
+    visibles.set(id,{mesh,nivel})
+    return !!mesh
+  }
+  return {
+    grupo, conFrentes:true,
+    get vista(){return piloto.vista},
+    get cuenta(){
+      let instancias=0
+      for (const {mesh} of visibles.values()) instancias+=mesh?.geometry.instanceCount??0
+      return {...piloto.cuenta,instancias,baldosas:visibles.size}
+    },
+    agregar(paquete){piloto.agregar(paquete); registrarFrentes(celdas,paquete)},
+    finalizar(){
+      piloto.finalizar()
+      for(const celda of celdas.values()) margen=Math.max(margen,celda.radio??0)
+      listo=true
+    },
+    actualizar(camera,epocas,suelo,excluir){
+      if(!listo)return false
+      const color=U.uColor.value===1 && U.uHoy.value===0
+      const actual=color && epocas[0]===epocas[1] ? epocas[1] : -1
+      const {x,y,z}=camera.position
+      const clave=[actual,Math.round(x),Math.round(y),Math.round(z)].join('/')
+      let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
+      if(ultimo===clave && !pendientes)return cambio
+      ultimo=clave
+      if(actual!==epoca){
+        for(const id of visibles.keys()) cambio=quitar(id)||cambio
+        epoca=actual
+      }
+      if(actual<1)return cambio
+      // Se recalcula la cola desde la posición vigente en cada cuadro.
+      const destinos=new Map(), r=Math.ceil((alcance+margen+8)/LADO)
+      for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){
+        const id=(Math.floor(x/LADO)+u)+','+(Math.floor(z/LADO)+v)
+        const celda=celdas.get(id)
+        if(!celda)continue
+        const d=Math.hypot(x-celda.x,z-celda.z,y-suelo(celda.x,celda.z)-4)
+        const radio=celda.radio??LADO*.71
+        const previo=visibles.get(id)?.nivel??0
+        if(d>alcance+radio+(previo?8:0))continue
+        const nivel=finos && d<finos+radio+(previo===2?6:0)?2:1
+        destinos.set(id,{celda,nivel,d})
+      }
+      for(const id of visibles.keys())if(!destinos.has(id)) cambio=quitar(id)||cambio
+      const cola=[...destinos].filter(([id,t])=>visibles.get(id)?.nivel!==t.nivel).sort((a,b)=>a[1].d-b[1].d)
+      const inicio=performance.now()
+      while(cola.length){
+        const [id,{celda,nivel}]=cola.shift()
+        if(visibles.has(id)) cambio=quitar(id)||cambio
+        cambio=crear(id,celda,nivel)||cambio
+        if(performance.now()-inicio>4)break
+      }
+      pendientes=cola.length>0
+      if(pendientes)pedirCuadro(2)
+      return cambio
+    },
+    liberar(){
+      for(const id of visibles.keys())quitar(id)
+      celdas.clear()
+      material.dispose()
+      sombra.dispose()
+      piloto.liberar()
+    },
+  }
+}
