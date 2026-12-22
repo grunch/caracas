@@ -13,7 +13,7 @@
   {"clave":"san-pablo·1772·L1772-0043:X1772-0187-X1772-0040","fallas":["hundido"],"saleM":-10.8,"hitoM":14.8,"delanteM":0},
   {"clave":"convento-san-francisco·1772·L1772-0047:X1772-0042-X1772-0059","fallas":["hundido"],"saleM":-14.3,"hitoM":18.3,"delanteM":0},
   {"clave":"san-mauricio·1772·L1772-0013:X1772-0061-X1772-0062","fallas":["hundido"],"saleM":-5.8,"hitoM":9.8,"delanteM":0},
-  {"clave":"san-mauricio·1772·L1772-0056:X1772-0062-X1772-0079","fallas":["sale"],"saleM":1.1,"hitoM":2.9,"delanteM":0},
+  {"clave":"san-mauricio·1772·L1772-0056:X1772-0062-X1772-0079","fallas":["sale"],"saleM":1.1,"hitoM":4,"delanteM":0},
   {"clave":"san-jacinto·1772·L1772-0019:X1772-0109-X1772-0110","fallas":["sale"],"saleM":3.7,"hitoM":11.7,"delanteM":0},
   {"clave":"san-jacinto·1772·L1772-0050:X1772-0094-X1772-0110","fallas":["hundido","casa delante"],"saleM":-13,"hitoM":19.5,"delanteM":82},
   {"clave":"carmelitas-celdas·1772·L1772-0011:X1772-0045-X1772-0046","fallas":["hundido"],"saleM":-0.7,"hitoM":4.7,"delanteM":0},

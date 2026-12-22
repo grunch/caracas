@@ -44,7 +44,7 @@ describe('conFrentes', () => {
 })
 
 describe('los frentes de la referencia', () => {
-  test.each(frentes.map((f) => [f.hitos.join(' y '), f.tramo, f]))('%s: la fachada, la manzana y la calle de %s van juntas', (_, tramo, frente) => {
+  test.each(frentes.map((f) => [f.hitos.join(' y ') || f.unidad, f.tramo, f]))('%s: la fachada, la manzana y la calle de %s van juntas', (_, tramo, frente) => {
     const manzana = manzanas.find((m) => m.id === frente.unidad)
     // la manzana: algún lado, con el retiro de 1 m que le quita después retiro-1772, es la línea del plano
     const lados = manzana.poligono.map((p, i) => [p, manzana.poligono[(i + 1) % 4]])

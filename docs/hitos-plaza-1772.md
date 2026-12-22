@@ -127,8 +127,8 @@ hundido que antes. Se registra así: manda dónde está el edificio.
 | Iglesia al norte, 1911 a 1946 | la puerta no la marca | la puerta no la marca | hundida de 10,6 a 12,2 m, con dos casas del generador delante |
 
 La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Los frentes que
-quedan mal desde 1843 se miden contra los ejes de la red de 1936 (`C1936-1147` y `C1936-1083`), con casas del generador
-entre ellos y la iglesia. El edificio está donde lo dibuja el plano; lo que falta corregir son esas casas.
+quedan mal desde 1843 se miden contra los ejes de la red de 1936 (`C1936-1147` y `C1936-1083`), que no
+pasan por el medio de la calle. El edificio está donde lo dibuja el plano.
 
 **No son casas delante de la iglesia.** Los techos que la puerta cuenta en `C1936-1147` son los de la acera de enfrente: empiezan a 17,3 m del
 eje de la nave, y el muro está a 9,8 m, con unos 7,5 m de calle libre. Ese eje de 1936 pasa por dentro de la fila de enfrente. Lo que hay que
@@ -136,3 +136,26 @@ corregir es el eje, no las casas. En el frente norte (1911 a 1946) no se comprob
 
 El rótulo «Convento de San Francisco» caía 18 m al oeste del convento, sobre casas. Ahora va en la crujía del norte, que el
 convento comparte con la Universidad de 1889.
+
+## San Mauricio y la Santa Capilla (#965)
+
+El solar en blanco de la «Iglesia Santa Capilla» y el edificio que le sigue comparten el lado norte en el plano de 1936, y
+la iglesia ya está sobre él.
+
+- **Posición:** no se mueve. Pasaba 1,1 m de la línea porque la cuadra de 1772 estaba corta y su eje pasaba 2 m al sur del
+  medio de la calle dibujada.
+- **Cuadra y eje del norte:** las dos aceras pasan a las líneas del plano de 1936, y el eje, al medio de las dos.
+- **Delante de las puertas:** hay suelo de tierra, de la fachada a la calle y de la esquina norte hasta pasar la torre. El
+  atrio sale de la hipótesis gráfica de Pérez Gallego. Que fuera de tierra es una suposición de este mapa.
+- **El frente oeste** sigue contando como hundido: son los 5,8 m del atrio y no se registra como arreglado.
+- **La Santa Capilla** no cambia.
+- **Rótulo:** caía delante de las puertas. Ahora va sobre la nave norte de la Santa Capilla, que también queda dentro de la
+  planta de San Mauricio.
+
+| Frente norte | Antes | Con los datos publicados | Con los datos regenerados |
+| --- | --- | --- | --- |
+| San Mauricio, 1772 | sale 1,1 m, a 2,9 m del eje | sale 1,1 m, a 4 m del eje | 0 m, en línea |
+| San Mauricio, 1843 | en línea, con el techo 718 delante | igual | hundido 2,1 m, sin casas delante |
+
+En la misma copia, sin las ramas, el de 1843 quedaba hundido 1,1 m y con dos casas delante: ahí la línea la ponen las casas
+del generador, y la iglesia no se movió.
