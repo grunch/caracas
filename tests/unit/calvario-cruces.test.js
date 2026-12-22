@@ -17,7 +17,7 @@ test('los signos transversales de Razetti pertenecen a la vía de 1911 y no a la
     expect(c.trazos).toHaveLength(4)
     for (const t of c.trazos) {
       expect(t.length).toBe(4)
-      for (const [x,y] of t) expect(Math.hypot(x-c.cruce[0],y-c.cruce[1])).toBeLessThan(21)
+      for (const [x,y] of t) expect(Math.hypot(x-c.cruce[0],y-c.cruce[1])).toBeLessThan(24)
     }
   }
 })

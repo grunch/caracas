@@ -3130,7 +3130,7 @@
     "noSeDibuja": [
       "Las barandas, el tablero o los estribos: el signo es gráfico. La separación entre los dos trazos (5 a 6 m) es la del dibujo, no el ancho de una obra.",
       "Lo que pasa bajo el signo de la calle Sucre: el plano no lo dibuja.",
-      "Los puentes de esa vía en 1889 y 1911: no se buscaron en los planos de Mestre ni de Razetti.",
+      "Los signos de Mestre y Razetti se leen por separado en «crucesCalvario».",
       "La vía de La Guaira por Catia («catia»): sus cruces se recorrieron después, en «puentesCatia1936»."
     ]
   },
@@ -3314,6 +3314,16 @@
       "El tramo de la vía entre las dos piezas de «catia»: el plano no lo dibuja.",
       "Los puentes de esa vía en 1889 y 1911: el plano de Mestre no llega a Catia, y en el de Razetti, cuya vía llega hasta el oeste de Agua Salud, no hay un signo de puente que se pueda leer («puentesCatia1911»)."
     ]
+  },
+  "crucesCalvario": {
+    "1889": [
+      { "centro": [6470, 7954], "lectura": "Dos orillas de camino se cortan en la vía ajedrezada. Sin contorno independiente legible." }
+    ],
+    "1911": [
+      { "centro": [6360, 8170], "lectura": "Dos marcas transversales bajo el rótulo LA CRUZ." },
+      { "centro": [5682, 8559], "lectura": "Dos marcas transversales sobre el trazo fino al este del patio de Palo Grande." }
+    ],
+    "criterio": "Centros de los signos en los TIFF calzados. La leyenda no permite identificar una obra ni trasladar el signo de 1936 a los otros planos."
   },
   "puentesCatia1911": {
     "que": "Los cruces de la vía de La Guaira de 1911 («la-guaira» de src/hitos/datos/ferrocarriles-vias-1911.js: 1.230 m desde su punta en el patio de la Estación Caracas, (7085, 5900), hasta el rótulo «F. L. G. C.», en (4785, 5330)) sobre el plano de Razetti (https://maps.princeton.edu/catalog/princeton-05741v14j), buscados con el método de «puentesCatia1936». Ninguno lleva un signo de puente que se pueda leer, y no se dibuja nada: la vía de 1911 sigue sin trazos.",

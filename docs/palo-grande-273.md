@@ -103,3 +103,11 @@ La quebrada al sureste de Agua Salud es la del primer signo de 1936: baja del no
 Los dos recortes cubren el mismo cuadro del mosaico, de (5140, 5130) a (5370, 5360), a 3 px de pantalla por px; el círculo marca el cruce de cada plano.
 
 Los otros cuatro signos de 1936 (la subida y los tres de la curva de Blandín) quedan a 1,5 a 2,1 km de la punta oeste de la vía de 1911: el plano de Razetti no sigue la vía al oeste del rótulo «F. L. G. C.». Las lecturas, con sus puntos, están en `docs/ferrocarriles-georreferencia.json`, clave «puentesCatia1911».
+
+## Los cruces al sur de El Calvario antes de 1936
+
+En el [plano de Mestre de 1889](https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg) las dos orillas de un camino se interrumpen junto a la vía ajedrezada en (6470, 7954), sobre el rótulo El Guarataro. No se distingue un borde independiente. Se conserva el lecho de la vía.
+
+En [Razetti, 1911](https://maps.princeton.edu/catalog/princeton-05741v14j), en (6360, 8170), bajo el rótulo La Cruz, dos marcas negras atraviesan la vía y sobresalen por ambos lados. Al este del patio de Palo Grande, alrededor de (5682, 8559), se repite la pareja con contornos más finos. En ambos casos la parte que sobresale tiene forma de U. Se reproduce en planta a ras del lecho, con un ancho gráfico de un metro y los extremos unidos al eje para que la simplificación de la vía no los deje sueltos. El signo no determina el tipo de paso, la altura o el material de la obra.
+
+Para revisar las lecturas se usaron ventanas de 100 × 80 px centradas en esas coordenadas de los TIFF calzados, a 0,5 m/px y con ampliación de 3,4 veces. Restar el origen del recorte de cada calce, (5853, 2729) y (1900, 2353) respectivamente. La posición de cada trazo es aproximada, especialmente bajo el rótulo donde la tinta se funde. No se trasladan los signos longitudinales del [DCN de 1936](https://archive.org/details/WCWdb_18053) a esos puntos.
