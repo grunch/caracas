@@ -127,5 +127,6 @@ test('al faltar los acabados se conservan las puertas y ventanas', async ({page}
   })
   expect(shader).toContain('vec3r=rectVano(tipo,m,p)')
   expect(shader).toContain('vano(c,k,tipoDeVano')
+  expect(shader).toContain('voidremate(')
   expect(errores).toEqual([])
 })
