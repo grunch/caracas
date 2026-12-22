@@ -819,3 +819,9 @@ de eso es la prioridad de los módulos: queda como está (los mismos guiones, es
 Ninguna cifra es de un teléfono real ni del sitio publicado.
 
 **Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md). Su medición es una corrida por rama en 1772, con el servidor de Vite: triángulos, llamadas y VRAM iguales a la base; los tiempos y el heap de una sola corrida no permiten comparar. El mismo PR trajo el prototipo offline de carga por zonas (§ 7).
+
+### Gráficos de las seis épocas (T82.G13)
+
+[Comparación y límites](../docs/cierre-grafico.md). En la medición prolongada se espera a que cada baldosa de viviendas e hitos se haya subido. El visor hace parte del trabajo cuando la cámara está quieta. Se mide siempre la vuelta al valle de 1772 después de pasar por las seis épocas. El contador de geometrías y texturas del renderizador se contrasta con la retirada de las instancias y teselas próximas. La prueba en Chromium con GPU y 50 vueltas registró 596 geometrías y 23 texturas desde la primera tras incluir el arbolado de 1911 en el recorrido. Las cifras de la página tras recolectar excluyen los trabajadores. Los tiempos en emulación de pantalla no sustituyen la medida en un teléfono físico. Se conservan los límites de presupuesto.json.
+
+En las tres corridas aisladas de la última versión de G13, la mediana de casas fue 5727 ms, la tarea larga 598 ms, los bytes al abrir 10 547 117, el heap 215 MB y el centro 6,5 ms por cuadro. La tarea larga excede el tope de 500 ms. El [detalle de la comparación con G04 y de la emulación](../docs/cierre-grafico.md#rendimiento-comparado) registra también el coste anterior y las metas aún pendientes.

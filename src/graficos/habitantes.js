@@ -55,7 +55,7 @@ export function caminar(a,t) {
 }
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
-  const modelo=figuras(grupo)
+  let modelo
   const quieto=['quieto','capture','vitrina'].some(p=>params.has(p))
   const marcos=[plazaBolivar,MARCO_LA_GUAIRA].map(({x,y,eje:[a,b]})=>({
     ...coords.aMundo(x,y),angulo:Math.atan2(b,a),
@@ -102,11 +102,12 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
       }
       if(!cambio && visibles.length===n) return
       visibles.length=n
+      modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)
         modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase)
       modelo.terminar()
     },
-    liberar:modelo.liberar,
+    liberar(){modelo?.liberar()},
   }
 }

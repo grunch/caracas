@@ -168,6 +168,7 @@ export function crearCalle({ U, traza, liviano, general, obtenerArboles }) {
       }
       if (piso) piso.visible = activo && suelo
       if (hojas) hojas.visible = activo && ambiente
+      if (!cerca && (piso || hojas)) vaciar()
       return anterior !== (hojas?.visible ? hojas : null)
     },
     liberar() {

@@ -73,7 +73,7 @@ function materialDeRamaje({uniforms,vertexShader,fragmentShader}) {
 }
 
 export function ampliarBosque(grupo,liviano) {
-  const limite=liviano?40:144, geo=ramaje()
+  const limite=liviano?32:144, geo=ramaje()
   const vidas=new InstancedBufferAttribute(new Float32Array(limite*4),4)
   geo.setAttribute('aArbol',vidas)
   const m=new InstancedMesh(geo,materialDeRamaje(grupo.material),limite)
@@ -89,7 +89,7 @@ export function ampliarBosque(grupo,liviano) {
     ojo.setFromMatrixPosition(op.camara.matrixWorld)
     vista.setFromProjectionMatrix(matriz.multiplyMatrices(op.camara.projectionMatrix,op.camara.matrixWorldInverse))
     const focal=op.altoPx/(2*Math.tan(op.camara.fov*Math.PI/360))
-    const alcance=liviano?45:96, candidatos=[]
+    const alcance=liviano?40:96, candidatos=[]
     const U=grupo.material.uniforms
     const ola=U.uEpocaA && {de:U.uEpocaDe.value,a:U.uEpocaA.value,ola:U.uOlaEpoca.value,ancho:U.uAnchoOla.value}
     for(const {cerca,caja:b} of grupo.userData.grupos) {
