@@ -51,9 +51,15 @@ export const GLSL_SUELO = /* glsl */ `
     c = mix(c, BARRO, s.r);                                                // el Guaire y las quebradas: barro
     // antes de 1936 (salvo donde está el plano de la época, con ?planos), la ciudad es tierra lisa con sus calles
     float antes = (1.0 - smoothstep(4.5, 5.0, epoca)) * (1.0 - planoViejo);
-    // la calzada es de tierra o, en 1772 y entre las quebradas, de piedra (src/firmes.js)
+    // la calzada es de tierra o, hasta 1889 y entre las quebradas, de piedra (src/firmes.js)
     // la piedra llega a la pared, aunque la casa esté algo más atrás, y no lleva la orilla marcada de la de tierra
     float hastaLaPared = max(calle.x, calleAncha * (1.0 - verde));
+    // En el XIX se conoce el borde de las manzanas, no el eje de cada calle.
+    // No trasladar el desagüe de 1772 ni extender el firme al campo.
+    if (epoca > 1.5 && epoca < 3.5) {
+      hastaLaPared = ciudad * uManzanasOn * (1.0 - verde) * (1.0 - planoViejo);
+      distanciaAlEje = 1.5;
+    }
     empedrado = hastaLaPared > 0.0 ? hastaLaPared * empedradoEn(hoja * uHoja, epoca) : 0.0;
     vec3 liso = mix(mix(TIERRA_DE_CALLE, CALZADA, calle.x), CALZADA * 0.8, 0.6 * calle.y);
     liso = mix(liso, EMPEDRADO, empedrado);

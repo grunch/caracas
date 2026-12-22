@@ -32,7 +32,15 @@ export default defineConfig({
     target: 'es2022', assetsInlineLimit: 0,
     rollupOptions: {
       input: { main: 'index.html', edificios: 'edificios.html', sw: 'src/sw.js' },
-      output: { entryFileNames: (trozo) => (trozo.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js') },
+      output: {
+        // El visor ya precarga todos estos módulos. Un solo bloque comparte su diccionario gzip
+        // y necesita una sola huella en el servicio de caché.
+        codeSplitting: { groups: [{
+          name: 'comun',
+          test: /\/src\/(epocas|vida|techos|alas|historia-casa|baldosas|coords|graficos|firmes|medidas|campos-textura)\.js$/,
+        }] },
+        entryFileNames: (trozo) => (trozo.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
+      },
     },
   },
   test: { include: ['tests/unit/**/*.test.js'], coverage: { include: ['src/**', 'tools/**'] } },

@@ -33,6 +33,13 @@ export const bordeGlsl = (borde) => borde.slice(1).reduce((suma, [bx, by], i) =>
   return `${suma}+(${bx - ax}.)*clamp((y-${ay}.)*${(1 / (by - ay)).toFixed(6)},0.,1.)`
 }, `${borde[0][0]}.`)
 
+// Testimonios próximos a cada corte. Ni el perímetro ni el reparto por calle están documentados.
+export const FIRMES_CENTRO = [
+  [1772, 'https://archive.org/download/historiadelacon00bagoog/historiadelacon00bagoog_djvu.txt'],
+  [1843, 'https://archive.org/download/notesoncolombiat00bach/notesoncolombiat00bach_djvu.txt'],
+  [1889, 'https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/caracas-en-1891/'],
+].map(([anio, fuente]) => ({ anio, fuente, material: 'empedrado', limite: 'inferido' }))
+
 /** El tono medio del empedrado (GLSL): canto del Ávila con el barro de sus juntas. */
 export const TONO_EMPEDRADO = 'const vec3 EMPEDRADO = vec3(0.475, 0.44, 0.375);'
 /**
@@ -43,10 +50,10 @@ export const GLSL_FIRMES = /* glsl */ `
   ${TONO_EMPEDRADO}
   float empedrado = 0.0; // cuánto del punto es piedra; lo pone sueloColor
   float empedradoEn(vec2 q, float epoca) {
-    float en1772 = 1.0 - smoothstep(0.25, 0.5, abs(epoca - 1.0));
-    if (en1772 <= 0.0) return 0.0;
+    float historico = smoothstep(0.5, 0.75, epoca) * (1.0 - smoothstep(${FIRMES_CENTRO.length}.25, ${FIRMES_CENTRO.length}.5, epoca));
+    if (historico <= 0.0) return 0.0;
     float y = q.y;
     float oeste = ${bordeGlsl(CIUDAD_1772.oeste)};
     float este = ${bordeGlsl(CIUDAD_1772.este)};
-    return en1772 * smoothstep(0.0, 6.0, min(y - ${CIUDAD_1772.norte}.0, min(q.x - oeste, este - q.x)));
+    return historico * smoothstep(0.0, 6.0, min(y - ${CIUDAD_1772.norte}.0, min(q.x - oeste, este - q.x)));
   }`
