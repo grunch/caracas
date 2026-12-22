@@ -10,12 +10,14 @@ const LARGO = 62, ANCHO = 19.6
 // El campanario colonial (1772-1843) también se levanta dentro de la planta del convento, junto a la fachada.
 const MEDIANERA = 1.2
 const nave = rectanguloPx(marco, LARGO, ANCHO - MEDIANERA, LARGO / 2, -MEDIANERA / 2)
+// A pie choca el muro entero: el convento no cubre la medianera en todo su largo.
+const muros = rectanguloPx(marco, LARGO, ANCHO, LARGO / 2, 0)
 // A ras de las dos calles: la cuadra de 1772 absorbe el solar.
 const solar = rectanguloPx(marco, LARGO + 1, ANCHO, (LARGO + 1) / 2, 0)
 
 export const sanFrancisco = Object.freeze({
   id: 'san-francisco', nombre: 'Iglesia de San Francisco', ...marco, nace: 1, muere: 0,
-  planta: [nave], suprime: [solar],
+  planta: [nave], choque: [muros], suprime: [solar],
   fuente: 'Plano de Caracas de 1936 (rótulo «Iglesia San Francisco»); plano de Mestre de 1889 (templo VII); ' +
     'litografía de hacia 1845 (fuentes/imagenes/1845-commons-iglesia-de-san-francisco); ' +
     'Wikipedia https://es.wikipedia.org/wiki/Iglesia_de_San_Francisco_(Caracas) (reforma de 1745, 1813, 1842, ' +
