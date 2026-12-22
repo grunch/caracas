@@ -938,7 +938,8 @@ let ticDibujado = -2
 let racha = 0
 const RACHA_DE_MOVIMIENTO = 4
 let msDibujado = 0
-renderer.setAnimationLoop((t) => {
+// El contexto también puede perderse mientras se esperan las capas.
+if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   reloj.update(t)
   const dt = pasoDeCuadro(reloj.getDelta(), porSoftware)
   // (activo solo puede estar un modo que ya llegó: `.modo` es el de verdad)
