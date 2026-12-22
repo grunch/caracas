@@ -47,3 +47,9 @@ export const plazaBolivar = Object.freeze({
     {tipo: 'plaza-bolivar', capa: 'arbolado', anio: 1936, nace: 5},
   ],
 })
+// Planta compartida con el estudio de la Plaza Mayor. La calle central queda libre.
+export const puestos = []
+for(let row=-3;row<=3;row++) for(let col=-4;col<=4;col++) {
+  if(col===0 || (row+col+12)%7===0) continue
+  puestos.push({row,col,x:col*6.6,z:row*8})
+}

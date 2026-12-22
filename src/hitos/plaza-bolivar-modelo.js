@@ -1,3 +1,4 @@
+import { puestos } from './datos/plaza-bolivar.js'
 import * as T from 'three';
 // Adaptación del estudio grunch/miraflores@1308326; el lienzo fusiona las mallas.
 import {etapaPlaza} from './plaza-bolivar-datos.js';
@@ -45,9 +46,8 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       for(const x of [-3.6,3.6]){cyl(g,x,6.5,edge,.15,.7,m.piedra);ell(g,x,6.95,edge,.23,.28,.23,m.piedra);}
       for(const sign of [-1,1]){const w=half-5;box(roof,sign*(half+5)/2,4.55,edge+1.7,w,.24,4.7,m.teja);box(g,sign*(half+5)/2,4.3,edge,w,.25,.9,m.piedra);}
     }
-    for(let row=-3;row<=3;row++)for(let col=-4;col<=4;col++){
-      if(col===0||((row+col+12)%7===0))continue;
-      const x=col*6.6,z=row*8, y=2.4+(row+col+9)%3*.12;
+    for(const {row,col,x,z} of puestos){
+      const y=2.4+(row+col+9)%3*.12;
       for(const dx of [-2,2])for(const dz of [-1.5,1.5])rod(capas.mercado,[x+dx,0,z+dz],[x+dx,y,z+dz],.055,m.madera);
       for(const sign of [-1,1]){const o=box(capas.mercado,x,y+.22,z+sign*.82,4.6,.055,1.8,(row+col)%3?m.lona:m.ocre);o.rotation.x=sign*.25;}
       box(capas.mercado,x,.8,z,3.5,.13,1.3,m.madera);

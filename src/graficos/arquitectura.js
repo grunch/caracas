@@ -1,3 +1,4 @@
+import { crearMobiliario } from './comercios.js'
 import { Mesh } from 'three'
 import { geometria, materialesDePiezas } from './torre-fachadas.js'
 import { registrarFrentes, frentesVivos, LADO } from './frentes.js'
@@ -5,8 +6,9 @@ import { carpinteria } from './carpinteria.js'
 
 /** Conservar el piloto para tinta y comparaciones. En color usar un solo juego
  * de piezas para toda la ciudad, también en la cuadra de La Torre. */
-export function ampliarDetalle(piloto, {U, liviano, pedirCuadro}) {
+export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords}) {
   const { grupo } = piloto
+  const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
   const celdas = new Map(), visibles = new Map()
   const { material,sombra } = materialesDePiezas(U,{value:0})
   let listo=false, epoca=-1, ultimo='', pendientes=false
@@ -58,6 +60,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro}) {
       const {x,y,z}=camera.position
       const clave=[actual,Math.round(x),Math.round(y),Math.round(z)].join('/')
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
+      if(mobiliario?.actualizar(camera.position,actual)) cambio=true
       if(ultimo===clave && !pendientes)return cambio
       ultimo=clave
       if(actual!==epoca){
@@ -92,6 +95,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro}) {
       return cambio
     },
     liberar(){
+      mobiliario?.liberar()
       for(const id of visibles.keys())quitar(id)
       celdas.clear()
       material.dispose()
