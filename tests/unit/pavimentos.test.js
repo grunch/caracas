@@ -50,3 +50,10 @@ test('el borde de losa se apoya en el retiro y baja al cruzar la esquina en amba
     expect(alturas.at(-1)).toBeLessThan(.05)
   }
 })
+
+test('las uniones interiores del empedrado no desvanecen el material',()=>{
+  const [primero,segundo]=PAVIMENTOS
+  expect(primero.b).toEqual(segundo.a)
+  expect(primero.extremos).toEqual([true,false])
+  expect(segundo.extremos).toEqual([false,true])
+})
