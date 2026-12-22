@@ -49,11 +49,16 @@ export const TONO_EMPEDRADO = 'const vec3 EMPEDRADO = vec3(0.475, 0.44, 0.375);'
 export const GLSL_FIRMES = /* glsl */ `
   ${TONO_EMPEDRADO}
   float empedrado = 0.0; // cuánto del punto es piedra; lo pone sueloColor
-  float empedradoEn(vec2 q, float epoca) {
-    float historico = smoothstep(0.5, 0.75, epoca) * (1.0 - smoothstep(${FIRMES_CENTRO.length}.25, ${FIRMES_CENTRO.length}.5, epoca));
-    if (historico <= 0.0) return 0.0;
+  const vec3 CEMENTO = vec3(0.59, 0.575, 0.525);
+  float cemento = 0.0;
+  float cascoEn(vec2 q) {
     float y = q.y;
     float oeste = ${bordeGlsl(CIUDAD_1772.oeste)};
     float este = ${bordeGlsl(CIUDAD_1772.este)};
-    return historico * smoothstep(0.0, 6.0, min(y - ${CIUDAD_1772.norte}.0, min(q.x - oeste, este - q.x)));
+    return smoothstep(0.0, 6.0, min(y - ${CIUDAD_1772.norte}.0, min(q.x - oeste, este - q.x)));
+  }
+  float empedradoEn(vec2 q, float epoca) {
+    float historico = smoothstep(0.5, 0.75, epoca) * (1.0 - smoothstep(${FIRMES_CENTRO.length}.25, ${FIRMES_CENTRO.length}.5, epoca));
+    if (historico <= 0.0) return 0.0;
+    return historico * cascoEn(q);
   }`

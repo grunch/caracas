@@ -53,6 +53,14 @@ const calles = /* glsl */ `
     if(epoca<4.5) {
       float deTierra=cerca*calle.x*(1.-empedrado);
       if(deTierra>0.) base=mix(base,tierraPisada(base,p,px,distanciaAlEje),deTierra);
+      if(cemento*cerca>0.) {
+        // Juntas estimadas. La irregularidad fina se pierde antes de que forme bandas.
+        vec2 uv=mat2(.985,-.174,.174,.985)*p/3.;
+        vec2 junta=abs(fract(uv)-.5)*3.;
+        float borde=1.-smoothstep(.008,.022+px,min(junta.x,junta.y));
+        float grano=granoPiso(floor(p*12.))-.5;
+        base*=1.+cemento*cerca*(.055*grano*(1.-smoothstep(.025,.08,px))-.13*borde*(1.-smoothstep(.04,.14,px)));
+      }
       float dePiedra=empedrado*(1.-agua)*(1.-planoViejo);
       return dePiedra>0.?mix(base,guijarros(EMPEDRADO,p,px,distanciaAlEje),dePiedra):base;
     }
