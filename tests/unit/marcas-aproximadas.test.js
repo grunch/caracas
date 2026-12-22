@@ -1,11 +1,11 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { MARCAS } from '../../src/marcas-datos.js'
+import { marcasDelMapa } from '../../src/marcas-del-mapa.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
-import { normalizarMarcas, calcularMarcas, vivaEn } from '../../src/marcas.js'
+import { calcularMarcas, vivaEn } from '../../src/marcas.js'
 import { AÑOS_DE_EPOCA, contenidoDeFicha } from '../../src/fichas.js'
 import { crearCoords } from '../../src/coords.js'
 import { APROXIMADAS } from '../../src/marcas-aproximadas.js'
@@ -20,7 +20,7 @@ const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968
 const limitesDe = (año) => JSON.parse(readFileSync(new URL(`../../specs/reglas/limites-${año}.json`, import.meta.url), 'utf8')).marcas
 const PARES = AÑOS_DE_EPOCA.slice(1).flatMap((año, i) => limitesDe(año).filter((l) => l.regla === 'R9')
   .map((l) => ({ id: l.elemento, epoca: i + 1, tipo: l.tipo })))
-const marcas = normalizarMarcas(MARCAS, { hitos: HITOS, coords, aproximadas: APROXIMADAS })
+const marcas = marcasDelMapa({ hitos: HITOS, coords })
 const marca = (id) => marcas.find((m) => m.id === id)
 const ficha = (id, epoca) => contenidoDeFicha({ marca: marca(id), ficha: FICHAS[id], epoca })
 
@@ -33,10 +33,14 @@ describe('la lista sale de los límites R9', () => {
 
   test('distingue el edificio que no se dibuja del que se dibuja en otro punto', () => {
     const r9 = (elemento, tipo) => ({ regla: 'R9', elemento, tipo })
-    expect(aproximadasDeLimites({
+    const pares = aproximadasDeLimites({
       1772: [r9('a', 'hito pendiente'), r9('b', 'punto fuera del antecedente'), { regla: 'R7', elemento: 'c', tipo: 'otro' }],
       1889: [r9('a', 'solar vacío')],
-    })).toEqual({ a: { 1: 'sin-edificio', 3: 'sin-edificio' }, b: { 1: 'edificio-aparte' } })
+    })
+    expect(pares).toEqual({
+      a: { 1: expect.stringMatching(/^Ubicación aproximada: en 1772 no dibujamos/), 3: expect.stringMatching(/^Ubicación aproximada: en 1889 no dibujamos/) },
+      b: { 1: expect.stringMatching(/^Ubicación aproximada: en 1772 el edificio está dibujado cerca/) },
+    })
   })
 
   test('un tipo o un año que no conoce detiene el build, en vez de callar el aviso', () => {
@@ -63,8 +67,8 @@ describe('el aviso vale por época', () => {
   }).visibles[0]
 
   test('La Merced es aproximada en 1772 y 1843, y no desde 1889, cuando su templo está dibujado', () => {
-    expect([1, 2, 3, 5].map((e) => enEpoca('las-mercedes', e).aproximada)).toEqual([true, true, false, false])
-    expect(enEpoca('catedral', 1).aproximada).toBe(false)
+    expect([1, 2, 3, 5].map((e) => Boolean(enEpoca('las-mercedes', e).aproximada))).toEqual([true, true, false, false])
+    expect(enEpoca('catedral', 1).aproximada).toBeUndefined()
   })
 
   test('sin edificio, el punto no flota a la altura del que se levantó después', () => {
@@ -78,15 +82,15 @@ describe('el aviso vale por época', () => {
       }).visibles.forEach((v) => { y = (1 - v.y / 500) * 500 })
       return Math.round(y)
     })
-    expect(alturas[0]).toBeLessThanOrEqual(6)
+    expect(alturas[0]).toBe(5)
     expect(alturas[1]).toBe(22)
   })
 
   test('la ficha lo dice con palabras en la época en que vale', () => {
-    for (const { id, epoca } of PARES) expect(ficha(id, epoca).aproximada, `${id} ${epoca}`).toMatch(new RegExp(`en ${AÑOS_DE_EPOCA[epoca]}`, 'i'))
+    for (const { id, epoca } of PARES) expect(ficha(id, epoca).aproximada, `${id} ${epoca}`).toMatch(new RegExp(`^Ubicación aproximada: en ${AÑOS_DE_EPOCA[epoca]} `))
     expect(ficha('las-mercedes', 1).aproximada).toMatch(/no dibujamos el edificio/)
-    expect(ficha('las-mercedes', 3).aproximada).toBe('')
-    expect(ficha('catedral', 1).aproximada).toBe('')
+    expect(ficha('las-mercedes', 3).aproximada).toBeUndefined()
+    expect(ficha('catedral', 1).aproximada).toBeUndefined()
   })
 
   test('una marca que ya no figura en la época no lleva el aviso', () => {

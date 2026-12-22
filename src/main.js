@@ -41,7 +41,7 @@ import { decodificarRelieve, crearRelieve, uniformsRelieve, ponerRelieve, ponerM
 import { COLOR_MESA } from './mesa.js'
 import { vectorSol, ajustesDeAcabado, esRenderPorSoftware } from './luz.js'
 import { crearAcabado } from './acabado.js'
-import { normalizarMarcas, distanciaDeVuelo } from './marcas.js'
+import { distanciaDeVuelo } from './marcas.js'
 import { crearCapaMarcas } from './marcas-capa.js'
 import { ordenDeVitrina } from './vitrina.js'
 import './marcas.css'
@@ -811,8 +811,8 @@ function alternarMarcas(prender = !marcas.prendida) {
   pedirCuadro(3)
 }
 document.getElementById('nombres').addEventListener('click', () => alternarMarcas())
-const marcasPedidas = import('./marcas-datos.js').then(({ MARCAS }) => {
-  marcasDelMapa = normalizarMarcas(MARCAS, { hitos: HITOS_LIVIANOS, coords })
+const marcasPedidas = import('./marcas-del-mapa.js').then((m) => {
+  marcasDelMapa = m.marcasDelMapa({ hitos: HITOS_LIVIANOS, coords })
   marcas.ponerMarcas(marcasDelMapa)
   pedirCuadro(2)
 }).catch((e) => console.warn(`marcas: ${e.message}`))
