@@ -3,6 +3,7 @@ import { HITOS } from '../../src/hitos/datos/index.js'
 import { METRO, rectanguloPx } from '../../src/hitos/datos/marco.js'
 import { compartenArea, puntoEnPoligono, zonasDeSupresion } from '../../src/hitos/suprimir.js'
 import { MARCO_PASTORA, CUADRO_PASTORA } from '../../src/hitos/datos/plazas-historicas.js'
+import { PASOS } from '../../tools/datos-pasos.mjs'
 import { FICHAS_NORTE } from '../../src/norte-fichas.js'
 
 const EPOCA = { 1772: 1, 1843: 2, 1889: 3, 1911: 4, 1936: 5, 1946: 6 }
@@ -110,5 +111,11 @@ describe('La Pastora por épocas (#969)', () => {
     expect(texto(2)).toMatch(/Bellermann/)
     expect(texto(3)).toMatch(/dos torres/)
     expect(dudas).toMatch(/medidas/)
+  })
+
+  test('los pasos de datos que leen su planta se rehacen si cambia su archivo', () => {
+    for (const id of ['vectorizar', 'epocas']) {
+      expect(PASOS.find((p) => p.id === id).codigo).toContain('src/hitos/datos/la-pastora.js')
+    }
   })
 })
