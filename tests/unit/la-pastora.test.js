@@ -17,6 +17,15 @@ const plantasEn = (año) => [
 ]
 const zonasEn = (año) => zonasDeSupresion([pastora]).filter((z) => z.desde <= EPOCA[año] && (z.hasta === 0 || z.hasta > EPOCA[año])).map((z) => z.poligono)
 const enPx = (a, b) => rectanguloPx(pastora, 0, 0, a, b)[0]
+/** Las esquinas de los muros de una parte, [a, b] en metros, apenas metidas hacia adentro. */
+const esquinasDe = (p) => {
+  const desdeFachada = p.tipo === 'iglesia' || p.tipo === 'temploDeNaves'
+  const [fondo, frente] = p.tipo === 'torre' ? [p.lado, p.lado]
+    : p.tipo === 'arqueria' ? [p.espesor, p.largo]
+      : p.giro ? [p.ancho, p.largo] : [p.largo, p.ancho]
+  const a = (p.a ?? 0) + (desdeFachada ? fondo / 2 : 0)
+  return [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([i, j]) => [a + i * (fondo / 2 - 0.05), (p.b ?? 0) + j * (frente / 2 - 0.05)])
+}
 const sueloEn = (año, a, b) => partesEn(año).filter((p) => p.tipo === 'suelo')
   .some((p) => p.triangulos.some((t) => puntoEnPoligono([a, b], t)))
 
@@ -55,9 +64,7 @@ describe('La Pastora por épocas (#969)', () => {
       const plantas = plantasEn(año)
       expect(plantas.length).toBeGreaterThan(0)
       for (const p of partesEn(año).filter((q) => q.tipo !== 'suelo')) {
-        const desdeFachada = p.tipo === 'iglesia' || p.tipo === 'temploDeNaves'
-        const centro = enPx((p.a ?? 0) + (desdeFachada ? p.largo / 2 : 0), p.b ?? 0)
-        expect(plantas.some((poligono) => puntoEnPoligono(centro, poligono))).toBe(true)
+        for (const [a, b] of esquinasDe(p)) expect(plantas.some((poligono) => puntoEnPoligono(enPx(a, b), poligono))).toBe(true)
       }
       for (const [x, y] of plantas.flat()) {
         const [cx, cy] = enPx(11.5, 0)

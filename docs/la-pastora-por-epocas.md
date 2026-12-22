@@ -40,6 +40,9 @@ entre las plazas; su contorno exacto es una inferencia.
 
 ## Límites
 
+- La obra se atribuye al padre Salvador Bello (La Prensa de Lara y la historia de la parroquia), pero las fechas no
+  coinciden: esa historia dice que tardó veintisiete años en convertir la ermita en templo y que murió en 1770, y
+  Unceín Tamayo lo da por capellán en 1772. La ficha lo cuenta como tradición.
 - Falta ver el tomo de la visita de Martí: es lo único que puede confirmar la forma de 1772 o dar una torre.
 - No se sabe si la torre de 1842 es anterior a 1812 o de la reconstrucción que empezó en 1835.
 - En el plano de 1936 las torres están en x 8094 y 8148: el modelo de 1889 es unos 9 m más angosto que esa fachada y

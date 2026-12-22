@@ -15,7 +15,7 @@ export const FICHAS_NORTE = Object.freeze({
   },
   'la-pastora': {
     textos: [
-      [1, 'La iglesia del barrio que nace a la salida hacia La Guaira. El padre Salvador Bello la levantó en la década de 1740, y el plano de 1775 la numera «14. Temp. de la Pastora». El obispo Martí, que visitó Caracas en 1772, la describe de tres naves con arcos de ladrillo, techo de teja y tres puertas al sur, según La Prensa de Lara. Delante, el plano de 1772 deja un espacio abierto.'],
+      [1, 'La iglesia del barrio que nace a la salida hacia La Guaira. Se levantó en la década de 1740, y la tradición la atribuye al padre Salvador Bello. El plano de 1775 la numera «14. Temp. de la Pastora». El obispo Martí, que visitó Caracas en 1772, la describe de tres naves con arcos de ladrillo, techo de teja y tres puertas al sur, según La Prensa de Lara. Delante, el plano de 1772 deja un espacio abierto.'],
       [2, 'El terremoto de 1812 derribó el techo y casi todo el templo. En 1842 Ferdinand Bellermann dibujó lo que ves: una torre, los arcos sin techo y, delante, una capilla baja de teja con una cruz sobre un pedestal. La leyenda del plano de 1843 la nombra «La Pastora» (B).'],
       [3, 'El templo actual, con sus dos torres: la obra terminó en diciembre de 1889, según una historia del barrio, y se inauguró en 1890. Es el templo XI del plano de 1889.'],
     ],
