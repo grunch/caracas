@@ -33,18 +33,24 @@ const cajaDe = (ps) => [
 ]
 const seTocan = (a, b, m) => a[0] <= b[2] + m && b[0] <= a[2] + m && a[1] <= b[3] + m && b[1] <= a[3] + m
 
-/** Las perpendiculares del eje: [{x, y, nx, ny}], en metros, con la normal a la izquierda del avance. */
+/**
+ * Las perpendiculares del eje: [{x, y, nx, ny}], en metros, con la normal a la izquierda del avance. Una cada PASO_M a lo
+ * largo de todo el eje, no de cada segmento: la densidad de vértices no cambia cuántas hay.
+ */
 function perpendiculares(puntos) {
-  return puntos.slice(1).flatMap(([bx, by], k) => {
+  const { rayos } = puntos.slice(1).reduce(({ rayos, desde }, [bx, by], k) => {
     const [ax, ay] = puntos[k]
     const largo = Math.hypot(bx - ax, by - ay)
-    if (!(largo > 0)) return []
+    if (!(largo > 0)) return { rayos, desde }
     const [ux, uy] = [(bx - ax) / largo, (by - ay) / largo]
-    return Array.from({ length: Math.floor(largo / PASO_M) }, (_, i) => {
-      const s = (i + 0.5) * PASO_M
+    const cuantos = Math.max(0, Math.ceil((largo - desde) / PASO_M - RUIDO_M))
+    const nuevos = Array.from({ length: cuantos }, (_, i) => {
+      const s = desde + i * PASO_M
       return { x: ax + ux * s, y: ay + uy * s, nx: -uy, ny: ux }
     })
-  })
+    return { rayos: [...rayos, ...nuevos], desde: desde + cuantos * PASO_M - largo }
+  }, { rayos: [], desde: PASO_M / 2 })
+  return rayos
 }
 
 /**

@@ -93,6 +93,15 @@ describe('frentesDeHito', () => {
     expect(clasificar(medir(rect(35, 1.96, 65, 30))[0])).toContain('calzada')
   })
 
+  test('mide igual aunque el eje tenga vértices a menos de un metro', () => {
+    const denso = { tramo: 'T1', puntos: Array.from({ length: 251 }, (_, i) => [i * 0.4, 0]) }
+    const [a] = medir(rect(35, 1, 65, 30))
+    const [b] = medir(rect(35, 1, 65, 30), vecinas, [denso])
+    expect(b).toMatchObject({ frenteM: a.frenteM, delante: a.delante })
+    expect(b.saleM).toBeCloseTo(a.saleM)
+    expect(clasificar(b)).toEqual(['sale', 'calzada'])
+  })
+
   test('no toca sus entradas', () => {
     const planta = Object.freeze(rect(35, 4, 65, 30).map(Object.freeze))
     expect(() => medir(planta, Object.freeze([...vecinas]))).not.toThrow()
