@@ -40,3 +40,14 @@ test('a pie no se entra en el muro oeste de la iglesia, tampoco donde el convent
     }
   }
 })
+
+test('solo la portada colonial impide atravesar el borde norte del campanario (#1000)', () => {
+  const coords = crearCoords({ ancho: 18600, alto: 14800, metro: METRO, plaza: [8968.2, 6839] })
+  const [punto] = rectanguloPx(iglesia, 0, 0, -0.3, 12)
+  const { x, z } = coords.aMundo(...punto)
+  expect(iglesia.planta).toHaveLength(1)
+  for (const epoca of [1, 2, 3, 4, 5, 6]) {
+    const rejilla = rejillaDeCasas({ vertices: [], techos: [] }, epoca, coords.aMundo, plantasParaCaminar())
+    expect(choca(rejilla, x, z), `época ${epoca}`).toBe(epoca < 3)
+  }
+})
