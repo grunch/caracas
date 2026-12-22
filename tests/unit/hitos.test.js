@@ -7,6 +7,8 @@ import { crearMaterialHitos, LEVANTE_M } from '../../src/hitos/material.js'
 import { crearLienzo, MAT } from '../../src/hitos/lienzo.js'
 import { crearCoords } from '../../src/coords.js'
 import { crearMaterialCiudad } from '../../src/material.js'
+import { instalarPavimentos } from '../../src/graficos/pavimentos.js'
+import { instalarAgua } from '../../src/graficos/riberas.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
 
 // construir todos los hitos tarda 2–4 s y con el CI o la máquina cargados pasaba los 5 s por omisión: falló
@@ -378,6 +380,15 @@ describe('la malla', () => {
     // anclado en una terraza, cada vértice sobre su plano (src/relieve.js); si no, el más alto de su ancla y su apoyo
     expect(m.vertexShader).toContain('float piso = pisoDeHito(aAncla.xy, aAncla.zw, position.xz);')
     expect(m.uniforms.uTerrazaPendiente).toBe(U.uTerrazaPendiente)
+    // El visor clásico conserva los materiales originales. Las ramas del
+    // pavimento, las palmeras y el agua llegan con las capas de la visita.
+    for (const v of Object.values(MAT)) {
+      if (v > 0 && v <= MAT.SILLAR) expect(m.fragmentShader).toContain(`es(${v.toFixed(1)})`)
+    }
+    const ciudad = crearMaterialCiudad({ plano: PLANO, metro: PLANO.metro, mapa: null })
+    const entorno = instalarPavimentos(ciudad)
+    instalarAgua(ciudad, entorno, new URLSearchParams('quieto'), () => {})
+    entorno.hitos(m)
     for (const v of Object.values(MAT)) if (v > 0) expect(m.fragmentShader).toContain(`es(${v.toFixed(1)})`)
     expect(() => crearMaterialHitos({ U: {} })).toThrow(/uniforms/)
   })
