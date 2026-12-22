@@ -74,7 +74,7 @@ En las 50 vueltas del recorrido de ocho vistas se registraron exactamente 596 ge
 
 ## Rendimiento comparado
 
-Tres corridas consecutivas por build, sin capturas simultáneas. Chromium con ANGLE y GPU RTX 2060, Ryzen 7 4800H, release datos-2026-12-21-c00660c. El medidor usa 1772 al abrir y estima la VRAM. Los extremos de cada muestra son el mínimo y el p90 por rango más próximo. La base es main al iniciar G05, con G04 integrada. La columna de la rama incluye hasta G13.
+Tres corridas consecutivas por build, sin capturas simultáneas. Las mediciones comparativas usaron un servidor HTTP local sin la compresión de transporte de Pages. Las cifras de transferencia de la tabla corresponden a ese servidor. Chromium con ANGLE y GPU RTX 2060, Ryzen 7 4800H, release datos-2026-12-21-c00660c. El medidor usa 1772 al abrir y estima la VRAM. Los extremos de cada muestra son el mínimo y el p90 por rango más próximo. La base es main al iniciar G05, con G04 integrada. La columna de la rama incluye hasta G13.
 
 | Medida | Base · mediana (mín.–p90) | Rama · mediana (mín.–p90) |
 |---|---:|---:|
@@ -93,4 +93,27 @@ La diferencia acumulada al abrir es de 53 071 bytes. El centro conserva los tri�
 
 Las series variaron con la carga del equipo. Una serie previa con pruebas en paralelo dio 6829 ms de casas. Las tres series aisladas de G13 dieron 5656, 5761 y 5727 ms de casas y 593, 604 y 598 ms de tarea larga. Las medianas de tarea larga de la base fueron 442, 401 y 615 ms. La tabla recoge la última repetición, con la corrección del cambio de época en casas profundas. La variación en la base impide atribuir una mejora de tiempo al cambio.
 
-En tres corridas adicionales con `--movil` (390 × 844, perfil liviano, red y CPU limitadas por DevTools, la misma GPU), las medianas de cuadro fueron 11,7 ms en el centro, 12,8 en el valle y 12,4 de cerca. La mediana de la marca centroListo con `?sinintro` fue 36 141 ms (36 074–36 872) y 5 777 770 bytes. La marca mide el centro, antes de terminar la carga de todas las casas. La mediana del heap fue de 61 MB (58–65), con 316,7 MB estimados de geometría y 94,5 MB de texturas. Queda pendiente contrastarlo en teléfono físico.
+En tres corridas adicionales con `--movil` (390 × 844, perfil liviano, red y CPU limitadas por DevTools, la misma GPU), las medianas de cuadro fueron 11,7 ms en el centro, 12,8 en el valle y 12,4 de cerca. La mediana de la marca centroListo con `?sinintro` fue 36 141 ms (36 074–36 872) y 5 777 770 bytes. La marca mide el centro, antes de terminar la carga de todas las casas. La mediana del heap fue de 61 MB (58–65), con 316,7 MB estimados de geometría y 94,5 MB de texturas. El contraste con el equipo físico figura a continuación.
+
+## Prueba en teléfono físico
+
+El 22 de diciembre de 2026 se probó la versión de producción de G13 en un Pixel 11 Pro con Android 17, Chrome 159 y WebGL 2. El área útil era de 411 × 796 puntos, con una densidad de 2,625. Chrome abrió el sitio construido localmente con los datos completos, servido por USB con gzip. Se usaron `?sinintro&sinsw&medir`, el nivel automático y luego `&minimo`. La prueba activó el color y levantó la ciudad. En ambos perfiles se pudo mover la cámara durante la carga y recorrer las seis épocas en color. No se observó pérdida de contexto en las lecturas.
+
+La tabla muestra la primera serie. Se descartaron los primeros 12 cuadros y se tomó la mediana de los 60 siguientes con el panel de medición activo. Para el giro se sumaron 0,002 radianes por cuadro. El centro está en (0, 0), a 1500 m, con inclinación 0,8. La vista cercana es orbital sobre (64, −87), a 26 m, con giro inicial −2,7 e inclinación 0,45. Las dos cifras de cada columna son cuadros por segundo en reposo y durante el giro.
+
+| Perfil | Centro 1772 | Cerca 1772 | Centro 1946 | Cerca 1946 |
+|---|---:|---:|---:|---:|
+| Liviano automático | 40 / 40 | 40 / 40 | 40 / 30 | 30 / 24 |
+| Mínimo | 59 / 40 | 40 / 40 | 40 / 40 | 30 / 40 |
+
+En 1946 el perfil liviano redujo la resolución de 1 a 0,75 píxeles por punto. Aun así, el giro cercano quedó por debajo de 30 fps, con un p90 de 41,8 ms. Una segunda visita en mínimo dio 60 / 60 en el centro de ambos años, 60 / 60 cerca en 1772 y 40 / 40 cerca en 1946. Con el servidor local, el primer control que encontró las casas y la línea de tiempo listas se produjo a los 8,6 s en liviano y a los 19,3 y 17,6 s en mínimo. Son observaciones puntuales. La caché HTTP, el orden y la carga del teléfono pueden influir. No estiman el tiempo de descarga desde internet.
+
+En otra visita sin el panel se revisaron capturas a pie de La Torre en 1772 y de la esquina del Hotel Madrid en 1936 y 1946. Se ven la teja y los vanos rectos del primer corte y la esquina curva con arcos y balcones de los dos últimos. Al detenerse la cámara no había lotes pendientes. El recorrido fue automatizado con Playwright. No se probaron gestos manuales ni iOS. La prueba valida este equipo y deja pendiente la comparación de [T76 en otros equipos](../specs/10-rendimiento.md).
+
+## Verificación del sitio publicado
+
+El 22 de diciembre de 2026 se verificó en [caracas.city](https://caracas.city/) la [publicación de G13](https://github.com/grunch/caracas/actions/runs/51058825489). La versión del JavaScript servido correspondía a [f0c6dbd](https://github.com/grunch/caracas/commit/f0c6dbdc4cbcbb94ba6149507f1960af8a389a27), con el mismo árbol de archivos que el cambio revisado en [#958](https://github.com/grunch/caracas/pull/958). Se mantuvo el release de datos del 21 de diciembre.
+
+En Chromium, con Playwright y GPU, se abrió la entrada normal en un contexto nuevo y se repitió en la misma pestaña con el service worker activo. Tras cerrar la bienvenida se recorrieron las seis épocas en cada visita. Las casas cargaron en color con el detalle habilitado. La clave de ciudad.pak en la caché correspondía al manifiesto servido (prefijo 7118e823). Se repitieron las seis épocas en [modo clásico](https://caracas.city/?graficos=clasico), con la carpintería adicional desactivada. En estas visitas no se detectaron errores de ejecución ni de compilación de shaders.
+
+Se probaron además las entradas liviana y mínima. La primera conservó el detalle cercano y la segunda lo desactivó. En el perfil completo la visita activó los materiales, el volumen, el suelo y el ambiente de La Torre. Las seis vistas públicas con la cámara y la semilla del apartado [Antes y después](#antes-y-después) coincidieron píxel por píxel con las capturas locales de control previas a la conversión a WebP. La reversión del valor predeterminado y del paquete de datos se ensayó en local.

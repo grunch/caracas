@@ -17,12 +17,13 @@ test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época 
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   // el primer pedido queda retenido sin respuesta; los siguientes pasan
-  let pedidos = 0
-  const cortados = []
-  page.on('requestfailed', (r) => { if (CRECE_1946.test(r.url())) cortados.push(r.failure()?.errorText) })
+  const pedidos = []
+  const resultado = new Map()
+  page.on('requestfailed', (r) => { if (CRECE_1946.test(r.url())) resultado.set(r, 'cortado') })
+  page.on('requestfinished', (r) => { if (CRECE_1946.test(r.url())) resultado.set(r, 'recibido') })
   await page.route(CRECE_1946, (ruta) => {
-    pedidos += 1
-    return pedidos > 1 ? ruta.fallback() : new Promise(() => {})
+    pedidos.push(ruta.request())
+    return pedidos.length > 1 ? ruta.fallback() : new Promise(() => {})
   })
   await page.goto(`/?capture&sinintro&espera1946=${TOPE_MS}`)
   await page.waitForFunction(() => window.lab?.ready && window.lab.lineaDeTiempo)
@@ -37,9 +38,9 @@ test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época 
   await expect(boton('1946')).toHaveAttribute('aria-pressed', 'false')
   expect(await page.evaluate(() => window.lab.lineaDeTiempo.actual)).toBe(anterior)
   expect(await epocaQueRige(page)).toEqual([anterior, anterior])
-  expect(pedidos).toBe(1)
+  expect(pedidos).toHaveLength(1)
   // el pedido que no contestaba se cortó: el reintento no queda esperando al mismo
-  await expect.poll(() => cortados.length).toBe(1)
+  await expect.poll(() => resultado.get(pedidos[0])).toBe('cortado')
 
   // la siguiente elección no queda retenida detrás del pedido que no termina
   await boton('1843').click()
@@ -57,10 +58,12 @@ test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época 
     if ((await page.locator('#epocas .pie').textContent()).includes('Puedes volver a elegirla')) await boton('1946').click()
     throw new Error('1946 todavía no llegó')
   }).toPass({ timeout: 90_000 })
-  expect(pedidos).toBeGreaterThanOrEqual(2)
+  expect(pedidos.length).toBeGreaterThanOrEqual(2)
   await expect(page.locator('#epocas .pie')).toContainText('1946')
-  // cada pedido cortado fue uno que venció el tope; el que llegó no se cortó
-  expect(cortados).toHaveLength(pedidos - 1)
+  // En un reintento puede llegar el campo y vencer la espera de los árboles.
+  // Ningún pedido puede quedar colgado y el último tiene que haber llegado.
+  await expect.poll(() => pedidos.every((r) => resultado.has(r))).toBe(true)
+  expect(resultado.get(pedidos.at(-1))).toBe('recibido')
   expect(errores).toEqual([])
   await page.unrouteAll({ behavior: 'ignoreErrors' })
 })
