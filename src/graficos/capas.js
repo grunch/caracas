@@ -1,3 +1,4 @@
+import { instalarPavimentos } from './pavimentos.js'
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
@@ -17,8 +18,9 @@ export async function cargarCapas({ params, minimo, conTorre, conLaboratorio, co
       .catch(error => { console.warn('Sin acabados de La Torre', error); return null }) : null,
     general ? import('./arquitectura.js').catch(error => { console.warn('Sin detalle cercano',error); return null }) : null,
   ])
-  if (!arquitectura || !piloto) return [perfil,piloto,torre]
+  const entorno = conAcabados && !conTorre ? instalarPavimentos(ciudad) : null
+  if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
   const detalle = arquitectura.ampliarDetalle(piloto, opciones)
   torre?.usarDetalleGeneral()
-  return [perfil,detalle,torre]
+  return [perfil,detalle,torre,entorno]
 }

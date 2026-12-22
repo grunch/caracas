@@ -35,3 +35,18 @@ test('los efectos de calzada y plaza se aplican sin duplicar superficies ni aña
   expect(hitos.fragmentShader).toContain('tierraPisada')
   expect(hitos.fragmentShader.match(/sampler/g)).toEqual(anterior.match(/sampler/g))
 })
+
+import { sueloDeTorre } from '../../src/graficos/torre-suelo.js'
+import { trazarTorre } from '../../src/graficos/torre-trazado.js'
+import { crearCoords } from '../../src/coords.js'
+test('el borde de losa se apoya en el retiro y baja al cruzar la esquina en ambas direcciones',()=>{
+  const traza=trazarTorre(crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]}))
+  for(const e of [2,3,4,5,6]){
+    const d=sueloDeTorre(traza,e,true)
+    const alturas=[]
+    for(let i=0;i<d.uvs.length;i+=2)if(d.uvs[i+1]===1)alturas.push(d.posiciones[3*i/2+1])
+    expect(Math.max(...alturas)).toBeGreaterThan(.09)
+    expect(alturas[0]).toBeLessThan(.05)
+    expect(alturas.at(-1)).toBeLessThan(.05)
+  }
+})

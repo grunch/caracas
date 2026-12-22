@@ -25,11 +25,13 @@ export const GLSL_CALLES = /* glsl */ `
    * fina a cada lado). Cero fuera del rectángulo del campo y lejos de la época de las calles (rige con el
    * frente de la ola, como las casas). px = metros por píxel: de lejos la orilla se va y queda la calzada.
    */
+  float distanciaAlEje = 0.;
   vec2 calleEn(vec2 hoja, float epoca, float px) {
     float rige = 1.0 - smoothstep(0.25, 0.5, abs(epoca - uCallesEpoca));
     vec2 local = (hoja - uCallesRect.xy) / (uCallesRect.zw - uCallesRect.xy);
     float adentro = step(0.0, local.x) * step(local.x, 1.0) * step(0.0, local.y) * step(local.y, 1.0);
     float d = texture2D(uCalles, vec2(local.x, 1.0 - local.y)).r * ${DIST_MAX_M.toFixed(1)};
+    distanciaAlEje = d;
     const float MEDIA = ${(NUCLEO_M / 2).toFixed(1)};
     // el filo crece al alejarse, pero no hasta la distancia saturada: un texel sin calle (DIST_MAX_M) no es calzada
     float filo = min(max(px, 0.25), ${(DIST_MAX_M - NUCLEO_M / 2).toFixed(1)});

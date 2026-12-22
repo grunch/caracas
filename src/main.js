@@ -325,7 +325,7 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 // uno detrás de otro, en vez de abrir dos (src/trabajador-unico.js)
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
-const [graficos, detalleColonial, torre] = await import('./graficos/capas.js')
+const [graficos, detalleColonial, torre, entorno] = await import('./graficos/capas.js')
   .then(m => m.cargarCapas({ params, minimo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
     pedirCuadro, obtenerArboles: () => arboles }))
   .catch(error => {
@@ -429,6 +429,7 @@ const hitosPedidos = pedirHitos({
 }).then((datos) => {
   // por baldosas, como las casas (src/hitos/malla.js); aVida queda en JS: los tests la leen y la tocan
   hitos = crearMallaHitos({ U: ciudad.U, datos, alturaEn: relieve ? alturaDelTerreno : null, soltar: soltarGeometriaFija, conservar: ['aVida'] })
+  entorno?.hitos(hitos.material)
   scene.add(hitos)
   pedirCuadro(3)
 }).catch((e) => console.warn(`hitos: ${e.message}`))

@@ -1,0 +1,14 @@
+# Suelos y bordes de calle
+
+El acabado se aplica en color a las superficies ya levantadas. Los anchos siguientes son los del modelo. Las fotos permiten interpretar el material, sin establecer una medida ni el año exacto de colocación. El [catálogo de referencias](referencias-visuales.md) identifica los documentos, su autoría y las reservas de uso. No se sirven fotos ni se añade otra textura al visor.
+
+| Lugar y cortes | Evidencia y confianza | Alcance gráfico |
+|---|---|---|
+| Calles de 1772 | [Red curada](../tools/geo/referencias/1772-calles-1936.json) y [vista de 1812](../fuentes/imagenes/README.md#L37-L54). Tierra inferida de la vista posterior | Grava, barro y huellas dentro del núcleo de 4 m de la máscara. El terreno conserva la pendiente |
+| Catia y Sabana Grande en 1843, La Guaira y Petare en 1889 | [Lectura de los planos](caminos-avenidas-evidencia.md) y [anchos de los caminos](caminos-1889.md). Calce y ancho estimados | Textura sobre la franja existente de 4 m. Se conservan los cortes de los cauces |
+| La Torre en las seis épocas | [Retiro de la manzana](torre-calle.md), [calle atribuida a 1843](../fuentes/imagenes/1843-banesco-calle-de-caracas/ficha.json) y [calle comercial hacia 1930](../fuentes/imagenes/1930-pinterest-calle-comercial-con-tranvia/ficha.json). Ubicación de las imágenes incierta | Borde de tierra en 1772 y losa desde 1843. Se ocupa el primer metro del retiro. El perfil, las juntas y las transiciones en las esquinas son interpretativos. Se evita la reserva del Hotel Madrid |
+| Lados de la plaza de La Pastora en 1936 y 1946 | [Ejes de 1936](https://archive.org/details/WCWdb_18053), [foto de la calle Real](../fuentes/imagenes/1930-facebook-calle-real-la-pastora/ficha.json) y [vista atribuida a 1892](../fuentes/imagenes/1892-pinterest-la-pastora/ficha.json). Piedra por analogía de barrio, cuneta y continuidad de baja certeza | Hiladas y depresión central dibujadas dentro de 4 m. Se conserva el nivel de la calle y el paso del tranvía |
+| Cruce de La Torre en 1936 y 1946 | Ejes de la DCN y [tramo del tranvía](tranvia-la-pastora.md). Continuidad estimada | Acabado liso gastado en el núcleo de 4 m. El firme se funde con el cruce y deja a la vista los rieles |
+| Plazas y vías de sus respectivas épocas | [Plaza Bolívar en 1910](../fuentes/imagenes/README.md#L191-L209) y [lechos del ferrocarril](../src/hitos/datos/ferrocarriles-lineas.js). Tamaño de la junta inferido | Las juntas siguen el damero existente de 90 cm. Brocal, escalones, canteros y mercado conservan su modelo. El balasto usa la losa existente de 2,5 m, sin duplicar la vía ni inventar traviesas |
+
+La [selección de ejes](../src/graficos/pavimentos.js) usa las coordenadas de calles-1936.json. En los sectores sin respaldo queda el suelo básico. Las juntas finas se desvanecen al alejarse. El modo clásico y la tinta conservan su aspecto anterior.

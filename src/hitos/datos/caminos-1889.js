@@ -1,3 +1,4 @@
+import { MAT } from '../lienzo.js'
 /**
  * Los caminos de salida que el plano de Mestre de 1889 dibuja fuera de la ciudad (#270), como suelo: una franja de
  * tierra a ras que sigue el terreno, con el mismo mecanismo que las vías de tren y de tranvía
@@ -83,7 +84,7 @@ export const caminos1889 = Object.freeze({
   // ningún árbol del campo sobre el camino ni con el tronco en su orilla (solo en 1889, la vida del hito)
   sinArboles: TRAMOS_CAMINOS_1889.map((eje) => contornoDeEje(eje, ANCHO_CAMINO_M / 2 + SIN_ARBOLES_M)),
   partes: [{
-    tipo: 'suelo', alto: ALTO_SUELO_M, color: TIERRA,
+    tipo: 'suelo', alto: ALTO_SUELO_M, mat: MAT.CAMINO, color: TIERRA,
     triangulos: TRAMOS_CAMINOS_1889.flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje, ANCHO_CAMINO_M)),
   }],
   fuente: `${P89} (el rótulo «Camino viejo de la Guaira» a lo largo de un doble trazo recto que baja del borde norte de la hoja a La Pastora, junto a «la Represa»; el rótulo «Camino de Petare» donde termina el doble trazo que sale al este de la última manzana); ${ALTEZ} (el camino a La Guaira era de recuas y gente a pie, y su nombre formal era Camino Real); ${P36} (la calle que sube de La Pastora a la «Puerta de Caracas» pasa a unos 10 m o menos del eje de 1889 a la altura de y 3700 y de y 4000, lectura a ojo de docs/caminos-avenidas-evidencia.md)`,

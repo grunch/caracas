@@ -83,6 +83,14 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
+#ifdef PAVIMENTOS
+    float anchoPixel = length(fwidth(vMundo.xz));
+    float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
+    if (es(${glsl(MAT.CAMINO)}))
+      tono = mix(tono, tierraPisada(tono, vMundo.xz, anchoPixel, 1.6), detallePiso);
+    if (es(${glsl(MAT.BALASTO)}))
+      tono *= 1.0 + detallePiso * .38 * (azar2(floor(vMundo.xz * 13.0)) - .5);
+#endif
     float trazo = 0.0; // tinta que el material pone por su cuenta (barrotes, juntas, agujas del reloj)
     float claro = 0.0; // 1: en tinta no se raya por oscuro (el material ya puso su trazo)
 
@@ -122,6 +130,11 @@ const FRAGMENTO = /* glsl */ `
         vec2 celda = floor(vUv / 0.9);
         float damero = mod(celda.x + celda.y, 2.0);
         vec3 piso = vec3(0.56, 0.52, 0.43) * (0.94 + 0.06 * azar2(floor(vUv / 2.0)));
+#ifdef PAVIMENTOS
+        vec2 bordeLosa = abs(fract(vUv / .9) - .5);
+        float juntaLosa = smoothstep(.47 - anchoPixel, .5, max(bordeLosa.x, bordeLosa.y));
+        piso *= 1. - detallePiso * .28 * juntaLosa;
+#endif
         piso = mix(piso, piso * mix(0.8, 1.06, damero), vColor.z);
         vec3 verde = vec3(0.13, 0.22, 0.06) * (0.85 + 0.3 * azar2(floor(vUv * 3.0)));
         tono = mix(mix(piso, vec3(0.38, 0.36, 0.31), brocal), verde, cesped);

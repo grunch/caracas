@@ -1,0 +1,89 @@
+// Ejes del plano DCN en píxeles. Sólo se ilustra el núcleo libre de 4 m
+// de calles-1936.json. La clase de firme es una inferencia de zona.
+const tramos = (puntos, piedra, fuente) => puntos.slice(1).map((b,i) => ({
+  a:puntos[i], b, piedra, fuente, ancho:4, desde:5, hasta:7, confianza:'interpretación',
+}))
+export const PAVIMENTOS = [
+  ...tramos([[8053.8,5164.5],[8073.4,5014.1],[8087.5,4892.5]],true,'1930-facebook-calle-real-la-pastora'),
+  ...tramos([[8137.6,5181.2],[8153.3,4915.4],[8155.6,4897.2],[8292.8,4910.3]],true,'1892-pinterest-la-pastora'),
+  ...tramos([[9141.7,6489.8],[9102.8,6660.5],[9087.7,6751.7],[9049.1,6957.4]],false,'1930-pinterest-calle-comercial-con-tranvia'),
+  ...tramos([[8892.1,6721.7],[9087.7,6751.7],[9346.9,6800]],false,'1930-pinterest-calle-comercial-con-tranvia'),
+]
+
+export function coordenadasDeTramo({a,b},p) {
+  const x=b[0]-a[0], z=b[1]-a[1], l=Math.hypot(x,z)
+  const u=p[0]-a[0], v=p[1]-a[1], s=(x*u+z*v)/l
+  return s<0 || s>l+1e-6 ? null : [s*.5+0,(x*v-z*u)*.5+0]
+}
+
+const tierra = /* glsl */ `
+  vec3 tierraPisada(vec3 base,vec2 p,float px,float eje) {
+    float rodadura = 1.-smoothstep(.035,.095+px,abs(abs(eje)-.65));
+    float barro = 1.-smoothstep(.05,.58,granoPiso(floor(p*.9))+.18*granoPiso(floor(p*4.)));
+    float grava = smoothstep(.89,1.,granoPiso(floor(p*18.)))*(1.-smoothstep(.02,.08,px));
+    return base*(.95+.12*granoPiso(floor(p*6.))-.15*rodadura-.18*barro+.23*grava);
+  }`
+
+const seg = ({a,b,ancho,piedra}) =>
+  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(piedra?'1.':'0.')+',mejor);'
+
+const calles = /* glsl */ `
+  float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
+  ${tierra}
+  void tramoPiso(vec2 q, vec2 a, vec2 b, float radio, float clase, inout vec4 mejor) {
+    vec2 dir = normalize(b-a);
+    vec2 p = (q-a) * uMetro;
+    float s = dot(p,dir), t = dot(p,vec2(-dir.y,dir.x));
+    float borde = min(s,length(b-a)*uMetro-s);
+    float peso = smoothstep(0.,.85,borde)*(1.-smoothstep(radio-.35,radio,abs(t)));
+    if(peso>mejor.w) mejor=vec4(s,t,clase,peso);
+  }
+  vec3 firmeDeCalle(vec3 base,float epoca,vec2 calle,float agua) {
+    vec2 p=vMundo.xz;
+    float px=length(fwidth(p));
+    float cerca=(1.-smoothstep(.08,.33,px))*(1.-agua)*(1.-planoViejo);
+    if(cerca<=0. || uColor<=0.) return base;
+    if(epoca<4.5) return mix(base,tierraPisada(base,p,px,distanciaAlEje),cerca*calle.x);
+    vec2 q=p/uMetro+uPlaza;
+    vec4 mejor=vec4(0.);
+    if(abs(q.x-8160.)<180. && abs(q.y-5030.)<210.) {
+      ${PAVIMENTOS.filter(t=>t.piedra).map(seg).join('\n')}
+    } else if(abs(q.x-9120.)<255. && abs(q.y-6720.)<250.) {
+      ${PAVIMENTOS.filter(t=>!t.piedra).map(seg).join('\n')}
+    }
+    if(mejor.w<=0.)return base;
+    vec2 uv=mejor.xy;
+    float polvo=granoPiso(floor(p*9.));
+    vec3 firme=vec3(.48,.435,.36)*(.93+.12*polvo);
+    if(mejor.z>.5){
+      // Piedra con hiladas irregulares orientadas según la calle y una cuneta central.
+      vec2 losa=uv/vec2(.29,.21);
+      losa.x+=granoPiso(vec2(floor(losa.y),2.));
+      vec2 junta=abs(fract(losa)-.5);
+      float piedra=1.-smoothstep(.39-px,.49+px,length(pow(junta*2.,vec2(3.)))*.5);
+      float desgaste=granoPiso(floor(losa));
+      float cuneta=1.-smoothstep(.04,.19+px,abs(uv.y));
+      vec3 roca=mix(vec3(.31,.275,.22),vec3(.625,.585,.5),desgaste);
+      firme=mix(firme,mix(vec3(.235,.205,.17),roca,piedra),1.-smoothstep(.04,.19,px));
+      firme*=1.-.29*cuneta;
+    }
+    return mix(base,firme,mejor.w*cerca*smoothstep(4.5,5.,epoca));
+  }`
+
+function hitos(material) {
+  const tierraHito = tierra.replaceAll('granoPiso','azar2')
+  material.defines.PAVIMENTOS = 1
+  material.fragmentShader=material.fragmentShader.replace('void main() {',tierraHito+'\nvoid main() {')
+}
+
+export function instalarPavimentos({material}) {
+  const anterior=material.onBeforeCompile, clave=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>clave+':pavimentos'
+  material.onBeforeCompile=function(s,renderer) {
+    anterior.call(this,s,renderer)
+    s.fragmentShader=s.fragmentShader.replace('vec3 sueloColor(',calles+'\nvec3 sueloColor(')
+      .replace('return mix(campo,', 'c = firmeDeCalle(c,epoca,calle,s.r); return mix(campo,')
+  }
+  material.needsUpdate=true
+  return { hitos }
+}
