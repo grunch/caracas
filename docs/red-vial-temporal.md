@@ -180,3 +180,11 @@ La rejilla de colisiones del paquete de la ciudad agrega otra comprobación: de 
 | Tramos que se dibujan | Tramos reservados en el registro por colisiones en el visor |
 | --- | --- |
 | B4–B5, C4–D4, C5–D5, D1–D2 y D2–D3 | A1–A2, A1–B1, A2–B2, A3–B3, A4–A5, B2–B3, B3–B4, B4–C4, B5–C5, C2–C3 y D3–D4 |
+
+## Incorporar los candidatos de las dos hojas de 1936
+
+`node tools/red-vial.mjs auditar --ejes-1936` lee el archivo de núcleos del paquete descargado. Para revisar un tramo se puede exportar la red ampliada con `node tools/red-vial.mjs exportar .cache/red-vial --ejes-1936`. Sin la opción sigue disponible el registro curado aunque falten los datos pesados.
+
+La clasificación automática del trazado actual contra el mosaico de [la primera hoja](../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1/ficha.json) y [la segunda](../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja2/ficha.json) aporta 2388 candidatos en el paquete del 22 de diciembre de 2026. En el corte de 1936 se pasa de 57 a 2445 inferidos. Los 14 tramos documentados se conservan. Un eje puede coincidir con un tramo leído a mano. No se deben sumar los largos de las dos listas como kilómetros de calles distintas.
+
+Cada identificador `eje36:` se deriva de la polilínea sin depender del sentido ni del orden del archivo. Si cambia el dibujo, cambia la identidad. Para cruzarlo con el informe de alineación se guarda `C1936-N` y la huella del archivo de tramos en la procedencia. Se desconocen el nombre de época, el ancho real y el error individual. Los 4 m reservados para la calzada en el generador son un margen de trabajo. Los candidatos quedan pendientes en los otros cinco cortes hasta cotejarlos con sus respectivos planos.
