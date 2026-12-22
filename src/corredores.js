@@ -31,7 +31,8 @@ export const salidas = [
       // Desde la Plaza La Libertad: doce perfiles de 1936 en docs/sucre-catia-plaza-275.md.
       [2275, 4411],
       [2400, 4438],
-      [2600, 4484],
+      [2500, 4461],
+      [2600, 4480],
       [2800, 4522],
       [3200, 4602],
       [3470, 4664],
