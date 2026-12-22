@@ -1,30 +1,23 @@
 import { expect, test } from 'vitest'
-import { apoyoDePatio } from '../../src/ciudad.js'
-import { ALA } from '../../src/alas.js'
+import { GLSL_RELIEVE, baseEnCuesta } from '../../src/relieve.js'
+import { crearMaterialCiudad } from '../../src/material.js'
+import { ShaderLib } from 'three'
 
-const marco = {
-  origen: [10, 30], eu: [0, 1], ev: [-1, 0],
-  alas: [
-    { tipo: ALA.LATERAL_IZQ, u0: 0, v0: 4, u1: 3, v1: 20 },
-    { tipo: ALA.SOLAR, u0: 0, v0: 20, u1: 12, v1: 24 },
-  ],
-}
-const patio = { centro: [0, 36], marco }
-
-test('en cuesta el apoyo alcanza el extremo alto del ala, sin subir hasta el solar (#982)', () => {
-  const altura = (x, z) => -x * .4 + z * .05
-  const apoyo = apoyoDePatio(patio, altura)
-  expect(apoyo).toEqual([-10, 33])
-  expect(altura(...apoyo)).toBeGreaterThan(altura(...patio.centro) + 2.3)
-  expect(patio.centro).toEqual([0, 36])
+test('un ala de patio no se hunde al subir la cuesta ni levanta el acceso (#982)', () => {
+  const centro = 36
+  for (const piso of [33, 36, 37, 38.31, 39.5, 40.8, 84]) {
+    const base = baseEnCuesta(centro, piso)
+    expect(base + 2.3).toBeGreaterThan(piso)
+    expect(base).toBeLessThanOrEqual(Math.max(centro, piso))
+    if (piso <= 37) expect(base).toBe(centro)
+  }
 })
 
-test('sin pendiente peligrosa, sin relieve o sin alas se conserva el centro', () => {
-  expect(apoyoDePatio(patio, x => x * .02)).toBe(patio.centro)
-  expect(apoyoDePatio(patio, null)).toBe(patio.centro)
-  expect(apoyoDePatio({ ...patio, marco: null }, x => x)).toBe(patio.centro)
-})
-
-test('una pendiente hacia la calle tampoco baja la casa hasta un ala más baja', () => {
-  expect(apoyoDePatio(patio, x => -Math.abs(x))).toBe(patio.centro)
+test('el shader conserva el pie y corrige juntos el alero y la referencia de fachada', () => {
+  const { material } = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50, 50] }, metro: 1, mapa: null })
+  const s = { ...ShaderLib.lambert, uniforms: {} }
+  material.onBeforeCompile(s)
+  expect(GLSL_RELIEVE).toContain('max(base, local - 1.3)')
+  expect(GLSL_RELIEVE).toContain('esPie ? min(s, local) - 0.5 : baseEnCuesta(s, local)')
+  expect(s.vertexShader).toContain('vBase = baseEnCuesta(vBase, sueloEn(enMundo.xz))')
 })

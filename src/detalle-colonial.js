@@ -8,7 +8,7 @@ import {PILOTO_COLONIAL,extraerFrentes,piezasDeFrente,nivelDetalle} from './deta
 export function materialDeDetalles(U){
  const m=crearMaterialHitos({U})
  // Una casa toma el suelo de su centro, no la terraza ni el levante de 12 cm de un hito.
- m.vertexShader=m.vertexShader.replace('pisoDeHito(aAncla.xy, aAncla.zw, position.xz)','sueloEn(aAncla.xy)').replace('piso + 0.12 + position.y','piso + position.y')
+ m.vertexShader=m.vertexShader.replace('pisoDeHito(aAncla.xy, aAncla.zw, position.xz)','sueloEn(aAncla.xy); piso = baseEnCuesta(piso, sueloEn(position.xz))').replace('piso + 0.12 + position.y','piso + position.y')
  return m
 }
 export function geometriaDeDetalles(frentes,fino=false){
