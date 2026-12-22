@@ -90,7 +90,10 @@ describe('San Mauricio y la Santa Capilla por etapas (#253)', () => {
       expect(Math.abs(h.eje[1]), h.id).toBeLessThan(0.2)
       for (const e of [h.nace, h.muere ? h.muere - 1 : 6]) {
         const vs = enPie(h.id, e).map(aB)
-        expect(Math.min(...vs.map((v) => v.a)), `${h.id} en ${e}: nada al oeste del solar`).toBeGreaterThan(-2.5)
+        // al oeste del solar solo puede haber suelo: el atrio de San Mauricio (#965)
+        const atrio = partesEn(h, e).filter((p) => p.tipo === 'suelo').flatMap((p) => p.triangulos.flat())
+        const esAtrio = (v) => atrio.some(([a, b]) => Math.hypot(v.a - a, v.b - b) < 0.05)
+        expect(Math.min(...vs.filter((v) => !esAtrio(v)).map((v) => v.a)), `${h.id} en ${e}: nada al oeste del solar`).toBeGreaterThan(-2.5)
         expect(Math.max(...vs.map((v) => v.a)), `${h.id} en ${e}: llega al fondo`).toBeGreaterThan(26)
         expect(Math.max(...vs.map((v) => v.a)), `${h.id} en ${e}: no pasa del fondo`).toBeLessThan(31.5)
       }
@@ -446,4 +449,23 @@ describe('la marca y los dos hitos, como los ve el visor', () => {
   test('San Mauricio y la Santa Capilla tienen rango en la malla de hitos de la escena', () => {
     expect(idsDeLaEscena()).toEqual(expect.arrayContaining(['san-mauricio', 'santa-capilla']))
   }, PLAZO_ESCENA_MS)
+})
+
+describe('el suelo delante de San Mauricio (#965)', () => {
+  const suelo = sanMauricio.partes.find((p) => p.tipo === 'suelo')
+
+  test('las puertas dan a un atrio de tierra, no a pasto, de la fachada a la calle y todo el ancho del templo', () => {
+    const puntos = suelo.triangulos.flat()
+    const [as, bs] = [0, 1].map((k) => puntos.map((p) => p[k]))
+    const templo = sanMauricio.partes.find((p) => p.tipo === 'temploDeNaves')
+    expect(Math.max(...as)).toBeCloseTo(templo.a, 5) // el pie de la fachada
+    expect(Math.min(...as)).toBeLessThanOrEqual(-5) // la franja libre de #797
+    expect(Math.min(...bs)).toBeLessThanOrEqual(-templo.ancho / 2)
+    expect(Math.max(...bs)).toBeGreaterThanOrEqual(templo.ancho / 2 + 5.5) // hasta pasar la torre
+  })
+
+  test('sigue el terreno: ningún triángulo pasa de 16 m de lado, y no se choca con él', () => {
+    for (const t of suelo.triangulos) for (const i of [0, 1, 2]) expect(Math.hypot(t[i][0] - t[(i + 1) % 3][0], t[i][1] - t[(i + 1) % 3][1])).toBeLessThanOrEqual(16)
+    expect(sanMauricio.planta).toHaveLength(3) // el templo, la torre y la sacristía
+  })
 })
