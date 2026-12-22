@@ -11,8 +11,8 @@ import CALLES_1772 from '../../tools/geo/referencias/1772-calles-1936.json' with
 const CALLE_NORTE = 'L1772-0050:X1772-0094-X1772-0110'
 const CALLE_ESTE = 'L1772-0019:X1772-0109-X1772-0110'
 // a qué distancia del eje de cada calle están las casas del mismo frente, medido con tools/alineacion-hitos.mjs
-const LINEA_NORTE_M = 6.5
-const LINEA_ESTE_M = 15.4
+const LINEA_NORTE_M = 4.6
+const LINEA_ESTE_M = 15.6
 const TOLERANCIA_M = 0.5 // la de R3
 const METRO = 0.5
 const RESTOS = [

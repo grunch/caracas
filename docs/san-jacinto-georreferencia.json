@@ -31,8 +31,8 @@
   },
   "hitos": {
     "san-jacinto": {
-      "origen_px": [9409, 7103],
-      "origen": "pie de la fachada, en el eje de las tres naves: a 60 m de la esquina noreste y 13,5 m adentro de la línea del norte",
+      "origen_px": [9407, 7072],
+      "origen": "pie de la fachada, en el eje de las tres naves: 13 m adentro de la línea de las casas de la calle del norte. El claustro va en esa línea, 14,4 m al norte del lado de la manzana del mapa y 5,8 m al oeste de su lado este (#966)",
       "medidas_m": {
         "naves": [39, 18.5],
         "nave_de_los_terceros": [39, 6.5],
@@ -64,7 +64,7 @@
     }
   },
   "marcas_px": {
-    "san-jacinto": [9417, 7128],
+    "san-jacinto": [9427, 7118],
     "plaza-venezolano": [9335, 7110]
   },
   "cuerpo_sur_del_mercado": {

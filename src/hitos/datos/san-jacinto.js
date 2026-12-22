@@ -16,7 +16,7 @@ const ZINC = 0x9aa3a6 // TONO.ZINC (src/hitos/piezas.js): los datos no cargan la
 
 // La manzana del mapa (V1772-37095-0-0, la misma en las seis épocas) mide 108 × 110 m y está girada 12,6°: 16 m más
 // angosta que la cuadra del plano de 1936 y unos 12 m más al sur. Los hitos van dentro de ella, medidos desde su
-// esquina noreste (Doctor Paúl), a lo largo de sus dos lados.
+// esquina noreste (Doctor Paúl), a lo largo de sus dos lados; el conjunto dominico, desde ESQUINA_CLAUSTRO.
 const ESQUINA_PX = [9533, 7103]
 export const OESTE = Object.freeze([-0.976, -0.2177])
 export const SUR = Object.freeze([OESTE[1], -OESTE[0]])
@@ -33,11 +33,17 @@ const NAVES = { largo: 39, ancho: 18.5 } // tres naves: la central de 7,5 m (el 
 const TERCEROS = { largo: 39, ancho: 6.5 } // «la nueva nave de la Orden de los Terceros», del lado opuesto a la torre
 const TORRE = { lado: 7, a: 3.5, b: 7.5 } // en el ángulo noroeste, montada sobre el muro de la nave
 const CLAUSTRO = { ancho: 52, fondo: 40.5, crujia: 9 } // «Edificio del Convento»: llega a la calle del norte y a la del este
+// La esquina noreste del claustro, en metros desde la de la manzana del mapa (#966). Esa manzana termina de 11 a 14 m al
+// sur de la cuadra del plano de 1936, así que medido desde su lado el convento quedaba 13 m detrás de la línea de la
+// calle, con restos de casas en el hueco. Los planos lo llevan hasta la calle (la figura de Vivas y el de 1772, en línea
+// con la cuadra vecina) y el frente del mercado que se hizo «sobre los mismos cimientos» está 10 m al norte de ese lado:
+// va en la línea de las casas de la calle del norte y, al este, en la de las casas de su misma cuadra.
+const ESQUINA_CLAUSTRO = { oeste: 5.8, sur: -14.4 }
 const bTerceros = -(NAVES.ancho + TERCEROS.ancho) / 2
 const bClaustro = -(NAVES.ancho / 2 + TERCEROS.ancho + 2.75 + CLAUSTRO.fondo / 2)
 const aClaustro = CLAUSTRO.ancho / 2 - RETIRO_ATRIO
-// el claustro llega a la esquina; el eje de las tres naves queda a 60 m de ella
-const [xConvento, yConvento] = enSolar(BORDE + 1 + CLAUSTRO.fondo / 2 - bClaustro, BORDE + RETIRO_ATRIO)
+// el eje de las tres naves queda a 58,5 m del borde este del claustro
+const [xConvento, yConvento] = enSolar(ESQUINA_CLAUSTRO.oeste + CLAUSTRO.fondo / 2 - bClaustro, ESQUINA_CLAUSTRO.sur + RETIRO_ATRIO)
 const convento = { x: xConvento, y: yConvento, eje: SUR }
 
 const plantaConvento = [
@@ -66,7 +72,7 @@ export const sanJacinto = Object.freeze({
   fuente: `${DAVILA} (citas de segunda mano, no cotejadas: la visita del obispo Martí de 1772 según Virginia Vivas, Fundamentos para la declaratoria de patrimonio histórico-cultural del conjunto urbano de la manzana 04.01.25, Fundapatrimonio, 1997, p. 110; fray Antonio Bueno, Retablos del templo de San Jacinto de Caracas, Archivo Dominicano XXV, 2004, pp. 150–155; superposición de planos de Vivas con el del ingeniero Lutowsky de 1852); símbolo de iglesia del plano de 1772 y letra M «San Jacinto» del plano de Jesurún de 1843; demolición desde 1874: ${PEREZ}`,
   verificar: [
     'Alturas sin fuente: ninguna está medida. Lo único escrito es el retablo mayor, de 9 × 14,9 varas (7,50 × 12,45 m) según Bueno, citado por Dávila: la cumbrera va a 12,5 m para que quepa. La torre, el claustro y la nave de los Terceros van a ojo.',
-    'Lugar y tamaño (iglesia de 39 × 25 m con la fachada 13 m adentro de la calle del norte; claustro de 40 × 52 m al este): leídos de la figura 2 de Dávila, que reproduce a 748 píxeles de ancho la superposición de Vivas, puesta a escala con el ancho de la cuadra (124 m). Un píxel de esa figura son 0,26 m y los trazos se empastan: el error puede ser de 5 m en el tamaño. El lugar tiene además el corrimiento de la manzana del mapa, que es la del plano de 1772 calzado (18,7 m RMS) y queda 16 m más angosta y unos 12 m más al sur que la cuadra del plano de 1936: el conjunto se midió desde su esquina noreste, y puede estar a 15 o 20 m de su sitio.',
+    'Lugar y tamaño (iglesia de 39 × 25 m con la fachada 13 m adentro de la calle del norte; claustro de 40 × 52 m al este): leídos de la figura 2 de Dávila, que reproduce a 748 píxeles de ancho la superposición de Vivas, puesta a escala con el ancho de la cuadra (124 m). Un píxel de esa figura son 0,26 m y los trazos se empastan: el error puede ser de 5 m en el tamaño. El lugar tiene además el corrimiento de la manzana del mapa, que es la del plano de 1772 calzado (18,7 m RMS) y queda 16 m más angosta y unos 12 m más al sur que la cuadra del plano de 1936. Desde el #966 el claustro va en la línea de las casas de sus dos calles, 14,4 m al norte del lado de esa manzana (el frente del mercado de 1936 está a 10,2 m): puede estar a 15 o 20 m de su sitio.',
     'La fachada al norte sale de la misma figura (el espacio libre queda delante, hacia la calle) y de que Dávila redibuja los alzados «norte y oeste». Dávila dice que la puerta «daba a la plaza»: el plano de 1772 deja en blanco, como plaza, también la calle del norte. No se cotejó con el estudio de Vivas ni con la foto de Lessmann de 1874.',
     'Dávila pone la nave de los Terceros y la torre en lados opuestos; que la torre sea la del oeste sale de la figura 2 y del símbolo de 1772. De la torre no se conoce el número de cuerpos ni el remate.',
     'El claustro va de un piso: la reconstrucción de Dávila al estado de 1865 dibuja un ala de dos pisos al este de la fachada, sin fecha de cuándo se levantó. De sus patios, celdas y capítulo no hay planta legible.',
