@@ -71,7 +71,7 @@ const imprimir = (fila) => {
   const f = redondearFrente(fila)
   const linea = f.saleM === null ? 'sin vecinas' : f.saleM >= 0 ? `sale ${f.saleM} m` : `hundido ${-f.saleM} m`
   const delante = f.delante.length ? ` · delante: ${f.delante.map((d) => `techo ${d.techo} (${d.frenteM} m)`).join(', ')}` : ''
-  console.log(`${f.hito} · ${f.año} · ${f.tramo}: ${linea}, a ${f.hitoM} m del eje, ${f.frenteM} m de frente${delante}${f.fallas.length ? ` · ${f.fallas.join(', ')}` : ''}`)
+  console.log(`${f.hito} · ${f.año} · ${f.tramo}: ${linea}${f.lineaDeContinuacion ? " (referencia del tramo contiguo)" : ""}, a ${f.hitoM} m del eje, ${f.frenteM} m de frente${delante}${f.fallas.length ? ` · ${f.fallas.join(', ')}` : ''}`)
 }
 if (args.hito) filas.filter((f) => f.hito === args.hito).forEach(imprimir)
 if (args.json) writeFileSync(args.json, `${JSON.stringify({ pak_sha256: createHash('sha256').update(pak).digest('hex'), alcanceM: ALCANCE_M, filas: filas.map(redondearFrente) }, null, 1)}\n`)

@@ -138,8 +138,8 @@ export function frentesDeHito({ poligonos, triangulos, ejes, metro }) {
 
     const casas = casasPorRayo(rayos, lado, cercaDe(eje.puntos))
     const lineaDe = (ms) => (ms.length * PASO_M >= FRENTE_MINIMO_M ? mediana(ms) : null)
-    const linea = lineaDe(casas.filter((c, i) => c.length && delHito[i] === null).map(([c]) => c.m))
-      ?? lineaDe(continuaciones(eje, ejesM, lado).flatMap((s) =>
+    const local = lineaDe(casas.filter((c, i) => c.length && delHito[i] === null).map(([c]) => c.m))
+    const linea = local ?? lineaDe(continuaciones(eje, ejesM, lado).flatMap((s) =>
         // las casas que tapan al hito también en el tramo que sigue no son vecinas suyas
         casasPorRayo(perpendiculares(s.puntos).filter((r) => corteDelHito(r, s.lado) === null), s.lado, cercaDe(s.puntos)))
         .filter((c) => c.length).map(([c]) => c.m))
@@ -147,6 +147,7 @@ export function frentesDeHito({ poligonos, triangulos, ejes, metro }) {
       .reduce((por, { techo }) => por.set(techo, (por.get(techo) ?? 0) + PASO_M), new Map())
     const hitoM = Math.min(...suyos)
     return [{
+      ...(local === null && linea !== null ? { lineaDeContinuacion: true } : {}),
       tramo: eje.tramo, frenteM: suyos.length * PASO_M, hitoM, lineaM: linea, saleM: linea === null ? null : linea - hitoM,
       delante: [...delante].map(([techo, frenteM]) => ({ techo, frenteM })).sort((p, q) => q.frenteM - p.frenteM || p.techo - q.techo),
     }]
