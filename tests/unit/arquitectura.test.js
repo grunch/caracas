@@ -1,5 +1,5 @@
 import { crearMaterialCiudad } from '../../src/material.js'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { alzarCasa } from '../../src/alzado.js'
 import { planDeTecho } from '../../src/techos.js'
 import { medidasFrente, carpinteria } from '../../src/graficos/carpinteria.js'
@@ -136,4 +136,54 @@ test('el primer vano de una pared de cien metros recibe detalle fino cerca de su
  capa.actualizar({position:{x:50,y:12,z:-30}},[1,1],()=>0)
  expect(cerca).toBe(capa.cuenta.instancias)
  capa.liberar()
+})
+
+test.each(['tinta','Hoy'])('pasar a %s descarta la cola de fachadas y al volver se rehace',modo=>{
+  const {U}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  U.uColor.value=1
+  const grupo=new Group()
+  const capa=ampliarDetalle({grupo,agregar(){},finalizar(){},actualizar:()=>false,liberar(){}},{U,pedirCuadro(){}})
+  const actualizar=()=>capa.actualizar({position:{x:5,y:4,z:4}},[1,1],()=>0)
+  const otro=structuredClone(paquete)
+  otro.atributos.position=otro.atributos.position.map((v,i)=>i%3===0?v+32:v)
+  capa.agregar(paquete)
+  capa.agregar(otro)
+  capa.finalizar()
+  let t=0
+  const reloj=vi.spyOn(performance,'now').mockImplementation(()=>t+=5)
+  try { actualizar() } finally { reloj.mockRestore() }
+  expect(capa.cuenta).toMatchObject({pendientes:true,baldosas:1})
+  if(modo==='Hoy') U.uHoy.value=1
+  else U.uColor.value=0
+  actualizar()
+  expect(capa.cuenta).toMatchObject({pendientes:false,baldosas:0,instancias:0})
+  U.uHoy.value=0
+  U.uColor.value=1
+  actualizar()
+  if(capa.cuenta.pendientes) actualizar()
+  expect(capa.cuenta).toMatchObject({pendientes:false,baldosas:2})
+  capa.liberar()
+})
+
+test('la carpintería espera también la ola del centro de una casa profunda',()=>{
+  const {U}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  U.uColor.value=1
+  U.uAnchoOla.value=20
+  const grupo=new Group()
+  const capa=ampliarDetalle({grupo,agregar(){},finalizar(){},actualizar:()=>false,liberar(){}},{U,pedirCuadro(){}})
+  const largo=structuredClone(paquete)
+  largo.atributos.aInfo=repetir([82,83,0,257])
+  const frentes=new Map()
+  registrarFrentes(frentes,largo)
+  capa.agregar(paquete)
+  capa.agregar({frentes:structuredClone(frentes)})
+  capa.finalizar()
+  const actualizar=()=>capa.actualizar({position:{x:5,y:4,z:4}},[1,2],()=>0)
+  U.uOlaEpoca.value=85
+  actualizar()
+  expect(capa.cuenta.baldosas).toBe(0)
+  U.uOlaEpoca.value=120
+  actualizar()
+  expect(capa.cuenta.baldosas).toBe(1)
+  capa.liberar()
 })

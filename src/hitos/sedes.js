@@ -18,8 +18,9 @@ function fachada(p,largo,alto,pisos,estilo,frente,ejes,balcones=pisos) {
       const puerta=k===0 && (i===Math.floor(modulos/2)||['galeria','balcon'].includes(estilo))
       const w=Math.min(paso*.65,puerta?2.5:1.75)
       vano(p,x,k*piso+(puerta?.12:piso*.22),w,piso*(puerta?.69:.51),
-        templo || (puerta && ['banco','balcon','casa'].includes(estilo)))
-      if(balcon) vano(p,x,k*piso+.62,w+.48,.68,false,TONO.HIERRO,.58)
+        templo || (puerta && ['banco','balcon','casa'].includes(estilo)),
+        TONO.VANO,.07,estilo==='balcon'?MAT.VANO:MAT.LISO)
+      if(balcon) vano(p,x,k*piso+.62,w+.48,.68,false,TONO.HIERRO,.58,MAT.VANO)
     }
     if(balcon) bloque(p,0,k*piso+.45,.27,largo,.17,.65,TONO.PIEDRA_CLARA)
   }

@@ -85,6 +85,9 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
+#ifdef SEDES
+    if(es(${glsl(MAT.VANO)}) && uColor==1.) tono=carpinteriaSede(tono);
+#endif
     float trazo = 0.0; // tinta que el material pone por su cuenta (barrotes, juntas, agujas del reloj)
     float claro = 0.0; // 1: en tinta no se raya por oscuro (el material ya puso su trazo)
 

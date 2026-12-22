@@ -13,6 +13,7 @@ export function registrarFrentes(mapa, paquete) {
         const previa=mapa.get(id)
         previa.bloques.push(...celda.bloques)
         previa.radio=Math.max(previa.radio,celda.radio)
+        previa.radioEpoca=Math.max(previa.radioEpoca??0,celda.radioEpoca??0)
       }
       else mapa.set(id,celda)
     }
@@ -22,7 +23,7 @@ export function registrarFrentes(mapa, paquete) {
   const bloques = new Map()
   // Un faldón puede cortar un vano. Reunir los tramos de un mismo lado
   // antes de escoger la celda, incluso si uno mide menos de un metro.
-  let anterior
+  let anterior, distanciaCasa
   function guardar() {
     if (!anterior || anterior[5]-anterior[4]<1) return
     const [x,z,x1,z1]=anterior
@@ -30,6 +31,9 @@ export function registrarFrentes(mapa, paquete) {
     if (!mapa.has(id)) mapa.set(id,{x:(u+.5)*LADO,z:(w+.5)*LADO,bloques:[]})
     const c=mapa.get(id)
     c.radio=Math.max(c.radio??LADO*.71,Math.hypot(x-c.x,z-c.z),Math.hypot(x1-c.x,z1-c.z))
+    // El shader de la casa toma la época en aInfo.x. Su centro puede
+    // quedar fuera del radio del paño, que sigue rigiendo la proximidad.
+    c.radioEpoca=Math.max(c.radioEpoca??0,Math.abs(distanciaCasa-Math.hypot(c.x,c.z)))
     if (!bloques.has(id)) bloques.set(id,[])
     bloques.get(id).push(...anterior)
   }
@@ -48,6 +52,7 @@ export function registrarFrentes(mapa, paquete) {
       continue
     }
     guardar()
+    distanciaCasa=a.aInfo[v*4]
     anterior=[x,z,x1,z1,desde,hasta,a.aPared[k+1],a.aPared[k+2],
       uso,a.aTecho[k+1],...anclaDeVertice(paquete,v),a.aInfo[v*4+1],a.aVida[v*2],a.aVida[v*2+1]||7,
       a.aHistoria[v*2],a.aHistoria[v*2+1],a.aInfo[v*4+3], Math.sign((z1-z)*a.normal[k]-(x1-x)*a.normal[k+2])]
