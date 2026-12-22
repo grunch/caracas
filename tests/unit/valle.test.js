@@ -72,6 +72,10 @@ describe('el valle antes de la ciudad, en el shader del suelo', () => {
     expect(GLSL_SUELO).toMatch(/vec3 sueloColor\([^)]*vec2 calle, float verde\)/)
   })
 
+  test('los caminos de tierra del campo no tapan el agua: la quebrada los corta (#977)', () => {
+    expect(GLSL_SUELO).toContain('campo = mix(campo, TIERRA_DE_CALLE, calle.x * (1.0 - s.r) * (1.0 - planoViejo));')
+  })
+
   test('el borde de la ciudad promedia vecinos a unos metros: neto, sin serrucho de celdas', () => {
     expect(GLSL_VALLE).toContain(`${BORDE_CIUDAD_M.toFixed(1)} / (uHoja * uMetro)`)
     expect(BORDE_CIUDAD_M).toBeLessThanOrEqual(12)
