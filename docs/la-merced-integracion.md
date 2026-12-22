@@ -54,6 +54,10 @@ pp. 150–151. «Guía CCS» es la ficha n.º 49 de [guiaccs.com](https://guiacc
   edificio), pero no se halló ni una línea sobre su forma: ni naves, ni torre, ni claustros. En 1843 la iglesia
   vieja estaba destruida, la nueva llevaba un año en obra y no se sabe qué quedaba del convento. La marca se
   conserva en las dos épocas porque el lugar y el nombre sí están documentados.
+- **El punto de la marca (#979).** El origen del hito, el pie de la fachada de 1857, cae en 1772 a 0,4 m del eje de una
+  calle. La marca lleva desde entonces su propio punto, (9057,9, 5865,9): 10 m adentro de la nave y 4 m al oeste de su
+  eje, hacia donde el plano de 1772 pone el símbolo. Queda sobre la planta del templo desde 1889 y, en 1772, a 8,5 m del
+  eje de calle más cercano, sobre casas genéricas. En 1772 y 1843 el rótulo avisa que la ubicación es aproximada.
 - **Qué es de 1857.** El IPC describe el templo de hoy y no dice si las torres son de la obra de 1842–1857 o
   posteriores; la Guía CCS dice que el terremoto de 1900 lo dañó «levemente». Va el mismo volumen de 1889 a 1946.
 - **«Jannato Madalaine»** es la grafía del IPC; no se halló al proyectista en otra fuente.
