@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { rectDeCalles, epocaDeCalles, SIN_EPOCA_DE_CALLES, ponerCallesDeEpoca } from '../../src/calles-epoca.js'
+import { filasDeFirme } from '../../src/firmes.js'
 import { ANCHO_CALLE_1772_M } from '../../tools/manzanas-1772-lib.mjs'
 import { ANCHO_CALZADA_M, GLSL_CALLES, DIST_MAX_M, NUCLEO_M } from '../../src/shader/calles.js'
 import { crearMaterialCiudad } from '../../src/material.js'
@@ -41,6 +42,7 @@ describe('las calles de una época: dónde van y cuándo rigen', () => {
     expect(U.uCalles.value).toBe(textura)
     expect(U.uCallesRect.value.toArray()).toEqual(rectDeCalles(META, PLANO))
     expect(U.uCallesEpoca.value).toBe(1)
+    expect(U.uFirme.value).toEqual(filasDeFirme(1772))
   })
 })
 

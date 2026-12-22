@@ -1,3 +1,5 @@
+import { TONO_EMPEDRADO } from '../hitos/lienzo.js'
+import { FILAS_FIRME } from './firmes.js'
 import { DataTexture, LinearFilter, RedFormat, Vector4 } from 'three'
 
 /**
@@ -25,7 +27,8 @@ export const NUCLEO_M = 4
  * generador deja libre de casas en el dato.
  */
 export const ANCHO_CALZADA_M = 8.4
-/** Hasta dónde llega la piedra desde el eje (m) si la pared está más atrás que la calzada: después, plazuela de tierra. */
+/** Hasta dónde llega la piedra desde el eje (m) si la pared está más atrás que la calzada: después, plazuela de tierra.
+ * calleAncha es la calzada y lo que falta hasta esa pared, con el borde irregular; la pone calleEn. */
 export const PIEDRA_HASTA_M = 8.5
 /** Cuánto más grueso que el del punto es el nivel del mipmap con la ribera: el de uSuelo (3,5), con este texel algo menor. */
 export const SESGO_RIBERA = '3.7'
@@ -39,8 +42,9 @@ export const GLSL_CALLES = /* glsl */ `
    * fina a cada lado). Cero fuera del rectángulo del campo y lejos de la época de las calles (rige con el
    * frente de la ola, como las casas). px = metros por píxel: de lejos la orilla se va y queda la calzada.
    */
+  ${TONO_EMPEDRADO}
   float distanciaAlEje = 0.;
-  float calleAncha = 0.0; // la calzada y lo que falta hasta una pared retirada; la pone calleEn
+  float calleAncha = 0.0;
   vec3 aguaDeEpoca = vec3(0.0); // x agua, y ribera, z cuánto rigen aquí en vez de las de 1936; la pone calleEn
   float cauceSeco = 0.0; // cuánto es ribera de 1936 donde rige el agua de la época; la pone src/material.js
   vec2 calleEn(vec2 hoja, float epoca, float px) {
@@ -58,7 +62,7 @@ export const GLSL_CALLES = /* glsl */ `
     float filo = min(max(px, 0.25), ${(DIST_MAX_M - ANCHO_CALZADA_M / 2).toFixed(1)});
     float calzada = 1.0 - smoothstep(MEDIA - filo, MEDIA + filo, d);
     float filoAncho = clamp(px, 0.2, 0.9);
-    calleAncha = rige * adentro * (1.0 - smoothstep(PIEDRA - filoAncho, PIEDRA + filoAncho, d + 0.5 * sin(vMundo.x * 1.1 + 2.0 * sin(vMundo.z * 0.9)))); // borde irregular
+    calleAncha = rige * adentro * (1.0 - smoothstep(PIEDRA - filoAncho, PIEDRA + filoAncho, d + 0.5 * sin(vMundo.x * 1.1 + 2.0 * sin(vMundo.z * 0.9))));
     float grosor = 0.15 + 0.5 * px;
     float orilla = (1.0 - smoothstep(grosor, grosor + filo, abs(d - MEDIA))) * (1.0 - smoothstep(1.5, 4.0, px));
     return rige * adentro * vec2(calzada, orilla);
@@ -73,4 +77,5 @@ export const uniformsCalles = () => ({
   uCallesRect: { value: new Vector4(0, 0, 1, 1) },
   uCallesEpoca: { value: SIN_EPOCA },
   uCallesAgua: { value: 0 },
+  uFirme: { value: new Float32Array(4 * FILAS_FIRME) },
 })
