@@ -27,7 +27,8 @@ export const leerJsonSiHay = (ruta) => leerJson(ruta).catch(() => null)
 const GEO = (...nombres) => nombres.map((n) => `tools/geo/${n}.py`)
 const CODIGO_ARBOLES_VIAS = ['tools/arboles-vias.mjs','tools/arboles-vias-lib.mjs','tools/arboles-lib.mjs','src/arboles.js','src/vida.js','src/epocas.js',
   'src/fichas.js','src/trenes/rutas.js','src/trenes/servicio.js','src/hitos/datos/marco.js','src/hitos/datos/ferrocarriles.js',
-  'src/hitos/datos/ferrocarriles-vias.js','src/hitos/datos/ferrocarriles-vias-1889.js','src/hitos/datos/ferrocarriles-vias-1911.js']
+  'src/hitos/datos/ferrocarriles-vias.js','src/hitos/datos/ferrocarriles-vias-1889.js','src/hitos/datos/ferrocarriles-vias-1911.js','tools/arboles-agua-lib.mjs']
+const CAUCES_1772 = 'tools/geo/referencias/1772-cauces.json' // el agua de 1772 (#977)
 const CODIGO_HITOS = readdirSync(new URL('../src/hitos/', import.meta.url), {recursive:true})
   .filter(n=>n.endsWith('.js')).sort().map(n=>`src/hitos/${n}`)
 // «Ningún hito sobre una manzana» (specs/13, R13): la medida y la decisión que usan los pasos de retiro
@@ -100,7 +101,7 @@ export const PASOS = [
       'tools/geo/calles-historicas.json', 'tools/geo/referencias/1772-calles-1936.json'],
     salidas: [`${D}/ciudad-1936.json`, `${D}/patios-de-casas.png`],
     codigo: [...GEO('vectorizar', 'lotes', 'alas', 'cuadra', 'lados', 'caras', 'huellas', 'cuadras_historicas', 'edificado_original', 'calce', 'tps', 'cierre_fase3', 'fachadas'),
-      'tools/hitos-planta.mjs', 'src/hitos/plantas.js', ...['catedral', 'iglesias', 'civiles', 'panteon', 'plaza-bolivar', 'marco'].map((n) => `src/hitos/datos/${n}.js`)],
+      'tools/hitos-planta.mjs', 'src/hitos/plantas.js', ...['catedral', 'iglesias', 'la-pastora', 'civiles', 'panteon', 'plaza-bolivar', 'marco'].map((n) => `src/hitos/datos/${n}.js`)],
     cmd: async () => {
       const { plaza, metro } = await leerJson(`${D}/mosaico.json`)
       return [PY, 'tools/geo/vectorizar.py', `${D}/segmentacion/mosaico/clases-costura.png`, `${D}/ciudad-1936.json`,
@@ -132,7 +133,7 @@ export const PASOS = [
     codigo: [...GEO('epocas', 'valle', 'calce_correlacion', 'vectorizar', 'segmentar_clases', 'calles_1772', 'cuadras_historicas', 'cierre_fase3',
       'cierre_fase4', 'cierre_fase5', 'cierre_fase7', 'fachadas', 'accesos', 'calce', 'edificado_original', 'plazuelas',
       'referencia_1843', 'epocas_1843'),
-      'tools/hitos-planta.mjs', 'src/hitos/plantas.js', ...['catedral', 'iglesias', 'civiles', 'panteon', 'plaza-bolivar', 'marco'].map((n) => `src/hitos/datos/${n}.js`)],
+      'tools/hitos-planta.mjs', 'src/hitos/plantas.js', ...['catedral', 'iglesias', 'la-pastora', 'civiles', 'panteon', 'plaza-bolivar', 'marco'].map((n) => `src/hitos/datos/${n}.js`)],
     cmd: () => [PY, 'tools/geo/epocas.py'],
   },
   {
@@ -212,9 +213,10 @@ export const PASOS = [
   {
     id: 'retiro-1772',
     entradas: ['fuentes/derivados/1946/ciudad-1946.json', 'fuentes/derivados/retiro1772/base-arboles.bin', `${D}/mosaico.json`, `${E}/manzanas-1772-informe.json`,
-      'tools/geo/referencias/1772-calles-1936.json'], // las calles que dibuja el sitio: ninguna casa entra en su núcleo (#799)
+      'tools/geo/referencias/1772-unidades.json', 'fuentes/derivados/1936/edificado-1772.png', 'public/datos/relieve.bin', // las casas de lo que el plano deja de cultivo se quitan (#976)
+      'tools/geo/referencias/1772-calles-1936.json', CAUCES_1772], // ni casas ni árboles en las calles (#799, #970, #978) ni en el agua (#977)
     salidas: ['fuentes/derivados/retiro1772/ciudad.json', 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', 'fuentes/derivados/retiro1772/arboles.bin', 'fuentes/derivados/retiro1772/resumen.json', 'fuentes/derivados/retiro1772/contornos-piloto.json'],
-    codigo: ['tools/retiro-manzanas-1772.mjs','tools/calles-epoca-lib.mjs',...REGLA_HITOS,'tools/hitos-manzanas-lib.mjs','tools/geo/retiro_manzanas.py','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/ids_manzanas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/frentes-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/retiro-1772-piloto.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/hitos.js','src/coords.js',...CODIGO_HITOS],
+    codigo: ['tools/retiro-manzanas-1772.mjs','tools/calles-epoca-lib.mjs',...REGLA_HITOS,'tools/hitos-manzanas-lib.mjs','tools/geo/retiro_manzanas.py','tools/geo/casas_1772.py','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/ids_manzanas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/frentes-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/retiro-1772-piloto.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/hitos.js','src/coords.js',...CODIGO_HITOS],
     cmd: () => ['node','tools/retiro-manzanas-1772.mjs','fuentes/derivados/1946/ciudad-1946.json','fuentes/derivados/retiro1772/base-arboles.bin','fuentes/derivados/retiro1772'],
   },
   ...EPOCAS_RETIRO.slice(1).map((año,i)=>{
@@ -248,12 +250,12 @@ export const PASOS = [
   },
   // sin los árboles que tapan el tren: por época, ninguna copa sobre la vía de una ruta con tren ni sobre el lecho de una vía (#554)
   {
-    id: 'arboles-1946', entradas: ['fuentes/derivados/retiro1946/arboles-1946.bin'], salidas: ['public/datos/arboles-1946.bin'],
+    id: 'arboles-1946', entradas: ['fuentes/derivados/retiro1946/arboles-1946.bin', CAUCES_1772], salidas: ['public/datos/arboles-1946.bin'],
     codigo: CODIGO_ARBOLES_VIAS,
     cmd: () => ['node','tools/arboles-vias.mjs','fuentes/derivados/retiro1946/arboles-1946.bin','public/datos/arboles-1946.bin'],
   },
   {
-    id: 'arboles', entradas: [`${RETIRO_ULTIMO}/arboles.bin`], salidas: ['public/datos/arboles.bin'],
+    id: 'arboles', entradas: [`${RETIRO_ULTIMO}/arboles.bin`, CAUCES_1772], salidas: ['public/datos/arboles.bin'],
     codigo: CODIGO_ARBOLES_VIAS,
     cmd: () => ['node','tools/arboles-vias.mjs',`${RETIRO_ULTIMO}/arboles.bin`,'public/datos/arboles.bin'],
   },
@@ -316,9 +318,9 @@ export const PASOS = [
     // el verde de patios, solares y terreno libre de 1772, 1843 y 1889: distancia firmada a las manzanas del
     // generador de cada época, sin nada de 1936; el sitio anda igual sin él (suelo de tierra, como antes)
     id: 'suelo-manzanas',
-    entradas: [`${D}/mosaico.json`, 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', (EPOCAS_RETIRO.includes(1843)?'fuentes/derivados/retiro1843/manzanas-1843-informe.json':`${E}/manzanas-1843-informe.json`), (EPOCAS_RETIRO.includes(1889)?'fuentes/derivados/retiro1889/manzanas-1889-informe.json':`${E}/manzanas-1889-informe.json`)],
+    entradas: ['tools/geo/referencias/1772-calles-1936.json', 'tools/geo/referencias/1772-plazuelas-1936.json', CAUCES_1772, `${D}/mosaico.json`, 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', (EPOCAS_RETIRO.includes(1843)?'fuentes/derivados/retiro1843/manzanas-1843-informe.json':`${E}/manzanas-1843-informe.json`), (EPOCAS_RETIRO.includes(1889)?'fuentes/derivados/retiro1889/manzanas-1889-informe.json':`${E}/manzanas-1889-informe.json`)],
     salidas: ['public/plano/suelo-manzanas.png', 'public/datos/suelo-manzanas.json'],
-    codigo: ['tools/suelo-manzanas.mjs', 'tools/suelo-manzanas-lib.mjs','src/manzanas/medidas-suelo.js', 'src/marcas-datos.js', 'src/hitos.js', ...CODIGO_HITOS],
+    codigo: ['tools/suelo-manzanas.mjs', 'tools/suelo-manzanas-lib.mjs','tools/calles-epoca-lib.mjs','tools/manzanas-1772-lib.mjs','src/manzanas/medidas-suelo.js', 'src/epocas.js', 'src/marcas-datos.js', 'src/hitos.js', ...CODIGO_HITOS],
     cmd: () => ['node', 'tools/suelo-manzanas.mjs', `${D}/mosaico.json`, 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', (EPOCAS_RETIRO.includes(1843)?'fuentes/derivados/retiro1843/manzanas-1843-informe.json':`${E}/manzanas-1843-informe.json`), (EPOCAS_RETIRO.includes(1889)?'fuentes/derivados/retiro1889/manzanas-1889-informe.json':`${E}/manzanas-1889-informe.json`)],
   },
   {
@@ -331,9 +333,9 @@ export const PASOS = [
   {
     // las calles de 1772 para el suelo de esa época (T33j.8b): un campo de distancia a los ejes de la referencia
     // curada, sin pegar ningún escaneo; el sitio anda igual sin él (suelo liso, sin calles)
-    id: 'calles-1772', entradas: ['tools/geo/referencias/1772-calles-1936.json', `${D}/mosaico.json`],
+    id: 'calles-1772', entradas: ['tools/geo/referencias/1772-calles-1936.json', CAUCES_1772, `${D}/mosaico.json`],
     salidas: ['public/plano/calles-1772.png', 'public/datos/calles-1772.json'],
-    codigo: ['tools/calles-epoca.mjs', 'tools/calles-epoca-lib.mjs'],
+    codigo: ['tools/calles-epoca.mjs', 'tools/calles-epoca-lib.mjs', 'tools/agua-epoca-lib.mjs'],
     cmd: () => ['node', 'tools/calles-epoca.mjs', '1772', 'tools/geo/referencias/1772-calles-1936.json', `${D}/mosaico.json`],
   },
   {

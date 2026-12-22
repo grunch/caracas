@@ -25,6 +25,7 @@ const EPOCAS = [1, 2, 3, 4, 5, 6]
 const IDS = ['plaza-panteon', 'plaza-la-pastora', 'plaza-candelaria']
 const vivo = (h, e) => h.nace <= e && (!h.muere || e < h.muere)
 const marcas = normalizarMarcas(MARCAS, { hitos: HITOS, coords: crearCoords(PLANO) })
+const plantasEn = (id, e) => hitosConPlanta().filter((h) => h.id === id && vivo(h, e)).flatMap((h) => h.planta)
 const marca = (id) => marcas.find((m) => m.id === id)
 
 /** ¿Se cruzan dos polígonos convexos? Separación por ejes (los dos son rectángulos o casi). */
@@ -66,15 +67,15 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
     ])
   })
 
-  test('son solo suelo: terrazas de jardín, y la Candelaria de tierra hasta la obra de 1877', () => {
+  test('son solo suelo: terrazas de jardín, y la Candelaria de tierra, a ras, hasta la obra de 1877', () => {
     for (const h of plazasHistoricas) {
-      expect(h.partes.every((p) => p.tipo === 'terraza'), h.id).toBe(true)
+      expect(h.partes.every((p) => p.tipo === 'terraza' || p.tipo === 'suelo'), h.id).toBe(true)
       expect(h.terraza, h.id).toBeUndefined() // no toma una de las terrazas del relieve
     }
     expect(plazaPanteon.partes).toEqual([{ tipo: 'terraza', ...CUADRO_PANTEON, nace: 3, piso: 'jardin' }])
     expect(plazaPastora.partes).toEqual([{ tipo: 'terraza', ...CUADRO_PASTORA, nace: 3, piso: 'jardin' }])
-    const piso = (e) => plazaCandelaria.partes.filter((p) => p.nace <= e && (!p.muere || e < p.muere)).map((p) => p.piso)
-    expect(EPOCAS.map(piso)).toEqual([['tierra'], ['tierra'], ['jardin'], ['jardin'], ['jardin'], ['jardin']])
+    const piso = (e) => plazaCandelaria.partes.filter((p) => p.nace <= e && (!p.muere || e < p.muere)).map((p) => p.piso ?? p.tipo)
+    expect(EPOCAS.map(piso)).toEqual([['suelo'], ['suelo'], ['jardin'], ['jardin'], ['jardin'], ['jardin']])
   })
 
   test('cada cuadro es el verde de 1936 más la vuelta, como dice el dossier', () => {
@@ -112,7 +113,7 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
     const otros = hitosConPlanta().filter((h) => !IDS.includes(h.id))
     for (const plaza of plazasHistoricas) {
       for (const e of EPOCAS.filter((e) => vivo(plaza, e))) {
-        const pisados = otros.filter((h) => vivo(h, e) && h.planta.some((pol) => secruzan(pol, plaza.planta[0])))
+        const pisados = otros.filter((h) => vivo(h, e) && h.planta.some((pol) => plantasEn(plaza.id, e).some((q) => secruzan(pol, q))))
         expect(pisados.map((h) => h.id), `${plaza.id} en ${e}`).toEqual([])
       }
     }
@@ -120,7 +121,11 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
 
   test('el cuadro de La Candelaria queda delante de la fachada de la iglesia, sin tocarla', () => {
     const iglesia = HITOS.find((h) => h.id === 'candelaria')
-    for (const pol of [...iglesia.planta, ...iglesia.suprime]) expect(secruzan(pol, plazaCandelaria.planta[0])).toBe(false)
+    for (const e of EPOCAS) {
+      for (const pol of [...iglesia.planta, ...iglesia.suprime]) {
+        for (const q of plantasEn('plaza-candelaria', e)) expect(secruzan(pol, q), `en ${e}`).toBe(false)
+      }
+    }
     // el pie de la fachada (el marco de la iglesia) está a menos de 20 m del borde este del cuadro
     const [ux, uy] = MARCO_CANDELARIA.eje
     const a = ((iglesia.x - MARCO_CANDELARIA.x) * ux + (iglesia.y - MARCO_CANDELARIA.y) * uy) * PLANO.metro
@@ -130,9 +135,11 @@ describe('las plazas del Panteón, La Pastora y La Candelaria son hitos de suelo
 
   test('la reserva es el cuadro mismo y no se lleva los árboles', () => {
     for (const h of plazasHistoricas) {
-      expect(h.suprime, h.id).toEqual(h.planta)
       expect(h.sinArboles, h.id).toBeUndefined()
-      expect(puntoEnPoligono([h.x, h.y], h.planta[0]), h.id).toBe(true)
+      for (const etapa of hitosConPlanta().filter((x) => x.id === h.id)) expect(etapa.suprime, h.id).toEqual(etapa.planta)
+      for (const e of EPOCAS.filter((e) => vivo(h, e))) {
+        expect(plantasEn(h.id, e).some((p) => puntoEnPoligono([h.x, h.y], p)), `${h.id} en ${e}`).toBe(true)
+      }
     }
   })
 

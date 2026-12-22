@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {etapaCasaAmarilla} from './casa-amarilla-datos.js';
+import {comoTejado} from './uv-teja.js';
 
 /** Modelo original interpretativo. Metros aproximados; +Z este/plaza, +X norte.
  * El rectángulo nominal 46×54 sirve para revisión, NO es un levantamiento.
@@ -84,11 +85,7 @@ export function crearCasaAmarilla({anio=1772}={}) {
       if(fondoPlano&&i===0){caja(cx,y,cz-(d+id)/4,w,.28,(d-id)/2,'losa',cubiertas);continue;}
       for(const borde of [ext,int]){
         const a=[cx+borde[i][0],y,cz+borde[i][1]],b=[cx+borde[j][0],y,cz+borde[j][1]],c=[cx+mid[j][0],y+2.4,cz+mid[j][1]],e=[cx+mid[i][0],y+2.4,cz+mid[i][1]];
-        const puntos=[a,b,c,a,c,e];const cara=perfil(puntos,'teja',cubiertas);cara.material.side=THREE.DoubleSide;
-        const n=Math.ceil(new THREE.Vector3(...a).distanceTo(new THREE.Vector3(...b))/1.2);
-        for(let k=0;k<=n;k++){
-          const t=k/n;const p=a.map((v,l)=>v+(b[l]-v)*t),q=e.map((v,l)=>v+(c[l]-v)*t);p[1]+=.04;q[1]+=.04;barra(p,q,.045,k%4===0?'tejaOscura':'tejaClara',cubiertas);
-        }
+        const puntos=[a,b,c,a,c,e];const cara=comoTejado(perfil(puntos,'teja',cubiertas));cara.material.side=THREE.DoubleSide;
       }
       barra([cx+mid[i][0],y+2.48,cz+mid[i][1]],[cx+mid[j][0],y+2.48,cz+mid[j][1]],.13,'tejaClara',cubiertas);
     }
@@ -292,8 +289,7 @@ export function crearCasaAmarilla({anio=1772}={}) {
       caja(-18.5,5.5,-4.5,9,11,37);
       // Tejado del pabellón y su crujía; no anticipar las platabandas modernas.
       const a=[-23,11.3,27],b=[-14,11.3,27],c=[-14,11.3,-27],d=[-23,11.3,-27],r=[-18.5,13.5,22.5],t=[-18.5,13.5,-22.5];
-      perfil([a,b,r,b,c,t,b,t,r,c,d,t,d,a,r,d,r,t],'teja',cubiertas);
-      for(let z=-22;z<=22;z+=1.2)for(const x of [-23,-14])barra([x,11.34,z],[-18.5,13.54,z],.045,'tejaClara',cubiertas);
+      comoTejado(perfil([a,b,r,b,c,t,b,t,r,c,d,t,d,a,r,d,r,t],'teja',cubiertas));
       barra(r,t,.12,'tejaClara',cubiertas);
       // Remate circular de la portada principal, no el escudo nacional detallado.
       const s=new THREE.Shape();s.moveTo(-2.2,0);s.lineTo(-2.2,.8);s.absarc(0,.8,2.2,Math.PI,0,true);s.lineTo(2.2,0);s.closePath();extruir(s,.5,'cal',4.5,12.3,26.75);

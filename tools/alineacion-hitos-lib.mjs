@@ -7,6 +7,8 @@
  * el error de calce del eje se cancela en `saleM` (no en `hitoM`, que es la distancia al propio eje).
  */
 
+import { CUBIERTA } from '../src/techos.js'
+
 /** La tolerancia de fachada de R3. */
 export const TOLERANCIA_M = 0.5
 /** Hasta dónde se busca el frente a cada lado del eje: más lejos, el hito no da a esa calle. */
@@ -32,6 +34,9 @@ const cajaDe = (ps) => [
   Math.max(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1])),
 ]
 const seTocan = (a, b, m) => a[0] <= b[2] + m && b[0] <= a[2] + m && a[1] <= b[3] + m && b[1] <= a[3] + m
+
+/** Las cubiertas sin las dos caras del alero: el vuelo sobresale hasta 0,8 m de la pared, y la línea de fachada es la pared. */
+export const sinVuelo = (triangulos) => triangulos.filter(({ tipo }) => tipo !== CUBIERTA.ALERO && tipo < CUBIERTA.VOLADA)
 
 /** ¿La caja de unos puntos toca `caja` ([x0, y0, x1, y1])? Un eje largo la atraviesa sin tener vértices adentro. */
 export const tocaCaja = (puntos, caja) => seTocan(cajaDe(puntos), caja, 0)

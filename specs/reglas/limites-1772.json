@@ -48,13 +48,95 @@
     {
       "regla": "R9",
       "elemento": "las-mercedes",
-      "tipo": "solar vacío",
-      "evidencia": "La marca va en el píxel [9062 · 5887] del mosaico de 1936, el del templo de Las Mercedes; su hito nace en la época de 1889. En 1772 el rótulo dice «Convento de La Merced» y en 1843, «La Merced», y **ninguno de los dos está modelado**: el hito en pie más cercano es \"altagracia\", a 193,6 m del punto. Los cuatro planos coinciden en el lugar dentro del calce de cada uno —en 1772 el símbolo cae unos 20 m al noroeste, con un calce de 18,7 m; en 1843 el recuadro en blanco está en el lugar, aunque la letra E de la leyenda («La Merced») cae una cuadra al oeste—, así que dan el lugar y no el contorno. Las dudas de la propia marca ya lo dicen: «En 1772 y 1843 la marca no tiene edificio: del convento colonial no hay descripción y en 1843 el templo actual estaba en obra». Medido sobre los datos publicados (release datos-2026-12-01-1bc80d4) con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1772 y en 1843 el punto no cae sobre ningún techo de casa genérica ni sobre el recinto de ningún hito. Contra la calzada, y acá está lo peor de este par: con el campo de distancia de las calles de 1772 (datos/calles-1772.json, núcleo de 4 m) el punto queda a 0,4 m del eje de calle más cercano, o sea **dentro del núcleo de calzada**, que es exactamente lo que R9 prohíbe («no en la calle»). En 1843, la calzada de la época no se midió: el repositorio solo publica campo de calles de 1772 (datos/calles-1772.json), así que de 1843, 1889 y 1911 no hay con qué medirla.",
-      "motivo": "Solar vacío (#566): medido con tools/solares-vacios.mjs sobre el release datos-2026-12-05-5d5bf49, el punto no cae sobre ninguna casa genérica en pie (techo ni huella) ni sobre la planta o el recinto de ningún hito en pie. En 1772 y 1843 el hito no está en pie y la marca toma su origen, que cae en la calzada de 1772. Correrla 5,6 m al sur-suroeste la pondría sobre las casas, pero la marca sale del hito a propósito (#244: el ancla puesta a mano caía 100 m al oeste del templo), así que se deja el punto del templo. El convento de La Merced estuvo en pie en 1772 y el templo actual estaba en obra en 1843, así que la marca se queda, pero su punto —puesto sobre el templo de 1936— cae en la calzada de 1772. No se levanta volumen porque del convento colonial no hay descripción y del templo en obra de 1843 no hay planta.",
-      "cierre": "Dos cosas, y la primera no necesita fuente nueva: mover el punto fuera del núcleo de calzada de 1772, hacia el interior de la manzana del templo, y volver a medirlo con el campo de calles de esa época. La segunda es una planta del convento colonial o del templo en obra, con fuente (el IPC, Catálogo del Patrimonio Cultural Venezolano 2004-2007, municipio Libertador, «Lo construido», pp. 150-151, describe el templo actual pero no el convento): con ella se instala el hito y el límite se retira.",
-      "fecha": "2026-12-01",
+      "tipo": "hito pendiente",
+      "evidencia": "La marca va en el píxel [9057,9 · 5865,9] del mosaico de 1936, dentro de la nave del templo de Las Mercedes, 10 m adentro de su fachada y 4 m al oeste del eje; su hito nace en la época de 1889. En 1772 el rótulo dice «Convento de La Merced» y en 1843, «La Merced», y **ninguno de los dos está modelado**: el hito en pie más cercano es \"altagracia\", a 193,6 m del punto. Los cuatro planos coinciden en el lugar dentro del calce de cada uno —en 1772 el símbolo cae unos 20 m al noroeste, con un calce de 18,7 m; en 1843 el recuadro en blanco está en el lugar, aunque la letra E de la leyenda («La Merced») cae una cuadra al oeste—, así que dan el lugar y no el contorno. Las dudas de la propia marca ya lo dicen: «En 1772 y 1843 la marca no tiene edificio: del convento colonial no hay descripción y en 1843 el templo actual estaba en obra». Medido el 2026-12-22 sobre el release datos-2026-12-21-c00660c con tools/solares-vacios-lib.mjs: en 1772 y en 1843 el punto cae sobre el techo de una casa genérica (la 569) y en ninguna de las dos sobre el recinto de un hito; desde 1889 cae sobre la planta de \"las-mercedes\". Contra la calzada: queda a 8,5 m del eje de calle de 1772 más cercano (tools/geo/referencias/1772-calles-1936.json, núcleo de 4 m), fuera de la calle. Hasta el #979 el punto era el origen del hito, el pie de la fachada de 1857, y en 1772 quedaba a 0,4 m de ese eje. En 1843 la calzada de la época no se midió: el repositorio solo publica campo de calles de 1772.",
+      "motivo": "El convento de La Merced estuvo en pie en 1772 y el templo actual estaba en obra en 1843, así que la marca se queda, sobre casas genéricas y con el aviso de ubicación aproximada en el rótulo y en la ficha (#979). No se levanta volumen porque del convento colonial no hay descripción y del templo en obra de 1843 no hay planta.",
+      "cierre": "Una planta del convento colonial o del templo en obra, con fuente (el IPC, Catálogo del Patrimonio Cultural Venezolano 2004-2007, municipio Libertador, «Lo construido», pp. 150-151, describe el templo actual pero no el convento): con ella se instala el hito y el límite se retira.",
+      "fecha": "2026-12-22",
       "pr": "https://github.com/grunch/caracas/pull/481",
-      "issue": "https://github.com/grunch/caracas/issues/447"
+      "issue": "https://github.com/grunch/caracas/issues/979"
+    }
+  ],
+  "cruces": [
+    {
+      "regla": "R10",
+      "elemento": "puente-1772-1",
+      "tipo": "puente dibujado sin modelo",
+      "evidencia": "El plano de 1772 interrumpe el agua con un rectángulo rojo rayado en el píxel (767, 591) del original, [7870, 7551] del mosaico de 1936 (cauce «caroata» de tools/geo/referencias/1772-cauces.json).",
+      "motivo": "El plano prueba que ahí se cruzaba, pero no da largo, alto, material ni nombre, y ninguna fuente leída los da para 1772. El sitio dibuja el agua continua y corta la calle; no se inventa el tablero.",
+      "cierre": "Una descripción o una vista del puente anterior a 1780, con medida o material y licencia establecida.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "puente-1772-2",
+      "tipo": "puente dibujado sin modelo",
+      "evidencia": "El plano de 1772 interrumpe el agua con un rectángulo rojo rayado en el píxel (968, 624) del original, [8171, 6798] del mosaico de 1936 (cauce «padrones» de tools/geo/referencias/1772-cauces.json).",
+      "motivo": "El plano prueba que ahí se cruzaba, pero no da largo, alto, material ni nombre, y ninguna fuente leída los da para 1772. El sitio dibuja el agua continua y corta la calle; no se inventa el tablero.",
+      "cierre": "Una descripción o una vista del puente anterior a 1780, con medida o material y licencia establecida.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "puente-1772-3",
+      "tipo": "puente dibujado sin modelo",
+      "evidencia": "El plano de 1772 interrumpe el agua con un rectángulo rojo rayado en el píxel (1103, 632) del original, [8303, 6343] del mosaico de 1936 (cauce «padrones» de tools/geo/referencias/1772-cauces.json).",
+      "motivo": "El plano prueba que ahí se cruzaba, pero no da largo, alto, material ni nombre, y ninguna fuente leída los da para 1772. El sitio dibuja el agua continua y corta la calle; no se inventa el tablero.",
+      "cierre": "Una descripción o una vista del puente anterior a 1780, con medida o material y licencia establecida.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0035",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «caroata» en [7642, 8698] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0047",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «catuche» en [10504, 7555] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0062",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «padrones» en [8366, 5792] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0064",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «padrones» en [8104, 5441] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0066",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «catuche» en [9366, 5700] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
     }
   ]
 }

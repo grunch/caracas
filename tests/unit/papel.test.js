@@ -56,6 +56,9 @@ describe('el papel antes de la ciudad: la hoja en tinta de cada época', () => {
     const fn = cuerpo('papelDeEpoca')
     expect(fn).toContain('vec3 ciudad = mix(blanco, LAVADO_CALZADA, 0.6 * calle.x);')
     expect(fn).toContain('ciudad = mix(ciudad, TINTA_PLUMA, 0.75 * calle.y);')
+    // las quebradas de la época cortan sus calles y se dibujan también dentro de la ciudad (#977); sin ellas, nada cambia
+    expect(fn).toContain('calle *= 1.0 - aguaDeEpoca.z * s.r;')
+    expect(fn).toContain('ciudad = mix(ciudad, TINTA_PLUMA, 0.8 * aguas * aguaDeEpoca.z);')
     expect(fn).toContain('if (tinte >= 1.0) return mix(ciudad, papel, talCual);') // y adentro no se graba el valle
     expect(fn).toContain('vec3 c3 = mix(blanco, ciudad, tinte);')
     // la hoja (papel) solo vuelve en 1936 o donde está el plano de la época (talCual)

@@ -33,6 +33,6 @@ export function plazaBolivarModelo(p,{anio=1889,capa='jardin'}={}){
     const g=o.geometry.clone().applyMatrix4(o.matrixWorld)
     // La terraza toma el plano del DEM en todos los vértices, igual que antes.
     // Los pies bajo cero prolongan el zócalo hasta el terreno; suelo superior no se hunde.
-    p.en(0,.25,0).siguiendo().geo(g,{color:o.material.color.toArray(),mat:MAT.LISO})
+    p.en(0,.25,0).siguiendo().geo(g,{color:o.material.color.toArray(),mat:o.userData.mat==='teja'?MAT.TEJA:MAT.LISO})
   })
 }

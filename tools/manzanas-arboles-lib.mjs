@@ -38,3 +38,32 @@ export function sinArbolesBajoTechos(manzanas,techos){
  const cajas=cajasDe(techos),bajo=bajoAlguno(cajas)
  return manzanas.map(m=>{if(!m.arboles?.some(bajo))return m;return {...m,arboles:m.arboles.filter(a=>!bajo(a))}})
 }
+
+/** ¿Está el pie del árbol en alguna calle? `ejes` en px, `anchoM` de pared a pared, `metro` m por px. */
+function enAlgunaCalle({ejes,anchoM,metro}){
+ const radio=anchoM/2/metro
+ const tramos=ejes.flatMap(e=>e.slice(1).map((b,k)=>({a:e[k],b})))
+ return ({x,y})=>tramos.some(({a,b})=>{
+  if(x<Math.min(a[0],b[0])-radio||x>Math.max(a[0],b[0])+radio||y<Math.min(a[1],b[1])-radio||y>Math.max(a[1],b[1])+radio)return false
+  const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=l2?Math.min(1,Math.max(0,((x-a[0])*dx+(y-a[1])*dy)/l2)):0
+  return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<radio
+ })
+}
+const enPie=(a,epoca)=>a.nace<=epoca&&(!a.muere||a.muere>epoca)
+
+/** Los árboles en pie en `epoca` con el pie en una calle (#978). */
+export function arbolesEnCalzada(arboles,{epoca,...calles}){
+ const enCalle=enAlgunaCalle(calles)
+ return arboles.filter(a=>enPie(a,epoca)&&enCalle(a))
+}
+
+/** El arbolado sin los que están en una calle de `epoca`, también silvestres y del plano de 1936 (#978): el que atraviesa
+ * la época pierde solo ese tramo, y las demás quedan como estaban (R12). Devuelve un arreglo nuevo. */
+export function sinArbolesEnCalzada(arboles,{epoca,...calles}){
+ const quitar=new Set(arbolesEnCalzada(arboles,{epoca,...calles}))
+ return arboles.flatMap(a=>{
+  if(!quitar.has(a))return [a]
+  const antes=a.nace<epoca?[{...a,muere:epoca}]:[]
+  return !a.muere||a.muere>epoca+1?[...antes,{...a,nace:epoca+1}]:antes
+ })
+}

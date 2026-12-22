@@ -43,6 +43,7 @@
         "1936": "«Plaza de Candelaria»: canteros verdes, x 11041–11194, y 6954–7102, con el ensanche al sureste delante de la iglesia.",
         "1946": "Los mismos canteros."
       },
+      "tierra_1772_1843": "Contorno del #967 (CANDELARIA_TIERRA_PX en src/hitos/datos/plazas-historicas.js): el cuadro de 1936, puesto en 1772, tapaba 73 m de la calle del oeste (tramo L1772-0029:X1772-0171-E1772-0019) y dejaba pasto delante de la iglesia. Los trazos del plano de 1772 van de (11098, 6946) a (11053, 7113) y a (11216, 7133). El contorno los sigue ajustado al mapa: a 5 m de los ejes de las calles del oeste y del sur, hasta las casas del norte y del sureste y la fachada de la iglesia. En 1843 vale el mismo: el blanco de Jesurún llega a las mismas manzanas y a la iglesia.",
       "r13": "Ninguna manzana de ninguna época cruza el cuadro."
     }
   }
