@@ -150,7 +150,7 @@ export const FICHAS_CENTRO = Object.freeze({
     dudas: 'La única descripción hallada del edificio de 1924 (un gran patio con mostradores de mármol) está en una nota de 2026 de la Fundación Arquitectura y Ciudad que declara haberse hecho con apoyo de una IA y no trae fuente: no se usa. La demolición es de 1983 según la misma fundación, que lo da como muy probable. No se halló dónde estuvo el banco antes de 1911.',
   },
   altagracia: {
-    textos: [[1, 'La iglesia del noroeste del casco. En 1772 la reconstruían después del terremoto de 1766 (Cámara de Caracas). Entre ella y las Carmelitas estaban la casa parroquial, con su huerta, y el cementerio, cerrado en 1825 (Rafael Valery); no se dibujan, porque nadie dice cómo eran. Letra G de la leyenda del plano de 1843; templo II en el de 1889; «Iglesia de Altagracia» en el de 1936.']],
+    textos: [[1, 'La iglesia del noroeste del casco. En 1772 la reconstruían después del terremoto de 1766 (Cámara de Caracas). Entre ella y las Carmelitas estuvieron «antiguamente» la casa parroquial, con su huerta, y el cementerio, cerrado en 1825 (Rafael Valery, sin decir desde cuándo); no se dibujan, porque nadie dice cómo eran. Letra G de la leyenda del plano de 1843; templo II en el de 1889; «Iglesia de Altagracia» en el de 1936.']],
     dudas: 'No se halló cómo era la iglesia en cada época: va la misma en todas. En 1772 da a la calle, como en el plano; desde 1843 va unos 8 m más adentro, como en el de 1936.',
   },
   'palacio-municipal': {

@@ -40,7 +40,10 @@ describe('Altagracia en 1772 (#968)', () => {
 
   test('la reserva cubre la iglesia en las seis épocas y, solo en 1772, se lleva la casa de la franja del sur', () => {
     for (const e of EPOCAS) {
-      expect(reserva(e).some((z) => puntoEnPoligono(centro(planta(e)[0]), z)), `${e}`).toBe(true)
+      const [iglesia] = planta(e)
+      const [cx, cy] = centro(iglesia)
+      const esquinas = iglesia.map(([x, y]) => [x + (cx - x) * 0.01, y + (cy - y) * 0.01]) // apenas adentro: las dos pueden coincidir
+      for (const p of esquinas) expect(reserva(e).some((z) => puntoEnPoligono(p, z)), `${p} en ${e}`).toBe(true)
       expect(reserva(e).some((z) => puntoEnPoligono(centro(CASA_512), z)), `${e}`).toBe(e === 1)
     }
   })
