@@ -32,31 +32,51 @@ function sumarTramo(cobertura, fila, ancho, a, b, peso) {
   }
 }
 
-/** Cuánto de cada texel (0 … 1) es agua. Par-impar por cuerpo (sus huecos quedan secos); los cuerpos se suman. */
+/** Los tramos [a, b) de una línea, sin encimarse: la unión. */
+function fundir(tramos) {
+  const fundidos = []
+  for (const [a, b] of [...tramos].sort((p, q) => p[0] - q[0])) {
+    const ultimo = fundidos.at(-1)
+    if (ultimo && a <= ultimo[1]) fundidos[fundidos.length - 1] = [ultimo[0], Math.max(ultimo[1], b)]
+    else fundidos.push([a, b])
+  }
+  return fundidos
+}
+
+/** Los cortes de un cuerpo con cada línea: Map línea → [x…] (texeles), sin ordenar. */
+function cortesPorLinea(anillos, aTexel, lineas) {
+  const cortes = new Map()
+  for (const anillo of anillos) {
+    const p = anillo.map(aTexel)
+    p.forEach(([ax, ay], k) => {
+      const [bx, by] = p[(k + 1) % p.length]
+      const [arriba, abajo] = ay < by ? [ay, by] : [by, ay]
+      for (let l = Math.max(0, Math.ceil(arriba - 0.5)); l + 0.5 < abajo && l < lineas; l++) {
+        if (!cortes.has(l)) cortes.set(l, [])
+        cortes.get(l).push(ax + ((l + 0.5 - ay) * (bx - ax)) / (by - ay))
+      }
+    })
+  }
+  return cortes
+}
+
+/** Cuánto de cada texel (0 … 1) es agua: la unión de los cuerpos, cada uno par-impar (sus huecos quedan secos). */
 export function coberturaDeAgua(cuerpos, [x0, y0, x1, y1], ancho, alto) {
   const cobertura = new Float32Array(ancho * alto)
-  const aTexel = ([x, y]) => [((x - x0) * ancho) / (x1 - x0), ((y - y0) * alto * LINEAS_POR_TEXEL) / (y1 - y0)]
+  const lineas = alto * LINEAS_POR_TEXEL
+  const aTexel = ([x, y]) => [((x - x0) * ancho) / (x1 - x0), ((y - y0) * lineas) / (y1 - y0)]
+  const tramos = new Map()
   for (const anillos of cuerpos) {
-    const cortes = new Map()
-    for (const anillo of anillos) {
-      const p = anillo.map(aTexel)
-      p.forEach(([ax, ay], k) => {
-        const [bx, by] = p[(k + 1) % p.length]
-        const [arriba, abajo] = ay < by ? [ay, by] : [by, ay]
-        for (let l = Math.max(0, Math.ceil(arriba - 0.5)); l + 0.5 < abajo && l < alto * LINEAS_POR_TEXEL; l++) {
-          if (!cortes.has(l)) cortes.set(l, [])
-          cortes.get(l).push(ax + ((l + 0.5 - ay) * (bx - ax)) / (by - ay))
-        }
-      })
-    }
-    for (const [l, xs] of cortes) {
+    for (const [l, xs] of cortesPorLinea(anillos, aTexel, lineas)) {
       xs.sort((a, b) => a - b)
-      for (let k = 0; k + 1 < xs.length; k += 2) {
-        sumarTramo(cobertura, Math.floor(l / LINEAS_POR_TEXEL), ancho, xs[k], xs[k + 1], 1 / LINEAS_POR_TEXEL)
-      }
+      if (!tramos.has(l)) tramos.set(l, [])
+      for (let k = 0; k + 1 < xs.length; k += 2) tramos.get(l).push([xs[k], xs[k + 1]])
     }
   }
-  return cobertura.map((v) => Math.min(1, v))
+  for (const [l, deLaLinea] of tramos) {
+    for (const [a, b] of fundir(deLaLinea)) sumarTramo(cobertura, Math.floor(l / LINEAS_POR_TEXEL), ancho, a, b, 1 / LINEAS_POR_TEXEL)
+  }
+  return cobertura
 }
 
 /** El canal de calles y el del agua en una imagen de tres: R distancia al eje · G agua · B sin uso. */

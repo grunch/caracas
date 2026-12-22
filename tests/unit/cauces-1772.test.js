@@ -1,6 +1,7 @@
 // #977: en 1772 el agua del sitio es la del plano de 1772, continua, y no la máscara de 1936 a trozos.
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { PASOS } from '../../tools/datos-pasos.mjs'
 import { MARGEN_ORILLA_M } from '../../src/hidrografia-epocas.js'
 
 const leer = (ruta) => JSON.parse(readFileSync(new URL(`../../${ruta}`, import.meta.url), 'utf8'))
@@ -50,4 +51,13 @@ describe('los cauces de 1772 (tools/geo/referencias/1772-cauces.json)', () => {
     for (const c of cauces.cruces) expect(c.puente === null || puentes.has(c.puente)).toBe(true)
     for (const c of cauces.cauces.filter((x) => x.procedencia === 'inferido')) expect(c.motivo.length).toBeGreaterThan(20)
   })
+})
+
+test('los pasos que leen los cauces los declaran: si cambian, npm run datos los vuelve a correr', () => {
+  const declara = { 'calles-1772': 'tools/agua-epoca-lib.mjs', arboles: 'tools/arboles-agua-lib.mjs', 'arboles-1946': 'tools/arboles-agua-lib.mjs' }
+  for (const [id, codigo] of Object.entries(declara)) {
+    const paso = PASOS.find((p) => p.id === id)
+    expect(paso.entradas, id).toContain('tools/geo/referencias/1772-cauces.json')
+    expect(paso.codigo, id).toContain(codigo)
+  }
 })
