@@ -104,7 +104,14 @@ def test_el_ala_que_el_terreno_taparia_queda_de_patio():
     assert tipos(quitar_enterradas(casa(RECTA), METRO, cuesta(.2))) == [FRENTE, PATIO, PATIO]
 
 
-def test_la_crujia_del_frente_nunca_se_quita():
+def test_solo_cuenta_el_terreno_bajo_lo_que_queda_del_ala():
+    # la casa recortada a 18 m de fondo conserva su marco de 30: el terreno de más atrás ya no es suyo
+    recortada = casa([[0, 0], [20, 0], [20, 18], [0, 18]])
+    assert tipos(quitar_enterradas(recortada, METRO, cuesta(.18))) == [FRENTE, LATERAL_IZQ, LATERAL_DER]
+    assert tipos(quitar_enterradas(recortada, METRO, cuesta(.3))) == [FRENTE, PATIO, PATIO]
+
+
+def test_la_crujia_del_frente_no_se_quita_por_enterrada():
     assert FRENTE in tipos(quitar_enterradas(casa(RECTA), METRO, cuesta(-1)))
 
 
