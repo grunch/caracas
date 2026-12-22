@@ -18,7 +18,9 @@ if(!entrada||!arbolesEntrada||!salida)throw Error('Uso: node tools/retiro-manzan
 const leer=async p=>JSON.parse(await readFile(p,'utf8'))
 const EDIFICADO_1772='fuentes/derivados/1936/edificado-1772.png' // lo que el plano de 1772 pinta edificado, ya calzado
 const RELIEVE='public/datos/relieve.bin' // con él se quitan las alas que el terreno taparía
-const [datos,base,meta,tramos,calles1772,unidades]=await Promise.all([leer(entrada),leer('fuentes/derivados/epocas/manzanas-1772-informe.json'),leer('fuentes/derivados/1936/mosaico.json'),leer('fuentes/derivados/1936/tramos.json'),leer('tools/geo/referencias/1772-calles-1936.json'),leer('tools/geo/referencias/1772-unidades.json')])
+const [datos,base,meta,tramos,calles1772,unidades,cauces]=await Promise.all([leer(entrada),leer('fuentes/derivados/epocas/manzanas-1772-informe.json'),leer('fuentes/derivados/1936/mosaico.json'),leer('fuentes/derivados/1936/tramos.json'),leer('tools/geo/referencias/1772-calles-1936.json'),leer('tools/geo/referencias/1772-unidades.json'),leer('tools/geo/referencias/1772-cauces.json')])
+if(cauces.huella_calce!==calles1772.huella_calce)throw Error('Los cauces y las calles de 1772 tienen calces distintos: regenerar las referencias')
+const agua=[...cauces.reserva,...cauces.agua_1936] // el lecho con su orilla: ni casas ni árboles (#977)
 const r=spawnSync(process.env.PY??'.venv/bin/python',['tools/geo/retiro_manzanas.py'],{input:JSON.stringify({manzanas:base.manzanas,metros:Number(distancia),metro:meta.metro}),encoding:'utf8',maxBuffer:128*1024*1024})
 if(r.error||r.status!==0)throw Error(r.error?.message??r.stderr)
 // Ningún hito sobre una manzana (specs/13, R13): la que un hito ocupa se retira entera, sin casas, árboles ni suelo.
@@ -32,7 +34,7 @@ manzanas=manzanas.map(m=>{const cantidadCasas=casasDeManzana1772({id:m.id,distan
 // Ninguna casa ni árbol de 1772 en las calles que dibuja el sitio, de pared a pared (R2 y R4, #799, #970): las mismas que pinta el suelo
 // (public/plano/calles-1772.png, tools/calles-epoca-lib.mjs), no las de la referencia de la fase 3.
 const ejesCalzada=tramosDibujables(calles1772).map(t=>t.puntos)
-manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,1),metro:meta.metro,ejesCalzada,nucleoCalzadaM:ANCHO_CALLE_1772_M,depurar1772:EDIFICADO_1772,relieve:RELIEVE})
+manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,1),metro:meta.metro,ejesCalzada,nucleoCalzadaM:ANCHO_CALLE_1772_M,agua,depurar1772:EDIFICADO_1772,relieve:RELIEVE})
 const {ciudad,informe}=integrarManzanas1772(datos,manzanas,{metro:meta.metro,reemplazarTodo:true})
 const bytes=await readFile(arbolesEntrada),arboles=[]
 for(let o=0;o<bytes.length;o+=8){const vida=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:vida&7,muere:(vida>>3)&7,silvestre:!!(vida&64)})}

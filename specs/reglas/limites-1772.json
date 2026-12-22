@@ -68,5 +68,87 @@
       "pr": "https://github.com/grunch/caracas/pull/481",
       "issue": "https://github.com/grunch/caracas/issues/447"
     }
+  ],
+  "cruces": [
+    {
+      "regla": "R10",
+      "elemento": "puente-1772-1",
+      "tipo": "puente dibujado sin modelo",
+      "evidencia": "El plano de 1772 interrumpe el agua con un rectángulo rojo rayado en el píxel (767, 591) del original, [7870, 7551] del mosaico de 1936 (cauce «caroata» de tools/geo/referencias/1772-cauces.json).",
+      "motivo": "El plano prueba que ahí se cruzaba, pero no da largo, alto, material ni nombre, y ninguna fuente leída los da para 1772. El sitio dibuja el agua continua y corta la calle; no se inventa el tablero.",
+      "cierre": "Una descripción o una vista del puente anterior a 1780, con medida o material y licencia establecida.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "puente-1772-2",
+      "tipo": "puente dibujado sin modelo",
+      "evidencia": "El plano de 1772 interrumpe el agua con un rectángulo rojo rayado en el píxel (968, 624) del original, [8171, 6798] del mosaico de 1936 (cauce «padrones» de tools/geo/referencias/1772-cauces.json).",
+      "motivo": "El plano prueba que ahí se cruzaba, pero no da largo, alto, material ni nombre, y ninguna fuente leída los da para 1772. El sitio dibuja el agua continua y corta la calle; no se inventa el tablero.",
+      "cierre": "Una descripción o una vista del puente anterior a 1780, con medida o material y licencia establecida.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "puente-1772-3",
+      "tipo": "puente dibujado sin modelo",
+      "evidencia": "El plano de 1772 interrumpe el agua con un rectángulo rojo rayado en el píxel (1103, 632) del original, [8303, 6343] del mosaico de 1936 (cauce «padrones» de tools/geo/referencias/1772-cauces.json).",
+      "motivo": "El plano prueba que ahí se cruzaba, pero no da largo, alto, material ni nombre, y ninguna fuente leída los da para 1772. El sitio dibuja el agua continua y corta la calle; no se inventa el tablero.",
+      "cierre": "Una descripción o una vista del puente anterior a 1780, con medida o material y licencia establecida.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0035",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «caroata» en [7642, 8698] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0047",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «catuche» en [10504, 7555] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0062",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «padrones» en [8366, 5792] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0064",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «padrones» en [8104, 5441] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    },
+    {
+      "regla": "R10",
+      "elemento": "L1772-0066",
+      "tipo": "cruce sin documentar",
+      "evidencia": "El eje de la calle corta el cauce «catuche» en [9366, 5700] del mosaico de 1936, y el plano de 1772 no dibuja puente ahí.",
+      "motivo": "No se sabe si se pasaba por un vado, por un puente que el plano omite o si la calle terminaba en la orilla: el sitio corta la calle en el agua y no afirma ninguno de los tres.",
+      "cierre": "Una fuente de la época que diga cómo se pasaba.",
+      "fecha": "2026-12-22",
+      "issue": "https://github.com/grunch/caracas/issues/977"
+    }
   ]
 }

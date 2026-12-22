@@ -1,6 +1,6 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, Mesh, BufferAttribute,
-  CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter,
+  CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter, RGFormat,
 } from 'three'
 import { cargarPak } from './pak.js'
 import { cargarIndiceCampos, rutaCampo } from './campos-textura.js'
@@ -277,6 +277,13 @@ async function cargarCampo(url, señal) {
   return t
 }
 
+/** Las calles de una época y, si los trae, sus cauces (`conMipmap`). Son dos canales: en RG ocupan la mitad de memoria. */
+async function cargarCallesYAgua(url, conMipmap) {
+  const t = await (conMipmap ? cargarTextura(url, false) : cargarCampo(url))
+  t.format = RGFormat
+  return t
+}
+
 function ponerTextura(uniforme, t) {
   const anterior = uniforme.value
   uniforme.value = t
@@ -546,7 +553,7 @@ Promise.all([crecePedido, indicePlanos])
     pedirMascaras() // el agua, para la hoja en tinta de antes de 1936
     // las calles de 1772 sobre el suelo liso de su época (src/calles-epoca.js); con ?planos se ve el plano de la época
     if (!params.has('planos')) {
-      cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: cargarCampo })
+      cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: cargarCallesYAgua })
         .then(() => pedirCuadro(3))
         .catch((e) => console.warn(`calles de época: ${e.message}`))
       if (colorObjetivo > 0 || U.uColor.value > 0) pedirSueloManzanas()

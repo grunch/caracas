@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 import numpy as np
+from shapely.geometry import Point
 
 from casas_1772 import depurar, es_resto, leer_relieve, quitar_cunas, quitar_enterradas, sobre_edificado
 
@@ -117,3 +118,13 @@ def test_el_relieve_se_lee_bilineal_como_en_el_visor(tmp_path):
     archivo.write_bytes(np.array([2, 1, 100, 200], '<u2').tobytes())  # 2 × 1 celdas: 10 m y 20 m
     altura = leer_relieve(archivo, 20, 10, exageracion=1)
     assert [altura(x, 5) for x in (0, 5, 10, 15, 20)] == [10, 10, 15, 20, 20]
+
+
+def test_lo_vedado_junta_la_calle_y_el_agua():
+    """Una casa no se levanta sobre una quebrada (#977): el agua se recorta como la calle, con sus islas libres."""
+    from manzanas_completas import vedado
+    lecho = [[[0, 0], [100, 0], [100, 40], [0, 40]], [[40, 10], [60, 10], [60, 30], [40, 30]]]
+    v = vedado([[[200, 0], [200, 100]]], 8, [lecho], 0.5)
+    assert v.contains(Point(10, 20)) and v.contains(Point(205, 50))
+    assert not v.contains(Point(50, 20)) and not v.contains(Point(220, 50))
+    assert vedado(None, None, [], 0.5) is None

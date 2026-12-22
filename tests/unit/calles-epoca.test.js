@@ -44,6 +44,23 @@ describe('las calles de una época: dónde van y cuándo rigen', () => {
   })
 })
 
+describe('el agua de la época viaja con sus calles (#977)', () => {
+  const puestas = (meta) => {
+    const { U } = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50, 50] }, metro: 1, mapa: null })
+    ponerCallesDeEpoca(U, meta, { isTexture: true }, { plano: PLANO, epocas: EPOCAS })
+    return U
+  }
+
+  test('solo si el campo la trae: con uno viejo, de un canal, sigue el agua de siempre', () => {
+    expect(puestas({ ...META, agua: 'tools/geo/referencias/1772-cauces.json' }).uCallesAgua.value).toBe(1)
+    expect(puestas(META).uCallesAgua.value).toBe(0)
+  })
+
+  test('en su época y dentro de su caja sustituye el agua de 1936; en lo demás, no toca nada', () => {
+    expect(GLSL_CALLES).toMatch(/aguaDeEpoca = vec3\(.+, rige \* adentro \* uCallesAgua\);/)
+  })
+})
+
 describe('el material arranca sin calles de época', () => {
   test('textura de 1×1 lejos de toda calle (255), rectángulo de la hoja entera y ninguna época', () => {
     const { U } = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50, 50] }, metro: 1, mapa: null })
@@ -62,7 +79,7 @@ describe('GLSL_CALLES', () => {
 
   test('fuera de su rectángulo no hay calle, y la distancia se lee con la fila 0 al norte', () => {
     expect(GLSL_CALLES).toContain('step(0.0, local.x) * step(local.x, 1.0) * step(0.0, local.y) * step(local.y, 1.0)')
-    expect(GLSL_CALLES).toContain('texture2D(uCalles, vec2(local.x, 1.0 - local.y)).r')
+    expect(GLSL_CALLES).toContain('uvCampo = vec2(local.x, 1.0 - local.y);')
   })
 
   test('la calzada se pinta con el ancho documentado de 1772, de pared a pared (#970, #971)', () => {

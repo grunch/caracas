@@ -47,3 +47,10 @@ def test_la_plazuela_de_san_pablo_abre_en_1772_el_frente_de_la_iglesia():
     (u0249,) = [Polygon(u['poligono']) for u in referencia['unidades'] if u['id'] == 'U1843-0249']
     assert plazuela.intersection(u0249).area / plazuela.union(u0249).area > 0.5
     assert plazuela.centroid.distance(u0249.centroid) * metro < 18.7
+
+
+def test_las_plazuelas_calzadas_estan_al_dia():
+    """1772-plazuelas-1936.json, que lee el suelo del sitio, sale de este módulo (#973)."""
+    import json
+    from plazuelas import CALZADAS, calzadas
+    assert json.loads(CALZADAS.read_text(encoding='utf-8')) == calzadas()
