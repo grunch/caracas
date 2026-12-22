@@ -7,7 +7,7 @@ test('los pavimentos respetan los modos del visor', async ({page})=>{
   for (const [modo,activo] of [['pesado',true],['graficos=clasico',false],['minimo',false]]) {
     await page.goto('/?sinintro&sinsw&'+modo)
     await page.waitForFunction(()=>window.lab?.ready && lab.hitos)
-    expect(await page.evaluate(()=>lab.hitos.material.fragmentShader.includes('tierraPisada'))).toBe(activo)
+    expect(await page.evaluate(()=>lab.hitos.material.defines.PAVIMENTOS===1)).toBe(activo)
   }
   expect(errores).toEqual([])
 })
