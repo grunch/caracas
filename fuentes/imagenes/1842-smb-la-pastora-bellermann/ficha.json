@@ -1,0 +1,26 @@
+{
+  "titulo": "Kirche La Pastora in Caracas, dibujo de Ferdinand Konrad Bellermann (1842)",
+  "pie": "La iglesia de La Pastora en 1842, treinta años después del terremoto, dibujada por Ferdinand Bellermann.",
+  "año_representado": 1842,
+  "año": 1842,
+  "fecha": "1842",
+  "autor": "Ferdinand Konrad Bellermann (1814–1889)",
+  "institucion": "Kupferstichkabinett, Staatliche Museen zu Berlin (SZ Bellermann 115); foto: Volker-H. Schneider",
+  "url_fuente": "https://search.smb.museum/object/obj-1401080",
+  "url_descarga": "https://search.smb.museum/media/images/originals/403/005/5403816.40019505.jpg",
+  "licencia": "Public domain (Public Domain Mark 1.0, según el museo)",
+  "dominio_publico": true,
+  "publicar": false,
+  "verificacion_dp": "Ficha del museo (2026-12-22): Ferdinand Konrad Bellermann (1814–1889), 1842, lápiz, 25,2 × 35,0 cm, Public Domain Mark 1.0. Autor muerto en 1889: más de 100 años. Reproducción fiel de una obra en dos dimensiones.",
+  "ancho": 5934,
+  "alto": 4252,
+  "formato": "JPEG",
+  "tipo": "vista (dibujo a lápiz)",
+  "epocas": [
+    2
+  ],
+  "marcas": [
+    "la-pastora"
+  ],
+  "notas": "Vista hacia el norte. Una torre de dos cuerpos con cúpula al oeste; a su lado, dos arcos y muros sin techo; delante, al este, una capilla baja de teja con una puerta en arco, y una cruz sobre un pedestal. Al pie, a mano: «La Pastora / Caracas d 13 Sept / 42» (lectura nuestra). Es la referencia del hito de La Pastora en 1843 (docs/la-pastora-por-epocas.md). No se publica en el sitio: las fotos publicables se bajan de Wikimedia Commons (tests/unit/fotos-lib.test.js) y esta viene del museo."
+}
