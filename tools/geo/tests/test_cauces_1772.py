@@ -79,3 +79,10 @@ def test_el_agua_de_1936_solo_queda_fuera_de_la_zona_del_plano():
     zona = Polygon([(0, 0), (150, 0), (150, 300), (0, 300)])
     cuerpos = c.anillos_de_mascara(agua, [0, 0, 300, 300], zona)
     assert cuerpos and min(x for cuerpo in cuerpos for x, _ in cuerpo[0]) >= 149
+
+
+def test_la_caja_incluye_los_lechos_que_salen_de_la_zona():
+    zona = Polygon([(100, 100), (300, 100), (300, 300), (100, 300)])
+    lecho = Polygon([(40, 90), (120, 90), (120, 110), (40, 110)])
+    assert c.caja_de(zona, [lecho], 10, 400) == [30, 80, 310, 400]
+    assert c.caja_de(zona, [Polygon([(-5, 90), (120, 90), (120, 110)])], 10, 400)[0] == 0

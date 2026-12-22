@@ -216,6 +216,13 @@ describe('soloCalles: en 1772 es calle lo que el plano dibuja como calle (#972)'
     expect(leer(conHito, 172, 140, caja)).toBe(leer(campo, 172, 140, caja)) // el solar de atrás sigue verde
   })
 
+  test('un edificio a más de 16 m, el tope del campo, no abre paso en la manzana junto al eje', () => {
+    const lejano = [[250, 250], [262, 250], [262, 262], [250, 262]]
+    const pegado = [[[102, 20], [102, 260]]] // el eje, dentro de la manzana
+    const [sin, con] = [[], [lejano]].map((edificios) => soloCalles(campo, caja, { ejes: pegado, edificios, metro: METRO }))
+    for (const x of [102, 104, 106]) expect(leer(con, x, 140, caja)).toBe(leer(sin, x, 140, caja))
+  })
+
   test('el claustro encerrado por las alas de un hito también es de tierra', () => {
     const alas = [[[110, 110], [170, 110], [170, 122], [110, 122]], [[110, 158], [170, 158], [170, 170], [110, 170]],
       [[110, 110], [122, 110], [122, 170], [110, 170]], [[158, 110], [170, 110], [170, 170], [158, 170]]]
