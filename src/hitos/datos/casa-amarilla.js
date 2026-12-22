@@ -11,8 +11,10 @@ const FACHADA = 49 // de norte a sur, la del plano (el estudio la dibuja de 46)
 const MEDIDAS = { fachada: FACHADA, fondo: FONDO }
 // La planta es la de los muros: los balcones y las cornisas vuelan sobre la calle, no la ocupan.
 const planta = [rectanguloPx(marco, FONDO, FACHADA)]
-// El solar suma, atrás y a los lados, los aleros propios y los de las vecinas.
-const suprime = [rectanguloPx(marco, FONDO + 3, FACHADA + 3)]
+// El solar suma holgura para los aleros solo hacia las vecinas (oeste y sur). En los frentes a la calle queda a ras: la
+// cuadra de 1772 lo absorbe al regenerar y su línea de fachada se correría con él (tools/solar-hitos.mjs).
+const HOLGURA = 1.5
+const suprime = [rectanguloPx(marco, FONDO + HOLGURA, FACHADA + HOLGURA, -HOLGURA / 2, HOLGURA / 2)]
 export const casaAmarilla = Object.freeze({
   id: 'casa-amarilla', nombre: 'Casa Amarilla', ...marco, nace: 1, muere: 0,
   planta, suprime,
