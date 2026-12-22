@@ -63,3 +63,39 @@ La misma cadena, con los mismos derivados del 9 de diciembre, corrida sin este c
 Con los datos publicados las casas de 1772 siguen en la línea vieja: el lado nuevo de la cuadra aparece al regenerar desde
 `manzanas-1772`. Lo que queda por encima de 0,5 m es la línea de las casas del generador, y no el
 edificio, que está donde lo dibuja el plano de 1936.
+
+## Catedral y Palacio Episcopal (#964)
+
+El plano de 1936 dibuja la iglesia como un recuadro blanco que llega a la calle del norte, con la torre en la esquina de La
+Torre. Al sur de la nave sigue un cuerpo de 49 m de fondo.
+
+- **Posición:** la nave estaba unos 5 m al sur de la dibujada. Se corre al norte y la torre vuelve a hacer la esquina.
+- **Tamaño:** el pie sur del cuerpo bajo sí estaba en su sitio, así que ese cuerpo se ensancha de 14,5 a 19 m y se alarga de
+  46 a 49 m. El largo de la nave (78 m) coincide con el de OpenStreetMap.
+- **Palacio:** la planta es ahora la de los muros, sin balcones, y la fachada va sobre el borde de la manzana.
+- **Eje:** el de 1772 cruzaba la línea de la fachada en diagonal. Ahora corre a unos 4 m, y dobla hacia el cruce de La Torre
+  en los últimos 15 m.
+- **Casas del generador:** la del norte (techo 840) desaparece en todas las épocas, bajo la nave. La que quedaba entre la
+  Catedral y el Palacio (techo 845) desaparece en 1772.
+
+En ese hueco de 10,6 m va el muro bajo con portada que muestra el grabado de 1867, a continuación del cuerpo del sur. Es
+una continuidad hacia atrás. Qué había detrás no lo dice ninguna fuente y queda como patio. Desde 1843 sigue ahí la casa del
+generador.
+
+| Frente | Antes | Con los datos publicados | Con los datos regenerados |
+| --- | --- | --- | --- |
+| Catedral a la plaza, 1772 | sale 3,7 m, en la calzada | sale 1,5 m, fuera de la calzada | sale 1,7 m, fuera de la calzada |
+| Catedral al norte, 1772 | hundida 5,2 m, con el techo 840 delante | 0,2 m, en línea | 0,2 m, en línea |
+| Palacio a la plaza, 1772 | sale 2,8 m, en la calzada | en línea | 0,2 m, en línea |
+| Palacio al sur, 1772 | sale 1,1 m | en línea | 0,5 m, en línea |
+| Catedral a la plaza, 1843 a 1946 | sale 2 m, en la calzada | sale 1 m, en la calzada | en la calzada; sale 3,1 m de 1911 a 1946 |
+| Palacio a la plaza, 1843 a 1946 | sale 3,1 m, en la calzada | sale 0,7 m, en la calzada | en la calzada; sale 2,8 m de 1911 a 1946 |
+
+La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Sin ellas, en 1936 la
+Catedral salía 4 m y el Palacio 5,1 m. En esos años, al norte, la Catedral queda 2,2 m hundida (12,8 m sin las ramas) y con
+dos o tres casas del generador delante.
+
+El metro y medio que le queda a la Catedral se mide en la esquina, donde el eje dobla hacia un cruce que el calce de 1772 pone unos 4 m al
+este del centro de la calle de 1936. Mover ese cruce correría las cuatro manzanas que lo comparten. Desde 1843 la causa es
+otra: el eje de la calle de 1936 (`C1936-1242`) pasa a 1 o 2 m de la fachada, y no por el centro de la calle que dibuja el
+plano. Queda por corregir en la red de 1936.

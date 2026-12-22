@@ -33,16 +33,15 @@ medianera, los dos patios, las cubiertas y los colores. La aplicación de la pos
 
 ## Implantación y render
 
-- **Ancla** (9096, 6917,5), `EJE_DAMERO`, en el centro del palacio. Equivale a a = 18 m, b = 55 m del marco de la
-  Catedral: la fachada queda sobre la línea de la de la Catedral (el borde oeste de la manzana) y el lado sur sobre el
-  borde de la manzana frente a la calle de Gradillas a San Jacinto, a unos 9 m del cuerpo sur de la Catedral. Calce
-  cotejado superponiendo la planta al mosaico de 1936; la posición fina queda en `verificar`.
+- **Ancla** (9097,1, 6918,6), `EJE_DAMERO`, en el centro del palacio. La fachada queda sobre el borde oeste de la manzana,
+  en la línea de la de la Catedral, y el lado sur sobre el borde frente a la calle de Gradillas a San Jacinto, a unos
+  10 m del cuerpo sur de la Catedral (#964; `docs/hitos-plaza-1772.md`). La posición fina queda en `verificar`.
 - **Orientación**: el estudio decía «+Z norte/plaza», pero en el plano el palacio está en el lado este de la plaza y
   mira al **oeste**. El adaptador (`src/hitos/palacio-arzobispal.js`) gira −90° (`p.en(0, 0, 0, −π/2)`): +Z del
   estudio → −a (oeste) y +X → +b (sur). Para que la fachada lateral (balcones, distribución hipotética) quede sobre la
   calle del sur y no contra la Catedral, la copia (`src/hitos/palacio-arzobispal-modelo.js`) la pasa a +X y deja la
   medianera ciega en −X (norte). Un giro no basta: el estudio la tenía del otro lado.
-- **Planta y supresión**: 38,6 × 35,8 m, con los balcones sobre la plaza; no pisa la Catedral ni la plaza. La
+- **Planta y supresión**: 36,2 × 34,6 m, de muro a muro; los balcones vuelan sobre la calle; no pisa la Catedral ni la plaza. La
   supresión apaga las casas genéricas desde 1772.
 - Todo entra en la única malla de hitos con colores lineales; los faldones con `MAT.TEJA` (uv en metros, como las
   casas), el resto con `MAT.LISO`. Se liberan las geometrías y materiales temporales.

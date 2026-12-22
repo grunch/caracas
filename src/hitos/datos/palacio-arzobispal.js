@@ -1,12 +1,12 @@
 import { EJE_DAMERO, rectanguloPx } from './marco.js'
 
 // El centro del palacio: la esquina suroeste de la manzana de la Catedral, entre su cuerpo sur y Las Gradillas.
-// El plano de 1936 no rotula el palacio: la fachada va sobre la línea de la de la Catedral (a = 0 en su marco) y el
-// lado sur, sobre el borde de la manzana frente a la calle de Gradillas a San Jacinto. Equivale a a = 18, b = 55 m
-// del marco de la Catedral (9079, 6803).
-const marco = { x: 9096, y: 6917.5, eje: EJE_DAMERO }
-// 36,6 m de fondo (a, este–oeste) más los balcones sobre la plaza, y 34,6 m de fachada (b, norte–sur).
-const planta = [rectanguloPx(marco, 38.6, 35.8, -0.6, 0.35)]
+// El plano de 1936 no rotula el palacio: la fachada va sobre el borde de la manzana a la plaza, en la línea de la de la
+// Catedral, y el lado sur, sobre el borde frente a la calle de Gradillas a San Jacinto (#964; docs/hitos-plaza-1772.md).
+const marco = { x: 9097.1, y: 6918.6, eje: EJE_DAMERO }
+// 36,6 m de fondo (a, este–oeste) y 34,6 m de fachada (b, norte–sur), de muro a muro: los balcones vuelan sobre la calle.
+// Al fondo se descuentan 0,4 m: es la medianera con la casa vecina del este (espesor supuesto).
+const planta = [rectanguloPx(marco, 36.2, 34.6, -0.2)]
 export const palacioArzobispal = Object.freeze({
   id: 'palacio-arzobispal', nombre: 'Palacio Arzobispal', ...marco, nace: 1, muere: 0,
   planta, suprime: planta,
