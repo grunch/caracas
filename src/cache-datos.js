@@ -163,17 +163,20 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     return respuesta
   }
 
-  async function datoGuardadoPrimero(pedido, ruta, huellas, enSegundoPlano) {
-    const sha = huellas.get(ruta)
-    const d = { nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido, opciones: { cache: 'no-cache' }, dato: { ruta, sha } }
-    return (await guardado(d.nombre, d.clave)) ?? entregar(await pedir(pedido, d.opciones), enSegundoPlano, d)
+  const sinCache = { cache: 'no-cache' }
+  const app = (pedido, clave) => ({ nombre: CACHE_APP, clave, pedido })
+  const dato = (pedido, ruta, sha) => ({
+    nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido, dato: { ruta, sha },
+  })
+  async function guardadoPrimero(d, enSegundoPlano) {
+    return (await guardado(d.nombre,d.clave)) ??
+      entregar(await pedir(d.pedido, d.dato ? sinCache : undefined), enSegundoPlano, d)
   }
 
-  /** De la red, y se guarda; si la red falla, lo guardado. */
   async function redPrimero(pedido, clave, enSegundoPlano, vigente = () => true) {
-    const d = { nombre: CACHE_APP, clave, pedido, opciones: { cache: 'no-cache' }, cambia: true }
+    const d = { ...app(pedido, clave), cambia: true }
     try {
-      const respuesta = await pedir(pedido, d.opciones)
+      const respuesta = await pedir(pedido, sinCache)
       return vigente() ? entregar(respuesta, enSegundoPlano, d) : respuesta
     } catch (e) {
       const copia = await guardado(CACHE_APP, clave)
@@ -183,10 +186,6 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   }
 
   /** El JS con hash: lo guardado; si no está, de la red, y se guarda. */
-  async function appGuardadaPrimero(pedido, clave, enSegundoPlano) {
-    return (await guardado(CACHE_APP, clave)) ?? entregar(await pedir(pedido), enSegundoPlano, { nombre: CACHE_APP, clave, pedido })
-  }
-
   async function leerHuellas(enSegundoPlano, turnoDeLectura) {
     // Dos pestañas pueden renovar en paralelo. Solo la última renovación puede guardar el manifiesto
     // y retirar datos. Si la anterior llega tarde, sus lectores también usan la renovación vigente.
@@ -235,11 +234,11 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       // la página, el manifiesto y el JS con hash se reconocen sin las huellas: no esperan el manifiesto
       const clase = claseDePedido({ url, metodo, navegacion }, { raiz, huellas: SIN_HUELLAS })
       if (clase === 'pagina' || clase === 'manifiesto') return redPrimero(pedido, url, aparte)
-      if (clase === 'app') return appGuardadaPrimero(pedido, url, aparte)
+      if (clase === 'app') return guardadoPrimero(app(pedido, url), aparte)
       const ruta = rutaEnElSitio(url, raiz)
       if (metodo !== 'GET' || ruta === null) return null
       const huellas = await this.huellas({ enSegundoPlano: aparte })
-      return huellas.has(ruta) ? datoGuardadoPrimero(pedido, ruta, huellas, aparte) : null
+      return huellas.has(ruta) ? guardadoPrimero(dato(pedido, ruta, huellas.get(ruta)), aparte) : null
     },
     /**
      * Guarda lo que la página ya bajó en esta visita (`urls`): en la primera, el service worker toma la página
@@ -252,11 +251,11 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       for (const url of urls) {
         const clase = claseDePedido({ url }, { raiz, huellas })
         let d
-        if (clase === 'app') d = { nombre: CACHE_APP, clave: url, pedido: url }
+        if (clase === 'app') d = app(url, url)
         else if (clase === 'dato') {
           const ruta = rutaEnElSitio(url, raiz)
           const sha = huellas.get(ruta)
-          d = { nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido: url, dato: { ruta, sha } }
+          d = dato(url,ruta,sha)
         } else continue
         try {
           if (!(await guardado(d.nombre, d.clave)) && !guardando.has(d.clave)) await turno(d.clave, () => bajarYGuardar(d))
@@ -274,12 +273,13 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
      */
     async limpiarApp(urls, { quien, ventanas }) {
       const vigentes = new Set(huellasDelBuild)
+      const esAsset = (url) => rutaEnElSitio(url, raiz)?.startsWith('assets/')
       const esViejo = (url) => {
-        if (!rutaEnElSitio(url, raiz)?.startsWith('assets/')) return false
+        if (!esAsset(url)) return false
         const huella = huellaDeAsset(new URL(url).pathname)
         return huella !== null && !vigentes.has(huella)
       }
-      const suyos = urls.filter((url) => rutaEnElSitio(url, raiz)?.startsWith('assets/'))
+      const suyos = urls.filter(esAsset)
       if (!quien || !vigentes.size || !suyos.length || suyos.some(esViejo)) return 0
       const abiertas = await ventanas()
       if (abiertas.length !== 1 || abiertas[0] !== quien) return 0

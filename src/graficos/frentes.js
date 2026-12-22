@@ -9,7 +9,11 @@ const CAMPOS = 19
 export function registrarFrentes(mapa, paquete) {
   if (paquete.frentes) {
     for (const [id,celda] of paquete.frentes) {
-      if (mapa.has(id)) mapa.get(id).bloques.push(...celda.bloques)
+      if (mapa.has(id)) {
+        const previa=mapa.get(id)
+        previa.bloques.push(...celda.bloques)
+        previa.radio=Math.max(previa.radio,celda.radio)
+      }
       else mapa.set(id,celda)
     }
     return
@@ -24,6 +28,8 @@ export function registrarFrentes(mapa, paquete) {
     const [x,z,x1,z1]=anterior
     const u=Math.floor((x+x1)/2/LADO), w=Math.floor((z+z1)/2/LADO), id=u+','+w
     if (!mapa.has(id)) mapa.set(id,{x:(u+.5)*LADO,z:(w+.5)*LADO,bloques:[]})
+    const c=mapa.get(id)
+    c.radio=Math.max(c.radio??LADO*.71,Math.hypot(x-c.x,z-c.z),Math.hypot(x1-c.x,z1-c.z))
     if (!bloques.has(id)) bloques.set(id,[])
     bloques.get(id).push(...anterior)
   }
@@ -60,6 +66,6 @@ export function* frentesVivos(celda, epoca) {
     const pretil=estilo>=1 && estilo<=3
     yield {origen:[x-desde*eje[0],z-desde*eje[1]],eje,normal:[signo*eje[1],-signo*eje[0]],ancla:[ax,az],
       vida:[nace,fin],desde,hasta,largo,altoPiso,pisos,estilo,semilla,patio:uso===-2,
-      vuelo:pretil?0:Math.max(0,uso-1),pretil:pretil?subida*pisos/(info%256):0}
+      vuelo:pretil?0:Math.max(0,uso-Math.floor(uso)),caida:Math.max(0,Math.floor(uso)-1)/1000,pretil:pretil?subida*pisos/(info%256):0}
   }
 }

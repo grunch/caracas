@@ -196,7 +196,7 @@ export const GLSL_FACHADA = /* glsl */ `
     losas(c, k, estilo, piso, pisos, y, w2);
     if (n > 0.5 && t > m.remate) vano(c, k, tipoDeVano(m, estilo, sem, i, n, piso), m, estilo, semilla, sem, i, piso, p, x, y, w2);
     porche(c, k, estilo, i, n, piso, x, y, p, w2);
-#ifdef ACABADO_VANOS
+#ifdef CON_REMATE
     remate(c, k, estilo, semilla, m, x, p, u, t, w2);
 #endif
     return mix(lejos, vec4(c, clamp(k, 0.0, 1.0)), cerca);

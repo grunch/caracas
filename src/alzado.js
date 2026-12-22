@@ -232,8 +232,10 @@ function tramoDePared({ casa, a, b, largo, n, aLaCalle }, t0, t1, salida) {
   const pared = (t) => [t * largo, conVanos ? largo : 0, altoPiso]
   const vuelo = f && aLaCalle ? vueloDe(casa, f) : 0
   const vuela = vuelo > 0 && f.caida[0] * n[0] + f.caida[1] * n[1] > HACIA_AFUERA && !hayVecinaAfuera(casa, p0, p1, n, vuelo)
-  // En paredes aTecho.z queda libre. -1 medianera, -2 patio, 1 + vuelo efectivo en la calle.
-  const uso = aLaCalle ? 1 + (vuela ? vuelo : 0) : -1
+  // En paredes aTecho.z queda libre. -1 medianera, -2 patio, calle positiva.
+  // La parte entera guarda 1 + caída en mm y la fracción el vuelo (siempre < 1 m).
+  const caida = vuela ? f.tan * vuelo * (n[0]*f.caida[0]+n[1]*f.caida[1]) : 0
+  const uso = aLaCalle ? 1 + Math.ceil(caida*1000) + (vuela ? vuelo : 0) : -1
   const lisa = [0, 0, plan.altoPiso]
   muro(salida, p0, p1, [0, 0], arriba, n, pared(t0), pared(t1), pretil ? [0, pretil] : null, uso)
   // la cara de adentro de lo que sobresale del tejado (pretil, tapia)
