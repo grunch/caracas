@@ -148,7 +148,7 @@ export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null,
  * `U`: los uniforms de la ciudad. `vista()`: { dist, y } de lo que mira la cámara (src/camara.js).
  * `limite`: { x0, z0, x1, z1 }, la hoja. `distanciaDeFoco()`: distancia para la bruma si se pausa el mapa.
  */
-export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
+export function crearAcabado({ gradacion, renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
   const tamaño = new Vector2()
   let sombras = null
   let lienzo = null
@@ -192,7 +192,7 @@ export function crearAcabado({ renderer, scene, camera, U, ajustes, limite, vist
         uColor: U.uColor,
       },
       vertexShader: VERTICE_ACABADO,
-      fragmentShader: FRAGMENTO_ACABADO,
+      fragmentShader: gradacion ? gradacion(FRAGMENTO_ACABADO) : FRAGMENTO_ACABADO,
       depthTest: false,
       depthWrite: false,
     })

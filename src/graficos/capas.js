@@ -1,9 +1,10 @@
+import { instalarLuz, gradacion } from './iluminacion.js'
 import { ampliarBosque, paisaje } from './vegetacion.js'
 import { instalarPavimentos } from './pavimentos.js'
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
-export async function cargarCapas({ params, minimo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
+export async function cargarCapas({ params, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
   const graficos = elegirGraficos(params, minimo)
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
@@ -21,6 +22,7 @@ export async function cargarCapas({ params, minimo, conTorre, conLaboratorio, co
   ])
   const entorno = conAcabados && !conTorre ? instalarPavimentos(ciudad) : null
   if(entorno) { paisaje(ciudad.material); entorno.bosque=m=>ampliarBosque(m,opciones.liviano) }
+  if(entorno) { instalarLuz(ciudad,cielo); entorno.gradacion=gradacion }
   if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
   const detalle = arquitectura.ampliarDetalle(piloto, opciones)
   torre?.usarDetalleGeneral()
