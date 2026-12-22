@@ -574,6 +574,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.AU72.CZ | Casas de 1772 fuera de la calzada (#799, auditoría #800) | T82.AU72.SP | retiro-1772 recorta las casas contra el núcleo de las calles que pinta el suelo; puerta tools/techos-en-calzada-1772.mjs (16 → 0). Pide regenerar los datos. | 🔄 PR #806 abierto, prueba humana pendiente |
 | T82.AU72.AL | Puerta de alineación de los hitos con la línea de fachada (#961, auditoría #960) | T82.AU72.CZ | `tools/alineacion-hitos.mjs`: por hito y época, cuánto se sale o se hunde respecto de sus vecinas y qué casas le quedan delante; lo que ya fallaba, en `specs/reglas/alineacion-hitos.json`. | 🔄 [PR #981](https://github.com/grunch/caracas/pull/981) abierto, prueba humana pendiente |
 | T82.AU72.SJ | San Jacinto en la línea de sus dos calles (#966, auditoría #960) | T82.AU72.AL | En 1772 y 1843 el claustro va en la línea de las casas (estaba 13 m hundido al norte y salía 3,7 m al este) y su reserva se lleva los restos de casas del hueco. Pide regenerar los datos. | 🔄 [PR #984](https://github.com/grunch/caracas/pull/984) abierto, prueba humana pendiente |
+| T82.AU72.CA | La Plaza de La Candelaria de tierra, entre las calles y la iglesia (#967, auditoría #960) | T82.AU72.SJ | En 1772 y 1843 deja de ser la losa de 1936, que tapaba 73 m de la calle del oeste: suelo a ras con el contorno que cerca el plano de 1772. Pide regenerar los datos. | 🔄 [PR #986](https://github.com/grunch/caracas/pull/986) abierto, prueba humana pendiente |
 
 ## Riesgos que el plan vigila
 
