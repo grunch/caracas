@@ -1,0 +1,3652 @@
+{
+ "alcance": "Los frentes de hito que ya fallaban la puerta de #961 (tools/alineacion-hitos.mjs). No son excepciones aceptadas, sino deuda medida: la puerta falla con lo que no está aquí y con lo que empeora. Al arreglar un hito, se saca su fila con --registrar.",
+ "pak_sha256": "7118e823f236a583972476815b58d0691cc34d2181bf737ecbeeb070d138ec6d",
+ "frentes": [
+  {
+   "clave": "catedral·1772·L1772-0015:X1772-0077-X1772-0078",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 3.7
+  },
+  {
+   "clave": "catedral·1772·L1772-0053:X1772-0078-X1772-0095",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -5.2
+  },
+  {
+   "clave": "san-francisco·1772·L1772-0013:X1772-0058-X1772-0059",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 8.8
+  },
+  {
+   "clave": "san-francisco·1772·L1772-0047:X1772-0042-X1772-0059",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.4
+  },
+  {
+   "clave": "altagracia·1772·L1772-0011:X1772-0045-X1772-0046",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8
+  },
+  {
+   "clave": "casa-amarilla·1772·L1772-0013:X1772-0060-X1772-0061",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 8.5
+  },
+  {
+   "clave": "casa-amarilla·1772·L1772-0053:X1772-0044-X1772-0061",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "casa-amarilla·1772·L1772-0053:X1772-0061-X1772-0078",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "capitolio·1772·L1772-0011:X1772-0042-X1772-0043",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "capitolio·1772·L1772-0013:X1772-0059-X1772-0060",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 3.1
+  },
+  {
+   "clave": "capitolio·1772·L1772-0047:X1772-0042-X1772-0059",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "palacio-arzobispal·1772·L1772-0015:X1772-0077-X1772-0078",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 2.8
+  },
+  {
+   "clave": "palacio-arzobispal·1772·L1772-0050:X1772-0077-X1772-0094",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.1
+  },
+  {
+   "clave": "san-pablo·1772·L1772-0043:X1772-0187-X1772-0040",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -10.8
+  },
+  {
+   "clave": "convento-san-francisco·1772·L1772-0047:X1772-0042-X1772-0059",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.3
+  },
+  {
+   "clave": "san-mauricio·1772·L1772-0013:X1772-0061-X1772-0062",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.8
+  },
+  {
+   "clave": "san-mauricio·1772·L1772-0056:X1772-0062-X1772-0079",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.1
+  },
+  {
+   "clave": "san-jacinto·1772·L1772-0019:X1772-0109-X1772-0110",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 3.7
+  },
+  {
+   "clave": "san-jacinto·1772·L1772-0050:X1772-0094-X1772-0110",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -13
+  },
+  {
+   "clave": "carmelitas-celdas·1772·L1772-0011:X1772-0045-X1772-0046",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.7
+  },
+  {
+   "clave": "san-felipe-neri·1772·L1772-0015:X1772-0073-X1772-0074",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3
+  },
+  {
+   "clave": "san-felipe-neri·1772·L1772-0043:X1772-0057-X1772-0074",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.7
+  },
+  {
+   "clave": "casas-primeras-letras·1772·L1772-0015:X1772-0079-X1772-0080",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2
+  },
+  {
+   "clave": "catedral·1843·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "catedral·1843·C1936-1256",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4.9
+  },
+  {
+   "clave": "san-francisco·1843·C1936-1081",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 0.7
+  },
+  {
+   "clave": "san-francisco·1843·C1936-1083",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.8
+  },
+  {
+   "clave": "san-francisco·1843·C1936-1147",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "san-francisco·1843·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "altagracia·1843·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "la-pastora·1843·C1936-922",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "la-pastora·1843·C1936-964",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "casa-amarilla·1843·C1936-1105",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "casa-amarilla·1843·C1936-1182",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 8.5
+  },
+  {
+   "clave": "capitolio·1843·C1936-1005",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4.9
+  },
+  {
+   "clave": "capitolio·1843·C1936-1019",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.8
+  },
+  {
+   "clave": "capitolio·1843·C1936-1081",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "capitolio·1843·C1936-1082",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-1083",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-1088",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-1090",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 5.7
+  },
+  {
+   "clave": "capitolio·1843·C1936-1097",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "capitolio·1843·C1936-1154",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-1167",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.6
+  },
+  {
+   "clave": "capitolio·1843·C1936-1168",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 17.9
+  },
+  {
+   "clave": "capitolio·1843·C1936-1169",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-1170",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1843·C1936-2345",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -12.2
+  },
+  {
+   "clave": "palacio-arzobispal·1843·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 3.1
+  },
+  {
+   "clave": "hospital-caridad·1843·C1936-966",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.4
+  },
+  {
+   "clave": "hospital-caridad·1843·C1936-977",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.5
+  },
+  {
+   "clave": "hospital-caridad·1843·C1936-994",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "candelaria·1843·C1936-1790",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 8.2
+  },
+  {
+   "clave": "candelaria·1843·C1936-1809",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.8
+  },
+  {
+   "clave": "candelaria·1843·C1936-2387",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 13.1
+  },
+  {
+   "clave": "san-pablo·1843·C1936-993",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11
+  },
+  {
+   "clave": "san-pablo·1843·C1936-1009",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -11.2
+  },
+  {
+   "clave": "san-pablo·1843·C1936-1031",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -12.4
+  },
+  {
+   "clave": "convento-san-francisco·1843·C1936-1083",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -11.5
+  },
+  {
+   "clave": "san-mauricio·1843·C1936-1189",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -9.3
+  },
+  {
+   "clave": "san-mauricio·1843·C1936-1206",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": 0
+  },
+  {
+   "clave": "san-jacinto·1843·C1936-1311",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -13.6
+  },
+  {
+   "clave": "carmelitas·1843·C1936-1122",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 1.3
+  },
+  {
+   "clave": "carmelitas·1843·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "carmelitas-celdas·1843·C1936-1126",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.1
+  },
+  {
+   "clave": "cuadra-bolivar·1843·C1936-1016",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.4
+  },
+  {
+   "clave": "cuadra-bolivar·1843·C1936-1034",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "san-felipe-neri·1843·C1936-1161",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.7
+  },
+  {
+   "clave": "san-felipe-neri·1843·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -13
+  },
+  {
+   "clave": "convento-dominicas·1843·C1936-1155",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -2.8
+  },
+  {
+   "clave": "san-lazaro·1843·C1936-1589",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -2.8
+  },
+  {
+   "clave": "san-lazaro·1843·C1936-1590",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-lazaro·1843·C1936-1594",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 7.8
+  },
+  {
+   "clave": "san-lazaro·1843·C1936-1601",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 12.6
+  },
+  {
+   "clave": "cementerio-britanico·1843·C1936-904",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.2
+  },
+  {
+   "clave": "cementerio-britanico·1843·C1936-945",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -0.7
+  },
+  {
+   "clave": "catedral·1889·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "catedral·1889·C1936-1256",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4.9
+  },
+  {
+   "clave": "san-francisco·1889·C1936-1081",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 0.7
+  },
+  {
+   "clave": "san-francisco·1889·C1936-1147",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "san-francisco·1889·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "altagracia·1889·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "santa-capilla·1889·C1936-1189",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -13.8
+  },
+  {
+   "clave": "santa-capilla·1889·C1936-1206",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": 0
+  },
+  {
+   "clave": "santa-teresa·1889·C1936-1127",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.2
+  },
+  {
+   "clave": "santa-teresa·1889·C1936-1161",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.6
+  },
+  {
+   "clave": "santa-teresa·1889·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -6.7
+  },
+  {
+   "clave": "la-pastora·1889·C1936-922",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "la-pastora·1889·C1936-964",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "teatro-municipal·1889·C1936-993",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7.4
+  },
+  {
+   "clave": "teatro-municipal·1889·C1936-1009",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 9.5
+  },
+  {
+   "clave": "teatro-municipal·1889·C1936-1031",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -17.1
+  },
+  {
+   "clave": "casa-amarilla·1889·C1936-1105",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "casa-amarilla·1889·C1936-1182",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 8.5
+  },
+  {
+   "clave": "capitolio·1889·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.8
+  },
+  {
+   "clave": "capitolio·1889·C1936-1019",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.8
+  },
+  {
+   "clave": "capitolio·1889·C1936-1081",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "capitolio·1889·C1936-1082",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1889·C1936-1088",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1889·C1936-1090",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 5.7
+  },
+  {
+   "clave": "capitolio·1889·C1936-1097",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1889·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "capitolio·1889·C1936-1154",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1889·C1936-1167",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.6
+  },
+  {
+   "clave": "capitolio·1889·C1936-1168",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 17.9
+  },
+  {
+   "clave": "capitolio·1889·C1936-1169",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1889·C1936-1170",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-arzobispal·1889·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 3.1
+  },
+  {
+   "clave": "hospital-vargas·1889·C1936-1377",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hospital-vargas·1889·C1936-1429",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 23.6
+  },
+  {
+   "clave": "hospital-vargas·1889·C1936-1430",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hospital-vargas·1889·C1936-1493",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "hospital-caridad·1889·C1936-966",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.4
+  },
+  {
+   "clave": "hospital-caridad·1889·C1936-977",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.5
+  },
+  {
+   "clave": "hospital-caridad·1889·C1936-994",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "universidad·1889·C1936-986",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.9
+  },
+  {
+   "clave": "universidad·1889·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.4
+  },
+  {
+   "clave": "universidad·1889·C1936-2345",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "rotunda·1889·C1936-1077",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -10.1
+  },
+  {
+   "clave": "rotunda·1889·C1936-1100",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.5
+  },
+  {
+   "clave": "hijos-de-dios·1889·C1936-1059",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hijos-de-dios·1889·C1936-1060",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "matadero-san-martin·1889·C1936-1555",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.1
+  },
+  {
+   "clave": "matadero-san-martin·1889·C1936-1617",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "candelaria·1889·C1936-1790",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 8.2
+  },
+  {
+   "clave": "candelaria·1889·C1936-1809",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.8
+  },
+  {
+   "clave": "candelaria·1889·C1936-2387",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 13.1
+  },
+  {
+   "clave": "las-mercedes·1889·C1936-1231",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.4
+  },
+  {
+   "clave": "san-carlos·1889·C1936-1286",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 10.5
+  },
+  {
+   "clave": "cuadra-bolivar·1889·C1936-1016",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.4
+  },
+  {
+   "clave": "cuadra-bolivar·1889·C1936-1034",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "templo-masonico·1889·C1936-1281",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "corazon-de-jesus·1889·C1936-1513",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "corazon-de-jesus·1889·C1936-1514",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "corazon-de-jesus·1889·C1936-1518",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "corazon-de-jesus·1889·C1936-1538",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.3
+  },
+  {
+   "clave": "corazon-de-jesus·1889·C1936-1539",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.7
+  },
+  {
+   "clave": "casa-beneficencia·1889·C1936-1155",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.2
+  },
+  {
+   "clave": "casa-beneficencia·1889·C1936-1160",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.1
+  },
+  {
+   "clave": "san-lazaro·1889·C1936-1590",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-lazaro·1889·C1936-1594",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 7.8
+  },
+  {
+   "clave": "san-lazaro·1889·C1936-1601",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.3
+  },
+  {
+   "clave": "ministerio-hacienda·1889·C1936-1122",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.7
+  },
+  {
+   "clave": "ministerio-hacienda·1889·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "cementerio-britanico·1889·C1936-896",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.1
+  },
+  {
+   "clave": "cementerio-britanico·1889·C1936-904",
+   "fallas": [
+    "sale",
+    "casa delante"
+   ],
+   "saleM": 9.2
+  },
+  {
+   "clave": "cementerio-aleman·1889·C1936-900",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.7
+  },
+  {
+   "clave": "cementerio-aleman·1889·C1936-904",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.7
+  },
+  {
+   "clave": "gasometro·1889·C1936-1144",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "tranvias-bolivar·1889·C1936-1888",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -15.1
+  },
+  {
+   "clave": "tranvias-bolivar·1889·C1936-1891",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 15.8
+  },
+  {
+   "clave": "tranvias-bolivar·1889·C1936-1892",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "casa-de-moneda-cuno·1889·C1936-1184",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 5.1
+  },
+  {
+   "clave": "escuela-politecnica·1889·C1936-954",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 0.9
+  },
+  {
+   "clave": "club-venezuela·1889·C1936-1210",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.3
+  },
+  {
+   "clave": "club-venezuela·1889·C1936-1219",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "catedral·1911·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "catedral·1911·C1936-1256",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4.9
+  },
+  {
+   "clave": "san-francisco·1911·C1936-1081",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 0.7
+  },
+  {
+   "clave": "san-francisco·1911·C1936-1147",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "san-francisco·1911·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "altagracia·1911·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "santa-capilla·1911·C1936-1189",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7.4
+  },
+  {
+   "clave": "santa-capilla·1911·C1936-1206",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": 0.1
+  },
+  {
+   "clave": "santa-teresa·1911·C1936-1127",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.2
+  },
+  {
+   "clave": "santa-teresa·1911·C1936-1161",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.6
+  },
+  {
+   "clave": "santa-teresa·1911·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "la-pastora·1911·C1936-922",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "la-pastora·1911·C1936-964",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "teatro-municipal·1911·C1936-993",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7.4
+  },
+  {
+   "clave": "teatro-municipal·1911·C1936-1009",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 9.5
+  },
+  {
+   "clave": "teatro-municipal·1911·C1936-1031",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -17.1
+  },
+  {
+   "clave": "casa-amarilla·1911·C1936-1105",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "casa-amarilla·1911·C1936-1182",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 8.5
+  },
+  {
+   "clave": "capitolio·1911·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.8
+  },
+  {
+   "clave": "capitolio·1911·C1936-1019",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.8
+  },
+  {
+   "clave": "capitolio·1911·C1936-1081",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "capitolio·1911·C1936-1082",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1911·C1936-1088",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1911·C1936-1090",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 5.7
+  },
+  {
+   "clave": "capitolio·1911·C1936-1097",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1911·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "capitolio·1911·C1936-1154",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1911·C1936-1168",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 34
+  },
+  {
+   "clave": "capitolio·1911·C1936-1169",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1911·C1936-1170",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-arzobispal·1911·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 3.1
+  },
+  {
+   "clave": "hospital-vargas·1911·C1936-1377",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 27.6
+  },
+  {
+   "clave": "hospital-vargas·1911·C1936-1429",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 23.6
+  },
+  {
+   "clave": "hospital-vargas·1911·C1936-1430",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hospital-vargas·1911·C1936-1493",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "hospital-linares·1911·C1936-1908",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 22.8
+  },
+  {
+   "clave": "universidad·1911·C1936-986",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.9
+  },
+  {
+   "clave": "universidad·1911·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.4
+  },
+  {
+   "clave": "universidad·1911·C1936-2345",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "circo-metropolitano·1911·C1936-887",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11
+  },
+  {
+   "clave": "circo-metropolitano·1911·C1936-897",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.9
+  },
+  {
+   "clave": "rotunda·1911·C1936-1077",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -10.1
+  },
+  {
+   "clave": "rotunda·1911·C1936-1100",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.5
+  },
+  {
+   "clave": "hijos-de-dios·1911·C1936-1059",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hijos-de-dios·1911·C1936-1060",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "matadero-san-martin·1911·C1936-1555",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.1
+  },
+  {
+   "clave": "matadero-san-martin·1911·C1936-1617",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "matadero-san-martin·1911·C1936-1668",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 7
+  },
+  {
+   "clave": "cerveceria-nacional·1911·C1936-1891",
+   "fallas": [
+    "sale",
+    "calzada",
+    "casa delante"
+   ],
+   "saleM": 7.3
+  },
+  {
+   "clave": "cerveceria-nacional·1911·C1936-1901",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 8.9
+  },
+  {
+   "clave": "san-jose·1911·C1936-1690",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.8
+  },
+  {
+   "clave": "san-jose·1911·C1936-1716",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7.8
+  },
+  {
+   "clave": "candelaria·1911·C1936-1790",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 8.2
+  },
+  {
+   "clave": "candelaria·1911·C1936-1809",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.8
+  },
+  {
+   "clave": "candelaria·1911·C1936-2387",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.1
+  },
+  {
+   "clave": "las-mercedes·1911·C1936-1231",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.4
+  },
+  {
+   "clave": "palacio-municipal·1911·C1936-1167",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-municipal·1911·C1936-1169",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "palacio-municipal·1911·C1936-1181",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.5
+  },
+  {
+   "clave": "mercado-san-jacinto·1911·C1936-1311",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "mercado-san-jacinto·1911·C1936-1362",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -13.7
+  },
+  {
+   "clave": "teatro-nacional·1911·C1936-1111",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -9.3
+  },
+  {
+   "clave": "teatro-nacional·1911·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.3
+  },
+  {
+   "clave": "instituto-anatomico·1911·C1936-1520",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 4.6
+  },
+  {
+   "clave": "cuadra-bolivar·1911·C1936-1016",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.4
+  },
+  {
+   "clave": "cuadra-bolivar·1911·C1936-1034",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "templo-masonico·1911·C1936-1281",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "corazon-de-jesus·1911·C1936-1513",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "corazon-de-jesus·1911·C1936-1514",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "corazon-de-jesus·1911·C1936-1518",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "corazon-de-jesus·1911·C1936-1538",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.3
+  },
+  {
+   "clave": "corazon-de-jesus·1911·C1936-1539",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.7
+  },
+  {
+   "clave": "maria-auxiliadora·1911·C1936-1923",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.9
+  },
+  {
+   "clave": "casa-beneficencia·1911·C1936-1155",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.2
+  },
+  {
+   "clave": "casa-beneficencia·1911·C1936-1160",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.1
+  },
+  {
+   "clave": "colegio-tarbes·1911·C1936-637",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "colegio-tarbes·1911·C1936-641",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-lazaro·1911·C1936-1589",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -2.8
+  },
+  {
+   "clave": "san-lazaro·1911·C1936-1590",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-lazaro·1911·C1936-1594",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 7.8
+  },
+  {
+   "clave": "san-lazaro·1911·C1936-1601",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 12.6
+  },
+  {
+   "clave": "ministerio-hacienda·1911·C1936-1122",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.7
+  },
+  {
+   "clave": "ministerio-hacienda·1911·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "cementerio-britanico·1911·C1936-896",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.1
+  },
+  {
+   "clave": "cementerio-britanico·1911·C1936-904",
+   "fallas": [
+    "sale",
+    "casa delante"
+   ],
+   "saleM": 9.2
+  },
+  {
+   "clave": "cementerio-aleman·1911·C1936-900",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.7
+  },
+  {
+   "clave": "cementerio-aleman·1911·C1936-904",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.7
+  },
+  {
+   "clave": "estacion-la-guaira·1911·C1936-728",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 7.7
+  },
+  {
+   "clave": "estacion-central·1911·C1936-1989",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "tranvias-electricos-cochera·1911·C1936-1892",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.1
+  },
+  {
+   "clave": "oficina-luz-electrica·1911·C1936-1144",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.2
+  },
+  {
+   "clave": "cuartel-del-cuno·1911·C1936-1184",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8.3
+  },
+  {
+   "clave": "pasaje-linares·1911·C1936-1301",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "banco-caracas·1911·C1936-2298",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -2.5
+  },
+  {
+   "clave": "club-venezuela·1911·C1936-1210",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.3
+  },
+  {
+   "clave": "club-venezuela·1911·C1936-1219",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "casa-escofet·1911·C1936-1257",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.8
+  },
+  {
+   "clave": "catedral·1936·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "catedral·1936·C1936-1256",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4.9
+  },
+  {
+   "clave": "san-francisco·1936·C1936-1081",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 0.7
+  },
+  {
+   "clave": "san-francisco·1936·C1936-1147",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "san-francisco·1936·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "altagracia·1936·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "santa-capilla·1936·C1936-1189",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.7
+  },
+  {
+   "clave": "santa-capilla·1936·C1936-1206",
+   "fallas": [
+    "sale",
+    "casa delante"
+   ],
+   "saleM": 3.2
+  },
+  {
+   "clave": "santa-teresa·1936·C1936-1127",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.2
+  },
+  {
+   "clave": "santa-teresa·1936·C1936-1161",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.6
+  },
+  {
+   "clave": "santa-teresa·1936·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "la-pastora·1936·C1936-922",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 8.3
+  },
+  {
+   "clave": "la-pastora·1936·C1936-964",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "teatro-municipal·1936·C1936-993",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8.7
+  },
+  {
+   "clave": "teatro-municipal·1936·C1936-1009",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 9.5
+  },
+  {
+   "clave": "teatro-municipal·1936·C1936-1031",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -17.1
+  },
+  {
+   "clave": "casa-amarilla·1936·C1936-1105",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "casa-amarilla·1936·C1936-1182",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.9
+  },
+  {
+   "clave": "capitolio·1936·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.1
+  },
+  {
+   "clave": "capitolio·1936·C1936-1019",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.8
+  },
+  {
+   "clave": "capitolio·1936·C1936-1081",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "capitolio·1936·C1936-1082",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1936·C1936-1088",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1936·C1936-1090",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1936·C1936-1097",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1936·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "capitolio·1936·C1936-1154",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1936·C1936-1168",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 34
+  },
+  {
+   "clave": "capitolio·1936·C1936-1169",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1936·C1936-1170",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-arzobispal·1936·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 3.1
+  },
+  {
+   "clave": "hospital-vargas·1936·C1936-1377",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 24.5
+  },
+  {
+   "clave": "hospital-vargas·1936·C1936-1429",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 23.6
+  },
+  {
+   "clave": "hospital-vargas·1936·C1936-1430",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 24
+  },
+  {
+   "clave": "hospital-vargas·1936·C1936-1493",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 5.9
+  },
+  {
+   "clave": "hospital-linares·1936·C1936-1907",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.3
+  },
+  {
+   "clave": "hospital-linares·1936·C1936-1908",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "universidad·1936·C1936-986",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.9
+  },
+  {
+   "clave": "universidad·1936·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.4
+  },
+  {
+   "clave": "universidad·1936·C1936-2345",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "nuevo-circo·1936·C1936-1555",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -18.3
+  },
+  {
+   "clave": "nuevo-circo·1936·C1936-1556",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "nuevo-circo·1936·C1936-1579",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "circo-metropolitano·1936·C1936-887",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11
+  },
+  {
+   "clave": "circo-metropolitano·1936·C1936-897",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.9
+  },
+  {
+   "clave": "san-agustin·1936·C1936-1364",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.8
+  },
+  {
+   "clave": "hijos-de-dios·1936·C1936-1059",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hijos-de-dios·1936·C1936-1060",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-jose·1936·C1936-1716",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8.5
+  },
+  {
+   "clave": "candelaria·1936·C1936-1809",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.8
+  },
+  {
+   "clave": "candelaria·1936·C1936-2387",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.1
+  },
+  {
+   "clave": "las-mercedes·1936·C1936-1231",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.4
+  },
+  {
+   "clave": "palacio-municipal·1936·C1936-1167",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-municipal·1936·C1936-1169",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "palacio-municipal·1936·C1936-1181",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.5
+  },
+  {
+   "clave": "mercado-san-jacinto·1936·C1936-1311",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "mercado-san-jacinto·1936·C1936-1362",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -13.7
+  },
+  {
+   "clave": "teatro-nacional·1936·C1936-1111",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -9.3
+  },
+  {
+   "clave": "teatro-nacional·1936·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.3
+  },
+  {
+   "clave": "gobernacion·1936·C1936-1187",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "gobernacion·1936·C1936-1189",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": 0.4
+  },
+  {
+   "clave": "fomento·1936·C1936-1106",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "fomento·1936·C1936-1122",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.4
+  },
+  {
+   "clave": "cuadra-bolivar·1936·C1936-1016",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 0.8
+  },
+  {
+   "clave": "cuadra-bolivar·1936·C1936-1034",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "escuela-musica·1936·C1936-1206",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.1
+  },
+  {
+   "clave": "templo-masonico·1936·C1936-1281",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "corazon-de-jesus·1936·C1936-1513",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 14.5
+  },
+  {
+   "clave": "corazon-de-jesus·1936·C1936-1514",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "corazon-de-jesus·1936·C1936-1518",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.9
+  },
+  {
+   "clave": "corazon-de-jesus·1936·C1936-1538",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.9
+  },
+  {
+   "clave": "corazon-de-jesus·1936·C1936-1539",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.7
+  },
+  {
+   "clave": "lourdes-san-martin·1936·C1936-537",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.2
+  },
+  {
+   "clave": "maria-auxiliadora·1936·C1936-1923",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.1
+  },
+  {
+   "clave": "casa-beneficencia·1936·C1936-1155",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.2
+  },
+  {
+   "clave": "casa-beneficencia·1936·C1936-1160",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.1
+  },
+  {
+   "clave": "villa-santa-ines·1936·C1936-733",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.9
+  },
+  {
+   "clave": "villa-santa-ines·1936·C1936-2338",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.2
+  },
+  {
+   "clave": "san-lazaro·1936·C1936-1589",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 11.1
+  },
+  {
+   "clave": "san-lazaro·1936·C1936-1590",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-lazaro·1936·C1936-1594",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 7.8
+  },
+  {
+   "clave": "san-lazaro·1936·C1936-1601",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 0.8
+  },
+  {
+   "clave": "ministerio-hacienda·1936·C1936-1122",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.7
+  },
+  {
+   "clave": "ministerio-hacienda·1936·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "nave-palo-3·1936·C1936-446",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "cementerio-aleman·1936·C1936-900",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.7
+  },
+  {
+   "clave": "estacion-la-guaira·1936·C1936-728",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 10.5
+  },
+  {
+   "clave": "estacion-central·1936·C1936-1989",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 6.4
+  },
+  {
+   "clave": "estadio-san-agustin·1936·C1936-1753",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "teatro-ayacucho·1936·C1936-1088",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "teatro-ayacucho·1936·C1936-1090",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.1
+  },
+  {
+   "clave": "casa-sur-4-22·1936·C1936-1082",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "cine-continental·1936·C1936-1082",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.3
+  },
+  {
+   "clave": "hospital-pirineos·1936·C1936-1429",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 5.7
+  },
+  {
+   "clave": "hospital-pirineos·1936·C1936-1437",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.4
+  },
+  {
+   "clave": "policlinica-caracas·1936·C1936-1240",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -1.2
+  },
+  {
+   "clave": "policlinica-caracas·1936·C1936-1243",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -5.4
+  },
+  {
+   "clave": "policlinica-caracas·1936·C1936-1253",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -1.2
+  },
+  {
+   "clave": "pasaje-linares·1936·C1936-1301",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "pasaje-capitolio·1936·C1936-1105",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -2.5
+  },
+  {
+   "clave": "banco-caracas·1936·C1936-2298",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -2.5
+  },
+  {
+   "clave": "club-venezuela·1936·C1936-1210",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.3
+  },
+  {
+   "clave": "club-venezuela·1936·C1936-1219",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "cine-rialto·1936·C1936-1182",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.2
+  },
+  {
+   "clave": "teatro-pimentel·1936·C1936-1350",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.9
+  },
+  {
+   "clave": "cine-dorado·1936·C1936-1521",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "cine-dorado·1936·C1936-1522",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.4
+  },
+  {
+   "clave": "hotel-madrid·1936·C1936-1257",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.8
+  },
+  {
+   "clave": "catedral·1946·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "catedral·1946·C1936-1256",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -4.9
+  },
+  {
+   "clave": "san-francisco·1946·C1936-1081",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 0.7
+  },
+  {
+   "clave": "san-francisco·1946·C1936-1147",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "san-francisco·1946·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "altagracia·1946·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "santa-capilla·1946·C1936-1189",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.7
+  },
+  {
+   "clave": "santa-capilla·1946·C1936-1206",
+   "fallas": [
+    "sale",
+    "casa delante"
+   ],
+   "saleM": 3.2
+  },
+  {
+   "clave": "santa-teresa·1946·C1936-1127",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.2
+  },
+  {
+   "clave": "santa-teresa·1946·C1936-1161",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.6
+  },
+  {
+   "clave": "santa-teresa·1946·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7
+  },
+  {
+   "clave": "la-pastora·1946·C1936-922",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 8.3
+  },
+  {
+   "clave": "la-pastora·1946·C1936-964",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4
+  },
+  {
+   "clave": "teatro-municipal·1946·C1936-993",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8.7
+  },
+  {
+   "clave": "teatro-municipal·1946·C1936-1009",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 9.5
+  },
+  {
+   "clave": "teatro-municipal·1946·C1936-1031",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -17.1
+  },
+  {
+   "clave": "casa-amarilla·1946·C1936-1105",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "casa-amarilla·1946·C1936-1182",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.9
+  },
+  {
+   "clave": "capitolio·1946·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -5.1
+  },
+  {
+   "clave": "capitolio·1946·C1936-1019",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.8
+  },
+  {
+   "clave": "capitolio·1946·C1936-1081",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "capitolio·1946·C1936-1082",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1946·C1936-1088",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1946·C1936-1090",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1946·C1936-1097",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1946·C1936-1153",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "capitolio·1946·C1936-1154",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1946·C1936-1168",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 34
+  },
+  {
+   "clave": "capitolio·1946·C1936-1169",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "capitolio·1946·C1936-1170",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-arzobispal·1946·C1936-1242",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 3.1
+  },
+  {
+   "clave": "hospital-vargas·1946·C1936-1377",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 24.5
+  },
+  {
+   "clave": "hospital-vargas·1946·C1936-1429",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 23.6
+  },
+  {
+   "clave": "hospital-vargas·1946·C1936-1430",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 24
+  },
+  {
+   "clave": "hospital-vargas·1946·C1936-1493",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 5.9
+  },
+  {
+   "clave": "hospital-linares·1946·C1936-1907",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 6.3
+  },
+  {
+   "clave": "hospital-linares·1946·C1936-1908",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "universidad·1946·C1936-986",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.9
+  },
+  {
+   "clave": "universidad·1946·C1936-1005",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -14.4
+  },
+  {
+   "clave": "universidad·1946·C1936-2345",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "silencio-bloque-2·1946·C1936-929",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.6
+  },
+  {
+   "clave": "silencio-bloque-2·1946·C1936-968",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -8.3
+  },
+  {
+   "clave": "silencio-bloque-3·1946·C1936-968",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -10.4
+  },
+  {
+   "clave": "silencio-bloque-4·1946·C1936-898",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -8.2
+  },
+  {
+   "clave": "silencio-bloque-5·1946·C1936-849",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -7.9
+  },
+  {
+   "clave": "silencio-bloque-6·1946·C1936-849",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -12.6
+  },
+  {
+   "clave": "silencio-bloque-7·1946·C1936-897",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -11.6
+  },
+  {
+   "clave": "silencio-bloque-7·1946·C1936-929",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6
+  },
+  {
+   "clave": "nuevo-circo·1946·C1936-1555",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -18.3
+  },
+  {
+   "clave": "nuevo-circo·1946·C1936-1556",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "nuevo-circo·1946·C1936-1579",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "san-agustin·1946·C1936-1364",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.8
+  },
+  {
+   "clave": "hijos-de-dios·1946·C1936-1059",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hijos-de-dios·1946·C1936-1060",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-jose·1946·C1936-1716",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8.5
+  },
+  {
+   "clave": "candelaria·1946·C1936-1809",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.8
+  },
+  {
+   "clave": "candelaria·1946·C1936-2387",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.1
+  },
+  {
+   "clave": "las-mercedes·1946·C1936-1231",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.4
+  },
+  {
+   "clave": "palacio-municipal·1946·C1936-1167",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "palacio-municipal·1946·C1936-1169",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 2
+  },
+  {
+   "clave": "palacio-municipal·1946·C1936-1181",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -3.5
+  },
+  {
+   "clave": "mercado-san-jacinto·1946·C1936-1311",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "mercado-san-jacinto·1946·C1936-1362",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -13.7
+  },
+  {
+   "clave": "teatro-nacional·1946·C1936-1111",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -9.3
+  },
+  {
+   "clave": "teatro-nacional·1946·C1936-2299",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.3
+  },
+  {
+   "clave": "gobernacion·1946·C1936-1187",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "gobernacion·1946·C1936-1189",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": 0.4
+  },
+  {
+   "clave": "fomento·1946·C1936-1106",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "fomento·1946·C1936-1122",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.4
+  },
+  {
+   "clave": "maternidad·1946·C1936-493",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -8.2
+  },
+  {
+   "clave": "cuadra-bolivar·1946·C1936-1016",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 0.8
+  },
+  {
+   "clave": "cuadra-bolivar·1946·C1936-1034",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "escuela-musica·1946·C1936-1206",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.1
+  },
+  {
+   "clave": "templo-masonico·1946·C1936-1281",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "corazon-de-jesus·1946·C1936-1513",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 14.5
+  },
+  {
+   "clave": "corazon-de-jesus·1946·C1936-1514",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "corazon-de-jesus·1946·C1936-1518",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.9
+  },
+  {
+   "clave": "corazon-de-jesus·1946·C1936-1538",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 4.9
+  },
+  {
+   "clave": "corazon-de-jesus·1946·C1936-1539",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.7
+  },
+  {
+   "clave": "lourdes-san-martin·1946·C1936-537",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.2
+  },
+  {
+   "clave": "maria-auxiliadora·1946·C1936-1923",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.1
+  },
+  {
+   "clave": "hospital-psiquiatrico·1946·C1936-521",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "bomberos-plaza-lopez·1946·C1936-1553",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 5.5
+  },
+  {
+   "clave": "bomberos-plaza-lopez·1946·C1936-1574",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "bomberos-plaza-lopez·1946·C1936-1584",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 14.9
+  },
+  {
+   "clave": "liceo-fermin-toro·1946·C1936-861",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -6.7
+  },
+  {
+   "clave": "liceo-fermin-toro·1946·C1936-892",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -12.4
+  },
+  {
+   "clave": "palacio-educacion·1946·C1936-1105",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1
+  },
+  {
+   "clave": "palacio-educacion·1946·C1936-1106",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.6
+  },
+  {
+   "clave": "villa-santa-ines·1946·C1936-733",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.9
+  },
+  {
+   "clave": "villa-santa-ines·1946·C1936-2338",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.2
+  },
+  {
+   "clave": "museo-pajaritos·1946·C1936-986",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -16.4
+  },
+  {
+   "clave": "museo-pajaritos·1946·C1936-1147",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -10.5
+  },
+  {
+   "clave": "san-lazaro·1946·C1936-1589",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 11.1
+  },
+  {
+   "clave": "san-lazaro·1946·C1936-1590",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "san-lazaro·1946·C1936-1594",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 7.8
+  },
+  {
+   "clave": "san-lazaro·1946·C1936-1601",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 0.8
+  },
+  {
+   "clave": "santuario-expiatorio·1946·C1936-1007",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -9.1
+  },
+  {
+   "clave": "ministerio-hacienda·1946·C1936-1122",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.7
+  },
+  {
+   "clave": "ministerio-hacienda·1946·C1936-1126",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "nave-palo-3·1946·C1936-446",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "estacion-la-guaira·1946·C1936-728",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 10.5
+  },
+  {
+   "clave": "estacion-central·1946·C1936-1989",
+   "fallas": [
+    "sale",
+    "calzada"
+   ],
+   "saleM": 6.4
+  },
+  {
+   "clave": "estadio-san-agustin·1946·C1936-1753",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "teatro-ayacucho·1946·C1936-1088",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.6
+  },
+  {
+   "clave": "teatro-ayacucho·1946·C1936-1090",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.1
+  },
+  {
+   "clave": "casa-sur-4-22·1946·C1936-1082",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.9
+  },
+  {
+   "clave": "cine-continental·1946·C1936-1082",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -1.3
+  },
+  {
+   "clave": "hospital-pirineos·1946·C1936-1429",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 5.7
+  },
+  {
+   "clave": "hospital-pirineos·1946·C1936-1437",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -2.4
+  },
+  {
+   "clave": "policlinica-caracas·1946·C1936-1240",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -1.2
+  },
+  {
+   "clave": "policlinica-caracas·1946·C1936-1243",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -5.4
+  },
+  {
+   "clave": "policlinica-caracas·1946·C1936-1253",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -1.2
+  },
+  {
+   "clave": "sinagoga-el-conde·1946·C1936-1841",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 3.5
+  },
+  {
+   "clave": "pasaje-linares·1946·C1936-1301",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -11.1
+  },
+  {
+   "clave": "pasaje-capitolio·1946·C1936-1105",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -2.5
+  },
+  {
+   "clave": "banco-caracas·1946·C1936-2298",
+   "fallas": [
+    "hundido",
+    "calzada"
+   ],
+   "saleM": -2.5
+  },
+  {
+   "clave": "club-venezuela·1946·C1936-1210",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.3
+  },
+  {
+   "clave": "club-venezuela·1946·C1936-1219",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "edificio-phelps·1946·C1936-1271",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.4
+  },
+  {
+   "clave": "cine-hollywood·1946·C1936-1466",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -7.5
+  },
+  {
+   "clave": "cine-hollywood·1946·C1936-1550",
+   "fallas": [
+    "casa delante"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "cine-hollywood·1946·C1936-1553",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.4
+  },
+  {
+   "clave": "cine-rialto·1946·C1936-1182",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -6.2
+  },
+  {
+   "clave": "teatro-pimentel·1946·C1936-1350",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.9
+  },
+  {
+   "clave": "cine-dorado·1946·C1936-1521",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.4
+  },
+  {
+   "clave": "cine-dorado·1946·C1936-1522",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 1.4
+  },
+  {
+   "clave": "teatro-boyaca·1946·C1936-1655",
+   "fallas": [
+    "hundido",
+    "casa delante"
+   ],
+   "saleM": -1.5
+  },
+  {
+   "clave": "waldorf·1946·C1936-1859",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.3
+  },
+  {
+   "clave": "edificio-anauco-residencial·1946·C1936-1817",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -3.6
+  },
+  {
+   "clave": "edificio-anauco-residencial·1946·C1936-1859",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -4.8
+  },
+  {
+   "clave": "edificio-veroes·1946·C1936-1271",
+   "fallas": [
+    "sale"
+   ],
+   "saleM": 2.3
+  },
+  {
+   "clave": "edificio-veroes·1946·C1936-1272",
+   "fallas": [
+    "calzada"
+   ],
+   "saleM": null
+  },
+  {
+   "clave": "hotel-madrid·1946·C1936-1257",
+   "fallas": [
+    "hundido"
+   ],
+   "saleM": -0.8
+  }
+ ]
+}

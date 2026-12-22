@@ -1,7 +1,8 @@
 // La medida de alineación de los hitos (#961, R3 y R13 de specs/13) con una calle sintética: eje horizontal en y = 0,
 // 1 px = 1 m, las casas al sur (y > 0) con la fachada a 4 m del eje.
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro } from '../../tools/alineacion-hitos-lib.mjs'
+import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie } from '../../tools/alineacion-hitos-lib.mjs'
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 const casa = (techo, ...caja) => {
@@ -100,4 +101,19 @@ describe('compararConRegistro', () => {
   test('lo registrado que ya no falla se avisa para sacarlo', () => {
     expect(compararConRegistro([{ ...fila, fallas: [] }], reg).resueltas).toEqual([reg[0].clave])
   })
+})
+
+test('las plantas de un mismo hito en pie se miden juntas y las demás no entran', () => {
+  const [a, b, c] = [rect(0, 0, 1, 1), rect(2, 0, 3, 1), rect(4, 0, 5, 1)]
+  const plantas = [{ id: 'x', planta: [a] }, { id: 'x', planta: [b] }, { id: 'y', planta: [c], fuera: true }]
+  expect(plantasEnPie(plantas, (p) => !p.fuera)).toEqual([{ id: 'x', planta: [a, b] }])
+})
+
+test('el registro versionado no repite frentes y solo tiene fallas conocidas', () => {
+  const { frentes } = JSON.parse(readFileSync('specs/reglas/alineacion-hitos.json', 'utf8'))
+  expect(new Set(frentes.map((f) => f.clave)).size).toBe(frentes.length)
+  for (const f of frentes) {
+    expect(f.fallas.length).toBeGreaterThan(0)
+    for (const x of f.fallas) expect(['sale', 'hundido', 'calzada', 'casa delante']).toContain(x)
+  }
 })
