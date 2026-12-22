@@ -68,6 +68,8 @@ test('el dibujo de las tejas se apaga por derivadas a su tono medio, sin cambiar
   expect(rama).toMatch(/fwidth\(vUv\)/)
   const medio = Number(rama.match(/tono \*= mix\(([\d.]+),.*, cerca\);/)?.[1])
   const tinta = Number(rama.match(/trazo = mix\(([\d.]+),/)?.[1])
+  // en tinta, papel con sus rayas, como los tejados de las casas: sin el rayado de lo oscuro
+  expect(rama).toMatch(/claro = 1\.0/)
   // la media del dibujo, integrada sobre una teja (el azar de cada una promedia 1)
   const N = 400
   let suma = 0, rayas = 0

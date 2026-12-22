@@ -99,6 +99,7 @@ const FRAGMENTO = /* glsl */ `
       float hilada = fract(vUv.y / 0.55);
       tono *= mix(0.908, (0.78 + 0.3 * canal - 0.16 * step(0.86, hilada)) * (0.9 + 0.2 * azar2(floor(vUv / vec2(0.42, 0.55)))), cerca);
       trazo = mix(0.055, 0.55 * step(0.9, canal), cerca);
+      claro = 1.0; // en tinta, papel con sus rayas, como los tejados de las casas
     } else if (es(${glsl(MAT.VERJA)})) {
       // reja: murete de piedra, barrotes con lanza, largueros y un poste cada 3 m
       float ancho = fwidth(vUv.x);
