@@ -17,6 +17,7 @@ const [entrada,arbolesEntrada,salida,distancia=String(RETIRO_CALLE_1772_M)]=proc
 if(!entrada||!arbolesEntrada||!salida)throw Error('Uso: node tools/retiro-manzanas-1772.mjs ciudad-final.json arboles.bin carpeta-salida [metros=1.2]')
 const leer=async p=>JSON.parse(await readFile(p,'utf8'))
 const EDIFICADO_1772='fuentes/derivados/1936/edificado-1772.png' // lo que el plano de 1772 pinta edificado, ya calzado
+const RELIEVE='public/datos/relieve.bin' // con él se quitan las alas que el terreno taparía
 const [datos,base,meta,tramos,calles1772,unidades]=await Promise.all([leer(entrada),leer('fuentes/derivados/epocas/manzanas-1772-informe.json'),leer('fuentes/derivados/1936/mosaico.json'),leer('fuentes/derivados/1936/tramos.json'),leer('tools/geo/referencias/1772-calles-1936.json'),leer('tools/geo/referencias/1772-unidades.json')])
 const r=spawnSync(process.env.PY??'.venv/bin/python',['tools/geo/retiro_manzanas.py'],{input:JSON.stringify({manzanas:base.manzanas,metros:Number(distancia),metro:meta.metro}),encoding:'utf8',maxBuffer:128*1024*1024})
 if(r.error||r.status!==0)throw Error(r.error?.message??r.stderr)
@@ -31,7 +32,7 @@ manzanas=manzanas.map(m=>{const cantidadCasas=casasDeManzana1772({id:m.id,distan
 // Ninguna casa ni árbol de 1772 en el núcleo de las calles que dibuja el sitio (R2, #799): las mismas que pinta el suelo
 // (public/plano/calles-1772.png, tools/calles-epoca-lib.mjs), no las de la referencia de la fase 3.
 const ejesCalzada=tramosDibujables(calles1772).map(t=>t.puntos)
-manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,1),metro:meta.metro,ejesCalzada,nucleoCalzadaM:NUCLEO_M,depurar1772:EDIFICADO_1772})
+manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,1),metro:meta.metro,ejesCalzada,nucleoCalzadaM:NUCLEO_M,depurar1772:EDIFICADO_1772,relieve:RELIEVE})
 const {ciudad,informe}=integrarManzanas1772(datos,manzanas,{metro:meta.metro,reemplazarTodo:true})
 const bytes=await readFile(arbolesEntrada),arboles=[]
 for(let o=0;o<bytes.length;o+=8){const vida=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:vida&7,muere:(vida>>3)&7,silvestre:!!(vida&64)})}
@@ -49,5 +50,5 @@ await guardar('manzanas-1772-informe.json',{...informe,retiradasPorHito:retirada
 await writeFile(path.join(salida,'arboles.bin'),codificarArboles(nuevos,meta.metro))
 const recortadas=manzanas.filter(m=>m.recorteCalzadaM2>0)
 const quitadas=k=>manzanas.reduce((s,m)=>s+(m.depuradas?.[k]??0),0)
-const resumen={retiroM:Number(distancia),depuradas:{restos:quitadas('restos'),sinEdificar:quitadas('sinEdificar'),alasEnCuna:quitadas('alasEnCuna')},recorteCalzada:{manzanas:recortadas.length,m2:Math.round(recortadas.reduce((s,m)=>s+m.recorteCalzadaM2,0))},ajustadas:manzanas.filter(m=>m.retiroAplicadoM>0).length,excepciones:manzanas.filter(m=>m.limiteRetiro).map(m=>({id:m.id,motivo:m.limiteRetiro})),casas:informe.casasNuevas,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
+const resumen={retiroM:Number(distancia),depuradas:{restos:quitadas('restos'),sinEdificar:quitadas('sinEdificar'),alasEnCuna:quitadas('alasEnCuna'),alasEnterradas:quitadas('alasEnterradas')},recorteCalzada:{manzanas:recortadas.length,m2:Math.round(recortadas.reduce((s,m)=>s+m.recorteCalzadaM2,0))},ajustadas:manzanas.filter(m=>m.retiroAplicadoM>0).length,excepciones:manzanas.filter(m=>m.limiteRetiro).map(m=>({id:m.id,motivo:m.limiteRetiro})),casas:informe.casasNuevas,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
 await guardar('resumen.json',resumen);console.log(JSON.stringify(resumen,null,2))

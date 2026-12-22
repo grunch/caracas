@@ -20,6 +20,7 @@ Vara castellana de 0,836 m.
 - **Densidad.** Nueve casas por manzana en la primera corona, 21 desde unos 480 m, subiendo sin escalón y según el área de la manzana. Las nueve son **menos que lo documentado** (13 a 25): conservan las casonas junto a la plaza que pidió el responsable en #210. La subida de 170 a 480 m es una decisión nuestra, no un dato.
 - **Ancho de calle.** Cada frente se retira 0,2 m más, para llegar a las 10 varas. No hay fuente para ensanchar más: que las calles se vean como pasillos viene del suelo (se pinta calzada solo en los 4 m centrales), no de su ancho.
 - **Alas en punta.** Un ala que el lindero oblicuo corta en triángulo (llena menos del 75 % de su rectángulo) no se levanta: ese suelo pasa al patio.
+- **Alas enterradas.** El visor apoya cada casa a una sola altura. En una cuesta fuerte el suelo pasa por encima del alero de atrás (2,3 m) y del tejado solo asomaba un triángulo: era la causa de casi todas las puntas al sur de la plaza. Esas alas también quedan de patio, según `public/datos/relieve.bin` con la exageración con que se dibuja (1,3).
 - **Restos.** Menos de 40 m², o menos de 4 m de fondo, no es una casa. Umbral inferido.
 - **Orillas.** En las manzanas que la referencia da como «parcial», se quita la casa con menos del 25 % de su huella sobre lo que el plano pinta edificado. El umbral es bajo porque el calce del plano se aparta unos 19 m (rms).
 
@@ -29,12 +30,14 @@ Vara castellana de 0,836 m.
 |---|---|---|
 | Casas que viven solo en 1772 | 3.131 | 2.482 (−11,6 % frente al padrón) |
 | Restos de menos de 40 m² | 66 | 0 |
+| Casas con un ala bajo el terreno | 204 | 25 |
 | Frente mediano a 0–150 / 150–300 / 300–500 / 500–800 / más de 800 m | 30,9 / 11,7 / 13,2 / 16,5 / 22,6 m | 33,9 / 24,9 / 19,1 / 17,7 / 17,6 m |
 
-El generador deja en `resumen.json` cuántas alas y casas quita (204, 35 y 438).
+El generador deja en `resumen.json` cuántas alas y casas quita (204 en punta, 181 enterradas, 35 restos y 438 en lo no edificado).
 
 ## Límites
 
 - El frente mediano sigue siendo mayor que el de las escrituras. El sitio pone una casa grande donde pudo haber varias parcelas chicas.
-- Las casas en cuesta fuerte pueden tener las alas de atrás tapadas por el terreno: ya pasaba y va aparte (#982).
+- Las 25 que quedan tienen enterrada el ala de una esquina: es fachada a otra calle y no se quita. Las demás épocas siguen igual (#982): ahí el arreglo es del visor.
+- El relieve sale de un modelo de superficie moderno, y algunas cuestas pueden ser restos de edificios de hoy. No se comprobó.
 - No hay medidas de las orillas: ahí todo es inferido.

@@ -14,6 +14,8 @@ MARGEN_ALA_M, EPS_ALA_M = 40, .02  # src/alas.js: cuánto se estira hacia afuera
 # Cuánto llena un ala su rectángulo mínimo: un rectángulo, 1; un triángulo, 0,5. Por debajo de esto termina en punta
 # (el extremo mide menos de la mitad de su ancho).
 LLENO_MINIMO = .75
+ALERO_DE_ALA_M = 2.3  # src/alas.js ALTO_MINIMO_ALA_M: el lado bajo de un ala interior
+EXAGERACION = 1.3  # src/main.js: cuánto se exagera el relieve al dibujarlo
 # Menos que esto no es una casa sino lo que sobró de un recorte (inferido: el menor frente documentado es de 3,5 m).
 AREA_MINIMA_M2, FONDO_MINIMO_M = 40, 4
 # Parte de la huella sobre lo edificado del plano para conservar una casa. Es baja porque el calce del plano se aparta
@@ -58,13 +60,48 @@ def _se_va(c, ala, metro):
     return not tejado.is_empty and _en_punta(tejado)
 
 
-def quitar_cunas(c, metro):
-    """→ la casa sin las alas cuyo tejado, ya cortado por el lindero, termina en punta: ese suelo queda de patio."""
-    vacias = [a for a in c['alas'] if _se_va(c, a, metro)]
+def _de_patio(c, sobra):
+    """→ la casa con el suelo de las alas que cumplen `sobra(ala)` convertido en patio (nunca el frente ni sus esquinas)."""
+    vacias = [a for a in c['alas'] if a[0] in ALAS_QUE_SE_QUITAN and sobra(a)]
     alas = [list(a) for a in c['alas'] if a not in vacias]
     for v in vacias:
         alas = _unir_al_patio(alas, v)
     return {**c, 'alas': alas}
+
+
+def quitar_cunas(c, metro):
+    """→ la casa sin las alas cuyo tejado, ya cortado por el lindero, termina en punta."""
+    return _de_patio(c, lambda a: _se_va(c, a, metro))
+
+
+def _enterrada(c, ala, altura):
+    if ala[0] not in ALAS_QUE_SE_QUITAN:
+        return False
+    ox, oy, ex, ey = c['marco'][:4]
+    apoyo = np.mean(c['huella'], axis=0)  # src/ciudad.js, centroDelAnillo: la media de los vértices, no el centro del área
+    _, x0, y0, x1, y1 = ala
+    esquinas = [(ox+x*ex-y*ey, oy+x*ey+y*ex) for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
+    return max(altura(*e) for e in esquinas)-altura(*apoyo) > ALERO_DE_ALA_M
+
+
+def quitar_enterradas(c, metro, altura):
+    """→ la casa sin las alas que el terreno taparía: el visor apoya la casa entera a la altura de su apoyo (src/material.js)
+    y en una cuesta fuerte el suelo asoma por encima del alero de atrás; el tejado se veía como un triángulo suelto (#982)."""
+    return _de_patio(c, lambda a: _enterrada(c, a, altura))
+
+
+def leer_relieve(archivo, ancho, alto, exageracion=EXAGERACION):
+    """→ altura(x, y) en metros dibujados, con el mismo muestreo que src/relieve.js; `ancho` × `alto`: el mosaico en px."""
+    crudo = np.fromfile(archivo, '<u2')
+    w, h = int(crudo[0]), int(crudo[1])
+    z = crudo[2:2+w*h].reshape(h, w)/10*exageracion
+
+    def altura(x, y):
+        fx, fy = min(max(x/ancho*w-.5, 0), w-1), min(max(y/alto*h-.5, 0), h-1)
+        i, j = int(fx), int(fy)
+        k, m, tx, ty = min(i+1, w-1), min(j+1, h-1), fx-i, fy-j
+        return float((z[j, i]*(1-tx)+z[j, k]*tx)*(1-ty)+(z[m, i]*(1-tx)+z[m, k]*tx)*ty)
+    return altura
 
 
 def es_resto(c, metro):
@@ -86,10 +123,13 @@ def sobre_edificado(c, plano):
     return plano[y, x].mean() >= EDIFICADO_MINIMO
 
 
-def depurar(casas, metro, edificado=None):
-    """→ (casas que quedan, {'restos', 'alasEnCuna', 'sinEdificar'}). `edificado` solo en una manzana parcial."""
+def depurar(casas, metro, edificado=None, altura=None):
+    """→ (casas que quedan, {'restos', 'sinEdificar', 'alasEnCuna', 'alasEnterradas'}). `edificado` solo en una manzana
+    parcial; `altura` es leer_relieve(...)."""
     enteras = [c for c in casas if not es_resto(c, metro)]
     quedan = enteras if edificado is None else [c for c in enteras if sobre_edificado(c, edificado)]
     sin_cunas = [quitar_cunas(c, metro) for c in quedan]
-    return sin_cunas, {'restos': len(casas)-len(enteras), 'sinEdificar': len(enteras)-len(quedan),
-                       'alasEnCuna': sum(_se_va(c, a, metro) for c in quedan for a in c['alas'])}
+    finales = sin_cunas if altura is None else [quitar_enterradas(c, metro, altura) for c in sin_cunas]
+    return finales, {'restos': len(casas)-len(enteras), 'sinEdificar': len(enteras)-len(quedan),
+                     'alasEnCuna': sum(_se_va(c, a, metro) for c in quedan for a in c['alas']),
+                     'alasEnterradas': 0 if altura is None else sum(_enterrada(c, a, altura) for c in sin_cunas for a in c['alas'])}

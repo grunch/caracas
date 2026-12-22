@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import numpy as np
 
-from casas_1772 import depurar, es_resto, quitar_cunas, sobre_edificado
+from casas_1772 import depurar, es_resto, leer_relieve, quitar_cunas, quitar_enterradas, sobre_edificado
 
 METRO = 1
 PATIO, FRENTE, LATERAL_IZQ, LATERAL_DER = 0, 2, 4, 5  # src/alas.js ALA
@@ -43,6 +43,13 @@ def test_ningun_suelo_de_la_casa_queda_sin_ala():
     assert area(quitar_cunas(c, METRO)) == area(c) == 600
 
 
+def test_la_casa_se_apoya_en_la_media_de_sus_vertices_como_en_el_visor():
+    # muchos vértices adelante bajan el apoyo aunque el centro del área no se mueva (src/ciudad.js, centroDelAnillo)
+    densa = [[x, 0] for x in range(0, 21)]+[[20, 30], [0, 30]]
+    assert tipos(quitar_enterradas(casa(RECTA), METRO, cuesta(.1))) == [FRENTE, LATERAL_IZQ, LATERAL_DER]
+    assert tipos(quitar_enterradas(casa(densa), METRO, cuesta(.1))) == [FRENTE, PATIO, PATIO]
+
+
 def test_la_crujia_del_frente_nunca_se_quita():
     assert FRENTE in tipos(quitar_cunas(casa([[0, 0], [20, 0], [0, 5]]), METRO))
 
@@ -71,7 +78,7 @@ def test_depurar_no_toca_su_entrada_y_cuenta_lo_que_quita():
     quedan, cuenta = depurar(casas, METRO)
     assert casas == antes
     assert len(quedan) == 1
-    assert cuenta == {'restos': 1, 'alasEnCuna': 1, 'sinEdificar': 0}
+    assert cuenta == {'restos': 1, 'alasEnCuna': 1, 'sinEdificar': 0, 'alasEnterradas': 0}
 
 
 def test_una_manzana_parcial_pierde_las_casas_fuera_de_lo_edificado():
@@ -80,3 +87,33 @@ def test_una_manzana_parcial_pierde_las_casas_fuera_de_lo_edificado():
     casas = [casa(RECTA), casa([[50, 0], [70, 0], [70, 30], [50, 30]])]
     assert len(depurar(casas, METRO, edificado=plano)[0]) == 1
     assert len(depurar(casas, METRO)[0]) == 2
+
+
+def cuesta(por_metro):
+    """Un terreno que sube hacia el fondo de la casa."""
+    return lambda x, y: y*por_metro
+
+
+def test_en_terreno_suave_no_se_quita_ningun_ala():
+    assert quitar_enterradas(casa(RECTA), METRO, cuesta(.05)) == casa(RECTA)
+
+
+def test_el_ala_que_el_terreno_taparia_queda_de_patio():
+    # el terreno sube 3 m del centro al fondo: pasa el alero bajo de las alas (2,3 m)
+    assert tipos(quitar_enterradas(casa(RECTA), METRO, cuesta(.2))) == [FRENTE, PATIO, PATIO]
+
+
+def test_la_crujia_del_frente_nunca_se_quita():
+    assert FRENTE in tipos(quitar_enterradas(casa(RECTA), METRO, cuesta(-1)))
+
+
+def test_depurar_cuenta_las_alas_enterradas():
+    casas, cuenta = depurar([casa(RECTA)], METRO, None, cuesta(.2))
+    assert cuenta['alasEnterradas'] == 2 and tipos(casas[0]) == [FRENTE, PATIO, PATIO]
+
+
+def test_el_relieve_se_lee_bilineal_como_en_el_visor(tmp_path):
+    archivo = tmp_path/'relieve.bin'
+    archivo.write_bytes(np.array([2, 1, 100, 200], '<u2').tobytes())  # 2 × 1 celdas: 10 m y 20 m
+    altura = leer_relieve(archivo, 20, 10, exageracion=1)
+    assert [altura(x, 5) for x in (0, 5, 10, 15, 20)] == [10, 10, 15, 20, 20]

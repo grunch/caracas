@@ -212,7 +212,7 @@ export const PASOS = [
   {
     id: 'retiro-1772',
     entradas: ['fuentes/derivados/1946/ciudad-1946.json', 'fuentes/derivados/retiro1772/base-arboles.bin', `${D}/mosaico.json`, `${E}/manzanas-1772-informe.json`,
-      'tools/geo/referencias/1772-unidades.json', 'fuentes/derivados/1936/edificado-1772.png', // las casas de lo que el plano deja de cultivo se quitan (#976)
+      'tools/geo/referencias/1772-unidades.json', 'fuentes/derivados/1936/edificado-1772.png', 'public/datos/relieve.bin', // las casas de lo que el plano deja de cultivo se quitan (#976)
       'tools/geo/referencias/1772-calles-1936.json'], // las calles que dibuja el sitio: ninguna casa entra en su núcleo (#799)
     salidas: ['fuentes/derivados/retiro1772/ciudad.json', 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', 'fuentes/derivados/retiro1772/arboles.bin', 'fuentes/derivados/retiro1772/resumen.json', 'fuentes/derivados/retiro1772/contornos-piloto.json'],
     codigo: ['tools/retiro-manzanas-1772.mjs','tools/calles-epoca-lib.mjs',...REGLA_HITOS,'tools/hitos-manzanas-lib.mjs','tools/geo/retiro_manzanas.py','tools/geo/casas_1772.py','tools/manzanas-completas.mjs','tools/geo/manzanas_completas.py','tools/geo/ids_manzanas.py','tools/geo/union_robusta.py','tools/manzanas-1772-lib.mjs','tools/manzanas-reservas-lib.mjs','tools/manzanas-arboles-lib.mjs','tools/arboles-lib.mjs','src/manzanas/retiro-1772-piloto.json','src/manzanas/plan.js','src/manzanas/paleta.js','src/manzanas/perimetro.js','src/poligono.js','src/alas.js','src/hitos.js','src/coords.js',...CODIGO_HITOS],
