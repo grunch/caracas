@@ -71,6 +71,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       if(ultimo===clave && !pendientes)return cambio
       ultimo=clave
       if(!color){
+        pendientes=false
         for(const id of visibles.keys()) cambio=quitar(id)||cambio
         return cambio
       }
@@ -85,7 +86,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
         const previo=visibles.get(id)?.nivel??0
         if(d>alcance+radio+(previo?8:0))continue
         const nivel=finos && d<finos+radio+(previo===2?6:0)?2:1
-        const epoca=corte(Math.hypot(celda.x,celda.z),radio+8)
+        const epoca=corte(Math.hypot(celda.x,celda.z),Math.max(radio+8,celda.radioEpoca??0))
         if(epoca>0) destinos.set(id,{celda,nivel,d,epoca})
       }
       // Retirar piezas caducadas antes de presupuestar los nuevos lotes.
