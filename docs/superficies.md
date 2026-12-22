@@ -8,6 +8,16 @@ En [Caracas](https://caracas.city/) elige **color** y acércate al centro. En 17
 
 El [modo clásico](https://caracas.city/?graficos=clasico) conserva la distribución de las mismas casas y desactiva también los efectos anteriores del piloto. Para aislar **solo** la fase 4 hay que usar las capturas del PR, con las mejoras de la fase 3 en ambos lados.
 
+### La Torre en 1772
+
+| Antes de la fase 4 | Con los materiales de la fase 4 |
+|---|---|
+| [![Calle y Catedral en color antes del cambio](capturas/g04/antes-torre-1772.webp)](capturas/g04/antes-torre-1772.webp) | [![El mismo frente con cal, zócalos y teja por parcela](capturas/g04/listo-torre-1772.webp)](capturas/g04/listo-torre-1772.webp) |
+
+En el [PR #878](https://github.com/grunch/caracas/pull/878) se compararon 57 pares en color y 26 en tinta, con cámara y datos iguales en cada par. Cambiaron 52 en color. Las cuatro tomas de la estación de Caño Amarillo y la vista de La Pastora en 1772 conservaron el aspecto anterior. Las 26 tomas de tinta coincidieron píxel por píxel. La [CI de la entrega](https://github.com/grunch/caracas/actions/runs/50938498641) completó las cinco tandas de navegador.
+
+En Chromium con una RTX 2060, la mediana de seis mediciones del centro pasó de 6,25 a 6,6 ms por cuadro y las casas estuvieron listas en 5,59 s frente a 5,35 s. La descarga inicial creció 3593 bytes. En ambas revisiones siguen pendientes la meta de 5 s para las casas y el tope de 500 ms para la tarea más larga. Los detalles de la emulación móvil, la caché del controlador y las pruebas de color de la plaza figuran en el PR.
+
 ## Cómo se dibuja
 
 Se reutilizan las coordenadas en metros, el estilo, la cubierta y la semilla de la vivienda. Los efectos se calculan en el mismo programa de la ciudad. No hay fotografías en la descarga, texturas nuevas, pasadas adicionales ni cambios en las parcelas, los patios o las reservas de hitos.
