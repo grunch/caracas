@@ -41,7 +41,7 @@ El plano de 1936 dibuja un edificio rayado, «Min. del Exterior», en la esquina
 
 | Frente a la plaza | Antes | Con los datos publicados | Con los datos regenerados |
 | --- | --- | --- | --- |
-| 1772 | sale 8,5 m, en la calzada | sale 2,7 m, fuera de la calzada | la cuadra y la fachada en la misma línea; la puerta da 0,7 m |
+| 1772 | sale 8,5 m, en la calzada | sale 2,5 m, fuera de la calzada | la cuadra y la fachada en la misma línea; la puerta da 0,7 m |
 | 1843, 1889 y 1911 | sale 8,5 m, en la calzada | sale 3,3 m, fuera de la calzada | 0,5 m en 1843 y 1889; sale 1 m en 1911 |
 | 1936 y 1946 | sale 5,4 m, en la calzada | en línea (hundido 0,3 m) | sale 1,1 m |
 
