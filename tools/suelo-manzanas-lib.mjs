@@ -1,5 +1,7 @@
 import {DIST_MAX_M,BANDA_CALLE_M} from '../src/manzanas/medidas-suelo.js'
 export {DIST_MAX_M,BANDA_CALLE_M} from '../src/manzanas/medidas-suelo.js'
+import { ANCHO_CALLE_1772_M } from './manzanas-1772-lib.mjs'
+import { alSegmento } from './calles-epoca-lib.mjs'
 // El suelo verde de las manzanas de cada época: de los contornos de manzana del generador (el límite real con sus huecos)
 // (fuentes/derivados/epocas/manzanas-<año>-informe.json, px del plano base) a un campo de distancia firmada por
 // época, uno por canal (R 1772 · G 1843 · B 1889). Cada texel dice a cuántos metros está el borde de manzana más
@@ -228,6 +230,53 @@ export function despejarPlazas(campo, caja, plazas, { metro, maxM2 = PLAZA_MAX_M
     if (claro.length > maxTexeles) continue
     for (const k of claro) distancias[k] = -BANDA_CALLE_M / 2
   }
+  return { ...campo, distancias }
+}
+
+/** Medio ancho de una calle de 1772 (m): diez varas entre fachadas (docs/casas-1772.md). */
+export const MEDIA_CALLE_M = ANCHO_CALLE_1772_M / 2
+/** Hasta dónde llega el suelo de la calle desde su eje cuando la pared está retirada (m): sin franja verde al pie. */
+const ALCANCE_FRENTE_M = 26
+/** Cuánto crece una plazuela: cierra la rendija que el calce deja entre su contorno y las paredes que la bordean (m). */
+const MARGEN_PLAZA_M = 4
+/** Lo más hondo que se escribe una calle: lejos de −BANDA_CALLE_M, donde el visor vuelve a pintar verde. */
+const FONDO_CALLE_M = BANDA_CALLE_M - 4
+/** Hasta dónde se guarda la distancia del lado verde de afuera (m): basta para el filo, y la imagen pesa menos. */
+const FILO_VERDE_M = 4
+
+/** Distancia (m) de cada texel al eje más cercano, hasta ALCANCE_FRENTE_M; `ejes` en px del plano. */
+function distanciaAEjes({ ancho, alto, pasoX, pasoY }, caja, ejes, metro) {
+  const d = new Float32Array(ancho * alto).fill(Infinity)
+  const texeles = (a, b, paso, n) => [Math.max(0, Math.floor((Math.min(a, b) - ALCANCE_FRENTE_M) / paso)), Math.min(n - 1, Math.ceil((Math.max(a, b) + ALCANCE_FRENTE_M) / paso))]
+  for (const eje of ejes) {
+    const m = eje.map(([x, y]) => [(x - caja[0]) * metro, (y - caja[1]) * metro])
+    for (let k = 0; k + 1 < m.length; k++) {
+      const [[ax, ay], [bx, by]] = [m[k], m[k + 1]]
+      const [i0, i1] = texeles(ax, bx, pasoX, ancho)
+      const [j0, j1] = texeles(ay, by, pasoY, alto)
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        d[j * ancho + i] = Math.min(d[j * ancho + i], alSegmento((i + 0.5) * pasoX, (j + 0.5) * pasoY, [ax, ay], [bx, by]))
+      }
+    }
+  }
+  return d
+}
+
+/**
+ * El campo de 1772 con el suelo de calle solo donde el plano de la época la dibuja (#972): alrededor de cada eje, medio
+ * ancho a cada lado y todo lo que quede entre el eje y una pared retirada; y en las plazas (polígonos en px). El resto
+ * del exterior pasa a positivo, que el visor pinta de verde: la banda fija alrededor de cada manzana dejaba un halo de
+ * tierra que no llevaba a ninguna parte. Adentro de las manzanas no cambia. No toca `campo`.
+ */
+export function soloCalles(campo, caja, { ejes, plazas = [], metro }) {
+  const aEje = distanciaAEjes(campo, caja, ejes, metro)
+  const enPlaza = plazas.length ? distanciaFirmada(plazas.map((p) => [p]), caja, { metro }).distancias : null
+  const distancias = Float32Array.from(campo.distancias, (d, k) => {
+    if (d >= 0) return d
+    // cuánto está adentro de la calle (negativo, afuera). Entre el eje y la pared, las dos distancias suman el retiro
+    const calle = Math.max(MEDIA_CALLE_M - aEje[k], (ALCANCE_FRENTE_M - (aEje[k] - d)) / 2, enPlaza ? enPlaza[k] + MARGEN_PLAZA_M : -Infinity)
+    return -Math.max(-FILO_VERDE_M, Math.min(FONDO_CALLE_M, calle, calle > 0 ? -d : Infinity))
+  })
   return { ...campo, distancias }
 }
 

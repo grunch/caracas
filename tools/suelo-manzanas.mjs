@@ -8,7 +8,7 @@ import sharp from 'sharp'
 import { MARCAS } from '../src/marcas-datos.js'
 import { HITOS } from '../src/hitos.js'
 import {
-  EPOCAS_SUELO, poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, metaSueloManzanas,
+  EPOCAS_SUELO, poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, soloCalles, codificar, metaSueloManzanas,
 } from './suelo-manzanas-lib.mjs'
 
 const [rutaMosaico, ...rutasInformes] = process.argv.slice(2)
@@ -16,17 +16,26 @@ if (!rutaMosaico || rutasInformes.length !== EPOCAS_SUELO.length) {
   console.error(`uso: node tools/suelo-manzanas.mjs <mosaico.json> ${EPOCAS_SUELO.map((e) => `<informe ${e.año}>`).join(' ')}`)
   process.exit(1)
 }
+// las calles de 1772 (todas, también las que el visor no dibuja como calzada por el error del calce) y sus plazuelas
+const REFERENCIAS = path.resolve(import.meta.dirname, 'geo', 'referencias')
 const PUBLICO = path.resolve(import.meta.dirname, '..', 'public')
 try {
   const { metro } = JSON.parse(await readFile(rutaMosaico, 'utf8'))
   if (!(metro > 0)) throw new Error(`${rutaMosaico}: falta metro`)
   const poligonos = await Promise.all(rutasInformes.map(async (r) => poligonosDeInforme(JSON.parse(await readFile(r, 'utf8')))))
+  const leerReferencia = async (nombre) => JSON.parse(await readFile(path.join(REFERENCIAS, nombre), 'utf8'))
+  const ejes1772 = (await leerReferencia('1772-calles-1936.json')).tramos.map((t) => t.puntos)
+  const plazuelas1772 = (await leerReferencia('1772-plazuelas-1936.json')).plazuelas.map((p) => p.poligono)
   const caja = cajaDeManzanas(poligonos, metro)
   const campos = EPOCAS_SUELO.map(({ año, epoca }, k) => {
     const campo = distanciaFirmada(poligonos[k], caja, { metro })
     const plazas = plazasDeEpoca(MARCAS, HITOS, epoca)
     console.log(`  ${año}: ${poligonos[k].length} manzanas, ${plazas.length} plazas`)
-    return despejarPlazas(campo, caja, plazas, { metro })
+    const despejado = despejarPlazas(campo, caja, plazas, { metro })
+    if (año !== 1772) return despejado
+    const suelo = soloCalles(campo, caja, { ejes: ejes1772, plazas: plazuelas1772, metro })
+    // las plazas con marca siguen despejadas: lo que despejarPlazas cambió manda
+    return { ...suelo, distancias: suelo.distancias.map((d, i) => (despejado.distancias[i] === campo.distancias[i] ? d : despejado.distancias[i])) }
   })
   const { ancho, alto, canales, datos } = codificar(campos)
   const manzanas = Object.fromEntries(EPOCAS_SUELO.map((e, k) => [e.año, poligonos[k].length]))

@@ -38,7 +38,7 @@ export function cajaDeCalles(tramos, metro) {
 }
 
 /** Distancia (m) del punto (x, y) al segmento a–b, todo en metros. */
-function alSegmento(x, y, [ax, ay], [bx, by]) {
+export function alSegmento(x, y, [ax, ay], [bx, by]) {
   const dx = bx - ax
   const dy = by - ay
   const largo2 = dx * dx + dy * dy
