@@ -1,6 +1,16 @@
 # Casas y calles de 1772: cuántas, de qué tamaño y a qué distancia
 
-Cubre #974 (densidad), #975 (alas en punta), #976 (restos y orillas) y la parte de #970 que es ancho entre fachadas. Vale solo para las casas que viven en 1772; las demás épocas conservan su cuenta (R12).
+Cubre #974 (densidad), #975 (alas en punta), #976 (restos y orillas) y la parte de #970 que es ancho entre fachadas. Las reglas se aplican a las casas de 1772. **Las épocas siguientes las heredan**: cada etapa del pipeline deja en pie las casas de la anterior, así que también cambian (R12: se acepta y se mide en todas).
+
+| Casas en pie | Antes | Después |
+| --- | --- | --- |
+| 1843 | 4.123 | 3.472 |
+| 1889 | 4.723 | 4.096 |
+| 1911 | 5.752 | 5.138 |
+| 1936 | 16.163 | 15.551 |
+| 1946 | 19.851 | 19.269 |
+
+Medido con la regeneración completa y las 14 ramas de la auditoría #960 juntas, contra `datos-2026-12-21-c00660c`. No se consultaron fuentes sobre la densidad después de 1772: que esas casas sigan en pie es inferido.
 
 ## Qué dicen las fuentes
 
@@ -18,7 +28,7 @@ Vara castellana de 0,836 m.
 ## Qué se decidió
 
 - **Densidad.** Nueve casas por manzana en la primera corona, 21 desde unos 480 m, subiendo sin escalón y según el área de la manzana. Las nueve son **menos que lo documentado** (13 a 25): conservan las casonas junto a la plaza que pidió el responsable en #210. La subida de 170 a 480 m es una decisión nuestra, no un dato.
-- **Ancho de calle.** Cada frente se retira 0,2 m más, para llegar a las 10 varas. No hay fuente para ensanchar más: que las calles se vean como pasillos viene del suelo (se pinta calzada solo en los 4 m centrales), no de su ancho.
+- **Ancho de calle.** Cada frente se retira 0,2 m más, para llegar a las 10 varas. No hay fuente para ensanchar más: que las calles se vean como pasillos viene del suelo (se pintaba calzada solo en los 4 m centrales; [corregido](suelo-1772.md)), no de su ancho.
 - **Alas en punta.** Un ala que el lindero oblicuo corta en triángulo (llena menos del 75 % de su rectángulo) no se levanta: ese suelo pasa al patio.
 - **Alas enterradas.** El visor apoya cada casa a una sola altura. En una cuesta fuerte el suelo pasa por encima del alero de atrás (2,3 m) y del tejado solo asomaba un triángulo: era la causa de casi todas las puntas al sur de la plaza. Esas alas también quedan de patio, según `public/datos/relieve.bin` con la exageración con que se dibuja (1,3).
 - **Restos.** Menos de 40 m², o menos de 4 m de fondo, no es una casa. Umbral inferido.

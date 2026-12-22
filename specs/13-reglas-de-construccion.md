@@ -56,6 +56,7 @@ Se llenan en F0 con fuente por celda. Hasta entonces, la puerta mide y reporta, 
 | Solares por manzana / casas por manzana | pendiente F0 | 20 de media en la parroquia Catedral; 13 a 25 junto a la plaza; orillas sin cifra ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
 | Frente de casa (centro / orillas) | pendiente F0 | mediana 8,4–9,1 m, sin ubicación / sin cifra ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
 | Ancho mínimo de calle | pendiente F0 | 8,4 m (10 varas; Cisneros, 1764) ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
+| Aceras | pendiente F0 | sin acera ni brocal, por falta de fuente: ninguna las afirma ni las niega ([docs](../docs/suelo-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
 
 Punto de partida (no es fuente histórica): la vista aérea del pueblo colonial que aportó el responsable (`fuentes/imagenes/README.md`) muestra manzanas de unos 100 m, lotes de 10 a 15 m de frente y 25 a 50 m de fondo, y crujías de 5 a 8 m. Eso da del orden de 7 a 10 casas por frente; hay que contrastarlo con las fuentes de Caracas.
 

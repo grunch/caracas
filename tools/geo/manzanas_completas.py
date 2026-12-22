@@ -239,6 +239,14 @@ def calzada_de_ejes(ejes, nucleo_m, metro):
     return unary_union([LineString(e).buffer(nucleo_m / 2 / metro) for e in ejes if len(e) > 1])
 
 
+def vedado(ejes, nucleo_m, agua, metro):
+    """Donde no puede haber casas ni árboles: la calzada de `ejes` y el agua ([[contorno, …huecos], …], en px; #977).
+    None si no hay nada que vedar."""
+    cuerpos = [Polygon(c[0], c[1:]).buffer(0) for c in agua or []]
+    calles = [calzada_de_ejes(ejes, nucleo_m, metro)] if ejes else []
+    return unary_union(calles + cuerpos) if calles or cuerpos else None
+
+
 def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=False, calzada=None, edificado=None, altura=None):
     """Recorta las casas al límite de su manzana y siembra los árboles en lo que queda libre. Con `calzada` (el núcleo
     de las calles de la época, en px), tampoco entra ahí ninguna casa ni ningún árbol (R2, #799): la casa conserva el
@@ -328,8 +336,7 @@ if __name__ == '__main__':
             plazuelas = [{'id': p['id'], 'poligono': anillo(p['poligono'])} for p in plazuelas_en_1936()]
         resultado = completar(datos, entrada['seleccion'], entrada['hitos'], entrada['metro'], plazuelas)
     else:
-        ejes = entrada.get('ejesCalzada')
-        calzada = calzada_de_ejes(ejes, entrada['nucleoCalzadaM'], entrada['metro']) if ejes else None
+        calzada = vedado(entrada.get('ejesCalzada'), entrada.get('nucleoCalzadaM'), entrada.get('agua'), entrada['metro'])
         plano = entrada.get('depurar1772')
         edificado = np.asarray(Image.open(plano)) > 0 if plano else None
         altura = leer_relieve(entrada['relieve'], edificado.shape[1], edificado.shape[0]) if plano else None

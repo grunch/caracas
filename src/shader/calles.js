@@ -17,8 +17,14 @@ import { DataTexture, LinearFilter, RedFormat, Vector4 } from 'three'
  */
 /** Hasta dónde guarda la distancia el campo (m): lo escribe tools/calles-epoca-lib.mjs con el mismo valor. */
 export const DIST_MAX_M = 10
-/** El núcleo de calzada que se dibuja (m): el ancho inferido del generador; el original no da anchos. */
+/** El núcleo de calzada del dato (m): inferido del generador; el plano original no da anchos. */
 export const NUCLEO_M = 4
+/**
+ * El ancho de calzada que se pinta (m): las diez varas de 1772, de pared a pared (docs/casas-1772.md). No hay fuente de
+ * aceras en esa época, así que el empedrado llega limpio a la fachada (specs/13 § 3). NUCLEO_M sigue siendo lo que el
+ * generador deja libre de casas en el dato.
+ */
+export const ANCHO_CALZADA_M = 8.4
 /** Cuánto más grueso que el del punto es el nivel del mipmap con la ribera: el de uSuelo (3,5), con este texel algo menor. */
 export const SESGO_RIBERA = '3.7'
 /** Época de las calles cuando no hay ninguna: lejos de todas. */
@@ -43,9 +49,9 @@ export const GLSL_CALLES = /* glsl */ `
     aguaDeEpoca = vec3(campo.g, texture(uCalles, uvCampo, ${SESGO_RIBERA}).g, rige * adentro * uCallesAgua);
     float d = campo.r * ${DIST_MAX_M.toFixed(1)};
     distanciaAlEje = d;
-    const float MEDIA = ${(NUCLEO_M / 2).toFixed(1)};
+    const float MEDIA = ${(ANCHO_CALZADA_M / 2).toFixed(1)};
     // el filo crece al alejarse, pero no hasta la distancia saturada: un texel sin calle (DIST_MAX_M) no es calzada
-    float filo = min(max(px, 0.25), ${(DIST_MAX_M - NUCLEO_M / 2).toFixed(1)});
+    float filo = min(max(px, 0.25), ${(DIST_MAX_M - ANCHO_CALZADA_M / 2).toFixed(1)});
     float calzada = 1.0 - smoothstep(MEDIA - filo, MEDIA + filo, d);
     float grosor = 0.15 + 0.5 * px;
     float orilla = (1.0 - smoothstep(grosor, grosor + filo, abs(d - MEDIA))) * (1.0 - smoothstep(1.5, 4.0, px));

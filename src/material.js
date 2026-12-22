@@ -83,6 +83,7 @@ const FRAGMENTO_COLOR = /* glsl */ `
   gVerdor = uManzanasOn * smoothstep(${Math.min(...EPOCAS_CANALES) - 1}.5, ${Math.min(...EPOCAS_CANALES)}.0, epocaVerde)
     * (1.0 - smoothstep(${Math.max(...EPOCAS_CANALES)}.5, ${Math.max(...EPOCAS_CANALES) + 1}.0, epocaVerde));
   gVerdor = max(gVerdor, modernasActivas(epocaVerde));
+  gPatioDeTierra = 1.0 - smoothstep(0.25, 0.5, abs(epocaVerde - 1.0));
   // cada fragmento calcula o el techo o la fachada (y el suelo, ninguno de los dos): con if, que el
   // render por software salta enteros. Acostada en la hoja, el techo va en su tono medio, sin dibujo
   vec4 casa = vec4(diffuseColor.rgb, 0.0);

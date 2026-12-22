@@ -121,11 +121,15 @@ describe('los patios y solares de las casas', () => {
   }
 
   test('son verdes de 1772 a 1889, con el campo cargado; de tierra en 1578, desde 1911 y sin datos', () => {
-    expect(GLSL_TECHO).toContain('c = mix(c, mix(verde, PATIO_VERDE_OSCURO * 0.8, 0.6 * matas * cerca), gVerdor);')
-    expect(GLSL_TECHO).toContain('mix(vec3(0.42, 0.38, 0.30), PATIO_VERDE, gVerdor)')
+    expect(GLSL_TECHO).toContain('c = mix(c, mix(verde, PATIO_VERDE_OSCURO * 0.8, 0.6 * matas * cerca), verdorDe(solar));')
+    expect(GLSL_TECHO).toContain('mix(vec3(0.42, 0.38, 0.30), PATIO_VERDE, verdorDe(')
+    // en 1772 el patio de la casa es de tierra; el solar, verde (#973)
+    expect(GLSL_TECHO).toContain('float verdorDe(float solar) { return gVerdor * max(solar, 1.0 - gPatioDeTierra); }')
     const f = fragmentDeCiudad()
     expect(f).toContain('gVerdor = uManzanasOn * smoothstep(0.5, 1.0, epocaVerde)')
     expect(f).toContain('* (1.0 - smoothstep(3.5, 4.0, epocaVerde));')
+    // R12: el patio de tierra rige solo en 1772
+    expect(f).toContain('gPatioDeTierra = 1.0 - smoothstep(0.25, 0.5, abs(epocaVerde - 1.0));')
   })
 
   test('el suelo de la ciudad lee el verde de la época y se lo pasa a sueloColor', () => {
