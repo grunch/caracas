@@ -46,6 +46,17 @@ def ejes_de_red(red, a_1936, errores, limites):
     return ejes
 
 
+def con_frentes(ejes, frentes):
+    """Los ejes, con los quiebres de los tramos cuya línea de fachada fija el plano de 1936 (1772-frentes-1936.json, #962).
+    Los extremos, que son los cruces, no se mueven. Un frente de un tramo que no está es un error de la referencia."""
+    faltan = {f['tramo'] for f in frentes} - {e['tramo'] for e in ejes}
+    if faltan:
+        raise ValueError(f'frentes de tramos que no están en la red: {sorted(faltan)}')
+    quiebres = {f['tramo']: f['eje'] for f in frentes}
+    return [{**e, 'puntos': [e['puntos'][0], *quiebres[e['tramo']], e['puntos'][-1]]} if e['tramo'] in quiebres else e
+            for e in ejes]
+
+
 def bloqueado(eje, casas, metro):
     """True si `casas` (polígonos en px del mosaico) cierran todo paso entre los extremos del tramo dentro de su banda."""
     linea = LineString(eje['puntos'])
@@ -92,6 +103,7 @@ def main():
     errores = {r['sector']: r['mediana_loo_m'] for r in _leer(args.carpeta / 'calce-identidad.json')['por_sector']}
     limites = {s['sector'] for s in _leer(args.carpeta / 'limites-calce.json')['sectores']}
     ejes = ejes_de_red(red, lambda xs, ys: calce.a_1936(np.asarray(xs, float), np.asarray(ys, float)), errores, limites)
+    ejes = con_frentes(ejes, _leer(Path(__file__).parent / 'referencias' / '1772-frentes-1936.json')['frentes'])
     args.salida.write_text(json_por_entidad({
         'alcance': 'Ejes en 1936 de los tramos de la red de la referencia de 1772 (T33j.3b): por la identidad de sus '
                    'cruces y, donde no la hay, por el calce por identidad, con la banda de tolerancia del error del calce '

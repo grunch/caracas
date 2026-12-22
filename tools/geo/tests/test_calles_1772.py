@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from shapely.geometry import box
 
-from calles_1772 import BANDA_MAXIMA_M, BANDA_MINIMA_M, bloqueado, ejes_de_red
+from calles_1772 import BANDA_MAXIMA_M, BANDA_MINIMA_M, bloqueado, con_frentes, ejes_de_red
 
 METRO = 0.5
 
@@ -149,3 +149,20 @@ def test_una_casa_de_1578_sobre_el_nucleo_de_una_calle_conocida_sale_de_1772_aun
     calles = [{'tramo': 'san-jacinto', 'puntos': [[0, 50], [200, 50]], 'banda_m': 10, 'medible': True, 'siempre': True}]
     vida, quitar, sin_abrir = abrir_calles_de_1772(ciudad, [[1, 0], [0, 3]], set(), calles, METRO, desde=1)
     assert vida[1] == [0, 1] and vida[0] == [1, 0] and sin_abrir == []
+
+
+def test_un_frente_de_1936_quiebra_el_eje_sin_mover_sus_cruces():
+    # Arrange
+    ejes = [{'tramo': 'L1:A-B', 'puntos': [[0, 0], [100, 0]]}, {'tramo': 'L2:B-C', 'puntos': [[100, 0], [100, 90]]}]
+
+    # Act
+    nuevos = con_frentes(ejes, [{'tramo': 'L1:A-B', 'eje': [[20, 5], [80, 5]]}])
+
+    # Assert
+    assert nuevos[0]['puntos'] == [[0, 0], [20, 5], [80, 5], [100, 0]]
+    assert nuevos[1] == ejes[1] and ejes[0]['puntos'] == [[0, 0], [100, 0]]
+
+
+def test_un_frente_de_un_tramo_que_no_existe_se_rechaza():
+    with pytest.raises(ValueError, match='L9'):
+        con_frentes([{'tramo': 'L1:A-B', 'puntos': [[0, 0], [1, 0]]}], [{'tramo': 'L9:X-Y', 'eje': []}])

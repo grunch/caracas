@@ -42,13 +42,13 @@ el orden de las columnas; se representan capiteles simplificados sin resolver es
 
 ## Implantación y render
 
-- Se conserva el ancla del hito anterior: (8822, 6770) píxeles del plano de 1936 y `EJE_DAMERO`.
-- El estudio tiene 46 m de fachada y 54 m de profundidad nominales; no es un levantamiento acotado.
+- El lugar es el del edificio rayado del plano de 1936, no el centro de su rótulo, con su giro (#962; `docs/hitos-plaza-1772.md`).
+- El estudio tiene 46 m de fachada y 54 m de profundidad nominales; no es un levantamiento acotado. En el mapa mide 49 × 51 m.
   El adaptador gira +π/2: `(x,y,z)` del modelo → `(z,y,−x)` del marco. El frente mira al este hacia la plaza;
   el pabellón de tres vanos queda al sur y la esquina de Principal al norte.
-- Planta/supresión: 57 × 50 m, con plataforma, aleros y vuelos. Cambia respecto al rectángulo genérico
+- Planta: 51 × 49 m, la de los muros; los balcones y aleros vuelan sobre la calle. La supresión suma 3 m para aleros. Cambia respecto al rectángulo genérico
   anterior, que tenía invertidas las dimensiones respecto al frente del estudio. No pisa otros hitos.
-  El calce fino contra cada plano, especialmente los linderos coloniales, sigue pendiente de verificación.
+  El calce fino contra los planos coloniales, especialmente los linderos coloniales, sigue pendiente de verificación.
 - Se suprimen las casas genéricas del solar desde índice 1, preservando su vida anterior.
 - Todas las piezas se integran a la única malla de hitos con `MAT.LISO`, colores lineales y normales
   transformadas. Comparten relieve, ola, tinta/color y sombras; se liberan geometrías y materiales temporales.

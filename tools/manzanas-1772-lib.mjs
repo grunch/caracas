@@ -5,6 +5,7 @@ import {areaConSigno,recortarConvexo} from '../src/poligono.js'
 import {seSolapan} from '../src/hitos/suprimir.js'
 import {codificarPaleta} from '../src/manzanas/paleta.js'
 import {ajustarSolarAReservas} from './manzanas-reservas-lib.mjs'
+import {conFrentes} from './frentes-1772-lib.mjs'
 import {ALA,CALLE} from '../src/alas.js'
 
 export const RETIRO_EJES_M=3 // mismo retiro inferido de tools/geo/vectorizar.py; no es una medida histórica
@@ -40,14 +41,14 @@ export function retraerCuadra(p,d){
  const lineas=p.map((a,i)=>{const b=p[(i+1)%p.length],v=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...v);return {a:[a[0]-v[1]/l*d,a[1]+v[0]/l*d],v}})
  return lineas.map((b,i)=>{const a=lineas[(i+lineas.length-1)%lineas.length],den=cruz(a.v,b.v);if(Math.abs(den)<1e-8)throw new Error('esquina degenerada');const t=cruz([b.a[0]-a.a[0],b.a[1]-a.a[1]],b.v)/den;return [a.a[0]+t*a.v[0],a.a[1]+t*a.v[1]]})
 }
-export function seleccionarManzanas1772({red,unidades,plaza,metro,hitos=[],todas=false}){
+export function seleccionarManzanas1772({red,unidades,plaza,metro,hitos=[],frentes=[],todas=false}){
  const nodos=new Map(red.nodos.map(n=>[n.id,n.mosaico])),manzanas=[],omitidas=[]
  const reservas=hitos.filter(h=>(h.nace??0)<=1&&(!(h.muere??0)||h.muere>1)).flatMap(h=>(h.suprime?.length?h.suprime:h.planta??[]).map(poligono=>({id:h.id,poligono})))
  for(const u of unidades){
   if((!todas&&u.estado!=='aprobada')||!(todas?['continua','parcial','aislada','conjunto_especial']:['continua','conjunto_especial']).includes(u.ocupacion)){omitidas.push({id:u.id,motivo:`${u.estado}/${u.ocupacion}`});continue}
   try{
    const ejes=u.nodos?.map(n=>nodos.get(n));if(ejes?.length!==4||ejes.some(p=>!p))throw new Error('sin cuatro esquinas identificadas')
-   const poligono=retraerCuadra(ejes,RETIRO_EJES_M/metro)
+   const poligono=conFrentes(retraerCuadra(ejes,RETIRO_EJES_M/metro),frentes.filter(f=>f.unidad===u.id),{metro})
    const giros=poligono.map((a,i)=>{const b=poligono[(i+1)%4],c=poligono[(i+2)%4];return cruz([b[0]-a[0],b[1]-a[1]],[c[0]-b[0],c[1]-b[1]])})
    if(giros.some(v=>v<=0))throw new Error('contorno no convexo')
    const lados=poligono.map((p,i)=>dist(p,poligono[(i+1)%4])*metro)
