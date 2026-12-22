@@ -64,3 +64,21 @@ test('una pestaña nueva no hereda las pérdidas de otra', async ({ page, contex
   await otra.waitForFunction(() => window.lab?.ready === true)
   expect(await nivel(otra)).toBe('completo')
 })
+
+test('al perder el contexto se detienen los cuadros de la ciudad hasta la recarga', async ({ page }) => {
+  await page.goto('/?sinintro&minimo&sinsw')
+  await page.waitForFunction(() => window.lab?.ready)
+  const envios = await page.evaluate(async () => {
+    const { renderer, pedirCuadro } = window.lab
+    const cuadro = () => new Promise(resolve => requestAnimationFrame(resolve))
+    // Simular el aviso sin invalidar el controlador de la máquina de pruebas.
+    // También hay que parar los envíos de geometría en los cuadros de reposo.
+    renderer.domElement.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+    let llamadas = 0
+    renderer.render = () => { llamadas++ }
+    pedirCuadro(2)
+    for (let i = 0; i < 4; i++) await cuadro()
+    return llamadas
+  })
+  expect(envios).toBe(0)
+})
