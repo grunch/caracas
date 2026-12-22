@@ -145,3 +145,13 @@ la iglesia ya está sobre él.
   atrio sale de la hipótesis gráfica de Pérez Gallego. Que fuera de tierra es una suposición de este mapa.
 - **El frente oeste** sigue contando como hundido: son los 5,8 m del atrio y no se registra como arreglado.
 - **La Santa Capilla** no cambia.
+- **Rótulo:** caía delante de las puertas. Ahora va sobre la nave norte de la Santa Capilla, que también queda dentro de la
+  planta de San Mauricio.
+
+| Frente norte | Antes | Con los datos publicados | Con los datos regenerados |
+| --- | --- | --- | --- |
+| San Mauricio, 1772 | sale 1,1 m, a 2,9 m del eje | sale 1,1 m, a 4 m del eje | 0 m, en línea |
+| San Mauricio, 1843 | en línea, con el techo 718 delante | igual | hundido 2,1 m, sin casas delante |
+
+En la misma copia, sin las ramas, el de 1843 quedaba hundido 1,1 m y con dos casas delante: ahí la línea la ponen las casas
+del generador, y la iglesia no se movió.
