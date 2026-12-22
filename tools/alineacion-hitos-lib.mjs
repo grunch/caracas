@@ -33,6 +33,9 @@ const cajaDe = (ps) => [
 ]
 const seTocan = (a, b, m) => a[0] <= b[2] + m && b[0] <= a[2] + m && a[1] <= b[3] + m && b[1] <= a[3] + m
 
+/** ¿La caja de unos puntos toca `caja` ([x0, y0, x1, y1])? Un eje largo la atraviesa sin tener vértices adentro. */
+export const tocaCaja = (puntos, caja) => seTocan(cajaDe(puntos), caja, 0)
+
 /**
  * Las perpendiculares del eje: [{x, y, nx, ny}], en metros, con la normal a la izquierda del avance. Una cada PASO_M a lo
  * largo de todo el eje, no de cada segmento: la densidad de vértices no cambia cuántas hay.

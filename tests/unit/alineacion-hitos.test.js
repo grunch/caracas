@@ -2,7 +2,7 @@
 // 1 px = 1 m, las casas al sur (y > 0) con la fachada a 4 m del eje.
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie } from '../../tools/alineacion-hitos-lib.mjs'
+import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie, tocaCaja } from '../../tools/alineacion-hitos-lib.mjs'
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 const casa = (techo, ...caja) => {
@@ -153,6 +153,11 @@ describe('compararConRegistro', () => {
   test('lo registrado que ya no falla se avisa para sacarlo', () => {
     expect(compararConRegistro([{ ...fila, fallas: [] }], reg).resueltas).toEqual([reg[0].clave])
   })
+})
+
+test('un eje que atraviesa la caja sin ningún vértice adentro también cuenta', () => {
+  expect(tocaCaja([[0, 0], [1000, 0]], [230, -249, 770, 280])).toBe(true)
+  expect(tocaCaja([[0, 0], [100, 0]], [230, -249, 770, 280])).toBe(false)
 })
 
 test('las plantas de un mismo hito en pie se miden juntas y las demás no entran', () => {
