@@ -112,3 +112,28 @@ test('dos faldones contiguos no dejan el balcón del medio sin volumen',()=>{
   const losas=frentes.flatMap(f=>carpinteria({...f,pisos:2,estilo:0})).filter(c=>c.tipo==='losa')
   expect(losas.map(c=>c.x)).toEqual([2,6,10])
 })
+
+test('el hueco conserva marco y baranda pintados aún en espera de sus piezas',()=>{
+  expect(GLSL_FACHADA).not.toContain('uVolumen')
+})
+test('los canes y el alero quedan debajo de la caída efectiva de la teja',()=>{
+  const f={...frente,caida:.28}
+  for(const c of carpinteria(f).filter(c=>['alero','can'].includes(c.tipo)))
+    expect(c.y+c.h/2).toBeLessThanOrEqual(f.pisos*f.altoPiso-f.caida+.0001)
+})
+test('el primer vano de una pared de cien metros recibe detalle fino cerca de su extremo',()=>{
+ const {U}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+ U.uColor.value=1
+ const grupo=new Group()
+ const capa=ampliarDetalle({grupo,agregar(){},finalizar(){},actualizar:()=>false,liberar(){}},{U,pedirCuadro(){}})
+ const a=structuredClone(paquete)
+ a.atributos.position=[0,0,0,100,0,0,100,4,0,0,4,0]
+ a.atributos.aPared=[0,100,4,100,100,4,100,100,4,0,100,4]
+ capa.agregar(a)
+ capa.finalizar()
+ capa.actualizar({position:{x:2,y:12,z:-30}},[1,1],()=>0)
+ const cerca=capa.cuenta.instancias
+ capa.actualizar({position:{x:50,y:12,z:-30}},[1,1],()=>0)
+ expect(cerca).toBe(capa.cuenta.instancias)
+ capa.liberar()
+})
