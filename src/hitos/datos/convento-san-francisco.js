@@ -64,7 +64,7 @@ export const conventoSanFrancisco = Object.freeze({
     'En 1843 va completo y techado. Del terremoto de 1812 solo se halló que «buena parte» quedó destruida (Wikipedia, sin cita), no cuándo se rehízo; en 1838 y 1844 estaba en uso (Briceño-Iragorry) y la litografía de hacia 1845 muestra el frente en pie.',
     'Alturas sin fuente (5 m las crujías, 3,2 m los corredores) y un solo piso por decisión: Wikipedia atribuye la segunda planta a la reforma de 1876, la guía de arquitectura dice que se mantuvo la altura y la litografía no lo resuelve.',
     'Los corredores van como cuerpos cerrados: de las arquerías no hay descripción ni vista fechada. Sin puertas, ventanas ni la portería de la litografía.',
-    'El frente va en la línea del de la Universidad; el hito de la iglesia tiene su fachada 8 m más al norte, y en el levantamiento de hoy están a ras. No se movió ninguno.',
+    'El frente va en la línea del de la Universidad y a ras de la fachada de la iglesia, como en el plano de 1936 y en el levantamiento de hoy (#963).',
     'La plazuela que el plano de 1843 deja en blanco delante no se abre: siguen ahí las casas genéricas.',
   ],
 })

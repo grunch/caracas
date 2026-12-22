@@ -99,3 +99,20 @@ El metro y medio que le queda a la Catedral se mide en la esquina, donde el eje 
 este del centro de la calle de 1936. Mover ese cruce correría las cuatro manzanas que lo comparten. Desde 1843 la causa es
 otra: el eje de la calle de 1936 (`C1936-1242`) pasa a 1 o 2 m de la fachada, y no por el centro de la calle que dibuja el
 plano. Queda por corregir en la red de 1936.
+
+## San Francisco y su convento (#963)
+
+El plano de 1936 dibuja la iglesia y la Universidad a ras, con el mismo frente. OpenStreetMap y el levantamiento del
+Palacio de las Academias dicen lo mismo.
+
+- **Posición:** el hito estaba 8 m al norte de la fachada dibujada y 2 m al este de su muro. Ese costado llegaba al eje de
+  la calle. Ahora la fachada va a ras del convento y el muro este, sobre el suyo, con su giro de 1,5°.
+- **Convento:** no se mueve. Ya estaba en su línea.
+- **Cuadra y eje del norte:** aquí la línea equivocada es la de 1772. La recta entre los cruces pasa 17 m delante de las dos
+  fachadas, y el generador ponía casas donde el plano de 1936 tiene calle. El lado de la cuadra pasa a la línea de las
+  fachadas y el eje, al medio de la calle que deja el plano, de unos 23 m.
+- **Delante de las puertas:** el plano de Jesurún (1843) deja en blanco el espacio frente al convento y la iglesia. No se
+  modela ningún atrio, porque ninguna fuente lo describe: es calle.
+
+Los datos publicados todavía tienen las casas en la línea vieja, así que hasta regenerar la puerta ve el frente norte más
+hundido que antes. Se registra así: manda dónde está el edificio.

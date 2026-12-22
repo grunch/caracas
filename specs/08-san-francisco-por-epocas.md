@@ -35,13 +35,14 @@ sin fuente.
 
 ## Implantación y render
 
-- **Ancla** (8768, 7198), eje SUR, al pie de la fachada norte: la misma del hito genérico. +a entra en la nave hacia
-  el sur; +b va al oeste, hacia la Universidad (el antiguo convento).
+- **Ancla** (8764,1, 7211,5), al pie de la fachada norte que dibuja el plano de 1936, a ras del frente del convento, con
+  el eje al sur y el giro de su muro este (1,5° respecto del damero; #963, `docs/hitos-plaza-1772.md`). +a entra en la
+  nave hacia el sur; +b va al oeste, hacia la Universidad (el antiguo convento).
 - **Orientación**: en el estudio +Z es el norte (la fachada en z = +31) y +X el oeste. El adaptador
   (`src/hitos/san-francisco.js`) usa `p.en(31, 0, 0, −π/2)`: z = +31 → a = 0, z = −31 → a = 62, +X → +b.
-- **Planta**: la nave (63,5 × 22,4 m, con la portada y los contrafuertes) y el campanario (5,4 × 5,2 m al oeste de la
-  fachada). **Supresión**: un rectángulo que cubre los dos, desde 1772. Con la Universidad (desde 1889) no se pisa:
-  el campanario ya no está.
+- **Planta**: la nave, de muro a muro (62 × 19,6 m), menos la medianera del oeste, donde el giro mete el muro hasta 1,2 m
+  en el del convento. El campanario se levanta dentro de la planta del convento. **Supresión**: la nave entera, a ras de
+  las calles, desde 1772.
 - Todo entra en la malla única de hitos con colores lineales; los faldones con `MAT.TEJA` (uv en metros), el resto
   con `MAT.LISO`. Se liberan las geometrías y materiales temporales.
 

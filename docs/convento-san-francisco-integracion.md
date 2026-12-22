@@ -221,6 +221,5 @@ volver en 1889 cuenta como nacida ese año (`vidaSinHito`, `src/hitos/suprimir.j
   abierto para reclasificarlos; con solo el plano no se puede.
 - Rehacer el hito `universidad` con sus patios, su fondo de calle a calle, el Museo de 1875–1883 y la torre del
   observatorio; transcribir la leyenda de Mestre para saber qué es el 4.
-- Alinear la fachada de la iglesia con el frente del convento: el hito de la iglesia la tiene 8 m más al norte.
 - Las arquerías de los claustros y la portería de la litografía.
 - Regenerar y publicar los datos; la prueba a mano de una persona.
