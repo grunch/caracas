@@ -142,3 +142,17 @@ def test_la_referencia_del_repo_tiene_evidencia_y_geometria():
         assert len(c['linea']) >= 2 and c['evidencia'] and c['motivo']
     for f in datos['fuera']:
         assert len(f['extremos']) == 2 and f['evidencia'] and f['motivo']
+
+
+def test_centrar_mueve_el_nudo_compartido_y_los_vertices_interiores_sin_mutar_la_red():
+    antes = red([[[0, 0], [5, 0], [10, 0]], [[10, 0], [10, 20]], [[10, 0], [20, 0]]])
+    lectura = {'centrar': [{'id': 'prueba', 'vertices': [[[5, 0], [5, 2]], [[10, 0], [10, 3]]]}]}
+    despues = con_calles_1936(antes, lectura, METRO)
+    assert despues[0]['linea'] == [[0, 0], [5, 2], [10, 3]]
+    assert despues[1]['linea'][0] == despues[2]['linea'][0] == [10, 3]
+    assert antes[0]['linea'] == [[0, 0], [5, 0], [10, 0]]
+
+
+def test_centrar_avisa_si_cambia_el_eje_que_se_leyo_en_el_plano():
+    with pytest.raises(ValueError, match='sin-nudo'):
+        con_calles_1936(red(), {'centrar': [{'id': 'sin-nudo', 'vertices': [[[21, 10], [14, 10]]]}]}, METRO)
