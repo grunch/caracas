@@ -86,3 +86,26 @@ test('#962: la fachada a la plaza y los muros norte y sur caen sobre el edificio
   for(const p of [se,[(se[0]+so[0])/2,(se[1]+so[1])/2]])expect(aRecta(p,EDIFICIO_1936.sur)).toBeLessThanOrEqual(1)
   for(const p of [no,ne])expect(aRecta(p,EDIFICIO_1936.norte)).toBeLessThanOrEqual(1)
 })
+
+test('#962: el entrepiso se queda dentro de los muros: a ras de la fachada, las dos caras parpadean', async () => {
+  const { crearCasaAmarilla } = await import('../../src/hitos/casa-amarilla-modelo.js')
+  const { Box3 } = await import('three')
+  for (const anio of [1772, 1843, 1889, 1911, 1936]) {
+    const { edificio } = crearCasaAmarilla({ anio }), geos = new Set(), mats = new Set(), pisos = []
+    edificio.updateMatrixWorld(true)
+    edificio.traverse((o) => {
+      if (!o.isMesh) return
+      geos.add(o.geometry); mats.add(o.material)
+      const { min, max } = new Box3().setFromObject(o)
+      if (Math.abs(max.y - 5.55) < .001 && Math.abs(min.y - 5.25) < .001 && max.x - min.x > 4 && max.z - min.z > 4) pisos.push({ min, max })
+    })
+    geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose())
+    expect(pisos.length, `entrepisos en ${anio}`).toBeGreaterThan(0)
+    for (const { min, max } of pisos) {
+      expect(max.z, `fachada de la plaza en ${anio}`).toBeLessThan(27 - .05)
+      expect(min.z, `fondo en ${anio}`).toBeGreaterThan(-27 + .05)
+      expect(max.x, `costado norte en ${anio}`).toBeLessThan(23 - .05)
+      expect(min.x, `costado sur en ${anio}`).toBeGreaterThan(-23 + .05)
+    }
+  }
+})
