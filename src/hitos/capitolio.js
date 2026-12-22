@@ -1,5 +1,6 @@
 import { crearCapitolio } from './capitolio-modelo.js'
 import { MAT } from './lienzo.js'
+import { uvDeTejado } from './uv-teja.js'
 
 const CUPULA = 'Cúpula del Salón Elíptico'
 const PALMAS = 'Chaguaramos del patio'
@@ -77,10 +78,13 @@ export function capitolio(p, { anio, componente = 'todo', esquinas = NOMINALES }
       geometrias.add(objeto.geometry)
       materiales.add(objeto.material)
       if (!entra(objeto)) return
-      p.geo(llevarAEsquinas(objeto.geometry.clone().applyMatrix4(objeto.matrixWorld), esquinas), {
+      const esTeja = objeto.userData.mat === 'teja'
+      const g = llevarAEsquinas(objeto.geometry.clone().applyMatrix4(objeto.matrixWorld), esquinas)
+      p.geo(esTeja ? uvDeTejado(g) : g, { // las esquinas estiran el modelo: la uv, otra vez en metros
         color: objeto.material.color.toArray(), // Three.js guarda el color en lineal
         mat: objeto.userData.acabado === 'hojaPalma' ? MAT.FRONDAS :
-          objeto.userData.acabado === 'tronco' && pertenece(objeto, palmas) ? MAT.ESTIPITE : MAT.LISO,
+          objeto.userData.acabado === 'tronco' && pertenece(objeto, palmas) ? MAT.ESTIPITE :
+          esTeja ? MAT.TEJA : MAT.LISO,
       })
     })
   } finally {

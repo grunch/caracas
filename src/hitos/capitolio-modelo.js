@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { etapaCapitolio } from './capitolio-datos.js';
+import { comoTejado } from './uv-teja.js';
 
 /**
  * Estudio arquitectónico procedural del solar del Palacio Federal Legislativo
@@ -201,8 +202,8 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
         [hw, y, hd], [-hw, y + alto, 0], [-hw, y, hd],
         [hw, y, hd], [hw, y + alto, 0], [-hw, y + alto, 0],
       ];
-      perfil(f1, 'teja', gr);
-      perfil(f2, 'teja', gr);
+      comoTejado(perfil(f1, 'teja', gr));
+      comoTejado(perfil(f2, 'teja', gr));
       // Tímpanos cerrados
       for (const s of [-1, 1]) {
         const tri = s > 0
@@ -212,8 +213,9 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
       }
       // Cumbrera
       barra([-hw, y + alto + 0.08, 0], [hw, y + alto + 0.08, 0], 0.14, 'tejaClara', gr);
+      if (ciudad) return; // las tejas las dibuja el lienzo
       // Nervaduras de tejas criollas
-      const paso = ciudad ? 2.6 : 1.1;
+      const paso = 1.1;
       for (let u = -hw + 0.4; u <= hw - 0.3; u += paso) {
         const tono = Math.round(u) % 3 === 0 ? 'tejaOscura' : 'tejaClara';
         barra([u, y + 0.05, -hd], [u, y + alto + 0.05, 0], 0.055, tono, gr);
@@ -230,8 +232,9 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
         [-hw, yBajo + alto, -hd], [hw, yBajo, hd], [hw, yBajo + alto, -hd],
         [-hw, yBajo + alto, -hd], [-hw, yBajo, hd], [hw, yBajo, hd],
       ];
-      perfil(pts, 'teja', gr);
-      const paso = ciudad ? 2.5 : 1.15;
+      comoTejado(perfil(pts, 'teja', gr));
+      if (ciudad) return;
+      const paso = 1.15;
       for (let u = -hw + 0.4; u <= hw - 0.3; u += paso) {
         barra([u, yBajo + alto + 0.04, -hd], [u, yBajo + 0.04, hd], 0.05, 'tejaClara', gr);
       }
