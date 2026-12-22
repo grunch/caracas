@@ -27,7 +27,8 @@ export const leerJsonSiHay = (ruta) => leerJson(ruta).catch(() => null)
 const GEO = (...nombres) => nombres.map((n) => `tools/geo/${n}.py`)
 const CODIGO_ARBOLES_VIAS = ['tools/arboles-vias.mjs','tools/arboles-vias-lib.mjs','tools/arboles-lib.mjs','src/arboles.js','src/vida.js','src/epocas.js',
   'src/fichas.js','src/trenes/rutas.js','src/trenes/servicio.js','src/hitos/datos/marco.js','src/hitos/datos/ferrocarriles.js',
-  'src/hitos/datos/ferrocarriles-vias.js','src/hitos/datos/ferrocarriles-vias-1889.js','src/hitos/datos/ferrocarriles-vias-1911.js']
+  'src/hitos/datos/ferrocarriles-vias.js','src/hitos/datos/ferrocarriles-vias-1889.js','src/hitos/datos/ferrocarriles-vias-1911.js','tools/arboles-agua-lib.mjs']
+const CAUCES_1772 = 'tools/geo/referencias/1772-cauces.json' // el agua de 1772 (#977)
 const CODIGO_HITOS = readdirSync(new URL('../src/hitos/', import.meta.url), {recursive:true})
   .filter(n=>n.endsWith('.js')).sort().map(n=>`src/hitos/${n}`)
 // «Ningún hito sobre una manzana» (specs/13, R13): la medida y la decisión que usan los pasos de retiro
@@ -248,12 +249,12 @@ export const PASOS = [
   },
   // sin los árboles que tapan el tren: por época, ninguna copa sobre la vía de una ruta con tren ni sobre el lecho de una vía (#554)
   {
-    id: 'arboles-1946', entradas: ['fuentes/derivados/retiro1946/arboles-1946.bin'], salidas: ['public/datos/arboles-1946.bin'],
+    id: 'arboles-1946', entradas: ['fuentes/derivados/retiro1946/arboles-1946.bin', CAUCES_1772], salidas: ['public/datos/arboles-1946.bin'],
     codigo: CODIGO_ARBOLES_VIAS,
     cmd: () => ['node','tools/arboles-vias.mjs','fuentes/derivados/retiro1946/arboles-1946.bin','public/datos/arboles-1946.bin'],
   },
   {
-    id: 'arboles', entradas: [`${RETIRO_ULTIMO}/arboles.bin`], salidas: ['public/datos/arboles.bin'],
+    id: 'arboles', entradas: [`${RETIRO_ULTIMO}/arboles.bin`, CAUCES_1772], salidas: ['public/datos/arboles.bin'],
     codigo: CODIGO_ARBOLES_VIAS,
     cmd: () => ['node','tools/arboles-vias.mjs',`${RETIRO_ULTIMO}/arboles.bin`,'public/datos/arboles.bin'],
   },
@@ -331,9 +332,9 @@ export const PASOS = [
   {
     // las calles de 1772 para el suelo de esa época (T33j.8b): un campo de distancia a los ejes de la referencia
     // curada, sin pegar ningún escaneo; el sitio anda igual sin él (suelo liso, sin calles)
-    id: 'calles-1772', entradas: ['tools/geo/referencias/1772-calles-1936.json', `${D}/mosaico.json`],
+    id: 'calles-1772', entradas: ['tools/geo/referencias/1772-calles-1936.json', CAUCES_1772, `${D}/mosaico.json`],
     salidas: ['public/plano/calles-1772.png', 'public/datos/calles-1772.json'],
-    codigo: ['tools/calles-epoca.mjs', 'tools/calles-epoca-lib.mjs'],
+    codigo: ['tools/calles-epoca.mjs', 'tools/calles-epoca-lib.mjs', 'tools/agua-epoca-lib.mjs'],
     cmd: () => ['node', 'tools/calles-epoca.mjs', '1772', 'tools/geo/referencias/1772-calles-1936.json', `${D}/mosaico.json`],
   },
   {
