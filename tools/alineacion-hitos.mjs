@@ -23,7 +23,7 @@ import { AÑOS_DE_EPOCA } from '../src/fichas.js'
 import { visibleEn } from '../src/epocas.js'
 import { cubiertasDeEpoca, prepararCubiertas } from './cubiertas-lib.mjs'
 import { tramosDibujables } from './calles-epoca-lib.mjs'
-import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie, redondearFrente, tocaCaja } from './alineacion-hitos-lib.mjs'
+import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie, redondearFrente, sinVuelo, tocaCaja } from './alineacion-hitos-lib.mjs'
 
 const REGISTRO = 'specs/reglas/alineacion-hitos.json'
 const EPOCA_1772 = 1
@@ -55,7 +55,7 @@ const cajaCon = (puntos, m) => {
 const filas = AÑOS_DE_EPOCA.flatMap((año, epoca) => {
   if (epoca < EPOCA_1772) return []
   const { triangulos } = cubiertasDeEpoca(ciudad, coords, { epoca, altura: () => 0, preparada })
-  const planos = triangulos.map(({ techo, puntos }) => ({ techo, puntos: puntos.map(([x, y]) => [x, y]) }))
+  const planos = sinVuelo(triangulos).map(({ techo, puntos }) => ({ techo, puntos: puntos.map(([x, y]) => [x, y]) }))
   const ejes = epoca === EPOCA_1772 ? ejes1772 : ejes1936
   return plantasEnPie(plantas, (h) => vive(h, epoca)).flatMap((h) => {
     const caja = cajaCon(h.planta.flat(), ENTORNO_M)

@@ -277,3 +277,21 @@ describe('alzarCasa: un ala estirada fuera de su lote', () => {
     }
   })
 })
+
+describe('el solar de una casa que solo vive en 1772 (#973)', () => {
+  const alas = [ala(ALA.FRENTE, 0, 0, 12, 7), ala(ALA.PATIO, 0, 7, 12, 20), ala(ALA.SOLAR, 0, 20, 12, 40)]
+  const plan = planDeAlas({ ancho: 12, fondo: 40, estilo: COLONIAL, pisos: 1, semilla: 11, nace: 1, alas })
+  const alzarCon = (opciones) => { const s = recolector(); alzarCasa({ anillo: rect(12, 40), plan, ...opciones }, s); return s.vertices }
+  const de = (v, cubierta) => v.filter((x) => x.cubierta === cubierta).length
+
+  test('no lleva losa propia: es el suelo de la manzana, y no se ve la línea del lote', () => {
+    const sin = alzarCon({ solarEsSuelo: true })
+    expect(de(sin, CUBIERTA.SOLAR)).toBe(0)
+    expect(de(sin, CUBIERTA.PATIO)).toBeGreaterThan(0)
+    expect(de(sin, CUBIERTA.TEJA)).toBeGreaterThan(0)
+  })
+
+  test('en las demás épocas queda como estaba (R12)', () => {
+    expect(de(alzarCon({}), CUBIERTA.SOLAR)).toBeGreaterThan(0)
+  })
+})

@@ -6,9 +6,9 @@
 import { EJE_DAMERO, rectanguloPx } from './marco.js'
 import { sanFrancisco } from './san-francisco.js'
 import { santaCapilla } from './santa-capilla.js'
+import { laPastora } from './la-pastora.js'
 
 const [ESTE, SUR] = [EJE_DAMERO, [-EJE_DAMERO[1], EJE_DAMERO[0]]]
-const NORTE_ALTO = [0.118, -0.993] // el damero de La Pastora y del Panteón, apenas menos girado (sus torres en el plano)
 const PLANO = 'Plano de Caracas de 1936'
 const A_OJO = 'Medidas de la planta tomadas del recuadro del plano; alturas a ojo, sin foto de frente.'
 
@@ -41,9 +41,5 @@ export const iglesias = Object.freeze([
       'Dos fachadas (al este y al oeste) y cúpula al centro: de lo que se recuerda del edificio, no de una imagen de frente.',
     ],
   }),
-  iglesiaEn({
-    id: 'la-pastora', nombre: 'Iglesia de La Pastora', rotulo: 'Iglesia La Pastora', x: 8113, y: 4866, eje: NORTE_ALTO, nace: 1,
-    largo: 40, ancho: 25, alto: 10, fachada: 'clasica', torres: { n: 2, ...campanario(5.5, 10, { tipo: 'cupula', alto: 3.2 }) },
-    verificar: ['Dos torres con cúpula hacia la plaza, al sur: del plano (dos círculos) y de la foto de 1892.', 'Desde qué época, a verificar: va desde 1772.'],
-  }),
+  laPastora, // tres edificios en el mismo lugar: docs/la-pastora-por-epocas.md
 ])
