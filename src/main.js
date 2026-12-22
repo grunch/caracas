@@ -326,7 +326,7 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
 const [graficos, detalleColonial, torre, entorno] = await import('./graficos/capas.js')
-  .then(m => m.cargarCapas({ params, minimo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
+  .then(m => m.cargarCapas({ params, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
     pedirCuadro, obtenerArboles: () => arboles }))
   .catch(error => {
     console.warn('Sin detalle gráfico', error)
@@ -901,6 +901,7 @@ function distanciaDeFoco() {
 }
 
 const acabado = crearAcabado({
+  gradacion: entorno?.gradacion,
   renderer, scene, camera, U: ciudad.U,
   ajustes: ajustesDeAcabado({ params, liviano, software: porSoftware, maxTextura, minimo }),
   limite: { x0: hoja.x0, z0: hoja.z0, x1: hoja.x0 + hoja.ancho, z1: hoja.z0 + hoja.alto },
