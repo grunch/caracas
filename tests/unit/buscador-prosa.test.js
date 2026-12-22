@@ -162,8 +162,8 @@ describe('responder', () => {
   })
 
   test('un lugar: dónde queda y si ya existía', () => {
-    // el hito más cercano a la Catedral es, desde T41e, el Palacio Arzobispal, a su lado sur
-    expect(responde('Catedral', ctx(1))).toMatchObject({ titulo: 'Catedral de Caracas', texto: 'Queda a media cuadra al norte del Palacio Arzobispal. En 1772 ya figura en esta reconstrucción.' })
+    // la Catedral va en su esquina desde #964: lo más cercano es la plaza, y para el Palacio, la Catedral
+    expect(responde('Catedral', ctx(1))).toMatchObject({ titulo: 'Catedral de Caracas', texto: 'Queda a media cuadra al este de la Plaza Bolívar. En 1772 ya figura en esta reconstrucción.' })
     expect(responde('Palacio Episcopal', ctx(1))).toMatchObject({ titulo: 'Palacio Arzobispal', texto: 'Queda a media cuadra al sur de la Catedral. En 1772 ya figura en esta reconstrucción.' })
     expect(responde('Universidad', ctx(1)).texto).toMatch(/En 1772 todavía no figura en esta reconstrucción: aparece desde 1889\.$/)
     expect(responde('Capitolio', ctx(1)).texto).toMatch(/En 1772 ya figura en esta reconstrucción\.$/)
