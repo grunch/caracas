@@ -3,11 +3,15 @@ import { test, expect } from '@playwright/test'
 for (const [query, modo, cantidad] of [
   ['graficos=clasico', 'clasico', 0],
   ['', 'experimental', 1],
+  ['liviano', 'experimental', 1],
   ['graficos=experimental', 'experimental', 1],
   ['graficos=experimental&detallecasas=1&pesado', 'experimental', 1],
   ['graficos=experimental&detallecasas=1&minimo', 'experimental', 0],
 ]) {
   test(`selector de gráficos y carga del piloto con ${query}`, async ({ page }) => {
+    // Evitar que una máquina con poca memoria active mínimo en las filas que
+    // ejercitan el piloto. La GPU aún puede exigir el perfil liviano.
+    await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { value: 8 }))
     const solicitudes = []
     const avisos = []
     page.on('console', (mensaje) => {
@@ -37,13 +41,18 @@ for (const [query, modo, cantidad] of [
     })
     await page.goto('/?sinintro&sinsw&' + query)
     await page.waitForFunction(() => window.lab?.ready)
-    const estado = await page.evaluate(() => {
-      const { graficos, detalleColonial, scene } = window.lab
+    const { liviano, minimo, superficies, ...estado } = await page.evaluate(() => {
+      const { graficos, detalleColonial, scene, ciudad, liviano, minimo } = window.lab
       const grupos = scene.children.filter(g => g.name === 'Piloto de detalle colonial')
-      return { superficies: window.lab.ciudad.material.defines.SUPERFICIES, modo: graficos?.modo, grupos: grupos.length, conectado: grupos.includes(detalleColonial?.grupo) }
+      return {
+        liviano, minimo, superficies: ciudad.material.defines.SUPERFICIES,
+        modo: graficos?.modo, grupos: grupos.length, conectado: grupos.includes(detalleColonial?.grupo),
+      }
     })
     expect(avisos).toEqual([])
-    expect(estado).toEqual({ superficies: cantidad ? 2 : 0, modo, grupos: cantidad, conectado: cantidad === 1 })
+    if (query === 'liviano') expect(liviano).toBe(true)
+    expect(superficies).toBe(minimo || modo === 'clasico' ? 0 : liviano ? 1 : 2)
+    expect(estado).toEqual({ modo, grupos: cantidad, conectado: cantidad === 1 })
     expect(solicitudes).toHaveLength(cantidad)
   })
 }
