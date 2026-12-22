@@ -12,7 +12,26 @@ Cubre #970 (ancho pintado), #971 (aceras), #972 (calles de pasto y halos), #973 
 | J. L. de Cisneros, 1764, pp. 57-58 ([texto](https://archive.org/download/benezuelaprov00cisnrich/benezuelaprov00cisnrich_djvu.txt)) | Calles derechas, de diez varas | No menciona aceras |
 | F. Depons, 1806, t. 3, p. 68 | Calles empedradas («pavées») | No menciona aceras |
 
-El empedrado sí tiene fuente. El sitio todavía pinta la calle de tierra, por la vista de 1812 ([pavimentos](pavimentos.md)): cambiar el material queda fuera de estos issues.
+| [Épale CCS](https://epaleccs.info/publicacion/416-0), artículo moderno, sobre 1775 | «Altas aceras, empedradas y con lajas» | No cita su fuente |
+| R. Bache, 1827, sobre 1822-1823, cap. V ([texto](https://archive.org/download/notesoncolombiat00bach/notesoncolombiat00bach_djvu.txt)) | «There are no elevated side walks»; losas a ras en una parte de la calle Real | Es de cincuenta años después |
+
+Las dos últimas se contradicen y no cambian la decisión.
+
+## El empedrado (#1003)
+
+**En la ciudad las calles son de piedra; en los barrios de la otra orilla, de tierra.**
+
+| Qué | Con qué se sostiene | Confianza |
+|---|---|---|
+| Calles empedradas | Oviedo y Baños (1723) y Depons (1806), en la tabla de arriba; «well paved» en Semple, 1812, p. 48 ([texto](https://archive.org/download/sketchofpresents00semp/sketchofpresents00semp_djvu.txt)) | Alta |
+| Guijarro sin labrar | «Well paved with pebbles», Bache, 1827, cap. V | Media: es posterior |
+| Barrios de tierra | Épale CCS, sobre 1775 | Baja: no cita su fuente |
+| El cambio, en las quebradas | A fines del siglo XVIII las quebradas hacían de «murallas divisorias» entre los barrios y los arrabales ([Argos, 2008](https://ve.scielo.org/scielo.php?script=sci_arttext&pid=S0254-16372008000200005)) | Inferido: el estudio habla del límite de la ciudad, no del piso |
+| Cuneta al centro | Foto de La Pastora atribuida a 1892, por analogía | Baja |
+
+El límite sigue Padrones y Caroata al oeste, Catuche al este y el Guaire al sur, con los cauces de [`1772-cauces.json`](../tools/geo/referencias/1772-cauces.json) simplificados en [`src/firmes.js`](../src/firmes.js). La piedra cambia a tierra en el agua. Llega hasta la pared aunque la casa esté retirada, hasta 8,5 m del eje; más allá queda el suelo de plazuela. Tamaño, color y desgaste de la piedra son interpretación.
+
+La vista de 1812 del repo se había leído como calles de tierra. Un grabado a esa distancia no distingue el material, y tres textos lo nombran.
 
 ## Qué se decidió
 
@@ -43,4 +62,5 @@ Puertas: `tools/techos-en-calzada-1772.mjs`, `tools/arboles-en-calzada-1772.mjs`
 - 28 casas sueltas del campo quedan lejos de toda calle. El plano no traza el camino que llevaba a ellas, y no se inventa.
 - 29 tramos tienen un error de calce demasiado grande para dibujar su calzada. Su suelo sí es de tierra.
 - El calce del plano se aparta unos 19 m (rms): una calle de la orilla puede estar corrida.
+- **La Plaza Mayor sigue de tierra.** Depons (1806) y Bache (1822-1823) la describen empedrada, pero son posteriores y la imagen de 1852 del repo se leyó como piso de tierra. Queda por resolver.
 - El callejón que mide menos de diez varas en la realidad se dibuja igual que los demás: no hay medidas.
