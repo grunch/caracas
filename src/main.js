@@ -1,6 +1,6 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, Mesh, BufferAttribute,
-  CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter,
+  CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter, RGFormat,
 } from 'three'
 import { cargarPak } from './pak.js'
 import { cargarIndiceCampos, rutaCampo } from './campos-textura.js'
@@ -33,7 +33,6 @@ import {conElSilencio,planoBaseDe,campoDeEpoca} from './el-silencio-epoca.js'
 import { conTope, crearPedidoReintentable, urlCancelable } from './pedido-reintentable.js'
 import { crearLineaDeTiempo, crearSecuencia, escalaCrece, PRIMERA_EPOCA } from './epocas.js'
 import { crearPlanosDeEpoca, planoDeEpoca } from './planos.js'
-import { cargarCallesDeEpoca } from './calles-epoca.js'
 import { SIN_PLANO } from './shader/plano.js'
 import { crearCoords } from './coords.js'
 import { crearCamara } from './camara.js'
@@ -41,7 +40,7 @@ import { decodificarRelieve, crearRelieve, uniformsRelieve, ponerRelieve, ponerM
 import { COLOR_MESA } from './mesa.js'
 import { vectorSol, ajustesDeAcabado, esRenderPorSoftware } from './luz.js'
 import { crearAcabado } from './acabado.js'
-import { normalizarMarcas, distanciaDeVuelo } from './marcas.js'
+import { distanciaDeVuelo } from './marcas.js'
 import { crearCapaMarcas } from './marcas-capa.js'
 import { ordenDeVitrina } from './vitrina.js'
 import './marcas.css'
@@ -274,6 +273,13 @@ async function cargarCampo(url, señal) {
   const t = await cargarTextura(url, false, señal)
   t.generateMipmaps = false
   t.minFilter = LinearFilter
+  return t
+}
+
+/** Las calles de una época y, si los trae, sus cauces (`conMipmap`). Son dos canales: en RG ocupan la mitad de memoria. */
+async function cargarCallesYAgua(url, conMipmap) {
+  const t = await (conMipmap ? cargarTextura(url, false) : cargarCampo(url))
+  t.format = RGFormat
   return t
 }
 
@@ -546,7 +552,8 @@ Promise.all([crecePedido, indicePlanos])
     pedirMascaras() // el agua, para la hoja en tinta de antes de 1936
     // las calles de 1772 sobre el suelo liso de su época (src/calles-epoca.js); con ?planos se ve el plano de la época
     if (!params.has('planos')) {
-      cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: cargarCampo })
+      // (con el bloque del suelo, que se pide enseguida: ni pesa en el JS de entrada ni es otro archivo)
+      import('./suelo-manzanas.js').then((m) => m.cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: cargarCallesYAgua }))
         .then(() => pedirCuadro(3))
         .catch((e) => console.warn(`calles de época: ${e.message}`))
       if (colorObjetivo > 0 || U.uColor.value > 0) pedirSueloManzanas()
@@ -811,8 +818,8 @@ function alternarMarcas(prender = !marcas.prendida) {
   pedirCuadro(3)
 }
 document.getElementById('nombres').addEventListener('click', () => alternarMarcas())
-const marcasPedidas = import('./marcas-datos.js').then(({ MARCAS }) => {
-  marcasDelMapa = normalizarMarcas(MARCAS, { hitos: HITOS_LIVIANOS, coords })
+const marcasPedidas = import('./marcas-del-mapa.js').then((m) => {
+  marcasDelMapa = m.marcasDelMapa({ hitos: HITOS_LIVIANOS, coords })
   marcas.ponerMarcas(marcasDelMapa)
   pedirCuadro(2)
 }).catch((e) => console.warn(`marcas: ${e.message}`))

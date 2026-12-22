@@ -2,7 +2,8 @@
 // 1 px = 1 m, las casas al sur (y > 0) con la fachada a 4 m del eje.
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie, tocaCaja } from '../../tools/alineacion-hitos-lib.mjs'
+import { CUBIERTA } from '../../src/techos.js'
+import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie, sinVuelo, tocaCaja } from '../../tools/alineacion-hitos-lib.mjs'
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 const casa = (techo, ...caja) => {
@@ -153,6 +154,13 @@ describe('compararConRegistro', () => {
   test('lo registrado que ya no falla se avisa para sacarlo', () => {
     expect(compararConRegistro([{ ...fila, fallas: [] }], reg).resueltas).toEqual([reg[0].clave])
   })
+})
+
+test('la línea de fachada es la pared: las dos caras del alero no cuentan', () => {
+  const de = (tipo) => ({ techo: tipo, tipo, puntos: [] })
+  const { TEJA, AZOTEA, ZINC, ALERO, VOLADA } = CUBIERTA
+  const quedan = sinVuelo([TEJA, AZOTEA, ZINC, ALERO, TEJA + VOLADA, ZINC + VOLADA].map(de))
+  expect(quedan.map((t) => t.tipo)).toEqual([TEJA, AZOTEA, ZINC])
 })
 
 test('un eje que atraviesa la caja sin ningún vértice adentro también cuenta', () => {

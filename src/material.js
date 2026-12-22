@@ -83,6 +83,7 @@ const FRAGMENTO_COLOR = /* glsl */ `
   gVerdor = uManzanasOn * smoothstep(${Math.min(...EPOCAS_CANALES) - 1}.5, ${Math.min(...EPOCAS_CANALES)}.0, epocaVerde)
     * (1.0 - smoothstep(${Math.max(...EPOCAS_CANALES)}.5, ${Math.max(...EPOCAS_CANALES) + 1}.0, epocaVerde));
   gVerdor = max(gVerdor, modernasActivas(epocaVerde));
+  gPatioDeTierra = 1.0 - smoothstep(0.25, 0.5, abs(epocaVerde - 1.0));
   // cada fragmento calcula o el techo o la fachada (y el suelo, ninguno de los dos): con if, que el
   // render por software salta enteros. Acostada en la hoja, el techo va en su tono medio, sin dibujo
   vec4 casa = vec4(diffuseColor.rgb, 0.0);
@@ -113,6 +114,9 @@ const FRAGMENTO_COLOR = /* glsl */ `
     float rotulo = rotuloEn(uv);
     float pxMundo = max(fwidth(vMundo.x), fwidth(vMundo.z));
     vec2 calle = calleEn(uvPlano, epoca, pxMundo); // las calles de la época (src/shader/calles.js)
+    cauceSeco = aguaDeEpoca.z * smoothstep(0.0, 0.08, ribera); // por donde iba el de 1936, monte como en su orilla
+    enSuelo.r = mix(enSuelo.r, aguaDeEpoca.x, aguaDeEpoca.z); // donde la época tiene cauces propios, su agua
+    ribera = mix(ribera, aguaDeEpoca.y, aguaDeEpoca.z);
     float verde = max(verdeEn(uvPlano, epoca, pxMundo), verdeModernoEn(uvPlano, epoca, pxMundo)); // patios y terreno libre de la época (src/shader/suelo-manzanas.js)
     float wRibera = fwidth(ribera);
     // tinta: el suelo es la hoja de la época (src/shader/papel.js): papel liso con sus calles donde ya hay

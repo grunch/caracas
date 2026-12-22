@@ -38,3 +38,18 @@ def en_plazuela(figura, plazuelas, fraccion=FRACCION_DENTRO):
     """¿La casa tiene al menos `fraccion` de su área dentro de alguna plazuela (polígonos en px del plano base)?"""
     area = figura.area
     return area > 0 and any(figura.intersection(p).area >= fraccion * area for p in plazuelas if figura.intersects(p))
+
+
+CALZADAS = Path(__file__).parent / 'referencias' / '1772-plazuelas-1936.json'
+
+
+def calzadas():
+    """Las plazuelas en px del plano base, como las lee el paso suelo-manzanas (tools/suelo-manzanas.mjs)."""
+    return {'alcance': 'Las plazuelas de 1772-plazuelas.json llevadas al plano de 1936 por el calce elegido. Generado por '
+                       'tools/geo/plazuelas.py: no editar a mano.',
+            'plazuelas': [{'id': p['id'], 'poligono': [[round(x, 2), round(y, 2)] for x, y in p['poligono'].exterior.coords[:-1]]}
+                          for p in plazuelas_en_1936()]}
+
+
+if __name__ == '__main__':
+    CALZADAS.write_text(json.dumps(calzadas(), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')

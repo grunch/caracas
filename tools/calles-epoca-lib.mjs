@@ -38,7 +38,7 @@ export function cajaDeCalles(tramos, metro) {
 }
 
 /** Distancia (m) del punto (x, y) al segmento a–b, todo en metros. */
-function alSegmento(x, y, [ax, ay], [bx, by]) {
+export function alSegmento(x, y, [ax, ay], [bx, by]) {
   const dx = bx - ax
   const dy = by - ay
   const largo2 = dx * dx + dy * dy
@@ -80,7 +80,7 @@ export function campoDeDistancia(tramos, caja, { metro }) {
 }
 
 /** El índice que lee el sitio (datos/calles-<año>.json): dónde va la textura, sus medidas y de dónde sale. */
-export function metaCalles({ año, ref, tramos, caja, campo }) {
+export function metaCalles({ año, ref, tramos, caja, campo, agua = null }) {
   return {
     año,
     imagen: `plano/calles-${año}.png`,
@@ -93,6 +93,7 @@ export function metaCalles({ año, ref, tramos, caja, campo }) {
     tramos: tramos.length,
     fuente: `tools/geo/referencias/${año}-calles-1936.json`,
     red_sha256: ref.red_sha256 ?? null,
+    ...(agua ? { agua } : {}), // de dónde sale el canal G (agua), si la imagen lo trae
     nota: 'Ejes de los tramos medibles de la referencia curada (fase 2 de specs/08). El ancho que se dibuja es el '
       + 'núcleo de calzada inferido del generador: el original no da anchos. Los tramos de los sectores límite del '
       + 'calce no se dibujan.',

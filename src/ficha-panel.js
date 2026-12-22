@@ -103,6 +103,7 @@ export function crearFichas({ raiz = document.body, marcas: lasMarcas, fichas = 
       c.dudas ? crear('p', { clase: 'dudas' }, crear('b', { textContent: 'Por verificar' }), ` · ${c.dudas}`) : null)
     const falta = avisoDeTexto()
     cuerpo.replaceChildren(...[
+      c.aproximada && crear('p', { clase: 'aproximada', textContent: c.aproximada }),
       principal ? crear('div', { clase: 'fotos una' }, figura(principal, 0, c.hayDeEpoca)) : null,
       falta ? crear('p', { clase: 'faltan', textContent: falta }) : null,
       principal && !c.hayDeEpoca ? crear('p', { clase: 'aviso', textContent: DE_OTROS_AÑOS }) : null,

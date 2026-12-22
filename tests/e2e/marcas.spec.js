@@ -126,3 +126,22 @@ test('las marcas son botones con nombre: se llega con el teclado', async ({ page
   await expect(plaza).toBeFocused()
   expect(await page.evaluate(() => window.lab.marcas.sobre)).toBe('plaza-bolivar')
 })
+
+test('un rótulo sin edificio dibujado avisa que es aproximado, en el cartel y en la ficha, solo en esas épocas (#979)', async ({ page }) => {
+  test.setTimeout(150000) // dos épocas en una visita: con SwiftShader y carga, los 90 s no alcanzan
+  await listo(page)
+  const vista = { x: 45, z: -487, dist: 260, yaw: 0, pitch: 1.2 }
+  const merced = page.locator('#marcas .marca[data-id="las-mercedes"]')
+
+  await ver(page, 1, vista)
+  await expect(merced).toHaveClass(/aprox/)
+  const cartel = page.getByRole('button', { name: 'Convento de La Merced' })
+  await expect(cartel).toHaveAccessibleDescription(/^Ubicación aproximada: en 1772/)
+  await cartel.click()
+  await expect(page.locator('#ficha .aproximada')).toContainText('Ubicación aproximada: en 1772 no dibujamos el edificio')
+
+  await ver(page, 3, vista)
+  await expect(merced).not.toHaveClass(/aprox/)
+  await expect(page.locator('#ficha')).toContainText('Las Mercedes')
+  await expect(page.locator('#ficha .aproximada')).toHaveCount(0)
+})

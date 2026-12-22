@@ -132,7 +132,13 @@ test('el frente de la casa no pisa la calle: cae en el borde de su manzana en el
     })
   }, [[...frente, FACHADA_LEIDA_PX], 16])
 
-  // Assert: el frente queda dentro de la manzana o a menos de 1 m de su borde; sin el corrimiento, 6 m o más en la calle
-  for (const porEpoca of distancias.slice(0, 3)) for (const d of porEpoca) expect(d).toBeGreaterThan(-1)
+  // Assert: el frente queda dentro de la manzana o a menos de 1 m de su borde; sin el corrimiento, 6 m o más en la calle.
+  // En 1772 el campo no dice dónde está la manzana sino el piso: la planta de los hitos es de tierra (#973), así que
+  // ahí solo se pide que el frente no caiga en plena calle, donde la tierra llega a su tope (8 m); el hito lo mide
+  // tools/alineacion-hitos.mjs
+  for (const [en1772, ...despues] of distancias.slice(0, 3)) {
+    expect(en1772).toBeGreaterThan(-6)
+    for (const d of despues) expect(d).toBeGreaterThan(-1)
+  }
   for (const d of distancias[3]) expect(d).toBeLessThan(-6)
 })

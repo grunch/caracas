@@ -363,7 +363,7 @@ export function extruirCasas({ casas, indice, todas }, { numeros = null, quiere 
         const { origen: o, eu, ev } = suyo.marco
         // otra casa del tramo en un punto del marco del lote: ahí no vuela el alero (T33j.6h)
         const ocupado = (u, v) => todas.ocupado(o[0] + u * eu[0] + v * ev[0], o[1] + u * eu[1] + v * ev[1], numero, cuenta)
-        alzarCasa({ anillo: suyo.anillo, plan: planDeEtapa(casa, tramo, suyo), libres: suyo.libres, ocupado }, escritor(b, casa, tramo, suyo.marco))
+        alzarCasa({ anillo: suyo.anillo, plan: planDeEtapa(casa, tramo, suyo), libres: suyo.libres, ocupado, solarEsSuelo: soloEn1772(tramo) }, escritor(b, casa, tramo, suyo.marco))
       })
     }
   }
@@ -378,6 +378,10 @@ export function extruirCasas({ casas, indice, todas }, { numeros = null, quiere 
 export function extruirTechos(datos, coords, opciones) {
   return extruirCasas(prepararCasas(datos, coords, opciones))
 }
+
+const EPOCA_1772 = 1
+/** Una casa que nace y muere en 1772: su suelo tiene su propio campo (tools/suelo-manzanas-lib.mjs, soloCalles). */
+const soloEn1772 = ({ nace, muere }) => nace === EPOCA_1772 && muere === EPOCA_1772 + 1
 
 const MAX_I16 = 32767
 

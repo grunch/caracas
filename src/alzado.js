@@ -111,8 +111,9 @@ function pedazosDeFaldon(f, poligono) {
 
 /** Los tejados (y el piso de los patios): cada faldón recortado con la huella y subido a su plano. */
 function tejados(casa, salida) {
-  const { anillo, plan } = casa
+  const { anillo, plan, solarEsSuelo } = casa
   for (const f of plan.faldones) {
+    if (solarEsSuelo && f.piso === CUBIERTA.SOLAR) continue
     const recortado = sinRepetidos(recortarConvexo(anillo, f.region))
     if (recortado.length < 3) continue
     const largo = largoConAlero(casa, f)
@@ -297,10 +298,11 @@ function escalon({ anillo, plan, f, n }, p0, p1, salida) {
 
 /**
  * Levanta una casa. `anillo`: su huella en el marco del lote; `plan`: planDeTecho(); `libres`: qué
- * costados dan a la calle además del frente ({ izq, der, fondo }).
+ * costados dan a la calle además del frente ({ izq, der, fondo }). `solarEsSuelo`: el solar no lleva losa propia,
+ * se ve el suelo de la manzana (la losa, a PISO_PATIO_M, dibujaba con su sombra la línea de cada lote; #973).
  */
-export function alzarCasa({ anillo, plan, libres = {}, ocupado = null }, salida) {
-  const casa = { anillo, plan, libres, ocupado }
+export function alzarCasa({ anillo, plan, libres = {}, ocupado = null, solarEsSuelo = false }, salida) {
+  const casa = { anillo, plan, libres, ocupado, solarEsSuelo }
   tejados(casa, salida)
   paredes(casa, salida)
   escalones(casa, salida)

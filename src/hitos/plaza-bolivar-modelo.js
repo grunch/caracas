@@ -1,6 +1,7 @@
 import { puestos } from './datos/plaza-bolivar.js'
 import * as T from 'three';
 // Adaptación del estudio grunch/miraflores@1308326; el lienzo fusiona las mallas.
+import {comoTejado} from './uv-teja.js';
 import {etapaPlaza} from './plaza-bolivar-datos.js';
 export {ANIOS_PLAZA,FUENTES_PLAZA} from './plaza-bolivar-datos.js';
 
@@ -44,7 +45,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       arch(g,0,0,edge,6,5.6,.95);
       const tri=new T.Shape();tri.moveTo(-4,0);tri.lineTo(4,0);tri.lineTo(0,2.1);tri.closePath();mesh(g,new T.ExtrudeGeometry(tri,{depth:.65,bevelEnabled:false}),m.cal,0,6.05,edge-.32);
       for(const x of [-3.6,3.6]){cyl(g,x,6.5,edge,.15,.7,m.piedra);ell(g,x,6.95,edge,.23,.28,.23,m.piedra);}
-      for(const sign of [-1,1]){const w=half-5;box(roof,sign*(half+5)/2,4.55,edge+1.7,w,.24,4.7,m.teja);box(g,sign*(half+5)/2,4.3,edge,w,.25,.9,m.piedra);}
+      for(const sign of [-1,1]){const w=half-5;comoTejado(box(roof,sign*(half+5)/2,4.55,edge+1.7,w,.24,4.7,m.teja));box(g,sign*(half+5)/2,4.3,edge,w,.25,.9,m.piedra);}
     }
     for(const {row,col,x,z} of puestos){
       const y=2.4+(row+col+9)%3*.12;
