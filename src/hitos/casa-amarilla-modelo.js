@@ -120,7 +120,12 @@ export function crearCasaAmarilla({anio=1772}={}) {
     const h=10.8;
     caja(cx,.12,cz,w,.24,d,'piedra');
     // Crujías vacías en planta baja, pisos altos alrededor del patio.
-    for(const yy of [5.4]){caja(cx,yy,cz+(d+id)/4,w,.3,(d-id)/2,'madera');caja(cx,yy,cz-(d+id)/4,w,.3,(d-id)/2,'madera');for(const signo of [-1,1])caja(cx+signo*(w+iw)/4,yy,cz,(w-iw)/2,.3,id,'madera');}
+    // El entrepiso acaba 10 cm dentro del muro: a ras de la fachada, las dos caras parpadeaban (#962).
+    const metido=.1;
+    for(const yy of [5.4])for(const signo of [-1,1]){
+      caja(cx,yy,cz+signo*((d+id)/4-metido/2),w-2*metido,.3,(d-id)/2-metido,'madera');
+      caja(cx+signo*((w+iw)/4-metido/2),yy,cz,(w-iw)/2-metido,.3,id,'madera');
+    }
     const cantidad=colonialPatio?3:7,posiciones=Array.from({length:cantidad},(_,i)=>(i-(cantidad-1)/2)*(w-6)/(cantidad-1));
     fachada(w,h,posiciones,grupo(cx,cz+d/2,0,'Fachada este'),{porte});
     fachada(d,h,Array.from({length:7},(_,i)=>(i-3)*(d-6)/6),grupo(cx+w/2,cz,Math.PI/2,'Fachada norte'),{porte:999,sobre:true});

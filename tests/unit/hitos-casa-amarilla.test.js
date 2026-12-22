@@ -101,8 +101,9 @@ test('#962: el entrepiso se queda dentro de los muros: a ras de la fachada, las 
     })
     geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose())
     expect(pisos.length, `entrepisos en ${anio}`).toBeGreaterThan(0)
+    const frente = anio === 1772 ? 26.5 : 27 // las dos casas coloniales van medio metro más adentro en el estudio
     for (const { min, max } of pisos) {
-      expect(max.z, `fachada de la plaza en ${anio}`).toBeLessThan(27 - .05)
+      expect(max.z, `fachada de la plaza en ${anio}`).toBeLessThan(frente - .05)
       expect(min.z, `fondo en ${anio}`).toBeGreaterThan(-27 + .05)
       expect(max.x, `costado norte en ${anio}`).toBeLessThan(23 - .05)
       expect(min.x, `costado sur en ${anio}`).toBeGreaterThan(-23 + .05)
