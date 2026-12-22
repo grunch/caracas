@@ -54,7 +54,7 @@ export function caminar(a,t) {
     gesto:u<duracion?0:.5+.44*Math.sin(t*2+a.k)}
 }
 
-export function crearHabitantes(grupo,{coords,pedirCuadro,liviano,params}) {
+export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
   const modelo=figuras(grupo)
   const quieto=['quieto','capture','vitrina'].some(p=>params.has(p))
   const marcos=[plazaBolivar,MARCO_LA_GUAIRA].map(({x,y,eje:[a,b]})=>({
@@ -78,6 +78,8 @@ export function crearHabitantes(grupo,{coords,pedirCuadro,liviano,params}) {
         let n=0
         for(const a of actores) {
           const m=marcos[Number(a.estacion)]
+          // Al levantar un hito: el desfase por semilla puede sumar hasta 60 m.
+          if(U && U.uOla.value < Math.hypot(m.x,m.z)+U.uAnchoOla.value+60)continue
           const p=caminar(a,quieto||reducido?0:reloj)
           const c=Math.cos(m.angulo),s=Math.sin(m.angulo)
           const x=m.x+c*p.x-s*p.z, z=m.z+s*p.x+c*p.z
