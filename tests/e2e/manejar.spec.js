@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, errors } from '@playwright/test'
 import { entrarAlModo } from './entrar-modo.js'
 
 // Manejar (T62): sube al vehículo de la época, anda, cambia la vista y de vehículo, y se baja con Esc.
@@ -23,12 +23,25 @@ test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cam
 
   // anda: hacia adelante o, si arrancó contra una pared, marcha atrás
   const antes = await page.evaluate(() => window.lab.enCoche.estado)
-  const movido = () => page.evaluate(({ x, z }) => { const e = window.lab.enCoche.estado; return Math.hypot(e.x - x, e.z - z) }, antes)
-  await page.keyboard.down('KeyW')
-  await page.waitForTimeout(2500)
-  await page.keyboard.up('KeyW')
-  if (await movido() < 0.1) { await page.keyboard.down('KeyS'); await page.waitForTimeout(2500); await page.keyboard.up('KeyS') }
-  expect(await movido()).toBeGreaterThan(0.1)
+  async function avanzar(tecla) {
+    await page.keyboard.down(tecla)
+    try {
+      await page.waitForFunction(({ x, z }) => {
+        const e = window.lab.enCoche.estado
+        return Math.hypot(e.x - x, e.z - z) > 0.1
+      }, antes, { timeout: 2500 })
+      return true
+    } catch (error) {
+      // Solo si no avanzó a tiempo tiene sentido intentar la marcha atrás.
+      if (tecla === 'KeyW' && error instanceof errors.TimeoutError) return false
+      throw error
+    } finally {
+      await page.keyboard.up(tecla)
+    }
+  }
+  if (!await avanzar('KeyW')) await avanzar('KeyS')
+  const ahora = await page.evaluate(() => window.lab.enCoche.estado)
+  expect(Math.hypot(ahora.x - antes.x, ahora.z - antes.z)).toBeGreaterThan(0.1)
 
   await page.keyboard.press('KeyV')
   expect(await page.evaluate(() => window.lab.enCoche.vista)).toBe('cabina')

@@ -160,12 +160,10 @@ test('el relieve se hincha con la ola: acostado es liso, levantado aparece el Á
   // la ola tarda 5 s en un equipo normal; con render por software y la máquina cargada, bastante más
   await page.waitForFunction(({ x, z }) => window.lab.sueloEn(x, z) > 300, AVILA, { timeout: 60000 })
   // la cámara mira al suelo: su objetivo va a la altura del terreno
-  await page.waitForTimeout(1500)
-  const { y, suelo } = await page.evaluate(() => {
+  await expect.poll(() => page.evaluate(() => {
     const { cam, sueloEn } = window.lab
-    return { y: cam.goal.y, suelo: sueloEn(cam.goal.x, cam.goal.z) }
-  })
-  expect(Math.abs(y - suelo)).toBeLessThan(1)
+    return Math.abs(cam.goal.y - sueloEn(cam.goal.x, cam.goal.z))
+  }), { timeout: 5000 }).toBeLessThan(1)
 })
 
 test('los árboles llegan después de la ciudad: mallas instanciadas que suman un árbol por tramo de vida', async ({ page }) => {
