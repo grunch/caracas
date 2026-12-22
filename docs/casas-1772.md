@@ -30,14 +30,14 @@ Vara castellana de 0,836 m.
 |---|---|---|
 | Casas que viven solo en 1772 | 3.131 | 2.482 (−11,6 % frente al padrón) |
 | Restos de menos de 40 m² | 66 | 0 |
-| Casas con un ala bajo el terreno | 204 | 25 |
+| Casas con un ala bajo el terreno | 180 | 19 |
 | Frente mediano a 0–150 / 150–300 / 300–500 / 500–800 / más de 800 m | 30,9 / 11,7 / 13,2 / 16,5 / 22,6 m | 33,9 / 24,9 / 19,1 / 17,7 / 17,6 m |
 
-El generador deja en `resumen.json` cuántas alas y casas quita (204 en punta, 181 enterradas, 35 restos y 438 en lo no edificado).
+El generador deja en `resumen.json` cuántas alas y casas quita (204 en punta, 173 enterradas, 35 restos y 438 en lo no edificado).
 
 ## Límites
 
 - El frente mediano sigue siendo mayor que el de las escrituras. El sitio pone una casa grande donde pudo haber varias parcelas chicas.
-- Las 25 que quedan tienen enterrada el ala de una esquina: es fachada a otra calle y no se quita. Las demás épocas siguen igual (#982): ahí el arreglo es del visor.
+- Las 19 que quedan tienen enterrada el ala de una esquina: es fachada a otra calle y no se quita. Las demás épocas siguen igual (#982): ahí el arreglo es del visor.
 - El relieve sale de un modelo de superficie moderno, y algunas cuestas pueden ser restos de edificios de hoy. No se comprobó.
 - No hay medidas de las orillas: ahí todo es inferido.

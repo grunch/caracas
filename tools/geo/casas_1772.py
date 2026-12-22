@@ -4,7 +4,7 @@ lo que el plano deja de cultivo. Sin efectos: devuelve casas nuevas."""
 import math
 
 import numpy as np
-from shapely import contains_xy
+from shapely import contains_xy, get_coordinates
 from shapely.geometry import Polygon
 
 PATIO = 0
@@ -77,11 +77,15 @@ def quitar_cunas(c, metro):
 def _enterrada(c, ala, altura):
     if ala[0] not in ALAS_QUE_SE_QUITAN:
         return False
-    ox, oy, ex, ey = c['marco'][:4]
     apoyo = np.mean(c['huella'], axis=0)  # src/ciudad.js, centroDelAnillo: la media de los vértices, no el centro del área
+    # lo que queda del ala en la huella: el marco guarda las medidas de antes del recorte
+    ox, oy, ex, ey = c['marco'][:4]
     _, x0, y0, x1, y1 = ala
-    esquinas = [(ox+x*ex-y*ey, oy+x*ey+y*ex) for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
-    return max(altura(*e) for e in esquinas)-altura(*apoyo) > ALERO_DE_ALA_M
+    caja = Polygon([(ox+x*ex-y*ey, oy+x*ey+y*ex) for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]])
+    queda = Polygon(c['huella']).buffer(0).intersection(caja)
+    if queda.is_empty:
+        return False
+    return max(altura(x, y) for x, y in get_coordinates(queda))-altura(*apoyo) > ALERO_DE_ALA_M
 
 
 def quitar_enterradas(c, metro, altura):
