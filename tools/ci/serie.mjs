@@ -4,6 +4,26 @@ import { inicioDelIntento, trabajosDelIntento } from './inicio.mjs'
 import { readFileSync } from 'node:fs'
 import { percentil } from './metricas.mjs'
 
+const pasos = {
+  instalacion: 'Run npm ci',
+  muestra: 'Muestra de datos para los E2E',
+  navegador: 'Navegador para Playwright',
+  ejecucion: 'E2E',
+}
+
+// Un intento cancelado puede haber terminado la instalación pero no haber
+// llegado al navegador. Cada paso aporta solo sus mediciones completas.
+export function tiemposDePasos(jobs) {
+  const e2e = jobs.filter(j => j.name.startsWith('E2E ('))
+  return Object.fromEntries(Object.entries(pasos).map(([campo, nombre]) => {
+    const valores = e2e.flatMap(j => (j.steps ?? [])
+      .filter(s => s.name === nombre && s.conclusion === 'success')
+      .map(s => (Date.parse(s.completed_at) - Date.parse(s.started_at)) / 1000)
+      .filter(n => Number.isFinite(n) && n >= 0))
+    return [campo, valores]
+  }))
+}
+
 export function tiempos(run, listados, archivo = 'entrada') {
   const jobs = trabajosDelIntento(run, listados)
   const segundos = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000
@@ -18,7 +38,7 @@ export function tiempos(run, listados, archivo = 'entrada') {
     .flatMap((j) =>
       [
         j,
-        ...j.steps.filter((p) => p.conclusion === 'failure' && p.completed_at),
+        ...(j.steps ?? []).filter((p) => p.conclusion === 'failure' && p.completed_at),
       ].map((p) => segundos(inicio, p.completed_at)),
     )
   const tandas = e2e.map(duracion)
@@ -32,12 +52,13 @@ export function tiempos(run, listados, archivo = 'entrada') {
     consumo: jobs.reduce((s, j) => s + duracion(j), 0),
     colaInicial: Math.min(...jobs.map(cola)),
     cola: Math.max(...jobs.map(cola)),
+    ...tiemposDePasos(e2e),
     preparacion: e2e
       .map((j) =>
-        j.steps.find((p) => p.name === 'E2E')?.started_at
+        j.steps?.find((p) => p.name === 'E2E')?.started_at
           ? segundos(
               j.started_at,
-              j.steps.find((p) => p.name === 'E2E').started_at,
+              j.steps?.find((p) => p.name === 'E2E').started_at,
             )
           : null,
       )
