@@ -128,17 +128,20 @@ export function frentesDeHito({ poligonos, triangulos, ejes, metro }) {
     // el lado del hito: donde está la mayor parte de su fondo, que no cambia porque la fachada cruce el eje
     const fondo = (lado) => rayos.reduce((s, r) => s + Math.max(0, ...planta.flat().map(([x, y]) => ((x - r.x) * r.nx + (y - r.y) * r.ny) * lado)), 0)
     const lado = fondo(1) >= fondo(-1) ? 1 : -1
-    const delHito = rayos.map((r) => planta.reduce((mejor, p) => {
-      const m = primerCorte(r, lado, p)
+    const corteDelHito = (r, l) => planta.reduce((mejor, p) => {
+      const m = primerCorte(r, l, p)
       return m !== null && (mejor === null || m < mejor) ? m : mejor
-    }, null))
+    }, null)
+    const delHito = rayos.map((r) => corteDelHito(r, lado))
     const suyos = delHito.filter((m) => m !== null)
     if (suyos.length * PASO_M < FRENTE_MINIMO_M) return []
 
     const casas = casasPorRayo(rayos, lado, cercaDe(eje.puntos))
     const lineaDe = (ms) => (ms.length * PASO_M >= FRENTE_MINIMO_M ? mediana(ms) : null)
     const linea = lineaDe(casas.filter((c, i) => c.length && delHito[i] === null).map(([c]) => c.m))
-      ?? lineaDe(continuaciones(eje, ejesM, lado).flatMap((s) => casasPorRayo(perpendiculares(s.puntos), s.lado, cercaDe(s.puntos)))
+      ?? lineaDe(continuaciones(eje, ejesM, lado).flatMap((s) =>
+        // las casas que tapan al hito también en el tramo que sigue no son vecinas suyas
+        casasPorRayo(perpendiculares(s.puntos).filter((r) => corteDelHito(r, s.lado) === null), s.lado, cercaDe(s.puntos)))
         .filter((c) => c.length).map(([c]) => c.m))
     const delante = casas.flatMap((cs, i) => (delHito[i] === null ? [] : cs.filter((c) => c.m < delHito[i])))
       .reduce((por, { techo }) => por.set(techo, (por.get(techo) ?? 0) + PASO_M), new Map())
@@ -178,6 +181,7 @@ export const entradaDeRegistro = (f) => ({ clave: claveDe(f), fallas: f.fallas, 
 /**
  * Las filas (frentesDeHito con hito, año y fallas) contra el registro de lo que ya fallaba (entradaDeRegistro):
  * `nuevas`, las que no están o empeoraron; `resueltas`, las claves registradas que ya no fallan y hay que sacar.
+ * `saleM` solo cuenta si el frente falla por alineación: dentro de la tolerancia no hay nada que empeore.
  * `hitoM` solo cuenta si el frente ya entra en la calzada: fuera de ella manda la línea de las vecinas.
  */
 export function compararConRegistro(filas, registro) {
@@ -186,7 +190,8 @@ export function compararConRegistro(filas, registro) {
   const cubierta = (f) => {
     const r = porClave.get(claveDe(f))
     return r && f.fallas.every((x) => r.fallas.includes(x))
-      && Math.abs(enDecimas(f.saleM ?? 0)) <= Math.abs(enDecimas(r.saleM ?? 0)) + HOLGURA_DM
+      && (!f.fallas.some((x) => x === 'sale' || x === 'hundido')
+        || Math.abs(enDecimas(f.saleM ?? 0)) <= Math.abs(enDecimas(r.saleM ?? 0)) + HOLGURA_DM)
       && (!f.fallas.includes('calzada') || enDecimas(f.hitoM) >= enDecimas(r.hitoM) - HOLGURA_DM)
       && metrosTapados(f) <= r.delanteM
   }

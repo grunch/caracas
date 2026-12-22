@@ -226,9 +226,7 @@ def referencia(rgb, agua36, config, tramos, metro):
                         "y": round(float(y), 1), "lectura": lectura})
     zona = marco_en_1936(calce, config["marco"])
     zona = unary_union([zona, *map(Polygon, MISMO_RIO_EN_1936.values())]).intersection(box(0, 0, agua36.shape[1], SUR_DE_LA_CAJA))
-    margen = MARGEN_CAJA_M / metro
-    x0, y0, x1, y1 = zona.bounds
-    caja = [int(x0 - margen), int(y0 - margen), int(x1 + margen), int(SUR_DE_LA_CAJA)]
+    caja = caja_de(zona, lechos.values(), MARGEN_CAJA_M / metro, SUR_DE_LA_CAJA)
     todo = unir([*lechos.values(), laguna])
     simple = lambda e: [[round(x, 1), round(y, 1)] for x, y in LineString(e).simplify(0.6).coords]
     return {
@@ -250,6 +248,12 @@ def referencia(rgb, agua36, config, tramos, metro):
         "reserva": anillos(unir([todo.buffer(MARGEN_ORILLA_M / metro, quad_segs=4)])),
         "agua_1936": anillos_de_mascara(agua36, caja, zona),
     }
+
+
+def caja_de(zona, lechos, margen, sur):
+    """La caja del agua, [x0, y0, x1, y1] en px: la zona y los lechos enteros con su margen; al sur, el límite fijo."""
+    x0, y0, x1, _ = unary_union([zona, *lechos]).bounds
+    return [max(0, int(x0 - margen)), max(0, int(y0 - margen)), int(x1 + margen), int(sur)]
 
 
 def anillos_de_mascara(agua36, caja, zona):

@@ -62,6 +62,14 @@ describe('frentesDeHito', () => {
     expect(f).toMatchObject({ lineaM: 4, saleM: 1 })
   })
 
+  test('las casas delante del hito en el tramo que sigue no dan la línea de fachada', () => {
+    const corto = { tramo: 'T1', puntos: [[0, 0], [30, 0]] }
+    const sigue = { tramo: 'T2', puntos: [[30, 0], [100, 0]] }
+    const casas = [...casa(1, 40, 4, 70, 8), ...casa(2, 80, 10, 100, 20)]
+    const [f] = medir(rect(0, 10, 75, 30), casas, [corto, sigue]).filter((x) => x.tramo === 'T1')
+    expect(f).toMatchObject({ lineaM: 10, saleM: 0 })
+  })
+
   test('sin vecinas, sobre la calzada también falla', () => {
     const [f] = medir(rect(35, 1, 65, 30), [])
     expect(f.lineaM).toBeNull()
@@ -134,6 +142,12 @@ describe('compararConRegistro', () => {
     const registro = [{ clave: claveDe(sola), fallas: ['calzada'], saleM: null, hitoM: 1.5, delanteM: 0 }]
     expect(compararConRegistro([sola], registro).nuevas).toEqual([])
     expect(compararConRegistro([{ ...sola, hitoM: -10 }], registro).nuevas).toHaveLength(1)
+  })
+
+  test('una vecina nueva que deja el frente dentro de la tolerancia no es un empeoramiento', () => {
+    const sola = { ...fila, fallas: ['calzada'], saleM: null, hitoM: 1.5 }
+    const registro = [{ clave: claveDe(sola), fallas: ['calzada'], saleM: null, hitoM: 1.5, delanteM: 0 }]
+    expect(compararConRegistro([{ ...sola, saleM: 0.4 }], registro).nuevas).toEqual([])
   })
 
   test('la holgura es de un décimo justo, sin error de coma flotante', () => {

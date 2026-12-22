@@ -111,6 +111,19 @@ def test_solo_cuenta_el_terreno_bajo_lo_que_queda_del_ala():
     assert tipos(quitar_enterradas(recortada, METRO, cuesta(.3))) == [FRENTE, PATIO, PATIO]
 
 
+def test_una_loma_en_medio_del_ala_tambien_la_entierra():
+    # el terreno solo sube dentro del ala izquierda, lejos de sus esquinas
+    loma = lambda x, y: 4 if 1 < x < 4 and 15 < y < 20 else 0
+    assert sorted(tipos(quitar_enterradas(casa(RECTA), METRO, loma))) == [PATIO, FRENTE, LATERAL_DER]
+
+
+def test_el_ala_se_mide_hasta_donde_la_dibuja_el_visor():
+    # el lote sigue 6 m más atrás que el marco: el visor estira las alas hasta ahí
+    larga = casa([[0, 0], [20, 0], [20, 36], [0, 36]])
+    escalon = lambda x, y: 4 if y > 32 else 0
+    assert tipos(quitar_enterradas(larga, METRO, escalon)) == [FRENTE, PATIO, PATIO]
+
+
 def test_la_crujia_del_frente_no_se_quita_por_enterrada():
     assert FRENTE in tipos(quitar_enterradas(casa(RECTA), METRO, cuesta(-1)))
 

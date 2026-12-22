@@ -356,7 +356,8 @@ export function soloCalles(campo, caja, { ejes, plazas = [], edificios = [], agu
   const distancias = Float32Array.from(campo.distancias, (d, k) => {
     if (manchas.has(k) || claustros.has(k)) return -MARGEN_PLAZA_M
     if (d >= 0) {
-      const publico = enEdificio ? Math.max(enEdificio[k], (ALCANCE_ATRIO_M - (aEje[k] - Math.min(0, enEdificio[k]))) / 2) : -Infinity
+      // a DIST_MAX_M el campo está en su tope: el edificio puede quedar a cualquier distancia, no hay paso que medir
+      const publico = enEdificio && enEdificio[k] > -DIST_MAX_M ? Math.max(enEdificio[k], (ALCANCE_ATRIO_M - (aEje[k] - Math.min(0, enEdificio[k]))) / 2) : -Infinity
       return publico > 0 ? -Math.min(FONDO_CALLE_M, publico) : d
     }
     return -Math.max(-FILO_VERDE_M, Math.min(FONDO_CALLE_M, suelo[k], suelo[k] > 0 ? -d : Infinity))

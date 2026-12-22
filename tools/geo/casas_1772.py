@@ -15,6 +15,7 @@ MARGEN_ALA_M, EPS_ALA_M = 40, .02  # src/alas.js: cuánto se estira hacia afuera
 # (el extremo mide menos de la mitad de su ancho).
 LLENO_MINIMO = .75
 ALERO_DE_ALA_M = 2.3  # src/alas.js ALTO_MINIMO_ALA_M: el lado bajo de un ala interior
+PASO_RELIEVE_M = 2  # cada cuánto se mira el terreno bajo un ala
 EXAGERACION = 1.3  # src/main.js: cuánto se exagera el relieve al dibujarlo
 # Menos que esto no es una casa sino lo que sobró de un recorte (inferido: el menor frente documentado es de 3,5 m).
 AREA_MINIMA_M2, FONDO_MINIMO_M = 40, 4
@@ -74,24 +75,28 @@ def quitar_cunas(c, metro):
     return _de_patio(c, lambda a: _se_va(c, a, metro))
 
 
-def _enterrada(c, ala, altura):
+def _muestras(p, paso):
+    """Los vértices de `p` y una retícula de `paso` px por dentro: una loma puede asomar lejos de todas las esquinas."""
+    x0, y0, x1, y1 = p.bounds
+    xs, ys = (g.ravel() for g in np.meshgrid(np.arange(x0+paso/2, x1, paso), np.arange(y0+paso/2, y1, paso)))
+    dentro = contains_xy(p, xs, ys)
+    return [*map(tuple, get_coordinates(p)), *zip(xs[dentro], ys[dentro])]
+
+
+def _enterrada(c, ala, altura, metro):
     if ala[0] not in ALAS_QUE_SE_QUITAN:
         return False
     apoyo = np.mean(c['huella'], axis=0)  # src/ciudad.js, centroDelAnillo: la media de los vértices, no el centro del área
-    # lo que queda del ala en la huella: el marco guarda las medidas de antes del recorte
-    ox, oy, ex, ey = c['marco'][:4]
-    _, x0, y0, x1, y1 = ala
-    caja = Polygon([(ox+x*ex-y*ey, oy+x*ey+y*ex) for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]])
-    queda = Polygon(c['huella']).buffer(0).intersection(caja)
-    if queda.is_empty:
+    tejado = _tejado(c, ala, metro)
+    if tejado.is_empty:
         return False
-    return max(altura(x, y) for x, y in get_coordinates(queda))-altura(*apoyo) > ALERO_DE_ALA_M
+    return max(altura(x, y) for x, y in _muestras(tejado, PASO_RELIEVE_M/metro))-altura(*apoyo) > ALERO_DE_ALA_M
 
 
 def quitar_enterradas(c, metro, altura):
     """→ la casa sin las alas que el terreno taparía: el visor apoya la casa entera a la altura de su apoyo (src/material.js)
     y en una cuesta fuerte el suelo asoma por encima del alero de atrás; el tejado se veía como un triángulo suelto (#982)."""
-    return _de_patio(c, lambda a: _enterrada(c, a, altura))
+    return _de_patio(c, lambda a: _enterrada(c, a, altura, metro))
 
 
 def leer_relieve(archivo, ancho, alto, exageracion=EXAGERACION):
@@ -136,4 +141,4 @@ def depurar(casas, metro, edificado=None, altura=None):
     finales = sin_cunas if altura is None else [quitar_enterradas(c, metro, altura) for c in sin_cunas]
     return finales, {'restos': len(casas)-len(enteras), 'sinEdificar': len(enteras)-len(quedan),
                      'alasEnCuna': sum(_se_va(c, a, metro) for c in quedan for a in c['alas']),
-                     'alasEnterradas': 0 if altura is None else sum(_enterrada(c, a, altura) for c in sin_cunas for a in c['alas'])}
+                     'alasEnterradas': 0 if altura is None else sum(_enterrada(c, a, altura, metro) for c in sin_cunas for a in c['alas'])}
