@@ -82,7 +82,7 @@ it('cambia de perfil y de shader sin conservar el brocal de 1936 y respeta el ma
   expect(piso.visible).toBe(false)
   expect(piso.parent).toBeNull()
   calle.actualizar({ ...vista, distancia: 190 })
-  expect(piso.visible).toBe(false)
+  expect(calle.grupo.children).toHaveLength(0)
   calle.actualizar({ ...vista, epoca: 1 })
   expect(piso.parent).toBeNull()
   expect(calle.grupo.children[0].material.fragmentShader).not.toContain('vec2 losa')
