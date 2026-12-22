@@ -63,6 +63,13 @@ Una fila por lugar, como objeto (los píxeles son los del mosaico de 1936; las �
   vez por nombre.
 - **Altura**: el punto va en el suelo tal como se dibuja (`sueloEn`) más el alto del edificio por lo que la
   ola lo levantó. **Con la ciudad acostada las marcas se siguen viendo** (como en la referencia), apoyadas en el papel.
+- **Ubicación aproximada** (#979): el rótulo cuyo punto no cae sobre un edificio dibujado que lo represente lleva el
+  punto hueco y el hilo y el borde a trazos (la forma lo dice, no el color), «Ubicación aproximada: …» como `title`
+  del botón (que el lector de pantalla lee como descripción) y el mismo aviso arriba en la ficha. Vale por par
+  marca-época y sale de los límites R9 de `specs/reglas/limites-<año>.json` (`src/marcas-aproximadas.js`, sumados a
+  las filas en `src/marcas-del-mapa.js`): no hay otra lista que mantener; al retirar el límite, el aviso se va solo.
+  El build lleva la lista ya calculada, sin la prosa. Su punto va a 5 m de alto, como el techo de una casa: donde no
+  hay edificio, no flota a la altura del que vino después.
 - **Velo**: con el mouse o el foco sobre un cartel, ese se aclara y los demás bajan a un tercio de opacidad
   (`#marcas.velo`). El velo sobre el edificio en el shader queda pendiente.
 - **Click / Enter**: la cámara vuela al lugar (`cam.volar`; con `prefers-reduced-motion`, `cam.jump`), el cartel

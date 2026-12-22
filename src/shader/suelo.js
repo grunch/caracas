@@ -68,5 +68,7 @@ export const GLSL_SUELO = /* glsl */ `
     float moderno = modernasActivas(epoca);
     c = mix(c, mix(TIERRA_DE_CALLE, verdeCiudad(campo), verde), moderno * (1.0 - s.r));
     dibujo *= 1.0 - moderno;
+    // las calles que el plano de 1772 traza entre las manzanas de cultivo, más allá de lo edificado: caminos de tierra que el agua corta (#972, #977)
+    campo = mix(campo, TIERRA_DE_CALLE, calle.x * (1.0 - s.r) * (1.0 - planoViejo));
     return mix(campo, c, ciudad) * (1.0 - 0.4 * tintaDe(papel) * dibujo * (1.0 - rotulo));
   }`

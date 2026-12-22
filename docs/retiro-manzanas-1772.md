@@ -1,6 +1,6 @@
 # Más espacio para las calles de 1772
 
-Retiro **adicional de 1 m por frente**, aproximadamente 2 m más entre contornos paralelos de dos manzanas ajustadas. Es una propuesta visual solicitada por el responsable del proyecto, no una medida histórica documentada. Los hitos modelados conservan su ubicación y dimensiones.
+Retiro **adicional de 1 m por frente**, aproximadamente 2 m más entre contornos paralelos de dos manzanas ajustadas. Nació como propuesta visual solicitada por el responsable del proyecto. **Desde #970 el retiro es de 1,2 m por frente**: con los 3 m del eje deja las 10 varas (8,4 m) que da Cisneros en 1764 ([casas-1772.md](casas-1772.md)). Las cifras de esta página son las del retiro de 1 m. Los hitos modelados conservan su ubicación y dimensiones.
 
 Se regeneran las casas con las mismas semillas, cantidades solicitadas, paletas y reservas de edificios. Se recalculan patios y árboles sobre las parcelas nuevas. Cinco solares conservan su contorno porque el retiro produciría varios fragmentos o menos de 25 m²; ese umbral es una salvaguarda geométrica, no una clasificación histórica. Sus casas y árboles también se regeneran.
 
@@ -33,7 +33,7 @@ El último argumento del generador es el retiro adicional en metros. No usar los
 
 La capa opcional `?detallecasas=1&verbalcones` reconoce los contornos originales y los nuevos, sin ampliar su tolerancia de 0,3 m. Usa la vida real de cada fachada, incluida la versión conservada desde 1843, y separa las versiones en la deduplicación. Los balcones continúan sobresaliendo desde la fachada real.
 
-El generador escribe `contornos-piloto.json`. Para el retiro predeterminado de 1 m, falla si difiere de `src/manzanas/retiro-1772-piloto.json`, consumido por el renderer. Si se cambia el parámetro o la fuente, revisar y copiar ese JSON al archivo versionado y repetir las pruebas de detalle. El JSON solo se carga con la capa de detalle.
+El generador escribe `contornos-piloto.json`. Para el retiro predeterminado (`RETIRO_CALLE_1772_M`), falla si difiere de `src/manzanas/retiro-1772-piloto.json`, consumido por el renderer. Si se cambia el parámetro o la fuente, revisar y copiar ese JSON al archivo versionado y repetir las pruebas de detalle. El JSON solo se carga con la capa de detalle.
 
 ## Resultado y validación
 

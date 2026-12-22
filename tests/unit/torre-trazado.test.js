@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { crearCoords } from '../../src/coords.js'
 import { frentesTorre, trazarTorre } from '../../src/graficos/torre-trazado.js'
+import { RETIRO_CALLE_1772_M } from '../../tools/manzanas-1772-lib.mjs'
 
 const traza = trazarTorre(crearCoords({ ancho: 18600, alto: 14800, metro: .5, plaza: [8968.2, 6839] }))
 
@@ -11,7 +12,7 @@ it('delimita La Torre en metros y apunta de cada frente a su calle', () => {
     const p = traza.poligono[i]
     expect(Math.hypot(p[0] - traza.centro[0], p[1] - traza.centro[1])).toBeLessThanOrEqual(traza.radio)
     expect(Math.hypot(...normal)).toBeCloseTo(1)
-    expect((p[0] - a[0]) * normal[0] + (p[1] - a[1]) * normal[1]).toBeCloseTo(1)
+    expect((p[0] - a[0]) * normal[0] + (p[1] - a[1]) * normal[1]).toBeCloseTo(RETIRO_CALLE_1772_M)
     expect(a[0] + largo * eje[0]).toBeCloseTo(b[0])
     expect(a[1] + largo * eje[1]).toBeCloseTo(b[1])
   }

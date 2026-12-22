@@ -69,7 +69,8 @@ MARCAS_SEDES.push({
 })
 
 MARCAS_SEDES.push({
-  id: 'casas-primeras-letras', hito: 'casas-primeras-letras', alto: 8, nivel: 3, nace: 1,
+  // el origen del hito es la línea de fachada: el punto va 2,5 m adentro, sobre la crujía del frente (#979)
+  id: 'casas-primeras-letras', hito: 'casas-primeras-letras', x: 9143.1, y: 6362, alto: 5.5, nivel: 3, nace: 1,
   nombres: [[1, 'Casa de los Tovar (n.º 29)', 'Una de las casas del actual conjunto de las Primeras Letras.'],
     [5, 'Casa García Dávila (n.º 29)', 'Reforma de 1919 y ampliación de 1930.']],
   fuente: 'Orlando Marín Castañeda, 2011, capítulo 2.3: https://www.academia.edu/12565798/',
