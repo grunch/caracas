@@ -104,9 +104,9 @@ diferencia que ninguna fuente resuelve: va en la línea de las casas, que es lo 
 
 | Frente | Antes | Después |
 |---|---|---|
-| 1772, calle del norte | hundido 13 m, tres casas delante | en línea (0 m) |
+| 1772, calle del norte | hundido 13 m, restos de casas delante en 41 m | en línea (0 m) |
 | 1772, calle del este | sale 3,7 m | en línea (0,4 m) |
-| 1843, calle del norte | hundido 13,6 m, tres casas delante | en línea (0,4 m) |
+| 1843, calle del norte | hundido 13,6 m, restos de casas delante en 40 m | en línea (0,4 m) |
 
 Las tablas de abajo son anteriores a este cambio. La manzana de los datos publicados todavía es la de antes: al
 regenerar, la reserva nueva entra en ella y el hueco que deja el claustro al sur se vuelve a repartir.
