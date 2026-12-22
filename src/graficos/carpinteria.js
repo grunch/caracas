@@ -1,3 +1,4 @@
+import { escaparate } from './comercios.js'
 import { MEDIDAS } from '../medidas.js'
 
 export function medidasFrente({ largo, estilo, altoPiso }) {
@@ -73,6 +74,10 @@ export function carpinteria(f) {
         for(const t of [.27,.73]) caja('panel',u,puerta*t,.027,radio*.76,puerta*.37,.023,MADERA,true,true)
         caja('herraje',x+lado*.082,puerta*.42,.054,.055,.23,.062,HIERRO,true,true)
       }
+    }
+    if(f.estilo===4){
+      vano=3
+      escaparate(caja,{x,paso,altoPiso:f.altoPiso,semilla:f.semilla,i})
     }
     if (x-medio-.14<f.desde || x+medio+.14>f.hasta) continue
     for(piso=0;piso<f.pisos;piso++) {
