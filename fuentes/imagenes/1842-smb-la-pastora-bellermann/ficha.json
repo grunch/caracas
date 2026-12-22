@@ -19,8 +19,6 @@
   "epocas": [
     2
   ],
-  "marcas": [
-    "la-pastora"
-  ],
+  "marcas": [],
   "notas": "Vista hacia el norte. Una torre de dos cuerpos con cúpula al oeste; a su lado, dos arcos y muros sin techo; delante, al este, una capilla baja de teja con una puerta en arco, y una cruz sobre un pedestal. Al pie, a mano: «La Pastora / Caracas d 13 Sept / 42» (lectura nuestra). Es la referencia del hito de La Pastora en 1843 (docs/la-pastora-por-epocas.md). No se publica en el sitio: las fotos publicables se bajan de Wikimedia Commons (tests/unit/fotos-lib.test.js) y esta viene del museo."
 }
