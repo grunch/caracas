@@ -1,9 +1,12 @@
 import { GLSL_TIPOS } from '../medidas.js'
 import { conTope } from '../pedido-reintentable.js'
 
-const acabado = await conTope(import('./acabado-vanos.js'), 5000, 'Sin respuesta de los acabados')
+const [remate,acabado] = await Promise.all([
+  conTope(import('./remate.js'),5000,'Sin remates').then(m=>m.GLSL_REMATE).catch(()=> ''),
+  conTope(import('./acabado-vanos.js'), 5000, 'Sin respuesta de los acabados')
   .then(m => m.GLSL_ACABADO_VANOS)
   .catch(error => { console.warn('Fachadas sin adornos', error); return '' })
+])
 export const hayAcabado = Boolean(acabado)
 
 /**
@@ -67,6 +70,8 @@ export const GLSL_VANOS = /* glsl */ `
     return vec3(0.5 * (m.alfeizar + m.dintel), min(m.medio, tope), 0.5 * (m.dintel - m.alfeizar));
   }
 
+  ${remate ? '#define CON_REMATE' : ''}
+  ${remate}
   ${acabado}
 
   /** Un vano: el adentro oscuro (con el zaguán y el patio al fondo, en la puerta colonial), o postigos y
@@ -131,15 +136,10 @@ export const GLSL_VANOS = /* glsl */ `
     }
 
 #ifdef ACABADO_VANOS
-    // Dejar la carpintería pintada en el fondo. Retirar las barras al ocupar su sitio las piezas.
-    float distancia = distance(cameraPosition,vMundo);
-    vec3 fondo = c;
+    // El fondo permanece también en celdas en cola o sin piezas para este vano.
     if (es(tipo, VENTANA)) enrejado(c, k, estilo, semilla, piso, q, e, w2);
     if (es(tipo, BALCON)) balcon(c, k, x, y, e, w2);
     marco(c, k, tipo, estilo, q, e, w);
-    float alcance = es(tipo,BALCON) ? uVolumen.x : uVolumen.y;
-    if (vFaldon.z > .5 && alcance > 0. && distancia < alcance)
-      c = mix(fondo,c,smoothstep(alcance*.8,alcance,distancia));
 #endif
   }
 

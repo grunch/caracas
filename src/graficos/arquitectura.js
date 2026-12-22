@@ -13,7 +13,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords}) {
   const { material,sombra } = materialesDePiezas(U,{value:0})
   let listo=false, epoca=-1, ultimo='', pendientes=false
   const alcance=liviano?64:160, finos=liviano?0:40
-  const volumen = U.uVolumen = { value:[0,0] }
+  let margen=LADO*.71
   function quitar(id) {
     const lote=visibles.get(id)
     if (lote.mesh) {
@@ -48,13 +48,15 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords}) {
       return {...piloto.cuenta,instancias,baldosas:visibles.size}
     },
     agregar(paquete){piloto.agregar(paquete); registrarFrentes(celdas,paquete)},
-    finalizar(){piloto.finalizar(); listo=true},
+    finalizar(){
+      piloto.finalizar()
+      for(const celda of celdas.values()) margen=Math.max(margen,celda.radio??0)
+      listo=true
+    },
     actualizar(camera,epocas,suelo,excluir){
       if(!listo)return false
       const color=U.uColor.value===1 && U.uHoy.value===0
       const actual=color && epocas[0]===epocas[1] ? epocas[1] : -1
-      volumen.value[0]=actual>0 ? alcance : 0
-      volumen.value[1]=actual>0 ? finos : 0
       const {x,y,z}=camera.position
       const clave=[actual,Math.round(x),Math.round(y),Math.round(z)].join('/')
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
@@ -67,15 +69,16 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords}) {
       }
       if(actual<1)return cambio
       // Se recalcula la cola desde la posición vigente en cada cuadro.
-      const destinos=new Map(), r=Math.ceil(alcance/LADO)+2
+      const destinos=new Map(), r=Math.ceil((alcance+margen+8)/LADO)
       for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){
         const id=(Math.floor(x/LADO)+u)+','+(Math.floor(z/LADO)+v)
         const celda=celdas.get(id)
         if(!celda)continue
         const d=Math.hypot(x-celda.x,z-celda.z,y-suelo(celda.x,celda.z)-4)
+        const radio=celda.radio??LADO*.71
         const previo=visibles.get(id)?.nivel??0
-        if(d>alcance+LADO*.71+(previo?8:0))continue
-        const nivel=finos && d<finos+LADO*.71+(previo===2?6:0)?2:1
+        if(d>alcance+radio+(previo?8:0))continue
+        const nivel=finos && d<finos+radio+(previo===2?6:0)?2:1
         destinos.set(id,{celda,nivel,d})
       }
       for(const id of visibles.keys())if(!destinos.has(id)) cambio=quitar(id)||cambio

@@ -52,7 +52,7 @@ export function carpinteria(f) {
   }
   if (ornamentado) caja('friso',centro,alto-.49,.026,ancho,.22,.07,CAL)
   if (f.vuelo > .07 && !f.pretil && alto>2.85) {
-    const v = f.vuelo, caida = v*.32
+    const v = f.vuelo, caida = f.caida ?? v*.6
     caja('alero',centro,alto-caida-.045,v*.5,ancho,.09,v,MADERA)
     const canes = Math.floor(ancho/.62)
     for (let j=0;j<canes;j++) caja('can',f.desde+(j+.5)*ancho/canes,alto-caida-.13,v*.46,.085,.12,v*.92,madera,true)
