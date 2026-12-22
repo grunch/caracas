@@ -83,15 +83,6 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
-#ifdef RIO
-    if(es(${glsl(MAT.AGUA)}) && uColor>.99) tono=caudal(tono,vMundo.xz*2.+uCentroAgua,.78,uEpocaAgua);
-#endif
-#ifdef PAVIMENTOS
-    float anchoPixel = length(fwidth(vMundo.xz));
-    float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
-    tono = acabadoHito(tono, anchoPixel, detallePiso, es(${glsl(MAT.ESTIPITE)}),
-      es(${glsl(MAT.FRONDAS)}), es(${glsl(MAT.CAMINO)}), es(${glsl(MAT.BALASTO)}));
-#endif
     float trazo = 0.0; // tinta que el material pone por su cuenta (barrotes, juntas, agujas del reloj)
     float claro = 0.0; // 1: en tinta no se raya por oscuro (el material ya puso su trazo)
 

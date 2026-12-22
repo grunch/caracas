@@ -1,3 +1,5 @@
+import { MAT } from '../hitos/lienzo.js'
+
 // Ejes del plano DCN en píxeles. Sólo se ilustra el núcleo libre de 4 m
 // de calles-1936.json. La clase de firme es una inferencia de zona.
 const tramos = (puntos, piedra, fuente) => puntos.slice(1).map((b,i) => ({
@@ -100,7 +102,15 @@ const detalleHito = /* glsl */ `
 function hitos(material) {
   const tierraHito = tierra.replaceAll('granoPiso','azar2')
   material.defines.PAVIMENTOS = 1
-  material.fragmentShader=material.fragmentShader.replace('void main() {',tierraHito+detalleHito+'\nvoid main() {')
+  material.fragmentShader=material.fragmentShader
+    .replace('void main() {',tierraHito+detalleHito+'\nvoid main() {')
+    .replace(/* glsl */ `vec3 tono = vColor;`, /* glsl */ `vec3 tono = vColor;
+    float anchoPixel = length(fwidth(vMundo.xz));
+    float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
+    tono = acabadoHito(tono, anchoPixel, detallePiso, es(${MAT.ESTIPITE}.0),
+      es(${MAT.FRONDAS}.0), es(${MAT.CAMINO}.0), es(${MAT.BALASTO}.0));
+
+    `)
 }
 
 export function instalarPavimentos({material}) {
