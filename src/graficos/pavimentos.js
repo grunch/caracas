@@ -73,10 +73,34 @@ const calles = /* glsl */ `
     return mix(base,firme,mejor.w*cerca*smoothstep(4.5,5.,epoca));
   }`
 
+const detalleHito = /* glsl */ `
+  vec3 acabadoHito(vec3 tono, float anchoPixel, float detallePiso,
+                   bool estipite, bool frondas, bool camino, bool balasto) {
+    float faseAnillos = vMundo.y * 4.2;
+    float anillos = 1.0 - smoothstep(.18, .5, fwidth(faseAnillos));
+    if (estipite)
+      tono *= 1.0 - detallePiso * .38 * anillos * smoothstep(.75,.97,fract(faseAnillos));
+    if (frondas) {
+      float foliolo=sin(dot(vMundo.xz,vec2(18.,15.))+vMundo.y*11.);
+      tono *= 1.0 + detallePiso * (.28 + .46*foliolo);
+    }
+    if (camino)
+      tono = mix(tono, tierraPisada(tono, vMundo.xz, anchoPixel, 1.6), detallePiso);
+    if (balasto)
+      tono *= 1.0 + detallePiso * .38 * (azar2(floor(vMundo.xz * 13.0)) - .5);
+    return tono;
+  }
+  float juntaDeLosa(float anchoPixel, float detallePiso) {
+    vec2 bordeLosa = abs(fract(vUv / .9) - .5);
+    float juntaLosa = smoothstep(.47 - anchoPixel, .5, max(bordeLosa.x, bordeLosa.y));
+    return 1. - detallePiso * .28 * juntaLosa;
+  }
+`
+
 function hitos(material) {
   const tierraHito = tierra.replaceAll('granoPiso','azar2')
   material.defines.PAVIMENTOS = 1
-  material.fragmentShader=material.fragmentShader.replace('void main() {',tierraHito+'\nvoid main() {')
+  material.fragmentShader=material.fragmentShader.replace('void main() {',tierraHito+detalleHito+'\nvoid main() {')
 }
 
 export function instalarPavimentos({material}) {
