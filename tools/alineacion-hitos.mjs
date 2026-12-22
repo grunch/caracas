@@ -78,11 +78,13 @@ if (args.json) writeFileSync(args.json, `${JSON.stringify({ pak_sha256: createHa
 
 const conFalla = filas.filter((f) => f.fallas.length)
 if (args.registrar) {
-  writeFileSync(REGISTRO, `${JSON.stringify({
+  // un frente por línea: el diff de un arreglo son sus frentes
+  const cabeza = {
     alcance: 'Los frentes de hito que ya fallaban la puerta de #961 (tools/alineacion-hitos.mjs). No son excepciones aceptadas, sino deuda medida: la puerta falla con lo que no está aquí y con lo que empeora. Al arreglar un hito, se saca su fila con --registrar.',
     pak_sha256: createHash('sha256').update(pak).digest('hex'),
-    frentes: conFalla.map((f) => ({ clave: claveDe(f), fallas: f.fallas, saleM: f.saleM })),
-  }, null, 1)}\n`)
+  }
+  const frentes = conFalla.map((f) => JSON.stringify({ clave: claveDe(f), fallas: f.fallas, saleM: f.saleM }))
+  writeFileSync(REGISTRO, `${JSON.stringify(cabeza, null, 1).slice(0, -2)},\n "frentes": [\n  ${frentes.join(',\n  ')}\n ]\n}\n`)
 }
 const { nuevas, resueltas } = compararConRegistro(filas, leerJson(REGISTRO).frentes)
 nuevas.forEach(imprimir)
