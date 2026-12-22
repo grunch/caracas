@@ -101,3 +101,14 @@ test('los frentes transferidos sin la geometría conservan todos los tramos', ()
   registrarFrentes(recibidos, {frentes: structuredClone(frentes)})
   expect([...frentesVivos(recibidos.get('0,0'),1)]).toHaveLength(2)
 })
+
+test('dos faldones contiguos no dejan el balcón del medio sin volumen',()=>{
+  const a=paquete.atributos, atributos=Object.fromEntries(Object.entries(a).map(([k,v])=>[k,[...v,...v]]))
+  atributos.position=[0,0,0,6,0,0,6,4,0,0,4,0,6,0,0,12,0,0,12,4,0,6,4,0]
+  atributos.aPared=[0,12,4,6,12,4,6,12,4,0,12,4,6,12,4,12,12,4,12,12,4,6,12,4]
+  const celdas=new Map()
+  registrarFrentes(celdas,{atributos,indices:[...paquete.indices,...paquete.indices.map(i=>i+4)]})
+  const frentes=[...frentesVivos(celdas.get('0,0'),1)]
+  const losas=frentes.flatMap(f=>carpinteria({...f,pisos:2,estilo:0})).filter(c=>c.tipo==='losa')
+  expect(losas.map(c=>c.x)).toEqual([2,6,10])
+})
