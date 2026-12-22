@@ -23,7 +23,7 @@ import { AÑOS_DE_EPOCA } from '../src/fichas.js'
 import { visibleEn } from '../src/epocas.js'
 import { cubiertasDeEpoca, prepararCubiertas } from './cubiertas-lib.mjs'
 import { tramosDibujables } from './calles-epoca-lib.mjs'
-import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie, redondearFrente } from './alineacion-hitos-lib.mjs'
+import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie, redondearFrente, tocaCaja } from './alineacion-hitos-lib.mjs'
 
 const REGISTRO = 'specs/reglas/alineacion-hitos.json'
 const EPOCA_1772 = 1
@@ -51,7 +51,6 @@ const cajaCon = (puntos, m) => {
   const [xs, ys, d] = [puntos.map((p) => p[0]), puntos.map((p) => p[1]), m / plano.metro]
   return [Math.min(...xs) - d, Math.min(...ys) - d, Math.max(...xs) + d, Math.max(...ys) + d]
 }
-const enCaja = (puntos, [x0, y0, x1, y1]) => puntos.some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)
 
 const filas = AÑOS_DE_EPOCA.flatMap((año, epoca) => {
   if (epoca < EPOCA_1772) return []
@@ -62,8 +61,8 @@ const filas = AÑOS_DE_EPOCA.flatMap((año, epoca) => {
     const caja = cajaCon(h.planta.flat(), ENTORNO_M)
     return frentesDeHito({
       poligonos: h.planta, metro: plano.metro,
-      triangulos: planos.filter((t) => enCaja(t.puntos, caja)),
-      ejes: ejes.filter((e) => enCaja(e.puntos, caja)),
+      triangulos: planos.filter((t) => tocaCaja(t.puntos, caja)),
+      ejes: ejes.filter((e) => tocaCaja(e.puntos, caja)),
     }).map((f) => ({ hito: h.id, año, ...f, fallas: clasificar(f) }))
   })
 })

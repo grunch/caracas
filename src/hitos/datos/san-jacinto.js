@@ -42,7 +42,7 @@ const ESQUINA_CLAUSTRO = { oeste: 5.8, sur: -14.4 }
 const bTerceros = -(NAVES.ancho + TERCEROS.ancho) / 2
 const bClaustro = -(NAVES.ancho / 2 + TERCEROS.ancho + 2.75 + CLAUSTRO.fondo / 2)
 const aClaustro = CLAUSTRO.ancho / 2 - RETIRO_ATRIO
-// el eje de las tres naves queda a 58,5 m del borde este del claustro
+// el eje de las tres naves queda a 59 m del borde este del claustro
 const [xConvento, yConvento] = enSolar(ESQUINA_CLAUSTRO.oeste + CLAUSTRO.fondo / 2 - bClaustro, ESQUINA_CLAUSTRO.sur + RETIRO_ATRIO)
 const convento = { x: xConvento, y: yConvento, eje: SUR }
 

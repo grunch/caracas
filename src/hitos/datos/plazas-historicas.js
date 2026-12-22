@@ -1,8 +1,8 @@
 /**
  * Tres plazas de iglesia que los planos dibujan y el mapa no tenía como suelo propio: la del Panteón (#386), la de
  * La Pastora (#387) y la de La Candelaria (#388). Ninguna es un edificio: son la terraza que ya usan las plazas del
- * mapa (parte `terraza`; piso `jardin`, con caminos en cruz y en X, vuelta del borde y redondel central, o `tierra`
- * donde la plaza todavía no era jardín), como el Parque Carabobo (#265) y la Plaza La República (#396).
+ * mapa (parte `terraza`; piso `jardin`, con caminos en cruz y en X, vuelta del borde y redondel central) o, donde la
+ * plaza todavía no era jardín, un suelo de tierra a ras (parte `suelo`, La Candelaria hasta 1889), como el Parque Carabobo (#265) y la Plaza La República (#396).
  *
  * Cada cuadro parte del verde que el plano DCN de 1936 (el escaneo base) dibuja en la plaza, con una vuelta de 3 m
  * hasta el borde que la encierra: en La Pastora, el rectángulo mínimo del verde y la vuelta por los cuatro lados; en

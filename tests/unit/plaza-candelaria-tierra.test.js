@@ -42,9 +42,11 @@ describe('la plaza de tierra de La Candelaria, 1772 y 1843 (#967)', () => {
     const { x, y, eje: [ex, ey] } = HITOS.find((h) => h.id === 'candelaria')
     const n = Math.hypot(ex, ey)
     for (const e of DE_TIERRA) {
-      for (let m = 2; m <= 30; m++) {
-        const p = [x - (ex / n) * m / METRO, y - (ey / n) * m / METRO]
-        expect(dentro(p, e), `a ${m} m de la fachada en ${e}`).toBe(true)
+      for (let m = 1; m <= 30; m++) {
+        for (let b = -12; b <= 12; b++) { // a todo lo ancho de las naves
+          const p = [x - (ex * m + ey * b) / n / METRO, y - (ey * m - ex * b) / n / METRO]
+          expect(dentro(p, e), `a ${m} m de la fachada y ${b} del eje en ${e}`).toBe(true)
+        }
       }
     }
   })

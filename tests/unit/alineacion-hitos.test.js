@@ -2,7 +2,7 @@
 // 1 px = 1 m, las casas al sur (y > 0) con la fachada a 4 m del eje.
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie } from '../../tools/alineacion-hitos-lib.mjs'
+import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro, plantasEnPie, tocaCaja } from '../../tools/alineacion-hitos-lib.mjs'
 
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
 const casa = (techo, ...caja) => {
@@ -93,6 +93,15 @@ describe('frentesDeHito', () => {
     expect(clasificar(medir(rect(35, 1.96, 65, 30))[0])).toContain('calzada')
   })
 
+  test('mide igual aunque el eje tenga vértices a menos de un metro', () => {
+    const denso = { tramo: 'T1', puntos: Array.from({ length: 251 }, (_, i) => [i * 0.4, 0]) }
+    const [a] = medir(rect(35, 1, 65, 30))
+    const [b] = medir(rect(35, 1, 65, 30), vecinas, [denso])
+    expect(b).toMatchObject({ frenteM: a.frenteM, delante: a.delante })
+    expect(b.saleM).toBeCloseTo(a.saleM)
+    expect(clasificar(b)).toEqual(['sale', 'calzada'])
+  })
+
   test('no toca sus entradas', () => {
     const planta = Object.freeze(rect(35, 4, 65, 30).map(Object.freeze))
     expect(() => medir(planta, Object.freeze([...vecinas]))).not.toThrow()
@@ -144,6 +153,11 @@ describe('compararConRegistro', () => {
   test('lo registrado que ya no falla se avisa para sacarlo', () => {
     expect(compararConRegistro([{ ...fila, fallas: [] }], reg).resueltas).toEqual([reg[0].clave])
   })
+})
+
+test('un eje que atraviesa la caja sin ningún vértice adentro también cuenta', () => {
+  expect(tocaCaja([[0, 0], [1000, 0]], [230, -249, 770, 280])).toBe(true)
+  expect(tocaCaja([[0, 0], [100, 0]], [230, -249, 770, 280])).toBe(false)
 })
 
 test('las plantas de un mismo hito en pie se miden juntas y las demás no entran', () => {
