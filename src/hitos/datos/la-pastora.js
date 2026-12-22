@@ -11,7 +11,7 @@ import { MAT } from '../lienzo.js'
 const marco = { x: 8113, y: 4866, eje: [0.118, -0.993] } // el damero de La Pastora, por sus dos torres en el plano de 1936
 const rect = (a0, a1, b0, b1) => rectanguloPx(marco, a1 - a0, b1 - b0, (a0 + a1) / 2, (b0 + b1) / 2)
 const MURO = 0xd8cbb0 // cal gastada de los muros sin techo: sin fuente para el tono
-const TIERRA_CLARA = 0xdcc79b // el tono de las calles de tierra vecinas, para que la plaza se lea como parte de ellas
+const TIERRA_CLARA = 0xe2d3b6 // el tono de las calles de tierra vecinas, para que la plaza se lea como parte de ellas
 
 const ATRIO = -17 // hasta aquí deja el plano de 1936 en blanco el espacio delante de la fachada
 const PLAZA = { sur: -73.3, norte: -23.7, oeste: -10, este: 18.9 } // el cuadro de la Plaza La Pastora (plazas-historicas.js)
