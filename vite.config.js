@@ -37,7 +37,7 @@ export default defineConfig({
         // y necesita una sola huella en el servicio de caché.
         codeSplitting: { groups: [{
           name: 'comun',
-          test: /\/src\/(epocas|vida|techos|alas|historia-casa|baldosas|coords|graficos|firmes|medidas|campos-textura)\.js$/,
+          test: /\/src\/(epocas|vida|techos|alas|historia-casa|baldosas|coords|graficos|ancla|poligono|medidas|campos-textura)\.js$/,
         }] },
         entryFileNames: (trozo) => (trozo.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
       },
