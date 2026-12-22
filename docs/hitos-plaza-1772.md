@@ -82,14 +82,19 @@ En ese hueco de 10,6 m va el muro bajo con portada que muestra el grabado de 186
 una continuidad hacia atrás. Qué había detrás no lo dice ninguna fuente y queda como patio. Desde 1843 sigue ahí la casa del
 generador.
 
-| Frente a la plaza | Antes | Con los datos publicados |
-| --- | --- | --- |
-| Catedral, 1772 | sale 3,7 m, en la calzada | sale 1,7 m, fuera de la calzada |
-| Palacio, 1772 | sale 2,8 m, en la calzada | 0,2 m, en línea |
-| Catedral, 1843 a 1946 | sale 2 m, en la calzada | sale 1 m, en la calzada |
-| Palacio, 1843 a 1946 | sale 3,1 m, en la calzada | sale 0,7 m, en la calzada |
+| Frente | Antes | Con los datos publicados | Con los datos regenerados |
+| --- | --- | --- | --- |
+| Catedral a la plaza, 1772 | sale 3,7 m, en la calzada | sale 1,5 m, fuera de la calzada | sale 1,7 m, fuera de la calzada |
+| Catedral al norte, 1772 | hundida 5,2 m, con el techo 840 delante | 0,2 m, en línea | 0,2 m, en línea |
+| Palacio a la plaza, 1772 | sale 2,8 m, en la calzada | en línea | 0,2 m, en línea |
+| Palacio al sur, 1772 | sale 1,1 m | en línea | 0,5 m, en línea |
+| Catedral a la plaza, 1843 a 1946 | sale 2 m, en la calzada | sale 1 m, en la calzada | en la calzada; sale 3,1 m en 1936 |
+| Palacio a la plaza, 1843 a 1946 | sale 3,1 m, en la calzada | sale 0,7 m, en la calzada | en la calzada; sale 2,8 m en 1936 |
 
-Los 1,7 m de la Catedral se miden en la esquina, donde el eje dobla hacia un cruce que el calce de 1772 pone unos 4 m al
+La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Sin ellas, en 1936 la
+Catedral salía 4 m y el Palacio 5,1 m.
+
+El metro y medio que le queda a la Catedral se mide en la esquina, donde el eje dobla hacia un cruce que el calce de 1772 pone unos 4 m al
 este del centro de la calle de 1936. Mover ese cruce correría las cuatro manzanas que lo comparten. Desde 1843 la causa es
 otra: el eje de la calle de 1936 (`C1936-1242`) pasa a 1 o 2 m de la fachada, y no por el centro de la calle que dibuja el
 plano. Queda por corregir en la red de 1936.
