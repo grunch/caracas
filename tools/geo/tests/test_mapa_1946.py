@@ -52,9 +52,10 @@ def test_reservas_de_hitos_en_1946_incluyen_fases_vivas_y_conservan_la_escala():
             {'nace': 1, 'muere': 6, 'poligono': cuadro(0)},
             {'nace': 6, 'muere': 0, 'poligono': cuadro(20)}]},
         {'nace': 3, 'planta': [cuadro(40)]},
+        # Reserva fija de un uso anterior, sin constancia de demolición.
         {'nace': 1, 'muere': 6, 'suprime': [cuadro(60)]},
         {'nace': 1, 'suprime': [cuadro(80)], 'suprimePorEpoca': [{'poligono': cuadro(100)}]},
         {'nace': 7, 'suprime': [cuadro(120)]},
     ]
     reservas = reservas_de_hitos(hitos)
-    assert sorted(p.bounds for p in reservas) == [(x, 0, x+10, 10) for x in [10, 20, 40, 50]]
+    assert sorted(p.bounds for p in reservas) == [(x, 0, x+10, 10) for x in [10, 20, 30, 40, 50]]
