@@ -1,3 +1,4 @@
+import { GLSL_MANZANAS_MODERNAS } from '../../src/suelo-manzanas-modernas.js'
 import { expect, test } from 'vitest'
 import { GLSL_FIRMES, entreQuebradas } from '../../src/firmes.js'
 import { GLSL_SUELO } from '../../src/shader/suelo.js'
@@ -9,7 +10,8 @@ test('1911 distingue el cemento central del canto en las calles exteriores de la
   expect(entreQuebradas([9069,6861])).toBe(true)
   expect(entreQuebradas([10994,7386])).toBe(false)
   expect(GLSL_FIRMES).toContain('float cascoEn(vec2 q)')
-  expect(GLSL_SUELO).toContain('modernasRigen(epoca).x')
+  expect(GLSL_MANZANAS_MODERNAS).toContain('calle1911 = canales.x * adentro * (1.0 - verde.x)')
+  expect(GLSL_SUELO).toContain('float calzada = calle1911 * ciudad')
   expect(GLSL_SUELO).toContain('mix(EMPEDRADO, CEMENTO, casco)')
   expect(GLSL_SUELO).toContain('calzada * (1.0 - casco)')
 })

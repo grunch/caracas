@@ -81,7 +81,7 @@ export const GLSL_SUELO = /* glsl */ `
     float moderno = modernasActivas(epoca);
     c = mix(c, mix(TIERRA_DE_CALLE, verdeCiudad(campo), verde), moderno * (1.0 - s.r));
     // Dalton (1912). Solo la banda de calle del canal de 1911. El perímetro es inferido.
-    float calzada = modernasRigen(epoca).x * (1.0 - verde) * ciudad;
+    float calzada = calle1911 * ciudad;
     if (calzada > 0.0) {
       float casco = cascoEn(hoja * uHoja);
       empedrado = calzada * (1.0 - casco);
