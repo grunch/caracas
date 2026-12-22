@@ -1,7 +1,7 @@
 /**
  * El empedrado visto de cerca: guijarro de río sin labrar, de unos 15 cm, asentado en barro (Bache, 1827: «paved with
  * pebbles»; docs/suelo-1772.md). Todo se calcula en metros del mundo, sin texturas. Cada escala se apaga cuando ya no
- * le caben píxeles: primero la piedra, después la cuneta y al final las manchas, y queda el EMPEDRADO de src/firmes.js.
+ * le caben píxeles: primero la piedra, después la cuneta y al final las manchas, y queda el EMPEDRADO de src/hitos/lienzo.js.
  * La cuneta del centro sale por analogía de la foto de La Pastora atribuida a 1892: es una interpretación.
  */
 export const GLSL_EMPEDRADO = /* glsl */ `
