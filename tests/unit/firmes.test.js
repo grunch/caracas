@@ -60,11 +60,11 @@ test('el GLSL del borde da lo mismo que el JS', () => {
 
 test('el suelo pinta el empedrado también sin el acabado cercano, y el acabado dibuja las piedras', () => {
   expect(GLSL_FIRMES).toContain('float empedradoEn(vec2 q, float epoca)')
-  expect(GLSL_SUELO).toContain('mix(CALZADA, EMPEDRADO, empedrado)')
+  expect(GLSL_SUELO).toContain('mix(liso, EMPEDRADO, empedrado)')
   const ciudad = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50, 50] }, metro: 1, mapa: null })
   instalarPavimentos(ciudad)
   const s = { ...ShaderLib.lambert, uniforms: {} }
   ciudad.material.onBeforeCompile(s)
   expect(s.fragmentShader).toContain('vec3 guijarros(')
-  expect(s.fragmentShader).toMatch(/mix\(tierraPisada\([^;]+guijarros\([^;]+empedrado\)/)
+  expect(s.fragmentShader).toContain('guijarros(EMPEDRADO,p,px,distanciaAlEje)')
 })

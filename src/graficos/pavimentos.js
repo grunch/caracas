@@ -1,4 +1,5 @@
 import { MAT } from '../hitos/lienzo.js'
+import { GLSL_EMPEDRADO } from './empedrado.js'
 
 // Ejes del plano DCN en píxeles. Sólo se ilustra el núcleo libre de 4 m
 // de calles-1936.json. La clase de firme es una inferencia de zona.
@@ -32,6 +33,7 @@ const seg = ({a,b,ancho,piedra,extremos}) =>
 const calles = /* glsl */ `
   float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
   ${tierra}
+  ${GLSL_EMPEDRADO}
   void tramoPiso(vec2 q, vec2 a, vec2 b, float radio, float clase, bvec2 extremos, inout vec4 mejor) {
     vec2 dir = normalize(b-a);
     vec2 p = (q-a) * uMetro;
@@ -47,8 +49,14 @@ const calles = /* glsl */ `
     vec2 p=vMundo.xz;
     float px=length(fwidth(p));
     float cerca=(1.-smoothstep(.08,.33,px))*(1.-agua)*(1.-planoViejo);
-    if(cerca<=0. || uColor<=0.) return base;
-    if(epoca<4.5) return mix(base,tierraPisada(base,p,px,distanciaAlEje),cerca*calle.x);
+    if(uColor<=0.) return base;
+    if(epoca<4.5) {
+      float deTierra=cerca*calle.x*(1.-empedrado);
+      if(deTierra>0.) base=mix(base,tierraPisada(base,p,px,distanciaAlEje),deTierra);
+      float dePiedra=empedrado*(1.-agua)*(1.-planoViejo);
+      return dePiedra>0.?mix(base,guijarros(EMPEDRADO,p,px,distanciaAlEje),dePiedra):base;
+    }
+    if(cerca<=0.) return base;
     vec2 q=p/uMetro+uPlaza;
     vec4 mejor=vec4(0.);
     if(abs(q.x-8160.)<180. && abs(q.y-5030.)<210.) {

@@ -67,6 +67,18 @@ it('aísla suelo y ambiente, recibe árboles tardíos y libera recursos al salir
   material.dispose()
 })
 
+it('en 1772 el retiro lleva el mismo empedrado de la calle, y después no', () => {
+  const { U, material } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [0,0], metro: .5 }, metro: .5, mapa: null })
+  const calle = crearCalle({ U, traza, general: true })
+  const vista = { distancia: 40, suelo: true, ambiente: false }
+  calle.actualizar({ ...vista, epoca: 1 })
+  expect(calle.grupo.children[0].material.fragmentShader).toContain('guijarros(EMPEDRADO, vMundo.xz')
+  calle.actualizar({ ...vista, epoca: 2 })
+  expect(calle.grupo.children[0].material.fragmentShader).not.toContain('guijarros(')
+  calle.liberar()
+  material.dispose()
+})
+
 it('cambia de perfil y de shader sin conservar el brocal de 1936 y respeta el margen del nivel liviano', () => {
   const { U, material } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [0,0], metro: .5 }, metro: .5, mapa: null })
   const calle = crearCalle({ U, traza, liviano: true })
