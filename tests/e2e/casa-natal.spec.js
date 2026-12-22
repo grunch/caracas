@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { tramosDibujables } from '../../tools/calles-epoca-lib.mjs'
+import { MEDIA_CALLE_M } from '../../tools/suelo-manzanas-lib.mjs'
 import { casaNatal, FACHADA_LEIDA_PX, SOLAR } from '../../src/hitos/datos/casa-natal.js'
 
 // La Casa Natal del Libertador (#247): está en pie en las seis épocas y su ficha cuenta cada etapa.
@@ -133,12 +136,16 @@ test('el frente de la casa no pisa la calle: cae en el borde de su manzana en el
   }, [[...frente, FACHADA_LEIDA_PX], 16])
 
   // Assert: el frente queda dentro de la manzana o a menos de 1 m de su borde; sin el corrimiento, 6 m o más en la calle.
-  // En 1772 el campo no dice dónde está la manzana sino el piso: la planta de los hitos es de tierra (#973), así que
-  // ahí solo se pide que el frente no caiga en plena calle, donde la tierra llega a su tope (8 m); el hito lo mide
-  // tools/alineacion-hitos.mjs
-  for (const [en1772, ...despues] of distancias.slice(0, 3)) {
-    expect(en1772).toBeGreaterThan(-6)
-    for (const d of despues) expect(d).toBeGreaterThan(-1)
+  // En 1772 el campo no dice dónde está la manzana sino el piso (la planta de los hitos es de tierra, #973): ahí se mide
+  // contra los ejes de las calles de ese año
+  for (const [, ...despues] of distancias.slice(0, 3)) for (const d of despues) expect(d).toBeGreaterThan(-1)
+  for (const d of distancias[3].slice(1)) expect(d).toBeLessThan(-6)
+  const ejes = tramosDibujables(JSON.parse(readFileSync('tools/geo/referencias/1772-calles-1936.json', 'utf8')))
+  const alSegmento = ([x, y], [ax, ay], [bx, by]) => {
+    const t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)))
+    return Math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) * METRO
   }
-  for (const d of distancias[3]) expect(d).toBeLessThan(-6)
+  const alEje = (p) => Math.min(...ejes.flatMap(({ puntos }) => puntos.slice(1).map((q, i) => alSegmento(p, puntos[i], q))))
+  for (const p of frente) expect(alEje(p)).toBeGreaterThan(MEDIA_CALLE_M)
+  expect(alEje(FACHADA_LEIDA_PX)).toBeLessThan(MEDIA_CALLE_M)
 })

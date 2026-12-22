@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { hayDato } from './datos.js'
+import { decodificarArboles } from '../../src/arboles.js'
+import { HITOS_CON_HUELLAS } from '../../src/hitos/huellas.js'
+import { suprimirArbolesDeHitos } from '../../src/hitos/suprimir-arboles.js'
 
 test('el visor arranca y expone window.lab', async ({ page }) => {
   const errores = []
@@ -165,12 +168,13 @@ test('el relieve se hincha con la ola: acostado es liso, levantado aparece el Á
   expect(Math.abs(y - suelo)).toBeLessThan(1)
 })
 
-test('los árboles llegan después de la ciudad: mallas instanciadas que suman un árbol por registro', async ({ page }) => {
+test('los árboles llegan después de la ciudad: mallas instanciadas que suman un árbol por tramo de vida', async ({ page }) => {
   await page.goto('/?sinintro')
   await page.waitForFunction(() => window.lab?.ready === true)
   const hay = await hayDato(page, 'datos/arboles.bin', 'octet-stream')
   test.skip(!hay, 'sin datos/arboles.bin (dato pesado fuera del repo)')
-  const bytes = await page.evaluate(async () => (await (await fetch('datos/arboles.bin')).arrayBuffer()).byteLength)
+  const crudos = await page.evaluate(async () => [...new Uint8Array(await (await fetch('datos/arboles.bin')).arrayBuffer())])
+  const bytes = Uint8Array.from(crudos).buffer
   await page.waitForFunction(() => window.lab.arboles, null, { timeout: 60000 })
   const malla = await page.evaluate(() => {
     const m = window.lab.arboles
@@ -182,7 +186,11 @@ test('los árboles llegan después de la ciudad: mallas instanciadas que suman u
       mismoColor: m.material.uniforms.uColor === window.lab.ciudad.U.uColor,
     }
   })
-  expect(malla).toEqual({ instanciadas: true, count: bytes / 8, suma: bytes / 8, enEscena: true, mismoColor: true })
+  // un árbol que tapa un hito solo en algunas épocas va en dos tramos (src/hitos/suprimir-arboles.js): se cuentan los del dato
+  // ya partidos, no los registros del archivo
+  const { n } = suprimirArbolesDeHitos(decodificarArboles(bytes), HITOS_CON_HUELLAS)
+  expect(n).toBeGreaterThanOrEqual(bytes.byteLength / 8)
+  expect(malla).toEqual({ instanciadas: true, count: n, suma: n, enEscena: true, mismoColor: true })
 })
 
 test('el material de la ciudad compila con las fachadas, en tinta y en color', async ({ page }) => {

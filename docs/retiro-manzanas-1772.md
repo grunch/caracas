@@ -19,7 +19,7 @@ No hay ciclos ni archivos con dos productores. Los árboles posteriores se gener
 Para regenerar únicamente el retiro, cuando ya existen las entradas base:
 
 ```sh
-node tools/retiro-manzanas-1772.mjs fuentes/derivados/1946/ciudad-1946.json fuentes/derivados/retiro1772/base-arboles.bin fuentes/derivados/retiro1772 1
+node tools/retiro-manzanas-1772.mjs fuentes/derivados/1946/ciudad-1946.json fuentes/derivados/retiro1772/base-arboles.bin fuentes/derivados/retiro1772
 .venv/bin/python tools/geo/verificar_retiro.py fuentes/derivados/1946/ciudad-1946.json fuentes/derivados/retiro1772/ciudad.json fuentes/derivados/retiro1772/base-arboles.bin fuentes/derivados/retiro1772/arboles.bin
 node tools/empacar-ciudad.mjs fuentes/derivados/retiro1772/ciudad.json
 cp fuentes/derivados/retiro1772/arboles.bin public/datos/arboles.bin

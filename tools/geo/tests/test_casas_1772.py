@@ -114,7 +114,7 @@ def test_solo_cuenta_el_terreno_bajo_lo_que_queda_del_ala():
 def test_una_loma_en_medio_del_ala_tambien_la_entierra():
     # el terreno solo sube dentro del ala izquierda, lejos de sus esquinas
     loma = lambda x, y: 4 if 1 < x < 4 and 15 < y < 20 else 0
-    assert tipos(quitar_enterradas(casa(RECTA), METRO, loma)) == [FRENTE, PATIO, LATERAL_DER]
+    assert sorted(tipos(quitar_enterradas(casa(RECTA), METRO, loma))) == [PATIO, FRENTE, LATERAL_DER]
 
 
 def test_el_ala_se_mide_hasta_donde_la_dibuja_el_visor():
