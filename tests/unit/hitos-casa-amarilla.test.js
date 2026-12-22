@@ -29,13 +29,13 @@ test('el modelo mira a la plaza, conserva las vidas y usa el ancla del relieve',
     const x=d.posiciones[i*3]-origen.x,z=d.posiciones[i*3+2]-origen.z,y=d.posiciones[i*3+1]
     const a=x*ex+z*ez,b=-x*ez+z*ex
     maxA=Math.max(maxA,a);minA=Math.min(minA,a);maxB=Math.max(maxB,Math.abs(b))
-    if(y>17){expect(a).toBeGreaterThan(26);expect(b).toBeLessThan(-4);bandera++}
+    if(y>17){expect(a).toBeGreaterThan(25);expect(b).toBeLessThan(-4);bandera++}
     errorAncla=Math.max(errorAncla,Math.abs(d.anclas[i*4]-origen.x),Math.abs(d.anclas[i*4+1]-origen.z))
   }
   expect(bandera).toBeGreaterThan(0)
   expect([...vidas]).toEqual(['1:2','2:3','3:0','3:5','5:0','3:4','4:5'])
   expect(maxA).toBeLessThan(29);expect(minA).toBeGreaterThan(-28)
-  expect(maxB).toBeLessThan(25);expect(errorAncla).toBeLessThan(.001)
+  expect(maxB).toBeLessThan(26.5);expect(errorAncla).toBeLessThan(.001)
   expect(d.posiciones.every(Number.isFinite)).toBe(true)
   expect(d.normales.every(Number.isFinite)).toBe(true)
   expect(d.indices.length/3).toBeLessThan(220_000)
@@ -73,4 +73,16 @@ test('compartir fachada no omite ni duplica piezas respecto al modelo completo d
     geos.forEach(g=>g.dispose());mats.forEach(m=>m.dispose())
     expect(visibles,`geometría visible en ${anio}`).toBe(esperados)
   }
+})
+
+// #962: el edificio rayado «Min. del Exterior» del plano de 1936, leído en el mosaico (0,5 m por px).
+const EDIFICIO_1936 = { fachada: [[8877.1, 6725.5], [8858.1, 6822]], norte: [[8804.3, 6712.3], [8877.1, 6725.9]], sur: [[8779.7, 6809.2], [8858.4, 6822.2]] }
+const aRecta = (p,[a,b]) => { const d=[b[0]-a[0],b[1]-a[1]];return Math.abs(d[0]*(p[1]-a[1])-d[1]*(p[0]-a[0]))/Math.hypot(...d)*.5 }
+
+test('#962: la fachada a la plaza y los muros norte y sur caen sobre el edificio del plano de 1936', () => {
+  const [no,ne,se,so] = hito.planta[0]
+  for(const p of [ne,se])expect(aRecta(p,EDIFICIO_1936.fachada)).toBeLessThanOrEqual(.6)
+  // el muro dibujado llega 40 m adentro: se mira en la esquina de la plaza y a media profundidad
+  for(const p of [se,[(se[0]+so[0])/2,(se[1]+so[1])/2]])expect(aRecta(p,EDIFICIO_1936.sur)).toBeLessThanOrEqual(1)
+  for(const p of [no,ne])expect(aRecta(p,EDIFICIO_1936.norte)).toBeLessThanOrEqual(1)
 })
