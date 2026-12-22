@@ -142,16 +142,25 @@ export function plantasEnPie(plantas, estaEnPie) {
 
 export const claveDe = ({ hito, año, tramo }) => `${hito}·${año}·${tramo}`
 
+const metrosTapados = ({ delante }) => delante.reduce((s, d) => s + d.frenteM, 0)
+
+/** Lo que el registro guarda de un frente que falla: cada medida que puede empeorar por su cuenta. */
+export const entradaDeRegistro = (f) => ({ clave: claveDe(f), fallas: f.fallas, saleM: f.saleM, hitoM: f.hitoM, delanteM: metrosTapados(f) })
+
 /**
- * Las filas [{hito, año, tramo, fallas, saleM}] contra el registro de lo que ya fallaba [{clave, fallas, saleM}]:
+ * Las filas (frentesDeHito con hito, año y fallas) contra el registro de lo que ya fallaba (entradaDeRegistro):
  * `nuevas`, las que no están o empeoraron; `resueltas`, las claves registradas que ya no fallan y hay que sacar.
+ * `hitoM` solo cuenta si el frente ya entra en la calzada: fuera de ella manda la línea de las vecinas.
  */
 export function compararConRegistro(filas, registro) {
   const porClave = new Map(registro.map((r) => [r.clave, r]))
   const conFalla = filas.filter((f) => f.fallas.length)
   const cubierta = (f) => {
     const r = porClave.get(claveDe(f))
-    return r && f.fallas.every((x) => r.fallas.includes(x)) && Math.abs(f.saleM ?? 0) <= Math.abs(r.saleM ?? 0) + HOLGURA_M
+    return r && f.fallas.every((x) => r.fallas.includes(x))
+      && Math.abs(f.saleM ?? 0) <= Math.abs(r.saleM ?? 0) + HOLGURA_M
+      && (!f.fallas.includes('calzada') || f.hitoM >= r.hitoM - HOLGURA_M)
+      && metrosTapados(f) <= r.delanteM + HOLGURA_M
   }
   const vivas = new Set(conFalla.map(claveDe))
   return { nuevas: conFalla.filter((f) => !cubierta(f)), resueltas: registro.map((r) => r.clave).filter((c) => !vivas.has(c)) }
