@@ -15,11 +15,11 @@ export const FICHAS_NORTE = Object.freeze({
   },
   'la-pastora': {
     textos: [
-      [1, 'La iglesia del barrio del norte, con dos torres hacia su plaza: así la dibuja el plano de 1936.'],
-      [2, 'La leyenda del plano de 1843 nombra la iglesia de La Pastora (B).'],
-      [3, 'Templo XI del plano de 1889.'],
+      [1, 'La iglesia del barrio que nace a la salida hacia La Guaira. El padre Salvador Bello la levantó en la década de 1740, y el plano de 1775 la numera «14. Temp. de la Pastora». El obispo Martí, que visitó Caracas en 1772, la describe de tres naves con arcos de ladrillo, techo de teja y tres puertas al sur, según La Prensa de Lara. Delante, el plano de 1772 deja un espacio abierto.'],
+      [2, 'El terremoto de 1812 derribó el techo y casi todo el templo. En 1842 Ferdinand Bellermann dibujó lo que ves: una torre, los arcos sin techo y, delante, una capilla baja de teja con una cruz sobre un pedestal. La leyenda del plano de 1843 la nombra «La Pastora» (B).'],
+      [3, 'El templo actual, con sus dos torres: la obra terminó en diciembre de 1889, según una historia del barrio, y se inauguró en 1890. Es el templo XI del plano de 1889.'],
     ],
-    dudas: 'La leyenda del plano de 1843 ya la nombra. Desde cuándo está en pie antes, sin verificar: aquí aparece desde 1772.',
+    dudas: 'De 1772 no hay dibujo ni medidas: la forma sale de una paráfrasis de prensa del texto de Martí, que no menciona torre, y las medidas son inferidas. Las de 1843 están tomadas a ojo del dibujo. No se sabe si la torre de 1842 es anterior al terremoto o de la reconstrucción que, según una historia del barrio, empezó en 1835.',
   },
   panteon: {
     textos: [
