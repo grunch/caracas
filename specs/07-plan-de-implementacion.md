@@ -573,6 +573,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.AU72.SP | Plazuela de San Pablo en 1772 (#798, auditoría #800) | T82.AU72.SM | P1772-005 en el registro de plazuelas: R7 abre el frente de la iglesia desde 1772. Pide regenerar los datos. | 🔄 PR #805 abierto, prueba humana pendiente |
 | T82.AU72.CZ | Casas de 1772 fuera de la calzada (#799, auditoría #800) | T82.AU72.SP | retiro-1772 recorta las casas contra el núcleo de las calles que pinta el suelo; puerta tools/techos-en-calzada-1772.mjs (16 → 0). Pide regenerar los datos. | 🔄 PR #806 abierto, prueba humana pendiente |
 | T82.AU72.AL | Puerta de alineación de los hitos con la línea de fachada (#961, auditoría #960) | T82.AU72.CZ | `tools/alineacion-hitos.mjs`: por hito y época, cuánto se sale o se hunde respecto de sus vecinas y qué casas le quedan delante; lo que ya fallaba, en `specs/reglas/alineacion-hitos.json`. | 🔄 [PR #981](https://github.com/grunch/caracas/pull/981) abierto, prueba humana pendiente |
+| T82.AU72.P1 | El Ayuntamiento en su línea de fachada (#962, auditoría #960) | T82.AU72.AL | La Casa Amarilla va sobre el edificio que dibuja el plano de 1936 y no sobre su rótulo; `tools/frentes-1772-lib.mjs` lleva el lado de la cuadra y el eje de 1772 a esa fachada. Pide regenerar los datos. | 🔄 en curso, prueba humana pendiente |
 
 ## Riesgos que el plan vigila
 

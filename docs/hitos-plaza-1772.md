@@ -43,7 +43,7 @@ El plano de 1936 dibuja un edificio rayado, «Min. del Exterior», en la esquina
 | --- | --- | --- | --- |
 | 1772 | sale 8,5 m, en la calzada | sale 2,7 m, fuera de la calzada | la cuadra y la fachada en la misma línea; la puerta da 0,7 m |
 | 1843, 1889 y 1911 | sale 8,5 m, en la calzada | sale 3,3 m, fuera de la calzada | sin cambios |
-| 1936 y 1946 | sale 4,9 m, en la calzada | −0,3 m, en línea | sin cambios |
+| 1936 y 1946 | sale 5,4 m, en la calzada | en línea (hundido 0,3 m) | sin cambios |
 
 La columna de datos regenerados sale de correr la cadena de `manzanas-1772` a `retiro-1772` en una copia desechable, sin
 publicar nada: las dos esquinas del lado este de la cuadra U1772-0204 quedan a 0,0 m de la línea del plano. Los 0,7 m se
