@@ -18,6 +18,9 @@ try {
     [1772, 'color', 7, -8, 23],
     [1843, 'color', -85, 158, 70],
     [1889, 'color', -997, -136, 32],
+    // Pasar por la arboleda al norte de la plaza antes del río. En 1911 su malla
+    // cercana podía subirse tarde si solo entraba en cámara al cambiar de época.
+    [1911, 'color', 35, -468, 60],
     [1911, 'color', 241, 1306, 30],
     [1936, 'tinta', 64, -87, 64],
     [1946, 'color', -444, -928, 50],

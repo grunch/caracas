@@ -52,7 +52,7 @@ node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu
 node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --movil
 ```
 
-El primer recorrido alterna siete vistas, color, tinta y las seis épocas. Se vuelve al valle, se espera la retirada de los detalles y se mide el heap de la página después de recolectar. Esa cifra excluye los trabajadores y la GPU. El informe de rendimiento usa otro método. Los recuentos de geometrías y texturas los da el renderizador.
+El primer recorrido alterna ocho vistas, color, tinta y las seis épocas. Se vuelve al valle, se espera la retirada de los detalles y se mide el heap de la página después de recolectar. Esa cifra excluye los trabajadores y la GPU. El informe de rendimiento usa otro método. Los recuentos de geometrías y texturas los da el renderizador.
 
 ## Reversión local con el mismo origen
 
@@ -68,7 +68,9 @@ La geometría de puertas, el relieve y el nivel de detalle del generador siguen 
 
 El primer ensayo de diez vueltas conservó 373 geometrías y 20 texturas. Al prolongarlo se pasó de 367 a 381 geometrías en otra sesión. Se registraron altas de mallas que ya existían antes del recorrido. La sonda de [subir-geometria](../src/subir-geometria.js) las transfiere durante el reposo. También se identificó un suelo de La Torre oculto al alejarse, que ahora se libera al salir de su margen.
 
-La prueba definitiva espera la transferencia de las baldosas de casas e hitos y la retirada de las celdas cercanas antes de cada lectura. En 50 vueltas dio 595 geometrías la primera vez y 596 en todas las restantes, 23 texturas en todas las vueltas, cero teselas finas y cero instancias de carpintería al volver al valle. El heap de la página pasó de 16,89 a 17,52 MiB y alcanzó 17,53 MiB. Se puede repetir indicando 50 como segundo argumento del medidor de duración. [Protocolo de rendimiento](../specs/10-rendimiento.md).
+La prueba espera la transferencia de las baldosas de casas e hitos y la retirada de las celdas cercanas antes de cada lectura. Una repetición pasó de 595 a 596 geometrías en la vuelta 8 y falló el control de estabilidad. El seguimiento por identificador mostró la primera carga del grupo de árboles cercano de 1911 al norte de la plaza (celda 0,−1, vida 4–5). La cámara podía pasar de la estación al río sin llegar a verlos. Se añadió una parada en ese arbolado, con el mismo criterio de aprobación.
+
+En las 50 vueltas del recorrido de ocho vistas se registraron exactamente 596 geometrías, 23 texturas, cero teselas finas y cero instancias de carpintería al volver al valle. El heap de la página pasó de 16,94 a 17,59 MiB y alcanzó 17,68 MiB. Se puede repetir indicando 50 como segundo argumento del medidor de duración. [Protocolo de rendimiento](../specs/10-rendimiento.md).
 
 ## Rendimiento comparado
 
@@ -76,17 +78,17 @@ Tres corridas consecutivas por build, sin capturas simultáneas. Chromium con AN
 
 | Medida | Base · mediana (mín.–p90) | Rama · mediana (mín.–p90) |
 |---|---:|---:|
-| casasMs | 5399 (5388–5686) | 5656 (5622–5834) |
-| tareaMasLargaMs | 442 (416–631) | 593 (589–611) |
-| bytesAlAbrir | 10494046 (10494046–10494046) | 10545868 (10545868–10545868) |
-| heapMB | 215 (215–228) | 242 (228–242) |
+| casasMs | 5239 (5075–5332) | 5761 (5193–5791) |
+| tareaMasLargaMs | 401 (397–574) | 604 (413–627) |
+| bytesAlAbrir | 10494046 (10494046–10494046) | 10546942 (10546942–10546942) |
+| heapMB | 215 (202–215) | 242 (228–257) |
 | triangulosCentro | 1674300 (1674300–1674300) | 1674300 (1674300–1674300) |
-| msPorCuadroCentro | 6 (6–6) | 6.9 (6.4–8.5) |
+| msPorCuadroCentro | 6.5 (6.1–6.6) | 6.5 (6.1–7.1) |
 | triangulosValle | 1241594 (1241594–1241594) | 1241594 (1241594–1241594) |
 | llamadasValle | 146 (146–146) | 146 (146–146) |
 | vramGeometriaMB | 316.7 (316.7–316.7) | 316.7 (316.7–316.7) |
 | vramTexturasMB | 168.6 (168.6–168.6) | 168.6 (168.6–168.6) |
 
-La diferencia acumulada al abrir es de 51 822 bytes. El centro conserva los triángulos y el valle las llamadas. La tarea más larga pasa de 442 a 593 ms y excede el tope de 500 ms. Respecto de la fase inmediata anterior baja de 650 a 593 ms. Las casas tardan 5656 ms, dentro del tope de 6000 pero por encima del objetivo de 5000. La mediana del centro es 6,9 ms. La transferencia y la memoria gráfica todavía superan las metas de 8 MB y 200/150 MB. Los límites no se aumentaron. El ensayo anterior con pruebas en paralelo dio 6829 ms de casas, de ahí la repetición aislada.
+La diferencia acumulada al abrir es de 52 896 bytes. El centro conserva los triángulos y el valle las llamadas. La tarea más larga pasa de 401 a 604 ms y excede el tope de 500 ms. Respecto de G12 baja de 617 a 604 ms. Las casas tardan 5761 ms, dentro del tope de 6000 pero por encima del objetivo de 5000. La mediana del centro es 6,5 ms en ambas versiones. La transferencia y la memoria gráfica todavía superan las metas de 8 MB y 200/150 MB. Los límites se mantienen. Una serie previa con pruebas en paralelo dio 6829 ms de casas. Al aislar las mediciones dio 5656 ms y 593 ms de tarea larga. La tabla recoge la repetición tras ajustar el ramaje, diferir el sombreado de los hitos y conservar las poses de habitantes en reposo.
 
-En tres corridas adicionales con `--movil` (390 × 844, perfil liviano, red y CPU limitadas por DevTools, la misma GPU), las medianas de cuadro fueron 13,6 ms en el centro, 12,9 en el valle y 13,1 de cerca. La mediana de la marca centroListo con `?sinintro` fue 36 188 ms y 5 785 521 bytes. No equivale a todas las casas listas. El heap registrado fue de 65 MB, con 316,7 MB estimados de geometría y 94,5 MB de texturas. Queda pendiente contrastarlo en teléfono físico.
+En tres corridas adicionales con `--movil` (390 × 844, perfil liviano, red y CPU limitadas por DevTools, la misma GPU), las medianas de cuadro fueron 12,7 ms en el centro, 12,5 en el valle y 11,8 de cerca. La mediana de la marca centroListo con `?sinintro` fue 36 146 ms (36 056–36 907) y 5 778 279 bytes. La marca mide el centro, antes de terminar la carga de todas las casas. La mediana del heap fue de 78 MB (73–179), con 316,7 MB estimados de geometría y 94,5 MB de texturas. Queda pendiente contrastarlo en teléfono físico.
