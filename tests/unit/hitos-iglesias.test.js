@@ -217,6 +217,6 @@ describe('la Catedral y las iglesias', () => {
     expect(alturaDe('santa-capilla')).toBeLessThan(38)
     expect(alturaDe('panteon')).toBeGreaterThan(28)
     expect(hito('santa-teresa').partes[0].cupula.radio).toBeGreaterThan(5)
-    expect(hito('la-pastora').partes[0].torres.n).toBe(2)
+    expect(hito('la-pastora').partes.find((p) => p.torres).torres.n).toBe(2) // desde 1889 (tests/unit/la-pastora.test.js)
   })
 })

@@ -4,6 +4,8 @@ La manzana U1772-0095 queda frente a la Catedral. El plano de 1772 acredita la m
 
 ## Comprobación con los datos publicados
 
+Con las casas de #974 la manzana conserva las 9 de 1772; el SHA-256 cambia al publicar los datos.
+
 Desde la raíz, con los datos instalados, `node tools/torre-trazado.mjs` imprime un JSON con la traza en metros, las reservas, los frentes por semilla y los centros y radios inscritos de los patios. El paquete `public/datos/ciudad-centro.pak` medido tiene SHA-256 `efb339b2713c2582cd64bb2ddbe3954798b5be007381b3c9ef735a425ee3ecca`. El recuento toma las casas cuyo centro cae dentro del polígono después de aplicar `suprimirTechos`. El visor y la auditoría leen los frentes de los mismos triángulos de las baldosas. Una casa de esquina puede aportar dos frentes.
 
 | Año | Casas genéricas | Patios | Oeste | Norte | Este | Sur | Total de frentes | Reserva vigente |
@@ -15,7 +17,7 @@ Hay dos casas de dos pisos en ambos cortes, en las esquinas noroeste (semilla 56
 
 ## Límites para las capas visuales
 
-- `trazarTorre` transforma el polígono y el [retiro](../src/manzanas/retiro-1772-piloto.json) a metros respecto a la plaza. Recorre la manzana desde la esquina suroeste hacia el norte. Cada normal apunta del muro hacia la calle. El retiro de 1 m es un margen del modelo.
+- `trazarTorre` transforma el polígono y el [retiro](../src/manzanas/retiro-1772-piloto.json) a metros respecto a la plaza. Recorre la manzana desde la esquina suroeste hacia el norte. Cada normal apunta del muro hacia la calle. El retiro de 1,2 m completa las 10 varas de calle de 1772 ([fuente](casas-1772.md)).
 - `frentesTorre` limita el detalle a los intervalos de época `[1,2)` y `[5,6)`. Solo admite muros exteriores de viviendas. Conserva la altura, la posición, la semilla y el ancla. Rechaza los tramos que invaden una reserva vigente. Las medianeras, los patios y los hitos quedan fuera.
 - Mantener libres los accesos que determina el reparto de vanos del visor. El paquete carece de un inventario histórico de puertas. Los patios proceden de las alas `ALA.PATIO` y su radio geométrico requiere margen para aleros.
 - `public/datos/calles-1772.json` y `public/datos/calles-1936.json` fijan un núcleo inferido de 4 m de calzada, 2 m a cada lado del eje. Conservar ese espacio libre de objetos. El trazado tampoco documenta anchos históricos de aceras ni ubicaciones exactas de vegetación.

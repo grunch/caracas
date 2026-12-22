@@ -68,7 +68,7 @@ export const plazaPastora = plaza({
   verificar: [
     'Que la «T ” Ribas» de la leyenda de 1911 sea esta plaza es probable, no probado: la T no aparece sobre el plano.',
     'El busto de José Félix Ribas no se dibuja: ninguna fuente da sus medidas y no se halló vista de época con licencia.',
-    'La plaza de 1772 y 1843 no se dibuja: ningún plano da un cuadro medible, y 1769 es una presunción de Wikipedia. El cuadro es el verde de 1936 más 3 m de vuelta, no mensura; el de 1889 cae unos 20 m al oeste, del orden de su calce.',
+    'La plaza de 1772 y 1843 va como suelo de tierra en el hito la-pastora, con el contorno inferido: ningún plano da un cuadro medible, y 1769 es una presunción de Wikipedia. El cuadro es el verde de 1936 más 3 m de vuelta, no mensura; el de 1889 cae unos 20 m al oeste, del orden de su calce.',
   ],
 })
 

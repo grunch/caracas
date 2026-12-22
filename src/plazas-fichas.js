@@ -22,7 +22,7 @@ export const FICHAS_PLAZAS = Object.freeze({
       [6, 'El plano DCN de 1946 la rotula «PLAZA LA PASTORA», en el mismo sitio.'],
     ],
     hoy: 'la Plaza La Pastora, también llamada José Félix Ribas, frente a la iglesia.',
-    dudas: 'El busto de José Félix Ribas no se dibuja: no hay medidas publicadas ni vista de época con licencia. Wikipedia lo pone en la parte sur de la plaza y el plano de 1911 dibuja el monumento en el centro; tampoco se sabe si ese plano se dibujó antes o después del 3 de junio de 1911. Un resumen de búsqueda habla de otra inauguración en 1928 que no se pudo abrir. La plaza de 1772 y 1843 no se dibuja, porque ningún plano le da un cuadro que medir. El plano de 1889 pone los cuatro canteros unos 20 metros al oeste, del orden del error de su calce: el cuadro es el de 1936 en todas las épocas.',
+    dudas: 'El busto de José Félix Ribas no se dibuja: no hay medidas publicadas ni vista de época con licencia. Wikipedia lo pone en la parte sur de la plaza y el plano de 1911 dibuja el monumento en el centro; tampoco se sabe si ese plano se dibujó antes o después del 3 de junio de 1911. Un resumen de búsqueda habla de otra inauguración en 1928 que no se pudo abrir. En 1772 y 1843 se dibuja solo como un suelo de tierra delante de la iglesia: ningún plano le da un cuadro que medir, así que su contorno se infiere del de 1936. El plano de 1889 pone los cuatro canteros unos 20 metros al oeste, del orden del error de su calce: el cuadro es el de 1936 en todas las épocas.',
   },
   'plaza-candelaria': {
     textos: [
