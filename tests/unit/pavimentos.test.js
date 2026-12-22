@@ -15,6 +15,14 @@ test('el catálogo usa el núcleo del plano y empalma sin prolongar el último t
     expect(coordenadasDeTramo(tramo,[x,z])).toEqual([0,0])
     const medio=tramo.b.map((v,i)=>(v+tramo.a[i])/2)
     expect(coordenadasDeTramo(tramo,medio)[1]).toBeCloseTo(0)
+    const dx=tramo.b[0]-x, dz=tramo.b[1]-z, largo=Math.hypot(dx,dz)
+    for(const lado of [-1,1]) {
+      // Dos píxeles en la normal equivalen a un metro a cada lado del eje.
+      const punto=[medio[0]-lado*2*dz/largo, medio[1]+lado*2*dx/largo]
+      const [s,t]=coordenadasDeTramo(tramo,punto)
+      expect(s).toBeCloseTo(largo/4)
+      expect(t).toBeCloseTo(lado)
+    }
     expect(coordenadasDeTramo(tramo,tramo.b.map((v,i)=>2*v-tramo.a[i]))).toBeNull()
   }
   for (const camino of [caminos1843,caminos1889]) {
