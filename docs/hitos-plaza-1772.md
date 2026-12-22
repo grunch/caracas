@@ -132,3 +132,16 @@ entre ellos y la iglesia. El edificio está donde lo dibuja el plano; lo que fal
 
 El rótulo «Convento de San Francisco» caía 18 m al oeste del convento, sobre casas. Ahora va en la crujía del norte, que el
 convento comparte con la Universidad de 1889.
+
+## San Mauricio y la Santa Capilla (#965)
+
+El solar en blanco de la «Iglesia Santa Capilla» y el edificio que le sigue comparten el lado norte en el plano de 1936, y
+la iglesia ya está sobre él.
+
+- **Posición:** no se mueve. Pasaba 1,1 m de la línea porque la cuadra de 1772 estaba corta y su eje pasaba 2 m al sur del
+  medio de la calle dibujada.
+- **Cuadra y eje del norte:** las dos aceras pasan a las líneas del plano de 1936, y el eje, al medio de las dos.
+- **Delante de las puertas:** hay suelo de tierra, de la fachada a la calle y de la esquina norte hasta pasar la torre. El
+  atrio sale de la hipótesis gráfica de Pérez Gallego. Que fuera de tierra es una suposición de este mapa.
+- **El frente oeste** sigue contando como hundido: son los 5,8 m del atrio y no se registra como arreglado.
+- **La Santa Capilla** no cambia.

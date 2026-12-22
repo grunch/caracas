@@ -576,6 +576,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.AU72.P1 | El Ayuntamiento en su línea de fachada (#962, auditoría #960) | T82.AU72.AL | La Casa Amarilla va sobre el edificio que dibuja el plano de 1936 y no sobre su rótulo; `tools/frentes-1772-lib.mjs` lleva el lado de la cuadra y el eje de 1772 a esa fachada. Pide regenerar los datos. | 🔄 en curso, prueba humana pendiente |
 | T82.AU72.P2 | La Catedral y el Palacio Episcopal en su esquina (#964, auditoría #960) | T82.AU72.P1 | La nave llega a la calle del norte como en el plano de 1936, las dos fachadas van sobre la plaza y entre ellas, en 1772, el muro con portada del grabado de 1867. Pide regenerar los datos. | 🔄 en curso, prueba humana pendiente |
 | T82.AU72.P3 | San Francisco a ras de su convento (#963, auditoría #960) | T82.AU72.P2 | La iglesia va sobre la que dibuja el plano de 1936: sale de la calle del este y queda en línea con el convento; el lado norte de la cuadra de 1772 pasa a esa línea. Pide regenerar los datos. | 🔄 en curso, prueba humana pendiente |
+| T82.AU72.P4 | San Mauricio: la calle del norte y el atrio (#965, auditoría #960) | T82.AU72.P3 | La iglesia no se mueve; las dos aceras y el eje de su calle del norte pasan a las del plano de 1936, y las puertas dan a un atrio de tierra. Pide regenerar los datos. | 🔄 en curso, prueba humana pendiente |
 
 ## Riesgos que el plan vigila
 

@@ -9,6 +9,7 @@
  * y b crece hacia el sur.
  */
 import { EJE_DAMERO, rectanguloPx } from './marco.js'
+import { ALTO_SUELO_M, TIERRA } from './trazado-suelo.js'
 
 const TEJA = 0xa9614a // la media naranja «de ladrillos»: va del color de la teja, sin fuente para el acabado
 const marco = { x: 8949, y: 6487, eje: EJE_DAMERO }
@@ -40,6 +41,14 @@ const CUERPOS_MAURICIO = [{ alto: 9.5, vanos: 'ventana' }, { alto: 6.5, vanos: '
 const SACRISTIA_MAURICIO = { a: 26, b: NAVES_MAURICIO.ancho / 2 + 2.7, largo: 5.4, ancho: 5.4 }
 const cuadro = ({ a, b, lado, largo = lado, ancho = lado }) => rect(a - largo / 2, a + largo / 2, b - ancho / 2, b + ancho / 2)
 // el templo con su atrio hasta la calle, la torre, el corredor del sur y la sacristía; las casas de las cofradías, al sur, quedan fuera
+// El suelo del atrio, del pie de la fachada a la calle: de tierra, como los demás atrios sin fuente para su piso (#965)
+const ATRIO_MAURICIO = { a0: ATRIO, a1: NAVES_MAURICIO.a, b0: NORTE, b1: TORRE_MAURICIO.b + TORRE_MAURICIO.lado / 2 }
+const sueloDe = ({ a0, a1, b0, b1 }) => {
+  const medio = (b0 + b1) / 2 // en dos tramos: cada vértice toma la cota de su terreno
+  return [[b0, medio], [medio, b1]].flatMap(([desde, hasta]) => [
+    [[a0, desde], [a1, desde], [a1, hasta]], [[a0, desde], [a1, hasta], [a0, hasta]],
+  ])
+}
 const recintoMauricio = [rect(ATRIO, FRENTE, NORTE, NAVES_MAURICIO.ancho / 2 + 6.9)]
 
 export const sanMauricio = Object.freeze({
@@ -66,6 +75,7 @@ export const sanMauricio = Object.freeze({
     { tipo: 'cuerpo', a: TORRE_MAURICIO.a, b: TORRE_MAURICIO.b, largo: TORRE_MAURICIO.lado, ancho: TORRE_MAURICIO.lado, alto: CUERPOS_MAURICIO[0].alto, techo: 'plano', nace: 2, muere: 3 },
     // «al costado, que mira al sur, tiene un corredor, y por cabeza de él, la sacristía, que es muy pequeña»
     { tipo: 'cuerpo', ...SACRISTIA_MAURICIO, alto: 4.2, altoTecho: 1.4 },
+    { tipo: 'suelo', alto: ALTO_SUELO_M, color: TIERRA, triangulos: sueloDe(ATRIO_MAURICIO) },
   ],
   fuente: `${ASCENSO} (pp. 94–117; de segunda mano, citados por Pérez Gallego: el documento de 1737 con las medidas de la nave, la visita del obispo Martí de 1772 según Ernesto Otaduy, el inventario de 1794, Arístides Rojas sobre la torre después de 1812 y el dibujo de Carl Geldner); lugar: símbolo de iglesia del plano de 1772 y recuadro en blanco del plano de Jesurún de 1843 (I «San Mauricio»), en la esquina del solar del plano de 1936`,
   verificar: [
@@ -77,7 +87,7 @@ export const sanMauricio = Object.freeze({
     'Tres cuerpos en 1772 y uno en 1843: Pérez Gallego la describe de tres cuerpos y cita a Rojas, para quien quedó «su primer cuerpo»; su alzado tiene cuatro niveles.',
     'La media naranja sigue en 1843 por el dibujo de Geldner (1863 o 1866, según el lugar de la tesis).',
     'Sin modelar: el corredor del sur y las casas de las cofradías. Los calces de 1772 (18,7 m) y 1843 (12,4 m) dan el lugar, no el contorno.',
-    'La franja libre de 5 m delante del frontis (#797) no tiene fuente de época para su forma: es el trecho entre el pie de la fachada y la calle del plano de 1936, que Martí describe solo como «al frente un hermoso frontispicio».',
+    'La franja libre de 5 m delante del frontis (#797) no tiene fuente de época para su forma: es el trecho entre el pie de la fachada y la calle del plano de 1936, que Martí describe solo como «al frente un hermoso frontispicio». El atrio es de la hipótesis gráfica; que fuera de tierra es una suposición de este mapa (#965).',
   ],
 })
 
