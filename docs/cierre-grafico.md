@@ -70,7 +70,7 @@ El primer ensayo de diez vueltas conservó 373 geometrías y 20 texturas. Al pro
 
 La prueba espera la transferencia de las baldosas de casas e hitos y la retirada de las celdas cercanas antes de cada lectura. Una repetición pasó de 595 a 596 geometrías en la vuelta 8 y falló el control de estabilidad. El seguimiento por identificador mostró la primera carga del grupo de árboles cercano de 1911 al norte de la plaza (celda 0,−1, vida 4–5). La cámara podía pasar de la estación al río sin llegar a verlos. Se añadió una parada en ese arbolado, con el mismo criterio de aprobación.
 
-En las 50 vueltas del recorrido de ocho vistas se registraron exactamente 596 geometrías, 23 texturas, cero teselas finas y cero instancias de carpintería al volver al valle. El heap de la página pasó de 16,94 a 17,59 MiB y alcanzó 17,68 MiB. Se puede repetir indicando 50 como segundo argumento del medidor de duración. [Protocolo de rendimiento](../specs/10-rendimiento.md).
+En las 50 vueltas del recorrido de ocho vistas se registraron exactamente 596 geometrías, 23 texturas, cero teselas finas y cero instancias de carpintería al volver al valle. Tras incluir el centro de cada casa en la comprobación de la época, se repitieron las 50 vueltas con los mismos recuentos. El heap de la página pasó de 17,47 a 18,09 MiB y alcanzó 18,12 MiB. Se puede repetir indicando 50 como segundo argumento del medidor de duración. [Protocolo de rendimiento](../specs/10-rendimiento.md).
 
 ## Rendimiento comparado
 
@@ -78,17 +78,19 @@ Tres corridas consecutivas por build, sin capturas simultáneas. Chromium con AN
 
 | Medida | Base · mediana (mín.–p90) | Rama · mediana (mín.–p90) |
 |---|---:|---:|
-| casasMs | 5239 (5075–5332) | 5761 (5193–5791) |
-| tareaMasLargaMs | 401 (397–574) | 604 (413–627) |
-| bytesAlAbrir | 10494046 (10494046–10494046) | 10546942 (10546942–10546942) |
-| heapMB | 215 (202–215) | 242 (228–257) |
+| casasMs | 5507 (5479–5763) | 5727 (5651–5822) |
+| tareaMasLargaMs | 615 (611–648) | 598 (465–631) |
+| bytesAlAbrir | 10494046 (10494046–10494046) | 10547117 (10547117–10547117) |
+| heapMB | 215 (215–215) | 215 (215–228) |
 | triangulosCentro | 1674300 (1674300–1674300) | 1674300 (1674300–1674300) |
-| msPorCuadroCentro | 6.5 (6.1–6.6) | 6.5 (6.1–7.1) |
+| msPorCuadroCentro | 6.4 (6.3–7.9) | 6.5 (6.4–7.2) |
 | triangulosValle | 1241594 (1241594–1241594) | 1241594 (1241594–1241594) |
 | llamadasValle | 146 (146–146) | 146 (146–146) |
 | vramGeometriaMB | 316.7 (316.7–316.7) | 316.7 (316.7–316.7) |
 | vramTexturasMB | 168.6 (168.6–168.6) | 168.6 (168.6–168.6) |
 
-La diferencia acumulada al abrir es de 52 896 bytes. El centro conserva los triángulos y el valle las llamadas. La tarea más larga pasa de 401 a 604 ms y excede el tope de 500 ms. Respecto de G12 baja de 617 a 604 ms. Las casas tardan 5761 ms, dentro del tope de 6000 pero por encima del objetivo de 5000. La mediana del centro es 6,5 ms en ambas versiones. La transferencia y la memoria gráfica todavía superan las metas de 8 MB y 200/150 MB. Los límites se mantienen. Una serie previa con pruebas en paralelo dio 6829 ms de casas. Al aislar las mediciones dio 5656 ms y 593 ms de tarea larga. La tabla recoge la repetición tras ajustar el ramaje, diferir el sombreado de los hitos y conservar las poses de habitantes en reposo.
+La diferencia acumulada al abrir es de 53 071 bytes. El centro conserva los triángulos y el valle las llamadas. La tarea más larga pasa de 615 a 598 ms y excede el tope de 500 ms. La mediana de G12 fue 625 ms. Las casas tardan 5727 ms, dentro del tope de 6000 pero por encima del objetivo de 5000. La mediana del centro pasa de 6,4 a 6,5 ms. La transferencia y la memoria gráfica todavía superan las metas de 8 MB y 200/150 MB. Los límites se mantienen.
 
-En tres corridas adicionales con `--movil` (390 × 844, perfil liviano, red y CPU limitadas por DevTools, la misma GPU), las medianas de cuadro fueron 12,7 ms en el centro, 12,5 en el valle y 11,8 de cerca. La mediana de la marca centroListo con `?sinintro` fue 36 146 ms (36 056–36 907) y 5 778 279 bytes. La marca mide el centro, antes de terminar la carga de todas las casas. La mediana del heap fue de 78 MB (73–179), con 316,7 MB estimados de geometría y 94,5 MB de texturas. Queda pendiente contrastarlo en teléfono físico.
+Las series variaron con la carga del equipo. Una serie previa con pruebas en paralelo dio 6829 ms de casas. Las tres series aisladas de G13 dieron 5656, 5761 y 5727 ms de casas y 593, 604 y 598 ms de tarea larga. Las medianas de tarea larga de la base fueron 442, 401 y 615 ms. La tabla recoge la última repetición, con la corrección del cambio de época en casas profundas. La variación en la base impide atribuir una mejora de tiempo al cambio.
+
+En tres corridas adicionales con `--movil` (390 × 844, perfil liviano, red y CPU limitadas por DevTools, la misma GPU), las medianas de cuadro fueron 11,7 ms en el centro, 12,8 en el valle y 12,4 de cerca. La mediana de la marca centroListo con `?sinintro` fue 36 141 ms (36 074–36 872) y 5 777 770 bytes. La marca mide el centro, antes de terminar la carga de todas las casas. La mediana del heap fue de 61 MB (58–65), con 316,7 MB estimados de geometría y 94,5 MB de texturas. Queda pendiente contrastarlo en teléfono físico.
