@@ -19,7 +19,7 @@
 import { Matrix4, Vector3, Color } from 'three'
 
 /** Materiales del shader de los hitos (src/hitos/material.js); van en aHito.z. */
-export const MAT = Object.freeze({ LISO: 0, TEJA: 1, VERJA: 2, JARDIN: 3, TIERRA: 4, LONA: 5, LUZ: 6, RELOJ: 7, SILLAR: 8, CAMINO: 9, BALASTO: 10 })
+export const MAT = Object.freeze({ LISO: 0, TEJA: 1, VERJA: 2, JARDIN: 3, TIERRA: 4, LONA: 5, LUZ: 6, RELOJ: 7, SILLAR: 8, CAMINO: 9, BALASTO: 10, FRONDAS: 11, ESTIPITE: 12 })
 
 /** Cómo se apoya un vértice (aHito.w): sobre su piso, bajando al terreno (pie) o sobre la rasante de un puente. */
 export const APOYO = Object.freeze({ NINGUNO: 0, PIE: 1, RASANTE: 2, SUELO: 3 })

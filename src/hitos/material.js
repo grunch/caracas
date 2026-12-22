@@ -86,6 +86,12 @@ const FRAGMENTO = /* glsl */ `
 #ifdef PAVIMENTOS
     float anchoPixel = length(fwidth(vMundo.xz));
     float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
+    if (es(${glsl(MAT.ESTIPITE)}))
+      tono *= 1.0 - detallePiso * .38 * smoothstep(.75,.97,fract(vMundo.y * 4.2));
+    if (es(${glsl(MAT.FRONDAS)})) {
+      float foliolo=sin(dot(vMundo.xz,vec2(18.,15.))+vMundo.y*11.);
+      tono *= 1.0 + detallePiso * (.28 + .46*foliolo);
+    }
     if (es(${glsl(MAT.CAMINO)}))
       tono = mix(tono, tierraPisada(tono, vMundo.xz, anchoPixel, 1.6), detallePiso);
     if (es(${glsl(MAT.BALASTO)}))

@@ -113,6 +113,7 @@ export function crearCapitolio({ anio = 1772, nivelDetalle = 'ciudad' } = {}) {
 
   function malla(geo, mat, x, y, z, g = edificio) {
     const m = new THREE.Mesh(geo, mats[mat]);
+    m.userData.acabado = mat;
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = true;

@@ -390,6 +390,7 @@ casasPedidas.then(() => {
   // los árboles, después de la ciudad: una malla instanciada que comparte sus uniforms (src/arboles.js)
   return hitosConHuellas().then((reservas) => cargarArboles('datos/arboles.bin', { coords, U: ciudad.U, reservas })).then((m) => {
     arboles = m
+    entorno?.bosque(m)
     if (mascara1946) { retirarMonte1946(m, mascara1946, coords, meta.plano); mascara1946 = null }
     scene.add(m)
     pedirCuadro(3)
@@ -408,7 +409,7 @@ const entorno1946=crearPedidoReintentable((señal)=>
  const ctx=lienzo.getContext('2d',{willReadFrequently:true});ctx.drawImage(t.image,0,0);
  const imagen=ctx.getImageData(0,0,lienzo.width,lienzo.height);lienzo.width=lienzo.height=0;
  if(arboles)retirarMonte1946(arboles,imagen,coords,meta.plano);else mascara1946=imagen;
- arboles1946=m;scene.add(m);pedirCuadro(3)}))
+ arboles1946=m;entorno?.bosque(m);scene.add(m);pedirCuadro(3)}))
 const silencio1946=crearPedidoReintentable((señal)=>{
   const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
   const armar=(datos)=>crearMallaHitos({U:ciudad.U,datos,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
