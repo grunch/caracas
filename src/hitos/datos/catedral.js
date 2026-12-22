@@ -29,6 +29,8 @@ export const catedral = Object.freeze({
   suprime: [rectanguloPx(marco, NAVE.largo + 1, NAVE.ancho, (NAVE.largo + 1) / 2, 0), rectanguloPx(marco, ALA.largo + 1, ALA.ancho, (ALA.largo + 1) / 2, S + ALA.ancho / 2)],
   // el patio detrás del muro, hasta el fondo del Palacio: ahí no va ninguna casa del generador
   suprimePorEpoca: [{ ...SOLO_1772, poligono: rectanguloPx(marco, FONDO_PATIO, MURO.ancho, FONDO_PATIO / 2, MURO_B) }],
+  // el muro cierra el paso a pie; no es planta: el pipeline no lo recorta como edificio
+  chocanPorEpoca: [{ ...SOLO_1772, poligonos: [rectanguloPx(marco, MURO.largo, MURO.ancho, MURO.largo / 2, MURO_B)] }],
   fuente: 'Plano de Caracas de 1936 (recuadro "Iglesia Catedral"); foto de 1866, grabado de 1867 y fotos de 1874 y 1910 (fuentes/imagenes)',
   verificar: [
     'El largo de la nave (78 m): la costura del mosaico de 1936 tapa la cabecera.',
