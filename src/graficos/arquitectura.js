@@ -1,3 +1,4 @@
+import { corteEn } from './extension.js'
 import { crearHabitantes } from './habitantes.js'
 import { crearMobiliario } from './comercios.js'
 import { Mesh } from 'three'
@@ -13,7 +14,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params,
   const habitantes=params ? crearHabitantes(grupo,{coords,pedirCuadro,liviano,params}) : null
   const celdas = new Map(), visibles = new Map()
   const { material,sombra } = materialesDePiezas(U,{value:0})
-  let listo=false, epoca=-1, ultimo='', pendientes=false
+  let listo=false, ultimo='', pendientes=false
   const alcance=liviano?64:160, finos=liviano?0:40
   let margen=LADO*.71
   function quitar(id) {
@@ -25,7 +26,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params,
     visibles.delete(id)
     return !!lote.mesh
   }
-  function crear(id,celda,nivel) {
+  function crear(id,celda,nivel,epoca) {
     const piezas=[]
     for (const f of frentesVivos(celda,epoca)) {
       for (const c of carpinteria(f)) if (!c.fino || nivel===2) piezas.push({f,c})
@@ -38,7 +39,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params,
       mesh.customDepthMaterial=sombra
       grupo.add(mesh)
     }
-    visibles.set(id,{mesh,nivel})
+    visibles.set(id,{mesh,nivel,epoca})
     return !!mesh
   }
   return {
@@ -47,7 +48,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params,
     get cuenta(){
       let instancias=0
       for (const {mesh} of visibles.values()) instancias+=mesh?.geometry.instanceCount??0
-      return {...piloto.cuenta,instancias,baldosas:visibles.size}
+      return {...piloto.cuenta,instancias,baldosas:visibles.size,pendientes}
     },
     agregar(paquete){piloto.agregar(paquete); registrarFrentes(celdas,paquete)},
     finalizar(){
@@ -58,20 +59,22 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params,
     actualizar(camera,epocas,suelo,excluir){
       if(!listo)return false
       const color=U.uColor.value===1 && U.uHoy.value===0
-      const actual=color && epocas[0]===epocas[1] ? epocas[1] : -1
+      const ola=U.uOlaEpoca.value, ancho=U.uAnchoOla.value
+      const corte=(d,r)=>color?corteEn(epocas,d,r,ola,ancho):-1
       const {x,y,z}=camera.position
-      const clave=[actual,Math.round(x),Math.round(y),Math.round(z)].join('/')
+      // El mobiliario y los actores solo se ven a corta distancia.
+      const actual=corte(Math.hypot(x,z),alcance+32)
+      const clave=[color,...epocas,epocas[0]===epocas[1]?0:ola,Math.round(x),Math.round(y),Math.round(z)].join('/')
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
       if(mobiliario?.actualizar(camera.position,actual)) cambio=true
       habitantes?.actualizar(camera,actual,suelo)
       entorno?.agua(camera)
       if(ultimo===clave && !pendientes)return cambio
       ultimo=clave
-      if(actual!==epoca){
+      if(!color){
         for(const id of visibles.keys()) cambio=quitar(id)||cambio
-        epoca=actual
+        return cambio
       }
-      if(actual<1)return cambio
       // Se recalcula la cola desde la posición vigente en cada cuadro.
       const destinos=new Map(), r=Math.ceil((alcance+margen+8)/LADO)
       for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){
@@ -83,15 +86,19 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params,
         const previo=visibles.get(id)?.nivel??0
         if(d>alcance+radio+(previo?8:0))continue
         const nivel=finos && d<finos+radio+(previo===2?6:0)?2:1
-        destinos.set(id,{celda,nivel,d})
+        const epoca=corte(Math.hypot(celda.x,celda.z),radio+8)
+        if(epoca>0) destinos.set(id,{celda,nivel,d,epoca})
       }
-      for(const id of visibles.keys())if(!destinos.has(id)) cambio=quitar(id)||cambio
+      // Retirar piezas caducadas antes de presupuestar los nuevos lotes.
+      for(const [id,lote] of visibles) {
+        if(destinos.get(id)?.epoca!==lote.epoca) cambio=quitar(id)||cambio
+      }
       const cola=[...destinos].filter(([id,t])=>visibles.get(id)?.nivel!==t.nivel).sort((a,b)=>a[1].d-b[1].d)
       const inicio=performance.now()
       while(cola.length){
-        const [id,{celda,nivel}]=cola.shift()
+        const [id,{celda,nivel,epoca}]=cola.shift()
         if(visibles.has(id)) cambio=quitar(id)||cambio
-        cambio=crear(id,celda,nivel)||cambio
+        cambio=crear(id,celda,nivel,epoca)||cambio
         if(performance.now()-inicio>4)break
       }
       pendientes=cola.length>0
