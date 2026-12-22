@@ -60,6 +60,8 @@ const VERTICE = /* glsl */ `
   }`
 
 const FRAGMENTO = /* glsl */ `
+  uniform float uAnchoOla;
+  ${GLSL_EPOCAS}
   uniform float uColor; uniform vec3 uLuzSol, uCielo, uTierra, uPapel;
   varying vec3 vNormal, vMundo, vColor; varying vec2 vUv; varying float vExiste, vSube, vAlto;
   flat varying float vMat;

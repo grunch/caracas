@@ -1,4 +1,3 @@
-import { GLSL_EPOCAS } from '../shader/epocas.js'
 import { MAT } from '../hitos/lienzo.js'
 
 // Ventana de la franja de agua del puente de Hierro, en el mosaico base.
@@ -62,7 +61,7 @@ export function instalarAgua({material,U},entorno,params,pedirCuadro) {
     m.uniforms.uFlujo=flujo
     m.uniforms.uCentroAgua=U.uPlaza
     m.fragmentShader=m.fragmentShader
-      .replace('void main() {',agua+'\nuniform vec2 uCentroAgua; uniform float uAnchoOla;\n'+GLSL_EPOCAS+'\nvoid main() {')
+      .replace('void main() {',agua+'\nuniform vec2 uCentroAgua;\nvoid main() {')
       .replace(/* glsl */ `vec3 tono = vColor;`, /* glsl */ `vec3 tono = vColor;
       if(es(${MAT.AGUA}.0) && uColor>.99) tono=caudal(tono,vMundo.xz*2.+uCentroAgua,.78,epocaAqui(length(vMundo.xz)));
       `)
