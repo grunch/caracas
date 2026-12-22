@@ -53,3 +53,36 @@ test('sin cuadros de animación en reposo, con movimiento reducido, pestaña ocu
  h.liberar()
  expect(grupo.children).toHaveLength(0)
 })
+
+test('el reposo conserva las matrices hasta que cambia la pose, el apoyo o la visibilidad',()=>{
+ const grupo=new Group(), coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
+ const camara=new PerspectiveCamera(60,1,.1,1000)
+ camara.position.set(0,3,25)
+ const U={uOla:{value:9000},uAnchoOla:{value:30}}
+ const h=crearHabitantes(grupo,{coords,U,pedirCuadro:()=>{},params:new URLSearchParams()})
+ const ver=(t,y=0,e=1)=>{
+   camara.updateMatrixWorld()
+   h.actualizar(camara,e,()=>y,{t,visible:true,reducido:false})
+   return grupo.children.reduce((v,m)=>v+m.instanceMatrix.version,0)
+ }
+ const inicio=ver(0)
+ expect(inicio).toBeGreaterThan(0)
+ const paso=ver(1)
+ expect(paso).toBeGreaterThan(inicio)
+ expect(ver(20)).toBe(paso)
+ expect(ver(21)).toBe(paso)
+ const elevado=ver(22,1)
+ expect(elevado).toBeGreaterThan(paso)
+ camara.rotation.y=Math.PI
+ ver(23,1)
+ expect(grupo.children.some(m=>m.visible)).toBe(false)
+ camara.rotation.y=0
+ expect(ver(24,1)).toBeGreaterThan(elevado)
+ U.uOla.value=0
+ ver(25)
+ expect(grupo.children.some(m=>m.visible)).toBe(false)
+ U.uOla.value=9000
+ ver(26,0,2)
+ expect(grupo.children.some(m=>m.visible)).toBe(true)
+ h.liberar()
+})
