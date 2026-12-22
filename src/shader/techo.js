@@ -31,6 +31,7 @@ export const GLSL_TECHO = /* glsl */ `
   const float TEJA_ANCHO = 0.24, TEJA_LARGO = 0.38; // de eje a eje de las cobijas; lo que asoma cada teja
   // el verde de los patios y solares hasta 1889: el del campo de alrededor (PALETA_VALLE, src/shader/valle.js), apagado
   const vec3 PATIO_VERDE = ${lineal(...apagado(PALETA_VALLE.SABANA))}, PATIO_VERDE_OSCURO = ${lineal(...apagado(PALETA_VALLE.SABANA_VERDE))};
+  float gPatioDeTierra = 0.0; // cuánto rige el patio de tierra de 1772 (src/material.js): inferido, separa el patio de la casa de su solar (#973)
   float gVerdor = 0.0; // cuánto rige el patio verde en la época del fragmento (lo pone el main, src/material.js)
 
   /**
@@ -121,6 +122,7 @@ export const GLSL_TECHO = /* glsl */ `
    * El piso del patio: tierra apisonada o laja, más oscura que la calle (entre paredes, casi siempre a
    * la sombra), con alguna mata en los rincones. El solar del fondo (solar = 1): tierra con pasto ralo.
    */
+  float verdorDe(float solar) { return gVerdor * max(solar, 1.0 - gPatioDeTierra); }
   void pisoDePatio(inout vec3 c, inout float k, float semilla, float s, float t, float solar, vec2 w2) {
     float w = max(w2.x, w2.y), sem = fract(semilla * 0.0137) * 61.0;
     float cerca = detalle(2.0, w);
@@ -130,7 +132,7 @@ export const GLSL_TECHO = /* glsl */ `
     c = mix(c, vec3(0.38, 0.43, 0.26), (0.7 * cerca + mix(0.05, 0.15, solar) * (1.0 - cerca)) * mix(matas, 1.0, 1.0 - cerca));
     // en 1772, 1843 y 1889 el patio y el solar son verdes, como el campo; las matas, más oscuras
     vec3 verde = mix(PATIO_VERDE, PATIO_VERDE_OSCURO, manchas(vec2(s, t) * 0.5 + sem) * cerca + 0.5 * (1.0 - cerca));
-    c = mix(c, mix(verde, PATIO_VERDE_OSCURO * 0.8, 0.6 * matas * cerca), gVerdor);
+    c = mix(c, mix(verde, PATIO_VERDE_OSCURO * 0.8, 0.6 * matas * cerca), verdorDe(solar));
     k = max(k, 0.5 * matas * rayadoPantalla(0.35) * cerca);
   }
 
@@ -145,7 +147,7 @@ export const GLSL_TECHO = /* glsl */ `
     if (cubierta > CUB_VOLADA - 0.5) cubierta -= CUB_VOLADA;
     if (es(cubierta, CUB_AZOTEA)) return vec4(azotea(semilla), 0.0);
     if (es(cubierta, CUB_ZINC)) return vec4(zinc(semilla), 0.0);
-    if (es(cubierta, CUB_PATIO) || es(cubierta, CUB_SOLAR)) return vec4(mix(vec3(0.42, 0.38, 0.30), PATIO_VERDE, gVerdor), 0.0);
+    if (es(cubierta, CUB_PATIO) || es(cubierta, CUB_SOLAR)) return vec4(mix(vec3(0.42, 0.38, 0.30), PATIO_VERDE, verdorDe(es(cubierta, CUB_SOLAR) ? 1.0 : 0.0)), 0.0);
     return vec4(teja(semilla) * 0.84, 0.0);
   }
 
