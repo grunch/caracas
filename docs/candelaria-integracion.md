@@ -65,7 +65,8 @@ Certeza: **alta** = el documento lo dice o lo dibuja; **media** = se infiere de 
 
 ## Entorno
 
-- **Plaza**: está al oeste del templo en los seis planos. En las capturas queda como terreno libre en todas las épocas;
+- **Plaza**: está al oeste del templo en los seis planos. En las capturas queda como terreno libre en todas las épocas
+  (después tuvo hito propio, `plaza-candelaria`, #388; en 1772 y 1843, de tierra entre las calles y la fachada, #967);
   sus pilastras de ladrillo (hasta 1877), la pila y las barandas de 1877, la estatua de José
   Gregorio Monagas (1881) y el pavimento de 1906 (Landaeta, pp. 17–19) **no se modelan**: no hay medidas ni vista.
 - **Cementerio**: al norte de las naves (lado del Evangelio), cercado, en uso hasta 1825. No se conoce su tamaño:

@@ -103,13 +103,13 @@ describe('Las Mercedes (#244)', () => {
     expect(etapas[0].nace).toBe(3)
   })
 
-  test('la marca sale del hito: deja el ancla puesta a mano, que caía 100 m al oeste del templo', () => {
+  test('la marca va sobre el templo del hito, no en el ancla puesta a mano que caía 100 m al oeste', () => {
     const cruda = MARCAS.find((x) => x.id === 'las-mercedes')
     expect(cruda.hito).toBe('las-mercedes')
-    expect(cruda.x).toBeUndefined()
-    expect(cruda.y).toBeUndefined()
     const m = normalizarMarcas(MARCAS, { hitos: HITOS, coords }).find((x) => x.id === 'las-mercedes')
-    expect([m.px, m.py]).toEqual([h.x, h.y])
+    // desde el #979 tiene su punto propio, dentro de la nave: el origen del hito es el pie de la fachada
+    expect(h.planta.some((poligono) => puntoEnPoligono([m.px, m.py], poligono))).toBe(true)
+    expect(Math.hypot(m.px - h.x, m.py - h.y) * PLANO.metro).toBeLessThan(12)
     expect(Math.hypot(m.px - 8880, m.py - 5830) * PLANO.metro).toBeGreaterThan(80)
   })
 

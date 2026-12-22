@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   BANDA_CALLE_M, DIST_MAX_M, EPOCAS_SUELO, M_POR_PX, PLAZA_MAX_M2,
-  poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, metaSueloManzanas,
+  poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, soloCalles, MEDIA_CALLE_M, metaSueloManzanas,
 } from '../../tools/suelo-manzanas-lib.mjs'
 
 const METRO = 0.5 // m por px del plano, como el mosaico de 1936
@@ -152,5 +152,88 @@ describe('metaSueloManzanas', () => {
     })
     expect(meta.manzanas).toEqual({ 1772: 2, 1843: 3, 1889: 4 })
     expect(EPOCAS_SUELO.map((e) => e.año)).toEqual([1772, 1843, 1889])
+  })
+})
+
+describe('soloCalles: en 1772 es calle lo que el plano dibuja como calle (#972)', () => {
+  // una manzana de 40 m con una calle a 4,2 m de su lado oeste y nada de los otros lados
+  const caja = [0, 0, 400, 400]
+  const campo = distanciaFirmada([[CUADRADO]], caja, { metro: METRO })
+  const eje = [[91.6, 20], [91.6, 260]]
+  const suelo = soloCalles(campo, caja, { ejes: [eje], plazas: [], metro: METRO })
+
+  test('la calle es de tierra de pared a pared', () => {
+    expect(leer(suelo, 91, 140, caja)).toBeLessThan(0)
+    expect(leer(suelo, 96, 140, caja)).toBeLessThan(0)
+    expect(leer(suelo, 91, 240, caja)).toBeLessThan(0) // y sigue donde ya no hay manzana
+  })
+
+  test('del lado sin calle queda solo un paso al pie de la manzana, no una banda de 12 m', () => {
+    expect(leer(campo, 196, 140, caja)).toBeGreaterThan(-BANDA_CALLE_M) // antes, tierra
+    expect(leer(suelo, 196, 140, caja)).toBeGreaterThan(0)
+    expect(leer(suelo, 184, 140, caja)).toBeLessThan(0)
+  })
+
+  test('una casa suelta en el campo no tiene halo: su paso no lleva a ninguna calle', () => {
+    const suelta = [[300, 300], [330, 300], [330, 330], [300, 330]]
+    const dos = distanciaFirmada([[CUADRADO], [suelta]], caja, { metro: METRO })
+    const conSuelta = soloCalles(dos, caja, { ejes: [eje], plazas: [], metro: METRO })
+    expect(leer(conSuelta, 334, 315, caja)).toBeGreaterThan(0)
+    expect(leer(conSuelta, 184, 140, caja)).toBeLessThan(0)
+  })
+
+  test('el hueco entre dos manzanas enfrentadas es calle aunque el plano no trace su eje, salvo junto al agua', () => {
+    const vecina = CUADRADO.map(([x, y]) => [x + 120, y]) // a 20 m
+    const dos = distanciaFirmada([[CUADRADO], [vecina]], caja, { metro: METRO })
+    const hueco = (agua) => leer(soloCalles(dos, caja, { ejes: [eje], plazas: [], agua, metro: METRO }), 200, 140, caja)
+    expect(hueco([])).toBeLessThan(0)
+    expect(hueco([[[[196, 60], [204, 60], [204, 220], [196, 220]]]])).toBeGreaterThan(0)
+  })
+
+  test('adentro de la manzana no cambia nada y no toca el campo original', () => {
+    expect(leer(suelo, 140, 140, caja)).toBe(leer(campo, 140, 140, caja))
+    expect(leer(campo, 190, 140, caja)).toBeLessThan(0)
+  })
+
+  test('un frente retirado de su calle no deja una franja verde al pie de la pared (#971)', () => {
+    const lejos = soloCalles(campo, caja, { ejes: [[[78, 20], [78, 260]]], plazas: [], metro: METRO }) // eje a 11 m
+    for (const x of [97, 92, 88, 84, 80]) expect(leer(lejos, x, 140, caja)).toBeLessThan(0)
+  })
+
+  test('una plazuela es suelo público aunque ninguna calle la cruce (#973)', () => {
+    const plaza = [[200, 200], [260, 200], [260, 260], [200, 260]]
+    const conPlaza = soloCalles(campo, caja, { ejes: [eje], plazas: [plaza], metro: METRO })
+    expect(leer(suelo, 230, 230, caja)).toBeGreaterThan(0)
+    expect(leer(conPlaza, 230, 230, caja)).toBeLessThan(0)
+  })
+
+  test('el claustro de un hito es de tierra, y también el paso entre la calle y su fachada retirada (#973)', () => {
+    const iglesia = [[116, 120], [150, 120], [150, 160], [116, 160]] // a 12,2 m del eje, dentro de la manzana
+    const conHito = soloCalles(campo, caja, { ejes: [eje], plazas: [], edificios: [iglesia], metro: METRO })
+    expect(leer(suelo, 130, 140, caja)).toBeGreaterThan(0)
+    expect(leer(conHito, 130, 140, caja)).toBeLessThan(0)
+    expect(leer(conHito, 108, 140, caja)).toBeLessThan(0)
+    expect(leer(conHito, 172, 140, caja)).toBe(leer(campo, 172, 140, caja)) // el solar de atrás sigue verde
+  })
+
+  test('el claustro encerrado por las alas de un hito también es de tierra', () => {
+    const alas = [[[110, 110], [170, 110], [170, 122], [110, 122]], [[110, 158], [170, 158], [170, 170], [110, 170]],
+      [[110, 110], [122, 110], [122, 170], [110, 170]], [[158, 110], [170, 110], [170, 170], [158, 170]]]
+    const conAlas = soloCalles(campo, caja, { ejes: [eje], edificios: alas, metro: METRO })
+    expect(leer(conAlas, 140, 140, caja)).toBeLessThan(0)
+    const abierto = soloCalles(campo, caja, { ejes: [eje], edificios: alas.slice(0, 3), metro: METRO })
+    expect(leer(abierto, 150, 140, caja)).toBeGreaterThan(0) // sin cerrar, es el solar de la manzana
+  })
+
+  test('no queda una mancha verde encerrada en medio de una calle', () => {
+    // dos calles que dejan entre ellas un hueco de unos 10 m, cerrado en las puntas
+    const anillo = [[230, 230], [270, 230], [270, 270], [230, 270], [230, 230]]
+    const cruce = soloCalles(campo, caja, { ejes: [eje, anillo], metro: METRO })
+    expect(leer(cruce, 250, 250, caja)).toBeLessThan(0)
+  })
+
+  test('nunca llega a la banda en que el visor vuelve a pintar verde', () => {
+    expect(Math.min(...suelo.distancias)).toBeGreaterThan(-BANDA_CALLE_M + 1)
+    expect(MEDIA_CALLE_M).toBeCloseTo(4.2)
   })
 })

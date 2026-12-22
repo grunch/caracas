@@ -3,7 +3,7 @@ import { HITOS, validarHitos, construirHitos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { zonasDeSupresion, puntoEnPoligono } from '../../src/hitos/suprimir.js'
 import { TONO } from '../../src/hitos/piezas.js'
-import { sanJacinto, solarDelMercado, mercadoSanJacinto, sanJacintoYMercado, SOLAR_1889_PX } from '../../src/hitos/datos/san-jacinto.js'
+import { sanJacinto, solarDelMercado, mercadoSanJacinto, sanJacintoYMercado, SOLAR_1889_PX, OESTE } from '../../src/hitos/datos/san-jacinto.js'
 import { MARCAS } from '../../src/marcas-datos.js'
 import { FICHAS } from '../../src/fichas-datos.js'
 import { normalizarMarcas, nombreEn } from '../../src/marcas.js'
@@ -108,14 +108,16 @@ describe('San Jacinto: el conjunto dominico y el mercado (#245)', () => {
       expect(cimaEn(datos, h.id, 2)).toEqual(cimaEn(datos, h.id, 1))
     })
 
-    test('la reserva cubre la iglesia, el atrio y el claustro, dentro de la manzana del mapa por el norte y el este', () => {
+    test('la reserva cubre la iglesia, el atrio y el claustro, dentro de la manzana del mapa por el este', () => {
       expect(h.suprime).toHaveLength(2)
       expect(m2(h.suprime)).toBeGreaterThan(3300)
       expect(m2(h.suprime)).toBeLessThan(3700)
       const atrio = centro([h.suprime[0][0], h.suprime[0][3]])
       expect(dentroDe(h, [(atrio[0] + h.x) / 2, (atrio[1] + h.y) / 2])).toBe(true)
-      // el claustro no cruza los lados norte y este de la manzana
-      for (const p of h.planta[2]) expect(puntoEnPoligono(p, MANZANA), `${p}`).toBe(true)
+      // el claustro no cruza el lado este de la manzana. Por el norte llega a la línea de la calle, que está al norte de
+      // esa manzana (#966, tests/unit/san-jacinto-linea.test.js)
+      const alOeste = ([x, y]) => ((x - MANZANA[1][0]) * OESTE[0] + (y - MANZANA[1][1]) * OESTE[1]) / 2
+      for (const p of h.planta[2]) expect(alOeste(p), `${p}`).toBeGreaterThan(0)
       expect(zonasDe(h).every((z) => z.desde === 1 && z.hasta === 3 && z.solarCompleto)).toBe(true)
     })
   })

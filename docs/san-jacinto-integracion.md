@@ -93,6 +93,24 @@ quedaban en la calle del mapa y solo el 44 % del recinto caía en la manzana. Lo
 **desde la esquina noreste de la manzana del mapa**, a lo largo de sus lados. El costo: el mercado queda unos 13 m
 al sur y 8 m al oeste de su contorno de 1936, y la plaza, 8 m más angosta.
 
+**El conjunto dominico, en la línea de sus calles (#966).** Medido desde esa manzana, el claustro quedaba 13 m
+detrás de las casas de la calle del norte y 3,7 m delante de las de la calle del este, y en el hueco del norte
+sobrevivían seis restos de casas (techos 3203 a 3208, de 19 a 52 m²). No era un atrio: los 13 m en blanco de la
+figura de Vivas están solo delante de la iglesia; el «Edificio del Convento» llega hasta la calle, y el plano de 1772
+dibuja la cuadra en línea con la vecina. El frente del mercado, hecho «sobre los mismos cimientos», está en 1936 a
+10,2 m al norte del lado de la manzana. El conjunto se corrió 14,9 m al norte y 4,3 m al oeste, solo en 1772 y 1843;
+la iglesia conserva su atrio de 13 m. Entre el mercado de 1936 y la línea de las casas de 1772 quedan 4 m de
+diferencia que ninguna fuente resuelve: va en la línea de las casas, que es lo que se ve en esas dos épocas.
+
+| Frente | Antes | Después |
+|---|---|---|
+| 1772, calle del norte | hundido 13 m, restos de casas delante en 41 m | en línea (0 m) |
+| 1772, calle del este | sale 3,7 m | en línea (0,4 m) |
+| 1843, calle del norte | hundido 13,6 m, restos de casas delante en 40 m | en línea (0,4 m) |
+
+Las tablas de abajo son anteriores a este cambio. La manzana de los datos publicados todavía es la de antes: al
+regenerar, la reserva nueva entra en ella y el hueco que deja el claustro al sur se vuelve a repartir.
+
 | | Medida |
 |---|---|
 | Iglesia (colisión) | tres naves de 39 × 18,5 m y nave de los Terceros de 39 × 6,5 m; torre de 7 m |

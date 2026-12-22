@@ -2,6 +2,7 @@ import { hitosWorkerVite } from './tools/rendimiento/hitos-worker-vite.mjs'
 import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
 import { hitosLivianosVite } from './tools/rendimiento/hitos-livianos-vite.mjs'
+import { marcasAproximadasVite } from './tools/rendimiento/marcas-aproximadas-vite.mjs'
 import { glslMinVite } from './tools/rendimiento/glsl-min.mjs'
 import { threeEnWorkersVite } from './tools/rendimiento/three-workers-vite.mjs'
 import { huellasDelBuildVite } from './tools/rendimiento/huellas-del-build.mjs'
@@ -22,7 +23,7 @@ export default defineConfig({
   // el JS de entrada lleva los hitos livianos ya calculados, sin la geometría de src/hitos/datos/ (#422), y los
   // shaders sin sus comentarios (tools/rendimiento/glsl-min.mjs): al servir y al construir, no en los tests, que
   // leen los shaders tal como están escritos
-  plugins: [hitosLivianosVite(), huellasDelBuildVite(), ...(process.env.VITEST ? [] : [glslMinVite()])],
+  plugins: [hitosLivianosVite(), marcasAproximadasVite(), huellasDelBuildVite(), ...(process.env.VITEST ? [] : [glslMinVite()])],
   // los workers, con three.js podado módulo a módulo (tools/rendimiento/three-workers-vite.mjs)
   worker: { plugins: () => [threeEnWorkersVite(), hitosWorkerVite()] },
   // dos páginas: el visor y «la ciudad edificio por edificio» (T71), que lo embebe como vitrina; y el service

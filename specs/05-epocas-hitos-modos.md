@@ -63,6 +63,13 @@ Una fila por lugar, como objeto (los píxeles son los del mosaico de 1936; las �
   vez por nombre.
 - **Altura**: el punto va en el suelo tal como se dibuja (`sueloEn`) más el alto del edificio por lo que la
   ola lo levantó. **Con la ciudad acostada las marcas se siguen viendo** (como en la referencia), apoyadas en el papel.
+- **Ubicación aproximada** (#979): el rótulo cuyo punto no cae sobre un edificio dibujado que lo represente lleva el
+  punto hueco y el hilo y el borde a trazos (la forma lo dice, no el color), «Ubicación aproximada: …» como `title`
+  del botón (que el lector de pantalla lee como descripción) y el mismo aviso arriba en la ficha. Vale por par
+  marca-época y sale de los límites R9 de `specs/reglas/limites-<año>.json` (`src/marcas-aproximadas.js`, sumados a
+  las filas en `src/marcas-del-mapa.js`): no hay otra lista que mantener; al retirar el límite, el aviso se va solo.
+  El build lleva la lista ya calculada, sin la prosa. Su punto va a 5 m de alto, como el techo de una casa: donde no
+  hay edificio, no flota a la altura del que vino después.
 - **Velo**: con el mouse o el foco sobre un cartel, ese se aclara y los demás bajan a un tercio de opacidad
   (`#marcas.velo`). El velo sobre el edificio en el shader queda pendiente.
 - **Click / Enter**: la cámara vuela al lugar (`cam.volar`; con `prefers-reduced-motion`, `cam.jump`), el cartel
@@ -139,7 +146,7 @@ nave + fachada `clasica`, `neogotica` o `barroca` + torres con remate de `cupuli
 |---|---|---|---|
 | San Francisco | 1772 | nave larga, fachada al norte, un campanario | lado del campanario; ya existía en 1578 |
 | Altagracia | 1772 | nave, una torre con cúpula | orientación y fecha |
-| La Pastora | 1772 | dos torres con cúpula hacia su plaza | fecha |
+| La Pastora | 1772 | tres edificios en el mismo lugar (`docs/la-pastora-por-epocas.md`): tres naves de teja sin torres (1772), torre y muros sin techo con una capilla delante (1843), dos torres con cúpula (desde 1889) | medidas de 1772 y 1843 |
 | San Mauricio | 1772 | tres naves, fachada al oeste, media naranja y torre (un solo cuerpo en 1843) | alturas; qué techos faltaban en 1843 (`docs/santa-capilla-integracion.md`) |
 | Santa Capilla | 1889 | por etapas: capilla de una nave (1883), ensanche con torre y aguja (1891), nave central (1924) | alturas; fecha de la torre rehecha tras 1900 |
 | Santa Teresa | 1889 | dos fachadas y cúpula al centro | sin imagen de frente |
