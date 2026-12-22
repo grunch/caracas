@@ -997,6 +997,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     acabado.invalidarSombras()
     pedirCuadro(2)
   }
+  entorno?.agua(camera)
   if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn,torre?.sustituida)){acabado.invalidarSombras();pedirCuadro(2)}
   trenes?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value }) // pide sus cuadros solo con un tren a la vista
   tranviasMov?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value })

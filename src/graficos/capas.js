@@ -26,7 +26,7 @@ export async function cargarCapas({ params, minimo, cielo, conTorre, conLaborato
   if(entorno) { instalarLuz(ciudad,cielo); entorno.gradacion=gradacion }
   if(entorno) instalarAgua(ciudad,entorno,params,pedirCuadro)
   if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
-  const detalle = arquitectura.ampliarDetalle(piloto, {...opciones,entorno})
+  const detalle = arquitectura.ampliarDetalle(piloto, opciones)
   torre?.usarDetalleGeneral()
   return [perfil,detalle,torre,entorno]
 }
