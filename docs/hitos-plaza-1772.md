@@ -124,11 +124,11 @@ hundido que antes. Se registra así: manda dónde está el edificio.
 | Convento al norte, 1772 | hundido 14,3 m | sin cambio | sale 0,8 m |
 | Iglesia al norte, 1843 | hundida 2,8 m | hundida 10,9 m | 0 m, en línea |
 | Iglesia al este, 1843 a 1946 | hundida 6,3 m, con casas del generador delante | hundida 9,8 m, igual | hundida de 8,9 a 9,9 m, igual |
-| Iglesia al norte, 1936 | en línea | en línea | hundida 10,6 m, con casas del generador delante |
+| Iglesia al norte, 1911 a 1946 | la puerta no la marca | la puerta no la marca | hundida de 10,6 a 12,2 m, con dos casas del generador delante |
 
-La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Desde 1843 el frente este
-se mide contra `C1936-1147`, un eje de la red de 1936 con casas del generador entre él y la iglesia. El edificio está donde
-lo dibuja el plano; lo que falta corregir son esas casas.
+La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Los frentes que
+quedan mal desde 1843 se miden contra los ejes de la red de 1936 (`C1936-1147` y `C1936-1083`), con casas del generador
+entre ellos y la iglesia. El edificio está donde lo dibuja el plano; lo que falta corregir son esas casas.
 
 El rótulo «Convento de San Francisco» caía 18 m al oeste del convento, sobre casas. Ahora va en la crujía del norte, que el
 convento comparte con la Universidad de 1889.
