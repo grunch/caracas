@@ -23,7 +23,7 @@ import { AÑOS_DE_EPOCA } from '../src/fichas.js'
 import { visibleEn } from '../src/epocas.js'
 import { cubiertasDeEpoca, prepararCubiertas } from './cubiertas-lib.mjs'
 import { tramosDibujables } from './calles-epoca-lib.mjs'
-import { ALCANCE_M, claveDe, clasificar, compararConRegistro, frentesDeHito, plantasEnPie } from './alineacion-hitos-lib.mjs'
+import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie } from './alineacion-hitos-lib.mjs'
 
 const REGISTRO = 'specs/reglas/alineacion-hitos.json'
 const EPOCA_1772 = 1
@@ -83,7 +83,7 @@ if (args.registrar) {
     alcance: 'Los frentes de hito que ya fallaban la puerta de #961 (tools/alineacion-hitos.mjs). No son excepciones aceptadas, sino deuda medida: la puerta falla con lo que no está aquí y con lo que empeora. Al arreglar un hito, se saca su fila con --registrar.',
     pak_sha256: createHash('sha256').update(pak).digest('hex'),
   }
-  const frentes = conFalla.map((f) => JSON.stringify({ clave: claveDe(f), fallas: f.fallas, saleM: f.saleM }))
+  const frentes = conFalla.map((f) => JSON.stringify(entradaDeRegistro(f)))
   writeFileSync(REGISTRO, `${JSON.stringify(cabeza, null, 1).slice(0, -2)},\n "frentes": [\n  ${frentes.join(',\n  ')}\n ]\n}\n`)
 }
 const { nuevas, resueltas } = compararConRegistro(filas, leerJson(REGISTRO).frentes)
