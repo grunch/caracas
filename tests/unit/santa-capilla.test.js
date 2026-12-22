@@ -336,8 +336,10 @@ describe('San Mauricio y la Santa Capilla por etapas (#253)', () => {
 
     // Assert
     expect(fila.hito).toBe('santa-capilla')
-    expect(fila.x).toBeUndefined() // la posición sale del hito
-    expect([m.px, m.py]).toEqual([santaCapilla.x, santaCapilla.y])
+    // #965: a 12 m de la calle, dentro de las tres iglesias del solar; el origen del hito cae delante de San Mauricio
+    const [mauricio, capilla] = [sanMauricio.planta, santaCapilla.plantaPorEpoca.filter((e) => e.nace === 3).flatMap((e) => e.poligonos)]
+    const ensanche = santaCapilla.plantaPorEpoca.filter((e) => e.nace === 4 && !e.muere).flatMap((e) => e.poligonos)
+    for (const planta of [mauricio, capilla, ensanche]) expect(planta.some((p) => puntoEnPoligono([m.px, m.py], p))).toBe(true)
     expect(m.nace).toBe(1)
     expect([1, 2, 3, 4, 5, 6].map((e) => nombreEn(m, e).nombre)).toEqual(['San Mauricio', 'San Mauricio', 'Santa Capilla', 'Santa Capilla', 'Santa Capilla', 'Santa Capilla'])
     expect(fila.fuente).toMatch(/saber\.ucv\.ve\/jspui\/handle\/10872\/21681/)
@@ -437,13 +439,13 @@ describe('la fachada oeste da a la calle, sin casas delante (#797)', () => {
 // Lo que comprobaba tests/e2e/santa-capilla.spec.js («la marca sale del hito de la Santa Capilla desde 1772 y los dos
 // hitos están en la malla») leyendo window.lab, sin navegador (#672, fase 3; docs/inventario-e2e-672.md § Migraciones)
 describe('la marca y los dos hitos, como los ve el visor', () => {
-  test('la marca de window.lab.marcasDelMapa sale del hito de la Santa Capilla, nace en 1772 y cae en (8949, 6487)', () => {
+  test('la marca de window.lab.marcasDelMapa sale del hito de la Santa Capilla, nace en 1772 y cae sobre la nave (8973, 6491)', () => {
     // Act
     const marca = marcaDelMapa('santa-capilla')
 
     // Assert
     expect(marcasDelMapa('santa-capilla')).toEqual([['santa-capilla', 'santa-capilla', 1, 0]])
-    expect([marca.px, marca.py]).toEqual([8949, 6487])
+    expect([marca.px, marca.py]).toEqual([8973, 6491])
   })
 
   test('San Mauricio y la Santa Capilla tienen rango en la malla de hitos de la escena', () => {
