@@ -1,3 +1,4 @@
+import { MAT } from '../lienzo.js'
 /**
  * Los caminos de Catia y de Sabana Grande que el plano de Jesurún de 1843 dibuja fuera de la ciudad (#270), como
  * suelo: franjas de tierra a ras, con el mismo mecanismo que los caminos de 1889 (src/hitos/datos/caminos-1889.js).
@@ -53,7 +54,7 @@ export const caminos1843 = Object.freeze({
   enBuscador: Object.freeze(MARCAS_CAMINOS_1843.map(({ id, x, y, nombres: [[, nombre]] }) => Object.freeze({ id, nombre, x, y }))),
   sinArboles: TRAMOS_CAMINOS_1843.map((eje) => contornoDeEje(eje, ANCHO_CAMINO_M / 2 + SIN_ARBOLES_M)),
   partes: [{
-    tipo: 'suelo', alto: ALTO_SUELO_M, color: TIERRA,
+    tipo: 'suelo', alto: ALTO_SUELO_M, mat: MAT.CAMINO, color: TIERRA,
     triangulos: TRAMOS_CAMINOS_1843.flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje, ANCHO_CAMINO_M)),
   }],
   fuente: `${P43} (la leyenda: «ȝ̃ id. de Catia» y «y Camino de Sabana Grande», specs/auditoria-1843/leyenda.json; el dibujo: el signo ȝ̃ en la punta noroeste de un punteado sencillo que baja al sureste hasta juntarse con la cuadrícula, y la y en el borde este, junto al camino de dos líneas que sale del puente de Anauco); ${P89} (el mismo camino al este del Anauco, para confirmar el calce de 1843 fuera de su recorte)`,

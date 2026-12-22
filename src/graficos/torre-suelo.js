@@ -34,8 +34,8 @@ function tramoLibre({ a, eje, normal, largo }, reservas) {
   return [desde, hasta]
 }
 
-export function sueloDeTorre({ lados, reservas }, epoca) {
-  const perfil = epoca === 5 ? acera : tierra
+export function sueloDeTorre({ lados, reservas }, epoca, general = false) {
+  const perfil = epoca === 5 || (general && epoca >= 2) ? acera : tierra
   const activas = reservas.filter(({ vida: [n,m] }) => n <= epoca && (!m || epoca < m))
   const pasos = lados.map(l => Math.ceil(l.largo / .8))
   const n = pasos.reduce((s, p) => s+p+1, 0) * (perfil.length-1) * 2
@@ -54,7 +54,7 @@ export function sueloDeTorre({ lados, reservas }, epoca) {
       const norma = Math.hypot(...dir), N = dir.map(k => k/norma)
       for (let k = 0; k <= pasos[i]; k++) {
         const s = desde + (hasta-desde)*k/pasos[i], t = s/largo
-        const rampa = Math.min(1, desde ? s-desde : 1, hasta < largo ? hasta-s : 1)
+        const rampa = Math.min(1, general || desde ? s-desde : 1, general || hasta < largo ? hasta-s : 1)
         if (k) indices.push(v-2,v,v-1,v-1,v,v+1)
         for (const [r,h] of [perfil[j],perfil[j+1]]) {
           const x = (a[0]+r*inicio[0])*(1-t) + (b[0]+r*fin[0])*t
@@ -76,7 +76,7 @@ export function sueloDeTorre({ lados, reservas }, epoca) {
 
 function materialDeCalle(U, epoca) {
   const m = materialDeDetalles(U)
-  const juntas = epoca === 5 ? `
+  const juntas = epoca >= 2 ? `
     vec2 paso = fwidth(vUv);
     if (vUv.y < 1.001) {
       vec2 losa = vUv.y < 0.82 ? vec2(vUv.x / 0.72, (vUv.y - 0.09) / 0.36) : vec2(vUv.x / 1.14, 0.5);
@@ -111,7 +111,7 @@ function materialDePatio(U) {
   return m
 }
 
-export function crearCalle({ U, traza, liviano, obtenerArboles }) {
+export function crearCalle({ U, traza, liviano, general, obtenerArboles }) {
   const grupo = new Group()
   grupo.name = 'La Torre · calle y patios'
   let corte, piso, hojas, arboles, cerca = false
@@ -148,13 +148,13 @@ export function crearCalle({ U, traza, liviano, obtenerArboles }) {
       const anterior = hojas?.visible ? hojas : null
       const alcance = liviano ? 170 : 260
       cerca = distancia <= alcance + (cerca ? 30 : 0)
-      const activo = cerca && (epoca === 1 || epoca === 5)
+      const activo = cerca && (general || epoca === 1 || epoca === 5)
       if (activo && (suelo || ambiente) && corte !== epoca) {
         vaciar()
         corte = epoca
       }
       if (activo && suelo && !piso) {
-        piso = montar(sueloDeTorre(traza, epoca), materialDeCalle(U, epoca), 'La Torre · suelo', false)
+        piso = montar(sueloDeTorre(traza, epoca, general), materialDeCalle(U, epoca), 'La Torre · suelo', false)
       }
       if (activo && ambiente) {
         const actuales = obtenerArboles?.()

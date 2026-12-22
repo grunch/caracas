@@ -1,3 +1,4 @@
+import { MAT } from '../lienzo.js'
 /**
  * Las vías de ferrocarril fuera de los patios (#273), como suelo: las que dibuja el plano de 1936 entre los patios de
  * src/hitos/datos/ferrocarriles.js y el borde de lo que se leyó, y las que dibujan el plano de Mestre de 1889 y el de
@@ -47,7 +48,7 @@ export const MARCO_LINEAS = Object.freeze({ x: 8968.2, y: 6839, eje: Object.free
 
 /** Una losa de piedra con el lecho de unas vías, con su vida. */
 const losa = (vias, nace, muere) => ({
-  tipo: 'suelo', nace, muere, alto: ALTO_SUELO_M, color: PIEDRA,
+  tipo: 'suelo', nace, muere, alto: ALTO_SUELO_M, mat: MAT.BALASTO, color: PIEDRA,
   triangulos: vias.flatMap((via) => lechoDeVia(MARCO_LINEAS, via)),
 })
 /** Una línea de 1936: desde 1936 y sin muerte (sigue en 1946). */

@@ -46,6 +46,9 @@ export function crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo, genera
       const epoca = U.uEpocaA.value
       const color = U.uColor.value, hoy = U.uHoy.value
       activas = capasActivas(comparacion.estado, { epoca, color, hoy, estable })
+      if (general && epoca>=2 && epoca<=6 && estable && color===1 && hoy===0) {
+        activas.suelo = comparacion.estado.suelo && comparacion.estado.modo === 'experimental'
+      }
       panel?.indicar(epoca, color, hoy, estable)
       const [x, z] = traza.centro
       const p = camera.position
