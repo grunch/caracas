@@ -1,7 +1,7 @@
 // Ejes del plano DCN en píxeles. Sólo se ilustra el núcleo libre de 4 m
 // de calles-1936.json. La clase de firme es una inferencia de zona.
 const tramos = (puntos, piedra, fuente) => puntos.slice(1).map((b,i) => ({
-  a:puntos[i], b, piedra, fuente, ancho:4, desde:5, hasta:7, confianza:'interpretación',
+  a:puntos[i], b, extremos:[i===0,i===puntos.length-2], piedra, fuente, ancho:4, desde:5, hasta:7, confianza:'interpretación',
 }))
 export const PAVIMENTOS = [
   ...tramos([[8053.8,5164.5],[8073.4,5014.1],[8087.5,4892.5]],true,'1930-facebook-calle-real-la-pastora'),
@@ -24,18 +24,21 @@ const tierra = /* glsl */ `
     return base*(.95+.12*granoPiso(floor(p*6.))-.15*rodadura-.18*barro+.23*grava);
   }`
 
-const seg = ({a,b,ancho,piedra}) =>
-  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(piedra?'1.':'0.')+',mejor);'
+const seg = ({a,b,ancho,piedra,extremos}) =>
+  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(piedra?'1.':'0.')+',bvec2('+extremos.join(',')+'),mejor);'
 
 const calles = /* glsl */ `
   float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
   ${tierra}
-  void tramoPiso(vec2 q, vec2 a, vec2 b, float radio, float clase, inout vec4 mejor) {
+  void tramoPiso(vec2 q, vec2 a, vec2 b, float radio, float clase, bvec2 extremos, inout vec4 mejor) {
     vec2 dir = normalize(b-a);
     vec2 p = (q-a) * uMetro;
     float s = dot(p,dir), t = dot(p,vec2(-dir.y,dir.x));
-    float borde = min(s,length(b-a)*uMetro-s);
-    float peso = smoothstep(0.,.85,borde)*(1.-smoothstep(radio-.35,radio,abs(t)));
+    float largo=length(b-a)*uMetro;
+    // Remate circular en cada unión, para cubrir también el exterior del giro.
+    float borde=min(extremos.x?s:.85,extremos.y?largo-s:.85);
+    float lateral=length(vec2(t,s-clamp(s,0.,largo)));
+    float peso = smoothstep(0.,.85,borde)*(1.-smoothstep(radio-.35,radio,lateral));
     if(peso>mejor.w) mejor=vec4(s,t,clase,peso);
   }
   vec3 firmeDeCalle(vec3 base,float epoca,vec2 calle,float agua) {
