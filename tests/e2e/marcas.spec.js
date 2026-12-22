@@ -128,6 +128,7 @@ test('las marcas son botones con nombre: se llega con el teclado', async ({ page
 })
 
 test('un rótulo sin edificio dibujado avisa que es aproximado, en el cartel y en la ficha, solo en esas épocas (#979)', async ({ page }) => {
+  test.setTimeout(150000) // dos épocas en una visita: con SwiftShader y carga, los 90 s no alcanzan
   await listo(page)
   const vista = { x: 45, z: -487, dist: 260, yaw: 0, pitch: 1.2 }
   const merced = page.locator('#marcas .marca[data-id="las-mercedes"]')
