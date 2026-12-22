@@ -60,19 +60,19 @@ export function instalarAgua({material,U},entorno,params,pedirCuadro) {
     hitos(m)
     m.uniforms.uFlujo=flujo
     m.uniforms.uCentroAgua=U.uPlaza
-    m.uniforms.uEpocaAgua=U.uEpocaA
     m.fragmentShader=m.fragmentShader
-      .replace('void main() {',agua+'\nuniform vec2 uCentroAgua; uniform float uEpocaAgua;\nvoid main() {')
+      .replace('void main() {',agua+'\nuniform vec2 uCentroAgua;\nvoid main() {')
       .replace(/* glsl */ `vec3 tono = vColor;`, /* glsl */ `vec3 tono = vColor;
-      if(es(${MAT.AGUA}.0) && uColor>.99) tono=caudal(tono,vMundo.xz*2.+uCentroAgua,.78,uEpocaAgua);
+      if(es(${MAT.AGUA}.0) && uColor>.99) tono=caudal(tono,vMundo.xz*2.+uCentroAgua,.78,epocaAqui(length(vMundo.xz)));
       `)
   }
   const quieto=['quieto','capture','vitrina'].some(k=>params.has(k))
   let antes=0, inicio=0, previo=''
   entorno.agua=({position:p})=>{
-    if(quieto||U.uColor.value!==1||U.uHoy.value||document.hidden)return
+    if(quieto)return
+    if(U.uColor.value!==1||U.uHoy.value||document.hidden){previo='';return}
     const x=p.x/U.uMetro.value+U.uPlaza.value.x, y=p.z/U.uMetro.value+U.uPlaza.value.y
-    if(!corriente(x,y,U.uEpocaA.value)||Math.abs(p.y)>125||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    if(!corriente(x,y,U.uEpocaA.value)||Math.abs(p.y)>125||matchMedia('(prefers-reduced-motion: reduce)').matches){previo='';return}
     const t=performance.now()/1000, vista=[Math.floor(x),Math.floor(y),U.uEpocaA.value].join('/')
     if(vista!==previo){previo=vista;inicio=t}
     if(t-inicio>12)return
