@@ -160,6 +160,9 @@ let esperaDelContexto = 0
 let alVolver = null // qué hacer cuando vuelva el contexto; la pérdida se anota una sola vez, al perderlo
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
+  // El contexto restaurado ya no tiene los buffers cedidos a la GPU.
+  // Hasta la recarga, tampoco se pueden subir baldosas en cuadros de reposo.
+  renderer.setAnimationLoop(null)
   laboratorio?.cerrar()
   alVolver ??= alPerder({ minimo, almacen: pestaña, perdidas })
   esperaDelContexto = setTimeout(avisarSinMemoria, ESPERA_DEL_CONTEXTO_MS)
