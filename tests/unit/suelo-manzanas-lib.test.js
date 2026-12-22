@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   BANDA_CALLE_M, DIST_MAX_M, EPOCAS_SUELO, M_POR_PX, PLAZA_MAX_M2,
-  poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, metaSueloManzanas,
+  poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, soloCalles, MEDIA_CALLE_M, metaSueloManzanas,
 } from '../../tools/suelo-manzanas-lib.mjs'
 
 const METRO = 0.5 // m por px del plano, como el mosaico de 1936
@@ -152,5 +152,47 @@ describe('metaSueloManzanas', () => {
     })
     expect(meta.manzanas).toEqual({ 1772: 2, 1843: 3, 1889: 4 })
     expect(EPOCAS_SUELO.map((e) => e.año)).toEqual([1772, 1843, 1889])
+  })
+})
+
+describe('soloCalles: en 1772 es calle lo que el plano dibuja como calle (#972)', () => {
+  // una manzana de 40 m con una calle a 4,2 m de su lado oeste y nada de los otros lados
+  const caja = [0, 0, 400, 400]
+  const campo = distanciaFirmada([[CUADRADO]], caja, { metro: METRO })
+  const eje = [[91.6, 20], [91.6, 260]]
+  const suelo = soloCalles(campo, caja, { ejes: [eje], plazas: [], metro: METRO })
+
+  test('la calle es de tierra de pared a pared', () => {
+    expect(leer(suelo, 91, 140, caja)).toBeLessThan(0)
+    expect(leer(suelo, 96, 140, caja)).toBeLessThan(0)
+    expect(leer(suelo, 91, 240, caja)).toBeLessThan(0) // y sigue donde ya no hay manzana
+  })
+
+  test('sin calle no queda halo: del otro lado de la manzana hay campo hasta la pared', () => {
+    expect(leer(campo, 190, 140, caja)).toBeGreaterThan(-BANDA_CALLE_M) // antes, tierra
+    expect(leer(suelo, 190, 140, caja)).toBeGreaterThan(0)
+    expect(leer(suelo, 140, 92, caja)).toBeGreaterThan(0)
+  })
+
+  test('adentro de la manzana no cambia nada y no toca el campo original', () => {
+    expect(leer(suelo, 140, 140, caja)).toBe(leer(campo, 140, 140, caja))
+    expect(leer(campo, 190, 140, caja)).toBeLessThan(0)
+  })
+
+  test('un frente retirado de su calle no deja una franja verde al pie de la pared (#971)', () => {
+    const lejos = soloCalles(campo, caja, { ejes: [[[78, 20], [78, 260]]], plazas: [], metro: METRO }) // eje a 11 m
+    for (const x of [97, 92, 88, 84, 80]) expect(leer(lejos, x, 140, caja)).toBeLessThan(0)
+  })
+
+  test('una plazuela es suelo público aunque ninguna calle la cruce (#973)', () => {
+    const plaza = [[200, 200], [260, 200], [260, 260], [200, 260]]
+    const conPlaza = soloCalles(campo, caja, { ejes: [eje], plazas: [plaza], metro: METRO })
+    expect(leer(suelo, 230, 230, caja)).toBeGreaterThan(0)
+    expect(leer(conPlaza, 230, 230, caja)).toBeLessThan(0)
+  })
+
+  test('nunca llega a la banda en que el visor vuelve a pintar verde', () => {
+    expect(Math.min(...suelo.distancias)).toBeGreaterThan(-BANDA_CALLE_M + 1)
+    expect(MEDIA_CALLE_M).toBeCloseTo(4.2)
   })
 })
