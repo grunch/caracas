@@ -1,3 +1,4 @@
+import { ampliarBosque, paisaje } from './vegetacion.js'
 import { instalarPavimentos } from './pavimentos.js'
 import { elegirGraficos } from '../graficos.js'
 
@@ -19,6 +20,7 @@ export async function cargarCapas({ params, minimo, conTorre, conLaboratorio, co
     general ? import('./arquitectura.js').catch(error => { console.warn('Sin detalle cercano',error); return null }) : null,
   ])
   const entorno = conAcabados && !conTorre ? instalarPavimentos(ciudad) : null
+  if(entorno) { paisaje(ciudad.material); entorno.bosque=m=>ampliarBosque(m,opciones.liviano) }
   if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
   const detalle = arquitectura.ampliarDetalle(piloto, opciones)
   torre?.usarDetalleGeneral()

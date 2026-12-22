@@ -79,7 +79,8 @@ export function capitolio(p, { anio, componente = 'todo', esquinas = NOMINALES }
       if (!entra(objeto)) return
       p.geo(llevarAEsquinas(objeto.geometry.clone().applyMatrix4(objeto.matrixWorld), esquinas), {
         color: objeto.material.color.toArray(), // Three.js guarda el color en lineal
-        mat: MAT.LISO,
+        mat: objeto.userData.acabado === 'hojaPalma' ? MAT.FRONDAS :
+          objeto.userData.acabado === 'tronco' && pertenece(objeto, palmas) ? MAT.ESTIPITE : MAT.LISO,
       })
     })
   } finally {
