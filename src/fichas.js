@@ -62,7 +62,7 @@ const añoDeImagen = (foto) => Number.isFinite(foto.año) ? foto.año : Infinity
 /**
  * Todo lo que muestra la ficha de una marca en una época (entera):
  *   { id, epoca, año, existe, titulo, cuando, nombres: [{ nombre, periodo, rige }], parrafos: [{ año, texto, rige }],
- *     hoy, dudas, fuente, fotos: [{ …foto, deEpoca }], hayDeEpoca }
+ *     aproximada, hoy, dudas, fuente, fotos: [{ …foto, deEpoca }], hayDeEpoca }
  * Las imágenes se ordenan por el año representado; el párrafo que rige es el último que empieza en la época o antes, y
  * también va primero.
  */
@@ -87,6 +87,7 @@ export function contenidoDeFicha({ marca, ficha, fotos = [], epoca, años = AÑO
     // el que rige va primero (es lo que se lee al abrir la ficha); después los demás, en orden
     parrafos: [...parrafos.filter((p) => p === actual), ...parrafos.filter((p) => p !== actual)]
       .map((p) => ({ año: años[p.desde], texto: p.texto, rige: p === actual })),
+    aproximada: marca.aproximada?.[epoca],
     hoy: ficha?.hoy ?? '', dudas: ficha?.dudas ?? '', fuente: marca.fuente ?? '',
     fotos: propias.sort((a, b) => añoDeImagen(a) - añoDeImagen(b) || a.id.localeCompare(b.id, 'es')),
     hayDeEpoca: propias.some((f) => f.deEpoca),
