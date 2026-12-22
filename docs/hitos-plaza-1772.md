@@ -42,13 +42,24 @@ El plano de 1936 dibuja un edificio rayado, «Min. del Exterior», en la esquina
 | Frente a la plaza | Antes | Con los datos publicados | Con los datos regenerados |
 | --- | --- | --- | --- |
 | 1772 | sale 8,5 m, en la calzada | sale 2,7 m, fuera de la calzada | la cuadra y la fachada en la misma línea; la puerta da 0,7 m |
-| 1843, 1889 y 1911 | sale 8,5 m, en la calzada | sale 3,3 m, fuera de la calzada | sin cambios |
-| 1936 y 1946 | sale 5,4 m, en la calzada | en línea (hundido 0,3 m) | sin cambios |
+| 1843, 1889 y 1911 | sale 8,5 m, en la calzada | sale 3,3 m, fuera de la calzada | 0,5 m en 1843 y 1889; sale 1 m en 1911 |
+| 1936 y 1946 | sale 5,4 m, en la calzada | en línea (hundido 0,3 m) | sale 1,1 m |
 
 La columna de datos regenerados sale de correr la cadena de `manzanas-1772` a `retiro-1772` en una copia desechable, sin
 publicar nada: las dos esquinas del lado este de la cuadra U1772-0204 quedan a 0,0 m de la línea del plano. Los 0,7 m se
 miden contra el eje, que junto al cruce de Principal va en diagonal y se acerca a la esquina.
 
+La misma cadena, con los mismos derivados del 9 de diciembre, corrida sin este cambio y con él:
+
+| Frente | Sin el cambio | Con el cambio |
+| --- | --- | --- |
+| Plaza, 1772 | sale 8,5 m, en la calzada | sale 0,7 m |
+| Plaza, 1843 y 1889 | sale 7,5 m, en la calzada | 0,5 m, en línea |
+| Plaza, 1911 a 1946 | sale de 6,1 a 6,3 m, en la calzada | sale de 1 a 1,1 m |
+| Norte, 1772 | hundido 1 m | 0,2 m, en línea |
+| Norte, 1843 y 1889 | hundido 2,4 m | hundido 1,1 m |
+| Norte, 1911 a 1946 | hundido de 1,4 a 1,5 m | hundido 0,2 m, en línea |
+
 Con los datos publicados las casas de 1772 siguen en la línea vieja: el lado nuevo de la cuadra aparece al regenerar desde
-`manzanas-1772`. Entre 1843 y 1911 las vecinas del generador van detrás de la línea del plano de 1936; es la línea de esas
-casas la que falta corregir, y no el edificio.
+`manzanas-1772`. Lo que queda por encima de 0,5 m es la línea de las casas del generador, y no el
+edificio, que está donde lo dibuja el plano de 1936.
