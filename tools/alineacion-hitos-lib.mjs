@@ -16,13 +16,16 @@ export const MEDIA_CALZADA_M = 2
 export const PASO_M = 1
 /** Menos frente que esto es una esquina que roza la perpendicular, no una fachada ni una línea. */
 export const FRENTE_MINIMO_M = 4
-/** Lo que una falla registrada puede moverse sin contar como peor (redondeo). */
-const HOLGURA_M = 0.1
+/** Lo que una falla registrada puede moverse sin contar como peor (redondeo), en décimas de metro. */
+const HOLGURA_DM = 1
+/** Ruido de coma flotante al comparar con una tolerancia (m). */
+const RUIDO_M = 1e-6
 /** Dos tramos siguen derecho si comparten extremo (a menos de esto, m) y giran menos que el ángulo. */
 const JUNTA_M = 3
 const GIRO_MAXIMO_RAD = Math.PI / 12
 
-const redondear = (v) => Math.round(v * 10) / 10 + 0
+const enDecimas = (v) => Math.round(v * 10)
+const redondear = (v) => (v === null ? null : enDecimas(v) / 10 + 0)
 const mediana = (vs) => { const o = [...vs].sort((a, b) => a - b); return o[Math.floor(o.length / 2)] }
 const cajaDe = (ps) => [
   Math.min(...ps.map((p) => p[0])), Math.min(...ps.map((p) => p[1])),
@@ -44,10 +47,13 @@ function perpendiculares(puntos) {
   })
 }
 
-/** Lo más cerca (con signo, hacia `lado`) que la perpendicular corta el polígono, o null si no lo corta al alcance. */
+/**
+ * Lo más cerca (con signo, hacia `lado`) que la perpendicular corta el polígono, negativo si cruza el eje; null si no lo
+ * corta al alcance o si queda entero al otro lado de la calle.
+ */
 function primerCorte({ x, y, nx, ny }, lado, poligono) {
   const [dx, dy] = [nx * lado, ny * lado]
-  let cerca = Infinity
+  let [cerca, lejos] = [Infinity, -Infinity]
   for (let i = 0; i < poligono.length; i++) {
     const [ax, ay] = poligono[i]
     const [bx, by] = poligono[(i + 1) % poligono.length]
@@ -56,9 +62,11 @@ function primerCorte({ x, y, nx, ny }, lado, poligono) {
     const cb = (bx - x) * dy - (by - y) * dx
     if (ca > 0 === cb > 0) continue
     const t = ca / (ca - cb)
-    cerca = Math.min(cerca, (ax + (bx - ax) * t - x) * dx + (ay + (by - ay) * t - y) * dy)
+    const m = (ax + (bx - ax) * t - x) * dx + (ay + (by - ay) * t - y) * dy
+    cerca = Math.min(cerca, m)
+    lejos = Math.max(lejos, m)
   }
-  return Math.abs(cerca) <= ALCANCE_M ? cerca : null
+  return cerca <= ALCANCE_M && lejos > 0 ? cerca : null
 }
 
 const enMetros = (ps, metro) => ps.map(([x, y]) => [x * metro, y * metro])
@@ -78,16 +86,19 @@ function continuaciones(a, ejes, lado) {
   })))
 }
 
-/** La distancia de la primera casa en cada perpendicular: [{techo, m} | null]. */
-const primerasCasas = (rayos, lado, casas) => rayos.map((r) => casas.reduce((mejor, { techo, puntos }) => {
-  const m = primerCorte(r, lado, puntos)
-  return m !== null && m > -MEDIA_CALZADA_M && (!mejor || m < mejor.m) ? { techo, m } : mejor
-}, null))
+/** Las casas que corta cada perpendicular, de la más cercana a la más lejana y cada techo una vez: [[{techo, m}]]. */
+const casasPorRayo = (rayos, lado, casas) => rayos.map((r) => {
+  const porTecho = casas.reduce((por, { techo, puntos }) => {
+    const m = primerCorte(r, lado, puntos)
+    return m !== null && m > -MEDIA_CALZADA_M && m < (por.get(techo) ?? Infinity) ? por.set(techo, m) : por
+  }, new Map())
+  return [...porTecho].map(([techo, m]) => ({ techo, m })).sort((p, q) => p.m - q.m)
+})
 
 /**
  * Los frentes de un hito: [{tramo, frenteM, hitoM, lineaM, saleM, delante: [{techo, frenteM}]}], uno por calle a la que
  * da. `hitoM` es lo más cerca que llega al eje (negativo si lo cruza); `saleM`, cuánto pasa de la línea (negativo si se
- * hunde), null sin vecinas. Entradas en píxeles del plano: `poligonos` del hito, `triangulos` de techo de la época
+ * hunde), null sin vecinas. Las medidas van sin redondear (redondearFrente, para mostrarlas). Entradas en píxeles del plano: `poligonos` del hito, `triangulos` de techo de la época
  * [{techo, puntos}] y `ejes` [{tramo, puntos}]; `metro`, m por px.
  */
 export function frentesDeHito({ poligonos, triangulos, ejes, metro }) {
@@ -110,26 +121,29 @@ export function frentesDeHito({ poligonos, triangulos, ejes, metro }) {
     const suyos = delHito.filter((m) => m !== null)
     if (suyos.length * PASO_M < FRENTE_MINIMO_M) return []
 
-    const casas = primerasCasas(rayos, lado, cercaDe(eje.puntos))
+    const casas = casasPorRayo(rayos, lado, cercaDe(eje.puntos))
     const lineaDe = (ms) => (ms.length * PASO_M >= FRENTE_MINIMO_M ? mediana(ms) : null)
-    const linea = lineaDe(casas.filter((c, i) => c && delHito[i] === null).map((c) => c.m))
-      ?? lineaDe(continuaciones(eje, ejesM, lado).flatMap((s) => primerasCasas(perpendiculares(s.puntos), s.lado, cercaDe(s.puntos)))
-        .filter(Boolean).map((c) => c.m))
-    const delante = casas.reduce((por, c, i) => (c && delHito[i] !== null && c.m < delHito[i] ? por.set(c.techo, (por.get(c.techo) ?? 0) + PASO_M) : por), new Map())
+    const linea = lineaDe(casas.filter((c, i) => c.length && delHito[i] === null).map(([c]) => c.m))
+      ?? lineaDe(continuaciones(eje, ejesM, lado).flatMap((s) => casasPorRayo(perpendiculares(s.puntos), s.lado, cercaDe(s.puntos)))
+        .filter((c) => c.length).map(([c]) => c.m))
+    const delante = casas.flatMap((cs, i) => (delHito[i] === null ? [] : cs.filter((c) => c.m < delHito[i])))
+      .reduce((por, { techo }) => por.set(techo, (por.get(techo) ?? 0) + PASO_M), new Map())
     const hitoM = Math.min(...suyos)
     return [{
-      tramo: eje.tramo, frenteM: suyos.length * PASO_M, hitoM: redondear(hitoM),
-      lineaM: linea === null ? null : redondear(linea), saleM: linea === null ? null : redondear(linea - hitoM),
+      tramo: eje.tramo, frenteM: suyos.length * PASO_M, hitoM, lineaM: linea, saleM: linea === null ? null : linea - hitoM,
       delante: [...delante].map(([techo, frenteM]) => ({ techo, frenteM })).sort((p, q) => q.frenteM - p.frenteM || p.techo - q.techo),
     }]
   })
 }
 
+/** Un frente con sus medidas a la décima, para mostrarlo o guardarlo. */
+export const redondearFrente = (f) => ({ ...f, hitoM: redondear(f.hitoM), lineaM: redondear(f.lineaM), saleM: redondear(f.saleM) })
+
 /** Las fallas de un frente: «sale», «hundido», «calzada» (entra en el núcleo de la calle) y «casa delante». */
 export const clasificar = ({ hitoM, saleM, delante }) => [
-  ...(saleM !== null && saleM > TOLERANCIA_M ? ['sale'] : []),
-  ...(saleM !== null && saleM < -TOLERANCIA_M ? ['hundido'] : []),
-  ...(hitoM < MEDIA_CALZADA_M ? ['calzada'] : []),
+  ...(saleM !== null && saleM > TOLERANCIA_M + RUIDO_M ? ['sale'] : []),
+  ...(saleM !== null && saleM < -TOLERANCIA_M - RUIDO_M ? ['hundido'] : []),
+  ...(hitoM < MEDIA_CALZADA_M - RUIDO_M ? ['calzada'] : []),
   ...(delante.length ? ['casa delante'] : []),
 ]
 
@@ -145,7 +159,7 @@ export const claveDe = ({ hito, año, tramo }) => `${hito}·${año}·${tramo}`
 const metrosTapados = ({ delante }) => delante.reduce((s, d) => s + d.frenteM, 0)
 
 /** Lo que el registro guarda de un frente que falla: cada medida que puede empeorar por su cuenta. */
-export const entradaDeRegistro = (f) => ({ clave: claveDe(f), fallas: f.fallas, saleM: f.saleM, hitoM: f.hitoM, delanteM: metrosTapados(f) })
+export const entradaDeRegistro = (f) => ({ clave: claveDe(f), fallas: f.fallas, saleM: redondear(f.saleM), hitoM: redondear(f.hitoM), delanteM: metrosTapados(f) })
 
 /**
  * Las filas (frentesDeHito con hito, año y fallas) contra el registro de lo que ya fallaba (entradaDeRegistro):
@@ -158,9 +172,9 @@ export function compararConRegistro(filas, registro) {
   const cubierta = (f) => {
     const r = porClave.get(claveDe(f))
     return r && f.fallas.every((x) => r.fallas.includes(x))
-      && Math.abs(f.saleM ?? 0) <= Math.abs(r.saleM ?? 0) + HOLGURA_M
-      && (!f.fallas.includes('calzada') || f.hitoM >= r.hitoM - HOLGURA_M)
-      && metrosTapados(f) <= r.delanteM + HOLGURA_M
+      && Math.abs(enDecimas(f.saleM ?? 0)) <= Math.abs(enDecimas(r.saleM ?? 0)) + HOLGURA_DM
+      && (!f.fallas.includes('calzada') || enDecimas(f.hitoM) >= enDecimas(r.hitoM) - HOLGURA_DM)
+      && metrosTapados(f) <= r.delanteM
   }
   const vivas = new Set(conFalla.map(claveDe))
   return { nuevas: conFalla.filter((f) => !cubierta(f)), resueltas: registro.map((r) => r.clave).filter((c) => !vivas.has(c)) }

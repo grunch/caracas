@@ -23,7 +23,7 @@ import { AÑOS_DE_EPOCA } from '../src/fichas.js'
 import { visibleEn } from '../src/epocas.js'
 import { cubiertasDeEpoca, prepararCubiertas } from './cubiertas-lib.mjs'
 import { tramosDibujables } from './calles-epoca-lib.mjs'
-import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie } from './alineacion-hitos-lib.mjs'
+import { ALCANCE_M, clasificar, compararConRegistro, entradaDeRegistro, frentesDeHito, plantasEnPie, redondearFrente } from './alineacion-hitos-lib.mjs'
 
 const REGISTRO = 'specs/reglas/alineacion-hitos.json'
 const EPOCA_1772 = 1
@@ -68,13 +68,14 @@ const filas = AÑOS_DE_EPOCA.flatMap((año, epoca) => {
   })
 })
 
-const imprimir = (f) => {
+const imprimir = (fila) => {
+  const f = redondearFrente(fila)
   const linea = f.saleM === null ? 'sin vecinas' : f.saleM >= 0 ? `sale ${f.saleM} m` : `hundido ${-f.saleM} m`
   const delante = f.delante.length ? ` · delante: ${f.delante.map((d) => `techo ${d.techo} (${d.frenteM} m)`).join(', ')}` : ''
   console.log(`${f.hito} · ${f.año} · ${f.tramo}: ${linea}, a ${f.hitoM} m del eje, ${f.frenteM} m de frente${delante}${f.fallas.length ? ` · ${f.fallas.join(', ')}` : ''}`)
 }
 if (args.hito) filas.filter((f) => f.hito === args.hito).forEach(imprimir)
-if (args.json) writeFileSync(args.json, `${JSON.stringify({ pak_sha256: createHash('sha256').update(pak).digest('hex'), alcanceM: ALCANCE_M, filas }, null, 1)}\n`)
+if (args.json) writeFileSync(args.json, `${JSON.stringify({ pak_sha256: createHash('sha256').update(pak).digest('hex'), alcanceM: ALCANCE_M, filas: filas.map(redondearFrente) }, null, 1)}\n`)
 
 const conFalla = filas.filter((f) => f.fallas.length)
 if (args.registrar) {
