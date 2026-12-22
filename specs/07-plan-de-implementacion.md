@@ -589,7 +589,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.PV.1772 | Empedrado de 1772 entre las quebradas (#1003) | T82.AU72.SU | `src/firmes.js` dice dónde hay piedra y `src/graficos/empedrado.js` la dibuja sin texturas; los barrios siguen de tierra. Fuentes y límites en [suelo-1772](../docs/suelo-1772.md). | 🔄 PR abierto, prueba humana pendiente |
 | T82.PV.1889 | extender el empedrado del casco a 1843 y 1889 (#1003) | T82.PV.1772 | Guijarro entre las quebradas según las manzanas de cada época y agrupación de módulos comunes. | ✅ [PR #1011](https://github.com/grunch/caracas/pull/1011) |
 | T82.PV.1911 | distinguir cemento y guijarro en las calles de 1911 (#1003) | T82.PV.1889 | Reutilizar el campo de manzanas y mantener el tendido de los rieles. | ✅ [PR #1015](https://github.com/grunch/caracas/pull/1015) |
-| T82.PV.1936 | situar concreto y empedrado por esquinas en 1936 y 1946 (#1003) | T82.PV.1911 | Usar seis pares de esquinas de 1919, conservando solo la parte identificada de cada eje. | ✅ [PR #1017](https://github.com/grunch/caracas/pull/1017) |
+| T82.PV.1936 | situar concreto y empedrado por esquinas en 1936 y 1946 (#1003) | T82.PV.1911 | Seis pares de esquinas de 1919, macadam en San Martín y asfalto en El Paraíso, con continuidad inferida. | ✅ [PR #1017](https://github.com/grunch/caracas/pull/1017) |
 
 ## Riesgos que el plan vigila
 

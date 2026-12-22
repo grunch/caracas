@@ -30,6 +30,12 @@ export const OBRAS_1919 = [
 ]
 const obras = OBRAS_1919.flatMap(t => t.tramos)
 
+// Avenidas de El Paraíso en Cilento, p. 97. Tramo interpretado sobre
+// la avenida rotulada frente al ministerio, sin prolongarlo al puente.
+export const ASFALTO_PARAISO = tramos([[7230,10203],[7420,10182],[7720,10150]], false,
+  'https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf#page=99'
+).map(t => ({ ...t, asfalto: true }))
+
 export function coordenadasDeTramo({a,b},p) {
   const x=b[0]-a[0], z=b[1]-a[1], l=Math.hypot(x,z)
   const u=p[0]-a[0], v=p[1]-a[1], s=(x*u+z*v)/l
@@ -44,8 +50,8 @@ const tierra = /* glsl */ `
     return base*(.95+.12*granoPiso(floor(p*6.))-.15*rodadura-.18*barro+.23*grava);
   }`
 
-const seg = ({a,b,ancho,piedra,extremos,obra}) =>
-  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+((obra?2:0)+Number(piedra)).toFixed(1)+',bvec2('+extremos.join(',')+'),mejor);'
+const seg = ({a,b,ancho,piedra,extremos,obra,asfalto}) =>
+  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(asfalto?4:(obra?2:0)+Number(piedra)).toFixed(1)+',bvec2('+extremos.join(',')+'),mejor);'
 
 const calles = /* glsl */ `
   float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
@@ -96,11 +102,17 @@ const calles = /* glsl */ `
     } else if(epoca<5.5 && abs(q.x-7964.)<40. && abs(q.y-7260.)<20.) {
       ${obras.filter(t=>t.hasta===6).map(seg).join('\n')}
     }
+    if(abs(q.x-7475.)<255. && abs(q.y-10177.)<40.) {
+      ${ASFALTO_PARAISO.map(seg).join('\n')}
+    }
     if(mejor.w<=0.)return base;
     vec2 uv=mejor.xy;
     float polvo=granoPiso(floor(p*9.));
     vec3 firme=vec3(.48,.435,.36)*(.93+.12*polvo);
-    if(mejor.z>2.5){
+    if(mejor.z>3.5){
+      float grano=(polvo-.5)*(1.-smoothstep(.025,.09,px));
+      firme=vec3(.285,.278,.264)*(1.+.09*grano);
+    } else if(mejor.z>2.5){
       firme=guijarros(EMPEDRADO,p,px,abs(uv.y));
     } else if(mejor.z>1.5){
       float junta=abs(fract(uv.x/3.)-.5)*3.;
@@ -153,6 +165,10 @@ function hitos(material) {
     .replace(/* glsl */ `vec3 tono = vColor;`, /* glsl */ `vec3 tono = vColor;
     float anchoPixel = length(fwidth(vMundo.xz));
     float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
+    if (es(${MAT.MACADAM}.0)) {
+      float grava = azar2(floor(vMundo.xz * 10.0)) - .5;
+      tono *= 1.0 + detallePiso * .33 * grava * (1.0 - smoothstep(.03,.1,anchoPixel));
+    }
     tono = acabadoHito(tono, anchoPixel, detallePiso, es(${MAT.ESTIPITE}.0),
       es(${MAT.FRONDAS}.0), es(${MAT.CAMINO}.0), es(${MAT.BALASTO}.0));
     `)

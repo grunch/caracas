@@ -19,3 +19,27 @@ test('solo se infieren materiales a partir de pares de esquinas identificados', 
     }
   }
 })
+
+test('El Paraíso ilustra el asfalto solo en el tramo medido y después de 1926', async () => {
+  const { ASFALTO_PARAISO } = await import('../../src/graficos/pavimentos.js')
+  expect(ASFALTO_PARAISO.map(t => t.a)).toEqual([[7230,10203],[7420,10182]])
+  expect(ASFALTO_PARAISO.at(-1).b).toEqual([7720,10150])
+  for (const tramo of ASFALTO_PARAISO) {
+    expect(tramo).toMatchObject({ ancho: 4, desde: 5, hasta: 7, confianza: 'interpretación', asfalto: true })
+    expect(tramo.fuente).toContain('CILENTO.pdf')
+  }
+})
+
+test('el macadam conserva el ancho y la vida de San Martín sin aplicarlo a las demás vías', async () => {
+  const { corredores } = await import('../../src/hitos/datos/corredores.js')
+  const { MAT } = await import('../../src/hitos/lienzo.js')
+  const salidas = corredores.filter(c => c.id.startsWith('salida-'))
+  expect(MAT.MACADAM).toBeGreaterThan(MAT.VANO)
+  const macadam = salidas.filter(c => c.partes[0].mat === MAT.MACADAM)
+  expect(macadam.map(c => c.id)).toEqual(['salida-san-martin', 'salida-san-martin-razetti', 'salida-san-martin-suroeste'])
+  for (const c of macadam) {
+    expect([c.nace, c.muere]).toEqual([5, 0])
+    expect(c.fuente).toContain('obras-publicas')
+    expect(c.verificar.join(' ')).toContain('inferido')
+  }
+})
