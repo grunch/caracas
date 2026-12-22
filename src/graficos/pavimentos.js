@@ -13,7 +13,7 @@ export const PAVIMENTOS = [
 export function coordenadasDeTramo({a,b},p) {
   const x=b[0]-a[0], z=b[1]-a[1], l=Math.hypot(x,z)
   const u=p[0]-a[0], v=p[1]-a[1], s=(x*u+z*v)/l
-  return s<0 || s>l+1e-6 ? null : [s*.5+0,(x*v-z*u)*.5+0]
+  return s<0 || s>l+1e-6 ? null : [s*.5+0,(x*v-z*u)/l*.5+0]
 }
 
 const tierra = /* glsl */ `
