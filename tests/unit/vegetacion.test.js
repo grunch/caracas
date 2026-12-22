@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest'
-import { Group, Matrix4, PerspectiveCamera, InstancedMesh, InstancedBufferAttribute, BoxGeometry, ShaderMaterial } from 'three'
+import { ShaderLib, Group, Matrix4, PerspectiveCamera, InstancedMesh, InstancedBufferAttribute, BoxGeometry, ShaderMaterial } from 'three'
 import { ampliarBosque, paisaje, ramaje } from '../../src/graficos/vegetacion.js'
 import { crearMaterialCiudad } from '../../src/material.js'
 
@@ -36,7 +36,16 @@ test('solo se amplían los árboles cercanos y se respeta la vida corregida tras
 test('el paisaje opera en valleColor antes de la orilla',()=>{
  const {material}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
  paisaje(material)
- const s={fragmentShader:material.fragmentShader}
+ const s={...ShaderLib.lambert,uniforms:{}}
  material.onBeforeCompile(s)
  expect(s.fragmentShader).toContain('estrato')
+})
+
+import { capitolio } from '../../src/hitos/capitolio.js'
+import { MAT } from '../../src/hitos/lienzo.js'
+test('el fuste y las frondas de los chaguaramos conservan su identidad al agrupar el hito',()=>{
+ const tipos=new Set()
+ capitolio({geo(g,{mat}){tipos.add(mat);g.dispose()}},{anio:1911,componente:'palmas'})
+ expect(tipos.has(MAT.FRONDAS)).toBe(true)
+ expect(tipos.has(MAT.ESTIPITE)).toBe(true)
 })
