@@ -591,6 +591,7 @@
      "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
+     "puntos": [[9346.55,10061.4],[9363.9,10071.25],[9381.7,10080.45],[9399.1,10090.3],[9416.45,10100.25],[9433.9,10110.05],[9451.45,10119.7],[9486.15,10139.55],[9503.8,10148.95],[9521.3,10158.65]],
      "medible": false,
      "recorte": {"caja":[9200,9900,9700,10250]},
      "lectura": "Rótulo «Camino del Valle» en (9330–9550, 10030–10160), entre las dos líneas de un doble trazo que sale en curva de la calle del puente n.º 14, hacia (9294, 10000), y baja al sureste hasta la esquina sur del cerco de la «Estación del Ferrocarril del Valle», en (9521, 10159), donde se junta con la calle del puente n.º 15 y sigue al marco de la hoja. Medido en diez perfiles: de 9,6 a 10,4 m, unos 10 m de línea a línea, con las letras entre las dos; la línea del noreste es también el cerco de la estación, pero la vía se separa. No se dibuja: el punto de control del calce más cercano está a unos 430 m, al norte del Guaire, y su lugar es una extrapolación (docs/camino-valle-270.md)."
@@ -606,8 +607,9 @@
      "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
+     "puntos": [[9639.75,10160],[9630.5,10180],[9622,10200],[9613.75,10220],[9606,10240],[9599.75,10260],[9593.75,10280],[9587.75,10300],[9584,10320],[9581.25,10340],[9580.5,10360],[9577,10380],[9576,10400],[9575.5,10420],[9575.25,10440],[9575,10460],[9576.75,10480],[9578.75,10500],[9580.5,10520],[9582.5,10540]],
      "medible": false,
-     "recorte": {"caja":[9300,8900,10200,10500]},
+     "recorte": {"caja":[9300,8900,10200,10560]},
      "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo». Al sur de las casas, de (9640, 10160) a (9582, 10540), el plano dibuja solo su orilla oeste en negro y la línea roja del tranvía donde iría la del este, de 8 a 10 m una de otra (veinte filas). De y 10160 a y 10378, donde termina el eje L1772-0084, ese medio va a 14 m o menos de él; de y 10360 a y 10520, donde se midió la calle de 1936, queda de 41 a 46 m al oeste de ella: los puntos de control del calce están de unos 220 a 380 m. No se dibuja (docs/camino-valle-270.md)."
     },
     {
@@ -621,6 +623,7 @@
      "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
+     "puntos": [[9674,10360],[9662,10420],[9660.5,10440],[9659,10460],[9659.5,10480],[9660.5,10500],[9662.5,10520]],
      "medible": false,
      "recorte": {"caja":[9600,10300,9720,10560]},
      "lectura": "La calle que baja de Roca Tarpeya al sur, junto al rótulo «El Portachuelo», hacia El Peaje: su medio, leído por filas entre sus dos orillas (de 7,5 a 10 m), va de (9674, 10360) a (9663, 10520). Que sea el camino de El Valle es una inferencia por el rumbo. Es el plano base: no tiene error de calce, pero el sitio no la dibuja como camino, porque en 1936 es una calle entre manzanas (docs/camino-valle-270.md)."
