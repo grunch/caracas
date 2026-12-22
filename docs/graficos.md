@@ -4,6 +4,8 @@
 
 El selector se lee al abrir la página. La visita normal usa los nuevos acabados, el detalle colonial y las capas de La Torre. La arquitectura por época reside en el paquete de datos y se comparte entre variantes. El nombre interno `experimental` conserva los enlaces anteriores. En la consola del navegador se puede consultar `window.lab.graficos` una vez iniciado el visor.
 
+Los [materiales de la ciudad](superficies.md) se ven en color al entrar. En liviano se conservan los motivos grandes. Mínimo, clásico y los dos comparadores usan el acabado anterior.
+
 | Consulta | `modo` | Piloto colonial |
 |---|---|---|
 | Sin parámetro | `experimental` | Una capa |

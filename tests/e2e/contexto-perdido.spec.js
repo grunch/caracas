@@ -64,3 +64,34 @@ test('una pestaña nueva no hereda las pérdidas de otra', async ({ page, contex
   await otra.waitForFunction(() => window.lab?.ready === true)
   expect(await nivel(otra)).toBe('completo')
 })
+
+// Simular el aviso sin invalidar el controlador de la máquina de pruebas.
+function avisarPerdida() {
+  document.querySelector('#view canvas').dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+}
+
+for (const duranteCarga of [true, false]) {
+  const momento = duranteCarga ? 'durante la carga de las capas' : 'con la ciudad lista'
+  test(`perder el contexto ${momento} detiene el dibujo hasta la recarga`, async ({ page }) => {
+    if (duranteCarga) {
+      await page.route('**/src/graficos/capas.js*', async ruta => {
+        await page.evaluate(avisarPerdida)
+        await ruta.continue()
+      })
+    }
+    await page.goto('/?sinintro&minimo&sinsw')
+    await page.waitForFunction(() => window.lab?.ready)
+    if (!duranteCarga) await page.evaluate(avisarPerdida)
+    const envios = await page.evaluate(async () => {
+      const { renderer, pedirCuadro } = window.lab
+      const cuadro = () => new Promise(resolve => requestAnimationFrame(resolve))
+      // También hay que parar los envíos de geometría en los cuadros de reposo.
+      let llamadas = 0
+      renderer.render = () => { llamadas++ }
+      pedirCuadro(2)
+      for (let i = 0; i < 4; i++) await cuadro()
+      return llamadas
+    })
+    expect(envios).toBe(0)
+  })
+}

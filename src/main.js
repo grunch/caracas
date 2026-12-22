@@ -15,6 +15,7 @@ import { pedirCiudad } from './ciudad-pedido.js'
 import { levantarCentro } from './centro-pedido.js'
 import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
 import { trabajadorUnico } from './trabajador-unico.js'
+import { nivelSuperficies } from './graficos.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
@@ -159,6 +160,9 @@ let esperaDelContexto = 0
 let alVolver = null // qué hacer cuando vuelva el contexto; la pérdida se anota una sola vez, al perderlo
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault()
+  // El contexto restaurado ya no tiene los buffers cedidos a la GPU.
+  // Hasta la recarga, tampoco se pueden subir baldosas en cuadros de reposo.
+  renderer.setAnimationLoop(null)
   laboratorio?.cerrar()
   alVolver ??= alPerder({ minimo, almacen: pestaña, perdidas })
   esperaDelContexto = setTimeout(avisarSinMemoria, ESPERA_DEL_CONTEXTO_MS)
@@ -203,7 +207,10 @@ const terrazas = terrazasDeHitos(HITOS_LIVIANOS, coords)
 const relieveU = uniformsRelieve(hoja, terrazas)
 relieveU.uExageracion.value = Number(params.get('exagerar')) || EXAGERACION
 let relieve = null
-const ciudad = crearMaterialCiudad({ plano: meta.plano, metro: meta.plano.metro, mapa: cuadriculaProvisoria(), relieve: relieveU })
+const ciudad = crearMaterialCiudad({
+  plano: meta.plano, metro: meta.plano.metro, mapa: cuadriculaProvisoria(), relieve: relieveU,
+  superficies: nivelSuperficies(params, { minimo, liviano }),
+})
 // el cielo de los recorridos, solo a pie, en coche o en avión: papel en tinta, celeste en color (src/cielo.js)
 const cielo = crearCielo({ U: ciudad.U })
 scene.add(cielo.malla)
@@ -931,7 +938,8 @@ let ticDibujado = -2
 let racha = 0
 const RACHA_DE_MOVIMIENTO = 4
 let msDibujado = 0
-renderer.setAnimationLoop((t) => {
+// El contexto también puede perderse mientras se esperan las capas.
+if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   reloj.update(t)
   const dt = pasoDeCuadro(reloj.getDelta(), porSoftware)
   // (activo solo puede estar un modo que ya llegó: `.modo` es el de verdad)
