@@ -22,6 +22,8 @@ test('solo se amplían los árboles cercanos y se respeta la vida corregida tras
   ampliarBosque(grupo,false)
   expect(grupo.actualizar(opciones)).toBe(42)
   const m=grupo.children.at(-1)
+  cerca.setMatrixAt(1,new Matrix4().makeTranslation(0,0,6))
+  grupo.actualizar(opciones)
   expect(m.count).toBe(1)
   expect(m.castShadow).toBe(false)
   a.setY(0,5)
