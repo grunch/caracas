@@ -1,0 +1,103 @@
+// La medida de alineación de los hitos (#961, R3 y R13 de specs/13) con una calle sintética: eje horizontal en y = 0,
+// 1 px = 1 m, las casas al sur (y > 0) con la fachada a 4 m del eje.
+import { describe, expect, test } from 'vitest'
+import { TOLERANCIA_M, frentesDeHito, clasificar, claveDe, compararConRegistro } from '../../tools/alineacion-hitos-lib.mjs'
+
+const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+const casa = (techo, ...caja) => {
+  const [a, b, c, d] = rect(...caja)
+  return [{ techo, puntos: [a, b, c] }, { techo, puntos: [a, c, d] }]
+}
+const calle = { tramo: 'T1', puntos: [[0, 0], [100, 0]] }
+const vecinas = [...casa(1, 0, 4, 30, 20), ...casa(2, 70, 4, 100, 20)]
+const medir = (planta, casas = vecinas, ejes = [calle]) => frentesDeHito({ poligonos: [planta], triangulos: casas, ejes, metro: 1 })
+
+describe('frentesDeHito', () => {
+  test('un hito alineado con sus vecinas no se sale ni se hunde', () => {
+    const [f] = medir(rect(35, 4, 65, 30))
+    expect(f).toMatchObject({ tramo: 'T1', lineaM: 4, hitoM: 4, saleM: 0, delante: [] })
+    expect(clasificar(f)).toEqual([])
+  })
+
+  test('un hito que pasa la línea sale, aunque cruce el eje de la calle', () => {
+    const [f] = medir(rect(35, -4.5, 65, 45))
+    expect(f.hitoM).toBeCloseTo(-4.5)
+    expect(f.saleM).toBeCloseTo(8.5)
+    expect(clasificar(f)).toEqual(['sale', 'calzada'])
+  })
+
+  test('un hito retirado de la línea se hunde', () => {
+    const [f] = medir(rect(35, 10.2, 65, 30))
+    expect(f.saleM).toBeCloseTo(-6.2)
+    expect(clasificar(f)).toEqual(['hundido'])
+  })
+
+  test('cuenta las casas que quedan entre el hito y la calle, con su frente', () => {
+    const [f] = medir(rect(35, 10, 65, 30), [...vecinas, ...casa(9, 40, 4, 50, 9)])
+    expect(f.delante).toEqual([{ techo: 9, frenteM: 10 }])
+    expect(f.lineaM).toBe(4)
+    expect(clasificar(f)).toEqual(['hundido', 'casa delante'])
+  })
+
+  test('mide igual con el hito al otro lado de la calle', () => {
+    const alNorte = [...casa(1, 0, -20, 30, -4), ...casa(2, 70, -20, 100, -4)]
+    const [f] = medir(rect(35, -30, 65, -2), alNorte)
+    expect(f.saleM).toBeCloseTo(2)
+  })
+
+  test('las casas de la acera de enfrente no dan la línea', () => {
+    const [f] = medir(rect(35, 4, 65, 30), casa(3, 0, -20, 100, -7))
+    expect(f.lineaM).toBeNull()
+    expect(f.saleM).toBeNull()
+    expect(clasificar(f)).toEqual([])
+  })
+
+  test('sin vecinas en su tramo, toma la línea del tramo que sigue derecho', () => {
+    const corto = { tramo: 'T1', puntos: [[35, 0], [65, 0]] }
+    const sigue = { tramo: 'T2', puntos: [[65, 0], [120, 0]] }
+    const dobla = { tramo: 'T3', puntos: [[35, 0], [35, 60]] }
+    const [f] = medir(rect(36, 3, 64, 30), casa(2, 70, 4, 118, 20), [corto, sigue, dobla]).filter((x) => x.tramo === 'T1')
+    expect(f).toMatchObject({ lineaM: 4, saleM: 1 })
+  })
+
+  test('sin vecinas, sobre la calzada también falla', () => {
+    const [f] = medir(rect(35, 1, 65, 30), [])
+    expect(f.lineaM).toBeNull()
+    expect(clasificar(f)).toEqual(['calzada'])
+  })
+
+  test('un tramo que queda lejos o apenas roza el hito no es un frente suyo', () => {
+    expect(medir(rect(35, 40, 65, 60))).toEqual([])
+    expect(medir(rect(98, 4, 130, 30))).toEqual([])
+  })
+
+  test('no toca sus entradas', () => {
+    const planta = Object.freeze(rect(35, 4, 65, 30).map(Object.freeze))
+    expect(() => medir(planta, Object.freeze([...vecinas]))).not.toThrow()
+  })
+})
+
+test('la tolerancia es la de R3', () => {
+  expect(TOLERANCIA_M).toBe(0.5)
+  expect(clasificar({ hitoM: 3.5, lineaM: 4, saleM: 0.5, delante: [] })).toEqual([])
+  expect(clasificar({ hitoM: 3.4, lineaM: 4, saleM: 0.6, delante: [] })).toEqual(['sale'])
+})
+
+describe('compararConRegistro', () => {
+  const fila = { hito: 'a', año: 1772, tramo: 'T1', fallas: ['sale'], saleM: 2, hitoM: 2, delante: [] }
+  const reg = [{ clave: claveDe(fila), fallas: ['sale'], saleM: 2 }]
+
+  test('lo registrado no falla y lo nuevo sí', () => {
+    expect(compararConRegistro([fila], reg)).toEqual({ nuevas: [], resueltas: [] })
+    expect(compararConRegistro([fila], []).nuevas).toEqual([fila])
+  })
+
+  test('una falla registrada que empeora, o suma otra clase, falla', () => {
+    expect(compararConRegistro([{ ...fila, saleM: 3 }], reg).nuevas).toHaveLength(1)
+    expect(compararConRegistro([{ ...fila, fallas: ['sale', 'calzada'] }], reg).nuevas).toHaveLength(1)
+  })
+
+  test('lo registrado que ya no falla se avisa para sacarlo', () => {
+    expect(compararConRegistro([{ ...fila, fallas: [] }], reg).resueltas).toEqual([reg[0].clave])
+  })
+})
