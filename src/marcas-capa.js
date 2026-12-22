@@ -108,6 +108,11 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
         e.nota.textContent = v.nota
         e.raiz.classList.toggle('con-nota', Boolean(v.nota))
       }
+      if (e.aproximada !== v.aproximada) {
+        e.aproximada = v.aproximada
+        e.raiz.classList.toggle('aprox', Boolean(v.aproximada))
+        e.boton.title = v.aproximada || '' // también es la descripción que lee el lector de pantalla
+      }
       e.raiz.style.transform = `translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px)`
       e.raiz.style.setProperty('--o', v.opacidad.toFixed(2))
       if (!e.ver) {

@@ -9,6 +9,7 @@
  *     nivel: 1–3, alto? (m), radio? (m), clase?, nota?, fuente, dudas? }
  */
 import { visibleEn, vivo, epocaAqui, PRIMERA_EPOCA } from './epocas.js'
+import { nombresDe } from './marcas-filas.js'
 
 const ULTIMA_EPOCA = 6
 
@@ -32,35 +33,13 @@ export const HILO_PX = 26
 /** Aire entre carteles, y entre un cartel y el punto de otra marca. */
 export const MARGEN_PX = 5
 const RADIO_PUNTO_PX = 5
-const RADIO_M = 30
+/** Alto (m) del punto de un rótulo aproximado: el de una casa, no el del edificio que vino después. */
+const ALTO_APROXIMADA_M = 5
 
 const esEpoca = (e) => Number.isInteger(e) && e >= PRIMERA_EPOCA && e <= ULTIMA_EPOCA
 
-/** Los nombres de una fila como lista ordenada [{ desde, nombre, nota }]. */
-function nombresDe(f, nace) {
-  const lista = f.nombres ?? [[nace, f.nombre, f.nota]]
-  return lista.map(([desde, nombre, nota]) => Object.freeze({ desde, nombre, nota: nota ?? f.nota ?? '' }))
-}
-
-/**
- * Filas de datos → marcas listas para dibujar: posición en metros del mundo, vida y nombres resueltos.
- * Las que apuntan a un hito (`hito`) toman de él la posición y, si no traen la suya, la época en que nace.
- */
-export function normalizarMarcas(filas, { hitos = [], coords }) {
-  const porId = new Map(hitos.map((h) => [h.id, h]))
-  return Object.freeze(filas.map((f, orden) => {
-    const hito = f.hito ? porId.get(f.hito) : null
-    if (f.hito && !hito) throw new Error(`marca ${f.id}: hito desconocido "${f.hito}"`)
-    const [px, py] = [f.x ?? hito?.x, f.y ?? hito?.y]
-    const nace = f.nace ?? hito?.nace ?? PRIMERA_EPOCA
-    const { x, z } = coords.aMundo(px, py)
-    return Object.freeze({
-      id: f.id, orden, px, py, x, z, nace, naceHito: hito?.nace ?? nace, muere: f.muere ?? 0, nivel: f.nivel,
-      alto: f.alto ?? 0, radio: f.radio ?? RADIO_M, hito: f.hito ?? null,
-      nombres: Object.freeze(nombresDe(f, nace)), fuente: f.fuente, dudas: f.dudas ?? '',
-    })
-  }))
-}
+/** Las filas y su forma, en src/marcas-filas.js: el visor las pide con los datos, no en el JS de entrada. */
+export { normalizarMarcas } from './marcas-filas.js'
 
 /** Revisa las filas contra la hoja ({ ancho, alto } en píxeles) y los hitos; devuelve la lista de problemas. */
 export function validarMarcas(filas, { hitos = [], plano }) {
@@ -176,11 +155,12 @@ export function calcularMarcas(marcas, {
     const opacidad = presenciaEn(marca, e)
     const rige = nombreEn(marca, e)
     if (opacidad <= 0.01 || !rige) continue
-    const y3 = altura(marca.x, marca.z) + marca.alto * sube(distPlaza) * opacidad
+    const aproximada = marca.aproximada?.[Math.round(e)]
+    const y3 = altura(marca.x, marca.z) + (aproximada ? ALTO_APROXIMADA_M : marca.alto) * sube(distPlaza) * opacidad
     const p = aPantalla(matriz, marca.x, y3, marca.z, vista.ancho, vista.alto)
     if (!p.visible) continue
     const punto = { x: p.x, y: p.y }
-    candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, ...punto, opacidad, caja: cajaDe(punto, medir(rige.nombre, marca.nivel, marca.id === abierta)) })
+    candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, aproximada, ...punto, opacidad, caja: cajaDe(punto, medir(rige.nombre, marca.nivel, marca.id === abierta)) })
   }
   return { nivel, visibles: despejar(candidatas, { previas, primera: abierta }) }
 }
