@@ -1,4 +1,5 @@
 // Ensayo local para #663. Uso: node tools/rendimiento/medir-zonas.mjs public/datos
+import { baldosasDeZona } from './zonas-navegador.mjs'
 import { readFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -49,7 +50,7 @@ function huellas(datos, plano, soloBaldosas) {
   return resultado
 }
 
-function medir(directorio, verificar) {
+export function medir(directorio, verificar, recibir = () => {}) {
   const { plano } = JSON.parse(readFileSync(join(directorio, 'ciudad.json')))
   const entero = readFileSync(join(directorio, 'ciudad.pak'))
   const inicio = performance.now()
@@ -66,12 +67,12 @@ function medir(directorio, verificar) {
     const partes = recortarCiudad(ciudad, conMargen)
     const filas = Object.entries(partes).map(([nombre, datos]) => [nombre, { datos, registro: REGISTROS_DEL_PAK[nombre] }])
     const pak = codificarPak(Object.fromEntries(filas))
+    recibir(id, pak)
     const t = performance.now()
     const copia = leerPak(pak)
     msZonas += performance.now() - t
     if (verificar) {
-      const [i, j] = id.split(',').map(Number)
-      const baldosas = [-1, 0].flatMap(dx => [-1, 0].map(dy => [2 * i + dx, 2 * j + dy].join(',')))
+      const baldosas = baldosasDeZona(id)
       for (const [clave, hash] of huellas(copia, plano, baldosas)) observadas.set(clave, hash)
     }
     techosConMargen += copia.techos.length / 4
