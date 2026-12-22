@@ -1,3 +1,4 @@
+import { instalarAgua } from './riberas.js'
 import { instalarLuz, gradacion } from './iluminacion.js'
 import { ampliarBosque, paisaje } from './vegetacion.js'
 import { instalarPavimentos } from './pavimentos.js'
@@ -23,6 +24,7 @@ export async function cargarCapas({ params, minimo, cielo, conTorre, conLaborato
   const entorno = conAcabados && !conTorre ? instalarPavimentos(ciudad) : null
   if(entorno) { paisaje(ciudad.material); entorno.bosque=m=>ampliarBosque(m,opciones.liviano) }
   if(entorno) { instalarLuz(ciudad,cielo); entorno.gradacion=gradacion }
+  if(entorno) instalarAgua(ciudad,entorno,params,pedirCuadro)
   if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
   const detalle = arquitectura.ampliarDetalle(piloto, opciones)
   torre?.usarDetalleGeneral()

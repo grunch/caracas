@@ -60,6 +60,8 @@ const VERTICE = /* glsl */ `
   }`
 
 const FRAGMENTO = /* glsl */ `
+  uniform float uAnchoOla;
+  ${GLSL_EPOCAS}
   uniform float uColor; uniform vec3 uLuzSol, uCielo, uTierra, uPapel;
   varying vec3 vNormal, vMundo, vColor; varying vec2 vUv; varying float vExiste, vSube, vAlto;
   flat varying float vMat;
@@ -83,12 +85,6 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
-#ifdef PAVIMENTOS
-    float anchoPixel = length(fwidth(vMundo.xz));
-    float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
-    tono = acabadoHito(tono, anchoPixel, detallePiso, es(${glsl(MAT.ESTIPITE)}),
-      es(${glsl(MAT.FRONDAS)}), es(${glsl(MAT.CAMINO)}), es(${glsl(MAT.BALASTO)}));
-#endif
     float trazo = 0.0; // tinta que el material pone por su cuenta (barrotes, juntas, agujas del reloj)
     float claro = 0.0; // 1: en tinta no se raya por oscuro (el material ya puso su trazo)
 

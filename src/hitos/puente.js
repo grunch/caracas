@@ -173,7 +173,7 @@ export function puente(p, { id, anio, largo = null, vano = null, anchoCauce = 0,
     if (vano) {
       const suelo = sueloDelPuente(lecho, vano, anchoCauce, agua, sesgoAgua)
       if (suelo.orilla) r.geo(suelo.orilla, { color: SUELO_VERDE, mat: MAT.JARDIN }) // un lecho que es todo agua no tiene orilla
-      if (suelo.agua) r.geo(suelo.agua, { color: AGUA, mat: MAT.LISO })
+      if (suelo.agua) r.geo(suelo.agua, { color: AGUA, mat: MAT.AGUA })
     }
     // a ras, el puente va sobre un terraplén que sigue la rasante: el tablero no se hunde en el suelo ni vuela
     if (aRas) r.geo(new BoxGeometry(aRas[1] - aRas[0], ALTO_TERRAPLEN_M, anchoRas).translate((aRas[0] + aRas[1]) / 2, TOPE_TERRAPLEN_M - ALTO_TERRAPLEN_M / 2, 0), { color: SUELO_VERDE, mat: MAT.JARDIN })
