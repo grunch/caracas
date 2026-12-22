@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute,
+  Frustum, Matrix4, Sphere, BufferGeometry, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute,
   InstancedMesh, ShaderMaterial, Vector3,
 } from 'three'
 
@@ -80,11 +80,13 @@ export function ampliarBosque(grupo,liviano) {
   m.visible=m.frustumCulled=false
   grupo.add(m)
   const actualizar=grupo.actualizar, ojo=new Vector3()
+  const vista=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
   grupo.actualizar=op=>{
     const cuenta=actualizar(op)
     m.visible=false
     if(op.color!==1) return cuenta
     ojo.setFromMatrixPosition(op.camara.matrixWorld)
+    vista.setFromProjectionMatrix(matriz.multiplyMatrices(op.camara.projectionMatrix,op.camara.matrixWorldInverse))
     const focal=op.altoPx/(2*Math.tan(op.camara.fov*Math.PI/360))
     const alcance=liviano?45:96, candidatos=[]
     for(const {cerca,caja:b} of grupo.userData.grupos) {
@@ -95,7 +97,10 @@ export function ampliarBosque(grupo,liviano) {
         const j=i*16, x=a[j+12], z=a[j+14], r=a[j]
         const d2=(x-ojo.x)**2+(z-ojo.z)**2
         if(d2>alcance**2) continue
-        const d=Math.sqrt(d2+(ojo.y-(op.alturaEn?.(x,z)??0)-r*1.5)**2)
+        esfera.center.set(x,(op.alturaEn?.(x,z)??0)+1.5*r,z)
+        esfera.radius=2*r
+        if(!vista.intersectsSphere(esfera)) continue
+        const d=ojo.distanceTo(esfera.center)
         if(d<alcance && r*focal>d*(liviano?26:14)) candidatos.push({cerca,i,d})
       }
     }
