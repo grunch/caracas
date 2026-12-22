@@ -42,3 +42,19 @@ def test_ninguna_planta_de_la_ciudad_universitaria_queda_fuera_de_las_reservas()
     assert len(plantas)>=15
     fuera=[i for i,p in plantas if not any(p.buffer(0).intersection(r).area>0 for r in reservas)]
     assert fuera==[]
+
+def test_reservas_de_hitos_en_1946_incluyen_fases_vivas_y_conservan_la_escala():
+    from mapa_1946 import reservas_de_hitos
+    def cuadro(x):
+        return [[x, 0], [x+20, 0], [x+20, 20], [x, 20]]
+    hitos = [
+        {'nace': 1, 'suprime': [], 'suprimePorEpoca': [
+            {'nace': 1, 'muere': 6, 'poligono': cuadro(0)},
+            {'nace': 6, 'muere': 0, 'poligono': cuadro(20)}]},
+        {'nace': 3, 'planta': [cuadro(40)]},
+        {'nace': 1, 'muere': 6, 'suprime': [cuadro(60)]},
+        {'nace': 1, 'suprime': [cuadro(80)], 'suprimePorEpoca': [{'poligono': cuadro(100)}]},
+        {'nace': 7, 'suprime': [cuadro(120)]},
+    ]
+    reservas = reservas_de_hitos(hitos)
+    assert sorted(p.bounds for p in reservas) == [(x, 0, x+10, 10) for x in [10, 20, 40, 50]]
