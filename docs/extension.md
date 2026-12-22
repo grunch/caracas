@@ -20,3 +20,9 @@ Se ejecutó la [auditoría](auditoria-viviendas.md) en el paquete completo datos
 Se utiliza la distancia al centro de cada celda, su radio efectivo y un margen de ocho metros para sincronizar con la ola del visor. Se descartan los lotes caducados antes de reconstruir detalles. Mientras pasa el frente queda la fachada del generador. El mobiliario y los habitantes usan el entorno próximo de cámara. El regreso a tinta y Hoy vacía las celdas de color. Las sombras se invalidan al retirar o crear mallas.
 
 En la prueba de navegador se avanza de 1772 a 1946 y se vuelve a 1772. Se compara la cuenta de instancias al estabilizarse cada corte desde la misma cámara frente a La Torre. Después se elige en rápida sucesión 1936, 1843, 1946, 1889 y 1911. Debe quedar la cuenta de 1911. La prueba acelera la parte final de la ola en el recorrido secuencial. La ráfaga usa la duración normal.
+
+### La Torre a pie
+
+Los vanos existentes de las sedes de estilo balcón conservan la triangulación y el límite del arco. Se distingue el rectángulo de cada hoja, el arco y la banda opaca del antepecho mediante coordenadas UV. El acabado de los altos lleva reflejo de vidrio, particiones y hierro. El bajo lleva una zona de madera, un dintel y un abanico radial en el arco. El color, los herrajes y la subdivisión son interpretación artística. La fuente de la forma y los cortes es el [estudio de la esquina](esquina-la-torre.md). Las barandas son un dibujo sobre la pieza opaca del modelo, sin huecos físicos.
+
+[Antes en 1936](capturas/g12/base-la-torre-1936.webp) · [Después en 1936](capturas/g12/actual-la-torre-1936.webp)
