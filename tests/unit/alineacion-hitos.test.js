@@ -86,7 +86,7 @@ test('la tolerancia es la de R3', () => {
 
 describe('compararConRegistro', () => {
   const fila = { hito: 'a', año: 1772, tramo: 'T1', fallas: ['sale'], saleM: 2, hitoM: 2, delante: [] }
-  const reg = [{ clave: claveDe(fila), fallas: ['sale'], saleM: 2 }]
+  const reg = [{ clave: claveDe(fila), fallas: ['sale'], saleM: 2, hitoM: 2, delanteM: 0 }]
 
   test('lo registrado no falla y lo nuevo sí', () => {
     expect(compararConRegistro([fila], reg)).toEqual({ nuevas: [], resueltas: [] })
@@ -96,6 +96,20 @@ describe('compararConRegistro', () => {
   test('una falla registrada que empeora, o suma otra clase, falla', () => {
     expect(compararConRegistro([{ ...fila, saleM: 3 }], reg).nuevas).toHaveLength(1)
     expect(compararConRegistro([{ ...fila, fallas: ['sale', 'calzada'] }], reg).nuevas).toHaveLength(1)
+  })
+
+  test('avanzar más sobre la calzada falla aunque no haya vecinas con qué comparar', () => {
+    const sola = { ...fila, fallas: ['calzada'], saleM: null, hitoM: 1.5 }
+    const registro = [{ clave: claveDe(sola), fallas: ['calzada'], saleM: null, hitoM: 1.5, delanteM: 0 }]
+    expect(compararConRegistro([sola], registro).nuevas).toEqual([])
+    expect(compararConRegistro([{ ...sola, hitoM: -10 }], registro).nuevas).toHaveLength(1)
+  })
+
+  test('más frente tapado por casas también falla', () => {
+    const tapado = { ...fila, fallas: ['casa delante'], saleM: 0, delante: [{ techo: 1, frenteM: 7 }] }
+    const registro = [{ clave: claveDe(tapado), fallas: ['casa delante'], saleM: 0, hitoM: 2, delanteM: 7 }]
+    expect(compararConRegistro([tapado], registro).nuevas).toEqual([])
+    expect(compararConRegistro([{ ...tapado, delante: [{ techo: 1, frenteM: 7 }, { techo: 2, frenteM: 9 }] }], registro).nuevas).toHaveLength(1)
   })
 
   test('lo registrado que ya no falla se avisa para sacarlo', () => {
