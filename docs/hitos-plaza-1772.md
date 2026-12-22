@@ -130,5 +130,9 @@ La última columna sale de la misma copia desechable, con las cuatro ramas (#962
 quedan mal desde 1843 se miden contra los ejes de la red de 1936 (`C1936-1147` y `C1936-1083`), con casas del generador
 entre ellos y la iglesia. El edificio está donde lo dibuja el plano; lo que falta corregir son esas casas.
 
+**No son casas delante de la iglesia.** Los techos que la puerta cuenta en `C1936-1147` son los de la acera de enfrente: empiezan a 17,3 m del
+eje de la nave, y el muro está a 9,8 m, con unos 7,5 m de calle libre. Ese eje de 1936 pasa por dentro de la fila de enfrente. Lo que hay que
+corregir es el eje, no las casas. En el frente norte (1911 a 1946) no se comprobó.
+
 El rótulo «Convento de San Francisco» caía 18 m al oeste del convento, sobre casas. Ahora va en la crujía del norte, que el
 convento comparte con la Universidad de 1889.
