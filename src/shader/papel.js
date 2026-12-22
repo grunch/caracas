@@ -137,13 +137,17 @@ export const GLSL_PAPEL = /* glsl */ `
     // el papel, apenas manchado
     vec3 blanco = PAPEL_EN_BLANCO * (0.975 + 0.05 * ruidoValle(m / 240.0));
     // la ciudad: papel liso con las calles de la época (sin la hoja de 1936, I1772-008)
+    // y, si la época tiene cauces propios (aguaDeEpoca, src/shader/calles.js), sus aguas, que cortan la calle
+    calle *= 1.0 - aguaDeEpoca.z * s.r;
+    float aguas = aguasEn(s.r, ribera, wRibera);
     vec3 ciudad = mix(blanco, LAVADO_CALZADA, 0.6 * calle.x);
     ciudad = mix(ciudad, TINTA_PLUMA, 0.75 * calle.y);
+    ciudad = mix(ciudad, TINTA_PLUMA, 0.8 * aguas * aguaDeEpoca.z);
     if (tinte >= 1.0) return mix(ciudad, papel, talCual);
     // fuera de ella, el valle a pluma
     float galeria = smoothstep(0.03, 0.3, ribera) * (1.0 - smoothstep(0.3, 0.6, s.r));
     float seco = 1.0 - smoothstep(0.1, 0.4, max(s.r, ribera));
-    float pluma = max(max(0.8 * aguasEn(s.r, ribera, wRibera), matasEn(m, galeria, px)), seco * max(0.8 * laderasEn(m, vTerreno.x, vPendiente, px), pajonalEn(m, vTerreno.y, px)));
+    float pluma = max(max(0.8 * aguas, matasEn(m, galeria, px)), seco * max(0.8 * laderasEn(m, vTerreno.x, vPendiente, px), pajonalEn(m, vTerreno.y, px)));
     blanco = mix(blanco, TINTA_PLUMA, pluma * (1.0 - lineas));
     // entre el tinte y el blanco, las calles llegan antes que su lavado: el borde se va en dos tiempos
     vec3 c3 = mix(blanco, ciudad, tinte);

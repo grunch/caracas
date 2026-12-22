@@ -7,6 +7,10 @@ import { DataTexture, LinearFilter, RedFormat, Vector4 } from 'three'
  * cuántos metros faltan hasta el eje de calle más cercano (0 … DIST_MAX_M en 0 … 1). No se pega ningún
  * escaneo (eso lo prohibió T25b). Lo cargan src/calles-epoca.js y src/main.js; sin él, ninguna calle.
  *
+ * La misma textura trae, si la época tiene cauces propios (uCallesAgua = 1), su agua (G), que en su caja
+ * sustituye a la de la máscara de 1936 (#977, tools/agua-epoca-lib.mjs): no cuesta otra textura. Su ribera es el mismo
+ * canal en un nivel grueso del mipmap, como en uSuelo.
+ *
  * Es un muestreador más del fragment de la ciudad (14 con el de sombra, de los 16 que garantiza WebGL2):
  * ningún canal libre de las texturas que ya están tiene la resolución de una calle (crece.png va de a 8 m),
  * y una malla aparte no se apoyaría en el suelo, que el relieve hincha por vértice con su propia rejilla.
@@ -15,22 +19,29 @@ import { DataTexture, LinearFilter, RedFormat, Vector4 } from 'three'
 export const DIST_MAX_M = 10
 /** El núcleo de calzada que se dibuja (m): el ancho inferido del generador; el original no da anchos. */
 export const NUCLEO_M = 4
+/** Cuánto más grueso que el del punto es el nivel del mipmap con la ribera: el de uSuelo (3,5), con este texel algo menor. */
+export const SESGO_RIBERA = '3.7'
 /** Época de las calles cuando no hay ninguna: lejos de todas. */
 export const SIN_EPOCA = -10
 
 export const GLSL_CALLES = /* glsl */ `
-  uniform sampler2D uCalles; uniform vec4 uCallesRect; uniform float uCallesEpoca;
+  uniform sampler2D uCalles; uniform vec4 uCallesRect; uniform float uCallesEpoca, uCallesAgua;
   /**
    * La calle de la época en el punto de la hoja: x = cuánto es calzada, y = cuánto es su orilla (una línea
    * fina a cada lado). Cero fuera del rectángulo del campo y lejos de la época de las calles (rige con el
    * frente de la ola, como las casas). px = metros por píxel: de lejos la orilla se va y queda la calzada.
    */
   float distanciaAlEje = 0.;
+  vec3 aguaDeEpoca = vec3(0.0); // x agua, y ribera, z cuánto rigen aquí en vez de las de 1936; la pone calleEn
+  float cauceSeco = 0.0; // cuánto es ribera de 1936 donde rige el agua de la época; la pone src/material.js
   vec2 calleEn(vec2 hoja, float epoca, float px) {
     float rige = 1.0 - smoothstep(0.25, 0.5, abs(epoca - uCallesEpoca));
     vec2 local = (hoja - uCallesRect.xy) / (uCallesRect.zw - uCallesRect.xy);
     float adentro = step(0.0, local.x) * step(local.x, 1.0) * step(0.0, local.y) * step(local.y, 1.0);
-    float d = texture2D(uCalles, vec2(local.x, 1.0 - local.y)).r * ${DIST_MAX_M.toFixed(1)};
+    vec2 uvCampo = vec2(local.x, 1.0 - local.y);
+    vec2 campo = textureLod(uCalles, uvCampo, 0.0).rg; // la distancia no se promedia: siempre el nivel fino
+    aguaDeEpoca = vec3(campo.g, texture(uCalles, uvCampo, ${SESGO_RIBERA}).g, rige * adentro * uCallesAgua);
+    float d = campo.r * ${DIST_MAX_M.toFixed(1)};
     distanciaAlEje = d;
     const float MEDIA = ${(NUCLEO_M / 2).toFixed(1)};
     // el filo crece al alejarse, pero no hasta la distancia saturada: un texel sin calle (DIST_MAX_M) no es calzada
@@ -49,4 +60,5 @@ export const uniformsCalles = () => ({
   uCalles: { value: SIN_CALLES },
   uCallesRect: { value: new Vector4(0, 0, 1, 1) },
   uCallesEpoca: { value: SIN_EPOCA },
+  uCallesAgua: { value: 0 },
 })

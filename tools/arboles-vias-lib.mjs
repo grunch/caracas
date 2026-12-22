@@ -77,6 +77,15 @@ export function holguraM({ x, y, r }, linea, metro) {
   return (d - r) * metro - SEMIANCHO_VIA_M
 }
 
+/** El árbol sin las épocas de la máscara `quitadas`: una instancia por tramo de vida que le quede (ninguna, si nada). */
+export function sinEpocas(arbol, quitadas) {
+  const enPie = mascaraDeEpocas(arbol.nace, arbol.muere || EPOCAS_DE_VIDA)
+  const vida = vidaDeEpocas(enPie & ~quitadas, arbol.muere === 0, NINGUNA)
+  if (vida === NINGUNA) return []
+  const { nace, muere, hueco } = desempacarVida(vida)
+  return tramosDeVida(nace, muere, hueco).map((tramo) => ({ ...arbol, ...tramo }))
+}
+
 /** Los lados de todas las líneas en una rejilla de `celda` px, cada uno en las celdas de su caja agrandada `alcance` px. */
 function rejillaDeLados(lineas, celda, alcance) {
   const rejilla = new Map()
@@ -122,10 +131,7 @@ export function retirarArbolesDeVias(arboles, lineas, { metro, margenM = MARGEN_
       continue
     }
     for (let e = 0; e < EPOCAS_DE_VIDA; e++) if ((quitadas >> e) & 1) retiradosPorEpoca[e]++
-    const vida = vidaDeEpocas(enPie & ~quitadas, muere === 0, NINGUNA)
-    if (vida === NINGUNA) continue
-    const { nace: n, muere: m, hueco } = desempacarVida(vida)
-    for (const tramo of tramosDeVida(n, m, hueco)) salida.push({ ...arbol, ...tramo })
+    salida.push(...sinEpocas(arbol, quitadas))
   }
   return { arboles: salida, retiradosPorEpoca }
 }

@@ -113,6 +113,9 @@ const FRAGMENTO_COLOR = /* glsl */ `
     float rotulo = rotuloEn(uv);
     float pxMundo = max(fwidth(vMundo.x), fwidth(vMundo.z));
     vec2 calle = calleEn(uvPlano, epoca, pxMundo); // las calles de la época (src/shader/calles.js)
+    cauceSeco = aguaDeEpoca.z * smoothstep(0.0, 0.08, ribera); // por donde iba el de 1936, monte como en su orilla
+    enSuelo.r = mix(enSuelo.r, aguaDeEpoca.x, aguaDeEpoca.z); // donde la época tiene cauces propios, su agua
+    ribera = mix(ribera, aguaDeEpoca.y, aguaDeEpoca.z);
     float verde = max(verdeEn(uvPlano, epoca, pxMundo), verdeModernoEn(uvPlano, epoca, pxMundo)); // patios y terreno libre de la época (src/shader/suelo-manzanas.js)
     float wRibera = fwidth(ribera);
     // tinta: el suelo es la hoja de la época (src/shader/papel.js): papel liso con sus calles donde ya hay

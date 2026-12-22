@@ -12,7 +12,8 @@ const alSegmento = (x, y, [ax, ay], [bx, by]) => {
   const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0
   return Math.hypot(x - ax - t * dx, y - ay - t * dy)
 }
-const dentro = (x, y, [a, b, c]) => {
+/** ¿Está (x, y) en el triángulo? */
+export const dentro = (x, y, [a, b, c]) => {
   const s = (p, q) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])
   const [d1, d2, d3] = [s(a, b), s(b, c), s(c, a)]
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))
