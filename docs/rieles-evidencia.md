@@ -458,3 +458,9 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y e
 | 16 | secundaria sin referencias | 2004 | <https://gianfrancoperri.com/wp-content/uploads/2025/06/82-2004-historia-y-actualidad-de-los-tuneles-en-venezuela.pdf#page=3> |
 | 17 | terciaria | sin fecha; consultada el 2026-11-28 | <https://es.wikipedia.org/wiki/Gran_Ferrocarril_de_Venezuela> |
 | 18 | secundaria sin referencias | 2014 | <https://fundaayc.com/2014/11/18/1908-electrificacion-de-la-linea-el-valle-plaza-bolivar/> |
+
+### Trocha de la red de tracción animal
+
+La reseña de [Hechos Criollos](https://hechoscriollos.com/tranvias-en-venezuela/) atribuye 750 mm a las dos empresas, Tranvía Caracas y Tranvía Bolívar. Coincide con la medida que recoge este documento de [Morrison](https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html). No se obtiene esa medida del grosor del signo de Mestre.
+
+Sobre los ejes interpretados del plano de 1889, el visor representa la separación libre de 0,75 m. Conserva la cabeza gráfica estimada de 7 cm de la red posterior. Solo se unen los extremos de grado dos. Faltan los cambios de aguja y la posición de los apartaderos. La línea de vapor a El Valle queda fuera de esta regla. El servicio eléctrico mantiene los 1,067 m y sus fechas propias.
