@@ -318,9 +318,9 @@ export const PASOS = [
     // el verde de patios, solares y terreno libre de 1772, 1843 y 1889: distancia firmada a las manzanas del
     // generador de cada época, sin nada de 1936; el sitio anda igual sin él (suelo de tierra, como antes)
     id: 'suelo-manzanas',
-    entradas: ['tools/geo/referencias/1772-calles-1936.json', 'tools/geo/referencias/1772-plazuelas-1936.json', `${D}/mosaico.json`, 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', (EPOCAS_RETIRO.includes(1843)?'fuentes/derivados/retiro1843/manzanas-1843-informe.json':`${E}/manzanas-1843-informe.json`), (EPOCAS_RETIRO.includes(1889)?'fuentes/derivados/retiro1889/manzanas-1889-informe.json':`${E}/manzanas-1889-informe.json`)],
+    entradas: ['tools/geo/referencias/1772-calles-1936.json', 'tools/geo/referencias/1772-plazuelas-1936.json', CAUCES_1772, `${D}/mosaico.json`, 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', (EPOCAS_RETIRO.includes(1843)?'fuentes/derivados/retiro1843/manzanas-1843-informe.json':`${E}/manzanas-1843-informe.json`), (EPOCAS_RETIRO.includes(1889)?'fuentes/derivados/retiro1889/manzanas-1889-informe.json':`${E}/manzanas-1889-informe.json`)],
     salidas: ['public/plano/suelo-manzanas.png', 'public/datos/suelo-manzanas.json'],
-    codigo: ['tools/suelo-manzanas.mjs', 'tools/suelo-manzanas-lib.mjs','tools/calles-epoca-lib.mjs','tools/manzanas-1772-lib.mjs','src/manzanas/medidas-suelo.js', 'src/marcas-datos.js', 'src/hitos.js', ...CODIGO_HITOS],
+    codigo: ['tools/suelo-manzanas.mjs', 'tools/suelo-manzanas-lib.mjs','tools/calles-epoca-lib.mjs','tools/manzanas-1772-lib.mjs','src/manzanas/medidas-suelo.js', 'src/epocas.js', 'src/marcas-datos.js', 'src/hitos.js', ...CODIGO_HITOS],
     cmd: () => ['node', 'tools/suelo-manzanas.mjs', `${D}/mosaico.json`, 'fuentes/derivados/retiro1772/manzanas-1772-informe.json', (EPOCAS_RETIRO.includes(1843)?'fuentes/derivados/retiro1843/manzanas-1843-informe.json':`${E}/manzanas-1843-informe.json`), (EPOCAS_RETIRO.includes(1889)?'fuentes/derivados/retiro1889/manzanas-1889-informe.json':`${E}/manzanas-1889-informe.json`)],
   },
   {

@@ -7,6 +7,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { MARCAS } from '../src/marcas-datos.js'
 import { HITOS } from '../src/hitos.js'
+import { hitosConPlanta } from '../src/hitos/plantas.js'
+import { visibleEn } from '../src/epocas.js'
 import {
   EPOCAS_SUELO, poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, soloCalles, codificar, metaSueloManzanas,
 } from './suelo-manzanas-lib.mjs'
@@ -26,6 +28,9 @@ try {
   const leerReferencia = async (nombre) => JSON.parse(await readFile(path.join(REFERENCIAS, nombre), 'utf8'))
   const ejes1772 = (await leerReferencia('1772-calles-1936.json')).tramos.map((t) => t.puntos)
   const plazuelas1772 = (await leerReferencia('1772-plazuelas-1936.json')).plazuelas.map((p) => p.poligono)
+  const cauces = await leerReferencia('1772-cauces.json')
+  const agua1772 = [...cauces.lecho, ...cauces.agua_1936]
+  const edificios1772 = hitosConPlanta().filter((h) => !h.transitable && visibleEn(h.nace ?? 0, h.muere ?? 0, 1)).flatMap((h) => h.planta)
   const caja = cajaDeManzanas(poligonos, metro)
   const campos = EPOCAS_SUELO.map(({ año, epoca }, k) => {
     const campo = distanciaFirmada(poligonos[k], caja, { metro })
@@ -33,7 +38,7 @@ try {
     console.log(`  ${año}: ${poligonos[k].length} manzanas, ${plazas.length} plazas`)
     const despejado = despejarPlazas(campo, caja, plazas, { metro })
     if (año !== 1772) return despejado
-    const suelo = soloCalles(campo, caja, { ejes: ejes1772, plazas: plazuelas1772, metro })
+    const suelo = soloCalles(campo, caja, { ejes: ejes1772, plazas: plazuelas1772, edificios: edificios1772, agua: agua1772, metro })
     // las plazas con marca siguen despejadas: lo que despejarPlazas cambió manda
     return { ...suelo, distancias: suelo.distancias.map((d, i) => (despejado.distancias[i] === campo.distancias[i] ? d : despejado.distancias[i])) }
   })
