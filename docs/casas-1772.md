@@ -1,6 +1,16 @@
 # Casas y calles de 1772: cuántas, de qué tamaño y a qué distancia
 
-Cubre #974 (densidad), #975 (alas en punta), #976 (restos y orillas) y la parte de #970 que es ancho entre fachadas. Vale solo para las casas que viven en 1772; las demás épocas conservan su cuenta (R12).
+Cubre #974 (densidad), #975 (alas en punta), #976 (restos y orillas) y la parte de #970 que es ancho entre fachadas. Las reglas se aplican a las casas de 1772. **Las épocas siguientes las heredan**: cada etapa del pipeline deja en pie las casas de la anterior, así que también cambian (R12: se acepta y se mide en todas).
+
+| Casas en pie | Antes | Después |
+| --- | --- | --- |
+| 1843 | 4.123 | 3.472 |
+| 1889 | 4.723 | 4.096 |
+| 1911 | 5.752 | 5.138 |
+| 1936 | 16.163 | 15.551 |
+| 1946 | 19.851 | 19.269 |
+
+Medido con la regeneración completa y las 14 ramas de la auditoría #960 juntas, contra `datos-2026-12-21-c00660c`. No se consultaron fuentes sobre la densidad después de 1772: que esas casas sigan en pie es inferido.
 
 ## Qué dicen las fuentes
 
