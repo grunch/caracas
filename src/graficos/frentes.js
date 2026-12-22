@@ -16,19 +16,37 @@ export function registrarFrentes(mapa, paquete) {
   }
   const { atributos:a, indices } = paquete
   const bloques = new Map()
+  // Un faldón puede cortar un vano. Reunir los tramos de un mismo lado
+  // antes de escoger la celda, incluso si uno mide menos de un metro.
+  let anterior
+  function guardar() {
+    if (!anterior || anterior[5]-anterior[4]<1) return
+    const [x,z,x1,z1]=anterior
+    const u=Math.floor((x+x1)/2/LADO), w=Math.floor((z+z1)/2/LADO), id=u+','+w
+    if (!mapa.has(id)) mapa.set(id,{x:(u+.5)*LADO,z:(w+.5)*LADO,bloques:[]})
+    if (!bloques.has(id)) bloques.set(id,[])
+    bloques.get(id).push(...anterior)
+  }
   for (let j=0;j<indices.length;j+=3) {
     const v=indices[j], k=3*v, uso=a.aTecho[k+2]
     if (a.aPared[k+1]<1.8 || (uso<1 && uso!==-2) || a.aInfo[v*4+2]&240) continue
     // muro() escribe los dos pies consecutivos, seguidos de los dos vértices altos.
-    if ((indices[j+1]!==v+1 && indices[j+2]!==v+1) || a.aPared[k+3]-a.aPared[k]<1) continue
+    if ((indices[j+1]!==v+1 && indices[j+2]!==v+1) || a.aPared[k+3]<=a.aPared[k]) continue
     const [x,,z]=posicionDeVertice(paquete,v), [x1,,z1]=posicionDeVertice(paquete,v+1)
-    const u=Math.floor((x+x1)/2/LADO), w=Math.floor((z+z1)/2/LADO), id=u+','+w
-    if (!mapa.has(id)) mapa.set(id,{x:(u+.5)*LADO,z:(w+.5)*LADO,bloques:[]})
-    if (!bloques.has(id)) bloques.set(id,[])
-    bloques.get(id).push(x,z,x1,z1,a.aPared[k],a.aPared[k+3],a.aPared[k+1],a.aPared[k+2],
+    const desde=a.aPared[k], hasta=a.aPared[k+3]
+    const prev=anterior
+    if(desde>0 && prev && prev[5]===desde && prev[2]===x && prev[3]===z &&
+       prev[6]===a.aPared[k+1] && prev[7]===a.aPared[k+2] && prev[8]===uso &&
+       prev[9]===a.aTecho[k+1] && prev[12]===a.aInfo[v*4+1]) {
+      prev[2]=x1; prev[3]=z1; prev[5]=hasta
+      continue
+    }
+    guardar()
+    anterior=[x,z,x1,z1,desde,hasta,a.aPared[k+1],a.aPared[k+2],
       uso,a.aTecho[k+1],...anclaDeVertice(paquete,v),a.aInfo[v*4+1],a.aVida[v*2],a.aVida[v*2+1]||7,
-      a.aHistoria[v*2],a.aHistoria[v*2+1],a.aInfo[v*4+3], Math.sign((z1-z)*a.normal[k]-(x1-x)*a.normal[k+2]))
+      a.aHistoria[v*2],a.aHistoria[v*2+1],a.aInfo[v*4+3], Math.sign((z1-z)*a.normal[k]-(x1-x)*a.normal[k+2])]
   }
+  guardar()
   for (const [id,datos] of bloques) mapa.get(id).bloques.push(new Float32Array(datos))
 }
 
