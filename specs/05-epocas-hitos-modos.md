@@ -146,7 +146,7 @@ nave + fachada `clasica`, `neogotica` o `barroca` + torres con remate de `cupuli
 |---|---|---|---|
 | San Francisco | 1772 | nave larga, fachada al norte, un campanario | lado del campanario; ya existía en 1578 |
 | Altagracia | 1772 | nave, una torre con cúpula | orientación y fecha |
-| La Pastora | 1772 | dos torres con cúpula hacia su plaza | fecha |
+| La Pastora | 1772 | tres edificios en el mismo lugar (`docs/la-pastora-por-epocas.md`): tres naves de teja sin torres (1772), torre y muros sin techo con una capilla delante (1843), dos torres con cúpula (desde 1889) | medidas de 1772 y 1843 |
 | San Mauricio | 1772 | tres naves, fachada al oeste, media naranja y torre (un solo cuerpo en 1843) | alturas; qué techos faltaban en 1843 (`docs/santa-capilla-integracion.md`) |
 | Santa Capilla | 1889 | por etapas: capilla de una nave (1883), ensanche con torre y aguja (1891), nave central (1924) | alturas; fecha de la torre rehecha tras 1900 |
 | Santa Teresa | 1889 | dos fachadas y cúpula al centro | sin imagen de frente |
