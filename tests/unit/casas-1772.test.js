@@ -1,7 +1,7 @@
 // Cuántas casas lleva una manzana de 1772 (#974, R6 de specs/13): crece desde la plaza sin saltos hasta la media de la
 // parroquia Catedral, y nunca parte un solar en casas imposibles.
 import { describe, expect, test } from 'vitest'
-import { CASAS_CATEDRAL, casasDeManzana1772, cantidadPorDistancia } from '../../tools/manzanas-1772-lib.mjs'
+import { ANCHO_CALLE_1772_M, CASAS_CATEDRAL, RETIRO_CALLE_1772_M, RETIRO_EJES_M, casasDeManzana1772, cantidadPorDistancia } from '../../tools/manzanas-1772-lib.mjs'
 
 const AREA = 13000 // m² de una manzana del damero
 const ids = Array.from({ length: 40 }, (_, i) => `U${i}`)
@@ -37,5 +37,12 @@ describe('casasDeManzana1772', () => {
 
   test('las demás épocas siguen con su propia cuenta', () => {
     expect(cantidadPorDistancia(253, 'U1772-0079')).toBe(29)
+  })
+})
+
+describe('el ancho de las calles de 1772 (#970)', () => {
+  test('entre fachadas quedan las diez varas de Cisneros: 8,4 m', () => {
+    expect(ANCHO_CALLE_1772_M).toBe(8.4)
+    expect(2 * (RETIRO_EJES_M + RETIRO_CALLE_1772_M)).toBeCloseTo(ANCHO_CALLE_1772_M, 6)
   })
 })

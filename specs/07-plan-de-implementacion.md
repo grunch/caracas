@@ -572,6 +572,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.AU72.SM | San Mauricio 1772: la fachada oeste da a la calle (#797, auditoría #800) | T82 | La reserva de San Mauricio y de la Santa Capilla empieza 5 m delante del frontis: la casa que tapaba las puertas no está en pie en ninguna época. | 🔄 PR #804 abierto, prueba humana pendiente |
 | T82.AU72.SP | Plazuela de San Pablo en 1772 (#798, auditoría #800) | T82.AU72.SM | P1772-005 en el registro de plazuelas: R7 abre el frente de la iglesia desde 1772. Pide regenerar los datos. | 🔄 PR #805 abierto, prueba humana pendiente |
 | T82.AU72.CZ | Casas de 1772 fuera de la calzada (#799, auditoría #800) | T82.AU72.SP | retiro-1772 recorta las casas contra el núcleo de las calles que pinta el suelo; puerta tools/techos-en-calzada-1772.mjs (16 → 0). Pide regenerar los datos. | 🔄 PR #806 abierto, prueba humana pendiente |
+| T82.AU72.GEN | Casas de 1772: densidad con fuente, sin alas en punta ni restos, y calles de 10 varas (#970, #974, #975, #976; auditoría #960) | T82.AU72.CZ | `casasDeManzana1772` y `tools/geo/casas_1772.py`; valores de 1772 en `specs/13` § 3 y fuentes en `docs/casas-1772.md`. Pide regenerar los datos. | 🔄 PR abierto, prueba humana pendiente |
 
 ## Riesgos que el plan vigila
 

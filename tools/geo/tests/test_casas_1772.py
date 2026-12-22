@@ -6,7 +6,7 @@ import numpy as np
 from casas_1772 import depurar, es_resto, quitar_cunas, sobre_edificado
 
 METRO = 1
-FRENTE, LATERAL_IZQ, LATERAL_DER = 2, 4, 5  # src/alas.js ALA
+PATIO, FRENTE, LATERAL_IZQ, LATERAL_DER = 0, 2, 4, 5  # src/alas.js ALA
 
 
 def casa(huella, ancho=20, fondo=30, alas=None):
@@ -27,8 +27,20 @@ def test_una_casa_recta_conserva_sus_alas():
     assert tipos(quitar_cunas(casa(RECTA), METRO)) == [FRENTE, LATERAL_IZQ, LATERAL_DER]
 
 
-def test_el_ala_que_el_lindero_corta_en_punta_no_se_levanta():
-    assert tipos(quitar_cunas(casa(OBLICUA), METRO)) == [FRENTE, LATERAL_IZQ]
+def test_el_ala_que_el_lindero_corta_en_punta_queda_de_patio():
+    assert tipos(quitar_cunas(casa(OBLICUA), METRO)) == [FRENTE, LATERAL_IZQ, PATIO]
+
+
+def test_el_patio_de_al_lado_crece_sobre_el_ala_que_se_quita():
+    alas = [[FRENTE, 0, 0, 20, 6], [LATERAL_IZQ, 0, 6, 5, 30], [LATERAL_DER, 15, 6, 20, 30], [PATIO, 5, 6, 15, 30]]
+    assert quitar_cunas(casa(OBLICUA, alas=alas), METRO)['alas'] == [alas[0], alas[1], [PATIO, 5, 6, 20, 30]]
+
+
+def test_ningun_suelo_de_la_casa_queda_sin_ala():
+    alas = [[FRENTE, 0, 0, 20, 6], [LATERAL_IZQ, 0, 6, 5, 30], [LATERAL_DER, 15, 6, 20, 30], [8, 5, 25, 15, 30], [PATIO, 5, 6, 15, 25]]
+    area = lambda c: sum((a[3]-a[1])*(a[4]-a[2]) for a in c['alas'])
+    c = casa(OBLICUA, alas=alas)
+    assert area(quitar_cunas(c, METRO)) == area(c) == 600
 
 
 def test_la_crujia_del_frente_nunca_se_quita():
