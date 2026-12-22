@@ -10,7 +10,7 @@ import { carpinteria } from './carpinteria.js'
 export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}) {
   const { grupo } = piloto
   const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
-  const habitantes=params ? crearHabitantes(grupo,{coords,pedirCuadro,liviano,params}) : null
+  const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) : null
   const celdas = new Map(), visibles = new Map()
   const { material,sombra } = materialesDePiezas(U,{value:0})
   let listo=false, epoca=-1, ultimo='', pendientes=false
