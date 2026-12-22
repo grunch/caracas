@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { entreQuebradas, FIRMES_CENTRO, GLSL_FIRMES } from '../../src/firmes.js'
+import { filasDeFirme, FIRMES_CENTRO } from '../../src/firmes.js'
 import { GLSL_SUELO } from '../../src/shader/suelo.js'
 
 test('el guijarro se limita a las tres primeras épocas y al casco inferido', () => {
@@ -9,9 +9,9 @@ test('el guijarro se limita a las tres primeras épocas y al casco inferido', ()
     expect(ficha.limite).toBe('inferido')
     expect(ficha.fuente).toMatch(/^https:/)
   }
-  expect(entreQuebradas([9060, 6860])).toBe(true)
-  expect(entreQuebradas([10994, 7386])).toBe(false)
-  expect(GLSL_FIRMES).toContain('smoothstep(3.25, 3.5, epoca)')
+  for (const anio of [1843, 1889]) expect(filasDeFirme(anio)).toEqual(filasDeFirme(1772))
+  expect(filasDeFirme(1936).some(Boolean)).toBe(false)
+  expect(GLSL_SUELO).toContain('epoca > 1.5 && epoca < 3.5')
 })
 
 test('sin campo de manzanas no se rellena la ciudad ni se dibuja una cuneta de 1772 en 1889', () => {
