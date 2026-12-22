@@ -57,7 +57,7 @@ export const GLSL_SUELO = /* glsl */ `
     // En el XIX se conoce el borde de las manzanas, no el eje de cada calle.
     // No trasladar el desagüe de 1772 ni extender el firme al campo.
     if (epoca > 1.5 && epoca < 3.5) {
-      hastaLaPared = ciudad * uManzanasOn * (1.0 - verde) * (1.0 - planoViejo);
+      hastaLaPared = ciudad * calleDelXIX * (1.0 - planoViejo);
       distanciaAlEje = 1.5;
     }
     empedrado = hastaLaPared > 0.0 ? hastaLaPared * empedradoEn(hoja * uHoja, epoca) : 0.0;

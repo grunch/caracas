@@ -15,7 +15,13 @@ test('el guijarro se limita a las tres primeras épocas y al casco inferido', ()
 })
 
 test('sin campo de manzanas no se rellena la ciudad ni se dibuja una cuneta de 1772 en 1889', () => {
-  expect(GLSL_SUELO).toContain('uManzanasOn * (1.0 - verde)')
+  expect(GLSL_SUELO).toContain('calleDelXIX')
   expect(GLSL_SUELO).toContain('distanciaAlEje = 1.5')
   expect(GLSL_SUELO).toContain('calleAncha * (1.0 - verde)')
+})
+
+test('una ola sin un canal activo no convierte los patios en calles', async () => {
+  const { GLSL_SUELO_MANZANAS } = await import('../../src/shader/suelo-manzanas.js')
+  expect(GLSL_SUELO_MANZANAS).toContain('calleDelXIX = uManzanasOn * adentro * dot(rige.yz, vec2(1.0) - verde.yz)')
+  expect(GLSL_SUELO).not.toContain('uManzanasOn * (1.0 - verde)')
 })
