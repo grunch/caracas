@@ -116,3 +116,19 @@ Palacio de las Academias dicen lo mismo.
 
 Los datos publicados todavía tienen las casas en la línea vieja, así que hasta regenerar la puerta ve el frente norte más
 hundido que antes. Se registra así: manda dónde está el edificio.
+
+| Frente | Antes | Con los datos publicados | Con los datos regenerados |
+| --- | --- | --- | --- |
+| Iglesia al este, 1772 | sale 8,8 m, en la calzada | sale 5,1 m, fuera de la calzada | 0,5 m, en línea |
+| Iglesia al norte, 1772 | hundida 5,4 m | hundida 13,7 m | sale 1,3 m; a 17,7 m del eje |
+| Convento al norte, 1772 | hundido 14,3 m | sin cambio | sale 0,8 m |
+| Iglesia al norte, 1843 | hundida 2,8 m | hundida 10,9 m | 0 m, en línea |
+| Iglesia al este, 1843 a 1946 | hundida 6,3 m, con casas del generador delante | hundida 9,8 m, igual | hundida de 8,9 a 9,9 m, igual |
+| Iglesia al norte, 1936 | en línea | en línea | hundida 10,6 m, con casas del generador delante |
+
+La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Desde 1843 el frente este
+se mide contra `C1936-1147`, un eje de la red de 1936 con casas del generador entre él y la iglesia. El edificio está donde
+lo dibuja el plano; lo que falta corregir son esas casas.
+
+El rótulo «Convento de San Francisco» caía 18 m al oeste del convento, sobre casas. Ahora va en la crujía del norte, que el
+convento comparte con la Universidad de 1889.
