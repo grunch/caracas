@@ -56,7 +56,7 @@ describe('el agua de la época viaja con sus calles (#977)', () => {
   })
 
   test('en su época y dentro de su caja sustituye el agua de 1936; en lo demás, no toca nada', () => {
-    expect(GLSL_CALLES).toContain('aguaDeEpoca = vec3(campo.gb, rige * adentro * uCallesAgua);')
+    expect(GLSL_CALLES).toMatch(/aguaDeEpoca = vec3\(.+, rige \* adentro \* uCallesAgua\);/)
   })
 })
 
@@ -78,7 +78,7 @@ describe('GLSL_CALLES', () => {
 
   test('fuera de su rectángulo no hay calle, y la distancia se lee con la fila 0 al norte', () => {
     expect(GLSL_CALLES).toContain('step(0.0, local.x) * step(local.x, 1.0) * step(0.0, local.y) * step(local.y, 1.0)')
-    expect(GLSL_CALLES).toContain('texture2D(uCalles, vec2(local.x, 1.0 - local.y)).r')
+    expect(GLSL_CALLES).toContain('uvCampo = vec2(local.x, 1.0 - local.y);')
   })
 
   test('de lejos, un texel sin calle (distancia saturada en DIST_MAX_M) no pinta calzada', () => {

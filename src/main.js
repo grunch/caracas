@@ -546,7 +546,7 @@ Promise.all([crecePedido, indicePlanos])
     pedirMascaras() // el agua, para la hoja en tinta de antes de 1936
     // las calles de 1772 sobre el suelo liso de su época (src/calles-epoca.js); con ?planos se ve el plano de la época
     if (!params.has('planos')) {
-      cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: cargarCampo })
+      cargarCallesDeEpoca(1772, { U, plano: meta.plano, epocas, cargar: (url, conMipmap) => (conMipmap ? cargarTextura(url, false) : cargarCampo(url)) })
         .then(() => pedirCuadro(3))
         .catch((e) => console.warn(`calles de época: ${e.message}`))
       if (colorObjetivo > 0 || U.uColor.value > 0) pedirSueloManzanas()
