@@ -55,7 +55,7 @@ export function caminar(a,t) {
 }
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
-  const modelo=figuras(grupo)
+  let modelo
   const quieto=['quieto','capture','vitrina'].some(p=>params.has(p))
   const marcos=[plazaBolivar,MARCO_LA_GUAIRA].map(({x,y,eje:[a,b]})=>({
     ...coords.aMundo(x,y),angulo:Math.atan2(b,a),
@@ -71,7 +71,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
       const activo=visible&&!quieto&&!reducido&&t-inicio<16
       if(activo) reloj+=Math.min(.1,Math.max(0,t-previo))
       previo=t
-      modelo.iniciar()
+      modelo?.iniciar()
       if(e>0&&visible){
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -88,13 +88,14 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
           esfera.center.set(x,y+1,z)
           esfera.radius=a.tipo==='persona'?1.2:2.7
           if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>(liviano?42:84))continue
+          if(!modelo){modelo=figuras(grupo);modelo.iniciar()}
           modelo.actor(a,e,x,y,z,p.giro-m.angulo,p.paso,p.gesto,p.fase)
           if(++n>=(liviano?8:22)) break
         }
         if(n&&activo) pedirCuadro(1)
       }
-      modelo.terminar()
+      modelo?.terminar()
     },
-    liberar:modelo.liberar,
+    liberar(){modelo?.liberar()},
   }
 }

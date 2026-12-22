@@ -119,11 +119,17 @@ export function materialesDePiezas(U, activo) {
   return { material, sombra }
 }
 
+const cajaUnidad = new BoxGeometry()
+const adosadas = new Set(['cornisa','filete','pilastra','friso','marco','dintel','postigo','repisa'])
+
 /** Una sola caja por nivel. Sin matrices ni índices replicados por pieza. */
 export function geometria(piezas, general = false) {
-  const unidad = new BoxGeometry()
-  const g = new InstancedBufferGeometry().copy(unidad)
-  unidad.dispose()
+  const g = new InstancedBufferGeometry().copy(cajaUnidad)
+  // La última cara (-Z local) queda dentro del muro. Un balcón, una reja
+  // separada o un lote mixto conservan las seis caras en la misma llamada.
+  if (general && piezas.every(({c}) => adosadas.has(c.tipo) && c.z < c.d / 2 && c.y > c.h / 2)) {
+    g.setDrawRange(0, 30)
+  }
   g.clearGroups()
   g.instanceCount = piezas.length
   const atributo = (nombre, n, leer) => {
@@ -144,7 +150,8 @@ export function geometria(piezas, general = false) {
   ])
   atributo('aVida', 2, f => f.vida)
   atributo('aColor', 3, (f, c) => lineal(c.color))
-  atributo('aAcabado', 3, (f, c) => lineal(general ? c.color : acabado(f, c)))
+  if (general) g.setAttribute('aAcabado', g.attributes.aColor)
+  else atributo('aAcabado', 3, (f, c) => lineal(acabado(f, c)))
   return g
 }
 

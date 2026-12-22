@@ -80,6 +80,7 @@ it('cambia de perfil y de shader sin conservar el brocal de 1936 y respeta el ma
   expect(piso.visible).toBe(true)
   calle.actualizar({ ...vista, distancia: 201 })
   expect(piso.visible).toBe(false)
+  expect(piso.parent).toBeNull()
   calle.actualizar({ ...vista, distancia: 190 })
   expect(piso.visible).toBe(false)
   calle.actualizar({ ...vista, epoca: 1 })

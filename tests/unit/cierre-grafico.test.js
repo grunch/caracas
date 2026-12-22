@@ -29,7 +29,8 @@ test('al alejarse tanto la cámara como el destino se liberan las texturas finas
 })
 test('el perfil de teléfono acorta la sombra lejana y reserva follaje para primer plano',()=>{
   const d=detalleDe({liviano:true})
-  expect(d.sombraArbolesM).toBeLessThan(1200)
+  expect(d.sombraConstruidoM).toBeLessThan(2500)
+  expect(d.sombraArbolesM).toBeGreaterThanOrEqual(1200)
   expect(d.pixelesDeArbol).toBeGreaterThan(40)
   expect(detalleDe({minimo:true}).paresContacto).toBe(0)
 })

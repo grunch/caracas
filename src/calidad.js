@@ -94,8 +94,8 @@ export function dimensionesProvisorias({ ancho, alto, lado = LADO_PROVISORIO }) 
  */
 export const DETALLE = Object.freeze({
   completo: Object.freeze({ pixelesDeArbol: 24, paresContacto: 8, sombraArbolesM: 3000, sombraConstruidoM: 6000, hitosEnterosM: 900, hitosReducidosM: 1000 }),
-  liviano: Object.freeze({ pixelesDeArbol: 40, paresContacto: 4, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
-  minimo: Object.freeze({ pixelesDeArbol: 64, paresContacto: 0, sombraArbolesM: 1200, sombraConstruidoM: 2500, hitosEnterosM: 350, hitosReducidosM: 420 }),
+  liviano: Object.freeze({ pixelesDeArbol: 48, paresContacto: 4, sombraArbolesM: 1200, sombraConstruidoM: 2000, hitosEnterosM: 350, hitosReducidosM: 420 }),
+  minimo: Object.freeze({ pixelesDeArbol: 72, paresContacto: 0, sombraArbolesM: 1200, sombraConstruidoM: 2000, hitosEnterosM: 350, hitosReducidosM: 420 }),
 })
 
 /** 'completo', 'liviano' o 'minimo': el mínimo manda sobre el liviano. */

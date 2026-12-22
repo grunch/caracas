@@ -86,8 +86,9 @@ export function crearTeselasFinas({ laminas, cargar, U, pedirCuadro, respaldo })
   }
 
   function descartarViejas(enUso) {
+    const limite = enUso.size ? EN_CACHE : 0
     const sobrantes = [...cache.entries()].filter(([n]) => !enUso.has(n)).sort((a, b) => a[1].uso - b[1].uso)
-    while (cache.size > EN_CACHE && sobrantes.length) {
+    while (cache.size > limite && sobrantes.length) {
       const [nombre, e] = sobrantes.shift()
       e.textura?.dispose()
       cache.delete(nombre)

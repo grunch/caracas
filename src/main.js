@@ -918,7 +918,7 @@ const reloj = new Timer()
 // si los cuadros salen lentos mientras la vista se mueve, se dibuja con menos píxeles; quieta, con todos
 // (src/resolucion.js). En las capturas y con render por software no: ahí importa que el cuadro sea el mismo
 const resolucion = params.has('capture') || porSoftware ? null
-  : crearResolucionAdaptable({ maxima: renderer.getPixelRatio(), minima: renderer.getPixelRatio() > 1 ? 1 : 0.75 })
+  : crearResolucionAdaptable({ maxima: renderer.getPixelRatio(), minima: liviano || renderer.getPixelRatio() <= 1 ? 0.75 : 1 })
 // el lienzo se queda con sus píxeles de siempre: con menos resolución, el acabado dibuja en una parte de su destino
 // y la estira (sin recrear texturas); sin pasada de acabado no hay destino y cambian los píxeles del lienzo
 const PIXELES_DEL_LIENZO = renderer.getPixelRatio()
