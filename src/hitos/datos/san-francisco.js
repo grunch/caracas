@@ -1,19 +1,23 @@
-import { EJE_DAMERO, rectanguloPx } from './marco.js'
+import { rectanguloPx } from './marco.js'
 
-const SUR = [-EJE_DAMERO[1], EJE_DAMERO[0]]
-
-// El pie de la fachada norte, donde el plano de 1936 rotula «Iglesia San Francisco»; +a entra en la nave hacia el
-// sur y +b va al oeste, hacia el antiguo convento (la Universidad).
-const marco = { x: 8768, y: 7198, eje: SUR }
-// La nave: 62 m de largo y 19,6 m de ancho, más la portada (~1 m sobre la calle) y los contrafuertes y pilastras
-// del costado este. El campanario colonial (1772–1843) asoma al oeste, junto a la fachada.
-const nave = rectanguloPx(marco, 63.5, 22.4, 30.75, -0.2)
-const campanario = rectanguloPx(marco, 5.4, 5.2, 2.0, 11.65)
-const solar = rectanguloPx(marco, 63.5, 25.5, 30.75, 1.35)
+// El pie de la fachada norte de la iglesia que dibuja el plano de 1936, a ras del frente del convento, con el giro de su
+// muro este (1,5° respecto del damero; #963, docs/hitos-plaza-1772.md). +a entra en la nave hacia el sur y +b va al
+// oeste, hacia el antiguo convento (la Universidad).
+const marco = { x: 8764.1, y: 7211.5, eje: Object.freeze([-0.1913, 0.9815]) }
+const LARGO = 62, ANCHO = 19.6
+// La planta es la de los muros: la portada, las pilastras y los contrafuertes sobresalen como mucho 1 m sobre la calle.
+// Al oeste se descuenta la medianera: el muro gira 1,5° contra el del convento, y su cuña (hasta 1,2 m) queda dentro de él.
+// El campanario colonial (1772-1843) también se levanta dentro de la planta del convento, junto a la fachada.
+const MEDIANERA = 1.2
+const nave = rectanguloPx(marco, LARGO, ANCHO - MEDIANERA, LARGO / 2, -MEDIANERA / 2)
+// A pie choca el muro entero: el convento no cubre la medianera en todo su largo.
+const muros = rectanguloPx(marco, LARGO, ANCHO, LARGO / 2, 0)
+// A ras de las dos calles: la cuadra de 1772 absorbe el solar.
+const solar = rectanguloPx(marco, LARGO + 1, ANCHO, (LARGO + 1) / 2, 0)
 
 export const sanFrancisco = Object.freeze({
   id: 'san-francisco', nombre: 'Iglesia de San Francisco', ...marco, nace: 1, muere: 0,
-  planta: [nave, campanario], suprime: [solar],
+  planta: [nave], choque: [muros], suprime: [solar],
   fuente: 'Plano de Caracas de 1936 (rótulo «Iglesia San Francisco»); plano de Mestre de 1889 (templo VII); ' +
     'litografía de hacia 1845 (fuentes/imagenes/1845-commons-iglesia-de-san-francisco); ' +
     'Wikipedia https://es.wikipedia.org/wiki/Iglesia_de_San_Francisco_(Caracas) (reforma de 1745, 1813, 1842, ' +

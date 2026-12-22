@@ -99,3 +99,40 @@ El metro y medio que le queda a la Catedral se mide en la esquina, donde el eje 
 este del centro de la calle de 1936. Mover ese cruce correría las cuatro manzanas que lo comparten. Desde 1843 la causa es
 otra: el eje de la calle de 1936 (`C1936-1242`) pasa a 1 o 2 m de la fachada, y no por el centro de la calle que dibuja el
 plano. Queda por corregir en la red de 1936.
+
+## San Francisco y su convento (#963)
+
+El plano de 1936 dibuja la iglesia y la Universidad a ras, con el mismo frente. OpenStreetMap y el levantamiento del
+Palacio de las Academias dicen lo mismo.
+
+- **Posición:** el hito estaba 8 m al norte de la fachada dibujada y 2 m al este de su muro. Ese costado llegaba al eje de
+  la calle. Ahora la fachada va a ras del convento y el muro este, sobre el suyo, con su giro de 1,5°.
+- **Convento:** no se mueve. Ya estaba en su línea.
+- **Cuadra:** aquí la línea equivocada es la de 1772. La recta entre los cruces pasa 17 m delante de las dos fachadas, y el
+  generador pone casas donde el plano de 1936 tiene calle, de unos 23 m. El lado norte de la cuadra pasa a la línea de las
+  fachadas. El eje no se mueve: ya queda lejos de ellas.
+- **Delante de las puertas:** el plano de Jesurún (1843) deja en blanco el espacio frente al convento y la iglesia. No se
+  modela ningún atrio, porque ninguna fuente lo describe: es calle.
+
+Los datos publicados todavía tienen las casas en la línea vieja, así que hasta regenerar la puerta ve el frente norte más
+hundido que antes. Se registra así: manda dónde está el edificio.
+
+| Frente | Antes | Con los datos publicados | Con los datos regenerados |
+| --- | --- | --- | --- |
+| Iglesia al este, 1772 | sale 8,8 m, en la calzada | sale 5,1 m, fuera de la calzada | 0,5 m, en línea |
+| Iglesia al norte, 1772 | hundida 5,4 m | hundida 13,7 m | sale 1,3 m; a 17,7 m del eje |
+| Convento al norte, 1772 | hundido 14,3 m | sin cambio | sale 0,8 m |
+| Iglesia al norte, 1843 | hundida 2,8 m | hundida 10,9 m | 0 m, en línea |
+| Iglesia al este, 1843 a 1946 | hundida 6,3 m, con casas del generador delante | hundida 9,8 m, igual | hundida de 8,9 a 9,9 m, igual |
+| Iglesia al norte, 1911 a 1946 | la puerta no la marca | la puerta no la marca | hundida de 10,6 a 12,2 m, con dos casas del generador delante |
+
+La última columna sale de la misma copia desechable, con las cuatro ramas (#962 a #965) juntas. Los frentes que
+quedan mal desde 1843 se miden contra los ejes de la red de 1936 (`C1936-1147` y `C1936-1083`), con casas del generador
+entre ellos y la iglesia. El edificio está donde lo dibuja el plano; lo que falta corregir son esas casas.
+
+**No son casas delante de la iglesia.** Los techos que la puerta cuenta en `C1936-1147` son los de la acera de enfrente: empiezan a 17,3 m del
+eje de la nave, y el muro está a 9,8 m, con unos 7,5 m de calle libre. Ese eje de 1936 pasa por dentro de la fila de enfrente. Lo que hay que
+corregir es el eje, no las casas. En el frente norte (1911 a 1946) no se comprobó.
+
+El rótulo «Convento de San Francisco» caía 18 m al oeste del convento, sobre casas. Ahora va en la crujía del norte, que el
+convento comparte con la Universidad de 1889.

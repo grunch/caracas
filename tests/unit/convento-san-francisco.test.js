@@ -164,6 +164,14 @@ describe('el convento de San Francisco antes de la Universidad (#254)', () => {
     for (const enlace of enlaces) expect(fila.fuente).toContain(enlace)
   })
 
+  test('la marca cae sobre el convento dibujado en 1772 y 1843, y sobre la Universidad después (#963)', () => {
+    const [marca] = normalizarMarcas([MARCAS.find((m) => m.id === 'universidad')], { hitos: HITOS, coords })
+    const universidad = HITOS.find((x) => x.id === 'universidad')
+    const cae = (hito) => hito.planta.some((poligono) => puntoEnPoligono([marca.px, marca.py], poligono))
+    expect(cae(h)).toBe(true)
+    expect(cae(universidad)).toBe(true)
+  })
+
   test('la ficha tiene un texto propio para 1772, 1843 y 1889, y el de 1772 dice lo que el dibujo no lleva', () => {
     const { textos } = FICHAS.universidad
     expect(textos.map(([epoca]) => epoca)).toEqual([1, 2, 3])
