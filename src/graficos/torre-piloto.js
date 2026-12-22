@@ -13,7 +13,7 @@ export function crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo, genera
   // El reparto de sombras inspecciona los hijos directos de cada grupo de la escena.
   const grupos = [fachadas.grupo, calle.grupo]
   const comparacion = crearComparacion(modo)
-  let panel, activas, listo = false
+  let panel, activas, listo = false, compartido = false
 
   function configurar(cambios) {
     comparacion.configurar(cambios)
@@ -23,6 +23,7 @@ export function crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo, genera
 
   return {
     grupos, configurar,
+    usarDetalleGeneral() { compartido = true },
     get estado() { return comparacion.estado },
     get activas() { return activas },
     get sustituida() {
@@ -50,7 +51,7 @@ export function crearPiloto({ coords, ciudad, liviano, pedirCuadro, modo, genera
       const p = camera.position
       const distancia = Math.hypot(Math.max(0, Math.hypot(p.x - x, p.z - z) - traza.radio), p.y - sueloEn(x, z))
       const vista = { camera, sueloEn, epoca, distancia, ...activas }
-      const cambioFachadas = fachadas.actualizar(vista)
+      const cambioFachadas = fachadas.actualizar(compartido ? {...vista, volumen:false} : vista)
       const cambioCalle = calle.actualizar(vista)
       return cambioFachadas || cambioCalle
     },

@@ -1,3 +1,4 @@
+import { GLSL_TIPOS } from '../medidas.js'
 import { conTope } from '../pedido-reintentable.js'
 
 const acabado = await conTope(import('./acabado-vanos.js'), 5000, 'Sin respuesta de los acabados')
@@ -55,33 +56,7 @@ export const GLSL_DIBUJO = /* glsl */ `
   }`
 
 export const GLSL_VANOS = /* glsl */ `
-  const float NADA = 0.0, VENTANA = 1.0, PUERTA = 2.0, VIDRIERA = 3.0, BALCON = 4.0;
-  const vec3 HIERRO = vec3(0.09, 0.09, 0.10);
-
-  /** Qué va en el paño i del piso. Arriba, ventanas (o puertas de balcón: todas en el primer piso de
-   *  las guzmancistas y de las coloniales de dos pisos, algunas en las eclécticas y las públicas). En la planta baja, una puerta por
-   *  pared (en el medio, en las públicas); las modernas, vidrieras de local; los ranchos y las orillas,
-   *  una o dos ventanas junto a la puerta; el resto, ventanas con algún paño ciego. */
-  float tipoDeVano(Medidas m, float estilo, float sem, float i, float n, float piso) {
-    float r = azar(sem + i * 7.77 + piso * 3.17);
-    if (piso > 0.5) {
-      // los altos coloniales de las esquinas (calle de 1843) y los guzmancistas: balcón en el primer piso
-      if ((es(estilo, ESTILO_GUZMANCISTA) || es(estilo, ESTILO_COLONIAL)) && piso < 1.5) return BALCON;
-      if ((es(estilo, ESTILO_ECLECTICO) || es(estilo, ESTILO_PUBLICO)) && r < 0.6) return BALCON;
-      return VENTANA;
-    }
-    float puerta = es(estilo, ESTILO_PUBLICO) ? floor(0.5 * n) : floor(azar(sem * 1.9 + 0.3) * n);
-    // las paredes cortas (los polígonos tienen muchas) no llevan todas su puerta
-    float conPuerta = es(estilo, ESTILO_PUBLICO) ? 0.1 + 0.08 * n : 0.35 + 0.15 * n;
-    bool esLaPuerta = abs(i - puerta) < 0.5 && azar(sem * 2.3 + 0.7) < conPuerta;
-    if (es(estilo, ESTILO_MODERNO)) return esLaPuerta ? PUERTA : (r < 0.7 ? VIDRIERA : VENTANA);
-    if (esLaPuerta) return PUERTA;
-    if (es(estilo, ESTILO_RANCHO)) return abs(i - puerta) < 1.5 && r < 0.6 ? VENTANA : NADA;
-    if (es(estilo, ESTILO_ORILLAS)) return abs(i - puerta) < 2.5 && r < 0.65 ? VENTANA : NADA;
-    if (r < m.ciegos) return NADA;
-    return r > 0.9 && !es(estilo, ESTILO_COLONIAL) && !es(estilo, ESTILO_REPUBLICANO) ? PUERTA : VENTANA;
-  }
-
+  ${GLSL_TIPOS}
   /** El rectángulo del vano dentro del piso: (centro en y, medio ancho, medio alto). */
   vec3 rectVano(float tipo, Medidas m, float p) {
     float tope = max(0.5 * p - 0.3, 0.3); // que quede muro entre paño y paño
@@ -156,9 +131,15 @@ export const GLSL_VANOS = /* glsl */ `
     }
 
 #ifdef ACABADO_VANOS
+    // Dejar la carpintería pintada en el fondo. Retirar las barras al ocupar su sitio las piezas.
+    float distancia = distance(cameraPosition,vMundo);
+    vec3 fondo = c;
     if (es(tipo, VENTANA)) enrejado(c, k, estilo, semilla, piso, q, e, w2);
     if (es(tipo, BALCON)) balcon(c, k, x, y, e, w2);
     marco(c, k, tipo, estilo, q, e, w);
+    float alcance = es(tipo,BALCON) ? uVolumen.x : uVolumen.y;
+    if (vFaldon.z > .5 && alcance > 0. && distancia < alcance)
+      c = mix(fondo,c,smoothstep(alcance*.8,alcance,distancia));
 #endif
   }
 

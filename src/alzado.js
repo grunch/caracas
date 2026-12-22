@@ -8,7 +8,7 @@
  * `salida.triangulo(a, b, c, normal)`, con la normal en el marco del lote [nu, ny, nv];
  * pared = [metros a lo largo de la pared, largo de la pared (0 = sin vanos), alto de piso]; techo =
  * [s a lo largo del alero, t bajando desde la cumbrera, largo del faldón, cubierta] (src/shader/techo.js);
- * en las paredes, techo = [lo que sube este vértice con el pretil, lo que sube su pared, 0, 0].
+ * en las paredes, techo = [lo que sube este vértice con el pretil, lo que sube su pared, uso, 0].
  */
 import { ShapeUtils, Vector2 } from 'three'
 import { CUBIERTA, alturaDe, bajadaEn, faldonEn } from './techos.js'
@@ -139,11 +139,11 @@ function tejados(casa, salida) {
  * n. `pretil` = [lo que suben sus vértices de abajo, los de arriba] cuando la fachada de la época lleva
  * pretil (lo aplica el shader): un paño que solo existe con el pretil nace sin altura.
  */
-function muro(salida, p0, p1, abajo, arriba, n, pared0, pared1, pretil = null) {
+function muro(salida, p0, p1, abajo, arriba, n, pared0, pared1, pretil = null, uso = 0) {
   if (!pretil && arriba[0] - abajo[0] < 1e-4 && arriba[1] - abajo[1] < 1e-4) return
   const normal = [n[0], 0, n[1]]
   const sube = pretil ? Math.max(pretil[0], pretil[1]) : 0
-  const techo = (k) => (pretil ? [pretil[k], sube, 0, CUBIERTA.PARED] : SIN_TECHO)
+  const techo = (k) => (pretil || uso ? [pretil?.[k] ?? 0, sube, uso, CUBIERTA.PARED] : SIN_TECHO)
   const v = [
     salida.vertice(p0[0], p0[1], abajo[0], normal, pared0, techo(0)), salida.vertice(p1[0], p1[1], abajo[1], normal, pared1, techo(0)),
     salida.vertice(p1[0], p1[1], Math.max(arriba[1], abajo[1]), normal, pared1, techo(1)),
@@ -230,15 +230,16 @@ function tramoDePared({ casa, a, b, largo, n, aLaCalle }, t0, t1, salida) {
   const conVanos = !f?.hueco && bajo >= ALTO_MINIMO_CON_VANOS_M
   const altoPiso = aLaCalle || bajo >= plan.alto ? plan.altoPiso : bajo / plan.pisos
   const pared = (t) => [t * largo, conVanos ? largo : 0, altoPiso]
+  const vuelo = f && aLaCalle ? vueloDe(casa, f) : 0
+  const vuela = vuelo > 0 && f.caida[0] * n[0] + f.caida[1] * n[1] > HACIA_AFUERA && !hayVecinaAfuera(casa, p0, p1, n, vuelo)
+  // En paredes aTecho.z queda libre. -1 medianera, -2 patio, 1 + vuelo efectivo en la calle.
+  const uso = aLaCalle ? 1 + (vuela ? vuelo : 0) : -1
   const lisa = [0, 0, plan.altoPiso]
-  muro(salida, p0, p1, [0, 0], arriba, n, pared(t0), pared(t1), pretil ? [0, pretil] : null)
+  muro(salida, p0, p1, [0, 0], arriba, n, pared(t0), pared(t1), pretil ? [0, pretil] : null, uso)
   // la cara de adentro de lo que sobresale del tejado (pretil, tapia)
   if (pretil) muro(salida, p0, p1, techo, techo, [-n[0], -n[1]], lisa, lisa, [0, pretil])
   else if (arriba[0] > techo[0] + 1e-4 || arriba[1] > techo[1] + 1e-4) muro(salida, p0, p1, techo, arriba, [-n[0], -n[1]], lisa, lisa)
-  const vuelo = f && aLaCalle ? vueloDe(casa, f) : 0
-  if (vuelo > 0 && f.caida[0] * n[0] + f.caida[1] * n[1] > HACIA_AFUERA && !hayVecinaAfuera(casa, p0, p1, n, vuelo)) {
-    alero(salida, f, p0, p1, n, vuelo)
-  }
+  if (vuela) alero(salida, f, p0, p1, n, vuelo)
 }
 
 /**
@@ -289,7 +290,7 @@ function escalon({ anillo, plan, f, n }, p0, p1, salida) {
   const bajo = Math.min(arriba[0], arriba[1])
   const conVanos = Boolean(vecino.hueco) && bajo >= ALTO_MINIMO_CON_VANOS_M
   const altoPiso = Math.min(bajo / plan.pisos, plan.altoPiso)
-  muro(salida, p0, p1, abajo, arriba, n, [0, conVanos ? largo : 0, altoPiso], [largo, conVanos ? largo : 0, altoPiso])
+  muro(salida, p0, p1, abajo, arriba, n, [0, conVanos ? largo : 0, altoPiso], [largo, conVanos ? largo : 0, altoPiso], null, -2)
 }
 
 /**

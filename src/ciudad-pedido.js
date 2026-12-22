@@ -25,7 +25,7 @@ const cederElHilo = () => new Promise((ok) => setTimeout(ok))
  * termina. El que falla se termina siempre.
  */
 export function pedirCiudad({
-  datos, plano, primera = null, cuantos = 1, crearTrabajador = null, zonas = null, soloBaldosas = null, yaEstan = () => [],
+  datos, plano, primera = null, conFrentes = false, cuantos = 1, crearTrabajador = null, zonas = null, soloBaldosas = null, yaEstan = () => [],
   alLlegar, alTerminarPase = () => {}, alSuprimir = () => {}, avisar = (m) => console.warn(m), ceder = cederElHilo,
   soltarTrabajador = (t) => t.terminate(),
   cargarReparto = () => import('./ciudad-reparto.js'),
@@ -51,6 +51,7 @@ export function pedirCiudad({
   function unaParte({ datos: suyos, baldosas = null, parte = 0, numeros = null }) {
     const pedido = { ...(baldosas ? { datos: suyos, plano, primera, baldosas } : { datos, plano, primera, parte, de }), ...(zonas ? { zonas } : {}), ...(soloBaldosas ? { soloBaldosas } : {}) }
     const salvo = yaEstan()
+    if (conFrentes) pedido.conFrentes = true
     if (salvo.length) pedido.salvo = salvo
     const llegaron = new Set() // lo que esta parte ya entregó: si el worker se cae a medias, no se repite
     const pasesHechos = new Set()

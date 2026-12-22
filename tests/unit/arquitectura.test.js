@@ -1,9 +1,14 @@
+import { crearMaterialCiudad } from '../../src/material.js'
 import { expect, test } from 'vitest'
 import { alzarCasa } from '../../src/alzado.js'
 import { planDeTecho } from '../../src/techos.js'
 import { medidasFrente, carpinteria } from '../../src/graficos/carpinteria.js'
 import { GLSL_FACHADA } from '../../src/shader/fachada.js'
 import { RADIO_M } from '../../src/a-pie.js'
+import { registrarFrentes, frentesVivos } from '../../src/graficos/frentes.js'
+import { empacarHistoria } from '../../src/historia-casa.js'
+import { ampliarDetalle } from '../../src/graficos/arquitectura.js'
+import { Group } from 'three'
 
 const frente = { desde: 0, hasta: 12, largo: 12, altoPiso: 4.6, pisos: 2, estilo: 0, vuelo: .42, semilla: 74 }
 test('la calle y la medianera se distinguen sin añadir atributos', () => {
@@ -42,4 +47,57 @@ test('los corredores no llevan portones y las medianeras no tienen piezas', () =
   expect(tipos({vuelo:0})).not.toContain('can')
   expect(tipos({pisos:1})).not.toContain('losa')
   for(const t of ['losa','soporte','pasamanos','barrote','postigo','panel','herraje','reja','can']) expect(tipos({})).toContain(t)
+})
+
+
+const repetir = v => Array(4).fill(v).flat()
+const paquete = {
+  atributos: {
+    aInfo: repetir([6,83,0,1+256*36]), aHistoria: repetir(empacarHistoria([16,16,17,18,19,20])),
+    normal: repetir([0,0,127]), aPared:[0,12,4,12,12,4,12,12,4,0,12,4],
+    aVida:repetir([1,0]), aAncla:repetir([30,0]), aTecho:repetir([0,.75,1.34]),
+    position:[0,0,0,12,0,0,12,4,0,0,4,0],
+  },
+  indices:[0,1,2,0,2,3],
+}
+
+test('cada paño conserva su sentido, su vuelo y el último byte de 1946', () => {
+  const celdas=new Map()
+  registrarFrentes(celdas,paquete)
+  const leer=e=>[...frentesVivos(celdas.get('0,0'),e)]
+  expect(leer(0)).toHaveLength(0)
+  expect(leer(1)).toHaveLength(1)
+  expect(leer(1)[0].normal[1]).toBe(1)
+  expect(leer(1)[0].vuelo).toBeCloseTo(.34)
+  expect(leer(2)[0]).toMatchObject({estilo:1,pretil:.75,vuelo:0})
+  expect(leer(6)[0]).toMatchObject({estilo:4,pisos:2})
+})
+test('no reconstruye en reposo, retira el detalle al cambiar de época y no deja baldosas en tinta', () => {
+  const grupo=new Group()
+  const {U}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  U.uColor.value=1
+  const capa=ampliarDetalle({grupo,agregar(){},finalizar(){},actualizar:()=>false,liberar(){}},{U,pedirCuadro(){}})
+  const actualizar=(de,a)=>capa.actualizar({position:{x:5,y:4,z:4}},[de,a],()=>0)
+  capa.agregar(paquete)
+  capa.finalizar()
+  expect(actualizar(1,1)).toBe(true)
+  expect(capa.cuenta.instancias).toBeGreaterThan(0)
+  expect(actualizar(1,1)).toBe(false)
+  let liberadas=0
+  grupo.children[0].geometry.addEventListener('dispose',()=>liberadas++)
+  expect(actualizar(1,2)).toBe(true)
+  expect(liberadas).toBe(1)
+  expect(actualizar(2,2)).toBe(true)
+  U.uColor.value=0
+  expect(actualizar(2,2)).toBe(true)
+  expect(grupo.children).toHaveLength(0)
+  capa.liberar()
+})
+
+test('los frentes transferidos sin la geometría conservan todos los tramos', () => {
+  const frentes = new Map(), recibidos = new Map()
+  registrarFrentes(frentes, paquete)
+  registrarFrentes(recibidos, {frentes: structuredClone(frentes)})
+  registrarFrentes(recibidos, {frentes: structuredClone(frentes)})
+  expect([...frentesVivos(recibidos.get('0,0'),1)]).toHaveLength(2)
 })
