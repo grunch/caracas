@@ -23,15 +23,16 @@ Datos `datos-2026-12-21-c00660c`. Un frente puede tener más de una falla.
 | Época | Frentes | Salen | Hundidos | En la calzada | Con casas delante |
 | --- | --- | --- | --- | --- | --- |
 | 1772 | 29 | 8 | 15 | 4 | 2 |
-| 1843 | 58 | 14 | 30 | 16 | 18 |
-| 1889 | 105 | 22 | 42 | 28 | 17 |
-| 1911 | 119 | 25 | 55 | 33 | 21 |
-| 1936 | 136 | 26 | 66 | 35 | 16 |
-| 1946 | 180 | 30 | 84 | 38 | 25 |
+| 1843 | 59 | 14 | 29 | 17 | 16 |
+| 1889 | 106 | 22 | 41 | 28 | 14 |
+| 1911 | 120 | 25 | 54 | 33 | 18 |
+| 1936 | 137 | 26 | 64 | 34 | 13 |
+| 1946 | 181 | 30 | 80 | 38 | 20 |
 
 ## Qué no dice
 
 - **Un hundido puede ser correcto**: un atrio, una plazuela o un jardín. La puerta no lo sabe; hace falta una fuente.
+- **Un hito que ocupa varias cuadras** (el Capitolio, el Hospital Vargas) cruza el eje de 1936 por decenas de metros. Queda registrado como `calzada`, pero puede ser un eje que en realidad termina en su recinto.
 - **Las plazas** (`transitable`) no se miden: no tienen fachada.
 - **1578** no se mide: no hay ejes de calle de esa época.
 - De 1843 en adelante, donde la calle de la época no coincide con la de 1936, `calzada` puede ser falsa.
