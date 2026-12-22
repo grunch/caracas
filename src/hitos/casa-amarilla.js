@@ -29,7 +29,7 @@ export function casaAmarilla(p, { anio, componente = 'todo', fachada = DEL_ESTUD
       if (componente === 'cubiertas' && !esCubierta) return
       if (componente === 'bandera' && !esBandera) return
       q.geo(objeto.geometry.clone().applyMatrix4(objeto.matrixWorld).applyMatrix4(alMapa), {
-        color: objeto.material.color.toArray(), mat: MAT.LISO,
+        color: objeto.material.color.toArray(), mat: objeto.userData.mat === 'teja' ? MAT.TEJA : MAT.LISO,
       })
     })
   } finally {

@@ -1,5 +1,7 @@
 # Agua y riberas
 
+En 1772 la forma del agua sale del plano de esa época ([cauces de 1772](cauces-1772.md)); el acabado es el mismo.
+
 Se conserva la máscara roja de suelo del [plano DCN de 1936](https://archive.org/details/WCWdb_18053) y el lecho de cada puente. La [comparación hidrográfica](hidrografia-epocas.md) y [el registro por época](../src/hidrografia-epocas.js) distinguen lo trazado en cada plano del fondo de referencia. Por ejemplo, en Canoa junto al camino de Petare solo está acreditado el trazado de 1936. En todos los demás cortes queda como referencia inmóvil. La textura de agua nunca autoriza una vía, un vado ni una nueva geometría.
 
 El [calce del Puente de Hierro](puentes-guaire-calce.md) documenta el eje de 1889, 1911 y 1936. Se interpreta la corriente en ese sector del Guaire de oeste a este según el [Parque Lineal Río Guaire, Alcaldía de Baruta, p. 6](https://alcaldiabaruta.gob.ve/wp-content/uploads/2025/04/Parque-Lineal-Rio-Guaire.pdf#page=6) y [El proceso urbano caraqueño, Fundarte, p. 26](https://fundarte.gob.ve/web/wp-content/uploads/2023/02/FLC2020-ElProcesoUrbanoCaraqueno-V_digital_-1.pdf#page=26). La ventana alrededor del puente acota el movimiento sobre el agua existente. Los documentos se citan como referencia, sin redistribuir sus imágenes.

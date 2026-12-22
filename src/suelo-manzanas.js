@@ -4,7 +4,9 @@
  * opcional: sin él, el suelo de la ciudad antes de 1936 queda como estaba.
  */
 import { BANDA_CALLE_M, DIST_MAX_M } from './shader/suelo-manzanas.js'
-import { rectDeCalles } from './calles-epoca.js'
+import { rectDeCalles } from './rect-de-calles.js'
+
+export { cargarCallesDeEpoca } from './calles-epoca.js' // viaja en este bloque diferido (src/main.js)
 
 /** Pone el campo en los uniforms de la ciudad, o falla sin tocar nada si las medidas no son las del shader. */
 export function ponerSueloManzanas(U, meta, textura, { plano }) {

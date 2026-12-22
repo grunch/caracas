@@ -508,6 +508,9 @@ coherente. Lo que aportan como referencia para reconstruir:
   **La iglesia de la Trinidad está en ruinas**: la fachada en pie (dos cuerpos, frontón de volutas con escudo),
   las naves sin techo, arcos al aire. En la época de 1843 el hito del Panteón no debería ser una iglesia
   entera: se representan la fachada colonial y las arcadas sin cubierta desde 1843 (T40a).
+- **1842 · La Pastora, Bellermann** (`1842-smb-la-pastora-bellermann`, Kupferstichkabinett de Berlín) → 1843. Una sola
+  torre con cúpula, arcos y muros sin techo y, delante, una capilla baja de teja: la iglesia de dos torres es de
+  1889–1890. Referencia del hito en 1843 (#969); la de 1772 no se deduce de aquí, porque es anterior al terremoto.
 - **1844–1845 · Puente de la Trinidad, Bellermann** (`1844-commons-puente-de-la-trinidad-bellermann`) → 1843.
   Puente de arcos de mampostería sobre la quebrada honda (Catuche), casas bajas, campo abierto hacia el este
   (Chacao) y el Ávila pelado. Las quebradas son barrancos profundos, no arroyos a nivel.
