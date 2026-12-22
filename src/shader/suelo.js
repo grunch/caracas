@@ -1,5 +1,5 @@
 import { GLSL_VALLE } from './valle.js'
-import { GLSL_FIRMES } from '../firmes.js'
+import { GLSL_FIRMES } from './firmes.js'
 
 /**
  * El suelo pintado en modo color: calles de tierra, patios, cultivos, el río; el plano queda como un
@@ -18,6 +18,8 @@ import { GLSL_FIRMES } from '../firmes.js'
  */
 export const TINTA_DEL_CAMPO_1936 = 0.45 // cuánto del dibujo del plano de 1936 se ve sobre el campo
 export const JARDINES_DESDE = 3 // época (1889) desde la que las plazas y los patios tienen jardín
+// En 1772 y entre las quebradas la calzada es de piedra (src/shader/firmes.js): llega a la pared aunque la casa esté algo más
+// atrás (hastaLaPared) y no lleva la orilla marcada de la de tierra.
 export const GLSL_SUELO = /* glsl */ `
   uniform sampler2D uSuelo, uRotulos;
   const vec3 CULTIVO_1936 = vec3(0.46, 0.56, 0.31);
@@ -51,10 +53,8 @@ export const GLSL_SUELO = /* glsl */ `
     c = mix(c, BARRO, s.r);                                                // el Guaire y las quebradas: barro
     // antes de 1936 (salvo donde está el plano de la época, con ?planos), la ciudad es tierra lisa con sus calles
     float antes = (1.0 - smoothstep(4.5, 5.0, epoca)) * (1.0 - planoViejo);
-    // la calzada es de tierra o, en 1772 y entre las quebradas, de piedra (src/firmes.js)
-    // la piedra llega a la pared, aunque la casa esté algo más atrás, y no lleva la orilla marcada de la de tierra
     float hastaLaPared = max(calle.x, calleAncha * (1.0 - verde));
-    empedrado = hastaLaPared > 0.0 ? hastaLaPared * empedradoEn(hoja * uHoja, epoca) : 0.0;
+    empedrado = hastaLaPared > 0.0 ? hastaLaPared * empedradoEn(hoja * uHoja) : 0.0;
     vec3 liso = mix(mix(TIERRA_DE_CALLE, CALZADA, calle.x), CALZADA * 0.8, 0.6 * calle.y);
     liso = mix(liso, EMPEDRADO, empedrado);
     c = mix(c, mix(liso, BARRO, s.r), antes);

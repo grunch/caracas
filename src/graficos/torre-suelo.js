@@ -1,9 +1,8 @@
 import { Group, Mesh } from 'three'
 import { geometriaHitos } from '../hitos/geometria.js'
-import { APOYO, MAT, lineal } from '../hitos/lienzo.js'
+import { APOYO, MAT, TONO_EMPEDRADO, lineal } from '../hitos/lienzo.js'
 import { crearMaterialSombraHitos } from '../hitos/material.js'
 import { materialDeDetalles } from '../detalle-colonial.js'
-import { TONO_EMPEDRADO } from '../firmes.js'
 import { GLSL_EMPEDRADO } from './empedrado.js'
 import { arbolesDePatio, copasDePatio } from './torre-ambiente.js'
 
