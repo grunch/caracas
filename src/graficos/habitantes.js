@@ -61,6 +61,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
     ...coords.aMundo(x,y),angulo:Math.atan2(b,a),
   }))
   const campo=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
+  const visibles=[]
   let reloj=0, previo=0, ultima='', inicio=0, actores=[], epoca=-1
   return {
     actualizar(camera,e,suelo,{t=performance.now()/1000,visible=!document.hidden,
@@ -71,16 +72,18 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
       const activo=visible&&!quieto&&!reducido&&t-inicio<16
       if(activo) reloj+=Math.min(.1,Math.max(0,t-previo))
       previo=t
-      modelo?.iniciar()
+      const tiempo=quieto||reducido?0:reloj
+      let n=0, cambio=false
       if(e>0&&visible){
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-        let n=0
         for(const a of actores) {
           const m=marcos[Number(a.estacion)]
           // Al levantar un hito: el desfase por semilla puede sumar hasta 60 m.
           if(U && U.uOla.value < Math.hypot(m.x,m.z)+U.uAnchoOla.value+60)continue
-          const p=caminar(a,quieto||reducido?0:reloj)
+          // La pose depende del reloj. El suelo y la cámara pueden cambiar en reposo.
+          if(a.tiempo!==tiempo){a.pose=caminar(a,tiempo);a.tiempo=tiempo}
+          const p=a.pose
           const c=Math.cos(m.angulo),s=Math.sin(m.angulo)
           const x=m.x+c*p.x-s*p.z, z=m.z+s*p.x+c*p.z
           if(Math.hypot(ojo.x-x,ojo.z-z)>(liviano?42:84))continue
@@ -88,13 +91,22 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
           esfera.center.set(x,y+1,z)
           esfera.radius=a.tipo==='persona'?1.2:2.7
           if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>(liviano?42:84))continue
-          if(!modelo){modelo=figuras(grupo);modelo.iniciar()}
-          modelo.actor(a,e,x,y,z,p.giro-m.angulo,p.paso,p.gesto,p.fase)
+          const anterior=visibles[n]
+          if(anterior?.pose!==p || anterior.y!==y){
+            visibles[n]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
+            cambio=true
+          }
           if(++n>=(liviano?8:22)) break
         }
         if(n&&activo) pedirCuadro(1)
       }
-      modelo?.terminar()
+      if(!cambio && visibles.length===n) return
+      visibles.length=n
+      modelo ??= figuras(grupo)
+      modelo.iniciar()
+      for(const {a,pose,x,y,z,giro} of visibles)
+        modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase)
+      modelo.terminar()
     },
     liberar(){modelo?.liberar()},
   }
