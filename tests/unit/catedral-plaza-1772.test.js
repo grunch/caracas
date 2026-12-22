@@ -1,6 +1,9 @@
 // La Catedral y el Palacio Episcopal en la esquina que les dibuja el plano de 1936 (#964): sin casas del generador entre
 // ellos ni delante, y con el muro que muestran las imágenes de 1866 y 1867 entre los dos.
 import { describe, expect, test } from 'vitest'
+import { choca, rejillaDeCasas } from '../../src/a-pie.js'
+import { crearCoords } from '../../src/coords.js'
+import { plantasParaCaminar } from '../../src/hitos/plantas.js'
 import { HITOS } from '../../src/hitos.js'
 import { METRO, rectanguloPx } from '../../src/hitos/datos/marco.js'
 import { puntoEnPoligono, zonasDeSupresion } from '../../src/hitos/suprimir.js'
@@ -42,5 +45,15 @@ describe('la Catedral en su esquina', () => {
     expect([muro.nace, muro.muere]).toEqual([1, 2])
     const portada = catedral.partes.find((p) => p.tipo === 'portadaLateral' && p.b > norte)
     expect([portada.nace, portada.muere]).toEqual([1, 2])
+  })
+
+  test('a pie no se atraviesa el muro con portada en 1772, y desde 1843 no queda un muro invisible', () => {
+    const coords = crearCoords({ ancho: 18600, alto: 14800, metro: METRO, plaza: [8968.2, 6839] })
+    const muro = catedral.partes.find((p) => p.techo === 'plano')
+    const [px, py] = rectanguloPx(catedral, 0, 0, muro.a, muro.b)[0]
+    const { x, z } = coords.aMundo(px, py)
+    const chocaEn = (epoca) => choca(rejillaDeCasas({ vertices: [], techos: [] }, epoca, (a, b) => { const m = coords.aMundo(a, b); return [m.x, m.z] }, plantasParaCaminar()), x, z)
+    expect(chocaEn(1)).toBe(true)
+    for (const epoca of [2, 3, 6]) expect(chocaEn(epoca), `época ${epoca}`).toBe(false)
   })
 })
