@@ -92,12 +92,13 @@ const FRAGMENTO = /* glsl */ `
     float claro = 0.0; // 1: en tinta no se raya por oscuro (el material ya puso su trazo)
 
     if (es(${glsl(MAT.TEJA)})) {
-      // tejas: canales pendiente abajo e hiladas a lo ancho
+      // tejas: canales pendiente abajo e hiladas a lo ancho. De lejos se apagan a su tono medio, como las de las
+      // casas (detalle(), src/shader/vanos.js): más finas que un píxel titilaban en rayas y puntos (#980)
+      float cerca = 1.0 - smoothstep(0.11, 0.3, length(fwidth(vUv))); // de 1/5 a 1/2 teja por píxel
       float canal = abs(fract(vUv.x / 0.42) - 0.5) * 2.0;
       float hilada = fract(vUv.y / 0.55);
-      tono *= 0.78 + 0.3 * canal - 0.16 * step(0.86, hilada);
-      tono *= 0.9 + 0.2 * azar2(floor(vUv / vec2(0.42, 0.55)));
-      trazo = 0.55 * step(0.9, canal);
+      tono *= mix(0.908, (0.78 + 0.3 * canal - 0.16 * step(0.86, hilada)) * (0.9 + 0.2 * azar2(floor(vUv / vec2(0.42, 0.55)))), cerca);
+      trazo = mix(0.055, 0.55 * step(0.9, canal), cerca);
     } else if (es(${glsl(MAT.VERJA)})) {
       // reja: murete de piedra, barrotes con lanza, largueros y un poste cada 3 m
       float ancho = fwidth(vUv.x);

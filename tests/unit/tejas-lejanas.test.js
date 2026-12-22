@@ -66,7 +66,7 @@ test('el dibujo de las tejas se apaga por derivadas a su tono medio, sin cambiar
   const { fragmentShader } = crearMaterialHitos({ U })
   const rama = fragmentShader.slice(fragmentShader.indexOf(`es(${MAT.TEJA.toFixed(1)})`)).split('} else if')[0]
   expect(rama).toMatch(/fwidth\(vUv\)/)
-  const medio = Number(rama.match(/tono \*= mix\(([\d.]+), dibujo, cerca\)/)?.[1])
+  const medio = Number(rama.match(/tono \*= mix\(([\d.]+),.*, cerca\);/)?.[1])
   const tinta = Number(rama.match(/trazo = mix\(([\d.]+),/)?.[1])
   // la media del dibujo, integrada sobre una teja (el azar de cada una promedia 1)
   const N = 400
