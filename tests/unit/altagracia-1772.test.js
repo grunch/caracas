@@ -38,10 +38,10 @@ describe('Altagracia en 1772 (#968)', () => {
     }
   })
 
-  test('la reserva se lleva la casa de la franja del sur y cubre la iglesia en las seis épocas', () => {
+  test('la reserva cubre la iglesia en las seis épocas y, solo en 1772, se lleva la casa de la franja del sur', () => {
     for (const e of EPOCAS) {
-      expect(reserva(e).some((z) => puntoEnPoligono(centro(CASA_512), z)), `${e}`).toBe(true)
       expect(reserva(e).some((z) => puntoEnPoligono(centro(planta(e)[0]), z)), `${e}`).toBe(true)
+      expect(reserva(e).some((z) => puntoEnPoligono(centro(CASA_512), z)), `${e}`).toBe(e === 1)
     }
   })
 
