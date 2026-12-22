@@ -22,6 +22,13 @@ describe('el agua de una época en texeles', () => {
     expect(campo[0]).toBe(1)
   })
 
+  test('dos cuerpos encimados cuentan una vez; dos separados en el mismo texel, los dos', () => {
+    const medio = [[[0, 0], [2, 0], [2, 40], [0, 40]]]
+    expect(coberturaDeAgua([medio, medio], CAJA, 10, 10)[0]).toBeCloseTo(0.5, 5)
+    const orillas = [[[[0, 0], [1, 0], [1, 40], [0, 40]]], [[[3, 0], [4, 0], [4, 40], [3, 40]]]]
+    expect(coberturaDeAgua(orillas, CAJA, 10, 10)[0]).toBeCloseTo(0.5, 5)
+  })
+
   test('lo que se sale de la caja se recorta sin error', () => {
     const campo = coberturaDeAgua([[[[-100, 16], [200, 16], [200, 20], [-100, 20]]]], CAJA, 10, 10)
     expect(suma(campo)).toBeCloseTo(10, 5)
