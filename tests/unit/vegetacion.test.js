@@ -51,3 +51,39 @@ test('el fuste y las frondas de los chaguaramos conservan su identidad al agrupa
  expect(tipos.has(MAT.FRONDAS)).toBe(true)
  expect(tipos.has(MAT.ESTIPITE)).toBe(true)
 })
+
+test('los árboles retirados liberan el cupo de ramaje al llegar la ola a su pie',()=>{
+  const grupo=new Group(), cerca=new InstancedMesh(new BoxGeometry(),new ShaderMaterial(),41)
+  const a=new InstancedBufferAttribute(new Float32Array(41*4),4)
+  cerca.geometry.setAttribute('aArbol',a)
+  for(let i=0;i<41;i++){
+    cerca.setMatrixAt(i,new Matrix4().makeTranslation(0,0,-8-i*.2))
+    a.setXYZW(i,1,i===0?6:0,i,1)
+  }
+  grupo.material=cerca.material
+  const ola={value:0}
+  grupo.material.uniforms={uEpocaDe:{value:5},uEpocaA:{value:6},uAnchoOla:{value:4},uOlaEpoca:ola}
+  grupo.userData.grupos=[{cerca,caja:{x0:-1,x1:1,z0:-17,z1:-7}}]
+  grupo.actualizar=()=>41
+  ampliarBosque(grupo,true)
+  const m=grupo.children.at(-1)
+  const opciones={camara:new PerspectiveCamera(),altoPx:800,color:1,epocas:[5,6]}
+  for(const frente of [7,11,13]) {
+    ola.value=frente
+    grupo.actualizar(opciones)
+    expect(m.count).toBe(m.instanceMatrix.count)
+    const primerVivo=frente<12?0:1
+    expect(m.geometry.attributes.aArbol.getZ(0)).toBe(primerVivo)
+    expect(m.geometry.attributes.aArbol.getZ(m.count-1)).toBe(m.count-1+primerVivo)
+  }
+})
+
+import { crearMaterialHitos } from '../../src/hitos/material.js'
+import { instalarPavimentos } from '../../src/graficos/pavimentos.js'
+test('los anillos se atenúan por la derivada de la fase continua del fuste',()=>{
+  const ciudad=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  const hitos=crearMaterialHitos({U:ciudad.U})
+  instalarPavimentos(ciudad).hitos(hitos)
+  expect(hitos.fragmentShader).toContain('smoothstep(.18, .5, fwidth(faseAnillos))')
+  expect(hitos.fragmentShader).toContain('fract(faseAnillos)')
+})
