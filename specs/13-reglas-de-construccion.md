@@ -50,12 +50,12 @@ Se llenan en F0 con fuente por celda. Hasta entonces, la puerta mide y reporta, 
 
 | Valor | 1578 | 1772 | 1843 | 1889 | 1911 | 1936 |
 |---|---|---|---|---|---|---|
-| Casas en la ciudad (fuentes) | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
+| Casas en la ciudad (fuentes) | pendiente F0 | 2.809, padrón de 1772 ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
 | Casas a la vista hoy (25-11-2026, `cubiertas --todas`) | 65 | 6.294 | 10.287 | 11.809 | 14.233 | 35.487 |
-| Habitantes (fuentes) | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 |
-| Solares por manzana / casas por manzana | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
-| Frente de casa (centro / orillas) | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
-| Ancho mínimo de calle | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
+| Habitantes (fuentes) | pendiente F0 | 18.669, el mismo padrón ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | pendiente F0 |
+| Solares por manzana / casas por manzana | pendiente F0 | 20 de media en la parroquia Catedral; 13 a 25 junto a la plaza; orillas sin cifra ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
+| Frente de casa (centro / orillas) | pendiente F0 | mediana 8,4–9,1 m, sin ubicación / sin cifra ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
+| Ancho mínimo de calle | pendiente F0 | 8,4 m (10 varas; Cisneros, 1764) ([docs](../docs/casas-1772.md)) | pendiente F0 | pendiente F0 | pendiente F0 | el plano |
 
 Punto de partida (no es fuente histórica): la vista aérea del pueblo colonial que aportó el responsable (`fuentes/imagenes/README.md`) muestra manzanas de unos 100 m, lotes de 10 a 15 m de frente y 25 a 50 m de fondo, y crujías de 5 a 8 m. Eso da del orden de 7 a 10 casas por frente; hay que contrastarlo con las fuentes de Caracas.
 

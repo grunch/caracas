@@ -13,11 +13,11 @@ it('el retiro usa ciudad y árboles base independientes, sin ciclos ni productor
  expect(empacar.entradas).toEqual(diversidad.salidas)
  expect(PASOS.find(p=>p.id==='suelo-manzanas').entradas).toContain('fuentes/derivados/retiro1772/manzanas-1772-informe.json')
 })
-it('los contornos del piloto corresponden al metro adicional del generador',async()=>{
+it('los contornos del piloto corresponden al retiro adicional del generador',async()=>{
  const {PILOTO_COLONIAL}=await import('../../src/detalle-colonial-plan.js')
- const {retraerCuadra}=await import('../../tools/manzanas-1772-lib.mjs')
+ const {retraerCuadra,RETIRO_CALLE_1772_M}=await import('../../tools/manzanas-1772-lib.mjs')
  for(const m of PILOTO_COLONIAL){
-  const esperado=retraerCuadra(m.poligono,2) // mosaico: 0,5 m por píxel
+  const esperado=retraerCuadra(m.poligono,RETIRO_CALLE_1772_M/.5) // mosaico: 0,5 m por píxel
   expect(m.contornos[0].vida).toEqual([1,Math.min(4+completas.length,epocas.length+1)])
   m.contornos[0].poligono.forEach((v,i)=>v.forEach((x,k)=>expect(x).toBeCloseTo(esperado[i][k],2)))
  }

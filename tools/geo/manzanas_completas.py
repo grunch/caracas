@@ -7,6 +7,8 @@ import sys
 import random
 import hashlib
 from pathlib import Path
+import numpy as np
+from PIL import Image
 from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union, polylabel
 from shapely.strtree import STRtree
@@ -15,6 +17,9 @@ from union_robusta import unir
 from hitos_manzanas import hitos_de_epoca, OCUPA_BUENA_PARTE, ROCE_M2
 from plazas_manzanas import abrir_plazas
 from ids_manzanas import ids_estables
+from casas_1772 import depurar, leer_relieve
+
+Image.MAX_IMAGE_PIXELS = None  # el plano base mide 18600 × 14800
 
 
 def partes(g):
@@ -234,10 +239,11 @@ def calzada_de_ejes(ejes, nucleo_m, metro):
     return unary_union([LineString(e).buffer(nucleo_m / 2 / metro) for e in ejes if len(e) > 1])
 
 
-def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=False, calzada=None):
+def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=False, calzada=None, edificado=None, altura=None):
     """Recorta las casas al límite de su manzana y siembra los árboles en lo que queda libre. Con `calzada` (el núcleo
     de las calles de la época, en px), tampoco entra ahí ninguna casa ni ningún árbol (R2, #799): la casa conserva el
-    trozo mayor fuera de la calle y la manzana anota en `recorteCalzadaM2` cuánto perdieron sus casas."""
+    trozo mayor fuera de la calle y la manzana anota en `recorteCalzadaM2` cuánto perdieron sus casas. Con `edificado`
+    (la máscara del plano de 1772) las casas pasan además por casas_1772.depurar, que en las manzanas parciales la mira y con `altura` quita las alas enterradas."""
     if intento == 0:
         ms = deepcopy(ms)
     plantas = [Polygon(p).buffer(0) for p in obstaculos_hitos]
@@ -259,6 +265,8 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
                 continue
             p = max(trozos, key=lambda p: p.area)
             casas.append({**c, 'huella': anillo(p)})
+        if edificado is not None and intento == 0:
+            casas, m['depuradas'] = depurar(casas, metro, edificado if m.get('parcial') else None, altura)
         m['casas'] = casas
         if recorte > 0:
             m['recorteCalzadaM2'] = round(recorte * metro * metro, 3)
@@ -271,7 +279,8 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
                 continue
             if intento >= 12: raise ValueError(f"{m['id']}: no queda espacio libre para árboles")
             abrir_corral(m)
-            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos, calzada=calzada)
+            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos, calzada=calzada,
+                                edificado=edificado, altura=altura)
             continue
         rng = random.Random(semilla(m['id']))
         area = limite.area*metro*metro
@@ -301,7 +310,8 @@ def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=
                 continue
             if intento >= 12: raise ValueError(f"{m['id']}: ningún árbol cabe sin invadir tejados")
             abrir_corral(m)
-            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos, calzada=calzada)
+            recortar_y_arbolar([m], obstaculos_hitos, metro, intento+1, indexar_hitos=indexar_hitos, calzada=calzada,
+                                edificado=edificado, altura=altura)
             continue
         m['arboles'] = arboles
         m['arbolesObjetivo'] = objetivo
@@ -320,6 +330,10 @@ if __name__ == '__main__':
     else:
         ejes = entrada.get('ejesCalzada')
         calzada = calzada_de_ejes(ejes, entrada['nucleoCalzadaM'], entrada['metro']) if ejes else None
+        plano = entrada.get('depurar1772')
+        edificado = np.asarray(Image.open(plano)) > 0 if plano else None
+        altura = leer_relieve(entrada['relieve'], edificado.shape[1], edificado.shape[0]) if plano else None
         resultado = recortar_y_arbolar(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'],
+                                       edificado=edificado, altura=altura,
                                        indexar_hitos=entrada.get('indexarHitos',False), calzada=calzada)
     json.dump(resultado, sys.stdout, separators=(',', ':'))

@@ -8,12 +8,29 @@ import {ajustarSolarAReservas} from './manzanas-reservas-lib.mjs'
 import {ALA,CALLE} from '../src/alas.js'
 
 export const RETIRO_EJES_M=3 // mismo retiro inferido de tools/geo/vectorizar.py; no es una medida histórica
+// Calles de 1772 con 10 varas entre fachadas: «sus Calles muy derechas de diez Varas de ancho, iguales todas en simetría»
+// (J. L. de Cisneros, 1764, p. 57; docs/casas-1772.md). Vara de 0,836 m (#970). Es el mínimo de R4 en esa época.
+export const ANCHO_CALLE_1772_M=8.4
+export const RETIRO_CALLE_1772_M=Math.round((ANCHO_CALLE_1772_M/2-RETIRO_EJES_M)*100)/100 // lo que se retira de más cada frente
 export const RADIO_ENTORNO_PLAZA_M=200
 export function cantidadPorDistancia(distancia,id){
  const rnd=azarDeSemilla(`densidad-1772-${id}`)
  const base=Math.max(8,Math.round(32-24*Math.min(1,Math.max(0,distancia)/1400)+(rnd()-.5)*4))
  // Ajuste visual solicitado: primera corona de manzanas, redondeando a casas enteras.
  return distancia<=RADIO_ENTORNO_PLAZA_M?Math.round(Math.round(Math.round(base*.7)*.7)*.6):base
+}
+// Las casas de una manzana de 1772 (#974). La media de la parroquia Catedral no crece hacia la plaza: 19,6 a 21,9 viviendas
+// por manzana en los tres primeros anillos en 1766 y 21,0 a 22,4 en 1778 (R. Salazar Bravo, «Fragmentaciones urbanas»,
+// UCV, 2018, cuadro 2, p. 63; docs/casas-1772.md). Las casonas de la primera corona son un ajuste visual pedido por el
+// responsable, por debajo de esa media (13 a 25): desde ahí se sube sin escalón.
+export const CASAS_CATEDRAL=21
+const CASAS_CORONA=9,FIN_CORONA_M=170,FIN_RAMPA_M=480
+const AREA_MANZANA_M2=13000 // la mediana de las del damero en el sitio
+const SOLAR_MINIMO_M2=180 // inferido: un retazo no se parte en solares menores
+export function casasDeManzana1772({id,distancia,areaM2}){
+ const rnd=azarDeSemilla(`casas-1772-${id}`),t=Math.min(1,Math.max(0,(distancia-FIN_CORONA_M)/(FIN_RAMPA_M-FIN_CORONA_M)))
+ const enteras=CASAS_CORONA+(CASAS_CATEDRAL-CASAS_CORONA)*t+(rnd()-.5)*(2+4*t)
+ return Math.max(1,Math.min(48,Math.floor(areaM2/SOLAR_MINIMO_M2),Math.round(enteras*Math.sqrt(Math.min(1.5,areaM2/AREA_MANZANA_M2)))))
 }
 const centro=p=>[0,1].map(k=>p.reduce((s,v)=>s+v[k],0)/p.length)
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
