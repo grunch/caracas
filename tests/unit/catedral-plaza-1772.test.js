@@ -52,7 +52,7 @@ describe('la Catedral en su esquina', () => {
     const muro = catedral.partes.find((p) => p.techo === 'plano')
     const [px, py] = rectanguloPx(catedral, 0, 0, muro.a, muro.b)[0]
     const { x, z } = coords.aMundo(px, py)
-    const chocaEn = (epoca) => choca(rejillaDeCasas({ vertices: [], techos: [] }, epoca, (a, b) => { const m = coords.aMundo(a, b); return [m.x, m.z] }, plantasParaCaminar()), x, z)
+    const chocaEn = (epoca) => choca(rejillaDeCasas({ vertices: [], techos: [] }, epoca, coords.aMundo, plantasParaCaminar()), x, z)
     expect(chocaEn(1)).toBe(true)
     for (const epoca of [2, 3, 6]) expect(chocaEn(epoca), `época ${epoca}`).toBe(false)
   })
