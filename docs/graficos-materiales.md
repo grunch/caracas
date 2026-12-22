@@ -15,3 +15,18 @@ La casa y la pieza necesitan identificadores persistentes. Conviene usar la parc
 | follaje | [lessmann](evidencias/referencias-visuales.json), árboles jóvenes de la plaza. El color es tentativo. |
 
 El campo `procedencia` guarda una ruta del repositorio y, en la matriz, la clave de observación tras `#`. No se distribuyen las fotos. La biblioteca es pura y no se registra en el arranque, en el shader de la ciudad ni en la ruta de tinta. La selección de estas muestras queda en manos del laboratorio diferido.
+
+## Materiales en el visor
+
+Los nombres anteriores se conservan como entradas de laboratorio. La visita en color combina [superficies](superficies.md) con [carpintería](arquitectura-cercana.md) y [acabados de sedes](extension.md). Las piezas generales comparten un atributo de color lineal entre ambos extremos de la mezcla. El comparador de La Torre mantiene los dos atributos para poder alternar.
+
+| Uso | Tratamiento | Respaldo |
+|---|---|---|
+| Suelo y caminos | [Tierra, empedrado y juntas](pavimentos.md) | Color del plano y calzada original |
+| Copas y palmas | [Ramaje, tronco y frondas](vegetacion.md) | Copa del generador a distancia |
+| Escaparates y puestos | [Lona, toldos, mobiliario](comercios.md) | Fachada pintada |
+| Fachadas de sedes | VANO distingue la hoja, la zona sobre el dintel y el antepecho en la misma superficie | Color del vano sin detalle |
+| Puentes | AGUA conserva la máscara o la franja geométrica del lecho, con [corriente local](riberas.md) | Superficie estática |
+| Figuras | [Prendas, manos, pelo, animales y vehículos](habitantes.md) mediante color por instancia | Se retiran fuera de alcance, en tinta y en mínimo |
+
+Los tonos y motivos son elaboraciones del proyecto. La [iluminación común](iluminacion.md) se aplica en el espacio lineal del visor. Las [fuentes visuales](referencias-visuales.md) conservan sus créditos y sus licencias individuales. Ninguna imagen de referencia se incluye como textura en estas capas.

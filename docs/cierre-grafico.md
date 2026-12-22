@@ -1,0 +1,71 @@
+# Comparación y verificación de los gráficos de Caracas
+
+[Plan #819](https://github.com/grunch/caracas/issues/819) · [Matriz por año](extension.md) · [Catálogo y créditos](graficos-materiales.md)
+
+## Qué mirar
+
+El color de la visita usa los acabados por defecto. Se puede volver a la apariencia anterior con `?graficos=clasico`. En mínimo se conserva el color, con los detalles cercanos apagados. Para comparar, entrar a pie junto a la Catedral, mirar la esquina de La Torre y pasar de 1772 a 1911, 1936 y 1946. La fachada colonial, el chaflán y la esquina curva obedecen a la [cronología de la parcela](esquina-la-torre.md).
+
+## Antes y después
+
+Base de G05 frente a G13, mismos datos, cámara, año, perfil completo y color. Resolución 1120 × 700, semilla 819 y movimiento reducido. Se compararon 34 pares. Estos seis se pueden ampliar.
+
+| Vista | Al empezar G05 | Con G13 |
+|---|---|---|
+| 1772 · Puestos y vendedores | ![Antes, Puestos y vendedores](capturas/g13/inicio-mercado-1772.webp) | ![Después, Puestos y vendedores](capturas/g13/final-mercado-1772.webp) |
+| 1843 · Rejas y balcones | ![Antes, Rejas y balcones](capturas/g13/inicio-torre-1843.webp) | ![Después, Rejas y balcones](capturas/g13/final-torre-1843.webp) |
+| 1889 · Coche y viajeros en Caño Amarillo | ![Antes, Coche y viajeros en Caño Amarillo](capturas/g13/inicio-estacion-1889.webp) | ![Después, Coche y viajeros en Caño Amarillo](capturas/g13/final-estacion-1889.webp) |
+| 1911 · Chaflán de Escofet | ![Antes, Chaflán de Escofet](capturas/g13/inicio-hotel-1911.webp) | ![Después, Chaflán de Escofet](capturas/g13/final-hotel-1911.webp) |
+| 1936 · Curva del Hotel Madrid | ![Antes, Curva del Hotel Madrid](capturas/g13/inicio-hotel-1936.webp) | ![Después, Curva del Hotel Madrid](capturas/g13/final-hotel-1936.webp) |
+| 1946 · Patio y balcones al sur de la plaza | ![Antes, Patio y balcones al sur de la plaza](capturas/g13/inicio-patio-1946.webp) | ![Después, Patio y balcones al sur de la plaza](capturas/g13/final-patio-1946.webp) |
+
+Entre G12 y G13 se conservaron los píxeles de las 12 tomas de control en liviano, 412 × 820. [Plaza de 1936 antes](capturas/g13/movil-base-arboles-1936.webp) y [después](capturas/g13/movil-actual-arboles-1936.webp). Emulación de pantalla en Chromium de escritorio, sin teléfono físico.
+
+## Memoria de la vista cercana
+
+Las piezas de un mismo nivel comparten una llamada por celda y material. La plantilla de caja se crea una vez. Los lotes generales reutilizan el atributo de color y ahorran 12 bytes por instancia. Si todo el lote queda adosado al muro se suprime la cara posterior. Los balcones y los lotes mixtos conservan sus seis caras. El lote de figuras se crea al aparecer el primer actor. Se retira su dibujo al salir del campo visual. El búfer queda disponible para la siguiente entrada.
+
+La ciudad sigue pidiendo primero el centro. Se actualiza la cola de carpintería con cada desplazamiento y se descartan las piezas caducadas antes de crear las del año nuevo. Se liberan las texturas de las teselas finas cuando ni la cámara ni el destino las usan. Mientras se navega queda un máximo de ocho. Se cancelan las peticiones lejanas, conservando la holgura al ir y venir en un borde.
+
+En liviano se limita el ramaje a 32 árboles a 40 metros, se exigen 48 píxeles para el árbol detallado y se recorta a 2000 metros la sombra del caserío. Se conservan los 1200 metros de sombra del arbolado para cubrir el detalle visible. En mínimo el umbral del árbol pasa a 72 píxeles y se omiten las sombras y las figuras. En movimiento ambos perfiles pueden bajar hasta 0,75 píxeles por punto y vuelven a su resolución al quedar quietos.
+
+## Ensayo de texturas en el centro
+
+Se compararon las dos teselas de 3072 × 3072 de la vista central de 1936, en el mismo navegador Chromium con ANGLE y RTX 2060. El WebP del release se descomprimió a PNG sin redimensionar. Se usó Basis Universal 1.16.4 con `-ktx2 -mipmap -q 200`. Para WebP se midió createImageBitmap y para KTX2 el transcodificador de Three.js, desde memoria. Se calentó una vez por combinación y se tomó la mediana de tres repeticiones adicionales. La carga de GPU incluye initTexture y gl.finish. Tiempos en milisegundos.
+
+| Tesela | Formato | Bytes del archivo | Decodificación | Carga y mipmaps | Memoria con mipmaps |
+|---|---|---:|---:|---:|---:|
+| 3-1 | WebP | 1 903 820 | 160 | 57 | 48 MiB |
+| 3-1 | KTX2 | 1 891 697 | 87 | 1 | 12 MiB |
+| 3-2 | WebP | 1 294 066 | 121 | 48 | 48 MiB |
+| 3-2 | KTX2 | 1 603 101 | 71 | 2 | 12 MiB |
+
+El primer KTX2 tardó 232 ms frente a 173 ms para WebP. KTX2 entregó 12 niveles comprimidos BC7 (12 582 960 bytes). WebP genera la cadena de mipmaps al subir a la GPU y su coste se estima como RGBA8. Los dos KTX2 sumaron 296 912 bytes adicionales, antes del transcodificador. La mejora de memoria merece otra prueba en hardware móvil con un formato nativo y contraste de legibilidad de la hoja. Se conserva WebP y el release vigente. No se añade una descarga de texturas al arranque.
+
+## Reproducción
+
+Con el build de producción y los datos completos en el servidor local, ejecutar desde el repositorio los siguientes comandos usando un puerto disponible.
+
+```sh
+node tests/e2e/medir-duracion-graficos.mjs http://localhost:4173/
+node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu
+node tests/e2e/medir-rendimiento.mjs http://localhost:4173/ --gpu --movil
+```
+
+El primer recorrido alterna siete vistas, color, tinta y las seis épocas. Se vuelve al valle, se espera la retirada de los detalles y se mide el heap de la página después de recolectar. Esa cifra excluye los trabajadores y la GPU. El informe de rendimiento usa otro método. Los recuentos de geometrías y texturas los da el renderizador.
+
+## Reversión local con el mismo origen
+
+Con un único contexto de Chromium se visitó dos veces el sitio construido. Se sirvió luego una compilación de prueba con el selector clásico como valor por defecto. Se restauró la aplicación actual usando el paquete anterior datos-2026-12-20-7925089, se volvió al vigente datos-2026-12-21-c00660c y se probó el comparador clásico por URL. Se recorrieron las seis épocas en cada paso. La caché del service worker guardó ciudad.pak bajo el identificador del manifiesto correspondiente, de 7118e823 a c546e844 y de vuelta a 7118e823 (prefijos SHA-256).
+
+El primer ensayo con el servidor estático de Python conservó el manifiesto nuevo al devolver 304 para el archivo de fecha anterior. En la repetición se sirvió cada cambio de versión como una publicación nueva, revalidando la respuesta sin reutilizar la fecha del tar. En una reversión real hay que comprobar el identificador servido antes y después del cambio y asegurarse de que la caché HTTP revalida el manifiesto. Se conservaron los releases publicados.
+
+## Límites
+
+La geometría de puertas, el relieve y el nivel de detalle del generador siguen condicionando el aspecto de los edificios corrientes. Las personas se concentran en el mercado, la plaza y la estación. Las olas con movimiento se restringen a un tramo del Guaire. La matriz de épocas, la procedencia y el alcance de estas decisiones se documentan en los enlaces anteriores.
+
+## Resultado de duración
+
+El primer ensayo de diez vueltas conservó 373 geometrías y 20 texturas. Al prolongarlo se pasó de 367 a 381 geometrías en otra sesión. Se registraron altas de mallas que ya existían antes del recorrido. La sonda de [subir-geometria](../src/subir-geometria.js) las transfiere durante el reposo. También se identificó un suelo de La Torre oculto al alejarse, que ahora se libera al salir de su margen.
+
+La prueba definitiva espera la transferencia de las baldosas de casas e hitos y la retirada de las celdas cercanas antes de cada lectura. En 50 vueltas dio 595 geometrías la primera vez y 596 en todas las restantes, 23 texturas en todas las vueltas, cero teselas finas y cero instancias de carpintería al volver al valle. El heap de la página pasó de 16,89 a 17,52 MiB y alcanzó 17,53 MiB. Se puede repetir indicando 50 como segundo argumento del medidor de duración. [Protocolo de rendimiento](../specs/10-rendimiento.md).
