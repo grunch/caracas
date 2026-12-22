@@ -5,6 +5,9 @@ plano DCN de 1936 (el canal rojo de `public/plano/suelo.webp`, paso `suelo` de `
 lee como `uSuelo` en `src/material.js`). Con #593 esa agua decidió la geometría de una vía de 1889: la franja del
 «Camino de Petare» se cortaba 2 m antes de cada orilla de una quebrada que el plano de 1889 no dibuja.
 
+> En 1772 el agua ya es la del plano de 1772 ([cauces de 1772](cauces-1772.md), #977). Lo que sigue vale para las demás
+> épocas.
+
 Este cambio no rehace la hidrografía: es una corrección local y fechada. Registra, pasaje por pasaje, en qué épocas el
 agua está **acreditada** por un plano de esa época y en cuáles es solo **referencia** (el fondo común de 1936), y solo
 deja que la acreditada corte una vía. El registro y la regla están en

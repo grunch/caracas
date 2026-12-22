@@ -99,7 +99,7 @@ export const GLSL_VALLE = /* glsl */ `
     float cerro = smoothstep(170.0, 420.0, altura + 90.0 * (ruidoValle(m / 260.0) - 0.5));
     c = mix(c, mix(AVILA, AVILA_ALTO, smoothstep(420.0, 900.0, altura)), 0.9 * cerro);
     // el monte: manchones de copas donde crece.png dice, y el bosque de galería de las quebradas
-    float monte = creceEn(hoja).b;
+    float monte = max(creceEn(hoja).b, cauceSeco); // crece.png deja el hueco del agua de 1936
     float copas = smoothstep(0.36, 0.7, monte + 0.5 * detalle(13.0) * (ruidoValle(m / 13.0) - 0.5) + 0.25 * (ruidoValle(m / 55.0) - 0.5));
     float galeria = smoothstep(0.03, 0.3, ribera);
     c = mix(c, RIBERA, 0.5 * galeria);

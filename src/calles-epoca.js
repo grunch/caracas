@@ -25,11 +25,12 @@ export function ponerCallesDeEpoca(U, meta, textura, { plano, epocas }) {
   U.uCalles.value = textura
   U.uCallesRect.value.fromArray(rect)
   U.uCallesEpoca.value = epocaDeCalles(meta.año, epocas)
+  U.uCallesAgua.value = meta.agua ? 1 : 0 // un campo viejo es gris: su canal G repite la distancia
 }
 
 /**
- * Baja datos/calles-<año>.json y su imagen y las pone en `U`. `cargar(url)` devuelve la textura (de datos, sin
- * espacio de color). Rechaza si falta algo: quien llama lo avisa y sigue sin calles.
+ * Baja datos/calles-<año>.json y su imagen y las pone en `U`. `cargar(url, conMipmap)` devuelve la textura (de datos,
+ * sin espacio de color). Rechaza si falta algo: quien llama lo avisa y sigue sin calles.
  */
 export async function cargarCallesDeEpoca(año, { U, plano, epocas, cargar }) {
   const r = await fetch(`datos/calles-${año}.json`)
@@ -37,6 +38,6 @@ export async function cargarCallesDeEpoca(año, { U, plano, epocas, cargar }) {
   if ((r.headers.get('content-type') ?? '').includes('html')) throw new Error(`datos/calles-${año}.json: no está (fallback HTML)`)
   const meta = await r.json()
   rectDeCalles(meta, plano) // antes de bajar la imagen
-  const textura = await cargar(meta.imagen)
+  const textura = await cargar(meta.imagen, Boolean(meta.agua)) // con agua, el mipmap da la ribera
   ponerCallesDeEpoca(U, meta, textura, { plano, epocas })
 }

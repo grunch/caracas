@@ -1,5 +1,7 @@
 import {DIST_MAX_M,BANDA_CALLE_M} from '../src/manzanas/medidas-suelo.js'
 export {DIST_MAX_M,BANDA_CALLE_M} from '../src/manzanas/medidas-suelo.js'
+import { ANCHO_CALLE_1772_M } from './manzanas-1772-lib.mjs'
+import { alSegmento } from './calles-epoca-lib.mjs'
 // El suelo verde de las manzanas de cada época: de los contornos de manzana del generador (el límite real con sus huecos)
 // (fuentes/derivados/epocas/manzanas-<año>-informe.json, px del plano base) a un campo de distancia firmada por
 // época, uno por canal (R 1772 · G 1843 · B 1889). Cada texel dice a cuántos metros está el borde de manzana más
@@ -228,6 +230,137 @@ export function despejarPlazas(campo, caja, plazas, { metro, maxM2 = PLAZA_MAX_M
     if (claro.length > maxTexeles) continue
     for (const k of claro) distancias[k] = -BANDA_CALLE_M / 2
   }
+  return { ...campo, distancias }
+}
+
+/** Medio ancho de una calle de 1772 (m): diez varas entre fachadas (docs/casas-1772.md). */
+export const MEDIA_CALLE_M = ANCHO_CALLE_1772_M / 2
+/** Hasta dónde llega el suelo de la calle desde su eje cuando la pared está retirada (m): sin franja verde al pie. */
+const ALCANCE_FRENTE_M = 30
+/** Cuánto crece una plazuela: cierra la rendija que el calce deja entre su contorno y las paredes que la bordean (m). */
+const MARGEN_PLAZA_M = 4
+/** Lo más hondo que se escribe una calle: lejos de −BANDA_CALLE_M, donde el visor vuelve a pintar verde. */
+const FONDO_CALLE_M = BANDA_CALLE_M - 4
+/** Hasta dónde se guarda la distancia del lado verde de afuera (m): basta para el filo, y la imagen pesa menos. */
+const FILO_VERDE_M = 4
+
+/** Distancia (m) de cada texel al eje más cercano, hasta ALCANCE_FRENTE_M; `ejes` en px del plano. */
+function distanciaAEjes({ ancho, alto, pasoX, pasoY }, caja, ejes, metro) {
+  const d = new Float32Array(ancho * alto).fill(Infinity)
+  const texeles = (a, b, paso, n) => [Math.max(0, Math.floor((Math.min(a, b) - ALCANCE_FRENTE_M) / paso)), Math.min(n - 1, Math.ceil((Math.max(a, b) + ALCANCE_FRENTE_M) / paso))]
+  for (const eje of ejes) {
+    const m = eje.map(([x, y]) => [(x - caja[0]) * metro, (y - caja[1]) * metro])
+    for (let k = 0; k + 1 < m.length; k++) {
+      const [[ax, ay], [bx, by]] = [m[k], m[k + 1]]
+      const [i0, i1] = texeles(ax, bx, pasoX, ancho)
+      const [j0, j1] = texeles(ay, by, pasoY, alto)
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        d[j * ancho + i] = Math.min(d[j * ancho + i], alSegmento((i + 0.5) * pasoX, (j + 0.5) * pasoY, [ax, ay], [bx, by]))
+      }
+    }
+  }
+  return d
+}
+
+/** El paso de tierra al pie de una manzana del lado en que el plano no traza calle (m). */
+const PASO_AL_PIE_M = 4
+/** Dos manzanas a menos del doble de esto (m) tienen una calle en medio, aunque su eje no esté en la referencia. */
+const MEDIO_HUECO_M = 13
+/** El hueco con agua es una quebrada, no una calle: cuánto se aparta la tierra del lecho (m). */
+const RIBERA_M = 6
+/** Hasta dónde puede estar retirada la fachada de un hito para que el suelo llegue a ella (m desde el eje). */
+const ALCANCE_ATRIO_M = 20
+
+/** Cuánto está cada texel dentro de un paso entre manzanas o al pie de una (m; negativo, afuera). */
+function pasosSinEje(campo, caja, agua, metro) {
+  const paso = (campo.pasoX + campo.pasoY) / 2
+  const abierto = Uint8Array.from(campo.distancias, (d) => (d < -MEDIO_HUECO_M ? 1 : 0))
+  const aAbierto = distanciaA(abierto, campo.ancho, campo.alto, 1)
+  const enAgua = agua.length ? distanciaFirmada(agua, caja, { metro }).distancias : null
+  return Float32Array.from(campo.distancias, (d, k) => {
+    const hueco = enAgua && enAgua[k] > -RIBERA_M ? -Infinity : aAbierto[k] * paso - MEDIO_HUECO_M
+    return Math.max(PASO_AL_PIE_M + d, hueco)
+  })
+}
+
+/** Una mancha de campo más chica que esto y rodeada de calle es calle (m²). */
+const MANCHA_MAX_M2 = 800
+/** Un patio encerrado por las alas de un hito más chico que esto es su claustro (m²). */
+const CLAUSTRO_MAX_M2 = 2500
+
+const vecinos = (k, ancho, alto) => {
+  const [i, j] = [k % ancho, Math.floor(k / ancho)]
+  return [...(i > 0 ? [k - 1] : []), ...(i < ancho - 1 ? [k + 1] : []), ...(j > 0 ? [k - ancho] : []), ...(j < alto - 1 ? [k + ancho] : [])]
+}
+
+/** Los texeles de las manchas de `es(k)` de hasta `maximo` texeles en que todo lo que las rodea cumple `cerca(k)`. */
+function encerrados({ ancho, alto }, es, cerca, maximo) {
+  const vistos = new Uint8Array(ancho * alto)
+  const salida = new Set()
+  for (let inicio = 0; inicio < vistos.length; inicio++) {
+    if (vistos[inicio] || !es(inicio)) continue
+    const mancha = [inicio]
+    let cerrada = true
+    vistos[inicio] = 1
+    for (let q = 0; q < mancha.length; q++) {
+      const lados = vecinos(mancha[q], ancho, alto)
+      if (lados.length < 4) cerrada = false
+      for (const n of lados) {
+        if (!es(n)) cerrada = cerrada && cerca(n)
+        else if (!vistos[n]) { vistos[n] = 1; mancha.push(n) }
+      }
+    }
+    if (cerrada && mancha.length <= maximo) mancha.forEach((k) => salida.add(k))
+  }
+  return salida
+}
+
+/** Los texeles de `pasos` (> 0) a los que se llega desde una calle (`calle` > 0): 1 o 0. */
+function conSalida(calle, pasos, ancho, alto) {
+  const llega = Uint8Array.from(calle, (c) => (c > 0 ? 1 : 0))
+  const cola = []
+  llega.forEach((v, k) => { if (v) cola.push(k) })
+  while (cola.length) {
+    for (const n of vecinos(cola.pop(), ancho, alto)) {
+      if (llega[n] || !(pasos[n] > 0)) continue
+      llega[n] = 1
+      cola.push(n)
+    }
+  }
+  return llega
+}
+
+/**
+ * El campo de 1772 con el suelo de calle solo donde lleva a alguna parte (#972): alrededor de cada eje del plano, medio
+ * ancho a cada lado y todo lo que quede entre el eje y una pared retirada; en las plazas; en el hueco entre dos manzanas
+ * enfrentadas, y en un paso al pie de cada una, estos dos solo si conectan con la red. El resto del exterior pasa a
+ * positivo, que el visor pinta de verde: la banda fija de antes dejaba un halo de tierra alrededor de cada casa suelta.
+ * Adentro de las manzanas solo cambia la planta de los `edificios` (sus claustros son de tierra; #973) y el paso entre
+ * ellos y su calle. Polígonos en px; `agua`, [[contorno, …huecos], …]. No toca `campo`.
+ */
+export function soloCalles(campo, caja, { ejes, plazas = [], edificios = [], agua = [], metro }) {
+  const firmada = (ps) => (ps.length ? distanciaFirmada(ps.map((p) => [p]), caja, { metro }).distancias : null)
+  const [enPlaza, enEdificio] = [firmada(plazas), firmada(edificios)]
+  const aEje = distanciaAEjes(campo, caja, ejes, metro)
+  // cuánto está adentro de la calle (negativo, afuera). Entre el eje y la pared, las dos distancias suman el retiro
+  const calle = Float32Array.from(campo.distancias, (d, k) => (d >= 0 ? -Infinity
+    : Math.max(MEDIA_CALLE_M - aEje[k], (ALCANCE_FRENTE_M - (aEje[k] - d)) / 2, enPlaza ? enPlaza[k] + MARGEN_PLAZA_M : -Infinity)))
+  const pasos = pasosSinEje(campo, caja, agua, metro)
+  const llega = conSalida(calle, pasos, campo.ancho, campo.alto)
+  const suelo = Float32Array.from(calle, (c, k) => (llega[k] ? Math.max(c, pasos[k]) : c))
+  const enTexeles = (m2) => m2 / (campo.pasoX * campo.pasoY)
+  const adentro = (k) => campo.distancias[k] >= 0
+  const manchas = encerrados(campo, (k) => !adentro(k) && !(suelo[k] > 0), (k) => !adentro(k), enTexeles(MANCHA_MAX_M2))
+  const claustros = enEdificio
+    ? encerrados(campo, (k) => adentro(k) && !(enEdificio[k] > 0), (k) => enEdificio[k] > 0, enTexeles(CLAUSTRO_MAX_M2)) : new Set()
+  const distancias = Float32Array.from(campo.distancias, (d, k) => {
+    if (manchas.has(k) || claustros.has(k)) return -MARGEN_PLAZA_M
+    if (d >= 0) {
+      const publico = enEdificio ? Math.max(enEdificio[k], (ALCANCE_ATRIO_M - (aEje[k] - Math.min(0, enEdificio[k]))) / 2) : -Infinity
+      return publico > 0 ? -Math.min(FONDO_CALLE_M, publico) : d
+    }
+    return -Math.max(-FILO_VERDE_M, Math.min(FONDO_CALLE_M, suelo[k], suelo[k] > 0 ? -d : Infinity))
+  })
   return { ...campo, distancias }
 }
 
