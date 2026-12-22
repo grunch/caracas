@@ -7,7 +7,7 @@ import { carpinteria } from './carpinteria.js'
 
 /** Conservar el piloto para tinta y comparaciones. En color usar un solo juego
  * de piezas para toda la ciudad, también en la cuadra de La Torre. */
-export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}) {
+export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params, entorno}) {
   const { grupo } = piloto
   const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
   const habitantes=params ? crearHabitantes(grupo,{coords,pedirCuadro,liviano,params}) : null
@@ -64,6 +64,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
       if(mobiliario?.actualizar(camera.position,actual)) cambio=true
       habitantes?.actualizar(camera,actual,suelo)
+      entorno?.agua(camera)
       if(ultimo===clave && !pendientes)return cambio
       ultimo=clave
       if(actual!==epoca){
