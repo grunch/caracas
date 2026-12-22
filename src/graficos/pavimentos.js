@@ -109,7 +109,6 @@ function hitos(material) {
     float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
     tono = acabadoHito(tono, anchoPixel, detallePiso, es(${MAT.ESTIPITE}.0),
       es(${MAT.FRONDAS}.0), es(${MAT.CAMINO}.0), es(${MAT.BALASTO}.0));
-
     `)
 }
 
