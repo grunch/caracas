@@ -83,6 +83,9 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
+#ifdef SEDES
+    if(es(${glsl(MAT.VANO)}) && uColor==1.) tono=carpinteriaSede(tono);
+#endif
 #ifdef RIO
     if(es(${glsl(MAT.AGUA)}) && uColor>.99) tono=caudal(tono,vMundo.xz*2.+uCentroAgua,.78,uEpocaAgua);
 #endif

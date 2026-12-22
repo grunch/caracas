@@ -1,17 +1,25 @@
+import { MAT } from './lienzo.js'
 import { caja, deTriangulos, disco, fronton, tronco, TONO } from './piezas.js'
 
 export const bloque = (p,x,h,z,ancho,alto,fondo,color) =>
   caja(p.en(x,h,z),{ancho,alto,fondo,color,flota:h>0})
 
 // Un vano plano evita seis caras por ventana. El arco se abre sobre el dintel.
-export function vano(p,x,y,w,h,arco=false,color=TONO.VANO,z=.07) {
+export function vano(p,x,y,w,h,arco=false,color=TONO.VANO,z=.07,mat=MAT.LISO) {
   const borde=[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z]]
   const n=arco ? (w>2.5 ? 8 : 6) : 1
   for(let i=1;i<=n;i++) {
     const a=Math.PI*i/n
     borde.push([x+Math.cos(a)*w/2,y+h+(arco?Math.sin(a)*w*.42:0),z])
   }
-  p.geo(deTriangulos(borde.slice(2).map((v,i)=>[borde[0],borde[i+1],v])),{color,flota:true})
+  // Una banda UV para cada superficie. Conservar la altura extra del arco.
+  const banda = color===TONO.HIERRO ? -2 : arco ? 2 : 0
+  const uv = ([a,b]) => [(a-x)/w+.5, (b-y)/h+banda]
+  const caras = borde.slice(2).map((v,i)=>{
+    const t=[borde[0],borde[i+1],v]
+    return mat===MAT.VANO ? [...t,...t.map(uv)] : t
+  })
+  p.geo(deTriangulos(caras),{color,mat,flota:true})
 }
 
 // Trazos sobre una retícula de 4 por 6. Los pares son coordenadas x,y.

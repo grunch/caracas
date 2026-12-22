@@ -41,3 +41,19 @@ test('el Hotel Madrid tiene balcones en dos pisos y el nivel superior cerrado; l
   expect(conBalcones(2)).toBeLessThan(conBalcones(undefined))
   expect(conBalcones(3)).toBe(conBalcones(undefined))
 })
+
+import { MAT } from '../../src/hitos/lienzo.js'
+test('se distinguen arcos, ventanas y antepechos sin agregar caras a la esquina',()=>{
+  const coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
+  for(const id of ['casa-escofet','hotel-madrid']){
+    const {hitos,uvs}=construirHitos([HITOS.find(h=>h.id===id)],coords)
+    const zonas=new Set()
+    for(let i=0;i<hitos.length/4;i++)if(hitos[i*4+2]===MAT.VANO){
+      const [u,v]=uvs.slice(i*2,i*2+2)
+      expect(u).toBeGreaterThanOrEqual(-.001)
+      expect(u).toBeLessThanOrEqual(1.001)
+      zonas.add(v<0?'balcon':v<1.5?'ventana':'arco')
+    }
+    expect(zonas).toEqual(new Set(['arco','ventana','balcon']))
+  }
+})

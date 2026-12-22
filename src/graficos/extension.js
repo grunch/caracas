@@ -10,6 +10,42 @@ export function corteEn([de,a], distancia, radio, ola, ancho) {
 // Coordenadas de mundo para que las piezas de una pared compartan el mismo
 // revoque. La componente vertical se mide desde el pie del modelo.
 const cal = /* glsl */ `
+  vec3 carpinteriaSede(vec3 base) {
+    float d = 1.-smoothstep(85.,180.,distance(cameraPosition,vMundo));
+    vec2 p=vUv;
+    float aa=clamp(fwidth(p.x)*.55,.002,.028);
+    vec3 madera=vec3(.225,.108,.051);
+    vec3 laton=vec3(.58,.35,.12);
+    if (p.y<0.) {
+      // Hierro oscuro, largueros y reflejo lateral de los balaustres.
+      p.y+=2.;
+      float barrotes=abs(fract(p.x*12.)-.5);
+      float canto=min(p.y,1.-p.y);
+      float hierro=max(1.-smoothstep(.05,.09,canto),1.-smoothstep(.06,.14,barrotes));
+      vec3 fondo=vec3(.195,.147,.104)*(.84+.16*cos(p.x*12.56));
+      return mix(base,mix(fondo,base*.62,hierro)+.09*step(.94,p.y),d);
+    }
+    bool arco=p.y>1.5;
+    if(arco) p.y-=2.;
+    float lateral=min(p.x,1.-p.x);
+    float borde=min(lateral,min(p.y,abs(1.-p.y)));
+    float marco=min(borde,abs(.5-p.x)*1.5);
+    float travesano=abs(p.y-.67);
+    vec3 vidrio=mix(vec3(.037,.063,.074),vec3(.196,.28,.31),smoothstep(.15,1.12,p.y+.16*p.x));
+    vidrio+=.045*smoothstep(.68,.73,fract(p.x*2.+p.y*.29));
+    vec3 hoja=mix(vidrio,madera,1.-smoothstep(.017-aa,.024+aa,min(travesano,marco)));
+    if(arco && p.y<.39) {
+      vec2 panel=abs(vec2(fract(p.x*2.),p.y/.39)-.5);
+      hoja=madera*(.65+.23*smoothstep(.30,.365,max(panel.x,panel.y)));
+      if(abs(p.x-.5)<.045 && abs(p.y-.32)<.018) hoja=laton;
+    }
+    if(arco && p.y>1.) {
+      float r=abs(sin(5.*atan(p.y-1.,p.x-.5)));
+      hoja=mix(madera,vidrio,smoothstep(.045,.17,r));
+    }
+    hoja*=.68+.32*smoothstep(.01,.12,lateral);
+    return mix(base,hoja,d);
+  }
   float granoCal(vec2 p) {
     vec2 f = fract(p), i = floor(p);
     f = f*f*(3.-2.*f);
@@ -31,6 +67,7 @@ const cal = /* glsl */ `
   }
 `
 export function armonizar(material) {
+  material.defines.SEDES=1
   material.fragmentShader=material.fragmentShader
     .replace('void main() {',cal+'\nvoid main() {')
     .replace(/vec3 enColor\s*=/,`if (uColor==1. && es(${MAT.LISO}.0)) tono = patinaDeCal(tono,N);
