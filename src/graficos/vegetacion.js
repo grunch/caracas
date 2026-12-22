@@ -1,3 +1,4 @@
+import { epocaAqui } from '../epocas.js'
 import {
   Frustum, Matrix4, Sphere, BufferGeometry, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute,
   InstancedMesh, ShaderMaterial, Vector3,
@@ -89,6 +90,8 @@ export function ampliarBosque(grupo,liviano) {
     vista.setFromProjectionMatrix(matriz.multiplyMatrices(op.camara.projectionMatrix,op.camara.matrixWorldInverse))
     const focal=op.altoPx/(2*Math.tan(op.camara.fov*Math.PI/360))
     const alcance=liviano?40:96, candidatos=[]
+    const U=grupo.material.uniforms
+    const ola=U.uEpocaA && {de:U.uEpocaDe.value,a:U.uEpocaA.value,ola:U.uOlaEpoca.value,ancho:U.uAnchoOla.value}
     for(const {cerca,caja:b} of grupo.userData.grupos) {
       if(!cerca.visible || ojo.x<b.x0-alcance || ojo.x>b.x1+alcance ||
         ojo.z<b.z0-alcance || ojo.z>b.z1+alcance) continue
@@ -100,6 +103,14 @@ export function ampliarBosque(grupo,liviano) {
         esfera.center.set(x,(op.alturaEn?.(x,z)??0)+1.5*r,z)
         esfera.radius=2*r
         if(!vista.intersectsSphere(esfera)) continue
+        // El mapa de 1946 acorta la vida de ejemplares individuales. Conservar
+        // los que aún tienen volumen durante el fundido de vivoEn del shader.
+        if(ola) {
+          const vida=cerca.geometry.attributes.aArbol
+          const e=ola.de===ola.a?ola.a:epocaAqui(ola,Math.hypot(x,z))
+          const fin=vida.getY(i)
+          if(e<=vida.getX(i)-.5 || (fin && e>=fin)) continue
+        }
         const d=ojo.distanceTo(esfera.center)
         if(d<alcance && r*focal>d*(liviano?26:14)) candidatos.push({cerca,i,d})
       }

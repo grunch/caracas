@@ -76,8 +76,10 @@ const calles = /* glsl */ `
 const detalleHito = /* glsl */ `
   vec3 acabadoHito(vec3 tono, float anchoPixel, float detallePiso,
                    bool estipite, bool frondas, bool camino, bool balasto) {
+    float faseAnillos = vMundo.y * 4.2;
+    float anillos = 1.0 - smoothstep(.18, .5, fwidth(faseAnillos));
     if (estipite)
-      tono *= 1.0 - detallePiso * .38 * smoothstep(.75,.97,fract(vMundo.y * 4.2));
+      tono *= 1.0 - detallePiso * .38 * anillos * smoothstep(.75,.97,fract(faseAnillos));
     if (frondas) {
       float foliolo=sin(dot(vMundo.xz,vec2(18.,15.))+vMundo.y*11.);
       tono *= 1.0 + detallePiso * (.28 + .46*foliolo);
