@@ -124,3 +124,25 @@ planos y el de 1936 dibujen (por ejemplo, el cruce de las calles de los puentes 
 Cambiar un calce cambia un paso de `tools/datos-pasos.mjs` y obliga a regenerar y publicar los datos de todas las
 épocas: lo tiene que coordinar quien regenera los datos. Con ese calce, el camino de 1889 y la calle de 1911 se
 pueden volver a medir con las mismas secciones de este documento.
+
+## Prueba local de los cruces al sur del Guaire
+
+El catálogo de evidencias conserva ahora las polilíneas de los medios de los 10 perfiles de 1889, los 20 de 1911 y los 7 de 1936. Los tramos siguen como no medibles para la red. Son lecturas del signo del plano en las coordenadas del calce de cada corte. La distancia entre las dos líneas de tinta no acredita el ancho real de la calle.
+
+Repetir con `.venv/bin/python -m tools.geo.calce_valle`. Tomé los siguientes centros aproximados en los recortes de las [tres fuentes](#fuentes). Las correspondencias son hipótesis, especialmente el encuentro occidental junto a Buenos Aires. La calzada y la línea del tranvía tienen anchos y centros distintos.
+
+| Hoja | Cruce candidato sobre el calce | Posible homólogo en 1936 | Error dejando el cruce fuera |
+|---|---|---|---:|
+| Mestre, 1889 | (9558, 10170), extremo oriental junto al marco | (9638, 10124) | 49,17 m |
+| Razetti, 1911 | (9601, 9929), calle del este | (9638, 10124) | 43,50 m |
+| Razetti, 1911 | (9676, 10060), curva de Tarpella | (9700, 10210) | 25,66 m |
+| Razetti, 1911 | (9394, 9820), giro junto a Buenos Aires | (9372, 9970) | 57,00 m |
+
+Se invierte el calce actual para volver del TIFF calzado al original. Se ensaya una nueva transformación de placa delgada con los controles actuales y los candidatos de cada año. Se mantiene el suavizado y no se descartan controles existentes. Se calcula para cada punto la distancia a su predicción al excluirlo. El ensayo conserva la salida en memoria.
+
+| Año | Controles iniciales | RMS antes → ensayo | p90 antes → ensayo | Máximo antes → ensayo |
+|---|---:|---:|---:|---:|
+| 1889 | 481 | 7,81 → 8,13 m | 13,11 → 13,18 m | 19,14 → 49,17 m |
+| 1911 | 752 | 6,89 → 7,85 m | 12,19 → 12,52 m | 19,58 → 58,24 m |
+
+Los cuatro candidatos superan individualmente los 20 m que las fichas de calce usan para depurar puntos automáticos. Aceptarlos como anclas manuales empeora también los dos RMS. Se descarta este ajuste y se conserva la contradicción. Hace falta una referencia independiente al sur de la curva para ubicar el camino y la vía de El Portachuelo. No se alteran el paquete ni las vías dibujadas.
