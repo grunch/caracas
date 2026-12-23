@@ -7,17 +7,19 @@ const marco = { x: 8764.1, y: 7211.5, eje: Object.freeze([-0.1913, 0.9815]) }
 const LARGO = 62, ANCHO = 19.6
 // La planta es la de los muros: la portada, las pilastras y los contrafuertes sobresalen como mucho 1 m sobre la calle.
 // Al oeste se descuenta la medianera: el muro gira 1,5° contra el del convento, y su cuña (hasta 1,2 m) queda dentro de él.
-// El campanario colonial (1772-1843) también se levanta dentro de la planta del convento, junto a la fachada.
+// El campanario colonial se apoya junto al convento y su zócalo asoma al norte.
 const MEDIANERA = 1.2
 const nave = rectanguloPx(marco, LARGO, ANCHO - MEDIANERA, LARGO / 2, -MEDIANERA / 2)
 // A pie choca el muro entero: el convento no cubre la medianera en todo su largo.
 const muros = rectanguloPx(marco, LARGO, ANCHO, LARGO / 2, 0)
+// Zócalo de «Campanario Colonial Oeste» en san-francisco-modelo.js. El eje +z del modelo apunta al norte (−a).
+const campanario = rectanguloPx(marco, 4.7, 4.55, 1.9 - 0.04, ANCHO / 2 + 1.85)
 // A ras de las dos calles: la cuadra de 1772 absorbe el solar.
 const solar = rectanguloPx(marco, LARGO + 1, ANCHO, (LARGO + 1) / 2, 0)
 
 export const sanFrancisco = Object.freeze({
   id: 'san-francisco', nombre: 'Iglesia de San Francisco', ...marco, nace: 1, muere: 0,
-  planta: [nave], choque: [muros], suprime: [solar],
+  planta: [nave], choque: [muros, { nace: 1, muere: 3, poligono: campanario }], suprime: [solar],
   fuente: 'Plano de Caracas de 1936 (rótulo «Iglesia San Francisco»); plano de Mestre de 1889 (templo VII); ' +
     'litografía de hacia 1845 (fuentes/imagenes/1845-commons-iglesia-de-san-francisco); ' +
     'Wikipedia https://es.wikipedia.org/wiki/Iglesia_de_San_Francisco_(Caracas) (reforma de 1745, 1813, 1842, ' +
