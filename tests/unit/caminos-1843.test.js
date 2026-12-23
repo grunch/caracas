@@ -1,3 +1,4 @@
+import { damero1843SinArboles } from '../../src/hitos/datos/calles-jesurun.js'
 import { describe, it, expect, beforeAll } from 'vitest'
 import { caminos1843, EJES_CAMINOS_1843, TRAMOS_CAMINOS_1843 } from '../../src/hitos/datos/caminos-1843.js'
 import { ANCHO_CAMINO_M, SIN_ARBOLES_M } from '../../src/hitos/datos/caminos-1889.js'
@@ -112,7 +113,7 @@ describe('el camino de Catia del plano de 1843 (#270)', () => {
   })
 
   it('reserva su franja y 2 m a cada lado de árboles, solo en 1843', () => {
-    expect(caminos1843.sinArboles).toHaveLength(TRAMOS_CAMINOS_1843.length)
+    expect(caminos1843.sinArboles).toHaveLength(TRAMOS_CAMINOS_1843.length + damero1843SinArboles.length)
     // Arrange: en el medio de cada tramo del eje, un árbol encima, otro a 3,5 m de la orilla y otro a 6 m
     const eje = TRAMOS_CAMINOS_1843[0]
     const puntos = eje.slice(1).flatMap(([x1, y1], i) => {
