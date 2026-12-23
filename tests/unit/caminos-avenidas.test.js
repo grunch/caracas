@@ -216,7 +216,7 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
     for (const texto of ['sucre-catia-plaza-275.md', 'sucre-agua-salud-275.md', 'sucre-tinajitas-oeste-275.md', 'las-tinajitas-275.md',
       '8,31 a 10,27 m', '11,43 a 13,21 m', '15,37 a 16,37 m', '12,21 a 12,52 m'])
       expect(lectura).toContain(texto)
-    // de x 2600 a x 4200 no hay perfiles: el ancho sale de la lectura a ojo, que el perfil de x 2625 no confirma
+    expect(lectura).toContain("En x 2620 se miden 10,51 m")
     expect(lectura).toContain('10,5 m en x 2625')
   })
 

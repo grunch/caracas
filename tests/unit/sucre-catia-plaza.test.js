@@ -19,10 +19,11 @@ test('la Sucre de 1936 arranca junto a la Plaza La Libertad, en el primer perfil
   expect(Math.min(...eje.map(([x]) => x))).toBe(2275)
 })
 
-test('conserva los ocho vértices medidos antes, hasta x 4200', () => {
+test('centra x 2600 entre los dos bordes sin acercar la calle a las casas en x 2500', () => {
   const eje = tramo()[4]
   expect(eje.slice(2)).toEqual([
-    [2600, 4484],
+    [2500, 4461],
+    [2600, 4480],
     [2800, 4522],
     [3200, 4602],
     [3470, 4664],
