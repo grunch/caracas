@@ -61,7 +61,7 @@ test('los tramos nuevos no tocan el ya medido y se juntan en la calle transversa
   expect(tramo('sucre')[4].at(-1)).toEqual([4200, 4913])
   expect(tramo('sucre-nacimiento')[4][0][0]).toBe(4225)
   expect(tramo('sucre-nacimiento')[4].at(-1)[0]).toBe(tramo('sucre-alcabala')[4][0][0])
-  // Al este de x 4650 el paquete deja menos de 16 m entre las casas: la franja no llega a la bifurcación de Agua Salud.
+  // En x 4650 acaba la sección de 16 m. La curva empieza allí con 14 m.
   expect(tramo('sucre-alcabala')[4].at(-1)[0]).toBe(4650)
 })
 
@@ -86,6 +86,8 @@ test('las franjas nuevas salen en 1936, siguen en 1946 y se recorren a pie', asy
   for (const [id, ancho] of [
     ['sucre-nacimiento', 12],
     ['sucre-alcabala', 16],
+    ['sucre-curva', 14],
+    ['sucre-agua-salud', 16],
   ]) {
     const hito = HITOS.find((h) => h.id === 'salida-' + id)
     expect([hito.nace, hito.muere, hito.transitable]).toEqual([5, 0, true])
@@ -94,5 +96,36 @@ test('las franjas nuevas salen en 1936, siguen en 1946 y se recorren a pie', asy
       [1936, ancho],
       [1946, ancho],
     ])
+  }
+})
+
+test('desde Alcabala hasta la curva de Agua Salud se conserva el eje medido sin llevarlo a la bifurcación', () => {
+  let extremo = tramo('sucre-alcabala')[4].at(-1)
+  for (const [id, ancho, perfiles] of [
+    ['sucre-curva', 14, [[4650, 4932.5, 4963.5], [4670, 4936, 4966.5], [4675, 4936.5, 4968]]],
+    ['sucre-agua-salud', 16, [
+      [4725, 4945, 4982], [4735, 4949.5, 4982.5],
+      [4765, 4956.5, 4991], [4775, 4959, 4990.5], [4790, 4962.5, 4998.5],
+      [4810, 4970.5, 5003.5], [4820, 4974.5, 5005.5], [4840, 4978.5, 5012],
+    ]],
+  ]) {
+    const [, , año, sección, eje] = tramo(id)
+    expect([año, sección, eje[0]]).toEqual([1936, ancho, extremo])
+    for (const p of perfiles) {
+      const [x, norte, sur] = p
+      expect(Math.abs(anchoNormal(eje, p) - ancho), id + ' ancho en ' + x).toBeLessThanOrEqual(2)
+      expect(Math.abs(ejeEn(eje, x).y - (norte + sur) / 2) * 0.5, id + ' eje en ' + x).toBeLessThanOrEqual(1)
+    }
+    extremo = eje.at(-1)
+  }
+  expect(extremo[0]).toBe(4840)
+})
+
+test('los cambios de ancho comparten la perpendicular para que no se abra una cuña en el borde', () => {
+  for (const [desde, hasta] of [['sucre-alcabala', 'sucre-curva'], ['sucre-curva', 'sucre-agua-salud']]) {
+    const a = tramo(desde)[4]
+    const b = tramo(hasta)[4]
+    const x = b[0][0]
+    expect(ejeEn(a, x).pendiente).toBeCloseTo(ejeEn(b, x).pendiente, 8)
   }
 })

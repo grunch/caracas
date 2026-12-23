@@ -111,11 +111,36 @@ Las demás franjas no cambian. Las dos nuevas suman 128 triángulos a la malla d
 ## Lo que queda de la Sucre en Catia
 
 - **Entre x 4200 y x 4225**: hay que corregir la casa del paquete que entra en la calle. Pide regenerar.
-- **De x 4650 a la bifurcación de Agua Salud**, y la bifurcación misma: hace falta otra lectura y quizás corregir las
-  casas del sur.
+- Al este de x 4840 falta resolver la bifurcación. La curva anterior se mide abajo.
 - **La parte occidental de Las Tinajitas** espera el ajuste de fachadas, con regeneración
   ([`las-tinajitas-275.md`](las-tinajitas-275.md)).
 - **El vértice de x 2600 y la lectura de 8,8 m en x 2620** quedan por revisar juntos
   ([`sucre-catia-plaza-275.md`](sucre-catia-plaza-275.md)).
 - **El vértice de x 4200**, (4200, 4913), queda unos 7 px al sur del punto medio que da esta lectura en esa vertical
   (bordes en 4894 y 4917,5). Es por la misma casa del paquete. No se movió.
+
+## La curva entre Alcabala y Agua Salud
+
+La lectura de la [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) continúa unos 98 m al este. Se usó el mismo mosaico, con la misma escala y criterio de tinta. La [ficha de la hoja](../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1/ficha.json) identifica al Ministerio de Obras Públicas y al archivo de la Universidad de Alberta. La licencia queda sin confirmar. Solo se incluyen medidas y capturas del visor.
+
+La distancia entre bordes se proyecta sobre la normal al eje local. En un vértice interior se usa el segmento de llegada. Por eso, en x 4650 y x 4675 la lectura vertical coincide con la tabla anterior y la distancia normal cambia con la pendiente. Un desplazamiento positivo del eje indica sur. Se redondea a dos decimales para reproducir el cálculo, con el mismo margen de un píxel por borde y el error del calce.
+
+| x | Norte | Sur | Ancho normal (m) | Eje menos medio (m) |
+|---:|---:|---:|---:|---:|
+| 4650 | 4932,5 | 4963,5 | 15,37 | 0,50 |
+| 4670 | 4936 | 4966,5 | 14,61 | 0,00 |
+| 4675 | 4936,5 | 4968 | 15,09 | 0,25 |
+| 4725 | 4945 | 4982 | 18,00 | 1,00 |
+| 4735 | 4949,5 | 4982,5 | 16,19 | 0,72 |
+| 4765 | 4956,5 | 4991 | 16,93 | −0,22 |
+| 4775 | 4959 | 4990,5 | 15,46 | 0,25 |
+| 4790 | 4962,5 | 4998,5 | 17,16 | −0,25 |
+| 4810 | 4970,5 | 5003,5 | 15,45 | 0,25 |
+| 4820 | 4974,5 | 5005,5 | 14,85 | 0,25 |
+| 4840 | 4978,5 | 5012 | 16,15 | 0,38 |
+
+Entre x 4650 y x 4685, una sección de 16 m invade las casas. En x 4665 quedan unos 15,1 m libres en vertical contando el radio del peatón. Se dibujan 14 m, dentro de la tolerancia de 2 m en los tres perfiles. El frente sur termina bajo la última letra del rótulo y vuelve en la esquina de x 4725. Se interpola el borde entre ambas esquinas siguiendo el frente norte. La junta de x 4685 es una decisión del modelo. El plano no fija el lugar exacto donde cambia el ancho.
+
+Desde esa junta se representan 16 m hasta x 4840. En x 4725 el perfil de esquina llega al límite de tolerancia. Se deja fuera la bifurcación y el giro de la vía del sur. La continuidad en 1946 es una estimación. No se atribuyen estos anchos a 1911 ni a los ensanches posteriores.
+
+Con el paquete completo de 22 de diciembre, el control de eje y bordes de `tools/medir-corredores.mjs` da 16 y 49 secciones libres por época. El barrido adicional de cada segmento a intervalos de hasta 1/16 m y con 81 posiciones transversales dio cero choques en 128 466 consultas por época. Las dos nuevas franjas añaden 34 y 82 triángulos. Los cambios de ancho comparten dirección para evitar aberturas.

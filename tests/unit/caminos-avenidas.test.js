@@ -208,7 +208,7 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
 
   it('la lectura de 1936 de la Sucre nombra cada tramo que el visor dibuja aparte, con su ancho, sus extremos y sus perfiles', () => {
     const { lectura } = etapa('avenida:sucre', 1936)
-    for (const id of ['sucre-nacimiento', 'sucre-alcabala', 'sucre-tinajitas-oeste', 'sucre-tinajitas']) {
+    for (const id of ['sucre-nacimiento', 'sucre-alcabala', 'sucre-curva', 'sucre-agua-salud', 'sucre-tinajitas-oeste', 'sucre-tinajitas']) {
       const [, , anio, ancho, eje] = franja(id)
       expect(anio, id).toBe(1936)
       expect(lectura, id).toContain(`${coma(ancho)} m de x ${eje[0][0]} a x ${eje.at(-1)[0]}`)

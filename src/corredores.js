@@ -51,6 +51,13 @@ export const salidas = [
     [[4225, 4914], [4290, 4921], [4350, 4928], [4395, 4932], [4475, 4938], [4580, 4943]],
   ],
   ['sucre-alcabala', 'Avenida Sucre (Alcabala)', 1936, 16, [[4580, 4940], [4650, 4949]]],
+  // DCN 1936. La boca entre x 4675 y x 4725 se interpola siguiendo el frente norte.
+  ['sucre-curva', 'Avenida Sucre (curva de Alcabala)', 1936, 14, [
+    [4650, 4949], [4653.5, 4949.45], [4665, 4949.75], [4675, 4952.75], [4681, 4955.05], [4685, 4956],
+  ]],
+  ['sucre-agua-salud', 'Avenida Sucre (hacia Agua Salud)', 1936, 16, [
+    [4685, 4956], [4725, 4965.5], [4775, 4975.25], [4790, 4980], [4810, 4987.5], [4820, 4990.5], [4840, 4996],
+  ]],
   // Dos cuadras interiores de Nueva Caracas. Secciones y error en docs/avenida-espana-seccion.md.
   ['espana-central', 'Avenida España', 1936, 12.7,
     [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],
