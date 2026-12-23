@@ -217,6 +217,12 @@ No se incorpora ninguna imagen. Las páginas de Allen Morrison dicen «Copyright
 RESERVED» y anotan la procedencia de cada foto (su colección, postales, Revista Técnica del MOP de 1911, folletos
 del ferrocarril de 1932 y 1933); las de FAC dan la colección y no la licencia. Quedan como enlaces de consulta.
 
+### Trocha de la red de tracción animal
+
+La reseña de [Hechos Criollos](https://hechoscriollos.com/tranvias-en-venezuela/) atribuye 750 mm a las dos empresas, Tranvía Caracas y Tranvía Bolívar. Coincide con la medida que recoge este documento de [Morrison](https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html). No se obtiene esa medida del grosor del signo de Mestre.
+
+Sobre los ejes interpretados del plano de 1889, el visor representa la separación libre de 0,75 m. Conserva la cabeza gráfica estimada de 7 cm de la red posterior. Solo se unen los extremos de grado dos. Faltan los cambios de aguja y la posición de los apartaderos. La línea de vapor a El Valle queda fuera de esta regla. El servicio eléctrico mantiene los 1,067 m y sus fechas propias.
+
 <!-- catálogo: lo que sigue se genera con `node tools/catalogo-evidencias.mjs`; no editar a mano -->
 
 ## Lo que deja leer el plano de cada corte

@@ -71,21 +71,22 @@ export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXI
 // La cabeza del riel se representa con una cinta de 7 cm; la fuente no da su perfil.
 const TROCHA_ELECTRICA_M = 1.067
 const CABEZA_RIEL_M = 0.07
+export const rielesElectricos = (marco, eje) => rielesDeTrocha(marco, eje, TROCHA_ELECTRICA_M)
 
 /**
- * Los dos rieles de la vía eléctrica a lo largo de un eje. Donde el giro es tan cerrado que franjaDeEje limitaría el
+ * Los dos rieles de cada vía a lo largo de un eje. Donde el giro es tan cerrado que franjaDeEje limitaría el
  * inglete, la junta acercaría los rieles al eje y estrecharía la trocha (#764): ahí el eje se parte, cada tramo lleva sus
  * rieles a la trocha entera y el riel de fuera del giro se cierra con un codo alrededor del vértice.
  */
-export function rielesElectricos(marco, eje) {
+export function rielesDeTrocha(marco, eje, trocha) {
   const cortes = eje.slice(1, -1).flatMap((p, k) =>
     cosenoMedioGiro(normalDe(eje[k], p), normalDe(p, eje[k + 2])) < 1 / INGLETE_MAXIMO ? [k + 1] : [])
   const tramos = [0, ...cortes].map((desde, k) => eje.slice(desde, (cortes[k] ?? eje.length - 1) + 1))
-  return [...tramos.flatMap((tramo) => rielesDeTramo(marco, tramo)), ...cortes.flatMap((i) => codo(marco, eje[i - 1], eje[i], eje[i + 1]))]
+  return [...tramos.flatMap((tramo) => rielesDeTramo(marco, tramo, trocha)), ...cortes.flatMap((i) => codo(marco, eje[i - 1], eje[i], eje[i + 1], trocha))]
 }
 
 /** El riel de fuera del giro alrededor del vértice `p`, entre el corte del tramo que llega y el del que sale. */
-function codo(marco, a, p, b) {
+function codo(marco, a, p, b, trocha) {
   const aMetros = aMetrosDelMarco(marco)
   const [na, nb] = [normalDe(a, p), normalDe(p, b)]
   const [da, db] = [[na[1], -na[0]], [nb[1], -nb[0]]] // las direcciones de los dos tramos
@@ -97,7 +98,7 @@ function codo(marco, a, p, b) {
   const mitad = [da[0] - db[0], da[1] - db[1]]
   const sentido = Math.cos(inicio + giro / 2) * mitad[0] + Math.sin(inicio + giro / 2) * mitad[1] >= 0 ? 1 : -1
   const pasos = Math.max(1, Math.ceil(giro / PASO_CODO))
-  const [r0, r1] = [TROCHA_ELECTRICA_M / 2 / METRO, (TROCHA_ELECTRICA_M / 2 + CABEZA_RIEL_M) / METRO]
+  const [r0, r1] = [trocha / 2 / METRO, (trocha / 2 + CABEZA_RIEL_M) / METRO]
   const en = (r, k) => {
     const angulo = inicio + sentido * giro * k / pasos
     return aMetros([p[0] + Math.cos(angulo) * r, p[1] + Math.sin(angulo) * r])
@@ -105,8 +106,8 @@ function codo(marco, a, p, b) {
   return Array.from({ length: pasos }, (_, k) => [[en(r0, k), en(r1, k), en(r1, k + 1)], [en(r0, k), en(r1, k + 1), en(r0, k + 1)]]).flat()
 }
 
-function rielesDeTramo(marco, eje) {
-  const exterior = TROCHA_ELECTRICA_M + 2 * CABEZA_RIEL_M
+function rielesDeTramo(marco, eje, trocha) {
+  const exterior = trocha + 2 * CABEZA_RIEL_M
   const franja = franjaDeEje(marco, eje, exterior)
   const fraccion = CABEZA_RIEL_M / exterior
   const interior = ([a, b], [c, d]) => [a + (c - a) * fraccion, b + (d - b) * fraccion]
