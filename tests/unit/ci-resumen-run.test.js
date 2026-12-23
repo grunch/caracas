@@ -189,3 +189,13 @@ test('principal da a cada pedido a la API una señal con plazo, para que la tele
   expect(señales[0]).toBeInstanceOf(AbortSignal)
   expect(señales[1]).toBe(señales[0])
 })
+
+test('el resumen indica el tamaño de la muestra por paso de E2E', () => {
+  const jobs = [job('E2E (Playwright, tanda 1 de 2)', 1, 102, 'success', [
+    job('Run npm ci', 4, 13), job('Navegador para Playwright', 20, 42),
+  ])]
+  const texto = markdownDelResumen(resumenDelRun({ run, jobs }))
+  expect(texto).toContain('| Instalación | 1 | 9 | 9 |')
+  expect(texto).toContain('| Navegador | 1 | 22 | 22 |')
+  expect(texto).not.toContain('| Muestra |')
+})
