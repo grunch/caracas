@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { importarEjes } from './red-vial-1936.mjs'
+import { importarEjes, auditarExtremos } from './red-vial-1936.mjs'
 import { callesDeJesurun } from './red-vial-plaza-1843.mjs'
 import { transporte } from './red-vial-corredores.mjs'
 // Herramienta offline: no toca public/, reservas, casas ni la red moderna del sitio.
@@ -81,10 +81,16 @@ export async function ejecutar(args) {
   const faltas = proyeccionesIndebidas(red)
   if (faltas.length) throw new Error(`Tramos proyectados antes de su apertura: ${faltas.map((f) => `${f.tramo} en ${f.año}`).join(', ')}`)
   const resultados = ANIOS_RED.map((a) => redDeEpoca(red, a))
+  const revision = conEjes ? auditarExtremos(nucleos) : null
+  if (revision) {
+    const { nudosCompartidos, anillos, contactos, libres } = revision
+    console.log('1936', { nudosCompartidos, anillos: anillos.length, contactos: contactos.length, libres: libres.length })
+  }
   if (accion === 'exportar') {
     const destino = resolve(salida), publico = resolve(raiz, 'public')
     if (destino === publico || destino.startsWith(publico + '/')) throw new Error('Exportar primero fuera de public/: revisar cobertura antes de publicar')
     await mkdir(destino, { recursive: true })
+    if (revision) await writeFile(join(destino, 'extremos-1936.json'), JSON.stringify(revision, null, 2) + '\n')
     for (const r of resultados) await writeFile(join(destino, `red-${r.año}.json`), JSON.stringify(r, null, 2) + '\n')
   }
   const resumen = resultados.map(fila)
