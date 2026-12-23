@@ -1,4 +1,4 @@
-import { test, expect, errors } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 import { entrarAlModo } from './entrar-modo.js'
 
 // Manejar (T62): sube al vehículo de la época, anda, cambia la vista y de vehículo, y se baja con Esc.
@@ -26,15 +26,18 @@ test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cam
   async function avanzar(tecla) {
     await page.keyboard.down(tecla)
     try {
-      await page.waitForFunction(({ x, z }) => {
-        const e = window.lab.enCoche.estado
-        return Math.hypot(e.x - x, e.z - z) > 0.1
-      }, antes, { timeout: 2500 })
-      return true
-    } catch (error) {
-      // Solo si no avanzó a tiempo tiene sentido intentar la marcha atrás.
-      if (tecla === 'KeyW' && error instanceof errors.TimeoutError) return false
-      throw error
+      // Con WebGL por software, 2,5 segundos pueden ser un solo cuadro. Esperar
+      // el desplazamiento real o varios cuadros detenido contra una pared.
+      return await page.evaluate(async ({ x, z }) => {
+        let detenido = 0
+        while (detenido < 4) {
+          await new Promise(fin => requestAnimationFrame(fin))
+          const e = window.lab.enCoche.estado
+          if (Math.hypot(e.x - x, e.z - z) > 0.1) return true
+          detenido = e.velocidad === 0 ? detenido + 1 : 0
+        }
+        return false
+      }, antes)
     } finally {
       await page.keyboard.up(tecla)
     }
