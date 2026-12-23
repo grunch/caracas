@@ -262,8 +262,8 @@ export function crearMaterialSombraCiudad(U) {
 
 /**
  * Relieve (solo vertex): todo se apoya en el terreno. El suelo (pisos = 0) se desplaza y toma
- * la normal del terreno, para que Lambert sombree la cuesta. Cada casa sube entera a la altura
- * del suelo en su ancla (si no, en la cuesta el techo quedaría inclinado) y el pie de sus
+ * la normal del terreno, para que Lambert sombree la cuesta. Cada casa parte de la altura
+ * del suelo en su ancla. El lado alto acompaña la cuesta sobre 1,3 m. El pie de sus
  * paredes baja hasta el suelo para que no flote. Va antes de project_vertex, después de la ola.
  * `enMundo` es el vértice en coordenadas del mundo: enMundo.xz es el punto del terreno.
  */
@@ -290,6 +290,7 @@ const VERTICE_APOYO = /* glsl */ `
       vec2 ancla = enMundo.xz + aAncla * ${PASO_ANCLA_M} * (modelMatrix[0][0] * ${1 / PASO_POSICION_M}.0);
       bool esPiso = aInfo.w > 0.5 && vCubierta > ${CUBIERTA.PATIO}.0 - 0.5 && vCubierta < ${CUBIERTA.SOLAR}.0 + 0.5;
       vBase = aInfo.w < 0.5 || esPiso ? sueloEn(enMundo.xz) : sueloEn(ancla);
+      if (aInfo.w >= 0.5 && !esPiso) vBase = baseEnCuesta(vBase, sueloEn(enMundo.xz));
       vTerreno = aInfo.w < 0.5 ? terrenoEn(enMundo.xz) : vec2(0.0);
       vPendiente = aInfo.w < 0.5 ? pendienteEn(enMundo.xz) : vec2(0.0);
       transformed.y += aInfo.w < 0.5 || esPiso ? sueloEn(enMundo.xz)

@@ -96,3 +96,20 @@ it('no deduplica fachadas coincidentes que tienen vidas distintas',()=>{
  const f=extraerFrentes({atributos,indices:Uint32Array.from([...p.indices,...q.indices.map(i=>i+4)])},[m])
  expect(f.map(x=>x.vida)).toEqual([[1,2],[2,4]])
 })
+
+it('ancla cada pieza a los extremos de su segmento de muro, incluso en la cuesta',async()=>{
+ const {geometriaDeDetalles,materialDeDetalles}=await import('../../src/detalle-colonial.js')
+ const {crearMaterialCiudad}=await import('../../src/material.js')
+ const [f]=extraerFrentes(paquete(),[m])
+ for(const fino of [false,true]){
+  const g=geometriaDeDetalles([f],fino)
+  const a=g.attributes.aExtremos
+  expect(a.count).toBe(g.attributes.position.count)
+  expect([...a.array.slice(0,4)]).toEqual([0,0,20,0])
+  g.dispose()
+ }
+ const {U}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[0,0]},metro:1,mapa:null})
+ const s=materialDeDetalles(U,true).vertexShader
+ expect(s).toContain('mix(baseEnCuesta(piso, sueloEn(aExtremos.xy)), baseEnCuesta(piso, sueloEn(aExtremos.zw)), tFrente)')
+ expect(materialDeDetalles(U).vertexShader).not.toContain('aExtremos')
+})
