@@ -169,7 +169,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
 | T60 | A pie: primera persona, colisiones con las casas, sobre el relieve | T21 | se camina por el centro sin atravesar paredes | ✅ #61 |
-| T60d | Marcha humana y mando táctil (#1023) | T60 | Dos dedos independientes, paso por distancia, pedestal libre hasta 1843 | 🔄 |
+| T60d | Marcha humana y mando táctil (#1023) | T60 | Dos dedos independientes, paso por distancia, pedestal libre hasta 1843 | 🔄 #1025 |
 | T61 | En avión: vuelo sobre el valle, Q/E cambian de época | T25 | se sobrevuela el Ávila | ✅ #62 |
 | T62 | Manejar: vehículos de cada época (carreta, coche de caballos, tranvía, Ford T) con sonido por WebAudio | T60 | se maneja el vehículo del año elegido | ✅ #63 (sin tranvía: va por rieles) |
 | T62b | El **tranvía** de manejar: va por rieles (el trazado de las líneas, de las fuentes) en vez de andar libre por las calles | T62 | el tranvía sigue su línea en su época | ⏳ |
