@@ -31,7 +31,7 @@ describe('el tope de arranque del worker de los hitos', { timeout: 60_000 }, () 
 
     // Act
     trabajador.contestar({ empezo: true })
-    await vi.advanceTimersByTimeAsync(TOPE_MS * 5)
+    await vi.advanceTimersByTimeAsync(TOPE_MS * 2)
 
     // Assert
     expect(alFallar).not.toHaveBeenCalled()
@@ -58,7 +58,7 @@ describe('el tope de arranque del worker de los hitos', { timeout: 60_000 }, () 
     const fallo = pedirHitos({ plano, soloSilencio: true, tope: TOPE_MS, crearTrabajador: () => trabajador }).catch((e) => e)
 
     trabajador.contestar({ empezo: true })
-    await vi.advanceTimersByTimeAsync(TOPE_MS * 10)
+    await vi.advanceTimersByTimeAsync(TOPE_MS * 3)
 
     expect(await fallo).toMatchObject({ vencio: true })
     expect(trabajador.terminado).toBe(true)

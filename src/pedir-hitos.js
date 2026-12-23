@@ -1,6 +1,7 @@
-// un worker que ya empezó tiene este múltiplo del tope para construir: de sobra para un equipo lento, y uno colgado
-// no deja la espera sin fin
-const VECES_PARA_CONSTRUIR = 6
+// un worker que ya empezó tiene este múltiplo del tope para construir: con 20 s de tope, un minuto. En los
+// servidores lentos del CI, llegar a 1946 tomó de 26 a 34 s en total. Más plazo retendría la época que se elija
+// mientras tanto (#672)
+const VECES_PARA_CONSTRUIR = 3
 
 /**
  * Solicita al worker los arrays de edificios; deja la construcción en la página como respaldo diferido.

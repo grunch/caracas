@@ -88,6 +88,8 @@ test('si el entorno de 1946 tarda menos que el tope, 1946 llega sin aviso de err
 test('si el worker ya empezó a construir El Silencio y tarda más que el tope, 1946 llega igual', async ({ page }) => {
   // #672: en una máquina lenta, con todo bajado, construir los edificios pasaba del tope y el sitio volvía a la época
   // anterior como si el servidor no contestara. Aquí la respuesta del worker con los edificios se retrasa más que el tope
+  // (más holgado que TOPE_MS: aquí la red tiene que llegar a tiempo también en un servidor lento)
+  const tope = 15000
   await page.addInitScript((espera) => {
     window.Worker = class extends Worker {
       set onmessage(atender) {
@@ -97,8 +99,8 @@ test('si el worker ya empezó a construir El Silencio y tarda más que el tope, 
         }
       }
     }
-  }, TOPE_MS + 4000)
-  await page.goto(`/?capture&sinintro&espera1946=${TOPE_MS}`)
+  }, tope + 4000)
+  await page.goto(`/?capture&sinintro&espera1946=${tope}`)
   await page.waitForFunction(() => window.lab?.ready && window.lab.lineaDeTiempo)
   await page.evaluate(() => { window.demorarHitos = true })
 
