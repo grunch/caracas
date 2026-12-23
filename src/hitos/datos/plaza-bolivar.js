@@ -22,6 +22,8 @@ export const plazaBolivar = Object.freeze({
   // piso en la mitad norte, que sube, y la plaza quedaba de dos colores
   terraza: { ancho: ANCHO, fondo: FONDO },
   transitable: true, // la plaza se camina: en el modo a pie chocan sus piezas, no su planta (T33j.7a)
+  // La primera grada del pedestal mide 7 × 8 m en monumento() de plaza-bolivar-modelo.js.
+  chocanPorEpoca: [{ nace: 3, poligonos: [rectanguloPx(marco, 7, 8)] }],
   sinArboles: [rectanguloPx(marco, ANCHO, FONDO)],
   suprime: [rectanguloPx(marco, ANCHO, FONDO)],
   fuente: 'Plano de Caracas de 1936 (recuadro "Plaza Bolívar"); grabado del mercado de 1852; fotos de 1866, 1874, ~1880, ~1900, 1910 y ~1930 (fuentes/imagenes)',

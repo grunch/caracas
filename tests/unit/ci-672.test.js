@@ -214,3 +214,14 @@ test('un cambio de base en un PR apilado vuelve a calcular el plan; editar títu
   expect(grupo(eventos.titulo)).not.toBe(grupo(eventos.sincronizado))
   expect(grupo(eventos.titulo)).not.toBe(grupo(eventos.cuerpo))
 })
+
+test('la propuesta para manejar y visor conserva la transición de La Torre a 1946 que falló en el run 51204607694', () => {
+  const referencia = 'tests/e2e/capturas-referencia.spec.js'
+  const cambio = ['tests/e2e/manejar.spec.js', 'tests/e2e/visor.spec.js']
+  const propuesta = clasificar(cambio)
+  expect(propuesta.archivos).toContain(referencia)
+  expect(propuesta.archivos).toEqual(expect.arrayContaining(cambio))
+  expect(clasificar([...cambio, referencia]).archivos.filter(f => f === referencia)).toHaveLength(1)
+  expect(decidir(propuesta, { GITHUB_EVENT_NAME: 'pull_request' }).perfil).toBe('completo')
+  expect(clasificar(['README.md']).archivos).toEqual([])
+})

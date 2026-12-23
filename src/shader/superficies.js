@@ -11,15 +11,17 @@ export const GLSL_SUPERFICIES = /* glsl */ `
     float centro = 1.0 - smoothstep(240.0, 1100.0, distancia);
     float reformas = smoothstep(1.0, 5.0, epocaAqui(distancia));
     float tono = azar(semilla * 4.87);
-    vec3 cal = mix(vec3(1.03, 1.00, 0.94), vec3(0.96, 0.92, 0.83), tono);
-    vec3 ocre = vec3(1.02, 0.82, 0.61), rosa = vec3(1.04, 0.79, 0.72);
+    // La base de teja y cal ya es cálida. Al inicio se conserva más cal clara.
+    vec3 cal = mix(vec3(1.03, 1.08, 1.16), vec3(1.0, 0.99, 0.97), tono);
+    vec3 ocre = vec3(1.06, 0.73, 0.46), rosa = vec3(1.09, 0.65, 0.62);
     vec3 pintura = tono < .35 ? ocre : tono < .55 ? rosa :
-                   tono < .78 ? vec3(.70,.91,.88) : vec3(.77,.86,1.02);
+                   tono < .78 ? vec3(.37,1.,1.21) : vec3(.47,.8,1.51);
     float pintada = es(estilo, ESTILO_MODERNO) || es(estilo, ESTILO_PUBLICO) ? .18 : .86;
     vec3 tinte = mix(cal, pintura, pintada * reformas * mix(.38,1.,centro));
-    vec3 zocalo = mix(vec3(.74,.57,.46),vec3(.47,.62,.65),step(.54, tono));
+    vec3 zocalo = mix(vec3(.68,.42,.32),vec3(.32,.55,.67),step(.54, tono));
     tinte *= mix(vec3(1.),zocalo,(.48+.38*reformas)*lleno(h-.8,w)*detalle(2.,w));
-    return base * tinte * (.89+.17*azar(semilla*3.71));
+    float calClara = es(estilo,ESTILO_COLONIAL) ? .32 * (1. - reformas) : 0.;
+    return mix(base,vec3(.94,.89,.78),calClara) * tinte * (.89+.17*azar(semilla*3.71));
   }
 
   // El aparejo asoma en desconchados, salvo en el zócalo de piedra y las
@@ -92,7 +94,7 @@ export const GLSL_SUPERFICIES = /* glsl */ `
     float veta = ruido(tabla*vec2(14.,1.4)+sem);
     float desgaste = smoothstep(.54,.79,veta+.18*azar(sem*3.7));
     vec3 maderaVista = vec3(.39,.215,.105)*(.68+.57*veta);
-    vec3 acabado = mix(color*(.79+.34*veta),maderaVista,.5*desgaste);
+    vec3 acabado = mix(color*(.79+.34*veta),maderaVista,.22*desgaste);
 #if SUPERFICIES > 1
     float fibra = sin(210.*tabla.x+11.*veta+sem);
     acabado *= 1.+.105*fibra*detalle(.03,w);

@@ -5,7 +5,8 @@
  * `epoca()`: la época que rige (src/epocas.js; 99 sin línea de tiempo). `puentes`: los tramos de los puentes
  * (src/puentes-andar.js): sus tableros se pisan a la altura de la rasante y su cauce no se cruza (#600).
  */
-import { RADIO_M, choca, entradaDeTeclas, joystick, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import './mando.css'
+import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, joystick, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 
 const OJOS_M = 1.6
@@ -15,7 +16,12 @@ const MIRAR_POR_PX = 0.004
 const MIRADA_MAX = 1.2
 const TECLAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space'])
 
-export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coords, suelo, casas, hitos = () => [], puentes = tramosDePuentes(), epoca, pedirCuadro, alCambiar = () => {} }) {
+export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coords, suelo, casas, hitos = () => [], puentes = tramosDePuentes(), epoca, pedirCuadro, movimientoReducido, alCambiar = () => {} }) {
+  const documento = lienzo.ownerDocument
+  const mando = documento?.getElementById('mando-pie')
+  const preferencia = documento?.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
+  const reducir = movimientoReducido ?? (() => preferencia?.matches)
+  let fase = 0, intensidad = 0, arranque = 0
   let activo = false
   let estado = null
   let rejilla = null
@@ -41,12 +47,17 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     if (!chocaEn(estado.x, estado.z)) return
     const p = puntoDeEntrada({ x: estado.x, z: estado.z, dist: 0 }, chocaEn)
     estado = { ...estado, x: p.x, z: p.z }
+    fase = intensidad = arranque = 0
   }
   function aplicar() {
-    const y = superficie.alturaEn(estado.x, estado.z) + OJOS_M
+    // Los dos ojos se desplazan juntos con la mirada. Nunca se modifica la trayectoria.
+    const lateral = Math.sin(fase) * 0.012 * intensidad
+    const x = estado.x + lateral * Math.cos(estado.rumbo)
+    const z = estado.z + lateral * Math.sin(estado.rumbo)
+    const y = superficie.alturaEn(estado.x, estado.z) + OJOS_M + Math.sin(2 * fase) * 0.016 * intensidad
     const c = Math.cos(estado.mirada)
-    camera.position.set(estado.x, y, estado.z)
-    camera.lookAt(estado.x + Math.sin(estado.rumbo) * c, y + Math.sin(estado.mirada), estado.z - Math.cos(estado.rumbo) * c)
+    camera.position.set(x, y, z)
+    camera.lookAt(x + Math.sin(estado.rumbo) * c, y + Math.sin(estado.mirada), z - Math.cos(estado.rumbo) * c)
     camera.updateMatrixWorld()
   }
   function mirar(dx, dy) {
@@ -66,27 +77,55 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     pedirCuadro(3)
   }, { capture: true })
   ventana.addEventListener('keyup', (e) => { teclas.delete(e.code) }, { capture: true })
-  ventana.addEventListener('blur', () => teclas.clear())
+  function limpiar() {
+    teclas.clear()
+    punteros.clear()
+    fase = intensidad = arranque = 0
+    if (mando) mando.lastElementChild.style.transform = ''
+    if (activo) pedirCuadro(2)
+  }
+  ventana.addEventListener('blur', limpiar)
+  documento?.addEventListener('visibilitychange', () => { if (documento.hidden) limpiar() })
 
-  // --- ratón: arrastrar mira; dedos: el de la mitad izquierda es un joystick, el otro mira ---
-  lienzo.addEventListener('pointerdown', (e) => {
-    if (!activo) return
-    const enIzquierda = e.clientX < lienzo.getBoundingClientRect().width / 2
-    const hayJoystick = [...punteros.values()].some((p) => p.tipo === 'joystick')
-    const tipo = e.pointerType === 'touch' && enIzquierda && !hayJoystick ? 'joystick' : 'mirar'
-    punteros.set(e.pointerId, { tipo, inicio: { x: e.clientX, y: e.clientY }, ultimo: { x: e.clientX, y: e.clientY } })
-    lienzo.setPointerCapture?.(e.pointerId)
-  })
-  lienzo.addEventListener('pointermove', (e) => {
+  // Dentro del disco se mide desde su centro. En el resto de la mitad izquierda, desde el primer contacto.
+  function dibujar(p) {
+    if (!mando) return
+    const radio = mando.clientWidth / 2 - 20
+    mando.lastElementChild.style.transform = p ? `translate(${p.lado * radio}px, ${-p.adelante * radio}px)` : ''
+  }
+  function mover(e) {
     const p = activo && punteros.get(e.pointerId)
     if (!p) return
     if (p.tipo === 'mirar') mirar(e.clientX - p.ultimo.x, e.clientY - p.ultimo.y)
     p.ultimo = { x: e.clientX, y: e.clientY }
+    if (p.tipo === 'joystick') {
+      p.vector = joystick(p.inicio, p.ultimo, p.radio, 5)
+      dibujar(p.vector)
+    }
     pedirCuadro(3)
-  })
-  const soltar = (e) => punteros.delete(e.pointerId)
-  lienzo.addEventListener('pointerup', soltar)
-  lienzo.addEventListener('pointercancel', soltar)
+  }
+  function soltar(e) {
+    if (punteros.get(e.pointerId)?.tipo === 'joystick') dibujar(null)
+    punteros.delete(e.pointerId)
+  }
+  for (const zona of [lienzo, mando].filter(Boolean)) {
+    zona.addEventListener('pointerdown', e => {
+      if (!activo) return
+      const disco = zona === mando
+      const quiereAndar = disco || (e.pointerType === 'touch' && e.clientX < lienzo.getBoundingClientRect().width / 2)
+      const ocupado = [...punteros.values()].some(p => p.tipo === 'joystick')
+      if (disco && ocupado) return
+      const tipo = quiereAndar && !ocupado ? 'joystick' : 'mirar'
+      const ultimo = { x: e.clientX, y: e.clientY }
+      const r = disco && mando.getBoundingClientRect()
+      const inicio = disco ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : ultimo
+      punteros.set(e.pointerId, { tipo, inicio, ultimo, radio: disco ? r.width / 2 - 20 : undefined })
+      zona.setPointerCapture?.(e.pointerId)
+      mover(e)
+    })
+    zona.addEventListener('pointermove', mover)
+    for (const fin of ['pointerup', 'pointercancel', 'lostpointercapture']) zona.addEventListener(fin, soltar)
+  }
 
   /** Baja a la calle. → false si todavía no llegaron las casas. */
   function entrar() {
@@ -102,6 +141,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     camera.updateProjectionMatrix()
     cam.pausar(true)
     activo = true
+    if (mando) mando.hidden = false
     aplicar()
     alCambiar(true)
     pedirCuadro(3)
@@ -112,8 +152,8 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   function salir() {
     if (!activo) return
     activo = false
-    teclas.clear()
-    punteros.clear()
+    limpiar()
+    if (mando) mando.hidden = true
     camera.near = antes.near
     camera.fov = antes.fov
     camera.updateProjectionMatrix()
@@ -128,10 +168,26 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     if (epoca() !== epocaDeRejilla || hitos() !== hitosDeRejilla) rearmarRejilla() // cambió la época o llegaron las plantas
     const deTeclas = entradaDeTeclas(teclas)
     const palanca = [...punteros.values()].find((p) => p.tipo === 'joystick')
-    const entrada = palanca ? { ...joystick(palanca.inicio, palanca.ultimo), corre: deTeclas.corre } : deTeclas
-    estado = pasoAPie(estado, entrada, dt, { choca: chocaEn })
+    const entrada = palanca ? { ...palanca.vector, corre: deTeclas.corre } : deTeclas
+    const anda = entrada.adelante !== 0 || entrada.lado !== 0
+    // Integral de la rampa de velocidad de 0 a 1 durante 200 ms, independiente de los FPS.
+    dt = Math.min(dt, 0.1)
+    const previo = arranque
+    arranque = anda ? Math.min(0.2, previo + dt) : 0
+    const tiempo = dt - (arranque - previo) * (1 - (arranque + previo) / 0.4)
+    const antes = estado
+    if (anda) {
+      // Con Mayús, incluso un cuadro lento se divide en avances menores que el radio.
+      const n = Math.max(1, Math.ceil(tiempo * (entrada.corre ? VELOCIDAD.corre : VELOCIDAD.paso) / RADIO_M))
+      for (let i = 0; i < n; i++) estado = pasoAPie(estado, entrada, tiempo / n, { choca: chocaEn })
+    }
+    const metros = Math.hypot(estado.x - antes.x, estado.z - antes.z)
+    fase += Math.PI * metros / (entrada.corre ? 1.55 : 0.72)
+    const objetivo = Math.min(1, metros / (dt || 1))
+    const cambio = dt / 0.14
+    intensidad = reducir() ? 0 : intensidad + Math.max(-cambio, Math.min(cambio, objetivo - intensidad))
     aplicar()
-    return entrada.adelante !== 0 || entrada.lado !== 0 || punteros.size > 0
+    return anda || intensidad > 0
   }
 
   return {

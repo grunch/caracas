@@ -154,6 +154,11 @@ const FRAGMENTO_LUZ = /* glsl */ `
   vec3 papelParejo = mix(outgoingLight, diffuseColor.rgb * LUZ_PAREJA, 0.65);
   vec3 conRaya = mix(papelParejo, TINTA_SOMBRA, raya);
   if(vPaleta>0.5 && piso<0.5) conSol=iluminarManzana(diffuseColor.rgb,nMundo,sol);
+  // Luz del cielo en los muros a la sombra. En las casas de manzana se aplica
+  // después de su curva de exposición. No altera el plano, el suelo ni la teja.
+  if (piso < 0.5 && vTecho < 0.5) {
+    conSol *= mix(vec3(.76,.91,1.18), vec3(1.02,1.01,.99), sol);
+  }
   outgoingLight = mix(conRaya, conSol, uColor);
   #include <opaque_fragment>
   // a qué casa pertenece este techo, en el alfa (nadie más lo usa: nada es transparente): el contorno

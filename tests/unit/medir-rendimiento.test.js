@@ -185,7 +185,9 @@ describe('--movil en el guion (#422, D1)', () => {
   })
 
   it('informa la VRAM estimada con estimarVram', () => {
-    expect(codigo).toMatch(/estimarVram\(/)
+    const inventario = readFileSync(new URL('../../tests/e2e/inventario-vram.mjs', import.meta.url), 'utf8')
+    expect(codigo).toMatch(/const vram = await inventarioVram\(pagina\)/)
+    expect(inventario).toMatch(/\.\.\.estimarVram\(/)
     expect(codigo).toMatch(/vram[,\s}]/)
   })
 })

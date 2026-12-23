@@ -41,3 +41,42 @@ test('«Caminar» baja a la calle; W camina, las flechas no mueven el mapa y Esc
   expect(await page.evaluate(() => window.lab.camera.near)).toBe(5)
   expect(errores).toEqual([])
 })
+
+test.describe('mando a pie', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+  test('dos dedos independientes, mando visible sin solapes y salida al mapa', async ({ page }) => {
+    test.setTimeout(240000)
+    await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
+    await page.waitForFunction(() => window.lab?.ready)
+    await entrarAlModo(page, { boton: 'caminar', modo: 'aPie' })
+    const mando = page.getByRole('group', { name: 'Dirección de la caminata' })
+    await expect(mando).toBeVisible()
+    for (const [width, height] of [[320, 568], [740, 360], [390, 844]]) {
+      await page.setViewportSize({ width, height })
+      const r = await mando.boundingBox()
+      const b = await page.locator('#botones').boundingBox()
+      expect(r.x + r.width).toBeLessThanOrEqual(b.x)
+      expect(r.y + r.height).toBeLessThanOrEqual(height)
+    }
+    const cdp = await page.context().newCDPSession(page)
+    const tocar = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+    const r = await mando.boundingBox()
+    const mover = { x: r.x + r.width / 2, y: r.y + 15, id: 0 }
+    const mirar = { x: 264, y: 385, id: 1 }
+    const estado = () => page.evaluate(() => window.lab.aPie.estado)
+    const antes = await estado()
+    await tocar('touchStart', mover)
+    await expect.poll(async () => (await estado()).z, { timeout: 15000 }).toBeLessThan(antes.z)
+    await tocar('touchStart', mover, mirar)
+    await tocar('touchMove', mover, { ...mirar, x: 315 })
+    await expect.poll(async () => (await estado()).rumbo).toBeGreaterThan(antes.rumbo)
+    await tocar('touchEnd', mover)
+    const parado = await estado()
+    await tocar('touchMove', { ...mirar, x: 350 })
+    await expect.poll(async () => (await estado()).rumbo).toBeGreaterThan(parado.rumbo)
+    expect((await estado()).z).toBe(parado.z)
+    await tocar('touchEnd')
+    await page.locator('#caminar').tap()
+    await expect(mando).toBeHidden()
+  })
+})

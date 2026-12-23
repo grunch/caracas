@@ -1,6 +1,6 @@
 // Lista positiva y deliberadamente corta. Una ruta sin regla amplía la ejecución.
 const plan = 'specs/07-plan-de-implementacion.md'
-const basicas = ['entrada', 'marcas', 'buscador', 'manzanas-modernas']
+const basicas = ['entrada', 'marcas', 'buscador', 'manzanas-modernas', 'capturas-referencia']
 const grupos = {
   fichas: ['fichas', 'fichas-por-partes', 'edificios'],
   yerbera: ['hitos', 'a-pie', 'fichas', 'suelo-moderno-1946'],
