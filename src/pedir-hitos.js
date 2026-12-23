@@ -1,3 +1,5 @@
+import { plazo } from './pedido-reintentable.js'
+
 // un worker que ya empezó tiene este múltiplo del tope para construir: con 20 s de tope, un minuto. En los
 // servidores lentos del CI, llegar a 1946 tomó de 26 a 34 s en total. Más plazo retendría la época que se elija
 // mientras tanto (#672)
@@ -15,24 +17,21 @@ export function pedirHitos({ plano, soloSilencio = false, nivel = null, crearTra
     return datosDeHitos(plano, soloSilencio, nivel)
   }
   return new Promise((listo, mal) => {
-    let trabajador, reloj
-    const plazo = (ms) => {
-      clearTimeout(reloj)
-      if (ms) reloj = setTimeout(() => {
-        trabajador?.terminate()
-        mal(Object.assign(new Error(`hitos: sin respuesta en ${ms} ms`), { vencio: true })) // como conTope
-      }, ms)
+    let trabajador, soltar
+    const limitar = (ms) => {
+      soltar?.()
+      if (ms) soltar = plazo(ms, (e) => { trabajador?.terminate(); mal(e) }, `hitos: sin respuesta en ${ms} ms`)
     }
-    plazo(tope)
+    limitar(tope)
     const respaldo = (motivo) => {
       trabajador?.terminate()
-      aMano(motivo).then(listo, mal).finally(() => plazo(0))
+      aMano(motivo).then(listo, mal).finally(() => limitar(0))
     }
     if (!crearTrabajador) return respaldo(null)
     try { trabajador = crearTrabajador() } catch (e) { return respaldo(e.message) }
     trabajador.onmessage = ({ data }) => {
-      if (data.empezo) return plazo(tope * VECES_PARA_CONSTRUIR)
-      plazo(0)
+      if (data.empezo) return limitar(tope * VECES_PARA_CONSTRUIR)
+      limitar(0)
       trabajador.terminate()
       if (data.error) mal(new Error(data.error)); else listo(data.datos)
     }

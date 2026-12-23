@@ -93,6 +93,10 @@ export function leerSitio(pagina) {
 /** Pone la época del año `año` y espera a que el shader la tenga; devuelve su índice. */
 export async function ponerEpoca(pagina, año, epocas, { timeout = 60000 } = {}) {
   const indice = indiceDeAño(epocas, año)
+  // lo que el visor escribe en la consola al desistir dice qué plazo venció: va en el error (#672)
+  const avisos = []
+  const anotar = (m) => { if (m.text().startsWith('época:')) avisos.push(m.text()) }
+  pagina.on?.('console', anotar)
   await pagina.evaluate((k) => window.lab.lineaDeTiempo.elegir(k), indice)
   await esperar(pagina, `la época de ${año} en el shader (uEpocaA = ${indice})`,
     (k) => {
@@ -101,5 +105,7 @@ export async function ponerEpoca(pagina, año, epocas, { timeout = 60000 } = {})
       if (aviso?.includes('Puedes volver a elegirla')) throw new Error(`el sitio volvió a la época anterior: ${aviso}`)
       return window.lab.ciudad.U.uEpocaA.value === k
     }, indice, { timeout })
+    .catch((e) => { throw new Error([e.message, ...avisos].join('\n')) })
+    .finally(() => pagina.off?.('console', anotar))
   return indice
 }
