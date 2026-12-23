@@ -1,3 +1,4 @@
+import { GLSL_CARPINTERIA } from '../color-calle.js'
 import { GLSL_MEDIDAS } from '../medidas.js'
 import { GLSL_DIBUJO, GLSL_VANOS } from './vanos.js'
 
@@ -67,12 +68,10 @@ export const GLSL_FACHADA = /* glsl */ `
     return m;
   }
 
-  /** La carpintería de la casa: marrón, verde o azul gris (las coloniales, casi siempre marrón). */
+  /** La carpintería de la casa: cedro, verde o azul gris, por casa. */
   vec3 madera(float semilla, float estilo) {
     float k = azar(semilla * 9.1);
-    if (k < (es(estilo, ESTILO_COLONIAL) ? 0.7 : 0.4)) return vec3(0.34, 0.22, 0.13);
-    if (k < 0.85) return vec3(0.19, 0.31, 0.22);
-    return vec3(0.25, 0.32, 0.40);
+    ${GLSL_CARPINTERIA}
   }
   ${GLSL_DIBUJO}
   ${GLSL_VANOS}
