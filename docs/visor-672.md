@@ -73,7 +73,7 @@ Para cada prueba tomé las ejecuciones con la versión de `main` de su archivo, 
 | Manzanas de 1843 y 1889 | 122 y 135 | 150 y 127 | 180 | lienzo de 640 × 360 |
 | Habitantes | 99 | 124 | 150 | lienzo de 640 × 360 |
 | Asistencia y hospitales | 134 y 125 | 148 y 134 | 180 | lienzo de 640 × 360 |
-| Bienvenida y «Acerca» | 118 | 136 | 180 | ventana de 700 × 520 |
+| Bienvenida y «Acerca» | 118 | 136 | 180 | ventana de 780 × 560 |
 | «Recorrer» | 129 | 136 | 180 | ventana de 961 × 541 |
 | Capturas de referencia, La Torre | 339 | 292 | 480 | sin cambio |
 | Plaza Venezuela | 115 | 123 | 180 | ventana de 961 × 541 |
@@ -84,7 +84,7 @@ Para cada prueba tomé las ejecuciones con la versión de `main` de su archivo, 
 | Puente Sucre | 74 | 112 | 180 | ya usa 640 × 360 (#1033) |
 | Iluminación | 103 | 112 | 180 | lienzo de 640 × 360 |
 
-No cambian los plazos ni se quitan aserciones. El lienzo de 640 × 360 queda para las pruebas que leen la malla, los uniforms o los datos. Las que tocan la interfaz conservan la de escritorio: por debajo de 961 px cambian la leyenda y los botones, y la bienvenida ya usaba el tramo de 641 a 960 px. La del plano lee píxeles, así que conserva su ventana y se divide. La de la bruma ya usaba 900 × 560 y recorría los tres modos en una página. Las capturas de referencia prueban tamaños y cámara fijos, y les queda un 29 % de margen. De las manzanas de 1911, 1936 y 1946 no hay mediciones con la versión actual del archivo.
+No cambian los plazos ni se quitan aserciones. El lienzo de 640 × 360 queda para las pruebas que leen la malla, los uniforms o los datos. Las que tocan la interfaz conservan la de escritorio: por debajo de 961 px cambian la leyenda y los botones, y el menú del «Acerca» cambia a los 760 px. La del plano lee píxeles, así que conserva su ventana y se divide. La de la bruma ya usaba 900 × 560 y recorría los tres modos en una página. Las capturas de referencia prueban tamaños y cámara fijos, y les queda un 29 % de margen. De las manzanas de 1911, 1936 y 1946 no hay mediciones con la versión actual del archivo.
 
 En Chromium local, con la muestra, una vuelta con el archivo original y otra con el cambio (La Sabana, dos), con la máquina compartida (carga de 12 a 37):
 
@@ -102,11 +102,11 @@ En Chromium local, con la muestra, una vuelta con el archivo original y otra con
 | Santa Capilla | 50 | 46 |
 | Fichas: fotos y Escape | 72 y 45 | 49 y 39 |
 | Rótulo aproximado | 43 | 26 |
-| Bienvenida y «Acerca» | 41 | 31 |
+| Bienvenida y «Acerca» | 41 | 29 |
 
 «Recorrer» bajó de 40 a 30 s. La bruma sigue costando lo mismo en total: con los tres modos en una página tardaba 43 y 46 s, y por separado, 45, 54 y 60 s con más carga. Lo que cambia es que cada prueba tiene ahora su plazo. Con el plano pasa igual: sus dos pruebas tardaron 34 y 47 s.
 
-Una vuelta por versión da el sentido del cambio, no su tamaño. Falta medirlo en Actions.
+Una vuelta por versión da el sentido del cambio, no su tamaño. En Actions, la [ejecución 51362608134](https://github.com/grunch/caracas/actions/runs/51362608134) pasó con tandas de 21 a 26 minutos de pruebas, sin que le tocara ningún servidor lento. Falta verla en uno.
 
 ## El límite de 50 minutos por tanda
 

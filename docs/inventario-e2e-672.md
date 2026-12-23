@@ -65,7 +65,7 @@ señal que esperar: suman 29 s por corrida completa.
 | Spec | Pausas | Qué comprueba que no ocurre |
 |---|---:|---|
 | entrada | 4 | la ciudad no se levanta con la bienvenida abierta, en `?quieto` ni tras acostarla; con movimiento reducido no se anima |
-| tranvias-mov, trenes | 5 | la capa no se pide en una época sin tranvías o en reposo, y los vehículos quietos no se mueven |
+| tranvias-mov, trenes | 5 | no hay capa ni vehículos en una época sin tranvías o en reposo (leen el estado del visor, no la red), y los vehículos quietos no se mueven |
 | sin-webgl | 2 | el paquete entero y el relieve clásico no se piden como respaldo |
 | buscador | 1 | la respuesta tardía de una búsqueda vieja no reemplaza el aviso |
 | centro-pendiente | 1 | el centro que contesta tarde no duplica mallas ni pedidos |
