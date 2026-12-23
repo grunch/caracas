@@ -41,6 +41,13 @@ export function tiempos(run, listados, archivo = 'entrada') {
         ...(j.steps ?? []).filter((p) => p.conclusion === 'failure' && p.completed_at),
       ].map((p) => segundos(inicio, p.completed_at)),
     )
+  // El plan es la única dependencia de E2E. La diferencia incluye la
+  // asignación del trabajo. Sin plan del mismo intento no hay medida.
+  const plan = jobs.find(j => j.name === 'Plan de pruebas' && j.conclusion === 'success')
+  const esperaTrasPlanE2E = plan ? e2e
+    .filter(j => ['success', 'failure', 'timed_out'].includes(j.conclusion))
+    .map(j => segundos(plan.completed_at, j.started_at))
+    .filter(s => Number.isFinite(s) && s >= 0) : []
   const tandas = e2e.map(duracion)
   return {
     primerFallo: fallos.length ? [Math.min(...fallos)] : [],
@@ -52,6 +59,7 @@ export function tiempos(run, listados, archivo = 'entrada') {
     consumo: jobs.reduce((s, j) => s + duracion(j), 0),
     colaInicial: Math.min(...jobs.map(cola)),
     cola: Math.max(...jobs.map(cola)),
+    esperaTrasPlanE2E,
     ...tiemposDePasos(e2e),
     preparacion: e2e
       .map((j) =>
