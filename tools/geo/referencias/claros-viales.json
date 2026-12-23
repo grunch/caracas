@@ -1,5 +1,5 @@
 {
- "nota": "Calles, caminos y claros que el plano de una época dibuja y que una manzana heredada de un plano anterior tapa. tools/claros-viales.mjs los aplica: abren las manzanas (tools/geo/plazas_manzanas.py, `via`: sin el mínimo de un décimo, porque una calle larga nunca lo alcanza), y reservan el suelo ante las casas heredadas, las nuevas y los árboles. Lecturas a mano en píxeles del mosaico de 1936 (0,5 m por píxel), una por una: no es una regla general. `epocas`: los índices en que se aplica (2 = 1843, 3 = 1889, 5 = 1936, 6 = 1946); lo abierto no vuelve después, salvo que un plano posterior dibuje una manzana nueva. `eje` y `ancho_m`, una vía; `poligono`, un claro. Detalle en docs/claros-viales.md.",
+ "nota": "Calles, caminos y claros que el plano de una época dibuja y que una manzana heredada de un plano anterior tapa. tools/claros-viales.mjs los aplica: abren las manzanas (tools/geo/plazas_manzanas.py, `via`: sin el mínimo de un décimo, porque una calle larga nunca lo alcanza), y reservan el suelo ante las casas heredadas, las nuevas y los árboles. Lecturas a mano en píxeles del mosaico de 1936 (0,5 m por píxel), una por una: no es una regla general. `epocas`: los índices en que se aplica (2 = 1843, 3 = 1889, 5 = 1936, 6 = 1946); lo abierto no vuelve después, salvo que un plano posterior dibuje una manzana nueva. `eje` y `ancho_m`, una vía; `poligono`, un claro. Detalle en docs/claros-viales.md. El ancho del claro deja medio metro a cada lado de la franja que se dibuja: el error de lectura de un borde.",
  "claros": [
   {
    "id": "camino-la-vega-1843",
@@ -22,15 +22,23 @@
    "motivo": "#275: las manzanas heredadas de 1772 y 1843, partidas por el eje de hoy, tapaban la calle y la salida a La Vega no se podía dibujar.",
    "evidencia": "Hoja 1 DCN 1936, rótulo «SUR OCHO», de Palo Grande a Guarataro. Setenta y cinco perfiles de línea a línea cada 6 m: mediana 11,9 m, p10 10,5 y p90 12,9; el eje es el medio de cada perfil, simplificado a 0,8 m.",
    "eje": [[5830, 8815.2], [6114.1, 8745.3], [6144.9, 8735.8], [6203.9, 8711.8], [6248.1, 8690.1], [6296.1, 8657.1], [6384, 8590], [6459.4, 8527.3], [6532, 8432.2], [6561.1, 8401.1], [6668.1, 8330.1], [6690, 8315.6]],
-   "ancho_m": 12
+   "ancho_m": 12.5
   },
   {
    "id": "sucre-cutira",
    "epocas": [5, 6],
-   "motivo": "#275: entre x 4201 y x 4221 una casa de M5-04194-04806 pasaba hasta 4 m al sur de la línea de fachada y cortaba la franja de la avenida; otras la rozaban en menos de un metro.",
-   "evidencia": "Hoja 1 DCN 1936, avenida Sucre de Catia a El Nacimiento. Treinta y dos perfiles de línea a línea cada 20 m entre x 2600 y x 4206: mediana 11,75 m, p10 10,5 y p90 12,5. De x 4200 a x 4290, las líneas de y 4893,7 y 4917 (x 4198) y de y 4902 y 4923,7 (x 4243).",
-   "eje": [[2838, 4530.5], [3215, 4602], [3402, 4646.5], [3537, 4687.5], [3680, 4752.5], [3786, 4807.5], [3838, 4827], [3927, 4850], [4061, 4877.5], [4200, 4906], [4243, 4913.5], [4290, 4921]],
+   "motivo": "#275: tres casas de 1936 rozaban la franja de la avenida entre x 3200 y x 4170.",
+   "evidencia": "Hoja 1 DCN 1936, avenida Sucre de Catia a El Nacimiento. Treinta y dos perfiles de línea a línea cada 20 m entre x 2600 y x 4206: mediana 11,75 m, p10 10,5 y p90 12,5.",
+   "eje": [[2838, 4530.5], [3215, 4602], [3402, 4646.5], [3537, 4687.5], [3680, 4752.5], [3786, 4807.5], [3838, 4827], [3927, 4850], [4061, 4877.5], [4200, 4906]],
    "ancho_m": 12
+  },
+  {
+   "id": "sucre-el-nacimiento",
+   "epocas": [5, 6],
+   "motivo": "#275: la casa de M5-04194-04806 entraba hasta 4 m en la avenida entre x 4201 y x 4221.",
+   "evidencia": "Hoja 1 DCN 1936. Líneas de fachada en y 4893,7 y 4917 (x 4198) y en y 4902 y 4923,7 (x 4243); once perfiles de 11,43 a 13,21 m entre x 4225 y x 4550 (docs/sucre-agua-salud-275.md).",
+   "eje": [[4150, 4896], [4200, 4906], [4243, 4913.5], [4290, 4921]],
+   "ancho_m": 13
   },
   {
    "id": "sucre-diego-de-losada",
@@ -38,7 +46,7 @@
    "motivo": "#275: el eje de hoy ponía una hilera de casas de 1936 sobre la mitad norte de la avenida. El eje se corrige en 1936-calles.json; esto reserva la calzada leída.",
    "evidencia": "Hoja 1 DCN 1936, avenida Sucre de la placita Diego de Losada a Las Tinajitas: el medio entre las dos líneas de fachada, con 9,5 a 12,5 m de línea a línea. Perfiles en docs/las-tinajitas-275.md.",
    "eje": [[6195, 5320], [6253, 5350], [6311.5, 5381], [6379, 5427], [6408, 5451], [6453.5, 5486], [6480.5, 5508], [6523.5, 5541], [6552.5, 5555.5], [6601, 5561], [6676, 5569], [6770, 5583.5], [6825, 5602.5]],
-   "ancho_m": 10.5
+   "ancho_m": 11.5
   }
  ]
 }

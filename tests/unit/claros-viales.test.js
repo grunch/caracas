@@ -17,7 +17,7 @@ test('cada claro rige solo en su época: los caminos de 1843 y 1889, y las calle
   expect(ids(2)).toEqual(['camino-la-vega-1843'])
   expect(ids(3)).toEqual(['camino-viejo-la-guaira-1889'])
   expect(ids(4)).toEqual([])
-  expect(ids(5)).toEqual(['sur-ocho', 'sucre-cutira', 'sucre-diego-de-losada'])
+  expect(ids(5)).toEqual(['sur-ocho', 'sucre-cutira', 'sucre-el-nacimiento', 'sucre-diego-de-losada'])
   expect(ids(6)).toEqual(ids(5))
 })
 

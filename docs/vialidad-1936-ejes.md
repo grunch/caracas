@@ -557,6 +557,32 @@ ninguna.
 **Lo que queda.** La prueba a mano de una persona. Tampoco se llenan las cuadras que
 la heredada no toca ni lo que no llega a la calle.
 
+## Dos ensayos globales, descartados (#269)
+
+Quedaban por probar dos cambios de toda la red. Los techos de 1936 son la materia de las seis épocas, así que cada uno
+cambia las seis a la vez. Se compararon con los datos de este cambio, sobre las casas y patios que dibuja el plano.
+
+**Reservar la calzada por el ancho medido** en vez de ±3,5 m fijos. Solo 688 de los 2.388 tramos de 1936 tienen ancho
+medido; 298 de ellos tienen menos de 8 m y reciben una reserva más angosta.
+
+| | ±3,5 m fijos | Por ancho |
+|---|---:|---:|
+| Casas y patios del plano que borra la reserva | 213.571 m² | 187.155 m² |
+| Suelo edificado del plano que recibe techo | 5.693.415 m² | 5.679.504 m² |
+| Suelo edificado del plano que se queda sin techo | 811.207 m² | 825.118 m² |
+| Techo a menos de 3 m del eje de una calle | 52.487 m² | 55.090 m² |
+| Techos / manzanas | 40.048 / 7.914 | 39.929 / 7.883 |
+
+La reserva borra menos, pero la ciudad sale peor: con una calzada más angosta hay manzanas que se funden (31 menos), y
+el reparto en lotes pierde más techo del que se gana. Además cambian de contorno 17.265 de los 40.048 techos. **No se
+adopta.** Donde la reserva se come un frente, la causa medida fue el eje, y se corrige con `centrar`.
+
+**Quitarles el voto a los tramos largos sin medir.** Son 1.388 y hoy cuentan como «desvío cero» en sus nudos. Sin su
+voto, las casas y patios bajo la reserva bajan de 211.831 a 208.290 m² (el 1,7 %); el desvío mediano (1,75 m) y el p90
+(4,5 m) de los tramos fiables no cambian. A cambio se mueven nudos ya leídos en el plano: dos de las tres correcciones
+de `centrar` (`la-torre-gradillas` y `san-francisco-este`) dejan de encajar. **No se adopta**: la mejora es menor que
+el error de lectura y rompe calles verificadas junto a la plaza.
+
 ## Cómo se corre
 
 ```sh
