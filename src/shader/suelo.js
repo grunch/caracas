@@ -80,6 +80,15 @@ export const GLSL_SUELO = /* glsl */ `
     // ?planos no carga este campo; la hoja automática de 1946 sí debe dejar verde el modo color.
     float moderno = modernasActivas(epoca);
     c = mix(c, mix(TIERRA_DE_CALLE, verdeCiudad(campo), verde), moderno * (1.0 - s.r));
+    // Dalton (1912). Solo la banda de calle del canal de 1911. El perímetro es inferido.
+    float calzada = calle1911 * ciudad;
+    if (calzada > 0.0 && uFirme[0].w > 0.0) {
+      float casco = empedradoEn(hoja * uHoja);
+      empedrado = calzada * (1.0 - casco);
+      cemento = calzada * casco;
+      distanciaAlEje = 1.5;
+      c = mix(c, mix(EMPEDRADO, CEMENTO, casco), calzada * (1.0 - s.r));
+    }
     dibujo *= 1.0 - moderno;
     // las calles que el plano de 1772 traza entre las manzanas de cultivo, más allá de lo edificado: caminos de tierra que el agua corta (#972, #977)
     campo = mix(campo, TIERRA_DE_CALLE, calle.x * (1.0 - s.r) * (1.0 - planoViejo));

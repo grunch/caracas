@@ -9,6 +9,8 @@ export const FILAS_FIRME = 24
  */
 export const GLSL_FIRMES = /* glsl */ `
   uniform vec4 uFirme[${FILAS_FIRME}];
+  const vec3 CEMENTO = vec3(0.59, 0.575, 0.525);
+  float cemento = 0.0;
   float empedrado = 0.0;
   float empedradoEn(vec2 q) {
     vec2 borde = uFirme[0].xz;
