@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { PAVIMENTOS, instalarPavimentos, coordenadasDeTramo } from '../../src/graficos/pavimentos.js'
+import { PAVIMENTOS, OBRAS_1919, ASFALTO_PARAISO, TRAMOS, LOTES, instalarPavimentos, coordenadasDeTramo } from '../../src/graficos/pavimentos.js'
 import { crearMaterialCiudad } from '../../src/material.js'
 import { crearMaterialHitos } from '../../src/hitos/material.js'
 import { caminos1889 } from '../../src/hitos/datos/caminos-1889.js'
@@ -77,4 +77,30 @@ test('el firme de La Torre usa el cruce y el empalme corregidos en el plano de 1
   expect(pares).toContainEqual([cruce, gradillas])
   expect(pares.flat()).not.toContainEqual(anterior)
   expect(pares.flat().filter(p => p[0] === cruce[0] && p[1] === cruce[1])).toHaveLength(4)
+})
+
+// Un render por software ejecuta todas las ramas: un tramo escrito en línea se paga en cada píxel de la hoja (#663).
+test('el shader recorre los tramos con un bucle y no repite el cálculo por cada uno',()=>{
+  const ciudad=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  instalarPavimentos(ciudad)
+  const s={...ShaderLib.lambert,uniforms:{}}
+  ciudad.material.onBeforeCompile(s)
+  expect(s.fragmentShader.match(/tramoPiso\(/g)).toHaveLength(2) // la función y su única llamada
+  expect(s.fragmentShader).toContain(`const vec4 TRAMO_EJE[${TRAMOS.length}]`)
+})
+
+test('cada tramo está una sola vez en la tabla y cae dentro del recuadro de su lote',()=>{
+  const todos=[...PAVIMENTOS,...OBRAS_1919.flatMap(o=>o.tramos),...ASFALTO_PARAISO]
+  expect(TRAMOS).toHaveLength(todos.length)
+  expect(new Set(TRAMOS)).toEqual(new Set(todos))
+  for(const {centro,medio,tramos} of LOTES) for(const t of tramos) for(const p of [t.a,t.b])
+    for(const i of [0,1]) expect(Math.abs(p[i]-centro[i])).toBeLessThan(medio[i])
+  expect(LOTES.flatMap(l=>l.tramos)).toEqual(TRAMOS)
+})
+
+test('los recuadros de los lotes no se pisan: en cada punto rige uno solo',()=>{
+  LOTES.forEach((l,i)=>LOTES.slice(i+1).forEach(m=>{
+    const separados=[0,1].some(e=>Math.abs(l.centro[e]-m.centro[e])>=l.medio[e]+m.medio[e])
+    expect(separados).toBe(true)
+  }))
 })
