@@ -1,7 +1,9 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest'
 import { crearAcerca } from '../../src/acerca-panel.js'
 import { TEXTO_INTRO } from '../../src/intro.js'
-import { validarCreditos, AUTOR } from '../../src/acerca.js'
+import { validarCreditos } from '../../src/acerca.js'
+import { AUTOR } from '../../src/acerca-dom.js'
+import * as contenido from '../../src/acerca-bloques.js'
 
 /** Un DOM mínimo: lo justo que usan la bienvenida y el panel (árbol, clases, atributos, eventos y foco). */
 function crearDom() {
@@ -90,8 +92,14 @@ describe('la bienvenida y el panel «Acerca»', () => {
   const botonDe = (raiz, texto) => raiz.porEtiqueta('button').find((b) => b.textContent === texto)
   const armar = (opciones = {}) => crearAcerca({
     boton, desde: 1, pedirEpocas: async () => EPOCAS, pedirCreditos: async () => CREDITOS,
-    alCerrarIntro: () => avisos.push('intro-cerrada'), alVerCrecer: () => avisos.push('ver-crecer'), ...opciones,
+    alCerrarIntro: () => avisos.push('intro-cerrada'), alVerCrecer: () => avisos.push('ver-crecer'), cargarContenido: async () => contenido, ...opciones,
   })
+  /** El panel con su contenido ya bajado, como queda en reposo. */
+  const armarConContenido = async (opciones) => {
+    const acerca = armar(opciones)
+    await acerca.precargar()
+    return acerca
+  }
 
   beforeEach(() => {
     doc = crearDom()
@@ -234,7 +242,7 @@ describe('la bienvenida y el panel «Acerca»', () => {
     })
 
     test('mientras llegan los datos dice «Cargando…»; después muestra las épocas y las fuentes', async () => {
-      const acerca = armar()
+      const acerca = await armarConContenido()
       const pedido = acerca.abrir()
       expect(acerca.listo).toBe(false)
       expect(panel().porClase('aviso').map((p) => p.textContent)).toEqual(['Cargando…', 'Cargando…'])
@@ -390,7 +398,7 @@ describe('la bienvenida y el panel «Acerca»', () => {
     })
 
     test('abrir en una sección va directo a ella', async () => {
-      const acerca = armar()
+      const acerca = await armarConContenido()
       acerca.abrir('fuentes')
       expect(doc.activeElement.id).toBe('acerca-fuentes')
       expect(acerca.seccion).toBe('fuentes')
@@ -416,12 +424,13 @@ describe('la bienvenida y el panel «Acerca»', () => {
     })
 
     describe('cuando los datos llegan después', () => {
-      let soltar
-      const lento = () => new Promise((ok) => { soltar = () => ok(CREDITOS) })
+      let soltar, creditos
+      const lento = () => creditos
+      beforeEach(() => { creditos = new Promise((ok) => { soltar = () => ok(CREDITOS) }) })
       const indiceDe = (texto) => botonDe(panel().porEtiqueta('nav')[0], texto)
 
       test('con el foco en un botón del índice, el foco queda en ese mismo botón (el nuevo), dentro del panel', async () => {
-        const acerca = armar({ pedirCreditos: lento })
+        const acerca = await armarConContenido({ pedirCreditos: lento })
         const pedido = acerca.abrir()
         const viejo = indiceDe('Las épocas')
         viejo.focus()
@@ -433,7 +442,7 @@ describe('la bienvenida y el panel «Acerca»', () => {
       })
 
       test('con el foco en «Cerrar», la lectura sigue en su sección y el foco no se mueve', async () => {
-        const acerca = armar({ pedirCreditos: lento })
+        const acerca = await armarConContenido({ pedirCreditos: lento })
         const pedido = acerca.abrir('fuentes')
         const x = panel().porClase('x')[0]
         x.focus()
@@ -445,7 +454,7 @@ describe('la bienvenida y el panel «Acerca»', () => {
       })
 
       test('con el panel ya cerrado, se guardan para la próxima vez y el foco no vuelve al panel', async () => {
-        const acerca = armar({ pedirCreditos: lento })
+        const acerca = await armarConContenido({ pedirCreditos: lento })
         boton.focus()
         const pedido = acerca.abrir('fuentes')
         acerca.cerrar()
@@ -455,6 +464,87 @@ describe('la bienvenida y el panel «Acerca»', () => {
         expect(acerca.listo).toBe(true)
         acerca.abrir()
         expect(panel().porClase('fuentes')).toHaveLength(4)
+      })
+    })
+
+    describe('cuando el contenido no llegó todavía (viaja fuera del JS de entrada, #663)', () => {
+      const demorado = () => {
+        let soltar
+        const promesa = new Promise((ok, mal) => { soltar = { llega: () => ok(contenido), falla: () => mal(new Error('sin red')) } })
+        return { cargarContenido: vi.fn(() => promesa), soltar }
+      }
+      const vuelta = () => new Promise((ok) => setTimeout(ok))
+
+      test('la bienvenida no lo necesita y el panel se abre enseguida: dice «Cargando…» y después se llena', async () => {
+        // Arrange
+        const { cargarContenido, soltar } = demorado()
+        const acerca = armar({ mostrarIntro: true, cargarContenido })
+        expect(cargarContenido).not.toHaveBeenCalled()
+        // Act
+        const pedido = acerca.abrir()
+        // Assert
+        expect(acerca.abierta).toBe(true)
+        expect(doc.activeElement.id).toBe('acerca-t')
+        expect(panel().porClase('aviso').map((p) => p.textContent)).toEqual(['Cargando…'])
+        panel().porClase('cuerpo')[0].emitir('scroll') // sin secciones no hay nada que marcar
+        soltar.llega()
+        await pedido
+        expect(panel().porEtiqueta('h3')).toHaveLength(6)
+        expect(doc.activeElement.id).toBe('acerca-t')
+      })
+
+      test('abierto en una sección, va a ella en cuanto llega', async () => {
+        const { cargarContenido, soltar } = demorado()
+        const acerca = armar({ cargarContenido })
+        const pedido = acerca.abrir('fuentes')
+        soltar.llega()
+        await pedido
+        expect(acerca.seccion).toBe('fuentes')
+        expect(doc.activeElement.id).toBe('acerca-fuentes')
+      })
+
+      test('si el foco ya está en «Cerrar», llegar no se lo lleva', async () => {
+        const { cargarContenido, soltar } = demorado()
+        const acerca = armar({ cargarContenido })
+        const pedido = acerca.abrir('fuentes')
+        const x = panel().porClase('x')[0]
+        x.focus()
+        soltar.llega()
+        await pedido
+        expect(doc.activeElement).toBe(x)
+      })
+
+      test('si no llega, el panel lo dice, no pide los créditos y se reintenta al abrirlo de nuevo', async () => {
+        // Arrange
+        const avisar = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const cargarContenido = vi.fn().mockRejectedValueOnce(new Error('sin red')).mockResolvedValue(contenido)
+        const pedirCreditos = vi.fn(async () => CREDITOS)
+        const acerca = armar({ cargarContenido, pedirCreditos })
+        // Act
+        await acerca.abrir()
+        // Assert
+        expect(panel().porClase('aviso')[0].textContent).toMatch(/^No se pudo cargar/)
+        expect(pedirCreditos).not.toHaveBeenCalled()
+        expect(avisar).toHaveBeenCalledWith('acerca: sin red')
+        acerca.cerrar()
+        await acerca.abrir()
+        expect(panel().porClase('fuentes')).toHaveLength(4)
+        expect(cargarContenido).toHaveBeenCalledTimes(2)
+        avisar.mockRestore()
+      })
+
+      test('precargarlo no abre el panel ni pide los créditos, y abrirlo después no lo pide otra vez', async () => {
+        const { cargarContenido, soltar } = demorado()
+        const pedirCreditos = vi.fn(async () => CREDITOS)
+        const acerca = armar({ cargarContenido, pedirCreditos })
+        const precarga = acerca.precargar()
+        soltar.llega()
+        await precarga
+        await vuelta()
+        expect([acerca.abierta, pedirCreditos.mock.calls.length]).toEqual([false, 0])
+        await acerca.abrir()
+        expect(cargarContenido).toHaveBeenCalledTimes(1)
+        expect(pedirCreditos.mock.calls[0][0].leerCreditos).toBe(contenido.leerCreditos)
       })
     })
 

@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+// Lienzo menor, sin mirar píxeles; la pantalla, que decide la calidad, sigue siendo de escritorio (docs/visor-672.md)
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 test('el Hospital Vargas aparece desde 1889 y conserva fases hasta 1946', async ({ page }) => {
   const errores = []
   page.on('pageerror', e => errores.push(e.message))

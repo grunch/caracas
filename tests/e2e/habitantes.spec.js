@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test'
+
+// Lienzo menor, sin mirar píxeles; la pantalla, que decide la calidad, sigue siendo de escritorio (docs/visor-672.md)
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
 test('la población se retira en tinta y al volver al valle',async({page})=>{
  test.setTimeout(150000)
  await page.goto('/?sinintro&sinsw&pesado&quieto')

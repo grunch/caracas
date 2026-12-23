@@ -30,6 +30,31 @@ Con el visor y el test originales la prueba pasó en 29,8 segundos, con una adve
 
 En la combinación de versiones de la segunda fila pasó la continuidad del paquete. La transición falló en la última comprobación con época 6, ola 9000, canal 1, cero mallas y sin errores ni pedidos pendientes. La muestra antigua carece de `historia1946`, pero eso por sí solo no determina la causa. Se mantiene la aserción de mallas visibles. Con la muestra vigente `datos-2026-12-22-54310c0` y con los datos completos de esa fecha pasaron ambas partes. Los tiempos de una sola ejecución por combinación con carga variable no sirven para comparar el rendimiento de estos commits.
 
+## La espera que no podía terminar
+
+La ejecución que falló corresponde al commit que puso el tope de 20 segundos a la espera de 1946. Ese tope también contaba lo que tarda el worker en construir los edificios. Si vence, el visor vuelve a la época anterior y la prueba sigue esperando 1946 hasta agotar su plazo.
+
+El 23 de diciembre repetí la prueba original con ese commit y la misma muestra, retrasando 25 segundos la respuesta del worker. El visor avisó «1946 no respondió en 20000 ms» y la prueba agotó los 180 segundos en la misma línea que en Actions. Con el código de `main` de ese día, el mismo retraso da el mensaje de la [ejecución que dejó main en rojo](https://github.com/grunch/caracas/actions/runs/51266920866). Es la causa más probable de ambos fallos. No está probada directamente: los informes no guardaron el aviso del visor. Lo corrige el [PR #1036](https://github.com/grunch/caracas/pull/1036).
+
+## El plazo que vencía con la respuesta en la cola
+
+El #1036 no bastó. En la [ejecución 51369502833](https://github.com/grunch/caracas/actions/runs/51369502833), con ese arreglo dentro, el visor volvió a desistir de 1946. Fue en un servidor lento. El informe muestra que cada lectura de la página esperaba unos 6 s, lo que dura un cuadro, y que el aviso salió unos 44 s después de elegir la época. No venció el plazo de 60 s para construir. Tuvo que vencer uno de los dos de 20 s: el arranque del worker o el entorno. El informe no dice cuál.
+
+Lo repetí en local con cuadros que ocupan el hilo un tiempo fijo:
+
+| Cuadro | Tope | Qué pasó con `main` |
+|---:|---:|---|
+| 4 s | 20 s | 1946 llega; el entorno, a los 16,8 s |
+| 6 s | 20 s | 1946 llega; el entorno, a los 24,7 s |
+| 8 s | 20 s | vence el entorno a los 32,8 s; la red había contestado antes de los 8 s |
+| 3 s | 6 s | vence el arranque del worker |
+
+La red contesta enseguida, pero cada paso de la carga (cabeceras, datos, imagen, árboles, avisos del worker) espera un hueco entre cuadros. El plazo contaba tiempo de reloj y vencía con la respuesta en la cola. Ahora se cuenta en diez turnos del hilo (`plazo`, en `src/pedido-reintentable.js`), y en cada hueco se atiende también lo que llegó. Vale para el arranque del worker, la construcción y el entorno.
+
+Con cuadros de 8 s, 1946 llega a los 61 s. Con el hilo libre y un servidor que no contesta, el aviso sale a los 20,6 s. Con el hilo ocupado tarda más: diez cuadros, o sea 80 s si duran 8. En una pestaña oculta, donde el navegador frena los temporizadores, también puede tardar más.
+
+Si vuelve a pasar, el error de la prueba trae lo que el visor escribió en la consola, que dice qué plazo venció.
+
 ## Otro candidato descartado
 
 El [caso de balcones de main](https://github.com/grunch/caracas/actions/runs/51167568132/job/158029863459) agotó los 180 segundos en el regreso a 1772. En local, con los datos completos y otros procesos en curso, pasó en 1,1 minutos a la resolución original y en 1,3 minutos a 800 × 600. Un par de ejecuciones no demuestra una diferencia estable. Se mantuvo el tamaño original.

@@ -341,6 +341,10 @@ casas salen con los mismos índices y no más lentas).
 - El plano general sube de **nivel** (2048 → 4096 → 8192) según la vista de destino y los píxeles del lienzo
   (`src/plano-niveles.js`); el de 8192 (12 MB) solo se baja si hace falta. Las máscaras de suelo y de rótulos
   empiezan en 2048 y suben con el plano.
+- El contenido del **«Acerca»** (los textos de `src/acerca.js` y sus elementos, `src/acerca-bloques.js`) no va en el JS
+  de entrada (#663): se pide cuando ya llegaron las primeras casas del centro, o al abrir el panel si alguien se
+  adelanta. La bienvenida sí queda en la entrada. El JS al abrir baja de 258,0 a 252,7 kB; el total que se baja en
+  la visita no cambia, solo llega después.
 - De cerca se bajan las teselas finas de **adonde va la vista**, no las del camino, y las que venían para otro destino
   se cortan (`src/teselas.js`, #663): cada una pesa más de 1 MB.
 - La textura de 8192 de «lo de hoy» (1,5 MB; unos 272 MiB en la GPU, estimados) se pide cuando la vista se acerca
@@ -669,18 +673,19 @@ A cambio no se ve nada antes: entre los 8 y los 14 s las dos versiones muestran 
 solo adelanta algo si en esos segundos se elige 1936: aparece a los 10 s y no a los 16 (una corrida, en tinta). La
 meta de −20 % hasta el centro sigue sin cumplirse.
 
-**Las máscaras de suelo y de rótulos, a 1024 al abrir: pendiente de decisión.** El centro no llega antes (16,0 s en
-ambas), pero en el teléfono emulado las casas terminan 5,4 s antes (50,0 → 44,6 s) y al abrir se bajan 6,38 MB en vez
-de 7,40. Es una cota superior, con máscaras reducidas a mano: hace falta publicar datos nuevos y revisar cómo se ven
-los bordes de calles y quebradas.
+**Las máscaras de suelo y de rótulos, a 1024 al abrir: descartado.** El centro no llega antes (16,0 s en ambas), pero
+en el teléfono emulado las casas terminan 5,4 s antes (50,0 → 44,6 s) y al abrir se bajan 6,38 MB en vez de 7,40. El
+[ensayo por canal](../docs/mascaras-663.md) mostró lo que cuesta: 24.173 de los 32.441 puntos de agua bajan del
+umbral y la ribera del Guaire se ve difusa, para ahorrar 840.166 bytes. Se mantiene la de 2048.
 
 **Sacar las fichas y los recorridos del JS de entrada: descartado.** Ahorra 108 kB, pero el primer clic en una ficha
 pasa de 17 a 465 ms y entrar a caminar, de 78 a 377 ms.
 
-**Carga por zonas: prototipo, sin adoptar.** El [prototipo offline](../docs/prototipo-zonas-663.md) compara las mallas del paquete publicado con 69 zonas y cuantifica sus márgenes, transferencia y CPU. Para adoptarlo falta validar la carga parcial y el movimiento en navegador.
+**Carga por zonas: descartado.** El [ensayo](../docs/prototipo-zonas-663.md) da las mismas mallas (245 de 245), pero en
+Chromium el valle por zonas tarda 14.892 ms en frío contra 12.763 del paquete entero y baja 397.940 bytes más.
 
 **Las metas del #663, al 16-12-2026.** El issue propone tres, para discutir después de la línea base, y ninguna está
-decidida ni cumplida. Comparado con la línea base de § 6 (teléfono emulado, mediana de cinco corridas), con la
+cumplida; quedan como referencia ([estado al 23-12-2026](../docs/cierre-rendimiento-663.md)). Comparado con la línea base de § 6 (teléfono emulado, mediana de cinco corridas), con la
 columna «esta rama» del [#711](https://github.com/grunch/caracas/pull/711), el último cambio del arranque, medido
 sobre `f2324eabd`:
 
@@ -817,6 +822,24 @@ módulos del menú se ponían en fila por las seis conexiones. Por HTTP/2 tarda 
 espera a la ciudad entera (`datosCiudad`, a los ~50 s en 4G lenta) y, desde ahí, entra en 1,0 s por HTTP/1.1. Nada
 de eso es la prioridad de los módulos: queda como está (los mismos guiones, escenarios `volar` y `caminar`).
 Ninguna cifra es de un teléfono real ni del sitio publicado.
+
+**Los tramos de firme de 1936, en una tabla.** El suelo llevaba escrita una llamada por cada uno de los 30 tramos
+documentados (`src/graficos/pavimentos.js`; eran 11 antes del [#1017](https://github.com/grunch/caracas/pull/1017)).
+Una tarjeta gráfica salta las ramas que no tocan; SwiftShader, el render de la CI, las calcula en cada píxel de la
+hoja, también en 1772, donde no hay ninguno. Ahora los tramos van en una tabla constante y un bucle recorre solo los del
+recuadro donde cae el punto. CPU del proceso gráfico por cuadro en la vista del centro, 640 × 360 en cuatro hilos,
+14 cuadros por variante alternados en el mismo navegador, mediana (mínimo) en ms:
+
+| Época | Antes | Después |
+|---|---:|---:|
+| 1772 | 6.750 (6.720) | 6.520 (6.500) |
+| 1946 | 11.040 (11.030) | 10.670 (10.650) |
+
+Son un 3,4 % menos en las dos épocas, casi lo mismo que había agregado el #1017 (6.160 → 6.400 ms, medido igual). La
+máquina tenía otras tareas (carga 14 a 15 en 16 hilos), pero el mínimo y la mediana casi coinciden. Con GPU el tiempo
+por cuadro no cambia, y 36 de 38 vistas de las seis épocas salen idénticas píxel a píxel; las otras dos difieren como
+mucho en 2 de 255 niveles. A cambio, la primera compilación en un equipo tarda unos 120 ms más (3.507 → 3.626, teléfono
+emulado con una RTX 2060); con los programas ya guardados no hay diferencia.
 
 **Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md). Su medición es una corrida por rama en 1772, con el servidor de Vite: triángulos, llamadas y VRAM iguales a la base; los tiempos y el heap de una sola corrida no permiten comparar. El mismo PR trajo el prototipo offline de carga por zonas (§ 7).
 

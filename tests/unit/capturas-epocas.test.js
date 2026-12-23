@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   PARAMETROS, añoPuesto, comprobarRotulo, epocasDeLaBotonera, esperar, indiceDeAño, planoEsperado, añosACapturar,
+  ponerEpoca,
 } from '../e2e/capturas-epocas-lib.mjs'
 
 // #493: el guion de capturas por época tomaba el año del botón y elegía la época por su lugar en la botonera.
@@ -108,5 +109,56 @@ describe('una espera que no llega dice cuál era', () => {
     const r = await esperar(pagina, 'algo', () => true, 7, { timeout: 10 })
     expect(r.arg).toBe(7)
     expect(r.opciones.timeout).toBe(10)
+  })
+})
+
+describe('ponerEpoca', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** Una página que corre la condición aquí mismo, una vez, contra un sitio de mentira. */
+  function paginaCon({ epoca, aviso }) {
+    const elegir = vi.fn()
+    vi.stubGlobal('window', { lab: { lineaDeTiempo: { elegir }, ciudad: { U: { uEpocaA: { value: epoca } } } } })
+    vi.stubGlobal('document', { querySelector: () => ({ textContent: aviso }) })
+    const waitForFunction = async (fn, arg) => { if (!fn(arg)) throw new Error('Timeout') }
+    return { elegir, pagina: { evaluate: async (fn, arg) => fn(arg), waitForFunction } }
+  }
+  const EPOCAS_1946 = [{ indice: 6, año: 1946 }]
+
+  test('elige la época y devuelve su índice cuando el shader la tiene', async () => {
+    const { pagina, elegir } = paginaCon({ epoca: 6, aviso: 'La ciudad hacia 1946' })
+
+    expect(await ponerEpoca(pagina, 1946, EPOCAS_1946)).toBe(6)
+    expect(elegir).toHaveBeenCalledWith(6)
+  })
+
+  test('si el sitio desistió y volvió a la época anterior, falla con su aviso y no agota el plazo', async () => {
+    const { pagina } = paginaCon({ epoca: 1, aviso: 'No se pudo cargar esta vista. Puedes volver a elegirla para reintentar.' })
+
+    await expect(ponerEpoca(pagina, 1946, EPOCAS_1946)).rejects.toThrow(/volvió a la época anterior: No se pudo cargar/)
+  })
+
+  test('el fallo dice qué plazo venció, con lo que el sitio escribió en la consola', async () => {
+    // Arrange: el visor avisa por consola mientras se espera la época
+    const { pagina } = paginaCon({ epoca: 1, aviso: 'No se pudo cargar esta vista. Puedes volver a elegirla para reintentar.' })
+    const oyentes = new Set()
+    const evaluar = pagina.evaluate
+    const conConsola = {
+      ...pagina,
+      on: (_, f) => oyentes.add(f),
+      off: (_, f) => oyentes.delete(f),
+      evaluate: async (...a) => {
+        await evaluar(...a)
+        for (const f of oyentes) for (const t of ['época: 1946 no respondió en 20000 ms', 'otro aviso']) f({ text: () => t })
+      },
+    }
+
+    // Act
+    const fallo = await ponerEpoca(conConsola, 1946, EPOCAS_1946).catch((e) => e)
+
+    // Assert
+    expect(fallo.message).toContain('época: 1946 no respondió en 20000 ms')
+    expect(fallo.message).not.toContain('otro aviso')
+    expect(oyentes.size).toBe(0)
   })
 })

@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
 
+// Ventana de 961 px, sin mirar píxeles: interfaz de escritorio y casi la mitad de píxeles por cuadro. La pantalla,
+// que decide la calidad, no cambia (docs/visor-672.md)
+test.use({ viewport: { width: 961, height: 541 }, screen: { width: 1280, height: 720 } })
+
 test('la redoma de Los Caobos se incorpora al pasar de 1936 a 1946', async ({ page }) => {
   await page.goto('/?sinintro&capture&sinsw&liviano&sombras=0')
   await page.waitForFunction(() => window.lab?.hitos && window.lab.lineaDeTiempo)

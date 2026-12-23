@@ -58,6 +58,20 @@ los guiones de capturas no acorta el CI.
 | contexto-perdido.spec.js | 1 |
 | rendimiento.spec.js | 1 |
 
+**Al 23-12-2026** quedan 15, en ocho specs: las cinco del visor y las dos de manejar pasaron a esperar señales del
+sitio (#1018 y #1033). Leídas una por una, las 15 comprueban que algo **no** ocurre durante un rato, y para eso no hay
+señal que esperar: suman 29 s por corrida completa.
+
+| Spec | Pausas | Qué comprueba que no ocurre |
+|---|---:|---|
+| entrada | 4 | la ciudad no se levanta con la bienvenida abierta, en `?quieto` ni tras acostarla; con movimiento reducido no se anima |
+| tranvias-mov, trenes | 5 | no hay capa ni vehículos en una época sin tranvías o en reposo (leen el estado del visor, no la red), y los vehículos quietos no se mueven |
+| sin-webgl | 2 | el paquete entero y el relieve clásico no se piden como respaldo |
+| buscador | 1 | la respuesta tardía de una búsqueda vieja no reemplaza el aviso |
+| centro-pendiente | 1 | el centro que contesta tarde no duplica mallas ni pedidos |
+| contexto-perdido | 1 | la página no se recarga sola |
+| rendimiento | 1 | los campos de manzanas no se bajan al abrir |
+
 Fuera de los specs, los que más tienen son `capturas-marcas.mjs` (6), `capturas-acabado.mjs`, `capturas-intro.mjs`
 y `capturas-techos.mjs` (5 cada uno), y `medir-rendimiento.mjs` y `capturas-papel.mjs` (4). La lista completa está
 en `fueraDeSpecs.porArchivo` del JSON.

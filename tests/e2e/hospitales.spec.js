@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+// Lienzo menor, sin mirar píxeles; la pantalla, que decide la calidad, sigue siendo de escritorio (docs/visor-672.md)
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 // Los hospitales de #350, #351 y #352 en la malla del sitio: cada uno con la vida que dicen sus fuentes, y las seis
 // épocas se dibujan sin errores.
 test('los hospitales de la Caridad, el Civil del Hoyo y el Linares viven en sus épocas', async ({ page }) => {
