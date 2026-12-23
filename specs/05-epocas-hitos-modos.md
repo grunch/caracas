@@ -321,12 +321,12 @@ Botones Caminar / Volar / Manejar (+ "Más rápido"). Se entra desde la vista ac
 - **A pie**: primera persona a la altura de los ojos, WASD/flechas, arrastrar para mirar, Shift para correr; choca con las casas usando las máscaras y la grilla de patios.
   *Caracas (T60, `src/a-pie.js` + `src/a-pie-modo.js`):*
   - **Choques**: con las huellas de las casas en pie en la época elegida, sacadas de `ciudad.pak` (con la vida que dejan los hitos), en una rejilla de 20 m. Las casas de patio se chocan enteras.
-  - **Caminante**: es un círculo de 0,4 m que se desliza por las paredes; ojos a 1,6 m sobre el relieve; 2,5 m/s al paso y 7 m/s corriendo.
+  - **Caminante**: es un círculo de 0,4 m que se desliza por las paredes; ojos a 1,6 m sobre el relieve; 1,45 m/s al paso y 7 m/s corriendo.
   - **Entrada**: donde mira la vista o, a más de 1500 m, en la plaza, buscando el lugar libre más cercano.
-  - **Táctil**: joystick con el dedo de la mitad izquierda y mirar con el de la derecha.
+  - **Táctil**: mando visible a la izquierda o gesto libre en esa mitad. El dedo derecho mira. La cámara acompaña la distancia recorrida y respeta la preferencia de movimiento reducido.
   - **Mientras dura**: la cámara del mapa queda en pausa (`cam.pausar`) y conserva su vista; las flechas y Espacio son del modo.
   - **Cartel** «A pie»: va en el lugar del buscador y su ayuda se calla a los 12 s.
-  - **Límites**: los hitos (iglesias, Miraflores…) todavía no chocan, y no hay «Más rápido» ni la calle más cercana en el cartel.
+  - **Límites**: no hay «Más rápido» ni la calle más cercana en el cartel.
 - **Volar**: avión low‑poly visible (con sombra); flechas/WASD giran, suben y bajan; Shift acelera; **Q/E cambian el año y la ciudad cambia abajo**.
   *Caracas (T61, `src/volar.js` + `src/volar-modo.js`):*
   - **Avioneta**: de papel con timón y hélice en tinta, de 12 m de envergadura, con sombra.
