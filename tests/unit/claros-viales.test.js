@@ -1,13 +1,11 @@
 import { expect, test } from 'vitest'
 import { reservasDeEpoca, unidadesDeClaros, clarosDeEpoca } from '../../tools/claros-viales.mjs'
-import { abrirPlazas } from '../../tools/plazas-manzanas.mjs'
 import { despejarArbolado } from '../../tools/ramal-palo-grande.mjs'
 import { heredadasEnHitos } from '../../tools/heredadas-hitos-lib.mjs'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
 
 const METRO = 0.5
 const cuadro = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
-const manzana = (id, limite) => ({ id, poligono: limite, limite, huecos: [], areaM2: 0, arboles: [], casas: [] })
 const dentro = (p, plantas) => plantas.some((a) => puntoEnPoligono(p, a))
 const plantas = (epoca) => reservasDeEpoca(epoca).flatMap((r) => r.planta)
 
@@ -29,24 +27,15 @@ test('cada claro dice qué plano lo dibuja y dónde se leyó', () => {
   }
 })
 
-test('el camino de La Vega abre las dos heredadas de 1772 aunque pise menos de un décimo de la larga', () => {
-  // las dos envolventes del plano de 1772, simplificadas: la del norte apenas mete la punta en el camino
-  const larga = manzana('V1772-06449-08089-0-0', [[6468, 8118], [6493, 8093], [6526, 8275], [6474, 8461], [6452, 8459], [6496, 8290]])
-  const otra = manzana('V1772-06557-08312-0-0', [[6560, 8400], [6700, 8315], [6809, 8330], [6796, 8369], [6627, 8394], [6588, 8501], [6560, 8498]])
-  const lejos = manzana('A', cuadro(7000, 8000, 7100, 8100))
-  const r = abrirPlazas([larga, otra, lejos], unidadesDeClaros(2), METRO)
-  expect(new Set(r.aperturas.map((a) => a.manzana))).toEqual(new Set([larga.id, otra.id]))
-  for (const p of [[6476, 8454], [6586, 8401], [6646, 8361]])
-    expect(r.manzanas.some((m) => puntoEnPoligono(p, m.limite)), String(p)).toBe(false)
-  expect(r.manzanas.find((m) => m.id === 'A')).toBe(lejos)
-})
-
-test('la manzana U1843-0011-A0 se va entera en 1889 y su vecina no se toca', () => {
-  const sobra = manzana('U1843-0011-A0', [[7891, 4135], [7869, 4317], [7808, 4307], [7832, 4126]])
-  const vecina = manzana('U1843-0012-A0', [[7947, 4147], [7977, 4338], [7885, 4320], [7902, 4138]])
-  const r = abrirPlazas([sobra, vecina], unidadesDeClaros(3), METRO)
-  expect(r.manzanas).toEqual([vecina])
-  expect(r.zonas.map((z) => z.id)).toEqual(['U1843-0011-A0'])
+// La apertura con las manzanas reales es de Python: tools/geo/tests/test_claros_viales.py.
+test('el camino de La Vega y el final del de La Guaira llegan al generador como vías que cubren lo leído', () => {
+  const cubre = (e, puntos) => {
+    const u = unidadesDeClaros(e)
+    expect(u.every((c) => c.via)).toBe(true)
+    for (const p of puntos) expect(dentro(p, u.map((c) => c.poligono)), String(p)).toBe(true)
+  }
+  cubre(2, [[6476, 8454], [6586, 8401], [6646, 8361]])
+  cubre(3, [[7850, 4220]])
 })
 
 test('en 1936 y 1946 la Sur Ocho queda libre de fachada a fachada: 11,9 m medidos en el plano', () => {
