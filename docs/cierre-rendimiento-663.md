@@ -30,18 +30,18 @@ Son tres pares, con la máquina compartida (carga de 6 a 13 en 16 hilos). Para c
 
 ## El cuadro por software
 
-La CI dibuja con SwiftShader. Entre [54310c0b](https://github.com/grunch/caracas/commit/54310c0b) y [6d685f89](https://github.com/grunch/caracas/commit/6d685f89) el cuadro se encareció. Midiendo la CPU del proceso gráfico, con las variantes abiertas en el mismo navegador y los cuadros alternados, la vista del centro en 1772 a 640 × 360 da estas medianas.
+La CI dibuja con SwiftShader. Entre [54310c0b](https://github.com/grunch/caracas/commit/54310c0b) y [6d685f89](https://github.com/grunch/caracas/commit/6d685f89) el cuadro se encareció. Para saber dónde, se abrieron las versiones de dos en dos en el mismo navegador y se alternaron sus cuadros. La tabla da la mediana de la CPU del proceso gráfico por cuadro, en la vista del centro en 1772, a 640 × 360 y en cuatro hilos.
 
-| Comparación | Antes, ms | Después, ms |
+| Tramo de la historia | Antes, ms | Después, ms |
 |---|---:|---:|
-| Cuestas ([#1006](https://github.com/grunch/caracas/pull/1006)) | 6.720 | 6.700 |
-| Empedrado de 1772 ([#1007](https://github.com/grunch/caracas/pull/1007)) | 6.910 | 6.980 |
-| Empedrado de 1843 y 1889 ([#1011](https://github.com/grunch/caracas/pull/1011)) | 6.800 | 6.570 |
-| Firmes de 1911 ([#1015](https://github.com/grunch/caracas/pull/1015)) | 6.570 | 7.140 |
-| Tramos de firme de 1936 ([#1017](https://github.com/grunch/caracas/pull/1017)), primera serie | 7.150 | 7.950 |
-| Tramos de firme de 1936, segunda serie | 7.140 | 7.490 |
+| 54310c0b hasta las cuestas ([#1006](https://github.com/grunch/caracas/pull/1006)) | 5.700 | 5.840 |
+| Hasta el empedrado de 1772 ([#1007](https://github.com/grunch/caracas/pull/1007)) | 6.090 | 6.060 |
+| Hasta el de 1843 y 1889 ([#1011](https://github.com/grunch/caracas/pull/1011)) | 6.100 | 6.050 |
+| Hasta los firmes de 1911 ([#1015](https://github.com/grunch/caracas/pull/1015)) | 6.020 | 6.140 |
+| Hasta los tramos de 1936 ([#1017](https://github.com/grunch/caracas/pull/1017)) | 6.160 | 6.400 |
+| De ahí al 23 de diciembre ([#1036](https://github.com/grunch/caracas/pull/1036)), en tres pasos | | sin cambio claro |
 
-El ruido de la máquina (carga de 20 a 34 en 16 hilos) ronda los 300 ms, y el salto de los firmes de 1911 se midió una sola vez. El de los tramos de 1936 salió en las dos series y tiene una causa en el código: pasó de 11 a 30 tramos escritos en línea, y SwiftShader los calcula en cada píxel de la hoja. Quitar ese bloque del shader baja el cuadro de 6.660 a 6.085 ms. El arreglo los pasa a una tabla con un bucle. Las filas vienen de corridas distintas y no se restan entre sí. También se probó leer el terreno una sola vez por vértice: no cambió el tiempo y no se adopta.
+Cada fila es una corrida de 10 cuadros por versión (12 en la de 1936), con carga de 12 a 19 en 16 hilos. Las filas se comparan por dentro y no entre sí. No hay un único culpable. El mayor salto, 240 ms, es el del #1017, que pasó de 11 a 30 tramos escritos en línea. SwiftShader calcula todas las ramas en cada píxel de la hoja. El [#1042](https://github.com/grunch/caracas/pull/1042) los pasa a una tabla con un bucle y recupera 230 ms. Los otros dos saltos, de 120 y 140 ms, son dibujo que se ve o geometría nueva, y no se tocaron. También se probó leer el terreno una sola vez por vértice. No bajó el tiempo y se descartó.
 
 ## Las metas propuestas
 
