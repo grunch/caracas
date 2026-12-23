@@ -11,6 +11,18 @@ const TOPE_MS = 8000
 // en los servidores más lentos de GitHub, el aviso sale al cabo de un minuto. Que con el hilo libre salga al
 // vencer el tope lo comprueba tests/unit/pedido-reintentable.test.js
 const AVISO_EN_UN_SERVIDOR_LENTO_MS = 90_000
+// un reloj de la prueba con los mismos turnos que el plazo del sitio: cuenta igual en una máquina rápida que en una lenta
+const TURNOS_DEL_PLAZO = 10
+const TURNOS_DE_HOLGURA = 5
+const contarTurnos = (page) => page.evaluate((ms) => {
+  window.turnosDelAviso = 0
+  const turno = () => {
+    if (document.querySelector('#epocas .pie').textContent.includes('Puedes volver a elegirla')) return
+    window.turnosDelAviso += 1
+    setTimeout(turno, ms)
+  }
+  setTimeout(turno, ms)
+}, TOPE_MS / TURNOS_DEL_PLAZO)
 const epocaQueRige = (page) => page.evaluate(() => {
   const { uEpocaDe, uEpocaA } = window.lab.ciudad.U
   return [uEpocaDe.value, uEpocaA.value]
@@ -36,8 +48,11 @@ test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época 
   // 1946 con su entorno retenido: se cancela al vencer el tope y sigue rigiendo, entera, la época de antes
   const anterior = await page.evaluate(() => window.lab.lineaDeTiempo.actual)
   expect(anterior).toBeLessThan(6)
+  await contarTurnos(page)
   await boton('1946').click()
   await expect(page.locator('#epocas .pie')).toContainText('Puedes volver a elegirla', { timeout: AVISO_EN_UN_SERVIDOR_LENTO_MS })
+  // y salió al vencer el tope que pide la página, no un múltiplo
+  expect(await page.evaluate(() => window.turnosDelAviso)).toBeLessThanOrEqual(TURNOS_DEL_PLAZO + TURNOS_DE_HOLGURA)
   await expect(page.locator(`#epocas button[data-indice="${anterior}"]`)).toHaveAttribute('aria-pressed', 'true')
   await expect(boton('1946')).toHaveAttribute('aria-pressed', 'false')
   expect(await page.evaluate(() => window.lab.lineaDeTiempo.actual)).toBe(anterior)
