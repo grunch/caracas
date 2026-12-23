@@ -23,9 +23,9 @@ const entre = (eje, a, b) => ([x, y]) => (eje === 'x' ? x : y) >= a && (eje === 
 
 describe('las calles del tranvía de 1936 que tapaban las casas del modelo (#274)', () => {
   const TRAMOS = [
-    ['San Lorenzo–San Luis', 'sanJose', entre('x', 10270, 10545)],
+    ['San Lorenzo–San Luis', 'sanJose', ([x, y]) => x > 10270 && x < 10545 && y < 4905],
     ['Plaza López', 'sanJose', ([x, y]) => x > 10150 && y > 6700 && y < 6765],
-    ['Socarrás', 'sanJose', ([x, y]) => x < 10150 && y > 6968 && y < 7180],
+    ['Socarrás', 'sanJose', ([x, y]) => x > 10100 && x < 10150 && y > 6968 && y < 7185],
     ['Ña Romualda', 'avEste', entre('x', 10390, 10730)],
     ['Puente Anauco', 'avEste', entre('x', 11570, 11880)],
     ['Caño Amarillo', 'canoAmarillo', entre('x', 7445, 8030)],

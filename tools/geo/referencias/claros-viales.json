@@ -47,6 +47,70 @@
    "evidencia": "Hoja 1 DCN 1936, avenida Sucre de la placita Diego de Losada a Las Tinajitas: el medio entre las dos líneas de fachada, con 9,5 a 12,5 m de línea a línea. Perfiles en docs/las-tinajitas-275.md.",
    "eje": [[6195, 5320], [6253, 5350], [6311.5, 5381], [6379, 5427], [6408, 5451], [6453.5, 5486], [6480.5, 5508], [6523.5, 5541], [6552.5, 5555.5], [6601, 5561], [6676, 5569], [6770, 5583.5], [6825, 5602.5]],
    "ancho_m": 11.5
+  },
+  {
+   "id": "san-lorenzo-san-luis",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Santa Isabel a San Luis, 35 perfiles: mediana 9,1 m. docs/tranvias-dcn.md.",
+   "eje": [[10262, 4845.6], [10552, 4905]],
+   "ancho_m": 8
+  },
+  {
+   "id": "plaza-lopez",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Al sur de la Plaza España, entre la manzana del oeste y el cuartel. docs/tranvias-dcn.md.",
+   "eje": [[10186, 6695], [10184.6, 6770]],
+   "ancho_m": 7
+  },
+  {
+   "id": "socarras",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Ña Romualda a Socarrás: 8 a 8,5 m. docs/tranvias-dcn.md.",
+   "eje": [[10143, 6963], [10130.6, 7042.6], [10116.8, 7116], [10102, 7190]],
+   "ancho_m": 7
+  },
+  {
+   "id": "na-romualda-alcabala",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Avenida Este en Manduca y Ferrenquín, 58 perfiles: medianas de 8 y 7,4 m. docs/tranvias-dcn.md.",
+   "eje": [[10380, 6992], [10432, 7004], [10735, 7058.5]],
+   "ancho_m": 6.5
+  },
+  {
+   "id": "puente-anauco",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Avenida Este junto a Puente Anauco, 64 perfiles: medianas de 8,6 y 8,8 m. docs/tranvias-dcn.md.",
+   "eje": [[11560, 7194.5], [11700, 7219.5], [11890, 7256]],
+   "ancho_m": 7
+  },
+  {
+   "id": "cano-amarillo",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Avenida Oeste de Solís a Caño Amarillo: de 12,3 a 26 m entre las dos líneas. docs/tranvias-dcn.md.",
+   "eje": [[8045, 6750], [8035, 6748], [7900, 6716], [7796, 6690], [7700, 6658], [7600, 6642], [7500, 6645], [7440, 6659]],
+   "ancho_m": 10
+  },
+  {
+   "id": "camino-nuevo",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Calle de Camino Nuevo, al oeste de la esquina: unos 8 m. docs/tranvias-dcn.md.",
+   "eje": [[8083, 6566], [8033, 6557], [8000, 6549], [7950, 6538], [7910, 6532]],
+   "ancho_m": 6
+  },
+  {
+   "id": "paguita",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Boca de Pagüita: 16 m de línea a línea. docs/tranvias-dcn.md.",
+   "eje": [[7428, 6181], [7411, 6146], [7380, 6093]],
+   "ancho_m": 6
   }
  ]
 }
