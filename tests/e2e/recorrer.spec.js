@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test'
 
+// Ventana de 961 px, sin mirar píxeles: interfaz de escritorio y casi la mitad de píxeles por cuadro. La pantalla,
+// que decide la calidad, no cambia (docs/visor-672.md)
+test.use({ viewport: { width: 961, height: 541 }, screen: { width: 1280, height: 720 } })
+
 // Los botones de abajo a la derecha, compactos: «Recorrer ▲» despliega Caminar, Volar y Manejar hacia arriba, y el
 // color es un botón de ícono (la gota). Durante un modo queda solo su «Volver al mapa».
 test('«Recorrer» despliega los modos, se cierra con Esc o tocando afuera, y el color es un ícono', async ({ page }) => {

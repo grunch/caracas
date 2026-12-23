@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 // carga en un instante. Un solo test con dos cargas de página (la primera visita y la vuelta), para no alargar
 // el CI; y con el render por software cada cuadro cuesta, así que va sin sombras, contorno ni grano, en una
 // ventana chica, y se corta la ola de época del arranque (sin línea de tiempo dura decenas de cuadros).
-test.use({ viewport: { width: 900, height: 640 } })
+test.use({ viewport: { width: 700, height: 520 } })
 
 const LIVIANO = '/?sombras=0&contorno=0&grano=0' // sin ?sinintro ni ?capture: es la primera visita de verdad
 /** La página arrancó (con o sin la bienvenida puesta) y ya no tiene nada que dibujar. */

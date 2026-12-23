@@ -56,4 +56,60 @@ La prueba del Puente de Hierro recorre las seis épocas igual que la del Sucre y
 
 En Chromium local, con la muestra y la máquina compartida, las tres juntas tardaron 2,4 y 1,8 min con el lienzo menor frente a 3,0 y 2,8 min con el original, en vueltas alternadas. La carga bajó de 49 a 21 durante el ensayo. Falta medir el efecto en Actions.
 
-Con plazo de 180 s, en esas mismas ejecuciones quedan cerca del límite `la-sabana.spec.js` (177 s) y la prueba de la bruma de `cielo.spec.js` (176 s). La Sabana toca carteles y fichas, y a menos de 960 px cambia la interfaz. La bruma ya usa 900 × 560. No se tocan aquí.
+## Las pruebas que pasan del 60 % de su plazo
+
+Los tiempos agotados aparecían de a uno porque cada tanda corre en un servidor distinto. En 22 ejecuciones de Actions del 23 de diciembre (110 tandas) comparé cada prueba con su propia mediana. En 14 tandas todo tardó entre 1,6 y 2,04 veces más. En esas tandas la demora es pareja: en la tanda 1 de la [ejecución 51333814596](https://github.com/grunch/caracas/actions/runs/51333814596), que se cortó a los 50 minutos, el 80 % central de las pruebas tardó entre 1,70 y 2,24 veces su mediana.
+
+Para cada prueba tomé las ejecuciones con la versión de `main` de su archivo, dividí cada duración por la razón de su tanda y multipliqué la mediana por 2,04, el peor servidor visto. El riesgo es el mayor entre esa estimación y el máximo observado, sobre el plazo de la prueba. Pasan del 60 %:
+
+| Prueba | Máximo visto (s) | Estimado (s) | Plazo (s) | Qué se hizo |
+|---|---:|---:|---:|---|
+| Puente de Hierro | 185 | 222 | 180 | lienzo de 640 × 360 |
+| Cielo: la bruma | 181 | 216 | 180 | un modo por prueba |
+| La Sabana | 177 | 150 | 180 | ventana de 961 × 541 |
+| El Restaurador y Dolores | 131 y 125 | 173 y 167 | 180 | lienzo de 640 × 360 |
+| Hospital Vargas | 123 | 164 | 180 | lienzo de 640 × 360 |
+| «Ver el plano de {año}» | 161 | 158 | 180 | el visor y el suelo, en dos pruebas |
+| Manzanas de 1843 y 1889 | 122 y 135 | 150 y 127 | 180 | lienzo de 640 × 360 |
+| Habitantes | 99 | 124 | 150 | lienzo de 640 × 360 |
+| Asistencia y hospitales | 134 y 125 | 148 y 134 | 180 | lienzo de 640 × 360 |
+| Bienvenida y «Acerca» | 118 | 136 | 180 | ventana de 700 × 520 |
+| «Recorrer» | 129 | 136 | 180 | ventana de 961 × 541 |
+| Capturas de referencia, La Torre | 339 | 292 | 480 | sin cambio |
+| Plaza Venezuela | 115 | 123 | 180 | ventana de 961 × 541 |
+| Fichas: fotos y Escape | 106 y 105 | 122 y 114 | 180 | modo liviano, sin sombras |
+| Rótulo aproximado (marcas) | 99 | 91 | 150 | modo liviano, sin sombras |
+| Riberas | 76 | 99 | 150 | lienzo de 640 × 360 |
+| Santa Capilla | 106 | 114 | 180 | modo liviano, sin sombras |
+| Puente Sucre | 74 | 112 | 180 | ya usa 640 × 360 (#1033) |
+| Iluminación | 103 | 112 | 180 | lienzo de 640 × 360 |
+
+No cambian los plazos ni se quitan aserciones. El lienzo de 640 × 360 queda para las pruebas que leen la malla, los uniforms o los datos. Las que tocan la interfaz conservan la de escritorio: por debajo de 961 px cambian la leyenda y los botones, y la bienvenida ya usaba el tramo de 641 a 960 px. La del plano lee píxeles, así que conserva su ventana y se divide. La de la bruma ya usaba 900 × 560 y recorría los tres modos en una página. Las capturas de referencia prueban tamaños y cámara fijos, y les queda un 29 % de margen. De las manzanas de 1911, 1936 y 1946 no hay mediciones con la versión actual del archivo.
+
+En Chromium local, con la muestra, una vuelta con el archivo original y otra con el cambio (La Sabana, dos), con la máquina compartida (carga de 12 a 37):
+
+| Prueba | Antes (s) | Después (s) |
+|---|---:|---:|
+| La Sabana, dos vueltas | 72 y 84 | 45 y 59 |
+| Hospital Vargas | 72 | 38 |
+| Asistencia | 49 | 41 |
+| Hospitales | 40 | 32 |
+| Manzanas de 1843 y 1889 | 35 y 36 | 22 y 25 |
+| Iluminación | 54 | 40 |
+| Habitantes | 34 | 22 |
+| Riberas | 31 | 19 |
+| Plaza Venezuela | 40 | 32 |
+| Santa Capilla | 50 | 46 |
+| Fichas: fotos y Escape | 72 y 45 | 49 y 39 |
+| Rótulo aproximado | 43 | 26 |
+| Bienvenida y «Acerca» | 41 | 31 |
+
+«Recorrer» bajó de 40 a 30 s. La bruma sigue costando lo mismo en total: con los tres modos en una página tardaba 43 y 46 s, y por separado, 45, 54 y 60 s con más carga. Lo que cambia es que cada prueba tiene ahora su plazo. Con el plano pasa igual: sus dos pruebas tardaron 34 y 47 s.
+
+Una vuelta por versión da el sentido del cambio, no su tamaño. Falta medirlo en Actions.
+
+## El límite de 50 minutos por tanda
+
+El reparto no carga de más la tanda 1: sus medianas son 24, 28, 21, 23 y 31 minutos de la 1 a la 5, y la 1 es la tercera. Las 14 tandas lentas se reparten entre la 3 (siete), la 1 (tres), la 4 (tres) y la 5 (una). Con un servidor el doble de lento, una tanda de 25 minutos llega a 50, que es el límite del trabajo, aunque ninguna prueba agote su plazo. En la corrida cortada, la tanda 1 sumaba 47 minutos de pruebas con 52 de 53 terminadas. La 5, con mediana de 31, llegaría a unos 63.
+
+Aligerar las pruebas de esta lista acorta esas tandas, pero no garantiza que quepan. Quedan dos opciones, que son decisión de quien mantiene el repositorio: seis tandas, que según la [simulación de colas](ci-colas.md) piden más plazas, o relanzar la tanda cortada.
