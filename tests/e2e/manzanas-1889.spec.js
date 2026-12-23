@@ -2,6 +2,9 @@ import {test,expect} from '@playwright/test'
 import {cajaDeLaMuestra,paqueteServido} from './datos.js'
 import {muertesSinR13En} from './continuidad-r13-pagina.js'
 
+// Lienzo menor, sin mirar píxeles; la pantalla, que decide la calidad, sigue siendo de escritorio (docs/visor-672.md)
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 // El paquete servido, decodificado en Node, con las casas en pie en 1843 y en 1889. Lo usan las dos pruebas, y las
 // dos se saltan si el release todavía no trae la continuidad.
 async function paqueteDe1889(request){

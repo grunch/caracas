@@ -6,6 +6,10 @@ import { TIPOS_CASAS, cajaDeLaMuestra, fueraDeLaMuestra, paqueteServido } from '
 // El centro del tablero en metros del mundo (docs/puentes-guaire-calce.md)
 const CRUCE = { x: 235, z: 1301 }
 
+// Se comprueban la malla, la vida y los errores del render, sin medir píxeles. El lienzo menor con la pantalla de
+// escritorio conserva el perfil de calidad, como en puente-sucre.spec.js (docs/visor-672.md).
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 test('el Puente de Hierro se dibuja en 1889, 1911 y 1936, y no antes ni en 1946', async ({ page }) => {
   const errores = []
   page.on('pageerror', e => errores.push(e.message))

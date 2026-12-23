@@ -85,8 +85,8 @@ test('en tinta, antes de 1936, donde todavía no hay ciudad la hoja es papel en 
   expect(errores).toEqual([])
 })
 
-// una sola página para todo lo que pide la ciudad urbanizada desde siempre: en CI cada carga cuesta medio minuto
-test('«Ver el plano de {año}» (o P) abre el plano de la época aparte, con su crédito; y donde ya es ciudad, antes de 1936, el suelo es liso', async ({ page }) => {
+// El visor y el suelo van en dos páginas: en una, un servidor lento de GitHub llegaba a 161 de los 180 s (docs/visor-672.md)
+test('«Ver el plano de {año}» (o P) abre el plano de la época aparte, con su crédito', async ({ page }) => {
   test.setTimeout(180_000) // recorre las épocas en una sola página: en un runner lento pasa de los 90 s
   await abrir(page, { urbano: true })
   const boton = page.locator('#ver-plano')
@@ -119,11 +119,8 @@ test('«Ver el plano de {año}» (o P) abre el plano de la época aparte, con su
   await expect(visor).toBeHidden()
   await expect(boton).toBeFocused()
 
-  // en 1936, donde ya es ciudad, la hoja es el plano
-  const en1936 = await tintaEn(page, 5)
-  expect(en1936.oscuros).toBeGreaterThan(150)
-
   // la tecla P abre el de la época elegida; el de 1936 es la hoja base
+  await tintaEn(page, 5)
   await expect(boton).toHaveText('Ver el plano de 1936')
   await page.locator('#view canvas').first().click({ position: { x: 20, y: 300 } })
   await page.keyboard.press('p')
@@ -132,6 +129,15 @@ test('«Ver el plano de {año}» (o P) abre el plano de la época aparte, con su
   await expect(visor.locator('.nota')).toHaveText('Es la hoja sobre la que está levantada la ciudad.')
   await visor.locator('.cerrar').click()
   await expect(visor).toBeHidden()
+})
+
+test('donde ya es ciudad, en 1936 la hoja es el plano y antes el suelo es liso, en tinta y en color', async ({ page }) => {
+  test.setTimeout(180_000) // cuatro lecturas de píxeles en una sola página
+  await abrir(page, { urbano: true })
+
+  // en 1936, donde ya es ciudad, la hoja es el plano
+  const en1936 = await tintaEn(page, 5)
+  expect(en1936.oscuros).toBeGreaterThan(150)
 
   // dentro de la ciudad, antes de 1936, no va la hoja de 1936: sus calles y manzanas serían trazas falsas
   // bajo la ciudad de la época (I1772-008). En tinta, papel liso

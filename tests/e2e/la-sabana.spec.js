@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test'
 
+// Toca un cartel y una ficha, sin mirar píxeles: ventana de 961 px, con la interfaz de escritorio y casi la mitad de
+// píxeles por cuadro. La pantalla decide la calidad y no cambia (docs/visor-672.md)
+test.use({ viewport: { width: 961, height: 541 }, screen: { width: 1280, height: 720 } })
+
 test('La Sabana solo tiene marca en 1889 y 1911 y cambia la ficha al retroceder', async ({ page }) => {
   test.setTimeout(180000)
   // Sin la línea de tiempo automática, como en club-paraiso.spec.js.
