@@ -26,7 +26,9 @@ La comparación de cinco pares dejó sin explicar por qué la versión nueva lle
 
 Con los programas guardados las dos versiones llegan al centro con 9 ms de diferencia. El retraso no se repite, y la caminata, el color y los destinos del buscador no lo explican. La tarea más larga es casi toda compilación de shaders y cambia de medio segundo a varios según esté llena esa caché. No consta en qué estado estaba durante los cinco pares originales, así que atribuirle aquellos 861 ms es una inferencia. Sin programas guardados el centro sale antes en el reloj, y no se investigó por qué.
 
-Son tres pares, con la máquina compartida (carga de 6 a 13 en 16 hilos). Para comparar entradas conviene fijar `__GL_SHADER_DISK_CACHE_PATH` en un directorio nuevo por variante.
+El 23 de diciembre se midió también la entrada de [be68bd3e](https://github.com/grunch/caracas/commit/be68bd3e), con la máquina casi libre (carga de 1,5 a 3 en 16 hilos) y cinco corridas. Sin bienvenida, el centro está listo a los 16.415 ms (16.359–16.439), con 2.381.932 bytes, y la tarea más larga dura 1.202 ms. Con bienvenida, a los 16.324 ms (16.291–16.369), y la ciudad completa a los 53.080 (52.994–53.097) con 7.938.237 bytes. Es lo mismo que daba 003c992d0 en la serie anterior: el retraso no está en la versión actual.
+
+La tabla de arriba son tres pares, con la máquina compartida (carga de 6 a 13 en 16 hilos). Para comparar entradas conviene fijar `__GL_SHADER_DISK_CACHE_PATH` en un directorio nuevo por variante.
 
 ## El cuadro por software
 
@@ -49,8 +51,8 @@ El [issue](https://github.com/grunch/caracas/issues/663) proponía tres para dis
 
 | Meta | Estado |
 |---|---|
-| 20 % menos de tiempo hasta el centro en 4G lenta | No se alcanza. La línea base es 15.773 ms y la última serie da entre 16.459 y 17.320 |
-| 15 % menos de bytes hasta el centro | No se alcanza. De 1.796.886 B se pasó a unos 2,4 MB en la última serie. No se separó cuánto es ciudad nueva y cuánto son pedidos en paralelo |
+| 20 % menos de tiempo hasta el centro en 4G lenta | No se alcanza. La línea base es 15.773 ms y la última medición da 16.415 |
+| 15 % menos de bytes hasta el centro | No se alcanza. De 1.796.886 B se pasó a 2.381.932 B. No se separó cuánto es ciudad nueva y cuánto son pedidos en paralelo |
 | 30 cuadros por segundo en el teléfono de referencia | Sin medir. Hace falta el teléfono |
 
 Los topes del [presupuesto](../tools/rendimiento/presupuesto.json) no se subieron.
