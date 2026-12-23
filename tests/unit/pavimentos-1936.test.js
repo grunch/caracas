@@ -1,3 +1,5 @@
+import { GLSL_MANZANAS_MODERNAS as GLSL_1936 } from '../../src/suelo-manzanas-modernas.js'
+import { GLSL_SUELO as SUELO_1936 } from '../../src/shader/suelo.js'
 import { expect, test } from 'vitest'
 import { OBRAS_1919 } from '../../src/graficos/pavimentos.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
@@ -42,4 +44,11 @@ test('el macadam conserva el ancho y la vida de San Martín sin aplicarlo a las 
     expect(c.fuente).toContain('obras-publicas')
     expect(c.verificar.join(' ')).toContain('inferido')
   }
+})
+
+test('en 1936 y 1946 sigue el cemento del casco, y el canto solo en lo que ya era calle en 1911', () => {
+  expect(GLSL_1936).toContain('calleDespues.x = dot(canales.yz, libre.yz)')
+  expect(GLSL_1936).toContain('calleDespues.y = calleDespues.x * libre.x * uManzanasModernasCanales.x')
+  expect(SUELO_1936).toContain('empedrado = calzada.y * (1.0 - casco)')
+  expect(SUELO_1936).toContain('cemento = calzada.x * casco')
 })

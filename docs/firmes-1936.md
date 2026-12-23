@@ -15,6 +15,10 @@ El material anterior se prolonga por hipótesis. Los planos no documentan la dur
 
 Por la [reurbanización de El Silencio](../src/hitos/datos/el-silencio.js) el fragmento de Aserradero se limita a 1936. En los tramos cortos se termina en el último núcleo reconocible. Se omite un pequeño retroceso en el cruce del 1513. Quedan sin trasladar las menciones de El Sordo y Quebrada Gorda, sin identificación suficiente, y las conexiones con San Martín, cuya esquina falta verificar. Tampoco se deduce asfalto por el aspecto liso de las fotos.
 
+## El resto de la ciudad
+
+Fuera de esos tramos ninguna fuente da el material calle por calle. Se mantiene el de [1911](firmes-1911.md) por continuidad: cemento en el casco entre quebradas y guijarro en lo que ya era calle en 1911. Dejarlo de tierra habría hecho retroceder a la ciudad, porque Dalton ya describe cemento en el centro en 1912 y la recopilación de 1919 suma obras de concreto. Es una inferencia. Las calles abiertas después de 1911 fuera del casco conservan el tono neutro del visor, sin atribuirles un firme.
+
 ## Dos avenidas
 
 **El Paraíso.** [Alfredo Cilento, p. 97](https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf#page=99) sitúa aplicaciones de asfalto en las avenidas de la urbanización en 1926. La fuente no identifica las cuadras. Interpreto un fragmento recto de la avenida del Paraíso frente al Ministerio de Agricultura y Cría, al este de la cuña de la [plaza 19 de Abril](plaza-19-de-abril-integracion.md). El rótulo se lee siguiendo la vía hacia el puente Dolores. En el [plano de 1936](https://archive.org/details/WCWdb_18053) tomé tres centros en píxeles del mosaico, (7230, 10203), (7420, 10182) y (7720, 10150). El [levantamiento de 1946](https://archive.org/details/WCWdb_18051) conserva la franja. Solo se pinta un núcleo de 4 m. El acabado oscuro y sin juntas es ilustrativo. La ubicación del material y su persistencia en los dos cortes son inferencias.

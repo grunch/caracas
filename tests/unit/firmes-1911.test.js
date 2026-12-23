@@ -9,11 +9,11 @@ import { ShaderLib } from 'three'
 test('1911 distingue el cemento central del canto en las calles exteriores de la ciudad', () => {
   expect(GLSL_FIRMES).toContain('float cemento = 0.0')
   expect(GLSL_SUELO).toContain('float casco = empedradoEn(hoja * uHoja)')
-  expect(GLSL_SUELO).toContain('calzada > 0.0 && uFirme[0].w > 0.0')
+  expect(GLSL_SUELO).toContain('calzada.x > 0.0 && uFirme[0].w > 0.0')
   expect(GLSL_MANZANAS_MODERNAS).toContain('calle1911 = canales.x * adentro * (1.0 - verde.x)')
-  expect(GLSL_SUELO).toContain('float calzada = calle1911 * ciudad')
+  expect(GLSL_SUELO).toContain('vec2 calzada = (vec2(calle1911) + calleDespues) * ciudad')
   expect(GLSL_SUELO).toContain('mix(EMPEDRADO, CEMENTO, casco)')
-  expect(GLSL_SUELO).toContain('calzada * (1.0 - casco)')
+  expect(GLSL_SUELO).toContain('calzada.y * (1.0 - casco)')
 })
 
 test('el acabado de cemento respeta la escala y el agua en el shader ensamblado', () => {

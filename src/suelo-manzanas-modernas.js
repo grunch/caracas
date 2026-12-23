@@ -13,6 +13,7 @@ export const GLSL_MANZANAS_MODERNAS=/* glsl */`
  }
  float modernasActivas(float epoca) { return dot(modernasRigen(epoca),vec3(1.0)); }
  float calle1911 = 0.0;
+ vec2 calleDespues = vec2(0.0);
  float verdeModernoEn(vec2 hoja,float epoca,float px) {
    vec3 canales=modernasRigen(epoca);
    if(dot(canales,vec3(1.0))<0.001)return 0.0;
@@ -22,5 +23,9 @@ export const GLSL_MANZANAS_MODERNAS=/* glsl */`
    float filo=clamp(px,0.25,4.0);
    vec3 verde=max(smoothstep(-filo,filo,d),smoothstep(${BANDA_CALLE_M.toFixed(1)}-filo,${BANDA_CALLE_M.toFixed(1)}+filo,-d));
    calle1911 = canales.x * adentro * (1.0 - verde.x);
+   // 1936 y 1946: x, toda calle de la época; y, la que ya lo era en 1911
+   vec3 libre = adentro * (1.0 - verde);
+   calleDespues.x = dot(canales.yz, libre.yz);
+   calleDespues.y = calleDespues.x * libre.x * uManzanasModernasCanales.x;
    return dot(canales,mix(vec3(1.0),verde,adentro));
  }`
