@@ -30,6 +30,12 @@ Con el visor y el test originales la prueba pasó en 29,8 segundos, con una adve
 
 En la combinación de versiones de la segunda fila pasó la continuidad del paquete. La transición falló en la última comprobación con época 6, ola 9000, canal 1, cero mallas y sin errores ni pedidos pendientes. La muestra antigua carece de `historia1946`, pero eso por sí solo no determina la causa. Se mantiene la aserción de mallas visibles. Con la muestra vigente `datos-2026-12-22-54310c0` y con los datos completos de esa fecha pasaron ambas partes. Los tiempos de una sola ejecución por combinación con carga variable no sirven para comparar el rendimiento de estos commits.
 
+## La espera que no podía terminar
+
+La ejecución que falló corresponde al commit que puso el tope de 20 segundos a la espera de 1946. Ese tope también contaba lo que tarda el worker en construir los edificios. Si vence, el visor vuelve a la época anterior y la prueba sigue esperando 1946 hasta agotar su plazo.
+
+El 23 de diciembre repetí la prueba original con ese commit y la misma muestra, retrasando 25 segundos la respuesta del worker. El visor avisó «1946 no respondió en 20000 ms» y la prueba agotó los 180 segundos en la misma línea que en Actions. Con el código de `main` de ese día, el mismo retraso da el mensaje de la [ejecución que dejó main en rojo](https://github.com/grunch/caracas/actions/runs/51266920866). Es la causa más probable de ambos fallos. No está probada directamente: los informes no guardaron el aviso del visor. Lo corrige el [PR #1036](https://github.com/grunch/caracas/pull/1036).
+
 ## Otro candidato descartado
 
 El [caso de balcones de main](https://github.com/grunch/caracas/actions/runs/51167568132/job/158029863459) agotó los 180 segundos en el regreso a 1772. En local, con los datos completos y otros procesos en curso, pasó en 1,1 minutos a la resolución original y en 1,3 minutos a 800 × 600. Un par de ejecuciones no demuestra una diferencia estable. Se mantuvo el tamaño original.
