@@ -136,7 +136,7 @@ R2 del modelo de 1936, que este cambio no crea.
 ## Lo que queda de #274
 
 El [estudio de los demás ramales](tranvias-dcn.md) incorpora Tienda Honda y los tramos identificados hacia
-el sur. Quedan pendientes la continuación a El Valle y el tramo de plaza Italia al nuevo Matadero.
+el sur. La línea al Matadero y la de El Valle hasta El Rincón salen del [plano de Sosa](tranvias-dcn.md#las-líneas-que-dibuja-sosa).
 
 - Una reproducción de la guía de 1933 con resolución suficiente para separar el signo de tranvía del de autobús, o la
   edición de la guía que cita Morrison. Con ella, la red de 1936 se podría leer de su leyenda.

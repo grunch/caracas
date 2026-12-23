@@ -142,11 +142,11 @@ Morrison reproduce además el patio y la cochera de la avenida Este con Vollmer,
   Central, del este de su patio por Sabana Grande hasta el borde del dibujo. Seguidas por el camino más oscuro del
   trazo entre guías leídas a mano; método, guías, largos y lo que pisan en el mismo JSON.
 - Las líneas de tranvía de 1911 (T82.TR, parte de #274): un hito de suelo sin planta (`src/hitos/datos/tranvias.js`),
-  una franja oscura de 1,5 m sobre los ejes leídos del plano de Razetti (`src/hitos/datos/tranvias-vias.js`, que
+  dos rieles a la trocha de 1,067 m sobre los ejes leídos del plano de Razetti (`src/hitos/datos/tranvias-vias.js`, que
   escribe `tools/geo/tranvias_1911.py`; método y cortes en [`tranvias-georreferencia.json`](tranvias-georreferencia.json)),
   solo en 1911.
 - Las líneas de tranvía de caballos de 1889 (parte de #274): un hito de suelo sin planta
-  (`src/hitos/datos/tranvias-1889.js`) con la misma franja, sobre los ejes de la línea negra de trazo y punto del plano
+  (`src/hitos/datos/tranvias-1889.js`) con dos rieles a la trocha de 750 mm (#1014), sobre los ejes de la línea negra de trazo y punto del plano
   de Mestre (`src/hitos/datos/tranvias-vias-1889.js`, que escribe `tools/geo/tranvias_1889.py`; método, por qué es el
   tranvía, cómo se ajustó cada tramo y cortes en
   [`tranvias-1889-georreferencia.json`](tranvias-1889-georreferencia.json)), solo en 1889.
@@ -188,24 +188,23 @@ Morrison reproduce además el patio y la cochera de la avenida Este con Vollmer,
    con el túnel de El Calvario sin losa; **y en 1911, fuera de ellos**: La Guaira hasta Agua Salud, el Gran
    Ferrocarril a los dos lados del túnel y al suroeste de Palo Grande, y el Central al este de su estación. La prolongación occidental y la subida de Catia se detallan en [Palo Grande](palo-grande-273.md). Sigue pendiente el haz del Central de 1911.
 
-Las correcciones 1, 2 y 4 siguen pendientes: tocan el pipeline o el visor y piden capturas, medición y, la primera,
-regenerar datos.
+De las correcciones 1, 2 y 4 queda lo que cada una dice como pendiente.
 
 ## Lo que no se modela
 
 El edificio de pasajeros de Caño Amarillo se levanta desde #563 con la planta del plano de 1936 (en 1889 y 1911, 4 m más corta por el oeste, con el largo de la barra roja de Razetti) y alturas estimadas
 sobre una foto de hacia 1890–1896, y el de Santa Rosa desde #564 con la planta de cada plano y alturas estimadas sobre
 una postal de 1915 ([`estaciones-integracion.md`](estaciones-integracion.md)). La de Palo Grande queda sin modelo: **no hay estudio en Miraflores** ni fuente para sus volúmenes (los planos dan galpones en planta, sin
-alturas ni fachadas). Tampoco postes, catenaria ni rieles: ninguna fuente
-dice en qué calles había postes ni da el ancho de la vía, y la franja de 1911 es un signo, no los rieles.
+alturas ni fachadas). Los postes y la catenaria solo se dibujan, de forma esquemática, en el acceso al Hospital Vargas
+(`src/hitos/datos/corredores.js`): las postales de Morrison prueban puntos sueltos, casi todas sin fecha.
 
 ## Estado de los criterios
 
 | Criterio | #273 | #274 |
 |---|---|---|
 | Ficha de evidencias por etapa | Hecha para las tres líneas en 1889, 1911, 1936 y 1946; El Valle, en 1889 (su plano) y por fuentes escritas | Hecha: animal en 1889, eléctrico en 1911, 1936 y 1946 |
-| Huella georreferenciada | Las vías de los tres patios, por plano, y las de fuera de los patios en 1889, 1911 y 1936, con las bocas del túnel de 1889 y de 1911; las estaciones, no | Las líneas de 1911 y las de 1889, leídas de su plano; 1936 y 1946, no |
-| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor dibuja las vías de cada plano y las fichas las cuentan por época | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1889 y la de 1911, cada una en su época |
+| Huella georreferenciada | Las vías de los tres patios, por plano, y las de fuera de los patios en 1889, 1911 y 1936, con las bocas del túnel de 1889 y de 1911; las estaciones, no | Las líneas de 1911 y las de 1889, leídas de su plano. Las de 1936, por las calles que nombra Cilento o dibuja Sosa, puestas en el DCN. En 1946 siguen las que no consta que cerraran |
+| Variantes por época | Presencia y nombre por plano, en el catálogo; el visor dibuja las vías de cada plano y las fichas las cuentan por época | Animal y eléctrico separados, en el catálogo; el visor dibuja la red de 1889, la de 1911, la de 1936 y la de 1946 sin Catia, San José ni El Paraíso |
 | Referencias visuales | Ninguna imagen con licencia: las de Morrison son «all rights reserved» | Igual; la de `fuentes/imagenes` sigue «a verificar» |
 | Pruebas y capturas | Tests del catálogo y de los patios (`tests/unit/ferrocarriles.test.js`); capturas en `capturas/ferrocarriles-273` | Tests del catálogo y de las líneas (`tests/unit/tranvias.test.js`, `tests/unit/tranvias-1889.test.js`, `tools/geo/tests/test_tranvias_1889.py`); capturas en `capturas/tranvias-274` |
 | Reglas de construcción y rendimiento | Suelo sin planta: no retira manzanas; lo que pisa de cada época, medido. 5.944 triángulos los patios, 6.300 las líneas de 1936, 1.424 las de 1889 y 3.123 las de 1911 | Suelo sin planta: no retira manzanas; lo que pisa de las de 1911 y de las de 1889, medido. 10.648 triángulos la red de 1911 y 1.648 la de 1889 |
@@ -415,7 +414,7 @@ Sin catenaria ni postes: en 1889 no hay electricidad en la red. Las fechas de 18
 
 `riel:tranvia-electrico` · tranvía eléctrico · ausente en los cortes anteriores a **1907**.
 
-No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y es la única época cuyo plano la dibuja con un signo de su leyenda: el sitio la levanta en 1911 (src/hitos/datos/tranvias.js). La red de 1936 y 1946 sigue en servicio, sin las líneas de Catia (1938) y El Paraíso (1941), pero ningún plano del catálogo la dibuja.
+No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y es la única época cuyo plano la dibuja con un signo de su leyenda: el sitio la levanta en 1911 (src/hitos/datos/tranvias.js). La red de 1936 y 1946 sigue en servicio, sin las líneas de Catia (1938) y El Paraíso (1941). El plano DCN de 1936 no la dibuja. El plano pictórico de Ramón Sosa, de entre julio de 1936 y octubre de 1937, sí la dibuja calle por calle, y de ahí sale lo que el sitio muestra en 1936 (docs/tranvias-dcn.md).
 
 | Fecha | Qué | Afirmación | Cita | Certeza | Fuente |
 |---|---|---|---|---|---|
@@ -437,10 +436,10 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y e
 **No se pudo documentar:**
 
 - Qué línea, y de qué empresa, recorre cada calle: el plano de 1911 dibuja la red sin nombres; la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas.
-- Por qué calles iba la red en 1936 y qué líneas quedaban en 1946 y en el cierre: el plano de 1936 no dibuja tranvías y el de 1946 no deja leerlos.
-- Dónde había catenaria y postes, calle por calle.
-- La cochera de la avenida Este con la avenida Vollmer: no se ubicó en ningún plano.
-- El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo.
+- Qué líneas quedaban en 1946 y en el cierre: el plano de 1946 no deja leerlas. Haría falta el Anuario Estadístico de 1937 a 1946 que cita Morrison.
+- Dónde había catenaria y postes, calle por calle: las postales que reproduce Morrison los muestran en puntos sueltos, casi todas sin fecha, y no dan la separación.
+- La huella de la cochera de la avenida Este en 1936: el plano de 1919 y el de Sosa la nombran y la sitúan entre Puente Anauco y Paradero, sin un contorno medible.
+- El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo. La única copia encontrada en línea mide 1600 × 1170 px (guiaccs.com) y no deja leer la leyenda.
 
 ## Fuentes
 
