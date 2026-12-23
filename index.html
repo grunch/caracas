@@ -74,16 +74,23 @@
     #epocas button.on{color:#f7eedb;background:var(--tinta)}
     #epocas button.andar{border-left:1px solid #2a221b33;margin-left:4px;padding:6px 11px;font-size:13px}
     #epocas .pie{text-align:center;opacity:.85;text-wrap:balance;margin:5px 6px 3px;font-size:12.5px;font-style:italic}
-    #firma{top:calc(26px + env(safe-area-inset-top,0px));right:calc(26px + env(safe-area-inset-right,0px));z-index:5;padding:8px 14px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:.3em;font-size:14px;letter-spacing:.02em;text-decoration:none}
+    #firma{top:calc(26px + env(safe-area-inset-top,0px));right:calc(26px + env(safe-area-inset-right,0px));z-index:5;padding:6px 14px 6px 7px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;gap:9px;font-size:14px;letter-spacing:.02em;text-decoration:none}
+    #firma img{display:block;flex:none;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 1px #2a221b66}
     #firma b{font-weight:600}
     #firma:hover{background:var(--sobre)}
     #firma:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
-    /* hasta 1120 px el buscador ocupa la fila de arriba (src/buscador/buscador.css): la firma queda en la bienvenida y el Acerca */
-    @media (max-width:1120px){#firma{display:none}}
+    /* hasta 1120 px el buscador ocupa la fila de arriba (src/buscador/buscador.css): la firma se reduce a la foto, un
+       botón redondo de 44 px en la esquina; el texto queda para el lector de pantalla */
+    @media (max-width:1120px){
+      #firma{top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;overflow:hidden}
+      #firma img{width:100%;height:100%;box-shadow:none}
+      #firma .texto{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}
+    @media (max-height:500px) and (max-width:1120px){#firma{top:calc(10px + env(safe-area-inset-top,0px))}}
     /* el cartel del modo va donde el buscador (que a pie se oculta), con sus medidas (src/buscador/buscador.css) */
     #modo{left:calc(26px + env(safe-area-inset-left,0px));top:calc(26px + env(safe-area-inset-top,0px));z-index:6;width:316px;box-sizing:border-box;
       min-height:44px;padding:6px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
     @media (max-width:1120px){#modo{top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%);width:min(640px,100vw - 28px)}}
+    @media (max-width:775px){#modo{left:calc(14px + env(safe-area-inset-left,0px));transform:none;width:calc(100vw - 82px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}}
     @media (max-height:500px) and (max-width:1120px){#modo{top:calc(10px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));transform:none;width:min(320px,38vw)}}
     #modo[hidden]{display:none}
     #modo p{margin:0}
@@ -135,7 +142,7 @@
     <p class="fuente">Mapa actual: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a> (ODbL)</p>
   </div>
   <form id="buscar" role="search" hidden></form>
-  <a id="firma" class="panel" href="https://x.com/negrunch" target="_blank" rel="noopener" title="@negrunch en X">Hecho por <b>@negrunch</b></a>
+  <a id="firma" class="panel" href="https://x.com/negrunch" target="_blank" rel="noopener" title="@negrunch en X"><img src="/negrunch.jpg" alt="" width="30" height="30" decoding="async"><span class="texto">Hecho por <b>@negrunch</b></span></a>
   <script>
     // los datos que el visor necesita sí o sí, pedidos ya: así viajan a la vez que el JS, y no después de que
     // se bajó y corrió (src/temprano.js los recoge)

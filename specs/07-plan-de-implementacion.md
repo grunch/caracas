@@ -159,6 +159,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T43 | Fichas con fotos de época (Commons, autor, fecha, licencia) y visor de fotos | T42 | cada marca abre su ficha con fotos acreditadas | ✅ #43 |
 | T43.IMG | Abrir la ficha con la imagen más antigua (#748) | T43 | Orden por año representado e identificador en todas las épocas | ✅ fusionado ([#750](https://github.com/grunch/caracas/pull/750)) |
 | T44 | Intro y "Acerca": qué estás viendo, la Caracas de cada época, fuentes y créditos (incluida la inspiración de @mormonnegro) | T25 | intro con todas las fuentes y licencias | ✅ #44 |
+| T44.F | La firma de la esquina con la foto de @negrunch, que lleva a su cuenta de X: entera en pantallas anchas y, hasta 1120 px, reducida a la foto en un botón redondo de 44 px junto al buscador | T44 | se ve en desktop y en móvil, de pie y acostado, sin pisar el buscador, los años ni el cartel de los modos (`tests/e2e/firma.spec.js`) | 🔄 sin PR |
 
 ## Fase 5 · Lo de hoy y el buscador
 
