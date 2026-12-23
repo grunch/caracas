@@ -7,7 +7,7 @@
 import './buscador.css'
 import { lugaresBase } from './lugares-base.js'
 import { Vector3 } from 'three'
-import { indexarEsquinas, resolver, sugerir } from '../buscador.js'
+import { clave, indexarEsquinas, resolver, sugerir } from '../buscador.js'
 import { responder, pista, noEncontre, avisoDeError } from './prosa.js'
 import { crearGeocodificador } from './nominatim.js'
 import { crearGeo, elegirLugar } from './geo.js'
@@ -238,8 +238,11 @@ export function crearBuscador({ formulario, plano, coords, camera, cam, suelo, p
     const r = resolver(indice, texto, { epoca: epoca() })
     if (r.tipo === 'vacia') { limpiar(); return null }
     if (r.tipo !== 'moderna') return mostrar(r)
-    // lo escrito no alcanza, pero solo puede ser una cosa: esa
-    return posibles.length === 1 ? elegir(posibles[0]) : buscarModerna(r)
+    // «Petare» puede designar la población aunque la única sugerencia local
+    // sea «Camino de Petare». El nombre completo o la selección explícita sí llevan al camino.
+    const unica = posibles.length === 1 && posibles[0]
+    if (!unica || (unica.resultado.lugar?.aproximado && !clave(unica.texto).startsWith(clave(texto)))) return buscarModerna(r)
+    return elegir(unica)
   }
 
   function elegir(sugerencia) {
