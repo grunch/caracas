@@ -14,7 +14,6 @@ const vida = (año) => (año === 1911 ? { nace: 4, muere: 5 } : { nace: 5, muere
 const macadam = id => ['san-martin', 'san-martin-razetti', 'san-martin-suroeste'].includes(id)
 const obras = 'https://benemeritojuanvicentegomez.blogspot.com/2015/03/obras-publicas-del-gral-juan-vicente.html'
 const calles = salidas
-  .filter(([id]) => id !== 'vega')
   .map(([id, nombre, año, ancho, eje]) => ({
     id: 'salida-' + id,
     nombre,
