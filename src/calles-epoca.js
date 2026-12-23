@@ -6,6 +6,7 @@ export {rectDeCalles} from './rect-de-calles.js'
  * ellas, el suelo de la ciudad antes de 1936 queda liso.
  */
 import { DIST_MAX_M, NUCLEO_M, SIN_EPOCA } from './shader/calles.js'
+import { filasDeFirme } from './firmes.js'
 
 export const SIN_EPOCA_DE_CALLES = SIN_EPOCA
 
@@ -25,6 +26,7 @@ export function ponerCallesDeEpoca(U, meta, textura, { plano, epocas }) {
   U.uCalles.value = textura
   U.uCallesRect.value.fromArray(rect)
   U.uCallesEpoca.value = epocaDeCalles(meta.año, epocas)
+  U.uFirme.value = filasDeFirme(meta.año) // dónde son de piedra
   U.uCallesAgua.value = meta.agua ? 1 : 0 // un campo viejo es gris: su canal G repite la distancia
 }
 

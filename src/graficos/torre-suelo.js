@@ -1,8 +1,9 @@
 import { Group, Mesh } from 'three'
 import { geometriaHitos } from '../hitos/geometria.js'
-import { APOYO, MAT, lineal } from '../hitos/lienzo.js'
+import { APOYO, MAT, TONO_EMPEDRADO, lineal } from '../hitos/lienzo.js'
 import { crearMaterialSombraHitos } from '../hitos/material.js'
 import { materialDeDetalles } from '../detalle-colonial.js'
+import { GLSL_EMPEDRADO } from './empedrado.js'
 import { arbolesDePatio, copasDePatio } from './torre-ambiente.js'
 
 // Sección desde la fachada hasta el empalme con el suelo de la ciudad. Cada punto fija
@@ -86,7 +87,12 @@ function materialDeCalle(U, epoca) {
       vec2 junta = (1.0 - smoothstep(vec2(0.0), px + 0.024, borde)) * (1.0 - smoothstep(vec2(0.03), vec2(0.24), px));
       tono *= (0.88 + 0.21 * azar2(floor(losa))) * (1.0 - 0.42 * max(junta.x, junta.y));
     }` : ''
-  m.fragmentShader = m.fragmentShader.replace(/* glsl */ `vec3 tono = vColor;`, `
+  // en 1772 la piedra de la calle llega hasta la pared: el retiro lleva las mismas piedras, en las mismas coordenadas
+  if (epoca === 1) m.fragmentShader = m.fragmentShader.replace('void main() {', `${TONO_EMPEDRADO}\n${GLSL_EMPEDRADO}\nvoid main() {`)
+  m.fragmentShader = m.fragmentShader.replace(/* glsl */ `vec3 tono = vColor;`, epoca === 1 ? `
+    vec3 tono = guijarros(EMPEDRADO, vMundo.xz, length(fwidth(vMundo.xz)), 4.2 + max(0.0, 1.0 - vUv.y));
+    tono *= mix(0.82, 1.0, smoothstep(0.0, 0.3, vUv.y));
+  ` : `
     vec3 tono = vColor;
     vec2 p = vMundo.xz;
     float grano = azar2(floor(p * 29.0)) - 0.5;
@@ -100,6 +106,7 @@ function materialDeCalle(U, epoca) {
     #include <colorspace_fragment>`)
   m.transparent = true
   m.forceSinglePass = true
+  m.depthWrite = epoca !== 1 // a ras de la calle: sin escribir su profundidad, el contorno no le marca un filo
   return m
 }
 
