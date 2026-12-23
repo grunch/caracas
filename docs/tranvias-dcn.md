@@ -1,4 +1,4 @@
-# Tranvías de la plaza Bolívar en 1936 y 1946
+# Red de tranvías en 1936 y 1946
 
 Parte de [#274](https://github.com/grunch/caracas/issues/274). Cada eje eléctrico lleva dos rieles empotrados. La distancia libre de 1,067 m corresponde a la trocha adoptada durante la electrificación, descrita por Cilento. La cabeza de 7 cm es una aproximación gráfica. Los empalmes usan un solo eje aunque pasen varias líneas.
 
@@ -14,15 +14,15 @@ Parte de [#274](https://github.com/grunch/caracas/issues/274). Cada eje eléctri
   esquinas y las curvas son aproximaciones. Las líneas punteadas de parroquias no se usan.
 - [Allen Morrison, copia de 2025](https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html)
   fecha el cambio a trolebús de Catia en 1938, el cierre de El Paraíso en 1941 y el de la red en 1947.
-  Se omite Catia y se retira Jesús–Puente Paraíso en 1946. El resto se mantiene provisionalmente
+  Catia, San José y El Paraíso se retiran en 1946. El resto se mantiene provisionalmente
   sobre la misma base de 1936. No consta que cada línea siguiera en servicio en 1946.
 - Licencias de reproducción sin verificar. Se enlazan las fuentes sin incluir sus imágenes.
 
 ## Cómo leer los ejes
 
 Coordenadas del [callejero](../tools/geo/esquinas/1936-esquinas.json) y puntos intermedios leídos en
-el plano a 0,5 m/px. Los [datos](../src/hitos/datos/tranvias-dcn.js) añaden 7,88 km en 1936 y 7,27 km
-en 1946. Gradillas–Torre–Jesuitas ya pertenece a [La Pastora](tranvia-la-pastora.md).
+el plano a 0,5 m/px. Los [recorridos de Cilento](../src/hitos/datos/tranvias-dcn.js) suman 7,88 km en 1936 y 7,27 km
+en 1946. Los de Sosa van [aparte](#las-líneas-que-dibuja-sosa). Gradillas–Torre–Jesuitas ya pertenece a [La Pastora](tranvia-la-pastora.md).
 
 | Eje | Recorrido interpretado | Límite de la lectura |
 |---|---|---|
@@ -32,8 +32,46 @@ en 1946. Gradillas–Torre–Jesuitas ya pertenece a [La Pastora](tranvia-la-pas
 | hierro | De Coliseo hacia Puente de Hierro | Continuación inferida por el eje de calle hacia el puente. |
 | sur | Gradillas, Monjas, San Francisco, Palma, Santa Teresa, Las Piedras | El primer tramo también sirve a las líneas del oeste. |
 | oeste | Monjas, Padre Sierra, Reducto, Angelitos y Jesús | Los desvíos se representan sobre la calle compartida. |
-| paloGrande | Jesús, Capuchinos, plaza Italia | Falta situar la prolongación al nuevo Matadero. |
-| paraiso | Jesús hacia Puente Paraíso | Solo en 1936 y hasta el acceso al puente. |
+| paloGrande | Jesús, Capuchinos, plaza Italia | La prolongación al Matadero está en la tabla de Sosa. |
+| paraiso | Jesús hacia Puente Paraíso | Solo en 1936. Al sur del puente sigue `avParaiso`. |
+
+## Las líneas que dibuja Sosa
+
+El [«Plano de Caracas monumental» de Ramón Sosa B.](https://collections.lib.uwm.edu/digital/collection/agdm/id/24440) (AGSL, Universidad de Wisconsin-Milwaukee, derechos dudosos, solo consulta) dibuja la red con doble trazo, calle por calle, con esquinas rotuladas, apartaderos y coches. Por lo que nombra es de entre julio de 1936 y octubre de 1937 ([ficha](../fuentes/mapas/1935-uwm-agsl-caracas-monumental-sosa/ficha.json)). Es una vista pictórica: no sirve para medir. De él se toma por qué calles iba cada línea. La posición es el centro de esa calle en el DCN de 1936.
+
+Las fotos del DCN son de marzo de 1936, unos meses antes. Se supone que la red era la misma: Morrison no fecha líneas nuevas después de la de Catia, de 1923. La columna de 1911 dice qué parte del eje queda a 20 m o menos de la línea roja de Razetti.
+
+| Eje | Recorrido | Largo (m) | Coincide con 1911 | Hasta |
+|---|---|---:|---:|---|
+| avOeste | La Torre, Principal, El Conde, Piñango, Muñoz | 470 | 100 % | sin fecha |
+| canoAmarillo | Padre Sierra, Muñoz, Solís, Caño Amarillo, Estación Caracas | 773 | 80 % | sin fecha |
+| catia | Solís, Camino Nuevo, Pagüita, avenida Sucre | 2.980 | 1 % | 1938 |
+| avEste | El Cují, Ña Romualda, Alcabala, Puente Anauco, Estación del Central | 1.656 | 95 % | sin fecha |
+| sanJose | Hospital Vargas, San Lorenzo, San Luis, Crucecita, Plaza López, Socarrás, Salvador de León | 1.883 | 58 % | hacia 1938 |
+| reducto | Reducto, Miracielos, Los Cipreses | 245 | 16 % | sin fecha |
+| guayabal | Las Piedras, El Venado, Guayabal, calle del Puente de Hierro | 415 | 5 % | sin fecha |
+| portachuelo | Puente de Hierro, Las Flores, Roca Tarpeya, El Peaje | 1.062 | 29 % | sin fecha |
+| elRincon | El Peaje, El Rincón | 343 | 0 % | sin fecha |
+| cementerio | El Peaje, avenida del Cementerio | 981 | 0 % | sin fecha |
+| avParaiso | Las Flores, avenida del Paraíso, plaza La República, Puente Paraíso | 2.278 | 30 % | 1941 |
+| matadero | Plaza Italia, avenida San Martín, vía del Gran Ferrocarril | 1.232 | 12 % | sin fecha |
+
+- **Matadero.** La avenida San Martín, el giro al noroeste y la llegada a la vía del Gran Ferrocarril están también en el [plano de Razetti de 1919](https://umedia.lib.umn.edu/item/p16022coll205:239), que después cruza la vía y entra en el recinto. El eje se corta en el cruce porque el DCN no dibuja esa entrada.
+- **La Palma.** Sosa lleva la línea recta por La Palma hasta Miracielos. Cilento la hace cruzar allí al este, hacia Santa Teresa, y Razetti lo dibuja igual en 1911. Se conserva Santa Teresa. De Sosa se toma Reducto, Miracielos y Los Cipreses.
+- **El Rincón.** La línea seguía a El Valle. Se corta donde el DCN deja de dibujar la calle.
+- **Cementerio.** Se corta en (8348, 12178), antes de la puerta.
+- **Catia.** Se corta antes del cruce con el ferrocarril.
+- **San José.** Morrison deduce de una postal que se reemplazó hacia 1938. Es la fecha menos firme de las tres.
+
+No se dibujan los apartaderos, las curvas de la Estación Caracas ni el túnel de Roca Tarpeya (1917). Sosa pone el portal junto a El Peaje, sin una posición que se pueda medir.
+
+### Postes y catenaria
+
+Las postales que reproduce [Morrison](https://tramz.com/ve/cs/cs.html) muestran postes a un lado con ménsula en la plaza Bolívar, el Puente de Hierro, la Estación Caracas y Las Flores. Casi ninguna tiene fecha y ninguna permite medir la separación. Se mantiene solo el [tendido esquemático](../src/hitos/datos/corredores.js) del acceso al Hospital Vargas. Para extenderlo haría falta una serie de fotos fechadas de una misma calle o el plano de la compañía.
+
+### Qué se buscó sin resultado
+
+Búsquedas del 23 de diciembre de 2026. No hay en línea tablas del *Anuario Estadístico* de 1937 a 1946 con las líneas en servicio, ni otra copia de la guía de 1933 mayor que las de 690 y 791 px, ni un escaneo legible del Razetti de 1929 (la de guiaccs.com mide 1600 × 1170 px).
 
 ## Validación y límites del modelo
 
@@ -55,12 +93,31 @@ Son estimaciones de calle cubierta por la máscara, no mediciones de fachadas.
 | paraiso | 131 | — |
 
 Conviene revisar primero la salida de Capuchinos a plaza Italia contra las manzanas originales.
+En los ejes de Sosa, `tools/medir-paso.mjs` da estos metros de eje ocupados por casas del modelo.
+
+| Eje | 1936 (m) | 1946 (m) |
+|---|---:|---:|
+| avOeste | 0 | 0 |
+| canoAmarillo | 152 | 141 |
+| catia | 47 | — |
+| avEste | 114 | 114 |
+| sanJose | 210 | — |
+| reducto | 0 | 0 |
+| guayabal | 0 | 0 |
+| portachuelo | 3 | 3 |
+| elRincon | 0 | 0 |
+| cementerio | 0 | 0 |
+| avParaiso | 0 | — |
+| matadero | 5 | 5 |
+
+Los tres tramos peores (San Lorenzo–San Luis, junto a Puente Anauco y el frente de Caño Amarillo) siguen ocupados al correr el eje hasta 5 m a cada lado: ahí el modelo pone casas sobre la calle del plano. Corregirlo pide reservar esas calles en el generador, como se hizo con Palo Grande.
+
 Se conserva el suelo y no se retiran solares enteros. Faltan posiciones y medidas para modelar postes,
 catenaria y apartaderos. Para las cocheras véase [la ficha de integración](cocheras-tranvia-integracion.md).
 
 ## El ramal de Palo Grande entre Jesús y plaza Italia
 
-La [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) de la Dirección de Cartografía Nacional, conservada por la Universidad de Alberta, dibuja la calle junto a la plaza de Capuchinos y, al oeste de ella, la calle Sur 8 hacia plaza Italia. La línea ajedrezada más al norte, por la calle Sucre, corresponde al ferrocarril. La ruta probable de tranvía se apoya en [Alfredo Cilento Sarli, 2021](https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5). La fuente no acredita la posición de cada riel ni fija el recorrido en 1946. Se conserva la hipótesis de continuidad y se deja fuera la prolongación al Matadero. Licencia del plano sin confirmar, según la [ficha](../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1/ficha.json).
+La [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) de la Dirección de Cartografía Nacional, conservada por la Universidad de Alberta, dibuja la calle junto a la plaza de Capuchinos y, al oeste de ella, la calle Sur 8 hacia plaza Italia. La línea ajedrezada más al norte, por la calle Sucre, corresponde al ferrocarril. La ruta probable de tranvía se apoya en [Alfredo Cilento Sarli, 2021](https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5). La fuente no acredita la posición de cada riel ni fija el recorrido en 1946. Se conserva la hipótesis de continuidad y la prolongación al Matadero se trata [arriba](#las-líneas-que-dibuja-sosa). Licencia del plano sin confirmar, según la [ficha](../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1/ficha.json).
 
 Medí perfiles verticales en el mosaico de 1936 de 0,5 m/px. Para cada x se promedian las tres columnas de luminancia (x−1, x, x+1). Se toma el centro de las corridas por debajo de 195 que corresponden a los frentes visibles, descartando letras, lindes y cotas. A cada línea se le atribuye un píxel de incertidumbre más el error del calce. Se interpola entre perfiles, incluidas las bocas de calle. El eje se separa como máximo un metro del punto medio vertical en las secciones siguientes. El límite de un metro mide el ajuste gráfico.
 

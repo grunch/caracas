@@ -59,6 +59,22 @@
    "consultada": "2026-12-04",
    "url": "https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5"
   },
+  "sosa": {
+   "tipo": "historica",
+   "anios": [],
+   "clase": "plano de época",
+   "fecha_documento": {"desde":1936,"hasta":1937},
+   "consultada": "2026-12-23",
+   "url": "https://collections.lib.uwm.edu/digital/collection/agdm/id/24440"
+  },
+  "plano1919": {
+   "tipo": "historica",
+   "anios": [],
+   "clase": "plano de época",
+   "fecha_documento": {"desde":1919,"hasta":1919},
+   "consultada": "2026-12-23",
+   "url": "https://umedia.lib.umn.edu/item/p16022coll205:239"
+  },
   "fv": {
    "tipo": "historica",
    "anios": [],
@@ -799,7 +815,7 @@
    "encuadre": "sin medir",
    "desde": 1907,
    "fuentesCronologia": ["css"],
-   "nota": "No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y es la única época cuyo plano la dibuja con un signo de su leyenda: el sitio la levanta en 1911 (src/hitos/datos/tranvias.js). La red de 1936 y 1946 sigue en servicio, sin las líneas de Catia (1938) y El Paraíso (1941), pero ningún plano del catálogo la dibuja.",
+   "nota": "No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y es la única época cuyo plano la dibuja con un signo de su leyenda: el sitio la levanta en 1911 (src/hitos/datos/tranvias.js). La red de 1936 y 1946 sigue en servicio, sin las líneas de Catia (1938) y El Paraíso (1941). El plano DCN de 1936 no la dibuja. El plano pictórico de Ramón Sosa, de entre julio de 1936 y octubre de 1937, sí la dibuja calle por calle, y de ahí sale lo que el sitio muestra en 1936 (docs/tranvias-dcn.md).",
    "contradicciones": [
     {
      "asunto": "Desde cuándo hay tranvías",
@@ -809,10 +825,10 @@
    ],
    "desconocido": [
     "Qué línea, y de qué empresa, recorre cada calle: el plano de 1911 dibuja la red sin nombres; la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas",
-    "Por qué calles iba la red en 1936 y qué líneas quedaban en 1946 y en el cierre: el plano de 1936 no dibuja tranvías y el de 1946 no deja leerlos",
-    "Dónde había catenaria y postes, calle por calle",
-    "La cochera de la avenida Este con la avenida Vollmer: no se ubicó en ningún plano",
-    "El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo"
+    "Qué líneas quedaban en 1946 y en el cierre: el plano de 1946 no deja leerlas. Haría falta el Anuario Estadístico de 1937 a 1946 que cita Morrison",
+    "Dónde había catenaria y postes, calle por calle: las postales que reproduce Morrison los muestran en puntos sueltos, casi todas sin fecha, y no dan la separación",
+    "La huella de la cochera de la avenida Este en 1936: el plano de 1919 y el de Sosa la nombran y la sitúan entre Puente Anauco y Paradero, sin un contorno medible",
+    "El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo. La única copia encontrada en línea mide 1600 × 1170 px (guiaccs.com) y no deja leer la leyenda"
    ],
    "cronologia": [
     {

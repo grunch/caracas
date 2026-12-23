@@ -111,3 +111,14 @@ En el [plano de Mestre de 1889](https://commons.wikimedia.org/wiki/File:Plano_to
 En [Razetti, 1911](https://maps.princeton.edu/catalog/princeton-05741v14j), en (6360, 8170), bajo el rótulo La Cruz, dos marcas negras atraviesan la vía y sobresalen por ambos lados. Al este del patio de Palo Grande, alrededor de (5682, 8559), se repite la pareja con contornos más finos. En ambos casos la parte que sobresale tiene forma de U. Se reproduce en planta a ras del lecho, con un ancho gráfico de un metro y los extremos unidos al eje para que la simplificación de la vía no los deje sueltos. El signo no determina el tipo de paso, la altura o el material de la obra.
 
 Para revisar las lecturas se usaron ventanas de 100 × 80 px centradas en esas coordenadas de los TIFF calzados, a 0,5 m/px y con ampliación de 3,4 veces. Restar el origen del recorte de cada calce, (5853, 2729) y (1900, 2353) respectivamente. La posición de cada trazo es aproximada, especialmente bajo el rótulo donde la tinta se funde. No se trasladan los signos longitudinales del [DCN de 1936](https://archive.org/details/WCWdb_18053) a esos puntos.
+
+## Los talleres y las estaciones en los planos de 1919 y de 1936-1937
+
+Dos planos del catálogo que no se habían usado para los rieles. Se consultan y se enlazan, sin copiar recortes.
+
+- **Talleres de Palo Grande.** El [plano de Razetti de 1919](https://umedia.lib.umn.edu/item/p16022coll205:239) escribe «Talleres» sobre la nave del oeste del patio, la que toca la vía. El almacén largo queda al este-sureste. Esto identifica el taller en 1919. No prueba que la nave de 1911 tuviera ya ese uso, y no da su altura.
+- **Alzados de Sosa.** El [«Plano de Caracas monumental» de Ramón Sosa B.](https://collections.lib.uwm.edu/digital/collection/agdm/id/24440) es una vista pictórica de entre julio de 1936 y octubre de 1937. Dibuja las tres estaciones. Santa Rosa aparece con dos pisos y pórtico, como el modelo. Caño Amarillo tiene naves detrás del edificio de pasajeros.
+- **La casa de Palo Grande.** Sosa la dibuja con tejado rojo a dos aguas, zócalo y la vía detrás. No se puede casar con una huella: el DCN de 1936 pone en el patio una docena de cuerpos sin rótulo y Sosa no respeta escalas ni distancias. No se levanta.
+- **El túnel de El Calvario.** Sosa lleva las vías hasta un portal al sur de la plaza Santa Inés. El dibujo confirma que había una boca en ese lado, pero no la sitúa.
+
+Para levantar la casa de Palo Grande haría falta una foto fechada con un punto reconocible o el plano de la estación. Para las bocas, el plano de ingeniería o una foto localizable. No aparecieron en las búsquedas del 23 de diciembre de 2026 (web abierta, guiaccs.com, Morrison, Cilento).

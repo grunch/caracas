@@ -1,4 +1,4 @@
-/** Recorridos de Cilento sobre las calles del DCN (#274). Las líneas se dibujan una vez
+/** Recorridos de Cilento y de Sosa sobre las calles del DCN (#274). Las líneas se dibujan una vez
  * por calle compartida, sin repetir el tramo Gradillas–Jesuitas de La Pastora.
  * Los desvíos nombrados indican calles, no la separación de los dos rieles.
  * Evidencias y extremos provisionales en docs/tranvias-dcn.md.
@@ -6,6 +6,7 @@
 import { HIERRO, MARCO_TRANVIAS, encadenar, rielesElectricos } from './tranvias.js'
 import { ALTO_SUELO_M } from './trazado-suelo.js'
 import { ESQUINAS_LA_PASTORA } from './tranvia-la-pastora.js'
+import { CIERRAN_ANTES_DE_1946, ejesSosa } from './tranvias-red-1936.js'
 
 const { gradillas, laTorre, jesuitas } = ESQUINAS_LA_PASTORA
 const salvador = [9838.7, 7134.2]
@@ -37,6 +38,7 @@ export const ejesDCN = Object.freeze({
     [6550, 8412], [6525, 8440], [6475, 8507], [6450, 8536], [6350, 8615.5], [6275, 8672],
     [6230, 8695], [6175, 8723.5], [6125, 8741.75], [6075, 8755], [5975, 8779.5], [5900, 8798], [5820, 8816]],
   paraiso: [jesus, [7137, 8187], [7104.1, 8330.1], [7065, 8608], [7009, 9132], [6995, 9272]],
+  ...ejesSosa,
 })
 
 const franja = eje => rielesElectricos(MARCO_TRANVIAS, eje)
@@ -46,15 +48,17 @@ const parte = (ejes, muere) => ({
   tipo: 'suelo', soloCaraSuperior: true, alto: ALTO_SUELO_M, color: HIERRO, nace: 5, muere,
   triangulos: encadenar(ejes).flatMap(franja),
 })
-const { paraiso, ...comunes } = ejesDCN
+const cierra = nombre => CIERRAN_ANTES_DE_1946.includes(nombre)
+const ejes = filtro => Object.entries(ejesDCN).filter(([nombre]) => filtro(nombre)).map(([, eje]) => eje)
 export const tranviasDCN = Object.freeze({
-  id: 'tranvias-dcn', nombre: 'Tranvías de las avenidas Norte y Sur y ramales de la plaza Bolívar',
+  id: 'tranvias-dcn', nombre: 'Red de tranvías eléctricos (1936 y 1946)',
   ...MARCO_TRANVIAS, nace: 5, muere: 0, planta: [], transitable: true,
-  partes: [parte(Object.values(comunes), 0), parte([paraiso], 6)],
-  fuente: 'Alfredo Cilento Sarli, 2021, Tranvías hacia el Norte y hacia el Sur, https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5. Callejero DCN de 1936 https://archive.org/details/WCWdb_18053. Allen Morrison, https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html.',
+  partes: [parte(ejes(n => !cierra(n)), 0), parte(ejes(cierra), 6)],
+  fuente: 'Alfredo Cilento Sarli, 2021, Tranvías hacia el Norte y hacia el Sur, https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5. Ramón Sosa B., Plano de Caracas monumental, hacia 1936-1937, https://collections.lib.uwm.edu/digital/collection/agdm/id/24440. Ricardo Razetti, Plano de Caracas, 1919 (línea del Matadero), fuentes/mapas/1919-umn-plano-de-caracas. Callejero DCN de 1936 https://archive.org/details/WCWdb_18053. Allen Morrison, https://web.archive.org/web/2025/http://www.tramz.com/ve/cs/css.html.',
   verificar: [
     'Cilento no fecha cada recorrido. El DCN fija las calles. El trazado de 1936 es probable y su continuidad en 1946 es provisional.',
-    'El Paraíso cerró en 1941. En 1946 se mantiene el tramo común hasta Jesús por la línea de Palo Grande.',
+    'El plano de Sosa es una vista pictórica de entre julio de 1936 y octubre de 1937. Dice por qué calles iban las líneas, no la posición de los rieles, que se ponen en el centro de la calle del DCN. No se dibujan el túnel de Roca Tarpeya ni la vía a El Valle más allá de El Rincón.',
+    'Catia pasó a trolebús en 1938 y San José a autobús hacia el mismo año, según Morrison, que en San José lo deduce de una postal. El Paraíso cerró en 1941. En 1946 se mantiene el tramo común hasta Jesús por la línea de Palo Grande.',
     'No se sitúan postes, cambios ni terminales exactos sin evidencia localizable. Los límites de cada eje se explican en docs/tranvias-dcn.md.',
   ],
 })

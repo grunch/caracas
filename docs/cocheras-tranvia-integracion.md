@@ -72,7 +72,9 @@ donde el calce de 1911 pone la cervecería, pero no conviven: la cervecería nac
   ninguna fuente consultada lo dice. Hace falta una fuente que la ubique o un plano de 1882–1906 que cubra Palo Grande.
 - **1936 y 1946.** Morrison dice que el depósito de la avenida Este funcionó hasta poco antes del cierre de 1947, pero el
   plano DCN de 1936 dibuja esa cuadra como edificado corriente sin rótulo de tranvías, y el mapa de esas épocas sale de
-  ese plano. No hay hito ni marca.
+  ese plano. No hay hito ni marca. Razetti en 1919 («Oficina Tranvías Eléctricos.—Av. E., Puente Anauco a Paradero», n.º 56) y el
+  plano pictórico de Sosa de 1936-1937 («Plantas y Oficinas de los Tranvías Eléctricos», 19-J) confirman que seguía en
+  la avenida Este, pero no dan un contorno que se pueda llevar al DCN (enlaces en [tranvias-dcn](tranvias-dcn.md)).
 - **Ramales a las cocheras.** Ni Mestre ni Razetti dibujan desvíos de la línea hacia los edificios: no se dibujan.
 - **Caballerizas de 1889.** Sin cuerpo separado en el plano ni descripción en las fuentes.
 
