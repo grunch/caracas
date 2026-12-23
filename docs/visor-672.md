@@ -41,3 +41,11 @@ Ejecuté en un trabajador con render por software y datos completos del 22 de di
 El orden de las columnas corresponde a las tres vueltas. Hubo carga concurrente en la máquina. El primer bloque de A fue el más lento. Se conserva C para estos tres casos. No se atribuye el ahorro a una opción concreta ni se extrapola a GitHub. Las otras 16 pruebas conservan su configuración, incluidas las de textura, cambio de época, aspecto adaptable, shader y giro en la vitrina.
 
 Se mantienen las comprobaciones de foco, alternancia con el teclado, rótulos visibles, eventos del puntero y retirada de los rótulos. La prueba de vialidad sigue abriendo Hoy con el ratón. Para la vitrina se comprueba el giro antes del primer movimiento y la estabilidad de la orientación tras pedir nuevos dibujos.
+
+## El puente Sucre y el piloto colonial
+
+En el [primer intento de la avenida Sucre](https://github.com/grunch/caracas/actions/runs/51240253480/attempts/1) se agotaron los 180 segundos de dos pruebas, la de balcones al volver a 1772 y la del puente al pedir un render en uno de los seis cortes. La prueba del puente volvió a agotar el plazo en el [primer intento del visor](https://github.com/grunch/caracas/actions/runs/51243089650/attempts/1). El cambio de teclado no intervenía en esas pruebas.
+
+En estos dos archivos se dibuja a 640 × 360 conservando 1280 × 720 como pantalla del navegador. La relación de aspecto es la misma y el criterio de calidad de `src/main.js` sigue leyendo el mismo lado corto de `screen`. Se mantiene la velocidad de la ola, los materiales y la generación de geometría. El archivo de balcones sigue probando nivel cercano, desaparición a distancia y regreso a 1772. El del puente sigue recorriendo las seis épocas, comprobando los apoyos, la vida y la relación con las casas y las manzanas.
+
+En Chromium local con los datos completos, el archivo de balcones tardó 1,4 min y las tres pruebas del puente 2,0 min con el tamaño original en la rama de la avenida. Con el lienzo menor en esta rama, los dos casos que excedieron el límite en Actions pasaron en 49,4 y 55,4 s respectivamente. La muestra local es una corrida de cada caso sobre ramas distintas. No permite estimar por sí sola la tasa de fallos. Para revertir este ajuste, quitar el `test.use` de los dos archivos.

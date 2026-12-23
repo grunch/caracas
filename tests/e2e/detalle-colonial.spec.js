@@ -1,6 +1,10 @@
 import {test,expect} from '@playwright/test'
 import {gunzipSync} from 'node:zlib'
 import {decodificarPak} from '../../src/pak.js'
+// Se prueba la malla y el render, sin medir píxeles. Reducir el lienzo y
+// conservar la pantalla de escritorio mantiene el perfil de calidad (#672).
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 test('piloto colonial: balcones de cerca, LOD distante y continuidad según las épocas del paquete',async({page})=>{
  // tres cambios de época y de cámara que avanzan por cuadros: con render por software (CI) cada uno tarda decenas de segundos
  test.setTimeout(180_000)
