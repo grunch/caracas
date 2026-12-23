@@ -367,10 +367,15 @@ function cedeAnte({ huella, corrida }, cajas) {
  * del área del límite de la manzana, así que una heredada con casi justo la mitad en la zona puede caer del otro lado
  * del umbral que el generador; y dos manzanas que el campo no separa se miden juntas.
  *
+ * 7. **Un claro vial del plano de la época pisa la casa** (#269, #270, #275, `tools/geo/referencias/claros-viales.json`):
+ *    el generador abre la manzana heredada por esa calle y sus casas mueren. Los `claros` son los polígonos de la época.
+ *    Hace falta además de las reglas 2 y 3 para la manzana que desaparece entera. Solo excusa la casa que el claro pisa:
+ *    si se lleva a una vecina que no toca, es una falta.
+ *
  * Lo que queda como falta: la casa desapareció, su suelo sigue siendo manzana —todo él—, ningún hito la cubre y
  * no hay calzada de 1936 ni casa nueva encima. Esa es la forma de un hueco, que es lo que esta guardia existe para atrapar.
  */
-export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], nuevas = [], cuadras = [] }) {
+export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], nuevas = [], cuadras = [], claros = [] }) {
   const zonas = recintos.map((poligono) => ({ poligono, caja: cajaDe(poligono) }))
   const enUnRecinto = (p) => zonas.some(({ poligono, caja: [x0, y0, x1, y1] }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && puntoEnPoligono(p, poligono))
   // 1b: la casa que comparte área con un recinto, aunque no le cubra el centro ni un vértice (#491)
@@ -378,6 +383,7 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], n
     const [x0, y0, x1, y1] = cajaDe(huella)
     return zonas.some(({ poligono, caja: [a, b, c, d] }) => a < x1 && x0 < c && b < y1 && y0 < d && compartenArea(huella, poligono))
   }
+  const enUnClaro = (huella) => claros.some((poligono) => compartenArea(huella, poligono))
   const pisaUnHito = (k) => enUnRecinto(centroDe(antes.campo, k))
   // la manzana se retira entera: no queda en pie ninguno de sus texeles (los campos pueden tener cajas distintas)
   const sigueEnPie = (k) => hayManzana(ahora.campo, ahora.canal, texelDe(ahora.campo, centroDe(antes.campo, k)))
@@ -415,6 +421,8 @@ export function muertesSinR13({ muertas, antes, ahora, recintos, calzada = [], n
     // 324c5f9, en 1936 hay 11 muertes de 23 que el recinto solo alcanza por un vértice (y 3 de 7 en 1911).
     const centro = centroDeHuella(huella)
     if (enUnRecinto(centro) || huella.some(enUnRecinto) || recortadaPorUnHito(huella)) continue
+    // 7: un claro vial del plano de la época pisa la casa
+    if (enUnClaro(huella)) continue
     if (motivo !== 'su manzana sigue en pie') { if (motivo) sin.push({ casa, motivo }); continue }
     // de aquí abajo, la manzana sobrevive. 2: el texel de la casa dejó de ser manzana (se retiró su franja); se mira
     // su texel y no su centro crudo, porque el centro de una casa angosta contra un chaflán cae fuera de la manzana.

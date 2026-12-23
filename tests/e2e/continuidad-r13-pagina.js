@@ -5,6 +5,7 @@ import { AÑOS_DE_EPOCA } from '../../src/fichas.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { CAMPOS_MARCO } from '../../src/alas.js'
 import { calzadaServida, corridaHaciaLaCalle, muertesSinR13, recintosDe } from './continuidad-r13.js'
+import { unidadesDeClaros } from '../../tools/claros-viales.mjs'
 import { cuadrasDeEpoca } from '../../tools/cuadras-1936-lib.mjs'
 import referenciaDeCuadras from '../../tools/geo/referencias/1936-cuadras.json' with { type: 'json' }
 
@@ -69,5 +70,7 @@ export async function muertesSinR13En(request, { vertices, techos, vida, marcos 
     calzada: await calzadaDe(request, AÑOS_DE_EPOCA[e]),
     // las cuadras que el plano de la época parte en unidades propias (#639): las mismas que lee el generador
     cuadras: cuadrasDeEpoca(referenciaDeCuadras.cuadras, e).map((c) => c.zona),
+    // las calles y caminos del plano que abren una manzana heredada: los mismos que lee el generador
+    claros: unidadesDeClaros(e).map((c) => c.poligono),
   })
 }
