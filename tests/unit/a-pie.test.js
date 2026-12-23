@@ -1,4 +1,4 @@
-import { hitosConPlanta } from '../../src/hitos/plantas.js'
+import { hitosConPlanta, piezasQueChocan } from '../../src/hitos/plantas.js'
 import { describe, test, expect } from 'vitest'
 import {
   rejillaDeCasas, choca, pasoAPie, entradaDeTeclas, joystick, puntoDeEntrada, teclaAjena, RADIO_M, VELOCIDAD,
@@ -198,8 +198,8 @@ describe('la colisión de los hitos grandes y la entrada (revisión de #152)', (
 })
 
 describe('la velocidad a pie', () => {
-  test('anda a trote rápido, 12 km/h, y con Mayús corre a 25 km/h', () => {
-    expect(VELOCIDAD.paso * 3.6).toBeCloseTo(12)
+  test('camina a 5,22 km/h, y con Mayús corre a 25 km/h', () => {
+    expect(VELOCIDAD.paso * 3.6).toBeCloseTo(5.22)
     expect(VELOCIDAD.corre * 3.6).toBeCloseTo(25.2)
   })
 })
@@ -226,3 +226,18 @@ describe('la velocidad a pie', () => {
     expect(choca(despues,...pixelSilencio(medio))).toBe(false)
   }
  })
+
+test('el pedestal ocupa el centro de la plaza solo desde 1889', () => {
+  const piezas = piezasQueChocan().filter(p => p.id === 'plaza-bolivar')
+  const rejilla = e => rejillaDeCasas({ vertices: [], techos: [] }, e, aMundo, piezas)
+  expect(choca(rejilla(2), 8964.25, 6834.5)).toBe(false)
+  for (const e of [3, 4, 5, 6]) expect(choca(rejilla(e), 8964.25, 6834.5)).toBe(true)
+})
+
+test('la palanca ignora el temblor en el centro y acota la diagonal', () => {
+  const centro = { x: 0, y: 0 }
+  expect(joystick(centro, { x: 2, y: 2 }, 40, 5)).toEqual({ lado: 0, adelante: 0 })
+  const { adelante, lado } = joystick(centro, { x: 100, y: -100 })
+  expect(adelante).toBeCloseTo(Math.SQRT1_2)
+  expect(lado).toBeCloseTo(adelante)
+})
