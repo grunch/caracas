@@ -43,7 +43,7 @@ La CI dibuja con SwiftShader. Entre [54310c0b](https://github.com/grunch/caracas
 | Hasta los tramos de 1936 ([#1017](https://github.com/grunch/caracas/pull/1017)) | 6.160 | 6.400 |
 | De ahí al 23 de diciembre ([#1036](https://github.com/grunch/caracas/pull/1036)), en tres pasos | | sin cambio claro |
 
-Cada fila es una corrida de 10 cuadros por versión (12 en la de 1936), con carga de 12 a 19 en 16 hilos. Las filas se comparan por dentro y no entre sí. No hay un único culpable. El mayor salto, 240 ms, es el del #1017, que pasó de 11 a 30 tramos escritos en línea. SwiftShader calcula todas las ramas en cada píxel de la hoja. El [#1042](https://github.com/grunch/caracas/pull/1042) los pasa a una tabla con un bucle y recupera 230 ms. Los otros dos saltos, de 120 y 140 ms, son dibujo que se ve o geometría nueva, y no se tocaron. También se probó leer el terreno una sola vez por vértice. No bajó el tiempo y se descartó.
+Cada fila es una corrida de 10 cuadros por versión (12 en la de 1936), con carga de 12 a 19 en 16 hilos. Las filas se comparan por dentro y no entre sí. No hay un único culpable. El mayor salto, 240 ms, es el del #1017, que pasó de 11 a 30 tramos escritos en línea. SwiftShader calcula todas las ramas en cada píxel de la hoja. El [#1042](https://github.com/grunch/caracas/pull/1042) los pasa a una tabla con un bucle y recupera 230 ms. A cambio, la primera compilación en un equipo tarda unos 120 ms más con el teléfono emulado. Los otros dos saltos, de 120 y 140 ms, son dibujo que se ve o geometría nueva, y no se tocaron. También se probó leer el terreno una sola vez por vértice. No bajó el tiempo y se descartó.
 
 ## Las metas propuestas
 
