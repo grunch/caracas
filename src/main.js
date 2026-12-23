@@ -417,7 +417,7 @@ const entorno1946=crearPedidoReintentable((señal)=>
  if(arboles)retirarMonte1946(arboles,imagen,coords,meta.plano);else mascara1946=imagen;
  arboles1946=m;entorno?.bosque(m);scene.add(m);pedirCuadro(3)}))
 const silencio1946=crearPedidoReintentable((señal)=>{
-  const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
+  const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,tope:nivel?0:ESPERA_1946_MS,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
   const armar=(datos)=>crearMallaHitos({U:ciudad.U,datos,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
   return pedir(null).then(datos=>{
     if(señal.aborted)return
@@ -449,7 +449,8 @@ const OLA_EPOCA_MAX_M = 9000 // más que la distancia de la plaza a la esquina m
 const ESPERA_PLANO_MS = 2500
 // 1946 no puede salir sin El Silencio ni su entorno (se vería una mezcla de épocas): los espera hasta este tope
 // y, si no llegan, vuelve a la época anterior con el aviso de reintento. Holgado: en una conexión lenta el
-// campo de 1946 (~0,5 MB) y el worker de El Silencio tardan varios segundos. `?espera1946=<ms>` lo cambia (pruebas)
+// campo de 1946 (~0,5 MB) tarda varios segundos. Construir El Silencio no gasta este tope (src/pedir-hitos.js, #672).
+// `?espera1946=<ms>` lo cambia (pruebas)
 const ESPERA_1946_MS = Number(params.get('espera1946')) > 0 ? Number(params.get('espera1946')) : 20000
 let lineaDeTiempo = null
 let epocaPedida = null // la época que pidió la vitrina antes de que llegara la línea de tiempo (crece.json)
@@ -520,7 +521,7 @@ Promise.all([crecePedido, indicePlanos])
     secuencia = crearSecuencia((de, a) => {
       const esperar = new Promise((ok) => setTimeout(ok, ESPERA_PLANO_MS))
       const modernas = a >= 4 ? Promise.race([pedirManzanasModernas(), esperar]) : null
-      Promise.all([Promise.race([planos.preparar(planoDe(a)), esperar]), modernas, a===6?conTope(Promise.all([silencio1946.pedir(),entorno1946.pedir()]),ESPERA_1946_MS,`1946 no respondió en ${ESPERA_1946_MS} ms`):null]).then(() => {
+      Promise.all([Promise.race([planos.preparar(planoDe(a)), esperar]), modernas, a===6?Promise.all([silencio1946.pedir(),conTope(entorno1946.pedir(),ESPERA_1946_MS,`1946 no respondió en ${ESPERA_1946_MS} ms`)]):null]).then(() => {
         planos.usar(planoDe(de), planoDe(a))
         planos.preparar(planoDe(a + 1)) // ▶ las recorre en orden: la siguiente, precargada
         if(crece1946&&(de===6||a===6))U.uCrece.value=crece1946
