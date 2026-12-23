@@ -1,3 +1,4 @@
+import { MARCAS_CAMINOS } from '../../src/caminos-datos.js'
 import { test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { lugaresBase } from '../../src/buscador/lugares-base.js'
@@ -50,6 +51,8 @@ test('los caminos de Mestre llevan a tramos conservados después del corte por a
     expect(lugar).toMatchObject({ nace: 3, muere: 4, aproximado: true })
     expect(ejes.flat()).toContainEqual(lugar.px)
     expect(TRAMOS_CAMINOS_1889.flat()).toContainEqual(lugar.px)
+    const { x, y } = MARCAS_CAMINOS.find(m => m.id === id)
+    expect(lugar.px).toEqual([x, y])
   }
   expect(porId('camino-de-catia-1843').px).toEqual([6883.6, 5480.3])
 })
@@ -73,4 +76,14 @@ test('el Central y La Guaira cambian de plano al cambiar de época', () => {
       expect(sugerir(indice, nombre, 8, { epoca })[0].resultado.px).toEqual(destino.px)
     }
   }
+})
+
+test('la traza del Gran Ferrocarril no equivale a un servicio y el ramal del Valle queda en su plano', () => {
+  const gran = 'Traza del Gran Ferrocarril'
+  for (const [epoca, ejes] of [[3, VIAS_1889['gran-ferrocarril']], [4, VIAS_1911['gran-ferrocarril']], [5, VIAS.calvario[1936]]]) {
+    expect(ejes.flat()).toContainEqual(buscar(gran, epoca).px)
+  }
+  const { lugar } = buscar('Vía del Ferrocarril del Valle', 3)
+  expect(lugar).toMatchObject({ nace: 3, muere: 4, aproximado: true })
+  expect(VIAS_1889['el-valle'].flat()).toContainEqual(lugar.px)
 })
