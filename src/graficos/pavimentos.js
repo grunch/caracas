@@ -50,13 +50,39 @@ const tierra = /* glsl */ `
     return base*(.95+.12*granoPiso(floor(p*6.))-.15*rodadura-.18*barro+.23*grava);
   }`
 
-const seg = ({a,b,ancho,piedra,extremos,obra,asfalto}) =>
-  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(asfalto?4:(obra?2:0)+Number(piedra)).toFixed(1)+',bvec2('+extremos.join(',')+'),mejor);'
+// Los tramos por zona. Cada recuadro (centro y medio lado, en píxeles del plano) deja fuera
+// el resto de la hoja y ninguno pisa a otro, así que en cada punto rige un solo lote.
+export const LOTES = [
+  { centro:[8160,5030], medio:[180,210], tramos:PAVIMENTOS.filter(t=>t.piedra) },
+  { centro:[9120,6720], medio:[255,250], tramos:PAVIMENTOS.filter(t=>!t.piedra) },
+  { centro:[10040,7860], medio:[300,490], tramos:obras.filter(t=>t.a[0]>9000) },
+  { centro:[7900,8160], medio:[170,60], tramos:obras.filter(t=>t.a[0]<9000 && !t.piedra) },
+  { centro:[7964,7260], medio:[40,20], tramos:obras.filter(t=>t.hasta===6), hasta:6 },
+  { centro:[7475,10177], medio:[255,40], tramos:ASFALTO_PARAISO },
+]
+export const TRAMOS = LOTES.flatMap(l=>l.tramos)
+
+const claseDe = ({piedra,obra,asfalto}) => asfalto ? 4 : (obra?2:0)+Number(piedra)
+const vec4 = n => 'vec4('+n.map(v=>v.toFixed(1)).join(',')+')'
+const tabla = (nombre,filas) => `const vec4 ${nombre}[${filas.length}] = vec4[](${filas.map(vec4).join(',')});`
+
+// Una tabla y un bucle, no una llamada escrita por tramo. El render por software (el de la CI)
+// recorre todas las ramas en cada píxel de la hoja: treinta copias en línea se pagaban aunque
+// el punto estuviera lejos de todas. El bucle vacío sí se lo salta (#663).
+const tablaTramos = `
+  ${tabla('TRAMO_EJE', TRAMOS.map(({a,b})=>[...a,...b]))}
+  ${tabla('TRAMO_FIRME', TRAMOS.map(t=>[t.ancho/2,claseDe(t),...t.extremos.map(Number)]))}`
+const elegirLote = LOTES.map(({centro:[x,y],medio:[mx,my],tramos,hasta},i) => {
+  const desde = LOTES.slice(0,i).reduce((n,l)=>n+l.tramos.length,0)
+  const epoca = hasta ? `epoca<${(hasta-.5).toFixed(1)} && ` : ''
+  return `if(${epoca}abs(q.x-${x}.)<${mx}. && abs(q.y-${y}.)<${my}.) lote=ivec2(${desde},${desde+tramos.length});`
+}).join('\n    else ')
 
 const calles = /* glsl */ `
   float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
   ${tierra}
   ${GLSL_EMPEDRADO}
+  ${tablaTramos}
   void tramoPiso(vec2 q, vec2 a, vec2 b, float radio, float clase, bvec2 extremos, inout vec4 mejor) {
     vec2 dir = normalize(b-a);
     vec2 p = (q-a) * uMetro;
@@ -88,20 +114,11 @@ const calles = /* glsl */ `
     if(epoca<4.5 || cerca<=0.) return base;
     vec2 q=p/uMetro+uPlaza;
     vec4 mejor=vec4(0.);
-    if(abs(q.x-8160.)<180. && abs(q.y-5030.)<210.) {
-      ${PAVIMENTOS.filter(t=>t.piedra).map(seg).join('\n')}
-    } else if(abs(q.x-9120.)<255. && abs(q.y-6720.)<250.) {
-      ${PAVIMENTOS.filter(t=>!t.piedra).map(seg).join('\n')}
-    }
-    if(abs(q.x-10040.)<300. && abs(q.y-7860.)<490.) {
-      ${obras.filter(t=>t.a[0]>9000).map(seg).join('\n')}
-    } else if(abs(q.x-7900.)<170. && abs(q.y-8160.)<60.) {
-      ${obras.filter(t=>t.a[0]<9000 && !t.piedra).map(seg).join('\n')}
-    } else if(epoca<5.5 && abs(q.x-7964.)<40. && abs(q.y-7260.)<20.) {
-      ${obras.filter(t=>t.hasta===6).map(seg).join('\n')}
-    }
-    if(abs(q.x-7475.)<255. && abs(q.y-10177.)<40.) {
-      ${ASFALTO_PARAISO.map(seg).join('\n')}
+    ivec2 lote=ivec2(0);
+    ${elegirLote}
+    for(int i=lote.x;i<lote.y;i++) {
+      vec4 eje=TRAMO_EJE[i], firmeTramo=TRAMO_FIRME[i];
+      tramoPiso(q,eje.xy,eje.zw,firmeTramo.x,firmeTramo.y,bvec2(firmeTramo.zw),mejor);
     }
     if(mejor.w<=0.)return base;
     vec2 uv=mejor.xy;
