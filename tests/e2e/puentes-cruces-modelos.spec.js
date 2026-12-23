@@ -14,6 +14,10 @@ const PUENTES = [
 ]
 const IDS = PUENTES.map(p => p.id)
 
+// Se comprueban la malla, la vida y los errores del render, sin medir píxeles. El lienzo menor con la pantalla de
+// escritorio conserva el perfil de calidad, como en puente-sucre.spec.js (docs/visor-672.md).
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 for (const puente of PUENTES) {
   test(`${puente.id}: la estructura se dibuja en 1911 y en ninguna otra época`, async ({ page }) => {
     const errores = []

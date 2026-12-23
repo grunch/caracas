@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 // uniforms (como en hitos.spec.js), así que corren igual sobre la ciudad de demostración de CI.
 test.use({ viewport: { width: 900, height: 640 } })
 
-const listo = async (page, soloInteraccion = false) => {
+const listo = async (page, soloInteraccion = false, liviano = soloInteraccion) => {
   // sin línea de tiempo, también con los datos reales: si crece.json llegara después de fijar los uniforms, la
   // línea de tiempo volvería la época a la primera en medio del test
   await page.route('**/datos/crece.json', (ruta) => ruta.fulfill({ status: 404 }))
@@ -13,7 +13,7 @@ const listo = async (page, soloInteraccion = false) => {
   if (soloInteraccion) {
     await page.route(/\/datos\/(ciudad(-centro)?\.pak|arboles(-compacto)?\.bin)(\?.*)?$/, r => r.fulfill({ status: 404 }))
   }
-  await page.goto('/?sinintro&capture' + (soloInteraccion ? '&liviano&sombras=0' : ''))
+  await page.goto('/?sinintro&capture' + (liviano ? '&liviano&sombras=0' : ''))
   await page.waitForFunction(() => window.lab?.ready === true)
 }
 
@@ -129,7 +129,7 @@ test('las marcas son botones con nombre: se llega con el teclado', async ({ page
 
 test('un rótulo sin edificio dibujado avisa que es aproximado, en el cartel y en la ficha, solo en esas épocas (#979)', async ({ page }) => {
   test.setTimeout(150000) // dos épocas en una visita: con SwiftShader y carga, los 90 s no alcanzan
-  await listo(page)
+  await listo(page, false, true) // con la muestra completa, pero sin sombras: solo lee el cartel y la ficha
   const vista = { x: 45, z: -487, dist: 260, yaw: 0, pitch: 1.2 }
   const merced = page.locator('#marcas .marca[data-id="las-mercedes"]')
 

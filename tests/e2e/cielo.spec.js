@@ -54,23 +54,24 @@ for (const modo of ['caminar', 'manejar', 'volar']) {
   })
 }
 
-test('la bruma sigue la cámara del recorrido y recupera el zoom al volver al mapa', async ({ page }) => {
-  await page.goto('/?sinintro&sombras=0&grano=0')
-  await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas)
-  await page.evaluate(() => {
-    lab.cam.jump({ x: 0, z: 0, dist: 5900 })
-    lab.ciudad.U.uOlaEpoca.value = 9000
-    lab.alternarColor(true)
-  })
-  const distancias = () => page.evaluate(() => {
-    lab.acabado.dibujar()
-    return {
-      bruma: lab.acabado.lienzo.material.uniforms.uAjustes.value.w,
-      mapa: lab.cam.now.dist,
-      altura: lab.enAvion.activo ? lab.enAvion.altura : 0,
-    }
-  })
-  for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['volar', 'enAvion']]) {
+// Un modo por prueba: los tres en una agotaban los 180 s en un servidor lento de GitHub (docs/visor-672.md)
+for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['volar', 'enAvion']]) {
+  test(`al ${boton} la bruma sigue la cámara del recorrido y recupera el zoom al volver al mapa`, async ({ page }) => {
+    await page.goto('/?sinintro&sombras=0&grano=0')
+    await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas)
+    await page.evaluate(() => {
+      lab.cam.jump({ x: 0, z: 0, dist: 5900 })
+      lab.ciudad.U.uOlaEpoca.value = 9000
+      lab.alternarColor(true)
+    })
+    const distancias = () => page.evaluate(() => {
+      lab.acabado.dibujar()
+      return {
+        bruma: lab.acabado.lienzo.material.uniforms.uAjustes.value.w,
+        mapa: lab.cam.now.dist,
+        altura: lab.enAvion.activo ? lab.enAvion.altura : 0,
+      }
+    })
     await entrarAlModo(page, { boton, modo })
     const { bruma, mapa, altura } = await distancias()
     expect(bruma, modo).toBe(altura)
@@ -79,5 +80,5 @@ test('la bruma sigue la cámara del recorrido y recupera el zoom al volver al ma
     await expect(page.locator('body')).not.toHaveClass(new RegExp('modo-' + boton))
     const vuelta = await distancias()
     expect(vuelta.bruma).toBe(vuelta.mapa)
-  }
-})
+  })
+}

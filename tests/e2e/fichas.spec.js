@@ -35,7 +35,8 @@ async function listo(page, fotos = null) {
   await sinDatos(page)
   await page.route('**/datos/fotos.json', (ruta) => (fotos ? ruta.fulfill({ json: { fotos } }) : ruta.fulfill({ status: 404 })))
   await page.route(/\/fotos\/.*\.webp$/, (ruta) => ruta.fulfill({ contentType: 'image/png', body: PIXEL }))
-  await page.goto('/?sinintro&capture')
+  // textos, foco y fotos, sin mirar la ciudad: sin el costo de las sombras (docs/visor-672.md)
+  await page.goto('/?sinintro&capture&liviano&sombras=0')
   await page.waitForFunction(() => window.lab?.ready === true)
   if (fotos) await page.waitForFunction((n) => window.lab.fichas.fotos.length === n, fotos.length)
 }

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 from tools.geo.calles_1936 import con_calles_1936
 from tools.geo.caras import Red
@@ -172,3 +172,17 @@ def test_centrar_en_1936_conserva_las_caras_de_1772():
     antes, despues = Red(red()), Red(con_calles_1936(red(), {'centrar': [ajuste]}, METRO))
     assert sorted(p.area for p in despues.caras36) == [9200, 10800]
     assert [p.wkt for p in antes.caras72] == [p.wkt for p in despues.caras72]
+
+
+def test_la_sucre_de_las_tinajitas_corre_entre_las_dos_lineas_del_plano_de_1936():
+    """El eje de hoy corría de 5 a 9 m al norte: su reserva se comía el frente de la manzana (#275, #269)."""
+    referencia = json.loads((Path(__file__).resolve().parents[1] / 'referencias' / '1936-calles.json').read_text())
+    [lectura] = [c for c in referencia['centrar'] if c['id'] == 'sucre-las-tinajitas']
+    antes = [{'linea': [v[0] for v in lectura['vertices']], 'en1936': True, 'nueva': False}]
+    [t] = con_calles_1936(antes, {'centrar': [lectura]}, .5)
+    eje = LineString(t['linea'])
+    # el medio entre las dos líneas de fachada del plano, perfil a perfil (docs/las-tinajitas-275.md)
+    for medio in [(6253, 5350), (6311.5, 5381), (6379, 5426.6), (6408, 5451), (6453.4, 5486), (6480.5, 5508),
+                  (6523.7, 5541), (6552.5, 5555.5), (6601, 5561)]:
+        assert eje.distance(Point(medio)) * .5 <= 1, medio
+    assert max(LineString(antes[0]['linea']).distance(Point(p)) for p in t['linea']) * .5 > 5

@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test'
 test.use({ viewport: { width: 900, height: 600 } })
 
 const listo = async (page) => {
-  await page.goto('/?sinintro&capture&sinsw')
+  await page.goto('/?sinintro&capture&sinsw&liviano&sombras=0') // solo marca y ficha: sin el costo de sombras (docs/visor-672.md)
   await page.waitForFunction(() => window.lab?.ready && window.lab?.marcasDelMapa && window.lab?.fichas && window.lab?.lineaDeTiempo)
 }
 

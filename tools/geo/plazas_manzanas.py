@@ -7,6 +7,8 @@ de la época (las plazuelas de 1772, las unidades `plaza` de la referencia de 18
 - cada manzana pierde lo que la plaza le pisa (`aperturas`), si es al menos FRANJA_MINIMA_M2 (menos es ruido
   del calce y se deja, como en solar_hitos.py) y al menos ROCE de la plaza o de la manzana: lo que no llega a
   un décimo de ninguna de las dos es el desborde del calce al otro lado de la calle, no la plaza;
+- una calle o un camino del plano (`via`, tools/claros-viales.mjs) solo tiene que llegar al mínimo: es larga y
+  angosta, y nunca pisa un décimo de una manzana ni de sí misma;
 - **el recinto de un hito en pie no es plaza** (un edificio no es espacio abierto: el calce puede llevar la
   plaza encima de la iglesia que el plano dibuja a su lado): no se abre, y si la plaza deja entre el recinto y
   el resto de su cuadra una junta de JUNTA_M o menos, la junta tampoco, para que el hito siga dentro de su
@@ -58,23 +60,23 @@ def _unir_recintos(resto, recintos, contorno, metro):
 def abrir_plazas(manzanas, plazas, metro, modeladas=(), recintos=()):
     """{manzanas: solo las que cambian (y las partes nuevas, `recortadaDe`),
     aperturas: [{manzana, plaza, poligono, areaM2}]}.
-    `plazas`: [{id, poligono}]; `modeladas`: los claros de las plazas que ya tienen modelo (anillos): la plaza que
+    `plazas`: [{id, poligono, via?}]; `modeladas`: los claros de las plazas que ya tienen modelo (anillos): la plaza que
     cae en ellos en MODELADA o más no abre nada; `recintos`: los de los hitos en pie (anillos): no se abren."""
     m2 = metro*metro
     claro = unary_union([_poligono(a) for a in modeladas])
     edificado = unary_union([_poligono(a) for a in recintos])
     enteras = [(p, _poligono(p['poligono'])) for p in plazas]
     abren = [(p, f) for p, f in enteras if f.area > 0 and f.intersection(claro).area < MODELADA*f.area]
-    figuras = [(p['id'], f, f.difference(edificado)) for p, f in abren]
+    figuras = [(p['id'], f, f.difference(edificado), 0 if p.get('via') else ROCE) for p, f in abren]
     usados = {m['id'] for m in manzanas}
     salida, aperturas = [], []
     for m in manzanas:
         contorno = Polygon(m.get('limite') or m['poligono'], m.get('huecos', [])).buffer(0)
         # la plaza abre la manzana si le pisa al menos el mínimo y un décimo de la plaza o de la manzana
         suyas = []
-        for id_plaza, entera, libre in figuras:
+        for id_plaza, entera, libre, roce in figuras:
             a = contorno.intersection(libre).area
-            if a*m2 >= FRANJA_MINIMA_M2 and (a >= ROCE*entera.area or a >= ROCE*contorno.area):
+            if a*m2 >= FRANJA_MINIMA_M2 and (a >= roce*entera.area or a >= roce*contorno.area):
                 suyas.append((id_plaza, libre))
         if not suyas:
             continue
