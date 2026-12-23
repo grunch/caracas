@@ -280,3 +280,19 @@ def test_la_calzada_de_ejes_es_el_nucleo_de_cada_tramo():
     assert nucleo.contains(Point(50,3)) and not nucleo.contains(Point(50,5))
     assert nucleo.contains(Point(3,50)) and not nucleo.contains(Point(5,50))
     assert calzada_de_ejes([],4,.5).is_empty
+
+
+def test_reserva_del_ramal_no_reordena_otros_solares_y_respeta_la_manzana():
+    from manzanas_completas import recortar_con_reservas
+    casa = {'huella': [[100,20],[190,20],[190,60],[100,60]], 'marco': [100,20,1,0,90,40,0,12],
+            'alas': [[2,0,0,90,12]]}
+    m = {'id': 'borde', 'poligono': [[0,0],[200,0],[200,200],[0,200]], 'casas': [casa]}
+    otra = {'id': 'otra', 'poligono': [[300,0],[500,0],[500,200],[300,200]], 'casas': []}
+    antes = recortar_y_arbolar([m, otra], [], .5)
+    via = [[176,0],[184,0],[184,200],[176,200]]
+    real = recortar_con_reservas([m, otra], [], .5, [via])
+    assert real[1] == antes[1]
+    assert real[0]['poligono'] == m['poligono']
+    assert Polygon(real[0]['casas'][0]['huella']).bounds[2] == pytest.approx(176)
+    assert all(not Polygon(via).contains(Point(a['x'], a['y'])) for a in real[0]['arboles'])
+    assert recortar_con_reservas([m, otra], [], .5, []) == antes

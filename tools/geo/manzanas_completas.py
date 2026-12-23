@@ -247,6 +247,26 @@ def vedado(ejes, nucleo_m, agua, metro):
     return unary_union(calles + cuerpos) if calles or cuerpos else None
 
 
+def recortar_con_reservas(ms, obstaculos_hitos, metro, reservas, *, calzada=None, **opciones):
+    """Solo las manzanas que tocan la vía se vuelven a intersectar.
+    Aplicar difference a las demás puede reordenar anillos y cambiar la siembra.
+    """
+    if not reservas:
+        return recortar_y_arbolar(ms, obstaculos_hitos, metro, calzada=calzada, **opciones)
+    via = unary_union([Polygon(p) for p in reservas])
+    dentro, fuera = [], []
+    for i, m in enumerate(ms):
+        limite = Polygon(m.get('limite', m['poligono']), m.get('huecos', [])).buffer(0)
+        (dentro if via.intersects(limite) else fuera).append(i)
+    resultado = list(ms)
+    for indices, zona in [(fuera, calzada), (dentro, via if calzada is None else calzada.union(via))]:
+        if indices:
+            grupo = recortar_y_arbolar([ms[i] for i in indices], obstaculos_hitos, metro, calzada=zona, **opciones)
+            for i, m in zip(indices, grupo, strict=True):
+                resultado[i] = m
+    return resultado
+
+
 def recortar_y_arbolar(ms, obstaculos_hitos, metro, intento=0, *, indexar_hitos=False, calzada=None, edificado=None, altura=None):
     """Recorta las casas al límite de su manzana y siembra los árboles en lo que queda libre. Con `calzada` (el núcleo
     de las calles de la época, en px), tampoco entra ahí ninguna casa ni ningún árbol (R2, #799): la casa conserva el
@@ -340,7 +360,8 @@ if __name__ == '__main__':
         plano = entrada.get('depurar1772')
         edificado = np.asarray(Image.open(plano)) > 0 if plano else None
         altura = leer_relieve(entrada['relieve'], edificado.shape[1], edificado.shape[0]) if plano else None
-        resultado = recortar_y_arbolar(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'],
+        resultado = recortar_con_reservas(entrada['manzanas'], entrada['obstaculosHitos'], entrada['metro'],
+                                       entrada.get('reservasViales'),
                                        edificado=edificado, altura=altura,
                                        indexar_hitos=entrada.get('indexarHitos',False), calzada=calzada)
     json.dump(resultado, sys.stdout, separators=(',', ':'))
