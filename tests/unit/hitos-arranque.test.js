@@ -52,6 +52,27 @@ describe('el tope de arranque del worker de los hitos', { timeout: 60_000 }, () 
     expect(trabajador.terminado).toBe(true)
   })
 
+  it('con el hilo de la página ocupado, atiende el aviso del worker antes de vencer', async () => {
+    // Arrange: el aviso llega después de tres turnos que ocupan, juntos, más que el tope
+    const tope = 100
+    const trabajador = trabajadorManual()
+    const pedido = pedirHitos({ plano, soloSilencio: true, tope, crearTrabajador: () => trabajador })
+    pedido.catch(() => {})
+    const cuadro = () => new Promise((ok) => setTimeout(() => {
+      const fin = performance.now() + tope * 0.6
+      while (performance.now() < fin);
+      ok()
+    }, 0))
+
+    // Act
+    for (let i = 0; i < 3; i++) await cuadro()
+    trabajador.contestar({ empezo: true })
+    trabajador.contestar({ datos: 'los edificios' })
+
+    // Assert
+    await expect(pedido).resolves.toBe('los edificios')
+  })
+
   it('un worker que empezó y no contesta nunca tampoco deja la espera sin fin', async () => {
     vi.useFakeTimers()
     const trabajador = trabajadorManual()

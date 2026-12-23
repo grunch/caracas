@@ -111,3 +111,28 @@ test('si el worker ya empezó a construir El Silencio y tarda más que el tope, 
   await expect(page.locator('#epocas .pie')).not.toContainText('No se pudo cargar')
   expect(await page.evaluate(() => window.lab.ciudad.U.uEpocaA.value)).toBe(6)
 })
+
+test('si los cuadros ocupan el hilo más que el tope, lo que ya llegó por la red se atiende y 1946 llega', async ({ page }) => {
+  // #672: en un servidor lento de GitHub cada cuadro por software ocupaba el hilo 6 s. La red contestaba enseguida, pero
+  // el entorno de 1946 necesita varios turnos del hilo y su plazo de reloj vencía antes. Aquí cada cuadro lo ocupa medio tope
+  const tope = 6000
+  await page.addInitScript((ms) => {
+    const cuadro = () => {
+      const fin = performance.now() + (window.ocuparHilo ? ms : 0)
+      while (performance.now() < fin);
+      requestAnimationFrame(cuadro)
+    }
+    requestAnimationFrame(cuadro)
+  }, tope / 2)
+  const avisos = []
+  page.on('console', (m) => { if (m.text().startsWith('época:')) avisos.push(m.text()) })
+  await page.goto(`/?capture&sinintro&liviano&sombras=0&espera1946=${tope}`)
+  await page.waitForFunction(() => window.lab?.ready && window.lab.lineaDeTiempo)
+
+  await page.evaluate(() => { window.ocuparHilo = true; window.lab.lineaDeTiempo.elegir(6) })
+
+  await page.waitForFunction(() => window.lab.ciudad.U.uEpocaA.value === 6
+    || document.querySelector('#epocas .pie').textContent.includes('Puedes volver a elegirla'))
+  expect(avisos).toEqual([])
+  expect(await page.evaluate(() => window.lab.ciudad.U.uEpocaA.value)).toBe(6)
+})

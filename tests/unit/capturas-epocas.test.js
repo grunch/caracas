@@ -137,4 +137,28 @@ describe('ponerEpoca', () => {
 
     await expect(ponerEpoca(pagina, 1946, EPOCAS_1946)).rejects.toThrow(/volvió a la época anterior: No se pudo cargar/)
   })
+
+  test('el fallo dice qué plazo venció, con lo que el sitio escribió en la consola', async () => {
+    // Arrange: el visor avisa por consola mientras se espera la época
+    const { pagina } = paginaCon({ epoca: 1, aviso: 'No se pudo cargar esta vista. Puedes volver a elegirla para reintentar.' })
+    const oyentes = new Set()
+    const evaluar = pagina.evaluate
+    const conConsola = {
+      ...pagina,
+      on: (_, f) => oyentes.add(f),
+      off: (_, f) => oyentes.delete(f),
+      evaluate: async (...a) => {
+        await evaluar(...a)
+        for (const f of oyentes) for (const t of ['época: 1946 no respondió en 20000 ms', 'otro aviso']) f({ text: () => t })
+      },
+    }
+
+    // Act
+    const fallo = await ponerEpoca(conConsola, 1946, EPOCAS_1946).catch((e) => e)
+
+    // Assert
+    expect(fallo.message).toContain('época: 1946 no respondió en 20000 ms')
+    expect(fallo.message).not.toContain('otro aviso')
+    expect(oyentes.size).toBe(0)
+  })
 })
