@@ -65,3 +65,16 @@ test('las uniones interiores del empedrado no desvanecen el material',()=>{
   expect(primero.extremos).toEqual([true,false])
   expect(segundo.extremos).toEqual([false,true])
 })
+
+test('el firme de La Torre usa el cruce y el empalme corregidos en el plano de 1936', async () => {
+  const { default: red } = await import('../../tools/geo/referencias/1936-calles.json')
+  const lectura = red.centrar.find(c => c.id === 'la-torre-gradillas')
+  const [[anterior, cruce], [, gradillas]] = lectura.vertices
+  const [[norte, , empalme]] = lectura.empalmes
+  const pares = PAVIMENTOS.map(t => [t.a, t.b])
+  expect(pares).toContainEqual([norte, empalme])
+  expect(pares).toContainEqual([empalme, cruce])
+  expect(pares).toContainEqual([cruce, gradillas])
+  expect(pares.flat()).not.toContainEqual(anterior)
+  expect(pares.flat().filter(p => p[0] === cruce[0] && p[1] === cruce[1])).toHaveLength(4)
+})

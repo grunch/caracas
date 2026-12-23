@@ -156,3 +156,19 @@ def test_centrar_mueve_el_nudo_compartido_y_los_vertices_interiores_sin_mutar_la
 def test_centrar_avisa_si_cambia_el_eje_que_se_leyo_en_el_plano():
     with pytest.raises(ValueError, match='sin-nudo'):
         con_calles_1936(red(), {'centrar': [{'id': 'sin-nudo', 'vertices': [[[21, 10], [14, 10]]]}]}, METRO)
+
+
+def test_el_empalme_preserva_el_trazado_vecino_y_exige_el_segmento_de_la_lectura():
+    antes = red([[[0, 0], [5, 0], [10, 0]]])
+    ajuste = {'id': 'cruce', 'vertices': [[[10, 0], [10, 1]]], 'empalmes': [[[5, 0], [10, 0], [8, 0]]]}
+    despues = con_calles_1936(antes, {'centrar': [ajuste]}, METRO)
+    assert despues[0]['linea'] == [[0, 0], [5, 0], [8, 0], [10, 1]]
+    with pytest.raises(ValueError, match='Empalme ausente'):
+        con_calles_1936(red([[[0, 0], [10, 0]]]), {'centrar': [ajuste]}, METRO)
+
+
+def test_centrar_en_1936_conserva_las_caras_de_1772():
+    ajuste = {'id': 'cruce', 'vertices': [[[100, 0], [108, 0]], [[100, 100], [108, 100]]]}
+    antes, despues = Red(red()), Red(con_calles_1936(red(), {'centrar': [ajuste]}, METRO))
+    assert sorted(p.area for p in despues.caras36) == [9200, 10800]
+    assert [p.wkt for p in antes.caras72] == [p.wkt for p in despues.caras72]

@@ -14,6 +14,8 @@ plaza de la Candelaria, su iglesia y la manzana del norte (Candilito) eran una s
   cruza otro tramo de 1936. Entra a la red de 1936 con `calle1936`.
 - `fuera`: un tramo de 1936 que el plano no dibuja, por sus dos extremos (a 5 m o menos). Sale con `fuera1936`.
 
+- `centrar`: lecturas del eje y sus empalmes. Se conserva el trazado previo en `linea72` para las caras de 1772.
+
 Solo cambia la red de 1936: las caras de 1772 (`Red.caras72`) no ven las calles nuevas y siguen viendo los tramos que
 salen, así que las cuadras de 1772 no cambian. Un cruce deja a veces, del otro lado de la calle nueva, un cabo de un
 tramo que muere ahí: si mide `CABO_MAXIMO_M` o menos y no sigue a ninguna parte, sale de 1936 (`fuera1936`
@@ -115,10 +117,44 @@ def _agregar(tramos, calle, metro):
     return salida + nuevas
 
 
+def _centrar(tramos, lecturas):
+    """Mover también las puntas de los tramos incidentes, sin abrir huecos en los cruces."""
+    if not lecturas:
+        return tramos
+    vertices = {tuple(p) for t in tramos if t['en1936'] for p in t['linea']}
+    cambios = {}
+    empalmes = {}
+    for lectura in lecturas:
+        for a, b, punto in lectura.get('empalmes', []):
+            empalmes[tuple(a), tuple(b)] = punto
+        for origen, destino in lectura['vertices']:
+            clave = tuple(origen)
+            if clave not in vertices or clave in cambios:
+                raise ValueError(f"{lectura['id']}: vértice ausente o repetido {origen}")
+            cambios[clave] = destino
+    salida = []
+    for t in tramos:
+        linea = []
+        anterior = None
+        for p in t['linea']:
+            clave = tuple(p)
+            if (anterior, clave) in empalmes:
+                linea.append(empalmes.pop((anterior, clave)))
+            linea.append(list(cambios.get(clave, p)))
+            anterior = clave
+        if linea != t['linea']:
+            salida.append({**t, 'linea72': t['linea'], 'linea': linea})
+        else:
+            salida.append(t)
+    if empalmes:
+        raise ValueError(f'Empalme ausente: {empalmes}')
+    return salida
+
+
 def con_calles_1936(tramos, referencia, metro):
-    """Los tramos con las correcciones de `referencia` ({calles, fuera}) aplicadas a la red de 1936; `metro`, metros
+    """Los tramos con las correcciones de `referencia` ({calles, fuera, centrar}) aplicadas a la red de 1936; `metro`, metros
     por píxel del mosaico. No cambia la lista que recibe."""
     salida = _fuera([dict(t) for t in tramos], referencia.get('fuera', []), metro)
     for calle in referencia.get('calles', []):
         salida = _agregar(salida, calle, metro)
-    return salida
+    return _centrar(salida, referencia.get('centrar', []))
