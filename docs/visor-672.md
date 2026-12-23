@@ -49,3 +49,11 @@ En el [primer intento de la avenida Sucre](https://github.com/grunch/caracas/act
 En estos dos archivos se dibuja a 640 × 360 conservando 1280 × 720 como pantalla del navegador. La relación de aspecto es la misma y el criterio de calidad de `src/main.js` sigue leyendo el mismo lado corto de `screen`. Se mantiene la velocidad de la ola, los materiales y la generación de geometría. El archivo de balcones sigue probando nivel cercano, desaparición a distancia y regreso a 1772. El del puente sigue recorriendo las seis épocas, comprobando los apoyos, la vida y la relación con las casas y las manzanas.
 
 En Chromium local con los datos completos, el archivo de balcones tardó 1,4 min y las tres pruebas del puente 2,0 min con el tamaño original en la rama de la avenida. Con el lienzo menor en esta rama, los dos casos que excedieron el límite en Actions pasaron en 49,4 y 55,4 s respectivamente. La muestra local es una corrida de cada caso sobre ramas distintas. No permite estimar por sí sola la tasa de fallos. Para revertir este ajuste, quitar el `test.use` de los dos archivos.
+
+## Los demás puentes
+
+La prueba del Puente de Hierro recorre las seis épocas igual que la del Sucre y también rozaba el plazo de 180 segundos: en 18 ejecuciones de Actions del 23 de diciembre su mediana fue de 109 s y su máximo de 176 s. Las de Dolores y El Restaurador llegaron a 125 y 131 s. Las tres pasan al mismo lienzo de 640 × 360 con pantalla de 1280 × 720. Leen la malla, la vida, los apoyos, la marca y los errores del render. Ninguna mira píxeles ni la interfaz, así que las aserciones y los plazos no cambian.
+
+En Chromium local, con la muestra y la máquina compartida, las tres juntas tardaron 2,4 y 1,8 min con el lienzo menor frente a 3,0 y 2,8 min con el original, en vueltas alternadas. La carga bajó de 49 a 21 durante el ensayo. Falta medir el efecto en Actions.
+
+Con plazo de 180 s, en esas mismas ejecuciones quedan cerca del límite `la-sabana.spec.js` (177 s) y la prueba de la bruma de `cielo.spec.js` (176 s). La Sabana toca carteles y fichas, y a menos de 960 px cambia la interfaz. La bruma ya usa 900 × 560. No se tocan aquí.
