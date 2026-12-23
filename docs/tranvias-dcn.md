@@ -143,6 +143,25 @@ en 1936 y 1946, como [claros viales](claros-viales.md). El ancho del claro cabe 
   [`calles-del-plano-275.md`](calles-del-plano-275.md).
 - **Caño Amarillo, en x 7400.** Rozaba una casa del norte.
 
+Metros de eje ocupados según `tools/medir-paso.mjs`: antes, la tabla de arriba; después, con los ejes corregidos y los
+datos regenerados.
+
+| Eje | 1936 (m) | 1946 (m) |
+|---|---:|---:|
+| canoAmarillo | 152 → 6 | 141 → 0 |
+| catia | 47 → 12 | — |
+| avEste | 114 → 17 | 114 → 17 |
+| sanJose | 210 → 9 | — |
+| portachuelo | 3 → 3 | 3 → 3 |
+| matadero | 5 → 5 | 5 → 5 |
+| **Total** | **531 → 53** | **263 → 26** |
+
+La medida cuenta la rejilla con que el visor frena a quien camina, algo más ancha que las casas. Contra los techos
+mismos quedan 5 m en canoAmarillo, 7 en catia, 7 en sanJose y 0 en avEste: roces en las puntas de los claros.
+
+Las líneas anteriores a #1037 (vargas, sur, oeste, paraiso, parque, hierro y pastora) no entraron en esta revisión y
+conservan sus metros.
+
 ## El ramal de Palo Grande entre Jesús y plaza Italia
 
 La [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) de la Dirección de Cartografía Nacional, conservada por la Universidad de Alberta, dibuja la calle junto a la plaza de Capuchinos y, al oeste de ella, la calle Sur 8 hacia plaza Italia. La línea ajedrezada más al norte, por la calle Sucre, corresponde al ferrocarril. La ruta probable de tranvía se apoya en [Alfredo Cilento Sarli, 2021](https://www.tribunadelinvestigador.com/ediciones/2021/1-2/art-5). La fuente no acredita la posición de cada riel ni fija el recorrido en 1946. Se conserva la hipótesis de continuidad y la prolongación al Matadero se trata [arriba](#las-líneas-que-dibuja-sosa). Licencia del plano sin confirmar, según la [ficha](../fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1/ficha.json).
