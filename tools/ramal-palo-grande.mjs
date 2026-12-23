@@ -20,8 +20,8 @@ export function reservasDeRamal(epoca) {
 
 // arbolesParaManzanas añade al final los árboles propios, también los de
 // patios heredados. Hay que filtrar el binario y el informe que hereda 1946.
-export function despejarArbolado(manzanas, arboles, epoca) {
-  const via = reservasDeRamal(epoca).flatMap(r => r.planta)
+export function despejarArbolado(manzanas, arboles, epoca, reservas = reservasDeRamal(epoca)) {
+  const via = reservas.flatMap(r => r.planta)
   return {
     manzanas: sinArbolesBajoTechos(manzanas, via),
     arboles: cortarArbolesBajoTechos(arboles, via, epoca),

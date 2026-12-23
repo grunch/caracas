@@ -199,3 +199,19 @@ def test_el_resto_chico_se_atribuye_a_la_plaza_que_lo_deja():
     r = abrir(ms, [plaza('P1', -10, -10, 60, 60), plaza('P2', 300, -10, 98, 60)])
     resto = min(r['aperturas'], key=lambda ap: ap['areaM2'])
     assert resto['plaza'] == 'P2' and abs(resto['areaM2'] - 2*40*METRO*METRO) < 1e-6
+
+
+def test_una_via_abre_la_manzana_larga_que_roza_en_menos_de_un_decimo():
+    # una franja de 8×400 px sobre una manzana de 200×200: 8×100 px = 200 m², el 2 % de la manzana y un cuarto de la vía;
+    # con la vía larga (4000 px) tampoco llega al décimo de la vía, y solo `via` la abre
+    ms = [manzana('A', 0, 0)]
+    larga = {'id': 'V', 'poligono': cuadro(-3900, 0, 4000, 8)}
+    assert abrir(ms, [larga])['aperturas'] == []
+    r = abrir(ms, [{**larga, 'via': True}])
+    [ap] = r['aperturas']
+    assert ap['manzana'] == 'A' and abs(ap['areaM2'] - 100*8*METRO*METRO) < 1e-6
+
+
+def test_una_via_tampoco_abre_por_menos_del_ruido_del_calce():
+    ms = [manzana('A', 0, 0)]
+    assert abrir(ms, [{'id': 'V', 'poligono': cuadro(-40, 0, 49, 10), 'via': True}])['aperturas'] == []
