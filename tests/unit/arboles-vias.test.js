@@ -6,7 +6,7 @@ import {
 } from '../../tools/arboles-vias-lib.mjs'
 import { triangularEnMarco } from '../../src/hitos/datos/trazado-suelo.js'
 import { ANCHO_LECHO_M, huellas1911, placa1936, MARCO_PALO_GRANDE, lechoDeVia, patioLaGuaira, patioCentral, patioPaloGrande } from '../../src/hitos/datos/ferrocarriles.js'
-import { lineasFerrocarril, MARCO_LINEAS, bordesPuenteMatadero, puentesCentral, puentesCalvario, puentesCatia, ANCHO_TRAZO_PUENTE_M } from '../../src/hitos/datos/ferrocarriles-lineas.js'
+import { lineasFerrocarril, MARCO_LINEAS, bordesPuenteMatadero, puentesCentral, puentesCalvario, crucesCalvario1911, puentesCatia, ANCHO_TRAZO_PUENTE_M } from '../../src/hitos/datos/ferrocarriles-lineas.js'
 import { RUTAS } from '../../src/trenes/rutas.js'
 import { rutasConTren } from '../../src/trenes/servicio.js'
 
@@ -125,6 +125,7 @@ describe('lineasDeHitos', () => {
       ['5-0', triangularEnMarco(MARCO_PALO_GRANDE, placa1936).length],
       ...bordesPuenteMatadero.map(b => ['5-0', triangularEnMarco(MARCO_LINEAS, [b]).length]),
       ...[...puentesCentral, ...puentesCalvario, ...puentesCatia].flatMap(p => p.trazos).map(t => ['5-0', lechoDeVia(MARCO_LINEAS, t, ANCHO_TRAZO_PUENTE_M).length]),
+      ...crucesCalvario1911.flatMap(p => p.trazos).map(t => ['4-5', lechoDeVia(MARCO_LINEAS, t, ANCHO_TRAZO_PUENTE_M).length]),
     ])
     expect(deLineas).toEqual(deHitos)
   })
