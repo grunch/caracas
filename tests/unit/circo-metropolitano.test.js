@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest'
 import {HITOS,construirHitos} from '../../src/hitos.js'
 import {crearCoords} from '../../src/coords.js'
-import {rejillaDeCasas,choca,pasoAPie} from '../../src/a-pie.js'
+import {rejillaDeCasas,choca,pasoAPie,VELOCIDAD} from '../../src/a-pie.js'
 import {hitosConPlanta} from '../../src/hitos/plantas.js'
 import {zonasDeSupresion,suprimirTechos} from '../../src/hitos/suprimir.js'
 import {rectanguloPx} from '../../src/hitos/datos/marco.js'
@@ -57,7 +57,8 @@ it('permite recorrer la entrada central desde la calle hasta el ruedo sin atrave
   const r=rejillaDeCasas({vertices:[],techos:[]},epoca,coords.aMundo,plantas)
   const inicio=local(0,36),fin=local(0,0)
   let estado={...inicio,rumbo:Math.atan2(fin.x-inicio.x,-(fin.z-inicio.z))}
-  for(let i=0;i<108;i++)estado=pasoAPie(estado,{adelante:1},.1,{choca:(x,z)=>choca(r,x,z)})
+  const pasos=Math.ceil(36/(VELOCIDAD.paso*.1))
+  for(let i=0;i<pasos;i++)estado=pasoAPie(estado,{adelante:1},36/(pasos*VELOCIDAD.paso),{choca:(x,z)=>choca(r,x,z)})
   expect(Math.hypot(estado.x-fin.x,estado.z-fin.z)).toBeLessThan(.01)
   for(const a of [-6,6]){const p=local(a,24);expect(choca(r,p.x,p.z)).toBe(true)}
  }

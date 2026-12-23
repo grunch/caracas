@@ -1,0 +1,50 @@
+/* La hoja se carga junto con el recorrido a pie. El lienzo sigue recibiendo el gesto libre. */
+#mando-pie { display: none }
+@media (any-pointer: coarse) {
+  body.modo-caminar #mando-pie:not([hidden]) {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 5;
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    width: clamp(112px, 30vw, 128px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #132c27aa 39%, #1b38329c 40%, #17322ebd);
+    box-shadow: inset 0 0 0 1px #fff8e3bb, 0 3px 12px #24180c44;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #mando-pie > * { position: absolute; pointer-events: none }
+  #mando-pie span {
+    width: 8px;
+    height: 8px;
+    border: solid #fff6db;
+    border-width: 2px 2px 0 0;
+    transform: rotate(var(--giro, 0deg)) translateY(-360%) rotate(-45deg);
+  }
+  #mando-pie span:nth-child(2) { --giro: 90deg }
+  #mando-pie span:nth-child(3) { --giro: 180deg }
+  #mando-pie span:nth-child(4) { --giro: 270deg }
+  #mando-pie i {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff7df, #f7dfaa);
+    box-shadow: inset 0 0 0 2px #fff7df, inset 0 0 0 5px #b18b4d, 0 2px 7px #1f180b88;
+  }
+  body.modo-caminar #botones {
+    left: calc(154px + env(safe-area-inset-left, 0px));
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  @media (max-width: 480px) {
+    body.modo-caminar #botones { left: calc(136px + env(safe-area-inset-left, 0px)) }
+    body.modo-caminar #botones .panel { padding: 6px 8px; font-size: 14px; min-width: 44px }
+  }
+  @media (max-height: 440px) {
+    body.modo-caminar #epocas .pie, body.modo-caminar #modo .ayuda { display: none }
+  }
+}

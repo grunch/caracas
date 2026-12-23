@@ -6,7 +6,7 @@ import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 const cuadrado = (x, y, lado) => [x, y, x + lado, y, x + lado, y + lado, x, y + lado]
 const datos = { vertices: Float32Array.from(cuadrado(0, 0, 10)), techos: Uint32Array.from([0, 4, 0, 0]), vida: Uint32Array.from([1]) }
 
-function armar({ conCasas = true, dist = 300, x = 5, z = 20, casas = datos, hitos = () => [], epoca = () => 1 } = {}) {
+function armar({ reducido = false, conCasas = true, dist = 300, x = 5, z = 20, casas = datos, hitos = () => [], epoca = () => 1 } = {}) {
   const oyentes = {}
   const de = () => ({ addEventListener: (t, f) => { oyentes[t] = f }, setPointerCapture() {}, getBoundingClientRect: () => ({ width: 800, height: 600 }) })
   const ventana = de()
@@ -15,7 +15,7 @@ function armar({ conCasas = true, dist = 300, x = 5, z = 20, casas = datos, hito
   const cambios = []
   const camera = new PerspectiveCamera(35, 1, 5, 60000)
   const modo = crearModoAPie({
-    camera, lienzo, ventana,
+    camera, lienzo, ventana, movimientoReducido: () => reducido,
     cam: { now: { x, z, dist, yaw: 0 }, pausar: (v) => pausas.push(v) },
     coords: { aMundo: (px, py) => ({ x: px, z: py }) },
     suelo: () => 100, casas: () => (conCasas ? casas : null), hitos, epoca, pedirCuadro: () => {},
@@ -228,7 +228,7 @@ describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
     modo.entrar()
 
     // Act
-    const muestras = caminar(900)
+    const muestras = caminar(2200)
 
     // Assert: llegó al otro lado, y en el medio y a un cuarto los ojos van sobre el tablero
     expect(avance(muestras.at(-1)) * sentido).toBeGreaterThan(LARGO / 2 + 10)
@@ -248,7 +248,7 @@ describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
     modo.entrar()
 
     // Act
-    const muestras = caminar(900)
+    const muestras = caminar(2200)
 
     // Assert: no llega al agua, que cruza el lecho de 2,6 a 8,1 m al sur del centro (AGUA de puentes-guaire.js): por
     // el lado hondo lo frena el talud; por la orilla baja, la franja del río
@@ -260,7 +260,7 @@ describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
     const { modo, caminar } = enElPuente({ desde: punto(-(LARGO / 2 + 15)), epoca: () => 6 })
     modo.entrar()
 
-    const s = masCerca(caminar(900), 0)
+    const s = masCerca(caminar(2200), 0)
 
     expect(s.y).toBeCloseTo(suelo(s.x, s.z) + OJOS, 1)
   })
@@ -293,4 +293,49 @@ describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
 
     expect(camera.position.y).toBeCloseTo(suelo(modo.estado.x, modo.estado.z) + OJOS, 1)
   })
+})
+
+test.each([20, 60, 120])('el paso arranca gradualmente y a los 10 s coincide a %i Hz', hz => {
+  const { modo, tecla, camera } = armar({ x: 30 })
+  modo.entrar()
+  tecla('keydown', 'KeyW')
+  modo.update(1 / hz)
+  expect(20 - modo.estado.z).toBeLessThan(1 / hz)
+  for (let i = 1; i < 10 * hz; i++) modo.update(1 / hz)
+  expect(20 - modo.estado.z).toBeCloseTo(14.355, 3)
+  const z = modo.estado.z
+  tecla('keyup', 'KeyW')
+  for (let i = 0; i < hz; i++) modo.update(1 / hz)
+  expect(modo.estado.z).toBe(z)
+  expect(camera.position.toArray()).toEqual([30, 101.6, z])
+  expect(modo.update(0.05)).toBe(false)
+})
+
+test.each([true, false])('la oscilación sigue los pasos, queda en reposo al chocar y respeta movimiento reducido (%s)', reducido => {
+  const { modo, tecla, camera } = armar({ reducido })
+  modo.entrar()
+  tecla('keydown', 'KeyW')
+  const alturas = new Set()
+  for (let i = 0; i < 30; i++) {
+    modo.update(0.05)
+    alturas.add(camera.position.y)
+    expect(Math.abs(camera.position.y - 101.6)).toBeLessThan(0.021)
+    expect(modo.estado.x).toBe(5)
+  }
+  expect(alturas.size > 1).toBe(!reducido)
+  for (let i = 0; i < 190; i++) modo.update(0.05)
+  expect(camera.position.toArray()).toEqual([5, 101.6, modo.estado.z])
+})
+
+test.each(['blur', 'lostpointercapture', 'pointercancel'])('al recibir %s se detiene aunque no llegue pointerup', evento => {
+  const { modo, oyentes } = armar()
+  modo.entrar()
+  const dedo = { pointerId: 3, pointerType: 'touch', clientX: 130, clientY: 360 }
+  oyentes['lienzo:pointerdown'](dedo)
+  oyentes['lienzo:pointermove']({ ...dedo, clientY: 300 })
+  modo.update(0.05)
+  const z = modo.estado.z
+  oyentes[evento === 'blur' ? evento : 'lienzo:' + evento](dedo)
+  modo.update(0.05)
+  expect(modo.estado.z).toBe(z)
 })
