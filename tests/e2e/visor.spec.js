@@ -245,7 +245,11 @@ test('sin ?planos carga el índice para1946 pero no pega hojas antiguas al abrir
   page.on('request', (r) => pedidos.push(r.url()))
   await page.goto('/?sinintro')
   await page.waitForFunction(() => window.lab?.ready === true)
-  await page.waitForFunction(() => window.lab.lineaDeTiempo)
+  // El índice se pide incluso sin crece.json. En ese caso no hay línea
+  // de tiempo, pero se deben comprobar igual las solicitudes de planos.
+  if (await hayDato(page, 'datos/crece.json', 'json')) {
+    await page.waitForFunction(() => window.lab.lineaDeTiempo)
+  }
   await dibujar(page, 2)
   expect(pedidos.filter((u) => u.includes('plano/epocas.json'))).toHaveLength(1)
   expect(pedidos.filter((u) => /plano\/(1772|1843|1889|1911|1946)\/.*\.webp/.test(u))).toEqual([])
