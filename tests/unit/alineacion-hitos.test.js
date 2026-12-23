@@ -59,7 +59,7 @@ describe('frentesDeHito', () => {
     const sigue = { tramo: 'T2', puntos: [[65, 0], [120, 0]] }
     const dobla = { tramo: 'T3', puntos: [[35, 0], [35, 60]] }
     const [f] = medir(rect(36, 3, 64, 30), casa(2, 70, 4, 118, 20), [corto, sigue, dobla]).filter((x) => x.tramo === 'T1')
-    expect(f).toMatchObject({ lineaM: 4, saleM: 1 })
+    expect(f).toMatchObject({ lineaM: 4, saleM: 1, lineaDeContinuacion: true })
   })
 
   test('las casas delante del hito en el tramo que sigue no dan la línea de fachada', () => {

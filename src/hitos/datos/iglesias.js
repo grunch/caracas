@@ -32,7 +32,7 @@ const altagraciaDe1936 = iglesiaEn({
     'Orientación (fachada al oeste, sobre la calle de la esquina de Altagracia) leída del recuadro del plano; a verificar.',
     'Desde qué época, a verificar: va desde 1772, cuando la reconstruían después del terremoto de 1766 (Cámara de Caracas). El mismo cuerpo sirve para todas: la fachada cayó en 1812 y la nueva se terminó en 1857, sin que se hallara cómo eran.',
     'Lugar en 1772: el plano (calce de 18,7 m RMS) pone la iglesia en la línea de la calle del oeste, sin atrio, y ahí va, 8 m al oeste del recuadro de 1936. Desde 1843 va en ese recuadro: los planos de 1843, 1889 y 1911 dejan libre el frente. Que se retirara al rehacerla no lo dice ninguna fuente.',
-    'La franja del sur, hasta la tapia de las Carmelitas, va libre en 1772. Tuvo la casa parroquial con su huerta y el cementerio, cerrado en 1825 (Valery): nadie da su forma ni su tamaño, y no se dibujan. Desde 1843 sigue ahí una casa genérica, aunque los planos de 1889, 1911 y 1936 dejan libre la franja: a corregir aparte.',
+    'La franja del sur, hasta la tapia de las Carmelitas, va libre en 1772. Tuvo la casa parroquial con su huerta y el cementerio, cerrado en 1825 (Valery): nadie da su forma ni su tamaño, y no se dibujan. En 1843, el rayado de Jesurún llega al recinto y se conserva el relleno genérico. Los planos de 1889, 1911, 1936 y 1946 separan el recinto del vecino al sur. El ancho libre es aproximado.',
   ],
 })
 
@@ -47,12 +47,15 @@ const altagracia = (() => {
   const { largo, ancho } = cuerpo
   const en1772 = [rectanguloPx(comun, largo, ancho, largo / 2 - RETIRO_ALTAGRACIA_M, 0)]
   const recinto1772 = rectanguloPx(comun, largo + RETIRO_ALTAGRACIA_M, ancho + FRANJA_SUR_M, (largo - RETIRO_ALTAGRACIA_M) / 2, FRANJA_SUR_M / 2)
+  // Desde Mestre se distingue la separación hasta las Carmelitas (#992).
+  // Se conserva la fachada posterior a 1772, sin extender la franja sobre el atrio.
+  const franjaSur = rectanguloPx(comun, largo, FRANJA_SUR_M, largo / 2, (ancho + FRANJA_SUR_M) / 2)
   return Object.freeze({
     ...comun, planta: [],
     plantaPorEpoca: [{ nace: 1, muere: 2, poligonos: en1772, suprime: [recinto1772] }, { nace: 2, muere: 0, poligonos: planta }],
-    suprimePorEpoca: [{ nace: 1, muere: 2, poligono: recinto1772 }],
+    suprimePorEpoca: [{ nace: 1, muere: 2, poligono: recinto1772 }, { nace: 3, muere: 0, poligono: franjaSur }],
     partes: [{ ...cuerpo, a: -RETIRO_ALTAGRACIA_M, nace: 1, muere: 2 }, { ...cuerpo, nace: 2 }],
-    fuente: `${comun.fuente}; plano de 1772, «Exato mapa de la ciudad de Caracas» (fuentes/mapas/1772-pares-agi-exato-mapa); planos de 1843 (Jesurún), 1889 (Mestre) y 1911 (Razetti); Rafael Valery, La nomenclatura caraqueña, p. 120, en transcripción no cotejada: http://mariafsigillo.blogspot.com/2011/11/esquina-de-altagracia.html («Al sur entre la iglesia y el convento de las Carmelitas, estuvo antiguamente la casa parroquial, con su huerta, y, detrás, el pequeño cementerio, que fue clausurado en 1825»); Cámara de Caracas, «Historia de la iglesia de Altagracia»: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/historia-de-la-iglesia-de-altagracia/`,
+    fuente: `${comun.fuente}; plano de 1772, «Exato mapa de la ciudad de Caracas» (fuentes/mapas/1772-pares-agi-exato-mapa); planos de 1843 (Jesurún), 1889 (Mestre) y 1911 (Razetti), hoja DCN de fotografías de 1946 (https://archive.org/details/WCWdb_18051); Rafael Valery, La nomenclatura caraqueña, p. 120, en transcripción no cotejada: http://mariafsigillo.blogspot.com/2011/11/esquina-de-altagracia.html («Al sur entre la iglesia y el convento de las Carmelitas, estuvo antiguamente la casa parroquial, con su huerta, y, detrás, el pequeño cementerio, que fue clausurado en 1825»); Cámara de Caracas, «Historia de la iglesia de Altagracia»: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/historia-de-la-iglesia-de-altagracia/`,
   })
 })()
 
