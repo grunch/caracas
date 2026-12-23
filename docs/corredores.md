@@ -14,7 +14,7 @@ La fecha de 1946 corresponde al vuelo.
 |1843|La letra x fija la alcabala oriental. En el registro se estima un tramo de 65 m desde ella hacia f con el rumbo del damero. El extremo no fija la cabeza del puente.|
 |1889|Dos salidas medidas, ferrocarriles y tranvías de sangre. Los rótulos de esquina se separan del puesto fiscal.|
 |1911|Carretera ocre de Catia por Agua Salud, ancho gráfico aproximado de 9 m, hasta el borde legible. Vías de Razetti y tendido representativo junto al Hospital Vargas.|
-|1936|Sucre (9,5 m) y San Martín en los sectores medidos, sin ensanche posterior; la Sucre, desde la Plaza La Libertad ([perfiles](sucre-catia-plaza-275.md)) y, al este de x 4225, en tramos más anchos hasta x 4840, hacia Agua Salud, con 12 m frente a El Nacimiento, 16 m frente a Alcabala y 14 y 16 m en la curva ([perfiles](sucre-agua-salud-275.md)); la San Martín, desde la esquina de Alcabala hasta x 5200 con 13,5 m ([perfiles](san-martin-alcabala-275.md)), frente al Instituto Luis Razetti con 12 m y la plazoleta de x 4790–4950 por su contorno ([perfiles](san-martin-plazoleta-275.md)), y al oeste de la plazoleta, hasta el cruce de x 4355, con 11 m ([perfiles](san-martin-suroeste-275.md)); al oeste de Las Tinajitas, de x 6825 a x 6960, la Sucre con 11 m ([perfiles](sucre-tinajitas-oeste-275.md)). Planta distinta de Palo Grande.|
+|1936|Sucre (9,5 m hasta x 2838, 11 m hasta x 4200 y 10,5 m de x 6195 a x 6825), «Sur Ocho» (11,5 m; [perfiles](calles-del-plano-275.md)) y San Martín en los sectores medidos, sin ensanche posterior; la Sucre, desde la Plaza La Libertad ([perfiles](sucre-catia-plaza-275.md)) y, al este de x 4200, en tramos más anchos hasta x 4840, hacia Agua Salud, con 12 m frente a El Nacimiento, 16 m frente a Alcabala y 14 y 16 m en la curva ([perfiles](sucre-agua-salud-275.md)); la San Martín, desde la esquina de Alcabala hasta x 5200 con 13,5 m ([perfiles](san-martin-alcabala-275.md)), frente al Instituto Luis Razetti con 12 m y la plazoleta de x 4790–4950 por su contorno ([perfiles](san-martin-plazoleta-275.md)), y al oeste de la plazoleta, hasta el cruce de x 4333, con 11 m ([perfiles](san-martin-suroeste-275.md)); al oeste de Las Tinajitas, de x 6825 a x 6960, la Sucre con 11 m ([perfiles](sucre-tinajitas-oeste-275.md)). Planta distinta de Palo Grande.|
 |1946|Se estima continuidad de sección y volúmenes. No se prolonga el ramal del Paraíso. Hoy conserva su red independiente.|
 
 ## Centro y bordes
@@ -23,8 +23,8 @@ Ejecutar `node tools/medir-corredores.mjs public/datos` con el paquete completo.
 El muestreo de eje y bordes cada 2 m incluye las juntas a ambos lados. En el paquete base,
 Agua Salud (428 secciones), Sucre (514, desde la Plaza La Libertad; 98 en El Nacimiento, 19 en Alcabala, 16 y 49 en la curva siguiente y 41 al oeste de Las Tinajitas) y San Martín (84, desde Alcabala hasta x 5200; 73 frente al Instituto Luis Razetti, y 139 al suroeste) no chocan con la rejilla, ni la plazoleta (635 puntos de una rejilla de 4 px).
 Al este de Catia el primer eje seguía el borde norte. Se corrigió hasta 16 m mirando la hoja,
-sin cambiar la reserva de casas. La Vega tiene 145 de 260 muestras de eje en conflicto.
-Solo se exporta offline. No se eliminan manzanas para abrir paso. Quedan por verificar
+sin cambiar la reserva de casas. La «Sur Ocho» tenía 145 de 260 muestras de eje en conflicto y solo se exportaba; ahora las manzanas se abren para ella
+([`claros-viales.md`](claros-viales.md)) y se dibuja. Quedan por verificar
 el suplemento de 1946, agua y enlaces fuera de los sectores medidos.
 La clasificación de caras del generador requiere otro calce y otra publicación para corregir las manzanas.
 

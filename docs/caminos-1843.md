@@ -1,5 +1,9 @@
 # Los caminos de Catia y de Sabana Grande del plano de 1843 en el sitio (#270)
 
+> **Actualización.** También se dibuja el camino de La Vega (+), solo dentro del recorte calzado, de x 6202 a x 6725: 292 m, con el eje en
+> el medio de la banda blanca del plano. Las dos manzanas heredadas que lo pisaban se abren
+> ([`claros-viales.md`](claros-viales.md)). El tramo que sigue hasta la + queda fuera del calce y no se dibuja.
+
 Paso de [#270](https://github.com/grunch/caracas/issues/270). La ficha de evidencias de cada camino, por plano y por
 fuente, está en [`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md); los caminos de 1889, en
 [`caminos-1889.md`](caminos-1889.md); las salidas de Candelaria y del Valle de 1843, en

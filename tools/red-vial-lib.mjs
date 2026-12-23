@@ -69,6 +69,23 @@ function validarGeometria(e, donde) {
   }
 }
 
+/**
+ * Las demás secciones de la vía en el mismo corte (#269): una avenida que cambia de ancho a lo largo se registra en
+ * tramos medidos aparte. `puntos` y `ancho_m` de la etapa son los de la sección principal; cada una de estas lleva su
+ * id, su eje, su ancho y el documento donde está su lectura. Lo que queda entre dos secciones no se afirma.
+ */
+function validarSecciones(e, donde) {
+  if (e.secciones === undefined) return
+  exigir(Array.isArray(e.secciones) && e.secciones.length > 0 && e.medible !== false, `${donde}: «secciones» es una lista con al menos una, de una etapa medible`)
+  const ids = new Set()
+  for (const s of e.secciones) {
+    exigir(texto(s?.id) && !ids.has(s.id), `${donde}: sección sin id o repetida`)
+    ids.add(s.id)
+    exigir(finito(s.ancho_m) && texto(s.lectura), `${donde}, sección ${s.id}: falta el ancho o la lectura`)
+    validarGeometria({ ...s, estado: 'existente', error_m: s.error_m ?? null }, `${donde}, sección ${s.id}`)
+  }
+}
+
 /** La ficha de evidencias de la etapa: documento, hecho, certeza, nombre y contradicciones. */
 function validarEvidencia(e, fuentes, donde) {
   exigir(Array.isArray(e.fuentes) && e.fuentes.length && e.fuentes.every((id) => fuentes[id]), `${donde}: fuente ausente`)
@@ -136,6 +153,7 @@ function validarEtapa(t, e, fuentes) {
   exigir(ESTADOS.includes(e.estado), `${donde}: estado inválido`)
   validarEvidencia(e, fuentes, donde)
   validarGeometria(e, donde)
+  validarSecciones(e, donde)
   if (t.desde === undefined || e.anio >= t.desde) return
   // Nada se proyecta hacia atrás: antes de su apertura un tramo no existe, y solo está en obra o en proyecto
   // si su propia cronología lo dice para ese año.
@@ -181,6 +199,7 @@ function tramoDeSalida(t, e, fuentes) {
     ancho_m: e.ancho_m, banda_m: e.error_m, certeza: e.certeza, documento: e.documento,
     fecha_documento: structuredClone(fuentes[e.documento].fecha_documento), fecha_hecho: structuredClone(e.fecha_hecho),
     recorte: structuredClone(e.recorte ?? null), fuentes: [...e.fuentes], procedencia: structuredClone(t.procedencia ?? null),
+    ...(e.secciones ? { secciones: structuredClone(e.secciones) } : {}),
   }
 }
 

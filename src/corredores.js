@@ -23,8 +23,8 @@ export const salidas = [
     ],
   ],
   [
-    'sucre',
-    'Avenida Sucre',
+    'sucre-plaza-la-libertad',
+    'Avenida Sucre (Plaza La Libertad)',
     1936,
     9.5,
     [
@@ -33,22 +33,21 @@ export const salidas = [
       [2400, 4438],
       [2500, 4461],
       [2600, 4480],
-      [2800, 4522],
-      [3200, 4602],
-      [3470, 4664],
-      [3600, 4720],
-      [3820, 4820],
-      [4000, 4862],
-      [4200, 4913],
+      [2838, 4530.5],
     ],
   ],
+  // Al este se ensancha. Treinta y dos perfiles de 1936 en docs/calles-del-plano-275.md.
+  ['sucre', 'Avenida Sucre', 1936, 11, [
+    [2838, 4530.5], [3215, 4602], [3402, 4646.5], [3537, 4687.5], [3680, 4752.5], [3786, 4807.5], [3838, 4827],
+    [3927, 4850], [4061, 4877.5], [4200, 4906],
+  ]],
   // Hacia Agua Salud el plano la dibuja más ancha. Catorce perfiles de 1936 en docs/sucre-agua-salud-275.md.
   [
     'sucre-nacimiento',
     'Avenida Sucre (El Nacimiento)',
     1936,
     12,
-    [[4225, 4914], [4290, 4921], [4350, 4928], [4395, 4932], [4475, 4938], [4580, 4943]],
+    [[4200, 4906], [4243, 4913.5], [4290, 4921], [4350, 4928], [4395, 4932], [4475, 4938], [4580, 4943]],
   ],
   ['sucre-alcabala', 'Avenida Sucre (Alcabala)', 1936, 16, [[4580, 4940], [4650, 4949]]],
   // DCN 1936. La boca entre x 4675 y x 4725 se interpola siguiendo el frente norte.
@@ -61,6 +60,11 @@ export const salidas = [
   // Dos cuadras interiores de Nueva Caracas. Secciones y error en docs/avenida-espana-seccion.md.
   ['espana-central', 'Avenida España', 1936, 12.7,
     [[1965,5160],[1956,5200],[1946,5240],[1942,5260],[1929,5320],[1919,5360],[1912,5400]]],
+  // De la placita Diego de Losada a Las Tinajitas. Perfiles de 1936 en docs/las-tinajitas-275.md.
+  ['sucre-diego-de-losada', 'Avenida Sucre (Diego de Losada)', 1936, 10.5, [
+    [6195, 5320], [6253, 5350], [6311.5, 5381], [6379, 5427], [6408, 5451], [6453.5, 5486], [6480.5, 5508],
+    [6523.5, 5541], [6552.5, 5555.5], [6601, 5561], [6676, 5569], [6770, 5583.5], [6825, 5602.5],
+  ]],
   // Al oeste de Las Tinajitas, más angosta. Seis perfiles de 1936 en docs/sucre-tinajitas-oeste-275.md.
   [
     'sucre-tinajitas-oeste',
@@ -103,23 +107,13 @@ export const salidas = [
     'Avenida San Martín (suroeste)',
     1936,
     11,
-    [[4790, 9272.5], [4700, 9316.75], [4550, 9388.25], [4500, 9419.75], [4450, 9459.75], [4400, 9503], [4375, 9524.75], [4355, 9537]],
+    [[4790, 9272.5], [4700, 9316.75], [4550, 9388.25], [4500, 9419.75], [4450, 9459.75], [4400, 9503], [4375, 9524.75], [4355, 9541], [4333.5, 9558.5]],
   ],
-  [
-    'vega',
-    'Salida a La Vega',
-    1936,
-    13,
-    [
-      [5830, 8815],
-      [6080, 8756],
-      [6240, 8697],
-      [6340, 8628],
-      [6458, 8530],
-      [6556, 8414],
-      [6670, 8314],
-    ],
-  ],
+  // La salida a La Vega. Setenta y cinco perfiles de 1936 en docs/calles-del-plano-275.md.
+  ['vega', 'Sur Ocho', 1936, 11.5, [
+    [5830, 8815.2], [6114.1, 8745.3], [6144.9, 8735.8], [6203.9, 8711.8], [6248.1, 8690.1], [6296.1, 8657.1],
+    [6384, 8590], [6459.4, 8527.3], [6532, 8432.2], [6561.1, 8401.1], [6668.1, 8330.1], [6690, 8315.6],
+  ]],
 ]
 
 // Espacios abiertos que el plano dibuja en una avenida y que no son una franja: [id, nombre, año, [contorno, ...huecos]],

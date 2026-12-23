@@ -1,5 +1,8 @@
 # Avenida Sucre: de la Plaza La Libertad a la franja medida (#275)
 
+> **Actualización.** El tramo de x 2600 a x 4200 ya tiene perfiles y mide más ([`calles-del-plano-275.md`](calles-del-plano-275.md)): la
+> franja de 9,5 m termina ahora en (2838, 4530,5). Lo que sigue cuenta el paso anterior.
+
 En la [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) el rótulo «AVENIDA SUCRE» empieza en la Plaza
 La Libertad, hacia (2180, 4450) del mosaico, y sigue al este por Catia
 ([`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md)). Hasta este cambio la franja del visor

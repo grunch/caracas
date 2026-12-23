@@ -32,7 +32,6 @@ test('el marco de dibujo nunca es el destino de las vías, incluso sin los alias
 
 test('Sucre, San Martín y las demás salidas apuntan al eje de su propio tramo', () => {
   for (const [id, nombre, año, , eje] of salidas) {
-    if (id === 'vega') continue
     const { lugar, px } = buscar(nombre, año === 1911 ? 4 : 5)
     expect(lugar.id).toBe('salida-' + id)
     expect(eje).toContainEqual(px)

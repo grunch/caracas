@@ -50,7 +50,7 @@ for (const epoca of [4, 5, 6]) {
           }
         }
     }
-    if (id !== 'vega' && choques.some(Boolean)) process.exitCode = 1
+    if (choques.some(Boolean)) process.exitCode = 1
     const fila = { epoca, id, muestras, choques }
     if (args.includes('--json')) informe.push({ ...fila, conflictos })
     else console.log(fila)

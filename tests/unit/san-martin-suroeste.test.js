@@ -37,7 +37,7 @@ const ejeEn = (eje, x) => {
 // Anchura normal: separación vertical por el coseno de la pendiente local del eje.
 const anchoNormal = (eje, [x, norte, sur]) => (sur - norte) * 0.5 * Math.cos(Math.atan(ejeEn(eje, x).pendiente))
 
-test('la San Martín de 1936 sigue al suroeste, de la plazoleta de x 4790 al cruce de x 4355, con 11 m', () => {
+test('la San Martín de 1936 sigue al suroeste, de la plazoleta de x 4790 al cruce de x 4333, con 11 m', () => {
   const suroeste = tramo('san-martin-suroeste')
   expect(suroeste?.slice(1, 4)).toEqual(['Avenida San Martín (suroeste)', 1936, 11])
   expect(suroeste[4]).toEqual([
@@ -48,7 +48,8 @@ test('la San Martín de 1936 sigue al suroeste, de la plazoleta de x 4790 al cru
     [4450, 9459.75],
     [4400, 9503],
     [4375, 9524.75],
-    [4355, 9537],
+    [4355, 9541],
+    [4333.5, 9558.5],
   ])
 })
 

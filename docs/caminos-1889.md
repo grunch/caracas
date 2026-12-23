@@ -1,5 +1,8 @@
 # Los caminos de salida del plano de 1889 en el sitio (#270)
 
+> **Actualización.** El camino de La Guaira llega ahora a (7868,7, 4300), 614 m, donde termina su doble trazo: la manzana
+> `U1843-0011-A0`, que lo tapaba, sale de 1889 ([`claros-viales.md`](claros-viales.md)). La orilla queda a 3,85 m de `U1843-0008-A0`.
+
 Primer paso de [#270](https://github.com/grunch/caracas/issues/270) que llega al sitio. La ficha de evidencias de
 cada camino y alcabala, por plano y por fuente, está en [`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md);
 aquí va lo que se dibuja, cómo se leyó y qué queda.

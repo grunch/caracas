@@ -117,6 +117,7 @@ describe('las marcas de Caracas (src/marcas-datos.js)', () => {
       'campo-santo', 'matanza', // la o y la t, decididas en #575
       'camino-de-catia-1843', // #270: el signo ȝ̃ y su punteado, como franja solo en 1843 (src/hitos/datos/caminos-1843.js)
       'camino-de-sabana-grande-1843', // #270: la y, el camino al este del puente de Anauco, como franja solo en 1843
+      'camino-de-la-vega-1843', // #270: la +, el tramo del camino dentro del recorte calzado, como franja solo en 1843
     ]
     // las que no tienen letra en la leyenda pero salen en el texto al pie del plano («8 plazas que son…»)
     const AL_PIE = ['plaza-candelaria', 'plaza-capuchinos'] // #388, #389

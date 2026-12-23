@@ -27,6 +27,10 @@ export const MARCAS_CAMINOS_1843 = Object.freeze([
     nombres: [[2, 'Camino de Catia', 'El punteado que sale del signo ȝ̃ de la leyenda de 1843 y baja al sureste, hacia la ciudad.']],
     fuente: 'leyenda del plano de Jesurún de 1843 (ȝ̃ «id. de Catia»), signo de lectura dudosa (specs/auditoria-1843/leyenda.json); el signo y su punteado en el dibujo (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler); docs/caminos-1843.md',
     dudas: 'La leyenda da el signo como de lectura dudosa. El eje lleva el error del calce de 1843 (p90 18 m), mayor fuera de la ciudad. El plano dibuja una sola línea punteada: el ancho no es una medida.' },
+  { id: 'camino-de-la-vega-1843', clase: 'obra-vial', x: 6475.8, y: 8454, nace: 2, muere: 3, nivel: 3,
+    nombres: [[2, 'Camino de La Vega', 'El camino que sale de San Juan al oeste-suroeste, hacia la + de la leyenda de 1843.']],
+    fuente: 'leyenda del plano de Jesurún de 1843 (+ «id. de la Vega»); docs/caminos-1843.md',
+    dudas: 'Solo el tramo dentro del recorte calzado. El ancho no es una medida.' },
   { id: 'camino-de-sabana-grande-1843', clase: 'obra-vial', x: 12058.2, y: 7338.5, nace: 2, muere: 3, nivel: 3,
     nombres: [[2, 'Camino de Sabana Grande', 'El camino que sale al este por el puente de Anauco, junto a la letra y de la leyenda de 1843.']],
     fuente: 'leyenda del plano de Jesurún de 1843 (y «Camino de Sabana Grande») (specs/auditoria-1843/leyenda.json); la y y el camino de dos líneas que sale del puente de Anauco (f) en el dibujo (fuentes/mapas/1843-nypl-jesurun-facsimil-muller-stapler); el mismo camino en el plano de Mestre de 1889 calzado; docs/caminos-1843.md',
@@ -48,7 +52,7 @@ export const MARCAS_ALCABALAS = [
 
 // Las fechas apuntan al primer corte con ese rótulo. La travesía de 1911 no llevaba aún el nombre San Martín.
 export const MARCAS_AVENIDAS = [
-  ['sucre-catia',3200,4602,'Avenida Sucre (Catia)','Desde la plaza de Catia hacia Agua Salud. El plano de 1936 muestra entre 9 y 10 m en el tramo occidental.'],
+  ['sucre-catia',3200,4602,'Avenida Sucre (Catia)','Desde la plaza de Catia hacia Agua Salud. En el plano de 1936 mide 9 m junto a la plaza y 12 m al este.'],
   ['espana-catia',1887,5530,'Avenida España','Eje de Nueva Caracas entre las plazas de Catia y Pérez Bonalde. En 1946 el damero conserva las calles y gana casas.'],
   ['san-martin',5000,9182,'Avenida San Martín','Desde Alcabala hacia el suroeste. En 1911 por aquí pasa el tranvía. En 1936 la calle mide 13,5 m de Alcabala al Instituto Luis Razetti, 12 m frente a él y 11 m al oeste de la plazoleta.'],
 ].map(([id,x,y,nombre,nota])=>({

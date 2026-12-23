@@ -14,8 +14,8 @@ import { MAT } from '../lienzo.js'
  * Cada eje es la línea media del doble trazo, leída sobre el plano calzado (fuentes/derivados/1889/calzado.tif) con
  * perfiles cada 40 o 50 píxeles; los píxeles y las secciones están en docs/caminos-1889.md. El error es el del calce
  * del plano (p90 13,11 m dejando uno fuera). Ninguna franja entra en una manzana ni en una casa del sitio en 1889: la
- * de La Guaira se corta antes de la manzana heredada de 1843 que el sitio pone en La Pastora (U1843-0011-A0), y la de
- * Petare empieza al este de la última manzana del plano (M1889-0174-A0) y sigue entera, como el doble trazo: el agua
+ * de La Guaira llega a donde termina el doble trazo, porque la manzana heredada de 1843 que lo tapaba (U1843-0011-A0)
+ * sale en 1889 (tools/claros-viales.mjs), y la de Petare empieza al este de la última manzana del plano (M1889-0174-A0) y sigue entera, como el doble trazo: el agua
  * que el sitio pinta en su cruce es la quebrada Canoa del plano de 1936, que en 1889 es solo referencia y no la corta
  * (src/hidrografia-epocas.js, #595).
  */
@@ -43,8 +43,8 @@ const congelar = (ejes) => Object.freeze(ejes.map((eje) => Object.freeze(eje.map
  * Lo que se dibuja son sus tramos en 1889 (`TRAMOS_CAMINOS_1889`): solo el agua acreditada en 1889 los cortaría (R10).
  */
 export const EJES_CAMINOS_1889 = Object.freeze({
-  // del borde norte de la hoja (y 3105) a 13 m de la manzana U1843-0011-A0 del sitio (y 4126)
-  'camino-viejo-la-guaira': congelar([[[7585, 3105], [7650, 3400], [7720, 3700], [7791, 4000], [7817, 4100]]]),
+  // del borde norte de la hoja (y 3105) a donde termina el doble trazo, junto a «la Represa» (y 4300)
+  'camino-viejo-la-guaira': congelar([[[7585, 3105], [7650, 3400], [7720, 3700], [7791, 4000], [7817, 4100], [7840.8, 4200], [7868.7, 4300]]]),
   // del este de la manzana M1889-0174-A0 (x 14202) a donde el plano deja de dibujar el doble trazo (x 14473), entero:
   // el cauce que el sitio pinta entre x 14314 y x 14345 es la quebrada Canoa de 1936, que el plano de 1889 no dibuja
   'camino-de-petare': congelar([[[14202, 8011.5], [14306, 8027.3], [14354, 8034.6], [14410, 8043.3], [14473, 8053]]]),
@@ -91,7 +91,7 @@ export const caminos1889 = Object.freeze({
   verificar: [
     'Los ejes son la línea media del doble trazo del plano de 1889 calzado sobre el mosaico de 1936 (docs/caminos-1889.md). El error es el del calce (p90 13,11 m); al norte de La Pastora el plano no tiene casas que lo amarren, así que ahí puede ser mayor.',
     'El ancho (4 m) no es una medida: el plano dibuja las dos líneas a unos 8 m, que es su signo, y ninguna fuente da el ancho del camino. Es el mismo núcleo con que el sitio dibuja las calles de 1772.',
-    'La franja de La Guaira se corta 13 m antes de la manzana U1843-0011-A0, que el sitio hereda del plano de 1843 y que el plano de 1889 no dibuja: ahí el plano de 1889 solo tiene el camino. El sitio no se corrige en este cambio.',
+    'La manzana U1843-0011-A0, del plano de 1843, sale del sitio en 1889 porque el plano solo dibuja ahí el camino. Las vecinas que tampoco dibuja (U1843-0008 a 0010 y 0012) siguen: no tapan el camino (docs/claros-viales.md).',
     `El ${P11} pone la calle edificada que sube a la «Puerta de Caracas» unos 25 a 50 m al oeste de este eje entre Medina y San Rafael (lectura a ojo, docs/caminos-1889.md), y el plano de 1772 dibuja su camino de La Guaira (L1772-0077) unos 125 m al este: contradicciones sin resolver (docs/caminos-avenidas-evidencia.md). En 1911 el camino ya es una calle edificada y no se dibuja como camino.`,
     'El camino de Petare se dibuja solo donde el plano lo trae: unos 140 m entre la última manzana y el rótulo, entero, como el doble trazo. Más allá del rótulo, hasta el borde de la hoja, el plano solo pone el nombre.',
     `El agua que el sitio pinta donde el camino de Petare la cruza (x 14314 a 14345) es la quebrada Canoa del ${P36}, que en 1889 es solo referencia: el ${P89} no dibuja ahí ni agua ni puente, y el ${P11} dibuja una quebrada unos 50 m al oeste, sin el camino. El cruce queda sin documentar: no se sabe si había puente, vado o alcantarilla, ni dónde corría el cauce en 1889 (docs/hidrografia-epocas.md).`,

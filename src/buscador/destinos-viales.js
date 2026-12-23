@@ -2,7 +2,10 @@
 // tests/unit/destinos-viales.test.js contrasta estos píxeles con cada polilínea.
 const puntos = {
   'salida-agua-salud': [5450, 5200],
-  'salida-sucre': [3200, 4602],
+  'salida-sucre': [3215, 4602],
+  'salida-sucre-plaza-la-libertad': [2400, 4438],
+  'salida-sucre-diego-de-losada': [6311.5, 5381],
+  'salida-vega': [6248.1, 8690.1],
   'salida-sucre-nacimiento': [4395, 4932],
   'salida-sucre-alcabala': [4650, 4949],
   'salida-sucre-curva': [4665, 4949.75],
