@@ -26,12 +26,12 @@ describe('el tope de arranque del worker de los hitos', { timeout: 60_000 }, () 
     vi.useFakeTimers()
     const trabajador = trabajadorManual()
     const alFallar = vi.fn()
-    const pedido = pedirHitos({ plano, soloSilencio: true, topeDeArranque: TOPE_MS, crearTrabajador: () => trabajador })
+    const pedido = pedirHitos({ plano, soloSilencio: true, tope: TOPE_MS, crearTrabajador: () => trabajador })
     pedido.catch(alFallar)
 
     // Act
     trabajador.contestar({ empezo: true })
-    await vi.advanceTimersByTimeAsync(TOPE_MS * 30)
+    await vi.advanceTimersByTimeAsync(TOPE_MS * 5)
 
     // Assert
     expect(alFallar).not.toHaveBeenCalled()
@@ -44,7 +44,7 @@ describe('el tope de arranque del worker de los hitos', { timeout: 60_000 }, () 
   it('si el worker no llega a empezar, vence, lo termina y lo marca como los demás topes', async () => {
     vi.useFakeTimers()
     const trabajador = trabajadorManual()
-    const fallo = pedirHitos({ plano, soloSilencio: true, topeDeArranque: TOPE_MS, crearTrabajador: () => trabajador }).catch((e) => e)
+    const fallo = pedirHitos({ plano, soloSilencio: true, tope: TOPE_MS, crearTrabajador: () => trabajador }).catch((e) => e)
 
     await vi.advanceTimersByTimeAsync(TOPE_MS)
 
@@ -52,10 +52,22 @@ describe('el tope de arranque del worker de los hitos', { timeout: 60_000 }, () 
     expect(trabajador.terminado).toBe(true)
   })
 
+  it('un worker que empezó y no contesta nunca tampoco deja la espera sin fin', async () => {
+    vi.useFakeTimers()
+    const trabajador = trabajadorManual()
+    const fallo = pedirHitos({ plano, soloSilencio: true, tope: TOPE_MS, crearTrabajador: () => trabajador }).catch((e) => e)
+
+    trabajador.contestar({ empezo: true })
+    await vi.advanceTimersByTimeAsync(TOPE_MS * 10)
+
+    expect(await fallo).toMatchObject({ vencio: true })
+    expect(trabajador.terminado).toBe(true)
+  })
+
   it('al terminar no deja el reloj corriendo', async () => {
     vi.useFakeTimers()
     const trabajador = trabajadorManual()
-    const pedido = pedirHitos({ plano, topeDeArranque: TOPE_MS, crearTrabajador: () => trabajador })
+    const pedido = pedirHitos({ plano, tope: TOPE_MS, crearTrabajador: () => trabajador })
 
     trabajador.contestar({ datos: 'los edificios' })
     await pedido
