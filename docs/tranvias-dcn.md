@@ -110,10 +110,38 @@ En los ejes de Sosa, `tools/medir-paso.mjs` da estos metros de eje ocupados por 
 | avParaiso | 0 | — |
 | matadero | 5 | 5 |
 
-Los tres tramos peores (San Lorenzo–San Luis, junto a Puente Anauco y el frente de Caño Amarillo) siguen ocupados al correr el eje hasta 5 m a cada lado: ahí el modelo pone casas sobre la calle del plano. Corregirlo pide reservar esas calles en el generador, como se hizo con Palo Grande.
+La tabla es de los datos publicados el 23-12-2026. Lo que se hizo con esos tramos va en
+[la sección siguiente](#las-calles-que-tapaba-el-modelo).
 
 Se conserva el suelo y no se retiran solares enteros. Faltan posiciones y medidas para modelar postes,
 catenaria y apartaderos. Para las cocheras véase [la ficha de integración](cocheras-tranvia-integracion.md).
+
+## Las calles que tapaba el modelo
+
+Superpuestos el DCN de 1936, los ejes y las casas del modelo, la causa no era la misma en todos los tramos.
+
+**El plano dibuja la calle libre y el modelo ponía casas heredadas de épocas anteriores.** Se reservan en el generador,
+en 1936 y 1946, como [claros viales](claros-viales.md). El ancho del claro cabe entre las dos líneas de la calle.
+
+| Claro | Eje | Calle, de línea a línea | Claro |
+|---|---|---:|---:|
+| `san-lorenzo-san-luis` | sanJose | 9,1 m (35 perfiles) | 8 m |
+| `plaza-lopez` | sanJose | unos 10 m | 7 m |
+| `socarras` | sanJose | 8 a 8,5 m | 7 m |
+| `na-romualda-alcabala` | avEste | 8 y 7,4 m (58 perfiles) | 6,5 m |
+| `puente-anauco` | avEste | 8,6 y 8,8 m (64 perfiles) | 7 m |
+| `cano-amarillo` | canoAmarillo | 12,3 a 26 m | 10 m |
+| `camino-nuevo` | catia | unos 8 m | 6 m |
+| `paguita` | catia | 16 m | 6 m |
+
+**El eje pasaba sobre casas que el plano sí dibuja.** Esas casas se quedan y se corrige el eje, al centro de la calle:
+
+- **Socarrás.** Iba en recta de Ña Romualda a Socarrás, hasta 6 m al este de la calle.
+- **Esquina del Hospital Vargas.** Rozaba la casa que está frente a la entrada.
+- **Camino Nuevo.** Iba sobre el borde norte, a unos 3,5 m del centro.
+- **Avenida Sucre, de x 6195 a x 6380.** Iba sobre la línea de fachada del norte. Ahora usa los puntos medidos de
+  [`calles-del-plano-275.md`](calles-del-plano-275.md).
+- **Caño Amarillo, en x 7400.** Rozaba una casa del norte.
 
 ## El ramal de Palo Grande entre Jesús y plaza Italia
 
