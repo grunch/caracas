@@ -341,6 +341,10 @@ casas salen con los mismos índices y no más lentas).
 - El plano general sube de **nivel** (2048 → 4096 → 8192) según la vista de destino y los píxeles del lienzo
   (`src/plano-niveles.js`); el de 8192 (12 MB) solo se baja si hace falta. Las máscaras de suelo y de rótulos
   empiezan en 2048 y suben con el plano.
+- El contenido del **«Acerca»** (los textos de `src/acerca.js` y sus elementos, `src/acerca-bloques.js`) no va en el JS
+  de entrada (#663): se pide cuando ya llegaron las primeras casas del centro, o al abrir el panel si alguien se
+  adelanta. La bienvenida sí queda en la entrada. El JS al abrir baja de 258,0 a 252,7 kB; el total que se baja en
+  la visita no cambia, solo llega después.
 - De cerca se bajan las teselas finas de **adonde va la vista**, no las del camino, y las que venían para otro destino
   se cortan (`src/teselas.js`, #663): cada una pesa más de 1 MB.
 - La textura de 8192 de «lo de hoy» (1,5 MB; unos 272 MiB en la GPU, estimados) se pide cuando la vista se acerca
