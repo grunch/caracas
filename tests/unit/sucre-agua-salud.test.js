@@ -86,6 +86,8 @@ test('las franjas nuevas salen en 1936, siguen en 1946 y se recorren a pie', asy
   for (const [id, ancho] of [
     ['sucre-nacimiento', 12],
     ['sucre-alcabala', 16],
+    ['sucre-curva', 14],
+    ['sucre-agua-salud', 15.5],
   ]) {
     const hito = HITOS.find((h) => h.id === 'salida-' + id)
     expect([hito.nace, hito.muere, hito.transitable]).toEqual([5, 0, true])
@@ -95,4 +97,26 @@ test('las franjas nuevas salen en 1936, siguen en 1946 y se recorren a pie', asy
       [1946, ancho],
     ])
   }
+})
+
+test('desde Alcabala hasta la curva de Agua Salud se conserva el eje medido sin llevarlo a la bifurcación', () => {
+  let extremo = tramo('sucre-alcabala')[4].at(-1)
+  for (const [id, ancho, perfiles] of [
+    ['sucre-curva', 14, [[4650, 4932.5, 4963.5], [4670, 4936, 4966.5], [4675, 4936.5, 4968]]],
+    ['sucre-agua-salud', 15.5, [
+      [4675, 4936.5, 4968], [4725, 4945, 4982], [4735, 4949.5, 4982.5],
+      [4765, 4956.5, 4991], [4775, 4959, 4990.5], [4790, 4962.5, 4998.5],
+      [4810, 4970.5, 5003.5], [4820, 4974.5, 5005.5], [4840, 4978.5, 5012],
+    ]],
+  ]) {
+    const [, , año, sección, eje] = tramo(id)
+    expect([año, sección, eje[0]]).toEqual([1936, ancho, extremo])
+    for (const p of perfiles) {
+      const [x, norte, sur] = p
+      expect(Math.abs(anchoNormal(eje, p) - ancho), id + ' ancho en ' + x).toBeLessThanOrEqual(2)
+      expect(Math.abs(ejeEn(eje, x).y - (norte + sur) / 2) * 0.5, id + ' eje en ' + x).toBeLessThanOrEqual(1)
+    }
+    extremo = eje.at(-1)
+  }
+  expect(extremo[0]).toBe(4840)
 })
