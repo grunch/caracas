@@ -205,6 +205,17 @@ describe('muertes que la R13 no explica', () => {
       .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
   })
 
+  it('un claro vial del plano explica la muerte de la casa que pisa, y solo la de esa (#269, #270, #275)', () => {
+    const [x, y] = centroDeHuella(enA.huella)
+    const sobreLaCasa = cuadro(x, y, 2)
+    expect(muertesSinR13({ muertas: [enA, enB], antes, ahora: { campo: campoDe(ANTES, ANTES), canal: 1 }, recintos: [], claros: [sobreLaCasa] }))
+      .toEqual([{ casa: 8, motivo: 'su manzana sigue en pie' }])
+    // la manzana que desaparece entera: el claro tiene que pisar la casa, no basta con otro punto de la manzana
+    expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [], claros: [sobreLaCasa] })).toEqual([])
+    expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [], claros: [cuadro(70, 10, 40)] }))
+      .toEqual([{ casa: 7, motivo: 'ningún hito pisa su manzana' }])
+  })
+
   it('una manzana que desaparece sin que ningún hito la pise', () => {
     expect(muertesSinR13({ muertas: [enA], antes, ahora, recintos: [] }))
       .toEqual([{ casa: 7, motivo: 'ningún hito pisa su manzana' }])
