@@ -25,12 +25,20 @@
    "ancho_m": 12
   },
   {
-   "id": "sucre-el-nacimiento",
+   "id": "sucre-cutira",
    "epocas": [5, 6],
-   "motivo": "#275: entre x 4201 y x 4221 una casa de M5-04194-04806 pasaba hasta 4 m al sur de la línea de fachada y cortaba la franja de la avenida.",
-   "evidencia": "Hoja 1 DCN 1936, avenida Sucre frente a El Nacimiento. Línea norte en y 4886 (x 4150), 4893,7 (x 4198) y 4902 (x 4243); línea sur en y 4911, 4917 y 4923,7.",
-   "eje": [[4150, 4898.5], [4198, 4905.4], [4243, 4912.9]],
-   "ancho_m": 11
+   "motivo": "#275: entre x 4201 y x 4221 una casa de M5-04194-04806 pasaba hasta 4 m al sur de la línea de fachada y cortaba la franja de la avenida; otras la rozaban en menos de un metro.",
+   "evidencia": "Hoja 1 DCN 1936, avenida Sucre de Catia a El Nacimiento. Treinta y dos perfiles de línea a línea cada 20 m entre x 2600 y x 4206: mediana 11,75 m, p10 10,5 y p90 12,5. De x 4200 a x 4290, las líneas de y 4893,7 y 4917 (x 4198) y de y 4902 y 4923,7 (x 4243).",
+   "eje": [[2838, 4530.5], [3215, 4602], [3402, 4646.5], [3537, 4687.5], [3680, 4752.5], [3786, 4807.5], [3838, 4827], [3927, 4850], [4061, 4877.5], [4200, 4906], [4243, 4913.5], [4290, 4921]],
+   "ancho_m": 12
+  },
+  {
+   "id": "sucre-diego-de-losada",
+   "epocas": [5, 6],
+   "motivo": "#275: el eje de hoy ponía una hilera de casas de 1936 sobre la mitad norte de la avenida. El eje se corrige en 1936-calles.json; esto reserva la calzada leída.",
+   "evidencia": "Hoja 1 DCN 1936, avenida Sucre de la placita Diego de Losada a Las Tinajitas: el medio entre las dos líneas de fachada, con 9,5 a 12,5 m de línea a línea. Perfiles en docs/las-tinajitas-275.md.",
+   "eje": [[6195, 5320], [6253, 5350], [6311.5, 5381], [6379, 5427], [6408, 5451], [6453.5, 5486], [6480.5, 5508], [6523.5, 5541], [6552.5, 5555.5], [6601, 5561], [6676, 5569], [6770, 5583.5], [6825, 5602.5]],
+   "ancho_m": 10.5
   }
  ]
 }
