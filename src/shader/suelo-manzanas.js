@@ -30,6 +30,7 @@ export const GLSL_SUELO_MANZANAS = /* glsl */ `
    * manzanas: verde. Cero en las épocas sin canal (rige con el frente de la ola, como las casas).
    * px = metros por píxel: el filo del borde.
    */
+  float calleDelXIX = 0.0;
   float verdeEn(vec2 hoja, float epoca, float px) {
     vec2 local = (hoja - uManzanasRect.xy) / (uManzanasRect.zw - uManzanasRect.xy);
     float adentro = step(0.0, local.x) * step(local.x, 1.0) * step(0.0, local.y) * step(local.y, 1.0);
@@ -37,6 +38,7 @@ export const GLSL_SUELO_MANZANAS = /* glsl */ `
     vec3 rige = 1.0 - smoothstep(0.25, 0.5, abs(vec3(epoca) - vec3(${EPOCAS_CANALES.map((e) => e.toFixed(1)).join(', ')})));
     float filo = clamp(px, 0.25, 4.0);
     vec3 verde = max(smoothstep(-filo, filo, d), smoothstep(${BANDA_CALLE_M.toFixed(1)} - filo, ${BANDA_CALLE_M.toFixed(1)} + filo, -d));
+    calleDelXIX = uManzanasOn * adentro * dot(rige.yz, vec2(1.0) - verde.yz);
     return uManzanasOn * dot(rige, mix(vec3(1.0), verde, adentro));
   }`
 

@@ -603,6 +603,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.AU72.TL | Techos de los hitos vistos de lejos (#980, auditoría #960) | T82 | Sin barras 3D de teja; `MAT.TEJA` se apaga a su tono medio según el píxel, también en las galerías de la Plaza Mayor. 20 mil triángulos menos. | ✅ [PR #990](https://github.com/grunch/caracas/pull/990), prueba humana pendiente |
 | T82.AU72.RA | Rótulos aproximados (#979, auditoría #960) | T82 | El rótulo sin edificio debajo lleva trazos y punto hueco, y la ficha lo avisa; sale de los límites R9 por par marca-época. La Merced y la casa de los Tovar salen de la calle. | ✅ [PR #989](https://github.com/grunch/caracas/pull/989), prueba humana pendiente |
 | T82.PV.1772 | Empedrado de 1772 entre las quebradas (#1003) | T82.AU72.SU | `src/firmes.js` dice dónde hay piedra y `src/graficos/empedrado.js` la dibuja sin texturas; los barrios siguen de tierra. Fuentes y límites en [suelo-1772](../docs/suelo-1772.md). | 🔄 PR abierto, prueba humana pendiente |
+| T82.PV.1889 | extender el empedrado del casco a 1843 y 1889 (#1003) | T82.PV.1772 | Guijarro entre las quebradas según las manzanas de cada época y agrupación de módulos comunes. | ✅ [PR #1011](https://github.com/grunch/caracas/pull/1011) |
 
 ## Riesgos que el plan vigila
 

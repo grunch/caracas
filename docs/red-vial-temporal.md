@@ -175,7 +175,7 @@ Se leyó una cuadrícula de 24 intersecciones (cuatro filas A–D de norte a sur
 
 De 38 segmentos entre intersecciones vecinas, 16 (1.966 m) tienen el eje libre de los polígonos del censo de manzanas aprobado. Los otros 22 atraviesan una o más unidades del mismo censo. En el registro del corte de 1843 se exportan solo los 16, con su fuente y su incertidumbre. Ninguno se extrapola a las calles de otra época. Se conserva el ancho físico desconocido.
 
-La rejilla de colisiones del paquete de la ciudad agrega otra comprobación: de los 16 segmentos, cinco también están libres por el eje y sus dos laterales a 2 m del centro, muestreados cada 2 m. Esos cinco se dibujan en el visor con el mismo núcleo convencional de tierra de 4 m usado para caminos históricos. No se eliminan casas para dar paso a los otros once. Los cruces compartidos conservan las mismas coordenadas en ambos segmentos.
+La rejilla de colisiones del paquete de la ciudad agrega otra comprobación: de los 16 segmentos, cinco también están libres por el eje y sus dos laterales a 2 m del centro, muestreados cada 2 m. Esos cinco los dibuja el suelo del visor, empedrados y de pared a pared, como las demás calles del casco ([firmes de 1843 y 1889](firmes-1843-1889.md)); en su eje no se ponen árboles. No se eliminan casas para dar paso a los otros once. Los cruces compartidos conservan las mismas coordenadas en ambos segmentos.
 
 | Tramos que se dibujan | Tramos reservados en el registro por colisiones en el visor |
 | --- | --- |

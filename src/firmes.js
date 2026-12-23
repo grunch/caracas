@@ -17,7 +17,14 @@ export const CIUDAD_1772 = Object.freeze({
     [10761, 7780], [10730, 8025], [10858, 8376], [10965, 8548], [10997, 8722], [10942, 9004], [10891, 9111], [10820, 9145]],
 })
 
-const FIRMES = Object.freeze({ 1772: CIUDAD_1772 })
+// Testimonios próximos a cada corte. Ni el perímetro ni el reparto por calle están documentados.
+export const FIRMES_CENTRO = [
+  [1772, 'https://archive.org/download/historiadelacon00bagoog/historiadelacon00bagoog_djvu.txt'],
+  [1843, 'https://archive.org/download/notesoncolombiat00bach/notesoncolombiat00bach_djvu.txt'],
+  [1889, 'https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/caracas-en-1891/'],
+].map(([anio, fuente]) => ({ anio, fuente, material: 'empedrado', limite: 'inferido' }))
+
+const FIRMES = Object.freeze({ 1772: CIUDAD_1772, 1843: CIUDAD_1772, 1889: CIUDAD_1772 })
 const fila = (borde, i) => borde[Math.min(i, borde.length - 1)]
 
 /** uFirme para un año: (x, y del borde oeste, x, y del este) por fila; el borde más corto repite su última. */

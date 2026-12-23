@@ -65,7 +65,7 @@ test('la piedra cambia a tierra en el agua: a 20 m de cada cruce, una orilla sí
 })
 
 test('una época sin fuente curada no lleva piedra en ninguna parte', () => {
-  const filas = filasDeFirme(1843)
+  const filas = filasDeFirme(1936)
   expect(filas).toHaveLength(4 * FILAS_FIRME)
   expect(esDePiedra(filas)([8968.2, 6839])).toBe(false)
 })
