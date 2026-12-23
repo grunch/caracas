@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { importarEjes, auditarExtremos } from './red-vial-1936.mjs'
 import { callesDeJesurun } from './red-vial-plaza-1843.mjs'
 import { transporte } from './red-vial-corredores.mjs'
 // Herramienta offline: no toca public/, reservas, casas ni la red moderna del sitio.
@@ -38,10 +39,12 @@ export async function documentoDelCatalogo() {
 export async function fuentesDePlanos() {
   const fuentes = {}
   for (const [anio, ruta] of Object.entries(PLANOS_DE_LA_RED)) fuentes[`plano${anio}`] = fuenteDeFicha(await leer(ruta), { anios: [Number(anio)], ruta })
+  const ruta = 'fuentes/mapas/1936-archiveorg-caracas-dcn-hoja2/ficha.json'
+  fuentes.plano1936b = fuenteDeFicha(await leer(ruta), { anios: [1936], ruta })
   return fuentes
 }
 
-export async function registroDelProyecto() {
+export async function registroDelProyecto({ nucleos = null } = {}) {
   const fuentes = await fuentesDePlanos()
   const calles = importarReferencias(await leer('tools/geo/referencias/1772-calles-1936.json'), await leer('tools/geo/calles-historicas.json'), fuentes)
   const puentes = importarPuentes(await leer('docs/puentes-guaire-calce.json'), fuentes)
@@ -55,7 +58,7 @@ export async function registroDelProyecto() {
   vieja.etapas = obra.etapas
   red.fuentes['atlas-varg'] = atlas.fuentes.varg
   vieja.cronologia.push({...obra.cronologia.find(c => c.tipo === 'obra' && c.fecha), fuentes:['atlas-varg']})
-  return validarRedVial(red)
+  return nucleos ? unirRegistros(red, importarEjes(nucleos, fuentes)) : validarRedVial(red)
 }
 
 const fila = (r) => ({
@@ -64,21 +67,30 @@ const fila = (r) => ({
 })
 
 export async function ejecutar(args) {
+  const conEjes = args.at(-1) === '--ejes-1936'
+  if (conEjes) args = args.slice(0, -1)
   const [accion, salida] = args
-  if (!['auditar', 'exportar', 'catalogo'].includes(accion) || args.length > 2 || (accion === 'exportar' && !salida)) throw new Error('uso: node tools/red-vial.mjs auditar | exportar <directorio> | catalogo')
+  if ((accion === 'catalogo' && conEjes) || !['auditar', 'exportar', 'catalogo'].includes(accion) || args.length > 2 || (accion === 'exportar' && !salida)) throw new Error('uso: node tools/red-vial.mjs auditar [--ejes-1936] | exportar <directorio> [--ejes-1936] | catalogo')
   if (accion === 'catalogo') {
     const { generado } = await documentoDelCatalogo()
     await writeFile(resolve(raiz, DOC_POSTERIOR), generado)
     return []
   }
-  const red = await registroDelProyecto()
+  const nucleos = conEjes ? await leer('public/datos/calles-1936.json') : null
+  const red = await registroDelProyecto({ nucleos })
   const faltas = proyeccionesIndebidas(red)
   if (faltas.length) throw new Error(`Tramos proyectados antes de su apertura: ${faltas.map((f) => `${f.tramo} en ${f.año}`).join(', ')}`)
   const resultados = ANIOS_RED.map((a) => redDeEpoca(red, a))
+  const revision = conEjes ? auditarExtremos(nucleos) : null
+  if (revision) {
+    const { nudosCompartidos, anillos, contactos, libres } = revision
+    console.log('1936', { nudosCompartidos, anillos: anillos.length, contactos: contactos.length, libres: libres.length })
+  }
   if (accion === 'exportar') {
     const destino = resolve(salida), publico = resolve(raiz, 'public')
     if (destino === publico || destino.startsWith(publico + '/')) throw new Error('Exportar primero fuera de public/: revisar cobertura antes de publicar')
     await mkdir(destino, { recursive: true })
+    if (revision) await writeFile(join(destino, 'extremos-1936.json'), JSON.stringify(revision, null, 2) + '\n')
     for (const r of resultados) await writeFile(join(destino, `red-${r.año}.json`), JSON.stringify(r, null, 2) + '\n')
   }
   const resumen = resultados.map(fila)
