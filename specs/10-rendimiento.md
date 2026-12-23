@@ -831,8 +831,10 @@ recuadro donde cae el punto. CPU del proceso gráfico por cuadro en la vista del
 | 1946 | 11.040 (11.030) | 10.670 (10.650) |
 
 Son un 3,4 % menos en las dos épocas, casi lo mismo que había agregado el #1017 (6.160 → 6.400 ms, medido igual). La
-máquina tenía otras tareas (carga 14 a 15 en 16 hilos), pero el mínimo y la mediana casi coinciden. Con GPU, 36 de 38 vistas de las seis épocas salen idénticas píxel a píxel; las otras dos difieren
-como mucho en 2 de 255 niveles. Un tramo nuevo ya no encarece los puntos lejanos.
+máquina tenía otras tareas (carga 14 a 15 en 16 hilos), pero el mínimo y la mediana casi coinciden. Con GPU el tiempo
+por cuadro no cambia, y 36 de 38 vistas de las seis épocas salen idénticas píxel a píxel; las otras dos difieren como
+mucho en 2 de 255 niveles. A cambio, la primera compilación en un equipo tarda unos 120 ms más (3.507 → 3.626, teléfono
+emulado con una RTX 2060); con los programas ya guardados no hay diferencia.
 
 **Teselas finas en color ([#763](https://github.com/grunch/caracas/pull/763)).** El modo color estable de 1772 a 1911 y de 1946 evita las cuatro teselas de 1936 en la vista cercana. El corte de 1936, la tinta, el fundido y la opción de planos conservan el detalle. [Comprobación de los seis cortes](../docs/teselas-color-663.md). Su medición es una corrida por rama en 1772, con el servidor de Vite: triángulos, llamadas y VRAM iguales a la base; los tiempos y el heap de una sola corrida no permiten comparar. El mismo PR trajo el prototipo offline de carga por zonas (§ 7).
 
