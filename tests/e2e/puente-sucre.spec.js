@@ -6,6 +6,10 @@ import { TIPOS_CASAS, cajaDeLaMuestra, fueraDeLaMuestra, hayDato, paqueteServido
 // El centro del tablero en metros del mundo (docs/puente-sucre-integracion.md)
 const CRUCE = { x: 369, z: 1299 }
 
+// Se prueba la malla y el render, sin medir píxeles. Reducir el lienzo y
+// conservar la pantalla de escritorio mantiene el perfil de calidad (#672).
+test.use({ viewport: { width: 640, height: 360 }, screen: { width: 1280, height: 720 } })
+
 test('en la calle Sur 7 se dibuja el Constitución en 1889 y el Sucre metálico en 1911, y nada más', async ({ page }) => {
   const errores = []
   page.on('pageerror', e => errores.push(e.message))

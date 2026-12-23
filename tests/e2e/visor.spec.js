@@ -4,6 +4,17 @@ import { decodificarArboles } from '../../src/arboles.js'
 import { HITOS_CON_HUELLAS } from '../../src/hitos/huellas.js'
 import { suprimirArbolesDeHitos } from '../../src/hitos/suprimir-arboles.js'
 
+// Pedir cuadros también con la cámara en reposo. Cuenta dibujos del visor,
+// no el tiempo que tardó en ejecutarse el código en la máquina de CI.
+async function dibujar(page, cantidad) {
+  const frame = await page.evaluate(n => {
+    const { renderer, pedirCuadro } = window.lab
+    pedirCuadro(n + 1)
+    return renderer.info.render.frame
+  }, cantidad)
+  await page.waitForFunction(([inicio, n]) => window.lab.renderer.info.render.frame >= inicio + n, [frame, cantidad])
+}
+
 test('el visor arranca y expone window.lab', async ({ page }) => {
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
@@ -21,7 +32,7 @@ test('no hay botón para levantar o acostar la ciudad, ni Espacio lo hace: se le
   await expect(page.locator('#botones')).not.toContainText(/Levantar|Acostar/)
   await page.locator('canvas').click({ position: { x: 20, y: 20 } })
   await page.keyboard.press('Space')
-  await page.waitForTimeout(500)
+  await dibujar(page, 2)
   expect(await page.evaluate(() => window.lab.ciudad.U.uOla.value)).toBe(0) // ?sinintro empieza quieta y sigue así
 })
 
@@ -50,13 +61,40 @@ test('al prender el color se pide la máscara de rótulos del plano, y sin ella 
   expect(await page.evaluate(() => window.lab.ciudad.U.uRotulos.value?.isTexture === true)).toBe(true)
 })
 
-test('Espacio sobre un botón con foco activa ese botón, no levanta la ciudad', async ({ page }) => {
-  await page.goto('/?sinintro')
-  await page.waitForFunction(() => window.lab?.ready === true)
-  await page.locator('#color').focus()
-  await page.keyboard.press('Space')
-  await expect(page.locator('#color')).toHaveAttribute('aria-pressed', 'true')
-  expect(await page.evaluate(() => window.lab.ciudad.U.uOla.value)).toBe(0)
+// Solo interacción. Los cambios de modo, shaders, medidas, transiciones y diseño
+// adaptable se siguen comprobando con su configuración original (#672).
+test.describe('interacción por teclado', () => {
+  test.use({ viewport: { width: 800, height: 600 }, reducedMotion: 'reduce' })
+
+  test('Espacio sobre un botón con foco activa ese botón, no levanta la ciudad', async ({ page }) => {
+    await page.goto('/?sinintro&liviano&sombras=0')
+    await page.waitForFunction(() => window.lab?.ready === true)
+    await page.locator('#color').focus()
+    await page.keyboard.press('Space')
+    await expect(page.locator('#color')).toHaveAttribute('aria-pressed', 'true')
+    expect(await page.evaluate(() => window.lab.ciudad.U.uOla.value)).toBe(0)
+  })
+
+  test('la H no hace nada con el foco en un botón', async ({ page }) => {
+    await page.goto('/?sinintro&liviano&sombras=0')
+    await page.waitForFunction(() => window.lab?.ready === true)
+    await page.locator('#color').focus()
+    await page.keyboard.press('KeyH')
+    await expect(page.locator('#hoy')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('con lo de hoy, los nombres de las calles se dibujan sobre la vista y se borran al apagarlo', async ({ page }) => {
+    await page.goto('/?sinintro&liviano&sombras=0')
+    await page.waitForFunction(() => window.lab?.ready === true)
+    const hay = await hayDato(page, 'datos/calles.bin', 'octet-stream')
+    test.skip(!hay, 'sin datos/calles.bin (dato pesado fuera de git)')
+    await page.evaluate(() => window.lab.cam.jump({ x: 0, z: 0, dist: 1200, yaw: 0, pitch: 1.3 }))
+    await page.keyboard.press('KeyH')
+    await page.waitForFunction(() => window.lab.calles?.cuantas > 0, null, { timeout: 60000 })
+    await expect(page.locator('#calles')).toHaveCSS('pointer-events', 'none')
+    await page.keyboard.press('KeyH')
+    await page.waitForFunction(() => window.lab.calles.cuantas === 0, null, { timeout: 60000 })
+  })
 })
 
 test('la H prende y apaga lo de hoy: botón, leyenda y estampa', async ({ page }) => {
@@ -75,14 +113,6 @@ test('la H prende y apaga lo de hoy: botón, leyenda y estampa', async ({ page }
   await expect(boton).toHaveAttribute('aria-pressed', 'false')
   await expect(leyenda).toBeHidden()
   await page.waitForFunction(() => window.lab.ciudad.U.uHoy.value === 0)
-})
-
-test('la H no hace nada con el foco en un botón', async ({ page }) => {
-  await page.goto('/?sinintro')
-  await page.waitForFunction(() => window.lab?.ready === true)
-  await page.locator('#color').focus()
-  await page.keyboard.press('KeyH')
-  await expect(page.locator('#hoy')).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('lo de hoy baja su textura de lejos la primera vez que se prende', async ({ page }) => {
@@ -210,25 +240,17 @@ test('el material de la ciudad compila con las fachadas, en tinta y en color', a
   expect(errores).toEqual([])
 })
 
-test('con lo de hoy, los nombres de las calles se dibujan sobre la vista y se borran al apagarlo', async ({ page }) => {
-  await page.goto('/?sinintro')
-  await page.waitForFunction(() => window.lab?.ready === true)
-  const hay = await hayDato(page, 'datos/calles.bin', 'octet-stream')
-  test.skip(!hay, 'sin datos/calles.bin (dato pesado fuera de git)')
-  await page.evaluate(() => window.lab.cam.jump({ x: 0, z: 0, dist: 1200, yaw: 0, pitch: 1.3 }))
-  await page.keyboard.press('KeyH')
-  await page.waitForFunction(() => window.lab.calles?.cuantas > 0, null, { timeout: 60000 })
-  await expect(page.locator('#calles')).toHaveCSS('pointer-events', 'none')
-  await page.keyboard.press('KeyH')
-  await page.waitForFunction(() => window.lab.calles.cuantas === 0, null, { timeout: 60000 })
-})
-
 test('sin ?planos carga el índice para1946 pero no pega hojas antiguas al abrir', async ({ page }) => {
   const pedidos = []
   page.on('request', (r) => pedidos.push(r.url()))
   await page.goto('/?sinintro')
   await page.waitForFunction(() => window.lab?.ready === true)
-  await page.waitForTimeout(1500)
+  // El índice se pide incluso sin crece.json. En ese caso no hay línea
+  // de tiempo, pero se deben comprobar igual las solicitudes de planos.
+  if (await hayDato(page, 'datos/crece.json', 'json')) {
+    await page.waitForFunction(() => window.lab.lineaDeTiempo)
+  }
+  await dibujar(page, 2)
   expect(pedidos.filter((u) => u.includes('plano/epocas.json'))).toHaveLength(1)
   expect(pedidos.filter((u) => /plano\/(1772|1843|1889|1911|1946)\/.*\.webp/.test(u))).toEqual([])
 })
@@ -273,8 +295,8 @@ test('en la vitrina, mover la vista con el teclado detiene el giro', async ({ pa
   const antes = await yaw()
   await expect.poll(yaw, { timeout: 10000 }).not.toBe(antes)
   await page.keyboard.press('ArrowLeft')
-  await page.waitForTimeout(200)
+  await dibujar(page, 1)
   const quieto = await yaw()
-  await page.waitForTimeout(800)
+  await dibujar(page, 4)
   expect(await yaw()).toBe(quieto)
 })
