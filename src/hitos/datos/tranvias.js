@@ -34,14 +34,17 @@ const MORRISON = 'Allen Morrison, «Los tranvías de Caracas» (copia de 2025): 
  * a lo largo en trozos cuyos triángulos no tienen ningún lado (tampoco la diagonal) de más de `lado` metros, para que
  * cada vértice tome su cota del relieve. Dos triángulos por
  * trozo: la franja no pasa por la triangulación general, que con una tira tan angosta haría astillas.
+ * `antes` y `despues`: el punto vecino del eje de la franja que llega o que sigue. Con él, las dos cortan su extremo
+ * por el mismo inglete y no queda una cuña entre ellas.
  */
-export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXIMO_M) {
+export function franjaDeEje(marco, eje, ancho = ANCHO_FRANJA_M, lado = LADO_MAXIMO_M, { antes, despues } = {}) {
   if (eje.length < 2) throw new Error(`franjaDeEje: un eje necesita al menos dos puntos (vino ${eje.length})`)
   const medio = ancho / 2 / METRO // en píxeles
   const normales = eje.slice(1).map((p, i) => normalDe(eje[i], p))
   const aMetros = aMetrosDelMarco(marco)
   const juntas = eje.map((p, i) => {
-    const [na, nb] = [normales[Math.max(0, i - 1)], normales[Math.min(normales.length - 1, i)]]
+    const na = normales[i - 1] ?? (antes ? normalDe(antes, p) : normales[0])
+    const nb = normales[i] ?? (despues ? normalDe(p, despues) : normales.at(-1))
     const [bx, by] = [na[0] + nb[0], na[1] + nb[1]]
     const coseno = cosenoMedioGiro(na, nb)
     const escala = medio / Math.max(coseno, 1 / INGLETE_MAXIMO)

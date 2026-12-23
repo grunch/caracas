@@ -20,7 +20,7 @@ La fecha de 1946 corresponde al vuelo.
 ## Centro y bordes
 
 Ejecutar `node tools/medir-corredores.mjs public/datos` con el paquete completo.
-El muestreo de eje y bordes cada 2 m incluye las juntas a ambos lados. En el paquete base,
+El muestreo de eje y bordes cada 2 m incluye las juntas a ambos lados. Dos franjas que comparten punto cortan su extremo por el mismo inglete, así que entre ellas no queda una cuña sin calle. En el paquete base,
 Agua Salud (428 secciones), Sucre (514, desde la Plaza La Libertad; 98 en El Nacimiento, 19 en Alcabala, 16 y 49 en la curva siguiente y 41 al oeste de Las Tinajitas) y San Martín (84, desde Alcabala hasta x 5200; 73 frente al Instituto Luis Razetti, y 139 al suroeste) no chocan con la rejilla, ni la plazoleta (635 puntos de una rejilla de 4 px).
 Al este de Catia el primer eje seguía el borde norte. Se corrigió hasta 16 m mirando la hoja,
 sin cambiar la reserva de casas. La «Sur Ocho» tenía 145 de 260 muestras de eje en conflicto y solo se exportaba; ahora las manzanas se abren para ella
