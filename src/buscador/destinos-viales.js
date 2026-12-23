@@ -5,6 +5,8 @@ const puntos = {
   'salida-sucre': [3200, 4602],
   'salida-sucre-nacimiento': [4395, 4932],
   'salida-sucre-alcabala': [4650, 4949],
+  'salida-sucre-curva': [4665, 4949.75],
+  'salida-sucre-agua-salud': [4775, 4975.25],
   'salida-espana-central': [1942, 5260],
   'salida-sucre-tinajitas-oeste': [6925, 5632],
   'salida-sucre-tinajitas': [7007, 5654],
