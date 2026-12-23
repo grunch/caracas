@@ -95,6 +95,11 @@ export async function ponerEpoca(pagina, año, epocas, { timeout = 60000 } = {})
   const indice = indiceDeAño(epocas, año)
   await pagina.evaluate((k) => window.lab.lineaDeTiempo.elegir(k), indice)
   await esperar(pagina, `la época de ${año} en el shader (uEpocaA = ${indice})`,
-    (k) => window.lab.ciudad.U.uEpocaA.value === k, indice, { timeout })
+    (k) => {
+      // si el sitio desistió y volvió a la época anterior, esperar más no sirve: se falla ya, con lo que dijo
+      const aviso = document.querySelector('#epocas .pie')?.textContent
+      if (aviso?.includes('Puedes volver a elegirla')) throw new Error(`el sitio volvió a la época anterior: ${aviso}`)
+      return window.lab.ciudad.U.uEpocaA.value === k
+    }, indice, { timeout })
   return indice
 }
