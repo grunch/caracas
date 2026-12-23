@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { comprobarIds, repartir } from './repartir.mjs'
 import { resumen } from './metricas.mjs'
 
-export function compararTandas(informes, pesos) {
+export function cargasPorTanda(informes, pesos) {
   comprobarIds([1, 2, 3, 4, 5], informes.map(i => i.tanda))
   const tiempos = new Map()
   const ids = informes.flatMap(i => i.esperadas)
@@ -27,7 +27,13 @@ export function compararTandas(informes, pesos) {
   return [4, 5, 6].map(cantidad => {
     const grupos = repartir([...tiempos.keys()], pesos, cantidad)
     if (grupos?.length !== cantidad) throw Error('Faltan pesos o archivos para la comparación')
-    const ms = grupos.map(g => g.archivos.reduce((s, f) => s + tiempos.get(f), 0))
+    return grupos.map(g => g.archivos.reduce((s, f) => s + tiempos.get(f), 0))
+  })
+}
+
+export function compararTandas(informes, pesos) {
+  return cargasPorTanda(informes, pesos).map(ms => {
+    const cantidad = ms.length
     const maximoMs = Math.max(...ms)
     return { cantidad, maximoMs, brechaMs: maximoMs - Math.min(...ms), totalMs: ms.reduce((a, b) => a + b, 0) }
   })

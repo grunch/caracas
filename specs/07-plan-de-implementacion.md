@@ -33,6 +33,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T10.CI3 | Selección en observación (#672) | T10.CI2 | Diff del PR completo y registro de exclusiones | ✅ fusionado #675 |
 | T10.CI4 | Coste de renderizado de las pruebas (#672) | T10.CI3 | Mantener interacciones y medir la ola de 1946 | ✅ fusionado #676 |
 | T10.CI20 | separar la continuidad de las manzanas y registrar el arranque de cada corte (#672) | T10.CI4 | Comprobar R13 por HTTP sin página, conservar las tres transiciones y repetir con la muestra original de 1946. | ✅ [PR #1022](https://github.com/grunch/caracas/pull/1022) |
+| T10.CI21 | simular la espera de Playwright con PR concurrentes (#672) | T10.CI19 | Incluir el coste de cada arranque en escenarios de 4, 5 y 6 tandas y rotar el orden de los PR. | 🔄 |
 | T10.CI5 | CI selectivo y resultado (#672) | T10.CI4 | Activación por perfil con control de cobertura | ✅ [PR #677](https://github.com/grunch/caracas/pull/677) fusionado |
 | T11 | **Pipeline reproducible**: `npm run datos` corre todo el pipeline de 1936 (y luego el de las épocas) con caché por paso y verifica conteos esperados | T08 | desde los `original.tif`, un comando regenera `public/` idéntico (hash) | ✅ #6 |
 | T12 | **Muestra de datos chica** para E2E y CI: un recorte de 1 km² alrededor de la plaza (plano, `.pak`, suelo) generado por el pipeline | T11 | los E2E corren en CI sin los datos pesados | ✅ #60: la muestra (`tools/muestra.mjs`) viaja como `muestra.tar.gz` en el release `datos-*` y el CI la baja con `npm run datos:bajar -- --muestra` |
