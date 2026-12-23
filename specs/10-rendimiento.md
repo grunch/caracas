@@ -669,18 +669,19 @@ A cambio no se ve nada antes: entre los 8 y los 14 s las dos versiones muestran 
 solo adelanta algo si en esos segundos se elige 1936: aparece a los 10 s y no a los 16 (una corrida, en tinta). La
 meta de −20 % hasta el centro sigue sin cumplirse.
 
-**Las máscaras de suelo y de rótulos, a 1024 al abrir: pendiente de decisión.** El centro no llega antes (16,0 s en
-ambas), pero en el teléfono emulado las casas terminan 5,4 s antes (50,0 → 44,6 s) y al abrir se bajan 6,38 MB en vez
-de 7,40. Es una cota superior, con máscaras reducidas a mano: hace falta publicar datos nuevos y revisar cómo se ven
-los bordes de calles y quebradas.
+**Las máscaras de suelo y de rótulos, a 1024 al abrir: descartado.** El centro no llega antes (16,0 s en ambas), pero
+en el teléfono emulado las casas terminan 5,4 s antes (50,0 → 44,6 s) y al abrir se bajan 6,38 MB en vez de 7,40. El
+[ensayo por canal](../docs/mascaras-663.md) mostró lo que cuesta: 24.173 de los 32.441 puntos de agua bajan del
+umbral y la ribera del Guaire se ve difusa, para ahorrar 840.166 bytes. Se mantiene la de 2048.
 
 **Sacar las fichas y los recorridos del JS de entrada: descartado.** Ahorra 108 kB, pero el primer clic en una ficha
 pasa de 17 a 465 ms y entrar a caminar, de 78 a 377 ms.
 
-**Carga por zonas: prototipo, sin adoptar.** El [prototipo offline](../docs/prototipo-zonas-663.md) compara las mallas del paquete publicado con 69 zonas y cuantifica sus márgenes, transferencia y CPU. Para adoptarlo falta validar la carga parcial y el movimiento en navegador.
+**Carga por zonas: descartado.** El [ensayo](../docs/prototipo-zonas-663.md) da las mismas mallas (245 de 245), pero en
+Chromium el valle por zonas tarda 14.892 ms en frío contra 12.763 del paquete entero y baja 397.940 bytes más.
 
 **Las metas del #663, al 16-12-2026.** El issue propone tres, para discutir después de la línea base, y ninguna está
-decidida ni cumplida. Comparado con la línea base de § 6 (teléfono emulado, mediana de cinco corridas), con la
+cumplida; quedan como referencia ([estado al 23-12-2026](../docs/cierre-rendimiento-663.md)). Comparado con la línea base de § 6 (teléfono emulado, mediana de cinco corridas), con la
 columna «esta rama» del [#711](https://github.com/grunch/caracas/pull/711), el último cambio del arranque, medido
 sobre `f2324eabd`:
 
