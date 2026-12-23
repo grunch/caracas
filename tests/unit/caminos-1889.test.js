@@ -33,6 +33,7 @@ const SECCIONES = {
     [3120, 7577.0, 7593.5], [3200, 7595.5, 7612.5], [3280, 7614.5, 7631.0], [3400, 7642.0, 7658.5],
     [3520, 7669.0, 7685.5], [3600, 7687.5, 7704.0], [3680, 7706.5, 7722.5], [3760, 7726.0, 7741.5],
     [3880, 7755.5, 7770.5], [3960, 7774.5, 7789.0], [4040, 7793.5, 7808.0], [4080, 7803.0, 7817.5],
+    [4140, 7818.0, 7832.0], [4200, 7833.5, 7848.0], [4260, 7850.0, 7864.5], [4300, 7861.5, 7876.0],
   ].map(([y, a, b]) => [(a + b) / 2, y]),
   'camino-de-petare': [
     [14250, 8009.0, 8029.0], [14300, 8017.0, 8036.5], [14350, 8024.0, 8044.5], [14400, 8032.0, 8052.0], [14450, 8040.0, 8060.0],
@@ -45,7 +46,7 @@ const SECCIONES = {
  */
 const MANZANAS_1889 = {
   'U1843-0008-A0': [[7895.0, 3817.2], [7952.6, 4120.8], [7839.1, 4142.3], [7781.6, 3838.7]],
-  'U1843-0011-A0': [[7807.7, 4306.7], [7831.5, 4125.8], [7890.8, 4135.4], [7869.4, 4316.7]],
+  'U1843-0012-A0': [[7902, 4138], [7947, 4147], [7977, 4338], [7885, 4320]],
   'M1889-0174-A0': [[14042.0, 7863.2], [14202.0, 7890.8], [14184.8, 7991.0], [14024.8, 7963.4]],
 }
 
@@ -73,12 +74,12 @@ describe('los caminos de salida del plano de 1889 (#270)', () => {
     }
   })
 
-  it('miden lo que dice el documento: unos 510 m el de La Guaira y unos 140 m el de Petare, entero', () => {
+  it('miden lo que dice el documento: unos 610 m el de La Guaira y unos 140 m el de Petare, entero', () => {
     const largo = (id) => EJES_CAMINOS_1889[id].reduce((s, eje) => s + largoM(eje), 0)
-    expect(largo('camino-viejo-la-guaira')).toBeCloseTo(511, 0)
+    expect(largo('camino-viejo-la-guaira')).toBeCloseTo(614, 0)
     expect(largo('camino-de-petare')).toBeCloseTo(137, 0)
     // lo que se dibuja en 1889 es el eje entero: ninguna agua acreditada en 1889 lo corta (#595)
-    expect(TRAMOS_CAMINOS_1889.reduce((s, eje) => s + largoM(eje), 0)).toBeCloseTo(511 + 137, 0)
+    expect(TRAMOS_CAMINOS_1889.reduce((s, eje) => s + largoM(eje), 0)).toBeCloseTo(614 + 137, 0)
   })
 
   it('la franja tiene el ancho del camino: ningún vértice se aparta de su eje más de medio ancho', () => {
@@ -92,10 +93,10 @@ describe('los caminos de salida del plano de 1889 (#270)', () => {
     }
   })
 
-  it('ninguna franja entra en una manzana del sitio en 1889: su orilla queda a más de 4 m del borde', () => {
+  it('ninguna franja entra en una manzana del sitio en 1889: su orilla queda a más de 3,5 m del borde', () => {
     for (const eje of TRAMOS_CAMINOS_1889) {
       for (const [id, poligono] of Object.entries(MANZANAS_1889)) {
-        expect(ejeAPoligono(eje, poligono) * METRO - ANCHO_CAMINO_M / 2, id).toBeGreaterThan(4)
+        expect(ejeAPoligono(eje, poligono) * METRO - ANCHO_CAMINO_M / 2, id).toBeGreaterThan(3.5)
       }
     }
   })

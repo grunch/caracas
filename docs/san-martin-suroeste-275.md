@@ -1,5 +1,8 @@
 # Avenida San Martín: al suroeste de la plazoleta de x 4790 (#275)
 
+> **Actualización.** La franja llega ahora a (4333,5, 9558,5), el último punto con las dos líneas; el cruce no tiene sección que medir
+> ([`calles-del-plano-275.md`](calles-del-plano-275.md)).
+
 En la [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) el rótulo «AVENIDA SAN MARTIN» baja desde la
 esquina de Alcabala hacia el suroeste ([`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md)). La franja
 de 16 m del visor (`san-martin` en `src/corredores.js`, [`san-martin-alcabala-275.md`](san-martin-alcabala-275.md))

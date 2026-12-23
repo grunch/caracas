@@ -72,7 +72,7 @@ describe('el camino de Catia del plano de 1843 (#270)', () => {
   })
 
   it('trae el camino de Catia, dentro de la hoja calzada de 1843, y el de Sabana Grande', () => {
-    expect(Object.keys(EJES_CAMINOS_1843)).toEqual(['camino-de-catia-1843', 'camino-de-sabana-grande-1843'])
+    expect(Object.keys(EJES_CAMINOS_1843)).toEqual(['camino-de-catia-1843', 'camino-de-sabana-grande-1843', 'camino-de-la-vega-1843'])
     const [x0, y0, x1, y1] = [6202, 4136, 11596, 9672] // el recorte de fuentes/derivados/1843/calzado.json
     for (const eje of tramosDe('camino-de-catia-1843')) {
       for (const [x, y] of eje) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `${x},${y}`).toBe(true)
@@ -99,7 +99,7 @@ describe('el camino de Catia del plano de 1843 (#270)', () => {
     const triangulos = caminos1843.partes[0].triangulos
     expect(triangulos.length).toBeGreaterThan(0)
     for (const t of triangulos) {
-      for (const v of t) expect(Math.min(...ejes.map((e) => aEje(v, e)))).toBeLessThan(ANCHO_CAMINO_M / 2 + 0.01)
+      for (const v of t) expect(Math.min(...ejes.map((e) => aEje(v, e)))).toBeLessThan(ANCHO_CAMINO_M / 2 + 0.02) // el inglete de un quiebre de 15°
       for (let i = 0; i < 3; i++) expect(Math.hypot(t[i][0] - t[(i + 1) % 3][0], t[i][1] - t[(i + 1) % 3][1])).toBeLessThanOrEqual(LADO_MAXIMO_M + 1e-9)
     }
   })
@@ -233,7 +233,7 @@ describe('el camino de Sabana Grande del plano de 1843 (#270)', () => {
 
 describe('las marcas y las fichas de los caminos de 1843 (#270)', () => {
   it('está en las marcas, es obra vial y vive solo en 1843', () => {
-    expect(MARCAS_CAMINOS_1843.map((m) => m.id)).toEqual(['camino-de-catia-1843', 'camino-de-sabana-grande-1843'])
+    expect(MARCAS_CAMINOS_1843.map((m) => m.id)).toEqual(['camino-de-catia-1843', 'camino-de-la-vega-1843', 'camino-de-sabana-grande-1843'])
     expect(MARCAS.filter((m) => MARCAS_CAMINOS_1843.includes(m))).toEqual([...MARCAS_CAMINOS_1843])
     for (const m of MARCAS_CAMINOS_1843) {
       expect([m.clase, m.nace, m.muere]).toEqual(['obra-vial', 2, 3])

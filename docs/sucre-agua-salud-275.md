@@ -1,5 +1,8 @@
 # Avenida Sucre: de x 4200 hacia Agua Salud (#275)
 
+> **Actualización.** La casa que entraba en la calle entre x 4200 y x 4221 se recorta ([`claros-viales.md`](claros-viales.md)) y la franja
+> empieza en (4200, 4906), sin hueco ([`calles-del-plano-275.md`](calles-del-plano-275.md)). Lo que sigue cuenta el paso anterior.
+
 En la [hoja DCN de 1936](https://archive.org/details/WCWdb_18053) el rótulo «AVENIDA SUCRE» sigue al este de la franja
 medida hacia Agua Salud, con las letras «S U C R E» entre x 4100 y x 4670 del mosaico
 ([`caminos-avenidas-evidencia.md`](caminos-avenidas-evidencia.md)). Hasta este cambio la franja del visor

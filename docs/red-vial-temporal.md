@@ -29,6 +29,7 @@ al pipeline; no publicar estos archivos como reemplazo de las redes existentes.
 | `nombre` | El rótulo del documento de **esa** época | `null`: el documento no lo rotula o nadie lo transcribió |
 | `contradicciones` | Afirmaciones enfrentadas, cada una con su fuente, y si siguen `pendiente` o están `resuelta` (con su `resolucion`) | Lista vacía |
 | `puntos`, `ancho_m`, `error_m` | El eje en píxeles del mosaico, el ancho que da el documento y el error del calce | `ancho_m` y `error_m` admiten `null`; sin eje, `medible: false` |
+| `secciones` | Las demás secciones medidas de la vía en ese corte: `id`, `puntos`, `ancho_m`, `lectura` y, si se sabe, `error_m` | Opcional; ids sin repetir. La etapa lleva la sección principal |
 | `recorte` | La caja del documento donde se lee, `{caja: [x0, y0, x1, y1]}` | `null` |
 
 La fecha del documento y la del hecho son cosas distintas y el validador las cruza: **un

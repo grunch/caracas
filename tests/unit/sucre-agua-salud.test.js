@@ -42,7 +42,8 @@ test('la Sucre de 1936 sigue al este de x 4200 en dos tramos: El Nacimiento (12 
   expect(nacimiento.slice(1, 4)).toEqual(['Avenida Sucre (El Nacimiento)', 1936, 12])
   expect(alcabala.slice(1, 4)).toEqual(['Avenida Sucre (Alcabala)', 1936, 16])
   expect(nacimiento[4]).toEqual([
-    [4225, 4914],
+    [4200, 4906],
+    [4243, 4913.5],
     [4290, 4921],
     [4350, 4928],
     [4395, 4932],
@@ -55,11 +56,10 @@ test('la Sucre de 1936 sigue al este de x 4200 en dos tramos: El Nacimiento (12 
   ])
 })
 
-test('los tramos nuevos no tocan el ya medido y se juntan en la calle transversal de x 4580', () => {
-  // El tramo de 9,5 m sigue terminando en x 4200. Entre x 4200 y x 4221 una casa del paquete entra unos 3 m en la
-  // calle que dibuja el plano: la franja nueva empieza en el primer perfil al este, x 4225.
-  expect(tramo('sucre')[4].at(-1)).toEqual([4200, 4913])
-  expect(tramo('sucre-nacimiento')[4][0][0]).toBe(4225)
+test('los tramos se juntan en x 4200 y en la calle transversal de x 4580', () => {
+  // La casa que entraba en la calle entre x 4200 y x 4221 se recorta (tools/claros-viales.mjs): los dos tramos se juntan.
+  expect(tramo('sucre')[4].at(-1)).toEqual([4200, 4906])
+  expect(tramo('sucre-nacimiento')[4][0]).toEqual([4200, 4906])
   expect(tramo('sucre-nacimiento')[4].at(-1)[0]).toBe(tramo('sucre-alcabala')[4][0][0])
   // En x 4650 acaba la sección de 16 m. La curva empieza allí con 14 m.
   expect(tramo('sucre-alcabala')[4].at(-1)[0]).toBe(4650)

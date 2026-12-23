@@ -461,7 +461,7 @@
      "error_m": null,
      "medible": false,
      "recorte": null,
-     "lectura": "«id. de la Vega», con una cruz por signo. La + está en el facsímil hacia (1782, 3665), en el marco oeste, sobre el camino de dos líneas que sale de San Juan hacia el oeste-suroeste, unos 540 m al oeste del recorte calzado: no tiene posición en el mosaico de 1936 y no se dibuja (docs/caminos-1843.md)."
+     "lectura": "«id. de la Vega», con una cruz por signo. La + está en el facsímil hacia (1782, 3665), en el marco oeste, sobre el camino de dos líneas que sale de San Juan hacia el oeste-suroeste, unos 540 m al oeste del recorte calzado: esa parte no tiene posición en el mosaico de 1936 y no se dibuja. El sitio dibuja el tramo de dentro del recorte, de x 6202 a x 6725 (docs/caminos-1843.md)."
     },
     {
      "anio": 1911,
@@ -487,12 +487,12 @@
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": "Sur Ocho",
      "contradicciones": [],
-     "ancho_m": 13,
+     "ancho_m": 11.5,
      "error_m": 1,
-     "puntos": [[5830,8815],[6080,8756],[6458,8530],[6670,8300]],
+      "puntos": [[5830,8815.2],[6114.1,8745.3],[6144.9,8735.8],[6203.9,8711.8],[6248.1,8690.1],[6296.1,8657.1],[6384,8590],[6459.4,8527.3],[6532,8432.2],[6561.1,8401.1],[6668.1,8330.1],[6690,8315.6]],
      "medible": true,
      "recorte": {"caja":[5700,8250,6900,8950]},
-     "lectura": "«Sur Ocho» de la Plaza Italia (5760, 8830) a la de Capuchinos (6800, 8330), con la esquina «Cruz de la Vega» en (6230, 8700). Entre fachadas mide unos 13 m: 13,5 m en x 6080 y 12,4 m en y 8530, leídos a ojo a tres aumentos. Que sea el camino de La Vega lo dice FAC [7]; el eje L1772-0083 no la sigue: la cruza en «Cruz de la Vega», corre unos 35 m al norte de ella hacia el oeste y al este termina dentro de una manzana."
+     "lectura": "«Sur Ocho» de la Plaza Italia (5760, 8830) a la de Capuchinos (6800, 8330), con la esquina «Cruz de la Vega» en (6230, 8700). De línea a línea, setenta y cinco perfiles cada 6 m dan una mediana de 11,9 m (de 10,5 a 12,9 entre el p10 y el p90; docs/calles-del-plano-275.md); la lectura a ojo de antes daba 13 m. Que sea el camino de La Vega lo dice FAC [7]; el eje L1772-0083 no la sigue: la cruza en «Cruz de la Vega», corre unos 40 m al norte de ella hacia el oeste y al este termina dentro de una manzana."
     },
     {
      "anio": 1946,
@@ -1116,12 +1116,22 @@
      "fecha_hecho": {"tipo":"levantamiento","desde":1936,"hasta":1936},
      "nombre": "Avenida Sucre",
      "contradicciones": [],
-     "ancho_m": 9.5,
+     "ancho_m": 11,
      "error_m": 1,
-     "puntos": [[2275,4411],[2400,4438],[2500,4461],[2600,4480],[2800,4522],[3200,4602],[3470,4664],[3600,4720],[3820,4820],[4000,4862],[4200,4913]],
+      "puntos": [[2838,4530.5],[3215,4602],[3402,4646.5],[3537,4687.5],[3680,4752.5],[3786,4807.5],[3838,4827],[3927,4850],[4061,4877.5],[4200,4906]],
+      "secciones": [
+        {"id":"sucre-plaza-la-libertad","ancho_m":9.5,"puntos":[[2275,4411],[2400,4438],[2500,4461],[2600,4480],[2838,4530.5]],"lectura":"doce perfiles, de 8,31 a 10,27 m (docs/sucre-catia-plaza-275.md)"},
+        {"id":"sucre-nacimiento","ancho_m":12,"puntos":[[4200,4906],[4243,4913.5],[4290,4921],[4350,4928],[4395,4932],[4475,4938],[4580,4943]],"lectura":"once perfiles, de 11,43 a 13,21 m (docs/sucre-agua-salud-275.md)"},
+        {"id":"sucre-alcabala","ancho_m":16,"puntos":[[4580,4940],[4650,4949]],"lectura":"cuatro perfiles, de 15,37 a 16,37 m (docs/sucre-agua-salud-275.md)"},
+        {"id":"sucre-curva","ancho_m":14,"puntos":[[4650,4949],[4653.5,4949.45],[4665,4949.75],[4675,4952.75],[4681,4955.05],[4685,4956]],"lectura":"el borde sur se interpola (docs/sucre-agua-salud-275.md)"},
+        {"id":"sucre-agua-salud","ancho_m":16,"puntos":[[4685,4956],[4725,4965.5],[4775,4975.25],[4790,4980],[4810,4987.5],[4820,4990.5],[4840,4996]],"lectura":"el borde sur se interpola hasta x 4725 (docs/sucre-agua-salud-275.md)"},
+        {"id":"sucre-diego-de-losada","ancho_m":10.5,"puntos":[[6195,5320],[6253,5350],[6311.5,5381],[6379,5427],[6408,5451],[6453.5,5486],[6480.5,5508],[6523.5,5541],[6552.5,5555.5],[6601,5561],[6676,5569],[6770,5583.5],[6825,5602.5]],"lectura":"de 9,5 a 12,5 m de línea a línea (docs/las-tinajitas-275.md)"},
+        {"id":"sucre-tinajitas-oeste","ancho_m":11,"puntos":[[6825,5602.5],[6870,5616],[6925,5632],[6950,5639],[6960,5640]],"lectura":"seis perfiles, de 12,21 a 12,52 m (docs/sucre-tinajitas-oeste-275.md)"},
+        {"id":"sucre-tinajitas","ancho_m":12.5,"puntos":[[6960,5640],[7007,5654],[7053,5669]],"lectura":"de 12,71 a 12,95 m entre x 6955 y x 6975 (docs/las-tinajitas-275.md)"}
+      ],
      "medible": true,
      "recorte": {"caja":[2100,4350,4300,5100]},
-     "lectura": "Rótulo «AVENIDA SUCRE» desde la Plaza La Libertad (2180, 4450) hacia el este, hasta pasar (4000, 5000); edificada a trechos, con la Capilla de Catia y el depósito del MOP sobre ella; las casas quedan detrás de las dos líneas que dibuja el plano, sin línea de fachada continua. El eje y el ancho de esta etapa son los de la franja de 9,5 m, de x 2275 a x 4200. De x 2275 a x 2575, doce perfiles de la tinta, de línea a línea, dan de 8,31 a 10,27 m (mediana 8,92 m; docs/sucre-catia-plaza-275.md). En x 2600 el eje interpolado pasa por y 4480. En x 2620 se miden 10,51 m entre centros y 9,78 m entre caras interiores frente a la estimación visual anterior de 8,8 m. El perfil da 10,5 m en x 2625. Al este de x 2630 queda la lectura a ojo de 10 m en x 3800 (docs/sucre-catia-plaza-275.md). Hacia Agua Salud el plano la dibuja más ancha, en tramos con su propia franja: 12 m de x 4225 a x 4580, frente a «El Nacimiento» (once perfiles, de 11,43 a 13,21 m), y 16 m de x 4580 a x 4650, frente a «Alcabala» (cuatro perfiles entre x 4600 y x 4675, de 15,37 a 16,37 m; docs/sucre-agua-salud-275.md). La curva continúa con 14 m de x 4650 a x 4685 y 16 m de x 4685 a x 4840. El borde sur se interpola hasta x 4725. La franja deja libres el intervalo de x 4200 a x 4225 y la bifurcación al este de x 4840. El mismo rótulo vuelve en Las Tinajitas, de (6150, 5300) a (6550, 5560), junto a la placita «Diego de Losada»: allí la avenida tiene 11 m de x 6825 a x 6960 (seis perfiles, de 12,21 a 12,52 m; la franja es más angosta que el plano porque las casas del paquete pisan la calle; docs/sucre-tinajitas-oeste-275.md) y 12,5 m de x 6960 a x 7053 (docs/las-tinajitas-275.md; la lectura cada 5 px da de 12,71 a 12,95 m entre x 6955 y x 6975). Al oeste de x 6825 no hay perfiles."
+     "lectura": "Rótulo «AVENIDA SUCRE» desde la Plaza La Libertad (2180, 4450) hacia el este, hasta pasar (4000, 5000); edificada a trechos, con la Capilla de Catia y el depósito del MOP sobre ella; las casas quedan detrás de las dos líneas que dibuja el plano, sin línea de fachada continua. El eje y el ancho de esta etapa son los de la franja de 11 m, de x 2838 a x 4200: treinta y dos perfiles entre x 2600 y x 4206 dan una mediana de 11,75 m (docs/calles-del-plano-275.md). Las demás secciones van en `secciones`. Junto a la plaza es más angosta, 9,5 m de x 2275 a x 2838. De x 2275 a x 2575, doce perfiles de la tinta, de línea a línea, dan de 8,31 a 10,27 m (mediana 8,92 m; docs/sucre-catia-plaza-275.md). En x 2620 se miden 10,51 m entre centros; el perfil da 10,5 m en x 2625. Hacia Agua Salud el plano la dibuja más ancha, en tramos con su propia franja: 12 m de x 4200 a x 4580, frente a «El Nacimiento» (once perfiles, de 11,43 a 13,21 m), y 16 m de x 4580 a x 4650, frente a «Alcabala» (cuatro perfiles entre x 4600 y x 4675, de 15,37 a 16,37 m; docs/sucre-agua-salud-275.md). La curva continúa con 14 m de x 4650 a x 4685 y 16 m de x 4685 a x 4840. El borde sur se interpola hasta x 4725. La franja deja libre la bifurcación al este de x 4840. El mismo rótulo vuelve en Las Tinajitas, de (6150, 5300) a (6550, 5560), junto a la placita «Diego de Losada»: allí la avenida tiene 11 m de x 6825 a x 6960 (seis perfiles, de 12,21 a 12,52 m; la franja es más angosta que el plano porque las casas del paquete pisan la calle; docs/sucre-tinajitas-oeste-275.md) y 12,5 m de x 6960 a x 7053 (docs/las-tinajitas-275.md; la lectura cada 5 px da de 12,71 a 12,95 m entre x 6955 y x 6975). Al oeste, 10,5 m de x 6195 a x 6825, de 9,5 a 12,5 m de línea a línea."
     },
     {
      "anio": 1946,
@@ -1251,7 +1261,7 @@
      "error_m": null,
      "medible": false,
      "recorte": {"caja":[4200,8700,5700,9700]},
-     "lectura": "La calle con el tranvía en rojo sigue al suroeste de la «Alcabala Palo Grande» (5450, 8850) hasta (4300, 9530), y pasa por el «Pte. Los Suspiros» (4900, 9150). No rotula la calle."
+     "lectura": "La calle con el tranvía en rojo sigue al suroeste de la «Alcabala Palo Grande» (5450, 8850) hasta (4300, 9530), y pasa por el «Pte. Los Suspiros» (4900, 9150). No rotula la calle. De línea a línea mide 19 m (veintinueve perfiles entre x 4649 y x 5391, de 18 a 20 m), pero es el signo del plano y no se toma como ancho: con el mismo método, las calles del casco dan 15,5 m en 1911 y 7,5 m en 1936 (docs/calles-del-plano-275.md)."
     },
     {
      "anio": 1936,
@@ -1265,9 +1275,13 @@
      "ancho_m": 13.5,
      "error_m": 1,
      "puntos": [[5500,8986],[5400,9023],[5300,9060.25],[5200,9096.5]],
+      "secciones": [
+        {"id":"san-martin-razetti","ancho_m":12,"puntos":[[5200,9096.5],[5100,9138],[5000,9180.5],[4950,9202]],"lectura":"veintiún perfiles, de 11,55 a 12,63 m (docs/san-martin-plazoleta-275.md)"},
+        {"id":"san-martin-suroeste","ancho_m":11,"puntos":[[4790,9272.5],[4700,9316.75],[4550,9388.25],[4500,9419.75],[4450,9459.75],[4400,9503],[4375,9524.75],[4355,9541],[4333.5,9558.5]],"lectura":"diecisiete perfiles, de 9,87 a 12,90 m (docs/san-martin-suroeste-275.md)"}
+      ],
      "medible": true,
      "recorte": {"caja":[4600,8300,6850,9600]},
-     "lectura": "Rótulo «AVENIDA SAN MARTIN» al suroeste de la esquina Alcabala, de (5400, 9000) a (4700, 9500), frente a la Casa de Maternidad. El eje y el ancho de esta etapa son los del tramo de la esquina de Alcabala a x 5200: veinticinco perfiles de la tinta, de línea a línea, dan de 12,69 a 13,83 m (media 13,37 m), y la franja tiene 13,5 m, con el eje por el punto medio de las dos líneas (docs/san-martin-alcabala-275.md). Más al suroeste la calle es más angosta: 12 m de x 5200 a x 4950, frente al Instituto Luis Razetti (veintiún perfiles, de 11,55 a 12,63 m), luego la plazoleta de x 4790–4950, que se dibuja por su contorno (docs/san-martin-plazoleta-275.md), y 11 m de x 4790 al cruce de x 4355 (diecisiete perfiles, de 9,87 a 12,90 m; docs/san-martin-suroeste-275.md). La lectura a ojo de antes, sobre una rejilla ampliada, daba más ancho, y los perfiles de la tinta no lo confirman (docs/san-martin-alcabala-275.md § La lectura anterior). Al noreste, de la Plaza Italia a Capuchinos, la misma vía se rotula «Sur Ocho»."
+     "lectura": "Rótulo «AVENIDA SAN MARTIN» al suroeste de la esquina Alcabala, de (5400, 9000) a (4700, 9500), frente a la Casa de Maternidad. El eje y el ancho de esta etapa son los del tramo de la esquina de Alcabala a x 5200: veinticinco perfiles de la tinta, de línea a línea, dan de 12,69 a 13,83 m (media 13,37 m), y la franja tiene 13,5 m, con el eje por el punto medio de las dos líneas (docs/san-martin-alcabala-275.md). Más al suroeste la calle es más angosta: 12 m de x 5200 a x 4950, frente al Instituto Luis Razetti (veintiún perfiles, de 11,55 a 12,63 m), luego la plazoleta de x 4790–4950, que se dibuja por su contorno (docs/san-martin-plazoleta-275.md), y 11 m de x 4790 a x 4333 (diecisiete perfiles, de 9,87 a 12,90 m; docs/san-martin-suroeste-275.md). Al oeste de x 4325 la casa del norte termina y la avenida se abre al cruce: solo queda la línea sur, y no hay ancho que medir (docs/calles-del-plano-275.md). La lectura a ojo de antes, sobre una rejilla ampliada, daba más ancho, y los perfiles de la tinta no lo confirman (docs/san-martin-alcabala-275.md § La lectura anterior). Al noreste, de la Plaza Italia a Capuchinos, la misma vía se rotula «Sur Ocho»."
     },
     {
      "anio": 1946,

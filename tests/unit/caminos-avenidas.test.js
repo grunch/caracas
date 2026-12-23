@@ -106,8 +106,8 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
     const [[ax, ay], [bx, by]] = [surOcho[1], surOcho[2]]
     const lado = ([x, y]) => Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax))
     expect(lado(eje[0]) * lado(eje.at(-1))).toBe(-1)
-    // y a unos 35 m de ella hacia el oeste
-    expect(Math.round(distanciaAlEje(eje[2], surOcho) / 5) * 5).toBe(35)
+    // y a unos 40 m de ella hacia el oeste
+    expect(Math.round(distanciaAlEje(eje[2], surOcho) / 5) * 5).toBe(40)
     // que la «Sur Ocho» sea el camino de La Vega lo dice FAC, no el plano: queda como inferida
     expect(etapa('camino:la-vega', 1936).certeza).toBe('inferida')
   })
@@ -164,7 +164,7 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
       expect(etapa(id, 1946).ancho_m, `${id} 1946: el plano reducido no deja medir`).toBeNull()
       expect(t.desconocido.join(' '), id).toMatch(/ancho anterior a 195[24]: ningún documento escrito lo da; el plano de 1936 sí lo deja medir/)
     }
-    expect([etapa('avenida:sucre', 1936).ancho_m, etapa('avenida:san-martin', 1936).ancho_m, etapa('camino:la-vega', 1936).ancho_m]).toEqual([9.5, 13.5, 13])
+    expect([etapa('avenida:sucre', 1936).ancho_m, etapa('avenida:san-martin', 1936).ancho_m, etapa('camino:la-vega', 1936).ancho_m]).toEqual([11, 13.5, 11.5])
     expect(posteriores.find((t) => t.id === 'moderno:sucre-tercer-tramo-1952').desde).toBe(1952)
     expect(posteriores.find((t) => t.id === 'moderno:san-martin-ampliacion-1954').desde).toBe(1954)
   })
@@ -197,7 +197,7 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
   const coma = (n) => String(n).replace('.', ',')
   const franja = (id) => salidas.find(([clave]) => clave === id)
 
-  it('la etapa de 1936 de la Sucre es la franja medida desde la Plaza La Libertad, con el eje y el ancho del visor', () => {
+  it('la etapa de 1936 de la Sucre es la franja medida de Cútira, con el eje y el ancho del visor', () => {
     const e36 = etapa('avenida:sucre', 1936)
     const [, , anio, ancho, eje] = franja('sucre')
     expect([e36.ancho_m, e36.puntos]).toEqual([ancho, eje])
@@ -206,9 +206,19 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
     for (const [x, y] of e36.puntos) expect(x >= x0 && x <= x1 && y >= y0 && y <= y1, `(${x}, ${y})`).toBe(true)
   })
 
+  it('cada sección de 1936 que no es la principal queda en el registro con el eje y el ancho del visor', () => {
+    const otras = (prefijo) => salidas.filter(([id, , anio]) => id.startsWith(prefijo) && id !== prefijo && anio === 1936)
+      .map(([id, , , ancho, eje]) => [id, ancho, eje])
+    for (const [tramo, prefijo] of [['avenida:sucre', 'sucre'], ['avenida:san-martin', 'san-martin']]) {
+      const { secciones } = etapa(tramo, 1936)
+      expect(secciones.map((s) => [s.id, s.ancho_m, s.puntos]).sort(), tramo).toEqual(otras(prefijo).sort())
+      for (const s of secciones) expect(s.lectura, s.id).toMatch(/docs\/.*\.md/)
+    }
+  })
+
   it('la lectura de 1936 de la Sucre nombra cada tramo que el visor dibuja aparte, con su ancho, sus extremos y sus perfiles', () => {
     const { lectura } = etapa('avenida:sucre', 1936)
-    for (const id of ['sucre-nacimiento', 'sucre-alcabala', 'sucre-curva', 'sucre-agua-salud', 'sucre-tinajitas-oeste', 'sucre-tinajitas']) {
+    for (const id of ['sucre-plaza-la-libertad', 'sucre-nacimiento', 'sucre-alcabala', 'sucre-curva', 'sucre-agua-salud', 'sucre-diego-de-losada', 'sucre-tinajitas-oeste', 'sucre-tinajitas']) {
       const [, , anio, ancho, eje] = franja(id)
       expect(anio, id).toBe(1936)
       expect(lectura, id).toContain(`${coma(ancho)} m de x ${eje[0][0]} a x ${eje.at(-1)[0]}`)
@@ -225,7 +235,7 @@ describe('caminos de salida, alcabalas y avenidas del oeste (#270, #275)', () =>
     expect(fila).toBeDefined()
     const [, secciones, ancho] = fila.split(' | ')
     for (const texto of ['8,31–10,27 m', '11,43–13,21 m', '15,37–16,37 m', '12,21–12,52 m', '10,5 m en x 2625']) expect(secciones).toContain(texto)
-    expect(ancho).toMatch(/^9,5 m hasta x 4200/)
+    expect(ancho).toMatch(/^9,5 m hasta x 2838/)
     for (const texto of ['12 m', '16 m', '11 m', '12,5 m']) expect(ancho).toContain(texto)
   })
 

@@ -37,7 +37,7 @@ export const salidas = [
     ],
   ],
   // Al este se ensancha. Treinta y dos perfiles de 1936 en docs/calles-del-plano-275.md.
-  ['sucre', 'Avenida Sucre', 1936, 11.5, [
+  ['sucre', 'Avenida Sucre', 1936, 11, [
     [2838, 4530.5], [3215, 4602], [3402, 4646.5], [3537, 4687.5], [3680, 4752.5], [3786, 4807.5], [3838, 4827],
     [3927, 4850], [4061, 4877.5], [4200, 4906],
   ]],

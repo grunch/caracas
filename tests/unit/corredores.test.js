@@ -6,7 +6,7 @@ import { VIAS } from '../../src/hitos/datos/ferrocarriles-vias.js'
 test('El registro no adelanta los ensanches ni prolonga el servicio del Paraíso', async () => {
   const { tramos } = await registroDelProyecto()
   const etapas = (id) => tramos.find((t) => t.id === id).etapas
-  expect(etapas('salida:sucre').map((e) => [e.anio, e.ancho_m])).toEqual([
+  expect(etapas('salida:sucre-plaza-la-libertad').map((e) => [e.anio, e.ancho_m])).toEqual([
     [1936, 9.5],
     [1946, 9.5],
   ])
@@ -43,11 +43,14 @@ test('presupuesto del transporte', () => {
   const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
   // El presupuesto anterior se mantiene para los demás corredores.
   const curva = ['salida-sucre-curva', 'salida-sucre-agua-salud']
-  const anteriores = corredores.filter(h => !curva.includes(h.id))
+  // Las calles de 1936 que el plano deja medir y que antes tapaba una manzana, o que no tenían perfiles (#275)
+  const abiertas = ['salida-vega', 'salida-sucre-diego-de-losada']
+  expect(construirHitos(corredores.filter(h => abiertas.includes(h.id)), coords).indices.length / 3).toBeLessThanOrEqual(484)
+  const anteriores = corredores.filter(h => !curva.includes(h.id) && !abiertas.includes(h.id))
   const nuevos = corredores.filter(h => curva.includes(h.id))
   expect(nuevos).toHaveLength(2)
   expect(construirHitos(nuevos, coords).indices.length / 3).toBeLessThanOrEqual(34 + 82)
-  expect(construirHitos(anteriores, coords).indices.length / 3).toBeLessThanOrEqual(1732 + 76 + 28 + 132 + 72 + 128 + 46 + 70 + 107) // Dos cuadras de la avenida España, 76 triángulos; Las Tinajitas, 28; la San Martín hasta Alcabala, 132; la Sucre desde la Plaza La Libertad, 72; la Sucre hacia Agua Salud, 128; la Sucre al oeste de Las Tinajitas, 46; la San Martín al suroeste de la plazoleta, 136, menos 66 de recortar la de 16 m en x 4790; la franja de 12 m frente al Instituto Luis Razetti y la plazoleta, menos el tramo de 16 m de x 5200 a x 4790, 107.
+  expect(construirHitos(anteriores, coords).indices.length / 3).toBeLessThanOrEqual(1732 + 76 + 28 + 132 + 72 + 128 + 46 + 70 + 107 + 12) // Dos cuadras de la avenida España, 76 triángulos; Las Tinajitas, 28; la San Martín hasta Alcabala, 132; la Sucre desde la Plaza La Libertad, 72; la Sucre hacia Agua Salud, 128; la Sucre al oeste de Las Tinajitas, 46; la San Martín al suroeste de la plazoleta, 136, menos 66 de recortar la de 16 m en x 4790; la franja de 12 m frente al Instituto Luis Razetti y la plazoleta, menos el tramo de 16 m de x 5200 a x 4790, 107; unir la Sucre en x 4200 y llevar la San Martín al cruce de x 4333, 12.
 })
 
 import { radioLocal } from '../../tools/red-vial-corredores.mjs'
