@@ -17,8 +17,8 @@ import { vectorSol } from './luz.js'
 
 /** Los colores van en sRGB (como se ven); el shader los recibe lineales. */
 const EN_COLOR = Object.freeze({
-  cenit: 0x5a9be0, // el celeste de la eterna primavera
-  horizonte: 0xd3e2ee, // claro y un poco brumoso, como el valle a lo lejos
+  cenit: 0x226cdc, // el celeste de la eterna primavera
+  horizonte: 0xaed3f2, // claro y un poco brumoso, como el valle a lo lejos
   sol: 0xfff7e6, // blanco tibio, sin pasar de 1: no encandila
   nube: 0xffffff,
   sombraNube: 0xc9d3de,
@@ -36,7 +36,8 @@ export const CIELO = Object.freeze({
   color: EN_COLOR,
   tinta: EN_TINTA,
   trazo: Object.freeze({ color: 0x5a4a3a, nube: 0.45, sol: 0.55 }), // el sepia de los bordes, solo en tinta
-  curva: 3.2, // cuánto baja el cenit hacia el horizonte (más, más franja clara)
+  curva: 3.2, // en tinta se conserva el papel del horizonte
+  curvaColor: 6.8, // a pie el celeste se alcanza justo sobre los tejados
   disco: 0.75, // radio del disco del sol, en grados
   borde: 0.35, // lo que tarda en desvanecerse su borde, en grados
   halo: Object.freeze({ fuerza: 0.32, grados: 3.5 }), // la corona cercana, tenue
@@ -103,7 +104,8 @@ export function nubosidad([x, y, z]) {
 export function colorDelCielo(dir, { sol = vectorSol(), color = 1 } = {}) {
   const tono = (k) => mezclar(lineal(CIELO.tinta[k]), lineal(CIELO.color[k]), color)
   const arriba = sujetar(dir[1])
-  const fondo = mezclar(tono('cenit'), tono('horizonte'), (1 - arriba) ** CIELO.curva)
+  const curva = CIELO.curva + color * (CIELO.curvaColor - CIELO.curva)
+  const fondo = mezclar(tono('cenit'), tono('horizonte'), (1 - arriba) ** curva)
   const cos = punto(dir, sol)
   const conSol = mezclar(fondo, tono('sol'), brilloDelSol(cos))
   const nube = mezclar(tono('sombraNube'), tono('nube'), sujetar(0.55 + 0.45 * cos))
@@ -162,7 +164,8 @@ const FRAGMENTO = /* glsl */ `
   void main() {
     vec3 d = normalize(vDir);
 ${TONOS.map((k) => `    vec3 ${k} = mix(uTinta_${k}, uColor_${k}, uColor);`).join('\n')}
-    vec3 c = mix(cenit, horizonte, pow(1.0 - clamp(d.y, 0.0, 1.0), ${f(CIELO.curva)}));
+    float curva = mix(${f(CIELO.curva)}, ${f(CIELO.curvaColor)}, uColor);
+    vec3 c = mix(cenit, horizonte, pow(1.0 - clamp(d.y, 0.0, 1.0), curva));
     float cosSol = dot(d, uSol);
     c = mix(c, sol, brilloDelSol(cosSol));
     vec3 laNube = mix(sombraNube, nube, clamp(0.55 + 0.45 * cosSol, 0.0, 1.0));

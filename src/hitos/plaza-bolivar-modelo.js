@@ -14,7 +14,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
   const plaza=new T.Group();plaza.name=`Plaza Bolívar ${anio}`;
   const capas={};for(const n of ['suelo','arquitectura','cubiertas','mercado','monumento','jardines','arbolado','mobiliario']){capas[n]=new T.Group();capas[n].name=n;plaza.add(capas[n]);}
   const mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,roughness:metalness?.55:.92,metalness});
-  const m={piedra:mat('#b7aa91'),cal:mat('#e6d9ba'),teja:mat('#995a40'),tierra:mat('#ba9e75'),piso:mat('#d4c6a5'),oscuro:mat('#aaa18d'),hierro:mat('#253e38',.65),bronce:mat('#41584b',.75),granito:mat('#5e6260'),madera:mat('#69503a'),lona:mat('#e5d5ae'),ocre:mat('#ba8759'),verde:mat('#627448'),hoja:mat('#3e6247'),clara:mat('#587952'),agua:mat('#618d89',.3),fruta:mat('#ba753b')};
+  const m={piedra:mat('#b7aa91'),cal:mat('#e6d9ba'),teja:mat('#995a40'),tierra:mat('#ba9e75'),piso:mat('#d4c6a5'),oscuro:mat('#aaa18d'),hierro:mat('#253e38',.65),bronce:mat('#41584b',.75),granito:mat('#5e6260'),madera:mat('#69503a'),lona:mat('#f1e2be'),lonaVerde:mat('#4eab99'),lonaTeja:mat('#d46e3c'),ocre:mat('#ba8759'),verde:mat('#627448'),hoja:mat('#3e6247'),clara:mat('#587952'),agua:mat('#618d89',.3),fruta:mat('#ba753b')};
   function mesh(g,geo,material,x=0,y=0,z=0){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
   const box=(g,x,y,z,w,h,d,ma)=>mesh(g,new T.BoxGeometry(w,h,d),ma,x,y,z);
   const ell=(g,x,y,z,rx,ry,rz,ma)=>{const o=mesh(g,new T.SphereGeometry(1,ciudad?6:14,ciudad?4:10),ma,x,y,z);o.scale.set(rx,ry,rz);return o;};
@@ -50,7 +50,9 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     for(const {row,col,x,z} of puestos){
       const y=2.4+(row+col+9)%3*.12;
       for(const dx of [-2,2])for(const dz of [-1.5,1.5])rod(capas.mercado,[x+dx,0,z+dz],[x+dx,y,z+dz],.055,m.madera);
-      for(const sign of [-1,1]){const o=box(capas.mercado,x,y+.22,z+sign*.82,4.6,.055,1.8,(row+col)%3?m.lona:m.ocre);o.rotation.x=sign*.25;}
+      // Mantener las lonas claras y el valor de gris de las oscuras en el grabado.
+      const lona=(row+col)%3?m.lona:(row%2?m.lonaVerde:m.lonaTeja);
+      for(const sign of [-1,1]){const o=box(capas.mercado,x,y+.22,z+sign*.82,4.6,.055,1.8,lona);o.rotation.x=sign*.25;}
       box(capas.mercado,x,.8,z,3.5,.13,1.3,m.madera);
       if(!ciudad)for(let k=0;k<4;k++){cyl(capas.mercado,x-1.3+k*.8,.99,z,.29,.3,m.ocre);ell(capas.mercado,x-1.3+k*.8,1.2,z,.25,.14,.25,m.fruta);}
     }
