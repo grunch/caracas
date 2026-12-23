@@ -5,15 +5,28 @@
  */
 
 /**
- * La misma promesa, con un tope: si no termina en `ms`, rechaza con `mensaje` y un error marcado `vencio`
- * (así se distingue del fallo propio del pedido). No cancela el pedido: eso es de quien lo lanzó.
+ * Llama a `mal` a los `ms`, contados en diez turnos del hilo, con `mensaje` y un error marcado `vencio` (así se
+ * distingue del fallo propio del pedido); devuelve cómo soltar el plazo. Con el hilo libre es un reloj común. Con
+ * cuadros que lo ocupan segundos (render por software), cada turno espera su hueco, y en esos huecos se atiende lo
+ * que ya llegó: un reloj de pared vencía con la respuesta en la cola (#672).
+ */
+export function plazo(ms, mal, mensaje) {
+  let reloj
+  const turno = (faltan) => {
+    reloj = setTimeout(() => (faltan ? turno(faltan - 1) : mal(Object.assign(new Error(mensaje), { vencio: true }))), ms / 10)
+  }
+  turno(9)
+  return () => clearTimeout(reloj)
+}
+
+/**
+ * La misma promesa, con un tope: si no termina en `ms`, rechaza como `plazo`. No cancela el
+ * pedido: eso es de quien lo lanzó.
  */
 export function conTope(promesa, ms, mensaje) {
-  let reloj
-  const tope = new Promise((_, mal) => {
-    reloj = setTimeout(() => mal(Object.assign(new Error(mensaje), { vencio: true })), ms)
-  })
-  return Promise.race([promesa, tope]).finally(() => clearTimeout(reloj))
+  let soltar
+  const tope = new Promise((_, mal) => { soltar = plazo(ms, mal, mensaje) })
+  return Promise.race([promesa, tope]).finally(soltar)
 }
 
 /**

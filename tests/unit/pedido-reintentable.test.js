@@ -45,6 +45,17 @@ describe('conTope', () => {
     await expect(resultado).resolves.toBe('a tiempo')
   })
 
+  it('con el hilo ocupado por cuadros lentos, atiende lo que ya llegó antes de vencer (#672)', async () => {
+    // Arrange: cada turno ocupa el hilo más de la mitad del tope, y la respuesta necesita cuatro
+    const TOPE_MS = 100
+    const ocupar = (ms) => { const fin = performance.now() + ms; while (performance.now() < fin); }
+    const turno = () => new Promise((ok) => setTimeout(() => { ocupar(TOPE_MS * 0.6); ok() }, 0))
+    const respuesta = async () => { for (let i = 0; i < 4; i++) await turno(); return 'llegó' }
+
+    // Act + Assert
+    await expect(conTope(respuesta(), TOPE_MS, 'tarde')).resolves.toBe('llegó')
+  })
+
   it('propaga el error de la promesa y no deja el reloj corriendo', async () => {
     vi.useFakeTimers()
     await expect(conTope(Promise.reject(new Error('404')), 1000, 'tarde')).rejects.toThrow('404')
