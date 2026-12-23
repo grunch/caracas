@@ -1,0 +1,36 @@
+{
+ "nota": "Calles, caminos y claros que el plano de una época dibuja y que una manzana heredada de un plano anterior tapa. tools/claros-viales.mjs los aplica: abren las manzanas (tools/geo/plazas_manzanas.py, `via`: sin el mínimo de un décimo, porque una calle larga nunca lo alcanza), y reservan el suelo ante las casas heredadas, las nuevas y los árboles. Lecturas a mano en píxeles del mosaico de 1936 (0,5 m por píxel), una por una: no es una regla general. `epocas`: los índices en que se aplica (2 = 1843, 3 = 1889, 5 = 1936, 6 = 1946); lo abierto no vuelve después, salvo que un plano posterior dibuje una manzana nueva. `eje` y `ancho_m`, una vía; `poligono`, un claro. Detalle en docs/claros-viales.md.",
+ "claros": [
+  {
+   "id": "camino-la-vega-1843",
+   "epocas": [2],
+   "motivo": "#270: V1772-06557-08312-0-0 y V1772-06449-08089-0-0, envolventes de parcelas de 1772 con lindero inferido, tapaban el camino.",
+   "evidencia": "Plano de Jesurún de 1843 (facsímil NYPL): la banda blanca entre dos líneas del camino de la +, por los medios de la banda leídos en tools/geo/tests/test_camino_la_vega_1843.py y llevados al mosaico con el calce de 1843 (p90 18,27 m). Solo el tramo dentro del recorte calzado (x 6202 a 6725). La banda mide de 3,5 a 9,5 píxeles del facsímil, con mediana de 6,5 (de 7 a 8 m con la escala local).",
+   "eje": [[6201.7, 8546.7], [6257.4, 8536], [6358.5, 8504.6], [6475.8, 8454], [6516.3, 8441.7], [6610.7, 8386.6], [6725.3, 8301.5]],
+   "ancho_m": 8
+  },
+  {
+   "id": "camino-viejo-la-guaira-1889",
+   "epocas": [3],
+   "motivo": "#270: U1843-0011-A0, heredada de 1843, tapaba los últimos 100 m del «Camino viejo de la Guaira».",
+   "evidencia": "Plano de Mestre de 1889 calzado (fuentes/derivados/1889/calzado.tif): entre y 4000 y y 4340, de x 7700 a x 8050, el plano solo dibuja el doble trazo del camino, que termina en y 4300 junto al rótulo «la Represa». El polígono es el contorno de la manzana heredada con unos 5 píxeles de margen; no llega a sus vecinas.",
+   "poligono": [[7826, 4120], [7896, 4130], [7874, 4323], [7802, 4312]]
+  },
+  {
+   "id": "sur-ocho",
+   "epocas": [5, 6],
+   "motivo": "#275: las manzanas heredadas de 1772 y 1843, partidas por el eje de hoy, tapaban la calle y la salida a La Vega no se podía dibujar.",
+   "evidencia": "Hoja 1 DCN 1936, rótulo «SUR OCHO», de Palo Grande a Guarataro. Setenta y cinco perfiles de línea a línea cada 6 m: mediana 11,9 m, p10 10,5 y p90 12,9; el eje es el medio de cada perfil, simplificado a 0,8 m.",
+   "eje": [[5830, 8815.2], [6114.1, 8745.3], [6144.9, 8735.8], [6203.9, 8711.8], [6248.1, 8690.1], [6296.1, 8657.1], [6384, 8590], [6459.4, 8527.3], [6532, 8432.2], [6561.1, 8401.1], [6668.1, 8330.1], [6690, 8315.6]],
+   "ancho_m": 12
+  },
+  {
+   "id": "sucre-el-nacimiento",
+   "epocas": [5, 6],
+   "motivo": "#275: entre x 4201 y x 4221 una casa de M5-04194-04806 pasaba hasta 4 m al sur de la línea de fachada y cortaba la franja de la avenida.",
+   "evidencia": "Hoja 1 DCN 1936, avenida Sucre frente a El Nacimiento. Línea norte en y 4886 (x 4150), 4893,7 (x 4198) y 4902 (x 4243); línea sur en y 4911, 4917 y 4923,7.",
+   "eje": [[4150, 4898.5], [4198, 4905.4], [4243, 4912.9]],
+   "ancho_m": 11
+  }
+ ]
+}
