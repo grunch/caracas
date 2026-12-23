@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { cruzaPoligono } from '../../tools/trenes-rutas-lib.mjs'
 import { ejesJesurun } from '../../src/hitos/datos/ejes-jesurun.js'
-import { callesJesurun } from '../../src/hitos/datos/calles-jesurun.js'
+import { damero1843SinArboles } from '../../src/hitos/datos/calles-jesurun.js'
+import { caminos1843 } from '../../src/hitos/datos/caminos-1843.js'
 import { expect, test } from 'vitest'
 import { registroDelProyecto } from '../../tools/red-vial.mjs'
 import { redDeEpoca } from '../../tools/red-vial-lib.mjs'
@@ -24,6 +25,7 @@ test('ningún eje medido atraviesa una unidad del censo de Jesurún', () => {
   for (const { id, puntos: [a,b] } of ejesJesurun) {
     expect(censo.unidades.filter(u => cruzaPoligono(a, b, u.poligono)).map(u => u.id), id).toEqual([])
   }
-  expect(callesJesurun.sinArboles).toHaveLength(5)
-  expect([callesJesurun.nace, callesJesurun.muere]).toEqual([2, 3])
+  expect(damero1843SinArboles).toHaveLength(5)
+  for (const tramo of damero1843SinArboles) expect(caminos1843.sinArboles).toContain(tramo)
+  expect([caminos1843.nace, caminos1843.muere]).toEqual([2, 3])
 })
