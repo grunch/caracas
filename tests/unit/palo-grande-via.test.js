@@ -32,3 +32,16 @@ test('la reserva vial se aplica a las dos épocas del ramal, sin ocupar el resto
     expect(heredadasEnHitos(datos, e, {plantas, zonas:[]}).map(c => c.i)).toEqual([0])
   }
 })
+
+test('los árboles que se reponen desde un patio heredado tampoco vuelven a la vía', async () => {
+  const { despejarArbolado } = await import('../../tools/ramal-palo-grande.mjs')
+  const dentro = { x: 7110, y: 8084, nace: 5, muere: 6 }
+  const fuera = { x: 7110, y: 8130, nace: 5, muere: 6 }
+  const viejo = { ...dentro, nace: 3, muere: 0 }
+  const manzanas = [{ arboles: [dentro, fuera] }]
+  const r = despejarArbolado(manzanas, [dentro, fuera, viejo], 5)
+  expect(r.manzanas[0].arboles).toEqual([fuera])
+  expect(r.arboles).toEqual([fuera, { ...viejo, muere: 5 }])
+  expect(despejarArbolado(manzanas, [viejo], 4)).toEqual({ manzanas, arboles: [viejo] })
+  expect(manzanas[0].arboles).toHaveLength(2)
+})
