@@ -1,5 +1,28 @@
 {
  "nota": "Calles que el plano de 1936 dibuja y la red de 1936 (la de hoy clasificada contra el plano, tools/geo/caras.py) no trae, y tramos de esa red que el plano no dibuja. tools/geo/calles_1936.py las aplica en el paso calles-nuevas, después de centrar los ejes, y solo en la red de 1936: las cuadras de 1772 no cambian. Lecturas a mano sobre el mosaico de 1936 (píxeles, 0,5 m por píxel; fuentes/mapas/1936-archiveorg-caracas-dcn-hoja1), en el centro de la calle del plano, medido de fachada a fachada en clases-costura.png y, donde el otro lado es una plaza, hasta su borde dibujado. No es una regla general: cada entrada se revisó sobre el plano.",
+ "centrar": [
+  {
+   "id": "la-torre-gradillas",
+   "empalmes": [
+    [[9102.8, 6660.5], [9087.7, 6751.7], [9091.8, 6726.7]]
+   ],
+   "evidencia": "Hoja 1 DCN 1936 (#997), entre la plaza y la Catedral. En y 6830, 6890 y 6930 los bordes están en x 9057–9075, 9047–9062 y 9039–9054. Eje interpolado hasta ambos cruces.",
+   "vertices": [
+    [[9087.7, 6751.7], [9081.3, 6750.5]],
+    [[9049.1, 6957.4], [9041.7, 6955.8]]
+   ]
+  },
+  {
+   "id": "san-francisco-este",
+   "evidencia": "Hoja 1 DCN 1936 (#997), del cruce al este de la iglesia hacia Pajaritos. En y 7290, 7320 y 7350 la calle está entre x 8770–8781, 8763–8775 y 8756–8768. Continuación inferida en la costura.",
+   "vertices": [
+    [[8749.9, 7459.1], [8739.9, 7455.8]],
+    [[8763.7, 7400], [8751.8, 7400]],
+    [[8807.4, 7213.7], [8791.6, 7213.7]],
+    [[8812.5, 7191.6], [8796.3, 7191.6]]
+   ]
+  }
+ ],
  "calles": [
   {
    "id": "candelaria-norte",

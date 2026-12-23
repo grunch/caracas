@@ -174,7 +174,7 @@ class Red:
         de_1936 = [t['linea'] for t in self.tramos if t['en1936']]
         self.caras36 = caras_de(de_1936)
         # las correcciones a mano de la red de 1936 (tools/geo/calles_1936.py) no tocan las cuadras de 1772
-        self.caras72 = caras_de([t['linea'] for t in self.tramos if not t['nueva'] and (
+        self.caras72 = caras_de([t.get('linea72', t['linea']) for t in self.tramos if not t['nueva'] and (
             t['en1936'] and not t.get('calle1936') or t.get('fuera1936'))])
         self._arbol = STRtree(self.caras36) if self.caras36 else None
 
