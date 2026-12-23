@@ -22,6 +22,7 @@ import { MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
 import { ALTO_SUELO_M, TIERRA } from './trazado-suelo.js'
 import { ANCHO_CAMINO_M, SIN_ARBOLES_M, contornoDeEje } from './caminos-1889.js'
 import { EPOCA, tramosDeVia } from '../../hidrografia-epocas.js'
+import { damero1843SinArboles } from './calles-jesurun.js'
 import { MARCAS_CAMINOS_1843 } from '../../caminos-datos.js'
 
 const P89 = 'plano de Mestre de 1889 (https://commons.wikimedia.org/wiki/File:Plano_topografico_de_la_ciudad_de_Caracas,_levantado_en_1889_vajo_la_direccion_-_del_general_don_Vicente_S._Mestre_-_btv1b53027837n.jpg)'
@@ -52,7 +53,7 @@ export const caminos1843 = Object.freeze({
   planta: [], transitable: true, // es suelo: no retira manzanas ni reserva nada, y se camina
   // (x, y) es el origen del trazado, en la Plaza Bolívar: el buscador lleva a cada camino, al punto de su marca
   enBuscador: Object.freeze(MARCAS_CAMINOS_1843.map(({ id, x, y, nombres: [[, nombre]] }) => Object.freeze({ id, nombre, x, y }))),
-  sinArboles: TRAMOS_CAMINOS_1843.map((eje) => contornoDeEje(eje, ANCHO_CAMINO_M / 2 + SIN_ARBOLES_M)),
+  sinArboles: [...TRAMOS_CAMINOS_1843.map((eje) => contornoDeEje(eje, ANCHO_CAMINO_M / 2 + SIN_ARBOLES_M)), ...damero1843SinArboles],
   partes: [{
     tipo: 'suelo', alto: ALTO_SUELO_M, mat: MAT.CAMINO, color: TIERRA,
     triangulos: TRAMOS_CAMINOS_1843.flatMap((eje) => franjaDeEje(MARCO_TRANVIAS, eje, ANCHO_CAMINO_M)),
