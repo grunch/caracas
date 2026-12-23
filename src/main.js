@@ -48,7 +48,6 @@ import { crearVisorDiferido } from './visor-plano-boton.js'
 import './visor-plano.css'
 import { engancharFichas } from './ficha-panel.js'
 import { crearAcerca } from './acerca-panel.js'
-import { leerCreditos } from './acerca.js'
 import { debeMostrarIntro, recordarIntro } from './intro.js'
 import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENTRO, DURACION_VUELO_S } from './arranque.js'
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
@@ -99,7 +98,7 @@ const acerca = crearAcerca({
   alCerrarIntro: () => { recordarIntro(almacen); introCerrada() },
   alVerCrecer: () => { if (listo) verCrecer(); else crecerPedido = true },
   pedirEpocas: () => crecePedido.then((j) => j.epocas),
-  pedirCreditos: () => leerCreditos((url) => fetch(url)),
+  pedirCreditos: ({ leerCreditos }) => leerCreditos((url) => fetch(url)),
   commit: typeof __COMMIT__ === 'undefined' ? null : __COMMIT__, // lo pone vite.config.js al construir
 })
 /** Levanta la ciudad y echa a andar la línea de tiempo (si esta copia la trae). */
@@ -322,6 +321,8 @@ const alturaDelTerreno = (x, z) => relieve.alturaEn(x, z) * relieveU.uExageracio
 let primerasCasas = () => {}
 /** Llegó lo que se ve en la época con que abre el sitio: la entrada ya puede levantar la ciudad. */
 const primerasCasasPedidas = new Promise((ok) => { primerasCasas = ok })
+// el contenido del «Acerca», cuando ya no le quita red a lo que se ve (#663); si no llega, se pide al abrir el panel
+primerasCasasPedidas.then(() => acerca.precargar()).catch(() => {})
 // las casas se levantan en workers, para que la página no se congele mientras tanto (src/ciudad-pedido.js);
 // ?sintrabajador las levanta en este hilo (para comparar, o si los workers dan problemas)
 const crearTrabajador = sinTrabajadores ? null

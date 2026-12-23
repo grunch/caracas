@@ -1,91 +1,33 @@
 /**
  * La bienvenida y el panel «Acerca» (specs/01): dos diálogos modales sobre la vista. Qué dicen lo deciden
- * src/intro.js y src/acerca.js; acá solo se arma el DOM y se atienden el teclado, el foco y los toques.
+ * src/intro.js y src/acerca.js; aquí solo se arma el DOM y se atienden el teclado, el foco y los toques.
  * Estilos en src/acerca.css. Nada se escribe con innerHTML: los textos que vienen de datos (épocas, fichas
  * de las fuentes) van siempre como texto, y los enlaces, revisados (http o https) y con rel="noopener".
  */
 import { TEXTO_INTRO } from './intro.js'
-import { seccionesDeAcerca, enlaceSeguro, sitioDe, AUTOR } from './acerca.js'
+import { AUTOR, crear, enlace } from './acerca-dom.js'
+import { conReintento } from './reintento.js'
 import './acerca.css'
 
 const ENFOCABLES = 'button, a[href], summary, [tabindex="0"]'
 const AIRE_SECCION_PX = 48 // cuánto antes de llegar arriba una sección ya cuenta como la que se lee
-
-function crear(etiqueta, props = {}, ...hijos) {
-  const { clase, attrs = {}, ...resto } = props
-  const e = Object.assign(document.createElement(etiqueta), resto)
-  if (clase) e.className = clase
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v)
-  e.append(...hijos.filter((h) => h !== null && h !== ''))
-  return e
-}
-
-/** Un enlace hacia afuera, o su texto solo si la dirección no es http(s). */
-function enlace(texto, url) {
-  const href = enlaceSeguro(url)
-  return href ? crear('a', { href, target: '_blank', rel: 'noopener', textContent: texto }) : texto
-}
-
-/** Un trozo de párrafo: texto, `{ rotulo }`, `{ codigo }` o `{ texto, url }`. */
-function parte(p) {
-  if (typeof p === 'string') return p
-  if (p.rotulo) return crear('b', { clase: 'rotulo', textContent: p.rotulo })
-  if (p.codigo) return crear('code', { textContent: p.codigo })
-  return enlace(p.texto, p.url)
-}
-
-function filaDeFuente(f) {
-  const licencia = crear('span', { clase: f.porVerificar ? 'lic verificar' : 'lic' },
-    f.porVerificar ? crear('b', { clase: 'marca-verificar', textContent: 'por verificar' }) : null, f.porVerificar ? ' ' : null, f.licencia)
-  const fuente = enlaceSeguro(f.url)
-  return crear('li', {},
-    crear('span', { clase: 'titulo' }, f.cabeza ? crear('b', { clase: 'año', textContent: f.cabeza }) : null, crear('cite', { textContent: f.titulo })),
-    f.detalle ? crear('span', { clase: 'detalle', textContent: f.detalle }) : null,
-    f.uso ? crear('span', { clase: 'uso', textContent: f.uso }) : null,
-    licencia,
-    fuente ? crear('span', { clase: 'ir' }, enlace(`Ver en ${sitioDe(fuente)} ↗`, fuente)) : null)
-}
-
-function bloque(b) {
-  if (b.tipo === 'p') return [crear('p', { clase: b.clase ?? '' }, ...b.partes.map(parte))]
-  if (b.tipo === 'epoca') {
-    const plano = [b.titulo ? crear('cite', { textContent: b.titulo }) : null, b.autor, b.casas].filter(Boolean)
-    return [crear('div', { clase: 'epoca' },
-      crear('h4', { textContent: String(b.año) }),
-      crear('p', { textContent: b.texto }),
-      plano.length ? crear('p', { clase: 'plano' }, ...plano.flatMap((x, i) => (i ? [' · ', x] : [x]))) : null)]
-  }
-  if (b.tipo === 'controles') {
-    return b.grupos.map((g) => crear('div', { clase: g.tactil ? 'controles tactil' : 'controles' },
-      crear('h4', { textContent: g.titulo }),
-      crear('dl', {}, ...g.filas.flatMap((f) => [
-        crear('dt', {}, f.como, f.tecla ? crear('kbd', { textContent: f.tecla }) : null),
-        crear('dd', { textContent: f.que }),
-      ]))))
-  }
-  if (b.tipo === 'pasos') {
-    return [crear('h4', { textContent: b.titulo }), crear('ol', { clase: 'pasos' }, ...b.pasos.map((partes) => crear('li', {}, ...partes.map(parte))))]
-  }
-  if (b.tipo === 'fuentes') {
-    const filas = crear('ul', { clase: 'fuentes' }, ...b.filas.map(filaDeFuente))
-    if (b.plegado) return [crear('details', {}, crear('summary', { textContent: b.titulo }), filas)]
-    return [crear('h4', { textContent: b.titulo }), filas]
-  }
-  return []
-}
+const EN_CAMINO = 'Cargando…'
+const NO_LLEGO = 'No se pudo cargar esta información. Cierra el panel y ábrelo de nuevo para intentarlo otra vez.'
 
 /**
  * `boton`: el «?» que abre el panel. `mostrarIntro`: si arranca con la bienvenida (src/intro.js);
  * `alCerrarIntro()`: la bienvenida se cerró (para recordarlo); `alVerCrecer()`: pidieron ver crecer la ciudad.
  * `pedirEpocas()` y `pedirCreditos()`: promesas con las épocas de crece.json y los créditos validados (o null);
  * se piden la primera vez que se abre el panel. `desde`: la primera época que se muestra; `acciones`: los
- * controles disponibles; `commit`: la versión que corre (`bloqueDeVersion`). Crea `#intro` y `#acerca` al final de `raiz`.
+ * controles disponibles; `commit`: la versión que corre (`bloqueDeVersion`). `cargarContenido()`: el módulo con lo
+ * que dice el panel (src/acerca-bloques.js), que no viaja en el JS de entrada; `pedirCreditos` lo recibe. Crea `#intro` y `#acerca` al final de `raiz`.
  */
 export function crearAcerca({
   raiz = document.body, boton = null, mostrarIntro = false, alCerrarIntro = () => {}, alVerCrecer = () => {},
   pedirEpocas = async () => null, pedirCreditos = async () => null, desde = 0, acciones, commit = null,
+  cargarContenido = () => import('./acerca-bloques.js'),
 }) {
-  const estado = { intro: false, abierta: false, volverA: null, volverDeIntro: null, datos: null, pedido: null }
+  const estado = { intro: false, abierta: false, volverA: null, volverDeIntro: null, datos: null, pedido: null, contenido: null, fallo: false }
 
   // --- la bienvenida ---
   const crecer = crear('button', { clase: 'principal', type: 'button', textContent: TEXTO_INTRO.crecer })
@@ -128,12 +70,18 @@ export function crearAcerca({
 
   let secciones = []
   function dibujar() {
-    const modelo = seccionesDeAcerca({ ...(estado.datos ?? {}), desde, acciones, commit })
+    if (!estado.contenido) {
+      secciones = []
+      indice.replaceChildren()
+      cuerpo.replaceChildren(crear('p', { clase: 'aviso', textContent: estado.fallo ? NO_LLEGO : EN_CAMINO }))
+      return
+    }
+    const modelo = estado.contenido.seccionesConNodos({ ...(estado.datos ?? {}), desde, acciones, commit })
     secciones = modelo.map((s) => {
       const cabeza = crear('h3', { id: `acerca-${s.id}`, tabIndex: -1, textContent: s.titulo })
       const cargando = !estado.datos && (s.id === 'epocas' || s.id === 'fuentes')
       const nodo = crear('section', { attrs: { 'aria-labelledby': cabeza.id } }, cabeza,
-        ...(cargando ? [crear('p', { clase: 'aviso', textContent: 'Cargando…' })] : s.bloques.flatMap(bloque)))
+        ...(cargando ? [crear('p', { clase: 'aviso', textContent: EN_CAMINO })] : s.nodos))
       const ir = crear('button', { type: 'button', textContent: s.titulo })
       ir.addEventListener('click', () => irA(s.id))
       return { id: s.id, nodo, cabeza, ir }
@@ -154,6 +102,7 @@ export function crearAcerca({
 
   /** La sección que se está leyendo queda marcada en el índice (la última, al llegar al fondo). */
   function marcarSeccion() {
+    if (!secciones.length) return // el contenido todavía no llegó
     const tope = cuerpo.scrollTop + AIRE_SECCION_PX
     const alFondo = cuerpo.scrollTop > 0 && cuerpo.scrollTop + cuerpo.clientHeight >= cuerpo.scrollHeight - 2
     let actual = secciones[0]
@@ -200,14 +149,37 @@ export function crearAcerca({
     else if (deCuerpo) titulo.focus({ preventScroll: true }) // un enlace o un control del texto viejo
   }
 
+  const traerContenido = conReintento(cargarContenido)
+  /** Trae el contenido sin abrir nada; una sola vez, y si falla se puede volver a pedir. */
+  const precargar = () => traerContenido().then((c) => (estado.contenido = c))
+
+  /** El contenido, si faltaba, y después los datos. Si el contenido no llega, el panel lo dice y se reintenta al abrir. */
+  async function pedir(seccion) {
+    const faltaba = !estado.contenido
+    try {
+      const contenido = await precargar()
+      if (faltaba && estado.abierta) {
+        dibujar()
+        if (seccion && document.activeElement === titulo) irA(seccion)
+      }
+      const [epocas, creditos] = await Promise.all([pedirEpocas().catch(() => null), pedirCreditos(contenido).catch(() => null)])
+      ponerDatos({ epocas, creditos })
+    } catch (e) {
+      console.warn(`acerca: ${e.message}`)
+      estado.pedido = null
+      estado.fallo = true
+      if (estado.abierta) dibujar()
+    }
+  }
+
   /** Abre el panel (en una sección, si se pide). Los datos se piden la primera vez. */
   function abrir(seccion = null) {
     if (estado.intro) cerrarIntro()
     if (!estado.abierta) estado.volverA = document.activeElement
     estado.abierta = true
     aislar()
-    estado.pedido ??= Promise.all([pedirEpocas().catch(() => null), pedirCreditos().catch(() => null)])
-      .then(([epocas, creditos]) => ponerDatos({ epocas, creditos }))
+    estado.fallo = false
+    estado.pedido ??= pedir(seccion)
     dibujar()
     acerca.classList.add('ver')
     document.body.classList.add('acerca')
@@ -277,7 +249,7 @@ export function crearAcerca({
   if (mostrarIntro) abrirIntro()
 
   return {
-    abrir, cerrar, abrirIntro, cerrarIntro, irA,
+    abrir, cerrar, abrirIntro, cerrarIntro, irA, precargar,
     get abierta() { return estado.abierta },
     get intro() { return estado.intro },
     get seccion() { return seccionActual() },

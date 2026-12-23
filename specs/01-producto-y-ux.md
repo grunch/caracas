@@ -39,7 +39,9 @@ Un panel tipo hoja de papel con:
   a mano de una persona, plantilla y fuentes) y
   *Créditos* (la inspiración de @mormonnegro, Claude, el repositorio). Foco atrapado, Esc, el foco vuelve a donde
   estaba; en el teléfono ocupa la pantalla y el índice es una fila que se desliza. Sin `crece.json` o sin
-  `creditos.json` (la demo de CI) lo dice en su sección. Capturas: `ANGLE=gl node tests/e2e/capturas-intro.mjs`.
+  `creditos.json` (la demo de CI) lo dice en su sección. El contenido llega aparte del
+  JS de entrada (`src/acerca-bloques.js`); si todavía no está, el panel dice «Cargando…», y si no llega, ofrece
+  reintentar. Capturas: `ANGLE=gl node tests/e2e/capturas-intro.mjs`.
 
 ### 3. Visor principal
 Capas DOM sobre el `<canvas>` a pantalla completa:
@@ -49,7 +51,7 @@ Capas DOM sobre el `<canvas>` a pantalla completa:
 | `#titulo` | abajo a la izquierda | Botón "?" de 44px. Al tocarlo se expande con título, subtítulo, línea de atajos y el link "¿Qué estoy viendo?", que reabre la intro |
 | `#epocas` | arriba al centro | Botonera de años (1867, 1888, 1895, 1905, 1910, 1921, 1940) + botón ▶ "andar" que los recorre solo; abajo, la fuente del plano de ese año |
 | `#buscar` | arriba a la izquierda | "Buscá una dirección de hoy: Corrientes 1234". *Caracas:* "Busca: de La Torre a Veroes" (esquinas, cuadras y direcciones de hoy; gramática en `05`); en pantallas de menos de 1120 px va arriba a lo ancho y los años, debajo |
-| `#firma` | arriba a la derecha | Avatar + "Hecho por @autor" → X/Twitter. *Caracas:* «Hecho por @negrunch» → x.com/negrunch, sin avatar (sería una imagen de afuera); hasta 1120 px la esquina es del buscador y la firma queda en la bienvenida y en los créditos del Acerca (`AUTOR` en `src/acerca.js`) |
+| `#firma` | arriba a la derecha | Avatar + "Hecho por @autor" → X/Twitter. *Caracas:* «Hecho por @negrunch» → x.com/negrunch, sin avatar (sería una imagen de afuera); hasta 1120 px la esquina es del buscador y la firma queda en la bienvenida y en los créditos del Acerca (`AUTOR` en `src/acerca-dom.js`) |
 | `#botones` | abajo a la derecha | Más rápido · Caminar · Volar · Manejar · Color · **Ver lo de hoy** (rojo) · **Levantar la ciudad** · Volver al mapa |
 | `#leyenda` | sobre los botones | Solo con "lo de hoy": líneas rojas = calles actuales, rayado = tierra ganada al río, © OSM |
 | `#marcas` | sobre todo el canvas | Etiquetas 3D proyectadas a pantalla: punto + hilo + cartel |

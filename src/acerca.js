@@ -10,6 +10,7 @@
  */
 import { pieDeEpoca } from './epocas.js'
 import { controlesVisibles } from './controles.js'
+import { AUTOR, enlaceSeguro } from './acerca-dom.js'
 
 export const REPOSITORIO = 'https://github.com/grunch/caracas'
 export const INSPIRACION = 'https://baires.mormon.garden'
@@ -19,17 +20,8 @@ export const LICENCIA = `${REPOSITORIO}/blob/main/LICENSE`
 export const ISSUES = `${REPOSITORIO}/issues`
 /** Las fuentes de los ferrocarriles y de sus trenes (#554), reunidas con su certeza. */
 export const RIELES = `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md`
-/** Quién hizo el sitio: la firma de la esquina (index.html), la bienvenida y los créditos. */
-export const AUTOR = Object.freeze({ usuario: '@negrunch', url: 'https://x.com/negrunch' })
 
 const esTexto = (t) => typeof t === 'string' && t.trim() !== ''
-
-/** El enlace, solo si es http(s); si no, null (los datos son texto ajeno: nunca un `javascript:`). */
-export function enlaceSeguro(url) {
-  if (!esTexto(url) || !URL.canParse(url.trim())) return null
-  const u = new URL(url.trim())
-  return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null
-}
 
 /** El sitio de un enlace, para nombrarlo: «Wikimedia Commons», «archive.org»… */
 export function sitioDe(url) {

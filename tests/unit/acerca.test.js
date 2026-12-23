@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { AUTOR, enlaceSeguro } from '../../src/acerca-dom.js'
 import {
-  AUTOR,
-  REPOSITORIO, INSPIRACION, CONTRIBUIR, LICENCIA, ISSUES, enlaceSeguro, sitioDe, enumerar, conMiles, validarCreditos, leerCreditos, epocasVisibles, queEstasViendo,
+  REPOSITORIO, INSPIRACION, CONTRIBUIR, LICENCIA, ISSUES, sitioDe, enumerar, conMiles, validarCreditos, leerCreditos, epocasVisibles, queEstasViendo,
   bloqueDeEpoca, bloquesDeFuentes, seccionesDeAcerca, bloqueDeVersion,
 } from '../../src/acerca.js'
 import { ACCIONES } from '../../src/controles.js'
