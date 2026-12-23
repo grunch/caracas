@@ -1,4 +1,3 @@
-import { callesJesurun } from './calles-jesurun.js'
 import { accesos1843 } from './candelaria-1843.js'
 import { edificiosLaTorre } from './la-torre.js'
 import { corredores } from "./corredores.js"
@@ -181,7 +180,6 @@ export const HITOS = Object.freeze([
   casaHaciendaLaVega,
   ...edificiosLaTorre,
   ...accesos1843,
-  callesJesurun,
   ...caminosDe1843, // #270: el camino de Catia que el plano de 1843 dibuja fuera de la ciudad (el signo ȝ̃ y su punteado), como suelo; al final, para no correr semillas
 ])
 
