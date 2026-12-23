@@ -8,6 +8,7 @@ import { VIAS } from '../src/hitos/datos/ferrocarriles-vias.js'
 import { EJES } from '../src/hitos/datos/tranvias-vias.js'
 import { EJES_1889 } from '../src/hitos/datos/tranvias-vias-1889.js'
 import { ejesDCN } from '../src/hitos/datos/tranvias-dcn.js'
+import { CIERRAN_ANTES_DE_1946 } from '../src/hitos/datos/tranvias-red-1936.js'
 import { EJE_LA_PASTORA } from '../src/hitos/datos/tranvia-la-pastora.js'
 
 // Un eje cartografiado no prueba servicio. Se conserva la polilínea original incluso donde el visor corta por agua.
@@ -102,8 +103,8 @@ export function transporte(fuentes, atlas) {
       'electrico:' + id,
       'tranvia',
       e,
-      id === 'paraiso' ? [1936] : [1936, 1946],
-      'Cilento 2021, itinerarios sobre callejero DCN. docs/tranvias-dcn.md',
+      CIERRAN_ANTES_DE_1946.includes(id) ? [1936] : [1936, 1946],
+      'Cilento 2021 y Sosa hacia 1936-1937, sobre las calles del DCN. docs/tranvias-dcn.md',
     )
   return { version: VERSION_RED, sistema: SISTEMA_RED, fuentes, tramos }
 }
