@@ -7,13 +7,17 @@ const CRECE_1946 = /\/plano\/1946\/crece\.(webp|png)(\?.*)?$/
 // corto para no esperar el tope de verdad, y con holgura para que el reintento (el campo de 1946 entero, por la
 // red del servidor de pruebas) llegue antes aun con la máquina cargada
 const TOPE_MS = 8000
+// el plazo se cuenta en diez turnos del hilo (src/pedido-reintentable.js): si cada cuadro por software lo ocupa 6 s, como
+// en los servidores más lentos de GitHub, el aviso sale al cabo de un minuto. Que con el hilo libre salga al
+// vencer el tope lo comprueba tests/unit/pedido-reintentable.test.js
+const AVISO_EN_UN_SERVIDOR_LENTO_MS = 90_000
 const epocaQueRige = (page) => page.evaluate(() => {
   const { uEpocaDe, uEpocaA } = window.lab.ciudad.U
   return [uEpocaDe.value, uEpocaA.value]
 })
 
 test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época anterior, sigue andando y deja reintentar', async ({ page }) => {
-  test.setTimeout(test.info().timeout + 90_000) // un tope entero de espera, dos olas de época y el reintento
+  test.setTimeout(test.info().timeout + 150_000) // un tope entero de espera, dos olas de época y el reintento
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   // el primer pedido queda retenido sin respuesta; los siguientes pasan
@@ -33,7 +37,7 @@ test('si el entorno de 1946 no responde, la línea de tiempo vuelve a la época 
   const anterior = await page.evaluate(() => window.lab.lineaDeTiempo.actual)
   expect(anterior).toBeLessThan(6)
   await boton('1946').click()
-  await expect(page.locator('#epocas .pie')).toContainText('Puedes volver a elegirla', { timeout: TOPE_MS + 20_000 })
+  await expect(page.locator('#epocas .pie')).toContainText('Puedes volver a elegirla', { timeout: AVISO_EN_UN_SERVIDOR_LENTO_MS })
   await expect(page.locator(`#epocas button[data-indice="${anterior}"]`)).toHaveAttribute('aria-pressed', 'true')
   await expect(boton('1946')).toHaveAttribute('aria-pressed', 'false')
   expect(await page.evaluate(() => window.lab.lineaDeTiempo.actual)).toBe(anterior)
