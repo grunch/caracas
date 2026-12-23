@@ -10,6 +10,11 @@ import {
   DataTexture, DataUtils, RedFormat, HalfFloatType, LinearFilter, ClampToEdgeWrapping, Vector2, Vector4,
 } from 'three'
 
+// En el lado alto debe quedar al menos 1 m libre bajo un alero de 2,3 m.
+// La parte baja conserva el apoyo horizontal y el pie llega al terreno.
+const DESNIVEL_LIBRE_M = 1.3
+export const baseEnCuesta = (base, local) => Math.max(base, local - DESNIVEL_LIBRE_M)
+
 const DM_POR_M = 10
 const MARGEN_PIE_M = 0.5 // el pie de las paredes baja un poco más que el suelo, para no dejar rendijas
 
@@ -272,10 +277,14 @@ export const GLSL_RELIEVE = /* glsl */ `
   }
   // el terreno tal cual es: altura sobre la plaza (m) y pendiente (m/m)
   vec2 terrenoEn(vec2 xz) { return vec2(relieveCrudo(xz), length(pendienteEn(xz))); }
-  // las casas suben enteras a la altura de su ancla; el pie baja hasta el suelo para no flotar
+  // Misma corrección en la cubierta, el muro, su dibujo y la sombra.
+  float baseEnCuesta(float base, float local) {
+    return max(base, local - ${DESNIVEL_LIBRE_M.toFixed(1)});
+  }
   float apoyoCasa(vec2 ancla, vec2 xz, bool esPie) {
     float s = sueloEn(ancla);
-    return esPie ? min(s, sueloEn(xz)) - ${MARGEN_PIE_M.toFixed(1)} : s;
+    float local = sueloEn(xz);
+    return esPie ? min(s, local) - ${MARGEN_PIE_M.toFixed(1)} : baseEnCuesta(s, local);
   }
 `
 

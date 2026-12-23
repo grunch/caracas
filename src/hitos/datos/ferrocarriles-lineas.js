@@ -99,6 +99,22 @@ export const puentesCalvario = Object.freeze([
     [[5766, 8630], [5768, 8627], [5782, 8629], [5782, 8632]],
   ] },
 ])
+// Razetti dibuja dos pares de marcas a través de la vía, no los pretiles longitudinales de 1936.
+// Solo la parte que sobresale del lecho. Lectura del calce en docs/palo-grande-273.md.
+export const crucesCalvario1911 = Object.freeze([
+  { cruce: [6360, 8170], trazos: [
+    [[6344, 8179], [6346, 8167], [6352, 8166], [6357, 8171]],
+    [[6349, 8176], [6351, 8184], [6359, 8182], [6360, 8170]],
+    [[6364, 8168], [6366, 8158], [6371, 8156], [6377, 8163]],
+    [[6369, 8166], [6372, 8176], [6379, 8175], [6381, 8162]],
+  ] },
+  { cruce: [5682, 8559], trazos: [
+    [[5663, 8553], [5664, 8545], [5677, 8547], [5676, 8556]],
+    [[5662, 8553], [5663, 8566], [5673, 8567], [5675, 8556]],
+    [[5686, 8558], [5688, 8550], [5697, 8552], [5698, 8560]],
+    [[5684, 8558], [5684, 8569], [5693, 8571], [5697, 8560]],
+  ] },
+])
 // El mismo signo en la vía de La Guaira por Catia, leído igual («puentesCatia1936»): sobre una quebrada sin rótulo al
 // sureste de Agua Salud, en la subida sin ningún cauce dibujado debajo, y en la curva de Blandín sobre la «Qbda.
 // Blandín» y otra quebrada sin rótulo. El quinto, al norte de esa curva, es otro signo: una caja con diagonales en aspa
@@ -145,7 +161,7 @@ export const lineasFerrocarril = Object.freeze({
   partes: [
     catiaConPuentes, calvarioConPuentes, centralConPuentes, viaConPuente,
     linea1889('la-guaira'), linea1889('gran-ferrocarril'), linea1889('central'), linea1889('el-valle'),
-    linea1911('la-guaira'), linea1911('gran-ferrocarril'), linea1911('central'),
+    linea1911('la-guaira'), conTrazos(linea1911('gran-ferrocarril'), crucesCalvario1911), linea1911('central'),
   ],
   fuente: `${P89} (el texto «Datos generales»: «De la ciudad parten cuatro líneas férreas que van à la Guayra, Petare (Ferrocarril central), Antímano (Gran Ferrocarril de Venezuela), y El Valle»; el trazo ajedrezado de «Ferrocarril La Guaira a Caracas», que sale del patio de la «Estación» al noroeste hacia «La Guayra» y al sur hasta el Paseo El Calvario, lo cruza con dos líneas finas de trazos y sigue por la Pedrera de San Felipe y El Guarataro hasta el borde; el que sale de la «Estación» del Central hacia «Ferrocarril Central Petare →», y el que sale de la «Estación del Ferrocarril del Valle», junto al Puente de Hierro); ${P11} (el signo «Ferrocarriles» de su leyenda, una línea negra gruesa con trazos blancos por dentro: el que sale del patio de la «Estación Caracas» al noroeste y sigue al oeste por debajo de Agua Salud hasta el rótulo «F. L. G. C.»; el que sale al sur del mismo patio y termina en una barra al pie de El Calvario, el que empieza en otra barra al sur del cerro y baja por Luzón, Brisas, La Cruz y Pueblo Nuevo hasta la «Est. Palo Gr.», y el que sigue al suroeste, junto al Matadero, con el rótulo «G. F. V.»; y el que sale al este de la «Estación del F. C.» del Central); ${P36} (el trazo ajedrezado de las vías: la de La Guaira, que baja por Catia junto al rótulo «Carretera Caracas–La Guaira», la que sube de Palo Grande por Potrerito hasta el pie de El Calvario y la del Central por Sabana Grande hasta el borde del dibujo); ${P46} (todavía dibuja las vías en Catia y, en Sabana Grande, una línea de trazos con el rótulo «Calle La Línea» sobre la traza del Central; leído reducido a 2 m por píxel, docs/rieles-evidencia.md); ${CILENTO} (el Gran Ferrocarril salía de la estación Caracas en Caño Amarillo, pasaba el túnel de El Calvario y seguía a Palo Grande y Antímano, p. 15); ${MORRISON_LG} (la línea de La Guaira no vuelve a operar tras las tormentas de 1951); ${MORRISON_TR} (el Central lleva tranvías eléctricos hasta Petare desde 1907 y quita la electrificación más allá de Sabana Grande en 1933)`,
   verificar: [
@@ -157,6 +173,7 @@ export const lineasFerrocarril = Object.freeze({
     'El túnel de 1889 no se dibuja: entre sus dos bocas (las barras que cierran el trazo ajedrezado, a 194 m en el calce del plano) no hay losa. La boca sur de 1889 queda unos 82 m al noreste de donde el plano de 1936 empieza a dibujar la vía; puede ser el calce, que tiene 7,8 m de residuo medio, o el sitio.',
     'La de El Valle (el Ferrocarril del Sur, a vapor desde 1883) se dibuja solo lo que el plano trae: de su estación junto al Puente de Hierro hasta el marco de la hoja. Las de La Guaira y del Central, hasta donde el plano termina el signo con la flecha o el rótulo; la del Gran Ferrocarril, hasta el borde del calce.',
     'En 1911 las vías son las que el plano de Razetti dibuja con el signo «Ferrocarriles» de su leyenda (src/hitos/datos/ferrocarriles-vias-1911.js): el camino más oscuro del signo entre guías leídas a mano, donde lo pone el calce del plano (docs/ferrocarriles-georreferencia.json, «lineas1911»). Aquí el plano rotula las líneas: «F. L. G. C.» junto a la de La Guaira y «G. F. V.» junto a la que sale de Palo Grande al suroeste. La del Central sale de la «Estación del F. C.»; su patio de 1911 no se leyó, y la vía empieza al este de las dos casas rojas de la estación. Cada vía llega hasta donde el plano deja de dibujar el signo: la de La Guaira se corta al oeste de Agua Salud, antes de Catia, y no sube hacia La Guaira.',
+    'En 1911 se conservan las marcas transversales junto a La Cruz y al este de Palo Grande. La leyenda no aclara su función. Se muestran a ras del suelo, sin deducir un puente.',
     'El túnel de 1911 no se dibuja: el plano termina el signo en una barra al sur del patio de la Estación Caracas y lo vuelve a empezar en otra al sur de El Calvario, a 277 m en línea recta en el calce del plano. La boca sur de 1911 queda a 16 m de donde el plano de 1936 empieza a dibujar la vía. El largo real del túnel no se cotejó con fuentes escritas.',
     'En 1946 sigue la geometría de 1936: el plano de 1946 (a 4 m por píxel) no deja leer las vías. La de La Guaira cierra en 1951 o 1952 y el Gran Ferrocarril corre hasta 1966. La del Central circula hasta 1953 según la FAC (2018) y Cilento (2021), o deja de funcionar en 1947 según otra entrada de la FAC (2020), una contradicción sin resolver; Stiles todavía la cuenta en enero de 1949: en 1946 su tren corre como reconstrucción probable (src/trenes/servicio.js).',
     'La losa no retira manzanas ni casas: donde la vía cruza manzanas del sitio de 1911, 1936 y 1946 queda debajo de ellas (cuánto pisa de cada una, en docs/ferrocarriles-georreferencia.json, «medicion»).',

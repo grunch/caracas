@@ -5,7 +5,8 @@ import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { inicioDelIntento, trabajosDelIntento } from './inicio.mjs'
-import { resumen } from './metricas.mjs'
+import { tiemposDePasos } from './serie.mjs'
+import { percentil, resumen } from './metricas.mjs'
 
 const POR_PAGINA = 100
 const LENTOS = 5
@@ -69,6 +70,7 @@ export function resumenDelRun({ run, jobs, informes: todos = [], plan = null, pr
     informesDeOtroIntento: todos.length - informes.length,
     informesIncompletos: informes.filter((i) => i.estado === 'incompleto').map((i) => i.tanda),
     tandasSinInforme: tandasSinInforme(trabajos, informes),
+    pasos: tiemposDePasos(trabajos),
     lentos: masLentos(informes),
   }
 }
@@ -92,6 +94,15 @@ export function markdownDelResumen(r) {
     '- Minutos de runner · ' + decimal(r.consumo / 60) + ' (cancelados incluidos: ' + (r.cancelados.map(seguro).join(', ') || 'ninguno') + ')',
     '- Reintentos de Playwright · ' + r.reintentos,
   ]
+  const nombres = { instalacion: 'Instalación', muestra: 'Muestra', navegador: 'Navegador', ejecucion: 'Pruebas' }
+  const filas = Object.entries(r.pasos ?? {}).filter(([, valores]) => valores.length)
+  if (filas.length) {
+    lineas.push('', '#### Pasos E2E completados con éxito, en segundos', '',
+      '| Paso | n | p50 | p95 |', '|---|---:|---:|---:|')
+    for (const [campo, v] of filas)
+      lineas.push(`| ${nombres[campo]} | ${v.length} | ${percentil(v, .5)} | ${percentil(v, .95)} |`)
+    lineas.push('')
+  }
   if (r.sinTerminar.length) lineas.push('- Resumen parcial: sin terminar ' + r.sinTerminar.map(seguro).join(', '))
   if (r.informesDeOtroIntento) lineas.push('- Informes de otro intento, sin contar · ' + r.informesDeOtroIntento)
   if (r.informesIncompletos.length) lineas.push('- Informes incompletos de las tandas ' + r.informesIncompletos.join(', '))

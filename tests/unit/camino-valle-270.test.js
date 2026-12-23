@@ -135,3 +135,14 @@ describe('el camino de El Valle en 1911 y 1936: la calle de El Portachuelo (#270
     expect(c.afirmaciones.map((a) => a.fuente).sort()).toEqual(['plano1772', 'plano1911', 'plano1936'])
   })
 })
+
+it('conserva las tres lecturas, aun cuando no autorizan a dibujar un mismo camino (#270, #274)', () => {
+  for (const [año, medios] of [[1889, MEDIOS_1889], [1911, MEDIOS_1911], [1936, MEDIOS_1936]]) {
+    const e = etapa(año)
+    expect(e.puntos).toEqual(medios.map(p => p.map(v => Number(v.toFixed(2)))))
+    expect(e.medible).toBe(false)
+    expect(e.ancho_m).toBeNull()
+    const [x, y, derecha, abajo] = e.recorte.caja
+    expect(e.puntos.every(([a, b]) => a >= x && a <= derecha && b >= y && b <= abajo)).toBe(true)
+  }
+})

@@ -591,6 +591,7 @@
      "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
+     "puntos": [[9346.55,10061.4],[9363.9,10071.25],[9381.7,10080.45],[9399.1,10090.3],[9416.45,10100.25],[9433.9,10110.05],[9451.45,10119.7],[9486.15,10139.55],[9503.8,10148.95],[9521.3,10158.65]],
      "medible": false,
      "recorte": {"caja":[9200,9900,9700,10250]},
      "lectura": "Rótulo «Camino del Valle» en (9330–9550, 10030–10160), entre las dos líneas de un doble trazo que sale en curva de la calle del puente n.º 14, hacia (9294, 10000), y baja al sureste hasta la esquina sur del cerco de la «Estación del Ferrocarril del Valle», en (9521, 10159), donde se junta con la calle del puente n.º 15 y sigue al marco de la hoja. Medido en diez perfiles: de 9,6 a 10,4 m, unos 10 m de línea a línea, con las letras entre las dos; la línea del noreste es también el cerco de la estación, pero la vía se separa. No se dibuja: el punto de control del calce más cercano está a unos 430 m, al norte del Guaire, y su lugar es una extrapolación (docs/camino-valle-270.md)."
@@ -606,8 +607,9 @@
      "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
+     "puntos": [[9639.75,10160],[9630.5,10180],[9622,10200],[9613.75,10220],[9606,10240],[9599.75,10260],[9593.75,10280],[9587.75,10300],[9584,10320],[9581.25,10340],[9580.5,10360],[9577,10380],[9576,10400],[9575.5,10420],[9575.25,10440],[9575,10460],[9576.75,10480],[9578.75,10500],[9580.5,10520],[9582.5,10540]],
      "medible": false,
-     "recorte": {"caja":[9300,8900,10200,10500]},
+     "recorte": {"caja":[9300,8900,10200,10560]},
      "lectura": "Sin rótulo de camino. Del puente de Hierro (9450, 9420) sale al sur una calle con el tranvía en rojo que pasa por «El Portachuelo». Al sur de las casas, de (9640, 10160) a (9582, 10540), el plano dibuja solo su orilla oeste en negro y la línea roja del tranvía donde iría la del este, de 8 a 10 m una de otra (veinte filas). De y 10160 a y 10378, donde termina el eje L1772-0084, ese medio va a 14 m o menos de él; de y 10360 a y 10520, donde se midió la calle de 1936, queda de 41 a 46 m al oeste de ella: los puntos de control del calce están de unos 220 a 380 m. No se dibuja (docs/camino-valle-270.md)."
     },
     {
@@ -621,6 +623,7 @@
      "contradicciones": [],
      "ancho_m": null,
      "error_m": null,
+     "puntos": [[9674,10360],[9662,10420],[9660.5,10440],[9659,10460],[9659.5,10480],[9660.5,10500],[9662.5,10520]],
      "medible": false,
      "recorte": {"caja":[9600,10300,9720,10560]},
      "lectura": "La calle que baja de Roca Tarpeya al sur, junto al rótulo «El Portachuelo», hacia El Peaje: su medio, leído por filas entre sus dos orillas (de 7,5 a 10 m), va de (9674, 10360) a (9663, 10520). Que sea el camino de El Valle es una inferencia por el rumbo. Es el plano base: no tiene error de calce, pero el sitio no la dibuja como camino, porque en 1936 es una calle entre manzanas (docs/camino-valle-270.md)."
@@ -1115,10 +1118,10 @@
      "contradicciones": [],
      "ancho_m": 9.5,
      "error_m": 1,
-     "puntos": [[2275,4411],[2400,4438],[2600,4484],[2800,4522],[3200,4602],[3470,4664],[3600,4720],[3820,4820],[4000,4862],[4200,4913]],
+     "puntos": [[2275,4411],[2400,4438],[2500,4461],[2600,4480],[2800,4522],[3200,4602],[3470,4664],[3600,4720],[3820,4820],[4000,4862],[4200,4913]],
      "medible": true,
      "recorte": {"caja":[2100,4350,4300,5100]},
-     "lectura": "Rótulo «AVENIDA SUCRE» desde la Plaza La Libertad (2180, 4450) hacia el este, hasta pasar (4000, 5000); edificada a trechos, con la Capilla de Catia y el depósito del MOP sobre ella; las casas quedan detrás de las dos líneas que dibuja el plano, sin línea de fachada continua. El eje y el ancho de esta etapa son los de la franja de 9,5 m, de x 2275 a x 4200. De x 2275 a x 2575, doce perfiles de la tinta, de línea a línea, dan de 8,31 a 10,27 m (mediana 8,92 m; docs/sucre-catia-plaza-275.md). De x 2600 a x 4200 no hay perfiles: el ancho sale de la lectura a ojo a tres aumentos (8,8 m en x 2620 y 10 m en x 3800), y la lectura de perfiles da 10,5 m en x 2625, así que esa lectura queda por revisar (docs/sucre-catia-plaza-275.md). Hacia Agua Salud el plano la dibuja más ancha, en dos tramos con su propia franja: 12 m de x 4225 a x 4580, frente a «El Nacimiento» (once perfiles, de 11,43 a 13,21 m), y 16 m de x 4580 a x 4650, frente a «Alcabala» (cuatro perfiles entre x 4600 y x 4675, de 15,37 a 16,37 m; docs/sucre-agua-salud-275.md). Entre x 4200 y x 4225, y al este de x 4650 hasta el cruce de Agua Salud, no hay franja. El mismo rótulo vuelve en Las Tinajitas, de (6150, 5300) a (6550, 5560), junto a la placita «Diego de Losada»: allí la avenida tiene 11 m de x 6825 a x 6960 (seis perfiles, de 12,21 a 12,52 m; la franja es más angosta que el plano porque las casas del paquete pisan la calle; docs/sucre-tinajitas-oeste-275.md) y 12,5 m de x 6960 a x 7053 (docs/las-tinajitas-275.md; la lectura cada 5 px da de 12,71 a 12,95 m entre x 6955 y x 6975). Al oeste de x 6825 no hay perfiles."
+     "lectura": "Rótulo «AVENIDA SUCRE» desde la Plaza La Libertad (2180, 4450) hacia el este, hasta pasar (4000, 5000); edificada a trechos, con la Capilla de Catia y el depósito del MOP sobre ella; las casas quedan detrás de las dos líneas que dibuja el plano, sin línea de fachada continua. El eje y el ancho de esta etapa son los de la franja de 9,5 m, de x 2275 a x 4200. De x 2275 a x 2575, doce perfiles de la tinta, de línea a línea, dan de 8,31 a 10,27 m (mediana 8,92 m; docs/sucre-catia-plaza-275.md). En x 2600 el eje interpolado pasa por y 4480. En x 2620 se miden 10,51 m entre centros y 9,78 m entre caras interiores frente a la estimación visual anterior de 8,8 m. El perfil da 10,5 m en x 2625. Al este de x 2630 queda la lectura a ojo de 10 m en x 3800 (docs/sucre-catia-plaza-275.md). Hacia Agua Salud el plano la dibuja más ancha, en dos tramos con su propia franja: 12 m de x 4225 a x 4580, frente a «El Nacimiento» (once perfiles, de 11,43 a 13,21 m), y 16 m de x 4580 a x 4650, frente a «Alcabala» (cuatro perfiles entre x 4600 y x 4675, de 15,37 a 16,37 m; docs/sucre-agua-salud-275.md). Entre x 4200 y x 4225, y al este de x 4650 hasta el cruce de Agua Salud, no hay franja. El mismo rótulo vuelve en Las Tinajitas, de (6150, 5300) a (6550, 5560), junto a la placita «Diego de Losada»: allí la avenida tiene 11 m de x 6825 a x 6960 (seis perfiles, de 12,21 a 12,52 m; la franja es más angosta que el plano porque las casas del paquete pisan la calle; docs/sucre-tinajitas-oeste-275.md) y 12,5 m de x 6960 a x 7053 (docs/las-tinajitas-275.md; la lectura cada 5 px da de 12,71 a 12,95 m entre x 6955 y x 6975). Al oeste de x 6825 no hay perfiles."
     },
     {
      "anio": 1946,

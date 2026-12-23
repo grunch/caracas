@@ -23,12 +23,28 @@ test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cam
 
   // anda: hacia adelante o, si arrancó contra una pared, marcha atrás
   const antes = await page.evaluate(() => window.lab.enCoche.estado)
-  const movido = () => page.evaluate(({ x, z }) => { const e = window.lab.enCoche.estado; return Math.hypot(e.x - x, e.z - z) }, antes)
-  await page.keyboard.down('KeyW')
-  await page.waitForTimeout(2500)
-  await page.keyboard.up('KeyW')
-  if (await movido() < 0.1) { await page.keyboard.down('KeyS'); await page.waitForTimeout(2500); await page.keyboard.up('KeyS') }
-  expect(await movido()).toBeGreaterThan(0.1)
+  async function avanzar(tecla) {
+    await page.keyboard.down(tecla)
+    try {
+      // Con WebGL por software, 2,5 segundos pueden ser un solo cuadro. Esperar
+      // el desplazamiento real o varios cuadros detenido contra una pared.
+      return await page.evaluate(async ({ x, z }) => {
+        let detenido = 0
+        while (detenido < 4) {
+          await new Promise(fin => requestAnimationFrame(fin))
+          const e = window.lab.enCoche.estado
+          if (Math.hypot(e.x - x, e.z - z) > 0.1) return true
+          detenido = e.velocidad === 0 ? detenido + 1 : 0
+        }
+        return false
+      }, antes)
+    } finally {
+      await page.keyboard.up(tecla)
+    }
+  }
+  if (!await avanzar('KeyW')) await avanzar('KeyS')
+  const ahora = await page.evaluate(() => window.lab.enCoche.estado)
+  expect(Math.hypot(ahora.x - antes.x, ahora.z - antes.z)).toBeGreaterThan(0.1)
 
   await page.keyboard.press('KeyV')
   expect(await page.evaluate(() => window.lab.enCoche.vista)).toBe('cabina')

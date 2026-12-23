@@ -84,4 +84,22 @@ cambian. La franja nueva suma 72 triángulos a la malla de los corredores (de 19
   no se midió con perfiles.
 - La parte occidental de Las Tinajitas espera el ajuste de fachadas, con regeneración
   ([`las-tinajitas-275.md`](las-tinajitas-275.md)).
-- El vértice de x 2600 y la lectura de 8,8 m en x 2620 quedan por revisar juntos, como se explica arriba.
+- El vértice de x 2600 y la lectura de x 2620 se revisaron a continuación.
+
+## Revisión de la unión en x 2600
+
+Releí el [mosaico DCN de 1936](https://archive.org/details/WCWdb_18053) con el umbral de 195 y las tres columnas de la tabla. Los bordes son el centro de cada corrida de tinta, medidos entre los cambios de píxel. En x 2600 usé la interpolación de los perfiles vecinos porque la pata de la A se une al borde sur.
+
+| x | Norte | Sur | Medio |
+|---:|---:|---:|---:|
+| 2575 | 4464,5 | 4485,5 | 4475 |
+| 2580 | 4465,5 | 4486,5 | 4476 |
+| 2610 | 4471,5 | 4493,5 | 4482,5 |
+| 2615 | 4472,5 | 4494,5 | 4483,5 |
+| 2620 | 4474 | 4495,5 | 4484,75 |
+| 2625 | 4475 | 4496,5 | 4485,75 |
+| 2630 | 4476,5 | 4497,5 | 4487 |
+
+En x 2620, con el mismo coseno de 0,978, la separación entre centros da 10,51 m y entre caras interiores de la tinta da 9,78 m. La estimación anterior de 8,8 m queda por debajo de ambas. Se conserva el ancho común de 9,5 m y su incertidumbre. El punto interpolado de x 2600 da y 4480,33. Se redondea a 4480, dos metros al norte del vértice anterior.
+
+La recta desde x 2400 dejaría de respetar la casa descrita arriba. Se fija el paso por (2500, 4461) que ya daba la franja anterior. El otro extremo sigue en (2800, 4522). Con el paquete del 22 de diciembre de 2026, `node tools/medir-corredores.mjs public/datos` dio 514 secciones por corte y cero choques tanto en el eje como en los dos bordes de Sucre en 1936 y 1946. En 1946 la continuidad es inferida.

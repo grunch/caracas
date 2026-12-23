@@ -98,6 +98,25 @@ def preparar_plano(out):
     # planos-epocas arma después el índice desde calzado.json; no exige salidas previas.
     return bloques
 
+def reservas_de_hitos(hitos):
+    """Reservas en metros para la ampliación de 1946, sin inferir demoliciones."""
+    zonas = []
+    for hito in hitos:
+        nace, muere = hito.get('nace', 0), hito.get('muere', 0)
+        if nace > 6:
+            continue
+        # Conservar los recintos fijos aunque haya cesado el uso del hito.
+        # Sin ellos se generan 22 casas en tres bloques del antiguo matadero de El Empedrado.
+        fijas = hito.get('suprime')
+        zonas.extend((hito.get('planta') or []) if fijas is None else fijas)
+        for fase in hito.get('suprimePorEpoca', []):
+            desde = fase.get('nace', nace)
+            hasta = fase.get('muere', muere)
+            if desde <= 6 and (not hasta or 6 < hasta):
+                zonas.append(fase['poligono'])
+    return [Polygon(np.asarray(p)/2).buffer(0) for p in zonas if len(p) >= 3]
+
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--solo-calce',action='store_true');ap.add_argument('--reusar-calce',action='store_true');a=ap.parse_args()
     out=RAIZ/'fuentes/derivados/1946';out.mkdir(parents=True,exist_ok=True)
@@ -112,8 +131,9 @@ def main():
         if nace<=5 and (not muere or muere>5):
             p=Polygon([(vertices[2*k]/2,vertices[2*k+1]/2) for k in range(inicio,inicio+n)]).buffer(0)
             anteriores.extend(partes(p))
-    codigo="import {HITOS} from './src/hitos.js';console.log(JSON.stringify(HITOS.filter(h=>h.nace<=6).flatMap(h=>h.suprime??h.planta??[])))"
-    reservas=[Polygon(np.asarray(p)/2).buffer(0) for p in json.loads(subprocess.check_output(['node','--input-type=module','-e',codigo],cwd=RAIZ,text=True)) if len(p)>=3]
+    codigo="import {HITOS} from './src/hitos/datos/index.js';console.log(JSON.stringify(HITOS))"
+    hitos=json.loads(subprocess.check_output(['node','--input-type=module','-e',codigo],cwd=RAIZ,text=True))
+    reservas=reservas_de_hitos(hitos)
     # Recintos especiales visibles en la hoja: hipódromo, estadios, hospitales,
     # cementerio y Ciudad Universitaria en construcción. No son manzanas residenciales.
     cfg=leer(RAIZ/'tools/geo/referencias/1946-reservas.json')

@@ -9,8 +9,8 @@ const tramos = (puntos, piedra, fuente) => puntos.slice(1).map((b,i) => ({
 export const PAVIMENTOS = [
   ...tramos([[8053.8,5164.5],[8073.4,5014.1],[8087.5,4892.5]],true,'1930-facebook-calle-real-la-pastora'),
   ...tramos([[8137.6,5181.2],[8153.3,4915.4],[8155.6,4897.2],[8292.8,4910.3]],true,'1892-pinterest-la-pastora'),
-  ...tramos([[9141.7,6489.8],[9102.8,6660.5],[9087.7,6751.7],[9049.1,6957.4]],false,'1930-pinterest-calle-comercial-con-tranvia'),
-  ...tramos([[8892.1,6721.7],[9087.7,6751.7],[9346.9,6800]],false,'1930-pinterest-calle-comercial-con-tranvia'),
+  ...tramos([[9141.7,6489.8],[9102.8,6660.5],[9091.8,6726.7],[9081.3,6750.5],[9041.7,6955.8]],false,'1930-pinterest-calle-comercial-con-tranvia'),
+  ...tramos([[8892.1,6721.7],[9081.3,6750.5],[9346.9,6800]],false,'1930-pinterest-calle-comercial-con-tranvia'),
 ]
 
 // Solo los fragmentos del núcleo de 1936 entre esquinas verificadas. No se prolongan

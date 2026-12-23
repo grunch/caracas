@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { tranvias1889 } from '../../src/hitos/datos/tranvias-1889.js'
-import { tranvias1911, MARCO_TRANVIAS, franjaDeEje } from '../../src/hitos/datos/tranvias.js'
+import { tranvias1911, MARCO_TRANVIAS, rielesDeTrocha, encadenar } from '../../src/hitos/datos/tranvias.js'
 import { EJES_1889 } from '../../src/hitos/datos/tranvias-vias-1889.js'
 import { LADO_MAXIMO_M } from '../../src/hitos/datos/trazado-suelo.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
@@ -76,9 +76,14 @@ describe('las líneas de tranvía de caballos de 1889 (#274)', () => {
     expect(generado.largoPorElTrazoM).toBeGreaterThan(generado.largoPorElRojoM + generado.largoSinAjusteM)
   })
 
-  it('la franja usa la misma pieza que la de 1911 y ningún lado pasa de 16 m', () => {
+  it('los dos rieles dejan 750 mm libres y ningún lado pasa de 16 m', () => {
+    const recta = rielesDeTrocha({ x: 0, y: 0, eje: [1,0] }, [[0,0],[10,0]], .75)
+    const y = [...new Set(recta.flat().map(p => p[1]))].sort((a,b) => a-b)
+    expect(y).toHaveLength(4)
+    expect(y[2]-y[1]).toBeCloseTo(.75, 6)
+    expect(tranvias1889.partes[0].soloCaraSuperior).toBe(true)
     const tris = tranvias1889.partes[0].triangulos
-    expect(tris.length).toBe(EJES_1889['1889'].reduce((s, eje) => s + franjaDeEje(MARCO_TRANVIAS, eje).length, 0))
+    expect(tris.length).toBe(encadenar(EJES_1889['1889']).reduce((s, eje) => s + rielesDeTrocha(MARCO_TRANVIAS, eje, .75).length, 0))
     const ladoMayor = (t) => Math.max(...t.map((v, i) => Math.hypot(t[(i + 1) % 3][0] - v[0], t[(i + 1) % 3][1] - v[1])))
     expect(Math.max(...tris.map(ladoMayor))).toBeLessThanOrEqual(LADO_MAXIMO_M)
   })
