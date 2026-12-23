@@ -29,7 +29,7 @@ Las dos últimas se contradicen y no cambian la decisión.
 | El cambio, en las quebradas | A fines del siglo XVIII las quebradas hacían de «murallas divisorias» entre los barrios y los arrabales ([Argos, 2008](https://ve.scielo.org/scielo.php?script=sci_arttext&pid=S0254-16372008000200005)) | Inferido: el estudio habla del límite de la ciudad, no del piso |
 | Cuneta al centro | Foto de La Pastora atribuida a 1892, por analogía | Baja |
 
-El límite sigue Padrones y Caroata al oeste, Catuche al este y el Guaire al sur, con los cauces de [`1772-cauces.json`](../tools/geo/referencias/1772-cauces.json) simplificados en [`src/firmes.js`](../src/firmes.js). La piedra cambia a tierra en el agua. Llega hasta la pared aunque la casa esté retirada, hasta 8,5 m del eje; más allá queda el suelo de plazuela. Tamaño, color y desgaste de la piedra son interpretación.
+El límite sigue Padrones y Caroata al oeste, Catuche al este y el Guaire al sur, con los cauces de [`1772-cauces.json`](../tools/geo/referencias/1772-cauces.json) simplificados en [`src/firmes.js`](../src/firmes.js). La piedra cambia a tierra en el agua. Llega hasta el borde de la manzana aunque la calle sea más ancha que las diez varas, como en 1843 y 1889; las plazuelas menores entran en esa regla y también se ven empedradas, por continuidad y sin fuente propia. La Plaza Mayor y la de San Jacinto conservan su piso de tierra. Tamaño, color y desgaste de la piedra son interpretación.
 
 La vista de 1812 del repo se había leído como calles de tierra. Un grabado a esa distancia no distingue el material, y tres textos lo nombran.
 
