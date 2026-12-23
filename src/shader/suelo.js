@@ -81,13 +81,14 @@ export const GLSL_SUELO = /* glsl */ `
     float moderno = modernasActivas(epoca);
     c = mix(c, mix(TIERRA_DE_CALLE, verdeCiudad(campo), verde), moderno * (1.0 - s.r));
     // Dalton (1912). Solo la banda de calle del canal de 1911. El perímetro es inferido.
-    float calzada = calle1911 * ciudad;
-    if (calzada > 0.0 && uFirme[0].w > 0.0) {
+    // En 1936 y 1946 sigue el cemento del casco, y el canto en lo que ya era calle en 1911 (docs/firmes-1936.md).
+    vec2 calzada = (vec2(calle1911) + calleDespues) * ciudad;
+    if (calzada.x > 0.0 && uFirme[0].w > 0.0) {
       float casco = empedradoEn(hoja * uHoja);
-      empedrado = calzada * (1.0 - casco);
-      cemento = calzada * casco;
+      empedrado = calzada.y * (1.0 - casco);
+      cemento = calzada.x * casco;
       distanciaAlEje = 1.5;
-      c = mix(c, mix(EMPEDRADO, CEMENTO, casco), calzada * (1.0 - s.r));
+      c = mix(c, mix(EMPEDRADO, CEMENTO, casco), max(empedrado, cemento) * (1.0 - s.r));
     }
     dibujo *= 1.0 - moderno;
     // las calles que el plano de 1772 traza entre las manzanas de cultivo, más allá de lo edificado: caminos de tierra que el agua corta (#972, #977)

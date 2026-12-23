@@ -13,6 +13,29 @@ export const PAVIMENTOS = [
   ...tramos([[8892.1,6721.7],[9081.3,6750.5],[9346.9,6800]],false,'1930-pinterest-calle-comercial-con-tranvia'),
 ]
 
+// Solo los fragmentos del núcleo de 1936 entre esquinas verificadas. No se prolongan
+// hasta el rótulo cuando falta un eje. Ver docs/firmes-1936.md.
+const fuente1919 = 'https://benemeritojuanvicentegomez.blogspot.com/2015/03/obras-publicas-del-gral-juan-vicente.html'
+const obra = (a, b, puntos, piedra = false, hasta = 7) => ({
+  esquinas: [a, b], fuente: fuente1919,
+  tramos: tramos(puntos, piedra, fuente1919).map(t => ({ ...t, hasta, obra: true })),
+})
+export const OBRAS_1919 = [
+  obra('El Coliseo', 'Corazón de Jesús', [[9789.6,7401.7],[9805,7404.7],[10006,7452.6],[10029,7459.9]]),
+  obra('Corazón de Jesús', 'Perico', [[10029,7459.9],[10050.8,7465.3],[10070.3,7467.1],[10252,7500.9],[10311.8,7513.7]]),
+  obra('Perico', 'San Lázaro', [[10311.8,7513.7],[10291.8,7611.6],[10276.7,7697.6],[10266.3,7774.7]]),
+  obra('San Roque', 'El Rosario', [[10155.7,8330.1],[9934,8269.3]]),
+  obra('Maderero', 'Puente Nuevo', [[8052.7,8197.4],[8033.4,8192.9],[7859,8153.5],[7781.1,8133.8]]),
+  obra('Aserradero', 'El Silencio', [[7991.1,7265.2],[7965.7,7261.5],[7944.7,7258.2],[7938.2,7256.8]], true, 6),
+]
+const obras = OBRAS_1919.flatMap(t => t.tramos)
+
+// Avenidas de El Paraíso en Cilento, p. 97. Tramo interpretado sobre
+// la avenida rotulada frente al ministerio, sin prolongarlo al puente.
+export const ASFALTO_PARAISO = tramos([[7230,10203],[7420,10182],[7720,10150]], false,
+  'https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf#page=99'
+).map(t => ({ ...t, asfalto: true }))
+
 export function coordenadasDeTramo({a,b},p) {
   const x=b[0]-a[0], z=b[1]-a[1], l=Math.hypot(x,z)
   const u=p[0]-a[0], v=p[1]-a[1], s=(x*u+z*v)/l
@@ -27,8 +50,8 @@ const tierra = /* glsl */ `
     return base*(.95+.12*granoPiso(floor(p*6.))-.15*rodadura-.18*barro+.23*grava);
   }`
 
-const seg = ({a,b,ancho,piedra,extremos}) =>
-  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(piedra?'1.':'0.')+',bvec2('+extremos.join(',')+'),mejor);'
+const seg = ({a,b,ancho,piedra,extremos,obra,asfalto}) =>
+  'tramoPiso(q,vec2('+a.map(n=>n.toFixed(1))+'),vec2('+b.map(n=>n.toFixed(1))+'),'+(ancho/2).toFixed(1)+','+(asfalto?4:(obra?2:0)+Number(piedra)).toFixed(1)+',bvec2('+extremos.join(',')+'),mejor);'
 
 const calles = /* glsl */ `
   float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
@@ -50,21 +73,19 @@ const calles = /* glsl */ `
     float px=length(fwidth(p));
     float cerca=(1.-smoothstep(.08,.33,px))*(1.-agua)*(1.-planoViejo);
     if(uColor<=0.) return base;
-    if(epoca<4.5) {
-      float deTierra=cerca*calle.x*(1.-empedrado);
-      if(deTierra>0.) base=mix(base,tierraPisada(base,p,px,distanciaAlEje),deTierra);
-      if(cemento*cerca>0.) {
-        // Juntas estimadas. La irregularidad fina se pierde antes de que forme bandas.
-        vec2 uv=mat2(.985,-.174,.174,.985)*p/3.;
-        vec2 junta=abs(fract(uv)-.5)*3.;
-        float borde=1.-smoothstep(.008,.022+px,min(junta.x,junta.y));
-        float grano=granoPiso(floor(p*12.))-.5;
-        base*=1.+cemento*cerca*(.055*grano*(1.-smoothstep(.025,.08,px))-.13*borde*(1.-smoothstep(.04,.14,px)));
-      }
-      float dePiedra=empedrado*(1.-agua)*(1.-planoViejo);
-      return dePiedra>0.?mix(base,guijarros(EMPEDRADO,p,px,distanciaAlEje),dePiedra):base;
+    float deTierra=epoca<4.5?cerca*calle.x*(1.-empedrado):0.;
+    if(deTierra>0.) base=mix(base,tierraPisada(base,p,px,distanciaAlEje),deTierra);
+    if(cemento*cerca>0.) {
+      // Juntas estimadas. La irregularidad fina se pierde antes de que forme bandas.
+      vec2 uv=mat2(.985,-.174,.174,.985)*p/3.;
+      vec2 junta=abs(fract(uv)-.5)*3.;
+      float borde=1.-smoothstep(.008,.022+px,min(junta.x,junta.y));
+      float grano=granoPiso(floor(p*12.))-.5;
+      base*=1.+cemento*cerca*(.055*grano*(1.-smoothstep(.025,.08,px))-.13*borde*(1.-smoothstep(.04,.14,px)));
     }
-    if(cerca<=0.) return base;
+    float dePiedra=empedrado*(1.-agua)*(1.-planoViejo);
+    if(dePiedra>0.) base=mix(base,guijarros(EMPEDRADO,p,px,distanciaAlEje),dePiedra);
+    if(epoca<4.5 || cerca<=0.) return base;
     vec2 q=p/uMetro+uPlaza;
     vec4 mejor=vec4(0.);
     if(abs(q.x-8160.)<180. && abs(q.y-5030.)<210.) {
@@ -72,11 +93,30 @@ const calles = /* glsl */ `
     } else if(abs(q.x-9120.)<255. && abs(q.y-6720.)<250.) {
       ${PAVIMENTOS.filter(t=>!t.piedra).map(seg).join('\n')}
     }
+    if(abs(q.x-10040.)<300. && abs(q.y-7860.)<490.) {
+      ${obras.filter(t=>t.a[0]>9000).map(seg).join('\n')}
+    } else if(abs(q.x-7900.)<170. && abs(q.y-8160.)<60.) {
+      ${obras.filter(t=>t.a[0]<9000 && !t.piedra).map(seg).join('\n')}
+    } else if(epoca<5.5 && abs(q.x-7964.)<40. && abs(q.y-7260.)<20.) {
+      ${obras.filter(t=>t.hasta===6).map(seg).join('\n')}
+    }
+    if(abs(q.x-7475.)<255. && abs(q.y-10177.)<40.) {
+      ${ASFALTO_PARAISO.map(seg).join('\n')}
+    }
     if(mejor.w<=0.)return base;
     vec2 uv=mejor.xy;
     float polvo=granoPiso(floor(p*9.));
     vec3 firme=vec3(.48,.435,.36)*(.93+.12*polvo);
-    if(mejor.z>.5){
+    if(mejor.z>3.5){
+      float grano=(polvo-.5)*(1.-smoothstep(.025,.09,px));
+      firme=vec3(.285,.278,.264)*(1.+.09*grano);
+    } else if(mejor.z>2.5){
+      firme=guijarros(EMPEDRADO,p,px,abs(uv.y));
+    } else if(mejor.z>1.5){
+      float junta=abs(fract(uv.x/3.)-.5)*3.;
+      float marca=(1.-smoothstep(.01,.025+px,junta))*(1.-smoothstep(.04,.14,px));
+      firme=CEMENTO*(1.+.06*(polvo-.5)*(1.-smoothstep(.02,.08,px))-.14*marca);
+    } else if(mejor.z>.5){
       // Piedra con hiladas irregulares orientadas según la calle y una cuneta central.
       vec2 losa=uv/vec2(.29,.21);
       losa.x+=granoPiso(vec2(floor(losa.y),2.));
@@ -123,6 +163,10 @@ function hitos(material) {
     .replace(/* glsl */ `vec3 tono = vColor;`, /* glsl */ `vec3 tono = vColor;
     float anchoPixel = length(fwidth(vMundo.xz));
     float detallePiso = uColor * (1.0 - smoothstep(.06, .31, anchoPixel));
+    if (es(${MAT.MACADAM}.0)) {
+      float grava = azar2(floor(vMundo.xz * 10.0)) - .5;
+      tono *= 1.0 + detallePiso * .33 * grava * (1.0 - smoothstep(.03,.1,anchoPixel));
+    }
     tono = acabadoHito(tono, anchoPixel, detallePiso, es(${MAT.ESTIPITE}.0),
       es(${MAT.FRONDAS}.0), es(${MAT.CAMINO}.0), es(${MAT.BALASTO}.0));
     `)

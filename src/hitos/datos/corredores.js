@@ -1,3 +1,4 @@
+import { MAT } from '../lienzo.js'
 import { plazoletas, salidas } from '../../corredores.js'
 import { MARCO_TRANVIAS, franjaDeEje } from './tranvias.js'
 import { contornoDeEje } from './caminos-1889.js'
@@ -8,6 +9,10 @@ import { EJES } from './tranvias-vias.js'
 
 const fuente = 'Razetti 1911 y hojas DCN de 1936 y 1946. Lectura y límites en docs/corredores.md'
 const vida = (año) => (año === 1911 ? { nace: 4, muere: 5 } : { nace: 5, muere: 0 })
+// No se conoce la extensión de la obra de 1919. Solo se ilustra San Martín
+// donde el plano permite medir su sección, sin prolongarla hasta la plaza.
+const macadam = id => ['san-martin', 'san-martin-razetti', 'san-martin-suroeste'].includes(id)
+const obras = 'https://benemeritojuanvicentegomez.blogspot.com/2015/03/obras-publicas-del-gral-juan-vicente.html'
 const calles = salidas
   .filter(([id]) => id !== 'vega')
   .map(([id, nombre, año, ancho, eje]) => ({
@@ -22,12 +27,14 @@ const calles = salidas
       {
         tipo: 'suelo',
         alto: 0.09,
-        color: año === 1911 ? 0xb39a72 : 0x918b80,
+        color: año === 1911 ? 0xb39a72 : macadam(id) ? 0x978775 : 0x918b80,
+        mat: macadam(id) ? MAT.MACADAM : MAT.LISO,
         triangulos: franjaDeEje(MARCO_TRANVIAS, eje, ancho, 18),
       },
     ],
-    fuente,
-    verificar: ['Sección interpolada entre muestras. Continuidad hasta 1946 estimada.'],
+    fuente: macadam(id) ? fuente + '. Macadam en 1919, ' + obras : fuente,
+    verificar: ['Sección interpolada entre muestras. Continuidad hasta 1946 estimada.',
+      ...(macadam(id) ? ['Firme inferido en 1936 y 1946.'] : [])],
   }))
 
 // El contorno de la plazoleta, con el mismo suelo que las avenidas de 1936; el cuadrado del medio queda fuera.
