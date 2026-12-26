@@ -17,6 +17,7 @@ import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
 import { trabajadorUnico } from './trabajador-unico.js'
 import { nivelSuperficies } from './graficos.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
+import { depurarCunas1772 } from './manzanas/cunas-1772.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
 import { conInsistencia, conReintento } from './reintento.js'
@@ -357,7 +358,10 @@ function llegoBaldosa(baldosa) {
 let llegoElPakEntero = false
 let centroLevantando = null // mientras el centro usa el worker (no mientras baja: eso puede tardar o quedarse colgado)
 levantarCentro({
-  cargarCentro: () => cargarPak(RUTA_PAK_DEL_CENTRO, PARTES_DEL_PAK, pedirDato),
+  cargarCentro: async () => {
+    const centro = await cargarPak(RUTA_PAK_DEL_CENTRO, PARTES_DEL_PAK, pedirDato)
+    return depurarCunas1772(centro, meta.plano.metro).datos
+  },
   yaEstaLaEntera: () => llegoElPakEntero,
   // (se anota en el mismo instante en que empieza, para que el pak entero que llegue después lo vea)
   levantar: (datos) => (centroLevantando = hitosConHuellas().then((conHuellas) => pedirCiudad({
@@ -367,8 +371,12 @@ levantarCentro({
   avisar: (m) => console.warn(m),
 })
 // apenas baja el pak entero, el centro que todavía no empezó ya no hace falta (levantarCentro lo descarta)
-const pakEntero = cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato).then((datos) => { llegoElPakEntero = true; return datos })
-const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([datos, conHuellas]) => {
+const pakEntero = cargarPak('datos/ciudad.pak', PARTES_DEL_PAK, pedirDato).then((pak) => {
+  llegoElPakEntero = true
+  return depurarCunas1772(pak, meta.plano.metro)
+})
+const patiosRetirados = pakEntero.then(({ patios }) => patios, () => [])
+const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([{ datos }, conHuellas]) => {
   // con un solo worker, la ciudad entera espera a que el centro lo suelte, si lo está usando
   if (unico) await centroLevantando?.catch(() => {})
   // donde hay un hito modelado a mano, la casa genérica de ese lugar no nace (src/hitos/suprimir.js): lo deciden los
@@ -395,7 +403,9 @@ const casasPedidas = Promise.all([pakEntero, hitosConHuellas()]).then(async ([da
 casasPedidas.then(() => {
   // los árboles, después de la ciudad entera (quien espera a los árboles sabe que ya llegó todo lo demás)
   // los árboles, después de la ciudad: una malla instanciada que comparte sus uniforms (src/arboles.js)
-  return hitosConHuellas().then((reservas) => cargarArboles('datos/arboles.bin', { coords, U: ciudad.U, reservas })).then((m) => {
+  return Promise.all([hitosConHuellas(), patiosRetirados]).then(([reservas, patios]) =>
+    cargarArboles('datos/arboles.bin', { coords, U: ciudad.U, reservas: [...reservas, ...patios] })
+  ).then((m) => {
     arboles = m
     entorno?.bosque(m)
     if (mascara1946) { retirarMonte1946(m, mascara1946, coords, meta.plano); mascara1946 = null }
@@ -463,18 +473,29 @@ let sueloManzanasPedido = null
 let manzanasModernasPedido = null
 // los campos de manzanas se bajan recién cuando hacen falta: el colonial (1772-1889) solo aporta verdor en color,
 // y el moderno (1911-1946, ~4,3 MB) solo se lee desde la época 4
+// El campo puede llegar antes que las casas. Pintarlo ya y corregir los
+// patios del paquete anterior cuando se conozcan, sin frenar el cambio de año.
+function alRecibirSuelo(textura, rect, primera) {
+  pedirCuadro(3)
+  patiosRetirados.then(async (patios) => {
+    if (!patios.length) return
+    const { limpiarSueloCunas } = await import('./manzanas/suelo-cunas.js')
+    limpiarSueloCunas(renderer, textura.value, rect.value, meta.plano, patios, primera)
+    pedirCuadro(3)
+  }).catch(e => console.warn('suelo de los patios', e))
+}
 function pedirSueloManzanas() {
   if (!sueloManzanasListo || params.has('planos')) return null
   return (sueloManzanasPedido ??= import('./suelo-manzanas.js')
     .then(({ cargarSueloManzanas }) => cargarSueloManzanas({ U: ciudad.U, plano: meta.plano, cargar: cargarCampo }))
-    .then(() => pedirCuadro(3))
+    .then(() => alRecibirSuelo(ciudad.U.uManzanasSuelo, ciudad.U.uManzanasRect, 1))
     .catch((e) => console.warn(`suelo de manzanas: ${e.message}`)))
 }
 function pedirManzanasModernas() {
   if (!sueloManzanasListo || params.has('planos')) return null
   return (manzanasModernasPedido ??= import('./cargar-manzanas-modernas.js')
     .then(({ cargarManzanasModernas }) => cargarManzanasModernas({ U: ciudad.U, plano: meta.plano, cargar: cargarCampo }))
-    .then(() => pedirCuadro(3))
+    .then(() => alRecibirSuelo(ciudad.U.uManzanasModernas, ciudad.U.uManzanasModernasRect, 4))
     .catch((e) => console.warn(`suelo moderno: ${e.message}`)))
 }
 // el plano calzado de cada época (plano/epocas.json, tools/planos-epocas.mjs); sin él, siempre 1936
