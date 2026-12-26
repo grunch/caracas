@@ -54,8 +54,9 @@ test('a pie, en 1911, el Puente de Hierro se cruza por el tablero y no por el ca
   const { largo } = await cruzar(0)
   await entrarAPie()
   await page.keyboard.down('KeyW')
-  // A 1,45 m/s, 110 s cubren los dos accesos y el tablero.
-  const porElEje = await caminar(2200)
+  // A 7 m/s, 23 s cubren los dos accesos y el tablero (unos 160 m en total).
+  const pasos = 23 * 20
+  const porElEje = await caminar(pasos)
   await page.keyboard.up('KeyW')
   await page.keyboard.press('Escape')
 
@@ -68,7 +69,7 @@ test('a pie, en 1911, el Puente de Hierro se cruza por el tablero y no por el ca
   await cruzar(-10)
   await entrarAPie()
   await page.keyboard.down('KeyW')
-  const alCostado = await caminar(2200)
+  const alCostado = await caminar(pasos)
   await page.keyboard.up('KeyW')
 
   // Assert: no llega al agua, que cruza el lecho 2,6 m al sur del centro

@@ -6,7 +6,7 @@
  * (src/puentes-andar.js): sus tableros se pisan a la altura de la rasante y su cauce no se cruza (#600).
  */
 import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
-import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, pasoAPie, pasoPeatonal, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 
 const OJOS_M = 1.6
@@ -26,6 +26,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   let estado = null
   let rejilla = null
   let superficie = null
+  let paso = null
   let epocaDeRejilla = null
   let hitosDeRejilla = null
   let antes = null
@@ -40,6 +41,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     // con las plantas de los hitos: lo visible choca (T33j.7b, I1772-013)
     rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
     superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo })
+    paso = pasoPeatonal(rejilla, superficie)
   }
   /** Cambió la época con el paseo en curso: si ahora hay una casa o un cauce donde estaba, sale a donde se pisa. */
   function rearmarRejilla() {
@@ -169,8 +171,8 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     const tiempo = dt - (arranque - previo) * (1 - (arranque + previo) / 0.4)
     const antes = estado
     if (anda) {
-      // Con Mayús, incluso un cuadro lento se divide en avances menores que el radio.
-      const n = Math.max(1, Math.ceil(tiempo * (entrada.corre ? VELOCIDAD.corre : VELOCIDAD.paso) / RADIO_M))
+      // Avances de hasta medio radio para no saltar el borde del cauce al correr con pocos cuadros por segundo.
+      const n = Math.max(1, Math.ceil(tiempo * (entrada.corre ? VELOCIDAD.corre : VELOCIDAD.paso) / (RADIO_M / 2)))
       for (let i = 0; i < n; i++) estado = pasoAPie(estado, entrada, tiempo / n, { choca: chocaEn })
     }
     const metros = Math.hypot(estado.x - antes.x, estado.z - antes.z)
@@ -185,6 +187,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   return {
     entrar, salir, update,
     get activo() { return activo },
+    get pasoPeatonal() { return activo ? paso : null },
     get estado() { return estado && { ...estado } },
   }
 }

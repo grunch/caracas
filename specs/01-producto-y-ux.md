@@ -78,7 +78,7 @@ Scrollytelling: a la izquierda, una lista larga de edificios por año; a la dere
 
 **Escritorio**: arrastrar = mover · rueda = acercar · botón derecho = girar/inclinar · click en un nombre = ir · `Espacio` = plano ⇄ ciudad (acostar/levantar) · `H` = lo de hoy · `C` = color ⇄ tinta. *Caracas:* `M` = mostrar/ocultar los nombres de los lugares; `/` = ir al buscador; `?` o `F1` = el Acerca. Todos los atajos salen de una sola tabla (`src/controles.js`), que también arma la ayuda.
 **Táctil**: un dedo mueve; dos dedos acercan, giran e inclinan; tocar un nombre lleva al lugar. *Caracas (T70):* un dedo mueve; separar o juntar dos dedos acerca o aleja hacia ellos, girarlos gira y lo que estaba entre los dedos sigue entre ellos; deslizarlos juntos hacia arriba o abajo inclina. El modo (pellizcar o inclinar) se decide una vez, cuando los dedos se movieron 12 px (`src/gestos.js`), porque el navegador avisa un dedo por vez.
-**Modos** (ver `05`): WASD/flechas para moverse, Shift corre, Esc vuelve; en auto, V cambia la vista, B toca la bocina, M el sonido, N otro coche, y Q/E cambian de año.
+**Modos** (ver `05`): a pie, WASD o las flechas para correr, Mayús para caminar y Esc para volver. En auto, V cambia la vista, B toca la bocina, M el sonido, N otro coche, y Q/E cambian de año.
 
 Parámetros URL útiles: `?limpio` (sin UI, para capturas), `?capture`, `?sinintro`, `?lugar=<nombre>`, `?hoy`, `?liviano` / `?pesado` (forzar calidad), `?chico`. *Caracas:* `?sombras=0` / `?sombras=N` (lado del mapa de sombras), `?contorno=0`, `?grano=0` (specs/04, Luz y acabado).
 

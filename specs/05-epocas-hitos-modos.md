@@ -318,12 +318,12 @@ que no reconoce lo consulta como dirección de hoy.
 
 Botones Caminar / Volar / Manejar (+ "Más rápido"). Se entra desde la vista actual (o desde la plaza, si la cámara está muy lejos). Esc vuelve al mapa con la cámara donde estaba. Un cartel muestra el modo ("A pie", "En avión", "En coche/En auto"), la altura o la velocidad ("300 m de altura", "40 km/h") y la calle más cercana.
 
-- **A pie**: primera persona a la altura de los ojos, WASD/flechas, arrastrar para mirar, Shift para correr; choca con las casas usando las máscaras y la grilla de patios.
+- **A pie**: primera persona a la altura de los ojos. WASD o las flechas para correr, Mayús para caminar y arrastrar para mirar. Las huellas de las casas delimitan el paso.
   *Caracas (T60, `src/a-pie.js` + `src/a-pie-modo.js`):*
   - **Choques**: con las huellas de las casas en pie en la época elegida, sacadas de `ciudad.pak` (con la vida que dejan los hitos), en una rejilla de 20 m. Las casas de patio se chocan enteras.
-  - **Caminante**: es un círculo de 0,4 m que se desliza por las paredes; ojos a 1,6 m sobre el relieve; 1,45 m/s al paso y 7 m/s corriendo.
+  - **Caminante**: es un círculo de 0,4 m de radio que se desliza por las paredes. Lleva los ojos a 1,6 m sobre el relieve. Corre por defecto a 7 m/s y camina a 1,45 m/s con Mayús.
   - **Entrada**: donde mira la vista o, a más de 1500 m, en la plaza, buscando el lugar libre más cercano.
-  - **Táctil**: mando visible a la izquierda o gesto libre en esa mitad. El dedo derecho mira. La cámara acompaña la distancia recorrida y respeta la preferencia de movimiento reducido.
+  - **Táctil**: mando visible a la izquierda o gesto libre en esa mitad. Un desplazamiento pequeño permite caminar despacio y al llegar al borde se corre. El dedo derecho mira. La cámara acompaña la distancia recorrida y respeta la preferencia de movimiento reducido.
   - **Mientras dura**: la cámara del mapa queda en pausa (`cam.pausar`) y conserva su vista; las flechas y Espacio son del modo.
   - **Cartel** «A pie»: va en el lugar del buscador y su ayuda se calla a los 12 s.
   - **Límites**: no hay «Más rápido» ni la calle más cercana en el cartel.

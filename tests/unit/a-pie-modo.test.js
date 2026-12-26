@@ -52,7 +52,7 @@ describe('crearModoAPie', () => {
     expect(modo.activo).toBe(false)
   })
 
-  test('W camina hacia adelante y la casa lo detiene; las teclas no llegan a los atajos del mapa', () => {
+  test('W corre hacia adelante y la casa lo detiene; las teclas no llegan a los atajos del mapa', () => {
     // Arrange: a 10 m al sur de la casa (que ocupa z de 0 a 10), mirando al norte
     const { modo, tecla } = armar()
     modo.entrar()
@@ -95,13 +95,42 @@ describe('crearModoAPie', () => {
     expect(modo.estado.mirada).toBeGreaterThan(0)
   })
 
-  test('con los dedos, el de la mitad izquierda camina como un joystick', () => {
+  test('al mantener Mayús camina y al soltarla vuelve a correr sin soltar W', () => {
+    const { modo, tecla } = armar({ x: 30 })
+    modo.entrar()
+    tecla('keydown', 'KeyW')
+    modo.update(0.1)
+    modo.update(0.1)
+
+    const inicio = modo.estado.z
+    tecla('keydown', 'ShiftLeft')
+    modo.update(0.1)
+    expect(inicio - modo.estado.z).toBeCloseTo(0.145, 3)
+
+    const aPaso = modo.estado.z
+    tecla('keyup', 'ShiftLeft')
+    modo.update(0.1)
+    expect(aPaso - modo.estado.z).toBeCloseTo(0.7, 3)
+  })
+
+  test('el joystick permite caminar despacio cerca del centro y correr al llegar al borde', () => {
     const { modo, oyentes } = armar()
     modo.entrar()
-    oyentes['lienzo:pointerdown']({ pointerId: 7, pointerType: 'touch', clientX: 100, clientY: 400 })
-    oyentes['lienzo:pointermove']({ pointerId: 7, clientX: 100, clientY: 340 })
-    modo.update(1)
-    expect(modo.estado.z).toBeLessThan(20)
+    const dedo = { pointerId: 7, pointerType: 'touch', clientX: 100, clientY: 400 }
+    oyentes['lienzo:pointerdown'](dedo)
+    const avance = (distancia) => {
+      oyentes['lienzo:pointermove']({ ...dedo, clientY: dedo.clientY - distancia })
+      const z = modo.estado.z
+      modo.update(0.1)
+      return z - modo.estado.z
+    }
+    expect(avance(3)).toBe(0)
+    avance(10)
+    avance(10)
+    const despacio = avance(10)
+    expect(despacio).toBeGreaterThan(0)
+    expect(despacio).toBeLessThan(0.145)
+    expect(avance(60)).toBeCloseTo(0.7, 3)
   })
 
   test('Espacio sobre un botón con foco es del botón (lo activa); fuera de un control, el paseo lo calla', () => {
@@ -295,14 +324,14 @@ describe('crearModoAPie sobre el Puente de Hierro (#600)', () => {
   })
 })
 
-test.each([20, 60, 120])('el paso arranca gradualmente y a los 10 s coincide a %i Hz', hz => {
+test.each([20, 60, 120])('la carrera arranca gradualmente y a los 10 s coincide a %i Hz', hz => {
   const { modo, tecla, camera } = armar({ x: 30 })
   modo.entrar()
   tecla('keydown', 'KeyW')
   modo.update(1 / hz)
   expect(20 - modo.estado.z).toBeLessThan(1 / hz)
   for (let i = 1; i < 10 * hz; i++) modo.update(1 / hz)
-  expect(20 - modo.estado.z).toBeCloseTo(14.355, 3)
+  expect(20 - modo.estado.z).toBeCloseTo(69.3, 3) // 7 m/s con una rampa de 200 ms
   const z = modo.estado.z
   tecla('keyup', 'KeyW')
   for (let i = 0; i < hz; i++) modo.update(1 / hz)

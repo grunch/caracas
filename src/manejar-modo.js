@@ -9,7 +9,7 @@
 import { Group, ShaderMaterial } from 'three'
 import { armarVehiculo } from './autos.js'
 import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
-import { choca, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import { choca, pasoPeatonal, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 import { camaraDeCoche, chocaVehiculo, entradaDeManejo, otroVehiculo, pasoEnCoche, sonidoDe, vehiculoDeEpoca } from './manejar.js'
 
@@ -119,6 +119,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   let vista = 'afuera'
   let rejilla = null
   let superficie = null
+  let paso = null
   let epocaDeRejilla = null
   let hitosDeRejilla
   let antes = null
@@ -155,6 +156,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
     hitosDeRejilla = hitos()
     rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
     superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo })
+    paso = pasoPeatonal(rejilla, superficie)
     reubicar()
   }
   function aplicar() {
@@ -273,6 +275,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   return {
     entrar, salir, update,
     get activo() { return activo },
+    get pasoPeatonal() { return activo ? paso : null },
     get estado() { return estado && { ...estado } },
     get vehiculo() { return vehiculo },
     get vista() { return vista },

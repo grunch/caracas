@@ -1,6 +1,8 @@
 import { Frustum, Matrix4, Sphere } from 'three'
 import { plazaBolivar } from '../hitos/datos/plaza-bolivar.js'
 import { MARCO_LA_GUAIRA } from '../hitos/datos/estaciones.js'
+import { sueloDibujadoEn } from '../relieve.js'
+import { pasoLibre } from './peatones.js'
 import { figuras } from './figuras.js'
 
 // Pasillos del modelo plaza-bolivar y galería sur de Caño Amarillo, sin cruzar
@@ -54,17 +56,22 @@ export function caminar(a,t) {
     gesto:u<duracion?0:.5+.44*Math.sin(t*2+a.k)}
 }
 
-export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
+export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
   let modelo
   const quieto=['quieto','capture','vitrina'].some(p=>params.has(p))
   const marcos=[plazaBolivar,MARCO_LA_GUAIRA].map(({x,y,eje:[a,b]})=>({
     ...coords.aMundo(x,y),angulo:Math.atan2(b,a),
   }))
   const campo=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
-  const visibles=[]
+  const visibles=[], cercanos=[]
+  const alcance=liviano?54:84
+  const malla=U?.uMallaSuelo?.value
+  const celdaSuelo=malla && [malla.x,malla.y]
+  let peatones=0
   let reloj=0, previo=0, ultima='', inicio=0, actores=[], epoca=-1
   return {
-    actualizar(camera,e,suelo,{t=performance.now()/1000,visible=!document.hidden,
+    get peatones(){return peatones},
+    actualizar(camera,e,suelo,{paso,t=performance.now()/1000,visible=!document.hidden,
       reducido=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
       const ojo=camera.position
       const clave=[e,Math.floor(ojo.x),Math.floor(ojo.z),Math.floor(ojo.y),visible,reducido].join('/')
@@ -74,6 +81,8 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
       previo=t
       const tiempo=quieto||reducido?0:reloj
       let n=0, cambio=false
+      peatones=0
+      cercanos.length=0
       if(e>0&&visible){
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -97,6 +106,38 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) {
             cambio=true
           }
           if(++n>=(liviano?8:22)) break
+        }
+        // Las calles tienen su propio cupo. Los puestos del mercado no deben
+        // agotarlo al mirar desde una esquina hacia la plaza.
+        // A pie y en coche hay rejilla de colisiones de la época activa.
+        if(paso) for(const celda of celdas.values()) {
+          if(celda.epoca!==e) continue
+          for(const a of celda.peatones) {
+            if(Math.hypot(ojo.x-a.x,ojo.z-a.z)>alcance+a.largo)continue
+            if(U && U.uOla.value < Math.hypot(a.x,a.z)+U.uAnchoOla.value+60)continue
+            if(a.tiempo!==tiempo){a.pose=caminar(a,tiempo);a.tiempo=tiempo}
+            const {x,z}=a.pose
+            // El pie debe tocar el triángulo dibujado, que en pendientes
+            // puede quedar por debajo de la altura del relieve detallado.
+            const y=sueloDibujadoEn(suelo,coords.hoja,celdaSuelo,x,z)
+            esfera.center.set(x,y+1,z)
+            esfera.radius=1.2
+            a.distancia=ojo.distanceTo(esfera.center)
+            if(a.distancia>alcance || a.distancia<1 || !campo.intersectsSphere(esfera))continue
+            a.y=y
+            cercanos.push(a)
+          }
+        }
+        cercanos.sort((a,b)=>a.distancia-b.distancia)
+        for(const a of cercanos) {
+          if(!pasoLibre(a,paso)) continue
+          const {pose,y}=a
+          if(visibles[n]?.pose!==pose || visibles[n].y!==y){
+            visibles[n]={a,pose,x:pose.x,y,z:pose.z,giro:pose.giro}
+            cambio=true
+          }
+          n++
+          if(++peatones>=(liviano?6:12)) break
         }
         if(n&&activo) pedirCuadro(1)
       }
