@@ -40,7 +40,8 @@ test('la bienvenida sale una vez y se cierra con el teclado; «?» abre el Acerc
   await expect(intro.getByRole('button', { name: 'Ver crecer la ciudad' })).toBeFocused()
   await expect(intro).toContainText('son una reconstrucción')
   await expect(intro.getByRole('link', { name: '@negrunch' })).toHaveAttribute('href', 'https://x.com/negrunch')
-  await expect(page.locator('#firma')).toBeHidden() // hasta 1120 px la esquina es del buscador
+  await expect(page.locator('#firma img')).toBeVisible() // hasta 1120 px la firma es solo la foto (tests/e2e/firma.spec.js)
+  await expect(page.locator('#firma')).toHaveJSProperty('offsetWidth', 44) // sin el texto, que queda para el lector
   await quieta(page) // la página arranca igual con la bienvenida puesta
   // es modal: las teclas no llegan a los atajos de atrás
   const nombres = page.locator('#nombres') // «M» muestra u oculta los nombres: el atajo más liviano de probar
