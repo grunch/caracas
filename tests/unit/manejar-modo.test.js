@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { PerspectiveCamera, Scene } from 'three'
+import { Box3, PerspectiveCamera, Scene } from 'three'
 import { crearModoManejar, crearVehiculo, crearSonido } from '../../src/manejar-modo.js'
 import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 import { VEHICULOS } from '../../src/manejar.js'
@@ -25,7 +25,7 @@ function contextoFalso() {
 const cuadrado = (x, y, lado) => [x, y, x + lado, y, x + lado, y + lado, x, y + lado]
 const datos = { vertices: Float32Array.from(cuadrado(0, 0, 10)), techos: Uint32Array.from([0, 4, 0, 0]), vida: Uint32Array.from([1]) }
 
-function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }) {
+function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }, hitos) {
   const oyentes = {}
   let epoca = epocaInicial
   const ctx = contextoFalso()
@@ -38,7 +38,7 @@ function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }) {
   const modo = crearModoManejar({
     camera, escena, ventana: { addEventListener: (t, f) => { oyentes[t] = f } }, lienzo: { addEventListener: (t, f) => { oyentes[`lienzo:${t}`] = f } },
     cam: { now: ahora, pausar: (v) => pausas.push(v) },
-    coords: { aMundo: (px, py) => ({ x: px, z: py }) }, suelo: () => 0, casas: () => datos, epoca: () => epoca,
+    coords: { aMundo: (px, py) => ({ x: px, z: py }) }, suelo: () => 0, casas: () => datos, hitos, epoca: () => epoca,
     pedirCuadro: () => {}, cambiarEpoca: (d) => años.push(d), alCambiar: (dentro, v) => cambios.push([dentro, v?.id ?? null]),
     sonido,
   })
@@ -77,6 +77,7 @@ describe('crearModoManejar', () => {
     expect(cambios).toEqual([[true, 'ford-t']])
     expect(pausas).toEqual([true])
     expect(camera.position.z).toBeGreaterThan(modo.estado.z)
+    expect(camera.position.z - modo.estado.z).toBeCloseTo(8)
   })
 
   test('W acelera y el motor suena; contra la casa se detiene', () => {
@@ -282,4 +283,29 @@ describe('crearModoManejar sobre el Puente de Hierro (#600)', () => {
 
     expect(medio.y).toBeCloseTo(suelo(medio.x, medio.z), 1)
   })
+})
+
+describe('vehículos de época en la vista exterior', () => {
+  test.each(VEHICULOS)('$id apoya en el suelo y respeta la huella de colisión', v => {
+    const auto = crearVehiculo(v)
+    const { min, max } = new Box3().setFromObject(auto)
+    expect(min.y).toBeCloseTo(0, 5)
+    expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(v.ancho / 2 + 1e-5)
+    expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(v.largo / 2 + 1e-5)
+    // Los detalles comparten una sola malla por acabado.
+    expect(new Set(auto.children.map(p => p.material)).size).toBe(auto.children.length)
+    expect(auto.children.length).toBeLessThanOrEqual(8)
+  })
+})
+
+test('el auto queda fuera del pedestal incluso si las plantas llegan después de entrar', () => {
+  const pedestal = { nace: 3, planta: [[[1, 21], [9, 21], [9, 29], [1, 29]]] }
+  let plantas = []
+  const { modo } = armar(5, undefined, () => plantas)
+  modo.entrar()
+  expect(modo.estado.x).toBe(5)
+  plantas = [pedestal]
+  modo.update(0)
+  const { x, z } = modo.estado
+  expect(Math.max(Math.abs(x - 5), Math.abs(z - 25))).toBeGreaterThan(4)
 })
