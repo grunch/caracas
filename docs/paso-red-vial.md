@@ -10,9 +10,11 @@ Desde la raíz, con los datos completos y los identificadores del registro, ejec
 
 ```sh
 node tools/medir-paso.mjs public/datos electrico:paloGrande
-node tools/medir-paso.mjs public/datos camino:catia via:la-guaira:1889:0 salida:sucre
+node tools/medir-paso.mjs public/datos camino:catia via:la-guaira:1889:0 salida:sucre-plaza-la-libertad salida:sucre
 node tools/medir-paso.mjs public/datos --todos
 ```
+
+La avenida Sucre está partida en tramos según su ancho. `salida:sucre` mide solo de x 2838 a x 4200. El sector de la Plaza La Libertad, de x 2275 a x 2838, que antes iba bajo ese mismo identificador, es ahora `salida:sucre-plaza-la-libertad`. Para comparar con una medida anterior a esa división hay que pedir los dos.
 
 Cada fila identifica un eje y un año. Se incluyen únicamente etapas existentes con al menos dos puntos y sin exclusión de medida. Si se pide por nombre un eje sin ninguna etapa medible, el comando falla. También rechaza el manifiesto con caja de la muestra de CI. Para un paquete local sin manifiesto corresponde verificar que se generó la ciudad completa.
 
