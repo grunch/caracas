@@ -205,7 +205,8 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   for (const zona of [lienzo, mando].filter(Boolean)) {
     zona.addEventListener('pointerdown', e => {
       if (!activo || palanca || (zona === lienzo && e.pointerType !== 'touch')) return
-      palanca = { id: e.pointerId, ...iniciarPalanca(e, zona === mando ? mando : null) }
+      // en el lienzo, sin zona muerta: una corrección de pocos píxeles también gira
+      palanca = { id: e.pointerId, ...iniciarPalanca(e, zona === mando ? mando : null, 0) }
       zona.setPointerCapture?.(e.pointerId)
       mover(e)
     })
