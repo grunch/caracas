@@ -19,7 +19,7 @@ import { nivelSuperficies } from './graficos.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { cargarArboles } from './arboles.js'
 import { HITOS_LIVIANOS } from './hitos/livianos.js'
-import { conReintento } from './reintento.js'
+import { conInsistencia, conReintento } from './reintento.js'
 import { zonasDeSupresion } from './hitos/suprimir.js'
 import { crearMallaHitos } from './hitos/malla.js'
 import { deUnCanal } from './textura-canal.js'
@@ -702,18 +702,12 @@ const TEXTO_MODO = Object.freeze({
 })
 let callarAyuda = null
 let plantasDeHitos = []
-let plantasPedidas = null
-function pedirPlantasDeHitos() {
-  return (plantasPedidas ??= import('./hitos/plantas.js').then((m) => {
-    plantasDeHitos = m.plantasParaCaminar()
-    if (aPie.activo || enCoche.activo) pedirCuadro(2)
-    return plantasDeHitos
-  }).catch((e) => {
-    plantasPedidas = null
-    console.warn(`plantas de hitos: ${e.message}`)
-    return plantasDeHitos
-  }))
-}
+const conPlantas = () => aPie.activo || enCoche.activo
+// si no llegan, se vuelven a pedir solas mientras dure el modo: el modo rehace su rejilla al recibirlas
+const pedirPlantasDeHitos = conInsistencia(() => import('./hitos/plantas.js').then((m) => {
+  plantasDeHitos = m.plantasParaCaminar()
+  if (conPlantas()) pedirCuadro(2)
+}), { sigue: conPlantas, alFallar: (e) => console.warn(`plantas de hitos: ${e.message}`) })
 // los tres modos no viajan en el JS de entrada (#422): se piden al abrir «Recorrer», mientras se elige uno
 const pedirModos = () => {
   for (const modo of Object.values(MODOS)) modo.pedir().catch((e) => console.warn(`modo de recorrido: ${e.message}`))
