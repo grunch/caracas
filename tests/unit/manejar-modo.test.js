@@ -299,13 +299,47 @@ describe('vehículos de época en la vista exterior', () => {
 })
 
 test('el auto queda fuera del pedestal incluso si las plantas llegan después de entrar', () => {
-  const pedestal = { nace: 3, planta: [[[1, 21], [9, 21], [9, 29], [1, 29]]] }
+  // a 5 m del centro cabe el punto medio del auto, pero no su costado: tiene que correrse un metro más
+  const pedestal = { nace: 3, planta: [[[0.5, 21], [9.5, 21], [9.5, 29], [0.5, 29]]] }
   let plantas = []
-  const { modo } = armar(5, undefined, () => plantas)
+  const { modo, escena } = armar(5, undefined, () => plantas)
   modo.entrar()
   expect(modo.estado.x).toBe(5)
   plantas = [pedestal]
   modo.update(0)
-  const { x, z } = modo.estado
-  expect(Math.max(Math.abs(x - 5), Math.abs(z - 25))).toBeGreaterThan(4)
+  // la carrocería entera, no solo su centro
+  const { min, max } = new Box3().setFromObject(escena.children.at(-1))
+  expect(max.x < 0.5 || min.x > 9.5 || max.z < 21 || min.z > 29, JSON.stringify({ min, max })).toBe(true)
+})
+
+// El Cementerio General del Sur cierra 156 m alrededor de su centro (1936): más que los 120 m de la búsqueda fina.
+describe('dentro de una planta que cierra más de 120 m', () => {
+  const recinto = { nace: 5, planta: [[[-300, -300], [300, -300], [300, 300], [-300, 300]]] }
+  const adentro = { x: 0, z: 0, dist: 300, yaw: 0 }
+  const saleYAnda = ({ modo, tecla }) => {
+    const { x, z } = modo.estado
+    expect(Math.max(Math.abs(x), Math.abs(z))).toBeGreaterThan(300)
+    for (const code of ['KeyW', 'KeyS']) { // adelante o, si quedó de frente al muro, marcha atrás
+      tecla('keydown', code)
+      for (let i = 0; i < 40; i++) modo.update(0.05)
+      tecla('keyup', code)
+    }
+    expect(Math.hypot(modo.estado.x - x, modo.estado.z - z)).toBeGreaterThan(0.1)
+  }
+
+  test('al subir, el auto aparece afuera y anda', () => {
+    const m = armar(5, adentro, () => [recinto])
+    m.modo.entrar()
+    saleYAnda(m)
+  })
+
+  test('si la planta llega después de subir, lo corre afuera y anda', () => {
+    let plantas = []
+    const m = armar(5, { ...adentro, x: 50, z: 50 }, () => plantas)
+    m.modo.entrar()
+    expect(m.modo.estado).toMatchObject({ x: 50, z: 50 })
+    plantas = [recinto]
+    m.modo.update(0)
+    saleYAnda(m)
+  })
 })
