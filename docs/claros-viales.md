@@ -31,7 +31,8 @@ edificado en ese plano. Quitarlas es otra decisión (qué hacer donde un plano c
 
 ## Lo medido en las seis épocas
 
-Antes, los datos publicados el 23-12-2026 (`datos-2026-12-23-4f1e7cc`). Después, la regeneración con estos claros.
+Antes, los datos publicados el 23-12-2026 (`datos-2026-12-23-4f1e7cc`). Después, la regeneración con todos los claros,
+incluidas las ocho calles del tranvía de 1936 ([`tranvias-dcn.md`](tranvias-dcn.md)).
 
 | Época | Manzanas | Suelo de manzanas (m²) | Casas | Techo (m²) |
 |---|---:|---:|---:|---:|
@@ -39,13 +40,15 @@ Antes, los datos publicados el 23-12-2026 (`datos-2026-12-23-4f1e7cc`). Después
 | 1843 | 394 → 395 | −716 | 3.473 → 3.472 | −754 |
 | 1889 | 478 → 478 | −3.509 | 4.097 → 4.091 | −3.548 |
 | 1911 | 849 → 849 | −1.008 | 5.139 → 5.134 | −735 |
-| 1936 | 7.390 → 7.382 | +593 | 15.553 → 15.537 | −2.290 |
-| 1946 | 10.800 → 10.792 | +593 | 19.271 → 19.255 | −2.289 |
+| 1936 | 7.390 → 7.387 | −4.063 | 15.553 → 15.531 | −1.781 |
+| 1946 | 10.800 → 10.794 | −4.305 | 19.271 → 19.244 | −2.083 |
 
 1843 suma una manzana porque el camino de La Vega parte en dos `V1772-06557-08312`. Esa apertura y la salida de
 `U1843-0011-A0` pasan a las épocas siguientes por herencia. En 1911 las manzanas que dibuja Razetti
-(`M4-07721-03916-A0` y `M4-07551-04226-A0`) ocupan ese suelo. En 1936 y 1946 cambian la «Sur Ocho», la Sucre y las
-manzanas vecinas a Las Tinajitas, por el eje corregido.
+(`M4-07721-03916-A0` y `M4-07551-04226-A0`) ocupan ese suelo. Una casa nueva de la primera, de 132 m² en (7694, 4546),
+pisa 2,4 m del eje del tranvía de La Pastora en 1936 y 1946: el eje pasa por el borde de esa manzana. En 1936 y 1946
+cambian además la «Sur Ocho», la Sucre, las manzanas vecinas a Las Tinajitas y las calles del tranvía.
 
 Techo bajo las franjas que dibuja el visor, en 1936 y en 1946: «Sur Ocho», de 1.063,9 a 0 m²; la Sucre en Las
-Tinajitas, de 171,7 a 2,6 m²; la Sucre entre x 2838 y x 4580, de 33 a 0 m².
+Tinajitas, de 171,7 a 0 m²; la Sucre entre x 2838 y x 4580, de 33 a 0 m². `tools/medir-corredores.mjs` da 0 choques en
+el eje y en los dos bordes de todas las franjas.

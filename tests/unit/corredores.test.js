@@ -70,3 +70,42 @@ test('vida de puestos, nombres y estructuras en los seis cortes', () => {
   expect(cuenta(MARCAS_AVENIDAS)).toEqual([0,0,0,0,3,3])
   expect(FICHAS_TRANSPORTE['viaducto-union'].textos[0][0]).toBe(3)
 })
+
+import { salidas } from '../../src/corredores.js'
+import { MARCO_TRANVIAS, franjaDeEje } from '../../src/hitos/datos/tranvias.js'
+import { aMetrosDelMarco } from '../../src/hitos/datos/trazado-suelo.js'
+import { METRO } from '../../src/hitos/datos/marco.js'
+
+/** Los pares de franjas que siguen una a otra: donde acaba el eje de la primera empieza el de la segunda. */
+const juntasDeSalidas = salidas.flatMap((a) => salidas
+  .filter((b) => b !== a && String(a[4].at(-1)) === String(b[4][0])).map((b) => [a, b]))
+const normal = ([x0, y0], [x1, y1]) => { const n = Math.hypot(x1 - x0, y1 - y0); return [(y0 - y1) / n, (x1 - x0) / n] }
+const HOLGURA = 1e-6
+const dentroDe = ([px, py], tri) => {
+  const lados = tri.map(([x0, y0], i) => { const [x1, y1] = tri[(i + 1) % 3]; return (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0) })
+  return lados.every((l) => l >= -HOLGURA) || lados.every((l) => l <= HOLGURA)
+}
+
+test('dos franjas seguidas no dejan una cuña de suelo sin calle en la junta', () => {
+  const aMetros = aMetrosDelMarco(MARCO_TRANVIAS)
+  const triangulos = ([id]) => corredores.find((h) => h.id === 'salida-' + id).partes[0].triangulos
+  expect(juntasDeSalidas.length).toBeGreaterThanOrEqual(6)
+  const sinCubrir = []
+  for (const [a, b] of juntasDeSalidas) {
+    const [na, nb] = [normal(...a[4].slice(-2)), normal(...b[4].slice(0, 2))]
+    const [x, y] = b[4][0]
+    const medio = (Math.min(a[3], b[3]) / 2 / METRO) * 0.98
+    const suelo = [...triangulos(a), ...triangulos(b)]
+    for (const lado of [-1, 1]) for (const t of [0.25, 0.5, 0.75]) {
+      const n = [na[0] * (1 - t) + nb[0] * t, na[1] * (1 - t) + nb[1] * t]
+      const p = aMetros([x + n[0] * medio * lado, y + n[1] * medio * lado])
+      if (!suelo.some((tri) => dentroDe(p, tri))) sinCubrir.push(`${a[0]} → ${b[0]}, lado ${lado}`)
+    }
+  }
+  expect([...new Set(sinCubrir)]).toEqual([])
+})
+
+test('sin vecinos, los extremos de la franja siguen perpendiculares a su eje', () => {
+  const eje = [[2838, 4530.5], [3215, 4602], [3402, 4646.5]]
+  expect(franjaDeEje(MARCO_TRANVIAS, eje, 11, 18, {})).toEqual(franjaDeEje(MARCO_TRANVIAS, eje, 11, 18))
+})

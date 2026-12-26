@@ -82,6 +82,7 @@ function validarSecciones(e, donde) {
     exigir(texto(s?.id) && !ids.has(s.id), `${donde}: sección sin id o repetida`)
     ids.add(s.id)
     exigir(finito(s.ancho_m) && texto(s.lectura), `${donde}, sección ${s.id}: falta el ancho o la lectura`)
+    exigir(s.medible !== false, `${donde}, sección ${s.id}: una sección medida es medible`)
     validarGeometria({ ...s, estado: 'existente', error_m: s.error_m ?? null }, `${donde}, sección ${s.id}`)
   }
 }

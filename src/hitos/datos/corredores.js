@@ -13,6 +13,12 @@ const vida = (año) => (año === 1911 ? { nace: 4, muere: 5 } : { nace: 5, muere
 // donde el plano permite medir su sección, sin prolongarla hasta la plaza.
 const macadam = id => ['san-martin', 'san-martin-razetti', 'san-martin-suroeste'].includes(id)
 const obras = 'https://benemeritojuanvicentegomez.blogspot.com/2015/03/obras-publicas-del-gral-juan-vicente.html'
+const mismoPunto = ([a, b], [c, d]) => a === c && b === d
+/** Los vecinos de una franja en sus extremos: el punto de al lado en la que llega y en la que sigue. */
+const vecinosDe = (eje) => ({
+  antes: salidas.find((s) => mismoPunto(s[4].at(-1), eje[0]))?.[4].at(-2),
+  despues: salidas.find((s) => mismoPunto(s[4][0], eje.at(-1)))?.[4][1],
+})
 const calles = salidas
   .map(([id, nombre, año, ancho, eje]) => ({
     id: 'salida-' + id,
@@ -28,7 +34,7 @@ const calles = salidas
         alto: 0.09,
         color: año === 1911 ? 0xb39a72 : macadam(id) ? 0x978775 : 0x918b80,
         mat: macadam(id) ? MAT.MACADAM : MAT.LISO,
-        triangulos: franjaDeEje(MARCO_TRANVIAS, eje, ancho, 18),
+        triangulos: franjaDeEje(MARCO_TRANVIAS, eje, ancho, 18, vecinosDe(eje)),
       },
     ],
     fuente: macadam(id) ? fuente + '. Macadam en 1919, ' + obras : fuente,

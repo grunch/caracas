@@ -20,7 +20,7 @@ La fecha de 1946 corresponde al vuelo.
 ## Centro y bordes
 
 Ejecutar `node tools/medir-corredores.mjs public/datos` con el paquete completo.
-El muestreo de eje y bordes cada 2 m incluye las juntas a ambos lados. En el paquete base,
+El muestreo de eje y bordes cada 2 m incluye las juntas a ambos lados. Dos franjas que comparten punto cortan su extremo por el mismo inglete, así que entre ellas no queda una cuña sin calle. En el paquete base,
 Agua Salud (428 secciones), Sucre (514, desde la Plaza La Libertad; 98 en El Nacimiento, 19 en Alcabala, 16 y 49 en la curva siguiente y 41 al oeste de Las Tinajitas) y San Martín (84, desde Alcabala hasta x 5200; 73 frente al Instituto Luis Razetti, y 139 al suroeste) no chocan con la rejilla, ni la plazoleta (635 puntos de una rejilla de 4 px).
 Al este de Catia el primer eje seguía el borde norte. Se corrigió hasta 16 m mirando la hoja,
 sin cambiar la reserva de casas. La «Sur Ocho» tenía 145 de 260 muestras de eje en conflicto y solo se exportaba; ahora las manzanas se abren para ella
@@ -92,4 +92,4 @@ detectar quiebres del calco y no para inferir velocidades ni parámetros de inge
 
 `node tools/medir-corredores.mjs public/datos --json` devuelve por época los conteos y las posiciones de cada muestra que toca una casa. Las coordenadas px y py pertenecen al mosaico de 1936. El lado 0 marca el eje y los lados −1 y 1 sus bordes, respecto al sentido del tramo. Cada segmento conserva sus dos extremos para comprobar el cambio de normal en las juntas.
 
-En el paquete local, para la salida de La Vega hay 166 muestras afectadas en un borde, 145 en el eje y 158 en el otro, sobre 260 secciones en cada época tardía. Son recuentos de muestras, no de edificios distintos. La salida localiza en el plano dónde revisar la reserva de casas antes de incorporar la franja al visor.
+Los conteos son de muestras, no de edificios distintos, y las posiciones dicen en qué lugar del plano revisar la reserva de casas. Así se diagnosticó la «Sur Ocho» (`vega` en el registro) antes de abrirle las manzanas. Tenía 166 muestras afectadas en un borde, 145 en el eje y 158 en el otro, sobre 260 secciones en cada época tardía. Con los datos publicados en `datos-2026-12-23-f69917e` no queda ninguna, sobre 272 secciones.

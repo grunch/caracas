@@ -204,3 +204,14 @@ describe('unir registros', () => {
     expect(() => unirRegistros(registro(), registro())).toThrow(/repetido/)
   })
 })
+
+describe('las secciones medidas de una etapa (#269)', () => {
+  const conSeccion = (seccion) => con((r) => { laEtapa(r).secciones = [{ id: 'a', ancho_m: 9.5, lectura: 'perfil', ...seccion }] })
+
+  it('exige el eje aunque la sección diga que no es medible', () => {
+    expect(() => validarRedVial(conSeccion({ puntos: [[1, 2], [3, 4]] }))).not.toThrow()
+    expect(() => validarRedVial(conSeccion({}))).toThrow(/sección a: coordenadas inválidas/)
+    expect(() => validarRedVial(conSeccion({ medible: false }))).toThrow(/sección a/)
+    expect(() => validarRedVial(conSeccion({ medible: false, puntos: [[1, 2], [3, 4]] }))).toThrow(/sección a: una sección medida es medible/)
+  })
+})
