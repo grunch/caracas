@@ -13,12 +13,12 @@ export const GLSL_SUPERFICIES = /* glsl */ `
     float tono = azar(semilla * 4.87);
     // La base de teja y cal ya es cálida. Al inicio se conserva más cal clara.
     vec3 cal = mix(vec3(1.03, 1.08, 1.16), vec3(1.0, 0.99, 0.97), tono);
-    vec3 ocre = vec3(1.06, 0.73, 0.46), rosa = vec3(1.09, 0.65, 0.62);
+    vec3 ocre = vec3(1.10, 0.64, 0.30), rosa = vec3(1.12, 0.52, 0.47);
     vec3 pintura = tono < .35 ? ocre : tono < .55 ? rosa :
-                   tono < .78 ? vec3(.37,1.,1.21) : vec3(.47,.8,1.51);
+                   tono < .78 ? vec3(.24,1.05,1.18) : vec3(.32,.74,1.63);
     float pintada = es(estilo, ESTILO_MODERNO) || es(estilo, ESTILO_PUBLICO) ? .18 : .86;
     vec3 tinte = mix(cal, pintura, pintada * reformas * mix(.38,1.,centro));
-    vec3 zocalo = mix(vec3(.68,.42,.32),vec3(.32,.55,.67),step(.54, tono));
+    vec3 zocalo = mix(vec3(.63,.32,.20),vec3(.21,.47,.64),step(.54, tono));
     tinte *= mix(vec3(1.),zocalo,(.48+.38*reformas)*lleno(h-.8,w)*detalle(2.,w));
     float calClara = es(estilo,ESTILO_COLONIAL) ? .32 * (1. - reformas) : 0.;
     return mix(base,vec3(.94,.89,.78),calClara) * tinte * (.89+.17*azar(semilla*3.71));
@@ -64,7 +64,7 @@ export const GLSL_SUPERFICIES = /* glsl */ `
     float remate = 1.-smoothstep(.0,.53,abs(bajoCornisa)-.20*gota);
     float humedad = max(pie,.72*remate)*(.97-.33*clamp(vLuz,0.,1.));
     float edad = .42+.56*azar(sem*1.13);
-    vec3 cal = c*(.91+.16*pano);
+    vec3 cal = c*(.87+.24*pano);
     cal = mix(cal,vec3(.88,.80,.67),.18*edad*smoothstep(.54,.79,pano));
     cal *= 1.-humedad*edad*(.16+.39*gota);
     float perdida = smoothstep(.80,.88,erosion+.15*humedad)*edad;
@@ -77,7 +77,7 @@ export const GLSL_SUPERFICIES = /* glsl */ `
     // semilla pierde precisión en el seno y forma bandas en muros cercanos.
     if (w<.011) {
       float grano = manchas(uv*89.+sem)-.5;
-      cal *= 1.+grano*.16*detalle(.022,w);
+      cal *= 1.+grano*.23*detalle(.022,w);
     }
     if (w<.06 && pie>0.) {
       float barro = smoothstep(.72,.86,ruido(uv*17.+sem))*pie*detalle(.12,w);
