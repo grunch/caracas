@@ -1,7 +1,7 @@
-/* La hoja se carga junto con el recorrido a pie. El lienzo sigue recibiendo el gesto libre. */
+/* La hoja se carga junto con los recorridos a pie y en vehículo. El lienzo sigue recibiendo el gesto libre. */
 #mando-pie { display: none }
 @media (any-pointer: coarse) {
-  body.modo-caminar #mando-pie:not([hidden]) {
+  body:is(.modo-caminar, .modo-manejar) #mando-pie:not([hidden]) {
     display: grid;
     place-items: center;
     position: fixed;
@@ -35,16 +35,16 @@
     background: radial-gradient(circle at 40% 35%, #fff7df, #f7dfaa);
     box-shadow: inset 0 0 0 2px #fff7df, inset 0 0 0 5px #b18b4d, 0 2px 7px #1f180b88;
   }
-  body.modo-caminar #botones {
+  body:is(.modo-caminar, .modo-manejar) #botones {
     left: calc(154px + env(safe-area-inset-left, 0px));
     justify-content: flex-end;
     gap: 6px;
   }
   @media (max-width: 480px) {
-    body.modo-caminar #botones { left: calc(136px + env(safe-area-inset-left, 0px)) }
-    body.modo-caminar #botones .panel { padding: 6px 8px; font-size: 14px; min-width: 44px }
+    body:is(.modo-caminar, .modo-manejar) #botones { left: calc(136px + env(safe-area-inset-left, 0px)) }
+    body:is(.modo-caminar, .modo-manejar) #botones .panel { padding: 6px 8px; font-size: 14px; min-width: 44px }
   }
   @media (max-height: 440px) {
-    body.modo-caminar #epocas .pie, body.modo-caminar #modo .ayuda { display: none }
+    body:is(.modo-caminar, .modo-manejar) #epocas .pie, body:is(.modo-caminar, .modo-manejar) #modo .ayuda { display: none }
   }
 }

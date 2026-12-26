@@ -57,3 +57,38 @@ test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cam
   expect(await page.evaluate(() => window.lab.camera.near)).toBe(5)
   expect(errores).toEqual([])
 })
+
+test.describe('mando táctil de Manejar', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('acelera y gira con el disco, lo centra al soltar y lo comparte con Caminar', async ({ page }) => {
+    test.setTimeout(240000)
+    await page.goto('/?sinintro&minimo&sombras=0&contorno=0&grano=0')
+    await page.waitForFunction(() => window.lab?.ready)
+    await entrarAlModo(page, { boton: 'manejar', modo: 'enCoche' })
+    const mando = page.getByRole('group', { name: 'Dirección del vehículo' })
+    await expect(mando).toBeVisible()
+    for (const [width, height] of [[320, 568], [740, 360], [390, 844]]) {
+      await page.setViewportSize({ width, height })
+      const r = await mando.boundingBox()
+      const botones = await page.locator('#botones').boundingBox()
+      expect(r.x + r.width).toBeLessThanOrEqual(botones.x)
+      expect(r.y + r.height).toBeLessThanOrEqual(height)
+    }
+    const cdp = await page.context().newCDPSession(page)
+    const r = await mando.boundingBox()
+    const punto = { x: r.x + r.width / 2, y: r.y + 15, id: 0 }
+    const estado = () => page.evaluate(() => window.lab.enCoche.estado)
+    const antes = await estado()
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [punto] })
+    await expect.poll(async () => (await estado()).velocidad, { timeout: 30000 }).toBeGreaterThan(0)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...punto, x: punto.x + 30 }] })
+    await expect.poll(async () => (await estado()).rumbo, { timeout: 30000 }).toBeGreaterThan(antes.rumbo)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(mando.locator('i')).toHaveCSS('transform', 'none')
+    await page.locator('#manejar').tap()
+    await expect(page.locator('#mando-pie')).toBeHidden()
+    await entrarAlModo(page, { boton: 'caminar', modo: 'aPie' })
+    await expect(page.getByRole('group', { name: 'Dirección de la caminata' })).toBeVisible()
+  })
+})

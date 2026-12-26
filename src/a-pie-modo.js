@@ -5,8 +5,8 @@
  * `epoca()`: la época que rige (src/epocas.js; 99 sin línea de tiempo). `puentes`: los tramos de los puentes
  * (src/puentes-andar.js): sus tableros se pisan a la altura de la rasante y su cauce no se cruza (#600).
  */
-import './mando.css'
-import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, joystick, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
+import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, pasoAPie, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 
 const OJOS_M = 1.6
@@ -81,31 +81,23 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     teclas.clear()
     punteros.clear()
     fase = intensidad = arranque = 0
-    if (mando) mando.lastElementChild.style.transform = ''
+    dibujarPalanca(mando)
     if (activo) pedirCuadro(2)
   }
   ventana.addEventListener('blur', limpiar)
   documento?.addEventListener('visibilitychange', () => { if (documento.hidden) limpiar() })
 
-  // Dentro del disco se mide desde su centro. En el resto de la mitad izquierda, desde el primer contacto.
-  function dibujar(p) {
-    if (!mando) return
-    const radio = mando.clientWidth / 2 - 20
-    mando.lastElementChild.style.transform = p ? `translate(${p.lado * radio}px, ${-p.adelante * radio}px)` : ''
-  }
   function mover(e) {
     const p = activo && punteros.get(e.pointerId)
     if (!p) return
-    if (p.tipo === 'mirar') mirar(e.clientX - p.ultimo.x, e.clientY - p.ultimo.y)
-    p.ultimo = { x: e.clientX, y: e.clientY }
-    if (p.tipo === 'joystick') {
-      p.vector = joystick(p.inicio, p.ultimo, p.radio, 5)
-      dibujar(p.vector)
-    }
+    if (p.tipo === 'mirar') {
+      mirar(e.clientX - p.ultimo.x, e.clientY - p.ultimo.y)
+      p.ultimo = { x: e.clientX, y: e.clientY }
+    } else moverPalanca(mando, p, e)
     pedirCuadro(3)
   }
   function soltar(e) {
-    if (punteros.get(e.pointerId)?.tipo === 'joystick') dibujar(null)
+    if (punteros.get(e.pointerId)?.tipo === 'joystick') dibujarPalanca(mando)
     punteros.delete(e.pointerId)
   }
   for (const zona of [lienzo, mando].filter(Boolean)) {
@@ -116,10 +108,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
       const ocupado = [...punteros.values()].some(p => p.tipo === 'joystick')
       if (disco && ocupado) return
       const tipo = quiereAndar && !ocupado ? 'joystick' : 'mirar'
-      const ultimo = { x: e.clientX, y: e.clientY }
-      const r = disco && mando.getBoundingClientRect()
-      const inicio = disco ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : ultimo
-      punteros.set(e.pointerId, { tipo, inicio, ultimo, radio: disco ? r.width / 2 - 20 : undefined })
+      punteros.set(e.pointerId, { tipo, ...iniciarPalanca(e, disco ? mando : null) })
       zona.setPointerCapture?.(e.pointerId)
       mover(e)
     })
@@ -141,7 +130,10 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     camera.updateProjectionMatrix()
     cam.pausar(true)
     activo = true
-    if (mando) mando.hidden = false
+    if (mando) {
+      mando.setAttribute('aria-label', 'Dirección de la caminata')
+      mando.hidden = false
+    }
     aplicar()
     alCambiar(true)
     pedirCuadro(3)
