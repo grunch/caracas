@@ -328,7 +328,8 @@ describe('dentro de una planta que cierra más de 120 m', () => {
   }
 
   test('al subir, el auto aparece afuera y anda', () => {
-    const m = armar(5, adentro, () => [recinto])
+    const plantas = [recinto] // la misma lista en cada consulta, como en src/main.js: otra lista rehace la rejilla
+    const m = armar(5, adentro, () => plantas)
     m.modo.entrar()
     saleYAnda(m)
   })

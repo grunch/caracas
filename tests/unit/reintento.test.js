@@ -74,16 +74,15 @@ describe('conInsistencia', () => {
     expect(visto.pedidos).toBe(1)
   })
 
-  test('tiene un tope, y otro llamado empieza de nuevo', async () => {
-    const { pedir, visto } = armar({ fallas: 99, esperas: [1, 1] })
+  test('agotadas las esperas, repite la última mientras haga falta', async () => {
+    let quedan = 6
+    const { pedir, visto } = armar({ fallas: 99, esperas: [1, 2], sigue: () => quedan-- > 0 })
 
     await pedir()
     await asentar()
-    expect(visto.pedidos).toBe(3)
 
-    await pedir()
-    await asentar()
-    expect(visto.pedidos).toBe(6)
+    expect(visto.pedidos).toBe(7) // el primero y los seis en que todavía hacía falta
+    expect(visto.esperas).toEqual([1, 2, 2, 2, 2, 2, 2])
   })
 
   test('dos llamados que esperan el mismo pedido fallido no insisten por duplicado', async () => {
