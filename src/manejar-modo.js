@@ -110,7 +110,7 @@ export function crearSonido(crearContexto = () => new (globalThis.AudioContext ?
   }
 }
 
-export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, escena, coords, suelo, casas, puentes = tramosDePuentes(), epoca, pedirCuadro, cambiarEpoca = () => {}, alCambiar = () => {}, sonido = crearSonido() }) {
+export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, escena, coords, suelo, casas, hitos = () => undefined, puentes = tramosDePuentes(), epoca, pedirCuadro, cambiarEpoca = () => {}, alCambiar = () => {}, sonido = crearSonido() }) {
   let activo = false
   let estado = null
   let vehiculo = null
@@ -119,6 +119,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   let rejilla = null
   let superficie = null
   let epocaDeRejilla = null
+  let hitosDeRejilla
   let antes = null
   const teclas = new Set()
   const punteros = new Map()
@@ -148,7 +149,8 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   }
   function armarRejilla() {
     epocaDeRejilla = epoca()
-    rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo)
+    hitosDeRejilla = hitos()
+    rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
     superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo })
     reubicar()
   }
@@ -234,7 +236,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
       armarRejilla()
       const deLaEpoca = vehiculoDeEpoca(epoca())
       if (deLaEpoca.desde > vehiculo.desde || vehiculo.desde > epoca()) ponerVehiculo(deLaEpoca) // Q/E: el de ese año
-    }
+    } else if (hitos() !== hitosDeRejilla) armarRejilla()
     const [palanca] = punteros.values()
     const dedo = palanca && joystick(palanca.inicio, palanca.ultimo)
     const entrada = dedo ? { acelera: dedo.adelante, girar: dedo.lado } : entradaDeManejo(teclas)

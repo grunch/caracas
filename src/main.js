@@ -706,7 +706,7 @@ let plantasPedidas = null
 function pedirPlantasDeHitos() {
   return (plantasPedidas ??= import('./hitos/plantas.js').then((m) => {
     plantasDeHitos = m.plantasParaCaminar()
-    if (aPie.activo) pedirCuadro(2)
+    if (aPie.activo || enCoche.activo) pedirCuadro(2)
     return plantasDeHitos
   }).catch((e) => {
     plantasPedidas = null
@@ -735,9 +735,9 @@ function cambioDeModo(nombre, dentro) {
   avisoModo.classList.remove('callado')
   clearTimeout(callarAyuda)
   if (!dentro) return
-  // se entró a un modo: a pie se choca con las plantas de los hitos, que vienen aparte (por el botón, por el
+  // se entró a un modo: a pie y al manejar se choca con las plantas de los hitos, que vienen aparte (por el botón, por el
   // menú o por window.lab: el pedido va aquí para que ningún camino entre sin ellas)
-  if (nombre === 'caminar') pedirPlantasDeHitos()
+  if (nombre === 'caminar' || nombre === 'manejar') pedirPlantasDeHitos()
   const t = TEXTO_MODO[nombre]
   avisoModo.querySelector('.titulo').textContent = t.titulo
   alturaMostrada = null // el letrero se acaba de reescribir: el bucle vuelve a poner la altura o la velocidad
@@ -757,7 +757,7 @@ const enAvion = crearModoDiferido(() => import('./volar-modo.js').then((m) => m.
 })))
 const enCoche = crearModoDiferido(() => import('./manejar-modo.js').then((m) => m.crearModoManejar({
   camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, escena: scene, coords, suelo: sueloEn, pedirCuadro,
-  casas: () => datosCiudad, epoca: () => ciudad.U.uEpocaA.value,
+  casas: () => datosCiudad, hitos: () => plantasDeHitos, epoca: () => ciudad.U.uEpocaA.value,
   cambiarEpoca: (d) => lineaDeTiempo?.elegir(lineaDeTiempo.actual + d),
   alCambiar: (dentro, v) => {
     if (!document.body.classList.contains('modo-manejar') || !dentro) cambioDeModo('manejar', dentro)
@@ -776,7 +776,7 @@ for (const [nombre, modo] of Object.entries(MODOS)) {
     const turno = turnoDeModo(nombre)
     if (!turno) return
     for (const otro of Object.values(MODOS)) otro.salir()
-    if (nombre === 'caminar') pedirPlantasDeHitos() // antes de entrar: el pedido viaja mientras se arma la rejilla
+    if (nombre === 'caminar' || nombre === 'manejar') pedirPlantasDeHitos() // antes de entrar: el pedido viaja mientras se arma la rejilla
     levantar(true)
     let real
     try {
