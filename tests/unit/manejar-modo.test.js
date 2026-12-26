@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { PerspectiveCamera, Scene } from 'three'
+import { Box3, PerspectiveCamera, Scene } from 'three'
 import { crearModoManejar, crearVehiculo, crearSonido } from '../../src/manejar-modo.js'
 import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 import { VEHICULOS } from '../../src/manejar.js'
@@ -77,6 +77,7 @@ describe('crearModoManejar', () => {
     expect(cambios).toEqual([[true, 'ford-t']])
     expect(pausas).toEqual([true])
     expect(camera.position.z).toBeGreaterThan(modo.estado.z)
+    expect(camera.position.z - modo.estado.z).toBeCloseTo(8)
   })
 
   test('W acelera y el motor suena; contra la casa se detiene', () => {
@@ -281,5 +282,18 @@ describe('crearModoManejar sobre el Puente de Hierro (#600)', () => {
     const medio = manejar(400).reduce((m, s) => (Math.abs(avance(s)) < Math.abs(avance(m)) ? s : m))
 
     expect(medio.y).toBeCloseTo(suelo(medio.x, medio.z), 1)
+  })
+})
+
+describe('vehículos de época en la vista exterior', () => {
+  test.each(VEHICULOS)('$id apoya en el suelo y respeta la huella de colisión', v => {
+    const auto = crearVehiculo(v)
+    const { min, max } = new Box3().setFromObject(auto)
+    expect(min.y).toBeCloseTo(0, 5)
+    expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(v.ancho / 2 + 1e-5)
+    expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(v.largo / 2 + 1e-5)
+    // Los detalles comparten una sola malla por acabado.
+    expect(new Set(auto.children.map(p => p.material)).size).toBe(auto.children.length)
+    expect(auto.children.length).toBeLessThanOrEqual(8)
   })
 })

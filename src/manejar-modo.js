@@ -6,7 +6,8 @@
  * `puentes`: los tramos de los puentes (src/puentes-andar.js): se cruzan por el tablero, a su altura, y no por el
  * cauce (#600).
  */
-import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshLambertMaterial, ShaderMaterial } from 'three'
+import { Group, ShaderMaterial } from 'three'
+import { armarVehiculo } from './autos.js'
 import { choca, joystick, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 import { camaraDeCoche, chocaVehiculo, entradaDeManejo, otroVehiculo, pasoEnCoche, sonidoDe, vehiculoDeEpoca } from './manejar.js'
@@ -15,49 +16,16 @@ const FOV = 55
 const TECLAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'])
 const AÑO = Object.freeze({ KeyQ: -1, KeyE: 1 })
 
-const MATERIALES = {
-  madera: new MeshLambertMaterial({ color: 0x8a6a48 }),
-  negro: new MeshLambertMaterial({ color: 0x2a221b }),
-  papel: new MeshLambertMaterial({ color: 0xe9dcc0 }),
-  animal: new MeshLambertMaterial({ color: 0x7a5a3e }),
-}
 // desde el sol, en el mapa de sombras propio (src/acabado.js): solo la profundidad de cada pieza (como la avioneta)
 const PROFUNDIDAD = new ShaderMaterial({
   vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
 })
 
-/** Un vehículo procedural de la flota: caja, ruedas y, si es de tiro, el animal adelante. Mira hacia −z. */
+/** Modelo de la época orientado hacia −z. Comparte materiales con el resto de la flota. */
 export function crearVehiculo(v) {
   const g = new Group()
-  const caja = (a, al, l, x, y, z, m) => {
-    const p = new Mesh(new BoxGeometry(a, al, l), m)
-    p.position.set(x, y, z)
-    p.castShadow = true
-    p.customDepthMaterial = PROFUNDIDAD
-    g.add(p)
-  }
-  const rueda = (x, z, r) => {
-    const p = new Mesh(new CylinderGeometry(r, r, 0.15, 12), MATERIALES.negro)
-    p.rotation.z = Math.PI / 2
-    p.position.set(x, r, z)
-    p.castShadow = true
-    p.customDepthMaterial = PROFUNDIDAD
-    g.add(p)
-  }
-  const { largo, ancho } = v
-  if (v.traccion === 'animal') {
-    const cuerpo = largo * 0.5
-    caja(ancho, 0.9, cuerpo, 0, 1.2, cuerpo / 2, v.id === 'carreta' ? MATERIALES.madera : MATERIALES.negro)
-    if (v.id !== 'carreta') caja(ancho * 0.95, 0.8, cuerpo * 0.6, 0, 2, cuerpo * 0.6, MATERIALES.negro) // capota
-    for (const x of [-ancho / 2, ancho / 2]) rueda(x, cuerpo * 0.7, 0.6)
-    const animales = v.id === 'carreta' ? [-0.45, 0.45] : [0] // la yunta, o un caballo
-    for (const x of animales) caja(0.5, 1.1, 1.8, x, 1.2, -1.2, MATERIALES.animal)
-  } else {
-    caja(ancho, 0.6, largo, 0, 0.8, 0, MATERIALES.negro)
-    caja(ancho * 0.9, 0.9, largo * 0.45, 0, 1.55, largo * 0.1, v.id === 'ford-t' ? MATERIALES.negro : MATERIALES.papel)
-    for (const x of [-ancho / 2, ancho / 2]) for (const z of [-largo * 0.35, largo * 0.35]) rueda(x, z, v.id === 'ford-t' ? 0.45 : 0.38)
-  }
+  armarVehiculo(g, v, PROFUNDIDAD)
   return g
 }
 
@@ -188,7 +156,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
     malla.position.set(estado.x, superficie.alturaEn(estado.x, estado.z), estado.z)
     malla.rotation.set(0, -estado.rumbo, 0)
     malla.visible = vista === 'afuera'
-    const { ojo, mira } = camaraDeCoche(estado, vista, superficie.alturaEn)
+    const { ojo, mira } = camaraDeCoche(estado, vista, superficie.alturaEn, vehiculo)
     camera.position.set(ojo.x, ojo.y, ojo.z)
     camera.lookAt(mira.x, mira.y, mira.z)
     camera.updateMatrixWorld()
