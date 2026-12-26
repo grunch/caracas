@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {spawnSync} from 'node:child_process'
 import path from 'node:path'
 import {isDeepStrictEqual} from 'node:util'
-import {casasDeManzana,casasDeManzana1772,integrarManzanas1772,ANCHO_CALLE_1772_M,RETIRO_CALLE_1772_M} from './manzanas-1772-lib.mjs'
+import {esManzanaResidual,casasDeManzana,casasDeManzana1772,integrarManzanas1772,ANCHO_CALLE_1772_M,RETIRO_CALLE_1772_M} from './manzanas-1772-lib.mjs'
 import {espacial,techosDeHitos} from './manzanas-completas.mjs'
 import {areaConSigno} from '../src/poligono.js'
 import {arbolesParaManzanas,sinArbolesEnCalzada} from './manzanas-arboles-lib.mjs'
@@ -35,6 +35,11 @@ manzanas=manzanas.map(m=>{const cantidadCasas=casasDeManzana1772({id:m.id,distan
 // (public/plano/calles-1772.png, tools/calles-epoca-lib.mjs), no las de la referencia de la fase 3.
 const ejesCalzada=tramosDibujables(calles1772).map(t=>t.puntos)
 manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,1),metro:meta.metro,ejesCalzada,nucleoCalzadaM:ANCHO_CALLE_1772_M,agua,depurar1772:EDIFICADO_1772,relieve:RELIEVE})
+// El lindero y la calzada ya recortaron cada huella. No heredar el fragmento,
+// sus árboles de patio ni su mancha de suelo como una manzana completa.
+const cunas = manzanas.filter(m => esManzanaResidual(m, meta.metro))
+const descartadas = new Set(cunas)
+manzanas = manzanas.filter(m => !descartadas.has(m))
 const {ciudad,informe}=integrarManzanas1772(datos,manzanas,{metro:meta.metro,reemplazarTodo:true})
 const bytes=await readFile(arbolesEntrada),arboles=[]
 for(let o=0;o<bytes.length;o+=8){const vida=bytes.readUInt16LE(o+6);arboles.push({x:bytes.readUInt16LE(o),y:bytes.readUInt16LE(o+2),r:bytes.readUInt16LE(o+4)/10/meta.metro,nace:vida&7,muere:(vida>>3)&7,silvestre:!!(vida&64)})}
@@ -52,5 +57,5 @@ await guardar('manzanas-1772-informe.json',{...informe,retiradasPorHito:retirada
 await writeFile(path.join(salida,'arboles.bin'),codificarArboles(nuevos,meta.metro))
 const recortadas=manzanas.filter(m=>m.recorteCalzadaM2>0)
 const quitadas=k=>manzanas.reduce((s,m)=>s+(m.depuradas?.[k]??0),0)
-const resumen={retiroM:Number(distancia),depuradas:{restos:quitadas('restos'),sinEdificar:quitadas('sinEdificar'),alasEnCuna:quitadas('alasEnCuna'),alasEnterradas:quitadas('alasEnterradas')},recorteCalzada:{manzanas:recortadas.length,m2:Math.round(recortadas.reduce((s,m)=>s+m.recorteCalzadaM2,0))},ajustadas:manzanas.filter(m=>m.retiroAplicadoM>0).length,excepciones:manzanas.filter(m=>m.limiteRetiro).map(m=>({id:m.id,motivo:m.limiteRetiro})),casas:informe.casasNuevas,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
+const resumen={retiroM:Number(distancia),depuradas:{cunasAisladas:cunas.map(m=>m.id),restos:quitadas('restos'),sinEdificar:quitadas('sinEdificar'),alasEnCuna:quitadas('alasEnCuna'),alasEnterradas:quitadas('alasEnterradas')},recorteCalzada:{manzanas:recortadas.length,m2:Math.round(recortadas.reduce((s,m)=>s+m.recorteCalzadaM2,0))},ajustadas:manzanas.filter(m=>m.retiroAplicadoM>0).length,excepciones:manzanas.filter(m=>m.limiteRetiro).map(m=>({id:m.id,motivo:m.limiteRetiro})),casas:informe.casasNuevas,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
 await guardar('resumen.json',resumen);console.log(JSON.stringify(resumen,null,2))

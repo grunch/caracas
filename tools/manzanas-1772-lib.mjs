@@ -6,6 +6,7 @@ import {seSolapan} from '../src/hitos/suprimir.js'
 import {codificarPaleta} from '../src/manzanas/paleta.js'
 import {ajustarSolarAReservas} from './manzanas-reservas-lib.mjs'
 import {conFrentes} from './frentes-1772-lib.mjs'
+import {esCuna1772,SOLAR_MINIMO_M2} from '../src/manzanas/cunas-1772.js'
 import {ALA,CALLE} from '../src/alas.js'
 
 export const RETIRO_EJES_M=3 // mismo retiro inferido de tools/geo/vectorizar.py; no es una medida histórica
@@ -27,7 +28,7 @@ export function cantidadPorDistancia(distancia,id){
 export const CASAS_CATEDRAL=21
 const CASAS_CORONA=9,FIN_CORONA_M=170,FIN_RAMPA_M=480
 const AREA_MANZANA_M2=13000 // la mediana de las del damero en el sitio
-const SOLAR_MINIMO_M2=180 // inferido: un retazo no se parte en solares menores
+
 export function casasDeManzana1772({id,distancia,areaM2}){
  const rnd=azarDeSemilla(`casas-1772-${id}`),t=Math.min(1,Math.max(0,(distancia-FIN_CORONA_M)/(FIN_RAMPA_M-FIN_CORONA_M)))
  const enteras=CASAS_CORONA+(CASAS_CATEDRAL-CASAS_CORONA)*t+(rnd()-.5)*(2+4*t)
@@ -147,4 +148,12 @@ export function casaDeLote(lote,{semilla,reservas=[],metro,paleta=null,huella=nu
  const elegir=a=>a[Math.floor(rnd()*a.length)],s=Math.floor(rnd()*65536)
  paleta??=codificarPaleta(elegir(PERFIL_COLONIAL.muros),elegir(PERFIL_COLONIAL.tejas))
  return ajustarSolarAReservas({paleta,huella:huella??l,marco:[...o,...eu,w,d,0,alas[0][4]],alas,pisos:1,semilla:s},reservas,{metro,fondoMinimoM:FONDO_LOTE_M})
+}
+
+// Solo envolventes inferidas de una única casa. Las cuadras documentadas y
+// los solares de hitos se conservan aunque tengan un contorno irregular.
+export function esManzanaResidual(m, metro) {
+  if (!m.id.startsWith('V1772-') || m.solaresDeHitos?.length || m.casas.length !== 1) return false
+  const [casa] = m.casas
+  return esCuna1772(casa.huella, casa.marco[6], metro)
 }
