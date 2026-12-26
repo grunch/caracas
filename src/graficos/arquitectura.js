@@ -1,4 +1,5 @@
 import { corteEn } from './extension.js'
+import { peatonesDeFrente } from './peatones.js'
 import { crearHabitantes } from './habitantes.js'
 import { crearMobiliario } from './comercios.js'
 import { Mesh } from 'three'
@@ -11,8 +12,8 @@ import { carpinteria } from './carpinteria.js'
 export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}) {
   const { grupo } = piloto
   const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
-  const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params}) : null
   const celdas = new Map(), visibles = new Map()
+  const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas:visibles}) : null
   const { material,sombra } = materialesDePiezas(U,{value:0})
   let listo=false, ultimo='', pendientes=false
   const alcance=liviano?64:160, finos=liviano?0:40
@@ -27,8 +28,9 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
     return !!lote.mesh
   }
   function crear(id,celda,nivel,epoca) {
-    const piezas=[]
+    const piezas=[], peatones=[]
     for (const f of frentesVivos(celda,epoca)) {
+      if (habitantes) peatones.push(...peatonesDeFrente(f))
       for (const c of carpinteria(f)) if (!c.fino || nivel===2) piezas.push({f,c})
     }
     const mesh=piezas.length ? new Mesh(geometria(piezas,true),material) : null
@@ -39,7 +41,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       mesh.customDepthMaterial=sombra
       grupo.add(mesh)
     }
-    visibles.set(id,{mesh,nivel,epoca})
+    visibles.set(id,{mesh,nivel,epoca,peatones})
     return !!mesh
   }
   return {
@@ -48,7 +50,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
     get cuenta(){
       let instancias=0
       for (const {mesh} of visibles.values()) instancias+=mesh?.geometry.instanceCount??0
-      return {...piloto.cuenta,instancias,baldosas:visibles.size,pendientes}
+      return {...piloto.cuenta,instancias,baldosas:visibles.size,pendientes,peatones:habitantes?.peatones??0}
     },
     agregar(paquete){piloto.agregar(paquete); registrarFrentes(celdas,paquete)},
     finalizar(){
@@ -56,7 +58,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       for(const celda of celdas.values()) margen=Math.max(margen,celda.radio??0)
       listo=true
     },
-    actualizar(camera,epocas,suelo,excluir){
+    actualizar(camera,epocas,suelo,excluir,paso){
       if(!listo)return false
       const color=U.uColor.value===1 && U.uHoy.value===0
       const ola=U.uOlaEpoca.value, ancho=U.uAnchoOla.value
@@ -67,10 +69,13 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       const clave=[color,...epocas,epocas[0]===epocas[1]?0:ola,Math.round(x),Math.round(y),Math.round(z)].join('/')
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
       if(mobiliario?.actualizar(camera.position,actual)) cambio=true
-      habitantes?.actualizar(camera,actual,suelo)
-      if(ultimo===clave && !pendientes)return cambio
+      if(ultimo===clave && !pendientes) {
+        habitantes?.actualizar(camera,actual,suelo,{paso})
+        return cambio
+      }
       ultimo=clave
       if(!color){
+        habitantes?.actualizar(camera,actual,suelo,{paso})
         pendientes=false
         for(const id of visibles.keys()) cambio=quitar(id)||cambio
         return cambio
@@ -101,6 +106,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
         cambio=crear(id,celda,nivel,epoca)||cambio
         if(performance.now()-inicio>4)break
       }
+      habitantes?.actualizar(camera,actual,suelo,{paso})
       pendientes=cola.length>0
       if(pendientes)pedirCuadro(2)
       return cambio

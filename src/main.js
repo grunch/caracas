@@ -696,7 +696,7 @@ const cam = crearCamara(camera, renderer.domElement, { pedirCuadro, hoja, suelo:
 // --- los modos de recorrido: a pie (T60) y en avión (T61); mientras duran, la cámara del mapa espera ---
 const avisoModo = document.getElementById('modo')
 const TEXTO_MODO = Object.freeze({
-  caminar: { boton: 'Caminar', titulo: 'A pie', raton: 'WASD o flechas para caminar, Mayús para correr, arrastra para mirar. Esc vuelve al mapa.', dedos: 'El dedo de la izquierda camina; el de la derecha mira.' },
+  caminar: { boton: 'Caminar', titulo: 'A pie', raton: 'WASD o flechas para correr, Mayús para caminar, arrastra para mirar. Esc vuelve al mapa.', dedos: 'Mueve el mando un poco para caminar o al borde para correr. Arrastra en la mitad derecha para mirar.' },
   manejar: { boton: 'Manejar', titulo: 'En coche', raton: 'W y S aceleran y frenan, A y D giran, V cambia la vista, B la bocina, O el sonido, N otro vehículo, Q y E el año. Esc se baja.', dedos: 'Un dedo acelera y gira, como un joystick.' },
   volar: { boton: 'Volar', titulo: 'En avión', raton: 'A y D giran, W y S suben y bajan, Mayús acelera, Q y E cambian el año. Esc aterriza.', dedos: 'Un dedo gira y sube o baja.' },
 })
@@ -1001,7 +1001,11 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     pedirCuadro(2)
   }
   entorno?.agua(camera)
-  if(detalleColonial?.actualizar(camera,[uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA,epocaA],sueloEn,torre?.sustituida)){acabado.invalidarSombras();pedirCuadro(2)}
+  const paso = aPie.modo?.pasoPeatonal ?? enCoche.modo?.pasoPeatonal
+  if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso)) {
+    acabado.invalidarSombras()
+    pedirCuadro(2)
+  }
   trenes?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value }) // pide sus cuadros solo con un tren a la vista
   tranviasMov?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value })
   tic++

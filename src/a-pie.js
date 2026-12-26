@@ -22,7 +22,7 @@ const ADELANTE = new Set(['KeyW', 'ArrowUp'])
 const ATRAS = new Set(['KeyS', 'ArrowDown'])
 const IZQUIERDA = new Set(['KeyA', 'ArrowLeft'])
 const DERECHA = new Set(['KeyD', 'ArrowRight'])
-const CORRE = new Set(['ShiftLeft', 'ShiftRight'])
+const CAMINA = new Set(['ShiftLeft', 'ShiftRight'])
 
 const clave = (i, j) => `${i},${j}`
 
@@ -132,11 +132,20 @@ export function choca({ celdas }, x, z, radio = RADIO_M) {
   return false
 }
 
+/** La misma calle transitable para las figuras próximas a pie y en coche.
+ * Radio mayor que el del jugador para dejar holgura entre las muestras. */
+export function pasoPeatonal(rejilla, superficie) {
+  return {
+    id: Symbol(), // Las rutas conservan solo la identidad, sin retener rejillas anteriores.
+    libre: (x, z) => !choca(rejilla, x, z, .65) && !superficie.cierra(x, z, .65),
+  }
+}
+
 /**
  * Un paso: `entrada` { adelante, lado (−1…1), corre } durante `dt` segundos. Si el paso entero choca, prueba
  * solo en x y solo en z (así se desliza por la pared). → un estado nuevo; no toca el de entrada.
  */
-export function pasoAPie(estado, { adelante = 0, lado = 0, corre = false }, dt, { choca: chocaEn }) {
+export function pasoAPie(estado, { adelante = 0, lado = 0, corre = true }, dt, { choca: chocaEn }) {
   const largo = Math.hypot(adelante, lado)
   if (largo === 0) return { ...estado }
   const v = (corre ? VELOCIDAD.corre : VELOCIDAD.paso) * dt / Math.max(1, largo)
@@ -149,7 +158,6 @@ export function pasoAPie(estado, { adelante = 0, lado = 0, corre = false }, dt, 
   return { ...estado }
 }
 
-/** Las teclas apretadas (KeyboardEvent.code) → { adelante, lado, corre }: WASD o flechas, Mayús corre. */
 /**
  * El criterio de teclado de los modos (a pie, en avión y en coche): la tecla no es del modo si nace en un campo de texto o
  * en un diálogo (el visor del plano: flechas para moverlo, Esc para cerrarlo), ni si es Espacio sobre un botón
@@ -160,12 +168,13 @@ export function teclaAjena(e) {
   return e.code === 'Space' && Boolean(e.target?.closest?.(PULSABLE))
 }
 
+/** WASD y flechas corren por defecto. Mantén Mayús para caminar. */
 export function entradaDeTeclas(apretadas) {
   const hay = (grupo) => [...grupo].some((c) => apretadas.has(c))
   return {
     adelante: (hay(ADELANTE) ? 1 : 0) - (hay(ATRAS) ? 1 : 0),
     lado: (hay(DERECHA) ? 1 : 0) - (hay(IZQUIERDA) ? 1 : 0),
-    corre: hay(CORRE),
+    corre: !hay(CAMINA),
   }
 }
 

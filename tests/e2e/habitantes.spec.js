@@ -21,3 +21,28 @@ test('la población se retira en tinta y al volver al valle',async({page})=>{
  await page.waitForFunction(()=>lab.ciudad.U.uColor.value===1)
  expect(await recuento()).toBe(0)
 })
+
+test('hay caminantes en la calle de Veroes a Las Ibarras, lejos de la plaza', async ({ page }) => {
+  test.setTimeout(180000)
+  await page.goto('/?sinintro&sinsw&liviano&capture&sombras=0')
+  await page.waitForFunction(() => window.lab?.ready && lab.casasListas && lab.lineaDeTiempo)
+  await page.evaluate(() => {
+    lab.levantar(true)
+    lab.ciudad.U.uOla.value = 1e5
+    lab.alternarColor(true)
+    lab.ciudad.U.uColor.value = 1
+    lab.lineaDeTiempo.elegir(3) // 1889
+  })
+  await page.waitForFunction(() => lab.ciudad.U.uEpocaA.value === 3)
+  await page.evaluate(() => {
+    lab.ciudad.U.uOlaEpoca.value = 9000
+    lab.cam.jump({ x:106.34, z:-170.56, yaw:-1.77421, dist:40, pitch:.3 })
+    document.getElementById('caminar').click()
+  })
+  const gente = () => page.evaluate(() => lab.detalleColonial.cuenta.peatones)
+  await page.waitForFunction(() => lab.aPie.activo)
+  await expect.poll(gente, {timeout:45000}).toBeGreaterThan(1)
+  expect(await gente()).toBeLessThanOrEqual(6)
+  await page.evaluate(() => lab.aPie.salir())
+  await expect.poll(gente, {timeout:30000}).toBe(0)
+})

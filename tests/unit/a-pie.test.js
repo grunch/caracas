@@ -45,13 +45,13 @@ describe('pasoAPie', () => {
   const r = rejillaDeCasas(datos, 1, aMundo)
   const quieto = { x: 5, z: 20, rumbo: 0, mirada: 0 }
 
-  test('rumbo 0 mira hacia −z (el norte del plano): «adelante» avanza hacia allá, a la velocidad de paso', () => {
+  test('rumbo 0 mira hacia −z (el norte del plano): «adelante» avanza hacia allá a la carrera', () => {
     const e = pasoAPie(quieto, { adelante: 1, lado: 0 }, 1, { choca: () => false })
-    expect(e.z).toBeCloseTo(20 - VELOCIDAD.paso)
+    expect(e.z).toBeCloseTo(20 - VELOCIDAD.corre)
     expect(e.x).toBeCloseTo(5)
   })
 
-  test('Mayús corre y «lado» va a la derecha', () => {
+  test('al correr, «lado» va a la derecha', () => {
     const e = pasoAPie(quieto, { adelante: 0, lado: 1, corre: true }, 1, { choca: () => false })
     expect(e.x).toBeCloseTo(5 + VELOCIDAD.corre)
   })
@@ -73,10 +73,11 @@ describe('pasoAPie', () => {
 })
 
 describe('entradaDeTeclas', () => {
-  test('WASD y las flechas, combinadas; Mayús corre', () => {
-    expect(entradaDeTeclas(new Set(['KeyW']))).toEqual({ adelante: 1, lado: 0, corre: false })
-    expect(entradaDeTeclas(new Set(['ArrowDown', 'KeyD', 'ShiftLeft']))).toEqual({ adelante: -1, lado: 1, corre: true })
-    expect(entradaDeTeclas(new Set(['KeyW', 'KeyS']))).toEqual({ adelante: 0, lado: 0, corre: false })
+  test('WASD y las flechas corren por defecto y cualquiera de las dos Mayús permite caminar', () => {
+    expect(entradaDeTeclas(new Set(['KeyW']))).toEqual({ adelante: 1, lado: 0, corre: true })
+    expect(entradaDeTeclas(new Set(['ArrowDown', 'KeyD', 'ShiftLeft']))).toEqual({ adelante: -1, lado: 1, corre: false })
+    expect(entradaDeTeclas(new Set(['ArrowUp', 'ShiftRight']))).toEqual({ adelante: 1, lado: 0, corre: false })
+    expect(entradaDeTeclas(new Set(['KeyW', 'KeyS']))).toEqual({ adelante: 0, lado: 0, corre: true })
   })
 })
 
@@ -208,7 +209,7 @@ describe('la colisión de los hitos grandes y la entrada (revisión de #152)', (
 })
 
 describe('la velocidad a pie', () => {
-  test('camina a 5,22 km/h, y con Mayús corre a 25 km/h', () => {
+  test('corre a 25,2 km/h y con Mayús camina a 5,22 km/h', () => {
     expect(VELOCIDAD.paso * 3.6).toBeCloseTo(5.22)
     expect(VELOCIDAD.corre * 3.6).toBeCloseTo(25.2)
   })

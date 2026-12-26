@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { entrarAlModo } from './entrar-modo.js'
 
-// A pie (T60): baja a la calle, camina con el teclado, no tapa los años y vuelve al mapa con Esc.
+// A pie (T60): baja a la calle, corre con el teclado, no tapa los años y vuelve al mapa con Esc.
 test.use({ viewport: { width: 900, height: 560 } })
 
-test('«Caminar» baja a la calle; W camina, las flechas no mueven el mapa y Esc vuelve a la vista de antes', async ({ page }) => {
+test('«Caminar» baja a la calle; W corre, las flechas no mueven el mapa y Esc vuelve a la vista de antes', async ({ page }) => {
   test.setTimeout(240000) // espera a que lleguen las casas: la entrada sola puede llevar 120 s
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
@@ -19,6 +19,7 @@ test('«Caminar» baja a la calle; W camina, las flechas no mueven el mapa y Esc
   await expect(page.locator('body')).toHaveClass(/modo-caminar/)
   await expect(boton).toHaveText('Volver al mapa')
   await expect(page.locator('#modo')).toBeVisible()
+  await expect(page.locator('#modo .raton')).toContainText('Mayús para caminar')
   await expect(page.locator('#buscar')).toBeHidden()
   expect(await page.evaluate(() => window.lab.camera.near)).toBeLessThan(1)
 
@@ -51,6 +52,7 @@ test.describe('mando a pie', () => {
     await entrarAlModo(page, { boton: 'caminar', modo: 'aPie' })
     const mando = page.getByRole('group', { name: 'Dirección de la caminata' })
     await expect(mando).toBeVisible()
+    await expect(page.locator('#modo .dedos')).toContainText('al borde para correr')
     for (const [width, height] of [[320, 568], [740, 360], [390, 844]]) {
       await page.setViewportSize({ width, height })
       const r = await mando.boundingBox()

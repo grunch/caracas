@@ -58,7 +58,7 @@ it('permite recorrer la entrada central desde la calle hasta el ruedo sin atrave
   const inicio=local(0,36),fin=local(0,0)
   let estado={...inicio,rumbo:Math.atan2(fin.x-inicio.x,-(fin.z-inicio.z))}
   const pasos=Math.ceil(36/(VELOCIDAD.paso*.1))
-  for(let i=0;i<pasos;i++)estado=pasoAPie(estado,{adelante:1},36/(pasos*VELOCIDAD.paso),{choca:(x,z)=>choca(r,x,z)})
+  for(let i=0;i<pasos;i++)estado=pasoAPie(estado,{adelante:1,corre:false},36/(pasos*VELOCIDAD.paso),{choca:(x,z)=>choca(r,x,z)})
   expect(Math.hypot(estado.x-fin.x,estado.z-fin.z)).toBeLessThan(.01)
   for(const a of [-6,6]){const p=local(a,24);expect(choca(r,p.x,p.z)).toBe(true)}
  }

@@ -44,9 +44,9 @@ export const CON_TECLADO = Object.freeze([
 /** A pie (src/a-pie-modo.js): primera persona por las calles de la época elegida. */
 export const A_PIE = Object.freeze([
   { como: '«Recorrer» › «Caminar»', que: 'baja a la calle, donde mira la vista (o a la plaza, si estás lejos)' },
-  { como: 'WASD o flechas', que: 'caminan; con Mayús, corren. Las casas no se atraviesan' },
+  { como: 'WASD o flechas', que: 'corres por defecto. Mantén Mayús para caminar. Las casas no se atraviesan' },
   { como: 'Arrastrar', que: 'mira alrededor' },
-  { como: 'Con los dedos', que: 'el de la izquierda camina como un joystick; el de la derecha mira' },
+  { como: 'Con los dedos', que: 'mueve el mando de la izquierda un poco para caminar o al borde para correr. Arrastra en la mitad derecha para mirar' },
   { como: 'Esc o «Volver al mapa»', que: 'vuelve a la vista de antes' },
 ].map(Object.freeze))
 
