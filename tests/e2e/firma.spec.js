@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test, expect } from '@playwright/test'
 
 // La firma de la esquina de arriba a la derecha: «Hecho por @negrunch» con su foto, que lleva a su cuenta de X.
@@ -86,3 +87,33 @@ for (const [ancho, alto, cual] of [[390, 844, 'teléfono'], [360, 740, 'teléfon
     expect(seTocan(aPie.firma, aPie.modo), 'la firma pisa el cartel del modo').toBe(false)
   })
 }
+
+// La ayuda táctil de cada modo se ve 12 s al entrar. Con la firma al lado, el cartel es 54 px más angosto: la ayuda no
+// puede hacerlo crecer hasta los años. Los textos salen de src/main.js; los títulos son los más largos de cada modo.
+test.describe('en un teléfono de pie, el cartel de un modo con su ayuda', () => {
+  test.use({ hasTouch: true, isMobile: true })
+  const ayudas = [...readFileSync('src/main.js', 'utf8').matchAll(/(\w+): \{ boton: .*dedos: '([^']+)'/g)].map(([, modo, dedos]) => [modo, dedos])
+  const TITULOS = { caminar: 'A pie', manejar: 'Carreta de bueyes · 12 km/h', volar: 'En avión · 1200 m sobre el suelo' }
+
+  test('no pisa los años ni la firma, de 320 a 430 px', async ({ page }) => {
+    expect(ayudas.map(([modo]) => modo).sort()).toEqual(Object.keys(TITULOS).sort())
+    await abrir(page, 390, 844)
+    for (const ancho of [320, 340, 360, 375, 390, 412, 430]) {
+      await page.setViewportSize({ width: ancho, height: 740 })
+      for (const [modo, dedos] of ayudas) {
+        await page.evaluate(([clase, titulo, ayuda]) => {
+          document.body.classList.add('modo', clase)
+          const cartel = document.getElementById('modo')
+          cartel.hidden = false
+          cartel.querySelector('.titulo').textContent = titulo
+          cartel.querySelector('.dedos').textContent = ayuda
+        }, [`modo-${modo}`, TITULOS[modo], dedos])
+        await expect(page.locator('#modo .dedos')).toBeVisible()
+        const c = await cajas(page)
+        expect(seTocan(c.modo, c.epocas), `${modo} a ${ancho} px: el cartel pisa los años`).toBe(false)
+        expect(seTocan(c.modo, c.firma), `${modo} a ${ancho} px: el cartel pisa la firma`).toBe(false)
+        await page.evaluate((clase) => document.body.classList.remove('modo', clase), `modo-${modo}`)
+      }
+    }
+  })
+})
