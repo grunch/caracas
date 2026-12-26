@@ -696,7 +696,7 @@ const cam = crearCamara(camera, renderer.domElement, { pedirCuadro, hoja, suelo:
 // --- los modos de recorrido: a pie (T60) y en avión (T61); mientras duran, la cámara del mapa espera ---
 const avisoModo = document.getElementById('modo')
 const TEXTO_MODO = Object.freeze({
-  caminar: { boton: 'Caminar', titulo: 'A pie', raton: 'WASD o flechas para correr, Mayús para caminar, arrastra para mirar. Esc vuelve al mapa.', dedos: 'Mueve el mando para caminar; al borde para correr. Mira con el otro dedo.' },
+  caminar: { boton: 'Caminar', titulo: 'A pie', raton: 'WASD o flechas para correr, Mayús para caminar, arrastra para mirar. Esc vuelve al mapa.', dedos: 'Mueve el mando para caminar; al borde para correr. Arrastra en la mitad derecha para mirar.' },
   manejar: { boton: 'Manejar', titulo: 'En coche', raton: 'W y S aceleran y frenan, A y D giran, V cambia la vista, B la bocina, O el sonido, N otro vehículo, Q y E el año. Esc se baja.', dedos: 'Un dedo acelera y gira, como un joystick.' },
   volar: { boton: 'Volar', titulo: 'En avión', raton: 'A y D giran, W y S suben y bajan, Mayús acelera, Q y E cambian el año. Esc aterriza.', dedos: 'Un dedo gira y sube o baja.' },
 })
