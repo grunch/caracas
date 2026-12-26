@@ -358,6 +358,24 @@ describe('dentro de una planta que cierra más de 120 m', () => {
 describe('mando táctil al manejar', () => {
   const dedo = (clientX, clientY, pointerId = 1) => ({ clientX, clientY, pointerId, pointerType: 'touch' })
 
+  test('en el lienzo responde desde el primer píxel; en el disco, pasada la zona muerta', () => {
+    const { modo, oyentes } = armar()
+    const acelera = (zona, x, y, px) => {
+      modo.entrar()
+      oyentes[`${zona}:pointerdown`](dedo(x, y))
+      oyentes[`${zona}:pointermove`](dedo(x, y - px))
+      modo.update(0.05)
+      const { velocidad } = modo.estado
+      modo.salir()
+      return velocidad
+    }
+    const tope = acelera('lienzo', 100, 350, 52)
+    expect(acelera('lienzo', 100, 350, 3) / tope).toBeCloseTo(3 / 52, 5)
+    expect(acelera('lienzo', 100, 350, 10) / tope).toBeCloseTo(10 / 52, 5)
+    expect(acelera('mando', 70, 160, 3)).toBe(0)
+    expect(acelera('mando', 70, 160, 10)).toBeGreaterThan(0)
+  })
+
   test('tocar arriba acelera, mover en diagonal gira y tocar abajo frena', () => {
     const { modo, mando, oyentes } = armar()
     modo.entrar()
