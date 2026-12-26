@@ -1,4 +1,5 @@
 import { escaparate } from './comercios.js'
+import { CARPINTERIA } from '../color-calle.js'
 import { MEDIDAS } from '../medidas.js'
 
 export function medidasFrente({ largo, estilo, altoPiso }) {
@@ -20,7 +21,7 @@ export function carpinteria(f) {
   const ancho = f.hasta - f.desde, centro = (f.desde+f.hasta)/2
   const alto = f.altoPiso*f.pisos + (f.pretil ?? 0)
   const {n, paso, medio, pie, dintel, radio, puerta} = medidasFrente(f)
-  const madera = [MADERA,0x536049,0x784f38,0x455763][f.semilla%4]
+  const madera = [MADERA,CARPINTERIA.verde,CARPINTERIA.cedro,CARPINTERIA.azul][f.semilla%4]
   let vano = 0, i = 0, piso = 0
   function caja(tipo,x,y,z,w,h,d,color,fino=false,cerrado=false) {
     if (x-w/2 < f.desde-.001 || x+w/2 > f.hasta+.001 || y+h/2 > alto+.001 || w<=0 || h<=0 || d<=0) return

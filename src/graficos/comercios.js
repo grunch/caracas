@@ -8,7 +8,7 @@ import { PAVIMENTOS } from './pavimentos.js'
 
 export { puestos }
 const madera=0x744328, tela=0xe9d7aa, hierro=0x394141
-const tonos=[0x94472e,0x36645d,0x365b77,0xa67626]
+const tonos=[0xbb4224,0x137967,0x245b95,0xd68b19]
 
 // Sólo el vano VIDRIERA en planta baja. El shader decide si el paño lo admite.
 export function escaparate(caja,{x,paso,altoPiso,semilla,i}) {

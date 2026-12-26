@@ -1,18 +1,24 @@
 // Se trabaja en lineal. El acabado transforma una sola vez la escena ya iluminada.
 // Los marcadores son comunes a la fuente y al GLSL compactado por Vite.
+// Curva racional por canal con extremos (0,0) y (1,1). La pendiente baja
+// en las luces altas para conservar el relieve de la cal al sol.
+const [ganancia, pie, hombro, medios, base] = [1.5, .25, .97, .48, .30]
+export function respuestaDeLuz(x) {
+  return x * (ganancia*x + pie) / (x * (hombro*x + medios) + base)
+}
+
 const respuesta=/* glsl */ `
   float luz=dot(c,vec3(.213,.715,.072));
-  float sombra=1.-smoothstep(.03,.45,luz);
-  vec3 rebote=vec3(.019,.023,.034)*sombra;
-  vec3 expuesta=c*mix(vec3(1.12,1.13,1.18),vec3(1.02,1.,.965),luz);
-  vec3 claro=expuesta+rebote+.52*c*(1.-c)*(luz-vec3(.42,.39,.36));
-  claro=mix(claro,vec3(1.),.015*smoothstep(.64,1.,luz));
+  // El rebote depende del pigmento. El hierro negro sigue siendo negro.
+  vec3 rebote=c*vec3(.07,.16,.25)*(1.-smoothstep(.03,.45,luz));
+  vec3 x=c+rebote;
+  vec3 claro=x*(${ganancia}*x+${pie})/(x*(${hombro}*x+${medios})+${base});
 `
 const aire=/* glsl */ `
   float lejania=max(0.,z-.81*uAjustes.w);
   float aire=.075*z+lejania;
-  vec3 bruma=mix(vec3(.69,.779,.855),vec3(.574,.706,.79),smoothstep(750.,5000.,lejania));
-  c=mix(c,bruma,uColor*hayAlgo*.61*(1.-exp(-aire/4420.)));
+  vec3 bruma=mix(vec3(.48,.70,.92),vec3(.36,.62,.87),smoothstep(750.,5000.,lejania));
+  c=mix(c,bruma,uColor*hayAlgo*.54*(1.-exp(-aire/4420.)));
 `
 export function gradacion(fuente) {
   return fuente
@@ -32,16 +38,22 @@ export function instalarLuz({material,U},cielo) {
   material.customProgramCacheKey=()=>clave+':luz'
   material.onBeforeCompile=function(s,r) {
     anterior.call(this,s,r)
-    s.fragmentShader=s.fragmentShader.replace(/conSol\s*=\s*iluminarManzana\([^;]+;/,'conSol *= 1.12;')
+    // En color, la componente indirecta recoge el azul del cielo. La luz
+    // directa conserva el sol cálido y la tinta sigue usando el papel original.
+    s.fragmentShader=s.fragmentShader
+      .replace(/vec3 conSol\s*=\s*\(reflectedLight\.indirectDiffuse/, '$& * vec3(.76,.97,1.39)')
+      .replace(/conSol\s*=\s*iluminarManzana\([^;]+;/,'conSol *= 1.12;')
   }
   material.needsUpdate=true
   if(!cielo)return
   const cieloMaterial=cielo.malla.material, u=cieloMaterial.uniforms
   u.uSol=U.uSol
-  u.uColor_cenit.value.setHex(0x478bd1)
-  u.uColor_horizonte.value.setHex(0xf4e9d4)
-  u.uColor_sombraNube.value.setHex(0xd2dce6)
+  u.uColor_cenit.value.setHex(0x1669d9)
+  u.uColor_horizonte.value.setHex(0x9cd4f8)
+  u.uColor_sombraNube.value.setHex(0xb9cee9)
   cieloMaterial.fragmentShader=cieloMaterial.fragmentShader
-    .replace(/float n\s*=\s*nubosidad\(d\);/,'float n=nubosidad(d)*(1.-.34*uColor);')
+    .replace(/float cosSol\s*=\s*dot\(d,\s*uSol\);/, /* glsl */ `$&
+      c=mix(c,vec3(1.,.84,.58),uColor*.24*smoothstep(.62,1.,cosSol));`)
+    .replace(/float n\s*=\s*nubosidad\(d\);/,'float n=nubosidad(d)*(1.-.21*uColor);')
   cieloMaterial.needsUpdate=true
 }
