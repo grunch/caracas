@@ -344,6 +344,7 @@ Botones Caminar / Volar / Manejar (+ "Más rápido"). Se entra desde la vista ac
   - **Vistas**: de afuera, 12 m detrás, o desde el pescante (V).
   - **Sonido** (WebAudio, sin archivos): motor sawtooth con lowpass que sube con la velocidad; cascos de ruido filtrado al ritmo del paso; bocina de cuatro tonos del Ford T (square), de dos del V8 (sawtooth) o un relincho. O prende o apaga el sonido (la M sigue siendo la de los nombres del mapa).
   - **Otras teclas**: N cambia a otro vehículo de la época; Q y E cambian el año y, con él, el vehículo.
+  - **Mando táctil**. El disco de Caminar aparece abajo a la izquierda. Arriba acelera, abajo frena o retrocede y a los lados gira en movimiento. También se puede arrastrar desde cualquier punto libre del lienzo.
   - **Cartel**: «Ford T · 25 km/h».
 - Minimapa en canvas con `suelo/crece/despeje` en baja resolución.
 - **Táctil**: joystick virtual en la mitad izquierda (radio de 52 px) + un segundo dedo para mirar; textos de ayuda propios de cada modo, que se ocultan a los 12 s.

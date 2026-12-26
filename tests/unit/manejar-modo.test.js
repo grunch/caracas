@@ -27,6 +27,16 @@ const datos = { vertices: Float32Array.from(cuadrado(0, 0, 10)), techos: Uint32A
 
 function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }, hitos) {
   const oyentes = {}
+  const mando = {
+    hidden: true, clientWidth: 120, lastElementChild: { style: {} },
+    getBoundingClientRect: () => ({ left: 10, top: 100, width: 120, height: 120 }),
+    setAttribute: (k, v) => { mando[k] = v },
+    addEventListener: (t, f) => { oyentes['mando:' + t] = f },
+  }
+  const documento = {
+    getElementById: () => mando,
+    addEventListener: (t, f) => { oyentes[t] = f },
+  }
   let epoca = epocaInicial
   const ctx = contextoFalso()
   const cambios = []
@@ -36,7 +46,7 @@ function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }, hit
   const escena = new Scene()
   const sonido = crearSonido(() => ctx)
   const modo = crearModoManejar({
-    camera, escena, ventana: { addEventListener: (t, f) => { oyentes[t] = f } }, lienzo: { addEventListener: (t, f) => { oyentes[`lienzo:${t}`] = f } },
+    camera, escena, ventana: { addEventListener: (t, f) => { oyentes[t] = f } }, lienzo: { ownerDocument: documento, addEventListener: (t, f) => { oyentes[`lienzo:${t}`] = f } },
     cam: { now: ahora, pausar: (v) => pausas.push(v) },
     coords: { aMundo: (px, py) => ({ x: px, z: py }) }, suelo: () => 0, casas: () => datos, hitos, epoca: () => epoca,
     pedirCuadro: () => {}, cambiarEpoca: (d) => años.push(d), alCambiar: (dentro, v) => cambios.push([dentro, v?.id ?? null]),
@@ -47,7 +57,7 @@ function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }, hit
     oyentes[tipo](e)
     return e
   }
-  return { modo, camera, escena, ctx, sonido, cambios, años, pausas, tecla, ponerEpoca: (e) => { epoca = e } }
+  return { modo, mando, oyentes, documento, camera, escena, ctx, sonido, cambios, años, pausas, tecla, ponerEpoca: (e) => { epoca = e } }
 }
 
 describe('crearVehiculo', () => {
@@ -343,4 +353,66 @@ describe('dentro de una planta que cierra más de 120 m', () => {
     m.modo.update(0)
     saleYAnda(m)
   })
+})
+
+describe('mando táctil al manejar', () => {
+  const dedo = (clientX, clientY, pointerId = 1) => ({ clientX, clientY, pointerId, pointerType: 'touch' })
+
+  test('en el lienzo responde desde el primer píxel; en el disco, pasada la zona muerta', () => {
+    const { modo, oyentes } = armar()
+    const acelera = (zona, x, y, px) => {
+      modo.entrar()
+      oyentes[`${zona}:pointerdown`](dedo(x, y))
+      oyentes[`${zona}:pointermove`](dedo(x, y - px))
+      modo.update(0.05)
+      const { velocidad } = modo.estado
+      modo.salir()
+      return velocidad
+    }
+    const tope = acelera('lienzo', 100, 350, 52)
+    expect(acelera('lienzo', 100, 350, 3) / tope).toBeCloseTo(3 / 52, 5)
+    expect(acelera('lienzo', 100, 350, 10) / tope).toBeCloseTo(10 / 52, 5)
+    expect(acelera('mando', 70, 160, 3)).toBe(0)
+    expect(acelera('mando', 70, 160, 10)).toBeGreaterThan(0)
+  })
+
+  test('tocar arriba acelera, mover en diagonal gira y tocar abajo frena', () => {
+    const { modo, mando, oyentes } = armar()
+    modo.entrar()
+    expect(mando.hidden).toBe(false)
+    oyentes['mando:pointerdown'](dedo(70, 120))
+    modo.update(0.05)
+    expect(modo.estado.velocidad).toBeGreaterThan(0)
+    expect(mando.lastElementChild.style.transform).toBe('translate(0px, -40px)')
+    oyentes['mando:pointermove'](dedo(110, 120))
+    modo.update(0.05)
+    expect(modo.estado.rumbo).toBeGreaterThan(0)
+    const velocidad = modo.estado.velocidad
+    oyentes['mando:pointermove'](dedo(70, 200))
+    modo.update(0.05)
+    expect(modo.estado.velocidad).toBeLessThan(velocidad)
+    modo.salir()
+    expect(mando.hidden).toBe(true)
+    expect(mando.lastElementChild.style.transform).toBe('')
+  })
+
+  test.each(['mando:pointerup', 'mando:pointercancel', 'mando:lostpointercapture', 'blur', 'visibilitychange'])(
+    '%s centra el mando y permite volver a arrastrar en el lienzo', fin => {
+      const { modo, mando, oyentes, documento } = armar()
+      modo.entrar()
+      oyentes['mando:pointerdown'](dedo(70, 120))
+      oyentes['lienzo:pointerdown'](dedo(0, 0, 2))
+      oyentes['lienzo:pointerup'](dedo(0, 0, 2))
+      expect(mando.lastElementChild.style.transform).toBeTruthy()
+      documento.hidden = true
+      oyentes[fin](dedo(70, 120))
+      expect(mando.lastElementChild.style.transform).toBe('')
+      modo.update(0.05)
+      expect(modo.estado.velocidad).toBe(0)
+      documento.hidden = false
+      oyentes['lienzo:pointerdown'](dedo(100, 350, 3))
+      oyentes['lienzo:pointermove'](dedo(100, 260, 3))
+      modo.update(0.05)
+      expect(modo.estado.velocidad).toBeGreaterThan(0)
+    })
 })

@@ -8,7 +8,8 @@
  */
 import { Group, ShaderMaterial } from 'three'
 import { armarVehiculo } from './autos.js'
-import { choca, joystick, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
+import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
+import { choca, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
 import { camaraDeCoche, chocaVehiculo, entradaDeManejo, otroVehiculo, pasoEnCoche, sonidoDe, vehiculoDeEpoca } from './manejar.js'
 
@@ -122,7 +123,9 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   let hitosDeRejilla
   let antes = null
   const teclas = new Set()
-  const punteros = new Map()
+  const documento = lienzo.ownerDocument
+  const mando = documento?.getElementById('mando-pie')
+  let palanca = null
   let chocaHuella = null
   /** La huella del vehículo (sus medidas y su rumbo; sin rumbo, el del estado) contra las casas de la época. */
   const chocaEn = (x, z, rumbo = estado?.rumbo ?? 0) => chocaHuella(x, z, rumbo)
@@ -179,19 +182,37 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
     teclas.add(e.code)
   }, { capture: true })
   ventana.addEventListener('keyup', (e) => { teclas.delete(e.code) }, { capture: true })
-  ventana.addEventListener('blur', () => teclas.clear())
+  function centrar() {
+    if (!palanca) return
+    palanca = null
+    dibujarPalanca(mando)
+  }
+  function limpiar() {
+    teclas.clear()
+    centrar()
+  }
+  ventana.addEventListener('blur', limpiar)
+  documento?.addEventListener('visibilitychange', () => { if (documento.hidden) limpiar() })
 
-  lienzo.addEventListener('pointerdown', (e) => {
-    if (!activo || e.pointerType !== 'touch' || punteros.size) return
-    punteros.set(e.pointerId, { inicio: { x: e.clientX, y: e.clientY }, ultimo: { x: e.clientX, y: e.clientY } })
-  })
-  lienzo.addEventListener('pointermove', (e) => {
-    const p = activo && punteros.get(e.pointerId)
-    if (p) p.ultimo = { x: e.clientX, y: e.clientY }
-  })
-  const soltar = (e) => punteros.delete(e.pointerId)
-  lienzo.addEventListener('pointerup', soltar)
-  lienzo.addEventListener('pointercancel', soltar)
+  function mover(e) {
+    if (palanca?.id !== e.pointerId) return
+    moverPalanca(mando, palanca, e)
+    pedirCuadro(3)
+  }
+  function soltar(e) {
+    if (palanca?.id === e.pointerId) centrar()
+  }
+  for (const zona of [lienzo, mando].filter(Boolean)) {
+    zona.addEventListener('pointerdown', e => {
+      if (!activo || palanca || (zona === lienzo && e.pointerType !== 'touch')) return
+      // en el lienzo, sin zona muerta: una corrección de pocos píxeles también gira
+      palanca = { id: e.pointerId, ...iniciarPalanca(e, zona === mando ? mando : null, 0) }
+      zona.setPointerCapture?.(e.pointerId)
+      mover(e)
+    })
+    zona.addEventListener('pointermove', mover)
+    for (const fin of ['pointerup', 'pointercancel', 'lostpointercapture']) zona.addEventListener(fin, soltar)
+  }
 
   /** Sube al vehículo de la época, en la calle libre más cercana a donde mira el mapa. → false sin las casas. */
   function entrar() {
@@ -210,6 +231,10 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
     cam.pausar(true)
     sonido.arrancar()
     activo = true
+    if (mando) {
+      mando.setAttribute('aria-label', 'Dirección del vehículo')
+      mando.hidden = false
+    }
     aplicar()
     pedirCuadro(3)
     return true
@@ -218,8 +243,8 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   function salir() {
     if (!activo) return
     activo = false
-    teclas.clear()
-    punteros.clear()
+    limpiar()
+    if (mando) mando.hidden = true
     sacarVehiculo()
     sonido.parar()
     camera.near = antes.near
@@ -237,8 +262,7 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
       const deLaEpoca = vehiculoDeEpoca(epoca())
       if (deLaEpoca.desde > vehiculo.desde || vehiculo.desde > epoca()) ponerVehiculo(deLaEpoca) // Q/E: el de ese año
     } else if (hitos() !== hitosDeRejilla) armarRejilla()
-    const [palanca] = punteros.values()
-    const dedo = palanca && joystick(palanca.inicio, palanca.ultimo)
+    const dedo = palanca?.vector
     const entrada = dedo ? { acelera: dedo.adelante, girar: dedo.lado } : entradaDeManejo(teclas)
     estado = pasoEnCoche(estado, entrada, dt, vehiculo, { choca: chocaEn })
     sonido.actualizar(vehiculo, estado.velocidad, dt)
