@@ -195,6 +195,16 @@ describe('la colisión de los hitos grandes y la entrada (revisión de #152)', (
     const p = puntoDeEntrada({ x: 556, z: 556, dist: 0 }, (x, z) => choca(rejilla, x, z))
     expect(choca(rejilla, p.x, p.z)).toBe(false)
   })
+
+  test.each([[5, 1936], [6, 1946]])('desde el centro del Cementerio General del Sur se sale a un lugar libre (época %i, %i)', (epoca) => {
+    const plantas = hitosConPlanta().filter((h) => h.id === 'cementerio-sur')
+    const mundo = (px, py) => ({ x: (px - 7100) * 0.5, z: (py - 12500) * 0.5 }) // medio metro por píxel, como el mosaico
+    const rejilla = rejillaDeCasas({ vertices: new Float32Array(), techos: new Uint32Array(), vida: new Uint32Array() }, epoca, mundo, plantas)
+    expect(choca(rejilla, 0, 0)).toBe(true)
+    const p = puntoDeEntrada({ x: 0, z: 0, dist: 0 }, (x, z) => choca(rejilla, x, z))
+    expect(choca(rejilla, p.x, p.z)).toBe(false)
+    expect(Math.hypot(p.x, p.z)).toBeLessThan(250) // el borde más cercano, no cualquier lugar
+  })
 })
 
 describe('la velocidad a pie', () => {

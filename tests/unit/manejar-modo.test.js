@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { PerspectiveCamera, Scene } from 'three'
+import { Box3, PerspectiveCamera, Scene } from 'three'
 import { crearModoManejar, crearVehiculo, crearSonido } from '../../src/manejar-modo.js'
 import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 import { VEHICULOS } from '../../src/manejar.js'
@@ -25,7 +25,7 @@ function contextoFalso() {
 const cuadrado = (x, y, lado) => [x, y, x + lado, y, x + lado, y + lado, x, y + lado]
 const datos = { vertices: Float32Array.from(cuadrado(0, 0, 10)), techos: Uint32Array.from([0, 4, 0, 0]), vida: Uint32Array.from([1]) }
 
-function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }) {
+function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }, hitos) {
   const oyentes = {}
   let epoca = epocaInicial
   const ctx = contextoFalso()
@@ -38,7 +38,7 @@ function armar(epocaInicial = 4, ahora = { x: 5, z: 25, dist: 300, yaw: 0 }) {
   const modo = crearModoManejar({
     camera, escena, ventana: { addEventListener: (t, f) => { oyentes[t] = f } }, lienzo: { addEventListener: (t, f) => { oyentes[`lienzo:${t}`] = f } },
     cam: { now: ahora, pausar: (v) => pausas.push(v) },
-    coords: { aMundo: (px, py) => ({ x: px, z: py }) }, suelo: () => 0, casas: () => datos, epoca: () => epoca,
+    coords: { aMundo: (px, py) => ({ x: px, z: py }) }, suelo: () => 0, casas: () => datos, hitos, epoca: () => epoca,
     pedirCuadro: () => {}, cambiarEpoca: (d) => años.push(d), alCambiar: (dentro, v) => cambios.push([dentro, v?.id ?? null]),
     sonido,
   })
@@ -77,6 +77,7 @@ describe('crearModoManejar', () => {
     expect(cambios).toEqual([[true, 'ford-t']])
     expect(pausas).toEqual([true])
     expect(camera.position.z).toBeGreaterThan(modo.estado.z)
+    expect(camera.position.z - modo.estado.z).toBeCloseTo(8)
   })
 
   test('W acelera y el motor suena; contra la casa se detiene', () => {
@@ -281,5 +282,65 @@ describe('crearModoManejar sobre el Puente de Hierro (#600)', () => {
     const medio = manejar(400).reduce((m, s) => (Math.abs(avance(s)) < Math.abs(avance(m)) ? s : m))
 
     expect(medio.y).toBeCloseTo(suelo(medio.x, medio.z), 1)
+  })
+})
+
+describe('vehículos de época en la vista exterior', () => {
+  test.each(VEHICULOS)('$id apoya en el suelo y respeta la huella de colisión', v => {
+    const auto = crearVehiculo(v)
+    const { min, max } = new Box3().setFromObject(auto)
+    expect(min.y).toBeCloseTo(0, 5)
+    expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(v.ancho / 2 + 1e-5)
+    expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(v.largo / 2 + 1e-5)
+    // Los detalles comparten una sola malla por acabado.
+    expect(new Set(auto.children.map(p => p.material)).size).toBe(auto.children.length)
+    expect(auto.children.length).toBeLessThanOrEqual(8)
+  })
+})
+
+test('el auto queda fuera del pedestal incluso si las plantas llegan después de entrar', () => {
+  // a 5 m del centro cabe el punto medio del auto, pero no su costado: tiene que correrse un metro más
+  const pedestal = { nace: 3, planta: [[[0.5, 21], [9.5, 21], [9.5, 29], [0.5, 29]]] }
+  let plantas = []
+  const { modo, escena } = armar(5, undefined, () => plantas)
+  modo.entrar()
+  expect(modo.estado.x).toBe(5)
+  plantas = [pedestal]
+  modo.update(0)
+  // la carrocería entera, no solo su centro
+  const { min, max } = new Box3().setFromObject(escena.children.at(-1))
+  expect(max.x < 0.5 || min.x > 9.5 || max.z < 21 || min.z > 29, JSON.stringify({ min, max })).toBe(true)
+})
+
+// El Cementerio General del Sur cierra 156 m alrededor de su centro (1936): más que los 120 m de la búsqueda fina.
+describe('dentro de una planta que cierra más de 120 m', () => {
+  const recinto = { nace: 5, planta: [[[-300, -300], [300, -300], [300, 300], [-300, 300]]] }
+  const adentro = { x: 0, z: 0, dist: 300, yaw: 0 }
+  const saleYAnda = ({ modo, tecla }) => {
+    const { x, z } = modo.estado
+    expect(Math.max(Math.abs(x), Math.abs(z))).toBeGreaterThan(300)
+    for (const code of ['KeyW', 'KeyS']) { // adelante o, si quedó de frente al muro, marcha atrás
+      tecla('keydown', code)
+      for (let i = 0; i < 40; i++) modo.update(0.05)
+      tecla('keyup', code)
+    }
+    expect(Math.hypot(modo.estado.x - x, modo.estado.z - z)).toBeGreaterThan(0.1)
+  }
+
+  test('al subir, el auto aparece afuera y anda', () => {
+    const plantas = [recinto] // la misma lista en cada consulta, como en src/main.js: otra lista rehace la rejilla
+    const m = armar(5, adentro, () => plantas)
+    m.modo.entrar()
+    saleYAnda(m)
+  })
+
+  test('si la planta llega después de subir, lo corre afuera y anda', () => {
+    let plantas = []
+    const m = armar(5, { ...adentro, x: 50, z: 50 }, () => plantas)
+    m.modo.entrar()
+    expect(m.modo.estado).toMatchObject({ x: 50, z: 50 })
+    plantas = [recinto]
+    m.modo.update(0)
+    saleYAnda(m)
   })
 })

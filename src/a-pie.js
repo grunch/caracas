@@ -10,7 +10,8 @@ export const RADIO_M = 0.4
 export const VELOCIDAD = Object.freeze({ paso: 1.45, corre: 7 }) // m/s
 const CELDA_M = 20
 const LEJOS_M = 1500 // con la cámara más lejos que esto, se entra en la plaza
-const BUSCAR_HASTA_M = 120 // hasta salir de la planta de un hito grande (el Capitolio: 92 × 108 m; revisión de #152)
+const BUSCAR_FINO_M = 120 // de a 1 m, hasta salir de la planta de un hito grande (el Capitolio: 92 × 108 m; revisión de #152)
+const PASO_GRUESO_M = 5 // más lejos, de a 5 m: el Cementerio General del Sur cierra 156 m alrededor de su centro
 const CRUJIA_HITO_M = 8 // en la planta de un hito con `patio` choca la crujía junto al borde, no el patio del medio
 const PATIO_MINIMO_M = 10 // menos que esto de patio: la planta choca entera
 const RADIO_JOYSTICK_PX = 52
@@ -179,18 +180,21 @@ export function joystick(inicio, ahora, radio = RADIO_JOYSTICK_PX, zona = 0) {
 
 /**
  * Dónde se entra a pie: donde mira la cámara (`{ x, z, dist }`) si está cerca, si no, la plaza; si ese lugar
- * choca, el más cercano que no (en anillos de 1 m hasta BUSCAR_HASTA_M).
+ * choca, el primero que no en anillos cada vez más lejos: de 1 m hasta BUSCAR_FINO_M y, desde ahí, de PASO_GRUESO_M hasta
+ * LEJOS_M. Es el más cercano salvo por el paso del anillo.
  */
 export function puntoDeEntrada({ x, z, dist }, chocaEn) {
   const [cx, cz] = dist > LEJOS_M ? [0, 0] : [x, z]
   if (!chocaEn(cx, cz)) return { x: cx, z: cz }
-  for (let r = 1; r <= BUSCAR_HASTA_M; r++) {
-    const pasos = Math.max(8, Math.round(2 * Math.PI * r))
+  for (let r = 1; r <= LEJOS_M;) {
+    const paso = r < BUSCAR_FINO_M ? 1 : PASO_GRUESO_M
+    const pasos = Math.max(8, Math.round((2 * Math.PI * r) / paso))
     for (let k = 0; k < pasos; k++) {
       const a = (2 * Math.PI * k) / pasos
       const [px, pz] = [cx + r * Math.cos(a), cz + r * Math.sin(a)]
       if (!chocaEn(px, pz)) return { x: px, z: pz }
     }
+    r += paso
   }
   return { x: cx, z: cz }
 }

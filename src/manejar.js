@@ -101,13 +101,19 @@ export function entradaDeManejo(apretadas) {
 }
 
 /** La cámara: 'afuera' (detrás y arriba) o 'cabina' (a la altura del conductor, mirando adelante). */
-export function camaraDeCoche({ x, z, rumbo }, vista, suelo) {
+export function camaraDeCoche({ x, z, rumbo }, vista, suelo, vehiculo) {
   const [sen, cos] = [Math.sin(rumbo), Math.cos(rumbo)]
   const y = suelo(x, z)
   if (vista === 'cabina') {
     return { ojo: { x, y: y + 1.7, z }, mira: { x: x + sen * 10, y: y + 1.5, z: z - cos * 10 } }
   }
-  return { ojo: { x: x - sen * 12, y: y + 5, z: z + cos * 12 }, mira: { x, y: y + 1.2, z } }
+  // La yunta y el caballo necesitan un encuadre más amplio que los autos.
+  const auto = vehiculo?.traccion === 'motor'
+  const distancia = auto ? 8 : 9.5
+  return {
+    ojo: { x: x - sen * distancia, y: y + (auto ? 3.55 : 4.6), z: z + cos * distancia },
+    mira: { x, y: y + (auto ? 1.65 : 1.8), z },
+  }
 }
 
 /**
