@@ -12,12 +12,12 @@ export function conReintento(pedir) {
   }))
 }
 
-/** Cuánto se espera antes de cada nuevo intento de `conInsistencia`. */
+/** Cuánto se espera antes de cada nuevo intento de `conInsistencia`; la última espera se repite. */
 export const ESPERAS_MS = Object.freeze([2000, 5000, 15000, 30000])
 
 /**
- * Como `conReintento`, pero si el pedido falla lo repite solo, después de cada una de `esperas`, mientras `sigue()`
- * diga que todavía hace falta. La función que devuelve nunca falla: cada error va a `alFallar`. La usa src/main.js
+ * Como `conReintento`, pero si el pedido falla lo repite solo, después de cada una de `esperas` (y desde ahí,
+ * cada vez que pasa la última), mientras `sigue()` diga que todavía hace falta. La función que devuelve nunca falla: cada error va a `alFallar`. La usa src/main.js
  * con las plantas de los hitos: si no llegan al entrar a un modo, llegan sin tener que salir y volver a entrar.
  */
 export function conInsistencia(pedir, { sigue, alFallar = () => {}, esperas = ESPERAS_MS, esperar = (ms) => new Promise((ok) => setTimeout(ok, ms)) }) {
@@ -27,8 +27,8 @@ export function conInsistencia(pedir, { sigue, alFallar = () => {}, esperas = ES
     if (insistiendo) return
     insistiendo = true
     try {
-      for (const ms of esperas) {
-        await esperar(ms)
+      for (let i = 0; ; i++) {
+        await esperar(esperas[Math.min(i, esperas.length - 1)])
         if (!sigue()) return
         try {
           await pedirUnaVez()

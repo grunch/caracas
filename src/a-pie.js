@@ -180,7 +180,8 @@ export function joystick(inicio, ahora, radio = RADIO_JOYSTICK_PX, zona = 0) {
 
 /**
  * Dónde se entra a pie: donde mira la cámara (`{ x, z, dist }`) si está cerca, si no, la plaza; si ese lugar
- * choca, el más cercano que no: en anillos de 1 m hasta BUSCAR_FINO_M y, desde ahí, de PASO_GRUESO_M hasta LEJOS_M.
+ * choca, el primero que no en anillos cada vez más lejos: de 1 m hasta BUSCAR_FINO_M y, desde ahí, de PASO_GRUESO_M hasta
+ * LEJOS_M. Es el más cercano salvo por el paso del anillo.
  */
 export function puntoDeEntrada({ x, z, dist }, chocaEn) {
   const [cx, cz] = dist > LEJOS_M ? [0, 0] : [x, z]
