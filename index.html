@@ -98,6 +98,11 @@
     #modo .ayuda{font-size:13px;line-height:1.35}
     #modo.callado .ayuda,#modo .ayuda.dedos{display:none}
     @media (hover:none) and (pointer:coarse){#modo .ayuda.raton{display:none}#modo:not(.callado) .ayuda.dedos{display:block}}
+    /* con la firma al lado, el cartel es más angosto: la ayuda táctil va junto al título si caben (y si no, debajo, a renglón
+       seguido), para no crecer hasta pisar los años, que empiezan 56 px más abajo */
+    @media (max-width:775px) and (min-height:501px) and (hover:none) and (pointer:coarse){
+      #modo:not(.callado){padding-block:2px;align-items:center;line-height:1.15}
+      #modo .ayuda.dedos{flex:1 1 130px;line-height:1.15}}
     /* a pie: la caja de búsqueda y los nombres son del mapa; el modo tiene su cartel en esa esquina */
     /* la vitrina (edificios.html): solo la ciudad y sus nombres */
     body.vitrina #buscar,body.vitrina #botones,body.vitrina #epocas,body.vitrina #leyenda,body.vitrina #firma,body.vitrina #modo{display:none}
