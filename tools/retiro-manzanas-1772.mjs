@@ -38,6 +38,7 @@ manzanas=espacial('recortar',{manzanas,obstaculosHitos:techosDeHitos(meta,1),met
 // El lindero y la calzada ya recortaron cada huella. No heredar el fragmento,
 // sus árboles de patio ni su mancha de suelo como una manzana completa.
 const cunas = manzanas.filter(m => esManzanaResidual(m, meta.metro))
+const cunasAisladas = cunas.map(m => m.id)
 const descartadas = new Set(cunas)
 manzanas = manzanas.filter(m => !descartadas.has(m))
 const {ciudad,informe}=integrarManzanas1772(datos,manzanas,{metro:meta.metro,reemplazarTodo:true})
@@ -53,9 +54,9 @@ const contornos=Object.fromEntries(manzanas.filter(m=>ids.includes(m.id)).map(m=
 await guardar('contornos-piloto.json',contornos)
 if(Number(distancia)===RETIRO_CALLE_1772_M&&!isDeepStrictEqual(contornos,versionados))throw Error('Contornos de balcones desactualizados: revisar y copiar contornos-piloto.json a src/manzanas/retiro-1772-piloto.json antes de publicar.')
 await guardar('ciudad.json',ciudad)
-await guardar('manzanas-1772-informe.json',{...informe,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,propuestaVisual:true,retiroSolicitadoM:Number(distancia)})
+await guardar('manzanas-1772-informe.json',{...informe,cunasAisladas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,propuestaVisual:true,retiroSolicitadoM:Number(distancia)})
 await writeFile(path.join(salida,'arboles.bin'),codificarArboles(nuevos,meta.metro))
 const recortadas=manzanas.filter(m=>m.recorteCalzadaM2>0)
 const quitadas=k=>manzanas.reduce((s,m)=>s+(m.depuradas?.[k]??0),0)
-const resumen={retiroM:Number(distancia),depuradas:{cunasAisladas:cunas.map(m=>m.id),restos:quitadas('restos'),sinEdificar:quitadas('sinEdificar'),alasEnCuna:quitadas('alasEnCuna'),alasEnterradas:quitadas('alasEnterradas')},recorteCalzada:{manzanas:recortadas.length,m2:Math.round(recortadas.reduce((s,m)=>s+m.recorteCalzadaM2,0))},ajustadas:manzanas.filter(m=>m.retiroAplicadoM>0).length,excepciones:manzanas.filter(m=>m.limiteRetiro).map(m=>({id:m.id,motivo:m.limiteRetiro})),casas:informe.casasNuevas,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
+const resumen={retiroM:Number(distancia),depuradas:{cunasAisladas,restos:quitadas('restos'),sinEdificar:quitadas('sinEdificar'),alasEnCuna:quitadas('alasEnCuna'),alasEnterradas:quitadas('alasEnterradas')},recorteCalzada:{manzanas:recortadas.length,m2:Math.round(recortadas.reduce((s,m)=>s+m.recorteCalzadaM2,0))},ajustadas:manzanas.filter(m=>m.retiroAplicadoM>0).length,excepciones:manzanas.filter(m=>m.limiteRetiro).map(m=>({id:m.id,motivo:m.limiteRetiro})),casas:informe.casasNuevas,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares)}
 await guardar('resumen.json',resumen);console.log(JSON.stringify(resumen,null,2))

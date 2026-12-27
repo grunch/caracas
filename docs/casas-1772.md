@@ -62,7 +62,9 @@ Tras recortar por la calle y los linderos, el paso `retiro-1772` descarta la env
 - La casa tiene libres el frente, los dos lados y el fondo.
 - La huella final mide menos de 180 m² y llena menos del 75 % de su rectángulo mínimo orientado. Son criterios de modelado tomados del mínimo para dividir solares y del tratamiento de las alas en punta.
 
-La depuración ocurre antes de integrar la manzana y transmitirla a las épocas siguientes. Se registra en `depuradas.cunasAisladas` del resumen. Se conservan las cuadras de la referencia, las viviendas pequeñas regulares y las marcas históricas. Los nombres de las esquinas sirven para orientar la revisión. Las distancias, las áreas y las posiciones salen de los datos generados.
+La depuración ocurre antes de integrar la manzana. El resumen registra los identificadores descartados en `depuradas.cunasAisladas`. Los informes de retiro de 1772, 1843 y 1889 se pasan esa lista en `cunasAisladas`. Las ampliaciones consultan la lista porque los planos de partida todavía incluyen esos fragmentos y podrían contarlos como manzanas nuevas. Para regenerar los datos hay que empezar por `retiro-1772`.
+
+Se conservan las cuadras de la referencia, las viviendas pequeñas regulares y las marcas históricas. Los nombres de las esquinas sirven para orientar la revisión. Las distancias, las áreas y las posiciones salen de los datos generados.
 
 | Referencia cercana | Centro de la caja en metros (x, z) | Área | Ocupación | Épocas afectadas |
 | --- | ---: | ---: | ---: | --- |
@@ -72,3 +74,5 @@ La depuración ocurre antes de integrar la manzana y transmitirla a las épocas 
 | San Juan | −555,3 / 380,5 | 132,6 m² | 62 % | 1772–1936 |
 
 Los paquetes publicados antes de esta corrección carecen del identificador de manzana. El visor reconoce solo estos cuatro casos por la semilla, el origen del marco, la época de nacimiento y la forma de la huella. La numeración de los techos cambia entre el centro, la muestra y la ciudad completa. El visor mantiene los índices y anula la vida de la casa antes de calcular la geometría y las colisiones. Retira los árboles del patio y corrige los canales de suelo únicamente durante la vida del fragmento.
+
+Cuando la textura supera el máximo del dispositivo, Three reduce ambos ejes en la misma proporción y redondea cada medida hacia abajo. El visor usa esas dimensiones para ubicar y limpiar el patio. Por ejemplo, con un límite de 2048 píxeles, el campo colonial pasa de 2249 × 1569 a 2048 × 1428.
