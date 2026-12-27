@@ -103,13 +103,13 @@ test('el recorte usa la escala de la imagen descargada y el origen inferior de W
   const lienzo = { getContext:() => ctx }
   vi.stubGlobal('document', { createElement:() => lienzo })
   try {
-    const renderer = { copyTextureToTexture:vi.fn() }
+    const renderer = { capabilities:{ maxTextureSize:4096 }, copyTextureToTexture:vi.fn() }
     const textura = { image:{ width:100, height:50 } }
     const rect = { x:.25, y:.25, z:.75, w:.75 }
     const plano = { ancho:400, alto:200 }
     const patios = [{ nace:1, muere:0, sinArboles:[[[120,60],[124,60],[120,66]]] }]
     limpiarSueloCunas(renderer, textura, rect, plano, patios, 1)
-    expect(ctx.drawImage).toHaveBeenCalledWith(textura.image, 10,5,2,3,0,0,2,3)
+    expect(ctx.drawImage).toHaveBeenCalledWith(textura.image, -10,-5,100,50)
     const [[parte,destino,,posicion]] = renderer.copyTextureToTexture.mock.calls
     expect(destino).toBe(textura)
     expect(posicion).toMatchObject({x:10,y:42})

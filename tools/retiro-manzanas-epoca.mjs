@@ -19,7 +19,11 @@ if(![2,3].includes(epoca)||!anterior||!salida)throw Error('Uso: retiro-manzanas-
 const leer=async p=>JSON.parse(await readFile(p,'utf8'))
 const previo=[1772,1843][epoca-2]
 const [datos,heredado,base,meta,tramos]=await Promise.all([leer(`${anterior}/ciudad.json`),leer(`${anterior}/manzanas-${previo}-informe.json`),leer(`fuentes/derivados/epocas/manzanas-${año}-informe.json`),leer('fuentes/derivados/1936/mosaico.json'),leer('fuentes/derivados/1936/tramos.json')])
-const ids=new Set(heredado.manzanas.map(m=>m.id)),nuevas=base.manzanas.filter(m=>!ids.has(m.id))
+// La base de 1843 y 1889 conserva las cuñas del plano inicial. Sus ids siguen
+// descartados aunque ya no haya una manzana que heredar en el informe de retiro.
+const { cunasAisladas = [] } = heredado
+const ids = new Set([...heredado.manzanas.map(m => m.id), ...cunasAisladas])
+const nuevas = base.manzanas.filter(m => !ids.has(m.id))
 const r=spawnSync(process.env.PY??'.venv/bin/python',['tools/geo/retiro_manzanas.py'],{input:JSON.stringify({manzanas:nuevas,metros:1,metro:meta.metro}),encoding:'utf8',maxBuffer:128*1024*1024})
 if(r.error||r.status!==0)throw Error(r.error?.message??r.stderr)
 // Las plazas del plano de la época abren las manzanas heredadas (specs/13, R7; mecanismo 2 de #245): lo que una
@@ -48,7 +52,7 @@ const despejado=despejarArbolado(completas,arbolesParaManzanas(arboles,[],zonasD
 await mkdir(salida,{recursive:true})
 const guardar=(nombre,d)=>writeFile(`${salida}/${nombre}`,JSON.stringify(d))
 await guardar('ciudad.json',ciudad)
-await guardar(`manzanas-${año}-informe.json`,{...informe,manzanas:despejado.manzanas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,devueltosPorHito:solar.devueltos,plazasAbiertas:apertura.aperturas,propuestaVisual:true,retiroSolicitadoM:1})
+await guardar(`manzanas-${año}-informe.json`,{...informe,cunasAisladas,manzanas:despejado.manzanas,retiradasPorHito:retiradas,solaresDeHitos:solar.solares,recortesPorHito:solar.recortes,devueltosPorHito:solar.devueltos,plazasAbiertas:apertura.aperturas,propuestaVisual:true,retiroSolicitadoM:1})
 await writeFile(`${salida}/arboles.bin`,codificarArboles(despejado.arboles,meta.metro))
 const resumen={año,manzanas:completas.length,heredadas:heredado.manzanas.length,nuevas:manzanas.length,excepciones:completas.filter(m=>m.limiteRetiro).map(m=>m.id),casasHeredadas:informe.casasHeredadas,casasNuevas:informe.casasNuevas,casasRetiradasPorHito:informe.casasRetiradasPorHito,casasRecortadasPorHito:informe.casasRecortadasPorHito,casasRetiradasPorPlaza:informe.casasRetiradasPorPlaza,retiradasPorHito:resumenDeRetiradas(retiradas),solaresDeHitos:resumenDeSolares(solar.solares),plazasAbiertas:apertura.aperturas.map(a=>({manzana:a.manzana,plaza:a.plaza,areaM2:Math.round(a.areaM2)}))}
 await guardar('resumen.json',resumen);console.log(resumen)
