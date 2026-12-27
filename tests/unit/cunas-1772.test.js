@@ -118,3 +118,32 @@ test('el recorte usa la escala de la imagen descargada y el origen inferior de W
     vi.unstubAllGlobals()
   }
 })
+
+test('Las Gradillas se limpia donde Three subió el campo colonial al limitarlo a 2048 px', () => {
+  const ctx = {
+    drawImage:vi.fn(),
+    getImageData:(_x, _y, width, height) => ({
+      width, height, data:new Uint8ClampedArray(4 * width * height).fill(160),
+    }),
+  }
+  const lienzo = { getContext:() => ctx }
+  vi.stubGlobal('document', { createElement:() => lienzo })
+  try {
+    const renderer = { capabilities:{ maxTextureSize:2048 }, copyTextureToTexture:vi.fn() }
+    const textura = { image:{ width:2249, height:1569 } }
+    const plano = { ancho:8993, alto:6273 }
+    // Triángulo en el campo colonial, relativo al extremo superior izquierdo del recorte.
+    const patios = [{ nace:1, muere:3, sinArboles:[[[3820,3791],[3827,3774],[3840,3794]]] }]
+    limpiarSueloCunas(renderer, textura, { x:0, y:0, z:1, w:1 }, plano, patios, 1)
+    const [[parte,,,posicion]] = renderer.copyTextureToTexture.mock.calls
+    expect(posicion).toMatchObject({x:869,y:564})
+    expect(parte.image).toMatchObject({width:6,height:5})
+    // Three redondea hacia abajo el alto a 1428. Conservar el mismo muestreo en el recorte.
+    expect(ctx.drawImage).toHaveBeenCalledWith(textura.image, -869,-859,2048,1428)
+    const { data } = parte.image
+    expect([...data.slice(0,4)]).toEqual([160,160,160,160])
+    expect([...data.slice(-4)]).toEqual([80,80,160,160])
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
