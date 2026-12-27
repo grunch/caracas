@@ -14,7 +14,7 @@ test('la casa colonial comparte la luz y el cielo lee la dirección del sol de l
  instalarLuz(ciudad,cielo)
  ciudad.material.onBeforeCompile(s)
  expect(s.fragmentShader).not.toMatch(/conSol\s*=\s*iluminarManzana/)
- expect(s.fragmentShader).toMatch(/reflectedLight\.indirectDiffuse\s*\* vec3\([^)]+\)\s*\+\s*reflectedLight\.directDiffuse/)
+ expect(s.fragmentShader).toMatch(/reflectedLight\.indirectDiffuse\s*\* mix\(vec3\([^)]+\),[^;]+\)\s*\+\s*reflectedLight\.directDiffuse/)
  expect(cielo.malla.material.fragmentShader).toMatch(/uColor[^;]+smoothstep\([^)]+cosSol\)/)
  expect(cielo.malla.material.uniforms.uSol).toBe(ciudad.U.uSol)
 })
@@ -57,4 +57,12 @@ test('las piezas de cerca incluyen los verdes y azules de los postigos de la viv
     carpinteria({ ...frente, semilla }).filter(p => p.tipo === 'postigo').map(p => p.color)))
   expect(tonos.has(CARPINTERIA.verde)).toBe(true)
   expect(tonos.has(CARPINTERIA.azul)).toBe(true)
+})
+
+test('la piedra conserva el contraste de las juntas bajo el cielo azul de la visita', () => {
+  const ciudad = crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  const shader = { ...ShaderLib.lambert, uniforms: {} }
+  instalarLuz(ciudad)
+  ciudad.material.onBeforeCompile(shader)
+  expect(shader.fragmentShader).toContain('mix(vec3(.76,.97,1.39), vec3(.63,.62,.76), empedrado)')
 })
