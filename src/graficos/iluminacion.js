@@ -40,8 +40,9 @@ export function instalarLuz({material,U},cielo) {
     anterior.call(this,s,r)
     // En color, la componente indirecta recoge el azul del cielo. La luz
     // directa conserva el sol cálido y la tinta sigue usando el papel original.
+    // El guijarro ya mezcla grises azules, ocre y barro. Conservar esa mezcla también en los bordes.
     s.fragmentShader=s.fragmentShader
-      .replace(/vec3 conSol\s*=\s*\(reflectedLight\.indirectDiffuse/, '$& * vec3(.76,.97,1.39)')
+      .replace(/vec3 conSol\s*=\s*\(reflectedLight\.indirectDiffuse/, '$& * mix(vec3(.76,.97,1.39), vec3(.63,.62,.76), empedrado)')
       .replace(/conSol\s*=\s*iluminarManzana\([^;]+;/,'conSol *= 1.12;')
   }
   material.needsUpdate=true

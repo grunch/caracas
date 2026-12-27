@@ -11,6 +11,7 @@ En [La Habana Vieja, calidad alta](https://cubaresearchproject.com/all-databases
 En Caracas, el horizonte crema reforzaba el amarillo de la iluminación y el acabado sumaba un gris azulado incluso al negro. Así se perdía contraste en los vanos y las rejas. En la visita en color de los perfiles completo y liviano se aprovechan los cálculos existentes de Three.js.
 
 - La ciudad recibe más azul de la luz indirecta. El sol directo mantiene su tono cálido. La cúpula se aclara hacia un horizonte celeste y gana calidez alrededor del sol.
+- En el empedrado se atenúa la luz indirecta para conservar el contraste entre el guijarro y las juntas de barro. La mezcla sigue el borde de la piedra. Se calibró en las vistas `calle` y `cruce` de 1772 de `tests/e2e/capturas-pavimentos.mjs`, con la luz anterior al #1049 como referencia.
 - El rebote se multiplica por el color de la superficie. La curva de exposición propia conserva el negro y el blanco, levanta los tonos medios y reduce la pendiente al acercarse al blanco. Se aplica una vez, antes del grano.
 - Los postigos cercanos usan los verdes y azules de la [paleta de Caracas](color-calle.md). El contraste se concentra en los toldos, los zócalos y el grano del friso. La cal de las primeras épocas da paso a pinturas más intensas según las reformas ya previstas por parcela.
 

@@ -59,10 +59,10 @@ test('las piezas de cerca incluyen los verdes y azules de los postigos de la viv
   expect(tonos.has(CARPINTERIA.azul)).toBe(true)
 })
 
-test('la piedra conserva la luz indirecta neutra bajo el cielo azul de la visita', () => {
+test('la piedra conserva el contraste de las juntas bajo el cielo azul de la visita', () => {
   const ciudad = crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
   const shader = { ...ShaderLib.lambert, uniforms: {} }
   instalarLuz(ciudad)
   ciudad.material.onBeforeCompile(shader)
-  expect(shader.fragmentShader).toContain('mix(vec3(.76,.97,1.39), vec3(1.), empedrado)')
+  expect(shader.fragmentShader).toContain('mix(vec3(.76,.97,1.39), vec3(.63,.62,.76), empedrado)')
 })
