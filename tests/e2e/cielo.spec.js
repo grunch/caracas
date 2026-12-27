@@ -27,8 +27,8 @@ const arriba = (page) => page.evaluate(() => {
   return s.map((v) => v / (px.length / 4))
 })
 
-for (const modo of ['caminar', 'manejar', 'volar']) {
-  test(`al ${modo} el cielo es papel en tinta, celeste en color, y al volver al mapa se va`, async ({ page }) => {
+for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['volar', 'enAvion']]) {
+  test(`al ${boton} el cielo es papel en tinta, celeste en color, y al volver al mapa se va`, async ({ page }) => {
     const errores = []
     page.on('pageerror', (e) => errores.push(e.message))
     await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
@@ -36,9 +36,8 @@ for (const modo of ['caminar', 'manejar', 'volar']) {
     await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })
     expect(await page.evaluate(() => window.lab.cielo.malla.visible)).toBe(false)
 
-    await page.locator('#recorrer').click()   // los modos están bajo «Recorrer» (#167)
-    await page.locator(`#${modo}`).click()
-    await expect(page.locator('body')).toHaveClass(new RegExp(`modo-${modo}`))
+    await entrarAlModo(page, { boton, modo }) // `lab.ready` no espera a las casas: el primer toque puede rechazarse
+    await expect(page.locator('body')).toHaveClass(new RegExp(`modo-${boton}`))
     expect(await page.evaluate(() => window.lab.cielo.malla.visible)).toBe(true)
     // en tinta (el de entrada) el cielo es del papel: tibio y claro, sin azul
     await expect.poll(async () => { const [r, g, b] = await arriba(page); return r - b > 5 && g > 190 }, { timeout: 30000 }).toBe(true)
@@ -48,7 +47,7 @@ for (const modo of ['caminar', 'manejar', 'volar']) {
     await expect.poll(async () => { const [r, , b] = await arriba(page); return b - r }, { timeout: 30000 }).toBeGreaterThan(20)
 
     await page.keyboard.press('Escape')
-    await expect(page.locator('body')).not.toHaveClass(new RegExp(`modo-${modo}`))
+    await expect(page.locator('body')).not.toHaveClass(new RegExp(`modo-${boton}`))
     expect(await page.evaluate(() => window.lab.cielo.malla.visible)).toBe(false)
     expect(errores).toEqual([])
   })
