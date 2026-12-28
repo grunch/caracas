@@ -1041,6 +1041,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     pedirCuadro(2)
   }
   entorno?.agua(camera)
+  entorno?.atlas.actualizar(distanciaDeFoco(), uColor.value === 1 && !ciudad.U.uHoy.value)
   const paso = aPie.modo?.pasoPeatonal ?? enCoche.modo?.pasoPeatonal
   if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso, altoFachadas)) {
     acabado.invalidarSombras()
@@ -1143,6 +1144,7 @@ if (!(torre && conTorre) && !conLaboratorio && debeArrancar(params) && !(detalle
 // la página que embebe la vitrina espera este aviso para mandar sus órdenes, que nombran marcas: va cuando llegaron
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
+  estadoAtlas: () => entorno?.atlas.estado(),
   renderer, scene, camera, cam, cielo, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
