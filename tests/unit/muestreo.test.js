@@ -26,3 +26,26 @@ test('un destino incompatible vuelve al acabado sencillo y evita reintentos', as
   activar()
   expect(destino.samples).toBe(0)
 })
+
+test('el destino de media precisión se valida incluso sin multimuestreo y puede retroceder', async () => {
+  const { crearMuestreo } = await import('../../src/muestreo.js')
+  const { HalfFloatType, UnsignedByteType, SRGBColorSpace } = await import('three')
+  const gl = {
+    getExtension: () => ({}), getInternalformatParameter: () => [4,2],
+    FRAMEBUFFER_COMPLETE: 1, checkFramebufferStatus: () => 0, isContextLost: () => false,
+    getParameter: () => 0,
+  }
+  const m = crearMuestreo(gl, { hdr:true, pedido:'0' })
+  const destino = { texture:{ type:UnsignedByteType }, samples:0, dispose() {} }
+  const activar = () => m.configurar(destino,800,600,true,1,1)
+  activar()
+  expect(destino.texture.type).toBe(HalfFloatType)
+  m.comprobar({setRenderTarget(){}},destino)
+  activar()
+  expect(destino.texture.type).toBe(UnsignedByteType)
+  expect(destino.texture.colorSpace).toBe(SRGBColorSpace)
+})
+
+test('el presupuesto incluye el color HDR y la profundidad de todas las muestras', () => {
+  expect(muestrasPara({...base, ancho:1200, alto:900, hdr:true})).toBe(2)
+})

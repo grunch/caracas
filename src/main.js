@@ -957,7 +957,7 @@ function distanciaDeFoco() {
 
 const acabado = crearAcabado({
   gradacion: entorno?.gradacion,
-  muestreo: entorno && { pedido: params.get('msaa'), liviano, minimo, software: porSoftware },
+  muestreo: entorno && { hdr: !!entorno.luz, pedido: params.get('msaa'), liviano, minimo, software: porSoftware },
   renderer, scene, camera, U: ciudad.U,
   ajustes: ajustesDeAcabado({ params, liviano, software: porSoftware, maxTextura, minimo }),
   limite: { x0: hoja.x0, z0: hoja.z0, x1: hoja.x0 + hoja.ancho, z1: hoja.z0 + hoja.alto },

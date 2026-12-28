@@ -9,11 +9,11 @@
  *   mismo vértice que su material: la ola, las épocas, el relieve); el suelo solo la recibe. Los materiales
  *   la leen con los uniforms de `U` (src/shader/sombra.js). Si nada cambió desde el cuadro anterior (la
  *   caja, la ola, las épocas, el color, el relieve), el mapa no se rehace; con la ciudad acostada en la hoja no hay sombras.
- * - El acabado: la escena va a una textura del tamaño de la pantalla (sRGB de 8 bits, con su profundidad) y
+ * - El acabado: la escena va a una textura del tamaño de la pantalla (sRGB de 8 bits o lineal RGBA16F, con su profundidad) y
  *   de ahí a la pantalla, píxel a píxel (sin filtro: no desenfoca la letra chica del plano).
  */
 import {
-  WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
+  HalfFloatType, WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
   Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, UnsignedShortType, SRGBColorSpace,
 } from 'three'
 import { crearMuestreo } from './muestreo.js'
@@ -345,7 +345,7 @@ export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, 
     get estado() {
       return {
         sombras: sombras ? sombras.n : 0, contorno: ajustes.contorno, grano: ajustes.grano, pasada: Boolean(lienzo),
-        muestras: msaa?.reales ?? 0, cuadrosDeSombra, texel: sombras ? U.uSombra.value.z : null, escala: lienzo ? escala : 1,
+        muestras: msaa?.reales ?? 0, hdr: lienzo?.destino.texture.type === HalfFloatType, cuadrosDeSombra, texel: sombras ? U.uSombra.value.z : null, escala: lienzo ? escala : 1,
       }
     },
     get mapaDeSombras() { return sombras?.destino ?? null },

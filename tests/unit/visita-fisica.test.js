@@ -181,3 +181,14 @@ it('no pega un patrón de teja al zinc ni a la madera de un alero', () => {
   expect(s.fragmentShader).toContain('if (es(cubierta, CUB_ALERO)) return 2.;')
   expect(s.fragmentShader).toContain('if (es(cubierta, CUB_ZINC)) return -1.;')
 })
+
+import { gradacionFisica } from '../../src/graficos/iluminacion.js'
+import { FRAGMENTO_ACABADO } from '../../src/shader/acabado.js'
+it('el perfil físico aplica ACES una vez en la salida sin teñir otra vez la sombra', () => {
+  const s = gradacionFisica(FRAGMENTO_ACABADO)
+  expect(s).toContain('const float toneMappingExposure = 0.99;')
+  expect(s.match(/=\s*ACESFilmicToneMapping\(/g)).toHaveLength(1)
+  expect(s).not.toContain('vec3 rebote')
+  expect(s).toContain('idEn(vUv)')
+  expect(s).toContain('mix(c, claro, uColor)')
+})
