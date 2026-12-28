@@ -59,7 +59,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   const luz = {
     ...atlas?.uniforms,
-    uEntorno: { value: mapa }, uReflejos: { value: 1 }, uNivelCielo: { value: mapa.mipmaps.length-1 },
+    uEntorno: { value: mapa }, uReflejos: U.uReflejos ?? { value: 1 }, uNivelCielo: { value: mapa.mipmaps.length-1 },
     uCieloColor: { value: new Color(0xa4bff0).multiplyScalar(.44).add(ambiente) },
     uTierraColor: { value: new Color(0x625060).multiplyScalar(.44).add(ambiente) },
     uLuzSol: U.uLuzSol,
@@ -77,7 +77,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
       .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
-        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vTecho,empedrado),piso>.5?(empedrado>.0?3.:-1.):step(.5,vTecho),vTecho>.5?vFaldon.xy*.1:planoVisita(nMundo));\n$&')
+        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado),celdaCiudad(piso,vCubierta,empedrado),vTecho>.5?vFaldon.xy*.1:planoVisita(nMundo));\n$&')
   }
   material.needsUpdate = true
   // El material compartido también se instancia en balcones y fachadas cercanas.

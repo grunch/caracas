@@ -1,6 +1,7 @@
 import { MAT } from '../hitos/lienzo.js'
 
 export const RUGOSIDAD = Object.freeze({
+  zinc: [.29,.66], cemento: [.72,.98],
   cal: [.80,.99], teja: [.62,.97], piedra: [.56,.96], empedrado: [.42,.98],
   madera: [.55,.85], vidrio: [.12,.32], lona: [.82,.98], tierra: [.9,1],
 })
@@ -30,9 +31,22 @@ export const reflejoDeHito = /* glsl */ `
 `
 
 export const acabadoCiudad = /* glsl */ `
-  vec2 acabadoCiudad(float piso, float techo, float adoquin) {
+  float celdaCiudad(float piso, float cubierta, float adoquin) {
+    if (piso>.5) return adoquin>.0 ? 3. : -1.;
+    if (cubierta > CUB_VOLADA - 0.5) cubierta -= CUB_VOLADA;
+    if (es(cubierta, CUB_ALERO)) return 2.;
+    if (es(cubierta, CUB_TEJA)) return 1.;
+    if (es(cubierta, CUB_ZINC)) return -1.;
+    return 0.;
+  }
+  vec2 acabadoCiudad(float piso, float cubierta, float adoquin) {
     if (piso>.5) return mix(${rango('tierra')},${rango('empedrado')},adoquin);
-    return techo>.5 ? ${rango('teja')} : ${rango('cal')};
+    if (cubierta > CUB_VOLADA - 0.5) cubierta -= CUB_VOLADA;
+    if (es(cubierta, CUB_ALERO)) return ${rango('madera')};
+    if (es(cubierta, CUB_ZINC)) return ${rango('zinc')};
+    if (es(cubierta, CUB_AZOTEA)) return ${rango('cemento')};
+    if (es(cubierta, CUB_TEJA)) return ${rango('teja')};
+    return ${rango('cal')};
   }
 `
 

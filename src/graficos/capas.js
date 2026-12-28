@@ -13,7 +13,7 @@ export async function cargarCapas({ params, renderer, sol, minimo, cielo, conTor
   const luz = usarLuzFisica(params, minimo) ? configurarSol(ciudad.U, sol) : null
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
-  const atlas = conAcabados && !conTorre ? atlasDeVisita(liviano || porSoftware, pedirCuadro, !!luz) : null
+  const atlas = conAcabados && !conTorre ? atlasDeVisita(liviano || porSoftware, pedirCuadro, luz) : null
   if (luz) await import('./entorno-fisico.js').then(m => m.iluminar(renderer, ciudad, luz, atlas))
     .catch(error => console.warn('Sin entorno prefiltrado', error))
   const opciones = { params, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
