@@ -1,3 +1,4 @@
+import { atlasDeVisita } from './atlas-visita.js'
 import { armonizar } from './extension.js'
 import { instalarAgua } from './riberas.js'
 import { instalarLuz, gradacion } from './iluminacion.js'
@@ -23,12 +24,15 @@ export async function cargarCapas({ params, minimo, cielo, conTorre, conLaborato
     general ? import('./arquitectura.js').catch(error => { console.warn('Sin detalle cercano',error); return null }) : null,
   ])
   const entorno = conAcabados && !conTorre ? instalarPavimentos(ciudad) : null
-  if(entorno) { paisaje(ciudad.material); entorno.bosque=m=>ampliarBosque(m,opciones.liviano) }
-  if(entorno) { instalarLuz(ciudad,cielo); entorno.gradacion=gradacion }
   if(entorno) {
+    paisaje(ciudad.material)
+    entorno.atlas = atlasDeVisita(opciones.liviano, pedirCuadro)
+    entorno.bosque = m => ampliarBosque(m, opciones.liviano, entorno.atlas.bosque)
+    instalarLuz(ciudad,cielo)
+    entorno.gradacion = gradacion
     instalarAgua(ciudad,entorno,params,pedirCuadro)
     const aplicar = entorno.hitos
-    entorno.hitos = m => { aplicar(m); armonizar(m) }
+    entorno.hitos = m => { aplicar(m); armonizar(m); entorno.atlas.hitos(m) }
   }
   if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
   const detalle = arquitectura.ampliarDetalle(piloto, opciones)
