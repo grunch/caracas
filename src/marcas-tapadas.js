@@ -111,8 +111,8 @@ const FRAGMENTO = /* glsl */ `
   }`
 
 /**
- * El que mide. `huellas`: las de huellasEnMundo; `alCambiar()`: alguna marca se tapó o se destapó, o quedó un cuadro
- * sin medir (hay que pedir otro).
+ * El que mide. `huellas`: las de huellasEnMundo; `alCambiar()`: alguna marca se tapó o se destapó (hay que pedir un
+ * cuadro).
  */
 export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => {}, maximo = MAXIMO }) {
   const destino = new WebGLRenderTarget(MUESTRAS, maximo, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false })
@@ -131,7 +131,7 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
   const inversa = new Matrix4()
   let tapadas = new Set()
   let leyendo = false
-  let atrasada = false
+  let siguiente = null // el último cuadro que se dibujó con una lectura en camino: se mide cuando llega
   let rota = false
 
   function anotar(candidatas, camara, { ancho, alto }) {
@@ -157,9 +157,10 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
   }
 
   /** Después de dibujar la escena en `cuadro` (el destino del acabado, con su profundidad): lee la de `candidatas`. */
-  async function medir({ cuadro, candidatas, camera, vista }) {
+  async function medir(pedido) {
+    const { cuadro, candidatas, camera, vista } = pedido
     if (rota || !cuadro?.depthTexture || !candidatas.length) return
-    if (leyendo) { atrasada = true; return }
+    if (leyendo) { siguiente = pedido; return }
     leyendo = true
     const lista = candidatas.slice(0, maximo)
     lista.forEach((c, n) => muestrasDe(c).forEach(([x, y], i) => posiciones.setXYZ(n * MUESTRAS + i, x / vista.ancho, 1 - y / vista.alto, 0)))
@@ -174,17 +175,21 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
       renderer.render(escena, camaraFija)
       renderer.setRenderTarget(null)
       await renderer.readRenderTargetPixelsAsync(destino, 0, 0, MUESTRAS, lista.length, bytes.subarray(0, 4 * MUESTRAS * lista.length))
-      const cambio = anotar(lista, camara, vista)
-      if (cambio || atrasada) alCambiar()
+      if (anotar(lista, camara, vista)) alCambiar()
     } catch (e) {
       // sin lectura no se sabe qué tapa qué: los carteles vuelven a verse todos, como antes
       rota = true
       tapadas = new Set()
-      console.warn(`marcas tapadas: ${e.message}`)
+      console.warn(`marcas tapadas: ${e?.message ?? 'no se pudo leer la profundidad'}`)
       alCambiar()
     } finally {
-      leyendo = atrasada = false
+      leyendo = false
     }
+    // el destino y la cámara siguen siendo los de ese cuadro (solo cambian al dibujar otro): se mide sin pedir
+    // ninguno. Pedirlo haría que, con una GPU más lenta que la pantalla, la vista quieta se redibujara sin fin
+    const atrasado = siguiente
+    siguiente = null
+    if (atrasado) await medir(atrasado)
   }
 
   return {

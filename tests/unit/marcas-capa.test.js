@@ -216,6 +216,21 @@ describe('la capa de marcas', () => {
     expect(raizDe('teatro').classList.contains('abierta')).toBe(true)
   })
 
+  test('una marca abierta y tapada que además sale de la vista, o cuya capa se apaga, se cierra', () => {
+    capa.ponerTapada((id) => id === 'teatro')
+    dibujar(5)
+    capa.abrir('teatro')
+    dibujar(5)
+    expect(capa.abierta).toBe('teatro')
+    dibujar(1) // en 1772 no existe
+    expect(capa.abierta).toBe(null)
+
+    dibujar(5)
+    capa.abrir('teatro')
+    capa.mostrar(false)
+    expect(capa.abierta).toBe(null)
+  })
+
   test('una marca abierta o con el mouse encima que deja de verse suelta su estado', () => {
     dibujar(5)
     botonDe('teatro').emitir('pointerenter')

@@ -100,13 +100,13 @@ describe('crearTapadas', () => {
   afterEach(() => vi.restoreAllMocks())
 
   /** Un renderer que contesta la lectura con la profundidad que diga `metros(muestra)`, cuando se le pide. */
-  function preparar({ falla = false } = {}) {
+  function preparar({ falla = null } = {}) {
     const camera = camaraAlSur()
     const r = { metros: () => 40, dibujos: 0, esperas: [] }
     const renderer = {
       setRenderTarget: vi.fn(), render: () => { r.dibujos++ },
       readRenderTargetPixelsAsync: (destino, x, y, ancho, alto, bytes) => new Promise((listo, mal) => r.esperas.push(() => {
-        if (falla) return mal(new Error('sin contexto'))
+        if (falla) return mal(falla.motivo)
         const f = new Float32Array(bytes.buffer, bytes.byteOffset, ancho * alto)
         f.forEach((_, i) => { f[i] = profundidadA(r.metros(i), camera) })
         listo(bytes)
@@ -146,14 +146,39 @@ describe('crearTapadas', () => {
     expect(tapadas.tapada('plaza')).toBe(false)
   })
 
-  test('con una lectura en camino no lanza otra; al llegar pide el cuadro que quedó sin medir', async () => {
-    const { r, alCambiar, medir, responder } = preparar()
+  test('con una lectura en camino no lanza otra: al llegar mide el último cuadro que quedó sin medir', async () => {
+    const { r, tapadas, medir, responder } = preparar()
     r.metros = () => 150
     const lectura = medir()
-    await medir()
+    medir([candidata({ id: 'vieja' })])
+    medir([candidata({ id: 'ultima' })])
     expect(r.dibujos).toBe(1)
+    responder()
+    await vi.waitFor(() => expect(r.esperas).toHaveLength(1))
+    expect(r.dibujos).toBe(2)
+    expect(tapadas.alDia).toBe(false)
+    r.metros = () => 40
     responder(); await lectura
-    expect(alCambiar).toHaveBeenCalledTimes(1)
+    expect(tapadas.lista).toEqual(['ultima'])
+    expect(tapadas.alDia).toBe(true)
+  })
+
+  test('con una GPU que tarda varios cuadros en contestar, la vista quieta deja de pedir cuadros', async () => {
+    // Arrange: como el bucle de src/main.js, cada aviso pide dos cuadros, y se dibujan antes de cada respuesta
+    const { r, tapadas, alCambiar, medir, responder } = preparar()
+    let pendientes = 2
+    let cuadros = 0
+    alCambiar.mockImplementation(() => { pendientes = 2 })
+    // Act
+    for (let vuelta = 0; vuelta < 20; vuelta++) {
+      for (; pendientes > 0; pendientes--) { cuadros++; medir() }
+      if (r.esperas.length) responder()
+      await new Promise((listo) => setTimeout(listo))
+    }
+    // Assert: los dos primeros y los dos de la marca que se tapó
+    expect(tapadas.lista).toEqual(['plaza'])
+    expect(cuadros).toBe(4)
+    expect(tapadas.alDia).toBe(true)
   })
 
   test('en una lectura caben todas las marcas de los datos: ninguna queda sin medir', () => {
@@ -169,11 +194,20 @@ describe('crearTapadas', () => {
 
   test('si la lectura falla avisa, vuelve a mostrar todas y no insiste', async () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const { r, tapadas, medir, responder } = preparar({ falla: true })
+    const { r, tapadas, medir, responder } = preparar({ falla: { motivo: new Error('sin contexto') } })
     const lectura = medir(); responder(); await lectura
     expect(aviso).toHaveBeenCalledWith('marcas tapadas: sin contexto')
     expect(tapadas.lista).toEqual([])
     await medir()
     expect(r.dibujos).toBe(1)
+  })
+
+  test('con el contexto perdido three.js rechaza sin motivo: también se atiende', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { alCambiar, medir, responder } = preparar({ falla: { motivo: undefined } })
+    const lectura = medir(); responder()
+    await expect(lectura).resolves.toBeUndefined()
+    expect(aviso).toHaveBeenCalledTimes(1)
+    expect(alCambiar).toHaveBeenCalledTimes(1)
   })
 })

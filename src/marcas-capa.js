@@ -91,6 +91,12 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     if (estado.abierta === marca && !estado.tapada(marca.id)) ponerAbierta(null)
   }
 
+  /** La abierta que estaba en la vista (a la vista o tapada) y ya no está entre las `candidatas` se cierra. */
+  function soltarAbierta(candidatas) {
+    const esLaAbierta = (c) => c.marca === estado.abierta
+    if (estado.candidatas.some(esLaAbierta) && !candidatas.some(esLaAbierta)) ponerAbierta(null)
+  }
+
   /** Ubica las marcas de este cuadro; devuelve las cajas de sus carteles (para que nada se escriba encima). */
   function dibujar({ camera, dist, epoca, sube, paneles }) {
     if (!estado.prendida) return []
@@ -126,6 +132,7 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     }
     for (const v of estado.visibles) if (!ahora.has(v.id)) ocultar(elementos.get(v.id), v.marca)
     estado.visibles = visibles
+    soltarAbierta(candidatas)
     estado.candidatas = candidatas
     estado.nivel = nivel
     return visibles.map((v) => v.caja)
@@ -137,6 +144,7 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     contenedor.hidden = !prender
     if (prender) return
     for (const v of estado.visibles) ocultar(elementos.get(v.id), v.marca)
+    soltarAbierta([])
     estado.visibles = estado.candidatas = []
   }
 
