@@ -149,3 +149,23 @@ test('un rótulo sin edificio dibujado avisa que es aproximado, en el cartel y e
   await expect(page.locator('#ficha')).toContainText('Las Mercedes')
   await expect(page.locator('#ficha .aproximada')).toHaveCount(0)
 })
+
+test('un cartel no se ve por delante del edificio que lo tapa, y vuelve al destaparse', async ({ page }) => {
+  await listo(page, true) // los que tapan son hitos: sin las casas ni los árboles la prueba es la misma y más corta
+  await page.evaluate(() => window.lab.levantar(true)) // acostada en la hoja, la ciudad no tapa nada
+  // los paneles de arriba también apagan los carteles que pisan: sin ellos solo decide lo que está dibujado
+  await page.addStyleTag({ content: '#epocas,#buscar,#firma{display:none!important}' })
+  const ids = () => page.evaluate(() => window.lab.marcas.visibles.map((v) => v.id))
+  // 1772, desde el patio del Palacio Episcopal hacia el noroeste: su galería tapa la Plaza Mayor, y el Ayuntamiento,
+  // que asoma por encima del tejado, tapa la casa del Conde de San Javier
+  await ver(page, 1, { x: 15, z: 5, dist: 60, yaw: 1, pitch: 0.22 })
+  // la profundidad del cuadro se lee sin frenarlo: la respuesta llega unos cuadros después
+  await expect.poll(ids, { timeout: 30_000 }).not.toContain('plaza-bolivar')
+  await expect.poll(ids, { timeout: 30_000 }).not.toContain('casa-conde-san-javier')
+  await expect.poll(ids, { timeout: 30_000 }).toContain('casa-amarilla')
+  await expect(page.locator('#marcas .marca.ver[data-id="plaza-bolivar"]')).toHaveCount(0)
+
+  // desde arriba nada tapa la plaza: su cartel vuelve
+  await ver(page, 1)
+  await expect.poll(ids, { timeout: 30_000 }).toEqual(expect.arrayContaining(['plaza-bolivar', 'casa-amarilla']))
+})
