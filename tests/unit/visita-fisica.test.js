@@ -135,3 +135,38 @@ describe('luz reflejada', () => {
     expect(ciudad.material.customProgramCacheKey()).toBe(clave)
   })
 })
+
+import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
+
+it('apagar los reflejos alcanza el brillo del atlas cercano y del bosque', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  const { U } = ciudad
+  const luz = configurarSol(U, new DirectionalLight())
+  const atlas = atlasDeVisita(false, () => {}, luz)
+  const perfil = aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+  const bosque = { uniforms: {}, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' }
+  atlas.bosque(bosque)
+  const hito = crearMaterialHitos({ U })
+  atlas.hitos(hito)
+  expect(bosque.fragmentShader).toContain('brillo*uBrilloAtlas')
+  expect(bosque.uniforms.uBrilloAtlas).toBe(hito.uniforms.uReflejos)
+  perfil.reflejos(false)
+  expect(bosque.uniforms.uBrilloAtlas.value).toBe(0)
+  perfil.reflejos(true)
+  expect(bosque.uniforms.uBrilloAtlas.value).toBe(1)
+})
+
+it('el acabado de cada cubierta conserva patios, solares y aleros volados', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  configurarSol(ciudad.U, new DirectionalLight())
+  aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+  const s = { ...ShaderLib.lambert, uniforms: {} }
+  ciudad.material.onBeforeCompile(s)
+  expect(s.fragmentShader).toContain('acabadoCiudad(piso,vCubierta,empedrado)')
+  expect(s.fragmentShader).toContain('cubierta -= CUB_VOLADA')
+  expect(s.fragmentShader).toContain('if (piso>.5) return mix(')
+  for (const [tipo, nombre] of [['ALERO','madera'],['ZINC','zinc'],['AZOTEA','cemento'],['TEJA','teja']]) {
+    const par = RUGOSIDAD[nombre].map(v => v.toFixed(2)).join(',')
+    expect(s.fragmentShader).toContain('if (es(cubierta, CUB_'+tipo+')) return vec2('+par+')')
+  }
+})

@@ -5,7 +5,7 @@ import { crearGestorTexturas } from './texturas.js'
 // perder resolución. La media texela de margen impide mezclar celdas.
 const acabado = /* glsl */ `
   uniform sampler2D uAtlasVisita;
-  uniform float uConAtlas;
+  uniform float uConAtlas, uBrilloAtlas;
   vec3 detalleVisita(vec3 color, float celda, vec3 pos, vec3 n, vec3 v, vec3 luz, float sol) {
     vec2 p = .16 * (abs(n.y) > .65 ? pos.xz : vec2(abs(n.x) > abs(n.z) ? pos.z : pos.x, pos.y));
     float peso = (1.-smoothstep(75.,155.,distance(cameraPosition,pos))) *
@@ -19,7 +19,7 @@ const acabado = /* glsl */ `
     vec3 normal = normalize(n-.28*pendiente);
     float relieve = dot(normal-n,luz)*sol;
     float brillo = pow(max(0.,dot(reflect(-luz,normal),v)),16.) * (1.-material.g) * sol;
-    return color * (1.+peso*(.26*(material.r-.5)+relieve+.13*brillo-.035*material.a));
+    return color * (1.+peso*(.26*(material.r-.5)+relieve+.13*brillo*uBrilloAtlas-.035*material.a));
   }
 `
 
@@ -34,7 +34,8 @@ const hitos = /* glsl */ `
 `
 const bosque = 'enColor = detalleVisita(enColor,vParte == 1. ? 2. : 4.,vMundo,N,V,uSol,clamp(luz,0.,1.));'
 
-export function atlasDeVisita(liviano, pedirCuadro) {
+export function atlasDeVisita(liviano, pedirCuadro, luz = null) {
+  const uBrilloAtlas = luz?.uReflejos ?? { value: 1 }
   const uAtlasVisita = { value: null }, uConAtlas = { value: 0 }
   const gestor = crearGestorTexturas({
     cargar: async (lado, signal) => (await import('./atlas-patrones.js')).crearAtlas(lado, signal),
@@ -58,7 +59,7 @@ export function atlasDeVisita(liviano, pedirCuadro) {
     }
   }
   function instalar(material, codigo) {
-    Object.assign(material.uniforms, { uAtlasVisita, uConAtlas })
+    Object.assign(material.uniforms, { uAtlasVisita, uConAtlas, uBrilloAtlas })
     const aplicar = `if (uConAtlas > .5 && uColor == 1.) { ${codigo} }\n`
     material.fragmentShader = acabado + material.fragmentShader.replace('gl_FragColor', aplicar+'gl_FragColor')
   }
