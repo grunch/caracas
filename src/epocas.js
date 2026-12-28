@@ -52,7 +52,10 @@ const suave = (a, b, x) => {
  * La época que rige a `dist` metros de la plaza mientras se pasa de la época `de` a la `a`: el frente
  * de la ola (`ola` metros) sale de la plaza; detrás rige `a`, delante `de`, con `ancho` metros de fundido.
  */
-export const epocaAqui = ({ de, a, ola, ancho }, dist) => de + (a - de) * suave(0, ancho, ola - dist)
+export const epocaAqui = ({ de, a, ola, ancho }, dist) => de + (a - de) * frenteAqui({ ola, ancho }, dist)
+
+/** Cuánto pasó el frente de la ola a `dist` metros de la plaza: 0, rige la época `de`; 1, la `a`. */
+export const frenteAqui = ({ ola, ancho }, dist) => suave(0, ancho, ola - dist)
 
 /** Decodifica "desde cuándo" (specs/02): con E etapas la primera vale 1, la última 1/E y "nunca" 0. */
 export const desdeCuando = (valor, E) => (valor <= 0 ? Infinity : Math.round(E * (1 - valor)))

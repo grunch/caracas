@@ -27,8 +27,9 @@ El código está en `src/guacamayas/`; el ave la genera `tools/guacamayas/` (ver
 ### Una licencia, y se dice
 
 No encontramos ninguna fuente que ponga guacamayas volando sobre Caracas en 1772, 1843, 1889, 1911, 1936 o 1946. Lo que hay
-apunta a lo contrario: salvo la maracaná, son de los años setenta para acá. Se muestran en todas las épocas porque así se
-pidió, y el «Acerca» del sitio lo cuenta en «Las guacamayas» (`src/acerca.js`). No son un dato histórico de ninguna época.
+apunta a lo contrario: salvo la maracaná, son de los años setenta para acá. Se muestran en todas las épocas porque hoy son
+parte del cielo de la ciudad: es una decisión del sitio, y el «Acerca» la cuenta en «Las guacamayas» (`src/acerca.js`). No
+son un dato histórico de ninguna época.
 
 ### Estimado, sin fuente
 
@@ -88,7 +89,8 @@ Fotos que se miraron para las formas y los colores. No se copió ninguna ni viaj
 Poco más de la mitad tiene aves, casi siempre una pareja. Todo sale de la semilla de la casa o del árbol: son siempre las
 mismas. Existen solo mientras su casa está en pie en la época que se mira; si la casa se hunde al cambiar de época, echan a
 volar. La altura es la que dibuja el sombreador (`src/shader/vertice.js`): la base de la casa en la cuesta y los pisos que
-tiene en esa época. En la cumbrera el cuerpo se tiende para que la cola siga al otro faldón. En el filo del tejado miran a la casa
+tiene en esa época. Si al cambiar de época la casa crece o baja, suben y bajan con el tejado; las que venían a posarse ahí
+siguen de largo. En la cumbrera el cuerpo se tiende para que la cola siga al otro faldón. En el filo del tejado miran a la casa
 y la cola cuelga sobre la calle: desde la acera, el tejado tapa la cumbrera y es ahí donde se ven.
 
 Están hechas a la gente y se dejan mirar de cerca. Se espantan a 4 m, o antes si algo viene rápido, como la avioneta.
@@ -96,7 +98,8 @@ Están hechas a la gente y se dejan mirar de cerca. Se espantan a 4 m, o antes s
 ## Cómo vuelan
 
 - **Las rutas** (`trazado.js`) se trazan cuando sale la bandada, según lo que se ve: entran por un borde de la vista y salen
-  por otro, con aire sobre los techos y una vuelta amplia por el medio. Algo menos de la mitad pasa junto a la cámara.
+  por otro, con aire sobre los techos y una vuelta amplia por el medio. Algo menos de la mitad pasa junto a la cámara, sin
+  rozarla.
 - **La bandada** (`bandada.js`): de dos a seis, de a parejas. Cada una bate a su ritmo, se inclina en las curvas y de tanto
   en tanto planea un respiro.
 - **El aleteo** (`aleteo.js`, `postura.js`) mueve húmero, antebrazo, mano y cada pluma: al subir, el ala se recoge y las
@@ -116,9 +119,11 @@ dibujando siempre. Por eso:
 - si el equipo no alcanza a dibujar con todos los píxeles lo que se mueve (`src/resolucion.js`), esos plazos bajan a 8 y 4 s,
   para que la vista quieta vuelva a verse nítida;
 - hay como mucho 12 en el aire y 56 posadas a la vista (6 y 20 en liviano), en cuatro llamadas de dibujo. Solo las ocho más
-  cercanas usan la malla con cada pluma;
+  cercanas usan la malla con cada pluma. Del tope del aire se salen las que se ven sobre casas que se hunden a la vez: vuelan
+  todas, y las dibujadas siguen siendo las mismas;
 - no arrojan sombra: el mapa de sombras se rehace cuando cambia la ciudad, no a cada aletazo. Sí la reciben;
-- la capa se pide después de las casas, con su propio `import()`: no entra en el JS de entrada;
+- la capa se pide cuando ya están todas las casas, con su propio `import()`: no entra en el JS de entrada ni atrasa la
+  ciudad (pedida con las primeras casas, la última llegaba unos 150 ms después);
 - en la calidad mínima no se piden. Con «reducir movimiento», `?quieto`, `?capture` o dibujo por software se quedan posadas y
   quietas.
 
