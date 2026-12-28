@@ -120,11 +120,15 @@ test('pasar el mouse por una marca vela las demás; al tocarla la cámara vuela 
 test('las marcas son botones con nombre: se llega con el teclado', async ({ page }) => {
   await listo(page, true)
   await ver(page, 5)
-  await expect(page.getByRole('group', { name: 'Lugares de la ciudad' })).toBeVisible()
-  const plaza = page.getByRole('button', { name: /Plaza Bolívar/ })
+  const lugares = page.getByRole('group', { name: 'Lugares de la ciudad' })
+  await expect(lugares).toBeVisible()
+  // La acción «Explorar la Plaza Bolívar» lleva a la plaza, el rótulo abre su ficha.
+  const plaza = lugares.getByRole('button', { name: 'Plaza Bolívar', exact: true })
   await plaza.focus()
   await expect(plaza).toBeFocused()
   expect(await page.evaluate(() => window.lab.marcas.sobre)).toBe('plaza-bolivar')
+  await plaza.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'Plaza Bolívar' })).toBeVisible()
 })
 
 test('un rótulo sin edificio dibujado avisa que es aproximado, en el cartel y en la ficha, solo en esas épocas (#979)', async ({ page }) => {
