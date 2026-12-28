@@ -20,6 +20,8 @@ export const LICENCIA = `${REPOSITORIO}/blob/main/LICENSE`
 export const ISSUES = `${REPOSITORIO}/issues`
 /** Las fuentes de los ferrocarriles y de sus trenes (#554), reunidas con su certeza. */
 export const RIELES = `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md`
+/** De dónde sale lo que se cuenta de las guacamayas, y qué es estimado. */
+export const GUACAMAYAS = `${REPOSITORIO}/blob/main/specs/18-guacamayas.md`
 
 const esTexto = (t) => typeof t === 'string' && t.trim() !== ''
 
@@ -97,6 +99,11 @@ export function queEstasViendo(años = []) {
       rotulo: 'Los tranvías',
       texto: 'En 1889 ves coches de tracción animal (sin pértiga) por las líneas negras del plano de Mestre; en 1911, coches eléctricos con pértiga por el signo rojo de Razetti. El movimiento y las velocidades son ilustrativos: no hay horarios con fuente. En 1936 y 1946 no se ponen coches: el plano DCN no dibuja la red. Tampoco se manejan (van por sus rieles). Si tu equipo pide reducir el movimiento, o el sitio va en su calidad mínima, no se muestran. Toca un coche para ver su ficha. El relato de las vías está en ',
       enlace: { texto: 'la ficha de evidencias de los rieles', url: RIELES },
+    },
+    {
+      rotulo: 'Las guacamayas',
+      texto: 'Las que cruzan el cielo y se posan en los tejados, los aleros y los árboles son una licencia. Las guacamayas de Caracas son de hace poco, salvo la maracaná, que sí es de esta región: según la prensa, la gente las trajo como mascotas y se soltaron en la ciudad en el último medio siglo. No encontramos ninguna fuente que las ponga volando sobre ella en los años de estos planos. Están en todas las épocas porque hoy son parte de su cielo. Casi todas son azul y amarilla, la más común; de vez en cuando verás una roja y verde, una bandera o una maracaná. De lejos se dibujan más grandes de lo que son, para que se vean. Si tu equipo pide reducir el movimiento, se quedan posadas; en la calidad mínima no se muestran. Las fuentes están en ',
+      enlace: { texto: 'la ficha de las guacamayas', url: GUACAMAYAS },
     },
   ]
 }
