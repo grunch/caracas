@@ -53,6 +53,17 @@ const cal = /* glsl */ `
     return mix(mix(azar2(i),azar2(i+vec2(1,0)),f.x),
                mix(azar2(i+vec2(0,1)),azar2(i+vec2(1,1)),f.x),f.y);
   }
+  vec3 tejaDeHito(vec3 base) {
+    vec2 w = fwidth(vUv);
+    float panos = granoCal(vUv*vec2(.73,.21));
+    float coccion = granoCal(vUv*.175);
+    // Las tejas individuales desaparecen por debajo de dos píxeles.
+    float canal = sin(vUv.x*6.28318/.42)*(1.-smoothstep(.12,.21,w.x));
+    float fila = cos(vUv.y*6.28318/1.25)*(1.-smoothstep(.22,.61,w.y));
+    float peso = 1.-smoothstep(.5,1.8,max(w.x,w.y));
+    vec3 ceramica = vec3(.94,.89,.83)*(.68+.28*panos+.22*coccion+.13*canal+.047*fila);
+    return base*mix(vec3(1.),ceramica,peso);
+  }
   vec3 patinaDeCal(vec3 tono, vec3 n) {
     float luz = dot(tono, vec3(.213,.715,.072));
     float pared = (1.-smoothstep(.18,.65,abs(n.y))) * smoothstep(.25,.57,luz);
@@ -72,5 +83,6 @@ export function armonizar(material) {
   material.fragmentShader=material.fragmentShader
     .replace('void main() {',cal+mercado+'\nvoid main() {')
     .replace(/vec3 enColor\s*=/,`if (uColor==1. && es(${MAT.LISO}.0)) tono = patinaDeCal(tono,N);
+    if (uColor==1. && es(${MAT.TEJA}.0)) tono = tejaDeHito(tono);
     vec3 enColor =`)
 }
