@@ -80,8 +80,8 @@ Una fila por lugar, como objeto (los píxeles son los del mosaico de 1936; las �
   destino de `src/acabado.js`) en diez puntos por marca: cinco alrededor del punto y cinco en el cartel. Se apaga con
   tres de cinco tapados en cualquiera de los dos grupos y vuelve con uno o menos, para que no parpadee en un borde.
   Tapa lo que está más cerca que la marca por más de 2 m más un 2 % de la distancia y no es el propio lugar: la
-  huella de su hito (con 4 m de alero) o 15 m a la redonda. La lectura no frena el cuadro: la respuesta llega uno o
-  dos cuadros después. La tapada no le quita el lugar a otra en el despeje; si estaba abierta, sigue abierta al
+  huella de su hito (con 4 m de alero) o 15 m a la redonda. La lectura no frena el cuadro y se hace como mucho
+  cada 100 ms, con una última al quedar quieta la vista. La tapada no le quita el lugar a otra en el despeje; si estaba abierta, sigue abierta al
   volver. Con `?contorno=0&grano=0` no hay profundidad que leer y los carteles se ven todos.
 - **Convivencia con los nombres de calles**: las cajas de los carteles se reservan en la grilla de
   `src/calles.js` antes de ubicar las calles (`ocupados`): una calle nunca se escribe sobre una marca.

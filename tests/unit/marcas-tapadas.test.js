@@ -100,7 +100,7 @@ describe('crearTapadas', () => {
   afterEach(() => vi.restoreAllMocks())
 
   /** Un renderer que contesta la lectura con la profundidad que diga `metros(muestra)`, cuando se le pide. */
-  function preparar({ falla = null } = {}) {
+  function preparar({ falla = null, intervalo = 0 } = {}) {
     const camera = camaraAlSur()
     const r = { metros: () => 40, dibujos: 0, esperas: [] }
     const renderer = {
@@ -113,7 +113,7 @@ describe('crearTapadas', () => {
       })),
     }
     const alCambiar = vi.fn()
-    const tapadas = crearTapadas({ renderer, alCambiar })
+    const tapadas = crearTapadas({ renderer, alCambiar, intervalo })
     const cuadro = { depthTexture: {}, viewport: { z: 1000, w: 500 } }
     const medir = (candidatas = [candidata()], extra = {}) => tapadas.medir({ cuadro, candidatas, camera, vista, ...extra })
     return { r, renderer, tapadas, alCambiar, medir, responder: () => r.esperas.shift()() }
@@ -159,8 +159,32 @@ describe('crearTapadas', () => {
     expect(tapadas.alDia).toBe(false)
     r.metros = () => 40
     responder(); await lectura
+    await vi.waitFor(() => expect(tapadas.alDia).toBe(true))
     expect(tapadas.lista).toEqual(['ultima'])
-    expect(tapadas.alDia).toBe(true)
+  })
+
+  test('mientras la vista se mueve lee cada tanto y no en todos los cuadros; al quedar quieta, lee el último', async () => {
+    vi.useFakeTimers()
+    try {
+      // Arrange
+      const { r, tapadas, alCambiar, medir, responder } = preparar({ intervalo: 100 })
+      r.metros = () => 150
+      // Act: veinte cuadros en 200 ms, y después nada
+      for (let i = 0; i < 20; i++) {
+        medir([candidata({ id: `cuadro-${i}` })])
+        if (r.esperas.length) responder()
+        await vi.advanceTimersByTimeAsync(10)
+      }
+      expect(r.dibujos).toBeLessThanOrEqual(3)
+      r.metros = () => 40
+      await vi.advanceTimersByTimeAsync(100)
+      if (r.esperas.length) responder()
+      await vi.advanceTimersByTimeAsync(200)
+      // Assert
+      expect(tapadas.lista).toEqual(['cuadro-19'])
+      expect(alCambiar).toHaveBeenCalledTimes(1)
+      expect(tapadas.alDia).toBe(true)
+    } finally { vi.useRealTimers() }
   })
 
   test('con una GPU que tarda varios cuadros en contestar, la vista quieta deja de pedir cuadros', async () => {

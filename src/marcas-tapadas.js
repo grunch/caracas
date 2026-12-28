@@ -2,8 +2,8 @@
  * Qué marcas están tapadas: su punto o su cartel quedan detrás de algo que se dibujó delante (una casa, un hito, un
  * árbol, un cerro). Los carteles son DOM sobre el lienzo, así que nada los tapa solo: después de cada cuadro se lee
  * la profundidad de la escena (la del destino del acabado, src/acabado.js) en unos pocos puntos de cada marca y se
- * compara con la distancia de la marca. La lectura no frena el cuadro (readRenderTargetPixelsAsync): la respuesta
- * llega uno o dos cuadros después, y entonces la capa (src/marcas-capa.js) apaga o prende el cartel.
+ * compara con la distancia de la marca. La lectura no frena el cuadro (readRenderTargetPixelsAsync) y se hace como
+ * mucho cada INTERVALO_MS: la respuesta llega unos cuadros después, y entonces la capa (src/marcas-capa.js) apaga o prende el cartel.
  *
  * Lo que está sobre el propio lugar no tapa: el punto va en el medio del edificio, y su techo, su fachada o los
  * árboles de su plaza siempre quedan delante. «El propio lugar» es la huella de su hito o RADIO_PROPIO_M a la redonda.
@@ -30,6 +30,8 @@ const POR_GRUPO = 5
 export const MUESTRAS = 2 * POR_GRUPO
 /** Cuántas marcas caben en una lectura: más que las que hay en los datos (lo comprueba el test). */
 export const MAXIMO = 256
+/** Cada cuánto se lee, como mucho, mientras la vista se mueve: leer en todos los cuadros cuesta cerca de 1 ms en cada uno. */
+export const INTERVALO_MS = 100
 /** De las cinco de un grupo, con cuántas tapadas se apaga un cartel que se ve y hasta cuántas se prende uno apagado. */
 const APAGA = 3
 const PRENDE = 1
@@ -114,7 +116,7 @@ const FRAGMENTO = /* glsl */ `
  * El que mide. `huellas`: las de huellasEnMundo; `alCambiar()`: alguna marca se tapó o se destapó (hay que pedir un
  * cuadro).
  */
-export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => {}, maximo = MAXIMO }) {
+export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => {}, maximo = MAXIMO, intervalo = INTERVALO_MS }) {
   const destino = new WebGLRenderTarget(MUESTRAS, maximo, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false })
   const posiciones = new BufferAttribute(new Float32Array(3 * MUESTRAS * maximo), 3).setUsage(DynamicDrawUsage)
   const geometria = new BufferGeometry().setAttribute('position', posiciones)
@@ -131,7 +133,9 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
   const inversa = new Matrix4()
   let tapadas = new Set()
   let leyendo = false
-  let siguiente = null // el último cuadro que se dibujó con una lectura en camino: se mide cuando llega
+  let siguiente = null // el último cuadro que se dibujó sin medirse: se mide apenas se pueda
+  let reloj = null
+  let ultima = -Infinity
   let rota = false
 
   function anotar(candidatas, camara, { ancho, alto }) {
@@ -156,12 +160,28 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
     return cambio
   }
 
+  /**
+   * Mide después el último cuadro sin medir. El destino y la cámara siguen siendo los de ese cuadro (solo cambian al
+   * dibujar otro), así que no se pide ninguno: pedirlo haría que, con una GPU más lenta que la pantalla, la vista
+   * quieta se redibujara sin fin.
+   */
+  function programar() {
+    if (reloj !== null || leyendo || !siguiente) return
+    reloj = setTimeout(() => {
+      reloj = null
+      const pedido = siguiente
+      siguiente = null
+      if (pedido) medir(pedido)
+    }, Math.max(0, ultima + intervalo - performance.now()))
+  }
+
   /** Después de dibujar la escena en `cuadro` (el destino del acabado, con su profundidad): lee la de `candidatas`. */
   async function medir(pedido) {
     const { cuadro, candidatas, camera, vista } = pedido
     if (rota || !cuadro?.depthTexture || !candidatas.length) return
-    if (leyendo) { siguiente = pedido; return }
+    if (leyendo || reloj !== null || performance.now() - ultima < intervalo) { siguiente = pedido; programar(); return }
     leyendo = true
+    ultima = performance.now()
     const lista = candidatas.slice(0, maximo)
     lista.forEach((c, n) => muestrasDe(c).forEach(([x, y], i) => posiciones.setXYZ(n * MUESTRAS + i, x / vista.ancho, 1 - y / vista.alto, 0)))
     posiciones.needsUpdate = true
@@ -185,18 +205,14 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
     } finally {
       leyendo = false
     }
-    // el destino y la cámara siguen siendo los de ese cuadro (solo cambian al dibujar otro): se mide sin pedir
-    // ninguno. Pedirlo haría que, con una GPU más lenta que la pantalla, la vista quieta se redibujara sin fin
-    const atrasado = siguiente
-    siguiente = null
-    if (atrasado) await medir(atrasado)
+    programar()
   }
 
   return {
     medir,
     tapada: (id) => tapadas.has(id),
-    /** Para las pruebas: las tapadas de la última lectura, y si no queda ninguna en camino. */
+    /** Para las pruebas: las tapadas de la última lectura, y si no queda ninguna en camino ni por hacer. */
     get lista() { return [...tapadas] },
-    get alDia() { return !leyendo },
+    get alDia() { return !leyendo && !siguiente },
   }
 }
