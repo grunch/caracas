@@ -36,6 +36,7 @@ import { crearLineaDeTiempo, crearSecuencia, escalaCrece, PRIMERA_EPOCA } from '
 import { crearPlanosDeEpoca, planoDeEpoca } from './planos.js'
 import { SIN_PLANO } from './shader/plano.js'
 import { crearCoords } from './coords.js'
+import { visitaPlaza } from './vista-plaza.js'
 import { crearCamara } from './camara.js'
 import { decodificarRelieve, crearRelieve, uniformsRelieve, ponerRelieve, ponerMallaDelSuelo, alturaSuelo, hinchado, subdivisionDeLaHoja, terrazasDeHitos } from './relieve.js'
 import { COLOR_MESA } from './mesa.js'
@@ -811,6 +812,7 @@ let alturaMostrada = null // lo último que el bucle puso en el letrero del modo
 
 // --- las marcas (M): los nombres de los lugares, por época, en una capa de DOM sobre la vista (src/marcas.js) ---
 const sinAnimar = matchMedia('(prefers-reduced-motion: reduce)')
+const actualizarVisita = visitaPlaza({ cam, camera, levantar, sinAnimar })
 // los nombres no viajan en el JS de entrada (#422): src/marcas-datos.js (~48 kB gzip con los módulos que reúne)
 // llega con un import() mientras la ciudad se levanta, y la capa los dibuja desde el cuadro siguiente
 let marcasDelMapa = null
@@ -999,6 +1001,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   // de cada baldosa de casas solo se dibuja lo que vive en la época que se mira; mientras pasa la ola de una
   // época a otra, lo de las dos (src/casas.js)
   const epocaA = ciudad.U.uEpocaA.value
+  actualizarVisita(epocaA)
   if (epocaA >= 4 && !manzanasModernasPedido) pedirManzanasModernas()
   if (casas.ponerEpocas(uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA)) pedirCuadro(2)
   // los hitos leen la época de los uniforms; aquí, antes del mapa de sombras, que reparte lo que está visible
@@ -1188,7 +1191,7 @@ function arrancar() {
     const movida = ['x', 'z', 'dist', 'yaw', 'pitch'].some((c) => Math.abs(cam.goal[c] - desde[c]) > 1e-6)
     if (!olaElegida) levantar(true)
     const enModo = Object.values(MODOS).some((m) => m.activo)
-    if (!cam.tomada && !movida && !enModo) cam.volarA(VISTA_CENTRO, DURACION_VUELO_S)
+    if (!cam.tomada && !cam.volando && !movida && !enModo) cam.volarA(VISTA_CENTRO, DURACION_VUELO_S)
   }, esperaDeArranque(conIntro)))
 }
 
