@@ -7,11 +7,13 @@ export const accionPlaza = (epoca, dentro) => dentro ? 'Ver crecer la ciudad'
  * En vertical manda el ancho. En apaisado, el espacio entre la fecha y los mandos. */
 export function vistaPlaza(ancho, alto, arriba, abajo) {
   const focal = alto / (2 * Math.tan(Math.PI / 15))
-  const dist = Math.max(310, 134 * focal / Math.max(1, ancho), 105 * focal / Math.max(1, alto - arriba - abajo))
+  // En la vista de referencia la torre sube 41 % del alto desde el centro.
+  const torre = 310 * .41 / Math.max(.16, .49 - arriba / Math.max(1, alto))
+  const dist = Math.max(310, torre, 134 * focal / Math.max(1, ancho), 105 * focal / Math.max(1, alto - arriba - abajo))
   return { x: 7, z: -13, dist, yaw: -.72, pitch: .60 }
 }
 
-export function visitaPlaza({ cam, camera, levantar, sinAnimar }) {
+export function visitaPlaza({ cam, camera, levantar, sinAnimar, alCambiar }) {
   const boton = document.getElementById('visitar-plaza')
   const epocas = document.getElementById('epocas')
   const barra = document.getElementById('botones')
@@ -23,6 +25,7 @@ export function visitaPlaza({ cam, camera, levantar, sinAnimar }) {
     activa = !activa
     document.body.classList.toggle('en-plaza', activa)
     rotular()
+    alCambiar(activa)
     if (activa) {
       anterior = { ...VISTA_CENTRO, yaw: cam.destino.yaw, pitch: cam.destino.pitch }
       encuadre = encuadrar()

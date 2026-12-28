@@ -1,4 +1,5 @@
 import { alturaDeFachadas } from './graficos/detalle-medio.js'
+import { plegarCronologia } from './visita-compacta.js'
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, Mesh, BufferAttribute,
   CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter, RGFormat,
@@ -468,6 +469,7 @@ const ESPERA_PLANO_MS = 2500
 // `?espera1946=<ms>` lo cambia (pruebas)
 const ESPERA_1946_MS = Number(params.get('espera1946')) > 0 ? Number(params.get('espera1946')) : 20000
 let lineaDeTiempo = null
+let plegarFecha = () => {}
 let epocaPedida = null // la época que pidió la vitrina antes de que llegara la línea de tiempo (crece.json)
 let visorPlano = null // el plano de la época, aparte (P; el botón en src/visor-plano-boton.js, el panel llega con import())
 let secuencia = null
@@ -559,6 +561,7 @@ Promise.all([crecePedido, indicePlanos])
       }).catch(e=>{
         if(e.vencio){silencio1946.abandonar();entorno1946.abandonar()}
         secuencia.cancelar(de);lineaDeTiempo.elegir(de);
+        plegarFecha(false)
         document.querySelector('#epocas .pie').textContent='No se pudo cargar esta vista. Puedes volver a elegirla para reintentar.';
         console.warn(`época: ${e.message}`);pedirCuadro(3)
       })
@@ -572,6 +575,7 @@ Promise.all([crecePedido, indicePlanos])
       base: ['plano/chico.webp', liviano ? 'plano/medio-4k.webp' : 'plano/medio.webp'],
       indice: () => fetch('plano/epocas.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((j) => j.planos),
     })
+    plegarFecha = plegarCronologia(document.getElementById('epocas'), pedirCuadro)
     visorPlano.elegir(planoBaseDe(epocas, epocas[lineaDeTiempo.actual]))
     // el panel (~3 kB con gzip) se pide ya, fuera del JS de entrada: si bajara recién al tocar el botón, con
     // el hilo principal ocupado levantando una época el visor tardaría segundos en abrir (lo vio el E2E de 1946)
@@ -815,7 +819,14 @@ let alturaMostrada = null // lo último que el bucle puso en el letrero del modo
 
 // --- las marcas (M): los nombres de los lugares, por época, en una capa de DOM sobre la vista (src/marcas.js) ---
 const sinAnimar = matchMedia('(prefers-reduced-motion: reduce)')
-const actualizarVisita = visitaPlaza({ cam, camera, levantar, sinAnimar })
+let marcasManuales = false
+const actualizarVisita = visitaPlaza({
+  cam, camera, levantar, sinAnimar,
+  alCambiar(activa) {
+    plegarFecha(activa)
+    if (!marcasManuales) alternarMarcas(!activa, false)
+  },
+})
 // los nombres no viajan en el JS de entrada (#422): src/marcas-datos.js (~48 kB gzip con los módulos que reúne)
 // llega con un import() mientras la ciudad se levanta, y la capa los dibuja desde el cuadro siguiente
 let marcasDelMapa = null
@@ -832,7 +843,8 @@ const marcas = crearCapaMarcas({
     dispatchEvent(new CustomEvent('abrirmarca', { detail: marca }))
   },
 })
-function alternarMarcas(prender = !marcas.prendida) {
+function alternarMarcas(prender = !marcas.prendida, manual = true) {
+  if (manual) marcasManuales = true
   marcas.mostrar(prender)
   const boton = document.getElementById('nombres')
   boton.setAttribute('aria-pressed', String(prender))
@@ -1094,7 +1106,11 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   planos?.pedirNivel({ dist: enRecorrido ? foco.dist : cam.destino.dist, altoPx: renderer.domElement.height, fov: camera.fov })
   // las marcas primero: sus carteles tienen prioridad sobre los nombres de las calles
   const { uEpocaDe, uEpocaA, uAnchoOla } = ciudad.U
+  const paneles = marcas.prendida && !enRecorrido ? Array.from(
+    document.querySelectorAll('#botones, #epocas, #buscar, #firma, #ficha.ver, #leyenda:not([hidden])'),
+    elemento => elemento.getBoundingClientRect()).filter(r => r.width && r.height) : []
   const ocupados = marcas.dibujar({
+    paneles,
     camera, dist: cam.now.dist,
     epoca: { de: uEpocaDe.value, a: uEpocaA.value, ola: uOlaEpoca.value, ancho: uAnchoOla.value },
     sube: (d) => hinchado(d, uOla.value, uAnchoOla.value),
