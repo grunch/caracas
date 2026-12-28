@@ -223,7 +223,7 @@ export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, 
     c.updateMatrixWorld()
     U.uSombraMat.value.multiplyMatrices(A_UV, c.projectionMatrix).multiply(c.matrixWorldInverse)
     U.uSombra.value.set(1, 1 / sombras.n, caja.texel, 1 / (caja.lejos - caja.cerca))
-    firma.push(caja.izquierda, caja.abajo, caja.lado, alcance)
+    firma.push(caja.izquierda, caja.abajo, caja.lado, alcance, U.uSol.value.x, U.uSol.value.y, U.uSol.value.z)
   }
 
   /**
