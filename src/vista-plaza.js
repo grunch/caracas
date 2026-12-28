@@ -39,7 +39,10 @@ export function visitaPlaza({ cam, camera, levantar, sinAnimar }) {
     if (!activa || document.body.classList.contains('modo')) return
     if (!Object.keys(encuadre).every(k => Math.abs(cam.destino[k] - encuadre[k]) < .001)) return
     const nueva = encuadrar()
-    if (nueva.dist !== encuadre.dist) cam.jump(encuadre = nueva)
+    if (nueva.dist === encuadre.dist) return
+    encuadre = nueva
+    if (cam.volando && !sinAnimar.matches) cam.volarA(nueva, 1.6)
+    else cam.jump(nueva)
   }
   addEventListener('resize', reajustar)
   const observador = new ResizeObserver(reajustar)
