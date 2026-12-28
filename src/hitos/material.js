@@ -173,6 +173,15 @@ const FRAGMENTO = /* glsl */ `
     vec3 ambiente = mix(uTierra, uCielo, N.y * 0.5 + 0.5), directa = uLuzSol * max(dot(N, uSol), 0.0);
     vec3 luz = ambiente + directa;
     bool esLuz = es(${glsl(MAT.LUZ)});
+#ifdef SEDES
+    // Los códigos del mercado se leen solo en color. En tinta siguen siendo superficies lisas.
+    if (uColor==1.) {
+      if (es(${glsl(MAT.TIERRA_PLAZA)})) tono = tierraDePlaza(tono);
+      else if (es(${glsl(MAT.TOLDO)})) tono = toldoDePlaza(tono);
+      else if (es(${glsl(MAT.MADERA)})) tono *= .71+.33*granoCal(vec2(vMundo.x*5.,vAlto));
+      else if (es(${glsl(MAT.PIEDRA)}) || es(${glsl(MAT.CAL)})) tono = frisoDePlaza(tono,N);
+    }
+#endif
     vec3 enColor = esLuz ? tono : tono * (ambiente + directa * sol) * luzDeColor(sol) * 0.3183;
 
     // tinta: papel bajo la misma luz; lo oscuro, rayado en diagonal (más tupido cuanto más oscuro) y la

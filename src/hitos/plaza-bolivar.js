@@ -1,6 +1,10 @@
 import {crearPlazaBolivar} from './plaza-bolivar-modelo.js'
 import {MAT} from './lienzo.js'
 
+const SUPERFICIES = Object.freeze({
+  tierra: MAT.TIERRA_PLAZA, lona: MAT.TOLDO, madera: MAT.MADERA, piedra: MAT.PIEDRA, cal: MAT.CAL,
+})
+
 const CAPAS = Object.freeze({
   mercado:['arquitectura','cubiertas','mercado'],
   jardin:['monumento','jardines','mobiliario'],
@@ -31,8 +35,14 @@ export function plazaBolivarModelo(p,{anio=1889,capa='jardin'}={}){
   for(const nombre of CAPAS[capa])capas[nombre].traverse(o=>{
     if(!o.isMesh)return
     const g=o.geometry.clone().applyMatrix4(o.matrixWorld)
+    const mat = o.userData.mat === 'teja' ? MAT.TEJA : SUPERFICIES[o.material.userData.superficie] ?? MAT.LISO
+    if (mat === MAT.TIERRA_PLAZA) {
+      // Coordenadas del estudio, antes de girar la manzana al eje de la ciudad.
+      const { position, uv } = g.attributes
+      for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i), position.getZ(i))
+    }
     // La terraza toma el plano del DEM en todos los vértices, igual que antes.
     // Los pies bajo cero prolongan el zócalo hasta el terreno; suelo superior no se hunde.
-    p.en(0,.25,0).siguiendo().geo(g,{color:o.material.color.toArray(),mat:o.userData.mat==='teja'?MAT.TEJA:MAT.LISO})
+    p.en(0,.25,0).siguiendo().geo(g,{color:o.material.color.toArray(),mat})
   })
 }
