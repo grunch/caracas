@@ -103,6 +103,13 @@ test('la activación es explícita por perfil y el escape completo domina', () =
   expect(decidir(clasificar(['README.md']), activar).tandas).toEqual([])
 })
 
+test('la suite completa va en seis tandas y una parcial no pasa de ese tope', () => {
+  expect(decidir(propuesta, {}).tandas).toEqual([1, 2, 3, 4, 5, 6])
+  const parcial = n => ({ perfil: 'parcial', archivos: Array.from({ length: n }, (_, i) => 'a' + i) })
+  expect(decidir(parcial(4), activar).tandas).toEqual([1, 2])
+  expect(decidir(parcial(90), activar).tandas).toEqual([1, 2, 3, 4, 5, 6])
+})
+
 test('resultado distingue la omisión autorizada de una tanda fallida, cancelada o incompleta', () => {
   const jobs = { plan: 'success', js: 'success', python: 'success', e2e: 'success' }
   const plan = { perfil: 'completo', tandas: [1, 2], archivos: [] }
