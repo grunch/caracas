@@ -88,6 +88,21 @@ it('la variante de hoy cambia aunque una capa posterior haya guardado la clave',
   expect(clave()).toBe(inicial)
 })
 
+it('la luz indirecta de color conserva el hemisferio del papel al volver a tinta', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  const { U } = ciudad
+  configurarSol(U, new DirectionalLight())
+  const papel = crearMaterialHitos({ U }).uniforms
+  aplicarEntorno(ciudad, { mipmaps:new Array(6) })
+  const { uniforms, fragmentShader } = crearMaterialHitos({ U })
+  for (const nombre of ['uCielo', 'uTierra']) {
+    expect(uniforms[nombre].value).toEqual(papel[nombre].value)
+    expect(uniforms[nombre+'Color'].value).not.toEqual(papel[nombre].value)
+  }
+  expect(fragmentShader).toContain('mix(uTierraColor,uCieloColor,')
+  expect(fragmentShader).toContain('mix(uTierra, uCielo,')
+})
+
 import { RUGOSIDAD, reflejoDeHito } from '../../src/graficos/reflejo.js'
 import { MAT } from '../../src/hitos/lienzo.js'
 
