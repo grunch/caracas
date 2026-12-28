@@ -41,13 +41,14 @@ function precalcular(renderer, direccion) {
 
 const irradiancia = /* glsl */ `
   uniform samplerCube uEntorno;
+  uniform vec3 uCieloColor, uTierraColor;
   uniform float uNivelCielo;
   // Curva de los niveles GGX de PMREMGenerator de Three.js r187.
   vec3 cieloFiltrado(vec3 dir, float r) {
     return textureLod(uEntorno,dir,uNivelCielo*r*(2.-r)).rgb*.24;
   }
   vec3 luzSuperficie(vec3 base, vec3 n, vec3 solDir, float sombra) {
-    vec3 hemisferio = mix(uTierra,uCielo,.5+.5*n.y);
+    vec3 hemisferio = mix(uTierraColor,uCieloColor,.5+.5*n.y);
     vec3 directa = uLuzSol * max(dot(n,solDir),0.) * sombra;
     return base * (cieloFiltrado(n,1.) + (directa + hemisferio)*.31831);
   }
@@ -59,8 +60,8 @@ export function aplicarEntorno({ material, U }, mapa) {
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   const luz = {
     uEntorno: { value: mapa }, uNivelCielo: { value: mapa.mipmaps.length-1 },
-    uCielo: { value: new Color(0xa4bff0).multiplyScalar(.44).add(ambiente) },
-    uTierra: { value: new Color(0x625060).multiplyScalar(.44).add(ambiente) },
+    uCieloColor: { value: new Color(0xa4bff0).multiplyScalar(.44).add(ambiente) },
+    uTierraColor: { value: new Color(0x625060).multiplyScalar(.44).add(ambiente) },
     uLuzSol: U.uLuzSol,
   }
   const previo = material.onBeforeCompile, clave = material.customProgramCacheKey()
@@ -73,7 +74,7 @@ export function aplicarEntorno({ material, U }, mapa) {
     if (hoy) return
     Object.assign(s.uniforms, luz)
     s.fragmentShader = s.fragmentShader
-      .replace(GLSL_HOY, 'uniform vec3 uCielo, uTierra, uLuzSol;\n'+irradiancia)
+      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
         'conSol = luzSuperficie(diffuseColor.rgb,nMundo,uSol,sol);\n$&')
