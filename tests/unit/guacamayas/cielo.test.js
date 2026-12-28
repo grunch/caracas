@@ -199,6 +199,32 @@ describe('las posadas', () => {
       expect(estaban).toHaveLength(0)
       expect(vuelan.length).toBeLessThanOrEqual(6)
     })
+
+    test('si a la vez aparecen otras posadas, no le quitan el lugar a ninguna de las que vuelan', () => {
+      const tope = { vuelo: 2, posadas: 8 }, [s1, s2, s3, s4] = DE_CUATRO
+      const { c, correr } = cielo({ tope, perchas: [
+        percha('nueva1', -7, 12, { semilla: s1, nace: 2 }), percha('nueva2', 7, 12, { semilla: s2, nace: 2 }), // más cerca que las otras
+        percha('vieja1', -7, 0, { semilla: s3, muere: 2 }), percha('vieja2', 7, 0, { semilla: s4, muere: 2 }),
+      ] })
+      correr(DT, DE_CERCA)
+      const estaban = c.aves().map((a) => a.id).sort()
+      expect(estaban).toHaveLength(8)
+      correr(3, DE_CERCA, (aves) => {
+        expect(aves.length).toBeLessThanOrEqual(tope.vuelo + tope.posadas)
+        expect(volando(aves).map((a) => a.id).sort()).toEqual(estaban)
+      }, { epocaEn: () => en(2) })
+      correr(30, DE_CERCA, undefined, { epocaEn: () => en(2) }) // cuando se van, se ven todas las nuevas
+      expect(posadas(c.aves()).filter((a) => a.id.startsWith('nueva'))).toHaveLength(8)
+    })
+
+    test('las que no se dibujaban, porque no cabían, no aparecen volando', () => {
+      const { c, correr } = cielo({ tope: { vuelo: 2, posadas: 6 }, perchas: DE_CUATRO.map((semilla, k) => percha(`p${k}`, 0, 12 * -k, { semilla, muere: 2 })) })
+      correr(DT, DE_CERCA)
+      const estaban = c.aves().map((a) => a.id)
+      expect(estaban).toHaveLength(6)
+      correr(DT, DE_CERCA, undefined, { epocaEn: () => en(2) })
+      expect(volando(c.aves()).map((a) => a.id).sort()).toEqual([...estaban].sort())
+    })
   })
 
   test('de una percha salen una sola vez, aunque en ese mismo cuadro tocara que despegara una pareja', () => {
