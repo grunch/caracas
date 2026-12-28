@@ -23,6 +23,6 @@ export function plegarCronologia(panel, pedirCuadro) {
   panel.addEventListener('click', e => {
     if (e.target.closest('button[data-indice]')) plegar(true)
   })
-  plegar(document.body.classList.contains('en-plaza'))
+  plegar(document.body.classList.contains('en-plaza') || matchMedia('(max-height:500px) and (max-width:1120px)').matches)
   return plegar
 }
