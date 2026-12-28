@@ -1,75 +1,94 @@
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { epocaAqui } from '../epocas.js'
 import {
   Frustum, Matrix4, Sphere, BufferGeometry, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute,
-  InstancedMesh, ShaderMaterial, Vector3,
+  InstancedMesh, ShaderMaterial, Vector3, IcosahedronGeometry,
 } from 'three'
 
-// Un penacho es una lámina con máscara de hojas. Las ramas son conos truncados.
-// Se conserva el tronco original. El giro, la vida y el apoyo los da el shader del árbol.
+// Un solo ramaje instanciado para los árboles que se distinguen de cerca.
+// Las piezas comparten el giro y la deformación de la copa de src/arboles.js.
 export function ramaje() {
-  const p=[], t=[], parte=[], indices=[]
-  function punto(x,y,z,u,v,k) { p.push(x,y,z); t.push(u,v); parte.push(k) }
-  function quad(a,b,c,d) { indices.push(a,b,c,b,d,c) }
-  function penacho(a,r,h,w,alto,tipo) {
-    const i=parte.length, x=Math.cos(a), z=Math.sin(a)
-    for(const v of [0,1]) for(const u of [-1,1]) {
-      const d=r+.12*v, ladeo=.22*Math.sin(7*a)
-      punto(d*x-u*w*z,h+v*alto*(1+.19*Math.sin(4*a)+u*ladeo),d*z+u*w*x,(u+1)/2,v,tipo)
-    }
-    quad(i,i+1,i+2,i+3)
+  const posiciones = [], normales = [], partes = [], indices = []
+  const base = new IcosahedronGeometry(1)
+  base.deleteAttribute('normal')
+  base.deleteAttribute('uv')
+  const esfera = mergeVertices(base)
+  function punto(x, y, z, nx, ny, nz, parte) {
+    posiciones.push(x, y, z)
+    const largo = Math.hypot(nx, ny, nz)
+    normales.push(nx/largo, ny/largo, nz/largo)
+    partes.push(parte)
   }
-  for(let j=0;j<9;j++) {
-    const a=j*2.4, x=Math.cos(a), z=Math.sin(a)
-    const i=parte.length, h=.38+.065*j
-    if(j<5) {
-      for(let k=0;k<=4;k++) {
-        const c=Math.cos(k*Math.PI/2), s=Math.sin(k*Math.PI/2)
-        punto(.049*c,h,.049*s,0,0,1)
-        punto(.64*x+.018*c,h+.84,.64*z+.018*s,0,0,1)
-        if(k) quad(i+2*k-2,i+2*k-1,i+2*k,i+2*k+1)
-      }
-      penacho(a,.24,.015,.28,.36,3)
+
+  // Dos tramos troncocónicos por brazo, el segundo llega a la masa lateral.
+  function rama(a, r0, y0, grosor, r1, y1, punta) {
+    const i = partes.length
+    const x = Math.cos(a), z = Math.sin(a)
+    for (let k = 0; k < 4; k++) {
+      const u = Math.cos(k * Math.PI / 2), v = Math.sin(k * Math.PI / 2)
+      const ny = -(x*u + z*v) * (r1-r0)/(y1-y0)
+      punto(r0*x + grosor*u, y0, r0*z + grosor*v, u, ny, v, 1)
+      punto(r1*x + punta*u, y1, r1*z + punta*v, u, ny, v, 1)
+      const j = i + 2*k, l = i + (2*k+2)%8
+      indices.push(j, j+1, l, l, j+1, l+1)
     }
-    penacho(a,.74,1.03+.18*(j%3),.4,.84,2)
-    penacho(a+.36,.53,1.81+.12*(j%3),.42,.69,2)
   }
-  const g=new BufferGeometry()
-  g.setAttribute('position',new Float32BufferAttribute(p,3))
-  g.setAttribute('uv',new Float32BufferAttribute(t,2))
-  g.setAttribute('aParte',new Float32BufferAttribute(parte,1))
+
+  // Hojas romboidales en distintas inclinaciones. El pliegue se sugiere
+  // con las normales de los lados. No hay láminas transparentes ni recorte.
+  function hoja(a, r, y, largo, subida, ancho, parte) {
+    const i = partes.length, x = Math.cos(a), z = Math.sin(a)
+    const d = r + .45*largo, h = y + .6*subida
+    punto(r*x, y, r*z, x, -.3, z, parte)
+    for (const b of [-1, 1]) {
+      punto(d*x-b*z*ancho, h, d*z+b*x*ancho, x-b*z, .7, z+b*x, parte)
+    }
+    punto((r+largo)*x, y+subida, (r+largo)*z, x, 1.4, z, parte)
+    indices.push(i, i+1, i+2, i+1, i+3, i+2)
+  }
+
+  function penacho(a, r, y, ancho, alto) {
+    const x = r*Math.cos(a), z = r*Math.sin(a)
+    const inicio = partes.length, p = esfera.attributes.position
+    for (const k of esfera.index.array) indices.push(inicio + k)
+    for (let k = 0; k < p.count; k++) {
+      const u = p.getX(k), v = p.getY(k), w = p.getZ(k)
+      punto(x+ancho*u, y+alto*v, z+ancho*w, u, v, w, 0)
+    }
+    for (let k = 0; k < 6; k++) {
+      const fase = 5*a + 2.4*k
+      hoja(a+.09*(k-2.5), r+.25*ancho, y+.39*alto*Math.cos(fase),
+        ancho*(.70+.12*Math.cos(3*fase)), alto*(.12+.53*Math.sin(fase)), .066, 2)
+    }
+  }
+
+  for (let j = 0; j < 5; j++) {
+    const a = 2.4*j, y = .47+.061*j
+    rama(a, 0, y, .061, .26, y+.38, .042)
+    rama(a, .26, y+.38, .042, .68, 1.5, .018)
+    for (let k = 0; k < 3; k++) hoja(a+.29*k, .09, 0, .17+.1*k, .38-.09*k, .092, 3)
+  }
+  for (let j = 0; j < 10; j++) {
+    const a = j*Math.PI/5
+    penacho(a, .59+.037*Math.cos(3*a), 1.48+.21*Math.sin(4*a), .33, .35+.07*Math.cos(3*a))
+  }
+  for (let j = 0; j < 7; j++) {
+    const a = .27 + j*2*Math.PI/7
+    penacho(a, .47, 2+.13*Math.cos(3*a), .32, .31)
+  }
+  for (let j = 0; j < 3; j++) {
+    penacho(j*2.1, .27, 2.28+.038*j, .29, .23)
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(posiciones, 3))
+  g.setAttribute('normal', new Float32BufferAttribute(normales, 3))
+  g.setAttribute('aParte', new Float32BufferAttribute(partes, 1))
   g.setIndex(indices)
-  g.computeVertexNormals()
   return g
 }
 
-const cabecera='varying vec2 vHoja;\n'
-const forma=/* glsl */ `
-  vHoja=uv;
-  float edad=azar(s*3.1);
-  float mata=step(2.5,aParte);
-  if(mata>.5 && azar(s*1.8)>.33+.49*aArbol.w) p=vec3(0.);
-  p.y*=mix(.9+.25*edad,.66+edad*.48,mata);
-  p.xz*=.86+.14*azar(s*2.7);
-  p.x+=.055*sin(s)*min(1.,p.y);
-`
-const mascara=/* glsl */ `
-  if(vParte>1.5) {
-    vec2 uvHoja=vHoja*2.-1.;
-    float brote=floor((uvHoja.y+1.)*4.);
-    float par=fract(uvHoja.y*4.-abs(uvHoja.x)*.65)-.5;
-    float ancho=(.48+.12*sin(brote+vSemilla))*(1.-.53*uvHoja.y*uvHoja.y);
-    vec2 lamina=vec2((abs(uvHoja.x)-ancho)/ancho,par*2.);
-    if(dot(lamina,lamina)>.97 && abs(uvHoja.x)>.033) discard;
-    enColor=verde*(1.05+.29*sin(brote+vSemilla)+.1*uvHoja.y);
-  }
-`
-function materialDeRamaje({uniforms,vertexShader,fragmentShader}) {
-  return new ShaderMaterial({
-    uniforms,side:DoubleSide,
-    vertexShader:cabecera+vertexShader.replace('float giro',forma+'float giro'),
-    fragmentShader:cabecera+fragmentShader.replace(/float tono\s*=\s*vParte\s*>\s*0\.5/, 'float tono = vParte==1.')
-      .replace('gl_FragColor',mascara+'gl_FragColor'),
-  })
+function materialDeRamaje({ uniforms, vertexShader, fragmentShader }) {
+  return new ShaderMaterial({ uniforms, side: DoubleSide, vertexShader, fragmentShader })
 }
 
 export function ampliarBosque(grupo,liviano,acabado) {
@@ -77,8 +96,7 @@ export function ampliarBosque(grupo,liviano,acabado) {
   const vidas=new InstancedBufferAttribute(new Float32Array(limite*4),4)
   geo.setAttribute('aArbol',vidas)
   const m=new InstancedMesh(geo,materialDeRamaje(grupo.material),limite)
-  // La máscara de las hojas reemplaza enColor. Decorar cada programa una
-  // vez después de componer el ramaje para que no se pierda el relieve.
+  // Instalar el atlas una sola vez por material, después de copiar el programa base.
   acabado?.(grupo.material)
   acabado?.(m.material)
   m.name='ramaje'

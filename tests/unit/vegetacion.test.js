@@ -7,8 +7,22 @@ test('ramas y grupos de hojas están dentro del radio autorizado',()=>{
   const g=ramaje(), p=g.attributes.position
   for(let i=0;i<p.count;i++) expect(Math.hypot(p.getX(i),p.getZ(i))).toBeLessThanOrEqual(1)
   expect(new Set(g.attributes.aParte.array).size).toBeGreaterThan(2)
-  expect(g.attributes.uv.count).toBe(p.count)
+  expect(g.attributes.normal.count).toBe(p.count)
 })
+test('el detalle añade copas con volumen, ramas y hojas inclinadas sin otra malla por árbol', () => {
+  const g = ramaje()
+  const { position, normal, aParte } = g.attributes
+  expect(new Set(aParte.array)).toEqual(new Set([0, 1, 2, 3]))
+  expect(g.index.count / 3).toBeLessThanOrEqual(800)
+  const alturas = new Set()
+  for (let i = 0; i < position.count; i++) {
+    expect(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i))).toBeCloseTo(1)
+    if (aParte.getX(i) === 2) alturas.add(position.getY(i).toFixed(1))
+  }
+  expect(alturas.size).toBeGreaterThan(10)
+  expect(ramaje().attributes.position.array).toEqual(position.array)
+})
+
 test('solo se amplían los árboles cercanos y se respeta la vida corregida tras llegar 1946',()=>{
   const grupo=new Group(), cerca=new InstancedMesh(new BoxGeometry(),new ShaderMaterial(),2)
   const a=new InstancedBufferAttribute(Float32Array.of(1,6,3,0,2,6,8,1),4)

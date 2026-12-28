@@ -1,6 +1,6 @@
 /**
  * Los árboles del plano de 1936 y el monte del valle antes de la ciudad (datos/arboles.bin, ver
- * specs/02): un árbol por instancia (copa low‑poly abollada + tronco). Los del monte (silvestres) mueren
+ * specs/02): un árbol por instancia (copa en cuatro masas + tronco). Los del monte (silvestres) mueren
  * cuando su lugar se urbaniza y solo se ven en color.
  * - Son 37 mil, y enteros (90 triángulos cada uno) pesaban más que todas las casas. Van repartidos en grupos
  *   por baldosa de LADO_BALDOSA_ARBOLES_M y por vida (nace, muere, silvestre), y cada grupo tiene dos mallas
@@ -9,7 +9,7 @@
  *   cada grupo, la que toca: ninguna si en la época que se mira no vive, o si es monte y se mira en tinta.
  *   three.js saltea además los grupos que quedan fuera de la vista. En el mapa de sombras las dos tiran con la
  *   copa simple (userData.geometriaDeSombra) y, en modo liviano, solo cerca de la cámara (userData.sombraCorta).
- * - Follaje en tres tonos (sombra, media tinta, luz) con el borde movido "como a mano"; en tinta, papel
+ * - Follaje con sombra fría, medios verdes y puntas al sol. En tinta, papel
  *   con la sombra rayada y el contorno a pluma (specs/04).
  * - Comparte con la ciudad los uniforms de tinta/color, la ola, las épocas y el relieve (ciudad.U): se
  *   apoyan en el suelo, suben con la misma ola y aparecen cuando nace su lugar.
@@ -22,7 +22,7 @@ import {
 import { seVeEntre, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { suprimirArbolesDeHitos } from './hitos/suprimir-arboles.js'
 import { SIN_LINEA_DE_TIEMPO } from './epocas.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLSL_RELIEVE, UNIFORMS_RELIEVE } from './relieve.js'
 import { GLSL_EPOCAS } from './shader/epocas.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from './shader/sombra.js'
@@ -103,20 +103,33 @@ export function instanciasArboles({ n, x, y, radio, nace, muere, silvestre }, co
   }
 }
 
-/** Un árbol de radio 1: tronco (aParte = 1) y copa abollada (aParte = 0) un poco achatada. */
+// Un vértice justo arriba para la percha de las guacamayas. Normales radiales
+// para redondear la luz sin subdividir las veinte caras de cada masa.
+function follaje(r, alto, y, lado = 0, giro = 0) {
+  const g = new IcosahedronGeometry(1).rotateZ(Math.atan(2 / (1 + Math.sqrt(5))))
+  g.setAttribute('normal', g.attributes.position.clone())
+  g.deleteAttribute('uv')
+  g.setAttribute('aParte', new BufferAttribute(new Float32Array(g.attributes.position.count), 1))
+  return mergeVertices(g).scale(r, alto, r).translate(lado, y, 0).rotateY(giro)
+}
+
+/** Una cima y tres brazos escalonados en el presupuesto de la copa original (80 caras). */
 function geometriaArbol() {
-  const copa = new IcosahedronGeometry(1, 1).scale(1, 0.85, 1).translate(0, 1.75, 0)
-  const tronco = new CylinderGeometry(0.1, 0.14, 1.6, 5, 1, true).translate(0, 0.5, 0).toNonIndexed()
-  const parte = (g, v) => g.setAttribute('aParte', new BufferAttribute(new Float32Array(g.attributes.position.count).fill(v), 1))
-  for (const g of [copa, tronco]) g.deleteAttribute('uv')
-  return mergeGeometries([parte(copa, 0), parte(tronco, 1)])
+  const tronco = new CylinderGeometry(.066, .125, 1.65, 5, 1, true).translate(0, .525, 0)
+  tronco.deleteAttribute('uv')
+  tronco.setAttribute('aParte', new BufferAttribute(new Float32Array(tronco.attributes.position.count).fill(1), 1))
+  return mergeGeometries([
+    follaje(.72, .65, 1.95),
+    follaje(.56, .49, 1.44, .44),
+    follaje(.59, .60, 1.67, .41, 2.05),
+    follaje(.52, .54, 1.54, .48, 4.28),
+    tronco,
+  ])
 }
 
 /** La copa sola, sin subdividir (20 triángulos): el árbol de lejos. */
 function geometriaArbolLejos() {
-  const copa = new IcosahedronGeometry(1, 0).scale(1, 0.85, 1).translate(0, 1.75, 0)
-  copa.deleteAttribute('uv')
-  return copa.setAttribute('aParte', new BufferAttribute(new Float32Array(copa.attributes.position.count), 1))
+  return follaje(1, .85, 1.75)
 }
 
 /**
@@ -151,11 +164,11 @@ const VERTICE = /* glsl */ `
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
   attribute vec4 aArbol; // nace, muere (0 = no muere), semilla, silvestre
-  attribute float aParte;
+  attribute float aParte; // 0 follaje, 1 madera, 2 hojas, 3 matas del pie
   #ifdef SOMBRA_CORTA
   uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js
   #endif
-  varying vec3 vNormal, vMundo; varying float vParte, vSemilla, vSilvestre;
+  varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura;
   float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
   void main() {
     vec3 centro = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -173,12 +186,17 @@ const VERTICE = /* glsl */ `
     float nacio = vivoEn(aArbol.xy, epocaAqui(dist)) * mix(1.0, uColor, aArbol.w);
     vec3 p = position;
     vec3 n = normal;
-    if (aParte < 0.5) {
-      // la copa abollada: cada árbol con sus bultos, para que el borde no sea un círculo
-      vec3 d = normalize(p - vec3(0.0, 1.75, 0.0));
-      float bulto = 0.16 * sin(d.x * 4.0 + s) * sin(d.z * 5.0 + s * 1.7) + 0.1 * sin(d.y * 7.0 + s * 2.3);
-      p += d * bulto;
-      p.y *= 0.9 + 0.25 * azar(s * 3.1); // unos más altos que otros
+    vAltura = p.y;
+    // Una deformación continua para todas las piezas, también las ramas.
+    // En (0,2.6,0) se conserva exactamente altoDeCopa de guacamayas/perchas.js.
+    if (aParte > 2.5) {
+      if (azar(s * 1.8) > .33 + .49 * aArbol.w) p = vec3(0.);
+    } else {
+      float cima = .16 * sin(s) * sin(1.7*s) + .1 * sin(7. + 2.3*s);
+      float brazo = sin(s + 3.*p.x + 2.*p.z);
+      p.y += cima * smoothstep(1.55, 2.6, p.y) + .15 * brazo * length(p.xz);
+      p.y *= .9 + .25 * azar(s * 3.1);
+      p.xz *= vec2(.95 + .05*sin(s), .94 + .06*cos(2.*s));
     }
     float giro = azar(s * 1.3) * 6.2832;
     mat2 r = mat2(cos(giro), -sin(giro), sin(giro), cos(giro));
@@ -196,37 +214,45 @@ const VERTICE = /* glsl */ `
 
 const FRAGMENTO = /* glsl */ `
   uniform float uColor;
-  varying vec3 vNormal, vMundo; varying float vParte, vSemilla, vSilvestre;
+  varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura;
   ${GLSL_SOMBRA}
   float azar3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
   void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vMundo);
-    // tres tonos: la luz del sol cuantizada, con manchas de follaje para que el corte no sea limpio
-    float manchas = azar3(floor(vMundo * 0.7) + vSemilla) - 0.5;
-    float luz = dot(N, uSol) * 0.5 + 0.5 + manchas * 0.22;
-    // la sombra que le tiran las casas y los otros árboles (leída mirando al sol: la propia ya está en luz)
-    luz *= mix(0.62, 1.0, solEn(vMundo, normalize(N + 1.5 * uSol)));
-    float tono = vParte > 0.5 ? 0.0 : step(0.5, luz) + step(0.78, luz); // 0 sombra · 1 media tinta · 2 luz
-    // el borde "como a mano": contorno donde la copa se da vuelta, con el grosor movido
-    float vuelta = 1.0 - abs(dot(N, V));
-    float borde = step(0.62 + 0.16 * azar3(floor(vMundo * 1.3)), vuelta);
+    float sol = solEn(vMundo, normalize(N + 1.5 * uSol));
+    // Pinceladas de luz fijas sobre las hojas, filtradas por su tamaño en pantalla.
+    vec3 q = vMundo * vec3(17., 29., 21.);
+    float detalle = 1. - smoothstep(.02, .13, distance(cameraPosition, vMundo) * uVista.y);
+    vec3 brote = sin(q + 2.*sin(q.yzx*.61));
+    float manchas = detalle * dot(brote, vec3(.37,.26,.33));
+    float luz = (.5 + .5*dot(N, uSol) + .22*manchas) * mix(.62, 1., sol);
+    float tono = vParte == 1. ? 0. : step(.5, luz) + step(.78, luz);
+    float vuelta = 1. - abs(dot(N, V));
+    float borde = step(.62 + .16 * azar3(floor(vMundo * 1.3)), vuelta);
 
-    // color: tres verdes (valores lineales: la salida pasa a sRGB); el tronco, madera
-    vec3 verde = tono < 0.5 ? vec3(0.035, 0.07, 0.025) : tono < 1.5 ? vec3(0.10, 0.17, 0.045) : vec3(0.30, 0.38, 0.09);
-    verde *= 0.85 + 0.3 * fract(vSemilla * 0.618);
-    // el monte: unos más secos y amarillentos que otros, como la sabana del valle
-    verde = mix(verde, verde * vec3(1.25, 1.05, 0.7), vSilvestre * fract(vSemilla * 0.377));
-    vec3 enColor = vParte > 0.5 ? vec3(0.12, 0.07, 0.04) : mix(verde, verde * 0.45, borde);
-    // de lejos un árbol es un punto: sin esto, la sombra y el borde serían pimienta sobre el campo
-    float lejos = smoothstep(1200.0, 4500.0, distance(cameraPosition, vMundo));
-    enColor = mix(enColor, vec3(0.085, 0.14, 0.04) * (0.85 + 0.3 * fract(vSemilla * 0.618)), 0.8 * lejos);
+    // Luz rasante en las puntas y rebote del cielo dentro de la copa.
+    float alto = smoothstep(.9, 2.5, vAltura);
+    float claro = luz * .74 + .26 * alto;
+    if (vParte > 1.5) claro += .085;
+    float seco = fract(vSemilla * .377) * (.62 + .38*vSilvestre);
+    vec3 sombra = vec3(.016,.048,.028);
+    vec3 medio = mix(vec3(.046,.16,.058), vec3(.14,.20,.042), seco);
+    vec3 punta = mix(vec3(.25,.40,.085), vec3(.48,.45,.105), seco);
+    vec3 verde = mix(sombra, medio, smoothstep(.14,.61,claro));
+    verde = mix(verde, punta, smoothstep(.54,.96,claro));
+    verde *= .85 + .3 * fract(vSemilla * .618);
+    vec3 madera = mix(vec3(.053,.025,.016), vec3(.26,.125,.054), luz);
+    vec3 enColor = vParte == 1. ? madera : verde;
+    // De lejos el contraste entre caras se pierde antes de que empiece a parpadear.
+    float lejos = smoothstep(1200., 4500., distance(cameraPosition, vMundo));
+    enColor = mix(enColor, medio, .8 * lejos);
 
     // tinta: papel, la sombra rayada en diagonal (más tupida en la sombra), contorno a pluma
     vec3 papel = vec3(0.80, 0.69, 0.50), tinta = vec3(0.024, 0.015, 0.011);
     float diag = fract((gl_FragCoord.x + gl_FragCoord.y) / 4.0);
     float raya = tono < 0.5 ? step(0.45, diag) : tono < 1.5 ? step(0.75, diag) : 0.0;
-    float pluma = max(max(raya, borde), vParte);
+    float pluma = max(max(raya, borde), min(1., vParte));
     vec3 enTinta = mix(papel, tinta, pluma * 0.9);
 
     gl_FragColor = vec4(mix(enTinta, enColor, uColor), 1.0);

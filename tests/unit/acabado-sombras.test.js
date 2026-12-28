@@ -223,9 +223,9 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     const [pasada] = sombra()
     const deCerca = pasada.dibuja.find((d) => d.o === g.cerca)
     expect(deCerca.geometria).toBe(g.lejos.geometry)
-    expect(deCerca.geometria.attributes.position.count / 3).toBe(20)
+    expect(deCerca.geometria.index.count / 3).toBe(20)
     expect(deCerca.material).toBe(arboles.customDepthMaterial)
-    expect(g.cerca.geometry.attributes.position.count / 3).toBe(90) // de vuelta en la escena
+    expect(g.cerca.geometry.index.count / 3).toBe(90) // de vuelta en la escena
     expect(g.cerca.material).toBe(arboles.material)
   })
 
