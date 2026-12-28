@@ -16,6 +16,7 @@ import {
   WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
   Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, UnsignedShortType, SRGBColorSpace,
 } from 'three'
+import { crearMuestreo } from './muestreo.js'
 import { ajustarSombra, huellaDeVista, alcanceDeSombras, SIN_ALCANCE_M } from './luz.js'
 import { VERTICE_ACABADO, FRAGMENTO_ACABADO } from './shader/acabado.js'
 
@@ -148,8 +149,9 @@ export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null,
  * `U`: los uniforms de la ciudad. `vista()`: { dist, y } de lo que mira la cámara (src/camara.js).
  * `limite`: { x0, z0, x1, z1 }, la hoja. `distanciaDeFoco()`: distancia para la bruma si se pausa el mapa.
  */
-export function crearAcabado({ gradacion, renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
+export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
   const tamaño = new Vector2()
+  const msaa = muestreo && (ajustes.contorno || ajustes.grano) ? crearMuestreo(renderer.getContext(), muestreo) : null
   let sombras = null
   let lienzo = null
   let cuadrosDeSombra = 0
@@ -301,6 +303,8 @@ export function crearAcabado({ gradacion, renderer, scene, camera, U, ajustes, l
       else U.uSombra.value.x = 0
     }
     if (!lienzo) { renderer.render(scene, camera); return }
+    // En tinta y durante la mezcla, el alfa identifica objetos. No interpolarlo.
+    msaa?.configurar(lienzo.destino, tamaño.x, tamaño.y, U.uColor.value === 1 && !U.uHoy?.value, s, renderer.getPixelRatio())
     if (lienzo.destino.width !== tamaño.x || lienzo.destino.height !== tamaño.y) lienzo.destino.setSize(tamaño.x, tamaño.y)
     lienzo.destino.viewport.set(0, 0, ancho, alto)
     lienzo.destino.scissor.set(0, 0, ancho, alto)
@@ -313,6 +317,7 @@ export function crearAcabado({ gradacion, renderer, scene, camera, U, ajustes, l
     u.uAjustes.value.z = renderer.getPixelRatio() // el grano va en píxeles de la pantalla, que no cambia
     u.uAjustes.value.w = distanciaDeFoco?.() ?? dist
     renderer.setRenderTarget(lienzo.destino)
+    msaa?.comprobar(renderer, lienzo.destino)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)
     renderer.render(lienzo.escena, lienzo.camara)
@@ -340,7 +345,7 @@ export function crearAcabado({ gradacion, renderer, scene, camera, U, ajustes, l
     get estado() {
       return {
         sombras: sombras ? sombras.n : 0, contorno: ajustes.contorno, grano: ajustes.grano, pasada: Boolean(lienzo),
-        cuadrosDeSombra, texel: sombras ? U.uSombra.value.z : null, escala: lienzo ? escala : 1,
+        muestras: msaa?.reales ?? 0, cuadrosDeSombra, texel: sombras ? U.uSombra.value.z : null, escala: lienzo ? escala : 1,
       }
     },
     get mapaDeSombras() { return sombras?.destino ?? null },
