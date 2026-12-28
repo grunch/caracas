@@ -7,7 +7,7 @@ test('el atlas se comparte entre hitos y árboles y no persiste en la vista gene
     if (/shader error|VALIDATE_STATUS false|INVALID_OPERATION/i.test(m.text())) errores.push(m.text())
   })
   await page.setViewportSize({ width: 440, height: 320 })
-  await page.goto('/?sinintro&sombras=0&liviano')
+  await page.goto('/?luz=clasica&sinintro&sombras=0&liviano')
   await page.waitForFunction(() => window.lab?.ready && lab.hitos)
   await page.evaluate(() => {
     lab.levantar(true)

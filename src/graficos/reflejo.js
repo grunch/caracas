@@ -10,6 +10,13 @@ const es = nombre => 'es('+MAT[nombre]+'.0)'
 // En la carpintería el vidrio tiene un tono frío. El marco y los postigos siguen
 // siendo madera. Conservar el material histórico del suelo en cada época.
 export const reflejoDeHito = /* glsl */ `
+  float celdaHito() {
+    if (${es('TEJA')}) return 1.;
+    if (${es('MADERA')} || ${es('VANO')}) return 2.;
+    if (${es('TIERRA_PLAZA')} || ${es('PIEDRA')} || ${es('CAMINO')} || ${es('SILLAR')}) return 3.;
+    if (${es('CAL')} || ${es('LISO')}) return 0.;
+    return -1.;
+  }
   vec2 acabadoHito(vec3 tonoBase) {
     if (${es('TEJA')}) return ${rango('teja')};
     if (${es('VANO')}) return tonoBase.b>tonoBase.r ? ${rango('vidrio')} : ${rango('madera')};
@@ -46,8 +53,9 @@ export const reflejo = /* glsl */ `
     float gl = nv*sqrt(nl*nl*(1.-a2)+a2);
     return dist*.5*fresnelVisita(dot(v,h))/max(gv+gl,.0001);
   }
-  vec3 luzSuperficie(vec3 base, vec3 n, vec3 v, vec3 solDir, float sombra, vec2 limites) {
+  vec3 luzSuperficie(vec3 base, vec3 n, vec3 v, vec3 solDir, float sombra, vec2 limites, float celda, vec2 p) {
     float variacion = .5+.23*sin(vMundo.x*1.21+vMundo.z*.76)+.20*cos(vMundo.y*2.1-vMundo.z*.93);
+    relieveVisita(base,n,variacion,celda,p);
     float r = mix(limites.x,limites.y,variacion);
     float nl = max(dot(n,solDir),0.);
     float nv = clamp(dot(n,v),.001,1.);

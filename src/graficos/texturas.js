@@ -39,7 +39,7 @@ function descartar(textura) {
 
 /**
  * Una clave por URL y resolución. El consumidor retira la textura de sus uniformes antes de liberar.
- * Una carga inyectada entrega una textura RGBA8 sin mipmaps de propiedad exclusiva del gestor.
+ * Una carga inyectada entrega una textura RGBA8 de propiedad exclusiva del gestor.
  */
 export function crearGestorTexturas({ cargar = cargarAtlas } = {}) {
   const cache = new Map()
@@ -95,6 +95,13 @@ export function crearGestorTexturas({ cargar = cargarAtlas } = {}) {
       texturas++
       const { width, height } = textura.image
       bytesGPU += width * height * 4
+      if (textura.generateMipmaps) {
+        for (let w=width,h=height; w>1 || h>1;) {
+          w = Math.max(1,w>>1)
+          h = Math.max(1,h>>1)
+          bytesGPU += w*h*4
+        }
+      }
     }
     return { texturas, referencias, pendientes: cache.size - texturas, bytesGPU }
   }
