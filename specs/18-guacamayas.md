@@ -27,8 +27,9 @@ El código está en `src/guacamayas/`; el ave la genera `tools/guacamayas/` (ver
 ### Una licencia, y se dice
 
 No encontramos ninguna fuente que ponga guacamayas volando sobre Caracas en 1772, 1843, 1889, 1911, 1936 o 1946. Lo que hay
-apunta a lo contrario: salvo la maracaná, son de los años setenta para acá. Se muestran en todas las épocas porque así se
-pidió, y el «Acerca» del sitio lo cuenta en «Las guacamayas» (`src/acerca.js`). No son un dato histórico de ninguna época.
+apunta a lo contrario: salvo la maracaná, son de los años setenta para acá. Se muestran en todas las épocas porque hoy son
+parte del cielo de la ciudad: es una decisión del sitio, y el «Acerca» la cuenta en «Las guacamayas» (`src/acerca.js`). No
+son un dato histórico de ninguna época.
 
 ### Estimado, sin fuente
 
