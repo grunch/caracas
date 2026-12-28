@@ -8,6 +8,9 @@ import { MARCAS } from './marcas-datos.js'
 import { APROXIMADAS } from './marcas-aproximadas.js'
 import { normalizarMarcas } from './marcas-filas.js'
 
+/** Qué carteles están tapados: viaja en este mismo bloque, fuera del JS de entrada. */
+export { vigilarTapadas } from './marcas-tapadas.js'
+
 const FILAS = MARCAS.map((f) => (APROXIMADAS[f.id] ? { ...f, aproximada: APROXIMADAS[f.id] } : f))
 
 /** `hitos` y `coords`: los de normalizarMarcas (src/marcas-filas.js). */
