@@ -9,6 +9,8 @@ describe('luz de la visita', () => {
   it('respeta la selección de perfil y los visores de comparación', () => {
     const elegir = (q, minimo = false) => usarLuzFisica(new URLSearchParams(q), minimo)
     expect(elegir('luz=fisica')).toBe(true)
+    expect(elegir('')).toBe(true)
+    expect(elegir('',true)).toBe(false)
     expect(elegir('luz=clasica')).toBe(false)
     expect(elegir('luz=fisica', true)).toBe(false)
     for (const extra of ['torre=1','laboratorio=1','graficos=clasico'])

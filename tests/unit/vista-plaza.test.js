@@ -30,7 +30,7 @@ it('redirige el vuelo al girar el teléfono sin saltar ni deshacer un cambio de 
   try {
     vi.stubGlobal('innerWidth',1024)
     vi.stubGlobal('innerHeight',640)
-    vi.stubGlobal('document',{ getElementById: () => panel, body: { classList: { toggle() {}, contains: () => false } } })
+    vi.stubGlobal('document',{ getElementById: () => panel, body: { classList: { toggle() {}, contains: () => false }, style: { setProperty() {} } } })
     vi.stubGlobal('addEventListener',panel.addEventListener)
     vi.stubGlobal('ResizeObserver',class { observe() {} })
     visitaPlaza({cam, camera:{updateProjectionMatrix() {}}, levantar() {}, alCambiar() {}, sinAnimar:{matches:false}})
@@ -67,11 +67,11 @@ describe('el regreso al valle y la altura de los botones', () => {
       getElementById: () => panel,
       body: { classList: { toggle() {}, contains: () => false }, style: { setProperty: (k, v) => { estilos[k] = v } } },
     })
-    vi.stubGlobal('addEventListener', () => {})
+    vi.stubGlobal('addEventListener', panel.addEventListener)
     vi.stubGlobal('ResizeObserver', class { constructor(f) { observados.push(f) } observe() {} })
     const alCambiar = vi.fn()
     visitaPlaza({ cam, camera: { updateProjectionMatrix() {} }, levantar() {}, alCambiar, sinAnimar: { matches: false } })
-    return { cam, estilos, alCambiar, tocar: () => eventos.click(), avisar: () => observados.forEach((f) => f()) }
+    return { cam, estilos, alCambiar, panel, girar: () => eventos.resize(), tocar: () => eventos.click(), avisar: () => observados.forEach((f) => f()) }
   }
   afterEach(() => vi.unstubAllGlobals())
 
@@ -90,9 +90,38 @@ describe('el regreso al valle y la altura de los botones', () => {
     expect(cam.destino).toEqual({ ...VISTA_CENTRO, yaw: 1.1, pitch: 0.9 })
   })
 
+  it('al girar el teléfono corrige la leyenda antes del siguiente cuadro de WebGL', () => {
+    const { estilos, panel, girar, avisar } = montar({ ...VISTA_CENTRO })
+    avisar()
+    panel.offsetHeight = 94
+    girar()
+    expect(estilos['--alto-botones']).toBe('94px')
+  })
+
   it('publica la altura de los botones, para que la leyenda quede encima en cualquier ancho', () => {
     const { estilos, avisar } = montar({ ...VISTA_CENTRO })
     avisar()
     expect(estilos['--alto-botones']).toBe('148px')
+  })
+})
+
+describe('perspectiva estrecha de la plaza', () => {
+  it('compensa la focal y centra el mercado entre las barras', () => {
+    const clasica = vistaPlaza(1152,768,96,78)
+    const fisica = vistaPlaza(1152,768,96,78,true)
+    const razon = Math.tan(Math.PI/15)/Math.tan(7*Math.PI/180)
+    expect(fisica.dist/clasica.dist).toBeCloseTo(razon, 6)
+    expect(fisica.yaw).toBe(clasica.yaw)
+    expect(fisica.pitch).toBe(clasica.pitch)
+    expect(fisica.z).toBeLessThan(clasica.z)
+  })
+  it('conserva la escala al cambiar solo el reparto vertical del espacio', () => {
+    for (const [w,h] of [[390,844],[844,390],[1440,900]]) {
+      const a = vistaPlaza(w,h,150,75,true), b = vistaPlaza(w,h,75,150,true)
+      expect(a.dist).toBe(b.dist)
+      expect(a.x).toBeGreaterThan(b.x)
+      expect(a.z).toBeLessThan(b.z)
+      expect(h*134/(2*Math.tan(7*Math.PI/180)*a.dist)).toBeLessThanOrEqual(w+.001)
+    }
   })
 })
