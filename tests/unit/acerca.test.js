@@ -118,7 +118,7 @@ describe('queEstasViendo', () => {
 
   it('dice qué es del plano y qué es reconstrucción, sin vender de más', () => {
     const parrafos = queEstasViendo([1772])
-    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes', 'Los tranvías'])
+    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes', 'Los tranvías', 'Las guacamayas'])
     const texto = parrafos.map((p) => p.texto).join(' ')
     expect(texto).toMatch(/por regla/)
     expect(texto).toMatch(/verosímiles, no documentados/)
@@ -293,6 +293,16 @@ describe('seccionesDeAcerca', () => {
     expect(t).toMatch(/reconstrucción probable/)
     expect(t).toMatch(/reducir el movimiento/)
     expect(trenes.partes).toContainEqual({ texto: 'la ficha de evidencias de los rieles', url: `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md` })
+  })
+
+  it('las guacamayas se cuentan como una licencia: las de la ciudad son de hace poco, y enlaza de dónde sale', () => {
+    const bloque = seccion('viendo').bloques.find((b) => b.partes[0]?.rotulo === 'Las guacamayas')
+    const texto = bloque.partes.map((p) => (typeof p === 'string' ? p : p.texto ?? '')).join('')
+    expect(texto).toMatch(/licencia/)
+    expect(texto).toMatch(/azul y amarilla/)
+    expect(texto).toMatch(/no encontramos ninguna fuente/i)
+    expect(texto).toMatch(/salvo la maracaná/)
+    expect(bloque.partes.some((p) => p.url?.endsWith('/specs/18-guacamayas.md'))).toBe(true)
   })
 
   it('«Qué estás viendo» dice que los tranvías son ilustrativos y solo en 1889 y 1911 (#735)', () => {

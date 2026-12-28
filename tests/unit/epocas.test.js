@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { visibleEn, epocaAqui, vivo, desdeCuando, escalaCrece } from '../../src/epocas.js'
+import { visibleEn, epocaAqui, frenteAqui, vivo, desdeCuando, escalaCrece } from '../../src/epocas.js'
 
 describe('visibleEn', () => {
   test('una casa se ve desde que nace y hasta antes de morir (muere = 0: nunca)', () => {
@@ -9,6 +9,12 @@ describe('visibleEn', () => {
     expect(visibleEn(0, 3, 2)).toBe(true)
     expect(visibleEn(0, 3, 3)).toBe(false)
   })
+})
+
+test('frenteAqui: cuánto pasó por ahí el frente de la ola, de 0 a 1; con él se mezclan las dos épocas', () => {
+  const ola = { ola: 1000, ancho: 200 }
+  expect([3000, 1000, 900, 800, 0].map((dist) => frenteAqui(ola, dist))).toEqual([0, 0, 0.5, 1, 1])
+  expect(epocaAqui({ de: 1, a: 5, ...ola }, 900)).toBe(1 + 4 * frenteAqui(ola, 900))
 })
 
 describe('epocaAqui', () => {
