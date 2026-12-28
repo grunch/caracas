@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { vistaPlaza, accionPlaza, visitaPlaza } from '../../src/vista-plaza.js'
+import { vistaDeHoja, VISTA_CENTRO } from '../../src/arranque.js'
 
 describe('encuadre de la plaza', () => {
   it('respeta la composición de referencia y deja aire a los lados en vertical', () => {
@@ -46,4 +47,52 @@ it('redirige el vuelo al girar el teléfono sin saltar ni deshacer un cambio de 
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+describe('el regreso al valle y la altura de los botones', () => {
+  /** Monta el control con un DOM mínimo y la cámara mirando `destino`. */
+  function montar(destino) {
+    const eventos = {}
+    const observados = []
+    const estilos = {}
+    const panel = {
+      addEventListener: (tipo, f) => { eventos[tipo] = f },
+      getBoundingClientRect: () => ({ bottom: 50, top: 580 }),
+      offsetHeight: 148,
+    }
+    const cam = { destino, volarA: vi.fn((v) => { cam.destino = v }), jump: vi.fn() }
+    vi.stubGlobal('innerWidth', 360)
+    vi.stubGlobal('innerHeight', 740)
+    vi.stubGlobal('document', {
+      getElementById: () => panel,
+      body: { classList: { toggle() {}, contains: () => false }, style: { setProperty: (k, v) => { estilos[k] = v } } },
+    })
+    vi.stubGlobal('addEventListener', () => {})
+    vi.stubGlobal('ResizeObserver', class { constructor(f) { observados.push(f) } observe() {} })
+    const alCambiar = vi.fn()
+    visitaPlaza({ cam, camera: { updateProjectionMatrix() {} }, levantar() {}, alCambiar, sinAnimar: { matches: false } })
+    return { cam, estilos, alCambiar, tocar: () => eventos.click(), avisar: () => observados.forEach((f) => f()) }
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('si se entra a la plaza antes del vuelo de entrada, vuelve al valle y no a la hoja vista desde arriba', () => {
+    const { cam, tocar, alCambiar } = montar(vistaDeHoja({ x0: -3000, z0: -2500, ancho: 6000, alto: 5000 }))
+    tocar()
+    tocar()
+    expect(alCambiar.mock.calls).toEqual([[true], [false]])
+    expect(cam.destino).toEqual(VISTA_CENTRO)
+  })
+
+  it('conserva la orientación que la persona había elegido', () => {
+    const { cam, tocar } = montar({ ...VISTA_CENTRO, yaw: 1.1, pitch: 0.9 })
+    tocar()
+    tocar()
+    expect(cam.destino).toEqual({ ...VISTA_CENTRO, yaw: 1.1, pitch: 0.9 })
+  })
+
+  it('publica la altura de los botones, para que la leyenda quede encima en cualquier ancho', () => {
+    const { estilos, avisar } = montar({ ...VISTA_CENTRO })
+    avisar()
+    expect(estilos['--alto-botones']).toBe('148px')
+  })
 })

@@ -1,4 +1,4 @@
-import { VISTA_CENTRO } from './arranque.js'
+import { ORIENTACION_DE_HOJA, VISTA_CENTRO } from './arranque.js'
 
 export const accionPlaza = (epoca, dentro) => dentro ? 'Ver crecer la ciudad'
   : epoca < 3 ? 'Explorar el mercado' : 'Explorar la Plaza Bolívar'
@@ -7,10 +7,15 @@ export const accionPlaza = (epoca, dentro) => dentro ? 'Ver crecer la ciudad'
  * En vertical manda el ancho. En apaisado, el espacio entre la fecha y los mandos. */
 export function vistaPlaza(ancho, alto, arriba, abajo) {
   const focal = alto / (2 * Math.tan(Math.PI / 15))
-  // En la vista de referencia la torre sube 41 % del alto desde el centro.
-  const torre = 310 * .41 / Math.max(.16, .49 - arriba / Math.max(1, alto))
-  const dist = Math.max(310, torre, 134 * focal / Math.max(1, ancho), 105 * focal / Math.max(1, alto - arriba - abajo))
+  const dist = Math.max(310, 134 * focal / Math.max(1, ancho), 105 * focal / Math.max(1, alto - arriba - abajo))
   return { x: 7, z: -13, dist, yaw: -.72, pitch: .60 }
+}
+
+/** Adonde se vuelve desde la plaza: al valle, con la orientación que se tenía. La de la hoja no cuenta: es la de
+ * antes del vuelo de entrada, y con ella se volvería a mirar la ciudad desde arriba. */
+export function vistaDeRegreso({ yaw, pitch }) {
+  const enLaHoja = yaw === ORIENTACION_DE_HOJA.yaw && pitch === ORIENTACION_DE_HOJA.pitch
+  return enLaHoja ? { ...VISTA_CENTRO } : { ...VISTA_CENTRO, yaw, pitch }
 }
 
 export function visitaPlaza({ cam, camera, levantar, sinAnimar, alCambiar }) {
@@ -27,7 +32,7 @@ export function visitaPlaza({ cam, camera, levantar, sinAnimar, alCambiar }) {
     rotular()
     alCambiar(activa)
     if (activa) {
-      anterior = { ...VISTA_CENTRO, yaw: cam.destino.yaw, pitch: cam.destino.pitch }
+      anterior = vistaDeRegreso(cam.destino)
       encuadre = encuadrar()
       levantar(true)
     }
@@ -48,7 +53,11 @@ export function visitaPlaza({ cam, camera, levantar, sinAnimar, alCambiar }) {
     else cam.jump(nueva)
   }
   addEventListener('resize', reajustar)
-  const observador = new ResizeObserver(reajustar)
+  const observador = new ResizeObserver(() => {
+    // en el teléfono la barra ocupa de una a tres filas: la leyenda se apoya encima (index.html)
+    document.body.style.setProperty('--alto-botones', `${barra.offsetHeight}px`)
+    reajustar()
+  })
   observador.observe(epocas)
   observador.observe(barra)
   return actual => {
