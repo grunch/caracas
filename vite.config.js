@@ -38,6 +38,12 @@ export default defineConfig({
         codeSplitting: { groups: [{
           name: 'comun',
           test: /\/src\/(epocas|vida|techos|alas|historia-casa|baldosas|coords|graficos|ancla|poligono|medidas|campos-textura|controles|acerca-dom|pak)\.js$/,
+        }, {
+          // El visor precarga estos módulos en la primera vista. Agruparlos ahorra seis peticiones.
+          // Three.js conserva sus archivos en caché aunque cambie un shader de Caracas.
+          name: 'escena',
+          includeDependenciesRecursively: false,
+          test: /\/src\/(alzado|ciudad|color-calle|relieve|calidad|luz|shader\/(epocas|sombra|suelo-manzanas|firmes|calles|hoy)|graficos\/detalle-medio|hitos\/(material|lienzo|suprimir|datos\/fases-geometricas))\.js$/,
         }] },
         entryFileNames: (trozo) => (trozo.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
       },
