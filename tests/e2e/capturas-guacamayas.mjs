@@ -61,9 +61,13 @@ const hastaLaBandada = (page, { px }) => page.evaluate(async (minimo) => {
 const frenteConAves = (page, { desde: [x, z], cual, lejos, corrido }) => page.evaluate(async ([cx, cz, k, d, c]) => {
   const { lab } = window, frentes = new Map()
   lab.cam.jump({ x: cx, z: cz, dist: 190, yaw: -0.35, pitch: 1 })
-  lab.pedirCuadro(6)
-  await new Promise((ok) => setTimeout(ok, 900))
-  for (const a of lab.guacamayas.estado().aves) if (a.id[0] === 'f' && !frentes.has(a.id.split('#')[0])) frentes.set(a.id.split('#')[0], a)
+  // por software, el primer cuadro desde aquí puede tardar bastante más que con GPU
+  for (let intento = 0; intento < 100 && !frentes.size; intento++) {
+    lab.pedirCuadro(6)
+    await new Promise((ok) => setTimeout(ok, 900))
+    for (const a of lab.guacamayas.estado().aves) if (a.id[0] === 'f' && !frentes.has(a.id.split('#')[0])) frentes.set(a.id.split('#')[0], a)
+  }
+  if (!frentes.size) throw new Error('ningún frente con aves en 90 s')
   const { p: [x, , z], rumbo: r, p } = [...frentes.values()][k % frentes.size]
   const ojo = { x: x - Math.sin(r) * d + Math.cos(r) * c, z: z - Math.cos(r) * d - Math.sin(r) * c }
   return { ave: p, entrada: { ...ojo, yaw: Math.atan2(ojo.x - x, ojo.z - z), dist: 40, pitch: 0.3 } }
