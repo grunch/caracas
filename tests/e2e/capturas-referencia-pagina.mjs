@@ -134,7 +134,9 @@ export async function esperarCarga(pagina, red, { tope = 180000 } = {}) {
     const estado = await leerCarga(pagina)
     const src = await pagina.evaluate(() => window.lab.ciudad.U.uPlanoA.value.image?.src)
     const planoCorrecto = plano ? Boolean(src?.includes(plano)) : !src
-    const estable = red.quietaHace() >= quietoMs && !red.pendientes()
+    // El atlas se genera por partes una vez descargado el módulo. La red puede estar
+    // quieta mientras aún faltan los últimos motivos de la primera toma.
+    const estable = !estado.atlas?.pendientes && red.quietaHace() >= quietoMs && !red.pendientes()
     return { ...estado, planoCorrecto, estable }
   }
   do {
@@ -157,7 +159,7 @@ const leerCarga = (pagina) => pagina.evaluate(() => {
   return {
     listo: Boolean(lab.ready), casasListas: Boolean(lab.casasListas), hitos: Boolean(lab.hitos), arboles: Boolean(lab.arboles),
     olaTerminada: hinchado && U.uOlaEpoca.value >= 9000, planoAlDia: planoBase.resuelto >= planoBase.pedido,
-    nivelDelPlano: planoBase.puesto,
+    nivelDelPlano: planoBase.puesto, atlas: lab.estadoAtlas?.() ?? null,
   }
 })
 

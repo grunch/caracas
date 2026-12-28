@@ -44,4 +44,7 @@ test('la opción clásica conserva la perspectiva y el perfil previos', async ({
   await page.waitForFunction(() => window.lab?.ready)
   await page.locator('#visitar-plaza').click()
   expect(await page.evaluate(() => [lab.camera.fov,lab.estadoLuz()])).toEqual([24,null])
+  const altura = await page.evaluate(() => lab.ciudad.U.uSol.value.y)
+  expect(altura).toBeGreaterThan(0.55)
+  expect(altura).toBeLessThan(0.65)
 })
