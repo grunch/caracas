@@ -17,6 +17,7 @@ export default class Reportero {
       run: env.GITHUB_RUN_ID, intento: env.GITHUB_RUN_ATTEMPT, evento: env.GITHUB_EVENT_NAME,
       sha: env.GITHUB_SHA, base: env.CI_BASE, cabeza: env.CI_CABEZA, runner: env.RUNNER_NAME,
       imagen: env.ImageVersion, node: process.version,
+      total: env.CI_PLAN ? JSON.parse(env.CI_PLAN).tandas.length : config.shard?.total,
       version, tanda: config.shard?.current ?? Number(env.CI_TANDA || 1),
       release: env.CI_RELEASE, muestra: existsSync(manifiesto)
         ? createHash('sha256').update(readFileSync(manifiesto)).digest('hex') : null,
@@ -30,7 +31,14 @@ export default class Reportero {
     renameSync(ruta + '.tmp', ruta)
   }
 
+  // Si GitHub corta el trabajo por tiempo, la última instantánea identifica la prueba.
+  onTestBegin(test) {
+    this.datos.enCurso = { id: test.id, archivo: relative(process.cwd(), test.location.file), titulo: test.title }
+    this.guardar()
+  }
+
   onTestEnd(test, r) {
+    delete this.datos.enCurso
     this.datos.intentos.push({
       id: test.id, archivo: relative(process.cwd(), test.location.file), titulo: test.title,
       inicio: r.startTime.getTime(), ms: r.duration, estado: r.status, intento: r.retry,
