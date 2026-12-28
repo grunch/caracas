@@ -388,7 +388,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.G15.1 | Luz lateral y sombras | T82.G14.7 | Compartir el sol fijo entre todos los materiales | 🔄 [PR #1068](https://github.com/grunch/caracas/pull/1068) |
 | T82.G15.2 | Cielo prefiltrado | T82.G15.1 | Iluminar la sombra con el entorno | 🔄 [PR #1069](https://github.com/grunch/caracas/pull/1069) |
 | T82.G15.3 | Reflejos en los materiales | T82.G15.2 | Separar albedo, rugosidad y reflexión según la vista | 🔄 [PR #1070](https://github.com/grunch/caracas/pull/1070) |
-| T82.G15.4 | Relieve a media distancia | T82.G15.3 | Seleccionar el detalle por tamaño proyectado | 🔄 |
+| T82.G15.4 | Relieve a media distancia | T82.G15.3 | Seleccionar el detalle por tamaño proyectado | 🔄 [PR #1071](https://github.com/grunch/caracas/pull/1071) |
 | T82.G15.5 | Acabado de color | T82.G15.4 | Conservar las altas luces y aplicar ACES una sola vez | ⏳ |
 | T82.G15.6 | Encuadre de la plaza | T82.G15.5 | Ajustar la cámara y activar la luz física en la visita | ⏳ |
 | T82.8 | **Piloto de retiro adicional en 1772**: más espacio entre manzanas, hitos fijos | T82.7 | Comparación visual de 1 m adicional por frente; otras épocas sin cambios | ✅ [PR #222](https://github.com/grunch/caracas/pull/222); generador y balcones integrados; [guía](../docs/retiro-manzanas-1772.md), pendiente publicar datos |
