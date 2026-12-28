@@ -1,17 +1,31 @@
-import { TANDAS, comprobarIds, numeros } from './repartir.mjs'
+import { TANDAS, TANDAS_PR, comprobarIds, numeros } from './repartir.mjs'
 import { seleccionar } from './plan.mjs'
 
-// Doble opt-in. Las ejecuciones manuales y de main siempre prueban todo.
+const destinoPreliminar = env => env.GITHUB_EVENT_NAME === 'pull_request' &&
+  env.GITHUB_BASE_REF && env.GITHUB_BASE_REF.toLowerCase() !== 'main'
+
 export function decidir(propuesta, env) {
   const perfiles = (env.CI_PERFILES ?? '').split(',').map(p => p.trim())
-  const activar = env.GITHUB_EVENT_NAME === 'pull_request' && env.CI_SELECTIVO === 'true' &&
-    env.CI_FORZAR !== 'true' && perfiles.includes(propuesta.perfil)
-  if (activar && propuesta.perfil === 'documentacion') return { perfil: 'documentacion', archivos: [], tandas: [] }
-  if (activar && propuesta.perfil === 'parcial' && propuesta.archivos.length) {
-    const cantidad = Math.min(TANDAS, Math.ceil(propuesta.archivos.length / 3))
-    return { perfil: 'parcial', archivos: propuesta.archivos, tandas: numeros(cantidad) }
+  const pr = env.GITHUB_EVENT_NAME === 'pull_request'
+  const activar = pr && env.CI_SELECTIVO === 'true' && env.CI_FORZAR !== 'true'
+  if (activar && perfiles.includes('documentacion') && propuesta.perfil === 'documentacion') {
+    return { perfil: 'documentacion', archivos: [], tandas: [] }
   }
-  return { perfil: 'completo', archivos: [], tandas: numeros(TANDAS) }
+  if (activar && perfiles.includes('pila') && destinoPreliminar(env) && propuesta.pila &&
+      propuesta.perfil === 'parcial' && propuesta.archivos.length) {
+    return { perfil: 'parcial', archivos: propuesta.archivos, tandas: [1, 2] }
+  }
+  const cantidad = pr && env.CI_TANDAS !== String(TANDAS) ? TANDAS_PR : TANDAS
+  return { perfil: 'completo', archivos: [], tandas: numeros(cantidad) }
+}
+
+// Comprobar otra vez en el job final, independientemente del planificador.
+export function validarDestino(plan, env) {
+  if (plan.perfil === 'completo') return
+  if (plan.perfil === 'vigente' && env.GITHUB_EVENT_NAME === 'schedule') return
+  if (plan.perfil === 'documentacion' && env.GITHUB_EVENT_NAME === 'pull_request') return
+  if (plan.perfil === 'parcial' && destinoPreliminar(env)) return
+  throw Error('Perfil no permitido para el evento y la base del PR')
 }
 
 export function validarResultado({ plan, jobs, inventario, informes, sha, run }) {

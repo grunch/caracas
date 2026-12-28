@@ -3,11 +3,11 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { TANDAS, comprobarIds, numeros, repartir } from './repartir.mjs'
+import { comprobarIds, comprobarTandas, repartir } from './repartir.mjs'
 import { resumen } from './metricas.mjs'
 
 export function cargasPorTanda(informes, pesos) {
-  comprobarIds(numeros(TANDAS), informes.map(i => i.tanda))
+  comprobarTandas(informes, process.env.CI_TANDAS_HISTORICAS === '5' ? 5 : undefined)
   const tiempos = new Map()
   const ids = informes.flatMap(i => i.esperadas)
   comprobarIds(ids, [...new Set(ids)])
@@ -24,7 +24,8 @@ export function cargasPorTanda(informes, pesos) {
       tiempos.set(archivo, medidas.get(archivo) ?? 0)
     }
   }
-  return [4, 5, 6].map(cantidad => {
+  const cantidades = tiempos.size >= 8 ? [4, 5, 6, 8] : [4, 5, 6]
+  return cantidades.map(cantidad => {
     const grupos = repartir([...tiempos.keys()], pesos, cantidad)
     if (grupos?.length !== cantidad) throw Error('Faltan pesos o archivos para la comparación')
     return grupos.map(g => g.archivos.reduce((s, f) => s + tiempos.get(f), 0))

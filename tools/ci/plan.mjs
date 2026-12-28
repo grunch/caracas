@@ -5,6 +5,12 @@ const grupos = {
   fichas: ['fichas', 'fichas-por-partes', 'edificios'],
   yerbera: ['hitos', 'a-pie', 'fichas', 'suelo-moderno-1946'],
   buscador: ['accesibilidad', 'telefono'],
+  graficos: ['graficos'],
+  hitos: ['hitos'],
+  guacamayas: ['guacamayas'],
+  visor: ['visor'],
+  interfaz: ['telefono', 'accesibilidad'],
+  pruebas: [],
 }
 const spec = nombre => 'tests/e2e/' + nombre + '.spec.js'
 
@@ -12,25 +18,49 @@ export function completo(motivo) {
   return { perfil: 'completo', archivos: [], motivos: [motivo] }
 }
 
-export function clasificar(rutas, bajas = []) {
+// La rama de destino debe ser la cabeza exacta de otro PR abierto del proyecto.
+export function esPila({ base, head }, candidatos) {
+  const repo = base.repo?.full_name
+  return Boolean(repo && base.ref && base.ref !== 'main' && head.repo?.full_name === repo &&
+    candidatos.some(p => p.state === 'open' && p.head?.repo?.full_name === repo &&
+      p.head.ref === base.ref && p.head.sha === base.sha))
+}
+
+// Solo para una señal previa a integrar. Los helpers compartidos y la infraestructura
+// quedan fuera de la lista y por lo tanto disparan el plan completo.
+function grupoDePila(ruta) {
+  if (/^tests\/unit\/.+\.test\.js$/.test(ruta) ||
+      /^docs\/capturas\/.+\.(png|jpg|webp)$/.test(ruta)) return 'pruebas'
+  if (/^src\/(graficos|shader)\//.test(ruta)) return 'graficos'
+  if (/^src\/hitos\//.test(ruta)) return 'hitos'
+  if (/^src\/guacamayas\//.test(ruta)) return 'guacamayas'
+  if (/^src\/buscador\//.test(ruta)) return 'buscador'
+  if (/^src\/[^/]+-fichas\.js$/.test(ruta)) return 'fichas'
+  if (/^src\/[^/]+\.css$/.test(ruta)) return 'interfaz'
+  if (/^src\/[^/]+\.js$/.test(ruta)) return 'visor'
+}
+
+export function clasificar(rutas, bajas = [], pila = false) {
   if (!rutas.length || bajas.length) return completo('Sin diff fiable o con archivos eliminados o movidos')
   const motivos = []
   const archivos = new Set()
   for (const ruta of rutas) {
     let grupo
-    if (ruta === plan || ruta === 'README.md' || /^docs\/[a-zA-Z0-9_-]+\.md$/.test(ruta)) grupo = 'documentacion'
+    if (ruta === plan || ruta === 'README.md' || ruta === 'AGENTS.md' || /^docs\/[a-zA-Z0-9_-]+\.md$/.test(ruta)) grupo = 'documentacion'
     else if (ruta === 'src/yerbera-fichas.js') grupo = 'fichas'
     else if (ruta === 'src/hitos/datos/yerbera.js') grupo = 'yerbera'
     else if (ruta === 'src/buscador/buscador.css') grupo = 'buscador'
     else if (/^tests\/e2e\/[a-zA-Z0-9_-]+\.spec\.js$/.test(ruta)) grupo = 'prueba'
-    else return completo('Ruta sin regla o compartida · ' + ruta)
+    else if (pila) grupo = grupoDePila(ruta)
+    if (!grupo) return completo('Ruta sin regla o compartida · ' + ruta)
     motivos.push(ruta + ' → ' + grupo)
     if (grupo === 'documentacion') continue
     for (const nombre of basicas) archivos.add(spec(nombre))
     if (grupo === 'prueba') archivos.add(ruta)
     else for (const nombre of grupos[grupo]) archivos.add(spec(nombre))
   }
-  return { perfil: archivos.size ? 'parcial' : 'documentacion', archivos: [...archivos].sort(), motivos }
+  if (!archivos.size) return { perfil: 'documentacion', archivos: [], motivos }
+  return { perfil: 'parcial', archivos: [...archivos].sort(), motivos, pila }
 }
 
 export function seleccionar(propuesta, inventario) {
@@ -50,7 +80,8 @@ export async function cambiosDelPR(pr, leer) {
   async function verificar() {
     const actual = await leer('')
     if (!pr.base.sha || !pr.head.sha || actual.base.sha !== pr.base.sha ||
-        actual.head.sha !== pr.head.sha || actual.changed_files !== n) throw Error('Cambió el PR')
+        actual.head.sha !== pr.head.sha || actual.base.ref !== pr.base.ref ||
+        actual.changed_files !== n) throw Error('Cambió el PR')
   }
   await verificar()
   const rutas = [], bajas = []
@@ -69,4 +100,19 @@ export async function cambiosDelPR(pr, leer) {
   if (rutas.length !== n || new Set(rutas).size !== n) throw Error('Diff incompleto o repetido')
   await verificar()
   return { rutas: [...rutas, ...bajas], bajas }
+}
+
+export async function propuestaDelPR(evento, env, leer) {
+  const pr = evento.pull_request
+  try {
+    const { rutas, bajas } = await cambiosDelPR(pr, ruta => leer('/' + evento.number + ruta))
+    let pila = false
+    if (pr.base.ref !== 'main' && pr.base.ref === env.GITHUB_BASE_REF && pr.base.repo?.full_name === env.GITHUB_REPOSITORY) {
+      const head = env.GITHUB_REPOSITORY_OWNER + ':' + pr.base.ref
+      pila = esPila(pr, await leer('?state=open&head=' + encodeURIComponent(head)))
+    }
+    return clasificar(rutas, bajas, pila)
+  } catch {
+    return completo('No fue posible verificar el diff acumulado')
+  }
 }
