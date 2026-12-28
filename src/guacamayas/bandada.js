@@ -1,7 +1,8 @@
 /**
  * Una bandada en el aire: cada ave sigue la misma ruta en su lugar, casi siempre al lado de su pareja, con un aleteo que
  * nunca va al compás de las demás. Las que despegan se suman a la ruta y las que se van a posar la dejan, por una curva que
- * empalma posición y velocidad. Lógica pura: el estado de cada ave cambia con `mover`.
+ * empalma posición y velocidad; si se quedan sin dónde posarse, vuelven a ella. Lógica pura: el estado de cada ave cambia con
+ * `mover`.
  */
 import { enRuta, haciaRumbo, mas, rumboDe, tramoLibre, vuelta } from './rutas.js'
 import { FRECUENCIA_HZ, poseDeVuelo, suave } from './aleteo.js'
@@ -47,16 +48,29 @@ export function cuerpoPosado({ agarre, rumbo, inclina, escala }) {
 
 /** Hace que el ave despegue en `t0` de donde está posada, mirando a `rumbo`, y salga `hacia` donde haya aire a sumarse a su lugar en la bandada. */
 export function despegar(b, a, { t0, percha, rumbo, hacia = rumbo, posado }) {
-  const fin = enFormacion(b, a, t0 + DESPEGA_S), salto = hacia === rumbo ? [2.6, 1.9] : [1.7, 2.3]
-  a.sale = { t0, T: DESPEGA_S, percha, tramo: tramoLibre({ p0: posado.p, v0: mas([0, salto[1], 0], haciaRumbo(hacia), salto[0]), p1: fin.p, v1: fin.v, T: DESPEGA_S }) }
+  const salto = hacia === rumbo ? [2.6, 1.9] : [1.7, 2.3]
+  sumarse(b, a, { t0, percha, p0: posado.p, v0: mas([0, salto[1], 0], haciaRumbo(hacia), salto[0]), desde: { freno: 0.55, plegado: 1, patas: 1, copa: 1 } })
   Object.assign(a, { rumbo, cabeceo: posado.cabeceo, fase: 0 })
 }
 
-/** Hace que el ave deje la bandada en `t0` y se pose: `posado`, cómo queda su cuerpo (cuerpoPosado); `rumbo`, hacia dónde mira. */
-export function posar(b, a, { t0, percha, rumbo, posado, puesto }) {
+/** Desde `p0`, a la velocidad `v0`, a su lugar en la bandada; `desde`: cuánto frena, pliega las alas y saca las patas al empezar. */
+function sumarse(b, a, { t0, percha, p0, v0, desde }) {
+  const fin = enFormacion(b, a, t0 + DESPEGA_S)
+  a.sale = { t0, T: DESPEGA_S, percha, desde, tramo: tramoLibre({ p0, v0, p1: fin.p, v1: fin.v, T: DESPEGA_S }) }
+}
+
+/** La que venía a posarse, en `t` ya no tiene dónde: sigue con la bandada desde donde esté, aunque acabe de tocar la percha. */
+export function seguirDeLargo(b, a, t) {
+  const { percha, t0 } = a.llega, { p, v, ...desde } = momento(b, a, t)
+  a.llega = null
+  if (t >= t0) sumarse(b, a, { t0: t, percha, p0: p, v0: v ?? [0, 2.3, 0], desde })
+}
+
+/** Hace que el ave deje la bandada en `t0` y se pose en `agarre`: `posado`, cómo queda su cuerpo (cuerpoPosado); `rumbo`, hacia dónde mira. */
+export function posar(b, a, { t0, percha, rumbo, agarre, posado, puesto }) {
   const desde = enFormacion(b, a, t0)
   const lejos = Math.hypot(...posado.p.map((v, e) => v - desde.p[e])), T = (2 * lejos) / (b.velocidad + LLEGA_A)
-  a.llega = { t0, T, percha, rumbo, posado, puesto, tramo: tramoLibre({ p0: desde.p, v0: desde.v, p1: posado.p, v1: mas([0, -0.25, 0], haciaRumbo(rumbo), LLEGA_A), T }) }
+  a.llega = { t0, T, percha, rumbo, agarre, posado, puesto, tramo: tramoLibre({ p0: desde.p, v0: desde.v, p1: posado.p, v1: mas([0, -0.25, 0], haciaRumbo(rumbo), LLEGA_A), T }) }
 }
 
 /** En qué anda en el instante `t`: dónde está, a qué velocidad va y cuánto frena, pliega las alas o saca las patas. */
@@ -68,8 +82,8 @@ function momento(b, a, t) {
     return { ...llega.tramo(t - llega.t0), freno: suave(0.3, 0.8, u), plegado: 0, patas: suave(0.45, 0.8, u), copa: suave(0.4, 1, u) }
   }
   if (sale && t < sale.t0 + sale.T) {
-    const s = t - sale.t0
-    return { ...sale.tramo(s), freno: 0.55 * (1 - suave(0.3, 1.2, s)), plegado: 1 - suave(0, 0.2, s), patas: 1 - suave(0.15, 0.7, s), copa: 1 - suave(0, 1.6, s) }
+    const s = t - sale.t0, { freno, plegado, patas, copa } = sale.desde
+    return { ...sale.tramo(s), freno: freno * (1 - suave(0.3, 1.2, s)), plegado: plegado * (1 - suave(0, 0.2, s)), patas: patas * (1 - suave(0.15, 0.7, s)), copa: copa * (1 - suave(0, 1.6, s)) }
   }
   return { ...enFormacion(b, a, t), freno: 0, plegado: 0, patas: 0, copa: 0 }
 }
@@ -98,7 +112,7 @@ export function mover(b, a, t, dt) {
   const sigue = (de, a_, ritmo) => de + (a_ - de) * (1 - Math.exp(-dt * ritmo))
   const planeo = m.freno > 0.02 || m.plegado > 0 || (a.sale && t < a.sale.t0 + 4) ? 0 : planeoDe(a, t, m.v)
   Object.assign(a, { rumbo, alabeo: sigue(a.alabeo, inclinada, 5), cabeceo: sigue(a.cabeceo, cabeceo, 9), fase: a.fase + dt * a.hz * a.tamano ** -0.35 * (1 - 0.85 * planeo) * (1 + 0.18 * m.freno) })
-  const pose = poseDeVuelo(a.fase, { planeo, freno: m.freno, plegado: m.plegado, amplitud: 0.88 + 0.12 * Math.sin(t * 0.9 + a.azar * 30) + 0.3 * (1 - suave(0, 2, a.sale ? t - a.sale.t0 : 9)) })
+  const pose = poseDeVuelo(a.fase, { planeo, freno: m.freno, plegado: m.plegado, amplitud: 0.88 + 0.12 * Math.sin(t * 0.9 + a.azar * 30) + (a.sale ? 0.3 * suave(0, 0.2, t - a.sale.t0) * (1 - suave(0, 2, t - a.sale.t0)) : 0) })
   const enPercha = m.copa > 0 ? (a.llega && t >= a.llega.t0 ? a.llega : a.sale).percha : null
   return {
     p: mas(m.p, [0, pose.sube * a.tamano, 0]), rumbo, cabeceo: a.cabeceo + pose.cabeceo, alabeo: a.alabeo,

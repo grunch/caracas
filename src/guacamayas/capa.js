@@ -9,7 +9,7 @@
  * Llega con un import() desde src/main.js: no entra en el JS de entrada.
  */
 import { DataTexture, FloatType, Group, Matrix4, Mesh, NearestFilter, RGBAFormat, Vector3 } from 'three'
-import { epocaAqui } from '../epocas.js'
+import { frenteAqui } from '../epocas.js'
 import { cargarGuacamaya, MALLAS } from './malla.js'
 import { crearMaterialGuacamayas } from './material.js'
 import { crearCielo } from './cielo.js'
@@ -64,7 +64,7 @@ export function crearCapaGuacamayas({
   const camaraAntes = new Matrix4(), delante = new Vector3()
   let antes = reloj(), sinMover = 0, fijadas = null, dibujadas = [], firma = '', cuadrosPedidos = 0
 
-  const epocaEn = (x, z) => epocaAqui({ de: U.uEpocaDe.value, a: U.uEpocaA.value, ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(x, z))
+  const epocaEn = (x, z) => ({ de: U.uEpocaDe.value, a: U.uEpocaA.value, frente: frenteAqui({ ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(x, z)) })
   const enPie = (x, z) => U.uOla.value >= Math.hypot(x, z) + HINCHADA_M + U.uAnchoOla.value
   const pedir = () => { cuadrosPedidos++; pedirCuadro(2) }
 

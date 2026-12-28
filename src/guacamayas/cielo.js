@@ -10,8 +10,8 @@ import { ESPECIES } from './esqueleto-datos.js'
 import { gestoPosada, suave } from './aleteo.js'
 import { enRuta, largoDe, mas, resta, vuelta } from './rutas.js'
 import { enCampo, rutaDeCruce, rutaDeLlegada, rutaDeSalida } from './trazado.js'
-import { aveDe, cuerpoPosado, despegar, lugaresDeBandada, mover, posar, yaSePoso } from './bandada.js'
-import { especieDe, lugaresEn, posadasEn, puntoDePosada, rumboDePosada, viveEn } from './perchas.js'
+import { aveDe, cuerpoPosado, despegar, lugaresDeBandada, mover, posar, seguirDeLargo, yaSePoso } from './bandada.js'
+import { especieDe, lugaresEn, mismaEpoca, posadasEn, puntoDePosada, rumboDePosada, viveEn } from './perchas.js'
 
 const SE_VEN_A_M = 300 // más lejos, una posada no llega a un par de píxeles
 const SE_ESPANTAN_A_M = 4 // están hechas a la gente
@@ -24,6 +24,7 @@ const CAMARA_MAXIMA = 170 // m/s, un poco más que la avioneta a fondo: por enci
 const SE_NOTA_A_M = 120 // hasta dónde vale la pena que una pareja despegue o se pose
 const CALMA_CORTA_S = 8 // si el equipo no llega: el sitio dibuja con menos píxeles mientras algo se mueve (src/resolucion.js)
 const ADELANTO_S = 4 // en la avioneta o a pie, la ruta se traza donde se va a estar
+const SE_CORRIO_M = 0.05 // si la percha se movió más que esto, las que venían ya no se posan ahí
 const SIGUEN_M = 70 // las que al terminar su ruta todavía se ven, siguen derecho y se desvanecen
 const CRUCERO = [12.2, 14.2] // m/s, estimado (specs/18-guacamayas.md)
 
@@ -111,6 +112,16 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
     }
   }
 
+  /** Las que venían a posarse siguen de largo si con la época su casa se hunde o cambia de alto. */
+  function desviar(epocaEn) {
+    for (const [b, a] of bandadas.flatMap((b) => b.aves.filter((ave) => ave.llega).map((ave) => [b, ave]))) {
+      const { percha, puesto, agarre } = a.llega, epoca = epocaEn(...anclaDe(percha))
+      if (viveEn(percha, epoca) && largoDe(resta(puntoDePosada(percha, { t: puesto }, { epoca, suelo }), agarre)) < SE_CORRIO_M) continue
+      seguirDeLargo(b, a, t)
+      cambiadas.set(percha.id, { percha, aves: cambiadas.get(percha.id)?.aves ?? [] })
+    }
+  }
+
   /** Una bandada llega de fuera de la vista y se posa en la percha libre. Devuelve si hubo cómo. */
   function llegan({ percha, epoca, metros }, vista) {
     const aves = formar(Math.min(azar() < 0.7 ? 2 : 4, tope.vuelo - volando()), tamanoA(metros, altura))
@@ -121,8 +132,8 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
     const b = nueva(plan.ruta, aves.map((a) => ({ ...a, tamano: tamanoA(metros, altura) })))
     b.aves.slice(0, puestos.length).forEach((a, k) => {
       const rumbo = percha.tipo === 'copa' ? plan.rumbo : percha.rumbo + (Math.cos(plan.rumbo - percha.rumbo) < 0 ? Math.PI : 0)
-      const posado = cuerpoPosado({ agarre: en(k), rumbo, inclina: percha.inclina, escala: escalaDe(a.especie, metros) })
-      posar(b, a, { t0: b.t0 + (plan.frena - a.lugar[0]) / b.velocidad + k * 0.12, percha, rumbo, posado, puesto: puestos[k] })
+      const agarre = en(k), posado = cuerpoPosado({ agarre, rumbo, inclina: percha.inclina, escala: escalaDe(a.especie, metros) })
+      posar(b, a, { t0: b.t0 + (plan.frena - a.lugar[0]) / b.velocidad + k * 0.12, percha, rumbo, agarre, posado, puesto: puestos[k] })
     })
     cambiadas.set(percha.id, { percha, aves: [], esperan: true })
     return true
@@ -131,7 +142,8 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
   /** Le toca salir a otra: despega una pareja que se ve, llega una a posarse o cruza una de borde a borde. */
   function otra(vista, recorre) {
     const aLaVista = cercanas.filter(({ percha, metros }) => metros > 14 && metros < SE_NOTA_A_M && enCampo(vista, [percha.x, vista.ojo[1] + (vista.f[1] * metros), percha.z], 40))
-    const conAves = aLaVista.filter((c) => c.aves.length && enCampo(vista, c.aves[0].p)), r = azar()
+    const caben = tope.vuelo - volando(), r = azar()
+    const conAves = aLaVista.filter((c) => c.aves.length && c.aves.length <= caben && enCampo(vista, c.aves[0].p))
     const libres = aLaVista.filter((c) => !c.aves.length && !cambiadas.get(c.percha.id)?.esperan && enCampo(vista, puntoDePosada(c.percha, { t: 0.5 }, { epoca: c.epoca, suelo })))
     const una = (de) => de[Math.floor(azar() * Math.min(de.length, 4))] // de las más cercanas
     if (conAves.length && r < 0.3) return salen(una(conAves), vista, false)
@@ -184,9 +196,10 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
 
   return {
     /**
-     * Pasan `dt` segundos. `epocaEn(x, z)` y `enPie(x, z)`: la época y si la ciudad ya se levantó en ese punto; `vuelan`: si
-     * puede haber aves en el aire; `gestos`: si las posadas se mueven; `movida`: si la cámara se movió desde la última vez;
-     * `recorre`: si se va a pie, en carro o en la avioneta; `holgado`: si al equipo le sobra para dibujarlas.
+     * Pasan `dt` segundos. `epocaEn(x, z)` y `enPie(x, z)`: la época de ese punto (src/guacamayas/perchas.js) y si la ciudad ya
+     * se levantó ahí; `vuelan`: si puede haber aves en el aire; `gestos`: si las posadas se mueven; `movida`: si la cámara se
+     * movió desde la última vez; `recorre`: si se va a pie, en carro o en la avioneta; `holgado`: si al equipo le sobra para
+     * dibujarlas.
      */
     avanzar(dt, vista, { epocaEn, enPie, vuelan, gestos = vuelan, movida = false, recorre = false, holgado = true }) {
       t += dt
@@ -198,7 +211,9 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
       ojoAntes = [...vista.ojo]
       altura = vista.ojo[1] - suelo(vista.ojo[0], vista.ojo[2])
       faltaRevisar -= dt
-      if (vuelan) espantar(vista, epocaEn)
+      if (vuelan) { espantar(vista, epocaEn); desviar(epocaEn) }
+      // mientras pasa la ola de otra época las casas crecen y bajan de un cuadro a otro, y las posadas con ellas
+      if (cercanas.some(({ percha, epoca }) => !mismaEpoca(epoca, epocaEn(...anclaDe(percha))))) faltaRevisar = 0
       if (faltaRevisar <= 0 || largoDe(corrio) > 5) revisar(vista, { epocaEn, enPie })
       if (!vuelan) {
         if (bandadas.length) { bandadas = []; cambiadas.clear(); revisar(vista, { epocaEn, enPie }) }

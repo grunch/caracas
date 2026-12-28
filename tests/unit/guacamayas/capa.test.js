@@ -22,8 +22,8 @@ const recursos = () => ({
 const uniforms = (extra = {}) => ({ uEpocaDe: { value: 1 }, uEpocaA: { value: 1 }, uOlaEpoca: { value: 9000 }, uAnchoOla: { value: 100 }, uOla: { value: 9000 }, ...extra })
 
 /** Cumbreras de 8 m a 6 m de alto, en una cuadrícula alrededor del origen. */
-function cumbreras(n = 60) {
-  const [h0, h1] = empacarHistoria(Array(6).fill(16)), lista = []
+function cumbreras(n = 60, pisos = Array(6).fill(1)) {
+  const [h0, h1] = empacarHistoria(pisos.map((p) => p * 16)), lista = []
   for (let k = 0; k < n; k++) {
     const x = (k % 8) * 9 - 32, z = Math.floor(k / 8) * 9 - 30
     lista.push(x - 4, 6, z, x + 4, 6, z, x, z, 1, 0, 1000 + k * 37, 1, h0, h1, 0, 0, 0, 0, 0)
@@ -89,6 +89,22 @@ describe('lo que dibuja', () => {
     const { data, width } = c.huesos.image, [una] = c.estado().aves
     expect([3, 7, 11].map((k) => data[una.fila * width * 4 + k])).toEqual(una.p.map((v) => expect.closeTo(v, 0)))
   })
+})
+
+test('mientras pasa la ola de otra época, las posadas van a la altura que dibuja el vértice de las casas', () => {
+  const U = uniforms({ uEpocaA: { value: 2 }, uOlaEpoca: { value: 0 } })
+  const { c, correr } = capa({ U, quieto: true }, false)
+  c.perchas(cumbreras(60, [1, 1, 2, 2, 2, 2]))
+  correr(0.1, DE_CERCA)
+  expect(c.estado().aves.every((a) => Math.abs(a.p[1] - 6) < 1e-6)).toBe(true)
+  U.uOlaEpoca.value = 60 // el frente va por la mitad de las de alrededor
+  correr(1 / 30, DE_CERCA)
+  const altos = c.estado().aves.map(({ p: [x, y, z] }) => {
+    const casa = [Math.round((x + 32) / 9) * 9 - 32, Math.round((z + 30) / 9) * 9 - 30], f = Math.min(1, Math.max(0, (60 - Math.hypot(...casa)) / 100))
+    expect(y).toBeCloseTo(6 + 6 * f * f * (3 - 2 * f), 4) // smoothstep, como frenteEpoca en src/shader/epocas.js
+    return y
+  })
+  expect(Math.max(...altos) - Math.min(...altos)).toBeGreaterThan(2)
 })
 
 describe('cuándo pide cuadros', () => {

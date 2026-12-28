@@ -4,7 +4,7 @@
  * Lógica pura.
  */
 import { historiaEnEpoca } from '../historia-casa.js'
-import { vivo } from '../epocas.js'
+import { visibleEn, vivo } from '../epocas.js'
 
 export const CAMPOS_PERCHA = 19 // los números de cada percha en la lista de perchasDeCasas
 const ENTERRADA_M = 1.3 // lo que una casa en cuesta puede tener bajo tierra (la base de cada vértice en src/shader/vertice.js)
@@ -23,8 +23,17 @@ const REPARTO = [0.78, 0.87, 0.95, 1]
 export const sorteoDe = (n) => { const x = Math.sin(n * 12.9898 + 4.137) * 43758.5453; return x - Math.floor(x) }
 /** La especie que toca con el sorteo `r` (0…1): casi siempre la azul y amarilla. */
 export const especieDe = (r) => REPARTO.findIndex((hasta) => r < hasta)
-/** Si la casa o el árbol está entero en la época `e` (fraccionaria mientras pasa la ola). */
-export const viveEn = ({ nace, muere }, e) => vivo(nace, muere, e) > 0.999
+
+/**
+ * La época de un lugar es `{ de, a, frente }`: de cuál a cuál va la línea de tiempo y cuánto pasó por ahí el frente de la ola
+ * (0…1). Un valor que cambia con ella va del de una al de la otra sin tocar los de en medio, como en src/shader/vertice.js.
+ */
+const entreEpocas = ({ de, a, frente }, valorEn) => { const desde = valorEn(de); return desde + (valorEn(a) - desde) * frente }
+const laQueRige = ({ de, a, frente }) => (frente < 0.5 ? de : a)
+/** Si la casa o el árbol está entero ahí. Lo que solo existió en épocas de en medio se levanta y se hunde en la ola: no cuenta. */
+export const viveEn = ({ nace, muere }, epoca) => vivo(nace, muere, entreEpocas(epoca, (e) => e)) > 0.999 && visibleEn(nace, muere, laQueRige(epoca))
+/** Si nada cambió de una a otra. */
+export const mismaEpoca = (p, q) => p.de === q.de && p.a === q.a && p.frente === q.frente
 
 /**
  * La lista de perchasDeCasas (src/guacamayas/perchas-casas.js), con nombres: las dos puntas `a` y `b` (la y, desde el pie de
@@ -50,7 +59,7 @@ const llevaPretil = (estilo) => estilo >= 1 && estilo <= 3 // conPretil, en src/
  */
 export function perchaDeCasa({ a, b, ancla, nace, muere, semilla, pisos, historia, frente }) {
   const x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2
-  const escalaPisos = (epoca) => historiaEnEpoca(historia, epoca).pisos / Math.max(pisos, 1)
+  const escalaPisos = (epoca) => entreEpocas(epoca, (e) => historiaEnEpoca(historia, e).pisos) / Math.max(pisos, 1)
   const comun = { x, z, a, b, ancla, nace, muere, semilla, escalaPisos }
   const id = `${Math.round(x * 10)},${Math.round(z * 10)},${nace}`
   if (!frente) {
@@ -61,12 +70,13 @@ export function perchaDeCasa({ a, b, ancla, nace, muere, semilla, pisos, histori
     }
   }
   const { n: [nx, nz], vuelo, caida, pretil } = frente, afuera = Math.max(0, vuelo - AL_BORDE_M)
-  const conPretil = (epoca) => pretil > 0 && llevaPretil(historiaEnEpoca(historia, epoca).estilo)
+  const conPretil = (e) => (pretil > 0 && llevaPretil(historiaEnEpoca(historia, e).estilo) ? 1 : 0)
+  const alero = [nx * afuera, nz * afuera, vuelo > 0 ? (-caida * afuera) / vuelo : 0]
   return {
     ...comun, id: `f${id}`, tipo: 'frente', inclina: ERGUIDA, rumbo: Math.atan2(-nx, -nz), conAves: sorteoDe(semilla + 0.9) < CON_AVES,
-    deVuelta: (epoca) => (conPretil(epoca) ? 0.5 : 0),
-    /** Cuánto se aparta la percha de la pared, hacia la calle, y cuánto sube sobre ella. */
-    borde: (epoca) => (conPretil(epoca) ? [0, 0, pretil] : [nx * afuera, nz * afuera, vuelo > 0 ? (-caida * afuera) / vuelo : 0]),
+    deVuelta: (epoca) => 0.5 * conPretil(laQueRige(epoca)),
+    /** Cuánto se aparta la percha de la pared, hacia la calle, y cuánto sube sobre ella: del filo del alero a lo alto del pretil. */
+    borde: (epoca) => { const p = entreEpocas(epoca, conPretil); return alero.map((v, k) => v * (1 - p) + (k === 2 ? pretil * p : 0)) },
   }
 }
 

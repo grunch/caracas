@@ -3,6 +3,9 @@ import { describe, test, expect } from 'vitest'
 import { perchaDeCasa, perchasDeArboles, crearPerchero, posadasEn, puntoDePosada, rumboDePosada, viveEn } from '../../../src/guacamayas/perchas.js'
 import { empacarHistoria } from '../../../src/historia-casa.js'
 
+/** La época `e` de un lugar; con decimales, a mitad de la ola que va a la siguiente. */
+const en = (e) => ({ de: Math.floor(e), a: Math.ceil(e), frente: e - Math.floor(e) })
+
 const cumbrera = (extra = {}) => ({
   a: [0, 6, 0], b: [10, 6, 0], ancla: [5, 4], nace: 1, muere: 0, semilla: 321, pisos: 1, historia: [...empacarHistoria(Array(6).fill(16)), 0], frente: null, ...extra,
 })
@@ -19,7 +22,7 @@ describe('una percha en una cumbrera', () => {
       const p = perchaDeCasa(cumbrera({ semilla }))
       const aves = posadasEn(p)
       expect(aves.length).toBeGreaterThanOrEqual(1)
-      const xs = aves.map((a) => puntoDePosada(p, a, { epoca: 1, suelo: () => 0 })).map(([x, y, z]) => {
+      const xs = aves.map((a) => puntoDePosada(p, a, { epoca: en(1), suelo: () => 0 })).map(([x, y, z]) => {
         expect(y).toBeCloseTo(6, 1); expect(z).toBeCloseTo(0, 6)
         expect(x).toBeGreaterThan(0.3); expect(x).toBeLessThan(9.7)
         return x
@@ -33,8 +36,15 @@ describe('una percha en una cumbrera', () => {
     const p = perchaDeCasa(cumbrera({ historia: [...empacarHistoria([16, 16, 32, 32, 32, 32]), 0] }))
     const ave = { ...posadasEn(p)[0], t: 0.5 }
     // de un extremo, la base es la del ancla (1); del otro, el terreno menos lo que la casa puede quedar enterrada (4 − 1,3)
-    expect(puntoDePosada(p, ave, { epoca: 1, suelo })[1]).toBeCloseTo((1 + 2.7) / 2 + 6, 5)
-    expect(puntoDePosada(p, ave, { epoca: 2, suelo })[1]).toBeCloseTo((1 + 2.7) / 2 + 12, 5)
+    expect(puntoDePosada(p, ave, { epoca: en(1), suelo })[1]).toBeCloseTo((1 + 2.7) / 2 + 6, 5)
+    expect(puntoDePosada(p, ave, { epoca: en(2), suelo })[1]).toBeCloseTo((1 + 2.7) / 2 + 12, 5)
+  })
+
+  test('mientras pasa la ola sube con el tejado: de los pisos de una época a los de la otra, sin tocar los de en medio', () => {
+    const p = perchaDeCasa(cumbrera({ historia: [...empacarHistoria([16, 16, 48, 48, 32, 32]), 0] })) // 1, 1, 3, 3, 2 y 2 pisos
+    const alto = (epoca) => puntoDePosada(p, { t: 0.5 }, { epoca, suelo: () => 0 })[1]
+    expect([0, 0.25, 0.5, 1].map((frente) => alto({ de: 1, a: 4, frente }))).toEqual([6, 7.5, 9, 12].map((v) => expect.closeTo(v, 5)))
+    expect(alto({ de: 4, a: 1, frente: 0.25 })).toBeCloseTo(10.5, 5)
   })
 
   test('siempre las mismas aves en la misma percha; casi todas, azul y amarillo', () => {
@@ -56,11 +66,11 @@ describe('una percha en el frente de una casa', () => {
   test('con alero, en su borde, de espaldas a la calle: la cola cuelga por fuera', () => {
     const p = frente({ historia })
     for (const ave of posadasEn(p)) {
-      const [x, y, z] = puntoDePosada(p, ave, { epoca: 1, suelo: () => 0 })
+      const [x, y, z] = puntoDePosada(p, ave, { epoca: en(1), suelo: () => 0 })
       expect(x).toBeGreaterThan(0.3); expect(x).toBeLessThan(9.7)
       expect(z).toBeLessThan(-0.45); expect(z).toBeGreaterThan(-0.6)
       expect(y).toBeGreaterThan(4.3); expect(y).toBeLessThan(4.4)
-      expect(Math.cos(rumboDePosada(p, ave, 1))).toBeGreaterThan(0.9) // hacia la casa, +z
+      expect(Math.cos(rumboDePosada(p, ave, en(1)))).toBeGreaterThan(0.9) // hacia la casa, +z
     }
   })
 
@@ -69,24 +79,39 @@ describe('una percha en el frente de una casa', () => {
     for (let semilla = 0; semilla < 80; semilla++) {
       const p = frente({ historia, semilla })
       for (const ave of posadasEn(p)) {
-        const [, y, z] = puntoDePosada(p, ave, { epoca: 4, suelo: () => 0 })
+        const [, y, z] = puntoDePosada(p, ave, { epoca: en(4), suelo: () => 0 })
         expect(z).toBeCloseTo(0, 5); expect(y).toBeCloseTo(5.35, 5)
-        mira[Math.cos(rumboDePosada(p, ave, 4)) < 0 ? 'calle' : 'casa']++
+        mira[Math.cos(rumboDePosada(p, ave, en(4))) < 0 ? 'calle' : 'casa']++
       }
     }
     expect(mira.calle).toBeGreaterThan(20); expect(mira.casa).toBeGreaterThan(20)
   })
 
+  test('cuando el pretil sube con la ola, pasan del filo del alero a lo alto del pretil sin saltar', () => {
+    const p = frente({ historia }), donde = (f) => puntoDePosada(p, { t: 0.5 }, { epoca: { de: 1, a: 4, frente: f }, suelo: () => 0 })
+    const [, alero, filo] = donde(0), [, encima, muro] = donde(1)
+    expect(encima - alero).toBeGreaterThan(0.9)
+    expect(donde(0.5)).toEqual([5, (alero + encima) / 2, (filo + muro) / 2].map((v) => expect.closeTo(v, 5)))
+  })
+
   test('sin alero ni pretil, en lo alto de la pared', () => {
     const p = frente({ frente: { n: [0, -1], vuelo: 0, caida: 0, pretil: 0 } })
-    expect(puntoDePosada(p, { t: 0.5 }, { epoca: 1, suelo: () => 0 })).toEqual([5, 4.6, 0].map((v) => expect.closeTo(v, 5)))
+    expect(puntoDePosada(p, { t: 0.5 }, { epoca: en(1), suelo: () => 0 })).toEqual([5, 4.6, 0].map((v) => expect.closeTo(v, 5)))
   })
 })
 
 test('viveEn: la casa tiene que estar entera en pie en esa época', () => {
   const p = { nace: 2, muere: 5 }
-  expect([1, 1.7, 2, 3, 4.4, 4.8, 5].map((e) => viveEn(p, e))).toEqual([false, false, true, true, true, false, false])
-  expect(viveEn({ nace: 1, muere: 0 }, 6)).toBe(true)
+  expect([1, 1.7, 2, 3, 4.4, 4.8, 5].map((e) => viveEn(p, en(e)))).toEqual([false, false, true, true, true, false, false])
+  expect(viveEn({ nace: 1, muere: 0 }, en(6))).toBe(true)
+})
+
+test('viveEn: la casa que solo existió en épocas de en medio no recibe a nadie mientras la ola salta sobre ellas', () => {
+  const deEnMedio = { nace: 2, muere: 4 }, queSigue = { nace: 1, muere: 0 }
+  for (const frente of [0, 0.2, 0.3, 0.4, 0.5, 0.8, 1]) { // de 1772 a 1946: en 0,3 rige la 2,5
+    expect(viveEn(deEnMedio, { de: 1, a: 6, frente })).toBe(false)
+    expect(viveEn(queSigue, { de: 1, a: 6, frente })).toBe(true)
+  }
 })
 
 describe('las perchas en los árboles', () => {
@@ -104,7 +129,7 @@ describe('las perchas en los árboles', () => {
 
   test('arriba de la copa: lo seguro lo pone la página y lo que sortea el árbol, el shader', () => {
     const [p] = perchasDeArboles([grupo(1000)], { una: 0.05 })
-    const [, y] = puntoDePosada(p, { t: 0.5 }, { epoca: 1, suelo: () => 100 })
+    const [, y] = puntoDePosada(p, { t: 0.5 }, { epoca: en(1), suelo: () => 100 })
     expect(y - 100).toBeGreaterThan(p.radio * 2); expect(y - 100).toBeLessThan(p.radio * 2.7)
     expect(p.altoCopa).toBeGreaterThan(p.radio * 0.5); expect(p.altoCopa).toBeLessThan(p.radio * 0.75)
   })

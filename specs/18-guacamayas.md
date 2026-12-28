@@ -89,7 +89,8 @@ Fotos que se miraron para las formas y los colores. No se copió ninguna ni viaj
 Poco más de la mitad tiene aves, casi siempre una pareja. Todo sale de la semilla de la casa o del árbol: son siempre las
 mismas. Existen solo mientras su casa está en pie en la época que se mira; si la casa se hunde al cambiar de época, echan a
 volar. La altura es la que dibuja el sombreador (`src/shader/vertice.js`): la base de la casa en la cuesta y los pisos que
-tiene en esa época. En la cumbrera el cuerpo se tiende para que la cola siga al otro faldón. En el filo del tejado miran a la casa
+tiene en esa época. Si al cambiar de época la casa crece o baja, suben y bajan con el tejado; las que venían a posarse ahí
+siguen de largo. En la cumbrera el cuerpo se tiende para que la cola siga al otro faldón. En el filo del tejado miran a la casa
 y la cola cuelga sobre la calle: desde la acera, el tejado tapa la cumbrera y es ahí donde se ven.
 
 Están hechas a la gente y se dejan mirar de cerca. Se espantan a 4 m, o antes si algo viene rápido, como la avioneta.
