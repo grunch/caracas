@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { clasificar, cambiosDelPR, esPila, propuestaDelPR, seleccionar } from '../../tools/ci/plan.mjs'
-import { decidir, validarDestino } from '../../tools/ci/resultado.mjs'
+import { ajustarPila, decidir, validarDestino } from '../../tools/ci/resultado.mjs'
 import { comprobarTandas } from '../../tools/ci/repartir.mjs'
 import { tiempos } from '../../tools/ci/serie.mjs'
 
@@ -114,4 +114,17 @@ test('el mismo commit en la pila y al apuntar a main produce dos planes distinto
   expect(decidir(propuestaMain, destino).tandas).toHaveLength(8)
   expect((await propuestaDelPR(evento, contexto, async () => { throw Error('HTTP 403') })).perfil).toBe('completo')
   expect((await propuestaDelPR(evento, contexto, ruta => ruta.startsWith('?') ? [] : leer(ruta))).perfil).toBe('completo')
+})
+
+test('una pila que tardaría más en dos tandas que el plan completo recupera toda la suite', () => {
+  const archivos = Array.from({ length: 16 }, (_, i) => 'spec-' + i)
+  const pesos = Object.fromEntries(archivos.map(f => [f, 60]))
+  const parcial = elegir => ({ perfil: 'parcial', archivos: elegir, tandas: [1, 2] })
+  const corto = parcial(archivos.slice(0, 3))
+  expect(ajustarPila(corto, env, archivos, pesos)).toEqual(corto)
+  expect(ajustarPila(parcial(archivos.slice(0, 9)), env, archivos, pesos)).toEqual({
+    perfil: 'completo', archivos: [], tandas: [1, 2, 3, 4, 5, 6, 7, 8],
+  })
+  expect(ajustarPila(corto, env, archivos, null).perfil).toBe('completo')
+  expect(ajustarPila(corto, { ...env, CI_REPARTO: 'nativo' }, archivos, pesos).perfil).toBe('completo')
 })

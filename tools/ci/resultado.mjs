@@ -1,4 +1,4 @@
-import { TANDAS, TANDAS_PR, comprobarIds, numeros } from './repartir.mjs'
+import { TANDAS, TANDAS_PR, comprobarIds, numeros, repartir } from './repartir.mjs'
 import { seleccionar } from './plan.mjs'
 
 const destinoPreliminar = env => env.GITHUB_EVENT_NAME === 'pull_request' &&
@@ -15,8 +15,26 @@ export function decidir(propuesta, env) {
       propuesta.perfil === 'parcial' && propuesta.archivos.length) {
     return { perfil: 'parcial', archivos: propuesta.archivos, tandas: [1, 2] }
   }
-  const cantidad = pr && env.CI_TANDAS !== String(TANDAS) ? TANDAS_PR : TANDAS
+  return planCompleto(env)
+}
+
+function planCompleto(env) {
+  const cantidad = env.GITHUB_EVENT_NAME === 'pull_request' && env.CI_TANDAS !== String(TANDAS) ? TANDAS_PR : TANDAS
   return { perfil: 'completo', archivos: [], tandas: numeros(cantidad) }
+}
+
+// Una pila que cambia muchas specs puede tardar más en dos máquinas que en ocho.
+// Estimar los dos máximos con el mismo reparto por archivo que ejecuta Playwright.
+export function ajustarPila(plan, env, archivos, pesos) {
+  if (plan.perfil !== 'parcial') return plan
+  const completo = planCompleto(env)
+  if (env.CI_REPARTO === 'nativo' || !archivos.length || plan.archivos.some(f => !archivos.includes(f))) return completo
+  const maximo = (rutas, tandas) => {
+    const grupos = repartir(rutas, pesos, tandas.length)
+    return grupos ? Math.max(...grupos.map(g => g.segundos)) : null
+  }
+  const corto = maximo(plan.archivos, plan.tandas)
+  return corto && corto <= maximo(archivos, completo.tandas) ? plan : completo
 }
 
 // Comprobar otra vez en el job final, independientemente del planificador.
