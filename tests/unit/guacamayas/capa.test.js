@@ -3,7 +3,7 @@ import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { InstancedBufferGeometry, InstancedBufferAttribute, PerspectiveCamera, Texture } from 'three'
-import { crearCapaGuacamayas } from '../../../src/guacamayas/capa.js'
+import { crearCapaGuacamayas, leerDeAPoco } from '../../../src/guacamayas/capa.js'
 import { MALLAS } from '../../../src/guacamayas/malla.js'
 import { CAMPOS_PERCHA } from '../../../src/guacamayas/perchas.js'
 import { empacarHistoria } from '../../../src/historia-casa.js'
@@ -183,12 +183,26 @@ test('fijar pone las aves que se le digan, quietas, y null las suelta', () => {
   expect(c.estado().aves).toHaveLength(0)
 })
 
-test('no entra en el JS con que abre el sitio: llega con un import()', () => {
+test('lee las perchas de toda la ciudad sin congelar la página: cede el hilo cada pocos milisegundos y no se salta ninguna', async () => {
+  let t = 0, seguido = 0, mayor = 0, cedio = 0
+  const leidas = [], listas = Array.from({ length: 40 }, (_, k) => k)
+  const leer = (lista) => { leidas.push(lista); t += 2; seguido += 2; mayor = Math.max(mayor, seguido) }
+  await leerDeAPoco(listas, leer, { ahora: () => t, ceder: async () => { cedio++; seguido = 0; t += 30 } })
+  expect(leidas).toEqual(listas)
+  expect(mayor).toBeLessThanOrEqual(6)
+  expect(cedio).toBeGreaterThan(10)
+  // lo que es rápido no cede de más: cada vez que cede, el navegador puede tardar unos milisegundos en volver
+  cedio = 0
+  await leerDeAPoco(listas, () => { t += 0.05 }, { ahora: () => t, ceder: async () => { cedio++ } })
+  expect(cedio).toBeLessThanOrEqual(1)
+})
+
+test('no entra en el JS con que abre el sitio: llega con un import(), cuando ya están todas las casas y no las atrasa', () => {
   const leer = (ruta) => readFileSync(ruta, 'utf8')
   const entrada = alcanzables(`${SRC}main.js`, leer, { hojas: [`${SRC}hitos/livianos.js`] })
   expect(entrada.size).toBeGreaterThan(50)
   expect([...entrada].filter((r) => r.includes('/guacamayas/'))).toEqual([])
-  expect(leer(`${SRC}main.js`)).toMatch(/import\('\.\/guacamayas\/capa\.js'\)/)
+  expect(leer(`${SRC}main.js`)).toMatch(/\bcasasPedidas\.then\(\(\) => import\('\.\/guacamayas\/capa\.js'\)\)/)
 })
 
 test('no comparte módulo con el worker que busca las perchas: sería otro trozo del build, y otra huella en el service worker', () => {

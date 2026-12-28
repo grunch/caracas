@@ -344,11 +344,10 @@ const [graficos, detalleColonial, torre, entorno] = await import('./graficos/cap
 if (detalleColonial) scene.add(detalleColonial.grupo)
 if (torre) scene.add(...torre.grupos)
 
-// --- las guacamayas (specs/18-guacamayas.md): la capa llega con un import() después de las casas del centro, y nunca en
-// calidad mínima; mientras tanto se guardan sus perchas, que vienen con cada baldosa ---
+// --- las guacamayas (specs/18-guacamayas.md): la capa llega con un import() cuando ya están todas las casas, para no
+// atrasarlas, y nunca en calidad mínima; mientras tanto se guardan sus perchas, que vienen con cada baldosa ---
 let guacamayas = null
-let perchasEnEspera = []
-const llegaronPerchas = (lista) => { if (guacamayas) guacamayas.perchas(lista); else perchasEnEspera?.push(lista) }
+let perchas = minimo ? null : []
 const PARTES_DEL_PAK = { vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, historia1946: Uint8Array, marcos: Float32Array, alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array }
 /** Una baldosa de casas que llega (del pak del centro o del entero): la que ya está no se agrega dos veces. */
 function llegoBaldosa(baldosa) {
@@ -356,7 +355,7 @@ function llegoBaldosa(baldosa) {
   detalleColonial?.agregar(baldosa.paquete)
   torre?.agregar(baldosa.paquete)
   casas.agregar(baldosa)
-  llegaronPerchas(baldosa.perchas)
+  perchas?.push(baldosa.perchas)
   olaMax = Math.max(olaMax, casas.alcance + 400)
   pedirCuadro(3)
 }
@@ -893,18 +892,15 @@ function pedirTranviasMov(epoca) {
   }).catch((e) => { tranviasMovPedidos = null; console.warn(`tranvías: ${e.message}`) })
 }
 pedirTranviasMov(PRIMERA_EPOCA)
-if (minimo) perchasEnEspera = null
-else primerasCasasPedidas.then(() => import('./guacamayas/capa.js')).then((m) => m.cargarCapaGuacamayas({
-  U: ciudad.U, suelo: (x, z) => (relieve ? alturaDelTerreno(x, z) : 0), pedirCuadro, liviano, porSoftware, altoPx: () => renderer.domElement.height,
+if (!minimo) casasPedidas.then(() => import('./guacamayas/capa.js')).then((m) => m.cargarCapaGuacamayas({
+  perchas, U: ciudad.U, suelo: (x, z) => (relieve ? alturaDelTerreno(x, z) : 0), pedirCuadro, liviano, porSoftware, altoPx: () => renderer.domElement.height,
   quieto: ['capture', 'vitrina', 'quieto'].some((p) => params.has(p)),
   reducirMovimiento: () => sinAnimar.matches, pestañaVisible: () => document.visibilityState === 'visible',
 })).then((capa) => {
   guacamayas = capa
-  perchasEnEspera.forEach(capa.perchas)
-  perchasEnEspera = null
   scene.add(capa.grupo)
   pedirCuadro(2)
-}).catch((e) => { perchasEnEspera = null; console.warn(`guacamayas: ${e.message}`) })
+}).catch((e) => console.warn(`guacamayas: ${e.message}`)).finally(() => { perchas = null })
 sinAnimar.addEventListener('change', () => { pedirTrenes(); pedirTranviasMov(lineaDeTiempo?.actual); pedirCuadro(2) })
 
 // --- la vitrina (T71): embebido en edificios.html, el visor obedece las órdenes del mismo origen (src/vitrina.js) ---

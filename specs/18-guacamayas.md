@@ -120,7 +120,8 @@ dibujando siempre. Por eso:
 - hay como mucho 12 en el aire y 56 posadas a la vista (6 y 20 en liviano), en cuatro llamadas de dibujo. Solo las ocho más
   cercanas usan la malla con cada pluma;
 - no arrojan sombra: el mapa de sombras se rehace cuando cambia la ciudad, no a cada aletazo. Sí la reciben;
-- la capa se pide después de las casas, con su propio `import()`: no entra en el JS de entrada;
+- la capa se pide cuando ya están todas las casas, con su propio `import()`: no entra en el JS de entrada ni atrasa la
+  ciudad (pedida con las primeras casas, la última llegaba unos 150 ms después);
 - en la calidad mínima no se piden. Con «reducir movimiento», `?quieto`, `?capture` o dibujo por software se quedan posadas y
   quietas.
 

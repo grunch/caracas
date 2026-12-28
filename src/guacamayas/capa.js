@@ -29,14 +29,30 @@ const PIXELES_DE_CERCA = 110 // la malla con cada pluma, desde este largo en pan
 const PLUMA_POR_PLUMA = 8 // cuántas así, como mucho
 const PEDIDO_MAXIMO_S = 0.1 // un cuadro que tardó más no hace saltar a nadie
 const HINCHADA_M = 60 // lo que cada casa se atrasa en la ola (src/shader/vertice.js)
+const SEGUIDO_MS = 5 // lo que se leen perchas sin soltar el hilo
 
 export const topesDe = (liviano) => TOPES[liviano ? 'liviano' : 'completo']
 const filasDe = (liviano) => topesDe(liviano).vuelo + topesDe(liviano).posadas
 
-/** Baja los archivos del ave y arma la capa. Las mismas opciones que crearCapaGuacamayas. */
-export async function cargarCapaGuacamayas(opciones) {
+const cederElHilo = () => new Promise((ok) => setTimeout(ok))
+
+/** Pasa cada lista por `leer`, soltando el hilo cada SEGUIDO_MS: todas las de la ciudad juntas son un tirón en un teléfono. */
+export async function leerDeAPoco(listas, leer, { ceder = cederElHilo, ahora = () => performance.now() } = {}) {
+  let desde = ahora()
+  for (const lista of listas) {
+    leer(lista)
+    if (ahora() - desde < SEGUIDO_MS) continue
+    await ceder()
+    desde = ahora()
+  }
+}
+
+/** Baja los archivos del ave, arma la capa y lee `perchas`, las listas de todas las baldosas. Lo demás, como crearCapaGuacamayas. */
+export async function cargarCapaGuacamayas({ perchas, ...opciones }) {
   const recursos = await cargarGuacamaya({ cuantas: filasDe(opciones.liviano), anisotropia: opciones.liviano ? 2 : 4 })
-  return crearCapaGuacamayas({ ...opciones, recursos })
+  const capa = crearCapaGuacamayas({ ...opciones, recursos })
+  await leerDeAPoco(perchas, capa.perchas)
+  return capa
 }
 
 /**

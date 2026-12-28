@@ -88,20 +88,23 @@ const altoDeCopa = (s) => 2.6 + 0.16 * Math.sin(s) * Math.sin(1.7 * s) + 0.1 * M
  * alto de un sorteo que solo conoce la GPU: aquí va lo seguro, y `altoCopa` es lo que el vértice le puede sumar.
  */
 export function perchasDeArboles(grupos, { una = UNA_COPA_DE_CADA } = {}) {
-  return grupos.filter((g) => !g.silvestre).flatMap(({ cerca }) => {
+  const perchas = []
+  for (const { cerca } of grupos.filter((g) => !g.silvestre)) {
     const m = cerca.instanceMatrix.array, vida = cerca.geometry.attributes.aArbol.array
-    return Array.from({ length: cerca.count }, (_, i) => i).flatMap((i) => {
+    for (let i = 0; i < cerca.count; i++) { // son decenas de miles, de una vez: sin un arreglo por árbol
       const radio = m[i * 16], x = m[i * 16 + 12], z = m[i * 16 + 14], semilla = vida[i * 4 + 2]
+      if (radio < COPA_MINIMA_M) continue
       const sorteo = sorteoDe(x * 0.37 + z * 1.13 + semilla)
-      if (radio < COPA_MINIMA_M || sorteo >= una) return []
+      if (sorteo >= una) continue
       const alto = altoDeCopa(semilla) * radio
-      return [{
+      perchas.push({
         id: `a${Math.round(x * 10)},${Math.round(z * 10)},${vida[i * 4]}`, tipo: 'copa', x, z, radio, alto: 0.9 * alto, altoCopa: 0.25 * alto, semillaCopa: semilla,
         nace: vida[i * 4], muere: vida[i * 4 + 1], semilla: Math.round(sorteo * 1e6), inclina: 0.12, rumbo: sorteoDe(x + z) * 2 * Math.PI,
         conAves: sorteoDe(x - z) < CON_AVES, deVuelta: () => 0.14,
-      }]
-    })
-  })
+      })
+    }
+  }
+  return perchas
 }
 
 /** Cuántos metros de percha hay para pararse. */
