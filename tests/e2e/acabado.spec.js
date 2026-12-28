@@ -62,13 +62,20 @@ test('el acabado está prendido: la escena pasa por su textura y llega a la pant
   expect(medidas.profundidad).toBe(true)
   expect(medidas.claro).toBeGreaterThan(150) // la pantalla no queda en negro: el papel del plano llega al canvas
 
-  // la luz de la escena y el uniform de los shaders apuntan igual, a 21,7° sobre el horizonte en la visita física
+  // la luz de la escena y el uniform de los shaders apuntan igual, a 21,7° sobre el horizonte en la visita
+  // física (#1073). La copa y sus ramas reciben el mismo sol que las casas.
+  await page.waitForFunction(() => window.lab.arboles)
   const sol = await page.evaluate(() => {
-    const { scene, ciudad } = window.lab
+    const { scene, ciudad, arboles } = window.lab
     const luz = scene.children.find((o) => o.isDirectionalLight)
-    return { luz: luz.position.clone().normalize().toArray(), uniforme: ciudad.U.uSol.value.toArray() }
+    const ramaje = arboles.getObjectByName('ramaje')
+    return {
+      luz: luz.position.clone().normalize().toArray(), uniforme: ciudad.U.uSol.value.toArray(),
+      compartido: [arboles, ramaje].every(m => m.material.uniforms.uSol === ciudad.U.uSol),
+    }
   })
   for (let i = 0; i < 3; i++) expect(sol.luz[i]).toBeCloseTo(sol.uniforme[i], 6)
+  expect(sol.compartido).toBe(true)
   expect(Math.asin(sol.uniforme[1]) * 180 / Math.PI).toBeCloseTo(21.7, 1)
   expect(errores).toEqual([])
 })
@@ -79,6 +86,7 @@ test('con ?sombras=512 el mapa de sombras se dibuja (también por software), sus
   // con la ciudad acostada no hay sombras: ni mapa ni lectura, y WebGL no se queja del mapa vacío
   expect(await page.evaluate(() => { window.lab.acabado.dibujar(); return [window.lab.acabado.estado.cuadrosDeSombra, window.lab.ciudad.U.uSombra.value.x] })).toEqual([0, 0])
   expect(await dibujarYRevisar(page)).toMatchObject({ error: 0, rotos: 0 })
+  await page.waitForFunction(() => window.lab.hitos && window.lab.arboles)
   await conSombras(page)
   expect(await dibujarYRevisar(page)).toMatchObject({ error: 0, rotos: 0 })
   const luz = await page.evaluate(() => {
@@ -96,6 +104,7 @@ test('con ?sombras=512 el mapa de sombras se dibuja (también por software), sus
   expect(luz.mapa).toBe(true)
   expect(luz.lado).toBe(512)
   expect(luz.tiran).toContain('hitos')
+  expect(luz.tiran).toContain('arboles')
 
   // el mapa no se rehace si nada cambió, y sí cuando la cámara se mueve
   const cuenta = await page.evaluate(() => {
@@ -144,7 +153,8 @@ test('cada techo deja el id de su casa en el alfa del cuadro (de ahí el contorn
     cam.jump({ x: 0, z: 0, dist: 900, yaw: 0.3, pitch: 0.9 })
     acabado.dibujar()
     const { width, height } = acabado.destino
-    // WebGL2 admite RGBA/FLOAT para leer RGBA16F. En sRGB cada canal ya es un byte.
+    // En la visita física el destino puede ser RGBA16F: leerlo como bytes deja todo el búfer a cero y confunde
+    // los techos con el suelo. WebGL2 admite RGBA/FLOAT para leer RGBA16F. En sRGB cada canal ya es un byte.
     const { hdr } = acabado.estado
     const gl = renderer.getContext()
     const px = hdr ? new Float32Array(width * height * 4) : new Uint8Array(width * height * 4)

@@ -70,11 +70,27 @@ describe('crearArboles', () => {
 
   test('la de lejos es la copa sola en 20 triángulos; la de cerca, el árbol entero; comparten sus instancias', () => {
     const g = deVida(3)
-    expect(g.lejos.geometry.attributes.position.count).toBe(60)
-    expect(g.cerca.geometry.attributes.position.count).toBe(270)
+    expect(g.lejos.geometry.index.count).toBe(60)
+    expect(g.lejos.geometry.attributes.position.count).toBe(12)
+    expect(g.cerca.geometry.index.count).toBe(270)
+    expect(g.cerca.geometry.attributes.position.count).toBeLessThanOrEqual(60)
     expect([...new Set(g.lejos.geometry.attributes.aParte.array)]).toEqual([0]) // sin tronco
     expect(g.lejos.instanceMatrix).toBe(g.cerca.instanceMatrix)
     expect(g.lejos.geometry.attributes.aArbol).toBe(g.cerca.geometry.attributes.aArbol)
+  })
+
+  test('la copa entera tiene varios volúmenes, cabe en su radio y conserva la percha central', () => {
+    const { position: p, normal, aParte } = deVida(3).cerca.geometry.attributes
+    const cimas = new Set()
+    for (let i = 0; i < p.count; i++) {
+      if (aParte.getX(i) !== 0) continue
+      expect(Math.hypot(p.getX(i), p.getZ(i))).toBeLessThanOrEqual(1)
+      expect(p.getY(i)).toBeLessThanOrEqual(2.6)
+      if (normal.getY(i) > .999) cimas.add(p.getY(i).toFixed(3))
+      if (p.getY(i) > 2.599) expect(Math.hypot(p.getX(i), p.getZ(i))).toBeLessThan(.001)
+    }
+    expect(cimas.has('2.600')).toBe(true)
+    expect(cimas.size).toBeGreaterThanOrEqual(4)
   })
 
   test('desde el sol, las dos tiran sombra con la copa simple y solo dentro del alcance corto (#422 B2)', () => {
