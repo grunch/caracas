@@ -862,6 +862,13 @@ const marcasPedidas = import('./marcas-del-mapa.js').then((m) => {
   marcas.ponerMarcas(marcasDelMapa)
   pedirCuadro(2)
 }).catch((e) => console.warn(`marcas: ${e.message}`))
+// los carteles son DOM: para que no se vean por delante de lo que los tapa, se mide contra la profundidad del cuadro
+let tapadas = null
+Promise.all([import('./marcas-tapadas.js'), hitosConHuellas()]).then(([m, hitos]) => {
+  tapadas = m.crearTapadas({ renderer, huellas: m.huellasEnMundo(hitos, coords), alCambiar: () => pedirCuadro(2) })
+  marcas.ponerTapada(tapadas.tapada)
+  pedirCuadro(2)
+}).catch((e) => console.warn(`marcas tapadas: ${e.message}`))
 // --- las fichas: al abrir una marca, el panel con sus nombres, su texto por época y sus fotos (src/ficha-panel.js) ---
 // las partes de las fichas, en reposo después de las casas del centro: con la red lenta le quitaban ancho de banda
 // al pak del centro y a las marcas (#663; esperar solo a que baje el pak no adelanta la ola, specs/10 § 8)
@@ -1152,7 +1159,10 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   if(hitosSilencio)hitosSilencio.visible=uEpocaA.value>=6||(uOlaEpoca.value<OLA_EPOCA_MAX_M&&uEpocaDe.value>=6)
   if(hitosSilencioLejos)hitosSilencioLejos.visible=hitosSilencio.visible
   if (laboratorio) laboratorio.dibujar()
-  else acabado.dibujar()
+  else {
+    acabado.dibujar()
+    if (marcas.prendida) tapadas?.medir({ cuadro: acabado.destino, candidatas: marcas.candidatas, camera, vista: { ancho: innerWidth, alto: innerHeight } })
+  }
   medicion?.cuadro(performance.now())
 })
 
@@ -1170,6 +1180,7 @@ window.lab = {
   renderer, scene, camera, cam, cielo, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
+  get tapadas() { return tapadas },
   get casasListas() { return casasListas },
   graficos, torre,
   medicion,
