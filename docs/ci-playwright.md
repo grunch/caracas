@@ -45,9 +45,9 @@ Se usaron los cinco informes de cada push exitoso a `main` de 51983971410, 52036
 
 Duración máxima simulada en segundos, conservando el tiempo por archivo del informe de validación. Los archivos íntegramente omitidos cuentan con cero segundos. Se excluyen la cola y la preparación.
 
-| Push reservado | 5 anteriores | 5 nuevos | 8 anteriores | 8 nuevos |
+| Push reservado | 6 con pesos anteriores | 6 con pesos nuevos | 8 con pesos anteriores | 8 con pesos nuevos |
 |---|---:|---:|---:|---:|
-| [52317701054](https://github.com/grunch/caracas/actions/runs/52317701054) | 2772 | 1732 | 1326 | 1287 |
-| [52359373533](https://github.com/grunch/caracas/actions/runs/52359373533) | 1914 | 1875 | 1203 | 1125 |
+| [52317701054](https://github.com/grunch/caracas/actions/runs/52317701054) | 1627 | 1606 | 1326 | 1287 |
+| [52359373533](https://github.com/grunch/caracas/actions/runs/52359373533) | 1579 | 1548 | 1203 | 1125 |
 
 Estas simulaciones no predicen la velocidad de cada máquina. Para evaluar el cambio en vivo, separar los perfiles, las ejecuciones concurrentes y los reintentos. Comparar desde creación hasta resultado, tiempo al primer fallo, consumo por fusión, cancelaciones, omisiones y topes de tiempo. En pilas, medir también hasta la fusión del último PR. Si con ocho tandas empeora el p95 en ráfagas o el coste por suite sube más del 5 %, volver a seis y revisar la cola.
