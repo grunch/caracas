@@ -1,0 +1,51 @@
+import { VISTA_CENTRO } from './arranque.js'
+
+export const accionPlaza = (epoca, dentro) => dentro ? 'Ver crecer la ciudad'
+  : epoca < 3 ? 'Explorar el mercado' : 'Explorar la Plaza Bolívar'
+
+/** La diagonal de la manzana, con las arcadas y un borde libre, ocupa unos 134 m.
+ * En vertical manda el ancho. En apaisado, el espacio entre la fecha y los mandos. */
+export function vistaPlaza(ancho, alto, arriba, abajo) {
+  const focal = alto / (2 * Math.tan(Math.PI / 15))
+  const dist = Math.max(310, 134 * focal / Math.max(1, ancho), 105 * focal / Math.max(1, alto - arriba - abajo))
+  return { x: 7, z: -13, dist, yaw: -.72, pitch: .60 }
+}
+
+export function visitaPlaza({ cam, camera, levantar, sinAnimar }) {
+  const boton = document.getElementById('visitar-plaza')
+  const epocas = document.getElementById('epocas')
+  const barra = document.getElementById('botones')
+  let activa = false, epoca = 1, anterior, encuadre
+  const encuadrar = () => vistaPlaza(innerWidth, innerHeight,
+    epocas.getBoundingClientRect().bottom, innerHeight - barra.getBoundingClientRect().top)
+  function rotular() { boton.textContent = accionPlaza(epoca, activa) }
+  boton.addEventListener('click', () => {
+    activa = !activa
+    document.body.classList.toggle('en-plaza', activa)
+    rotular()
+    if (activa) {
+      anterior = { ...VISTA_CENTRO, yaw: cam.destino.yaw, pitch: cam.destino.pitch }
+      encuadre = encuadrar()
+      levantar(true)
+    }
+    camera.fov = activa ? 24 : 35
+    camera.updateProjectionMatrix()
+    const destino = activa ? encuadre : anterior
+    if (sinAnimar.matches) cam.jump(destino)
+    else cam.volarA(destino, 1.6)
+  })
+  // Una rotación del teléfono no debe deshacer una búsqueda o un gesto posterior.
+  const reajustar = () => {
+    if (!activa || document.body.classList.contains('modo')) return
+    if (!Object.keys(encuadre).every(k => Math.abs(cam.destino[k] - encuadre[k]) < .001)) return
+    const nueva = encuadrar()
+    if (nueva.dist !== encuadre.dist) cam.jump(encuadre = nueva)
+  }
+  addEventListener('resize', reajustar)
+  const observador = new ResizeObserver(reajustar)
+  observador.observe(epocas)
+  observador.observe(barra)
+  return actual => {
+    if (epoca !== actual) { epoca = actual; rotular() }
+  }
+}
