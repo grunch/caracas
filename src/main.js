@@ -1026,7 +1026,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   }
   entorno?.agua(camera)
   const paso = aPie.modo?.pasoPeatonal ?? enCoche.modo?.pasoPeatonal
-  if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso)) {
+  if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso, renderer.domElement.height)) {
     acabado.invalidarSombras()
     pedirCuadro(2)
   }

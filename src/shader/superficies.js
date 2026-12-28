@@ -52,6 +52,10 @@ export const GLSL_SUPERFICIES = /* glsl */ `
   }
 
   vec3 friso(vec3 c, float estilo, float sem, vec2 uv, float bajoCornisa, float w) {
+    // La sombra de la cornisa y la humedad del zócalo se leen antes que el grano.
+    float sombraBorde = 1.-smoothstep(.05,.50+w,abs(bajoCornisa));
+    float baseMuro = 1.-smoothstep(.12,.64+w,uv.y);
+    c *= 1.-detalle(2.7,w)*(.19*sombraBorde+.13*baseMuro);
     float cerca = detalle(.92,w);
     if (cerca<=0.) return c;
     // Paños de enlucido y exposición del muro. La orientación modifica la
@@ -88,6 +92,9 @@ export const GLSL_SUPERFICIES = /* glsl */ `
   }
 
   vec3 carpinteria(vec3 color, vec2 q, vec2 e, float sem, bool horizontal, bool puerta, float w) {
+    vec2 borde = e-abs(q);
+    float rebaje = 1.-smoothstep(.02,.14+w,min(borde.x,borde.y));
+    color *= 1.-.23*rebaje*detalle(1.6,w);
     float cerca = detalle(.52,w);
     if (cerca<=0.) return color;
     vec2 tabla = horizontal ? q.yx : q;
