@@ -12,8 +12,8 @@ const prefijo = process.argv[4] ?? 'despues'
 const MIRAR_POR_PX = 0.004 // src/a-pie-modo.js
 
 const TOMAS = [
-  { id: 'bandada-1772', epoca: 1, semilla: 12, vista: { x: 40, z: 40, dist: 330, yaw: -0.35, pitch: 0.42 }, bandada: { px: 44 } },
-  { id: 'bandada-1936', epoca: 5, semilla: 5, vista: { x: -260, z: 40, dist: 300, yaw: 0.9, pitch: 0.4 }, bandada: { px: 44 } },
+  { id: 'bandada-1772', epoca: 1, semilla: 5, vista: { x: 40, z: 40, dist: 330, yaw: -0.35, pitch: 0.42 }, bandada: { px: 44 } },
+  { id: 'bandada-1936', epoca: 5, semilla: 3, vista: { x: -260, z: 40, dist: 300, yaw: 0.9, pitch: 0.4 }, bandada: { px: 44 } },
   { id: 'calle-1772', epoca: 1, semilla: 3, calle: { desde: [330, 250], cual: 0, lejos: 5.5, corrido: -2.5 } },
   { id: 'calle-1911', epoca: 4, semilla: 3, calle: { desde: [240, 350], cual: 0, lejos: 6, corrido: 3 } },
 ]
@@ -22,7 +22,7 @@ const args = process.env.GUACAMAYAS_GPU ? ['--use-angle=gl', '--enable-gpu', '--
 const archivoVistas = `${carpeta}/vistas.json`
 const vistas = await readFile(archivoVistas, 'utf8').then(JSON.parse).catch(() => ({}))
 
-/** Antes que nada en la página: el reloj y los cuadros, a mano desde `__congelar()`; el azar, siempre el mismo. */
+/** Antes que nada en la página: el reloj y los cuadros, a mano desde `__congelar()`; y desde ahí el azar, siempre el mismo. */
 function relojManual(semilla) {
   const ahora = performance.now.bind(performance), pide = window.requestAnimationFrame.bind(window)
   let congelado = null, cola = [], a = semilla
@@ -31,7 +31,7 @@ function relojManual(semilla) {
     if (congelado === null) return pide((t) => { if (congelado === null) f(t); else cola.push(f) })
     return cola.push(f)
   }
-  window.__congelar = () => { congelado = ahora() }
+  window.__congelar = () => { congelado = ahora(); a = semilla } // lo que haya sorteado antes el resto del sitio no cuenta
   window.__cuadro = (s) => { congelado += s * 1000; const c = cola; cola = []; for (const f of c) f(congelado) }
   Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 }
