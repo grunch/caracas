@@ -1,3 +1,4 @@
+import { configurarSol, usarLuzFisica } from './sol.js'
 import { atlasDeVisita } from './atlas-visita.js'
 import { armonizar } from './extension.js'
 import { instalarAgua } from './riberas.js'
@@ -7,8 +8,9 @@ import { instalarPavimentos } from './pavimentos.js'
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
-export async function cargarCapas({ params, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
+export async function cargarCapas({ params, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
   const graficos = elegirGraficos(params, minimo)
+  const luz = usarLuzFisica(params, minimo) ? configurarSol(ciudad.U, sol) : null
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
   const opciones = { params, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
@@ -25,6 +27,7 @@ export async function cargarCapas({ params, minimo, cielo, conTorre, conLaborato
   ])
   const entorno = conAcabados && !conTorre ? instalarPavimentos(ciudad) : null
   if(entorno) {
+    entorno.luz = luz
     paisaje(ciudad.material)
     entorno.atlas = atlasDeVisita(opciones.liviano, pedirCuadro)
     entorno.bosque = m => ampliarBosque(m, opciones.liviano, entorno.atlas.bosque)

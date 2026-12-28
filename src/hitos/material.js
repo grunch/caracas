@@ -222,7 +222,7 @@ export function crearMaterialHitos({ U }) {
       ...Object.fromEntries(COMUNES.map((k) => [k, U[k]])),
       uMallaSuelo: U.uMallaSuelo ?? { value: new Vector2(0, 0) }, // sin malla del suelo, el relieve mismo
       ...Object.fromEntries(UNIFORMS_DE_LUZ.filter((k) => U[k]).map((k) => [k, U[k]])),
-      uLuzSol: { value: luz(LUZ_CIUDAD.sol) },
+      uLuzSol: U.uLuzSol ?? { value: luz(LUZ_CIUDAD.sol) },
       uCielo: { value: luz(LUZ_CIUDAD.cielo) },
       uTierra: { value: luz(LUZ_CIUDAD.tierra) },
       uPapel: { value: new Color(0xf1e6cd) }, // el papel de las paredes de la ciudad en tinta

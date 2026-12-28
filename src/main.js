@@ -339,7 +339,7 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
 const [graficos, detalleColonial, torre, entorno] = await import('./graficos/capas.js')
-  .then(m => m.cargarCapas({ params, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
+  .then(m => m.cargarCapas({ params, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
     pedirCuadro, obtenerArboles: () => arboles }))
   .catch(error => {
     console.warn('Sin detalle gráfico', error)
@@ -1163,6 +1163,7 @@ if (!(torre && conTorre) && !conLaboratorio && debeArrancar(params) && !(detalle
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
   estadoAtlas: () => entorno?.atlas.estado(),
+  estadoLuz: () => entorno?.luz?.estado() ?? null,
   renderer, scene, camera, cam, cielo, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },

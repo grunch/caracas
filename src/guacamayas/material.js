@@ -89,7 +89,7 @@ export function crearMaterialGuacamayas({ U = {}, huesos, color, detalle }) {
     uniforms: {
       ...Object.fromEntries(UNIFORMS_DE_LUZ.map((n) => [n, U[n] ?? deLuz[n]])),
       uColor: U.uColor ?? { value: 1 }, tHuesos: { value: huesos }, tPlumaje: { value: color }, tDetalle: { value: detalle },
-      uLuzSol: { value: luz(LUZ_CIUDAD.sol) }, uCielo: { value: luz(LUZ_CIUDAD.cielo) }, uTierra: { value: luz(LUZ_CIUDAD.tierra) }, uPapel: { value: new Color(0xf1e6cd) },
+      uLuzSol: U.uLuzSol ?? { value: luz(LUZ_CIUDAD.sol) }, uCielo: { value: luz(LUZ_CIUDAD.cielo) }, uTierra: { value: luz(LUZ_CIUDAD.tierra) }, uPapel: { value: new Color(0xf1e6cd) },
     },
     vertexShader: VERTICE, fragmentShader: FRAGMENTO, side: DoubleSide,
   })
