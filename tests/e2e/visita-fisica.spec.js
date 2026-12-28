@@ -19,6 +19,7 @@ test('la luz permanece fija durante una vuelta de la plaza', async ({ page }) =>
   })
   const leer = () => page.evaluate(() => lab.estadoLuz())
   const inicio = await leer()
+  await page.waitForFunction(() => lab.estadoAtlas().texturas === 1)
   expect(inicio.intensidad).toBe(3.38)
   expect(inicio.entorno).toBe(.24)
   for (let i = 1; i <= 4; i++) {

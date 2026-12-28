@@ -13,7 +13,7 @@ const acabado = /* glsl */ `
     vec2 origen = vec2(mod(celda,3.), floor(celda/3.));
     vec2 tam = vec2(textureSize(uAtlasVisita,0));
     vec2 lado = tam / vec2(3.,2.);
-    vec4 material = texture2D(uAtlasVisita,(origen*lado+.5+fract(p)*(lado-1.))/tam);
+    vec4 material = textureLod(uAtlasVisita,(origen*lado+.5+fract(p)*(lado-1.))/tam,0.);
     vec3 dx = dFdx(pos), dy = dFdy(pos);
     vec3 pendiente = dFdx(material.b)*normalize(dx) + dFdy(material.b)*normalize(dy);
     vec3 normal = normalize(n-.28*pendiente);
@@ -35,20 +35,24 @@ const hitos = /* glsl */ `
 const bosque = 'enColor = detalleVisita(enColor,vParte == 1. ? 2. : 4.,vMundo,N,V,uSol,clamp(luz,0.,1.));'
 
 export function atlasDeVisita(liviano, pedirCuadro, luz = null) {
+  const fisica = !!luz
   const uBrilloAtlas = luz?.uReflejos ?? { value: 1 }
   const uAtlasVisita = { value: null }, uConAtlas = { value: 0 }
   const gestor = crearGestorTexturas({
-    cargar: async (lado, signal) => (await import('./atlas-patrones.js')).crearAtlas(lado, signal),
+    cargar: async (lado, signal) => (await import('./atlas-patrones.js')).crearAtlas(lado, signal, fisica),
   })
   let uso
-  function actualizar(distancia, color) {
-    if (!color || distancia > 160) {
+  function actualizar(distancia, color, camara, altoPx) {
+    // Un motivo de 10 m. La focal cambia con la visita, el zoom y la resolución efectiva.
+    const px = fisica ? altoPx * (camara.zoom ?? 1) * 5 /
+      (Math.tan(camara.fov * Math.PI / 360) * Math.max(.01, distancia)) : 0
+    if (!color || (fisica ? px < 12 : distancia > 160)) {
       if (!uso) return
       uConAtlas.value = 0
       uAtlasVisita.value = null
       uso.liberar()
       uso = null
-    } else if (distancia <= 110 && !uso) {
+    } else if (!uso && (fisica ? px >= 16 : distancia <= 110)) {
       const pedido = uso = gestor.adquirir(liviano ? 128 : 256)
       return pedido.lista.then(textura => {
         if (!textura || pedido !== uso) return
@@ -64,8 +68,9 @@ export function atlasDeVisita(liviano, pedirCuadro, luz = null) {
     material.fragmentShader = acabado + material.fragmentShader.replace('gl_FragColor', aplicar+'gl_FragColor')
   }
   return {
+    uniforms: { uAtlasVisita, uConAtlas },
     actualizar, estado: gestor.estado,
-    hitos: m => instalar(m, hitos),
+    hitos: m => { if (!m.defines.LUZ_FISICA) instalar(m, hitos) },
     bosque: m => instalar(m, bosque),
   }
 }

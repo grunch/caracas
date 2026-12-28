@@ -1,3 +1,4 @@
+import { relieveVisita } from './relieve-visita.js'
 import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
 import { Color, PMREMGenerator, Scene } from 'three'
 import { Sky } from 'three/addons/objects/Sky.js'
@@ -48,14 +49,16 @@ const irradiancia = /* glsl */ `
   vec3 cieloFiltrado(vec3 dir, float r) {
     return textureLod(uEntorno,dir,uNivelCielo*r*(2.-r)).rgb*.24;
   }
+  ${relieveVisita}
   ${reflejo}
 `
 
 // La mezcla con la cartografía actual requiere sus dos muestreadores. Usar una variante
 // sin los mapas de iluminación mientras se ve la capa, incluidas ambas transiciones.
-export function aplicarEntorno({ material, U }, mapa) {
+export function aplicarEntorno({ material, U }, mapa, atlas) {
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   const luz = {
+    ...atlas?.uniforms,
     uEntorno: { value: mapa }, uReflejos: U.uReflejos ?? { value: 1 }, uNivelCielo: { value: mapa.mipmaps.length-1 },
     uCieloColor: { value: new Color(0xa4bff0).multiplyScalar(.44).add(ambiente) },
     uTierraColor: { value: new Color(0x625060).multiplyScalar(.44).add(ambiente) },
@@ -74,7 +77,7 @@ export function aplicarEntorno({ material, U }, mapa) {
       .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
-        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado));\n$&')
+        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado),celdaCiudad(piso,vCubierta,empedrado),vTecho>.5?vFaldon.xy*.1:planoVisita(nMundo));\n$&')
   }
   material.needsUpdate = true
   // El material compartido también se instancia en balcones y fachadas cercanas.
@@ -82,7 +85,7 @@ export function aplicarEntorno({ material, U }, mapa) {
     m.defines.LUZ_FISICA = 1
     Object.assign(m.uniforms, luz)
     m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia+reflejoDeHito+'\nvoid main() {')
-      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, 'luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono))')
+      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, 'luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),vMat==1.?vUv*.1:planoVisita(N))')
   })
   return {
     get reflejosActivos() { return luz.uReflejos.value === 1 },
@@ -96,10 +99,10 @@ export function aplicarEntorno({ material, U }, mapa) {
   }
 }
 
-export function iluminar(renderer, ciudad, luz) {
+export function iluminar(renderer, ciudad, luz, atlas) {
   if (!renderer.extensions.has('EXT_color_buffer_float')) return
   const destino = precalcular(renderer, ciudad.U.uSol.value)
-  const perfil = aplicarEntorno(ciudad, destino.texture)
+  const perfil = aplicarEntorno(ciudad, destino.texture, atlas)
   const anterior = luz.estado
   luz.estado = () => ({ ...anterior(), entorno: .24, reflejos: perfil.reflejosActivos, niveles: destino.texture.mipmaps.length })
   luz.actualizar = perfil.actualizar

@@ -1056,7 +1056,8 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   }
   entorno?.luz?.actualizar?.(ciudad.U.uHoy.value)
   entorno?.agua(camera)
-  entorno?.atlas.actualizar(distanciaDeFoco(), uColor.value === 1 && !ciudad.U.uHoy.value)
+  entorno?.atlas.actualizar(distanciaDeFoco(), uColor.value === 1 && !ciudad.U.uHoy.value,
+    camera, renderer.domElement.height * acabado.estado.escala)
   const paso = aPie.modo?.pasoPeatonal ?? enCoche.modo?.pasoPeatonal
   if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso, altoFachadas)) {
     acabado.invalidarSombras()

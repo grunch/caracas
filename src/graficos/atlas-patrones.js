@@ -1,4 +1,4 @@
-import { DataTexture, LinearFilter } from 'three'
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter } from 'three'
 
 // Ruido de valor periódico. La cuadrícula se envuelve antes de interpolar.
 // La semilla fija mantiene cada mota de polvo anclada al suelo.
@@ -40,7 +40,7 @@ function patron(i, u, v) {
   }
 }
 
-export async function crearAtlas(lado, signal) {
+export async function crearAtlas(lado, signal, filtrado = false) {
   const ancho = 3*lado
   const pixeles = new Uint8ClampedArray(ancho*2*lado*4)
   const paso = 2*Math.PI/(lado-1)
@@ -59,8 +59,9 @@ export async function crearAtlas(lado, signal) {
     }
   }
   const atlas = new DataTexture(new Uint8Array(pixeles.buffer), ancho, 2*lado)
-  atlas.generateMipmaps = false
-  atlas.minFilter = atlas.magFilter = LinearFilter
+  atlas.generateMipmaps = filtrado
+  atlas.minFilter = filtrado ? LinearMipmapLinearFilter : LinearFilter
+  atlas.magFilter = LinearFilter
   atlas.needsUpdate = true
   return atlas
 }

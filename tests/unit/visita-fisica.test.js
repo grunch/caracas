@@ -170,3 +170,14 @@ it('el acabado de cada cubierta conserva patios, solares y aleros volados', () =
     expect(s.fragmentShader).toContain('if (es(cubierta, CUB_'+tipo+')) return vec2('+par+')')
   }
 })
+
+it('no pega un patrón de teja al zinc ni a la madera de un alero', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  configurarSol(ciudad.U, new DirectionalLight())
+  aplicarEntorno(ciudad, { mipmaps: new Array(6) }, atlasDeVisita(false, () => {}, true))
+  const s = { ...ShaderLib.lambert, uniforms: {} }
+  ciudad.material.onBeforeCompile(s)
+  expect(s.fragmentShader).toContain('celdaCiudad(piso,vCubierta,empedrado)')
+  expect(s.fragmentShader).toContain('if (es(cubierta, CUB_ALERO)) return 2.;')
+  expect(s.fragmentShader).toContain('if (es(cubierta, CUB_ZINC)) return -1.;')
+})
