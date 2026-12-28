@@ -1,3 +1,4 @@
+import { radiosDeFachada } from './detalle-medio.js'
 import { corteEn } from './extension.js'
 import { peatonesDeFrente } from './peatones.js'
 import { crearHabitantes } from './habitantes.js'
@@ -16,7 +17,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
   const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas:visibles}) : null
   const { material,sombra } = materialesDePiezas(U,{value:0})
   let listo=false, ultimo='', pendientes=false
-  const alcance=liviano?64:160, finos=liviano?0:40
+  const alcance=liviano?64:160
   let margen=LADO*.71
   function quitar(id) {
     const lote=visibles.get(id)
@@ -58,7 +59,8 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       for(const celda of celdas.values()) margen=Math.max(margen,celda.radio??0)
       listo=true
     },
-    actualizar(camera,epocas,suelo,excluir,paso){
+    actualizar(camera,epocas,suelo,excluir,paso,altoPx=0){
+      const {medio, fino:finos}=radiosDeFachada(camera,altoPx,liviano)
       if(!listo)return false
       const color=U.uColor.value===1 && U.uHoy.value===0
       const ola=U.uOlaEpoca.value, ancho=U.uAnchoOla.value
@@ -66,7 +68,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       const {x,y,z}=camera.position
       // El mobiliario y los actores solo se ven a corta distancia.
       const actual=corte(Math.hypot(x,z),alcance+32)
-      const clave=[color,...epocas,epocas[0]===epocas[1]?0:ola,Math.round(x),Math.round(y),Math.round(z)].join('/')
+      const clave=[color,medio,...epocas,epocas[0]===epocas[1]?0:ola,Math.round(x),Math.round(y),Math.round(z)].join('/')
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
       if(mobiliario?.actualizar(camera.position,actual)) cambio=true
       if(ultimo===clave && !pendientes) {
@@ -81,7 +83,8 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
         return cambio
       }
       // Se recalcula la cola desde la posición vigente en cada cuadro.
-      const destinos=new Map(), r=Math.ceil((alcance+margen+8)/LADO)
+      const intermedias=[]
+      const destinos=new Map(), r=Math.ceil((medio+margen+8)/LADO)
       for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){
         const id=(Math.floor(x/LADO)+u)+','+(Math.floor(z/LADO)+v)
         const celda=celdas.get(id)
@@ -89,10 +92,18 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
         const d=Math.hypot(x-celda.x,z-celda.z,y-suelo(celda.x,celda.z)-4)
         const radio=celda.radio??LADO*.71
         const previo=visibles.get(id)?.nivel??0
-        if(d>alcance+radio+(previo?8:0))continue
+        if(d>medio+radio+(previo?8:0))continue
         const nivel=finos && d<finos+radio+(previo===2?6:0)?2:1
         const epoca=corte(Math.hypot(celda.x,celda.z),Math.max(radio+8,celda.radioEpoca??0))
-        if(epoca>0) destinos.set(id,{celda,nivel,d,epoca})
+        if(epoca<=0)continue
+        const lote={celda,nivel,d,epoca}
+        if(d<=alcance+radio+(previo?8:0)) destinos.set(id,lote)
+        else intermedias.push({id,lote,prioridad:d*(previo ? .9 : 1)})
+      }
+      // Mantener acotada la ampliación, sin multiplicar el mobiliario ni los peatones.
+      intermedias.sort((a,b)=>a.prioridad-b.prioridad)
+      for(const {id,lote} of intermedias.slice(0,liviano?2:6)){
+        destinos.set(id,lote)
       }
       // Retirar piezas caducadas antes de presupuestar los nuevos lotes.
       for(const [id,lote] of visibles) {

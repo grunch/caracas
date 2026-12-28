@@ -201,6 +201,10 @@ export const GLSL_TECHO = /* glsl */ `
       vec3 barro = mix(vec3(.73,.72,.69),vec3(1.13,1.04,.93),coccion);
       float contraste = mix(.44,.73,coccion)+.24*detalle(.52,max(w2.x,w2.y));
       c = mix(teja(semilla),c,contraste)*barro;
+      // Paños de cocción a escala intermedia, cuando ya no cabe la teja individual.
+      float pano = ruido(vec2(s*.37,t*.18)+fract(semilla*.73)*19.);
+      float bandaMedia = detalle(2.7,max(w2.x,w2.y))*(1.-detalle(TEJA_ANCHO,w2.x));
+      c *= 1.+.29*(pano-.5)*bandaMedia;
 #else
       if(vPaleta>0.5)c=mix(teja(semilla),c,0.18);
 #endif
