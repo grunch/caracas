@@ -2,7 +2,7 @@
 // Los marcadores son comunes a la fuente y al GLSL compactado por Vite.
 // Curva racional por canal con extremos (0,0) y (1,1). La pendiente baja
 // en las luces altas para conservar el relieve de la cal al sol.
-const [ganancia, pie, hombro, medios, base] = [1.5, .25, .97, .48, .30]
+const [ganancia, pie, hombro, medios, base] = [1.5, .25, .89, .54, .32]
 export function respuestaDeLuz(x) {
   return x * (ganancia*x + pie) / (x * (hombro*x + medios) + base)
 }
@@ -22,13 +22,16 @@ const aire=/* glsl */ `
 `
 export function gradacion(fuente) {
   return fuente
+    // La línea conserva la intensidad de tinta. La fibra y las aguas se desvanecen juntas.
+    .replace(/float fuerza\s*=\s*mix\(([^,]+),[^,]+,\s*uColor\);/, 'float fuerza=mix($1,0.115,uColor);')
+    .replace(/c\s*\*=\s*1\.0\s*\+\s*mix\([^;]+aguas;/, 'c *= 1.0+(1.0-uColor)*(.075*fibra+.035*aguas);')
     .replace(/float luz\s*=\s*dot\(c,[^;]+;\s*vec3 claro\s*=[^;]+;/,respuesta)
     .replace(/float aire\s*=[^;]+;\s*c\s*=\s*mix\(c,\s*BRUMA,[^;]+;/,aire)
     // La pareja más corta acentúa el canto de la madera. Evitar el halo de
     // una fachada distante sobre la reja próxima y la doble sombra en zonas oscuras.
     .replace(/float radio\s*=\s*min\([^;]+;/,'float radio=min(12.*uCamara.w,1.8/pixel);')
     .replace(/smoothstep\(2\.0,\s*7\.0,\s*max\(abs\(salto.x\)/,'smoothstep(.92,3.2,max(abs(salto.x)')
-    .replace(/contacto\(d,\s*z\)\s*\*/, 'contacto(d,z)*mix(.35,.9,smoothstep(.025,.35,luz))*')
+    .replace(/contacto\(d,\s*z\)\s*\*/, 'contacto(d,z)*mix(.32,1.02,smoothstep(.025,.38,luz))*')
 }
 
 export function instalarLuz({material,U},cielo) {
