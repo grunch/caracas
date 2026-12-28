@@ -17,3 +17,14 @@ test('la vista cercana deja libres los puestos y respeta la elección de nombres
   await page.locator('#visitar-plaza').click()
   await expect(page.locator('#nombres')).toHaveAttribute('aria-pressed','true')
 })
+
+test('en horizontal se puede leer el año sin entrar a la plaza', async ({page}) => {
+  await page.setViewportSize({width:844,height:390})
+  await page.goto('/?sinintro&sombras=0')
+  const detalle = page.locator('#epocas .explicacion')
+  await page.locator('#epocas [data-indice="2"]').click()
+  await expect(detalle).toHaveAttribute('aria-expanded','false')
+  await detalle.click()
+  await expect(detalle).toHaveAttribute('aria-expanded','true')
+  await expect(page.locator('#epocas .pie')).toBeVisible()
+})

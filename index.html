@@ -122,7 +122,7 @@
     #epocas.compacto .pie,body.en-plaza #epocas.compacto .ver-plano{display:none}
     #epocas.compacto{text-align:center}
     #epocas:not(.compacto) .explicacion{position:absolute;right:6px;bottom:6px}
-    #epocas:not(.compacto):not(:has(.ver-plano:not([hidden]))) .explicacion{display:none}
+    #epocas:not(.compacto):not(:has(.ver-plano:not([hidden]))) .explicacion{position:static;float:right}
     @media(max-width:640px),(max-height:500px){
       #epocas .explicacion{font-size:12px;padding:3px 5px}
       #epocas:not(.compacto) .explicacion{position:static;float:right}
@@ -132,8 +132,8 @@
       #botones #visitar-plaza{font-size:14px}
     }
     @media(max-height:500px){
-      body.en-plaza #epocas:not(.compacto) .pie{display:block}
-      body.en-plaza #epocas:not(.compacto){max-height:60dvh;overflow:auto}
+      body:not(.modo):not(.ficha) #epocas:not(.compacto) .pie{display:block}
+      body:not(.modo):not(.ficha) #epocas:not(.compacto){max-height:60dvh;overflow:auto}
       body.en-plaza #epocas.compacto .años button{padding-inline:3px}
     }
     body.modo #visitar-plaza{display:none}
