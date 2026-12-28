@@ -2,7 +2,7 @@ import { configurarSol, usarLuzFisica } from './sol.js'
 import { atlasDeVisita } from './atlas-visita.js'
 import { armonizar } from './extension.js'
 import { instalarAgua } from './riberas.js'
-import { instalarLuz, gradacion } from './iluminacion.js'
+import { instalarLuz, gradacion, gradacionFisica } from './iluminacion.js'
 import { ampliarBosque, paisaje } from './vegetacion.js'
 import { instalarPavimentos } from './pavimentos.js'
 import { elegirGraficos } from '../graficos.js'
@@ -35,7 +35,7 @@ export async function cargarCapas({ params, renderer, sol, minimo, cielo, conTor
     entorno.atlas = atlas
     entorno.bosque = m => ampliarBosque(m, opciones.liviano, entorno.atlas.bosque)
     instalarLuz(ciudad,cielo)
-    entorno.gradacion = gradacion
+    entorno.gradacion = luz ? gradacionFisica : gradacion
     instalarAgua(ciudad,entorno,params,pedirCuadro)
     const aplicar = entorno.hitos
     entorno.hitos = m => { aplicar(m); armonizar(m); entorno.atlas.hitos(m) }

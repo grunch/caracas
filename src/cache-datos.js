@@ -16,7 +16,6 @@ export const CACHE_APP = 'caracas-app-v1'
 export const CACHE_DATOS = 'caracas-datos-v1'
 export const RUTA_MANIFIESTO = 'datos/manifiesto.json'
 const PREFIJO_PUBLICO = 'public/'
-const SIN_HUELLAS = new Map()
 
 /** El manifiesto ({ archivos: { 'public/datos/x': sha256 } }) → Map de la ruta servida ('datos/x') a su sha. */
 export function huellasDelManifiesto(manifiesto) {
@@ -43,12 +42,16 @@ export const claveDeDato = (ruta, sha, raiz) => new URL(`${ruta}?sha256=${sha}`,
  */
 export function claseDePedido({ url, metodo = 'GET', navegacion = false }, { raiz, huellas }) {
   if (metodo !== 'GET') return null
-  const ruta = rutaEnElSitio(url, raiz)
+  return claseDeRuta(rutaEnElSitio(url, raiz), navegacion, huellas)
+}
+
+// El servidor ya necesita la ruta para leer el manifiesto. Resolver la URL una sola vez.
+function claseDeRuta(ruta, navegacion, huellas) {
   if (ruta === null) return null
   if (navegacion) return 'pagina'
   if (ruta === RUTA_MANIFIESTO) return 'manifiesto'
   if (ruta.startsWith('assets/')) return 'app'
-  if (huellas.has(ruta)) return 'dato'
+  if (huellas?.has(ruta)) return 'dato'
   return null
 }
 
@@ -232,11 +235,12 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       // página, y nadie lo espera salvo los datos, que comparten esa misma promesa
       if (navegacion) aparte(this.huellas({ renovar: true, enSegundoPlano: aparte }))
       // la página, el manifiesto y el JS con hash se reconocen sin las huellas: no esperan el manifiesto
-      const clase = claseDePedido({ url, metodo, navegacion }, { raiz, huellas: SIN_HUELLAS })
+      if (metodo !== 'GET') return null
+      const ruta = rutaEnElSitio(url, raiz)
+      if (ruta === null) return null
+      const clase = claseDeRuta(ruta, navegacion)
       if (clase === 'pagina' || clase === 'manifiesto') return redPrimero(pedido, url, aparte)
       if (clase === 'app') return guardadoPrimero(app(pedido, url), aparte)
-      const ruta = rutaEnElSitio(url, raiz)
-      if (metodo !== 'GET' || ruta === null) return null
       const huellas = await this.huellas({ enSegundoPlano: aparte })
       return huellas.has(ruta) ? guardadoPrimero(dato(pedido, ruta, huellas.get(ruta)), aparte) : null
     },
@@ -249,13 +253,12 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       const huellas = await this.huellas()
       let guardados = 0
       for (const url of urls) {
-        const clase = claseDePedido({ url }, { raiz, huellas })
+        const ruta = rutaEnElSitio(url, raiz)
+        const clase = claseDeRuta(ruta, false, huellas)
         let d
         if (clase === 'app') d = app(url, url)
         else if (clase === 'dato') {
-          const ruta = rutaEnElSitio(url, raiz)
-          const sha = huellas.get(ruta)
-          d = dato(url,ruta,sha)
+          d = dato(url, ruta, huellas.get(ruta))
         } else continue
         try {
           if (!(await guardado(d.nombre, d.clave)) && !guardando.has(d.clave)) await turno(d.clave, () => bajarYGuardar(d))

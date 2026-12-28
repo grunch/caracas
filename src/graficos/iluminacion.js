@@ -1,3 +1,5 @@
+import { ShaderChunk } from 'three'
+
 // Se trabaja en lineal. El acabado transforma una sola vez la escena ya iluminada.
 // Los marcadores son comunes a la fuente y al GLSL compactado por Vite.
 // Curva racional por canal con extremos (0,0) y (1,1). La pendiente baja
@@ -20,12 +22,22 @@ const aire=/* glsl */ `
   vec3 bruma=mix(vec3(.48,.70,.92),vec3(.36,.62,.87),smoothstep(750.,5000.,lejania));
   c=mix(c,bruma,uColor*hayAlgo*.54*(1.-exp(-aire/4420.)));
 `
-export function gradacion(fuente) {
+export function gradacionFisica(fuente) {
+  // El RGB del destino se lee en lineal. El alfa sigue siendo el id de cubierta.
+  const aces = ShaderChunk.tonemapping_pars_fragment.replace('uniform float toneMappingExposure;',
+    'const float toneMappingExposure = 0.99;')
+  return aces + gradacion(fuente, /* glsl */ `
+    float luz = dot(c,vec3(.213,.715,.072));
+    vec3 claro = ACESFilmicToneMapping(max(c,vec3(0.)));
+  `)
+}
+
+export function gradacion(fuente, curva = respuesta) {
   return fuente
     // La línea conserva la intensidad de tinta. La fibra y las aguas se desvanecen juntas.
     .replace(/float fuerza\s*=\s*mix\(([^,]+),[^,]+,\s*uColor\);/, 'float fuerza=mix($1,0.115,uColor);')
     .replace(/c\s*\*=\s*1\.0\s*\+\s*mix\([^;]+aguas;/, 'c *= 1.0+(1.0-uColor)*(.075*fibra+.035*aguas);')
-    .replace(/float luz\s*=\s*dot\(c,[^;]+;\s*vec3 claro\s*=[^;]+;/,respuesta)
+    .replace(/float luz\s*=\s*dot\(c,[^;]+;\s*vec3 claro\s*=[^;]+;/,curva)
     .replace(/float aire\s*=[^;]+;\s*c\s*=\s*mix\(c,\s*BRUMA,[^;]+;/,aire)
     // La pareja más corta acentúa el canto de la madera. Evitar el halo de
     // una fachada distante sobre la reja próxima y la doble sombra en zonas oscuras.
