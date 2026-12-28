@@ -45,3 +45,4 @@ Plan de corrección de la reconstrucción: [auditoría integral de 1772](08-audi
 - [Palacio Arzobispal por épocas](08-palacio-arzobispal-por-epocas.md): T41e, hipótesis colonial desde 1772 y reforma de 1876–1877 hasta 1936, implantación junto a la Catedral, fuentes, límites y presupuesto.
 - [San Francisco por épocas](08-san-francisco-por-epocas.md): T41g, portada de 1745 y campanario en 1772–1843, fachada de Hurtado Manrique desde 1889, implantación, fuentes, límites y presupuesto.
 - [Rendimiento](10-rendimiento.md): T76, qué se mide, cómo (`tests/e2e/medir-rendimiento.mjs`) y contra qué presupuesto.
+- [Guacamayas](18-guacamayas.md): T45, las aves que vuelan y se posan sobre la ciudad, qué dicen las fuentes y qué es una licencia, cómo se mueven y cuánto cuestan.
