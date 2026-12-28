@@ -99,15 +99,16 @@ test('la activación es explícita por perfil y el escape completo domina', () =
   expect(decidir(propuesta, { ...activar, GITHUB_EVENT_NAME: 'push' }).perfil).toBe('completo')
   expect(decidir(propuesta, { ...activar, GITHUB_EVENT_NAME: 'schedule' }).perfil).toBe('completo')
   expect(decidir(propuesta, { ...activar, CI_FORZAR: 'true' }).perfil).toBe('completo')
-  expect(decidir(propuesta, activar).perfil).toBe('parcial')
+  expect(decidir(propuesta, activar).perfil).toBe('completo') // el antiguo interruptor parcial ya no basta
   expect(decidir(clasificar(['README.md']), activar).tandas).toEqual([])
 })
 
-test('la suite completa va en seis tandas y una parcial no pasa de ese tope', () => {
+test('seis tandas fuera de PR y dos para la pila reconocida', () => {
   expect(decidir(propuesta, {}).tandas).toEqual([1, 2, 3, 4, 5, 6])
-  const parcial = n => ({ perfil: 'parcial', archivos: Array.from({ length: n }, (_, i) => 'a' + i) })
-  expect(decidir(parcial(4), activar).tandas).toEqual([1, 2])
-  expect(decidir(parcial(90), activar).tandas).toEqual([1, 2, 3, 4, 5, 6])
+  const pila = { ...activar, CI_PERFILES: 'pila', GITHUB_BASE_REF: 'feat/base' }
+  const parcial = n => ({ perfil: 'parcial', pila: true, archivos: Array.from({ length: n }, (_, i) => 'a' + i) })
+  expect(decidir(parcial(4), pila).tandas).toEqual([1, 2])
+  expect(decidir(parcial(9), pila).tandas).toEqual([1, 2])
 })
 
 test('resultado distingue la omisión autorizada de una tanda fallida, cancelada o incompleta', () => {
@@ -231,4 +232,16 @@ test('la propuesta para manejar y visor conserva la transición de La Torre a 19
   expect(clasificar([...cambio, referencia]).archivos.filter(f => f === referencia)).toHaveLength(1)
   expect(decidir(propuesta, { GITHUB_EVENT_NAME: 'pull_request' }).perfil).toBe('completo')
   expect(clasificar(['README.md']).archivos).toEqual([])
+})
+
+test('solo el PR hacia main presenta el resultado definitivo, tampoco lo publica un job omitido al editar el título', () => {
+  const nombre = campo(trabajo('resultado'), 'name', 4)
+  const check = (evento, base_ref) => evaluar(nombre, { ...evento, base_ref })
+  for (const evento of [eventos.sincronizado, eventos.base]) {
+    expect(check(evento, 'main')).toBe('resultado para main')
+    expect(check(evento, 'feat/base')).toBe('resultado preliminar')
+  }
+  for (const evento of [eventos.cuerpo, eventos.titulo, eventos.push]) {
+    expect(check(evento, 'main')).not.toBe('resultado para main')
+  }
 })

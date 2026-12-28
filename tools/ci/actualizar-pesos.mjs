@@ -2,7 +2,7 @@
 // Solo imprime el JSON propuesto. Revisar el diff antes de versionarlo.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { TANDAS, comprobarIds, numeros } from './repartir.mjs'
+import { comprobarIds, comprobarTandas } from './repartir.mjs'
 import { resumen, percentil } from './metricas.mjs'
 
 const muestras = new Map()
@@ -10,14 +10,14 @@ const runs = new Set()
 for (const dir of process.argv.slice(2)) {
   const informes = readdirSync(dir, { recursive: true }).filter(f => f.endsWith('metricas-e2e.json'))
     .map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')))
+  comprobarTandas(informes, process.env.CI_TANDAS_HISTORICAS === '5' ? 5 : undefined)
   const primero = informes[0]
-  if (informes.length !== TANDAS || !primero.run || runs.has(primero.run) ||
+  if (!primero.run || runs.has(primero.run) ||
       informes.some(i => i.run !== primero.run || i.sha !== primero.sha || i.muestra !== primero.muestra ||
         i.version !== primero.version || i.estado !== 'passed' || i.evento === 'pull_request')) {
     throw Error('Run parcial, duplicado o no comparable en ' + dir)
   }
   runs.add(primero.run)
-  comprobarIds(numeros(TANDAS), informes.map(i => i.tanda))
   const intentos = informes.flatMap(i => i.intentos)
   comprobarIds(informes.flatMap(i => i.esperadas), [...new Set(intentos.map(t => t.id))])
   const excluir = new Set(intentos.filter(t => t.estado !== 'passed' || t.intento).map(t => t.archivo))

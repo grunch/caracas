@@ -1,13 +1,13 @@
 import { sello } from './noche.mjs'
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs'
-import { validarResultado } from './resultado.mjs'
+import { validarDestino, validarResultado } from './resultado.mjs'
 
 const env = process.env
 const jobs = { plan: env.PLAN, js: env.JS, python: env.PYTHON, e2e: env.E2E }
 if (jobs.plan !== 'success') throw Error('No hay plan válido')
 const plan = JSON.parse(env.CI_PLAN)
 const leer = ruta => JSON.parse(readFileSync(ruta, 'utf8'))
-if (plan.perfil === 'vigente' && env.GITHUB_EVENT_NAME !== 'schedule') throw Error('Reutilización fuera de horario')
+validarDestino(plan, env)
 const sinInformes = ['documentacion', 'vigente'].includes(plan.perfil) || jobs.js !== 'success' || jobs.e2e !== 'success'
 const inventario = sinInformes ? [] : leer('inventario/lista.json')
 const informes = sinInformes ? [] : readdirSync('informes', { recursive: true })

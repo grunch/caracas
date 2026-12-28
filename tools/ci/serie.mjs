@@ -24,6 +24,13 @@ export function tiemposDePasos(jobs) {
   }))
 }
 
+function matrizEntera(jobs) {
+  const pares = jobs.map(j => /^E2E \(Playwright, tanda (\d+) de (\d+)\)$/.exec(j.name))
+  if (pares.every(p => !p)) return jobs.length === 5 // formato histórico
+  return pares.every(p => p && Number(p[2]) === jobs.length && Number(p[1]) >= 1 && Number(p[1]) <= jobs.length) &&
+    new Set(pares.map(p => Number(p[1]))).size === jobs.length
+}
+
 export function tiempos(run, listados, archivo = 'entrada') {
   const jobs = trabajosDelIntento(run, listados)
   const segundos = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000
@@ -52,8 +59,7 @@ export function tiempos(run, listados, archivo = 'entrada') {
   return {
     primerFallo: fallos.length ? [Math.min(...fallos)] : [],
     brecha:
-      // el total va en el nombre: las corridas viejas eran de cinco tandas
-      e2e.length >= 5 && e2e.every((j) => j.conclusion === 'success' && j.name.endsWith(` de ${e2e.length})`))
+      matrizEntera(e2e) && e2e.every((j) => j.conclusion === 'success')
         ? [Math.max(...tandas) - Math.min(...tandas)]
         : [],
     espera: Math.max(...jobs.map((j) => cola(j) + duracion(j))),

@@ -146,6 +146,8 @@ export async function principal(env, pedir = fetch) {
   const run = await r.json()
   const jobs = await leerJobs({ api, repo, run: run.id, intento: run.run_attempt ?? 1, token, pedir, signal })
   const datos = resumenDelRun({
+    actual: env.GITHUB_EVENT_NAME === 'pull_request'
+      ? (env.GITHUB_BASE_REF === 'main' ? 'resultado para main' : 'resultado preliminar') : 'resultado',
     run, jobs, informes: leerInformes(env.CI_INFORMES || 'resumen'),
     plan: env.CI_PLAN ? JSON.parse(env.CI_PLAN) : null,
     propuesta: env.CI_PROPUESTA ? JSON.parse(env.CI_PROPUESTA) : null,

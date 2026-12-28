@@ -1,7 +1,8 @@
 import { percentil } from './metricas.mjs'
 
-// Cuántos trabajos E2E lleva la suite completa. La matriz de ci.yml sale de aquí por el plan (docs/ci-colas.md).
+// El reparto local y el de main conservan las seis tandas de #1077.
 export const TANDAS = 6
+export const TANDAS_PR = 8
 export const numeros = cantidad => Array.from({ length: cantidad }, (_, i) => i + 1)
 
 // Un archivo es indivisible. Asignar primero el más costoso al grupo de menor carga.
@@ -33,3 +34,13 @@ export function comprobarIds(esperados, reales) {
 // Argumentos individuales sin shell. Playwright interpreta cada argumento como regex.
 export const parametros = archivos => archivos.map(f => '/' + Array.from(f, c =>
   '^$.*+?()[]{}|\\'.includes(c) ? '\\' + c : c).join('') + '$')
+
+// Los informes previos no traen total. Para los anteriores a #1077 se indica
+// explícitamente cinco. No inferirlo de la cantidad recibida: puede faltar la última.
+export function comprobarTandas(informes, historicas = TANDAS) {
+  const total = informes[0]?.total ?? historicas
+  if (![5, TANDAS, TANDAS_PR].includes(total) || informes.some(i => i.total !== informes[0].total)) {
+    throw Error('Totales incompatibles con una ejecución completa')
+  }
+  comprobarIds(numeros(total), informes.map(i => i.tanda))
+}
