@@ -4,7 +4,7 @@
     blender -b --factory-startup --python tools/guacamayas/vistas.py -- CARPETA/vuelo.npz salida.png lado,cabeza CARPETA/color-ararauna.png CARPETA/detalle.png
 
 Las vistas y las texturas son opcionales; sin texturas, sale en arcilla. Las que empiezan por `posada` son para posada.npz.
-Escribe salida-<vista>.png. Usa la GPU por OptiX si la hay.
+Escribe salida-<vista>.png. Usa la GPU por OptiX si la hay; si no, la CPU.
 """
 import sys
 
@@ -100,17 +100,25 @@ def cargar(ruta, color, detalle):
         bpy.context.scene.collection.objects.link(bpy.data.objects.new('enves', m2))
 
 
+def encender_gpu():
+    """Prende las GPU que dibujan por OptiX. Devuelve si hay alguna: sin ella, dibuja la CPU, más despacio."""
+    p = bpy.context.preferences.addons['cycles'].preferences
+    try:
+        p.compute_device_type = 'OPTIX'
+    except TypeError:  # este Blender no trae OptiX (en Mac, por ejemplo)
+        return False
+    p.get_devices()
+    for disp in p.devices:
+        disp.use = disp.type == 'OPTIX'
+    return any(disp.use for disp in p.devices)
+
+
 def escena():
     s = bpy.context.scene
     for o in list(s.collection.all_objects):
         bpy.data.objects.remove(o)
     s.render.engine = 'CYCLES'
-    p = bpy.context.preferences.addons['cycles'].preferences
-    p.compute_device_type = 'OPTIX'
-    p.get_devices()
-    for disp in p.devices:
-        disp.use = disp.type == 'OPTIX'
-    s.cycles.device = 'GPU'
+    s.cycles.device = 'GPU' if encender_gpu() else 'CPU'
     s.cycles.samples = 48
     s.cycles.use_denoising = True
     s.view_settings.view_transform = 'Standard'
