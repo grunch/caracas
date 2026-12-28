@@ -100,14 +100,16 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
 
   /**
    * Se van las que tienen a alguien encima y las de una casa que se hunde con la época. Va antes de `revisar`, que a estas
-   * últimas ya no las cuenta: si no, desaparecerían sin volar.
+   * últimas ya no las cuenta: si no, desaparecerían sin volar. Por eso, si se ven, salen aunque no quepan en `tope.vuelo`: ya
+   * se dibujaban posadas, y las que se dibujan son las mismas.
    */
   function espantar(vista, epocaEn) {
     const susto = Math.max(SE_ESPANTAN_A_M, largoDe(rapidez) * HUYEN_S)
     for (const c of cercanas.filter(({ aves }) => aves.length)) {
       const seHunde = !viveEn(c.percha, epocaEn(...anclaDe(c.percha)))
       if (!seHunde && c.aves.every(({ p }) => largoDe(resta(p, vista.ojo)) >= susto)) continue
-      if (volando() + c.aves.length <= tope.vuelo) salen(c, vista, !seHunde)
+      const caben = volando() + c.aves.length <= tope.vuelo
+      if (caben || (seHunde && c.aves.some(({ p }) => enCampo(vista, p, 3)))) salen(c, vista, !seHunde)
       else if (seHunde) faltaRevisar = 0
     }
   }

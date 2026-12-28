@@ -12,6 +12,7 @@ import { CUBIERTA } from '../techos.js'
 const EN_LA_CUMBRE_M = 0.02 // aTecho.y: cuánto baja el vértice desde la cumbrera
 const LARGO_MINIMO_M = 2
 const DESNIVEL_M = 0.35 // un frente que sube más que esto de punta a punta es un hastial
+const MISMA_CASA_M = 1 // de un vértice a otro, el ancla de una casa baila un par de centímetros (src/ancla.js)
 const UNA_DE_CADA = Object.freeze({ cumbreras: 0.16, frentes: 0.12 }) // qué parte de las casas tiene percha
 
 const azar = (n) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x) }
@@ -55,9 +56,11 @@ export function perchasDeCasas(paquete, { cumbreras, frentes } = UNA_DE_CADA) {
     const linea = cubierta === CUBIERTA.TEJA ? azar(semilla) < cumbreras && cumbreraEn(paquete, j)
       : cubierta === CUBIERTA.PARED && azar(semilla + 0.5) < frentes && frenteEn(paquete, j)
     if (!linea || linea.largo < LARGO_MINIMO_M) continue
-    const clave = `${cubierta}|${semilla}|${aVida[v * 2]}|${aVida[v * 2 + 1]}`
+    const [x, z] = anclaDeVertice(paquete, v), esOtra = (casa) => casa && Math.hypot(casa.x - x, casa.z - z) > MISMA_CASA_M
+    let clave = `${cubierta}|${semilla}|${aVida[v * 2]}|${aVida[v * 2 + 1]}`
+    while (esOtra(porCasa.get(clave))) clave += '+' // la semilla es de 16 bits: dos casas de la baldosa pueden tener la misma
     if (linea.largo <= (porCasa.get(clave)?.largo ?? 0)) continue
-    porCasa.set(clave, { largo: linea.largo, fila: [...linea.a, ...linea.b, ...anclaDeVertice(paquete, v), aVida[v * 2], aVida[v * 2 + 1], semilla,
+    porCasa.set(clave, { x, z, largo: linea.largo, fila: [...linea.a, ...linea.b, x, z, aVida[v * 2], aVida[v * 2 + 1], semilla,
       aInfo[v * 4 + 3], aHistoria?.[v * 2] ?? 0, aHistoria?.[v * 2 + 1] ?? 0, ...linea.frente] })
   }
   return Float64Array.from([...porCasa.values()].flatMap(({ fila }) => fila))

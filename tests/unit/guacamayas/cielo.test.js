@@ -170,6 +170,37 @@ describe('las posadas', () => {
     }
   })
 
+  describe('si se hunden muchas casas a la vez', () => {
+    const DE_CUATRO = Array.from({ length: 300 }, (_, n) => n).filter((n) => posadasEn(percha('x', 0, 0, { semilla: n })).length === 4).slice(0, 4)
+    /** Cuatro casas de cuatro aves cada una, con el centro en `z`, y las que vuelan apenas pasa la ola. */
+    const hundir = (z) => {
+      const perchas = DE_CUATRO.map((semilla, k) => percha(`p${k}`, (k % 2) * 14 - 7, z - (k < 2 ? 0 : 12), { semilla, muere: 2 }))
+      const { c, correr } = cielo({ perchas, tope: { vuelo: 6, posadas: 40 } })
+      correr(DT, DE_CERCA)
+      const estaban = posadas(c.aves()).map((a) => a.id)
+      correr(DT, DE_CERCA, undefined, { epocaEn: () => en(2) })
+      return { c, correr, estaban, vuelan: volando(c.aves()).map((a) => a.id) }
+    }
+
+    test('echan a volar todas las que se ven, aunque pasen del tope: ninguna desaparece', () => {
+      const { c, correr, estaban, vuelan } = hundir(0)
+      expect(estaban).toHaveLength(16)
+      expect([...vuelan].sort()).toEqual([...estaban].sort())
+      // y no sale ninguna otra bandada hasta que el cielo se despeja
+      let nuevas = 0
+      correr(3, DE_CERCA, (aves) => { nuevas += volando(aves).filter((a) => !estaban.includes(a.id)).length }, { epocaEn: () => en(2), movida: true })
+      expect(nuevas).toBe(0)
+      correr(25, DE_CERCA, undefined, { epocaEn: () => en(2), movida: true })
+      expect(volando(c.aves()).length).toBeLessThanOrEqual(6)
+    })
+
+    test('las que nadie ve, a la espalda, no pasan del tope', () => {
+      const { estaban, vuelan } = hundir(170)
+      expect(estaban).toHaveLength(0)
+      expect(vuelan.length).toBeLessThanOrEqual(6)
+    })
+  })
+
   test('de una percha salen una sola vez, aunque en ese mismo cuadro tocara que despegara una pareja', () => {
     for (let k = 60; k <= 70; k++) { // la primera bandada sale a los 1,1 s: hacia el cuadro 66
       const perchero = crearPerchero()

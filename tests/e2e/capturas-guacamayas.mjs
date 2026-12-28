@@ -2,7 +2,8 @@
 //   node tests/e2e/capturas-guacamayas.mjs [url] [carpeta] [prefijo]
 // El reloj de la página avanza a mano y el azar lleva semilla: no se posa a nadie para la foto, y la toma sale igual cada vez.
 // En la rama, cada toma guarda su cámara en <carpeta>/vistas.json; en main, que no tiene guacamayas, se usa esa misma.
-// GUACAMAYAS_GPU=1 usa la GPU del equipo (por software no vuelan); GUACAMAYAS_SOLO=bandada-1772,… saca solo esas.
+// GUACAMAYAS_GPU=1 usa la GPU del equipo. Sin ella el sitio dibuja por software, ahí no vuelan, y salen solo las tomas de la
+// calle. GUACAMAYAS_SOLO=bandada-1772,… saca solo esas.
 import { chromium } from '@playwright/test'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
@@ -18,7 +19,8 @@ const TOMAS = [
   { id: 'calle-1911', epoca: 4, semilla: 3, calle: { desde: [240, 350], cual: 0, lejos: 6, corrido: 3 } },
 ]
 const solo = process.env.GUACAMAYAS_SOLO?.split(',').map((s) => s.trim())
-const args = process.env.GUACAMAYAS_GPU ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+const conGpu = Boolean(process.env.GUACAMAYAS_GPU)
+const args = conGpu ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 const archivoVistas = `${carpeta}/vistas.json`
 const vistas = await readFile(archivoVistas, 'utf8').then(JSON.parse).catch(() => ({}))
 
@@ -126,5 +128,7 @@ async function sacarEn(page, toma) {
 }
 
 await mkdir(carpeta, { recursive: true })
-for (const toma of TOMAS.filter((t) => !solo || solo.includes(t.id))) await sacar(toma)
+const pedidas = TOMAS.filter((t) => !solo || solo.includes(t.id)), sinVuelo = conGpu ? [] : pedidas.filter((t) => t.bandada)
+if (sinVuelo.length) console.log(`sin GUACAMAYAS_GPU=1 no vuelan: se saltan ${sinVuelo.map((t) => t.id).join(' y ')}`)
+for (const toma of pedidas.filter((t) => !sinVuelo.includes(t))) await sacar(toma)
 await writeFile(archivoVistas, `${JSON.stringify(vistas, null, 1)}\n`)

@@ -71,6 +71,8 @@ function brazo(vista, c, rumboEn, signo) {
 }
 
 const alguno = (azar) => (azar() < 0.5 ? -1 : 1)
+/** Lo más cerca que pasa de la cámara un camino que va por esos puntos. */
+const roce = (puntos, { ojo }) => Math.min(...puntos.map((p) => largoDe(resta(p, ojo))))
 
 /** Hacia dónde van al pasar por el medio: de lado a lado, o a lo largo de la vista (casi de frente o de espaldas). */
 function rumboDePaso(vista, azar, aLoLargo) {
@@ -95,7 +97,7 @@ export function rutaDeCruce({ vista, suelo, azar, tamano = 1 }) {
     const rumbo = rumboDePaso(vista, azar, aLoLargo), dobla = (aLoLargo ? 0.15 + 0.35 * azar() : 0.3 + 0.55 * azar()) * alguno(azar)
     const rumboEn = (s) => rumbo + dobla * Math.tanh(s / GIRO_M)
     const [antes, despues] = [brazo(vista, c, rumboEn, -1), brazo(vista, c, rumboEn, 1)]
-    const roza = Math.min(...[...antes, c, ...despues].map((p) => largoDe(resta(p, vista.ojo)))) / tamano
+    const roza = roce([...antes, c, ...despues], vista) / tamano
     const largo = Math.max(antes.length, despues.length) * PASO_M
     const falta = Math.max(0, LIBRE_M - roza) * 1e3 + Math.max(0, 90 - PASO_M * (antes.length + despues.length)) + Math.max(0, largo - 170)
     if (!mejor || falta < mejor.falta) mejor = { falta, antes, c, despues }
@@ -106,12 +108,8 @@ export function rutaDeCruce({ vista, suelo, azar, tamano = 1 }) {
   return crearRuta(sobreElSuelo(puntos, suelo, aire))
 }
 
-/** La que toman al despegar: salen hacia donde miran y doblan para irse; `huye`: lejos de quien las espantó. */
-export function rutaDeSalida({ desde, rumbo, vista, suelo, azar, huye = false }) {
-  const dir = haciaRumbo(rumbo)
-  const fuera = resta(desde, vista.ojo)
-  const hacia = huye ? Math.atan2(fuera[0], fuera[2]) : Math.atan2(vista.r[0], vista.r[2]) + (punto(vista.r, dir) < 0 ? Math.PI : 0)
-  const dobla = Math.max(-1.9, Math.min(1.9, vuelta(hacia + (azar() - 0.5) * 0.7 - rumbo)))
+/** Una salida de `desde`: arranca hacia `rumbo`, sube y va doblando hasta `dobla` radianes. */
+function salida(desde, rumbo, dobla, suelo) {
   const [metros, alturas] = [[17, 21, 26, 36, 60, 90, 120], [5.5, 9.5, 12.5, 15, 17, 18, 19]]
   let p = desde
   const puntos = metros.map((largo, k) => {
@@ -122,8 +120,25 @@ export function rutaDeSalida({ desde, rumbo, vista, suelo, azar, huye = false })
 }
 
 /**
- * La que lleva a una percha: `rumbos`, hacia dónde puede quedar mirando la que se pose. Viene de fuera de la vista y pasa por
- * el punto desde donde se empieza a frenar. Devuelve { ruta, frena (metros hasta ese punto), rumbo } o null si no hay cómo.
+ * La que toman al despegar: salen hacia donde miran y doblan para irse; `huye`: lejos de quien las espantó. Si así rozan la
+ * cámara, prueban otras vueltas, también hacia el otro lado, y toman la que pasa más lejos de ella.
+ */
+export function rutaDeSalida({ desde, rumbo, vista, suelo, azar, huye = false }) {
+  const fuera = resta(desde, vista.ojo)
+  const hacia = huye ? Math.atan2(fuera[0], fuera[2]) : Math.atan2(vista.r[0], vista.r[2]) + (punto(vista.r, haciaRumbo(rumbo)) < 0 ? Math.PI : 0)
+  let mejor = null
+  for (let k = 0; k < 8 && !(mejor?.roza >= LIBRE_M); k++) {
+    const dobla = vuelta(hacia + (k % 4 > 1 ? Math.PI : 0) + (azar() - 0.5) * (0.7 + 0.2 * k) - rumbo)
+    const ruta = salida(desde, rumbo, Math.max(-1.9, Math.min(1.9, dobla)), suelo), roza = roce(ruta.muestras, vista)
+    if (!mejor || roza > mejor.roza) mejor = { ruta, roza }
+  }
+  return mejor.ruta
+}
+
+/**
+ * La que lleva a una percha: `rumbos`, hacia dónde puede quedar mirando la que se pose. Viene de fuera de la vista, sin rozar
+ * la cámara, y pasa por el punto desde donde se empieza a frenar. Devuelve { ruta, frena (metros hasta ese punto), rumbo } o
+ * null si no hay cómo.
  */
 export function rutaDeLlegada({ hasta, rumbos, vista, suelo, azar }) {
   let mejor = null
@@ -133,12 +148,13 @@ export function rutaDeLlegada({ hasta, rumbos, vista, suelo, azar }) {
       const a = mas(mas(hasta, d, -APROXIMACION_M), [0, 1, 0], 7)
       const lejos = Math.max(45, hastaSalir(vista, a, mas([0, 0, 0], viene, -1)))
       const inicio = mas(mas(a, viene, -lejos), [0, 1, 0], 9)
-      const roza = Math.min(largoDe(resta(a, vista.ojo)), largoDe(resta(mas(a, viene, -lejos / 2), vista.ojo)))
-      if (enCampo(vista, inicio, 2) || roza < 12 || (mejor && lejos >= mejor.lejos)) continue
-      mejor = { lejos, rumbo, puntos: [inicio, mas(mas(a, viene, -lejos * 0.5), [0, 1, 0], 6), a, mas(mas(hasta, d, 12), [0, 1, 0], 6), mas(mas(hasta, d, 60), [0, 1, 0], 14), mas(mas(hasta, d, 150), [0, 1, 0], 18)] }
+      if (enCampo(vista, inicio, 2) || (mejor && lejos >= mejor.lejos)) continue
+      const puntos = [inicio, mas(mas(a, viene, -lejos * 0.5), [0, 1, 0], 6), a, mas(mas(hasta, d, 12), [0, 1, 0], 6), mas(mas(hasta, d, 60), [0, 1, 0], 14), mas(mas(hasta, d, 150), [0, 1, 0], 18)]
+      const ruta = crearRuta(sobreElSuelo(puntos, suelo, AIRE_AL_POSARSE_M)), frena = metrosHasta(ruta, 2)
+      const baja = [1 / 3, 2 / 3].map((t) => mas(a, resta(hasta, a), t)) // de ahí en adelante ya no sigue la ruta: va a la percha
+      if (roce([...ruta.muestras.filter((_, i) => ruta.s[i] <= frena), ...baja], vista) < LIBRE_M) continue
+      mejor = { ruta, rumbo, frena, lejos }
     }
   }
-  if (!mejor) return null
-  const ruta = crearRuta(sobreElSuelo(mejor.puntos, suelo, AIRE_AL_POSARSE_M))
-  return { ruta, rumbo: mejor.rumbo, frena: metrosHasta(ruta, 2) }
+  return mejor
 }

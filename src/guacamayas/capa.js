@@ -78,7 +78,7 @@ export function crearCapaGuacamayas({
   const perchero = crearPerchero(), arbolesLeidos = new Set()
   const cielo = crearCielo({ perchero, suelo, azar, tope: TOPES[nivel], bandadas: liviano ? 1 : 2, calma: CALMA_S[nivel] })
   const camaraAntes = new Matrix4(), delante = new Vector3()
-  let antes = reloj(), sinMover = 0, fijadas = null, dibujadas = [], firma = '', cuadrosPedidos = 0
+  let antes = reloj(), sinMover = 0, fijadas = null, dibujadas = [], firma = '', lenteAntes = '', cuadrosPedidos = 0
 
   const epocaEn = (x, z) => ({ de: U.uEpocaDe.value, a: U.uEpocaA.value, frente: frenteAqui({ ola: U.uOlaEpoca.value, ancho: U.uAnchoOla.value }, Math.hypot(x, z)) })
   const enPie = (x, z) => U.uOla.value >= Math.hypot(x, z) + HINCHADA_M + U.uAnchoOla.value
@@ -129,6 +129,9 @@ export function crearCapaGuacamayas({
     antes = ahora
     const vista = vistaDeCamara(camara), movida = !camaraAntes.equals(camara.matrixWorld)
     camaraAntes.copy(camara.matrixWorld)
+    // cuántos píxeles mide un ave también depende de la ventana y del ángulo de la cámara
+    const lente = [altoPx(), camara.fov, camara.zoom, camara.aspect].join(), otraLente = lente !== lenteAntes
+    lenteAntes = lente
     sinMover = movida ? 0 : sinMover + dt
     const visible = pestañaVisible(), vuelan = visible && !quieto && !porSoftware && !reducirMovimiento()
     const gestos = vuelan && sinMover < (holgado ? GESTOS_S : GESTOS_CORTOS_S)
@@ -138,7 +141,7 @@ export function crearCapaGuacamayas({
       .filter((a) => a.velo > 0.01 && enCampo(vista, a.p, 1.5 * a.escala)).sort((a, b) => a.metros - b.metros)
     const seMueven = !fijadas && seVen.some((a) => (a.malla === 'vuelo' ? vuelan : gestos && a.metros < GESTOS_A_M))
     const nueva = seVen.map((a) => `${a.id}@${a.p[1].toFixed(2)}`).join() // con el alto: el relieve puede llegar después que ellas
-    if (seMueven || movida || nueva !== firma) dibujar(seVen, vista)
+    if (seMueven || movida || otraLente || nueva !== firma) dibujar(seVen, vista)
     if (visible && (seMueven || nueva !== firma)) pedir()
     firma = nueva
   }

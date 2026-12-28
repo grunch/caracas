@@ -98,7 +98,8 @@ Están hechas a la gente y se dejan mirar de cerca. Se espantan a 4 m, o antes s
 ## Cómo vuelan
 
 - **Las rutas** (`trazado.js`) se trazan cuando sale la bandada, según lo que se ve: entran por un borde de la vista y salen
-  por otro, con aire sobre los techos y una vuelta amplia por el medio. Algo menos de la mitad pasa junto a la cámara.
+  por otro, con aire sobre los techos y una vuelta amplia por el medio. Algo menos de la mitad pasa junto a la cámara, sin
+  rozarla.
 - **La bandada** (`bandada.js`): de dos a seis, de a parejas. Cada una bate a su ritmo, se inclina en las curvas y de tanto
   en tanto planea un respiro.
 - **El aleteo** (`aleteo.js`, `postura.js`) mueve húmero, antebrazo, mano y cada pluma: al subir, el ala se recoge y las
@@ -118,7 +119,8 @@ dibujando siempre. Por eso:
 - si el equipo no alcanza a dibujar con todos los píxeles lo que se mueve (`src/resolucion.js`), esos plazos bajan a 8 y 4 s,
   para que la vista quieta vuelva a verse nítida;
 - hay como mucho 12 en el aire y 56 posadas a la vista (6 y 20 en liviano), en cuatro llamadas de dibujo. Solo las ocho más
-  cercanas usan la malla con cada pluma;
+  cercanas usan la malla con cada pluma. Del tope del aire se salen las que se ven sobre casas que se hunden a la vez: vuelan
+  todas, y las dibujadas siguen siendo las mismas;
 - no arrojan sombra: el mapa de sombras se rehace cuando cambia la ciudad, no a cada aletazo. Sí la reciben;
 - la capa se pide cuando ya están todas las casas, con su propio `import()`: no entra en el JS de entrada ni atrasa la
   ciudad (pedida con las primeras casas, la última llegaba unos 150 ms después);

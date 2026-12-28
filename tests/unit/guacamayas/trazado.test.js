@@ -1,6 +1,6 @@
 // Por dónde pasan las guacamayas (src/guacamayas/trazado.js): que se vean de cerca, un buen rato, y sin atravesar la cámara.
 import { describe, test, expect } from 'vitest'
-import { enCampo, rutaDeCruce, vistaDe } from '../../../src/guacamayas/trazado.js'
+import { enCampo, rutaDeCruce, rutaDeLlegada, rutaDeSalida, vistaDe } from '../../../src/guacamayas/trazado.js'
 import { enRuta } from '../../../src/guacamayas/rutas.js'
 
 const sorteador = (semilla) => { let a = semilla; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
@@ -48,6 +48,26 @@ describe.each(Object.entries(VISTAS))('las que cruzan %s', (_, vista) => {
 
   test('vuelan por encima de los techos y los árboles', () => {
     for (const r of rutas) expect(r.bajo).toBeGreaterThan(10.4)
+  })
+})
+
+describe.each(Object.entries(VISTAS).filter(([, { ojo }]) => ojo[1] < 200))('las que se posan y las que se van con %s', (_, vista) => {
+  const azar = sorteador(5), roces = { llegan: [], salen: [] }
+  const roza = (ruta, hasta = ruta.largo) => Math.min(...Array.from({ length: Math.ceil(hasta) }, (_, s) => Math.hypot(...enRuta(ruta, s).p.map((v, e) => v - vista.ojo[e]))))
+  // perchas a la vista, de 14 a 120 m: de ahí despegan y ahí se posan
+  for (let k = 0; k < 4000; k++) {
+    const metros = 14 + azar() * 106, a = (azar() - 0.5) * 1.6, rumbo = azar() * 2 * Math.PI
+    const percha = [vista.ojo[0] + Math.sin(a) * metros, 5 + azar() * 6, vista.ojo[2] - Math.cos(a) * metros], lejos = Math.hypot(...percha.map((v, e) => v - vista.ojo[e]))
+    if (lejos < 14 || lejos > 120 || !enCampo(vista, percha)) continue
+    const plan = rutaDeLlegada({ hasta: percha, rumbos: k % 2 ? [rumbo] : [rumbo, rumbo + Math.PI], vista, suelo: () => 0, azar })
+    if (plan) roces.llegan.push(roza(plan.ruta, plan.frena))
+    roces.salen.push(roza(rutaDeSalida({ desde: percha, rumbo, vista, suelo: () => 0, azar })))
+  }
+
+  // al despegar no eligen de dónde: si la percha mira a una cámara que está casi encima, le pasan cerca, pero a un lado
+  test.each([['llegan', 7], ['salen', 3.5]])('%s sin atravesar la cámara en ningún punto del camino', (cuales, libre) => {
+    expect(roces[cuales].length).toBeGreaterThan(200)
+    expect(Math.min(...roces[cuales])).toBeGreaterThan(libre)
   })
 })
 

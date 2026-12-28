@@ -69,6 +69,25 @@ describe('lo que dibuja', () => {
     expect(cuantas('posada0')).toBeGreaterThan(0)
   })
 
+  test('si la ventana crece o la cámara cambia de ángulo sin moverse, se vuelve a elegir la malla', () => {
+    let alto = 900
+    const { c, correr } = capa({ quieto: true, altoPx: () => alto })
+    const deCerca = () => c.grupo.children.find((m) => m.name === 'posada0').geometry.instanceCount
+    correr(0.1, DE_CERCA)
+    const [una] = c.estado().aves, frente = camara([una.p[0], una.p[1] + 1, una.p[2] + 16], una.p)
+    correr(0.1, frente)
+    expect(deCerca()).toBe(0)
+    alto = 1800
+    correr(0.1, frente)
+    expect(deCerca()).toBeGreaterThan(0)
+    alto = 900
+    correr(0.1, frente)
+    expect(deCerca()).toBe(0)
+    frente.fov = 15; frente.updateProjectionMatrix()
+    correr(0.1, frente)
+    expect(deCerca()).toBeGreaterThan(0)
+  })
+
   test('ninguna antes de que la ciudad se levante', () => {
     const U = uniforms({ uOla: { value: 0 } })
     const { c, correr } = capa({ U, quieto: true })

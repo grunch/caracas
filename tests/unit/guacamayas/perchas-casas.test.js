@@ -10,11 +10,11 @@ import { posicionDeVertice } from '../../../src/posicion-compacta.js'
 const coords = { aMundo: (x, y) => ({ x, z: y }), metro: 1 }
 
 /** `n` casas en fila, de 12 × 9 m, con teja; cada una nace en `nace` y muere en `muere`. */
-function paqueteDe(n, { nace = 1, muere = 0, estilo = 0, historia = null } = {}) {
+function paqueteDe(n, { nace = 1, muere = 0, estilo = 0, historia = null, semilla = (i) => (i * 7919 + 13) % 65536 } = {}) {
   const vertices = [], techos = [], vida = [], historias = []
   for (let i = 0; i < n; i++) {
     const x = i * 20
-    techos.push(vertices.length / 2, 4, empacarTecho({ pisos: 1, estilo }), (i * 7919 + 13) % 65536)
+    techos.push(vertices.length / 2, 4, empacarTecho({ pisos: 1, estilo }), semilla(i))
     vertices.push(x, 0, x + 12, 0, x + 12, 9, x, 9)
     vida.push(empacarVida({ nace, muere }))
     if (historia) historias.push(...historia)
@@ -44,6 +44,13 @@ describe('las cumbreras de una baldosa', () => {
       expect(a[1]).toBeCloseTo(b[1], 1)
       expect(a[1]).toBeCloseTo(alturaMaxima(paquete, ancla[0]), 1)
       expect(Math.hypot(a[0] - b[0], a[2] - b[2])).toBeGreaterThan(2)
+    }
+  })
+
+  test('dos casas con la misma semilla (es un número de 16 bits) tienen cada una la suya', () => {
+    const paquete = paqueteDe(5, { semilla: () => 4321 })
+    for (const lista of [cumbreras(paquete), frentes(paquete)]) {
+      expect(lista.map(({ ancla }) => Math.round(ancla[0])).sort((a, b) => a - b)).toEqual([6, 26, 46, 66, 86])
     }
   })
 
