@@ -7,8 +7,9 @@ posada, el esqueleto y las dos texturas. Desde la raíz del repo, con el entorno
 .venv/bin/python tools/guacamayas/generar.py     # unos 7 s
 ```
 
-Escribe `guacamaya.pak`, `esqueleto-datos.js`, `detalle.webp` y `colores.webp` en `src/guacamayas/`. Con el mismo código
-sale siempre lo mismo.
+Escribe `guacamaya.pak`, `esqueleto-datos.js`, `detalle.webp` y `colores.webp` en `src/guacamayas/`. El azar lleva semilla:
+con el mismo código sale siempre lo mismo. Los bytes, en cambio, pueden variar con otra versión de Python o de OpenCV (la
+cabecera de gzip trae el sistema, y las texturas se comprimen): por eso el test compara el contenido y no los archivos.
 
 Estos archivos sí van en git (250 kB). No son datos de la ciudad: no salen de ningún plano, `npm run datos` no los toca y no
 viajan en el release. Son parte del código que los dibuja, y un test comprueba que coincidan con lo que da el generador.
