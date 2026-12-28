@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { vistaPlaza, accionPlaza } from '../../src/vista-plaza.js'
+import { describe, expect, it, vi } from 'vitest'
+import { vistaPlaza, accionPlaza, visitaPlaza } from '../../src/vista-plaza.js'
 
 describe('encuadre de la plaza', () => {
   it('respeta la composición de referencia y deja aire a los lados en vertical', () => {
@@ -13,4 +13,37 @@ describe('encuadre de la plaza', () => {
     expect(accionPlaza(3,false)).toBe('Explorar la Plaza Bolívar')
     expect(accionPlaza(6,true)).toBe('Ver crecer la ciudad')
   })
+})
+
+it('redirige el vuelo al girar el teléfono sin saltar ni deshacer un cambio de destino', () => {
+  const eventos = {}
+  const panel = {
+    addEventListener: (tipo, f) => { eventos[tipo] = f },
+    getBoundingClientRect: () => ({ bottom: 50, top: 580 }),
+  }
+  const cam = {
+    destino: { yaw: 0, pitch: .8 },
+    volarA: vi.fn(v => { cam.destino = v; cam.volando = true }),
+    jump: vi.fn(),
+  }
+  try {
+    vi.stubGlobal('innerWidth',1024)
+    vi.stubGlobal('innerHeight',640)
+    vi.stubGlobal('document',{ getElementById: () => panel, body: { classList: { toggle() {}, contains: () => false } } })
+    vi.stubGlobal('addEventListener',panel.addEventListener)
+    vi.stubGlobal('ResizeObserver',class { observe() {} })
+    visitaPlaza({cam, camera:{updateProjectionMatrix() {}}, levantar() {}, alCambiar() {}, sinAnimar:{matches:false}})
+    eventos.click()
+    vi.stubGlobal('innerWidth',360)
+    eventos.resize()
+    expect(cam.volarA).toHaveBeenCalledTimes(2)
+    expect(cam.destino.dist).toBeGreaterThan(500)
+    expect(cam.jump).not.toHaveBeenCalled()
+    cam.destino = { ...cam.destino, x: 55 }
+    vi.stubGlobal('innerWidth',600)
+    eventos.resize()
+    expect(cam.volarA).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
