@@ -27,7 +27,10 @@ export function velocidadDeOla(frente, subiendo) {
   return subiendo ? OLA.base + Math.max(0, frente) * OLA.aceleracion : OLA.bajada
 }
 
+/** Cómo se mira la hoja antes del vuelo de entrada: de frente al norte y desde arriba. */
+export const ORIENTACION_DE_HOJA = Object.freeze({ yaw: 0, pitch: 1.5 })
+
 /** La hoja entera (`coords.hoja`), desde arriba: de donde sale el vuelo. La cámara la acota a su distancia máxima. */
 export function vistaDeHoja({ x0, z0, ancho, alto }) {
-  return { x: x0 + ancho / 2, z: z0 + alto / 2, dist: Math.max(ancho, alto) * 1.9, yaw: 0, pitch: 1.5 }
+  return { x: x0 + ancho / 2, z: z0 + alto / 2, dist: Math.max(ancho, alto) * 1.9, ...ORIENTACION_DE_HOJA }
 }
