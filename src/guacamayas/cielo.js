@@ -100,16 +100,17 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
 
   /**
    * Se van las que tienen a alguien encima y las de una casa que se hunde con la época. Va antes de `revisar`, que a estas
-   * últimas ya no las cuenta: si no, desaparecerían sin volar. Por eso, si se ven, salen aunque no quepan en `tope.vuelo`: ya
-   * se dibujaban posadas, y las que se dibujan son las mismas.
+   * últimas ya no las cuenta: si no, desaparecerían sin volar. Por eso, las que se dibujaban salen aunque no quepan en
+   * `tope.vuelo`: ya tenían su lugar entre las que se dibujan.
    */
   function espantar(vista, epocaEn) {
-    const susto = Math.max(SE_ESPANTAN_A_M, largoDe(rapidez) * HUYEN_S)
+    const susto = Math.max(SE_ESPANTAN_A_M, largoDe(rapidez) * HUYEN_S), seDibujaba = ({ id }) => lista.some((a) => a.malla === 'posada' && a.id === id)
     for (const c of cercanas.filter(({ aves }) => aves.length)) {
       const seHunde = !viveEn(c.percha, epocaEn(...anclaDe(c.percha)))
       if (!seHunde && c.aves.every(({ p }) => largoDe(resta(p, vista.ojo)) >= susto)) continue
       const caben = volando() + c.aves.length <= tope.vuelo
-      if (caben || (seHunde && c.aves.some(({ p }) => enCampo(vista, p, 3)))) salen(c, vista, !seHunde)
+      const aves = caben ? c.aves : seHunde ? c.aves.filter(seDibujaba) : []
+      if (aves.length) salen({ ...c, aves }, vista, !seHunde)
       else if (seHunde) faltaRevisar = 0
     }
   }
@@ -186,15 +187,18 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
     return dibujadas
   }
 
-  /** Las posadas que se ven: quietas en su percha, con la cabeza de un lado a otro. */
-  const posadas = (vista) => cercanas.flatMap(({ percha, aves }) => aves.filter((ave) => enCampo(vista, ave.p, 3)).map((ave) => {
+  /**
+   * Las posadas que se ven: quietas en su percha, con la cabeza de un lado a otro. Las más cercanas, en los lugares que dejan
+   * las que hay `enElAire`: a esas no se las corta nunca.
+   */
+  const posadas = (vista, enElAire = 0) => cercanas.flatMap(({ percha, aves }) => aves.filter((ave) => enCampo(vista, ave.p, 3)).map((ave) => {
     const metros = largoDe(resta(ave.p, vista.ojo)), gesto = gestoPosada(tGestos + ave.azar * 300, ave.azar * 97)
     return {
       id: ave.id, malla: 'posada', especie: ave.especie, azar: ave.azar, p: ave.p, rumbo: ave.rumbo, cabeceo: 0, alabeo: 0, metros,
       escala: escalaDe(ave.especie, metros), velo: 1 - suave(SE_VEN_A_M * 0.8, SE_VEN_A_M, metros),
       pose: { ...gesto, inclina: gesto.inclina + percha.inclina, carga: 0, semillaCopa: percha.semillaCopa ?? 0, altoCopa: percha.altoCopa ?? 0 },
     }
-  })).slice(0, tope.posadas)
+  })).slice(0, Math.min(tope.posadas, tope.vuelo + tope.posadas - enElAire))
 
   return {
     /**
@@ -231,7 +235,7 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
       if (faltaRevisar <= 0) revisar(vista, { epocaEn, enPie })
       const enElAire = volar(dt, vista)
       if (faltaRevisar <= 0) revisar(vista, { epocaEn, enPie })
-      lista = [...enElAire, ...posadas(vista)]
+      lista = [...enElAire, ...posadas(vista, enElAire.length)]
     },
     /** Lo que se dibuja: { id, malla: 'vuelo' | 'posada', especie, azar, p, rumbo, cabeceo, alabeo, escala, velo, metros, pose }. */
     aves: () => lista,
