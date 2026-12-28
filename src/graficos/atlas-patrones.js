@@ -1,10 +1,26 @@
 import { DataTexture, LinearFilter } from 'three'
 
+// Ruido de valor periódico. La cuadrícula se envuelve antes de interpolar.
+// La semilla fija mantiene cada mota de polvo anclada al suelo.
+let semilla = 1772
+const polvo = Float32Array.from({ length: 64*64 }, () => {
+  semilla = (Math.imul(1664525, semilla) + 1013904223) >>> 0
+  return semilla/2147483648 - 1
+})
+function moteado(u, v) {
+  const x = u * (32/Math.PI), y = v * (32/Math.PI)
+  const i = Math.floor(x), j = Math.floor(y)
+  const f = x-i, g = y-j
+  const a = j%64 * 64, b = (j+1)%64 * 64
+  const l = i%64, r = (i+1)%64
+  return (1-g)*((1-f)*polvo[a+l]+f*polvo[a+r]) + g*((1-f)*polvo[b+l]+f*polvo[b+r])
+}
+
 // Campos periódicos originales. Cada celda se repite cada 6,25 metros.
 // Escalas enteras y una última fila/columna repetida evitan juntas al envolver.
 function patron(i, u, v) {
   const onda = Math.sin
-  const grano = onda(31*u + 7*v) * onda(23*v - 3*u)
+  const grano = moteado(u, v)
   const nube = onda(4*u + onda(3*v)) * onda(5*v + onda(u))
   switch (i) {
     case 0: return [.5+.22*nube+.15*grano, .89, .5+.2*grano, nube*nube] // cal
@@ -16,7 +32,7 @@ function patron(i, u, v) {
       const veta = onda(18*u+2*onda(2*v+onda(4*u)))
       return [.5+.39*veta, .61+.11*grano, .5+.3*veta, .2+.14*grano]
     }
-    case 3: return [.5+.32*grano, .93, .5+.34*nube+.14*grano, .5+.3*nube]
+    case 3: return [.5+.29*grano, .93, .5+.21*nube+.12*grano, .5+.3*nube]
     default: {
       const hoja = onda(13*u+9*v)*onda(17*v-6*u)
       return [.5+.44*hoja, .54+.2*nube, .5+.31*hoja, .1+.1*grano]

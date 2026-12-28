@@ -48,3 +48,21 @@ test('el pedido que acaba después de volver al valle no reinstala el detalle', 
   expect(cuadros).toBe(1)
   atlas.actualizar(60,false)
 })
+
+test('la tierra envuelve sin junta y evita surcos regulares entre los toldos', async () => {
+  const atlas = await crearAtlas(128)
+  const tono = (x,y) => atlas.image.data[4*((128+y)*384+x)]
+  for (let x=0; x<128; x++) {
+    expect(tono(x,0)).toBe(tono(x,127))
+    expect(tono(0,x)).toBe(tono(127,x))
+  }
+  // La trama anterior repetía máximos cada cuatro texeles en horizontal.
+  const correlacion = salto => {
+    let producto = 0
+    for (let y=0; y<127; y++) for (let x=0; x<127; x++)
+      producto += (tono(x,y)-127.5)*(tono((x+salto)%127,y)-127.5)
+    return producto
+  }
+  expect(Math.abs(correlacion(4)/correlacion(0))).toBeLessThan(.3)
+  atlas.dispose()
+})
