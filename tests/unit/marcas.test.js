@@ -347,6 +347,18 @@ describe('calcularMarcas', () => {
     expect(r.visibles.map((v) => v.id).sort()).toEqual(['esquina', 'teatro'])
   })
 
+  test('una marca tapada no se ve ni le quita el lugar a otra, pero sigue entre las candidatas a medir', () => {
+    // Arrange: carteles de 600 px: sin nada tapado, el de la plaza (nivel 1) desplaza a los demás
+    const anchos = { ...base, medir: () => ({ ancho: 600, alto: 20 }) }
+    // Act
+    const r = calcularMarcas(marcas, { ...anchos, tapada: (id) => id === 'plaza' })
+    // Assert
+    expect(r.visibles.map((v) => v.id)).toEqual(['teatro'])
+    expect(r.candidatas.map((v) => v.id).sort()).toEqual(['esquina', 'plaza', 'teatro'])
+    // y cada una dice a cuántos metros está, para compararla con lo dibujado: la cámara, a 707 m de la plaza
+    expect(r.candidatas.find((v) => v.id === 'plaza').lejos).toBeCloseTo(Math.hypot(500, 500), 0)
+  })
+
   test('recuerda el nivel anterior (histéresis) y las marcas que ya estaban', () => {
     const r = calcularMarcas(marcas, { ...base, dist: DIST_NIVEL[3] * 1.03, nivelPrevio: 3 })
     expect(r.nivel).toBe(3)

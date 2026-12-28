@@ -75,10 +75,18 @@ Una fila por lugar, como objeto (los píxeles son los del mosaico de 1936; las �
 - **Click / Enter**: la cámara vuela al lugar (`cam.volar`; con `prefers-reduced-motion`, `cam.jump`), el cartel
   se abre con su nota y se avisa a quien escuche: `lab.marcas.alAbrirMarca = (marca) => …` o el evento
   `abrirmarca` en `window` (`detail` = la marca). Ahí se engancha la ficha (T43).
+- **Tapadas** (`src/marcas-tapadas.js`, en un `import()` aparte): un cartel no se ve por delante de lo que lo tapa.
+  Los carteles son DOM sobre el lienzo, así que después de cada cuadro se lee la profundidad de la escena (la del
+  destino de `src/acabado.js`) en diez puntos por marca: cinco alrededor del punto y cinco en el cartel. Se apaga con
+  tres de cinco tapados en cualquiera de los dos grupos y vuelve con uno o menos, para que no parpadee en un borde.
+  Tapa lo que está más cerca que la marca por más de 2 m más un 2 % de la distancia y no es el propio lugar: la
+  huella de su hito (con 4 m de alero) o 15 m a la redonda. La lectura no frena el cuadro y se hace como mucho
+  cada 100 ms, con una última al quedar quieta la vista. La tapada no le quita el lugar a otra en el despeje; si estaba abierta, sigue abierta al
+  volver. Con `?contorno=0&grano=0` no hay profundidad que leer y los carteles se ven todos.
 - **Convivencia con los nombres de calles**: las cajas de los carteles se reservan en la grilla de
   `src/calles.js` antes de ubicar las calles (`ocupados`): una calle nunca se escribe sobre una marca.
 - **M** o el botón «Nombres» las muestran y ocultan; `?sinmarcas` arranca sin ellas. `window.lab.marcas`
-  expone `visibles`, `nivel`, `sobre`, `abierta`, `abrir(id)` y `mostrar(bool)`.
+  expone `visibles`, `candidatas`, `nivel`, `sobre`, `abierta`, `abrir(id)` y `mostrar(bool)`.
 - Capturas de control: `ANGLE=gl node tests/e2e/capturas-marcas.mjs [url] [carpeta]`.
 
 ## Hitos (`src/hitos.js`)

@@ -194,6 +194,43 @@ describe('la capa de marcas', () => {
     expect(raizDe('teatro').classList.contains('abierta')).toBe(true)
   })
 
+  test('una marca tapada se apaga; si estaba abierta, al destaparse vuelve abierta', () => {
+    // Arrange
+    let tapadas = ['teatro']
+    capa.ponerTapada((id) => tapadas.includes(id))
+    capa.abrir('teatro')
+    tapadas = []
+    dibujar(5)
+    expect(raizDe('teatro').classList.contains('ver')).toBe(true)
+    // Act
+    tapadas = ['teatro']
+    const cajas = dibujar(5)
+    // Assert: no se dibuja ni reserva lugar, pero se sigue midiendo y la ficha no pierde su marca
+    expect(raizDe('teatro').classList.contains('ver')).toBe(false)
+    expect(cajas).toHaveLength(1)
+    expect(capa.candidatas.map((c) => c.id).sort()).toEqual(['plaza', 'teatro'])
+    expect(capa.abierta).toBe('teatro')
+    tapadas = []
+    dibujar(5)
+    expect(raizDe('teatro').classList.contains('ver')).toBe(true)
+    expect(raizDe('teatro').classList.contains('abierta')).toBe(true)
+  })
+
+  test('una marca abierta y tapada que además sale de la vista, o cuya capa se apaga, se cierra', () => {
+    capa.ponerTapada((id) => id === 'teatro')
+    dibujar(5)
+    capa.abrir('teatro')
+    dibujar(5)
+    expect(capa.abierta).toBe('teatro')
+    dibujar(1) // en 1772 no existe
+    expect(capa.abierta).toBe(null)
+
+    dibujar(5)
+    capa.abrir('teatro')
+    capa.mostrar(false)
+    expect(capa.abierta).toBe(null)
+  })
+
   test('una marca abierta o con el mouse encima que deja de verse suelta su estado', () => {
     dibujar(5)
     botonDe('teatro').emitir('pointerenter')

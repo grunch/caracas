@@ -100,16 +100,16 @@ export const distanciaDeVuelo = (nivel, { ahora, destino }) => Math.min(ahora, d
 
 /**
  * Proyecta un punto del mundo con la matriz de vista y proyección (16 números por columnas, como
- * Matrix4.elements de three) a píxeles de una vista de `ancho × alto`.
+ * Matrix4.elements de three) a píxeles de una vista de `ancho × alto`; `lejos`, los metros hacia adelante de la cámara.
  */
 export function aPantalla(m, x, y, z, ancho, alto) {
   const w = m[3] * x + m[7] * y + m[11] * z + m[15]
-  if (!(w > 0)) return { x: 0, y: 0, visible: false }
+  if (!(w > 0)) return { x: 0, y: 0, lejos: 0, visible: false }
   const nx = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w
   const ny = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w
   const nz = (m[2] * x + m[6] * y + m[10] * z + m[14]) / w
   const visible = Math.abs(nx) <= 1 && Math.abs(ny) <= 1 && Math.abs(nz) <= 1
-  return { x: ((nx + 1) / 2) * ancho, y: ((1 - ny) / 2) * alto, visible }
+  return { x: ((nx + 1) / 2) * ancho, y: ((1 - ny) / 2) * alto, lejos: w, visible }
 }
 
 /** La caja del cartel de una marca cuyo punto está en (x, y): centrada, encima del hilo. */
@@ -142,10 +142,13 @@ export function despejar(candidatas, { previas = new Set(), margen = MARGEN_PX, 
  *  - `matriz`: proyección × vista de la cámara; `vista`: { ancho, alto } en píxeles CSS
  *  - `altura(x, z)`: el suelo tal como se dibuja; `sube(distPlaza)`: cuánto se levantó la ciudad ahí (0–1)
  *  - `medir(nombre, nivel, abierta)`: { ancho, alto } del cartel; `previas` / `nivelPrevio`: lo del cuadro anterior
+ *  - `tapada(id)`: si algo dibujado delante la tapa (src/marcas-tapadas.js); no se ve ni le quita el lugar a otra
  *  - `abierta`: id de la marca abierta (su cartel es más grande, con la nota, y tiene prioridad sobre todos)
+ * Devuelve también las `candidatas`, tapadas o no y sin despejar, con su distancia `lejos` (m hacia adelante de la
+ * cámara): son las que hay que volver a medir contra lo dibujado.
  */
 export function calcularMarcas(marcas, {
-  epoca, matriz, vista, dist, medir, paneles, altura = () => 0, sube = () => 1, previas = new Set(), nivelPrevio = null, abierta = null,
+  epoca, matriz, vista, dist, medir, paneles, altura = () => 0, sube = () => 1, previas = new Set(), nivelPrevio = null, abierta = null, tapada = () => false,
 }) {
   const nivel = nivelPorDistancia(dist, nivelPrevio)
   const candidatas = []
@@ -163,7 +166,7 @@ export function calcularMarcas(marcas, {
     const punto = { x: p.x, y: p.y }
     const caja = cajaDe(punto, medir(rige.nombre, marca.nivel, marca.id === abierta))
     if (paneles && !cabeCartel(caja, vista, paneles)) continue
-    candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, aproximada, ...punto, opacidad, caja })
+    candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, aproximada, ...punto, lejos: p.lejos, opacidad, caja })
   }
-  return { nivel, visibles: despejar(candidatas, { previas, primera: abierta }) }
+  return { nivel, candidatas, visibles: despejar(candidatas.filter((c) => !tapada(c.id)), { previas, primera: abierta }) }
 }
