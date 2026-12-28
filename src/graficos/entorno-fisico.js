@@ -1,0 +1,112 @@
+import { Color, PMREMGenerator, Scene } from 'three'
+import { Sky } from 'three/addons/objects/Sky.js'
+import { personalizarHito } from '../hitos/material.js'
+import { GLSL_HOY } from '../shader/hoy.js'
+
+export function atmosfera(direccion) {
+  const cielo = new Sky()
+  cielo.scale.setScalar(100)
+  const { uniforms: u } = cielo.material
+  u.turbidity.value = 3.2
+  u.rayleigh.value = 1.6
+  u.mieCoefficient.value = .004
+  u.mieDirectionalG.value = .78
+  u.sunPosition.value.copy(direccion).multiplyScalar(450000)
+  // La mitad inferior del cubo representa luz rebotada en tierra.
+  u.uSueloEntorno = { value: new Color(0x8f7d65) }
+  cielo.material.fragmentShader = 'uniform vec3 uSueloEntorno;\n' + cielo.material.fragmentShader
+    .replace('gl_FragColor = vec4( texColor, 1.0 );',
+      'gl_FragColor = vec4(mix(uSueloEntorno, texColor, smoothstep(-.04,.04,direction.y)), 1.);')
+  return cielo
+}
+
+function precalcular(renderer, direccion) {
+  const escena = new Scene()
+  const cielo = atmosfera(direccion)
+  escena.add(cielo)
+  const generador = new PMREMGenerator(renderer)
+  const anterior = renderer.getRenderTarget()
+  const ajustes = ['autoClear','autoClearColor','autoClearDepth','autoClearStencil'].map(k => [k,renderer[k]])
+  try {
+    // En r187 la cara mínima del PMREM es 256. El destino conserva sus propios mipmaps.
+    return generador.fromScene(escena, 0, .1, 200, { size: 256 })
+  } finally {
+    renderer.setRenderTarget(anterior)
+    for (const [k,v] of ajustes) renderer[k] = v
+    generador.dispose()
+    cielo.geometry.dispose()
+    cielo.material.dispose()
+  }
+}
+
+const irradiancia = /* glsl */ `
+  uniform samplerCube uEntorno;
+  uniform vec3 uCieloColor, uTierraColor;
+  uniform float uNivelCielo;
+  // Curva de los niveles GGX de PMREMGenerator de Three.js r187.
+  vec3 cieloFiltrado(vec3 dir, float r) {
+    return textureLod(uEntorno,dir,uNivelCielo*r*(2.-r)).rgb*.24;
+  }
+  vec3 luzSuperficie(vec3 base, vec3 n, vec3 solDir, float sombra) {
+    vec3 hemisferio = mix(uTierraColor,uCieloColor,.5+.5*n.y);
+    vec3 directa = uLuzSol * max(dot(n,solDir),0.) * sombra;
+    return base * (cieloFiltrado(n,1.) + (directa + hemisferio)*.31831);
+  }
+`
+
+// La mezcla con la cartografía actual requiere sus dos muestreadores. Usar una variante
+// sin los mapas de iluminación mientras se ve la capa, incluidas ambas transiciones.
+export function aplicarEntorno({ material, U }, mapa) {
+  const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
+  const luz = {
+    uEntorno: { value: mapa }, uNivelCielo: { value: mapa.mipmaps.length-1 },
+    uCieloColor: { value: new Color(0xa4bff0).multiplyScalar(.44).add(ambiente) },
+    uTierraColor: { value: new Color(0x625060).multiplyScalar(.44).add(ambiente) },
+    uLuzSol: U.uLuzSol,
+  }
+  const previo = material.onBeforeCompile, clave = material.customProgramCacheKey()
+  let hoy = false
+  // Las capas posteriores capturan la clave al instalarse. Three también incluye los defines.
+  material.defines = { ...material.defines, CARTOGRAFIA_ACTUAL: 0 }
+  material.customProgramCacheKey = () => clave + (hoy ? ':hoy' : ':cielo')
+  material.onBeforeCompile = function(s, r) {
+    previo.call(this,s,r)
+    if (hoy) return
+    Object.assign(s.uniforms, luz)
+    s.fragmentShader = s.fragmentShader
+      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia)
+      .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
+      .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
+        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,uSol,sol);\n$&')
+  }
+  material.needsUpdate = true
+  // El material compartido también se instancia en balcones y fachadas cercanas.
+  personalizarHito.set(U, m => {
+    Object.assign(m.uniforms, luz)
+    m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia+'\nvoid main() {')
+      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, 'luzSuperficie(tono,N,uSol,sol)')
+  })
+  return {
+    actualizar(opacidadHoy) {
+      if (hoy === (opacidadHoy > 0)) return
+      hoy = !hoy
+      material.defines.CARTOGRAFIA_ACTUAL = Number(hoy)
+      material.needsUpdate = true
+    },
+  }
+}
+
+export function iluminar(renderer, ciudad, luz) {
+  if (!renderer.extensions.has('EXT_color_buffer_float')) return
+  const destino = precalcular(renderer, ciudad.U.uSol.value)
+  const perfil = aplicarEntorno(ciudad, destino.texture)
+  const anterior = luz.estado
+  luz.estado = () => ({ ...anterior(), entorno: .24, niveles: destino.texture.mipmaps.length })
+  luz.actualizar = perfil.actualizar
+  const liberar = e => {
+    if (e.persisted) return
+    destino.dispose()
+    removeEventListener('pagehide', liberar)
+  }
+  addEventListener('pagehide', liberar)
+}

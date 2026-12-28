@@ -385,8 +385,8 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.G14.5 | Limpia el color y equilibra la luz de contacto | T82.G14.4 | Reduce la intensidad de línea en color, retira la textura del papel al terminar la transición y ajusta los tonos medios y la sombra junto a las bases | ✅ [PR #1060](https://github.com/grunch/caracas/pull/1060) |
 | T82.G14.6 | Despeja la visita y permite plegar los detalles de la cronología | T82.G14.5 | Al entrar a la plaza se mantienen los años, se pliega el texto y se ocultan los nombres hasta que se pidan | ✅ [PR #1061](https://github.com/grunch/caracas/pull/1061) |
 | T82.G14.7 | Incorpora relieve y rugosidad propios en las vistas cercanas | T82.G14.6 | Comparte una sola textura de datos entre hitos y árboles al aproximarse en color | ✅ [PR #1062](https://github.com/grunch/caracas/pull/1062) |
-| T82.G15.1 | Luz lateral y sombras | T82.G14.7 | Compartir el sol fijo entre todos los materiales | 🔄 [PR #1068](https://github.com/grunch/caracas/pull/1068) |
-| T82.G15.2 | Cielo prefiltrado | T82.G15.1 | Iluminar la sombra con el entorno | ⏳ |
+| T82.G15.1 | Luz lateral y sombras | T82.G14.7 | Compartir el sol fijo entre todos los materiales | ✅ [PR #1068](https://github.com/grunch/caracas/pull/1068) |
+| T82.G15.2 | Cielo prefiltrado | T82.G15.1 | Iluminar la sombra con el entorno | 🔄 [PR #1069](https://github.com/grunch/caracas/pull/1069) |
 | T82.G15.3 | Reflejos en los materiales | T82.G15.2 | Separar albedo, rugosidad y reflexión según la vista | ⏳ |
 | T82.G15.4 | Relieve a media distancia | T82.G15.3 | Seleccionar el detalle por tamaño proyectado | ⏳ |
 | T82.G15.5 | Acabado de color | T82.G15.4 | Conservar las altas luces y aplicar ACES una sola vez | ⏳ |

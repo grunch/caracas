@@ -7,21 +7,22 @@ import { crearServidor } from './cache-datos.js'
 
 // los hashes de los assets de este build: los escribe el build (tools/rendimiento/huellas-del-build.mjs)
 const huellasDelBuild = '@@huellas-del-build@@'.split(' ')
-const servidor = crearServidor({ caches, pedir: fetch.bind(self), raiz: self.registration.scope, huellasDelBuild })
+const raiz = self.registration.scope
+const servidor = crearServidor({ caches, pedir: fetch.bind(self), raiz, huellasDelBuild })
 const ventanas = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).map((v) => v.id)
 
-self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (e) => e.waitUntil(servidor.borrarCachesViejas().then(() => self.clients.claim())))
+self.oninstall = () => self.skipWaiting()
+self.onactivate = (e) => e.waitUntil(servidor.borrarCachesViejas().then(() => self.clients.claim()))
 // la página avisa lo que ya bajó antes de que este service worker la tomara (src/registrar-sw.js); con eso a salvo,
 // se borra el JS de los builds anteriores
-self.addEventListener('message', (e) => {
+self.onmessage = (e) => {
   const urls = e.data?.guardar
   if (Array.isArray(urls)) e.waitUntil(servidor.guardarLoBajado(urls).then(() => servidor.limpiarApp(urls, { quien: e.source?.id, ventanas })))
-})
-self.addEventListener('fetch', (e) => {
+}
+self.onfetch = (e) => {
   const { request } = e
-  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope) || request.headers.has('range')) return
+  if (request.method !== 'GET' || !request.url.startsWith(raiz) || request.headers.has('range')) return
   // la renovación del manifiesto y el guardado de lo que se entrega siguen después de responder: que no
   // detengan al worker antes
   e.respondWith(servidor.responder(request, { enSegundoPlano: (p) => e.waitUntil(p) }).then((r) => r ?? fetch(request)))
-})
+}

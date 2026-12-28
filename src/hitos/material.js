@@ -210,11 +210,14 @@ const COMUNES = ['uColor', 'uOla', 'uAnchoOla', 'uEpocaDe', 'uEpocaA', 'uOlaEpoc
 export const LUZ_CIUDAD = Object.freeze({ cielo: [0xfff4e0, 1.6], tierra: [0x6b5a48, 1.6], sol: [0xfff1d6, 2.2] })
 const luz = ([color, intensidad]) => new Color(color).multiplyScalar(intensidad)
 
+// Las capas opcionales se registran por visita antes de crear las distintas mallas.
+export const personalizarHito = new WeakMap()
+
 /** `U`: los uniforms de la ciudad, compartidos; `sol`: la posición de la luz direccional. */
 export function crearMaterialHitos({ U }) {
   const faltan = COMUNES.filter((k) => !U[k])
   if (faltan.length) throw new Error(`hitos: faltan uniforms de la ciudad (${faltan.join(', ')})`)
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     uniforms: {
       // el sol y el mapa de sombras de la ciudad; sin ellos (un U a medias), los de respaldo: el sol de siempre
       // y el mapa apagado (el sampler de sombra necesita su entrada aunque no se lea)
@@ -231,6 +234,8 @@ export function crearMaterialHitos({ U }) {
     fragmentShader: FRAGMENTO,
     side: DoubleSide,
   })
+  personalizarHito.get(U)?.(material)
+  return material
 }
 
 /**

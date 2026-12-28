@@ -339,7 +339,7 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
 const [graficos, detalleColonial, torre, entorno] = await import('./graficos/capas.js')
-  .then(m => m.cargarCapas({ params, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
+  .then(m => m.cargarCapas({ params, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
     pedirCuadro, obtenerArboles: () => arboles }))
   .catch(error => {
     console.warn('Sin detalle gráfico', error)
@@ -1054,6 +1054,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     acabado.invalidarSombras()
     pedirCuadro(2)
   }
+  entorno?.luz?.actualizar?.(ciudad.U.uHoy.value)
   entorno?.agua(camera)
   entorno?.atlas.actualizar(distanciaDeFoco(), uColor.value === 1 && !ciudad.U.uHoy.value)
   const paso = aPie.modo?.pasoPeatonal ?? enCoche.modo?.pasoPeatonal
