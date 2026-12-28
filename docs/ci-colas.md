@@ -1,5 +1,23 @@
 # Tandas de Playwright con PR simultáneos
 
+## Seis tandas desde el 28 de diciembre de 2026
+
+La suite creció y la tanda más lenta volvió a rozar el tope de 50 minutos. En 24 corridas de PR con las cinco tandas terminadas, la peor duró 42,5 minutos de mediana y 49,4 en el p95. En 17 pasó de 40 minutos y en una el tope cortó dos tandas ([52387391036](https://github.com/grunch/caracas/actions/runs/52387391036)). Dos días antes ya había cortado la tanda 5 de otra, sin que fallara ninguna prueba ([52002401484](https://github.com/grunch/caracas/actions/runs/52002401484)).
+
+Se simuló el reparto con las diez últimas corridas verdes de `main`. Los tiempos salen de los registros de cada trabajo, entre inicios consecutivos de pruebas, porque los informes no estaban al alcance. Minutos de prueba de la tanda más lenta, sin preparación ni cola. Las tres corridas son las que no se usaron para recalibrar:
+
+| Ejecución | 5, pesos actuales | 6, pesos actuales | 5, recalibrados | 6, recalibrados |
+| --- | ---: | ---: | ---: | ---: |
+| [52153560201](https://github.com/grunch/caracas/actions/runs/52153560201) | 46,2 | 27,2 | 31,8 | 25,7 |
+| [52317701054](https://github.com/grunch/caracas/actions/runs/52317701054) | 46,2 | 27,1 | 30,4 | 25,5 |
+| [52359373533](https://github.com/grunch/caracas/actions/runs/52359373533) | 31,9 | 26,3 | 29,6 | 24,6 |
+
+Seis tandas dan el margen sin tocar los pesos, a cambio de una plaza y una preparación más por corrida. Los pesos también están viejos: once archivos no tienen ninguno y `cielo.spec.js` pesa 179 s y tarda 417. Recalibrarlos es el paso siguiente, con seis informes por corrida.
+
+La simulación conserva el tiempo que cada archivo tuvo en su máquina. En una más lenta tardaría más. Lo que sigue es la medición anterior, con cinco.
+
+## Decisión del 22 de diciembre
+
 Mantener cinco tandas por ahora. En la simulación con 20 plazas, pasar de cinco a cuatro baja la mediana unos 9 minutos. Con 16 plazas aumenta 8 minutos. La preparación se repite por tanda y la ventaja de dividir el trabajo depende de cuántas puedan avanzar a la vez.
 
 ## Qué se midió

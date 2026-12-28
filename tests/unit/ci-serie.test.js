@@ -1,10 +1,11 @@
 import { test, expect } from 'vitest'
 import { tiempos } from '../../tools/ci/serie.mjs'
 
-test('primer fallo observable y brecha solo con las cinco tandas completas', () => {
+// Las corridas de antes de la sexta tanda siguen sirviendo de comparación.
+test.each([5, 6])('primer fallo observable y brecha solo con las %i tandas completas', (total) => {
   const fecha = (n) => new Date(n * 1000).toISOString()
-  const jobs = [1, 2, 3, 4, 5].map((i) => ({
-    name: 'E2E (' + i + ')',
+  const jobs = Array.from({ length: total }, (_, i) => i + 1).map((i) => ({
+    name: `E2E (Playwright, tanda ${i} de ${total})`,
     conclusion: 'success',
     started_at: fecha(2),
     completed_at: fecha(i + 8),
@@ -13,8 +14,8 @@ test('primer fallo observable y brecha solo con las cinco tandas completas', () 
   const run = { created_at: fecha(0) }
   expect(tiempos(run, jobs)).toMatchObject({
     primerFallo: [],
-    brecha: [4],
-    espera: 13,
+    brecha: [total - 1],
+    espera: total + 8,
   })
   jobs[0].conclusion = 'failure'
   jobs[0].steps.push({ conclusion: 'failure', completed_at: fecha(7) })
