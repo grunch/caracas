@@ -18,7 +18,7 @@ export function vistaDeRegreso({ yaw, pitch }) {
   return enLaHoja ? { ...VISTA_CENTRO } : { ...VISTA_CENTRO, yaw, pitch }
 }
 
-export function visitaPlaza({ cam, camera, levantar, sinAnimar }) {
+export function visitaPlaza({ cam, camera, levantar, sinAnimar, alCambiar }) {
   const boton = document.getElementById('visitar-plaza')
   const epocas = document.getElementById('epocas')
   const barra = document.getElementById('botones')
@@ -30,6 +30,7 @@ export function visitaPlaza({ cam, camera, levantar, sinAnimar }) {
     activa = !activa
     document.body.classList.toggle('en-plaza', activa)
     rotular()
+    alCambiar(activa)
     if (activa) {
       anterior = vistaDeRegreso(cam.destino)
       encuadre = encuadrar()

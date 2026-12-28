@@ -91,12 +91,12 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
   }
 
   /** Ubica las marcas de este cuadro; devuelve las cajas de sus carteles (para que nada se escriba encima). */
-  function dibujar({ camera, dist, epoca, sube }) {
+  function dibujar({ camera, dist, epoca, sube, paneles }) {
     if (!estado.prendida) return []
     matriz.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const previas = new Set(estado.visibles.map((v) => v.id))
     const { nivel, visibles } = calcularMarcas(estado.marcas, {
-      epoca, matriz: matriz.elements, vista: tamaño(), dist, medir, altura, sube, previas, nivelPrevio: estado.nivel, abierta: estado.abierta?.id ?? null,
+      paneles, epoca, matriz: matriz.elements, vista: tamaño(), dist, medir, altura, sube, previas, nivelPrevio: estado.nivel, abierta: estado.abierta?.id ?? null,
     })
     const ahora = new Set()
     for (const v of visibles) {

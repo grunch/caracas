@@ -69,15 +69,17 @@ describe('el regreso al valle y la altura de los botones', () => {
     })
     vi.stubGlobal('addEventListener', () => {})
     vi.stubGlobal('ResizeObserver', class { constructor(f) { observados.push(f) } observe() {} })
-    visitaPlaza({ cam, camera: { updateProjectionMatrix() {} }, levantar() {}, sinAnimar: { matches: false } })
-    return { cam, estilos, tocar: () => eventos.click(), avisar: () => observados.forEach((f) => f()) }
+    const alCambiar = vi.fn()
+    visitaPlaza({ cam, camera: { updateProjectionMatrix() {} }, levantar() {}, alCambiar, sinAnimar: { matches: false } })
+    return { cam, estilos, alCambiar, tocar: () => eventos.click(), avisar: () => observados.forEach((f) => f()) }
   }
   afterEach(() => vi.unstubAllGlobals())
 
   it('si se entra a la plaza antes del vuelo de entrada, vuelve al valle y no a la hoja vista desde arriba', () => {
-    const { cam, tocar } = montar(vistaDeHoja({ x0: -3000, z0: -2500, ancho: 6000, alto: 5000 }))
+    const { cam, tocar, alCambiar } = montar(vistaDeHoja({ x0: -3000, z0: -2500, ancho: 6000, alto: 5000 }))
     tocar()
     tocar()
+    expect(alCambiar.mock.calls).toEqual([[true], [false]])
     expect(cam.destino).toEqual(VISTA_CENTRO)
   })
 

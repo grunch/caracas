@@ -120,6 +120,24 @@
     @media (max-width:640px){#botones{left:calc(14px + env(safe-area-inset-left,0px));right:calc(14px + env(safe-area-inset-right,0px));flex-wrap:wrap;justify-content:flex-end;gap:8px}#botones .panel{padding:10px 12px;font-size:15px}#leyenda{bottom:calc(var(--alto-botones,96px) + 44px + env(safe-area-inset-bottom,0px))}}
     /* en los más angostos, botones más apretados: con una fila menos caben la leyenda y los años */
     @media (max-width:339px){#botones{gap:6px}#botones .panel{padding:10px 8px;font-size:14px}}
+    #epocas .explicacion{font-size:13px;min-height:30px;padding:3px 10px;text-decoration:underline;text-underline-offset:3px}
+    #epocas.compacto .pie,body.en-plaza #epocas.compacto .ver-plano{display:none}
+    #epocas.compacto{text-align:center}
+    #epocas:not(.compacto) .explicacion{position:absolute;right:6px;bottom:6px}
+    #epocas:not(.compacto):not(:has(.ver-plano:not([hidden]))) .explicacion{position:static;float:right}
+    @media(max-width:640px),(max-height:500px){
+      #epocas .explicacion{font-size:12px;padding:3px 5px}
+      #epocas:not(.compacto) .explicacion{position:static;float:right}
+      body.en-plaza #epocas.compacto .años{flex-wrap:nowrap}
+      body.en-plaza #epocas.compacto .años button{padding-inline:clamp(2px,1vw,9px);font-size:clamp(12px,3.6vw,15px)}
+      body.en-plaza #epocas.compacto .andar{padding-inline:5px;margin-left:0}
+      #botones #visitar-plaza{font-size:14px}
+    }
+    @media(max-height:500px){
+      body:not(.modo):not(.ficha) #epocas:not(.compacto) .pie{display:block}
+      body:not(.modo):not(.ficha) #epocas:not(.compacto){max-height:60dvh;overflow:auto}
+      body.en-plaza #epocas.compacto .años button{padding-inline:3px}
+    }
     body.modo #visitar-plaza{display:none}
     #botones #visitar-plaza{border-color:var(--tinta)}
     @media(max-width:640px){#botones #visitar-plaza{order:1}}

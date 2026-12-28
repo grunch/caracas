@@ -1,3 +1,4 @@
+import { cabeCartel } from './visita-compacta.js'
 /**
  * Las marcas: los nombres de los lugares de la ciudad, anclados en 3D y distintos en cada época (specs/05).
  * Este módulo es la lógica pura: qué marcas están vivas y cómo se llaman en una época, qué nivel se ve a cada
@@ -144,7 +145,7 @@ export function despejar(candidatas, { previas = new Set(), margen = MARGEN_PX, 
  *  - `abierta`: id de la marca abierta (su cartel es más grande, con la nota, y tiene prioridad sobre todos)
  */
 export function calcularMarcas(marcas, {
-  epoca, matriz, vista, dist, medir, altura = () => 0, sube = () => 1, previas = new Set(), nivelPrevio = null, abierta = null,
+  epoca, matriz, vista, dist, medir, paneles, altura = () => 0, sube = () => 1, previas = new Set(), nivelPrevio = null, abierta = null,
 }) {
   const nivel = nivelPorDistancia(dist, nivelPrevio)
   const candidatas = []
@@ -160,7 +161,9 @@ export function calcularMarcas(marcas, {
     const p = aPantalla(matriz, marca.x, y3, marca.z, vista.ancho, vista.alto)
     if (!p.visible) continue
     const punto = { x: p.x, y: p.y }
-    candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, aproximada, ...punto, opacidad, caja: cajaDe(punto, medir(rige.nombre, marca.nivel, marca.id === abierta)) })
+    const caja = cajaDe(punto, medir(rige.nombre, marca.nivel, marca.id === abierta))
+    if (paneles && !cabeCartel(caja, vista, paneles)) continue
+    candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, aproximada, ...punto, opacidad, caja })
   }
   return { nivel, visibles: despejar(candidatas, { previas, primera: abierta }) }
 }
