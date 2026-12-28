@@ -3,7 +3,7 @@ import { elegirGraficos } from '../graficos.js'
 // Un perfil por visita. Los ejes del mundo siguen siendo este, arriba y sur.
 // Es una decisión de composición, sin asociarla a una hora o fecha histórica.
 export function usarLuzFisica(params, minimo) {
-  return !minimo && params.get('luz') === 'fisica' && params.get('torre') !== '1'
+  return !minimo && (params.get('luz') ?? 'fisica') === 'fisica' && params.get('torre') !== '1'
     && params.get('laboratorio') !== '1' && elegirGraficos(params, minimo).modo === 'experimental'
 }
 

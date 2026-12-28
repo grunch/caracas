@@ -74,7 +74,7 @@ El corazón del sitio es **un material compartido** que hace casi todo en la GPU
 
 *Caracas (implementado, T35, T35b y T35c: `src/luz.js`, `src/acabado.js`, `src/shader/sombra.js`, `src/shader/acabado.js`).* Lo que le da al original su profundidad: cada casa tira su sombra, cada silueta y cada arista llevan su línea de tinta, y todo queda sobre papel.
 
-**Perfil de luz física** (`?luz=fisica`, T82.G15). En la visita en color la dirección fija normalizada (1,38 · 0,62 · 0,72) ilumina lateralmente la plaza. La dirección se comparte con la cámara de sombras y los materiales de la escena. El laboratorio, La Torre, mínimo y `?luz=clasica` conservan el perfil anterior.
+[Perfil de luz física](../docs/luz-fisica.md) (predeterminado, T82.G15). En la visita en color la dirección fija normalizada (1,38 · 0,62 · 0,72) ilumina lateralmente la plaza. La dirección se comparte con la cámara de sombras y los materiales de la escena. El laboratorio, La Torre, mínimo y `?luz=clasica` conservan el perfil anterior.
 
 **El sol** es uno solo (`SOL` en `src/luz.js`): fijo, de una tarde, desde el oestesuroeste (azimut 233°) y bajo (38°), en diagonal a la cuadrícula: hay sombra en las calles de norte a sur y en las de este a oeste, y la cara sur del Ávila queda al sol. Llega a todos los shaders como el uniform `uSol` (la luz direccional de la escena toma la misma dirección). Los tonos de los faldones del tejado (`vLuz`) se habían ajustado con un sol más alto: el coseno se lleva a esa escala (`0,30 + 0,76 · cos`).
 

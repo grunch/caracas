@@ -826,7 +826,7 @@ let alturaMostrada = null // lo último que el bucle puso en el letrero del modo
 const sinAnimar = matchMedia('(prefers-reduced-motion: reduce)')
 let marcasManuales = false
 const actualizarVisita = visitaPlaza({
-  cam, camera, levantar, sinAnimar,
+  cam, camera, levantar, sinAnimar, fisica: !!entorno?.luz,
   alCambiar(activa) {
     plegarFecha(activa)
     if (!marcasManuales) alternarMarcas(!activa, false)

@@ -11,7 +11,7 @@ test('explora la plaza, gira el móvil y vuelve al valle conservando el año', a
   const original = await vista()
   await expect(boton).toHaveText('Explorar el mercado')
   await boton.click()
-  expect((await vista())[0]).toBe(24)
+  expect((await vista())[0]).toBe(14)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect.poll(async () => (await vista())[1]).toBeGreaterThan(600)
   await page.evaluate(() => lab.lineaDeTiempo.elegir(3))
@@ -36,4 +36,12 @@ test('en teléfonos angostos, la leyenda de lo de hoy no pisa los botones ni los
       return { sobreLosBotones: leyenda.bottom <= caja('botones').top, bajoLosAnios: leyenda.top >= caja('epocas').bottom }
     }), { message: `${width}×${height}` }).toEqual({ sobreLosBotones: true, bajoLosAnios: true })
   }
+})
+
+test('la opción clásica conserva la perspectiva y el perfil previos', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('caracas:intro-vista', '1'))
+  await page.goto('/?luz=clasica&sombras=0')
+  await page.waitForFunction(() => window.lab?.ready)
+  await page.locator('#visitar-plaza').click()
+  expect(await page.evaluate(() => [lab.camera.fov,lab.estadoLuz()])).toEqual([24,null])
 })
