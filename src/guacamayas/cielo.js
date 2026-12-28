@@ -104,7 +104,7 @@ export function crearCielo({ perchero, suelo, azar = Math.random, tope = { vuelo
    * `tope.vuelo`: ya tenían su lugar entre las que se dibujan.
    */
   function espantar(vista, epocaEn) {
-    const susto = Math.max(SE_ESPANTAN_A_M, largoDe(rapidez) * HUYEN_S), seDibujaba = ({ id }) => lista.some((a) => a.id === id)
+    const susto = Math.max(SE_ESPANTAN_A_M, largoDe(rapidez) * HUYEN_S), seDibujaba = ({ id }) => lista.some((a) => a.malla === 'posada' && a.id === id)
     for (const c of cercanas.filter(({ aves }) => aves.length)) {
       const seHunde = !viveEn(c.percha, epocaEn(...anclaDe(c.percha)))
       if (!seHunde && c.aves.every(({ p }) => largoDe(resta(p, vista.ojo)) >= susto)) continue

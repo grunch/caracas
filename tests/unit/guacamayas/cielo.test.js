@@ -217,6 +217,19 @@ describe('las posadas', () => {
       expect(posadas(c.aves()).filter((a) => a.id.startsWith('nueva'))).toHaveLength(8)
     })
 
+    test('ni se pasa de las que se dibujan si vuelven a hundirse mientras las primeras siguen en el aire', () => {
+      const tope = { vuelo: 2, posadas: 8 }, OTRO_LADO = mirando([900, 45, 80], [900, 5, 0])
+      const { c, correr } = cielo({ tope, perchas: DE_CUATRO.slice(0, 2).map((semilla, k) => percha(`p${k}`, 14 * k - 7, 0, { semilla, muere: 2 })) })
+      const cuantas = []
+      for (let vez = 0; vez < 3; vez++) {
+        correr(DT, DE_CERCA)
+        correr(DT, DE_CERCA, undefined, { epocaEn: () => en(2) })
+        cuantas.push(c.aves().length)
+        correr(DT, OTRO_LADO) // tan lejos, la percha olvida que las suyas se fueron: al volver las tiene otra vez
+      }
+      expect(Math.max(...cuantas)).toBeLessThanOrEqual(tope.vuelo + tope.posadas)
+    })
+
     test('las que no se dibujaban, porque no cabían, no aparecen volando', () => {
       const { c, correr } = cielo({ tope: { vuelo: 2, posadas: 6 }, perchas: DE_CUATRO.map((semilla, k) => percha(`p${k}`, 0, 12 * -k, { semilla, muere: 2 })) })
       correr(DT, DE_CERCA)
