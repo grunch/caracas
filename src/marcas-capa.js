@@ -27,7 +27,7 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     contenedor.append(raiz)
     return { cartel, texto }
   })
-  const estado = { marcas: iniciales, visibles: [], candidatas: [], tapada: () => false, nivel: null, prendida: true, sobre: null, abierta: null }
+  const estado = { marcas: iniciales, visibles: [], candidatas: [], nivel: null, prendida: true, sobre: null, abierta: null }
 
   /** El cartel cerrado se mide en la regla (una vez por nombre); el abierto, con su nota, en el propio botón. */
   function medir(nombre, nivel, abierta) {
@@ -82,19 +82,19 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     return e
   }
 
-  /** Apaga un cartel. El abierto se cierra, salvo que solo esté tapado: al destaparse vuelve abierto, con su ficha. */
+  /** Apaga un cartel (si es el abierto, lo cierra ponerCandidatas: el que solo está tapado sigue abierto). */
   function ocultar(e, marca) {
     if (!e.ver) return
     e.ver = false
     e.raiz.classList.remove('ver', 'nueva')
     if (estado.sobre === marca) ponerSobre(null)
-    if (estado.abierta === marca && !estado.tapada(marca.id)) ponerAbierta(null)
   }
 
-  /** La abierta que estaba en la vista (a la vista o tapada) y ya no está entre las `candidatas` se cierra. */
-  function soltarAbierta(candidatas) {
-    const esLaAbierta = (c) => c.marca === estado.abierta
-    if (estado.candidatas.some(esLaAbierta) && !candidatas.some(esLaAbierta)) ponerAbierta(null)
+  /** Guarda las `candidatas` del cuadro. La abierta que estaba entre ellas, tapada o no, y ya no está se cierra. */
+  function ponerCandidatas(candidatas) {
+    const estaAbierta = (lista) => lista.some((c) => c.marca === estado.abierta)
+    if (estaAbierta(estado.candidatas) && !estaAbierta(candidatas)) ponerAbierta(null)
+    estado.candidatas = candidatas
   }
 
   /** Ubica las marcas de este cuadro; devuelve las cajas de sus carteles (para que nada se escriba encima). */
@@ -132,8 +132,7 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     }
     for (const v of estado.visibles) if (!ahora.has(v.id)) ocultar(elementos.get(v.id), v.marca)
     estado.visibles = visibles
-    soltarAbierta(candidatas)
-    estado.candidatas = candidatas
+    ponerCandidatas(candidatas)
     estado.nivel = nivel
     return visibles.map((v) => v.caja)
   }
@@ -144,8 +143,8 @@ export function crearCapaMarcas({ contenedor, marcas: iniciales = [], tamaño, a
     contenedor.hidden = !prender
     if (prender) return
     for (const v of estado.visibles) ocultar(elementos.get(v.id), v.marca)
-    soltarAbierta([])
-    estado.visibles = estado.candidatas = []
+    ponerCandidatas([])
+    estado.visibles = []
   }
 
   /** Abre una marca (como el click en su cartel): muestra su nota y avisa con `alAbrir`. */
