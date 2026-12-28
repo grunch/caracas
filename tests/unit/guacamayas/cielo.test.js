@@ -1,0 +1,284 @@
+// La vida de las guacamayas (src/guacamayas/cielo.js): bandadas que cruzan, parejas posadas, despegues y llegadas.
+import { describe, test, expect } from 'vitest'
+import { crearCielo } from '../../../src/guacamayas/cielo.js'
+import { vistaDe, enCampo } from '../../../src/guacamayas/trazado.js'
+import { crearPerchero } from '../../../src/guacamayas/perchas.js'
+
+const sorteador = (semilla = 1) => { let a = semilla; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+const DT = 1 / 60
+
+/** Una cámara en `ojo` que mira hacia `a`. */
+const mirando = (ojo, a) => vistaDe({ ojo, hacia: a, tan: Math.tan((35 * Math.PI) / 360), aspecto: 16 / 9 })
+const DE_LEJOS = mirando([0, 745, 1300], [0, 0, 0]) // la vista con que abre el sitio
+const DE_CERCA = mirando([0, 45, 80], [0, 5, 0])
+
+const percha = (id, x, z, extra = {}) => ({ id, tipo: 'cumbrera', x, z, a: [x - 4, 6, z], b: [x + 4, 6, z], ancla: [x, z], rumbo: 0, inclina: 0.47, semilla: 7, conAves: true, nace: 1, muere: 0, escalaPisos: () => 1, deVuelta: () => 0.14, ...extra })
+
+function cielo({ perchas = [], semilla = 1, suelo = () => 0, ...opciones } = {}) {
+  const perchero = crearPerchero()
+  perchero.agregar(perchas)
+  const c = crearCielo({ perchero, suelo, azar: sorteador(semilla), ...opciones })
+  const correr = (segundos, vista, cada = () => {}, estado = {}) => {
+    for (let k = 0; k < segundos / DT; k++) { c.avanzar(DT, vista, { epocaEn: () => 1, enPie: () => true, vuelan: true, ...estado }); cada(c.aves(), k * DT) }
+  }
+  return { c, correr }
+}
+const volando = (aves) => aves.filter((a) => a.malla === 'vuelo')
+const posadas = (aves) => aves.filter((a) => a.malla === 'posada')
+
+describe('las bandadas que cruzan', () => {
+  test('al rato de abrir, una entra por un borde, se ve y sale por el otro', () => {
+    const { correr } = cielo()
+    let primera = null, vistas = 0, sinNadie = 0
+    correr(20, DE_LEJOS, (aves) => {
+      const v = volando(aves)
+      if (v.length && primera === null) primera = v.map((a) => enCampo(DE_LEJOS, a.p, 0))
+      if (v.some((a) => enCampo(DE_LEJOS, a.p, 0))) vistas++
+      if (primera && !v.length) sinNadie++
+    })
+    expect(primera).not.toBeNull()
+    expect(primera.some(Boolean)).toBe(false) // nadie aparece de la nada en medio del cielo
+    expect(vistas * DT).toBeGreaterThan(3)
+  })
+
+  test('pasan cerca de la cámara: se distingue qué son', () => {
+    const { correr } = cielo({ semilla: 4 })
+    let cerca = Infinity
+    correr(25, DE_LEJOS, (aves) => { for (const a of volando(aves)) if (enCampo(DE_LEJOS, a.p, 0)) cerca = Math.min(cerca, Math.hypot(...a.p.map((v, e) => v - DE_LEJOS.ojo[e]))) })
+    expect(cerca).toBeLessThan(140); expect(cerca).toBeGreaterThan(8)
+  })
+
+  test('nunca hay más de las que se pueden dibujar', () => {
+    const { correr } = cielo({ tope: { vuelo: 6, posadas: 4 } })
+    correr(90, DE_LEJOS, (aves) => expect(volando(aves).length).toBeLessThanOrEqual(6), { movida: true })
+  })
+
+  test('con la vista quieta el cielo se calma; al moverla vuelven', () => {
+    const { correr } = cielo()
+    correr(100, DE_LEJOS)
+    let hubo = 0
+    correr(40, DE_LEJOS, (aves) => { hubo += volando(aves).length })
+    expect(hubo).toBe(0)
+    correr(15, DE_LEJOS, (aves) => { hubo += volando(aves).length }, { movida: true })
+    expect(hubo).toBeGreaterThan(0)
+  })
+
+  test('en un equipo que no llega, el cielo se calma mucho antes: con la vista quieta el mapa se ve nítido', () => {
+    const { correr } = cielo()
+    correr(35, DE_LEJOS, undefined, { holgado: false })
+    let hubo = 0
+    correr(20, DE_LEJOS, (aves) => { hubo += volando(aves).length }, { holgado: false })
+    expect(hubo).toBe(0)
+  })
+
+  test('después de un salto de la vista, la primera no se hace esperar', () => {
+    const { correr } = cielo()
+    correr(1, mirando([4000, 745, 1300], [4000, 0, 0]))
+    let desde = null
+    correr(6, DE_LEJOS, (aves, s) => { if (desde === null && volando(aves).some((a) => enCampo(DE_LEJOS, a.p, 0))) desde = s })
+    expect(desde).not.toBeNull()
+    expect(desde).toBeLessThan(4.5)
+  })
+
+  test('la mayoría son azul y amarillo, y de vez en cuando pasa otra', () => {
+    const cuenta = [0, 0, 0, 0]
+    for (let semilla = 1; semilla <= 60; semilla++) {
+      const vistas = new Set()
+      cielo({ semilla }).correr(3, DE_LEJOS, (aves) => { for (const a of volando(aves)) if (!vistas.has(a.id)) { vistas.add(a.id); cuenta[a.especie]++ } })
+    }
+    const total = cuenta.reduce((a, b) => a + b)
+    expect(total).toBeGreaterThan(80)
+    expect(cuenta[0] / total).toBeGreaterThan(0.6)
+    expect(cuenta[1] + cuenta[2] + cuenta[3]).toBeGreaterThan(0)
+  })
+
+  test('sobre los techos dejan aire: nunca vuelan enterradas en una loma', () => {
+    const suelo = (x, z) => 25 * Math.exp(-((x - 30) ** 2 + z ** 2) / 1800)
+    const { correr } = cielo({ suelo, semilla: 9 })
+    correr(40, DE_CERCA, (aves) => { for (const a of volando(aves)) expect(a.p[1] - suelo(a.p[0], a.p[2])).toBeGreaterThan(9) }, { movida: true })
+  })
+
+  test('sin vuelos (reducir movimiento, capturas) no vuela ninguna', () => {
+    const { correr } = cielo({ perchas: [percha('a', 0, 0)] })
+    correr(20, DE_CERCA, (aves) => expect(volando(aves)).toHaveLength(0), { vuelan: false })
+  })
+})
+
+describe('las posadas', () => {
+  const PERCHAS = [percha('a', 0, 0), percha('b', 14, -20), percha('sola', -18, -10, { conAves: false })]
+
+  test('están desde el primer cuadro sobre su cumbrera, y no en la que no tiene', () => {
+    const { c, correr } = cielo({ perchas: PERCHAS })
+    correr(DT, DE_CERCA)
+    const p = posadas(c.aves())
+    expect(p.length).toBeGreaterThanOrEqual(2)
+    for (const a of p) { expect(a.p[1]).toBeCloseTo(6, 1); expect([0, -20]).toContain(Math.round(a.p[2])) }
+  })
+
+  test('de muy lejos no se dibujan', () => {
+    const { c, correr } = cielo({ perchas: PERCHAS })
+    correr(DT, DE_LEJOS)
+    expect(posadas(c.aves())).toHaveLength(0)
+  })
+
+  test('solo donde la casa está en pie en esa época', () => {
+    const { c, correr } = cielo({ perchas: [percha('a', 0, 0, { nace: 3 })] })
+    correr(DT, DE_CERCA)
+    expect(posadas(c.aves())).toHaveLength(0)
+    correr(0.4, DE_CERCA, undefined, { epocaEn: () => 3 })
+    expect(posadas(c.aves()).length).toBeGreaterThan(0)
+  })
+
+  test('si su casa empieza a hundirse con la época, echan a volar; sin animación, se van con ella', () => {
+    for (const vuelan of [true, false]) {
+      const { c, correr } = cielo({ perchas: [percha('a', 0, 0, { muere: 4 })] })
+      correr(DT, DE_CERCA, undefined, { vuelan })
+      const eran = posadas(c.aves()).length
+      correr(0.4, DE_CERCA, undefined, { vuelan, epocaEn: () => 3.7 })
+      expect(posadas(c.aves())).toHaveLength(0)
+      expect(volando(c.aves())).toHaveLength(vuelan ? eran : 0)
+    }
+  })
+
+  test('echan a volar aunque la época cambie justo en el cuadro en que se revisa qué hay alrededor, o la vista se mueva', () => {
+    const alLado = mirando([6, 45, 80], [0, 5, 0])
+    for (const otraVista of [DE_CERCA, alLado]) {
+      for (let k = 1; k <= 24; k++) {
+        const { c, correr } = cielo({ perchas: [percha('a', 0, 0, { muere: 4 })] })
+        correr(k * DT, DE_CERCA)
+        const eran = posadas(c.aves()).length
+        correr(DT, otraVista, undefined, { epocaEn: () => 3.7 })
+        expect([k, volando(c.aves()).length, posadas(c.aves()).length]).toEqual([k, eran, 0])
+      }
+    }
+  })
+
+  test('de una percha salen una sola vez, aunque en ese mismo cuadro tocara que despegara una pareja', () => {
+    for (let k = 60; k <= 70; k++) { // la primera bandada sale a los 1,1 s: hacia el cuadro 66
+      const perchero = crearPerchero()
+      perchero.agregar([percha('a', 0, 0, { muere: 4 })])
+      const c = crearCielo({ perchero, suelo: () => 0, azar: () => 0.1 })
+      for (let n = 0; n < 90; n++) {
+        c.avanzar(DT, DE_CERCA, { epocaEn: () => (n < k ? 1 : 3.7), enPie: () => true, vuelan: true })
+        const ids = c.aves().map((a) => a.id)
+        expect([k, n, new Set(ids).size]).toEqual([k, n, ids.length])
+      }
+    }
+  })
+
+  test('si la bandada que venía a posarse se pierde de vista y se suelta, la percha queda libre para otra', () => {
+    const perchero = crearPerchero()
+    perchero.agregar([percha('sola', 0, 0, { conAves: false })])
+    const c = crearCielo({ perchero, suelo: () => 0, azar: () => 0.5 }) // con 0,5, toda bandada viene a posarse si hay dónde
+    const paso = (vista) => c.avanzar(DT, vista, { epocaEn: () => 1, enPie: () => true, vuelan: true, movida: true })
+    let k = 0
+    while (!volando(c.aves()).some((a) => enCampo(DE_CERCA, a.p, 0)) && k++ < 1200) paso(DE_CERCA)
+    expect(k).toBeLessThan(1200)
+    const deEspaldas = mirando([0, 45, 80], [0, 50, 200])
+    while (c.bandadas && k++ < 2400) paso(deEspaldas) // la que venía no se vuelve a ver
+    expect(k).toBeLessThan(2400)
+    let llegaron = 0
+    for (let n = 0; n < 40 / DT; n++) { paso(DE_CERCA); llegaron = Math.max(llegaron, posadas(c.aves()).length) }
+    expect(llegaron).toBeGreaterThan(0)
+  })
+
+  test('están hechas a la gente: a pie se las ve de cerca, pero de lo que viene volando huyen antes', () => {
+    const { c, correr } = cielo({ perchas: [percha('a', 0, 0)] })
+    correr(3, mirando([0, 1.6, 4], [0, 6, 0]), undefined, { recorre: true })
+    expect(posadas(c.aves()).length).toBeGreaterThan(0)
+    const otras = cielo({ perchas: [percha('a', 0, 0)] })
+    let aCuanto = null
+    for (let k = 0; k < 85 && aCuanto === null; k++) { // la avioneta, a 96 m/s
+      const ojo = [0, 22, 130 - k * 1.6]
+      otras.c.avanzar(DT, mirando(ojo, [0, 6, 0]), { epocaEn: () => 1, enPie: () => true, vuelan: true, recorre: true, movida: true })
+      if (volando(otras.c.aves()).some((a) => a.id.startsWith('a'))) aCuanto = Math.hypot(...ojo)
+    }
+    expect(aCuanto).toBeGreaterThan(18)
+  })
+
+  test('en un frente largo cuenta la distancia a las aves, no al medio del muro', () => {
+    const largo = percha('f', 0, 0, { tipo: 'frente', a: [-40, 5, 0], b: [40, 5, 0], rumbo: Math.PI, inclina: 0.06, deVuelta: () => 0, semilla: 3 })
+    const { c, correr } = cielo({ perchas: [largo] })
+    correr(0.2, mirando([0, 5, 60], [0, 5, 0]))
+    const [ave] = posadas(c.aves())
+    expect(Math.abs(ave.p[0])).toBeGreaterThan(8) // si no, esta prueba no prueba nada
+    correr(0.6, mirando([ave.p[0], 2.2, 2.2], ave.p), undefined, { recorre: true })
+    expect(volando(c.aves()).filter((a) => a.id.startsWith('f')).length).toBeGreaterThan(0)
+  })
+
+  test('al entrar a la calle de un salto no se espanta nadie', () => {
+    const { c, correr } = cielo({ perchas: [percha('a', 0, 0)] })
+    correr(1, DE_LEJOS)
+    correr(1, mirando([0, 1.6, 12], [0, 5, 0]), undefined, { recorre: true })
+    expect(posadas(c.aves()).length).toBeGreaterThan(0)
+  })
+
+  test('de un alero salen hacia la calle, dándose vuelta en el aire: no atraviesan el tejado', () => {
+    // la calle queda hacia +z; miran a la casa
+    const alero = percha('f', 0, 0, { tipo: 'frente', rumbo: Math.PI, inclina: 0.06, deVuelta: () => 0, borde: () => [0, 0.5, -0.2] })
+    const { c, correr } = cielo({ perchas: [alero] })
+    const desde = mirando([0, 5.5, 3], [0, 5.8, 0])
+    let antes = null, girones = 0, adentro = 0, hubo = 0
+    correr(2.5, desde, (aves) => {
+      for (const a of volando(aves).filter((v) => v.id.startsWith('f'))) {
+        hubo++
+        if (a.p[2] < 0.2) adentro++
+        if (antes?.id === a.id && Math.abs(Math.atan2(Math.sin(a.rumbo - antes.rumbo), Math.cos(a.rumbo - antes.rumbo))) > 9 * DT) girones++
+        if (a.id.endsWith('#0')) antes = a
+      }
+    })
+    expect(hubo).toBeGreaterThan(60); expect(adentro).toBe(0); expect(girones).toBe(0)
+    expect(c.aves().filter((a) => a.id.startsWith('f')).every((a) => a.p[2] > 3)).toBe(true)
+  })
+
+  test('si alguien se acerca demasiado, se van volando y la percha queda vacía', () => {
+    const encima = mirando([0, 7, 2.4], [0, 6, 0])
+    const { c, correr } = cielo({ perchas: [percha('a', 0, 0)] })
+    correr(DT, DE_CERCA)
+    const eran = posadas(c.aves()).length
+    correr(1.2, encima)
+    expect(volando(c.aves()).length).toBeGreaterThanOrEqual(eran)
+    expect(posadas(c.aves())).toHaveLength(0)
+    correr(4, encima)
+    expect(posadas(c.aves())).toHaveLength(0)
+  })
+
+  test('ninguna salta de un lugar a otro: despegue, vuelo y llegada son continuos', () => {
+    let llegadas = 0
+    for (const semilla of [2, 3, 5, 8]) {
+      const antes = new Map()
+      const { correr } = cielo({ perchas: PERCHAS, semilla })
+      correr(70, DE_CERCA, (aves) => {
+        for (const a of aves) {
+          const previo = antes.get(a.id)
+          if (previo) {
+            expect(Math.hypot(...a.p.map((v, e) => v - previo.p[e]))).toBeLessThan(0.55) // 33 m/s: más del doble del crucero
+            if (previo.malla === 'vuelo' && a.malla === 'posada') llegadas++
+          }
+          antes.set(a.id, { p: [...a.p], malla: a.malla })
+        }
+      }, { movida: true })
+    }
+    expect(llegadas).toBeGreaterThan(0)
+  })
+
+  test('se posan en un alero mirando a la casa', () => {
+    const alero = percha('f', 0, 0, { tipo: 'frente', rumbo: Math.PI, inclina: 0.06, conAves: false, deVuelta: () => 0, borde: () => [0, 0.5, -0.2] })
+    let paradas = null
+    for (let semilla = 1; semilla < 12 && !paradas; semilla++) {
+      const { c, correr } = cielo({ perchas: [alero], semilla })
+      correr(22, DE_CERCA, undefined, { movida: true })
+      if (posadas(c.aves()).length) paradas = posadas(c.aves())
+    }
+    expect(paradas).not.toBeNull()
+    for (const a of paradas) { expect(a.p[2]).toBeCloseTo(0.5, 1); expect(Math.cos(a.rumbo)).toBeLessThan(-0.85) }
+  })
+
+  test('sin animación, la pose no depende del reloj', () => {
+    const { c, correr } = cielo({ perchas: PERCHAS })
+    correr(DT, DE_CERCA, undefined, { vuelan: false, gestos: false })
+    const antes = c.aves().map((a) => a.pose)
+    correr(3, DE_CERCA, undefined, { vuelan: false, gestos: false })
+    expect(c.aves().map((a) => a.pose)).toEqual(antes)
+  })
+})
