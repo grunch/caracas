@@ -8,11 +8,13 @@ import { instalarPavimentos } from './pavimentos.js'
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
-export async function cargarCapas({ params, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
+export async function cargarCapas({ params, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
   const graficos = elegirGraficos(params, minimo)
   const luz = usarLuzFisica(params, minimo) ? configurarSol(ciudad.U, sol) : null
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
+  if (luz) await import('./entorno-fisico.js').then(m => m.iluminar(renderer, ciudad, luz))
+    .catch(error => console.warn('Sin entorno prefiltrado', error))
   const opciones = { params, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
   const [perfil, piloto, torre, arquitectura] = await Promise.all([
     graficos,

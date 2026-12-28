@@ -31,3 +31,59 @@ describe('luz de la visita', () => {
     }
   })
 })
+
+import { ShaderLib, Color } from 'three'
+import { aplicarEntorno, atmosfera } from '../../src/graficos/entorno-fisico.js'
+
+describe('cielo de la visita', () => {
+  it('la atmósfera observa el mismo sol que las casas', () => {
+    const dir = new Vector3(1,.5,.75).normalize()
+    const u = atmosfera(dir).material.uniforms
+    expect(u.sunPosition.value.clone().normalize().distanceTo(dir)).toBeLessThan(1e-10)
+    expect(u.turbidity.value).toBe(3.2)
+    expect(u.rayleigh.value).toBe(1.6)
+  })
+
+  it('al volver a hoy deja las dos ranuras a las calles actuales', () => {
+    const ciudad = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50,50] }, metro: 1, mapa: null })
+    const { material, U } = ciudad
+    U.uLuzSol = { value: new Color() }
+    const mapa = { mipmaps: new Array(6) }
+    const perfil = aplicarEntorno(ciudad, mapa)
+    function compilar() {
+      const s = { ...ShaderLib.lambert, uniforms: {} }
+      material.onBeforeCompile(s)
+      const muestras = [...s.fragmentShader.matchAll(/uniform\s+sampler\w+\s+([^;]+);/g)]
+        .flatMap(m => m[1].split(',')).reduce((n,v) => n+Number(v.match(/\[(\d+)\]/)?.[1] ?? 1),0)
+      expect(muestras).toBeLessThanOrEqual(16)
+      return s.fragmentShader
+    }
+    const clave = material.customProgramCacheKey()
+    expect(compilar()).toContain('uniform samplerCube uEntorno')
+    expect(compilar()).not.toContain('tHoyLejos')
+    perfil.actualizar(.2)
+    expect(material.customProgramCacheKey()).not.toBe(clave)
+    expect(compilar()).toContain('tHoyLejos')
+    expect(compilar()).not.toContain('samplerCube uEntorno')
+    perfil.actualizar(0)
+    expect(material.customProgramCacheKey()).toBe(clave)
+    expect(crearMaterialHitos({ U }).fragmentShader).toContain('luzSuperficie(')
+  })
+})
+
+it('la variante de hoy cambia aunque una capa posterior haya guardado la clave', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  ciudad.U.uLuzSol = { value:new Color() }
+  const perfil = aplicarEntorno(ciudad, { mipmaps:new Array(6) })
+  const m = ciudad.material, anterior = m.customProgramCacheKey()
+  m.customProgramCacheKey = () => anterior+':agua'
+  const clave = () => JSON.stringify([m.defines,m.customProgramCacheKey()])
+  const inicial = clave()
+  perfil.actualizar(.3)
+  expect(clave()).not.toBe(inicial)
+  const version = m.version
+  perfil.actualizar(.8)
+  expect(m.version).toBe(version)
+  perfil.actualizar(0)
+  expect(clave()).toBe(inicial)
+})
