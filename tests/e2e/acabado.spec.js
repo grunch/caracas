@@ -62,7 +62,8 @@ test('el acabado está prendido: la escena pasa por su textura y llega a la pant
   expect(medidas.profundidad).toBe(true)
   expect(medidas.claro).toBeGreaterThan(150) // la pantalla no queda en negro: el papel del plano llega al canvas
 
-  // Sol rasante de la visita física (#1073). La copa y sus ramas reciben el mismo sol que las casas.
+  // la luz de la escena y el uniform de los shaders apuntan igual, a 21,7° sobre el horizonte en la visita
+  // física (#1073). La copa y sus ramas reciben el mismo sol que las casas.
   await page.waitForFunction(() => window.lab.arboles)
   const sol = await page.evaluate(() => {
     const { scene, ciudad, arboles } = window.lab
@@ -152,23 +153,28 @@ test('cada techo deja el id de su casa en el alfa del cuadro (de ahí el contorn
     cam.jump({ x: 0, z: 0, dist: 900, yaw: 0.3, pitch: 0.9 })
     acabado.dibujar()
     const { width, height } = acabado.destino
-    // En la visita física el destino puede ser RGBA16F. Leerlo como bytes
-    // deja todo el búfer a cero y confunde los techos con el suelo.
-    const gl = renderer.getContext(), hdr = acabado.estado.hdr
+    // En la visita física el destino puede ser RGBA16F: leerlo como bytes deja todo el búfer a cero y confunde
+    // los techos con el suelo. WebGL2 admite RGBA/FLOAT para leer RGBA16F. En sRGB cada canal ya es un byte.
+    const { hdr } = acabado.estado
+    const gl = renderer.getContext()
     const px = hdr ? new Float32Array(width * height * 4) : new Uint8Array(width * height * 4)
     const anterior = renderer.getRenderTarget()
     renderer.setRenderTarget(acabado.destino)
-    gl.readPixels(0, 0, width, height, gl.RGBA, hdr ? gl.FLOAT : gl.UNSIGNED_BYTE, px)
-    renderer.setRenderTarget(anterior)
+    try {
+      gl.readPixels(0, 0, width, height, gl.RGBA, hdr ? gl.FLOAT : gl.UNSIGNED_BYTE, px)
+    } finally {
+      renderer.setRenderTarget(anterior)
+    }
     const cuenta = { piso: 0, techo: 0, otro: 0, ids: new Set() }
     for (let i = 3; i < px.length; i += 4) {
-      const id = hdr ? Math.round(255 * px[i]) : px[i]
+      const id = hdr ? Math.round(px[i] * 255) : px[i]
       if (id === 0) cuenta.piso++
       else if (id === 255) cuenta.otro++
       else { cuenta.techo++; cuenta.ids.add(id) }
     }
-    return { piso: cuenta.piso, techo: cuenta.techo, ids: cuenta.ids.size, maximo: Math.max(...cuenta.ids), total: width * height }
+    return { error: gl.getError(), piso: cuenta.piso, techo: cuenta.techo, ids: cuenta.ids.size, maximo: Math.max(...cuenta.ids), total: width * height }
   })
+  expect(alfa.error).toBe(0)
   expect(alfa.piso).toBeGreaterThan(0.02 * alfa.total) // las calles, los patios, las paredes
   expect(alfa.techo).toBeGreaterThan(0.02 * alfa.total) // los tejados
   expect(alfa.ids).toBeGreaterThan(10) // un id por casa (1…253)

@@ -47,6 +47,7 @@ test('La Torre a cámara fija: el manifiesto guarda todo y 1946 se pone con su p
   expect(e.posicion).toHaveLength(3)
   expect(e.objetivo[0]).toBeCloseTo(intermedia.vista.x, 1)
   expect(e.carga).toMatchObject({ listo: true, olaTerminada: true, pendientes: 0 })
+  expect(e.carga.atlas).toMatchObject({ texturas: 1, pendientes: 0 })
   expect(e.imagen.vacia).toBe(false)
   // la misma toma dos veces, sin mover nada: los mismos píxeles
   expect(otraVez.png.equals(de1772.png)).toBe(true)
