@@ -8,3 +8,6 @@ export function radiosDeFachada({ fov = 35, zoom = 1 }, altoPx, liviano) {
     fino: liviano ? 0 : 40,
   }
 }
+
+// Medir solo al crear o redimensionar el lienzo, nunca en el bucle de dibujo.
+export const alturaDeFachadas = canvas => canvas.clientHeight

@@ -1,3 +1,4 @@
+import { alturaDeFachadas } from './graficos/detalle-medio.js'
 import {
   WebGLRenderer, Scene, PerspectiveCamera, PlaneGeometry, Mesh, BufferAttribute,
   CanvasTexture, TextureLoader, SRGBColorSpace, Color, Timer, HemisphereLight, DirectionalLight, LinearFilter, RGFormat,
@@ -179,6 +180,7 @@ const porSoftware = esRenderPorSoftware(gpu) // SwiftShader en CI y en los E2E: 
 
 const scene = new Scene()
 scene.background = new Color(COLOR_MESA) // fuera de la hoja: la mesa (src/mesa.js)
+let altoFachadas = alturaDeFachadas(renderer.domElement)
 const camera = new PerspectiveCamera(35, innerWidth / innerHeight, 5, 60000)
 
 // --- render bajo demanda: solo se dibuja mientras haya cuadros pedidos ---
@@ -191,6 +193,7 @@ for (const ev of ['pointerdown', 'pointerup', 'keydown', 'wheel', 'focus']) {
 }
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight)
+  altoFachadas = alturaDeFachadas(renderer.domElement)
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
   pedirCuadro(3)
@@ -1026,7 +1029,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   }
   entorno?.agua(camera)
   const paso = aPie.modo?.pasoPeatonal ?? enCoche.modo?.pasoPeatonal
-  if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso, renderer.domElement.height)) {
+  if (detalleColonial?.actualizar(camera, [uOlaEpoca.value < OLA_EPOCA_MAX_M ? ciudad.U.uEpocaDe.value : epocaA, epocaA], sueloEn, torre?.sustituida, paso, altoFachadas)) {
     acabado.invalidarSombras()
     pedirCuadro(2)
   }
