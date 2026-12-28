@@ -72,11 +72,15 @@ function materialDeRamaje({uniforms,vertexShader,fragmentShader}) {
   })
 }
 
-export function ampliarBosque(grupo,liviano) {
+export function ampliarBosque(grupo,liviano,acabado) {
   const limite=liviano?32:144, geo=ramaje()
   const vidas=new InstancedBufferAttribute(new Float32Array(limite*4),4)
   geo.setAttribute('aArbol',vidas)
   const m=new InstancedMesh(geo,materialDeRamaje(grupo.material),limite)
+  // La máscara de las hojas reemplaza enColor. Decorar cada programa una
+  // vez después de componer el ramaje para que no se pierda el relieve.
+  acabado?.(grupo.material)
+  acabado?.(m.material)
   m.name='ramaje'
   m.visible=m.frustumCulled=false
   grupo.add(m)

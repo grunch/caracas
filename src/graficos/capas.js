@@ -27,10 +27,7 @@ export async function cargarCapas({ params, minimo, cielo, conTorre, conLaborato
   if(entorno) {
     paisaje(ciudad.material)
     entorno.atlas = atlasDeVisita(opciones.liviano, pedirCuadro)
-    entorno.bosque = m => {
-      entorno.atlas.bosque(m.material)
-      ampliarBosque(m, opciones.liviano)
-    }
+    entorno.bosque = m => ampliarBosque(m, opciones.liviano, entorno.atlas.bosque)
     instalarLuz(ciudad,cielo)
     entorno.gradacion = gradacion
     instalarAgua(ciudad,entorno,params,pedirCuadro)

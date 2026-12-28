@@ -1,3 +1,5 @@
+import { Group, ShaderMaterial } from 'three'
+import { ampliarBosque } from '../../src/graficos/vegetacion.js'
 import { expect, test } from 'vitest'
 import { crearAtlas } from '../../src/graficos/atlas-patrones.js'
 import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
@@ -65,4 +67,16 @@ test('la tierra envuelve sin junta y evita surcos regulares entre los toldos', a
   }
   expect(Math.abs(correlacion(4)/correlacion(0))).toBeLessThan(.3)
   atlas.dispose()
+})
+
+test('las hojas reciben el acabado después de aplicar la máscara del ramaje', () => {
+  const grupo = new Group()
+  grupo.material = new ShaderMaterial()
+  const atlas = atlasDeVisita(true, () => {})
+  ampliarBosque(grupo, true, atlas.bosque)
+  const hojas = grupo.getObjectByName('ramaje').material
+  expect(hojas.fragmentShader).toMatch(/enColor\s*=\s*verde[\s\S]*enColor\s*=\s*detalleVisita[\s\S]*gl_FragColor/)
+  expect(grupo.material.fragmentShader).toContain('enColor = detalleVisita')
+  expect(hojas.uniforms.uAtlasVisita).toBe(grupo.material.uniforms.uAtlasVisita)
+  expect(hojas.fragmentShader.match(/uniform sampler2D uAtlasVisita/g)).toHaveLength(1)
 })
