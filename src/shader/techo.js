@@ -88,6 +88,10 @@ export const GLSL_TECHO = /* glsl */ `
     float tono = azar(hilera * 7.13 + fila * 13.7 + sem);
     float labio = (1.0 - smoothstep(0.0, 0.13, y)) * (1.0 - canal);
     float detalleTeja = mix(0.84 + 0.3 * lomo, 0.42, canal) * (0.9 + 0.2 * tono) * (1.0 - 0.22 * labio);
+#ifdef LUZ_FISICA
+    // La cara iluminada del lomo depende del observador. Solo quedan el barro y las juntas.
+    detalleTeja = mix(.91,.55,canal)*(.9+.2*tono)*(1.-.22*labio);
+#endif
     c *= mix(0.84, detalleTeja, cerca);
     c = mix(c, c * vec3(1.08, 0.97, 0.9), (tono - 0.5) * 0.5 * cerca);
 

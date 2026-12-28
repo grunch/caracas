@@ -87,3 +87,36 @@ it('la variante de hoy cambia aunque una capa posterior haya guardado la clave',
   perfil.actualizar(0)
   expect(clave()).toBe(inicial)
 })
+
+import { RUGOSIDAD, reflejoDeHito } from '../../src/graficos/reflejo.js'
+import { MAT } from '../../src/hitos/lienzo.js'
+
+describe('luz reflejada', () => {
+  it('las superficies mates dispersan más que el vidrio y el barro mantiene variación', () => {
+    expect(RUGOSIDAD.vidrio[1]).toBeLessThan(RUGOSIDAD.madera[0])
+    expect(RUGOSIDAD.teja).toEqual([.62,.97])
+    expect(RUGOSIDAD.cal[0]).toBeGreaterThan(RUGOSIDAD.teja[0])
+    for (const [a,b] of Object.values(RUGOSIDAD)) {
+      expect(a).toBeGreaterThan(0)
+      expect(b).toBeGreaterThan(a)
+      expect(b).toBeLessThanOrEqual(1)
+    }
+    for (const m of [MAT.TEJA, MAT.TOLDO, MAT.TIERRA_PLAZA, MAT.VANO, MAT.PIEDRA])
+      expect(reflejoDeHito).toContain('es('+m+'.0)')
+  })
+
+  it('el diagnóstico de reflejos conserva el cielo y no recompila al girar', () => {
+    const ciudad = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50,50] }, metro: 1, mapa: null })
+    ciudad.U.uLuzSol = { value: new Color() }
+    const perfil = aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+    const hito = crearMaterialHitos({ U: ciudad.U })
+    const clave = ciudad.material.customProgramCacheKey()
+    expect(hito.fragmentShader).toContain('especularGGX(')
+    perfil.reflejos(false)
+    expect(hito.uniforms.uReflejos.value).toBe(0)
+    expect(hito.uniforms.uNivelCielo.value).toBe(5)
+    perfil.reflejos(true)
+    expect(hito.uniforms.uReflejos.value).toBe(1)
+    expect(ciudad.material.customProgramCacheKey()).toBe(clave)
+  })
+})

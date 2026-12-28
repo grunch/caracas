@@ -33,7 +33,9 @@ const cal = /* glsl */ `
     float marco=min(borde,abs(.5-p.x)*1.5);
     float travesano=abs(p.y-.67);
     vec3 vidrio=mix(vec3(.037,.063,.074),vec3(.196,.28,.31),smoothstep(.15,1.12,p.y+.16*p.x));
+#ifndef LUZ_FISICA
     vidrio+=.045*smoothstep(.68,.73,fract(p.x*2.+p.y*.29));
+#endif
     vec3 hoja=mix(vidrio,madera,1.-smoothstep(.017-aa,.024+aa,min(travesano,marco)));
     if(arco && p.y<.39) {
       vec2 panel=abs(vec2(fract(p.x*2.),p.y/.39)-.5);
