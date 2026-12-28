@@ -8,3 +8,13 @@ test('la entrada agrupa utilidades compartidas sin arrastrar geometría diferida
   for (const nombre of ['firmes', 'hitos/datos/iglesias', 'hitos/huellas', 'graficos/pavimentos', 'plazas-fichas', 'graficos/capas', 'acerca', 'acerca-bloques'])
     expect(filtro.test('/proyecto/src/' + nombre + '.js')).toBe(false)
 })
+
+test('la escena reúne los módulos de la visita sin absorber Three.js ni los materiales diferidos', () => {
+  const grupo = config.build.rollupOptions.output.codeSplitting.groups.find(g => g.name === 'escena')
+  expect(grupo?.includeDependenciesRecursively).toBe(false)
+  for (const nombre of ['ciudad', 'relieve', 'luz', 'hitos/material', 'shader/sombra', 'graficos/detalle-medio'])
+    expect(grupo.test.test('/proyecto/src/' + nombre + '.js')).toBe(true)
+  for (const nombre of ['graficos/entorno-fisico', 'graficos/atlas-visita', 'hitos/huellas', 'hitos/datos/iglesias', 'marcas-tapadas'])
+    expect(grupo.test.test('/proyecto/src/' + nombre + '.js')).toBe(false)
+  expect(grupo.test.test('/proyecto/node_modules/three/build/three.core.js')).toBe(false)
+})
