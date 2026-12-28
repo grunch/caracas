@@ -75,7 +75,7 @@ Una fila por lugar, como objeto (los píxeles son los del mosaico de 1936; las �
 - **Click / Enter**: la cámara vuela al lugar (`cam.volar`; con `prefers-reduced-motion`, `cam.jump`), el cartel
   se abre con su nota y se avisa a quien escuche: `lab.marcas.alAbrirMarca = (marca) => …` o el evento
   `abrirmarca` en `window` (`detail` = la marca). Ahí se engancha la ficha (T43).
-- **Tapadas** (`src/marcas-tapadas.js`, en un `import()` aparte): un cartel no se ve por delante de lo que lo tapa.
+- **Tapadas** (`src/marcas-tapadas.js`, en el mismo bloque que los datos): un cartel no se ve por delante de lo que lo tapa.
   Los carteles son DOM sobre el lienzo, así que después de cada cuadro se lee la profundidad de la escena (la del
   destino de `src/acabado.js`) en diez puntos por marca: cinco alrededor del punto y cinco en el cartel. Se apaga con
   tres de cinco tapados en cualquiera de los dos grupos y vuelve con uno o menos, para que no parpadee en un borde.

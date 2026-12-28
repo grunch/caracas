@@ -8,10 +8,10 @@
  * Lo que está sobre el propio lugar no tapa: el punto va en el medio del edificio, y su techo, su fachada o los
  * árboles de su plaza siempre quedan delante. «El propio lugar» es la huella de su hito o RADIO_PROPIO_M a la redonda.
  *
- * Viaja en un import(), fuera del JS de entrada (specs/10-rendimiento.md).
+ * Viaja con los datos de las marcas (src/marcas-del-mapa.js), fuera del JS de entrada (specs/10-rendimiento.md).
  */
 import {
-  WebGLRenderTarget, NearestFilter, NoBlending, ShaderMaterial, BufferGeometry, BufferAttribute, DynamicDrawUsage, Points,
+  WebGLRenderTarget, NearestFilter, NoBlending, ShaderMaterial, BufferGeometry, BufferAttribute, DynamicDrawUsage, Mesh,
   Scene, Camera, Matrix4,
 } from 'three'
 import { puntoEnPoligono } from './hitos/suprimir.js'
@@ -124,7 +124,8 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
     uniforms: { tProf: { value: null }, uLado: { value: { x: MUESTRAS, y: maximo } }, uCuadro: { value: { x: 1, y: 1 } } },
     vertexShader: VERTICE, fragmentShader: FRAGMENTO, depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false,
   })
-  const puntos = new Points(geometria, material)
+  // three.js dibuja puntos con lo que tenga `isPoints`: así la clase Points, que nadie más usa, no se suma al JS de entrada
+  const puntos = Object.assign(new Mesh(geometria, material), { isMesh: false, isPoints: true })
   puntos.frustumCulled = false
   const escena = new Scene().add(puntos)
   const camaraFija = new Camera()
@@ -214,5 +215,25 @@ export function crearTapadas({ renderer, huellas = new Map(), alCambiar = () => 
     /** Para las pruebas: las tapadas de la última lectura, y si no queda ninguna en camino ni por hacer. */
     get lista() { return [...tapadas] },
     get alDia() { return !leyendo && !siguiente },
+  }
+}
+
+/**
+ * Lo que usa el visor (src/main.js): engancha el que mide a la `capa` de las marcas apenas llegan las huellas de los
+ * `hitos` (una promesa). `cuadro(destino, camera)` va después de dibujar cada cuadro.
+ * (Argumentos sueltos, sin objeto: la llamada va en el JS de entrada, que está en su tope.)
+ */
+export function vigilarTapadas(capa, hitos, coords, renderer, pedirCuadro) {
+  let tapadas = null
+  const listo = hitos.then((lista) => {
+    tapadas = crearTapadas({ renderer, huellas: huellasEnMundo(lista, coords), alCambiar: () => pedirCuadro(2) })
+    capa.ponerTapada(tapadas.tapada)
+    pedirCuadro(2)
+  }).catch((e) => console.warn(`marcas tapadas: ${e?.message ?? 'no llegaron las huellas'}`))
+  return {
+    listo,
+    cuadro(destino, camera) {
+      if (capa.prendida) tapadas?.medir({ cuadro: destino, candidatas: capa.candidatas, camera, vista: { ancho: innerWidth, alto: innerHeight } })
+    },
   }
 }

@@ -1,7 +1,7 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three'
 import {
-  muestrasDe, distanciaDe, esPropio, huellasEnMundo, estaTapada, crearTapadas, MUESTRAS, MAXIMO, RADIO_PROPIO_M, MARGEN_HUELLA_M,
+  muestrasDe, distanciaDe, esPropio, huellasEnMundo, estaTapada, crearTapadas, vigilarTapadas, MUESTRAS, MAXIMO, RADIO_PROPIO_M, MARGEN_HUELLA_M,
 } from '../../src/marcas-tapadas.js'
 import { cajaDe } from '../../src/marcas.js'
 import { MARCAS } from '../../src/marcas-datos.js'
@@ -233,5 +233,48 @@ describe('crearTapadas', () => {
     await expect(lectura).resolves.toBeUndefined()
     expect(aviso).toHaveBeenCalledTimes(1)
     expect(alCambiar).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('vigilarTapadas', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+  const coords = crearCoords({ ancho: 1000, alto: 1000, metro: 0.5, plaza: [500, 500] })
+
+  function preparar(hitos, prendida = true) {
+    vi.stubGlobal('innerWidth', vista.ancho)
+    vi.stubGlobal('innerHeight', vista.alto)
+    const renderer = { setRenderTarget() {}, render: vi.fn(), readRenderTargetPixelsAsync: () => new Promise(() => {}) }
+    const capa = { prendida, candidatas: [candidata()], ponerTapada: vi.fn() }
+    const pedirCuadro = vi.fn()
+    const vigia = vigilarTapadas(capa, hitos, coords, renderer, pedirCuadro)
+    const cuadro = () => vigia.cuadro({ depthTexture: {}, viewport: { z: 1000, w: 500 } }, camaraAlSur())
+    return { renderer, capa, pedirCuadro, vigia, cuadro }
+  }
+
+  test('empieza a medir cuando llegan las huellas, y entonces le dice a la capa con qué preguntar', async () => {
+    const { renderer, capa, pedirCuadro, vigia, cuadro } = preparar(Promise.resolve([{ id: 'plaza' }]))
+    cuadro() // todavía no llegaron: no falla ni mide
+    expect(renderer.render).not.toHaveBeenCalled()
+    await vigia.listo
+    expect(capa.ponerTapada.mock.calls[0][0]('plaza')).toBe(false)
+    expect(pedirCuadro).toHaveBeenCalledWith(2)
+    cuadro()
+    expect(renderer.render).toHaveBeenCalledTimes(1)
+  })
+
+  test('con los nombres apagados no mide', async () => {
+    const { renderer, vigia, cuadro } = preparar(Promise.resolve([]), false)
+    await vigia.listo
+    cuadro()
+    expect(renderer.render).not.toHaveBeenCalled()
+  })
+
+  test('si las huellas no llegan avisa, y los carteles se ven todos', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { capa, vigia, cuadro } = preparar(Promise.reject(new Error('sin red')))
+    await vigia.listo
+    cuadro()
+    expect(aviso).toHaveBeenCalledWith('marcas tapadas: sin red')
+    expect(capa.ponerTapada).not.toHaveBeenCalled()
   })
 })

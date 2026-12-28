@@ -104,7 +104,7 @@ export const distanciaDeVuelo = (nivel, { ahora, destino }) => Math.min(ahora, d
  */
 export function aPantalla(m, x, y, z, ancho, alto) {
   const w = m[3] * x + m[7] * y + m[11] * z + m[15]
-  if (!(w > 0)) return { x: 0, y: 0, lejos: 0, visible: false }
+  if (!(w > 0)) return { x: 0, y: 0, visible: false }
   const nx = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w
   const ny = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w
   const nz = (m[2] * x + m[6] * y + m[10] * z + m[14]) / w
@@ -148,7 +148,7 @@ export function despejar(candidatas, { previas = new Set(), margen = MARGEN_PX, 
  * cámara): son las que hay que volver a medir contra lo dibujado.
  */
 export function calcularMarcas(marcas, {
-  epoca, matriz, vista, dist, medir, paneles, altura = () => 0, sube = () => 1, previas = new Set(), nivelPrevio = null, abierta = null, tapada = () => false,
+  epoca, matriz, vista, dist, medir, paneles, altura = () => 0, sube = () => 1, previas = new Set(), nivelPrevio = null, abierta = null, tapada,
 }) {
   const nivel = nivelPorDistancia(dist, nivelPrevio)
   const candidatas = []
@@ -168,5 +168,5 @@ export function calcularMarcas(marcas, {
     if (paneles && !cabeCartel(caja, vista, paneles)) continue
     candidatas.push({ id: marca.id, marca, nivel: marca.nivel, nombre: rige.nombre, nota: rige.nota, aproximada, ...punto, lejos: p.lejos, opacidad, caja })
   }
-  return { nivel, candidatas, visibles: despejar(candidatas.filter((c) => !tapada(c.id)), { previas, primera: abierta }) }
+  return { nivel, candidatas, visibles: despejar(candidatas.filter((c) => !tapada?.(c.id)), { previas, primera: abierta }) }
 }

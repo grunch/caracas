@@ -835,6 +835,7 @@ const actualizarVisita = visitaPlaza({
 // los nombres no viajan en el JS de entrada (#422): src/marcas-datos.js (~48 kB gzip con los módulos que reúne)
 // llega con un import() mientras la ciudad se levanta, y la capa los dibuja desde el cuadro siguiente
 let marcasDelMapa = null
+let tapadas // qué carteles tapa lo que está dibujado delante (src/marcas-tapadas.js)
 const marcas = crearCapaMarcas({
   contenedor: document.getElementById('marcas'),
   tamaño: () => ({ ancho: innerWidth, alto: innerHeight }),
@@ -860,15 +861,9 @@ document.getElementById('nombres').addEventListener('click', () => alternarMarca
 const marcasPedidas = import('./marcas-del-mapa.js').then((m) => {
   marcasDelMapa = m.marcasDelMapa({ hitos: HITOS_LIVIANOS, coords })
   marcas.ponerMarcas(marcasDelMapa)
+  tapadas = m.vigilarTapadas(marcas, hitosConHuellas(), coords, renderer, pedirCuadro)
   pedirCuadro(2)
 }).catch((e) => console.warn(`marcas: ${e.message}`))
-// los carteles son DOM: para que no se vean por delante de lo que los tapa, se mide contra la profundidad del cuadro
-let tapadas = null
-Promise.all([import('./marcas-tapadas.js'), hitosConHuellas()]).then(([m, hitos]) => {
-  tapadas = m.crearTapadas({ renderer, huellas: m.huellasEnMundo(hitos, coords), alCambiar: () => pedirCuadro(2) })
-  marcas.ponerTapada(tapadas.tapada)
-  pedirCuadro(2)
-}).catch((e) => console.warn(`marcas tapadas: ${e.message}`))
 // --- las fichas: al abrir una marca, el panel con sus nombres, su texto por época y sus fotos (src/ficha-panel.js) ---
 // las partes de las fichas, en reposo después de las casas del centro: con la red lenta le quitaban ancho de banda
 // al pak del centro y a las marcas (#663; esperar solo a que baje el pak no adelanta la ola, specs/10 § 8)
@@ -1161,7 +1156,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   if (laboratorio) laboratorio.dibujar()
   else {
     acabado.dibujar()
-    if (marcas.prendida) tapadas?.medir({ cuadro: acabado.destino, candidatas: marcas.candidatas, camera, vista: { ancho: innerWidth, alto: innerHeight } })
+    tapadas?.cuadro(acabado.destino, camera)
   }
   medicion?.cuadro(performance.now())
 })
@@ -1180,7 +1175,6 @@ window.lab = {
   renderer, scene, camera, cam, cielo, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
   get marcasDelMapa() { return marcasDelMapa },
-  get tapadas() { return tapadas },
   get casasListas() { return casasListas },
   graficos, torre,
   medicion,
