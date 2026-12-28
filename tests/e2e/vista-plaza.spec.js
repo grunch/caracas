@@ -20,3 +20,20 @@ test('explora la plaza, gira el móvil y vuelve al valle conservando el año', a
   await expect(boton).toHaveText('Explorar la Plaza Bolívar')
   expect(await vista()).toEqual(original)
 })
+
+test('en teléfonos angostos, la leyenda de lo de hoy no pisa los botones ni los años', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('caracas:intro-vista', '1'))
+  await page.goto('/?sombras=0&contorno=0&grano=0&minimo')
+  await page.waitForFunction(() => window.lab?.ready && window.lab.lineaDeTiempo)
+  await page.evaluate(() => document.getElementById('hoy').click())
+  await expect(page.locator('#leyenda')).toBeVisible()
+  for (const [width, height] of [[320, 568], [360, 740], [375, 667]]) {
+    await page.setViewportSize({ width, height })
+    // la altura de los botones llega por un ResizeObserver: se espera a que la leyenda se acomode
+    await expect.poll(() => page.evaluate(() => {
+      const caja = (id) => document.getElementById(id).getBoundingClientRect()
+      const leyenda = caja('leyenda')
+      return { sobreLosBotones: leyenda.bottom <= caja('botones').top, bajoLosAnios: leyenda.top >= caja('epocas').bottom }
+    }), { message: `${width}×${height}` }).toEqual({ sobreLosBotones: true, bajoLosAnios: true })
+  }
+})
