@@ -1,3 +1,4 @@
+import { mercado } from './mercado.js'
 import { MAT } from '../hitos/lienzo.js'
 
 // Mismos límites que frenteEpoca en shader/epocas.js. Mientras el frente
@@ -69,7 +70,7 @@ const cal = /* glsl */ `
 export function armonizar(material) {
   material.defines.SEDES=1
   material.fragmentShader=material.fragmentShader
-    .replace('void main() {',cal+'\nvoid main() {')
+    .replace('void main() {',cal+mercado+'\nvoid main() {')
     .replace(/vec3 enColor\s*=/,`if (uColor==1. && es(${MAT.LISO}.0)) tono = patinaDeCal(tono,N);
     vec3 enColor =`)
 }
