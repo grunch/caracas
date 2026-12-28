@@ -13,7 +13,9 @@ export function configurarSol(U, sol) {
   sol.color.setHex(0xffe2b0)
   sol.intensity = 3.38
   U.uLuzSol = { value: sol.color.clone().multiplyScalar(sol.intensity) }
+  U.uReflejos = { value: 1 }
   return {
+    uReflejos: U.uReflejos,
     estado: () => ({ direccion: direccion.toArray(), intensidad: sol.intensity }),
   }
 }

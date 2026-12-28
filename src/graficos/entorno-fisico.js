@@ -1,3 +1,4 @@
+import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
 import { Color, PMREMGenerator, Scene } from 'three'
 import { Sky } from 'three/addons/objects/Sky.js'
 import { personalizarHito } from '../hitos/material.js'
@@ -47,11 +48,7 @@ const irradiancia = /* glsl */ `
   vec3 cieloFiltrado(vec3 dir, float r) {
     return textureLod(uEntorno,dir,uNivelCielo*r*(2.-r)).rgb*.24;
   }
-  vec3 luzSuperficie(vec3 base, vec3 n, vec3 solDir, float sombra) {
-    vec3 hemisferio = mix(uTierraColor,uCieloColor,.5+.5*n.y);
-    vec3 directa = uLuzSol * max(dot(n,solDir),0.) * sombra;
-    return base * (cieloFiltrado(n,1.) + (directa + hemisferio)*.31831);
-  }
+  ${reflejo}
 `
 
 // La mezcla con la cartografía actual requiere sus dos muestreadores. Usar una variante
@@ -59,7 +56,7 @@ const irradiancia = /* glsl */ `
 export function aplicarEntorno({ material, U }, mapa) {
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   const luz = {
-    uEntorno: { value: mapa }, uNivelCielo: { value: mapa.mipmaps.length-1 },
+    uEntorno: { value: mapa }, uReflejos: U.uReflejos ?? { value: 1 }, uNivelCielo: { value: mapa.mipmaps.length-1 },
     uCieloColor: { value: new Color(0xa4bff0).multiplyScalar(.44).add(ambiente) },
     uTierraColor: { value: new Color(0x625060).multiplyScalar(.44).add(ambiente) },
     uLuzSol: U.uLuzSol,
@@ -73,20 +70,23 @@ export function aplicarEntorno({ material, U }, mapa) {
     previo.call(this,s,r)
     if (hoy) return
     Object.assign(s.uniforms, luz)
-    s.fragmentShader = s.fragmentShader
-      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia)
+    s.fragmentShader = '#define LUZ_FISICA 1\n' + s.fragmentShader
+      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
-        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,uSol,sol);\n$&')
+        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado));\n$&')
   }
   material.needsUpdate = true
   // El material compartido también se instancia en balcones y fachadas cercanas.
   personalizarHito.set(U, m => {
+    m.defines.LUZ_FISICA = 1
     Object.assign(m.uniforms, luz)
-    m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia+'\nvoid main() {')
-      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, 'luzSuperficie(tono,N,uSol,sol)')
+    m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia+reflejoDeHito+'\nvoid main() {')
+      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, 'luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono))')
   })
   return {
+    get reflejosActivos() { return luz.uReflejos.value === 1 },
+    reflejos(activos) { luz.uReflejos.value = activos ? 1 : 0 },
     actualizar(opacidadHoy) {
       if (hoy === (opacidadHoy > 0)) return
       hoy = !hoy
@@ -101,8 +101,9 @@ export function iluminar(renderer, ciudad, luz) {
   const destino = precalcular(renderer, ciudad.U.uSol.value)
   const perfil = aplicarEntorno(ciudad, destino.texture)
   const anterior = luz.estado
-  luz.estado = () => ({ ...anterior(), entorno: .24, niveles: destino.texture.mipmaps.length })
+  luz.estado = () => ({ ...anterior(), entorno: .24, reflejos: perfil.reflejosActivos, niveles: destino.texture.mipmaps.length })
   luz.actualizar = perfil.actualizar
+  luz.reflejos = perfil.reflejos
   const liberar = e => {
     if (e.persisted) return
     destino.dispose()

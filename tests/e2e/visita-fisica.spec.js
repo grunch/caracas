@@ -30,5 +30,9 @@ test('la luz permanece fija durante una vuelta de la plaza', async ({ page }) =>
     expect((await leer()).direccion).toEqual(inicio.direccion)
   }
   expect(await page.evaluate(() => lab.renderer.getContext().getError())).toBe(0)
+  await page.evaluate(() => lab.reflejos(false))
+  expect((await leer()).reflejos).toBe(false)
+  await page.evaluate(() => lab.reflejos(true))
+  expect((await leer()).reflejos).toBe(true)
   expect(errores).toEqual([])
 })

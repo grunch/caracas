@@ -102,3 +102,71 @@ it('la luz indirecta de color conserva el hemisferio del papel al volver a tinta
   expect(fragmentShader).toContain('mix(uTierraColor,uCieloColor,')
   expect(fragmentShader).toContain('mix(uTierra, uCielo,')
 })
+
+import { RUGOSIDAD, reflejoDeHito } from '../../src/graficos/reflejo.js'
+import { MAT } from '../../src/hitos/lienzo.js'
+
+describe('luz reflejada', () => {
+  it('las superficies mates dispersan más que el vidrio y el barro mantiene variación', () => {
+    expect(RUGOSIDAD.vidrio[1]).toBeLessThan(RUGOSIDAD.madera[0])
+    expect(RUGOSIDAD.teja).toEqual([.62,.97])
+    expect(RUGOSIDAD.cal[0]).toBeGreaterThan(RUGOSIDAD.teja[0])
+    for (const [a,b] of Object.values(RUGOSIDAD)) {
+      expect(a).toBeGreaterThan(0)
+      expect(b).toBeGreaterThan(a)
+      expect(b).toBeLessThanOrEqual(1)
+    }
+    for (const m of [MAT.TEJA, MAT.TOLDO, MAT.TIERRA_PLAZA, MAT.VANO, MAT.PIEDRA])
+      expect(reflejoDeHito).toContain('es('+m+'.0)')
+  })
+
+  it('el diagnóstico de reflejos conserva el cielo y no recompila al girar', () => {
+    const ciudad = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50,50] }, metro: 1, mapa: null })
+    ciudad.U.uLuzSol = { value: new Color() }
+    const perfil = aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+    const hito = crearMaterialHitos({ U: ciudad.U })
+    const clave = ciudad.material.customProgramCacheKey()
+    expect(hito.fragmentShader).toContain('especularGGX(')
+    perfil.reflejos(false)
+    expect(hito.uniforms.uReflejos.value).toBe(0)
+    expect(hito.uniforms.uNivelCielo.value).toBe(5)
+    perfil.reflejos(true)
+    expect(hito.uniforms.uReflejos.value).toBe(1)
+    expect(ciudad.material.customProgramCacheKey()).toBe(clave)
+  })
+})
+
+import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
+
+it('apagar los reflejos alcanza el brillo del atlas cercano y del bosque', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  const { U } = ciudad
+  const luz = configurarSol(U, new DirectionalLight())
+  const atlas = atlasDeVisita(false, () => {}, luz)
+  const perfil = aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+  const bosque = { uniforms: {}, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' }
+  atlas.bosque(bosque)
+  const hito = crearMaterialHitos({ U })
+  atlas.hitos(hito)
+  expect(bosque.fragmentShader).toContain('brillo*uBrilloAtlas')
+  expect(bosque.uniforms.uBrilloAtlas).toBe(hito.uniforms.uReflejos)
+  perfil.reflejos(false)
+  expect(bosque.uniforms.uBrilloAtlas.value).toBe(0)
+  perfil.reflejos(true)
+  expect(bosque.uniforms.uBrilloAtlas.value).toBe(1)
+})
+
+it('el acabado de cada cubierta conserva patios, solares y aleros volados', () => {
+  const ciudad = crearMaterialCiudad({ plano: { ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  configurarSol(ciudad.U, new DirectionalLight())
+  aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+  const s = { ...ShaderLib.lambert, uniforms: {} }
+  ciudad.material.onBeforeCompile(s)
+  expect(s.fragmentShader).toContain('acabadoCiudad(piso,vCubierta,empedrado)')
+  expect(s.fragmentShader).toContain('cubierta -= CUB_VOLADA')
+  expect(s.fragmentShader).toContain('if (piso>.5) return mix(')
+  for (const [tipo, nombre] of [['ALERO','madera'],['ZINC','zinc'],['AZOTEA','cemento'],['TEJA','teja']]) {
+    const par = RUGOSIDAD[nombre].map(v => v.toFixed(2)).join(',')
+    expect(s.fragmentShader).toContain('if (es(cubierta, CUB_'+tipo+')) return vec2('+par+')')
+  }
+})

@@ -1164,6 +1164,7 @@ if (!(torre && conTorre) && !conLaboratorio && debeArrancar(params) && !(detalle
 if (params.has('vitrina') && window.parent !== window) marcasPedidas.then(() => window.parent.postMessage({ vitrina: 'lista' }, location.origin))
 window.lab = {
   estadoAtlas: () => entorno?.atlas.estado(),
+  reflejos: activos => { entorno?.luz?.reflejos?.(activos); pedirCuadro(2) },
   estadoLuz: () => entorno?.luz?.estado() ?? null,
   renderer, scene, camera, cam, cielo, coords, meta, pedirCuadro, ciudad, levantar, alternarColor, alternarHoy, alternarMarcas, marcas, fichas, relieveU, sueloEn, acabado, ready: false,
   get relieve() { return relieve },
