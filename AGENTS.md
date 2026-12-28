@@ -128,6 +128,10 @@ falla en el CI de cada PR es un **código de tarea repetido**: dos filas con el 
 3. Commits convencionales (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`…), en español.
 4. `git push -u origin <rama>` y `gh pr create` con título y cuerpo en español, con **cada sección de
    `.github/pull_request_template.md`** llena (ver abajo).
+   En una pila, haz **un `git push` por rama**, de la base hacia arriba. Si un mismo push lleva la rama de un
+   PR y la de su base, GitHub suele lanzar dos corridas del CI para el mismo commit: una cancela a la otra y
+   el PR queda en rojo aunque la que sigue pase. Si ya ocurrió, se arregla con un commit nuevo subido solo,
+   por ejemplo la puesta al día con la base.
 5. Abre cada PR como **Ready for review** con `gh pr create`. Declara en la plantilla las comprobaciones pendientes.
    Revisa el diff y la evidencia directamente o con un subagente. Atiende los informes de **CodeRabbit** y
    **Codex**, corrige en la misma rama los hallazgos que apliquen y responde cada hilo. Si un servicio no
