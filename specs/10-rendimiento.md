@@ -195,7 +195,7 @@ triángulos en el centro, 1.236.288 en el valle, 147 llamadas, 302,1 MB de geome
 | `triangulosValle` | 1 238 859 / 1 500 000 / 1 500 000 (2 012 731 antes del #614, 1.2) | 3 715 082 / 3 900 000 / 2 500 000 (6 761 659 antes del #614, 1.2) |
 | `llamadasValle` | 143 / 200 / 200 (era 293) | 404 / 420 / 300 (era 778) |
 | `vramGeometriaMB` | 311,4 / 320 / 200 (era 366,2 antes del #614, fase 2) | 377,2 / 385 / 250 (era 454,4) |
-| `vramTexturasMB` | 168,6 / 175 / 150 (era 213,4 antes del #614, 2.4) | 251,7 / 300 / 300 (era 551,1 antes del #614, 2.3 y 2.4: meta cumplida) |
+| `vramTexturasMB` | 168,6 / 175 / 150 (era 213,4 antes del #614, 2.4); 173,2 desde las guacamayas (T45) | 251,7 / 300 / 300 (era 551,1 antes del #614, 2.3 y 2.4: meta cumplida); 256,3 desde las guacamayas (T45) |
 
 Las metas de estas filas son las que proponen las fases 1 y 2 del #614 y **no están decididas**: son estimaciones de lo que se puede bajar, no compromisos.
 
