@@ -15,6 +15,11 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
   const capas={};for(const n of ['suelo','arquitectura','cubiertas','mercado','monumento','jardines','arbolado','mobiliario']){capas[n]=new T.Group();capas[n].name=n;plaza.add(capas[n]);}
   const mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,roughness:metalness?.55:.92,metalness});
   const m={piedra:mat('#b7aa91'),cal:mat('#e6d9ba'),teja:mat('#995a40'),tierra:mat('#ba9e75'),piso:mat('#d4c6a5'),oscuro:mat('#aaa18d'),hierro:mat('#253e38',.65),bronce:mat('#41584b',.75),granito:mat('#5e6260'),madera:mat('#69503a'),lona:mat('#f1e2be'),lonaVerde:mat('#4eab99'),lonaTeja:mat('#d46e3c'),ocre:mat('#ba8759'),verde:mat('#627448'),hoja:mat('#3e6247'),clara:mat('#587952'),agua:mat('#618d89',.3),fruta:mat('#ba753b')};
+  // Identidad de la superficie independiente del pigmento. El jardín tiene su propia paleta.
+  if(etapa.mercado) {
+    for(const nombre of ['tierra','madera','piedra','cal']) m[nombre].userData.superficie=nombre;
+    for(const lona of [m.lona,m.lonaVerde,m.lonaTeja]) lona.userData.superficie='lona';
+  }
   function mesh(g,geo,material,x=0,y=0,z=0){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
   const box=(g,x,y,z,w,h,d,ma)=>mesh(g,new T.BoxGeometry(w,h,d),ma,x,y,z);
   const ell=(g,x,y,z,rx,ry,rz,ma)=>{const o=mesh(g,new T.SphereGeometry(1,ciudad?6:14,ciudad?4:10),ma,x,y,z);o.scale.set(rx,ry,rz);return o;};
