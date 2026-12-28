@@ -320,7 +320,7 @@ esa misma licencia. Las fuentes que agregues conservan la suya, que declaras en 
 Cada tanda sube `e2e-metricas-N` durante 14 días, también al fallar. El JSON distingue intentos y omisiones. Un informe incompleto o ausente nunca acredita que se ejecutó una prueba. El resumen del job indica los cinco archivos más costosos. Al final, el job `resultado` publica en el resumen del run, también si algo falló o se canceló, el evento y el perfil, la espera desde el arranque del intento hasta el último check (cola incluida, sin contar `resultado`), el primer fallo, los minutos de runner con los trabajos cancelados, los reintentos de Playwright y los cinco archivos más lentos de todas las tandas (`tools/ci/resumen-run.mjs`). Para la serie con mediana y p95, `tools/ci/serie.mjs`. Para repetir localmente con la muestra instalada:
 
 ```sh
-CI=true CI_INFORME=/tmp/tanda.json npx playwright test --shard=1/5 --reporter=line,./tools/ci/reportero.mjs
+CI=true CI_INFORME=/tmp/tanda.json npx playwright test --shard=1/6 --reporter=line,./tools/ci/reportero.mjs
 ```
 
 Para medir cola y consumo sin dar más permisos al workflow, guardar por ejecución un JSON con `run` (respuesta de la API Actions para el run) y `jobs` (array de trabajos del intento). Ejemplo para el último intento de un run:
@@ -337,11 +337,11 @@ Usar la misma ventana y separar por evento, conclusión y perfil (`run.perfil` s
 
 ### Reparto de Playwright
 
-`CI=true node tools/ci/playwright.mjs --verificar` enumera las pruebas reales de cada tanda sin abrir Chromium y comprueba sus IDs contra el inventario completo. Cambiar `--verificar` por un número del 1 al 5 para ejecutar una tanda. Para restaurar el reparto anterior, poner `CI_REPARTO=nativo` en el entorno o en Variables de Actions. Un histórico vacío o ilegible también usa el reparto nativo. Un error de inventario detiene el job.
+`CI=true node tools/ci/playwright.mjs --verificar` enumera las pruebas reales de cada tanda sin abrir Chromium y comprueba sus IDs contra el inventario completo. Cambiar `--verificar` por un número del 1 al 6 para ejecutar una tanda. Para restaurar el reparto anterior, poner `CI_REPARTO=nativo` en el entorno o en Variables de Actions. Un histórico vacío o ilegible también usa el reparto nativo. Un error de inventario detiene el job.
 
 Los pesos de partida (segundos) son medianas aproximadas entre inicios consecutivos de pruebas de los diez logs de #672. Los logs antiguos incluyen esperas del runner y no siempre identifican las omisiones. El selector siempre incorpora archivos nuevos con el percentil 75 del histórico. La simulación inicial dio 911–1420 s por tanda nativa y 1141–1145 s con el reparto por duración. Comparar con las mediciones reales, incluida la cola, antes de cambiar el número de runners.
 
-Para actualizar los pesos, descargar los cinco artefactos de cada run completo de main en un directorio por run, por ejemplo con `gh run download ID -p 'e2e-metricas-*' -D /tmp/historico/ID`. Ejecutar `node tools/ci/actualizar-pesos.mjs /tmp/historico/* > /tmp/duraciones.json`. Revisar la procedencia y el diff con `tools/ci/duraciones.json`, luego sustituirlo y repetir la verificación. Los archivos con fallos, omisiones o reintentos conservan su peso previo si no tienen muestras limpias.
+Para actualizar los pesos, descargar los seis artefactos de cada run completo de main en un directorio por run, por ejemplo con `gh run download ID -p 'e2e-metricas-*' -D /tmp/historico/ID`. Ejecutar `node tools/ci/actualizar-pesos.mjs /tmp/historico/* > /tmp/duraciones.json`. Revisar la procedencia y el diff con `tools/ci/duraciones.json`, luego sustituirlo y repetir la verificación. Los archivos con fallos, omisiones o reintentos conservan su peso previo si no tienen muestras limpias.
 
 ### Ensayar la selección
 
@@ -354,7 +354,7 @@ En observación, comparar `propuesta` y `fallosExcluidos` de los JSON de cada ta
 La configuración inicial ejecuta todo. Mantenerla hasta completar la observación. Antes de habilitar perfiles, revisar las protecciones de rama y los rulesets, validar `resultado` en casos verdes y rojos y migrar los checks individuales obligatorios que dejarían de aparecer. Mantener el triaje de calidad aparte. Un cambio de destino en un PR apilado requiere comprobar la nueva base y generar una nueva revisión antes de integrar.
 
 1. En las variables de Actions, establecer `CI_PERFILES=documentacion` y `CI_SELECTIVO=true`. Solo las rutas documentales reconocidas ejecutan las guardias de documentación, plan y selector sin build, Python ni navegador.
-2. Una vez validada la cobertura de todas las reglas parciales, ampliar a `CI_PERFILES=documentacion,parcial`. El perfil parcial conserva JS, build, presupuesto y Python. Reparte las pruebas de navegador previstas en una a cinco tandas. Para ensayar el reparto local de una propuesta, usar el ejemplo de abajo. Cambiar `--verificar` por `1` para correr la primera tanda con la muestra instalada.
+2. Una vez validada la cobertura de todas las reglas parciales, ampliar a `CI_PERFILES=documentacion,parcial`. El perfil parcial conserva JS, build, presupuesto y Python. Reparte las pruebas de navegador previstas en una a seis tandas. Para ensayar el reparto local de una propuesta, usar el ejemplo de abajo. Cambiar `--verificar` por `1` para correr la primera tanda con la muestra instalada.
 3. Retirar de la lista cualquier perfil que omita un fallo, convertir el caso en prueba y volver a observar. Para desactivar toda selección, usar `CI_SELECTIVO=false`. Para forzar temporalmente todo, usar `CI_FORZAR=true` y lanzar una revisión nueva. Para recuperar el reparto original, usar además `CI_REPARTO=nativo`. Una ejecución manual como `gh workflow run ci.yml --ref main` siempre prueba todo.
 
 ```sh

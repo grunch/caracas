@@ -52,7 +52,8 @@ export function tiempos(run, listados, archivo = 'entrada') {
   return {
     primerFallo: fallos.length ? [Math.min(...fallos)] : [],
     brecha:
-      e2e.length === 5 && e2e.every((j) => j.conclusion === 'success')
+      // el total va en el nombre: las corridas viejas eran de cinco tandas
+      e2e.length >= 5 && e2e.every((j) => j.conclusion === 'success' && j.name.endsWith(` de ${e2e.length})`))
         ? [Math.max(...tandas) - Math.min(...tandas)]
         : [],
     espera: Math.max(...jobs.map((j) => cola(j) + duracion(j))),

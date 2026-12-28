@@ -1,5 +1,9 @@
 import { percentil } from './metricas.mjs'
 
+// Cuántos trabajos E2E lleva la suite completa. La matriz de ci.yml sale de aquí por el plan (docs/ci-colas.md).
+export const TANDAS = 6
+export const numeros = cantidad => Array.from({ length: cantidad }, (_, i) => i + 1)
+
 // Un archivo es indivisible. Asignar primero el más costoso al grupo de menor carga.
 export function repartir(rutas, pesos, cantidad) {
   const archivos = [...new Set(rutas)].sort()

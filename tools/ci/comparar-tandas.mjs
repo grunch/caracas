@@ -1,13 +1,13 @@
-// node tools/ci/comparar-tandas.mjs <directorios con los cinco informes de cada ejecución>
+// node tools/ci/comparar-tandas.mjs <directorios con todos los informes de cada ejecución>
 // Simula solo el trabajo dentro de los archivos. La cola y la preparación se miden en serie.mjs.
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { comprobarIds, repartir } from './repartir.mjs'
+import { TANDAS, comprobarIds, numeros, repartir } from './repartir.mjs'
 import { resumen } from './metricas.mjs'
 
 export function cargasPorTanda(informes, pesos) {
-  comprobarIds([1, 2, 3, 4, 5], informes.map(i => i.tanda))
+  comprobarIds(numeros(TANDAS), informes.map(i => i.tanda))
   const tiempos = new Map()
   const ids = informes.flatMap(i => i.esperadas)
   comprobarIds(ids, [...new Set(ids)])

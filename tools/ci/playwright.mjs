@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { seleccionar } from './plan.mjs'
-import { comprobarIds, parametros, repartir } from './repartir.mjs'
+import { TANDAS, comprobarIds, parametros, repartir } from './repartir.mjs'
 
 const cli = createRequire(import.meta.url).resolve('@playwright/test/cli')
 const temporal = mkdtempSync(join(tmpdir(), 'caracas-e2e-'))
@@ -20,7 +20,7 @@ function listar(args) {
 
 function ejecutar() {
   const plan = process.env.CI_PLAN ? JSON.parse(process.env.CI_PLAN) : null
-  const total = plan?.tandas.length ?? 5
+  const total = plan?.tandas.length ?? TANDAS
   const inventario = listar([])
   const todas = plan ? seleccionar(plan, inventario) : inventario
   const ids = pruebas => pruebas.map(t => t.id)

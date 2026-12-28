@@ -1,4 +1,4 @@
-import { comprobarIds } from './repartir.mjs'
+import { TANDAS, comprobarIds, numeros } from './repartir.mjs'
 import { seleccionar } from './plan.mjs'
 
 // Doble opt-in. Las ejecuciones manuales y de main siempre prueban todo.
@@ -8,10 +8,10 @@ export function decidir(propuesta, env) {
     env.CI_FORZAR !== 'true' && perfiles.includes(propuesta.perfil)
   if (activar && propuesta.perfil === 'documentacion') return { perfil: 'documentacion', archivos: [], tandas: [] }
   if (activar && propuesta.perfil === 'parcial' && propuesta.archivos.length) {
-    const cantidad = Math.min(5, Math.ceil(propuesta.archivos.length / 3))
-    return { perfil: 'parcial', archivos: propuesta.archivos, tandas: Array.from({ length: cantidad }, (_, i) => i + 1) }
+    const cantidad = Math.min(TANDAS, Math.ceil(propuesta.archivos.length / 3))
+    return { perfil: 'parcial', archivos: propuesta.archivos, tandas: numeros(cantidad) }
   }
-  return { perfil: 'completo', archivos: [], tandas: [1, 2, 3, 4, 5] }
+  return { perfil: 'completo', archivos: [], tandas: numeros(TANDAS) }
 }
 
 export function validarResultado({ plan, jobs, inventario, informes, sha, run }) {
