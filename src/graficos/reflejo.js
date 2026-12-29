@@ -11,10 +11,9 @@ const es = nombre => 'es('+MAT[nombre]+'.0)'
 // En la carpintería el vidrio tiene un tono frío. El marco y los postigos siguen
 // siendo madera. Conservar el material histórico del suelo en cada época.
 export const reflejoDeHito = /* glsl */ `
+  // La celda del atlas de relieve, o -1. Tejas, madera y sillares ya traen su dibujo.
   float celdaHito() {
-    if (${es('TEJA')}) return 1.;
-    if (${es('MADERA')} || ${es('VANO')}) return 2.;
-    if (${es('TIERRA_PLAZA')} || ${es('PIEDRA')} || ${es('CAMINO')} || ${es('SILLAR')}) return 3.;
+    if (${es('TIERRA_PLAZA')} || ${es('PIEDRA')} || ${es('CAMINO')}) return 3.;
     if (${es('CAL')} || ${es('LISO')}) return 0.;
     return -1.;
   }
@@ -31,13 +30,9 @@ export const reflejoDeHito = /* glsl */ `
 `
 
 export const acabadoCiudad = /* glsl */ `
-  float celdaCiudad(float piso, float cubierta, float adoquin) {
-    if (piso>.5) return adoquin>.0 ? 3. : -1.;
-    if (cubierta > CUB_VOLADA - 0.5) cubierta -= CUB_VOLADA;
-    if (es(cubierta, CUB_ALERO)) return 2.;
-    if (es(cubierta, CUB_TEJA)) return 1.;
-    if (es(cubierta, CUB_ZINC)) return -1.;
-    return 0.;
+  // Solo las paredes: el empedrado, las tejas y las azoteas ya traen su dibujo.
+  float celdaCiudad(float piso, float techo) {
+    return piso>.5 || techo>.5 ? -1. : 0.;
   }
   vec2 acabadoCiudad(float piso, float cubierta, float adoquin) {
     if (piso>.5) return mix(${rango('tierra')},${rango('empedrado')},adoquin);

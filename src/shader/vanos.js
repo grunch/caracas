@@ -74,6 +74,11 @@ export const GLSL_VANOS = /* glsl */ `
   ${remate}
   ${acabado}
 
+  // cuánto de este punto es muro de friso: 0 en los vanos y sus marcos, que van lisos (el relieve de cerca lo lee
+  // en src/graficos/entorno-fisico.js)
+  float gFriso = 1.0;
+  const float MARCO_LISO_M = 0.16;
+
   /** Un vano: el adentro oscuro (con el zaguán y el patio al fondo, en la puerta colonial), o postigos y
    *  puertas de madera cerrados, según la semilla; la sombra del hueco, la reja, el balcón y el marco.
    *  En tinta: el adentro rayado, la madera con sus tablillas o tableros, el contorno a pluma. */
@@ -82,6 +87,7 @@ export const GLSL_VANOS = /* glsl */ `
     if (tipo < 0.5) return;
     vec3 r = rectVano(tipo, m, p);
     vec2 q = vec2(x, y - r.x), e = r.yz;
+    gFriso *= 1.0 - lleno(caja(q, e) - MARCO_LISO_M, max(w2.x, w2.y));
 #ifdef ACABADO_VANOS
     if (es(tipo, VIDRIERA)) { vidriera(c, k, sem, i, q, e, w2); return; }
 #endif
@@ -157,6 +163,7 @@ export const GLSL_VANOS = /* glsl */ `
     c = mix(c, c * (0.85 + 0.25 * cos((0.5 * p - abs(x)) * 7.8)), columna * step(y, hv)); // la columna, redonda
     c = mix(c, vec3(0.9, 0.88, 0.82), balaustres);
     c = mix(c, c * 1.08 + 0.02, viga);
+    gFriso *= 1.0 - hueco;
     k = max(k, hueco * rayadoPantalla(0.55)) * (1.0 - balaustres); // los balaustres, en papel
     k = max(k, max(trazo(0.5 * p - abs(x) - 0.2, 0.012, w2.x) * step(y, hv), trazo(y - hv, 0.012, w2.y)));
   }`
