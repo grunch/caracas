@@ -11,6 +11,7 @@ const TRIANGULOS = [[[6, 13], [6, 35], [29, 35]], [[14, 6], [36, 6], [36, 28]]]
 const JARDINERAS = [-1, 1].flatMap(sx => [-1, 1].flatMap(sz => TRIANGULOS.map(t => t.map(([x, z]) => [sx * x, sz * z]))))
 const BORDILLO = 0.16
 const LARGO = 3
+const PISO = 0.25 // m: el acabado de la terraza, sobre el que se apoya el modelo (src/hitos/plaza-bolivar.js)
 
 const lados = (t) => t.map((a, i) => [a, t[(i + 1) % 3]])
 const dentro = ([x, z], t) => {
@@ -71,7 +72,7 @@ describe('bancos de la Plaza Bolívar', () => {
     })
   }
 
-  it('los apoyabrazos que se agregan a pie caen sobre los bancos, dos en cada uno', () => {
+  it('los apoyabrazos que se agregan a pie salen del asiento de cada banco, dos por banco', () => {
     const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
     const [zona] = zonas
     const aPlaza = matrizDeMarco(coords.aMundo(zona.x, zona.y), zona.eje).invert()
@@ -85,10 +86,19 @@ describe('bancos de la Plaza Bolívar', () => {
     }
     expect(brazos.length).toBeGreaterThan(0)
     const holgura = 0.06 // m: el grueso de la barra
-    const repartidos = bancosDibujados(1936).map(({ caja, centro, largo }) => {
+    const repartidos = bancosDibujados(1936).map(({ asiento, caja, centro, largo }) => {
       const suyos = brazos.filter(b => b.x > caja.min.x - holgura && b.x < caja.max.x + holgura
         && b.z > caja.min.z - holgura && b.z < caja.max.z + holgura)
-      return [-1, 1].map(s => suyos.filter(b => s * ((b.x - centro.x) * largo.x + (b.z - centro.z) * largo.z) > 1).length)
+      return [-1, 1].map(s => {
+        const brazo = suyos.filter(b => s * ((b.x - centro.x) * largo.x + (b.z - centro.z) * largo.z) > 1)
+        const alturas = brazo.map(b => b.y - PISO)
+        // arranca dentro del grueso del asiento y termina por encima de él, sin pasar del respaldo
+        expect(Math.min(...alturas)).toBeGreaterThan(asiento[0].caja.min.y)
+        expect(Math.min(...alturas)).toBeLessThan(asiento[0].caja.max.y)
+        expect(Math.max(...alturas)).toBeGreaterThan(asiento[0].caja.max.y + 0.15)
+        expect(Math.max(...alturas)).toBeLessThan(caja.max.y)
+        return brazo.length
+      })
     })
     expect(repartidos.flat().reduce((a, b) => a + b)).toBe(brazos.length)
     expect(new Set(repartidos.flat())).toEqual(new Set([brazos.length / 16]))
