@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   BANDA_CALLE_M, DIST_MAX_M, EPOCAS_SUELO, M_POR_PX, PLAZA_MAX_M2,
   poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, soloCalles, MEDIA_CALLE_M, metaSueloManzanas,
+  cuadrasDeHitos, conCuadrasDeHitos,
 } from '../../tools/suelo-manzanas-lib.mjs'
 
 const METRO = 0.5 // m por px del plano, como el mosaico de 1936
@@ -125,6 +126,66 @@ describe('despejarPlazas', () => {
 
   test('el límite por omisión deja pasar una plaza mayor de ~120 m de lado', () => {
     expect(PLAZA_MAX_M2).toBeGreaterThan(120 * 120)
+  })
+})
+
+describe('la calle entre dos cuadras de hitos es calle, no campo', () => {
+  // dos cuadras de 80 × 50 m con una calle de 16 m en medio (y de 300 a 332 px), lejos de toda otra manzana
+  const NORTE = [[300, 200], [460, 200], [460, 300], [300, 300]]
+  const SUR = [[300, 332], [460, 332], [460, 432], [300, 432]]
+  // el edificio de cada una, retirado 4 m (8 px) de su calle
+  const EDIFICIOS = [[[310, 210], [450, 210], [450, 292], [310, 292]], [[310, 340], [450, 340], [450, 422], [310, 422]]]
+  const LEJOS = [[900, 900], [940, 900], [940, 940], [900, 940]]
+  const caja = [100, 100, 1000, 1000]
+  const campo = distanciaFirmada([[LEJOS]], caja, { metro: METRO })
+  const cuadras = { retiradas: [[NORTE], [SUR]], edificios: EDIFICIOS }
+  const arreglado = conCuadrasDeHitos(campo, caja, cuadras, { metro: METRO })
+  const esCalle = (d) => d < 0 && d > -BANDA_CALLE_M
+
+  test('sin las cuadras retiradas la calle queda como campo; con ellas, es calle de pared a pared', () => {
+    expect(leer(campo, 380, 316, caja)).toBe(-DIST_MAX_M)
+    for (const y of [294, 302, 316, 330, 338]) expect(esCalle(leer(arreglado, 380, y, caja)), `y=${y}`).toBe(true)
+  })
+
+  test('alrededor de la cuadra también hay calle, y más allá de la banda sigue el campo', () => {
+    expect(esCalle(leer(arreglado, 290, 250, caja))).toBe(true)
+    expect(leer(arreglado, 240, 250, caja)).toBeLessThan(-BANDA_CALLE_M)
+  })
+
+  test('el patio del hito sigue siendo solar, y al pie del muro no asoma una franja verde', () => {
+    expect(leer(arreglado, 380, 250, caja)).toBeGreaterThan(0)
+    expect(leer(arreglado, 380, 291, caja)).toBeLessThan(0)
+  })
+
+  test('sin edificio (una plaza), adentro de la cuadra no cambia nada', () => {
+    const plaza = conCuadrasDeHitos(campo, caja, { retiradas: [[NORTE]], edificios: [] }, { metro: METRO })
+    expect(leer(plaza, 380, 250, caja)).toBe(-DIST_MAX_M)
+    expect(esCalle(leer(plaza, 380, 310, caja))).toBe(true)
+  })
+
+  test('las manzanas que siguen en pie no cambian y el campo original no se toca', () => {
+    expect(leer(arreglado, 920, 920, caja)).toBe(leer(campo, 920, 920, caja))
+    expect(leer(campo, 380, 316, caja)).toBe(-DIST_MAX_M)
+    expect(conCuadrasDeHitos(campo, caja, { retiradas: [], edificios: [] }, { metro: METRO })).toBe(campo)
+  })
+})
+
+describe('cuadrasDeHitos', () => {
+  const retirada = { id: 'U1', poligono: CUADRADO, limite: CUADRADO, huecos: [], hitos: ['capitolio', 'plaza'] }
+  const PLANTA = [[110, 110], [170, 110], [170, 170]]
+  const hitos = [
+    { id: 'capitolio', nace: 3, muere: 0, planta: [PLANTA] },
+    { id: 'capitolio', nace: 1, muere: 3, planta: [CUADRADO] },
+    { id: 'plaza', nace: 1, muere: 0, transitable: true, planta: [CUADRADO] },
+    { id: 'otro', nace: 1, muere: 0, planta: [CUADRADO] },
+  ]
+
+  test('da las cuadras retiradas y la planta en pie de los hitos que las ocupan, sin las que se caminan', () => {
+    expect(cuadrasDeHitos({ manzanas: [], retiradasPorHito: [retirada] }, hitos, 4)).toEqual({ retiradas: [[CUADRADO]], edificios: [PLANTA] })
+  })
+
+  test('un informe sin cuadras retiradas no da ninguna', () => {
+    expect(cuadrasDeHitos({ manzanas: [] }, hitos, 4)).toEqual({ retiradas: [], edificios: [] })
   })
 })
 
