@@ -98,7 +98,8 @@ for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['vola
 
     await entrarAlModo(page, { boton, modo }) // `lab.ready` no espera a las casas: el primer toque puede rechazarse
     await expect(page.locator('body')).toHaveClass(new RegExp(`modo-${boton}`))
-    expect(await page.evaluate(() => window.lab.cielo.malla.visible)).toBe(true)
+    // lo decide el cuadro siguiente, justo antes de dibujarse: por software tarda, y se viene de la mesa sola
+    await expect.poll(() => cuanto(page), { timeout: 30000 }).toBe(1)
     // en tinta (el de entrada) el cielo es del papel: tibio y claro, sin azul
     await expect.poll(async () => { const [r, g, b] = await arriba(page); return r - b > 5 && g > 190 }, { timeout: 30000 }).toBe(true)
     // en color, celeste (con la misma transición que la ciudad)
