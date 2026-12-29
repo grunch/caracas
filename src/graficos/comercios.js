@@ -1,5 +1,5 @@
 import { Mesh } from 'three'
-import { plazaBolivar, puestos } from '../hitos/datos/plaza-bolivar.js'
+import { bancos, plazaBolivar, puestos } from '../hitos/datos/plaza-bolivar.js'
 import { crearLienzo } from '../hitos/lienzo.js'
 import { barra, bulto, caja, tronco, TONO } from '../hitos/piezas.js'
 import { geometriaHitos } from '../hitos/geometria.js'
@@ -86,9 +86,9 @@ function jardin(p) {
       bulto(p,[x+dx,y+.57,z],[.075,.13,.075],{color:TONO.BRONCE})
     }
   }
-  for(const sx of [-1,1])for(const sz of [-1,1])for(const [a,b] of [[15,6],[6,20]]) {
+  for(const {x,z,giro} of bancos) {
     for(const lado of [-1,1]) {
-      const banco=p.en(sx*a+lado*1.15,0,sz*b)
+      const banco=p.en(x,0,z,giro).en(lado*1.15)
       barra(banco,[0,.67,0],[0,.94,0],{radio:.035,color:hierro})
       barra(banco,[0,.94,0],[0,.94,.51],{radio:.045,color:madera})
     }

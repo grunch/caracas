@@ -55,3 +55,14 @@ for(let row=-3;row<=3;row++) for(let col=-4;col<=4;col++) {
   if(col===0 || (row+col+12)%7===0) continue
   puestos.push({row,col,x:col*6.6,z:row*8})
 }
+/**
+ * Los ocho bancos: el origen de cada uno es el frente de su asiento, y `giro` lleva su +z (el respaldo) hacia la
+ * jardinera. Van a RETIRO del borde, para no pisar el bordillo, y centrados a 7 m de la punta de la jardinera que da
+ * al monumento. Los comparten el modelo y los apoyabrazos de src/graficos/comercios.js.
+ */
+const RETIRO = .8 // m: los 0,57 del banco, los 0,16 del bordillo y 7 cm de aire
+const BORDE = 6 // m, del eje de la plaza al borde de las jardineras
+export const bancos = Object.freeze([-1, 1].flatMap(sx => [-1, 1].flatMap(sz => [
+  {x: sx * 21, z: sz * (BORDE - RETIRO), giro: sz > 0 ? 0 : Math.PI},
+  {x: sx * (BORDE - RETIRO), z: sz * 20, giro: sx * Math.PI / 2},
+])))
