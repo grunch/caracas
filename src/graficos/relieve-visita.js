@@ -3,7 +3,7 @@
 export const relieveVisita = /* glsl */ `
   uniform sampler2D uAtlasVisita;
   uniform float uConAtlas;
-  void relieveVisita(inout vec3 base, inout vec3 n, inout float variacion, float celda, vec2 p) {
+  void relieveVisita(inout vec3 base, inout vec3 n, inout float variacion, float celda, vec2 p, float fuerza) {
     if (uConAtlas<.5) return;
     vec3 dx = dFdx(vMundo), dy = dFdy(vMundo);
     float huella = max(length(dFdx(p)),length(dFdy(p)));
@@ -14,7 +14,7 @@ export const relieveVisita = /* glsl */ `
     vec2 celdaUV = vec2(mod(max(0.,celda),3.),floor(max(0.,celda)/3.));
     vec2 uv = (celdaUV*lado+margen+fract(p)*(lado-2.*margen))/tam;
     vec4 muestra = textureLod(uAtlasVisita,uv,nivel);
-    float peso = step(0.,celda)*(1.-smoothstep(.06,.16,huella));
+    float peso = fuerza*step(0.,celda)*(1.-smoothstep(.06,.16,huella));
     vec3 rx = cross(dy,n), ry = cross(n,dx);
     float det = dot(dx,rx);
     vec3 gradiente = (dFdx(muestra.b)*rx + dFdy(muestra.b)*ry)*sign(det)/max(abs(det),1e-7);

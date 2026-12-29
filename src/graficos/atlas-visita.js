@@ -1,6 +1,10 @@
 import { MAT } from '../hitos/lienzo.js'
 import { crearGestorTexturas } from './texturas.js'
 
+// Cuánto relieve lleva un hito según hacia dónde mira (GLSL). El friso de cal es de las paredes: baldosas, losas
+// y césped, lisos y casi horizontales, no lo llevan. Se apaga de a poco para no dejar un borde en cúpulas y copas.
+export const fuerzaDeRelieve = (normal) => `(es(${MAT.LISO}.0) ? 1. - smoothstep(.85, .97, abs(${normal}.y)) : 1.)`
+
 // Una sola lectura. El relieve se deriva en pantalla y se atenúa antes de
 // perder resolución. La media texela de margen impide mezclar celdas.
 const acabado = /* glsl */ `
@@ -30,7 +34,7 @@ const hitos = /* glsl */ `
   if (es(${MAT.MADERA}.) || es(${MAT.VANO}.)) celdaVisita = 2.;
   if (es(${MAT.TIERRA_PLAZA}.) || es(${MAT.PIEDRA}.) || es(${MAT.CAMINO}.) || es(${MAT.SILLAR}.)) celdaVisita = 3.;
   if (es(${MAT.FRONDAS}.)) celdaVisita = 4.;
-  if (celdaVisita >= 0.) enColor = detalleVisita(enColor,celdaVisita,vMundo,N,V,uSol,sol);
+  if (celdaVisita >= 0.) enColor = mix(enColor, detalleVisita(enColor,celdaVisita,vMundo,N,V,uSol,sol), ${fuerzaDeRelieve('N')});
 `
 const bosque = 'enColor = detalleVisita(enColor,vParte == 1. ? 2. : 4.,vMundo,N,V,uSol,clamp(luz,0.,1.));'
 

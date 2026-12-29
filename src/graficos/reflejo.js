@@ -67,9 +67,9 @@ export const reflejo = /* glsl */ `
     float gl = nv*sqrt(nl*nl*(1.-a2)+a2);
     return dist*.5*fresnelVisita(dot(v,h))/max(gv+gl,.0001);
   }
-  vec3 luzSuperficie(vec3 base, vec3 n, vec3 v, vec3 solDir, float sombra, vec2 limites, float celda, vec2 p) {
+  vec3 luzSuperficie(vec3 base, vec3 n, vec3 v, vec3 solDir, float sombra, vec2 limites, float celda, vec2 p, float fuerza) {
     float variacion = .5+.23*sin(vMundo.x*1.21+vMundo.z*.76)+.20*cos(vMundo.y*2.1-vMundo.z*.93);
-    relieveVisita(base,n,variacion,celda,p);
+    relieveVisita(base,n,variacion,celda,p,fuerza);
     float r = mix(limites.x,limites.y,variacion);
     float nl = max(dot(n,solDir),0.);
     float nv = clamp(dot(n,v),.001,1.);

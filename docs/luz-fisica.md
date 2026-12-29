@@ -19,7 +19,8 @@ las fuentes históricas, las plantas y la cronología de los edificios. Los mate
   Los dos mapas de la capa actual ceden sus ranuras al entorno y al atlas de la ciudad en la visita histórica.
 - El atlas se pide cuando un motivo de 10 metros cubre al menos 16 píxeles. Se suelta por debajo de 12, en
   tinta o al abrir la capa actual. La textura incluye niveles filtrados. Las derivadas atenúan el relieve
-  cuando su detalle deja de resolverse.
+  cuando su detalle deja de resolverse. Los pisos lisos de los hitos (las baldosas de la Plaza Bolívar, las
+  losas, el césped) no lo llevan: el friso de cal es de las paredes.
 - La salida usa ACES Filmic a 0,99 en color. El destino lineal de media precisión se restringe a equipos
   compatibles y al presupuesto de memoria. Los demás mantienen el destino sRGB de ocho bits. El alfa identifica
   las cubiertas y se desactiva el multimuestreo durante la transición a tinta.

@@ -1,5 +1,6 @@
 import { relieveVisita } from './relieve-visita.js'
 import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
+import { fuerzaDeRelieve } from './atlas-visita.js'
 import { Color, PMREMGenerator, Scene } from 'three'
 import { Sky } from 'three/addons/objects/Sky.js'
 import { personalizarHito } from '../hitos/material.js'
@@ -77,7 +78,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
       .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
-        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado),celdaCiudad(piso,vCubierta,empedrado),vTecho>.5?vFaldon.xy*.1:planoVisita(nMundo));\n$&')
+        'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado),celdaCiudad(piso,vCubierta,empedrado),vTecho>.5?vFaldon.xy*.1:planoVisita(nMundo),1.);\n$&')
   }
   material.needsUpdate = true
   // El material compartido también se instancia en balcones y fachadas cercanas.
@@ -85,7 +86,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
     m.defines.LUZ_FISICA = 1
     Object.assign(m.uniforms, luz)
     m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia+reflejoDeHito+'\nvoid main() {')
-      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, 'luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),vMat==1.?vUv*.1:planoVisita(N))')
+      .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, `luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),vMat==1.?vUv*.1:planoVisita(N),${fuerzaDeRelieve('N')})`)
   })
   return {
     get reflejosActivos() { return luz.uReflejos.value === 1 },
