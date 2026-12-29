@@ -1,4 +1,4 @@
-import { puestos } from './datos/plaza-bolivar.js'
+import { bancos, puestos } from './datos/plaza-bolivar.js'
 import * as T from 'three';
 // Adaptación del estudio grunch/miraflores@1308326; el lienzo fusiona las mallas.
 import {comoTejado} from './uv-teja.js';
@@ -89,10 +89,11 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       }
     }
     for(const x of [-8,8])for(const z of [-8,8,37,-37])farol(x,z);
-    for(const sx of [-1,1])for(const sz of [-1,1])for(const [a,b] of [[15,6],[6,20]]){
-      const x=sx*a,z=sz*b;for(let k=0;k<4;k++)box(capas.mobiliario,x,.65,z+k*.13,3,.09,.1,m.madera);
-      for(const dx of [-1.15,1.15]){rod(capas.mobiliario,[x+dx,0,z],[x+dx,.7,z],.06,m.hierro);rod(capas.mobiliario,[x+dx,.65,z+.4],[x+dx,1.3,z+.55],.05,m.hierro);}
-      box(capas.mobiliario,x,1.1,z+.52,3,.32,.1,m.madera);
+    for(const {x,z,giro} of bancos){
+      const g=new T.Group();g.position.set(x,0,z);g.rotation.y=giro;capas.mobiliario.add(g);
+      for(let k=0;k<4;k++)box(g,0,.65,k*.13,3,.09,.1,m.madera);
+      for(const dx of [-1.15,1.15]){rod(g,[dx,0,0],[dx,.7,0],.06,m.hierro);rod(g,[dx,.65,.4],[dx,1.3,.55],.05,m.hierro);}
+      box(g,0,1.1,.52,3,.32,.1,m.madera);
     }
     monumento();
   }
