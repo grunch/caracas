@@ -58,13 +58,13 @@ test.describe('en el mapa', () => {
     test(`de cerca el cielo es ${tono} y al alejarse se funde con la mesa`, async ({ page }) => {
       await page.goto('/?quieto&sinintro&sinmarcas&sombras=0&contorno=0&grano=0')
       await page.waitForFunction(() => window.lab?.ready === true)
-      const lado = await page.evaluate((enColor) => {
+      const { lado, borde } = await page.evaluate((enColor) => {
         const { alternarColor, ciudad, coords: { hoja } } = window.lab
         alternarColor(enColor)
         ciudad.U.uColor.value = enColor ? 1 : 0 // sin esperar la transición
-        return Math.max(hoja.ancho, hoja.alto)
+        return { lado: Math.max(hoja.ancho, hoja.alto), borde: { x: hoja.x0, z: hoja.z0 + hoja.alto / 2 } }
       }, enColor)
-      const lejos = (veces) => ({ x: 0, z: 0, dist: veces * lado, yaw: 0, pitch: 1.2 })
+      const lejos = (veces) => ({ ...CERCA, dist: veces * lado })
 
       const [r, , b] = await esquina(page, CERCA)
       expect(await cuanto(page)).toBe(1)
@@ -73,6 +73,9 @@ test.describe('en el mapa', () => {
         expect(r).toBeGreaterThan(190)
         expect(r).toBeGreaterThan(b)
       }
+      // en el borde de la hoja, mirando hacia abajo: la mesa, no el terreno flotando en el cielo
+      expect(distanciaALaMesa(await esquina(page, { ...borde, dist: 800, yaw: 0, pitch: 1.4 }))).toBeLessThanOrEqual(3)
+      expect(await cuanto(page)).toBe(1)
       // a mitad del fundido: ni la mesa ni el cielo entero
       const [, , azulMedio] = await esquina(page, lejos(1.05))
       expect(await cuanto(page)).toBeCloseTo(0.5, 2)
@@ -105,8 +108,15 @@ for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['vola
 
     await page.keyboard.press('Escape')
     await expect(page.locator('body')).not.toHaveClass(new RegExp(`modo-${boton}`))
-    await page.evaluate(() => window.lab.cam.jump({ x: 0, z: 0, dist: 800, pitch: 0.2 }))
-    await expect.poll(() => cuanto(page), { timeout: 30000 }).toBe(1)
+    // el mapa vuelve a mandar: con la hoja entera a la vista, la mesa; de cerca, otra vez el cielo
+    for (const [veces, cielo] of [[2, 0], [0.1, 1]]) {
+      await page.evaluate((veces) => {
+        const { cam, coords: { hoja }, pedirCuadro } = window.lab
+        cam.jump({ x: 0, z: 0, dist: veces * Math.max(hoja.ancho, hoja.alto), pitch: 0.2 })
+        pedirCuadro(2)
+      }, veces)
+      await expect.poll(() => cuanto(page), { timeout: 30000 }).toBe(cielo)
+    }
     expect(errores).toEqual([])
   })
 }

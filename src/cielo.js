@@ -1,14 +1,14 @@
 /**
- * El cielo de Caracas, en los recorridos (a pie, en coche, en avión) y en el mapa: celeste arriba, aclarándose hacia el
- * horizonte como la bruma del valle (src/shader/acabado.js), con algunas nubes de buen tiempo y el sol de la
+ * El cielo de Caracas, en los recorridos (a pie, en coche, en avión) y en el mapa: celeste arriba, aclarándose
+ * hacia el horizonte como la bruma del valle (src/shader/acabado.js), con algunas nubes de buen tiempo y el sol de la
  * tarde, el mismo que tira las sombras (src/luz.js), suave: un disco sin destello que no encandila.
  *
  * En **tinta** (uColor = 0, el de la ciudad) el cielo es del papel: crema, con las nubes y el sol dibujados con
  * un trazo sepia en el borde; en **color**, el celeste. Pasa de uno a otro con la misma transición que la ciudad.
  *
  * Es una cúpula sin profundidad que se dibuja antes que todo y sigue a la cámara (solo gira con ella). En el
- * mapa, al alejarse, se funde con la mesa (src/mesa.js) antes de que la hoja entera quede flotando en el
- * celeste (`cuantoCielo`). Las cuentas están dos veces, en JS (para las pruebas)
+ * mapa la hoja no flota en el celeste: hacia abajo del horizonte está la mesa (src/mesa.js, `cieloSobreLaMesa`),
+ * y al alejarse el cielo entero se funde con ella (`cuantoCielo`). Las cuentas están dos veces, en JS (para las pruebas)
  * y en GLSL, con los mismos números.
  *
  * Direcciones: vectores unitarios del mundo (x al este, y arriba, z al sur).
@@ -45,7 +45,10 @@ export const CIELO = Object.freeze({
   halo: Object.freeze({ fuerza: 0.32, grados: 3.5 }), // la corona cercana, tenue
   resplandor: Object.freeze({ fuerza: 0.08, grados: 20 }), // el cielo que se aclara alrededor
   nubes: Object.freeze({ escala: 1.4, cobertura: 0.52, suavidad: 0.16, altura: 0.08, fundido: 0.18, fuerza: 0.92 }),
-  mesa: Object.freeze({ desde: 0.8, hasta: 1.3 }), // en lados de la hoja: donde empieza y termina el fundido con la mesa
+  mesa: Object.freeze({
+    desde: 0.8, hasta: 1.3, // en lados de la hoja: donde empieza y termina el fundido al alejarse
+    alta: -0.2, baja: -0.45, // en el mapa, seno de la elevación: hasta dónde llega la bruma y desde dónde es toda mesa
+  }),
 })
 
 const RAD = Math.PI / 180
@@ -132,7 +135,7 @@ const VERTICE = /* glsl */ `
 
 const FRAGMENTO = /* glsl */ `
   uniform vec3 ${TONOS.flatMap((k) => [`uColor_${k}`, `uTinta_${k}`]).join(', ')}, uTrazo, uSol, uMesa;
-  uniform float uColor, uCuanto;
+  uniform float uColor, uCuanto, uConMesa;
   varying vec3 vDir;
 
   float azar(vec2 p) { return fract(sin(p.x * 127.1 + p.y * 311.7) * 43758.5453); }
@@ -166,6 +169,12 @@ const FRAGMENTO = /* glsl */ `
 
   void main() {
     vec3 d = normalize(vDir);
+    float cuanto = uCuanto * mix(1.0, smoothstep(${f(CIELO.mesa.baja)}, ${f(CIELO.mesa.alta)}, d.y), uConMesa);
+    if (cuanto <= 0.0) { // la mesa sola: sin nubes ni sol que calcular
+      gl_FragColor = vec4(uMesa, 1.0);
+      #include <colorspace_fragment>
+      return;
+    }
 ${TONOS.map((k) => `    vec3 ${k} = mix(uTinta_${k}, uColor_${k}, uColor);`).join('\n')}
     float curva = mix(${f(CIELO.curva)}, ${f(CIELO.curvaColor)}, uColor);
     vec3 c = mix(cenit, horizonte, pow(1.0 - clamp(d.y, 0.0, 1.0), curva));
@@ -176,13 +185,13 @@ ${TONOS.map((k) => `    vec3 ${k} = mix(uTinta_${k}, uColor_${k}, uColor);`).joi
     c = mix(c, laNube, ${f(CIELO.nubes.fuerza)} * n);
     float trazo = (1.0 - uColor) * max(${f(CIELO.trazo.nube)} * trazoDeNube(n), ${f(CIELO.trazo.sol)} * trazoDelSol(cosSol));
     c = mix(c, uTrazo, trazo);
-    gl_FragColor = vec4(mix(uMesa, c, uCuanto), 1.0);
+    gl_FragColor = vec4(mix(uMesa, c, cuanto), 1.0);
     #include <colorspace_fragment>
   }`
 
 /**
  * La cúpula del cielo, oculta hasta el primer cuadro. `mostrar(cuanto)`: 1 el cielo entero, 0 la mesa sola (la
- * cúpula no se dibuja) y en medio, fundidos.
+ * cúpula no se dibuja) y en medio, fundidos. `conMesa`: en el mapa, la mesa debajo del horizonte.
  * `U`: los uniforms de la ciudad; el cielo comparte su uColor (sin ellos, queda en color).
  */
 export function crearCielo({ U = { uColor: { value: 1 } } } = {}) {
@@ -198,6 +207,7 @@ export function crearCielo({ U = { uColor: { value: 1 } } } = {}) {
       uColor: U.uColor,
       uMesa: { value: new Color(COLOR_MESA) },
       uCuanto: { value: 1 },
+      uConMesa: { value: 0 },
     },
     vertexShader: VERTICE,
     fragmentShader: FRAGMENTO,
@@ -212,12 +222,19 @@ export function crearCielo({ U = { uColor: { value: 1 } } } = {}) {
   malla.name = 'cielo'
   return {
     malla,
-    mostrar(cuanto) {
+    mostrar(cuanto, { conMesa = false } = {}) {
       malla.visible = cuanto > 0
       material.uniforms.uCuanto.value = cuanto
+      material.uniforms.uConMesa.value = conMesa ? 1 : 0
     },
   }
 }
+
+/**
+ * En el mapa, cuánto cielo hay en una dirección, por su `y` (el seno de la elevación): entero sobre el horizonte y
+ * en su bruma, detrás de los cerros; hacia abajo, la mesa, para que junto al borde la hoja siga apoyada.
+ */
+export const cieloSobreLaMesa = (y) => escalon(CIELO.mesa.baja, CIELO.mesa.alta, y)
 
 /**
  * Cuánto cielo toca (0…1): todo en un recorrido; en el mapa, según la distancia de la cámara (m) y el lado mayor

@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { Color } from 'three'
-import { CIELO, colorDelCielo, brilloDelSol, trazoDelSol, nubosidad, crearCielo, cuantoCielo } from '../../src/cielo.js'
+import { CIELO, colorDelCielo, brilloDelSol, trazoDelSol, nubosidad, crearCielo, cuantoCielo, cieloSobreLaMesa } from '../../src/cielo.js'
 import { vectorSol } from '../../src/luz.js'
 import { COLOR_MESA } from '../../src/mesa.js'
 
@@ -120,12 +120,16 @@ describe('crearCielo', () => {
 
   test('nace oculta; se muestra entera, a medias o nada según cuánto cielo toca', () => {
     const cielo = crearCielo()
-    const { uCuanto } = cielo.malla.material.uniforms
+    const { uCuanto, uConMesa } = cielo.malla.material.uniforms
     expect(cielo.malla.visible).toBe(false)
     cielo.mostrar(1)
     expect([cielo.malla.visible, uCuanto.value]).toEqual([true, 1])
     cielo.mostrar(0.4)
     expect([cielo.malla.visible, uCuanto.value]).toEqual([true, 0.4])
+    cielo.mostrar(1, { conMesa: true }) // en el mapa, la mesa debajo; en un recorrido, no
+    expect(uConMesa.value).toBe(1)
+    cielo.mostrar(1)
+    expect(uConMesa.value).toBe(0)
     cielo.mostrar(0)
     expect(cielo.malla.visible).toBe(false) // con la mesa sola no se dibuja la cúpula
   })
@@ -168,6 +172,19 @@ describe('cuantoCielo', () => {
       antes = c
     }
     expect(enMapa(1.05 * lado)).toBeCloseTo(0.5, 5)
+  })
+})
+
+describe('cieloSobreLaMesa', () => {
+  const bajando = (grados) => cieloSobreLaMesa(-Math.sin((grados * Math.PI) / 180))
+
+  test('sobre el horizonte y en su bruma, detrás de los cerros, hay cielo', () => {
+    expect(cieloSobreLaMesa(1)).toBe(1)
+    for (const grados of [0, 5, 11]) expect(bajando(grados)).toBe(1)
+  })
+
+  test('hacia abajo está la mesa: en el borde de la hoja el terreno no flota en el celeste', () => {
+    for (const grados of [30, 45, 90]) expect(bajando(grados)).toBe(0)
   })
 })
 
