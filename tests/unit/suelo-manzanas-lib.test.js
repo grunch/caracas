@@ -167,6 +167,21 @@ describe('la calle entre dos cuadras de hitos es calle, no campo', () => {
     for (const x of [320, 380, 440]) expect(esCalle(leer(ancha, x, 328, caja)), `x=${x}`).toBe(true)
   })
 
+  test('si el hito se retiró de su cuadra, el retiro es calle hasta la fachada', () => {
+    // el muro queda 14 m (28 px) adentro del contorno viejo, como la Universidad desde 1889
+    const muro = [[300, 200], [460, 200], [460, 272], [300, 272]]
+    const retirado = conCuadrasDeHitos(campo, caja, { retiradas: [[NORTE], [SUR]], edificios: [muro] }, { metro: METRO })
+    for (const y of [274, 284, 296, 304]) expect(esCalle(leer(retirado, 380, y, caja)), `y=${y}`).toBe(true)
+  })
+
+  test('el claustro encerrado por las alas del hito no se vuelve calle', () => {
+    const alas = [[[310, 210], [450, 210], [450, 226], [310, 226]], [[310, 274], [450, 274], [450, 290], [310, 290]],
+      [[310, 210], [326, 210], [326, 290], [310, 290]], [[434, 210], [450, 210], [450, 290], [434, 290]]]
+    const conAlas = conCuadrasDeHitos(campo, caja, { retiradas: [[NORTE], [SUR]], edificios: alas }, { metro: METRO })
+    for (const [x, y] of [[332, 232], [380, 250], [428, 268]]) expect(leer(conAlas, x, y, caja), `${x},${y}`).toBe(leer(campo, x, y, caja))
+    expect(esCalle(leer(conAlas, 380, 316, caja))).toBe(true)
+  })
+
   test('sin edificio (una plaza), adentro de la cuadra no cambia nada', () => {
     const plaza = conCuadrasDeHitos(campo, caja, { retiradas: [[NORTE]], edificios: [] }, { metro: METRO })
     expect(leer(plaza, 380, 250, caja)).toBe(-DIST_MAX_M)
