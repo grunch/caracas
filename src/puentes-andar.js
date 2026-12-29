@@ -62,7 +62,8 @@ function enMarco({ centro, eje }, x, z) {
 /**
  * La superficie de los puentes en la época `epoca`, sobre el terreno `suelo(x, z)` (el que se dibuja: lo lee en cada
  * consulta, así sigue a la ola y a la exageración). `aMundo` pasa de píxeles a metros del mundo (src/coords.js).
- * → { alturaEn(x, z), cierra(x, z, radio) }: la altura que se pisa y si un círculo de `radio` centrado ahí cae al cauce.
+ * → { alturaEn(x, z), alturaDeRueda(rueda, centro), cierra(x, z, radio) }: la altura que se pisa, la de una rueda del
+ * vehículo que está en `centro` y si un círculo de `radio` centrado ahí cae al cauce.
  */
 export function crearSuperficie(tramos, { epoca, aMundo, suelo }) {
   const vivos = tramos.filter((t) => vivoEn(t, epoca)).map((t) => enElMundo(t, aMundo))
@@ -99,12 +100,22 @@ export function crearSuperficie(tramos, { epoca, aMundo, suelo }) {
     })
   }
 
+  function alturaDeTablero(t, x, z) {
+    const [a, b] = [{ ...t.a, cota: suelo(t.a.x, t.a.z) }, { ...t.b, cota: suelo(t.b.x, t.b.z) }]
+    return cotaDeRasante(a, b, { x, z }) + SOBRE_TABLERO_M
+  }
+  function alturaEn(x, z) {
+    const t = tableroEn(x, z, 0)
+    return t ? alturaDeTablero(t, x, z) : suelo(x, z) - hondura(x, z)
+  }
+
   return Object.freeze({
-    alturaEn(x, z) {
-      const t = tableroEn(x, z, 0)
-      if (!t) return suelo(x, z) - hondura(x, z)
-      const [a, b] = [{ ...t.a, cota: suelo(t.a.x, t.a.z) }, { ...t.b, cota: suelo(t.b.x, t.b.z) }]
-      return cotaDeRasante(a, b, { x, z }) + SOBRE_TABLERO_M
+    alturaEn,
+    /** Si el vehículo va por un tablero, sus ruedas también, aunque una pise el bordillo: no cae al cauce de al lado. */
+    alturaDeRueda(rueda, centro) {
+      const t = tableroEn(centro.x, centro.z, 0)
+      const sigue = t && Math.abs(enMarco(t, rueda.x, rueda.z)[0]) <= t.largo / 2
+      return sigue ? alturaDeTablero(t, rueda.x, rueda.z) : alturaEn(rueda.x, rueda.z)
     },
     cierra(x, z, radio = 0) {
       return !tableroEn(x, z, radio) && (hondura(x, z) > HONDO_M || enElAgua(x, z))

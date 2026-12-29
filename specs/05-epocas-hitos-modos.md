@@ -346,6 +346,7 @@ Botones Caminar / Volar / Manejar (+ "Más rápido"). Se entra desde la vista ac
   - **Mientras dura**: la cámara del mapa queda en pausa; Esc aterriza en la vista de antes.
 - **Manejar**: coche **de la época** con física simple sobre las calles; tercera persona o cabina (V), bocina (B), sonido (M), otro coche (N); Q/E cambian el año y, con él, el coche. Flota de ejemplo: volanta y coche de plaza (1867, con relincho), voiturette (corneta), doble faetón (1909: "como casi todos los 2.287 automóviles de fines de 1909"), Ford T (klaxon) y Ford V8 (de 1932 en adelante). Cada coche tiene geometría procedural, una ficha corta y sonido **sintetizado con WebAudio** (osciladores sawtooth/square + filtros lowpass/bandpass), sin archivos de audio.
   *Caracas (T62, `src/manejar.js` + `src/manejar-modo.js`):*
+  - **Apoyo**: las cuatro ruedas van sobre el piso que se ve (el pavimento de la plaza, el tablero del puente o la calle tal como se dibuja) y el vehículo se inclina con ellas, hasta 20° (`src/pisada.js`, la misma cuenta que a pie).
   - **Flota**, según `specs/06` y las fotos de `fuentes/imagenes/`: carreta de bueyes (1772), coche de caballos (desde 1843), Ford T (1911) y Ford V8 (1936). Los nombres son genéricos, sin afirmar el modelo exacto que circulaba. El tranvía no está: va por sus rieles, y no los tenemos.
   - **Geometría**: procedural, con sombra; los de tiro llevan su animal.
   - **Física**: acelera y frena, va marcha atrás más despacio, gira en proporción a lo que avanza y se detiene contra las casas (las mismas huellas que a pie).

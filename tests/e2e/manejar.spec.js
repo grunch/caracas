@@ -10,7 +10,8 @@ test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cam
   page.on('pageerror', (e) => errores.push(e.message))
   await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
   await page.waitForFunction(() => window.lab?.ready === true)
-  await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })
+  // en el paseo de la Plaza Bolívar, al oeste del monumento
+  await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000; window.lab.cam.jump({ x: -13, z: 0, dist: 200, yaw: 0, pitch: 0.9 }) })
   const boton = page.locator('#manejar')
   // las casas llegan después de ready: se sube cuando están
   await entrarAlModo(page, { boton: 'manejar', modo: 'enCoche' })
@@ -20,6 +21,15 @@ test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cam
   await expect(page.locator('#caminar')).toBeHidden()
   const vehiculo = await page.evaluate(() => window.lab.enCoche.vehiculo.nombre)
   await expect(page.locator('#modo .titulo')).toHaveText(new RegExp(`^${vehiculo} · \\d+ km/h$`))
+
+  // va sobre el pavimento de la plaza, que se dibuja 0,37 m sobre el terreno (los pisos llegan aparte): desde la cabina,
+  // la vista queda a 1,70 m de él
+  await page.keyboard.press('KeyV')
+  await expect.poll(() => page.evaluate(() => {
+    const { enCoche, camera, sueloEn } = window.lab
+    return camera.position.y - sueloEn(enCoche.estado.x, enCoche.estado.z)
+  }), { timeout: 30000 }).toBeCloseTo(2.07, 1)
+  await page.keyboard.press('KeyV')
 
   // anda: hacia adelante o, si arrancó contra una pared, marcha atrás
   const antes = await page.evaluate(() => window.lab.enCoche.estado)

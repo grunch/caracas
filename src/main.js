@@ -785,7 +785,7 @@ const enAvion = crearModoDiferido(() => import('./volar-modo.js').then((m) => m.
 })))
 const enCoche = crearModoDiferido(() => import('./manejar-modo.js').then((m) => m.crearModoManejar({
   camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, escena: scene, coords, suelo: sueloEn, pedirCuadro,
-  casas: () => datosCiudad, hitos: () => plantasDeHitos, epoca: () => ciudad.U.uEpocaA.value,
+  casas: () => datosCiudad, hitos: () => plantasDeHitos, pisos: () => pisosDeHitos, hoja, U: ciudad.U, epoca: () => ciudad.U.uEpocaA.value,
   cambiarEpoca: (d) => lineaDeTiempo?.elegir(lineaDeTiempo.actual + d),
   alCambiar: (dentro, v) => {
     if (!document.body.classList.contains('modo-manejar') || !dentro) cambioDeModo('manejar', dentro)

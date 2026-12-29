@@ -4,14 +4,16 @@
  * cambia la vista (afuera o cabina), B toca la bocina, O prende o apaga el sonido (la M es de los nombres del mapa), N cambia de vehículo, Q y E
  * cambian el año (y con él el vehículo), Esc vuelve al mapa. El sonido se sintetiza con WebAudio: sin archivos.
  * `puentes`: los tramos de los puentes (src/puentes-andar.js): se cruzan por el tablero, a su altura, y no por el
- * cauce (#600).
+ * cauce (#600). `pisos()`, `hoja` y `U`, como a pie (src/pisada.js): las cuatro ruedas apoyan en el piso que se ve, el
+ * pavimento de la plaza o la calle con la malla que la dibuja, y el vehículo se inclina con ellas.
  */
 import { Group, ShaderMaterial } from 'three'
 import { armarVehiculo } from './autos.js'
 import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
 import { choca, pasoPeatonal, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
-import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
-import { camaraDeCoche, chocaVehiculo, entradaDeManejo, otroVehiculo, pasoEnCoche, sonidoDe, vehiculoDeEpoca } from './manejar.js'
+import { tramosDePuentes } from './puentes-andar.js'
+import { acercarAlza, crearPisada } from './pisada.js'
+import { apoyoDeRuedas, camaraDeCoche, chocaVehiculo, entradaDeManejo, otroVehiculo, pasoEnCoche, ruedasDe, sonidoDe, vehiculoDeEpoca } from './manejar.js'
 
 const FOV = 55
 const TECLAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'])
@@ -111,7 +113,7 @@ export function crearSonido(crearContexto = () => new (globalThis.AudioContext ?
   }
 }
 
-export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, escena, coords, suelo, casas, hitos = () => undefined, puentes = tramosDePuentes(), epoca, pedirCuadro, cambiarEpoca = () => {}, alCambiar = () => {}, sonido = crearSonido() }) {
+export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, escena, coords, suelo, casas, hitos = () => undefined, puentes = tramosDePuentes(), pisos = () => [], hoja = null, U = null, epoca, pedirCuadro, cambiarEpoca = () => {}, alCambiar = () => {}, sonido = crearSonido() }) {
   let activo = false
   let estado = null
   let vehiculo = null
@@ -120,6 +122,9 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
   let rejilla = null
   let superficie = null
   let paso = null
+  let pisada = null
+  let pisosPuestos = null
+  let alzas = null // lo que cada rueda ya subió de la calle al piso del hito
   let epocaDeRejilla = null
   let hitosDeRejilla
   let antes = null
@@ -155,15 +160,21 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
     epocaDeRejilla = epoca()
     hitosDeRejilla = hitos()
     rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
-    superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo })
+    pisosPuestos = pisos()
+    pisada = crearPisada({ puentes, pisos: pisosPuestos, epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo, hoja, U })
+    superficie = pisada.superficie
     paso = pasoPeatonal(rejilla, superficie)
     reubicar()
   }
-  function aplicar() {
-    malla.position.set(estado.x, superficie.alturaEn(estado.x, estado.z), estado.z)
-    malla.rotation.set(0, -estado.rumbo, 0)
+  /** Pone el vehículo sobre sus ruedas, tras `dt` segundos y `metros` andados, y la cámara con él. Sin `dt`, ya están en su piso. */
+  function aplicar(dt = Infinity, metros = 0) {
+    const ruedas = ruedasDe(vehiculo, estado)
+    alzas = ruedas.map(({ x, z }, i) => acercarAlza(alzas?.[i] ?? 0, pisada.alzaEn(x, z), dt, metros))
+    const { y, cabeceo, ladeo } = apoyoDeRuedas(vehiculo, ruedas.map((rueda, i) => superficie.alturaDeRueda(rueda, estado) + alzas[i]))
+    malla.position.set(estado.x, y, estado.z)
+    malla.rotation.set(cabeceo, -estado.rumbo, ladeo, 'YXZ') // primero el rumbo; la inclinación, en sus propios ejes
     malla.visible = vista === 'afuera'
-    const { ojo, mira } = camaraDeCoche(estado, vista, superficie.alturaEn, vehiculo)
+    const { ojo, mira } = camaraDeCoche(estado, vista, () => y, vehiculo)
     camera.position.set(ojo.x, ojo.y, ojo.z)
     camera.lookAt(mira.x, mira.y, mira.z)
     camera.updateMatrixWorld()
@@ -263,12 +274,13 @@ export function crearModoManejar({ camera, lienzo, ventana = globalThis, cam, es
       armarRejilla()
       const deLaEpoca = vehiculoDeEpoca(epoca())
       if (deLaEpoca.desde > vehiculo.desde || vehiculo.desde > epoca()) ponerVehiculo(deLaEpoca) // Q/E: el de ese año
-    } else if (hitos() !== hitosDeRejilla) armarRejilla()
+    } else if (hitos() !== hitosDeRejilla || pisos() !== pisosPuestos) armarRejilla()
     const dedo = palanca?.vector
     const entrada = dedo ? { acelera: dedo.adelante, girar: dedo.lado } : entradaDeManejo(teclas)
+    const desde = estado
     estado = pasoEnCoche(estado, entrada, dt, vehiculo, { choca: chocaEn })
     sonido.actualizar(vehiculo, estado.velocidad, dt)
-    aplicar()
+    aplicar(dt, Math.hypot(estado.x - desde.x, estado.z - desde.z))
     return true
   }
 

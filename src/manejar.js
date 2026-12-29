@@ -24,6 +24,9 @@ const ATRAS = 0.4 // de la máxima, marcha atrás
 const GIRO = 0.12 // rad por metro recorrido, a fondo
 const HOLGURA_M = 0.2 // de cada costado: con el V8 (1,8 m) deja el mismo radio de 1,1 m que antes
 const TRAMO_M = 0.5 // de a cuánto se mira el camino: menos que la casa más angosta (src/animar.js deja pasos de 1 s)
+const EJE_DEL_LARGO = 0.32 // del centro a cada eje, como fracción del largo, y
+const RUEDA_ADENTRO_M = 0.18 // del costado a la rueda: como en los autos de src/autos.js
+const INCLINACION_MAX = 0.35 // rad (20°): en el borde de una losa alta no se para de punta
 const IZQUIERDA = new Set(['KeyA', 'ArrowLeft'])
 const DERECHA = new Set(['KeyD', 'ArrowRight'])
 const ACELERA = new Set(['KeyW', 'ArrowUp'])
@@ -92,6 +95,26 @@ export function pasoEnCoche(coche, { acelera = 0, girar = 0 }, dt, v, { choca })
     libre = punto
   }
   return { ...coche, ...libre, rumbo, velocidad }
+}
+
+/** Dónde apoyan las ruedas en el mundo (o, en los de tiro, las patas de adelante): [delante izq., delante der., detrás izq., detrás der.]. */
+export function ruedasDe(v, { x, z, rumbo }) {
+  const [sen, cos] = [Math.sin(rumbo), Math.cos(rumbo)]
+  const [eje, lado] = [v.largo * EJE_DEL_LARGO, v.ancho / 2 - RUEDA_ADENTRO_M]
+  return [[eje, -lado], [eje, lado], [-eje, -lado], [-eje, lado]].map(([a, b]) => ({ x: x + sen * a + cos * b, z: z - cos * a + sen * b }))
+}
+
+/**
+ * Cómo queda el vehículo con cada rueda a su altura (en el orden de ruedasDe): `y`, la del centro; `cabeceo`, positivo
+ * si levanta el frente, y `ladeo`, si levanta el costado derecho, en radianes y hasta INCLINACION_MAX.
+ */
+export function apoyoDeRuedas(v, [di, dd, ti, td]) {
+  const inclinado = (sube, separacion) => acotar(Math.atan2(sube / 2, separacion), -INCLINACION_MAX, INCLINACION_MAX)
+  return {
+    y: (di + dd + ti + td) / 4,
+    cabeceo: inclinado(di + dd - ti - td, 2 * v.largo * EJE_DEL_LARGO),
+    ladeo: inclinado(dd + td - di - ti, v.ancho - 2 * RUEDA_ADENTRO_M),
+  }
 }
 
 /** Las teclas → { acelera, girar }: W/↑ acelera, S/↓ frena o retrocede, A/D o ←/→ giran. */
