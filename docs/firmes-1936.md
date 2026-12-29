@@ -19,6 +19,16 @@ Por la [reurbanización de El Silencio](../src/hitos/datos/el-silencio.js) el fr
 
 Fuera de esos tramos ninguna fuente da el material calle por calle. Se mantiene el de [1911](firmes-1911.md) por continuidad: cemento en el casco entre quebradas y guijarro en lo que ya era calle en 1911. Dejarlo de tierra habría hecho retroceder a la ciudad, porque Dalton ya describe cemento en el centro en 1912 y la recopilación de 1919 suma obras de concreto. Es una inferencia. Las calles abiertas después de 1911 fuera del casco conservan el tono neutro del visor, sin atribuirles un firme.
 
+## El aspecto del concreto
+
+¿Concreto o asfalto en el centro de 1946? Ninguna fuente hallada lo dice calle por calle. Se mantiene el concreto, con certeza media, por tres indicios:
+
+- [Cilento, p. 97](https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf#page=99) sitúa en 1926 el asfalto de El Paraíso, fuera del centro.
+- Una [cita de Pacanins](https://marcojesusrf.blogspot.com/2020/09/historia-de-las-avenidas-de-caracas.html), fuente secundaria, sitúa el asfaltado de la mayoría de las calles entre 1951 y 1957.
+- Las fotos `1948-commons-hotel-majestic` y `1950-commons-gradillas-a-sociedad` (`fuentes/imagenes/`) muestran una calzada gris clara; la segunda, con una junta recta a lo largo. Son posteriores a 1946 y en blanco y negro: orientan el aspecto, no prueban el material. Pudo haber tramos asfaltados.
+
+[concreto.js](../src/graficos/concreto.js) dibuja un gris medio con losas, juntas y manchas. El lado de 3 m, el tono exacto y el desgaste son estimaciones. En 1946 este acabado no se veía: la hoja del plano de ese año lo apagaba también en modo color.
+
 ## Dos avenidas
 
 **El Paraíso.** [Alfredo Cilento, p. 97](https://acading.org.ve/wp-content/uploads/2023/02/LIBRO_INFRAESTRUCTURA_PET_Y_COMUNICACIONES_SIGLO_XIX_y_XX_ALFREDO_CILENTO.pdf#page=99) sitúa aplicaciones de asfalto en las avenidas de la urbanización en 1926. La fuente no identifica las cuadras. Interpreto un fragmento recto de la avenida del Paraíso frente al Ministerio de Agricultura y Cría, al este de la cuña de la [plaza 19 de Abril](plaza-19-de-abril-integracion.md). El rótulo se lee siguiendo la vía hacia el puente Dolores. En el [plano de 1936](https://archive.org/details/WCWdb_18053) tomé tres centros en píxeles del mosaico, (7230, 10203), (7420, 10182) y (7720, 10150). El [levantamiento de 1946](https://archive.org/details/WCWdb_18051) conserva la franja. Solo se pinta un núcleo de 4 m. El acabado oscuro y sin juntas es ilustrativo. La ubicación del material y su persistencia en los dos cortes son inferencias.
