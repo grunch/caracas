@@ -3,15 +3,17 @@
 import { describe, expect, test } from 'vitest'
 import { PerspectiveCamera, Scene, Vector3 } from 'three'
 import { crearModoManejar } from '../../src/manejar-modo.js'
+import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { LEVANTE_M } from '../../src/hitos/material.js'
 import { pisosParaCaminar } from '../../src/hitos/pisos.js'
 
+const PISOS = pisosParaCaminar() // la misma lista siempre, como en el sitio: si cambia, el modo rearma todo
 const PAVIMENTO = 0.25 + LEVANTE_M
 const coords = { metro: 0.5, aMundo: (px, py) => ({ x: px * 0.5, z: py * 0.5 }) }
 const centro = (id) => { const h = HITOS.find((o) => o.id === id); return coords.aMundo(h.x, h.y) }
 
-function enCoche({ x, z, yaw = 0 }, { epoca = () => 4, suelo = () => 100, pisos = () => pisosParaCaminar(), ...resto } = {}) {
+function enCoche({ x, z, yaw = 0 }, { epoca = () => 4, suelo = () => 100, pisos = () => PISOS, ...resto } = {}) {
   const oyentes = {}
   const de = () => ({ addEventListener: (t, f) => { oyentes[t] ??= f } })
   const camera = new PerspectiveCamera(35, 1, 5, 60000)
@@ -87,7 +89,7 @@ describe('al manejar, las ruedas apoyan en el piso que se dibuja', () => {
     tecla('keydown', 'KeyW')
     const cuadros = Array.from({ length: 200 }, () => { andar(1); return { y: malla().position.y, cabeceo: malla().rotation.x } })
     tecla('keyup', 'KeyW')
-    andar(60)
+    andar(120)
 
     expect(Math.max(...cuadros.slice(1).map((c, i) => Math.abs(c.y - cuadros[i].y)))).toBeLessThan(0.06)
     expect(Math.max(...cuadros.map((c) => c.cabeceo))).toBeGreaterThan(0.05)
@@ -108,13 +110,52 @@ describe('al manejar, las ruedas apoyan en el piso que se dibuja', () => {
     expect(mayor).toBeLessThanOrEqual(0.35)
   })
 
+  test('a toda velocidad por una losa sobre terreno inclinado, las ruedas no se despegan ni se hunden', () => {
+    const { x, z } = centro('plaza-panteon')
+    const { modo, ruedas, tecla } = enCoche({ x, z: z + 28 }, { suelo: (_, pz) => 100 - 0.1 * (pz - z), epoca: () => 6 })
+    modo.entrar()
+    tecla('keydown', 'KeyW')
+
+    // hasta el centro de la plaza la losa es plana, a la cota de su ancla
+    let error = 0
+    let velocidad = 0
+    while (modo.estado.z > z + 3 && velocidad >= 0) {
+      const antes = modo.estado.z
+      modo.update(1 / 60)
+      if (modo.estado.z === antes) break
+      velocidad = modo.estado.velocidad
+      error = Math.max(error, ...ruedas().map((r) => Math.abs(100 + PAVIMENTO - r.y)))
+    }
+
+    expect(velocidad).toBeGreaterThan(8)
+    expect(error).toBeLessThan(0.04)
+  })
+
+  test('en el Puente de Hierro de 1936, pegado al bordillo: la rueda de afuera va por el tablero y no cae al cauce', () => {
+    const [a, b] = CALCE_HIERRO.cabezas.map(([px, py]) => coords.aMundo(px, py))
+    const largo = Math.hypot(b.x - a.x, b.z - a.z)
+    const eje = { x: (b.x - a.x) / largo, z: (b.z - a.z) / largo }
+    let medidas = 0
+    for (const lado of [-2.6, 2.6]) {
+      for (let u = 3; u < largo - 3; u += 4) {
+        const p = { x: a.x + eje.x * u - eje.z * lado, z: a.z + eje.z * u + eje.x * lado }
+        const { modo, ruedas } = enCoche({ ...p, yaw: -Math.atan2(eje.x, -eje.z) }, { epoca: () => 5, pisos: () => [] })
+        modo.entrar()
+        if (Math.hypot(modo.estado.x - p.x, modo.estado.z - p.z) > 0.01) continue // ahí no se puede estar: el cauce lo cierra
+        medidas++
+        for (const r of ruedas()) expect(r.y, `a ${u} m`).toBeCloseTo(100 + LEVANTE_M, 3)
+      }
+    }
+    expect(medidas).toBeGreaterThan(0)
+  })
+
   test('los pisos que llegan con el paseo empezado se pisan sin volver a subir', () => {
     let pisos = []
     const { modo, malla, andar } = enCoche(centro('plaza-la-pastora'), { pisos: () => pisos })
     modo.entrar()
     expect(malla().position.y).toBeCloseTo(100, 5)
 
-    pisos = pisosParaCaminar()
+    pisos = PISOS
     andar(120)
 
     expect(malla().position.y).toBeCloseTo(100 + PAVIMENTO, 2)

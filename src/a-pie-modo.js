@@ -9,13 +9,10 @@
  */
 import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
 import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, pasoAPie, pasoPeatonal, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
-import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
-import { crearPisos } from './pisos-andar.js'
-import { sueloDibujadoEn } from './relieve.js'
+import { tramosDePuentes } from './puentes-andar.js'
+import { acercarAlza, crearPisada } from './pisada.js'
 
 const OJOS_M = 1.6 // los de una persona de 1,70 m
-const SUBIR_S = 0.12 // lo que tarda la vista en subir o bajar un bordillo (constante de tiempo)
-const LLEGO_M = 0.001
 const NEAR_M = 0.1
 const FOV = 60
 const MIRAR_POR_PX = 0.004
@@ -35,23 +32,13 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   let paso = null
   let epocaDeRejilla = null
   let hitosDeRejilla = null
-  let piso = null
+  let pisada = null
   let pisosPuestos = null
   let alza = 0 // lo que la vista ya subió del suelo al piso del hito
   let antes = null
   const teclas = new Set()
   const punteros = new Map() // pointerId → { tipo: 'mirar' | 'joystick', inicio, ultimo }
 
-  /** El suelo de la calle, con la malla que lo dibuja. */
-  const dibujado = (x, z) => {
-    const m = U?.uMallaSuelo?.value
-    return sueloDibujadoEn(suelo, hoja, m && [m.x, m.y], x, z)
-  }
-  /** Cuánto hay que subir del suelo al piso que se ve en (x, z). */
-  const alzaEn = ({ x, z }) => {
-    const alto = piso.alturaEn(x, z)
-    return alto === null ? 0 : alto - superficie.alturaEn(x, z)
-  }
   // las casas y los hitos de la época, y el cauce abierto de sus puentes
   const chocaEn = (x, z) => choca(rejilla, x, z) || superficie.cierra(x, z, RADIO_M)
   function armarRejilla() {
@@ -59,9 +46,9 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     hitosDeRejilla = hitos()
     // con las plantas de los hitos: lo visible choca (T33j.7b, I1772-013)
     rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
-    superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo: dibujado })
     pisosPuestos = pisos()
-    piso = crearPisos(pisosPuestos, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo, dibujado })
+    pisada = crearPisada({ puentes, pisos: pisosPuestos, epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo, hoja, U })
+    superficie = pisada.superficie
     paso = pasoPeatonal(rejilla, superficie)
   }
   /** Cambió la época con el paseo en curso: si ahora hay una casa o un cauce donde estaba, sale a donde se pisa. */
@@ -147,7 +134,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     const p = puntoDeEntrada(cam.now, chocaEn)
     // de frente a donde miraba el mapa (la cámara orbital mira en la dirección (−sen yaw, −cos yaw))
     estado = { x: p.x, z: p.z, rumbo: -cam.now.yaw, mirada: 0 }
-    alza = alzaEn(estado)
+    alza = pisada.alzaEn(estado.x, estado.z)
     antes = { near: camera.near, fov: camera.fov }
     camera.near = NEAR_M
     camera.fov = FOV
@@ -202,9 +189,9 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     const objetivo = Math.min(1, metros / (dt || 1))
     const cambio = dt / 0.14
     intensidad = reducir() ? 0 : intensidad + Math.max(-cambio, Math.min(cambio, objetivo - intensidad))
-    const falta = alzaEn(estado) - alza
-    const sube = Math.abs(falta) > LLEGO_M
-    alza += sube ? falta * (1 - Math.exp(-dt / SUBIR_S)) : falta
+    const meta = pisada.alzaEn(estado.x, estado.z)
+    alza = acercarAlza(alza, meta, dt)
+    const sube = alza !== meta
     aplicar()
     return anda || intensidad > 0 || sube
   }
