@@ -89,7 +89,7 @@ test.describe('en el mapa', () => {
 })
 
 for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['volar', 'enAvion']]) {
-  test(`al ${boton} el cielo es papel en tinta, celeste en color, y sigue al volver al mapa`, async ({ page }) => {
+  test(`al ${boton} el cielo es papel en tinta, celeste en color, y al volver al mapa lo decide la distancia`, async ({ page }) => {
     const errores = []
     page.on('pageerror', (e) => errores.push(e.message))
     await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
@@ -108,15 +108,13 @@ for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['vola
 
     await page.keyboard.press('Escape')
     await expect(page.locator('body')).not.toHaveClass(new RegExp(`modo-${boton}`))
-    // el mapa vuelve a mandar: con la hoja entera a la vista, la mesa; de cerca, otra vez el cielo
-    for (const [veces, cielo] of [[2, 0], [0.1, 1]]) {
-      await page.evaluate((veces) => {
-        const { cam, coords: { hoja }, pedirCuadro } = window.lab
-        cam.jump({ x: 0, z: 0, dist: veces * Math.max(hoja.ancho, hoja.alto), pitch: 0.2 })
-        pedirCuadro(2)
-      }, veces)
-      await expect.poll(() => cuanto(page), { timeout: 30000 }).toBe(cielo)
-    }
+    // el mapa vuelve a mandar: con la hoja entera a la vista queda la mesa (el cielo de cerca, en las de arriba)
+    await page.evaluate(() => {
+      const { cam, coords: { hoja }, pedirCuadro } = window.lab
+      cam.jump({ x: 0, z: 0, dist: 2 * Math.max(hoja.ancho, hoja.alto) })
+      pedirCuadro(2)
+    })
+    await expect.poll(() => cuanto(page), { timeout: 30000 }).toBe(0)
     expect(errores).toEqual([])
   })
 }
