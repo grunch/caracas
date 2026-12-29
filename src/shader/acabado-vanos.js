@@ -18,6 +18,7 @@ export const GLSL_ACABADO_VANOS = /* glsl */ `
     float dm = caja(q, e + g);
     c = mix(c, claro, lleno(dm, w) * (1.0 - lleno(caja(q, e), w)));
     k = max(k, trazo(dm, 0.012, w));
+    sinFriso(lleno(dm, w));
     if (es(tipo, PUERTA)) return;
     float sobre = q.y - e.y - g; // desde lo alto del marco
     float ancho = lleno(abs(q.x) - (e.x + g + 0.12), w);
@@ -26,6 +27,7 @@ export const GLSL_ACABADO_VANOS = /* glsl */ `
       float cornisita = banda(sobre, 0.0, 0.07, w) * ancho;
       float fronton = max(0.07 - sobre, (sobre - 0.07) - 0.26 * (1.0 - abs(q.x) / (e.x + g + 0.12)));
       c = mix(c, claro, max(cornisita, lleno(fronton, w)));
+      sinFriso(max(cornisita, lleno(fronton, w)));
       c *= 1.0 - 0.3 * banda(sobre, -0.06, 0.0, w) * ancho; // la sombra que echa
       k = max(k, max(trazo(fronton, 0.012, w), trazo(sobre, 0.012, w) * ancho));
     } else if (es(estilo, ESTILO_ECLECTICO)) {
@@ -33,6 +35,7 @@ export const GLSL_ACABADO_VANOS = /* glsl */ `
       float dintel = banda(sobre, 0.0, 0.12, w) * ancho;
       float clave = lleno(caja(vec2(q.x * (1.0 + 0.8 * (q.y - e.y)), q.y - e.y - 0.06), vec2(0.1, 0.16)), w);
       c = mix(c, claro, max(dintel, clave));
+      sinFriso(max(dintel, clave));
       c *= 1.0 - 0.3 * banda(sobre, -0.06, 0.0, w) * ancho;
       k = max(k, max(trazo(sobre - 0.12, 0.012, w) * ancho, trazo(sobre, 0.012, w) * ancho));
     }
@@ -52,6 +55,7 @@ export const GLSL_ACABADO_VANOS = /* glsl */ `
     c *= 1.0 - 0.35 * sombra;
     c = mix(c, bastidorColor, max(bastidor, repisa));
     c = mix(c, sombrereteColor, sombrerete);
+    sinFriso(max(max(bastidor, repisa), sombrerete));
     c *= 1.0 - 0.3 * banda(q.y, -e.y - 0.13, -e.y - 0.09, w2.y) * lleno(abs(q.x) - e.x - 0.18, w2.x); // la moldura de la repisa
     k = max(k, max(0.5 * max(bastidor, repisa), 0.4 * sombra));
     k = max(k, max(trazo(caja(q, e + 0.09), 0.012, w), sombrerete * (0.3 + 0.7 * barras(q.x, 0.1, 0.03, w2.x))));
@@ -103,6 +107,7 @@ export const GLSL_ACABADO_VANOS = /* glsl */ `
     float hierro = max(barras(x, 0.11, 0.02, w2.x) * baranda, banda(y, 1.0, 1.06, w2.y) * en);
     c *= 1.0 - 0.15 * baranda; // la sombra de la baranda en la pared y en el vano
     c = mix(c, c * 1.08 + 0.03, losa);
+    sinFriso(max(losa, hierro));
     c *= 1.0 - 0.45 * banda(y, 0.0, 0.04, w2.y) * en; // el canto de abajo de la losa
 #if SUPERFICIES > 0
     c = mix(c, hierroForjado(HIERRO, x, 0.11, w2.x), hierro);
@@ -137,6 +142,7 @@ export const GLSL_ACABADO_VANOS = /* glsl */ `
     float letras = barras(l.x, 0.17, 0.09, w2.x) * banda(l.y, -0.1, 0.1, w2.y) * step(0.25, azar(floor(l.x / 0.17) + sem))
       * lleno(abs(l.x) - e.x + 0.25, w2.x);
     c = mix(c, mix(pintura, vec3(0.95, 0.92, 0.84), letras), letrero);
+    sinFriso(letrero);
     k = max(k, max(trazo(dl, 0.015, w), letras * letrero * 0.8));
   }
 

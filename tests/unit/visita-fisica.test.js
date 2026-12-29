@@ -179,9 +179,9 @@ it('no pega un patrón de teja al zinc ni a la madera de un alero', () => {
   aplicarEntorno(ciudad, { mipmaps: new Array(6) }, atlasDeVisita(false, () => {}, true))
   const s = { ...ShaderLib.lambert, uniforms: {} }
   ciudad.material.onBeforeCompile(s)
-  expect(s.fragmentShader).toContain('celdaCiudad(piso,vCubierta,empedrado)')
-  expect(s.fragmentShader).toContain('if (es(cubierta, CUB_ALERO)) return 2.;')
-  expect(s.fragmentShader).toContain('if (es(cubierta, CUB_ZINC)) return -1.;')
+  // ningún techo lleva el relieve de cerca, y en las paredes lo apagan los vanos (relieve-friso.test.js)
+  expect(s.fragmentShader).toContain('celdaCiudad(piso,vTecho),planoVisita(nMundo),gFriso)')
+  expect(s.fragmentShader).toContain('return piso>.5 || techo>.5 ? -1. : 0.;')
 })
 
 import { gradacionFisica } from '../../src/graficos/iluminacion.js'

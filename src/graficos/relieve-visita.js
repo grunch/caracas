@@ -18,7 +18,7 @@ export const relieveVisita = /* glsl */ `
     vec3 rx = cross(dy,n), ry = cross(n,dx);
     float det = dot(dx,rx);
     vec3 gradiente = (dFdx(muestra.b)*rx + dFdy(muestra.b)*ry)*sign(det)/max(abs(det),1e-7);
-    n = normalize(n - gradiente*.12*peso);
+    n = normalize(n - gradiente*.03*peso);
     variacion = mix(variacion,clamp(.5*variacion+.5*muestra.g,0.,1.),peso);
     base *= 1.+peso*(.32*(muestra.r-.5)-.04*muestra.a);
   }

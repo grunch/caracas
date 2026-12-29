@@ -5,9 +5,11 @@ import * as atlas from '../../src/graficos/atlas-visita.js'
 
 // Cuánto relieve lleva cada material de los hitos según la inclinación de la cara. Es GLSL, pero la expresión
 // también es JS válido: se evalúa la misma que llega a la GPU.
-const expresion = atlas.fuerzaDeRelieve?.('n') ?? '1.'
-const evaluar = new Function('es', 'smoothstep', 'abs', 'n', `return ${expresion}`)
-const fuerza = (mat, y) => evaluar((m) => m === mat, (a, b, x) => MathUtils.smoothstep(x, a, b), Math.abs, { y })
+const expresion = atlas.fuerzaDeRelieve('n', 'tono')
+const CLARO = [1, 1, 1] // el tono de una pared de cal; lo oscuro no lleva relieve (relieve-friso.test.js)
+const evaluar = new Function('es', 'smoothstep', 'abs', 'dot', 'vec3', 'n', 'tono', `return ${expresion}`)
+const fuerza = (mat, y) => evaluar((m) => m === mat, (a, b, x) => MathUtils.smoothstep(x, a, b), Math.abs,
+  (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), (...v) => v, { y }, CLARO)
 const PISO = 1
 const PARED = 0
 

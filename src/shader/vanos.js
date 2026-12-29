@@ -70,6 +70,11 @@ export const GLSL_VANOS = /* glsl */ `
     return vec3(0.5 * (m.alfeizar + m.dintel), min(m.medio, tope), 0.5 * (m.dintel - m.alfeizar));
   }
 
+  // cuánto de este punto es muro de friso (lo lee el relieve de cerca, src/graficos/entorno-fisico.js): los vanos y
+  // sus adornos lo apagan con la misma máscara con la que se dibujan
+  float gFriso = 1.0;
+  void sinFriso(float mascara) { gFriso *= 1.0 - mascara; }
+
   ${remate ? '#define CON_REMATE' : ''}
   ${remate}
   ${acabado}
@@ -82,6 +87,7 @@ export const GLSL_VANOS = /* glsl */ `
     if (tipo < 0.5) return;
     vec3 r = rectVano(tipo, m, p);
     vec2 q = vec2(x, y - r.x), e = r.yz;
+    sinFriso(lleno(caja(q, e), max(w2.x, w2.y)));
 #ifdef ACABADO_VANOS
     if (es(tipo, VIDRIERA)) { vidriera(c, k, sem, i, q, e, w2); return; }
 #endif
@@ -157,6 +163,7 @@ export const GLSL_VANOS = /* glsl */ `
     c = mix(c, c * (0.85 + 0.25 * cos((0.5 * p - abs(x)) * 7.8)), columna * step(y, hv)); // la columna, redonda
     c = mix(c, vec3(0.9, 0.88, 0.82), balaustres);
     c = mix(c, c * 1.08 + 0.02, viga);
+    sinFriso(hueco);
     k = max(k, hueco * rayadoPantalla(0.55)) * (1.0 - balaustres); // los balaustres, en papel
     k = max(k, max(trazo(0.5 * p - abs(x) - 0.2, 0.012, w2.x) * step(y, hv), trazo(y - hv, 0.012, w2.y)));
   }`
