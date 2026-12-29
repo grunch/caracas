@@ -1,4 +1,5 @@
 import { MAT } from '../hitos/lienzo.js'
+import { GLSL_CONCRETO, LADO_LOSA_M } from './concreto.js'
 import { GLSL_EMPEDRADO } from './empedrado.js'
 
 // Ejes del plano DCN en píxeles. Sólo se ilustra el núcleo libre de 4 m
@@ -82,6 +83,7 @@ const calles = /* glsl */ `
   float granoPiso(vec2 p){return azar(dot(p,vec2(13.14,71.31)));}
   ${tierra}
   ${GLSL_EMPEDRADO}
+  ${GLSL_CONCRETO}
   ${tablaTramos}
   void tramoPiso(vec2 q, vec2 a, vec2 b, float radio, float clase, bvec2 extremos, inout vec4 mejor) {
     vec2 dir = normalize(b-a);
@@ -97,19 +99,18 @@ const calles = /* glsl */ `
   vec3 firmeDeCalle(vec3 base,float epoca,vec2 calle,float agua) {
     vec2 p=vMundo.xz;
     float px=length(fwidth(p));
-    float cerca=(1.-smoothstep(.08,.33,px))*(1.-agua)*(1.-planoViejo);
+    // La hoja de 1946 se carga sola, pero en color el suelo sale de las manzanas modernas: ahí no tapa la calle.
+    float tapado=planoViejo*(1.-modernasActivas(epoca));
+    float cerca=(1.-smoothstep(.08,.33,px))*(1.-agua)*(1.-tapado);
     if(uColor<=0.) return base;
     float deTierra=epoca<4.5?cerca*calle.x*(1.-empedrado):0.;
     if(deTierra>0.) base=mix(base,tierraPisada(base,p,px,distanciaAlEje),deTierra);
     if(cemento*cerca>0.) {
-      // Juntas estimadas. La irregularidad fina se pierde antes de que forme bandas.
-      vec2 uv=mat2(.985,-.174,.174,.985)*p/3.;
-      vec2 junta=abs(fract(uv)-.5)*3.;
-      float borde=1.-smoothstep(.008,.022+px,min(junta.x,junta.y));
-      float grano=granoPiso(floor(p*12.))-.5;
-      base*=1.+cemento*cerca*(.055*grano*(1.-smoothstep(.025,.08,px))-.13*borde*(1.-smoothstep(.04,.14,px)));
+      // losas en la dirección del damero
+      vec2 uv=mat2(.985,-.174,.174,.985)*p/${LADO_LOSA_M.toFixed(1)};
+      base*=mix(1.,concretoGastado(p,uv,px),cemento*cerca);
     }
-    float dePiedra=empedrado*(1.-agua)*(1.-planoViejo);
+    float dePiedra=empedrado*(1.-agua)*(1.-tapado);
     if(dePiedra>0.) base=mix(base,guijarros(EMPEDRADO,p,px,distanciaAlEje),dePiedra);
     if(epoca<4.5 || cerca<=0.) return base;
     vec2 q=p/uMetro+uPlaza;
@@ -130,9 +131,7 @@ const calles = /* glsl */ `
     } else if(mejor.z>2.5){
       firme=guijarros(EMPEDRADO,p,px,abs(uv.y));
     } else if(mejor.z>1.5){
-      float junta=abs(fract(uv.x/3.)-.5)*3.;
-      float marca=(1.-smoothstep(.01,.025+px,junta))*(1.-smoothstep(.04,.14,px));
-      firme=CEMENTO*(1.+.06*(polvo-.5)*(1.-smoothstep(.02,.08,px))-.14*marca);
+      firme=CEMENTO*concretoGastado(p,vec2(uv.x,uv.y+${(LADO_LOSA_M/2).toFixed(1)})/${LADO_LOSA_M.toFixed(1)},px);
     } else if(mejor.z>.5){
       // Piedra con hiladas irregulares orientadas según la calle y una cuneta central.
       vec2 losa=uv/vec2(.29,.21);

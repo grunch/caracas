@@ -22,5 +22,5 @@ test('el acabado de cemento respeta la escala y el agua en el shader ensamblado'
   const s = { ...ShaderLib.lambert, uniforms: {} }
   ciudad.material.onBeforeCompile(s)
   expect(s.fragmentShader).toContain('cemento*cerca')
-  expect(s.fragmentShader).toContain('*(1.-agua)*(1.-planoViejo)')
+  expect(s.fragmentShader).toContain('*(1.-agua)*(1.-tapado)')
 })

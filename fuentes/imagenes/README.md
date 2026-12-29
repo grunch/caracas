@@ -236,8 +236,9 @@ Calle comercial a una cuadra de la Plaza Bolívar (Gradillas es su esquina sures
 **Es de 1950, catorce años después de la última época**: marca hacia dónde iba el centro, no cómo era
 exactamente en 1936 (los carros, el autobús y parte de los avisos son posteriores).
 
-- **Calle angosta** (la del damero colonial, sin ensanchar), **asfaltada**, con **aceras con brocal**
-  angostas y llenas de gente.
+- **Calle angosta** (la del damero colonial, sin ensanchar), de **calzada lisa gris clara con una junta recta a
+  lo largo**, propia de las losas de concreto, y **aceras con brocal** angostas y llenas de gente. El material no
+  está documentado: en blanco y negro no se distingue con certeza del asfalto ([firmes-1936](../../docs/firmes-1936.md)).
 - **Edificios de dos a cuatro pisos** a los dos lados, de frente continuo: plantas bajas **todas de
   comercio**, con vidrieras, **toldos y marquesinas** y santamarías; arriba, ventanas y balcones.
 - **Avisos por todas partes**: letreros en bandera, perpendiculares a la fachada y luminosos, uno
@@ -248,7 +249,7 @@ exactamente en 1936 (los carros, el autobús y parte de los avisos son posterior
 
 Qué implica: en 1936 las cuadras comerciales del centro (alrededor de la plaza y hacia el sur) llevan
 el estilo **de comercio**: vidriera, toldo y letrero en la planta baja de los estilos ecléctico y
-moderno, y avisos en bandera (sirve para T32); las calles del centro ya van asfaltadas con acera. Los
+moderno, y avisos en bandera (sirve para T32); las calles del centro ya van pavimentadas, con acera. Los
 pisos de 2 a 4 solo aquí, en el núcleo comercial: fuera de él, la ciudad de 1936 sigue baja.
 
 Aplicado en `tools/geo/estilos.py` (T31c): los 3–4 pisos solo en el núcleo comercial (el eje de la plaza al
@@ -291,7 +292,7 @@ cómo era la ciudad **fuera del centro** en la última época.
 
 Qué implica: fuera del núcleo comercial, la época de 1936 es de **casas de un piso con fachada
 republicana de pretil** (no ranchos ni quintas: mi regla manda demasiadas casas de barrio a "rancho" y
-"orillas"); calles **empedradas** en los barrios y asfalto solo en el centro; aceras escalonadas en las
+"orillas"); calles **empedradas** en los barrios y calzada lisa solo en el centro; aceras escalonadas en las
 calles en pendiente; postes y cables como rasgo del siglo XX. Vista de control para el relieve: desde
 La Pastora, el Ávila llena el fondo de la calle.
 
@@ -329,7 +330,7 @@ de 1889 solo 8 % tiene pretil (el resto, colonial o casa de las orillas) y en 19
 Foto nítida a nivel de peatón: la mejor referencia del **centro comercial** en la última época (la de
 Gradillas es de 1950). Podría ser un costado de la Plaza Bolívar; sin confirmar.
 
-- **Calzada lisa (asfalto o macadam) con rieles de tranvía** en curva: dos vías. **Cables aéreos** del
+- **Calzada lisa (material sin confirmar) con rieles de tranvía** en curva: dos vías. **Cables aéreos** del
   tranvía y de luz, y **postes altos** con farol de brazo.
 - **Edificios de dos pisos** en hilera: planta baja de **comercio con toldos de lona inclinados** sobre
   toda la acera, uno junto a otro, y **letreros** sobre las puertas y en bandera; arriba, **balcón
