@@ -1,6 +1,6 @@
 import { anterior } from './noche.mjs'
-import { appendFileSync, readFileSync } from 'node:fs'
-import { decidir } from './resultado.mjs'
+import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
+import { ajustarPila, decidir } from './resultado.mjs'
 import { clasificar, completo, propuestaDelPR } from './plan.mjs'
 
 const env = process.env
@@ -20,7 +20,14 @@ async function proponer() {
 
 const propuesta = await proponer()
 const previa = await anterior(env)
-const plan = previa ? { perfil: 'vigente', previa, archivos: [], tandas: [] } : decidir(propuesta, env)
+let plan = previa ? { perfil: 'vigente', previa, archivos: [], tandas: [] } : decidir(propuesta, env)
+if (plan.perfil === 'parcial') {
+  const rutas = readdirSync('tests/e2e').filter(f => f.endsWith('.spec.js')).map(f => 'tests/e2e/' + f)
+  let pesos
+  try { pesos = JSON.parse(readFileSync('tools/ci/duraciones.json', 'utf8')) } catch { console.warn('Sin histórico legible') }
+  plan = ajustarPila(plan, env, rutas, pesos)
+  if (plan.perfil === 'completo') console.log('No se pudo justificar el ahorro de dos tandas. Se ejecutará todo.')
+}
 const json = JSON.stringify(propuesta)
 console.log(json)
 if (env.GITHUB_OUTPUT) {

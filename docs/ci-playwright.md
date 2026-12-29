@@ -30,7 +30,7 @@ Las variables son de Actions en el repositorio. La configuración inicial habili
 
 La lista documental incluye `AGENTS.md`, `README.md`, el plan de implementación y Markdown con nombre simple en la raíz de `docs/`. Un archivo eliminado o movido, un diff incompleto, un error de la API o cambios de infraestructura, dependencias y helpers compartidos llevan al plan completo. El antiguo valor `parcial` de la variable de perfiles no activa recortes.
 
-El [selector](../tools/ci/plan.mjs) reconoce una pila cuando otro PR abierto del mismo repositorio tiene como cabeza exactamente la rama y el SHA de la base. Comprueba entrada, marcas, buscador, manzanas modernas y capturas de referencia, incluidas las de 1946. Suma los archivos de prueba modificados y las áreas reconocidas. Un fallo fuera de esa selección puede aparecer recién al redirigir la rama. Una propuesta en observación queda registrada aunque se ejecute la suite completa.
+El [selector](../tools/ci/plan.mjs) reconoce una pila cuando otro PR abierto del mismo repositorio tiene como cabeza exactamente la rama y el SHA de la base. Comprueba entrada, marcas, buscador, manzanas modernas y capturas de referencia, incluidas las de 1946. Suma los archivos de prueba modificados y las áreas reconocidas. Si el máximo previsto en dos tandas supera el del reparto completo, faltan los pesos o se pide reparto nativo, se ejecuta todo. Un fallo fuera de esa selección puede aparecer recién al redirigir la rama. Una propuesta en observación queda registrada aunque se ejecute la suite completa.
 
 Para verificar el reparto local sin abrir Chromium, desde la raíz:
 
