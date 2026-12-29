@@ -735,11 +735,12 @@ const TEXTO_MODO = Object.freeze({
   volar: { boton: 'Volar', titulo: 'En avión', raton: 'A y D giran, W y S suben y bajan, Mayús acelera, Q y E cambian el año. Esc aterriza.', dedos: 'Un dedo gira y sube o baja.' },
 })
 let callarAyuda = null
-let plantasDeHitos = []
+let plantasDeHitos = [], pisosDeHitos = []
 const conPlantas = () => aPie.activo || enCoche.activo
 // si no llegan, se vuelven a pedir solas mientras dure el modo: el modo rehace su rejilla al recibirlas
-const pedirPlantasDeHitos = conInsistencia(() => import('./hitos/plantas.js').then((m) => {
+const pedirPlantasDeHitos = conInsistencia(() => Promise.all([import('./hitos/plantas.js'), import('./hitos/pisos.js')]).then(([m, p]) => {
   plantasDeHitos = m.plantasParaCaminar()
+  pisosDeHitos = p.pisosParaCaminar()
   if (conPlantas()) pedirCuadro(2)
 }), { sigue: conPlantas, alFallar: (e) => console.warn(`plantas de hitos: ${e.message}`) })
 // los tres modos no viajan en el JS de entrada (#422): se piden al abrir «Recorrer», mientras se elige uno
@@ -776,7 +777,7 @@ function cambioDeModo(nombre, dentro) {
 const ventanaDeModos = crearVentanaDeModos()
 const aPie = crearModoDiferido(() => import('./a-pie-modo.js').then((m) => m.crearModoAPie({
   camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, coords, suelo: sueloEn, pedirCuadro,
-  casas: () => datosCiudad, hitos: () => plantasDeHitos, epoca: () => ciudad.U.uEpocaA.value, alCambiar: (dentro) => cambioDeModo('caminar', dentro),
+  casas: () => datosCiudad, hitos: () => plantasDeHitos, pisos: () => pisosDeHitos, hoja, U: ciudad.U, epoca: () => ciudad.U.uEpocaA.value, alCambiar: (dentro) => cambioDeModo('caminar', dentro),
 })))
 const enAvion = crearModoDiferido(() => import('./volar-modo.js').then((m) => m.crearModoVolar({
   camera, lienzo: renderer.domElement, ventana: ventanaDeModos, cam, escena: scene, suelo: sueloEn, hoja, pedirCuadro,

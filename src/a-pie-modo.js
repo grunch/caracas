@@ -3,20 +3,26 @@
  * la cámara, el teclado, el ratón y los dedos. Mientras dura, la cámara del mapa (src/camara.js) queda en pausa
  * y conserva su vista: al salir se vuelve a ella. `casas()`: las partes de ciudad.pak (o null si no llegaron);
  * `epoca()`: la época que rige (src/epocas.js; 99 sin línea de tiempo). `puentes`: los tramos de los puentes
- * (src/puentes-andar.js): sus tableros se pisan a la altura de la rasante y su cauce no se cruza (#600).
+ * (src/puentes-andar.js): sus tableros se pisan a la altura de la rasante y su cauce no se cruza (#600). `pisos()`: los
+ * de los hitos (src/hitos/pisos.js, o vacío si no llegaron). Los ojos van a OJOS_M de lo que se ve bajo los pies: el piso
+ * del hito o, en la calle, el suelo con la malla que lo dibuja (`hoja` y `U`), que se aparta decímetros del relieve.
  */
 import { dibujarPalanca, iniciarPalanca, moverPalanca } from './mando.js'
 import { RADIO_M, VELOCIDAD, choca, entradaDeTeclas, pasoAPie, pasoPeatonal, puntoDeEntrada, rejillaDeCasas, teclaAjena } from './a-pie.js'
 import { crearSuperficie, tramosDePuentes } from './puentes-andar.js'
+import { crearPisos } from './pisos-andar.js'
+import { sueloDibujadoEn } from './relieve.js'
 
-const OJOS_M = 1.6
+const OJOS_M = 1.6 // los de una persona de 1,70 m
+const SUBIR_S = 0.12 // lo que tarda la vista en subir o bajar un bordillo (constante de tiempo)
+const LLEGO_M = 0.001
 const NEAR_M = 0.1
 const FOV = 60
 const MIRAR_POR_PX = 0.004
 const MIRADA_MAX = 1.2
 const TECLAS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space'])
 
-export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coords, suelo, casas, hitos = () => [], puentes = tramosDePuentes(), epoca, pedirCuadro, movimientoReducido, alCambiar = () => {} }) {
+export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coords, suelo, casas, hitos = () => [], puentes = tramosDePuentes(), pisos = () => [], hoja = null, U = null, epoca, pedirCuadro, movimientoReducido, alCambiar = () => {} }) {
   const documento = lienzo.ownerDocument
   const mando = documento?.getElementById('mando-pie')
   const preferencia = documento?.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,10 +35,23 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   let paso = null
   let epocaDeRejilla = null
   let hitosDeRejilla = null
+  let piso = null
+  let pisosPuestos = null
+  let alza = 0 // lo que la vista ya subió del suelo al piso del hito
   let antes = null
   const teclas = new Set()
   const punteros = new Map() // pointerId → { tipo: 'mirar' | 'joystick', inicio, ultimo }
 
+  /** El suelo de la calle, con la malla que lo dibuja. */
+  const dibujado = (x, z) => {
+    const m = U?.uMallaSuelo?.value
+    return sueloDibujadoEn(suelo, hoja, m && [m.x, m.y], x, z)
+  }
+  /** Cuánto hay que subir del suelo al piso que se ve en (x, z). */
+  const alzaEn = ({ x, z }) => {
+    const alto = piso.alturaEn(x, z)
+    return alto === null ? 0 : alto - superficie.alturaEn(x, z)
+  }
   // las casas y los hitos de la época, y el cauce abierto de sus puentes
   const chocaEn = (x, z) => choca(rejilla, x, z) || superficie.cierra(x, z, RADIO_M)
   function armarRejilla() {
@@ -40,7 +59,9 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     hitosDeRejilla = hitos()
     // con las plantas de los hitos: lo visible choca (T33j.7b, I1772-013)
     rejilla = rejillaDeCasas(casas(), epocaDeRejilla, coords.aMundo, hitosDeRejilla)
-    superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo })
+    superficie = crearSuperficie(puentes, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo: dibujado })
+    pisosPuestos = pisos()
+    piso = crearPisos(pisosPuestos, { epoca: epocaDeRejilla, aMundo: coords.aMundo, suelo, dibujado })
     paso = pasoPeatonal(rejilla, superficie)
   }
   /** Cambió la época con el paseo en curso: si ahora hay una casa o un cauce donde estaba, sale a donde se pisa. */
@@ -56,7 +77,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     const lateral = Math.sin(fase) * 0.012 * intensidad
     const x = estado.x + lateral * Math.cos(estado.rumbo)
     const z = estado.z + lateral * Math.sin(estado.rumbo)
-    const y = superficie.alturaEn(estado.x, estado.z) + OJOS_M + Math.sin(2 * fase) * 0.016 * intensidad
+    const y = superficie.alturaEn(estado.x, estado.z) + alza + OJOS_M + Math.sin(2 * fase) * 0.016 * intensidad
     const c = Math.cos(estado.mirada)
     camera.position.set(x, y, z)
     camera.lookAt(x + Math.sin(estado.rumbo) * c, y + Math.sin(estado.mirada), z - Math.cos(estado.rumbo) * c)
@@ -126,6 +147,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     const p = puntoDeEntrada(cam.now, chocaEn)
     // de frente a donde miraba el mapa (la cámara orbital mira en la dirección (−sen yaw, −cos yaw))
     estado = { x: p.x, z: p.z, rumbo: -cam.now.yaw, mirada: 0 }
+    alza = alzaEn(estado)
     antes = { near: camera.near, fov: camera.fov }
     camera.near = NEAR_M
     camera.fov = FOV
@@ -159,7 +181,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
   /** Avanza un cuadro; true si hay que seguir dibujando. */
   function update(dt) {
     if (!activo) return false
-    if (epoca() !== epocaDeRejilla || hitos() !== hitosDeRejilla) rearmarRejilla() // cambió la época o llegaron las plantas
+    if (epoca() !== epocaDeRejilla || hitos() !== hitosDeRejilla || pisos() !== pisosPuestos) rearmarRejilla() // cambió la época o llegaron las plantas y los pisos
     const deTeclas = entradaDeTeclas(teclas)
     const palanca = [...punteros.values()].find((p) => p.tipo === 'joystick')
     const entrada = palanca ? { ...palanca.vector, corre: deTeclas.corre } : deTeclas
@@ -180,8 +202,11 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     const objetivo = Math.min(1, metros / (dt || 1))
     const cambio = dt / 0.14
     intensidad = reducir() ? 0 : intensidad + Math.max(-cambio, Math.min(cambio, objetivo - intensidad))
+    const falta = alzaEn(estado) - alza
+    const sube = Math.abs(falta) > LLEGO_M
+    alza += sube ? falta * (1 - Math.exp(-dt / SUBIR_S)) : falta
     aplicar()
-    return anda || intensidad > 0
+    return anda || intensidad > 0 || sube
   }
 
   return {

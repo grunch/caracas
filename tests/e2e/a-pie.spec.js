@@ -10,7 +10,8 @@ test('«Caminar» baja a la calle; W corre, las flechas no mueven el mapa y Esc 
   page.on('pageerror', (e) => errores.push(e.message))
   await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
   await page.waitForFunction(() => window.lab?.ready === true)
-  await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })
+  // en el paseo de la Plaza Bolívar, al oeste del monumento: ahí se entra
+  await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000; window.lab.cam.jump({ x: -10, z: 0, dist: 200, yaw: 0, pitch: 0.9 }) })
   const boton = page.locator('#caminar')
   await expect(page.locator('#recorrer')).toBeVisible()   // los modos, bajo «Recorrer»
   // las casas llegan después de ready: el botón entra cuando están
@@ -22,6 +23,11 @@ test('«Caminar» baja a la calle; W corre, las flechas no mueven el mapa y Esc 
   await expect(page.locator('#modo .raton')).toContainText('Mayús para caminar')
   await expect(page.locator('#buscar')).toBeHidden()
   expect(await page.evaluate(() => window.lab.camera.near)).toBeLessThan(1)
+  // los ojos, a 1,60 m del pavimento de la plaza, que se dibuja 0,37 m sobre el terreno (los pisos llegan aparte)
+  await expect.poll(() => page.evaluate(() => {
+    const { aPie, camera, sueloEn } = window.lab
+    return camera.position.y - sueloEn(aPie.estado.x, aPie.estado.z)
+  }), { timeout: 30000 }).toBeCloseTo(1.97, 1)
 
   // el cartel del modo no se encima con los años
   const cartel = await page.locator('#modo').boundingBox()

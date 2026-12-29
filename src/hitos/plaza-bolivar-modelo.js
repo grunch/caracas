@@ -1,4 +1,4 @@
-import { bancos, puestos } from './datos/plaza-bolivar.js'
+import { bancos, jardineras, puestos } from './datos/plaza-bolivar.js'
 import * as T from 'three';
 // Adaptación del estudio grunch/miraflores@1308326; el lienzo fusiona las mallas.
 import {comoTejado} from './uv-teja.js';
@@ -65,8 +65,8 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     if(etapa.damero){for(let x=-41;x<42;x+=2)for(let z=-39;z<40;z+=2)if((Math.round((x+41)/2)+Math.round((z+39)/2))%2===0)mesh(capas.suelo,new T.PlaneGeometry(1.98,1.98),m.oscuro,x,.018,z).rotation.x=-Math.PI/2;}
     // Ocho parterres: ejes cardinales y diagonales libres, centro despejado.
     for(const sx of [-1,1])for(const sz of [-1,1]){
-      for(const poly of [[[6,13],[6,35],[29,35]],[[14,6],[36,6],[36,28]]]){
-        const pts=poly.map(([x,z])=>[sx*x,sz*z]);slab(capas.jardines,pts,.06,.15,m.verde);
+      for(const pts of jardineras.poligonos.filter(([[x,z]])=>x*sx>0&&z*sz>0)){
+        slab(capas.jardines,pts,.06,.15,m.verde);
         for(let i=0;i<3;i++){const a=pts[i],b=pts[(i+1)%3];rod(capas.jardines,[a[0],.23,a[1]],[b[0],.23,b[1]],.16,m.piedra);}
       }
       for(const [a,b] of [[11,26],[23,32],[29,12],[33,23]]){
