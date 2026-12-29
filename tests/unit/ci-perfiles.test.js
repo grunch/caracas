@@ -125,6 +125,9 @@ test('una pila que tardaría más en dos tandas que el plan completo recupera to
   expect(ajustarPila(parcial(archivos.slice(0, 9)), env, archivos, pesos)).toEqual({
     perfil: 'completo', archivos: [], tandas: [1, 2, 3, 4, 5, 6, 7, 8],
   })
+  // Si el inventario cambió entre el diff y el checkout, no estimar con archivos inexistentes.
+  expect(ajustarPila(corto, env, archivos.slice(1), pesos).perfil).toBe('completo')
+  expect(ajustarPila(corto, { ...env, CI_TANDAS: '6' }, [], pesos).tandas).toHaveLength(6)
   expect(ajustarPila(corto, env, archivos, null).perfil).toBe('completo')
   expect(ajustarPila(corto, { ...env, CI_REPARTO: 'nativo' }, archivos, pesos).perfil).toBe('completo')
 })
