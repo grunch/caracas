@@ -164,7 +164,7 @@ export const GLSL_FACHADA = /* glsl */ `
     if (uColor > 0.99 && vFaldon.z < -0.5) {
       // Medianera ciega o puerta sencilla al corredor del patio.
       float paso = vFaldon.z < -1.5 && largo > 2.0 ? lleno(caja(vec2(pared.x-largo*.5,h-1.12),vec2(.46,1.1)), w2.x) : 0.;
-      gFriso *= 1.-paso;
+      sinFriso(paso);
       return vec4(mix(base,madera(info.y,info.z)*.67,paso),0.);
     }
 #endif

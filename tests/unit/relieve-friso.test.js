@@ -5,6 +5,7 @@ import { fuerzaDeRelieve } from '../../src/graficos/atlas-visita.js'
 import { acabadoCiudad, reflejoDeHito } from '../../src/graficos/reflejo.js'
 import { relieveVisita } from '../../src/graficos/relieve-visita.js'
 import { GLSL_FACHADA } from '../../src/shader/fachada.js'
+import { GLSL_ACABADO_VANOS } from '../../src/shader/acabado-vanos.js'
 
 // El relieve de cerca es el grano del friso: solo va en las paredes de cal y en los suelos ásperos. Lo demás (puertas,
 // tejas, madera, granito, bronce, copas) ya trae su dibujo. Las expresiones son GLSL que también es JS válido:
@@ -50,9 +51,23 @@ describe('el relieve de cerca, en las casas', () => {
 
   test('la fachada marca sus puertas y ventanas para dejarlas lisas', () => {
     const vano = GLSL_FACHADA.split('void vano(')[1].split('\n  }')[0]
-    expect(vano).toContain('gFriso *=')
+    expect(vano).toContain('sinFriso(lleno(caja(q, e)')
     // antes de que la vidriera salga por su cuenta
-    expect(vano.indexOf('gFriso *=')).toBeLessThan(vano.indexOf('vidriera('))
+    expect(vano.indexOf('sinFriso(')).toBeLessThan(vano.indexOf('vidriera('))
+    // se declara antes de los adornos, que también la usan
+    expect(GLSL_FACHADA.indexOf('void sinFriso(')).toBeLessThan(GLSL_FACHADA.indexOf('void marco('))
+  })
+
+  // Con un margen fijo de 16 cm, los 6 cm de afuera de un marco de 22 seguían rugosos: cada adorno apaga el
+  // relieve con la misma máscara con la que se dibuja.
+  test.each([
+    ['marco', ['lleno(dm, w)', 'max(cornisita, lleno(fronton, w))', 'max(dintel, clave)']],
+    ['volada', ['max(max(bastidor, repisa), sombrerete)']],
+    ['balcon', ['max(losa, hierro)']],
+    ['vidriera', ['letrero']],
+  ])('%s: todo lo que dibuja sobre la pared queda liso', (nombre, mascaras) => {
+    const cuerpo = cuerpoDe(GLSL_ACABADO_VANOS, `void ${nombre}(`)
+    for (const m of mascaras) expect(cuerpo).toContain(`sinFriso(${m});`)
   })
 
   test('es un grano, no un papel arrugado: a lo sumo inclina la luz unos grados', () => {

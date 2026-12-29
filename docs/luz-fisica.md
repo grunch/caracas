@@ -22,7 +22,9 @@ las fuentes históricas, las plantas y la cronología de los edificios. Los mate
   cuando su detalle deja de resolverse. El relieve es el grano del friso y va solo en las paredes claras, y en
   la tierra, la piedra y los caminos de los hitos. No lo llevan las puertas y ventanas con sus marcos, los
   techos, las calles, la madera, los sillares, los pisos lisos ni lo oscuro (granito, bronce, hierro, copas):
-  ya traen su dibujo. Su fuerza (0,03) se eligió a ojo; con 0,12 la cal parecía papel arrugado.
+  ya traen su dibujo. Los árboles comunes son aparte: sus hojas y troncos usan otra celda del mismo atlas
+  (`detalleVisita`), que no pasa por esta regla. La fuerza del relieve (0,03) se eligió a ojo; con 0,12 la cal
+  parecía papel arrugado.
 - La salida usa ACES Filmic a 0,99 en color. El destino lineal de media precisión se restringe a equipos
   compatibles y al presupuesto de memoria. Los demás mantienen el destino sRGB de ocho bits. El alfa identifica
   las cubiertas y se desactiva el multimuestreo durante la transición a tinta.
