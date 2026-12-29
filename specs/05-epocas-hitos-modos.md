@@ -329,7 +329,7 @@ Botones Caminar / Volar / Manejar (+ "Más rápido"). Se entra desde la vista ac
 - **A pie**: primera persona a la altura de los ojos. WASD o las flechas para correr, Mayús para caminar y arrastrar para mirar. Las huellas de las casas delimitan el paso.
   *Caracas (T60, `src/a-pie.js` + `src/a-pie-modo.js`):*
   - **Choques**: con las huellas de las casas en pie en la época elegida, sacadas de `ciudad.pak` (con la vida que dejan los hitos), en una rejilla de 20 m. Las casas de patio se chocan enteras.
-  - **Caminante**: es un círculo de 0,4 m de radio que se desliza por las paredes. Lleva los ojos a 1,6 m sobre el relieve. Corre por defecto a 7 m/s y camina a 1,45 m/s con Mayús.
+  - **Caminante**: es un círculo de 0,4 m de radio que se desliza por las paredes. Lleva los ojos a 1,6 m (los de una persona de 1,70 m) sobre el piso que se ve: el del hito que pisa (`src/hitos/pisos.js`, `src/pisos-andar.js`), que se dibuja entre 0,2 y 1 m sobre el terreno y más en una plaza en ladera, o la calle con la malla que la dibuja. Al subir un bordillo la vista sube de a poco. Corre por defecto a 7 m/s y camina a 1,45 m/s con Mayús.
   - **Entrada**: donde mira la vista o, a más de 1500 m, en la plaza, buscando el lugar libre más cercano.
   - **Táctil**: mando visible a la izquierda o gesto libre en esa mitad. Un desplazamiento pequeño permite caminar despacio y al llegar al borde se corre. El dedo derecho mira. La cámara acompaña la distancia recorrida y respeta la preferencia de movimiento reducido.
   - **Mientras dura**: la cámara del mapa queda en pausa (`cam.pausar`) y conserva su vista; las flechas y Espacio son del modo.

@@ -62,6 +62,12 @@ for(let row=-3;row<=3;row++) for(let col=-4;col<=4;col++) {
  */
 const RETIRO = .8 // m: los 0,57 del banco, los 0,16 del bordillo y 7 cm de aire
 const BORDE = 6 // m, del eje de la plaza al borde de las jardineras
+/** Las ocho jardineras triangulares, en metros, y la altura de su césped sobre el pavimento: las dibuja el modelo y se pisan a pie. */
+export const jardineras = Object.freeze({
+  alto: .21,
+  poligonos: Object.freeze([-1, 1].flatMap(sx => [-1, 1].flatMap(sz =>
+    [[[BORDE, 13], [BORDE, 35], [29, 35]], [[14, BORDE], [36, BORDE], [36, 28]]].map(t => t.map(([x, z]) => [sx * x, sz * z]))))),
+})
 export const bancos = Object.freeze([-1, 1].flatMap(sx => [-1, 1].flatMap(sz => [
   {x: sx * 21, z: sz * (BORDE - RETIRO), giro: sz > 0 ? 0 : Math.PI},
   {x: sx * (BORDE - RETIRO), z: sz * 20, giro: sx * Math.PI / 2},
