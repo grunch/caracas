@@ -20,6 +20,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     for(const nombre of ['tierra','madera','piedra','cal']) m[nombre].userData.superficie=nombre;
     for(const lona of [m.lona,m.lonaVerde,m.lonaTeja]) lona.userData.superficie='lona';
   }
+  m.verde.userData.superficie='cesped';
   function mesh(g,geo,material,x=0,y=0,z=0){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
   const box=(g,x,y,z,w,h,d,ma)=>mesh(g,new T.BoxGeometry(w,h,d),ma,x,y,z);
   const ell=(g,x,y,z,rx,ry,rz,ma)=>{const o=mesh(g,new T.SphereGeometry(1,ciudad?6:14,ciudad?4:10),ma,x,y,z);o.scale.set(rx,ry,rz);return o;};

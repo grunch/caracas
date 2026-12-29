@@ -84,7 +84,7 @@ export function capitolio(p, { anio, componente = 'todo', esquinas = NOMINALES }
         color: objeto.material.color.toArray(), // Three.js guarda el color en lineal
         mat: objeto.userData.acabado === 'hojaPalma' ? MAT.FRONDAS :
           objeto.userData.acabado === 'tronco' && pertenece(objeto, palmas) ? MAT.ESTIPITE :
-          esTeja ? MAT.TEJA : MAT.LISO,
+          objeto.userData.acabado === 'cesped' ? MAT.CESPED : esTeja ? MAT.TEJA : MAT.LISO,
       })
     })
   } finally {
