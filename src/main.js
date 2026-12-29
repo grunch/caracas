@@ -61,7 +61,7 @@ import { crearResolucionAdaptable } from './resolucion.js'
 import { NIVELES } from './plano-niveles.js'
 import { crearModoDiferido, crearTurnos, crearVentanaDeModos } from './modo-diferido.js'
 import { crearMenuRecorrer } from './recorrer.js'
-import { crearCielo, cieloDeModo } from './cielo.js'
+import { crearCielo, cuantoCielo } from './cielo.js'
 
 const params = new URLSearchParams(location.search)
 const conLaboratorio = params.get('laboratorio') === '1'
@@ -215,7 +215,7 @@ const ciudad = crearMaterialCiudad({
   plano: meta.plano, metro: meta.plano.metro, mapa: cuadriculaProvisoria(), relieve: relieveU,
   superficies: nivelSuperficies(params, { minimo, liviano }),
 })
-// el cielo de los recorridos, solo a pie, en coche o en avión: papel en tinta, celeste en color (src/cielo.js)
+// el cielo: papel en tinta, celeste en color; en el mapa, al alejarse, se funde con la mesa (src/cielo.js)
 const cielo = crearCielo({ U: ciudad.U })
 scene.add(cielo.malla)
 
@@ -759,7 +759,6 @@ function cambioDeModo(nombre, dentro) {
   if (dentro) menuRecorrer.cerrar()
   boton.setAttribute('aria-pressed', String(dentro))
   avisoModo.hidden = !dentro
-  cielo.mostrar(cieloDeModo(document.body.classList))
   avisoModo.classList.remove('callado')
   clearTimeout(callarAyuda)
   if (!dentro) return
@@ -1102,6 +1101,8 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   const recorrido = aPie.activo ? aPie.modo : enCoche.activo ? enCoche.modo : enAvion.activo ? enAvion.modo : null
   const enRecorrido = recorrido !== null
   const foco = enRecorrido ? { ...recorrido.estado, dist: distanciaDeFoco() } : cam.now
+  const lado = Math.max(hoja.ancho, hoja.alto)
+  cielo.mostrar(cuantoCielo({ recorre: enRecorrido, dist: foco.dist, lado }), { conMesa: !enRecorrido, altura: (camera.position.y - cam.now.y) / lado })
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
     const adonde = enRecorrido ? foco : cam.destino // en el mapa se piden las de adonde va la vista, no las del camino
