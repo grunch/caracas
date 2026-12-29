@@ -157,6 +157,16 @@ describe('la calle entre dos cuadras de hitos es calle, no campo', () => {
     expect(leer(arreglado, 380, 291, caja)).toBeLessThan(0)
   })
 
+  test('en una calle más ancha que dos bandas no queda una tira verde por el medio', () => {
+    const alSur = (p) => p.map(([x, y]) => [x, y + 24]) // 28 m entre cuadras
+    const largas = [NORTE, alSur(SUR)]
+    // las cuadras de las bocacalles, a 12 m, cierran la tira por las puntas
+    const bocacalles = [[[200, 200], [276, 200], [276, 456], [200, 456]], [[484, 200], [560, 200], [560, 456], [484, 456]]]
+    const base = distanciaFirmada(bocacalles.map((p) => [p]), caja, { metro: METRO })
+    const ancha = conCuadrasDeHitos(base, caja, { retiradas: largas.map((p) => [p]), edificios: [] }, { metro: METRO })
+    for (const x of [320, 380, 440]) expect(esCalle(leer(ancha, x, 328, caja)), `x=${x}`).toBe(true)
+  })
+
   test('sin edificio (una plaza), adentro de la cuadra no cambia nada', () => {
     const plaza = conCuadrasDeHitos(campo, caja, { retiradas: [[NORTE]], edificios: [] }, { metro: METRO })
     expect(leer(plaza, 380, 250, caja)).toBe(-DIST_MAX_M)
