@@ -120,14 +120,14 @@ describe('crearCielo', () => {
 
   test('nace oculta; se muestra entera, a medias o nada según cuánto cielo toca', () => {
     const cielo = crearCielo()
-    const { uCuanto, uConMesa } = cielo.malla.material.uniforms
+    const { uCuanto, uConMesa, uAltura } = cielo.malla.material.uniforms
     expect(cielo.malla.visible).toBe(false)
     cielo.mostrar(1)
     expect([cielo.malla.visible, uCuanto.value]).toEqual([true, 1])
     cielo.mostrar(0.4)
     expect([cielo.malla.visible, uCuanto.value]).toEqual([true, 0.4])
-    cielo.mostrar(1, { conMesa: true }) // en el mapa, la mesa debajo; en un recorrido, no
-    expect(uConMesa.value).toBe(1)
+    cielo.mostrar(1, { conMesa: true, altura: 0.2 }) // en el mapa, la mesa debajo; en un recorrido, no
+    expect([uConMesa.value, uAltura.value]).toEqual([1, 0.2])
     cielo.mostrar(1)
     expect(uConMesa.value).toBe(0)
     cielo.mostrar(0)
@@ -185,6 +185,18 @@ describe('cieloSobreLaMesa', () => {
 
   test('hacia abajo está la mesa: en el borde de la hoja el terreno no flota en el celeste', () => {
     for (const grados of [30, 45, 90]) expect(bajando(grados)).toBe(0)
+  })
+
+  // la altura de la cámara sobre lo que mira, en lados de la hoja
+  test('con la cámara baja, la mesa que está cerca se ve aunque quede apenas bajo el horizonte', () => {
+    const altura = (800 * Math.sin(0.18)) / 9300
+    expect(cieloSobreLaMesa(-0.193, altura)).toBe(0) // justo debajo del borde de la hoja, a 750 m
+    expect(cieloSobreLaMesa(-0.02, altura)).toBe(1) // a 7 km, la bruma
+    expect(cieloSobreLaMesa(0.1, altura)).toBe(1)
+  })
+
+  test('desde lo alto, detrás de los cerros sigue habiendo cielo', () => {
+    expect(cieloSobreLaMesa(-0.2, (4500 * Math.sin(0.45)) / 9300)).toBe(1)
   })
 })
 

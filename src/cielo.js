@@ -48,6 +48,7 @@ export const CIELO = Object.freeze({
   mesa: Object.freeze({
     desde: 0.8, hasta: 1.3, // en lados de la hoja: donde empieza y termina el fundido al alejarse
     alta: -0.2, baja: -0.45, // en el mapa, seno de la elevación: hasta dónde llega la bruma y desde dónde es toda mesa
+    cerca: 0.25, lejos: 0.45, // en lados de la hoja: hasta dónde la mesa se ve entera y desde dónde es bruma
   }),
 })
 
@@ -135,7 +136,7 @@ const VERTICE = /* glsl */ `
 
 const FRAGMENTO = /* glsl */ `
   uniform vec3 ${TONOS.flatMap((k) => [`uColor_${k}`, `uTinta_${k}`]).join(', ')}, uTrazo, uSol, uMesa;
-  uniform float uColor, uCuanto, uConMesa;
+  uniform float uColor, uCuanto, uConMesa, uAltura;
   varying vec3 vDir;
 
   float azar(vec2 p) { return fract(sin(p.x * 127.1 + p.y * 311.7) * 43758.5453); }
@@ -160,6 +161,13 @@ const FRAGMENTO = /* glsl */ `
     return max(disco, corona);
   }
 
+  // espejo de cieloSobreLaMesa
+  float cieloSobreLaMesa(float y) {
+    if (y >= 0.0) return 1.0;
+    float porAngulo = smoothstep(${f(CIELO.mesa.baja)}, ${f(CIELO.mesa.alta)}, y);
+    return min(porAngulo, smoothstep(${f(CIELO.mesa.cerca)}, ${f(CIELO.mesa.lejos)}, uAltura / -y));
+  }
+
   float trazoDelSol(float coseno) {
     float grados = degrees(acos(clamp(coseno, -1.0, 1.0)));
     float medio = ${f(CIELO.disco + CIELO.borde / 2)};
@@ -169,7 +177,7 @@ const FRAGMENTO = /* glsl */ `
 
   void main() {
     vec3 d = normalize(vDir);
-    float cuanto = uCuanto * mix(1.0, smoothstep(${f(CIELO.mesa.baja)}, ${f(CIELO.mesa.alta)}, d.y), uConMesa);
+    float cuanto = uCuanto * mix(1.0, cieloSobreLaMesa(d.y), uConMesa);
     if (cuanto <= 0.0) { // la mesa sola: sin nubes ni sol que calcular
       gl_FragColor = vec4(uMesa, 1.0);
       #include <colorspace_fragment>
@@ -191,7 +199,8 @@ ${TONOS.map((k) => `    vec3 ${k} = mix(uTinta_${k}, uColor_${k}, uColor);`).joi
 
 /**
  * La cúpula del cielo, oculta hasta el primer cuadro. `mostrar(cuanto)`: 1 el cielo entero, 0 la mesa sola (la
- * cúpula no se dibuja) y en medio, fundidos. `conMesa`: en el mapa, la mesa debajo del horizonte.
+ * cúpula no se dibuja) y en medio, fundidos. `conMesa`: en el mapa, la mesa debajo del horizonte, vista desde
+ * `altura` (la de la cámara sobre lo que mira, en lados de la hoja).
  * `U`: los uniforms de la ciudad; el cielo comparte su uColor (sin ellos, queda en color).
  */
 export function crearCielo({ U = { uColor: { value: 1 } } } = {}) {
@@ -208,6 +217,7 @@ export function crearCielo({ U = { uColor: { value: 1 } } } = {}) {
       uMesa: { value: new Color(COLOR_MESA) },
       uCuanto: { value: 1 },
       uConMesa: { value: 0 },
+      uAltura: { value: 0 },
     },
     vertexShader: VERTICE,
     fragmentShader: FRAGMENTO,
@@ -222,19 +232,26 @@ export function crearCielo({ U = { uColor: { value: 1 } } } = {}) {
   malla.name = 'cielo'
   return {
     malla,
-    mostrar(cuanto, { conMesa = false } = {}) {
+    mostrar(cuanto, { conMesa = false, altura = 0 } = {}) {
       malla.visible = cuanto > 0
       material.uniforms.uCuanto.value = cuanto
       material.uniforms.uConMesa.value = conMesa ? 1 : 0
+      material.uniforms.uAltura.value = altura
     },
   }
 }
 
 /**
  * En el mapa, cuánto cielo hay en una dirección, por su `y` (el seno de la elevación): entero sobre el horizonte y
- * en su bruma, detrás de los cerros; hacia abajo, la mesa, para que junto al borde la hoja siga apoyada.
+ * en su bruma, detrás de los cerros; hacia abajo, la mesa, para que junto al borde la hoja siga apoyada. Con la
+ * cámara baja no basta el ángulo: la mesa que está cerca se ve aunque quede apenas bajo el horizonte. `altura`: la
+ * de la cámara sobre lo que mira, en lados de la hoja (altura / -y es lo que recorre la mirada hasta la mesa).
  */
-export const cieloSobreLaMesa = (y) => escalon(CIELO.mesa.baja, CIELO.mesa.alta, y)
+export function cieloSobreLaMesa(y, altura = Infinity) {
+  if (y >= 0) return 1
+  const { baja, alta, cerca, lejos } = CIELO.mesa
+  return Math.min(escalon(baja, alta, y), escalon(cerca, lejos, altura / -y))
+}
 
 /**
  * Cuánto cielo toca (0…1): todo en un recorrido; en el mapa, según la distancia de la cámara (m) y el lado mayor

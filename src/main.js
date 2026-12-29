@@ -1101,7 +1101,8 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   const recorrido = aPie.activo ? aPie.modo : enCoche.activo ? enCoche.modo : enAvion.activo ? enAvion.modo : null
   const enRecorrido = recorrido !== null
   const foco = enRecorrido ? { ...recorrido.estado, dist: distanciaDeFoco() } : cam.now
-  cielo.mostrar(cuantoCielo({ recorre: enRecorrido, dist: foco.dist, lado: Math.max(hoja.ancho, hoja.alto) }), { conMesa: !enRecorrido })
+  const lado = Math.max(hoja.ancho, hoja.alto)
+  cielo.mostrar(cuantoCielo({ recorre: enRecorrido, dist: foco.dist, lado }), { conMesa: !enRecorrido, altura: (camera.position.y - cam.now.y) / lado })
   if (teselas) {
     const { px, py } = coords.aPixel(foco.x, foco.z)
     const adonde = enRecorrido ? foco : cam.destino // en el mapa se piden las de adonde va la vista, no las del camino

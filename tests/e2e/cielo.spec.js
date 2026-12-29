@@ -33,18 +33,22 @@ const cuanto = (page) => page.evaluate(() => {
   return malla.visible ? malla.material.uniforms.uCuanto.value : 0
 })
 
-/** El color de la esquina de arriba a la izquierda del lienzo en el mapa, con la cámara en `vista`. */
-async function esquina(page, vista) {
+/**
+ * El color del borde izquierdo del lienzo en el mapa, con la cámara en `vista`: en la esquina de arriba o, con
+ * `abajo`, a esa fracción del alto desde el borde de abajo.
+ */
+async function esquina(page, vista, { abajo = null } = {}) {
   await page.evaluate((v) => window.lab.cam.jump(v), vista)
   await page.evaluate(() => new Promise((ok) => { window.lab.pedirCuadro(4); requestAnimationFrame(() => requestAnimationFrame(ok)) }))
-  return page.evaluate(() => {
+  return page.evaluate((abajo) => {
     const { renderer, acabado } = window.lab
     const gl = renderer.getContext()
     acabado.dibujar()
     const px = new Uint8Array(4)
-    gl.readPixels(4, gl.drawingBufferHeight - 5, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    const y = abajo === null ? gl.drawingBufferHeight - 5 : Math.round(abajo * gl.drawingBufferHeight)
+    gl.readPixels(4, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
     return [...px].slice(0, 3)
-  })
+  }, abajo)
 }
 
 // Una prueba por tono y con el lienzo chico: por software, las dos juntas agotaban el tiempo con la máquina cargada
@@ -76,6 +80,9 @@ test.describe('en el mapa', () => {
       // en el borde de la hoja, mirando hacia abajo: la mesa, no el terreno flotando en el cielo
       expect(distanciaALaMesa(await esquina(page, { ...borde, dist: 800, yaw: 0, pitch: 1.4 }))).toBeLessThanOrEqual(3)
       expect(await cuanto(page)).toBe(1)
+      // con la cámara baja y fuera de la hoja, lo mismo justo debajo del borde (abajo a la izquierda del lienzo)
+      const bajoElBorde = await esquina(page, { ...borde, dist: 800, yaw: -Math.PI / 2, pitch: 0.18 }, { abajo: 0.33 })
+      expect(distanciaALaMesa(bajoElBorde)).toBeLessThanOrEqual(3)
       // a mitad del fundido: ni la mesa ni el cielo entero
       const [, , azulMedio] = await esquina(page, lejos(1.05))
       expect(await cuanto(page)).toBeCloseTo(0.5, 2)
