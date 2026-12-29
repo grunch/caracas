@@ -69,6 +69,16 @@ const FRAGMENTO = /* glsl */ `
   float azar2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   bool es(float m) { return abs(vMat - m) < 0.5; }
 
+  // el césped de plazas, parques y cementerios. Con las capas de la visita lleva hierba (src/graficos/cesped.js);
+  // sin ellas (el nivel mínimo), un grano simple
+  vec3 verdeCesped() {
+    vec3 verde = vec3(0.13, 0.22, 0.06);
+#ifndef SEDES
+    verde *= 0.85 + 0.3 * azar2(floor(vUv * 3.0));
+#endif
+    return verde;
+  }
+
   // los canteros de la plaza: ocho cuñas entre los caminos en cruz y en X, la vuelta del borde y el redondel
   // del medio. p en metros desde el centro; m = (mitad del ancho, mitad del fondo). Positivo dentro del césped (m).
   float cantero(vec2 p, vec2 m) {
@@ -89,6 +99,7 @@ const FRAGMENTO = /* glsl */ `
     if(es(${glsl(MAT.VANO)}) && uColor==1.) tono=carpinteriaSede(tono);
 #endif
     float trazo = 0.0; // tinta que el material pone por su cuenta (barrotes, juntas, agujas del reloj)
+    float hierba = float(es(${glsl(MAT.CESPED)})); // cuánto césped hay: en color lleva su textura (src/graficos/cesped.js)
     float claro = 0.0; // 1: en tinta no se raya por oscuro (el material ya puso su trazo)
 
     if (es(${glsl(MAT.TEJA)})) {
@@ -118,7 +129,8 @@ const FRAGMENTO = /* glsl */ `
       vec2 m = vColor.xy;
       if (vColor.z < -0.5) {
         // Suelo verde de cementerios: sin el diseño de canteros en cruz/X de jardines formales.
-        tono = vec3(0.13, 0.22, 0.06) * (0.85 + 0.3 * azar2(floor(vUv * 3.0)));
+        tono = verdeCesped();
+        hierba = 1.0;
         trazo = step(0.9, azar2(floor(vUv * 9.0))) * 0.25;
         claro = 1.0;
       } else {
@@ -133,8 +145,8 @@ const FRAGMENTO = /* glsl */ `
         piso *= juntaDeLosa(anchoPixel, detallePiso);
 #endif
         piso = mix(piso, piso * mix(0.8, 1.06, damero), vColor.z);
-        vec3 verde = vec3(0.13, 0.22, 0.06) * (0.85 + 0.3 * azar2(floor(vUv * 3.0)));
-        tono = mix(mix(piso, vec3(0.38, 0.36, 0.31), brocal), verde, cesped);
+        tono = mix(mix(piso, vec3(0.38, 0.36, 0.31), brocal), verdeCesped(), cesped);
+        hierba = cesped;
         // en tinta el césped va punteado sobre el papel, no rayado como lo oscuro
         trazo = max(brocal * 0.8, cesped * step(0.86, azar2(floor(vUv * 9.0))) * 0.7);
         claro = 1.0;
@@ -176,6 +188,7 @@ const FRAGMENTO = /* glsl */ `
 #ifdef SEDES
     // Los códigos del mercado se leen solo en color. En tinta siguen siendo superficies lisas.
     if (uColor==1.) {
+      if (hierba > 0.) tono = mix(tono, hierbaDe(tono), hierba);
       if (es(${glsl(MAT.TIERRA_PLAZA)})) tono = tierraDePlaza(tono);
       else if (es(${glsl(MAT.TOLDO)})) tono = toldoDePlaza(tono);
       else if (es(${glsl(MAT.MADERA)})) tono *= .71+.33*granoCal(vec2(vMundo.x*5.,vAlto));
