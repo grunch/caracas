@@ -1,6 +1,9 @@
 /** Filas de uFirme: las del borde más largo de src/firmes.js. */
 export const FILAS_FIRME = 24
 
+/** El concreto de las calles, lineal: un gris medio (155 de 255 sin luz; src/graficos/concreto.js). */
+export const CEMENTO = [0.335, 0.327, 0.302]
+
 /**
  * Dónde es de piedra la calzada (#1003). uFirme trae los dos bordes de la ciudad de la época de las calles
  * (src/firmes.js, px del plano): xy el del oeste y zw el del este, de norte a sur. En ceros, todo es tierra.
@@ -9,7 +12,7 @@ export const FILAS_FIRME = 24
  */
 export const GLSL_FIRMES = /* glsl */ `
   uniform vec4 uFirme[${FILAS_FIRME}];
-  const vec3 CEMENTO = vec3(0.59, 0.575, 0.525);
+  const vec3 CEMENTO = vec3(${CEMENTO.join(', ')});
   float cemento = 0.0;
   float empedrado = 0.0;
   float empedradoEn(vec2 q) {
