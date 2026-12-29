@@ -31,13 +31,18 @@ test('a pie, en 1911, el Puente de Hierro se cruza por el tablero y no por el ca
     cam.jump({ x: centro.x + eje.x * u0 - eje.z * lado, z: centro.z + eje.z * u0 + eje.x * lado, dist: 5, yaw: -rumbo, pitch: 0.5 })
     return { largo }
   }, { cabezas: CABEZAS, lado })
-  const caminar = (pasos) => page.evaluate(({ cabezas, pasos }) => {
-    const { coords, aPie, camera, sueloEn } = window.lab
+  const caminar = (pasos) => page.evaluate(async ({ cabezas, pasos }) => {
+    const { sueloDibujadoEn } = await import('/src/relieve.js')
+    const { coords, aPie, camera, sueloEn, relieveU } = window.lab
+    // la rasante va entre el suelo tal como se dibuja en cada cabeza (src/hitos/material.js), no el del relieve: con la
+    // malla gruesa del render por software se apartan decímetros
+    const { x: ancho, y: alto } = relieveU.uMallaSuelo.value
+    const dibujado = ({ x, z }) => sueloDibujadoEn(sueloEn, coords.hoja, [ancho, alto], x, z)
     const [a, b] = cabezas.map(([px, py]) => coords.aMundo(px, py))
     const largo = Math.hypot(b.x - a.x, b.z - a.z)
     const eje = { x: (b.x - a.x) / largo, z: (b.z - a.z) / largo }
     const centro = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }
-    const [ca, cb] = [sueloEn(a.x, a.z), sueloEn(b.x, b.z)]
+    const [ca, cb] = [dibujado(a), dibujado(b)]
     const muestras = []
     for (let i = 0; i < pasos; i++) {
       aPie.update(0.05)
