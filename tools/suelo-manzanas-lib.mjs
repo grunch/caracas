@@ -204,6 +204,15 @@ const adentroDe = (lados, x, y) => lados.reduce((si, [[ax, ay], [bx, by]]) => (
   (ay <= y) !== (by <= y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !si : si), false)
 
 /**
+ * Los texeles adentro de la unión con sus ocho vecinos también adentro: ahí el borde más cercano es la costura entre dos
+ * piezas pegadas y no un muro, y pasan a estar a BAJO_EL_MURO_M o más.
+ */
+function sinCosturas(distancias, ancho) {
+  const vecinos = [-ancho - 1, -ancho, -ancho + 1, -1, 1, ancho - 1, ancho, ancho + 1]
+  return distancias.map((d, k) => (d > -0.5 && d < BAJO_EL_MURO_M && vecinos.every((v) => distancias[k + v] > 0) ? BAJO_EL_MURO_M : d))
+}
+
+/**
  * La distancia firmada (m) de cada texel a la unión de unos pocos polígonos, cada uno con sus anillos. Recorre solo los
  * alrededores de cada uno: distanciaFirmada mide la hoja entera y aquí costaría un minuto más por paso.
  */
@@ -223,7 +232,7 @@ function distanciaCercana({ ancho, alto, pasoX, pasoY }, caja, poligonos, metro)
       distancias[k] = Math.max(distancias[k], adentroDe(lados, x, y) ? borde : -borde)
     }
   }
-  return distancias
+  return sinCosturas(distancias, ancho)
 }
 
 /**
@@ -243,16 +252,16 @@ export function conCalleDeHitos(campo, caja, recintos, { metro }) {
 
 /**
  * El campo sin la franja verde que asoma entre la calle y las fachadas: el borde de la manzana entra BAJO_EL_MURO_M, y
- * delante de un hito es calle lo que sobra entre ese borde y su recinto. No toca `campo`.
+ * delante de un hito es calle lo que sobra entre ese borde y su recinto si no pasa de FRANJA_MAX_M. Los dos lados del
+ * borde se corren juntos: un salto en el cero dejaría el filo dentado al interpolar. No toca `campo`.
  */
 export function sinFranjaAlPie(campo, caja, recintos, { metro }) {
   const aRecinto = distanciaCercana(campo, caja, recintos.map((p) => [p]), metro)
   const distancias = Float32Array.from(campo.distancias, (d, k) => {
-    if (d <= 0) return d
+    if (d <= 0) return Math.min(d, -BAJO_EL_MURO_M)
     const solar = d - BAJO_EL_MURO_M
-    if (aRecinto[k] >= BAJO_EL_MURO_M || aRecinto[k] <= -DIST_MAX_M) return solar
-    // cuánto está el punto dentro de la franja: cerca del borde de la manzana y cerca del hito; sin saltos, para el filo
-    return Math.min(solar, -Math.min(FRANJA_MAX_M - d, FRANJA_MAX_M + aRecinto[k]))
+    // del borde de la manzana al punto y del punto al recinto: el ancho de la franja
+    return aRecinto[k] < BAJO_EL_MURO_M ? Math.min(solar, d - aRecinto[k] - FRANJA_MAX_M) : solar
   })
   return { ...campo, distancias }
 }

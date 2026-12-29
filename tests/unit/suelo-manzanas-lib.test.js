@@ -168,6 +168,14 @@ describe('la calle entre dos hitos con cuadra propia es calle, no campo', () => 
     expect(esCalle(leer(arreglado, 380, 299, caja))).toBe(true)
   })
 
+  test('un recinto en varias piezas no deja calle en la costura entre ellas', () => {
+    // la misma cuadra partida por x = 380, con las piezas pegadas
+    const piezas = [[[300, 200], [380, 200], [380, 300], [300, 300]], [[380, 200], [460, 200], [460, 300], [380, 300]]]
+    const partido = poner([...piezas, SUR])
+    for (const x of [376, 378, 380, 382, 384]) expect(leer(partido, x, 250, caja), `x=${x}`).toBe(-DIST_MAX_M)
+    expect(esCalle(leer(partido, 380, 299, caja))).toBe(true) // y el muro de afuera sigue igual
+  })
+
   test('las manzanas que siguen en pie no cambian y el campo original no se toca', () => {
     expect(leer(arreglado, 920, 920, caja)).toBe(leer(campo, 920, 920, caja))
     expect(leer(campo, 380, 316, caja)).toBe(-DIST_MAX_M)
@@ -192,6 +200,25 @@ describe('sinFranjaAlPie: ninguna fachada pisa césped por el lado de la calle',
   test('delante del hito, la franja entre el borde de la manzana y la fachada es calle', () => {
     expect(leer(campo, 380, 495, caja)).toBeGreaterThan(0)
     expect(leer(limpio, 380, 495, caja)).toBeLessThan(0)
+  })
+
+  test('un jardín delantero de más de 5 m sigue verde entero, sin rayas', () => {
+    for (const retiro of [7, 9]) {
+      const alFondo = [[340, 420], [420, 420], [420, 500 - 2 * retiro], [340, 500 - 2 * retiro]]
+      const jardin = sinFranjaAlPie(campo, caja, [alFondo], { metro: METRO })
+      for (let m = 3; m < retiro; m++) expect(leer(jardin, 380, 500 - 2 * m, caja), `retiro ${retiro}, a ${m} m`).toBeGreaterThan(0)
+    }
+  })
+
+  test('en un borde inclinado el filo del verde no se dentea: siempre cae adentro, parejo', () => {
+    const [cx, cy, giro] = [400, 400, 3 * Math.PI / 180]
+    const girar = ([x, y]) => [cx + (x - cx) * Math.cos(giro) - (y - cy) * Math.sin(giro), cy + (x - cx) * Math.sin(giro) + (y - cy) * Math.cos(giro)]
+    const inclinada = sinFranjaAlPie(distanciaFirmada([[MANZANA.map(girar)]], caja, { metro: METRO }), caja, [], { metro: METRO })
+    // de afuera hacia adentro, a cada metro del borde, en 60 puntos a lo largo
+    const alLado = (metros) => Array.from({ length: 60 }, (_, k) => leer(inclinada, ...girar([325 + 2.5 * k, 500 - 2 * metros]), caja))
+    expect(Math.max(...alLado(-1))).toBeLessThan(-1)
+    expect(Math.max(...alLado(0))).toBeLessThan(0)
+    expect(Math.min(...alLado(4))).toBeGreaterThan(0.5)
   })
 
   test('el solar de atrás y el resto de la manzana siguen verdes, y la calle no cambia', () => {
