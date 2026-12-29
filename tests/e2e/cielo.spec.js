@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { entrarAlModo } from './entrar-modo.js'
 
-// El cielo de los recorridos (src/cielo.js): al caminar, manejar o volar, papel en tinta y celeste en color; en el
-// mapa, la mesa (src/mesa.js).
+// El cielo (src/cielo.js): papel en tinta y celeste en color, al caminar, manejar o volar y también en el mapa; al
+// alejarse hasta ver la hoja entera se funde con la mesa (src/mesa.js).
 test.use({ viewport: { width: 900, height: 560 } })
 
 /**
@@ -27,14 +27,71 @@ const arriba = (page) => page.evaluate(() => {
   return s.map((v) => v / (px.length / 4))
 })
 
+/** Cuánto cielo se dibuja: 0 (la mesa sola) … 1. */
+const cuanto = (page) => page.evaluate(() => {
+  const { malla } = window.lab.cielo
+  return malla.visible ? malla.material.uniforms.uCuanto.value : 0
+})
+
+/** El color de la esquina de arriba a la izquierda del lienzo en el mapa, con la cámara en `vista`. */
+async function esquina(page, vista) {
+  await page.evaluate((v) => window.lab.cam.jump(v), vista)
+  await page.evaluate(() => new Promise((ok) => { window.lab.pedirCuadro(4); requestAnimationFrame(() => requestAnimationFrame(ok)) }))
+  return page.evaluate(() => {
+    const { renderer, acabado } = window.lab
+    const gl = renderer.getContext()
+    acabado.dibujar()
+    const px = new Uint8Array(4)
+    gl.readPixels(4, gl.drawingBufferHeight - 5, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    return [...px].slice(0, 3)
+  })
+}
+
+// Una prueba por tono y con el lienzo chico: por software, las dos juntas agotaban el tiempo con la máquina cargada
+test.describe('en el mapa', () => {
+  test.use({ viewport: { width: 480, height: 300 } })
+  const MESA = [73, 68, 62] // COLOR_MESA (src/mesa.js)
+  const distanciaALaMesa = (c) => Math.max(...c.map((v, i) => Math.abs(v - MESA[i])))
+  const CERCA = { x: 0, z: 60, dist: 800, yaw: 2.75, pitch: 0.18 }
+
+  for (const [tono, enColor] of [['papel en tinta', false], ['celeste en color', true]]) {
+    test(`de cerca el cielo es ${tono} y al alejarse se funde con la mesa`, async ({ page }) => {
+      await page.goto('/?quieto&sinintro&sinmarcas&sombras=0&contorno=0&grano=0')
+      await page.waitForFunction(() => window.lab?.ready === true)
+      const lado = await page.evaluate((enColor) => {
+        const { alternarColor, ciudad, coords: { hoja } } = window.lab
+        alternarColor(enColor)
+        ciudad.U.uColor.value = enColor ? 1 : 0 // sin esperar la transición
+        return Math.max(hoja.ancho, hoja.alto)
+      }, enColor)
+      const lejos = (veces) => ({ x: 0, z: 0, dist: veces * lado, yaw: 0, pitch: 1.2 })
+
+      const [r, , b] = await esquina(page, CERCA)
+      expect(await cuanto(page)).toBe(1)
+      if (enColor) expect(b - r).toBeGreaterThan(40)
+      else {
+        expect(r).toBeGreaterThan(190)
+        expect(r).toBeGreaterThan(b)
+      }
+      // a mitad del fundido: ni la mesa ni el cielo entero
+      const [, , azulMedio] = await esquina(page, lejos(1.05))
+      expect(await cuanto(page)).toBeCloseTo(0.5, 2)
+      expect(azulMedio).toBeGreaterThan(MESA[2] + 30)
+      expect(azulMedio).toBeLessThan(b - 20)
+      // la hoja entera, apoyada en la mesa
+      expect(distanciaALaMesa(await esquina(page, lejos(1.9)))).toBeLessThanOrEqual(3)
+      expect(await cuanto(page)).toBe(0)
+    })
+  }
+})
+
 for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['volar', 'enAvion']]) {
-  test(`al ${boton} el cielo es papel en tinta, celeste en color, y al volver al mapa se va`, async ({ page }) => {
+  test(`al ${boton} el cielo es papel en tinta, celeste en color, y sigue al volver al mapa`, async ({ page }) => {
     const errores = []
     page.on('pageerror', (e) => errores.push(e.message))
     await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
     await page.waitForFunction(() => window.lab?.ready === true)
     await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })
-    expect(await page.evaluate(() => window.lab.cielo.malla.visible)).toBe(false)
 
     await entrarAlModo(page, { boton, modo }) // `lab.ready` no espera a las casas: el primer toque puede rechazarse
     await expect(page.locator('body')).toHaveClass(new RegExp(`modo-${boton}`))
@@ -48,7 +105,8 @@ for (const [boton, modo] of [['caminar', 'aPie'], ['manejar', 'enCoche'], ['vola
 
     await page.keyboard.press('Escape')
     await expect(page.locator('body')).not.toHaveClass(new RegExp(`modo-${boton}`))
-    expect(await page.evaluate(() => window.lab.cielo.malla.visible)).toBe(false)
+    await page.evaluate(() => window.lab.cam.jump({ x: 0, z: 0, dist: 800, pitch: 0.2 }))
+    await expect.poll(() => cuanto(page), { timeout: 30000 }).toBe(1)
     expect(errores).toEqual([])
   })
 }

@@ -1,7 +1,8 @@
 import { describe, test, expect } from 'vitest'
 import { Color } from 'three'
-import { CIELO, colorDelCielo, brilloDelSol, trazoDelSol, nubosidad, crearCielo, cieloDeModo } from '../../src/cielo.js'
+import { CIELO, colorDelCielo, brilloDelSol, trazoDelSol, nubosidad, crearCielo, cuantoCielo } from '../../src/cielo.js'
 import { vectorSol } from '../../src/luz.js'
+import { COLOR_MESA } from '../../src/mesa.js'
 
 const luminancia = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b
 const unitario = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l) }
@@ -117,13 +118,21 @@ describe('crearCielo', () => {
     expect(malla.material.depthTest).toBe(false)
   })
 
-  test('oculta en el mapa; se muestra al recorrer la ciudad', () => {
+  test('nace oculta; se muestra entera, a medias o nada según cuánto cielo toca', () => {
     const cielo = crearCielo()
+    const { uCuanto } = cielo.malla.material.uniforms
     expect(cielo.malla.visible).toBe(false)
-    cielo.mostrar(true)
-    expect(cielo.malla.visible).toBe(true)
-    cielo.mostrar(false)
-    expect(cielo.malla.visible).toBe(false)
+    cielo.mostrar(1)
+    expect([cielo.malla.visible, uCuanto.value]).toEqual([true, 1])
+    cielo.mostrar(0.4)
+    expect([cielo.malla.visible, uCuanto.value]).toEqual([true, 0.4])
+    cielo.mostrar(0)
+    expect(cielo.malla.visible).toBe(false) // con la mesa sola no se dibuja la cúpula
+  })
+
+  test('lo que no es cielo es el color de la mesa', () => {
+    const { uMesa } = crearCielo().malla.material.uniforms
+    expect(uMesa.value.getHex()).toBe(COLOR_MESA)
   })
 
   test('el sol del cielo es el mismo que el de las sombras', () => {
@@ -134,12 +143,31 @@ describe('crearCielo', () => {
   })
 })
 
-describe('cieloDeModo', () => {
-  test('el cielo se ve caminando, manejando o volando; en el mapa, no', () => {
-    expect(cieloDeModo(['modo', 'modo-caminar'])).toBe(true)
-    expect(cieloDeModo(['modo', 'modo-manejar'])).toBe(true)
-    expect(cieloDeModo(['modo', 'modo-volar'])).toBe(true)
-    expect(cieloDeModo(['listo'])).toBe(false)
+describe('cuantoCielo', () => {
+  const lado = 9300 // m, el lado mayor de la hoja
+  const enMapa = (dist) => cuantoCielo({ recorre: false, dist, lado })
+
+  test('en un recorrido el cielo está entero, sin importar la distancia', () => {
+    for (const dist of [0, 5000, 40000]) expect(cuantoCielo({ recorre: true, dist, lado })).toBe(1)
+  })
+
+  test('en el mapa, de cerca, está entero: detrás de los cerros no se ve la mesa', () => {
+    for (const dist of [40, 800, 4500, 7000]) expect(enMapa(dist)).toBe(1)
+  })
+
+  test('con la hoja entera a la vista queda la mesa sola', () => {
+    for (const dist of [1.3 * lado, 1.9 * lado, 4 * lado]) expect(enMapa(dist)).toBe(0)
+  })
+
+  test('entre una y otra se funde sin saltos y siempre hacia la mesa', () => {
+    let antes = 1
+    for (let dist = 0; dist <= 2 * lado; dist += 50) {
+      const c = enMapa(dist)
+      expect(c).toBeLessThanOrEqual(antes)
+      expect(antes - c).toBeLessThan(0.03)
+      antes = c
+    }
+    expect(enMapa(1.05 * lado)).toBeCloseTo(0.5, 5)
   })
 })
 
