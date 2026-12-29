@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   BANDA_CALLE_M, DIST_MAX_M, EPOCAS_SUELO, M_POR_PX, PLAZA_MAX_M2,
   poligonosDeInforme, cajaDeManzanas, distanciaFirmada, plazasDeEpoca, despejarPlazas, codificar, soloCalles, MEDIA_CALLE_M, metaSueloManzanas,
+  recintosDeHitos, recintosEnCuadraPropia, conCalleDeHitos, sinFranjaAlPie,
 } from '../../tools/suelo-manzanas-lib.mjs'
 
 const METRO = 0.5 // m por px del plano, como el mosaico de 1936
@@ -125,6 +126,126 @@ describe('despejarPlazas', () => {
 
   test('el límite por omisión deja pasar una plaza mayor de ~120 m de lado', () => {
     expect(PLAZA_MAX_M2).toBeGreaterThan(120 * 120)
+  })
+})
+
+describe('la calle entre dos hitos con cuadra propia es calle, no campo', () => {
+  // dos cuadras de 80 × 50 m con una calle de 16 m en medio (y de 300 a 332 px), lejos de toda otra manzana
+  const NORTE = [[300, 200], [460, 200], [460, 300], [300, 300]]
+  const SUR = [[300, 332], [460, 332], [460, 432], [300, 432]]
+  const LEJOS = [[900, 900], [940, 900], [940, 940], [900, 940]]
+  const caja = [100, 100, 1000, 1000]
+  const campo = distanciaFirmada([[LEJOS]], caja, { metro: METRO })
+  const poner = (recintos) => conCalleDeHitos(campo, caja, recintos, { metro: METRO })
+  const arreglado = poner([NORTE, SUR])
+  const esCalle = (d) => d < 0 && d > -BANDA_CALLE_M
+
+  test('sin los hitos la calle queda como campo; con ellos, es calle de lado a lado', () => {
+    expect(leer(campo, 380, 316, caja)).toBe(-DIST_MAX_M)
+    for (const y of [302, 316, 330]) expect(esCalle(leer(arreglado, 380, y, caja)), `y=${y}`).toBe(true)
+  })
+
+  test('alrededor de la cuadra también hay calle, y más allá sigue el campo', () => {
+    expect(esCalle(leer(arreglado, 290, 250, caja))).toBe(true)
+    expect(leer(arreglado, 240, 250, caja)).toBeLessThan(-BANDA_CALLE_M)
+  })
+
+  test('en una calle más ancha que dos bandas no queda una tira verde por el medio', () => {
+    const lejos = SUR.map(([x, y]) => [x, y + 24]) // 28 m entre cuadras
+    const ancha = poner([NORTE, lejos])
+    for (const x of [320, 380, 440]) expect(esCalle(leer(ancha, x, 328, caja)), `x=${x}`).toBe(true)
+  })
+
+  test('si el hito se retiró de su cuadra, el retiro es calle hasta la fachada', () => {
+    // el recinto queda 14 m (28 px) adentro del contorno viejo, como la Universidad desde 1889
+    const recinto = [[300, 200], [460, 200], [460, 272], [300, 272]]
+    const retirado = poner([recinto, SUR])
+    for (const y of [274, 284, 296, 304]) expect(esCalle(leer(retirado, 380, y, caja)), `y=${y}`).toBe(true)
+  })
+
+  test('adentro del recinto (claustros, jardines, plazas) no cambia nada, y al pie del muro no asoma verde', () => {
+    for (const y of [210, 250, 290]) expect(leer(arreglado, 380, y, caja), `y=${y}`).toBe(leer(campo, 380, y, caja))
+    expect(esCalle(leer(arreglado, 380, 299, caja))).toBe(true)
+  })
+
+  test('un recinto en varias piezas no deja calle en la costura entre ellas', () => {
+    // la misma cuadra partida por x = 380, con las piezas pegadas
+    const piezas = [[[300, 200], [380, 200], [380, 300], [300, 300]], [[380, 200], [460, 200], [460, 300], [380, 300]]]
+    const partido = poner([...piezas, SUR])
+    for (const x of [376, 378, 380, 382, 384]) expect(leer(partido, x, 250, caja), `x=${x}`).toBe(-DIST_MAX_M)
+    expect(esCalle(leer(partido, 380, 299, caja))).toBe(true) // y el muro de afuera sigue igual
+  })
+
+  test('las manzanas que siguen en pie no cambian y el campo original no se toca', () => {
+    expect(leer(arreglado, 920, 920, caja)).toBe(leer(campo, 920, 920, caja))
+    expect(leer(campo, 380, 316, caja)).toBe(-DIST_MAX_M)
+    expect(poner([])).toBe(campo)
+  })
+})
+
+describe('sinFranjaAlPie: ninguna fachada pisa césped por el lado de la calle', () => {
+  // una manzana de 100 × 100 m con un hito cuyo frente quedó 3 m (6 px) detrás del borde sur
+  const MANZANA = [[300, 300], [500, 300], [500, 500], [300, 500]]
+  const RECINTO = [[340, 420], [420, 420], [420, 494], [340, 494]]
+  const caja = [200, 200, 600, 600]
+  const campo = distanciaFirmada([[MANZANA]], caja, { metro: METRO })
+  const limpio = sinFranjaAlPie(campo, caja, [RECINTO], { metro: METRO })
+
+  test('la calle entra un poco bajo las casas: el verde empieza adentro', () => {
+    expect(leer(campo, 301, 350, caja)).toBeGreaterThan(0)
+    expect(leer(limpio, 301, 350, caja)).toBeLessThan(0)
+    expect(leer(limpio, 310, 350, caja)).toBeGreaterThan(0)
+  })
+
+  test('delante del hito, la franja entre el borde de la manzana y la fachada es calle', () => {
+    expect(leer(campo, 380, 495, caja)).toBeGreaterThan(0)
+    expect(leer(limpio, 380, 495, caja)).toBeLessThan(0)
+  })
+
+  test('un jardín delantero de más de 5 m sigue verde entero, sin rayas', () => {
+    for (const retiro of [7, 9]) {
+      const alFondo = [[340, 420], [420, 420], [420, 500 - 2 * retiro], [340, 500 - 2 * retiro]]
+      const jardin = sinFranjaAlPie(campo, caja, [alFondo], { metro: METRO })
+      for (let m = 3; m < retiro; m++) expect(leer(jardin, 380, 500 - 2 * m, caja), `retiro ${retiro}, a ${m} m`).toBeGreaterThan(0)
+    }
+  })
+
+  test('en un borde inclinado el filo del verde no se dentea: siempre cae adentro, parejo', () => {
+    const [cx, cy, giro] = [400, 400, 3 * Math.PI / 180]
+    const girar = ([x, y]) => [cx + (x - cx) * Math.cos(giro) - (y - cy) * Math.sin(giro), cy + (x - cx) * Math.sin(giro) + (y - cy) * Math.cos(giro)]
+    const inclinada = sinFranjaAlPie(distanciaFirmada([[MANZANA.map(girar)]], caja, { metro: METRO }), caja, [], { metro: METRO })
+    // de afuera hacia adentro, a cada metro del borde, en 60 puntos a lo largo
+    const alLado = (metros) => Array.from({ length: 60 }, (_, k) => leer(inclinada, ...girar([325 + 2.5 * k, 500 - 2 * metros]), caja))
+    expect(Math.max(...alLado(-1))).toBeLessThan(-1)
+    expect(Math.max(...alLado(0))).toBeLessThan(0)
+    expect(Math.min(...alLado(4))).toBeGreaterThan(0.5)
+  })
+
+  test('el solar de atrás y el resto de la manzana siguen verdes, y la calle no cambia', () => {
+    expect(leer(limpio, 380, 414, caja)).toBeGreaterThan(0)
+    expect(leer(limpio, 460, 490, caja)).toBeGreaterThan(0)
+    expect(leer(limpio, 280, 350, caja)).toBeLessThan(0)
+    expect(leer(limpio, 220, 350, caja)).toBe(leer(campo, 220, 350, caja))
+  })
+})
+
+describe('recintosDeHitos y recintosEnCuadraPropia', () => {
+  const PLANTA = [[110, 110], [170, 110], [170, 170]]
+  const retirada = { id: 'U1', poligono: CUADRADO, limite: CUADRADO, huecos: [], hitos: ['capitolio'] }
+  const hitos = [
+    { id: 'capitolio', nace: 3, muere: 0, planta: [PLANTA], suprime: [CUADRADO] },
+    { id: 'capitolio', nace: 1, muere: 3, planta: [PLANTA], suprime: [] },
+    { id: 'otro', nace: 1, muere: 0, planta: [PLANTA], suprime: [] },
+  ]
+
+  test('el recinto de un hito es su planta y lo que reserva, en la época en que está en pie', () => {
+    expect(recintosDeHitos(hitos, 4)).toEqual([PLANTA, CUADRADO, PLANTA])
+    expect(recintosDeHitos(hitos, 2)).toEqual([PLANTA, PLANTA])
+  })
+
+  test('con cuadra propia, solo los hitos que el informe dice que ocupan una cuadra retirada', () => {
+    expect(recintosEnCuadraPropia({ manzanas: [], retiradasPorHito: [retirada] }, hitos, 4)).toEqual([PLANTA, CUADRADO])
+    expect(recintosEnCuadraPropia({ manzanas: [] }, hitos, 4)).toEqual([])
   })
 })
 

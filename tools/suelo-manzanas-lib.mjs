@@ -175,6 +175,97 @@ export function distanciaFirmada(manzanas, caja, { metro }) {
   return { ancho, alto, pasoX, pasoY, distancias }
 }
 
+/** Cuánto entra la calle bajo el muro (m): casi un texel, para que no asome una franja verde al pie de la fachada. */
+const BAJO_EL_MURO_M = 1.5
+/** La franja que sobra entre el borde de una manzana y la fachada de un hito, si no pasa de esto (m), es calle. */
+const FRANJA_MAX_M = 5
+/**
+ * Alrededor de un hito con cuadra propia la calle llega a DIST_MAX_M y no a BANDA_CALLE_M: entre edificios públicos hay
+ * más de dos bandas (la Universidad quedó unos 14 m detrás de su cuadra de 1772) y sobraba una tira de campo.
+ */
+const CALLE_ANCHA = BANDA_CALLE_M / DIST_MAX_M
+
+/** Los recintos de los hitos en pie en la época e (su planta y lo que reservan); `hitos`, de src/hitos/plantas.js. */
+export function recintosDeHitos(hitos, e) {
+  return hitos.filter((h) => (h.nace ?? 1) <= e && (!h.muere || e < h.muere)).flatMap((h) => [...h.planta, ...(h.suprime ?? [])])
+}
+
+/**
+ * Los recintos, en la época e, de los hitos que ocupan una cuadra entera: el generador la retiró de las manzanas
+ * (`retiradasPorHito`, docs/manzanas-hitos.md).
+ */
+export function recintosEnCuadraPropia(informe, hitos, e) {
+  const ids = new Set((informe.retiradasPorHito ?? []).flatMap((m) => m.hitos ?? []))
+  return recintosDeHitos(hitos.filter((h) => ids.has(h.id)), e)
+}
+
+/** Si (x, y) cae adentro de los anillos, par-impar: un hueco queda afuera. */
+const adentroDe = (lados, x, y) => lados.reduce((si, [[ax, ay], [bx, by]]) => (
+  (ay <= y) !== (by <= y) && x < ax + ((y - ay) / (by - ay)) * (bx - ax) ? !si : si), false)
+
+/**
+ * Los texeles adentro de la unión con sus ocho vecinos también adentro: ahí el borde más cercano es la costura entre dos
+ * piezas pegadas y no un muro, y pasan a estar a BAJO_EL_MURO_M o más.
+ */
+function sinCosturas(distancias, ancho) {
+  const vecinos = [-ancho - 1, -ancho, -ancho + 1, -1, 1, ancho - 1, ancho, ancho + 1]
+  return distancias.map((d, k) => (d > -0.5 && d < BAJO_EL_MURO_M && vecinos.every((v) => distancias[k + v] > 0) ? BAJO_EL_MURO_M : d))
+}
+
+/**
+ * La distancia firmada (m) de cada texel a la unión de unos pocos polígonos, cada uno con sus anillos. Recorre solo los
+ * alrededores de cada uno: distanciaFirmada mide la hoja entera y aquí costaría un minuto más por paso.
+ */
+function distanciaCercana({ ancho, alto, pasoX, pasoY }, caja, poligonos, metro) {
+  const distancias = new Float32Array(ancho * alto).fill(-DIST_MAX_M)
+  const tramo = (valores, paso, n) => [Math.max(0, Math.floor((Math.min(...valores) - DIST_MAX_M) / paso)),
+    Math.min(n - 1, Math.ceil((Math.max(...valores) + DIST_MAX_M) / paso))]
+  for (const anillos of poligonos) {
+    const enMetros = anillos.map((a) => a.map(([x, y]) => [(x - caja[0]) * metro, (y - caja[1]) * metro]))
+    const lados = enMetros.flatMap((a) => a.map((p, k) => [p, a[(k + 1) % a.length]]))
+    const [i0, i1] = tramo(enMetros[0].map(([x]) => x), pasoX, ancho)
+    const [j0, j1] = tramo(enMetros[0].map(([, y]) => y), pasoY, alto)
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const [x, y] = [(i + 0.5) * pasoX, (j + 0.5) * pasoY]
+      const borde = lados.reduce((d, [a, b]) => Math.min(d, alSegmento(x, y, a, b)), DIST_MAX_M)
+      const k = j * ancho + i
+      distancias[k] = Math.max(distancias[k], adentroDe(lados, x, y) ? borde : -borde)
+    }
+  }
+  return sinCosturas(distancias, ancho)
+}
+
+/**
+ * El campo con la calle que rodea a los hitos que ocupan una cuadra entera. Esa cuadra no está en la lista de manzanas
+ * (no lleva casas), y sin ella su calle queda lejos de todo y se pinta de campo: así salía de césped la que va entre el
+ * Capitolio y la Universidad. Adentro del recinto (claustros, jardines, plazas) queda como estaba. No toca `campo`.
+ */
+export function conCalleDeHitos(campo, caja, recintos, { metro }) {
+  if (!recintos.length) return campo
+  const aRecinto = distanciaCercana(campo, caja, recintos.map((p) => [p]), metro)
+  const distancias = Float32Array.from(campo.distancias, (d, k) => {
+    const muro = aRecinto[k] - BAJO_EL_MURO_M
+    return muro < 0 && muro > -DIST_MAX_M ? Math.max(d, muro * CALLE_ANCHA) : d
+  })
+  return { ...campo, distancias }
+}
+
+/**
+ * El campo sin la franja verde que asoma entre la calle y las fachadas: el borde de la manzana entra BAJO_EL_MURO_M, y
+ * delante de un hito es calle lo que sobra entre ese borde y su recinto si no pasa de FRANJA_MAX_M. Los dos lados del
+ * borde se corren juntos: un salto en el cero dejaría el filo dentado al interpolar. No toca `campo`.
+ */
+export function sinFranjaAlPie(campo, caja, recintos, { metro }) {
+  const aRecinto = distanciaCercana(campo, caja, recintos.map((p) => [p]), metro)
+  const distancias = Float32Array.from(campo.distancias, (d, k) => {
+    if (d <= 0) return Math.min(d, -BAJO_EL_MURO_M)
+    const solar = d - BAJO_EL_MURO_M
+    // del borde de la manzana al punto y del punto al recinto: el ancho de la franja
+    return aRecinto[k] < BAJO_EL_MURO_M ? Math.min(solar, d - aRecinto[k] - FRANJA_MAX_M) : solar
+  })
+  return { ...campo, distancias }
+}
+
 /** El nombre de una marca en la época e (el último que rige), como src/marcas.js. */
 function nombreEnEpoca(marca, e) {
   const lista = marca.nombres ?? [[-Infinity, marca.nombre]]
