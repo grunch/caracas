@@ -36,6 +36,7 @@ describe('las calles que tapaban las líneas anteriores a Sosa (#274)', () => {
     ['Los Angelitos–Pilita–Jesús', 'oeste', caja(7160, 7750, 7530, 8060)],
     ['Jesús–La Garita', 'paraiso', caja(7100, 8064, 7170, 8318)],
     ['Guanábano–Amadores', 'pastora', caja(8405, 5200, 8465, 5260)],
+    ['al sur de la Plaza La Pastora', 'pastora', caja(8095, 5000, 8142, 5030)],
     ['Templo de La Pastora–Torrero', 'pastora', caja(7970, 4612, 8060, 4830)],
     ['Negro Primero–La Natividad', 'pastora', caja(7550, 4500, 7718, 4600)],
   ]
