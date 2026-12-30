@@ -65,15 +65,15 @@ export const CUADRO_GUZMAN = Object.freeze({ ancho: 102, fondo: 18.5 })
 
 export const plazaGuzmanBlanco = plaza({
   // Nace en 1889: el plano de Mestre pinta de verde el espacio entre el Capitolio y la Universidad, con la estatua.
-  // Muere en 1936: el plano DCN dibuja ahí una calle, sin plaza ni rótulo.
+  // Muere en 1936: la reemplazó la calle de concreto inaugurada el 7-12-1924 (docs/firmes-1936.md), que el plano DCN ya dibuja.
   id: 'plaza-guzman-blanco', nombre: 'Plaza Guzmán Blanco', marco: MARCO_GUZMAN, cuadro: CUADRO_GUZMAN, nace: 3, muere: 5,
   partes: [{ nace: 3, piso: 'jardin' }],
   fuente: `${P89} (un óvalo verde sin letra entre el Capitolio (1) y la Universidad (3), con un rectángulo en el medio); ${P11} («J Plaza 5 de Julio — O 4.», la J en el espacio entre el Capitolio (1) y la Universidad); ${P36} (una calle entre el «Palacio Federal» y la «Universidad Central», sin plaza ni rótulo); ${LANDAETA_COMERCIO} («La plaza que queda entre el Capitolio y Universidad y Palacio de la Exposición y que se llamó Plaza Gruzmán [sic, OCR] Blanco y después de la Ley […] Actualmente se construye en esta plaza una fuente eléctrica donde estuvo la estatua ecuestre del General Guzmán Blanco»); ${BALLET} (la ecuestre de Guzmán Blanco «fue instalada entre el Capitolio y la Universidad»)`,
   verificar: [
     'El cuadro (102 × 18,5 m) es el espacio entre los hitos del Capitolio y de la Universidad, no un borde leído en un plano; por el este acaba antes de la iglesia de San Francisco, cuyo frente sale unos 8 m al norte del de la Universidad. El óvalo verde de 1889 mide unos 105 × 30 m de bordes y cae unos 15 m más al sur (error del calce de 1889: 7,81 m RMS).',
-    'En 1936 y 1946 no se dibuja: el plano DCN de 1936 pone ahí una calle sin plaza. No se halló cuándo dejó de ser plaza.',
+    'En 1936 y 1946 no se dibuja: la reemplazó una calle de concreto el 7 de diciembre de 1924 (docs/firmes-1936.md).',
     'La estatua ecuestre de Guzmán Blanco y la fuente eléctrica que se construía en 1907 no se dibujan: ninguna fuente da sus medidas. Las fechas de su erección y de sus derribos no concuerdan entre las fuentes reunidas en el issue #393, y el plano de 1889 no dice de qué mes es.',
-    'Que la «5 de Julio» de 1911 sea la antigua Guzmán Blanco sale de que la J del plano está en ese espacio; no se halló la fecha del cambio de nombre ni la del nombre «de la Ley».',
+    'Que la «5 de Julio» de 1911 sea la antigua Guzmán Blanco sale de que la J del plano está en ese espacio; el nombre ya está en el plano de 1897, y no se halló el día del cambio.',
   ],
 })
 

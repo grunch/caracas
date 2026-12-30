@@ -11,6 +11,7 @@ const P46 = 'plano DCN de 1946'
 const BALLET = 'Cámara de Caracas, «El ballet de las estatuas»: https://camaradecaracas.com/la-camara-caracas-y-sus-historias/cronicas-de-la-ciudad/el-ballet-de-las-estatuas/'
 const LANDAETA_COMERCIO = 'Manuel Landaeta Rosales, La antigua calle del Comercio de Caracas (1907): https://archive.org/details/laantiguacallede00land'
 const FAC_COLON = 'Fundación Arquitectura y Ciudad: https://fundaayc.com/2026/05/25/971/'
+const MEZA = 'Beatriz Meza Suinaga, El Palacio Federal Legislativo de Caracas (2015), pp. 150-151: https://es.scribd.com/document/697491205/Capitolio-Federal-de-Venezuela'
 
 export const MARCAS_PLAZAS_ESTATUAS = Object.freeze([
   { id: 'plaza-aclamacion', clase: 'espacio', hito: 'plaza-aclamacion', nace: 3, nivel: 3,
@@ -22,8 +23,8 @@ export const MARCAS_PLAZAS_ESTATUAS = Object.freeze([
   { id: 'plaza-guzman-blanco', clase: 'espacio', hito: 'plaza-guzman-blanco', nace: 3, muere: 5, nivel: 3,
     nombres: [[3, 'Plaza Guzmán Blanco', 'Entre el Capitolio y la Universidad, con la estatua ecuestre de Guzmán Blanco.'],
       [4, 'Plaza 5 de Julio', 'La antigua plaza Guzmán Blanco, después de la Ley.']],
-    fuente: `${P89} (el óvalo verde entre el Capitolio y la Universidad); ${P11} («J Plaza 5 de Julio — O 4.»); los nombres Guzmán Blanco y de la Ley y la estatua ecuestre: ${LANDAETA_COMERCIO}`,
-    dudas: 'Solo se dibuja el suelo: el espacio entre el Capitolio y la Universidad. La estatua ecuestre y la fuente de 1907 no se levantan (sin medidas). Desde 1936 el plano pone ahí una calle, y no se marca.' },
+    fuente: `${P89} (el óvalo verde entre el Capitolio y la Universidad); ${P11} («J Plaza 5 de Julio — O 4.»); los nombres Guzmán Blanco y de la Ley y la estatua ecuestre: ${LANDAETA_COMERCIO}; la calle de 1924: ${MEZA}`,
+    dudas: 'Solo se dibuja el suelo: el espacio entre el Capitolio y la Universidad. La estatua ecuestre y la fuente de 1907 no se levantan (sin medidas). En 1924 la reemplazó una calle, y desde 1936 no se marca.' },
   { id: 'plaza-macuro', clase: 'espacio', hito: 'plaza-macuro', nace: 4, nivel: 3,
     nombres: [[4, 'Plaza Macuro', 'La plaza-bulevar de 1904, con el monumento a Colón.'],
       [5, 'Plaza López', 'El jardín al sur del Cuartel de Bomberos.']],
