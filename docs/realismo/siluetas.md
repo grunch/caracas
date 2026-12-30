@@ -30,7 +30,7 @@ npx vitest run tests/unit/personas
 | Variante | Medio, triángulos | Bytes | Alto, triángulos | Bytes |
 |---|---:|---:|---:|---:|
 | Saco y pantalón | 2112 | 51592 | 4584 | 110594 |
-| Falda | 2402 | 58547 | 5144 | 123894 |
+| Falda | 2178 | 53283 | 4808 | 115998 |
 
 Los bytes son arreglos de vértices e índices en memoria. Faltan el programa,
 las matrices de animación, la gestión del motor y las copias del controlador.
@@ -69,3 +69,8 @@ y una rugosidad por vértice (16 bytes adicionales). Piel, pelo, saco y prenda
 inferior reciben su paleta por semilla. Cada zona tiene sus propios vértices,
 sin muestreo entre prendas ni descarga de imágenes. Los tonos y las canas
 son variaciones gráficas del piloto, sin atribución de edad u oficio.
+
+El estudio sentado de arriba pertenece al prototipo inicial. Durante la revisión
+del ciclo se recortaron las perneras ocultas por la falda y se amplió el ruedo.
+Los recuentos de esta revisión y las vistas de [marcha](../capturas/v04/paso.png)
+y [asiento](../capturas/v04/asiento.png) corresponden al ajuste.
