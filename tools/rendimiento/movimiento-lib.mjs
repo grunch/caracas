@@ -10,6 +10,8 @@ export function resumirMovimiento(cuadros, tareas) {
   if (intervalos.some(t => !valido(t) || t === 0)) throw Error('Intervalo inválido')
   const resultado = {
     dibujos: cuadros.length, intervalo: par(intervalos),
+    intervalosMs: { n: intervalos.length, p50: +percentil(intervalos,.5).toFixed(2),
+      p90: +percentil(intervalos,.9).toFixed(2), p99: +percentil(intervalos,.99).toFixed(2) },
     fps: +(1000 / percentil(intervalos, .5)).toFixed(1),
     tareasLargas: { cantidad: tareas.length, maxMs: Math.max(0, ...tareas) },
   }
