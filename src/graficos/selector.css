@@ -1,0 +1,34 @@
+#detalle-zona {
+  color:var(--tinta);
+  background:var(--papel);
+  width:min(25rem, calc(100vw - 2rem));
+  max-width:none;
+  max-height:calc(100dvh - 2rem);
+  box-sizing:border-box;
+  padding:clamp(12px,4vw,24px);
+  border:1px solid;
+  outline:1px solid #2a221b99;
+  outline-offset:2px;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#detalle-zona::backdrop { background:#1b160f9c }
+#detalle-zona h2 { margin:0 0 12px; font:italic 1.65rem Georgia,serif }
+#detalle-zona fieldset { margin:0; padding:0; min-width:0; border:0 }
+#detalle-zona legend { padding:0; margin-bottom:10px }
+#detalle-zona label {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  line-height:1.35;
+  border-top:1px solid #2a221b50;
+  cursor:pointer;
+  min-height:44px;
+  padding:10px 6px;
+}
+#detalle-zona strong { display:block; font-size:1.075rem }
+#detalle-zona label:has(input:checked) { background:#2a221b0f }
+#detalle-zona input { accent-color:var(--tinta); flex:none; width:18px; height:18px; margin:0 }
+#detalle-zona label:has(:focus-visible), #detalle-zona button:focus-visible { outline:2px solid var(--tinta); outline-offset:2px }
+#detalle-zona [role=status] { line-height:1.4; margin:12px 0 }
+#detalle-zona button { min-height:44px; width:100%; border:0; background:var(--tinta); color:var(--papel); cursor:pointer; font:inherit }

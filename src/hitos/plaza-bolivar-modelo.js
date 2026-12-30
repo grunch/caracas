@@ -116,7 +116,9 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
         rod(g,[dx,0,0],[dx,alto-.015,0],.055,m.hierro);
         rod(g,[dx,0,.38],[dx,alto-.015,.38],.055,m.hierro);
         rod(g,[dx,alto-espesor,0],[dx,alto-espesor,.4],.034,m.hierro);
-        rod(g,[dx,alto-.02,.4],[dx,respaldo+.14,fondoRespaldo],.036,m.hierro);
+        // El hierro se embute desde abajo. Prolongarlo hasta la parte alta
+        // atravesaba en diagonal la cara delantera y dejaba una punta vista.
+        rod(g,[dx,alto-.02,.4],[dx,respaldo-.13,fondoRespaldo+.015],.036,m.hierro);
       }
       tabla(4,respaldo,fondoRespaldo,.32,.1);
     }
