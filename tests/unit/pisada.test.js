@@ -19,7 +19,7 @@ function medir(actor, epoca) {
       return new Vector3().setFromMatrixPosition(m)
     })
   }
-  const duracion = actor.largo / (1.08 + .07 * (actor.k % 5))
+  const duracion = Math.max(.4, actor.largo / (1.08 + .07 * (actor.k % 5)))
   const tramo = duracion + 2.5
   const desfase = actor.k * 3.73 + 8
   const inicio = Math.ceil(desfase / (2 * tramo)) * 2 * tramo - desfase
@@ -46,4 +46,24 @@ test.each([[1,1],[4,6],[4,12]])('los dos zapatos se detienen sin salto en época
 
 test.each([.04, .27, .59, 1.28])('un tramo de %f m termina con ambos pies juntos', largo => {
   medir({ ...reparto(4)[0], largo, giro: -.7 }, 4)
+})
+
+test('durante un apoyo el zapato en el suelo conserva su posición en las cinco tallas', () => {
+  for (const k of [0,1,2,3,4]) {
+    const a = { ...reparto(4)[0], k }
+    const escala = .93 + .025 * k
+    const duracion = a.largo / (1.08 + .07 * k)
+    const inicio = 2 * (duracion + 2.5) - k * 3.73 - 8
+    let pie, ancla, maximo = 0, apoyos = 0
+    for (let i = 1; i < duracion * 60; i++) {
+      const p = caminar(a, inicio + i / 60)
+      const apoyo = -Math.sign(p.fase)
+      if (!apoyo) continue
+      const suelo = p.z + apoyo * p.paso * .29 * escala
+      if (apoyo !== pie) { ancla = suelo; pie = apoyo; apoyos++ }
+      maximo = Math.max(maximo, Math.abs(suelo - ancla))
+    }
+    expect(apoyos).toBeGreaterThan(35)
+    expect(maximo).toBeLessThan(.03)
+  }
 })
