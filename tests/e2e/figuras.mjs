@@ -30,7 +30,7 @@ try {
     simples.iniciar()
     // El mismo encuadre y las mismas dos tallas en las tres orientaciones.
     for (const k of [0, 1]) for (const [j, giro] of [0, Math.PI / 2, Math.PI].entries()) {
-      const x = (k * 3 + j - 2.5) * .7
+      const x = nivel === 4 ? [-1.90, -1.42, -.67, -.08, .50, 1.74][k * 3 + j] : (k * 3 + j - 2.5) * .7
       if (!nivel) {
         simples.actor({ k, tipo: 'persona' }, 4, x, 0, 0, giro, 0, 0, 0)
         continue
