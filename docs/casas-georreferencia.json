@@ -33,15 +33,21 @@
     "resultado": "SIN HUELLA: el símbolo de Razetti no es una planta y los demás planos no dibujan la casa. La marca va sin volumen."
   },
   "casa_vinculo": {
-    "issue": 384,
+    "issue": [384, 1055],
     "esquina_1936": { "Las Gradillas": [9043.0, 6951.0] },
     "wikidata": "Q10861627 (10,505389 N, 66,914139 O) → 9078,1 · 6974,0: el ángulo sureste del cruce, a unos 7,5 m al sur del eje de la calle",
-    "plano_1889": "el ángulo en blanco",
-    "plano_1911": "la manzana gris: Razetti no traza los edificios privados",
-    "plano_1936": "el ángulo en blanco; el rayado de la Casa Natal queda al sur y al este",
-    "plano_1946": "el ángulo en blanco",
-    "marca_px": [9076, 6984],
-    "resultado": "SIN HUELLA. La marca va sin volumen, unos 5 m más adentro de la manzana que el punto de Wikidata."
+    "plano_1772": "la manzana entera en rojo; su esquina noroeste en 9058 · 6976 (calce RMS 18,7 m)",
+    "plano_1843": "la manzana rayada entera; su esquina noroeste en 9054 · 6969 (calce RMS 12,4 m)",
+    "plano_1889": "el ángulo en blanco; esquina en 9058 · 6986 (calce RMS 7,8 m)",
+    "plano_1911": "la manzana gris: Razetti no traza los edificios privados; esquina en 9048 · 6973, prolongando los dos frentes (calce RMS 6,9 m)",
+    "plano_1936": "el ángulo en blanco con un chaflán de unos 6 m; frente norte de 9062 · 6966,5 a 9110 · 6978,5 y frente oeste de 9050,5 · 6971 a 9026 · 7118",
+    "plano_1946": "el ángulo en blanco, sin chaflán; esquina en 9056 · 6978 (calce RMS 2,1 m)",
+    "margen": "entre los planos de 1911, 1936 y 1946 la esquina se mueve hasta 7,5 m (de 1911 a 1936, 5 m); el hito de 1936 va en la línea de las casas del modelo, a 2,5 m (norte) y 1,6 m (oeste) de los frentes leídos en ese plano",
+    "esquina_hito_1911_px": [9060, 6994.9],
+    "esquina_hito_1936_px": [9047.8, 6968.2],
+    "medida_publicada": "31,10 m de frente (hacia Sociedad) × 47,65 m de fondo: Lecuna, 1942, citado por Esteva-Grillet (2022) y, el frente, por Ugalde",
+    "marca_px": [9058.3, 7012],
+    "resultado": "Hito desde 1911 con la fachada de las fotos. Los planos dan la esquina y las líneas de fachada, no la planta de la casa. En 1843 y 1889, solo la marca."
   },
   "michelena": {
     "issue": 382,

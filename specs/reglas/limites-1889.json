@@ -104,12 +104,12 @@
       "regla": "R9",
       "elemento": "casa-vinculo",
       "tipo": "solar vacío",
-      "evidencia": "La marca va en el píxel [9076, 6984] del mosaico de 1936, en el ángulo sureste del cruce de Las Gradillas (esquina [9043, 6951] de tools/geo/esquinas/1936-esquinas.json; Wikidata Q10861627 lo pone en [9078, 6974]). No hay hito que la sostenga: ningún plano del catálogo dibuja la casa (Mestre 1889: el ángulo en blanco; Razetti 1911: la manzana gris, sin edificios privados; DCN 1936 y 1946: el ángulo en blanco). Detalle en docs/casas-georreferencia.json y docs/casas-integracion.md.",
-      "motivo": "Solar vacío (#566): medido con tools/solares-vacios.mjs sobre el release datos-2026-12-05-5d5bf49, el punto no cae sobre ninguna casa genérica en pie (techo ni huella) ni sobre la planta o el recinto de ningún hito en pie. El punto es el de Wikidata corrido unos 5 m hacia dentro de la manzana, y ahí los datos generados tienen calle: la primera casa genérica cubierta queda a 8,5 m, al sur, y moverlo hasta ella lo alejaría más de 13 m del punto de Wikidata (el test de #384 pide menos de 8). Se deja el punto de la fuente y el rótulo sobre la calle; lo que hay que corregir es el ancho de la calle generada en esa esquina, no la marca. La Casa del Vínculo, que pasó a Bolívar en 1788 (recopilación de Carmelo Paiva) y fue casi demolida a fines de los años cuarenta (Prensa Latina), existió en esta época, y dejarla sin nombre sería peor que nombrarla: el rótulo queda sobre la calle generada de la esquina. Se prefiere el rótulo con su incertidumbre declarada antes que inventar un volumen sin fuente.",
-      "cierre": "Una planta o un levantamiento de la casa (por ejemplo, el de la restauración de la Alcaldía y Fundapatrimonio) y una vista fechada con licencia. Con eso el hito se instala y el límite se retira.",
-      "fecha": "2026-12-03",
+      "evidencia": "La marca va en el píxel [9058.3, 7012] del mosaico de 1936, dentro del recinto que su hito ocupa desde 1911. En 1889 no hay hito que la sostenga: el plano de Mestre de 1889 deja la manzana en blanco, y la vista más antigua de la fachada que se halló es la postal de A. Müller, de hacia 1910. Detalle en docs/casas-georreferencia.json y docs/casas-integracion.md.",
+      "motivo": "Solar vacío (#566): medido con tools/solares-vacios.mjs sobre el release datos-2026-12-23-f69917e, el punto no cae sobre ninguna casa genérica en pie (techo ni huella) ni sobre un hito en pie. Cae en el borde oeste de la manzana del modelo, junto a la casa genérica de ese lote. Se elige un punto que sirve para todas las épocas con volumen (1911, 1936 y 1946), en vez de mover la marca de una época a otra. La casa existía (fundación del vínculo de 1784; venta y división en locales de 1858), así que se nombra; levantarla con la fachada de 1910 sería llevar hacia atrás una imagen sin prueba.",
+      "cierre": "Una vista o un levantamiento de la casa anterior a 1889, o el expediente de 1795 (Archivo del Libertador) con su descripción y sus linderos. Con eso el hito puede nacer antes y el límite se retira.",
+      "fecha": "2026-12-30",
       "pr": "https://github.com/grunch/caracas/pull/513",
-      "issue": "https://github.com/grunch/caracas/issues/384"
+      "issue": "https://github.com/grunch/caracas/issues/1055"
     }
   ]
 }

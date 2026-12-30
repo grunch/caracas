@@ -17,6 +17,7 @@ import { parseArgs } from 'node:util'
 import { decodificarPak } from '../src/pak.js'
 import { crearCoords } from '../src/coords.js'
 import { suprimirTechos, zonasDeSupresion } from '../src/hitos/suprimir.js'
+import { depurarCunas1772 } from '../src/manzanas/cunas-1772.js'
 import { hitosConPlanta } from '../src/hitos/plantas.js'
 import { HITOS } from '../src/hitos/datos/index.js'
 import { AÑOS_DE_EPOCA } from '../src/fichas.js'
@@ -34,12 +35,14 @@ const { values: args } = parseArgs({ options: { json: { type: 'string' }, regist
 const leerJson = (ruta) => JSON.parse(readFileSync(ruta, 'utf8'))
 const comoBuffer = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
 const pak = readFileSync('public/datos/ciudad.pak')
-const datos = decodificarPak(comoBuffer(gunzipSync(pak)), {
+const empaquetados = decodificarPak(comoBuffer(gunzipSync(pak)), {
   vertices: Float32Array, techos: Uint32Array, vida: Uint32Array, historia: Uint8Array, historia1946: Uint8Array, marcos: Float32Array,
   alas: Float32Array, vuelos: Uint8Array, paletas: Uint8Array,
 })
 const { plano } = leerJson('public/datos/ciudad.json')
 const coords = crearCoords(plano)
+// sin las cuñas que el visor retira al cargar (#1051): si no, la puerta ve una casa que nadie ve
+const { datos } = depurarCunas1772(empaquetados, plano.metro)
 const ciudad = { ...datos, vida: suprimirTechos(datos, zonasDeSupresion(HITOS)) }
 const preparada = prepararCubiertas(ciudad, coords)
 const ejes1772 = tramosDibujables(leerJson('tools/geo/referencias/1772-calles-1936.json'))

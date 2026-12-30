@@ -157,17 +157,6 @@
     },
     {
       "regla": "R9",
-      "elemento": "casa-vinculo",
-      "tipo": "solar vacío",
-      "evidencia": "La marca va en el píxel [9076, 6984] del mosaico de 1936, en el ángulo sureste del cruce de Las Gradillas (esquina [9043, 6951] de tools/geo/esquinas/1936-esquinas.json; Wikidata Q10861627 lo pone en [9078, 6974]). No hay hito que la sostenga: ningún plano del catálogo dibuja la casa (Mestre 1889: el ángulo en blanco; Razetti 1911: la manzana gris, sin edificios privados; DCN 1936 y 1946: el ángulo en blanco). Detalle en docs/casas-georreferencia.json y docs/casas-integracion.md.",
-      "motivo": "Solar vacío (#566): medido con tools/solares-vacios.mjs sobre el release datos-2026-12-05-5d5bf49, el punto no cae sobre ninguna casa genérica en pie (techo ni huella) ni sobre la planta o el recinto de ningún hito en pie. El punto es el de Wikidata corrido unos 5 m hacia dentro de la manzana, y ahí los datos generados tienen calle: la primera casa genérica cubierta queda a 8,5 m, al sur, y moverlo hasta ella lo alejaría más de 13 m del punto de Wikidata (el test de #384 pide menos de 8). Se deja el punto de la fuente y el rótulo sobre la calle; lo que hay que corregir es el ancho de la calle generada en esa esquina, no la marca. La Casa del Vínculo, que pasó a Bolívar en 1788 (recopilación de Carmelo Paiva) y fue casi demolida a fines de los años cuarenta (Prensa Latina), existió en esta época, y dejarla sin nombre sería peor que nombrarla: el rótulo queda sobre la calle generada de la esquina. Se prefiere el rótulo con su incertidumbre declarada antes que inventar un volumen sin fuente.",
-      "cierre": "Una planta o un levantamiento de la casa (por ejemplo, el de la restauración de la Alcaldía y Fundapatrimonio) y una vista fechada con licencia. Con eso el hito se instala y el límite se retira.",
-      "fecha": "2026-12-03",
-      "pr": "https://github.com/grunch/caracas/pull/513",
-      "issue": "https://github.com/grunch/caracas/issues/384"
-    },
-    {
-      "regla": "R9",
       "elemento": "teatro-calcano",
       "tipo": "hito pendiente",
       "evidencia": "La marca va en el píxel [9065, 7534] del mosaico de 1936, en el lado sur de la Este 6 entre Camejo ([8942,5, 7487]) y Colón ([9206,5, 7543,1], no verificada) de tools/geo/esquinas/1936-esquinas.json, en el frente de la franja roja sin número que el plano de Razetti de 1911 calzado (fuentes/derivados/1911/calzado.tif) dibuja ahí, de unos 11 m de frente; la leyenda dice «Teatro Calcaño.—E. 6.—Camejo á Colón.». La franja se ve en unos 26 m de fondo y más abajo la tapan las letras de la parroquia. Medido sobre datos-2026-12-05-5d5bf49 con tools/cubiertas-lib.mjs, punto dentro de triángulo de techo: en 1911 el punto cae sobre el techo de una casa genérica (techo 838), no en la calle ni en suelo vacío. Plano de Mestre de 1889: fuera de su vida (en construcción en 1898). Detalle en docs/teatros-1911-georreferencia.json.",

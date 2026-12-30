@@ -180,16 +180,14 @@ describe('Casona Anauco Arriba de San Bernardino, de 1843 a 1946 (#385)', () => 
   })
 })
 
-describe('Colegio Chaves y Casa del Vínculo: marcas sin volumen (#378, #384)', () => {
+describe('Colegio Chaves: marca sin volumen (#378); Casa del Vínculo: marca con hito desde 1911 (#384, #1055)', () => {
   const marca = (id) => MARCAS.find((m) => m.id === id)
 
-  test('no hay hito: ningún plano dibuja su huella', () => {
-    for (const id of ['colegio-chaves', 'casa-vinculo']) {
-      expect(HITOS.some((h) => h.id === id), id).toBe(false)
-      expect(marca(id).hito, id).toBeUndefined()
-      expect(marca(id).alto, id).toBeUndefined()
-      expect(marca(id).dudas, id).toMatch(/Sin huella/)
-    }
+  test('el Colegio Chaves no tiene hito: ningún plano dibuja su huella', () => {
+    expect(HITOS.some((h) => h.id === 'colegio-chaves')).toBe(false)
+    expect(marca('colegio-chaves').hito).toBeUndefined()
+    expect(marca('colegio-chaves').alto).toBeUndefined()
+    expect(marca('colegio-chaves').dudas).toMatch(/Sin huella/)
   })
 
   test('el Colegio Chaves vive de 1843 a 1946 y cae al norte de la Oeste 1, entre Llaguno y Carmelitas', () => {
@@ -209,16 +207,22 @@ describe('Colegio Chaves y Casa del Vínculo: marcas sin volumen (#378, #384)', 
     expect(FICHAS['colegio-chaves'].hoy).toMatch(/1953/)
   })
 
-  test('la Casa del Vínculo vive de 1843 a 1936, en el ángulo sureste de Las Gradillas', () => {
+  test('la Casa del Vínculo se nombra de 1843 a 1946, en el ángulo sureste de Las Gradillas, y tiene volumen desde 1911', () => {
     const [normal] = normalizarMarcas([marca('casa-vinculo')], { hitos: HITOS, coords })
-    for (const e of [1, 6]) expect(vivaEn(normal, e), `época ${e}`).toBe(false)
-    for (const e of [2, 3, 4, 5]) expect(vivaEn(normal, e), `época ${e}`).toBe(true)
+    expect(MARCAS.filter((m) => m.id === 'casa-vinculo')).toHaveLength(1)
+    expect(vivaEn(normal, 1)).toBe(false)
+    for (const e of [2, 3, 4, 5, 6]) expect(vivaEn(normal, e), `época ${e}`).toBe(true)
+    expect(HITOS.find((h) => h.id === 'casa-vinculo').nace).toBe(4)
     const { gradillas, wikidata } = LECTURAS.vinculo
     const p = [marca('casa-vinculo').x, marca('casa-vinculo').y]
     expect(p[0]).toBeGreaterThan(gradillas[0])
     expect(p[1]).toBeGreaterThan(gradillas[1])
-    expect(metros(p, wikidata)).toBeLessThan(8)
-    expect(FICHAS['casa-vinculo'].textos[0][1]).toMatch(/1788/)
+    // el punto de Wikidata cae en el cruce; el de la marca, dentro del recinto del hito en todas sus épocas
+    expect(metros(p, wikidata)).toBeLessThan(25)
+    const { textos, dudas } = FICHAS['casa-vinculo']
+    expect(textos.map(([e]) => e)).toEqual([2, 3, 4, 5, 6])
+    expect(textos[0][1]).toMatch(/1788/)
+    expect(dudas).toMatch(/estimados/)
   })
 
   test('Michelena (#382) y Bello (#383) no se marcan: no se sabe el ángulo de su esquina', () => {
