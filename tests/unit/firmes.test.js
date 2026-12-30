@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { CIUDAD_1772, filasDeFirme } from '../../src/firmes.js'
 import { FILAS_FIRME, GLSL_FIRMES } from '../../src/shader/firmes.js'
+import { esDePiedra } from './firmes-ayuda.js'
 import { GLSL_SUELO } from '../../src/shader/suelo.js'
 import { instalarPavimentos } from '../../src/graficos/pavimentos.js'
 import { crearMaterialCiudad } from '../../src/material.js'
@@ -11,18 +12,6 @@ const leer = (f) => JSON.parse(readFileSync(new URL(`../../tools/geo/referencias
 const cauces = leer('1772-cauces.json')
 const eje = (id) => cauces.cauces.find((c) => c.id === id).eje
 const METRO = cauces.metro
-/** empedradoEn del shader, con las mismas cuentas sobre las mismas filas; sin el filo suave. */
-const esDePiedra = (filas) => ([x, y]) => {
-  const f = (i, k) => filas[4 * i + k]
-  const borde = (k) => {
-    let en = f(0, k)
-    for (let i = 1; i < FILAS_FIRME; i++) {
-      en += (f(i, k) - f(i - 1, k)) * Math.min(1, Math.max(0, (y - f(i - 1, k + 1)) / Math.max(f(i, k + 1) - f(i - 1, k + 1), 1)))
-    }
-    return en
-  }
-  return Math.min(y - f(0, 3), x - borde(0), borde(2) - x) > 0
-}
 const entreQuebradas = esDePiedra(filasDeFirme(1772))
 const aSegmento = ([x, y], [ax, ay], [bx, by]) => {
   const dx = bx - ax, dy = by - ay
