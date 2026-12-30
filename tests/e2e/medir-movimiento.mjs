@@ -1,4 +1,4 @@
-// node tests/e2e/medir-movimiento.mjs http://localhost:4173/ directorio corridas
+// node tests/e2e/medir-movimiento.mjs http://localhost:4173/ directorio corridas [completo|liviano|minimo]
 // Chromium con GPU, sobre un build con datos completos. Cada corrida usa un contexto frío.
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -10,7 +10,10 @@ import { leerBotonera } from './capturas-epocas-lib.mjs'
 import { entrarAlModo } from './entrar-modo.js'
 import { inventarioVram } from './inventario-vram.mjs'
 
-const [url, salida, n = '5'] = process.argv.slice(2)
+import { PERFILES } from '../../tools/capturas-referencia-lib.mjs'
+
+const [url, salida, n = '5', perfil = 'completo'] = process.argv.slice(2)
+assert(Object.hasOwn(PERFILES, perfil), "Perfil de movimiento desconocido")
 assert(url && salida && Number.isSafeInteger(+n) && +n >= 1, 'Se esperan URL, directorio y número de corridas')
 const vistas = {
   centro: { x: 0, z: 0, dist: 1500, yaw: 0, pitch: .8 },
@@ -21,6 +24,19 @@ const vistas = {
 // Cronometrar el callback que efectivamente termina en acabado.dibujar. No forzar
 // cuadros en reposo ni esperar a la GPU con readPixels durante el movimiento.
 function instrumentar() {
+  // Coste de las llamadas en CPU. El controlador puede compilar de forma asíncrona.
+  const prototipo = WebGL2RenderingContext.prototype
+  const compilacion = window.compilacion = { llamadas: 0, ms: 0 }
+  for (const metodo of ['compileShader', 'linkProgram']) {
+    const original = prototipo[metodo]
+    prototipo[metodo] = function (...args) {
+      const inicio = performance.now()
+      try { return original.apply(this, args) } finally {
+        compilacion.llamadas++
+        compilacion.ms += performance.now() - inicio
+      }
+    }
+  }
   const pedir = window.requestAnimationFrame.bind(window)
   let entrada, subir = 0, siguiendo = false
   window.requestAnimationFrame = fn => pedir(t => {
@@ -72,7 +88,7 @@ async function medir(p, vista) {
     const origen = posicion()
     const inicio = performance.now()
     const desde = r.cuadros.length
-    for (let i = 1; i <= 90; i++) {
+    for (let i = 1; i <= 150; i++) {
       if (v) {
         lab.cam.jump({ ...v, yaw: v.yaw + i * .002 })
         lab.pedirCuadro(1)
@@ -118,7 +134,7 @@ async function corrida(b, indice) {
   await contexto.addInitScript(instrumentar)
   // prepararSitio adelanta la ola hasta 100 km para las capturas. Esa ola vuelve
   // durante varios segundos y falsearía la medición de reposo de la primera época.
-  await p.goto(url + '?sinsw&pesado')
+  await p.goto(url + '?sinsw&' + PERFILES[perfil])
   await p.getByRole('button', { name: 'Entrar', exact: true }).click({ timeout: 90000 })
   await p.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.relieve &&
     window.lab.lineaDeTiempo && window.lab.ciudad.U.uOla.value > 0, null, { timeout: 180000 })
@@ -134,6 +150,8 @@ async function corrida(b, indice) {
     return gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)
   })
   assert(!/swiftshader|llvmpipe/i.test(gpu), 'Se requiere GPU')
+  const efectivo = await p.evaluate(() => window.lab.minimo ? 'minimo' : window.lab.liviano ? 'liviano' : 'completo')
+  assert.equal(efectivo, perfil)
   const filas = []
   for (const año of [1772, 1946]) {
     await ponerEpocaDeToma(p, { año }, datos)
@@ -162,8 +180,28 @@ async function corrida(b, indice) {
     }
   }
   assert.deepEqual(errores, [])
+  // Leer los uniformes después de medir. Consultar el programa puede bloquear la CPU.
+  const diagnostico = await p.evaluate(() => {
+    const { renderer } = window.lab
+    const gl = renderer.getContext()
+    const tipos = new Set([gl.SAMPLER_2D, gl.SAMPLER_CUBE, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_3D,
+      gl.SAMPLER_2D_ARRAY, gl.SAMPLER_2D_ARRAY_SHADOW, gl.SAMPLER_CUBE_SHADOW,
+      gl.INT_SAMPLER_2D, gl.INT_SAMPLER_3D, gl.INT_SAMPLER_CUBE, gl.INT_SAMPLER_2D_ARRAY,
+      gl.UNSIGNED_INT_SAMPLER_2D, gl.UNSIGNED_INT_SAMPLER_3D, gl.UNSIGNED_INT_SAMPLER_CUBE, gl.UNSIGNED_INT_SAMPLER_2D_ARRAY])
+    const cantidades = renderer.info.programs.map(({program}) => {
+      let total = 0
+      const n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+      for (let i = 0; i < n; i++) {
+        const uniforme = gl.getActiveUniform(program, i)
+        if (uniforme && tipos.has(uniforme.type)) total += uniforme.size
+      }
+      return total
+    })
+    return { programas: cantidades.length, muestreadoresActivosMax: Math.max(0,...cantidades),
+      limiteCombinado: gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS), compilacionCPU: window.compilacion }
+  })
   await contexto.close()
-  return { indice, gpu, navegador: b.version(), filas }
+  return { indice, gpu, perfil, diagnostico, navegador: b.version(), filas }
 }
 
 mkdirSync(salida, { recursive: true })
