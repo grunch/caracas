@@ -11,8 +11,15 @@ estos tiempos para promover automáticamente un equipo. Contrastar con corridas 
 
 ## Reproducción
 
-Tras instalar dependencias, obtener los datos completos y ejecutar el build del commit de base,
-iniciar `node tools/rendimiento/servir.mjs dist --puerto 5265`. En otra terminal:
+Hacen falta dos checkouts con sus dependencias, porque el instrumento de movimiento con perfiles es posterior
+a la base:
+
+- **El sitio medido**, en `e05129e0` con los datos completos de ese release: `npx vite build` y
+  `node tools/rendimiento/servir.mjs dist --puerto 5265`.
+- **El instrumento**, en `031bb7e9e` o posterior: todos los `node tests/e2e/…` de esta hoja. En `e05129e0`,
+  `medir-movimiento.mjs` ignora el perfil sin avisar y mide siempre el completo, con 90 cuadros por vista.
+
+En otra terminal, desde el checkout del instrumento:
 
 ```sh
 set -e
@@ -182,6 +189,8 @@ y los del service worker.
 ## Desplazamientos
 
 Se registraron 149 intervalos entre 150 dibujos por vista en Chromium a 1280 × 720. Cada celda de tiempos es la mediana de los tres percentiles independientes en ms. La columna de reposo enumera los dibujos durante un segundo tras 1,5 s de espera. El guion indica ausencia de medición. Los niveles forzados conservan la misma GPU.
+
+Desde el checkout del instrumento, con el sitio de `e05129e0` servido como en [Reproducción](#reproducción):
 
 ~~~sh
 for perfil in completo liviano minimo; do

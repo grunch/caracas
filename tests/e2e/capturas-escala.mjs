@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { formatos, planEscala, semilla, validarToma } from '../../tools/escala-lib.mjs'
 import { parametrosDeUrl } from '../../tools/capturas-referencia-lib.mjs'
-import { abrirPagina, argumentosDeChromium, fotografiar, leerGpu, ponerCamara, ponerEpocaDeToma,
+import { abrirPagina, argumentosDeChromium, esperarDetalle, fotografiar, leerGpu, ponerCamara, ponerEpocaDeToma,
   ponerModo, prepararSitio } from './capturas-referencia-pagina.mjs'
 
 const [url, carpeta, ...args] = process.argv.slice(2)
@@ -31,7 +31,8 @@ try {
     }
     await ponerCamara(pagina, toma)
     await pagina.evaluate(t => window.lab.detalleColonial.fijarTiempo(t), toma.t)
-    await pagina.waitForFunction(() => !window.lab.detalleColonial.cuenta.pendientes, null, { timeout: 90000 })
+    // Con el reloj y la cámara fijos, la cola vacía no vuelve a llenarse: vale para el PNG y para el manifiesto.
+    await esperarDetalle(pagina)
     const archivo = toma.id + '.png'
     const { png, entrada } = await fotografiar(pagina, red, {
       ...toma, archivo, escena: toma.lugar, epoca: { indice: toma.epoca, año },

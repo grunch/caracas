@@ -684,8 +684,8 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V00.1 | [Registrar el plan y fijar el alcance del piloto](https://github.com/grunch/caracas/issues/1114) | — | Las 55 filas coinciden con GitHub y los ejemplos corren en un clon con dependencias | ✅ PR #1169 |
 | T82.V00.2 | [Reunir referencias por época y definir una guía de proporciones](https://github.com/grunch/caracas/issues/1115) | T82.V00.1 | Hay procedencia, licencia e incertidumbre por rasgo y época | ✅ PR #1170 |
-| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | 🔄 PR #1173 |
-| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | 🔄 PR #1174 |
+| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | ✅ PR #1173 |
+| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | ✅ PR #1174 |
 
 ### [V01 · Perfiles de calidad y carga progresiva](https://github.com/grunch/caracas/issues/1103)
 
