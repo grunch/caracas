@@ -208,6 +208,11 @@ describe('revisiones', () => {
     // GitHub omite el parche de un archivo grande: no se puede descartar un test ahí
     expect(revisarFixConTest([archivo('tests/unit/x.test.js', { parche: null })], true).paso).toBe(true)
   })
+  it.each(['T82.V00.2', 'T82.V11.4', 'T82.G14.3', 'T33j.6f'])('el triaje indica la fila completa %s', id => {
+    const s = secciones(cuerpo({ 'Issue o tarea': 'Closes #12\nTarea: ' + id }))
+    const r = revisarPlan(s, [archivo('src/techos.js')], cfg)
+    expect(r.motivos[0]).toContain('`' + id + '`')
+  })
   it('plan: si nombra una tarea, el diff actualiza su fila', () => {
     const s = secciones(cuerpo({ 'Issue o tarea': 'Closes #12\nTarea: T33j.6f' }))
     expect(revisarPlan(s, [archivo('src/techos.js')], cfg).paso).toBe(false)
