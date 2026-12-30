@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { planEscala, semilla, validarToma } from '../../tools/escala-lib.mjs'
 import { parametrosDeUrl } from '../../tools/capturas-referencia-lib.mjs'
-import { abrirPagina, prepararSitio, ponerEpocaDeToma, ponerModo, ponerCamara } from './capturas-referencia-pagina.mjs'
+import { abrirPagina, esperarDetalle, prepararSitio, ponerEpocaDeToma, ponerModo, ponerCamara } from './capturas-referencia-pagina.mjs'
 
 test('el peatón de la plaza vuelve al mismo apoyo después de girar', async ({ browser, baseURL }) => {
   test.setTimeout(240000)
@@ -14,7 +14,7 @@ test('el peatón de la plaza vuelve al mismo apoyo después de girar', async ({ 
     await ponerCamara(pagina, parada)
     async function observar(toma) {
       await pagina.evaluate(t => window.lab.detalleColonial.fijarTiempo(t), toma.t)
-      await pagina.waitForFunction(() => !window.lab.detalleColonial.cuenta.pendientes)
+      await esperarDetalle(pagina)
       const estado = await pagina.evaluate(async () => {
         const { detalleColonial: d, ciudad } = window.lab
         await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))
