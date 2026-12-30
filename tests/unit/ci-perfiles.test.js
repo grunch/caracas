@@ -29,13 +29,22 @@ test('cambiar la base al mismo SHA invalida el diff de la pila', async () => {
     : { ...pr, base: { ...base, ref: 'main' } })).rejects.toThrow(/Cambió/)
 })
 
-test('solo documentación da paso al perfil sin navegador', () => {
-  const doc = ['AGENTS.md', 'README.md', 'docs/ci-playwright.md', 'specs/07-plan-de-implementacion.md']
-  expect(decidir(clasificar(doc), main)).toEqual({ perfil: 'documentacion', archivos: [], tandas: [] })
-  expect(decidir(clasificar(doc, ['anterior.md']), main).perfil).toBe('completo')
-  for (const ruta of ['src/main.js', 'fuentes/imagenes/README.md', 'docs/capturas/cambio.png', 'tools/ci/plan.mjs']) {
-    expect(decidir(clasificar([...doc, ruta]), main).perfil).toBe('completo')
+test('un PR que solo toca Markdown, en cualquier carpeta, no abre el navegador', () => {
+  const doc = ['AGENTS.md', 'README.md', 'CONTRIBUTING.md', 'docs/ci-playwright.md', 'docs/mediciones/a.md',
+    'specs/07-plan-de-implementacion.md', 'specs/13-reglas-de-construccion.md', 'fuentes/imagenes/README.md',
+    '.github/pull_request_template.md', 'tools/geo/README.md']
+  const sinNavegador = { perfil: 'documentacion', archivos: [], tandas: [] }
+  expect(decidir(clasificar(doc), main)).toEqual(sinNavegador)
+  for (const ruta of doc) expect(decidir(clasificar([ruta]), main), ruta).toEqual(sinNavegador)
+  // Borrar o mover un .md también es solo documentación. Los tests que lo leen corren igual.
+  expect(decidir(clasificar([...doc, 'docs/anterior.md'], ['docs/anterior.md']), main)).toEqual(sinNavegador)
+  for (const ruta of ['src/main.js', 'docs/capturas/cambio.png', 'docs/evidencias/a.json', 'tools/ci/plan.mjs',
+    'docs/nota.md.js', 'docs/nota.mdx', 'README']) {
+    expect(decidir(clasificar([...doc, ruta]), main).perfil, ruta).toBe('completo')
   }
+  // Un archivo de código que se renombra a .md no pasa por documentación.
+  expect(decidir(clasificar(['docs/a.md', 'src/a.js'], ['src/a.js']), main).perfil).toBe('completo')
+  expect(decidir(clasificar(doc), { ...main, CI_FORZAR: 'true' }).perfil).toBe('completo')
 })
 
 test('dos tandas preliminares cubren la base, el área y cada spec modificada', () => {
