@@ -176,6 +176,19 @@ it('los dieciséis soportes entran por debajo del respaldo sin atravesar ninguna
         altura = Math.max(altura, v.y)
         if (v.y >= caja.min.y) expect(caja.containsPoint(v)).toBe(true)
       }
+      // En un cilindro los anillos extremos pueden quedar por dentro,
+      // pero la generatriz inclinada puede haber cortado antes el frente.
+      const indices = pieza.geometry.index
+      const w = new Vector3()
+      for (let i=0; i<indices.count; i++) {
+        const j = i%3 === 2 ? i-2 : i+1
+        v.fromBufferAttribute(position,indices.getX(i)).applyMatrix4(pieza.matrix)
+        w.fromBufferAttribute(position,indices.getX(j)).applyMatrix4(pieza.matrix)
+        if ((v.y < caja.min.y) === (w.y < caja.min.y)) continue
+        v.lerp(w,(caja.min.y-v.y)/(w.y-v.y))
+        expect(v.z).toBeGreaterThan(caja.min.z)
+        expect(v.z).toBeLessThan(caja.max.z)
+      }
       expect(altura).toBeGreaterThan(caja.min.y + .02)
       total++
     }
