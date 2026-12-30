@@ -23,7 +23,7 @@ const TEST_PY = /^\+\s*def test_/
 const IMAGEN = /!\[[^\]]*\]\([^)\s]+[^)]*\)|<img\s[^>]*src=/gi
 const ENLACE = /https?:\/\/\S+/
 const MAIN = /(^|[^\w-])main([^\w-]|$)/i
-const TAREA = /\bT\d+[a-z]?(\.\d+[a-z]?)?\b/
+const TAREA = /\bT\d+[a-z]?(?:\.[A-Z\d]+[a-z]?)*\b/
 
 const revision = (nombre, motivos = []) => ({ nombre, paso: motivos.length === 0, motivos, omitida: false })
 const omitir = (r) => ({ ...r, paso: true, motivos: [], omitida: true })
