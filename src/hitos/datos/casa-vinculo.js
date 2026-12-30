@@ -127,9 +127,17 @@ const de1911 = [
   vanos(1911, 33, FIN_LOTE, DE_1911, { n: 5, ancho: 1.3, alto: 2.8 }),
 ]
 
-// Desde 1936 la fila de casas del plano DCN va delante de ese lote: el hito toma las tres que pisa y lo de atrás queda
+// Desde 1936 la fila de casas del plano DCN va delante de ese lote, que seguía en pie detrás: dos fachadas en la misma
+// esquina. El hito toma las tres casas que pisa y el lote entero, de `s` 11,6 a 39,8 m, y lo llena con el fondo de la casa
+// y dos vecinas sin detalle.
 const FIN_FILA = 33.9
-const LOTE_1936 = [...cuerpos(1936), rect(FRENTE_NORTE, VECINA.hasta[1936], 0, VECINA.fondo), rect(0, CRUJIA, FRENTES[1936], FIN_FILA)]
+const VIEJO = Object.freeze({ e1: 60, s0: 11.6, s1: 39.8 })
+const FONDOS_1936 = Object.freeze({
+  casa: [CRUJIA, FONDO_LECUNA, 20.3, FRENTES[1936]], ala: [39, FONDO_LECUNA, VIEJO.s0, 20.3],
+  sur: [CRUJIA, VIEJO.e1, FIN_FILA, VIEJO.s1], este: [50, VIEJO.e1, VIEJO.s0, FIN_FILA],
+})
+const LOTE_1936 = [...cuerpos(1936), rect(FRENTE_NORTE, VECINA.hasta[1936], 0, VECINA.fondo), rect(0, CRUJIA, FRENTES[1936], FIN_FILA),
+  ...Object.values(FONDOS_1936).map((f) => rect(...f))]
 const de1936 = [
   casa(1936, DESDE_1936, { muro: TONO.MURO_1936, toldos: { norte: false, esquina: true, oeste: [0, 1, 2, 3, 4, 5, 6] }, letrero: false }),
   // la joyería: el piso alto y el tejado que asoma sobre la balaustrada (figs. 3 a 5)
@@ -137,10 +145,14 @@ const de1936 = [
   vanos(1936, FRENTE_NORTE, VECINA.hasta[1936], DESDE_1936, { n: 2, ancho: 2.6, alto: 3 }),
   vanos(1936, FRENTE_NORTE, VECINA.hasta[1936], DESDE_1936, { n: 2, ancho: 1.2, alto: 2.5, y: 4.4 }),
   bloque(1936, [0, CRUJIA, FRENTES[1936], FIN_FILA], DESDE_1936, { ...vecina, por: 'oeste', alto: 4.8, altoTecho: 1.8 }),
+  bloque(1936, FONDOS_1936.casa, DESDE_1936, interior),
+  bloque(1936, FONDOS_1936.ala, DESDE_1936, { ...interior, por: 'oeste' }),
+  bloque(1936, FONDOS_1936.sur, DESDE_1936, interior),
+  bloque(1936, FONDOS_1936.este, DESDE_1936, { ...interior, por: 'oeste' }),
 ]
 
 const recinto1911 = aPx(1911, [rect(0, FIN_LOTE, 0, FRENTES[1911])])
-const recinto1936 = aPx(1936, [rect(0, CRUJIA, 0, FIN_FILA), rect(CRUJIA, VECINA.hasta[1936], 0, VECINA.fondo)])
+const recinto1936 = aPx(1936, [rect(0, CRUJIA, 0, FIN_FILA), rect(CRUJIA, VECINA.hasta[1936], 0, VECINA.fondo), rect(CRUJIA, VIEJO.e1, VIEJO.s0, VIEJO.s1)])
 const porEpoca = [...recinto1911.map((poligono) => ({ ...DE_1911, poligono })), ...recinto1936.map((poligono) => ({ ...DESDE_1936, poligono }))]
 
 const PAPEL = 'Roldán Esteva-Grillet, Papel Literario de El Nacional, 13-11-2022, pp. 6–8: https://lawebdelasalud.com/wp-content/uploads/2022/11/PDF-PAPEL-LITERARIO-2022-NOVIEMBRE-13.pdf#page=6'
@@ -166,7 +178,7 @@ export const casaVinculo = Object.freeze({
     'Por el frente norte la casa tiene un solo vano, como en las fotos; lo que sigue son casas vecinas (la primera, después Joyería París, con el piso alto que Esteva-Grillet fecha en 1927). Van como volúmenes sin detalle y no llevan su nombre. Esteva-Grillet la llama casa aledaña en 2022, y en 2026 la cuenta entre los ocho locales de la casa original: no está resuelto.',
     'Los siete vanos del frente oeste son una hipótesis: salen de repetir el ancho de los dos que se ven en la foto coloreada. Con el del norte dan ocho, que son las ventanas que Esteva-Grillet (2026) le cuenta a la casa cuando se dividió en 1858; Ugalde cita doce locales en 1942.',
     'Colores estimados: las fotos son en blanco y negro o coloreadas después. Se ve el muro más claro en la de Müller y oscuro, con molduras claras, en las siguientes.',
-    'Techo y patio de hipótesis: las fotos solo muestran la balaustrada. El tejado bajo sale de la maqueta de Ruth Neumann López (1978); el patio de 1911, del recuerdo de Mariana Camacho sobre 1827, que no prueba la planta de 1911. En 1936 y 1946 el fondo del lote queda con las casas genéricas del modelo.',
+    'Techo y patio de hipótesis: las fotos solo muestran la balaustrada. El tejado bajo sale de la maqueta de Ruth Neumann López (1978); el patio de 1911, del recuerdo de Mariana Camacho sobre 1827, que no prueba la planta de 1911. En 1936 y 1946 el fondo de la casa (hasta los 47,65 m de Lecuna) y las dos casas que lo rodean son volúmenes supuestos: reemplazan la casa genérica heredada de 1772, que quedaba detrás de la nueva con otra fachada.',
     '1946: la medida de 1942 y la foto de ca. 1950 (fig. 5) la muestran en pie antes y después. Se dibuja igual que en 1936 por continuidad; no hay foto fechada de ese año.',
     'La maqueta pone balaustrada solo en la esquina y pretil liso en el resto del frente oeste; las fotos (figs. 3 y 5) la muestran seguir hacia Sociedad, y así va. Los anuncios del techo no se dibujan.',
   ],

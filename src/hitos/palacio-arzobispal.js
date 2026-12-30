@@ -1,10 +1,11 @@
 import { crearPalacioArzobispal, ENVOLVENTE, CUBIERTAS } from './palacio-arzobispal-modelo.js'
+import { PLANTA_ARZOBISPAL } from './palacio-arzobispal-datos.js'
 import { MAT } from './lienzo.js'
 
 const COMPONENTES = ['todo', 'comun', 'epoca']
 
 /** Las mallas del modelo que entran en un componente: 'epoca' (fachadas, muros con su color y cubiertas, que
- * cambian entre la envolvente colonial y la de 1876–1877), 'comun' (los patios, iguales en todas las fechas) o
+ * cambian entre la envolvente colonial y la de 1876–1877), 'comun' (el patio, igual en todas las fechas) o
  * 'todo'. Sin los grupos con nombre, lo común se tragaría la envolvente y quedaría duplicada entre épocas. */
 export function piezasDelArzobispal(edificio, componente = 'todo') {
   if (!COMPONENTES.includes(componente)) throw new RangeError(`componente desconocido del Palacio Arzobispal: ${componente}`)
@@ -26,12 +27,14 @@ export function piezasDelArzobispal(edificio, componente = 'todo') {
 }
 
 /** Lleva el estudio del Palacio Arzobispal al lienzo común de hitos.
- * Frente +Z del estudio → −a (oeste, la plaza); +X (la fachada lateral) → +b (sur, la calle de Gradillas a
- * San Jacinto). El origen es el centro del palacio. Vida, tinta, relieve y sombras los aporta el lienzo.
+ * Frente +Z del estudio → −b (norte, la plaza); −X (la fachada lateral) → +a (este, la calle de Gradillas a
+ * Sociedad). El origen del hito es el pie de la fachada, en su medio, como en el Palacio Municipal: el lienzo apoya todo el
+ * edificio en la cota de ese punto y el suelo baja hacia el sur; con el centro de la casa, la planta baja se hundía
+ * medio metro en la plaza. Vida, tinta, relieve y sombras los aporta el lienzo.
  */
 export function palacioArzobispal(p, { anio, componente = 'todo' }) {
   const { edificio } = crearPalacioArzobispal({ anio, nivelDetalle: 'ciudad' })
-  const q = p.en(0, 0, 0, -Math.PI / 2)
+  const q = p.en(0, 0, PLANTA_ARZOBISPAL.fondo / 2, Math.PI)
   const geometrias = new Set(), materiales = new Set()
   edificio.traverse(o => { if (o.isMesh) { geometrias.add(o.geometry); materiales.add(o.material) } })
   edificio.updateMatrixWorld(true)
