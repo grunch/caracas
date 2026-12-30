@@ -16,9 +16,9 @@ const unitario = ([x, y]) => { const n = Math.hypot(x, y); return Object.freeze(
 
 /**
  * El vértice de la esquina en píxeles del mosaico de 1936 y hacia dónde corre cada frente. El de 1936 es el cruce de
- * las líneas de fachada de las casas vecinas del modelo, que salen del plano DCN, a 2,5 m (norte) y 1,6 m (oeste) de las que se leen en
- * él (LINEAS_DCN); el de 1911, el de la manzana del modelo, que en esa época todavía
- * es la heredada del plano de 1772 y queda más al sur y al este.
+ * las líneas de fachada de las casas vecinas del modelo, a 2,5 m (norte) y 1,6 m (oeste) de las que se leen en el
+ * plano DCN (LINEAS_DCN); el de 1911, el de la manzana del modelo, que en esa época todavía es la heredada del plano
+ * de 1772 y queda más al sur y al este.
  */
 export const ESQUINAS = Object.freeze({
   1911: Object.freeze({ px: Object.freeze([9060, 6994.9]), norte: unitario([209.1, 39.1]), oeste: unitario([-41.7, 222.5]) }),
