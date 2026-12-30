@@ -9,7 +9,8 @@ import { construirHitos } from '../../src/hitos/construir.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { suprimirTechos, zonasDeSupresion, puntoEnPoligono, compartenArea } from '../../src/hitos/suprimir.js'
 import { visibleEn } from '../../src/epocas.js'
-import { areaConSigno } from '../../src/poligono.js'
+import { areaConSigno, recortarConvexo } from '../../src/poligono.js'
+import { epocasEnPie } from '../../src/vida.js'
 import { crearCoords } from '../../src/coords.js'
 import { METRO } from '../../src/hitos/datos/marco.js'
 import { MARCAS } from '../../src/marcas-datos.js'
@@ -186,6 +187,19 @@ describe('el entorno', () => {
     ])
     const salida = suprimirTechos({ vertices, techos, vida }, zonas.filter((z) => z.desde === 5))
     expect([...salida]).toEqual([...vida])
+  })
+
+  test('la casa grande que heredaba la esquina no queda detrás de la nueva en ninguna época', () => {
+    // el lote de 50 × 28 m de la manzana de 1772 (releases datos-*), que en 1936 y 1946 asomaba a un metro de la casa
+    const lote = [[9155, 7071.1], [9055, 7052.4], [9066.6, 6999.2], [9165.4, 7015.4]]
+    const { vertices, techos, vida } = ciudad([lote])
+    const salida = suprimirTechos({ vertices, techos, vida }, zonas)
+    for (const e of EN_PIE) expect((epocasEnPie(salida[0]) >> e) & 1, `época ${e}`).toBe(0)
+    // y el sitio no queda baldío: la casa y sus vecinas cubren al menos la mitad del lote
+    for (const e of [5, 6]) {
+      const m2 = etapaEn(e)[0].planta.reduce((s, p) => s + Math.abs(areaConSigno(recortarConvexo(p, lote))), 0)
+      expect(m2 / Math.abs(areaConSigno(lote)), `época ${e}`).toBeGreaterThan(0.5)
+    }
   })
 
   test('la casa heredada que solo entra un poco en el recinto se recorta al regenerar los datos', () => {
