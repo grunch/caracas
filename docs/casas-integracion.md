@@ -116,8 +116,9 @@ el 30-12-2026 la página respondió vacía.
 - **Los planos no dibujan la casa.** Dan la esquina de la manzana y sus dos líneas de fachada. Entre 1911, 1936 y 1946
   la esquina se mueve hasta 7,5 m, del orden del error de los calces.
 - **1936 y 1946:** la esquina va en la línea de las casas vecinas del modelo, a 2,5 m del frente norte leído en el plano y
-  a 1,6 m del oeste. El frente mide los 31,10 m. Solo se levanta el cuerpo que da a la calle (9 m); detrás queda la casa
-  genérica de ese lote.
+  a 1,6 m del oeste. El frente mide los 31,10 m. La casa genérica heredada de la manzana de 1772 seguía en pie detrás, con
+  su propia fachada a un metro de la nueva: desde el 30-12-2026 el hito la reemplaza con el fondo de la casa (47,65 m) y
+  dos vecinas sin detalle. Esos volúmenes son supuestos.
 - **1911:** la manzana del modelo todavía es la del plano de 1772 y su esquina queda 13 m más al sur y 6 m más al este
   que la de 1936. El hito va dentro de ella, corrido esa distancia (`CORRIMIENTO`). En su lugar de los planos quedaría
   suelto en la calle, delante de sus vecinas, justo donde estaba la cuña que quitó el #1051. El frente mide 28,6 m, un
