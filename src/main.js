@@ -1205,6 +1205,16 @@ window.lab = {
   get enCoche() { return enCoche.modo ?? enCoche },
 }
 window.lab.buscador = buscador
+// El selector se prueba antes de habilitar las mejoras de zona en producción.
+if (params.get('detalleZona') === '1') {
+  import('./graficos/selector.js').then(({ crearSelector }) => {
+    window.lab.selectorDetalle = crearSelector({
+      equipo: { params, pantalla, maxTextura, memoria: navigator.deviceMemory, perdidas, porSoftware,
+        ahorrarDatos: navigator.connection?.saveData === true },
+      alCambiar: estado => { window.lab.nivelDetalle = estado },
+    })
+  }).catch(error => console.warn('Sin selector de detalle', error))
+}
 // «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,
 // y con las marcas puestas en su capa
 Promise.all([hitosPedidos, marcasPedidas]).then(() => { window.lab.ready = true })
