@@ -69,3 +69,22 @@ test('el cupo favorece el tamaño proyectado, con histéresis al retirarse', asy
   expect(cambios.at(-1)[1]).toBe('base')
   expect(gestor.estado()).toEqual({ visibles:0, preparando:0, fallidos:0 })
 })
+
+test('el acabado se prepara sin duplicar mallas, se retira al salir y no despierta la vista quieta', async () => {
+  const { crearDetallePlaza } = await import('../../src/graficos/cambio-zona.js')
+  const pedirCuadro = vi.fn()
+  const uniforme = { value:0 }
+  const gestor = crearDetallePlaza({ uniforme, pedirCuadro, centro:{x:7,z:4} })
+  const cerca = {x:9,y:1,z:6}
+  gestor.cuadro(visita, cerca, 700)
+  expect(uniforme.value).toBe(0)
+  await Promise.resolve()
+  gestor.cuadro(visita, cerca, 700)
+  expect(uniforme.value).toBe(1)
+  pedirCuadro.mockClear()
+  for (let i=0;i<100;i++) gestor.cuadro(visita,cerca,700)
+  expect(pedirCuadro).not.toHaveBeenCalled()
+  gestor.cuadro(visita, {x:9,y:250,z:6}, 700)
+  expect(uniforme.value).toBe(0)
+  gestor.liberar()
+})

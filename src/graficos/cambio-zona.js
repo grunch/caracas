@@ -96,3 +96,26 @@ export function crearCambioZona({ preparar, aplicar, pedirCuadro, cupos, lote = 
     },
   }
 }
+
+// La primera pieza usa las coordenadas y el material de la propia malla.
+// El recurso es solo la selección del acabado, sin nueva geometría o textura.
+export function crearDetallePlaza({ uniforme, pedirCuadro, centro }) {
+  const gestor = crearCambioZona({
+    pedirCuadro, cupos:{ medio:1, alto:1 },
+    preparar: (_, nivel) => ({ valor:nivel === 'alto' ? 2 : 1, liberar() {} }),
+    aplicar: (_, recurso) => { uniforme.value = recurso?.valor ?? 0 },
+  })
+  const plaza = { id:'plaza-bolivar', familia:'plaza', semilla:0, umbral:18, pixeles:0 }
+  const piezas = [plaza]
+  return {
+    ...gestor,
+    cuadro(visita, posicion, focal) {
+      // Distancia al volumen de la plaza, no al centro. Tamaño aparente
+      // de un banco de tres metros, medido en píxeles de la imagen interna.
+      const distancia = Math.hypot(Math.max(0,Math.abs(posicion.x-centro.x)-48),
+        posicion.y-(centro.y ?? 0), Math.max(0,Math.abs(posicion.z-centro.z)-48))
+      plaza.pixeles = 3*focal/Math.max(1,distancia)
+      gestor.cuadro(visita, piezas)
+    },
+  }
+}
