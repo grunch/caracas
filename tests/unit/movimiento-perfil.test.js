@@ -25,3 +25,8 @@ test('rechaza lecturas incompletas o relojes que retroceden', () => {
     expect(() => resumirMovimiento(muestra, [])).toThrow()
   }
 })
+
+test('informa los percentiles sobre 100 intervalos entre 101 dibujos reales', () => {
+  const muestra = Array.from({length:101}, (_, i) => ({...cuadro, instante:i*(i+1)/2}))
+  expect(resumirMovimiento(muestra, []).intervalosMs).toEqual({ n:100, p50:50, p90:90, p99:99 })
+})

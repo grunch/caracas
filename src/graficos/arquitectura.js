@@ -47,6 +47,8 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
   }
   return {
     grupo, conFrentes:true,
+    fijarTiempo(t){habitantes.fijarTiempo(t);pedirCuadro(3)},
+    actores(){return habitantes?.actores()??[]},
     get vista(){return piloto.vista},
     get cuenta(){
       let instancias=0

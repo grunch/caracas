@@ -86,3 +86,24 @@ test('el reposo conserva las matrices hasta que cambia la pose, el apoyo o la vi
  expect(grupo.children.some(m=>m.visible)).toBe(true)
  h.liberar()
 })
+
+test('el reloj de captura reproduce la postura aunque cambien los tiempos de carga', () => {
+  const grupo = new Group()
+  const coords = crearCoords({ ancho: 18600, alto: 14800, metro: .5, plaza: [8968.2, 6839] })
+  const camara = new PerspectiveCamera(60, 1, .1, 1000)
+  camara.position.set(0, 3, 25)
+  camara.updateMatrixWorld()
+  const h = crearHabitantes(grupo, { coords, pedirCuadro() {}, params: new URLSearchParams('quieto') })
+  function muestra(segundos, t) {
+    h.fijarTiempo(segundos)
+    h.actualizar(camara, 4, () => 0, { t, visible: true, reducido: true })
+    return h.actores()
+  }
+  const inicial = muestra(0, 1)
+  expect(inicial.length).toBeGreaterThan(0)
+  expect(muestra(1, 1.5)).not.toEqual(inicial)
+  expect(muestra(0, 15)).toEqual(inicial)
+  expect(() => h.fijarTiempo(NaN)).toThrow()
+  expect(() => h.fijarTiempo(-1)).toThrow()
+  h.liberar()
+})
