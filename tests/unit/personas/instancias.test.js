@@ -3,6 +3,27 @@ import { Group, PerspectiveCamera } from 'three'
 import { crearPaseantes } from '../../../src/graficos/personas/instancias.js'
 import { caminar,reparto } from '../../../src/graficos/habitantes.js'
 
+test('los dos niveles conservan la piel, ropa y sombrero de la persona simple de 1911',async()=>{
+  const {Color}=await import('three')
+  const grupo=new Group(), cam=new PerspectiveCamera(60,1,.1,300)
+  const modelo=crearPaseantes(grupo)
+  const actores=[0,1].map(k=>({a:{tipo:'persona',k},x:0,y:0,z:-3-k,giro:0,pose:{}}))
+  for(const nivel of [1,2]){
+    modelo.actualizar(actores,cam,600,nivel)
+    const {data,width}=grupo.children[0].userData.detalleZona.textura.image
+    for(const [i,paleta] of [
+      [0,[0x8e5237,0x333748,0x29262b,0xeedebd,0x29262b]],
+      [1,[0xb97750,0x476478,0x623f53,0x476478,0xe4c995]],
+    ]){
+      for(const [j,col] of [0,2,3,4,5].entries()){
+        const inicio=(i*width+52+col)*4
+        expect(data.slice(inicio,inicio+3)).toEqual(new Float32Array(new Color(paleta[j]).toArray()))
+      }
+    }
+  }
+  modelo.liberar()
+})
+
 test('reemplazo exclusivo con cupos de 6 y 12, histéresis y liberación',()=>{
   const grupo=new Group(), cam=new PerspectiveCamera(60,1,.1,300)
   const modelo=crearPaseantes(grupo)
@@ -53,7 +74,7 @@ test('la textura de poses conserva la transformación de cada actor al reordenar
     const [m]=grupo.children
     expect(m.count).toBe(2)
     const {data,width}=m.userData.detalleZona.textura.image
-    expect(width).toBe(56)
+    expect(width).toBe(58)
     for(let i=0;i<2;i++){
       const fila=m.geometry.attributes.filaPaseo.getX(i)
       const z=m.instanceMatrix.array[i*16+14]

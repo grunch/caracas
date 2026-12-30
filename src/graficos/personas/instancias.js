@@ -4,13 +4,14 @@ import {
   Color, DataTexture, FloatType, InstancedBufferAttribute, InstancedMesh,
   Matrix4, MeshStandardMaterial, RGBAFormat, Vector3,
 } from 'three'
-import { silueta, HUESOS } from './siluetas.js'
+import { atuendo } from '../figuras.js'
+import { silueta, HUESOS, ZONA } from './siluetas.js'
 import { tonos, vestir } from './vestuario.js'
 import { crearMarcha } from './marcha.js'
 import { poseHumana } from './ciclos.js'
 
-const columnas=4*HUESOS.length+4
-const partes=['piel','pelo','saco','pantalon']
+const partes=['piel','pelo','saco','pantalon','camisa','sombrero']
+const columnas=4*HUESOS.length+partes.length
 const maximo=12
 
 function materialDe(matrices) {
@@ -34,6 +35,8 @@ function materialDe(matrices) {
       vec3 objectNormal=transpose(inverse(mat3(pielPaseo)))*normal;
       matePaseo=acabado;
       if (zona<4.) vColor.rgb*=leerPaseo(${4*HUESOS.length}+int(zona)).rgb;
+      if (zona==${ZONA.camisa}.) vColor.rgb=leerPaseo(${4*HUESOS.length+4}).rgb;
+      if (zona==${ZONA.sombrero}.) vColor.rgb=leerPaseo(${4*HUESOS.length+5}).rgb*(normal.y<0. ? .75 : 1.);
     `).replace('#include <begin_vertex>','vec3 transformed=(pielPaseo*vec4(position,1.)).xyz;')
     shader.fragmentShader='varying float matePaseo;\n'+shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>','float roughnessFactor=matePaseo;')
@@ -103,8 +106,8 @@ export function crearPaseantes(grupo) {
           ? apoyar(lista[i].actor,talla,piso,mezcla) : pose
         const matrices=marcha.leer(postura,a.largo,talla)??poseHumana(postura)
         for(let j=0;j<matrices.length;j++) matrices[j].toArray(datos,base+j*16)
-        const paleta=tonos(a.k)
-        for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-4+j)*4)
+        const paleta={...atuendo(a.k,4),pelo:tonos(a.k).pelo}
+        for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-partes.length+j)*4)
         matriz.makeRotationY(giro).scale(escala.setScalar(talla)).setPosition(x,y,z)
         m.setMatrixAt(m.count,matriz)
         m.geometry.attributes.filaPaseo.setX(m.count++,i)
