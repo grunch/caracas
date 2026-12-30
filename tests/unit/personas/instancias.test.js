@@ -66,3 +66,37 @@ test('la textura de poses conserva la transformación de cada actor al reordenar
   }
   modelo.liberar()
 })
+
+test('descartar la carga tardía en Bajo y mantener el reloj al volver a Alto',async()=>{
+  const {crearHabitantes}=await import('../../../src/graficos/habitantes.js')
+  const {crearCoords}=await import('../../../src/coords.js')
+  const {vi}=await import('vitest')
+  const coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
+  const grupo=new Group(), cam=new PerspectiveCamera(60,1,.1,1000)
+  const U={uOla:{value:9000},uAnchoOla:{value:30},uDetalleZona:{value:0}}
+  const pedirCuadro=vi.fn()
+  const h=crearHabitantes(grupo,{coords,U,pedirCuadro,params:new URLSearchParams('capture')})
+  const suelo=()=>0
+  const ver=nivel=>{
+    U.uDetalleZona.value=nivel
+    cam.updateMatrixWorld()
+    h.actualizar(cam,4,suelo,{visible:true,reducido:false})
+    return grupo.children.filter(m=>m.name.startsWith('Paseantes') && m.count)
+  }
+  cam.position.set(0,3,25)
+  ver(0)
+  const {x,y,z}=h.actores().find(a=>a.tipo==='persona')
+  cam.position.set(x,y+1,z+3)
+  ver(2)
+  const antes=h.actores()
+  expect(ver(0)).toHaveLength(0)
+  await vi.dynamicImportSettled()
+  expect(pedirCuadro).not.toHaveBeenCalled()
+  ver(2)
+  await vi.waitFor(()=>expect(pedirCuadro).toHaveBeenCalledTimes(1))
+  expect(ver(2).length).toBeGreaterThan(0)
+  expect(h.actores()).toEqual(antes)
+  expect(ver(0)).toHaveLength(0)
+  expect(h.actores()).toEqual(antes)
+  h.liberar()
+})
