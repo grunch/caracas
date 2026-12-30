@@ -43,7 +43,7 @@ test('el diff acumulado prevalece aunque el último commit solo toque el plan', 
   expect(clasificar([plan]).perfil).toBe('documentacion')
   expect(clasificar([plan, 'src/hitos/partes.js']).perfil).toBe('completo')
   expect(clasificar(['tools/geo/estilos.py']).perfil).toBe('completo')
-  expect(clasificar(['fuentes/imagenes/README.md']).perfil).toBe('completo')
+  expect(clasificar([plan, 'fuentes/imagenes/creditos.json']).perfil).toBe('completo')
   expect(clasificar([]).perfil).toBe('completo')
   const mixto = clasificar(['src/yerbera-fichas.js', 'src/hitos/datos/yerbera.js'])
   expect(mixto.archivos).toContain('tests/e2e/a-pie.spec.js')
@@ -161,6 +161,7 @@ test('un éxito nocturno previo no cubre un job fallido', () => {
   expect(() => validarResultado({ plan: { perfil: 'vigente' }, jobs })).toThrow()
 })
 
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 // Sin parser de YAML en el repo: se leen las pocas líneas que importan y se evalúan sus expresiones como
@@ -191,16 +192,16 @@ const pr = (action, changes, run_id = 1) =>
   ({ event_name: 'pull_request', ref: 'refs/pull/9/merge', run_id, event: { action, changes } })
 const eventos = {
   sincronizado: pr('synchronize'),
-  base: pr('edited', { base: { ref: { from: 'feat/a' }, sha: { from: 'abc' } } }),
-  titulo: pr('edited', { title: { from: 'antes' } }),
-  cuerpo: pr('edited', { body: { from: 'antes' } }, 2),
+  reabierto: pr('reopened', undefined, 2),
   push: { event_name: 'push', ref: 'refs/heads/main', run_id: 3, event: {} },
 }
 
-test('un cambio de base en un PR apilado vuelve a calcular el plan; editar título o cuerpo no corre el CI', () => {
+// GitHub mira la última corrida del workflow sobre el commit. Una edición de la descripción creaba otra con
+// todos los jobs saltados, sin «resultado para main», y `main` rechazaba un PR con el CI en verde (#1083 a #1097).
+test('editar el título, la descripción o la base de un PR no crea otra corrida del CI', () => {
   const disparadores = flujoCI.slice(flujoCI.indexOf('\non:'), flujoCI.indexOf('\nconcurrency:'))
   const tipos = disparadores.match(/pull_request:\n\s+types: \[([^\]]*)\]/)?.[1].split(',').map(t => t.trim())
-  expect(tipos).toEqual(expect.arrayContaining(['opened', 'synchronize', 'reopened', 'edited']))
+  expect(tipos).toEqual(['opened', 'synchronize', 'reopened'])
 
   // Los jobs pesados cuelgan del plan sin always(): si el plan se salta, se saltan con él.
   for (const id of ['js', 'e2e', 'python']) {
@@ -209,18 +210,13 @@ test('un cambio de base en un PR apilado vuelve a calcular el plan; editar títu
   }
   for (const id of ['plan', 'resultado']) {
     const si = campo(trabajo(id), 'if', 4) ?? 'true'
-    expect(evaluar(si, eventos.sincronizado), id).toBeTruthy()
-    expect(evaluar(si, eventos.base), id).toBeTruthy()
-    expect(evaluar(si, eventos.push), id).toBeTruthy()
-    expect(evaluar(si, eventos.titulo), id).toBeFalsy()
-    expect(evaluar(si, eventos.cuerpo), id).toBeFalsy()
+    for (const evento of Object.values(eventos)) expect(evaluar(si, evento), id).toBeTruthy()
   }
 
-  // Una edición sin cambio de base no cancela la corrida en curso; un cambio de base sí la reemplaza.
+  // Reabrir el PR, que es como se recalcula tras cambiar la base, reemplaza la corrida en curso.
   const grupo = github => evaluar(campo(flujoCI.slice(flujoCI.indexOf('\nconcurrency:')), 'group', 2), github)
-  expect(grupo(eventos.base)).toBe(grupo(eventos.sincronizado))
-  expect(grupo(eventos.titulo)).not.toBe(grupo(eventos.sincronizado))
-  expect(grupo(eventos.titulo)).not.toBe(grupo(eventos.cuerpo))
+  expect(grupo(eventos.reabierto)).toBe(grupo(eventos.sincronizado))
+  expect(grupo(eventos.push)).not.toBe(grupo(eventos.sincronizado))
 })
 
 test('la propuesta para manejar y visor conserva la transición de La Torre a 1946 que falló en el run 51204607694', () => {
@@ -234,14 +230,22 @@ test('la propuesta para manejar y visor conserva la transición de La Torre a 19
   expect(clasificar(['README.md']).archivos).toEqual([])
 })
 
-test('solo el PR hacia main presenta el resultado definitivo, tampoco lo publica un job omitido al editar el título', () => {
+test('solo el PR hacia main presenta el resultado definitivo', () => {
   const nombre = campo(trabajo('resultado'), 'name', 4)
   const check = (evento, base_ref) => evaluar(nombre, { ...evento, base_ref })
-  for (const evento of [eventos.sincronizado, eventos.base]) {
+  for (const evento of [eventos.sincronizado, eventos.reabierto]) {
     expect(check(evento, 'main')).toBe('resultado para main')
     expect(check(evento, 'feat/base')).toBe('resultado preliminar')
   }
-  for (const evento of [eventos.cuerpo, eventos.titulo, eventos.push]) {
-    expect(check(evento, 'main')).not.toBe('resultado para main')
-  }
+  expect(check(eventos.push, '')).toBe('resultado')
+})
+
+test('el perfil documental corre todos los tests que leen Markdown, sin una lista a mano', () => {
+  const orden = trabajo('js').match(/if: needs\.plan\.outputs\.perfil == 'documentacion'\n\s+run: npx vitest run \$\((.+)\)\n/)?.[1]
+  expect(orden).toBeTruthy()
+  const elegidos = execFileSync('bash', ['-c', orden], { encoding: 'utf8' }).trim().split('\n')
+  expect(elegidos).toEqual(expect.arrayContaining(['plan-al-dia', 'triaje', 'ci-672', 'ci-perfiles', 'rieles',
+    'referencias-visuales', 'acerca', 'caminos-avenidas', 'red-vial-garantia', 'graficos-materiales'].map(n => 'tests/unit/' + n + '.test.js')))
+  expect(elegidos.every(f => f.endsWith('.test.js'))).toBe(true)
+  expect(elegidos).not.toContain('tests/unit/hitos.test.js')
 })

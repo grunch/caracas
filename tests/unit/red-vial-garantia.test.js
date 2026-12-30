@@ -1,3 +1,4 @@
+// Lee docs/vialidad-posterior-1946.md a través de tools/red-vial.mjs (el CI de un PR de solo Markdown lo elige por este nombre).
 import { salidas } from "../../src/corredores.js"
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
