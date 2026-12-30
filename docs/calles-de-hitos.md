@@ -36,6 +36,14 @@ Superficie que cambia, con los mismos derivados antes y después (verde: distanc
 Entre el 75 % y el 94 % de esa superficie, según la época, es el borde de las manzanas (los 2 m de adentro). El resto
 era campo lejano: la calle de los hitos con cuadra propia.
 
+## Quien mida manzanas con la máscara
+
+El borde publicado está 1,5 m más adentro que el del generador, y `borde_adentro_m` lo dice por época en
+`datos/suelo-manzanas*.json` (0 en 1772). La guardia de continuidad (`campoSinCorrer`, `tests/e2e/continuidad-r13.js`) lo
+descuenta. Sin eso daba 21 muertes sin explicar en los datos regenerados (1 en 1889, 1 en 1911, 3 en 1936 y 16 en 1946),
+casi todas de casas angostas pegadas a la calle; con las máscaras anteriores, esas mismas casas daban 0.
+`tools/red-vial-corredor.mjs`, un diagnóstico manual, no lo descuenta y mide unos 3 m más por calle.
+
 ## Lo que no resuelve
 
 - En 1843 queda una tira verde en la calle entre el convento de las Concepciones y la cuadra de la Universidad.
