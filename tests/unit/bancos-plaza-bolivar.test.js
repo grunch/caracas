@@ -112,3 +112,47 @@ describe('bancos de la Plaza Bolívar', () => {
     }
   })
 })
+
+describe('uso del banco en el marco de la plaza', () => {
+  it('no hay asientos antes del jardín', async () => {
+    const { anclajesDeBanco } = await import('../../src/hitos/datos/plaza-bolivar.js')
+    for (const [e, año] of [[1,1772],[2,1843]]) {
+      expect(bancosDibujados(año)).toHaveLength(0)
+      expect(anclajesDeBanco(e)).toEqual([])
+    }
+  })
+  it('cada plaza para sentarse mira al pasillo y apoya los pies en el piso', async () => {
+    const { anclajesDeBanco } = await import('../../src/hitos/datos/plaza-bolivar.js')
+    const { plazaBolivar } = await import('../../src/hitos/datos/plaza-bolivar.js')
+    for (const epoca of [3,4,5,6]) {
+      const jardin = plazaBolivar.partes.find(p => p.capa === 'jardin' && p.nace <= epoca && (!p.muere || epoca < p.muere))
+      const bancos = bancosDibujados(jardin.anio)
+      expect(bancos).toHaveLength(8)
+      const plazas = anclajesDeBanco(epoca)
+      expect(plazas).toHaveLength(24)
+      expect(new Set(plazas.map(p => p.id)).size).toBe(24)
+      for (const { asiento, caja, atras } of bancos) {
+        const alto = asiento[0].caja.max.y
+        expect(alto).toBeCloseTo(.45, 5)
+        const aqui = plazas.filter(p => caja.containsPoint(new Vector3(...p.asiento)))
+        expect(aqui).toHaveLength(3)
+        for (const p of aqui) {
+          const [x,y,z] = p.asiento
+          expect(y).toBeCloseTo(alto, 5)
+          expect(Math.sin(p.giro)).toBeCloseTo(-atras.x)
+          expect(Math.cos(p.giro)).toBeCloseTo(-atras.z)
+          expect(sobreJardinera([p.acceso[0], p.acceso[2]])).toBe(false)
+          expect(caja.containsPoint(new Vector3(...p.acceso))).toBe(false)
+          for (const escala of [.93, 1.03]) {
+            const cadera = new Vector3(x,y+.08*escala,z)
+            const rodilla = cadera.clone().addScaledVector(atras,-.40*escala)
+            const tobillo = rodilla.clone()
+            tobillo.y = .09 * escala
+            expect(tobillo.distanceTo(rodilla)).toBeLessThan(.48 * escala)
+            expect(caja.containsPoint(rodilla)).toBe(false)
+          }
+        }
+      }
+    }
+  })
+})

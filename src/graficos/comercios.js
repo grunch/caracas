@@ -1,5 +1,5 @@
 import { Mesh } from 'three'
-import { bancos, plazaBolivar, puestos } from '../hitos/datos/plaza-bolivar.js'
+import { bancoPlaza, bancos, plazaBolivar, puestos } from '../hitos/datos/plaza-bolivar.js'
 import { crearLienzo } from '../hitos/lienzo.js'
 import { barra, bulto, caja, tronco, TONO } from '../hitos/piezas.js'
 import { geometriaHitos } from '../hitos/geometria.js'
@@ -88,9 +88,10 @@ function jardin(p) {
   }
   for(const {x,z,giro} of bancos) {
     for(const lado of [-1,1]) {
-      const banco=p.en(x,0,z,giro).en(lado*1.15)
-      barra(banco,[0,.67,0],[0,.94,0],{radio:.035,color:hierro})
-      barra(banco,[0,.94,0],[0,.94,.51],{radio:.045,color:madera})
+      const {alto,brazo,soporte}=bancoPlaza
+      const banco=p.en(x,0,z,giro).en(lado*soporte)
+      barra(banco,[0,alto-.025,0],[0,brazo,0],{radio:.035,color:hierro})
+      barra(banco,[0,brazo,0],[0,brazo,.51],{radio:.045,color:madera})
     }
   }
 }

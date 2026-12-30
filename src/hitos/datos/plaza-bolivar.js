@@ -72,3 +72,27 @@ export const bancos = Object.freeze([-1, 1].flatMap(sx => [-1, 1].flatMap(sz => 
   {x: sx * 21, z: sz * (BORDE - RETIRO), giro: sz > 0 ? 0 : Math.PI},
   {x: sx * (BORDE - RETIRO), z: sz * 20, giro: sx * Math.PI / 2},
 ])))
+
+// Medidas de ajuste del modelo, no un levantamiento histórico. Con una tibia
+// de 38 cm y un tobillo a 9 cm del suelo, el asiento anterior (69,5 cm)
+// dejaba las plantas en el aire. Se mantienen el frente y la huella.
+export const bancoPlaza = Object.freeze({
+  largo: 3, alto: .45, espesor: .055, separacion: .13, fondoTabla: .10,
+  soporte: 1.15, brazo: .69, respaldo: .82, fondoRespaldo: .52,
+})
+
+/** Puntos en metros respecto del piso de la plaza, antes del giro al damero.
+ * El actor mira en +z local. La coordenada del asiento es el contacto con la
+ * tabla, no el centro de la pelvis. El acceso queda fuera del vuelo del asiento. */
+export function anclajesDeBanco(epoca) {
+  if (!Number.isInteger(epoca) || epoca < 3 || epoca > 6) return []
+  return bancos.flatMap(({ x, z, giro }, i) => {
+    const c = Math.cos(giro), s = Math.sin(giro)
+    const punto = (u,y,v) => [x + u*c + v*s, y, z - u*s + v*c]
+    return [-.75, 0, .75].map((u,j) => ({
+      id: 'banco-' + i + '-' + j, banco: i, giro: giro + Math.PI,
+      asiento: punto(u, bancoPlaza.alto, .26), acceso: punto(u, 0, -.75),
+      espalda: punto(u, bancoPlaza.respaldo, bancoPlaza.fondoRespaldo - .05),
+    }))
+  })
+}
