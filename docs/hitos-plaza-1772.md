@@ -66,6 +66,11 @@ edificio, que está donde lo dibuja el plano de 1936.
 
 ## Catedral y Palacio Episcopal (#964)
 
+> **El palacio ya no está en esta manzana.** El 30-12-2026 pasó a la manzana sur de la plaza, donde lo ponen los planos de
+> 1843, 1889 y 1911 (`specs/08-palacio-arzobispal-por-epocas.md`). Lo que sigue sobre él queda como registro del #964.
+> También se quitó el muro bajo con portada de 1772: cerraba el hueco hasta el palacio y, sin él, escondía las casas de la
+> esquina de Gradillas.
+
 El plano de 1936 dibuja la iglesia como un recuadro blanco que llega a la calle del norte, con la torre en la esquina de La
 Torre. Al sur de la nave sigue un cuerpo de 49 m de fondo.
 

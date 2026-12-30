@@ -669,6 +669,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T60f | La vista a pie, a la altura de una persona sobre el piso que se ve | T60d | Los ojos van a 1,60 m del pavimento de cada plaza o suelo de hito (`src/hitos/pisos.js`, `src/pisos-andar.js`) y de la calle tal como se dibuja; una prueba compara los pisos con la geometría en las seis épocas | ✅ [PR #1085](https://github.com/grunch/caracas/pull/1085) |
 | T62e | Manejar sobre el piso que se ve | T60f, T62 | Las cuatro ruedas apoyan en el pavimento de cada plaza o en la calle tal como se dibuja, y el vehículo se inclina con ellas hasta 20° (`src/pisada.js`, compartida con el modo a pie) | ✅ [PR #1090](https://github.com/grunch/caracas/pull/1090) |
 | T82.CVV | La Casa del Vínculo con volumen en 1911, 1936 y 1946 (#1055) | T82.CVI | Hito `casa-vinculo` con la fachada de las fotos de ca. 1910 a ca. 1950, alineado con sus vecinas; en 1843 y 1889 sigue solo la marca, con límite R9. Matriz por época en `docs/casas-integracion.md`. Pide regenerar los datos en la próxima tanda | 🔄 [PR #1095](https://github.com/grunch/caracas/pull/1095) |
+| T82.ARZ | El Palacio Arzobispal en la manzana sur de la plaza y la esquina de la Casa del Vínculo sin casa doble | T82.CVV, T41e | El palacio va en la esquina suroeste de Las Gradillas, junto al Palacio de Justicia, con la planta del plano de 1936; en 1936 y 1946 no queda una casa heredada detrás de la Casa del Vínculo. Pide regenerar los datos | 🔄 en curso |
 
 ## Caracas a escala humana · V00–V11
 
