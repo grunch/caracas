@@ -70,6 +70,8 @@ Entre el 23 de diciembre, con el [PR #1045](https://github.com/grunch/caracas/pu
 
 El caso del mando se repite en local ocupando el hilo 2 s por cuadro: falla en la misma línea y con los mismos valores que en la [ejecución 52592024950](https://github.com/grunch/caracas/actions/runs/52592024950). Con 60 s de espera pasa, así que el gesto llega tarde pero no se pierde. El visor queda igual. La prueba espera ahora hasta 60 s cada gesto, con su límite total de 240 s.
 
+El 30 de diciembre fallaron por la misma espera de 5 s otras dos pruebas en un solo trabajo de Playwright del [PR #1094](https://github.com/grunch/caracas/actions/runs/52667198197/job/162989840821), que no toca nada de lo que miran: el texto de la ficha de la casa Miranda al cambiar de época y la foto de la firma. Por eso la espera por defecto de cada `expect` pasa en el CI de 5 a 30 s (`playwright.config.js`); fuera del CI sigue en 5 s, y el límite total de cada prueba no cambia. Con cuadros de 2,5 s, el mando con las esperas de `main` falla a los 5 s y pasa con 30. El caso de la ficha no se pudo repetir en local: con esos mismos cuadros pasó también con 5 s, así que su causa es una inferencia. El de la firma no se intentó.
+
 ## Otro candidato descartado
 
 El [caso de balcones de main](https://github.com/grunch/caracas/actions/runs/51167568132/job/158029863459) agotó los 180 segundos en el regreso a 1772. En local, con los datos completos y otros procesos en curso, pasó en 1,1 minutos a la resolución original y en 1,3 minutos a 800 × 600. Un par de ejecuciones no demuestra una diferencia estable. Se mantuvo el tamaño original.

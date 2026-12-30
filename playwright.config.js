@@ -9,6 +9,9 @@ export default defineConfig({
   // En CI, el doble: los tests que recorren las seis épocas (puentes, fichas, papel) pasan de 90 s cuando toca un
   // runner lento, sin que falle ninguna comprobación
   timeout: process.env.CI ? 180_000 : 90_000,
+  // cada `expect` espera 5 s si no se dice otra cosa. En los servidores más lentos de GitHub un cuadro ocupa el hilo varios
+  // segundos, y lo que el sitio pinta en el cuadro siguiente (una ficha, un giro) llegaba tarde sin haber fallado (#672)
+  expect: { timeout: process.env.CI ? 30_000 : 5_000 },
   // en CI el render es por software (SwiftShader): dos archivos de tests en paralelo se quitan la CPU y los
   // tests que esperan cuadros (la ola, el color) se pasan de tiempo; ahí van en serie
   workers: process.env.CI ? 1 : undefined,
