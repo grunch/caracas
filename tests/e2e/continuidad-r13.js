@@ -7,6 +7,27 @@ import { FRACCION_DENTRO } from '../../tools/cuadras-1936-lib.mjs'
 
 const ADENTRO = 128 // el byte de 0 m es 127,5 (tools/suelo-manzanas-lib.mjs, codificar): de 128 para arriba es manzana
 
+/**
+ * El campo con el borde de las manzanas donde lo puso el generador, en el canal pedido. La máscara lo publica corrido
+ * hacia adentro (`borde_adentro_m` del índice, por canal: `sinFranjaAlPie` de tools/suelo-manzanas-lib.mjs), y medida así
+ * una casa angosta contra la calle no estaría en ninguna manzana. Se redondea hacia abajo: lo que ya estaba afuera quedó
+ * a esa misma distancia del borde y no puede volver a entrar. El filo de 0,2 m que se pierde hace la guardia más
+ * estricta, no menos. Un índice sin el dato es de un release anterior, con el borde en su sitio. No toca `campo`.
+ */
+export function campoSinCorrer(campo, meta, canal) {
+  const corridos = meta.borde_adentro_m
+  if (corridos === undefined) return campo
+  if (!Array.isArray(corridos) || corridos.length !== meta.canales.length || !corridos.every((m) => Number.isFinite(m) && m >= 0)) {
+    throw new Error(`${meta.imagen}: borde_adentro_m tiene que traer una medida en metros por canal y dice ${JSON.stringify(corridos)}`)
+  }
+  const pasos = Math.floor((corridos[canal] * 127.5) / meta.dist_max_m)
+  if (!pasos) return campo
+  // copia y bucle: Uint8Array.from con función arma antes una lista, y con la imagen moderna agota la memoria
+  const datos = new Uint8Array(campo.datos)
+  for (let k = canal; k < datos.length; k += campo.canales) datos[k] = Math.min(255, datos[k] + pasos)
+  return { ...campo, datos }
+}
+
 /** El texel del campo ({ caja, ancho, alto, canales, datos }) bajo un punto en px del plano, o −1 fuera de la caja. */
 export function texelDe({ caja: [x0, y0, x1, y1], ancho, alto }, [x, y]) {
   const i = Math.floor(((x - x0) / (x1 - x0)) * ancho)

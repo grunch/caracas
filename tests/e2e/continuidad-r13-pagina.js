@@ -4,7 +4,7 @@ import sharp from 'sharp'
 import { AÑOS_DE_EPOCA } from '../../src/fichas.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { CAMPOS_MARCO } from '../../src/alas.js'
-import { calzadaServida, corridaHaciaLaCalle, muertesSinR13, recintosDe } from './continuidad-r13.js'
+import { calzadaServida, campoSinCorrer, corridaHaciaLaCalle, muertesSinR13, recintosDe } from './continuidad-r13.js'
 import { unidadesDeClaros } from '../../tools/claros-viales.mjs'
 import { cuadrasDeEpoca } from '../../tools/cuadras-1936-lib.mjs'
 import referenciaDeCuadras from '../../tools/geo/referencias/1936-cuadras.json' with { type: 'json' }
@@ -41,7 +41,9 @@ async function campoDe(request, año) {
     const imagen = await request.get(`/${meta.imagen}`)
     const { data, info } = await sharp(await imagen.body()).raw().toBuffer({ resolveWithObject: true })
     if (info.width !== meta.ancho || info.height !== meta.alto) throw new Error(`${meta.imagen}: mide ${info.width} × ${info.height} y su índice dice ${meta.ancho} × ${meta.alto}`)
-    return { campo: { caja: meta.caja, ancho: meta.ancho, alto: meta.alto, canales: info.channels, datos: data }, canal: meta.canales.indexOf(año) }
+    const canal = meta.canales.indexOf(año)
+    const campo = { caja: meta.caja, ancho: meta.ancho, alto: meta.alto, canales: info.channels, datos: data }
+    return { campo: campoSinCorrer(campo, meta, canal), canal }
   }
   throw new Error(`El sitio no sirve el campo de manzanas de ${año}`)
 }
