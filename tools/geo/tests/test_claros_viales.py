@@ -48,6 +48,7 @@ def test_las_calles_del_tranvia_de_1936_abren_la_manzana_heredada_que_las_tapa_y
     calles = {'puente-trinidad': (9303, 5655), 'panteon': (9372, 5265), 'las-pelaez-regeneracion': (9472, 9185),
               'puerto-escondido-los-angelitos': (7690, 7760), 'los-angelitos-jesus': (7300, 7936), 'jesus': (7158, 8060),
               'jesus-la-garita': (7131, 8216), 'guanabano-amadores': (8440, 5236), 'plaza-la-pastora-sur': (8110, 5022), 'la-pastora-torrero': (8024, 4739),
+              'templo-la-pastora': (8072, 4872),
               'negro-primero-la-natividad': (7666, 4549)}
     for id, (x, y) in calles.items():
         assert not any(v['id'] == id for e in (1, 2, 3, 4) for v in vias(e)), id

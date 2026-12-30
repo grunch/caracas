@@ -184,6 +184,13 @@
    "ancho_m": 4.5
   },
   {
+   "id": "templo-la-pastora",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y una manzana heredada de 1843 la tapaba.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Al oeste del templo de La Pastora, 6 perfiles: de 7,3 a 10,2 m. docs/tranvias-dcn.md.",
+   "poligono": [[8048.2, 4822.1], [8052, 4833.5], [8065.9, 4874.2], [8070.5, 4886], [8074.6, 4900.5], [8074.6, 4908], [8083.4, 4908], [8083.4, 4899.5], [8078.2, 4870.2], [8064.3, 4829.3], [8060.4, 4817.9]]
+  },
+  {
    "id": "la-pastora-torrero",
    "epocas": [5, 6],
    "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
@@ -195,8 +202,8 @@
    "id": "negro-primero-la-natividad",
    "epocas": [5, 6],
    "motivo": "#274: el tranvía de 1936 corría por esta calle y casas del modelo de 1936 la tapaban.",
-   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Negro Primero a La Natividad, 27 perfiles: mediana 8 m. docs/tranvias-dcn.md.",
-   "eje": [[7740.9, 4561.4], [7717.1, 4557.3], [7666.2, 4549.5], [7618.9, 4541.2], [7580, 4533.5], [7545, 4528]],
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Negro Primero a La Natividad, 34 perfiles: mediana 8 m. docs/tranvias-dcn.md.",
+   "eje": [[7776.4, 4567.5], [7717.1, 4557.3], [7666.2, 4549.5], [7618.9, 4541.2], [7580, 4533.5], [7545, 4528]],
    "ancho_m": 6.5
   }
  ]

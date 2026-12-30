@@ -37,8 +37,9 @@ describe('las calles que tapaban las líneas anteriores a Sosa (#274)', () => {
     ['Jesús–La Garita', 'paraiso', caja(7100, 8064, 7170, 8318)],
     ['Guanábano–Amadores', 'pastora', caja(8405, 5200, 8465, 5260)],
     ['al sur de la Plaza La Pastora', 'pastora', caja(8095, 5000, 8142, 5030)],
+    ['al oeste del templo de La Pastora', 'pastora', caja(8059, 4832, 8079, 4899)],
     ['Templo de La Pastora–Torrero', 'pastora', caja(7970, 4612, 8060, 4830)],
-    ['Negro Primero–La Natividad', 'pastora', caja(7550, 4500, 7718, 4600)],
+    ['Negro Primero–La Natividad', 'pastora', caja(7550, 4500, 7774, 4600)],
   ]
   for (const epoca of [5, 6]) {
     it(`en la época ${epoca} el generador deja libre la calle bajo los rieles`, () => {
