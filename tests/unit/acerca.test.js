@@ -382,12 +382,13 @@ describe('seccionesDeAcerca', () => {
     })
   })
 
-  it('los créditos nombran al autor (con su cuenta de X), la inspiración, a Claude y el repositorio, y a ninguna persona más', () => {
+  it('los créditos nombran al autor (con su cuenta de X), la inspiración, que se usaron modelos de IA y el repositorio, y a ninguna persona más', () => {
     const creditos = seccion('creditos')
     const texto = textoDe(creditos)
     expect(creditos.bloques[0].partes).toEqual(['Hecho por ', { texto: AUTOR.usuario, url: AUTOR.url }, '.'])
     expect(texto).toContain('@mormonnegro')
-    expect(texto).toContain('Claude')
+    expect(texto).toContain('Hecho usando diferentes modelos de IA.')
+    expect(texto).not.toContain('Claude')
     const enlaces = creditos.bloques.flatMap((b) => b.partes).filter((p) => p.url).map((p) => p.url)
     expect(enlaces).toEqual([AUTOR.url, INSPIRACION, REPOSITORIO])
     expect(texto).not.toMatch(/@(?!mormonnegro|negrunch)\w+|[\w.]+@[\w.]+\.\w+/) // ni otro usuario ni un correo
