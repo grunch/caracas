@@ -87,3 +87,19 @@ test('la guía de figuras coincide con los índices y arreglos de las cuatro mal
     expect(guia).toContain('| '+[nombre,...valores].join(' | ')+' |')
   }
 })
+
+test('las medias terminan dentro del ruedo sin perneras que atraviesen la falda al caminar', () => {
+  for (const corta of [false, true]) for (const alto of [false, true]) {
+    const g = silueta(true, alto, { corta })
+    const { position, zona, hueso } = g.attributes
+    const alturas = []
+    for (let i = 0; i < position.count; i++) {
+      if (zona.getX(i) !== 3 || ![4, 9].includes(hueso.getX(i))) continue
+      if (hueso.getX(i) === hueso.getY(i) || [3, 8].includes(hueso.getY(i))) alturas.push(position.getY(i))
+    }
+    const borde = corta ? .295 : .145
+    expect(Math.max(...alturas)).toBeGreaterThan(borde)
+    expect(Math.max(...alturas)).toBeLessThan(borde + .08)
+    g.dispose()
+  }
+})
