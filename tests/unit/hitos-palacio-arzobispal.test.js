@@ -1,4 +1,3 @@
-import { PLANTA } from '../../src/hitos/palacio-arzobispal-modelo.js'
 import { expect, test } from 'vitest'
 import { Group, Matrix3, Vector3 } from 'three'
 import { HITOS, construirHitos, validarHitos, zonasDeSupresion, suprimirTechos } from '../../src/hitos.js'
@@ -40,14 +39,16 @@ function enMarco(d, h) {
   return { puntos, origen }
 }
 
-test('el palacio desde 1772: la envolvente colonial hasta 1843, la de 1876–1877 después y el tramo ciego desde 1911', () => {
+test('el palacio desde 1772: la envolvente colonial hasta 1843, la de 1876–1877 después y los cuerpos de atrás desde 1936', () => {
   expect(hito.nace).toBe(1)
   expect(hito.muere).toBe(0)
-  expect(hito.partes.every(p => p.tipo === 'palacioArzobispal')).toBe(true)
   for (let epoca = 1; epoca <= 6; epoca++) {
-    const partes = hito.partes.filter(p => visible(p, epoca))
-    expect(partes.map(p => p.componente)).toEqual(['comun', 'epoca', ...(epoca >= 4 ? ['ampliacion'] : [])])
-    expect(etapaArzobispal(partes[1].anio).colonial, `envolvente de la época ${epoca}`).toBe(epoca < 3)
+    const partes = hito.partes.filter(p => visible(p, epoca)), palacio = partes.filter(p => p.tipo === 'palacioArzobispal')
+    expect(palacio.map(p => p.componente)).toEqual(['comun', 'epoca'])
+    expect(etapaArzobispal(palacio[1].anio).colonial, `envolvente de la época ${epoca}`).toBe(epoca < 3)
+    // los del plano de 1936, sin alzado: volúmenes de un piso
+    expect(partes.filter(p => p.tipo === 'cuerpo').length > 0, `cuerpos de atrás en la época ${epoca}`).toBe(epoca >= 5)
+    expect(partes.every(p => ['palacioArzobispal', 'cuerpo'].includes(p.tipo))).toBe(true)
   }
   expect(hito.partes.filter(p => visible(p, 0))).toEqual([])
   expect(validarHitos([hito], plano)).toEqual([])
@@ -63,35 +64,95 @@ test('la cronología: Palacio Episcopal antes de 1803, reforma guzmancista desde
   expect(hito.partes.some(p => p.anio > 1936)).toBe(false)
 })
 
-// Leído en el mosaico de 1936 (px): el frente sur de la plaza, del «Palacio de Justicia» a la esquina de Las Gradillas,
-// el costado sobre la calle de Gradillas a Sociedad y el patio cuadrado de la casa de la esquina.
-const FRENTE_1936 = [[8944.4, 6951.7], [9037.3, 6970.6]]
-const COSTADO_1936 = [[9037.3, 6970.6], [9028.3, 7014]]
-const PATIO_1936 = [8998.5, 6993.4]
+// Medido en el mosaico de 1936 (px), por el centro de la tinta de cada línea: el frente sur de la plaza, de la medianera con
+// el «Palacio de Justicia» a la esquina de Las Gradillas; el costado sobre la calle de Gradillas a Sociedad; los cuatro bordes
+// del patio chico (en su medio) y un punto en el eje del patio largo.
+const FRENTE_1936 = [[8942.4, 6949], [9036.4, 6970.5]]
+const COSTADO_1936 = [[9036.4, 6970.5], [9005.1, 7125]]
+const PATIO_1936 = { norte: [8998.5, 6986.7], sur: [8996.9, 6999.5], oeste: [8987.5, 6992.3], este: [9007.5, 6994.9] }
+const PATIO_LARGO_1936 = [[8960, 6985], [8952, 7020], [8944, 7060]]
 // Los solares del palacio en los planos calzados (docs/palacio-municipal-georreferencia.json): j, 9 y 18
 const LETRAS = { 1843: [9003, 7010], 1889: [8995, 6999], 1911: [8982, 6990] }
+const EPOCAS = [1, 2, 3, 4, 5, 6]
+const municipal = HITOS.find(h => h.id === 'palacio-municipal')
 const plantaEn = (epoca) => hitosConPlanta().filter(h => h.id === hito.id && visible(h, epoca)).flatMap(h => h.planta)
 const solarEn = (epoca) => zonasDeSupresion([hito]).filter(z => z.desde <= epoca && (!z.hasta || epoca < z.hasta)).map(z => z.poligono)
 const aRecta = (p, [a, b]) => {
   const d = [b[0] - a[0], b[1] - a[1]]
   return ((d[0] * (p[1] - a[1]) - d[1] * (p[0] - a[0])) / Math.hypot(...d)) * METRO
 }
+const grados = ([x, y]) => (Math.atan2(y, x) * 180) / Math.PI
+/** Un punto del plano en metros del marco de un hito (a al este, b al sur), y al revés. */
+const enMetros = ([x, y], h = hito) => {
+  const n = Math.hypot(...h.eje), [u, v] = h.eje.map(k => k / n), [dx, dy] = [(x - h.x) * METRO, (y - h.y) * METRO]
+  return [dx * u + dy * v, dy * u - dx * v]
+}
+const enPx = ([a, b]) => {
+  const n = Math.hypot(...hito.eje), [u, v] = hito.eje.map(k => k / n)
+  return [hito.x + (a * u - b * v) / METRO, hito.y + (a * v + b * u) / METRO]
+}
+/** La caja de la casa en esa época, sin los cuerpos de atrás: { oeste, este, norte, sur } en metros de su marco, y sus esquinas. */
+function casaEn(epoca) {
+  const ps = plantaEn(Math.min(epoca, 4)).flat().map(p => enMetros(p)), as = ps.map(p => p[0]), bs = ps.map(p => p[1])
+  const [oeste, este, norte, sur] = [Math.min(...as), Math.max(...as), Math.min(...bs), Math.max(...bs)]
+  return { oeste, este, norte, sur, esquinas: [[oeste, norte], [este, norte], [este, sur], [oeste, sur]].map(enPx) }
+}
+/** A cuántos metros queda un punto del borde más cercano de la planta. */
+const aLaPlanta = (p, epoca) => Math.min(...plantaEn(epoca).flatMap(q => q.map((v, i) => {
+  const w = q[(i + 1) % q.length], d = [w[0] - v[0], w[1] - v[1]]
+  const t = Math.min(1, Math.max(0, ((p[0] - v[0]) * d[0] + (p[1] - v[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2)))
+  return Math.hypot(p[0] - v[0] - t * d[0], p[1] - v[1] - t * d[1]) * METRO
+})))
 
 test('en la manzana sur de la plaza, al lado del Palacio de Justicia, y no en la de la Catedral', () => {
-  const [catedral, plaza, municipal] = ['catedral', 'plaza-bolivar', 'palacio-municipal'].map(id => HITOS.find(h => h.id === id))
+  const [catedral, plaza] = ['catedral', 'plaza-bolivar'].map(id => HITOS.find(h => h.id === id))
   const [gx, gy] = esquinas.find(e => e.nombre === 'Las Gradillas').px
   for (const [x, y] of plantaEn(6).flat()) {
     expect(x, 'al oeste de la calle de Gradillas a Sociedad').toBeLessThan(gx)
-    expect(x, 'al este del Palacio de Justicia').toBeGreaterThan(municipal.x)
+    expect(y, 'del otro lado de la calle, respecto de la plaza y la Catedral').toBeGreaterThan(plaza.y + 43 / METRO)
   }
-  expect(hito.y).toBeGreaterThan(plaza.y + 43 / METRO)
-  expect(hito.y).toBeGreaterThan(gy) // del otro lado de la calle, respecto de la Catedral
+  expect(hito.y).toBeGreaterThan(gy)
   expect(hito.x).toBeLessThan(catedral.x)
-  // desde 1911 llega hasta el Palacio de Justicia sin pisarlo ni dejar un baldío
-  const linderos = municipal.planta.flat(), muro = plantaEn(5).flat()
-  expect(Math.min(...muro.map(p => Math.min(...linderos.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]) * METRO))))).toBeLessThan(1)
-  for (const p of plantaEn(5)) for (const q of municipal.planta) expect(compartenArea(p, q)).toBe(false)
+  // llega hasta el Palacio de Justicia, sin pisarlo ni dejar un baldío
+  const medianera = [municipal.planta[0][1], municipal.planta[0][2]]
+  for (const epoca of EPOCAS) {
+    const [noroeste] = casaEn(epoca).esquinas, separacion = -aRecta(noroeste, medianera)
+    expect(separacion, `época ${epoca}`).toBeGreaterThan(0); expect(separacion, `época ${epoca}`).toBeLessThan(0.3)
+  }
+  for (const p of plantaEn(6)) for (const q of municipal.planta) expect(compartenArea(p, q)).toBe(false)
   expect(hito.verificar.length).toBeGreaterThan(2)
+})
+
+test('su frente sigue el del Palacio Municipal: una sola línea, sin escalón ni giro', () => {
+  const frenteVecino = municipal.planta[0].slice(0, 2)
+  expect(Math.abs(grados(hito.eje) - grados(municipal.eje)), 'grados de giro').toBeLessThan(0.1)
+  for (const epoca of EPOCAS) for (const p of casaEn(epoca).esquinas.slice(0, 2)) expect(Math.abs(aRecta(p, frenteVecino)), `época ${epoca}`).toBeLessThan(0.3)
+  // y se apoyan en la misma cota: los dos se anclan al pie del frente, el suelo más alto de su planta
+  expect(Math.abs(aRecta([hito.x, hito.y], frenteVecino))).toBeLessThan(0.3)
+  expect(Math.abs(aRecta([municipal.x, municipal.y], frenteVecino))).toBeLessThan(0.3)
+})
+
+test('el frente, el costado y los patios van donde los dibuja el plano de 1936', () => {
+  for (const epoca of EPOCAS) {
+    const [noroeste, noreste, sureste] = casaEn(epoca).esquinas
+    // cerca de la línea y adentro de la manzana: si el solar la pasa, el generador la agranda y la cuadra entera
+    for (const p of [noroeste, noreste]) { expect(aRecta(p, FRENTE_1936), 'el frente').toBeLessThan(0.5); expect(aRecta(p, FRENTE_1936), 'el frente').toBeGreaterThan(0) }
+    for (const p of [noreste, sureste]) { expect(aRecta(p, COSTADO_1936), 'el costado').toBeLessThan(0.7); expect(aRecta(p, COSTADO_1936), 'el costado').toBeGreaterThan(0) }
+    for (const [nombre, punto] of Object.entries(PATIO_1936)) expect(aLaPlanta(punto, epoca), `borde ${nombre} del patio, época ${epoca}`).toBeLessThan(0.3)
+  }
+  const centro = [0, 1].map(k => Object.values(PATIO_1936).reduce((s, p) => s + p[k], 0) / 4)
+  for (const epoca of EPOCAS) for (const p of [centro, ...PATIO_LARGO_1936]) {
+    expect(plantaEn(epoca).some(q => puntoEnPoligono(p, q)), `patio abierto en la época ${epoca}`).toBe(false)
+    expect(solarEn(epoca).some(q => puntoEnPoligono(p, q)), `del solar en la época ${epoca}`).toBe(true)
+  }
+})
+
+test('desde 1936, los cuerpos de atrás que dibuja el plano a los lados del patio largo', () => {
+  // la faja junto al Palacio de Justicia y el ala del este, con su punta angosta
+  const [faja, ala, punta] = [[8943, 6990], [8972, 7015], [8963, 7038]]
+  for (const epoca of EPOCAS) for (const p of [faja, ala, punta]) expect(plantaEn(epoca).some(q => puntoEnPoligono(p, q)), `época ${epoca}`).toBe(epoca >= 5)
+  const plantas = plantaEn(5)
+  plantas.forEach((p, i) => plantas.slice(i + 1).forEach(q => expect(compartenArea(p, q)).toBe(false)))
 })
 
 test('las letras de los planos de 1843, 1889 y 1911 caen en su solar', () => {
@@ -102,26 +163,25 @@ test('las letras de los planos de 1843, 1889 y 1911 caen en su solar', () => {
   }
 })
 
-test('el frente, el costado y el patio van donde los dibuja el plano de 1936', () => {
-  const puntos = plantaEn(5).flat()
-  const alFrente = puntos.map(p => aRecta(p, FRENTE_1936)), alCostado = puntos.map(p => aRecta(p, COSTADO_1936))
-  expect(Math.min(...alFrente)).toBeGreaterThan(-0.6); expect(Math.min(...alFrente)).toBeLessThan(0.6)
-  expect(Math.min(...alCostado)).toBeGreaterThan(-0.6); expect(Math.min(...alCostado)).toBeLessThan(0.6)
-  expect(plantaEn(5).some(p => puntoEnPoligono(PATIO_1936, p))).toBe(false)
-  expect(solarEn(5).some(p => puntoEnPoligono(PATIO_1936, p))).toBe(true)
-})
-
 test('los seis balcones miran a la plaza, al norte, y los cuatro del costado a Las Gradillas, al este', () => {
-  const d = construirHitos([hito], coords)
+  const d = construirHitos([{ ...hito, partes: hito.partes.filter(p => p.tipo === 'palacioArzobispal') }], coords)
   const { puntos } = enMarco(d, hito)
-  const balcones = puntos.filter(p => p.y > 4.6 && p.y < 6)
   const min = k => Math.min(...puntos.map(p => p[k])), max = k => Math.max(...puntos.map(p => p[k]))
-  // balcones volados sobre la calle de la plaza (−b) y sobre la de Gradillas a Sociedad (+a); medianera ciega al oeste
-  expect(Math.min(...balcones.map(p => p.b))).toBeLessThan(-11.9)
-  expect(Math.max(...balcones.map(p => p.a))).toBeGreaterThan(19.3)
-  expect(min('a')).toBeGreaterThan(-29.6); expect(max('a')).toBeLessThan(20)
-  expect(min('b')).toBeGreaterThan(-12.7); expect(max('b')).toBeLessThan(12)
+  // el modelo llena su planta: sobresalen la cornisa, los aleros y los balcones, y nada por la medianera ni por el fondo
+  const { oeste, este, norte, sur } = casaEn(5)
+  for (const v of [oeste - min('a'), max('b') - sur]) { expect(v).toBeGreaterThan(-0.1); expect(v).toBeLessThan(0.3) }
+  for (const v of [max('a') - este, norte - min('b')]) { expect(v).toBeGreaterThan(0.8); expect(v).toBeLessThan(1.3) }
   expect(max('y')).toBeGreaterThan(10); expect(max('y')).toBeLessThan(12)
+  // el canto de las losas de los balcones (y = 4,6 a 4,78), de punta a punta: su medio es el eje del vano, desde la esquina
+  const centros = (vs) => {
+    const cantos = [...new Set(vs.map(v => Math.round(v * 100) / 100))].sort((p, q) => p - q)
+    return cantos.flatMap((v, i) => (i % 2 ? [(cantos[i - 1] + v) / 2] : []))
+  }
+  const losas = puntos.filter(p => p.y > 4.6 && p.y < 4.79)
+  const deFrente = centros(losas.filter(p => p.b < norte - 0.8).map(p => este - p.a)), deCostado = centros(losas.filter(p => p.a > este + 0.8).map(p => p.b - norte))
+  expect(deFrente).toHaveLength(6); expect(deCostado).toHaveLength(4)
+  ;[2, 10.1, 16.7, 24.5, 31.5, 39.5].forEach((m, i) => expect(Math.abs(deFrente[i] - m), `vano ${i + 1} del frente`).toBeLessThan(0.3))
+  ;[3.8, 8.95, 12.85, 18.1].forEach((m, i) => expect(Math.abs(deCostado[i] - m), `vano ${i + 1} del costado`).toBeLessThan(0.3))
   const origen = coords.aMundo(hito.x, hito.y)
   let errorAncla = 0
   for (let i = 0; i < d.anclas.length / 4; i++) errorAncla = Math.max(errorAncla, Math.abs(d.anclas[i * 4] - origen.x), Math.abs(d.anclas[i * 4 + 1] - origen.z))
@@ -133,12 +193,12 @@ test('los seis balcones miran a la plaza, al norte, y los cuatro del costado a L
 test('nada queda sobre el patio: se ve el cielo desde él', () => {
   const d = construirHitos([hito], coords)
   const { puntos } = enMarco(d, hito)
-  const [a, b] = [1.3, 4] // el centro del patio en el marco del hito
+  const [a, b] = enMetros([0, 1].map(k => Object.values(PATIO_1936).reduce((s, p) => s + p[k], 0) / 4))
   expect(puntos.filter(p => Math.abs(p.a - a) < 4 && Math.abs(p.b - b) < 2 && p.y > 1)).toEqual([])
 })
 
 test('compartir lo común no omite ni duplica piezas respecto al modelo de cada año', () => {
-  const d = construirHitos([hito], coords)
+  const d = construirHitos([{ ...hito, partes: hito.partes.filter(p => p.tipo === 'palacioArzobispal') }], coords)
   for (let epoca = 1; epoca <= 5; epoca++) {
     let visibles = 0, esperados = 0
     for (let j = 0; j < d.indices.length; j += 3) {
@@ -159,7 +219,6 @@ test('lo que cambia de color o de forma con la época no queda en lo común', ()
   for (const anio of [1772, 1889]) {
     const { edificio } = crearPalacioArzobispal({ anio })
     const comun = piezasDelArzobispal(edificio, 'comun'), epoca = piezasDelArzobispal(edificio, 'epoca')
-    expect(piezasDelArzobispal(edificio, 'ampliacion')).toEqual([])
     let total = 0
     edificio.traverse(o => { if (o.isMesh) total++ })
     expect(comun.length + epoca.length).toBe(total)
@@ -212,12 +271,6 @@ test('la ficha: Palacio Episcopal en 1772, Palacio Arzobispal después, con fuen
   expect(textos[1]).toContain('1641') // el primero, junto a la Catedral, cayó con el terremoto
   expect(FICHAS[hito.id].hoy).toContain('1980')
   expect(MARCAS.find(m => m.id === hito.id).fuente).toContain('iamvenezuela.org')
-})
-
-test('la planta reservada mide lo mismo que el modelo, con el tramo de 1911 y sin él', () => {
-  const frenteDe = epoca => { const a = plantaEn(epoca).flat().map(([x, y]) => (x * hito.eje[0] + y * hito.eje[1]) / Math.hypot(...hito.eje) * METRO); return Math.max(...a) - Math.min(...a) }
-  expect(frenteDe(3)).toBeCloseTo(PLANTA.ancho, 1)
-  expect(frenteDe(4)).toBeCloseTo(PLANTA.ancho + PLANTA.tramo, 1)
 })
 
 test('las calles al pie de sus fachadas quedan sin árboles, y el del patio sigue', () => {
