@@ -49,6 +49,10 @@ test('«Caminar» baja a la calle; W corre, las flechas no mueven el mapa y Esc 
   expect(errores).toEqual([])
 })
 
+// En los servidores más lentos de GitHub cada cuadro por software ocupa el hilo varios segundos y el gesto se atiende en
+// el hueco siguiente. Con cuadros de 2 s, los 5 s por defecto vencían antes de que llegara; no se pierde ninguno (#672).
+const GESTO_EN_UN_SERVIDOR_LENTO_MS = 60_000
+
 test.describe('mando a pie', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
   test('dos dedos independientes, mando visible sin solapes y salida al mapa', async ({ page }) => {
@@ -74,14 +78,14 @@ test.describe('mando a pie', () => {
     const estado = () => page.evaluate(() => window.lab.aPie.estado)
     const antes = await estado()
     await tocar('touchStart', mover)
-    await expect.poll(async () => (await estado()).z, { timeout: 15000 }).toBeLessThan(antes.z)
+    await expect.poll(async () => (await estado()).z, { timeout: GESTO_EN_UN_SERVIDOR_LENTO_MS }).toBeLessThan(antes.z)
     await tocar('touchStart', mover, mirar)
     await tocar('touchMove', mover, { ...mirar, x: 315 })
-    await expect.poll(async () => (await estado()).rumbo).toBeGreaterThan(antes.rumbo)
+    await expect.poll(async () => (await estado()).rumbo, { timeout: GESTO_EN_UN_SERVIDOR_LENTO_MS }).toBeGreaterThan(antes.rumbo)
     await tocar('touchEnd', mover)
     const parado = await estado()
     await tocar('touchMove', { ...mirar, x: 350 })
-    await expect.poll(async () => (await estado()).rumbo).toBeGreaterThan(parado.rumbo)
+    await expect.poll(async () => (await estado()).rumbo, { timeout: GESTO_EN_UN_SERVIDOR_LENTO_MS }).toBeGreaterThan(parado.rumbo)
     expect((await estado()).z).toBe(parado.z)
     await tocar('touchEnd')
     await page.locator('#caminar').tap()
