@@ -1,0 +1,98 @@
+// La escena ofrece piezas de base con id, familia, semilla y tamaño proyectado.
+// Preparar no toca el árbol visible. Solo aplicar puede cambiar la representación,
+// de forma síncrona en el cuadro que lo solicita. null devuelve la pieza original.
+export function crearCambioZona({ preparar, aplicar, pedirCuadro, cupos, lote = 2 }) {
+  if (!Number.isInteger(lote) || lote < 1) throw new Error('Lote inválido')
+  const fichas = new Map()
+  let cerrado = false
+  function cancelar(f) {
+    const pendiente = f.pendiente
+    if (!pendiente) return
+    f.pendiente = null
+    pendiente.control.abort()
+    pendiente.recurso?.liberar()
+  }
+  function quitar(f) {
+    fichas.delete(f.pieza.id)
+    cancelar(f)
+    if (f.actual) {
+      aplicar(f.pieza, null)
+      f.actual.liberar()
+    }
+  }
+  async function solicitar(f, nivel) {
+    const solicitud = { control: new AbortController(), nivel }
+    f.pendiente = solicitud
+    try {
+      const recurso = await preparar(f.pieza, nivel, f.epoca, solicitud.control.signal)
+      if (f.pendiente !== solicitud) {
+        recurso?.liberar()
+        return
+      }
+      if (!recurso) throw new Error('Sin recurso de detalle')
+      solicitud.recurso = recurso
+    } catch {
+      if (f.pendiente !== solicitud) return
+      f.pendiente = null
+      f.fallo = nivel
+    }
+    pedirCuadro(1)
+  }
+  function cuadro({ epoca, nivel, color, hoy, estable, desactivar = [] }, piezas) {
+    if (cerrado) return
+    const cupo = color && !hoy && estable && nivel !== 'bajo' ? cupos[nivel] ?? 0 : 0
+    const candidatas = new Map()
+    if (cupo) {
+      const prioridad = p => p.pixeles * (fichas.has(p.id) ? 1.1 : 1)
+      const orden = piezas.filter(p => !desactivar.includes(p.familia) && p.umbral > 0
+        && p.pixeles >= p.umbral * (fichas.has(p.id) ? .8 : 1))
+        .sort((a,b) => prioridad(b) - prioridad(a) || a.id.localeCompare(b.id))
+      for (const pieza of orden) {
+        candidatas.set(pieza.id, pieza)
+        if (candidatas.size >= cupo) break
+      }
+    }
+    for (const f of fichas.values()) {
+      const pieza = candidatas.get(f.pieza.id)
+      if (!pieza || f.epoca !== epoca || pieza.semilla !== f.pieza.semilla) quitar(f)
+    }
+    let tareas = 0, faltan = false
+    for (const pieza of candidatas.values()) {
+      let f = fichas.get(pieza.id)
+      if (!f) {
+        f = { pieza, epoca }
+        fichas.set(pieza.id, f)
+      }
+      if (f.pendiente && f.pendiente.nivel !== nivel) cancelar(f)
+      if (f.fallo !== nivel) f.fallo = null
+      if (f.nivel === nivel || f.fallo) continue
+      if (f.pendiente && !f.pendiente.recurso) continue
+      if (tareas >= lote) { faltan = true; continue }
+      tareas++
+      if (!f.pendiente) {
+        void solicitar(f, nivel)
+        continue
+      }
+      const anterior = f.actual
+      const entrante = f.pendiente.recurso
+      aplicar(f.pieza, entrante)
+      f.actual = entrante
+      f.nivel = nivel
+      f.pendiente = null
+      anterior?.liberar()
+    }
+    if (faltan) pedirCuadro(1)
+  }
+  return {
+    cuadro,
+    estado() {
+      const todas = [...fichas.values()]
+      return { visibles: todas.filter(f=>f.actual).length, preparando: todas.filter(f=>f.pendiente).length,
+        fallidos: todas.filter(f=>f.fallo).length }
+    },
+    liberar() {
+      cerrado = true
+      for (const f of fichas.values()) quitar(f)
+    },
+  }
+}
