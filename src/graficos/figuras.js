@@ -30,33 +30,42 @@ export function figuras(grupo) {
     const largo=dir.length()
     cilindro((x+u)/2,(y+v)/2,(z+w)/2,d,largo,d,c,q.setFromUnitVectors(arriba,dir.normalize()))
   }
-  function persona(k,epoca,paso,gesto,fase) {
+  function persona(k,epoca,paso,gesto,fase,{peso=0,caderas=0,hombros=0,mirada=0,pies}={}) {
     const piel=[0x8e5237,0xb97750,0x6c402c,0xd99a69][k%4]
     const camisa=[0xeedebd,0x476478,0xf6efe1,0x97503c,0xd4b673][k%5]
     const falda=k%3===1, traje=epoca>=3 && !falda && k%2===0
     const tela=traje?(epoca>=5?0xe1d0ae:0x333748):camisa
     const cadera=.87+.026*Math.abs(paso)
     for(const s of [-1,1]) {
-      const avance=s*paso*.29, levante=.085*Math.max(0,s*fase)
-      hueso(s*.095,cadera,0,s*.095,.47,avance*.6+.038,.147,negro)
-      hueso(s*.095,.47,avance*.6+.038,s*.09,.09+levante,avance,.109,negro)
-      ovalo(s*.09,.061+levante,avance+.055,.136,.12,.26,cuero)
-      const z=-.13*s*paso, charla=s===1?gesto:0
-      hueso(s*.188,cadera+.45,0,s*.246,cadera+.18,z,.107,tela)
-      hueso(s*.246,cadera+.18,z,s*.236,cadera-.034+charla*.28,z+.11+charla*.19,.096,tela)
-      ovalo(s*.236,cadera-.046+charla*.28,z+.11+charla*.19,.098,.137,.093,piel)
+      const pie=pies?.[s<0?0:1]
+      const avance=pie ? pie.z-.055*Math.cos(pie.giro) : s*paso*.29
+      const levante=pie ? pie.alza : .085*Math.max(0,s*fase)
+      const tobillo=pie ? pie.x-.055*Math.sin(pie.giro) : s*.09
+      const lado=peso+s*.095*Math.cos(caderas)
+      const rodilla=(lado+tobillo)*.5
+      const flexion=.038+levante*.55
+      const alto=.47+levante*.4
+      hueso(lado,cadera,-s*.095*Math.sin(caderas),rodilla,alto,avance*.6+flexion,.147,negro)
+      hueso(rodilla,alto,avance*.6+flexion,tobillo,.09+levante,avance,.109,negro)
+      ovalo(pie?.x??s*.09,.061+levante,pie?.z??avance+.055,.136,.12,.26,cuero,
+        pie?q.setFromAxisAngle(arriba,pie.giro):undefined)
+      const z=-.13*s*paso-s*.188*Math.sin(hombros), charla=s===1?gesto:0
+      const brazo=peso+s*.246*Math.cos(hombros)
+      hueso(peso+s*.188*Math.cos(hombros),cadera+.45,-s*.188*Math.sin(hombros),brazo,cadera+.18,z,.107,tela)
+      hueso(brazo,cadera+.18,z,brazo,cadera-.034+charla*.28,z+.11+charla*.19,.096,tela)
+      ovalo(brazo,cadera-.046+charla*.28,z+.11+charla*.19,.098,.137,.093,piel)
     }
-    if(falda)forma(3,0,.55,0,.62,epoca>=5?.59:.76,.62,k%2?0x623f53:0x396357)
-    ovalo(0,cadera+.25,0,.45,.65,.32,tela)
-    if(traje)caja(0,cadera+.38,.145,.093,.21,.025,camisa)
-    cilindro(0,cadera+.558,0,.129,.17,.13,piel)
-    ovalo(0,cadera+.718,0,.237,.295,.25,piel)
-    ovalo(0,cadera+.768,-.051,.258,.24,.224,negro)
+    if(falda)forma(3,peso,.55,0,.62,epoca>=5?.59:.76,.62,k%2?0x623f53:0x396357)
+    ovalo(peso,cadera+.25,0,.45,.65,.32,tela,q.setFromAxisAngle(arriba,hombros))
+    if(traje)caja(peso+.145*Math.sin(hombros),cadera+.38,.145*Math.cos(hombros),.093,.21,.025,camisa,q.setFromAxisAngle(arriba,hombros))
+    cilindro(peso,cadera+.558,0,.129,.17,.13,piel)
+    ovalo(peso,cadera+.718,0,.237,.295,.25,piel,q.setFromAxisAngle(arriba,mirada))
+    ovalo(peso-.051*Math.sin(mirada),cadera+.768,-.051*Math.cos(mirada),.258,.24,.224,negro,q.setFromAxisAngle(arriba,mirada))
     if(epoca<=4 || k%4!==0){
       const ala=epoca<=2?.51:.395, tono=traje?negro:lienzo
-      cilindro(0,cadera+.82,0,ala,.025,ala,tono)
-      cilindro(0,cadera+.88,0,.252,traje&&epoca===3?.21:.12,.265,tono)
-      cilindro(0,cadera+.85,0,.257,.034,.269,cuero)
+      cilindro(peso,cadera+.82,0,ala,.025,ala,tono)
+      cilindro(peso,cadera+.88,0,.252,traje&&epoca===3?.21:.12,.265,tono)
+      cilindro(peso,cadera+.85,0,.257,.034,.269,cuero)
     }
   }
   function animal(tipo,paso,cabeza) {
@@ -99,10 +108,10 @@ export function figuras(grupo) {
   }
   return {
     iniciar(){for(const m of lotes)m.count=0},
-    actor(a,e,x,y,z,giro,paso,gesto,fase){
+    actor(a,e,x,y,z,giro,paso,gesto,fase,pose){
       const escala=a.tipo==='mula'?.82:a.tipo==='persona'?.93+.025*(a.k%5):1
       marco.makeRotationY(giro).scale(dir.setScalar(escala)).setPosition(x,y,z)
-      if(a.tipo==='persona') persona(a.k,e,paso,gesto,fase)
+      if(a.tipo==='persona') persona(a.k,e,paso,gesto,fase,pose)
       else if(a.tipo==='mula'||a.tipo==='caballo') animal(a.tipo,paso,gesto*.083)
       else vehiculo(a.tipo)
     },

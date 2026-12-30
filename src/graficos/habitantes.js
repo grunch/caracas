@@ -53,6 +53,27 @@ function distancia(u, duracion, largo) {
   return velocidad * (u - rampa / 2)
 }
 
+function suave(t) {
+  const u = Math.max(0, Math.min(1, t))
+  return u * u * (3 - 2 * u)
+}
+
+// Plantas en el marco de entrada. Mientras el pie izquierdo sostiene la
+// media vuelta, el derecho pasa por detrás y recibe el peso para la salida.
+function pieEnGiro(lado, t, angulo) {
+  const izquierdo = lado < 0
+  const recoge = izquierdo && t > .72
+  const parte = izquierdo ? (recoge ? (t - .72) / .28 : t / .28) : (t - .28) / .44
+  const f = suave(parte)
+  const alza = Math.sin(Math.PI * f)
+  const mezclar = (a,b) => a + (b - a) * f
+  const x = izquierdo ? (recoge ? mezclar(.025,.09) : mezclar(-.09,.025)) : mezclar(.09,-.09)
+  const z = izquierdo ? (recoge ? mezclar(.28,-.055) : mezclar(.055,.28)) : mezclar(.055,-.055) - .12 * alza
+  const yaw = izquierdo ? (Number(recoge) + f) * Math.PI / 2 : f * Math.PI
+  const c = Math.cos(angulo), s = Math.sin(angulo)
+  return { x: c*x - s*z, z: s*x + c*z, alza: .09*alza, giro: yaw-angulo }
+}
+
 export function caminar(a,t) {
   const velocidad = 1.08 + .07 * (a.k % 5)
   const duracion = a.largo ? Math.max(.4, a.largo / velocidad) : 0
@@ -61,7 +82,9 @@ export function caminar(a,t) {
   const u = reloj % tramo
   const d = distancia(u, duracion, a.largo)
   const s = vuelta ? a.largo - d : d
-  const giro = a.giro + (a.largo ? Math.PI * (Number(vuelta) + Math.min(1, Math.max(0, u - duracion - 1.55) / .95)) : 0)
+  const giroT = a.largo ? (u - duracion - 1.55) / .95 : -1
+  const angulo = Math.PI * suave(giroT)
+  const giro = a.giro + (a.largo && vuelta ? Math.PI : 0) + angulo
   let paso = 0, fase = 0
   if (u < duracion) {
     // Ajustar la longitud al trayecto. El primer y último medio paso juntan
@@ -76,7 +99,13 @@ export function caminar(a,t) {
     fase = Math.sin(Math.PI * ciclo) * amplitud * largo / maximo
   }
   const pausa = a.largo ? Math.max(0, Math.min(1, (u - duracion) / .35, (tramo - u) / .35)) : 1
+  const pies = giroT > 0 ? [-1,1].map(lado => pieEnGiro(lado, giroT, angulo)) : null
+  const peso = pies ? .046 * (pies[0].alza - pies[1].alza) / .09 : -.035 * fase
+  const caderas = -.135 * paso
+  const hombros = .16 * paso + Math.PI * (suave(giroT + .1) - suave(giroT))
+  const mirada = Math.PI * (suave(giroT + .21) - suave(giroT))
   return { x:a.x + s * Math.sin(a.giro), z:a.z + s * Math.cos(a.giro), giro, fase, paso,
+    pies, peso, caderas, hombros, mirada,
     gesto: pausa * (.5 + .44 * Math.sin(t * 2 + a.k)) }
 }
 
@@ -103,6 +132,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       return visibles.map(({a,pose,x,y,z,giro})=>({
         id:a.k, tipo:a.tipo, lugar:a.estacion===undefined?'calle':a.estacion?'estacion':'plaza',
         x,y,z,giro,paso:pose.paso,fase:pose.fase,gesto:pose.gesto,
+        peso:pose.peso, caderas:pose.caderas, hombros:pose.hombros, mirada:pose.mirada, pies:pose.pies?.map(p=>({...p})),
       }))
     },
     get peatones(){return peatones},
@@ -181,7 +211,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)
-        modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase)
+        modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
       modelo.terminar()
     },
     liberar(){modelo?.liberar()},
