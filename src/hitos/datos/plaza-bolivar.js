@@ -22,8 +22,8 @@ export const plazaBolivar = Object.freeze({
   // piso en la mitad norte, que sube, y la plaza quedaba de dos colores
   terraza: { ancho: ANCHO, fondo: FONDO },
   transitable: true, // la plaza se camina: en el modo a pie chocan sus piezas, no su planta (T33j.7a)
-  // La primera grada del pedestal mide 7 × 8 m en monumento() de plaza-bolivar-modelo.js.
-  chocanPorEpoca: [{ nace: 3, poligonos: [rectanguloPx(marco, 7, 8)] }],
+  // La grada baja del pedestal (GRADAS de tools/estatua/medidas.py): 4,8 × 7 m, medida en fotos.
+  chocanPorEpoca: [{ nace: 3, poligonos: [rectanguloPx(marco, 4.8, 7)] }],
   sinArboles: [rectanguloPx(marco, ANCHO, FONDO)],
   suprime: [rectanguloPx(marco, ANCHO, FONDO)],
   fuente: 'Plano de Caracas de 1936 (recuadro "Plaza Bolívar"); grabado del mercado de 1852; fotos de 1866, 1874, ~1880, ~1900, 1910 y ~1930 (fuentes/imagenes)',
@@ -33,6 +33,7 @@ export const plazaBolivar = Object.freeze({
     'Estudio grunch/miraflores@1308326: arcadas hacia el mercado, traseras ciegas; repetición regular y medidas interpretativas (https://github.com/grunch/miraflores/blob/main/docs/plaza-bolivar-investigacion.md).',
     'La estatua mira al sur (así se ve en las fotos de 1874 y ~1880 con la Catedral detrás); a verificar.',
     'La foto de 1874 muestra una verja baja alrededor del pedestal; en las de ~1880 y ~1900 ya no está: no se modela.',
+    'Estatua y pedestal: medidos en 16 fotos calibradas, de Caracas y de su gemela de Lima; escala ± 5 %. Los campos del escudo de atrás son una reconstrucción (specs/19-estatua-bolivar.md).',
     'La superficie sigue la terraza del DEM existente, no las cotas históricas. Los accesos son a ras; no se conservan las escalinatas genéricas que bajaban hacia el sur sin cotas verificadas.',
     'El damero se representa desde 1911 por fotos cercanas; no fecha su instalación. En 1946 continúa la variante de 1936, sin afirmar un levantamiento de ese año.',
     'Posición y número de faroles: de las fotos (grandes de varios brazos en las entradas, de pie en los caminos), no de un plano.',

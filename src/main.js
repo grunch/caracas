@@ -219,6 +219,7 @@ const ciudad = crearMaterialCiudad({
 let gestorPlaza, centroPlaza, nivelZona = 'bajo'
 const desactivarZona = params.getAll('sinDetalle')
 ciudad.U.uDetalleZona = { value: 0 }
+ciudad.U.uEstatua = { value: 0 } // 1: la estatua detallada (src/estatua/) en vez de la silueta de los hitos
 const cielo = crearCielo({ U: ciudad.U })
 scene.add(cielo.malla)
 
@@ -921,6 +922,13 @@ if (!minimo) casasPedidas.then(() => import('./guacamayas/capa.js')).then((m) =>
   scene.add(capa.grupo)
   pedirCuadro(2)
 }).catch((e) => console.warn(`guacamayas: ${e.message}`)).finally(() => { perchas = null })
+// --- la estatua de Bolívar de cerca (specs/19-estatua-bolivar.md): baja al acercarse a la plaza, nunca en calidad mínima ---
+let estatua = null
+if (!minimo) casasPedidas.then(() => Promise.all([import('./estatua/capa.js'), import('./hitos/datos/plaza-bolivar.js')])).then(([m, { plazaBolivar: p }]) => {
+  estatua = m.crearCapaEstatua({ U: ciudad.U, centro: coords.aMundo(p.x, p.y), eje: p.eje, liviano: liviano || porSoftware, pedirCuadro })
+  scene.add(estatua.grupo)
+  pedirCuadro(2)
+}).catch((e) => console.warn(`estatua: ${e.message}`))
 sinAnimar.addEventListener('change', () => { pedirTrenes(); pedirTranviasMov(lineaDeTiempo?.actual); pedirCuadro(2) })
 
 // --- la vitrina (T71): embebido en edificios.html, el visor obedece las órdenes del mismo origen (src/vitrina.js) ---
@@ -1079,6 +1087,13 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   }
   trenes?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value }) // pide sus cuadros solo con un tren a la vista
   tranviasMov?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value })
+  if (estatua?.actualizar({
+    posicion: camera.position, fov: camera.fov, zoom: camera.zoom, de: ciudad.U.uEpocaDe.value, a: epocaA,
+    estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M && uOla.value >= olaObjetivo && olaObjetivo > 0,
+  })) {
+    acabado.invalidarSombras()
+    pedirCuadro(2)
+  }
   guacamayas?.actualizar({
     camara: camera, recorre: aPie.activo || enCoche.activo || enAvion.activo, arboles: [arboles, arboles1946],
     holgado: !resolucion || resolucion.enMovimiento >= PIXELES_DEL_LIENZO,
@@ -1205,6 +1220,7 @@ window.lab = {
   get tranvias() { return tranviasMov?.estado() ?? null },
   fijarTranvia: (ruta, t) => tranviasMov?.fijar(ruta, t),
   get guacamayas() { return guacamayas },
+  get estatua() { return estatua },
   get calles() { return rotulos },
   get lineaDeTiempo() { return lineaDeTiempo },
   get planos() { return planos },

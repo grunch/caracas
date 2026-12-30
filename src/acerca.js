@@ -22,6 +22,8 @@ export const ISSUES = `${REPOSITORIO}/issues`
 export const RIELES = `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md`
 /** De dónde sale lo que se cuenta de las guacamayas, y qué es estimado. */
 export const GUACAMAYAS = `${REPOSITORIO}/blob/main/specs/18-guacamayas.md`
+/** De qué fotos y fuentes sale la estatua de Bolívar, y qué es aproximado. */
+export const ESTATUA = `${REPOSITORIO}/blob/main/specs/19-estatua-bolivar.md`
 
 const esTexto = (t) => typeof t === 'string' && t.trim() !== ''
 
@@ -99,6 +101,11 @@ export function queEstasViendo(años = []) {
       rotulo: 'Los tranvías',
       texto: 'En 1889 ves coches de tracción animal (sin pértiga) por las líneas negras del plano de Mestre; en 1911, coches eléctricos con pértiga por el signo rojo de Razetti. El movimiento y las velocidades son ilustrativos: no hay horarios con fuente. En 1936 y 1946 no se ponen coches: el plano DCN no dibuja la red. Tampoco se manejan (van por sus rieles). Si tu equipo pide reducir el movimiento, o el sitio va en su calidad mínima, no se muestran. Toca un coche para ver su ficha. El relato de las vías está en ',
       enlace: { texto: 'la ficha de evidencias de los rieles', url: RIELES },
+    },
+    {
+      rotulo: 'La estatua de Bolívar',
+      texto: 'La de la plaza se esculpió midiendo fotos: de ella y de su gemela de Lima, que enseña el lado que en Caracas casi no se fotografía. Lo que ninguna foto muestra es aproximado, como el interior del escudo de atrás, que sigue el de hoy. Al acercarte baja una versión con más detalle. Las fuentes, las fotos y sus autores están en ',
+      enlace: { texto: 'la ficha de la estatua', url: ESTATUA },
     },
     {
       rotulo: 'Las guacamayas',

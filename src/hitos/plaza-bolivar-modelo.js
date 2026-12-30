@@ -3,6 +3,7 @@ import * as T from 'three';
 // Adaptación del estudio grunch/miraflores@1308326; el lienzo fusiona las mallas.
 import {comoTejado} from './uv-teja.js';
 import {etapaPlaza} from './plaza-bolivar-datos.js';
+import {siluetaMonumento} from './estatua-bolivar.js';
 export {ANIOS_PLAZA,FUENTES_PLAZA} from './plaza-bolivar-datos.js';
 
 /** Metros nominales. Centro (0,0,0), +X este, +Z sur; piso y=0.
@@ -24,6 +25,10 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     // Separar la ficha en el origen sin cambiar el tono de la maqueta.
     m.liston=m.madera.clone();
     m.cristal=m.cal.clone();
+    // Los del monumento, por las fotos (specs/19-estatua-bolivar.md).
+    m.bronceOscuro=mat('#3c3a31',.75);m.granitoNegro=mat('#393c3f');m.granitoClaro=mat('#aaa69c');
+    m.bronceOscuro.userData.superficie='bronce';
+    for(const pieza of [m.granitoNegro,m.granitoClaro]) pieza.userData.superficie='base';
     for(const nombre of ['liston','hierro','bronce','cristal']) m[nombre].userData.superficie=nombre;
     for(const pieza of [m.piedra,m.granito]) pieza.userData.superficie='base';
     for(const pieza of [m.piso,m.oscuro]) pieza.userData.superficie='losa';
@@ -138,7 +143,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       }
       tabla(4,respaldo,fondoRespaldo,.32,.1);
     }
-    monumento();
+    siluetaMonumento({box,mesh,g:capas.monumento,m});
   }
   function farol(x,z){const g=capas.mobiliario;cyl(g,x,.3,z,.48,.6,m.piedra);cyl(g,x,2.2,z,.12,3.6,m.hierro,.08);
     // La copa de la luz central arranca en 4,175 m. El fuste original
@@ -148,21 +153,6 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     remate(g,x,.565,z,.52,.105,m.piedra,.47);
     for(const sign of [-1,1])path(g,[[x,2.6,z],[x+sign*.7,2.8,z],[x+sign*1.05,3.6,z]],.065,m.hierro);
     for(const dx of [-1.05,0,1.05]){const y=dx===0?4.5:3.8;cyl(g,x+dx,y,z,.22,.65,m.cristal,.32);cyl(g,x+dx,y+.4,z,.37,.18,m.hierro,.08);for(const s of [-1,1])rod(g,[x+dx+s*.21,y-.32,z],[x+dx+s*.31,y+.32,z],.028,m.hierro);}
-  }
-  function monumento(){const g=capas.monumento;
-    for(let i=0;i<3;i++)box(g,0,.18+i*.28,0,7-i*.65,.3,8-i*.65,m.granito);
-    box(g,0,1.15,0,4.7,.5,5.8,m.granito);box(g,0,3.1,0,3.8,3.4,4.8,m.granito);box(g,0,4.92,0,4.7,.35,5.7,m.granito);box(g,0,5.15,0,4.3,.15,5.3,m.granito);
-    box(g,0,3.1,2.41,2.5,1.7,.055,m.bronce);
-    // Anatomía estilizada del caballo encabritado, orientado al sur (+Z).
-    ell(g,0,6.95,0,.67,1.02,1.45,m.bronce).rotation.x=.35;
-    ell(g,0,8.05,1,.42,1,.6,m.bronce).rotation.x=.35;
-    ell(g,0,8.9,1.5,.38,.48,.65,m.bronce);ell(g,0,8.7,2,.29,.27,.4,m.bronce);
-    for(const x of [-.22,.22])ell(g,x,9.38,1.4,.1,.32,.15,m.bronce);
-    for(const s of [-1,1]){path(g,[[s*.48,6.7,-.85],[s*.55,5.9,-1.25],[s*.5,5.3,-.65]],.14,m.bronce);path(g,[[s*.45,7.5,.8],[s*.52,7.5,1.65],[s*.5,7.05,1.95]],.13,m.bronce);ell(g,s*.5,5.33,-.55,.19,.13,.3,m.bronce);}
-    path(g,[[0,7.1,-1.3],[.1,6.6,-1.85],[.4,5.5,-2]],.19,m.bronce);
-    ell(g,0,8.45,-.2,.43,.72,.3,m.bronce);ell(g,0,9.43,-.1,.27,.34,.27,m.bronce);
-    for(const s of [-1,1]){path(g,[[s*.25,8,-.2],[s*.74,7.5,.2],[s*.78,6.75,.1]],.15,m.bronce);path(g,[[s*.3,8.8,-.05],[s*.6,8.4,.45],[s*.25,8.4,.8]],.11,m.bronce);path(g,[[s*.25,8.4,.8],[s*.3,8.25,1.3],[s*.3,8.7,1.7]],.025,m.hierro);}
-    ell(g,0,8.35,-.67,.55,.8,.18,m.bronce).rotation.x=-.3;
   }
   plaza.userData={anio,nivelDetalle,huella:{ancho:86,fondo:82},orientacion:'+X este / +Z sur',interpretativo:true};
   // Ciudad y estudio comparten silueta; se fusionan materiales por capa, sin perder control semántico.

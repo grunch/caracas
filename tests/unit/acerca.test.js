@@ -118,7 +118,7 @@ describe('queEstasViendo', () => {
 
   it('dice qué es del plano y qué es reconstrucción, sin vender de más', () => {
     const parrafos = queEstasViendo([1772])
-    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes', 'Los tranvías', 'Las guacamayas'])
+    expect(parrafos.map((p) => p.rotulo)).toEqual(['El plano', 'Lo que sale del plano', 'Lo que es reconstrucción', 'Los edificios con nombre', 'Los años anteriores', 'La hoja de cada año', 'El error', 'Lo de hoy', 'Los nombres y las fotos', 'Los trenes', 'Los tranvías', 'La estatua de Bolívar', 'Las guacamayas'])
     const texto = parrafos.map((p) => p.texto).join(' ')
     expect(texto).toMatch(/por regla/)
     expect(texto).toMatch(/verosímiles, no documentados/)
@@ -293,6 +293,14 @@ describe('seccionesDeAcerca', () => {
     expect(t).toMatch(/reconstrucción probable/)
     expect(t).toMatch(/reducir el movimiento/)
     expect(trenes.partes).toContainEqual({ texto: 'la ficha de evidencias de los rieles', url: `${REPOSITORIO}/blob/main/docs/rieles-evidencia.md` })
+  })
+
+  it('la estatua de Bolívar dice que sale de fotos, qué es aproximado y dónde están los autores', () => {
+    const bloque = seccion('viendo').bloques.find((b) => b.partes[0]?.rotulo === 'La estatua de Bolívar')
+    const texto = bloque.partes.map((p) => (typeof p === 'string' ? p : p.texto ?? '')).join('')
+    expect(texto).toContain('Lima')
+    expect(texto).toContain('aproximado')
+    expect(bloque.partes.some((p) => p.url?.endsWith('/specs/19-estatua-bolivar.md'))).toBe(true)
   })
 
   it('las guacamayas se cuentan como una licencia: las de la ciudad son de hace poco, y enlaza de dónde sale', () => {
