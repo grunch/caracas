@@ -1,6 +1,6 @@
 {
  "alcance": "Los frentes de hito que ya fallaban la puerta de #961 (tools/alineacion-hitos.mjs). No son excepciones aceptadas, sino deuda medida: la puerta falla con lo que no está aquí y con lo que empeora. Al arreglar un hito, se saca su fila con --registrar.",
- "pak_sha256": "3cbc948c7398f35741edeac695bb918b6be163856489f4012fd7f85dc6da1985",
+ "pak_sha256": "0a18d8d6e0dcefa3f751804ca9b284d699103e2010f2a75fd0ad8d582113fa4c",
  "frentes": [
   {"clave":"catedral·1772·L1772-0015:X1772-0077-X1772-0078","fallas":["sale"],"saleM":1.7,"hitoM":2.5,"delanteM":0},
   {"clave":"san-francisco·1772·L1772-0013:X1772-0058-X1772-0059","fallas":["sale"],"saleM":0.7,"hitoM":3.5,"delanteM":0},
@@ -133,7 +133,6 @@
   {"clave":"escuela-politecnica·1889·C1936-954","fallas":["sale"],"saleM":0.9,"hitoM":3.6,"delanteM":0},
   {"clave":"club-venezuela·1889·C1936-1210","fallas":["hundido"],"saleM":-1,"hitoM":5.3,"delanteM":0},
   {"clave":"club-venezuela·1889·C1936-1219","fallas":["hundido"],"saleM":-2.7,"hitoM":7.9,"delanteM":0},
-  {"clave":"catedral·1911·C1936-1242","fallas":["sale"],"saleM":3.8,"hitoM":4.4,"delanteM":0},
   {"clave":"san-francisco·1911·C1936-1081","fallas":["hundido"],"saleM":-5.1,"hitoM":10.3,"delanteM":0},
   {"clave":"altagracia·1911·C1936-1126","fallas":["hundido"],"saleM":-4.4,"hitoM":8.7,"delanteM":0},
   {"clave":"santa-capilla·1911·C1936-1189","fallas":["hundido"],"saleM":-7.1,"hitoM":6.8,"delanteM":0},
@@ -157,7 +156,6 @@
   {"clave":"capitolio·1911·C1936-1168","fallas":["sale","calzada"],"saleM":94,"hitoM":-76,"delanteM":0},
   {"clave":"capitolio·1911·C1936-1169","fallas":["calzada"],"saleM":null,"hitoM":0.5,"delanteM":0},
   {"clave":"capitolio·1911·C1936-1170","fallas":["calzada"],"saleM":null,"hitoM":0.6,"delanteM":0},
-  {"clave":"palacio-arzobispal·1911·C1936-1242","fallas":["sale"],"saleM":3.2,"hitoM":5,"delanteM":0},
   {"clave":"hospital-vargas·1911·C1936-1377","fallas":["sale","calzada"],"saleM":33.8,"hitoM":-26.2,"delanteM":0},
   {"clave":"hospital-vargas·1911·C1936-1429","fallas":["sale","calzada"],"saleM":23.8,"hitoM":-5.5,"delanteM":0},
   {"clave":"hospital-vargas·1911·C1936-1430","fallas":["calzada"],"saleM":null,"hitoM":-19.5,"delanteM":0},
@@ -395,7 +393,7 @@
   {"clave":"bomberos-plaza-lopez·1946·C1936-1574","fallas":["calzada"],"saleM":null,"hitoM":1,"delanteM":0},
   {"clave":"bomberos-plaza-lopez·1946·C1936-1584","fallas":["sale","calzada"],"saleM":15.1,"hitoM":2,"delanteM":0},
   {"clave":"liceo-fermin-toro·1946·C1936-861","fallas":["hundido","casa delante"],"saleM":-6.8,"hitoM":19.7,"delanteM":4},
-  {"clave":"liceo-fermin-toro·1946·C1936-892","fallas":["hundido","casa delante"],"saleM":-12.3,"hitoM":12.3,"delanteM":28},
+  {"clave":"liceo-fermin-toro·1946·C1936-892","fallas":["hundido"],"saleM":-3,"hitoM":12.3,"delanteM":0},
   {"clave":"palacio-educacion·1946·C1936-1106","fallas":["sale"],"saleM":1.8,"hitoM":4.4,"delanteM":0},
   {"clave":"villa-santa-ines·1946·C1936-733","fallas":["hundido"],"saleM":-6.9,"hitoM":11.7,"delanteM":0},
   {"clave":"villa-santa-ines·1946·C1936-2338","fallas":["hundido"],"saleM":-2,"hitoM":11.6,"delanteM":0},
