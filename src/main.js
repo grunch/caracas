@@ -1061,10 +1061,12 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   }
   if (gestorPlaza) {
     centroPlaza.y = relieve ? alturaDelTerreno(centroPlaza.x, centroPlaza.z) : 0
+    const conRemates = ciudad.U.uDetalleZona.value > 0
     gestorPlaza.cuadro({
       epoca: epocaA, nivel: nivelZona, color: uColor.value === 1, hoy: ciudad.U.uHoy.value > 0,
       estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M, desactivar: desactivarZona,
     }, camera.position, renderer.domElement.height * acabado.estado.escala * camera.projectionMatrix.elements[5] / 2)
+    if (conRemates !== (ciudad.U.uDetalleZona.value > 0)) acabado.invalidarSombras()
   }
   entorno?.luz?.actualizar?.(ciudad.U.uHoy.value)
   entorno?.agua(camera)

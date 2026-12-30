@@ -11,7 +11,7 @@
 import { ShaderMaterial, DoubleSide, Color, Vector2 } from 'three'
 import { GLSL_RELIEVE, GLSL_SUELO_DIBUJADO, UNIFORMS_RELIEVE } from '../relieve.js'
 import { GLSL_EPOCAS } from '../shader/epocas.js'
-import { MAT } from './lienzo.js'
+import { DETALLE_ZONA, MAT } from './lienzo.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from '../shader/sombra.js'
 
 const glsl = (n) => n.toFixed(1)
@@ -21,7 +21,7 @@ const MARGEN_PIE_M = 0.5
 export const LEVANTE_M = 0.12
 
 const VERTICE = /* glsl */ `
-  uniform float uOla, uAnchoOla;
+  uniform float uOla, uAnchoOla, uDetalleZona;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
   ${GLSL_SUELO_DIBUJADO}
@@ -35,7 +35,9 @@ const VERTICE = /* glsl */ `
     vExiste = vivoEn(aVida, epocaAqui(aHito.x));
     vSube = sube;
     // acostado, o fuera de su época: fuera de la vista, sin tocar el relieve (no cuesta ni un fragmento)
-    if (sube < 0.01 || vExiste < 0.02) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    // El color y el mapa de sombras usan este mismo vértice.
+    bool detalle = aHito.z >= ${glsl(DETALLE_ZONA)};
+    if (sube < 0.01 || vExiste < 0.02 || (detalle && uDetalleZona < 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     // el piso: plano a la altura del ancla donde el terreno baja y donde sube lo sigue; en una terraza, su plano
     float piso = pisoDeHito(aAncla.xy, aAncla.zw, position.xz);
     if (aHito.w > 1.5) {
@@ -54,7 +56,7 @@ const VERTICE = /* glsl */ `
     vNormal = normal;
     vColor = aColor;
     vUv = aUv;
-    vMat = aHito.z;
+    vMat = detalle ? aHito.z - ${glsl(DETALLE_ZONA)} : aHito.z;
     vAlto = position.y;
     gl_Position = projectionMatrix * viewMatrix * vec4(vMundo, 1.0);
   }`
@@ -96,6 +98,16 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
+    if (uDetalleZona > .5 && uColor == 1.) {
+      // La piedra conserva la respuesta difusa. En el hierro fino evitamos
+      // el ruido de alta frecuencia y el vidrio opalino sigue siendo opaco.
+      float rasante = 1. - clamp(dot(N, V), 0., 1.);
+      if (es(${glsl(MAT.CRISTAL)})) {
+        tono = mix(tono * vec3(.94,.96,.95), vec3(.46,.6,.64), .46 * rasante * rasante);
+      } else if (es(${glsl(MAT.HIERRO)})) {
+        tono += vec3(.018,.022,.026) * rasante * rasante;
+      }
+    }
     if (es(${glsl(MAT.LISTON)}) && uDetalleZona > .5 && uColor == 1.) {
       float id = floor(vUv.x * .25);
       float u = vUv.x - 4. * id;
