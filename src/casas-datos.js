@@ -19,7 +19,6 @@ export const YERENA_CHAVES = 'Gerónimo Alberto Yerena Cabrera, «Colegio Chaves
 export const FAC_LLAGUNO = 'Fundación Arquitectura y Ciudad, «Algo más sobre la postal nº 255» (18-4-2021), etiqueta «casa de don Felipe de Llaguno»: https://fundaayc.com/tag/casa-de-don-felipe-de-llaguno/'
 export const PAIVA = 'Carmelo Paiva, «Caracas completo», recopilación sin autor por entrada (C.P.P.), con material del Boletín Informativo de la Asociación de Jubilados del Banco Central de Venezuela: https://carmelopaiva.com/caracascompleto.htm'
 export const PAPEL_LITERARIO = 'Roldán Esteva-Grillet, Papel Literario de El Nacional, 13-11-2022, pp. 6–8: https://lawebdelasalud.com/wp-content/uploads/2022/11/PDF-PAPEL-LITERARIO-2022-NOVIEMBRE-13.pdf#page=6'
-export const PRENSA_LATINA = 'Prensa Latina, «Recuerdo vivo de Bolívar»: https://www.prensa-latina.cu/?p=1027327'
 export const WIKI_VINCULO = 'Wikipedia en español, «Casa del Vínculo y del Retorno» (revisión 170404339): https://es.wikipedia.org/w/index.php?title=Casa_del_V%C3%ADnculo_y_del_Retorno&oldid=170404339; coordenadas de Wikidata Q10861627: https://www.wikidata.org/wiki/Q10861627'
 
 export const MARCAS_CASAS = Object.freeze([

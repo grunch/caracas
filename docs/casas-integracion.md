@@ -104,9 +104,10 @@ Fuentes: **[P]** [Roldán Esteva-Grillet, Papel Literario, 13-11-2022, pp. 6–8
 **[L]** es Vicente Lecuna, *Catálogo de errores y calumnias*, tomo I, pp. 41–43 y 53: Scribd no lo sirvió, y lo que se
 dice de él viene del issue #1055. Tampoco se pudo abrir el artículo de Juan Morales Álvarez en Yumpu.
 
-La fecha de 1788 y el año del paso a Bolívar siguen viniendo de [Paiva](https://carmelopaiva.com/caracascompleto.htm) y
-Wikipedia, sin notas. Prensa Latina dice que la casa fue «casi demolida» a fines de los años cuarenta [P, sin año]; el
-derribo va después de 1946 por la foto de ca. 1950.
+La fecha de 1788 sigue viniendo de [Paiva](https://carmelopaiva.com/caracascompleto.htm) y Wikipedia, sin notas. El
+derribo es de «finales de esta década del cuarenta», sin año [P], y la foto de ca. 1950 todavía muestra la casa: por eso
+sigue en 1946. [Prensa Latina](https://www.prensa-latina.cu/?p=1027327) decía algo parecido (cita del issue #384), pero
+el 30-12-2026 la página respondió vacía.
 
 ### La huella
 
