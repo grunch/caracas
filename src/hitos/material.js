@@ -62,6 +62,7 @@ const VERTICE = /* glsl */ `
 const FRAGMENTO = /* glsl */ `
   uniform float uAnchoOla;
   ${GLSL_EPOCAS}
+  uniform float uDetalleZona;
   uniform float uColor; uniform vec3 uLuzSol, uCielo, uTierra, uPapel;
   varying vec3 vNormal, vMundo, vColor; varying vec2 vUv; varying float vExiste, vSube, vAlto;
   flat varying float vMat;
@@ -95,6 +96,24 @@ const FRAGMENTO = /* glsl */ `
     vec3 V = normalize(cameraPosition - vMundo);
     if (dot(N, V) < 0.0) N = -N; // las dos caras, cada una con su luz
     vec3 tono = vColor;
+    if (es(${glsl(MAT.LISTON)}) && uDetalleZona > .5 && uColor == 1.) {
+      float id = floor(vUv.x * .25);
+      float u = vUv.x - 4. * id;
+      float v = vUv.y;
+      float semilla = azar2(vec2(id, 7.));
+      float cerca = 1. - smoothstep(12., 32., distance(cameraPosition, vMundo));
+      float ancho = max(fwidth(u), fwidth(v));
+      float fino = cerca * (1. - smoothstep(.002, .012, ancho));
+      // Dos escalas de veta. Desaparecen antes de que una fibra cubra menos de un píxel.
+      float veta = v + .004 * sin(5. * u + semilla * 31.) + .002 * sin(13. * u + id);
+      float grano = .11 * sin(150. * veta + id) + .075 * sin(356. * veta + 1.3 * sin(u * 7.));
+      if (uDetalleZona > 1.5) grano += .04 * sin(820. * veta + id) * (1. - smoothstep(.001, .004, ancho));
+      float respaldo = step(3.5, mod(id, 5.));
+      float mitad = abs(N.y) > .5 ? .05 : mix(.0275, .16, respaldo);
+      float canto = min(min(u, 3.-u), mitad-abs(v));
+      float borde = 1.-smoothstep(0., .006 + ancho, canto);
+      tono *= vec3(1.28,1.12,.94) * (1. + (semilla-.5)*.26*cerca + grano*fino + .18*borde*fino);
+    }
 #ifdef SEDES
     if(es(${glsl(MAT.VANO)}) && uColor==1.) tono=carpinteriaSede(tono);
 #endif
@@ -235,6 +254,7 @@ export function crearMaterialHitos({ U }) {
       // el sol y el mapa de sombras de la ciudad; sin ellos (un U a medias), los de respaldo: el sol de siempre
       // y el mapa apagado (el sampler de sombra necesita su entrada aunque no se lea)
       ...uniformsDeLuz(),
+      uDetalleZona: U.uDetalleZona ?? { value: 0 },
       ...Object.fromEntries(COMUNES.map((k) => [k, U[k]])),
       uMallaSuelo: U.uMallaSuelo ?? { value: new Vector2(0, 0) }, // sin malla del suelo, el relieve mismo
       ...Object.fromEntries(UNIFORMS_DE_LUZ.filter((k) => U[k]).map((k) => [k, U[k]])),
