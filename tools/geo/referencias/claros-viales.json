@@ -111,6 +111,93 @@
    "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Boca de Pagüita: 16 m de línea a línea. docs/tranvias-dcn.md.",
    "eje": [[7428, 6181], [7411, 6146], [7380, 6093]],
    "ancho_m": 6
+  },
+  {
+   "id": "puente-trinidad",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Al oeste de la plaza de Puente Trinidad, 9 perfiles: mediana 8,5 m hasta el borde de la plaza. docs/tranvias-dcn.md.",
+   "eje": [[9293.5, 5712], [9300.5, 5672.1], [9308, 5624.7], [9310.5, 5609]],
+   "ancho_m": 7
+  },
+  {
+   "id": "panteon",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Entre la cuadra del oeste y el Panteón, 18 perfiles: mediana 8 m; al sur, hasta el jardín de la plaza. docs/tranvias-dcn.md.",
+   "eje": [[9386.5, 5184], [9375.3, 5249.2], [9362.3, 5325], [9359.3, 5374], [9358.8, 5395], [9352.5, 5428]],
+   "ancho_m": 7
+  },
+  {
+   "id": "las-pelaez-regeneracion",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Las Peláez a Regeneración, 13 perfiles: mediana 7,4 m. docs/tranvias-dcn.md.",
+   "eje": [[9478.2, 9140.1], [9474.9, 9163.9], [9471.8, 9185.7], [9468.6, 9209.5], [9466, 9234]],
+   "ancho_m": 6
+  },
+  {
+   "id": "puerto-escondido-los-angelitos",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Puerto Escondido a Los Angelitos, 32 perfiles: mediana 8,5 m. docs/tranvias-dcn.md.",
+   "eje": [[7823.5, 7796], [7760.2, 7778], [7690.5, 7759.9], [7597.5, 7736.1], [7580, 7731.6]],
+   "ancho_m": 6.5
+  },
+  {
+   "id": "los-angelitos-jesus",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Los Angelitos a Jesús, por Pilita, 68 perfiles: medianas de 7,6 y 8,3 m. docs/tranvias-dcn.md.",
+   "eje": [[7539.9, 7746.9], [7511.5, 7769], [7465.8, 7804.4], [7418.4, 7841.2], [7371.5, 7878.7], [7333.6, 7909.8], [7300, 7936], [7260.6, 7966.7], [7197.3, 8015.7], [7167, 8041]],
+   "ancho_m": 6.5
+  },
+  {
+   "id": "jesus",
+   "epocas": [5, 6],
+   "motivo": "#274: en la esquina de Jesús se separaban en 1936 las líneas a Palo Grande y a El Paraíso, y dos casas del modelo cerraban el cruce.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja el cruce libre. El cruce de la esquina de Jesús, por dentro de las cinco cuadras que se encuentran ahí. docs/tranvias-dcn.md.",
+   "poligono": [[7134, 8057.5], [7168, 8031], [7176, 8040.5], [7165, 8050.5], [7170, 8060], [7169, 8069], [7163, 8076], [7156.5, 8076], [7156.5, 8068.5], [7139, 8068], [7128, 8073], [7126, 8066]]
+  },
+  {
+   "id": "jesus-la-garita",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Jesús a La Garita, 39 perfiles: mediana 6,7 m. docs/tranvias-dcn.md.",
+   "eje": [[7160, 8074], [7157.9, 8084.8], [7150.7, 8120.1], [7141.4, 8167.1], [7121.7, 8261.1], [7111.9, 8308.1], [7109, 8322]],
+   "ancho_m": 5.5
+  },
+  {
+   "id": "guanabano-amadores",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Guanábano a Amadores, 25 perfiles: mediana 5,9 m. docs/tranvias-dcn.md.",
+   "eje": [[8495, 5248], [8460.2, 5240.2], [8424.8, 5233.2], [8377.8, 5223.6]],
+   "ancho_m": 5
+  },
+  {
+   "id": "plaza-la-pastora-sur",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre. Entre el borde de la Plaza La Pastora y la cuadra del sur: 5,2 m en x 8100. docs/tranvias-dcn.md.",
+   "eje": [[8078, 5020], [8148, 5024]],
+   "ancho_m": 4.5
+  },
+  {
+   "id": "la-pastora-torrero",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas heredadas de épocas anteriores la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. Del templo de La Pastora a Torrero, 36 perfiles: mediana 11,4 m. docs/tranvias-dcn.md.",
+   "eje": [[8058.2, 4831.4], [8044.5, 4791.7], [8024.2, 4739.5], [8003.5, 4687.5], [7983.1, 4635.3], [7972, 4611]],
+   "ancho_m": 9.5
+  },
+  {
+   "id": "negro-primero-la-natividad",
+   "epocas": [5, 6],
+   "motivo": "#274: el tranvía de 1936 corría por esta calle y casas del modelo de 1936 la tapaban.",
+   "evidencia": "Hoja 1 DCN 1936, que dibuja la calle libre, de línea a línea. De Negro Primero a La Natividad, 27 perfiles: mediana 8 m. docs/tranvias-dcn.md.",
+   "eje": [[7740.9, 4561.4], [7717.1, 4557.3], [7666.2, 4549.5], [7618.9, 4541.2], [7580, 4533.5], [7545, 4528]],
+   "ancho_m": 6.5
   }
  ]
 }

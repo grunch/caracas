@@ -20,7 +20,7 @@ const puntos = {
   'tranvias-1889': [7878, 7826],
   'tranvias-1911': [6789, 9959],
   'tranvia-la-pastora': [8309.9, 5212.4],
-  'tranvias-dcn': [9368, 5180],
+  'tranvias-dcn': [9380.8, 5189],
 }
 
 export function destinosViales(h) {

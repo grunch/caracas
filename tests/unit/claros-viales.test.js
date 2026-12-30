@@ -16,7 +16,9 @@ test('cada claro rige solo en su época: los caminos de 1843 y 1889, y las calle
   expect(ids(3)).toEqual(['camino-viejo-la-guaira-1889'])
   expect(ids(4)).toEqual([])
   expect(ids(5)).toEqual(['sur-ocho', 'sucre-cutira', 'sucre-el-nacimiento', 'sucre-diego-de-losada',
-    'san-lorenzo-san-luis', 'plaza-lopez', 'socarras', 'na-romualda-alcabala', 'puente-anauco', 'cano-amarillo', 'camino-nuevo', 'paguita'])
+    'san-lorenzo-san-luis', 'plaza-lopez', 'socarras', 'na-romualda-alcabala', 'puente-anauco', 'cano-amarillo', 'camino-nuevo', 'paguita',
+    'puente-trinidad', 'panteon', 'las-pelaez-regeneracion', 'puerto-escondido-los-angelitos', 'los-angelitos-jesus', 'jesus',
+    'jesus-la-garita', 'guanabano-amadores', 'plaza-la-pastora-sur', 'la-pastora-torrero', 'negro-primero-la-natividad'])
   expect(ids(6)).toEqual(ids(5))
 })
 
