@@ -81,7 +81,7 @@ for (const parte of plazaBolivar.partes) {
     geo(g, { mat, color }) {
       const nombre = Object.keys(MAT).find(k => MAT[k] === mat)
       piezas[nombre] = (piezas[nombre] ?? 0) + 1
-      if (mat === MAT.LISO && new Color(...color).getHexString() === '69503a') tablasLisas++
+      if (parte.capa === 'jardin' && mat === MAT.LISO && new Color(...color).getHexString() === '69503a') tablasLisas++
     },
   }
   plazaBolivarModelo(receptor, parte)
