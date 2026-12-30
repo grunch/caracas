@@ -107,10 +107,17 @@ export function tejado(p, { largo, ancho, alto, tipo = 'dos', alero = 0.45, colo
   }
 }
 
-/** Un cuerpo: caja de paredes con su tejado encima. */
-export function cuerpo(p, { largo, ancho, alto, techo = 'dos', altoTecho = ancho * 0.3, color = TONO.CAL, teja = TONO.TEJA, alero }) {
-  caja(p, { ancho: largo, alto, fondo: ancho, color })
-  if (techo !== 'plano') tejado(p.en(0, alto, 0), { largo, ancho, alto: altoTecho, tipo: techo, color: teja, hastial: color, alero })
+/** El pintor con lo ancho (z) corriendo hacia `lado`, un unitario [x, z] con z > 0, y no a escuadra con lo largo. */
+const alSesgo = (p, [x, z]) => {
+  const m = new Matrix4().makeBasis(new Vector3(1, 0, 0), ARRIBA, new Vector3(x, 0, z))
+  return { ...p, geo: (g, opciones) => p.geo(g.applyMatrix4(m), opciones) }
+}
+
+/** Un cuerpo: caja de paredes con su tejado encima. `lado`: hacia dónde corre lo ancho si la planta es oblicua (alSesgo). */
+export function cuerpo(p, { largo, ancho, alto, techo = 'dos', altoTecho = ancho * 0.3, color = TONO.CAL, teja = TONO.TEJA, alero, lado = null }) {
+  const pintor = (q) => (lado ? alSesgo(q, lado) : q)
+  caja(pintor(p), { ancho: largo, alto, fondo: ancho, color })
+  if (techo !== 'plano') tejado(pintor(p.en(0, alto, 0)), { largo, ancho, alto: altoTecho, tipo: techo, color: teja, hastial: color, alero })
 }
 
 /** El contorno de un vano: rectángulo con arco de medio punto (o recto), desde (x0, 0). */

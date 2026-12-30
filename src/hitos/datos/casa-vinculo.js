@@ -80,20 +80,29 @@ const casa = (año, vida, medidas) => ({
   ...medidas,
 })
 
-/** Un cuerpo rectangular del lote, con el largo por el frente norte (`por: 'norte'`) o por el oeste. */
+/** Las direcciones de los dos frentes en el marco del hito: no son perpendiculares (86,7° en 1936). */
+const calles = (año) => {
+  const [o, n, s] = [[0, 0], [1, 0], [0, 1]].map((v) => enMarco(año, v))
+  return { norte: [n[0] - o[0], n[1] - o[1]], oeste: [s[0] - o[0], s[1] - o[1]] }
+}
+
+/** Un cuerpo del lote con sus muros paralelos a las dos calles y el largo por el frente norte (`por: 'norte'`) o por el oeste. */
 const bloque = (año, [e0, e1, s0, s1], vida, { por = 'norte', ...medidas }) => {
   const [a, b] = enMarco(año, [(e0 + e1) / 2, (s0 + s1) / 2])
-  const [desde, hasta] = por === 'norte' ? [[0, 0], [1, 0]] : [[0, 0], [0, 1]]
-  const [p, q] = [desde, hasta].map((v) => enMarco(año, v))
+  const { norte, oeste } = calles(año)
+  const [[u, v], [c, d]] = por === 'norte' ? [norte, oeste] : [oeste, norte]
   const [largo, ancho] = por === 'norte' ? [e1 - e0, s1 - s0] : [s1 - s0, e1 - e0]
-  return { tipo: 'cuerpo', ...vida, a, b, giro: -Math.atan2(q[1] - p[1], q[0] - p[0]), largo, ancho, ...medidas }
+  // la otra calle vista desde el largo: [a lo largo, a lo ancho], con lo ancho siempre positivo
+  const signo = Math.sign(d * u - c * v)
+  const lado = [signo * (c * u + d * v), signo * (d * u - c * v)]
+  return { tipo: 'cuerpo', ...vida, a, b, giro: -Math.atan2(v, u), largo, ancho, lado, ...medidas }
 }
 
 /** Vanos de una casa vecina sobre el frente norte, entre e0 y e1. */
 const vanos = (año, e0, e1, vida, medidas) => {
   const [a, b] = enMarco(año, [(e0 + e1) / 2, 0])
-  const [p, q] = [[0, 0], [0, -1]].map((v) => enMarco(año, v))
-  return { tipo: 'ventanas', pieza: 'vecina', ...vida, a, b, mira: [q[0] - p[0], q[1] - p[1]], largo: e1 - e0, arco: false, y: 0, ...medidas }
+  const [u, v] = calles(año).norte
+  return { tipo: 'ventanas', pieza: 'vecina', ...vida, a, b, mira: [v, -u], largo: e1 - e0, arco: false, y: 0, ...medidas }
 }
 
 const vecina = { pieza: 'vecina', color: TONO.VECINA, teja: TONO.TEJA_VIEJA }
