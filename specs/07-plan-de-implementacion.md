@@ -669,6 +669,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T60f | La vista a pie, a la altura de una persona sobre el piso que se ve | T60d | Los ojos van a 1,60 m del pavimento de cada plaza o suelo de hito (`src/hitos/pisos.js`, `src/pisos-andar.js`) y de la calle tal como se dibuja; una prueba compara los pisos con la geometría en las seis épocas | ✅ [PR #1085](https://github.com/grunch/caracas/pull/1085) |
 | T62e | Manejar sobre el piso que se ve | T60f, T62 | Las cuatro ruedas apoyan en el pavimento de cada plaza o en la calle tal como se dibuja, y el vehículo se inclina con ellas hasta 20° (`src/pisada.js`, compartida con el modo a pie) | ✅ [PR #1090](https://github.com/grunch/caracas/pull/1090) |
 | T82.CVV | La Casa del Vínculo con volumen en 1911, 1936 y 1946 (#1055) | T82.CVI | Hito `casa-vinculo` con la fachada de las fotos de ca. 1910 a ca. 1950, alineado con sus vecinas; en 1843 y 1889 sigue solo la marca, con límite R9. Matriz por época en `docs/casas-integracion.md`. Pide regenerar los datos en la próxima tanda | 🔄 [PR #1095](https://github.com/grunch/caracas/pull/1095) |
+| T82.ARZ | El Palacio Arzobispal en la manzana sur de la plaza y la esquina de la Casa del Vínculo sin casa doble | T82.CVV, T41e | El palacio va en la esquina suroeste de Las Gradillas, junto al Palacio de Justicia, con la planta del plano de 1936; en 1936 y 1946 no queda una casa heredada detrás de la Casa del Vínculo. Pide regenerar los datos | 🔄 en curso |
 
 ## Caracas a escala humana · V00–V11
 
@@ -684,8 +685,8 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V00.1 | [Registrar el plan y fijar el alcance del piloto](https://github.com/grunch/caracas/issues/1114) | — | Las 55 filas coinciden con GitHub y los ejemplos corren en un clon con dependencias | ✅ PR #1169 |
 | T82.V00.2 | [Reunir referencias por época y definir una guía de proporciones](https://github.com/grunch/caracas/issues/1115) | T82.V00.1 | Hay procedencia, licencia e incertidumbre por rasgo y época | ✅ PR #1170 |
-| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | 🔄 PR #1173 |
-| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | 🔄 PR #1174 |
+| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | ✅ PR #1173 |
+| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | ✅ PR #1174 |
 
 ### [V01 · Perfiles de calidad y carga progresiva](https://github.com/grunch/caracas/issues/1103)
 
@@ -700,7 +701,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | ⏳ |
+| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | 🔄 PR #1179 |
 | T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | ⏳ |
 | T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | ⏳ |
 | T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ⏳ |

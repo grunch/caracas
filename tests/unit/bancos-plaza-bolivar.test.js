@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { Box3, Vector3 } from 'three'
+import { Box3, Group, Matrix4, Vector3 } from 'three'
 import { crearPlazaBolivar } from '../../src/hitos/plaza-bolivar-modelo.js'
 import { mobiliario, zonas } from '../../src/graficos/comercios.js'
 import { matrizDeMarco } from '../../src/hitos/lienzo.js'
+import { figuras } from '../../src/graficos/figuras.js'
 import { reparto } from '../../src/graficos/habitantes.js'
 import { crearCoords } from '../../src/coords.js'
 
@@ -113,6 +114,24 @@ describe('bancos de la Plaza Bolívar', () => {
   })
 })
 
+// Primer muslo y tibia de la figura en reposo, incluidos los cambios de talla.
+// Los huesos son cilindros unitarios con el eje longitudinal en Y.
+function pierna(k) {
+  const grupo = new Group()
+  const escena = figuras(grupo)
+  escena.iniciar()
+  escena.actor({ tipo: 'persona', k }, 4, 0, 0, 0, 0, 0, 0, 0)
+  escena.terminar()
+  const huesos = grupo.children.find(m => m.geometry.type === 'CylinderGeometry')
+  const matriz = new Matrix4()
+  const extremo = (i, y) => {
+    huesos.getMatrixAt(i, matriz)
+    return new Vector3(0, y, 0).applyMatrix4(matriz)
+  }
+  const cadera = extremo(0, -.5), rodilla = extremo(0, .5), tobillo = extremo(1, .5)
+  return { muslo: cadera.distanceTo(rodilla), tibia: rodilla.distanceTo(tobillo), alturaTobillo: tobillo.y }
+}
+
 describe('uso del banco en el marco de la plaza', () => {
   it('no hay asientos antes del jardín', async () => {
     const { anclajesDeBanco } = await import('../../src/hitos/datos/plaza-bolivar.js')
@@ -124,6 +143,7 @@ describe('uso del banco en el marco de la plaza', () => {
   it('cada plaza para sentarse mira al pasillo y apoya los pies en el piso', async () => {
     const { anclajesDeBanco } = await import('../../src/hitos/datos/plaza-bolivar.js')
     const { plazaBolivar } = await import('../../src/hitos/datos/plaza-bolivar.js')
+    const tallas = [pierna(0), pierna(4)]
     for (const epoca of [3,4,5,6]) {
       const jardin = plazaBolivar.partes.find(p => p.capa === 'jardin' && p.nace <= epoca && (!p.muere || epoca < p.muere))
       const bancos = bancosDibujados(jardin.anio)
@@ -143,13 +163,21 @@ describe('uso del banco en el marco de la plaza', () => {
           expect(Math.cos(p.giro)).toBeCloseTo(-atras.z)
           expect(sobreJardinera([p.acceso[0], p.acceso[2]])).toBe(false)
           expect(caja.containsPoint(new Vector3(...p.acceso))).toBe(false)
-          for (const escala of [.93, 1.03]) {
-            const cadera = new Vector3(x,y+.08*escala,z)
-            const rodilla = cadera.clone().addScaledVector(atras,-.40*escala)
-            const tobillo = rodilla.clone()
-            tobillo.y = .09 * escala
-            expect(tobillo.distanceTo(rodilla)).toBeLessThan(.48 * escala)
-            expect(caja.containsPoint(rodilla)).toBe(false)
+          for (const { muslo, tibia, alturaTobillo } of tallas) {
+            // Sentado con la tibia vertical y el pie apoyado. El muslo se
+            // inclina lo necesario para alcanzar la rodilla sin estirarse.
+            const cadera = new Vector3(x, y + .08 * alturaTobillo / .09, z)
+            const altoRodilla = alturaTobillo + tibia
+            const desnivel = cadera.y - altoRodilla
+            expect(Math.abs(desnivel)).toBeLessThan(muslo)
+            const avance = Math.sqrt(muslo ** 2 - desnivel ** 2)
+            const rodilla = cadera.clone().addScaledVector(atras, -avance).setY(altoRodilla)
+            const tobillo = rodilla.clone().setY(alturaTobillo)
+            expect(tobillo.distanceTo(rodilla)).toBeCloseTo(tibia, 6)
+            expect(cadera.distanceTo(rodilla)).toBeCloseTo(muslo, 6)
+            // La pierna pasa por delante del asiento en toda su altura.
+            expect(caja.containsPoint(rodilla.clone().setY(alto - .01))).toBe(false)
+            expect(sobreJardinera([tobillo.x, tobillo.z])).toBe(false)
           }
         }
       }

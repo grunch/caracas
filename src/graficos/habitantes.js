@@ -42,18 +42,42 @@ export function reparto(e) {
   return lista
 }
 
+// La integral de una velocidad trapezoidal llega al mismo extremo en el
+// tiempo previsto. En tramos mínimos hay que poder recoger el pie antes de girar.
+function distancia(u, duracion, largo) {
+  if (u >= duracion) return largo
+  const rampa = Math.min(.32, duracion / 3)
+  const velocidad = largo / (duracion - rampa)
+  if (u < rampa) return velocidad * u * u / (2 * rampa)
+  if (duracion - u < rampa) return largo - velocidad * (duracion - u) ** 2 / (2 * rampa)
+  return velocidad * (u - rampa / 2)
+}
+
 export function caminar(a,t) {
-  const velocidad=1.08+.07*(a.k%5)
-  const duracion=a.largo/velocidad, tramo=duracion+2.5
-  const reloj=(t+a.k*3.73+8)%(tramo*2), vuelta=reloj>=tramo
-  const u=reloj%tramo, d=Math.min(a.largo,u*velocidad)
-  const s=vuelta?a.largo-d:d
-  const giro=a.giro+(a.largo?Math.PI*(Number(vuelta)+Math.min(1,Math.max(0,u-duracion-1.55)/.95)):0)
-  const fase=d/(.58*(.93+.025*(a.k%5)))%2
-  return {x:a.x+s*Math.sin(a.giro),z:a.z+s*Math.cos(a.giro),giro,
-    fase:u<duracion?-Math.sin(Math.PI*fase):0,
-    paso:u<duracion?2*Math.abs(fase-1)-1:0,
-    gesto:u<duracion?0:.5+.44*Math.sin(t*2+a.k)}
+  const velocidad = 1.08 + .07 * (a.k % 5)
+  const duracion = a.largo ? Math.max(.4, a.largo / velocidad) : 0
+  const tramo = duracion + 2.5
+  const reloj = (t + a.k * 3.73 + 8) % (tramo * 2), vuelta = reloj >= tramo
+  const u = reloj % tramo
+  const d = distancia(u, duracion, a.largo)
+  const s = vuelta ? a.largo - d : d
+  const giro = a.giro + (a.largo ? Math.PI * (Number(vuelta) + Math.min(1, Math.max(0, u - duracion - 1.55) / .95)) : 0)
+  let paso = 0, fase = 0
+  if (u < duracion) {
+    // Ajustar la longitud al trayecto. El primer y último medio paso juntan
+    // ambos pies. El pie apoyado retrocede respecto al torso lo que este avanza.
+    const maximo = .58 * (.93 + .025 * (a.k % 5))
+    const cuantos = Math.ceil(a.largo / maximo)
+    const largo = a.largo / cuantos
+    const avance = d / largo
+    const ciclo = (avance + .5) % 2
+    paso = (1 - 2 * Math.abs(ciclo - 1)) * largo / maximo
+    const amplitud = Math.min(1, 2 * avance, 2 * (cuantos - avance))
+    fase = Math.sin(Math.PI * ciclo) * amplitud * largo / maximo
+  }
+  const pausa = a.largo ? Math.max(0, Math.min(1, (u - duracion) / .35, (tramo - u) / .35)) : 1
+  return { x:a.x + s * Math.sin(a.giro), z:a.z + s * Math.cos(a.giro), giro, fase, paso,
+    gesto: pausa * (.5 + .44 * Math.sin(t * 2 + a.k)) }
 }
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
