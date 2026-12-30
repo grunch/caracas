@@ -34,10 +34,11 @@ export default defineConfig({
       input: { main: 'index.html', edificios: 'edificios.html', sw: 'src/sw.js' },
       output: {
         // El visor ya precarga todos estos módulos. Un solo bloque comparte su diccionario gzip
-        // y necesita una sola huella en el servicio de caché.
+        // y necesita una sola huella en el servicio de caché. El botón del plano
+        // no incluye el panel diferido, ni los lugares la geometría del buscador.
         codeSplitting: { groups: [{
           name: 'comun',
-          test: /\/src\/(epocas|vida|techos|alas|historia-casa|baldosas|coords|graficos|ancla|poligono|medidas|campos-textura|controles|acerca-dom|pak)\.js$/,
+          test: /\/src\/(epocas|vida|techos|alas|historia-casa|baldosas|coords|graficos|ancla|poligono|medidas|campos-textura|controles|acerca-dom|pak|contexto-perdido|visor-plano-boton|hitos\/livianos-lib|buscador\/lugares-base)\.js$/,
         }, {
           // El visor precarga estos módulos en la primera vista. Agruparlos ahorra seis peticiones.
           // Three.js conserva sus archivos en caché aunque cambie un shader de Caracas.
