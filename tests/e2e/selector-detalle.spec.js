@@ -22,7 +22,15 @@ test('detalle de prueba accesible y persistente sin perder la época ni la cáma
   await page.keyboard.press('ArrowDown')
   await expect(panel.getByRole('radio', { name: 'Bajo', exact: true })).toBeChecked()
   await panel.getByRole('radio', { name: 'Alto', exact: true }).check()
-  await expect(panel.getByRole('status')).toContainText('Bajo')
+  // En 390 px el equipo admite como máximo Medio. El renderizador por
+  // software y el perfil mínimo conservan Bajo incluso al elegir Alto.
+  const decision = await page.evaluate(() => window.lab.nivelDetalle)
+  expect(decision.preferencia).toBe('alto')
+  expect(['bajo', 'medio']).toContain(decision.techo)
+  expect(decision.efectivo).toBe(decision.techo)
+  const activo = decision.efectivo === 'medio' ? 'Medio' : 'Bajo'
+  expect(decision.motivo).toBeTruthy()
+  await expect(panel.getByRole('status')).toContainText('Nivel activo · ' + activo + '. ' + decision.motivo)
   expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await page.keyboard.press('Escape')
   await expect(boton).toBeFocused()
