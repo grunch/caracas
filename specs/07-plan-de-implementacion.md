@@ -701,7 +701,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | ⏳ |
+| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | 🔄 PR #1179 |
 | T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | ⏳ |
 | T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | ⏳ |
 | T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ⏳ |
