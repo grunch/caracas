@@ -128,10 +128,10 @@ const de1911 = [
 ]
 
 // Desde 1936 la fila de casas del plano DCN va delante de ese lote, que seguía en pie detrás: dos fachadas en la misma
-// esquina. El hito toma las tres casas que pisa y el lote entero, de `s` 11,6 a 40 m, y lo llena con el fondo de la casa
+// esquina. El hito toma las tres casas que pisa y el lote entero, de `s` 11,6 a 39,8 m, y lo llena con el fondo de la casa
 // y dos vecinas sin detalle.
 const FIN_FILA = 33.9
-const VIEJO = Object.freeze({ e1: 61.5, s0: 11.6, s1: 40 })
+const VIEJO = Object.freeze({ e1: 60, s0: 11.6, s1: 39.8 })
 const FONDOS_1936 = Object.freeze({
   casa: [CRUJIA, FONDO_LECUNA, 20.3, FRENTES[1936]], ala: [39, FONDO_LECUNA, VIEJO.s0, 20.3],
   sur: [CRUJIA, VIEJO.e1, FIN_FILA, VIEJO.s1], este: [50, VIEJO.e1, VIEJO.s0, FIN_FILA],
