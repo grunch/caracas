@@ -80,8 +80,8 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T10.CI24 | separar la espera de red de 1946 del tiempo de construir sus edificios (#672, #663) | T10.CI23 | En una máquina lenta 1946 llega en vez de volver a la época anterior; un servidor sin respuesta y un worker colgado siguen venciendo. | ✅ #1036 |
 | T10.CI26 | [contar los plazos de 1946 en turnos del hilo](../docs/cortes-ci-672.md) (#672, #663) | T10.CI24 | Con cuadros que ocupan el hilo segundos, 1946 llega; con el hilo libre y un servidor sin respuesta, el aviso sigue saliendo a los 20 s. | ✅ #1045 |
 | T10.CI27 | [Playwright según la base del PR](../docs/ci-playwright.md) | T10.CI26 | Separar la comprobación preliminar de cada pila, dar ocho tandas a los PR completos y omitir el navegador en documentación verificada. | ✅ #1079 |
-| T10.CI28 | [Elegir el reparto más rápido en pilas grandes](../docs/ci-playwright.md) | T10.CI27 | Si la tanda preliminar más lenta supera la estimación de la suite completa en paralelo, ejecutar la suite completa. | 🔄 #1081 |
-| T10.CI29 | [Esperar los gestos del mando táctil en servidores lentos](../docs/cortes-ci-672.md#una-semana-después) (#672) | T10.CI26 | Reproducir con el hilo ocupado, comprobar que ningún gesto se pierde y revisar 90 ejecuciones sin vueltas atrás de 1946. | 🔄 #1093 |
+| T10.CI28 | [Elegir el reparto más rápido en pilas grandes](../docs/ci-playwright.md) | T10.CI27 | Si la tanda preliminar más lenta supera la estimación de la suite completa en paralelo, ejecutar la suite completa. | ✅ #1081 |
+| T10.CI29 | [Esperar los gestos del mando táctil en servidores lentos](../docs/cortes-ci-672.md#una-semana-después) (#672) | T10.CI26 | Reproducir con el hilo ocupado, comprobar que ningún gesto se pierde y revisar 90 ejecuciones sin vueltas atrás de 1946. | ✅ #1093 |
 | T10.CI30 | [Editar un PR no bloquea su fusión y solo Markdown no abre el navegador](../docs/ci-playwright.md) | T10.CI27 | El CI deja de escuchar `edited` (reemplaza a T10.CI9: tras cambiar la base, reabrir el PR). Un PR de solo `.md` corre los tests que leen Markdown, sin Playwright, build ni pytest. | 🔄 [PR #1099](https://github.com/grunch/caracas/pull/1099) |
 | T32 | Fachadas procedurales por estilo: puertas, ventanas con rejas, aleros, zócalo, cornisas; LOD por distancia | T31 | a nivel de calle se distinguen los estilos | ✅ #24 |
 | T33 | Techos de teja de verdad: crujía al frente con la cumbrera paralela a la calle, alas y patio, alero o pretil según la época, teja criolla dibujada en el shader; azoteas en los públicos y los modernos; zinc en ranchos y galpones; alto de piso por estilo y por casa | T31, T31c | el perfil de tejados se ve de costado; las vistas de control (vuelo de pájaro, El Calvario, calle) se parecen al grabado de 1812, la litografía de 1839 y la foto de 1903 | ✅ #35 |
@@ -703,16 +703,16 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | 🔄 PR #1179 |
 | T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | 🔄 PR #1181 |
-| T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | ⏳ |
-| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ⏳ |
+| T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | 🔄 PR #1182 |
+| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | 🔄 PR #1185 |
 
 ### [V03 · Bancos, faroles y escala de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1105)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
 | T82.V03.1 | [Preservar madera, metal y piso en el adaptador del jardín](https://github.com/grunch/caracas/issues/1126) | V02 | Las 40 piezas de madera y las de hierro se reconocen al cambiar de color | 🔄 PR #1180 |
-| T82.V03.2 | [Modelar un banco utilizable a escala humana](https://github.com/grunch/caracas/issues/1127) | T82.V03.1 | Dos tallas se sientan con apoyo correcto en los ocho emplazamientos | ⏳ |
-| T82.V03.3 | [Diferenciar listones, cantos y herrajes del banco](https://github.com/grunch/caracas/issues/1128) | T82.V03.2 | La veta sigue la tabla y los herrajes se simplifican sin mover el asiento | ⏳ |
+| T82.V03.2 | [Modelar un banco utilizable a escala humana](https://github.com/grunch/caracas/issues/1127) | T82.V03.1 | Dos tallas se sientan con apoyo correcto en los ocho emplazamientos | 🔄 PR #1183 |
+| T82.V03.3 | [Diferenciar listones, cantos y herrajes del banco](https://github.com/grunch/caracas/issues/1128) | T82.V03.2 | La veta sigue la tabla y los herrajes se simplifican sin mover el asiento | 🔄 PR #1186 |
 | T82.V03.4 | [Recuperar el volumen de faroles, pedestales y verjas](https://github.com/grunch/caracas/issues/1129) | T82.V03.1 | El vidrio y el pie se distinguen a contraluz sin parpadeo de la verja | ⏳ |
 
 ### [V04 · Personajes articulados y vestuario](https://github.com/grunch/caracas/issues/1106)

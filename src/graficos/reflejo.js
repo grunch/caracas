@@ -21,7 +21,11 @@ export const reflejoDeHito = /* glsl */ `
   vec2 acabadoHito(vec3 tonoBase) {
     if (${es('TEJA')}) return ${rango('teja')};
     if (${es('VANO')}) return tonoBase.b>tonoBase.r ? ${rango('vidrio')} : ${rango('madera')};
-    if (${es('MADERA')} || ${es('LISTON')}) return ${rango('madera')};
+    if (${es('MADERA')}) return ${rango('madera')};
+    if (${es('LISTON')}) {
+      float uso = uDetalleZona > .5 ? .06 * (azar2(vec2(floor(vUv.x*.25),7.))-.5) : 0.;
+      return ${rango('madera')} + vec2(uso);
+    }
     if (${es('HIERRO')}) return ${rango('hierro')};
     if (${es('BRONCE')}) return ${rango('bronce')};
     if (${es('BASE_PETREA')}) return ${rango('piedra')};

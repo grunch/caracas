@@ -1,4 +1,4 @@
-import { bancos, jardineras, puestos } from './datos/plaza-bolivar.js'
+import { bancoPlaza, bancos, jardineras, puestos } from './datos/plaza-bolivar.js'
 import * as T from 'three';
 // Adaptación del estudio grunch/miraflores@1308326; el lienzo fusiona las mallas.
 import {comoTejado} from './uv-teja.js';
@@ -98,11 +98,32 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       }
     }
     for(const x of [-8,8])for(const z of [-8,8,37,-37])farol(x,z);
-    for(const {x,z,giro} of bancos){
+    for(const [indice,{x,z,giro}] of bancos.entries()){
       const g=new T.Group();g.position.set(x,0,z);g.rotation.y=giro;capas.mobiliario.add(g);
-      for(let k=0;k<4;k++)box(g,0,.65,k*.13,3,.09,.1,m.liston);
-      for(const dx of [-1.15,1.15]){rod(g,[dx,0,0],[dx,.7,0],.06,m.hierro);rod(g,[dx,.65,.4],[dx,1.3,.55],.05,m.hierro);}
-      box(g,0,1.1,.52,3,.32,.1,m.liston);
+      const {largo,alto,espesor,separacion,fondoTabla,soporte,respaldo,fondoRespaldo}=bancoPlaza;
+      function tabla(k,y,z,h,d) {
+        const o=box(g,0,y,z,largo,h,d,m.liston);
+        // Un metro libre entre tramos de tres identifica las 40 tablas.
+        // La veta sigue el largo local aunque el banco gire con la jardinera.
+        const {uv,position,normal}=o.geometry.attributes;
+        for(let i=0;i<position.count;i++){
+          const v=Math.abs(normal.getY(i))>.5?position.getZ(i):position.getY(i);
+          // En las dos testas, desplazar un metro la segunda coordenada.
+          // Cada cara tiene sus propios vértices y la marca no se interpola.
+          const testa=Math.abs(normal.getX(i))>.5;
+          uv.setXY(i,(indice*5+k)*4+largo/2+position.getX(i),v+Number(testa));
+        }
+      }
+      for(let k=0;k<4;k++)tabla(k,alto-espesor/2,k*separacion,espesor,fondoTabla);
+      for(const dx of [-soporte,soporte]){
+        rod(g,[dx,0,0],[dx,alto-.015,0],.055,m.hierro);
+        rod(g,[dx,0,.38],[dx,alto-.015,.38],.055,m.hierro);
+        rod(g,[dx,alto-espesor,0],[dx,alto-espesor,.4],.034,m.hierro);
+        // El hierro se embute desde abajo. Prolongarlo hasta la parte alta
+        // atravesaba en diagonal la cara delantera y dejaba una punta vista.
+        rod(g,[dx,alto-.02,.4],[dx,respaldo-.13,fondoRespaldo+.015],.036,m.hierro);
+      }
+      tabla(4,respaldo,fondoRespaldo,.32,.1);
     }
     monumento();
   }

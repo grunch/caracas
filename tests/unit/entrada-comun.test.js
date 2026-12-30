@@ -3,9 +3,10 @@ import config from '../../vite.config.js'
 
 test('la entrada agrupa utilidades compartidas sin arrastrar geometría diferida ni fichas', () => {
   const filtro = config.build.rollupOptions.output.codeSplitting.groups.find(g => g.name === 'comun').test
-  for (const nombre of ['ancla', 'poligono', 'epocas', 'coords', 'vida', 'graficos', 'historia-casa', 'controles', 'acerca-dom', 'pak'])
+  for (const nombre of ['ancla', 'poligono', 'epocas', 'coords', 'vida', 'graficos', 'historia-casa', 'controles', 'acerca-dom', 'pak',
+    'contexto-perdido', 'visor-plano-boton', 'hitos/livianos-lib', 'buscador/lugares-base'])
     expect(filtro.test('/proyecto/src/' + nombre + '.js')).toBe(true)
-  for (const nombre of ['firmes', 'hitos/datos/iglesias', 'hitos/huellas', 'graficos/pavimentos', 'plazas-fichas', 'graficos/capas', 'acerca', 'acerca-bloques'])
+  for (const nombre of ['firmes', 'hitos/datos/iglesias', 'hitos/huellas', 'graficos/pavimentos', 'plazas-fichas', 'graficos/capas', 'acerca', 'acerca-bloques', 'visor-plano-panel', 'hitos/datos/plaza-bolivar'])
     expect(filtro.test('/proyecto/src/' + nombre + '.js')).toBe(false)
 })
 
