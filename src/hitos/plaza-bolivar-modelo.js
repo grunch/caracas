@@ -33,6 +33,11 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
   const box=(g,x,y,z,w,h,d,ma)=>mesh(g,new T.BoxGeometry(w,h,d),ma,x,y,z);
   const ell=(g,x,y,z,rx,ry,rz,ma)=>{const o=mesh(g,new T.SphereGeometry(1,ciudad?6:14,ciudad?4:10),ma,x,y,z);o.scale.set(rx,ry,rz);return o;};
   const cyl=(g,x,y,z,r,h,ma,rt=r)=>mesh(g,new T.CylinderGeometry(rt,r,h,ciudad?6:16),ma,x,y,z);
+  function remate(...args){
+    const pieza=cyl(...args);
+    pieza.userData.detalleZona=true;
+    return pieza;
+  }
   function rod(g,a,b,r,ma){const A=new T.Vector3(...a),B=new T.Vector3(...b),o=cyl(g,0,0,0,r,A.distanceTo(B),ma);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...b).sub(new T.Vector3(...a)).normalize());return o;}
   function path(g,pts,r,ma){return mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),ciudad?12:24,r,6,false),ma);}
   function slab(g,points,y,depth,ma){const s=new T.Shape();points.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();const o=mesh(g,new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),ma,0,y,0);o.rotation.x=-Math.PI/2;return o;}
@@ -93,7 +98,15 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       const g=new T.Group();g.rotation.y=side*Math.PI/2;capas.mobiliario.add(g);const edge=side%2?42:40,half=side%2?40:42;
       for(const sign of [-1,1]){
         const lo=5,hi=half-6;box(g,sign*(lo+hi)/2,.24,edge,hi-lo,.45,.5,m.piedra);
+        // Remate sencillo de los dos extremos. Las barras horizontales
+        // entran en el poste sin cerrar los accesos del eje ni la esquina.
+        for(const fin of [lo,hi]){
+          const p=remate(g,sign*fin,1.07,edge,.078,1.32,m.hierro,.067);
+          p.name='pilar de verja';
+          remate(g,sign*fin,1.755,edge,.09,.07,m.hierro,.058);
+        }
         for(const y of [.65,1.55])rod(g,[sign*lo,y,edge],[sign*hi,y,edge],.045,m.hierro);
+        // El primer barrote queda dentro del pilar y sigue ahí al retirarlo en Bajo.
         for(let x=lo;x<=hi;x+=.8){rod(g,[sign*x,.42,edge],[sign*x,1.72,edge],.035,m.hierro);if(!ciudad)ell(g,sign*x,1.76,edge,.065,.12,.065,m.hierro);}
       }
     }
@@ -128,6 +141,11 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     monumento();
   }
   function farol(x,z){const g=capas.mobiliario;cyl(g,x,.3,z,.48,.6,m.piedra);cyl(g,x,2.2,z,.12,3.6,m.hierro,.08);
+    // La copa de la luz central arranca en 4,175 m. El fuste original
+    // acaba en 4 m. El collar no duplica el aro de la capa de detalle.
+    remate(g,x,4.08,z,.086,.22,m.hierro,.16).name='cuello de farol';
+    remate(g,x,.665,z,.225,.14,m.hierro,.14);
+    remate(g,x,.565,z,.52,.105,m.piedra,.47);
     for(const sign of [-1,1])path(g,[[x,2.6,z],[x+sign*.7,2.8,z],[x+sign*1.05,3.6,z]],.065,m.hierro);
     for(const dx of [-1.05,0,1.05]){const y=dx===0?4.5:3.8;cyl(g,x+dx,y,z,.22,.65,m.cristal,.32);cyl(g,x+dx,y+.4,z,.37,.18,m.hierro,.08);for(const s of [-1,1])rod(g,[x+dx+s*.21,y-.32,z],[x+dx+s*.31,y+.32,z],.028,m.hierro);}
   }
