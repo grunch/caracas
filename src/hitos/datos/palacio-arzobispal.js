@@ -3,9 +3,10 @@ import { rectanguloPx } from './marco.js'
 // La casa de la esquina suroeste de Las Gradillas, al lado del Palacio de Justicia, en el lado sur de la plaza. El plano
 // de 1936 la dibuja con su patio y sin rótulo; la nombran las leyendas de 1843 (j), 1889 (9) y 1911 (18, «E. 2, esquina
 // Gradillas»): docs/palacio-municipal-georreferencia.json. El eje es el de su frente en ese plano, del (8944,4, 6951,7)
-// al (9037,3, 6970,6), y el punto del hito, el centro del cuerpo de seis balcones.
-const marco = { x: 8996.6, y: 6985, eje: [0.98, 0.1995] }
-const ANCHO = 37, FONDO = 22.1, CRUJIA = 11.8, TRAMO = 10.4
+// al (9037,3, 6970,6), y el punto del hito, el centro del cuerpo de seis balcones. Va un cuarto de metro hacia adentro: si el
+// solar pasa de la manzana ya retirada (RETIRO_CALLE_1772_M), el generador agranda y cuadra la manzana entera.
+const marco = { x: 8996.1, y: 6985.4, eje: [0.98, 0.1995] }
+const ANCHO = 37, FONDO = 22.1, CRUJIA = 11.8, TRAMO = 10.1
 const FRENTE = (CRUJIA - FONDO) / 2 // el centro de la crujía del frente (b)
 const ATRAS = CRUJIA / 2 // el de los cuerpos de atrás
 const planta = [

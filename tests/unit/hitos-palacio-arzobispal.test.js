@@ -1,3 +1,4 @@
+import { PLANTA } from '../../src/hitos/palacio-arzobispal-modelo.js'
 import { expect, test } from 'vitest'
 import { Group, Matrix3, Vector3 } from 'three'
 import { HITOS, construirHitos, validarHitos, zonasDeSupresion, suprimirTechos } from '../../src/hitos.js'
@@ -211,4 +212,10 @@ test('la ficha: Palacio Episcopal en 1772, Palacio Arzobispal después, con fuen
   expect(textos[1]).toContain('1641') // el primero, junto a la Catedral, cayó con el terremoto
   expect(FICHAS[hito.id].hoy).toContain('1980')
   expect(MARCAS.find(m => m.id === hito.id).fuente).toContain('iamvenezuela.org')
+})
+
+test('la planta reservada mide lo mismo que el modelo, con el tramo de 1911 y sin él', () => {
+  const frenteDe = epoca => { const a = plantaEn(epoca).flat().map(([x, y]) => (x * hito.eje[0] + y * hito.eje[1]) / Math.hypot(...hito.eje) * METRO); return Math.max(...a) - Math.min(...a) }
+  expect(frenteDe(3)).toBeCloseTo(PLANTA.ancho, 1)
+  expect(frenteDe(4)).toBeCloseTo(PLANTA.ancho + PLANTA.tramo, 1)
 })

@@ -10,7 +10,7 @@ export const AMPLIACION = 'Tramo ciego del oeste';
  * donde empieza). `tramo`: lo que el frente sigue, sin vanos, hasta el Palacio de Justicia.
  * Coordenadas del modelo: x hacia el oeste y z hacia la plaza, desde el centro del cuerpo de seis balcones. */
 export const PLANTA = Object.freeze({
- ancho:37,fondo:22.1,crujia:11.8,tramo:10.4,ala:11.8,
+ ancho:37,fondo:22.1,crujia:11.8,tramo:10.1,ala:11.8,
  patio:Object.freeze({x0:-6.7,x1:4.1,z0:-7.25,z1:-.75}),
 });
 
