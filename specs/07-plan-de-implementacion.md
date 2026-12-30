@@ -685,14 +685,14 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V00.1 | [Registrar el plan y fijar el alcance del piloto](https://github.com/grunch/caracas/issues/1114) | — | Las 55 filas coinciden con GitHub y los ejemplos corren en un clon con dependencias | ✅ PR #1169 |
 | T82.V00.2 | [Reunir referencias por época y definir una guía de proporciones](https://github.com/grunch/caracas/issues/1115) | T82.V00.1 | Hay procedencia, licencia e incertidumbre por rasgo y época | ✅ PR #1170 |
-| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | 🔄 PR #1173 |
-| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | 🔄 PR #1174 |
+| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | ✅ PR #1173 |
+| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | ✅ PR #1174 |
 
 ### [V01 · Perfiles de calidad y carga progresiva](https://github.com/grunch/caracas/issues/1103)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V01.1 | [Separar calidad elegida, efectiva y techo del equipo](https://github.com/grunch/caracas/issues/1118) | V00 | El perfil efectivo respeta el techo, la preferencia y los modos de prueba | ⏳ |
+| T82.V01.1 | [Separar calidad elegida, efectiva y techo del equipo](https://github.com/grunch/caracas/issues/1118) | V00 | El perfil efectivo respeta el techo, la preferencia y los modos de prueba | 🔄 PR #1175 |
 | T82.V01.2 | [Gestionar recursos opcionales por zona y presupuesto](https://github.com/grunch/caracas/issues/1119) | T82.V01.1 | Bajo no descarga extras y las respuestas tardías se descartan sin fugas | ⏳ |
 | T82.V01.3 | [Añadir un selector accesible con vista previa del nivel efectivo](https://github.com/grunch/caracas/issues/1120) | T82.V01.1 | Se puede elegir y restaurar el perfil con teclado y tacto sin perder la visita | ⏳ |
 | T82.V01.4 | [Cambiar de detalle en caliente sin parpadeo](https://github.com/grunch/caracas/issues/1121) | T82.V01.2, T82.V01.3 | Un solo modelo por pieza durante los cambios, con reposo al salir | ⏳ |
