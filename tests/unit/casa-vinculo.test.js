@@ -119,6 +119,43 @@ describe('lo que ve quien camina', () => {
     expect(de1936.oeste.length).toBeGreaterThan(de1911.oeste.length)
   })
 
+  describe('los cuerpos vecinos con sus dos calles, que no se cruzan en ángulo recto', () => {
+    const construida = (parte) => {
+      const d = construirHitos([{ ...casaVinculo, partes: [parte] }], coords)
+      return verticesEn(d, parte.nace)
+    }
+    const enMundo = (px) => { const { x, z } = coords.aMundo(...px); return [x, z] }
+    const lejania = ([x0, z0], [x1, z1]) => Math.hypot(x1 - x0, z1 - z0)
+    const deEpoca = (tipo, nace) => casaVinculo.partes.filter((p) => p.tipo === tipo && p.nace === nace)
+
+    test('los muros de cada cuerpo nacen de las cuatro esquinas de su planta, sin entrar en la casa', () => {
+      for (const e of [4, 5]) {
+        const plantas = etapaEn(e)[0].planta.map((p) => p.map(enMundo))
+        for (const parte of deEpoca('cuerpo', e)) {
+          const pie = construida(parte).filter((v) => v[1] < 0.01).map(([x, , z]) => [x, z])
+          const desajuste = Math.min(...plantas.filter((p) => p.length === 4).map((planta) => Math.max(
+            ...planta.map((c) => Math.min(...pie.map((v) => lejania(v, c)))),
+            ...pie.map((v) => Math.min(...planta.map((c) => lejania(v, c)))),
+          )))
+          expect(desajuste, `época ${e}, ${parte.pieza} de ${parte.largo.toFixed(1)} m`).toBeLessThan(0.01)
+        }
+      }
+    })
+
+    test('los vanos van pegados al muro del frente norte, por fuera y sin girar', () => {
+      for (const [año, e] of [[1911, 4], [1936, 5]]) {
+        const { px, norte } = ESQUINAS[año]
+        const [ox, oz] = enMundo(px)
+        for (const parte of deEpoca('ventanas', e)) {
+          // metros hacia la calle desde la línea del frente
+          const salientes = construida(parte).map(([x, , z]) => (x - ox) * norte[1] - (z - oz) * norte[0])
+          expect(Math.min(...salientes), `${año}, el borde más metido`).toBeGreaterThan(0.03)
+          expect(Math.max(...salientes) - Math.min(...salientes), `${año}, giro contra el muro`).toBeLessThan(0.01)
+        }
+      }
+    })
+  })
+
   test('las casas vecinas van aparte y sin la fachada de la casa', () => {
     const vecinas = casaVinculo.partes.filter((p) => p.pieza === 'vecina')
     expect(vecinas.length).toBeGreaterThan(0)
