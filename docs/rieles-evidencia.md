@@ -149,7 +149,8 @@ Morrison reproduce además el patio y la cochera de la avenida Este con Vollmer,
   (`src/hitos/datos/tranvias-1889.js`) con dos rieles a la trocha de 750 mm (#1014), sobre los ejes de la línea negra de trazo y punto del plano
   de Mestre (`src/hitos/datos/tranvias-vias-1889.js`, que escribe `tools/geo/tranvias_1889.py`; método, por qué es el
   tranvía, cómo se ajustó cada tramo y cortes en
-  [`tranvias-1889-georreferencia.json`](tranvias-1889-georreferencia.json)), solo en 1889.
+  [`tranvias-1889-georreferencia.json`](tranvias-1889-georreferencia.json)), solo en 1889. Lo que las redes de 1889 y 1911
+  ocupan de las casas del modelo, y por qué no se corrige, va en [`tranvias-dcn.md`](tranvias-dcn.md#las-redes-de-1889-y-1911).
 - Las vías de 1889 fuera de los patios (parte de #273), en el mismo hito, solo en 1889: las cuatro «líneas férreas»
   que el texto del plano de Mestre hace partir de la ciudad, con su trazo ajedrezado
   (`src/hitos/datos/ferrocarriles-vias-1889.js`, que escribe `tools/geo/ferrocarriles_1889.py`). La de La Guaira, al

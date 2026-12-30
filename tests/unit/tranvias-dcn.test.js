@@ -84,8 +84,10 @@ it('donde un eje sigue a otro, los rieles no se abren en la junta (#764)', () =>
     const [da, db] = [unidad(a, p), unidad(p, b)]
     // por fuera del giro, en la dirección que va del corte de un extremo al del otro, de cara a cara del riel
     const [ux, uy] = unidad([0, 0], [da[0] - db[0], da[1] - db[1]])
+    // en la bisectriz, el inglete aleja cada cara del riel del vértice: r / cos(giro / 2)
+    const inglete = Math.hypot(da[0] + db[0], da[1] + db[1]) / 2
     for (const r of [0.54, 0.5685, 0.6]) {
-      const punto = [p[0] + ux * r, p[1] + uy * r]
+      const punto = [p[0] + (ux * r) / inglete, p[1] + (uy * r) / inglete]
       if (!tris.some(t => dentro(punto, t))) huecos.push([epoca, desde, hacia, r])
     }
   }

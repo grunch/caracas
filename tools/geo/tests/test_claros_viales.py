@@ -41,3 +41,19 @@ def test_la_manzana_u1843_0011_se_va_entera_en_1889_y_su_vecina_no_se_toca():
     [m] = r['manzanas']  # solo vuelve la que cambia
     assert m['id'] == sobra['id'] and m['retiradaPorRecorte'] is True
     assert {a['manzana'] for a in r['aperturas']} == {sobra['id']}
+
+
+def test_las_calles_del_tranvia_de_1936_abren_la_manzana_heredada_que_las_tapa_y_no_rigen_antes():
+    # una manzana de 60 m a caballo de cada calle: el claro la abre en 1936 y 1946 (#274)
+    calles = {'puente-trinidad': (9303, 5655), 'panteon': (9372, 5265), 'las-pelaez-regeneracion': (9472, 9185),
+              'puerto-escondido-los-angelitos': (7690, 7760), 'los-angelitos-jesus': (7300, 7936), 'jesus': (7158, 8060),
+              'jesus-la-garita': (7131, 8216), 'guanabano-amadores': (8440, 5236), 'plaza-la-pastora-sur': (8110, 5022), 'la-pastora-torrero': (8024, 4739),
+              'templo-la-pastora': (8072, 4872),
+              'negro-primero-la-natividad': (7666, 4549)}
+    for id, (x, y) in calles.items():
+        assert not any(v['id'] == id for e in (1, 2, 3, 4) for v in vias(e)), id
+        m = manzana('A', [[x-60, y-60], [x+60, y-60], [x+60, y+60], [x-60, y+60]])
+        for epoca in (5, 6):
+            r = abrir_plazas([m], [v for v in vias(epoca) if v['id'] == id], METRO)
+            assert {a['manzana'] for a in r['aperturas']} == {'A'}, id
+            assert not any(Polygon(q['limite'], q['huecos']).contains(Point(x, y)) for q in r['manzanas']), id

@@ -46,10 +46,14 @@ export const ESQUINAS_LA_PASTORA = Object.freeze({
 
 const tramo = (t) => Object.freeze({ ...t, fuentes: Object.freeze(t.fuentes) })
 
+// Por el medio de las calles del plano de 1936: la del este de la plaza, la del sur, la del oeste y la que sube a Torrero.
+const VUELTA_DE_LA_PLAZA = Object.freeze([[8145.2, 5032.2], [8145, 5024], [8068.5, 5019.5], [8078.5, 4939], [8079, 4900],
+  [8072, 4872], [8058.2, 4831.4], [8044.5, 4791.7], [8024.2, 4739.5], [8003.5, 4687.5], [7983.1, 4635.3]])
+
 /**
  * La ida, de la Plaza Bolívar a La Pastora. `via`: puntos de paso entre las dos esquinas (píxeles del mosaico), donde la
- * calle no es recta: la esquina de La Torre y, en el resto, vértices de la línea roja del plano de 1911
- * (src/hitos/datos/tranvias-vias.js).
+ * calle no es recta: la esquina de La Torre, vértices de la línea roja del plano de 1911
+ * (src/hitos/datos/tranvias-vias.js) y, donde esa línea caía sobre casas, el medio de la calle del plano de 1936.
  */
 export const IDA_LA_PASTORA = Object.freeze([
   tramo({ desde: 'gradillas', hasta: 'veroes', via: [[9088.0, 6754.0]], estado: 'confirmado', fuentes: ['cilento', 'plano1911', 'plano1889'],
@@ -68,11 +72,11 @@ export const IDA_LA_PASTORA = Object.freeze([
     nota: '«para volver al oeste a Los Amadores».' }),
   tramo({ desde: 'amadores', hasta: 'urapal', estado: 'provisional', fuentes: ['cilento', 'plano1911', 'plano1946'],
     motivo: 'La esquina que Cilento llama Urapal no es la «Urapal» del callejero de 1936, que queda una cuadra al oeste; se toma el cruce donde dobla la línea de 1911, que el plano de 1946 rotula Urapal.' }),
-  tramo({ desde: 'urapal', hasta: 'torrero', via: [[8140, 5034], [8066, 5030], [8076, 4939], [8085, 4862]], estado: 'provisional', fuentes: ['cilento', 'plano1911', 'plano1936'],
-    motivo: 'Ninguna de las vueltas alrededor de la Plaza La Pastora es una esquina del callejero: salen de la línea de 1911 («cruzar al sur de la Plaza del Templo»). Del templo a Torrero esa línea tiene un hueco, y el tramo sigue la calle del plano de 1936.' }),
+  tramo({ desde: 'urapal', hasta: 'torrero', via: VUELTA_DE_LA_PLAZA, estado: 'provisional', fuentes: ['cilento', 'plano1911', 'plano1936'],
+    motivo: 'Ninguna de las vueltas alrededor de la Plaza La Pastora es una esquina del callejero: salen de la línea de 1911 («cruzar al sur de la Plaza del Templo»), llevadas al medio de las calles del plano de 1936. Del templo a Torrero esa línea tiene un hueco, y el tramo sigue la calle de 1936.' }),
   tramo({ desde: 'torrero', hasta: 'negroPrimero', estado: 'confirmado', fuentes: ['cilento', 'plano1911'],
     nota: 'Cilento dice «otras dos cuadras al oeste»; en el plano de 1936, de Torrero a Negro Primero hay una.' }),
-  tramo({ desde: 'negroPrimero', hasta: 'natividad', via: [[7706, 4568], [7600, 4545]], estado: 'provisional', fuentes: ['cilento', 'plano1911'],
+  tramo({ desde: 'negroPrimero', hasta: 'natividad', via: [[7776.4, 4567.5], [7717.1, 4557.3], [7666.2, 4549.5], [7618.9, 4541.2], [7580, 4533.5]], estado: 'provisional', fuentes: ['cilento', 'plano1911'],
     motivo: 'Cilento hace terminar el recorrido en Negro Primero «en su ruta hasta la esquina de La Natividad»; la línea de 1911 sí sigue hasta La Natividad.' }),
 ])
 
@@ -124,6 +128,6 @@ export const tranviaLaPastora = Object.freeze({
     'En 1936 la línea es probable: la guía de 1933 la nombra en su tabla y dibuja la subida en zigzag, pero la reproducción consultada mide 690 px de ancho y no deja distinguir el signo del tranvía del de los autobuses; el plano de 1936 no dibuja tranvías, y el primer reemplazo que fecha Morrison es de 1938 (Catia).',
     'En 1946 la franja es provisional: ninguna fuente consultada fecha el fin del servicio a La Pastora (Morrison dice que en los años cuarenta los tranvías se reemplazaron uno a uno y que el sistema cerró el 13-8-1947); lo que se dibuja son los rieles, que según Morrison quedaron en las calles.',
     'La trocha de 1,067 m procede de Cilento. El ancho gráfico de cada cabeza es estimado. No se dibujan los apartaderos del regreso, ni postes ni catenaria.',
-    'El eje pisa manzanas del modelo de 1936 y de 1946 que cubren la calle (docs/tranvia-la-pastora.json): la calle es la del plano; no se corrió la línea fuera de ellas.',
+    'El calce de 1911 cae a un lado de la calle de 1936 en la Plaza La Pastora, de ahí a Torrero y hasta La Natividad: el eje va por el medio de la calle de 1936 (docs/tranvias-dcn.md).',
   ],
 })

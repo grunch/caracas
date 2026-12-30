@@ -92,7 +92,7 @@ Son estimaciones de calle cubierta por la máscara, no mediciones de fachadas.
 | paloGrande | 476 | 476 |
 | paraiso | 131 | — |
 
-Conviene revisar primero la salida de Capuchinos a plaza Italia contra las manzanas originales.
+Es una medida anterior a las correcciones. Lo que se hizo va en [Las siete líneas anteriores a Sosa](#las-siete-líneas-anteriores-a-sosa).
 En los ejes de Sosa, `tools/medir-paso.mjs` da estos metros de eje ocupados por casas del modelo.
 
 | Eje | 1936 (m) | 1946 (m) |
@@ -159,8 +159,101 @@ datos regenerados.
 La medida cuenta la rejilla con que el visor frena a quien camina, algo más ancha que las casas. Contra los techos
 mismos quedan 5 m en canoAmarillo, 7 en catia, 7 en sanJose y 0 en avEste: roces en las puntas de los claros.
 
-Las líneas anteriores a #1037 (vargas, sur, oeste, paraiso, parque, hierro y pastora) no entraron en esta revisión y
-conservan sus metros.
+### Las siete líneas anteriores a Sosa
+
+Vargas, parque, hierro, sur, oeste, paraiso y pastora se revisaron después, con el mismo método: la hoja del DCN de 1936,
+el eje y las casas del modelo, tramo por tramo. Los perfiles son perpendiculares a la calle, cada 3 m, sobre el mosaico de
+0,5 m/px. El ancho va de línea a línea y es la mediana de los perfiles en que se leen las dos líneas.
+
+**El plano dibuja la calle libre y el modelo ponía casas.** Se reservan en 1936 y 1946:
+
+| Claro | Eje | Calle, de línea a línea | Claro | Qué la tapaba |
+|---|---|---:|---:|---|
+| `puente-trinidad` | vargas | 8,5 m (9 perfiles) | 7 m | Dos casas de 1911 y una de 1936 nacida del triángulo de una cota |
+| `panteon` | vargas | 8,0 m (18 perfiles) | 7 m | Casas de 1843 y 1889 al oeste del Panteón y de su plaza |
+| `las-pelaez-regeneracion` | hierro | 7,4 m (13 perfiles) | 6 m | Una casa de 1772 |
+| `puerto-escondido-los-angelitos` | oeste | 8,5 m (32 perfiles) | 6,5 m | Cuatro casas de 1772, solo en 1936 |
+| `los-angelitos-jesus` | oeste | 7,6 y 8,3 m (68 perfiles) | 6,5 m | Casas de 1772 y 1843 |
+| `jesus` | oeste, paraiso | el cruce, por dentro de las cinco cuadras | polígono | Dos casas de 1936 que cerraban la esquina |
+| `jesus-la-garita` | paraiso | 6,7 m (39 perfiles) | 5,5 m | Una tira de casas de 1843 a lo largo de toda la cuadra |
+| `guanabano-amadores` | pastora | 5,9 m (25 perfiles) | 5 m | Dos casas de 1772 |
+| `plaza-la-pastora-sur` | pastora | 5,2 m (un perfil, en x 8100) | 4,5 m | La punta de una casa de 1911 |
+| `templo-la-pastora` | pastora | 7,3 a 10,2 m (6 perfiles) | 6,5 m, y 4,4 m en la esquina con la plaza | Una manzana de 1843, sin casas en los datos publicados |
+| `la-pastora-torrero` | pastora | 11,4 m (36 perfiles) | 9,5 m | Dos casas de 1843 |
+| `negro-primero-la-natividad` | pastora | 8,0 m (34 perfiles) | 6,5 m | Dos casas de 1936 y una de 1911 |
+
+Al sur de la Plaza La Pastora la cota «975.930» va escrita sobre la calle y solo un perfil da las dos líneas limpias. El
+claro de 4,5 m queda entre el borde de la plaza y la cuadra en toda la superposición.
+
+**El eje pasaba sobre casas que el plano sí dibuja.** Las casas se quedan y se corrige el eje, al centro de la calle:
+
+- **Puente Trinidad.** La esquina (9318, 5637) del callejero cae sobre el borde de la plaza. El eje pasa por la calzada, a
+  su oeste.
+- **Al norte del Panteón.** Iba unos 8 m al oeste del centro, sobre una casa de la cuadra.
+- **De Monroy a Parque Carabobo.** Iba en recta, hasta 4,4 m al norte del centro, sobre dos casas de 1936.
+- **De San Francisco a La Palma.** Iba en recta entre esquinas y la calle se curva: pisaba cinco casas del este.
+- **De Los Angelitos a Jesús.** Iba en recta. Ahora sigue la calle por Pilita.
+- **De Jesús a Pepe Alemán.** Iba hasta 2,4 m al oeste del centro y rozaba una casa.
+- **La Pastora.** Los puntos leídos en la línea de 1911 caían a un lado de la calle de 1936: al sur y al oeste de la plaza,
+  y de Negro Primero a La Natividad.
+
+La casa de (7694, 4546) que cita [`claros-viales.md`](claros-viales.md) es de la manzana que dibuja Razetti en 1911 y cruza
+la calle del plano de 1936. En 1911 queda entera, con 132 m². En 1936 y 1946 el claro le quita la punta y quedan 78 m².
+
+Metros de eje ocupados según `tools/medir-paso.mjs`. Antes, los datos publicados el 23-12-2026
+(`datos-2026-12-23-f69917e`). Después, con los ejes corregidos y los datos regenerados:
+
+| Eje | 1936 (m) | 1946 (m) |
+|---|---:|---:|
+| vargas | 102 → 0 | 102 → 0 |
+| parque | 27 → 0 | 27 → 0 |
+| hierro | 12 → 0 | 12 → 0 |
+| sur | 106 → 0 | 106 → 0 |
+| oeste | 152 → 0 | 79 → 0 |
+| paraiso | 133 → 0 | — |
+| pastora | 115 → 0 | 115 → 0,7 |
+| **Total** | **646 → 0** | **441 → 0,7** |
+
+El total suma antes de redondear. Las doce líneas de Sosa y los demás ejes no cambian.
+
+**Límites.**
+
+- Junto al Panteón el eje va corrido hacia el oeste. La planta del hito entra unos 5 m en la calle del plano y entre ella y
+  la cuadra quedan 2,4 m en y 5189. Corregirlo es mover la planta del Panteón, no el tranvía.
+- En 1946 quedan 0,7 m de eje en (9142, 6447), junto a Veroes. Es un roce con el margen del peatón, sin techo encima, y no se
+  mueve la esquina del callejero por eso.
+- El eje queda libre, pero la cara de un riel roza ese mismo margen en cinco sitios: 22 m en la cuadra al sur de Santa Teresa,
+  desde (8891, 7783); 13 m en Veroes, solo en 1946; y de 2 a 3 m en el Panteón, en Pepe Alemán y en la Plaza La Pastora.
+
+## Las redes de 1889 y 1911
+
+Medidas con el mismo programa y los mismos datos publicados. No se corrigen.
+
+| Red | Largo | Ocupado | Con suelo libre a menos del RMS del calce | Lo más lejos |
+|---|---:|---:|---:|---:|
+| 1889, Mestre | 9.328 m | 785 m (8,4 %) | 749 m (95 %) a 7,81 m o menos | 11 m |
+| 1911, Razetti | 17.339 m | 773 m (4,5 %) | 708 m (92 %) a 6,89 m o menos | 19,5 m |
+
+La cuarta columna mide, en cada punto ocupado, a qué distancia hay suelo libre para el radio del peatón. Los RMS son los
+de cada calce, dejando un punto de control fuera (`calce-1889` y `calce-1911` de `npm run datos`). Su p90 es de 13,11 y
+12,19 m.
+
+En la mitad de los metros ocupados (408 y 426) el suelo libre está a 2 m o menos. En casi todos basta un corrimiento
+menor que el error con que se leyó la línea. Con esos planos no se puede decir si está corrida la línea o la casa, así
+que mover una de las dos daría una exactitud que la fuente no tiene. Por eso se dejan.
+
+En 1911 quedan 8 m ocupados a más de 14 m del suelo libre, y no los explica el error medio. Están en (8857, 6583) y en
+(5727, 8697). En 1889 ningún punto pasa del p90. Para corregir estos ejes haría falta un calce local, con esquinas de
+control en cada cuadra ocupada, o un plano de la época a mayor escala.
+
+## Lo que falta y qué haría falta
+
+| Falta | Qué se buscó | Qué haría falta |
+|---|---|---|
+| Postes y catenaria | Las postales de Morrison: [arriba](#postes-y-catenaria) | Una serie de fotos fechadas de una misma calle o el plano de la compañía |
+| Apartaderos | Cilento nombra cuadras con «desvío» y Sosa los pinta, sin largo ni lado medibles. En [La Pastora](tranvia-la-pastora.md#el-regreso-mismas-calles-con-apartaderos) están las citas | Un plano de vía o una foto fechada que muestre las agujas de cada cuadra |
+| Líneas en servicio en 1946 | El *Anuario Estadístico* de 1937 a 1946 y la guía de 1933: [arriba](#qué-se-buscó-sin-resultado) | Las tablas de tranvías del *Anuario* o un plano de rutas de 1942 a 1947 |
+| Cochera n.º 39 de 1889 | Las 73 manchas rosadas de más de 100 m² del plano de Mestre: [cocheras](cocheras-tranvia-integracion.md#lo-que-no-se-encontró-límites) | Una fuente que la ubique o un plano de 1882 a 1906 que cubra Palo Grande |
 
 ## El ramal de Palo Grande entre Jesús y plaza Italia
 

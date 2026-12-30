@@ -46,9 +46,30 @@ incluidas las ocho calles del tranvía de 1936 ([`tranvias-dcn.md`](tranvias-dcn
 1843 suma una manzana porque el camino de La Vega parte en dos `V1772-06557-08312`. Esa apertura y la salida de
 `U1843-0011-A0` pasan a las épocas siguientes por herencia. En 1911 las manzanas que dibuja Razetti
 (`M4-07721-03916-A0` y `M4-07551-04226-A0`) ocupan ese suelo. Una casa nueva de la primera, de 132 m² en (7694, 4546),
-pisa 2,4 m del eje del tranvía de La Pastora en 1936 y 1946: el eje pasa por el borde de esa manzana. En 1936 y 1946
+pisaba 2,4 m del eje del tranvía de La Pastora en 1936 y 1946. El eje se centró después en la
+calle y un claro recorta la casa en esas dos épocas ([`tranvias-dcn.md`](tranvias-dcn.md#las-siete-líneas-anteriores-a-sosa)). En 1936 y 1946
 cambian además la «Sur Ocho», la Sucre, las manzanas vecinas a Las Tinajitas y las calles del tranvía.
 
 Techo bajo las franjas que dibuja el visor, en 1936 y en 1946: «Sur Ocho», de 1.063,9 a 0 m²; la Sucre en Las
 Tinajitas, de 171,7 a 0 m²; la Sucre entre x 2838 y x 4580, de 33 a 0 m². `tools/medir-corredores.mjs` da 0 choques en
 el eje y en los dos bordes de todas las franjas.
+
+### Las doce calles del tranvía que faltaban
+
+Antes, `main` (7c8e41cb4) regenerado el 30-12-2026. Después, la rama con los mismos derivados y los doce claros de
+[las siete líneas anteriores a Sosa](tranvias-dcn.md#las-siete-líneas-anteriores-a-sosa).
+
+| Época | Manzanas | Suelo de manzanas (m²) | Casas | Techo (m²) |
+|---|---:|---:|---:|---:|
+| 1772 | 247 → 247 | sin cambio | 2.476 → 2.476 | sin cambio |
+| 1843 | 391 → 391 | sin cambio | 3.468 → 3.468 | sin cambio |
+| 1889 | 474 → 474 | sin cambio | 4.087 → 4.087 | sin cambio |
+| 1911 | 845 → 845 | sin cambio | 5.130 → 5.130 | sin cambio |
+| 1936 | 7.383 → 7.389 | −2.820 | 15.527 → 15.523 | −3.742 |
+| 1946 | 10.791 → 10.796 | −2.568 | 19.241 → 19.235 | −2.909 |
+
+Hay más manzanas porque algunos claros parten en dos la que cruzaban. Las ciudades, los árboles y los informes de 1772 a 1911
+salen idénticos byte a byte.
+
+`main` regenerado tiene menos casas que los datos publicados (2.480, 3.472, 4.091, 5.134, 15.531 y 19.244): cuatro menos por
+época, y tres en 1946. Es de cambios ya fusionados después de publicarlos, no de estos claros.

@@ -82,11 +82,11 @@ Caja de Agua. La calle paralela más cercana está a una cuadra. **Provisional:*
 | Truco → El Guanábano | confirmado | cilento, plano1911 | |
 | El Guanábano → Los Amadores | confirmado | cilento, plano1911, plano1889 | |
 | Los Amadores → Urapal | **provisional** | cilento, plano1911, plano1946 | La Urapal de Cilento no es la del callejero |
-| Urapal → Torrero (por la Plaza La Pastora) | **provisional** | cilento, plano1911, plano1936 | Las vueltas de la plaza salen de la línea de 1911. Del templo a Torrero esa línea tiene un hueco, y el tramo sigue la calle de 1936 |
+| Urapal → Torrero (por la Plaza La Pastora) | **provisional** | cilento, plano1911, plano1936 | Las vueltas de la plaza salen de la línea de 1911, llevadas al medio de las calles de 1936. Del templo a Torrero esa línea tiene un hueco, y el tramo sigue la calle de 1936 |
 | Torrero → Negro Primero | confirmado | cilento, plano1911 | Cilento dice «dos cuadras al oeste»; en 1936 hay una |
 | Negro Primero → La Natividad | **provisional** | cilento, plano1911 | Cilento termina «en Negro Primero, en su ruta hasta» La Natividad; la línea de 1911 sigue hasta allí |
 
-El eje mide 1.941,8 m y tiene 21 vértices.
+El eje mide 1.940 m y tiene 31 vértices.
 
 ## El regreso: mismas calles, con apartaderos
 
@@ -119,19 +119,10 @@ mostrara que el regreso iba por otras calles, habría que agregar esos tramos co
 
 ## Lo que pisa de las manzanas
 
-El eje pasa 187,8 m dentro de manzanas del modelo de 1936, y lo mismo en 1946 (`docs/tranvia-la-pastora.json`). Son
-cuatro manzanas que cubren la calle que dibuja el plano:
-
-| Manzana | Eje dentro | Dónde |
-| --- | --- | --- |
-| `U1843-0024-A0-R1` | 75,3 m | La calle del templo de La Pastora a Torrero |
-| `M5-0722-A1` | 68,3 m | La calle de Negro Primero a La Natividad |
-| `M4-0032-A0` | 27,4 m | La misma calle, junto a Negro Primero |
-| `V1772-36949-0-0` | 16,8 m | La calle de El Guanábano a Los Amadores |
-
-La línea no se corrió fuera de ellas, porque va por la calle del plano y lo que está corrido es la manzana. Es suelo
-sin planta: no retira manzanas, casas ni árboles (R13 no aplica). Que esas manzanas tapen la calle es un problema de
-R2 del modelo de 1936, que este cambio no crea.
+El eje pasa 0,3 m dentro de una manzana del modelo, `M5-07727-04195-F6`, en 1936 y en 1946
+([`tranvia-la-pastora.json`](tranvia-la-pastora.json)). Antes pasaba 187,8 m dentro de cuatro manzanas que cubrían la calle
+que dibuja el plano. El generador reserva ahora esas calles y el eje va por su centro:
+[las siete líneas anteriores a Sosa](tranvias-dcn.md#las-siete-líneas-anteriores-a-sosa).
 
 ## Lo que queda de #274
 
