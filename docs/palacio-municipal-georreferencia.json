@@ -311,7 +311,7 @@
     }
   },
   "vecinos": {
-    "palacio-arzobispal": "Las leyendas de 1843 (j), 1889 (9) y 1911 (18, «E. 2, esquina Gradillas») lo ponen en esta misma cuadra, en el solar de la esquina de Las Gradillas, al este del conjunto. El hito `palacio-arzobispal` del repo está en la cuadra de la Catedral (9096, 6917), al otro lado de la calle: queda fuera de este trabajo y se anota como pendiente.",
+    "palacio-arzobispal": "Las leyendas de 1843 (j), 1889 (9) y 1911 (18, «E. 2, esquina Gradillas») lo ponen en esta misma cuadra, en el solar de la esquina de Las Gradillas, al este del conjunto. El hito `palacio-arzobispal` va ahí desde el 30-12-2026 (8990,44, 6960,72), en la misma línea de fachada; antes estaba en la cuadra de la Catedral, al otro lado de la calle.",
     "universidad": "El hito `universidad` (8645, 7192) es el convento de San Francisco, unos 150 m al suroeste, frente al Capitolio: la universidad estuvo en el seminario hasta 1856 o 1857 y después allá. No se solapan."
   }
 }

@@ -19,6 +19,14 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
   if(etapa.mercado) {
     for(const nombre of ['tierra','madera','piedra','cal']) m[nombre].userData.superficie=nombre;
     for(const lona of [m.lona,m.lonaVerde,m.lonaTeja]) lona.userData.superficie='lona';
+  } else {
+    // El tronco y el banco comparten pigmento, igual que las lámparas y la cal.
+    // Separar la ficha en el origen sin cambiar el tono de la maqueta.
+    m.liston=m.madera.clone();
+    m.cristal=m.cal.clone();
+    for(const nombre of ['liston','hierro','bronce','cristal']) m[nombre].userData.superficie=nombre;
+    for(const pieza of [m.piedra,m.granito]) pieza.userData.superficie='base';
+    for(const pieza of [m.piso,m.oscuro]) pieza.userData.superficie='losa';
   }
   m.verde.userData.superficie='cesped';
   function mesh(g,geo,material,x=0,y=0,z=0){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;}
@@ -92,15 +100,15 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     for(const x of [-8,8])for(const z of [-8,8,37,-37])farol(x,z);
     for(const {x,z,giro} of bancos){
       const g=new T.Group();g.position.set(x,0,z);g.rotation.y=giro;capas.mobiliario.add(g);
-      for(let k=0;k<4;k++)box(g,0,.65,k*.13,3,.09,.1,m.madera);
+      for(let k=0;k<4;k++)box(g,0,.65,k*.13,3,.09,.1,m.liston);
       for(const dx of [-1.15,1.15]){rod(g,[dx,0,0],[dx,.7,0],.06,m.hierro);rod(g,[dx,.65,.4],[dx,1.3,.55],.05,m.hierro);}
-      box(g,0,1.1,.52,3,.32,.1,m.madera);
+      box(g,0,1.1,.52,3,.32,.1,m.liston);
     }
     monumento();
   }
   function farol(x,z){const g=capas.mobiliario;cyl(g,x,.3,z,.48,.6,m.piedra);cyl(g,x,2.2,z,.12,3.6,m.hierro,.08);
     for(const sign of [-1,1])path(g,[[x,2.6,z],[x+sign*.7,2.8,z],[x+sign*1.05,3.6,z]],.065,m.hierro);
-    for(const dx of [-1.05,0,1.05]){const y=dx===0?4.5:3.8;cyl(g,x+dx,y,z,.22,.65,m.cal,.32);cyl(g,x+dx,y+.4,z,.37,.18,m.hierro,.08);for(const s of [-1,1])rod(g,[x+dx+s*.21,y-.32,z],[x+dx+s*.31,y+.32,z],.028,m.hierro);}
+    for(const dx of [-1.05,0,1.05]){const y=dx===0?4.5:3.8;cyl(g,x+dx,y,z,.22,.65,m.cristal,.32);cyl(g,x+dx,y+.4,z,.37,.18,m.hierro,.08);for(const s of [-1,1])rod(g,[x+dx+s*.21,y-.32,z],[x+dx+s*.31,y+.32,z],.028,m.hierro);}
   }
   function monumento(){const g=capas.monumento;
     for(let i=0;i<3;i++)box(g,0,.18+i*.28,0,7-i*.65,.3,8-i*.65,m.granito);

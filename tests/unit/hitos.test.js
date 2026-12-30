@@ -7,6 +7,7 @@ import { crearMaterialHitos, LEVANTE_M } from '../../src/hitos/material.js'
 import { crearLienzo, MAT } from '../../src/hitos/lienzo.js'
 import { crearCoords } from '../../src/coords.js'
 import { crearMaterialCiudad } from '../../src/material.js'
+import { aplicarEntorno } from '../../src/graficos/entorno-fisico.js'
 import { instalarPavimentos } from '../../src/graficos/pavimentos.js'
 import { instalarAgua } from '../../src/graficos/riberas.js'
 import esquinas from '../../tools/geo/esquinas/1936-esquinas.json'
@@ -389,7 +390,19 @@ describe('la malla', () => {
     const entorno = instalarPavimentos(ciudad)
     instalarAgua(ciudad, entorno, new URLSearchParams('quieto'), () => {})
     entorno.hitos(m)
-    for (const v of Object.values(MAT)) if (v > 0) expect(m.fragmentShader).toContain(`es(${v.toFixed(1)})`)
+    // La visita base no descarga reflejos de los listones.
+    // Mantener la guardia para los materiales anteriores e instalar las capas
+    // que emiten las ramas restantes, igual que en el visor a pie.
+    for (const v of Object.values(MAT)) {
+      if (v > 0 && v <= MAT.CESPED) expect(m.fragmentShader).toContain(`es(${v.toFixed(1)})`)
+    }
+    aplicarEntorno(ciudad, { mipmaps: new Array(6) })
+    const completo = crearMaterialHitos({ U: ciudad.U })
+    entorno.hitos(completo)
+    for (const [nombre, v] of Object.entries(MAT)) {
+      if (v > 0) expect(completo.fragmentShader, nombre).toContain(`es(${v.toFixed(1)})`)
+    }
+    completo.dispose()
     expect(() => crearMaterialHitos({ U: {} })).toThrow(/uniforms/)
   })
 })
