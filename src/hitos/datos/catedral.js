@@ -12,10 +12,10 @@ const ALA = { largo: 49, ancho: 19, alto: 8 } // el cuerpo bajo al sur de la nav
 const TORRE = 7
 const [N, S] = [-NAVE.ancho / 2, NAVE.ancho / 2]
 const AL_OESTE = [-1, 0]
-// Entre el cuerpo del sur y el Palacio, sobre la línea de la plaza: el muro bajo con portada del grabado de 1867.
+// A continuación del cuerpo del sur, sobre la línea de la plaza: el muro bajo con portada del grabado de 1867.
 const MURO = { largo: 0.6, ancho: 10.6, alto: 4.6 }
 const MURO_B = S + ALA.ancho + MURO.ancho / 2
-const FONDO_PATIO = 37 // el del Palacio
+const FONDO_PATIO = 37 // supuesto
 const SOLO_1772 = { nace: 1, muere: 2 }
 
 export const catedral = Object.freeze({
@@ -27,7 +27,7 @@ export const catedral = Object.freeze({
   planta: [rectanguloPx(marco, NAVE.largo, NAVE.ancho, NAVE.largo / 2, 0), rectanguloPx(marco, ALA.largo, ALA.ancho, ALA.largo / 2, S + ALA.ancho / 2)],
   // a ras de las dos calles (la cuadra de 1772 absorbe el solar) y con holgura para los aleros de las vecinas del este
   suprime: [rectanguloPx(marco, NAVE.largo + 1, NAVE.ancho, (NAVE.largo + 1) / 2, 0), rectanguloPx(marco, ALA.largo + 1, ALA.ancho, (ALA.largo + 1) / 2, S + ALA.ancho / 2)],
-  // el patio detrás del muro, hasta el fondo del Palacio: ahí no va ninguna casa del generador
+  // el patio detrás del muro: ahí no va ninguna casa del generador
   suprimePorEpoca: [{ ...SOLO_1772, poligono: rectanguloPx(marco, FONDO_PATIO, MURO.ancho, FONDO_PATIO / 2, MURO_B) }],
   // el muro cierra el paso a pie; no es planta: el pipeline no lo recorta como edificio
   chocanPorEpoca: [{ ...SOLO_1772, poligonos: [rectanguloPx(marco, MURO.largo, MURO.ancho, MURO.largo / 2, MURO_B)] }],
@@ -36,7 +36,7 @@ export const catedral = Object.freeze({
     'El largo de la nave (78 m): la costura del mosaico de 1936 tapa la cabecera.',
     'Alturas a ojo desde las fotos: muro de la nave ~10 m, fachada ~17 m, torre ~34 m con la figura (unas tres veces el muro).',
     'Va desde la época de 1772 con el aspecto de las imágenes de 1866–1874; no hay imagen del siglo XVIII, y en 1578 había otra iglesia en el lugar (no se modela).',
-    'El muro blanco largo de la foto de 1866 y el grabado de 1867 seguía por el lado este de la plaza hasta Gradillas: el cuerpo que dibuja el plano de 1936 al sur de la nave, un muro más bajo con una portada y, en la esquina, el Palacio Arzobispal (hito propio). Ese muro (10 m, alto a ojo) va en 1772 como continuidad hacia atrás; qué había detrás no lo dice ninguna fuente y queda como patio. Desde 1843 sigue ahí la casa del generador, por revisar con el eje de la calle de 1936, que pasa pegado a esta fachada.',
+    'El muro blanco largo de la foto de 1866 y el grabado de 1867 seguía por el lado este de la plaza hasta Gradillas: el cuerpo que dibuja el plano de 1936 al sur de la nave y un muro más bajo con una portada; lo que sigue hasta la esquina no tiene nombre en ningún plano y son casas del generador (el Palacio Arzobispal está enfrente, en la manzana sur de la plaza). Ese muro (10 m, alto a ojo) va en 1772 como continuidad hacia atrás; qué había detrás no lo dice ninguna fuente y queda como patio. Desde 1843 sigue ahí la casa del generador, por revisar con el eje de la calle de 1936, que pasa pegado a esta fachada.',
     'La figura sobre el cupulín se ve en las fotos de 1866 y ~1880; en qué épocas estuvo, a verificar.',
   ],
   partes: [

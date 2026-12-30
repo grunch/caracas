@@ -19,8 +19,8 @@ test('Palacio Arzobispal: frente a la plaza desde 1772, reforma de 1876–1877 d
     const m=new Mesh(g,hitos.material);m.frustumCulled=false;escena.add(m)
     const origen=coords.aMundo(h.x,h.y),[ex,ez]=h.eje.map(v=>v/Math.hypot(...h.eje))
     const camara=new OrthographicCamera(-34,34,22,-20,.1,600)
-    // desde el suroeste (−a, +b): la fachada de seis balcones sobre la plaza a la izquierda y la lateral del sur a la derecha
-    camara.position.set(origen.x-ex*150-ez*150,110,origen.z-ez*150+ex*150)
+    // desde el noreste (+a, −b): el costado de Las Gradillas a la izquierda y los seis balcones a la plaza a la derecha
+    camara.position.set(origen.x+ex*150+ez*150,110,origen.z+ez*150-ex*150)
     camara.lookAt(origen.x,5,origen.z)
     const claves=['uEpocaDe','uEpocaA','uOlaEpoca','uOla','uColor','uExageracion']
     const previos=Object.fromEntries(claves.map(k=>[k,U[k].value])),tomas=[],capturas=[]
@@ -38,9 +38,9 @@ test('Palacio Arzobispal: frente a la plaza desde 1772, reforma de 1876–1877 d
   })
   expect(resultado.relieveCompartido).toBe(true)
   for(const c of resultado.capturas)await testInfo.attach(`palacio-arzobispal-epoca-${c.epoca}-${c.color?'color':'tinta'}`,{body:Buffer.from(c.png.split(',')[1],'base64'),contentType:'image/png'})
-  // aparece en 1772, cambia de envolvente en 1889 y pasa a tinta; 1843, 1911 y 1936 repiten la envolvente anterior
+  // aparece en 1772, cambia de envolvente en 1889 suma en 1911 el tramo del oeste y pasa a tinta; 1843 y 1936 repiten la anterior
   const [aparece,a1843,a1889,a1911,a1936,tinta]=resultado.diferencias
-  for(const n of [aparece,a1889,tinta])expect(n,`${resultado.diferencias}`).toBeGreaterThan(100)
-  for(const n of [a1843,a1911,a1936])expect(n,`${resultado.diferencias}`).toBeLessThan(50)
+  for(const n of [aparece,a1889,a1911,tinta])expect(n,`${resultado.diferencias}`).toBeGreaterThan(100)
+  for(const n of [a1843,a1936])expect(n,`${resultado.diferencias}`).toBeLessThan(50)
   expect(errores).toEqual([])
 })

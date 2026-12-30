@@ -1,11 +1,12 @@
-import { crearPalacioArzobispal, ENVOLVENTE, CUBIERTAS } from './palacio-arzobispal-modelo.js'
+import { crearPalacioArzobispal, ENVOLVENTE, CUBIERTAS, AMPLIACION } from './palacio-arzobispal-modelo.js'
 import { MAT } from './lienzo.js'
 
-const COMPONENTES = ['todo', 'comun', 'epoca']
+const COMPONENTES = ['todo', 'comun', 'epoca', 'ampliacion']
 
 /** Las mallas del modelo que entran en un componente: 'epoca' (fachadas, muros con su color y cubiertas, que
- * cambian entre la envolvente colonial y la de 1876–1877), 'comun' (los patios, iguales en todas las fechas) o
- * 'todo'. Sin los grupos con nombre, lo común se tragaría la envolvente y quedaría duplicada entre épocas. */
+ * cambian entre la envolvente colonial y la de 1876–1877), 'ampliacion' (el tramo sin vanos del oeste, desde 1911),
+ * 'comun' (el patio, igual en todas las fechas) o 'todo'. Sin los grupos con nombre, lo común se tragaría la
+ * envolvente y quedaría duplicada entre épocas. */
 export function piezasDelArzobispal(edificio, componente = 'todo') {
   if (!COMPONENTES.includes(componente)) throw new RangeError(`componente desconocido del Palacio Arzobispal: ${componente}`)
   const grupos = [ENVOLVENTE, CUBIERTAS].map(nombre => {
@@ -13,25 +14,26 @@ export function piezasDelArzobispal(edificio, componente = 'todo') {
     if (!grupo) throw new Error(`palacio arzobispal: el modelo no tiene el grupo «${nombre}»`)
     return grupo
   })
-  const deEpoca = (objeto) => {
-    for (let padre = objeto; padre; padre = padre.parent) if (grupos.includes(padre)) return true
+  const ampliacion = edificio.getObjectByName(AMPLIACION)
+  const cuelgaDe = (objeto, padres) => {
+    for (let padre = objeto; padre; padre = padre.parent) if (padres.includes(padre)) return true
     return false
   }
+  const componenteDe = (objeto) => cuelgaDe(objeto, [ampliacion]) ? 'ampliacion' : cuelgaDe(objeto, grupos) ? 'epoca' : 'comun'
   const piezas = []
   edificio.traverse(objeto => {
-    if (!objeto.isMesh) return
-    if (componente === 'todo' || (componente === 'epoca') === deEpoca(objeto)) piezas.push(objeto)
+    if (objeto.isMesh && (componente === 'todo' || componente === componenteDe(objeto))) piezas.push(objeto)
   })
   return piezas
 }
 
 /** Lleva el estudio del Palacio Arzobispal al lienzo común de hitos.
- * Frente +Z del estudio → −a (oeste, la plaza); +X (la fachada lateral) → +b (sur, la calle de Gradillas a
- * San Jacinto). El origen es el centro del palacio. Vida, tinta, relieve y sombras los aporta el lienzo.
+ * Frente +Z del estudio → −b (norte, la plaza); −X (la fachada lateral) → +a (este, la calle de Gradillas a
+ * Sociedad). El origen es el centro del cuerpo de seis balcones. Vida, tinta, relieve y sombras los aporta el lienzo.
  */
 export function palacioArzobispal(p, { anio, componente = 'todo' }) {
   const { edificio } = crearPalacioArzobispal({ anio, nivelDetalle: 'ciudad' })
-  const q = p.en(0, 0, 0, -Math.PI / 2)
+  const q = p.en(0, 0, 0, Math.PI)
   const geometrias = new Set(), materiales = new Set()
   edificio.traverse(o => { if (o.isMesh) { geometrias.add(o.geometry); materiales.add(o.material) } })
   edificio.updateMatrixWorld(true)
