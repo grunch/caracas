@@ -1,5 +1,7 @@
 # Caracas a escala humana
 
+[Láminas de escala y vestuario](referencias.md)
+
 El [proyecto #1101](https://github.com/grunch/caracas/issues/1101) empieza en la Plaza Bolívar de 1911.
 Desde el banco se deben distinguir el apoyo de los zapatos, la veta de cada listón, los huecos de las
 copas y la profundidad de las aberturas de la cuadra. Una imagen quieta permite comparar materiales.
@@ -81,7 +83,7 @@ for (const parte of plazaBolivar.partes) {
     geo(g, { mat, color }) {
       const nombre = Object.keys(MAT).find(k => MAT[k] === mat)
       piezas[nombre] = (piezas[nombre] ?? 0) + 1
-      if (parte.capa === 'jardin' && mat === MAT.LISO && new Color(...color).getHexString() === '69503a') tablasLisas++
+      if (mat === MAT.LISO && new Color(...color).getHexString() === '69503a') tablasLisas++
     },
   }
   plazaBolivarModelo(receptor, parte)

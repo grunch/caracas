@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { tramosDibujables } from '../../tools/calles-epoca-lib.mjs'
 import { MEDIA_CALLE_M } from '../../tools/suelo-manzanas-lib.mjs'
+import { SONDA_M, bordeDelFrente } from './borde-casa.js'
 import { casaNatal, FACHADA_LEIDA_PX, SOLAR } from '../../src/hitos/datos/casa-natal.js'
 
 // La Casa Natal del Libertador (#247): está en pie en las seis épocas y su ficha cuenta cada etapa.
@@ -105,15 +106,17 @@ test('la marca sale del hito y la ficha dice qué se dibuja en cada etapa', asyn
 })
 
 test('el frente de la casa no pisa la calle: cae en el borde de su manzana en el campo de manzanas del sitio', async ({ page }) => {
-  // Arrange: el medio y las dos esquinas del frente, 1 m hacia adentro (el campo tiene 2 m por píxel), y la fachada
+  // Arrange: el medio y las dos esquinas del frente, 1 m hacia adentro para los ejes y 3 m hacia la calle para el campo, y la fachada
   // donde la ponen los planos, que en el tejido del modelo cae en la calle
   const [ux, uy] = casaNatal.eje.map((c) => c / Math.hypot(...casaNatal.eje))
   const METRO = 0.5
   const enPx = (a, b) => [casaNatal.x + (a * ux - b * uy) / METRO, casaNatal.y + (a * uy + b * ux) / METRO]
-  const frente = [-SOLAR.frente / 2 + 1, 0, SOLAR.frente / 2 - 1].map((b) => enPx(1, b))
+  const marcas = [-SOLAR.frente / 2 + 1, 0, SOLAR.frente / 2 - 1]
+  const frente = marcas.map((b) => enPx(1, b))
+  const sondas = marcas.map((b) => enPx(SONDA_M, b))
   await page.goto('/?sinintro&capture&sinsw')
 
-  // Act: metros hasta el borde de manzana (positivo adentro) en 1772, 1843 y 1889, con interpolación bilineal
+  // Act: metros de la sonda al borde de manzana (positivo adentro) en 1772, 1843 y 1889, con interpolación bilineal
   const distancias = await page.evaluate(async ([puntos, DIST_MAX_M]) => {
     const campo = await (await fetch('datos/suelo-manzanas.json')).json()
     const img = new Image()
@@ -133,12 +136,16 @@ test('el frente de la casa no pisa la calle: cae en el borde de su manzana en el
         return (valor / 255 - 0.5) * 2 * DIST_MAX_M
       })
     })
-  }, [[...frente, FACHADA_LEIDA_PX], 16])
+  }, [[...sondas, FACHADA_LEIDA_PX], 16])
 
   // Assert: el frente queda dentro de la manzana o a menos de 1 m de su borde; sin el corrimiento, 6 m o más en la calle.
   // En 1772 el campo no dice dónde está la manzana sino el piso (la planta de los hitos es de tierra, #973): ahí se mide
   // contra los ejes de las calles de ese año
-  for (const [, ...despues] of distancias.slice(0, 3)) for (const d of despues) expect(d).toBeGreaterThan(-1)
+  for (const [, ...despues] of distancias.slice(0, 3)) for (const d of despues) {
+    const borde = bordeDelFrente(d)
+    expect(borde).toBeGreaterThan(-1)
+    expect(borde).toBeLessThan(1)
+  }
   for (const d of distancias[3].slice(1)) expect(d).toBeLessThan(-6)
   const ejes = tramosDibujables(JSON.parse(readFileSync('tools/geo/referencias/1772-calles-1936.json', 'utf8')))
   const alSegmento = ([x, y], [ax, ay], [bx, by]) => {
