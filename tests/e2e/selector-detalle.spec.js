@@ -79,3 +79,16 @@ test('cambiar el detalle conserva la cámara de la caminata y la del vehículo',
     await page.waitForFunction(m => !window.lab[m].activo, modo)
   }
 })
+
+test('la ayuda de Automático describe el nivel efectivo al volver desde Alto', async ({ page }) => {
+  await page.goto('/?sinintro&sinsw&detalleZona=1')
+  await page.waitForFunction(() => window.lab?.ready)
+  await page.getByRole('button', { name: 'Calidad gráfica' }).click()
+  const panel = page.getByRole('dialog', { name: 'Calidad gráfica' })
+  await panel.getByRole('radio', { name: 'Alto', exact: true }).check()
+  const automatico = panel.getByRole('radio', { name: 'Automático', exact: true })
+  await automatico.check()
+  await expect(automatico).toHaveAccessibleDescription('Usa el nivel Bajo durante esta prueba.')
+  await expect(panel.getByRole('status')).toContainText('Nivel activo · Bajo')
+  expect(await page.evaluate(() => window.lab.nivelDetalle.efectivo)).toBe('bajo')
+})

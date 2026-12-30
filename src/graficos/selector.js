@@ -2,7 +2,7 @@ import { decidirDetalle, guardarPreferencia, leerPreferencia } from './preferenc
 import './selector.css'
 
 const opciones = {
-  auto: ['Automático', 'Empieza en Bajo y se adapta al rendimiento.'],
+  auto: ['Automático', 'Usa el nivel Bajo durante esta prueba.'],
   bajo: ['Bajo', 'Vista habitual, sin descargas adicionales.'],
   medio: ['Medio', 'Detalle cercano. Hasta 2 MiB adicionales por zona.'],
   alto: ['Alto', 'Mayor detalle cercano. Hasta 6 MiB adicionales por zona.'],
