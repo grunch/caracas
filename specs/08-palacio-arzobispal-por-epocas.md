@@ -50,11 +50,12 @@ unió el tramo del oeste.
 
 ## Implantación y render
 
-- **Ancla** (8996,1, 6985,4), en el centro del cuerpo de seis balcones, un cuarto de metro hacia adentro de la línea. **Eje** (0,98, 0,1995): el del frente en el plano de
-  1936, del (8944,4, 6951,7) al (9037,3, 6970,6).
+- **Ancla** (8996,1, 6985,4), en el centro del cuerpo de seis balcones, un cuarto de metro hacia adentro de la línea.
+  **Eje** (0,98, 0,1995): el del frente en el plano de 1936, del (8944,4, 6951,7) al (9037,3, 6970,6).
 - **Orientación**: +Z del estudio → −b (norte, la plaza) y −X → +a (este, Las Gradillas): `p.en(0, 0, 0, π)`.
 - **Planta** (`PLANTA`, en `src/hitos/palacio-arzobispal-modelo.js`): cuerpo de 37 × 22,1 m, crujía del frente de 11,8 m y
-  patio de 10,8 × 6,5 m, leídos en el plano (0,5 m por píxel). Desde 1911, 10,1 m más de frente (30 cm menos que en el plano, para no pisar el Palacio de Justicia). Los balcones vuelan sobre la calle.
+  patio de 10,8 × 6,5 m, leídos en el plano (0,5 m por píxel). Desde 1911, 10,1 m más de frente (30 cm menos que en el
+  plano, para no pisar el Palacio de Justicia). Los balcones vuelan sobre la calle.
 - El plano dibuja al oeste otro patio, largo, que sigue detrás de la manzana: queda como solar abierto.
 - **Cuadra de 1772**: la línea del frente y la del costado van en `tools/geo/referencias/1772-frentes-1936.json`.
 - Todo entra en la única malla de hitos con colores lineales; los faldones con `MAT.TEJA`, el resto con `MAT.LISO`. Se
