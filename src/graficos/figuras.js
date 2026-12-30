@@ -3,6 +3,18 @@ import {
   Matrix4, MeshLambertMaterial, Quaternion, Vector3,
 } from 'three'
 
+const negro=0x29262b, lienzo=0xe4c995
+
+// La identidad pertenece al actor, incluso cuando todavía no llegó el detalle.
+export function atuendo(k,epoca) {
+  const piel=[0x8e5237,0xb97750,0x6c402c,0xd99a69][k%4]
+  const camisa=[0xeedebd,0x476478,0xf6efe1,0x97503c,0xd4b673][k%5]
+  const falda=k%3===1, traje=epoca>=3 && !falda && k%2===0
+  const tela=traje?(epoca>=5?0xe1d0ae:0x333748):camisa
+  return {piel,camisa,falda,traje,saco:tela,sombrero:traje?negro:lienzo,
+    pantalon:falda?(k%2?0x623f53:0x396357):negro}
+}
+
 // Metros, +Z hacia la marcha. Un lote por forma para toda la población próxima.
 export function figuras(grupo) {
   const material=new MeshLambertMaterial()
@@ -16,7 +28,7 @@ export function figuras(grupo) {
   })
   const marco=new Matrix4(), matriz=new Matrix4(), pos=new Vector3(), q=new Quaternion(), escala=new Vector3()
   const arriba=new Vector3(0,1,0), dir=new Vector3(), color=new Color()
-  const madera=0x864d2a, negro=0x29262b, lienzo=0xe4c995, cuero=0x603723
+  const madera=0x864d2a, cuero=0x603723
   function forma(id,x,y,z,w,h,d,c,giro) {
     const m=lotes[id]
     if(m.count>=m.instanceMatrix.count) return
@@ -31,10 +43,7 @@ export function figuras(grupo) {
     cilindro((x+u)/2,(y+v)/2,(z+w)/2,d,largo,d,c,q.setFromUnitVectors(arriba,dir.normalize()))
   }
   function persona(k,epoca,paso,gesto,fase,{peso=0,caderas=0,hombros=0,mirada=0,pies}={}) {
-    const piel=[0x8e5237,0xb97750,0x6c402c,0xd99a69][k%4]
-    const camisa=[0xeedebd,0x476478,0xf6efe1,0x97503c,0xd4b673][k%5]
-    const falda=k%3===1, traje=epoca>=3 && !falda && k%2===0
-    const tela=traje?(epoca>=5?0xe1d0ae:0x333748):camisa
+    const {piel,camisa,falda,traje,saco:tela,pantalon,sombrero}=atuendo(k,epoca)
     const cadera=.87+.026*Math.abs(paso)
     for(const s of [-1,1]) {
       const pie=pies?.[s<0?0:1]
@@ -55,14 +64,14 @@ export function figuras(grupo) {
       hueso(brazo,cadera+.18,z,brazo,cadera-.034+charla*.28,z+.11+charla*.19,.096,tela)
       ovalo(brazo,cadera-.046+charla*.28,z+.11+charla*.19,.098,.137,.093,piel)
     }
-    if(falda)forma(3,peso,.55,0,.62,epoca>=5?.59:.76,.62,k%2?0x623f53:0x396357)
+    if(falda)forma(3,peso,.55,0,.62,epoca>=5?.59:.76,.62,pantalon)
     ovalo(peso,cadera+.25,0,.45,.65,.32,tela,q.setFromAxisAngle(arriba,hombros))
     if(traje)caja(peso+.145*Math.sin(hombros),cadera+.38,.145*Math.cos(hombros),.093,.21,.025,camisa,q.setFromAxisAngle(arriba,hombros))
     cilindro(peso,cadera+.558,0,.129,.17,.13,piel)
     ovalo(peso,cadera+.718,0,.237,.295,.25,piel,q.setFromAxisAngle(arriba,mirada))
     ovalo(peso-.051*Math.sin(mirada),cadera+.768,-.051*Math.cos(mirada),.258,.24,.224,negro,q.setFromAxisAngle(arriba,mirada))
     if(epoca<=4 || k%4!==0){
-      const ala=epoca<=2?.51:.395, tono=traje?negro:lienzo
+      const ala=epoca<=2?.51:.395, tono=sombrero
       cilindro(peso,cadera+.82,0,ala,.025,ala,tono)
       cilindro(peso,cadera+.88,0,.252,traje&&epoca===3?.21:.12,.265,tono)
       cilindro(peso,cadera+.85,0,.257,.034,.269,cuero)
