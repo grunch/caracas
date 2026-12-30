@@ -98,10 +98,23 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
       }
     }
     for(const x of [-8,8])for(const z of [-8,8,37,-37])farol(x,z);
-    for(const {x,z,giro} of bancos){
+    for(const [indice,{x,z,giro}] of bancos.entries()){
       const g=new T.Group();g.position.set(x,0,z);g.rotation.y=giro;capas.mobiliario.add(g);
       const {largo,alto,espesor,separacion,fondoTabla,soporte,respaldo,fondoRespaldo}=bancoPlaza;
-      for(let k=0;k<4;k++)box(g,0,alto-espesor/2,k*separacion,largo,espesor,fondoTabla,m.liston);
+      function tabla(k,y,z,h,d) {
+        const o=box(g,0,y,z,largo,h,d,m.liston);
+        // Un metro libre entre tramos de tres identifica las 40 tablas.
+        // La veta sigue el largo local aunque el banco gire con la jardinera.
+        const {uv,position,normal}=o.geometry.attributes;
+        for(let i=0;i<position.count;i++){
+          const v=Math.abs(normal.getY(i))>.5?position.getZ(i):position.getY(i);
+          // En las dos testas, desplazar un metro la segunda coordenada.
+          // Cada cara tiene sus propios vértices y la marca no se interpola.
+          const testa=Math.abs(normal.getX(i))>.5;
+          uv.setXY(i,(indice*5+k)*4+largo/2+position.getX(i),v+Number(testa));
+        }
+      }
+      for(let k=0;k<4;k++)tabla(k,alto-espesor/2,k*separacion,espesor,fondoTabla);
       for(const dx of [-soporte,soporte]){
         rod(g,[dx,0,0],[dx,alto-.015,0],.055,m.hierro);
         rod(g,[dx,0,.38],[dx,alto-.015,.38],.055,m.hierro);
@@ -110,7 +123,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
         // atravesaba en diagonal la cara delantera y dejaba una punta vista.
         rod(g,[dx,alto-.02,.4],[dx,respaldo-.13,fondoRespaldo+.015],.036,m.hierro);
       }
-      box(g,0,respaldo,fondoRespaldo,largo,.32,.1,m.liston);
+      tabla(4,respaldo,fondoRespaldo,.32,.1);
     }
     monumento();
   }
