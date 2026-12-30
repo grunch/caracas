@@ -1,3 +1,4 @@
+// Comprueba docs/graficos-materiales.md, la fuente de cada ficha (el CI de un PR de solo Markdown lo elige por este nombre).
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { materialPara, semillaPieza } from '../../src/graficos/materiales.js'

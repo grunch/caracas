@@ -245,7 +245,7 @@ test('el perfil documental corre todos los tests que leen Markdown, sin una list
   expect(orden).toBeTruthy()
   const elegidos = execFileSync('bash', ['-c', orden], { encoding: 'utf8' }).trim().split('\n')
   expect(elegidos).toEqual(expect.arrayContaining(['plan-al-dia', 'triaje', 'ci-672', 'ci-perfiles', 'rieles',
-    'referencias-visuales', 'acerca', 'caminos-avenidas'].map(n => 'tests/unit/' + n + '.test.js')))
+    'referencias-visuales', 'acerca', 'caminos-avenidas', 'red-vial-garantia', 'graficos-materiales'].map(n => 'tests/unit/' + n + '.test.js')))
   expect(elegidos.every(f => f.endsWith('.test.js'))).toBe(true)
   expect(elegidos).not.toContain('tests/unit/hitos.test.js')
 })

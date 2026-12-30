@@ -1,19 +1,19 @@
 # Playwright al preparar y fusionar un PR
 
-[CI](../.github/workflows/ci.yml) calcula un plan para el diff acumulado. El [planificador](../tools/ci/planificar.mjs) vuelve a calcularlo al cambiar la base, incluso si el SHA de la rama sigue igual. Editar el título o la descripción deja intacta la ejecución en curso. El triaje corre por separado.
+[CI](../.github/workflows/ci.yml) calcula un plan para el diff acumulado. El [planificador](../tools/ci/planificar.mjs) lo calcula al abrir o reabrir el PR y con cada commit. Editar el título o la descripción no crea ninguna ejecución. Tras cambiar la base, cerrar y reabrir el PR para calcularlo de nuevo. El triaje corre por separado.
 
 | Revisión | Navegador | Otras comprobaciones |
 |---|---|---|
 | PR con código hacia `main` | Ocho tandas completas | Vitest, build, presupuesto y pytest |
 | PR apilado, con el perfil de pila activado y cambios reconocidos | Dos tandas preliminares | Las mismas que para código hacia `main` |
-| PR exclusivamente documental reconocido | Sin Playwright | Tests de plan, triaje y CI |
+| PR que solo toca archivos `.md` | Sin Playwright | Solo los tests que leen Markdown |
 | Push a `main`, manual y nocturna | Seis tandas completas | Suite completa. La nocturna admite el sello previo del mismo entorno y datos |
 
 El plan de un push a `main` espera 90 s en una sola máquina. Si otra fusión lo cancela durante esa ventana, el push anterior aún no pidió sus seis máquinas para Chromium. Los PR, el despliegue de Pages y las ejecuciones manuales no esperan. Los trabajos siguen teniendo un límite de 50 minutos y un trabajador por máquina.
 
 ## Cuándo se puede fusionar
 
-El trabajo final se llama **resultado para main** únicamente en las ejecuciones de PR dirigidas a `main` que procesan un cambio. Las demás bases muestran **resultado preliminar**. Una edición de texto que omite los trabajos recibe otro nombre. Antes de integrar, comprobar el destino, la revisión actual y el resultado definitivo. Si se redirige una rama y falta el nuevo resultado, no usar el de la pila. Reabrir el PR o actualizar la rama para disparar el plan.
+El trabajo final se llama **resultado para main** únicamente en las ejecuciones de PR dirigidas a `main` que procesan un cambio. Las demás bases muestran **resultado preliminar**. La regla de `main` mira la última ejecución del CI sobre el commit. Hasta diciembre de 2026, editar la descripción creaba otra con todo omitido y GitHub rechazaba la fusión aunque el CI estuviera en verde; por eso el CI ya no escucha `edited`. Antes de integrar, comprobar el destino, la revisión actual y el resultado definitivo. Si se redirige una rama y falta el nuevo resultado, no usar el de la pila. Reabrir el PR o actualizar la rama para disparar el plan.
 
 La [validación final](../tools/ci/resultado.mjs) rechaza el perfil parcial para `main`. Verifica los trabajos, la muestra, la versión de Playwright, el SHA, la ejecución y la cobertura exacta del inventario previsto. En una pila exige además al menos un caso aprobado por archivo seleccionado. Los informes indican omisiones y la prueba en curso si se interrumpe una tanda.
 
@@ -23,12 +23,12 @@ Las variables son de Actions en el repositorio. La configuración inicial habili
 
 1. Verificar en un PR hacia `main` que se publica **resultado para main**. Antes de exigirlo, actualizar los PR abiertos que aún usan el nombre anterior.
 2. Proteger `main` exigiendo **resultado para main** de GitHub Actions. Comprobar que un resultado preliminar por sí solo no permite integrar y que editar la descripción no invalida una ejecución. Mantener el perfil de pila apagado hasta entonces.
-3. Poner `CI_PERFILES=documentacion,pila`. Verificar en una pila que el hijo obtiene el resultado preliminar y que al cambiar su base a `main` se exige la nueva ejecución definitiva.
+3. Poner `CI_PERFILES=documentacion,pila`. Verificar en una pila que el hijo obtiene el resultado preliminar y que, al cambiar su base a `main` y reabrirlo, se exige la nueva ejecución definitiva.
 4. Para desactivar solo la pila, volver a `CI_PERFILES=documentacion`. Para desactivar toda selección, usar `CI_SELECTIVO=false`. `CI_FORZAR=true` también evita la reutilización nocturna y la espera de los pushes. `CI_TANDAS=6` devuelve los PR completos al reparto anterior. Las variables afectan a los planes nuevos.
 
 ## Cobertura y límites
 
-La lista documental incluye `AGENTS.md`, `README.md`, el plan de implementación y Markdown con nombre simple en la raíz de `docs/`. Un archivo eliminado o movido, un diff incompleto, un error de la API o cambios de infraestructura, dependencias y helpers compartidos llevan al plan completo. El antiguo valor `parcial` de la variable de perfiles no activa recortes.
+El perfil documental vale para cualquier PR cuyos archivos sean todos `.md`, estén donde estén, también si se borran o se mueven. Corre los tests de `tests/unit` que nombran algún `.md`; el workflow los busca, así que un test nuevo entra solo. Si lo lee a través de otro módulo, nombrar el documento en un comentario del test. Con cualquier otro archivo en el PR, uno eliminado o movido, un diff incompleto, un error de la API o cambios de infraestructura, dependencias y helpers compartidos llevan al plan completo. El antiguo valor `parcial` de la variable de perfiles no activa recortes.
 
 El [selector](../tools/ci/plan.mjs) reconoce una pila cuando otro PR abierto del mismo repositorio tiene como cabeza exactamente la rama y el SHA de la base. Comprueba entrada, marcas, buscador, manzanas modernas y capturas de referencia, incluidas las de 1946. Suma los archivos de prueba modificados y las áreas reconocidas. Si el máximo previsto en dos tandas supera el del reparto completo, faltan los pesos o se pide reparto nativo, se ejecuta todo. Un fallo fuera de esa selección puede aparecer recién al redirigir la rama. Una propuesta en observación queda registrada aunque se ejecute la suite completa.
 

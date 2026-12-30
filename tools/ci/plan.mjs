@@ -1,5 +1,4 @@
 // Lista positiva y deliberadamente corta. Una ruta sin regla amplía la ejecución.
-const plan = 'specs/07-plan-de-implementacion.md'
 const basicas = ['entrada', 'marcas', 'buscador', 'manzanas-modernas', 'capturas-referencia']
 const grupos = {
   fichas: ['fichas', 'fichas-por-partes', 'edificios'],
@@ -41,12 +40,18 @@ function grupoDePila(ruta) {
 }
 
 export function clasificar(rutas, bajas = [], pila = false) {
-  if (!rutas.length || bajas.length) return completo('Sin diff fiable o con archivos eliminados o movidos')
+  if (!rutas.length) return completo('Sin diff fiable')
+  // El sitio no usa ningún .md: cambiar, borrar o mover solo Markdown no necesita navegador, build ni pytest.
+  // Los tests que leen esos textos corren en el job JS (.github/workflows/ci.yml).
+  if ([...rutas, ...bajas].every(ruta => ruta.endsWith('.md'))) {
+    return { perfil: 'documentacion', archivos: [], motivos: rutas.map(ruta => ruta + ' → documentacion') }
+  }
+  if (bajas.length) return completo('Con archivos eliminados o movidos')
   const motivos = []
   const archivos = new Set()
   for (const ruta of rutas) {
     let grupo
-    if (ruta === plan || ruta === 'README.md' || ruta === 'AGENTS.md' || /^docs\/[a-zA-Z0-9_-]+\.md$/.test(ruta)) grupo = 'documentacion'
+    if (ruta.endsWith('.md')) grupo = 'documentacion'
     else if (ruta === 'src/yerbera-fichas.js') grupo = 'fichas'
     else if (ruta === 'src/hitos/datos/yerbera.js') grupo = 'yerbera'
     else if (ruta === 'src/buscador/buscador.css') grupo = 'buscador'
@@ -59,7 +64,6 @@ export function clasificar(rutas, bajas = [], pila = false) {
     if (grupo === 'prueba') archivos.add(ruta)
     else for (const nombre of grupos[grupo]) archivos.add(spec(nombre))
   }
-  if (!archivos.size) return { perfil: 'documentacion', archivos: [], motivos }
   return { perfil: 'parcial', archivos: [...archivos].sort(), motivos, pila }
 }
 
