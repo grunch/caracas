@@ -20,48 +20,24 @@
   "noPrueba": "La guía prueba la línea representada en 1933, no que siguiera en servicio en 1936 o en 1946."
  },
  "generado": {
-  "largoM": 1941.8,
-  "vertices": 21,
+  "largoM": 1940,
+  "vertices": 31,
   "pisado": {
    "1936": {
-    "ejeDentroM": 187.8,
+    "ejeDentroM": 0.3,
     "manzanas": [
      {
-      "id": "U1843-0024-A0-R1",
-      "ejeDentroM": 75.3
-     },
-     {
-      "id": "M5-0722-A1",
-      "ejeDentroM": 68.3
-     },
-     {
-      "id": "M4-0032-A0",
-      "ejeDentroM": 27.4
-     },
-     {
-      "id": "V1772-36949-0-0",
-      "ejeDentroM": 16.8
+      "id": "M5-07727-04195-F6",
+      "ejeDentroM": 0.3
      }
     ]
    },
    "1946": {
-    "ejeDentroM": 187.8,
+    "ejeDentroM": 0.3,
     "manzanas": [
      {
-      "id": "U1843-0024-A0-R1",
-      "ejeDentroM": 75.3
-     },
-     {
-      "id": "M5-0722-A1",
-      "ejeDentroM": 68.3
-     },
-     {
-      "id": "M4-0032-A0",
-      "ejeDentroM": 27.4
-     },
-     {
-      "id": "V1772-36949-0-0",
-      "ejeDentroM": 16.8
+      "id": "M5-07727-04195-F6",
+      "ejeDentroM": 0.3
      }
     ]
    }
