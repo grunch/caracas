@@ -15,9 +15,35 @@ El material anterior se prolonga por hipótesis. Los planos no documentan la dur
 
 Por la [reurbanización de El Silencio](../src/hitos/datos/el-silencio.js) el fragmento de Aserradero se limita a 1936. En los tramos cortos se termina en el último núcleo reconocible. Se omite un pequeño retroceso en el cruce del 1513. Quedan sin trasladar las menciones de El Sordo y Quebrada Gorda, sin identificación suficiente, y las conexiones con San Martín, cuya esquina falta verificar. Tampoco se deduce asfalto por el aspecto liso de las fotos.
 
+## La calle de La Bolsa a San Francisco (1924)
+
+La calle Oeste 4, entre el Capitolio y la Universidad (hoy avenida Universidad), sí tiene material y fecha. Sustituyó a la [Plaza 5 de Julio](plazas-estatuas-georreferencia.json), antes Guzmán Blanco.
+
+| Qué | Dato | Fuente | Certeza |
+|---|---|---|---|
+| Inauguración | 7 de diciembre de 1924, en el centenario de la batalla de Ayacucho | [*El centenario de Ayacucho en Venezuela*](https://archive.org/details/elcentenariodeay00vene) (libro oficial, Caracas, 1925), pp. 3 y 51-52: ese día se recorrió «la nueva calle que une a las esquinas de la Bolsa y San Francisco». Coinciden Meza Suinaga y, para el año, [González Deluca](https://archive.org/details/venezuelalaconstrucciondeunpais) (2019), pp. 94-95 | Alta |
+| Material | «Una nueva calle de concreto» | [Beatriz Meza Suinaga](https://es.scribd.com/document/697491205/Capitolio-Federal-de-Venezuela), *El Palacio Federal Legislativo de Caracas en su arquitectura, arte y mobiliario* (2015), pp. 150-151 y figura 116. Su nota 284 remite a la *Memoria* del Ministerio de Obras Públicas de 1925, pp. 166-167 y 255-256 | Media: una sola fuente, secundaria |
+| Medidas | 100 m de largo y 25 m de ancho | La misma | Media: no dice entre qué bordes |
+| Fin de la plaza | La vía «elimina la plaza», con su equipamiento y sus áreas verdes | La misma, p. 151. González Deluca: la calle se abrió «al eliminarse la plazoleta Guzmán Blanco» | Alta |
+
+**En 1936 y 1946.** Los planos DCN de [1936](https://archive.org/details/WCWdb_18053) y [1946](https://archive.org/details/WCWdb_18051) dibujan la calle, no su firme. La continuidad del concreto hasta esos cortes es una inferencia: no se halló ninguna obra de recubrimiento entre 1925 y 1946, y eso no prueba que la superficie siguiera intacta. Este dato vale para esta cuadra y no se extiende a las demás.
+
+**Las medidas.** Entre las dos esquinas del callejero hay 142,7 m. De fachada a fachada, el plano de 1936 deja unos 23 m, y 19 m frente al pórtico del Capitolio; el de 1946, unos 24 m y 18,5 m. Los 25 m publicados se parecen a esa distancia, aceras incluidas, y no a una calzada entre bordillos. No contradicen los planos, pero no se usan para dibujar.
+
+**En el visor** no lleva geometría ni banda propia. La cuadra cae dentro del casco, donde la calle de 1936 y 1946 ya es de concreto, y [la regla de los hitos](calles-de-hitos.md) la hace calle de fachada a fachada. Lo comprueba [un test](../tests/unit/calle-bolsa-san-francisco.test.js). Con el paquete `datos-2026-12-23-f69917e`, anterior a esa regla, el sitio todavía la pinta de verde.
+
+**El nombre.** «5 de Julio» ya está en el plano de Razetti de 1897 («PASEOS», letra E, calle O 4) y sigue en los de 1906, 1911 y 1919. Meza, p. 79, nota 143, lo cita como plano n.º 40 del catálogo de Irma de Sola. Que ese número sea este plano es probable; el catálogo no se vio. El libro de 1925 llama al lugar «Plaza de la Ley», el nombre que un decreto de 1912 le daba según Meza (p. 149) y que Landaeta Rosales ya usaba en 1907. La leyenda de Razetti de [1929](https://guiaccs.com/en/planos/razettis-last-plan/) todavía lista la plaza, cinco años después de la calle.
+
+**Lo que no se pudo cotejar** (29-12-2026):
+
+- La *Memoria* de 1925. Google Books cataloga el [volumen 2](https://play.google.com/store/books/details/Venezuela_Ministerio_de_Obras_P%C3%BAblicas_Memoria_y_c?id=S3to5AjpiIgC) (632 páginas) sin lectura desde aquí. HathiTrust rechazó la consulta. En archive.org solo hay tres tomos del ministerio, catalogados entre 1894 y 1907. Hacen falta las cuatro páginas del impreso, por ejemplo en la Biblioteca Nacional de Venezuela.
+- El catálogo de planos de Irma de Sola, sin copia en línea hallada.
+- Obras de 1925 a 1946 en esta cuadra. Se buscó por sus dos esquinas en el texto completo de archive.org y en la web, y se revisaron las pp. 146-161 de Meza. Sus notas citan las *Memorias* de 1926 a 1928, que tampoco se vieron.
+- Las figuras 115 (hacia 1910), 116 (hacia 1930) y 119 (1945) de Meza sirven para comparar. No consta su licencia, así que solo se enlazan, y no se deduce el material por la foto.
+
 ## El resto de la ciudad
 
-Fuera de esos tramos ninguna fuente da el material calle por calle. Se mantiene el de [1911](firmes-1911.md) por continuidad: cemento en el casco entre quebradas y guijarro en lo que ya era calle en 1911. Dejarlo de tierra habría hecho retroceder a la ciudad, porque Dalton ya describe cemento en el centro en 1912 y la recopilación de 1919 suma obras de concreto. Es una inferencia. Las calles abiertas después de 1911 fuera del casco conservan el tono neutro del visor, sin atribuirles un firme.
+Fuera de esos tramos y de esa cuadra ninguna fuente da el material calle por calle. Se mantiene el de [1911](firmes-1911.md) por continuidad: cemento en el casco entre quebradas y guijarro en lo que ya era calle en 1911. Dejarlo de tierra habría hecho retroceder a la ciudad, porque Dalton ya describe cemento en el centro en 1912 y la recopilación de 1919 suma obras de concreto. Meza (p. 149) añade que el bulevar Este del Capitolio se recubrió con concreto en 1912. Es una inferencia. Las calles abiertas después de 1911 fuera del casco conservan el tono neutro del visor, sin atribuirles un firme.
 
 ## El aspecto del concreto
 

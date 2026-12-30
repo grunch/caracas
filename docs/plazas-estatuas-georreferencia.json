@@ -25,9 +25,23 @@
         "1772": "Una calle entre el convento de las Concepciones y San Francisco, sin plaza (calzado de 1772). No se dibuja.",
         "1843": "La misma calle, sin plaza (calzado de 1843). No se dibuja.",
         "1889": "Un óvalo verde sin letra de x 8552 a 8762 y de y 7144 a 7212 (unos 105 × 30 m de bordes) entre el Capitolio (1) y la Universidad (3), con un rectángulo en (8650, 7176). Unos 15 m más al sur que el espacio del mapa.",
+        "1897": "Dos planos, leídos en la imagen de guiaccs.com y sin calzar. Razetti (fuentes/mapas/1897-guiaccs-razetti-ciudad-y-parroquias): leyenda «PASEOS», «E ” 5 de Julio — O 4.» (la cifra sale borrosa), sin monumento en su línea, y la E entre el Capitolio y la Universidad. Goad, marzo de 1897 (fuentes/mapas/1897-guiaccs-goad-keyplan): una isla alargada de puntas redondas con un rectángulo en el medio, sin rótulo.",
         "1911": "La J en (8662, 7130), en el espacio en blanco entre el Capitolio (1) y la Universidad; leyenda «J ” 5 de Julio — O 4.», sin monumento en su línea. La H de «Boulevard del Capitolio S 2 S 4 O 2» está al este del Capitolio, sobre la calle, y la C1 de «Universidad — O 6.» (con «Estatua de Bolívar») en el frente sur de la Universidad: ninguno de los dos se dibuja como plaza.",
-        "1936": "Una calle de unos 10 a 15 m entre el «Palacio Federal» y la «Universidad Central», con la cota 912,651 al oeste. Sin plaza ni rótulo.",
-        "1946": "La misma calle. No se dibuja."
+        "1919": "Razetti (fuentes/mapas/1919-umn-plano-de-caracas), sin calzar: leyenda «(10) Plaza 5 de Julio — O. 4.», sin monumento, y el (10) entre el Capitolio y la Universidad.",
+        "1929": "Razetti (https://guiaccs.com/en/planos/razettis-last-plan/, imagen web de 1600 px), sin calzar: la leyenda todavía dice «(13) Plaza 5 de Julio — O. 4.», cinco años después de la calle. El espacio está en blanco, sin el amarillo de los jardines. Se toma como un rótulo que quedó de la edición anterior; es una interpretación.",
+        "1936": "Una calle entre el «Palacio Federal» y la «Universidad Central», con las cotas 912,651 al oeste y 911,183 al este. Sin plaza ni rótulo. De fachada a fachada mide unos 23 m, y 19 m frente al pórtico del Capitolio (corregido el 29-12-2026: decía de 10 a 15 m).",
+        "1946": "La misma calle, sin plaza ni rótulo: unos 24 m de fachada a fachada y 18,5 m frente al pórtico. No se dibuja."
+      },
+      "calle1924": {
+        "issue": 1091,
+        "fecha": "1924-12-07",
+        "material": "concreto",
+        "esquinas": ["La Bolsa", "San Francisco"],
+        "entreEsquinasM": 142.7,
+        "reportadoM": { "largo": 100, "ancho": 25 },
+        "eje": [[8544.7, 7141], [8570.9, 7139], [8572.1, 7138.7], [8574.9, 7150.7], [8579.5, 7152.6], [8783.4, 7192.3]],
+        "persistencia": "inferida: los planos de 1936 y 1946 dibujan la calle, no su firme",
+        "nota": "Sustituyó a la plaza. El eje es el 1083 de public/datos/calles-1936.json, de oeste a este. Las medidas son las que publica Meza Suinaga; no dice entre qué bordes se tomaron y no se usan para dibujar. Fuentes y límites en docs/firmes-1936.md."
       },
       "r13": "Medido el 3-12-2026 con tools/hitos-manzanas.mjs (medirHitos) contra los informes de fuentes/derivados/retiro<año>: en 1889 y 1911 el cuadro queda el 76,1 % dentro de U1772-0202 (16.985 m²), que cubre el 10,1 %: chico, la manzana se conserva; como tiene más de la mitad del cuadro, al regenerar el paso del solar (tools/geo/solar_hitos.py) la hace su dueña y la reserva quita lo que caiga en el cuadro. Con los datos sin regenerar ya no hay casas en el cuadro (las capturas de main muestran ahí suelo verde). No vive en 1936 ni en 1946."
     },
