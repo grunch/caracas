@@ -71,5 +71,5 @@ Antes, `main` (7c8e41cb4) regenerado el 30-12-2026. Después, la rama con los mi
 Hay más manzanas porque algunos claros parten en dos la que cruzaban. Las ciudades, los árboles y los informes de 1772 a 1911
 salen idénticos byte a byte.
 
-`main` regenerado tiene cuatro casas menos por época que los datos publicados (2.480, 3.472, 4.091, 5.134, 15.531 y 19.244).
-Es de cambios ya fusionados después de publicarlos, no de estos claros.
+`main` regenerado tiene menos casas que los datos publicados (2.480, 3.472, 4.091, 5.134, 15.531 y 19.244): cuatro menos por
+época, y tres en 1946. Es de cambios ya fusionados después de publicarlos, no de estos claros.
