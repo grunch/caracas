@@ -124,6 +124,15 @@ export async function ponerCamara(pagina, toma) {
   }
 }
 
+/**
+ * El detalle cercano de la vista puesta, sin piezas en cola. `pendientes` solo se pone al día al dibujar: hay que
+ * dejar pasar el cuadro de la cámara nueva, o se lee el valor de la vista anterior.
+ */
+export async function esperarDetalle(pagina, { timeout = 90000 } = {}) {
+  await pagina.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  await pagina.waitForFunction(() => !window.lab.detalleColonial.cuenta.pendientes, null, { timeout })
+}
+
 const quietoMs = 1500
 
 /** Espera la ola, la red quieta y el plano general en el nivel que pidió la vista; devuelve el estado de carga. */
