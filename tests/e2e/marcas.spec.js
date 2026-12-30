@@ -156,13 +156,15 @@ test('un cartel no se ve por delante del edificio que lo tapa, y vuelve al desta
   // los paneles de arriba también apagan los carteles que pisan: sin ellos solo decide lo que está dibujado
   await page.addStyleTag({ content: '#epocas,#buscar,#firma{display:none!important}' })
   const ids = () => page.evaluate(() => window.lab.marcas.visibles.map((v) => v.id))
-  // 1772, desde el patio del Palacio Episcopal hacia el noroeste: su galería tapa la Plaza Mayor, y el Ayuntamiento,
-  // que asoma por encima del tejado, tapa la casa del Conde de San Javier
+  // 1772, desde el lado este de la plaza hacia el noroeste: el Ayuntamiento tapa la casa del Conde de San Javier
   await ver(page, 1, { x: 15, z: 5, dist: 60, yaw: 1, pitch: 0.22 })
   // la profundidad del cuadro se lee sin frenarlo: la respuesta llega unos cuadros después
-  await expect.poll(ids, { timeout: 30_000 }).not.toContain('plaza-bolivar')
   await expect.poll(ids, { timeout: 30_000 }).not.toContain('casa-conde-san-javier')
   await expect.poll(ids, { timeout: 30_000 }).toContain('casa-amarilla')
+  // desde detrás del Palacio Episcopal hacia el norte: el palacio tapa la Plaza Mayor
+  await ver(page, 1, { x: 15, z: 62, dist: 75, yaw: 0.2, pitch: 0.15 })
+  await expect.poll(ids, { timeout: 30_000 }).not.toContain('plaza-bolivar')
+  await expect.poll(ids, { timeout: 30_000 }).toContain('santa-capilla')
   await expect(page.locator('#marcas .marca.ver[data-id="plaza-bolivar"]')).toHaveCount(0)
 
   // desde arriba nada tapa la plaza: su cartel vuelve
