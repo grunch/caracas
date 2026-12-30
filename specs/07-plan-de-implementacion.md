@@ -207,6 +207,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T74 | **Entrada** como la de baires: la hoja desde arriba se pone en color, la ciudad se levanta en una ola que se apura y la cámara baja volando al centro (`src/arranque.js`) | T25 | al abrir el sitio, sin tocar nada, se llega a la ciudad en pie | ✅ #67 |
 | T75 | **Estándar de calidad** de las contribuciones, adaptado del de Mostro: reglas en `CONTRIBUTING.md`, resumen para agentes en `AGENTS.md`, plantilla del PR (prueba a mano, capturas, fuentes) y un bot de triaje que solo etiqueta (`tools/triaje/`, `specs/09-estandar-de-calidad.md`) | — | un PR sin plantilla recibe `calidad:falta-info` con un comentario de lo que falta | ✅ #153; #156 (los scripts de auditoría de `tools/geo/` no piden capturas) |
 | T75.1 | Capturas para revisión | T75 | Una pareja visible por PR, excepción de imágenes de revisión y comprobación en GitHub | ✅ [PR #690](https://github.com/grunch/caracas/pull/690), fusionado |
+| T75.2 | Conservar el código completo de las tareas en el triaje | T75 | Las filas con prefijo alfabético o más de dos niveles se citan sin truncar el ID | ✅ PR #1172 |
 | T76 | **Rendimiento** (#172): medición repetible y presupuesto (`tests/e2e/medir-rendimiento.mjs`, `?medir`, `specs/10-rendimiento.md`); las casas y los hitos en workers y por baldosas; el plano por niveles y un service worker; soltar los arreglos al subirlos; dibujar solo lo que vive y lo que se ve; árboles con dos niveles de detalle; resolución adaptable y nivel mínimo; presupuesto del build en el CI | T70 | el sitio cumple el presupuesto de `tools/rendimiento/presupuesto.json` en el equipo de referencia | ✅ #173, #175 a #181 ✅; #182 ✅; la medición entra en el estándar de calidad de los PRs (sección Rendimiento de la plantilla, revisión `rendimiento` del bot). Las metas quedan cerca pero no todas se cumplen (specs/10 § 3); **falta medir en teléfonos reales** |
 | T76.A2 | **Campos WebP y niveles livianos** (#422): derivados sin pérdida y selección por calidad, con compatibilidad con releases PNG | T76 | igualdad de canales en WebGL y reducción de transferencia; publicación de los derivados | ✅ [PR #470](https://github.com/grunch/caracas/pull/470) fusionado y publicado en `datos-2026-12-01-1bc80d4`; la variante reducida solo se genera donde ahorra el 10 % o más ([PR #484](https://github.com/grunch/caracas/pull/484), #477): de los cinco campos solo `suelo-manzanas-modernas` la gana (−67,2 %), y el release deja de cargar 1,39 MB. Pendiente la prueba a mano de una persona y publicar el release con los derivados del #484. Crecimiento conserva su rejilla para las consultas de CPU |
 | T76.A4 | **El texto de las fichas, con tope propio** (#445, resto de la Fase A de #422): `fichasKB` en el presupuesto del build y la decisión escrita de si se baja al abrir | T76.A2 | el CI avisa cuando el bloque crece; la decisión queda en `specs/10` y en el presupuesto | ✅ [PR #484](https://github.com/grunch/caracas/pull/484): tope 60 kB (medido 45,1), algo más del 0,5 % de lo que se baja al abrir; se sigue pidiendo al arrancar, medido en el 0,39 % de la primera visita. Pendiente la prueba a mano de una persona |
@@ -450,6 +451,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T82.PM | Palacio Municipal (antiguo Seminario de Santa Rosa): hito desde 1911 y una marca para el conjunto | T82.TP | Recuadro DCN «Palacio de Justicia» con su patio, volumen según el IPC (reforma de Chataing, 1904–1906), sin geometría antes de 1911; `seminario`, `concejo` y `justicia` pasan a una marca con el nombre de cada plano (#252 parcial) | ✅ [PR #321](https://github.com/grunch/caracas/pull/321); prueba a mano de una persona pendiente |
 | T82.SC | San Mauricio (1772 y 1843) y la Santa Capilla por etapas (capilla de 1883, ensanche de 1891, nave central de 1924), con la fachada al oeste | T82.CA | Solar del plano de 1936, etapas según los estudios de Pérez Gallego (UCV), dos hitos con su reserva, R13, marca enlazada, ficha por época y buscador (#253 parcial) | ✅ [PR #320](https://github.com/grunch/caracas/pull/320); prueba a mano de una persona pendiente |
 | T82.CN | Casa Natal del Libertador como hito, con una fachada por época (1772–1946) | T82.CA | Solar del DHV sobre el rayado DCN, fachadas según Landaeta (1912), un piso y dos patios según el IPC, reserva y R13 (#247 parcial) | ✅ [PR #319](https://github.com/grunch/caracas/pull/319); el piso alto anterior a 1812 sin fuente; la casa va corrida 9,7 m al oeste de donde la ponen los planos para quedar en la línea de su manzana del modelo (costura del mosaico de 1936); prueba a mano de una persona pendiente. [PR #485](https://github.com/grunch/caracas/pull/485) (#438) mide que el corrimiento **sigue haciendo falta**: sin él el mecanismo 1 le suma 216,55 m² a su manzana en las seis épocas y nada toca el núcleo de calzada, pero la casa sobresale hasta 8,71 m de la línea de sus vecinas; lo quitaría que la costura devuelva el frente de la cuadra. Al regenerar, la manzana salía con una muesca del tamaño del solar y la casa quedaba en la calle: [PR #398](https://github.com/grunch/caracas/pull/398) lo corrige en el generador (el solar del hito chico es una parcela de su manzana; también San Jacinto) |
+| T82.CN.1 | Medir desde la calle el frente de la Casa Natal | T82.CN | El campo de pavimento distingue el borde original del remate en el interior y avisa de un desplazamiento a ambos lados | ✅ PR #1171 |
 | T82.CSC | Cuartel San Carlos como hito desde 1889 (cuadro) y 1911 (naves prolongadas) | T82.CA | Contorno DCN de 1936, fases según Flores (2007) y la guía CCS, envolvente de un piso, 1843 sin edificio (en ruinas), reserva y R13 (#248 parcial) | ✅ [PR #318](https://github.com/grunch/caracas/pull/318); prueba a mano de una persona pendiente |
 | T82.CAL | El Calvario: capilla de Lourdes desde 1889 y Arco de la Federación desde 1911 | T82.CA | Plantas del plano DCN de 1936 (el arco, identificado con OSM a 6 m), capilla de 9 m según la guía CCS, arco por proporción sobre la foto de hacia 1903, fichas por etapa, R13 sin cruces (#251 parcial) | ✅ [PR #328](https://github.com/grunch/caracas/pull/328); el paseo (terrazas, caminos, escalinata, estatuas) no se modela: sin diseño fechado; prueba a mano de una persona pendiente |
 | T82.MU | Museos de Los Caobos: Bellas Artes desde 1936 y Museo de Ciencias desde 1946 | T82.CA | Contornos rayados del plano DCN de 1936, épocas según el DHV y la guía CCS (Ciencias no se dibuja en 1936 aunque el plano lo trae), envolventes de techo plano con alturas estimadas, marca y ficha de Ciencias, R13 (#261 parcial) | ✅ [PR #330](https://github.com/grunch/caracas/pull/330); sin fotos de época con licencia: pórticos, columnatas y relieves sin modelar; prueba a mano de una persona pendiente |
@@ -668,6 +670,129 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 | T62e | Manejar sobre el piso que se ve | T60f, T62 | Las cuatro ruedas apoyan en el pavimento de cada plaza o en la calle tal como se dibuja, y el vehículo se inclina con ellas hasta 20° (`src/pisada.js`, compartida con el modo a pie) | ✅ [PR #1090](https://github.com/grunch/caracas/pull/1090) |
 | T82.CVV | La Casa del Vínculo con volumen en 1911, 1936 y 1946 (#1055) | T82.CVI | Hito `casa-vinculo` con la fachada de las fotos de ca. 1910 a ca. 1950, alineado con sus vecinas; en 1843 y 1889 sigue solo la marca, con límite R9. Matriz por época en `docs/casas-integracion.md`. Pide regenerar los datos en la próxima tanda | 🔄 [PR #1095](https://github.com/grunch/caracas/pull/1095) |
 | T82.ARZ | El Palacio Arzobispal en la manzana sur de la plaza y la esquina de la Casa del Vínculo sin casa doble | T82.CVV, T41e | El palacio va en la esquina suroeste de Las Gradillas, junto al Palacio de Justicia, con la planta del plano de 1936; en 1936 y 1946 no queda una casa heredada detrás de la Casa del Vínculo. Pide regenerar los datos | 🔄 en curso |
+
+## Caracas a escala humana · V00–V11
+
+[Proyecto #1101](https://github.com/grunch/caracas/issues/1101) · [Piloto, controles y diagnóstico reproducible](../docs/realismo/piloto.md)
+
+Cada fila corresponde a un PR. La columna de tarea enlaza el issue. Las fases se revisan en orden.
+Además de las dependencias de la tabla, para avanzar hace falta el dictamen de la fase anterior sobre
+el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a medición.
+
+### [V00 · Referencias y línea base reproducible](https://github.com/grunch/caracas/issues/1102)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V00.1 | [Registrar el plan y fijar el alcance del piloto](https://github.com/grunch/caracas/issues/1114) | — | Las 55 filas coinciden con GitHub y los ejemplos corren en un clon con dependencias | ✅ PR #1169 |
+| T82.V00.2 | [Reunir referencias por época y definir una guía de proporciones](https://github.com/grunch/caracas/issues/1115) | T82.V00.1 | Hay procedencia, licencia e incertidumbre por rasgo y época | ✅ PR #1170 |
+| T82.V00.3 | [Fijar cámaras, reloj y recorridos comparables](https://github.com/grunch/caracas/issues/1116) | T82.V00.1 | Dos corridas repiten cámara, semilla, tiempo y actores en escritorio y móvil | 🔄 PR #1173 |
+| T82.V00.4 | [Medir la visita de referencia y el margen por perfil](https://github.com/grunch/caracas/issues/1117) | T82.V00.3 | Tres corridas por condición documentan margen, dispersión y límites | 🔄 PR #1174 |
+
+### [V01 · Perfiles de calidad y carga progresiva](https://github.com/grunch/caracas/issues/1103)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V01.1 | [Separar calidad elegida, efectiva y techo del equipo](https://github.com/grunch/caracas/issues/1118) | V00 | El perfil efectivo respeta el techo, la preferencia y los modos de prueba | ⏳ |
+| T82.V01.2 | [Gestionar recursos opcionales por zona y presupuesto](https://github.com/grunch/caracas/issues/1119) | T82.V01.1 | Bajo no descarga extras y las respuestas tardías se descartan sin fugas | ⏳ |
+| T82.V01.3 | [Añadir un selector accesible con vista previa del nivel efectivo](https://github.com/grunch/caracas/issues/1120) | T82.V01.1 | Se puede elegir y restaurar el perfil con teclado y tacto sin perder la visita | ⏳ |
+| T82.V01.4 | [Cambiar de detalle en caliente sin parpadeo](https://github.com/grunch/caracas/issues/1121) | T82.V01.2, T82.V01.3 | Un solo modelo por pieza durante los cambios, con reposo al salir | ⏳ |
+
+### [V02 · Marcha, frenadas y apoyo en el suelo](https://github.com/grunch/caracas/issues/1104)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | ⏳ |
+| T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | ⏳ |
+| T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | ⏳ |
+| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ⏳ |
+
+### [V03 · Bancos, faroles y escala de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1105)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V03.1 | [Preservar madera, metal y piso en el adaptador del jardín](https://github.com/grunch/caracas/issues/1126) | V02 | Las 40 piezas de madera y las de hierro se reconocen al cambiar de color | ⏳ |
+| T82.V03.2 | [Modelar un banco utilizable a escala humana](https://github.com/grunch/caracas/issues/1127) | T82.V03.1 | Dos tallas se sientan con apoyo correcto en los ocho emplazamientos | ⏳ |
+| T82.V03.3 | [Diferenciar listones, cantos y herrajes del banco](https://github.com/grunch/caracas/issues/1128) | T82.V03.2 | La veta sigue la tabla y los herrajes se simplifican sin mover el asiento | ⏳ |
+| T82.V03.4 | [Recuperar el volumen de faroles, pedestales y verjas](https://github.com/grunch/caracas/issues/1129) | T82.V03.1 | El vidrio y el pie se distinguen a contraluz sin parpadeo de la verja | ⏳ |
+
+### [V04 · Personajes articulados y vestuario](https://github.com/grunch/caracas/issues/1106)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V04.1 | [Diseñar dos siluetas humanas y un esqueleto compartido](https://github.com/grunch/caracas/issues/1130) | V03 | Dos mallas reproducibles comparten huesos, pesos válidos y puntos de apoyo | ⏳ |
+| T82.V04.2 | [Construir prendas, piel y pelo para el piloto](https://github.com/grunch/caracas/issues/1131) | T82.V04.1 | Ropa y rasgos son estables, trazables y sin cortes en flexión | ⏳ |
+| T82.V04.3 | [Preparar ciclos de animación comunes y transiciones](https://github.com/grunch/caracas/issues/1132) | T82.V04.1 | Los ciclos cierran sin saltos a distintas cadencias y velocidades | ⏳ |
+| T82.V04.4 | [Dibujar peatones articulados por instancias en la GPU](https://github.com/grunch/caracas/issues/1133) | T82.V04.2, T82.V04.3 | Una sola figura por persona, con cupos de 6 y 12 y ruta de respaldo | ⏳ |
+| T82.V04.5 | [Ajustar pies y rodillas de los personajes más cercanos](https://github.com/grunch/caracas/issues/1134) | T82.V04.4 | Hasta cuatro figuras corrigen apoyos sin modificar la pose de sus vecinas | ⏳ |
+
+### [V05 · Personas que usan la plaza](https://github.com/grunch/caracas/issues/1107)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | ⏳ |
+| T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | ⏳ |
+| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ⏳ |
+| T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | ⏳ |
+
+### [V06 · Losas, frisos, aberturas y fachadas del piloto](https://github.com/grunch/caracas/issues/1108)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | ⏳ |
+| T82.V06.2 | [Dar escala al damero, las juntas y los bordes del jardín](https://github.com/grunch/caracas/issues/1140) | T82.V06.1 | El damero entra desde 1911 sin vibración ni relieve de friso | ⏳ |
+| T82.V06.3 | [Localizar el desgaste del friso y de los zócalos](https://github.com/grunch/caracas/issues/1141) | T82.V06.1 | La pátina sigue el frente y evita zonas incompatibles | ⏳ |
+| T82.V06.4 | [Dar profundidad a puertas, ventanas y balcones](https://github.com/grunch/caracas/issues/1142) | T82.V06.3 | La profundidad se conserva al pasar de largo sin duplicar balcones | ⏳ |
+| T82.V06.5 | [Resolver el encuentro entre calle, acera y fachada](https://github.com/grunch/caracas/issues/1143) | T82.V06.2, T82.V06.4 | Las seis épocas conservan accesos, rieles y calzadas libres | ⏳ |
+
+### [V07 · Vegetación, contactos y luz compartida](https://github.com/grunch/caracas/issues/1109)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V07.1 | [Abrir las copas propias de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1144) | V06 | Cada copa deja ver cielo sin duplicar el arbolado del jardín | ⏳ |
+| T82.V07.2 | [Integrar hojas, césped y sombra de las jardineras](https://github.com/grunch/caracas/issues/1145) | T82.V07.1 | La luz atraviesa grupos de hojas y el césped respeta los bordillos | ⏳ |
+| T82.V07.3 | [Anclar zapatos, patas y bases con sombra de contacto](https://github.com/grunch/caracas/issues/1146) | V06 | El contacto acompaña al pie sin halos ni sombras a través del piso | ⏳ |
+| T82.V07.4 | [Evaluar sombras locales de actores en Alto](https://github.com/grunch/caracas/issues/1147) | T82.V07.3 | Se documenta el beneficio o descarte y no se rehace el mapa global por pose | ⏳ |
+| T82.V07.5 | [Equilibrar la luz de piel, tela y materiales de la plaza](https://github.com/grunch/caracas/issues/1148) | T82.V07.2, T82.V07.4 | Cuatro orientaciones conservan cal, tela y metal con un solo ajuste de color | ⏳ |
+
+### [V08 · Automático y revisión integral de la plaza de 1911](https://github.com/grunch/caracas/issues/1110)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | ⏳ |
+| T82.V08.2 | [Coordinar resolución dinámica y calidad automática](https://github.com/grunch/caracas/issues/1150) | T82.V08.1 | El control evita oscilaciones y vuelve al nivel viable tras carga sostenida | ⏳ |
+| T82.V08.3 | [Ensayar el paseo completo con todos los niveles](https://github.com/grunch/caracas/issues/1151) | T82.V08.2 | Las trazas prueban cambios de perfil sin perder identidad ni cámara | ⏳ |
+| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ⏳ |
+
+### [V09 · Extensión a los barrios y las seis épocas](https://github.com/grunch/caracas/issues/1111)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V09.1 | [Extender el vestuario y la variedad humana a seis épocas](https://github.com/grunch/caracas/issues/1153) | V08 | Cada época tiene variantes compatibles con fuentes y poses | ⏳ |
+| T82.V09.2 | [Dar vida al mercado de 1772 y 1843](https://github.com/grunch/caracas/issues/1154) | T82.V09.1 | El mercado atiende visitantes y se retira completo al pasar a 1889 | ⏳ |
+| T82.V09.3 | [Integrar espera y circulación en Caño Amarillo y paradas](https://github.com/grunch/caracas/issues/1155) | T82.V09.1 | La espera no invade vías ni coincide con servicios fuera de época | ⏳ |
+| T82.V09.4 | [Generalizar pisos y bordes a la red documentada](https://github.com/grunch/caracas/issues/1156) | V08 | La red conserva empalmes, drenajes y límites de época | ⏳ |
+| T82.V09.5 | [Extender el acabado de fachadas a casas e hitos](https://github.com/grunch/caracas/issues/1157) | V08 | Se comprueba exposición por frente sin invadir patios ni medianeras | ⏳ |
+| T82.V09.6 | [Extender vegetación y mobiliario sin duplicar hitos](https://github.com/grunch/caracas/issues/1158) | V08 | Plazas, patios y valle mantienen recuentos, reservas y perchas | ⏳ |
+| T82.V09.7 | [Auditar cobertura geográfica, cronología y modos](https://github.com/grunch/caracas/issues/1159) | T82.V09.2, T82.V09.3, T82.V09.4, T82.V09.5, T82.V09.6 | Matriz de zonas, modos y años completa con regresiones resueltas | ⏳ |
+
+### [V10 · Rendimiento, compatibilidad y resistencia](https://github.com/grunch/caracas/issues/1112)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V10.1 | [Ajustar descargas, memoria y tiempos de compilación](https://github.com/grunch/caracas/issues/1160) | V09 | Se justifican bytes transferidos y residentes con guardias vigentes | ⏳ |
+| T82.V10.2 | [Resistir errores de carga, caché antigua y pérdida de contexto](https://github.com/grunch/caracas/issues/1161) | V09 | Diez ciclos y fallos de red o contexto recuperan la base sin fugas | ⏳ |
+| T82.V10.3 | [Validar controles, movimiento reducido y navegadores](https://github.com/grunch/caracas/issues/1162) | V09 | La elección es accesible en escritorio y móvil con movimiento reducido | ⏳ |
+| T82.V10.4 | [Calibrar Automático en equipos reales y con uso sostenido](https://github.com/grunch/caracas/issues/1163) | T82.V10.1, T82.V10.2, T82.V10.3 | Las mediciones sostenidas distinguen equipos comprobados y pendientes | ⏳ |
+| T82.V10.5 | [Fijar las guardias y el dictamen de activación por equipo](https://github.com/grunch/caracas/issues/1164) | T82.V10.4 | Se detectan excesos inducidos y queda definido el nivel viable por equipo | ⏳ |
+
+### [V11 · Activación gradual, producción y cierre](https://github.com/grunch/caracas/issues/1113)
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | ⏳ |
+| T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | ⏳ |
+| T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | ⏳ |
+| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ⏳ |
 
 ## Riesgos que el plan vigila
 
