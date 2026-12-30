@@ -1,34 +1,24 @@
 import * as THREE from 'three';
-import {etapaArzobispal} from './palacio-arzobispal-datos.js';
+import {etapaArzobispal,PLANTA_ARZOBISPAL} from './palacio-arzobispal-datos.js';
 
 export const ENVOLVENTE = 'Envolvente de la época';
 export const CUBIERTAS = 'Cubiertas desmontables';
-export const AMPLIACION = 'Tramo ciego del oeste';
-
-/** La planta, en metros, leída en el plano DCN de 1936 (casa de la esquina suroeste de Las Gradillas): `ancho` del
- * cuerpo de seis balcones, `fondo` del costado, `crujia` del frente, el `patio` cuadrado y el ala del oeste (`ala`,
- * donde empieza). `tramo`: lo que el frente sigue, sin vanos, hasta el Palacio de Justicia.
- * Coordenadas del modelo: x hacia el oeste y z hacia la plaza, desde el centro del cuerpo de seis balcones. */
-export const PLANTA = Object.freeze({
- ancho:37,fondo:22.1,crujia:11.8,tramo:10.1,ala:11.8,
- patio:Object.freeze({x0:-6.7,x1:4.1,z0:-7.25,z1:-.75}),
-});
 
 /** Estudio de miraflores (src/palacio-arzobispal.js), adaptado al lienzo de hitos.
- * Ejes del modelo: +Z frente (la fachada de seis balcones, a la plaza), −X la fachada lateral (a Las Gradillas), +Y arriba.
- * Cambios respecto del estudio: la planta es la del plano de 1936 (PLANTA) y no los 34 × 36 m nominales, con un solo
- * patio de galerías; el costado lleva cuatro vanos, como en las fotos actuales; los aleros y los bordes del patio
- * tocan muros y vigas (sin rendijas); los faldones miran hacia arriba; en 'ciudad' no van el enlosado del patio, las
- * barras de teja ni las volutas de hierro.
+ * Ejes del modelo: +Z frente (la fachada de seis balcones, a la plaza), −X la fachada lateral (a Las Gradillas), +Y arriba;
+ * el origen, en el centro de la casa.
+ * Cambios respecto del estudio: la planta y los ejes de los vanos son los de PLANTA_ARZOBISPAL y no los 34 × 36 m
+ * nominales, con un solo patio de galerías; el costado lleva cuatro vanos, como en las fotos actuales; los recuadros del
+ * pretil se reparten por el largo; los aleros y los bordes del patio tocan muros y vigas (sin rendijas); los faldones
+ * miran hacia arriba; en 'ciudad' no van el enlosado del patio, las barras de teja ni las volutas de hierro.
  * Lo que cambia con la época (fachadas, muros con su color y cubiertas) cuelga de ENVOLVENTE o CUBIERTAS; el patio,
- * igual en todas las fechas, queda fuera; AMPLIACION es el tramo sin vanos junto al Palacio de Justicia, desde 1911.
+ * igual en todas las fechas, queda fuera.
  */
 export function crearPalacioArzobispal({anio=1889,nivelDetalle='ciudad'}={}){
- const etapa=etapaArzobispal(anio),historico=!etapa.colonial,ampliado=etapa.ampliado,ciudad=nivelDetalle==='ciudad';
+ const etapa=etapaArzobispal(anio),historico=!etapa.colonial,ciudad=nivelDetalle==='ciudad';
  const edificio=new THREE.Group(),envolvente=new THREE.Group(),cubiertas=new THREE.Group();
  edificio.name=etapa.nombre;envolvente.name=ENVOLVENTE;cubiertas.name=CUBIERTAS;edificio.add(envolvente,cubiertas);
- const ampliacion=new THREE.Group();ampliacion.name=AMPLIACION;if(ampliado)edificio.add(ampliacion);
- edificio.userData={id:'palacio-arzobispal',anio,huella:[PLANTA.ancho,PLANTA.fondo],frente:'+Z',medidasVerificadas:false,vanosFachada:6,accesos:2,patiosHipoteticos:1};
+ edificio.userData={id:'palacio-arzobispal',anio,huella:[PLANTA_ARZOBISPAL.frente,PLANTA_ARZOBISPAL.fondo],frente:'+Z',medidasVerificadas:false,vanosFachada:6,accesos:2,patiosHipoteticos:1};
  const colores={muro:historico?0xc7b78e:0xe2d9bd,cal:0xf0e8d4,zocalo:0x777869,madera:0x634732,maderaClara:0x816044,hierro:0x303b36,sombra:0x282e29,teja:0xa4694d,tejaClara:0xb37b58,piso:0xc2b49b,piedra:0xa6a18f};
  const mats=Object.fromEntries(Object.entries(colores).map(([k,color])=>[k,new THREE.MeshStandardMaterial({name:k,color,roughness:.92})]));
  const curva=ciudad?4:12,puntosArco=ciudad?6:24;
@@ -77,7 +67,7 @@ export function crearPalacioArzobispal({anio=1889,nivelDetalle='ciudad'}={}){
   for(const dx of [-.66,.66]){caja(x+dx,4.35,.5,.17,.42,.65,'cal',g);}
   hierro(x,4.79,1.96,g,true);
  }
- function fachada(g,largo,ejes,principal=false,muro=largo,recuadro=4.45){
+ function fachada(g,largo,ejes,principal=false,muro=largo){
   const s=new THREE.Shape();s.moveTo(-muro/2,0);s.lineTo(muro/2,0);s.lineTo(muro/2,9.5);s.lineTo(-muro/2,9.5);s.closePath();
   const vanos=[];
   for(let i=0;i<ejes.length;i++){
@@ -104,20 +94,23 @@ export function crearPalacioArzobispal({anio=1889,nivelDetalle='ciudad'}={}){
    for(const y of [4.48,4.65,9.1,9.35,9.56])caja(0,y,.39,largo+.12,y>9?.16:.09,y>9?.5:.2,'cal',g);
    if(!ciudad)for(let x=-largo/2+.2;x<largo/2;x+=.45)caja(x,9.18,.42,.18,.22,.36,'cal',g);
    caja(0,10.05,0,largo,1,.55,'muro',g);
-   for(const x of ejes){caja(x,10.05,.31,recuadro,.68,.07,'cal',g);caja(x,10.05,.365,recuadro-.25,.45,.06,'muro',g);}
+   const n=Math.round(largo/5.5),paso=largo/n; // los recuadros, parejos: los vanos no lo están
+   for(let i=0;i<n;i++){const x=(i+.5)*paso-largo/2;caja(x,10.05,.31,paso-.95,.68,.07,'cal',g);caja(x,10.05,.365,paso-1.2,.45,.06,'muro',g);}
    caja(0,10.6,.05,largo+.3,.22,.8,'cal',g);
   }else{
    caja(0,9.43,.25,largo+.3,.16,.5,'madera',g);
    for(let x=-largo/2;x<=largo/2;x+=ciudad?.84:.42)caja(x,9.45,.45,.1,.17,.85,'madera',g);
   }
  }
- const {ancho:W,fondo:F,crujia:C,tramo:T,ala:XA,patio:P}=PLANTA;
- const [x0,x1,z0,z1]=[-W/2,W/2,-F/2,F/2],ZC=z1-C; // ZC: el muro de atrás de la crujía del frente
+ // De las medidas del lote (a al este desde el medio del frente, b al sur desde la fachada) a las del modelo.
+ const {frente:W,fondo:F,crujia:C,ala,patio,vanosFrente,vanosCostado}=PLANTA_ARZOBISPAL;
+ const [x0,x1,z0,z1]=[-W/2,W/2,-F/2,F/2],ZC=z1-C,XA=-ala; // ZC: el muro de atrás de la crujía del frente; XA: el del ala del oeste
+ const P={x0:-patio.a1,x1:-patio.a0,z0:z1-patio.b1,z1:ZC};
  const G=.3; // los muros de fachada nacen .3 m adentro del lindero y salen hasta él
  /** Un muro ciego por su centro, de (xa, za) a (xb, zb), que se alarga medio espesor en cada punta. */
  function muro(xa,za,xb,zb,g,h=9.5){const l=Math.hypot(xb-xa,zb-za)+.5;caja((xa+xb)/2,h/2,(za+zb)/2,xa===xb?.5:l,h,xa===xb?l:.5,'muro',g);}
- fachada(grupo(0,z1-G,0,'Fachada principal · seis balcones',envolvente),W,[-15,-9,-3,3,9,15],true,W,5);
- fachada(grupo(x0+G,0,-Math.PI/2,'Fachada lateral · cuatro balcones',envolvente),F,[-8.1,-2.7,2.7,8.1],false,F-.04);
+ fachada(grupo(0,z1-G,0,'Fachada principal · seis balcones',envolvente),W,vanosFrente.map(m=>x0+m),true);
+ fachada(grupo(x0+G,0,-Math.PI/2,'Fachada lateral · cuatro balcones',envolvente),F,vanosCostado.map(m=>z1-m),false,F-.04);
  // Muros sin vanos: el fondo, el ala del oeste, la crujía hacia el solar y la medianera.
  muro(x0+.25,z0+.25,XA-.25,z0+.25,envolvente);muro(XA-.25,z0+.25,XA-.25,ZC+.25,envolvente);
  muro(XA-.25,ZC+.25,x1-.25,ZC+.25,envolvente);muro(x1-.25,ZC+.25,x1-.25,z1-.35,envolvente);
@@ -188,16 +181,11 @@ export function crearPalacioArzobispal({anio=1889,nivelDetalle='ciudad'}={}){
   extruir(s,.3,'muro',x-.3,0,0,g).rotation.y=Math.PI/2;
  }
  crujia(XA,x1,cubiertas,true);hastial(x1,cubiertas);
- if(ampliado){
-  fachada(grupo(x1+T/2,z1-G,0,'Frente sin vanos',ampliacion),T,[],false,T);
-  muro(x1+.25,ZC+.25,x1+T-.25,ZC+.25,ampliacion);muro(x1+T-.25,ZC+.25,x1+T-.25,z1-.35,ampliacion);
-  crujia(x1,x1+T,ampliacion);hastial(x1+T,ampliacion);
- }
  edificio.updateMatrixWorld(true);
  const muros=[];
- edificio.traverse(o=>{if(o.isMesh&&o.material===mats.muro&&!dentro(o,envolvente)&&!dentro(o,cubiertas)&&!dentro(o,ampliacion))muros.push(o);});
+ edificio.traverse(o=>{if(o.isMesh&&o.material===mats.muro&&!dentro(o,envolvente)&&!dentro(o,cubiertas))muros.push(o);});
  for(const m of muros)envolvente.attach(m);
- return {edificio,cubiertas,envolvente,ampliacion,etapa};
+ return {edificio,cubiertas,envolvente,etapa};
 }
 
 function dentro(objeto,grupo){for(let p=objeto;p;p=p.parent)if(p===grupo)return true;return false;}

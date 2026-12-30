@@ -3,6 +3,7 @@ import { Group, Matrix3, Vector3 } from 'three'
 import { HITOS, construirHitos, validarHitos, zonasDeSupresion, suprimirTechos } from '../../src/hitos.js'
 import { hitosConPlanta } from '../../src/hitos/plantas.js'
 import { compartenArea, puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { areaConSigno, recortarConvexo } from '../../src/poligono.js'
 import { crearCoords } from '../../src/coords.js'
 import { MAT } from '../../src/hitos/lienzo.js'
 import { METRO } from '../../src/hitos/datos/marco.js'
@@ -152,7 +153,8 @@ test('desde 1936, los cuerpos de atrás que dibuja el plano a los lados del pati
   const [faja, ala, punta] = [[8943, 6990], [8972, 7015], [8963, 7038]]
   for (const epoca of EPOCAS) for (const p of [faja, ala, punta]) expect(plantaEn(epoca).some(q => puntoEnPoligono(p, q)), `época ${epoca}`).toBe(epoca >= 5)
   const plantas = plantaEn(5)
-  plantas.forEach((p, i) => plantas.slice(i + 1).forEach(q => expect(compartenArea(p, q)).toBe(false)))
+  // se tocan por los lados, sin montarse
+  plantas.forEach((p, i) => plantas.slice(i + 1).forEach(q => expect(Math.abs(areaConSigno(recortarConvexo(p, q)))).toBeLessThan(1e-6)))
 })
 
 test('las letras de los planos de 1843, 1889 y 1911 caen en su solar', () => {

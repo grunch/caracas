@@ -8,7 +8,7 @@ import {puntoEnPoligono} from './hitos/suprimir.js'
 import {anclaDeVertice} from './ancla.js'
 import {posicionDeVertice} from './posicion-compacta.js'
 export const PILOTO_COLONIAL = [
- {id:'U1772-0080',poligono:[[8804.926,7177.362],[8849.178,6930.287],[9039.649,6969.037],[8990.392,7217.572]]},
+ {id:'U1772-0080',poligono:[[8804.926,7177.362],[8849.98,6925.81],[9038.747,6968.985],[8988.471,7217.156]]},
  {id:'U1772-0095',poligono:[[9094.898,6749.251],[9137.991,6497.003],[9390.107,6543.511],[9342.907,6798.433]]},
  {id:'U1772-0205',poligono:[[8633.142,6663.802],[8686.434,6414.912],[8932.468,6462.707],[8875.451,6711.978]]},
 ].map(m=>({...m,contornos:(retiros[m.id]??[]).map(c=>({...c,vida:[1,Math.min(FIN_COMPLETAS,epocasRetiro.length+1)]}))}))
