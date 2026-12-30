@@ -99,20 +99,30 @@ const FRAGMENTO = /* glsl */ `
     if (es(${glsl(MAT.LISTON)}) && uDetalleZona > .5 && uColor == 1.) {
       float id = floor(vUv.x * .25);
       float u = vUv.x - 4. * id;
-      float v = vUv.y;
+      float testa = step(.5, vUv.y);
+      float v = vUv.y - testa;
       float semilla = azar2(vec2(id, 7.));
       float cerca = 1. - smoothstep(12., 32., distance(cameraPosition, vMundo));
-      float ancho = max(fwidth(u), fwidth(v));
-      float fino = cerca * (1. - smoothstep(.002, .012, ancho));
-      // Dos escalas de veta. Desaparecen antes de que una fibra cubra menos de un píxel.
-      float veta = v + .004 * sin(5. * u + semilla * 31.) + .002 * sin(13. * u + id);
-      float grano = .11 * sin(150. * veta + id) + .075 * sin(356. * veta + 1.3 * sin(u * 7.));
-      if (uDetalleZona > 1.5) grano += .04 * sin(820. * veta + id) * (1. - smoothstep(.001, .004, ancho));
+      // En una vista rasante un píxel puede cubrir mucho largo de tabla,
+      // aunque la fibra transversal siga ocupando varios píxeles.
+      float veta = v + .005 * sin(4. * u + semilla * 31.) + .002 * sin(13. * u + id);
+      float anchoVeta = fwidth(veta);
+      float banda = 1. - smoothstep(.008, .020, anchoVeta);
+      float fino = 1. - smoothstep(.003, .008, anchoVeta);
+      float grano = .13 * sin(142. * veta + id) * banda
+        + .087 * sin(356. * veta + 1.3 * sin(u * 7.)) * fino;
+      if (uDetalleZona > 1.5) {
+        grano += .055 * sin(820. * veta + id) * (1. - smoothstep(.001, .0038, anchoVeta));
+      }
       float respaldo = step(3.5, mod(id, 5.));
       float mitad = abs(N.y) > .5 ? .05 : mix(.0275, .16, respaldo);
-      float canto = min(min(u, 3.-u), mitad-abs(v));
-      float borde = 1.-smoothstep(0., .006 + ancho, canto);
-      tono *= vec3(1.28,1.12,.94) * (1. + (semilla-.5)*.26*cerca + grano*fino + .18*borde*fino);
+      // En las caras de corte u es constante. Solo se desgastan sus aristas.
+      float extremo = min(u, 3.-u);
+      float canto = testa > .5 ? mitad-abs(v) : min(extremo, mitad-abs(v));
+      float pxCanto = fwidth(canto);
+      float borde = (1.-smoothstep(0., .008 + .5*pxCanto, canto))
+        * (1.-smoothstep(.005,.019,pxCanto));
+      tono *= vec3(1.28,1.12,.94) * (1. + cerca*((semilla-.5)*.26 + grano + .31*borde));
     }
 #ifdef SEDES
     if(es(${glsl(MAT.VANO)}) && uColor==1.) tono=carpinteriaSede(tono);

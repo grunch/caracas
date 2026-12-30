@@ -108,7 +108,10 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
         const {uv,position,normal}=o.geometry.attributes;
         for(let i=0;i<position.count;i++){
           const v=Math.abs(normal.getY(i))>.5?position.getZ(i):position.getY(i);
-          uv.setXY(i,(indice*5+k)*4+largo/2+position.getX(i),v);
+          // En las dos testas, desplazar un metro la segunda coordenada.
+          // Cada cara tiene sus propios vértices y la marca no se interpola.
+          const testa=Math.abs(normal.getX(i))>.5;
+          uv.setXY(i,(indice*5+k)*4+largo/2+position.getX(i),v+Number(testa));
         }
       }
       for(let k=0;k<4;k++)tabla(k,alto-espesor/2,k*separacion,espesor,fondoTabla);
