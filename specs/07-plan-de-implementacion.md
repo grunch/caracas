@@ -713,7 +713,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 | T82.V03.1 | [Preservar madera, metal y piso en el adaptador del jardín](https://github.com/grunch/caracas/issues/1126) | V02 | Las 40 piezas de madera y las de hierro se reconocen al cambiar de color | 🔄 PR #1180 |
 | T82.V03.2 | [Modelar un banco utilizable a escala humana](https://github.com/grunch/caracas/issues/1127) | T82.V03.1 | Dos tallas se sientan con apoyo correcto en los ocho emplazamientos | 🔄 PR #1183 |
 | T82.V03.3 | [Diferenciar listones, cantos y herrajes del banco](https://github.com/grunch/caracas/issues/1128) | T82.V03.2 | La veta sigue la tabla y los herrajes se simplifican sin mover el asiento | 🔄 PR #1186 |
-| T82.V03.4 | [Recuperar el volumen de faroles, pedestales y verjas](https://github.com/grunch/caracas/issues/1129) | T82.V03.1 | El vidrio y el pie se distinguen a contraluz sin parpadeo de la verja | ⏳ |
+| T82.V03.4 | [Recuperar el volumen de faroles, pedestales y verjas](https://github.com/grunch/caracas/issues/1129) | T82.V03.1 | El vidrio y el pie se distinguen a contraluz sin parpadeo de la verja | 🔄 PR #1189 |
 
 ### [V04 · Personajes articulados y vestuario](https://github.com/grunch/caracas/issues/1106)
 
