@@ -2,6 +2,8 @@ import { Frustum, Matrix4, Sphere } from 'three'
 import { plazaBolivar } from '../hitos/datos/plaza-bolivar.js'
 import { MARCO_LA_GUAIRA } from '../hitos/datos/estaciones.js'
 import { sueloDibujadoEn } from '../relieve.js'
+import { crearPisos } from '../pisos-andar.js'
+import { pisosDeModelos } from '../hitos/pisos-modelo.js'
 import { pasoLibre } from './peatones.js'
 import { figuras } from './figuras.js'
 
@@ -109,6 +111,11 @@ export function caminar(a,t) {
     gesto: pausa * (.5 + .44 * Math.sin(t * 2 + a.k)) }
 }
 
+// La plaza ya está en este módulo. No importar el catálogo completo de hitos
+// en la vista del mapa para poder consultar los pisos de sus caminantes.
+const pisosPlaza = pisosDeModelos([plazaBolivar])
+const sinPisos = []
+
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
   let modelo
   const quieto=['quieto','capture','vitrina'].some(p=>params.has(p))
@@ -120,6 +127,9 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   const alcance=liviano?54:84
   const malla=U?.uMallaSuelo?.value
   const celdaSuelo=malla && [malla.x,malla.y]
+  let apoyos, catalogo, relieve
+  const dibujado = (x,z) => sueloDibujadoEn(relieve,coords.hoja,celdaSuelo,x,z)
+  const soporte = (x,z) => apoyos.alturaEn(x,z) ?? dibujado(x,z)
   let fijado=0, peatones=0
   let reloj=0, previo=0, ultima='', inicio=0, actores=[], epoca=-1
   return {
@@ -136,7 +146,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }))
     },
     get peatones(){return peatones},
-    actualizar(camera,e,suelo,{paso,t=performance.now()/1000,visible=!document.hidden,
+    actualizar(camera,e,suelo,{paso,pisos=sinPisos,t=performance.now()/1000,visible=!document.hidden,
       reducido=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
       const ojo=camera.position
       const clave=[e,Math.floor(ojo.x),Math.floor(ojo.z),Math.floor(ojo.y),visible,reducido].join('/')
@@ -149,6 +159,12 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       peatones=0
       cercanos.length=0
       if(e>0&&visible){
+        if(epoca!==e || catalogo!==pisos || relieve!==suelo){
+          catalogo=pisos
+          relieve=suelo
+          const disponibles=pisosPlaza.concat(pisos)
+          apoyos=crearPisos(disponibles,{epoca:e,aMundo:coords.aMundo,suelo,dibujado})
+        }
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
         for(const a of actores) {
@@ -161,7 +177,9 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           const c=Math.cos(m.angulo),s=Math.sin(m.angulo)
           const x=m.x+c*p.x-s*p.z, z=m.z+s*p.x+c*p.z
           if(Math.hypot(ojo.x-x,ojo.z-z)>(liviano?42:84))continue
-          const y=suelo(x,z)+(a.estacion?.12:.37)
+          // Los vehículos conservan la cota de su modelo. En la galería de
+          // La Guaira no hay un andén dibujado que levante las suelas.
+          const y=a.tipo==='persona'?soporte(x,z):suelo(x,z)+(a.estacion?.12:.37)
           esfera.center.set(x,y+1,z)
           esfera.radius=a.tipo==='persona'?1.2:2.7
           if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>(liviano?42:84))continue
@@ -184,7 +202,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
             const {x,z}=a.pose
             // El pie debe tocar el triángulo dibujado, que en pendientes
             // puede quedar por debajo de la altura del relieve detallado.
-            const y=sueloDibujadoEn(suelo,coords.hoja,celdaSuelo,x,z)
+            const y=soporte(x,z)
             esfera.center.set(x,y+1,z)
             esfera.radius=1.2
             a.distancia=ojo.distanceTo(esfera.center)
