@@ -22,7 +22,7 @@ const campos=poligonos.map((p,k)=>{
 const {ancho,alto}=campos[0]
 const vacio={ancho,alto,distancias:new Float32Array(ancho*alto)}
 const {datos}=codificar([0,1,2].map(k=>campos[k]??vacio))
-const meta={...metaSueloManzanas({caja,ancho,alto,manzanas:Object.fromEntries(epocas.map((a,k)=>[a,poligonos[k].length]))}),imagen:'plano/suelo-manzanas-modernas.png',canales:epocas}
+const meta={...metaSueloManzanas({caja,ancho,alto,manzanas:Object.fromEntries(epocas.map((a,k)=>[a,poligonos[k].length])),canales:epocas}),imagen:'plano/suelo-manzanas-modernas.png'}
 await sharp(Buffer.from(datos),{raw:{width:ancho,height:alto,channels:3}}).png().toFile(`public/${meta.imagen}`)
 await writeFile('public/datos/suelo-manzanas-modernas.json',JSON.stringify(meta,null,2)+'\n')
 console.log({epocas,ancho,alto,manzanas:meta.manzanas})

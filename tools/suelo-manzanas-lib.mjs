@@ -471,8 +471,14 @@ export function codificar(campos) {
   return { ancho, alto, canales, datos }
 }
 
-/** El índice que lee el sitio (datos/suelo-manzanas.json): dónde va la textura, sus medidas y de dónde sale. */
-export function metaSueloManzanas({ caja, ancho, alto, manzanas }) {
+/** Cuánto entró sinFranjaAlPie el borde de las manzanas en esa época (m): nada en 1772, que no pasa por ella. */
+const bordeAdentroM = (año) => (año === 1772 ? 0 : BAJO_EL_MURO_M)
+
+/**
+ * El índice que lee el sitio (datos/suelo-manzanas.json): dónde va la textura, sus medidas y de dónde sale.
+ * `borde_adentro_m` dice, por canal, cuánto se corrió el borde: quien mida manzanas con la imagen tiene que descontarlo.
+ */
+export function metaSueloManzanas({ caja, ancho, alto, manzanas, canales = EPOCAS_SUELO.map((e) => e.año) }) {
   return {
     imagen: 'plano/suelo-manzanas.png',
     caja: [...caja],
@@ -481,7 +487,8 @@ export function metaSueloManzanas({ caja, ancho, alto, manzanas }) {
     m_por_px: M_POR_PX,
     dist_max_m: DIST_MAX_M,
     banda_calle_m: BANDA_CALLE_M,
-    canales: EPOCAS_SUELO.map((e) => e.año),
+    canales: [...canales],
+    borde_adentro_m: canales.map(bordeAdentroM),
     manzanas: { ...manzanas },
     fuente: 'fuentes/derivados/epocas/manzanas-<año>-informe.json',
     nota: 'Distancia firmada al borde de las manzanas del generador de cada época (positiva adentro). Adentro, '
