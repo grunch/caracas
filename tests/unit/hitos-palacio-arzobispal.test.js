@@ -219,3 +219,10 @@ test('la planta reservada mide lo mismo que el modelo, con el tramo de 1911 y si
   expect(frenteDe(3)).toBeCloseTo(PLANTA.ancho, 1)
   expect(frenteDe(4)).toBeCloseTo(PLANTA.ancho + PLANTA.tramo, 1)
 })
+
+test('las calles al pie de sus fachadas quedan sin árboles, y el del patio sigue', () => {
+  const enCalle = p => hito.sinArboles.some(z => puntoEnPoligono(p, z))
+  // las matas que el generador deja en la calzada con los datos de esta versión
+  for (const p of [[9007, 6960], [8997, 6958], [9056, 6984], [9055, 6979]]) expect(enCalle(p), `${p}`).toBe(true)
+  expect(enCalle([8994, 6993])).toBe(false)
+})

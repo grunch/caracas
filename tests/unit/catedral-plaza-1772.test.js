@@ -1,11 +1,8 @@
-// La Catedral en la esquina que le dibuja el plano de 1936 (#964): sin casas del generador delante, y con el muro que
-// muestran las imágenes de 1866 y 1867 a continuación de su cuerpo del sur.
+// La Catedral en la esquina que le dibuja el plano de 1936 (#964): sin casas del generador delante, y con las de la
+// esquina de Gradillas en pie desde 1772.
 import { describe, expect, test } from 'vitest'
-import { choca, rejillaDeCasas } from '../../src/a-pie.js'
-import { crearCoords } from '../../src/coords.js'
-import { plantasParaCaminar } from '../../src/hitos/plantas.js'
 import { HITOS } from '../../src/hitos.js'
-import { METRO, rectanguloPx } from '../../src/hitos/datos/marco.js'
+import { METRO } from '../../src/hitos/datos/marco.js'
 import { puntoEnPoligono, zonasDeSupresion } from '../../src/hitos/suprimir.js'
 
 const catedral = HITOS.find((h) => h.id === 'catedral')
@@ -29,28 +26,17 @@ describe('la Catedral en su esquina', () => {
     expect(Math.abs(aRecta(ala[3], SUR_1936))).toBeLessThanOrEqual(0.6)
   })
 
-  test('no deja casas del generador delante de la nave ni detrás del muro con portada', () => {
-    for (const epoca of [1, 2, 3, 4, 5, 6]) expect(suprimidoEn(delMundo(80, -32), epoca), 'el techo 840').toBe(true)
-    expect(suprimidoEn(delMundo(65, 17), 1), 'el techo 845').toBe(true)
+  test('no deja casas del generador delante de la nave, y la esquina de Gradillas conserva las suyas', () => {
+    for (const epoca of [1, 2, 3, 4, 5, 6]) {
+      expect(suprimidoEn(delMundo(80, -32), epoca), 'el techo 840').toBe(true)
+      expect(suprimidoEn(delMundo(65, 17), epoca), `las casas del sur, época ${epoca}`).toBe(false)
+    }
   })
 
-  test('el muro con portada sigue al cuerpo del sur, solo en 1772', () => {
-    const muro = catedral.partes.find((p) => p.techo === 'plano')
-    const norte = muro.b - muro.ancho / 2
-    const ala = catedral.partes.filter((p) => p.tipo === 'cuerpo')[1]
-    expect(norte).toBeCloseTo(ala.b + ala.ancho / 2, 5)
-    expect([muro.nace, muro.muere]).toEqual([1, 2])
-    const portada = catedral.partes.find((p) => p.tipo === 'portadaLateral' && p.b > norte)
-    expect([portada.nace, portada.muere]).toEqual([1, 2])
-  })
-
-  test('a pie no se atraviesa el muro con portada en 1772, y desde 1843 no queda un muro invisible', () => {
-    const coords = crearCoords({ ancho: 18600, alto: 14800, metro: METRO, plaza: [8968.2, 6839] })
-    const muro = catedral.partes.find((p) => p.techo === 'plano')
-    const [px, py] = rectanguloPx(catedral, 0, 0, muro.a, muro.b)[0]
-    const { x, z } = coords.aMundo(px, py)
-    const chocaEn = (epoca) => choca(rejillaDeCasas({ vertices: [], techos: [] }, epoca, coords.aMundo, plantasParaCaminar()), x, z)
-    expect(chocaEn(1)).toBe(true)
-    for (const epoca of [2, 3, 6]) expect(chocaEn(epoca), `época ${epoca}`).toBe(false)
+  test('al sur de su cuerpo no queda un muro suelto en ninguna época', () => {
+    const [, ala] = catedral.partes.filter((p) => p.tipo === 'cuerpo')
+    const sur = ala.b + ala.ancho / 2
+    for (const p of catedral.partes.filter((p) => p.tipo === 'cuerpo' || p.tipo === 'portadaLateral')) expect(p.b ?? 0).toBeLessThan(sur)
+    expect(catedral.chocanPorEpoca ?? []).toEqual([])
   })
 })

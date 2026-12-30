@@ -16,6 +16,8 @@ const planta = [
   rectanguloPx(marco, 7.7, FONDO - CRUJIA, -7.95, ATRAS), // el ala del oeste
 ]
 const solar = [rectanguloPx(marco, ANCHO, FONDO)]
+// Las dos calles al pie de sus fachadas: ahí quedaban matas de los solares que el generador ponía más al norte.
+const CALLES = [rectanguloPx(marco, 52, 5, 7.5, -13.7), rectanguloPx(marco, 12.5, 11, 25, -5.7)]
 // Desde 1911 el frente sigue sin vanos hasta el Palacio de Justicia: el solar pasa de 33 m en el plano de 1889 a 46 m.
 const DESDE_1911 = { nace: 4, muere: 0 }
 const A_TRAMO = -(ANCHO + TRAMO) / 2
@@ -23,7 +25,7 @@ const solarDelTramo = rectanguloPx(marco, TRAMO, FONDO, A_TRAMO, 0)
 
 export const palacioArzobispal = Object.freeze({
   id: 'palacio-arzobispal', nombre: 'Palacio Arzobispal', ...marco, nace: 1, muere: 0,
-  planta, suprime: solar,
+  planta, suprime: solar, sinArboles: CALLES,
   plantaPorEpoca: [{ ...DESDE_1911, poligonos: [rectanguloPx(marco, TRAMO, CRUJIA, A_TRAMO, FRENTE)], suprime: [solarDelTramo] }],
   suprimePorEpoca: [{ ...DESDE_1911, poligono: solarDelTramo }],
   fuente: 'Plano de Caracas de 1936 (la casa con patio de la esquina suroeste de Las Gradillas, junto al «Palacio de Justicia»; sin rótulo propio); ' +
