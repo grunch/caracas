@@ -61,7 +61,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       for(const celda of celdas.values()) margen=Math.max(margen,celda.radio??0)
       listo=true
     },
-    actualizar(camera,epocas,suelo,excluir,paso,altoPx=0){
+    actualizar(camera,epocas,suelo,excluir,paso,altoPx=0,pisos){
       const {medio, fino:finos}=radiosDeFachada(camera,altoPx,liviano)
       if(!listo)return false
       const color=U.uColor.value===1 && U.uHoy.value===0
@@ -74,12 +74,12 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
       if(mobiliario?.actualizar(camera.position,actual)) cambio=true
       if(ultimo===clave && !pendientes) {
-        habitantes?.actualizar(camera,actual,suelo,{paso})
+        habitantes?.actualizar(camera,actual,suelo,{paso,pisos})
         return cambio
       }
       ultimo=clave
       if(!color){
-        habitantes?.actualizar(camera,actual,suelo,{paso})
+        habitantes?.actualizar(camera,actual,suelo,{paso,pisos})
         pendientes=false
         for(const id of visibles.keys()) cambio=quitar(id)||cambio
         return cambio
@@ -119,7 +119,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
         cambio=crear(id,celda,nivel,epoca)||cambio
         if(performance.now()-inicio>4)break
       }
-      habitantes?.actualizar(camera,actual,suelo,{paso})
+      habitantes?.actualizar(camera,actual,suelo,{paso,pisos})
       pendientes=cola.length>0
       if(pendientes)pedirCuadro(2)
       return cambio
