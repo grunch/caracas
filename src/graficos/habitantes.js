@@ -67,9 +67,20 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   const alcance=liviano?54:84
   const malla=U?.uMallaSuelo?.value
   const celdaSuelo=malla && [malla.x,malla.y]
-  let peatones=0
+  let fijado=0, peatones=0
   let reloj=0, previo=0, ultima='', inicio=0, actores=[], epoca=-1
   return {
+    // El guion nunca modifica el reloj de una visita interactiva.
+    fijarTiempo(segundos){
+      if(!quieto || !Number.isFinite(segundos) || segundos<0) throw new Error('Tiempo de captura inválido')
+      fijado=segundos
+    },
+    actores(){
+      return visibles.map(({a,pose,x,y,z,giro})=>({
+        id:a.k, tipo:a.tipo, lugar:a.estacion===undefined?'calle':a.estacion?'estacion':'plaza',
+        x,y,z,giro,paso:pose.paso,fase:pose.fase,gesto:pose.gesto,
+      }))
+    },
     get peatones(){return peatones},
     actualizar(camera,e,suelo,{paso,t=performance.now()/1000,visible=!document.hidden,
       reducido=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
@@ -79,7 +90,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       const activo=visible&&!quieto&&!reducido&&t-inicio<16
       if(activo) reloj+=Math.min(.1,Math.max(0,t-previo))
       previo=t
-      const tiempo=quieto||reducido?0:reloj
+      const tiempo=quieto?fijado:reducido?0:reloj
       let n=0, cambio=false
       peatones=0
       cercanos.length=0
