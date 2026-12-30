@@ -12,6 +12,15 @@ for (const falda of [false,true]) for (const alto of [false,true]) {
       expect(atributo.array.every(Number.isFinite)).toBe(true)
       expect(Buffer.from(atributo.array.buffer).equals(Buffer.from(b.attributes[k].array.buffer))).toBe(true)
     }
+    expect(a.index.array).toEqual(b.index.array)
+    expect(w.array.every(v=>v>=0 && v<=1)).toBe(true)
+    // En una superficie cerrada cada arista se recorre una vez por sentido.
+    const aristas=new Set()
+    for(let i=0;i<a.index.count;i+=3)for(let j=0;j<3;j++) {
+      const u=a.index.getX(i+j), v=a.index.getX(i+(j+1)%3)
+      if(!aristas.delete(v*p.count+u)) aristas.add(u*p.count+v)
+    }
+    expect(aristas.size).toBe(0)
     expect(h.array.every(i=>Number.isInteger(i)&&i>=0&&i<HUESOS.length)).toBe(true)
     expect(z.array.every(i=>Number.isInteger(i)&&i>=0)).toBe(true)
     expect(a.index.array.every(i=>i>=0&&i<p.count)).toBe(true)
@@ -27,6 +36,8 @@ for (const falda of [false,true]) for (const alto of [false,true]) {
     expect(a.boundingBox.max.y).toBeGreaterThan(1.70)
     expect(a.boundingBox.max.y).toBeLessThan(1.88)
     expect(a.boundingBox.max.x).toBeLessThan(.4)
+    a.dispose()
+    b.dispose()
   })
 }
 
