@@ -1,0 +1,73 @@
+import { test, expect } from '@playwright/test'
+import { entrarAlModo } from './entrar-modo.js'
+
+test.use({ viewport: { width: 390, height: 680 }, deviceScaleFactor: 1 })
+
+test('detalle de prueba accesible y persistente sin perder la época ni la cámara', async ({ page }) => {
+  test.setTimeout(300000)
+  await page.goto('/?sinintro&sinsw&detalleZona=1')
+  await page.waitForFunction(() => window.lab?.ready)
+  const boton = page.getByRole('button', { name: 'Calidad gráfica' })
+  await expect(boton).toBeVisible({ timeout: 10000 })
+  const estado = () => page.evaluate(() => {
+    const { cam, ciudad, aPie, enCoche } = window.lab
+    return [cam.goal.x, cam.goal.z, cam.goal.yaw, ciudad.U.uEpocaA.value, aPie.activo, enCoche.activo]
+  })
+  const inicial = await estado()
+  await boton.focus()
+  await page.keyboard.press('Enter')
+  const panel = page.getByRole('dialog', { name: 'Calidad gráfica' })
+  await expect(panel).toBeVisible()
+  await expect(panel.getByRole('radio', { name: 'Automático', exact: true })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(panel.getByRole('radio', { name: 'Bajo', exact: true })).toBeChecked()
+  await panel.getByRole('radio', { name: 'Alto', exact: true }).check()
+  await expect(panel.getByRole('status')).toContainText('Bajo')
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(boton).toBeFocused()
+  expect(await estado()).toEqual(inicial)
+  await page.reload()
+  await boton.click({ timeout: 90000 })
+  await expect(panel.getByRole('radio', { name: 'Alto', exact: true })).toBeChecked()
+  await panel.getByRole('radio', { name: 'Automático', exact: true }).check()
+  await panel.getByRole('button', { name: 'Listo' }).click()
+  await expect(boton).toBeFocused()
+})
+
+test('cambiar el detalle conserva la cámara de la caminata y la del vehículo', async ({ page }) => {
+  test.setTimeout(300000)
+  await page.setViewportSize({ width: 900, height: 560 })
+  await page.goto('/?sinintro&sinsw&detalleZona=1&sombras=0&contorno=0&grano=0')
+  await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.relieve)
+  await page.evaluate(() => {
+    // Entrar con la hoja desplegada para que el relieve no eleve los ojos durante la prueba.
+    window.lab.levantar(true)
+    window.lab.ciudad.U.uOla.value = 1e5
+    window.lab.ciudad.U.uOlaEpoca.value = 9000
+    window.lab.cam.jump({ x: -13, z: 0, dist: 200, yaw: 0, pitch: 0.9 })
+  })
+  const boton = page.getByRole('button', { name: 'Calidad gráfica' })
+  const panel = page.getByRole('dialog', { name: 'Calidad gráfica' })
+  // Tanto al caminar como al manejar se escribe sobre la cámara y se pausa la órbita.
+  const vista = () => page.evaluate(() => {
+    const { camera, ciudad, aPie, enCoche } = window.lab
+    return {
+      posicion: camera.position.toArray(), orientacion: camera.quaternion.toArray(),
+      epoca: ciudad.U.uEpocaA.value, aPie: aPie.activo, enCoche: enCoche.activo,
+    }
+  })
+  for (const [id, modo, opcion] of [['caminar', 'aPie', 'Bajo'], ['manejar', 'enCoche', 'Medio']]) {
+    await entrarAlModo(page, { boton: id, modo })
+    const antes = await vista()
+    expect(antes[modo]).toBe(true)
+    await boton.click()
+    await page.keyboard.press('ArrowDown')
+    await expect(panel.getByRole('radio', { name: opcion, exact: true })).toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(boton).toBeFocused()
+    expect(await vista()).toEqual(antes)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(m => !window.lab[m].activo, modo)
+  }
+})

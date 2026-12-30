@@ -693,7 +693,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V01.1 | [Separar calidad elegida, efectiva y techo del equipo](https://github.com/grunch/caracas/issues/1118) | V00 | El perfil efectivo respeta el techo, la preferencia y los modos de prueba | 🔄 PR #1175 |
 | T82.V01.2 | [Gestionar recursos opcionales por zona y presupuesto](https://github.com/grunch/caracas/issues/1119) | T82.V01.1 | Bajo no descarga extras y las respuestas tardías se descartan sin fugas | 🔄 PR #1176 |
-| T82.V01.3 | [Añadir un selector accesible con vista previa del nivel efectivo](https://github.com/grunch/caracas/issues/1120) | T82.V01.1 | Se puede elegir y restaurar el perfil con teclado y tacto sin perder la visita | ⏳ |
+| T82.V01.3 | [Añadir un selector accesible con vista previa del nivel efectivo](https://github.com/grunch/caracas/issues/1120) | T82.V01.1 | Se puede elegir y restaurar el perfil con teclado y tacto sin perder la visita | 🔄 PR #1177 |
 | T82.V01.4 | [Cambiar de detalle en caliente sin parpadeo](https://github.com/grunch/caracas/issues/1121) | T82.V01.2, T82.V01.3 | Un solo modelo por pieza durante los cambios, con reposo al salir | ⏳ |
 
 ### [V02 · Marcha, frenadas y apoyo en el suelo](https://github.com/grunch/caracas/issues/1104)
