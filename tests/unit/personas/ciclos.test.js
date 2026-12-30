@@ -57,3 +57,21 @@ test('la pose abreviada de espera produce matrices finitas aunque falten los gir
   const matrices=ciclos.poseHumana(ciclos.posturaDeEspera({reposo:1},4,2))
   expect(matrices.every(m=>m.elements.every(Number.isFinite))).toBe(true)
 })
+
+test('la mezcla mantiene la fase a 24, 30 y 60 fps, con pausa y avance irregular', () => {
+  const lento = ciclo('paseo'), rapido = ciclo('rapido')
+  for (const fps of [24, 30, 60]) {
+    let t = 0
+    for (let i = 0; i < fps; i++) {
+      t += [1, 0, 2, 1][i % 4] / fps
+      const a = muestra(lento, t), b = muestra(rapido, t)
+      const mezcla = muestra(lento, t, rapido, .5)
+      for (const h of [2, 5, 7, 10, 12]) {
+        const punto = m => new Vector3(.09, .4, .1).applyMatrix4(m[h])
+        expect(punto(mezcla).distanceTo(punto(a).lerp(punto(b), .5))).toBeLessThan(1e-6)
+      }
+    }
+  }
+  expect(muestra(lento, .5, rapido, 1)).toEqual(muestra(rapido, .5))
+  expect(muestra(lento, .5, rapido, 0)).toEqual(muestra(lento, .5))
+})

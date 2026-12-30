@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { argumentosDeChromium } from './capturas-referencia-pagina.mjs'
 
 const [url, etapa, salida] = process.argv.slice(2)
-const etapas = ['simples', 'siluetas', 'vestuario']
+const etapas = ['simples', 'siluetas', 'vestuario', 'paso', 'asiento']
 if (!url || !salida || !etapas.includes(etapa)) throw Error('Se esperan URL, etapa y PNG')
 const navegador = await chromium.launch({ args: argumentosDeChromium(true) })
 try {
@@ -55,6 +55,19 @@ try {
           shader.fragmentShader = 'varying float mate;\n' +
             shader.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mate;')
         }
+      }
+      if (nivel >= 3) {
+        const { poseHumana, ciclo, muestra } = await import('/src/graficos/personas/ciclos.js')
+        const matrices = nivel === 3 ? muestra(ciclo('paseo'), .42)
+          : poseHumana({ asiento: 1, falda: Boolean(k), alturaAsiento: .45 / (.93 + .025 * k) })
+        const { position, hueso, peso } = g.attributes
+        for (let i = 0; i < position.count; i++) {
+          const v = new T.Vector3().fromBufferAttribute(position, i)
+          const a = v.clone().applyMatrix4(matrices[hueso.getX(i)]).multiplyScalar(peso.getX(i))
+          a.addScaledVector(v.applyMatrix4(matrices[hueso.getY(i)]), peso.getY(i))
+          position.setXYZ(i, a.x, a.y, a.z)
+        }
+        g.computeVertexNormals()
       }
       const persona = new T.Mesh(g, material)
       persona.scale.setScalar(.93 + .025 * k)

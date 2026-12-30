@@ -721,7 +721,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V04.1 | [Diseñar dos siluetas humanas y un esqueleto compartido](https://github.com/grunch/caracas/issues/1130) | V03 | Dos mallas reproducibles comparten huesos, pesos válidos y puntos de apoyo | 🔄 PR #1192 |
 | T82.V04.2 | [Construir prendas, piel y pelo para el piloto](https://github.com/grunch/caracas/issues/1131) | T82.V04.1 | Ropa y rasgos son estables, trazables y sin cortes en flexión | 🔄 PR #1193 |
-| T82.V04.3 | [Preparar ciclos de animación comunes y transiciones](https://github.com/grunch/caracas/issues/1132) | T82.V04.1 | Los ciclos cierran sin saltos a distintas cadencias y velocidades | ⏳ |
+| T82.V04.3 | [Preparar ciclos de animación comunes y transiciones](https://github.com/grunch/caracas/issues/1132) | T82.V04.1 | Los ciclos cierran sin saltos a distintas cadencias y velocidades | 🔄 PR #1194 |
 | T82.V04.4 | [Dibujar peatones articulados por instancias en la GPU](https://github.com/grunch/caracas/issues/1133) | T82.V04.2, T82.V04.3 | Una sola figura por persona, con cupos de 6 y 12 y ruta de respaldo | ⏳ |
 | T82.V04.5 | [Ajustar pies y rodillas de los personajes más cercanos](https://github.com/grunch/caracas/issues/1134) | T82.V04.4 | Hasta cuatro figuras corrigen apoyos sin modificar la pose de sus vecinas | ⏳ |
 
