@@ -27,13 +27,14 @@ export const FICHAS_CENTRO = Object.freeze({
   },
   'palacio-arzobispal': {
     textos: [
-      [1, 'Al sur de la Catedral, frente a la plaza y en la esquina de Las Gradillas, la residencia y el despacho del obispo. El conjunto ya existía en el siglo XVIII; se representa como hipótesis una casa de dos plantas con vanos adintelados, balcones, alero de tejas y dos patios con galerías.'],
-      [2, 'Desde la erección de la arquidiócesis en 1803 (ejecutada en 1804) es el Palacio Arzobispal. Sin un alzado fiable posterior al terremoto de 1812, el modelo conserva la misma hipótesis colonial y no inventa una reforma. La leyenda del plano de 1843 lo nombra «Palacio Arzobispal» (j).'],
-      [3, 'La reforma de la fachada de 1876–1877, en tiempos de Guzmán Blanco, le dio vanos de arco rebajado, balcones de hierro, bandas horizontales, cornisa y un pretil de recuadros, como los muestra una postal de Bernardo Roswaag de hacia 1920. Su aplicación a 1889 es una retroproyección.'],
-      [5, 'La misma envolvente se mantiene en 1911 y 1936, sin cambios documentados entre ambas fechas. El plano de 1936 dibuja la manzana junto a la Catedral sin rotular el palacio.'],
+      [1, 'En el lado sur de la plaza, en la esquina de Las Gradillas, la residencia y el despacho del obispo. El primer palacio, de 1637, estuvo junto a la Catedral; lo destruyó el terremoto de 1641 y después se mudó aquí (IAM Venezuela). Se representa como hipótesis una casa de dos plantas con vanos adintelados, balcones, alero de tejas y un patio con galerías.'],
+      [2, 'Desde la erección de la arquidiócesis en 1803 (ejecutada en 1804) es el Palacio Arzobispal. Sin un alzado fiable posterior al terremoto de 1812, el modelo conserva la misma hipótesis colonial y no inventa una reforma. La leyenda del plano de 1843 lo nombra «Palacio Arzobispal» (j), en esta esquina.'],
+      [3, 'La reforma de la fachada de 1876–1877, en tiempos de Guzmán Blanco, le dio vanos de arco rebajado, balcones de hierro, bandas horizontales, cornisa y un pretil de recuadros, como los muestra una postal de Bernardo Roswaag de hacia 1920. Su aplicación a 1889 es una retroproyección. El plano de ese año lo numera 9, al lado de la Gobernación.'],
+      [4, 'El plano de 1911 lo numera 18, «Palacio Arzobispal — E. 2, esquina Gradillas», y dibuja su solar hasta el Palacio de Justicia, como el de 1936. Los planos anteriores le dan un frente más angosto, pero son esquemáticos: el modelo usa el mismo frente en todas las épocas.'],
+      [5, 'La misma envolvente, sin cambios documentados desde 1911. El plano de 1936 dibuja la casa de la esquina, sin rotularla, al lado del Palacio de Justicia y en la misma línea de fachada, con un patio chico y otro largo. Los cuerpos de los lados del patio largo son volúmenes supuestos sobre esa planta.'],
     ],
     hoy: 'el Palacio Arzobispal de Caracas, sede de la arquidiócesis; su fachada se restauró en 1979–1980 y hoy muestra alero de tejas sin el pretil de la postal.',
-    dudas: 'Modelo interpretativo, no un levantamiento: la huella de 34 × 36 m, la fachada lateral, los patios y las cubiertas son hipótesis; el alzado colonial se proyecta hacia atrás desde los seis ejes de la fachada actual, y la postal que orienta la reforma está fechada solo de forma aproximada. Colores no verificados.',
+    dudas: 'Modelo interpretativo, no un levantamiento: la planta (46,8 × 21,9 m, con su patio) está medida en el plano de 1936 y se proyecta a las épocas anteriores; las galerías, las cubiertas y las alturas son hipótesis; el alzado colonial se proyecta hacia atrás desde los seis ejes de la fachada actual, y la postal que orienta la reforma está fechada solo de forma aproximada. Colores no verificados.',
   },
   'casa-amarilla': {
     textos: [
