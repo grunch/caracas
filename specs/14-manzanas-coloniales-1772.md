@@ -28,7 +28,7 @@ Los hitos mantienen sus anclas reales y sus vidas: no se coloca Miraflores en 17
 | Unidad nueva | Edificio conservado | Casas efectivas |
 |---|---|---:|
 | U1772-0067 | Altagracia | 26 |
-| U1772-0094 | Catedral y Palacio Arzobispal | 8 |
+| U1772-0094 | Catedral | 8 (con el Palacio Arzobispal, que desde el 30-12-2026 va en U1772-0080) |
 | U1772-0202 | San Francisco | 23 |
 | U1772-0203 | Convento de las Concepciones, sitio del futuro Capitolio | 0 |
 | U1772-0204 | Ayuntamiento y Real Cárcel, actual Casa Amarilla | 7 |

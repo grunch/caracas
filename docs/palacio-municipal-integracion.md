@@ -124,8 +124,8 @@ prueban una fachada antigua. No se incorporan al repo.
   «Universidad» desde 1889 y esta marca lo lleva en 1772 y 1843.
 - **`palacio-arzobispal`**: las leyendas de 1843 (j), 1889 (9) y 1911 (18, «esquina Gradillas») y la página de IAM
   («junto al Palacio Arzobispal») lo ponen **en esta misma cuadra**, en el solar de la esquina de Las Gradillas, al
-  este del conjunto. El hito del repo está en la cuadra de la Catedral, al otro lado de la calle (9096, 6917). No se
-  toca en este PR; queda anotado como hallazgo.
+  este del conjunto. Hasta el 30-12-2026 el hito estaba en la cuadra de la Catedral, al otro lado de la calle; ahora
+  llega hasta este edificio, en la misma línea de fachada (`specs/08-palacio-arzobispal-por-epocas.md`).
 
 ## Qué queda de #252
 
