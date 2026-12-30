@@ -115,7 +115,7 @@ lo medido el 4-12-2026, en el mismo orden de épocas: ▲ hito con geometría (v
 | #381 Casa de los Jesuitas o Casa Mendoza, de Veroes a Jesuitas (1772–1946) | ●●○○○○ | ◆◆◆◆◆◆ | `casa-jesuitas` (marca) | PR #460 | Sin volumen, con límite R9 en las seis épocas. |
 | #382 Casa y taller de Arturo Michelena en La Pastora (1911–1946) | ———●○○ | ······ | — | límite (#513) | Se sabe la esquina de Urapal, no el ángulo: una marca en un ángulo elegido sin fuente desinformaría. |
 | #383 Solar y casa de Andrés Bello en Las Mercedes (identidad por resolver) | ·????? | ······ | — | límite (#513) | La identidad de la casa no está resuelta; falta Boulton, *El solar caraqueño de Andrés Bello* (1978), que no está en línea. |
-| #384 Casa del Vínculo, en el ángulo sureste de Las Gradillas | ?○○○○? | ·◆◆◆◆· | `casa-vinculo` (marca) | PR #513 | Sin volumen, con límite R9 de 1843 a 1936. |
+| #384 Casa del Vínculo, en el ángulo sureste de Las Gradillas | ?○○○○? | ·◆◆▲▲▲ | `casa-vinculo` | PR #513, #1055 | Volumen desde 1911, con las fotos de su fachada; en 1843 y 1889 solo la marca, con límite R9. |
 | #385 Casona Anauco Arriba de San Bernardino (no es la Quinta Anauco) | ?○○○○○ | ·▲▲▲▲▲ | `anauco-arriba` | PR #513 |  |
 | #386 Plaza del Panteón y Parque Miranda, con la estatua de Miranda | ··●●○· | ··▲▲▲▲ | `plaza-panteon` | PR #501 | La propuesta no miró 1946 (·): el suelo sigue en 1946. |
 | #387 Plaza La Pastora (José Félix Ribas): jardín y busto de 1911 | ··●●●· | ··▲▲▲▲ | `plaza-la-pastora` | PR #501 | La propuesta no miró 1946 (·): el suelo sigue en 1946. |

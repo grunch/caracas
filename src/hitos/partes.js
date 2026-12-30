@@ -19,6 +19,7 @@ import {nuevoCirco} from './nuevo-circo.js'
 import { teatroMunicipal } from './teatro-municipal.js'
 import {elSilencio} from './el-silencio.js'
 import { casaAmarilla } from './casa-amarilla.js'
+import { casaVinculo } from './casa-vinculo.js'
 import { capitolio } from './capitolio.js'
 import { palacioArzobispal } from './palacio-arzobispal.js'
 import { hospitalVargas } from './hospital-vargas.js'
@@ -106,6 +107,7 @@ export const PARTES = Object.freeze({
   mataderoEmpedrado(p, medidas) { mataderoEmpedrado(p, medidas) },
   cerveceriaNacional(p, medidas) { cerveceriaNacional(p, medidas) },
   surCuatro,
+  casaVinculo,
   hotelMajestic(p, medidas) { hotelMajestic(p, medidas) },
   panteon(p, medidas) { panteon(p, medidas) },
   sanFrancisco(p, medidas) { sanFrancisco(p, medidas) },

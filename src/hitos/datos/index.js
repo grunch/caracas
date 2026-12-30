@@ -1,5 +1,6 @@
 import { accesos1843 } from './candelaria-1843.js'
 import { edificiosLaTorre } from './la-torre.js'
+import { casaVinculo } from './casa-vinculo.js'
 import { corredores } from "./corredores.js"
 import { temploVega } from './templo-vega.js'
 import { granHotel } from './gran-hotel.js'
@@ -181,6 +182,7 @@ export const HITOS = Object.freeze([
   ...edificiosLaTorre,
   ...accesos1843,
   ...caminosDe1843, // #270: el camino de Catia que el plano de 1843 dibuja fuera de la ciudad (el signo ȝ̃ y su punteado), como suelo; al final, para no correr semillas
+  casaVinculo, // #1055: la Casa del Vínculo de Las Gradillas desde 1911; al final, para no correr semillas
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

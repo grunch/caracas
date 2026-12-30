@@ -1,6 +1,6 @@
 /**
  * Las fichas de la Villa Santa Inés (#371), la Casona Anauco Arriba (#385), el Colegio Chaves (#378) y la Casa del
- * Vínculo (#384). Mismo formato que src/fichas-datos.js, que las importa: viajan en su bloque, no en el JS de
+ * Vínculo (#384, #1055). Mismo formato que src/fichas-datos.js, que las importa: viajan en su bloque, no en el JS de
  * entrada. Las marcas están en src/casas-datos.js; las fuentes de cada frase, en docs/casas-integracion.md.
  */
 export const FICHAS_CASAS = Object.freeze({
@@ -34,9 +34,13 @@ export const FICHAS_CASAS = Object.freeze({
   },
   'casa-vinculo': {
     textos: [
-      [2, 'La Casa del Vínculo, en el ángulo sureste de la esquina de Las Gradillas: la «casa patrimonial de Bolivar», que «pasó a ser propiedad del futuro Libertador en 1788» como parte del mayorazgo (recopilación de Carmelo Paiva). Wikipedia la da como «un edificio de mediados del siglo XVIII» y cuenta que fue la casa de Bolívar y María Teresa del Toro hasta la muerte de ella, en 1803. Aquí no ves la casa, solo su nombre: ningún plano del repo dibuja su huella, así que no se modela nada que no tenga fuente.'],
+      [2, 'La Casa del Vínculo, en el ángulo sureste de la esquina de Las Gradillas. En 1784 Juan Félix Jerez de Aristeguieta fundó un vínculo con «estas casas de mi morada situadas en esta ciudad en la esquina que llaman de Las Gradillas» (documento que cita Martín de Ugalde), y en 1788 pasó al futuro Libertador (recopilación de Carmelo Paiva). Fue la casa de Bolívar y María Teresa del Toro hasta la muerte de ella, en 1803 (Wikipedia). Aquí solo ves su nombre: no hay imagen ni plano que diga cómo era entonces.'],
+      [3, 'En 1858 Anacleto Clemente, sobrino de Bolívar, la vendió, y el nuevo dueño la destinó al comercio «subdividiéndola en ocho locales» (Roldán Esteva-Grillet, Papel Literario, 2022). De esta época no se halló ninguna vista, así que sigue solo el nombre.'],
+      [4, 'La fachada que ves sale de la postal de A. Müller, de hacia 1910: una casa de un piso con la esquina ochavada, una portada de arco rebajado con molduras, toldos y, arriba, «una cornisa abalaustrada corrida». En la esquina estaba la «Confitería Pastelería Botillería La Unión», de Mendozza, que compró la casa en 1910 según Esteva-Grillet, o en 1916 según Fundapatrimonio.'],
+      [5, 'Las fotos de hacia 1920 y 1930 muestran la misma cornisa y las mismas molduras sobre los toldos. Al lado, hacia San Jacinto, la Joyería París levantó un piso alto en 1927 (Esteva-Grillet, 2026).'],
+      [6, 'Vicente Lecuna la midió en 1942, convertida en «doce locales de comercio»: 31,10 m de frente por 47,65 m de fondo. Una foto de hacia 1950 la muestra todavía en pie. La derribaron para levantar un edificio de varios pisos.'],
     ],
-    hoy: 'la Casa del Vínculo y del Retorno, en la esquina de Gradillas: según Prensa Latina, a fines de los años cuarenta «el lugar fue casi demolido en su totalidad para levantar un inmueble de cuatro pisos».',
-    dudas: 'Sin huella: ningún plano del catálogo dibuja la casa; los de 1936 y 1946 dejan en blanco ese ángulo de la manzana. Las fuentes son flojas: una recopilación sin notas, una nota de prensa y Wikipedia sin referencias, y no coinciden en dónde se reunió la Sociedad Patriótica. La página de Prensa Latina no respondió el 3-12-2026: su frase es la que trae el issue #384, cotejada el 28-11-2026. No está en 1772, porque la fecha de la casa no está documentada, ni en 1946, porque la casi demolición de fines de los cuarenta no tiene año.',
+    hoy: 'la Casa del Vínculo y del Retorno, en la esquina de Gradillas. Fundapatrimonio la presenta como parte de la casona; para Esteva-Grillet lo que queda es el local que ocupó la joyería, con su piso alto de 1927.',
+    dudas: 'Alturas, ochava, colores, número de vanos, techo y patio son estimados: ninguna fuente los mide. En 1911 la casa va corrida unos 6 m al este y 13 m al sur, a la línea que su manzana tiene en el mapa de esa época. En 1946 va igual que en 1936, por continuidad entre la medida de 1942 y la foto de hacia 1950; Esteva-Grillet pone el derribo a finales de los años cuarenta, sin año. Las casas vecinas son volúmenes sin detalle. No está en 1772 porque la primera noticia segura es de 1784.',
   },
 })

@@ -94,6 +94,7 @@ export function corrimientosDeclarados(fuente) {
 /** Los hitos con corrimiento a mano, escritos acá: si aparece uno más, este test falla y hay que declararlo. */
 const CORRIMIENTOS_CONOCIDOS = {
   'casa-natal.js': [9.7],
+  'casa-vinculo.js': [6.1, 13.35],
   'mercado-san-pablo.js': [8],
   'san-felipe-neri.js': [9, 2],
 }

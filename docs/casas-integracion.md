@@ -1,7 +1,8 @@
 # Casas: Villa Santa Inés, Anauco Arriba, Colegio Chaves, Casa del Vínculo, Michelena y Bello (#371, #378, #382–#385)
 
 Seis issues de la búsqueda del 28-11-2026 ([#397](https://github.com/grunch/caracas/issues/397)). Dos casas entran
-con **hito, marca y ficha**, con la planta del plano DCN de 1936 que las dibuja; dos entran con **marca y ficha sin
+con **hito, marca y ficha**, con la planta del plano DCN de 1936 que las dibuja; la Casa del Vínculo tiene **hito desde
+1911**, con las fotos de su fachada (#1055), y antes solo la marca; el Colegio Chaves va con **marca y ficha sin
 volumen**, porque ningún plano dibuja su huella; y dos quedan como **límite documentado**, sin marca, porque no se
 sabe dónde ponerlas. Las lecturas, en píxeles del mosaico de 1936 y en metros del marco de cada hito, están en
 [`casas-georreferencia.json`](casas-georreferencia.json). No se usa el plano de Sosa, por la cautela que le ponen
@@ -80,19 +81,79 @@ límite «hito pendiente» en `specs/reglas/limites-1843.json` a `limites-1946.j
 plano y los cortes de las dos casas que publica Carlos F. Duarte (*Las casas de Don Juan de Vegas y de Don Felipe
 de Llaguno*, 2012), con su licencia.
 
-## Casa del Vínculo, ángulo sureste de Las Gradillas (#384): marca sin volumen, 1843–1936
+## Casa del Vínculo, ángulo sureste de Las Gradillas (#384, #1055): marca desde 1843, hito desde 1911
 
-| Etapa | Qué dice la fuente | Fuente | Certeza | En el mapa |
-|---|---|---|---|---|
-| s. XVIII | «un edificio de mediados del siglo XVIII» | [Wikipedia, «Casa del Vínculo y del Retorno»](https://es.wikipedia.org/w/index.php?title=Casa_del_V%C3%ADnculo_y_del_Retorno&oldid=170404339) (sin referencias) | baja | nada en 1772 |
-| 1788 | «La casa patrimonial de Bolivar (en el ángulo sureste de la esquina de las Gradillas)»; «pasó a ser propiedad del futuro Libertador en 1788» | [Paiva, recopilación sin notas](https://carmelopaiva.com/caracascompleto.htm) | baja | **marca desde 1843** |
-| 1802–1803 | Residencia de Bolívar y María Teresa del Toro, que murió allí | Wikipedia | baja | ficha |
-| ubicación | Coordenadas de Wikidata Q10861627: el ángulo sureste del cruce | [Wikidata](https://www.wikidata.org/wiki/Q10861627) | media | el punto de la marca, 5 m más adentro |
-| fines de los años 40 | «el lugar fue casi demolido en su totalidad para levantar un inmueble de cuatro pisos» | [Prensa Latina](https://www.prensa-latina.cu/?p=1027327) (el 3-12-2026 dio error 500; la frase es la del issue, cotejada el 28-11-2026) | baja para el año | **nada en 1946** |
+### Qué se sabe, época por época
 
-**Sin huella.** Ningún plano dibuja la casa: el ángulo sale en blanco en 1889, 1936 y 1946, y gris en 1911.
-Límite R9 «hito pendiente» de 1843 a 1936. Las fuentes no coinciden en dónde se reunió la Sociedad Patriótica: no
-se usa.
+La existencia, la huella, la elevación y el uso van por separado, porque una fuente puede probar una cosa y no las otras.
+
+| Época | Existencia | Huella | Elevación | Uso | En el mapa |
+|---|---|---|---|---|---|
+| 1772 | Media: la fundación de 1784 habla de «estas casas de mi morada situadas en esta ciudad en la esquina que llaman de Las Gradillas» [U]. No se halló nada de 1772 | Ninguna: el plano pinta la manzana entera | Ninguna | Vivienda, por el texto de 1784 | nada |
+| 1843 | Alta: el sobrino Anacleto Clemente la hereda y la vende en 1858 [P] | Ninguna: el plano raya la manzana entera | Ninguna. El recuerdo de 1827 (un piso, patio y corredores) no se pudo cotejar [L] | Sin dato de ese año | solo la marca |
+| 1889 | Alta: entre la venta de 1858 y la de 1905 [P] | Ninguna: el ángulo, en blanco | Ninguna: la vista más antigua es de ca. 1910 | Comercio, «subdividiéndola en ocho locales» desde 1858 [P] | solo la marca |
+| 1911 | Alta: foto de Müller [S, P] | Media: la esquina y los dos frentes salen de los planos, y las medidas, de Lecuna | Alta para la esquina y sus dos vanos vecinos; hipótesis para el resto del frente oeste | Comercio: «Confitería Pastelería Botillería La Unión» | **hito** |
+| 1936 | Alta: fotos de ca. 1920 y ca. 1930 [P] | Media, igual | Alta para la esquina; media para el frente oeste | Locales comerciales | **hito** |
+| 1946 | Media-alta: «doce locales de comercio» en 1942 [U] y foto de ca. 1950 [P]. No hay foto fechada de 1946 | Media, igual | Media: la de 1936, por continuidad | Locales comerciales | **hito**, con la continuidad declarada |
+
+Fuentes: **[P]** [Roldán Esteva-Grillet, Papel Literario, 13-11-2022, pp. 6–8](https://lawebdelasalud.com/wp-content/uploads/2022/11/PDF-PAPEL-LITERARIO-2022-NOVIEMBRE-13.pdf#page=6);
+**[T]** [el mismo autor, Trópico Absoluto, 22-3-2026](https://tropicoabsoluto.com/2026/03/22/el-museo-de-las-gradillas/);
+**[U]** [Martín de Ugalde, *Bajo estos techos*, pp. 18–19 y nota 24](https://martinugaldeartxiboa.eus/files/original/dcd346a780669d76afaeff7760ec5bc6bb2ff33e.pdf#page=20);
+**[S]** [postal de A. Müller en el blog de María F. Sigillo](https://mariafsigillo.blogspot.com/2015/03/las-gradillas-y-los-gradilleros.html);
+**[F]** [Fundapatrimonio](https://fundapatrimonio.gob.ve/nosotros/). Se abrieron y se cotejaron el 29 y el 30-12-2026.
+**[L]** es Vicente Lecuna, *Catálogo de errores y calumnias*, tomo I, pp. 41–43 y 53: Scribd no lo sirvió, y lo que se
+dice de él viene del issue #1055. Tampoco se pudo abrir el artículo de Juan Morales Álvarez en Yumpu.
+
+La fecha de 1788 y el año del paso a Bolívar siguen viniendo de [Paiva](https://carmelopaiva.com/caracascompleto.htm) y
+Wikipedia, sin notas. Prensa Latina dice que la casa fue «casi demolida» a fines de los años cuarenta [P, sin año]; el
+derribo va después de 1946 por la foto de ca. 1950.
+
+### La huella
+
+- **Lecuna midió 31,10 × 47,65 m en 1942** [P], y el frente da «por la calle de Gradillas a Sociedad» [U]. Ugalde da las
+  mismas 37 varas y 6 pulgadas del inventario de 1795: no son dos mensuras independientes.
+- **Los planos no dibujan la casa.** Dan la esquina de la manzana y sus dos líneas de fachada. Entre 1911, 1936 y 1946
+  la esquina se mueve hasta 7,5 m, del orden del error de los calces.
+- **1936 y 1946:** la esquina va en la línea de las casas vecinas del modelo, a 2,5 m del frente norte leído en el plano y
+  a 1,6 m del oeste. El frente mide los 31,10 m. Solo se levanta el cuerpo que da a la calle (9 m); detrás queda la casa
+  genérica de ese lote.
+- **1911:** la manzana del modelo todavía es la del plano de 1772 y su esquina queda 13 m más al sur y 6 m más al este
+  que la de 1936. El hito va dentro de ella, corrido esa distancia (`CORRIMIENTO`). En su lugar de los planos quedaría
+  suelto en la calle, delante de sus vecinas, justo donde estaba la cuña que quitó el #1051. El frente mide 28,6 m, un
+  8 % menos que el de Lecuna, porque ahí empieza la casa vecina.
+- **El frente norte es corto.** En las cuatro fotos la casa tiene un solo vano hacia San Jacinto y enseguida empieza la
+  vecina, que fue la Joyería París. Mide 7,8 × 9 m en 1911, los «setenta metros cuadrados» que quedan hoy [T].
+
+### La fachada
+
+| Elemento | Cómo va | De dónde sale |
+|---|---|---|
+| Alto | cornisa a 5,2 m y balaustrada a 6,3 m | **Estimado.** Con personas de 1,70 m como escala, la cornisa da 5,2 m en la de Müller, 5,7 m en la coloreada y 4,6 m en la de ca. 1950 |
+| Ochava | 3,5 a 3,7 m | **Estimado** en la foto coloreada. El chaflán del plano de 1936 mide unos 6 m |
+| Portada | arco rebajado, arquivolta, rocalla con mascarón y clave hasta el friso | Foto de Müller |
+| Balaustrada | corrida en los tres frentes, con pilares | Fotos (figs. 2 a 5). La maqueta la pone solo en la esquina: mandan las fotos |
+| Vanos del frente oeste | siete, con guardapolvo curvo | **Hipótesis:** se repite el ancho de los dos que se ven. Con el del norte dan los ocho de 1858 |
+| Toldos | en 1911, el norte, la esquina y los dos primeros del oeste; en 1936, la esquina y todo el oeste | 1911, las fotos. 1936, la maqueta y la foto de ca. 1950 |
+| Colores | muro claro en 1911 y oscuro con molduras claras desde 1936 | **Estimado:** no hay foto en color de la época |
+| Techo y patio | tejado bajo tras la balaustrada; patio en 1911 | **Hipótesis:** la maqueta y el recuerdo de 1827, que no prueban la planta de 1911 |
+
+La maqueta de los años treinta es de Ruth Neumann López (1978), sobre fotos de Helmut Neumann Nestler [P, T]: es una
+reconstrucción posterior. No se usó ninguna imagen generada como prueba, y las fotos se enlazan, no se copian.
+
+### Qué no es la casa
+
+- **La casa vecina y luego Joyería París** va como volumen sin detalle: un piso en 1911 y dos desde 1936. Su piso alto es
+  de 1927 [T], así que la foto coloreada, que ya lo muestra, es posterior a la fecha de ca. 1910–1920 que le ponen. En
+  2022 Esteva-Grillet la llama «casa aledaña»; en 2026 la cuenta entre los ocho locales de la casa original.
+  Fundapatrimonio dice que su sede es «parte» de la casona [F]. No está resuelto.
+- **El Universal**, al sur, el Pasaje Ramella, en la acera de enfrente, y el edificio que la reemplazó no se dibujan aquí.
+- La compra de Mendozza es de 1910 según [P] y de 1916 según [F].
+
+### Qué falta para mejorarla
+
+El expediente de 1795 (*Bienes Libres y Vinculados del menor don Simón de Bolívar*, Archivo del Libertador), el artículo de
+Lecuna de 1942 (*Revista de la Sociedad Bolivariana*, vol. IV, n.º 10), una foto fechada en 1946 y el permiso de derribo.
+Con una vista anterior a 1889 el hito podría nacer antes.
 
 ## Casa y taller de Arturo Michelena (#382): límite documentado
 
