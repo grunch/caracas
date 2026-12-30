@@ -1,6 +1,7 @@
 import { MAT } from '../hitos/lienzo.js'
 
 export const RUGOSIDAD = Object.freeze({
+  hierro: [.43,.74], bronce: [.36,.68], losa: [.68,.92],
   zinc: [.29,.66], cemento: [.72,.98],
   cal: [.80,.99], teja: [.62,.97], piedra: [.56,.96], empedrado: [.42,.98],
   madera: [.55,.85], vidrio: [.12,.32], lona: [.82,.98], tierra: [.9,1],
@@ -20,7 +21,12 @@ export const reflejoDeHito = /* glsl */ `
   vec2 acabadoHito(vec3 tonoBase) {
     if (${es('TEJA')}) return ${rango('teja')};
     if (${es('VANO')}) return tonoBase.b>tonoBase.r ? ${rango('vidrio')} : ${rango('madera')};
-    if (${es('MADERA')}) return ${rango('madera')};
+    if (${es('MADERA')} || ${es('LISTON')}) return ${rango('madera')};
+    if (${es('HIERRO')}) return ${rango('hierro')};
+    if (${es('BRONCE')}) return ${rango('bronce')};
+    if (${es('BASE_PETREA')}) return ${rango('piedra')};
+    if (${es('LOSA')}) return ${rango('losa')};
+    if (${es('CRISTAL')}) return ${rango('vidrio')};
     if (${es('TOLDO')} || ${es('LONA')}) return ${rango('lona')};
     if (${es('TIERRA_PLAZA')} || ${es('TIERRA')} || ${es('JARDIN')}) return ${rango('tierra')};
     if (${es('PIEDRA')} || ${es('SILLAR')} || ${es('CAMINO')}) return ${rango('piedra')};

@@ -20,7 +20,8 @@ import { Matrix4, Vector3, Color } from 'three'
 
 /** Materiales del shader de los hitos (src/hitos/material.js); van en aHito.z. */
 export const MAT = Object.freeze({ LISO: 0, TEJA: 1, VERJA: 2, JARDIN: 3, TIERRA: 4, LONA: 5, LUZ: 6, RELOJ: 7, SILLAR: 8, CAMINO: 9, BALASTO: 10, FRONDAS: 11, ESTIPITE: 12, AGUA: 13, VANO: 14, MACADAM: 15,
-  TIERRA_PLAZA: 16, TOLDO: 17, MADERA: 18, PIEDRA: 19, CAL: 20, CESPED: 21 })
+  TIERRA_PLAZA: 16, TOLDO: 17, MADERA: 18, PIEDRA: 19, CAL: 20, CESPED: 21,
+  LISTON: 22, HIERRO: 23, BRONCE: 24, BASE_PETREA: 25, CRISTAL: 26, LOSA: 27 })
 /** El tono medio del empedrado (GLSL): canto del Ávila con el barro de sus juntas. */
 export const TONO_EMPEDRADO = 'const vec3 EMPEDRADO = vec3(0.475, 0.44, 0.375);'
 
