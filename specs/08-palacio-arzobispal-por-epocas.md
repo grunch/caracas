@@ -51,8 +51,8 @@ la postal a 1889, 1936 y 1946 es una hipótesis, y también:
 - **El frente entero en todas las épocas.** Los planos anteriores a 1936 dibujan un lote más angosto y sin patios (24,5 m de
   frente en 1843, 33 m en 1889 y 46 m en 1911), pero son esquemáticos y su calce tiene errores de hasta 12,4 m. Ninguna fuente
   dice que la casa se haya ampliado.
-- **Los vanos.** Los seis del frente y los cuatro del costado están medidos en fotos actuales, posteriores a la
-  restauración de 1979–1980 (± 0,4 m). No están a distancias iguales.
+- **Los vanos.** Los seis del frente y los cuatro del costado van en la proporción que tienen en fotos actuales, posteriores a
+  la restauración de 1979–1980, llevada al largo del plano (± 0,5 m). No están a distancias iguales.
 - **Los cuerpos de atrás.** Su planta está en el plano de 1936; su altura, sus techos y su color son supuestos. Antes de 1936 el
   patio largo queda como solar abierto.
 
@@ -66,6 +66,10 @@ la postal a 1889, 1936 y 1946 es una hipótesis, y también:
 - **Orientación**: +Z del estudio → −b (norte, la plaza) y −X → +a (este, Las Gradillas).
 - **Planta** (`PLANTA_ARZOBISPAL`, en `src/hitos/palacio-arzobispal-datos.js`): 46,8 m de frente, 21,9 m de costado, crujía del
   frente de 11,9 m y patio de 10,1 × 6,3 m. Llega a 15 cm del Palacio de Justicia. Los balcones vuelan sobre la calle.
+- **Contraste con hoy**: en una vista satelital, ajustada a OpenStreetMap con once esquinas repartidas por el centro, el frente
+  mide unos 42 m y el del Palacio Municipal, unos 47; el patio chico, 10,5 × 5,8 m. La relación 3922662 de OpenStreetMap da 88,6 m
+  por los dos frentes, y el plano de 1936, 92,3. La medianera y la esquina difieren unos 2 m cada una. No se sabe si es la
+  precisión del plano o un cambio posterior; el modelo sigue el plano, como las demás casas de la manzana y sus calles.
 - **Solar**: en forma de L, con el patio largo del plano, que baja hasta 62 m de la plaza junto al Palacio de Justicia.
 - **Cuadra de 1772**: la línea del frente y la del costado van en `tools/geo/referencias/1772-frentes-1936.json`.
 - Todo entra en la única malla de hitos con colores lineales; los faldones con `MAT.TEJA`, el resto con `MAT.LISO`. Se

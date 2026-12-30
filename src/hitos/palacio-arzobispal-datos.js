@@ -7,8 +7,8 @@ export const ANIOS_ARZOBISPAL = Object.freeze([1772, 1843, 1889, 1911, 1936])
  * fachada. La casa y el patio salen del plano DCN de 1936 (0,5 m por píxel), por el centro de la tinta de sus líneas:
  * - `frente` × `fondo`: del Palacio de Justicia a la esquina de Las Gradillas, por el costado.
  * - `crujia`: el fondo del cuerpo del frente; ahí empiezan el patio chico (`patio`) y, al oeste de `ala`, el largo.
- * - `vanosFrente` y `vanosCostado`: el eje de cada vano, en metros desde la esquina de Las Gradillas. Los del frente salen
- *   de tres fotos actuales de Commons y los del costado, de una (± 0,4 m).
+ * - `vanosFrente` y `vanosCostado`: el eje de cada vano, en metros desde la esquina de Las Gradillas. Salen de fotos actuales
+ *   de Commons (tres del frente y una del costado) como proporción del largo de cada fachada, llevada al del plano (± 0,5 m).
  */
 export const PLANTA_ARZOBISPAL = Object.freeze({
   frente: 46.8, fondo: 21.9, crujia: 11.9, ala: -6.8,
