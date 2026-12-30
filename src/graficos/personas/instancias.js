@@ -1,3 +1,4 @@
+import { apoyar } from './apoyo.js'
 import { altoEnPantalla, tallaDe } from './proyeccion.js'
 import {
   Color, DataTexture, FloatType, InstancedBufferAttribute, InstancedMesh,
@@ -75,7 +76,7 @@ export function crearPaseantes(grupo) {
     return lotes.get(id)
   }
   return {
-    actualizar(visibles,camara,altoPx,nivel) {
+    actualizar(visibles,camara,altoPx,nivel,piso) {
       if(nivel!==calidad){
         retirar()
         calidad=nivel
@@ -85,16 +86,22 @@ export function crearPaseantes(grupo) {
         const {a}=actor
         const px=altoEnPantalla(actor,camara,altoPx)
         const cerca=anteriores.has(a)
-        if(px>=(cerca?80:100))lista.push({actor,talla:tallaDe(a),orden:px*(cerca?1.1:1)})
+        if(px>=(cerca?80:100))lista.push({actor,talla:tallaDe(a),px,orden:px*(cerca?1.1:1)})
       }
       lista.sort((a,b)=>b.orden-a.orden)
+      // Usar tamaño real para el apoyo. El sesgo de permanencia solo ordena el dibujo.
+      const quinto=nivel===2 && lista.length>4
+        ? lista.slice(0,maximo).sort((a,b)=>b.px-a.px)[4].px : 0
       anteriores.clear()
       for(const m of lotes.values()) m.count=0
       for(let i=0;i<Math.min(lista.length,nivel*6);i++) {
         const {actor:{a,pose,x,y,z,giro},talla}=lista[i]
         const m=lote(a.k%3===1,nivel===2)
         const base=i*columnas*4
-        const matrices=marcha.leer(pose,a.largo,talla)??poseHumana(pose)
+        const mezcla=Math.max(0,Math.min(1,(lista[i].px-120)/80,(lista[i].px-quinto)/20))
+        const postura=nivel===2 && piso && mezcla
+          ? apoyar(lista[i].actor,talla,piso,mezcla) : pose
+        const matrices=marcha.leer(postura,a.largo,talla)??poseHumana(postura)
         for(let j=0;j<matrices.length;j++) matrices[j].toArray(datos,base+j*16)
         const paleta=tonos(a.k)
         for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-4+j)*4)

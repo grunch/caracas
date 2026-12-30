@@ -250,7 +250,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }
       anteriorNivel=nivel
       refrescar=false
-      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel)
+      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte)
       modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)

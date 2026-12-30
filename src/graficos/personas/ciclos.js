@@ -41,7 +41,7 @@ export function matrizPelvis(peso,h,caderas){
 // El paseo usa exactamente el reloj de caminar. Solo cambia la articulación local.
 // Cada matriz convierte de reposo directamente a la pose, sin trasladar la ruta.
 export function poseHumana({ paso=0,fase=0,peso=0,caderas=0,hombros=0,mirada=0,pies,
-  inclinacion=0,gesto=0,asiento=0,falda=false,alturaAsiento=.45,respirar=0,correcciones=[],inclinaciones=[] }) {
+  inclinacion=0,gesto=0,asiento=0,falda=false,alturaAsiento=.45,respirar=0,ajuste=0,correcciones=[],inclinaciones=[] }) {
   const h=.87+.026*Math.abs(paso)-(.87-alturaAsiento-.09)*asiento
   const cadera=matrizPelvis(peso,h,caderas)
   const pecho=girar(v(0,.87,0),v(peso,h+respirar,0),hombros)
@@ -67,13 +67,16 @@ export function poseHumana({ paso=0,fase=0,peso=0,caderas=0,hombros=0,mirada=0,p
     matrices[base]=tramo(brazo,codo,desde,medio)
     matrices[base+1]=tramo(codo,mano,medio,hasta)
   }
-  return piernas(matrices,{paso,fase,pies,asiento,correcciones,inclinaciones})
+  return piernas(matrices,{paso,fase,pies,asiento,ajuste,correcciones,inclinaciones})
 }
 
 // Al extender la pierna, una interpolación lineal de la rodilla da saltos
 // visibles. Resolverla con la cadera y el zapato del instante que se dibuja.
-export function piernas(matrices,{paso,fase,pies,asiento=0,correcciones,inclinaciones}){
+export function piernas(matrices,{paso,fase,pies,asiento=0,ajuste=0,correcciones,inclinaciones}){
   const cadera=matrices[0]
+  const muslo=Math.hypot(.42,.013), canilla=Math.hypot(.36,.013)
+  const alcance=muslo+canilla-.002
+  let descenso=0
   for(const s of [-1,1]){
     const i=s<0?0:1, pie=pies?.[i], angulo=pie?.giro??0
     const altura=(pie?.alza??.085*Math.max(0,s*fase))+(correcciones?.[i]??0)
@@ -84,6 +87,19 @@ export function piernas(matrices,{paso,fase,pies,asiento=0,correcciones,inclinac
         .multiply(new Matrix4().makeRotationX(inclinaciones[i]))
         .multiply(new Matrix4().makeTranslation(-x,0,-.055))
     }
+    matrices[s<0?5:10]=zapato
+    if(ajuste){
+      const a=v(x,.87,0).applyMatrix4(cadera), c=v(x,.09,0).applyMatrix4(zapato)
+      const vertical=Math.sqrt(Math.max(0,alcance**2-(a.x-c.x)**2-(a.z-c.z)**2))
+      descenso=Math.max(descenso,a.y-c.y-vertical)
+    }
+  }
+  // Bajar el tronco como unidad. Los zapatos conservan sus anclas en el piso.
+  if(descenso) for(const i of [0,1,2,6,7,11,12]){
+    matrices[i].elements[13]-=ajuste*Math.min(.18,descenso)
+  }
+  for(const s of [-1,1]){
+    const x=.09*s, base=s<0?3:8, zapato=matrices[base+2]
     const A=v(x,.87,0), B=v(x,.45,.013), C=v(x,.09,0)
     const a=A.clone().applyMatrix4(cadera), c=C.clone().applyMatrix4(zapato)
     const centro=a.clone().lerp(c,.5)
@@ -94,10 +110,16 @@ export function piernas(matrices,{paso,fase,pies,asiento=0,correcciones,inclinac
     const radio=.393+.032*asiento
     const flexion=Math.sqrt(Math.max(.0016,radio**2-eje.lengthSq()/4))
     const b=centro.addScaledVector(normal,flexion)
-    const base=s<0?3:8
+    if(ajuste){
+      // Intersección de dos esferas en el plano de flexión de la rodilla.
+      // Mezclar con la postura habitual al acercarnos al límite del cupo.
+      const distancia=Math.max(.001,eje.length())
+      const avance=(muslo**2-canilla**2+distancia**2)/(2*distancia)
+      const alto=Math.sqrt(Math.max(0,muslo**2-avance**2))
+      b.lerp(a.clone().addScaledVector(eje,avance/distancia).addScaledVector(normal,alto),ajuste)
+    }
     matrices[base]=tramo(A,B,a,b)
     matrices[base+1]=tramo(B,C,b,c)
-    matrices[base+2]=zapato
   }
   return matrices
 }

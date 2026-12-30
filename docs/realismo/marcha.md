@@ -60,3 +60,31 @@ Para inspeccionar las articulaciones, la [vista de estudio](siluetas.md) admite
 La etapa `vestuario` reproduce el reposo. La vista de estudio deforma los puntos
 en CPU. En `muestra(origen, fase, destino, mezcla)` la fase es común a ambos
 ciclos y la mezcla va de 0 a 1. La ruta del actor sigue siendo externa.
+
+## Apoyo sobre el terreno en Alto
+
+El piso se consulta en el talón y la punta, en la dirección del zapato, incluidos
+los pivotes del giro. La recta entre los dos apoyos fija altura e inclinación.
+El peso del ajuste baja a cero en 34 mm de elevación del pie. Se descartan las
+muestras no finitas, los desniveles de más de 85 mm entre los extremos y los
+saltos de más de 14 cm desde la cota del actor. Las medidas están en el espacio
+de la figura antes de multiplicar por la talla.
+
+En Alto el ajuste empieza a 120 píxeles y llega al máximo a 200. El quinto
+tamaño marca otra rampa de 20 píxeles para evitar un salto al cruzar el cupo.
+En un empate en el límite ambos quedan temporalmente sin corrección. La pose
+de la ruta y las tablas compartidas permanecen intactas.
+
+En apoyo completo se baja el tronco hasta que cada tobillo se pueda alcanzar
+con las longitudes de reposo. Hay 2 mm de holgura para la flexión y un límite
+de 18 cm de descenso. La rodilla se sitúa en el plano de flexión mediante las
+dos distancias a cadera y tobillo. En el límite del alcance se prioriza el
+contacto con el piso. Sentarse mantiene la pelvis a la altura del banco.
+
+Ejecutar `node tools/rendimiento/apoyos.mjs` para comparar 20 segundos de
+paseo, parada y vuelta a 24, 30 y 60 Hz sobre el plano y = 0,07 x + 0,12 z.
+Se mide la distancia vertical máxima en el eje central del talón y la punta
+durante el apoyo, con tallas 0,93 y 1,03. La prueba no representa un borde
+de acera ni controla los laterales de la suela. Los tiempos de cálculo incluyen
+cuatro poses por cuadro y una consulta sintética de altura. La comparación
+en la plaza se reproduce con `node tests/e2e/paseantes.mjs CARPETA apoyo URL`.

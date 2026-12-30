@@ -49,3 +49,22 @@ test('el apoyo sigue los talones adelantados al bajar al asiento y al levantarse
   }
   expect(error).toBeLessThan(.005)
 })
+
+test('la pelvis baja lo suficiente para conservar ambos tramos en la zancada',()=>{
+  const piso=(x,z)=>.07*x+.12*z
+  for(const sentido of [-1,1])for(const paso of [-1,-.5,0,.5,1]){
+    const pose={paso,fase:0,peso:.02,caderas:-.135*paso}
+    const actor={x:0,y:0,z:0,pose,giro:sentido*.4}
+    const matrices=poseHumana(apoyar(actor,1,piso,1))
+    expect(poseHumana(apoyar(actor,1,piso,0))).toEqual(poseHumana(pose))
+    for(const lado of [-1,1]){
+      const base=lado<0?3:8
+      const punto=(y,z,h)=>new Vector3(lado*.09,y,z).applyMatrix4(matrices[h])
+      const cadera=punto(.87,0,0), rodilla=punto(.45,.013,base), tobillo=punto(.09,0,base+2)
+      expect(cadera.distanceTo(rodilla)).toBeCloseTo(Math.hypot(.42,.013),5)
+      expect(rodilla.distanceTo(tobillo)).toBeCloseTo(Math.hypot(.36,.013),5)
+      expect(rodilla.distanceTo(punto(.45,.013,base+1))).toBeLessThan(.0001)
+      expect(tobillo.distanceTo(punto(.09,0,base+1))).toBeLessThan(.0001)
+    }
+  }
+})
