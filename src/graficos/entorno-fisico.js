@@ -1,3 +1,4 @@
+import { superficiesHito } from './superficies/biblioteca.js'
 import { relieveVisita } from './relieve-visita.js'
 import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
 import { fuerzaDeRelieve } from './atlas-visita.js'
@@ -42,7 +43,7 @@ function precalcular(renderer, direccion) {
   }
 }
 
-const irradiancia = /* glsl */ `
+const irradiancia = (local = '') => /* glsl */ `
   uniform samplerCube uEntorno;
   uniform vec3 uCieloColor, uTierraColor;
   uniform float uNivelCielo;
@@ -51,12 +52,14 @@ const irradiancia = /* glsl */ `
     return textureLod(uEntorno,dir,uNivelCielo*r*(2.-r)).rgb*.24;
   }
   ${relieveVisita}
+  ${local}
   ${reflejo}
 `
 
 // La mezcla con la cartografía actual requiere sus dos muestreadores. Usar una variante
 // sin los mapas de iluminación mientras se ve la capa, incluidas ambas transiciones.
-export function aplicarEntorno({ material, U }, mapa, atlas) {
+export function aplicarEntorno({ material, U }, mapa, atlas, params) {
+  const piloto = atlas && params?.get('detalleZona') === '1' && !params.getAll('sinDetalle').includes('superficies')
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   const luz = {
     ...atlas?.uniforms,
@@ -75,7 +78,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
     if (hoy) return
     Object.assign(s.uniforms, luz)
     s.fragmentShader = '#define LUZ_FISICA 1\n' + s.fragmentShader
-      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia+acabadoCiudad)
+      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia()+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
         'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado),celdaCiudad(piso,vTecho),planoVisita(nMundo),gFriso);\n$&')
@@ -85,7 +88,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
   personalizarHito.set(U, m => {
     m.defines.LUZ_FISICA = 1
     Object.assign(m.uniforms, luz)
-    m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia+reflejoDeHito+'\nvoid main() {')
+    m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia(piloto ? superficiesHito : '')+reflejoDeHito+'\nvoid main() {')
       .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, `luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),planoVisita(N),${fuerzaDeRelieve('N', 'tono')})`)
   })
   return {
@@ -100,10 +103,10 @@ export function aplicarEntorno({ material, U }, mapa, atlas) {
   }
 }
 
-export function iluminar(renderer, ciudad, luz, atlas) {
+export function iluminar(renderer, ciudad, luz, atlas, params) {
   if (!renderer.extensions.has('EXT_color_buffer_float')) return
   const destino = precalcular(renderer, ciudad.U.uSol.value)
-  const perfil = aplicarEntorno(ciudad, destino.texture, atlas)
+  const perfil = aplicarEntorno(ciudad, destino.texture, atlas, params)
   const anterior = luz.estado
   luz.estado = () => ({ ...anterior(), entorno: .24, reflejos: perfil.reflejosActivos, niveles: destino.texture.mipmaps.length })
   luz.actualizar = perfil.actualizar
