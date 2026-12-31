@@ -759,7 +759,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | ⏳ |
+| T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | 🔄 PR #1216 |
 | T82.V08.2 | [Coordinar resolución dinámica y calidad automática](https://github.com/grunch/caracas/issues/1150) | T82.V08.1 | El control evita oscilaciones y vuelve al nivel viable tras carga sostenida | ⏳ |
 | T82.V08.3 | [Ensayar el paseo completo con todos los niveles](https://github.com/grunch/caracas/issues/1151) | T82.V08.2 | Las trazas prueban cambios de perfil sin perder identidad ni cámara | ⏳ |
 | T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ⏳ |

@@ -1,0 +1,40 @@
+// El reloj avanza únicamente con dibujos reales. Un intervalo largo se
+// informa aparte y corta la ventana para que no fuerce un cambio de nivel.
+export function crearVentanas(alDescartar=()=>{}) {
+  let anterior=null, duracion=0, nitida=true, ultima=null, tirones=0
+  const descartes={carga:0,oculta:0,transicion:0,reposo:0,pausa:0}
+  const ms=[]
+  function reiniciar(){
+    anterior=null
+    duracion=0
+    nitida=true
+    ms.length=0
+  }
+  function cuadro(t,v){
+    const dt=anterior===null?0:t-anterior
+    const motivo=!v.visible?'oculta':!v.listo?'carga':!v.estable?'transicion':!v.movimiento?'reposo':
+      dt<0 || dt>250?'pausa':null
+    if(dt>80 && (!motivo || motivo==='pausa'))tirones++
+    if(motivo){
+      descartes[motivo]++
+      alDescartar()
+      reiniciar()
+      return null
+    }
+    anterior=t
+    if(dt<=0)return null
+    nitida=nitida&&v.nitida
+    ms.push(dt)
+    duracion+=dt
+    if(duracion<2999.99)return null
+    ms.sort((a,b)=>a-b)
+    const percentil=q=>ms[Math.ceil(q*ms.length)-1]
+    const p50=percentil(.5), p90=percentil(.9)
+    ultima=Object.freeze({p50,p90,p99:percentil(.99),cantidad:ms.length,duracion,nitida,
+      modo:v.modo,escala:v.escala,hz:Math.round(1000/p50)})
+    reiniciar()
+    anterior=t
+    return ultima
+  }
+  return { cuadro,reiniciar,estado:()=>({ultima,descartes:{...descartes},tirones}) }
+}
