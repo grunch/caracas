@@ -1183,6 +1183,13 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     acabado.dibujar()
     tapadas?.cuadro(acabado.destino, camera)
   }
+  zona?.medir(performance.now(), {
+    listo: casasListas && window.lab.ready,
+    estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M,
+    nitida: !resolucion || resolucion.enMovimiento >= PIXELES_DEL_LIENZO,
+    escala: acabado.estado.escala,
+    modo: aPie.activo ? 'pie' : enCoche.activo ? 'coche' : enAvion.activo ? 'avion' : 'mapa',
+  }, camera)
   medicion?.cuadro(performance.now())
 })
 
