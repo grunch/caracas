@@ -19,3 +19,21 @@ test('separar arranque, pestaña oculta, transición, reposo y pausa de la carga
   expect(v.estado().tirones).toBe(1)
   expect(v.estado().ultima).toBeNull()
 })
+
+test('redibujar la cámara inmóvil con el panel de medición sigue siendo reposo',async()=>{
+  const { detectarMovimiento }=await import('../../src/graficos/automatico.js')
+  const { PerspectiveCamera }=await import('three')
+  const camara=new PerspectiveCamera()
+  const cambia=detectarMovimiento()
+  const v=crearVentanas()
+  for(let i=0;i<300;i++)v.cuadro(i*16,{...visita,movimiento:cambia(camara)})
+  expect(v.estado().ultima).toBeNull()
+  expect(v.estado().descartes.reposo).toBe(300)
+  camara.position.x+=.03
+  expect(cambia(camara)).toBe(true)
+  expect(cambia(camara)).toBe(false)
+  camara.rotateY(.01)
+  expect(cambia(camara)).toBe(true)
+  camara.zoom+=.1
+  expect(cambia(camara)).toBe(true)
+})
