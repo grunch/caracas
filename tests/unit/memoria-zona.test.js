@@ -43,3 +43,19 @@ test('dos siluetas comparten la tabla de marcha y la sueltan al pasar a Bajo',()
   expect(memoriaZona(grupo).bytes).toBe(0)
   vecinos.liberar()
 })
+
+test('retirar el último lote libera la textura y el material y permite volver a entrar',()=>{
+  const grupo=new Group(), camara=new PerspectiveCamera(60,1,.1,300)
+  const vecinos=crearPaseantes(grupo)
+  const actores=[{a:{tipo:'persona',k:0},x:0,y:0,z:-3,giro:0,pose:{}}]
+  vecinos.actualizar(actores,camara,610,2)
+  const m=grupo.children[0], anterior=m.userData.detalleZona.textura
+  let liberados=0
+  for(const recurso of [anterior,m.material]) recurso.addEventListener('dispose',()=>liberados++)
+  vecinos.actualizar([],camara,610,0)
+  expect(liberados).toBe(2)
+  vecinos.actualizar(actores,camara,610,2)
+  expect(grupo.children[0].userData.detalleZona.textura).not.toBe(anterior)
+  vecinos.liberar()
+  expect(liberados).toBe(2)
+})

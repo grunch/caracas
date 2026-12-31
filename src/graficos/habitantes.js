@@ -111,7 +111,7 @@ export function caminar(a,t,relojDeTramo) {
   const mirada = Math.PI * (suave(giroT + .21) - suave(giroT))
   return { x:a.x + s * Math.sin(a.giro), z:a.z + s * Math.cos(a.giro), giro, fase, paso,
     pies, peso, caderas, hombros, mirada,
-    gesto: pausa * (.5 + .44 * Math.sin(t * 2 + a.k)) }
+    reposo: pausa, gesto: pausa * (.5 + .44 * Math.sin(t * 2 + a.k)) }
 }
 
 // La plaza ya está en este módulo. No importar el catálogo completo de hitos
