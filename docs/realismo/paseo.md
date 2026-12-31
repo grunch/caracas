@@ -21,7 +21,7 @@ recorrido para no transportar al paseante a través del obstáculo.
 Servir la compilación con los datos del proyecto y ejecutar
 `node tests/e2e/vida-plaza.mjs http://localhost:5481/ salida alto 960 0,3,4,5,6,8`.
 El último argumento indica segundos del reloj de captura. El script abre
-el piloto en color y recorre cuatro cámaras locales. Guarda por toma una
+el piloto en color y recorre siete cámaras locales. Guarda por toma una
 imagen y un JSON con el reloj, la cámara, los actores visibles y el recuento
 de figuras articuladas. Se puede repetir con `bajo` para la referencia o
 con `medio 390` para comprobar el encuadre estrecho.
@@ -59,3 +59,22 @@ En los segundos 7, 9, 11, 13, 21 y 23 se ven aproximación, giro, flexión,
 descanso, incorporación y salida. En el segundo 28 ya se aleja del puesto.
 Bajo conserva el ciclo en curso con la geometría sencilla. Al comenzar una
 visita en Bajo se conserva el recorrido anterior sin cargar el piloto.
+
+## Conversaciones y pausa
+
+Las dos parejas mantienen un metro entre centros fuera de los ejes de paso.
+Para repetir las tomas desde ambos lados, usar las semillas 1101 y 1102.
+
+```sh
+for semilla in 1101 1102; do
+  SEMILLA=$semilla TOMA=pareja,reverso,tertulia,tertulia-reverso \
+    node tests/e2e/vida-plaza.mjs http://localhost:5481/ salida-$semilla alto 960 0,3,6,8
+done
+```
+
+El guion fija también `semillaPaseo` en la URL. Cada par comparte un turno
+con dos silencios. Al hablar se eleva la mano derecha. La mirada, respiración
+y transferencia de peso tienen fases propias. En una captura el tiempo sólo
+cambia al fijarlo de nuevo. Al ocultar la pestaña o activar el movimiento
+reducido se congela el reloj. Volver a la escena conserva la postura. La
+animación deja de pedir cuadros al llegar a 16 s sin cambiar de vista.
