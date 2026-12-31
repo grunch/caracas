@@ -61,7 +61,7 @@ const FRAGMENTO = /* glsl */ `
     } else if (dorado) {
       tono = vec3(0.40, 0.25, 0.07); frente = vec3(0.60, 0.42, 0.16); filo = 60.0; espejo = 0.7;
     } else if (claro) {
-      tono = vec3(0.40, 0.385, 0.35) * mix(1.0, 0.78 + 0.44 * azar3(floor(vLocal * 170.0)), grano); frente = vec3(0.03); filo = 14.0; espejo = 0.15;
+      tono = vec3(0.50, 0.515, 0.54) * mix(1.0, 0.78 + 0.44 * azar3(floor(vLocal * 170.0)), grano); frente = vec3(0.03); filo = 14.0; espejo = 0.15;
     } else {
       tono *= mix(1.0, 0.45 + 1.9 * pow(azar3(floor(vLocal * 210.0)), 3.0), grano);
     }

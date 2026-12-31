@@ -26,7 +26,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     m.liston=m.madera.clone();
     m.cristal=m.cal.clone();
     // Los del monumento, por las fotos (specs/19-estatua-bolivar.md).
-    m.bronceOscuro=mat('#3c3a31',.75);m.granitoNegro=mat('#393c3f');m.granitoClaro=mat('#aaa69c');
+    m.bronceOscuro=mat('#35291a',.75);m.granitoNegro=mat('#191715');m.granitoClaro=mat('#938c7c');
     m.bronceOscuro.userData.superficie='bronce';
     for(const pieza of [m.granitoNegro,m.granitoClaro]) pieza.userData.superficie='base';
     for(const nombre of ['liston','hierro','bronce','cristal']) m[nombre].userData.superficie=nombre;
