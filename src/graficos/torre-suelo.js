@@ -1,3 +1,4 @@
+import { encuentro } from './superficies/encuentro.js'
 import { Group, Mesh } from 'three'
 import { geometriaHitos } from '../hitos/geometria.js'
 import { APOYO, MAT, TONO_EMPEDRADO, lineal } from '../hitos/lienzo.js'
@@ -77,6 +78,7 @@ export function sueloDeTorre({ lados, reservas }, epoca, general = false) {
 
 function materialDeCalle(U, epoca) {
   const m = materialDeDetalles(U)
+  const borde = m.defines.DAMERO_PLAZA ? encuentro(epoca) : ''
   const juntas = epoca >= 2 ? `
     vec2 paso = fwidth(vUv);
     if (vUv.y < 1.001) {
@@ -92,6 +94,7 @@ function materialDeCalle(U, epoca) {
   m.fragmentShader = m.fragmentShader.replace(/* glsl */ `vec3 tono = vColor;`, epoca === 1 ? `
     vec3 tono = guijarros(EMPEDRADO, vMundo.xz, length(fwidth(vMundo.xz)), 4.2 + max(0.0, 1.0 - vUv.y));
     tono *= mix(0.82, 1.0, smoothstep(0.0, 0.3, vUv.y));
+    ${borde}
   ` : `
     vec3 tono = vColor;
     vec2 p = vMundo.xz;
@@ -101,6 +104,7 @@ function materialDeCalle(U, epoca) {
                 + 0.28 * grano * (1.0 - smoothstep(0.02, 0.1, pixel));
     tono *= mix(0.70, 1.0, smoothstep(0.0, 0.34, vUv.y));
     ${juntas}
+    ${borde}
   `).replace('#include <colorspace_fragment>', `
     gl_FragColor.a = 1.0 - smoothstep(1.18, 1.9, vUv.y);
     #include <colorspace_fragment>`)

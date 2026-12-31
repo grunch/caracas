@@ -35,6 +35,12 @@ try {
   const angulo = Math.atan2(plazaBolivar.eje[1], plazaBolivar.eje[0])
   const c = Math.cos(angulo), s = Math.sin(angulo)
   for (const [nombre, u, v, a, b, bajar] of [
+    ['retiro', 65.1, -71, 69.5, -70.2, 155],
+    ['brocal', 90, -37, 91, -42, 124],
+    ['acceso', 63.5, -60, 66.5, -59.5, 162],
+    ['acera', 65, -47, 60, -55, 109],
+    ['cruce', 51.86, -36.86, 60, -42, 63],
+    ['coche', 51.86, -36.86, 60, -42, 0],
     ['frente', 65, -47, 60, -55, 20],
     ['vecina', 82, -57, 77, -65, 16],
     ['sombra', 66, -47, 71, -39, 8],
@@ -50,7 +56,11 @@ try {
     const calle = u > 45
     const vista = calle ? { x:u, z:v, yaw:Math.atan2(u-a,v-b) } : { x: centro.x + c*u - s*v, z: centro.z + s*u + c*v,
       yaw: Math.atan2(u - a, v - b) - angulo }
-    await ponerCamara(p, { camara: 'a-pie', vista })
+    if (nombre === 'coche') {
+      await ponerCamara(p, { camara:'mapa', vista:{ ...vista, dist:60, pitch:.9 } })
+      await p.evaluate(() => document.getElementById('manejar').click())
+      await p.waitForFunction(() => window.lab.enCoche.activo)
+    } else await ponerCamara(p, { camara: 'a-pie', vista })
     await p.waitForFunction(n => window.lab.detallePlaza().nivel === n, calidad)
     await esperarDetalle(p)
     const carga = await esperarCarga(p, red)
@@ -69,13 +79,14 @@ try {
       pedirCuadro(10)
       for (let i = 0; i < 8; i++) await new Promise(requestAnimationFrame)
       const { programs, memory } = renderer.info
-      return { camara: aPie.estado, programas: programs.length, ...memory }
+      return { camara: window.lab.enCoche.activo ? window.lab.enCoche.estado : aPie.estado, programas: programs.length, ...memory }
     })
     assert.deepEqual(errores, [])
     const ruta = salida + '/' + nombre + '-' + año
     await p.screenshot({ path: ruta + '.png' })
     await writeFile(ruta + '.json', JSON.stringify({ año, semilla, nivel, ...estado }))
     console.log(nombre, año, estado)
+    if (nombre === 'coche') await p.evaluate(() => window.lab.enCoche.salir())
   }
   await contexto.close()
 } finally {
