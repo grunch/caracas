@@ -1,4 +1,4 @@
-import { TANDAS, TANDAS_PR, comprobarIds, numeros } from './repartir.mjs'
+import { TANDAS, TANDAS_CI, comprobarIds, numeros } from './repartir.mjs'
 import { seleccionar } from './plan.mjs'
 
 // Unas cuatro specs por máquina: con la más lenta en cada puesto siguen bajo el tope del trabajo.
@@ -15,14 +15,13 @@ export function decidir(propuesta, env) {
   }
   if (activar && perfiles.includes('pila') && propuesta.perfil === 'pila' && destinoPreliminar(env)) {
     const { archivos } = propuesta
-    return { perfil: 'pila', archivos, tandas: numeros(Math.min(TANDAS_PR, Math.ceil(archivos.length / SPECS_POR_TANDA))) }
+    return { perfil: 'pila', archivos, tandas: numeros(Math.min(TANDAS_CI, Math.ceil(archivos.length / SPECS_POR_TANDA))) }
   }
   return planCompleto(env)
 }
 
 function planCompleto(env) {
-  const cantidad = env.GITHUB_EVENT_NAME === 'pull_request' && env.CI_TANDAS !== String(TANDAS) ? TANDAS_PR : TANDAS
-  return { perfil: 'completo', archivos: [], tandas: numeros(cantidad) }
+  return { perfil: 'completo', archivos: [], tandas: numeros(env.CI_TANDAS === String(TANDAS) ? TANDAS : TANDAS_CI) }
 }
 
 // Comprobar otra vez en el job final, independientemente del planificador.

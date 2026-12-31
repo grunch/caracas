@@ -7,10 +7,10 @@
 | PR con código hacia `main`, incluido [el tren](#el-tren) | Ocho tandas completas | Vitest, build, presupuesto y pytest |
 | PR apilado, con el perfil de pila activado | Solo los archivos de prueba que cambia. Ninguno, sin Playwright | Las mismas que para código hacia `main` |
 | PR que solo toca documentación | Sin Playwright | Solo los tests que leen documentación |
-| Push a `main`, manual y nocturna | Seis tandas completas | Suite completa |
+| Push a `main`, manual y nocturna | Ocho tandas completas | Suite completa |
 | Contenido que ya pasó la suite completa | Ninguno, enlaza esa ejecución | Ninguna |
 
-El plan de un push a `main` espera 90 s en una sola máquina, salvo que su contenido ya esté probado. Si otra fusión lo cancela durante esa ventana, el push anterior aún no pidió sus seis máquinas para Chromium. Los PR, el despliegue de Pages y las ejecuciones manuales no esperan. Los trabajos siguen teniendo un límite de 50 minutos y un trabajador por máquina.
+El plan de un push a `main` espera 90 s en una sola máquina, salvo que su contenido ya esté probado. Si otra fusión lo cancela durante esa ventana, el push anterior aún no pidió sus ocho máquinas para Chromium. Los PR, el despliegue de Pages y las ejecuciones manuales no esperan. Los trabajos siguen teniendo un límite de 50 minutos y un trabajador por máquina.
 
 ## Lo que no se repite
 
@@ -71,9 +71,38 @@ CI=1 CI_PLAN='{"perfil":"completo","archivos":[],"tandas":[1,2,3,4,5,6,7,8]}' no
 npx vitest run tests/unit/ci-*.test.js
 ```
 
+## Máquinas lentas
+
+Las máquinas de GitHub no son iguales. En 578 tandas del 31 de diciembre de 2026, la más lenta tardó 2,1 veces lo normal y una de cada diez pasó de 1,6. Ese día, casi todos los fallos de las E2E fueron tests que se agotaron por eso, sin que fallara ninguna comprobación.
+
+- **El tope de un test** es al menos 2,5 veces lo que tarda en una máquina normal. El del CI son 240 s; los tests más largos lo amplían con `test.setTimeout`.
+- **Un test que dibuja muchos cuadros** puede dibujar con menos píxeles en el CI, si no comprueba ninguno: `window.lab.acabado.escalar(.35)`. Lo hace `cobertura-urbana.spec.js`, que tardaba 12 de los 15 minutos que tenía.
+- **Las tandas son ocho**, también en `main`. Con seis, la más larga dura unos 31 minutos en una máquina normal y pasa del tope de 50 del trabajo en una lenta. Con ocho, unos 23. `CI_TANDAS=6` vuelve a seis.
+
+Si aun así una tanda agota el tiempo, `gh run rerun <id> --failed` la repite en otra máquina.
+
 ## Cómo se eligieron los pesos
 
-Se usaron los cinco informes de cada push exitoso a `main` de 51983971410, 52036220356, 52131345485 y 52153560201. Los cuatro y los dos reservados para verificar comparten la misma muestra. Para repetir, descargar con `gh run download ID -p 'e2e-metricas-*' -D .cache/pesos/ID` y pasar los cuatro directorios de entrenamiento a `CI_TANDAS_HISTORICAS=5 node tools/ci/actualizar-pesos.mjs`. El reparto conserva cada archivo entero y asigna el percentil 75 a los que carecen de medidas.
+El peso de un archivo es lo que tarda en una máquina normal. `tools/ci/actualizar-pesos.mjs` divide el tiempo de cada informe por la lentitud de su máquina, que calcula comparando sus tests con la mediana de esos mismos tests en los demás informes. Por eso sirve cualquier corrida, también las de PR y las incompletas. Un archivo sin peso ocupa el percentil 75 y desarma el reparto: hay que recalcular cuando entran tests nuevos.
+
+```sh
+for id in 53004403664 53020764146 53033476475; do gh run download $id -p 'e2e-metricas-*' -D .cache/pesos/$id; done
+node tools/ci/actualizar-pesos.mjs .cache/pesos > /tmp/duraciones.json   # revisar el diff y copiarlo a tools/ci/duraciones.json
+```
+
+Los pesos vigentes salen de 185 informes de 28 corridas del 31 de diciembre de 2026. Trece archivos no tenían peso. Duración de la tanda más larga, en minutos, calculada con esos mismos tiempos:
+
+| Reparto | En una máquina normal | En una de cada diez | En la más lenta |
+|---|---:|---:|---:|
+| 8 tandas, pesos anteriores | 38 | 60 | 79 |
+| 8 tandas, pesos nuevos y `cobertura-urbana` aligerado | 23 | 37 | 49 |
+| 6 tandas, pesos nuevos y `cobertura-urbana` aligerado | 31 | 50 | 65 |
+
+El peso de `cobertura-urbana` (380 s) es una estimación: los 712 s medidos en el CI por lo que se redujo al aligerarlo en local. Los demás son medidas.
+
+### Calibración anterior
+
+Se usaron los cinco informes de cada push exitoso a `main` de 51983971410, 52036220356, 52131345485 y 52153560201. Los cuatro y los dos reservados para verificar comparten la misma muestra. Para repetir, descargar con `gh run download ID -p 'e2e-metricas-*' -D .cache/pesos/ID` y pasar los cuatro directorios de entrenamiento al generador de entonces, que solo admitía corridas completas de `main`. El reparto conserva cada archivo entero y asigna el percentil 75 a los que carecen de medidas.
 
 Duración máxima simulada en segundos, conservando el tiempo por archivo del informe de validación. Los archivos íntegramente omitidos cuentan con cero segundos. Se excluyen la cola y la preparación.
 

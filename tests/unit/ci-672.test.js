@@ -103,8 +103,8 @@ test('la activación es explícita por perfil y el escape completo domina', () =
   expect(decidir(clasificar(['README.md']), activar).tandas).toEqual([])
 })
 
-test('seis tandas fuera de PR', () => {
-  expect(decidir(propuesta, {}).tandas).toEqual([1, 2, 3, 4, 5, 6])
+test('ocho tandas también fuera de PR', () => {
+  expect(decidir(propuesta, {}).tandas).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
 })
 
 test('resultado distingue la omisión autorizada de una tanda fallida, cancelada o incompleta', () => {
