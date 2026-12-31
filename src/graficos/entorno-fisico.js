@@ -1,3 +1,4 @@
+import { crearContactos } from './personas/contacto.js'
 import { integrarVanos } from './superficies/vanos.js'
 import { superficiesHito, superficiesCiudad } from './superficies/biblioteca.js'
 import { usaDetalleDeZona } from '../graficos.js'
@@ -63,6 +64,7 @@ const irradiancia = (local = '') => /* glsl */ `
 export function aplicarEntorno({ material, U }, mapa, atlas, params) {
   const piloto = atlas && params && usaDetalleDeZona(params) && !params.getAll('sinDetalle').includes('superficies')
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
+  if (piloto) U.contactos = crearContactos()
   const luz = {
     ...atlas?.uniforms,
     uEntorno: { value: mapa }, uReflejos: U.uReflejos ?? { value: 1 }, uNivelCielo: { value: mapa.mipmaps.length-1 },
@@ -91,7 +93,11 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
   // El material compartido también se instancia en balcones y fachadas cercanas.
   personalizarHito.set(U, m => {
     m.defines.LUZ_FISICA = 1
-    if (piloto) m.defines.DAMERO_PLAZA = 1
+    if (piloto) {
+      m.defines.DAMERO_PLAZA = 1
+      const { uContactos, uCantidadContactos } = U.contactos
+      Object.assign(m.uniforms, { uContactos, uCantidadContactos })
+    }
     Object.assign(m.uniforms, luz)
     m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia(piloto ? superficiesHito : '')+reflejoDeHito+'\nvoid main() {')
       .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, `luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),planoVisita(N),${fuerzaDeRelieve('N', 'tono')})`)
