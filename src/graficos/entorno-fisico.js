@@ -1,4 +1,4 @@
-import { superficiesHito } from './superficies/biblioteca.js'
+import { superficiesHito, superficiesCiudad } from './superficies/biblioteca.js'
 import { relieveVisita } from './relieve-visita.js'
 import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
 import { fuerzaDeRelieve } from './atlas-visita.js'
@@ -72,13 +72,14 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
   let hoy = false
   // Las capas posteriores capturan la clave al instalarse. Three también incluye los defines.
   material.defines = { ...material.defines, CARTOGRAFIA_ACTUAL: 0 }
-  material.customProgramCacheKey = () => clave + (hoy ? ':hoy' : ':cielo')
+  material.customProgramCacheKey = () => clave + (piloto ? ':zona' : '') + (hoy ? ':hoy' : ':cielo')
   material.onBeforeCompile = function(s, r) {
     previo.call(this,s,r)
     if (hoy) return
     Object.assign(s.uniforms, luz)
+    if (piloto) s.uniforms.uDetalleZona = U.uDetalleZona
     s.fragmentShader = '#define LUZ_FISICA 1\n' + s.fragmentShader
-      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia()+acabadoCiudad)
+      .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia(piloto ? superficiesCiudad : '')+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
       .replace(/outgoingLight\s*=\s*mix\(conRaya,\s*conSol,\s*uColor\);/,
         'conSol = luzSuperficie(diffuseColor.rgb,nMundo,normalize(cameraPosition-vMundo),uSol,sol,acabadoCiudad(piso,vCubierta,empedrado),celdaCiudad(piso,vTecho),planoVisita(nMundo),gFriso);\n$&')

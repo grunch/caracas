@@ -52,3 +52,19 @@ Las distancias al zócalo del jardín salen de las dos cuñas de cada cuadrante 
 de las diagonales y la cruz es interpretativo. La terraza, las colisiones y
 la altura de apoyo se mantienen. Usar `TOMA=diagonal,paso,salida,borde` y
 `EPOCA=1889`, `1911`, `1936` o `1946` con el guion de captura.
+
+## Frentes revocados
+
+En una vivienda, el eje horizontal es el de la pared y la altura se mide
+sobre la base de esa casa. La semilla y el largo del frente fijan dos escalas
+de variación. El pie se oscurece con un límite irregular y la exposición baja
+al acercarse al alero. El relieve de la cal usa la máscara de los huecos y
+adornos ya dibujados. Se excluyen medianeras, patios marcados, cubiertas,
+galpones, ranchos y frentes modernos. En edificios públicos y eclécticos el
+tratamiento deja libres los primeros 80 cm de fábrica.
+
+Para los hitos solo se selecciona el material explícito de cal en caras
+verticales. El eje tangente se calcula en el mundo y la altura en el modelo.
+Sin una cota de alero fiable se omite esa protección. La prueba usa
+`TOMA=frente,vecina,sombra,esquina,regreso` en La Torre. La cámara en sombra
+sirve como control de una superficie que no cambia.
