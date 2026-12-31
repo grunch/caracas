@@ -55,6 +55,20 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
     fijarTiempo(t){habitantes.fijarTiempo(t);pedirCuadro(3)},
     actores(){return habitantes?.actores()??[]},
     get vista(){return piloto.vista},
+    coberturaFrentes(epoca){
+      let elegibles=0,cercanos=0,patios=0
+      const estilos={}
+      for(const [id,celda] of celdas){
+        const cerca=visibles.get(id)?.epoca===epoca
+        for(const f of frentesVivos(celda,epoca)){
+          if(f.patio){patios++;continue}
+          elegibles++
+          if(cerca)cercanos++
+          estilos[f.estilo]=(estilos[f.estilo]??0)+1
+        }
+      }
+      return {elegibles,cercanos,patios,estilos}
+    },
     get cuenta(){
       let instancias=0
       for (const {mesh} of visibles.values()) instancias+=mesh?.geometry.instanceCount??0

@@ -1,3 +1,4 @@
+import { MAT } from '../../hitos/lienzo.js'
 // El visor ya resolvió el firme de la época. La rugosidad no mueve
 // bordillos ni modifica la capa de agua o la tinta del plano.
 const grano = /* glsl */ `
@@ -17,3 +18,18 @@ const grano = /* glsl */ `
 export function extenderFirme(programa) {
   return programa.replace(/enColor\s*=\s*sueloColor\([^;]+;/,'$&'+grano)
 }
+export const sombraVano=/* glsl */ `
+#if defined(SEDES) && defined(ENSAYO_EPOCAS)
+    if(uDetalleZona>.5 && uColor==1. && es(${MAT.VANO}.0) && vUv.y>=0.) {
+      // El estudio marca los arcos con un desplazamiento de dos. Los
+      // barandales tienen coordenadas negativas. Conservar la tracería.
+      vec2 apertura=vec2(vUv.x,vUv.y>1.5?vUv.y-2.:vUv.y);
+      float pxMarco=max(fwidth(apertura.x),fwidth(apertura.y));
+      float ladoMarco=min(apertura.x,1.-apertura.x);
+      float dintelMarco=vUv.y>1.5?1.:1.-apertura.y;
+      float sombraDelMarco=1.-smoothstep(.012,.084+pxMarco,min(ladoMarco,dintelMarco));
+      float perfil=1.-smoothstep(.006,.048,pxMarco);
+      base*=1.-.25*perfil*sombraDelMarco;
+    }
+#endif
+`
