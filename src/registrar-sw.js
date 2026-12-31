@@ -9,10 +9,13 @@
  * Le pasa al service worker activo la lista de lo que la página ya bajó (`urls`), para que lo guarde: en la
  * primera visita los pedidos grandes salen antes de que él tome la página.
  */
-export async function avisarLoBajado(contenedor, urls) {
+export async function avisarLoBajado(contenedor, urls, pagina = globalThis.location?.href) {
   const registro = await contenedor?.ready
   if (!registro?.active) return false
-  registro.active.postMessage({ guardar: [...new Set(urls)] })
+  // Resource Timing omite la navegación que abrió la pestaña. En la primera
+  // instalación el worker todavía no podía interceptar ese pedido.
+  const guardar = pagina ? [pagina.split('#')[0], ...urls] : urls
+  registro.active.postMessage({ guardar: [...new Set(guardar)] })
   return true
 }
 

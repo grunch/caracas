@@ -37,6 +37,7 @@ export function rutaEnElSitio(url, raiz) {
 export const claveDeDato = (ruta, sha, raiz) => new URL(`${ruta}?sha256=${sha}`, raiz).href
 
 const esAsset = (ruta) => ruta?.startsWith('assets/')
+const FOTO = 'negrunch.jpg'
 
 /**
  * Qué hacer con un pedido: 'pagina' (red primero), 'manifiesto' (red primero, y renueva las huellas), 'app'
@@ -46,7 +47,7 @@ export function claseDePedido({ url, metodo = 'GET', navegacion = false }, { rai
   if (metodo !== 'GET') return null
   const ruta = rutaEnElSitio(url, raiz)
   if (ruta === null) return null
-  if (navegacion) return 'pagina'
+  if (navegacion || ruta === FOTO) return 'pagina'
   if (ruta === RUTA_MANIFIESTO) return 'manifiesto'
   if (esAsset(ruta)) return 'app'
   if (huellas?.has(ruta)) return 'dato'
@@ -239,7 +240,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       if (metodo !== 'GET') return null
       const ruta = rutaEnElSitio(url, raiz)
       if (ruta === null) return null
-      if (navegacion || ruta === RUTA_MANIFIESTO) return redPrimero(pedido, url, aparte)
+      if (navegacion || ruta === FOTO || ruta === RUTA_MANIFIESTO) return redPrimero(pedido, url, aparte)
       if (esAsset(ruta)) return guardadoPrimero(app(pedido, url), aparte)
       const huellas = await this.huellas({ enSegundoPlano: aparte })
       return huellas.has(ruta) ? guardadoPrimero(dato(pedido, ruta, huellas.get(ruta)), aparte) : null
@@ -257,6 +258,9 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         if (ruta === null) continue
         let d
         if (esAsset(ruta)) d = app(url, url)
+        // Compartir la cola de redPrimero. Una copia inicial lenta no debe
+        // sobrescribir la página o la foto de la siguiente visita.
+        else if (ruta === '' || ruta === 'index.html' || ruta === FOTO) d = { ...app(url, url), cambia: true }
         else if (huellas.has(ruta)) {
           d = dato(url, ruta, huellas.get(ruta))
         } else continue
