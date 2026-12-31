@@ -57,3 +57,8 @@ export function crearResolucionAdaptable({ maxima, minima = 1 }) {
     get puesta() { return puesta },
   }
 }
+
+// Con acabado se reduce la región que se dibuja. Sin él se reduce el propio lienzo.
+export function escalaDeDibujo(escalaAcabado, pixelesActuales, pixelesIniciales) {
+  return escalaAcabado * (pixelesActuales / pixelesIniciales)
+}
