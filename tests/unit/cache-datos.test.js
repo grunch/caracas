@@ -733,3 +733,24 @@ describe('sha256Hex', () => {
     expect(await r.text()).toBe('hola')
   })
 })
+
+it('guarda la entrada del sitio al instalarse y recupera la misma visita sin conexión',async()=>{
+  const ruta='?detalleZona=1&ensayoEpocas'
+  const red=redFalsa({...publicado('aaa'),[ruta]:'<html>visita'})
+  const servidor=crearServidor({huellaDe:huellaFalsa,caches:cachesFalsas(),pedir:red.pedir,raiz})
+  expect(await servidor.guardarLoBajado([pedido(ruta).url,'https://example.org/'])).toBe(1)
+  red.caida=true
+  expect((await servidor.responder(pedido(ruta,{mode:'navigate'}))).cuerpo).toBe('<html>visita')
+})
+
+it('la firma abre sin red y toma la foto actual al volver la conexión',async()=>{
+  const ruta='negrunch.jpg'
+  const red=redFalsa({...publicado('aaa'),[ruta]:'foto'})
+  const servidor=crearServidor({huellaDe:huellaFalsa,caches:cachesFalsas(),pedir:red.pedir,raiz})
+  expect(await servidor.guardarLoBajado([pedido(ruta).url])).toBe(1)
+  red.caida=true
+  expect((await servidor.responder(pedido(ruta))).cuerpo).toBe('foto')
+  red.caida=false
+  red.archivos[ruta]='nueva'
+  expect((await servidor.responder(pedido(ruta))).cuerpo).toBe('nueva')
+})

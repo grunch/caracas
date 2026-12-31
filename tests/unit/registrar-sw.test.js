@@ -80,3 +80,9 @@ describe('avisarLoBajado', () => {
     expect(await avisarLoBajado({ ready: Promise.resolve({ active: null }) }, ['a'])).toBe(false)
   })
 })
+
+it('anuncia la URL de navegación sin el fragmento al preparar la primera carga',async()=>{
+  const postMessage=vi.fn()
+  await avisarLoBajado({ready:Promise.resolve({active:{postMessage}})},['b'],ALCANCE+'?sinintro#mapa')
+  expect(postMessage).toHaveBeenCalledWith({guardar:[ALCANCE+'?sinintro','b']})
+})
