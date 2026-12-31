@@ -6,7 +6,8 @@
  * con las fuentes y licencias, sigue a mano.
  *
  * Lo primero que se propone es reiniciar el navegador: si el proceso de la GPU se cae varias veces, por la página que
- * sea, Chromium lo deja con `--use-gl=disabled` hasta que se cierra, y recargar no lo devuelve.
+ * sea, Chromium puede dejarlo con `--use-gl=disabled` hasta que se cierra, y ahí recargar no lo devuelve. (Otros
+ * bloqueos son pasajeros, o el navegador cae a otro modo de dibujo: por eso el texto dice «puede».)
  */
 
 export const CATALOGO_URL = 'https://github.com/grunch/caracas/blob/main/fuentes/CATALOGO.md'
@@ -18,8 +19,8 @@ export const TEXTO_SIN_WEBGL = Object.freeze({
   titulo: 'Tu navegador no puede mostrar la ciudad en 3D',
   detalle: 'Este sitio levanta la ciudad con WebGL y aquí no se pudo encender.',
   reinicio: 'Si antes te funcionaba, cierra el navegador por completo, con todas sus ventanas, y ábrelo de nuevo: ' +
-    'cuando la tarjeta de video falla varias veces, el navegador apaga el 3D hasta que lo reinicias, y recargar la ' +
-    'página no alcanza. En Chrome o Chromium también puedes escribir chrome://restart en la barra de direcciones.',
+    'cuando la tarjeta de video falla varias veces, el navegador puede apagar el 3D hasta que lo reinicias, y entonces ' +
+    'recargar la página no alcanza. En Chrome o Chromium también puedes escribir chrome://restart en la barra de direcciones.',
   otros: 'Si sigue igual, activa la aceleración por hardware, actualiza los controladores de la tarjeta de video o ' +
     'prueba en otro navegador.',
   salida: 'Mientras tanto, puedes ver los planos como imágenes:',

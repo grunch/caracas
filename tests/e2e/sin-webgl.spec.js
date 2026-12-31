@@ -26,7 +26,7 @@ test('sin WebGL, al entrar hay un aviso accesible con una salida y no queda «De
   await expect(aviso).toHaveAttribute('role', 'alert')
   await expect(aviso).toContainText('WebGL')
   await expect(aviso).not.toContainText('Desplegando el plano')
-  // Chromium apaga WebGL hasta que se reinicia si la GPU se cae varias veces: recargar no lo devuelve
+  // Chromium puede apagar WebGL hasta que se reinicia si la GPU se cae varias veces: recargar no lo devuelve
   await expect(aviso).toContainText('cierra el navegador por completo')
   // la salida: los planos y sus fuentes, navegables sin el 3D
   const enlaces = aviso.getByRole('link')
