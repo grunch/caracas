@@ -1089,7 +1089,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   tranviasMov?.actualizar({ camara: camera, epoca: ciudad.U.uEpocaA.value })
   if (estatua?.actualizar({
     posicion: camera.position, fov: camera.fov, zoom: camera.zoom, de: ciudad.U.uEpocaDe.value, a: epocaA,
-    estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M && uOla.value >= olaObjetivo && olaObjetivo > 0,
+    estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M, levantada: uOla.value >= olaObjetivo && olaObjetivo > 0,
   })) {
     acabado.invalidarSombras()
     pedirCuadro(2)

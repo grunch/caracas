@@ -54,11 +54,12 @@ export function crearCapaEstatua({ U, centro, eje, liviano = false, pedirCuadro 
   const lista = (cual) => (Array.isArray(niveles.get(cual)) ? cual : null)
 
   /**
-   * Un cuadro del bucle. `de`, `a`: las épocas entre las que va la vista; `estable`: si el cambio terminó. Devuelve true si
+   * Un cuadro del bucle. `de`, `a`: las épocas entre las que va la vista; `estable`: si el cambio terminó;
+   * `levantada`: si la ciudad está en pie (acostada, solo queda la silueta, que se aplana con ella). Devuelve true si
    * cambió la versión que se ve.
    */
-  function actualizar({ posicion, fov, zoom, de, a, estable }) {
-    const existe = a >= NACE && (estable || de >= NACE)
+  function actualizar({ posicion, fov, zoom, de, a, estable, levantada }) {
+    const existe = levantada && a >= NACE && (estable || de >= NACE)
     const metros = (Math.hypot(posicion.x - centro.x, posicion.y - (centro.y ?? 0), posicion.z - centro.z) * tangente(fov)) / (zoom * tangente(LENTE))
     pedido = existe ? nivelPara(metros, pedido, liviano) : null
     if (pedido) pedir('media') // primero la que pesa poco
