@@ -10,14 +10,18 @@ export const cesped = /* glsl */ `
     float brizna = (granoCal(vec2(x*41.+z*9.,z*13.-x*3.))-.5)*(1.-smoothstep(.012,.06,px));
     return 1.+.3*mancha+.4*mata+.55*champa+.6*brizna;
   }
+  float modulacionDeHierba(float nivel, float px, float agua, float mata) {
+    if (nivel <= .5) return 1.;
+    float cerca = 1.-smoothstep(.045,.19,px);
+    return 1.+cerca*(.4*(agua-.5)+.22*(mata-.4));
+  }
   vec3 hierbaDe(vec3 base) {
     vec2 p = vMundo.xz;
     float trama = tramaDeHierba(p.x,p.y,length(fwidth(p)));
     if (uDetalleZona > .5 && es(${MAT.CESPED}.0)) {
-      float cerca = 1.-smoothstep(.045,.19,length(fwidth(p)));
       float agua = granoCal(p*.16+vec2(7.,13.));
       float mata = smoothstep(.48,.85,granoCal(p*1.6));
-      trama *= 1.+cerca*(.4*(agua-.5)+.22*(mata-.4));
+      trama *= modulacionDeHierba(uDetalleZona,length(fwidth(p)),agua,mata);
     }
     // lo claro amarillea, como la punta de la hoja; lo hundido queda más frío
     return base*trama*mix(vec3(.92,1.,1.06),vec3(1.1,1.02,.84),smoothstep(.75,1.25,trama));

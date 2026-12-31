@@ -80,6 +80,22 @@ describe('mostrarSinWebgl', () => {
     expect(enlaces[0].target).toBeUndefined()
   })
 
+  test('lo primero que propone es reiniciar el navegador: tras varias fallas de la GPU, recargar no alcanza', async () => {
+    // Arrange
+    const { doc, loading } = crearDom()
+
+    // Act
+    await mostrarSinWebgl({ doc })
+
+    // Assert
+    const parrafos = loading.hijos[0].hijos.map((h) => h.textContent ?? '')
+    const reinicio = parrafos.findIndex((t) => /cierra el navegador por completo/i.test(t))
+    const otroNavegador = parrafos.findIndex((t) => /otro navegador/i.test(t))
+    expect(reinicio).toBeGreaterThan(0)
+    expect(parrafos[reinicio]).toContain('chrome://restart')
+    expect(otroNavegador).toBeGreaterThan(reinicio)
+  })
+
   test('suma los planos de época cuando llega el índice', async () => {
     // Arrange
     const { doc, loading } = crearDom()
