@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { anterior, reutilizable, sello } from '../../tools/ci/sello.mjs'
 import { validarDestino } from '../../tools/ci/resultado.mjs'
 
@@ -45,6 +45,18 @@ test('main no repite lo que su PR ya probó, y un PR reabierto tampoco', async (
     expect(await buscar({ env: { GITHUB_EVENT_NAME } }), GITHUB_EVENT_NAME).toBe(1)
     expect(() => validarDestino({ perfil: 'vigente' }, { GITHUB_EVENT_NAME, GITHUB_BASE_REF: 'main' })).not.toThrow()
   }
+})
+
+test('si no puede comprobarlo, la corrida lo avisa', async () => {
+  const dicho = vi.spyOn(console, 'log').mockImplementation(() => {})
+  try {
+    await buscar({ arbol: 'otro' })
+    expect(dicho).not.toHaveBeenCalled()
+    await buscar({ caida: true })
+    expect(dicho).toHaveBeenLastCalledWith(expect.stringMatching(/^::warning title=.+::.*HTTP 500/))
+    await buscar({ env: { CI_RELEASE: '' } })
+    expect(dicho).toHaveBeenLastCalledWith(expect.stringMatching(/^::warning title=.+::.*falta/))
+  } finally { dicho.mockRestore() }
 })
 
 test('ante cualquier duda se prueba todo', async () => {
