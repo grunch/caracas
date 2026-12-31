@@ -191,6 +191,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       previo=t
       const tiempo=quieto?fijado:reloj
       const nivel=(e===4 || ampliar) && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
+      const esperas=nivel && e>=3 && U?.esperas
       // El perfil cambia el dibujo. La ruta ya elegida vive hasta salir de la visita.
       if(epoca!==e || !paso){
         if(paseo) for(const a of actores) if(!a.largo) a.tiempo=undefined
@@ -219,7 +220,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           const p=a.puesto && nivel ? {...a.pose,
             mirada:.12*Math.sin(tiempo*.8+a.k),
             gesto:.32+.30*Math.sin(tiempo*1.8+Math.floor(a.k/2)+Math.PI*(a.k%2)),
-          } : a.pose
+          } : a.estacion && esperas ? esperas.atencion(a,a.pose,e,esperas.trenes) : a.pose
           const c=Math.cos(m.angulo),s=Math.sin(m.angulo)
           const x=m.x+c*p.x-s*p.z, z=m.z+s*p.x+c*p.z
           if(Math.hypot(ojo.x-x,ojo.z-z)>(liviano?42:84))continue
@@ -235,6 +236,18 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
             cambio=true
           }
           if(++n>=(liviano?8:22)) break
+        }
+        if(esperas && paso)for(const a of esperas.viajeros(e,paso)){
+          if(Math.hypot(ojo.x-a.x,ojo.z-a.z)>alcance+a.largo)continue
+          if(U.uOla.value<Math.hypot(a.x,a.z)+U.uAnchoOla.value+60)continue
+          if(a.tiempo!==tiempo){a.pose=caminar(a,tiempo);a.tiempo=tiempo}
+          const pose=esperas.atencion(a,a.pose,e,null,esperas.tranvias)
+          const {x,z,giro}=pose,y=soporte(x,z)
+          esfera.center.set(x,y+1,z)
+          esfera.radius=1.2
+          if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>alcance)continue
+          visibles[n++]={a,pose,x,y,z,giro}
+          cambio=true
         }
         // Las calles tienen su propio cupo. Los puestos del mercado no deben
         // agotarlo al mirar desde una esquina hacia la plaza.
@@ -272,7 +285,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }
       if(!cambio && visibles.length===n && !refrescar && !nivel && !anteriorNivel) return
       visibles.length=n
-      if(paseo) paseo.evitarCruces(visibles,(x,z)=>paso.libre(x,z),tiempo,quieto,soporte)
+      if(paseo) paseo.evitarCruces(visibles,(x,z)=>paso.libre(x,z) && (!esperas || esperas.seguro({x,z},e)),tiempo,quieto,soporte)
       const altoPx=globalThis.innerHeight??720
       if(nivel && !carga && visibles.some(v=>altoEnPantalla(v,camera,altoPx)>=100)) cargarPersonas()
       if(!nivel && carga) {
