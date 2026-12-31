@@ -4,7 +4,7 @@
 
 | Revisión | Navegador | Otras comprobaciones |
 |---|---|---|
-| PR con código hacia `main` | Ocho tandas completas | Vitest, build, presupuesto y pytest |
+| PR con código hacia `main`, incluido [el tren](#el-tren) | Ocho tandas completas | Vitest, build, presupuesto y pytest |
 | PR apilado, con el perfil de pila activado | Solo los archivos de prueba que cambia. Ninguno, sin Playwright | Las mismas que para código hacia `main` |
 | PR que solo toca documentación | Sin Playwright | Solo los tests que leen documentación |
 | Push a `main`, manual y nocturna | Seis tandas completas | Suite completa |
@@ -20,6 +20,25 @@ El plan de un push a `main` espera 90 s en una sola máquina, salvo que su conte
 El sello dura 14 días y solo vale si viene de una ejecución de este repositorio que terminó en verde. Si no se puede comprobar, se prueba todo. Una ejecución manual nunca lo usa.
 
 El 31 de diciembre de 2026, 23 de los 29 pushes a `main` repitieron el contenido que acababa de pasar en su PR, con 43,6 de sus 56,4 horas de máquina. De los 45 PR anteriores, 30 se fusionaron antes de que terminara su CI, que gastó otras 86 horas después de la fusión.
+
+## El tren
+
+Una pila se prueba y se fusiona entera, con una sola suite completa. El número es el del último PR de la pila. Necesita `gh` con sesión iniciada y git 2.38 o posterior.
+
+```sh
+node tools/ci/tren.mjs 1235              # ensaya: qué PR entran, qué le falta a cada uno y dónde chocan
+node tools/ci/tren.mjs 1235 --armar      # junta la pila en la rama tren/1235 y abre su PR en borrador
+node tools/ci/tren.mjs 1235 --fusionar   # con «resultado para main» en verde, fusiona todo
+```
+
+- **Armar** fusiona cada rama sobre `main`, en orden, y sube solo la rama del tren. No toca las ramas de la pila ni el directorio de trabajo. Si después cambia un PR, repetirlo suma lo nuevo y vuelve a correr el CI. Si nada cambió, no corre nada. Con varios números junta varias pilas o PR sueltos.
+- **Un choque con `main`** se resuelve una sola vez, en la rama del tren. El comando da los pasos.
+- **Si el CI falla**, se arregla en el PR que corresponde y se arma de nuevo. Una tanda que agotó el tiempo se repite con `gh run rerun <id> --failed`, sin subir otro commit.
+- **Fusionar** exige que cada PR esté completo (calidad y hilos), que el tren lleve su última versión y que el CI esté en verde. Pasa todas las bases a `main` y fusiona el tren con un commit de fusión. GitHub marca cada PR como fusionado, porque su última versión ya está en `main`.
+
+**Nunca squash ni rebase en un PR que tiene otro encima.** Los dos copian los cambios en un commit nuevo que la rama de arriba no conoce, y git encuentra lo mismo hecho dos veces. Por eso chocaron los #1216, #1217, #1224, #1225, #1226 y #1228. En esa misma pila, ningún PR chocó después de un commit de fusión.
+
+La [cola de fusión](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request-with-a-merge-queue) de GitHub haría algo parecido, pero solo existe en repositorios de organizaciones. Sus [pilas de PR](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests) piden una historia lineal, es decir, reescribir ramas ya publicadas.
 
 ## Cuándo se puede fusionar
 
