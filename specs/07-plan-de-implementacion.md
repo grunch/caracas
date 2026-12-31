@@ -750,7 +750,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
 | T82.V07.1 | [Abrir las copas propias de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1144) | V06 | Cada copa deja ver cielo sin duplicar el arbolado del jardín | 🔄 PR #1211 |
-| T82.V07.2 | [Integrar hojas, césped y sombra de las jardineras](https://github.com/grunch/caracas/issues/1145) | T82.V07.1 | La luz atraviesa grupos de hojas y el césped respeta los bordillos | 🔄 PR #1211 |
+| T82.V07.2 | [Integrar hojas, césped y sombra de las jardineras](https://github.com/grunch/caracas/issues/1145) | T82.V07.1 | La luz atraviesa grupos de hojas y el césped respeta los bordillos | 🔄 PR #1212 |
 | T82.V07.3 | [Anclar zapatos, patas y bases con sombra de contacto](https://github.com/grunch/caracas/issues/1146) | V06 | El contacto acompaña al pie sin halos ni sombras a través del piso | ⏳ |
 | T82.V07.4 | [Evaluar sombras locales de actores en Alto](https://github.com/grunch/caracas/issues/1147) | T82.V07.3 | Se documenta el beneficio o descarte y no se rehace el mapa global por pose | ⏳ |
 | T82.V07.5 | [Equilibrar la luz de piel, tela y materiales de la plaza](https://github.com/grunch/caracas/issues/1148) | T82.V07.2, T82.V07.4 | Cuatro orientaciones conservan cal, tela y metal con un solo ajuste de color | ⏳ |
