@@ -730,16 +730,16 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | 🔄 PR #1198 |
-| T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | ⏳ |
-| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ⏳ |
-| T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | ⏳ |
+| T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | ✅ PR #1198 |
+| T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | 🔄 PR #1202 |
+| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | 🔄 PR #1200 |
+| T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | 🔄 PR #1201 |
 
 ### [V06 · Losas, frisos, aberturas y fachadas del piloto](https://github.com/grunch/caracas/issues/1108)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | ⏳ |
+| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | 🔄 PR #1203 |
 | T82.V06.2 | [Dar escala al damero, las juntas y los bordes del jardín](https://github.com/grunch/caracas/issues/1140) | T82.V06.1 | El damero entra desde 1911 sin vibración ni relieve de friso | ⏳ |
 | T82.V06.3 | [Localizar el desgaste del friso y de los zócalos](https://github.com/grunch/caracas/issues/1141) | T82.V06.1 | La pátina sigue el frente y evita zonas incompatibles | ⏳ |
 | T82.V06.4 | [Dar profundidad a puertas, ventanas y balcones](https://github.com/grunch/caracas/issues/1142) | T82.V06.3 | La profundidad se conserva al pasar de largo sin duplicar balcones | ⏳ |

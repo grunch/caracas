@@ -1,3 +1,6 @@
+import { conversar } from './charla.js'
+import { prepararAsiento, reservar, sentarse } from './asiento.js'
+import { evitarCruces } from './vecinos.js'
 import { anclajesDeBanco } from '../../hitos/datos/plaza-bolivar.js'
 
 // Los accesos salen del paseo a más de 2,5 m de su eje y terminan a 75 cm
@@ -62,26 +65,33 @@ function prepararRuta(a) {
     viraje: [curva, Math.PI, -curva, Math.PI][i],
     segundos: r.largo / velocidad + 2.5,
   }))
-  const periodo = tramos.reduce((s, r) => s + r.segundos, 0)
+  const visita = prepararAsiento(a, tramos[2])
+  visita.ida.entrada = entrada
+  const periodo = tramos[0].segundos + visita.total + tramos[3].segundos
   const inicio = tramos[0].segundos - (k * 3.73 + 8) % (tramos[1].segundos * 2)
-  return { tramos, periodo, inicio }
+  return { tramos, periodo, inicio, visita }
 }
 
-function pose(a, t, caminar) {
-  if (!a.ruta) return caminar(a, t)
-  const { periodo, inicio, tramos } = a.ruta
-  let u = (t + inicio) % periodo
-  for (const tramo of tramos) {
-    if (u < tramo.segundos) return caminar(tramo, t, u)
-    u -= tramo.segundos
-  }
-  return caminar(tramos[0], t, 0)
+function relojDeVisita(a, t) {
+  const { inicio, periodo, tramos } = a.ruta
+  return (t + inicio) % periodo - tramos[0].segundos
+}
+
+function visitar(a, t, caminar) {
+  const { visita, tramos } = a.ruta
+  const u = relojDeVisita(a, t)
+  if (u < 0) return caminar(tramos[0], t, u + tramos[0].segundos)
+  if (u < visita.total) return sentarse(a, u, caminar, t)
+  return caminar(tramos[3], t, u - visita.total)
 }
 
 // Un caminante de cada paseo cardinal puede desviarse. Conserva su identidad.
 // No se agrega población a la plaza ni se cambia el trayecto de referencia (k=0).
 const paseos = new Map([[1, [1, 5]], [2, [4, 6]], [6, [3, 7]], [9, [0, 2]]])
 export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
+  function pose(a, t, caminar) {
+    return a.ruta ? visitar(a, t, caminar) : conversar(a, caminar(a,t), t, semilla)
+  }
   const presentes = new Set(visibles.map(v => v.a))
   const rutas = destinos(epoca)
   const candidatas = base.map(a => {
@@ -93,11 +103,11 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
     return visitante
   })
   let anterior, lista
-  function recorridos(paso) {
+  function validar(paso, reanudar) {
     if (!paso || !rutas.length) return base
     // El módulo puede llegar cuando ya hay actores en pantalla. Terminar
     // su trayecto simple hasta que dejen de verse antes de cambiarlo.
-    for (const a of presentes) if (!visibles.some(v => v.a === a)) {
+    for (const a of presentes) if (!reanudar && !visibles.some(v => v.a === a)) {
       presentes.delete(a)
       anterior = undefined
     }
@@ -106,7 +116,7 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
     const nuevas = []
     for (const [i, a] of candidatas.entries()) {
       if (presentes.has(base[i])) nuevas.push(base[i])
-      else if (!a.plaza || transitable(a, paso, mundo)) nuevas.push(a)
+      else if (!a.plaza || transitable(a.ruta.visita.ida, paso, mundo)) nuevas.push(a)
       // Al aparecer un obstáculo, retirar el ramal completo. Nunca saltar
       // al otro lado de una barrera en mitad de una visita.
       else if (!lista || lista.includes(base[i])) nuevas.push(base[i])
@@ -114,5 +124,22 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
     lista = nuevas
     return lista
   }
-  return { recorridos, pose }
+  const reservas = new Map()
+  const visitas = []
+  function recorridos(paso, t = 0, reanudar = false) {
+    const validos = validar(paso, reanudar)
+    visitas.length = 0
+    for (const a of validos) if (a.ruta) {
+      const u = relojDeVisita(a, t)
+      if (u >= 0 && u < a.ruta.visita.total) visitas.push(a)
+    }
+    reservar(reservas, visitas)
+    if (reservas.size === visitas.length) return validos
+    return validos.filter(a => !visitas.includes(a) || reservas.get(a.plaza.id) === a)
+  }
+  function liberar() {
+    reservas.clear()
+    visitas.length = 0
+  }
+  return { recorridos, pose, evitarCruces, reservas, liberar }
 }
