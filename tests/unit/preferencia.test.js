@@ -72,3 +72,12 @@ test('solo persiste una elección explícita válida, sin contaminar el resto de
   expect(leerPreferencia(privado)).toBe('auto')
   expect(guardarPreferencia(privado, 'alto')).toBe(false)
 })
+
+test('al adaptar la cadencia se distinguen motivo y techo sin afectar al modo manual', () => {
+  const ajuste = { recomendado: 'medio', motivoAutomatico: 'Ajuste por fluidez' }
+  expect(decidir({ ...ajuste, preferencia: 'auto' })).toMatchObject({
+    efectivo: 'medio', techo: 'alto', motivo: 'Ajuste por fluidez',
+  })
+  expect(decidir({ ...ajuste, preferencia: 'auto', ahorrarDatos: true }).motivo).toBe('Ahorro de datos activo')
+  expect(decidir({ ...ajuste, preferencia: 'medio' }).motivo).toBe('')
+})

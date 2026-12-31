@@ -138,3 +138,32 @@ test('una reducción aislada o 30 fps regulares a escala menor conservan el nive
     }
   }
 })
+
+test('solo una subida fallida prolonga la espera, no dos bajadas seguidas',()=>{
+  const a=crearAutomatico('alto')
+  const medir=(t,ms)=>a.medir({p50:ms,p90:ms,nitida:true},t,{techo:'alto'})
+  for(let t=3000;t<=12000;t+=3000)medir(t,45)
+  expect(a.estado()).toMatchObject({nivel:'bajo',espera:42000})
+  for(let t=15000;t<=54000;t+=3000)medir(t,16)
+  expect(a.estado().nivel).toBe('medio')
+  medir(57000,45)
+  medir(60000,45)
+  expect(a.estado()).toMatchObject({nivel:'bajo',espera:120000})
+})
+test('la sobrecarga continua por encima de 250 ms produce ventanas, una pausa aislada se descarta',()=>{
+  const a=crearAutomatico('alto')
+  const v=crearVentanas(a.limpiar)
+  let t=0
+  const medir=(ms,estado=visita)=>{
+    const m=v.cuadro(t+=ms,estado)
+    if(m)a.medir(m,t,{techo:'alto'})
+  }
+  medir(16)
+  for(let i=0;i<20;i++){medir(300);medir(16)}
+  expect(v.estado().ultima).toBeNull()
+  for(let i=0;i<30;i++){medir(260,{...visita,visible:false});medir(260)}
+  expect(v.estado().ultima).toBeNull()
+  for(let i=0;i<60;i++)medir(260)
+  expect(v.estado().ultima).toMatchObject({p90:260})
+  expect(a.estado().nivel).toBe('bajo')
+})
