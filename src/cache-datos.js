@@ -48,7 +48,7 @@ export function claseDePedido({ url, metodo = 'GET', navegacion = false }, { rai
 // El servidor ya necesita la ruta para leer el manifiesto. Resolver la URL una sola vez.
 function claseDeRuta(ruta, navegacion, huellas) {
   if (ruta === null) return null
-  if (navegacion) return 'pagina'
+  if (navegacion || ruta === 'negrunch.jpg') return 'pagina'
   if (ruta === RUTA_MANIFIESTO) return 'manifiesto'
   if (ruta.startsWith('assets/')) return 'app'
   if (huellas?.has(ruta)) return 'dato'
@@ -256,7 +256,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         const ruta = rutaEnElSitio(url, raiz)
         const clase = claseDeRuta(ruta, false, huellas)
         let d
-        if (clase === 'app') d = app(url, url)
+        if (clase === 'app' || ruta === '' || ruta === 'index.html' || ruta === 'negrunch.jpg') d = app(url, url)
         else if (clase === 'dato') {
           d = dato(url, ruta, huellas.get(ruta))
         } else continue

@@ -15,6 +15,7 @@ async function iniciar(p,url){
   await ponerModo(p,'color')
   await ponerEpocaDeToma(p,{año:1911},sitio)
   await ponerCamara(p,banco)
+  await p.waitForFunction(()=>!!window.lab?.selectorDetalle)
   await p.evaluate(()=>{
     window.lab.detalleColonial.fijarTiempo(14)
     window.lab.selectorDetalle.actualizar({
@@ -63,7 +64,7 @@ test('el fallo de la figura articulada mantiene los peatones sencillos y la sali
 test('la pérdida del contexto conserva la elección pero baja el techo del equipo',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(navigator,'deviceMemory',{value:8}))
   await page.goto('/'+parametros)
-  await page.waitForFunction(()=>window.lab?.ready && window.lab?.casasListas)
+  await page.waitForFunction(()=>window.lab?.ready && window.lab?.casasListas && !!window.lab?.nivelDetalle)
   await elegir(page,'alto')
   for(const perfil of ['liviano','minimo']){
     await Promise.all([page.waitForEvent('load'),page.evaluate(()=>{
@@ -72,7 +73,7 @@ test('la pérdida del contexto conserva la elección pero baja el techo del equi
       r.domElement.addEventListener('webglcontextlost',()=>setTimeout(()=>extension.restoreContext(),50),{once:true})
       extension.loseContext()
     })])
-    await page.waitForFunction(()=>window.lab?.ready && window.lab?.casasListas)
+    await page.waitForFunction(()=>window.lab?.ready && window.lab?.casasListas && !!window.lab?.nivelDetalle)
     const d=await page.evaluate(()=>window.lab.nivelDetalle)
     expect(d.preferencia).toBe('alto')
     expect(d.perfil).toBe(perfil)
