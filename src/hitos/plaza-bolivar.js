@@ -2,7 +2,7 @@ import {crearPlazaBolivar} from './plaza-bolivar-modelo.js'
 import {DETALLE_ZONA, ESTATUA_LEJOS, MAT} from './lienzo.js'
 
 const SUPERFICIES = Object.freeze({
-  liston: MAT.LISTON, hierro: MAT.HIERRO, bronce: MAT.BRONCE, base: MAT.BASE_PETREA, cristal: MAT.CRISTAL, losa: MAT.LOSA,
+  copa: MAT.COPA_PLAZA, liston: MAT.LISTON, hierro: MAT.HIERRO, bronce: MAT.BRONCE, base: MAT.BASE_PETREA, cristal: MAT.CRISTAL, losa: MAT.LOSA,
   tierra: MAT.TIERRA_PLAZA, lona: MAT.TOLDO, madera: MAT.MADERA, piedra: MAT.PIEDRA, cal: MAT.CAL, cesped: MAT.CESPED,
 })
 

@@ -19,6 +19,7 @@ export const reflejoDeHito = /* glsl */ `
     return -1.;
   }
   vec2 acabadoHito(vec3 tonoBase) {
+    if (${es('COPA_PLAZA')}) return vec2(.76,.94);
     if (${es('TEJA')}) return ${rango('teja')};
     if (${es('VANO')}) return tonoBase.b>tonoBase.r ? ${rango('vidrio')} : ${rango('madera')};
     if (${es('MADERA')}) return ${rango('madera')};

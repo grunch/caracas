@@ -54,3 +54,12 @@ test('el friso no se aplica a la losa ni a los metales y cada acabado tiene rugo
   }
   expect(new Set(Object.values(MAT)).size).toBe(Object.keys(MAT).length)
 })
+
+test('las tres copas de época conservan dieciséis árboles de cinco racimos cada uno',()=>{
+  expect(MAT.COPA_PLAZA).toBeGreaterThan(MAT.LOSA)
+  for(const parte of plazaBolivar.partes.filter(p=>p.capa==='arbolado')){
+    const n=contar(parte)
+    expect(n(MAT.COPA_PLAZA)).toBe(16*5)
+    expect(n(MAT.LISO)).toBe(16*6)
+  }
+})

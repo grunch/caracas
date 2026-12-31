@@ -731,25 +731,25 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
 | T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | ✅ PR #1198 |
-| T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | 🔄 PR #1202 |
-| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | 🔄 PR #1200 |
-| T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | 🔄 PR #1201 |
+| T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | ✅ PR #1202 |
+| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ✅ PR #1200 |
+| T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | ✅ PR #1201 |
 
 ### [V06 · Losas, frisos, aberturas y fachadas del piloto](https://github.com/grunch/caracas/issues/1108)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | 🔄 PR #1203 |
-| T82.V06.2 | [Dar escala al damero, las juntas y los bordes del jardín](https://github.com/grunch/caracas/issues/1140) | T82.V06.1 | El damero entra desde 1911 sin vibración ni relieve de friso | 🔄 PR #1204 |
-| T82.V06.3 | [Localizar el desgaste del friso y de los zócalos](https://github.com/grunch/caracas/issues/1141) | T82.V06.1 | La pátina sigue el frente y evita zonas incompatibles | 🔄 PR #1205 |
-| T82.V06.4 | [Dar profundidad a puertas, ventanas y balcones](https://github.com/grunch/caracas/issues/1142) | T82.V06.3 | La profundidad se conserva al pasar de largo sin duplicar balcones | 🔄 PR #1207 |
-| T82.V06.5 | [Resolver el encuentro entre calle, acera y fachada](https://github.com/grunch/caracas/issues/1143) | T82.V06.2, T82.V06.4 | Las seis épocas conservan accesos, rieles y calzadas libres | 🔄 PR #1208 |
+| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | ✅ PR #1203 |
+| T82.V06.2 | [Dar escala al damero, las juntas y los bordes del jardín](https://github.com/grunch/caracas/issues/1140) | T82.V06.1 | El damero entra desde 1911 sin vibración ni relieve de friso | ✅ PR #1204 |
+| T82.V06.3 | [Localizar el desgaste del friso y de los zócalos](https://github.com/grunch/caracas/issues/1141) | T82.V06.1 | La pátina sigue el frente y evita zonas incompatibles | ✅ PR #1205 |
+| T82.V06.4 | [Dar profundidad a puertas, ventanas y balcones](https://github.com/grunch/caracas/issues/1142) | T82.V06.3 | La profundidad se conserva al pasar de largo sin duplicar balcones | ✅ PR #1207 |
+| T82.V06.5 | [Resolver el encuentro entre calle, acera y fachada](https://github.com/grunch/caracas/issues/1143) | T82.V06.2, T82.V06.4 | Las seis épocas conservan accesos, rieles y calzadas libres | ✅ PR #1208 |
 
 ### [V07 · Vegetación, contactos y luz compartida](https://github.com/grunch/caracas/issues/1109)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V07.1 | [Abrir las copas propias de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1144) | V06 | Cada copa deja ver cielo sin duplicar el arbolado del jardín | ⏳ |
+| T82.V07.1 | [Abrir las copas propias de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1144) | V06 | Cada copa deja ver cielo sin duplicar el arbolado del jardín | 🔄 PR #1211 |
 | T82.V07.2 | [Integrar hojas, césped y sombra de las jardineras](https://github.com/grunch/caracas/issues/1145) | T82.V07.1 | La luz atraviesa grupos de hojas y el césped respeta los bordillos | ⏳ |
 | T82.V07.3 | [Anclar zapatos, patas y bases con sombra de contacto](https://github.com/grunch/caracas/issues/1146) | V06 | El contacto acompaña al pie sin halos ni sombras a través del piso | ⏳ |
 | T82.V07.4 | [Evaluar sombras locales de actores en Alto](https://github.com/grunch/caracas/issues/1147) | T82.V07.3 | Se documenta el beneficio o descarte y no se rehace el mapa global por pose | ⏳ |
