@@ -1,3 +1,24 @@
+// Solo los cambios de vista cuentan como movimiento. El panel de medida,
+// los servicios y la llegada de recursos también solicitan cuadros en reposo.
+export function detectarMovimiento() {
+  let posicion, rotacion, zoom, fov
+  return camara => {
+    const cambio = !!posicion && (posicion.distanceToSquared(camara.position) > 1e-12 ||
+      1 - Math.abs(rotacion.dot(camara.quaternion)) > 1e-12 ||
+      zoom !== camara.zoom || fov !== camara.fov)
+    if (!posicion) {
+      posicion = camara.position.clone()
+      rotacion = camara.quaternion.clone()
+    } else {
+      posicion.copy(camara.position)
+      rotacion.copy(camara.quaternion)
+    }
+    zoom = camara.zoom
+    fov = camara.fov
+    return cambio
+  }
+}
+
 // El reloj avanza únicamente con dibujos reales. Un intervalo largo se
 // informa aparte y corta la ventana para que no fuerce un cambio de nivel.
 export function crearVentanas(alDescartar=()=>{}) {

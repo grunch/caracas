@@ -58,3 +58,20 @@ test('una interrupción del paseo descarta las ventanas rápidas previas',()=>{
   tramo(1)
   expect(auto.estado()).toMatchObject({nivel:'bajo',buenas:1})
 })
+test('redibujar la cámara inmóvil con el panel de medición sigue siendo reposo',async()=>{
+  const { detectarMovimiento }=await import('../../src/graficos/automatico.js')
+  const { PerspectiveCamera }=await import('three')
+  const camara=new PerspectiveCamera()
+  const cambia=detectarMovimiento()
+  const v=crearVentanas()
+  for(let i=0;i<300;i++)v.cuadro(i*16,{...visita,movimiento:cambia(camara)})
+  expect(v.estado().ultima).toBeNull()
+  expect(v.estado().descartes.reposo).toBe(300)
+  camara.position.x+=.03
+  expect(cambia(camara)).toBe(true)
+  expect(cambia(camara)).toBe(false)
+  camara.rotateY(.01)
+  expect(cambia(camara)).toBe(true)
+  camara.zoom+=.1
+  expect(cambia(camara)).toBe(true)
+})
