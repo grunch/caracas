@@ -70,3 +70,19 @@ test('el ensayo urbano descarta el jardín lejano y solo conserva ramillas próx
   observar(2,-990,-140)
   expect(grupo.children).toHaveLength(0)
 })
+
+test('las caras iluminadas coinciden con las normales de cada hoja',async()=>{
+  const {Vector3}=await import('three')
+  const grupo=new Group()
+  const copa=crearCopas(grupo,{x:0,z:0},0)
+  copa.actualizar(4,2,()=>0)
+  const {attributes,index}=grupo.children[0].geometry
+  const vertice=i=>new Vector3().fromBufferAttribute(attributes.position,index.getX(i))
+  for(let i=0;i<index.count;i+=3){
+    const a=vertice(i)
+    const frente=vertice(i+1).sub(a).cross(vertice(i+2).sub(a))
+    const normal=new Vector3().fromBufferAttribute(attributes.normal,index.getX(i))
+    expect(frente.dot(normal)).toBeGreaterThan(0)
+  }
+  copa.liberar()
+})
