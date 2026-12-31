@@ -1,3 +1,4 @@
+import { conversar } from './charla.js'
 import { prepararAsiento, reservar, sentarse } from './asiento.js'
 import { evitarCruces } from './vecinos.js'
 import { anclajesDeBanco } from '../../hitos/datos/plaza-bolivar.js'
@@ -76,8 +77,7 @@ function relojDeVisita(a, t) {
   return (t + inicio) % periodo - tramos[0].segundos
 }
 
-function pose(a, t, caminar) {
-  if (!a.ruta) return caminar(a, t)
+function visitar(a, t, caminar) {
   const { visita, tramos } = a.ruta
   const u = relojDeVisita(a, t)
   if (u < 0) return caminar(tramos[0], t, u + tramos[0].segundos)
@@ -89,6 +89,9 @@ function pose(a, t, caminar) {
 // No se agrega población a la plaza ni se cambia el trayecto de referencia (k=0).
 const paseos = new Map([[1, [1, 5]], [2, [4, 6]], [6, [3, 7]], [9, [0, 2]]])
 export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
+  function pose(a, t, caminar) {
+    return a.ruta ? visitar(a, t, caminar) : conversar(a, caminar(a,t), t, semilla)
+  }
   const presentes = new Set(visibles.map(v => v.a))
   const rutas = destinos(epoca)
   const candidatas = base.map(a => {
@@ -100,11 +103,11 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
     return visitante
   })
   let anterior, lista
-  function validar(paso) {
+  function validar(paso, reanudar) {
     if (!paso || !rutas.length) return base
     // El módulo puede llegar cuando ya hay actores en pantalla. Terminar
     // su trayecto simple hasta que dejen de verse antes de cambiarlo.
-    for (const a of presentes) if (!visibles.some(v => v.a === a)) {
+    for (const a of presentes) if (!reanudar && !visibles.some(v => v.a === a)) {
       presentes.delete(a)
       anterior = undefined
     }
@@ -123,8 +126,8 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
   }
   const reservas = new Map()
   const visitas = []
-  function recorridos(paso, t = 0) {
-    const validos = validar(paso)
+  function recorridos(paso, t = 0, reanudar = false) {
+    const validos = validar(paso, reanudar)
     visitas.length = 0
     for (const a of validos) if (a.ruta) {
       const u = relojDeVisita(a, t)

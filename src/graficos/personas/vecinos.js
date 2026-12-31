@@ -40,8 +40,9 @@ function objetivo(v, celdas, cos, sen, vecinos) {
 // La persona que motiva la maniobra no es la única que cuenta. Proyectar
 // el desvío sobre la línea de centros de cada par. Dos caminantes pueden
 // gastar como máximo la mitad del margen cada uno, sin depender del orden.
-function invade(v, vecinos, x, z) {
+function invade(v, vecinos, x, z, soloFijos = false) {
   for (const otro of vecinos) {
+    if (soloFijos && !fijo(otro)) continue
     const dx = otro.origenX - v.origenX, dz = otro.origenZ - v.origenZ
     const acerca = x * dx + z * dz
     if (acerca <= 1e-9) continue
@@ -84,7 +85,11 @@ export function evitarCruces(lista, libre, t, captura = false, soporte) {
       x = dx + (x - dx) * f
       z = dz + (z - dz) * f
     }
-    if (fijo(v) || ((x || z) && (invade(v, vecinos, x, z) || !libre(v.origenX + x, v.origenZ + z)))) x = z = 0
+    // Al cruzarse dos caminantes la línea de centros puede invertir el
+    // signo en un cuadro. Frenar hacia la nueva meta sin cortar de golpe
+    // el desvío anterior. Conservar el límite duro ante puestos y obstáculos.
+    if (fijo(v) || ((x || z) && (invade(v, vecinos, x, z, true) ||
+      !libre(v.origenX + x, v.origenZ + z)))) x = z = 0
     if (!captura) historial.set(v.a, { t, x, z })
     v.x = v.origenX + x
     v.z = v.origenZ + z
