@@ -1,0 +1,46 @@
+import { expect,test } from 'vitest'
+import { evitarCruces } from '../../../src/graficos/personas/vecinos.js'
+
+function pareja(){
+  return [0,1].map(i=>({a:{k:4+i,tipo:'persona',largo:10},x:0,z:i*.46,giro:i*Math.PI,pose:{paso:.2}}))
+}
+test('dos vecinos que se cruzan se separan por su derecha con velocidad acotada',()=>{
+  const lista=pareja()
+  for(let i=0;i<45;i++) {
+    const anterior=lista.map(v=>v.x)
+    lista.forEach(v=>{v.x=0})
+    evitarCruces(lista,()=>true,i/60)
+    for(let j=0;j<2;j++)expect(Math.abs(lista[j].x-anterior[j])).toBeLessThan(.012)
+  }
+  expect(lista[0].x-lista[1].x).toBeGreaterThan(.48)
+})
+test('con un obstáculo y sin ruta, no se cruza el borde',()=>{
+  const lista=pareja()
+  for(let i=0;i<10;i++)evitarCruces(lista,()=>false,i/30)
+  expect(lista.map(v=>v.x)).toEqual([0,0])
+})
+
+test('redibujar la misma pose por una carga no acumula la separación',()=>{
+  const lista=pareja()
+  evitarCruces(lista,()=>true,1)
+  evitarCruces(lista,()=>true,1.1)
+  const antes=lista.map(v=>[v.x,v.z])
+  expect(antes[0][0]).toBeGreaterThan(0)
+  for(let i=0;i<4;i++)evitarCruces(lista,()=>true,1.1)
+  expect(lista.map(v=>[v.x,v.z])).toEqual(antes)
+})
+
+test('un peatón quieto conserva el puesto y el caminante le cede espacio',()=>{
+  const lista=pareja()
+  lista[1].a.largo=0
+  for(let i=0;i<90;i++) evitarCruces(lista,()=>true,i/60)
+  expect(lista[1].x).toBe(0)
+  expect(Math.abs(lista[0].x)).toBeGreaterThanOrEqual(.53)
+})
+test('el orden de llegada no altera el cruce ni entrega un desvío de otra época',()=>{
+  const una=pareja(), otra=pareja().reverse()
+  for(let i=0;i<90;i++) for(const grupo of [una,otra]) evitarCruces(grupo,()=>true,i/60)
+  expect(una.map(v=>v.x)).toEqual(otra.reverse().map(v=>v.x))
+  evitarCruces(una,()=>false,0)
+  expect(una.map(v=>v.x)).toEqual([0,0])
+})
