@@ -4,6 +4,9 @@
  * cartel de carga pasa a ser un aviso persistente con la salida: los planos de cada época como imágenes y el
  * catálogo de mapas con sus fuentes. Los controles del 3D se apagan (index.html, `body.sin-webgl`); el «Acerca»,
  * con las fuentes y licencias, sigue a mano.
+ *
+ * Lo primero que se propone es reiniciar el navegador: si el proceso de la GPU se cae varias veces, por la página que
+ * sea, Chromium lo deja con `--use-gl=disabled` hasta que se cierra, y recargar no lo devuelve.
  */
 
 export const CATALOGO_URL = 'https://github.com/grunch/caracas/blob/main/fuentes/CATALOGO.md'
@@ -13,8 +16,12 @@ const LADO_MAXIMO = 4096 // el «grande» de una época es de 8192 px de lado: d
 
 export const TEXTO_SIN_WEBGL = Object.freeze({
   titulo: 'Tu navegador no puede mostrar la ciudad en 3D',
-  detalle: 'Este sitio levanta la ciudad con WebGL y aquí no se pudo encender. Prueba en otro navegador, ' +
-    'activa la aceleración por hardware o actualiza los controladores de la tarjeta de video.',
+  detalle: 'Este sitio levanta la ciudad con WebGL y aquí no se pudo encender.',
+  reinicio: 'Si antes te funcionaba, cierra el navegador por completo, con todas sus ventanas, y ábrelo de nuevo: ' +
+    'cuando la tarjeta de video falla varias veces, el navegador apaga el 3D hasta que lo reinicias, y recargar la ' +
+    'página no alcanza. En Chrome o Chromium también puedes escribir chrome://restart en la barra de direcciones.',
+  otros: 'Si sigue igual, activa la aceleración por hardware, actualiza los controladores de la tarjeta de video o ' +
+    'prueba en otro navegador.',
   salida: 'Mientras tanto, puedes ver los planos como imágenes:',
   catalogo: 'El catálogo de mapas, con la fuente y la licencia de cada uno',
 })
@@ -56,12 +63,12 @@ export function mostrarSinWebgl({ doc = document, pedirIndice = async () => null
   doc.body.classList.add('sin-webgl')
   const aviso = doc.getElementById('loading')
   const titulo = Object.assign(doc.createElement('p'), { className: 'titulo', textContent: TEXTO_SIN_WEBGL.titulo })
-  const detalle = Object.assign(doc.createElement('p'), { textContent: TEXTO_SIN_WEBGL.detalle })
-  const salida = Object.assign(doc.createElement('p'), { textContent: TEXTO_SIN_WEBGL.salida })
+  const parrafos = ['detalle', 'reinicio', 'otros', 'salida']
+    .map((clave) => Object.assign(doc.createElement('p'), { textContent: TEXTO_SIN_WEBGL[clave] }))
   const lista = doc.createElement('ul')
   ponerEnlaces(doc, lista, enlacesSinWebgl(null))
   const hoja = Object.assign(doc.createElement('div'), { className: 'panel sin-webgl' })
-  hoja.append(titulo, detalle, salida, lista)
+  hoja.append(titulo, ...parrafos, lista)
   aviso.setAttribute('role', 'alert') // ya no es un estado pasajero: es un error que se queda
   aviso.replaceChildren(hoja)
   return Promise.resolve()
