@@ -1,3 +1,4 @@
+import { altoEnPantalla } from './personas/proyeccion.js'
 import { Frustum, Matrix4, Sphere } from 'three'
 import { plazaBolivar } from '../hitos/datos/plaza-bolivar.js'
 import { MARCO_LA_GUAIRA } from '../hitos/datos/estaciones.js'
@@ -117,7 +118,20 @@ const pisosPlaza = pisosDeModelos([plazaBolivar])
 const sinPisos = []
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
-  let modelo
+  let modelo, personas, carga, cerrado=false, anteriorNivel=0, refrescar=false
+  const sinPersonas=params.getAll('sinDetalle').includes('personas')
+  function cargarPersonas(){
+    if(carga) return
+    const solicitud=import('./personas/instancias.js').then(({crearPaseantes})=>{
+      if(cerrado || carga!==solicitud) return
+      personas=crearPaseantes(grupo)
+      refrescar=true
+      pedirCuadro(2)
+    }).catch(e=>{
+      if(!cerrado && carga===solicitud) console.warn('Se mantienen las figuras simples',e)
+    })
+    carga=solicitud
+  }
   const quieto=['quieto','capture','vitrina'].some(p=>params.has(p))
   const marcos=[plazaBolivar,MARCO_LA_GUAIRA].map(({x,y,eje:[a,b]})=>({
     ...coords.aMundo(x,y),angulo:Math.atan2(b,a),
@@ -224,14 +238,25 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         }
         if(n&&activo) pedirCuadro(1)
       }
-      if(!cambio && visibles.length===n) return
+      const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
+      if(!cambio && visibles.length===n && !refrescar && !nivel && !anteriorNivel) return
       visibles.length=n
+      const altoPx=globalThis.innerHeight??720
+      if(nivel && !carga && visibles.some(v=>altoEnPantalla(v,camera,altoPx)>=100)) cargarPersonas()
+      if(!nivel && carga) {
+        personas?.liberar()
+        personas=null
+        carga=null
+      }
+      anteriorNivel=nivel
+      refrescar=false
+      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel)
       modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)
-        modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
+        if(!reemplazos?.has(a)) modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
       modelo.terminar()
     },
-    liberar(){modelo?.liberar()},
+    liberar(){cerrado=true;personas?.liberar();modelo?.liberar()},
   }
 }

@@ -1,0 +1,125 @@
+import { altoEnPantalla, tallaDe } from './proyeccion.js'
+import {
+  Color, DataTexture, FloatType, InstancedBufferAttribute, InstancedMesh,
+  Matrix4, MeshStandardMaterial, RGBAFormat, Vector3,
+} from 'three'
+import { atuendo } from '../figuras.js'
+import { silueta, HUESOS, ZONA } from './siluetas.js'
+import { tonos, vestir } from './vestuario.js'
+import { crearMarcha } from './marcha.js'
+import { poseHumana } from './ciclos.js'
+
+const partes=['piel','pelo','saco','pantalon','camisa','sombrero']
+const columnas=4*HUESOS.length+partes.length
+const maximo=12
+
+function materialDe(matrices) {
+  const material=new MeshStandardMaterial({ vertexColors:true, metalness:0 })
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.posesPaseo={value:matrices}
+    shader.vertexShader=/* glsl */`
+      uniform highp sampler2D posesPaseo;
+      attribute float zona, acabado, filaPaseo;
+      attribute vec2 hueso, peso;
+      varying float matePaseo;
+      vec4 leerPaseo(int col) {
+        return texelFetch(posesPaseo,ivec2(col,int(filaPaseo)),0);
+      }
+      mat4 matrizPaseo(float id) {
+        int i=int(id)*4;
+        return mat4(leerPaseo(i),leerPaseo(i+1),leerPaseo(i+2),leerPaseo(i+3));
+      }
+    `+shader.vertexShader.replace('#include <beginnormal_vertex>',/* glsl */`
+      mat4 pielPaseo=matrizPaseo(hueso.x)*peso.x+matrizPaseo(hueso.y)*peso.y;
+      vec3 objectNormal=transpose(inverse(mat3(pielPaseo)))*normal;
+      matePaseo=acabado;
+      if (zona<4.) vColor.rgb*=leerPaseo(${4*HUESOS.length}+int(zona)).rgb;
+      if (zona==${ZONA.camisa}.) vColor.rgb=leerPaseo(${4*HUESOS.length+4}).rgb;
+      if (zona==${ZONA.sombrero}.) vColor.rgb=leerPaseo(${4*HUESOS.length+5}).rgb*(normal.y<0. ? .75 : 1.);
+    `).replace('#include <begin_vertex>','vec3 transformed=(pielPaseo*vec4(position,1.)).xyz;')
+    shader.fragmentShader='varying float matePaseo;\n'+shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>','float roughnessFactor=matePaseo;')
+  }
+  return material
+}
+
+export function crearPaseantes(grupo) {
+  const datos=new Float32Array(maximo*columnas*4)
+  const textura=new DataTexture(datos,columnas,maximo,RGBAFormat,FloatType)
+  const material=materialDe(textura)
+  let calidad
+  const marcha=crearMarcha()
+  const lotes=new Map(), anteriores=new Set()
+  const matriz=new Matrix4(), escala=new Vector3(), color=new Color()
+  function retirar(){
+    for(const m of lotes.values()){
+      grupo.remove(m)
+      m.dispose()
+      m.geometry.dispose()
+    }
+    lotes.clear()
+    anteriores.clear()
+    marcha.liberar()
+  }
+  function lote(falda,alto) {
+    const id=Number(falda)+2*Number(alto)
+    if(!lotes.has(id)) {
+      const g=silueta(falda,alto)
+      vestir(g)
+      g.setAttribute('filaPaseo',new InstancedBufferAttribute(new Float32Array(maximo),1))
+      const m=new InstancedMesh(g,material,maximo)
+      m.count=0
+      m.name='Paseantes '+id
+      m.userData.detalleZona={textura,marcha}
+      m.frustumCulled=false
+      grupo.add(m)
+      lotes.set(id,m)
+    }
+    return lotes.get(id)
+  }
+  return {
+    actualizar(visibles,camara,altoPx,nivel) {
+      if(nivel!==calidad){
+        retirar()
+        calidad=nivel
+      }
+      const lista=[]
+      for(const actor of visibles) {
+        const {a}=actor
+        const px=altoEnPantalla(actor,camara,altoPx)
+        const cerca=anteriores.has(a)
+        if(px>=(cerca?80:100))lista.push({actor,talla:tallaDe(a),orden:px*(cerca?1.1:1)})
+      }
+      lista.sort((a,b)=>b.orden-a.orden)
+      anteriores.clear()
+      for(const m of lotes.values()) m.count=0
+      for(let i=0;i<Math.min(lista.length,nivel*6);i++) {
+        const {actor:{a,pose,x,y,z,giro},talla}=lista[i]
+        const m=lote(a.k%3===1,nivel===2)
+        const base=i*columnas*4
+        const matrices=marcha.leer(pose,a.largo,talla)??poseHumana(pose)
+        for(let j=0;j<matrices.length;j++) matrices[j].toArray(datos,base+j*16)
+        const paleta={...atuendo(a.k,4),pelo:tonos(a.k).pelo}
+        for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-partes.length+j)*4)
+        matriz.makeRotationY(giro).scale(escala.setScalar(talla)).setPosition(x,y,z)
+        m.setMatrixAt(m.count,matriz)
+        m.geometry.attributes.filaPaseo.setX(m.count++,i)
+        anteriores.add(a)
+      }
+      for(const m of lotes.values()) {
+        m.visible=m.count>0
+        if(m.visible) {
+          m.instanceMatrix.needsUpdate=true
+          m.geometry.attributes.filaPaseo.needsUpdate=true
+        }
+      }
+      if(anteriores.size) textura.needsUpdate=true
+      return anteriores
+    },
+    liberar() {
+      retirar()
+      textura.dispose()
+      material.dispose()
+    },
+  }
+}
