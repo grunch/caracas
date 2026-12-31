@@ -739,7 +739,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | ⏳ |
+| T82.V06.1 | [Construir una biblioteca de superficies a escala real](https://github.com/grunch/caracas/issues/1139) | V05 | Cada familia conserva escala, canales y filtrado en el visor | 🔄 PR #1203 |
 | T82.V06.2 | [Dar escala al damero, las juntas y los bordes del jardín](https://github.com/grunch/caracas/issues/1140) | T82.V06.1 | El damero entra desde 1911 sin vibración ni relieve de friso | ⏳ |
 | T82.V06.3 | [Localizar el desgaste del friso y de los zócalos](https://github.com/grunch/caracas/issues/1141) | T82.V06.1 | La pátina sigue el frente y evita zonas incompatibles | ⏳ |
 | T82.V06.4 | [Dar profundidad a puertas, ventanas y balcones](https://github.com/grunch/caracas/issues/1142) | T82.V06.3 | La profundidad se conserva al pasar de largo sin duplicar balcones | ⏳ |

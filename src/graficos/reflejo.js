@@ -74,16 +74,20 @@ export const reflejo = /* glsl */ `
   }
   vec3 luzSuperficie(vec3 base, vec3 n, vec3 v, vec3 solDir, float sombra, vec2 limites, float celda, vec2 p, float fuerza) {
     float variacion = .5+.23*sin(vMundo.x*1.21+vMundo.z*.76)+.20*cos(vMundo.y*2.1-vMundo.z*.93);
-    relieveVisita(base,n,variacion,celda,p,fuerza);
+    float cavidad = 1.;
+#ifdef SUPERFICIES_ZONA
+    if (!superficieLocal(base,n,variacion,cavidad))
+#endif
+    { relieveVisita(base,n,variacion,celda,p,fuerza); }
     float r = mix(limites.x,limites.y,variacion);
     float nl = max(dot(n,solDir),0.);
     float nv = clamp(dot(n,v),.001,1.);
     vec3 directa = uLuzSol * nl * sombra;
     vec3 hemisferio = mix(uTierraColor,uCieloColor,.5+.5*n.y);
-    vec3 difusa = base*.96*(cieloFiltrado(n,1.)+(directa+hemisferio)*.31831);
+    vec3 difusa = base*.96*(cieloFiltrado(n,1.)*cavidad+(directa+hemisferio*cavidad)*.31831);
     vec3 rebote = normalize(mix(reflect(-v,n),n,r*r));
     float f = .04+(fresnelVisita(nv)-.04)*(1.-r);
-    vec3 brillos = directa*especularGGX(n,v,solDir,nv,nl,r) + cieloFiltrado(rebote,r)*f;
+    vec3 brillos = directa*especularGGX(n,v,solDir,nv,nl,r) + cieloFiltrado(rebote,r)*f*cavidad;
     return difusa + brillos*uReflejos;
   }
 `
