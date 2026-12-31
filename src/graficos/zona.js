@@ -1,3 +1,4 @@
+import { memoriaZona } from './memoria-zona.js'
 import { crearVentanas, crearAutomatico } from './automatico.js'
 /**
  * El detalle por zona en la visita: el botón «Gráficos», el nivel que resulta y la Plaza Bolívar como primera zona.
@@ -21,7 +22,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
   lab.ventanasDetalle = ventanas.estado
   let ahorro = navigator.connection?.saveData === true
   let nivel = 'bajo'
-  lab.detallePlaza = () => ({ ...plaza.estado(), nivel: U.uDetalleZona.value, bytes: 0 })
+  lab.detallePlaza = () => ({ ...plaza.estado(), nivel: U.uDetalleZona.value, ...memoriaZona(lab.detalleColonial?.grupo) })
   lab.selectorDetalle = crearSelector({
     equipo: { ...equipo, habilitado: 'alto', ahorrarDatos: navigator.connection?.saveData === true },
     alCambiar: (decision) => {
