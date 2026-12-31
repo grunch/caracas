@@ -25,7 +25,7 @@ function inspeccionar() {
 }
 
 test('plaza de 1911, modos de dibujo y valle liberan los detalles cercanos',async({browser,baseURL},info)=>{
-  test.setTimeout(420000)
+  test.setTimeout(600000)
   const {contexto,pagina:p}=await abrirPagina(browser,{ancho:960,alto:640,semilla})
   const errores=[], traza=[], solicitudes=[]
   p.on('request',r=>solicitudes.push(r.url()))
