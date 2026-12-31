@@ -43,3 +43,19 @@ longitudinal mayor de 1 mm. En el pasillo la franja útil para los centros
 es de 68 cm. Si una obstrucción no deja margen para dos personas, se reduce
 el desvío y se mantiene el avance por la ruta validada. No se garantiza una
 separación mínima en un paso físicamente insuficiente.
+
+## Usar un banco
+
+El acceso es ahora un punto de paso. El ramal sigue hasta dejar los talones
+delante de la tabla. El movimiento termina a 0,43 veces la escala corporal
+del centro del asiento. El banco fija el apoyo a la altura de la tabla y la
+flexión dura 1,2 s tanto al sentarse como al incorporarse. Cada puesto queda
+reservado desde el giro de entrada hasta despejar el ramal. Prima el ocupante
+actual y, en llegadas simultáneas, el índice menor. Al retirar la ruta, cambiar
+de época o desmontar la escena se eliminan las reservas.
+
+Con la semilla inicial, seguir al actor 6 en las cámaras `lado` y `banco`.
+En los segundos 7, 9, 11, 13, 21 y 23 se ven aproximación, giro, flexión,
+descanso, incorporación y salida. En el segundo 28 ya se aleja del puesto.
+Bajo conserva el ciclo en curso con la geometría sencilla. Al comenzar una
+visita en Bajo se conserva el recorrido anterior sin cargar el piloto.

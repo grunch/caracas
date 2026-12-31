@@ -48,7 +48,7 @@ test('conservar cada fase aunque baje el perfil, cancelar al retirar la rejilla 
     if(!estado.accion)continue
     fases.add(estado.accion)
     expect(p.reservas.get(a.plaza.id)).toBe(a)
-    expect(p.recorridos(paso,t,0)).toContain(a)
+    expect(p.recorridos(paso,t)).toContain(a)
     expect(p.pose(a,t,caminar)).toEqual(estado)
     p.recorridos({id:2,libre:()=>false},t)
     expect(p.reservas.size).toBe(0)
@@ -76,4 +76,50 @@ test('las plantas conservan su ancla y el apoyo del banco se adapta a la talla',
       if(error>1e-6||Math.abs(p.alturaAsiento*talla-y)>1e-6)throw Error('Apoyo inestable')
     }
   }
+})
+
+test('la reserva se suelta al despejar el ramal y no vuelve durante la salida',()=>{
+  const p=crearPaseo(4,reparto(4),(x,z)=>[x,z])
+  const paso={id:1,libre:()=>true}
+  const a=p.recorridos(paso,13).find(a=>a.k===6)
+  expect(p.reservas.get(a.plaza.id)).toBe(a)
+  for(let t=13;t<30;t+=.1){
+    p.recorridos(paso,t)
+    const pose=p.pose(a,t,caminar)
+    expect(p.reservas.has(a.plaza.id)).toBe(Boolean(pose.accion))
+  }
+  expect(p.reservas.has(a.plaza.id)).toBe(false)
+})
+
+test('la escena se puede pausar, simplificar y volver a 1843 en cada estado',async()=>{
+  const {vi}=await import('vitest')
+  const {crearHabitantes}=await import('../../../src/graficos/habitantes.js')
+  const {Group,PerspectiveCamera}=await import('three')
+  const {crearCoords}=await import('../../../src/coords.js')
+  const coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
+  const camara=new PerspectiveCamera(100,2,.1,1000)
+  camara.position.set(0,6,40)
+  camara.updateMatrixWorld()
+  const U={uDetalleZona:{value:2},uOla:{value:9000},uAnchoOla:{value:30}}
+  const h=crearHabitantes(new Group(),{coords,U,pedirCuadro:()=>{},params:new URLSearchParams('capture')})
+  const paso={id:1,libre:()=>true}
+  const ver=(nivel,epoca=4)=>{
+    U.uDetalleZona.value=nivel
+    h.actualizar(camara,epoca,()=>0,{t:0,visible:true,reducido:false,paso})
+    return h.actores().find(a=>a.id===6)
+  }
+  const acciones=new Set()
+  for(const t of [7,9,11,13,21,23]){
+    h.fijarTiempo(t)
+    ver(2)
+    await vi.dynamicImportSettled()
+    const actor=ver(2)
+    acciones.add(actor.accion)
+    expect(ver(0)).toEqual(actor)
+    expect(ver(1)).toEqual(actor)
+    ver(1,2)
+    expect(h.actores().every(a=>!a.destino&&!a.asiento)).toBe(true)
+  }
+  expect(acciones.size).toBe(6)
+  h.liberar()
 })
