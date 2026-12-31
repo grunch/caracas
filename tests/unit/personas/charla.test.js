@@ -70,3 +70,34 @@ test('dormir y reanudar sin saltos, sin pedir cuadros ocultos ni con movimiento 
   expect(pedirCuadro).toHaveBeenCalledTimes(2)
   h.liberar()
 })
+
+test('dos semillas de la plaza completa durante diez minutos, sin saltos entre vecinos',async()=>{
+  const {crearPaseo}=await import('../../../src/graficos/personas/destinos.js')
+  const {caminar,reparto}=await import('../../../src/graficos/habitantes.js')
+  for(const semilla of [1101,1102]){
+    const p=crearPaseo(4,reparto(4),(x,z)=>[x,z],semilla)
+    const paso={id:1,libre:()=>true}
+    let ultimo=[], minimo=Infinity, mayor=0, usos=0
+    for(let i=0;i<18000;i++){
+      const t=i/30
+      const lista=p.recorridos(paso,t).filter(a=>a.estacion===false).map(a=>{
+        const pose=p.pose(a,t,caminar)
+        return {a,pose,x:pose.x,z:pose.z,giro:pose.giro}
+      })
+      if(lista.length!==12)throw Error('Pérdida de un paseante en '+t)
+      p.evitarCruces(lista,paso.libre,t)
+      for(const [j,v] of lista.entries()){
+        const q=ultimo[j]
+        if(q){
+          mayor=Math.max(mayor,Math.hypot(q.x-v.x,q.z-v.z))
+          if(v.pose.accion==='sentado'&&q.pose.accion!=='sentado')usos++
+        }
+        for(let k=0;k<j;k++)minimo=Math.min(minimo,Math.hypot(lista[k].x-v.x,lista[k].z-v.z))
+      }
+      ultimo=lista
+    }
+    expect(minimo).toBeGreaterThan(.5)
+    expect(usos).toBeGreaterThan(40)
+    expect(mayor).toBeLessThan(.08)
+  }
+},15000)
