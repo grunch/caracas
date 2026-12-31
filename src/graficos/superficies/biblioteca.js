@@ -1,3 +1,4 @@
+import { damero } from './damero.js'
 import { MAT } from '../../hitos/lienzo.js'
 
 // Periodo transversal y longitudinal en metros. El relieve es una altura óptica.
@@ -37,8 +38,14 @@ export const biblioteca = /* glsl */ `
 `
 
 export const superficiesHito = biblioteca + /* glsl */ `
+  ${damero}
   bool superficieLocal(inout vec3 base, inout vec3 n, inout float r, inout float cavidad) {
-    if (uDetalleZona < .5 || uColor != 1. || uConAtlas < .5) return false;
+    if (uDetalleZona < .5 || uColor != 1.) return false;
+    if (es(${MAT.LOSA}.0) && n.y > .9) {
+      losasPlaza(base,r,cavidad);
+      return true;
+    }
+    if (uConAtlas < .5) return false;
     if (es(${MAT.LISTON}.0) && vUv.y < .5) {
       float id = floor(vUv.x*.25);
       muestrearPieza(base,n,r,cavidad,vec2(vUv.y,vUv.x-4.*id),id,1.,${receta('madera')});

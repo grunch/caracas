@@ -87,6 +87,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
   // El material compartido también se instancia en balcones y fachadas cercanas.
   personalizarHito.set(U, m => {
     m.defines.LUZ_FISICA = 1
+    if (piloto) m.defines.DAMERO_PLAZA = 1
     Object.assign(m.uniforms, luz)
     m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia(piloto ? superficiesHito : '')+reflejoDeHito+'\nvoid main() {')
       .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, `luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),planoVisita(N),${fuerzaDeRelieve('N', 'tono')})`)
