@@ -26,7 +26,7 @@ function ramilla() {
       colores.push(color.r,color.g,color.b)
     }
     const j=i*4
-    indices.push(j,j+1,j+2,j,j+2,j+3)
+    indices.push(j,j+2,j+1,j,j+3,j+2)
   }
   const geo=new BufferGeometry()
   geo.setIndex(indices)
