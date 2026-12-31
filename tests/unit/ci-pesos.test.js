@@ -30,6 +30,13 @@ test('no aprende de un archivo que falló, se agotó o se reintentó, ni de una 
   expect(medirPesos([...informes, conFallos, informe(3, [['raro', 5]]), { intentos: [] }])).toEqual({ a: 40, b: 30, c: 90 })
 })
 
+test('de una tanda cortada no cuenta el archivo que quedó a medias', () => {
+  const cortar = (...tests) => ({ ...informe(1, tests), estado: 'incompleto' })
+  const enUnTest = { ...cortar(['c', 90], ['a', 40], ['b', 20]), enCurso: { id: 'b#10', archivo: 'b' } }
+  const entreDosTests = cortar(['a', 40], ['c', 90], ['b', 20])
+  expect(medirPesos([informe(1, COMUNES), enUnTest, entreDosTests])).toEqual({ a: 40, b: 30, c: 90 })
+})
+
 test('un test que siempre se omite no impide pesar su archivo', () => {
   const informes = [1, 1, 2].map(l => informe(l, [...COMUNES, ['d', 60], ['d', 0, 'skipped']]))
   expect(medirPesos(informes).d).toBe(60)
