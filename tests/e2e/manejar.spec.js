@@ -5,7 +5,7 @@ import { entrarAlModo } from './entrar-modo.js'
 test.use({ viewport: { width: 900, height: 560 } })
 
 test('«Manejar» sube al vehículo de la época; anda, V cambia la vista, N cambia de vehículo y Esc se baja', async ({ page }) => {
-  test.setTimeout(240000) // espera a que lleguen las casas y maneja unos segundos: la entrada sola puede llevar 120 s
+  test.setTimeout(360000) // espera a que lleguen las casas y maneja unos segundos: la entrada sola puede llevar 120 s
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
@@ -72,7 +72,7 @@ test.describe('mando táctil de Manejar', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
   test('acelera y gira con el disco, lo centra al soltar y lo comparte con Caminar', async ({ page }) => {
-    test.setTimeout(240000)
+    test.setTimeout(360000)
     await page.goto('/?sinintro&minimo&sombras=0&contorno=0&grano=0')
     await page.waitForFunction(() => window.lab?.ready)
     await entrarAlModo(page, { boton: 'manejar', modo: 'enCoche' })

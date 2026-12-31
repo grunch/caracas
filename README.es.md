@@ -7,6 +7,8 @@ cuadrícula colonial de 1772 hasta el valle de 1946.
 
 ### [Abre el sitio → grunch.github.io/caracas](https://grunch.github.io/caracas/)
 
+Abre **Gráficos** para elegir Automático, Bajo, Medio o Alto. Bajo recupera el aspecto base sin mover la cámara. Automático respeta el ahorro de datos. El panel indica si tu equipo limita el detalle. Consulta la [guía de calidad gráfica](docs/realismo/activacion.md).
+
 [![El centro de Caracas en 1936, en color, con la línea de tiempo y los nombres de sus lugares](docs/capturas/readme/portada.webp)](https://grunch.github.io/caracas/)
 
 La base es el plano de 1936 de la Dirección de Cartografía Nacional, tendido como una hoja de papel sobre el relieve

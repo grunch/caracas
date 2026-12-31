@@ -57,7 +57,8 @@ python3.12 -m venv .venv
    Si un servicio no está disponible, documenta el límite y completa la revisión por agentes.
    Con autorización de fusión, espera los informes disponibles y resuelve los hilos. El agente decide
    la fusión cuando el triaje y la CI del último cambio hayan terminado en verde. No hace falta una
-   aprobación humana adicional. Si hay PR apilados, revisa de nuevo cada uno al cambiar de base.
+   aprobación humana adicional. Los PR apilados se fusionan juntos,
+   en [tren](docs/ci-playwright.md#el-tren), nunca con squash ni rebase.
 
 ## El estándar de calidad
 
@@ -351,19 +352,19 @@ En observación, comparar `propuesta` y `fallosExcluidos` de los JSON de cada ta
 
 ### Activar y revertir por perfil (#672)
 
-La [guía de Playwright](docs/ci-playwright.md) detalla el reparto, la protección de `main` y cómo revertir cada cambio. Seis tandas para el reparto local y los pushes, ocho para los PR completos y dos para la señal preliminar de una pila reconocida. El perfil documental está activo por defecto. `CI_FORZAR=true` desactiva las reducciones. Antes de activar `CI_PERFILES=documentacion,pila`, exigir **resultado para main** de GitHub Actions en la rama principal.
+La [guía de Playwright](docs/ci-playwright.md) detalla el reparto, la protección de `main` y cómo revertir cada cambio. Seis tandas para el reparto local y los pushes y ocho para los PR completos. Un PR apilado corre solo los archivos de prueba que cambia. El perfil documental está activo por defecto. `CI_FORZAR=true` desactiva las reducciones. Antes de activar `CI_PERFILES=documentacion,pila`, exigir **resultado para main** de GitHub Actions en la rama principal.
 
-Para ensayar la selección de un PR apilado sin publicarlo, simular la base ya verificada por la API:
+Para ensayar la selección de un PR apilado sin publicarlo:
 
 ```sh
 CI_PLAN=$(node --input-type=module -e '
-  import { clasificar } from "./tools/ci/plan.mjs"
+  import { deLaPila } from "./tools/ci/plan.mjs"
   import { decidir } from "./tools/ci/resultado.mjs"
-  console.log(JSON.stringify(decidir(clasificar(["src/yerbera-fichas.js"], [], true), {
+  console.log(JSON.stringify(decidir(deLaPila(["src/main.js", "tests/e2e/visor.spec.js"]), {
     CI_SELECTIVO:"true", CI_PERFILES:"pila", GITHUB_EVENT_NAME:"pull_request", GITHUB_BASE_REF:"feat/base"
   })))') CI=true node tools/ci/playwright.mjs --verificar
 ```
 
-El job final coteja los jobs y las tandas con el plan y contrasta los IDs reportados con un inventario independiente. Un reintento puede repetir un ID dentro de la misma tanda. Revisar los motivos de `skipped` en los informes, en particular las guardias que necesitan un release nuevo (#473). Una prueba omitida no demuestra cobertura. En modo parcial, cada archivo seleccionado necesita al menos una prueba aprobada. Si cambia la muestra entre tandas, repetir la ejecución completa.
+El job final coteja los jobs y las tandas con el plan y contrasta los IDs reportados con un inventario independiente. Un reintento puede repetir un ID dentro de la misma tanda. Revisar los motivos de `skipped` en los informes, en particular las guardias que necesitan un release nuevo (#473). Una prueba omitida no demuestra cobertura. En un PR apilado, cada archivo seleccionado necesita al menos una prueba aprobada. Si cambia la muestra entre tandas, repetir la ejecución completa.
 
-A las 06:23 UTC se programa la auditoría de main. Solo puede reutilizar un éxito completo de CI en main con el mismo SHA, imagen del runner, Node, reparto, release y hash del manifiesto. Se comprueba el artefacto de validación entre las tres últimas ejecuciones exitosas candidatas. En caso de duda o caducidad se ejecuta todo. El resumen enlaza la ejecución reutilizada. Ante un fallo, los mantenedores de CI deben revisar el run, localizar el primer PR afectado y comprobar qué perfil habría omitido el fallo.
+A las 06:23 UTC se programa la auditoría de main. Igual que los PR y los pushes, solo [reutiliza una suite completa](docs/ci-playwright.md#lo-que-no-se-repite) si coinciden el contenido, la imagen del runner, Node, el reparto, el release y el hash del manifiesto. En caso de duda o caducidad se ejecuta todo. El resumen enlaza la ejecución reutilizada. Ante un fallo, los mantenedores de CI deben revisar el run, localizar el primer PR afectado y comprobar qué perfil habría omitido el fallo.

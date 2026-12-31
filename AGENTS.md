@@ -130,9 +130,8 @@ falla en el CI de cada PR es un **código de tarea repetido**: dos filas con el 
    `.github/pull_request_template.md`** llena (ver abajo).
    En una pila, haz **un `git push` por rama**, de la base hacia arriba. Si un mismo push lleva la rama de un
    PR y la de su base, GitHub suele lanzar dos corridas del CI para el mismo commit: una cancela a la otra y
-   el PR queda en rojo aunque la que sigue pase. Pasa igual si se fusiona la base mientras corre el CI del PR
-   de arriba, porque el cambio de base lo relanza. En los dos casos se arregla con un commit nuevo subido
-   solo, por ejemplo la puesta al día con la base.
+   el PR queda en rojo aunque la que sigue pase. Se arregla con un commit nuevo subido solo, por ejemplo la
+   puesta al día con la base.
 5. Abre cada PR como **Ready for review** con `gh pr create`. Declara en la plantilla las comprobaciones pendientes.
    Revisa el diff y la evidencia directamente o con un subagente. Atiende los informes de **CodeRabbit** y
    **Codex**, corrige en la misma rama los hallazgos que apliquen y responde cada hilo. Si un servicio no
@@ -141,8 +140,15 @@ falla en el CI de cada PR es un **código de tarea repetido**: dos filas con el 
    Espera los informes de CodeRabbit y Codex, salvo la limitación documentada en el paso 5. Fusiona solo
    cuando la CI del último cambio haya terminado en verde, el triaje haya pasado y los hilos estén resueltos.
    Un trabajo omitido no acredita una prueba. Comprueba la rama base y el commit revisado antes de integrar.
-   Fusiona los PR apilados desde la base, redirige el siguiente a `main` y
-   vuelve a comprobar el diff y la CI resultantes.
+7. **Una pila se fusiona en tren, no de a un PR** (`docs/ci-playwright.md § El tren`). El CI de un PR apilado solo
+   corre los tests unitarios, el build y las E2E que cambia; la suite completa corre una vez, sobre la pila entera:
+   ```sh
+   node tools/ci/tren.mjs <último PR de la pila>              # ensaya: qué falta y dónde choca
+   node tools/ci/tren.mjs <último PR de la pila> --armar      # abre el PR del tren, con todo junto
+   node tools/ci/tren.mjs <último PR de la pila> --fusionar   # con el CI en verde, fusiona todos
+   ```
+   **Nunca uses squash ni rebase en un PR que tiene otro encima**: el siguiente choca con los mismos cambios que ya
+   traía. Si una tanda agota el tiempo, repítela con `gh run rerun <id> --failed`, sin subir otro commit.
 
 ## Antes de abrir un PR
 

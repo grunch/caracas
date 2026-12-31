@@ -1,8 +1,15 @@
 import { decidirDetalle, guardarPreferencia, leerPreferencia } from './preferencia.js'
 import './selector.css'
 
+const despliegue = import.meta.env?.VITE_DETALLE
+const ayudaAuto = despliegue === 'manual'
+  ? 'Bajo hasta que elijas otro nivel.'
+  : despliegue === 'gradual'
+    ? 'Bajo al abrir. Puede subir a Medio si el equipo está habilitado y la visita es fluida.'
+    : 'Alto si tu equipo lo soporta. En teléfonos y equipos livianos, Bajo.'
+
 const opciones = {
-  auto: ['Automático', 'Alto si tu equipo lo soporta. En teléfonos y equipos livianos, Bajo.'],
+  auto: ['Automático', ayudaAuto],
   bajo: ['Bajo', 'Vista habitual, sin descargas adicionales.'],
   medio: ['Medio', 'Detalle cercano. Hasta 2 MiB adicionales por zona.'],
   alto: ['Alto', 'Mayor detalle cercano. Hasta 6 MiB adicionales por zona.'],
@@ -67,6 +74,7 @@ export function crearSelector({ equipo, alCambiar, almacen = () => localStorage 
     configuracion = { ...configuracion, ...cambios }
     const d = decidirDetalle({ ...configuracion, preferencia })
     const partes = ['Nivel activo · ' + opciones[d.efectivo][0], d.motivo,
+      d.techo !== d.efectivo ? 'Máximo del equipo · ' + opciones[d.techo][0] : '',
       persistente ? '' : 'La elección solo se conserva en esta visita']
     const mensaje = partes.filter(Boolean).join('. ') + '.'
     if (estado.textContent !== mensaje) estado.textContent = mensaje

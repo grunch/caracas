@@ -28,7 +28,7 @@ function ejecutar() {
   let pesos
   try { pesos = leer('tools/ci/duraciones.json') } catch { console.warn('Sin histórico legible') }
   const grupos = process.env.CI_REPARTO === 'nativo' ? null : repartir(todas.map(t => t.archivo), pesos, total)
-  const incluir = plan?.perfil === 'parcial' ? parametros(plan.archivos) : []
+  const incluir = plan?.perfil === 'pila' ? parametros(plan.archivos) : []
   const args = i => grupos ? parametros(grupos[i - 1].archivos) : [...incluir, '--shard=' + i + '/' + total]
   const cantidad = grupos?.length ?? total
   console.log('Previsión por tanda (s)', grupos?.map(g => g.segundos) ?? 'reparto nativo')

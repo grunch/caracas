@@ -36,21 +36,17 @@ jobs:
       propuesta: ${{ steps.plan.outputs.propuesta }}
       perfil: ${{ steps.plan.outputs.perfil }}
       plan: ${{ steps.plan.outputs.plan }}
+      navegador: ${{ steps.plan.outputs.navegador }}
       tandas: ${{ steps.plan.outputs.tandas }}
     steps:
-      # Una ráfaga de fusiones cancela el push anterior antes de reservar seis máquinas.
-      # Solo espera el plan del push, sin retrasar los PR ni una verificación manual.
-      - name: Agrupar fusiones próximas en main
-        if: github.event_name == 'push' && vars.CI_FORZAR != 'true'
-        run: sleep 90
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Identificar la muestra nocturna
-        if: github.event_name == 'schedule'
+      # La muestra es parte del sello: el mismo código con otros datos se vuelve a probar (tools/ci/sello.mjs).
+      - name: Identificar la muestra
         continue-on-error: true
         shell: bash
         env:
@@ -68,6 +64,11 @@ jobs:
           CI_SELECTIVO: ${{ vars.CI_SELECTIVO || 'true' }}
           CI_PERFILES: ${{ vars.CI_PERFILES || 'documentacion' }}
           CI_FORZAR: ${{ vars.CI_FORZAR }}
+      # Una ráfaga de fusiones cancela el push anterior antes de reservar seis máquinas. Si el PR ya probó este
+      # mismo contenido no hay nada que esperar. No retrasa los PR ni una verificación manual.
+      - name: Agrupar fusiones próximas en main
+        if: github.event_name == 'push' && steps.plan.outputs.navegador == 'true' && vars.CI_FORZAR != 'true'
+        run: sleep 90
 
   js:
     needs: plan
@@ -82,10 +83,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Un PR que solo toca .md corre los tests que nombran algún .md: son los que un texto puede romper.
-      - name: Tests que leen Markdown
+      # Un PR que solo toca documentación corre los tests que la nombran: son los que un texto o una captura puede romper.
+      - name: Tests que leen documentación
         if: needs.plan.outputs.perfil == 'documentacion'
-        run: npx vitest run $(grep -rlE '\.md\b' tests/unit --include='*.test.js')
+        run: npx vitest run $(grep -rlE '\.md\b|docs/capturas' tests/unit --include='*.test.js')
       - name: Inventario E2E independiente
         if: needs.plan.outputs.perfil != 'documentacion'
         run: npx playwright test --list --reporter=./tools/ci/inventario.mjs
@@ -122,7 +123,7 @@ jobs:
   # comprueba las tandas y el inventario completo o preliminar (docs/ci-playwright.md).
   e2e:
     needs: plan
-    if: needs.plan.outputs.perfil != 'documentacion' && needs.plan.outputs.perfil != 'vigente'
+    if: needs.plan.outputs.navegador == 'true'
     name: E2E (Playwright, tanda ${{ matrix.tanda }} de ${{ strategy.job-total }})
     runs-on: ubuntu-24.04
     timeout-minutes: 50
@@ -224,12 +225,12 @@ jobs:
         with:
           node-version: 24
       - uses: actions/download-artifact@v4
-        if: needs.plan.outputs.perfil != 'documentacion' && needs.js.result == 'success' && needs.e2e.result == 'success'
+        if: needs.js.result == 'success' && needs.e2e.result == 'success'
         with:
           name: inventario-e2e
           path: inventario
       - uses: actions/download-artifact@v4
-        if: needs.plan.outputs.perfil != 'documentacion' && needs.js.result == 'success' && needs.e2e.result == 'success'
+        if: needs.js.result == 'success' && needs.e2e.result == 'success'
         with:
           pattern: e2e-metricas-*
           path: informes

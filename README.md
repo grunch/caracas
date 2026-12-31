@@ -7,6 +7,8 @@ grid of 1772 to the valley of 1946.
 
 ### [Open the site → grunch.github.io/caracas](https://grunch.github.io/caracas/)
 
+Open **Gráficos** to choose Automático (automatic), Bajo (low), Medio (medium) or Alto (high). Bajo restores the base view and keeps your camera in place. Automático respects data saver. The panel shows when your device limits detail. See the [graphics guide in Spanish](docs/realismo/activacion.md).
+
 [![Downtown Caracas in 1936, in color, with the timeline and the names of its landmarks](docs/capturas/readme/portada.webp)](https://grunch.github.io/caracas/)
 
 The base is the 1936 map by Venezuela's Dirección de Cartografía Nacional, laid like a sheet of paper over the

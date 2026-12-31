@@ -5,7 +5,7 @@ import { semilla } from '../../tools/escala-lib.mjs'
 // Las vistas alejadas de la plaza necesitan el release entero. El resultado de
 // esta inspección debe leerse junto con los recorridos y las pruebas de controles.
 test('cobertura completa de frentes, perfiles y cambios de época',async({browser,baseURL},info)=>{
-  test.setTimeout(900000)
+  test.setTimeout(1200000)
   const {contexto,pagina:p}=await abrirPagina(browser,{ancho:960,alto:600,semilla})
   const errores=[],filas=[]
   p.on('pageerror',e=>errores.push(e.message))
@@ -20,6 +20,9 @@ test('cobertura completa de frentes, perfiles y cambios de época',async({browse
         maxTextura:8192,pantalla:{ancho:960,alto:600}})
       window.lab.detalleColonial.fijarTiempo(7)
     })
+    // En CI dibuja el procesador y un cuadro entero cuesta segundos. Nada de lo que se comprueba depende de los
+    // píxeles: con el 35 % de cada lado sale lo mismo en la mitad del tiempo.
+    if(process.env.CI)expect(await p.evaluate(()=>window.lab.acabado.escalar(.35))).toBe(true)
     async function muestra(año,zona,perfil,nivel){
       await p.evaluate(perfil=>document.querySelector('input[name=detalle][value='+perfil+']').click(),perfil)
       await p.waitForFunction(n=>{

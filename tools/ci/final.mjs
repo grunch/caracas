@@ -1,4 +1,4 @@
-import { sello } from './noche.mjs'
+import { arbol, sello } from './sello.mjs'
 import { appendFileSync, readFileSync, readdirSync } from 'node:fs'
 import { validarDestino, validarResultado } from './resultado.mjs'
 
@@ -8,7 +8,7 @@ if (jobs.plan !== 'success') throw Error('No hay plan válido')
 const plan = JSON.parse(env.CI_PLAN)
 const leer = ruta => JSON.parse(readFileSync(ruta, 'utf8'))
 validarDestino(plan, env)
-const sinInformes = ['documentacion', 'vigente'].includes(plan.perfil) || jobs.js !== 'success' || jobs.e2e !== 'success'
+const sinInformes = jobs.js !== 'success' || jobs.e2e !== 'success'
 const inventario = sinInformes ? [] : leer('inventario/lista.json')
 const informes = sinInformes ? [] : readdirSync('informes', { recursive: true })
   .filter(f => f.endsWith('metricas-e2e.json')).map(f => leer('informes/' + f))
@@ -16,9 +16,9 @@ validarResultado({ plan, jobs, inventario, informes, sha: env.GITHUB_SHA, run: e
 console.log('Plan verificado', plan.perfil, '· tandas', informes.length,
   '· pruebas', informes.reduce((n, i) => n + i.esperadas.length, 0))
 
-if (plan.perfil === 'completo' && env.GITHUB_REF === 'refs/heads/main' && env.GITHUB_OUTPUT) {
+if (plan.perfil === 'completo' && env.GITHUB_OUTPUT) {
   const [primero] = informes
-  const clave = sello(env, primero.release, primero.muestra)
+  const clave = sello(env, arbol(), primero.release, primero.muestra)
   if (clave && informes.every(i => i.release === primero.release && i.imagen === env.ImageVersion && i.node === process.version)) {
     appendFileSync(env.GITHUB_OUTPUT, 'sello=' + clave + '\n')
   }
