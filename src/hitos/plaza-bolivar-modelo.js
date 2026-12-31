@@ -23,6 +23,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
   } else {
     // El tronco y el banco comparten pigmento, igual que las lámparas y la cal.
     // Separar la ficha en el origen sin cambiar el tono de la maqueta.
+    m.hoja.userData.superficie=m.clara.userData.superficie='copa';
     m.liston=m.madera.clone();
     m.cristal=m.cal.clone();
     // Los del monumento, por las fotos (specs/19-estatua-bolivar.md).
@@ -43,7 +44,7 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
     pieza.userData.detalleZona=true;
     return pieza;
   }
-  function rod(g,a,b,r,ma){const A=new T.Vector3(...a),B=new T.Vector3(...b),o=cyl(g,0,0,0,r,A.distanceTo(B),ma);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...b).sub(new T.Vector3(...a)).normalize());return o;}
+  function rod(g,a,b,r,ma,final=r){const A=new T.Vector3(...a),B=new T.Vector3(...b),o=cyl(g,0,0,0,r,A.distanceTo(B),ma,final);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...b).sub(new T.Vector3(...a)).normalize());return o;}
   function path(g,pts,r,ma){return mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),ciudad?12:24,r,6,false),ma);}
   function slab(g,points,y,depth,ma){const s=new T.Shape();points.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();const o=mesh(g,new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),ma,0,y,0);o.rotation.x=-Math.PI/2;return o;}
   box(capas.suelo,0,-.35,0,86,.7,82,etapa.mercado?m.tierra:m.piso);
@@ -89,8 +90,21 @@ export function crearPlazaBolivar({anio=1889,nivelDetalle='estudio'}={}) {
         for(let i=0;i<3;i++){const a=pts[i],b=pts[(i+1)%3];rod(capas.jardines,[a[0],.23,a[1]],[b[0],.23,b[1]],.16,m.piedra);}
       }
       for(const [a,b] of [[11,26],[23,32],[29,12],[33,23]]){
-        const x=sx*a,z=sz*b,r=etapa.copa;rod(capas.arbolado,[x,0,z],[x+.25,6,z],.22,m.madera);
-        for(let k=0;k<5;k++){const t=k*2.4;rod(capas.arbolado,[x,3.5,z],[x+Math.cos(t)*r*.6,6,z+Math.sin(t)*r*.6],.09,m.madera);ell(capas.arbolado,x+Math.cos(t)*r*.5,6.5+(k%2)*.7,z+Math.sin(t)*r*.5,r*.8,r*.68,r*.8,k%2?m.hoja:m.clara);}
+        const x=sx*a,z=sz*b,r=etapa.copa;
+        rod(capas.arbolado,[x,0,z],[x+.25,6,z],.24,m.madera,.125);
+        for(let k=0;k<5;k++){
+          const t=k*2.4,dx=Math.cos(t)*r,dz=Math.sin(t)*r;
+          const y=3.4+.2*k;
+          rod(capas.arbolado,[x+.25*y/6,y,z],[x+dx*.6,6,z+dz*.6],.123,m.madera,.043);
+          const o=ell(capas.arbolado,x+dx*.5,6.5+(k%2)*.7,z+dz*.5,r*.8,r*.68,r*.8,k%2?m.hoja:m.clara);
+          // Retiro hacia dentro del racimo en metros. Polos y costuras
+          // comparten el desplazamiento aunque tengan UV distintos.
+          const {position:p,uv}=o.geometry.attributes;
+          for(let j=0;j<p.count;j++){
+            const fase=x+2*z+k*17+p.getX(j)*23+p.getY(j)*53+p.getZ(j)*31;
+            uv.setXY(j,r*(.265+.12*Math.sin(fase)),0);
+          }
+        }
       }
       // Fuentes esquineras: forma tipológica, no réplica escultórica de catálogo.
       const x=sx*30,z=sz*32;

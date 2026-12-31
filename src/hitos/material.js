@@ -66,6 +66,14 @@ const VERTICE = /* glsl */ `
     float y = piso + ${LEVANTE_M.toFixed(2)} + position.y * sube * vExiste;
     if (aHito.w > 0.5 && aHito.w < 1.5) y = min(sueloEn(position.xz), piso) - ${glsl(MARGEN_PIE_M)};
     vMundo = vec3(position.x, y, position.z);
+    // La sombra conserva el volumen sencillo. Cerca se abre el mismo
+    // racimo sin superponer dos mallas ni descargar otras copas.
+#ifndef SOMBRA_HITOS
+    if (deQue == ${glsl(MAT.COPA_PLAZA)} && uDetalleZona > .5) {
+      float cerca = 1.-smoothstep(32.,76.,distance(cameraPosition,vMundo));
+      vMundo -= normal * aUv.x * cerca;
+    }
+#endif
     vNormal = normal;
     vColor = aColor;
     vUv = aUv;
@@ -313,7 +321,7 @@ export function crearMaterialHitos({ U }) {
  */
 export function crearMaterialSombraHitos(material) {
   return new ShaderMaterial({
-    defines: material.defines.DAMERO_PLAZA ? { DAMERO_PLAZA: 1 } : {},
+    defines: { SOMBRA_HITOS: 1, ...material.defines },
     uniforms: material.uniforms,
     vertexShader: VERTICE,
     fragmentShader: /* glsl */ `
