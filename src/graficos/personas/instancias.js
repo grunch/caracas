@@ -22,7 +22,7 @@ function materialDe(matrices) {
       uniform highp sampler2D posesPaseo;
       attribute float zona, acabado, filaPaseo;
       attribute vec2 hueso, peso;
-      varying float matePaseo;
+      varying float matePaseo, pielPaseoFrag;
       vec4 leerPaseo(int col) {
         return texelFetch(posesPaseo,ivec2(col,int(filaPaseo)),0);
       }
@@ -34,12 +34,23 @@ function materialDe(matrices) {
       mat4 pielPaseo=matrizPaseo(hueso.x)*peso.x+matrizPaseo(hueso.y)*peso.y;
       vec3 objectNormal=transpose(inverse(mat3(pielPaseo)))*normal;
       matePaseo=acabado;
+      pielPaseoFrag=1.-step(.5,zona);
       if (zona<4.) vColor.rgb*=leerPaseo(${4*HUESOS.length}+int(zona)).rgb;
       if (zona==${ZONA.camisa}.) vColor.rgb=leerPaseo(${4*HUESOS.length+4}).rgb;
       if (zona==${ZONA.sombrero}.) vColor.rgb=leerPaseo(${4*HUESOS.length+5}).rgb*(normal.y<0. ? .75 : 1.);
     `).replace('#include <begin_vertex>','vec3 transformed=(pielPaseo*vec4(position,1.)).xyz;')
-    shader.fragmentShader='varying float matePaseo;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying float matePaseo, pielPaseoFrag;\n'+shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>','float roughnessFactor=matePaseo;')
+      .replace('#include <lights_fragment_end>',/* glsl */`$&
+        // Aproximar la difusión en la transición hacia la sombra de la cara
+        // y las manos. Mantener el pigmento y la misma conversión de salida.
+        #if NUM_DIR_LIGHTS > 0
+          float entrada=dot(normal,directionalLights[0].direction);
+          float borde=1.-smoothstep(.0,.83,abs(entrada));
+          reflectedLight.indirectDiffuse+=pielPaseoFrag*diffuseColor.rgb*
+            directionalLights[0].color*vec3(.116,.086,.068)*borde;
+        #endif
+      `)
   }
   return material
 }
