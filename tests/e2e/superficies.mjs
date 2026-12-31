@@ -37,6 +37,8 @@ try {
   for (const [nombre, u, v, a, b, bajar] of [
     ['tabla', -4.3, 22.1, -4.3, 20, 121],
     ['lado', -4.2, 24.4, -4.2, 20, 57],
+    ['paso', 8.3, 8.3, 10.3, 10.3, 141],
+    ['salida', 8.6, 8.6, 10.6, 10.6, 141],
     ['diagonal', 8, 8, 10, 10, 141],
     ['borde', 8, 10, 10, 12, 165],
   ].filter(([nombre]) => !process.env.TOMA || process.env.TOMA.split(',').includes(nombre))) {

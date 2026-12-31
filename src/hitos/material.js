@@ -21,6 +21,9 @@ const MARGEN_PIE_M = 0.5
 export const LEVANTE_M = 0.12
 
 const VERTICE = /* glsl */ `
+#ifdef DAMERO_PLAZA
+  uniform float uColor;
+#endif
   uniform float uOla, uAnchoOla, uDetalleZona, uEstatua;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
@@ -40,6 +43,14 @@ const VERTICE = /* glsl */ `
     float deQue = silueta ? aHito.z - ${glsl(ESTATUA_LEJOS)} : aHito.z;
     bool detalle = deQue >= ${glsl(DETALLE_ZONA)};
     if (sube < 0.01 || vExiste < 0.02 || (detalle && uDetalleZona < 0.5) || (silueta && uEstatua > 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+#ifdef DAMERO_PLAZA
+    // Solo las placas oscuras de la maqueta, a 18 mm sobre el acabado de 25 cm.
+    // El piloto resuelve los dos tonos en un plano continuo, también para la sombra.
+    if (deQue == ${glsl(MAT.LOSA)} && position.y > .26 && uDetalleZona > .5 && uColor == 1.) {
+      gl_Position = vec4(2.,2.,2.,1.);
+      return;
+    }
+#endif
     // el piso: plano a la altura del ancla donde el terreno baja y donde sube lo sigue; en una terraza, su plano
     float piso = pisoDeHito(aAncla.xy, aAncla.zw, position.xz);
     if (aHito.w > 1.5) {
@@ -302,6 +313,7 @@ export function crearMaterialHitos({ U }) {
  */
 export function crearMaterialSombraHitos(material) {
   return new ShaderMaterial({
+    defines: material.defines.DAMERO_PLAZA ? { DAMERO_PLAZA: 1 } : {},
     uniforms: material.uniforms,
     vertexShader: VERTICE,
     fragmentShader: /* glsl */ `

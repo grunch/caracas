@@ -36,3 +36,19 @@ datos lineales RGBA8. R modula el pigmento alrededor de 0,5, G interpola la
 rugosidad dentro de los límites del material, B da la pendiente de la normal y A
 atenúa una vez la luz indirecta, incluido el reflejo del cielo. Ningún canal mueve
 los vértices. El resto de la escena mantiene el muestreo anterior.
+
+## Damero y bordes
+
+El adaptador conserva en las UV los metros de la maqueta antes del giro del
+damero. En detalle se omiten las 840 placas oscuras a 18 mm del piso tanto en
+color como en el mapa de sombras. La propia base clara recibe el dibujo desde
+1911. Los centros impares alternan cada dos metros sobre los mismos ejes. El
+contraste tiende al promedio al alejarse y el filete se desvanece antes.
+En 1889 solo hay un cambio tenue de brillo en las zonas de paso y contacto con
+el borde. El mercado conserva su tierra. La rejilla de otras plazas es independiente.
+
+Las distancias al zócalo del jardín salen de las dos cuñas de cada cuadrante en
+`jardineras.poligonos`. El contacto atenúa el cielo junto al borde. El pulido
+de las diagonales y la cruz es interpretativo. La terraza, las colisiones y
+la altura de apoyo se mantienen. Usar `TOMA=diagonal,paso,salida,borde` y
+`EPOCA=1889`, `1911`, `1936` o `1946` con el guion de captura.
