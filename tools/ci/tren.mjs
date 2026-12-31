@@ -80,6 +80,13 @@ export function cuerpo(prs) {
 }
 export const numerosDe = texto => [...texto.matchAll(/^- #(\d+) /gm)].map(m => Number(m[1]))
 
+// La rama antes que refs/pull: después de un push, esa referencia y la API tardan unos segundos en ponerse al día.
+const refDe = p => p.isCrossRepository ? 'refs/pull/' + p.number + '/head' : 'refs/heads/' + p.headRefName
+function conUltimaVersion(prs, git) {
+  const ramas = new Map(exigir(git('ls-remote', '--heads', 'origin')).split('\n').map(l => l.split('\t').reverse()))
+  return prs.map(p => ({ ...p, headRefOid: (!p.isCrossRepository && ramas.get(refDe(p))) || p.headRefOid }))
+}
+
 const contiene = (git, punta, sha) => git('merge-base', '--is-ancestor', sha, punta).estado === 0
 
 /** Fusiona cada rama sobre la anterior, sin directorio de trabajo, y devuelve el último commit.
@@ -126,7 +133,7 @@ function armar({ prs, git, api, main, rama, tren, decir }) {
   const texto = { title: 'ci: tren de ' + prs.length + ' PR, del #' + prs[0].number + ' al #' + prs.at(-1).number, body: cuerpo(prs) }
   if (tren) {
     api(REPO + 'pulls/' + tren.number, texto, 'PATCH')
-    decir('El tren #' + tren.number + (punta === previa ? ' ya está al día: no se repite el CI' : ' suma ' + nuevas.length + ' ramas nuevas'))
+    decir('El tren #' + tren.number + (punta === previa ? ' ya está al día: no se repite el CI' : ' suma lo nuevo de ' + nuevas.map(r => r.nombre).join(', ')))
     return
   }
   // En borrador, los revisores automáticos no repiten sobre la suma lo que ya revisaron por partes.
@@ -147,7 +154,7 @@ function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
   exigirCompletos(prs)
   // El tren es un borrador, sin triaje propio: el estándar y el tope de líneas los cumplió cada PR.
   exigirCompletos([tren], sinRevisar)
-  exigir(git('fetch', '-q', 'origin', 'main', 'refs/heads/' + rama, ...prs.map(p => 'refs/pull/' + p.number + '/head')))
+  exigir(git('fetch', '-q', 'origin', 'main', ...[tren, ...prs].map(refDe)))
   const viejo = prs.find(p => !contiene(git, tren.headRefOid, p.headRefOid))
   if (viejo) throw Error('#' + viejo.number + ' cambió después de armar el tren. Repetir --armar y esperar el CI')
   const [ultima] = api(REPO + 'commits/' + tren.headRefOid + '/check-runs?check_name=' + encodeURIComponent(CHECK)).check_runs
@@ -182,15 +189,16 @@ export function tren(args, { git, api, listo, decir, pausa }) {
   const opciones = args.filter(a => !/^\d+$/.test(a))
   const accion = ACCIONES[opciones[0] ?? '--ensayar']
   if (!puntas.length || opciones.length > 1 || !accion) throw Error(USO)
-  const { pageInfo, nodes: abiertos } = api('graphql', { query: PEDIDO }).data.repository.pullRequests
+  const { pageInfo, nodes } = api('graphql', { query: PEDIDO }).data.repository.pullRequests
   if (pageInfo.hasNextPage) throw Error('Hay más de 100 PR abiertos y solo se leyeron los primeros')
+  const abiertos = conUltimaVersion(nodes, git)
   const rama = 'tren/' + puntas.join('-')
   const comun = { abiertos, git, api, listo, decir, pausa, rama, punta: puntas.join(' '), tren: abiertos.find(p => p.headRefName === rama) }
   if (accion === fusionar) return fusionar(comun)
 
   const yaEntro = base => api(REPO + 'pulls?state=closed&per_page=100&head={owner}%3A' + encodeURIComponent(base)).some(p => p.merged_at)
   const prs = cadena(puntas, abiertos, yaEntro)
-  exigir(git('fetch', '-q', 'origin', 'main', ...prs.map(p => 'refs/pull/' + p.number + '/head')))
+  exigir(git('fetch', '-q', 'origin', 'main', ...prs.map(refDe)))
   const main = exigir(git('rev-parse', 'origin/main'))
   decir('Tren de ' + prs.length + ' PR sobre main ' + main.slice(0, 8))
   for (const p of prs) decir('  ' + linea(p) + ' · ' + (faltas(p).length ? 'falta: ' + faltas(p).join(', ') : 'listo'))

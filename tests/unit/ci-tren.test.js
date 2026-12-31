@@ -145,7 +145,7 @@ function github(prs, verde = () => true) {
   function api(ruta, campos = {}, metodo = 'GET') {
     if (ruta === 'graphql') {
       return { data: { repository: { pullRequests: { pageInfo: { hasNextPage: false },
-        nodes: abiertos().map(p => ({ ...p, headRefOid: remoto('refs/heads/' + p.headRefName) })) } } } }
+        nodes: abiertos().map(p => ({ ...p, headRefOid: p.atrasada ?? remoto('refs/heads/' + p.headRefName) })) } } } }
     }
     if (metodo !== 'GET') escrituras.push([metodo, ruta.replace('repos/{owner}/{repo}/', ''), campos])
     if (ruta.includes('/check-runs')) {
@@ -217,6 +217,20 @@ test('armar sube una rama que solo avanza, abre un borrador y volver a armar sum
   usar(hub, '3', '--armar')
   expect(contiene(remota(), primera) && contiene(remota(), correccion)).toBe(true)
   expect(g('show', remota() + ':a')).toBe('a corregida')
+})
+
+test('recién subida una corrección, la toma aunque la API todavía muestre la versión anterior', () => {
+  const [a] = pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  g('checkout', '-q', 'a')
+  const correccion = guardar({ a: 'a corregida\n' }, 'corregir a')
+  g('push', '-q', 'origin', 'a')
+  g('checkout', '-q', 'main')
+  hub.estado.get(1).atrasada = a
+  expect(() => usar(hub, '3', '--fusionar')).toThrow(/#1 cambió/)
+  expect(usar(hub, '3', '--armar')).toMatch(/suma lo nuevo de #1 \(a\)$/)
+  expect(contiene(g('ls-remote', 'origin', 'refs/heads/tren/3').split('\t')[0], correccion)).toBe(true)
 })
 
 test('si main avanzó y ahora choca, fusionar se detiene antes de escribir nada', () => {
