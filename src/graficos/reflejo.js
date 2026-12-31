@@ -83,6 +83,10 @@ export const reflejo = /* glsl */ `
     float r = mix(limites.x,limites.y,variacion);
     float nl = max(dot(n,solDir),0.);
     float nv = clamp(dot(n,v),.001,1.);
+#ifdef SOMBRAS_PASEO
+    if (es(${MAT.LOSA}.0) && n.y > .9 && uColor == 1.)
+      sombra = min(sombra,sombraActor(vMundo,solDir,uDetalleZona));
+#endif
     vec3 directa = uLuzSol * nl * sombra;
     vec3 hemisferio = mix(uTierraColor,uCieloColor,.5+.5*n.y);
     vec3 difusa = base*.96*(cieloFiltrado(n,1.)*cavidad+(directa+hemisferio*cavidad)*.31831);

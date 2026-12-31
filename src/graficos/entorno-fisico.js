@@ -95,6 +95,8 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
     m.defines.LUZ_FISICA = 1
     if (piloto) {
       m.defines.DAMERO_PLAZA = 1
+      // Ensayo optativo hasta disponer de comparaciones en hardware móvil.
+      if (params.has('sombrasPaseo')) m.defines.SOMBRAS_PASEO = 1
       const { uContactos, uCantidadContactos } = U.contactos
       Object.assign(m.uniforms, { uContactos, uCantidadContactos })
     }

@@ -3,7 +3,7 @@ import { Vector3 } from 'three'
 // Dos centros de contacto por figura, con altura de suela y peso por vuelo.
 // Se actualizan junto a la tabla de posturas, sin tocar el mapa de sol.
 export function crearContactos(){
-  const uContactos={value:new Float32Array(24*4)}
+  const uContactos={value:new Float32Array(28*4)}
   const uCantidadContactos={value:0}
   const pie=new Vector3()
   return {
@@ -22,13 +22,45 @@ export function crearContactos(){
         const vuelo=pie.y-talla*(correcciones?.[lado<0?0:1]??0)
         uContactos.value[k+3]=Math.max(.12,1-Math.max(0,vuelo)/.105)
       }
+      // Cuatro segmentos de tronco, en orden de tamaño proyectado.
+      if(i<4){
+        pie.set(0,.87,0).applyMatrix4(matrices[0]).multiplyScalar(talla)
+        const k=96+4*i
+        uContactos.value[k]=x+c*pie.x+s*pie.z
+        uContactos.value[k+1]=z+c*pie.z-s*pie.x
+        uContactos.value[k+2]=y+pie.y
+        uContactos.value[k+3]=.75*talla
+      }
       uCantidadContactos.value=2*(i+1)
     },
   }
 }
 export const contacto=/* glsl */ `
   uniform highp int uCantidadContactos;
-  uniform vec4 uContactos[24];
+  uniform vec4 uContactos[28];
+  float segmentoActor(vec2 p,vec2 a,vec2 b,float radio) {
+    vec2 eje=b-a;
+    float u=clamp(dot(p-a,eje)/max(.00001,dot(eje,eje)),0.,1.);
+    return 1.-smoothstep(radio*.52,radio+.08,length(p-a-u*eje));
+  }
+  float sombraActor(vec3 mundo,vec3 sol,float nivel) {
+    float sombra=0.;
+    if(nivel>1.5 && sol.y>.18) {
+      vec2 rayo=-sol.xz/max(sol.y,.24);
+      for(int i=0;i<8;i+=2){
+        if(i>=uCantidadContactos)break;
+        vec4 c=uContactos[24+i/2], a=uContactos[i], b=uContactos[i+1];
+        float piso=1.-smoothstep(.04,.21,abs(mundo.y-min(a.z,b.z)));
+        vec2 h=c.xy+rayo*(c.z-mundo.y);
+        vec2 p=mundo.xz;
+        float torso=segmentoActor(p,h,h+rayo*c.w,.212);
+        float izq=segmentoActor(p,a.xy+rayo*(a.z-mundo.y),h,.088);
+        float der=segmentoActor(p,b.xy+rayo*(b.z-mundo.y),h,.088);
+        sombra=max(sombra,piso*max(torso,max(izq,der)));
+      }
+    }
+    return 1.-.68*sombra*smoothstep(.18,.36,sol.y);
+  }
   float contactoPlaza(vec2 p,vec3 mundo) {
     // Las dos orientaciones del banco se repiten en cada cuadrante.
     vec2 q=abs(p);
