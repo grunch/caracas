@@ -9,7 +9,10 @@ test('la ola cambia los trajes y el mercado vuelve sin duplicar ocupantes',async
   p.on('pageerror',e=>errores.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errores.push(m.text().slice(0,800))})
   try{
-    const sitio=await prepararSitio(p,{url:baseURL+'/',parametros:'?capture&sinintro&sinsw&pesado&detalleZona=1&ensayoEpocas'})
+    const sitio=await prepararSitio(p,{url:baseURL+'/',parametros:'?capture&sinintro&sinsw&pesado&detalleZona=1&ensayoEpocas&sombras=0'})
+    // La selección usa píxeles de pantalla. La comprobación recorre las
+    // nueve vistas con el mismo encuadre y menos píxeles de dibujo.
+    await p.evaluate(()=>window.lab.acabado.escalar(.25))
     sitio.planos=[]
     await ponerModo(p,'color')
     await p.evaluate(()=>{
@@ -47,6 +50,7 @@ test('la ola cambia los trajes y el mercado vuelve sin duplicar ocupantes',async
     expect(vistas[0]).toEqual(vistas.at(-1))
     expect(errores).toEqual([])
   }catch(error){
+    if(p.isClosed())throw error
     await info.attach("diagnóstico",{body:JSON.stringify(await p.evaluate(()=>[lab.ciudad.U.uEpocaA.value,lab.aPie.estado,lab.detallePlaza(),lab.detalleColonial.actores()])),contentType:"application/json"})
     await info.attach("cámara",{body:await p.screenshot(),contentType:"image/png"})
     throw error
