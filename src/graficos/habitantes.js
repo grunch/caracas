@@ -177,6 +177,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
     get peatones(){return peatones},
     actualizar(camera,e,suelo,{paso,pisos=sinPisos,t=performance.now()/1000,visible=!document.hidden,
       reducido=matchMedia('(prefers-reduced-motion: reduce)').matches}={}){
+      U?.contactos?.iniciar()
       const ojo=camera.position
       const clave=[e,Math.floor(ojo.x),Math.floor(ojo.z),Math.floor(ojo.y),visible,reducido].join('/')
       if(ultima!==clave){ultima=clave;inicio=t}
@@ -275,13 +276,13 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }
       anteriorNivel=nivel
       refrescar=false
-      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte)
+      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos)
       modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)
         if(!reemplazos?.has(a)) modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
       modelo.terminar()
     },
-    liberar(){cerrado=true;paseo?.liberar();paseo=solicitudPaseo=null;personas?.liberar();modelo?.liberar()},
+    liberar(){U?.contactos?.iniciar();cerrado=true;paseo?.liberar();paseo=solicitudPaseo=null;personas?.liberar();modelo?.liberar()},
   }
 }
