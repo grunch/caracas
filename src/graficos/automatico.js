@@ -25,11 +25,13 @@ export function crearVentanas(alDescartar=()=>{}) {
   let anterior=null, duracion=0, nitida=true, ultima=null, tirones=0
   const descartes={carga:0,oculta:0,transicion:0,reposo:0,pausa:0}
   const ms=[]
+  let escalas={}
   function reiniciar(){
     anterior=null
     duracion=0
     nitida=true
     ms.length=0
+    escalas={}
   }
   function cuadro(t,v){
     const dt=anterior===null?0:t-anterior
@@ -45,6 +47,10 @@ export function crearVentanas(alDescartar=()=>{}) {
     anterior=t
     if(dt<=0)return null
     nitida=nitida&&v.nitida
+    // Una bajada de resolución puede ocurrir dentro de los tres segundos.
+    // Conservar los intervalos lentos sin atribuirlos todos a la última escala.
+    const escala=v.escala??1
+    escalas[escala]=(escalas[escala]??0)+1
     ms.push(dt)
     duracion+=dt
     if(duracion<2999.99)return null
@@ -52,7 +58,8 @@ export function crearVentanas(alDescartar=()=>{}) {
     const percentil=q=>ms[Math.ceil(q*ms.length)-1]
     const p50=percentil(.5), p90=percentil(.9)
     ultima=Object.freeze({p50,p90,p99:percentil(.99),cantidad:ms.length,duracion,nitida,
-      modo:v.modo,escala:v.escala,hz:Math.round(1000/p50)})
+      modo:v.modo,escala:escalas[escala]===ms.length?escala:null,
+      escalas:Object.freeze(escalas),hz:Math.round(1000/p50)})
     reiniciar()
     anterior=t
     return ultima
