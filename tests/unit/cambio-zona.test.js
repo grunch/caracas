@@ -88,3 +88,22 @@ test('el acabado se prepara sin duplicar mallas, se retira al salir y no despier
   expect(uniforme.value).toBe(0)
   gestor.liberar()
 })
+
+test('la medición usa el umbral de la plaza incluso desde Bajo y respeta su histéresis', async()=>{
+  const {crearDetallePlaza}=await import('../../src/graficos/cambio-zona.js')
+  const uniforme={value:0}
+  const plaza=crearDetallePlaza({uniforme,pedirCuadro:vi.fn(),centro:{x:0,z:0}})
+  const medir=(x,opciones={})=>plaza.cuadro({...visita,...opciones},{x,y:2,z:0},1000)
+  expect(medir(120,{nivel:'bajo'})).toBe(true)
+  expect(uniforme.value).toBe(0)
+  expect(medir(120)).toBe(true)
+  await Promise.resolve()
+  expect(medir(230)).toBe(true)
+  expect(uniforme.value).toBe(1)
+  expect(medir(300)).toBe(false)
+  expect(uniforme.value).toBe(0)
+  expect(medir(230)).toBe(false)
+  for(const ajuste of [{color:false},{hoy:true},{estable:false},{desactivar:['plaza']}]){
+    expect(medir(120,ajuste)).toBe(false)
+  }
+})

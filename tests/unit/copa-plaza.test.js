@@ -86,3 +86,31 @@ test('las caras iluminadas coinciden con las normales de cada hoja',async()=>{
   }
   copa.liberar()
 })
+
+test('las ramillas esperan al tronco y desaparecen al acostar la ciudad',()=>{
+  const grupo=new Group(), U={uOla:{value:0},uAnchoOla:{value:120}}
+  const copas=crearCopas(grupo,{x:0,z:0},0,U)
+  for(const [ola,n] of [[0,0],[110,0],[250,1],[80,0],[250,1]]){
+    U.uOla.value=ola
+    copas.actualizar(4,2,()=>0)
+    expect(grupo.children).toHaveLength(n)
+  }
+  copas.liberar()
+})
+
+test('el sol directo y el trasluz de la copa comparten la sombra de la ciudad',async()=>{
+  const {ShaderLib}=await import('three')
+  const {uniformsDeLuz}=await import('../../src/shader/sombra.js')
+  const grupo=new Group(), U=uniformsDeLuz()
+  const copas=crearCopas(grupo,{x:0,z:0},0,U)
+  copas.actualizar(4,2,()=>0)
+  const shader={...ShaderLib.lambert,uniforms:{}}
+  grupo.children[0].material.onBeforeCompile(shader)
+  expect(shader.uniforms.tSombra).toBe(U.tSombra)
+  expect(shader.uniforms.uSombraMat).toBe(U.uSombraMat)
+  expect(shader.vertexShader).toContain('modelMatrix * instanceMatrix')
+  expect(shader.fragmentShader).toContain('solEn(vHoja')
+  expect(shader.fragmentShader).toContain('directDiffuse *= solHoja')
+  expect(shader.fragmentShader).toContain('incidencia * solHoja')
+  copas.liberar()
+})

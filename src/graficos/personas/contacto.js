@@ -9,7 +9,7 @@ export function crearContactos(){
   return {
     uContactos,uCantidadContactos,
     iniciar(){uCantidadContactos.value=0},
-    escribir(i,{x,y,z,giro},matrices,talla){
+    escribir(i,{x,y,z,giro},matrices,talla,correcciones){
       if(i>=12)return
       const c=Math.cos(giro),s=Math.sin(giro)
       for(const lado of [-1,1]){
@@ -18,7 +18,9 @@ export function crearContactos(){
         uContactos.value[k]=x+c*pie.x+s*pie.z
         uContactos.value[k+1]=z+c*pie.z-s*pie.x
         uContactos.value[k+2]=y+pie.y
-        uContactos.value[k+3]=Math.max(.12,1-Math.max(0,pie.y)/.105)
+        // El centro está en el mundo. Solo el vuelo atenúa el contacto.
+        const vuelo=pie.y-talla*(correcciones?.[lado<0?0:1]??0)
+        uContactos.value[k+3]=Math.max(.12,1-Math.max(0,vuelo)/.105)
       }
       // Cuatro segmentos de tronco, en orden de tamaño proyectado.
       if(i<4){

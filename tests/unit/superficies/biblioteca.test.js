@@ -7,14 +7,15 @@ import { crearMaterialHitos } from '../../../src/hitos/material.js'
 import { crearAtlas } from '../../../src/graficos/atlas-patrones.js'
 import { familias, fase } from '../../../src/graficos/superficies/biblioteca.js'
 
+function material(parametros) {
+  const ciudad = crearMaterialCiudad({ plano:{ ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
+  configurarSol(ciudad.U, new DirectionalLight())
+  aplicarEntorno(ciudad, { mipmaps:[] }, { uniforms:{} }, new URLSearchParams(parametros))
+  return crearMaterialHitos(ciudad).fragmentShader
+}
+
 it('conserva la ruta clásica y el número de muestreadores al activar la biblioteca', () => {
-  function material(parametros) {
-    const ciudad = crearMaterialCiudad({ plano:{ ancho:100, alto:100, plaza:[50,50] }, metro:1, mapa:null })
-    configurarSol(ciudad.U, new DirectionalLight())
-    aplicarEntorno(ciudad, { mipmaps:[] }, { uniforms:{} }, new URLSearchParams(parametros))
-    return crearMaterialHitos(ciudad).fragmentShader
-  }
-  const normal = material('')
+  const normal = material('detalleZona=0')
   expect(material('detalleZona=1&sinDetalle=plaza&sinDetalle=superficies')).toBe(normal)
   const piloto = material('detalleZona=1')
   expect(piloto).toContain('bool superficieLocal(')
@@ -22,6 +23,12 @@ it('conserva la ruta clásica y el número de muestreadores al activar la biblio
   expect(piloto.match(/uniform sampler/g)).toEqual(normal.match(/uniform sampler/g))
   expect(piloto).toContain('directa+hemisferio*cavidad')
   expect(piloto).not.toContain('directa*cavidad')
+})
+
+// el nivel de «Gráficos» las prende con uDetalleZona; el material tiene que traerlas sin ningún parámetro
+it('la visita normal lleva las superficies del piloto y las capturas fijas no', () => {
+  expect(material('')).toBe(material('detalleZona=1'))
+  expect(material('capture')).toBe(material('detalleZona=0'))
 })
 
 it('varía el origen con la pieza y conserva la escala y las costuras periódicas de los cinco mapas', async () => {
