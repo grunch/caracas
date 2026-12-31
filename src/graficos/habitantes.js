@@ -119,6 +119,7 @@ const sinPisos = []
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
   let modelo, personas, carga, cerrado=false, anteriorNivel=0, refrescar=false
+  const ampliar=params.has('ensayoEpocas')
   const sinPersonas=params.getAll('sinDetalle').includes('personas')
   function cargarPersonas(){
     if(carga) return
@@ -154,6 +155,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   const campo=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
   const visibles=[], cercanos=[]
   const alcance=liviano?54:84
+  const cupoPlaza=liviano?8:22
   const malla=U?.uMallaSuelo?.value
   const celdaSuelo=malla && [malla.x,malla.y]
   let apoyos, catalogo, relieve
@@ -187,7 +189,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       enPantalla=visible
       previo=t
       const tiempo=quieto?fijado:reloj
-      const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
+      const nivel=(e===4 || ampliar) && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
       // El perfil cambia el dibujo. La ruta ya elegida vive hasta salir de la visita.
       if(epoca!==e || !paso){
         if(paseo) for(const a of actores) if(!a.largo) a.tiempo=undefined
@@ -206,7 +208,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         }
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-        if(nivel && paso && !solicitudPaseo) cargarPaseo()
+        if(e===4 && nivel && paso && !solicitudPaseo) cargarPaseo()
         for(const a of paseo?.recorridos(paso,tiempo,reanudar)??actores) {
           const m=marcos[Number(a.estacion)]
           // Al levantar un hito: el desfase por semilla puede sumar hasta 60 m.
@@ -223,12 +225,23 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           esfera.center.set(x,y+1,z)
           esfera.radius=a.tipo==='persona'?1.2:2.7
           if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>(liviano?42:84))continue
-          const anterior=visibles[n]
+          // El mercado se enumera por filas. Al llenar el cupo liviano,
+          // conservar a quien está cerca aunque su puesto venga después.
+          let indice=n
+          if(n===cupoPlaza){
+            let mayor=(ojo.x-x)**2+(ojo.z-z)**2
+            for(let i=0;i<n;i++){
+              const d=(ojo.x-visibles[i].x)**2+(ojo.z-visibles[i].z)**2
+              if(d>mayor){mayor=d;indice=i}
+            }
+            if(indice===n)continue
+          }else n++
+          const anterior=visibles[indice]
           if(anterior?.origenX!==undefined || anterior?.pose!==p || anterior.y!==y){
-            visibles[n]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
+            visibles[indice]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
             cambio=true
           }
-          if(++n>=(liviano?8:22)) break
+          if(n===cupoPlaza && !(liviano && ampliar && e<3)) break
         }
         // Las calles tienen su propio cupo. Los puestos del mercado no deben
         // agotarlo al mirar desde una esquina hacia la plaza.
@@ -276,7 +289,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }
       anteriorNivel=nivel
       refrescar=false
-      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos)
+      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos,e)
       modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)
