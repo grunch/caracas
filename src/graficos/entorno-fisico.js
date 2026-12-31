@@ -1,3 +1,4 @@
+import { integrarVanos } from './superficies/vanos.js'
 import { superficiesHito, superficiesCiudad } from './superficies/biblioteca.js'
 import { relieveVisita } from './relieve-visita.js'
 import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
@@ -78,6 +79,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
     if (hoy) return
     Object.assign(s.uniforms, luz)
     if (piloto) s.uniforms.uDetalleZona = U.uDetalleZona
+    if (piloto) s.fragmentShader = integrarVanos(s.fragmentShader)
     s.fragmentShader = '#define LUZ_FISICA 1\n' + s.fragmentShader
       .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia(piloto ? superficiesCiudad : '')+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
