@@ -257,7 +257,10 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
         const ruta = rutaEnElSitio(url, raiz)
         if (ruta === null) continue
         let d
-        if (esAsset(ruta) || ruta === '' || ruta === 'index.html' || ruta === FOTO) d = app(url, url)
+        if (esAsset(ruta)) d = app(url, url)
+        // Compartir la cola de redPrimero. Una copia inicial lenta no debe
+        // sobrescribir la página o la foto de la siguiente visita.
+        else if (ruta === '' || ruta === 'index.html' || ruta === FOTO) d = { ...app(url, url), cambia: true }
         else if (huellas.has(ruta)) {
           d = dato(url, ruta, huellas.get(ruta))
         } else continue
