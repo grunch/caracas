@@ -790,7 +790,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | 🔄 PR #1206. Adelantada por decisión del dueño (2026-12-30), sin esperar V10. Falta probar la desactivación con una versión anterior en caché |
+| T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | 🔄 PR #1206. Adelantada por decisión del dueño (2026-12-30), sin esperar V10. Las superficies de V06 (damero, pátina y vanos) entran en la visita normal en un PR aparte. Falta probar la desactivación con una versión anterior en caché |
 | T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | 🔄 PR #1206. Automático arranca en Alto según el perfil del equipo, por decisión del dueño (2026-12-30). Falta la evidencia en equipos reales (V08, V10.4) |
 | T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | ⏳ |
 | T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ⏳ |
