@@ -45,7 +45,7 @@ const cal = biblioteca + enlucido + /* glsl */ `
   }
 `
 
-export const superficiesCiudad = 'uniform float uDetalleZona;\n' + cal + frente
+export const superficiesCiudad = cal + frente
 export const superficiesHito = cal + /* glsl */ `
   ${damero}
   bool superficieLocal(inout vec3 base, inout vec3 n, inout float r, inout float cavidad) {

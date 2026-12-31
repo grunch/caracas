@@ -68,3 +68,18 @@ verticales. El eje tangente se calcula en el mundo y la altura en el modelo.
 Sin una cota de alero fiable se omite esa protección. La prueba usa
 `TOMA=frente,vecina,sombra,esquina,regreso` en La Torre. La cámara en sombra
 sirve como control de una superficie que no cambia.
+
+## Huecos y carpintería
+
+La fachada ya selecciona tipo y apertura con `rectVano` y la semilla de paño.
+`carpinteria.js` coloca jambas, dinteles, rejas y salientes cerca del observador.
+El shader de vanos conserva la reja, el marco y el balcón de fondo cuando aún
+no llega el volumen. Se interviene después de distinguir la hoja cerrada del
+interior y antes de esas tres máscaras. Ninguna pieza nueva sale a la calle.
+
+En Medio la sombra depende de la distancia al dintel y a la jamba. El alféizar
+aclara el retorno de la ventana. En Alto la abertura deja ver un segundo plano
+oscuro y los lados del postigo. El desplazamiento de la embocadura se limita a
+11,5 cm por eje y el segundo plano añade hasta 7 cm. La huella en pantalla
+desvanece el conjunto entre 1,8 y 10 cm por píxel. Se respetan las vitrinas,
+el tipo de hueco, la tinta y las caras identificadas como interiores o ciegas.
