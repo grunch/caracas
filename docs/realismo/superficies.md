@@ -83,3 +83,17 @@ oscuro y los lados del postigo. El desplazamiento de la embocadura se limita a
 11,5 cm por eje y el segundo plano añade hasta 7 cm. La huella en pantalla
 desvanece el conjunto entre 1,8 y 10 cm por píxel. Se respetan las vitrinas,
 el tipo de hueco, la tinta y las caras identificadas como interiores o ciegas.
+
+## Retiro de La Torre
+
+El encuentro usa las distancias de la sección existente, sobre los ejes de la
+[manzana](../torre-calle.md) y con la [cronología de los firmes](../pavimentos.md).
+En 1772 continúa el guijarro de [la calle](../suelo-1772.md) hasta el muro.
+Desde 1843 se conserva la acera del visor. En el primer metro se distinguen el pie,
+la zona pulida de paso y el borde. La cuneta se dibuja en torno a 1,04 m y el
+polvo deja paso a la calzada existente antes de 1,54 m. Los rieles, la reserva
+del Hotel Madrid, los ingletes y las rampas mantienen su trazado y cota.
+
+Los anchos de desgaste son interpretativos. La cámara `retiro` mira la sección
+desde la calle, `brocal` mira hacia el interior de la manzana y `acceso` se acerca
+al encuentro. Para comparar el cruce por año usar `TOMA=acera,cruce,coche`.
