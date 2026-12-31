@@ -771,7 +771,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 | T82.V09.1 | [Extender el vestuario y la variedad humana a seis épocas](https://github.com/grunch/caracas/issues/1153) | V08 | Cada época tiene variantes compatibles con fuentes y poses | 🔄 PR #1220 |
 | T82.V09.2 | [Dar vida al mercado de 1772 y 1843](https://github.com/grunch/caracas/issues/1154) | T82.V09.1 | El mercado atiende visitantes y se retira completo al pasar a 1889 | 🔄 PR #1221 |
 | T82.V09.3 | [Integrar espera y circulación en Caño Amarillo y paradas](https://github.com/grunch/caracas/issues/1155) | T82.V09.1 | La espera no invade vías ni coincide con servicios fuera de época | 🔄 PR #1222 |
-| T82.V09.4 | [Generalizar pisos y bordes a la red documentada](https://github.com/grunch/caracas/issues/1156) | V08 | La red conserva empalmes, drenajes y límites de época | ⏳ |
+| T82.V09.4 | [Generalizar pisos y bordes a la red documentada](https://github.com/grunch/caracas/issues/1156) | V08 | La red conserva empalmes, drenajes y límites de época | 🔄 PR #1223 |
 | T82.V09.5 | [Extender el acabado de fachadas a casas e hitos](https://github.com/grunch/caracas/issues/1157) | V08 | Se comprueba exposición por frente sin invadir patios ni medianeras | ⏳ |
 | T82.V09.6 | [Extender vegetación y mobiliario sin duplicar hitos](https://github.com/grunch/caracas/issues/1158) | V08 | Plazas, patios y valle mantienen recuentos, reservas y perchas | ⏳ |
 | T82.V09.7 | [Auditar cobertura geográfica, cronología y modos](https://github.com/grunch/caracas/issues/1159) | T82.V09.2, T82.V09.3, T82.V09.4, T82.V09.5, T82.V09.6 | Matriz de zonas, modos y años completa con regresiones resueltas | ⏳ |
