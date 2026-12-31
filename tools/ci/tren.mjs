@@ -1,0 +1,212 @@
+// El tren junta una pila de PR en una rama, la prueba una sola vez y la fusiona entera (docs/ci-playwright.md § El tren).
+//
+//   node tools/ci/tren.mjs 1235              ensaya: qué PR entran, qué le falta a cada uno y si chocan
+//   node tools/ci/tren.mjs 1235 --armar      crea o pone al día la rama tren/1235 y su PR en borrador
+//   node tools/ci/tren.mjs 1235 --fusionar   con «resultado para main» en verde, fusiona el tren y con él sus PR
+//
+// 1235 es el último PR de la pila; se admiten varios. No toca el directorio de trabajo ni reescribe ninguna rama:
+// las fusiones se calculan con `git merge-tree`.
+import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
+
+const REPO = 'repos/{owner}/{repo}/'
+const CHECK = 'resultado para main'
+const USO = 'Uso: node tools/ci/tren.mjs <último PR de la pila>… [--armar | --fusionar]'
+const PEDIDO = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){pullRequests(states:OPEN,first:100){
+  pageInfo{hasNextPage} nodes{number title body isDraft isCrossRepository baseRefName headRefName headRefOid reviewDecision
+  labels(first:50){nodes{name}} reviewThreads(first:100){totalCount nodes{isResolved}}}}}}`
+
+export const correr = (programa, cwd) => (...args) => {
+  const r = spawnSync(programa, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 26 })
+  if (r.error) throw r.error
+  return { estado: r.status, salida: r.stdout.trim(), error: r.stderr.trim() }
+}
+const exigir = r => {
+  if (r.estado !== 0) throw Error(r.error || r.salida)
+  return r.salida
+}
+
+/** Los PR desde main hasta cada punta, en el orden en que se fusionan. `yaEntro(rama)`: su PR ya está en main. */
+export function cadena(puntas, abiertos, yaEntro = () => false) {
+  const orden = []
+  for (const punta of puntas) {
+    const tramo = []
+    let pr = abiertos.find(p => p.number === punta)
+    if (!pr) throw Error('#' + punta + ' no es un PR abierto')
+    while (pr && !orden.includes(pr)) {
+      if (tramo.includes(pr)) throw Error('Las bases de los PR forman un ciclo en #' + pr.number)
+      tramo.unshift(pr)
+      const { number, baseRefName: base } = pr
+      pr = base === 'main' ? null : abiertos.find(p => p.headRefName === base)
+      if (!pr && base !== 'main' && !yaEntro(base)) {
+        throw Error('#' + number + ' sale de ' + base + ', que no es main ni tiene un PR abierto')
+      }
+    }
+    orden.push(...tramo)
+  }
+  return orden
+}
+
+export function faltas(pr) {
+  const { totalCount, nodes } = pr.reviewThreads
+  const abiertos = nodes.filter(h => !h.isResolved).length
+  return [
+    pr.isCrossRepository && 'viene de un fork, va por separado',
+    pr.isDraft && 'está en borrador',
+    !pr.labels.nodes.some(e => ['calidad:ok', 'calidad:exento'].includes(e.name)) && 'no tiene calidad:ok',
+    pr.reviewDecision === 'CHANGES_REQUESTED' && 'tiene cambios pedidos',
+    abiertos && abiertos + (abiertos === 1 ? ' hilo' : ' hilos') + ' sin resolver',
+    totalCount > nodes.length && 'hilos sin leer (más de ' + nodes.length + ')',
+  ].filter(Boolean)
+}
+function exigirCompletos(prs) {
+  const mal = prs.filter(p => faltas(p).length)
+  if (mal.length) throw Error(mal.map(p => '#' + p.number + ': ' + faltas(p).join(', ')).join('\n'))
+}
+
+const linea = p => '#' + p.number + ' ' + p.title
+export function cuerpo(prs) {
+  const cierra = prs.flatMap(p => [...p.body.replace(/<!--[\s\S]*?-->/g, '')
+    .matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map(m => 'Closes #' + m[1]))
+  return [
+    'Este PR solo junta una pila para probarla y fusionarla de una vez (docs/ci-playwright.md § El tren). Cada parte se revisa en su PR.',
+    '', ...prs.map(p => '- ' + linea(p)), '',
+    'Se fusiona con `node tools/ci/tren.mjs <punta> --fusionar`. Nunca con squash: GitHub no daría por fusionados los PR de la lista.',
+    ...(cierra.length ? ['', ...new Set(cierra)] : []), '', '@coderabbitai ignore',
+  ].join('\n')
+}
+export const numerosDe = texto => [...texto.matchAll(/^- #(\d+) /gm)].map(m => Number(m[1]))
+
+const contiene = (git, punta, sha) => git('merge-base', '--is-ancestor', sha, punta).estado === 0
+
+/** Fusiona cada rama sobre la anterior, sin directorio de trabajo, y devuelve el último commit.
+ * Si `alChocar` no corta, sigue con las marcas de conflicto puestas: solo sirve para ensayar. */
+export function unir(base, ramas, git, alChocar) {
+  return ramas.reduce((punta, { sha, nombre, titulo }) => {
+    if (contiene(git, punta, sha)) return punta
+    const r = git('merge-tree', '--write-tree', '--name-only', '--no-messages', '-z', punta, sha)
+    const [arbol, ...archivos] = r.salida.split('\0').filter(Boolean)
+    if (r.estado === 1) alChocar({ punta, sha, texto: nombre + ' choca en ' + archivos.join(', ') })
+    else exigir(r)
+    return exigir(git('commit-tree', arbol, '-p', punta, '-p', sha, '-m', titulo))
+  }, base)
+}
+const comoRamas = prs => prs.map(p => ({
+  sha: p.headRefOid, nombre: '#' + p.number + ' (' + p.headRefName + ')', titulo: p.title + ' (#' + p.number + ')',
+}))
+
+function ensayar({ prs, git, main, punta, decir }) {
+  const choques = []
+  unir(main, comoRamas(prs), git, c => choques.push('  ' + c.texto))
+  decir(choques.length ? 'Chocan ' + choques.length + ' de ' + prs.length + ':\n' + choques.join('\n') : 'Sin choques')
+  decir('Para probarlos de una vez: node tools/ci/tren.mjs ' + punta + ' --armar')
+}
+
+function armar({ prs, git, api, main, rama, tren, decir }) {
+  exigirCompletos(prs.filter(p => p.isCrossRepository))
+  const alChocar = ({ punta, sha, texto }) => {
+    const copia = '../' + rama.replace('/', '-')
+    // Con la última rama que ya contiene a la que choca, los choques de las siguientes salen en la misma fusión.
+    const ultima = nuevas.findLast(r => contiene(git, r.sha, sha))?.sha ?? sha
+    throw Error([texto, 'Se resuelve una sola vez, en la rama del tren y sin tocar las de la pila:',
+      '  git worktree add --detach ' + copia + ' ' + punta + ' && cd ' + copia, '  git merge ' + ultima + '   # resolver y confirmar',
+      '  git push origin HEAD:refs/heads/' + rama, 'Después, repetir --armar.'].join('\n'))
+  }
+  const previa = exigir(git('ls-remote', 'origin', 'refs/heads/' + rama)).split('\t')[0]
+  if (previa) exigir(git('fetch', '-q', 'origin', 'refs/heads/' + rama))
+  const nuevas = comoRamas(prs).filter(r => !previa || !contiene(git, previa, r.sha))
+  const alDia = [{ sha: main, nombre: 'main', titulo: "Merge branch 'main' into " + rama }]
+  // Un main que avanzó sin chocar no obliga a repetir la suite: GitHub prueba la fusión con el main de ese momento.
+  const punta = previa && !nuevas.length ? previa : unir(previa || main, [...alDia, ...nuevas], git, alChocar)
+  unir(punta, alDia, git, alChocar)
+  if (punta !== previa) exigir(git('push', '-q', 'origin', punta + ':refs/heads/' + rama))
+  const texto = { title: 'ci: tren de ' + prs.length + ' PR, del #' + prs[0].number + ' al #' + prs.at(-1).number, body: cuerpo(prs) }
+  if (tren) {
+    api(REPO + 'pulls/' + tren.number, texto, 'PATCH')
+    decir('El tren #' + tren.number + (punta === previa ? ' ya está al día: no se repite el CI' : ' suma ' + nuevas.length + ' ramas nuevas'))
+    return
+  }
+  // En borrador, los revisores automáticos no repiten sobre la suma lo que ya revisaron por partes.
+  const creado = api(REPO + 'pulls', { ...texto, head: rama, base: 'main', draft: true }, 'POST')
+  api(REPO + 'issues/' + creado.number + '/labels', { labels: ['calidad:exento'] }, 'POST')
+  decir('Tren armado: ' + creado.html_url)
+}
+
+function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
+  if (!tren) throw Error('No hay un tren abierto en ' + rama + '. Se crea con --armar')
+  const ver = n => api(REPO + 'pulls/' + n)
+  const prs = []
+  for (const n of numerosDe(tren.body)) {
+    const p = abiertos.find(x => x.number === n)
+    if (p) prs.push(p)
+    else if (!ver(n).merged) throw Error('#' + n + ' se cerró sin fusionar y el tren todavía lleva sus cambios')
+  }
+  exigirCompletos([...prs, { ...tren, isDraft: false }])
+  exigir(git('fetch', '-q', 'origin', 'main', 'refs/heads/' + rama, ...prs.map(p => 'refs/pull/' + p.number + '/head')))
+  const viejo = prs.find(p => !contiene(git, tren.headRefOid, p.headRefOid))
+  if (viejo) throw Error('#' + viejo.number + ' cambió después de armar el tren. Repetir --armar y esperar el CI')
+  const [ultima] = api(REPO + 'commits/' + tren.headRefOid + '/check-runs?check_name=' + encodeURIComponent(CHECK)).check_runs
+    .filter(c => c.app.slug === 'github-actions').sort((a, b) => b.started_at.localeCompare(a.started_at))
+  if (ultima?.conclusion !== 'success') throw Error('«' + CHECK + '» no está en verde en #' + tren.number)
+  // Si main avanzó y ahora choca, se sabe antes de tocar ningún PR.
+  unir(tren.headRefOid, [{ sha: exigir(git('rev-parse', 'origin/main')), nombre: 'main', titulo: 'ensayo' }], git,
+    choque => { throw Error(choque.texto + '. Repetir --armar y esperar el CI') })
+
+  // Primero las bases: GitHub da por fusionado un PR cuando su cabeza llega a la rama a la que apunta, no después.
+  for (const p of prs) if (p.baseRefName !== 'main') api(REPO + 'pulls/' + p.number, { base: 'main' }, 'PATCH')
+  if (tren.isDraft) listo(tren.number)
+  const { sha } = api(REPO + 'pulls/' + tren.number + '/merge', {
+    merge_method: 'merge', sha: tren.headRefOid,
+    commit_title: tren.title + ' (#' + tren.number + ')', commit_message: prs.map(linea).join('\n'),
+  }, 'PUT')
+  decir('Tren #' + tren.number + ' fusionado en ' + sha.slice(0, 8))
+  let faltan = prs.map(p => p.number)
+  for (let i = 0; i < 10 && faltan.length; i++) {
+    if (i) pausa()
+    faltan = faltan.filter(n => !ver(n).merged)
+  }
+  decir(faltan.length ? 'GitHub todavía no marca como fusionados: #' + faltan.join(', #') : 'Entraron ' + prs.length + ' PR')
+}
+
+const ACCIONES = { '--ensayar': ensayar, '--armar': armar, '--fusionar': fusionar }
+
+export function tren(args, { git, api, listo, decir, pausa }) {
+  const puntas = args.filter(a => /^\d+$/.test(a)).map(Number)
+  const opciones = args.filter(a => !/^\d+$/.test(a))
+  const accion = ACCIONES[opciones[0] ?? '--ensayar']
+  if (!puntas.length || opciones.length > 1 || !accion) throw Error(USO)
+  const { pageInfo, nodes: abiertos } = api('graphql', { query: PEDIDO }).data.repository.pullRequests
+  if (pageInfo.hasNextPage) throw Error('Hay más de 100 PR abiertos y solo se leyeron los primeros')
+  const rama = 'tren/' + puntas.join('-')
+  const comun = { abiertos, git, api, listo, decir, pausa, rama, punta: puntas.join(' '), tren: abiertos.find(p => p.headRefName === rama) }
+  if (accion === fusionar) return fusionar(comun)
+
+  const yaEntro = base => api(REPO + 'pulls?state=closed&per_page=100&head={owner}%3A' + encodeURIComponent(base)).some(p => p.merged_at)
+  const prs = cadena(puntas, abiertos, yaEntro)
+  exigir(git('fetch', '-q', 'origin', 'main', ...prs.map(p => 'refs/pull/' + p.number + '/head')))
+  const main = exigir(git('rev-parse', 'origin/main'))
+  decir('Tren de ' + prs.length + ' PR sobre main ' + main.slice(0, 8))
+  for (const p of prs) decir('  ' + linea(p) + ' · ' + (faltas(p).length ? 'falta: ' + faltas(p).join(', ') : 'listo'))
+  return accion({ ...comun, prs, main })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const gh = (args, input) => {
+    const r = spawnSync('gh', args, { input, encoding: 'utf8', maxBuffer: 1 << 26 })
+    if (r.error) throw r.error
+    return exigir({ estado: r.status, salida: r.stdout, error: r.stderr })
+  }
+  // gh completa {owner} y {repo} con el repositorio del directorio actual.
+  const api = (ruta, campos, metodo = 'GET') => JSON.parse(ruta === 'graphql'
+    ? gh(['api', ruta, '-f', 'query=' + campos.query, '-F', 'owner={owner}', '-F', 'name={repo}'])
+    : gh(['api', ruta, '--method', metodo, ...(campos ? ['--input', '-'] : [])], campos && JSON.stringify(campos)))
+  try {
+    tren(process.argv.slice(2), {
+      git: correr('git'), api, decir: console.log, listo: n => gh(['pr', 'ready', String(n)]),
+      pausa: () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000),
+    })
+  } catch (e) {
+    console.error(e.message)
+    process.exitCode = 1
+  }
+}
