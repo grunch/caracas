@@ -121,3 +121,27 @@ test('descartar la carga tardía en Bajo y mantener el reloj al volver a Alto',a
   expect(h.actores()).toEqual(antes)
   h.liberar()
 })
+
+test('en Alto se mezclan a lo sumo cuatro apoyos y el quinto no hereda la corrección',()=>{
+  const grupo=new Group(), cam=new PerspectiveCamera(60,1,.1,300)
+  const modelo=crearPaseantes(grupo)
+  const pose={paso:0,fase:0}
+  const actores=[300,275,250,210,200,150].map(px=>({
+    a:{tipo:'persona',k:0},x:0,y:-.85,z:-.93*1.77*300*cam.projectionMatrix.elements[5]/px,
+    pose,giro:0,
+  }))
+  let consultas=0
+  const piso=()=>{consultas++;return -.81}
+  modelo.actualizar(actores,cam,600,1,piso)
+  expect(consultas).toBe(0)
+  modelo.actualizar(actores,cam,600,2,piso)
+  expect(consultas).toBe(16)
+  const {data,width}=grupo.children[0].userData.detalleZona.textura.image
+  const pie=i=>data[i*width*4+5*16+13]
+  expect(pie(0)).toBeCloseTo(.04/.93,5)
+  expect(pie(3)).toBeCloseTo(.02/.93,5)
+  expect(pie(4)).toBe(0)
+  expect(pie(5)).toBe(0)
+  expect(pose).toEqual({paso:0,fase:0})
+  modelo.liberar()
+})
