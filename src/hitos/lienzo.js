@@ -25,6 +25,8 @@ export const MAT = Object.freeze({ LISO: 0, TEJA: 1, VERJA: 2, JARDIN: 3, TIERRA
 // aHito.z viaja como entero de 16 bits. El byte bajo conserva el material.
 // El primer bit libre identifica las piezas que solo se ven con detalle de zona.
 export const DETALLE_ZONA = 256
+// El segundo, la silueta de la estatua de Bolívar: se esconde cuando llega la detallada (src/estatua/).
+export const ESTATUA_LEJOS = 512
 /** El tono medio del empedrado (GLSL): canto del Ávila con el barro de sus juntas. */
 export const TONO_EMPEDRADO = 'const vec3 EMPEDRADO = vec3(0.475, 0.44, 0.375);'
 

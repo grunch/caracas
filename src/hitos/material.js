@@ -11,7 +11,7 @@
 import { ShaderMaterial, DoubleSide, Color, Vector2 } from 'three'
 import { GLSL_RELIEVE, GLSL_SUELO_DIBUJADO, UNIFORMS_RELIEVE } from '../relieve.js'
 import { GLSL_EPOCAS } from '../shader/epocas.js'
-import { DETALLE_ZONA, MAT } from './lienzo.js'
+import { DETALLE_ZONA, ESTATUA_LEJOS, MAT } from './lienzo.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from '../shader/sombra.js'
 
 const glsl = (n) => n.toFixed(1)
@@ -21,7 +21,7 @@ const MARGEN_PIE_M = 0.5
 export const LEVANTE_M = 0.12
 
 const VERTICE = /* glsl */ `
-  uniform float uOla, uAnchoOla, uDetalleZona;
+  uniform float uOla, uAnchoOla, uDetalleZona, uEstatua;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
   ${GLSL_SUELO_DIBUJADO}
@@ -36,8 +36,10 @@ const VERTICE = /* glsl */ `
     vSube = sube;
     // acostado, o fuera de su época: fuera de la vista, sin tocar el relieve (no cuesta ni un fragmento)
     // El color y el mapa de sombras usan este mismo vértice.
-    bool detalle = aHito.z >= ${glsl(DETALLE_ZONA)};
-    if (sube < 0.01 || vExiste < 0.02 || (detalle && uDetalleZona < 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    bool silueta = aHito.z >= ${glsl(ESTATUA_LEJOS)};
+    float deQue = silueta ? aHito.z - ${glsl(ESTATUA_LEJOS)} : aHito.z;
+    bool detalle = deQue >= ${glsl(DETALLE_ZONA)};
+    if (sube < 0.01 || vExiste < 0.02 || (detalle && uDetalleZona < 0.5) || (silueta && uEstatua > 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     // el piso: plano a la altura del ancla donde el terreno baja y donde sube lo sigue; en una terraza, su plano
     float piso = pisoDeHito(aAncla.xy, aAncla.zw, position.xz);
     if (aHito.w > 1.5) {
@@ -56,7 +58,7 @@ const VERTICE = /* glsl */ `
     vNormal = normal;
     vColor = aColor;
     vUv = aUv;
-    vMat = detalle ? aHito.z - ${glsl(DETALLE_ZONA)} : aHito.z;
+    vMat = detalle ? deQue - ${glsl(DETALLE_ZONA)} : deQue;
     vAlto = position.y;
     gl_Position = projectionMatrix * viewMatrix * vec4(vMundo, 1.0);
   }`
@@ -277,6 +279,7 @@ export function crearMaterialHitos({ U }) {
       // y el mapa apagado (el sampler de sombra necesita su entrada aunque no se lea)
       ...uniformsDeLuz(),
       uDetalleZona: U.uDetalleZona ?? { value: 0 },
+      uEstatua: U.uEstatua ?? { value: 0 },
       ...Object.fromEntries(COMUNES.map((k) => [k, U[k]])),
       uMallaSuelo: U.uMallaSuelo ?? { value: new Vector2(0, 0) }, // sin malla del suelo, el relieve mismo
       ...Object.fromEntries(UNIFORMS_DE_LUZ.filter((k) => U[k]).map((k) => [k, U[k]])),
