@@ -1,5 +1,5 @@
 import {crearPlazaBolivar} from './plaza-bolivar-modelo.js'
-import {DETALLE_ZONA, MAT} from './lienzo.js'
+import {DETALLE_ZONA, ESTATUA_LEJOS, MAT} from './lienzo.js'
 
 const SUPERFICIES = Object.freeze({
   liston: MAT.LISTON, hierro: MAT.HIERRO, bronce: MAT.BRONCE, base: MAT.BASE_PETREA, cristal: MAT.CRISTAL, losa: MAT.LOSA,
@@ -44,6 +44,7 @@ export function plazaBolivarModelo(p,{anio=1889,capa='jardin'}={}){
     }
     // La terraza toma el plano del DEM en todos los vértices, igual que antes.
     // Los pies bajo cero prolongan el zócalo hasta el terreno; suelo superior no se hunde.
-    p.en(0,.25,0).siguiendo().geo(g,{color:o.material.color.toArray(),mat: o.userData.detalleZona ? DETALLE_ZONA + mat : mat})
+    const marca = o.userData.detalleZona ? DETALLE_ZONA : nombre === 'monumento' ? ESTATUA_LEJOS : 0
+    p.en(0,.25,0).siguiendo().geo(g,{color:o.material.color.toArray(),mat: marca + mat})
   })
 }

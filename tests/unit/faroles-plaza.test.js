@@ -56,9 +56,10 @@ test('Bajo conserva la verja y el fuste originales, los remates viajan aparte en
     const material = hitos[4 * indices[i] + 2]
     triangulos.set(material, (triangulos.get(material) ?? 0) + 1)
   }
-  // Recuento del jardín antes de añadir los pedestales y remates.
-  expect(triangulos.get(MAT.HIERRO)).toBe(14016)
-  expect(triangulos.get(MAT.BASE_PETREA)).toBe(1044)
+  // Recuento del jardín antes de añadir los pedestales y remates, sin el monumento viejo: sus riendas (288) y
+  // su granito (84). El de ahora va marcado aparte (ESTATUA_LEJOS).
+  expect(triangulos.get(MAT.HIERRO)).toBe(14016 - 288)
+  expect(triangulos.get(MAT.BASE_PETREA)).toBe(1044 - 84)
   expect(Math.max(...Object.values(MAT))).toBeLessThan(DETALLE_ZONA)
   // Cada cilindro hexagonal aporta 24 triángulos. Dos por pilar y dos por farol.
   expect(triangulos.get(DETALLE_ZONA + MAT.HIERRO)).toBe((16 * 2 + 8 * 2) * 24)
