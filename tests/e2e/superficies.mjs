@@ -23,7 +23,7 @@ try {
   p.on('pageerror', e => errores.push(e.message))
   p.on('console', m => { if (m.type() === 'error') errores.push(m.text().slice(0, 320)) })
   const sitio = await prepararSitio(p, { url, parametros: '?capture&sinintro&sinsw&pesado&detalleZona=1&semillaPaseo=' + semilla + sin })
-  sitio.planos = []
+  sitio.planos = sitio.planos.filter(plano => plano.año === 1946)
   await ponerModo(p, 'color')
   await ponerEpocaDeToma(p, { año }, sitio)
   await p.waitForFunction(() => !!window.lab.selectorDetalle)
@@ -35,19 +35,27 @@ try {
   const angulo = Math.atan2(plazaBolivar.eje[1], plazaBolivar.eje[0])
   const c = Math.cos(angulo), s = Math.sin(angulo)
   for (const [nombre, u, v, a, b, bajar] of [
+    ['frente', 65, -47, 60, -55, 20],
+    ['vecina', 82, -57, 77, -65, 16],
+    ['sombra', 66, -47, 71, -39, 8],
+    ['esquina', 51.86, -36.86, 60, -42, 12],
+    ['regreso', 86, -60, 74, -52, 22],
     ['tabla', -4.3, 22.1, -4.3, 20, 121],
     ['lado', -4.2, 24.4, -4.2, 20, 57],
+    ['paso', 8.3, 8.3, 10.3, 10.3, 141],
+    ['salida', 8.6, 8.6, 10.6, 10.6, 141],
     ['diagonal', 8, 8, 10, 10, 141],
     ['borde', 8, 10, 10, 12, 165],
   ].filter(([nombre]) => !process.env.TOMA || process.env.TOMA.split(',').includes(nombre))) {
-    const vista = { x: centro.x + c*u - s*v, z: centro.z + s*u + c*v,
+    const calle = u > 45
+    const vista = calle ? { x:u, z:v, yaw:Math.atan2(u-a,v-b) } : { x: centro.x + c*u - s*v, z: centro.z + s*u + c*v,
       yaw: Math.atan2(u - a, v - b) - angulo }
     await ponerCamara(p, { camara: 'a-pie', vista })
     await p.waitForFunction(n => window.lab.detallePlaza().nivel === n, calidad)
     await esperarDetalle(p)
     const carga = await esperarCarga(p, red)
     assert.deepEqual(carga.fallidos, [])
-    assert(carga.estable && carga.listo && carga.casasListas)
+    assert(carga.planoCorrecto && carga.estable && carga.listo && carga.casasListas)
     if (bajar) {
       const x = Number(ancho)*.65
       await p.mouse.move(x, 180)

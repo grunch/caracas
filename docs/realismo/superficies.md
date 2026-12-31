@@ -36,3 +36,35 @@ datos lineales RGBA8. R modula el pigmento alrededor de 0,5, G interpola la
 rugosidad dentro de los límites del material, B da la pendiente de la normal y A
 atenúa una vez la luz indirecta, incluido el reflejo del cielo. Ningún canal mueve
 los vértices. El resto de la escena mantiene el muestreo anterior.
+
+## Damero y bordes
+
+El adaptador conserva en las UV los metros de la maqueta antes del giro del
+damero. En detalle se omiten las 840 placas oscuras a 18 mm del piso tanto en
+color como en el mapa de sombras. La propia base clara recibe el dibujo desde
+1911. Los centros impares alternan cada dos metros sobre los mismos ejes. El
+contraste tiende al promedio al alejarse y el filete se desvanece antes.
+En 1889 solo hay un cambio tenue de brillo en las zonas de paso y contacto con
+el borde. El mercado conserva su tierra. La rejilla de otras plazas es independiente.
+
+Las distancias al zócalo del jardín salen de las dos cuñas de cada cuadrante en
+`jardineras.poligonos`. El contacto atenúa el cielo junto al borde. El pulido
+de las diagonales y la cruz es interpretativo. La terraza, las colisiones y
+la altura de apoyo se mantienen. Usar `TOMA=diagonal,paso,salida,borde` y
+`EPOCA=1889`, `1911`, `1936` o `1946` con el guion de captura.
+
+## Frentes revocados
+
+En una vivienda, el eje horizontal es el de la pared y la altura se mide
+sobre la base de esa casa. La semilla y el largo del frente fijan dos escalas
+de variación. El pie se oscurece con un límite irregular y la exposición baja
+al acercarse al alero. El relieve de la cal usa la máscara de los huecos y
+adornos ya dibujados. Se excluyen medianeras, patios marcados, cubiertas,
+galpones, ranchos y frentes modernos. En edificios públicos y eclécticos el
+tratamiento deja libres los primeros 80 cm de fábrica.
+
+Para los hitos solo se selecciona el material explícito de cal en caras
+verticales. El eje tangente se calcula en el mundo y la altura en el modelo.
+Sin una cota de alero fiable se omite esa protección. La prueba usa
+`TOMA=frente,vecina,sombra,esquina,regreso` en La Torre. La cámara en sombra
+sirve como control de una superficie que no cambia.

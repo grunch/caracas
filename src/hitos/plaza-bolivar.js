@@ -37,7 +37,7 @@ export function plazaBolivarModelo(p,{anio=1889,capa='jardin'}={}){
     if(!o.isMesh)return
     const g=o.geometry.clone().applyMatrix4(o.matrixWorld)
     const mat = o.userData.mat === 'teja' ? MAT.TEJA : SUPERFICIES[o.material.userData.superficie] ?? MAT.LISO
-    if (mat === MAT.TIERRA_PLAZA) {
+    if (mat === MAT.TIERRA_PLAZA || mat === MAT.LOSA) {
       // Coordenadas del estudio, antes de girar la manzana al eje de la ciudad.
       const { position, uv } = g.attributes
       for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i), position.getZ(i))

@@ -1,3 +1,5 @@
+import { enlucido, frente } from './friso.js'
+import { damero } from './damero.js'
 import { MAT } from '../../hitos/lienzo.js'
 
 // Periodo transversal y longitudinal en metros. El relieve es una altura óptica.
@@ -36,9 +38,30 @@ export const biblioteca = /* glsl */ `
   }
 `
 
-export const superficiesHito = biblioteca + /* glsl */ `
+const cal = biblioteca + enlucido + /* glsl */ `
+  void granoLocal(inout vec3 base, inout vec3 n, inout float r, inout float cavidad,
+                  vec2 p, float sem, float peso) {
+    muestrearPieza(base,n,r,cavidad,p,sem,peso,${receta('cal')});
+  }
+`
+
+export const superficiesCiudad = 'uniform float uDetalleZona;\n' + cal + frente
+export const superficiesHito = cal + /* glsl */ `
+  ${damero}
   bool superficieLocal(inout vec3 base, inout vec3 n, inout float r, inout float cavidad) {
-    if (uDetalleZona < .5 || uColor != 1. || uConAtlas < .5) return false;
+    if (uDetalleZona < .5 || uColor != 1.) return false;
+    if (es(${MAT.LOSA}.0) && n.y > .9) {
+      losasPlaza(base,r,cavidad);
+      return true;
+    }
+    if (es(${MAT.CAL}.0) && abs(n.y) < .18) {
+      vec2 p = vec2(dot(vMundo.xz,vec2(n.z,-n.x)),vAlto);
+      float sem = dot(vColor,vec3(7.,13.,23.))+n.x*2.+n.z;
+      enlucidoLocal(base,p,sem,10.,1.);
+      if (uConAtlas > .5) granoLocal(base,n,r,cavidad,p,sem,1.);
+      return true;
+    }
+    if (uConAtlas < .5) return false;
     if (es(${MAT.LISTON}.0) && vUv.y < .5) {
       float id = floor(vUv.x*.25);
       muestrearPieza(base,n,r,cavidad,vec2(vUv.y,vUv.x-4.*id),id,1.,${receta('madera')});
