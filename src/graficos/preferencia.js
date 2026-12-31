@@ -43,12 +43,13 @@ function limiteDelModo(params, perfil, porSoftware) {
 
 /**
  * El perfil interno sigue controlando sombras, píxeles y trabajadores.
- * El techo solo restringe recursos adicionales. La habilitación y la primera
- * recomendación automática parten de la base hasta que haya evidencia.
+ * El techo solo restringe recursos adicionales. Automático usa Alto donde el
+ * equipo lo admite. Un teléfono o un equipo liviano conserva la base y puede
+ * elegir Medio. `recomendado` reemplaza esa regla.
  */
 export function decidirDetalle({
   preferencia, params = new URLSearchParams(), perdidas = 0, porSoftware = false,
-  recomendado = 'bajo', habilitado = 'bajo', ahorrarDatos = false, ...equipo
+  recomendado, habilitado = 'bajo', ahorrarDatos = false, ...equipo
 }) {
   const elegida = valida(preferencia) ? preferencia : 'auto'
   const perfil = perfilDe({ ...equipo, params }, perdidas)
@@ -58,13 +59,13 @@ export function decidirDetalle({
   const techo = bloqueo || natural === 'minimo' ? 'bajo'
     : perfil === 'liviano' || natural === 'liviano' ? 'medio' : 'alto'
   const automatico = elegida === 'auto'
-  const solicitado = automatico ? (ahorrarDatos ? 'bajo' : recomendado) : elegida
+  const solicitado = automatico ? (ahorrarDatos ? 'bajo' : recomendado ?? (techo === 'alto' ? 'alto' : 'bajo')) : elegida
   const efectivo = niveles[Math.min(indice(solicitado), indice(techo), indice(habilitado))]
   let motivo = ''
   if (automatico && ahorrarDatos) motivo = 'Ahorro de datos activo'
   else if (indice(solicitado) > indice(techo)) {
     motivo = bloqueo || (perdidas ? 'Recuperación de memoria gráfica' : 'Límite del equipo')
   } else if (indice(solicitado) > indice(habilitado)) motivo = 'Nivel aún no habilitado'
-  else if (automatico && efectivo === 'bajo') motivo = 'Inicio con el detalle base'
+  else if (automatico && efectivo === 'bajo') motivo = bloqueo || 'Detalle base para este equipo'
   return Object.freeze({ preferencia: elegida, perfil, techo, efectivo, motivo })
 }

@@ -1,3 +1,9 @@
+#botones #calidad-grafica .icono { display:none }
+@media (max-width:640px) {
+  #botones #calidad-grafica { padding:10px 0; width:44px }
+  #botones #calidad-grafica .icono { display:block }
+  #botones #calidad-grafica span { display:none }
+}
 #detalle-zona {
   color:var(--tinta);
   background:var(--papel);

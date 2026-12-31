@@ -16,3 +16,12 @@ export function nivelSuperficies(params, { minimo, liviano }) {
   if (elegirGraficos(params, minimo).modo !== 'experimental') return 0
   return liviano ? 1 : 2
 }
+
+const SIN_ZONA = Object.freeze(['capture', 'vitrina', 'quieto'])
+
+/** ¿Lleva la visita el botón «Gráficos» y el detalle por zona (src/graficos/zona.js)? Las capturas y los comparadores
+ * no, salvo que lo pidan con `?detalleZona=1`. `?detalleZona=0` lo apaga siempre. */
+export function usaDetalleDeZona(params) {
+  if (params.has('detalleZona')) return params.get('detalleZona') !== '0'
+  return !SIN_ZONA.some((p) => params.has(p)) && params.get('torre') !== '1' && params.get('laboratorio') !== '1'
+}
