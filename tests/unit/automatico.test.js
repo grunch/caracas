@@ -10,6 +10,22 @@ test.each([30,60,120])('ventana de 3 s a %i Hz',hz=>{
   expect(informe.hz).toBe(hz)
   expect(informe.cantidad).toBeGreaterThanOrEqual(3*hz)
 })
+test('una ventana con resolución adaptable distingue las escalas y conserva los tiempos',()=>{
+  const v=crearVentanas()
+  for(let i=0;i<30;i++)v.cuadro(i*100,{...visita,escala:1})
+  const mezcla=v.cuadro(3000,{...visita,escala:.75,nitida:false})
+  expect(mezcla.escala).toBeNull()
+  expect(mezcla.escalas).toEqual({'1':29,'0.75':1})
+  expect(mezcla.nitida).toBe(false)
+  expect(mezcla.p90).toBe(100)
+  for(let i=31;i<=60;i++)v.cuadro(i*100,{...visita,escala:1})
+  expect(v.estado().ultima).toMatchObject({escala:1,escalas:{'1':30}})
+  expect(mezcla.escalas).toEqual({'1':29,'0.75':1})
+  v.cuadro(6100,{...visita,escala:.75})
+  v.cuadro(6200,{...visita,visible:false})
+  for(let i=63;i<=93;i++)v.cuadro(i*100,{...visita,escala:1})
+  expect(v.estado().ultima.escalas).toEqual({'1':30})
+})
 test('separar arranque, pestaña oculta, transición, reposo y pausa de la carga sostenida',()=>{
   const v=crearVentanas()
   for(const k of ['listo','visible','estable','movimiento']) v.cuadro(0,{...visita,[k]:false})
@@ -90,4 +106,64 @@ test('Automático recupera el nivel permitido después del ahorro o una bajada t
   }
   expect(techoAutomatico({techo:'bajo'},false)).toBe('bajo')
   expect(techoAutomatico({techo:'medio'},false)).toBe('bajo')
+})
+
+test('la resolución rápida no oculta una sobrecarga sostenida ni provoca otra bajada al recuperarse', async()=>{
+  const {crearResolucionAdaptable}=await import('../../src/resolucion.js')
+  const r=crearResolucionAdaptable({maxima:2})
+  const a=crearAutomatico('alto')
+  const v=crearVentanas(a.limpiar)
+  const cambios=[]
+  let nivel='alto'
+  for(let t=0;t<35000;){
+    const ms=(nivel==='alto'?40:16)*(r.puesta/2)**2
+    r.cuadro(ms)
+    const m=v.cuadro(t+=ms,{...visita,nitida:r.enMovimiento===2,escala:r.puesta/2})
+    if(m){
+      const nuevo=a.medir(m,t,{techo:'alto'})
+      if(nuevo!==nivel)cambios.push([nuevo,r.puesta])
+      nivel=nuevo
+    }
+  }
+  expect(cambios).toEqual([['medio',1.5]])
+  expect(r.puesta).toBe(2)
+})
+
+test('una reducción aislada o 30 fps regulares a escala menor conservan el nivel',()=>{
+  const a=crearAutomatico('alto')
+  for(const [p50,p90,escalas] of [[23,24,{1:119,.75:1}],[33,34,{.75:90}]]){
+    for(let i=1;i<=4;i++){
+      expect(a.medir({p50,p90,nitida:false,escalas,cantidad:Object.values(escalas).reduce((a,b)=>a+b)},
+        i*3000,{techo:'alto'})).toBe('alto')
+    }
+  }
+})
+
+test('solo una subida fallida prolonga la espera, no dos bajadas seguidas',()=>{
+  const a=crearAutomatico('alto')
+  const medir=(t,ms)=>a.medir({p50:ms,p90:ms,nitida:true},t,{techo:'alto'})
+  for(let t=3000;t<=12000;t+=3000)medir(t,45)
+  expect(a.estado()).toMatchObject({nivel:'bajo',espera:42000})
+  for(let t=15000;t<=54000;t+=3000)medir(t,16)
+  expect(a.estado().nivel).toBe('medio')
+  medir(57000,45)
+  medir(60000,45)
+  expect(a.estado()).toMatchObject({nivel:'bajo',espera:120000})
+})
+test('la sobrecarga continua por encima de 250 ms produce ventanas, una pausa aislada se descarta',()=>{
+  const a=crearAutomatico('alto')
+  const v=crearVentanas(a.limpiar)
+  let t=0
+  const medir=(ms,estado=visita)=>{
+    const m=v.cuadro(t+=ms,estado)
+    if(m)a.medir(m,t,{techo:'alto'})
+  }
+  medir(16)
+  for(let i=0;i<20;i++){medir(300);medir(16)}
+  expect(v.estado().ultima).toBeNull()
+  for(let i=0;i<30;i++){medir(260,{...visita,visible:false});medir(260)}
+  expect(v.estado().ultima).toBeNull()
+  for(let i=0;i<60;i++)medir(260)
+  expect(v.estado().ultima).toMatchObject({p90:260})
+  expect(a.estado().nivel).toBe('bajo')
 })

@@ -1,6 +1,8 @@
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, InstancedMesh,
   Matrix4, MeshLambertMaterial, Vector3 } from 'three'
 
+import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from '../shader/sombra.js'
+
 const racimos=110
 function generador(semilla) {
   return ()=>((semilla=(Math.imul(semilla,1664525)+1013904223)>>>0)/4294967296)
@@ -35,7 +37,7 @@ function ramilla() {
   return geo
 }
 
-export function crearCopas(grupo,centro,angulo) {
+export function crearCopas(grupo,centro,angulo,U={}) {
   let malla, ultimo=''
   const c=Math.cos(angulo),s=Math.sin(angulo)
   function liberar(){
@@ -49,7 +51,10 @@ export function crearCopas(grupo,centro,angulo) {
   }
   return {
     actualizar(epoca,nivel,suelo,ojo) {
-      if(epoca<3 || (!ojo && nivel!==2) || !nivel ||
+      // El hito sube con un retardo de hasta 60 m. Esperar a que todas
+      // sus ramas hayan alcanzado la altura que usa la malla instanciada.
+      const levantada=!U.uOla || U.uOla.value>=60+U.uAnchoOla.value
+      if(!levantada || epoca<3 || (!ojo && nivel!==2) || !nivel ||
           (ojo && Math.hypot(ojo.x-centro.x,ojo.z-centro.z)>120)){
         liberar()
         return
@@ -64,11 +69,20 @@ export function crearCopas(grupo,centro,angulo) {
         // En el envés la normal invertida orienta el difuso hacia el suelo.
         // Transmitir parte del sol que llega por la otra cara de la lámina.
         material.onBeforeCompile=shader=>{
-          shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',/* glsl */`$&
+          const luz=U.tSombra?U:uniformsDeLuz()
+          for(const clave of UNIFORMS_DE_LUZ)shader.uniforms[clave]=luz[clave]
+          shader.vertexShader='varying vec3 vHoja;\n'+shader.vertexShader.replace('#include <project_vertex>',/* glsl */`$&
+            vHoja = (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
+          `)
+          shader.fragmentShader='varying vec3 vHoja;\n'+GLSL_SOMBRA+'\n'+shader.fragmentShader.replace('#include <lights_fragment_end>',/* glsl */`$&
             #if NUM_DIR_LIGHTS > 0
+              // Orientar la normal al sol también al mirar el envés.
+              vec3 nHoja = normalize(normal * mat3(viewMatrix));
+              float solHoja = solEn(vHoja, dot(nHoja,uSol)<0. ? -nHoja : nHoja);
+              reflectedLight.directDiffuse *= solHoja;
               float incidencia=max(0.,-dot(normal,directionalLights[0].direction));
               reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*
-                vec3(.20,.23,.10)*incidencia;
+                vec3(.20,.23,.10)*incidencia * solHoja;
             #endif
           `)
         }
