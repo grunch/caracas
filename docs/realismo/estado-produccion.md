@@ -15,6 +15,12 @@ La comprobación anterior identifica la base. El despliegue observado todavía n
 | V10 | [Guardias y equipos](limites.md) | Faltan teléfonos físicos, gráfica integrada y series comparables sin carga concurrente |
 | V11 | El cambio de compilación manual a apagada mantuvo la elección Medio, la cámara y 1911 en Chromium con caché previa | No certificar aún el despliegue de la pila |
 
+### Coste y pruebas de la pila
+
+El [balance con V00](balance-v00.md) reúne 36 mediciones de 1772 y 1946 con el mismo release. La apertura aumentó 22 606 bytes en el perfil completo. En 1946 completo el centro registró 18,7 ms por cuadro frente a 19,1 ms en V00. Ambos rebasan el presupuesto de 16,6 ms. Mantener el ensayo urbano separado del inicio habitual.
+
+Pasaron las 6309 pruebas de Vitest, las 1530 de pytest y los presupuestos del build en las 25 ramas. En la primera corrida de Playwright sobre la GPU dedicada, las dos comparaciones del mercado y una de materiales dieron diferencias de píxeles. Las tres pasaron con la configuración normal. La repetición completa sobre la pila corregida empleó esa configuración para `hitos`, `superficies` y `capturas-referencia`, y la RTX 2060 para los demás archivos. Pasaron 309 casos y se omitió uno. Se comprobó por separado que `rendimiento.spec.js` omite la comparación sin trabajador por el tamaño de la ciudad completa. El mismo caso pasó en la muestra con el navegador habitual y con GPU. Las pruebas locales no sustituyen la CI y el triaje de cada PR.
+
 ## Comprobación tras integrar
 
 Registrar el SHA desplegado y repetir con navegador limpio y con caché de la versión anterior. Recorrer los seis años con las cuatro preferencias, alternar color, tinta y hoy y regresar a la plaza. Guardar cámara y tiempo de simulación, pares y vídeos de los pies en marcha, parada y asiento. Contrastar con V00 la plaza, La Torre, mercado, estación, periferia y valle. Repetir en cada equipo la serie de tres visitas de cinco minutos por condición y las diez entradas y salidas. Adjuntar defectos, corrección y segunda prueba en cada hoja antes del dictamen del proyecto. La retirada se reproduce según la [guía de activación](activacion.md).
