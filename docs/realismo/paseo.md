@@ -21,7 +21,25 @@ recorrido para no transportar al paseante a través del obstáculo.
 Servir la compilación con los datos del proyecto y ejecutar
 `node tests/e2e/vida-plaza.mjs http://localhost:5481/ salida alto 960 0,3,4,5,6,8`.
 El último argumento indica segundos del reloj de captura. El script abre
-el piloto en color y recorre tres cámaras locales. Guarda por toma una
+el piloto en color y recorre cuatro cámaras locales. Guarda por toma una
 imagen y un JSON con el reloj, la cámara, los actores visibles y el recuento
 de figuras articuladas. Se puede repetir con `bajo` para la referencia o
 con `medio 390` para comprobar el encuadre estrecho.
+
+## Encuentros
+
+En la cámara `cruce`, a los 269, 270 y 271 segundos, dos visitantes
+se apartan sin cambiar su vestuario, talla ni cadencia. La identidad se
+elige antes de la visita mediante el índice estable del reparto. La prueba
+de parejas compara sus combinaciones de ropa, talla y ritmo. Se puede limitar
+el guion con `TOMA=cruce`. Las capturas evalúan la separación objetivo en el
+instante solicitado. Al caminar se limita la corrección a 65 cm/s y se comprueba
+el suelo de la posición resultante. No se cambia el rumbo de los pies.
+
+Ejecutar `node tools/rendimiento/paseo.mjs` para repetir 50 encuentros por
+escenario, en los dos órdenes, durante 600 s a 30 Hz. Un solape es una
+distancia entre centros menor de 50 cm. Un retraso es una desviación
+longitudinal mayor de 1 mm. En el pasillo la franja útil para los centros
+es de 68 cm. Si una obstrucción no deja margen para dos personas, se reduce
+el desvío y se mantiene el avance por la ruta validada. No se garantiza una
+separación mínima en un paso físicamente insuficiente.
