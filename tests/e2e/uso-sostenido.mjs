@@ -26,6 +26,21 @@ async function visita(p,perfil,vuelta,cache){
   if(cache==='fria')await p.addInitScript(preferencia=>{
     localStorage.setItem('caracas:detalle',JSON.stringify({version:1,preferencia}))
   },perfil)
+  await p.addInitScript(()=>{
+    // Conservar el primer contacto aunque aparezca durante la carga, la
+    // transición de año o la espera de estabilización de la cámara.
+    window.primeraFiguraMs=null
+    function observar(){
+      const l=window.lab
+      if(l?.nivelDetalle && l.nivelDetalle.efectivo!=='bajo' &&
+        l.ciudad?.U?.contactos?.uCantidadContactos.value>0){
+        window.primeraFiguraMs=performance.now()
+        return
+      }
+      requestAnimationFrame(observar)
+    }
+    requestAnimationFrame(observar)
+  })
   const inicio=Date.now()
   const sitio=await prepararSitio(p,{url,parametros:'?detalleZona=1&ensayoEpocas&sinintro',interfaz:true})
   assert(await p.evaluate(()=>window.lab.casasListas))
@@ -37,7 +52,7 @@ async function visita(p,perfil,vuelta,cache){
   await p.waitForFunction(()=>!!window.lab.nivelDetalle)
   await p.evaluate(valor=>{
     if(window.lab.nivelDetalle.preferencia!==valor)throw Error('No se conservó el perfil solicitado')
-    const datos=window.registroPaseo={cuadros:[],cambios:[],inicio:performance.now(),primeraFiguraMs:null}
+    const datos=window.registroPaseo={cuadros:[],cambios:[],inicio:performance.now()}
     let anterior=datos.inicio,clave=''
     function cuadro(){
       const t=performance.now(),ms=t-datos.inicio
@@ -46,8 +61,6 @@ async function visita(p,perfil,vuelta,cache){
       anterior=t
       const nueva=calidad.efectivo+'/'+calidad.techo
       if(nueva!==clave){datos.cambios.push({ms,...calidad});clave=nueva}
-      if(datos.primeraFiguraMs===null && calidad.efectivo!=='bajo' && l.ciudad.U.contactos?.uCantidadContactos.value>0)
-        datos.primeraFiguraMs=t
       datos.id=requestAnimationFrame(cuadro)
     }
     cuadro()
@@ -73,7 +86,7 @@ async function visita(p,perfil,vuelta,cache){
   const {cuadros,cambios,primeraFiguraMs}=await p.evaluate(()=>{
     const r=window.registroPaseo
     cancelAnimationFrame(r.id)
-    return r
+    return {...r,primeraFiguraMs:window.primeraFiguraMs}
   })
   cuadros.shift()
   const fin=cuadros.at(-1)[0]
