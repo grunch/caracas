@@ -132,3 +132,14 @@ test('bajar el detalle en mitad de una visita mantiene la ruta y la posición',a
   expect(ver(1)).toEqual(despues)
   h.liberar()
 })
+
+test('la primera carga espera a que el caminante visible salga del encuadre',async()=>{
+  const {crearPaseo}=await import('../../../src/graficos/personas/destinos.js')
+  const {reparto}=await import('../../../src/graficos/habitantes.js')
+  const base=reparto(4), visibles=[{a:base[6]}]
+  const paseo=crearPaseo(4,base,(x,z)=>[x,z],1101,visibles)
+  const paso={id:1,libre:()=>true}
+  expect(paseo.recorridos(paso)[6]).toBe(base[6])
+  visibles.length=0
+  expect(paseo.recorridos(paso)[6].plaza).toBeTruthy()
+})

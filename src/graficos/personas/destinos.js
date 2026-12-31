@@ -36,6 +36,17 @@ export function transitable(ruta, paso, mundo) {
   return ruta.libre
 }
 
+// Primero se orienta el pie interior y luego se recoge el exterior.
+// Los dos apoyos se calculan antes de deshacer el giro del cuerpo.
+function pivotar(lado, t, angulo, curva) {
+  const u = Math.max(0, Math.min(1, t * 2 - Number(lado * curva < 0)))
+  const f = u * u * (3 - 2 * u)
+  const giro = curva * f - angulo
+  const c = Math.cos(giro), s = Math.sin(giro)
+  return { x: lado * .09 * c + .055 * s, z: .055 * c - lado * .09 * s,
+    alza: .078 * Math.sin(Math.PI * f), giro }
+}
+
 // Dos tramos de ida y sus inversos. El reloj es absoluto para poder repetir
 // una captura en cualquier orden, sin avanzar el resto de la simulación.
 function prepararRuta(a) {
@@ -47,6 +58,7 @@ function prepararRuta(a) {
     z: r.z + r.largo * Math.cos(r.giro), giro: r.giro + Math.PI })
   const tramos = [entrada, a, inverso(a), inverso(entrada)].map((r, i) => ({
     x: r.x, z: r.z, k, largo: r.largo, giro: r.giro,
+    pivotar: i % 2 ? undefined : pivotar,
     viraje: [curva, Math.PI, -curva, Math.PI][i],
     segundos: r.largo / velocidad + 2.5,
   }))
@@ -69,7 +81,8 @@ function pose(a, t, caminar) {
 // Un caminante de cada paseo cardinal puede desviarse. Conserva su identidad.
 // No se agrega población a la plaza ni se cambia el trayecto de referencia (k=0).
 const paseos = new Map([[1, [1, 5]], [2, [4, 6]], [6, [3, 7]], [9, [0, 2]]])
-export function crearPaseo(epoca, base, mundo, semilla = 1101) {
+export function crearPaseo(epoca, base, mundo, semilla = 1101, visibles = []) {
+  const presentes = new Set(visibles.map(v => v.a))
   const rutas = destinos(epoca)
   const candidatas = base.map(a => {
     const par = paseos.get(a.k)
@@ -82,11 +95,18 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101) {
   let anterior, lista
   function recorridos(paso) {
     if (!paso || !rutas.length) return base
+    // El módulo puede llegar cuando ya hay actores en pantalla. Terminar
+    // su trayecto simple hasta que dejen de verse antes de cambiarlo.
+    for (const a of presentes) if (!visibles.some(v => v.a === a)) {
+      presentes.delete(a)
+      anterior = undefined
+    }
     if (lista && anterior === paso.id && anterior !== undefined) return lista
     anterior = paso.id
     const nuevas = []
     for (const [i, a] of candidatas.entries()) {
-      if (!a.plaza || transitable(a, paso, mundo)) nuevas.push(a)
+      if (presentes.has(base[i])) nuevas.push(base[i])
+      else if (!a.plaza || transitable(a, paso, mundo)) nuevas.push(a)
       // Al aparecer un obstáculo, retirar el ramal completo. Nunca saltar
       // al otro lado de una barrera en mitad de una visita.
       else if (!lista || lista.includes(base[i])) nuevas.push(base[i])
