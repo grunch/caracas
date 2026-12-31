@@ -46,3 +46,16 @@ test('los accesos a las paradas nunca invaden las vías y se retiran ante una re
     expect(esperas.viajeros(e,{libre:()=>false})).toEqual([])
   }
 })
+
+test('la espera usa la pausa del ciclo real para mirar al tranvía detenido',()=>{
+  const esperas=crearEsperas(coords)
+  const [a]=esperas.viajeros(4,{libre:()=>true})
+  const servicio={epoca:4,tranvias:[{ruta:a.parada,fase:'estacion'}]}
+  const marcha=caminar(a,0,.8)
+  expect(esperas.atencion(a,marcha,4,null,servicio)).toBe(marcha)
+  const espera=caminar(a,0,a.largo/(1.08+.07*(a.k%5))+.8)
+  const pose=esperas.atencion(a,espera,4,null,servicio)
+  expect(pose.mirada).toBeCloseTo(-a.lado*.55)
+  expect(pose.hombros).toBeCloseTo(-a.lado*.17)
+  expect(esperas.atencion(a,espera,4,null,{...servicio,epoca:3})).toBe(espera)
+})
