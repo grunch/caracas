@@ -26,7 +26,7 @@
   "tests/e2e/cine-continental.spec.js": 98,
   "tests/e2e/civiles-1935.spec.js": 57,
   "tests/e2e/club-paraiso.spec.js": 65,
-  "tests/e2e/cobertura-urbana.spec.js": 380,
+  "tests/e2e/cobertura-urbana.spec.js": 205,
   "tests/e2e/colegio-la-salle.spec.js": 29,
   "tests/e2e/contexto-perdido.spec.js": 169,
   "tests/e2e/convento-san-francisco.spec.js": 27,

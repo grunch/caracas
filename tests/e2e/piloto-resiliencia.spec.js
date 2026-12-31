@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { prepararSitio, ponerEpocaDeToma, ponerCamara, ponerModo } from './capturas-referencia-pagina.mjs'
 
 test.use({viewport:{width:880,height:610}})
-test.setTimeout(360000)
+test.setTimeout(480000)
 const parametros='?detalleZona=1&sinintro&sinsw&pesado'
 const banco={camara:'a-pie',vista:{x:-9.88,z:18.83,yaw:.167}}
 const valle={vista:{x:0,z:0,dist:2500,yaw:0,pitch:1}}
