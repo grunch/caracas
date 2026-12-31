@@ -23,7 +23,7 @@ try {
   p.on('pageerror', e => errores.push(e.message))
   p.on('console', m => { if (m.type() === 'error') errores.push(m.text().slice(0, 320)) })
   const sitio = await prepararSitio(p, { url, parametros: '?capture&sinintro&sinsw&pesado&detalleZona=1&semillaPaseo=' + semilla + sin })
-  sitio.planos = []
+  sitio.planos = sitio.planos.filter(plano => plano.año === 1946)
   await ponerModo(p, 'color')
   await ponerEpocaDeToma(p, { año }, sitio)
   await p.waitForFunction(() => !!window.lab.selectorDetalle)
@@ -49,7 +49,7 @@ try {
     await esperarDetalle(p)
     const carga = await esperarCarga(p, red)
     assert.deepEqual(carga.fallidos, [])
-    assert(carga.estable && carga.listo && carga.casasListas)
+    assert(carga.planoCorrecto && carga.estable && carga.listo && carga.casasListas)
     if (bajar) {
       const x = Number(ancho)*.65
       await p.mouse.move(x, 180)
