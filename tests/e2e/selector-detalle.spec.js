@@ -49,6 +49,9 @@ test('cambiar el detalle conserva la cámara de la caminata y la del vehículo',
   await page.goto('/?sinintro&sinsw&sombras=0&contorno=0&grano=0')
   await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.relieve)
   await page.evaluate(() => {
+    // Sin contorno ni grano se dibuja directamente en pantalla. Reducir
+    // solo el búfer WebGL, sin cambiar la cámara ni los 900 × 560 de la UI.
+    window.lab.renderer.setPixelRatio(.35)
     // Entrar con la hoja desplegada para que el relieve no eleve los ojos durante la prueba.
     window.lab.levantar(true)
     window.lab.ciudad.U.uOla.value = 1e5
