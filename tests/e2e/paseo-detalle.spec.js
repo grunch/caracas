@@ -1,3 +1,4 @@
+import { validarZona } from '../../tools/rendimiento/limites-detalle.mjs'
 import { expect, test } from '@playwright/test'
 import { abrirPagina, prepararSitio, ponerEpocaDeToma, ponerModo, ponerCamara } from './capturas-referencia-pagina.mjs'
 import { entrarAlModo } from './entrar-modo.js'
@@ -41,7 +42,7 @@ test('plaza de 1911, modos de dibujo y valle liberan los detalles cercanos',asyn
     // capturas se verifica arriba. Esta prueba no acredita rendimiento móvil.
     await p.evaluate(()=>window.lab.selectorDetalle.actualizar({
       params:new URLSearchParams('pesado'),pantalla:{ancho:960,alto:640},
-      memoria:8,maxTextura:8192,porSoftware:false,
+      recomendado:'bajo',memoria:8,maxTextura:8192,porSoftware:false,
     }))
     async function elegir(valor) {
       const antes=await p.evaluate(()=>window.lab.aPie.estado)
@@ -56,6 +57,8 @@ test('plaza de 1911, modos de dibujo y valle liberan los detalles cercanos',asyn
         ()=>(window.lab.ciudad.U.contactos?.uCantidadContactos.value ?? 0)>0,null,{timeout:45000})
       const estado=await p.evaluate(inspeccionar)
       traza.push({etapa,...estado})
+      validarZona(estado,etapa==='inicio'?solicitudes:[])
+      if(conBanco && nivel)expect(estado.bytes).toBeGreaterThan(0)
       expect(estado.fallidos).toBe(0)
       if(!nivel)expect(estado.bytes).toBe(0)
       expect(estado.anclas).toBe(estado.figuras*2)
