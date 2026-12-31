@@ -57,7 +57,8 @@ python3.12 -m venv .venv
    Si un servicio no está disponible, documenta el límite y completa la revisión por agentes.
    Con autorización de fusión, espera los informes disponibles y resuelve los hilos. El agente decide
    la fusión cuando el triaje y la CI del último cambio hayan terminado en verde. No hace falta una
-   aprobación humana adicional. Si hay PR apilados, revisa de nuevo cada uno al cambiar de base.
+   aprobación humana adicional. Los PR apilados se fusionan juntos,
+   en [tren](docs/ci-playwright.md#el-tren), nunca con squash ni rebase.
 
 ## El estándar de calidad
 
