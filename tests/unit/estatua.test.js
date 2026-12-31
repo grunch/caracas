@@ -12,7 +12,7 @@ const COMUNES = ['uColor', 'uOla', 'uAnchoOla', 'uEpocaDe', 'uEpocaA', 'uOlaEpoc
 const uniforms = () => ({ uEstatua: { value: 0 }, ...Object.fromEntries(COMUNES.map((k) => [k, { value: 1 }])) })
 const piezas = () => ({ Estatua: new BufferGeometry(), Pedestal: new BufferGeometry() })
 const espera = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() }
-const vista = (metros, extra = {}) => ({ posicion: new Vector3(metros, 0, 0), fov: 35, zoom: 1, de: 3, a: 3, estable: true, ...extra })
+const vista = (metros, extra = {}) => ({ posicion: new Vector3(metros, 0, 0), fov: 35, zoom: 1, de: 3, a: 3, estable: true, levantada: true, ...extra })
 
 function capaDePrueba(opciones = {}) {
   const U = uniforms(), pedirCuadro = vi.fn(), cargar = vi.fn(async (nivel) => ({ geometrias: piezas(), normales: nivel === 'cerca' ? {} : null }))
@@ -85,6 +85,17 @@ describe('la capa de la estatua', () => {
     expect(capa.nivel).toBeNull()
     capa.actualizar(vista(200, { de: 3, a: 4, estable: false }))
     expect(capa.nivel).toBe('media')
+  })
+
+  test('con la ciudad acostada no está, tampoco si se venía de otra época con estatua', async () => {
+    const { capa, U } = capaDePrueba()
+    capa.actualizar(vista(200))
+    await espera()
+    capa.actualizar(vista(200, { de: 3, a: 4 }))
+    expect(capa.nivel).toBe('media')
+    expect(capa.actualizar(vista(200, { de: 3, a: 4, levantada: false }))).toBe(true)
+    expect(capa.nivel).toBeNull()
+    expect(U.uEstatua.value).toBe(0)
   })
 
   test('si una descarga falla queda la silueta y no se insiste', async () => {

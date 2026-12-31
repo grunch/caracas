@@ -58,6 +58,14 @@ test('la estatua cambia de versión con la distancia, y no está antes de 1889',
   })
   expect(cambian).toBeGreaterThan(0.02)
 
+  // de 1889 a 1911 sigue; al acostar la ciudad se acuesta con ella (aquí la capa se esconde)
+  await epoca(4)
+  await seVe('cerca', 1)
+  await page.evaluate(() => window.lab.levantar(false))
+  await seVe(null, 0)
+  await page.evaluate(() => { window.lab.levantar(true); window.lab.ciudad.U.uOla.value = 1e5 })
+  await seVe('cerca', 1)
+
   await epoca(2) // en 1843 la plaza es el mercado
   await seVe(null, 0)
   expect(errores).toEqual([])
