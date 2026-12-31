@@ -49,7 +49,7 @@ function limiteDelModo(params, perfil, porSoftware) {
  */
 export function decidirDetalle({
   preferencia, params = new URLSearchParams(), perdidas = 0, porSoftware = false,
-  recomendado, habilitado = 'bajo', ahorrarDatos = false, ...equipo
+  motivoAutomatico = '', recomendado, habilitado = 'bajo', ahorrarDatos = false, ...equipo
 }) {
   const elegida = valida(preferencia) ? preferencia : 'auto'
   const perfil = perfilDe({ ...equipo, params }, perdidas)
@@ -66,6 +66,7 @@ export function decidirDetalle({
   else if (indice(solicitado) > indice(techo)) {
     motivo = bloqueo || (perdidas ? 'Recuperación de memoria gráfica' : 'Límite del equipo')
   } else if (indice(solicitado) > indice(habilitado)) motivo = 'Nivel aún no habilitado'
+  else if (automatico && !bloqueo && motivoAutomatico) motivo = motivoAutomatico
   else if (automatico && efectivo === 'bajo') motivo = bloqueo || 'Detalle base para este equipo'
   return Object.freeze({ preferencia: elegida, perfil, techo, efectivo, motivo })
 }

@@ -1,4 +1,4 @@
-// node tests/e2e/revertir-detalle.mjs carpeta-manual carpeta-apagado puerto
+// node tests/e2e/revertir-detalle.mjs carpeta-manual carpeta-apagado puerto [carpeta-gradual]
 // Dos compilaciones locales servidas por el mismo origen. La segunda conserva
 // la caché y la preferencia de la primera, incluso con el parámetro antiguo.
 import { chromium } from 'playwright'
@@ -7,7 +7,7 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { argumentosDeChromium,prepararSitio,ponerModo,ponerCamara,ponerEpocaDeToma } from './capturas-referencia-pagina.mjs'
 
-const [manual,apagado,puerto]=process.argv.slice(2)
+const [manual,apagado,puerto,gradual]=process.argv.slice(2)
 assert(manual && apagado && Number(puerto)>0)
 const url='http://localhost:'+puerto+'/'
 let servidor
@@ -25,6 +25,7 @@ async function servir(dir){
 const browser=await chromium.launch({args:argumentosDeChromium(true)})
 try{
   const p=await browser.newPage({viewport:{width:960,height:600}})
+  p.setDefaultNavigationTimeout(120000)
   const errores=[],pedidos=[]
   p.on('pageerror',e=>errores.push(e.message))
   p.on('request',r=>pedidos.push(new URL(r.url()).pathname))
@@ -41,6 +42,7 @@ try{
   const antes=await abrir('?sinintro')
   assert.equal(await p.evaluate(()=>window.lab.nivelDetalle.efectivo),'bajo')
   await p.getByRole('button',{name:'Calidad gráfica'}).click()
+  assert.match(await p.locator('#ayuda-detalle-auto').innerText(),/^Bajo/)
   await p.getByRole('radio',{name:'Medio',exact:true}).check()
   await p.keyboard.press('Escape')
   await p.waitForFunction(()=>window.lab.detallePlaza().nivel===1)
@@ -48,6 +50,18 @@ try{
   await p.waitForFunction(()=>window.lab.detallePlaza().nivel===1)
   const previa=await p.evaluate(()=>localStorage.getItem('caracas:detalle'))
   assert.equal(JSON.parse(previa).preferencia,'medio')
+  if(gradual){
+    await servir(gradual)
+    assert.deepEqual(await abrir('?sinintro'),antes)
+    await p.waitForFunction(()=>window.lab.detallePlaza().nivel===1)
+    assert.equal(await p.evaluate(()=>localStorage.getItem('caracas:detalle')),previa)
+    const limpia=await browser.newPage({viewport:{width:960,height:600}})
+    await limpia.goto(url+'?sinintro')
+    await limpia.waitForFunction(()=>!!window.lab?.selectorDetalle)
+    assert.equal(await limpia.evaluate(()=>window.lab.nivelDetalle.efectivo),'bajo')
+    assert.match(await limpia.locator('#ayuda-detalle-auto').textContent(),/^Bajo/)
+    await limpia.close()
+  }
   await servir(apagado)
   pedidos.length=0
   assert.deepEqual(await abrir('?sinintro&detalleZona=1'),antes)

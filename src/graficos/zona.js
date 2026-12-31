@@ -1,4 +1,4 @@
-import { inicioDetalle } from './despliegue.js'
+import { inicioDetalle, techoGradual } from './despliegue.js'
 import { memoriaZona } from './memoria-zona.js'
 import { crearVentanas, crearAutomatico } from './automatico.js'
 /**
@@ -43,7 +43,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
     ahorro = ahorrarDatos
     auto.reiniciar()
     ventanas.reiniciar()
-    lab.selectorDetalle.actualizar({ ahorrarDatos, recomendado: 'bajo' })
+    lab.selectorDetalle.actualizar({ ahorrarDatos, recomendado: 'bajo', motivoAutomatico: '' })
   })
   return {
     medir(t, estado) {
@@ -51,9 +51,13 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
         movimiento: estado.movimiento && cerca })
       const d = lab.nivelDetalle
       if (modo === 'manual' || !muestra || d.preferencia !== 'auto') return
-      const techo = ahorro ? 'bajo' : equipo.memoria >= 8 ? d.techo : nivel
+      const techo = modo === 'gradual'
+        ? techoGradual({ memoria: equipo.memoria, techo: d.techo, ahorro,
+            validado: import.meta.env?.VITE_PERFIL_VALIDADO === '1' })
+        : ahorro ? 'bajo' : equipo.memoria >= 8 ? d.techo : nivel
       const recomendado = auto.medir(muestra, t, { techo })
-      if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado })
+      if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado,
+        motivoAutomatico: recomendado === d.techo ? '' : 'Ajuste por fluidez' })
     },
     /** Un cuadro del bucle. `suelo`: la altura del terreno en un punto. Devuelve true si cambió lo que tira sombra. */
     cuadro(visita, suelo, posicion, focal) {
