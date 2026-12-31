@@ -30,7 +30,8 @@ test('una base sin PR no se cuela en el tren, salvo que su PR ya esté en main',
 
 test('dice qué le falta a cada PR para entrar', () => {
   expect(faltas(pr(1, 'main', 'a'))).toEqual([])
-  expect(faltas(pr(1, 'main', 'a', { labels: { nodes: [{ name: 'calidad:exento' }] } }))).toEqual([])
+  // El triaje le pone calidad:ok a todo PR que pasa, también a los exentos: la exención sola no dice que pasó.
+  expect(faltas(pr(1, 'main', 'a', { labels: { nodes: [{ name: 'calidad:exento' }] } }))).toEqual(['no tiene calidad:ok'])
   for (const [cambio, motivo] of [
     [{ isDraft: true }, /borrador/], [{ isCrossRepository: true }, /fork/], [{ labels: { nodes: [] } }, /calidad:ok/],
     [{ reviewDecision: 'CHANGES_REQUESTED' }, /cambios pedidos/],
@@ -144,7 +145,7 @@ function github(prs, verde = () => true) {
   function api(ruta, campos = {}, metodo = 'GET') {
     if (ruta === 'graphql') {
       return { data: { repository: { pullRequests: { pageInfo: { hasNextPage: false },
-        nodes: abiertos().map(p => ({ ...p, headRefOid: remoto('refs/heads/' + p.headRefName) })) } } } }
+        nodes: abiertos().map(p => ({ ...p, headRefOid: p.atrasada ?? remoto('refs/heads/' + p.headRefName) })) } } } }
     }
     if (metodo !== 'GET') escrituras.push([metodo, ruta.replace('repos/{owner}/{repo}/', ''), campos])
     if (ruta.includes('/check-runs')) {
@@ -218,6 +219,20 @@ test('armar sube una rama que solo avanza, abre un borrador y volver a armar sum
   expect(g('show', remota() + ':a')).toBe('a corregida')
 })
 
+test('recién subida una corrección, la toma aunque la API todavía muestre la versión anterior', () => {
+  const [a] = pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  g('checkout', '-q', 'a')
+  const correccion = guardar({ a: 'a corregida\n' }, 'corregir a')
+  g('push', '-q', 'origin', 'a')
+  g('checkout', '-q', 'main')
+  hub.estado.get(1).atrasada = a
+  expect(() => usar(hub, '3', '--fusionar')).toThrow(/#1 cambió/)
+  expect(usar(hub, '3', '--armar')).toMatch(/suma lo nuevo de #1 \(a\)$/)
+  expect(contiene(g('ls-remote', 'origin', 'refs/heads/tren/3').split('\t')[0], correccion)).toBe(true)
+})
+
 test('si main avanzó y ahora choca, fusionar se detiene antes de escribir nada', () => {
   pila()
   const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
@@ -228,6 +243,17 @@ test('si main avanzó y ahora choca, fusionar se detiene antes de escribir nada'
   expect(() => usar(hub, '3', '--fusionar')).toThrow(/main choca en plan.*--armar/)
   expect(hub.escrituras).toHaveLength(antes)
   expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['OPEN', 'OPEN', 'OPEN'])
+})
+
+test('si main avanzó sin chocar no repite la suite, pero avisa de que la suma se prueba en main', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  guardar({ codigo: 'main\n' }, 'main cambia otra cosa')
+  g('push', '-q', 'origin', 'main')
+  expect(usar(hub, '3', '--armar')).toMatch(/ya está al día/)
+  expect(usar(hub, '3', '--fusionar')).toMatch(/main avanzó/)
+  expect([leer('codigo'), leer('c')]).toEqual(['main\n', 'c\n'])
 })
 
 test('un choque se resuelve una vez en la rama del tren, sin tocar las de la pila', () => {
