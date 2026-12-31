@@ -116,7 +116,7 @@ export function crearPaseantes(grupo) {
         const postura=nivel===2 && piso && mezcla
           ? apoyar(lista[i].actor,talla,piso,mezcla) : pose
         const matrices=marcha.leer(postura,a.largo,talla)??poseHumana(postura)
-        contactos?.escribir(i,lista[i].actor,matrices,talla)
+        contactos?.escribir(i,lista[i].actor,matrices,talla,postura.correcciones)
         for(let j=0;j<matrices.length;j++) matrices[j].toArray(datos,base+j*16)
         const paleta={...atuendo(a.k,4),pelo:tonos(a.k).pelo}
         for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-partes.length+j)*4)

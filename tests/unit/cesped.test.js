@@ -68,3 +68,16 @@ describe('la hierba del césped', () => {
     expect(m.fragmentShader.match(/hierbaDe\(/g)).toHaveLength(2) // la función y su única llamada
   })
 })
+
+test('solo el césped próximo con detalle cambia de tono según la humedad y las matas',()=>{
+  const funcion=cesped.match(/float modulacionDeHierba\([^)]+\) \{([\s\S]*?)\n  \}/)
+  expect(funcion).not.toBeNull()
+  const modular=new Function('smoothstep','nivel','px','agua','mata',funcion[1].replaceAll('float ','const '))
+    .bind(null,(a,b,x)=>MathUtils.smoothstep(x,a,b))
+  expect(modular(0,.01,1,1)).toBe(1)
+  expect(modular(1,.21,1,1)).toBe(1)
+  expect(modular(1,.01,0,0)).toBeLessThan(1)
+  expect(modular(1,.12,1,1)).toBeGreaterThan(1)
+  expect(modular(2,.01,1,1)).toBeGreaterThan(modular(2,.12,1,1))
+  expect(cesped).toContain('trama *= modulacionDeHierba(uDetalleZona')
+})
