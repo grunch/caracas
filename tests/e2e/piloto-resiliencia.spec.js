@@ -10,8 +10,11 @@ const modulo=nombre=>new RegExp('/'+nombre+'(?:-[a-zA-Z0-9_-]+)?[.]js(?:[?].*)?$
 async function elegir(p,valor) {
   await p.evaluate(v=>document.querySelector('input[name=detalle][value='+v+']').click(),valor)
 }
-async function iniciar(p,url){
-  const sitio=await prepararSitio(p,{url:url+'/',parametros:parametros+'&capture&planos',interfaz:true})
+async function iniciar(p,url,medirMemoria=false){
+  const sitio=await prepararSitio(p,{url:url+'/',parametros:parametros+'&capture&planos'+(medirMemoria?'&sombras=0':''),interfaz:true})
+  // La prueba de memoria usa el mismo destino en las diez vueltas,
+  // sin recrear sus texturas ni pagar la pasada de sombras.
+  if(medirMemoria)await p.evaluate(()=>window.lab.acabado.escalar(.25))
   await ponerModo(p,'color')
   await ponerEpocaDeToma(p,{año:1911},sitio)
   await ponerCamara(p,banco)
@@ -82,32 +85,51 @@ test('la pérdida del contexto conserva la elección pero baja el techo del equi
   }
 })
 test('diez vueltas no acumulan lotes de hojas, geometrías de personas ni tablas de poses',async({page,baseURL},info)=>{
-  const sitio=await iniciar(page,baseURL)
-  // Se cuentan objetos, programas y texturas en diez viajes. Usar una
-  // fracción del mismo destino de dibujo sin recrearlo entre niveles.
-  await page.evaluate(()=>window.lab.acabado.escalar(.5))
+  const sitio=await iniciar(page,baseURL,true)
+  // En reposo se sube una baldosa de fondo por cuadro. Completar la
+  // misma cola antes de medir para no contarla como una fuga del paseo.
+  await page.evaluate(()=>{
+    const {casas,hitos,renderer}=window.lab
+    for(const capa of [casas,hitos]){
+      if(!capa)continue
+      for(const baldosa of capa.baldosas)if(!baldosa.subida)capa.subirUna(renderer)
+    }
+  })
   const traza=[]
   try {
     for(let i=0;i<10;i++){
-      await elegir(page,i%2?'medio':'alto')
-      await page.waitForFunction(()=>window.lab.ciudad.U.contactos.uCantidadContactos.value>0,null,{timeout:45000})
-      await ponerCamara(page,valle)
-      await page.waitForFunction(()=>window.lab.detallePlaza().nivel===0)
-      await elegir(page,'bajo')
+      // Ya se estabilizó la rejilla al entrar. Agrupar los cambios de
+      // cámara y de perfil para no dibujar los pasos intermedios en SwiftShader.
+      await page.evaluate(({vista,valor})=>{
+        const {x,z,yaw}=vista
+        if(!window.lab.aPie.activo){
+          window.lab.cam.jump({x,z,yaw,dist:40,pitch:.3})
+          document.getElementById('caminar').click()
+        }
+        document.querySelector('input[name=detalle][value='+valor+']').click()
+      },{vista:banco.vista,valor:i%2?'medio':'alto'})
+      await page.waitForFunction(()=>window.lab.aPie.activo && window.lab.ciudad.U.contactos.uCantidadContactos.value>0,null,{timeout:45000})
+      await page.evaluate(vista=>{
+        window.lab.aPie.salir()
+        window.lab.cam.jump(vista)
+        window.lab.pedirCuadro(4)
+      },valle.vista)
+      await page.waitForFunction(()=>!window.lab.aPie.activo && window.lab.detallePlaza().nivel===0)
       const estado=await page.evaluate(()=>{
+        document.querySelector('input[name=detalle][value=bajo]').click()
         const {scene,renderer,ciudad}=window.lab
         let lotes=0
         scene.traverse(m=>{if(m.name.startsWith('Paseantes ')||m.name==='Hojas de la plaza')lotes++})
-        return {lotes,pies:ciudad.U.contactos.uCantidadContactos.value,
+        return {lotes,bytes:window.lab.detallePlaza().bytes,pies:ciudad.U.contactos.uCantidadContactos.value,
           ...renderer.info.memory,programas:renderer.info.programs.length}
       })
       traza.push(estado)
+      expect(estado.bytes).toBe(0)
       expect(estado.lotes).toBe(0)
       expect(estado.pies).toBe(0)
       if(i===4) {
         for(const año of [1843,1911])await ponerEpocaDeToma(page,{año},sitio)
       }
-      await ponerCamara(page,banco)
     }
     for(const campo of ['textures','programas','geometries']){
       const ultimos=traza.slice(-4).map(m=>m[campo])
