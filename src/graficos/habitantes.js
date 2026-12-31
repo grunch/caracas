@@ -1,3 +1,4 @@
+import { ocuparPuestos } from './personas/puestos.js'
 import { altoEnPantalla } from './personas/proyeccion.js'
 import { Frustum, Matrix4, Sphere } from 'three'
 import { plazaBolivar } from '../hitos/datos/plaza-bolivar.js'
@@ -10,7 +11,7 @@ import { figuras } from './figuras.js'
 
 // Pasillos del modelo plaza-bolivar y galería sur de Caño Amarillo, sin cruzar
 // rieles: los trenes y tranvías conservan en exclusiva sus corredores y horarios.
-export function reparto(e) {
+export function reparto(e,mercado) {
   const lista=[]
   const poner=(x,z,largo=0,giro=0,tipo='persona',estacion=false)=>{
     lista.push({x,z,largo,giro,tipo,estacion,k:lista.length})
@@ -22,7 +23,8 @@ export function reparto(e) {
     poner(-3.1,10,0,0,'mula')
     poner(-13,4,0,Math.PI/2,'carreta')
     poner(-10.45,4,0,Math.PI/2,'mula')
-    for(const s of [-1,1]) for(let j=-3;j<=3;j++) {
+    if(mercado) mercado(lista)
+    else for(const s of [-1,1]) for(let j=-3;j<=3;j++) {
       poner(s*6.6,j*8-1.08)
       poner(s*6.3,j*8+1.15,0,Math.PI)
     }
@@ -205,7 +207,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           const disponibles=pisosPlaza.concat(pisos)
           apoyos=crearPisos(disponibles,{epoca:e,aMundo:coords.aMundo,suelo,dibujado})
         }
-        if(epoca!==e){actores=reparto(e);epoca=e}
+        if(epoca!==e){actores=reparto(e,ampliar?ocuparPuestos:null);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
         if(e===4 && nivel && paso && !solicitudPaseo) cargarPaseo()
         for(const a of paseo?.recorridos(paso,tiempo,reanudar)??actores) {
@@ -214,7 +216,10 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           if(U && U.uOla.value < Math.hypot(m.x,m.z)+U.uAnchoOla.value+60)continue
           // La pose depende del reloj. El suelo y la cámara pueden cambiar en reposo.
           if(a.tiempo!==tiempo){a.pose=paseo?paseo.pose(a,tiempo,caminar):caminar(a,tiempo);a.tiempo=tiempo}
-          const p=a.pose
+          const p=a.puesto && nivel ? {...a.pose,
+            mirada:.12*Math.sin(tiempo*.8+a.k),
+            gesto:.32+.30*Math.sin(tiempo*1.8+Math.floor(a.k/2)+Math.PI*(a.k%2)),
+          } : a.pose
           const c=Math.cos(m.angulo),s=Math.sin(m.angulo)
           const x=m.x+c*p.x-s*p.z, z=m.z+s*p.x+c*p.z
           if(Math.hypot(ojo.x-x,ojo.z-z)>(liviano?42:84))continue
