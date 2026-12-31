@@ -102,7 +102,7 @@ export function caminar(a,t,relojDeTramo) {
     fase = Math.sin(Math.PI * ciclo) * amplitud * largo / maximo
   }
   const pausa = a.largo ? Math.max(0, Math.min(1, (u - duracion) / .35, (tramo - u) / .35)) : 1
-  const pies = giroT > 0 && (a.viraje ?? Math.PI) === Math.PI ? [-1,1].map(lado => pieEnGiro(lado, giroT, angulo)) : null
+  const pies = giroT > 0 ? [-1,1].map(lado => (a.pivotar ?? pieEnGiro)(lado, giroT, angulo, a.viraje)) : null
   const peso = pies ? .046 * (pies[0].alza - pies[1].alza) / .09 : -.035 * fase
   const caderas = -.135 * paso
   const hombros = .16 * paso + Math.PI * (suave(giroT + .1) - suave(giroT))
@@ -142,7 +142,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   function cargarPaseo(){
     const solicitud=import('./personas/destinos.js').then(({crearPaseo})=>{
       if(cerrado || solicitudPaseo!==solicitud) return
-      paseo=crearPaseo(epoca,actores,alMundo)
+      paseo=crearPaseo(epoca,actores,alMundo,1101,quieto?[]:visibles)
       refrescar=true
       pedirCuadro(2)
     }).catch(e=>{
@@ -184,7 +184,8 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       previo=t
       const tiempo=quieto?fijado:reducido?0:reloj
       const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
-      if(epoca!==e || !paso || !nivel){
+      // El perfil cambia el dibujo. La ruta ya elegida vive hasta salir de la visita.
+      if(epoca!==e || !paso){
         paseo=solicitudPaseo=null
       }
       let n=0, cambio=false

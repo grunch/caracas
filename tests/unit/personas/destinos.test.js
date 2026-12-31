@@ -79,3 +79,67 @@ test('cada ramal llega desde una entrada con paso continuo al cambiar de direcci
     expect(maxGiro).toBeLessThan(.09)
   }
 })
+
+test('cada cuarto de vuelta levanta un pie por vez y mantiene el apoyo en el mundo',async()=>{
+  const {crearPaseo}=await import('../../../src/graficos/personas/destinos.js')
+  const {caminar,reparto}=await import('../../../src/graficos/habitantes.js')
+  const paseo=crearPaseo(4,reparto(4),(x,z)=>[x,z])
+  for(const a of paseo.recorridos({id:1,libre:()=>true}).filter(a=>a.plaza)){
+    for(const tramo of a.ruta.tramos.filter(r=>Math.abs(r.viraje)<2)){
+      const altos=[0,0]
+      let anterior
+      for(let i=0;i<95;i++){
+        const p=caminar(tramo,0,tramo.segundos-.95+(i+.5)/100)
+        expect(p.pies).toHaveLength(2)
+        const c=Math.cos(p.giro),s=Math.sin(p.giro)
+        const plantas=p.pies.map(({x,z,alza})=>({x:x*c+z*s,z:z*c-x*s,alza}))
+        expect(Math.min(...plantas.map(p=>p.alza))).toBeLessThan(1e-6)
+        for(const [j,pie] of plantas.entries()){
+          altos[j]=Math.max(altos[j],pie.alza)
+          const q=anterior?.[j]
+          if(q && q.alza<1e-7 && pie.alza<1e-7)
+            expect(Math.hypot(q.x-pie.x,q.z-pie.z)).toBeLessThan(1e-6)
+        }
+        anterior=plantas
+      }
+      expect(Math.min(...altos)).toBeGreaterThan(.05)
+    }
+  }
+})
+
+test('bajar el detalle en mitad de una visita mantiene la ruta y la posición',async()=>{
+  const {crearHabitantes}=await import('../../../src/graficos/habitantes.js')
+  const {Group,PerspectiveCamera}=await import('three')
+  const {crearCoords}=await import('../../../src/coords.js')
+  const coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
+  const camara=new PerspectiveCamera(100,2,.1,1000)
+  camara.position.set(0,6,40)
+  camara.updateMatrixWorld()
+  const U={uDetalleZona:{value:2},uOla:{value:9000},uAnchoOla:{value:30}}
+  const h=crearHabitantes(new Group(),{coords,U,pedirCuadro:()=>{},params:new URLSearchParams('capture')})
+  const paso={id:1,libre:()=>true}
+  h.fijarTiempo(8)
+  const ver=nivel=>{
+    U.uDetalleZona.value=nivel
+    h.actualizar(camara,4,()=>0,{t:8,visible:true,reducido:false,paso})
+    return h.actores()
+  }
+  ver(2)
+  await vi.dynamicImportSettled()
+  const despues=ver(2)
+  expect(despues.some(a=>a.destino)).toBe(true)
+  expect(ver(0)).toEqual(despues)
+  expect(ver(1)).toEqual(despues)
+  h.liberar()
+})
+
+test('la primera carga espera a que el caminante visible salga del encuadre',async()=>{
+  const {crearPaseo}=await import('../../../src/graficos/personas/destinos.js')
+  const {reparto}=await import('../../../src/graficos/habitantes.js')
+  const base=reparto(4), visibles=[{a:base[6]}]
+  const paseo=crearPaseo(4,base,(x,z)=>[x,z],1101,visibles)
+  const paso={id:1,libre:()=>true}
+  expect(paseo.recorridos(paso)[6]).toBe(base[6])
+  visibles.length=0
+  expect(paseo.recorridos(paso)[6].plaza).toBeTruthy()
+})
