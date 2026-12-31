@@ -1,6 +1,6 @@
 import { inicioDetalle, techoGradual } from './despliegue.js'
 import { memoriaZona } from './memoria-zona.js'
-import { crearVentanas, crearAutomatico } from './automatico.js'
+import { crearVentanas, crearAutomatico, detectarMovimiento, techoAutomatico } from './automatico.js'
 /**
  * El detalle por zona en la visita: el botón «Gráficos», el nivel que resulta y la Plaza Bolívar como primera zona.
  * Llega aparte, después de las casas; sin él la ciudad se ve con el detalle base. `?detalleZona=0` lo apaga entero
@@ -19,6 +19,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
   const plaza = crearDetallePlaza({ uniforme: U.uDetalleZona, pedirCuadro, centro })
   const auto = crearAutomatico()
   const ventanas = crearVentanas(auto.limpiar)
+  const seMueve = detectarMovimiento()
   let cerca = false
   lab.automaticoDetalle = auto.estado
   lab.ventanasDetalle = ventanas.estado
@@ -46,15 +47,15 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
     lab.selectorDetalle.actualizar({ ahorrarDatos, recomendado: 'bajo', motivoAutomatico: '' })
   })
   return {
-    medir(t, estado) {
+    medir(t, estado, camara) {
       const muestra = ventanas.cuadro(t, { ...estado, visible: !document.hidden,
-        movimiento: estado.movimiento && cerca })
+        movimiento: seMueve(camara) && cerca })
       const d = lab.nivelDetalle
       if (modo === 'manual' || !muestra || d.preferencia !== 'auto') return
       const techo = modo === 'gradual'
         ? techoGradual({ memoria: equipo.memoria, techo: d.techo, ahorro,
             validado: import.meta.env?.VITE_PERFIL_VALIDADO === '1' })
-        : ahorro ? 'bajo' : equipo.memoria >= 8 ? d.techo : nivel
+        : techoAutomatico(d, ahorro)
       const recomendado = auto.medir(muestra, t, { techo })
       if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado,
         motivoAutomatico: recomendado === d.techo ? '' : 'Ajuste por fluidez' })
