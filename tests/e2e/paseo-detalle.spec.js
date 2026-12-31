@@ -32,7 +32,11 @@ test('plaza de 1911, modos de dibujo y valle liberan los detalles cercanos',asyn
   p.on('pageerror',e=>errores.push(e.message))
   p.on('console',m=>{if(m.type()==='error') errores.push(m.text().slice(0,300))})
   try {
-    const sitio=await prepararSitio(p,{url:baseURL+'/',parametros:'?capture&sinintro&planos&sinsw&pesado&detalleZona=1',interfaz:true})
+    const sitio=await prepararSitio(p,{url:baseURL+'/',parametros:'?capture&sinintro&planos&sinsw&pesado&detalleZona=1&sombras=0',interfaz:true})
+    // Se comprueban el árbol visible y sus recursos. La pasada de sombras y
+    // el tamaño del búfer se prueban en las capturas a resolución completa.
+    // En SwiftShader cada cuadro extra de la interfaz costaba varios segundos.
+    await p.evaluate(()=>window.lab.acabado.escalar(.5))
     await ponerModo(p,'color')
     await ponerEpocaDeToma(p,{año:1911},sitio)
     await ponerCamara(p,banco)
@@ -46,8 +50,10 @@ test('plaza de 1911, modos de dibujo y valle liberan los detalles cercanos',asyn
     }))
     async function elegir(valor) {
       const antes=await p.evaluate(()=>window.lab.aPie.estado)
-      await p.getByRole('button',{name:'Calidad gráfica'}).click()
-      await p.getByRole('radio',{name:valor,exact:true}).check()
+      await p.getByRole('button',{name:'Calidad gráfica'}).evaluate(b=>b.click())
+      const radio=p.getByRole('radio',{name:valor,exact:true})
+      await radio.evaluate(r=>r.click())
+      await expect(radio).toBeChecked()
       await p.keyboard.press('Escape')
       expect(await p.evaluate(()=>window.lab.aPie.estado)).toEqual(antes)
     }
