@@ -25,13 +25,16 @@ export async function anterior(env, { contenido, muestra, leer }) {
   if (!['pull_request', 'push', 'schedule'].includes(env.GITHUB_EVENT_NAME) || env.CI_FORZAR === 'true') return null
   try {
     const clave = sello(env, contenido(), env.CI_RELEASE, muestra())
-    if (!clave) return null
+    if (!clave) throw Error('falta el release, la muestra o la imagen de la máquina')
     const { artifacts } = await leer('artifacts?per_page=10&name=' + clave)
     for (const { expired, workflow_run } of artifacts) {
       if (expired) continue
       const run = await leer('runs/' + workflow_run.id)
       if (reutilizable(env, run)) return run.id
     }
-  } catch { console.warn('No se pudo comprobar la ejecución previa. Se probará todo.') }
+  } catch (e) {
+    // Una anotación en la corrida: un sello que nunca sirve no falla, solo cuesta.
+    console.log('::warning title=La suite se repite::No se pudo comprobar si este contenido ya había pasado: ' + e.message)
+  }
   return null
 }

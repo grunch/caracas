@@ -25,8 +25,8 @@ import {
   ACTIVO, ACTIVO_MUESTRA, MANIFIESTO, archivosDelPaquete, elegirRelease, etiquetaDeDatos, revisarListado, sumasQueNoCoinciden, exigirCompleto,
   argsDeDespliegue,
 } from './paquete-datos-lib.mjs'
-import { armarMuestra } from './muestra.mjs'
-import { PASOS } from './datos-pasos.mjs'
+// muestra.mjs y datos-pasos.mjs arrastran three y sharp: se cargan solo donde se usan, porque el plan del CI baja la
+// muestra antes de instalar nada (tests/unit/ci-sin-dependencias.test.js).
 import { rutasQueGeneranDatos, cambiosQueTocanDatos, avisoDeDatos } from './datos-al-dia-lib.mjs'
 import { guardiasQueNoPrueban, textoDeGuardias } from './guardias-de-datos-lib.mjs'
 
@@ -112,6 +112,7 @@ async function empaquetar(base, archivos, paquete) {
 
 /** La muestra armada con public/ y empaquetada: { paquete, manifiesto }. */
 async function muestraEmpaquetada() {
+  const { armarMuestra } = await import('./muestra.mjs')
   const base = path.join(CACHE, 'muestra')
   const manifiesto = await armarMuestra(RAIZ, base)
   const paquete = path.join(CACHE, ACTIVO_MUESTRA)
@@ -184,6 +185,7 @@ async function alDia() {
   const esSuperficial = (await correr('git', ['rev-parse', '--is-shallow-repository'])).trim() === 'true'
   await correr('git', ['fetch', '--quiet', ...(esSuperficial ? ['--depth=1'] : []), '--no-tags', 'origin', `+${ref}:${ref}`])
   const cambiados = (await correr('git', ['diff', '--name-only', ref, 'HEAD'])).split('\n').filter(Boolean)
+  const { PASOS } = await import('./datos-pasos.mjs')
   const aviso = avisoDeDatos({
     etiqueta: elegido.etiqueta,
     cambios: cambiosQueTocanDatos(cambiados, rutasQueGeneranDatos(PASOS)),

@@ -17,7 +17,9 @@ El plan de un push a `main` espera 90 s en una sola máquina, salvo que su conte
 - **El mismo contenido.** Cuando una suite completa termina en verde, el trabajo final deja un [sello](../tools/ci/sello.mjs). Es un artefacto cuyo nombre resume el árbol de git, el release de datos, la muestra, la imagen de la máquina, la versión de Node y el reparto. Si un PR, un push a `main` o la nocturna van a probar exactamente eso, enlazan la ejecución anterior y terminan. Cuenta el contenido y no el commit, porque fusionar un PR que está al día crea un commit nuevo con los mismos archivos.
 - **El CI de un PR ya fusionado.** Al fusionar, [cierre.yml](../.github/workflows/cierre.yml) corta la ejecución que siga en marcha. Lo que entró se prueba en el push a `main`.
 
-El sello dura 14 días y solo vale si viene de una ejecución de este repositorio que terminó en verde. Si no se puede comprobar, se prueba todo. Una ejecución manual nunca lo usa.
+El sello dura 14 días y solo vale si viene de una ejecución de este repositorio que terminó en verde. Si no se puede comprobar, se prueba todo y la ejecución lleva un aviso con el motivo. Una ejecución manual nunca lo usa.
+
+El plan corre antes de `npm ci`: baja la muestra y busca el sello sin ningún paquete instalado. Lo cuida `tests/unit/ci-sin-dependencias.test.js`.
 
 El 31 de diciembre de 2026, 23 de los 29 pushes a `main` repitieron el contenido que acababa de pasar en su PR, con 43,6 de sus 56,4 horas de máquina. De los 45 PR anteriores, 30 se fusionaron antes de que terminara su CI, que gastó otras 86 horas después de la fusión.
 
@@ -98,7 +100,7 @@ Los pesos vigentes salen de 185 informes de 28 corridas del 31 de diciembre de 2
 | 8 tandas, pesos nuevos y `cobertura-urbana` aligerado | 23 | 37 | 49 |
 | 6 tandas, pesos nuevos y `cobertura-urbana` aligerado | 31 | 50 | 65 |
 
-El peso de `cobertura-urbana` (380 s) es una estimación: los 712 s medidos en el CI por lo que se redujo al aligerarlo en local. Los demás son medidas.
+La tabla se calculó con 380 s para `cobertura-urbana`, una estimación. Su peso vigente, 205 s, ya se midió en el CI: 152 s en una máquina de 0,79 y 335 s en una de 1,56. El primer tren ([#1242](https://github.com/grunch/caracas/pull/1242)) confirmó el reparto: sus ocho tandas equivalen a entre 20 y 25 minutos en una máquina normal, y las dos que cayeron en máquinas de 1,6 y 1,7 terminaron en 40.
 
 ### Calibración anterior
 
