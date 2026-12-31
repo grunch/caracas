@@ -36,21 +36,19 @@ export function rutaEnElSitio(url, raiz) {
 /** La clave con que se guarda un dato: su URL con el sha del manifiesto. */
 export const claveDeDato = (ruta, sha, raiz) => new URL(`${ruta}?sha256=${sha}`, raiz).href
 
+const esAsset = (ruta) => ruta?.startsWith('assets/')
+
 /**
  * Qué hacer con un pedido: 'pagina' (red primero), 'manifiesto' (red primero, y renueva las huellas), 'app'
  * (guardado para siempre: lleva hash), 'dato' (guardado por su sha) o null (el navegador lo atiende solo).
  */
 export function claseDePedido({ url, metodo = 'GET', navegacion = false }, { raiz, huellas }) {
   if (metodo !== 'GET') return null
-  return claseDeRuta(rutaEnElSitio(url, raiz), navegacion, huellas)
-}
-
-// El servidor ya necesita la ruta para leer el manifiesto. Resolver la URL una sola vez.
-function claseDeRuta(ruta, navegacion, huellas) {
+  const ruta = rutaEnElSitio(url, raiz)
   if (ruta === null) return null
   if (navegacion) return 'pagina'
   if (ruta === RUTA_MANIFIESTO) return 'manifiesto'
-  if (ruta.startsWith('assets/')) return 'app'
+  if (esAsset(ruta)) return 'app'
   if (huellas?.has(ruta)) return 'dato'
   return null
 }
@@ -93,8 +91,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   // las claves que ya tienen quien las guarde: dos pestañas no copian lo mismo. Vale para lo que no cambia bajo
   // su clave (el JS con hash, un dato con su sha); la página y el manifiesto cambian sin cambiar de clave
   const guardando = new Set()
-  const ultima = new Map() // de cada clave que cambia (`d.cambia`), la última respuesta que llegó
-  const escribiendo = new Map() // y su escritura en curso: la siguiente espera a que termine
+  const escribiendo = new Map() // última escritura por clave, encadenada a la anterior
 
   // si no se puede guardar o leer (la cuota llena, el almacenamiento bloqueado), lo bajado se entrega igual
   // y lo guardado cuenta como que no está
@@ -127,16 +124,15 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     if (d.dato && ((await huellaDe(copia)) !== d.dato.sha || (await servidor.huellas()).get(d.dato.ruta) !== d.dato.sha)) return
     const escribir = async () => (await caches.open(d.nombre)).put(d.clave, copia)
     if (!d.cambia) return escribir()
-    ultima.set(d.clave, copia)
     // de lo que cambia queda guardado lo último que llegó: cada escritura espera a la anterior de su clave, y la
     // que ya no es la última no escribe
     const anterior = escribiendo.get(d.clave)
+    // El await cede el turno incluso sin escritura previa. Así el mapa ya conoce esta promesa.
     const esta = (async () => {
       await anterior
-      if (ultima.get(d.clave) === copia) await escribir()
+      if (escribiendo.get(d.clave) === esta) await escribir()
     })().catch(() => {}).finally(() => {
       if (escribiendo.get(d.clave) === esta) escribiendo.delete(d.clave)
-      if (ultima.get(d.clave) === copia) ultima.delete(d.clave)
     })
     escribiendo.set(d.clave, esta)
     return esta
@@ -205,12 +201,17 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     }
   }
 
+  async function borrar(cache, claves) {
+    await Promise.all(claves.map((clave) => cache.delete(clave)))
+    return claves.length
+  }
+
   /** Borra de la caché de datos lo que el manifiesto ya no nombra con ese sha. */
   async function limpiar(huellas, vigente) {
     const cache = await caches.open(CACHE_DATOS)
     const claves = (await cache.keys()).map((p) => p.url)
     if (!vigente()) return
-    await Promise.all(clavesQueSobran(claves, huellas, raiz).map((clave) => cache.delete(clave)))
+    await borrar(cache, clavesQueSobran(claves, huellas, raiz))
   }
 
   const servidor = {
@@ -238,9 +239,8 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       if (metodo !== 'GET') return null
       const ruta = rutaEnElSitio(url, raiz)
       if (ruta === null) return null
-      const clase = claseDeRuta(ruta, navegacion)
-      if (clase === 'pagina' || clase === 'manifiesto') return redPrimero(pedido, url, aparte)
-      if (clase === 'app') return guardadoPrimero(app(pedido, url), aparte)
+      if (navegacion || ruta === RUTA_MANIFIESTO) return redPrimero(pedido, url, aparte)
+      if (esAsset(ruta)) return guardadoPrimero(app(pedido, url), aparte)
       const huellas = await this.huellas({ enSegundoPlano: aparte })
       return huellas.has(ruta) ? guardadoPrimero(dato(pedido, ruta, huellas.get(ruta)), aparte) : null
     },
@@ -254,10 +254,10 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       let guardados = 0
       for (const url of urls) {
         const ruta = rutaEnElSitio(url, raiz)
-        const clase = claseDeRuta(ruta, false, huellas)
+        if (ruta === null) continue
         let d
-        if (clase === 'app') d = app(url, url)
-        else if (clase === 'dato') {
+        if (esAsset(ruta)) d = app(url, url)
+        else if (huellas.has(ruta)) {
           d = dato(url, ruta, huellas.get(ruta))
         } else continue
         try {
@@ -276,25 +276,24 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
      */
     async limpiarApp(urls, { quien, ventanas }) {
       const vigentes = new Set(huellasDelBuild)
-      const esAsset = (url) => rutaEnElSitio(url, raiz)?.startsWith('assets/')
+      const esRecursoDelSitio = (url) => esAsset(rutaEnElSitio(url, raiz))
       const esViejo = (url) => {
-        if (!esAsset(url)) return false
+        if (!esRecursoDelSitio(url)) return false
         const huella = huellaDeAsset(new URL(url).pathname)
         return huella !== null && !vigentes.has(huella)
       }
-      const suyos = urls.filter(esAsset)
+      const suyos = urls.filter(esRecursoDelSitio)
       if (!quien || !vigentes.size || !suyos.length || suyos.some(esViejo)) return 0
       const abiertas = await ventanas()
       if (abiertas.length !== 1 || abiertas[0] !== quien) return 0
       const cache = await caches.open(CACHE_APP)
       const sobran = (await cache.keys()).map((p) => p.url).filter(esViejo)
-      await Promise.all(sobran.map((url) => cache.delete(url)))
-      return sobran.length
+      return borrar(cache, sobran)
     },
     /** Al activarse una versión nueva del service worker: fuera las cachés de versiones anteriores. */
     async borrarCachesViejas() {
       const nombres = await caches.keys()
-      await Promise.all(nombres.filter((n) => n.startsWith('caracas-') && n !== CACHE_APP && n !== CACHE_DATOS).map((n) => caches.delete(n)))
+      await borrar(caches, nombres.filter((n) => n.startsWith('caracas-') && n !== CACHE_APP && n !== CACHE_DATOS))
     },
   }
   return servidor
