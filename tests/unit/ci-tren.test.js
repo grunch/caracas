@@ -245,15 +245,25 @@ test('si main avanzó y ahora choca, fusionar se detiene antes de escribir nada'
   expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['OPEN', 'OPEN', 'OPEN'])
 })
 
-test('si main avanzó sin chocar no repite la suite, pero avisa de que la suma se prueba en main', () => {
+test('si main avanzó, la suma se prueba o se fusiona sin probar, pero solo a propósito', () => {
   pila()
   const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
   usar(hub, '3', '--armar')
-  guardar({ codigo: 'main\n' }, 'main cambia otra cosa')
-  g('push', '-q', 'origin', 'main')
-  expect(usar(hub, '3', '--armar')).toMatch(/ya está al día/)
-  expect(usar(hub, '3', '--fusionar')).toMatch(/main avanzó/)
-  expect([leer('codigo'), leer('c')]).toEqual(['main\n', 'c\n'])
+  const avanzar = texto => {
+    guardar({ codigo: texto }, 'main cambia otra cosa')
+    g('push', '-q', 'origin', 'main')
+  }
+  avanzar('main\n')
+  const antes = hub.escrituras.length
+  expect(() => usar(hub, '3', '--fusionar')).toThrow(/la suma no se ha probado/)
+  expect(hub.escrituras).toHaveLength(antes)
+  expect(usar(hub, '3', '--armar')).toMatch(/suma lo nuevo de main$/)
+  expect(g('show', g('ls-remote', 'origin', 'refs/heads/tren/3').split('\t')[0] + ':codigo')).toBe('main')
+
+  avanzar('main otra vez\n')
+  usar(hub, '3', '--fusionar', '--sin-probar-la-suma')
+  expect([leer('codigo'), leer('c')]).toEqual(['main otra vez\n', 'c\n'])
+  expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['MERGED', 'MERGED', 'MERGED'])
 })
 
 test('un choque se resuelve una vez en la rama del tren, sin tocar las de la pila', () => {
@@ -320,7 +330,7 @@ test('no fusiona si a un PR del tren le quedó algo pendiente o se cerró sin fu
 })
 
 test('explica el uso ante argumentos que no entiende', () => {
-  for (const args of [[], ['--armar'], ['3', '--forzar'], ['x']]) {
+  for (const args of [[], ['--armar'], ['3', '--forzar'], ['x'], ['3', '--fusionar', '--ya'], ['3', '--armar', '--sin-probar-la-suma']]) {
     expect(() => tren(args, {})).toThrow(/Uso/)
   }
 })
