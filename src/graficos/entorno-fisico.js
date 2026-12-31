@@ -2,6 +2,7 @@ import { extenderFirme } from './superficies/red.js'
 import { crearContactos } from './personas/contacto.js'
 import { integrarVanos } from './superficies/vanos.js'
 import { superficiesHito, superficiesCiudad } from './superficies/biblioteca.js'
+import { usaDetalleDeZona } from '../graficos.js'
 import { relieveVisita } from './relieve-visita.js'
 import { reflejo, reflejoDeHito, acabadoCiudad } from './reflejo.js'
 import { fuerzaDeRelieve } from './atlas-visita.js'
@@ -62,7 +63,7 @@ const irradiancia = (local = '') => /* glsl */ `
 // La mezcla con la cartografía actual requiere sus dos muestreadores. Usar una variante
 // sin los mapas de iluminación mientras se ve la capa, incluidas ambas transiciones.
 export function aplicarEntorno({ material, U }, mapa, atlas, params) {
-  const piloto = atlas && params?.get('detalleZona') === '1' && !params.getAll('sinDetalle').includes('superficies')
+  const piloto = atlas && params && usaDetalleDeZona(params) && !params.getAll('sinDetalle').includes('superficies')
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   if (piloto) U.contactos = crearContactos()
   const luz = {

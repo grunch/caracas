@@ -1,8 +1,8 @@
 # Materiales de la plaza
 
 La primera aplicación es la cara larga del listón. La testa queda con su desgaste anterior.
-En el visor, abrir `?detalleZona=1` en color con Medio o Alto. Usar
-`&sinDetalle=superficies` para comparar desde la misma cámara. La tinta, Hoy, Bajo
+En el visor, abrir la visita normal en color con Medio o Alto. Usar
+`?sinDetalle=superficies` para comparar desde la misma cámara. La tinta, Hoy, Bajo
 y los intervalos sin atlas omiten la lectura local. El muestreador y los niveles
 filtrados los proporciona el atlas de la visita. No hay una segunda textura.
 
