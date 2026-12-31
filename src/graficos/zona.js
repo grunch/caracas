@@ -10,6 +10,8 @@ import { crearSelector } from './selector.js'
 
 /** `lab`: window.lab, donde quedan a la vista el nivel, el selector y el estado de la plaza. */
 export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
+  const ampliar = equipo.params.has('ensayoEpocas')
+  let cargaEsperas
   const centro = coords.aMundo(plazaBolivar.x, plazaBolivar.y)
   const plaza = crearDetallePlaza({ uniforme: U.uDetalleZona, pedirCuadro, centro })
   const auto = crearAutomatico()
@@ -55,6 +57,20 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
     /** Un cuadro del bucle. `suelo`: la altura del terreno en un punto. Devuelve true si cambió lo que tira sombra. */
     cuadro(visita, suelo, posicion, focal) {
       const antes = U.uDetalleZona.value > 0
+      if (ampliar) {
+        centro.x = posicion.x
+        centro.z = posicion.z
+        if (antes && visita.epoca >= 3 && !cargaEsperas && !visita.desactivar.includes('personas')) {
+          cargaEsperas = import('./personas/espera.js').then(({ crearEsperas }) => {
+            U.esperas = crearEsperas(coords)
+            pedirCuadro(2)
+          }).catch(e => console.warn('Se conserva el paseo sin esperas',e))
+        }
+        if (U.esperas) {
+          U.esperas.trenes = lab.trenes
+          U.esperas.tranvias = lab.tranvias
+        }
+      }
       centro.y = suelo(centro.x, centro.z)
       cerca = plaza.cuadro({ ...visita, nivel }, posicion, focal)
       return antes !== (U.uDetalleZona.value > 0)
