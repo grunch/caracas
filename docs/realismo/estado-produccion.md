@@ -32,7 +32,39 @@ Se abrió el sitio desplegado en Chromium 159 con GPU dedicada, 960 × 600 y ent
 | 1936 | La Pastora desde el mapa |
 | 1946 | Valle |
 
-El recorrido al volante de 1936 y el contraste con V00 siguen pendientes para la certificación. Una visita caliente aquí indica que se reutilizó el contexto del navegador, sin suponer que cada petición fue atendida desde la caché.
+Una visita caliente aquí indica que se reutilizó el contexto del navegador, sin suponer que cada petición fue atendida desde la caché.
+
+### Siete encuadres de V00 a la propuesta local
+
+Se reconstruyó [V00](https://github.com/grunch/caracas/tree/e05129e0) con el mismo release completo de datos de esta prueba. En [la línea base original](coste.md) el release era distinto. La tercera columna de imágenes corresponde al código de [V11.3](https://github.com/grunch/caracas/tree/721ac3e5) con las correcciones de revisión. Las tres visitas se hicieron en Chromium 159 con la misma RTX 2060 a 960 × 600, semilla 1101, modo color y movimiento reducido. Se adelantó la ola. Se fijaron 14 s donde el visor lo admite.
+
+En el sitio público y en la pila se eligió Alto con perfil completo simulado. La primera prueba se descartó porque la protección de `capture` limitó la visita a Bajo. En ambas se actualizó el selector con `params: new URLSearchParams('pesado')` antes de elegir Alto y se comprobó `nivelDetalle.efectivo`. Se usó `?sinintro&capture&pesado&sinsw&detalleZona=1&semillaPaseo=1101`. El ensayo local añadió `&ensayoEpocas&sombrasPaseo`. En V00 aún no había selector. Estas imágenes no describen la elección automática de un teléfono.
+
+| Lugar | V00 | Sitio publicado | Pila en ensayo | Nivel de zona publicado → local |
+|---|---|---|---|---|
+| Mercado · 1772 | ![Mercado en v00](../capturas/v11/v00-mercado.png) | ![Mercado en pages](../capturas/v11/pages-mercado.png) | ![Mercado en pila](../capturas/v11/pila-mercado.png) | 2 → 2 |
+| La Torre · 1843 | ![La Torre en v00](../capturas/v11/v00-torre.png) | ![La Torre en pages](../capturas/v11/pages-torre.png) | ![La Torre en pila](../capturas/v11/pila-torre.png) | 2 → 2 |
+| Caño Amarillo · 1889 | ![Caño Amarillo en v00](../capturas/v11/v00-estacion.png) | ![Caño Amarillo en pages](../capturas/v11/pages-estacion.png) | ![Caño Amarillo en pila](../capturas/v11/pila-estacion.png) | 0 → 2 |
+| Plaza Bolívar · 1911 | ![Plaza Bolívar en v00](../capturas/v11/v00-plaza.png) | ![Plaza Bolívar en pages](../capturas/v11/pages-plaza.png) | ![Plaza Bolívar en pila](../capturas/v11/pila-plaza.png) | 2 → 2 |
+| La Pastora · 1936 | ![La Pastora en v00](../capturas/v11/v00-pastora.png) | ![La Pastora en pages](../capturas/v11/pages-pastora.png) | ![La Pastora en pila](../capturas/v11/pila-pastora.png) | 0 → 2 |
+| Conducción · 1936 | ![Conducción en v00](../capturas/v11/v00-coche.png) | ![Conducción en pages](../capturas/v11/pages-coche.png) | ![Conducción en pila](../capturas/v11/pila-coche.png) | 2 → 2 |
+| Valle · 1946 | ![Valle en v00](../capturas/v11/v00-valle.png) | ![Valle en pages](../capturas/v11/pages-valle.png) | ![Valle en pila](../capturas/v11/pila-valle.png) | 0 → 0 |
+
+La toma de la plaza permite distinguir el cambio de copa sobre el banco y la presencia del ocupante. En la estación y La Pastora el nivel local cambia a 2 pero el contador de geometría y tablas adicionales marcó cero. Las panorámicas no acreditan un cambio en las personas. El [par a pie de la estación](https://github.com/grunch/caracas/pull/1222) muestra el cambio desde el andén. En el valle el ensayo bajó a cero y liberó los recursos medidos. Las 21 tomas terminaron sin errores de página.
+
+Para repetirlas, usar las cámaras siguientes en el orden de la tabla. Los pares de posición son x y z en metros. Los ángulos son radianes. El mapa usa distancia y elevación después del giro.
+
+| Escena | Cámara inicial |
+|---|---|
+| Mercado | A pie desde (−2, 6), giro 0,61 |
+| La Torre | A pie desde (65, −47), giro −0,559. La rejilla corrigió la posición a (64,293, −46,293) en las tres visitas |
+| Estación | Mapa desde (−998, −138), giro −0,17, distancia 40, elevación 0,32 |
+| Plaza | A pie desde (−10,16, 21,11), giro 0,167 |
+| La Pastora | Mapa desde (−438, −798), giro 0, distancia 55, elevación 0,51 |
+| Conducción | Mapa desde (0, −50), giro 1,5, distancia 60, elevación 0,9. Pulsar Manejar |
+| Valle | Mapa desde (0, 0), giro 0, distancia 2500, elevación 1 |
+
+En 1936 se fotografió el coche detenido y se mantuvo W durante 1,8 s. El desplazamiento fue de 4,91, 5,00 y 5,00 m respectivamente, sin cambiar de rumbo. Es una comprobación del arranque en ese tramo. No se midió toda la red vial.
 
 ### Registro visual de la versión propuesta
 
