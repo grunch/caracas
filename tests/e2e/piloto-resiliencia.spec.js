@@ -52,11 +52,17 @@ test('el fallo de la figura articulada mantiene los peatones sencillos y la sali
   const aviso=page.waitForEvent('console',{predicate:m=>m.text().includes('figuras simples'),timeout:45000})
   await elegir(page,'alto')
   await aviso
-  await page.evaluate(()=>window.lab.pedirCuadro(8))
-  const estado=await page.evaluate(()=>({
-    figuras:window.lab.detalleColonial.actores().length,
-    pies:window.lab.ciudad.U.contactos.uCantidadContactos.value,
-  }))
+  const estado=await page.evaluate(async()=>{
+    const {pedirCuadro,scene,ciudad}=window.lab
+    pedirCuadro(2)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    let figuras=0
+    scene.traverseVisible(m=>{
+      if(m.isInstancedMesh && m.name.startsWith('Habitantes '))figuras+=m.count
+    })
+    return {figuras,pies:ciudad.U.contactos.uCantidadContactos.value}
+  })
   expect(estado.figuras).toBeGreaterThan(0)
   expect(estado.pies).toBe(0)
   await ponerCamara(page,valle)

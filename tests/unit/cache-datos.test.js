@@ -526,6 +526,25 @@ describe('crearServidor', () => {
       }
       return { caches, soltar: (k) => esperas[k].soltar() }
     }
+    it.each(['', 'index.html?x=1', 'negrunch.jpg'])('la copia inicial lenta de %s no reemplaza la más reciente', async (ruta) => {
+      const red = redFalsa({ ...publicado('aaa'), [ruta]: 'primera' })
+      const { caches, soltar } = cachesConEscriturasRetenidas(ruta, 2)
+      const s = crearServidor({ huellaDe: huellaFalsa, caches, pedir: red.pedir, raiz })
+      const plano = segundoPlano()
+      const entrada = pedido(ruta, ruta === 'negrunch.jpg' ? {} : { mode: 'navigate' })
+      const primera = s.guardarLoBajado([entrada.url])
+      await dejarCorrer()
+      red.archivos[ruta] = 'nueva'
+      expect((await s.responder(entrada, plano.opciones)).cuerpo).toBe('nueva')
+      await dejarCorrer()
+      soltar(1)
+      await dejarCorrer()
+      soltar(0)
+      await primera
+      await plano.terminar()
+      red.caida = true
+      expect((await s.responder(entrada, plano.opciones)).cuerpo).toBe('nueva')
+    })
     it('cambio de release con la escritura del manifiesto anterior pendiente: queda guardado el manifiesto nuevo (revisión de #665)', async () => {
       const red = redFalsa(publicado('aaa'))
       const { caches, soltar } = cachesConEscriturasRetenidas('datos/manifiesto.json', 2)
