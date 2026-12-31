@@ -1,4 +1,4 @@
-import { crearVentanas, detectarMovimiento } from './automatico.js'
+import { crearVentanas, crearAutomatico, detectarMovimiento, techoAutomatico } from './automatico.js'
 /**
  * El detalle por zona en la visita: el botón «Gráficos», el nivel que resulta y la Plaza Bolívar como primera zona.
  * Llega aparte, después de las casas; sin él la ciudad se ve con el detalle base. `?detalleZona=0` lo apaga entero
@@ -12,28 +12,51 @@ import { crearSelector } from './selector.js'
 export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
   const centro = coords.aMundo(plazaBolivar.x, plazaBolivar.y)
   const plaza = crearDetallePlaza({ uniforme: U.uDetalleZona, pedirCuadro, centro })
-  const ventanas = crearVentanas()
+  const auto = crearAutomatico()
+  const ventanas = crearVentanas(auto.limpiar)
   const seMueve = detectarMovimiento()
+  let cerca = false
+  lab.automaticoDetalle = auto.estado
   lab.ventanasDetalle = ventanas.estado
+  let ahorro = navigator.connection?.saveData === true
   let nivel = 'bajo'
   lab.detallePlaza = () => ({ ...plaza.estado(), nivel: U.uDetalleZona.value, bytes: 0 })
   lab.selectorDetalle = crearSelector({
     equipo: { ...equipo, habilitado: 'alto', ahorrarDatos: navigator.connection?.saveData === true },
     alCambiar: (decision) => {
+      if (lab.nivelDetalle?.preferencia !== decision.preferencia) {
+        auto.reiniciar(decision.efectivo)
+        ventanas.reiniciar()
+      }
       lab.nivelDetalle = decision
       nivel = decision.efectivo
       pedirCuadro(3)
     },
   })
+  navigator.connection?.addEventListener?.('change', () => {
+    const ahorrarDatos = navigator.connection.saveData === true
+    if (ahorrarDatos === ahorro) return
+    ahorro = ahorrarDatos
+    auto.reiniciar()
+    ventanas.reiniciar()
+    lab.selectorDetalle.actualizar({ ahorrarDatos, recomendado: 'bajo', motivoAutomatico: '' })
+  })
   return {
     medir(t, estado, camara) {
-      return ventanas.cuadro(t, { ...estado, visible: !document.hidden, movimiento: seMueve(camara) })
+      const muestra = ventanas.cuadro(t, { ...estado, visible: !document.hidden,
+        movimiento: seMueve(camara) && cerca })
+      const d = lab.nivelDetalle
+      if (!muestra || d.preferencia !== 'auto') return
+      const techo = techoAutomatico(d, ahorro)
+      const recomendado = auto.medir(muestra, t, { techo })
+      if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado,
+        motivoAutomatico: recomendado === d.techo ? '' : 'Ajuste por fluidez' })
     },
     /** Un cuadro del bucle. `suelo`: la altura del terreno en un punto. Devuelve true si cambió lo que tira sombra. */
     cuadro(visita, suelo, posicion, focal) {
       const antes = U.uDetalleZona.value > 0
       centro.y = suelo(centro.x, centro.z)
-      plaza.cuadro({ ...visita, nivel }, posicion, focal)
+      cerca = plaza.cuadro({ ...visita, nivel }, posicion, focal)
       return antes !== (U.uDetalleZona.value > 0)
     },
   }
