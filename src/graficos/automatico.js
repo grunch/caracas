@@ -38,3 +38,37 @@ export function crearVentanas(alDescartar=()=>{}) {
   }
   return { cuadro,reiniciar,estado:()=>({ultima,descartes:{...descartes},tirones}) }
 }
+export function crearAutomatico(inicial='bajo') {
+  const niveles=['bajo','medio','alto']
+  let nivel=Math.max(0,niveles.indexOf(inicial)), buenas=0, malas=0, espera=0, demora=30000
+  function limpiar(){
+    buenas=malas=0
+  }
+  return {
+    medir({p50,p90,nitida},t,{manual,techo}) {
+      const limite=Math.max(0,niveles.indexOf(techo))
+      nivel=Math.min(nivel,limite)
+      if(manual){ limpiar(); return niveles[nivel] }
+      const treinta=p50>=31 && p50<=34.5 && p90<36
+      buenas=nitida && p90<20 && t>=espera && nivel<limite ? buenas+1 : 0
+      malas=!treinta && p90>33 ? malas+1 : 0
+      if(malas>=2 && nivel>0) {
+        nivel--
+        espera=t+demora
+        demora=Math.min(120000,demora*2)
+        limpiar()
+      }else if(buenas>=5) {
+        nivel++
+        limpiar()
+      }
+      return niveles[nivel]
+    },
+    limpiar,
+    reiniciar(inicio='bajo'){
+      nivel=Math.max(0,niveles.indexOf(inicio))
+      limpiar()
+      // Mantener la espera tras una bajada por rendimiento.
+    },
+    estado:()=>({nivel:niveles[nivel],buenas,malas,espera}),
+  }
+}

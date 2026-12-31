@@ -19,3 +19,42 @@ test('separar arranque, pestaña oculta, transición, reposo y pausa de la carga
   expect(v.estado().tirones).toBe(1)
   expect(v.estado().ultima).toBeNull()
 })
+
+import { crearAutomatico } from '../../src/graficos/automatico.js'
+test('cinco ventanas rápidas, dos lentas y 30 segundos de espera sin rebote',()=>{
+ const a=crearAutomatico()
+ let t=0
+ const medir=(p90,nitida=true,manual=false,techo='alto')=>a.medir({p90,p50:16.7,nitida},t+=3000,{manual,techo})
+ for(let i=0;i<4;i++)expect(medir(17)).toBe('bajo')
+ expect(medir(17)).toBe('medio')
+ expect(medir(43)).toBe('medio')
+ expect(medir(43)).toBe('bajo')
+ for(let i=0;i<9;i++)expect(medir(17)).toBe('bajo')
+ for(let i=0;i<10;i++)expect(medir(17,false)).toBe('bajo')
+ for(let i=0;i<6;i++)expect(medir(17,true,true)).toBe('bajo')
+ for(let i=0;i<12;i++)expect(medir(17,true,false,'bajo')).toBe('bajo')
+})
+test('30 fps estables no fuerzan la bajada y las pérdidas periódicas sí',()=>{
+ const a=crearAutomatico()
+ for(let i=1;i<=5;i++)a.medir({p90:16.7,p50:16.7,nitida:true},i*3000,{techo:'medio'})
+ for(let i=6;i<=12;i++)expect(a.medir({p50:33.3,p90:33.8,nitida:true},i*3000,{techo:'medio'})).toBe('medio')
+ for(let i=13;i<=14;i++)a.medir({p50:33.3,p90:59,nitida:true},i*3000,{techo:'medio'})
+ expect(a.estado().nivel).toBe('bajo')
+})
+
+test('una interrupción del paseo descarta las ventanas rápidas previas',()=>{
+  const auto=crearAutomatico()
+  const v=crearVentanas(auto.limpiar)
+  let t=0
+  function tramo(n){
+    for(let i=0;i<=n*180;i++){
+      const m=v.cuadro(t+=1000/60,visita)
+      if(m)auto.medir(m,t,{techo:'alto'})
+    }
+  }
+  tramo(4)
+  expect(auto.estado().buenas).toBe(4)
+  v.cuadro(t+=1000/60,{...visita,estable:false})
+  tramo(1)
+  expect(auto.estado()).toMatchObject({nivel:'bajo',buenas:1})
+})
