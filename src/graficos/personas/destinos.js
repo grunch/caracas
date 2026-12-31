@@ -1,3 +1,4 @@
+import { evitarCruces } from './vecinos.js'
 import { anclajesDeBanco } from '../../hitos/datos/plaza-bolivar.js'
 
 // Los accesos salen del paseo a más de 2,5 m de su eje y terminan a 75 cm
@@ -94,5 +95,5 @@ export function crearPaseo(epoca, base, mundo, semilla = 1101) {
     lista = nuevas
     return lista
   }
-  return { recorridos, pose }
+  return { recorridos, pose, evitarCruces }
 }

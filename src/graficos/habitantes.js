@@ -217,7 +217,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           esfera.radius=a.tipo==='persona'?1.2:2.7
           if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>(liviano?42:84))continue
           const anterior=visibles[n]
-          if(anterior?.pose!==p || anterior.y!==y){
+          if(anterior?.origenX!==undefined || anterior?.pose!==p || anterior.y!==y){
             visibles[n]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
             cambio=true
           }
@@ -248,7 +248,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         for(const a of cercanos) {
           if(!pasoLibre(a,paso)) continue
           const {pose,y}=a
-          if(visibles[n]?.pose!==pose || visibles[n].y!==y){
+          if(visibles[n]?.origenX!==undefined || visibles[n]?.pose!==pose || visibles[n].y!==y){
             visibles[n]={a,pose,x:pose.x,y,z:pose.z,giro:pose.giro}
             cambio=true
           }
@@ -259,6 +259,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }
       if(!cambio && visibles.length===n && !refrescar && !nivel && !anteriorNivel) return
       visibles.length=n
+      if(paseo) paseo.evitarCruces(visibles,(x,z)=>paso.libre(x,z),tiempo,quieto,soporte)
       const altoPx=globalThis.innerHeight??720
       if(nivel && !carga && visibles.some(v=>altoEnPantalla(v,camera,altoPx)>=100)) cargarPersonas()
       if(!nivel && carga) {

@@ -33,7 +33,8 @@ try {
   for (const [nombre, u, v, a, b] of [
     ['banco', -.4, 22.6, -4.4, 20], ['lado', -4.2, 24.4, -4.2, 20],
     ['pareja', -15.5, -.4, -15.5, -4.2],
-  ]) {
+    ['cruce', 2.2, -32.6, 2.2, -28.72],
+  ].filter(([nombre]) => !process.env.TOMA || process.env.TOMA.split(',').includes(nombre))) {
     const vista = { x: centro.x + c*u - s*v, z: centro.z + s*u + c*v,
       yaw: Math.atan2(u - a, v - b) - angulo }
     await ponerCamara(p, { camara: 'a-pie', vista })
