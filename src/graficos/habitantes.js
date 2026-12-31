@@ -77,16 +77,16 @@ function pieEnGiro(lado, t, angulo) {
   return { x: c*x - s*z, z: s*x + c*z, alza: .09*alza, giro: yaw-angulo }
 }
 
-export function caminar(a,t) {
+export function caminar(a,t,relojDeTramo) {
   const velocidad = 1.08 + .07 * (a.k % 5)
   const duracion = a.largo ? Math.max(.4, a.largo / velocidad) : 0
   const tramo = duracion + 2.5
-  const reloj = (t + a.k * 3.73 + 8) % (tramo * 2), vuelta = reloj >= tramo
+  const reloj = relojDeTramo ?? (t + a.k * 3.73 + 8) % (tramo * 2), vuelta = reloj >= tramo
   const u = reloj % tramo
   const d = distancia(u, duracion, a.largo)
   const s = vuelta ? a.largo - d : d
   const giroT = a.largo ? (u - duracion - 1.55) / .95 : -1
-  const angulo = Math.PI * suave(giroT)
+  const angulo = (a.viraje ?? Math.PI) * suave(giroT)
   const giro = a.giro + (a.largo && vuelta ? Math.PI : 0) + angulo
   let paso = 0, fase = 0
   if (u < duracion) {
@@ -102,7 +102,7 @@ export function caminar(a,t) {
     fase = Math.sin(Math.PI * ciclo) * amplitud * largo / maximo
   }
   const pausa = a.largo ? Math.max(0, Math.min(1, (u - duracion) / .35, (tramo - u) / .35)) : 1
-  const pies = giroT > 0 ? [-1,1].map(lado => pieEnGiro(lado, giroT, angulo)) : null
+  const pies = giroT > 0 ? [-1,1].map(lado => (a.pivotar ?? pieEnGiro)(lado, giroT, angulo, a.viraje)) : null
   const peso = pies ? .046 * (pies[0].alza - pies[1].alza) / .09 : -.035 * fase
   const caderas = -.135 * paso
   const hombros = .16 * paso + Math.PI * (suave(giroT + .1) - suave(giroT))
@@ -136,6 +136,20 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   const marcos=[plazaBolivar,MARCO_LA_GUAIRA].map(({x,y,eje:[a,b]})=>({
     ...coords.aMundo(x,y),angulo:Math.atan2(b,a),
   }))
+  let paseo, solicitudPaseo
+  const origen=marcos[0], cos=Math.cos(origen.angulo), sen=Math.sin(origen.angulo)
+  const alMundo=(x,z)=>[origen.x+cos*x-sen*z,origen.z+sen*x+cos*z]
+  function cargarPaseo(){
+    const solicitud=import('./personas/destinos.js').then(({crearPaseo})=>{
+      if(cerrado || solicitudPaseo!==solicitud) return
+      paseo=crearPaseo(epoca,actores,alMundo,1101,quieto?[]:visibles)
+      refrescar=true
+      pedirCuadro(2)
+    }).catch(e=>{
+      if(!cerrado && solicitudPaseo===solicitud) console.warn('Se mantienen las rutas simples',e)
+    })
+    solicitudPaseo=solicitud
+  }
   const campo=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
   const visibles=[], cercanos=[]
   const alcance=liviano?54:84
@@ -154,7 +168,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
     },
     actores(){
       return visibles.map(({a,pose,x,y,z,giro})=>({
-        id:a.k, tipo:a.tipo, lugar:a.estacion===undefined?'calle':a.estacion?'estacion':'plaza',
+        id:a.k, tipo:a.tipo, destino:a.plaza?.id, lugar:a.estacion===undefined?'calle':a.estacion?'estacion':'plaza',
         x,y,z,giro,paso:pose.paso,fase:pose.fase,gesto:pose.gesto,
         peso:pose.peso, caderas:pose.caderas, hombros:pose.hombros, mirada:pose.mirada, pies:pose.pies?.map(p=>({...p})),
       }))
@@ -169,6 +183,11 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       if(activo) reloj+=Math.min(.1,Math.max(0,t-previo))
       previo=t
       const tiempo=quieto?fijado:reducido?0:reloj
+      const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
+      // El perfil cambia el dibujo. La ruta ya elegida vive hasta salir de la visita.
+      if(epoca!==e || !paso){
+        paseo=solicitudPaseo=null
+      }
       let n=0, cambio=false
       peatones=0
       cercanos.length=0
@@ -181,12 +200,13 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         }
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-        for(const a of actores) {
+        if(nivel && paso && !solicitudPaseo) cargarPaseo()
+        for(const a of paseo?.recorridos(paso)??actores) {
           const m=marcos[Number(a.estacion)]
           // Al levantar un hito: el desfase por semilla puede sumar hasta 60 m.
           if(U && U.uOla.value < Math.hypot(m.x,m.z)+U.uAnchoOla.value+60)continue
           // La pose depende del reloj. El suelo y la cámara pueden cambiar en reposo.
-          if(a.tiempo!==tiempo){a.pose=caminar(a,tiempo);a.tiempo=tiempo}
+          if(a.tiempo!==tiempo){a.pose=a.plaza?paseo.pose(a,tiempo,caminar):caminar(a,tiempo);a.tiempo=tiempo}
           const p=a.pose
           const c=Math.cos(m.angulo),s=Math.sin(m.angulo)
           const x=m.x+c*p.x-s*p.z, z=m.z+s*p.x+c*p.z
@@ -238,7 +258,6 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         }
         if(n&&activo) pedirCuadro(1)
       }
-      const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
       if(!cambio && visibles.length===n && !refrescar && !nivel && !anteriorNivel) return
       visibles.length=n
       const altoPx=globalThis.innerHeight??720
@@ -257,6 +276,6 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         if(!reemplazos?.has(a)) modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
       modelo.terminar()
     },
-    liberar(){cerrado=true;personas?.liberar();modelo?.liberar()},
+    liberar(){cerrado=true;paseo=solicitudPaseo=null;personas?.liberar();modelo?.liberar()},
   }
 }

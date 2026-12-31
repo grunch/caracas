@@ -693,44 +693,44 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V01.1 | [Separar calidad elegida, efectiva y techo del equipo](https://github.com/grunch/caracas/issues/1118) | V00 | El perfil efectivo respeta el techo, la preferencia y los modos de prueba | 🔄 PR #1175 |
-| T82.V01.2 | [Gestionar recursos opcionales por zona y presupuesto](https://github.com/grunch/caracas/issues/1119) | T82.V01.1 | Bajo no descarga extras y las respuestas tardías se descartan sin fugas | 🔄 PR #1176 |
-| T82.V01.3 | [Añadir un selector accesible con vista previa del nivel efectivo](https://github.com/grunch/caracas/issues/1120) | T82.V01.1 | Se puede elegir y restaurar el perfil con teclado y tacto sin perder la visita | 🔄 PR #1190 (ayuda de Automático tras #1177) |
-| T82.V01.4 | [Cambiar de detalle en caliente sin parpadeo](https://github.com/grunch/caracas/issues/1121) | T82.V01.2, T82.V01.3 | Un solo modelo por pieza durante los cambios, con reposo al salir | 🔄 PR #1178 |
+| T82.V01.1 | [Separar calidad elegida, efectiva y techo del equipo](https://github.com/grunch/caracas/issues/1118) | V00 | El perfil efectivo respeta el techo, la preferencia y los modos de prueba | ✅ PR #1175 |
+| T82.V01.2 | [Gestionar recursos opcionales por zona y presupuesto](https://github.com/grunch/caracas/issues/1119) | T82.V01.1 | Bajo no descarga extras y las respuestas tardías se descartan sin fugas | ✅ PR #1176 |
+| T82.V01.3 | [Añadir un selector accesible con vista previa del nivel efectivo](https://github.com/grunch/caracas/issues/1120) | T82.V01.1 | Se puede elegir y restaurar el perfil con teclado y tacto sin perder la visita | ✅ PR #1190 (ayuda de Automático tras #1177) |
+| T82.V01.4 | [Cambiar de detalle en caliente sin parpadeo](https://github.com/grunch/caracas/issues/1121) | T82.V01.2, T82.V01.3 | Un solo modelo por pieza durante los cambios, con reposo al salir | ✅ PR #1178 |
 
 ### [V02 · Marcha, frenadas y apoyo en el suelo](https://github.com/grunch/caracas/issues/1104)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | 🔄 PR #1179 |
-| T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | 🔄 PR #1181 |
-| T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | 🔄 PR #1182 |
-| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | 🔄 PR #1185 |
+| T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | ✅ PR #1179 |
+| T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | ✅ PR #1181 |
+| T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | ✅ PR #1182 |
+| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ✅ PR #1185 |
 
 ### [V03 · Bancos, faroles y escala de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1105)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V03.1 | [Preservar madera, metal y piso en el adaptador del jardín](https://github.com/grunch/caracas/issues/1126) | V02 | Las 40 piezas de madera y las de hierro se reconocen al cambiar de color | 🔄 PR #1180 |
-| T82.V03.2 | [Modelar un banco utilizable a escala humana](https://github.com/grunch/caracas/issues/1127) | T82.V03.1 | Dos tallas se sientan con apoyo correcto en los ocho emplazamientos | 🔄 PR #1183 |
-| T82.V03.3 | [Diferenciar listones, cantos y herrajes del banco](https://github.com/grunch/caracas/issues/1128) | T82.V03.2 | La veta sigue la tabla y los herrajes se simplifican sin mover el asiento | 🔄 PR #1186 |
-| T82.V03.4 | [Recuperar el volumen de faroles, pedestales y verjas](https://github.com/grunch/caracas/issues/1129) | T82.V03.1 | El vidrio y el pie se distinguen a contraluz sin parpadeo de la verja | 🔄 PR #1189 |
+| T82.V03.1 | [Preservar madera, metal y piso en el adaptador del jardín](https://github.com/grunch/caracas/issues/1126) | V02 | Las 40 piezas de madera y las de hierro se reconocen al cambiar de color | ✅ PR #1180 |
+| T82.V03.2 | [Modelar un banco utilizable a escala humana](https://github.com/grunch/caracas/issues/1127) | T82.V03.1 | Dos tallas se sientan con apoyo correcto en los ocho emplazamientos | ✅ PR #1183 |
+| T82.V03.3 | [Diferenciar listones, cantos y herrajes del banco](https://github.com/grunch/caracas/issues/1128) | T82.V03.2 | La veta sigue la tabla y los herrajes se simplifican sin mover el asiento | ✅ PR #1186 |
+| T82.V03.4 | [Recuperar el volumen de faroles, pedestales y verjas](https://github.com/grunch/caracas/issues/1129) | T82.V03.1 | El vidrio y el pie se distinguen a contraluz sin parpadeo de la verja | ✅ PR #1189 |
 
 ### [V04 · Personajes articulados y vestuario](https://github.com/grunch/caracas/issues/1106)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V04.1 | [Diseñar dos siluetas humanas y un esqueleto compartido](https://github.com/grunch/caracas/issues/1130) | V03 | Dos mallas reproducibles comparten huesos, pesos válidos y puntos de apoyo | 🔄 PR #1192 |
-| T82.V04.2 | [Construir prendas, piel y pelo para el piloto](https://github.com/grunch/caracas/issues/1131) | T82.V04.1 | Ropa y rasgos son estables, trazables y sin cortes en flexión | 🔄 PR #1193 |
-| T82.V04.3 | [Preparar ciclos de animación comunes y transiciones](https://github.com/grunch/caracas/issues/1132) | T82.V04.1 | Los ciclos cierran sin saltos a distintas cadencias y velocidades | 🔄 PR #1194 |
-| T82.V04.4 | [Dibujar peatones articulados por instancias en la GPU](https://github.com/grunch/caracas/issues/1133) | T82.V04.2, T82.V04.3 | Una sola figura por persona, con cupos de 6 y 12 y ruta de respaldo | 🔄 PR #1195 |
-| T82.V04.5 | [Ajustar pies y rodillas de los personajes más cercanos](https://github.com/grunch/caracas/issues/1134) | T82.V04.4 | Hasta cuatro figuras corrigen apoyos sin modificar la pose de sus vecinas | 🔄 PR #1196 |
+| T82.V04.1 | [Diseñar dos siluetas humanas y un esqueleto compartido](https://github.com/grunch/caracas/issues/1130) | V03 | Dos mallas reproducibles comparten huesos, pesos válidos y puntos de apoyo | ✅ PR #1192 |
+| T82.V04.2 | [Construir prendas, piel y pelo para el piloto](https://github.com/grunch/caracas/issues/1131) | T82.V04.1 | Ropa y rasgos son estables, trazables y sin cortes en flexión | ✅ PR #1193 |
+| T82.V04.3 | [Preparar ciclos de animación comunes y transiciones](https://github.com/grunch/caracas/issues/1132) | T82.V04.1 | Los ciclos cierran sin saltos a distintas cadencias y velocidades | ✅ PR #1194 |
+| T82.V04.4 | [Dibujar peatones articulados por instancias en la GPU](https://github.com/grunch/caracas/issues/1133) | T82.V04.2, T82.V04.3 | Una sola figura por persona, con cupos de 6 y 12 y ruta de respaldo | ✅ PR #1195 |
+| T82.V04.5 | [Ajustar pies y rodillas de los personajes más cercanos](https://github.com/grunch/caracas/issues/1134) | T82.V04.4 | Hasta cuatro figuras corrigen apoyos sin modificar la pose de sus vecinas | ✅ PR #1196 |
 
 ### [V05 · Personas que usan la plaza](https://github.com/grunch/caracas/issues/1107)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | ⏳ |
+| T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | 🔄 PR #1198 |
 | T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | ⏳ |
 | T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ⏳ |
 | T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | ⏳ |
