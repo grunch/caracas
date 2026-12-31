@@ -1,33 +1,37 @@
-// Desde la raíz, pasar un directorio por run completo y confiable de main.
-// Solo imprime el JSON propuesto. Revisar el diff antes de versionarlo.
-import { readFileSync, readdirSync } from 'node:fs'
+// Propone los pesos de tools/ci/duraciones.json a partir de informes de E2E (docs/ci-playwright.md § Cómo se eligieron
+// los pesos). Se pasa uno o más directorios. Sirve cualquier corrida, también las de PR y las que quedaron incompletas.
+// Solo imprime el JSON: revisar el diff antes de versionarlo.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { comprobarIds, comprobarTandas } from './repartir.mjs'
-import { resumen, percentil } from './metricas.mjs'
+import { pathToFileURL } from 'node:url'
+import { percentil, resumen } from './metricas.mjs'
 
-const muestras = new Map()
-const runs = new Set()
-for (const dir of process.argv.slice(2)) {
-  const informes = readdirSync(dir, { recursive: true }).filter(f => f.endsWith('metricas-e2e.json'))
-    .map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')))
-  comprobarTandas(informes, process.env.CI_TANDAS_HISTORICAS === '5' ? 5 : undefined)
-  const primero = informes[0]
-  if (!primero.run || runs.has(primero.run) ||
-      informes.some(i => i.run !== primero.run || i.sha !== primero.sha || i.muestra !== primero.muestra ||
-        i.version !== primero.version || i.estado !== 'passed' || i.evento === 'pull_request')) {
-    throw Error('Run parcial, duplicado o no comparable en ' + dir)
-  }
-  runs.add(primero.run)
-  const intentos = informes.flatMap(i => i.intentos)
-  comprobarIds(informes.flatMap(i => i.esperadas), [...new Set(intentos.map(t => t.id))])
-  const excluir = new Set(intentos.filter(t => t.estado !== 'passed' || t.intento).map(t => t.archivo))
-  for (const [f, ms] of resumen(intentos).archivos) {
-    if (excluir.has(f) || !(ms > 0)) continue
-    if (!muestras.has(f)) muestras.set(f, [])
-    muestras.get(f).push(ms)
-  }
+// Con menos informes, la mediana de un test diría más de las máquinas que le tocaron que del test.
+const INFORMES_PARA_COMPARAR = 3
+const suma = valores => valores.reduce((a, b) => a + b, 0)
+const medianas = pares => new Map([...Map.groupBy(pares, ([clave]) => clave)]
+  .map(([clave, v]) => [clave, { veces: v.length, ms: percentil(v.map(([, ms]) => ms), 0.5) }]))
+
+/** Los segundos de cada archivo en una máquina normal. Las de GitHub tardan entre 0,7 y 2,1 veces eso, así que cada
+ * tiempo se divide por la lentitud de su máquina: lo que tardaron sus tests frente a la mediana de esos mismos tests. */
+export function medirPesos(informes) {
+  const pasaron = informes.map(i => i.intentos.filter(t => t.estado === 'passed' && !t.intento))
+  const normal = medianas(pasaron.flat().map(t => [t.id, t.ms]))
+  const medidas = informes.flatMap(({ intentos }, i) => {
+    const comunes = pasaron[i].filter(t => normal.get(t.id).veces >= INFORMES_PARA_COMPARAR)
+    const lentitud = suma(comunes.map(t => t.ms)) / suma(comunes.map(t => normal.get(t.id).ms))
+    if (!(lentitud > 0)) return []
+    const caidos = new Set(intentos.filter(t => !['passed', 'skipped'].includes(t.estado) || t.intento).map(t => t.archivo))
+    return resumen(intentos).archivos.filter(([f, ms]) => ms > 0 && !caidos.has(f)).map(([f, ms]) => [f, ms / lentitud])
+  })
+  return Object.fromEntries([...medianas(medidas)].map(([f, { ms }]) => [f, Math.max(1, Math.round(ms / 1000))]))
 }
-if (!muestras.size) throw Error('Sin muestras utilizables')
-const pesos = JSON.parse(readFileSync('tools/ci/duraciones.json', 'utf8'))
-for (const [f, ms] of muestras) pesos[f] = Math.max(1, Math.round(percentil(ms, 0.5) / 1000))
-console.log(JSON.stringify(pesos, null, 2))
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const informes = process.argv.slice(2).flatMap(dir => readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.json'))
+    .map(f => JSON.parse(readFileSync(join(dir, f), 'utf8'))))
+  const medidos = medirPesos(informes)
+  if (!Object.keys(medidos).length) throw Error('Sin muestras utilizables')
+  const pesos = { ...JSON.parse(readFileSync('tools/ci/duraciones.json', 'utf8')), ...medidos }
+  console.log(JSON.stringify(Object.fromEntries(Object.keys(pesos).filter(f => existsSync(f)).sort().map(f => [f, pesos[f]])), null, 2))
+}

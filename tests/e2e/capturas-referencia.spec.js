@@ -25,7 +25,7 @@ async function tomar(pagina, red, sitio, toma) {
 }
 
 test('La Torre a cámara fija: el manifiesto guarda todo y 1946 se pone con su plano', async ({ browser, baseURL }) => {
-  test.setTimeout(process.env.CI ? 480_000 : 300_000)
+  test.setTimeout(process.env.CI ? 720_000 : 300_000)
   // Arrange
   const { contexto, pagina, red, sitio, torre } = await abrir(browser, baseURL)
   const errores = []

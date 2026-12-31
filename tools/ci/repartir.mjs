@@ -1,8 +1,9 @@
 import { percentil } from './metricas.mjs'
 
-// El reparto local y el de main conservan las seis tandas de #1077.
+// Con seis, en las máquinas lentas la tanda más larga pasa del tope del trabajo. Sirven para el reparto local, para
+// leer los informes anteriores a #1077 y para volver atrás con CI_TANDAS=6.
 export const TANDAS = 6
-export const TANDAS_PR = 8
+export const TANDAS_CI = 8
 export const numeros = cantidad => Array.from({ length: cantidad }, (_, i) => i + 1)
 
 // Un archivo es indivisible. Asignar primero el más costoso al grupo de menor carga.
@@ -39,7 +40,7 @@ export const parametros = archivos => archivos.map(f => '/' + Array.from(f, c =>
 // explícitamente cinco. No inferirlo de la cantidad recibida: puede faltar la última.
 export function comprobarTandas(informes, historicas = TANDAS) {
   const total = informes[0]?.total ?? historicas
-  if (![5, TANDAS, TANDAS_PR].includes(total) || informes.some(i => i.total !== informes[0].total)) {
+  if (![5, TANDAS, TANDAS_CI].includes(total) || informes.some(i => i.total !== informes[0].total)) {
     throw Error('Totales incompatibles con una ejecución completa')
   }
   comprobarIds(numeros(total), informes.map(i => i.tanda))

@@ -7,7 +7,7 @@ import { entrarAlModo } from './entrar-modo.js'
 test.use({ viewport: { width: 900, height: 560 } })
 
 test('al bajarse del coche y volver a subir, el letrero dice el vehículo y su velocidad', async ({ page }) => {
-  test.setTimeout(150000)
+  test.setTimeout(180000)
   await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
   await page.waitForFunction(() => window.lab?.ready === true)
   await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })
@@ -24,7 +24,7 @@ test('al bajarse del coche y volver a subir, el letrero dice el vehículo y su v
 })
 
 test('al aterrizar y volver a despegar, el letrero dice la altura', async ({ page }) => {
-  test.setTimeout(150000)
+  test.setTimeout(180000)
   await page.goto('/?sinintro&sombras=0&contorno=0&grano=0')
   await page.waitForFunction(() => window.lab?.ready === true)
   await page.evaluate(() => { window.lab.ciudad.U.uOlaEpoca.value = 9000 })

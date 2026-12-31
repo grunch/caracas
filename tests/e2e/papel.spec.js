@@ -87,7 +87,7 @@ test('en tinta, antes de 1936, donde todavía no hay ciudad la hoja es papel en 
 
 // El visor y el suelo van en dos páginas: en una, un servidor lento de GitHub llegaba a 161 de los 180 s (docs/visor-672.md)
 test('«Ver el plano de {año}» (o P) abre el plano de la época aparte, con su crédito', async ({ page }) => {
-  test.setTimeout(180_000) // recorre las épocas en una sola página: en un runner lento pasa de los 90 s
+  test.setTimeout(240_000) // recorre las épocas en una sola página: en un runner lento pasa de los 90 s
   await abrir(page, { urbano: true })
   const boton = page.locator('#ver-plano')
   await expect(boton).toHaveText('Ver el plano de 1772')
@@ -132,7 +132,7 @@ test('«Ver el plano de {año}» (o P) abre el plano de la época aparte, con su
 })
 
 test('donde ya es ciudad, en 1936 la hoja es el plano y antes el suelo es liso, en tinta y en color', async ({ page }) => {
-  test.setTimeout(180_000) // cuatro lecturas de píxeles en una sola página
+  test.setTimeout(240_000) // cuatro lecturas de píxeles en una sola página
   await abrir(page, { urbano: true })
 
   // en 1936, donde ya es ciudad, la hoja es el plano

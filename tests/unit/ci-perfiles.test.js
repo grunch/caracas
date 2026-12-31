@@ -87,13 +87,14 @@ test('incertidumbre, dependencias, cambios de CI y helpers obligan a probar todo
   expect(decidir(clasificar(['tests/e2e/visor.spec.js']), { ...main, CI_PERFILES: 'parcial' }).perfil).toBe('completo')
 })
 
-test('ocho tandas para PR completo, seis para main y opción de volver a seis', () => {
+test('ocho tandas en los PR y en main, con la opción de volver a seis', () => {
   const cambio = clasificar(['src/main.js'])
   expect(decidir(cambio, main).tandas).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
   expect(decidir(cambio, { ...main, CI_TANDAS: '6' }).tandas).toHaveLength(6)
   expect(decidir(cambio, { ...main, CI_TANDAS: '1' }).tandas).toHaveLength(8)
   for (const evento of ['push', 'schedule', 'workflow_dispatch']) {
-    expect(decidir(cambio, { ...env, GITHUB_EVENT_NAME: evento }).tandas).toHaveLength(6)
+    expect(decidir(cambio, { ...env, GITHUB_EVENT_NAME: evento }).tandas).toHaveLength(8)
+    expect(decidir(cambio, { ...env, GITHUB_EVENT_NAME: evento, CI_TANDAS: '6' }).tandas).toHaveLength(6)
   }
 })
 
