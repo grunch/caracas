@@ -7,18 +7,19 @@ import { argumentosDeChromium, abrirPagina, prepararSitio, ponerModo, ponerEpoca
 import { plazaBolivar } from '../../src/hitos/datos/plaza-bolivar.js'
 
 const [url, salida, nivel = 'alto', ancho = '960', serie = '0,3,4,5,6,8'] = process.argv.slice(2)
+const semilla = Number(process.env.SEMILLA || 1101)
 const calidad = ['bajo', 'medio', 'alto'].indexOf(nivel)
 assert(url && salida && calidad >= 0)
 const navegador = await chromium.launch({ args: argumentosDeChromium(true) })
 try {
   await mkdir(salida, { recursive: true })
   const { contexto, pagina: p, red } = await abrirPagina(navegador, {
-    ancho: Number(ancho), alto: Number(ancho) < 600 ? 700 : 600, semilla: 1101,
+    ancho: Number(ancho), alto: Number(ancho) < 600 ? 700 : 600, semilla,
   })
   const errores = []
   p.on('pageerror', e => errores.push(e.message))
   p.on('console', m => { if (m.type() === 'error') errores.push(m.text().slice(0, 320)) })
-  const sitio = await prepararSitio(p, { url, parametros: '?capture&sinintro&sinsw&pesado&detalleZona=1' })
+  const sitio = await prepararSitio(p, { url, parametros: '?capture&sinintro&sinsw&pesado&detalleZona=1&semillaPaseo=' + semilla })
   sitio.planos = []
   await ponerModo(p, 'color')
   await ponerEpocaDeToma(p, { año: 1911 }, sitio)
@@ -33,7 +34,11 @@ try {
   for (const [nombre, u, v, a, b] of [
     ['banco', -.4, 22.6, -4.4, 20], ['lado', -4.2, 24.4, -4.2, 20],
     ['pareja', -15.5, -.4, -15.5, -4.2],
-  ]) {
+    ['reverso', -15.5, -8, -15.5, -4.2],
+    ['tertulia', 16.5, -.4, 16.5, -4.2],
+    ['tertulia-reverso', 16.5, -8, 16.5, -4.2],
+    ['cruce', 2.2, -32.6, 2.2, -28.72],
+  ].filter(([nombre]) => !process.env.TOMA || process.env.TOMA.split(',').includes(nombre))) {
     const vista = { x: centro.x + c*u - s*v, z: centro.z + s*u + c*v,
       yaw: Math.atan2(u - a, v - b) - angulo }
     await ponerCamara(p, { camara: 'a-pie', vista })
@@ -52,6 +57,7 @@ try {
           actores: d.actores().filter(a => a.lugar === 'plaza'),
           detallados: lotes.reduce((n, m) => n + m.count, 0) }
       }, t)
+      estado.semilla = semilla
       const ids = estado.actores.map(a => a.id)
       assert.equal(ids.length, new Set(ids).size)
       assert(estado.detallados <= calidad * 6)
