@@ -63,3 +63,9 @@ Con Vite en un puerto libre, ejecutar para cada variante
 `node tests/e2e/figuras.mjs http://localhost:5497 siluetas salida.png`.
 La opción `simples` dibuja las figuras del visor y `siluetas` muestra la geometría
 sin vestuario coloreado. La cámara ortográfica, la luz y las tallas son fijas.
+
+La etapa `vestuario` usa las mismas mallas y añade tres canales lineales de color
+y una rugosidad por vértice (16 bytes adicionales). Piel, pelo, saco y prenda
+inferior reciben su paleta por semilla. Cada zona tiene sus propios vértices,
+sin muestreo entre prendas ni descarga de imágenes. Los tonos y las canas
+son variaciones gráficas del piloto, sin atribución de edad u oficio.

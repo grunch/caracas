@@ -4,7 +4,7 @@ import { chromium } from 'playwright'
 import { argumentosDeChromium } from './capturas-referencia-pagina.mjs'
 
 const [url, etapa, salida] = process.argv.slice(2)
-const etapas = ['simples', 'siluetas']
+const etapas = ['simples', 'siluetas', 'vestuario']
 if (!url || !salida || !etapas.includes(etapa)) throw Error('Se esperan URL, etapa y PNG')
 const navegador = await chromium.launch({ args: argumentosDeChromium(true) })
 try {
@@ -37,6 +37,25 @@ try {
       }
       const g = silueta(Boolean(k), true)
       const material = new T.MeshStandardMaterial({ color: 0xaa876b, roughness: .8 })
+      if (nivel >= 2) {
+        const { vestir, tonos } = await import('/src/graficos/personas/vestuario.js')
+        vestir(g)
+        const paleta = tonos(k)
+        const tintes = ['piel', 'pelo', 'saco', 'pantalon'].map(t => new T.Color(paleta[t]))
+        const { color, zona } = g.attributes
+        for (let i = 0; i < zona.count; i++) {
+          const tinte = tintes[zona.getX(i)]
+          if (tinte) new T.Color().fromBufferAttribute(color, i).multiply(tinte).toArray(color.array, i * 3)
+        }
+        material.color.setHex(0xffffff)
+        material.vertexColors = true
+        material.onBeforeCompile = shader => {
+          shader.vertexShader = 'attribute float acabado; varying float mate;\n' +
+            shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n mate = acabado;')
+          shader.fragmentShader = 'varying float mate;\n' +
+            shader.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mate;')
+        }
+      }
       const persona = new T.Mesh(g, material)
       persona.scale.setScalar(.93 + .025 * k)
       persona.position.x = x
