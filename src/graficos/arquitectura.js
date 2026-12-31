@@ -16,7 +16,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
   const { grupo } = piloto
   const copas=coords && !params?.getAll('sinDetalle').includes('hojas')
     ? crearCopas(grupo,coords.aMundo(plazaBolivar.x,plazaBolivar.y),
-      Math.atan2(plazaBolivar.eje[1],plazaBolivar.eje[0])) : null
+      Math.atan2(plazaBolivar.eje[1],plazaBolivar.eje[0]),U) : null
   const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
   const celdas = new Map(), visibles = new Map()
   const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas:visibles}) : null
