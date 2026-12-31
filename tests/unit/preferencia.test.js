@@ -31,11 +31,23 @@ describe('la elección no cambia el perfil que protege al equipo', () => {
   test('la activación es independiente del techo y de la elección', () => {
     expect(decidir({ habilitado: undefined })).toMatchObject({ efectivo: 'bajo', techo: 'alto' })
     expect(decidir({ habilitado: 'medio' }).efectivo).toBe('medio')
-    expect(decidir({ preferencia: 'invalida' })).toMatchObject({ preferencia: 'auto', efectivo: 'bajo' })
+    expect(decidir({ preferencia: 'invalida' })).toMatchObject({ preferencia: 'auto', efectivo: 'alto' })
   })
-  test('Automático espera observaciones y respeta el ahorro de datos', () => {
+  test('Automático usa Alto en un equipo completo', () => {
+    expect(decidir({ preferencia: 'auto' })).toMatchObject({ efectivo: 'alto', motivo: '' })
+    expect(decidir({ preferencia: 'auto', memoria: undefined }).efectivo).toBe('alto')
+  })
+  test.each([
+    { pantalla: { ancho: 390, alto: 844 } }, { maxTextura: 4096 }, { memoria: 3 }, { memoria: 2 },
+    { perdidas: 1 }, { perdidas: 2 }, { porSoftware: true }, { ahorrarDatos: true },
+  ])('Automático conserva Bajo con %j y dice por qué', (cambios) => {
+    const d = decidir({ preferencia: 'auto', ...cambios })
+    expect(d.efectivo).toBe('bajo')
+    expect(d.motivo).toBeTruthy()
+  })
+  test('una recomendación expresa manda sobre la del equipo y respeta el ahorro de datos', () => {
     const auto = { preferencia: 'auto' }
-    expect(decidir(auto).efectivo).toBe('bajo')
+    expect(decidir({ ...auto, recomendado: 'bajo' }).efectivo).toBe('bajo')
     expect(decidir({ ...auto, recomendado: 'medio' }).efectivo).toBe('medio')
     expect(decidir({ ...auto, recomendado: 'alto', ahorrarDatos: true }).efectivo).toBe('bajo')
     expect(decidir({ ...auto, recomendado: 'alto', memoria: 3 }).efectivo).toBe('medio')
