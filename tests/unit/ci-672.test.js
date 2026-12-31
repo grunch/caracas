@@ -103,12 +103,8 @@ test('la activación es explícita por perfil y el escape completo domina', () =
   expect(decidir(clasificar(['README.md']), activar).tandas).toEqual([])
 })
 
-test('seis tandas fuera de PR y dos para la pila reconocida', () => {
+test('seis tandas fuera de PR', () => {
   expect(decidir(propuesta, {}).tandas).toEqual([1, 2, 3, 4, 5, 6])
-  const pila = { ...activar, CI_PERFILES: 'pila', GITHUB_BASE_REF: 'feat/base' }
-  const parcial = n => ({ perfil: 'parcial', pila: true, archivos: Array.from({ length: n }, (_, i) => 'a' + i) })
-  expect(decidir(parcial(4), pila).tandas).toEqual([1, 2])
-  expect(decidir(parcial(9), pila).tandas).toEqual([1, 2])
 })
 
 test('resultado distingue la omisión autorizada de una tanda fallida, cancelada o incompleta', () => {
@@ -130,30 +126,11 @@ test('resultado distingue la omisión autorizada de una tanda fallida, cancelada
   const docs = { plan: decidir(clasificar(['README.md']), activar), jobs: { ...jobs, python: 'skipped', e2e: 'skipped' }, informes: [] }
   expect(() => validar(docs)).not.toThrow()
   expect(() => validar({ ...docs, jobs: { ...docs.jobs, js: 'failure' } })).toThrow()
-  expect(() => validar({ plan: { ...plan, perfil: 'parcial', archivos: ['a', 'b'] },
+  expect(() => validar({ plan: { ...plan, perfil: 'pila', archivos: ['a', 'b'] },
     informes: [{ ...informes[0], intentos: [{ id: 'a', archivo: 'a', estado: 'skipped' }] }, informes[1]] })).toThrow()
 })
 
-import { sello, reutilizable } from '../../tools/ci/noche.mjs'
-
-test('solo reutiliza otra ejecución completa exitosa de main para el mismo entorno y datos', () => {
-  const env = { GITHUB_SHA: 'abc', ImageVersion: '1', GITHUB_RUN_ID: '2' }
-  const clave = sello(env, 'datos-1', 'hash')
-  expect(clave).toBeTruthy()
-  expect(sello(env, 'datos-2', 'hash')).not.toBe(clave)
-  expect(sello(env, 'datos-1', 'otro')).not.toBe(clave)
-  expect(sello({ ...env, ImageVersion: '2' }, 'datos-1', 'hash')).not.toBe(clave)
-  expect(sello({}, 'datos-1', 'hash')).toBeFalsy()
-  const run = { id: 1, head_sha: 'abc', head_branch: 'main', event: 'push', conclusion: 'success',
-    path: '.github/workflows/ci.yml', status: 'completed' }
-  expect(reutilizable(env, run)).toBe(true)
-  for (const cambio of [{ id: 2 }, { event: 'pull_request' }, { head_sha: 'otra' }, { conclusion: 'failure' },
-    { conclusion: 'cancelled' }, { head_branch: 'otra' }, { path: 'otro.yml' }]) {
-    expect(reutilizable(env, { ...run, ...cambio })).toBe(false)
-  }
-})
-
-test('un éxito nocturno previo no cubre un job fallido', () => {
+test('un éxito previo no cubre un job fallido', () => {
   const jobs = { plan: 'success', js: 'skipped', python: 'skipped', e2e: 'skipped' }
   const plan = { perfil: 'vigente', previa: 42 }
   expect(() => validarResultado({ plan, jobs })).not.toThrow()
@@ -240,12 +217,21 @@ test('solo el PR hacia main presenta el resultado definitivo', () => {
   expect(check(eventos.push, '')).toBe('resultado')
 })
 
-test('el perfil documental corre todos los tests que leen Markdown, sin una lista a mano', () => {
+test('fusionar un PR corta su CI, y cerrarlo para reabrirlo no corta nada', () => {
+  const grupo = archivo => readFileSync('.github/workflows/' + archivo, 'utf8')
+    .match(/^concurrency:\n {2}group: (.+)\n {2}cancel-in-progress: true$/m)?.[1]
+  // Los dos nombres tienen que coincidir: si cambia uno solo, el corte deja de funcionar sin avisar.
+  expect(grupo('ci.yml')).toBe('ci-${{ github.event_name }}-${{ github.ref }}')
+  expect(grupo('cierre.yml')).toBe("${{ github.event.pull_request.merged && " +
+    "format('ci-pull_request-refs/pull/{0}/merge', github.event.number) || github.run_id }}")
+})
+
+test('el perfil documental corre todos los tests que leen documentación, sin una lista a mano', () => {
   const orden = trabajo('js').match(/if: needs\.plan\.outputs\.perfil == 'documentacion'\n\s+run: npx vitest run \$\((.+)\)\n/)?.[1]
   expect(orden).toBeTruthy()
   const elegidos = execFileSync('bash', ['-c', orden], { encoding: 'utf8' }).trim().split('\n')
   expect(elegidos).toEqual(expect.arrayContaining(['plan-al-dia', 'triaje', 'ci-672', 'ci-perfiles', 'rieles',
-    'referencias-visuales', 'acerca', 'caminos-avenidas', 'red-vial-garantia', 'graficos-materiales'].map(n => 'tests/unit/' + n + '.test.js')))
+    'referencias-visuales', 'capturas-referencia', 'acerca', 'caminos-avenidas', 'red-vial-garantia', 'graficos-materiales'].map(n => 'tests/unit/' + n + '.test.js')))
   expect(elegidos.every(f => f.endsWith('.test.js'))).toBe(true)
   expect(elegidos).not.toContain('tests/unit/hitos.test.js')
 })
