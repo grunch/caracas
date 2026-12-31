@@ -55,9 +55,7 @@ function materialDe(matrices) {
 }
 
 export function crearPaseantes(grupo) {
-  const datos=new Float32Array(maximo*columnas*4)
-  const textura=new DataTexture(datos,columnas,maximo,RGBAFormat,FloatType)
-  const material=materialDe(textura)
+  let datos, textura, material
   let calidad, epoca
   const marcha=crearMarcha()
   const lotes=new Map(), anteriores=new Set()
@@ -71,8 +69,16 @@ export function crearPaseantes(grupo) {
     lotes.clear()
     anteriores.clear()
     marcha.liberar()
+    textura?.dispose()
+    material?.dispose()
+    datos=textura=material=null
   }
   function lote(ropa,alto) {
+    if(!textura){
+      datos=new Float32Array(maximo*columnas*4)
+      textura=new DataTexture(datos,columnas,maximo,RGBAFormat,FloatType)
+      material=materialDe(textura)
+    }
     const {falda,tocado,corta}=ropa
     const id=[Number(falda),tocado,Number(corta),Number(alto)].join('-')
     if(!lotes.has(id)) {
@@ -139,8 +145,6 @@ export function crearPaseantes(grupo) {
     },
     liberar() {
       retirar()
-      textura.dispose()
-      material.dispose()
     },
   }
 }
