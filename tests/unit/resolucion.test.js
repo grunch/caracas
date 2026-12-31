@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { crearResolucionAdaptable } from '../../src/resolucion.js'
+import { crearResolucionAdaptable, escalaDeDibujo } from '../../src/resolucion.js'
 
 const varios = (r, ms, n = 12) => { let ultimo = null; for (let i = 0; i < n; i++) ultimo = r.cuadro(ms) ?? ultimo; return ultimo }
 
@@ -56,5 +56,16 @@ describe('crearResolucionAdaptable', () => {
     const r = crearResolucionAdaptable({ maxima: 1, minima: 1 })
     expect(varios(r, 80, 48)).toBe(null)
     expect(crearResolucionAdaptable({ maxima: 0.75, minima: 1 }).quieta()).toBe(null)
+  })
+})
+
+describe('escala de dibujo respecto al lienzo inicial', () => {
+  it('sin pasada de acabado mide la reducción del lienzo, incluso con alta densidad', () => {
+    expect(escalaDeDibujo(1, .75, 1)).toBe(.75)
+    expect(escalaDeDibujo(1, 1.5, 2)).toBe(.75)
+  })
+  it('con acabado mide la región dibujada y al recuperar la nitidez vuelve a uno', () => {
+    expect(escalaDeDibujo(.75, 2, 2)).toBe(.75)
+    expect(escalaDeDibujo(1, 2, 2)).toBe(1)
   })
 })

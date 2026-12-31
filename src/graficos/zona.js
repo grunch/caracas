@@ -41,7 +41,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
     ahorro = ahorrarDatos
     auto.reiniciar()
     ventanas.reiniciar()
-    lab.selectorDetalle.actualizar({ ahorrarDatos, recomendado: 'bajo' })
+    lab.selectorDetalle.actualizar({ ahorrarDatos, recomendado: 'bajo', motivoAutomatico: '' })
   })
   return {
     medir(t, estado, camara) {
@@ -51,7 +51,8 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
       if (!muestra || d.preferencia !== 'auto') return
       const techo = techoAutomatico(d, ahorro)
       const recomendado = auto.medir(muestra, t, { techo })
-      if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado })
+      if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado,
+        motivoAutomatico: recomendado === d.techo ? '' : 'Ajuste por fluidez' })
     },
     /** Un cuadro del bucle. `suelo`: la altura del terreno en un punto. Devuelve true si cambió lo que tira sombra. */
     cuadro(visita, suelo, posicion, focal) {
@@ -71,9 +72,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
         }
       }
       centro.y = suelo(centro.x, centro.z)
-      cerca = visita.color && !visita.hoy && Math.hypot(posicion.x-centro.x,
-        posicion.y-centro.y,posicion.z-centro.z) < 100
-      plaza.cuadro({ ...visita, nivel }, posicion, focal)
+      cerca = plaza.cuadro({ ...visita, nivel }, posicion, focal)
       return antes !== (U.uDetalleZona.value > 0)
     },
   }
