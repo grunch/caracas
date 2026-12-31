@@ -20,7 +20,9 @@ test('la ola cambia los trajes y el mercado vuelve sin duplicar ocupantes',async
     })
     for(const año of [1772,1843,1889,1911,1936,1946,1889,1843,1772]){
       await ponerEpocaDeToma(p,{año},sitio)
-      const vista=año<1889?{x:-2,z:6,yaw:.61}:{x:-8.5,z:29,yaw:-.09}
+      // El comprador del primer plano debe superar los 100 px de altura
+      // también con la rejilla de la muestra y el cupo de SwiftShader.
+      const vista=año<1889?{x:-5.5,z:1.5,yaw:.68}:{x:-8.5,z:29,yaw:-.09}
       await ponerCamara(p,{camara:'a-pie',vista})
       await p.waitForFunction(()=>window.lab.detallePlaza().nivel===2,null,{timeout:45000})
       await p.waitForFunction(()=>window.lab.ciudad.U.contactos.uCantidadContactos.value>0,null,{timeout:25000})
@@ -45,7 +47,7 @@ test('la ola cambia los trajes y el mercado vuelve sin duplicar ocupantes',async
     expect(vistas[0]).toEqual(vistas.at(-1))
     expect(errores).toEqual([])
   }catch(error){
-    await info.attach("diagnóstico",{body:JSON.stringify(await p.evaluate(()=>[lab.detallePlaza(),lab.ciudad.U.uDetalleZona.epocas,lab.detalleColonial.actores().slice(0,2)])),contentType:"application/json"})
+    await info.attach("diagnóstico",{body:JSON.stringify(await p.evaluate(()=>[lab.ciudad.U.uEpocaA.value,lab.aPie.estado,lab.detallePlaza(),lab.detalleColonial.actores()])),contentType:"application/json"})
     await info.attach("cámara",{body:await p.screenshot(),contentType:"image/png"})
     throw error
   }finally{
