@@ -171,7 +171,7 @@ function github(prs, verde = () => true) {
     if (m) {
       const p = estado.get(Number(m[1]))
       if (metodo === 'PATCH') Object.assign(p, campos.base && { baseRefName: campos.base }, campos.body && { body: campos.body })
-      return { merged: p.state === 'MERGED', head: { ref: p.headRefName } }
+      return { number: p.number, merged: p.state === 'MERGED', head: { sha: remoto('refs/heads/' + p.headRefName) } }
     }
     if (ruta.includes('state=closed')) return []
     return {}
@@ -323,10 +323,60 @@ test('no fusiona si a un PR del tren le quedó algo pendiente o se cerró sin fu
   expect(() => usar(hub, '3', '--fusionar')).toThrow(/#100: tiene cambios pedidos/)
   hub.estado.get(100).reviewDecision = ''
   hub.estado.get(2).state = 'CLOSED'
-  expect(() => usar(hub, '3', '--fusionar')).toThrow(/#2 se cerró sin fusionar/)
+  expect(() => usar(hub, '3', '--fusionar')).toThrow(/lleva los cambios de #2/)
   // Si entró por su cuenta mientras se probaba el tren, no estorba.
   hub.estado.get(2).state = 'MERGED'
   expect(() => usar(hub, '3', '--fusionar')).not.toThrow()
+})
+
+test('un PR que sale de la pila no deja sus cambios escondidos en el tren', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  hub.estado.get(2).state = 'CLOSED'
+  hub.estado.get(3).baseRefName = 'main'
+  const antes = hub.escrituras.length
+  expect(() => usar(hub, '3', '--armar')).toThrow(/lleva los cambios de #2[\s\S]*rehacer/)
+  expect(hub.escrituras).toHaveLength(antes)
+})
+
+test('un PR abierto que la pila ya contiene entra en la lista y también tiene que estar completo', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a', { reviewThreads: { totalCount: 1, nodes: [{ isResolved: false }] } }), pr(3, 'main', 'c')])
+  expect(usar(hub, '3')).toMatch(/2 PR[\s\S]*#1 .*falta: 1 hilo/)
+  usar(hub, '3', '--armar')
+  expect(numerosDe(hub.estado.get(100).body)).toEqual([1, 3])
+  // Aunque alguien lo borre de la descripción.
+  hub.estado.get(100).body = '- #3 x'
+  expect(() => usar(hub, '3', '--fusionar')).toThrow(/#1: 1 hilo/)
+})
+
+test('un commit subido directo al tren no entra: se arregla en el PR que corresponde', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  g('fetch', '-q', 'origin', 'tren/3')
+  g('checkout', '-q', '--detach', 'FETCH_HEAD')
+  guardar({ codigo: 'parche\n' }, 'parche sin PR')
+  g('push', '-q', 'origin', 'HEAD:refs/heads/tren/3')
+  g('checkout', '-q', 'main')
+  for (const orden of ['--fusionar', '--armar']) expect(() => usar(hub, '3', orden), orden).toThrow(/no son de main ni de sus PR[\s\S]*parche sin PR/)
+})
+
+test('un PR suelto que entró con squash mientras se probaba el tren no estorba', () => {
+  pila()
+  g('checkout', '-q', '-b', 'suelto')
+  guardar({ suelto: 'x\n' }, 'suelto')
+  g('push', '-q', 'origin', 'suelto')
+  g('checkout', '-q', 'main')
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c'), pr(9, 'main', 'suelto')])
+  usar(hub, '3', '9', '--armar')
+  g('merge', '-q', '--squash', 'suelto')
+  g('commit', '-q', '-m', 'suelto con squash')
+  g('push', '-q', 'origin', 'main')
+  hub.estado.get(9).state = 'MERGED'
+  usar(hub, '3', '9', '--fusionar', '--sin-probar-la-suma')
+  expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['MERGED', 'MERGED', 'MERGED'])
 })
 
 test('explica el uso ante argumentos que no entiende', () => {

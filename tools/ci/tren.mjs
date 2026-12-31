@@ -106,6 +106,24 @@ const comoRamas = prs => prs.map(p => ({
   sha: p.headRefOid, nombre: '#' + p.number + ' (' + p.headRefName + ')', titulo: p.title + ' (#' + p.number + ')',
 }))
 
+/** GitHub da por fusionado todo PR abierto cuya última versión llega a main: también entran los que la pila ya contiene. */
+function conContenidos(prs, abiertos, puntas, main, git) {
+  const commits = new Set(exigir(git('rev-list', ...puntas, '--not', main)).split('\n'))
+  return [...abiertos.filter(p => !prs.includes(p) && commits.has(p.headRefOid)), ...prs]
+}
+
+/** El tren solo lleva main, sus PR y las fusiones. Quitar un PR de la lista no saca sus commits de la rama. */
+function exigirSoloSuyo({ git, ver, tren, rama }, punta, main, prs) {
+  const cerrados = numerosDe(tren?.body ?? '').filter(n => !prs.some(p => p.number === n)).map(ver)
+  const rehacer = '\nPara rehacer el tren: cerrar su PR, borrar la rama ' + rama + ' y repetir --armar'
+  const fuera = cerrados.filter(p => !p.merged)
+  if (fuera.length) throw Error('El tren todavía lleva los cambios de #' + fuera.map(p => p.number).join(', #') + ', que salió de la pila.' + rehacer)
+  if (cerrados.length) exigir(git('fetch', '-q', 'origin', ...cerrados.map(p => 'refs/pull/' + p.number + '/head')))
+  const ajenos = exigir(git('log', '--no-merges', '--format=%h %s', punta, '--not', main,
+    ...prs.map(p => p.headRefOid), ...cerrados.map(p => p.head.sha)))
+  if (ajenos) throw Error('La rama del tren lleva commits que no son de main ni de sus PR:\n' + ajenos + rehacer)
+}
+
 function ensayar({ prs, git, main, punta, decir }) {
   const choques = []
   unir(main, comoRamas(prs), git, c => choques.push('  ' + c.texto))
@@ -113,21 +131,24 @@ function ensayar({ prs, git, main, punta, decir }) {
   decir('Para probarlos de una vez: node tools/ci/tren.mjs ' + punta + ' --armar')
 }
 
-function armar({ prs, git, api, main, rama, tren, decir }) {
+function armar(todo) {
+  const { prs, git, api, main, rama, tren, decir } = todo
   exigirCompletos(prs.filter(p => p.isCrossRepository))
-  const alChocar = ({ punta, sha, texto }) => {
+  const previa = exigir(git('ls-remote', 'origin', 'refs/heads/' + rama)).split('\t')[0]
+  if (previa) {
+    exigir(git('fetch', '-q', 'origin', 'refs/heads/' + rama))
+    exigirSoloSuyo(todo, previa, main, prs)
+  }
+  const nuevas = [{ sha: main, nombre: 'main', titulo: "Merge branch 'main' into " + rama }, ...comoRamas(prs)]
+    .filter(r => !contiene(git, previa || main, r.sha))
+  const punta = unir(previa || main, nuevas, git, ({ punta, sha, texto }) => {
     const copia = '../' + rama.replace('/', '-')
     // Con la última rama que ya contiene a la que choca, los choques de las siguientes salen en la misma fusión.
     const ultima = nuevas.findLast(r => contiene(git, r.sha, sha))?.sha ?? sha
     throw Error([texto, 'Se resuelve una sola vez, en la rama del tren y sin tocar las de la pila:',
       '  git worktree add --detach ' + copia + ' ' + punta + ' && cd ' + copia, '  git merge ' + ultima + '   # resolver y confirmar',
       '  git push origin HEAD:refs/heads/' + rama, 'Después, repetir --armar.'].join('\n'))
-  }
-  const previa = exigir(git('ls-remote', 'origin', 'refs/heads/' + rama)).split('\t')[0]
-  if (previa) exigir(git('fetch', '-q', 'origin', 'refs/heads/' + rama))
-  const nuevas = [{ sha: main, nombre: 'main', titulo: "Merge branch 'main' into " + rama }, ...comoRamas(prs)]
-    .filter(r => !contiene(git, previa || main, r.sha))
-  const punta = unir(previa || main, nuevas, git, alChocar)
+  })
   if (punta !== previa) exigir(git('push', '-q', 'origin', punta + ':refs/heads/' + rama))
   const texto = { title: 'ci: tren de ' + prs.length + ' PR, del #' + prs[0].number + ' al #' + prs.at(-1).number, body: cuerpo(prs) }
   if (tren) {
@@ -141,33 +162,36 @@ function armar({ prs, git, api, main, rama, tren, decir }) {
   decir('Tren armado: ' + creado.html_url)
 }
 
-function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa, sinProbar }) {
-  if (!tren) throw Error('No hay un tren abierto en ' + rama + '. Se crea con --armar')
-  const ver = n => api(REPO + 'pulls/' + n)
-  const prs = []
-  for (const n of numerosDe(tren.body)) {
-    const p = abiertos.find(x => x.number === n)
-    if (p) prs.push(p)
-    else if (!ver(n).merged) throw Error('#' + n + ' se cerró sin fusionar y el tren todavía lleva sus cambios')
-  }
+/** Todo lo que se comprueba antes de escribir nada. Devuelve los PR que entran. */
+function revisar(todo) {
+  const { git, api, rama, tren, sinProbar } = todo
+  const abiertos = todo.abiertos.filter(p => p !== tren)
+  const listados = numerosDe(tren.body).map(n => abiertos.find(p => p.number === n)).filter(Boolean)
+  exigir(git('fetch', '-q', 'origin', 'main', ...[tren, ...listados].map(refDe)))
+  const main = exigir(git('rev-parse', 'origin/main'))
+  const prs = conContenidos(listados, abiertos, [tren.headRefOid], main, git)
   exigirCompletos(prs)
   // El tren es un borrador, sin triaje propio: el estándar y el tope de líneas los cumplió cada PR.
   exigirCompletos([tren], sinRevisar)
-  exigir(git('fetch', '-q', 'origin', 'main', ...[tren, ...prs].map(refDe)))
   const viejo = prs.find(p => !contiene(git, tren.headRefOid, p.headRefOid))
   if (viejo) throw Error('#' + viejo.number + ' cambió después de armar el tren. Repetir --armar y esperar el CI')
+  exigirSoloSuyo(todo, tren.headRefOid, main, prs)
   const [ultima] = api(REPO + 'commits/' + tren.headRefOid + '/check-runs?check_name=' + encodeURIComponent(CHECK)).check_runs
     .filter(c => c.app.slug === 'github-actions').sort((a, b) => b.started_at.localeCompare(a.started_at))
   if (ultima?.conclusion !== 'success') throw Error('«' + CHECK + '» no está en verde en #' + tren.number)
-  // Si main avanzó y ahora choca, se sabe antes de tocar ningún PR.
-  const main = exigir(git('rev-parse', 'origin/main'))
   unir(tren.headRefOid, [{ sha: main, nombre: 'main', titulo: 'ensayo' }], git,
     choque => { throw Error(choque.texto + '. Repetir --armar y esperar el CI') })
   if (!sinProbar && !contiene(git, tren.headRefOid, main)) {
     throw Error('main avanzó después de armar el tren y la suma no se ha probado. Con --armar se prueba, con otra suite ' +
       'completa. Con --fusionar --sin-probar-la-suma se prueba después, en el push a main')
   }
+  return prs
+}
 
+function fusionar(todo) {
+  const { api, ver, listo, rama, tren, decir, pausa } = todo
+  if (!tren) throw Error('No hay un tren abierto en ' + rama + '. Se crea con --armar')
+  const prs = revisar(todo)
   // Primero las bases: GitHub da por fusionado un PR cuando su cabeza llega a la rama a la que apunta, no después.
   for (const p of prs) if (p.baseRefName !== 'main') api(REPO + 'pulls/' + p.number, { base: 'main' }, 'PATCH')
   if (tren.isDraft) listo(tren.number)
@@ -196,13 +220,15 @@ export function tren(args, { git, api, listo, decir, pausa }) {
   if (pageInfo.hasNextPage) throw Error('Hay más de 100 PR abiertos y solo se leyeron los primeros')
   const abiertos = conUltimaVersion(nodes, git)
   const rama = 'tren/' + puntas.join('-')
-  const comun = { abiertos, git, api, listo, decir, pausa, rama, punta: puntas.join(' '), tren: abiertos.find(p => p.headRefName === rama) }
+  const ver = n => api(REPO + 'pulls/' + n)
+  const comun = { abiertos, git, api, ver, listo, decir, pausa, rama, punta: puntas.join(' '), tren: abiertos.find(p => p.headRefName === rama) }
   if (accion === fusionar) return fusionar({ ...comun, sinProbar })
 
   const yaEntro = base => api(REPO + 'pulls?state=closed&per_page=100&head={owner}%3A' + encodeURIComponent(base)).some(p => p.merged_at)
-  const prs = cadena(puntas, abiertos, yaEntro)
-  exigir(git('fetch', '-q', 'origin', 'main', ...prs.map(refDe)))
+  const pila = cadena(puntas, abiertos, yaEntro)
+  exigir(git('fetch', '-q', 'origin', 'main', ...pila.map(refDe)))
   const main = exigir(git('rev-parse', 'origin/main'))
+  const prs = conContenidos(pila, abiertos.filter(p => p !== comun.tren), pila.map(p => p.headRefOid), main, git)
   decir('Tren de ' + prs.length + ' PR sobre main ' + main.slice(0, 8))
   for (const p of prs) decir('  ' + linea(p) + ' · ' + (faltas(p).length ? 'falta: ' + faltas(p).join(', ') : 'listo'))
   return accion({ ...comun, prs, main })
