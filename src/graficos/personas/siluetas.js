@@ -54,7 +54,12 @@ export function silueta(falda, alto, {tocado='ala',corta=false}={}) {
     forma(suela,muslo+2,muslo+2,[[0,.057,.127,.052,x],[.023,.063,.135,.055,x]])
     forma(zapato,muslo+2,muslo+2,[[.021,.062,.134,.055,x],[.062,.061,.129,.053,x],
       [.082,.054,.102,.033,x],[.115,.047,.057,.001,x],[.153,.046,.049,0,x]])
-    forma(pantalon,muslo+1,muslo,[[.104,.06,.068,0,x],[.125,.068,.071,.002,x],
+    // Las medias solo necesitan entrar unos centímetros en el ruedo. Las
+    // perneras enteras saldrían por la tela al separar las rodillas.
+    if(falda) forma(pantalon,muslo+1,muslo+1,[
+      [.104,.057,.063,0,x],[.132,.058,.064,.002,x],[corta?.35:.193,.05,.052,0,x]
+    ],alto?12:8)
+    else forma(pantalon,muslo+1,muslo,[[.104,.06,.068,0,x],[.125,.068,.071,.002,x],
       [.16,.064,.066,-.004,x],[.287,.062,.07,-.01,x],[.398,.061,.068,0,x,.08],
       [.448,.064,.07,.013,x,.5],[.49,.072,.074,.01,x,.9],[.65,.082,.089,0,x,1],
       [.79,.084,.098,0,x,1],[.845,.078,.089,0,x,1]],alto?12:8,.018)
@@ -89,8 +94,8 @@ export function silueta(falda, alto, {tocado='ala',corta=false}={}) {
   }
   if(falda) {
     // La falda cede a las dos piernas. En el borde superior apenas se separa de la cintura.
-    forma(pantalon,3,8,[[corta?.295:.145,.294,.229,.018,0,.5],[corta?.32:.17,.29,.223,.018,0,.5],
-      [.41,.258,.176,.025,0,.5],[.45,.255,.173,.023,0,.5],
+    forma(pantalon,3,8,[[corta?.295:.145,.294,.315,.018,0,.5],[corta?.32:.17,.29,.309,.018,0,.5],
+      [.41,.258,.231,.025,0,.5],[.45,.255,.216,.023,0,.5],
       [.51,.249,.164,.02,0,.5],[.69,.215,.152,.009,0,.5],
       [.77,.176,.127,0,0,.5],[.91,.153,.112,0,0,.5]],alto?30:15,.046)
   }
