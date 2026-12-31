@@ -69,3 +69,13 @@ test('el adelantamiento se reparte entre los dos sin cambiar su identidad',()=>{
   evitarCruces(lista,()=>true,11,true)
   expect(lista.map(v=>v.x)).toEqual([0,0])
 })
+
+test('un tercer vecino excluye la esquiva que invadiría su puesto',()=>{
+  for(const captura of [false,true])for(const invertir of [false,true]){
+    const lista=[0,-.6,.6].map((x,k)=>({x,z:0,giro:0,pose:{},a:{k,tipo:'persona',largo:k?0:4}}))
+    const centro=lista[0]
+    if(invertir)lista.reverse()
+    for(let i=0;i<90;i++)evitarCruces(lista,()=>true,i/60,captura)
+    expect(centro.x).toBe(0)
+  }
+})
