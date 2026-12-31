@@ -218,6 +218,18 @@ test('armar sube una rama que solo avanza, abre un borrador y volver a armar sum
   expect(g('show', remota() + ':a')).toBe('a corregida')
 })
 
+test('si main avanzó y ahora choca, fusionar se detiene antes de escribir nada', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  guardar({ plan: 'uno main\ndos\ntres\n' }, 'main toca la misma línea')
+  g('push', '-q', 'origin', 'main')
+  const antes = hub.escrituras.length
+  expect(() => usar(hub, '3', '--fusionar')).toThrow(/main choca en plan.*--armar/)
+  expect(hub.escrituras).toHaveLength(antes)
+  expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['OPEN', 'OPEN', 'OPEN'])
+})
+
 test('un choque se resuelve una vez en la rama del tren, sin tocar las de la pila', () => {
   const [, , c] = pila()
   guardar({ plan: 'uno main\ndos\ntres\n' }, 'main toca la misma línea')

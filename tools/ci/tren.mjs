@@ -142,12 +142,15 @@ function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
     else if (!ver(n).merged) throw Error('#' + n + ' se cerró sin fusionar y el tren todavía lleva sus cambios')
   }
   exigirCompletos([...prs, { ...tren, isDraft: false }])
-  exigir(git('fetch', '-q', 'origin', 'refs/heads/' + rama, ...prs.map(p => 'refs/pull/' + p.number + '/head')))
+  exigir(git('fetch', '-q', 'origin', 'main', 'refs/heads/' + rama, ...prs.map(p => 'refs/pull/' + p.number + '/head')))
   const viejo = prs.find(p => !contiene(git, tren.headRefOid, p.headRefOid))
   if (viejo) throw Error('#' + viejo.number + ' cambió después de armar el tren. Repetir --armar y esperar el CI')
   const [ultima] = api(REPO + 'commits/' + tren.headRefOid + '/check-runs?check_name=' + encodeURIComponent(CHECK)).check_runs
     .filter(c => c.app.slug === 'github-actions').sort((a, b) => b.started_at.localeCompare(a.started_at))
   if (ultima?.conclusion !== 'success') throw Error('«' + CHECK + '» no está en verde en #' + tren.number)
+  // Si main avanzó y ahora choca, se sabe antes de tocar ningún PR.
+  unir(tren.headRefOid, [{ sha: exigir(git('rev-parse', 'origin/main')), nombre: 'main', titulo: 'ensayo' }], git,
+    choque => { throw Error(choque.texto + '. Repetir --armar y esperar el CI') })
 
   // Primero las bases: GitHub da por fusionado un PR cuando su cabeza llega a la rama a la que apunta, no después.
   for (const p of prs) if (p.baseRefName !== 'main') api(REPO + 'pulls/' + p.number, { base: 'main' }, 'PATCH')
