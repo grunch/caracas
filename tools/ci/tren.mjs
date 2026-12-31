@@ -5,6 +5,7 @@
 //   node tools/ci/tren.mjs 1235 --fusionar   con «resultado para main» en verde, fusiona el tren y con él sus PR
 //
 // Si main avanzó después de armar, --fusionar se detiene. Con --sin-probar-la-suma sigue y la prueba queda para main.
+// Un check en rojo de cualquiera de los PR pide una causa escrita en la descripción del tren.
 // 1235 es el último PR de la pila; se admiten varios. No toca el directorio de trabajo ni reescribe ninguna rama:
 // las fusiones se calculan con `git merge-tree`.
 import { spawnSync } from 'node:child_process'
@@ -15,7 +16,9 @@ const CHECK = 'resultado para main'
 const USO = 'Uso: node tools/ci/tren.mjs <último PR de la pila>… [--armar | --fusionar [--sin-probar-la-suma]]'
 const PEDIDO = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){pullRequests(states:OPEN,first:100){
   pageInfo{hasNextPage} nodes{number title body isDraft isCrossRepository baseRefName headRefName headRefOid reviewDecision
-  labels(first:50){nodes{name}} reviewThreads(first:100){totalCount nodes{isResolved}}}}}}`
+  labels(first:50){nodes{name}} reviewThreads(first:100){totalCount nodes{isResolved}}
+  commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
+    ... on CheckRun{name conclusion startedAt detailsUrl} ... on StatusContext{context state createdAt targetUrl}}}}}}}}}}}`
 
 export const correr = (programa, cwd) => (...args) => {
   const r = spawnSync(programa, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 26 })
@@ -68,13 +71,37 @@ function exigirCompletos(prs, revisar = faltas) {
   if (mal.length) throw Error(mal.map(p => '#' + p.number + ': ' + revisar(p).join(', ')).join('\n'))
 }
 
+const EN_ROJO = ['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT', 'STARTUP_FAILURE', 'ACTION_REQUIRED']
+/** Los checks en rojo de un PR, una línea por corrida: suelen compartir la causa. El enlace cambia con cada intento. */
+export function enRojo(pr) {
+  const checks = pr.commits.nodes.flatMap(n => n.commit.statusCheckRollup?.contexts.nodes ?? []).map(c => ({
+    nombre: c.name ?? c.context, estado: c.conclusion ?? c.state, url: c.detailsUrl ?? c.targetUrl ?? '', hora: c.startedAt ?? c.createdAt ?? '',
+  })).sort((a, b) => a.hora.localeCompare(b.hora))
+  const ultimos = [...new Map(checks.map(c => [c.nombre, c])).values()]
+  return [...Map.groupBy(ultimos.filter(c => EN_ROJO.includes(c.estado)), c => c.url.split('/job/')[0]).values()]
+    .map(cs => '#' + pr.number + ' ' + cs.map(c => c.nombre).join(', ') + (cs[0].url && ': ' + cs[0].url))
+}
+const casilla = (texto, rojo) => texto.split(/\r?\n/).find(l => /^- \[[ xX]\] /.test(l) && (l.slice(6) + ' ').startsWith(rojo + ' '))
+function exigirCausas(prs, texto) {
+  const sinCausa = prs.flatMap(enRojo).filter(r => {
+    const l = casilla(texto, r) ?? ''
+    return !/^- \[[xX]\]/.test(l) || !l.slice(6 + r.length).trim()
+  })
+  if (sinCausa.length) {
+    throw Error('Hay checks en rojo sin explicar:\n' + sinCausa.join('\n') +
+      '\nVer qué pasó, escribir la causa en la descripción del tren, después del enlace, y marcar la casilla')
+  }
+}
+
 const linea = p => '#' + p.number + ' ' + p.title
-export function cuerpo(prs) {
+export function cuerpo(prs, previo = '') {
+  const rojos = prs.flatMap(enRojo).map(r => casilla(previo, r) ?? '- [ ] ' + r)
   const cierra = prs.flatMap(p => [...p.body.replace(/<!--[\s\S]*?-->/g, '')
     .matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map(m => 'Closes #' + m[1]))
   return [
     'Este PR solo junta una pila para probarla y fusionarla de una vez (docs/ci-playwright.md § El tren). Cada parte se revisa en su PR.',
     '', ...prs.map(p => '- ' + linea(p)), '',
+    ...(rojos.length ? ['Checks en rojo. Antes de fusionar, escribir la causa después de cada enlace y marcar la casilla:', '', ...rojos, ''] : []),
     'Se fusiona con `node tools/ci/tren.mjs <punta> --fusionar`. Nunca con squash: GitHub no daría por fusionados los PR de la lista.',
     ...(cierra.length ? ['', ...new Set(cierra)] : []), '', '@coderabbitai ignore',
   ].join('\n')
@@ -150,7 +177,9 @@ function armar(todo) {
       '  git push origin HEAD:refs/heads/' + rama, 'Después, repetir --armar.'].join('\n'))
   })
   if (punta !== previa) exigir(git('push', '-q', 'origin', punta + ':refs/heads/' + rama))
-  const texto = { title: 'ci: tren de ' + prs.length + ' PR, del #' + prs[0].number + ' al #' + prs.at(-1).number, body: cuerpo(prs) }
+  const texto = { title: 'ci: tren de ' + prs.length + ' PR, del #' + prs[0].number + ' al #' + prs.at(-1).number, body: cuerpo(prs, tren?.body) }
+  const rojos = prs.flatMap(enRojo).length
+  if (rojos) decir(rojos + (rojos === 1 ? ' corrida' : ' corridas') + ' en rojo: antes de fusionar hay que escribir la causa en la descripción del tren')
   if (tren) {
     api(REPO + 'pulls/' + tren.number, texto, 'PATCH')
     decir('El tren #' + tren.number + (punta === previa ? ' ya está al día: no se repite el CI' : ' suma lo nuevo de ' + nuevas.map(r => r.nombre).join(', ')))
@@ -171,6 +200,7 @@ function revisar(todo) {
   const main = exigir(git('rev-parse', 'origin/main'))
   const prs = conContenidos(listados, abiertos, [tren.headRefOid], main, git)
   exigirCompletos(prs)
+  exigirCausas(prs, tren.body)
   // El tren es un borrador, sin triaje propio: el estándar y el tope de líneas los cumplió cada PR.
   exigirCompletos([tren], sinRevisar)
   const viejo = prs.find(p => !contiene(git, tren.headRefOid, p.headRefOid))
@@ -230,7 +260,11 @@ export function tren(args, { git, api, listo, decir, pausa }) {
   const main = exigir(git('rev-parse', 'origin/main'))
   const prs = conContenidos(pila, abiertos.filter(p => p !== comun.tren), pila.map(p => p.headRefOid), main, git)
   decir('Tren de ' + prs.length + ' PR sobre main ' + main.slice(0, 8))
-  for (const p of prs) decir('  ' + linea(p) + ' · ' + (faltas(p).length ? 'falta: ' + faltas(p).join(', ') : 'listo'))
+  for (const p of prs) {
+    const rojos = enRojo(p)
+    decir('  ' + linea(p) + ' · ' + (faltas(p).length ? 'falta: ' + faltas(p).join(', ') : rojos.length ? 'con checks en rojo' : 'listo'))
+    for (const r of rojos) decir('      en rojo: ' + r.slice(r.indexOf(' ') + 1))
+  }
   return accion({ ...comun, prs, main })
 }
 
