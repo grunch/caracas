@@ -56,3 +56,26 @@ test('una planta que llega tarde corta también el interior del segmento',()=>{
   expect(transitable(a,{id:Symbol(),libre:()=>true},(x,z)=>[x,z])).toBe(true)
   expect(transitable(a,{id:Symbol(),libre},(x,z)=>[x,z])).toBe(false)
 })
+
+test('cada ramal llega desde una entrada con paso continuo al cambiar de dirección',async()=>{
+  const {crearPaseo}=await import('../../../src/graficos/personas/destinos.js')
+  const {caminar,reparto}=await import('../../../src/graficos/habitantes.js')
+  const paseo=crearPaseo(4,reparto(4),(x,z)=>[x,z])
+  for(const a of paseo.recorridos({id:1,libre:()=>true}).filter(a=>a.plaza)){
+    let maxPaso=0, anterior, lejos=0, cerca=Infinity, maxGiro=0
+    for(let i=0;i<=50*60;i++){
+      const p=paseo.pose(a,i/60,caminar), [x,,z]=a.plaza.acceso
+      lejos=Math.max(lejos,Math.hypot(p.x,p.z))
+      cerca=Math.min(cerca,Math.hypot(p.x-x,p.z-z))
+      if(anterior) {
+        maxPaso=Math.max(maxPaso,Math.hypot(p.x-anterior.x,p.z-anterior.z))
+        maxGiro=Math.max(maxGiro,Math.acos(Math.cos(p.giro-anterior.giro)))
+      }
+      anterior=p
+    }
+    expect(lejos).toBeGreaterThan(32)
+    expect(cerca).toBeLessThan(.001)
+    expect(maxPaso).toBeLessThan(.03)
+    expect(maxGiro).toBeLessThan(.09)
+  }
+})

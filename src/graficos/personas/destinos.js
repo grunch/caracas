@@ -1,0 +1,98 @@
+import { anclajesDeBanco } from '../../hitos/datos/plaza-bolivar.js'
+
+// Los accesos salen del paseo a más de 2,5 m de su eje y terminan a 75 cm
+// del banco. La franja se mantiene dentro del damero, fuera de las jardineras,
+// las vías del perímetro y el pedestal. Todo se expresa en el marco de la plaza.
+export function destinos(epoca) {
+  if (epoca !== 4) return []
+  return anclajesDeBanco(epoca).filter((_, i) => i % 3 === 1).map(plaza => {
+    const [x, , z] = plaza.acceso
+    const giro = plaza.giro - Math.PI
+    const largo = 1.85
+    const u = x - largo * Math.sin(giro), v = z - largo * Math.cos(giro)
+    const dx = Math.abs(u) > 10 ? Math.sign(u) * (33 - Math.abs(u)) : 0
+    const dz = Math.abs(v) > 10 ? Math.sign(v) * (33 - Math.abs(v)) : 0
+    const entrada = { x: u + dx, z: v + dz, largo: Math.hypot(dx, dz), giro: Math.atan2(-dx, -dz) }
+    return { x: u, z: v, largo, giro, plaza, entrada }
+  })
+}
+
+export function transitable(ruta, paso, mundo) {
+  if (!paso) return false
+  if (paso.id !== undefined && ruta.rejilla === paso.id) return ruta.libre
+  ruta.rejilla = paso.id
+  const n = Math.max(1, Math.ceil(ruta.largo / .08))
+  const dx = Math.sin(ruta.giro) * ruta.largo
+  const dz = Math.cos(ruta.giro) * ruta.largo
+  if (ruta.entrada && !transitable(ruta.entrada, paso, mundo)) return ruta.libre = false
+  ruta.libre = true
+  for (let i = 0; i <= n; i++) {
+    const [x, z] = mundo(ruta.x + i * dx / n, ruta.z + i * dz / n)
+    if (!paso.libre(x, z)) {
+      ruta.libre = false
+      break
+    }
+  }
+  return ruta.libre
+}
+
+// Dos tramos de ida y sus inversos. El reloj es absoluto para poder repetir
+// una captura en cualquier orden, sin avanzar el resto de la simulación.
+function prepararRuta(a) {
+  const { entrada, giro, k } = a
+  const velocidad = 1.08 + .07 * (k % 5)
+  const delta = giro - entrada.giro
+  const curva = Math.atan2(Math.sin(delta), Math.cos(delta))
+  const inverso = r => ({ ...r, x: r.x + r.largo * Math.sin(r.giro),
+    z: r.z + r.largo * Math.cos(r.giro), giro: r.giro + Math.PI })
+  const tramos = [entrada, a, inverso(a), inverso(entrada)].map((r, i) => ({
+    x: r.x, z: r.z, k, largo: r.largo, giro: r.giro,
+    viraje: [curva, Math.PI, -curva, Math.PI][i],
+    segundos: r.largo / velocidad + 2.5,
+  }))
+  const periodo = tramos.reduce((s, r) => s + r.segundos, 0)
+  const inicio = tramos[0].segundos - (k * 3.73 + 8) % (tramos[1].segundos * 2)
+  return { tramos, periodo, inicio }
+}
+
+function pose(a, t, caminar) {
+  if (!a.ruta) return caminar(a, t)
+  const { periodo, inicio, tramos } = a.ruta
+  let u = (t + inicio) % periodo
+  for (const tramo of tramos) {
+    if (u < tramo.segundos) return caminar(tramo, t, u)
+    u -= tramo.segundos
+  }
+  return caminar(tramos[0], t, 0)
+}
+
+// Un caminante de cada paseo cardinal puede desviarse. Conserva su identidad.
+// No se agrega población a la plaza ni se cambia el trayecto de referencia (k=0).
+const paseos = new Map([[1, [1, 5]], [2, [4, 6]], [6, [3, 7]], [9, [0, 2]]])
+export function crearPaseo(epoca, base, mundo, semilla = 1101) {
+  const rutas = destinos(epoca)
+  const candidatas = base.map(a => {
+    const par = paseos.get(a.k)
+    if (!par || a.estacion !== false || !rutas.length) return a
+    const indice = par[(semilla ^ (a.k >>> 1)) & 1]
+    const visitante = { ...a, ...rutas[indice], tiempo: undefined, pose: undefined }
+    visitante.ruta = prepararRuta(visitante)
+    return visitante
+  })
+  let anterior, lista
+  function recorridos(paso) {
+    if (!paso || !rutas.length) return base
+    if (lista && anterior === paso.id && anterior !== undefined) return lista
+    anterior = paso.id
+    const nuevas = []
+    for (const [i, a] of candidatas.entries()) {
+      if (!a.plaza || transitable(a, paso, mundo)) nuevas.push(a)
+      // Al aparecer un obstáculo, retirar el ramal completo. Nunca saltar
+      // al otro lado de una barrera en mitad de una visita.
+      else if (!lista || lista.includes(base[i])) nuevas.push(base[i])
+    }
+    lista = nuevas
+    return lista
+  }
+  return { recorridos, pose }
+}
