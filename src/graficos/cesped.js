@@ -1,3 +1,4 @@
+import { MAT } from '../hitos/lienzo.js'
 // La hierba del césped, de cerca y en color. Es textura inventada: ninguna fuente dice qué grama era.
 // Cuatro tamaños, de la mancha de 2 m a la brizna de 2 cm; cada uno se apaga cuando un píxel (`px`, en metros)
 // ya no lo resuelve, para que no titile. La media es 1: el tono del césped sigue siendo el de su modelo.
@@ -12,6 +13,12 @@ export const cesped = /* glsl */ `
   vec3 hierbaDe(vec3 base) {
     vec2 p = vMundo.xz;
     float trama = tramaDeHierba(p.x,p.y,length(fwidth(p)));
+    if (uDetalleZona > .5 && es(${MAT.CESPED}.0)) {
+      float cerca = 1.-smoothstep(.045,.19,length(fwidth(p)));
+      float agua = granoCal(p*.16+vec2(7.,13.));
+      float mata = smoothstep(.48,.85,granoCal(p*1.6));
+      trama *= 1.+cerca*(.4*(agua-.5)+.22*(mata-.4));
+    }
     // lo claro amarillea, como la punta de la hoja; lo hundido queda más frío
     return base*trama*mix(vec3(.92,1.,1.06),vec3(1.1,1.02,.84),smoothstep(.75,1.25,trama));
   }

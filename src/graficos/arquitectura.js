@@ -1,3 +1,5 @@
+import { crearCopas } from './copa-plaza.js'
+import { plazaBolivar } from '../hitos/datos/plaza-bolivar.js'
 import { radiosDeFachada } from './detalle-medio.js'
 import { corteEn } from './extension.js'
 import { peatonesDeFrente } from './peatones.js'
@@ -12,6 +14,9 @@ import { carpinteria } from './carpinteria.js'
  * de piezas para toda la ciudad, también en la cuadra de La Torre. */
 export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}) {
   const { grupo } = piloto
+  const copas=coords && !params?.getAll('sinDetalle').includes('hojas')
+    ? crearCopas(grupo,coords.aMundo(plazaBolivar.x,plazaBolivar.y),
+      Math.atan2(plazaBolivar.eje[1],plazaBolivar.eje[0])) : null
   const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
   const celdas = new Map(), visibles = new Map()
   const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas:visibles}) : null
@@ -72,6 +77,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       const actual=corte(Math.hypot(x,z),alcance+32)
       const clave=[color,medio,...epocas,epocas[0]===epocas[1]?0:ola,Math.round(x),Math.round(y),Math.round(z)].join('/')
       let cambio=piloto.actualizar(camera,color?[]:epocas,suelo,excluir)
+      copas?.actualizar(actual,U.uDetalleZona?.value??0,suelo,camera.position)
       if(mobiliario?.actualizar(camera.position,actual)) cambio=true
       if(ultimo===clave && !pendientes) {
         habitantes?.actualizar(camera,actual,suelo,{paso,pisos})
@@ -125,6 +131,7 @@ export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}
       return cambio
     },
     liberar(){
+      copas?.liberar()
       mobiliario?.liberar()
       habitantes?.liberar()
       for(const id of visibles.keys())quitar(id)
