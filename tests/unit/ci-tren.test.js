@@ -3,12 +3,15 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import { cadena, correr, cuerpo, faltas, numerosDe, tren, unir } from '../../tools/ci/tren.mjs'
+import { cadena, correr, cuerpo, enRojo, faltas, numerosDe, tren, unir } from '../../tools/ci/tren.mjs'
 
+const conChecks = (...nodes) => ({ commits: { nodes: [{ commit: { statusCheckRollup: { contexts: { nodes } } } }] } })
+const check = (name, conclusion, corrida, job = 1, startedAt = '1') =>
+  ({ name, conclusion, startedAt, detailsUrl: 'https://example.com/runs/' + corrida + '/job/' + job })
 const pr = (number, base, head, mas = {}) => ({
   number, title: 'feat: parte ' + number, body: '', baseRefName: base, headRefName: head, headRefOid: '',
   isDraft: false, isCrossRepository: false, reviewDecision: '', labels: { nodes: [{ name: 'calidad:ok' }] },
-  reviewThreads: { totalCount: 0, nodes: [] }, ...mas,
+  reviewThreads: { totalCount: 0, nodes: [] }, commits: { nodes: [{ commit: { statusCheckRollup: null } }] }, ...mas,
 })
 const numeros = prs => prs.map(p => p.number)
 
@@ -47,6 +50,42 @@ test('la descripción lista los PR y conserva los issues que cierran', () => {
   ])
   expect(numerosDe(texto)).toEqual([1, 2])
   expect(texto.match(/^Closes #\d+$/gm)).toEqual(['Closes #50', 'Closes #52'])
+})
+
+test('junta en una línea los checks en rojo de cada corrida, cada uno con su enlace', () => {
+  expect(enRojo(pr(1, 'main', 'a'))).toEqual([])
+  expect(enRojo(pr(1, 'main', 'a', conChecks(
+    check('E2E 1', 'SUCCESS', 7), check('E2E 2', 'FAILURE', 7, 22, '3'), check('E2E 3', 'CANCELLED', 7, 23, '4'),
+    check('E2E 4', null, 7), check('E2E 5', 'SKIPPED', 7), check('resultado', 'FAILURE', 7, 29, '9'),
+    { context: 'revisor', state: 'ERROR', createdAt: '5', targetUrl: 'https://example.com/revision' },
+    { context: 'otro', state: 'PENDING', createdAt: '5', targetUrl: 'https://example.com/otro' },
+  )))).toEqual([
+    '#1 E2E 2: https://example.com/runs/7/job/22 · E2E 3: https://example.com/runs/7/job/23 · resultado: https://example.com/runs/7/job/29',
+    '#1 revisor: https://example.com/revision',
+  ])
+  // De un check repetido cuenta la última vez, haya acabado mejor o peor.
+  const veces = (...dos) => enRojo(pr(1, 'main', 'a', conChecks(...dos)))
+  expect(veces(check('T', 'SUCCESS', 8, 2, '2'), check('T', 'CANCELLED', 7, 1, '1'))).toEqual([])
+  expect(veces(check('T', 'FAILURE', 8, 2, '2'), check('T', 'SUCCESS', 7, 1, '1'))).toHaveLength(1)
+  expect(veces(check('T', null, 8, 2, '2'), check('T', 'FAILURE', 7, 1, '1'))).toEqual([])
+})
+
+test('la descripción pide la causa de cada check en rojo y conserva las que ya se escribieron', () => {
+  const e2e = (...jobs) => pr(1, 'main', 'a', conChecks(...jobs.map((job, i) => check('E2E ' + i, 'FAILURE', 7, job))))
+  const prs = [e2e(70, 71), pr(2, 'a', 'b', conChecks(check('JS', 'FAILURE', 8, 80)))]
+  const [uno, dos] = prs.flatMap(enRojo).map(r => r + ' · Causa:')
+  const texto = cuerpo(prs)
+  expect(texto).toContain('- [ ] ' + uno + '\n- [ ] ' + dos)
+  expect(cuerpo([pr(1, 'main', 'a')])).not.toMatch(/\[ \]/)
+  expect(numerosDe(texto)).toEqual([1, 2])
+
+  // GitHub guarda con \r\n lo que se edita en la web.
+  const visto = texto.replace('- [ ] ' + uno, '- [x] ' + uno + ' La máquina era lenta.').replaceAll('\n', '\r\n')
+  expect(cuerpo(prs, visto)).toContain('- [x] ' + uno + ' La máquina era lenta.\n- [ ] ' + dos)
+  // Otro intento es otro fallo: hay que volver a mirarlo, aunque de la corrida se repita un solo trabajo.
+  for (const otra of [e2e(72, 73), e2e(70, 73), e2e(72, 71), e2e(70)]) {
+    expect(cuerpo([otra], visto)).toContain('- [ ] ' + enRojo(otra)[0] + ' · Causa:')
+  }
 })
 
 // Un repositorio de verdad con su remoto: lo que se prueba es que las fusiones no choquen.
@@ -327,6 +366,29 @@ test('no fusiona si a un PR del tren le quedó algo pendiente o se cerró sin fu
   // Si entró por su cuenta mientras se probaba el tren, no estorba.
   hub.estado.get(2).state = 'MERGED'
   expect(() => usar(hub, '3', '--fusionar')).not.toThrow()
+})
+
+test('un check en rojo no entra hasta que alguien escriba la causa', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b', conChecks(check('E2E', 'FAILURE', 7, 70))), pr(3, 'b', 'c')])
+  const [rojo] = enRojo(hub.estado.get(2))
+  expect(usar(hub, '3')).toContain('en rojo: ' + rojo.replace('#2 ', ''))
+  expect(usar(hub, '3', '--armar')).toMatch(/1 corrida en rojo/)
+  const tren = hub.estado.get(100)
+  const antes = hub.escrituras.length
+  const anotar = texto => { tren.body = tren.body.replace(/^- \[.\] #2 .*$/m, texto) }
+  // Ni sin mirar, ni con la casilla marcada a ciegas, ni con la causa a medio confirmar.
+  const linea = rojo + ' · Causa:'
+  for (const texto of ['- [ ] ' + linea, '- [x] ' + linea, '- [ ] ' + linea + ' La máquina era lenta.', '']) {
+    anotar(texto)
+    expect(() => usar(hub, '3', '--fusionar'), texto).toThrow(/en rojo sin explicar[\s\S]*#2 E2E/)
+    if (!texto) tren.body += '\n- [ ] ' + linea
+  }
+  expect(hub.escrituras).toHaveLength(antes)
+  anotar('- [x] ' + linea + ' La máquina era lenta.')
+  usar(hub, '3', '--armar')
+  usar(hub, '3', '--fusionar')
+  expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['MERGED', 'MERGED', 'MERGED'])
 })
 
 test('un PR que sale de la pila no deja sus cambios escondidos en el tren', () => {
