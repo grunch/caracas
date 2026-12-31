@@ -14,9 +14,12 @@ it('conserva la ruta clásica y el número de muestreadores al activar la biblio
     aplicarEntorno(ciudad, { mipmaps:[] }, { uniforms:{} }, new URLSearchParams(parametros))
     return crearMaterialHitos(ciudad).fragmentShader
   }
-  const normal = material('')
+  const normal = material('detalleZona=0')
   expect(material('detalleZona=1&sinDetalle=plaza&sinDetalle=superficies')).toBe(normal)
   const piloto = material('detalleZona=1')
+  // la visita normal lleva las mismas superficies que el parámetro; el nivel las prende con uDetalleZona
+  expect(material('')).toBe(piloto)
+  expect(material('capture')).toBe(normal)
   expect(piloto).toContain('bool superficieLocal(')
   expect(piloto).toContain('uDetalleZona < .5')
   expect(piloto.match(/uniform sampler/g)).toEqual(normal.match(/uniform sampler/g))
