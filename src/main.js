@@ -57,7 +57,7 @@ import { debeArrancar, esperaDeArranque, velocidadDeOla, vistaDeHoja, VISTA_CENT
 import { accionDeTecla, movimientoDeTecla } from './controles.js'
 import { esLiviano, esMinimo, preferenciaDeEnergia, proporcionDePixeles, cuantosTrabajadores, anisotropiaMaxima, dimensionesProvisorias, detalleDe } from './calidad.js'
 import { leerPerdidas, bajarNivel, alPerder, mostrarAviso, ESPERA_DEL_CONTEXTO_MS } from './contexto-perdido.js'
-import { crearResolucionAdaptable } from './resolucion.js'
+import { crearResolucionAdaptable, escalaDeDibujo } from './resolucion.js'
 import { NIVELES } from './plano-niveles.js'
 import { crearModoDiferido, crearTurnos, crearVentanaDeModos } from './modo-diferido.js'
 import { crearMenuRecorrer } from './recorrer.js'
@@ -1187,7 +1187,7 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     listo: casasListas && window.lab.ready,
     estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M,
     nitida: !resolucion || resolucion.enMovimiento >= PIXELES_DEL_LIENZO,
-    escala: acabado.estado.escala,
+    escala: escalaDeDibujo(acabado.estado.escala, renderer.getPixelRatio(), PIXELES_DEL_LIENZO),
     modo: aPie.activo ? 'pie' : enCoche.activo ? 'coche' : enAvion.activo ? 'avion' : 'mapa',
   }, camera)
   medicion?.cuadro(performance.now())
