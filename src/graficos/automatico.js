@@ -93,3 +93,9 @@ export function crearAutomatico(inicial='bajo') {
     estado:()=>({nivel:niveles[nivel],buenas,malas,espera}),
   }
 }
+
+// El techo ya incorpora memoria, pantalla, software y pérdidas de contexto.
+// En equipos livianos se conserva el inicio en Bajo de la visita normal.
+export function techoAutomatico(decision, ahorro) {
+  return ahorro || decision.techo !== 'alto' ? 'bajo' : 'alto'
+}

@@ -75,3 +75,19 @@ test('redibujar la cámara inmóvil con el panel de medición sigue siendo repos
   camara.zoom+=.1
   expect(cambia(camara)).toBe(true)
 })
+
+test('Automático recupera el nivel permitido después del ahorro o una bajada temporal',async()=>{
+  const { techoAutomatico }=await import('../../src/graficos/automatico.js')
+  for(const memoria of [4,8,undefined]){
+    const equipo={memoria,techo:'alto'}
+    const a=crearAutomatico('alto')
+    const techo=techoAutomatico(equipo,false)
+    for(const t of [3000,6000])a.medir({p50:43,p90:50,nitida:true},t,{techo})
+    expect(a.estado().nivel).toBe('medio')
+    for(let t=9000;t<=60000;t+=3000)a.medir({p50:16,p90:17,nitida:true},t,{techo})
+    expect(a.estado().nivel).toBe('alto')
+    expect(techoAutomatico(equipo,true)).toBe('bajo')
+  }
+  expect(techoAutomatico({techo:'bajo'},false)).toBe('bajo')
+  expect(techoAutomatico({techo:'medio'},false)).toBe('bajo')
+})

@@ -1,4 +1,4 @@
-import { crearVentanas, crearAutomatico, detectarMovimiento } from './automatico.js'
+import { crearVentanas, crearAutomatico, detectarMovimiento, techoAutomatico } from './automatico.js'
 /**
  * El detalle por zona en la visita: el botón «Gráficos», el nivel que resulta y la Plaza Bolívar como primera zona.
  * Llega aparte, después de las casas; sin él la ciudad se ve con el detalle base. `?detalleZona=0` lo apaga entero
@@ -47,7 +47,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
         movimiento: seMueve(camara) && cerca })
       const d = lab.nivelDetalle
       if (!muestra || d.preferencia !== 'auto') return
-      const techo = ahorro ? 'bajo' : equipo.memoria >= 8 ? d.techo : nivel
+      const techo = techoAutomatico(d, ahorro)
       const recomendado = auto.medir(muestra, t, { techo })
       if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado })
     },
