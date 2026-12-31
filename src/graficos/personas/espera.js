@@ -1,3 +1,4 @@
+import { MARCO_LA_GUAIRA } from '../../hitos/datos/estaciones.js'
 import { rutasConTranvia } from '../../tranvias-mov/servicio.js'
 import { servicio } from '../../trenes/servicio.js'
 
@@ -10,6 +11,9 @@ function libre(p,[a,b]){
 // Los arranques publicados son ilustrativos. No inferir una parada intermedia
 // de la proximidad de un riel ni inventar un servicio donde falta el trazado.
 export function crearEsperas(coords){
+  const {x,y,eje}=MARCO_LA_GUAIRA
+  const estacion=coords.aMundo(x,y)
+  const angulo=Math.atan2(eje[1],eje[0]), cos=Math.cos(angulo), sen=Math.sin(angulo)
   let actual,paradas,tramos
   function preparar(e){
     if(actual===e)return
@@ -59,14 +63,22 @@ export function crearEsperas(coords){
       return lista
     },
     atencion(a,pose,e,trenes,tranvias){
-      if(a.estacion && !a.largo && trenes?.epoca===e && servicio('la-guaira',e).corre &&
-        trenes.trenes.some(t=>t.linea==='la-guaira' && t.fase==='estacion')){
-        const lado=a.k%2?1:-1
-        return {...pose,mirada:lado*.43,hombros:lado*.155,gesto:pose.gesto*.35}
+      if(a.estacion && !a.largo && trenes?.epoca===e && servicio('la-guaira',e).corre){
+        const loco=trenes.trenes.find(t=>t.linea==='la-guaira' && t.fase==='estacion')?.vehiculos?.[0]
+        if(!Number.isFinite(loco?.x) || !Number.isFinite(loco?.z))return pose
+        // La locomotora viene en coordenadas de mundo y la pose es local.
+        // Girar el cuerpo por el camino corto y reservar el final al cuello.
+        const dx=loco.x-estacion.x, dz=loco.z-estacion.z
+        const rumbo=Math.atan2(cos*dx+sen*dz-pose.x,cos*dz-sen*dx-pose.z)
+        const delta=rumbo-pose.giro
+        const giro=Math.atan2(Math.sin(delta),Math.cos(delta))
+        const mirada=Math.max(-.43,Math.min(.43,giro))
+        return {...pose,giro:pose.giro+giro-mirada,mirada,hombros:mirada*.36,gesto:pose.gesto*.35}
       }
       if(a.parada && pose.reposo && tranvias?.epoca===e &&
         tranvias.tranvias.some(t=>t.ruta===a.parada && t.fase==='estacion')){
-        return {...pose,mirada:-a.lado*.55*pose.reposo,hombros:-a.lado*.17*pose.reposo}
+        const haciaVia=-a.lado*Math.cos(pose.giro-a.giro)*pose.reposo
+        return {...pose,mirada:haciaVia*.55,hombros:haciaVia*.17}
       }
       return pose
     },
