@@ -64,6 +64,8 @@ import { crearMenuRecorrer } from './recorrer.js'
 import { crearCielo, cuantoCielo } from './cielo.js'
 
 const params = new URLSearchParams(location.search)
+// La compilación de retirada desactiva también las superficies de enlaces guardados.
+if (import.meta.env.VITE_DETALLE === 'apagado') params.set('detalleZona', '0')
 const conLaboratorio = params.get('laboratorio') === '1'
 let laboratorio = null
 // si ni el aviso completo (src/sin-webgl.js) llega a bajar

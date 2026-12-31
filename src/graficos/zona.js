@@ -1,3 +1,4 @@
+import { inicioDetalle, techoGradual } from './despliegue.js'
 import { memoriaZona } from './memoria-zona.js'
 import { crearVentanas, crearAutomatico, detectarMovimiento, techoAutomatico } from './automatico.js'
 /**
@@ -11,7 +12,8 @@ import { crearSelector } from './selector.js'
 
 /** `lab`: window.lab, donde quedan a la vista el nivel, el selector y el estado de la plaza. */
 export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
-  const ampliar = equipo.params.has('ensayoEpocas')
+  const modo = import.meta.env?.VITE_DETALLE
+  const ampliar = equipo.params.get('detalleZona') === '1' && equipo.params.has('ensayoEpocas')
   let cargaEsperas
   const centro = coords.aMundo(plazaBolivar.x, plazaBolivar.y)
   const plaza = crearDetallePlaza({ uniforme: U.uDetalleZona, pedirCuadro, centro })
@@ -25,7 +27,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
   let nivel = 'bajo'
   lab.detallePlaza = () => ({ ...plaza.estado(), nivel: U.uDetalleZona.value, ...memoriaZona(lab.detalleColonial?.grupo) })
   lab.selectorDetalle = crearSelector({
-    equipo: { ...equipo, habilitado: 'alto', ahorrarDatos: navigator.connection?.saveData === true },
+    equipo: { ...equipo, recomendado: inicioDetalle(modo), habilitado: 'alto', ahorrarDatos: navigator.connection?.saveData === true },
     alCambiar: (decision) => {
       if (lab.nivelDetalle?.preferencia !== decision.preferencia) {
         auto.reiniciar(decision.efectivo)
@@ -49,8 +51,11 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
       const muestra = ventanas.cuadro(t, { ...estado, visible: !document.hidden,
         movimiento: seMueve(camara) && cerca })
       const d = lab.nivelDetalle
-      if (!muestra || d.preferencia !== 'auto') return
-      const techo = techoAutomatico(d, ahorro)
+      if (modo === 'manual' || !muestra || d.preferencia !== 'auto') return
+      const techo = modo === 'gradual'
+        ? techoGradual({ memoria: equipo.memoria, techo: d.techo, ahorro,
+            validado: import.meta.env?.VITE_PERFIL_VALIDADO === '1' })
+        : techoAutomatico(d, ahorro)
       const recomendado = auto.medir(muestra, t, { techo })
       if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado,
         motivoAutomatico: recomendado === d.techo ? '' : 'Ajuste por fluidez' })

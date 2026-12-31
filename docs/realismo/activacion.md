@@ -1,0 +1,23 @@
+# Control del detalle cercano
+
+En la barra, abrir **Gráficos** (nombre accesible «Calidad gráfica»). Elegir con las flechas o tocar una opción. **Listo** o Escape cierran el panel. El cambio se aplica al elegirlo. La preferencia queda en `caracas:detalle`, versión 1, si el navegador permite guardar. El estado del diálogo explica el nivel efectivo. Volver a Bajo conserva año y cámara.
+
+- Bajo mantiene la visita base. Medio y Alto permiten respectivamente hasta 6 y 12 figuras articuladas en la zona. Los [límites](limites.md) distinguen coste lógico y memoria de vídeo.
+- Con ahorro de datos, Automático usa Bajo. Si falta memoria, se pierde el contexto o la vista está restringida, el nivel efectivo puede quedar por debajo de la elección. En equipos con renderizado por software se mantiene la base.
+- El ajuste publicado en #1206 arranca en Alto donde lo permite el equipo. Las nuevas ventanas cuentan tres segundos de movimiento válido cerca de la zona. La pausa, la carga y el cambio de época cortan la serie. Las rachas de dos ventanas lentas y cinco holgadas permiten bajar y subir respectivamente. Una elección manual deja de seguir estas rachas.
+
+## Despliegue de prueba
+
+En una copia de la aplicación, compilar con `VITE_DETALLE=manual npm run build` para que Automático conserve Bajo. Con `VITE_DETALLE=gradual`, el inicio también es Bajo. Solo una compilación de prueba que además lleve `VITE_PERFIL_VALIDADO=1` permite promover a Medio con techo Alto y memoria declarada de 8 GiB o más. La bandera es común a toda la compilación. No distribuirla a una población sin validar. Alto sigue disponible a petición dentro del techo. Sin variables rige el inicio habitual.
+
+Para retirar la zona completa, compilar con `VITE_DETALLE=apagado`. Repetir `node tests/e2e/revertir-detalle.mjs carpeta-manual carpeta-apagado PUERTO` con dos salidas de Vite en carpetas distintas. El ensayo mantiene el origen, vuelve a navegar y verifica la elección guardada. La retirada requiere recibir la página nueva. Un equipo sin red puede seguir mostrando la copia anterior.
+
+Para aislar un problema usar `?detalleZona=0`, o activar el piloto con `?detalleZona=1` y añadir `&sinDetalle=hojas`, `&sinDetalle=personas` o `&sinDetalle=superficies`. Añadir `&ensayoEpocas` para la ampliación urbana y `&sombrasPaseo` para la proyección experimental. Explorar en color, a pie. Comparar el mismo banco a los 14 s en 1911. Consultar `lab.nivelDetalle`, `lab.ventanasDetalle()` y `lab.detallePlaza()` en la consola. El registro es local. La [revisión de la plaza](revision-plaza.md) recoge la comparación con la base.
+
+## Mantenimiento
+
+1. Para una prenda, revisar primero [las referencias](../../fuentes/imagenes/README.md). Separar los rasgos documentados de la interpretación. Ajustar el reparto por año en `src/graficos/figuras.js`, el volumen en `personas/siluetas.js` y los tonos en `personas/vestuario.js` dentro de ese directorio. Mantener la semilla, el orden de las personas y la prueba de ida y vuelta de `vestuario.spec.js`. Los colores son interpretativos.
+2. Para ajustar un mueble, revisar el nivel de la pieza en `src/hitos/plaza-bolivar-modelo.js`, la marca de zona en `plaza-bolivar.js` y los apoyos en `src/graficos/personas/asiento.js`. Verificar banco ocupado y vacío, Bajo y Alto, y la plaza anterior al jardín. No añadir el mueble al generador de la ciudad si ya pertenece al hito.
+3. Instalar con `npm ci` usando el archivo de bloqueo de la versión revisada y bajar el release con `npm run datos:bajar`. Ejecutar las [mediciones por nivel](limites.md). Comparar visitas nuevas y repetidas sin mezclar equipos. Los tiempos por software y la emulación de pantalla pequeña no validan un teléfono.
+
+Las formas y materiales se generan en el navegador sin descargar escaneos nuevos. La [ficha de la plaza de 1910](../../fuentes/imagenes/1910-commons-plaza-bolivar/ficha.json) conserva la procedencia de la referencia. Consultar las fichas de [mapas](../../fuentes/mapas) y [datos](../../fuentes/datos) para las licencias por fuente. El relieve, las posiciones de espera y los tonos de la ropa son aproximaciones del modelo.
