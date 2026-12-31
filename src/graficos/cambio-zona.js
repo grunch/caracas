@@ -38,14 +38,18 @@ export function crearCambioZona({ preparar, aplicar, pedirCuadro, cupos, lote = 
     }
     pedirCuadro(1)
   }
-  function cuadro({ epoca, nivel, color, hoy, estable, desactivar = [] }, piezas) {
+  function admite({color, hoy, estable, desactivar = []}, pieza) {
+    return !cerrado && color && !hoy && estable && !desactivar.includes(pieza.familia)
+      && pieza.umbral > 0 && pieza.pixeles >= pieza.umbral * (fichas.has(pieza.id) ? .8 : 1)
+  }
+  function cuadro(visita, piezas) {
+    const { epoca, nivel } = visita
     if (cerrado) return
-    const cupo = color && !hoy && estable && nivel !== 'bajo' ? cupos[nivel] ?? 0 : 0
+    const cupo = nivel !== 'bajo' ? cupos[nivel] ?? 0 : 0
     const candidatas = new Map()
     if (cupo) {
       const prioridad = p => p.pixeles * (fichas.has(p.id) ? 1.1 : 1)
-      const orden = piezas.filter(p => !desactivar.includes(p.familia) && p.umbral > 0
-        && p.pixeles >= p.umbral * (fichas.has(p.id) ? .8 : 1))
+      const orden = piezas.filter(p => admite(visita, p))
         .sort((a,b) => prioridad(b) - prioridad(a) || a.id.localeCompare(b.id))
       for (const pieza of orden) {
         candidatas.set(pieza.id, pieza)
@@ -84,7 +88,7 @@ export function crearCambioZona({ preparar, aplicar, pedirCuadro, cupos, lote = 
     if (faltan) pedirCuadro(1)
   }
   return {
-    cuadro,
+    cuadro, admite,
     estado() {
       const todas = [...fichas.values()]
       return { visibles: todas.filter(f=>f.actual).length, preparando: todas.filter(f=>f.pendiente).length,
@@ -116,6 +120,7 @@ export function crearDetallePlaza({ uniforme, pedirCuadro, centro }) {
         posicion.y-(centro.y ?? 0), Math.max(0,Math.abs(posicion.z-centro.z)-48))
       plaza.pixeles = 3*focal/Math.max(1,distancia)
       gestor.cuadro(visita, piezas)
+      return gestor.admite(visita, plaza)
     },
   }
 }
