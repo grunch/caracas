@@ -783,7 +783,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 | T82.V10.1 | [Ajustar descargas, memoria y tiempos de compilación](https://github.com/grunch/caracas/issues/1160) | V09 | Se justifican bytes transferidos y residentes con guardias vigentes | 🔄 PR #1227 |
 | T82.V10.2 | [Resistir errores de carga, caché antigua y pérdida de contexto](https://github.com/grunch/caracas/issues/1161) | V09 | Diez ciclos y fallos de red o contexto recuperan la base sin fugas | 🔄 PR #1228 |
 | T82.V10.3 | [Validar controles, movimiento reducido y navegadores](https://github.com/grunch/caracas/issues/1162) | V09 | La elección es accesible en escritorio y móvil con movimiento reducido | 🔄 PR #1229 |
-| T82.V10.4 | [Calibrar Automático en equipos reales y con uso sostenido](https://github.com/grunch/caracas/issues/1163) | T82.V10.1, T82.V10.2, T82.V10.3 | Las mediciones sostenidas distinguen equipos comprobados y pendientes | ⏳ |
+| T82.V10.4 | [Calibrar Automático en equipos reales y con uso sostenido](https://github.com/grunch/caracas/issues/1163) | T82.V10.1, T82.V10.2, T82.V10.3 | Las mediciones sostenidas distinguen equipos comprobados y pendientes | 🔄 PR #1230. Faltan teléfonos físicos y gráfica integrada |
 | T82.V10.5 | [Fijar las guardias y el dictamen de activación por equipo](https://github.com/grunch/caracas/issues/1164) | T82.V10.4 | Se detectan excesos inducidos y queda definido el nivel viable por equipo | ⏳ |
 
 ### [V11 · Activación gradual, producción y cierre](https://github.com/grunch/caracas/issues/1113)
