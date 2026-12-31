@@ -107,3 +107,34 @@ test('Automático recupera el nivel permitido después del ahorro o una bajada t
   expect(techoAutomatico({techo:'bajo'},false)).toBe('bajo')
   expect(techoAutomatico({techo:'medio'},false)).toBe('bajo')
 })
+
+test('la resolución rápida no oculta una sobrecarga sostenida ni provoca otra bajada al recuperarse', async()=>{
+  const {crearResolucionAdaptable}=await import('../../src/resolucion.js')
+  const r=crearResolucionAdaptable({maxima:2})
+  const a=crearAutomatico('alto')
+  const v=crearVentanas(a.limpiar)
+  const cambios=[]
+  let nivel='alto'
+  for(let t=0;t<35000;){
+    const ms=(nivel==='alto'?40:16)*(r.puesta/2)**2
+    r.cuadro(ms)
+    const m=v.cuadro(t+=ms,{...visita,nitida:r.enMovimiento===2,escala:r.puesta/2})
+    if(m){
+      const nuevo=a.medir(m,t,{techo:'alto'})
+      if(nuevo!==nivel)cambios.push([nuevo,r.puesta])
+      nivel=nuevo
+    }
+  }
+  expect(cambios).toEqual([['medio',1.5]])
+  expect(r.puesta).toBe(2)
+})
+
+test('una reducción aislada o 30 fps regulares a escala menor conservan el nivel',()=>{
+  const a=crearAutomatico('alto')
+  for(const [p50,p90,escalas] of [[23,24,{1:119,.75:1}],[33,34,{.75:90}]]){
+    for(let i=1;i<=4;i++){
+      expect(a.medir({p50,p90,nitida:false,escalas,cantidad:Object.values(escalas).reduce((a,b)=>a+b)},
+        i*3000,{techo:'alto'})).toBe('alto')
+    }
+  }
+})
