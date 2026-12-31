@@ -2,7 +2,7 @@ import { decidirDetalle, guardarPreferencia, leerPreferencia } from './preferenc
 import './selector.css'
 
 const opciones = {
-  auto: ['Automático', 'Usa el nivel Bajo durante esta prueba.'],
+  auto: ['Automático', 'Alto si tu equipo lo soporta. En teléfonos y equipos livianos, Bajo.'],
   bajo: ['Bajo', 'Vista habitual, sin descargas adicionales.'],
   medio: ['Medio', 'Detalle cercano. Hasta 2 MiB adicionales por zona.'],
   alto: ['Alto', 'Mayor detalle cercano. Hasta 6 MiB adicionales por zona.'],
@@ -18,7 +18,8 @@ export function crearSelector({ equipo, alCambiar, almacen = () => localStorage 
   boton.className = 'panel'
   boton.id = 'calidad-grafica'
   boton.type = 'button'
-  boton.textContent = 'Gráficos'
+  // en un teléfono queda solo el ícono (selector.css), para no sumarle una fila a la barra
+  boton.innerHTML = '<svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9v2H3zM18 6h3v2h-3zM14 3.5h2v7h-2zM3 16h3v2H3zM12 16h9v2h-9zM8 13.5h2v7H8z"/></svg><span>Gráficos</span>'
   boton.setAttribute('aria-label', 'Calidad gráfica')
   boton.setAttribute('aria-haspopup', 'dialog')
   boton.setAttribute('aria-controls', 'detalle-zona')
@@ -77,7 +78,8 @@ export function crearSelector({ equipo, alCambiar, almacen = () => localStorage 
   })
   dialogo.addEventListener('keydown', e => e.stopPropagation())
   dialogo.addEventListener('close', () => boton.focus())
-  document.getElementById('botones').append(boton)
+  // junto a la ayuda: al llegar tarde no mueve los botones que siguen, alineados a la derecha
+  document.getElementById('ayuda').after(boton)
   document.body.append(dialogo)
   actualizar()
   return {

@@ -3,12 +3,12 @@ import { entrarAlModo } from './entrar-modo.js'
 
 test.use({ viewport: { width: 390, height: 680 }, deviceScaleFactor: 1 })
 
-test('detalle de prueba accesible y persistente sin perder la época ni la cámara', async ({ page }) => {
+test('el botón Gráficos es accesible y la elección persiste sin perder la época ni la cámara', async ({ page }) => {
   test.setTimeout(300000)
-  await page.goto('/?sinintro&sinsw&detalleZona=1')
+  await page.goto('/?sinintro&sinsw')
   await page.waitForFunction(() => window.lab?.ready)
   const boton = page.getByRole('button', { name: 'Calidad gráfica' })
-  await expect(boton).toBeVisible({ timeout: 10000 })
+  await expect(boton).toBeVisible({ timeout: 90000 })
   const estado = () => page.evaluate(() => {
     const { cam, ciudad, aPie, enCoche } = window.lab
     return [cam.goal.x, cam.goal.z, cam.goal.yaw, ciudad.U.uEpocaA.value, aPie.activo, enCoche.activo]
@@ -46,7 +46,7 @@ test('detalle de prueba accesible y persistente sin perder la época ni la cáma
 test('cambiar el detalle conserva la cámara de la caminata y la del vehículo', async ({ page }) => {
   test.setTimeout(300000)
   await page.setViewportSize({ width: 900, height: 560 })
-  await page.goto('/?sinintro&sinsw&detalleZona=1&sombras=0&contorno=0&grano=0')
+  await page.goto('/?sinintro&sinsw&sombras=0&contorno=0&grano=0')
   await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas && window.lab.relieve)
   await page.evaluate(() => {
     // Entrar con la hoja desplegada para que el relieve no eleve los ojos durante la prueba.
@@ -80,15 +80,31 @@ test('cambiar el detalle conserva la cámara de la caminata y la del vehículo',
   }
 })
 
-test('la ayuda de Automático describe el nivel efectivo al volver desde Alto', async ({ page }) => {
-  await page.goto('/?sinintro&sinsw&detalleZona=1')
+test('Automático usa Alto solo si el equipo lo admite, y lo explica', async ({ page }) => {
+  await page.goto('/?sinintro&sinsw')
   await page.waitForFunction(() => window.lab?.ready)
   await page.getByRole('button', { name: 'Calidad gráfica' }).click()
   const panel = page.getByRole('dialog', { name: 'Calidad gráfica' })
   await panel.getByRole('radio', { name: 'Alto', exact: true }).check()
   const automatico = panel.getByRole('radio', { name: 'Automático', exact: true })
   await automatico.check()
-  await expect(automatico).toHaveAccessibleDescription('Usa el nivel Bajo durante esta prueba.')
+  await expect(automatico).toHaveAccessibleDescription('Alto si tu equipo lo soporta. En teléfonos y equipos livianos, Bajo.')
+  // con el render por software (el CI) el techo es Bajo; con una GPU de escritorio, Alto
+  const decision = await page.evaluate(() => window.lab.nivelDetalle)
+  expect(decision.efectivo).toBe(decision.techo === 'alto' ? 'alto' : 'bajo')
+  const activo = decision.efectivo === 'alto' ? 'Alto' : 'Bajo'
+  await expect(panel.getByRole('status')).toContainText('Nivel activo · ' + activo)
+  await panel.getByRole('radio', { name: 'Bajo', exact: true }).check()
   await expect(panel.getByRole('status')).toContainText('Nivel activo · Bajo')
-  expect(await page.evaluate(() => window.lab.nivelDetalle.efectivo)).toBe('bajo')
+})
+
+test('?detalleZona=0 apaga el detalle por zona sin pedir nada de él', async ({ page }) => {
+  const pedidos = []
+  page.on('request', (r) => { if (/graficos\/(zona|selector|cambio-zona)|\/(zona|selector|cambio-zona)-/.test(r.url())) pedidos.push(r.url()) })
+  await page.goto('/?sinintro&sinsw&detalleZona=0')
+  await page.waitForFunction(() => window.lab?.ready && window.lab.casasListas)
+  await page.waitForTimeout(1500)
+  await expect(page.locator('#calidad-grafica')).toHaveCount(0)
+  expect(pedidos).toEqual([])
+  expect(await page.evaluate(() => window.lab.ciudad.U.uDetalleZona.value)).toBe(0)
 })

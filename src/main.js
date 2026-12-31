@@ -17,7 +17,7 @@ import { pedirCiudad } from './ciudad-pedido.js'
 import { levantarCentro } from './centro-pedido.js'
 import { RUTA_PAK_DEL_CENTRO, BALDOSAS_DEL_CENTRO } from './ciudad-centro.js'
 import { trabajadorUnico } from './trabajador-unico.js'
-import { nivelSuperficies } from './graficos.js'
+import { nivelSuperficies, usaDetalleDeZona } from './graficos.js'
 import { crearMaterialCiudad, crearMaterialSombraCiudad } from './material.js'
 import { depurarCunas1772 } from './manzanas/cunas-1772.js'
 import { cargarArboles } from './arboles.js'
@@ -216,7 +216,7 @@ const ciudad = crearMaterialCiudad({
   superficies: nivelSuperficies(params, { minimo, liviano }),
 })
 // el cielo: papel en tinta, celeste en color; en el mapa, al alejarse, se funde con la mesa (src/cielo.js)
-let gestorPlaza, centroPlaza, nivelZona = 'bajo'
+let zona = null
 const desactivarZona = params.getAll('sinDetalle')
 ciudad.U.uDetalleZona = { value: 0 }
 ciudad.U.uEstatua = { value: 0 } // 1: la estatua detallada (src/estatua/) en vez de la silueta de los hitos
@@ -1067,15 +1067,11 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     acabado.invalidarSombras()
     pedirCuadro(2)
   }
-  if (gestorPlaza) {
-    centroPlaza.y = relieve ? alturaDelTerreno(centroPlaza.x, centroPlaza.z) : 0
-    const conRemates = ciudad.U.uDetalleZona.value > 0
-    gestorPlaza.cuadro({
-      epoca: epocaA, nivel: nivelZona, color: uColor.value === 1, hoy: ciudad.U.uHoy.value > 0,
-      estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M, desactivar: desactivarZona,
-    }, camera.position, renderer.domElement.height * acabado.estado.escala * camera.projectionMatrix.elements[5] / 2)
-    if (conRemates !== (ciudad.U.uDetalleZona.value > 0)) acabado.invalidarSombras()
-  }
+  if (zona?.cuadro({
+    epoca: epocaA, color: uColor.value === 1, hoy: ciudad.U.uHoy.value > 0,
+    estable: uOlaEpoca.value >= OLA_EPOCA_MAX_M, desactivar: desactivarZona,
+  }, (x, z) => (relieve ? alturaDelTerreno(x, z) : 0), camera.position,
+  renderer.domElement.height * acabado.estado.escala * camera.projectionMatrix.elements[5] / 2)) acabado.invalidarSombras()
   entorno?.luz?.actualizar?.(ciudad.U.uHoy.value)
   entorno?.agua(camera)
   entorno?.atlas.actualizar(distanciaDeFoco(), uColor.value === 1 && !ciudad.U.uHoy.value,
@@ -1233,24 +1229,11 @@ window.lab = {
   get enCoche() { return enCoche.modo ?? enCoche },
 }
 window.lab.buscador = buscador
-// El selector se prueba antes de habilitar las mejoras de zona en producción.
-if (params.get('detalleZona') === '1') {
-  Promise.all([import('./graficos/selector.js'), import('./graficos/cambio-zona.js'),
-    import('./hitos/datos/plaza-bolivar.js')]).then(([{ crearSelector }, { crearDetallePlaza }, { plazaBolivar }]) => {
-    centroPlaza = coords.aMundo(plazaBolivar.x, plazaBolivar.y)
-    gestorPlaza = crearDetallePlaza({ uniforme: ciudad.U.uDetalleZona, pedirCuadro, centro: centroPlaza })
-    window.lab.detallePlaza = () => ({ ...gestorPlaza.estado(), nivel: ciudad.U.uDetalleZona.value, bytes: 0 })
-    window.lab.selectorDetalle = crearSelector({
-      equipo: { params, pantalla, maxTextura, memoria: navigator.deviceMemory, perdidas, porSoftware,
-        habilitado: 'alto', ahorrarDatos: navigator.connection?.saveData === true },
-      alCambiar: estado => {
-        window.lab.nivelDetalle = estado
-        nivelZona = estado.efectivo
-        pedirCuadro(3)
-      },
-    })
-  }).catch(error => console.warn('Sin selector de detalle', error))
-}
+// el botón «Gráficos» y el detalle por zona (src/graficos/zona.js), después de las casas para no frenar el arranque
+if (usaDetalleDeZona(params)) casasPedidas.then(() => import('./graficos/zona.js')).then(({ crearZona }) => {
+  zona = crearZona({ U: ciudad.U, coords, pedirCuadro, lab: window.lab,
+    equipo: { params, pantalla, maxTextura, memoria: navigator.deviceMemory, perdidas, porSoftware } })
+}).catch((e) => console.warn(`gráficos: ${e.message}`))
 // «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,
 // y con las marcas puestas en su capa
 Promise.all([hitosPedidos, marcasPedidas]).then(() => { window.lab.ready = true })
