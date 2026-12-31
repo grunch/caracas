@@ -30,7 +30,8 @@ test('una base sin PR no se cuela en el tren, salvo que su PR ya esté en main',
 
 test('dice qué le falta a cada PR para entrar', () => {
   expect(faltas(pr(1, 'main', 'a'))).toEqual([])
-  expect(faltas(pr(1, 'main', 'a', { labels: { nodes: [{ name: 'calidad:exento' }] } }))).toEqual([])
+  // El triaje le pone calidad:ok a todo PR que pasa, también a los exentos: la exención sola no dice que pasó.
+  expect(faltas(pr(1, 'main', 'a', { labels: { nodes: [{ name: 'calidad:exento' }] } }))).toEqual(['no tiene calidad:ok'])
   for (const [cambio, motivo] of [
     [{ isDraft: true }, /borrador/], [{ isCrossRepository: true }, /fork/], [{ labels: { nodes: [] } }, /calidad:ok/],
     [{ reviewDecision: 'CHANGES_REQUESTED' }, /cambios pedidos/],
@@ -228,6 +229,17 @@ test('si main avanzó y ahora choca, fusionar se detiene antes de escribir nada'
   expect(() => usar(hub, '3', '--fusionar')).toThrow(/main choca en plan.*--armar/)
   expect(hub.escrituras).toHaveLength(antes)
   expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['OPEN', 'OPEN', 'OPEN'])
+})
+
+test('si main avanzó sin chocar no repite la suite, pero avisa de que la suma se prueba en main', () => {
+  pila()
+  const hub = github([pr(1, 'main', 'a'), pr(2, 'a', 'b'), pr(3, 'b', 'c')])
+  usar(hub, '3', '--armar')
+  guardar({ codigo: 'main\n' }, 'main cambia otra cosa')
+  g('push', '-q', 'origin', 'main')
+  expect(usar(hub, '3', '--armar')).toMatch(/ya está al día/)
+  expect(usar(hub, '3', '--fusionar')).toMatch(/main avanzó/)
+  expect([leer('codigo'), leer('c')]).toEqual(['main\n', 'c\n'])
 })
 
 test('un choque se resuelve una vez en la rama del tren, sin tocar las de la pila', () => {

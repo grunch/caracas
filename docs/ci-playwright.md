@@ -32,9 +32,10 @@ node tools/ci/tren.mjs 1235 --fusionar   # con «resultado para main» en verde,
 ```
 
 - **Armar** fusiona cada rama sobre `main`, en orden, y sube solo la rama del tren. No toca las ramas de la pila ni el directorio de trabajo. Si después cambia un PR, repetirlo suma lo nuevo y vuelve a correr el CI. Si nada cambió, no corre nada. Con varios números junta varias pilas o PR sueltos.
+- **Si `main` avanza sin chocar**, tampoco se repite la suite. La regla de `main` lo permite para cualquier PR, y la suma se prueba en el push. Para probarla antes de fusionar, usar «Update branch» en el PR del tren.
 - **Un choque con `main`** se resuelve una sola vez, en la rama del tren. El comando da los pasos.
 - **Si el CI falla**, se arregla en el PR que corresponde y se arma de nuevo. Una tanda que agotó el tiempo se repite con `gh run rerun <id> --failed`, sin subir otro commit.
-- **Fusionar** exige que cada PR esté completo (calidad y hilos), que el tren lleve su última versión y que el CI esté en verde. Pasa todas las bases a `main` y fusiona el tren con un commit de fusión. GitHub marca cada PR como fusionado, porque su última versión ya está en `main`.
+- **Fusionar** exige que cada PR esté completo (`calidad:ok` e hilos resueltos), que el tren lleve su última versión y que el CI esté en verde. Pasa todas las bases a `main` y fusiona el tren con un commit de fusión. GitHub marca cada PR como fusionado, porque su última versión ya está en `main`.
 
 **Nunca squash ni rebase en un PR que tiene otro encima.** Los dos copian los cambios en un commit nuevo que la rama de arriba no conoce, y git encuentra lo mismo hecho dos veces. Por eso chocaron los #1216, #1217, #1224, #1225, #1226 y #1228. En esa misma pila, ningún PR chocó después de un commit de fusión.
 

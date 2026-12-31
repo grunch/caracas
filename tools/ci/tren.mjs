@@ -47,21 +47,24 @@ export function cadena(puntas, abiertos, yaEntro = () => false) {
   return orden
 }
 
-export function faltas(pr) {
-  const { totalCount, nodes } = pr.reviewThreads
+function sinRevisar({ reviewDecision, reviewThreads: { totalCount, nodes } }) {
   const abiertos = nodes.filter(h => !h.isResolved).length
   return [
-    pr.isCrossRepository && 'viene de un fork, va por separado',
-    pr.isDraft && 'está en borrador',
-    !pr.labels.nodes.some(e => ['calidad:ok', 'calidad:exento'].includes(e.name)) && 'no tiene calidad:ok',
-    pr.reviewDecision === 'CHANGES_REQUESTED' && 'tiene cambios pedidos',
+    reviewDecision === 'CHANGES_REQUESTED' && 'tiene cambios pedidos',
     abiertos && abiertos + (abiertos === 1 ? ' hilo' : ' hilos') + ' sin resolver',
     totalCount > nodes.length && 'hilos sin leer (más de ' + nodes.length + ')',
   ].filter(Boolean)
 }
-function exigirCompletos(prs) {
-  const mal = prs.filter(p => faltas(p).length)
-  if (mal.length) throw Error(mal.map(p => '#' + p.number + ': ' + faltas(p).join(', ')).join('\n'))
+export const faltas = pr => [
+  pr.isCrossRepository && 'viene de un fork, va por separado',
+  pr.isDraft && 'está en borrador',
+  // El triaje la pone a todo PR que pasa, también a los exentos.
+  !pr.labels.nodes.some(e => e.name === 'calidad:ok') && 'no tiene calidad:ok',
+  ...sinRevisar(pr),
+].filter(Boolean)
+function exigirCompletos(prs, revisar = faltas) {
+  const mal = prs.filter(p => revisar(p).length)
+  if (mal.length) throw Error(mal.map(p => '#' + p.number + ': ' + revisar(p).join(', ')).join('\n'))
 }
 
 const linea = p => '#' + p.number + ' ' + p.title
@@ -141,7 +144,9 @@ function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
     if (p) prs.push(p)
     else if (!ver(n).merged) throw Error('#' + n + ' se cerró sin fusionar y el tren todavía lleva sus cambios')
   }
-  exigirCompletos([...prs, { ...tren, isDraft: false }])
+  exigirCompletos(prs)
+  // El tren es un borrador, sin triaje propio: el estándar y el tope de líneas los cumplió cada PR.
+  exigirCompletos([tren], sinRevisar)
   exigir(git('fetch', '-q', 'origin', 'main', 'refs/heads/' + rama, ...prs.map(p => 'refs/pull/' + p.number + '/head')))
   const viejo = prs.find(p => !contiene(git, tren.headRefOid, p.headRefOid))
   if (viejo) throw Error('#' + viejo.number + ' cambió después de armar el tren. Repetir --armar y esperar el CI')
@@ -149,8 +154,10 @@ function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
     .filter(c => c.app.slug === 'github-actions').sort((a, b) => b.started_at.localeCompare(a.started_at))
   if (ultima?.conclusion !== 'success') throw Error('«' + CHECK + '» no está en verde en #' + tren.number)
   // Si main avanzó y ahora choca, se sabe antes de tocar ningún PR.
-  unir(tren.headRefOid, [{ sha: exigir(git('rev-parse', 'origin/main')), nombre: 'main', titulo: 'ensayo' }], git,
+  const main = exigir(git('rev-parse', 'origin/main'))
+  unir(tren.headRefOid, [{ sha: main, nombre: 'main', titulo: 'ensayo' }], git,
     choque => { throw Error(choque.texto + '. Repetir --armar y esperar el CI') })
+  if (!contiene(git, tren.headRefOid, main)) decir('main avanzó sin chocar desde que se armó el tren: la suma se prueba en el push a main')
 
   // Primero las bases: GitHub da por fusionado un PR cuando su cabeza llega a la rama a la que apunta, no después.
   for (const p of prs) if (p.baseRefName !== 'main') api(REPO + 'pulls/' + p.number, { base: 'main' }, 'PATCH')
