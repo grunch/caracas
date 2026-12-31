@@ -72,36 +72,38 @@ function exigirCompletos(prs, revisar = faltas) {
 }
 
 const EN_ROJO = ['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT', 'STARTUP_FAILURE', 'ACTION_REQUIRED']
-/** Los checks en rojo de un PR, una línea por corrida: suelen compartir la causa. El enlace cambia con cada intento. */
+/** Los checks en rojo de un PR, una línea por corrida: suelen compartir la causa. Lleva el enlace de cada uno, que cambia
+ * con cada intento: si alguno se repite y vuelve a fallar, la línea es otra. */
 export function enRojo(pr) {
   const checks = pr.commits.nodes.flatMap(n => n.commit.statusCheckRollup?.contexts.nodes ?? []).map(c => ({
     nombre: c.name ?? c.context, estado: c.conclusion ?? c.state, url: c.detailsUrl ?? c.targetUrl ?? '', hora: c.startedAt ?? c.createdAt ?? '',
   })).sort((a, b) => a.hora.localeCompare(b.hora))
   const ultimos = [...new Map(checks.map(c => [c.nombre, c])).values()]
   return [...Map.groupBy(ultimos.filter(c => EN_ROJO.includes(c.estado)), c => c.url.split('/job/')[0]).values()]
-    .map(cs => '#' + pr.number + ' ' + cs.map(c => c.nombre).join(', ') + (cs[0].url && ': ' + cs[0].url))
+    .map(cs => '#' + pr.number + ' ' + cs.map(c => c.nombre + (c.url && ': ' + c.url)).join(' · '))
 }
-const casilla = (texto, rojo) => texto.split(/\r?\n/).find(l => /^- \[[ xX]\] /.test(l) && (l.slice(6) + ' ').startsWith(rojo + ' '))
+const pideCausa = rojo => rojo + ' · Causa:'
+const casilla = (texto, rojo) => texto.split(/\r?\n/).find(l => /^- \[[ xX]\] /.test(l) && l.startsWith(pideCausa(rojo), 6))
 function exigirCausas(prs, texto) {
   const sinCausa = prs.flatMap(enRojo).filter(r => {
     const l = casilla(texto, r) ?? ''
-    return !/^- \[[xX]\]/.test(l) || !l.slice(6 + r.length).trim()
+    return !/^- \[[xX]\]/.test(l) || !l.slice(6 + pideCausa(r).length).trim()
   })
   if (sinCausa.length) {
     throw Error('Hay checks en rojo sin explicar:\n' + sinCausa.join('\n') +
-      '\nVer qué pasó, escribir la causa en la descripción del tren, después del enlace, y marcar la casilla')
+      '\nVer qué pasó, escribir la causa en la descripción del tren y marcar la casilla')
   }
 }
 
 const linea = p => '#' + p.number + ' ' + p.title
 export function cuerpo(prs, previo = '') {
-  const rojos = prs.flatMap(enRojo).map(r => casilla(previo, r) ?? '- [ ] ' + r)
+  const rojos = prs.flatMap(enRojo).map(r => casilla(previo, r) ?? '- [ ] ' + pideCausa(r))
   const cierra = prs.flatMap(p => [...p.body.replace(/<!--[\s\S]*?-->/g, '')
     .matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map(m => 'Closes #' + m[1]))
   return [
     'Este PR solo junta una pila para probarla y fusionarla de una vez (docs/ci-playwright.md § El tren). Cada parte se revisa en su PR.',
     '', ...prs.map(p => '- ' + linea(p)), '',
-    ...(rojos.length ? ['Checks en rojo. Antes de fusionar, escribir la causa después de cada enlace y marcar la casilla:', '', ...rojos, ''] : []),
+    ...(rojos.length ? ['Checks en rojo. Antes de fusionar, escribir la causa al final de cada línea y marcar la casilla:', '', ...rojos, ''] : []),
     'Se fusiona con `node tools/ci/tren.mjs <punta> --fusionar`. Nunca con squash: GitHub no daría por fusionados los PR de la lista.',
     ...(cierra.length ? ['', ...new Set(cierra)] : []), '', '@coderabbitai ignore',
   ].join('\n')

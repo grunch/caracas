@@ -32,7 +32,7 @@ node tools/ci/tren.mjs 1235 --fusionar   # con «resultado para main» en verde,
 ```
 
 - **Armar** fusiona cada rama sobre `main`, en orden, y sube solo la rama del tren. No toca las ramas de la pila ni el directorio de trabajo. Si después cambia un PR o `main`, repetirlo suma lo nuevo y vuelve a correr el CI. Si nada cambió, no corre nada. Con varios números junta varias pilas o PR sueltos.
-- **Un check en rojo se mira antes de fusionar.** El CI del tren no dice por qué falló el de un PR. `--armar` anota en la descripción del tren cada corrida en rojo de sus PR, con una casilla. `--fusionar` se detiene hasta que alguien escriba la causa después del enlace y marque la casilla. Si la corrida se repite y vuelve a fallar, la casilla sale otra vez vacía.
+- **Un check en rojo se mira antes de fusionar.** El CI del tren no dice por qué falló el de un PR. `--armar` anota en la descripción del tren cada corrida en rojo de sus PR, con una casilla. `--fusionar` se detiene hasta que alguien escriba la causa al final de la línea y marque la casilla. Si se repite cualquiera de sus trabajos y vuelve a fallar, `--armar` pone la casilla otra vez vacía.
 - **Si `main` avanza después de armar**, `--fusionar` se detiene, porque la suma no se ha probado. `--armar` la prueba con otra suite. `--fusionar --sin-probar-la-suma` deja esa prueba para el push a `main`; antes conviene correr los tests unitarios sobre la suma. El #489, probado sobre un `main` viejo, ya lo dejó en rojo una vez.
 - **Un choque con `main`** se resuelve una sola vez, en la rama del tren. El comando da los pasos.
 - **Si un PR sale de la pila** después de armar, el comando pide rehacer el tren, porque su rama ya lleva esos cambios. Tampoco acepta commits subidos directamente a la rama del tren.

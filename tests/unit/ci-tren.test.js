@@ -52,7 +52,7 @@ test('la descripción lista los PR y conserva los issues que cierran', () => {
   expect(texto.match(/^Closes #\d+$/gm)).toEqual(['Closes #50', 'Closes #52'])
 })
 
-test('junta en una línea los checks en rojo de cada corrida, con el enlace al primero', () => {
+test('junta en una línea los checks en rojo de cada corrida, cada uno con su enlace', () => {
   expect(enRojo(pr(1, 'main', 'a'))).toEqual([])
   expect(enRojo(pr(1, 'main', 'a', conChecks(
     check('E2E 1', 'SUCCESS', 7), check('E2E 2', 'FAILURE', 7, 22, '3'), check('E2E 3', 'CANCELLED', 7, 23, '4'),
@@ -60,7 +60,7 @@ test('junta en una línea los checks en rojo de cada corrida, con el enlace al p
     { context: 'revisor', state: 'ERROR', createdAt: '5', targetUrl: 'https://example.com/revision' },
     { context: 'otro', state: 'PENDING', createdAt: '5', targetUrl: 'https://example.com/otro' },
   )))).toEqual([
-    '#1 E2E 2, E2E 3, resultado: https://example.com/runs/7/job/22',
+    '#1 E2E 2: https://example.com/runs/7/job/22 · E2E 3: https://example.com/runs/7/job/23 · resultado: https://example.com/runs/7/job/29',
     '#1 revisor: https://example.com/revision',
   ])
   // De un check repetido cuenta la última vez, haya acabado mejor o peor.
@@ -71,8 +71,9 @@ test('junta en una línea los checks en rojo de cada corrida, con el enlace al p
 })
 
 test('la descripción pide la causa de cada check en rojo y conserva las que ya se escribieron', () => {
-  const prs = [pr(1, 'main', 'a', conChecks(check('E2E', 'FAILURE', 7, 70))), pr(2, 'a', 'b', conChecks(check('JS', 'FAILURE', 8, 80)))]
-  const [uno, dos] = prs.flatMap(enRojo)
+  const e2e = (...jobs) => pr(1, 'main', 'a', conChecks(...jobs.map((job, i) => check('E2E ' + i, 'FAILURE', 7, job))))
+  const prs = [e2e(70, 71), pr(2, 'a', 'b', conChecks(check('JS', 'FAILURE', 8, 80)))]
+  const [uno, dos] = prs.flatMap(enRojo).map(r => r + ' · Causa:')
   const texto = cuerpo(prs)
   expect(texto).toContain('- [ ] ' + uno + '\n- [ ] ' + dos)
   expect(cuerpo([pr(1, 'main', 'a')])).not.toMatch(/\[ \]/)
@@ -81,9 +82,10 @@ test('la descripción pide la causa de cada check en rojo y conserva las que ya 
   // GitHub guarda con \r\n lo que se edita en la web.
   const visto = texto.replace('- [ ] ' + uno, '- [x] ' + uno + ' La máquina era lenta.').replaceAll('\n', '\r\n')
   expect(cuerpo(prs, visto)).toContain('- [x] ' + uno + ' La máquina era lenta.\n- [ ] ' + dos)
-  // Otro intento es otro fallo: hay que volver a mirarlo.
-  prs[0] = pr(1, 'main', 'a', conChecks(check('E2E', 'FAILURE', 7, 71)))
-  expect(cuerpo(prs, visto)).toContain('- [ ] ' + enRojo(prs[0])[0])
+  // Otro intento es otro fallo: hay que volver a mirarlo, aunque de la corrida se repita un solo trabajo.
+  for (const otra of [e2e(72, 73), e2e(70, 73), e2e(72, 71), e2e(70)]) {
+    expect(cuerpo([otra], visto)).toContain('- [ ] ' + enRojo(otra)[0] + ' · Causa:')
+  }
 })
 
 // Un repositorio de verdad con su remoto: lo que se prueba es que las fusiones no choquen.
@@ -376,13 +378,14 @@ test('un check en rojo no entra hasta que alguien escriba la causa', () => {
   const antes = hub.escrituras.length
   const anotar = texto => { tren.body = tren.body.replace(/^- \[.\] #2 .*$/m, texto) }
   // Ni sin mirar, ni con la casilla marcada a ciegas, ni con la causa a medio confirmar.
-  for (const texto of ['- [ ] ' + rojo, '- [x] ' + rojo, '- [ ] ' + rojo + ' La máquina era lenta.', '']) {
+  const linea = rojo + ' · Causa:'
+  for (const texto of ['- [ ] ' + linea, '- [x] ' + linea, '- [ ] ' + linea + ' La máquina era lenta.', '']) {
     anotar(texto)
     expect(() => usar(hub, '3', '--fusionar'), texto).toThrow(/en rojo sin explicar[\s\S]*#2 E2E/)
-    if (!texto) tren.body += '\n- [ ] ' + rojo
+    if (!texto) tren.body += '\n- [ ] ' + linea
   }
   expect(hub.escrituras).toHaveLength(antes)
-  anotar('- [x] ' + rojo + ' La máquina era lenta.')
+  anotar('- [x] ' + linea + ' La máquina era lenta.')
   usar(hub, '3', '--armar')
   usar(hub, '3', '--fusionar')
   expect([1, 2, 3].map(n => hub.estado.get(n).state)).toEqual(['MERGED', 'MERGED', 'MERGED'])
