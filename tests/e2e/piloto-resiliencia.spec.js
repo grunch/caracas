@@ -83,6 +83,9 @@ test('la pérdida del contexto conserva la elección pero baja el techo del equi
 })
 test('diez vueltas no acumulan lotes de hojas, geometrías de personas ni tablas de poses',async({page,baseURL},info)=>{
   const sitio=await iniciar(page,baseURL)
+  // Se cuentan objetos, programas y texturas en diez viajes. Usar una
+  // fracción del mismo destino de dibujo sin recrearlo entre niveles.
+  await page.evaluate(()=>window.lab.acabado.escalar(.5))
   const traza=[]
   try {
     for(let i=0;i<10;i++){
