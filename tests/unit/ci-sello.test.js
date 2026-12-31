@@ -55,3 +55,4 @@ test('ante cualquier duda se prueba todo', async () => {
   }
   expect(() => validarDestino({ perfil: 'vigente' }, { GITHUB_EVENT_NAME: 'workflow_dispatch' })).toThrow()
 })
+// Línea de prueba: esta rama no se integra.
