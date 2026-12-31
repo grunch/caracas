@@ -71,6 +71,12 @@ test('el ensayo urbano descarta el jardín lejano y solo conserva ramillas próx
   expect(grupo.children).toHaveLength(0)
 })
 
+test('el núcleo se abre solo en la copa propia y mantiene el color a distancia',async()=>{
+  const { claros }=await import('../../src/graficos/superficies/claros.js')
+  expect(claros).toContain('smoothstep(24.,70.')
+  expect(claros).toContain('discard')
+  expect(claros).toContain('fwidth')
+})
 test('las caras iluminadas coinciden con las normales de cada hoja',async()=>{
   const {Vector3}=await import('three')
   const grupo=new Group()

@@ -1,3 +1,4 @@
+import { claros } from './claros.js'
 import { sombraVano } from './red.js'
 import { contacto } from '../personas/contacto.js'
 import { enlucido, frente } from './friso.js'
@@ -53,6 +54,7 @@ export const superficiesHito = cal + contacto + /* glsl */ `
   bool superficieLocal(inout vec3 base, inout vec3 n, inout float r, inout float cavidad) {
     if (uDetalleZona < .5 || uColor != 1.) return false;
     ${sombraVano}
+    ${claros}
     if (es(${MAT.LOSA}.0) && n.y > .9) {
       losasPlaza(base,r,cavidad);
       cavidad *= contactoPlaza(vUv,vMundo);
