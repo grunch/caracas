@@ -145,3 +145,16 @@ test('en Alto se mezclan a lo sumo cuatro apoyos y el quinto no hereda la correc
   expect(pose).toEqual({paso:0,fase:0})
   modelo.liberar()
 })
+test('la respuesta de la piel se limita a su zona y ocurre en luz lineal antes de la salida',async()=>{
+  const {ShaderLib}=await import('three')
+  const grupo=new Group(), cam=new PerspectiveCamera(60,1,.1,300)
+  const modelo=crearPaseantes(grupo)
+  const a=reparto(4).find(a=>a.tipo==='persona')
+  modelo.actualizar([{a,x:0,y:0,z:-3,giro:0,pose:caminar(a,1)}],cam,700,2)
+  const shader={...ShaderLib.standard,uniforms:{}}
+  grupo.children[0].material.onBeforeCompile(shader)
+  expect(shader.vertexShader).toContain('pielPaseoFrag=')
+  expect(shader.fragmentShader.indexOf('pielPaseoFrag*')).toBeGreaterThan(shader.fragmentShader.indexOf('#include <lights_fragment_end>'))
+  expect(shader.fragmentShader.indexOf('pielPaseoFrag*')).toBeLessThan(shader.fragmentShader.indexOf('#include <colorspace_fragment>'))
+  modelo.liberar()
+})
