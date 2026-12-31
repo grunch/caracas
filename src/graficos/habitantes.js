@@ -119,6 +119,7 @@ const sinPisos = []
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
   let modelo, personas, carga, cerrado=false, anteriorNivel=0, refrescar=false
+  const ampliar=params.has('ensayoEpocas')
   const sinPersonas=params.getAll('sinDetalle').includes('personas')
   function cargarPersonas(){
     if(carga) return
@@ -187,7 +188,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       enPantalla=visible
       previo=t
       const tiempo=quieto?fijado:reloj
-      const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
+      const nivel=(e===4 || ampliar) && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
       // El perfil cambia el dibujo. La ruta ya elegida vive hasta salir de la visita.
       if(epoca!==e || !paso){
         if(paseo) for(const a of actores) if(!a.largo) a.tiempo=undefined
@@ -206,7 +207,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         }
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-        if(nivel && paso && !solicitudPaseo) cargarPaseo()
+        if(e===4 && nivel && paso && !solicitudPaseo) cargarPaseo()
         for(const a of paseo?.recorridos(paso,tiempo,reanudar)??actores) {
           const m=marcos[Number(a.estacion)]
           // Al levantar un hito: el desfase por semilla puede sumar hasta 60 m.
@@ -276,7 +277,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       }
       anteriorNivel=nivel
       refrescar=false
-      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos)
+      const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos,e)
       modelo ??= figuras(grupo)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)

@@ -1,3 +1,4 @@
+import { atuendo } from '../figuras.js'
 import { BufferAttribute, Color } from 'three'
 import { ZONA } from './siluetas.js'
 
@@ -40,4 +41,11 @@ export function vestir(g) {
   }
   g.setAttribute('color',new BufferAttribute(colores,3))
   g.setAttribute('acabado',new BufferAttribute(acabado,1))
+}
+
+// Se conservan los pigmentos de la figura simple al cambiar de distancia.
+export function indumentaria(k,e) {
+  const ropa=atuendo(k,e)
+  const tocado=e<=2?'ancho':e>=5 && k%4===0?'descubierto':e===3 && ropa.traje?'copa':'ala'
+  return {falda:ropa.falda,tocado,corta:ropa.falda && e>=5,paleta:{...ropa,pelo:tonos(k).pelo}}
 }

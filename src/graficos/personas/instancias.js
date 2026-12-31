@@ -4,9 +4,8 @@ import {
   Color, DataTexture, FloatType, InstancedBufferAttribute, InstancedMesh,
   Matrix4, MeshStandardMaterial, RGBAFormat, Vector3,
 } from 'three'
-import { atuendo } from '../figuras.js'
 import { silueta, HUESOS, ZONA } from './siluetas.js'
-import { tonos, vestir } from './vestuario.js'
+import { indumentaria, vestir } from './vestuario.js'
 import { crearMarcha } from './marcha.js'
 import { poseHumana } from './ciclos.js'
 
@@ -59,7 +58,7 @@ export function crearPaseantes(grupo) {
   const datos=new Float32Array(maximo*columnas*4)
   const textura=new DataTexture(datos,columnas,maximo,RGBAFormat,FloatType)
   const material=materialDe(textura)
-  let calidad
+  let calidad, epoca
   const marcha=crearMarcha()
   const lotes=new Map(), anteriores=new Set()
   const matriz=new Matrix4(), escala=new Vector3(), color=new Color()
@@ -73,10 +72,11 @@ export function crearPaseantes(grupo) {
     anteriores.clear()
     marcha.liberar()
   }
-  function lote(falda,alto) {
-    const id=Number(falda)+2*Number(alto)
+  function lote(ropa,alto) {
+    const {falda,tocado,corta}=ropa
+    const id=[Number(falda),tocado,Number(corta),Number(alto)].join('-')
     if(!lotes.has(id)) {
-      const g=silueta(falda,alto)
+      const g=silueta(falda,alto,ropa)
       vestir(g)
       g.setAttribute('filaPaseo',new InstancedBufferAttribute(new Float32Array(maximo),1))
       const m=new InstancedMesh(g,material,maximo)
@@ -90,8 +90,9 @@ export function crearPaseantes(grupo) {
     return lotes.get(id)
   }
   return {
-    actualizar(visibles,camara,altoPx,nivel,piso,contactos) {
-      if(nivel!==calidad){
+    actualizar(visibles,camara,altoPx,nivel,piso,contactos,e=4) {
+      if(nivel!==calidad || epoca!==e){
+        epoca=e
         retirar()
         calidad=nivel
       }
@@ -110,7 +111,8 @@ export function crearPaseantes(grupo) {
       for(const m of lotes.values()) m.count=0
       for(let i=0;i<Math.min(lista.length,nivel*6);i++) {
         const {actor:{a,pose,x,y,z,giro},talla}=lista[i]
-        const m=lote(a.k%3===1,nivel===2)
+        const ropa=indumentaria(a.k,e)
+        const m=lote(ropa,nivel===2)
         const base=i*columnas*4
         const mezcla=Math.max(0,Math.min(1,(lista[i].px-120)/80,(lista[i].px-quinto)/20))
         const postura=nivel===2 && piso && mezcla
@@ -118,7 +120,7 @@ export function crearPaseantes(grupo) {
         const matrices=marcha.leer(postura,a.largo,talla)??poseHumana(postura)
         contactos?.escribir(i,lista[i].actor,matrices,talla)
         for(let j=0;j<matrices.length;j++) matrices[j].toArray(datos,base+j*16)
-        const paleta={...atuendo(a.k,4),pelo:tonos(a.k).pelo}
+        const {paleta}=ropa
         for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-partes.length+j)*4)
         matriz.makeRotationY(giro).scale(escala.setScalar(talla)).setPosition(x,y,z)
         m.setMatrixAt(m.count,matriz)
