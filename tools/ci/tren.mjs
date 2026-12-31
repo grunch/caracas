@@ -4,6 +4,7 @@
 //   node tools/ci/tren.mjs 1235 --armar      crea o pone al día la rama tren/1235 y su PR en borrador
 //   node tools/ci/tren.mjs 1235 --fusionar   con «resultado para main» en verde, fusiona el tren y con él sus PR
 //
+// Si main avanzó después de armar, --fusionar se detiene. Con --sin-probar-la-suma sigue y la prueba queda para main.
 // 1235 es el último PR de la pila; se admiten varios. No toca el directorio de trabajo ni reescribe ninguna rama:
 // las fusiones se calculan con `git merge-tree`.
 import { spawnSync } from 'node:child_process'
@@ -11,7 +12,7 @@ import { pathToFileURL } from 'node:url'
 
 const REPO = 'repos/{owner}/{repo}/'
 const CHECK = 'resultado para main'
-const USO = 'Uso: node tools/ci/tren.mjs <último PR de la pila>… [--armar | --fusionar]'
+const USO = 'Uso: node tools/ci/tren.mjs <último PR de la pila>… [--armar | --fusionar [--sin-probar-la-suma]]'
 const PEDIDO = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){pullRequests(states:OPEN,first:100){
   pageInfo{hasNextPage} nodes{number title body isDraft isCrossRepository baseRefName headRefName headRefOid reviewDecision
   labels(first:50){nodes{name}} reviewThreads(first:100){totalCount nodes{isResolved}}}}}}`
@@ -124,11 +125,9 @@ function armar({ prs, git, api, main, rama, tren, decir }) {
   }
   const previa = exigir(git('ls-remote', 'origin', 'refs/heads/' + rama)).split('\t')[0]
   if (previa) exigir(git('fetch', '-q', 'origin', 'refs/heads/' + rama))
-  const nuevas = comoRamas(prs).filter(r => !previa || !contiene(git, previa, r.sha))
-  const alDia = [{ sha: main, nombre: 'main', titulo: "Merge branch 'main' into " + rama }]
-  // Un main que avanzó sin chocar no obliga a repetir la suite: GitHub prueba la fusión con el main de ese momento.
-  const punta = previa && !nuevas.length ? previa : unir(previa || main, [...alDia, ...nuevas], git, alChocar)
-  unir(punta, alDia, git, alChocar)
+  const nuevas = [{ sha: main, nombre: 'main', titulo: "Merge branch 'main' into " + rama }, ...comoRamas(prs)]
+    .filter(r => !contiene(git, previa || main, r.sha))
+  const punta = unir(previa || main, nuevas, git, alChocar)
   if (punta !== previa) exigir(git('push', '-q', 'origin', punta + ':refs/heads/' + rama))
   const texto = { title: 'ci: tren de ' + prs.length + ' PR, del #' + prs[0].number + ' al #' + prs.at(-1).number, body: cuerpo(prs) }
   if (tren) {
@@ -142,7 +141,7 @@ function armar({ prs, git, api, main, rama, tren, decir }) {
   decir('Tren armado: ' + creado.html_url)
 }
 
-function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
+function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa, sinProbar }) {
   if (!tren) throw Error('No hay un tren abierto en ' + rama + '. Se crea con --armar')
   const ver = n => api(REPO + 'pulls/' + n)
   const prs = []
@@ -164,7 +163,10 @@ function fusionar({ abiertos, git, api, listo, rama, tren, decir, pausa }) {
   const main = exigir(git('rev-parse', 'origin/main'))
   unir(tren.headRefOid, [{ sha: main, nombre: 'main', titulo: 'ensayo' }], git,
     choque => { throw Error(choque.texto + '. Repetir --armar y esperar el CI') })
-  if (!contiene(git, tren.headRefOid, main)) decir('main avanzó sin chocar desde que se armó el tren: la suma se prueba en el push a main')
+  if (!sinProbar && !contiene(git, tren.headRefOid, main)) {
+    throw Error('main avanzó después de armar el tren y la suma no se ha probado. Con --armar se prueba, con otra suite ' +
+      'completa. Con --fusionar --sin-probar-la-suma se prueba después, en el push a main')
+  }
 
   // Primero las bases: GitHub da por fusionado un PR cuando su cabeza llega a la rama a la que apunta, no después.
   for (const p of prs) if (p.baseRefName !== 'main') api(REPO + 'pulls/' + p.number, { base: 'main' }, 'PATCH')
@@ -186,15 +188,16 @@ const ACCIONES = { '--ensayar': ensayar, '--armar': armar, '--fusionar': fusiona
 
 export function tren(args, { git, api, listo, decir, pausa }) {
   const puntas = args.filter(a => /^\d+$/.test(a)).map(Number)
-  const opciones = args.filter(a => !/^\d+$/.test(a))
-  const accion = ACCIONES[opciones[0] ?? '--ensayar']
-  if (!puntas.length || opciones.length > 1 || !accion) throw Error(USO)
+  const [orden = '--ensayar', ...resto] = args.filter(a => !/^\d+$/.test(a))
+  const accion = ACCIONES[orden]
+  const sinProbar = accion === fusionar && resto.join() === '--sin-probar-la-suma'
+  if (!puntas.length || !accion || (resto.length && !sinProbar)) throw Error(USO)
   const { pageInfo, nodes } = api('graphql', { query: PEDIDO }).data.repository.pullRequests
   if (pageInfo.hasNextPage) throw Error('Hay más de 100 PR abiertos y solo se leyeron los primeros')
   const abiertos = conUltimaVersion(nodes, git)
   const rama = 'tren/' + puntas.join('-')
   const comun = { abiertos, git, api, listo, decir, pausa, rama, punta: puntas.join(' '), tren: abiertos.find(p => p.headRefName === rama) }
-  if (accion === fusionar) return fusionar(comun)
+  if (accion === fusionar) return fusionar({ ...comun, sinProbar })
 
   const yaEntro = base => api(REPO + 'pulls?state=closed&per_page=100&head={owner}%3A' + encodeURIComponent(base)).some(p => p.merged_at)
   const prs = cadena(puntas, abiertos, yaEntro)
