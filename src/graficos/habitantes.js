@@ -157,6 +157,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   const campo=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
   const visibles=[], cercanos=[]
   const alcance=liviano?54:84
+  const cupoPlaza=liviano?8:22
   const malla=U?.uMallaSuelo?.value
   const celdaSuelo=malla && [malla.x,malla.y]
   let apoyos, catalogo, relieve
@@ -230,12 +231,23 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           esfera.center.set(x,y+1,z)
           esfera.radius=a.tipo==='persona'?1.2:2.7
           if(!campo.intersectsSphere(esfera)||ojo.distanceTo(esfera.center)>(liviano?42:84))continue
-          const anterior=visibles[n]
+          // El mercado se enumera por filas. Al llenar el cupo liviano,
+          // conservar a quien está cerca aunque su puesto venga después.
+          let indice=n
+          if(n===cupoPlaza){
+            let mayor=(ojo.x-x)**2+(ojo.z-z)**2
+            for(let i=0;i<n;i++){
+              const d=(ojo.x-visibles[i].x)**2+(ojo.z-visibles[i].z)**2
+              if(d>mayor){mayor=d;indice=i}
+            }
+            if(indice===n)continue
+          }else n++
+          const anterior=visibles[indice]
           if(anterior?.origenX!==undefined || anterior?.pose!==p || anterior.y!==y){
-            visibles[n]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
+            visibles[indice]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
             cambio=true
           }
-          if(++n>=(liviano?8:22)) break
+          if(n===cupoPlaza && !(liviano && ampliar && e<3)) break
         }
         if(esperas && paso)for(const a of esperas.viajeros(e,paso)){
           if(Math.hypot(ojo.x-a.x,ojo.z-a.z)>alcance+a.largo)continue
