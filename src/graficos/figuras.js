@@ -42,29 +42,29 @@ export function figuras(grupo) {
     const largo=dir.length()
     cilindro((x+u)/2,(y+v)/2,(z+w)/2,d,largo,d,c,q.setFromUnitVectors(arriba,dir.normalize()))
   }
-  function persona(k,epoca,paso,gesto,fase,{peso=0,caderas=0,hombros=0,mirada=0,pies}={}) {
+  function persona(k,epoca,paso,gesto,fase,{peso=0,caderas=0,hombros=0,mirada=0,pies,asiento=0,alturaAsiento=.45}={}) {
     const {piel,camisa,falda,traje,saco:tela,pantalon,sombrero}=atuendo(k,epoca)
-    const cadera=.87+.026*Math.abs(paso)
+    const cadera=.87+.026*Math.abs(paso)-(.87-alturaAsiento-.09)*asiento
     for(const s of [-1,1]) {
       const pie=pies?.[s<0?0:1]
-      const avance=pie ? pie.z-.055*Math.cos(pie.giro) : s*paso*.29
+      const avance=pie ? pie.z-.055*Math.cos(pie.giro) : s*paso*.29+.43*asiento
       const levante=pie ? pie.alza : .085*Math.max(0,s*fase)
       const tobillo=pie ? pie.x-.055*Math.sin(pie.giro) : s*.09
       const lado=peso+s*.095*Math.cos(caderas)
       const rodilla=(lado+tobillo)*.5
-      const flexion=.038+levante*.55
-      const alto=.47+levante*.4
+      const flexion=.038+levante*.55+.137*asiento
+      const alto=.47+levante*.4+asiento*(alturaAsiento-.38)
       hueso(lado,cadera,-s*.095*Math.sin(caderas),rodilla,alto,avance*.6+flexion,.147,negro)
       hueso(rodilla,alto,avance*.6+flexion,tobillo,.09+levante,avance,.109,negro)
       ovalo(pie?.x??s*.09,.061+levante,pie?.z??avance+.055,.136,.12,.26,cuero,
         pie?q.setFromAxisAngle(arriba,pie.giro):undefined)
-      const z=-.13*s*paso-s*.188*Math.sin(hombros), charla=s===1?gesto:0
+      const z=-.13*s*paso-s*.188*Math.sin(hombros), charla=asiento*.41+(s===1?gesto:0)
       const brazo=peso+s*.246*Math.cos(hombros)
       hueso(peso+s*.188*Math.cos(hombros),cadera+.45,-s*.188*Math.sin(hombros),brazo,cadera+.18,z,.107,tela)
       hueso(brazo,cadera+.18,z,brazo,cadera-.034+charla*.28,z+.11+charla*.19,.096,tela)
       ovalo(brazo,cadera-.046+charla*.28,z+.11+charla*.19,.098,.137,.093,piel)
     }
-    if(falda)forma(3,peso,.55,0,.62,epoca>=5?.59:.76,.62,pantalon)
+    if(falda)forma(3,peso,.55-.13*asiento,.28*asiento,.62,(epoca>=5?.59:.76)-.24*asiento,.62+.12*asiento,pantalon)
     ovalo(peso,cadera+.25,0,.45,.65,.32,tela,q.setFromAxisAngle(arriba,hombros))
     if(traje)caja(peso+.145*Math.sin(hombros),cadera+.38,.145*Math.cos(hombros),.093,.21,.025,camisa,q.setFromAxisAngle(arriba,hombros))
     cilindro(peso,cadera+.558,0,.129,.17,.13,piel)

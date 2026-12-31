@@ -732,7 +732,7 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 |---|---|---|---|---|
 | T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | ✅ PR #1198 |
 | T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | 🔄 PR #1202 |
-| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ⏳ |
+| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | 🔄 PR #1200 |
 | T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | ⏳ |
 
 ### [V06 · Losas, frisos, aberturas y fachadas del piloto](https://github.com/grunch/caracas/issues/1108)

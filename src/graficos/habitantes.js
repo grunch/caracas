@@ -168,7 +168,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
     },
     actores(){
       return visibles.map(({a,pose,x,y,z,giro})=>({
-        id:a.k, tipo:a.tipo, destino:a.plaza?.id, lugar:a.estacion===undefined?'calle':a.estacion?'estacion':'plaza',
+        id:a.k, tipo:a.tipo, accion:pose.accion, asiento:pose.asiento, destino:a.plaza?.id, lugar:a.estacion===undefined?'calle':a.estacion?'estacion':'plaza',
         x,y,z,giro,paso:pose.paso,fase:pose.fase,gesto:pose.gesto,
         peso:pose.peso, caderas:pose.caderas, hombros:pose.hombros, mirada:pose.mirada, pies:pose.pies?.map(p=>({...p})),
       }))
@@ -186,6 +186,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
       const nivel=e===4 && !sinPersonas ? U?.uDetalleZona?.value??0 : 0
       // El perfil cambia el dibujo. La ruta ya elegida vive hasta salir de la visita.
       if(epoca!==e || !paso){
+        paseo?.liberar()
         paseo=solicitudPaseo=null
       }
       let n=0, cambio=false
@@ -201,7 +202,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         if(epoca!==e){actores=reparto(e);epoca=e}
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
         if(nivel && paso && !solicitudPaseo) cargarPaseo()
-        for(const a of paseo?.recorridos(paso)??actores) {
+        for(const a of paseo?.recorridos(paso,tiempo)??actores) {
           const m=marcos[Number(a.estacion)]
           // Al levantar un hito: el desfase por semilla puede sumar hasta 60 m.
           if(U && U.uOla.value < Math.hypot(m.x,m.z)+U.uAnchoOla.value+60)continue
@@ -277,6 +278,6 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
         if(!reemplazos?.has(a)) modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
       modelo.terminar()
     },
-    liberar(){cerrado=true;paseo=solicitudPaseo=null;personas?.liberar();modelo?.liberar()},
+    liberar(){cerrado=true;paseo?.liberar();paseo=solicitudPaseo=null;personas?.liberar();modelo?.liberar()},
   }
 }

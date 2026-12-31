@@ -68,6 +68,11 @@ test('cada ramal llega desde una entrada con paso continuo al cambiar de direcci
       lejos=Math.max(lejos,Math.hypot(p.x,p.z))
       cerca=Math.min(cerca,Math.hypot(p.x-x,p.z-z))
       if(anterior) {
+        // Ahora se atraviesa el acceso sin detenerse. Medir también el
+        // segmento barrido entre dos cuadros, conservando la cota de 1 mm.
+        const dx=p.x-anterior.x, dz=p.z-anterior.z
+        const u=((x-anterior.x)*dx+(z-anterior.z)*dz)/(dx*dx+dz*dz)
+        if(u>0 && u<1)cerca=Math.min(cerca,Math.hypot(anterior.x+u*dx-x,anterior.z+u*dz-z))
         maxPaso=Math.max(maxPaso,Math.hypot(p.x-anterior.x,p.z-anterior.z))
         maxGiro=Math.max(maxGiro,Math.acos(Math.cos(p.giro-anterior.giro)))
       }
