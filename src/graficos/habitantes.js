@@ -121,7 +121,7 @@ const sinPisos = []
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
   let modelo, personas, carga, cerrado=false, anteriorNivel=0, refrescar=false
-  const ampliar=params.has('ensayoEpocas')
+  const ampliar=params.get('detalleZona')==='1' && params.has('ensayoEpocas')
   const sinPersonas=params.getAll('sinDetalle').includes('personas')
   function cargarPersonas(){
     if(carga) return
