@@ -142,7 +142,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
   function cargarPaseo(){
     const solicitud=import('./personas/destinos.js').then(({crearPaseo})=>{
       if(cerrado || solicitudPaseo!==solicitud) return
-      paseo=crearPaseo(epoca,actores,alMundo,Number(params.get('semillaPaseo'))||1101,quieto?[]:visibles)
+      paseo=crearPaseo(epoca,actores,alMundo,(Number(params.get('semillaPaseo'))|0)||1101,quieto?[]:visibles)
       for(const a of actores) if(!a.largo) a.tiempo=undefined
       refrescar=true
       if(enPantalla) pedirCuadro(2)

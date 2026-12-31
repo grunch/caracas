@@ -101,3 +101,7 @@ test('dos semillas de la plaza completa durante diez minutos, sin saltos entre v
     expect(mayor).toBeLessThan(.08)
   }
 },15000)
+
+test('una semilla no finita no introduce poses inválidas en la escena',()=>{
+  expect(charla(4,1,Infinity)).toEqual(charla(4,1,1101))
+})

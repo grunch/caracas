@@ -1,6 +1,7 @@
 // Ambos comparten el reloj de la conversación, con dos silencios por ciclo.
 // La respiración y la transferencia de peso siguen el reloj de cada cuerpo.
 export function charla(k, t, semilla = 1101) {
+  if (!Number.isFinite(semilla)) semilla = 1101
   const turno = k % 2, pareja = Math.floor(k / 2)
   const periodo = 5.6 + .29 * (pareja % 3)
   const inicio = .87 * pareja + ((semilla - 1101) % 31) * 1.43
