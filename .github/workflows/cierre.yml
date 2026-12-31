@@ -1,0 +1,24 @@
+name: Cierre
+
+# Al fusionar un PR, corta su CI si todavía corre: el resultado ya no decide nada y ocupa las máquinas que espera el
+# PR siguiente. Lo que entró se prueba en el push a main (ci.yml).
+# Entra en el mismo grupo de concurrencia que la corrida del PR. Un PR que se cierra sin fusionar queda fuera, porque
+# cerrarlo y reabrirlo es la forma de pedir un plan nuevo y este workflow podría cancelar esa corrida.
+on:
+  pull_request:
+    types: [closed]
+
+concurrency:
+  group: ${{ github.event.pull_request.merged && format('ci-pull_request-refs/pull/{0}/merge', github.event.number) || github.run_id }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  cortar:
+    name: Cortar el CI de un PR fusionado
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "Si este PR tenía un CI en marcha, quedó cancelado."

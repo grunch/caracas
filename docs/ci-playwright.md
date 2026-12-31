@@ -5,17 +5,27 @@
 | Revisión | Navegador | Otras comprobaciones |
 |---|---|---|
 | PR con código hacia `main` | Ocho tandas completas | Vitest, build, presupuesto y pytest |
-| PR apilado, con el perfil de pila activado y cambios reconocidos | Dos tandas preliminares | Las mismas que para código hacia `main` |
-| PR que solo toca archivos `.md` | Sin Playwright | Solo los tests que leen Markdown |
-| Push a `main`, manual y nocturna | Seis tandas completas | Suite completa. La nocturna admite el sello previo del mismo entorno y datos |
+| PR apilado, con el perfil de pila activado | Solo los archivos de prueba que cambia. Ninguno, sin Playwright | Las mismas que para código hacia `main` |
+| PR que solo toca documentación | Sin Playwright | Solo los tests que leen documentación |
+| Push a `main`, manual y nocturna | Seis tandas completas | Suite completa |
+| Contenido que ya pasó la suite completa | Ninguno, enlaza esa ejecución | Ninguna |
 
-El plan de un push a `main` espera 90 s en una sola máquina. Si otra fusión lo cancela durante esa ventana, el push anterior aún no pidió sus seis máquinas para Chromium. Los PR, el despliegue de Pages y las ejecuciones manuales no esperan. Los trabajos siguen teniendo un límite de 50 minutos y un trabajador por máquina.
+El plan de un push a `main` espera 90 s en una sola máquina, salvo que su contenido ya esté probado. Si otra fusión lo cancela durante esa ventana, el push anterior aún no pidió sus seis máquinas para Chromium. Los PR, el despliegue de Pages y las ejecuciones manuales no esperan. Los trabajos siguen teniendo un límite de 50 minutos y un trabajador por máquina.
+
+## Lo que no se repite
+
+- **El mismo contenido.** Cuando una suite completa termina en verde, el trabajo final deja un [sello](../tools/ci/sello.mjs). Es un artefacto cuyo nombre resume el árbol de git, el release de datos, la muestra, la imagen de la máquina, la versión de Node y el reparto. Si un PR, un push a `main` o la nocturna van a probar exactamente eso, enlazan la ejecución anterior y terminan. Cuenta el contenido y no el commit, porque fusionar un PR que está al día crea un commit nuevo con los mismos archivos.
+- **El CI de un PR ya fusionado.** Al fusionar, [cierre.yml](../.github/workflows/cierre.yml) corta la ejecución que siga en marcha. Lo que entró se prueba en el push a `main`.
+
+El sello dura 14 días y solo vale si viene de una ejecución de este repositorio que terminó en verde. Si no se puede comprobar, se prueba todo. Una ejecución manual nunca lo usa.
+
+El 31 de diciembre de 2026, 23 de los 29 pushes a `main` repitieron el contenido que acababa de pasar en su PR, con 43,6 de sus 56,4 horas de máquina. De los 45 PR anteriores, 30 se fusionaron antes de que terminara su CI, que gastó otras 86 horas después de la fusión.
 
 ## Cuándo se puede fusionar
 
 El trabajo final se llama **resultado para main** únicamente en las ejecuciones de PR dirigidas a `main` que procesan un cambio. Las demás bases muestran **resultado preliminar**. La regla de `main` mira la última ejecución del CI sobre el commit. Hasta diciembre de 2026, editar la descripción creaba otra con todo omitido y GitHub rechazaba la fusión aunque el CI estuviera en verde; por eso el CI ya no escucha `edited`. Antes de integrar, comprobar el destino, la revisión actual y el resultado definitivo. Si se redirige una rama y falta el nuevo resultado, no usar el de la pila. Reabrir el PR o actualizar la rama para disparar el plan.
 
-La [validación final](../tools/ci/resultado.mjs) rechaza el perfil parcial para `main`. Verifica los trabajos, la muestra, la versión de Playwright, el SHA, la ejecución y la cobertura exacta del inventario previsto. En una pila exige además al menos un caso aprobado por archivo seleccionado. Los informes indican omisiones y la prueba en curso si se interrumpe una tanda.
+La [validación final](../tools/ci/resultado.mjs) rechaza el perfil de pila para `main`. Verifica los trabajos, la muestra, la versión de Playwright, el SHA, la ejecución y la cobertura exacta del inventario previsto. En una pila exige además al menos un caso aprobado por archivo seleccionado. Los informes indican omisiones y la prueba en curso si se interrumpe una tanda.
 
 ### Activación y reversión
 
@@ -24,13 +34,13 @@ Las variables son de Actions en el repositorio. La configuración inicial habili
 1. Verificar en un PR hacia `main` que se publica **resultado para main**. Antes de exigirlo, actualizar los PR abiertos que aún usan el nombre anterior.
 2. Proteger `main` exigiendo **resultado para main** de GitHub Actions. Comprobar que un resultado preliminar por sí solo no permite integrar y que editar la descripción no invalida una ejecución. Mantener el perfil de pila apagado hasta entonces.
 3. Poner `CI_PERFILES=documentacion,pila`. Verificar en una pila que el hijo obtiene el resultado preliminar y que, al cambiar su base a `main` y reabrirlo, se exige la nueva ejecución definitiva.
-4. Para desactivar solo la pila, volver a `CI_PERFILES=documentacion`. Para desactivar toda selección, usar `CI_SELECTIVO=false`. `CI_FORZAR=true` también evita la reutilización nocturna y la espera de los pushes. `CI_TANDAS=6` devuelve los PR completos al reparto anterior. Las variables afectan a los planes nuevos.
+4. Para desactivar solo la pila, volver a `CI_PERFILES=documentacion`. Para desactivar toda selección, usar `CI_SELECTIVO=false`. `CI_FORZAR=true` también evita los sellos y la espera de los pushes. `CI_TANDAS=6` devuelve los PR completos al reparto anterior. Las variables afectan a los planes nuevos.
 
 ## Cobertura y límites
 
-El perfil documental vale para cualquier PR cuyos archivos sean todos `.md`, estén donde estén, también si se borran o se mueven. Corre los tests de `tests/unit` que nombran algún `.md`; el workflow los busca, así que un test nuevo entra solo. Si lo lee a través de otro módulo, nombrar el documento en un comentario del test. Con cualquier otro archivo en el PR, uno eliminado o movido, un diff incompleto, un error de la API o cambios de infraestructura, dependencias y helpers compartidos llevan al plan completo. El antiguo valor `parcial` de la variable de perfiles no activa recortes.
+El perfil documental vale para cualquier PR cuyos archivos sean todos `.md`, estén donde estén, o imágenes y videos de `docs/`, también si se borran o se mueven. Corre los tests de `tests/unit` que nombran algún `.md` o `docs/capturas`; el workflow los busca, así que un test nuevo entra solo. Si lo lee a través de otro módulo, nombrar el documento en un comentario del test. Con cualquier otro archivo en el PR, uno eliminado o movido, un diff incompleto, un error de la API o cambios de infraestructura, dependencias y helpers compartidos llevan al plan completo. El antiguo valor `parcial` de la variable de perfiles no activa recortes.
 
-El [selector](../tools/ci/plan.mjs) reconoce una pila cuando otro PR abierto del mismo repositorio tiene como cabeza exactamente la rama y el SHA de la base. Comprueba entrada, marcas, buscador, manzanas modernas y capturas de referencia, incluidas las de 1946. Suma los archivos de prueba modificados y las áreas reconocidas. Si el máximo previsto en dos tandas supera el del reparto completo, faltan los pesos o se pide reparto nativo, se ejecuta todo. Un fallo fuera de esa selección puede aparecer recién al redirigir la rama. Una propuesta en observación queda registrada aunque se ejecute la suite completa.
+En un PR apilado, el [selector](../tools/ci/plan.mjs) elige los archivos `.spec.js` que el PR agrega o cambia, unos cuatro por máquina y hasta ocho máquinas. Un fallo en otra prueba aparece recién en la suite completa, cuando el cambio va hacia `main`. Se decidió así porque entre el 29 y el 31 de diciembre de 2026 las tandas preliminares no encontraron ningún fallo, y los cuatro de Playwright en las pilas salieron de suites completas. Una propuesta en observación queda registrada aunque se ejecute la suite completa.
 
 Para verificar el reparto local sin abrir Chromium, desde la raíz:
 
