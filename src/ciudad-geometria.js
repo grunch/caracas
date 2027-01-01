@@ -9,7 +9,20 @@ import { ATRIBUTOS, extruirTechos, paqueteDeGeometria } from './ciudad.js'
  * Para onUpload: el arreglo ya está en la GPU y three.js no lo vuelve a leer (`count` queda guardado aparte).
  * Queda `bytesPorValor`, lo único del arreglo que hace falta para estimar lo que ocupa allá (--movil, #422 D1).
  */
-function soltarArreglo() { if (this.array) this.bytesPorValor = this.array.BYTES_PER_ELEMENT; this.array = null }
+function soltarArreglo() {
+  if (this.array) this.bytesPorValor = this.array.BYTES_PER_ELEMENT
+  this.array = null
+}
+
+// Los paquetes de casas entregan un búfer transferible por atributo e índice
+// (transferiblesDe). Tras la copia de WebGL ya no se lee. Liberar ahora el
+// almacén evita retener toda la ciudad hasta la próxima recolección de V8.
+// No usar en hitos, cuyas baldosas comparten vistas de los mismos índices.
+function soltarPaquete() {
+  const a = this.array
+  soltarArreglo.call(this)
+  if (a && a.byteLength === a.buffer.byteLength) a.buffer.transfer?.(0)
+}
 
 /**
  * Registra en cualquier geometría que sus atributos e índice suelten su arreglo de JS apenas queden en la GPU.
@@ -55,7 +68,10 @@ export function geometriaDePaquete({ atributos, indices, esfera, origen = [0, 0,
     g.setAttribute(nombre, new BufferAttribute(atributos[nombre], n, Boolean(normalizado)))
   }
   g.setIndex(new BufferAttribute(indices, 1))
-  if (soltar) soltarArreglosAlSubir(g)
+  if (soltar) {
+    for (const a of Object.values(g.attributes)) a.onUpload(soltarPaquete)
+    g.index.onUpload(soltarPaquete)
+  }
   // la esfera ya viene calculada: recorrer millones de vértices en la página es una tarea larga
   g.boundingSphere = esferaDeMalla(esfera, origen, paso)
   return g
