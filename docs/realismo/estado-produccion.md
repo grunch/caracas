@@ -1,10 +1,91 @@
 # Comprobación de producción del proyecto #1101
 
+## Entrega de las seis épocas
+
+El alcance de [V10](https://github.com/grunch/caracas/issues/1112#issuecomment-8281738398) se limita a Chromium de escritorio en Linux con NVIDIA GeForce RTX 2060 reconocida, al menos 8 GiB declarados y techo natural Alto. En ese perfil, [Gráficos](activacion.md) admite las figuras articuladas en las seis épocas sin opciones de ensayo. Entrar en color y elegir Medio o Alto. En 1772 y 1843 conviene caminar hacia las mesas del mercado. Una persona visible debe alcanzar 100 píxeles de altura para iniciar la carga.
+
+En los demás equipos se conserva el inicio de #1206 y el piloto de 1911. La diferencia de vestuario desde 1889 también existe en las figuras sencillas. El [ensayo](https://caracas.city/?detalleZona=1&ensayoEpocas) sigue disponible dentro de los límites del dispositivo. La [matriz](equipos.md) identifica la excepción acordada para teléfonos y GPU integrada. La emulación táctil no certifica esos equipos.
+
+### Activación y reversión
+
+- [#1253](https://github.com/grunch/caracas/pull/1253) fijó el alcance de escritorio. [#1254](https://github.com/grunch/caracas/pull/1254) sustituyó la autorización de toda la compilación por una decisión local. Se reutiliza la identificación de WebGL, sin guardar hardware ni enviar telemetría. [#1255](https://github.com/grunch/caracas/pull/1255) aplicó la cobertura a las personas, la zona y las superficies. La proyección de sombras locales sigue siendo optativa.
+- Se descartó promover automáticamente a Alto en el perfil medido. Automático empieza en Bajo y sube como máximo a Medio tras cinco ventanas válidas de tres segundos. El ahorro de datos impide la subida. La elección manual conserva los límites de memoria. Las [trazas de presión y recuperación](https://github.com/grunch/caracas/issues/1166#issuecomment-8272019278) incluyen marcha estable a 30 fps y caída a Bajo.
+- En [0681e069](https://github.com/grunch/caracas/issues/1113#issuecomment-8283776160), las visitas de un minuto a producción pasaron de Bajo a Medio en 24,116 y 24,126 segundos en frío y caliente. El cambio entre Alto, Bajo y Medio conservó la cámara y la época. La ampliación se probó por separado.
+- En copias locales del código de #1255 se sirvieron sucesivamente una compilación manual, la habitual y otra apagada desde el mismo origen. La segunda conservó la elección Medio y una visita nueva abrió en Bajo. En la última desapareció el selector y se conservó la preferencia sin solicitar zona, instancias ni espera. El [guion](../../tests/e2e/revertir-detalle.mjs) vuelve a fijar año y cámara al abrir. En el sitio público la salida inmediata es elegir Bajo. Para retirar el módulo completo se necesita publicar la [compilación apagada](activacion.md).
+
+### Comparación reproducible de las ramas
+
+Chromium 159, Linux, RTX 2060, datos completos, 1280 × 800, color y movimiento reducido. El [guion de aceptación](../../tests/e2e/visita-validada.mjs) recorrió los seis años y volvió a 1843 en cada compilación. Se usaron las mismas cámaras a pie y los mismos controles. En Bajo las siete imágenes coincidieron píxel a píxel. Las cifras corresponden al encuadre de cada prueba, no a toda la ciudad.
+
+| Zona | Antes | Después |
+|---|---|---|
+| Automático en 1911 | ![Inicio anterior en Alto](../capturas/perfil-paseo/antes-panel.png) | ![Inicio gradual en Bajo](../capturas/perfil-paseo/despues-panel.png) |
+| Mercado en 1772, Alto | ![Figuras sencillas del mercado](../capturas/seis-epocas/antes.png) | ![Personas articuladas del mercado](../capturas/seis-epocas/despues.png) |
+
+Para revisar la marcha se conservan las [cuatro secuencias sobre el terreno](marcha.md) y el [vídeo del banco corregido](../capturas/v08-giro/paseo-1911.mp4). En las paradas de las figuras sencillas el mayor salto medido fue 4,91 mm y la deriva fue nula a la precisión de las matrices. En la [revisión del banco](revision-plaza.md) se corrigió el cruce de la pierna con la tabla. Estas mediciones tienen el alcance de las poses y cámaras indicadas en cada prueba.
+
+### Coste de la ampliación
+
+El [balance con V00](balance-v00.md) conserva el punto de partida. Con el mismo release, #1254 añadió 1038 bytes de apertura y #1255 otros 131. En las pruebas del medidor de ambas ramas no cambiaron los triángulos ni la estimación de memoria gráfica. Los tiempos son de Chromium 159 en Linux con RTX 2060. Los [límites](limites.md) permanecen vigentes.
+
+| Medición | Base | Rama |
+|---|---:|---:|
+| #1254 · centro de 1946, 40 cuadros, seis visitas | 12,65 ms | 13,45 ms |
+| #1254 · mismo giro, doce bloques de cien cuadros | 11,05 ms | 10,90 ms |
+| #1255 · centro de 1772, 24 bloques de cien cuadros | 8,10 ms | 8,40 ms |
+| #1255 · centro de 1946, 24 bloques de cien cuadros | 11,30 ms | 11,55 ms |
+
+Se indica la mediana de los p50 por bloque o visita, con el promedio de los dos valores centrales para muestras pares. En 1772 el p90 de los bloques de #1255 pasó de 8,95 a 9,70 ms (+8,4 %). En 1946 pasó de 13,60 a 13,30 ms. Los bloques sostenidos usan el [método del giro](limites.md) con una sola página cada vez. En la comparación de ramas cambia también el programa del suelo. No se aisló el coste de ese fragmento.
+
+El heap de 1772 superó el tope de 270 MB en tres de seis visitas de #1255 y una de seis de su base. Los máximos fueron 273 MB en ambas. Las medianas fueron 265 y 235 MB respectivamente. Tras recoger basura en tres visitas por versión, V8 informó de 22 a 22,3 millones de bytes usados en la página. La lectura posterior a la recolección no sustituye a la del medidor. Se conservan los picos y el aumento del p90 como límites de la validación. La alternativa para reducir el coste del paseo es Bajo.
+
+### Sitio publicado tras #1255
+
+El 1 de enero de 2027 UTC [Pages](https://github.com/grunch/caracas/actions/runs/53161120417) sirvió [f9596400](https://github.com/grunch/caracas/commit/f959640001bd3ad1ed636de57d4111b42a3c9ada) mediante `main-CuyQA_fK.js`. El [manifiesto](https://caracas.city/datos/manifiesto.json) coincidió byte a byte con el [release completo](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a). SHA-256 `189d07bb2eb26b46487f5f881202172a840206167914ef743a4798901cc42f9a`.
+
+Se repitió la [matriz de cámaras](#matriz-de-144-combinaciones-en-producción) a 960 × 600 sin parámetros de detalle. Seis años, cuatro ajustes, tres modos y dos visitas dieron 144 combinaciones sin errores de página. En esas cámaras estacionarias Automático quedó en Bajo. En tinta, hoy y Bajo la zona quedó en cero. El perfil de Chromium que había abierto #1254 conservó Medio, las cachés de aplicación y datos y el acceso al selector. Alternar Alto, Bajo y Medio mantuvo la cámara y 1911.
+
+En dos visitas de un minuto caminando en color a 1280 × 800 con el mismo escritorio, Automático pasó de Bajo a Medio a los 24,11 s en frío y 15,07 s en caliente. El p90 fue de 19,1 y 18,9 ms, con dos pausas largas por visita. Los resultados de cinco minutos se detallan en la [serie de escritorio](serie-escritorio.md#visita-habitual-en-las-seis-épocas).
+
+| Figuras articuladas visibles | 1772 | 1843 | 1889 | 1911 | 1936 | 1946 | Vuelta a 1843 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| #1254 · Alto, cámara fija | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| #1255 · Medio, cámara fija | 2 | 2 | 1 | 1 | 1 | 1 | 2 |
+| #1255 · Alto, cámara fija | 2 | 2 | 1 | 1 | 1 | 1 | 2 |
+| #1255 · Bajo, cámara fija | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| #1255 · Alto, a tres metros con el reloj en marcha | 3 | 3 | 1 | 1 | 2 | 1 | 3 |
+
+En la cámara fija se usó movimiento reducido en la URL habitual con `?sinintro`. En el acercamiento a tres metros se eligió al ocupante visible más próximo. Repetir este último recorrido con el enlace de ensayo dio los mismos siete conteos. Las once tomas de control con `capture`, reloj a 14 s, semilla 1101 y Alto simulado coincidieron con las de #1254. Este control reproduce la cobertura anterior.
+
+#### Regreso a los encuadres de V00
+
+Con las [cámaras de referencia](#capturas-de-referencia-previas-a-la-integración) se repitieron los encuadres en [el sitio](https://caracas.city/) con Alto efectivo, 960 × 600, semilla 1101, color y movimiento reducido. Se adelantó la ola sin fijar el reloj de captura. La diferencia es el promedio absoluto de los tres canales RGB por píxel, dividido por 255, frente a las imágenes de V00. Incluye los cambios de pose y del instante de la toma. Una cifra alta no mide calidad.
+
+| Lugar | Diferencia | Bytes de detalle |
+|---|---:|---:|
+| Mercado | 0,671 % | 157 176 |
+| La Torre | 0,881 % | 0 |
+| Estación | 2,270 % | 0 |
+| Plaza | 5,045 % | 300 530 |
+| La Pastora | 0,275 % | 0 |
+| Conducción | 2,468 % | 140 000 |
+| Valle | 0,024 % | 0 |
+
+En el mercado se distinguen los ocupantes frente a los puestos. La panorámica de la estación y la vista de La Pastora no necesitaron lotes cercanos. En la plaza, el banco está vacío al inicio del movimiento reducido. Para comprobar la acción de sentarse se usó la secuencia animada. El coche recorrió 4,90 m al mantener W durante 1,8 s. El valle liberó los recursos de zona.
+
+#### Revisión e integración
+
+La [CI de #1254](https://github.com/grunch/caracas/actions/runs/53149802420) pasó antes de fusionar. La fusión de #1255 canceló la tanda 2 de la [CI del PR](https://github.com/grunch/caracas/actions/runs/53156403487). Se repitió la tanda y se comprobó por separado la [CI sobre el árbol integrado](https://github.com/grunch/caracas/actions/runs/53161120428). Las ocho tandas del PR y las ocho de main terminaron en verde. El árbol de `4b9f7e5b` coincide con el de `f9596400`.
+
+En las dos ramas pasaron 6382 y 6384 pruebas de Vitest respectivamente, 1530 de pytest en cada una y 310 de Playwright con datos completos por rama. El único caso omitido en cada una, la comparación sin trabajador, pasó aparte en la muestra de 1 km². En Playwright se usó SwiftShader para hitos, superficies y capturas de referencia y la RTX 2060 en el resto. Los controles de accesibilidad se repitieron en Chromium, Firefox y WebKit.
+
+La [relación de los 55 PR originales](#correspondencia-del-plan-con-github) conserva la revisión por fase al cierre de cada corte. El [plan](../../specs/07-plan-de-implementacion.md) añade los PR de seguimiento. Las [pruebas posteriores a la activación](https://github.com/grunch/caracas/issues/1166#issuecomment-8285650115) completan la revisión de V11.2. La excepción de dispositivos físicos se aplica a V10 y V11. Las cifras de esta entrega corresponden al escritorio identificado arriba.
+
 ## Verificación de 190a2abd en producción
 
 El 1 de enero de 2027 UTC, [Pages](https://github.com/grunch/caracas/actions/runs/53130532556) publicó [190a2abd](https://github.com/grunch/caracas/commit/190a2abd4d78ba189a36067c129315fd2ad80830). El módulo servido por [caracas.city](https://caracas.city/) fue `main-DjLOeSP5.js`. El manifiesto coincidió byte a byte con el [release completo](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a) identificado abajo.
 
-Se mantiene el piloto habitual de 1911. Para ver personas articuladas en las seis épocas, abrir el [ensayo](https://caracas.city/?detalleZona=1&ensayoEpocas), elegir Alto, entrar en color y caminar hasta estar a unos tres metros de una persona. El vestuario cambia desde 1889 aunque la figura siga siendo simple. El selector respeta el límite del equipo.
+En 190a2abd se mantenía el piloto habitual de 1911. Para ver personas articuladas en las seis épocas, abrir el [ensayo](https://caracas.city/?detalleZona=1&ensayoEpocas), elegir Alto, entrar en color y caminar hasta estar a unos tres metros de una persona. El vestuario cambia desde 1889 aunque la figura siga siendo simple. El selector respeta el límite del equipo.
 
 ### Pruebas del sitio publicado
 
@@ -72,7 +153,7 @@ El [despliegue posterior de 065b8299](https://github.com/grunch/caracas/actions/
 
 ### Personas en Alto
 
-En la visita habitual, [el visor limita las articulaciones a 1911](../../src/graficos/habitantes.js#L194). En 1889 ya cambia [el atuendo de algunos peatones](../../src/graficos/figuras.js#L12). Elegir Alto permite ver más detalle dentro de la cobertura de cada época. Para probar la ampliación, abrir el ensayo, elegir Alto y color y acercarse a pie a los ocupantes de la plaza o el mercado. La carga se inicia cuando [una figura visible alcanza 100 píxeles de altura](../../src/graficos/habitantes.js#L302).
+En 4ca5a1fe, [el visor limitaba las articulaciones a 1911](https://github.com/grunch/caracas/blob/4ca5a1fe/src/graficos/habitantes.js#L194). En 1889 ya cambia [el atuendo de algunos peatones](../../src/graficos/figuras.js#L12). Elegir Alto permite ver más detalle dentro de la cobertura de cada época. Para probar la ampliación, abrir el ensayo, elegir Alto y color y acercarse a pie a los ocupantes de la plaza o el mercado. La carga se inicia cuando [una figura visible alcanza 100 píxeles de altura](https://github.com/grunch/caracas/blob/4ca5a1fe/src/graficos/habitantes.js#L302).
 
 En producción, Chromium 159 con RTX 2060, 1280 × 800 y Alto efectivo, se contaron las figuras articuladas visibles con la cámara a unos tres metros de un ocupante. Se adelantó la ola y el reloj siguió en marcha. Los números dependen del encuadre y del instante.
 

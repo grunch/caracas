@@ -12,13 +12,13 @@ Ejecutar `npx vitest run tests/unit/limites-detalle.test.js` y `npx playwright t
 
 | Equipo y navegador | Evidencia disponible | Recomendación para ampliar |
 |---|---|---|
-| Chromium con RTX 2060 | [24 recorridos de cinco minutos](serie-escritorio.md) y [prueba de promoción](estado-produccion.md) | Mantener el ensayo en este equipo |
+| Chromium con RTX 2060 | [24 recorridos de cinco minutos](serie-escritorio.md) y [prueba de promoción](estado-produccion.md) | [Inicio gradual hasta Medio en Linux con el perfil aprobado](equipos.md) |
 | Chromium por software | Lógica y límites | Bajo |
 | Android modesto y reciente | Pendiente en equipos físicos | Bajo |
 | Safari móvil | Pendiente en equipo físico | Bajo |
 | Gráficos integrados y otros navegadores de escritorio | Sin serie térmica | Bajo |
 
-Los recorridos con capacidades simuladas prueban el cambio de nivel. No acreditan fluidez. El selector existente de #1206 mantiene su política durante la evaluación. Conservar la ampliación por épocas fuera del inicio común. Si aumenta el coste, desactivar las familias por separado y repetir la misma cámara antes de asignar la causa.
+Los recorridos con capacidades simuladas prueban el cambio de nivel. No acreditan fluidez. Fuera del [perfil validado](equipos.md) sigue el inicio de #1206 y la cobertura habitual de 1911. Las recomendaciones de Bajo para otros equipos son una alternativa de menor coste. El selector conserva el techo de cada equipo. Si aumenta el coste, desactivar las familias por separado y repetir la misma cámara antes de asignar la causa.
 
 ## Memoria de las sombras y del paseo
 

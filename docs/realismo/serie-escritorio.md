@@ -162,3 +162,44 @@ En cada visita se cruzaron los intervalos de `cuadros` de más de 250 ms con las
 Automático mantuvo Alto en las seis visitas. El p50 por visita fue de 16,7 ms, el p90 de 18,9 a 19,3 ms y el p99 de 20,9 a 21,9 ms. El p90 del último minuto no superó 19,4 ms. Con detalle, el primer contacto tardó entre 6087 y 6754 ms. La tarjeta osciló entre 49 y 56 °C durante los recorridos. Al incluir los arranques, la mínima fue de 48 °C. El [contraste con V00](balance-v00.md) mide cuadros sin límite de refresco. Sus tiempos no son comparables directamente con los intervalos de este recorrido.
 
 Se mantienen las ventanas de ajuste y la alternativa Bajo. La serie respalda el ensayo en este escritorio. No certifica navegadores de teléfono, gráfica integrada ni la activación general de Automático.
+
+## Visita habitual en las seis épocas
+
+Se midió el código del visor de [#1255](https://github.com/grunch/caracas/pull/1255), compilado en `6b5c5a00` y cotejado con [f9596400](https://github.com/grunch/caracas/commit/f959640001bd3ad1ed636de57d4111b42a3c9ada). Los archivos de ejecución coinciden. Linux, RTX 2060, Chromium 159.0.8154.6, 1280 × 800, color, release completo datos-2026-12-30-de0e94a. La [prueba de seis épocas en producción](estado-produccion.md#sitio-publicado-tras-1255) se hizo aparte. El recorrido sostenido alterna 1911 y 1946 en el sitio compilado localmente.
+
+Con el [procedimiento de medición](uso-sostenido.md) se ejecutó `node tests/e2e/uso-sostenido.mjs http://localhost:5301/ resultados auto,bajo,medio,alto 3 300 habitual`. Cada par corresponde a un contexto nuevo y a otra pestaña en ese mismo contexto. Se registró la primera figura desde el inicio de navegación, salvo en Bajo, donde el observador la omite. El ascenso a Medio se mide desde el comienzo del recorrido. Los intervalos incluyen la carga y las esperas del navegador. Se expresa el tiempo en ms.
+
+En la segunda vuelta de Bajo la visita caliente agotó 120 s al esperar el fin de la ola de 1946. Coincidió con valores del 100 % de utilización de la GPU. No se aisló la causa. Se descartó ese par, incluida la visita fría, y se conservaron los primeros cinco pares completos. Se repitió el par de Bajo y se completaron los restantes con el mismo guion, un ajuste y una vuelta por proceso en carpetas separadas, sin cambiar el plazo. El número de vuelta de la tabla indica el orden de los pares por ajuste. Los reintentos quedaron separados de la prueba del sitio desplegado.
+
+Las columnas inicial y final dan el p90 del primer y del último minuto. El recuento sobre 33,34 ms incluye las pausas superiores a 250 ms. La columna de cambio cuenta cuántas de esas pausas cayeron entre las muestras que encierran el primer paso de 1911 a 1946, incluida la recolocación de la cámara. Los bytes son el máximo del detalle de zona observado al soltar cada tecla.
+
+| Ajuste | Vuelta | Caché | Efectivo | A Medio | Primera figura | p50 | p90 | p99 | Inicial | Final | >33,34 | Pausas | Cambio | Bytes |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| alto | 1 | caliente | alto | — | 5983 | 16,7 | 19,1 | 21,4 | 18,9 | 19 | 27 | 2 | 2 | 466784 |
+| alto | 1 | fría | alto | — | 6436 | 16,7 | 19,2 | 21,6 | 19,1 | 19,2 | 27 | 2 | 2 | 466784 |
+| auto | 1 | caliente | bajo → medio | 24106 | 31566 | 16,7 | 19,1 | 21,2 | 18,9 | 19,1 | 31 | 2 | 2 | 312806 |
+| auto | 1 | fría | bajo → medio | 27106 | 37600 | 16,7 | 19 | 21,1 | 18,8 | 19 | 28 | 2 | 2 | 312806 |
+| bajo | 1 | caliente | bajo | — | — | 16,7 | 18,9 | 20,8 | 18,8 | 18,8 | 24 | 2 | 2 | 0 |
+| bajo | 1 | fría | bajo | — | — | 16,7 | 18,8 | 20,6 | 18,6 | 18,8 | 26 | 2 | 2 | 0 |
+| medio | 1 | caliente | medio | — | 6000 | 16,7 | 19 | 21,1 | 18,9 | 19 | 30 | 2 | 2 | 312806 |
+| medio | 1 | fría | medio | — | 6236 | 16,7 | 19 | 21,1 | 18,9 | 18,9 | 29 | 2 | 2 | 312806 |
+| alto | 2 | caliente | alto | — | 6212 | 16,7 | 19,2 | 21,6 | 19 | 19,1 | 30 | 2 | 2 | 466784 |
+| alto | 2 | fría | alto | — | 6917 | 16,7 | 19,1 | 21,5 | 19 | 19,1 | 30 | 2 | 2 | 466784 |
+| auto | 2 | caliente | bajo → medio | 24106 | 31351 | 16,7 | 19,1 | 21,5 | 18,9 | 19,2 | 28 | 2 | 2 | 312806 |
+| auto | 2 | fría | bajo → medio | 15101 | 30413 | 16,7 | 19 | 21,3 | 18,9 | 19 | 31 | 2 | 2 | 312806 |
+| bajo | 2 | caliente | bajo | — | — | 16,7 | 18,9 | 20,9 | 19 | 18,9 | 25 | 2 | 2 | 0 |
+| bajo | 2 | fría | bajo | — | — | 16,7 | 19 | 21,2 | 18,8 | 19 | 26 | 2 | 2 | 0 |
+| medio | 2 | caliente | medio | — | 6343 | 16,7 | 19,2 | 21,7 | 19,2 | 19,3 | 30 | 2 | 2 | 312806 |
+| medio | 2 | fría | medio | — | 6969 | 16,7 | 19,1 | 21,3 | 18,9 | 19,1 | 29 | 2 | 2 | 312806 |
+| alto | 3 | caliente | alto | — | 7670 | 16,7 | 19,4 | 45,6 | 19,4 | 19,5 | 242 | 8 | 2 | 466784 |
+| alto | 3 | fría | alto | — | 7070 | 16,7 | 19,3 | 24,9 | 19 | 19,6 | 133 | 2 | 2 | 466784 |
+| auto | 3 | caliente | bajo → medio | 24102 | 31595 | 16,7 | 19,1 | 21,6 | 18,9 | 19 | 29 | 2 | 2 | 312806 |
+| auto | 3 | fría | bajo → medio | 15064 | 30876 | 16,7 | 19 | 21,4 | 18,9 | 19,1 | 32 | 2 | 2 | 312806 |
+| bajo | 3 | caliente | bajo | — | — | 16,7 | 18,9 | 20,7 | 18,8 | 18,9 | 27 | 2 | 2 | 0 |
+| bajo | 3 | fría | bajo | — | — | 16,7 | 19 | 21,1 | 18,9 | 18,9 | 23 | 2 | 2 | 0 |
+| medio | 3 | caliente | medio | — | 6711 | 16,7 | 19,7 | 23,9 | 19 | 19,1 | 35 | 3 | 2 | 312806 |
+| medio | 3 | fría | medio | — | 7033 | 16,7 | 19,3 | 24,5 | 19,1 | 20 | 127 | 3 | 2 | 312806 |
+
+Las 24 visitas incluidas terminaron sin errores de página. Automático ascendió una sola vez a Medio en cada visita, a los 15,06–27,11 s. El p50 fue de 16,7 ms y los p90 de visita estuvieron entre 18,8 y 19,7 ms. Los máximos de detalle fueron 0 bytes en Bajo, 312 806 en Medio y Automático y 466 784 en Alto. Las 1602 lecturas de temperatura de la GPU a intervalos de cinco segundos dieron de 49 a 67 °C. Incluyen arranques y el intento interrumpido. Hubo carga concurrente en la GPU durante parte de la serie.
+
+De las 56 pausas mayores de 250 ms, 48 coincidieron con el primer cambio de año, dos por visita. En la tercera vuelta de Medio se registraron además 316 ms durante 1911 en frío y 586 ms al volver a 1911 en caliente. Las otras seis se concentraron entre los segundos 158 y 164 de la última visita caliente de Alto, al pasar a 1946 y justo después. En esa visita el p99 llegó a 45,6 ms. No se atribuyen las pausas a una familia concreta sin aislarla. Se conserva Alto manual y la alternativa Bajo. La serie no certifica teléfonos ni GPU integrada.
