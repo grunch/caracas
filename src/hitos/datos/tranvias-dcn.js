@@ -66,6 +66,6 @@ export const tranviasDCN = Object.freeze({
     'Cilento no fecha cada recorrido. El DCN fija las calles. El trazado de 1936 es probable y su continuidad en 1946 es provisional.',
     'El plano de Sosa es una vista pictórica de entre julio de 1936 y octubre de 1937. Dice por qué calles iban las líneas, no la posición de los rieles, que se ponen en el centro de la calle del DCN. No se dibujan el túnel de Roca Tarpeya ni la vía a El Valle más allá de El Rincón.',
     'Catia pasó a trolebús en 1938 y San José a autobús hacia el mismo año, según Morrison, que en San José lo deduce de una postal. El Paraíso cerró en 1941. En 1946 se mantiene el tramo común hasta Jesús por la línea de Palo Grande.',
-    'No se sitúan postes, cambios ni terminales exactos sin evidencia localizable. Los límites de cada eje se explican en docs/tranvias-dcn.md.',
+    'No se sitúan cambios ni terminales exactos sin evidencia localizable. Los postes van solo donde una postal los muestra (src/hitos/datos/tendido-tranvia.js). Los límites de cada eje se explican en docs/tranvias-dcn.md.',
   ],
 })

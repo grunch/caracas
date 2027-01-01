@@ -132,4 +132,4 @@ el sur. La línea al Matadero y la de El Valle hasta El Rincón salen del [plano
 - Una reproducción de la guía de 1933 con resolución suficiente para separar el signo de tranvía del de autobús, o la
   edición de la guía que cita Morrison. Con ella, la red de 1936 se podría leer de su leyenda.
 - El *Anuario Estadístico* (1937–1946), para saber qué líneas corrían en 1946.
-- Los apartaderos, la cochera n.º 39, los postes y la catenaria.
+- Los apartaderos y la cochera n.º 39. Los postes y la catenaria se dibujan [donde una postal los muestra](tranvias-dcn.md#postes-y-catenaria), no en esta línea.

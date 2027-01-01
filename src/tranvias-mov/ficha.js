@@ -76,8 +76,8 @@ function parrafoDelCoche(traccion, corre) {
       + 'las medidas, las proporciones y los colores no tienen fuente.'
   }
   return `${sujeto} un coche de tranvía eléctrico con pértiga. Es ilustrativo: un coche estándar de su época, `
-    + 'no un vehículo concreto; las medidas, las proporciones y los colores no tienen fuente. La catenaria no se dibuja: '
-    + 'el plano solo marca el signo de la vía.'
+    + 'no un vehículo concreto; las medidas, las proporciones y los colores no tienen fuente. El hilo solo se dibuja '
+    + 'donde una postal lo muestra; el plano marca la vía, no los postes.'
 }
 
 function parrafoDelMovimiento() {
