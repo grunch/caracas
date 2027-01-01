@@ -813,7 +813,7 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 | T82.V12.2 | Agilizar la primera entrada en 1946 | T82.V12.1 | Reducir en al menos 75 % las pausas de más de 250 ms | ✅ PR #1259. [Medición](../docs/realismo/fluidez.md) |
 | T82.V12.3 | Reducir el uso de memoria en 1772 | T82.V12.2 | Seis visitas seguidas dentro de 270 MB | ✅ PR #1260. [Medición](../docs/realismo/fluidez.md) |
 | T82.V12.4 | Mejorar el giro en el centro de 1772 | T82.V12.3 | p90 de hasta 8,95 ms sin perder detalle | ✅ PR #1261. [Medición](../docs/realismo/fluidez.md) |
-| T82.V12.5 | Repetir diez ciclos de cambio y retirada por ajuste | T82.V12.4 | Sin acumulación de recursos, duplicados ni pérdida de cámara | ⏳ |
+| T82.V12.5 | Repetir diez ciclos de cambio y retirada por ajuste | T82.V12.4 | Sin acumulación de recursos, duplicados ni pérdida de cámara | ✅ PR #1262. [Medición](../docs/realismo/fluidez.md) |
 | T82.V12.6 | Verificar el sitio publicado y documentar el balance | T82.V12.5 | 144 combinaciones, 24 visitas sostenidas y control visual | ⏳ |
 
 ## Riesgos que el plan vigila

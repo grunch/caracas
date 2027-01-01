@@ -65,3 +65,18 @@ Se siguió el [método del giro](limites.md) con una página a la vez, Chromium 
 La primera serie quedó 0,10 ms por encima de la meta. Al repetir el ensayo completo y juntar los 48 bloques se obtuvo **8,90 ms** en 1772. El margen de 0,05 ms es menor que la variación entre series. No se puede garantizar el límite en cada giro.
 
 El medidor corto pasó de 1 548 368 a 1 430 096 triángulos en el centro de 1772 y de 3 795 997 a 3 677 725 en 1946. Las estimaciones de memoria gráfica permanecieron en 441,5 y 591,9 MB. En Alto, con semilla 1101 y 1280 × 800, ocho de las nueve parejas coincidieron píxel a píxel. En La Torre de 1843 ([antes](../capturas/fluidez-v12/1843-torre-antes.png) y [después](../capturas/fluidez-v12/1843-torre-despues.png)) cambiaron cuatro píxeles de 1 024 000, con una diferencia máxima de 1 sobre 255 por canal.
+
+## Diez vueltas por ajuste
+
+Con la compilación de producción y el mismo equipo, ejecutar `node tests/e2e/ciclos-paseo.mjs http://localhost:5311/`. Se abre un contexto por ajuste con movimiento reducido. En cada vuelta se baja a pie a la plaza en 1911, se pulsa 1946, se vuelve a 1911 y se sale al valle a 2500 m. Se comprueban la posición y los dos ángulos en ambos cambios, las filas de pose de los paseantes visibles, los bytes del detalle y los contadores de WebGL al salir.
+
+Las cargas diferidas continuaron tras la primera retirada. En la prueba inicial el contador de geometrías pasó de 449 a 597. La preparación admite hasta diez vueltas y exige tres salidas consecutivas con el mismo número de geometrías y texturas. A partir de ahí, ninguna de las diez salidas medidas puede superar esa referencia.
+
+| Ajuste | Efectivo en la plaza | Vueltas de preparación | Bytes de detalle en la plaza | Geometrías al salir | Texturas al salir |
+|---|---|---:|---:|---:|---:|
+| Auto | Bajo | 7 | 0 | 597 | 27 |
+| Bajo | Bajo | 7 | 0 | 597 | 27 |
+| Medio | Medio | 7 | 248 984 | 597 | 28 |
+| Alto | Alto | 6 | 300 530 | 597 | 28 |
+
+Las 40 retiradas dejaron el detalle a cero, sin filas activas ni bytes de paseo. Se mantuvo la cámara a pie en los 80 cambios de año y no se duplicaron filas. Auto permaneció en Bajo en este recorrido sin marcha sostenida. Los contadores cubren los recursos de Three.js y del paseo. No miden la memoria residente del navegador.
