@@ -25,6 +25,7 @@ test('las utilidades de geometría ya precargadas comparten la descarga del núc
   const ruta = '/proyecto/node_modules/three/'
   const grupo = grupos.find(g => g.test.test(ruta + 'build/three.core.js'))
   expect(grupo?.includeDependenciesRecursively).toBe(false)
+  expect(grupo.test.test(ruta + 'build/three.module.js')).toBe(true)
   expect(grupo.test.test(ruta + 'examples/jsm/utils/BufferGeometryUtils.js')).toBe(true)
   expect(grupo.test.test(ruta + 'examples/jsm/loaders/GLTFLoader.js')).toBe(false)
   expect(grupo.test.test('/proyecto/src/hitos/material.js')).toBe(false)

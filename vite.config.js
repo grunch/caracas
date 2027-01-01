@@ -45,6 +45,12 @@ export default defineConfig({
           name: 'escena',
           includeDependenciesRecursively: false,
           test: /\/src\/(alzado|ciudad|color-calle|relieve|calidad|luz|shader\/(epocas|sombra|suelo-manzanas|firmes|calles|hoy)|graficos\/detalle-medio|hitos\/(material|lienzo|suprimir|datos\/fases-geometricas))\.js$/,
+        }, {
+          // Los tres ya se precargan en la portada. Compartir gzip sin incluir
+          // otros complementos de Three ni mezclar su caché con la ciudad.
+          name: 'three',
+          includeDependenciesRecursively: false,
+          test: /\/three\/(build\/three\.(core|module)|examples\/jsm\/utils\/BufferGeometryUtils)\.js$/,
         }] },
         entryFileNames: (trozo) => (trozo.name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
       },
