@@ -67,7 +67,26 @@ No se dibujan los apartaderos, las curvas de la Estación Caracas ni el túnel d
 
 ### Postes y catenaria
 
-Las postales que reproduce [Morrison](https://tramz.com/ve/cs/cs.html) muestran postes a un lado con ménsula en la plaza Bolívar, el Puente de Hierro, la Estación Caracas y Las Flores. Casi ninguna tiene fecha y ninguna permite medir la separación. Se mantiene solo el [tendido esquemático](../src/hitos/datos/corredores.js) del acceso al Hospital Vargas. Para extenderlo haría falta una serie de fotos fechadas de una misma calle o el plano de la compañía.
+Las postales que reproduce [Morrison](http://www.tramz.com/ve/cs/css.html) muestran el mismo apoyo en cuatro lugares: un
+poste a un lado de la vía, una ménsula con tirante sobre ella y dos hilos. El tendido se dibuja en esos cuatro lugares
+([`tendido-tranvia.js`](../src/hitos/datos/tendido-tranvia.js)), sobre los rieles que el sitio ya traía en cada época.
+
+| Lugar | Postal | Qué fija el lado de los postes | Épocas |
+|---|---|---|---|
+| Plaza Bolívar | [cs07](http://www.tramz.com/ve/cs/cs07.jpg), coches nuevos en servicio, hacia 1908 | Van junto al edificio, no junto a los árboles de la plaza. El pie no dice qué esquina: se dibuja de Las Gradillas a Las Monjas, del lado edificado | 1911, 1936 y 1946 |
+| Calle de la Estación Caracas | [cs12](http://www.tramz.com/ve/cs/cs12.jpg), sin fecha | Al fondo está la Academia Militar, al oeste de la calle: la postal mira al oeste y los postes van al norte | 1911, 1936 y 1946 |
+| Puente de Hierro | [cs09](http://www.tramz.com/ve/cs/cs09.jpg), sin fecha | Morrison dice que mira al norte: van al este | 1911 y 1936. El puente se demolió en 1937 |
+| Las Flores | [cs28](http://www.tramz.com/ve/cs/cs28.jpg), publicada en 1937 | Morrison dice que mira al norte desde el portal del túnel: van al oeste de la curva | 1936 y 1946 |
+
+Son estimados la separación (vanos de 11 a 23 m), las alturas (hilo a 5,4 m y poste de 7 m), los grosores y el largo de
+cada tramo. Que el tendido siguiera en 1936 y 1946 se infiere de que esas líneas seguían siendo eléctricas. En Las Flores
+el tramo empieza pasada la bifurcación de El Paraíso. En el puente el hilo sigue el eje del tablero, y los rieles se
+apartan de él hasta 1,05 m en 1911 y 1,55 m en 1936.
+
+Toda la red eléctrica tuvo hilo, pero en el resto no consta de qué colgaba. En la oficina de la avenida Este
+([cs14](http://www.tramz.com/ve/cs/cs14.jpg)) un tirante sale de la fachada, sin poste. Por eso no se extiende a las
+demás calles. Se mantiene el [tendido esquemático](../src/hitos/datos/corredores.js) del acceso al Hospital Vargas, que
+es anterior y no tiene postal. Las imágenes son solo de consulta: Morrison reserva todos los derechos.
 
 ### Qué se buscó sin resultado
 
@@ -113,8 +132,8 @@ En los ejes de Sosa, `tools/medir-paso.mjs` da estos metros de eje ocupados por 
 La tabla es de los datos publicados el 23-12-2026. Lo que se hizo con esos tramos va en
 [la sección siguiente](#las-calles-que-tapaba-el-modelo).
 
-Se conserva el suelo y no se retiran solares enteros. Faltan posiciones y medidas para modelar postes,
-catenaria y apartaderos. Para las cocheras véase [la ficha de integración](cocheras-tranvia-integracion.md).
+Se conserva el suelo y no se retiran solares enteros. Faltan posiciones y medidas para modelar los apartaderos.
+Para las cocheras véase [la ficha de integración](cocheras-tranvia-integracion.md).
 
 ## Las calles que tapaba el modelo
 
@@ -250,7 +269,7 @@ control en cada cuadra ocupada, o un plano de la época a mayor escala.
 
 | Falta | Qué se buscó | Qué haría falta |
 |---|---|---|
-| Postes y catenaria | Las postales de Morrison: [arriba](#postes-y-catenaria) | Una serie de fotos fechadas de una misma calle o el plano de la compañía |
+| Postes y catenaria fuera de los cuatro lugares con postal | Las postales de Morrison: [arriba](#postes-y-catenaria) | Una serie de fotos fechadas de una misma calle o el plano de la compañía |
 | Apartaderos | Cilento nombra cuadras con «desvío» y Sosa los pinta, sin largo ni lado medibles. En [La Pastora](tranvia-la-pastora.md#el-regreso-mismas-calles-con-apartaderos) están las citas | Un plano de vía o una foto fechada que muestre las agujas de cada cuadra |
 | Líneas en servicio en 1946 | El *Anuario Estadístico* de 1937 a 1946 y la guía de 1933: [arriba](#qué-se-buscó-sin-resultado) | Las tablas de tranvías del *Anuario* o un plano de rutas de 1942 a 1947 |
 | Cochera n.º 39 de 1889 | Las 73 manchas rosadas de más de 100 m² del plano de Mestre: [cocheras](cocheras-tranvia-integracion.md#lo-que-no-se-encontró-límites) | Una fuente que la ubique o un plano de 1882 a 1906 que cubra Palo Grande |

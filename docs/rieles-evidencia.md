@@ -196,8 +196,9 @@ De las correcciones 1, 2 y 4 queda lo que cada una dice como pendiente.
 El edificio de pasajeros de Caño Amarillo se levanta desde #563 con la planta del plano de 1936 (en 1889 y 1911, 4 m más corta por el oeste, con el largo de la barra roja de Razetti) y alturas estimadas
 sobre una foto de hacia 1890–1896, y el de Santa Rosa desde #564 con la planta de cada plano y alturas estimadas sobre
 una postal de 1915 ([`estaciones-integracion.md`](estaciones-integracion.md)). La de Palo Grande queda sin modelo: **no hay estudio en Miraflores** ni fuente para sus volúmenes (los planos dan galpones en planta, sin
-alturas ni fachadas). Los postes y la catenaria solo se dibujan, de forma esquemática, en el acceso al Hospital Vargas
-(`src/hitos/datos/corredores.js`): las postales de Morrison prueban puntos sueltos, casi todas sin fecha.
+alturas ni fachadas). Los postes y la catenaria se dibujan en los
+cuatro lugares donde una postal de Morrison los muestra ([lectura](tranvias-dcn.md#postes-y-catenaria)) y, de forma
+esquemática, en el acceso al Hospital Vargas (`src/hitos/datos/corredores.js`).
 
 ## Estado de los criterios
 
@@ -438,7 +439,7 @@ No existe en 1889. En 1911 la red eléctrica ya llega a las tres estaciones, y e
 
 - Qué línea, y de qué empresa, recorre cada calle: el plano de 1911 dibuja la red sin nombres; la fuente nombra destinos (El Valle, Cementerio, El Paraíso, Catia, Parque Carabobo, Sabana Grande, Petare, Los Chorros) y dice que la guía de 1933 muestra once líneas.
 - Qué líneas quedaban en 1946 y en el cierre: el plano de 1946 no deja leerlas. Haría falta el Anuario Estadístico de 1937 a 1946 que cita Morrison.
-- Dónde había catenaria y postes, calle por calle: las postales que reproduce Morrison los muestran en puntos sueltos, casi todas sin fecha, y no dan la separación.
+- Dónde había catenaria y postes, calle por calle: las postales que reproduce Morrison los muestran en la Plaza Bolívar, la calle de la Estación Caracas, el Puente de Hierro y Las Flores, donde el sitio los dibuja; en las demás calles no consta si el hilo colgaba de postes o de las fachadas, y ninguna postal da la separación.
 - La huella de la cochera de la avenida Este en 1936: el plano de 1919 y el de Sosa la nombran y la sitúan entre Puente Anauco y Paradero, sin un contorno medible.
 - El plano de Razetti de 1929, que según Morrison dibuja las líneas y el túnel de Roca Tarpeya: no está en el catálogo. La única copia encontrada en línea mide 1600 × 1170 px (guiaccs.com) y no deja leer la leyenda.
 
