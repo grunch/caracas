@@ -8,7 +8,7 @@ import { HITOS_LIVIANOS } from '../../src/hitos/livianos.js'
 import { HITOS_CON_HUELLAS } from '../../src/hitos/huellas.js'
 import {
   CAMPOS_LIVIANOS, CAMPOS_HUELLAS, CAMPOS_AL_ABRIR, CAMPOS_CON_HUELLAS, LIVIANOS_AL_ABRIR, LIVIANOS_CON_HUELLAS,
-  livianoDe, hitosLivianosDeJSON, codigoDeHitosLivianos,
+  livianoDe, seLeeAlAbrir, hitosLivianosDeJSON, codigoDeHitosLivianos,
 } from '../../src/hitos/livianos-lib.js'
 import { hitosLivianosVite } from '../../tools/rendimiento/hitos-livianos-vite.mjs'
 import { zonasDeSupresion } from '../../src/hitos/suprimir.js'
@@ -50,8 +50,8 @@ describe('livianoDe', () => {
 })
 
 describe('HITOS_LIVIANOS', () => {
-  test('un liviano por hito, en el mismo orden, sin partes', () => {
-    expect(HITOS_LIVIANOS.map((h) => h.id)).toEqual(HITOS.map((h) => h.id))
+  test('un liviano por cada hito que la página lee al abrir, en el mismo orden, sin partes', () => {
+    expect(HITOS_LIVIANOS.map((h) => h.id)).toEqual(HITOS.filter(seLeeAlAbrir).map((h) => h.id))
     expect(HITOS_LIVIANOS.every((h) => !('partes' in h))).toBe(true)
     expect(Object.isFrozen(HITOS_LIVIANOS)).toBe(true)
   })
@@ -81,6 +81,27 @@ describe('HITOS_LIVIANOS', () => {
     ]
     const ahora = suelosDelShader(HITOS_LIVIANOS).map(({ h, ...z }) => ({ id: h.id, ...z }))
     expect(ahora).toEqual(antes)
+  })
+})
+
+describe('seLeeAlAbrir: un hito que no es un lugar no se baja al abrir', () => {
+  const pieza = { id: 'pieza', nombre: 'Pieza', x: 1, y: 2, eje: [1, 0], nace: 1, muere: 0, enBuscador: [] }
+
+  test('sin lugares en el buscador, terraza ni suelo propio, no se lee', () => {
+    expect(seLeeAlAbrir(pieza)).toBe(false)
+  })
+
+  test('se lee si es un lugar, o si trae terraza o suelo propio', () => {
+    const { enBuscador, ...lugar } = pieza
+    expect(seLeeAlAbrir(lugar)).toBe(true)
+    expect(seLeeAlAbrir({ ...pieza, enBuscador: [{ id: 'l', nombre: 'L', x: 1, y: 2 }] })).toBe(true)
+    for (const campo of ['terraza', 'sueloPropio', 'sueloPropioPorEpoca']) expect(seLeeAlAbrir({ ...pieza, [campo]: [] })).toBe(true)
+  })
+
+  test('el módulo del build tampoco lo lleva, y las huellas sí', () => {
+    const lugar = { ...pieza, id: 'lugar', enBuscador: undefined }
+    expect(codigoDeHitosLivianos([lugar, pieza])).not.toContain('pieza')
+    expect(codigoDeHitosLivianos([lugar, pieza], LIVIANOS_CON_HUELLAS)).toContain('pieza')
   })
 })
 

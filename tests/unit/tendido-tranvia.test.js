@@ -8,6 +8,8 @@ import { EJES } from '../../src/hitos/datos/tranvias-vias.js'
 import { ejesDCN } from '../../src/hitos/datos/tranvias-dcn.js'
 import { HILO, apoyosDeEje } from '../../src/hitos/tendido-tranvia.js'
 import { puntoEnPoligono } from '../../src/hitos/suprimir.js'
+import { HITOS_LIVIANOS } from '../../src/hitos/livianos.js'
+import { lugaresBase } from '../../src/buscador/lugares-base.js'
 
 const METRO = 0.5
 const viven = (cosas, epoca) => cosas.filter((c) => c.nace <= epoca && (!c.muere || epoca < c.muere))
@@ -101,6 +103,14 @@ describe('los apoyos se reparten por el largo del eje, no por sus vértices', ()
   it('rechaza un eje sin largo o un vano que no es positivo', () => {
     expect(() => apoyosDeEje([[1, 1], [1, 1]], 25)).toThrow(/sin largo/)
     expect(() => apoyosDeEje([[0, 0], [9, 0]], 0)).toThrow(/vano/)
+  })
+})
+
+describe('el buscador', () => {
+  it('no ofrece los postes como si fueran lugares', () => {
+    const ids = new Set(tendidoTranvia.map((h) => h.id))
+    expect(lugaresBase(HITOS).filter((l) => ids.has(l.id))).toEqual([])
+    expect(HITOS_LIVIANOS.filter((h) => ids.has(h.id))).toEqual([])
   })
 })
 
