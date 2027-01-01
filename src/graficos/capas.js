@@ -5,21 +5,22 @@ import { instalarAgua } from './riberas.js'
 import { instalarLuz, gradacion, gradacionFisica } from './iluminacion.js'
 import { ampliarBosque, paisaje } from './vegetacion.js'
 import { instalarPavimentos } from './pavimentos.js'
-import { despliegueLocal } from './despliegue.js'
+import { despliegueLocal, coberturaEpocas } from './despliegue.js'
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
 export async function cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, pedirCuadro, obtenerArboles }) {
   const { params, porSoftware } = equipo
   const despliegue = despliegueLocal(equipo, navigator.userAgentData, gpu)
+  const ampliar = coberturaEpocas(params, despliegue.validado)
   const graficos = elegirGraficos(params, minimo)
   const luz = usarLuzFisica(params, minimo) ? configurarSol(ciudad.U, sol) : null
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
   const atlas = conAcabados && !conTorre ? atlasDeVisita(liviano || porSoftware, pedirCuadro, luz) : null
-  if (luz) await import('./entorno-fisico.js').then(m => m.iluminar(renderer, ciudad, luz, atlas, params))
+  if (luz) await import('./entorno-fisico.js').then(m => m.iluminar(renderer, ciudad, luz, atlas, params, ampliar))
     .catch(error => console.warn('Sin entorno prefiltrado', error))
-  const opciones = { params, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
+  const opciones = { params, ampliar, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
   const [perfil, piloto, torre, arquitectura] = await Promise.all([
     graficos,
     graficos.detalleColonial ? import('../detalle-colonial.js')

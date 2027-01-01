@@ -8,9 +8,11 @@ En la barra, abrir **Gráficos** (nombre accesible «Calidad gráfica»). Elegir
 
 ## Dónde ver las personas articuladas
 
-En la visita habitual se ven cerca de la plaza en **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. Elegir Alto controla la calidad dentro de cada zona habilitada.
+En el [perfil validado](equipos.md) se ven en **1772, 1843, 1889, 1911, 1936 y 1946** sin parámetros de ensayo. Seleccionar color y Medio o Alto, entrar a pie en el mercado de 1772 o 1843 o en la plaza de los años posteriores y acercarse a unos tres metros. Comprobar el nivel activo en Gráficos. La carga comienza cuando una persona visible alcanza 100 píxeles de alto. El valle libera el detalle.
 
-Para verlas también en 1772 y 1843, abrir el [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas), elegir color y Alto y entrar a pie en el mercado. Acercarse a unos tres metros y comprobar el nivel efectivo en Gráficos. La carga comienza cuando una figura ocupa al menos 100 píxeles de alto. En la vista del valle se libera el detalle. El [recuento de producción](estado-produccion.md#personas-en-alto) compara los dos recorridos.
+En los demás equipos se conserva el piloto de **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. El [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) permite probar la ampliación dentro del límite del equipo. Las sombras locales siguen siendo optativas.
+
+Para comprobar el despliegue en el escritorio medido, ejecutar `node tests/e2e/visita-validada.mjs http://localhost:5301/ capturas`. El guion comprueba las figuras y los límites en Medio, Alto y Bajo y vuelve a 1843. Para comparar, servir por separado la compilación de [#1254](https://github.com/grunch/caracas/pull/1254) con los mismos datos y pasar su URL al guion actual. Si se sirve en el puerto 5302, ejecutar `node tests/e2e/visita-validada.mjs http://localhost:5302/ capturas-anteriores piloto`. El argumento `piloto` cambia lo que comprueba el guion. La cobertura depende de la versión servida.
 
 ## Despliegue de prueba
 
@@ -20,7 +22,7 @@ En una copia, compilar con `VITE_DETALLE=manual npm run build` para que Automát
 
 Para retirar la zona completa, compilar con `VITE_DETALLE=apagado`. Repetir `node tests/e2e/revertir-detalle.mjs carpeta-manual carpeta-apagado PUERTO` con dos salidas de Vite en carpetas distintas. El ensayo mantiene el origen, vuelve a navegar y verifica la elección guardada. La retirada requiere recibir la página nueva. Un equipo sin red puede seguir mostrando la copia anterior.
 
-Para aislar un problema usar `?detalleZona=0`, o activar el piloto con `?detalleZona=1` y añadir `&sinDetalle=hojas`, `&sinDetalle=personas` o `&sinDetalle=superficies`. Añadir `&ensayoEpocas` para la ampliación urbana y `&sombrasPaseo` para la proyección experimental. Explorar en color, a pie. Comparar el mismo banco a los 14 s en 1911. Consultar `lab.nivelDetalle`, `lab.ventanasDetalle()` y `lab.detallePlaza()` en la consola. El registro es local. La [revisión de la plaza](revision-plaza.md) recoge la comparación con la base.
+Para aislar un problema usar `?detalleZona=0`, o habilitar la zona con la cobertura del equipo mediante `?detalleZona=1` y añadir `&sinDetalle=hojas`, `&sinDetalle=personas` o `&sinDetalle=superficies`. En el escritorio validado se mantienen las seis épocas. En los demás equipos añadir `&ensayoEpocas` para ampliar la cobertura. Usar `&sombrasPaseo` para la proyección experimental. Explorar en color, a pie. Comparar el mismo banco a los 14 s en 1911. Consultar `lab.nivelDetalle`, `lab.ventanasDetalle()` y `lab.detallePlaza()` en la consola. El registro es local. La [revisión de la plaza](revision-plaza.md) recoge la comparación con la base.
 
 ## Mantenimiento
 

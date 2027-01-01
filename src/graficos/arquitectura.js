@@ -12,14 +12,14 @@ import { carpinteria } from './carpinteria.js'
 
 /** Conservar el piloto para tinta y comparaciones. En color usar un solo juego
  * de piezas para toda la ciudad, también en la cuadra de La Torre. */
-export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params}) {
+export function ampliarDetalle(piloto, {U, liviano, pedirCuadro, coords, params, ampliar}) {
   const { grupo } = piloto
   const copas=coords && !params?.getAll('sinDetalle').includes('hojas')
     ? crearCopas(grupo,coords.aMundo(plazaBolivar.x,plazaBolivar.y),
       Math.atan2(plazaBolivar.eje[1],plazaBolivar.eje[0]),U) : null
   const mobiliario=coords ? crearMobiliario(grupo,{coords,U,liviano}) : null
   const celdas = new Map(), visibles = new Map()
-  const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas:visibles}) : null
+  const habitantes=params ? crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampliar,celdas:visibles}) : null
   const { material,sombra } = materialesDePiezas(U,{value:0})
   let listo=false, ultimo='', pendientes=false
   const alcance=liviano?64:160
