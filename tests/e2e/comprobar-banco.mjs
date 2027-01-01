@@ -17,7 +17,7 @@ const browser = await chromium.launch({ args: argumentosDeChromium(process.argv.
 const p = await browser.newPage()
 try {
   for (const nivel of [1, 2])
-    for (const k of [1, 4, 6, 9]) {
+    for (const k of [1, 2, 4, 6, 9]) {
       const grupo = new Group(),
         cam = new PerspectiveCamera(60, 1, 0.1, 300)
       const modelo = crearPaseantes(grupo)

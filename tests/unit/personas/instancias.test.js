@@ -164,7 +164,7 @@ test('el pliegue de la ropa sigue las tablas por talla y se retira al dejar el b
   const { sentarse, prepararAsiento } = await import('../../../src/graficos/personas/asiento.js')
   const grupo = new Group(), cam = new PerspectiveCamera(60, 1, .1, 300)
   const modelo = crearPaseantes(grupo)
-  for (const nivel of [1, 2]) for (const k of [1, 4, 6, 9]) {
+  for (const nivel of [1, 2]) for (const k of [1, 2, 4, 6, 9]) {
     const a = { ...destinos(4)[0], k, tipo:'persona' }
     const visita = prepararAsiento(a)
     a.ruta = { visita }

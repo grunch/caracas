@@ -134,7 +134,7 @@ test('al dar la media vuelta la ropa y las rodillas quedan fuera del borde de la
   const banco = bancos[ruta.plaza.banco]
   const c = Math.cos(banco.giro), s = Math.sin(banco.giro)
   const borde = -bancoPlaza.fondoTabla / 2
-  for (const k of [6, 9, 1, 4]) for (const alto of [false, true]) {
+  for (const k of [6, 9, 2, 1, 4]) for (const alto of [false, true]) {
     const a = { ...ruta, k }
     const visita = prepararAsiento(a)
     a.ruta = { visita }
@@ -184,7 +184,7 @@ test('al dar la media vuelta la ropa y las rodillas quedan fuera del borde de la
 
 test('en los dos pasos hacia atrás queda un apoyo fijo y se verifica el camino hasta el asiento', async () => {
   const { prepararAsiento } = await import('../../../src/graficos/personas/asiento.js')
-  for (const k of [1, 4, 6, 9]) {
+  for (const k of [1, 2, 4, 6, 9]) {
     const a = { ...destinos(4)[0], k }
     const visita = prepararAsiento(a)
     a.ruta = { visita }
