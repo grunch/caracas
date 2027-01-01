@@ -76,7 +76,7 @@ export function crearDetalleDeHitos({ cerca, lejos, liviano = false }) {
         poner(reducida, nivel !== 'lejos')
         cambio = true
       }
-      return cambio
+      return lejos.actualizarLote?.(camara) || cambio
     },
   }
 }
