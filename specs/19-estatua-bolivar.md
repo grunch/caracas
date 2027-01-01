@@ -101,7 +101,7 @@ Va en bronce, sin los colores del decreto ni letras doradas, porque nada dice qu
 **Lo que se volvió a medir.** Dos fotos enseñan el escudo de canto: una del responsable, desde el nordeste, y la de Muago, desde el
 oeste. En ellas la cara del escudo es curva como el tambor, y el lema cuelga en una cinta propia, más afuera que las de los lados.
 El ancho, la punta y las cornucopias siguen donde estaban, con 1 a 3 cm de diferencia. La cara sale hasta 5 cm más por el centro, y
-por abajo el conjunto termina 5 cm más arriba. Lo hundido de los cuarteles es una estimación.
+por abajo el conjunto termina unos 4 cm más arriba. Lo hundido de los cuarteles es una estimación.
 
 ### Lo que se buscó
 

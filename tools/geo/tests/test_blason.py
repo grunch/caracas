@@ -34,6 +34,20 @@ def caja(h, u, z, sobre=0.0):
     return u[m].min(), u[m].max(), z[m].min(), z[m].max()
 
 
+def de_frente(v, c, u, z):
+    """Hasta dónde sale una malla en cada punto, vista desde atrás de la estatua."""
+    a, b, d = (v[np.vstack([c[:, :3], c[:, [0, 2, 3]]])[:, k]] * [-1, 1, 1] for k in range(3))
+    sale = np.full(len(u), -np.inf)
+    for (au, ay, az), (bu, by, bz), (du, dy, dz) in zip(a, b, d):
+        area = (bu - au) * (dz - az) - (du - au) * (bz - az)
+        if abs(area) < 1e-12:
+            continue
+        s, w = ((u - au) * (dz - az) - (du - au) * (z - az)) / area, ((bu - au) * (z - az) - (u - au) * (bz - az)) / area
+        m = (s >= -1e-9) & (w >= -1e-9) & (s + w <= 1 + 1e-9)
+        sale[m] = np.maximum(sale[m], (ay + s * (by - ay) + w * (dy - ay))[m])
+    return sale
+
+
 def lado(x):
     """De qué lado de quien mira desde atrás cae algo del modelo: +X, el este, es su izquierda."""
     return 'izquierda' if x.min() > 0 else 'derecha' if x.max() < 0 else 'los dos'
@@ -182,11 +196,11 @@ def test_la_chapa_es_delgada_y_lo_que_la_une_al_tambor_queda_detras_de_ella():
 def test_las_figuras_nacen_debajo_de_la_chapa_sin_dejar_rendija(nombre):
     v, c = pieza(nombre)
     u = -v[:, 0]
-    sobre = v[:, 1] - bl.cara(u) - bl.chapa(u, v[:, 2])
     lados = np.sort(np.stack([c, np.roll(c, -1, 1)], -1).reshape(-1, 2), 1)
     unicos, veces = np.unique(lados, axis=0, return_counts=True)
-    assert (sobre[np.unique(unicos[veces == 1])] < 0).all()
-    assert sobre.max() > .004
+    borde = np.unique(unicos[veces == 1])
+    assert (v[borde, 1] < de_frente(*pieza('chapa'), u[borde], v[borde, 2])).all()   # de la malla, no de la fórmula: se aparta de ella
+    assert (v[:, 1] - bl.cara(u) - bl.chapa(u, v[:, 2])).max() > .004
 
 
 @pytest.mark.parametrize('nombre', ['chapa', 'mieses', 'trofeos', 'caballo'])
@@ -195,3 +209,5 @@ def test_las_caras_miran_hacia_afuera(nombre):
     a, b = v[c[:, 1]] - v[c[:, 0]], v[c[:, 3]] - v[c[:, 0]]
     n = np.cross(a, b)
     assert np.median(n[:, 1]) > 0
+    lados = [tuple(p) for p in np.stack([c, np.roll(c, -1, 1)], -1).reshape(-1, 2).tolist()]
+    assert len(set(lados)) == len(lados)   # y cada una, hacia donde mira su vecina

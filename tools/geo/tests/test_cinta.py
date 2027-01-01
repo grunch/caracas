@@ -82,8 +82,8 @@ def test_los_cabos_de_las_ramas_se_cruzan_bajo_el_nudo():
 @pytest.mark.parametrize('nombre', ['lema', 'vueltas', 'fechas', 'colas', 'nudo'])
 def test_las_piezas_son_cerradas_y_miran_hacia_afuera(nombre):
     for v, caras in ci.piezas()[nombre]:
-        lados = np.array([sorted((c[i], c[(i + 1) % len(c)])) for c in caras for i in range(len(c))])
-        _, veces = np.unique(lados, axis=0, return_counts=True)
-        assert (veces == 2).all()   # sin huecos
+        lados = [(c[i], c[(i + 1) % len(c)]) for c in caras for i in range(len(c))]
+        assert len(set(lados)) == len(lados)   # cada cara mira hacia donde mira su vecina
+        assert {(b, a) for a, b in lados} == set(lados)   # y ninguna queda sin ella: sin huecos
         volumen = sum(np.dot(v[c[0]], np.cross(v[c[i]], v[c[i + 1]])) for c in caras for i in range(1, len(c) - 1)) / 6
         assert volumen > 0

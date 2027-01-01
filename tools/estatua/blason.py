@@ -288,6 +288,9 @@ def terreno(u, z):
 # ---- las mallas
 
 FIGURAS = {'mieses': mieses, 'trofeos': trofeos, 'caballo': caballo}
+# Cuánto entra en la chapa el borde de cada figura, para que no quede rendija. El suelo del caballo llega al pie del cuartel,
+# donde la malla de la chapa, que lleva pocos puntos, se aparta más de su fórmula
+HUNDE = {'mieses': .0014, 'trofeos': .0014, 'caballo': .0028}
 
 
 def cuadros(filas, columnas):
@@ -374,8 +377,8 @@ def alisar_borde(u, z, caras, veces=3):
     return p.T, vecinos[:, 0] > 0
 
 
-def malla_de_figura(figura, paso=PASO, hunde=.0014):
-    """Una figura recortada sobre la chapa. Su borde se hunde un poco en ella, para que no quede rendija."""
+def malla_de_figura(figura, hunde, paso=PASO):
+    """Una figura recortada sobre la chapa, con su borde hundido en ella."""
     U, Z = np.meshgrid(np.arange(-ANCHO, ANCHO + paso / 2, paso), np.arange(ALTO, PUNTA - paso / 2, -paso))
     hay = figura(U, Z) > 0
     celdas = cuadros(*hay.shape)
@@ -389,4 +392,4 @@ def malla_de_figura(figura, paso=PASO, hunde=.0014):
 
 def pieza(nombre):
     """Los vértices, en el marco del modelo, y las caras de la chapa o de una de las figuras."""
-    return malla_de_chapa() if nombre == 'chapa' else malla_de_figura(FIGURAS[nombre])
+    return malla_de_chapa() if nombre == 'chapa' else malla_de_figura(FIGURAS[nombre], HUNDE[nombre])

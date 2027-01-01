@@ -216,6 +216,10 @@ def principal(carpeta, estatua, *niveles):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     web = os.path.join(carpeta, 'web')
     os.makedirs(web, exist_ok=True)
+    if estatua == 'pedestal':   # antes de empezar: si fallara a la mitad quedarían un nivel nuevo y otro viejo
+        faltan = [n for n in niveles if n != 'lejos' and not os.path.exists(os.path.join(web, f'{n}-estatua.npz'))]
+        if faltan:
+            raise FileNotFoundError(f"falta la estatua ya reducida de {' y '.join(faltan)} en {web}: córrelo antes con el .npz de la estatua")
     pedestal.construir()
     letra = os.path.join(carpeta, 'RobotoSlab-Bold.ttf')
     placa.construir(letra)
