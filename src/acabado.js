@@ -13,7 +13,7 @@
  *   de ahí a la pantalla, píxel a píxel (sin filtro: no desenfoca la letra chica del plano).
  */
 import {
-  HalfFloatType, WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
+  HalfFloatType, RedFormat, WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
   Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, UnsignedShortType, SRGBColorSpace,
 } from 'three'
 import { crearMuestreo } from './muestreo.js'
@@ -164,7 +164,8 @@ export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, 
     const profundidad = new DepthTexture(n, n, TIPO_DE_PROFUNDIDAD_DE_SOMBRA)
     profundidad.compareFunction = LessEqualCompare // el shader la lee con sampler2DShadow: compara y filtra
     profundidad.minFilter = profundidad.magFilter = LinearFilter
-    const destino = new WebGLRenderTarget(n, n, { depthTexture: profundidad, minFilter: NearestFilter, magFilter: NearestFilter })
+    // Solo se consulta la profundidad. El color auxiliar en R8 ahorra 48 MiB a 4096² frente a RGBA8.
+    const destino = new WebGLRenderTarget(n, n, { format: RedFormat, depthTexture: profundidad, minFilter: NearestFilter, magFilter: NearestFilter })
     // el mapa existe (vacío: todo al sol) desde ya: los materiales lo tienen enlazado aunque todavía no se lea
     renderer.setRenderTarget(destino)
     renderer.clear()
