@@ -1,9 +1,11 @@
 """Las versiones livianas del monumento. Corre dentro de Blender:
 
   blender -b --python tools/estatua/aligerar.py -- <carpeta de trabajo> <estatua.npz> [cerca] [media] [lejos]
+  blender -b --python tools/estatua/aligerar.py -- <carpeta de trabajo> pedestal [cerca] [media]
 
 La carpeta trae la forma de la estatua, los dos relieves de la placa y la letra; deja en <carpeta>/web las mallas de cada
 nivel (.npz) y el relieve fino horneado (normales en el marco del objeto, .png). tools/estatua/empacar.py hace los archivos del sitio.
+Con «pedestal» solo rehace el pedestal y sus piezas: la estatua que ya está en <carpeta>/web se queda como está y solo da sombra.
 """
 import math
 import os
@@ -22,8 +24,14 @@ import pedestal  # noqa: E402
 import placa  # noqa: E402
 
 LADO_NORMALES = 1536
-CERCA = {'Estatua': 40000, 'yelmo': 5500, 'guirnalda': 4500, 'escudo': 10000, 'placa': 9000, 'letras este': 6500, 'letras oeste': 2900, 'dado': 5000}
-MEDIA = {'Estatua': 9000, 'yelmo': 700, 'guirnalda': 500, 'escudo': 1500, 'placa': 900, 'dado': 1500}
+# El escudo de atrás son nueve piezas: 10000 triángulos de cerca, los mismos de cuando era una sola, y 1400 de media, sin las letras
+CERCA = {'Estatua': 40000, 'yelmo': 5500, 'guirnalda': 4500, 'placa': 9000, 'letras este': 6500, 'letras oeste': 2900, 'dado': 5000,
+         'escudo': 1130, 'mieses': 1050, 'trofeos': 1050, 'caballo': 1000, 'ramas': 1500, 'cuernos': 650, 'frutos': 1000, 'cinta': 520, 'letras atrás': 2100}
+MEDIA = {'Estatua': 9000, 'yelmo': 700, 'guirnalda': 500, 'placa': 900, 'dado': 1500,
+         'escudo': 260, 'mieses': 130, 'trofeos': 130, 'caballo': 180, 'ramas': 300, 'cuernos': 120, 'frutos': 130, 'cinta': 150}
+REDONDAS = ('Estatua', 'frutos', 'caballo', 'mieses', 'trofeos')   # sin cantos vivos
+# Lo que va posado sobre otra pieza no le quita cielo: sus vértices son pocos y la mancha se correría por toda la cara
+ENCIMA = {'escudo': ('mieses', 'trofeos', 'caballo'), 'cinta': ('letras atrás',)}
 LEJOS = {'Estatua': 1400}
 MATERIALES = {'Bronce': 0, 'bronce': 0, 'granito negro': 1, 'granito claro': 2, 'dorado': 3}
 INICIO = time.time()
@@ -112,8 +120,8 @@ def hornear_normales(denso, liviano, ruta):
     aviso('normales horneadas')
 
 
-def sombra_de_contacto(objetos):
-    """Cuánto cielo ve cada vértice (0…1), con todo el monumento puesto."""
+def sombra_de_contacto(objetos, nombre):
+    """Cuánto cielo ve cada vértice (0…1), con todo el monumento puesto, salvo lo que esa pieza lleva encima."""
     s = bpy.context.scene
     s.render.engine, s.cycles.samples, s.cycles.device = 'CYCLES', 48, 'CPU'
     s.world = s.world or bpy.data.worlds.new('cielo')
@@ -124,8 +132,13 @@ def sombra_de_contacto(objetos):
             o.data.color_attributes.remove(a)
         o.data.color_attributes.new('cielo', 'FLOAT_COLOR', 'POINT')
         o.data.color_attributes.active_color_index = 0
+        quitadas = [q for q in objetos if q.name in [f'{nombre} {n}' for n in ENCIMA.get(o.name.removeprefix(f'{nombre} '), ())]]
+        for q in quitadas:
+            q.hide_render = True
         solo(o)
         bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
+        for q in quitadas:
+            q.hide_render = False
     aviso('cielo por vértice')
 
 
@@ -160,13 +173,24 @@ def junta(partes):
     return {k: np.concatenate(v) for k, v in q.items()}
 
 
+def estatua_hecha(nombre, carpeta):
+    """La estatua ya reducida de ese nivel, para que dé sombra cuando solo se rehace el pedestal."""
+    d = np.load(os.path.join(carpeta, f'{nombre}-estatua.npz'))
+    me = bpy.data.meshes.new(f'{nombre} hecha')
+    me.from_pydata(d['pos'].astype(float), [], d['ind'])
+    ob = bpy.data.objects.new(me.name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
 def nivel(densos, topes, nombre, carpeta, normales=False):
-    """Un nivel de detalle: la estatua por un lado y el pedestal con sus piezas por el otro."""
-    livianos = []
+    """Un nivel de detalle: la estatua por un lado y el pedestal con sus piezas por el otro. Sin la estatua densa, solo el pedestal."""
+    livianos, entera = [], any(o.name == 'Estatua' for o in densos)
+    hecha = None if entera else estatua_hecha(nombre, carpeta)
     for o in densos:
         if o.name not in topes and (nombre == 'media' and o.name.startswith('letras')):
             continue   # a media distancia las letras de los costados no se leen
-        c = reducir(o, topes.get(o.name, 10 ** 9), f'{nombre} {o.name}', None if o.name == 'Estatua' else 38)
+        c = reducir(o, topes.get(o.name, 10 ** 9), f'{nombre} {o.name}', None if o.name in REDONDAS else 38)
         c['mat'], c['con_uv'] = MATERIALES[o.data.materials[0].name], False
         livianos.append(c)
         if o.name == 'Estatua' and normales:
@@ -174,12 +198,15 @@ def nivel(densos, topes, nombre, carpeta, normales=False):
             c['con_uv'] = True
     for o in densos:
         o.hide_render = True
-    sombra_de_contacto(livianos)
+    sombra_de_contacto(livianos, nombre)
     for o in densos:
         o.hide_render = False
-    np.savez(os.path.join(carpeta, f'{nombre}-estatua.npz'), **sacar(livianos[0]))
-    np.savez(os.path.join(carpeta, f'{nombre}-pedestal.npz'), **junta([sacar(o) for o in livianos[1:]]))
-    for o in livianos:
+    if entera:
+        np.savez(os.path.join(carpeta, f'{nombre}-estatua.npz'), **sacar(livianos[0]))
+    partes = {o.name: sacar(o) for o in livianos[entera:]}
+    aviso('vértices:', ', '.join(f"{k.removeprefix(nombre + ' ')} {len(v['pos'])}" for k, v in partes.items()))
+    np.savez(os.path.join(carpeta, f'{nombre}-pedestal.npz'), **junta(list(partes.values())))
+    for o in (*livianos, *([] if entera else [hecha])):
         o.hide_render = True
     aviso(nombre, 'listo')
 
@@ -189,18 +216,23 @@ def principal(carpeta, estatua, *niveles):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     web = os.path.join(carpeta, 'web')
     os.makedirs(web, exist_ok=True)
+    if estatua == 'pedestal':   # antes de empezar: si fallara a la mitad quedarían un nivel nuevo y otro viejo
+        faltan = [n for n in niveles if n != 'lejos' and not os.path.exists(os.path.join(web, f'{n}-estatua.npz'))]
+        if faltan:
+            raise FileNotFoundError(f"falta la estatua ya reducida de {' y '.join(faltan)} en {web}: córrelo antes con el .npz de la estatua")
     pedestal.construir()
-    placa.construir(os.path.join(carpeta, 'RobotoSlab-Bold.ttf'))
-    escudo.construir()
+    letra = os.path.join(carpeta, 'RobotoSlab-Bold.ttf')
+    placa.construir(letra)
+    escudo.construir(bpy.data.fonts.load(letra, check_existing=True))
     escudo.construir_frente(os.path.join(carpeta, 'yelmo-relieve.npz'), os.path.join(carpeta, 'guirnalda-relieve.npz'))
     piezas = [o for o in bpy.data.objects if o.type == 'MESH']
-    densa = malla_densa('Estatua', os.path.join(carpeta, estatua))
-    aviso('escena', len(densa.data.polygons))
+    densa = None if estatua == 'pedestal' else malla_densa('Estatua', os.path.join(carpeta, estatua))
+    aviso('escena', len(piezas), 'piezas')
     if 'cerca' in niveles:
-        nivel([densa, *piezas], CERCA, 'cerca', web, normales=True)
+        nivel([densa, *piezas] if densa else piezas, CERCA, 'cerca', web, normales=bool(densa))
     if 'media' in niveles:
-        nivel([densa, *piezas], MEDIA, 'media', web)
-    if 'lejos' not in niveles:
+        nivel([densa, *piezas] if densa else piezas, MEDIA, 'media', web)
+    if 'lejos' not in niveles or not densa:
         return
     lejos = reducir(en_limpio(densa, .012), LEJOS['Estatua'], 'lejos Estatua')
     lejos['mat'], lejos['con_uv'] = 0, False

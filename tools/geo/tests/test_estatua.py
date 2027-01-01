@@ -85,3 +85,15 @@ def test_por_vecindad_no_cambia_la_malla_y_numera_los_vertices_segun_aparecen():
 def test_las_diferencias_se_deshacen_sumando():
     a = np.array([[5, -3, 2], [6, 0, 2], [1, 1, 1]])
     assert np.cumsum(empacar.diferencias(a), axis=0).tolist() == a.tolist()
+
+
+def test_empacar_no_escribe_nada_si_falta_alguna_malla(tmp_path, monkeypatch):
+    monkeypatch.setattr(empacar, 'RAIZ', tmp_path)
+    web = tmp_path / 'web'
+    web.mkdir()
+    for nivel in empacar.NIVELES:   # lo que hay después de rehacer solo el pedestal en una carpeta a medias
+        for pieza in ('estatua', 'pedestal'):
+            np.savez(web / f'{nivel}-{pieza}.npz', **malla())
+    with pytest.raises(FileNotFoundError, match='lejos-estatua.npz, normales.png'):
+        empacar.principal(web)
+    assert not (tmp_path / 'src').exists()

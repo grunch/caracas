@@ -98,6 +98,19 @@ describe('la capa de la estatua', () => {
     expect(U.uEstatua.value).toBe(0)
   })
 
+  test('si falla la de cerca se queda la media', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const cargar = vi.fn(async (nivel) => { if (nivel === 'cerca') throw new Error('sin red'); return { geometrias: piezas(), normales: null } })
+    const { capa, U } = capaDePrueba({ cargar })
+    capa.actualizar(vista(20))
+    await espera()
+    capa.actualizar(vista(20))
+    expect(capa.nivel).toBe('media')
+    expect(U.uEstatua.value).toBe(1)
+    expect(cargar).toHaveBeenCalledTimes(2) // una vez cada una
+    vi.restoreAllMocks()
+  })
+
   test('si una descarga falla queda la silueta y no se insiste', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const cargar = vi.fn(async () => { throw new Error('sin red') })

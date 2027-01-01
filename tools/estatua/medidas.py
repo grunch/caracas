@@ -6,7 +6,8 @@ X va hacia la izquierda del caballo (el este), Y hacia atrás (el norte) y Z hac
 import math
 
 # Metros por unidad. Con 2,4 la estatua mide 3,99 m de los cascos al pelo del jinete: los «4 metros» de la Biblioteca Nacional
-# de Venezuela y del cónsul Meyer (1869). El pedestal con sus gradas da 3,67 m (la Cámara de Caracas dice 3,5).
+# de Venezuela, y los que el cónsul Meyer dio en 1869 para la de Lima, el modelo. El pedestal con sus gradas da 3,67 m (la Cámara
+# de Caracas dice 3,5).
 METROS = 2.4
 
 # Planta: un rectángulo con un tambor en cada testero. A cada altura todo crece lo mismo, el vuelo del perfil.
@@ -51,6 +52,11 @@ def contorno(planta, vuelo=0.0, lados=ARCO):
     frente = [(-r * math.cos(t), -yc - r * math.sin(t)) for t in (abre + (math.pi - 2 * abre) * i / lados for i in range(lados + 1))]
     atras = [(-x, -y) for x, y in frente]
     return [(-a, -b), *frente, (a, -b), (a, b), *atras, (-a, b)]
+
+
+def tambor(x):
+    """Dónde queda la cara del tambor de atrás a esa distancia del eje."""
+    return DADO['centro'] + math.sqrt(DADO['radio'] ** 2 - x * x)
 
 
 def tornear(planta, perfil, lados=ARCO):
