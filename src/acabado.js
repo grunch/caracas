@@ -13,8 +13,8 @@
  *   de ahí a la pantalla, píxel a píxel (sin filtro: no desenfoca la letra chica del plano).
  */
 import {
-  HalfFloatType, WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
-  Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, UnsignedShortType, SRGBColorSpace,
+  HalfFloatType, RedFormat, WebGLRenderTarget, DepthTexture, OrthographicCamera, Scene, Mesh, BufferGeometry, BufferAttribute, ShaderMaterial,
+  Frustum, Matrix4, Sphere, Vector2, Vector3, Vector4, LessEqualCompare, LinearFilter, NearestFilter, UnsignedIntType, UnsignedShortType, SRGBColorSpace,
 } from 'three'
 import { crearMuestreo } from './muestreo.js'
 import { ajustarSombra, huellaDeVista, alcanceDeSombras, SIN_ALCANCE_M } from './luz.js'
@@ -63,13 +63,14 @@ function esferaDe(o) {
  * de casas), el `largo`; lo demás no tiene. Con su esfera en el mundo (la propia de una malla
  * instanciada o la de su geometría).
  */
-function fueraDeAlcance(o, ojo, corto, largo = Infinity) {
+function fueraDeAlcance(o, ojo, corto, largo, recorte) {
   const alcance = o.userData.sombraCorta ? corto : (o.userData.sombraLarga || o.parent?.userData.sombraLarga) ? largo : Infinity
   if (!ojo || !(alcance < Infinity)) return false
   const base = esferaDe(o)
   if (!base) return false
   esfera.copy(base).applyMatrix4(o.matrixWorld)
-  return esfera.center.distanceTo(ojo) - esfera.radius > alcance
+  if (esfera.center.distanceTo(ojo) - esfera.radius > alcance) return true
+  return Boolean(recorte && o.frustumCulled && !recorte.intersectsSphere(esfera))
 }
 
 /** Los materiales de profundidad de las mallas de varios grupos (arrays): uno por malla, hecho una sola vez. */
@@ -102,13 +103,12 @@ export function mismaFirma(a, b) {
   return true
 }
 
-/** Las piezas de `o` que tiran sombra, contadas sin armar arreglos. */
-function piezasDe(o, ojo, corto, largo) {
-  if (tiraSombra(o)) return fueraDeAlcance(o, ojo, corto, largo) ? 0 : 1
-  if (!o.isGroup) return 0
-  let n = 0
-  for (const h of o.children) if (h.visible && tiraSombra(h) && !fueraDeAlcance(h, ojo, corto, largo)) n++
-  return n
+/** ¿Alguna pieza de `o` tira sombra? */
+function algunaTiraSombra(o, ojo, corto, largo, recorte) {
+  if (tiraSombra(o)) return !fueraDeAlcance(o, ojo, corto, largo, recorte)
+  if (!o.isGroup) return false
+  for (const h of o.children) if (h.visible && tiraSombra(h) && !fueraDeAlcance(h, ojo, corto, largo, recorte)) return true
+  return false
 }
 
 /** La id de una pieza que tira y las de sus hijas visibles. */
@@ -127,18 +127,18 @@ function anotar(firma, pieza) {
  * se oculta; igual lo marcado `userData.sombraLarga` (las baldosas de casas) a más de `alcanceLargo`.
  * Con `reparto` (crearReparto), llena sus arreglos en vez de crear otros: es lo que se hace en cada cuadro.
  */
-export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null, alcanceCorto = Infinity, alcanceLargo = Infinity } = {}) {
+export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null, alcanceCorto = Infinity, alcanceLargo = Infinity, recorte } = {}) {
   const { tiran, ocultos, firma } = reparto
   tiran.length = ocultos.length = firma.length = 0
   for (const o of objetos) {
     if (!o.visible) continue
-    if (!piezasDe(o, ojo, alcanceCorto, alcanceLargo)) { ocultos.push(o); continue }
+    if (!algunaTiraSombra(o, ojo, alcanceCorto, alcanceLargo, recorte)) { ocultos.push(o); continue }
     const { position: p, quaternion: q } = o
     firma.push(o.id, p.x, p.y, p.z, q.x, q.y, q.z, q.w)
     if (tiraSombra(o)) { tiran.push(o); anotar(firma, o); continue }
     for (const h of o.children) {
       if (!h.visible) continue
-      if (tiraSombra(h) && !fueraDeAlcance(h, ojo, alcanceCorto, alcanceLargo)) { tiran.push(h); anotar(firma, h) } else ocultos.push(h)
+      if (tiraSombra(h) && !fueraDeAlcance(h, ojo, alcanceCorto, alcanceLargo, recorte)) { tiran.push(h); anotar(firma, h) } else ocultos.push(h)
     }
   }
   return reparto
@@ -152,6 +152,8 @@ export function repartoDeSombra(objetos, { reparto = crearReparto(), ojo = null,
 export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, ajustes, limite, vista, distanciaDeFoco }) {
   const tamaño = new Vector2()
   const msaa = muestreo && (ajustes.contorno || ajustes.grano) ? crearMuestreo(renderer.getContext(), muestreo) : null
+  const proyeccion = new Matrix4()
+  const recorte = new Frustum()
   let sombras = null
   let lienzo = null
   let cuadrosDeSombra = 0
@@ -164,7 +166,8 @@ export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, 
     const profundidad = new DepthTexture(n, n, TIPO_DE_PROFUNDIDAD_DE_SOMBRA)
     profundidad.compareFunction = LessEqualCompare // el shader la lee con sampler2DShadow: compara y filtra
     profundidad.minFilter = profundidad.magFilter = LinearFilter
-    const destino = new WebGLRenderTarget(n, n, { depthTexture: profundidad, minFilter: NearestFilter, magFilter: NearestFilter })
+    // Solo se consulta la profundidad. El color auxiliar en R8 ahorra 48 MiB a 4096² frente a RGBA8.
+    const destino = new WebGLRenderTarget(n, n, { format: RedFormat, depthTexture: profundidad, minFilter: NearestFilter, magFilter: NearestFilter })
     // el mapa existe (vacío: todo al sol) desde ya: los materiales lo tienen enlazado aunque todavía no se lea
     renderer.setRenderTarget(destino)
     renderer.clear()
@@ -248,7 +251,15 @@ export function crearAcabado({ muestreo, gradacion, renderer, scene, camera, U, 
       ojo.set(enPaso(ojo.x), enPaso(ojo.y), enPaso(ojo.z))
       firma.push(ojo.x, ojo.y, ojo.z, alcanceCorto, alcanceLargo)
     }
-    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, { reparto: sombras.reparto, ojo, alcanceCorto, alcanceLargo })
+    // Las normales apuntan hacia dentro del campo de visión. Si el rayo de luz sale por una
+    // cara, una baldosa exterior a ella tampoco puede proyectar sombra dentro. Abrir las demás
+    // caras hacia el sol y dejar margen al desplazamiento (hasta 3,2 texeles) y al filtro de solEn.
+    recorte.setFromProjectionMatrix(proyeccion.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    for (const plano of recorte.planes) {
+      if (plano.normal.dot(U.uSol.value) <= 1e-6) plano.constant = Infinity
+      else plano.constant += 6 * U.uSombra.value.z
+    }
+    const { tiran, ocultos, firma: pose } = repartoDeSombra(scene.children, { reparto: sombras.reparto, recorte, ojo, alcanceCorto, alcanceLargo })
     for (const o of tiran) {
       const u = o.userData.sombraCorta && o.customDepthMaterial.uniforms?.uSombraCorta
       if (u) u.value.set(ojo.x, ojo.y, ojo.z, Math.min(alcanceCorto, SIN_ALCANCE_M))

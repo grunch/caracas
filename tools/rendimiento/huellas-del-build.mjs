@@ -27,7 +27,8 @@ export function huellasDelBuildVite() {
       const ruta = join(dir, 'sw.js')
       const codigo = readFileSync(ruta, 'utf8')
       if (!codigo.includes(MARCA_DE_HUELLAS)) throw new Error('huellas del build: sw.js no trae la marca')
-      writeFileSync(ruta, codigo.replace(MARCA_DE_HUELLAS, huellasDeLosAssets(Object.keys(bundle)).join(' ')))
+      // src/sw.js los vuelve a separar por la longitud fija que valida huellaDeAsset.
+      writeFileSync(ruta, codigo.replace(MARCA_DE_HUELLAS, huellasDeLosAssets(Object.keys(bundle)).join('')))
     },
   }
 }

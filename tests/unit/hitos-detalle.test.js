@@ -1,7 +1,7 @@
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera } from 'three'
-import { nivelDeBaldosa, centroDeBaldosa, crearDetalleDeHitos, DETALLE_HITOS } from '../../src/hitos/detalle.js'
+import { nivelDeBaldosa, centroDeBaldosa, crearDetalleDeHitos, prepararLote, DETALLE_HITOS } from '../../src/hitos/detalle.js'
 import { crearMallaHitos } from '../../src/hitos/malla.js'
 import { repartirHitosEnBaldosas } from '../../src/hitos/baldosas-hitos.js'
 import { crearMaterialCiudad } from '../../src/material.js'
@@ -130,6 +130,52 @@ describe('crearDetalleDeHitos: qué juego de baldosas se dibuja', () => {
   const camaraEn = (x, y, z) => { const c = new PerspectiveCamera(); c.position.set(x, y, z); c.updateMatrixWorld(); return c }
   const visibles = (grupo) => grupo.baldosas.filter((b) => b.malla.visible).map((b) => b.id)
   const idDe = ([x, z]) => `${Math.floor(x / LADO_BALDOSA_M + 0.5)},${Math.floor(z / LADO_BALDOSA_M + 0.5)}`
+
+  test('el panorama reúne el juego reducido sin duplicar índices ni perder el detalle al acercarse', () => {
+    const { U } = crearMaterialCiudad({ plano: PLANO, metro: PLANO.metro, mapa: null })
+    const puntos = [[10, 10], [700, 10], [1300, 10]]
+    const cerca = crearMallaHitos({ datos: datosDePrueba(puntos), U })
+    const lejos = crearMallaHitos({ datos: datosDePrueba(puntos), U, agrupar: prepararLote, soltar: true })
+    const detalle = crearDetalleDeHitos({ cerca, lejos })
+    const panorama = camaraEn(0, 7000, 10)
+    panorama.far = 20000
+    panorama.updateProjectionMatrix()
+    panorama.lookAt(0, 0, 0)
+    panorama.updateMatrixWorld()
+    const mallas = () => lejos.children.filter(m => m.visible)
+    const estado = () => mallas().map(m => m.geometry.groups.map(g => [g.start, g.count]))
+
+    detalle.actualizar(panorama)
+    expect(estado()).toEqual([[[0, 9]]])
+    expect(lejos.cuenta).toEqual({ baldosas: 3, indices: 9, vivos: 9 })
+    expect(new Set(lejos.children.map(m => m.geometry.index)).size).toBe(1)
+    expect(detalle.actualizar(panorama)).toBe(false)
+    expect(mallas()[0].castShadow).toBe(true)
+    mallas()[0].onAfterRender()
+    expect(lejos.subirUna()).toBe(false)
+    const lateral = panorama.clone()
+    lateral.lookAt(0, 7000, -10)
+    lateral.updateMatrixWorld()
+    expect(detalle.actualizar(lateral)).toBe(true)
+    expect(estado()).toEqual([[[0, 3]], [[3, 3]], [[6, 3]]])
+    lejos.ponerRelieve(() => 150)
+    expect(lejos.lote.geometry.boundingSphere.containsPoint(lejos.baldosas[0].malla.geometry.boundingSphere.center)).toBe(true)
+    detalle.actualizar(panorama)
+    expect(estado()).toEqual([[[0, 9]]])
+
+    detalle.actualizar(camaraEn(10, 100, 10))
+    expect(visibles(cerca)).toEqual(['0,0', '1,0'])
+    expect(estado()).toEqual([[[6, 3]]])
+    expect(lejos.cuenta.vivos).toBe(3)
+    detalle.actualizar(panorama)
+    expect(estado()).toEqual([[[0, 9]]])
+    U.uEpocaDe.value = U.uEpocaA.value = 6
+    lejos.baldosas[1].tramos[0].muere = 6
+    lejos.ponerEpocas()
+    detalle.actualizar(panorama)
+    expect(estado()).toEqual([[[0, 3]], [[6, 3]]])
+    expect(lejos.cuenta.vivos).toBe(6)
+  })
 
   test('cada baldosa se dibuja de un solo juego: el entero cerca de la cámara y el reducido lejos', () => {
     // Arrange

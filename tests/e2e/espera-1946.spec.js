@@ -155,3 +155,26 @@ test('si los cuadros ocupan el hilo más que el tope, lo que ya llegó por la re
   expect(avisos).toEqual([])
   expect(await page.evaluate(() => window.lab.ciudad.U.uEpocaA.value)).toBe(6)
 })
+
+test('el detalle lejano se pide recién en 1946 y si falla queda El Silencio entero', async ({ page }) => {
+  let pedidos = 0
+  let en1946 = false
+  const errores = []
+  page.on('pageerror', e => errores.push(e.message))
+  await page.route(/\/src\/hitos\/detalle\.js(?:\?.*)?$/, ruta => {
+    pedidos++
+    return en1946 ? ruta.abort() : ruta.continue()
+  })
+  await page.goto('/?capture&sinintro&liviano&sombras=0&sinsw')
+  await page.waitForFunction(() => window.lab?.ready && window.lab.lineaDeTiempo)
+  expect(pedidos).toBe(0)
+  en1946 = true
+  const aviso = page.waitForEvent('console', m => m.text().startsWith('el silencio de lejos:'))
+  await page.evaluate(() => window.lab.lineaDeTiempo.elegir(6))
+  await aviso
+  await page.waitForFunction(() => window.lab.hitosSilencio?.visible && window.lab.hitosSilencio.cuenta.vivos > 0)
+  expect(pedidos).toBe(1)
+  expect((await epocaQueRige(page))[1]).toBe(6)
+  expect(await page.evaluate(() => window.lab.hitosSilencioLejos)).toBeNull()
+  expect(errores).toEqual([])
+})

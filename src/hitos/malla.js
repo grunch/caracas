@@ -1,7 +1,7 @@
 /**
  * Los hitos en la escena, con los arrays que llegan del worker (src/hitos-pedido.js), sin cargar sus
  * constructores geométricos: un grupo con una malla por baldosa (src/hitos/baldosas-hitos.js). Todas leen los
- * mismos atributos (se suben a la GPU una sola vez) y cada una trae sus índices; three.js saltea las que quedan
+ * mismos atributos (se suben a la GPU una sola vez) y por defecto cada una trae sus índices; three.js saltea las que quedan
  * fuera de la vista, también en el mapa de sombras, y de cada una se dibujan solo los tramos que viven en la
  * época que se mira, como las casas (src/casas.js).
  *
@@ -92,10 +92,11 @@ class HitosEnBaldosas extends Group {
     const firma = `${ola.de},${ola.a},${ola.ola},${ola.ancho}`
     if (firma === this.firmaDeEpocas) return false
     this.firmaDeEpocas = firma
-    for (const { malla, tramos, distancias } of this.baldosas) {
+    if (this.lote) this.lote.visible = false
+    for (const { malla, tramos, distancias, inicio } of this.baldosas) {
       const rangos = rangosVivos(tramos, ...epocasDeBaldosa(ola, ...distancias))
       malla.geometry.clearGroups()
-      for (const r of rangos) malla.geometry.addGroup(r.desde, r.cuantos, 0)
+      for (const r of rangos) malla.geometry.addGroup(inicio + r.desde, r.cuantos, 0)
       // (fueraDeNivel: de esta baldosa se dibuja el otro juego de detalle, src/hitos/detalle.js)
       malla.visible = rangos.length > 0 && !malla.userData.fueraDeNivel
     }
@@ -105,6 +106,7 @@ class HitosEnBaldosas extends Group {
   /** `alturaEn(x, z)`: la altura a la que el shader sube lo que está en ese punto (null: la hoja lisa). */
   ponerRelieve(alturaEn) {
     for (const b of this.baldosas) apoyar(b, alturaEn)
+    this.lote?.envolver()
   }
 
   /**
@@ -117,17 +119,19 @@ class HitosEnBaldosas extends Group {
     if (!baldosa) return false
     this.subir ??= crearSubidor()
     this.subir(renderer, baldosa.malla.geometry)
-    baldosa.subida = true
+    if (this.lote) this.marcarSubidas()
+    else baldosa.subida = true
     return true
   }
 
   /** Cuántos índices hay, y cuántos se mandan a dibujar en la época de ahora. */
   get cuenta() {
     let indices = 0, vivos = 0
-    for (const { malla } of this.baldosas) {
-      indices += malla.geometry.index.count
+    for (const { malla, cuantos } of this.baldosas) {
+      indices += cuantos
       if (malla.visible) for (const g of malla.geometry.groups) vivos += g.count
     }
+    if (this.lote?.visible) vivos = indices
     return { baldosas: this.baldosas.length, indices, vivos }
   }
 }
@@ -144,22 +148,25 @@ function alDibujarse(baldosa) {
 /**
  * El grupo de los hitos. `datos`: los arrays de construirHitos con sus baldosas (repartirHitosEnBaldosas, en
  * `baldosas` e `indicesPorBaldosa`); `U`: los uniforms de la ciudad, compartidos; `alturaEn`: el relieve, si ya
- * llegó. `soltar`: que los arreglos de JS se suelten al subirlos a la GPU, salvo los atributos de `conservar`.
+ * llegó. `agrupar` comparte los índices del juego reducido para dibujarlo junto en la panorámica.
+ * `soltar`: que los arreglos de JS se suelten al subirlos a la GPU, salvo los atributos de `conservar`.
  */
-export function crearMallaHitos({ datos, U, alturaEn = null, soltar = false, conservar = [] }) {
+export function crearMallaHitos({ datos, U, agrupar = null, alturaEn = null, soltar = false, conservar = [] }) {
   const material = crearMaterialHitos({ U })
   const sombra = crearMaterialSombraHitos(material)
   const atributos = atributosHitos(datos)
   const entera = geometriaCon(atributos, soltar ? null : datos.indices)
+  const compartido = agrupar && datos.baldosas.length > 1 ? new BufferAttribute(datos.indicesPorBaldosa, 1) : null
   const baldosas = datos.baldosas.map(({ id, desde, cuantos, tramos, esfera, anclas, distancias }) => {
-    const g = geometriaCon(atributos, datos.indicesPorBaldosa.subarray(desde, desde + cuantos))
+    const g = geometriaCon(atributos, compartido ? null : datos.indicesPorBaldosa.subarray(desde, desde + cuantos))
+    if (compartido) g.setIndex(compartido)
     if (soltar) soltarArreglosAlSubir(g, { conservar })
     // el material en un array: three.js dibuja los grupos de la geometría (los tramos vivos), no todo
     const malla = new Mesh(g, [material])
     malla.name = `hitos ${id}`
     malla.customDepthMaterial = sombra
     malla.castShadow = true
-    const baldosa = { id, malla, tramos, esfera, anclas, distancias, subida: false }
+    const baldosa = { id, malla, tramos, esfera, anclas, distancias, inicio: compartido ? desde : 0, cuantos, subida: false }
     malla.onAfterRender = alDibujarse(baldosa)
     apoyar(baldosa, alturaEn)
     return baldosa
@@ -171,6 +178,7 @@ export function crearMallaHitos({ datos, U, alturaEn = null, soltar = false, con
   grupo.castShadow = true
   grupo.customDepthMaterial = sombra
   grupo.userData.rangos = datos.rangos
+  if (compartido) agrupar(grupo, geometriaCon(atributos).setIndex(compartido))
   grupo.ponerEpocas()
   return grupo
 }

@@ -18,10 +18,14 @@ describe('huellas del build: el service worker sabe qué assets son de su build 
     expect(() => huellasDeLosAssets(['assets/suelto.js'])).toThrow('assets/suelto.js')
   })
 
-  test('escribe las huellas en sw.js', () => {
-    writeFileSync(join(dir, 'sw.js'), `const h="${MARCA_DE_HUELLAS}".split(" ")`)
+  test('el servicio recupera las huellas de ocho caracteres sin guardar separadores', () => {
+    const fuente = readFileSync(new URL('../../src/sw.js', import.meta.url), 'utf8')
+    const ruta = join(dir, 'sw.js')
+    writeFileSync(ruta, fuente)
     huellasDelBuildVite().writeBundle({ dir }, bundle)
-    expect(readFileSync(join(dir, 'sw.js'), 'utf8')).toBe('const h="AAAAAAA1 BBBB-_B2 DIj_-719".split(" ")')
+    const generado = readFileSync(ruta, 'utf8')
+    expect(generado).toContain("'AAAAAAA1BBBB-_B2DIj_-719'.match(/.{8}/g)")
+    expect(generado).not.toContain(MARCA_DE_HUELLAS)
   })
 
   test('si sw.js no trae la marca, avisa en vez de publicar un service worker que no limpia', () => {

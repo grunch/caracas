@@ -416,6 +416,20 @@ casas salen con los mismos índices y no más lentas).
 - **Texturas en su formato justo**: la máscara de rótulos, que el shader lee solo en rojo, se sube con un canal
   (`deUnCanal`, `src/textura-canal.js`), y el mapa de sombras guarda la profundidad en 16 bits
   (`TIPO_DE_PROFUNDIDAD_DE_SOMBRA`, `src/acabado.js`): 44,8 MB menos (#614, fase 2.4).
+  El mapa conserva la resolución y usa R8 para su color auxiliar (#1160). Solo se lee la profundidad.
+  Frente a RGBA8 ahorra tres bytes por texel, 48 MiB a 4096² y 12 MiB a 2048².
+  El perfil mínimo prescinde del mapa. El lienzo de la escena conserva su formato de color.
+- **Sombras fuera de vista** (#1160). Se descartan las baldosas de casas y grupos de árboles cuya
+  esfera está fuera de una cara del campo de visión por la que también sale la luz. Se dejan seis
+  texeles para el sesgo y el filtro de la sombra. Se conservan los grupos exteriores que pueden
+  proyectar hacia la cámara. La lista de piezas sigue formando parte de la firma del mapa.
+- **Panorámica de 1946** (#1160). En el juego reducido de hitos se comparte un índice ordenado por
+  baldosa. Cuando todas están en ese nivel y viven completas, se dibujan juntas si como máximo el 1 %
+  de los índices queda en baldosas fuera de vista. En otro caso se recuperan los tramos separados.
+  El módulo de detalle de El Silencio se solicita en paralelo con el juego reducido al entrar en
+  1946. Si falla, sigue el entero. El servicio de caché guarda las huellas de ocho caracteres de
+  los recursos sin separadores. La lista se reconstruye al iniciar el servicio.
+  El [balance del paseo](../docs/realismo/limites.md) detalla el coste y la comparación con la base.
 - **El plano de época va por niveles**, como el plano base: entra en 2048 y sube a 4096 u 8192 solo cuando la vista
   lo pide (`nivelDePlano`, `src/planos.js`). El de 1946 a 8192 son 272 MB; desde el valle quedan 17 (#614, fase 2.3).
 - **El ancla de cada casa viaja en 16 bits** (`src/ancla.js`): lo que hay del vértice al centroide, en pasos de 2 cm,

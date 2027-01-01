@@ -5,8 +5,9 @@
  */
 import { crearServidor } from './cache-datos.js'
 
-// los hashes de los assets de este build: los escribe el build (tools/rendimiento/huellas-del-build.mjs)
-const huellasDelBuild = '@@huellas-del-build@@'.split(' ')
+// El build concatena bloques de ocho caracteres, la longitud que exige huellaDeAsset.
+// Sin separadores cabe también el módulo de detalle de 1946 en la lista de la caché.
+const huellasDelBuild = '@@huellas-del-build@@'.match(/.{8}/g) ?? []
 const raiz = self.registration.scope
 const servidor = crearServidor({ caches, pedir: fetch.bind(self), raiz, huellasDelBuild })
 const ventanas = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).map((v) => v.id)
