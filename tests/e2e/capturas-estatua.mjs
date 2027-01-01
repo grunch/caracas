@@ -1,6 +1,6 @@
 // Capturas de la estatua de Bolívar (specs/19-estatua-bolivar.md; no es un test):
 //   node tests/e2e/capturas-estatua.mjs [url] [carpeta] [prefijo] [época,época…] [--gpu] [--tinta]
-// La misma cámara antes (main) y después (la rama): de cerca por cuatro lados, desde la calle y desde lejos.
+// La misma cámara antes (main) y después (la rama): de cerca por cuatro lados, el escudo de atrás, a la altura de quien pasea y desde lejos.
 import { chromium } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 
@@ -10,7 +10,7 @@ const conGpu = process.argv.includes('--gpu'), enTinta = process.argv.includes('
 // Desde dónde se mira, en metros en el marco del monumento (x al este, z al sur, y desde el piso), y a qué altura se apunta
 const VISTAS = {
   frente: { ojo: [2.5, 3.2, 17], mira: 4.6 }, oeste: { ojo: [-15, 3.4, 5], mira: 4.6 }, este: { ojo: [15, 3.4, 4], mira: 4.6 },
-  atras: { ojo: [-5, 4, -15], mira: 4.4 }, busto: { ojo: [-4.2, 7.6, 5.6], mira: 6.6 }, media: { ojo: [-60, 45, 90], mira: 3 }, lejos: { ojo: [-170, 190, 270], mira: 0 },
+  atras: { ojo: [-5, 4, -15], mira: 4.4 }, escudo: { ojo: [-0.9, 2.5, -4.9], mira: 3.05 }, peaton: { ojo: [-4.5, 1.65, -9.5], mira: 3.1 }, busto: { ojo: [-4.2, 7.6, 5.6], mira: 6.6 }, media: { ojo: [-60, 45, 90], mira: 3 }, lejos: { ojo: [-170, 190, 270], mira: 0 },
 }
 const elegidas = process.env.VISTAS?.split(',') ?? Object.keys(VISTAS)
 const navegador = await chromium.launch({ args: conGpu ? ['--use-angle=gl', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], headless: true })

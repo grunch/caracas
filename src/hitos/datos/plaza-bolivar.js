@@ -33,7 +33,7 @@ export const plazaBolivar = Object.freeze({
     'Estudio grunch/miraflores@1308326: arcadas hacia el mercado, traseras ciegas; repetición regular y medidas interpretativas (https://github.com/grunch/miraflores/blob/main/docs/plaza-bolivar-investigacion.md).',
     'La estatua mira al sur (así se ve en las fotos de 1874 y ~1880 con la Catedral detrás); a verificar.',
     'La foto de 1874 muestra una verja baja alrededor del pedestal; en las de ~1880 y ~1900 ya no está: no se modela.',
-    'Estatua y pedestal: medidos en 16 fotos calibradas, de Caracas y de su gemela de Lima; escala ± 5 %. Los campos del escudo de atrás son una reconstrucción (specs/19-estatua-bolivar.md).',
+    'Estatua y pedestal: medidos en 16 fotos calibradas, de Caracas y de su gemela de Lima; escala ± 5 %. El escudo de atrás es el de 1836, «Libertad», por el testimonio de Gil Fortoul en 1911; en 1889, 1936 y 1946 va por continuidad, y su dibujo es una reconstrucción (specs/19-estatua-bolivar.md).',
     'La superficie sigue la terraza del DEM existente, no las cotas históricas. Los accesos son a ras; no se conservan las escalinatas genéricas que bajaban hacia el sur sin cotas verificadas.',
     'El damero se representa desde 1911 por fotos cercanas; no fecha su instalación. En 1946 continúa la variante de 1936, sin afirmar un levantamiento de ese año.',
     'Posición y número de faroles: de las fotos (grandes de varios brazos en las entradas, de pie en los caminos), no de un plano.',

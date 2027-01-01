@@ -104,7 +104,7 @@ export function queEstasViendo(años = []) {
     },
     {
       rotulo: 'La estatua de Bolívar',
-      texto: 'La de la plaza se esculpió midiendo fotos: de ella y de su gemela de Lima, que enseña el lado que en Caracas casi no se fotografía. Lo que ninguna foto muestra es aproximado, como el interior del escudo de atrás, que sigue el de hoy. Al acercarte baja una versión con más detalle. Las fuentes, las fotos y sus autores están en ',
+      texto: 'La de la plaza se esculpió midiendo fotos: de ella y de su gemela de Lima, que enseña el lado que en Caracas casi no se fotografía. Lo que ninguna foto muestra es aproximado. El escudo de atrás es el de 1836, con el lema «Libertad»: así lo describió José Gil Fortoul en el Senado en 1911. Su dibujo es una reconstrucción. Al acercarte baja una versión con más detalle. Las fuentes, las fotos y sus autores están en ',
       enlace: { texto: 'la ficha de la estatua', url: ESTATUA },
     },
     {
