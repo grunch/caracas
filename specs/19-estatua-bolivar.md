@@ -96,6 +96,11 @@ No dice cómo se dibuja cada cosa. Para eso se siguió el boceto de Ker Porter.
 | Ramos | laurel a la izquierda y palma a la derecha, con los cabos cruzados | igual | los de las fotos | observado de canto |
 | Cornucopias | cruzadas, con las puntas enroscadas | igual | las de las fotos | observado de canto |
 
+Hay un tercer dibujo de la época, pequeño, en la portada del [*Atlas* de
+Codazzi](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~20057~590073:Title-Page--Atlas-fisico-y-politico), de Carmelo
+Fernández (1840). Confirma dónde va cada cosa y que el caballo corre hacia la derecha. Pero lo pone a galope y mirando al frente, y
+la división de los cuarteles es recta: en eso el relieve sigue la lámina 18.
+
 Va en bronce, sin los colores del decreto ni letras doradas, porque nada dice que el relieve los llevara.
 
 **Lo que se volvió a medir.** Dos fotos enseñan el escudo de canto: una del responsable, desde el nordeste, y la de Muago, desde el
