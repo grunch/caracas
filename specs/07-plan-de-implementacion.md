@@ -799,7 +799,7 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 | T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | ✅ PR #1232. Selector previo en #1206 y superficies en #1210. Reversión probada localmente |
 | T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | ✅ PR #1233. Inicio habitual según #1206. Pendiente validar equipos físicos |
 | T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | ✅ PR #1234 |
-| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ✅ PR #1235. [Producción comprobada](../docs/realismo/estado-produccion.md). Certificación pendiente de equipos físicos, accesibilidad y segunda revisión visual |
+| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ✅ PR #1235 y PR #1245. [Producción comprobada](../docs/realismo/estado-produccion.md). Certificación pendiente de equipos físicos, accesibilidad y segunda revisión visual |
 
 ## Riesgos que el plan vigila
 
