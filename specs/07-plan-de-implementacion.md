@@ -684,6 +684,7 @@ fase, las tareas sin dependencias entre sí pueden ir en paralelo.
 Cada fila corresponde a un PR. La columna de tarea enlaza el issue. Las fases se revisan en orden.
 Además de las dependencias de la tabla, para avanzar hace falta el dictamen de la fase anterior sobre
 el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a medición.
+En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/realismo/estado-produccion.md) distingue la verificación en producción y las pruebas pendientes.
 
 ### [V00 · Referencias y línea base reproducible](https://github.com/grunch/caracas/issues/1102)
 
@@ -754,51 +755,51 @@ el conjunto integrado. Los números técnicos son objetivos iniciales sujetos a 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V07.1 | [Abrir las copas propias de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1144) | V06 | Cada copa deja ver cielo sin duplicar el arbolado del jardín | 🔄 PR #1211 |
-| T82.V07.2 | [Integrar hojas, césped y sombra de las jardineras](https://github.com/grunch/caracas/issues/1145) | T82.V07.1 | La luz atraviesa grupos de hojas y el césped respeta los bordillos | 🔄 PR #1212 |
-| T82.V07.3 | [Anclar zapatos, patas y bases con sombra de contacto](https://github.com/grunch/caracas/issues/1146) | V06 | El contacto acompaña al pie sin halos ni sombras a través del piso | 🔄 PR #1213 |
-| T82.V07.4 | [Evaluar sombras locales de actores en Alto](https://github.com/grunch/caracas/issues/1147) | T82.V07.3 | Se documenta el beneficio o descarte y no se rehace el mapa global por pose | 🔄 PR #1214 |
-| T82.V07.5 | [Equilibrar la luz de piel, tela y materiales de la plaza](https://github.com/grunch/caracas/issues/1148) | T82.V07.2, T82.V07.4 | Cuatro orientaciones conservan cal, tela y metal con un solo ajuste de color | 🔄 PR #1215 |
+| T82.V07.1 | [Abrir las copas propias de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1144) | V06 | Cada copa deja ver cielo sin duplicar el arbolado del jardín | ✅ PR #1211 |
+| T82.V07.2 | [Integrar hojas, césped y sombra de las jardineras](https://github.com/grunch/caracas/issues/1145) | T82.V07.1 | La luz atraviesa grupos de hojas y el césped respeta los bordillos | ✅ PR #1212 |
+| T82.V07.3 | [Anclar zapatos, patas y bases con sombra de contacto](https://github.com/grunch/caracas/issues/1146) | V06 | El contacto acompaña al pie sin halos ni sombras a través del piso | ✅ PR #1213 |
+| T82.V07.4 | [Evaluar sombras locales de actores en Alto](https://github.com/grunch/caracas/issues/1147) | T82.V07.3 | Se documenta el beneficio o descarte y no se rehace el mapa global por pose | ✅ PR #1214 |
+| T82.V07.5 | [Equilibrar la luz de piel, tela y materiales de la plaza](https://github.com/grunch/caracas/issues/1148) | T82.V07.2, T82.V07.4 | Cuatro orientaciones conservan cal, tela y metal con un solo ajuste de color | ✅ PR #1215 |
 
 ### [V08 · Automático y revisión integral de la plaza de 1911](https://github.com/grunch/caracas/issues/1110)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | 🔄 PR #1216 |
-| T82.V08.2 | [Coordinar resolución dinámica y calidad automática](https://github.com/grunch/caracas/issues/1150) | T82.V08.1 | El control evita oscilaciones y vuelve al nivel viable tras carga sostenida | 🔄 PR #1217 |
-| T82.V08.3 | [Ensayar el paseo completo con todos los niveles](https://github.com/grunch/caracas/issues/1151) | T82.V08.2 | Las trazas prueban cambios de perfil sin perder identidad ni cámara | 🔄 PR #1218 |
-| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | 🔄 PR #1219. Solo se habilita el ensayo aislado |
+| T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | ✅ PR #1216 |
+| T82.V08.2 | [Coordinar resolución dinámica y calidad automática](https://github.com/grunch/caracas/issues/1150) | T82.V08.1 | El control evita oscilaciones y vuelve al nivel viable tras carga sostenida | ✅ PR #1217 |
+| T82.V08.3 | [Ensayar el paseo completo con todos los niveles](https://github.com/grunch/caracas/issues/1151) | T82.V08.2 | Las trazas prueban cambios de perfil sin perder identidad ni cámara | ✅ PR #1218 |
+| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ✅ PR #1219. Ensayo aislado, pendiente de segunda revisión visual |
 
 ### [V09 · Extensión a los barrios y las seis épocas](https://github.com/grunch/caracas/issues/1111)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V09.1 | [Extender el vestuario y la variedad humana a seis épocas](https://github.com/grunch/caracas/issues/1153) | V08 | Cada época tiene variantes compatibles con fuentes y poses | 🔄 PR #1220 |
-| T82.V09.2 | [Dar vida al mercado de 1772 y 1843](https://github.com/grunch/caracas/issues/1154) | T82.V09.1 | El mercado atiende visitantes y se retira completo al pasar a 1889 | 🔄 PR #1221 |
-| T82.V09.3 | [Integrar espera y circulación en Caño Amarillo y paradas](https://github.com/grunch/caracas/issues/1155) | T82.V09.1 | La espera no invade vías ni coincide con servicios fuera de época | 🔄 PR #1222 |
-| T82.V09.4 | [Generalizar pisos y bordes a la red documentada](https://github.com/grunch/caracas/issues/1156) | V08 | La red conserva empalmes, drenajes y límites de época | 🔄 PR #1223 |
-| T82.V09.5 | [Extender el acabado de fachadas a casas e hitos](https://github.com/grunch/caracas/issues/1157) | V08 | Se comprueba exposición por frente sin invadir patios ni medianeras | 🔄 PR #1224 |
-| T82.V09.6 | [Extender vegetación y mobiliario sin duplicar hitos](https://github.com/grunch/caracas/issues/1158) | V08 | Plazas, patios y valle mantienen recuentos, reservas y perchas | 🔄 PR #1225 |
-| T82.V09.7 | [Auditar cobertura geográfica, cronología y modos](https://github.com/grunch/caracas/issues/1159) | T82.V09.2, T82.V09.3, T82.V09.4, T82.V09.5, T82.V09.6 | Matriz de zonas, modos y años completa con regresiones resueltas | 🔄 PR #1226 |
+| T82.V09.1 | [Extender el vestuario y la variedad humana a seis épocas](https://github.com/grunch/caracas/issues/1153) | V08 | Cada época tiene variantes compatibles con fuentes y poses | ✅ PR #1220 |
+| T82.V09.2 | [Dar vida al mercado de 1772 y 1843](https://github.com/grunch/caracas/issues/1154) | T82.V09.1 | El mercado atiende visitantes y se retira completo al pasar a 1889 | ✅ PR #1221 |
+| T82.V09.3 | [Integrar espera y circulación en Caño Amarillo y paradas](https://github.com/grunch/caracas/issues/1155) | T82.V09.1 | La espera no invade vías ni coincide con servicios fuera de época | ✅ PR #1222 |
+| T82.V09.4 | [Generalizar pisos y bordes a la red documentada](https://github.com/grunch/caracas/issues/1156) | V08 | La red conserva empalmes, drenajes y límites de época | ✅ PR #1223 |
+| T82.V09.5 | [Extender el acabado de fachadas a casas e hitos](https://github.com/grunch/caracas/issues/1157) | V08 | Se comprueba exposición por frente sin invadir patios ni medianeras | ✅ PR #1224 |
+| T82.V09.6 | [Extender vegetación y mobiliario sin duplicar hitos](https://github.com/grunch/caracas/issues/1158) | V08 | Plazas, patios y valle mantienen recuentos, reservas y perchas | ✅ PR #1225 |
+| T82.V09.7 | [Auditar cobertura geográfica, cronología y modos](https://github.com/grunch/caracas/issues/1159) | T82.V09.2, T82.V09.3, T82.V09.4, T82.V09.5, T82.V09.6 | Matriz de zonas, modos y años completa con regresiones resueltas | ✅ PR #1226 |
 
 ### [V10 · Rendimiento, compatibilidad y resistencia](https://github.com/grunch/caracas/issues/1112)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V10.1 | [Ajustar descargas, memoria y tiempos de compilación](https://github.com/grunch/caracas/issues/1160) | V09 | Se justifican bytes transferidos y residentes con guardias vigentes | 🔄 PR #1227 |
-| T82.V10.2 | [Resistir errores de carga, caché antigua y pérdida de contexto](https://github.com/grunch/caracas/issues/1161) | V09 | Diez ciclos y fallos de red o contexto recuperan la base sin fugas | 🔄 PR #1228 |
-| T82.V10.3 | [Validar controles, movimiento reducido y navegadores](https://github.com/grunch/caracas/issues/1162) | V09 | La elección es accesible en escritorio y móvil con movimiento reducido | 🔄 PR #1229 |
-| T82.V10.4 | [Calibrar Automático en equipos reales y con uso sostenido](https://github.com/grunch/caracas/issues/1163) | T82.V10.1, T82.V10.2, T82.V10.3 | Las mediciones sostenidas distinguen equipos comprobados y pendientes | 🔄 PR #1230. Faltan teléfonos físicos y gráfica integrada |
-| T82.V10.5 | [Fijar las guardias y el dictamen de activación por equipo](https://github.com/grunch/caracas/issues/1164) | T82.V10.4 | Se detectan excesos inducidos y queda definido el nivel viable por equipo | 🔄 PR #1231 |
+| T82.V10.1 | [Ajustar descargas, memoria y tiempos de compilación](https://github.com/grunch/caracas/issues/1160) | V09 | Se justifican bytes transferidos y residentes con guardias vigentes | ✅ PR #1227 |
+| T82.V10.2 | [Resistir errores de carga, caché antigua y pérdida de contexto](https://github.com/grunch/caracas/issues/1161) | V09 | Diez ciclos y fallos de red o contexto recuperan la base sin fugas | ✅ PR #1228 |
+| T82.V10.3 | [Validar controles, movimiento reducido y navegadores](https://github.com/grunch/caracas/issues/1162) | V09 | La elección es accesible en escritorio y móvil con movimiento reducido | ✅ PR #1229. Lector de pantalla y Safari móvil pendientes |
+| T82.V10.4 | [Calibrar Automático en equipos reales y con uso sostenido](https://github.com/grunch/caracas/issues/1163) | T82.V10.1, T82.V10.2, T82.V10.3 | Las mediciones sostenidas distinguen equipos comprobados y pendientes | ✅ PR #1230. Faltan teléfonos físicos y gráfica integrada |
+| T82.V10.5 | [Fijar las guardias y el dictamen de activación por equipo](https://github.com/grunch/caracas/issues/1164) | T82.V10.4 | Se detectan excesos inducidos y queda definido el nivel viable por equipo | ✅ PR #1231 |
 
 ### [V11 · Activación gradual, producción y cierre](https://github.com/grunch/caracas/issues/1113)
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | 🔄 PR #1232. Selector previo en #1206 y superficies en #1210. Reversión probada localmente |
-| T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | 🔄 PR #1233. Inicio habitual según #1206. Pendiente validar equipos físicos |
-| T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | 🔄 PR #1234 |
-| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | 🔄 PR #1235. Certificación pendiente de integración y despliegue |
+| T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | ✅ PR #1232. Selector previo en #1206 y superficies en #1210. Reversión probada localmente |
+| T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | ✅ PR #1233. Inicio habitual según #1206. Pendiente validar equipos físicos |
+| T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | ✅ PR #1234 |
+| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ✅ PR #1235 y PR #1245. [Producción comprobada](../docs/realismo/estado-produccion.md). Certificación pendiente de equipos físicos, accesibilidad y segunda revisión visual |
 
 ## Riesgos que el plan vigila
 

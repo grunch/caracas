@@ -6,7 +6,7 @@ Compilar con la ciudad completa y servir la carpeta de Vite. Anotar el equipo, e
 
 Se observó una figura al inicio de Bajo en un guion que pulsaba el control después de cargar la plaza. Era el primer cuadro heredado de Automático. El guion actual prepara la preferencia de la visita fría antes de cargar los módulos. En caliente lee la preferencia que ya estaba almacenada. Los techos se obtienen del navegador real.
 
-Prueba corta en Chromium 159.0.8154.6 con RTX 2060, Linux, 1280 × 800 y datos completos de datos-2026-12-30-de0e94a. Se probaron ambas visitas de 20 segundos en los cuatro perfiles. Ninguna de las ocho produjo errores de página. Bajo mantuvo cero bytes de detalle y ningún contacto en ambas visitas. El tiempo hasta la primera figura cuenta desde el inicio de la navegación e incluye la preparación de la cámara.
+Prueba corta en Chromium 159.0.8154.6 con RTX 2060, Linux, 1280 × 800 y datos completos de datos-2026-12-30-de0e94a. Se probaron ambas visitas de 20 segundos en los cuatro perfiles. Ninguna de las ocho produjo errores de página. Bajo mantuvo cero bytes de detalle en las dos visitas. El observador del primer contacto solo consulta el contador en los niveles efectivos Medio y Alto. El tiempo hasta la primera figura cuenta desde el inicio de la navegación e incluye la preparación de la cámara.
 
 ## Interpretación
 

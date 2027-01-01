@@ -6,6 +6,12 @@ En la barra, abrir **Gráficos** (nombre accesible «Calidad gráfica»). Elegir
 - Con ahorro de datos, Automático usa Bajo. Si falta memoria, se pierde el contexto o la vista está restringida, el nivel efectivo puede quedar por debajo de la elección. En equipos con renderizado por software se mantiene la base.
 - El ajuste publicado en #1206 arranca en Alto donde lo permite el equipo. Las nuevas ventanas cuentan tres segundos de movimiento válido cerca de la zona. La pausa, la carga y el cambio de época cortan la serie. Las rachas de dos ventanas lentas y cinco holgadas permiten bajar y subir respectivamente. Una elección manual deja de seguir estas rachas.
 
+## Dónde ver las personas articuladas
+
+En la visita habitual se ven cerca de la plaza en **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. Elegir Alto controla la calidad dentro de cada zona habilitada.
+
+Para verlas también en 1772 y 1843, abrir el [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas), elegir color y Alto y entrar a pie en el mercado. Acercarse a unos tres metros y comprobar el nivel efectivo en Gráficos. La carga comienza cuando una figura ocupa al menos 100 píxeles de alto. En la vista del valle se libera el detalle. El [recuento de producción](estado-produccion.md#personas-en-alto) compara los dos recorridos.
+
 ## Despliegue de prueba
 
 En una copia de la aplicación, compilar con `VITE_DETALLE=manual npm run build` para que Automático conserve Bajo. Con `VITE_DETALLE=gradual`, el inicio también es Bajo. Solo una compilación de prueba que además lleve `VITE_PERFIL_VALIDADO=1` permite promover a Medio con techo Alto y memoria declarada de 8 GiB o más. La bandera es común a toda la compilación. No distribuirla a una población sin validar. Alto sigue disponible a petición dentro del techo. Sin variables rige el inicio habitual.

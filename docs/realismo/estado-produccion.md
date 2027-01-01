@@ -1,33 +1,39 @@
 # Comprobación de producción del proyecto #1101
 
-## Versión observada el 31 de diciembre de 2026 UTC
+## Resultado del 31 de diciembre de 2026 UTC
 
-[Pages](https://github.com/grunch/caracas/actions/runs/52886046734/job/163731690377) registró un despliegue exitoso de `0b8060f134013a7367be8526f4bb4144768b62b4`. La URL del README redirigió a [caracas.city](https://caracas.city/) con HTTP 200 y el módulo `assets/main-DwTRMApx.js`. El [manifiesto](https://caracas.city/datos/manifiesto.json) coincidió byte a byte con la copia completa de `datos-2026-12-30-de0e94a`, con 19.959 techos y 113.499 árboles. Su SHA-256 fue `189d07bb2eb26b46487f5f881202172a840206167914ef743a4798901cc42f9a`.
+Los 55 PR de las tareas se integraron. [Pages](https://github.com/grunch/caracas/actions/runs/53049408823) publicó [4ca5a1fe](https://github.com/grunch/caracas/commit/4ca5a1fed70558e3b424a46d5eb262011d7a086c) y [caracas.city](https://caracas.city/) sirvió `assets/main-l6FQFxNk.js`. El [manifiesto](https://caracas.city/datos/manifiesto.json) coincidió byte a byte con la copia completa de [datos-2026-12-30-de0e94a](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a), con 19.959 techos y 113.499 árboles. Su SHA-256 fue `189d07bb2eb26b46487f5f881202172a840206167914ef743a4798901cc42f9a`.
 
-Durante la revisión se publicó [el cambio del aviso sin WebGL](https://github.com/grunch/caracas/actions/runs/52904510209/job/163789893213), SHA `36fbf2577992f2445451b4c5aa18f975b675421c`. Se repitieron las 144 combinaciones en `assets/main-C8gn88h0.js`. El manifiesto mantuvo el mismo SHA-256 y no hubo errores de página. Los dos despliegues observados son anteriores a la integración de esta pila. El [plan](../../specs/07-plan-de-implementacion.md) mantiene el estado y los PR por tarea.
+**Recomendación de publicación**
 
-| Fase | Evidencia local | Dictamen |
-|---|---|---|
-| V00 a V06 | Trabajo previo en la rama base | Conservar las referencias y repetir al integrar |
-| V07 | Pares a cámara fija en la plaza | Proyección de sombras solo en ensayo |
-| V08 | El recorrido de 1911 pasó en Chromium con GPU a 960 × 640 y en orientación vertical simulada. Se corrigió el seguimiento del ocupante del banco | [Revisión del piloto](revision-plaza.md) pendiente de segunda revisión |
-| V09 | Con datos completos pasaron el viaje de ida y vuelta del vestuario y la matriz de 42 casos | Mantener la ampliación fuera de la visita habitual |
-| V10 | [Guardias y equipos](limites.md) | Faltan teléfonos físicos, gráfica integrada y series comparables sin carga concurrente |
-| V11 | El cambio de compilación manual a apagada mantuvo la elección Medio, la cámara y 1911 en Chromium con caché previa | No certificar aún el despliegue de la pila |
+Mantener el piloto habitual de 1911 y el [ensayo de seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) por separado. Siguen pendientes la segunda [revisión de la plaza](revision-plaza.md), la comprobación con lector de pantalla y Safari móvil y las [mediciones en teléfonos físicos y gráfica integrada](limites.md). No extender Automático ni cerrar el [proyecto](https://github.com/grunch/caracas/issues/1101) con estas pruebas de escritorio.
+
+El [despliegue posterior de 065b8299](https://github.com/grunch/caracas/actions/runs/53055190749) cambió el nombre del módulo a `main-C9ZUafFH.js`. Se comprobó que `src/`, `public/`, `index.html`, el archivo de dependencias fijadas y el manifiesto publicado se mantuvieron iguales. Las cifras y tomas siguientes identifican la versión en que se midieron.
+
+### Personas en Alto
+
+En la visita habitual, [el visor limita las articulaciones a 1911](../../src/graficos/habitantes.js#L194). En 1889 ya cambia [el atuendo de algunos peatones](../../src/graficos/figuras.js#L12). Elegir Alto permite ver más detalle dentro de la cobertura de cada época. Para probar la ampliación, abrir el ensayo, elegir Alto y color y acercarse a pie a los ocupantes de la plaza o el mercado. La carga se inicia cuando [una figura visible alcanza 100 píxeles de altura](../../src/graficos/habitantes.js#L302).
+
+En producción, Chromium 159 con RTX 2060, 1280 × 800 y Alto efectivo, se contaron las figuras articuladas visibles con la cámara a unos tres metros de un ocupante. Se adelantó la ola y el reloj siguió en marcha. Los números dependen del encuadre y del instante.
+
+| Visita | 1772 | 1843 | 1889 | 1911 | 1936 | 1946 | Vuelta a 1843 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Habitual | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Ensayo | 3 | 3 | 1 | 1 | 1 | 1 | 3 |
 
 ### Coste y pruebas de la pila
 
 El [balance con V00](balance-v00.md) reúne 36 mediciones de 1772 y 1946 con el mismo release. La apertura aumentó 22 606 bytes en el perfil completo. En 1946 completo el centro registró 18,7 ms por cuadro frente a 19,1 ms en V00. Ambos rebasan el presupuesto de 16,6 ms. Mantener el ensayo urbano separado del inicio habitual.
 
-Pasaron las 6310 pruebas de Vitest tras corregir el cupo del mercado, las 1530 de pytest y los presupuestos del build en las 25 ramas. En la primera corrida de Playwright sobre la GPU dedicada, las dos comparaciones del mercado y una de materiales dieron diferencias de píxeles. Las tres pasaron con la configuración normal. La repetición completa tras compactar la caché, anterior al ajuste del mercado y de las pruebas por software, empleó esa configuración para `hitos`, `superficies` y `capturas-referencia`, y la RTX 2060 para los demás archivos. Pasaron 309 casos y se omitió uno. Se comprobó por separado que `rendimiento.spec.js` omite la comparación sin trabajador por el tamaño de la ciudad completa. El mismo caso pasó en la muestra con el navegador habitual y con GPU.
+La [CI de #1242](https://github.com/grunch/caracas/actions/runs/53044168134) completó los 13 trabajos, incluidas ocho tandas E2E. El árbol de `cd759c40` probado coincide con el de `4ca5a1fe`. En local pasaron 6359 pruebas de Vitest y 1530 de pytest. Con datos completos pasaron 309 casos de Playwright y se omitió uno. Se usó el renderizado habitual por software en `hitos`, `superficies` y `capturas-referencia`, donde la GPU dedicada había dado tres diferencias de píxeles en la revisión previa, y la RTX 2060 en los demás archivos. La comparación sin trabajador de `rendimiento.spec.js` se omite por el tamaño de la ciudad completa. Pasó por separado en la muestra de 1 km² con el navegador habitual y con GPU.
 
 En [la tanda del PR #1228](https://github.com/grunch/caracas/actions/runs/52898119974/job/163769096479), el recorrido a pie agotó siete minutos en el renderizado por software. La traza llegó a la vista actual. Se conservaron las comprobaciones del recorrido y se redujo el búfer de dibujo, con los controles de interacción y las capturas a resolución completa en otras pruebas. En la muestra local el recorrido de V10.2 pasó en 3,1 minutos y la versión final en 2,3 minutos. Las pruebas locales no sustituyen la CI y el triaje de cada PR.
 
-La [serie de movimiento sostenido](serie-escritorio.md) distingue la ronda inicial, la corrección del observador de contactos y el control con la versión propuesta.
+La [serie de movimiento sostenido](serie-escritorio.md) distingue la ronda inicial, la corrección del observador de contactos y las repeticiones del código publicado. En la última serie de 24 visitas, terminada el 1 de enero de 2027 UTC, el intervalo mediano fue de 16,7 ms y hubo dos pausas mayores de 250 ms en cada visita. Automático mantuvo Alto en la RTX 2060.
 
 ## Correspondencia del plan con GitHub
 
-Corte del 31 de diciembre de 2026 UTC. Se cotejaron los 55 identificadores de tarea con el título de su hoja, el enlace desde su PR y el estado de ese PR. Los números de cada fila siguen el orden de las tareas de la fase, desde la primera. El enlace de cada fase integrada lleva a su revisión conjunta. Para el resto lleva al seguimiento pendiente de integración.
+Corte del 1 de enero de 2027 UTC. Se cotejaron los 55 identificadores de tarea con el título de su hoja, el enlace desde su PR y el estado de ese PR. Los números de cada fila siguen el orden de las tareas de la fase, desde la primera. El [plan](../../specs/07-plan-de-implementacion.md) enlaza las hojas y cada fase de la tabla enlaza su revisión conjunta.
 
 | Fase | PR por tarea | Estado de los PR | Alcance de la revisión |
 |---|---|---|---|
@@ -38,13 +44,13 @@ Corte del 31 de diciembre de 2026 UTC. Se cotejaron los 55 identificadores de ta
 | [V04](https://github.com/grunch/caracas/issues/1106#issuecomment-8239916930) | [#1192](https://github.com/grunch/caracas/pull/1192), [#1193](https://github.com/grunch/caracas/pull/1193), [#1194](https://github.com/grunch/caracas/pull/1194), [#1195](https://github.com/grunch/caracas/pull/1195), [#1196](https://github.com/grunch/caracas/pull/1196) | Integrados | Articulación aprobada para continuar el piloto. |
 | [V05](https://github.com/grunch/caracas/issues/1107#issuecomment-8241154485) | [#1198](https://github.com/grunch/caracas/pull/1198), [#1202](https://github.com/grunch/caracas/pull/1202), [#1200](https://github.com/grunch/caracas/pull/1200), [#1201](https://github.com/grunch/caracas/pull/1201) | Integrados | Acceso, bancos y conversaciones comprobados en conjunto. |
 | [V06](https://github.com/grunch/caracas/issues/1108#issuecomment-8241914018) | [#1203](https://github.com/grunch/caracas/pull/1203), [#1204](https://github.com/grunch/caracas/pull/1204), [#1205](https://github.com/grunch/caracas/pull/1205), [#1207](https://github.com/grunch/caracas/pull/1207), [#1208](https://github.com/grunch/caracas/pull/1208) | Integrados | Materiales y aberturas aprobados para la prueba de la plaza. |
-| [V07](https://github.com/grunch/caracas/issues/1109) | [#1211](https://github.com/grunch/caracas/pull/1211), [#1212](https://github.com/grunch/caracas/pull/1212), [#1213](https://github.com/grunch/caracas/pull/1213), [#1214](https://github.com/grunch/caracas/pull/1214), [#1215](https://github.com/grunch/caracas/pull/1215) | Abiertos | Proyección local en ensayo. Revisar contactos una vez integrado. |
-| [V08](https://github.com/grunch/caracas/issues/1110) | [#1216](https://github.com/grunch/caracas/pull/1216), [#1217](https://github.com/grunch/caracas/pull/1217), [#1218](https://github.com/grunch/caracas/pull/1218), [#1219](https://github.com/grunch/caracas/pull/1219) | Abiertos | Piloto aislado. Repetir las transiciones de calidad en main. |
-| [V09](https://github.com/grunch/caracas/issues/1111) | [#1220](https://github.com/grunch/caracas/pull/1220), [#1221](https://github.com/grunch/caracas/pull/1221), [#1222](https://github.com/grunch/caracas/pull/1222), [#1223](https://github.com/grunch/caracas/pull/1223), [#1224](https://github.com/grunch/caracas/pull/1224), [#1225](https://github.com/grunch/caracas/pull/1225), [#1226](https://github.com/grunch/caracas/pull/1226) | Abiertos | Cobertura de seis épocas en ensayo. Repetir el mercado con el cupo liviano. |
-| [V10](https://github.com/grunch/caracas/issues/1112) | [#1227](https://github.com/grunch/caracas/pull/1227), [#1228](https://github.com/grunch/caracas/pull/1228), [#1229](https://github.com/grunch/caracas/pull/1229), [#1230](https://github.com/grunch/caracas/pull/1230), [#1231](https://github.com/grunch/caracas/pull/1231) | Abiertos | Sin aprobación para extender Automático a otros equipos. |
-| [V11](https://github.com/grunch/caracas/issues/1113) | [#1232](https://github.com/grunch/caracas/pull/1232), [#1233](https://github.com/grunch/caracas/pull/1233), [#1234](https://github.com/grunch/caracas/pull/1234), [#1235](https://github.com/grunch/caracas/pull/1235) | Abiertos | Reversión verificada en una copia. Falta comprobar el despliegue de la pila. |
+| [V07](https://github.com/grunch/caracas/issues/1109#issuecomment-8254468953) | [#1211](https://github.com/grunch/caracas/pull/1211), [#1212](https://github.com/grunch/caracas/pull/1212), [#1213](https://github.com/grunch/caracas/pull/1213), [#1214](https://github.com/grunch/caracas/pull/1214), [#1215](https://github.com/grunch/caracas/pull/1215) | Integrados | Contactos revisados a cámara fija. Proyección local en ensayo. |
+| [V08](https://github.com/grunch/caracas/issues/1110#issuecomment-8258617015) | [#1216](https://github.com/grunch/caracas/pull/1216), [#1217](https://github.com/grunch/caracas/pull/1217), [#1218](https://github.com/grunch/caracas/pull/1218), [#1219](https://github.com/grunch/caracas/pull/1219) | Integrados | El cambio de calidad conserva año y cámara. Falta la segunda revisión visual. |
+| [V09](https://github.com/grunch/caracas/issues/1111#issuecomment-8264453750) | [#1220](https://github.com/grunch/caracas/pull/1220), [#1221](https://github.com/grunch/caracas/pull/1221), [#1222](https://github.com/grunch/caracas/pull/1222), [#1223](https://github.com/grunch/caracas/pull/1223), [#1224](https://github.com/grunch/caracas/pull/1224), [#1225](https://github.com/grunch/caracas/pull/1225), [#1226](https://github.com/grunch/caracas/pull/1226) | Integrados | Seis épocas en ensayo. Mercado revisado tras corregir el cupo liviano. |
+| [V10](https://github.com/grunch/caracas/issues/1112#issuecomment-8269663492) | [#1227](https://github.com/grunch/caracas/pull/1227), [#1228](https://github.com/grunch/caracas/pull/1228), [#1229](https://github.com/grunch/caracas/pull/1229), [#1230](https://github.com/grunch/caracas/pull/1230), [#1231](https://github.com/grunch/caracas/pull/1231) | Integrados | Sin aprobación para extender Automático a otros equipos. |
+| [V11](https://github.com/grunch/caracas/issues/1113#issuecomment-8269663897) | [#1232](https://github.com/grunch/caracas/pull/1232), [#1233](https://github.com/grunch/caracas/pull/1233), [#1234](https://github.com/grunch/caracas/pull/1234), [#1235](https://github.com/grunch/caracas/pull/1235) | Integrados | Producción y caché verificadas. Reversión local comprobada. Certificación pendiente. |
 
-En V05, #1200 y #1201 se incorporaron a la rama que se integró mediante #1202. Se comprobó que los árboles de `d6bec523f` y `ee4765a83` coinciden. La [hoja de conversaciones](https://github.com/grunch/caracas/issues/1138) sigue abierta, aunque su código está en la rama principal. Las otras 29 hojas de V00 a V06 estaban cerradas. Ninguna de las 25 hojas de V07 a V11 tenía revisión posterior en la rama principal.
+En V05, #1200 y #1201 se incorporaron a la rama que se integró mediante #1202. Se comprobó que los árboles de `d6bec523f` y `ee4765a83` coinciden. GitHub marcaba 47 hojas cerradas y ocho abiertas. Estas últimas corresponden a [conversaciones](https://github.com/grunch/caracas/issues/1138), [revisión de la plaza](https://github.com/grunch/caracas/issues/1152), [memoria](https://github.com/grunch/caracas/issues/1160), [accesibilidad](https://github.com/grunch/caracas/issues/1162), [equipos](https://github.com/grunch/caracas/issues/1163), [presupuestos](https://github.com/grunch/caracas/issues/1164), [promoción automática](https://github.com/grunch/caracas/issues/1166) y [certificación](https://github.com/grunch/caracas/issues/1168). El estado de integración del PR y el dictamen de cada fase se registran por separado.
 
 ### Fallos corregidos durante la revisión
 
@@ -56,13 +62,19 @@ La prueba de diez vueltas agotó seis minutos en [#1228](https://github.com/grun
 
 En una [tanda posterior de #1228](https://github.com/grunch/caracas/actions/runs/52918733624/job/163834053924) el viaje de vestuario llegó a guardar cinco vistas antes del límite de ocho minutos. Se redujo el dibujo a un cuarto por eje y se omitió la pasada de sombras en esa prueba. Se conservaron la cámara, las nueve vistas, las comprobaciones de prendas y contactos y el plazo. Con SwiftShader limitado a cuatro núcleos se completó el viaje en 120 s en V10.2 y 121 s en V11.4. Las imágenes de revisión de los PR se obtuvieron por separado a resolución completa.
 
+En la [segunda comprobación de V09](https://github.com/grunch/caracas/issues/1111#issuecomment-8267334857) se revisó el fallo de #1226. Tras la integración, [la tanda de cobertura](https://github.com/grunch/caracas/actions/runs/53030916686/job/164207775371) agotó el plazo en GitHub. [#1241](https://github.com/grunch/caracas/pull/1241) redujo el búfer de dibujo de la prueba en CI y amplió el plazo. Se conservó la matriz de 42 casos. La prueba pasó con la muestra local por software y en la CI de #1242.
+
 ## Comprobación tras integrar
 
-Registrar el SHA desplegado y repetir con navegador limpio y con caché de la versión anterior. Recorrer los seis años con las cuatro preferencias, alternar color, tinta y hoy y regresar a la plaza. Guardar cámara y tiempo de simulación, pares y vídeos de los pies en marcha, parada y asiento. Contrastar con V00 la plaza, La Torre, mercado, estación, periferia y valle. Repetir en cada equipo la serie de tres visitas de cinco minutos por condición y las diez entradas y salidas. Adjuntar defectos, corrección y segunda prueba en cada hoja antes del dictamen del proyecto. La retirada se reproduce según la [guía de activación](activacion.md).
+Se guardó un perfil de Chromium 159 a 1280 × 800 con Medio y el servicio de caché activo en [b23ee991](https://github.com/grunch/caracas/actions/runs/53039723333) (`main-C8a8Sp5J.js`). Se reabrió ese perfil en la misma URL con `?sinintro` tras el despliegue. Cargó `main-l6FQFxNk.js` y conservó Medio con las cachés `caracas-app-v1` y `caracas-datos-v1`. Pasar por Alto, Bajo y Medio mantuvo 1911 y la cámara a pie en (−9,88, 18,83).
 
-## Recorrido de referencia ejecutado antes de integrar
+Con compilaciones locales del mismo árbol y un único origen se pasó de manual a gradual sin validación y después a apagado. En las dos primeras una sesión nueva arrancó en Bajo. Al apagar se conservó la elección Medio guardada, la cámara y 1911, sin selector ni peticiones de los módulos del detalle. También se volvió a recorrer la plaza sin red tras una primera visita conectada. La [retirada](activacion.md) se probó fuera del sitio público.
 
-Se abrió el sitio desplegado en Chromium 159 con GPU dedicada, 960 × 600 y entrada omitida. Se inició un contexto nuevo y se repitió la visita en una segunda pestaña del mismo contexto. Se comprobaron las cuatro preferencias del selector en color, tinta y hoy. Fueron 72 combinaciones por visita, sin errores de página. En Bajo, tinta y hoy la zona marcó cero. El guion adelantó la ola de cada año. Esta comprobación no mide la duración de la transición ni la velocidad de descarga.
+Tras la integración pasaron 115 pruebas unitarias dirigidas y nueve pruebas E2E con datos completos en Chromium. Incluyeron diez entradas y salidas, pérdida de contexto, módulo ausente, ahorro de datos, cambio de época y regreso al valle. Se probó el selector por separado en Firefox y WebKit con Playwright, tacto simulado, teclado, texto al 200 % y almacenamiento bloqueado. El servidor de desarrollo agotó los observadores de archivos al recorrer el directorio de trabajo. Se repitieron ambas pruebas en una copia limpia de la revisión publicada, sin avisos. La comprobación con el lector de pantalla de un dispositivo sigue pendiente.
+
+### Matriz de 144 combinaciones en producción
+
+Se abrió el sitio desplegado en Chromium 159 con GPU dedicada, 960 × 600 y entrada omitida. Se inició un contexto nuevo y se repitió la visita en una segunda pestaña del mismo contexto. Se comprobaron las cuatro preferencias del selector en color, tinta y hoy. Fueron 72 combinaciones por visita, sin errores de página. Las 144 combinaciones cargaron el mismo módulo y la época esperada. Automático eligió Alto en esta máquina. En Bajo, tinta y hoy la zona marcó cero. El guion adelantó la ola de cada año. Esta comprobación no mide la duración de la transición ni la velocidad de descarga.
 
 | Año | Cámara |
 |---|---|
@@ -75,13 +87,17 @@ Se abrió el sitio desplegado en Chromium 159 con GPU dedicada, 960 × 600 y ent
 
 Una visita caliente aquí indica que se reutilizó el contexto del navegador, sin suponer que cada petición fue atendida desde la caché.
 
-### Siete encuadres de V00 a la propuesta local
+### Siete encuadres tras el despliegue
+
+Se repitieron las siete cámaras de la tabla siguiente en producción con y sin las dos opciones del ensayo. Las 14 tomas se completaron sin errores de página. Al comparar el ensayo desplegado con las capturas locales de la última columna de imágenes coincidieron píxel a píxel mercado, La Torre, estación, La Pastora y valle. En plaza y conducción la diferencia absoluta media normalizada fue del 0,13 % y 0,27 % respectivamente. En la plaza se ve el ocupante del banco, y desde la estación y La Pastora siguen sin cargarse figuras cercanas en la toma amplia. El coche recorrió 5,00 m en la visita habitual y 4,99 m en el ensayo.
+
+### Capturas de referencia previas a la integración
 
 Se reconstruyó [V00](https://github.com/grunch/caracas/tree/e05129e0) con el mismo release completo de datos de esta prueba. En [la línea base original](coste.md) el release era distinto. La columna de producción muestra `0b8060f1`. La tercera columna de imágenes corresponde al código de [V11.3](https://github.com/grunch/caracas/tree/721ac3e5) con las correcciones de revisión. Las tres visitas se hicieron en Chromium 159 con la misma RTX 2060 a 960 × 600, semilla 1101, modo color y movimiento reducido. Se adelantó la ola. Se fijaron 14 s donde el visor lo admite.
 
 En el sitio público y en la pila se eligió Alto con perfil completo simulado. La primera prueba se descartó porque la protección de `capture` limitó la visita a Bajo. En ambas se actualizó el selector con `params: new URLSearchParams('pesado')` antes de elegir Alto y se comprobó `nivelDetalle.efectivo`. Se usó `?sinintro&capture&pesado&sinsw&detalleZona=1&semillaPaseo=1101`. El ensayo local añadió `&ensayoEpocas&sombrasPaseo`. En V00 aún no había selector. Estas imágenes no describen la elección automática de un teléfono.
 
-| Lugar | V00 | Sitio publicado | Pila en ensayo | Nivel de zona publicado → local |
+| Lugar | V00 | Producción anterior · 0b8060f1 | Pila en ensayo | Nivel de zona anterior → local |
 |---|---|---|---|---|
 | Mercado · 1772 | ![Mercado en v00](../capturas/v11/v00-mercado.png) | ![Mercado en pages](../capturas/v11/pages-mercado.png) | ![Mercado en pila](../capturas/v11/pila-mercado.png) | 2 → 2 |
 | La Torre · 1843 | ![La Torre en v00](../capturas/v11/v00-torre.png) | ![La Torre en pages](../capturas/v11/pages-torre.png) | ![La Torre en pila](../capturas/v11/pila-torre.png) | 2 → 2 |
