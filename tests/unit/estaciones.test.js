@@ -15,7 +15,7 @@ import { validarMarcas, normalizarMarcas } from '../../src/marcas.js'
 import { TONO } from '../../src/hitos/piezas.js'
 import { crearCoords } from '../../src/coords.js'
 import { PARTES } from '../../src/hitos/partes.js'
-import { crearLienzo } from '../../src/hitos/lienzo.js'
+import { APOYO, crearLienzo } from '../../src/hitos/lienzo.js'
 import { rejillaDeCasas, choca } from '../../src/a-pie.js'
 import { rectanguloPx } from '../../src/hitos/datos/marco.js'
 import { FICHAS_OESTE } from '../../src/oeste-fichas.js'
@@ -61,6 +61,39 @@ function verticesEn(id, epoca) {
   }
   return vs
 }
+
+test.each([3,4,5,6])('Caño Amarillo deja libre el paso bajo el alero oeste en la época %i', e => {
+  // En la galería el terreno sube hacia el oeste. Con el ancla central el
+  // techo acababa a la altura de la cabeza del viajero 12 al girar.
+  const vs = verticesEn('estacion-la-guaira', e)
+  const origen = coords.aMundo(MARCO_LA_GUAIRA.x, MARCO_LA_GUAIRA.y)
+  const [a,b] = MARCO_LA_GUAIRA.eje, n = Math.hypot(a,b)
+  const enMarco = (x,z) => [((x-origen.x)*a+(z-origen.z)*b)/n, ((z-origen.z)*a-(x-origen.x)*b)/n]
+  const modo = i => datos.hitos[4*i+3], alto = i => datos.posiciones[3*i+1]
+  const oeste = -PLANTA_LA_GUAIRA.largo/2 + (e<5 ? RECORTE_OESTE_M : 0)
+  const este = PLANTA_LA_GUAIRA.largo/2
+  const frente = (PLANTA_LA_GUAIRA.ancho-GALERIA_M)/2
+  const alero = vs.filter(i => {
+    const [x,z] = enMarco(datos.posiciones[3*i],datos.posiciones[3*i+2])
+    return x<oeste+1 && z>7.5 && alto(i)>3
+  })
+  expect(alero.length).toBeGreaterThan(0)
+  // Pendiente sintética de 12 cm por metro, con la misma orientación que el relieve.
+  for(const i of alero){
+    const [x,z,u,v] = datos.anclas.slice(4*i,4*i+4)
+    const [desde,fondo] = enMarco(x,z), [hasta,fin] = enMarco(u,v)
+    const alturaLibre = alto(i) - .12*(desde-oeste)
+    expect(alturaLibre).toBeGreaterThan(2.5)
+    expect(desde).toBeCloseTo(oeste,3)
+    expect(hasta).toBeCloseTo(este,3)
+    expect(fondo).toBeCloseTo(frente,3)
+    expect(fin).toBeCloseTo(frente,3)
+  }
+  const modos = lista => new Set(lista.map(modo))
+  expect(modos(vs.filter(i=>alto(i)>1))).toEqual(new Set([APOYO.RASANTE]))
+  expect(modos(vs.filter(i=>alto(i)<.01))).toEqual(new Set([APOYO.PIE]))
+  expect(modos(vs.filter(i=>alto(i)>.01 && alto(i)<.2))).toEqual(new Set([APOYO.SUELO]))
+})
 
 describe('la galería: dónde van los apoyos', () => {
   test('el primero y el último en las puntas, los demás parejos', () => {
