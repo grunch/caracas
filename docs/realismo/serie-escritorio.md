@@ -63,6 +63,60 @@ Se repitió Automático con el código de [V11.3](https://github.com/grunch/cara
 
 En las dos visitas se mantuvo Alto y no hubo errores de página. Se registraron 29 intervalos superiores a 33,34 ms en frío y 26 al repetir. Las dos pausas de cada visita se produjeron en el primer minuto. Cambiaron el código y la carga del equipo entre las dos series, por lo que no se puede atribuir la diferencia a una sola corrección.
 
+## Comprobación con el código de producción
+
+Se repitió Automático en la compilación local del árbol de [4ca5a1fe](https://github.com/grunch/caracas/commit/4ca5a1fe), servida en el puerto 5303. Se usaron el mismo equipo, resolución, navegador y datos completos con `?detalleZona=1&ensayoEpocas&sinintro`. El comando fue `node tests/e2e/uso-sostenido.mjs http://localhost:5303/ uso auto 3 300`. Cada vuelta abrió un contexto y a continuación otra pestaña en ese contexto. Parte de la serie coincidió con las comprobaciones de producción y otros navegadores en el equipo.
+
+El tiempo hasta el primer contacto de una figura y los intervalos están en ms. La columna >33 cuenta intervalos mayores de 33,34 ms, incluidas las pausas. Los bytes son el máximo estimado de detalle entre las muestras de cada visita. Las seis visitas duraron cinco minutos cada una y terminaron sin errores de página.
+
+| Vuelta | Caché | Primer contacto | Efectivo | p50 | p90 | p99 | p90 inicial | p90 final | >33 | Pausas | Bytes |
+|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | caliente | 6440 | alto | 16.7 | 19.4 | 21.9 | 19.2 | 19.4 | 26 | 2 | 466784 |
+| 1 | fría | 6737 | alto | 16.7 | 19.4 | 21.8 | 19.2 | 19.3 | 30 | 2 | 466784 |
+| 2 | caliente | 6392 | alto | 16.7 | 20.1 | 25.2 | 19.4 | 21.1 | 41 | 3 | 466784 |
+| 2 | fría | 6306 | alto | 16.7 | 20 | 24.6 | 19.3 | 19.8 | 39 | 3 | 466784 |
+| 3 | caliente | 6154 | alto | 16.7 | 19.4 | 22 | 19.5 | 19.2 | 29 | 2 | 466784 |
+| 3 | fría | 14933 | alto | 16.7 | 19.9 | 25.4 | 20.8 | 19.5 | 82 | 3 | 466784 |
+
+## Cuatro ajustes en la versión integrada
+
+Entre el 31 de diciembre de 2026 y el 1 de enero de 2027 UTC se repitieron las 24 visitas sobre la compilación local de `4ca5a1fe` sin lanzar otras pruebas simultáneas en esta sesión. No se aisló la máquina de otros usuarios ni de procesos del sistema. Se mantuvieron los datos completos, la RTX 2060 con controlador 580.178.04 y Chromium 159 a 1280 × 800. Para reproducirlo, servir la compilación en el puerto 5304 y ejecutar lo siguiente.
+
+```sh
+node tests/e2e/uso-sostenido.mjs http://localhost:5304/ estable auto,bajo,medio,alto 3 300
+```
+
+En paralelo se muestreó la temperatura de la tarjeta con `nvidia-smi` cada cinco segundos. El intervalo en °C incluye todas las muestras de los 300 segundos anteriores a guardar cada visita. La temperatura corresponde a la tarjeta entera. Los bytes estiman solo la memoria del detalle. El primer contacto se mide desde el inicio de navegación. Bajo no tuvo contactos ni bytes de detalle en ninguna visita. No hubo errores de página.
+
+| Ajuste | Vuelta | Caché | Primer contacto | Techo | Efectivo | p50 | p90 | p99 | p90 inicial | p90 final | >33 | Pausas | Bytes | °C |
+|---|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| auto | 1 | fría | 6834 | alto | alto | 16.7 | 19.4 | 22 | 19.3 | 19.4 | 27 | 2 | 466784 | 51–56 |
+| auto | 1 | caliente | 6464 | alto | alto | 16.7 | 19.3 | 21.9 | 19.2 | 19.3 | 26 | 2 | 466784 | 51–56 |
+| bajo | 1 | fría | — | alto | bajo | 16.7 | 19.1 | 21.4 | 18.9 | 19.2 | 24 | 2 | 0 | 51–54 |
+| bajo | 1 | caliente | — | alto | bajo | 16.7 | 19.1 | 21.4 | 19 | 19.1 | 25 | 2 | 0 | 51–55 |
+| medio | 1 | fría | 6406 | alto | medio | 16.7 | 19.3 | 21.7 | 19.1 | 19.4 | 25 | 2 | 312806 | 51–56 |
+| medio | 1 | caliente | 6266 | alto | medio | 16.7 | 19.3 | 21.8 | 19.2 | 19.4 | 27 | 2 | 312806 | 50–55 |
+| alto | 1 | fría | 6260 | alto | alto | 16.7 | 19.3 | 21.7 | 19.2 | 19.3 | 30 | 2 | 466784 | 51–56 |
+| alto | 1 | caliente | 6037 | alto | alto | 16.7 | 19.2 | 21.7 | 19.1 | 19.3 | 26 | 2 | 466784 | 51–55 |
+| auto | 2 | fría | 6342 | alto | alto | 16.7 | 19.4 | 21.8 | 19.2 | 19.4 | 27 | 2 | 466784 | 51–56 |
+| auto | 2 | caliente | 6195 | alto | alto | 16.7 | 19.3 | 21.7 | 19.1 | 19.2 | 26 | 2 | 466784 | 50–55 |
+| bajo | 2 | fría | — | alto | bajo | 16.7 | 19.1 | 21.1 | 19 | 19.1 | 22 | 2 | 0 | 51–56 |
+| bajo | 2 | caliente | — | alto | bajo | 16.7 | 19.1 | 21.1 | 18.9 | 19.2 | 23 | 2 | 0 | 51–55 |
+| medio | 2 | fría | 6396 | alto | medio | 16.7 | 19.3 | 21.6 | 19.1 | 19.3 | 27 | 2 | 312806 | 50–55 |
+| medio | 2 | caliente | 6179 | alto | medio | 16.7 | 19.3 | 21.8 | 19.1 | 19.3 | 28 | 2 | 312806 | 51–55 |
+| alto | 2 | fría | 6233 | alto | alto | 16.7 | 19.4 | 22 | 19.2 | 19.4 | 30 | 2 | 466784 | 50–55 |
+| alto | 2 | caliente | 6087 | alto | alto | 16.7 | 19.3 | 21.9 | 19.2 | 19.3 | 26 | 2 | 466784 | 51–56 |
+| auto | 3 | fría | 6486 | alto | alto | 16.7 | 19.4 | 21.9 | 19.2 | 19.4 | 27 | 2 | 466784 | 50–55 |
+| auto | 3 | caliente | 6143 | alto | alto | 16.7 | 19.3 | 21.9 | 19.3 | 19.4 | 30 | 2 | 466784 | 50–54 |
+| bajo | 3 | fría | — | alto | bajo | 16.7 | 19.1 | 21.4 | 19 | 19.1 | 26 | 2 | 0 | 50–55 |
+| bajo | 3 | caliente | — | alto | bajo | 16.7 | 19.1 | 21.3 | 19 | 19.1 | 28 | 2 | 0 | 50–55 |
+| medio | 3 | fría | 6359 | alto | medio | 16.7 | 19.2 | 21.6 | 19.1 | 19.1 | 28 | 2 | 312806 | 51–55 |
+| medio | 3 | caliente | 6184 | alto | medio | 16.7 | 19.3 | 21.7 | 19.1 | 19.2 | 28 | 2 | 312806 | 51–55 |
+| alto | 3 | fría | 6307 | alto | alto | 16.7 | 19.3 | 21.7 | 19.1 | 19.4 | 27 | 2 | 466784 | 51–55 |
+| alto | 3 | caliente | 6150 | alto | alto | 16.7 | 19.3 | 21.8 | 19.2 | 19.3 | 28 | 2 | 466784 | 51–55 |
+
 ## Dictamen
 
-Conservar los umbrales actuales. La variabilidad de la carga de fondo impide atribuir una pausa al nivel de detalle. Repetir sin tareas concurrentes y medir teléfonos físicos y gráfica integrada antes de extender la activación. No se midieron temperatura, consumo eléctrico ni uso de memoria privada de la GPU.
+En la última serie, Automático mantuvo Alto en las seis visitas. La mediana de los intervalos por visita fue de 16,7 ms, el p90 quedó entre 19,1 y 19,4 ms y el p99 entre 21,1 y 22,0 ms. Hubo dos pausas superiores a 250 ms por visita en los cuatro ajustes, incluido Bajo. Con detalle, el primer contacto tardó entre 6037 y 6834 ms. La tarjeta osciló entre 50 y 56 °C en los recorridos.
+
+Conservar los umbrales actuales. Estas mediciones no permiten atribuir las pausas al nivel de detalle ni estimar el consumo eléctrico exclusivo del visor o la memoria privada de la GPU. Faltan mediciones de teléfonos físicos y gráfica integrada antes de extender la activación.
