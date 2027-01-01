@@ -71,3 +71,48 @@ Se invirtió el orden y se repitieron las cinco cámaras con `--planos`. Un prim
 | Jardín | 19,8 | 20,6 | 20,4 | 19,7 |
 
 No se repitieron las pausas de la primera pasada. Cambiaron tanto el orden como la presencia de planos. No es posible determinar cuál de las dos condiciones o qué carga externa explica la diferencia.
+
+## Repetición del 1 de enero de 2027 con datos completos
+
+**Dictamen del piloto.** Mantener el detalle de la plaza de 1911. Al caminar se distinguen mejor el traje, el apoyo al sentarse y las tablas del banco. En la vista oblicua de La Torre apenas se distingue un cambio entre niveles. No se identificó un nuevo defecto bloqueante en las tomas revisadas. Conservar la ampliación por épocas en ensayo. Esta repetición por el mismo autor no sustituye la [revisión independiente solicitada](https://github.com/grunch/caracas/issues/1152#issuecomment-8272027545) ni valida teléfonos físicos.
+
+Se comparó [la referencia V07](https://github.com/grunch/caracas/tree/36744739) con el [código del ajuste del valle](https://github.com/grunch/caracas/tree/2195dd8a). Se usaron dos compilaciones locales, el release completo `datos-2026-12-30-de0e94a`, Chromium 159 sobre Linux, RTX 2060 y 960 × 600. En ambas se usó la misma semilla 1101 y el reloj de captura, en 1911, a pie y en color. Cada ajuste abrió un contexto nuevo. Las 40 tomas terminaron sin errores registrados. Los paneles de comparación se leyeron sin etiquetas de nivel, en orden mezclado.
+
+Para repetir, servir ambas compilaciones con gzip en los puertos indicados. El primer servidor corresponde a la referencia.
+
+```sh
+node tests/e2e/comparar-paseo.mjs http://localhost:5301/ http://localhost:5303/ sin-planos base,alto,bajo,medio
+node tests/e2e/comparar-paseo.mjs http://localhost:5301/ http://localhost:5303/ con-planos medio,bajo,alto,base --planos
+```
+
+Cada celda indica el p90 de los intervalos de animación en ms, primero sin planos y después con planos. Se descartaron diez intervalos y se midieron los 60 siguientes. Otras pruebas se ejecutaron en paralelo. Para juzgar el coste de dibujo se usa la [medición separada](limites.md#resultado-conjunto).
+
+| Cámara | Base | Bajo | Medio | Alto |
+|---|---:|---:|---:|---:|
+| Banco | 18,4 / 18,6 | 19,4 / 19,0 | 19,7 / 19,6 | 18,5 / 19,2 |
+| Paso | 18,2 / 18,1 | 18,4 / 19,1 | 17,9 / 18,1 | 18,2 / 18,5 |
+| Perfil | 18,6 / 18,7 | 18,7 / 18,7 | 19,0 / 17,9 | 18,4 / 18,7 |
+| La Torre | 18,6 / 19,1 | 18,0 / 18,3 | 18,6 / 18,5 | 18,1 / 18,6 |
+| Jardín | 18,3 / 19,0 | 18,3 / 18,3 | 18,4 / 18,0 | 19,0 / 17,8 |
+
+### Qué se distingue a pie
+
+| Aspecto | Observación y decisión |
+|---|---|
+| Marcha | De frente y de perfil a 14,22 s, Medio y Alto muestran los brazos y las piernas separados del saco. Se conserva una sola representación del peatón. |
+| Apoyo | En el banco a 14 s, los muslos se apoyan en el asiento y los zapatos quedan sobre el suelo en la vista vertical. Para la continuidad entre cuadros véase la [comprobación de las dos representaciones](https://github.com/grunch/caracas/issues/1138#issuecomment-8271969413). |
+| Proporciones | En el actor 6 se distinguen las rodillas flexionadas y las manos sobre el regazo. No se observó un cruce claro de la mano con la madera durante las transiciones muestreadas. |
+| Materiales | En Medio y Alto se separan las vetas del banco, el borde de las tablas y el herraje. Conservar ambas versiones. |
+| Fachada | En La Torre a 7 s se leen los arcos y la profundidad de los vanos en los cuatro ajustes. La comparación no justifica aumentar el detalle de esa fachada. |
+| Vegetación | Desde el jardín a 7 s se ven más claros en Alto. En Medio aún destaca el núcleo redondeado bajo las hojas. Observación artística menor para [la tarea de vegetación](https://github.com/grunch/caracas/issues/1158). |
+| Fidelidad | El porte se contrasta con la foto de 1910 citada arriba. La posición, identidad y vestuario concreto de los ocupantes son interpretativos. |
+| Fluidez | Los p90 estuvieron entre 17,8 y 19,7 ms. El intervalo más largo de las 40 tomas duró 37,2 ms en el banco con planos y nivel Medio. La [prueba sostenida](serie-escritorio.md) cubre los cambios de época. |
+
+### Giro y asiento en pantalla estrecha
+
+En una ventana de escritorio de 390 × 844 se eligió Alto y el techo fue Medio. La primera espera de nivel 2 agotó su plazo. La repetición comprobó el nivel efectivo 1 sin modificar el techo. Se usó `?capture&sinintro&sinsw&pesado&detalleZona=1`, el selector con los parámetros de prueba de `comparar-paseo.mjs`, sin planos. En cada cámara se arrastró la vista de (230, 180) a (230, 238) en seis pasos y se fijó el reloj con `lab.detalleColonial.fijarTiempo(t)`.
+
+- A partir de 12,25 s se observaron doce muestras a intervalos de un sexto de segundo de frente y otras doce de perfil, con las cámaras del guion. El peatón entra en el encuadre lateral por la derecha y mantiene la identidad al avanzar.
+- Para el banco, en (−10,16, 21,115) con giro 0,166, se revisaron 26 muestras de 8 a 22,58 s. Se incluyeron el giro, el descenso al asiento, el reposo y la salida. El [vídeo de referencia de V11](../capturas/v11/paseo-1911.mp4) muestra la secuencia del banco desde el segundo 14 en la ventana ancha.
+
+Las tomas laterales permiten detectar cruces visibles. Una serie de fotogramas separados no descarta una intersección entre muestras ni mide la deriva de la suela en centímetros.
