@@ -74,7 +74,7 @@ No se repitieron las pausas de la primera pasada. Cambiaron tanto el orden como 
 
 ## Repetición del 1 de enero de 2027 con datos completos
 
-**Dictamen del piloto.** Mantener el detalle de la plaza de 1911. Al caminar se distinguen mejor el traje, el apoyo al sentarse y las tablas del banco. En la vista oblicua de La Torre apenas se distingue un cambio entre niveles. No se identificó un nuevo defecto bloqueante en las tomas revisadas. Conservar la ampliación por épocas en ensayo. Esta repetición por el mismo autor no sustituye la [revisión independiente solicitada](https://github.com/grunch/caracas/issues/1152#issuecomment-8272027545) ni valida teléfonos físicos.
+**Dictamen del piloto.** Mantener el detalle de la plaza de 1911. Al caminar se distinguen mejor el traje, el apoyo al sentarse y las tablas del banco. En la vista oblicua de La Torre apenas se distingue un cambio entre niveles. La [segunda lectura](https://github.com/grunch/caracas/pull/1247#issuecomment-8273649566) encontró un cruce de la pierna con el banco que se había pasado por alto. Conservar la ampliación por épocas en ensayo hasta corregirlo y verificarlo de nuevo. Esta revisión no valida teléfonos físicos.
 
 Se comparó [la referencia V07](https://github.com/grunch/caracas/tree/36744739) con el [código del ajuste del valle](https://github.com/grunch/caracas/tree/2195dd8a). Se usaron dos compilaciones locales, el release completo `datos-2026-12-30-de0e94a`, Chromium 159 sobre Linux, RTX 2060 y 960 × 600. En ambas se usó la misma semilla 1101 y el reloj de captura, en 1911, a pie y en color. Cada ajuste abrió un contexto nuevo. Las 40 tomas terminaron sin errores registrados. Los paneles de comparación se leyeron sin etiquetas de nivel, en orden mezclado.
 
@@ -116,3 +116,10 @@ En una ventana de escritorio de 390 × 844 se eligió Alto y el techo fue Medio.
 - Para el banco, en (−10,16, 21,115) con giro 0,166, se revisaron 26 muestras de 8 a 22,58 s. Se incluyeron el giro, el descenso al asiento, el reposo y la salida. El [vídeo de referencia de V11](../capturas/v11/paseo-1911.mp4) muestra la secuencia del banco desde el segundo 14 en la ventana ancha.
 
 Las tomas laterales permiten detectar cruces visibles. Una serie de fotogramas separados no descarta una intersección entre muestras ni mide la deriva de la suela en centímetros.
+
+### Segunda lectura y hallazgo del giro
+
+Tras la [solicitud de revisión](https://github.com/grunch/caracas/issues/1152#issuecomment-8272027545), un segundo agente examinó las imágenes antes de leer el dictamen de la primera pasada. Comprobó las 40 tomas, los 50 fotogramas estrechos, las dos referencias del banco y el vídeo cada 0,25 s, con cuadros consecutivos en los apoyos y el giro. Contrastó las observaciones con los ocho informes y la fotografía de 1910.
+
+- **P2, geometría.** En el vídeo original, de 15,46 a 16,17 s, el visitante 6 atraviesa la madera con una pierna. Es visible en el cuadro 384, contando desde cero. En la ventana estrecha ocurre a los 10 s de simulación y a los 10,25 s ya se ha despejado. La prueba de [T82.V05.3](https://github.com/grunch/caracas/issues/1137) debe recorrer el giro completo y comprobar la ropa a la altura de las tablas. Repetir el recorrido después de la corrección, conservando la cámara, la hora y la semilla. Bloquear la promoción del ensayo mientras se comprueba.
+- **P3, aspecto.** La marcha frontal resulta rígida y el follaje conserva volúmenes redondos, sobre todo en Medio. La fotografía muestra una vegetación más irregular. De perfil, entre los segundos 7 y 9, los apoyos se alternan junto a una misma junta del piso sin deslizamiento sostenido apreciable. Se mantiene la mejora en el traje y las proporciones.
