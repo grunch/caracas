@@ -158,3 +158,31 @@ test('la respuesta de la piel se limita a su zona y ocurre en luz lineal antes d
   expect(shader.fragmentShader.indexOf('pielPaseoFrag*')).toBeLessThan(shader.fragmentShader.indexOf('#include <colorspace_fragment>'))
   modelo.liberar()
 })
+
+test('el pliegue de la ropa sigue las tablas por talla y se retira al dejar el banco', async () => {
+  const { destinos } = await import('../../../src/graficos/personas/destinos.js')
+  const { sentarse, prepararAsiento } = await import('../../../src/graficos/personas/asiento.js')
+  const grupo = new Group(), cam = new PerspectiveCamera(60, 1, .1, 300)
+  const modelo = crearPaseantes(grupo)
+  for (const nivel of [1, 2]) for (const k of [1, 2, 4, 6, 9]) {
+    const a = { ...destinos(4)[0], k, tipo:'persona' }
+    const visita = prepararAsiento(a)
+    a.ruta = { visita }
+    const [x,,z] = a.plaza.asiento, talla = .93 + .025 * (k%5)
+    const leer = t => {
+      const pose = sentarse(a, t, caminar)
+      modelo.actualizar([{ a, x:0, y:0, z:-3, giro:0, pose }], cam, 600, nivel)
+      const {data, width} = grupo.children.find(m => m.visible).userData.detalleZona.textura.image
+      expect(width).toBe(58)
+      return { alto:data[54*4+3], borde:data[55*4+3], distancia:Math.hypot(pose.x-x,pose.z-z) }
+    }
+    for (const t of [visita.tramo-.4, visita.tramo, visita.tramo+.6, visita.tramo+2, visita.tramo+visita.pausa+.1]) {
+      const { alto, borde, distancia } = leer(t)
+      expect(alto*talla).toBeCloseTo(.45, 6)
+      expect(borde*talla+distancia).toBeCloseTo(.31, 6)
+    }
+    expect(leer(visita.total-1).alto).toBe(0)
+    expect(leer(1).alto).toBe(0)
+  }
+  modelo.liberar()
+})

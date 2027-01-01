@@ -74,7 +74,7 @@ No se repitieron las pausas de la primera pasada. Cambiaron tanto el orden como 
 
 ## Repetición del 1 de enero de 2027 con datos completos
 
-**Dictamen del piloto.** Mantener el detalle de la plaza de 1911. Al caminar se distinguen mejor el traje, el apoyo al sentarse y las tablas del banco. En la vista oblicua de La Torre apenas se distingue un cambio entre niveles. La [segunda lectura](https://github.com/grunch/caracas/pull/1247#issuecomment-8273649566) encontró un cruce de la pierna con el banco que se había pasado por alto. Conservar la ampliación por épocas en ensayo hasta corregirlo y verificarlo de nuevo. Esta revisión no valida teléfonos físicos.
+**Dictamen del piloto.** Mantener el detalle de la plaza de 1911. Al caminar se distinguen mejor el traje, el apoyo al sentarse y las tablas del banco. En la vista oblicua de La Torre apenas se distingue un cambio entre niveles. La [segunda lectura](https://github.com/grunch/caracas/pull/1247#issuecomment-8273649566) encontró un cruce de la pierna con el banco que se había pasado por alto. La [corrección y su verificación](#comprobación-del-giro-corregido) permiten continuar el ensayo por épocas. Esta revisión no valida teléfonos físicos.
 
 Se comparó [la referencia V07](https://github.com/grunch/caracas/tree/36744739) con el [código del ajuste del valle](https://github.com/grunch/caracas/tree/2195dd8a). Se usaron dos compilaciones locales, el release completo `datos-2026-12-30-de0e94a`, Chromium 159 sobre Linux, RTX 2060 y 960 × 600. En ambas se usó la misma semilla 1101 y el reloj de captura, en 1911, a pie y en color. Cada ajuste abrió un contexto nuevo. Las 40 tomas terminaron sin errores registrados. Los paneles de comparación se leyeron sin etiquetas de nivel, en orden mezclado.
 
@@ -123,3 +123,25 @@ Tras la [solicitud de revisión](https://github.com/grunch/caracas/issues/1152#i
 
 - **P2, geometría.** En el vídeo original, de 15,46 a 16,17 s, el visitante 6 atraviesa la madera con una pierna. Es visible en el cuadro 384, contando desde cero. En la ventana estrecha ocurre a los 10 s de simulación y a los 10,25 s ya se ha despejado. La prueba de [T82.V05.3](https://github.com/grunch/caracas/issues/1137) debe recorrer el giro completo y comprobar la ropa a la altura de las tablas. Repetir el recorrido después de la corrección, conservando la cámara, la hora y la semilla. Bloquear la promoción del ensayo mientras se comprueba.
 - **P3, aspecto.** La marcha frontal resulta rígida y el follaje conserva volúmenes redondos, sobre todo en Medio. La fotografía muestra una vegetación más irregular. De perfil, entre los segundos 7 y 9, los apoyos se alternan junto a una misma junta del piso sin deslizamiento sostenido apreciable. Se mantiene la mejora en el traje y las proporciones.
+
+### Comprobación del giro corregido
+
+El [PR #1248](https://github.com/grunch/caracas/pull/1248) conserva los horarios de visita, la reserva y la posición final en el asiento. El visitante da la media vuelta 36 cm antes, a escala de su talla, y retrocede en dos pasos durante 0,9 s. La tela se dobla por la rodilla sobre el borde delantero de la tabla. La validación de obstáculos sigue incluyendo el último tramo.
+
+| Antes | Después |
+|---|---|
+| ![La tabla corta la pierna](../capturas/v08-giro/antes.png) | ![La pierna queda delante de la tabla](../capturas/v08-giro/despues.png) |
+
+La imagen corresponde a 10 s de simulación en el banco. En el [vídeo corregido](../capturas/v08-giro/paseo-1911.mp4) es el segundo 16. Se repitieron las tres cámaras del vídeo original con los datos completos de `datos-2026-12-30-de0e94a`, Chromium 159 y RTX 2060, a 960 × 600 en Alto. Se partió de la vista a pie con semilla 1101, en color y sin planos. Se arrastró de (624, 180) a (624, 238) en seis pasos. Cada cámara muestra 168 cuadros a 24 fps. Se repitieron también las 50 muestras estrechas en Medio.
+
+Un segundo agente revisó los 504 fotogramas y las muestras estrechas. En el tramo del banco se aprecia el giro en los cuadros 14 a 35, los apoyos alternos en 36 a 57 y el descenso en 58 a 88. Al levantarse y salir no se observó arrastre de zapatos ni un enganche de las manos. El P2 queda resuelto en esta secuencia. Se mantienen las dos observaciones de aspecto de la segunda lectura.
+
+Para reproducir la comprobación geométrica en un clon con las dependencias y Chromium instalados se ejecutan los siguientes comandos.
+
+```sh
+npx vitest run tests/unit/personas/asiento.test.js tests/unit/personas/instancias.test.js
+node tests/e2e/comprobar-banco.mjs
+node tests/e2e/comprobar-banco.mjs --gpu
+```
+
+En la base, la pernera del visitante 6 invadía hasta 17,3 cm el borde delantero a la altura de la madera en la prueba unitaria. La prueba WebGL lee los vértices transformados de la prenda a 60 muestras por segundo, desde dos segundos antes de sentarse hasta un segundo después de levantarse. En la versión corregida, las 7748 poses de cada ejecución quedaron fuera del volumen de control, con una tolerancia de 0,01 mm. Se comprobaron Medio y Alto para los visitantes 1, 2, 6 y 9 y una talla adicional de falda (4). Coincidieron los resultados en SwiftShader y la GPU dedicada. Es una prueba sobre piso plano con una orientación de banco. No cubre relieve arbitrario, toda posible interacción entre peatones ni la representación sencilla de Bajo.
