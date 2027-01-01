@@ -426,6 +426,9 @@ casas salen con los mismos índices y no más lentas).
 - **Panorámica de 1946** (#1160). En el juego reducido de hitos se comparte un índice ordenado por
   baldosa. Cuando todas están en ese nivel y viven completas, se dibujan juntas si como máximo el 1 %
   de los índices queda en baldosas fuera de vista. En otro caso se recuperan los tramos separados.
+  El módulo de detalle de El Silencio se solicita en paralelo con el juego reducido al entrar en
+  1946. Si falla, sigue el entero. El servicio de caché guarda las huellas de ocho caracteres de
+  los recursos sin separadores. La lista se reconstruye al iniciar el servicio.
   El [balance del paseo](../docs/realismo/limites.md) detalla el coste y la comparación con la base.
 - **El plano de época va por niveles**, como el plano base: entra en 2048 y sube a 4096 u 8192 solo cuando la vista
   lo pide (`nivelDePlano`, `src/planos.js`). El de 1946 a 8192 son 272 MB; desde el valle quedan 17 (#614, fase 2.3).
