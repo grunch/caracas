@@ -211,3 +211,8 @@ def test_las_caras_miran_hacia_afuera(nombre):
     assert np.median(n[:, 1]) > 0
     lados = [tuple(p) for p in np.stack([c, np.roll(c, -1, 1)], -1).reshape(-1, 2).tolist()]
     assert len(set(lados)) == len(lados)   # y cada una, hacia donde mira su vecina
+
+
+def test_cada_imagen_consultada_dice_que_derechos_declara():
+    imagenes = {'ker-porter-1836', 'loza-boulton', 'fernandez-1840', 'foto-nordeste', 'foto-oeste', 'bain'}
+    assert {k for k, f in bl.CONFIG['fuentes'].items() if f.get('derechos')} == imagenes

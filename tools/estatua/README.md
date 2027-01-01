@@ -13,16 +13,21 @@ reduce a lo que baja el sitio. Trabaja en `.cache/estatua/`, fuera de git.
 | `empacar.py` | `src/estatua/{cerca,media}.pak`, `normales.webp` y `src/hitos/estatua-bolivar-malla.js` |
 
 ```sh
-blender -b --python-exit-code 3 --python "$PWD/tools/estatua/aligerar.py" -- "$PWD/.cache/estatua" m5.npz     # todo: minuto y medio
-blender -b --python-exit-code 3 --python "$PWD/tools/estatua/aligerar.py" -- "$PWD/.cache/estatua" pedestal   # sin la estatua: 15 s
-python tools/estatua/empacar.py .cache/estatua/web                                                          # numpy y OpenCV
+# 1. Las mallas. Una de las dos: todo (minuto y medio)…
+blender -b --python-exit-code 3 --python "$PWD/tools/estatua/aligerar.py" -- "$PWD/.cache/estatua" m5.npz
+# …o solo el pedestal, sin tocar la escultura (15 s)
+blender -b --python-exit-code 3 --python "$PWD/tools/estatua/aligerar.py" -- "$PWD/.cache/estatua" pedestal
+# 2. Los archivos del sitio (numpy y OpenCV)
+python tools/estatua/empacar.py .cache/estatua/web
 ```
 
 Con el Blender de Flatpak, las rutas van completas. `aligerar.py` admite al final `cerca`, `media` o `lejos` para rehacer
 solo una versión. Con `pedestal` en vez del `.npz`, la escultura reducida que ya está en `.cache/estatua/web/` no cambia: solo le da
 sombra al pedestal. Ni sus normales ni la silueta lejana se tocan, y `empacar.py` las deja iguales byte por byte. Los `.pak`
 no se repiten byte a byte: en los relieves del frente cambian unas decenas de triángulos de una corrida a otra. El escudo de
-atrás sale siempre igual.
+atrás sale siempre igual. Para usar `pedestal` tienen que estar en `.cache/estatua/web/` los cuatro archivos que deja la corrida
+con la escultura: `cerca-estatua.npz`, `media-estatua.npz`, `lejos-estatua.npz` y `normales.png`. Si falta alguno de los que usa,
+cada guion avisa antes de escribir nada.
 
 **Lo que no está en el repo:** la escultura densa (`m5.npz`, un millón de vértices), los relieves del yelmo y las
 guirnaldas (`*-relieve.npz`) y la letra (`RobotoSlab-Bold.ttf`, Apache 2.0). La escultura se ajustó en una serie de pruebas

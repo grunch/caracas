@@ -99,7 +99,8 @@ No dice cómo se dibuja cada cosa. Para eso se siguió el boceto de Ker Porter.
 Hay un tercer dibujo de la época, pequeño, en la portada del [*Atlas* de
 Codazzi](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~20057~590073:Title-Page--Atlas-fisico-y-politico), de Carmelo
 Fernández (1840). Confirma dónde va cada cosa y que el caballo corre hacia la derecha. Pero lo pone a galope y mirando al frente, y
-la división de los cuarteles es recta: en eso el relieve sigue la lámina 18.
+la división de los cuarteles es recta: en eso el relieve sigue la lámina 18. Ninguno de los tres dibujos se copia en el
+repo; los derechos que declara cada fuente están en la configuración.
 
 Va en bronce, sin los colores del decreto ni letras doradas, porque nada dice que el relieve los llevara.
 

@@ -101,6 +101,9 @@ def modulo_lejos(m):
 def principal(web):
     import cv2
     web, destino = Path(web), RAIZ / 'src' / 'estatua'
+    faltan = [f for f in (*(f'{n}-{p}.npz' for n in NIVELES for p in ('estatua', 'pedestal')), 'lejos-estatua.npz', 'normales.png') if not (web / f).exists()]
+    if faltan:   # antes de escribir nada: si no, unos archivos del sitio quedarían nuevos y otros viejos
+        raise FileNotFoundError(f"en {web} falta {', '.join(faltan)}: lo deja aligerar.py cuando corre con la escultura")
     destino.mkdir(exist_ok=True)
     archivos = [destino / 'normales.webp', RAIZ / 'src' / 'hitos' / 'estatua-bolivar-malla.js']
     for nivel in NIVELES:
