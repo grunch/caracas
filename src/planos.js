@@ -120,8 +120,11 @@ export function crearPlanosDeEpoca({ planos, hoja, cargar, U, pedirCuadro, vacio
       descartar()
     },
     /** Los planos en uso suben al nivel que pide la vista (`{ dist, altoPx, fov }`); para llamar en cada cuadro. */
-    pedirNivel({ dist, altoPx, fov }) {
+    pedirNivel({ dist, altoPx, fov, soloRecorte1946 = false }) {
       for (const año of new Set(enUso)) {
+        // En color sueloColor anula el dibujo de 1946. Conservar el
+        // recorte chico para planoViejo. Al pedir tinta se amplía como siempre.
+        if (año === 1946 && soloRecorte1946) continue
         const plano = porAño.get(año)
         if (!plano || !cache.has(año)) continue
         const [x0, y0, x1, y1] = plano.recorte
