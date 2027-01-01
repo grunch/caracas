@@ -1,5 +1,5 @@
 // node tests/e2e/pisadas-terreno.mjs URL carpeta [--video]
-// Usar la ciudad completa. El andén queda fuera de la muestra de CI.
+// Usar la ciudad completa. La estación queda fuera de la muestra de CI.
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -26,6 +26,7 @@ export function evaluarPisada(serie){
       const p=pies[i]
       assert([p.x,p.y,p.z].every(Number.isFinite) && typeof p.apoyo==='boolean')
       if(t>1.55 && t<2.5){
+        assert(pies.some(p=>p.apoyo),'Giro sin apoyo en '+t)
         levanta ||= !p.apoyo
         apoya ||= p.apoyo
       }
@@ -114,6 +115,7 @@ async function medir(url,carpeta,video){
           if((video && Number.isInteger(j)) || j===30 || j===78)await p.screenshot({path:join(dir,j+'.jpg'),quality:94})
         }
         const medida=evaluarPisada(serie)
+        if(zona==='pendiente')assert(Math.abs(serie[0].y-serie[tiempos.indexOf(0)].y)>.05,'Falta la pendiente de la calle')
         console.log(zona,vista,JSON.stringify({camara,...medida}))
         await writeFile(join(dir,'serie.json'),JSON.stringify({ruta,camara,serie,...medida}))
         assert.deepEqual(errores,[])

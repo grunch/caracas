@@ -4,7 +4,7 @@ import { evaluarPisada, tiempos } from '../e2e/pisadas-terreno.mjs'
 function serie(){
   return tiempos.map(t=>({
     t,
-    pies:[-1,1].map(s=>({x:2+s*.09,y:.06,z:5,apoyo:s<0?t<1.65||t>=2.3:t<2||t>=2.25})),
+    pies:[-1,1].map(s=>({x:2+s*.09,y:.06,z:5,apoyo:s<0?t<1.65||t>=2:t<2||t>=2.25})),
   }))
 }
 
@@ -32,4 +32,10 @@ test('una serie incompleta o sin pivote no certifica el giro',()=>{
   expect(()=>evaluarPisada(muestras.slice(0,60))).toThrow()
   for(const m of muestras)m.pies[0].apoyo=true
   expect(()=>evaluarPisada(muestras)).toThrow()
+})
+
+test('el giro conserva un pie apoyado en todo momento',()=>{
+  const muestras=serie()
+  muestras.find(m=>m.t===2).pies[0].apoyo=false
+  expect(()=>evaluarPisada(muestras)).toThrow(/sin apoyo/)
 })

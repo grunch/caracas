@@ -711,7 +711,7 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 | T82.V02.1 | [Eliminar el salto de zapatos al detenerse](https://github.com/grunch/caracas/issues/1122) | V01 | Cada pie salta menos de 2 cm al detenerse en ambas direcciones | ✅ PR #1179 |
 | T82.V02.2 | [Dar peso a zancada, giro y arranque](https://github.com/grunch/caracas/issues/1123) | T82.V02.1 | La deriva horizontal del apoyo es inferior a 3 cm y el giro usa dos apoyos | ✅ PR #1181 |
 | T82.V02.3 | [Compartir el piso visible con los peatones](https://github.com/grunch/caracas/issues/1124) | T82.V02.1 | Las suelas siguen el piso visible sin sumar dos veces el levante | ✅ PR #1182 |
-| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ✅ PR #1185 |
+| T82.V02.4 | [Cerrar la revisión de movimiento de las figuras simples](https://github.com/grunch/caracas/issues/1125) | T82.V02.2, T82.V02.3 | Las pruebas detectan regresiones de pose en plaza, estación y pendiente | ✅ PR #1185 y PR #1250. [Series sobre terreno](../docs/realismo/marcha.md#figuras-simples-en-el-terreno-de-la-visita) |
 
 ### [V03 · Bancos, faroles y escala de la Plaza Bolívar](https://github.com/grunch/caracas/issues/1105)
 
