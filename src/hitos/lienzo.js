@@ -85,7 +85,10 @@ export function crearLienzo() {
        * no sigue el relieve intermedio ni lleva pies; los vértices con el atributo `suelo` en 1 (el pie de un
        * apoyo, el lecho) van con el suelo dibujado que tienen debajo.
        */
-      rasante: (desde, hasta) => hijo({
+      rasante: (desde, hasta, zocalo = null) => hijo({
+        // En una fachada sobre ladera el zócalo sigue el suelo y los
+        // pies se entierran. En un puente lo decide el atributo suelo.
+        zocalo,
         rasante: [desde, hasta].flatMap(([x, z]) => { const c = new Vector3(x, 0, z).applyMatrix4(estado.matriz); return [c.x, c.z] }),
       }),
       /** Agrega una geometría de three.js (posición y normal; uv opcional) con un color y un material. */
@@ -98,15 +101,17 @@ export function crearLienzo() {
         for (let i = 0; i < position.count; i++) {
           v.fromBufferAttribute(position, i)
           v.applyMatrix4(matriz) // el marco no inclina: la altura del mundo es la local
-          const alSuelo = rasante && suelo && suelo.getX(i) > 0.5
-          const esPie = !rasante && !flota && v.y < UMBRAL_PIE_M
+          const fachada = estado.zocalo != null
+          const esPie = (!rasante || fachada) && !flota && v.y < UMBRAL_PIE_M
+          const alSuelo = fachada ? !esPie && v.y <= estado.zocalo + 1e-6 : rasante && suelo && suelo.getX(i) > 0.5
+          const enRasante = rasante && !alSuelo && !esPie
           n.fromBufferAttribute(normal, i).transformDirection(matriz)
           b.posiciones.push(v.x, v.y, v.z)
           b.normales.push(n.x, n.y, n.z)
           b.colores.push(r, gg, bl)
-          b.hitos.push(dist, semilla, mat, alSuelo ? APOYO.SUELO : rasante ? APOYO.RASANTE : esPie ? APOYO.PIE : APOYO.NINGUNO)
+          b.hitos.push(dist, semilla, mat, alSuelo ? APOYO.SUELO : enRasante ? APOYO.RASANTE : esPie ? APOYO.PIE : APOYO.NINGUNO)
           b.vidas.push(vida[0], vida[1])
-          if (rasante && !alSuelo) b.anclas.push(...rasante)
+          if (enRasante) b.anclas.push(...rasante)
           else {
             const ap = alSuelo || apoyo === PROPIO ? v : (apoyo ?? ancla)
             const an = alSuelo || ancla === PROPIO ? v : ancla
