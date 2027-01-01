@@ -1,0 +1,42 @@
+{
+  "pieza": "Escudo de armas en altorrelieve de la cara posterior del pedestal de la estatua ecuestre de Bolívar, Plaza Bolívar de Caracas",
+  "tipo": 1836,
+  "lema": "LIBERTAD",
+  "leyendas": ["19 DE ABRIL DE 1810", "5 DE JULIO DE 1811"],
+  "espigas": 13,
+  "mieses": "izquierda",
+  "trofeos": "derecha",
+  "caballo": "derecha",
+  "partes": {
+    "tipo y lema": { "prueba": "documentada", "nota": "Lo que había en 1911.", "fuentes": ["gil-fortoul-1911"] },
+    "contorno, cornucopias, frutos, ramos y cintas": { "prueba": "observada", "nota": "De canto y desde el nordeste, en fotos de hoy; el mismo perfil, en la placa de Bain.", "fuentes": ["foto-nordeste", "foto-oeste", "bain"] },
+    "leyendas de los lados": { "prueba": "reconstruida", "nota": "No se leen en ninguna foto: son las del decreto.", "fuentes": ["decreto-1836", "ker-porter-1836", "loza-boulton"] },
+    "trece espigas": { "prueba": "reconstruida", "nota": "El decreto pide una por provincia y en 1836 eran trece; la lámina dibuja trece. En el bronce no se han contado.", "fuentes": ["decreto-1836", "provincias-1832", "ker-porter-1836"] },
+    "armas y pabellones": { "prueba": "reconstruida", "nota": "Se desconoce cuántas y cuáles lleva el bronce.", "fuentes": ["comision-1836", "ker-porter-1836"] },
+    "caballo": { "prueba": "reconstruida", "nota": "El decreto no fija la postura. Parra dice que el de 1836 va de izquierda a derecha del observador, mirando a la izquierda, como en la lámina. Ese dibujo cae sobre las manchas de la foto del nordeste, que no bastan para probarlo.", "fuentes": ["parra-caballo", "ker-porter-1836", "fernandez-1840", "loza-boulton", "foto-nordeste"] }
+  },
+  "epocas": [
+    { "ano": 1772, "relieve": null, "confianza": "alta", "base": "No hay estatua ni pedestal: son de 1874.", "ley": "Época colonial: aún no existe el escudo de la República.", "fuentes": ["inauguracion-1874"] },
+    { "ano": 1843, "relieve": null, "confianza": "alta", "base": "Anterior al monumento.", "ley": "Decreto de 1836: Libertad.", "fuentes": ["inauguracion-1874", "decreto-1836"] },
+    { "ano": 1889, "relieve": 1836, "confianza": "media", "base": "Continuidad hacia atrás desde el testimonio de 1911.", "ley": "Decreto de 1863 y Constitución de 1864: Dios y Federación.", "fuentes": ["gil-fortoul-1911", "leyes-del-escudo"] },
+    { "ano": 1911, "relieve": 1836, "confianza": "alta para el tipo y el lema; el detalle es interpretativo", "base": "Testimonio de ese año en el Senado.", "ley": "Decreto de 1905: Dios y Federación, siete espigas.", "fuentes": ["gil-fortoul-1911", "leyes-del-escudo"] },
+    { "ano": 1936, "relieve": 1836, "confianza": "media-baja", "base": "Continuidad: no se halló que lo cambiaran.", "ley": "Ley de 1930: EE. UU. de Venezuela.", "fuentes": ["gil-fortoul-1911", "bain", "foto-oeste", "leyes-del-escudo"] },
+    { "ano": 1946, "relieve": 1836, "confianza": "media-baja", "base": "La misma continuidad.", "ley": "Ley de 1942: EE. UU. de Venezuela.", "fuentes": ["gil-fortoul-1911", "bain", "foto-oeste", "leyes-del-escudo"] }
+  ],
+  "fuentes": {
+    "gil-fortoul-1911": { "que": "José Gil Fortoul en el Senado, 15-05-1911, sobre el escudo del pedestal: «no es el de 1863 con su lema de “Dios y Federación” sino el de 1836 con su lema de “Libertad”». En Iván Darío Parra, Símbolos de Patria", "url": "https://www.paedica.com.ve/wp-content/uploads/2014/03/S%C3%ADmbolos-de-Patria.pdf#page=35" },
+    "decreto-1872": { "que": "Decreto n.º 1775, del 18-11-1872, art. 3: «en la faz del pedestal que corresponde a la espalda de la estatua se fijará en alto relieve el escudo nacional de Venezuela» (Leyes y Decretos, t. 5, p. 153). Citado por José María Salvador", "url": "https://www.colesp.org/images/pdfs/biblio/recursos/salvador1.pdf#page=16" },
+    "inauguracion-1874": { "que": "Landaeta Rosales, Grandes honores acordados al Libertador (1900), p. 13: se inauguró el 07-11-1874", "url": "https://archive.org/details/grandeshonoresac00land" },
+    "decreto-1836": { "que": "Decreto n.º 213, del 20-04-1836, art. 1. Recopilación de leyes y decretos de Venezuela, t. I, p. 260", "url": "https://cidep.online/files/recopilacion/tomo-01-1830-1840.pdf#page=261" },
+    "provincias-1832": { "que": "Ley n.º 124, del 26-04-1832, art. 2: nombra trece provincias. Recopilación de leyes y decretos de Venezuela, t. I, p. 133", "url": "https://cidep.online/files/recopilacion/tomo-01-1830-1840.pdf#page=134" },
+    "comision-1836": { "que": "Informe de la comisión de la Cámara de Representantes, 12-04-1836: «en vez del arco y las flechas […] ha preferido la espada y la lanza». En Iván Darío Parra, Símbolos de Patria", "url": "https://www.paedica.com.ve/wp-content/uploads/2014/03/S%C3%ADmbolos-de-Patria.pdf#page=28" },
+    "parra-caballo": { "que": "Iván Darío Parra, Símbolos de Patria, p. 30: el decreto de 1836 no precisa la posición del caballo, pero en los textos de historia va «de izquierda a derecha del observador»; el escudo de 1863–1864 lo puso al revés", "url": "https://www.paedica.com.ve/wp-content/uploads/2014/03/S%C3%ADmbolos-de-Patria.pdf#page=30" },
+    "ker-porter-1836": { "que": "Boceto de Sir Robert Ker Porter, 1836, lámina 18 de Los geosímbolos del poder venezolano (Fundación Empresas Polar)", "url": "https://bibliofep.fundacionempresaspolar.org/media/1377832/ii-los-geos%C3%ADmbolos-del-poder-venezolano.pdf#page=6" },
+    "loza-boulton": { "que": "Loza con el escudo de 1836, Fundación John Boulton. Sin fecha de fabricación", "url": "https://fundacionjohnboulton.org/el-congreso-de-la-republica-decreta-el-escudo-nacional/" },
+    "fernandez-1840": { "que": "Carmelo Fernández, portada del Atlas físico y político de Codazzi, 1840 (colección David Rumsey)", "url": "https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~20057~590073:Title-Page--Atlas-fisico-y-politico" },
+    "leyes-del-escudo": { "que": "Los textos de 1863, 1905, 1930 y 1942. En Iván Darío Parra, Símbolos de Patria", "url": "https://www.paedica.com.ve/wp-content/uploads/2014/03/S%C3%ADmbolos-de-Patria.pdf#page=30" },
+    "foto-nordeste": { "que": "Foto del responsable del proyecto, sin fecha: el escudo desde el nordeste, muy de lado y a unos 8 mm por píxel. No se lee ninguna letra" },
+    "foto-oeste": { "que": "Muago, 30-10-2021, CC0: el escudo de canto, desde el oeste", "url": "https://commons.wikimedia.org/wiki/File:Estatua_ecuestre_de_Sim%C3%B3n_Bol%C3%ADvar_en_la_plaza_Bol%C3%ADvar_de_Caracas.jpg" },
+    "bain": { "que": "Placa de vidrio de Bain News Service, sin fecha, dominio público: el mismo perfil que en las fotos de hoy, sin que se vea el interior", "url": "https://commons.wikimedia.org/wiki/File:Statue_of_Bolivar,_Caracas_LCCN2014680208.jpg" }
+  }
+}

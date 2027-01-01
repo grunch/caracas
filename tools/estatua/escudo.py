@@ -1,71 +1,56 @@
 """El escudo de bronce del testero de atrás y los relieves grandes de la placa del frente.
 
-El contorno, las alturas y el resalte del escudo salen de las fotos 2 (desde el este) y 102 (desde el oeste): se ven las puntas
-cruzadas de las cornucopias, los ramos de los lados, el laurel a la izquierda de quien lo mira, la palma a la derecha y la cinta.
-Ninguna foto lo muestra de frente: el dibujo de los campos sigue el blasón del escudo de Venezuela y es una reconstrucción.
+El contorno, las alturas y el resalte del escudo salen de las fotos 2 (desde el nordeste) y 102 (desde el oeste): se ven las puntas
+cruzadas de las cornucopias, los ramos de los lados, el laurel a la izquierda de quien lo mira, la palma a la derecha y las cintas.
+Ninguna lo muestra de frente. Lleva el escudo de 1836, el que se veía en 1911 (escudo-1836.json): los cuarteles están en
+blason.py y las cintas en cinta.py, que no necesitan Blender y por eso se pueden probar solos.
 """
 import math
 
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
+import blason as bl
+import cinta as ci
 import medidas as md
+from medidas import tambor as fondo
 from pedestal import coleccion, material
-from placa import cuerda, doblar, junta, malla, sz
+from placa import cuerda, doblar, junta, letras, malla, sz
 
-EJE_X = 555           # el eje de la placa en la foto desenrollada
-LARGO_LAMINA = .770   # la cara del escudo, plana, delante del tambor
-BLASON = [(0, .829), (.108, .829), (.108, .630), (.105, .611), (.096, .596), (.080, .585), (.055, .577), (.026, .571), (.010, .563), (0, .550)]
+EJE_X = 555   # el eje de la placa en la foto desenrollada
 
 
-def fondo(x):
-    """Dónde queda la cara del tambor de atrás a esa distancia del eje."""
-    r = md.DADO['radio']
-    return md.DADO['centro'] + math.sqrt(max(r * r - x * x, 0))
+def hacia_afuera(bm, caras):
+    """Da la vuelta a la pieza si esas caras, que son las que se ven, miran a la pared. Blender no acierta siempre con las abiertas."""
+    bm.normal_update()
+    if sum(f.normal.y * f.calc_area() for f in caras) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    return bm
 
 
-def hoja(a, b, ancho, comba, d0, d1, pasos=7):
+def hoja(a, b, ancho, comba, d0, d1, pasos=6):
     """Una hoja con su nervio, de a hacia b en (x, z); se arquea hacia un lado y sale de la pared de d0 a d1."""
     bm = bmesh.new()
     (x0, z0), (x1, z1) = a, b
     largo = math.hypot(x1 - x0, z1 - z0)
     tx, tz = (x1 - x0) / largo, (z1 - z0) / largo
     filas = []
-    for i in range(pasos + 1):
+    for i in range(pasos):
         u = i / pasos
         c, w = comba * largo * math.sin(math.pi * u), ancho * math.sin(math.pi * min(1, .06 + .94 * u) ** .8) * .5
         x, z, d = x0 + tx * largo * u - tz * c, z0 + tz * largo * u + tx * c, d0 + (d1 - d0) * math.sin(math.pi * u * .62)
-        filas.append([bm.verts.new((x - tz * w * k, fondo(x) + d + e, z + tx * w * k)) for k, e in ((-1, -.004), (-.5, .002), (0, .0055), (.5, .002), (1, -.004), (0, -.006))])
+        filas.append([bm.verts.new((x - tz * w * k, fondo(x) + d + e, z + tx * w * k)) for k, e in ((-1, -.003), (0, .0060), (1, -.003), (0, -.006))])
+    punta = bm.verts.new((x1, fondo(x1) + d0 + (d1 - d0) * math.sin(math.pi * .62), z1))
+    vistas = []
     for p, q in zip(filas, filas[1:]):
-        for k in range(6):
-            bm.faces.new((p[k], q[k], q[(k + 1) % 6], p[(k + 1) % 6]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def banda(a, b, ancho, onda, d0, d1, pasos=10):
-    """Una punta de cinta, plana y ondulada, que acaba en cola de golondrina."""
-    bm = bmesh.new()
-    (x0, z0), (x1, z1) = a, b
-    largo = math.hypot(x1 - x0, z1 - z0)
-    tx, tz = (x1 - x0) / largo, (z1 - z0) / largo
-    filas = []
-    for i in range(pasos + 1):
-        u, fila = i / pasos, []
-        w, c, d = ancho * (.35 + .65 * min(1, u * 2.2)) / 2, onda * largo * math.sin(2 * math.pi * u), d0 + (d1 - d0) * u + .005 * math.sin(3 * math.pi * u)
-        for k, e in ((-1, 0), (0, 0), (1, 0), (1, -.004), (0, -.004), (-1, -.004)):
-            v = largo * (u - (.16 if i == pasos and k == 0 else 0))
-            x, z = x0 + tx * v - tz * (c + w * k), z0 + tz * v + tx * (c + w * k)
-            fila.append(bm.verts.new((x, fondo(x) + d + e, z)))
-        filas.append(fila)
-    for p, q in zip(filas, filas[1:]):
-        for k in range(6):
-            bm.faces.new((p[k], q[k], q[(k + 1) % 6], p[(k + 1) % 6]))
-    for f in ((0, 1, 4, 5), (1, 2, 3, 4)):
-        bm.faces.new([filas[-1][k] for k in f])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
+        caras = [bm.faces.new((p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k])) for k in range(4)]
+        vistas += caras[:2]
+    for k in range(4):
+        bm.faces.new((filas[-1][k], filas[-1][(k + 1) % 4], punta))
+    return hacia_afuera(bm, vistas)
 
 
 def tubo(puntos, radio):
@@ -73,26 +58,23 @@ def tubo(puntos, radio):
 
 
 def manguera(camino, radio, lados=12, pasos=30, anillos=0):
-    """Un tubo de grosor variable por un camino en (x, z, d), con anillos en espiral si se piden."""
+    """Un tubo de grosor variable por un camino en (x, z, d). Con anillos, como vasos encajados uno en otro: cada uno se abre hacia el siguiente."""
     p = np.array(camino, float)
-    t = np.linspace(0, len(p) - 1, pasos)
+    v = np.concatenate([[k, k + .9] for k in range(anillos)]) / (anillos - .1) if anillos else np.linspace(0, 1, pasos)
+    abre = np.where(np.arange(len(v)) % 2, 1.08, .88) if anillos else np.ones(len(v))
+    t = v * (len(p) - 1)
     k = np.minimum(t.astype(int), len(p) - 2)
     u = (t - k)[:, None]
     q = np.pad(p, ((1, 1), (0, 0)), mode='reflect', reflect_type='odd')
     a, b, c, d = (q[k + n] for n in range(4))   # Catmull-Rom
     c_ = .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (3 * b - a - 3 * c + d) * u ** 3)
-    bm, filas = bmesh.new(), []
-    for i in range(pasos):
-        g = c_[min(i + 1, pasos - 1)] - c_[max(i - 1, 0)]
+    bm, filas, n = bmesh.new(), [], len(v)
+    for i in range(n):
+        g = c_[min(i + 1, n - 1)] - c_[max(i - 1, 0)]
         largo = math.hypot(g[0], g[1]) or 1
-        nx, nz, r, v = -g[1] / largo, g[0] / largo, radio(i / (pasos - 1)), i / (pasos - 1)
-        fila = []
-        for m in range(lados):
-            w = 2 * math.pi * m / lados
-            e = r * (1 + (.11 * math.sin(2 * math.pi * anillos * v + w) if anillos else 0))
-            x = c_[i, 0] + nx * e * math.cos(w)
-            fila.append(bm.verts.new((x, fondo(x) + c_[i, 2] + e * math.sin(w), c_[i, 1] + nz * e * math.cos(w))))
-        filas.append(fila)
+        nx, nz, r = -g[1] / largo, g[0] / largo, radio(v[i]) * abre[i]
+        vuelta = [2 * math.pi * m / lados for m in range(lados)]
+        filas.append([bm.verts.new((c_[i, 0] + nx * r * math.cos(w), fondo(c_[i, 0]) + c_[i, 2] + r * math.sin(w), c_[i, 1] + nz * r * math.cos(w))) for w in vuelta])
     for p0, p1 in zip(filas, filas[1:]):
         for m in range(lados):
             bm.faces.new((p0[m], p1[m], p1[(m + 1) % lados], p0[(m + 1) % lados]))
@@ -102,91 +84,60 @@ def manguera(camino, radio, lados=12, pasos=30, anillos=0):
     return bm
 
 
+def sobre_la_chapa(x):
+    """Cuánto sale la cara del escudo, que es convexa, más que por sus bordes: las cornucopias y las frutas descansan en ella."""
+    return float(bl.cara(min(abs(x), bl.ANCHO)) - bl.BORDE_Y)
+
+
 def cuerno(lado):
     """Una cornucopia: la punta enroscada arriba, el cuerpo que cruza al otro lado y la boca sobre el escudo."""
     camino = [(lado * .010, .946, .030), (lado * .024, .957, .030), (lado * .043, .944, .030), (lado * .038, .914, .032),
-              (lado * .008, .888, .036 + .008 * (lado > 0)), (-lado * .030, .866, .040), (-lado * .064, .848, .042)]
-    return manguera(camino, lambda u: .0065 + .0165 * u ** 1.3, 14, 56, 11)
+              (lado * .008, .888, .040 + .008 * (lado > 0)), (-lado * .030, .866, .052), (-lado * .064, .848, .058)]
+    return manguera(camino, lambda u: .0068 + .0165 * u ** 1.3, 11, anillos=12)
 
 
-def esfera(x, z, d, r):
+def bola(x, z, d, r, fina=1):
+    """Una fruta redonda. Con 20 · 4^(fina - 1) caras: lisa, se ve redonda con pocas."""
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=r)
+    bmesh.ops.create_icosphere(bm, subdivisions=fina, radius=r)
     for v in bm.verts:
         v.co = (v.co.x + x, v.co.y + fondo(x) + d, v.co.z + z)
     return bm
 
 
-def flores(lado):
-    """Las frutas y las flores que se derraman de los cuernos sobre el escudo, con sus hojas."""
+def flor(x, z, d, r, gira):
+    """Una flor abierta de seis pétalos, con su botón."""
+    bm = bmesh.new()
+    en = lambda a, k, e: bm.verts.new((x + r * k * math.cos(a), fondo(x) + d + r * e, z + r * k * math.sin(a)))
+    boton = en(0, 0, .62)
+    dentro = [en(gira + math.pi / 3 * k, .34, .42) for k in range(6)]
+    petalos = [[en(gira + math.pi / 3 * (k + e), q, alto) for e, q, alto in ((-.5, .74, .06), (-.24, 1, .26), (.24, 1, .26))] for k in range(6)]
+    caras = []
+    for k in range(6):
+        entre, a, b = petalos[k]
+        sigue = petalos[(k + 1) % 6][0]
+        caras += [bm.faces.new(c) for c in ((boton, dentro[k], dentro[(k + 1) % 6]), (dentro[k], entre, a), (dentro[k], a, b), (dentro[k], b, sigue), (dentro[k], sigue, dentro[(k + 1) % 6]))]
+    return hacia_afuera(bm, caras)
+
+
+def frutos(lado):
+    """Las frutas y las flores que se derraman de los cuernos sobre el escudo. En la foto 102 se distinguen unas y otras."""
+    q, cuantas = [], 19
+    for i in range(cuantas):   # más tupido hacia afuera, donde las fotos muestran el ramo
+        u, t = i / (cuantas - 1), i * 2.39996
+        x, z = .012 + .128 * u ** .8 + .011 * math.cos(t), .844 + .013 * math.sin(t) + .014 * u
+        d, r = .046 + sobre_la_chapa(x) + .014 * abs(math.sin(i * 1.3)) + .004 * u, .0098 + .0036 * math.sin(i * 1.9) ** 2
+        q.append(flor(lado * x, z, d + r * .7, r * 1.35, i * .7) if i % 4 == 2 else bola(lado * x, z, d, r, 2))
+    return q
+
+
+def follaje(lado):
+    """Las hojas que asoman entre las frutas, hacia afuera."""
     q = []
-    for i in range(30):   # más tupido hacia afuera, donde las fotos muestran el ramo
-        u, t = i / 29, i * 2.39996
-        x, z = .012 + .128 * u ** .8 + .012 * math.cos(t), .842 + .012 * math.sin(t) + .014 * u
-        q.append(esfera(lado * x, z, .036 + .016 * abs(math.sin(i * 1.3)) + .010 * u, .0082 + .0034 * math.sin(i * 1.9) ** 2))
     for i in range(9):
         a = 1.25 - .27 * i
         x, z, l = lado * (.082 + .008 * i), .850 - .001 * i, .050 + .008 * math.sin(i * 2.1)
         q.append(hoja((x, z), (x + lado * l * math.cos(a), z + l * math.sin(a)), .014, -.18 * lado, .030, .016))
-    return q
-
-
-def lamina(contorno, y0, y1, bisel=.003):
-    """Una chapa plana vertical entre y0 e y1 con el canto redondeado hacia afuera."""
-    bm = bmesh.new()
-    n = len(contorno)
-    cx, cz = sum(p[0] for p in contorno) / n, sum(p[1] for p in contorno) / n
-    dentro = [(cx + (x - cx) * (1 - bisel / .1), cz + (z - cz) * (1 - bisel / .1)) for x, z in contorno]
-    f = [[bm.verts.new((x, y, z)) for x, z in c] for c, y in ((contorno, y0), (contorno, y1 - bisel), (dentro, y1))]
-    for p, q in zip(f, f[1:]):
-        for k in range(n):
-            bm.faces.new((p[k], p[(k + 1) % n], q[(k + 1) % n], q[k]))
-    bm.faces.new(f[0])
-    bm.faces.new(f[2])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    return bm
-
-
-def plano(puntos, radio, sale=.002):
-    """Un cordón sobre la cara plana del escudo."""
-    return cuerda([(x, LARGO_LAMINA + sale, z) for x, z in puntos], radio)
-
-
-def en_escudo(x, y):
-    """Un punto del dibujo del blasón (escudo de 315 de ancho, con el eje en 442 y el borde de arriba en 270) a (x, z)."""
-    return (442 - x) * .000686, .829 - (y - 270) * .000655
-
-
-def suelo(x, y):
-    """El cuartel de abajo, algo encogido para que el caballo quepa sobre la punta del escudo."""
-    return en_escudo(442 + (x - 442) * .88, 450 + (y - 450) * .86)
-
-
-CABALLO = [(443, 498), (449, 485), (461, 476), (476, 472), (482, 477), (500, 481), (514, 498), (518, 522), (513, 548), (509, 572), (540, 586), (578, 621), (571, 630), (532, 604), (506, 594),
-           (499, 604), (521, 648), (509, 655), (486, 618), (466, 593), (440, 592), (434, 606), (438, 626), (456, 650), (446, 655), (421, 631), (414, 590), (395, 591), (374, 614), (363, 652),
-           (350, 655), (357, 606), (384, 572), (382, 552), (350, 558), (336, 591), (321, 586), (308, 570), (326, 552), (360, 543), (390, 538), (412, 537), (440, 548), (462, 534), (477, 516), (479, 504), (464, 508), (448, 508)]
-
-
-def campos():
-    """Los tres cuarteles, en relieve bajo. Quien mira desde atrás tiene la izquierda en +X."""
-    borde = [(x, z) for x, z in BLASON] + [(-x, z) for x, z in reversed(BLASON[1:-1])]
-    q = [lamina(borde, .690, LARGO_LAMINA)]
-    dentro = [(x * .95, .700 + (z - .700) * .96) for x, z in borde]
-    q += [plano([a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), b], .0030) for a, b in zip(dentro, dentro[1:] + dentro[:1])]
-    q += [plano([en_escudo(x, y) for x, y in ((290, 462), (350, 446), (442, 438), (534, 446), (594, 462))], .0028), plano([(0, .722), (0, .775), (0, .824)], .0028)]
-    q.append(plano([suelo(x, y) for x, y in ((312, 660), (442, 660), (572, 660))], .0022))   # el suelo
-    for k in range(-5, 6):   # la gavilla de espigas, atada por la mitad
-        a = k * .27
-        pie, punta = en_escudo(362 + 3.4 * k, 432), en_escudo(362 + 62 * math.sin(a), 392 - 76 * math.cos(a * .82))
-        q.append(plano([pie, en_escudo(362 + 2.2 * k, 402), en_escudo(362 + 30 * math.sin(a), 384 - 36 * math.cos(a * .82)), punta], .0020))
-        q.append(plano([en_escudo(362 + 44 * math.sin(a), 388 - 54 * math.cos(a * .82)), punta, punta], .0036, .003))
-    q.append(plano([en_escudo(x, 402) for x in (346, 362, 378)], .0042, .004))
-    for g in (-1, 1):   # las armas y las banderas, cruzadas
-        q.append(plano([en_escudo(520 + g * 48, 432), en_escudo(520, 370), en_escudo(520 - g * 50, 304)], .0022, .005))
-        q.append(plano([en_escudo(520 + g * 22, 434), en_escudo(520, 366), en_escudo(520 - g * 20, 296)], .0020, .003))
-        for n in range(3):   # los pliegues de cada bandera
-            q.append(plano([en_escudo(520 + g * (46 - 9 * n), 322 + 9 * n), en_escudo(520 + g * (44 - 9 * n), 380 + 5 * n), en_escudo(520 + g * 14, 404 - 5 * n)], .0042, .002))
-    q.append(lamina([suelo(*p) for p in CABALLO], LARGO_LAMINA - .002, LARGO_LAMINA + .0075, .0012))
     return q
 
 
@@ -201,24 +152,15 @@ def ramas():
         x, z, g = x0 + (x1 - x0) * u, z0 + (z1 - z0) * u, math.atan2(z1 - z0, x1 - x0)
         for a, l in ((g - .78, .056), (g + .78, .056), (g - 1.75, .040), (g + 1.75, .040)):
             q.append(hoja((x, z), (x + l * math.cos(a), z + l * math.sin(a)), .0235, .06 * (1 if a > g else -1), .016, .026))
-        q += [esfera(x + .006 * n, z - .003, .024, .0046) for n in (-1, 1)]
+        q += [bola(x + .006 * n, z - .003, .024, .0048) for n in (-1, 1)]
     q.append(hoja(laurel[-1], (.148, .820), .023, 0, .018, .022))
     for i in range(17):   # hojas largas que salen del pie y se doblan hacia afuera
         u = i / 16
         x, z = -.060 - .050 * u, .528 + .150 * u ** 1.3
         a, l = math.pi - .10 - 1.28 * u + .10 * math.sin(i * 2.3), .085 + .075 * math.sin(math.pi * min(1, u * .8 + .15)) + .010 * math.sin(i * 1.7)
-        q.append(hoja((x, z), (x + l * math.cos(a), z + l * math.sin(a)), .019, .15, .030, .010 + .006 * (i % 3), 10))
-    q.append(manguera([(-.012, .505, .022), (-.060, .528, .026), (-.095, .580, .028), (-.112, .660, .026), (-.116, .730, .022)], lambda u: .008 - .005 * u, 8, 20))
+        q.append(hoja((x, z), (x + l * math.cos(a), z + l * math.sin(a)), .019, .15, .030, .010 + .006 * (i % 3), 8))
+    q.append(manguera([(-.012, .505, .022), (-.060, .528, .026), (-.095, .580, .028), (-.112, .660, .026), (-.116, .730, .022)], lambda u: .008 - .005 * u, 6, 12))
     return q
-
-
-def cinta():
-    """La cinta que ata las ramas: el nudo, dos vueltas a cada lado y el seno que cuelga."""
-    q = [esfera(0, .500, .034, .013)]
-    for g in (-1, 1):
-        q += [banda((g * .006, .500), (g * .158, .486), .026, .09 * g, .030, .014), banda((g * .006, .496), (g * .108, .452), .025, .07 * g, .032, .016)]
-    seno = [(.076, .462), (.050, .436), (0, .425), (-.050, .436), (-.076, .462)]
-    return q + [banda(a, b, .024, 0, .020, .020) for a, b in zip(seno, seno[1:])]
 
 
 def relieve(nombre, ruta, d0):
@@ -251,8 +193,61 @@ def construir_frente(yelmo, guirnalda):
     return [relieve('yelmo', yelmo, .004), relieve('guirnalda', guirnalda, .002)]
 
 
-def construir():
-    q = campos() + ramas() + cinta()
-    for lado in (-1, 1):
-        q += [cuerno(lado), *flores(lado)]
-    return malla('escudo', junta(q), material('bronce', (.045, .04, .032), .9, .42), coleccion('Pedestal'), 40)
+def de_malla(v, caras):
+    """Una pieza hecha de arreglos (blason.py, cinta.py)."""
+    bm = bmesh.new()
+    puntos = [bm.verts.new(p) for p in v]
+    for c in caras:
+        bm.faces.new([puntos[i] for i in c])
+    return bm
+
+
+def rotulo(r, fuente):
+    """Una leyenda en relieve sobre su cinta, sin la cara de atrás, que no se ve."""
+    bm = letras(r['texto'], r['ancho'], r['alto'], fuente, r['sale'])
+    bm.normal_update()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.9], context='FACES')
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(14), verts=bm.verts[:], edges=bm.edges[:])   # las curvas, con los lados justos
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    v = bm.verts[:]
+    for a, p in zip(v, ci.escribir(r, np.array([a.co for a in v]) - [0, 0, .0004])):
+        a.co = (-p[0], p[1], p[2])
+    return bm
+
+
+def destapar(objetos, estorbos, rayos=48, lejos=.9):
+    """Quita de cada objeto las caras que no se ven desde ningún sitio: las de dentro y las que dan a la pared."""
+    bm = bmesh.new()
+    for o in (*objetos, *estorbos):
+        bm.from_mesh(o.data)
+    arbol = BVHTree.FromBMesh(bm)
+    bm.free()
+    k = np.arange(rayos) + .5
+    alto, giro = 1 - 2 * k / rayos, math.pi * (1 + 5 ** .5) * k
+    plano = np.sqrt(1 - alto ** 2)
+    hacia = [Vector(d) for d in np.stack([plano * np.cos(giro), plano * np.sin(giro), alto], -1)]
+    for o in objetos:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        tapadas = []
+        for f in bm.faces:
+            c, n = f.calc_center_median(), f.normal
+            puntos = [c, *(c.lerp(v.co, .8) for v in f.verts)]
+            if not any(d.dot(n) > .05 and arbol.ray_cast(p + n * 2e-4, d, lejos)[0] is None for p in puntos for d in hacia):
+                tapadas.append(f)
+        bmesh.ops.delete(bm, geom=tapadas, context='FACES')
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def construir(fuente):
+    """El escudo, en piezas: así cada una se reduce por su lado (aligerar.py)."""
+    bl.relieve_unico(bl.CONFIG)   # si alguna época pidiera otro escudo, esto se detiene aquí
+    bronce, col = material('bronce', (.045, .04, .032), .9, .42), coleccion('Pedestal')
+    cabos = [tubo([(-u, z, y - fondo(u)) for u, z, y in c], .0062) for c in ci.CABOS]
+    chapa = malla('escudo', de_malla(*bl.pieza('chapa')), bronce, col, 38)
+    figuras = [malla(n, de_malla(*bl.pieza(n)), bronce, col, 50) for n in bl.FIGURAS]
+    sueltas = [malla('ramas', junta([*ramas(), *cabos, *follaje(-1), *follaje(1)]), bronce, col, 40), malla('cuernos', junta([cuerno(-1), cuerno(1)]), bronce, col, 40),
+               malla('frutos', junta([*frutos(-1), *frutos(1)]), bronce, col, 180), malla('cinta', junta([de_malla(*p) for q in ci.piezas().values() for p in q]), bronce, col, 40)]
+    destapar(sueltas, [chapa, *figuras, bpy.data.objects['dado']])
+    return [chapa, *figuras, *sueltas, malla('letras atrás', junta([rotulo(r, fuente) for r in ci.ROTULOS]), bronce, col, 30)]
