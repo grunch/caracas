@@ -1,3 +1,4 @@
+import { coberturaEpocas } from './despliegue.js'
 import { extenderFirme } from './superficies/red.js'
 import { crearContactos } from './personas/contacto.js'
 import { integrarVanos } from './superficies/vanos.js'
@@ -62,7 +63,7 @@ const irradiancia = (local = '') => /* glsl */ `
 
 // La mezcla con la cartografía actual requiere sus dos muestreadores. Usar una variante
 // sin los mapas de iluminación mientras se ve la capa, incluidas ambas transiciones.
-export function aplicarEntorno({ material, U }, mapa, atlas, params) {
+export function aplicarEntorno({ material, U }, mapa, atlas, params, ampliar = params && coberturaEpocas(params)) {
   const piloto = atlas && params && usaDetalleDeZona(params) && !params.getAll('sinDetalle').includes('superficies')
   const ambiente = new Color(0xfff5e4).multiplyScalar(.015)
   if (piloto) U.contactos = crearContactos()
@@ -77,14 +78,14 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
   let hoy = false
   // Las capas posteriores capturan la clave al instalarse. Three también incluye los defines.
   material.defines = { ...material.defines, CARTOGRAFIA_ACTUAL: 0 }
-  material.customProgramCacheKey = () => clave + (piloto ? ':zona' : '') + (hoy ? ':hoy' : ':cielo')
+  material.customProgramCacheKey = () => clave + (piloto ? (ampliar ? ':epocas' : ':zona') : '') + (hoy ? ':hoy' : ':cielo')
   material.onBeforeCompile = function(s, r) {
     previo.call(this,s,r)
     if (hoy) return
     Object.assign(s.uniforms, luz)
     if (piloto) s.uniforms.uDetalleZona = U.uDetalleZona
     if (piloto) s.fragmentShader = integrarVanos(s.fragmentShader)
-    if (piloto && params.has('ensayoEpocas')) s.fragmentShader = extenderFirme(s.fragmentShader)
+    if (piloto && ampliar) s.fragmentShader = extenderFirme(s.fragmentShader)
     s.fragmentShader = '#define LUZ_FISICA 1\n' + s.fragmentShader
       .replace(GLSL_HOY, 'uniform vec3 uLuzSol;\n'+irradiancia(piloto ? superficiesCiudad : '')+acabadoCiudad)
       .replace(/if\s*\(esSuelo\s*>\s*0\.5\)\s*diffuseColor\.rgb\s*=\s*hoyEn\([^;]+;/, '')
@@ -97,7 +98,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
     m.defines.LUZ_FISICA = 1
     if (piloto) {
       m.defines.DAMERO_PLAZA = 1
-      if (params.has('ensayoEpocas')) m.defines.ENSAYO_EPOCAS = 1
+      if (ampliar) m.defines.ENSAYO_EPOCAS = 1
       // Ensayo optativo hasta disponer de comparaciones en hardware móvil.
       if (params.has('sombrasPaseo')) m.defines.SOMBRAS_PASEO = 1
       const { uContactos, uCantidadContactos } = U.contactos
@@ -119,10 +120,10 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params) {
   }
 }
 
-export function iluminar(renderer, ciudad, luz, atlas, params) {
+export function iluminar(renderer, ciudad, luz, atlas, params, ampliar) {
   if (!renderer.extensions.has('EXT_color_buffer_float')) return
   const destino = precalcular(renderer, ciudad.U.uSol.value)
-  const perfil = aplicarEntorno(ciudad, destino.texture, atlas, params)
+  const perfil = aplicarEntorno(ciudad, destino.texture, atlas, params, ampliar)
   const anterior = luz.estado
   luz.estado = () => ({ ...anterior(), entorno: .24, reflejos: perfil.reflejosActivos, niveles: destino.texture.mipmaps.length })
   luz.actualizar = perfil.actualizar

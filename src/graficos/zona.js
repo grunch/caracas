@@ -1,4 +1,4 @@
-import { inicioDetalle, techoGradual } from './despliegue.js'
+import { coberturaEpocas, inicioDetalle, techoGradual } from './despliegue.js'
 import { memoriaZona } from './memoria-zona.js'
 import { crearVentanas, crearAutomatico, detectarMovimiento, techoAutomatico } from './automatico.js'
 /**
@@ -13,7 +13,7 @@ import { crearSelector } from './selector.js'
 /** `lab`: window.lab, donde quedan a la vista el nivel, el selector y el estado de la plaza. */
 export function crearZona({ U, coords, equipo, pedirCuadro, lab, despliegue }) {
   const { modo, validado } = despliegue ?? { modo: 'manual', validado: false }
-  const ampliar = equipo.params.get('detalleZona') === '1' && equipo.params.has('ensayoEpocas')
+  const ampliar = coberturaEpocas(equipo.params, validado)
   let cargaEsperas
   const centro = coords.aMundo(plazaBolivar.x, plazaBolivar.y)
   const plaza = crearDetallePlaza({ uniforme: U.uDetalleZona, pedirCuadro, centro })

@@ -1,3 +1,4 @@
+import { coberturaEpocas } from './despliegue.js'
 import { ocuparPuestos } from './personas/puestos.js'
 import { altoEnPantalla } from './personas/proyeccion.js'
 import { Frustum, Matrix4, Sphere } from 'three'
@@ -119,9 +120,10 @@ export function caminar(a,t,relojDeTramo) {
 const pisosPlaza = pisosDeModelos([plazaBolivar])
 const sinPisos = []
 
-export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celdas=new Map()}) {
+export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampliar=coberturaEpocas(params),celdas=new Map()}) {
   let modelo, personas, carga, cerrado=false, anteriorNivel=0, refrescar=false
-  const ampliar=params.get('detalleZona')==='1' && params.has('ensayoEpocas')
+  const ensayo=coberturaEpocas(params)
+  let mercado=false
   const sinPersonas=params.getAll('sinDetalle').includes('personas')
   function cargarPersonas(){
     if(carga) return
@@ -209,7 +211,14 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
           const disponibles=pisosPlaza.concat(pisos)
           apoyos=crearPisos(disponibles,{epoca:e,aMundo:coords.aMundo,suelo,dibujado})
         }
-        if(epoca!==e){actores=reparto(e,ampliar?ocuparPuestos:null);epoca=e}
+        // Mantener el reparto sencillo en Bajo. El ensayo conserva sus
+        // puestos incluso en las capturas de referencia sin detalle.
+        const puestos=e<3 && (ensayo || (ampliar && nivel>0))
+        if(epoca!==e || mercado!==puestos){
+          mercado=puestos
+          actores=reparto(e,mercado?ocuparPuestos:null)
+          epoca=e
+        }
         campo.setFromProjectionMatrix(matriz.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
         if(e===4 && nivel && paso && !solicitudPaseo) cargarPaseo()
         for(const a of paseo?.recorridos(paso,tiempo,reanudar)??actores) {
@@ -247,7 +256,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,celda
             visibles[indice]={a,pose:p,x,y,z,giro:p.giro-m.angulo}
             cambio=true
           }
-          if(n===cupoPlaza && !(liviano && ampliar && e<3)) break
+          if(n===cupoPlaza && !(liviano && mercado)) break
         }
         if(esperas && paso)for(const a of esperas.viajeros(e,paso)){
           if(Math.hypot(ojo.x-a.x,ojo.z-a.z)>alcance+a.largo)continue

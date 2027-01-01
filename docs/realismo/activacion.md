@@ -8,9 +8,11 @@ En la barra, abrir **Gráficos** (nombre accesible «Calidad gráfica»). Elegir
 
 ## Dónde ver las personas articuladas
 
-En la visita habitual se ven cerca de la plaza en **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. Elegir Alto controla la calidad dentro de cada zona habilitada.
+En el [perfil validado](equipos.md) se ven en **1772, 1843, 1889, 1911, 1936 y 1946** sin parámetros de ensayo. Seleccionar color y Medio o Alto, entrar a pie en el mercado de 1772 o 1843 o en la plaza de los años posteriores y acercarse a unos tres metros. Comprobar el nivel activo en Gráficos. La carga comienza cuando una persona visible alcanza 100 píxeles de alto. El valle libera el detalle.
 
-Para verlas también en 1772 y 1843, abrir el [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas), elegir color y Alto y entrar a pie en el mercado. Acercarse a unos tres metros y comprobar el nivel efectivo en Gráficos. La carga comienza cuando una figura ocupa al menos 100 píxeles de alto. En la vista del valle se libera el detalle. El [recuento de producción](estado-produccion.md#personas-en-alto) compara los dos recorridos.
+En los demás equipos se conserva el piloto de **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. El [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) permite probar la ampliación dentro del límite del equipo. Las sombras locales siguen siendo optativas.
+
+Para comprobar el despliegue en el escritorio medido, ejecutar `node tests/e2e/visita-validada.mjs http://localhost:5301/ capturas`. El guion comprueba las figuras y los límites en Medio, Alto y Bajo y vuelve a 1843. Para comparar con el inicio gradual anterior a la ampliación, usar otra carpeta y añadir `piloto` al final.
 
 ## Despliegue de prueba
 

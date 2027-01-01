@@ -21,3 +21,10 @@ export function inicioDetalle(modo) {
 export function techoGradual({ memoria, techo, validado, ahorro }) {
   return validado && !ahorro && memoria >= 8 && techo === 'alto' ? 'medio' : 'bajo'
 }
+
+// «validado» ya incorpora el techo natural y las restricciones de la vista.
+// El enlace de ensayo sigue permitiendo comparar en los otros equipos.
+export function coberturaEpocas(params, validado = false) {
+  return usaDetalleDeZona(params) &&
+    (validado || (params.get('detalleZona') === '1' && params.has('ensayoEpocas')))
+}
