@@ -6,6 +6,9 @@ export function verificarCiclo(inicio, vuelta, valle) {
     assert(m.filas.length <= m.nivel * 6)
     assert(m.bytes >= 0 && m.bytes <= [0, 2, 6][m.nivel] * 2 ** 20)
   }
+  assert(inicio.aPie && vuelta.aPie, 'modo a pie durante el cambio de época')
+  assert.equal(valle.aPie, false, 'salida al mapa')
+  assert.deepEqual(valle.posicion, [0, 0, 2500, 0, 1], 'cámara del mapa al volver al valle')
   assert.deepEqual(vuelta.posicion, inicio.posicion, 'posición y rumbo durante el cambio de época')
   assert.equal(valle.nivel, 0)
 }
