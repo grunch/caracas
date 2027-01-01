@@ -13,7 +13,7 @@
  * el de `userData.rangos`) para quien quiera leer o dibujar un hito suelto; no se dibuja. Con `soltar`, los
  * arreglos se sueltan al subirlos a la GPU salvo los de `conservar`, y esa geometría entera queda sin índices.
  */
-import { BufferAttribute, BufferGeometry, Frustum, Group, Matrix4, Mesh, Sphere, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Group, Mesh, Sphere, Vector3 } from 'three'
 import { crearMaterialHitos, crearMaterialSombraHitos } from './material.js'
 import { rangosVivos, esferaSobreRelieve, alturasBajo } from '../baldosas.js'
 import { soltarArreglosAlSubir } from '../ciudad-geometria.js'
@@ -106,7 +106,7 @@ class HitosEnBaldosas extends Group {
   /** `alturaEn(x, z)`: la altura a la que el shader sube lo que está en ese punto (null: la hoja lisa). */
   ponerRelieve(alturaEn) {
     for (const b of this.baldosas) apoyar(b, alturaEn)
-    if (this.lote) envolver(this.lote, this.baldosas)
+    this.lote?.envolver()
   }
 
   /**
@@ -151,7 +151,7 @@ function alDibujarse(baldosa) {
  * llegó. `agrupar` comparte los índices del juego reducido para dibujarlo junto en la panorámica.
  * `soltar`: que los arreglos de JS se suelten al subirlos a la GPU, salvo los atributos de `conservar`.
  */
-export function crearMallaHitos({ datos, U, agrupar = false, alturaEn = null, soltar = false, conservar = [] }) {
+export function crearMallaHitos({ datos, U, agrupar = null, alturaEn = null, soltar = false, conservar = [] }) {
   const material = crearMaterialHitos({ U })
   const sombra = crearMaterialSombraHitos(material)
   const atributos = atributosHitos(datos)
@@ -178,60 +178,7 @@ export function crearMallaHitos({ datos, U, agrupar = false, alturaEn = null, so
   grupo.castShadow = true
   grupo.customDepthMaterial = sombra
   grupo.userData.rangos = datos.rangos
-  if (compartido) prepararLote(grupo, compartido, atributos)
+  if (compartido) agrupar(grupo, geometriaCon(atributos).setIndex(compartido))
   grupo.ponerEpocas()
   return grupo
-}
-
-function envolver(lote, baldosas) {
-  const esfera = lote.geometry.boundingSphere ??= new Sphere()
-  esfera.makeEmpty()
-  for (const b of baldosas) esfera.union(b.malla.geometry.boundingSphere)
-}
-
-// Solo para el juego reducido de 1946. Un índice común permite dibujar la panorámica
-// en una llamada por pasada. Al acercarse se vuelven a dibujar los tramos de cada baldosa.
-function prepararLote(grupo, indice, atributos) {
-  const { baldosas, material } = grupo
-  const geometria = geometriaCon(atributos).setIndex(indice)
-  geometria.addGroup(0, indice.count, 0)
-  const lote = new Mesh(geometria, [material])
-  lote.name = 'hitos de 1946 en conjunto'
-  lote.castShadow = true
-  lote.customDepthMaterial = grupo.customDepthMaterial
-  envolver(lote, baldosas)
-  lote.visible = false
-  grupo.lote = lote
-  grupo.add(lote)
-  const subido = () => {
-    if (baldosas[0].subida) return
-    for (const b of baldosas) b.subida = true
-  }
-  grupo.marcarSubidas = subido
-  lote.onAfterRender = subido
-  for (const b of baldosas) b.malla.onAfterRender = subido
-  const vista = new Frustum(), proyeccion = new Matrix4()
-  function convieneAgrupar(camara) {
-    for (const { malla, cuantos } of baldosas) {
-      const tramos = malla.geometry.groups
-      if (malla.userData.fueraDeNivel || tramos.length !== 1 || tramos[0].count !== cuantos) return false
-    }
-    vista.setFromProjectionMatrix(proyeccion.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
-    // Mantener el descarte por baldosa si más de un 1 % queda fuera de la vista.
-    let fuera = 0
-    for (const { malla, cuantos } of baldosas) {
-      if (!vista.intersectsObject(malla)) fuera += cuantos
-      if (fuera * 100 > indice.count) return false
-    }
-    return true
-  }
-  grupo.actualizarLote = camara => {
-    const completo = convieneAgrupar(camara)
-    if (lote.visible === completo) return false
-    lote.visible = completo
-    for (const { malla } of baldosas) {
-      malla.visible = !completo && !malla.userData.fueraDeNivel && malla.geometry.groups.length > 0
-    }
-    return true
-  }
 }

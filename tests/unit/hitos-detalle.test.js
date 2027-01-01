@@ -1,7 +1,7 @@
 import { HITOS } from '../../src/hitos/datos/index.js'
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera } from 'three'
-import { nivelDeBaldosa, centroDeBaldosa, crearDetalleDeHitos, DETALLE_HITOS } from '../../src/hitos/detalle.js'
+import { nivelDeBaldosa, centroDeBaldosa, crearDetalleDeHitos, prepararLote, DETALLE_HITOS } from '../../src/hitos/detalle.js'
 import { crearMallaHitos } from '../../src/hitos/malla.js'
 import { repartirHitosEnBaldosas } from '../../src/hitos/baldosas-hitos.js'
 import { crearMaterialCiudad } from '../../src/material.js'
@@ -135,7 +135,7 @@ describe('crearDetalleDeHitos: qué juego de baldosas se dibuja', () => {
     const { U } = crearMaterialCiudad({ plano: PLANO, metro: PLANO.metro, mapa: null })
     const puntos = [[10, 10], [700, 10], [1300, 10]]
     const cerca = crearMallaHitos({ datos: datosDePrueba(puntos), U })
-    const lejos = crearMallaHitos({ datos: datosDePrueba(puntos), U, agrupar: true, soltar: true })
+    const lejos = crearMallaHitos({ datos: datosDePrueba(puntos), U, agrupar: prepararLote, soltar: true })
     const detalle = crearDetalleDeHitos({ cerca, lejos })
     const panorama = camaraEn(0, 7000, 10)
     panorama.far = 20000
