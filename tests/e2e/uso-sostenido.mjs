@@ -1,12 +1,14 @@
-// node tests/e2e/uso-sostenido.mjs URL carpeta [auto,bajo,medio,alto] [repeticiones] [segundos]
+// node tests/e2e/uso-sostenido.mjs URL carpeta [auto,bajo,medio,alto] [repeticiones] [segundos] [ensayo|habitual]
 // Leer los datos con nivel efectivo y techo. No forzar GPU, memoria ni la recomendación del visor.
 import { chromium } from 'playwright'
 import { mkdir,writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { argumentosDeChromium, prepararSitio, ponerEpocaDeToma, ponerCamara, ponerModo } from './capturas-referencia-pagina.mjs'
 
-const [url,carpeta,orden='auto,bajo,medio,alto',veces='3',segundos='300']=process.argv.slice(2)
+const [url,carpeta,orden='auto,bajo,medio,alto',veces='3',segundos='300',ruta='ensayo']=process.argv.slice(2)
 assert(url && carpeta && Number.isInteger(+veces) && +veces>0 && Number.isFinite(+segundos) && +segundos>=15)
+assert(['ensayo','habitual'].includes(ruta))
+const parametros=ruta==='ensayo'?'?detalleZona=1&ensayoEpocas&sinintro':'?sinintro'
 const niveles=orden.split(',')
 assert(niveles.every(n=>['auto','bajo','medio','alto'].includes(n)))
 await mkdir(carpeta,{recursive:true})
@@ -42,7 +44,7 @@ async function visita(p,perfil,vuelta,cache){
     requestAnimationFrame(observar)
   })
   const inicio=Date.now()
-  const sitio=await prepararSitio(p,{url,parametros:'?detalleZona=1&ensayoEpocas&sinintro',interfaz:true})
+  const sitio=await prepararSitio(p,{url,parametros,interfaz:true})
   assert(await p.evaluate(()=>window.lab.casasListas))
   sitio.planos=[]
   await ponerModo(p,'color')
@@ -90,7 +92,7 @@ async function visita(p,perfil,vuelta,cache){
   })
   cuadros.shift()
   const fin=cuadros.at(-1)[0]
-  const informe={perfil,cache,vuelta,navegador:browser.version(),arranqueMs,fin,primeraFiguraMs,cambios,
+  const informe={ruta,perfil,cache,vuelta,navegador:browser.version(),arranqueMs,fin,primeraFiguraMs,cambios,
     total:resumen(cuadros),primero:resumen(cuadros.filter(([t])=>t<=60000)),
     ultimo:resumen(cuadros.filter(([t])=>t>fin-60000)),errores}
   await writeFile(carpeta+'/'+[perfil,vuelta,cache].join('-')+'.json',JSON.stringify({...informe,traza,cuadros}))

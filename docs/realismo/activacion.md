@@ -4,7 +4,7 @@ En la barra, abrir **Gráficos** (nombre accesible «Calidad gráfica»). Elegir
 
 - Bajo mantiene la visita base. Medio y Alto permiten respectivamente hasta 6 y 12 figuras articuladas en la zona. Los [límites](limites.md) distinguen coste lógico y memoria de vídeo.
 - Con ahorro de datos, Automático usa Bajo. Si falta memoria, se pierde el contexto o la vista está restringida, el nivel efectivo puede quedar por debajo de la elección. En equipos con renderizado por software se mantiene la base.
-- El ajuste publicado en #1206 arranca en Alto donde lo permite el equipo. Las nuevas ventanas cuentan tres segundos de movimiento válido cerca de la zona. La pausa, la carga y el cambio de época cortan la serie. Las rachas de dos ventanas lentas y cinco holgadas permiten bajar y subir respectivamente. Una elección manual deja de seguir estas rachas.
+- En el [escritorio validado](equipos.md), Automático arranca en Bajo y puede subir a Medio. Alto se elige manualmente. En el resto sigue vigente el inicio de #1206, en Alto donde lo permite el equipo. Las nuevas ventanas cuentan tres segundos de movimiento válido cerca de la zona. La pausa, la carga y el cambio de época cortan la serie. Las rachas de dos ventanas lentas y cinco holgadas permiten bajar y subir respectivamente. Una elección manual deja de seguir estas rachas.
 
 ## Dónde ver las personas articuladas
 
@@ -14,7 +14,9 @@ Para verlas también en 1772 y 1843, abrir el [ensayo de las seis épocas](https
 
 ## Despliegue de prueba
 
-En una copia de la aplicación, compilar con `VITE_DETALLE=manual npm run build` para que Automático conserve Bajo. Con `VITE_DETALLE=gradual`, el inicio también es Bajo. Solo una compilación de prueba que además lleve `VITE_PERFIL_VALIDADO=1` permite promover a Medio con techo Alto y memoria declarada de 8 GiB o más. La bandera es común a toda la compilación. No distribuirla a una población sin validar. Alto sigue disponible a petición dentro del techo. Sin variables rige el inicio habitual.
+La decisión se toma en cada visita con la información local de Chromium y el nombre de GPU que WebGL ya da al visor. No se guarda el hardware ni se envía telemetría. Si falta la identificación se conserva el inicio anterior. Para comprobar la promoción, recorrer la plaza en color. Se necesitan cinco ventanas consecutivas de tres segundos con imagen nítida y p90 inferior a 20 ms. El reposo interrumpe el recuento.
+
+En una copia, compilar con `VITE_DETALLE=manual npm run build` para que Automático conserve Bajo. Con `VITE_DETALLE=gradual` todos empiezan en Bajo y solo puede subir el perfil validado. La antigua bandera global `VITE_PERFIL_VALIDADO` ya no habilita equipos. Sin variables se aplica el despliegue local. Para medirlo en la visita normal usar `node tests/e2e/uso-sostenido.mjs http://localhost:5301/ resultados auto,bajo,medio,alto 3 300 habitual`.
 
 Para retirar la zona completa, compilar con `VITE_DETALLE=apagado`. Repetir `node tests/e2e/revertir-detalle.mjs carpeta-manual carpeta-apagado PUERTO` con dos salidas de Vite en carpetas distintas. El ensayo mantiene el origen, vuelve a navegar y verifica la elección guardada. La retirada requiere recibir la página nueva. Un equipo sin red puede seguir mostrando la copia anterior.
 
