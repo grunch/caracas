@@ -37,7 +37,19 @@ function materialDe(matrices) {
       if (zona<4.) vColor.rgb*=leerPaseo(${4*HUESOS.length}+int(zona)).rgb;
       if (zona==${ZONA.camisa}.) vColor.rgb=leerPaseo(${4*HUESOS.length+4}).rgb;
       if (zona==${ZONA.sombrero}.) vColor.rgb=leerPaseo(${4*HUESOS.length+5}).rgb*(normal.y<0. ? .75 : 1.);
-    `).replace('#include <begin_vertex>','vec3 transformed=(pielPaseo*vec4(position,1.)).xyz;')
+    `).replace('#include <begin_vertex>',/* glsl */`
+      vec3 transformed=(pielPaseo*vec4(position,1.)).xyz;
+      if (zona==${ZONA.pantalon}.) {
+        float alto=leerPaseo(${4*HUESOS.length+ZONA.saco}).a;
+        if (alto>0.) {
+          float borde=leerPaseo(${4*HUESOS.length+ZONA.pantalon}).a;
+          // El anillo de la rodilla (0,448 en el pantalón, 0,45 en la
+          // falda) une la tela que cuelga con la que reposa sobre la tabla.
+          if (position.y<=.451) transformed.z=max(transformed.z,borde+.002);
+          if (position.y>=.447) transformed.y=max(transformed.y,alto+.002);
+        }
+      }
+    `)
     shader.fragmentShader='varying float matePaseo, pielPaseoFrag;\n'+shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>','float roughnessFactor=matePaseo;')
       .replace('#include <lights_fragment_end>',/* glsl */`$&
@@ -128,6 +140,11 @@ export function crearPaseantes(grupo) {
         for(let j=0;j<matrices.length;j++) matrices[j].toArray(datos,base+j*16)
         const {paleta}=ropa
         for(const [j,k] of partes.entries()) color.setHex(paleta[k]).toArray(datos,base+(columnas-partes.length+j)*4)
+        // Dos componentes libres de la paleta en la textura de poses. Al reutilizar
+        // la fila, altura cero desactiva el pliegue también en el actor siguiente.
+        const paletaBase=base+HUESOS.length*16
+        datos[paletaBase+4*ZONA.saco+3]=pose.bordeAsiento===undefined ? 0 : pose.alturaAsiento
+        datos[paletaBase+4*ZONA.pantalon+3]=pose.bordeAsiento??0
         matriz.makeRotationY(giro).scale(escala.setScalar(talla)).setPosition(x,y,z)
         m.setMatrixAt(m.count,matriz)
         m.geometry.attributes.filaPaseo.setX(m.count++,i)
