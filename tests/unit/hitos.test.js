@@ -1,10 +1,10 @@
 import { describe, test, expect } from 'vitest'
-import { Mesh } from 'three'
+import { Mesh, Vector3 } from 'three'
 import { HITOS, validarHitos, construirHitos, geometriaHitos, crearHitos, suprimirTechos, zonasDeSupresion } from '../../src/hitos.js'
 import { PARTES, parteDe, tramosSinHuecos, azarDe } from '../../src/hitos/partes.js'
 import { rectanguloPx, METRO, EJE_DAMERO } from '../../src/hitos/datos/marco.js'
 import { crearMaterialHitos, LEVANTE_M } from '../../src/hitos/material.js'
-import { crearLienzo, MAT } from '../../src/hitos/lienzo.js'
+import { crearLienzo, MAT, matrizDeMarco } from '../../src/hitos/lienzo.js'
 import { crearCoords } from '../../src/coords.js'
 import { crearMaterialCiudad } from '../../src/material.js'
 import { aplicarEntorno } from '../../src/graficos/entorno-fisico.js'
@@ -221,13 +221,16 @@ describe('construirHitos', () => {
     expect([...vidas].sort()).toEqual(['1,3', '3,0', '3,4', '4,0', '4,5', '5,0'])
   })
 
-  test('el ancla de cada vértice es el origen de su hito, y la distancia a la plaza, la del hito', () => {
+  test('el primer vértice usa el ancla del hito, su terreno o el inicio de la rasante y conserva la distancia a la plaza', () => {
     for (const { id, desde } of datos.rangos) {
       const { x, z } = coords.aMundo(hito(id).x, hito(id).y)
       // la pista del hipódromo va `sobreTerreno` (cada vértice con su cota), como los pavimentos extensos; también las huellas de 1889 (#365, #366), la del Olimpia de 1911 (#571) y los trazados de #265 y #266; las plazoletas de las avenidas (#275)
       const sigueSuelo=id.startsWith('salida-')||id.startsWith('plazoleta-')||id==='hijos-de-dios'||id==='cementerio-sur'||id==='hospital-vargas'||id==='silencio-urbanizacion'||id.startsWith('silencio-plaza-')||id==='hipodromo'||id==='hipodromo-1889'||id==='circo-puente-nuevo'||id==='calvario-paseo'||id==='parque-carabobo'||id==='los-caobos'||id==='plazas-india'||id.startsWith('patio-')||id==='tranvias-1911'||id==='tranvias-1889'||id==='tranvia-la-pastora'||id==='tranvias-dcn'||id==='lineas-ferrocarril'||id==='caminos-1889'||id==='caminos-1843'||id==='cementerio-britanico'||id==='cementerio-aleman'||id==='circo-teatro-olimpia'||id==='estanque-calvario'||id==='plaza-la-sabana'||id==='mercado-ganados'||id==='estadio-san-agustin' // #568: muros y césped sobre el terreno; #571: la huella del Olimpia
       // un puente no se ancla en su origen: su ancla es la primera de sus dos cabezas (src/hitos/rasante.js)
-      const cabeza=hito(id).cabezas?coords.aMundo(...hito(id).cabezas[0]):null
+      const inicio = hito(id).partes[0].rasanteFrente?.desde
+      const cabeza = inicio
+        ? new Vector3(inicio[0],0,inicio[1]).applyMatrix4(matrizDeMarco({x,z}, hito(id).eje))
+        : hito(id).cabezas ? coords.aMundo(...hito(id).cabezas[0]) : null
       expect(datos.anclas[desde * 4]).toBeCloseTo(cabeza?cabeza.x:sigueSuelo?datos.posiciones[desde*3]:x, 3)
       expect(datos.anclas[desde * 4 + 1]).toBeCloseTo(cabeza?cabeza.z:sigueSuelo?datos.posiciones[desde*3+2]:z, 3)
       expect(datos.hitos[desde * 4]).toBeCloseTo(Math.hypot(x, z), 3)
