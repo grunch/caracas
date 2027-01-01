@@ -181,3 +181,31 @@ test('al dar la media vuelta la ropa y las rodillas quedan fuera del borde de la
     expect(libre, 'separación en metros, visitante ' + k).toBeGreaterThan(0)
   }
 })
+
+test('en los dos pasos hacia atrás queda un apoyo fijo y se verifica el camino hasta el asiento', async () => {
+  const { prepararAsiento } = await import('../../../src/graficos/personas/asiento.js')
+  for (const k of [1, 4, 6, 9]) {
+    const a = { ...destinos(4)[0], k }
+    const visita = prepararAsiento(a)
+    a.ruta = { visita }
+    const talla = .93 + .025 * (k % 5)
+    const [x,,z] = a.plaza.asiento
+    expect(visita.ida.largo).toBeCloseTo(Math.hypot(a.x-x, a.z-z) - .43*talla)
+    let anterior
+    const altos = [0,0]
+    for (let i = 0; i <= 54; i++) {
+      const p = sentarse(a, visita.tramo - i/60, caminar)
+      const distancia = Math.hypot(p.x-x, p.z-z)
+      const pies = (p.pies ?? [{},{}]).map(({ z = .055, alza = 0 }) => ({ d: distancia+z*talla, alza }))
+      expect(Math.min(...pies.map(q => q.alza))).toBeLessThan(1e-7)
+      for (const [j,pie] of pies.entries()) {
+        altos[j] = Math.max(altos[j], pie.alza)
+        if (anterior && pie.alza < 1e-7 && anterior[j].alza < 1e-7) {
+          expect(pie.d).toBeCloseTo(anterior[j].d, 6)
+        }
+      }
+      anterior = pies
+    }
+    expect(Math.min(...altos)).toBeGreaterThan(.05)
+  }
+})
