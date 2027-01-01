@@ -808,7 +808,7 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
-| T82.V12.1 | Medir el cambio de época con la interfaz | T82.V11.4 | Separar las pausas del visor de las de la cámara de prueba | 🔄 |
+| T82.V12.1 | Medir el cambio de época con la interfaz | T82.V11.4 | Separar las pausas del visor de las de la cámara de prueba | ✅ PR #1258. [Medición](../docs/realismo/fluidez.md) |
 | T82.V12.2 | Agilizar la primera entrada en 1946 | T82.V12.1 | Reducir en al menos 75 % las pausas de más de 250 ms | ⏳ |
 | T82.V12.3 | Reducir el uso de memoria en 1772 | T82.V12.2 | Seis visitas seguidas dentro de 270 MB | ⏳ |
 | T82.V12.4 | Mejorar el giro en el centro de 1772 | T82.V12.3 | p90 de hasta 8,95 ms sin perder detalle | ⏳ |
