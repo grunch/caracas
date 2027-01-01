@@ -115,8 +115,50 @@ En paralelo se muestreó la temperatura de la tarjeta con `nvidia-smi` cada cinc
 | alto | 3 | fría | 6307 | alto | alto | 16.7 | 19.3 | 21.7 | 19.1 | 19.4 | 27 | 2 | 466784 | 51–55 |
 | alto | 3 | caliente | 6150 | alto | alto | 16.7 | 19.3 | 21.8 | 19.2 | 19.3 | 28 | 2 | 466784 | 51–55 |
 
-## Dictamen
+## Lectura de la serie de 4ca5a1fe
 
-En la última serie, Automático mantuvo Alto en las seis visitas. La mediana de los intervalos por visita fue de 16,7 ms, el p90 quedó entre 19,1 y 19,4 ms y el p99 entre 21,1 y 22,0 ms. Hubo dos pausas superiores a 250 ms por visita en los cuatro ajustes, incluido Bajo. Con detalle, el primer contacto tardó entre 6037 y 6834 ms. La tarjeta osciló entre 50 y 56 °C en los recorridos.
+En esa serie, Automático mantuvo Alto en las seis visitas. La mediana de los intervalos por visita fue de 16,7 ms, el p90 quedó entre 19,1 y 19,4 ms y el p99 entre 21,1 y 22,0 ms. Hubo dos pausas superiores a 250 ms por visita en los cuatro ajustes, incluido Bajo. Con detalle, el primer contacto tardó entre 6037 y 6834 ms. La tarjeta osciló entre 50 y 56 °C en los recorridos.
 
 Conservar los umbrales actuales. Estas mediciones no permiten atribuir las pausas al nivel de detalle ni estimar el consumo eléctrico exclusivo del visor o la memoria privada de la GPU. Faltan mediciones de teléfonos físicos y gráfica integrada antes de extender la activación.
+
+
+## Repetición con la sombra y el giro corregidos
+
+El 1 de enero de 2027 UTC se repitió el comando anterior durante dos horas de movimiento en la RTX 2060. La compilación local de [bafcbe7c](https://github.com/grunch/caracas/commit/bafcbe7c) contiene el mismo código del visor y del medidor que [f37761c9](https://github.com/grunch/caracas/commit/f37761c959e2cd29e48c2f795610ef4c1e5e3d2a), tras integrar [el ahorro de texturas](limites.md) y [el giro ante el banco](revision-plaza.md). Mismos datos completos, navegador, tamaño, controlador, recorrido, unidades y orden. En esta sesión no se lanzaron otras pruebas de dibujo en la GPU durante la serie. Se tomaron 1476 muestras de la tarjeta cada cinco segundos, incluidos los arranques. No hubo errores de página.
+
+| Ajuste | Vuelta | Caché | Primer contacto | Techo | Efectivo | p50 | p90 | p99 | p90 inicial | p90 final | >33 | Pausas | Bytes | °C |
+|---|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| auto | 1 | fría | 6754 | alto | alto | 16.7 | 19.2 | 21.7 | 19 | 19.2 | 30 | 2 | 466784 | 50–56 |
+| auto | 1 | caliente | 6257 | alto | alto | 16.7 | 19.2 | 21.7 | 19 | 19.2 | 28 | 2 | 466784 | 51–56 |
+| bajo | 1 | fría | — | alto | bajo | 16.7 | 18.9 | 21 | 18.8 | 19 | 28 | 2 | 0 | 51–56 |
+| bajo | 1 | caliente | — | alto | bajo | 16.7 | 19 | 21.1 | 19 | 19.1 | 23 | 2 | 0 | 50–55 |
+| medio | 1 | fría | 6180 | alto | medio | 16.7 | 19.2 | 21.6 | 19.1 | 19.2 | 28 | 2 | 312806 | 51–54 |
+| medio | 1 | caliente | 6262 | alto | medio | 16.7 | 19.1 | 21.5 | 18.9 | 19.3 | 28 | 2 | 312806 | 50–54 |
+| alto | 1 | fría | 6109 | alto | alto | 16.7 | 19.2 | 21.6 | 19.1 | 19.3 | 29 | 2 | 466784 | 50–55 |
+| alto | 1 | caliente | 6096 | alto | alto | 16.7 | 19.3 | 21.9 | 19.2 | 19.3 | 31 | 2 | 466784 | 50–56 |
+| auto | 2 | fría | 6250 | alto | alto | 16.7 | 19.2 | 21.7 | 19.1 | 19 | 28 | 2 | 466784 | 51–56 |
+| auto | 2 | caliente | 6087 | alto | alto | 16.7 | 19.2 | 21.9 | 19.2 | 19.2 | 26 | 2 | 466784 | 50–55 |
+| bajo | 2 | fría | — | alto | bajo | 16.7 | 19.1 | 21.3 | 18.9 | 19.1 | 25 | 2 | 0 | 50–55 |
+| bajo | 2 | caliente | — | alto | bajo | 16.7 | 19 | 21.1 | 18.7 | 19 | 21 | 2 | 0 | 50–55 |
+| medio | 2 | fría | 6199 | alto | medio | 16.7 | 19.1 | 21.3 | 19 | 19.2 | 25 | 2 | 312806 | 50–55 |
+| medio | 2 | caliente | 6132 | alto | medio | 16.7 | 19.1 | 21.5 | 19 | 19 | 27 | 2 | 312806 | 50–56 |
+| alto | 2 | fría | 6377 | alto | alto | 16.7 | 19.2 | 21.8 | 19 | 19.2 | 26 | 2 | 466784 | 50–56 |
+| alto | 2 | caliente | 6268 | alto | alto | 16.7 | 19.2 | 21.6 | 19.1 | 19.1 | 26 | 2 | 466784 | 50–55 |
+| auto | 3 | fría | 6488 | alto | alto | 16.7 | 19.2 | 21.5 | 19.1 | 19.2 | 25 | 2 | 466784 | 49–55 |
+| auto | 3 | caliente | 6140 | alto | alto | 16.7 | 19.2 | 21.7 | 19.1 | 19.2 | 24 | 2 | 466784 | 51–56 |
+| bajo | 3 | fría | — | alto | bajo | 16.7 | 18.9 | 20.9 | 18.8 | 19 | 24 | 2 | 0 | 50–55 |
+| bajo | 3 | caliente | — | alto | bajo | 16.7 | 19 | 21 | 18.8 | 19 | 29 | 2 | 0 | 50–56 |
+| medio | 3 | fría | 6259 | alto | medio | 16.7 | 19.1 | 21.5 | 18.9 | 19.2 | 30 | 2 | 312806 | 50–55 |
+| medio | 3 | caliente | 6193 | alto | medio | 16.7 | 19.1 | 21.5 | 18.9 | 19.1 | 26 | 2 | 312806 | 50–55 |
+| alto | 3 | fría | 6311 | alto | alto | 16.7 | 19.3 | 21.9 | 19.2 | 19.4 | 30 | 2 | 466784 | 51–56 |
+| alto | 3 | caliente | 6152 | alto | alto | 16.7 | 19.2 | 21.6 | 19.1 | 19.1 | 25 | 2 | 466784 | 50–56 |
+
+### Dónde ocurrieron las pausas
+
+En cada visita se cruzaron los intervalos de `cuadros` de más de 250 ms con las marcas de tiempo de `traza` del [guion](../../tests/e2e/uso-sostenido.mjs). Las 48 pausas quedaron entre la décima muestra (1911) y la undécima (1946). Esa ventana incluye el primer cambio de época y la recolocación de la cámara. La primera pausa duró entre 309 y 358 ms y la segunda entre 1134 y 1224 ms. Aparecen también en Bajo. En las 24 visitas de `4ca5a1fe` las 48 pausas caían en la misma ventana, con duraciones de 317 a 359 ms y de 1139 a 1254 ms. El registro no permite atribuirlas a una operación concreta de la transición. El p99 por sí solo oculta esta espera.
+
+### Dictamen
+
+Automático mantuvo Alto en las seis visitas. El p50 por visita fue de 16,7 ms, el p90 de 18,9 a 19,3 ms y el p99 de 20,9 a 21,9 ms. El p90 del último minuto no superó 19,4 ms. Con detalle, el primer contacto tardó entre 6087 y 6754 ms. La tarjeta osciló entre 49 y 56 °C durante los recorridos. Al incluir los arranques, la mínima fue de 48 °C. El [contraste con V00](balance-v00.md) mide cuadros sin límite de refresco. Sus tiempos no son comparables directamente con los intervalos de este recorrido.
+
+Se mantienen las ventanas de ajuste y la alternativa Bajo. La serie respalda el ensayo en este escritorio. No certifica navegadores de teléfono, gráfica integrada ni la activación general de Automático.
