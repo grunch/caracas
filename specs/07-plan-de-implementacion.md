@@ -768,7 +768,7 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 | T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | ✅ PR #1216 |
 | T82.V08.2 | [Coordinar resolución dinámica y calidad automática](https://github.com/grunch/caracas/issues/1150) | T82.V08.1 | El control evita oscilaciones y vuelve al nivel viable tras carga sostenida | ✅ PR #1217 |
 | T82.V08.3 | [Ensayar el paseo completo con todos los niveles](https://github.com/grunch/caracas/issues/1151) | T82.V08.2 | Las trazas prueban cambios de perfil sin perder identidad ni cámara | ✅ PR #1218 |
-| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ✅ PR #1219. Ensayo aislado, pendiente de segunda revisión visual |
+| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ✅ PR #1219 y PR #1247. [Repetición con datos completos](../docs/realismo/revision-plaza.md). Segunda lectura realizada. Giro pendiente de corrección en T82.V05.3 |
 
 ### [V09 · Extensión a los barrios y las seis épocas](https://github.com/grunch/caracas/issues/1111)
 
