@@ -12,7 +12,7 @@ Ejecutar `npx vitest run tests/unit/limites-detalle.test.js` y `npx playwright t
 
 | Equipo y navegador | Evidencia disponible | Recomendación para ampliar |
 |---|---|---|
-| Chromium con RTX 2060 | Recorridos de plaza y épocas, medición puntual | Solo ensayo hasta repetir en reposo |
+| Chromium con RTX 2060 | [24 recorridos de cinco minutos](serie-escritorio.md) y [prueba de promoción](estado-produccion.md) | Mantener el ensayo en este equipo |
 | Chromium por software | Lógica y límites | Bajo |
 | Android modesto y reciente | Pendiente en equipos físicos | Bajo |
 | Safari móvil | Pendiente en equipo físico | Bajo |

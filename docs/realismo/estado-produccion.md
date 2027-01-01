@@ -1,12 +1,72 @@
 # Comprobación de producción del proyecto #1101
 
+## Verificación de 190a2abd en producción
+
+El 1 de enero de 2027 UTC, [Pages](https://github.com/grunch/caracas/actions/runs/53130532556) publicó [190a2abd](https://github.com/grunch/caracas/commit/190a2abd4d78ba189a36067c129315fd2ad80830). El módulo servido por [caracas.city](https://caracas.city/) fue `main-DjLOeSP5.js`. El manifiesto coincidió byte a byte con el [release completo](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a) identificado abajo.
+
+Se mantiene el piloto habitual de 1911. Para ver personas articuladas en las seis épocas, abrir el [ensayo](https://caracas.city/?detalleZona=1&ensayoEpocas), elegir Alto, entrar en color y caminar hasta estar a unos tres metros de una persona. El vestuario cambia desde 1889 aunque la figura siga siendo simple. El selector respeta el límite del equipo.
+
+### Pruebas del sitio publicado
+
+- Chromium 159 en Linux con RTX 2060. Se repitieron las [144 combinaciones](#matriz-de-144-combinaciones-en-producción) sin errores. En este equipo Automático mantuvo Alto. En tinta, vista actual y Bajo el nivel de la zona quedó en cero.
+- En el contexto que conservaba Medio se pudo pasar por Alto, Bajo y Medio sin alterar la cámara ni el año. Se reutilizaron las cachés de aplicación y de datos. En la visita al banco se observaron 0, 221 336 y 300 530 bytes de detalle en Bajo, Medio y Alto. Los tres regresaron a cero en el valle.
+- En los [siete encuadres cercanos](#personas-en-alto), la visita habitual dio 0, 0, 0, 1, 0, 0 y 0 figuras articuladas. El ensayo dio 3, 3, 1, 1, 2, 1 y 3 en el mismo orden. Los conteos corresponden a la pantalla en ese instante, con el reloj en marcha.
+- Entre `f37761c9` y `190a2abd`, ocho de las once tomas de control coincidieron píxel a píxel. Cambiaron la pendiente de Caño Amarillo y dos vistas lejanas con 20 y 154 píxeles distintos de 576 000. Las dos vistas del centro de 1946 no cambiaron.
+
+### Comprobaciones que completan el primer informe
+
+| Tarea | Resultado y alcance |
+|---|---|
+| Marcha | [Frente y perfil de cuatro paradas](marcha.md#figuras-simples-en-el-terreno-de-la-visita) con las figuras simples. El mayor salto fue de 4,91 mm y la deriva horizontal fue nula a la precisión de las matrices. |
+| Banco y conversaciones | La [segunda lectura](https://github.com/grunch/caracas/issues/1152#issuecomment-8277834960) detectó una pierna que cruzaba la tabla. Se corrigió en [#1248](https://github.com/grunch/caracas/pull/1248) y se comprobaron 7748 poses por ejecución. Se repitieron las [conversaciones](https://github.com/grunch/caracas/issues/1138#issuecomment-8271969413) y el [cambio de época en las seis acciones](https://github.com/grunch/caracas/issues/1107#issuecomment-8280626146). |
+| Estación | La [repetición de las 22 tomas](https://github.com/grunch/caracas/issues/1155#issuecomment-8279774617) confirmó la altura de paso del viajero bajo el alero, con los capiteles alineados. |
+| Rendimiento | [#1246](limites.md) ahorró 48 MiB estimados en texturas de sombra. La [serie de escritorio](serie-escritorio.md) detectó dos pausas durante el primer paso de 1911 a 1946 en cada visita, también en Bajo. |
+| Accesibilidad | [Orca 49.4, zoom al 200 % y movimiento reducido](https://github.com/grunch/caracas/issues/1162#issuecomment-8271993979). La [prueba de foco](https://github.com/grunch/caracas/issues/1162#issuecomment-8279298457) detectó la regresión inducida y pasó al retirarla en Chromium, Firefox y WebKit. El tacto fue simulado. |
+
+### Promoción gradual y reversión en una copia
+
+Con el código de `190a2abd` se generaron cuatro compilaciones locales mediante `npm run build`. Para las tres primeras se fijó `VITE_DETALLE` a `manual`, `gradual` y `apagado`, sin validar el perfil. En la cuarta se usaron `VITE_DETALLE=gradual` y `VITE_PERFIL_VALIDADO=1` solo para el ensayo en la RTX 2060. Esta última bandera afecta a toda la compilación. No se activó en Pages.
+
+El [ensayo con caché previa](../../tests/e2e/revertir-detalle.mjs) usó un mismo origen local en el puerto 5301. Se guardó Medio en la versión manual y se conservó al pasar a gradual. El contexto nuevo empezó en Bajo. Con la mejora apagada se conservaron la preferencia, el año 1911 y la posición a pie en (−8,5, 29). Desapareció el selector y no se solicitaron los módulos de zona, instancias ni espera, incluso con `detalleZona=1`.
+
+Se ejecutó `node tests/e2e/uso-sostenido.mjs http://localhost:5301/ resultados auto 3 300` sobre la cuarta compilación. Chromium 159, 1280 × 800, color, ensayo de épocas, memoria y GPU detectadas por el navegador. Un primer inicio se interrumpió al cerrarse Chromium. Se repitieron las seis visitas completas desde cero. No hubo errores de página. Las 370 lecturas de la temperatura de la GPU cada cinco segundos, incluidos los arranques, dieron de 45 a 56 °C.
+
+Los tiempos se expresan en ms. La llegada a Medio se mide desde el inicio del recorrido y el primer contacto desde la navegación. Los percentiles corresponden al intervalo entre cuadros. El recuento sobre 33,34 ms incluye las pausas mayores de 250 ms. Los bytes son el máximo de detalle observado en la zona durante la ruta.
+
+| Vuelta | Caché | A Medio | Primer contacto | p50 | p90 | p99 | p90 inicial | p90 final | >33,34 | Pausas | Bytes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | fría | 27060 | 42093 | 16,7 | 19 | 21,3 | 18,9 | 19 | 29 | 2 | 312806 |
+| 1 | caliente | 24115 | 31420 | 16,7 | 19,1 | 21,3 | 19 | 19,1 | 32 | 2 | 312806 |
+| 2 | fría | 15082 | 29537 | 16,7 | 19,1 | 21,3 | 18,9 | 19,2 | 28 | 2 | 312806 |
+| 2 | caliente | 24099 | 31270 | 16,7 | 19,1 | 21,4 | 18,9 | 19 | 29 | 2 | 312806 |
+| 3 | fría | 15053 | 30141 | 16,7 | 19,1 | 21,3 | 18,9 | 19,1 | 31 | 2 | 312806 |
+| 3 | caliente | 24090 | 31258 | 16,7 | 19,1 | 21,3 | 19 | 19,1 | 30 | 2 | 312806 |
+
+En las seis visitas Automático empezó en Bajo, subió a Medio una sola vez y permaneció ahí con techo Alto. Las doce pausas coincidieron con el primer cambio de 1911 a 1946. Esta ventana incluye la recolocación de la cámara. En la [serie anterior](serie-escritorio.md) se observaron dos pausas en esa misma ventana incluso en Bajo. La [prueba con intervalos sintéticos](https://github.com/grunch/caracas/issues/1166#issuecomment-8272019278) cubre la caída sostenida, los 30 fps y la recuperación.
+
+Como control, se repitieron los primeros 36 s en las versiones manual y gradual sin validar, tres veces por versión con caché fría y caliente. Automático se mantuvo en Bajo durante las doce visitas. No se registraron contactos ni bytes adicionales de la zona. Los p90 fueron de 18,7 a 18,9 ms en la versión manual y de 18,6 a 18,8 ms en la gradual sin validar. Estas visitas cortas comprueban el arranque.
+
+### Estado de las fases
+
+Tras [#1250](https://github.com/grunch/caracas/pull/1250) y [#1251](https://github.com/grunch/caracas/pull/1251), [Pages](https://github.com/grunch/caracas/actions/runs/53135616662) sirvió `main-CNNGwswy.js` en `2b9139b2`. Se comprobó que el manifiesto y el código del visor no habían cambiado desde `190a2abd`. Los 55 PR originales están integrados y 51 de sus 55 tareas están cerradas. Las revisiones de seguimiento se enlazan aparte de la tabla original.
+
+| Fases | Última comprobación |
+|---|---|
+| [V00](https://github.com/grunch/caracas/issues/1102#issuecomment-8277921769) y [V01](https://github.com/grunch/caracas/issues/1103#issuecomment-8277922662) | Referencias, límites y selector |
+| [V02](https://github.com/grunch/caracas/issues/1104#issuecomment-8280623645) y [V03](https://github.com/grunch/caracas/issues/1105#issuecomment-8280624403) | Pisadas, geometría de bancos y faroles |
+| [V04](https://github.com/grunch/caracas/issues/1106#issuecomment-8280625283) y [V05](https://github.com/grunch/caracas/issues/1107#issuecomment-8280626146) | Vestuario, transición de las figuras y ocupación |
+| [V06](https://github.com/grunch/caracas/issues/1108#issuecomment-8280627088) y [V07](https://github.com/grunch/caracas/issues/1109#issuecomment-8280628028) | Calle hacia La Torre, materiales, copas y luz |
+| [V08](https://github.com/grunch/caracas/issues/1110#issuecomment-8277835974) y [V09](https://github.com/grunch/caracas/issues/1111#issuecomment-8280629469) | Segunda revisión de la plaza y cobertura de seis épocas en ensayo |
+
+**Decisión de publicación.** Se conserva el inicio habitual de #1206 y la alternativa Bajo. El perfil gradual se probó en una copia. No se habilita en el sitio para toda la población a partir de una sola GPU. En V10 faltan [los controles en los navegadores de iOS y Android](https://github.com/grunch/caracas/issues/1162) y [las mediciones en un teléfono modesto, uno reciente y una GPU integrada](https://github.com/grunch/caracas/issues/1163#issuecomment-8280630338). En V11 siguen abiertas [la activación gradual en producción](https://github.com/grunch/caracas/issues/1166) y [la certificación final](https://github.com/grunch/caracas/issues/1168). Las cifras de la RTX 2060 y la emulación táctil no cubren esos equipos.
+
 ## Resultado del 31 de diciembre de 2026 UTC
 
 Los 55 PR de las tareas se integraron. [Pages](https://github.com/grunch/caracas/actions/runs/53049408823) publicó [4ca5a1fe](https://github.com/grunch/caracas/commit/4ca5a1fed70558e3b424a46d5eb262011d7a086c) y [caracas.city](https://caracas.city/) sirvió `assets/main-l6FQFxNk.js`. El [manifiesto](https://caracas.city/datos/manifiesto.json) coincidió byte a byte con la copia completa de [datos-2026-12-30-de0e94a](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a), con 19.959 techos y 113.499 árboles. Su SHA-256 fue `189d07bb2eb26b46487f5f881202172a840206167914ef743a4798901cc42f9a`.
 
-**Recomendación de publicación**
+**Recomendación en ese corte**
 
-Mantener el piloto habitual de 1911 y el [ensayo de seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) por separado. Siguen pendientes la segunda [revisión de la plaza](revision-plaza.md), la comprobación con lector de pantalla y Safari móvil y las [mediciones en teléfonos físicos y gráfica integrada](limites.md). No extender Automático ni cerrar el [proyecto](https://github.com/grunch/caracas/issues/1101) con estas pruebas de escritorio.
+Mantener el piloto habitual de 1911 y el [ensayo de seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) por separado. En ese momento quedaban pendientes la segunda [revisión de la plaza](revision-plaza.md), la comprobación con lector de pantalla y Safari móvil y las [mediciones en teléfonos físicos y gráfica integrada](limites.md). No extender Automático ni cerrar el [proyecto](https://github.com/grunch/caracas/issues/1101) con estas pruebas de escritorio.
 
 El [despliegue posterior de 065b8299](https://github.com/grunch/caracas/actions/runs/53055190749) cambió el nombre del módulo a `main-C9ZUafFH.js`. Se comprobó que `src/`, `public/`, `index.html`, el archivo de dependencias fijadas y el manifiesto publicado se mantuvieron iguales. Las cifras y tomas siguientes identifican la versión en que se midieron.
 
@@ -39,18 +99,18 @@ Corte del 1 de enero de 2027 UTC. Se cotejaron los 55 identificadores de tarea c
 |---|---|---|---|
 | [V00](https://github.com/grunch/caracas/issues/1102#issuecomment-8234975102) | [#1169](https://github.com/grunch/caracas/pull/1169), [#1170](https://github.com/grunch/caracas/pull/1170), [#1173](https://github.com/grunch/caracas/pull/1173), [#1174](https://github.com/grunch/caracas/pull/1174) | Integrados | Escena de referencia reproducida. Quedaron excesos de memoria. |
 | [V01](https://github.com/grunch/caracas/issues/1103#issuecomment-8235029753) | [#1175](https://github.com/grunch/caracas/pull/1175), [#1176](https://github.com/grunch/caracas/pull/1176), [#1190](https://github.com/grunch/caracas/pull/1190), [#1178](https://github.com/grunch/caracas/pull/1178) | Integrados | Perfiles y ayuda revisados antes del cambio de inicio de #1206. |
-| [V02](https://github.com/grunch/caracas/issues/1104#issuecomment-8235039944) | [#1179](https://github.com/grunch/caracas/pull/1179), [#1181](https://github.com/grunch/caracas/pull/1181), [#1182](https://github.com/grunch/caracas/pull/1182), [#1185](https://github.com/grunch/caracas/pull/1185) | Integrados | Frenada comprobada en plano. Faltan pendientes y vistas simultáneas de cada lugar. |
+| [V02](https://github.com/grunch/caracas/issues/1104#issuecomment-8235039944) | [#1179](https://github.com/grunch/caracas/pull/1179), [#1181](https://github.com/grunch/caracas/pull/1181), [#1182](https://github.com/grunch/caracas/pull/1182), [#1185](https://github.com/grunch/caracas/pull/1185) | Integrados | Frenada comprobada en plano. [Pendiente y vistas simultáneas comprobadas después](marcha.md#figuras-simples-en-el-terreno-de-la-visita). |
 | [V03](https://github.com/grunch/caracas/issues/1105#issuecomment-8237132254) | [#1180](https://github.com/grunch/caracas/pull/1180), [#1183](https://github.com/grunch/caracas/pull/1183), [#1186](https://github.com/grunch/caracas/pull/1186), [#1189](https://github.com/grunch/caracas/pull/1189) | Integrados | Bancos y faroles revisados para el piloto de 1911. |
 | [V04](https://github.com/grunch/caracas/issues/1106#issuecomment-8239916930) | [#1192](https://github.com/grunch/caracas/pull/1192), [#1193](https://github.com/grunch/caracas/pull/1193), [#1194](https://github.com/grunch/caracas/pull/1194), [#1195](https://github.com/grunch/caracas/pull/1195), [#1196](https://github.com/grunch/caracas/pull/1196) | Integrados | Articulación aprobada para continuar el piloto. |
 | [V05](https://github.com/grunch/caracas/issues/1107#issuecomment-8241154485) | [#1198](https://github.com/grunch/caracas/pull/1198), [#1202](https://github.com/grunch/caracas/pull/1202), [#1200](https://github.com/grunch/caracas/pull/1200), [#1201](https://github.com/grunch/caracas/pull/1201) | Integrados | Acceso, bancos y conversaciones comprobados en conjunto. |
 | [V06](https://github.com/grunch/caracas/issues/1108#issuecomment-8241914018) | [#1203](https://github.com/grunch/caracas/pull/1203), [#1204](https://github.com/grunch/caracas/pull/1204), [#1205](https://github.com/grunch/caracas/pull/1205), [#1207](https://github.com/grunch/caracas/pull/1207), [#1208](https://github.com/grunch/caracas/pull/1208) | Integrados | Materiales y aberturas aprobados para la prueba de la plaza. |
 | [V07](https://github.com/grunch/caracas/issues/1109#issuecomment-8254468953) | [#1211](https://github.com/grunch/caracas/pull/1211), [#1212](https://github.com/grunch/caracas/pull/1212), [#1213](https://github.com/grunch/caracas/pull/1213), [#1214](https://github.com/grunch/caracas/pull/1214), [#1215](https://github.com/grunch/caracas/pull/1215) | Integrados | Contactos revisados a cámara fija. Proyección local en ensayo. |
-| [V08](https://github.com/grunch/caracas/issues/1110#issuecomment-8258617015) | [#1216](https://github.com/grunch/caracas/pull/1216), [#1217](https://github.com/grunch/caracas/pull/1217), [#1218](https://github.com/grunch/caracas/pull/1218), [#1219](https://github.com/grunch/caracas/pull/1219) | Integrados | El cambio de calidad conserva año y cámara. Falta la segunda revisión visual. |
+| [V08](https://github.com/grunch/caracas/issues/1110#issuecomment-8258617015) | [#1216](https://github.com/grunch/caracas/pull/1216), [#1217](https://github.com/grunch/caracas/pull/1217), [#1218](https://github.com/grunch/caracas/pull/1218), [#1219](https://github.com/grunch/caracas/pull/1219) | Integrados | El cambio de calidad conserva año y cámara. [Giro corregido tras la segunda revisión](revision-plaza.md). |
 | [V09](https://github.com/grunch/caracas/issues/1111#issuecomment-8264453750) | [#1220](https://github.com/grunch/caracas/pull/1220), [#1221](https://github.com/grunch/caracas/pull/1221), [#1222](https://github.com/grunch/caracas/pull/1222), [#1223](https://github.com/grunch/caracas/pull/1223), [#1224](https://github.com/grunch/caracas/pull/1224), [#1225](https://github.com/grunch/caracas/pull/1225), [#1226](https://github.com/grunch/caracas/pull/1226) | Integrados | Seis épocas en ensayo. Mercado revisado tras corregir el cupo liviano. |
 | [V10](https://github.com/grunch/caracas/issues/1112#issuecomment-8269663492) | [#1227](https://github.com/grunch/caracas/pull/1227), [#1228](https://github.com/grunch/caracas/pull/1228), [#1229](https://github.com/grunch/caracas/pull/1229), [#1230](https://github.com/grunch/caracas/pull/1230), [#1231](https://github.com/grunch/caracas/pull/1231) | Integrados | Sin aprobación para extender Automático a otros equipos. |
 | [V11](https://github.com/grunch/caracas/issues/1113#issuecomment-8269663897) | [#1232](https://github.com/grunch/caracas/pull/1232), [#1233](https://github.com/grunch/caracas/pull/1233), [#1234](https://github.com/grunch/caracas/pull/1234), [#1235](https://github.com/grunch/caracas/pull/1235) | Integrados | Producción y caché verificadas. Reversión local comprobada. Certificación pendiente. |
 
-En V05, #1200 y #1201 se incorporaron a la rama que se integró mediante #1202. Se comprobó que los árboles de `d6bec523f` y `ee4765a83` coinciden. GitHub marcaba 47 hojas cerradas y ocho abiertas. Estas últimas corresponden a [conversaciones](https://github.com/grunch/caracas/issues/1138), [revisión de la plaza](https://github.com/grunch/caracas/issues/1152), [memoria](https://github.com/grunch/caracas/issues/1160), [accesibilidad](https://github.com/grunch/caracas/issues/1162), [equipos](https://github.com/grunch/caracas/issues/1163), [presupuestos](https://github.com/grunch/caracas/issues/1164), [promoción automática](https://github.com/grunch/caracas/issues/1166) y [certificación](https://github.com/grunch/caracas/issues/1168). El estado de integración del PR y el dictamen de cada fase se registran por separado.
+En V05, #1200 y #1201 se incorporaron a la rama que se integró mediante #1202. Se comprobó que los árboles de `d6bec523f` y `ee4765a83` coinciden. Antes de las comprobaciones adicionales de este informe, GitHub marcaba 47 hojas cerradas y ocho abiertas. Estas últimas corresponden a [conversaciones](https://github.com/grunch/caracas/issues/1138), [revisión de la plaza](https://github.com/grunch/caracas/issues/1152), [memoria](https://github.com/grunch/caracas/issues/1160), [accesibilidad](https://github.com/grunch/caracas/issues/1162), [equipos](https://github.com/grunch/caracas/issues/1163), [presupuestos](https://github.com/grunch/caracas/issues/1164), [promoción automática](https://github.com/grunch/caracas/issues/1166) y [certificación](https://github.com/grunch/caracas/issues/1168). El estado de integración del PR y el dictamen de cada fase se registran por separado.
 
 ### Fallos corregidos durante la revisión
 
@@ -123,7 +183,9 @@ Para repetirlas, usar las cámaras siguientes en el orden de la tabla. Los pares
 
 En 1936 se fotografió el coche detenido y se mantuvo W durante 1,8 s. El desplazamiento fue de 4,91, 5,00 y 5,00 m respectivamente, sin cambiar de rumbo. Es una comprobación del arranque en ese tramo. No se midió toda la red vial.
 
-### Registro visual de la versión propuesta
+### Registro visual anterior a la corrección del banco
+
+El [vídeo de la segunda revisión](../capturas/v08-giro/paseo-1911.mp4) sustituye a esta secuencia para evaluar el giro. Se conserva el original para reproducir el cruce con la madera.
 
 [Vídeo de la visita local en 1911](../capturas/v11/paseo-1911.mp4), 960 × 600, semilla 1101, color y Alto. Son 504 capturas del lienzo a 24 muestras por segundo de simulación. El reloj avanza en pasos fijos. Este vídeo permite revisar poses y apoyos, sin representar la cadencia de un dispositivo.
 
@@ -133,4 +195,4 @@ En 1936 se fotografió el coche detenido y se mantuvo W durante 1,8 s. El despla
 | 7 a 14 | Misma secuencia de perfil |
 | 14 a 21 | El ocupante del banco se sienta y permanece en el asiento |
 
-La prueba de apoyo de `node tools/rendimiento/apoyos.mjs` compara las dos tallas a 24, 30 y 60 Hz. Las seis series cumplen el umbral de 5 mm en la prueba geométrica. Queda contrastar la discontinuidad y el deslizamiento en coordenadas de la escena en las demás condiciones de V00.
+La prueba de apoyo de `node tools/rendimiento/apoyos.mjs` compara las dos tallas a 24, 30 y 60 Hz. Las seis series cumplen el umbral de 5 mm en la prueba geométrica. La [serie sobre terreno](marcha.md#figuras-simples-en-el-terreno-de-la-visita) comprueba la discontinuidad y la deriva en cuatro paradas de figuras simples.

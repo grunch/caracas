@@ -788,7 +788,7 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 |---|---|---|---|---|
 | T82.V10.1 | [Ajustar descargas, memoria y tiempos de compilación](https://github.com/grunch/caracas/issues/1160) | V09 | Se justifican bytes transferidos y residentes con guardias vigentes | ✅ PR #1227 y PR #1246. [Texturas, sombras y vista del valle](../docs/realismo/limites.md) |
 | T82.V10.2 | [Resistir errores de carga, caché antigua y pérdida de contexto](https://github.com/grunch/caracas/issues/1161) | V09 | Diez ciclos y fallos de red o contexto recuperan la base sin fugas | ✅ PR #1228 |
-| T82.V10.3 | [Validar controles, movimiento reducido y navegadores](https://github.com/grunch/caracas/issues/1162) | V09 | La elección es accesible en escritorio y móvil con movimiento reducido | ✅ PR #1229. Lector de pantalla y Safari móvil pendientes |
+| T82.V10.3 | [Validar controles, movimiento reducido y navegadores](https://github.com/grunch/caracas/issues/1162) | V09 | La elección es accesible en escritorio y móvil con movimiento reducido | ✅ PR #1229. [Orca y tres motores comprobados](https://github.com/grunch/caracas/issues/1162#issuecomment-8271993979). Pendientes iOS y Android físicos |
 | T82.V10.4 | [Calibrar Automático en equipos reales y con uso sostenido](https://github.com/grunch/caracas/issues/1163) | T82.V10.1, T82.V10.2, T82.V10.3 | Las mediciones sostenidas distinguen equipos comprobados y pendientes | ✅ PR #1230 y PR #1251. [Serie de la RTX 2060](../docs/realismo/serie-escritorio.md). Faltan teléfonos físicos y gráfica integrada |
 | T82.V10.5 | [Fijar las guardias y el dictamen de activación por equipo](https://github.com/grunch/caracas/issues/1164) | T82.V10.4 | Se detectan excesos inducidos y queda definido el nivel viable por equipo | ✅ PR #1231 |
 
@@ -797,9 +797,9 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 | ID | Tarea | Depende de | Listo cuando | Estado |
 |---|---|---|---|---|
 | T82.V11.1 | [Entregar el selector manual con salida segura](https://github.com/grunch/caracas/issues/1165) | V10 | Los niveles aprobados pueden elegirse y revertirse a Bajo | ✅ PR #1232. Selector previo en #1206 y superficies en #1210. Reversión probada localmente |
-| T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | ✅ PR #1233. Inicio habitual según #1206. Pendiente validar equipos físicos |
+| T82.V11.2 | [Activar Automático de forma gradual según evidencia](https://github.com/grunch/caracas/issues/1166) | T82.V11.1 | Se comprueba la promoción en equipos habilitados y la salida segura | ✅ PR #1233. Inicio habitual según #1206. [Promoción gradual en copia local](../docs/realismo/estado-produccion.md). Despliegue pendiente |
 | T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | ✅ PR #1234 |
-| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ✅ PR #1235 y PR #1245. [Producción comprobada](../docs/realismo/estado-produccion.md). Certificación pendiente de equipos físicos, accesibilidad y segunda revisión visual |
+| T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ✅ PR #1235, PR #1245 y PR #1252. [Producción y reversión comprobadas](../docs/realismo/estado-produccion.md). Pendientes teléfonos físicos, gráfica integrada y decisión de despliegue |
 
 ## Riesgos que el plan vigila
 
