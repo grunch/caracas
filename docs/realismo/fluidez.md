@@ -42,3 +42,26 @@ Al subir las casas a WebGL, Three.js avisa cuándo terminó la copia de cada atr
 Seis ejecuciones consecutivas de `node tests/e2e/medir-rendimiento.mjs http://localhost:5311/ --gpu --epoca 1772` sobre V12.3, sin forzar una recolección, dieron **169, 169, 190, 169, 169 y 190 MB** de heap. El máximo de las seis lecturas quedó 80 MB por debajo del límite. La estimación gráfica siguió en 441,5 MB y el centro dibujó 1 548 368 triángulos. Las nueve capturas coincidieron con V12.2.
 
 El medidor toma la lectura con la ciudad en pie. No mide el pico instantáneo durante la construcción ni la memoria total del proceso. En [la entrega anterior](estado-produccion.md) el máximo de seis lecturas había alcanzado 273 MB.
+
+## Giro del centro en 1772
+
+A 1500 m de la plaza no se cargan los paseantes detallados. En el diagnóstico de doce bloques por variante, la mediana de los p90 fue de 9,40 ms en la vista normal, 9,35 ms sin personas y 9,25 ms sin superficies. El detalle de personas permaneció en nivel cero con cero bytes. Esas diferencias no permiten atribuir el coste del giro a los modelos que se ven al bajar al mercado. No se redujo la calidad de los modelos ni la de las superficies.
+
+El suelo ahora se dibuja en franjas de ocho filas sobre GPU. Se selecciona un intervalo de índices que contiene las franjas dentro de la vista. La cota vertical incluye el plano, el relieve, las terrazas, los taludes y la exageración. Los bloques de ocho por ocho conservan los vértices y el sentido de cada triángulo. El terreno se sigue enviando en una llamada. Por software se conserva el recorrido original.
+
+Con solo las franjas el p90 de 1772 pasó de 9,70 a 9,65 ms. Al medir por separado los materiales se encontró trabajo innecesario en el fragmento del suelo. En el conjunto actual, ninguno de los trece polígonos con pavimento propio puede tapar el terreno en 1772. El shader usa la primera fecha de los recintos y sus fases para saltarse esas pruebas antes de que empiece a aparecer el primero. Consulta la fecha interpolada en cada punto para conservar la transición en ambos sentidos.
+
+Se siguió el [método del giro](limites.md) con una página a la vez, Chromium 159, Linux y RTX 2060. Se alternaron la base de V12.3 y la rama. En cada serie se abrieron seis contextos por versión y se midieron 1772 y 1946 en color. Después de estabilizar la escena se pidió una recolección de basura y se esperó un segundo antes del giro. Esta preparación solo se usó para comparar los cuadros. En cada visita se descartaron el primer bloque y doce cuadros iniciales de cada bloque. Cada serie conservó 24 bloques de 100 cuadros por versión y época. Para cada columna se tomó la mediana de los percentiles por bloque.
+
+| Año | Serie | p50 base → rama (ms) | p90 base → rama (ms) |
+|---|---|---:|---:|
+| 1772 | Primera | 8,20 → 7,75 | 9,10 → 9,05 |
+| 1772 | Segunda | 8,25 → 7,45 | 9,10 → 8,70 |
+| 1772 | 48 bloques | 8,20 → 7,60 | 9,10 → 8,90 |
+| 1946 | Primera | 11,10 → 10,70 | 12,65 → 12,65 |
+| 1946 | Segunda | 11,45 → 10,70 | 13,15 → 12,75 |
+| 1946 | 48 bloques | 11,10 → 10,70 | 12,85 → 12,70 |
+
+La primera serie quedó 0,10 ms por encima de la meta. Al repetir el ensayo completo y juntar los 48 bloques se obtuvo **8,90 ms** en 1772. El margen de 0,05 ms es menor que la variación entre series. No se puede garantizar el límite en cada giro.
+
+El medidor corto pasó de 1 548 368 a 1 430 096 triángulos en el centro de 1772 y de 3 795 997 a 3 677 725 en 1946. Las estimaciones de memoria gráfica permanecieron en 441,5 y 591,9 MB. En Alto, con semilla 1101 y 1280 × 800, ocho de las nueve parejas coincidieron píxel a píxel. En La Torre de 1843 ([antes](../capturas/fluidez-v12/1843-torre-antes.png) y [después](../capturas/fluidez-v12/1843-torre-despues.png)) cambiaron cuatro píxeles de 1 024 000, con una diferencia máxima de 1 sobre 255 por canal.
