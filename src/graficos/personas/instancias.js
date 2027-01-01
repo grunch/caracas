@@ -46,7 +46,7 @@ function materialDe(matrices) {
           // El anillo de la rodilla (0,448 en el pantalón, 0,45 en la
           // falda) une la tela que cuelga con la que reposa sobre la tabla.
           if (position.y<=.451) transformed.z=max(transformed.z,borde+.002);
-          if (position.y>=.447) transformed.y=max(transformed.y,alto+.002);
+          if (position.y>=.447) transformed.y+=smoothstep(-.45,-.26,borde)*max(0.,alto+.002-transformed.y);
         }
       }
     `)

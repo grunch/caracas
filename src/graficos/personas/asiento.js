@@ -27,7 +27,7 @@ export function prepararAsiento(a, regreso = {}) {
   const vuelta = { ...ida, x:x-avance*Math.sin(a.giro), z:z-avance*Math.cos(a.giro),
     giro:a.plaza.giro, pivotar:regreso.pivotar, viraje:regreso.viraje }
   const pausa = 2.4 + 6.2 + (a.k % 7) * .43
-  // El pie exterior barre 28 cm al pivotar. Girar lejos de la tabla
+  // El pie exterior barre 28 cm al pivotar, más el vuelo de la falda. Girar lejos de la tabla
   // y usar parte de la espera de pie para dar dos pasos cortos hacia atrás.
   // La rejilla sigue validando la ida entera, incluidos los pasos hacia atrás.
   const aproximacion = { ...ida, largo:largo-RETROCESO*talla }
@@ -37,7 +37,7 @@ export function prepararAsiento(a, regreso = {}) {
     tramo, pausa, total:2*tramo+pausa }
 }
 
-const RETROCESO = .34 // metros a escala de la figura
+const RETROCESO = .36 // metros a escala de la figura
 const PASOS_S = .9
 
 function retroceder(a, talla, avance, u) {
