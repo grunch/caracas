@@ -159,6 +159,6 @@ En cada visita se cruzaron los intervalos de `cuadros` de más de 250 ms con las
 
 ### Dictamen
 
-Automático mantuvo Alto en las seis visitas. El p50 por visita fue de 16,7 ms, el p90 de 18,9 a 19,3 ms y el p99 de 20,9 a 21,9 ms. El p90 del último minuto no superó 19,4 ms. Con detalle, el primer contacto tardó entre 6087 y 6754 ms. La tarjeta osciló entre 49 y 56 °C. El [contraste con V00](balance-v00.md) mide cuadros sin límite de refresco. Sus tiempos no son comparables directamente con los intervalos de este recorrido.
+Automático mantuvo Alto en las seis visitas. El p50 por visita fue de 16,7 ms, el p90 de 18,9 a 19,3 ms y el p99 de 20,9 a 21,9 ms. El p90 del último minuto no superó 19,4 ms. Con detalle, el primer contacto tardó entre 6087 y 6754 ms. La tarjeta osciló entre 49 y 56 °C durante los recorridos. Al incluir los arranques, la mínima fue de 48 °C. El [contraste con V00](balance-v00.md) mide cuadros sin límite de refresco. Sus tiempos no son comparables directamente con los intervalos de este recorrido.
 
 Se mantienen las ventanas de ajuste y la alternativa Bajo. La serie respalda el ensayo en este escritorio. No certifica navegadores de teléfono, gráfica integrada ni la activación general de Automático.
