@@ -44,43 +44,57 @@ Desde la navegación hasta la primera malla de paseantes visible, Medio tardó 1
 
 ## Resultado conjunto
 
-Con solo el cambio de formato, el tiempo mediano por cuadro del centro aumentó más del 5 %. Se añadió el recorte de sombras y la agrupación del juego reducido de 1946. Para aislar sus efectos se repitió la medición tres veces por versión y año sin otras pruebas simultáneas. Se rotó el orden de las tres versiones en cada vuelta. La tabla muestra medianas y, cuando variaron, el rango observado. Base corresponde a `cf11df95`, un canal a `5e118403` y el conjunto al código de `2195dd8a`.
+Con solo el cambio de formato, el tiempo mediano por cuadro del centro aumentó más del 5 %. Se añadió el recorte de sombras y la agrupación del juego reducido de 1946. Para aislar sus efectos se repitió la medición tres veces por versión y año sin otras pruebas simultáneas. Se rotó el orden y se intercaló una cuarta versión de prueba del giro ante el banco, medida por separado. La tabla muestra medianas y, cuando variaron, el rango observado. Base corresponde a `cf11df95`, un canal a `5e118403` y el conjunto al código de `9fc19bb5`.
 
 ### 1772 en perfil completo
 
-| Medidor | Base | Un canal | Con recorte y agrupación | Tope |
+| Medidor | Base | Un canal | Rama completa | Tope |
 |---|---:|---:|---:|---:|
-| casasMs | 5374 (5022 a 5416) | 5121 (4795 a 5513) | 5310 (5270 a 5484) | 6000 |
-| tareaMasLargaMs | 395 (394 a 401) | 361 (356 a 387) | 383 (376 a 394) | 500 |
-| bytesAlAbrir | 7784058 | 7784062 | 7784607 | 11700000 |
-| heapMB | 242 (141 a 242) | 242 (159 a 273) | 228 (228 a 273) | 270 |
+| casasMs | 5468 (5287 a 5545) | 5348 (5183 a 5528) | 5245 (5241 a 5416) | 6000 |
+| tareaMasLargaMs | 425 (423 a 429) | 399 (349 a 406) | 360 (341 a 380) | 500 |
+| bytesAlAbrir | 7784058 | 7784062 | 7783939 | 11700000 |
+| heapMB | 228 (150 a 242) | 257 (141 a 273) | 228 | 270 |
 | triangulosCentro | 1588180 | 1588180 | 1548368 | 2000000 |
-| msPorCuadroCentro | 7.7 (7.6 a 7.8) | 8.3 (7.4 a 9.9) | 7.8 (7.5 a 8.6) | 16.6 |
+| msPorCuadroCentro | 7.4 (7.4 a 7.5) | 8.1 (7.7 a 8.2) | 8.1 (7.7 a 8.5) | 16.6 |
 | triangulosValle | 1168555 | 1168555 | 1168555 | 1500000 |
-| llamadasValle | 145 (145 a 146) | 145 | 145 | 200 |
+| llamadasValle | 146 (145 a 146) | 145 | 145 | 200 |
 | vramGeometriaMB | 309.4 | 309.4 | 309.4 | 320 |
 | vramTexturasMB | 180.1 | 132.1 | 132.1 | 175 |
 | segunda.pagina | 0 | 0 | 0 | — |
-| segunda.servicio | 17161 | 17160 | 17160 | — |
+| segunda.servicio | 17161 | 17160 | 17162 | — |
 
 ### 1946 en perfil completo
 
-| Medidor | Base | Un canal | Con recorte y agrupación | Tope |
+| Medidor | Base | Un canal | Rama completa | Tope |
 |---|---:|---:|---:|---:|
-| casasMs | 5135 (5100 a 5149) | 5300 (5027 a 5387) | 5385 (5233 a 5473) | 6000 |
-| tareaMasLargaMs | 424 (396 a 432) | 375 (369 a 391) | 382 (378 a 413) | 500 |
-| bytesAlAbrir | 7784058 | 7784062 | 7784607 | 11700000 |
-| heapMB | 215 (141 a 228) | 326 (202 a 326) | 242 (215 a 326) | 380 |
+| casasMs | 5364 (5344 a 5563) | 5146 (5076 a 5147) | 5113 (5052 a 5376) | 6000 |
+| tareaMasLargaMs | 405 (396 a 425) | 373 (361 a 381) | 350 (347 a 380) | 500 |
+| bytesAlAbrir | 7784058 | 7784062 | 7783939 | 11700000 |
+| heapMB | 307 (150 a 326) | 326 | 307 (242 a 326) | 380 |
 | triangulosCentro | 4064560 | 4064560 | 3795997 | 3900000 |
-| msPorCuadroCentro | 12.5 (11.4 a 14.8) | 14.6 (11.4 a 15.3) | 11.9 (11.1 a 15.5) | 16.6 |
+| msPorCuadroCentro | 11.5 (11.3 a 17.8) | 14.5 (11.8 a 14.7) | 14.2 (10.9 a 14.3) | 16.6 |
 | triangulosValle | 3795860 | 3795860 | 3795287 | 3900000 |
-| llamadasValle | 441 | 442 (441 a 442) | 403 | 420 |
+| llamadasValle | 441 (441 a 442) | 441 | 403 (403 a 404) | 420 |
 | vramGeometriaMB | 376.7 | 376.7 | 376.7 | 385 |
 | vramTexturasMB | 263.2 | 215.2 | 215.2 | 300 |
 | segunda.pagina | 0 | 0 | 0 | — |
-| segunda.servicio | 17161 | 17160 | 17160 | — |
+| segunda.servicio | 17161 | 17160 | 17162 | — |
 
-El coste de entrada aumentó 549 bytes comprimidos. La geometría estimada se mantuvo. En 1946 se ahorraron 268 563 triángulos en el centro y 38 llamadas en la panorámica. La agrupación envió 80 triángulos más que el recorte solo en el valle, a cambio de 37 llamadas menos en la pasada de diagnóstico. Los topes se conservaron. Una medición de memoria de JavaScript en 1772 dio 273 MiB con un canal y otra con el conjunto, frente al tope de 270. El valor observado incluye los objetos que el navegador aún no ha recogido. Esta medición no aísla la causa de esa variación.
+
+La apertura bajó 119 bytes comprimidos. El recorte y la agrupación ahorraron 268 563 triángulos en el centro de 1946 y 38 llamadas en la panorámica. En el diagnóstico por separado, agrupar añadió 80 triángulos frente al recorte solo y ahorró 37 llamadas. Las texturas bajaron 48 MiB en ambas épocas. Los topes se conservaron. En la prueba anterior a diferir el módulo hubo una lectura de heap de 273 MiB en 1772 frente al límite de 270. En las tres repeticiones finales de la rama dio 228 MiB. La medida incluye memoria pendiente de recogida y no aísla la asignación privada del controlador.
+
+### Variación del tiempo de dibujo
+
+Las medianas de los 40 cuadros del medidor subieron un 9,5 % y un 23,5 %. En 1946 incluso la base osciló entre 11,3 y 17,8 ms. En la serie previa a diferir el detalle, con el mismo código de dibujo, habían pasado de 7,7 a 7,8 ms y de 12,5 a 11,9 ms. Para distinguir el coste sostenido se repitió el giro con una sola página cada vez. Se descartó una prueba con tres pestañas que se disputaban la GPU.
+
+Se usó el Chromium del medidor con las mismas opciones de GPU, pantalla, datos y vista en color. Se abrieron tres contextos nuevos por versión, cerrando cada uno antes del siguiente. En cada visita se midieron 1772 y 1946, esperando las casas, la ola completa y el juego lejano de El Silencio en 1946. Tras cuatro segundos de reposo, se centró en (0, 0) a 1500 m con inclinación 0,8. Para cada bloque se giró 0,002 radianes por cuadro, desde el índice −12 hasta el 99, pidiendo un cuadro y leyendo un píxel con WebGL como en el medidor. Se descartaron los doce cuadros iniciales de cada bloque y el primer bloque de cinco. Se resumieron doce bloques de cien cuadros por época y versión. Los valores son las medianas de los p50 y p90 de esos bloques.
+
+| Época | p50 base → rama (ms) | p90 base → rama (ms) | Rango de p50 en la rama (ms) |
+|---|---:|---:|---:|
+| 1772 | 8,35 → 8,25 | 9,75 → 8,90 | 7,6 a 9,3 |
+| 1946 | 10,95 → 11,15 | 13,65 → 12,70 | 10,6 a 12,4 |
+
+El cambio sostenido fue de −1,2 % y +1,8 %. En la rama se alternó además una variante que deshabilitaba la escritura de color en los materiales de profundidad. Dio 8,10 y 11,25 ms respectivamente. Se descartó porque no aceleró ambas épocas. Estas series no demuestran que el primer giro siempre cueste lo mismo.
 
 Se compararon once cámaras de las seis épocas en color, con semilla 1101 y reloj de captura a 14 s, esperando a que el juego reducido estuviera disponible. Diez parejas coincidieron píxel a píxel. El [antes](../capturas/v10-valle/1946-valle-antes.png) y el [después](../capturas/v10-valle/1946-valle-despues.png) de la panorámica de 1946 difieren en 13 de 576 000 píxeles. Cámara centrada en la plaza, distancia 7000 m, giro 0,1 e inclinación 0,8. El orden de dibujo puede cambiar al agrupar las baldosas. Para repetir el centro de 1946 hay que conservar la trayectoria anterior. Entrar desde el coche de 1936 o desde una vista lejana puede dar niveles distintos en la franja de histéresis.
 
