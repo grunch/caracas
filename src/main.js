@@ -26,7 +26,6 @@ import { conInsistencia, conReintento } from './reintento.js'
 import { zonasDeSupresion } from './hitos/suprimir.js'
 import { crearMallaHitos } from './hitos/malla.js'
 import { deUnCanal } from './textura-canal.js'
-import { crearDetalleDeHitos } from './hitos/detalle.js'
 import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
 import { crearBuscador } from './buscador/interfaz.js'
@@ -445,13 +444,13 @@ const entorno1946=crearPedidoReintentable((señal)=>
  arboles1946=m;entorno?.bosque(m);scene.add(m);pedirCuadro(3)}))
 const silencio1946=crearPedidoReintentable((señal)=>{
   const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,tope:nivel?0:ESPERA_1946_MS,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
-  const armar=(datos,agrupar=false)=>crearMallaHitos({U:ciudad.U,datos,agrupar,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
+  const armar=(datos,agrupar=null)=>crearMallaHitos({U:ciudad.U,datos,agrupar,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
   return pedir(null).then(datos=>{
     if(señal.aborted)return
     hitosSilencio=armar(datos);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
     // el juego reducido para verlo de lejos (src/hitos/detalle.js): llega después y, si falla, queda el entero
-    pedir('lejos').then(lejos=>{
-      hitosSilencioLejos=armar(lejos,true);hitosSilencioLejos.name='el-silencio-lejos';hitosSilencioLejos.visible=hitosSilencio.visible
+    Promise.all([pedir('lejos'),import('./hitos/detalle.js')]).then(([lejos,{crearDetalleDeHitos,prepararLote}])=>{
+      hitosSilencioLejos=armar(lejos,prepararLote);hitosSilencioLejos.name='el-silencio-lejos';hitosSilencioLejos.visible=hitosSilencio.visible
       detalleSilencio=crearDetalleDeHitos({cerca:hitosSilencio,lejos:hitosSilencioLejos,liviano})
       detalleSilencio.actualizar(camera);scene.onBeforeRender=detalleSilencio.antesDeDibujar(camera);scene.add(hitosSilencioLejos);pedirCuadro(3)
     }).catch(e=>console.warn(`el silencio de lejos: ${e.message}`))

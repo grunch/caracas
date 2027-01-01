@@ -6,7 +6,7 @@
  * De cada baldosa se dibuja uno solo, según lo lejos que quede de la cámara, con histéresis para que no parpadee.
  * Los volúmenes son los mismos en los dos juegos, así que una baldosa entera junto a una reducida no deja huecos.
  */
-import { Vector3 } from 'three'
+import { Frustum, Matrix4, Mesh, Sphere, Vector3 } from 'three'
 import { LADO_BALDOSA_M } from '../baldosas.js'
 import { DETALLE } from '../calidad.js'
 
@@ -78,5 +78,57 @@ export function crearDetalleDeHitos({ cerca, lejos, liviano = false }) {
       }
       return lejos.actualizarLote?.(camara) || cambio
     },
+  }
+}
+
+// Solo para el juego reducido de 1946. Un índice común permite dibujar la panorámica
+// en una llamada por pasada. Al acercarse se vuelven a dibujar los tramos de cada baldosa.
+export function prepararLote(grupo, geometria) {
+  const { baldosas, material } = grupo
+  const indice = geometria.index
+  geometria.addGroup(0, indice.count, 0)
+  const lote = new Mesh(geometria, [material])
+  lote.name = 'hitos de 1946 en conjunto'
+  lote.castShadow = true
+  lote.customDepthMaterial = grupo.customDepthMaterial
+  lote.envolver = () => {
+    const esfera = geometria.boundingSphere ??= new Sphere()
+    esfera.makeEmpty()
+    for (const b of baldosas) esfera.union(b.malla.geometry.boundingSphere)
+  }
+  lote.envolver()
+  lote.visible = false
+  grupo.lote = lote
+  grupo.add(lote)
+  const subido = () => {
+    if (baldosas[0].subida) return
+    for (const b of baldosas) b.subida = true
+  }
+  grupo.marcarSubidas = subido
+  lote.onAfterRender = subido
+  for (const b of baldosas) b.malla.onAfterRender = subido
+  const vista = new Frustum(), proyeccion = new Matrix4()
+  function convieneAgrupar(camara) {
+    for (const { malla, cuantos } of baldosas) {
+      const tramos = malla.geometry.groups
+      if (malla.userData.fueraDeNivel || tramos.length !== 1 || tramos[0].count !== cuantos) return false
+    }
+    vista.setFromProjectionMatrix(proyeccion.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse))
+    // Mantener el descarte por baldosa si más de un 1 % queda fuera de la vista.
+    let fuera = 0
+    for (const { malla, cuantos } of baldosas) {
+      if (!vista.intersectsObject(malla)) fuera += cuantos
+      if (fuera * 100 > indice.count) return false
+    }
+    return true
+  }
+  grupo.actualizarLote = camara => {
+    const completo = convieneAgrupar(camara)
+    if (lote.visible === completo) return false
+    lote.visible = completo
+    for (const { malla } of baldosas) {
+      malla.visible = !completo && !malla.userData.fueraDeNivel && malla.geometry.groups.length > 0
+    }
+    return true
   }
 }
