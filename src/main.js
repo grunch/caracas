@@ -232,7 +232,8 @@ suelo.translate(hoja.x0 + hoja.ancho / 2, 0, hoja.z0 + hoja.alto / 2)
 suelo.setAttribute('aInfo', new BufferAttribute(new Float32Array(suelo.attributes.position.count * 4), 4))
 suelo.setAttribute('aAncla', new BufferAttribute(new Float32Array(suelo.attributes.position.count * 2), 2))
 if (soltarGeometriaFija) soltarArreglosAlSubir(suelo)
-scene.add(new Mesh(suelo, ciudad.material))
+ciudad.suelo = new Mesh(suelo, ciudad.material)
+scene.add(ciudad.suelo)
 
 // El relieve puede llegar durante el import de detalle colonial, antes de pedir los hitos.
 let hitos = null, hitosSilencio = null, hitosSilencioLejos = null

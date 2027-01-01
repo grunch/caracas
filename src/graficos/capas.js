@@ -1,3 +1,4 @@
+import { instalarRecorteSuelo } from './recorte-suelo.js'
 import { configurarSol, usarLuzFisica } from './sol.js'
 import { atlasDeVisita } from './atlas-visita.js'
 import { armonizar } from './extension.js'
@@ -11,6 +12,7 @@ import { elegirGraficos } from '../graficos.js'
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
 export async function cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, pedirCuadro, obtenerArboles }) {
   const { params, porSoftware } = equipo
+  if (!porSoftware) instalarRecorteSuelo(ciudad.suelo, ciudad.U)
   const despliegue = despliegueLocal(equipo, navigator.userAgentData, gpu)
   const ampliar = coberturaEpocas(params, despliegue.validado)
   const graficos = elegirGraficos(params, minimo)

@@ -21,10 +21,14 @@ export function glslSuelosPropios(plano,metro,hitos=HITOS_LIVIANOS){
     borde=min(borde,length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.0,1.0)));
     if ((a.y>p.y)!=(b.y>p.y)) {if(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x) dentro=!dentro;}}`}).join('\n')
   return `if(p.x>${f(Math.min(...xs))}&&p.x<${f(Math.max(...xs))}&&p.y>${f(Math.min(...zs))}&&p.y<${f(Math.max(...zs))}
-    &&vivoEn(vec2(${f(desde)},${f(hasta)}),epocaAqui(length(p)))>0.5
+    &&vivoEn(vec2(${f(desde)},${f(hasta)}),e)>0.5
     &&smoothstep(0.0,1.0,(uOla-${f(Math.hypot(...centro))}-60.0)/uAnchoOla)>0.99){
     bool dentro=false;float borde=1e6;${edges}
     if(dentro&&borde>0.4)return true;}`
  })
- return `bool bajoSueloPropio(vec2 p){${bloques.join('\n')}return false;}`
+ // vivoEn empieza a crecer media época antes del nacimiento. Usar la
+ // época del fragmento también cuando la ola vuelve a una fecha anterior.
+ const inicio=Math.min(...suelos.map(s=>s.desde))-.5
+ const corte=suelos.length?`float e=epocaAqui(length(p));if(e<=${f(inicio)})return false;`:''
+ return `bool bajoSueloPropio(vec2 p){${corte}${bloques.join('\n')}return false;}`
 }
