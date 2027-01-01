@@ -39,3 +39,12 @@ test('el giro conserva un pie apoyado en todo momento',()=>{
   muestras.find(m=>m.t===2).pies[0].apoyo=false
   expect(()=>evaluarPisada(muestras)).toThrow(/sin apoyo/)
 })
+
+test.each([0,2.5])('detecta un salto de un solo instante justo en %s',t=>{
+  const muestras=serie()
+  muestras.find(m=>m.t===t).pies[0].y+=.025
+  const {salto}=evaluarPisada(muestras)
+  expect(salto.m).toBeCloseTo(.025,6)
+  expect(salto.pie).toBe('izquierdo')
+  expect(salto.t).toBe(t)
+})
