@@ -10,10 +10,13 @@ import { argumentosDeChromium, abrirPagina, prepararSitio, ponerModo, ponerEpoca
 const hz=24
 // Como en pisadas.mjs, medir cada discontinuidad con muestras simétricas.
 // Dos fotogramas de vídeo pueden incluir todavía la bajada del pie en el aire.
-const limites=[0,2.5], intervalos=[1e-6,.5/60,.5/30]
+const microsegundo=1e-6
+const limites=[0,2.5], intervalos=[microsegundo,.5/60,.5/30]
 export const tiempos=Array.from({length:5*hz+1},(_,j)=>(j-30)/hz)
 for(const t of limites)for(const dt of intervalos)tiempos.push(t-dt,t+dt)
 tiempos.sort((a,b)=>a-b)
+
+const distancia=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
 
 export function evaluarPisada(serie){
   assert.equal(serie.length,tiempos.length)
@@ -38,7 +41,12 @@ export function evaluarPisada(serie){
     }
     for(const t of limites)for(const dt of intervalos){
       const a=serie[tiempos.indexOf(t-dt)].pies[i], b=serie[tiempos.indexOf(t+dt)].pies[i]
-      const m=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
+      let m=distancia(a,b)
+      // El cuadro exacto puede saltar aunque ambos lados coincidan.
+      if(dt===microsegundo){
+        const centro=serie[tiempos.indexOf(t)].pies[i]
+        m=Math.max(m,distancia(a,centro),distancia(centro,b))
+      }
       if(m>salto.m) salto={m,t,dt,pie}
     }
     assert(levanta && apoya,'Falta la alternancia del giro del pie '+pie)
