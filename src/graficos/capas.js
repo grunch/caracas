@@ -5,10 +5,13 @@ import { instalarAgua } from './riberas.js'
 import { instalarLuz, gradacion, gradacionFisica } from './iluminacion.js'
 import { ampliarBosque, paisaje } from './vegetacion.js'
 import { instalarPavimentos } from './pavimentos.js'
+import { despliegueLocal } from './despliegue.js'
 import { elegirGraficos } from '../graficos.js'
 
 // Los dos módulos son opcionales. Una descarga fallida no impide dibujar el mapa.
-export async function cargarCapas({ params, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware, pedirCuadro, obtenerArboles }) {
+export async function cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, pedirCuadro, obtenerArboles }) {
+  const { params, porSoftware } = equipo
+  const despliegue = despliegueLocal(equipo, navigator.userAgentData, gpu)
   const graficos = elegirGraficos(params, minimo)
   const luz = usarLuzFisica(params, minimo) ? configurarSol(ciudad.U, sol) : null
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
@@ -40,8 +43,8 @@ export async function cargarCapas({ params, renderer, sol, minimo, cielo, conTor
     const aplicar = entorno.hitos
     entorno.hitos = m => { aplicar(m); armonizar(m); entorno.atlas.hitos(m) }
   }
-  if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno]
+  if (!arquitectura || !piloto) return [perfil,piloto,torre,entorno,despliegue]
   const detalle = arquitectura.ampliarDetalle(piloto, opciones)
   torre?.usarDetalleGeneral()
-  return [perfil,detalle,torre,entorno]
+  return [perfil,detalle,torre,entorno,despliegue]
 }

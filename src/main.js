@@ -343,8 +343,9 @@ const cuantosDeCasas = cuantosTrabajadores({ nucleos: navigator.hardwareConcurre
 // uno detrás de otro, en vez de abrir dos (src/trabajador-unico.js)
 const unico = crearTrabajador && cuantosDeCasas === 1 ? trabajadorUnico(crearTrabajador) : null
 const conTrabajador = unico ? { crearTrabajador: unico.crear, soltarTrabajador: unico.soltar } : { crearTrabajador }
-const [graficos, detalleColonial, torre, entorno] = await import('./graficos/capas.js')
-  .then(m => m.cargarCapas({ params, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano, porSoftware,
+const equipo = { params, pantalla, maxTextura, memoria: navigator.deviceMemory, perdidas, porSoftware }
+const [graficos, detalleColonial, torre, entorno, despliegue] = await import('./graficos/capas.js')
+  .then(m => m.cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, conTorre, conLaboratorio, coords, ciudad, liviano,
     pedirCuadro, obtenerArboles: () => arboles }))
   .catch(error => {
     console.warn('Sin detalle gráfico', error)
@@ -1240,7 +1241,7 @@ window.lab.buscador = buscador
 // el botón «Gráficos» y el detalle por zona (src/graficos/zona.js), después de las casas para no frenar el arranque
 if (usaDetalleDeZona(params)) casasPedidas.then(() => import('./graficos/zona.js')).then(({ crearZona }) => {
   zona = crearZona({ U: ciudad.U, coords, pedirCuadro, lab: window.lab,
-    equipo: { params, pantalla, maxTextura, memoria: navigator.deviceMemory, perdidas, porSoftware } })
+    equipo, despliegue })
 }).catch((e) => console.warn(`gráficos: ${e.message}`))
 // «listo» para quien espera a window.lab (los tests, las capturas): con los hitos ya en la escena, o descartados,
 // y con las marcas puestas en su capa

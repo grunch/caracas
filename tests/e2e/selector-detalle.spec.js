@@ -83,7 +83,8 @@ test('cambiar el detalle conserva la cámara de la caminata y la del vehículo',
   }
 })
 
-test('Automático usa Alto solo si el equipo lo admite, y lo explica', async ({ page }) => {
+test('Automático explica el inicio habitual en equipos sin identificación', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgentData', { value: undefined }))
   await page.goto('/?sinintro&sinsw')
   await page.waitForFunction(() => window.lab?.ready)
   await page.getByRole('button', { name: 'Calidad gráfica' }).click()

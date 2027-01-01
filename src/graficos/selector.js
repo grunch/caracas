@@ -1,23 +1,21 @@
 import { decidirDetalle, guardarPreferencia, leerPreferencia } from './preferencia.js'
 import './selector.css'
 
-const despliegue = import.meta.env?.VITE_DETALLE
-const ayudaAuto = despliegue === 'manual'
-  ? 'Bajo hasta que elijas otro nivel.'
-  : despliegue === 'gradual'
-    ? 'Bajo al abrir. Puede subir a Medio si el equipo está habilitado y la visita es fluida.'
-    : 'Alto si tu equipo lo soporta. En teléfonos y equipos livianos, Bajo.'
-
-const opciones = {
-  auto: ['Automático', ayudaAuto],
-  bajo: ['Bajo', 'Vista habitual, sin descargas adicionales.'],
-  medio: ['Medio', 'Detalle cercano. Hasta 2 MiB adicionales por zona.'],
-  alto: ['Alto', 'Mayor detalle cercano. Hasta 6 MiB adicionales por zona.'],
-}
-
 /** El visor decide qué niveles están habilitados. Elegir uno aún en pruebas
  * no lo descarga ni cambia las protecciones que ya aplica el equipo. */
-export function crearSelector({ equipo, alCambiar, almacen = () => localStorage }) {
+export function crearSelector({ equipo, alCambiar, almacen = () => localStorage, despliegue }) {
+  const ayudaAuto = despliegue === 'manual'
+    ? 'Bajo hasta que elijas otro nivel.'
+    : despliegue === 'gradual'
+      ? 'Bajo al abrir. Puede subir a Medio al caminar con fluidez.'
+      : 'Alto si tu equipo lo soporta. En teléfonos y equipos livianos, Bajo.'
+
+  const opciones = {
+    auto: ['Automático', ayudaAuto],
+    bajo: ['Bajo', 'Vista habitual, sin descargas adicionales.'],
+    medio: ['Medio', 'Detalle cercano. Hasta 2 MiB adicionales por zona.'],
+    alto: ['Alto', 'Mayor detalle cercano. Hasta 6 MiB adicionales por zona.'],
+  }
   let preferencia = leerPreferencia(almacen)
   let configuracion = equipo
   let persistente = true

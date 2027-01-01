@@ -11,8 +11,8 @@ import { crearDetallePlaza } from './cambio-zona.js'
 import { crearSelector } from './selector.js'
 
 /** `lab`: window.lab, donde quedan a la vista el nivel, el selector y el estado de la plaza. */
-export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
-  const modo = import.meta.env?.VITE_DETALLE
+export function crearZona({ U, coords, equipo, pedirCuadro, lab, despliegue }) {
+  const { modo, validado } = despliegue ?? { modo: 'manual', validado: false }
   const ampliar = equipo.params.get('detalleZona') === '1' && equipo.params.has('ensayoEpocas')
   let cargaEsperas
   const centro = coords.aMundo(plazaBolivar.x, plazaBolivar.y)
@@ -27,6 +27,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
   let nivel = 'bajo'
   lab.detallePlaza = () => ({ ...plaza.estado(), nivel: U.uDetalleZona.value, ...memoriaZona(lab.detalleColonial?.grupo) })
   lab.selectorDetalle = crearSelector({
+    despliegue: modo === 'gradual' && !validado ? 'manual' : modo,
     equipo: { ...equipo, recomendado: inicioDetalle(modo), habilitado: 'alto', ahorrarDatos: navigator.connection?.saveData === true },
     alCambiar: (decision) => {
       if (lab.nivelDetalle?.preferencia !== decision.preferencia) {
@@ -53,8 +54,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab }) {
       const d = lab.nivelDetalle
       if (modo === 'manual' || !muestra || d.preferencia !== 'auto') return
       const techo = modo === 'gradual'
-        ? techoGradual({ memoria: equipo.memoria, techo: d.techo, ahorro,
-            validado: import.meta.env?.VITE_PERFIL_VALIDADO === '1' })
+        ? techoGradual({ memoria: equipo.memoria, techo: d.techo, ahorro, validado })
         : techoAutomatico(d, ahorro)
       const recomendado = auto.medir(muestra, t, { techo })
       if (recomendado !== nivel) lab.selectorDetalle.actualizar({ recomendado,
