@@ -196,6 +196,44 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     }
   }
 
+  test('solo omite la sombra exterior si se aleja de la vista y conserva el paso de color', () => {
+    const camera = new PerspectiveCamera(90, 1, 1, 500)
+    camera.updateMatrixWorld()
+    const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [500, 500] }, metro: 0.5, mapa: null })
+    U.uOla.value = 1e6
+    U.uSol.value.set(-1, 1, 0).normalize()
+    const casas = new Group()
+    casas.userData.sombraLarga = true
+    const scene = new Scene().add(casas)
+    const izquierda = malla(), derecha = malla(), borde = malla()
+    izquierda.position.set(-150, 0, -100)
+    derecha.position.set(150, 0, -100)
+    borde.position.set(102, 0, -100)
+    casas.add(izquierda, derecha, borde)
+    scene.updateMatrixWorld()
+    const renderer = rendererDePrueba()
+    const acabado = crearAcabado({
+      renderer, scene, camera, U, limite: { x0: -5000, z0: -5000, x1: 5000, z1: 5000 },
+      ajustes: { sombras: 4096, contorno: false, grano: false, alcanceSombraConstruido: 6000 },
+      vista: () => ({ dist: 100, y: 0 }),
+    })
+    const dibujadas = i => renderer.pasadas.at(i).dibuja.map(({ o }) => o.id)
+    acabado.dibujar()
+    expect(dibujadas(-2)).toEqual([izquierda.id, borde.id])
+    expect(dibujadas(-1)).toEqual([izquierda.id, derecha.id, borde.id])
+    // La cámara se desplaza sin mover el sol. La sombra descartada vuelve a entrar.
+    camera.position.x = 60
+    camera.updateMatrixWorld()
+    acabado.dibujar()
+    expect(dibujadas(-2)).toEqual([izquierda.id, derecha.id, borde.id])
+    camera.position.x = 0
+    camera.updateMatrixWorld()
+    U.uSol.value.x *= -1
+    acabado.dibujar()
+    expect(dibujadas(-2)).toEqual([derecha.id, borde.id])
+    expect(dibujadas(-1)).toEqual([izquierda.id, derecha.id, borde.id])
+  })
+
   function armar({ camara, alcanceSombraArboles = Infinity }) {
     const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [500, 500] }, metro: 0.5, mapa: null })
     U.uOla.value = 1e6 // la ciudad levantada: hay sombras
