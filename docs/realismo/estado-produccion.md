@@ -27,7 +27,7 @@ Se mantiene el piloto habitual de 1911. Para ver personas articuladas en las sei
 
 Con el código de `190a2abd` se generaron cuatro compilaciones locales mediante `npm run build`. Para las tres primeras se fijó `VITE_DETALLE` a `manual`, `gradual` y `apagado`, sin validar el perfil. En la cuarta se usaron `VITE_DETALLE=gradual` y `VITE_PERFIL_VALIDADO=1` solo para el ensayo en la RTX 2060. Esta última bandera afecta a toda la compilación. No se activó en Pages.
 
-El [ensayo con caché previa](../../tests/e2e/revertir-detalle.mjs) usó un mismo origen local en el puerto 5301. Se guardó Medio en la versión manual y se conservó al pasar a gradual. El contexto nuevo empezó en Bajo. Con la mejora apagada se conservaron la preferencia, el año 1911 y la posición a pie en (−8,5, 29). Desapareció el selector y no se solicitaron los módulos de zona, instancias ni espera, incluso con `detalleZona=1`.
+El [ensayo con caché previa](../../tests/e2e/revertir-detalle.mjs) usó un mismo origen local en el puerto 5301. Se guardó Medio en la versión manual y se conservó al pasar a gradual. El contexto nuevo empezó en Bajo. Con la mejora apagada se conservó la preferencia. El guion volvió a seleccionar 1911 y a colocar la cámara a pie en (−8,5, 29) en cada apertura. Se comprobó que esa vista se podía repetir. No se midió la persistencia de la cámara ni del año al recargar. Desapareció el selector y no se solicitaron los módulos de zona, instancias ni espera, incluso con `detalleZona=1`.
 
 Se ejecutó `node tests/e2e/uso-sostenido.mjs http://localhost:5301/ resultados auto 3 300` sobre la cuarta compilación. Chromium 159, 1280 × 800, color, ensayo de épocas, memoria y GPU detectadas por el navegador. Un primer inicio se interrumpió al cerrarse Chromium. Se repitieron las seis visitas completas desde cero. No hubo errores de página. Las 370 lecturas de la temperatura de la GPU cada cinco segundos, incluidos los arranques, dieron de 45 a 56 °C.
 
@@ -44,7 +44,7 @@ Los tiempos se expresan en ms. La llegada a Medio se mide desde el inicio del re
 
 En las seis visitas Automático empezó en Bajo, subió a Medio una sola vez y permaneció ahí con techo Alto. Las doce pausas coincidieron con el primer cambio de 1911 a 1946. Esta ventana incluye la recolocación de la cámara. En la [serie anterior](serie-escritorio.md) se observaron dos pausas en esa misma ventana incluso en Bajo. La [prueba con intervalos sintéticos](https://github.com/grunch/caracas/issues/1166#issuecomment-8272019278) cubre la caída sostenida, los 30 fps y la recuperación.
 
-Como control, se repitieron los primeros 36 s en las versiones manual y gradual sin validar, tres veces por versión con caché fría y caliente. Automático se mantuvo en Bajo durante las doce visitas. No se registraron contactos ni bytes adicionales de la zona. Los p90 fueron de 18,7 a 18,9 ms en la versión manual y de 18,6 a 18,8 ms en la gradual sin validar. Estas visitas cortas comprueban el arranque.
+Como control, se repitieron los primeros 36 s en las versiones manual y gradual sin validar, tres veces por versión con caché fría y caliente. Automático se mantuvo en Bajo durante las doce visitas. La zona registró cero bytes de detalle en todas las muestras. En Bajo el observador omite la medición del primer contacto. Los p90 fueron de 18,7 a 18,9 ms en la versión manual y de 18,6 a 18,8 ms en la gradual sin validar. Estas visitas cortas comprueban el arranque.
 
 ### Estado de las fases
 
