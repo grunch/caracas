@@ -84,11 +84,29 @@ test.each([3,4,5,6])('Caño Amarillo deja libre el paso bajo el alero oeste en l
     const [desde,fondo] = enMarco(x,z), [hasta,fin] = enMarco(u,v)
     const alturaLibre = alto(i) - .12*(desde-oeste)
     expect(alturaLibre).toBeGreaterThan(2.5)
-    expect(desde).toBeCloseTo(oeste,3)
-    expect(hasta).toBeCloseTo(este,3)
+    expect(desde).toBeLessThanOrEqual(oeste+.001)
+    expect(hasta).toBeGreaterThanOrEqual(este-.001)
     expect(fondo).toBeCloseTo(frente,3)
     expect(fin).toBeCloseTo(frente,3)
   }
+  // Proyectar en la misma pendiente que el shader, incluido el recorte
+  // a los extremos. El alero sobresale del muro, pero su recta debe
+  // seguir pasando por la cabeza de los postes más alejados.
+  const puntos = vs.filter(i=>alto(i)>3).map(i=>{
+    const [x,z] = enMarco(datos.posiciones[3*i],datos.posiciones[3*i+2])
+    const [a,b,c,d] = datos.anclas.slice(4*i,4*i+4)
+    const u = Math.max(enMarco(a,b)[0],Math.min(x,enMarco(c,d)[0]))
+    return {x,z,y:alto(i),cota:-.12*u}
+  })
+  const borde = puntos.filter(p=>p.z>7.5)
+  const izq = borde.reduce((p,q)=>p.x<q.x?p:q), der = borde.reduce((p,q)=>p.x>q.x?p:q)
+  const cabezas = puntos.filter(p=>p.z>7 && Math.abs(p.y-ALTOS_LA_GUAIRA.galeria)<1e-5)
+  expect(cabezas.length).toBeGreaterThan(0)
+  for(const p of cabezas){
+    const techo = izq.cota+(der.cota-izq.cota)*(p.x-izq.x)/(der.x-izq.x)
+    expect(Math.abs(techo-p.cota)).toBeLessThan(.001)
+  }
+  for(const p of puntos)expect(Math.abs(p.cota+.12*p.x)).toBeLessThan(.001)
   const modos = lista => new Set(lista.map(modo))
   expect(modos(vs.filter(i=>alto(i)>1))).toEqual(new Set([APOYO.RASANTE]))
   expect(modos(vs.filter(i=>alto(i)<.01))).toEqual(new Set([APOYO.PIE]))
