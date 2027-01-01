@@ -88,3 +88,26 @@ durante el apoyo, con tallas 0,93 y 1,03. La prueba no representa un borde
 de acera ni controla los laterales de la suela. Los tiempos de cálculo incluyen
 cuatro poses por cuadro y una consulta sintética de altura. La comparación
 en la plaza se reproduce con `node tests/e2e/paseantes.mjs CARPETA apoyo URL`.
+
+## Figuras simples en el terreno de la visita
+
+La [serie de posiciones](../capturas/v02-terreno/posiciones.csv) registra el centro de cada zapato en metros respecto del origen del mundo. Se extrajeron las matrices del lote de óvalos de las figuras simples. El indicador de apoyo procede de la fase de la marcha o de la elevación del pivote. La deriva horizontal se cuenta desde el primer instante de cada apoyo continuo. Para medir el salto se compara en tres dimensiones cada par de muestras simétricas alrededor de la parada y del arranque, a un microsegundo y a medio cuadro de 60 y de 30 Hz. También se compara el instante exacto con cada vecino a un microsegundo para detectar un pico aislado. Se conserva la mayor distancia.
+
+Se usaron los datos completos de [datos-2026-12-30-de0e94a](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a), Chromium 159, RTX 2060, semilla 1101, modo color, captura con nivel efectivo Bajo y 960 × 600. En cada vídeo se ven a la vez el frente y el perfil. Los primeros cinco segundos van a velocidad normal y los diez siguientes a media velocidad. La parada se produce a los 1,25 s del vídeo. El arranque ocurre a los 3,75 s.
+
+| Recorrido y vídeo | Año | Actor | Reloj al detenerse (s) | Mayor salto (mm) | Deriva máxima (mm) |
+|---|---:|---:|---:|---:|---:|
+| [Mercado](../capturas/v02-terreno/mercado.mp4) | 1772 | 1 | 27,4004 | 4,77 | 0,00 |
+| [Calle en pendiente](../capturas/v02-terreno/pendiente.mp4) | 1889 | 10 | 3,3580 | 4,67 | 0,00 |
+| [Jardín de la plaza](../capturas/v02-terreno/plaza.mp4) | 1911 | 0 | 14,2222 | 4,64 | 0,00 |
+| [Estación de Caño Amarillo](../capturas/v02-terreno/estacion.mp4) | 1911 | 12 | 3,8384 | 4,91 | 0,00 |
+
+El peor salto de cada ruta se dio en el zapato izquierdo al arrancar, con el intervalo de 30 Hz. Los apoyos se mantuvieron fijos en horizontal a la precisión de las matrices. En la calle, la cota del actor subió 9,4 cm entre el comienzo de la toma y la frenada. La prueba no mide la penetración vertical de los extremos de la suela. La [corrección de la galería](https://github.com/grunch/caracas/pull/1249) permitió ver al actor 12 que quedaba oculto por el techo.
+
+Para repetir, servir la compilación completa como en [las tomas de referencia](tomas.md) y ejecutar lo siguiente con la URL de ese servidor.
+
+```sh
+node tests/e2e/pisadas-terreno.mjs "$URL" .cache/pisadas --video
+```
+
+El [guion](../../tests/e2e/pisadas-terreno.mjs) guarda una serie por cámara, coteja las dos y exige menos de 20 mm de salto y 30 mm de deriva. Hay 121 muestras a 24 Hz, contando ambos extremos, y 12 junto a los cambios de estado por cámara. Los vídeos usan los 120 primeros fotogramas de la serie regular. La prueba de las [seis épocas en plano](../../tools/rendimiento/pisadas.mjs) sigue cubriendo ambos sentidos de cada recorrido.
