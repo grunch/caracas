@@ -1,6 +1,6 @@
 # Procedimiento para las visitas sostenidas
 
-Compilar con la ciudad completa y servir la carpeta de Vite. Anotar el equipo, el navegador, el SHA, el release de datos y si hay otras cargas. Ejecutar `node tests/e2e/uso-sostenido.mjs URL carpeta auto,bajo,medio,alto 3 300`. Reservar más de dos horas para las 24 visitas. Cada perfil abre un contexto nuevo y repite en otra página del mismo contexto. El informe separa percentiles, pausas, cambios de nivel, memoria por zona y los minutos primero y último.
+Compilar con la ciudad completa y servir la carpeta de Vite. Anotar el equipo, el navegador, el SHA, el release de datos y si hay otras cargas. Ejecutar `node tests/e2e/uso-sostenido.mjs URL carpeta auto,bajo,medio,alto 3 300 habitual` para medir el sitio sin opciones de ensayo. Sustituir el último argumento por `ensayo` para reproducir las series anteriores. Si se omite, se usa el ensayo. Cada archivo lleva la ruta, el ajuste, la vuelta y el estado de caché, por ejemplo `habitual-auto-1-fria.json`. Reservar más de dos horas para las 24 visitas. Cada perfil abre un contexto nuevo y repite en otra página del mismo contexto. El informe separa percentiles, pausas, cambios de nivel, memoria por zona y los minutos primero y último.
 
 ## Control del arranque
 

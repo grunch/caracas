@@ -95,7 +95,7 @@ async function visita(p,perfil,vuelta,cache){
   const informe={ruta,perfil,cache,vuelta,navegador:browser.version(),arranqueMs,fin,primeraFiguraMs,cambios,
     total:resumen(cuadros),primero:resumen(cuadros.filter(([t])=>t<=60000)),
     ultimo:resumen(cuadros.filter(([t])=>t>fin-60000)),errores}
-  await writeFile(carpeta+'/'+[perfil,vuelta,cache].join('-')+'.json',JSON.stringify({...informe,traza,cuadros}))
+  await writeFile(carpeta+'/'+[ruta,perfil,vuelta,cache].join('-')+'.json',JSON.stringify({...informe,traza,cuadros}))
   console.log(JSON.stringify(informe))
   assert.deepEqual(errores,[])
   assert(cambios.every(c=>c.preferencia===perfil))
