@@ -158,7 +158,7 @@ describe('HITOS_CON_HUELLAS (src/hitos/huellas.js)', () => {
 describe('el JSON de los livianos (lo que el build mete en el JS de entrada)', () => {
   test('ida y vuelta por JSON da los mismos hitos livianos', () => {
     // Arrange
-    const texto = JSON.stringify(HITOS.map((h) => livianoDe(h, CAMPOS_AL_ABRIR)))
+    const texto = JSON.stringify(HITOS.filter(seLeeAlAbrir).map((h) => livianoDe(h, CAMPOS_AL_ABRIR)))
 
     // Act
     const vuelta = hitosLivianosDeJSON(texto)
