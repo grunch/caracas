@@ -47,8 +47,8 @@ En la comprobación corta de 20 segundos por visita con el guion corregido se re
 | alto | fría | 13726 |
 | auto | caliente | 23100 |
 | auto | fría | 21613 |
-| bajo | caliente | Sin figuras |
-| bajo | fría | Sin figuras |
+| bajo | caliente | Sin medición en Bajo |
+| bajo | fría | Sin medición en Bajo |
 | medio | caliente | 23809 |
 | medio | fría | 24045 |
 
@@ -86,7 +86,7 @@ Entre el 31 de diciembre de 2026 y el 1 de enero de 2027 UTC se repitieron las 2
 node tests/e2e/uso-sostenido.mjs http://localhost:5304/ estable auto,bajo,medio,alto 3 300
 ```
 
-En paralelo se muestreó la temperatura de la tarjeta con `nvidia-smi` cada cinco segundos. El intervalo en °C incluye todas las muestras de los 300 segundos anteriores a guardar cada visita. La temperatura corresponde a la tarjeta entera. Los bytes estiman solo la memoria del detalle. El primer contacto se mide desde el inicio de navegación. Bajo no tuvo contactos ni bytes de detalle en ninguna visita. No hubo errores de página.
+En paralelo se muestreó la temperatura de la tarjeta con `nvidia-smi` cada cinco segundos. El intervalo en °C incluye todas las muestras de los 300 segundos anteriores a guardar cada visita. La temperatura corresponde a la tarjeta entera. Los bytes estiman solo la memoria del detalle. El primer contacto se mide desde el inicio de navegación. En Bajo todas las muestras dieron cero bytes de detalle. El [observador](../../tests/e2e/uso-sostenido.mjs#L35) omite el contador de contactos cuando el nivel efectivo es Bajo. El guion indica esa ausencia de medición con un valor nulo, representado aquí por un guion. No hubo errores de página.
 
 | Ajuste | Vuelta | Caché | Primer contacto | Techo | Efectivo | p50 | p90 | p99 | p90 inicial | p90 final | >33 | Pausas | Bytes | °C |
 |---|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
