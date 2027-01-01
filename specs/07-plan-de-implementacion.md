@@ -802,6 +802,19 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 | T82.V11.3 | [Documentar perfiles, créditos, mantenimiento y reversión](https://github.com/grunch/caracas/issues/1167) | T82.V11.2 | Guías y créditos coinciden con la visita y la reversión se reproduce | ✅ PR #1234 |
 | T82.V11.4 | [Certificar producción y cerrar el proyecto con evidencia](https://github.com/grunch/caracas/issues/1168) | T82.V11.3 | Se verifican versiones, capturas y recorrido en producción tras integrar | ✅ PR #1235, PR #1245, PR #1252 y PR #1256. [Entrega y verificación de seis épocas](../docs/realismo/estado-produccion.md). Alcance limitado al [equipo validado](../docs/realismo/equipos.md) |
 
+## V12 · Fluidez y rendimiento de Caracas
+
+Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo alcance de equipos y presupuestos. Comparaciones con datos completos en el escritorio validado.
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V12.1 | Medir el cambio de época con la interfaz | T82.V11.4 | Separar las pausas del visor de las de la cámara de prueba | 🔄 |
+| T82.V12.2 | Agilizar la primera entrada en 1946 | T82.V12.1 | Reducir en al menos 75 % las pausas de más de 250 ms | ⏳ |
+| T82.V12.3 | Reducir el uso de memoria en 1772 | T82.V12.2 | Seis visitas seguidas dentro de 270 MB | ⏳ |
+| T82.V12.4 | Mejorar el giro en el centro de 1772 | T82.V12.3 | p90 de hasta 8,95 ms sin perder detalle | ⏳ |
+| T82.V12.5 | Repetir diez ciclos de cambio y retirada por ajuste | T82.V12.4 | Sin acumulación de recursos, duplicados ni pérdida de cámara | ⏳ |
+| T82.V12.6 | Verificar el sitio publicado y documentar el balance | T82.V12.5 | 144 combinaciones, 24 visitas sostenidas y control visual | ⏳ |
+
 ## Riesgos que el plan vigila
 
 - **Derechos**: nada se publica (T73) sin la revisión del responsable; cada fuente conserva su licencia en `ficha.json`.
