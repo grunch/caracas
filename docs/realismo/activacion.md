@@ -12,7 +12,7 @@ En el [perfil validado](equipos.md) se ven en **1772, 1843, 1889, 1911, 1936 y 1
 
 En los demás equipos se conserva el piloto de **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. El [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) permite probar la ampliación dentro del límite del equipo. Las sombras locales siguen siendo optativas.
 
-Para comprobar el despliegue en el escritorio medido, ejecutar `node tests/e2e/visita-validada.mjs http://localhost:5301/ capturas`. El guion comprueba las figuras y los límites en Medio, Alto y Bajo y vuelve a 1843. Para comparar con el inicio gradual anterior a la ampliación, usar otra carpeta y añadir `piloto` al final.
+Para comprobar el despliegue en el escritorio medido, ejecutar `node tests/e2e/visita-validada.mjs http://localhost:5301/ capturas`. El guion comprueba las figuras y los límites en Medio, Alto y Bajo y vuelve a 1843. Para comparar, servir por separado la compilación de [#1254](https://github.com/grunch/caracas/pull/1254) con los mismos datos y pasar su URL al guion actual. Si se sirve en el puerto 5302, ejecutar `node tests/e2e/visita-validada.mjs http://localhost:5302/ capturas-anteriores piloto`. El argumento `piloto` cambia lo que comprueba el guion. La cobertura depende de la versión servida.
 
 ## Despliegue de prueba
 
