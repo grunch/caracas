@@ -56,14 +56,16 @@ const partesLaGuaira = (recorte, vida) => {
   const [cuerpoLargo, cuerpoAncho] = [largo - g, ancho - g]
   const { muro, techo, galeria, subida } = ALTOS_LA_GUAIRA
   // Una sola recta para la cubierta, el muro y los capiteles. Se toma
-  // el terreno bajo los dos extremos del pasillo en cada etapa.
+  // el terreno hasta el vuelo mayor para que el recorte de la rasante
+  // no cambie la pendiente del tejado respecto de los capiteles.
   const frente = (ancho - g) / 2
-  const rasanteFrente = { desde: [centro - largo / 2, frente], hasta: [centro + largo / 2, frente],
+  const alero = 0.45, extremo = largo / 2 + alero
+  const rasanteFrente = { desde: [centro - extremo, frente], hasta: [centro + extremo, frente],
     zocalo: RADIO_APOYO_M * 0.9 } // base del poste en columna()
   const comunGaleria = { tipo: 'galeria', rasanteFrente, fondo: g, alto: galeria, subida, radio: RADIO_APOYO_M, colorApoyos: TONO.MADERA, teja: TONO.ZINC, ...vida }
   return [
     // el cuerpo cerrado, corrido hacia el noroeste lo que ocupa la galería: techo de chapa a cuatro aguas
-    { tipo: 'cuerpo', rasanteFrente, a: centro - g / 2, b: -g / 2, largo: cuerpoLargo, ancho: cuerpoAncho, alto: muro, techo: 'cuatro', altoTecho: techo, teja: TONO.ZINC, ...vida },
+    { tipo: 'cuerpo', rasanteFrente, alero, a: centro - g / 2, b: -g / 2, largo: cuerpoLargo, ancho: cuerpoAncho, alto: muro, techo: 'cuatro', altoTecho: techo, teja: TONO.ZINC, ...vida },
     // la galería del frente, a todo lo largo (dobla la esquina sureste), y la del lado este
     { ...comunGaleria, a: centro, b: ancho / 2 - g / 2, largo, apoyos: APOYOS_LA_GUAIRA.frente },
     { ...comunGaleria, a: centro + largo / 2 - g / 2, b: -g / 2, giro: Math.PI / 2, largo: cuerpoAncho, apoyos: APOYOS_LA_GUAIRA.lado },
