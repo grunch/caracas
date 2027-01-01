@@ -81,6 +81,7 @@ import { lineas as lineasFerrocarril } from './ferrocarriles-lineas.js'
 import { tranvias1889 } from './tranvias-1889.js'
 import { tranviaLaPastora } from './tranvia-la-pastora.js'
 import { tranviasDCN } from './tranvias-dcn.js'
+import { tendidoTranvia } from './tendido-tranvia.js'
 import { caminos } from './caminos-1889.js'
 import { caminosDe1843 } from './caminos-1843.js'
 import { CEMENTERIOS_EXTRANJEROS } from './cementerios-extranjeros.js'
@@ -183,6 +184,7 @@ export const HITOS = Object.freeze([
   ...accesos1843,
   ...caminosDe1843, // #270: el camino de Catia que el plano de 1843 dibuja fuera de la ciudad (el signo ȝ̃ y su punteado), como suelo; al final, para no correr semillas
   casaVinculo, // #1055: la Casa del Vínculo de Las Gradillas desde 1911; al final, para no correr semillas
+  ...tendidoTranvia, // #274: postes y catenaria del tranvía donde los muestran las postales; al final, para no correr semillas
 ])
 
 /** Campos geométricos que consume el worker, sin fichas y huellas de colisión. */

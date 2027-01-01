@@ -115,7 +115,7 @@ describe('los pisos que se pisan son los que se dibujan', () => {
   const ALTO_PISO_MAX_M = 1
   const TOLERANCIA_M = 0.08
   const conPiso = HITOS.filter((h) => h.transitable || h.partes.some((p) => p.tipo === 'terraza'))
-  const esRiel = (h) => h.partes.every((p) => p.soloCaraSuperior || p.tipo === 'hiloTranvia')
+  const esRiel = (h) => h.partes.every((p) => p.soloCaraSuperior || p.tipo === 'hiloTranvia' || p.tipo === 'tendidoTranvia')
 
   /** Las caras horizontales bajas de un hito en una época: [centro del triángulo, altura, área]. */
   function carasBajas({ posiciones, normales, vidas, indices }, epoca) {

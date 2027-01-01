@@ -1,4 +1,5 @@
 import { hiloTranvia } from "./corredores.js"
+import { tendidoTranvia } from './tendido-tranvia.js'
 import { sedeHistorica } from './sedes.js'
 import { fuentesVenezuela } from './plaza-venezuela.js'
 import { surCuatro } from './sur-cuatro.js'
@@ -178,6 +179,7 @@ export const PARTES = Object.freeze({
    * suelo dibujado y una losa de 15 cm quedaría enterrada a trechos.
    */
   hiloTranvia,
+  tendidoTranvia,
   suelo(p, medidas) { suelo(p.rasante([0, 0], [0, 0]), medidas) },
 
   /** Palacio de crujías alrededor de un patio, centrado en (a, b). */

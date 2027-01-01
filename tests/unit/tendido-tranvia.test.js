@@ -33,8 +33,8 @@ const apoyosPx = (t) => apoyosDeEje(t.eje.map(([x, y]) => [x * METRO, y * METRO]
 
 describe('postes y catenaria del tranvía donde los prueban las postales (#274)', () => {
   it('solo hay tendido eléctrico desde 1911 y en los lugares de las postales', () => {
-    expect(HITOS.filter((h) => h.id === 'tendido-tranvia')).toEqual([tendidoTranvia])
-    expect(validarHitos([tendidoTranvia], { ancho: 18600, alto: 14800 })).toEqual([])
+    expect(HITOS.filter((h) => h.id.startsWith('tendido-'))).toEqual(tendidoTranvia)
+    expect(validarHitos(tendidoTranvia, { ancho: 18600, alto: 14800 })).toEqual([])
     for (const epoca of [1, 2, 3]) expect(lugares(epoca)).toEqual([])
     expect(lugares(4)).toEqual(['estacion-caracas', 'plaza-bolivar', 'puente-hierro'])
     expect(lugares(5)).toEqual(['estacion-caracas', 'las-flores', 'plaza-bolivar', 'puente-hierro'])
@@ -44,13 +44,17 @@ describe('postes y catenaria del tranvía donde los prueban las postales (#274)'
 
   it('cada tramo enlaza la postal que lo prueba y dice qué es estimado', () => {
     for (const t of TRAMOS) expect(t.postal, t.id).toMatch(/^http:\/\/www\.tramz\.com\/ve\/cs\/cs\d\d\.jpg$/)
-    expect(tendidoTranvia.verificar.join(' ')).toMatch(/estimad/)
+    for (const h of tendidoTranvia) {
+      expect(h.verificar.join(' '), h.id).toMatch(/estimad/)
+      expect(h.fuente, h.id).toContain('tramz.com')
+    }
   })
 
+  // En el Puente de Hierro el hilo sigue el eje del tablero. La vía se aparta de él hasta 1,05 m en 1911 y 1,55 en 1936.
   it('los hilos van sobre los rieles de su época', () => {
     for (const t of TRAMOS) for (const epoca of [4, 5, 6]) {
       if (!viven([t], epoca).length) continue
-      for (const { via } of apoyosPx(t)) expect(alRiel(via, ejesDe(epoca)), `${t.id} en ${epoca}`).toBeLessThan(0.8)
+      for (const { via } of apoyosPx(t)) expect(alRiel(via, ejesDe(epoca)), `${t.id} en ${epoca}`).toBeLessThan(t.rasanteUnica ? 1.6 : 0.8)
     }
   })
 
@@ -103,8 +107,8 @@ describe('los apoyos se reparten por el largo del eje, no por sus vértices', ()
 describe('la geometría', () => {
   const coords = crearCoords({ ancho: 18600, alto: 14800, metro: METRO, plaza: [8968.2, 6839] })
   it('los hilos pasan por encima del coche y todo cabe en el presupuesto', () => {
-    const g = construirHitos([tendidoTranvia], coords)
-    expect(g.indices.length / 3).toBeLessThanOrEqual(2600)
+    const g = construirHitos(tendidoTranvia, coords)
+    expect(g.indices.length / 3).toBeLessThanOrEqual(1700)
     expect(HILO.alto).toBeGreaterThan(4)
     const altos = []
     for (let i = 1; i < g.posiciones.length; i += 3) altos.push(g.posiciones[i])
