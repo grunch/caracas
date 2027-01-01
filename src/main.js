@@ -30,7 +30,6 @@ import { pedirHitos } from './pedir-hitos.js'
 import { acercar, pasoDeCuadro } from './animar.js'
 import { crearBuscador } from './buscador/interfaz.js'
 import { crearTeselasFinas, usarTeselasFinas, mostrarDetalleDelPlano } from './teselas.js'
-import {retirarMonte1946} from './monte-1946.js'
 import {conElSilencio,planoBaseDe,campoDeEpoca} from './el-silencio-epoca.js'
 import { conTope, crearPedidoReintentable, urlCancelable } from './pedido-reintentable.js'
 import { crearLineaDeTiempo, crearSecuencia, escalaCrece, PRIMERA_EPOCA } from './epocas.js'
@@ -270,9 +269,14 @@ async function cargarTextura(url, esColor, señal) {
   if (/\/(?:suelo-manzanas(?:-modernas)?|crece|calles-1772)\.png$/.test(url)) {
     url = rutaCampo(url, await cargarIndiceCampos(), liviano)
   }
-  // con señal, la imagen se pide de modo que se pueda cancelar (src/pedido-reintentable.js)
-  const deBlob = señal && await urlCancelable(url, señal)
-  const t = await new TextureLoader().loadAsync(deBlob || url).finally(() => deBlob && URL.revokeObjectURL(deBlob))
+  let t
+  if (esColor && (url.startsWith('plano/f/') || url.startsWith('plano/1946/'))) {
+    const { decodificarPlano } = await import('./decodificar-plano.js')
+    t = await decodificarPlano(url, señal)
+  } else {
+    const deBlob = señal && await urlCancelable(url, señal)
+    t = await new TextureLoader().loadAsync(deBlob || url).finally(() => deBlob && URL.revokeObjectURL(deBlob))
+  }
   if (esColor) t.colorSpace = SRGBColorSpace // la máscara de suelo son datos, no color
   t.anisotropy = anisotropia
   return t
@@ -424,7 +428,8 @@ casasPedidas.then(() => {
   ).then((m) => {
     arboles = m
     entorno?.bosque(m)
-    if (mascara1946) { retirarMonte1946(m, mascara1946, coords, meta.plano); mascara1946 = null }
+    recortePendiente?.(m)
+    recortePendiente = null
     scene.add(m)
     pedirCuadro(3)
   })
@@ -432,17 +437,26 @@ casasPedidas.then(() => {
 
 // --- los hitos: edificios y lugares modelados a mano, por baldosas y con los uniforms de la ciudad ---
 // (se construyen en un worker: en este hilo eran más de un segundo y medio de página congelada al arrancar)
-let detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, mascara1946 = null
+let detalleSilencio = null, arboles1946 = null, crece1946 = null, creceBase = null, recortePendiente = null
 // 1946 espera a El Silencio y a su entorno con un tope (#663): si lo vence, los intentos pendientes se abandonan
 // (src/pedido-reintentable.js: se cortan sus pedidos de red) y lo que contesten tarde no entra a la escena;
 // elegir 1946 otra vez los repite
-const entorno1946=crearPedidoReintentable((señal)=>
- Promise.all([cargarCampo('plano/1946/crece.png',señal),hitosConHuellas().then(reservas=>cargarArboles('datos/arboles-1946.bin',{coords,U:ciudad.U,reservas,señal}))]).then(([t,m])=>{if(señal.aborted)return;crece1946=t;
- const lienzo=document.createElement('canvas');lienzo.width=t.image.width;lienzo.height=t.image.height;
- const ctx=lienzo.getContext('2d',{willReadFrequently:true});ctx.drawImage(t.image,0,0);
- const imagen=ctx.getImageData(0,0,lienzo.width,lienzo.height);lienzo.width=lienzo.height=0;
- if(arboles)retirarMonte1946(arboles,imagen,coords,meta.plano);else mascara1946=imagen;
- arboles1946=m;entorno?.bosque(m);scene.add(m);pedirCuadro(3)}))
+const entorno1946 = crearPedidoReintentable(async señal => {
+  const [campo, bosque, { prepararRecorte1946 }] = await Promise.all([
+    cargarCampo('plano/1946/crece.png', señal),
+    hitosConHuellas().then(reservas => cargarArboles('datos/arboles-1946.bin', { coords, U: ciudad.U, reservas, señal })),
+    import('./monte-1946.js'),
+  ])
+  if (señal.aborted) return
+  const recortar = prepararRecorte1946(campo.image, coords, meta.plano)
+  if (arboles) recortar(arboles)
+  else recortePendiente = recortar
+  crece1946 = campo
+  arboles1946 = bosque
+  entorno?.bosque(bosque)
+  scene.add(bosque)
+  pedirCuadro(3)
+})
 const silencio1946=crearPedidoReintentable((señal)=>{
   const pedir=(nivel)=>pedirHitos({plano:meta.plano,soloSilencio:true,nivel,tope:nivel?0:ESPERA_1946_MS,crearTrabajador:sinTrabajadores?null:()=>new Worker(new URL('./hitos-trabajador.js',import.meta.url),{type:'module'})})
   const armar=(datos,agrupar=null)=>crearMallaHitos({U:ciudad.U,datos,agrupar,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
@@ -1153,7 +1167,10 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
     }))?.catch(() => {})
   }
   // los planos de época, igual: cada uno en el nivel que pide la vista (src/planos.js)
-  planos?.pedirNivel({ dist: enRecorrido ? foco.dist : cam.destino.dist, altoPx: renderer.domElement.height, fov: camera.fov })
+  planos?.pedirNivel({
+    dist: enRecorrido ? foco.dist : cam.destino.dist, altoPx: renderer.domElement.height, fov: camera.fov,
+    soloRecorte1946: uColor.value === 1 && colorObjetivo === 1 && !params.has('planos'),
+  })
   // las marcas primero: sus carteles tienen prioridad sobre los nombres de las calles
   const { uEpocaDe, uEpocaA, uAnchoOla } = ciudad.U
   const paneles = marcas.prendida && !enRecorrido ? Array.from(

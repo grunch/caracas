@@ -30,3 +30,20 @@ it('la carga tardía del campo base mantiene1946 durante la ola de vuelta, pero 
  expect(campoDeEpoca('base','nuevo',4,5,true)).toBe('base')
  expect(campoDeEpoca('base',null,6,5,true)).toBe('base')
 })
+
+it('el recorte se puede aplicar después de soltar el lienzo si aún no llegaron los árboles', async () => {
+  const { prepararRecorte1946 } = await import('../../src/monte-1946.js')
+  const imagen = { width: 1, height: 1 }
+  const ctx = {
+    drawImage(img) { expect(img).toBe(imagen) },
+    getImageData() { return { ...imagen, data: new Uint8Array([0, 0, 0, 128]) } },
+  }
+  const lienzo = { getContext: () => ctx }
+  const plano = { ancho: 1, alto: 1, metro: 1, plaza: [0, 0] }
+  const aplicar = prepararRecorte1946(imagen, crearCoords(plano), plano, lienzo)
+  expect([lienzo.width, lienzo.height]).toEqual([0, 0])
+  const atributo = { array: new Float32Array(4) }
+  const cerca = { count: 1, instanceMatrix: { array: new Float32Array(16) }, geometry: { getAttribute: () => atributo } }
+  expect(aplicar({ userData: { grupos: [{ cerca }] } })).toBe(1)
+  expect(atributo.array[1]).toBe(6)
+})

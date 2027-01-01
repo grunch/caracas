@@ -16,6 +16,17 @@ const datos = {
 }
 
 describe('rejillaDeCasas y choca', () => {
+  test('registra una huella extensa en todas las celdas que cruza, incluso con coordenadas negativas', () => {
+    const r = rejillaDeCasas({
+      vertices: [-41, -50, 42, -50, 42, 49, -41, 49],
+      techos: [0, 4, 0, 0],
+    }, 6, (x, z) => ({ x, z }))
+    expect(r.celdas.size).toBe(36)
+    expect(choca(r, -40.9, -49)).toBe(true)
+    expect(choca(r, 41.9, 48)).toBe(true)
+    expect(choca(r, 44, 48)).toBe(false)
+  })
+
   test('choca dentro de una casa y a menos del radio de su pared; no, en la calle', () => {
     const r = rejillaDeCasas(datos, 1, aMundo)
     expect(choca(r, 5, 5)).toBe(true)

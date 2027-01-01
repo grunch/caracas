@@ -17,3 +17,17 @@ export function retirarMonte1946(grupo, {data,width,height}, coords, plano) {
   }
   return n
 }
+
+/** El campo puede llegar antes del bosque inicial. Guardar solo los píxeles hasta poder recortarlo. */
+export function prepararRecorte1946(imagen, coords, plano, lienzo = document.createElement('canvas')) {
+  lienzo.width = imagen.width
+  lienzo.height = imagen.height
+  try {
+    const ctx = lienzo.getContext('2d', { willReadFrequently: true })
+    ctx.drawImage(imagen, 0, 0)
+    const mascara = ctx.getImageData(0, 0, lienzo.width, lienzo.height)
+    return grupo => retirarMonte1946(grupo, mascara, coords, plano)
+  } finally {
+    lienzo.width = lienzo.height = 0
+  }
+}

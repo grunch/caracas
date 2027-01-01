@@ -50,6 +50,26 @@ describe('crearPlanosDeEpoca', () => {
     return { U, p, pedidos, llega }
   }
 
+  test('en color el plano automático de 1946 conserva el recorte y sube al pedir tinta', async () => {
+    const planos = [{ año: 1946, recorte: [0, 0, 1000, 800],
+      niveles: [nivel(1946, 'chico', 2048), nivel(1946, 'grande', 8192)] }]
+    const { p, pedidos, U, llega } = crear({ planos })
+    p.usar(null, 1946)
+    await llega('plano/1946/chico.webp')
+    const cerca = { dist: 10, altoPx: 800, fov: 50 }
+    p.pedirNivel({ ...cerca, soloRecorte1946: true })
+    await esperar()
+    expect(pedidos).toHaveLength(1)
+    expect(U.uPlanoA.value.url).toBe('plano/1946/chico.webp')
+    p.pedirNivel(cerca)
+    await esperar()
+    await llega('plano/1946/grande.webp')
+    expect(U.uPlanoA.value.url).toBe('plano/1946/grande.webp')
+    p.pedirNivel({ ...cerca, soloRecorte1946: true })
+    expect(pedidos).toHaveLength(2)
+    expect(U.uPlanoA.value.liberada).toBe(false)
+  })
+
   test('preparar baja el nivel chico y resuelve cuando llega', async () => {
     const { p, pedidos, llega } = crear()
     let listo = false

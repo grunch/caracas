@@ -40,7 +40,9 @@ export function rejillaDeCasas({ vertices, techos, vida }, epoca, aMundo, planta
     // la vida que dejan los hitos (src/vida.js): la casa que un hito efímero tapa no choca mientras él está en pie
     if (vida && !enPieEn(vida[t], epoca)) continue
     const [inicio, cuantos] = [techos[t * 4], techos[t * 4 + 1]]
-    anillos.push(Array.from({ length: cuantos }, (_, k) => aMundo(vertices[2 * (inicio + k)], vertices[2 * (inicio + k) + 1])))
+    const anillo = []
+    for (let k = inicio; k < inicio + cuantos; k++) anillo.push(aMundo(vertices[2 * k], vertices[2 * k + 1]))
+    anillos.push(anillo)
   }
   // las plantas de los hitos en pie (src/hitos/plantas.js): lo visible choca (T33j.7b, I1772-013). La de un hito
   // transitable (una plaza) no: se camina, y chocan sus piezas
@@ -59,14 +61,21 @@ export function rejillaDeCasas({ vertices, techos, vida }, epoca, aMundo, planta
     }
   }
   for (const anillo of anillos) {
-    const xs = anillo.map((p) => p.x)
-    const zs = anillo.map((p) => p.z)
-    const [i0, i1] = [Math.floor(Math.min(...xs) / CELDA_M), Math.floor(Math.max(...xs) / CELDA_M)]
-    const [j0, j1] = [Math.floor(Math.min(...zs) / CELDA_M), Math.floor(Math.max(...zs) / CELDA_M)]
-    for (let i = i0; i <= i1; i++) {
-      for (let j = j0; j <= j1; j++) {
-        if (!celdas.has(clave(i, j))) celdas.set(clave(i, j), [])
-        celdas.get(clave(i, j)).push(anillo)
+    // Al cambiar de época se reconstruyen miles de huellas en un cuadro.
+    // Calcular los límites en una pasada sin crear dos listas por casa.
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+    for (const { x, z } of anillo) {
+      x0 = Math.min(x0, x)
+      x1 = Math.max(x1, x)
+      z0 = Math.min(z0, z)
+      z1 = Math.max(z1, z)
+    }
+    for (let i = Math.floor(x0 / CELDA_M); i <= Math.floor(x1 / CELDA_M); i++) {
+      for (let j = Math.floor(z0 / CELDA_M); j <= Math.floor(z1 / CELDA_M); j++) {
+        const id = clave(i, j)
+        const lista = celdas.get(id)
+        if (lista) lista.push(anillo)
+        else celdas.set(id, [anillo])
       }
     }
   }

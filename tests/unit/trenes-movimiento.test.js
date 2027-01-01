@@ -335,3 +335,17 @@ describe('el modo quieto (?quieto, ?capture)', () => {
     expect(() => planDeViaje({ ...JUGUETE, linea: 'tranvia' })).toThrow(/tranvia/)
   })
 })
+
+test('cada muestra acumula el tiempo de su tramo sin cambiar la marcha', () => {
+  for (const { fases } of PLANES) for (const { ss, vs, ts } of fases) {
+    if (!ts) continue
+    expect(ts[0]).toBe(0)
+    expect(ts.length).toBe(ss.length)
+    const ds = Math.abs(ss.at(-1) - ss[0]) / (ss.length - 1)
+    let error = 0
+    for (let k = 1; k < ts.length; k++) {
+      error = Math.max(error, Math.abs(ts[k] - ts[k - 1] - 2 * ds / (vs[k - 1] + vs[k])))
+    }
+    expect(error).toBeLessThan(1e-8)
+  }
+})

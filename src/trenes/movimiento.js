@@ -191,8 +191,10 @@ function marcha(tope, desde, hasta) {
   const v = lim.map(() => 0)
   for (let k = 1; k < n; k++) v[k] = Math.min(lim[k], Math.sqrt(v[k - 1] ** 2 + 2 * MARCHA.aceleracion * ds))
   for (let k = n - 1; k > 0; k--) v[k] = Math.min(v[k], Math.sqrt(v[k + 1] ** 2 + 2 * MARCHA.frenado * ds))
-  const ts = v.reduce((acc, _, k) => (k === 0 ? [0]
-    : [...acc, acc[k - 1] + (2 * ds) / (v[k - 1] + v[k])]), [])
+  // Una sola pasada. Copiar todos los tiempos anteriores en cada muestra
+  // hacía cuadrático el primer viaje de las rutas largas.
+  const ts = [0]
+  for (let k = 1; k <= n; k++) ts.push(ts[k - 1] + (2 * ds) / (v[k - 1] + v[k]))
   return { ss, vs: v, ts }
 }
 
