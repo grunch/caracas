@@ -750,6 +750,28 @@ describe('los atributos compactos de las casas', () => {
 
 describe('geometriaDePaquete: soltar los arreglos al subirlos a la GPU', () => {
   const nuevo = () => paqueteDeGeometria(extruirTechos(cuadra(COLONIAL), coords))
+  test('libera el almacén de cada búfer propio de la baldosa al terminar la subida', () => {
+    const g = geometriaDePaquete(nuevo(), { soltar: true })
+    for (const a of [...Object.values(g.attributes), g.index]) {
+      const b = a.array.buffer
+      const transferir = typeof b.transfer === 'function'
+      a.onUploadCallback()
+      if (transferir) expect(b.byteLength).toBe(0)
+      expect(a.array).toBeNull()
+    }
+  })
+  test('no desconecta búferes compartidos por vistas ni los de otras geometrías', () => {
+    const paquete = nuevo()
+    const original = paquete.indices
+    paquete.indices = original.subarray(0, original.length - 3)
+    geometriaDePaquete(paquete, { soltar: true }).index.onUploadCallback()
+    expect(original.byteLength).toBeGreaterThan(0)
+    const otra = geometriaDePaquete(nuevo())
+    const b = otra.index.array.buffer
+    soltarArreglosAlSubir(otra)
+    otra.index.onUploadCallback()
+    expect(b.byteLength).toBeGreaterThan(0)
+  })
   test('con `soltar`, cada atributo y el índice sueltan su arreglo cuando three.js avisa que los subió; la cuenta queda', () => {
     const g = geometriaDePaquete(nuevo(), { soltar: true })
     const n = g.attributes.position.count

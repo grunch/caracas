@@ -34,3 +34,11 @@ Al entrar en 1946 en color, el suelo usa el recorte de la hoja y anula su dibujo
 La comparación mide el primer paso con el botón en este equipo. El coste de ampliar el plano al entrar en tinta se paga al solicitarlo. El resultado no garantiza cuadros de menos de 250 ms en otros recorridos.
 
 En Alto se compararon nueve capturas de 1280 × 800 con la misma cámara y semilla. Las ocho vistas en color coincidieron píxel a píxel, entre ellas el mercado de 1772 y La Torre de 1843. Al volver a tinta en 1946 se cargó la hoja de 8192 píxeles. La diferencia media absoluta de los canales RGB, dividida por 255, fue del 0,033 % en esa toma.
+
+## Memoria de las casas en 1772
+
+Al subir las casas a WebGL, Three.js avisa cuándo terminó la copia de cada atributo y del índice. Los paquetes de las casas tienen un búfer transferible independiente por arreglo. En la ruta que descarta los arreglos, el visor desconecta los búferes completos con `transfer(0)` y conserva los bytes por valor para el inventario gráfico. En motores sin ese método, los arreglos quedan a cargo del recolector. Las vistas parciales, los índices compartidos de los hitos y la opción de diagnóstico `?arreglos` siguen su ruta anterior.
+
+Seis ejecuciones consecutivas de `node tests/e2e/medir-rendimiento.mjs http://localhost:5311/ --gpu --epoca 1772` sobre V12.3, sin forzar una recolección, dieron **169, 169, 190, 169, 169 y 190 MB** de heap. El máximo de las seis lecturas quedó 80 MB por debajo del límite. La estimación gráfica siguió en 441,5 MB y el centro dibujó 1 548 368 triángulos. Las nueve capturas coincidieron con V12.2.
+
+El medidor toma la lectura con la ciudad en pie. No mide el pico instantáneo durante la construcción ni la memoria total del proceso. En [la entrega anterior](estado-produccion.md) el máximo de seis lecturas había alcanzado 273 MB.
