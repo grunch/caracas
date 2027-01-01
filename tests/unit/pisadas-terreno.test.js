@@ -1,18 +1,18 @@
 import { expect, test } from 'vitest'
-import { evaluarPisada } from '../e2e/pisadas-terreno.mjs'
+import { evaluarPisada, tiempos } from '../e2e/pisadas-terreno.mjs'
 
 function serie(){
-  return Array.from({length:121},(_,i)=>({
-    t:(i-30)/24,
-    pies:[-1,1].map(s=>({x:2+s*.09,y:.06,z:5,apoyo:s<0?i<70||i>=85:i<85||i>=90})),
+  return tiempos.map(t=>({
+    t,
+    pies:[-1,1].map(s=>({x:2+s*.09,y:.06,z:5,apoyo:s<0?t<1.65||t>=2.3:t<2||t>=2.25})),
   }))
 }
 
 test('la deriva se mide desde que el pie se planta hasta que se levanta',()=>{
   const muestras=serie()
-  for(let i=70;i<muestras.length;i++) muestras[i].pies[0].x+=.12
+  for(const m of muestras)if(m.t>=1.65)m.pies[0].x+=.12
   expect(evaluarPisada(muestras).deriva.m).toBe(0)
-  for(let i=0;i<70;i++) muestras[i].pies[0].z+=i*.0005
+  for(const m of muestras)if(m.t<1.65)m.pies[0].z+=(m.t+1.25)*.012
   const {deriva}=evaluarPisada(muestras)
   expect(deriva.pie).toBe('izquierdo')
   expect(deriva.m).toBeCloseTo(.0345)
