@@ -738,7 +738,7 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 |---|---|---|---|---|
 | T82.V05.1 | [Conectar destinos con recorridos transitables](https://github.com/grunch/caracas/issues/1135) | V04 | Los recorridos evitan obstáculos incluso al cambiar de año | ✅ PR #1198 |
 | T82.V05.2 | [Evitar choques y repeticiones en grupos cercanos](https://github.com/grunch/caracas/issues/1136) | T82.V05.1 | La simulación prolongada no deja grupos trabados ni cambios de identidad | ✅ PR #1202 |
-| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ✅ PR #1200 |
+| T82.V05.3 | [Sentarse, permanecer y levantarse de los bancos](https://github.com/grunch/caracas/issues/1137) | T82.V05.1 | Las reservas se liberan incluso al interrumpir el asiento en otro año | ✅ PR #1200 y PR #1248. [Giro ante el banco](../docs/realismo/revision-plaza.md#comprobación-del-giro-corregido) |
 | T82.V05.4 | [Dar naturalidad a las esperas, parejas y conversaciones](https://github.com/grunch/caracas/issues/1138) | T82.V05.2, T82.V05.3 | Hay turnos de mirada y reposo verificable con la pestaña oculta | ✅ PR #1201 |
 
 ### [V06 · Losas, frisos, aberturas y fachadas del piloto](https://github.com/grunch/caracas/issues/1108)
@@ -768,7 +768,7 @@ En estas filas ✅ indica que el PR se integró. El [informe por fase](../docs/r
 | T82.V08.1 | [Medir ventanas de movimiento y distinguir cadencias](https://github.com/grunch/caracas/issues/1149) | V07 | Las trazas distinguen 30 fps estables de cuadros perdidos | ✅ PR #1216 |
 | T82.V08.2 | [Coordinar resolución dinámica y calidad automática](https://github.com/grunch/caracas/issues/1150) | T82.V08.1 | El control evita oscilaciones y vuelve al nivel viable tras carga sostenida | ✅ PR #1217 |
 | T82.V08.3 | [Ensayar el paseo completo con todos los niveles](https://github.com/grunch/caracas/issues/1151) | T82.V08.2 | Las trazas prueban cambios de perfil sin perder identidad ni cámara | ✅ PR #1218 |
-| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ✅ PR #1219 y PR #1247. [Repetición con datos completos](../docs/realismo/revision-plaza.md). Segunda lectura realizada. Giro pendiente de corrección en T82.V05.3 |
+| T82.V08.4 | [Emitir dictamen del piloto antes de ampliar a la ciudad](https://github.com/grunch/caracas/issues/1152) | T82.V08.3 | El dictamen documenta defectos, correcciones y repetición del piloto | ✅ PR #1219 y PR #1247. [Repetición con datos completos](../docs/realismo/revision-plaza.md). Segunda lectura realizada y giro verificado en T82.V05.3 |
 
 ### [V09 · Extensión a los barrios y las seis épocas](https://github.com/grunch/caracas/issues/1111)
 
