@@ -2,7 +2,7 @@
 
 | Entorno | Períodos y fundamento | Decisión de dibujo |
 |---|---|---|
-| Patios urbanos | En los seis cortes manda la vida del registro de árboles. La [lectura de los patios](../fuentes/imagenes/README.md#L352-L365) y el [patio fotografiado hacia 1930](../fuentes/imagenes/1930-commons-patio-de-la-casa-natal/ficha.json) orientan la escala, con incertidumbre alta para 1772 y 1843 | Ramas, copas escalonadas, matas ocasionales junto al pie y las macetas de la galería. Sin asignar especies a solares |
+| Patios urbanos | En los seis cortes manda la vida del registro de árboles. La [lectura de los patios](../fuentes/imagenes/README.md#L352-L365) y la [panorámica de 1903](../fuentes/imagenes/1903-commons-panoramica-de-caracas/ficha.json), con copas que asoman entre los techos, orientan la escala, con incertidumbre alta para 1772 y 1843 | Ramas, copas escalonadas, pocas matas junto al pie y las macetas de la galería. Las fotos muestran tierra desnuda al pie: las matas son interpretativas. Sin asignar especies a solares |
 | Jardines de la plaza | [Secuencia fotográfica](../fuentes/imagenes/README.md#L410-L426) y [lectura de 1867](../fuentes/imagenes/README.md#L221-L231) | En 1772 y 1843 se respeta el espacio abierto o de mercado. A partir de 1889 siguen los jardines y palmas del hito. Se excluyen las reservas de los hitos de la siembra general |
 | Patio del Capitolio | [Etapas documentadas](../src/hitos/capitolio-datos.js) y [vista del valle](../fuentes/imagenes/README.md#L166-L185) | El chaguaramo usa su propio tronco troncocónico y frondas arqueadas, con porte joven en 1889 y alto para 1911, 1936 y 1946. Se añaden cicatrices anulares y textura a los folíolos sobre el modelo existente |
 | Valle y riberas | En todas las épocas, [monte y galería](../src/shader/valle.js), [laderas de La Pastora](../fuentes/imagenes/1930-facebook-calle-real-la-pastora/ficha.json) y huella de expansión de cada período | Se acentúa la diferencia entre sabana y humedad al pie del Ávila. Más sotobosque en anclas silvestres. El verde de la galería se mantiene donde lo permite la máscara |
@@ -13,18 +13,31 @@
 
 Cada árbol tiene una cima y tres cuerpos laterales a distintas alturas. La copa se estrecha en un eje y se inclina según la semilla del árbol. En lo alto se conserva el punto de apoyo que usa la [guacamaya](../src/guacamayas/perchas.js). El sol lateral ilumina las puntas con amarillos y verdes cálidos. En el interior predominan los verdes fríos. Las manchas de luz pierden contraste a medida que se aleja la cámara.
 
-La malla entera usa 90 triángulos y 60 vértices compartidos. En la vista del valle y en el mapa de sombras queda una sola copa de 20 triángulos y 12 vértices. En tinta se ven los mismos volúmenes con tramas y contornos de pluma.
+La malla entera usa 90 triángulos y 60 vértices compartidos. En la vista del valle queda una sola copa de 20 triángulos y 12 vértices. En el mapa de sombras los árboles cercanos usan esa copa y una lámina de frente al sol como tronco, 22 triángulos. La sombra de cerca lleva huecos por donde pasan manchas de sol; se cierran a medida que cada texel del mapa pasa de 16 a 34 cm. En tinta se ven los mismos volúmenes con tramas y contornos de pluma.
+
+### Medidas tomadas de las fotos
+
+El tronco tenía 1,1 m de ancho al pie en un árbol de 3,7 m de radio. Ahora sigue estas medidas, en todas las épocas y a cualquier distancia. La escala sale de las puertas y las personas de cada foto, con una duda de 10 a 15 %.
+
+| Foto | Tronco a 1,3 m | Tronco al pie | Horqueta | Radio de la copa | Lo demás |
+|---|---:|---:|---:|---:|---|
+| [Postal de la Casa Amarilla, hacia 1904](../fuentes/imagenes/1904-commons-casa-amarilla-postal/ficha.json) | 0,36–0,40 m | 0,45 m | 3,2 m | 3,7 m | Unos 12,4 m de alto |
+| [Calle comercial, hacia 1930](../fuentes/imagenes/1930-pinterest-calle-comercial-con-tranvia/ficha.json) (lugar sin confirmar) | 0,50 m | 0,56–0,60 m | 2 m | 3,8 m | Corteza clara con surcos, ramas oscuras a la vista dentro de la copa |
+| [Plaza Bolívar, 1874](../fuentes/imagenes/1874-monedas-plaza-bolivar/ficha.json) (fecha a verificar) | | | | | Varias ramas suben de la misma horqueta. Surcos verticales y hojas de 5 a 8 cm en ramillas que cuelgan |
+| [Miraflores, hacia 1911](../fuentes/imagenes/1911-commons-palacio-de-miraflores-baralt/ficha.json) | | | | | Hojas de 14 a 19 cm |
+
+En esas copas se ve entre 9 y 41 % de cielo. La del modelo, medida igual, deja ver entre 15 y 26 %. En la [plaza hacia 1900](../fuentes/imagenes/1900-monedas-plaza-bolivar/ficha.json) y en la [panorámica de 1903](../fuentes/imagenes/1903-commons-panoramica-de-caracas/ficha.json) hay troncos claros junto a otros oscuros: la corteza va de oscura a clara según la semilla del árbol. Ninguna ficha identifica la especie.
 
 En la visita en color, los árboles cercanos a la cámara ganan detalle en dos pasos. Los dos viajan en un módulo que se pide al acercarse ([bosque-cerca.js](../src/graficos/bosque-cerca.js)). Si la descarga falla queda la copa anterior.
 
-| Paso | Distancia al pie | Qué se dibuja | Triángulos por ejemplar | Máximo |
+| Paso | Distancia | Qué se dibuja | Triángulos por ejemplar | Máximo |
 |---|---:|---|---:|---:|
-| Ramaje, en completo | hasta 96 m | Ramas en dos tramos, penachos y hojas romboidales | 750 | 144 |
-| Ramaje, en liviano o por software | hasta 40 m | Lo mismo, desde 26 px de radio en pantalla | 750 | 32 |
-| Follaje, solo en completo | brota a 40 m y está entero a 24 m | Tronco con raíces y horqueta, ramas, corteza y 313 ramilletes de hojas recortadas | menos de 1000 | 40 |
+| Ramaje, en completo | de 24 a 96 m, desde 14 px de radio en pantalla | Ramas en dos tramos, penachos y hojas romboidales | 750 | 144 |
+| Ramaje, en liviano o por software | hasta 40 m, desde 26 px | Lo mismo | 750 | 32 |
+| Follaje, solo en completo | brota a 40 m y está entero a 24 m | Tronco con raíces y horqueta, ramas, corteza y 248 gajos de hojas recortadas | 986 | 40 |
 
-El [follaje](../src/graficos/follaje.js) ocupa la misma copa. Las masas redondas se encogen en la misma distancia en que brotan las hojas y quedan como el fondo oscuro de la copa. Si en un monte hay más de 40 árboles dentro del alcance, el alcance se acorta para que ninguno quede encogido y sin hojas. La [lámina de hojas](../src/graficos/hojas.js) se calcula en el navegador, sin fotografías. Tiene dos variedades, una de hoja ancha y otra de hoja compuesta, que se reparten por la semilla del árbol. Las formas son interpretativas y no identifican especies.
+El [follaje](../src/graficos/follaje.js) ocupa la misma copa. Primero brotan las hojas y después las masas redondas se recogen hasta un punto. Si en un monte hay más de 40 árboles dentro del alcance, el alcance se acorta para que ninguno quede encogido y sin hojas. La [lámina de hojas](../src/graficos/hojas.js) se calcula en el navegador, sin fotografías. Mide 512 × 256 con sus reducciones (0,7 MB) y se arma una sola vez, cuando hace falta. Tiene dos gajos, uno de hoja ancha y otro de hoja compuesta, que se reparten por la semilla del árbol; los árboles grandes llevan siempre la hoja chica. Cada cuatro gajos nacen de la punta de una ramita, salen hacia afuera y cuelgan. Por debajo la copa queda abierta y se ven las ramas. Las formas son interpretativas y no identifican especies.
 
-El sol atraviesa las hojas al mirar hacia él. La copa no se hace sombra a sí misma y conserva en el suelo la sombra de la copa simple. Para volver a las masas redondas, abrir la visita con `?sinDetalle=follaje`. En mínimo y clásico se omiten los dos pasos. Las palmas y los jardines modelados como parte de los hitos conservan su propio dibujo.
+El sol atraviesa las hojas al mirar hacia él. La copa se oscurece según cuánto follaje atraviesa la luz hasta cada hoja, y recibe además la sombra de las casas y de los otros árboles. Para volver a las masas redondas, abrir la visita con `?sinDetalle=follaje`. Con «Bajo» elegido a mano quedan las ramas, sin hojas recortadas. Sin ellas, el ramaje llega hasta el pie del árbol. En mínimo y clásico se omiten los dos pasos. Las palmas y los jardines modelados como parte de los hitos conservan su propio dibujo.
 
-[Antes](capturas/copas/1772-patio-antes.webp) · [Después](capturas/copas/1772-patio-despues.webp). Patio de 1772 en color, cámara orbital sobre x −24, z 111, distancia 40, yaw 0,12 y pitch 0,58.
+El ramaje a media distancia: [antes](capturas/copas/1772-patio-antes.webp) · [después](capturas/copas/1772-patio-despues.webp), del #1074 y con los datos anteriores al release del 30 de diciembre de 2026. Patio de 1772 en color, cámara orbital sobre x −24, z 111, distancia 40, yaw 0,12 y pitch 0,58.

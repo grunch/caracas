@@ -8,7 +8,8 @@
  *   20 triángulos y sin tronco (cuando el árbol mide pocos píxeles: distanciaDeDetalle). `actualizar` prende, de
  *   cada grupo, la que toca: ninguna si en la época que se mira no vive, o si es monte y se mira en tinta.
  *   three.js saltea además los grupos que quedan fuera de la vista. En el mapa de sombras las dos tiran con la
- *   copa simple (userData.geometriaDeSombra) y, en modo liviano, solo cerca de la cámara (userData.sombraCorta).
+ *   copa simple, la de cerca con una lámina como tronco (userData.geometriaDeSombra), y, en modo liviano, solo cerca
+ *   de la cámara (userData.sombraCorta).
  * - Follaje con sombra fría, medios verdes y puntas al sol. En tinta, papel
  *   con la sombra rayada y el contorno a pluma (specs/04).
  * - Comparte con la ciudad los uniforms de tinta/color, la ola, las épocas y el relieve (ciudad.U): se
@@ -312,7 +313,7 @@ const FRAGMENTO = /* glsl */ `
     verde *= .85 + .3 * fract(vSemilla * .618);
     if (vParte < .5) verde *= 1. - .5 * vCerca;
     vec3 madera = mix(vec3(.05,.037,.029), vec3(.25,.19,.14), luz);
-    // en las fotos de 1880, 1900 y 1903 hay troncos oscuros y otros casi blancos
+    // en las fotos de hacia 1900 y 1903 hay troncos oscuros y otros casi blancos
     madera = mix(madera, mix(vec3(.1,.095,.085), vec3(.46,.43,.375), luz), .7 * smoothstep(.55, 1., fract(vSemilla * .271)));
     vec3 enColor = vParte == 1. ? madera : verde;
     // De lejos el contraste entre caras se pierde antes de que empiece a parpadear.
