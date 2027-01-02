@@ -51,10 +51,10 @@ async function tomar(p, v, n) {
   await ponerCamara(p, v)
   await esperarDetalle(p).catch(() => {})
   for (let i = 0; i < 4; i++) { await p.evaluate(() => window.lab.pedirCuadro(6)); await p.waitForTimeout(250) }
-  const hojas = await p.evaluate(() => { const m = window.lab.arboles.getObjectByName('follaje'); return m?.visible ? m.count : 0 })
+  const [hojas, medias] = await p.evaluate(() => ['follaje', 'follaje-medio'].map((n) => window.lab.arboles.getObjectByName(n)).map((m) => (m?.visible ? m.count : 0)))
   const archivo = `${v.año}-${n}-${v.nombre}.png`
   await p.screenshot({ path: `${salida}/${archivo}` })
-  console.log(archivo, 'árboles con hojas:', hojas, JSON.stringify(v.vista))
+  console.log(archivo, 'árboles con la copa entera:', hojas, 'y con la media:', medias, JSON.stringify(v.vista))
   return hojas
 }
 

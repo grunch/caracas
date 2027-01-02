@@ -248,7 +248,7 @@ test('en color el rincón se oscurece gradualmente, sin halos en siluetas ni man
 
 // Por software el visor se queda con la copa de siempre (src/graficos/vegetacion.js) y el CI nunca pediría las hojas. Esta
 // página vacía, con un solo árbol y sus sombras, es lo único que compila ahí esos shaders.
-test('las hojas de un árbol que se tiene al lado compilan, se ven y dejan el cuadro sano', async ({ page }) => {
+test('las hojas de un árbol cercano compilan, se ven y dejan el cuadro sano, al lado y a media distancia', async ({ page }) => {
   const errores = []
   page.on('pageerror', (e) => errores.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error' || /^Sin (ramas|hojas)/.test(m.text())) errores.push(m.text().slice(0, 400)) })
@@ -287,12 +287,12 @@ test('las hojas de un árbol que se tiene al lado compilan, se ven y dejan el cu
     const copaDeSiempre = colores(cuadro(14))
     while (!arboles.getObjectByName('follaje')) { await new Promise((ok) => setTimeout(ok, 30)); cuadro(14) }
     const conHojas = colores(cuadro(14))
-    const follaje = arboles.getObjectByName('follaje')
-    const ramaje = arboles.getObjectByName('ramaje')
-    const alLado = { hojas: follaje?.count, ramas: ramaje?.count }
-    cuadro(45)
+    /** Cuántos árboles dibuja cada malla en el último cuadro. */
+    const mallas = () => Object.fromEntries(['follaje', 'follaje-medio', 'ramaje'].map((n) => [n, arboles.getObjectByName(n)]).map(([n, m]) => [n, m.visible ? m.count : 0]))
+    const alLado = mallas()
+    const deLejos = colores(cuadro(45))
     return {
-      alLado, aMediaDistancia: { hojas: follaje?.visible, ramas: ramaje?.count },
+      alLado, aMediaDistancia: mallas(), medio: deLejos.filter((c) => c !== deLejos.at(-1)).length / deLejos.length, negrosDeLejos: deLejos.filter((c) => c === 0).length,
       cubre: conHojas.filter((c) => c !== conHojas.at(-1)).length / conHojas.length, // la esquina de arriba es cielo
       cambia: conHojas.filter((c, i) => c !== copaDeSiempre[i]).length / conHojas.length,
       negros: conHojas.filter((c) => c === 0).length,
@@ -301,7 +301,10 @@ test('las hojas de un árbol que se tiene al lado compilan, se ven y dejan el cu
     }
   })
   expect(errores).toEqual([])
-  expect(arbol).toMatchObject({ error: 0, rotos: 0, negros: 0, alLado: { hojas: 1, ramas: 0 }, aMediaDistancia: { hojas: false, ramas: 1 } })
+  expect(arbol).toMatchObject({ error: 0, rotos: 0, negros: 0, negrosDeLejos: 0 })
+  expect(arbol.alLado).toEqual({ follaje: 1, 'follaje-medio': 0, ramaje: 0 })
+  expect(arbol.aMediaDistancia).toEqual({ follaje: 0, 'follaje-medio': 1, ramaje: 0 })
+  expect(arbol.medio).toBeGreaterThan(0.01)
   expect(arbol.sombras).toBeGreaterThan(0)
   expect(arbol.cubre).toBeGreaterThan(0.1)
   expect(arbol.cambia).toBeGreaterThan(0.1)
