@@ -1,7 +1,8 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { PerspectiveCamera } from 'three'
+import { BoxGeometry, PerspectiveCamera } from 'three'
+import { crearDetalle } from '../../src/tranvias-mov/detalle.js'
 import { crearCapaTranvias, MARCOS_TRANVIAS } from '../../src/tranvias-mov/capa.js'
 import { planDeViaje, estadoQuieto } from '../../src/tranvias-mov/movimiento.js'
 import { rutasConTranvia } from '../../src/tranvias-mov/servicio.js'
@@ -14,11 +15,12 @@ const SRC = fileURLToPath(new URL('../../src/', import.meta.url))
 const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
 const [E1843, E1889, E1911, E1936] = [2, 3, 4, 5]
 
+const abierto = () => ({ Coche: new BoxGeometry(), Frente: new BoxGeometry() })
 function capa(opciones = {}) {
   const pedidos = []
   let t = opciones.t ?? 500
   const c = crearCapaTranvias({
-    coords, suelo: () => 0, pedirCuadro: (n) => pedidos.push(n), reloj: () => t, ...opciones,
+    coords, suelo: () => 0, pedirCuadro: (n) => pedidos.push(n), reloj: () => t, detalle: crearDetalle({ cargar: opciones.cargar ?? (async () => abierto()) }), ...opciones,
   })
   return { c, pedidos, avanzar: (dt) => { t += dt } }
 }
@@ -75,7 +77,19 @@ describe('capa de tranvías (#735)', () => {
     expect(c.estado().tranvias.find((t) => t.ruta === ruta.id).enVista).toBe(true)
   })
 
-  test('quien camina lo llama: viene, para junto a él y, a bordo, el coche y la vista usan la misma hora', () => {
+  test('no se ofrece subir hasta que bajó el coche con asientos', async () => {
+    let llega
+    const { c } = capa({ cargar: () => new Promise((ok) => { llega = ok }) })
+    c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    const v = c.estado().tranvias.find((t) => t.vehiculos[0].opacidad > 0.95).vehiculos[0]
+    expect(tranviasAPie().coches(v)).toEqual([])
+    expect(llega, 'quien se acerca lo pide, aunque esté de espaldas').toBeTypeOf('function')
+    llega(abierto())
+    await new Promise((ok) => setTimeout(ok))
+    expect(tranviasAPie().coches(v)).toHaveLength(1)
+  })
+
+  test('quien camina lo llama: viene, para junto a él y, a bordo, el coche y la vista usan la misma hora', async () => {
     const { c, avanzar } = capa()
     const ruta = rutasConTranvia(E1911)[0]
     const cuadro = () => c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
@@ -88,6 +102,7 @@ describe('capa de tranvías (#735)', () => {
     expect(via.falta).toBe(null)
     a.llamar(yo)
     expect(a.viaCerca(yo).falta).toBeGreaterThan(1)
+    await new Promise((ok) => setTimeout(ok))
     for (let k = 0; k < 40 * 20; k++) { avanzar(1 / 20); cuadro() }
     const coche = a.coches(yo).find((x) => x.ruta === via.ruta)
     expect(Math.hypot(coche.marco.x - yo.x, coche.marco.z - yo.z)).toBeLessThan(0.3)

@@ -98,5 +98,12 @@ export function crearDetalle({ U = {}, liviano = false, pedirCuadro = () => {}, 
     }
   }
 
-  return { grupo, empezar, poner, terminar }
+  /** Si ya hay un coche con asientos que mostrar; si no, lo pide. */
+  function listo() {
+    if (lista('media') || lista('cerca')) return true
+    pedir('media')
+    return false
+  }
+
+  return { grupo, empezar, poner, terminar, listo }
 }

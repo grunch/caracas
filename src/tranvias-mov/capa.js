@@ -265,9 +265,9 @@ export function crearCapaTranvias({
     return { x: p.x, y, z: p.z, rumbo: v.rumbo, f: f.toArray(), u: u.toArray(), s: s.toArray() }
   }
 
-  /** Los coches que se ven enteros y están a menos de `hasta` metros. */
+  /** Los coches que se ven enteros y están a menos de `hasta` metros. Ninguno hasta que baja el modelo abierto: el sencillo no tiene asientos. */
   const cochesCerca = ({ x, z }, hasta = 30) => electricos()
-    .filter((c) => c.mundo[0]?.entero > 0.9 && Math.hypot(c.mundo[0].x - x, c.mundo[0].z - z) < hasta)
+    .filter((c) => c.mundo[0]?.entero > 0.9 && Math.hypot(c.mundo[0].x - x, c.mundo[0].z - z) < hasta && detalle.listo())
     .map((c) => ({ ruta: c.ruta.id, marco: marcoDe(c.ruta.id) }))
 
   /** La vía más cercana donde el tranvía puede parar: { ruta, dist, x, z, falta }. `falta`: metros para que llegue, si viene. */
@@ -294,6 +294,7 @@ export function crearCapaTranvias({
   function llamar(punto) {
     const via = viaMasCerca(punto)
     if (!via) return
+    detalle.listo() // que baje mientras viene
     const plan = planes.get(via.ruta)
     const r = relojDe(via.ruta)
     propios.set(via.ruta, parada(plan, arrimar(plan, r, via.s), via.s))

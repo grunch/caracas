@@ -113,7 +113,7 @@ export function crearModoAPie({ camera, lienzo, ventana = globalThis, cam, coord
     }
     asiento = puestoAntes = null
     if (v.bajada) estado = { ...estado, ...v.bajada }
-    else despejar()
+    despejar() // también al bajar: entre la tecla y este cuadro pudo llegar la planta de un hito
     alza = pisada.alzaEn(estado.x, estado.z)
     saltar(desde, rumboAntes)
     return false

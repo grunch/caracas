@@ -372,10 +372,10 @@ test.each(['blur', 'lostpointercapture', 'pointercancel'])('al recibir %s se det
 
 describe('a pie y en tranvía', () => {
   const marco = (x = 0, rumbo = 0) => ({ x, y: 100, z: 20, rumbo, f: [Math.cos(rumbo), 0, Math.sin(rumbo)], u: [0, 1, 0], s: [-Math.sin(rumbo), 0, Math.cos(rumbo)] })
-  function conTranvia() {
+  function conTranvia(mas = {}) {
     const coche = { marco: marco() }
     ofrecerTranvias({ coches: () => [{ ruta: 'r', marco: coche.marco }], marcoDe: () => coche.marco, viaCerca: () => null, llamar() {}, llevar() {} })
-    return { ...armar({ x: 0, z: 23 }), coche }
+    return { ...armar({ x: 0, z: 23, ...mas }), coche }
   }
   const seguir = (modo, s) => { for (let k = 0; k < s * 30; k++) modo.update(1 / 30) }
 
@@ -399,6 +399,22 @@ describe('a pie y en tranvía', () => {
     expect(modo.enTranvia).toBe(false)
     expect(camera.position.y).toBeCloseTo(101.6)
     expect(modo.estado.x).toBeGreaterThan(20)
+    ofrecerTranvias(null)
+  })
+
+  test('si al bajar acaba de llegar la planta de un hito justo ahí, no queda adentro', () => {
+    let plantas = []
+    const { modo, tecla } = conTranvia({ hitos: () => plantas })
+    modo.entrar()
+    modo.update(1 / 30)
+    tecla('keydown', 'KeyE')
+    seguir(modo, 1)
+    tecla('keydown', 'KeyE')
+    plantas = [{ nace: 1, muere: 0, planta: [[[-8, 20.5], [8, 20.5], [8, 26], [-8, 26]]] }]
+    modo.update(1 / 30)
+    const { x, z } = modo.estado
+    expect(modo.enTranvia).toBe(false)
+    expect(Math.abs(x) < 8 && z > 20.5 && z < 26).toBe(false)
     ofrecerTranvias(null)
   })
 

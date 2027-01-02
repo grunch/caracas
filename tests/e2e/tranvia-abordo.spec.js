@@ -12,13 +12,20 @@ test('a pie en 1911: E sube al tranvía, la cámara va a bordo y E baja junto a 
   await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo)
   await page.evaluate(() => { window.lab.levantar(true); window.lab.ciudad.U.uOla.value = 1e5; window.lab.lineaDeTiempo.elegir(4) })
   await page.waitForFunction(() => window.lab.tranvias?.epoca === 4 && window.lab.ciudad.U.uOlaEpoca.value >= 9000, null, { timeout: 120000 })
+  // el coche quedó donde se lo fijó: después de dos cuadros no se movió
+  const quieto = () => expect.poll(() => page.evaluate(async () => {
+    const donde = () => { const v = window.lab.tranvias.tranvias[0].vehiculos[0]; return `${v.x} ${v.z}` }
+    const antes = donde()
+    for (let k = 0; k < 3; k++) { window.lab.pedirCuadro(2); await new Promise((ok) => requestAnimationFrame(ok)) }
+    return donde() === antes
+  }), { timeout: 30000 }).toBe(true)
   // el coche, fijo en el arranque, y la cámara del mapa encima: se entra a pie junto a él
   await page.evaluate(() => {
     const { lab } = window
     lab.fijarTranvia(lab.tranvias.tranvias[0].ruta, 2)
     lab.pedirCuadro(5)
   })
-  await page.waitForTimeout(1000)
+  await quieto()
   await page.evaluate(() => {
     const v = window.lab.tranvias.tranvias[0].vehiculos[0]
     window.lab.cam.jump({ x: v.x - 2.6 * Math.sin(v.rumbo), z: v.z + 2.6 * Math.cos(v.rumbo), dist: 60, yaw: 0, pitch: 0.9 })
@@ -48,7 +55,7 @@ test('a pie en 1911: E sube al tranvía, la cámara va a bordo y E baja junto a 
   await expect.poll(async () => { const v = await vista(); return Math.hypot(v.x - antes.x, v.z - antes.z) }, { timeout: 60000 }).toBeGreaterThan(3)
   await expect.poll(async () => (await vista()).alCoche, { timeout: 60000 }).toBeLessThan(3)
   await fijar(2)
-  await page.waitForTimeout(1000)
+  await quieto()
   await accion.click()
   await expect.poll(() => page.evaluate(() => window.lab.aPie.enTranvia), { timeout: 60000 }).toBe(false)
   await expect.poll(alturaSobreLaCalle, { timeout: 60000 }).toBeLessThan(2)

@@ -59,7 +59,7 @@ Solo a pie y en 1911. El aviso ofrece lo que se puede hacer desde donde estás:
 - **Lejos de la vía:** dice a cuánto pasa y hacia dónde.
 - **A menos de 9 m de la vía:** «Parar el tranvía aquí». Si el coche está a más de 160 m, o ya pasó, aparece a 70 m; si no,
   sigue desde donde está. Frena, espera 20 segundos y continúa.
-- **A menos de 3 m del coche:** «Subir al tranvía», parado o en marcha.
+- **A menos de 3 m del coche:** «Subir al tranvía», parado o en marcha, cuando ya bajó el modelo con asientos.
 - **A bordo:** se mira arrastrando, `A` y `D` cambian entre los seis puestos libres y se baja en cualquier momento.
 
 `E` hace la acción del aviso; en el teléfono se tocan los botones. No para en los últimos 50 m de la línea, donde el plano
