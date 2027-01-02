@@ -51,6 +51,9 @@ function materialDe(matrices,U) {
         }
       }
     `)
+    // Los dos bloques se insertan tras lights_fragment_end. Insertar la sombra
+    // primero deja el aporte directo de la piel antes de atenuar la luz solar.
+    sombraDelPaseo(shader,U)
     shader.fragmentShader='varying float matePaseo, pielPaseoFrag;\n'+shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>','float roughnessFactor=matePaseo;')
       .replace('#include <lights_fragment_end>',/* glsl */`$&
@@ -59,11 +62,10 @@ function materialDe(matrices,U) {
         #if NUM_DIR_LIGHTS > 0
           float entrada=dot(normal,directionalLights[0].direction);
           float borde=1.-smoothstep(.0,.83,abs(entrada));
-          reflectedLight.indirectDiffuse+=pielPaseoFrag*diffuseColor.rgb*
+          reflectedLight.directDiffuse+=pielPaseoFrag*diffuseColor.rgb*
             directionalLights[0].color*vec3(.116,.086,.068)*borde;
         #endif
       `)
-    sombraDelPaseo(shader,U)
   }
   return material
 }
