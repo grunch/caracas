@@ -28,7 +28,9 @@ El tronco tenía 1,1 m de ancho al pie en un árbol de 3,7 m de radio. Ahora sig
 
 En esas copas se ve entre 9 y 41 % de cielo. La del modelo, medida igual, deja ver entre 15 y 26 %. En la [plaza hacia 1900](../fuentes/imagenes/1900-monedas-plaza-bolivar/ficha.json) y en la [panorámica de 1903](../fuentes/imagenes/1903-commons-panoramica-de-caracas/ficha.json) hay troncos claros junto a otros oscuros: la corteza va de oscura a clara según la semilla del árbol. Ninguna ficha identifica la especie.
 
-En la visita en color, los árboles cercanos a la cámara ganan detalle en dos pasos. Los dos viajan en un módulo que se pide al acercarse ([bosque-cerca.js](../src/graficos/bosque-cerca.js)). Si la descarga falla queda la copa anterior.
+### Al acercarse
+
+En la visita en color, los árboles cercanos a la cámara ganan detalle en dos pasos. Los dos viajan en un módulo que se pide al acercarse ([bosque-cerca.js](../src/graficos/bosque-cerca.js)). Si la descarga falla queda la copa anterior y se vuelve a pedir a los 15 segundos.
 
 | Paso | Distancia | Qué se dibuja | Triángulos por ejemplar | Máximo |
 |---|---:|---|---:|---:|
