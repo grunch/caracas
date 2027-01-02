@@ -63,15 +63,14 @@ test('el acabado está prendido: la escena pasa por su textura y llega a la pant
   expect(medidas.claro).toBeGreaterThan(150) // la pantalla no queda en negro: el papel del plano llega al canvas
 
   // la luz de la escena y el uniform de los shaders apuntan igual, a 21,7° sobre el horizonte en la visita
-  // física (#1073). La copa y sus ramas reciben el mismo sol que las casas.
+  // física (#1073). La copa recibe el mismo sol que las casas.
   await page.waitForFunction(() => window.lab.arboles)
   const sol = await page.evaluate(() => {
     const { scene, ciudad, arboles } = window.lab
     const luz = scene.children.find((o) => o.isDirectionalLight)
-    const ramaje = arboles.getObjectByName('ramaje')
     return {
       luz: luz.position.clone().normalize().toArray(), uniforme: ciudad.U.uSol.value.toArray(),
-      compartido: [arboles, ramaje].every(m => m.material.uniforms.uSol === ciudad.U.uSol),
+      compartido: arboles.material.uniforms.uSol === ciudad.U.uSol, // el de las ramas y las hojas: tests/unit/bosque-cerca-eleccion.test.js
     }
   })
   for (let i = 0; i < 3; i++) expect(sol.luz[i]).toBeCloseTo(sol.uniforme[i], 6)
@@ -245,4 +244,65 @@ test('en color el rincón se oscurece gradualmente, sin halos en siluetas ni man
     expect(Math.abs(cerca - lejos)).toBeLessThan(2)
     expect(Math.abs(medio - lejos)).toBeLessThan(2)
   }
+})
+
+// Por software el visor se queda con la copa de siempre (src/graficos/vegetacion.js) y el CI nunca pediría las hojas. Esta
+// página vacía, con un solo árbol y sus sombras, es lo único que compila ahí esos shaders.
+test('las hojas de un árbol que se tiene al lado compilan, se ven y dejan el cuadro sano', async ({ page }) => {
+  const errores = []
+  page.on('pageerror', (e) => errores.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error' || /^Sin (ramas|hojas)/.test(m.text())) errores.push(m.text().slice(0, 400)) })
+  await page.route('**/prueba-arbol', (ruta) => ruta.fulfill({ contentType: 'text/html', body: '<body></body>' }))
+  await page.goto('/prueba-arbol')
+  const arbol = await page.evaluate(async () => {
+    const { WebGLRenderer, Scene, PerspectiveCamera, Color } = await import('/node_modules/three/build/three.module.js')
+    const [{ crearArboles }, { ampliarBosque }, { atlasDeVisita }, { crearCoords }, { crearMaterialCiudad }, { crearAcabado }] = await Promise.all([
+      import('/src/arboles.js'), import('/src/graficos/vegetacion.js'), import('/src/graficos/atlas-visita.js'), import('/src/coords.js'), import('/src/material.js'), import('/src/acabado.js')])
+    const [ancho, alto, plaza] = [240, 180, [500, 500]]
+    const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza }, metro: 0.5, mapa: null })
+    U.uColor.value = 1
+    U.uOla.value = 1e5 // en pie
+    const datos = { n: 1, x: Uint16Array.of(500), y: Uint16Array.of(500), radio: Float32Array.of(4), nace: new Uint16Array(1), muere: new Uint16Array(1), silvestre: new Uint8Array(1) }
+    const arboles = crearArboles({ datos, coords: crearCoords({ ancho: 1000, alto: 1000, metro: 0.5, plaza }), U })
+    ampliarBosque(arboles, false, atlasDeVisita(true, () => {}).bosque) // con el acabado de la visita, como en la ciudad
+    const scene = new Scene()
+    scene.background = new Color(0x4060ff)
+    scene.add(arboles)
+    const camera = new PerspectiveCamera(55, ancho / alto, 0.1, 500)
+    const renderer = new WebGLRenderer()
+    renderer.setSize(ancho, alto)
+    const acabado = crearAcabado({ renderer, scene, camera, U, vista: () => ({ dist: 14, y: 0 }), ajustes: { sombras: 512, grano: false, contorno: true } })
+    const gl = renderer.getContext()
+    function cuadro(distancia) {
+      camera.position.set(0, 3, distancia)
+      camera.lookAt(0, 6, 0)
+      camera.updateMatrixWorld()
+      arboles.actualizar({ camara: camera, color: 1, altoPx: alto, epocas: [1, 1] })
+      acabado.dibujar()
+      const px = new Uint8Array(ancho * alto * 4)
+      gl.readPixels(0, 0, ancho, alto, gl.RGBA, gl.UNSIGNED_BYTE, px)
+      return px
+    }
+    const colores = (px) => Array.from({ length: ancho * alto }, (_, i) => (px[4 * i] << 16) | (px[4 * i + 1] << 8) | px[4 * i + 2])
+    const copaDeSiempre = colores(cuadro(14))
+    while (!arboles.getObjectByName('follaje')) { await new Promise((ok) => setTimeout(ok, 30)); cuadro(14) }
+    const conHojas = colores(cuadro(14))
+    const follaje = arboles.getObjectByName('follaje')
+    const ramaje = arboles.getObjectByName('ramaje')
+    const alLado = { hojas: follaje?.count, ramas: ramaje?.count }
+    cuadro(45)
+    return {
+      alLado, aMediaDistancia: { hojas: follaje?.visible, ramas: ramaje?.count },
+      cubre: conHojas.filter((c) => c !== conHojas.at(-1)).length / conHojas.length, // la esquina de arriba es cielo
+      cambia: conHojas.filter((c, i) => c !== copaDeSiempre[i]).length / conHojas.length,
+      negros: conHojas.filter((c) => c === 0).length,
+      error: gl.getError(), rotos: renderer.info.programs.filter((p) => p.diagnostics && !p.diagnostics.runnable).length,
+      sombras: acabado.estado.cuadrosDeSombra,
+    }
+  })
+  expect(errores).toEqual([])
+  expect(arbol).toMatchObject({ error: 0, rotos: 0, negros: 0, alLado: { hojas: 1, ramas: 0 }, aMediaDistancia: { hojas: false, ramas: 1 } })
+  expect(arbol.sombras).toBeGreaterThan(0)
+  expect(arbol.cubre).toBeGreaterThan(0.1)
+  expect(arbol.cambia).toBeGreaterThan(0.1)
 })

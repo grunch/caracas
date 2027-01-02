@@ -1,0 +1,143 @@
+// Qué árboles cercanos llevan ramas y hojas (src/graficos/bosque-cerca.js), y que en el shader cedan las masas de esos mismos.
+import { afterEach, describe, test, expect, vi } from 'vitest'
+import { Matrix4, PerspectiveCamera, InstancedMesh, InstancedBufferAttribute, BoxGeometry, Vector3 } from 'three'
+import { ampliarBosque } from '../../src/graficos/vegetacion.js'
+import * as bosqueCerca from '../../src/graficos/bosque-cerca.js'
+import { crearArboles } from '../../src/arboles.js'
+
+const pedir = async () => bosqueCerca
+const SUELO = 900 // m: la altura del terreno bajo los árboles
+const DE_PIE = [0, SUELO + 1.6, 0]
+/** Espera a que lleguen las ramas y las hojas mirando desde ahí, y da por dibujado el cuadro que las compila. */
+async function llego(b, vista, hasta = 'follaje') {
+  await vi.waitFor(() => { b.mirar(vista); expect(b.de(hasta)).toBeDefined() }, { timeout: 4000 })
+  b.de('follaje')?.onBeforeRender({ getRenderTarget: () => ({ samples: 4 }) })
+  b.mirar(vista)
+}
+
+/** Árboles en fila hacia −z, a esas distancias del origen y en ese orden; cada uno lleva su número en la semilla. */
+function bosque(distancias, { liviano = false, acabado, r = 3, ...opciones } = {}) {
+  const n = distancias.length
+  const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
+  const cerca = new InstancedMesh(new BoxGeometry(), grupo.material, n)
+  const a = new InstancedBufferAttribute(new Float32Array(n * 4), 4)
+  cerca.geometry.setAttribute('aArbol', a)
+  distancias.forEach((d, i) => { cerca.setMatrixAt(i, new Matrix4().makeScale(r, r, r).setPosition(0, 0, -d)); a.setXYZW(i, 1, 0, i, 0) })
+  grupo.userData.grupos = [{ cerca, caja: { x0: -r, x1: r, z0: -Math.max(...distancias), z1: -Math.min(...distancias), y0: SUELO, y1: SUELO + 3 * r } }]
+  grupo.actualizar = () => n
+  grupo.material.uniforms.uEpocaA = undefined // sin línea de tiempo
+  ampliarBosque(grupo, liviano, acabado, { pedir, ...opciones })
+  const mirar = ({ desde = DE_PIE, color = 1 } = {}) => {
+    const camara = new PerspectiveCamera()
+    camara.position.set(...desde)
+    camara.updateMatrixWorld()
+    grupo.actualizar({ camara, color, altoPx: 800, alturaEn: () => SUELO })
+  }
+  const de = (nombre) => grupo.getObjectByName(nombre)
+  /** Lo que dibuja una malla: [metros hacia −z, número del árbol] de cada instancia. */
+  const lleva = (nombre) => {
+    const m = de(nombre)
+    return Array.from({ length: m.visible ? m.count : 0 }, (_, k) => [-m.instanceMatrix.array[16 * k + 14], m.geometry.attributes.aArbol.getZ(k)])
+  }
+  return { grupo, cerca, mirar, de, lleva, uniforms: grupo.material.uniforms }
+}
+
+/** `cercaDe` del vértice (cuánto ceden las masas de un árbol a `d` metros): su cuerpo corre igual en JS. */
+function cedeA(d, { vertexShader, uniforms }, color = 1) {
+  const cuerpo = vertexShader.match(/float cercaDe\(vec3 pie\) \{([\s\S]*?)\n {2}\}/)[1]
+  const smoothstep = (a, b, x) => {
+    if (!(a < b)) throw new Error('smoothstep con los bordes iguales: en GLSL no está definido')
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+  }
+  return new Function('pie', 'uColor', 'uOjoCerca', 'uAlcanceCerca', 'smoothstep', 'distance', cuerpo)(
+    new Vector3(0, SUELO, -d), color, uniforms.uOjoCerca.value, uniforms.uAlcanceCerca.value, smoothstep, (p, q) => p.distanceTo(q))
+}
+
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
+
+describe('qué árboles llevan hojas', () => {
+  test('los más próximos a la cámara, cada juego en su árbol y con su semilla, y se suben de nuevo al caminar', async () => {
+    const b = bosque([530, 508, 590, 640])
+    await llego(b, { desde: [0, SUELO + 1.6, -500] })
+    expect(b.lleva('follaje')).toEqual([[508, 1], [530, 0]])
+    expect(b.lleva('ramaje')).toEqual([[530, 0], [590, 2]]) // el de 8 m ya tiene todas sus hojas; el de 140, lejos
+    const subidas = () => ['follaje', 'ramaje'].flatMap((n) => [b.de(n).instanceMatrix.version, b.de(n).geometry.attributes.aArbol.version])
+    const antes = subidas()
+    b.mirar({ desde: [0, SUELO + 1.6, -575] })
+    expect(b.lleva('follaje')).toEqual([[590, 2]])
+    subidas().forEach((version, k) => expect(version).toBeGreaterThan(antes[k]))
+  })
+
+  test.each([
+    ['a pie', [39.9, 8, 23.9, 24.2, 31, 41], DE_PIE],
+    ['desde un balcón', [22, 30, 39], [0, SUELO + 10, 0]],
+    ['en un monte tupido', Array.from({ length: 60 }, (_, i) => 5 + ((i * 7) % 60) * 0.5), DE_PIE],
+  ])('%s: las masas que ceden en el shader son las de los árboles con hojas, y solo los que ceden del todo van sin ramaje', async (_, distancias, desde) => {
+    const b = bosque(distancias)
+    await llego(b, { desde })
+    const numeros = (nombre) => b.lleva(nombre).map(([, i]) => i).sort((p, q) => p - q)
+    const conCesion = (criterio) => distancias.flatMap((d, i) => (criterio(cedeA(d, b.grupo.material)) ? [i] : []))
+    expect(numeros('follaje')).toEqual(conCesion((c) => c > 0))
+    expect(numeros('ramaje')).toEqual(conCesion((c) => c < 1))
+    expect(numeros('follaje').length).toBeLessThanOrEqual(bosqueCerca.FOLLAJE.limite)
+  })
+
+  test('al acostar la ciudad se apagan las hojas y las masas recuperan su lugar', async () => {
+    const b = bosque([3008]), desde = [0, SUELO + 1.6, -3000]
+    Object.assign(b.uniforms, { uOla: { value: 1e5 }, uAnchoOla: { value: 260 } })
+    await llego(b, { desde })
+    expect(b.lleva('follaje')).toHaveLength(1)
+    b.uniforms.uOla.value = 3200 // el frente pasa por aquí: el suelo del shader ya no es el del terreno
+    b.mirar({ desde })
+    expect(b.lleva('follaje')).toEqual([])
+    expect(cedeA(3008, b.grupo.material)).toBe(0)
+  })
+
+  test('al pasar a tinta las hojas se recogen con el color y se dejan de dibujar cuando ya no miden nada', async () => {
+    const b = bosque([8])
+    await llego(b)
+    const ceden = [1, 0.8, 0.5, 0.36, 0.35, 0].map((color) => {
+      b.mirar({ color })
+      const cede = cedeA(8, b.grupo.material, color)
+      expect(b.de('follaje').visible).toBe(cede > 0)
+      return cede
+    })
+    expect(ceden[0]).toBe(1)
+    for (let k = 1; k < 5; k++) expect(ceden[k]).toBeLessThan(ceden[k - 1])
+  })
+})
+
+describe('cuándo se piden y cómo se arman', () => {
+  test.each([
+    ['desde el aire', { desde: [0, SUELO + 400, 0] }],
+    ['en tinta', { color: 0 }],
+    ['con el grupo sin dibujar de cerca', {}, (b) => { b.cerca.visible = false }],
+  ])('%s no se baja el módulo', (_, vista, preparar = () => {}) => {
+    const pedidos = vi.fn(pedir), b = bosque([8], { pedir: pedidos })
+    preparar(b)
+    b.mirar(vista)
+    expect(pedidos).not.toHaveBeenCalled()
+  })
+
+  test.each([['en liviano', { liviano: true }, ''], ['con ?sinDetalle=follaje', {}, '?sinDetalle=follaje'], ['con ?detalleZona=0', {}, '?detalleZona=0'], ['en la compilación de retirada', {}, '', 'apagado']])(
+    '%s quedan las ramas y las masas no ceden el lugar', async (_, opciones, search, modo) => {
+      vi.stubGlobal('location', { search })
+      vi.stubEnv('VITE_DETALLE', modo)
+      const b = bosque([8], opciones)
+      await llego(b, {}, 'ramaje')
+      expect(b.de('follaje')).toBeUndefined()
+      expect(b.lleva('ramaje')).toEqual([[8, 0]])
+      expect(cedeA(8, b.grupo.material)).toBe(0)
+    })
+
+  test('las dos mallas reciben el acabado una sola vez y comparten los uniforms del bosque', async () => {
+    const b = bosque([8], { acabado: (m) => { m.fragmentShader = `// acabado\n${m.fragmentShader}` } })
+    await llego(b)
+    for (const { material, frustumCulled } of [b.de('ramaje'), b.de('follaje')]) {
+      expect(material.fragmentShader.split('// acabado')).toHaveLength(2)
+      for (const u of ['uOjoCerca', 'uAlcanceCerca', 'uColor', 'uSol']) expect(material.uniforms[u]).toBe(b.uniforms[u])
+      expect(frustumCulled).toBe(false) // three.js calcula su esfera una sola vez, con los primeros árboles
+    }
+  })
+})

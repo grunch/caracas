@@ -773,3 +773,16 @@ it('la firma abre sin red y toma la foto actual al volver la conexión',async()=
   red.archivos[ruta]='nueva'
   expect((await servidor.responder(pedido(ruta))).cuerpo).toBe('nueva')
 })
+
+it('conserva dos versiones de la ropa precargada y los datos verificados al volver sin red', async () => {
+  const ropa = ['assets/ropa-01234567.js', 'assets/ropa-89abcdef.js']
+  const red = redFalsa({ ...publicado('aaa'), [ropa[0]]: 'anterior', [ropa[1]]: 'actual' })
+  const servidor = crearServidor({ huellaDe: huellaFalsa, caches: cachesFalsas(), pedir: red.pedir, raiz })
+  const urls = [...ropa, 'datos/ciudad.pak', 'datos/desconocido.bin'].map(ruta => pedido(ruta).url)
+  expect(await servidor.guardarLoBajado(urls)).toBe(3)
+  red.caida = true
+  for (const ruta of [...ropa, 'datos/ciudad.pak'])
+    expect((await servidor.responder(pedido(ruta))).cuerpo).toBe(red.archivos[ruta])
+  expect(await servidor.responder(pedido('datos/desconocido.bin'))).toBeNull()
+  expect(red.pedidos).toHaveLength(4)
+})
