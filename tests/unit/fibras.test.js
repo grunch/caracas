@@ -15,7 +15,9 @@ test('la tierra, los palos, las cestas y la lona varían en metros y solo en Alt
   const m=fuente()
   expect(m.defines.FIBRAS_MERCADO).toBe(1)
   expect(m.fragmentShader).toContain('fibraLocal(base,n,variacion,oclusion)')
-  expect(m.fragmentShader).toContain('directa+=trasluz')
+  expect(m.fragmentShader).not.toContain('directa+=trasluz')
+  expect(m.fragmentShader).toContain('difusa+=base*.96*.31831*trasluz')
+  expect(m.fragmentShader).not.toContain('abs(vAlto-1.08)')
   expect(m.fragmentShader).toContain('solEn(vMundo,-n)')
   expect(m.fragmentShader).toContain('uDetalleZona>1.5')
   expect(m.fragmentShader).toContain('fwidth')
@@ -25,4 +27,17 @@ test('la comparación retira el trabajo del shader incluso con luz indirecta',()
   const m=fuente('&sinDetalle=fibras')
   expect(m.defines.FIBRAS_MERCADO).toBeUndefined()
   expect(m.fragmentShader).not.toContain('fibraLocal')
+})
+
+test('la veta recorre el eje largo de postes, patas y listones en metros',async()=>{
+  const {maderaLocal}=await import('../../src/graficos/taller.js')
+  const {modelos}=await import('../../src/graficos/modelos/mercado.js')
+  for(const nombre of ['poste','traviesa','tablón','cajón']){
+    const {position,uv}=maderaLocal(modelos[nombre]).attributes
+    const vertical=nombre==='poste'||nombre==='traviesa'
+    for(let i=0;i<position.count;i++){
+      expect(uv.getX(i)).toBeGreaterThan(4)
+      expect(uv.getY(i)).toBeCloseTo(vertical?position.getY(i):position.getX(i),5)
+    }
+  }
 })
