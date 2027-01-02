@@ -2,9 +2,11 @@ import {test,expect} from 'vitest'
 import {Group,Matrix4,PerspectiveCamera,Vector3} from 'three'
 import {crearCoords} from '../../src/coords.js'
 import {crearHabitantes} from '../../src/graficos/habitantes.js'
-import {crearTaller, pieza, recuas, puestosPiloto} from '../../src/graficos/taller.js'
+import {crearMaterialCiudad} from '../../src/material.js'
+import {matrizDeMarco,crearLienzo} from '../../src/hitos/lienzo.js'
+import {armarPuesto,crearTaller, pieza, recuas, puestosPiloto} from '../../src/graficos/taller.js'
 import {modelos} from '../../src/graficos/modelos/mercado.js'
-import {mobiliario,zonas} from '../../src/graficos/comercios.js'
+import {crearMobiliario,mobiliario,zonas} from '../../src/graficos/comercios.js'
 
 test('el puesto vecino mantiene su paso, con caída real y dos densidades',()=>{
   expect(puestosPiloto.map(p=>p.col)).toEqual([-2,-1])
@@ -95,13 +97,56 @@ test('la carga tardía no tapa una época posterior ni se pide en Medio',async()
   expect(t.actualizar(ojo,4)).toBe(null)
   expect(U.uPuestos.value).toBe(0)
 })
-test('los dos puestos no sustituyen los demás ni se duplican en el nivel intermedio',()=>{
-  for(const fino of [false,true]){
-    const datos=mobiliario({aMundo:()=>({x:0,z:0})},zonas[0],2,false,{modelos,fino})
-    expect(datos.indices.length).toBeGreaterThan(6000)
-    expect(datos.indices.reduce((a,b)=>Math.max(a,b),0)).toBeLessThan(datos.posiciones.length/3)
-    expect(datos.posiciones.every(Number.isFinite)).toBe(true)
+test('una sola malla conserva los otros 46 puestos al cruzar los dos niveles',async()=>{
+  const grupo=new Group(), coords={aMundo:()=>({x:0,z:0})}
+  const {U}=crearMaterialCiudad({plano:{ancho:100,alto:100,plaza:[50,50]},metro:1,mapa:null})
+  U.uDetalleZona={value:2}
+  let listo
+  const carga=new Promise(resolve=>{listo=resolve})
+  const params=new URLSearchParams('realismo=1')
+  const muebles=crearMobiliario(grupo,{coords,U,params,pedirCuadro:listo,ampliar:true})
+  const ver=d=>muebles.actualizar({x:-11+d,y:2,z:-4},2)
+  ver(50)
+  const fijos=grupo.getObjectByName('Plaza Bolívar · mobiliario')
+  const inversa=matrizDeMarco({x:0,z:0},zonas[0].eje).invert()
+  function porPuesto(posiciones,indices){
+    const v=new Vector3(), conteo=new Map()
+    for(let i=0;i<indices.length;i+=3){
+      v.fromArray(posiciones,indices[i]*3).applyMatrix4(inversa)
+      const sitio=Math.round(v.x/6.6)+','+Math.round(v.z/8)
+      conteo.set(sitio,(conteo.get(sitio)??0)+1)
+    }
+    return conteo
   }
+  const contar=g=>porPuesto(g.attributes.position.array,g.index.array)
+  const datos=mobiliario(coords,zonas[0],2)
+  const todos=porPuesto(datos.posiciones,datos.indices)
+  expect(todos.size).toBe(48)
+  const resto=new Map(todos)
+  for(const p of puestosPiloto)resto.delete(p.col+',0')
+  expect(contar(fijos.geometry)).toEqual(resto)
+  ver(39)
+  await carga
+  for(const d of [39,17,22,47]){
+    ver(d)
+    expect(grupo.getObjectByName(fijos.name)).toBe(fijos)
+    const pareja=grupo.children.filter(m=>m.name==='Pareja del mercado')
+    expect(pareja).toHaveLength(1)
+    const cuenta=contar(pareja[0].geometry)
+    expect([...cuenta.keys()].sort()).toEqual(['-1,0','-2,0'])
+    const esperado=new Map()
+    if(d<46){
+      const lienzo=crearLienzo()
+      armarPuesto(lienzo.hito({origen:{x:0,z:0}}),{modelos,fino:d<18},1)
+      esperado.set('-2,0',lienzo.datos().indices.length/3)
+      const otro=crearLienzo()
+      armarPuesto(otro.hito({origen:{x:0,z:0}}),{modelos,fino:d<18},0)
+      esperado.set('-1,0',otro.datos().indices.length/3)
+    }else for(const k of cuenta.keys())esperado.set(k,todos.get(k))
+    expect(cuenta).toEqual(esperado)
+  }
+  muebles.liberar()
+  expect(grupo.children).toHaveLength(0)
 })
 
 test('el contador incluye la mesa sin instancias y la recua sin superar seis MiB',async()=>{
