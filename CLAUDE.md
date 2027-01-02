@@ -15,6 +15,7 @@ Sitio estático que levanta en 3D la Caracas de un plano antiguo (base candidata
 - `tools/triaje/` el bot del estándar de calidad de los PRs (`CONTRIBUTING.md § El estándar de calidad`, `specs/09`): revisiones puras en `triaje-lib.mjs`, la API en `triaje.mjs`, umbrales y rutas en `config.json`; lo corre `.github/workflows/calidad.yml`.
 - `tools/guacamayas/` el generador en Python del ave (malla, esqueleto y texturas de `src/guacamayas/`, que sí van en git; ver su `README.md`).
 - `tools/estatua/` el modelo del monumento a Bolívar (Blender y Python; sus mallas, en `src/estatua/`, que baja al acercarse, sí van en git; `specs/19-estatua-bolivar.md`).
+- `tools/tranvia/` el tranvía eléctrico de 1911 y su gente (Blender y Python; sus mallas, en `src/tranvias-mov/modelo/`, que bajan al acercarse, sí van en git; `docs/tranvia-modelo.md`).
 - `tools/geo/` pipeline en Python (`.venv`): mosaico y segmentación del plano 1936; `geo1936.py` (píxel ⇄ cuadrícula 1936 ⇄ UTM 19N ⇄ WGS84, con `gcp/1936-wgs84.json`), `relieve.py` (DEM → `relieve.bin`). Tests: `.venv/bin/python -m pytest tools/geo/tests -q`.
 - `public/datos/` y `public/plano/` salida del pipeline (los binarios pesados no van a git).
 - `fuentes/mapas/<AÑO>-<fuente>-<slug>/` un mapa por carpeta: `original.<ext>` (bytes intactos, fuera de git), `ficha.json` (metadatos y licencia), `vista.jpg` (2048 px, generada).

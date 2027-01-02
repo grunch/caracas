@@ -1,23 +1,26 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { PerspectiveCamera } from 'three'
+import { BoxGeometry, PerspectiveCamera } from 'three'
+import { crearDetalle } from '../../src/tranvias-mov/detalle.js'
 import { crearCapaTranvias, MARCOS_TRANVIAS } from '../../src/tranvias-mov/capa.js'
 import { planDeViaje, estadoQuieto } from '../../src/tranvias-mov/movimiento.js'
 import { rutasConTranvia } from '../../src/tranvias-mov/servicio.js'
 import { crearCoords } from '../../src/coords.js'
 import { alcanzables } from '../../tools/rendimiento/grafo-imports.mjs'
+import { tranviasAPie } from '../../src/tranvias-mov/puerta.js'
 import { MARCO_TRANVIAS } from '../../src/hitos/datos/tranvias.js'
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url))
 const coords = crearCoords({ ancho: 18600, alto: 14800, metro: 0.5, plaza: [8968.2, 6839] })
 const [E1843, E1889, E1911, E1936] = [2, 3, 4, 5]
 
+const abierto = () => ({ Coche: new BoxGeometry(), Frente: new BoxGeometry() })
 function capa(opciones = {}) {
   const pedidos = []
   let t = opciones.t ?? 500
   const c = crearCapaTranvias({
-    coords, suelo: () => 0, pedirCuadro: (n) => pedidos.push(n), reloj: () => t, ...opciones,
+    coords, suelo: () => 0, pedirCuadro: (n) => pedidos.push(n), reloj: () => t, detalle: crearDetalle({ cargar: opciones.cargar ?? (async () => abierto()) }), ...opciones,
   })
   return { c, pedidos, avanzar: (dt) => { t += dt } }
 }
@@ -72,6 +75,99 @@ describe('capa de tranvías (#735)', () => {
     for (let k = 0; k < 5; k++) { c.actualizar({ camara: camara({ x, z }), epoca: E1911 }); avanzar(1 / 60) }
     expect(pedidos.length).toBeGreaterThan(0)
     expect(c.estado().tranvias.find((t) => t.ruta === ruta.id).enVista).toBe(true)
+  })
+
+  test('no se ofrece subir hasta que bajó el coche con asientos', async () => {
+    let llega
+    const { c } = capa({ cargar: () => new Promise((ok) => { llega = ok }) })
+    c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    const v = c.estado().tranvias.find((t) => t.vehiculos[0].opacidad > 0.95).vehiculos[0]
+    expect(tranviasAPie().coches(v)).toEqual([])
+    expect(llega, 'quien se acerca lo pide, aunque esté de espaldas').toBeTypeOf('function')
+    llega(abierto())
+    await new Promise((ok) => setTimeout(ok))
+    expect(tranviasAPie().coches(v)).toHaveLength(1)
+  })
+
+  test('quien camina lo llama: viene, para junto a él y, a bordo, el coche y la vista usan la misma hora', async () => {
+    const { c, avanzar } = capa()
+    const ruta = rutasConTranvia(E1911)[0]
+    const cuadro = () => c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    cuadro()
+    const [px, py] = ruta.puntos[Math.floor(ruta.puntos.length / 2)]
+    const yo = coords.aMundo(px, py)
+    const a = tranviasAPie()
+    const via = a.viaCerca(yo)
+    expect(via.dist).toBeLessThan(0.1)
+    expect(via.falta).toBe(null)
+    a.llamar(yo)
+    expect(a.viaCerca(yo).falta).toBeGreaterThan(1)
+    await new Promise((ok) => setTimeout(ok))
+    for (let k = 0; k < 40 * 20; k++) { avanzar(1 / 20); cuadro() }
+    const coche = a.coches(yo).find((x) => x.ruta === via.ruta)
+    expect(Math.hypot(coche.marco.x - yo.x, coche.marco.z - yo.z)).toBeLessThan(0.3)
+    a.llevar(via.ruta)
+    for (let k = 0; k < 15 * 20; k++) { avanzar(1 / 20); cuadro() }
+    avanzar(1 / 20)
+    const marco = a.marcoDe(via.ruta)
+    avanzar(0.004)
+    cuadro()
+    const v = c.estado().tranvias.find((t) => t.ruta === via.ruta).vehiculos[0]
+    expect(v.x).toBeCloseTo(marco.x, 9)
+    expect(Math.hypot(marco.x - yo.x, marco.z - yo.z)).toBeGreaterThan(5)
+  })
+
+  const aMitadDe = (ruta) => coords.aMundo(...ruta.puntos[Math.floor(ruta.puntos.length / 2)])
+
+  test('el que viene llega aunque no se lo mire: la capa sigue pidiendo cuadros hasta que para y se va', () => {
+    const { c, avanzar } = capa()
+    const yo = aMitadDe(rutasConTranvia(E1911)[0])
+    const cuadro = () => c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    for (let k = 0; k < 4; k++) { cuadro(); avanzar(1 / 20) }
+    expect(cuadro()).toBe(false)
+    tranviasAPie().llamar(yo)
+    let cuadros = 0
+    while (cuadro() && cuadros < 90 * 20) { avanzar(1 / 20); cuadros++ }
+    expect(cuadros).toBeGreaterThan(30 * 20) // viene y espera
+    expect(cuadros).toBeLessThan(80 * 20) // y después deja descansar
+  })
+
+  test('a bordo, lo que la pestaña estuvo oculta no corre', () => {
+    const { c, avanzar } = capa()
+    const ruta = rutasConTranvia(E1911)[0].id
+    const cuadro = () => c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    cuadro()
+    const antes = tranviasAPie().marcoDe(ruta)
+    cuadro()
+    tranviasAPie().llevar(ruta)
+    avanzar(300)
+    cuadro()
+    const despues = tranviasAPie().marcoDe(ruta)
+    expect(Math.hypot(despues.x - antes.x, despues.z - antes.z)).toBeLessThan(8)
+  })
+
+  test('quien se va lejos de donde lo llamó puede volver a llamarlo', () => {
+    const { c } = capa()
+    const ruta = rutasConTranvia(E1911)[0]
+    c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    const yo = aMitadDe(ruta)
+    tranviasAPie().llamar(yo)
+    expect(tranviasAPie().viaCerca(yo).falta).not.toBe(null)
+    const lejos = coords.aMundo(...ruta.puntos[Math.floor(ruta.puntos.length / 4)])
+    expect(tranviasAPie().viaCerca(lejos).falta).toBe(null)
+  })
+
+  test('quieto: no se ofrece parar un coche que no se mueve', () => {
+    const { c } = capa({ quieto: true })
+    c.actualizar({ camara: camara({ alCielo: true }), epoca: E1911 })
+    expect(tranviasAPie().viaCerca(aMitadDe(rutasConTranvia(E1911)[0]))).toBe(null)
+  })
+
+  test('en 1889 (caballos) no se ofrece subir', () => {
+    const { c } = capa()
+    c.actualizar({ camara: camara({ alCielo: true }), epoca: E1889 })
+    expect(tranviasAPie().viaCerca({ x: 0, z: 0 })).toBe(null)
+    expect(tranviasAPie().coches({ x: 0, z: 0 }, 1e5)).toEqual([])
   })
 
   test('MARCOS_TRANVIAS coinciden con el marco de las vías', () => {

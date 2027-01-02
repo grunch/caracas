@@ -6,6 +6,15 @@ const linea1889 = RUTAS.find((r) => r.año === 1889).linea
 const linea1911 = RUTAS.find((r) => r.año === 1911).linea
 
 describe('ficha de tranvías (#735)', () => {
+  test('el coche de 1911 dice de qué foto sale, qué es estimado y que uno puede subirse', () => {
+    const coche = contenidoDeTranvia(linea1911, 4).parrafos.find((p) => p.rotulo === 'El coche').texto
+    expect(coche).toMatch(/n\.º 35/)
+    expect(coche).toMatch(/Brill Magazine/)
+    expect(coche).toMatch(/estimadas/)
+    expect(coche).toMatch(/colores son ilustrativos/)
+    expect(coche).toMatch(/subirte/)
+  })
+
   test('el movimiento se declara ilustrativo y sin horario', () => {
     const f = contenidoDeTranvia(linea1889, 3)
     const mov = f.parrafos.find((p) => p.rotulo === 'El movimiento')

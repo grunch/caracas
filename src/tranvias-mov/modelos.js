@@ -22,7 +22,7 @@ export const ESTILOS = congelar({
   },
   electrico: {
     anchoM: 2.2,
-    coche: { cuerpo: 0x3d4a3a, techo: 0x4c4943, ventana: 0x1d1d18, bastidor: 0x1e1b18, rojo: 0x8a2f22, negro: 0x151312 },
+    coche: { cuerpo: 0x7a5330, techo: 0xd0c9b6, ventana: 0x1d1d18, bastidor: 0x1e1b18, rojo: 0x8a2f22, negro: 0x151312 },
   },
 })
 

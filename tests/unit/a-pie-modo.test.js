@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest'
 import { PerspectiveCamera } from 'three'
 import { crearModoAPie } from '../../src/a-pie-modo.js'
+import { ofrecerTranvias } from '../../src/tranvias-mov/puerta.js'
 import { CALCE_HIERRO } from '../../src/hitos/datos/puentes-guaire.js'
 
 const cuadrado = (x, y, lado) => [x, y, x + lado, y, x + lado, y + lado, x, y + lado]
@@ -367,4 +368,86 @@ test.each(['blur', 'lostpointercapture', 'pointercancel'])('al recibir %s se det
   oyentes[evento === 'blur' ? evento : 'lienzo:' + evento](dedo)
   modo.update(0.05)
   expect(modo.estado.z).toBe(z)
+})
+
+describe('a pie y en tranvía', () => {
+  const marco = (x = 0, rumbo = 0) => ({ x, y: 100, z: 20, rumbo, f: [Math.cos(rumbo), 0, Math.sin(rumbo)], u: [0, 1, 0], s: [-Math.sin(rumbo), 0, Math.cos(rumbo)] })
+  function conTranvia(mas = {}) {
+    const coche = { marco: marco() }
+    ofrecerTranvias({ coches: () => [{ ruta: 'r', marco: coche.marco }], marcoDe: () => coche.marco, viaCerca: () => null, llamar() {}, llevar() {} })
+    return { ...armar({ x: 0, z: 23, ...mas }), coche }
+  }
+  const seguir = (modo, s) => { for (let k = 0; k < s * 30; k++) modo.update(1 / 30) }
+
+  test('E sube sin salto de la vista, la cámara viaja con el coche y E deja de pie en la calle', () => {
+    const { modo, camera, tecla, coche } = conTranvia()
+    modo.entrar()
+    modo.update(1 / 30)
+    const antes = camera.position.clone()
+    expect(tecla('keydown', 'KeyE').cortado).toBe(true)
+    modo.update(1 / 30)
+    expect(modo.enTranvia).toBe(true)
+    expect(camera.position.distanceTo(antes)).toBeLessThan(0.15)
+    seguir(modo, 1)
+    const sentado = camera.position.clone()
+    expect(sentado.y).toBeGreaterThan(102)
+    coche.marco = marco(30)
+    modo.update(1 / 30)
+    expect(camera.position.x - sentado.x).toBeCloseTo(30)
+    tecla('keydown', 'KeyE')
+    seguir(modo, 1)
+    expect(modo.enTranvia).toBe(false)
+    expect(camera.position.y).toBeCloseTo(101.6)
+    expect(modo.estado.x).toBeGreaterThan(20)
+    ofrecerTranvias(null)
+  })
+
+  test('si al bajar acaba de llegar la planta de un hito justo ahí, no queda adentro', () => {
+    let plantas = []
+    const { modo, tecla } = conTranvia({ hitos: () => plantas })
+    modo.entrar()
+    modo.update(1 / 30)
+    tecla('keydown', 'KeyE')
+    seguir(modo, 1)
+    tecla('keydown', 'KeyE')
+    plantas = [{ nace: 1, muere: 0, planta: [[[-8, 20.5], [8, 20.5], [8, 26], [-8, 26]]] }]
+    modo.update(1 / 30)
+    const { x, z } = modo.estado
+    expect(modo.enTranvia).toBe(false)
+    expect(Math.abs(x) < 8 && z > 20.5 && z < 26).toBe(false)
+    ofrecerTranvias(null)
+  })
+
+  test('dejar E apretada no sube y baja sin parar, y cambiar de puesto a mitad de un cambio no corta la vista', () => {
+    const { modo, camera, tecla, oyentes } = conTranvia()
+    modo.entrar()
+    modo.update(1 / 30)
+    tecla('keydown', 'KeyE')
+    oyentes.keydown({ code: 'KeyE', repeat: true, target: null, preventDefault() {}, stopImmediatePropagation() {} })
+    expect(modo.enTranvia).toBe(true)
+    seguir(modo, 1)
+    tecla('keydown', 'KeyD')
+    seguir(modo, 0.2)
+    const antes = camera.position.clone()
+    tecla('keydown', 'KeyD')
+    modo.update(1 / 60)
+    expect(camera.position.distanceTo(antes)).toBeLessThan(0.25)
+    ofrecerTranvias(null)
+  })
+
+  test('las teclas de caminar no mueven a quien va sentado, y Esc vuelve al mapa', () => {
+    const { modo, tecla } = conTranvia()
+    modo.entrar()
+    modo.update(1 / 30)
+    tecla('keydown', 'KeyE')
+    seguir(modo, 1)
+    const { x, z } = modo.estado
+    tecla('keydown', 'KeyW')
+    seguir(modo, 1)
+    expect(modo.estado).toMatchObject({ x, z })
+    tecla('keydown', 'Escape')
+    expect(modo.activo).toBe(false)
+    expect(modo.enTranvia).toBe(false)
+    ofrecerTranvias(null)
+  })
 })
