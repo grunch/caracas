@@ -203,4 +203,11 @@ describe('terrazas: un hito grande asentado en la ladera (el convento de las Con
     // el hito sube con la ola desde su distancia a la plaza, corrida hasta 60 m por su azar (src/hitos/material.js)
     expect(GLSL_TERRAZAS_TAPADAS).toContain('smoothstep(0.0, 1.0, (uOla - length(m.xy) - 60.0) / uAnchoOla) > 0.99')
   })
+
+  test('mientras el hito no está en la escena, el suelo de la terraza se dibuja: no se ve la mesa', () => {
+    expect(GLSL_TERRAZAS_TAPADAS).toContain('uniform vec2 uHitosEnEscena;')
+    expect(GLSL_TERRAZAS_TAPADAS).toContain('if (d.w < 0.5 || !hitoEnEscena(uTerrazaVida[i].x)) continue;')
+    // los de 1946 viajan aparte (src/hitos-pedido.js): cada grupo abre solo lo suyo
+    expect(GLSL_TERRAZAS_TAPADAS).toContain('return (nace < 6.0 ? uHitosEnEscena.x : uHitosEnEscena.y) > 0.5;')
+  })
 })

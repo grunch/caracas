@@ -20,3 +20,9 @@ test('un suelo sin fecha rige desde el inicio y la lista vacía genera GLSL vál
   expect(glslSuelosPropios(plano, 1, [hito])).toContain('if(e<=-0.50000)return false;')
   expect(glslSuelosPropios(plano, 1, [])).toBe('bool bajoSueloPropio(vec2 p){return false;}')
 })
+
+test('un recinto solo se recorta con su hito en la escena: los de 1946 llegan aparte', () => {
+  const de = (nace) => glslSuelosPropios(plano, 1, [{ x: 2, y: 2, nace, sueloPropio: [poligono] }])
+  expect(de(3)).toContain('&&hitoEnEscena(3.00000)')
+  expect(de(6)).toContain('&&hitoEnEscena(6.00000)')
+})
