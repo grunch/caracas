@@ -17,7 +17,7 @@
 import { pedirBytes } from './datos-compactos.js'
 import {
   InstancedMesh, ShaderMaterial, IcosahedronGeometry, CylinderGeometry, BufferAttribute, BufferGeometry,
-  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3, Vector4,
+  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector2, Vector3, Vector4,
 } from 'three'
 import { seVeEntre, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { suprimirArbolesDeHitos } from './hitos/suprimir-arboles.js'
@@ -160,11 +160,21 @@ export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, dist
 }
 
 const VERTICE = /* glsl */ `
+  #define ENCOGE_MASA .37
+  #define ENCOGE_TRONCO .06
   uniform float uOla, uAnchoOla, uColor;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
   attribute vec4 aArbol; // nace, muere (0 = no muere), semilla, silvestre
-  attribute float aParte; // 0 follaje, 1 madera, 2 hojas, 3 matas del pie
+  attribute float aParte; // 0 follaje, 1 madera, 2 hojas, 3 matas del pie, 4 hojas recortadas (src/graficos/follaje.js)
+  // el árbol que se tiene al lado lo dibuja src/graficos/follaje.js y este le deja el lugar: 1 a su lado, 0 desde el
+  // alcance (x: hasta dónde está entero, y: desde dónde no hay; 0 = nadie lo reemplaza)
+  uniform vec3 uOjoCerca; uniform vec2 uAlcanceCerca;
+  varying float vCerca;
+  float cercaDe(vec3 pie) {
+    if (uAlcanceCerca.y <= 0.) return 0.;
+    return 1. - smoothstep(uAlcanceCerca.x, uAlcanceCerca.y, distance(vec3(pie.x, sueloEn(pie.xz), pie.z), uOjoCerca));
+  }
   #ifdef SOMBRA_CORTA
   uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js
   #endif
@@ -187,9 +197,16 @@ const VERTICE = /* glsl */ `
     vec3 p = position;
     vec3 n = normal;
     vAltura = p.y;
+    vCerca = 0.;
+    #if !defined(SOMBRA_CORTA) && !defined(FOLLAJE)
+    vCerca = cercaDe(centro);
+    // las masas quedan como el fondo oscuro de la copa; el tronco, dentro del de cerca
+    if (aParte < 1.5) p -= n * vCerca * (aParte < .5 ? ENCOGE_MASA : ENCOGE_TRONCO);
+    else p = mix(p, vec3(0., aParte < 2.5 ? 1.7 : 0., 0.), vCerca);
+    #endif
     // Una deformación continua para todas las piezas, también las ramas.
     // En (0,2.6,0) se conserva exactamente altoDeCopa de guacamayas/perchas.js.
-    if (aParte > 2.5) {
+    if (aParte > 2.5 && aParte < 3.5) {
       if (azar(s * 1.8) > .33 + .49 * aArbol.w) p = vec3(0.);
     } else {
       float cima = .16 * sin(s) * sin(1.7*s) + .1 * sin(7. + 2.3*s);
@@ -214,7 +231,7 @@ const VERTICE = /* glsl */ `
 
 const FRAGMENTO = /* glsl */ `
   uniform float uColor;
-  varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura;
+  varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura, vCerca;
   ${GLSL_SOMBRA}
   float azar3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
   void main() {
@@ -242,7 +259,8 @@ const FRAGMENTO = /* glsl */ `
     vec3 verde = mix(sombra, medio, smoothstep(.14,.61,claro));
     verde = mix(verde, punta, smoothstep(.54,.96,claro));
     verde *= .85 + .3 * fract(vSemilla * .618);
-    vec3 madera = mix(vec3(.053,.025,.016), vec3(.26,.125,.054), luz);
+    if (vParte < .5) verde *= 1. - .68 * vCerca;
+    vec3 madera = mix(vec3(.052,.036,.027), vec3(.235,.16,.108), luz);
     vec3 enColor = vParte == 1. ? madera : verde;
     // De lejos el contraste entre caras se pierde antes de que empiece a parpadear.
     float lejos = smoothstep(1200., 4500., distance(cameraPosition, vMundo));
@@ -282,7 +300,8 @@ export function crearArboles({ datos, coords, U }) {
   // el sol y el mapa de sombras son los de la ciudad; sin ellos (un U a medias), los de respaldo: el sol de
   // siempre y el mapa apagado (el sampler de sombra necesita su entrada aunque no se lea)
   const luz = Object.fromEntries(UNIFORMS_DE_LUZ.filter((k) => U[k]).map((k) => [k, U[k]]))
-  const uniforms = { ...uniformsDeLuz(), ...Object.fromEntries(comunes.map((k) => [k, U[k]])), ...luz }
+  const cerca = { uOjoCerca: { value: new Vector3() }, uAlcanceCerca: { value: new Vector2() } }
+  const uniforms = { ...cerca, ...uniformsDeLuz(), ...Object.fromEntries(comunes.map((k) => [k, U[k]])), ...luz }
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: FRAGMENTO })
   // vistos desde el sol (src/acabado.js): el mismo vértice, sin color
   // (con su alcance: uSombraCorta lo pone el acabado en cada cuadro; sin límite, uno que no se alcanza)

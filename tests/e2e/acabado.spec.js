@@ -68,10 +68,9 @@ test('el acabado está prendido: la escena pasa por su textura y llega a la pant
   const sol = await page.evaluate(() => {
     const { scene, ciudad, arboles } = window.lab
     const luz = scene.children.find((o) => o.isDirectionalLight)
-    const ramaje = arboles.getObjectByName('ramaje')
     return {
       luz: luz.position.clone().normalize().toArray(), uniforme: ciudad.U.uSol.value.toArray(),
-      compartido: [arboles, ramaje].every(m => m.material.uniforms.uSol === ciudad.U.uSol),
+      compartido: arboles.material.uniforms.uSol === ciudad.U.uSol, // el de las ramas y las hojas: tests/unit/atlas-visita.test.js
     }
   })
   for (let i = 0; i < 3; i++) expect(sol.luz[i]).toBeCloseTo(sol.uniforme[i], 6)

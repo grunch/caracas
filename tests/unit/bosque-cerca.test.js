@@ -1,0 +1,148 @@
+import { describe, test, expect, vi } from 'vitest'
+import { Group, Matrix4, PerspectiveCamera, InstancedMesh, InstancedBufferAttribute, BoxGeometry, ShaderMaterial } from 'three'
+import { ampliarBosque } from '../../src/graficos/vegetacion.js'
+import * as bosqueCerca from '../../src/graficos/bosque-cerca.js'
+import { crearArboles } from '../../src/arboles.js'
+
+const { alcanceDeFollaje, crearBosqueCerca, FOLLAJE, ramaje } = bosqueCerca
+
+/** Como lo monta ampliarBosque, sin esperar la descarga. */
+function conRamaje(grupo, liviano) {
+  const antes = grupo.actualizar
+  const cerca = crearBosqueCerca({ grupo, original: grupo.material, liviano, conFollaje: false })
+  grupo.actualizar = (op) => { const cuenta = antes(op); cerca.actualizar(op); return cuenta }
+}
+
+test('ramas y grupos de hojas están dentro del radio autorizado',()=>{
+  const g=ramaje(), p=g.attributes.position
+  for(let i=0;i<p.count;i++) expect(Math.hypot(p.getX(i),p.getZ(i))).toBeLessThanOrEqual(1)
+  expect(new Set(g.attributes.aParte.array).size).toBeGreaterThan(2)
+  expect(g.attributes.normal.count).toBe(p.count)
+})
+
+test('el detalle añade copas con volumen, ramas y hojas inclinadas sin otra malla por árbol', () => {
+  const g = ramaje()
+  const { position, normal, aParte } = g.attributes
+  expect(new Set(aParte.array)).toEqual(new Set([0, 1, 2, 3]))
+  expect(g.index.count / 3).toBeLessThanOrEqual(800)
+  const alturas = new Set()
+  for (let i = 0; i < position.count; i++) {
+    expect(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i))).toBeCloseTo(1)
+    if (aParte.getX(i) === 2) alturas.add(position.getY(i).toFixed(1))
+  }
+  expect(alturas.size).toBeGreaterThan(10)
+  expect(ramaje().attributes.position.array).toEqual(position.array)
+})
+
+test('solo se amplían los árboles cercanos y se respeta la vida corregida tras llegar 1946',()=>{
+  const grupo=new Group(), cerca=new InstancedMesh(new BoxGeometry(),new ShaderMaterial(),2)
+  const a=new InstancedBufferAttribute(Float32Array.of(1,6,3,0,2,6,8,1),4)
+  cerca.geometry.setAttribute('aArbol',a)
+  cerca.setMatrixAt(0,new Matrix4().makeTranslation(0,0,-8))
+  cerca.setMatrixAt(1,new Matrix4().makeTranslation(0,0,-800))
+  grupo.material=cerca.material
+  grupo.userData.grupos=[{cerca,caja:{x0:-1,x1:1,z0:-801,z1:-7}}]
+  grupo.actualizar=()=>42
+  const camara=new PerspectiveCamera(), opciones={camara,altoPx:800,color:1}
+  conRamaje(grupo,false)
+  expect(grupo.actualizar(opciones)).toBe(42)
+  const m=grupo.children.at(-1)
+  cerca.setMatrixAt(1,new Matrix4().makeTranslation(0,0,6))
+  grupo.actualizar(opciones)
+  expect(m.count).toBe(1)
+  expect(m.castShadow).toBe(false)
+  a.setY(0,5)
+  grupo.actualizar(opciones)
+  expect(m.geometry.attributes.aArbol.getY(0)).toBe(5)
+  grupo.actualizar({...opciones,color:0})
+  expect(m.visible).toBe(false)
+  cerca.visible=false
+  grupo.actualizar(opciones)
+  expect(m.visible).toBe(false)
+})
+
+test('los árboles retirados liberan el cupo de ramaje al llegar la ola a su pie',()=>{
+  const grupo=new Group(), cerca=new InstancedMesh(new BoxGeometry(),new ShaderMaterial(),41)
+  const a=new InstancedBufferAttribute(new Float32Array(41*4),4)
+  cerca.geometry.setAttribute('aArbol',a)
+  for(let i=0;i<41;i++){
+    cerca.setMatrixAt(i,new Matrix4().makeTranslation(0,0,-8-i*.2))
+    a.setXYZW(i,1,i===0?6:0,i,1)
+  }
+  grupo.material=cerca.material
+  const ola={value:0}
+  grupo.material.uniforms={uEpocaDe:{value:5},uEpocaA:{value:6},uAnchoOla:{value:4},uOlaEpoca:ola}
+  grupo.userData.grupos=[{cerca,caja:{x0:-1,x1:1,z0:-17,z1:-7}}]
+  grupo.actualizar=()=>41
+  conRamaje(grupo,true)
+  const m=grupo.children.at(-1)
+  const opciones={camara:new PerspectiveCamera(),altoPx:800,color:1,epocas:[5,6]}
+  for(const frente of [7,11,13]) {
+    ola.value=frente
+    grupo.actualizar(opciones)
+    expect(m.count).toBe(m.instanceMatrix.count)
+    const primerVivo=frente<12?0:1
+    expect(m.geometry.attributes.aArbol.getZ(0)).toBe(primerVivo)
+    expect(m.geometry.attributes.aArbol.getZ(m.count-1)).toBe(m.count-1+primerVivo)
+  }
+})
+
+describe('el follaje de los árboles que se tienen al lado', () => {
+  test('todos los árboles que encogen sus masas caben en la malla de hojas', () => {
+    expect(alcanceDeFollaje([3, 10, 39])).toEqual({ entero: FOLLAJE.entero, alcance: FOLLAJE.alcance })
+    const muchos = Array.from({ length: 100 }, (_, i) => 5 + i * 0.25)
+    const { entero, alcance } = alcanceDeFollaje(muchos)
+    expect(muchos.filter((d) => d < alcance)).toHaveLength(FOLLAJE.limite)
+    expect(entero).toBeLessThan(alcance)
+  })
+
+  function bosque(distancias, opciones) {
+    const n = distancias.length
+    const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
+    const cerca = new InstancedMesh(new BoxGeometry(), grupo.material, n)
+    const a = new InstancedBufferAttribute(new Float32Array(n * 4), 4)
+    cerca.geometry.setAttribute('aArbol', a)
+    distancias.forEach((d, i) => { cerca.setMatrixAt(i, new Matrix4().makeTranslation(0, 0, -d)); a.setXYZW(i, 1, 0, i, 0) })
+    grupo.userData.grupos = [{ cerca, caja: { x0: -1, x1: 1, z0: -Math.max(...distancias), z1: -Math.min(...distancias), y0: 0, y1: 3 } }]
+    grupo.actualizar = () => n
+    grupo.material.uniforms.uEpocaA = undefined
+    const avisos = []
+    ampliarBosque(grupo, false, undefined, { pedirCuadro: () => avisos.push(1), ...opciones })
+    const mirar = (mas) => grupo.actualizar({ camara: new PerspectiveCamera(), altoPx: 800, color: 1, ...mas })
+    return { grupo, mirar, avisos, alcance: () => grupo.material.uniforms.uAlcanceCerca.value.toArray(), de: (nombre) => grupo.getObjectByName(nombre) }
+  }
+
+  test('se pide una sola vez, cuando hay un árbol cerca, y las hojas reemplazan al ramaje en los más próximos', async () => {
+    let pedidos = 0
+    const pedir = async () => { pedidos++; return bosqueCerca }
+    const lejos = bosque([160, 170], { pedir })
+    lejos.mirar()
+    expect(pedidos).toBe(0)
+    const b = bosque([8, 30, 60], { pedir })
+    b.mirar(); b.mirar()
+    await new Promise((r) => setTimeout(r))
+    expect(pedidos).toBe(1)
+    expect(b.avisos).toHaveLength(1)
+    b.mirar()
+    expect(b.de('follaje').count).toBe(2)
+    expect(b.de('follaje').visible).toBe(true)
+    expect(b.de('ramaje').count).toBe(2) // el de 8 m ya tiene sus hojas; el de 30 está en el paso
+    expect(b.alcance()).toEqual([FOLLAJE.entero, FOLLAJE.alcance])
+    b.mirar({ color: 0.5 })
+    expect(b.de('follaje').visible).toBe(false)
+    expect(b.alcance()).toEqual([0, 0])
+  })
+
+  test('si la descarga falla queda la copa de siempre, sin encoger, y no se insiste', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const b = bosque([8], { pedir: () => Promise.reject(new Error('sin red')) })
+    b.mirar()
+    await new Promise((r) => setTimeout(r))
+    b.mirar()
+    expect(b.de('follaje')).toBeUndefined()
+    expect(b.de('ramaje')).toBeUndefined()
+    expect(b.alcance()).toEqual([0, 0])
+    expect(aviso).toHaveBeenCalledOnce()
+    aviso.mockRestore()
+  })
+})

@@ -1,5 +1,6 @@
 import { crearArboles } from '../../src/arboles.js'
 import { ampliarBosque } from '../../src/graficos/vegetacion.js'
+import { crearBosqueCerca } from '../../src/graficos/bosque-cerca.js'
 import { expect, test } from 'vitest'
 import { crearAtlas } from '../../src/graficos/atlas-patrones.js'
 import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
@@ -72,12 +73,17 @@ test('la tierra envuelve sin junta y evita surcos regulares entre los toldos', a
 test('las hojas reciben el mismo acabado que la copa y el tronco', () => {
   const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
   const atlas = atlasDeVisita(true, () => {})
+  const { uniforms, vertexShader, fragmentShader } = grupo.material
   ampliarBosque(grupo, true, atlas.bosque)
-  const hojas = grupo.getObjectByName('ramaje').material
-  expect(hojas.fragmentShader).toMatch(/vec3 verde\s*=[\s\S]*enColor\s*=\s*detalleVisita[\s\S]*gl_FragColor/)
+  crearBosqueCerca({ grupo, original: { uniforms, vertexShader, fragmentShader }, acabado: atlas.bosque, conFollaje: true })
   expect(grupo.material.fragmentShader).toContain('enColor = detalleVisita')
-  expect(hojas.uniforms.uAtlasVisita).toBe(grupo.material.uniforms.uAtlasVisita)
-  expect(hojas.fragmentShader.match(/uniform sampler2D uAtlasVisita/g)).toHaveLength(1)
+  for (const nombre of ['ramaje', 'follaje']) {
+    const hojas = grupo.getObjectByName(nombre).material
+    expect(hojas.fragmentShader).toMatch(/vec3 verde\s*=[\s\S]*enColor\s*=\s*detalleVisita[\s\S]*gl_FragColor/)
+    expect(hojas.uniforms.uAtlasVisita).toBe(grupo.material.uniforms.uAtlasVisita)
+    expect(hojas.uniforms.uSol).toBe(grupo.material.uniforms.uSol)
+    expect(hojas.fragmentShader.match(/uniform sampler2D uAtlasVisita/g)).toHaveLength(1)
+  }
 })
 
 test('el perfil físico mide los motivos en pantalla y mantiene una banda de histéresis', async () => {

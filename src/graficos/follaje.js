@@ -1,0 +1,198 @@
+/**
+ * El árbol que se tiene al lado: tronco con raíces y horqueta, ramas que se afinan y ramilletes de hojas recortadas,
+ * con huecos. Ocupa el mismo lugar que la copa de src/arboles.js y comparte su giro, su deformación, su suelo y sus
+ * épocas; las masas de aquella se encogen a medida que estas hojas crecen (uOjoCerca, uAlcanceCerca), así que no hay
+ * salto al acercarse. La forma es interpretativa y no nombra una especie.
+ * Llega aparte (src/graficos/vegetacion.js la pide cuando hay un árbol cerca).
+ */
+import { BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedMesh, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from 'three'
+import { sorteo, texturaDeHojas, VARIEDADES } from './hojas.js'
+
+export const PARTE = Object.freeze({ MADERA: 1, MATAS: 3, HOJAS: 4 })
+// las cuatro masas de la copa de src/arboles.js: radio, medio alto, altura, distancia al eje y rumbo
+const MASAS = [[0.72, 0.65, 1.95, 0, 0], [0.56, 0.49, 1.44, 0.44, 0], [0.59, 0.6, 1.67, 0.41, 2.05], [0.52, 0.54, 1.54, 0.48, 4.28]]
+  .map(([r, alto, y, lado, giro]) => ({ r, alto, centro: new Vector3(lado * Math.cos(giro), y, -lado * Math.sin(giro)) }))
+const RAMILLETES = [112, 66, 72, 62] // por masa
+const TAMAÑO = 0.2 // medio lado de un ramillete, en radios del árbol
+const TOPE_Y = 2.72
+
+const en = (p, { centro, r, alto }) => Math.hypot((p.x - centro.x) / r, (p.y - centro.y) / alto, (p.z - centro.z) / r)
+
+/** La geometría de un árbol, en radios: la comparten todos los que están cerca. */
+export function copaDeHojas() {
+  const azar = sorteo(1843)
+  const pos = [], nor = [], parte = [], rama = [], uvs = [], indices = []
+  const vertice = (p, n, tipo, centro, u, v) => {
+    const largo = n.length() || 1
+    pos.push(p.x, p.y, p.z); nor.push(n.x / largo, n.y / largo, n.z / largo)
+    parte.push(tipo); rama.push(centro.x, centro.y, centro.z); uvs.push(u, v)
+  }
+
+  /** Un tramo de madera que pasa por `puntos` con esos `radios`. `raiz`: cuánto se acanala el primer anillo. */
+  function madera(puntos, radios, lados, raiz = []) {
+    const inicio = parte.length, eje = new Vector3(), a = new Vector3(), b = new Vector3()
+    puntos.forEach((p, k) => {
+      eje.copy(puntos[Math.min(k + 1, puntos.length - 1)]).sub(puntos[Math.max(k - 1, 0)]).normalize()
+      a.set(1, 0, 0).addScaledVector(eje, -eje.x).normalize(); b.crossVectors(eje, a)
+      for (let i = 0; i < lados; i++) {
+        const t = (i * 2 * Math.PI) / lados
+        const n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t))
+        const r = radios[k] * (1 + (raiz[k] ?? 0) * (i % 2 ? -1 : 1))
+        vertice(p.clone().addScaledVector(n, r), n, PARTE.MADERA, p, i / lados, p.y)
+      }
+    })
+    for (let k = 0; k + 1 < puntos.length; k++) for (let i = 0; i < lados; i++) {
+      const q = inicio + k * lados, j = (i + 1) % lados
+      indices.push(q + i, q + lados + i, q + j, q + j, q + lados + i, q + lados + j)
+    }
+  }
+
+  const V = (x, y, z) => new Vector3(x, y, z)
+  const horqueta = V(0.03, 0.86, -0.02)
+  madera([V(0, -0.34, 0), V(0, 0, 0), V(0.006, 0.13, 0), V(0.02, 0.48, -0.012), horqueta],
+    [0.18, 0.15, 0.108, 0.088, 0.078], 8, [0.2, 0.17, 0.08, 0.03, 0])
+  for (const [m, { centro, r, alto }] of MASAS.entries()) {
+    const medio = horqueta.clone().lerp(centro, 0.52).add(V(0.05 * Math.sin(3 * m), -0.05, 0.05 * Math.cos(3 * m)))
+    const nudo = centro.clone().add(V(0, -0.3 * alto, 0))
+    madera([horqueta.clone().add(V(0, -0.07, 0)), medio, nudo], [0.064, 0.046, 0.032], 5)
+    for (let k = 0; k < 3; k++) {
+      const t = m + k * 2.094 + 0.5 * (azar() - 0.5)
+      const punta = centro.clone().add(V(0.74 * r * Math.cos(t), (0.1 + 0.5 * azar()) * alto, 0.74 * r * Math.sin(t)))
+      punta.multiply(V(...[Math.min(1, 0.9 / Math.hypot(punta.x, punta.z))].flatMap((f) => [f, 1, f])))
+      madera([k % 2 ? nudo : medio, nudo.clone().lerp(punta, 0.5).add(V(0, 0.05, 0)), punta], [0.026, 0.017, 0.006], 3)
+    }
+  }
+
+  // matas del pie, en láminas que se doblan (el shader decide qué árboles las llevan)
+  for (let k = 0; k < 11; k++) {
+    const t = k * 2.39996, largo = 0.2 + 0.13 * azar(), sube = 0.34 - 0.011 * k, ancho = 0.017
+    const [x, z] = [Math.cos(t), Math.sin(t)], inicio = parte.length, pie = V(0.1 * x, -0.02, 0.1 * z)
+    for (const [d, y, w] of [[0, 0, 0.7], [0.45, 0.8, 1], [0.8, 1, 0.75], [1, 0.84, 0]]) for (const lado of [-1, 1]) {
+      vertice(pie.clone().add(V(d * largo * x - lado * w * ancho * z, y * sube, d * largo * z + lado * w * ancho * x)),
+        V(x * 0.5 - lado * z * 0.4, 0.9, z * 0.5 + lado * x * 0.4), PARTE.MATAS, pie, 0.5, 0.5)
+    }
+    for (const q of [0, 2, 4]) indices.push(inicio + q, inicio + q + 1, inicio + q + 2, inicio + q + 1, inicio + q + 3, inicio + q + 2)
+  }
+
+  const ejeU = V(0, 0, 0), ejeV = V(0, 0, 0)
+  function ramillete(centro, radial, masa) {
+    const medio = TAMAÑO * (0.8 + 0.4 * azar())
+    const llano = V(azar() - 0.5, azar() - 0.5, azar() - 0.5).multiplyScalar(1.5).add(radial).add(V(0, 0.3, 0)).normalize()
+    const giro = azar() * 6.2832
+    ejeU.set(llano.z, 0, -llano.x)
+    if (ejeU.lengthSq() < 1e-4) ejeU.set(1, 0, 0)
+    ejeU.normalize(); ejeV.crossVectors(llano, ejeU)
+    const [c, s] = [Math.cos(giro) * medio, Math.sin(giro) * medio]
+    const u = ejeU.clone().multiplyScalar(c).addScaledVector(ejeV, s), v = ejeV.clone().multiplyScalar(c).addScaledVector(ejeU, -s)
+    // que ninguna punta salga del radio del árbol ni pase de su cima
+    const esquinas = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+    const lejos = Math.max(...esquinas.map(([i, j]) => Math.hypot(centro.x + i * u.x + j * v.x, centro.z + i * u.z + j * v.z)))
+    if (lejos > 0.995) { const f = 0.995 / lejos; for (const w of [centro, u, v]) { w.x *= f; w.z *= f } }
+    const cima = centro.y + Math.abs(u.y) + Math.abs(v.y)
+    if (cima > TOPE_Y) centro.y -= cima - TOPE_Y
+    const inicio = parte.length
+    for (const [i, j] of esquinas) {
+      const p = centro.clone().addScaledVector(u, i).addScaledVector(v, j)
+      const n = p.clone().sub(masa.centro).divide(V(masa.r, masa.alto, masa.r)).normalize().addScaledVector(llano, 0.4)
+      vertice(p, n, PARTE.HOJAS, centro, (i + 1) / 2, (j + 1) / 2)
+    }
+    indices.push(inicio, inicio + 1, inicio + 2, inicio, inicio + 2, inicio + 3)
+  }
+  MASAS.forEach((masa, m) => {
+    for (let k = 0; k < RAMILLETES[m]; k++) {
+      let centro, radial
+      for (let intento = 0; intento < 6; intento++) {
+        const h = 1 - (2 * (k + azar())) / RAMILLETES[m], t = k * 2.39996 + 0.7 * azar() + intento
+        const q = Math.sqrt(Math.max(0, 1 - h * h))
+        radial = V(q * Math.cos(t), h, q * Math.sin(t))
+        centro = radial.clone().multiply(V(masa.r, masa.alto, masa.r)).multiplyScalar(0.58 + 0.38 * Math.sqrt(azar())).add(masa.centro)
+        if (MASAS.every((otra) => otra === masa || en(centro, otra) > 0.6)) break
+      }
+      ramillete(centro, radial, masa)
+    }
+  })
+  ramillete(V(0, 2.56, 0), V(0, 1, 0), MASAS[0]) // donde se para la guacamaya
+
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new Float32BufferAttribute(nor, 3))
+  g.setAttribute('aParte', new Float32BufferAttribute(parte, 1))
+  g.setAttribute('aRama', new Float32BufferAttribute(rama, 3))
+  g.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
+  g.setIndex(indices)
+  return g
+}
+
+/** Un trozo de shader sin importar los espacios: al construir, tools/rendimiento/glsl-min.mjs los quita. */
+const sinEspacios = (trozo) => new RegExp(trozo.match(/\w+|[^\s\w]/g).map((t) => t.replace(/[^\w]/g, '\\$&')).join('\\s*'))
+
+function cambiar(codigo, pares) {
+  return pares.reduce((previo, [antes, despues]) => {
+    const lugar = sinEspacios(antes)
+    if (!lugar.test(previo)) throw new Error(`follaje: el shader de los árboles ya no tiene «${antes}»`)
+    return previo.replace(lugar, () => despues)
+  }, codigo)
+}
+
+/** El material de los árboles de src/arboles.js, con las hojas recortadas, el contraluz y la corteza. */
+export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tHojas) {
+  return new ShaderMaterial({
+    uniforms: { ...uniforms, tHojas: { value: tHojas } }, side: DoubleSide, defines: { FOLLAJE: '' },
+    // la cobertura reparte las muestras del borde de cada hoja; el alfa del cuadro queda como estaba
+    alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
+    vertexShader: cambiar(vertexShader, [
+      ['void main() {', /* glsl */ `attribute vec3 aRama; varying vec2 vHoja; varying float vRadio;
+  void main() {`],
+      ['vec3 p = position;', /* glsl */ `vec3 p = position;
+    float brota = clamp(cercaDe(centro) * 1.6 - .6 * azar(aRama.x * 7. + aRama.z * 3. + s), 0., 1.);
+    if (aParte > 3.5) p = aRama + (position - aRama) * brota;
+    vHoja = vec2((uv.x + floor(azar(s * 2.7) * ${VARIEDADES}.)) / ${VARIEDADES}., uv.y);
+    vRadio = radio;`],
+    ]),
+    fragmentShader: cambiar(fragmentShader, [
+      ['void main() {', /* glsl */ `uniform sampler2D tHojas; varying vec2 vHoja; varying float vRadio;
+  void main() {
+    vec4 lamina = texture2D(tHojas, vHoja);
+    bool esHoja = vParte > 3.5;
+    float cubre = 1.;
+    if (esHoja) {
+      cubre = clamp((lamina.a - .5) / max(fwidth(lamina.a), .004) + .5, 0., 1.);
+      if (cubre < .02) discard;
+    }`],
+      ['float sol = solEn(vMundo, normalize(N + 1.5 * uSol));', /* glsl */ `if (esHoja) {
+      // las dos mitades del limbo miran a lados distintos del nervio
+      vec3 alLado = normalize(dFdx(vMundo) * dFdy(vHoja.y) - dFdy(vMundo) * dFdx(vHoja.y) + 1e-6);
+      N = normalize(N + alLado * (lamina.b - .5) * .7 + (lamina.g - .5) * vec3(.5, .2, -.5));
+    }
+    // la copa no se tapa a sí misma con su sombra simple: se mira el mapa al salir de ella
+    float sol = esHoja ? solEn(vMundo + uSol * vRadio, uSol) : solEn(vMundo, normalize(N + 1.5 * uSol));`],
+      ['vec3 enColor = vParte == 1. ? madera : verde;', /* glsl */ `if (esHoja) {
+      verde *= (.62 + .76 * lamina.r) * (.8 + .4 * lamina.g);
+      verde = mix(verde, verde * vec3(1.28, 1.08, .62), .6 * smoothstep(.72, 1., lamina.g));
+      // el sol que atraviesa el limbo, al mirar hacia él
+      float contra = pow(max(0., dot(-V, uSol)), 1.5) * (.35 + .65 * smoothstep(-.5, .7, dot(N, uSol)));
+      verde += sol * contra * vec3(.27, .33, .035) * (.55 + .9 * (1. - lamina.r));
+    } else if (vParte == 1.) {
+      // corteza: grietas a lo largo del tronco, que se apagan antes de ser más finas que un píxel
+      float cerca = 1. - smoothstep(.004, .02, distance(cameraPosition, vMundo) * uVista.y);
+      vec2 tira = vec2(atan(N.z, N.x) * 5., vMundo.y * 1.7);
+      float grieta = sin(tira.x * 2. + 1.3 * sin(tira.y * 3.1 + vSemilla)) * sin(tira.y * 5. + 2. * sin(tira.x));
+      madera *= 1. + cerca * (.34 * grieta + .14 * sin(tira.y * 23. + 3. * grieta));
+      madera *= .62 + .38 * smoothstep(-.1, .5, vAltura);
+    }
+    vec3 enColor = vParte == 1. ? madera : verde;`],
+      ['gl_FragColor = vec4(mix(enTinta, enColor, uColor), 1.0);', 'gl_FragColor = vec4(mix(enTinta, enColor, uColor), cubre);'],
+    ]),
+  })
+}
+
+/** La malla instanciada, vacía: src/graficos/vegetacion.js le pone los árboles más cercanos. */
+export function crearFollaje(original, limite) {
+  const geo = copaDeHojas()
+  geo.setAttribute('aArbol', new InstancedBufferAttribute(new Float32Array(limite * 4), 4))
+  const malla = new InstancedMesh(geo, materialDeFollaje(original, texturaDeHojas()), limite)
+  malla.name = 'follaje'
+  malla.visible = malla.frustumCulled = false
+  malla.count = 0
+  return malla
+}
