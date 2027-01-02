@@ -26,7 +26,7 @@ El tronco tenía 1,1 m de ancho al pie en un árbol de 3,7 m de radio. Ahora sig
 | [Plaza Bolívar, 1874](../fuentes/imagenes/1874-monedas-plaza-bolivar/ficha.json) (fecha a verificar) | | | | | Varias ramas suben de la misma horqueta. Surcos verticales y hojas de 5 a 8 cm en ramillas que cuelgan |
 | [Miraflores, hacia 1911](../fuentes/imagenes/1911-commons-palacio-de-miraflores-baralt/ficha.json) | | | | | Hojas de 14 a 19 cm |
 
-En esas copas se ve entre 9 y 41 % de cielo. La del modelo, medida igual, deja ver entre 15 y 28 %. En la [plaza hacia 1900](../fuentes/imagenes/1900-monedas-plaza-bolivar/ficha.json) y en la [panorámica de 1903](../fuentes/imagenes/1903-commons-panoramica-de-caracas/ficha.json) hay troncos claros junto a otros oscuros: la corteza va de oscura a clara según la semilla del árbol. Ninguna ficha identifica la especie.
+En esas copas se ve entre 9 y 41 % de cielo. La del modelo, medida igual, deja ver entre 15 y 25 %. Hay árboles más ralos que otros: a los que más, les falta el 30 % de los ramilletes. El orden en que se pierden se calcula al armar la copa, para que la que queda sea una sola pieza. En la [plaza hacia 1900](../fuentes/imagenes/1900-monedas-plaza-bolivar/ficha.json) y en la [panorámica de 1903](../fuentes/imagenes/1903-commons-panoramica-de-caracas/ficha.json) hay troncos claros junto a otros oscuros: la corteza va de oscura a clara según la semilla del árbol. Ninguna ficha identifica la especie.
 
 ### Al acercarse
 

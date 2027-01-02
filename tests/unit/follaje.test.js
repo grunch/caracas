@@ -13,7 +13,7 @@ const ARBOL = { n: 1, x: [0], y: [0], radio: [1], nace: [0] }
 const unArbol = () => crearArboles({ datos: ARBOL, coords: { aMundo: () => ({ x: 0, z: 0 }) }, U: {} })
 
 const g = copaDeHojas()
-const { position, normal, aParte, aRama, uv } = g.attributes
+const { position, normal, aParte, aRama, aPoda, uv } = g.attributes
 const de = (parte) => [...aParte.array.keys()].filter((i) => aParte.array[i] === parte)
 const en = (atributo, i) => new Vector3().fromBufferAttribute(atributo, i)
 const medio = (puntos) => puntos.reduce((a, p) => a.add(p), new Vector3()).divideScalar(puntos.length)
@@ -25,9 +25,25 @@ function laminas(parte = PARTE.HOJAS) {
     const i = g.index.getX(k)
     if (aParte.getX(i) !== parte) continue
     const [a, b, c, d] = [0, 1, 2, 3].map((q) => en(position, i + q))
-    lista.push({ centro: medio([a, b, c, d]), u: b.clone().sub(a).multiplyScalar(0.5), v: d.clone().sub(a).multiplyScalar(0.5), nace: en(aRama, i) })
+    lista.push({ centro: medio([a, b, c, d]), u: b.clone().sub(a).multiplyScalar(0.5), v: d.clone().sub(a).multiplyScalar(0.5), nace: en(aRama, i), poda: aPoda.getX(i) })
   }
   return lista
+}
+
+const porMechon = (gajos) => [...Map.groupBy(gajos, ({ nace }) => nace.toArray().join()).values()]
+/** En cuántas partes queda la copa, si se tocan los mechones que tienen gajos a menos de `enlace` radios. */
+function partes(mechones, enlace) {
+  const seTocan = (a, b) => a.some((p) => b.some((q) => p.centro.distanceTo(q.centro) < enlace))
+  let cuantas = 0
+  for (const faltan = new Set(mechones); faltan.size; cuantas++) {
+    const pila = [...faltan].slice(0, 1)
+    faltan.delete(pila[0])
+    while (pila.length) {
+      const uno = pila.pop()
+      for (const otro of [...faltan]) if (seTocan(uno, otro)) { faltan.delete(otro); pila.push(otro) }
+    }
+  }
+  return cuantas
 }
 
 /** El diámetro medio de la madera que corta el plano `y`, en radios del árbol. */
@@ -65,13 +81,25 @@ describe('el árbol visto de cerca', () => {
   })
 
   test('ningún mechón cuelga solo fuera de la copa', () => {
-    const nudos = Map.groupBy(laminas(), ({ nace }) => nace.toArray().join()).values().toArray().map((gajos) => ({ nace: gajos[0].nace, largo: Math.max(...gajos.map(({ v }) => v.length())) }))
+    const nudos = porMechon(laminas()).map((gajos) => ({ nace: gajos[0].nace, largo: Math.max(...gajos.map(({ v }) => v.length())) }))
     const deAfuera = nudos.filter(({ nace }) => Math.hypot(nace.x, nace.z) > 0.6)
     expect(deAfuera.length).toBeGreaterThan(8)
     for (const nudo of deAfuera) {
-      expect(Math.min(...nudos.filter((otro) => otro !== nudo).map((otro) => otro.nace.distanceTo(nudo.nace)))).toBeLessThan(0.4)
+      expect(Math.min(...nudos.filter((otro) => otro !== nudo).map((otro) => otro.nace.distanceTo(nudo.nace)))).toBeLessThan(0.3)
       expect(nudo.largo).toBeGreaterThan(0.13) // achicado para caber en el radio, parece una hoja suelta
     }
+    expect(partes(porMechon(laminas()), 0.25)).toBe(1) // la copa es una sola pieza
+  })
+
+  test('un árbol ralo pierde mechones sin partirse: lo que le queda es siempre una sola copa', () => {
+    const todos = porMechon(laminas())
+    for (const ralo of [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]) {
+      const quedan = todos.filter(([{ poda }]) => poda >= ralo)
+      expect(1 - quedan.length / todos.length, `poda ${ralo}`).toBeCloseTo(ralo, 1)
+      expect(partes(quedan, 0.27), `poda ${ralo}`).toBe(1)
+    }
+    for (const [{ nace, poda }] of todos) if (nace.y > 2.3) expect(poda).toBe(1) // ahí se paran las guacamayas
+    for (const i of [...de(PARTE.MADERA), ...de(PARTE.MATAS)]) expect(aPoda.getX(i)).toBe(1)
   })
 
   test('el tronco es del grueso de los de las fotos, se ensancha un poco al pie y entra en la tierra', () => {

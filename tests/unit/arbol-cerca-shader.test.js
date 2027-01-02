@@ -81,6 +81,15 @@ describe('el vértice del árbol que se tiene al lado', () => {
     expect([0, 1, 2, 3, 4].filter((parte) => seSortea(parte))).toEqual([3])
   })
 
+  test('hay árboles más ralos que otros, hasta un 30 % menos, y cuáles mechones pierden no depende de la tarjeta de video', () => {
+    const [, ralo] = hojas.match(/if \(aPoda < ([^;]*)\) brota = 0\.;/)
+    const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+    const de = (suerte) => new Function('azar', 's', 'smoothstep', `return ${ralo}`)(() => suerte, 0, smoothstep)
+    expect([0, 0.35, 1].map(de)).toEqual([0, 0, 0.3])
+    expect(de(0.7)).toBeGreaterThan(0.1)
+    expect(hojas).not.toMatch(/azar\(dot\(aRama[^;]*\)\) </) // un sorteo por posición daba otra poda en cada una
+  })
+
   test('los árboles grandes llevan siempre la hoja chica: una hoja no crece con su árbol', () => {
     const [, variedad] = hojas.match(/float variedad = ([^;]*);/)
     const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
