@@ -7,9 +7,9 @@ export const escenas={
 }
 const inicio=escenas.mercado.vista
 const paradas=[
-  [0,inicio],[3,{x:-6.5,z:3.7,yaw:.22}],[7,{x:-9.9,z:3.3,yaw:-.68}],
-  [9,{x:-9.9,z:3.3,yaw:-.68}],[14,{x:-6.9,z:1.25,yaw:-.08}],
-  [16,{x:-6.9,z:1.25,yaw:-.08}],[20,inicio],
+  [0,inicio],[3,{x:-8.9,z:.65,yaw:.04}],[7,{x:-9.66,z:-2.16,yaw:-.32}],
+  [9,{x:-9.66,z:-2.16,yaw:-.32}],[14,{x:-9.15,z:.9,yaw:-.31}],
+  [16,{x:-9.15,z:.9,yaw:-.31}],[20,inicio],
 ]
 export function ruta(t){
   if(t<=0 || t>=20)return {...inicio}
