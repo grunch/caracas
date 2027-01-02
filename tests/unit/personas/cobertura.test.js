@@ -61,3 +61,29 @@ test('en las seis épocas solo se articulan figuras cercanas con detalle y Bajo 
   }
   expect(normal[1]).toEqual(normal.at(-1))
 })
+
+test('un solo peatón de calle a media distancia inicia la carga en Alto',async()=>{
+  const grupo=new Group()
+  const coords=crearCoords({metro:.5,plaza:[8968.2,6839],ancho:18600,alto:14800})
+  const camara=new PerspectiveCamera(60,960/600,.1,300)
+  camara.position.set(200,1.65,200)
+  camara.updateMatrixWorld()
+  const U={uOla:{value:1e5},uAnchoOla:{value:1},uDetalleZona:{value:1}}
+  const peatones=[{x:200,z:186,largo:1,giro:0,k:0,tipo:'persona'}]
+  const celdas=new Map([[1,{epoca:2,peatones}]])
+  const h=crearHabitantes(grupo,{U,coords,celdas,params:new URLSearchParams(),ampliar:true,pedirCuadro:()=>{}})
+  const paso={id:1,libre:()=>true}
+  const suelo=()=>0
+  try{
+    for(const nivel of [1,2,0]){
+      U.uDetalleZona.value=nivel
+      const cuadro=()=>h.actualizar(camara,2,suelo,{visible:true,reducido:true,paso})
+      cuadro()
+      await vi.dynamicImportSettled()
+      cuadro()
+      expect(h.peatones).toBe(1)
+      const lotes=grupo.children.filter(m=>m.name.startsWith('Paseantes ') && m.visible)
+      expect(lotes).toHaveLength(nivel===2?1:0)
+    }
+  }finally{h.liberar()}
+})

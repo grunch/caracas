@@ -186,3 +186,49 @@ test('el pliegue de la ropa sigue las tablas por talla y se retira al dejar el b
   }
   modelo.liberar()
 })
+
+test('Alto conserva el detalle a media distancia sin adelantar la entrada en Medio',()=>{
+  const grupo=new Group(), cam=new PerspectiveCamera(60,1,.1,300)
+  const modelo=crearPaseantes(grupo)
+  const a={tipo:'persona',k:0}
+  const ver=(nivel,px)=>{
+    const actor={a,x:0,y:-.85,z:-.93*1.77*300*cam.projectionMatrix.elements[5]/px,giro:0,pose:{}}
+    return modelo.actualizar([actor],cam,600,nivel).has(a)
+  }
+  try {
+    expect(ver(1,95)).toBe(false)
+    expect(ver(2,59)).toBe(false)
+    expect(ver(2,61)).toBe(true)
+    expect(ver(2,49)).toBe(true)
+    expect(ver(2,47)).toBe(false)
+    expect(ver(2,55)).toBe(false)
+    expect(ver(2,92)).toBe(true)
+    expect(ver(1,92)).toBe(false)
+    expect(ver(1,101)).toBe(true)
+    expect(ver(1,81)).toBe(true)
+    expect(ver(1,79)).toBe(false)
+  } finally { modelo.liberar() }
+})
+
+test('figuras sencillas y articuladas reciben la misma sombra de la calle en Alto',async()=>{
+  const {figuras}=await import('../../../src/graficos/figuras.js')
+  const {uniformsDeLuz}=await import('../../../src/shader/sombra.js')
+  const {ShaderLib}=await import('three')
+  const U={...uniformsDeLuz(),uDetalleZona:{value:2},uColor:{value:1}}
+  for(const simple of [true,false]){
+    const grupo=new Group()
+    const modelo=simple ? figuras(grupo,U) : crearPaseantes(grupo,U)
+    if(!simple){
+      const actor={a:{tipo:'persona',k:0},x:0,y:0,z:-3,giro:0,pose:{}}
+      modelo.actualizar([actor],new PerspectiveCamera(60,1,.1,300),600,2)
+    }
+    const shader={...ShaderLib[simple?'lambert':'standard'],uniforms:{}}
+    grupo.children[0].material.onBeforeCompile(shader)
+    expect(shader.uniforms.tSombra).toBe(U.tSombra)
+    expect(shader.uniforms.uDetalleZona).toBe(U.uDetalleZona)
+    expect(shader.fragmentShader).toContain('uDetalleZona > 1.5 && uColor == 1.')
+    expect(shader.fragmentShader).toContain('solEn(mundoActor')
+    expect(shader.vertexShader).toContain('instanceMatrix * vec4(transformed')
+    modelo.liberar()
+  }
+})
