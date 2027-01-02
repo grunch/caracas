@@ -1,5 +1,7 @@
 import {test,expect} from 'vitest'
-import {Group,Matrix4} from 'three'
+import {Group,Matrix4,PerspectiveCamera,Vector3} from 'three'
+import {crearCoords} from '../../src/coords.js'
+import {crearHabitantes} from '../../src/graficos/habitantes.js'
 import {crearTaller, pieza, recuas, puestosPiloto} from '../../src/graficos/taller.js'
 import {modelos} from '../../src/graficos/modelos/mercado.js'
 import {mobiliario,zonas} from '../../src/graficos/comercios.js'
@@ -24,6 +26,16 @@ test('todas las piezas se apoyan en triángulos no degenerados y usan coordenada
     const n=g.getAttribute('normal')
     expect(g.index.array.every(i=>i<n.count)).toBe(true)
     expect(g.index.count%3).toBe(0)
+    const p=g.getAttribute('position'), indices=g.index.array
+    const a=new Vector3(), ab=new Vector3(), ac=new Vector3()
+    let menor=Infinity
+    for(let i=0;i<indices.length;i+=3){
+      a.fromBufferAttribute(p,indices[i])
+      ab.fromBufferAttribute(p,indices[i+1]).sub(a)
+      ac.fromBufferAttribute(p,indices[i+2]).sub(a)
+      menor=Math.min(menor,ab.cross(ac).lengthSq())
+    }
+    expect(menor).toBeGreaterThan(1e-18)
     expect(Array.from({length:n.count},(_,i)=>Math.hypot(n.getX(i),n.getY(i),n.getZ(i))).every(l=>Math.abs(l-1)<.001)).toBe(true)
     expect(g.getAttribute('uv').count).toBe(n.count)
   }
@@ -39,6 +51,35 @@ test('la mula conserva los cuatro apoyos, con un lote por nivel y retirada compl
   m.liberar()
   expect(grupo.children).toHaveLength(0)
 })
+test('en reposo las mulas siguen la carga, el cambio de nivel y la retirada del taller',()=>{
+  const grupo=new Group(), lote=new Group()
+  const coords=crearCoords({ancho:18600,alto:14800,metro:.5,plaza:[8968.2,6839]})
+  const camara=new PerspectiveCamera(60,1,.1,1000)
+  camara.position.set(0,3,25)
+  camara.updateMatrixWorld()
+  const U={uOla:{value:9000},uAnchoOla:{value:30},uDetalleZona:{value:2}}
+  const params=new URLSearchParams('quieto&detalleZona=1&ensayoEpocas&sinDetalle=personas')
+  const h=crearHabitantes(grupo,{coords,U,params,pedirCuadro(){}})
+  const suelo=()=>0
+  function ver(){
+    h.actualizar(camara,2,suelo,{t:1,visible:true,reducido:true})
+    return grupo.children.reduce((n,m)=>n+m.count,0)
+  }
+  const simple=ver()
+  const visibles=h.actores().filter(a=>a.tipo==='mula').length
+  expect(visibles).toBeGreaterThan(0)
+  for(const fino of [true,false]){
+    U.recuas=recuas(lote,U,modelos,fino)
+    expect(ver()).toBeLessThan(simple)
+    expect(lote.children[0].visible).toBe(true)
+    expect(lote.children[0].count).toBe(visibles)
+    U.recuas.liberar()
+  }
+  U.recuas=null
+  expect(ver()).toBe(simple)
+  h.liberar()
+})
+
 test('la carga tardía no tapa una época posterior ni se pide en Medio',async()=>{
   let dar,cargas=0
   const U={uPuestos:{value:0},uDetalleZona:{value:1}}
