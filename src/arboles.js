@@ -160,7 +160,7 @@ export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, dist
 }
 
 const VERTICE = /* glsl */ `
-  #define ENCOGE_MASA .37
+  #define ENCOGE_MASA .56
   #define ENCOGE_TRONCO .06
   uniform float uOla, uAnchoOla, uColor;
   ${GLSL_EPOCAS}
@@ -259,7 +259,7 @@ const FRAGMENTO = /* glsl */ `
     vec3 verde = mix(sombra, medio, smoothstep(.14,.61,claro));
     verde = mix(verde, punta, smoothstep(.54,.96,claro));
     verde *= .85 + .3 * fract(vSemilla * .618);
-    if (vParte < .5) verde *= 1. - .68 * vCerca;
+    if (vParte < .5) verde *= 1. - .5 * vCerca;
     vec3 madera = mix(vec3(.052,.036,.027), vec3(.235,.16,.108), luz);
     vec3 enColor = vParte == 1. ? madera : verde;
     // De lejos el contraste entre caras se pierde antes de que empiece a parpadear.

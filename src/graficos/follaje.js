@@ -64,8 +64,8 @@ export function copaDeHojas() {
   }
 
   // matas del pie, en láminas que se doblan (el shader decide qué árboles las llevan)
-  for (let k = 0; k < 11; k++) {
-    const t = k * 2.39996, largo = 0.2 + 0.13 * azar(), sube = 0.34 - 0.011 * k, ancho = 0.017
+  for (let k = 0; k < 14; k++) {
+    const t = k * 2.39996, largo = 0.17 + 0.17 * azar(), sube = 0.36 - 0.015 * k, ancho = 0.021 + 0.011 * azar()
     const [x, z] = [Math.cos(t), Math.sin(t)], inicio = parte.length, pie = V(0.1 * x, -0.02, 0.1 * z)
     for (const [d, y, w] of [[0, 0, 0.7], [0.45, 0.8, 1], [0.8, 1, 0.75], [1, 0.84, 0]]) for (const lado of [-1, 1]) {
       vertice(pie.clone().add(V(d * largo * x - lado * w * ancho * z, y * sube, d * largo * z + lado * w * ancho * x)),

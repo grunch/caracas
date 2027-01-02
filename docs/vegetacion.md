@@ -15,13 +15,16 @@ Cada árbol tiene una cima y tres cuerpos laterales a distintas alturas. La copa
 
 La malla entera usa 90 triángulos y 60 vértices compartidos. En la vista del valle y en el mapa de sombras queda una sola copa de 20 triángulos y 12 vértices. En tinta se ven los mismos volúmenes con tramas y contornos de pluma.
 
-En la visita en color, la malla de detalle añade cinco ramas que se afinan en dos tramos, veinte penachos con hojas romboidales y, en algunos pies, matas. Se dibujan juntos, con 750 triángulos por ejemplar, sin transparencia ni texturas adicionales. El filtro toma los árboles visibles más cercanos por capa y conserva el giro, el terreno y las fechas de cada uno.
+En la visita en color, los árboles cercanos a la cámara ganan detalle en dos pasos. Los dos viajan en un módulo que se pide al acercarse ([bosque-cerca.js](../src/graficos/bosque-cerca.js)). Si la descarga falla queda la copa anterior.
 
-| Calidad | Máximo de ejemplares con detalle | Alcance | Radio proyectado mínimo |
-|---|---:|---:|---:|
-| Completo | 144 | 96 m | 14 px |
-| Liviano o por software | 32 | 40 m | 26 px |
+| Paso | Distancia al pie | Qué se dibuja | Triángulos por ejemplar | Máximo |
+|---|---:|---|---:|---:|
+| Ramaje, en completo | hasta 96 m | Ramas en dos tramos, penachos y hojas romboidales | 750 | 144 |
+| Ramaje, en liviano o por software | hasta 40 m | Lo mismo, desde 26 px de radio en pantalla | 750 | 32 |
+| Follaje, solo en completo | brota a 40 m y está entero a 24 m | Tronco con raíces y horqueta, ramas, corteza y 313 ramilletes de hojas recortadas | menos de 1000 | 40 |
 
-En mínimo y clásico se omite el detalle. Las palmas y los jardines modelados como parte de los hitos conservan su propio dibujo.
+El [follaje](../src/graficos/follaje.js) ocupa la misma copa. Las masas redondas se encogen en la misma distancia en que brotan las hojas y quedan como el fondo oscuro de la copa. Si en un monte hay más de 40 árboles dentro del alcance, el alcance se acorta para que ninguno quede encogido y sin hojas. La [lámina de hojas](../src/graficos/hojas.js) se calcula en el navegador, sin fotografías. Tiene dos variedades, una de hoja ancha y otra de hoja compuesta, que se reparten por la semilla del árbol. Las formas son interpretativas y no identifican especies.
+
+El sol atraviesa las hojas al mirar hacia él. La copa no se hace sombra a sí misma y conserva en el suelo la sombra de la copa simple. Para volver a las masas redondas, abrir la visita con `?sinDetalle=follaje`. En mínimo y clásico se omiten los dos pasos. Las palmas y los jardines modelados como parte de los hitos conservan su propio dibujo.
 
 [Antes](capturas/copas/1772-patio-antes.webp) · [Después](capturas/copas/1772-patio-despues.webp). Patio de 1772 en color, cámara orbital sobre x −24, z 111, distancia 40, yaw 0,12 y pitch 0,58.

@@ -5,7 +5,7 @@ El [inventario de vegetación](../vegetacion.md) recoge la procedencia de cada f
 | Familia | Responsable de la silueta | Qué se conserva |
 |---|---|---|
 | Árboles de calle y patios | `src/arboles.js` | Exclusión de las reservas de hitos y cima donde se posan las guacamayas |
-| Ramas próximas de árboles genéricos | `src/graficos/vegetacion.js` | Misma semilla y orientación que el tronco. Ninguna siembra adicional |
+| Ramas y hojas próximas de árboles genéricos | `src/graficos/bosque-cerca.js` y `src/graficos/follaje.js` | Misma semilla, giro y cronología que el árbol. Ninguna siembra adicional |
 | Palmeras y jardines de otros hitos | Modelo específico de cada hito | Silueta y época propias. No se reutiliza la copa de la plaza |
 | Jardín de la Plaza Bolívar | `src/hitos/plaza-bolivar-modelo.js` | Troncos y grupos desde 1889. El mercado de 1772 y 1843 conserva su espacio |
 | Ramillas de la Plaza Bolívar | `src/graficos/copa-plaza.js` | Un lote por zona con densidad según distancia. El núcleo pertenece al hito |
