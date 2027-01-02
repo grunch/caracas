@@ -836,8 +836,8 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 | T82.V14.1b | Unificar cielo, bruma y reflejos | T82.V14.1a | Cal, madera y Ávila conservan detalle bajo el mismo sol | ✅ PR #1272. |
 | T82.V14.1c | Hornear luz indirecta en la cuadra piloto | T82.V14.1b | El puesto recibe rebote local y la retirada no deja sombras de otra época | ✅ PR #1273. |
 | T82.V14.1d | Probar penumbra, cuerpos y contacto | T82.V14.1c | Pies y objetos se apoyan sin halos ni rastros en movimiento | ✅ PR #1274. |
-| T82.V14.2a | Modelar puesto, mercancía y mula en Blender | T82.V14.1a | Dos puestos completos con niveles de detalle y paso libre | ✅ PR #1275. |
-| T82.V14.2b | Distinguir tierra, lona, mimbre y madera | T82.V14.2a, T82.V14.1d | Escala y rugosidad legibles bajo el toldo y al sol | ✅ PR #1276. |
+| T82.V14.2a | Modelar puesto, mercancía y mula en Blender | T82.V14.1a | Dos puestos completos con niveles de detalle y paso libre | ✅ PR #1276. |
+| T82.V14.2b | Distinguir tierra, lona, mimbre y madera | T82.V14.2a, T82.V14.1d | Escala y rugosidad legibles bajo el toldo y al sol | ✅ PR #1277. |
 | T82.V14.2c | Integrar dos peatones de época y revisar la escena piloto | T82.V14.2b | Marcha y postura conservadas y revisión visual de la caminata de 20 s | ⏳ |
 | T82.V14.3a | Dar profundidad a los frentes de Torre | T82.V14.2c | Tramo continuo de ambas aceras comprobado en giro lateral | ⏳ |
 | T82.V14.3b | Integrar árboles y mobiliario de la plaza | T82.V14.2c | Contraluz, banco y apoyos revisados sin invadir el mercado | ⏳ |
