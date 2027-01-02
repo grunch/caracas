@@ -42,6 +42,8 @@ function bosque(distancias, { liviano = false, acabado, r = 3, ...opciones } = {
   return { grupo, cerca, mirar, de, lleva, uniforms: grupo.material.uniforms }
 }
 
+const { cerca: AL_LADO, media: A_DISTANCIA } = bosqueCerca.FOLLAJE
+
 /** `cercaDe` del vértice (cuánto ceden las masas de un árbol a `d` metros): su cuerpo corre igual en JS. */
 function cedeA(d, { vertexShader, uniforms }, color = 1) {
   const cuerpo = vertexShader.match(/float cercaDe\(vec3 pie\) \{([\s\S]*?)\n {2}\}/)[1]
@@ -57,50 +59,73 @@ function cedeA(d, { vertexShader, uniforms }, color = 1) {
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 describe('qué árboles llevan hojas', () => {
-  test('los más próximos a la cámara, cada juego en su árbol y con su semilla, y se suben de nuevo al caminar', async () => {
+  test('todos los de la vista hasta el alcance, los próximos con todas las suyas, y se suben de nuevo al caminar', async () => {
     const b = bosque([530, 508, 590, 640])
     await llego(b, { desde: [0, SUELO + 1.6, -500] })
     expect(b.lleva('follaje')).toEqual([[508, 1], [530, 0]])
-    expect(b.lleva('ramaje')).toEqual([[530, 0], [590, 2]]) // el de 8 m ya tiene todas sus hojas; el de 140, lejos
-    const subidas = () => ['follaje', 'ramaje'].flatMap((n) => [b.de(n).instanceMatrix.version, b.de(n).geometry.attributes.aArbol.version])
+    expect(b.lleva('follaje-medio')).toEqual([[590, 2]]) // el de 140 m, lejos
+    expect(b.lleva('ramaje')).toEqual([]) // con hojas ninguno lleva además las bolas del ramaje
+    const subidas = () => ['follaje', 'follaje-medio'].flatMap((n) => [b.de(n).instanceMatrix.version, b.de(n).geometry.attributes.aArbol.version])
     const antes = subidas()
     b.mirar({ desde: [0, SUELO + 1.6, -575] })
     expect(b.lleva('follaje')).toEqual([[590, 2]])
+    expect(b.lleva('follaje-medio')).toEqual([[640, 3]])
     subidas().forEach((version, k) => expect(version).toBeGreaterThan(antes[k]))
   })
 
   test.each([
-    ['a pie', [39.9, 8, 23.9, 24.2, 31, 41], DE_PIE],
-    ['desde un balcón', [22, 30, 39], [0, SUELO + 10, 0]],
-    ['en un monte tupido', Array.from({ length: 60 }, (_, i) => 5 + ((i * 7) % 60) * 0.5), DE_PIE],
+    ['a pie', [39.9, 8, 23.9, 24.2, 31, 41, 95, 97, 120, 129.9, 131], DE_PIE],
+    ['desde un balcón', [22, 30, 39, 90, 128], [0, SUELO + 10, 0]],
+    ['en un monte tupido', Array.from({ length: 300 }, (_, i) => 5 + ((i * 7) % 300) * 0.3), DE_PIE],
+    ['con todos a la misma distancia', Array.from({ length: 200 }, (_, i) => 30 + i * 0.01), DE_PIE],
+    ['frente a una arboleda', Array.from({ length: 300 }, (_, i) => 50 + i * 0.1), DE_PIE],
   ])('%s: las masas que ceden en el shader son las de los árboles con hojas, y solo los que ceden del todo van sin ramaje', async (_, distancias, desde) => {
     const b = bosque(distancias)
     await llego(b, { desde })
     const numeros = (nombre) => b.lleva(nombre).map(([, i]) => i).sort((p, q) => p - q)
+    const ALGO = 1e-9 // el redondeo del árbol que queda justo en el borde
     const conCesion = (criterio) => distancias.flatMap((d, i) => (criterio(cedeA(d, b.grupo.material)) ? [i] : []))
-    expect(numeros('follaje')).toEqual(conCesion((c) => c > 0))
-    expect(numeros('ramaje')).toEqual(conCesion((c) => c < 1))
-    expect(numeros('follaje').length).toBeLessThanOrEqual(bosqueCerca.FOLLAJE.limite)
+    const conHojas = [...numeros('follaje'), ...numeros('follaje-medio')]
+    expect(new Set(conHojas).size).toBe(conHojas.length) // ninguno se dibuja dos veces
+    expect(conHojas.sort((p, q) => p - q)).toEqual(conCesion((c) => c > ALGO))
+    const aTiro = conCesion((c) => c < 1).filter((i) => Math.hypot(distancias[i], desde[1] - SUELO - 4.5) < 96)
+    expect(numeros('ramaje')).toEqual(aTiro.sort((p, q) => distancias[p] - distancias[q]).slice(0, 144).sort((p, q) => p - q))
+    expect(numeros('follaje').length).toBeLessThanOrEqual(AL_LADO.limite)
+    expect(numeros('follaje-medio').length).toBeLessThanOrEqual(A_DISTANCIA.limite)
+  })
+
+  test('un árbol cambia de copa donde las dos miden lo mismo', async () => {
+    const b = bosque([39, 60])
+    await llego(b)
+    const { uAlcanceJunto } = b.de('follaje').material.uniforms
+    expect(b.de('follaje-medio').material).toBe(b.de('follaje').material) // un solo programa y los mismos alcances
+    expect(uAlcanceJunto.value.toArray()).toEqual([AL_LADO.entero, AL_LADO.alcance])
+    expect(A_DISTANCIA.entero).toBeGreaterThan(AL_LADO.alcance) // para cuando deja la copa media, ya no quedan masas
+    b.mirar({ desde: [0, SUELO + 1.6, 30] }) // sin nadie al lado
+    expect(b.lleva('follaje')).toEqual([])
+    expect(b.lleva('follaje-medio')).toEqual([[39, 0], [60, 1]])
+    expect(uAlcanceJunto.value.y).toBeGreaterThan(0) // un alcance en cero sería un smoothstep sin definir
   })
 
   test('al acostar la ciudad se apagan las hojas y las masas recuperan su lugar', async () => {
-    const b = bosque([3008]), desde = [0, SUELO + 1.6, -3000]
+    const b = bosque([3008, 3080]), desde = [0, SUELO + 1.6, -3000]
     Object.assign(b.uniforms, { uOla: { value: 1e5 }, uAnchoOla: { value: 260 } })
     await llego(b, { desde })
     expect(b.lleva('follaje')).toHaveLength(1)
+    expect(b.lleva('follaje-medio')).toHaveLength(1)
     b.uniforms.uOla.value = 3200 // el frente pasa por aquí: el suelo del shader ya no es el del terreno
     b.mirar({ desde })
-    expect(b.lleva('follaje')).toEqual([])
+    expect([...b.lleva('follaje'), ...b.lleva('follaje-medio')]).toEqual([])
     expect(cedeA(3008, b.grupo.material)).toBe(0)
   })
 
   test('al pasar a tinta las hojas se recogen con el color y se dejan de dibujar cuando ya no miden nada', async () => {
-    const b = bosque([8])
+    const b = bosque([8, 70])
     await llego(b)
     const ceden = [1, 0.8, 0.5, 0.36, 0.35, 0].map((color) => {
       b.mirar({ color })
       const cede = cedeA(8, b.grupo.material, color)
-      expect(b.de('follaje').visible).toBe(cede > 0)
+      for (const copa of ['follaje', 'follaje-medio']) expect(b.de(copa).visible).toBe(cede > 0)
       return cede
     })
     expect(ceden[0]).toBe(1)
@@ -131,10 +156,10 @@ describe('cuándo se piden y cómo se arman', () => {
       expect(cedeA(8, b.grupo.material)).toBe(0)
     })
 
-  test('las dos mallas reciben el acabado una sola vez y comparten los uniforms del bosque', async () => {
+  test('las mallas reciben el acabado una sola vez y comparten los uniforms del bosque', async () => {
     const b = bosque([8], { acabado: (m) => { m.fragmentShader = `// acabado\n${m.fragmentShader}` } })
     await llego(b)
-    for (const { material, frustumCulled } of [b.de('ramaje'), b.de('follaje')]) {
+    for (const { material, frustumCulled } of [b.de('ramaje'), b.de('follaje'), b.de('follaje-medio')]) {
       expect(material.fragmentShader.split('// acabado')).toHaveLength(2)
       for (const u of ['uOjoCerca', 'uAlcanceCerca', 'uColor', 'uSol']) expect(material.uniforms[u]).toBe(b.uniforms[u])
       expect(frustumCulled).toBe(false) // three.js calcula su esfera una sola vez, con los primeros árboles

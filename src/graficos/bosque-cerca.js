@@ -1,6 +1,7 @@
 /**
- * El detalle de los árboles cercanos a la cámara: el ramaje (ramas y penachos, a media distancia) y el follaje
- * (src/graficos/follaje.js, al lado). Dos mallas instanciadas por bosque, con los ejemplares que toca en cada cuadro.
+ * El detalle de los árboles cercanos a la cámara. Con hojas (src/graficos/follaje.js): una copa entera para los que se
+ * tienen al lado y otra más liviana hasta unas cuadras. Sin ellas (equipos livianos, «Bajo» o mientras llegan): el ramaje,
+ * ramas y penachos. Mallas instanciadas por bosque, con los ejemplares que toca en cada cuadro.
  * Llega aparte: src/graficos/vegetacion.js lo pide cuando la cámara tiene a tiro un grupo a la vista.
  */
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -99,16 +100,32 @@ export function ramaje() {
 
 /** Desde cuánto color hay hojas: donde empieza el smoothstep de cercaDe, en src/arboles.js (importarla de allá lo sacaría del JS inicial). */
 export const COLOR_CON_HOJAS = .35
-/** El árbol entero con sus hojas (src/graficos/follaje.js): cuántos a la vez y desde qué distancia brotan. */
-export const FOLLAJE = Object.freeze({ limite: 40, entero: 24, alcance: 40 })
+/**
+ * Las dos copas con hojas (src/graficos/follaje.js): cuántas caben, hasta dónde están enteras y desde dónde ya no. `media`
+ * reemplaza a las masas; `cerca`, a la media. Afuera queda la copa de src/arboles.js.
+ */
+const COPAS = { cerca: { limite: 40, entero: 24, alcance: 40 }, media: { limite: 120, entero: 96, alcance: 130 } }
+export const FOLLAJE = Object.freeze({ cerca: Object.freeze(COPAS.cerca), media: Object.freeze(COPAS.media) })
 
 /**
- * Hasta dónde llega el follaje para estas distancias (ordenadas): todos los árboles del alcance tienen que caber, porque
- * las masas de los de adentro se encogen en el shader, que solo conoce la distancia. Devuelve `{ entero, alcance }`.
+ * Hasta dónde llega una copa para estas distancias (ordenadas): todos los árboles del alcance tienen que caber, porque lo
+ * que cada uno cede se calcula en el shader, que solo conoce la distancia. Devuelve `{ entero, alcance }`.
  */
-export function alcanceDeFollaje(distancias, { limite, entero, alcance } = FOLLAJE) {
+export function alcanceDeFollaje(distancias, { limite, entero, alcance }) {
   const justo = distancias.length > limite ? Math.min(alcance, distancias[limite]) : alcance
   return { entero: (entero / alcance) * justo, alcance: justo }
+}
+
+/** Deja en `malla` esos árboles, cada uno con su lugar y su semilla. Vacía no se dibuja, salvo el cuadro que compila su programa. */
+function plantar(malla, arboles) {
+  const vidas=malla.geometry.attributes.aArbol
+  arboles.forEach(({cerca,i},n)=>{
+    malla.instanceMatrix.copyAt(n,cerca.instanceMatrix,i)
+    vidas.copyAt(n,cerca.geometry.attributes.aArbol,i)
+  })
+  malla.count=arboles.length
+  malla.visible=arboles.length>0 || malla.userData.porCompilar===true
+  if(arboles.length) malla.instanceMatrix.needsUpdate=vidas.needsUpdate=true
 }
 
 function materialDeRamaje({ uniforms, vertexShader, fragmentShader }) {
@@ -123,8 +140,8 @@ function materialDeRamaje({ uniforms, vertexShader, fragmentShader }) {
  */
 export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, conFollaje = !liviano }) {
   const limite=liviano?32:144, geo=ramaje()
-  const vidas=new InstancedBufferAttribute(new Float32Array(limite*4),4)
-  geo.setAttribute('aArbol',vidas)
+  const lejos=conFollaje?Math.max(alcance,FOLLAJE.media.alcance):alcance // hasta dónde se buscan árboles
+  geo.setAttribute('aArbol',new InstancedBufferAttribute(new Float32Array(limite*4),4))
   const m=new InstancedMesh(geo,materialDeRamaje(original),limite)
   acabado?.(m.material)
   m.name='ramaje'
@@ -134,11 +151,11 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
   async function armarHojas(pedirCuadro) {
     pedidas=true
     try {
-      const hojas=crearFollaje(original,FOLLAJE.limite,await prepararFollaje())
+      const hojas=crearFollaje(original,{ cerca:FOLLAJE.cerca.limite, media:FOLLAJE.media.limite },await prepararFollaje())
       acabado?.(hojas.material)
-      // El cuadro siguiente compila su programa sin dibujar ninguna: que no sea al llegar caminando a un árbol.
-      hojas.visible=true
-      grupo.add(hojas)
+      // El cuadro siguiente compila el programa de las dos copas sin dibujar ninguna: que no sea al llegar caminando a un árbol.
+      hojas.cerca.visible=hojas.cerca.userData.porCompilar=true
+      grupo.add(hojas.cerca,hojas.media)
       follaje=hojas
       pedirCuadro?.(2)
     } catch(error) {
@@ -149,8 +166,8 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
   // Sin hojas a la vista el alcance queda en cero, y ningún árbol calcula cuánto encoger.
   const apagarFollaje=()=>{
     if(!follaje) return 0
-    follaje.count=0
-    follaje.visible=!follaje.userData.compilado
+    plantar(follaje.cerca,[])
+    plantar(follaje.media,[])
     grupo.material.uniforms.uAlcanceCerca?.value.set(0,0)
     return 0
   }
@@ -158,20 +175,15 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
     const {uOjoCerca,uAlcanceCerca}=grupo.material.uniforms
     if(!follaje || !uOjoCerca) return 0
     if(!candidatos.length) return apagarFollaje()
-    const {entero,alcance}=alcanceDeFollaje(candidatos.map(c=>c.pie))
+    const distancias=candidatos.map(c=>c.pie), cuantos=alcance=>distancias.filter(d=>d<alcance).length
+    const junto=alcanceDeFollaje(distancias,FOLLAJE.cerca), alLado=cuantos(junto.alcance)
+    const todos=alcanceDeFollaje(distancias,{ ...FOLLAJE.media, limite:alLado+FOLLAJE.media.limite })
     uOjoCerca.value.copy(ojo)
-    uAlcanceCerca.value.set(entero,alcance)
-    const aArbol=follaje.geometry.attributes.aArbol
-    let n=0
-    for(const {cerca,i,pie} of candidatos) {
-      if(pie>=alcance || n>=FOLLAJE.limite) break
-      follaje.instanceMatrix.copyAt(n,cerca.instanceMatrix,i)
-      aArbol.copyAt(n++,cerca.geometry.attributes.aArbol,i)
-    }
-    follaje.count=n
-    follaje.visible=true
-    follaje.instanceMatrix.needsUpdate=aArbol.needsUpdate=true
-    return entero
+    uAlcanceCerca.value.set(todos.entero,todos.alcance)
+    follaje.material.uniforms.uAlcanceJunto.value.set(junto.entero,junto.alcance)
+    plantar(follaje.cerca,candidatos.slice(0,alLado))
+    plantar(follaje.media,candidatos.slice(alLado,cuantos(todos.alcance)))
+    return todos.entero
   }
   const vista=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
   function actualizar(op) {
@@ -185,13 +197,13 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
     const U=grupo.material.uniforms
     const ola=U.uEpocaA && {de:U.uEpocaDe.value,a:U.uEpocaA.value,ola:U.uOlaEpoca.value,ancho:U.uAnchoOla.value}
     for(const {cerca,caja:b} of grupo.userData.grupos) {
-      if(!cerca.visible || ojo.x<b.x0-alcance || ojo.x>b.x1+alcance ||
-        ojo.z<b.z0-alcance || ojo.z>b.z1+alcance) continue
+      if(!cerca.visible || ojo.x<b.x0-lejos || ojo.x>b.x1+lejos ||
+        ojo.z<b.z0-lejos || ojo.z>b.z1+lejos) continue
       const a=cerca.instanceMatrix.array
       for(let i=0;i<cerca.count;i++) {
         const j=i*16, x=a[j+12], z=a[j+14], r=a[j]
         const d2=(x-ojo.x)**2+(z-ojo.z)**2
-        if(d2>alcance**2) continue
+        if(d2>lejos**2) continue
         esfera.center.set(x,(op.alturaEn?.(x,z)??0)+1.5*r,z)
         esfera.radius=2*r
         if(!vista.intersectsSphere(esfera)) continue
@@ -206,26 +218,19 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
         const d=ojo.distanceTo(esfera.center)
         // al pie, como lo mide el shader que encoge las masas
         const pie=Math.hypot(x-ojo.x,esfera.center.y-1.5*r-ojo.y,z-ojo.z)
-        if(pie<FOLLAJE.alcance) cercanos.push({cerca,i,pie})
+        if(pie<FOLLAJE.media.alcance) cercanos.push({cerca,i,pie})
         if(d<alcance && r*focal>d*(liviano?26:14)) candidatos.push({cerca,i,d,pie})
       }
     }
     cercanos.sort((a,b)=>a.pie-b.pie)
     // Mientras la ciudad se levanta, el suelo del shader (hinchadoEn) no es todavía el del terreno.
-    const levantada=!U.uOla || U.uOla.value>=Math.hypot(ojo.x,ojo.z)+FOLLAJE.alcance+U.uAnchoOla.value
+    const levantada=!U.uOla || U.uOla.value>=Math.hypot(ojo.x,ojo.z)+FOLLAJE.media.alcance+U.uAnchoOla.value
     const conHojas=op.hojas!==false
     const entero=levantada && conHojas?ponerFollaje(cercanos):apagarFollaje()
     if(op.color!==1) return
-    if(!pedidas && conHojas && candidatos.length) armarHojas(op.pedirCuadro)
+    if(!pedidas && conHojas && cercanos.length) armarHojas(op.pedirCuadro)
     // los que ya tienen todas sus hojas no llevan además el ramaje
-    const ramas=candidatos.filter(c=>c.pie>=entero).sort((a,b)=>a.d-b.d)
-    m.count=Math.min(limite,ramas.length)
-    for(let k=0;k<m.count;k++) {
-      const {cerca,i}=ramas[k]
-      m.instanceMatrix.copyAt(k,cerca.instanceMatrix,i)
-      vidas.copyAt(k,cerca.geometry.attributes.aArbol,i)
-    }
-    if(m.count) m.visible=m.instanceMatrix.needsUpdate=vidas.needsUpdate=true
+    plantar(m,candidatos.filter(c=>c.pie>=entero).sort((a,b)=>a.d-b.d).slice(0,limite))
   }
   return { actualizar }
 }

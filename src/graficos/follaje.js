@@ -7,7 +7,7 @@
  * y 1930 (docs/vegetacion.md). La forma es interpretativa y no nombra una especie.
  * Llega aparte, con src/graficos/bosque-cerca.js.
  */
-import { BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedMesh, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from 'three'
+import { BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedMesh, OneFactor, ShaderMaterial, Vector2, Vector3, ZeroFactor } from 'three'
 import { GLSL_SOMBRA } from '../shader/sombra.js'
 import { BORDE_HOJAS, PIE_DEL_GAJO, sorteo, texturaDeHojas, VARIEDADES } from './hojas.js'
 
@@ -224,17 +224,20 @@ const ESPESOR = /* glsl */ `
 /** El material de los árboles de src/arboles.js, con las hojas recortadas, la copa que se tapa a sí misma, el contraluz y la corteza. */
 export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tHojas) {
   return new ShaderMaterial({
-    uniforms: { ...uniforms, tHojas: { value: tHojas }, uCorte: { value: CORTE.conMuestras } }, side: DoubleSide, defines: { FOLLAJE: '' },
+    uniforms: { ...uniforms, tHojas: { value: tHojas }, uCorte: { value: CORTE.conMuestras }, uAlcanceJunto: { value: new Vector2(0, 1) } }, side: DoubleSide, defines: { FOLLAJE: '' },
     // la cobertura reparte las muestras del borde de cada hoja; el alfa del cuadro queda como estaba
     alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     vertexShader: cambiar(vertexShader, [
-      ['void main() {', /* glsl */ `attribute vec3 aRama;
+      ['void main() {', /* glsl */ `attribute vec3 aRama; attribute float aMedia;
+  uniform vec2 uAlcanceJunto; // hasta dónde están todos los gajos y desde dónde queda la copa media, en metros al ojo
   varying vec2 vHoja; flat varying float vGajo; varying vec2 vLuz; // vLuz: el sol y el cielo que llegan, 0…1
   ${SOL_EN_EL_VERTICE}
   ${ESPESOR}
   void main() {`],
       ['p = aParte < .5 ? mix(p, vec3(0., 1.7, 0.), vCerca) : p - n * .036 * vCerca;', /* glsl */ `// la madera y las matas crecen parejas desde su eje; los gajos, cada uno a su tiempo
-    float brota = clamp(cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} * azar(aRama.x * 7. + aRama.z * 3. + s) : 0.), 0., 1.);
+    float tarda = aParte > 3.5 ? ${BROTE.azar} * azar(aRama.x * 7. + aRama.z * 3. + s) : 0.;
+    float junto = 1. - smoothstep(uAlcanceJunto.x, uAlcanceJunto.y, distance(pie, uOjoCerca));
+    float brota = clamp(cerca * ${BROTE.ritmo} - tarda, 0., 1.) * mix(aMedia, 1., clamp(junto * ${BROTE.ritmo} - tarda, 0., 1.));
     // hay árboles más ralos que otros, como en las fotos; cerca de la cima no, que ahí se paran las guacamayas
     if (aParte > 3.5 && aRama.y < 2.3 && azar(dot(aRama, vec3(13., 5., 9.))) < .3 * smoothstep(.35, 1., azar(s * 4.7))) brota = 0.;
     p = aRama + (p - aRama) * brota;
@@ -310,26 +313,31 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
   })
 }
 
-let comun = null // la lámina y la malla, iguales para el bosque de siempre y el de 1946
+let comun = null // la lámina y las dos copas, iguales para el bosque de siempre y el de 1946
 /** Arma por trozos lo que comparten los bosques. Hay que esperarla antes de `crearFollaje`. */
-export const prepararFollaje = () => (comun ??= texturaDeHojas().then((lamina) => ({ copa: copaDeHojas(), lamina })))
+export const prepararFollaje = () => (comun ??= texturaDeHojas().then(async (lamina) => {
+  const cerca = copaDeHojas()
+  await new Promise((seguir) => setTimeout(seguir))
+  return { cerca, media: copaDeHojas(DETALLE_DE_COPA.media), lamina }
+}))
 
 /**
- * La malla instanciada, vacía, con lo que dio prepararFollaje: src/graficos/bosque-cerca.js le pone los árboles más cercanos.
- * `userData.compilado` avisa que ya pasó por un cuadro.
+ * Las dos mallas instanciadas, vacías, con lo que dio prepararFollaje: src/graficos/bosque-cerca.js les pone sus árboles.
+ * Comparten el material. `limites`: cuántos árboles caben en cada una. Al dibujarse apagan su `userData.porCompilar`.
  */
-export function crearFollaje(original, limite, { copa, lamina }) {
-  const geo = new BufferGeometry().setIndex(copa.index)
-  for (const [nombre, atributo] of Object.entries(copa.attributes)) geo.setAttribute(nombre, atributo)
-  geo.setAttribute('aArbol', new InstancedBufferAttribute(new Float32Array(limite * 4), 4))
-  const malla = new InstancedMesh(geo, materialDeFollaje(original, lamina), limite), { uCorte } = malla.material.uniforms
-  malla.name = 'follaje'
-  malla.visible = malla.frustumCulled = false
-  malla.count = 0
-  malla.onBeforeRender = (renderer) => {
-    malla.userData.compilado = true
-    const muestras = renderer.getRenderTarget()?.samples ?? (renderer.getContextAttributes().antialias ? 4 : 0)
-    uCorte.value = muestras > 0 ? CORTE.conMuestras : CORTE.sinMuestras
+export function crearFollaje(original, limites, { lamina, ...copas }) {
+  const material = materialDeFollaje(original, lamina), { uCorte } = material.uniforms
+  const malla = (nombre, copa, limite) => {
+    const geo = new BufferGeometry().setIndex(copa.index)
+    for (const [cual, atributo] of Object.entries(copa.attributes)) geo.setAttribute(cual, atributo)
+    geo.setAttribute('aArbol', new InstancedBufferAttribute(new Float32Array(limite * 4), 4))
+    const m = Object.assign(new InstancedMesh(geo, material, limite), { name: nombre, visible: false, frustumCulled: false, count: 0 })
+    m.onBeforeRender = (renderer) => {
+      m.userData.porCompilar = false
+      const muestras = renderer.getRenderTarget()?.samples ?? (renderer.getContextAttributes().antialias ? 4 : 0)
+      uCorte.value = muestras > 0 ? CORTE.conMuestras : CORTE.sinMuestras
+    }
+    return m
   }
-  return malla
+  return { material, cerca: malla('follaje', copas.cerca, limites.cerca), media: malla('follaje-medio', copas.media, limites.media) }
 }

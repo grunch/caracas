@@ -63,15 +63,26 @@ describe('el vértice del árbol que se tiene al lado', () => {
     expect(sombra).not.toContain('cerca = cercaDe')
   })
 
+  /** Dónde queda la punta de una pieza de 0,2 que nace en 1. `cerca`: cuánto cedieron las masas; `junto`: 1 al lado, 0 donde empieza la copa media. */
+  function punta({ cerca, junto, suerte, aParte, aMedia = 1 }) {
+    const [, tarda] = hojas.match(/float tarda = ([^;]*);/), [, brota] = hojas.match(/float brota = ([^;]*);/), [, abrir] = hojas.match(/(p = aRama \+ [^;]*;)/)
+    const clamp = (x, a, c) => Math.min(c, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t
+    const demora = new Function('aParte', 'azar', 'aRama', 's', `return ${tarda}`)(aParte, () => suerte, {}, 0)
+    const b = new Function('cerca', 'junto', 'aMedia', 'tarda', 'clamp', 'mix', `return ${brota}`)(cerca, junto, aMedia, demora, clamp, mix)
+    return new Function('p', 'aRama', 'brota', `${abrir} return p`)(1.2, 1, b)
+  }
+
   test('cada pieza está recogida donde las masas siguen enteras y abierta del todo donde ya cedieron', () => {
-    const [, brota] = hojas.match(/float brota = ([^;]*);/), [, abrir] = hojas.match(/(p = aRama \+ [^;]*;)/)
-    const punta = (cerca, suerte, aParte) => {
-      const b = new Function('cerca', 'aParte', 'azar', 'aRama', 's', 'clamp', `return ${brota}`)(cerca, aParte, () => suerte, {}, 0, (x, a, c) => Math.min(c, Math.max(a, x)))
-      return new Function('p', 'aRama', 'brota', `${abrir} return p`)(1.2, 1, b)
+    for (const aParte of [MADERA, HOJAS]) for (const suerte of [0, 0.5, 0.999]) for (const junto of [0, 1]) {
+      expect(punta({ cerca: 0, junto, suerte, aParte })).toBe(1) // en el nacimiento de su gajo
+      expect(punta({ cerca: 1, junto, suerte, aParte })).toBeCloseTo(1.2)
     }
-    for (const parte of [MADERA, HOJAS]) for (const suerte of [0, 0.5, 0.999]) {
-      expect(punta(0, suerte, parte)).toBe(1) // en el nacimiento de su gajo
-      expect(punta(1, suerte, parte)).toBeCloseTo(1.2)
+  })
+
+  test('al alejarse, los gajos de más se recogen y los otros crecen hasta el tamaño de la copa media', () => {
+    for (const aParte of [MADERA, HOJAS]) for (const suerte of [0, 0.5, 0.999]) for (const aMedia of [0, 1, 1.4]) {
+      expect(punta({ cerca: 1, junto: 1, suerte, aParte, aMedia })).toBeCloseTo(1.2)
+      expect(punta({ cerca: 1, junto: 0, suerte, aParte, aMedia })).toBeCloseTo(1 + 0.2 * aMedia)
     }
   })
 

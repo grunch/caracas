@@ -249,12 +249,12 @@ describe('el material de las hojas', () => {
     expect(promedio(SE_RECOGE_DESDE)).toBeGreaterThan(0.75)
     expect(brota(0.7, 1)).toBe(1) // ninguna llega tarde
     expect(promedio(0.02)).toBeLessThan(0.01) // y nada aparece de golpe en el borde del alcance
-    expect(materialDeFollaje(material, null).vertexShader).toContain(`cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} *`)
+    expect(materialDeFollaje(material, null).vertexShader).toContain(`float tarda = aParte > 3.5 ? ${BROTE.azar} * azar(`)
   })
 
   test('el filo de la hoja se corta a la mitad cuando no hay muestras que repartir, para que no engorde', () => {
-    const hojas = crearFollaje(material, 2, { copa: g, lamina: null })
-    const dibujar = (renderer) => { hojas.onBeforeRender(renderer); return hojas.material.uniforms.uCorte.value }
+    const hojas = crearFollaje(material, { cerca: 2, media: 2 }, { cerca: g, media: g, lamina: null })
+    const dibujar = (renderer) => { hojas.cerca.onBeforeRender(renderer); return hojas.material.uniforms.uCorte.value }
     const pantalla = (antialias) => ({ getRenderTarget: () => null, getContextAttributes: () => ({ antialias }) })
     expect(dibujar({ getRenderTarget: () => ({ samples: 4 }) })).toBeLessThan(0.1)
     expect(dibujar({ getRenderTarget: () => ({ samples: 0 }) })).toBe(0.5)

@@ -95,11 +95,13 @@ test('los árboles retirados liberan el cupo de ramaje al llegar la ola a su pie
 
 describe('el follaje de los árboles que se tienen al lado', () => {
   test('todos los árboles que encogen sus masas caben en la malla de hojas', () => {
-    expect(alcanceDeFollaje([3, 10, 39])).toEqual({ entero: FOLLAJE.entero, alcance: FOLLAJE.alcance })
-    const muchos = Array.from({ length: 100 }, (_, i) => 5 + i * 0.25)
-    const { entero, alcance } = alcanceDeFollaje(muchos)
-    expect(muchos.filter((d) => d < alcance)).toHaveLength(FOLLAJE.limite)
-    expect(entero).toBeLessThan(alcance)
+    for (const copa of [FOLLAJE.cerca, FOLLAJE.media]) {
+      expect(alcanceDeFollaje([3, 10, 39], copa)).toEqual({ entero: copa.entero, alcance: copa.alcance })
+      const muchos = Array.from({ length: 400 }, (_, i) => 5 + i * 0.25)
+      const { entero, alcance } = alcanceDeFollaje(muchos, copa)
+      expect(muchos.filter((d) => d < alcance)).toHaveLength(copa.limite)
+      expect(entero).toBeLessThan(alcance)
+    }
   })
 
   function bosque(distancias, opciones, acabado) {
@@ -132,8 +134,9 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     b.mirar()
     expect(b.de('follaje').count).toBe(2)
     expect(b.de('follaje').visible).toBe(true)
-    expect(b.de('ramaje').count).toBe(2) // el de 8 m ya tiene sus hojas; el de 30 está en el paso
-    expect(b.alcance()).toEqual([FOLLAJE.entero, FOLLAJE.alcance])
+    expect(b.de('follaje-medio').count).toBe(1) // el de 60 m, con la mitad de los gajos
+    expect(b.de('ramaje').visible).toBe(false)
+    expect(b.alcance()).toEqual([FOLLAJE.media.entero, FOLLAJE.media.alcance])
     b.mirar({ color: 0.6 }) // al pasar a tinta las hojas se recogen de a poco: siguen mientras queda color
     expect(b.de('follaje').visible).toBe(true)
     expect(b.de('ramaje').visible).toBe(false)
@@ -172,9 +175,9 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     b.mirar()
     await llego(b)
     b.mirar()
-    expect(b.alcance()).toEqual([FOLLAJE.entero, FOLLAJE.alcance])
+    expect(b.alcance()).toEqual([FOLLAJE.media.entero, FOLLAJE.media.alcance])
     const lejos = new PerspectiveCamera()
-    lejos.position.z = 60
+    lejos.position.z = 130
     lejos.updateMatrixWorld()
     b.mirar({ camara: lejos })
     expect(b.alcance()).toEqual([0, 0])
@@ -207,7 +210,7 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     const b = bosque([8], { pedir: async () => bosqueCerca }, atlas.bosque)
     await llego(b)
     const { material } = b.grupo
-    for (const nombre of ['ramaje', 'follaje']) {
+    for (const nombre of ['ramaje', 'follaje', 'follaje-medio']) {
       const m = b.de(nombre).material
       expect(m.fragmentShader).toMatch(/vec3 verde\s*=[\s\S]*if \(vParte < 3\.5\) enColor\s*=\s*detalleVisita[\s\S]*gl_FragColor/)
       expect(m.uniforms.uAtlasVisita).toBe(material.uniforms.uAtlasVisita)
@@ -246,12 +249,14 @@ describe('el follaje de los árboles que se tienen al lado', () => {
   })
 
   test('el programa de las hojas se compila al llegar, con un cuadro que no dibuja ninguna, y no al alcanzar un árbol', async () => {
-    const b = bosque([60], { pedir: async () => bosqueCerca })
+    const b = bosque([60], { pedir: async () => bosqueCerca }), lejos = new PerspectiveCamera()
     await esperarHojas(b)
-    b.mirar()
+    lejos.position.z = 75
+    lejos.updateMatrixWorld()
+    b.mirar({ camara: lejos })
     expect(b.de('follaje')).toMatchObject({ visible: true, count: 0 })
     dibujado(b)
-    b.mirar()
+    b.mirar({ camara: lejos })
     expect(b.de('follaje').visible).toBe(false)
   })
 
