@@ -11,7 +11,7 @@
 import { ShaderMaterial, DoubleSide, Color, Vector2 } from 'three'
 import { GLSL_RELIEVE, GLSL_SUELO_DIBUJADO, UNIFORMS_RELIEVE } from '../relieve.js'
 import { GLSL_EPOCAS } from '../shader/epocas.js'
-import { DETALLE_ZONA, ESTATUA_LEJOS, MAT } from './lienzo.js'
+import { DETALLE_ZONA, ESTATUA_LEJOS, PUESTO_LEJOS, MAT } from './lienzo.js'
 import { GLSL_SOMBRA, UNIFORMS_DE_LUZ, uniformsDeLuz } from '../shader/sombra.js'
 
 const glsl = (n) => n.toFixed(1)
@@ -24,7 +24,7 @@ const VERTICE = /* glsl */ `
 #ifdef DAMERO_PLAZA
   uniform float uColor;
 #endif
-  uniform float uOla, uAnchoOla, uDetalleZona, uEstatua;
+  uniform float uOla, uAnchoOla, uDetalleZona, uEstatua, uPuestos;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
   ${GLSL_SUELO_DIBUJADO}
@@ -39,10 +39,12 @@ const VERTICE = /* glsl */ `
     vSube = sube;
     // acostado, o fuera de su época: fuera de la vista, sin tocar el relieve (no cuesta ni un fragmento)
     // El color y el mapa de sombras usan este mismo vértice.
-    bool silueta = aHito.z >= ${glsl(ESTATUA_LEJOS)};
-    float deQue = silueta ? aHito.z - ${glsl(ESTATUA_LEJOS)} : aHito.z;
+    bool puesto = aHito.z >= ${glsl(PUESTO_LEJOS)};
+    float tipo = puesto ? aHito.z - ${glsl(PUESTO_LEJOS)} : aHito.z;
+    bool silueta = tipo >= ${glsl(ESTATUA_LEJOS)};
+    float deQue = silueta ? tipo - ${glsl(ESTATUA_LEJOS)} : tipo;
     bool detalle = deQue >= ${glsl(DETALLE_ZONA)};
-    if (sube < 0.01 || vExiste < 0.02 || (detalle && uDetalleZona < 0.5) || (silueta && uEstatua > 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    if (sube < 0.01 || vExiste < 0.02 || (detalle && uDetalleZona < 0.5) || (silueta && uEstatua > 0.5) || (puesto && uPuestos > 0.5 && uDetalleZona > 1.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
 #ifdef DAMERO_PLAZA
     // Solo las placas oscuras de la maqueta, a 18 mm sobre el acabado de 25 cm.
     // El piloto resuelve los dos tonos en un plano continuo, también para la sombra.
@@ -253,6 +255,7 @@ const FRAGMENTO = /* glsl */ `
       if (hierba > 0.) tono = mix(tono, hierbaDe(tono), hierba);
       if (es(${glsl(MAT.TIERRA_PLAZA)})) tono = tierraDePlaza(tono);
       else if (es(${glsl(MAT.TOLDO)})) tono = toldoDePlaza(tono);
+      else if (es(${glsl(MAT.MIMBRE)})) tono *= .81+.24*granoCal(vec2(vMundo.x+vMundo.z,vAlto*39.));
       else if (es(${glsl(MAT.MADERA)})) tono *= .71+.33*granoCal(vec2(vMundo.x*5.,vAlto));
       else if (es(${glsl(MAT.PIEDRA)}) || es(${glsl(MAT.CAL)})) tono = frisoDePlaza(tono,N);
     }
@@ -298,6 +301,7 @@ export function crearMaterialHitos({ U }) {
       // y el mapa apagado (el sampler de sombra necesita su entrada aunque no se lea)
       ...uniformsDeLuz(),
       uDetalleZona: U.uDetalleZona ?? { value: 0 },
+      uPuestos: U.uPuestos ??= { value: 0 },
       uEstatua: U.uEstatua ?? { value: 0 },
       ...Object.fromEntries(COMUNES.map((k) => [k, U[k]])),
       uMallaSuelo: U.uMallaSuelo ?? { value: new Vector2(0, 0) }, // sin malla del suelo, el relieve mismo

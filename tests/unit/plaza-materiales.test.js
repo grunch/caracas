@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { plazaBolivar } from '../../src/hitos/datos/plaza-bolivar.js'
 import { plazaBolivarModelo } from '../../src/hitos/plaza-bolivar.js'
 import { crearPlazaBolivar } from '../../src/hitos/plaza-bolivar-modelo.js'
-import { MAT } from '../../src/hitos/lienzo.js'
+import { MAT, PUESTO_LEJOS } from '../../src/hitos/lienzo.js'
 import { reflejoDeHito } from '../../src/graficos/reflejo.js'
 
 function contar(parte) {
@@ -30,7 +30,12 @@ test('el jardín identifica muebles, monumento y lámparas sin teñir el mercado
       expect(n(MAT.CRISTAL)).toBe(24)
       expect(n(MAT.CESPED)).toBe(8)
     }
-    if (parte.capa === 'mercado') expect(n(MAT.MADERA)).toBe(240)
+    if (parte.capa === 'mercado') {
+      // Cada puesto sustituible tiene cuatro postes, una mesa y dos lonas.
+      expect(n(MAT.MADERA)).toBe(230)
+      expect(n(PUESTO_LEJOS + MAT.MADERA)).toBe(10)
+      expect(n(PUESTO_LEJOS + MAT.TOLDO)).toBe(4)
+    }
     if (parte.capa === 'suelo') expect(n(MAT.LOSA)).toBe(parte.anio === 1772 ? 0 : parte.anio === 1889 ? 1 : 841)
   }
 })

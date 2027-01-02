@@ -37,8 +37,9 @@ export function sonda(codigo){
 
 // Viaja sola a Playwright. Un lote vacío puede seguir en la escena después
 // de cambiar de año. El valle y vistas auxiliares no exigen un actor cerca.
-export function figurasListas({nombre,lab=window.lab,rebote=false}){
+export function figurasListas({nombre,lab=window.lab,rebote=false,puestos=false}){
   if(rebote && lab.ciudad.U.rebote?.uniforms.uConRebote.value!==1)return false
+  if(puestos && lab.ciudad.U.uPuestos?.value!==1)return false
   if(!['mercado','torre','banco'].includes(nombre))return true
   let figuras=0
   lab.scene.traverseVisible(m=>{
