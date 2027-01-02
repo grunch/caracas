@@ -59,6 +59,12 @@ describe('el material de las hojas', () => {
     }
   })
 
+  test('las derivadas se toman antes de descartar: después ya no valen en los píxeles vecinos y el borde de la hoja sale negro', () => {
+    const despues = materialDeFollaje(material, null).fragmentShader.split('discard').slice(1).join('')
+    expect(despues).not.toBe('')
+    expect(despues).not.toMatch(/dFdx|dFdy|fwidth/)
+  })
+
   test('avisa si el shader de los árboles cambió y ya no sabe dónde poner las hojas', () => {
     expect(() => materialDeFollaje({ ...material, uniforms: {}, vertexShader: 'void main() {}', fragmentShader: '' }, null)).toThrow(/follaje/)
   })

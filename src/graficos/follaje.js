@@ -12,9 +12,10 @@ export const PARTE = Object.freeze({ MADERA: 1, MATAS: 3, HOJAS: 4 })
 // las cuatro masas de la copa de src/arboles.js: radio, medio alto, altura, distancia al eje y rumbo
 const MASAS = [[0.72, 0.65, 1.95, 0, 0], [0.56, 0.49, 1.44, 0.44, 0], [0.59, 0.6, 1.67, 0.41, 2.05], [0.52, 0.54, 1.54, 0.48, 4.28]]
   .map(([r, alto, y, lado, giro]) => ({ r, alto, centro: new Vector3(lado * Math.cos(giro), y, -lado * Math.sin(giro)) }))
-const RAMILLETES = [112, 66, 72, 62] // por masa
+const RAMILLETES = [110, 65, 70, 60] // por masa
 const TAMAÑO = 0.2 // medio lado de un ramillete, en radios del árbol
 const TOPE_Y = 2.72
+const RAICES = [1, -0.55, 0.35, -0.9, 0.95, 0.1, -1, 0.7, -0.35, -0.8] // cuánto sobresale o se hunde el pie a cada lado
 
 const en = (p, { centro, r, alto }) => Math.hypot((p.x - centro.x) / r, (p.y - centro.y) / alto, (p.z - centro.z) / r)
 
@@ -28,7 +29,7 @@ export function copaDeHojas() {
     parte.push(tipo); rama.push(centro.x, centro.y, centro.z); uvs.push(u, v)
   }
 
-  /** Un tramo de madera que pasa por `puntos` con esos `radios`. `raiz`: cuánto se acanala el primer anillo. */
+  /** Un tramo de madera que pasa por `puntos` con esos `radios`. `raiz`: cuánto sobresalen las raíces en cada anillo. */
   function madera(puntos, radios, lados, raiz = []) {
     const inicio = parte.length, eje = new Vector3(), a = new Vector3(), b = new Vector3()
     puntos.forEach((p, k) => {
@@ -37,7 +38,7 @@ export function copaDeHojas() {
       for (let i = 0; i < lados; i++) {
         const t = (i * 2 * Math.PI) / lados
         const n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t))
-        const r = radios[k] * (1 + (raiz[k] ?? 0) * (i % 2 ? -1 : 1))
+        const r = radios[k] * (1 + (raiz[k] ?? 0) * RAICES[i % RAICES.length])
         vertice(p.clone().addScaledVector(n, r), n, PARTE.MADERA, p, i / lados, p.y)
       }
     })
@@ -49,8 +50,8 @@ export function copaDeHojas() {
 
   const V = (x, y, z) => new Vector3(x, y, z)
   const horqueta = V(0.03, 0.86, -0.02)
-  madera([V(0, -0.34, 0), V(0, 0, 0), V(0.006, 0.13, 0), V(0.02, 0.48, -0.012), horqueta],
-    [0.18, 0.15, 0.108, 0.088, 0.078], 8, [0.2, 0.17, 0.08, 0.03, 0])
+  madera([V(0, -0.34, 0), V(0.002, 0.05, 0), V(0.008, 0.16, 0), V(0.02, 0.48, -0.012), horqueta],
+    [0.28, 0.126, 0.101, 0.088, 0.078], RAICES.length, [0.3, 0.2, 0.08, 0.03, 0])
   for (const [m, { centro, r, alto }] of MASAS.entries()) {
     const medio = horqueta.clone().lerp(centro, 0.52).add(V(0.05 * Math.sin(3 * m), -0.05, 0.05 * Math.cos(3 * m)))
     const nudo = centro.clone().add(V(0, -0.3 * alto, 0))
@@ -155,16 +156,16 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
     vec4 lamina = texture2D(tHojas, vHoja);
     bool esHoja = vParte > 3.5;
     float cubre = 1.;
+    // las derivadas, antes de descartar: después ya no valen en los píxeles vecinos, que son los del borde de la hoja
+    vec2 alX = dFdx(vHoja), alY = dFdy(vHoja);
+    // las dos mitades del limbo miran a lados distintos del nervio
+    vec3 alLado = sign(alX.x * alY.y - alY.x * alX.y) * (dFdx(vMundo) * alY.y - dFdy(vMundo) * alX.y);
     if (esHoja) {
       cubre = clamp((lamina.a - .5) / max(fwidth(lamina.a), .004) + .5, 0., 1.);
       if (cubre < .02) discard;
     }`],
       ['float sol = solEn(vMundo, normalize(N + 1.5 * uSol));', /* glsl */ `if (esHoja) {
-      // las dos mitades del limbo miran a lados distintos del nervio
-      float vuelta = sign(dFdx(vHoja.x) * dFdy(vHoja.y) - dFdy(vHoja.x) * dFdx(vHoja.y));
-      vec3 alLado = vuelta * (dFdx(vMundo) * dFdy(vHoja.y) - dFdy(vMundo) * dFdx(vHoja.y));
-      alLado /= max(length(alLado), 1e-12);
-      N = normalize(N + alLado * (lamina.b - .5) * .7 + (lamina.g - .5) * vec3(.5, .2, -.5));
+      N = normalize(N + alLado / max(length(alLado), 1e-12) * (lamina.b - .5) * .7 + (lamina.g - .5) * vec3(.5, .2, -.5));
     }
     // la copa no se tapa a sí misma con su sombra simple: se mira el mapa al salir de ella
     float sol = esHoja ? solEn(vMundo + uSol * vRadio, uSol) : solEn(vMundo, normalize(N + 1.5 * uSol));`],
@@ -175,11 +176,13 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
       float contra = pow(max(0., dot(-V, uSol)), 1.5) * (.35 + .65 * smoothstep(-.5, .7, dot(N, uSol)));
       verde += sol * contra * vec3(.27, .33, .035) * (.55 + .9 * (1. - lamina.r));
     } else if (vParte == 1.) {
-      // corteza: grietas a lo largo del tronco, que se apagan antes de ser más finas que un píxel
+      // corteza: surcos a lo largo del tronco, que se juntan y se apartan, y se apagan antes de ser más finos que un píxel
       float cerca = 1. - smoothstep(.004, .02, distance(cameraPosition, vMundo) * uVista.y);
-      vec2 tira = vec2(atan(N.z, N.x) * 5., vMundo.y * 1.7);
-      float grieta = sin(tira.x * 2. + 1.3 * sin(tira.y * 3.1 + vSemilla)) * sin(tira.y * 5. + 2. * sin(tira.x));
-      madera *= 1. + cerca * (.34 * grieta + .14 * sin(tira.y * 23. + 3. * grieta));
+      float giro = atan(N.z, N.x), y = vMundo.y;
+      float onda = 6. * giro + .9 * sin(1.3 * y + vSemilla) + .5 * sin(3.1 * y + 2. * giro);
+      float surco = smoothstep(.02, .6, abs(sin(onda + .25 * sin(9. * y + 5. * giro))));
+      float veta = sin(3. * onda + 1.4 * sin(5.3 * y - 3. * giro)) * sin(2.3 * y + 4. * giro + vSemilla);
+      madera *= 1. + cerca * (.46 * surco - .36 + .13 * veta);
       madera *= .62 + .38 * smoothstep(-.1, .5, vAltura);
     }
     vec3 enColor = vParte == 1. ? madera : verde;`],
