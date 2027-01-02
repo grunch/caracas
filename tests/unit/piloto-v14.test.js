@@ -19,3 +19,13 @@ test('solo se instrumentan las superficies físicas del visor de prueba',()=>{
   expect(fuente).toContain('return difusa + brillos*uReflejos')
   expect(sonda(fuente)).toEqual(fuente)
 })
+
+test('una descarga pendiente o un lote vacío no certifican la presencia de peatones',async()=>{
+  const {figurasListas}=await import('../../tools/piloto-v14.mjs')
+  const visibles=[{name:'Habitantes 0',count:8},{name:'Paseantes 1',count:0}]
+  const lab={scene:{traverseVisible:fn=>visibles.forEach(fn)}}
+  expect(figurasListas({nombre:'mercado',lab})).toBe(false)
+  expect(figurasListas({nombre:'valle',lab})).toBe(true)
+  visibles[1].count=2
+  for(const nombre of ['mercado','torre','banco'])expect(figurasListas({nombre,lab})).toBe(true)
+})
