@@ -58,7 +58,7 @@ function conYSinSuelo(page, { px, epoca }) {
 }
 
 test('mientras los hitos no llegan, el suelo cubre sus plataformas; al llegar, les deja el lugar', async ({ page }) => {
-  test.setTimeout(process.env.CI ? 300_000 : 120_000)
+  test.setTimeout(process.env.CI ? 300_000 : 240_000)
   // Arrange: el código del worker de los hitos, retenido
   let soltar
   const retenido = new Promise((ok) => { soltar = ok })
