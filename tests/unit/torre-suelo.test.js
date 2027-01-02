@@ -67,6 +67,23 @@ it('aísla suelo y ambiente, recibe árboles tardíos y libera recursos al salir
   material.dispose()
 })
 
+it('en la visita general no agrega volúmenes a los árboles de los patios: llevan las mismas hojas que los demás', () => {
+  const { U, material } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [0,0], metro: .5 }, metro: .5, mapa: null })
+  const cerca = new InstancedMesh(undefined, undefined, 1)
+  cerca.setMatrixAt(0, new Matrix4().makeScale(2,2,2).setPosition(6,0,6))
+  const arboles = { userData: { grupos: [{ cerca, nace: 5, muere: 6 }] } }
+  const mallas = general => {
+    const calle = crearCalle({ U, traza, general, obtenerArboles: () => arboles })
+    calle.actualizar({ epoca: 5, distancia: 12, suelo: true, ambiente: true })
+    const nombres = calle.grupo.children.map(m => m.name)
+    calle.liberar()
+    return nombres
+  }
+  expect(mallas(true)).toEqual(['La Torre · suelo'])
+  expect(mallas(false)).toEqual(['La Torre · suelo', 'La Torre · patios'])
+  material.dispose()
+})
+
 it('en 1772 el retiro lleva el mismo empedrado de la calle, y después no', () => {
   const { U, material } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza: [0,0], metro: .5 }, metro: .5, mapa: null })
   const calle = crearCalle({ U, traza, general: true })

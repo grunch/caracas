@@ -31,6 +31,13 @@ describe('ficha de tranvías (#735)', () => {
     expect(e).toMatch(/eléctrico/)
   })
 
+  test('solo habla del rótulo del coche en las líneas que lo llevan', () => {
+    const coche = (linea) => contenidoDeTranvia(linea, 3).parrafos.find((p) => p.rotulo === 'El coche').texto
+    expect(coche('caballos-este')).toMatch(/lleva el nombre de la empresa/)
+    expect(coche('caballos-noroeste')).not.toMatch(/lleva el nombre/)
+    expect(coche('caballos-noroeste')).toMatch(/va sin rótulo/)
+  })
+
   test('en una época en que no corre, la ficha describe el coche de su línea y no el del año', () => {
     const coche = (linea, epoca) => contenidoDeTranvia(linea, epoca).parrafos.find((p) => p.rotulo === 'El coche').texto
     expect(coche(linea1889, 5)).toMatch(/caballos|mulas/)

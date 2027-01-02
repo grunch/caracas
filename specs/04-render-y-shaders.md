@@ -144,9 +144,9 @@ Azotea de baldosa colorada (gastada; algunas, blanqueadas a la cal) con pretil, 
 
 Follaje en tres tonos (sombra, media tinta, luz) con el borde movido "como a mano"; en tinta, sombra rayada. Instancias baratas (billboard o low‑poly) para ~36k árboles.
 
-*Caracas (implementado en `src/arboles.js` y `src/graficos/vegetacion.js`).* Los árboles se agrupan por baldosa y vida. Cada grupo comparte las instancias entre el árbol entero de cuatro masas de follaje y la copa simple que se ve de lejos y proyecta sombra. El atributo `aArbol` guarda nacimiento, muerte, semilla e indicador de monte. El árbol se apoya en `sueloEn` del centro y crece con la ola. El monte solo se ve en color y desaparece cuando su lugar se urbaniza.
+*Caracas (implementado en `src/arboles.js`; el detalle cercano, en `src/graficos/bosque-cerca.js`, `follaje.js` y `hojas.js`, que pide `vegetacion.js`).* Los árboles se agrupan por baldosa y vida. Cada grupo comparte las instancias entre el árbol entero de cuatro masas de follaje y la copa simple que se ve de lejos. Esa copa, con una lámina como tronco, es la que proyecta sombra. El atributo `aArbol` guarda nacimiento, muerte, semilla e indicador de monte. El árbol se apoya en `sueloEn` del centro y crece con la ola. El monte solo se ve en color y desaparece cuando su lugar se urbaniza.
 
-En color la luz del sol y la altura en la copa modulan el verde. El follaje silvestre tiende hacia tonos más secos. Al acercarse aparecen las ramas y las hojas en una malla instanciada adicional que recibe el mismo sol y el atlas de la visita. En tinta se mantienen tres tonos de rayado y contornos a pluma. Las capturas y los límites por perfil están en [Vegetación](../docs/vegetacion.md).
+En color la luz del sol y la altura en la copa modulan el verde. El follaje silvestre tiende hacia tonos más secos. Al acercarse aparecen dos mallas instanciadas: ramas a media distancia y hojas recortadas de cerca. Reciben el mismo sol; las ramas y el tronco usan el atlas de la visita, y las hojas, su propia lámina. En tinta se mantienen tres tonos de rayado y contornos a pluma. Las capturas y los límites por perfil están en [Vegetación](../docs/vegetacion.md).
 
 ## Velo (hover)
 

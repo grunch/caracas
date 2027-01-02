@@ -250,7 +250,7 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     return { arboles, acabado, renderer, sombra }
   }
 
-  test('de cerca, los árboles tiran sombra con la copa simple (20 triángulos) y vuelven a su geometría al terminar', () => {
+  test('de cerca, los árboles tiran sombra con la copa simple y su tronco (22 triángulos) y vuelven a su geometría al terminar', () => {
     // Arrange
     const { arboles, acabado, sombra } = armar({ camara: camaraEn(0, 150, 200) })
     const g = arboles.userData.grupos[0]
@@ -260,8 +260,8 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     // Assert
     const [pasada] = sombra()
     const deCerca = pasada.dibuja.find((d) => d.o === g.cerca)
-    expect(deCerca.geometria).toBe(g.lejos.geometry)
-    expect(deCerca.geometria.index.count / 3).toBe(20)
+    expect(deCerca.geometria).toBe(g.cerca.userData.geometriaDeSombra)
+    expect(deCerca.geometria.index.count / 3).toBe(22)
     expect(deCerca.material).toBe(arboles.customDepthMaterial)
     expect(g.cerca.geometry.index.count / 3).toBe(90) // de vuelta en la escena
     expect(g.cerca.material).toBe(arboles.material)
@@ -361,7 +361,8 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     expect(defines.SOMBRA_CORTA).toBeDefined()
     expect(vertexShader).toMatch(/#ifdef SOMBRA_CORTA[\s\S]*uSombraCorta\.w[\s\S]*gl_Position = vec4\(2\.0, 2\.0, 2\.0, 1\.0\)/)
     // en 3D, desde el árbol apoyado en el suelo: la misma medida que el descarte por grupo (revisión de #578)
-    expect(vertexShader).toContain('distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w')
+    expect(vertexShader).toContain('vec3 pie = vec3(centro.x, sueloEn(centro.xz), centro.z);')
+    expect(vertexShader).toContain('distance(pie, uSombraCorta.xyz) > uSombraCorta.w')
     // el material de la escena no lo hace
     expect(liviano.arboles.material.defines?.SOMBRA_CORTA).toBeUndefined()
   })

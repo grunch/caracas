@@ -8,7 +8,8 @@
  *   20 triángulos y sin tronco (cuando el árbol mide pocos píxeles: distanciaDeDetalle). `actualizar` prende, de
  *   cada grupo, la que toca: ninguna si en la época que se mira no vive, o si es monte y se mira en tinta.
  *   three.js saltea además los grupos que quedan fuera de la vista. En el mapa de sombras las dos tiran con la
- *   copa simple (userData.geometriaDeSombra) y, en modo liviano, solo cerca de la cámara (userData.sombraCorta).
+ *   copa simple, la de cerca con una lámina como tronco (userData.geometriaDeSombra), y, en modo liviano, solo cerca
+ *   de la cámara (userData.sombraCorta).
  * - Follaje con sombra fría, medios verdes y puntas al sol. En tinta, papel
  *   con la sombra rayada y el contorno a pluma (specs/04).
  * - Comparte con la ciudad los uniforms de tinta/color, la ola, las épocas y el relieve (ciudad.U): se
@@ -17,7 +18,7 @@
 import { pedirBytes } from './datos-compactos.js'
 import {
   InstancedMesh, ShaderMaterial, IcosahedronGeometry, CylinderGeometry, BufferAttribute, BufferGeometry,
-  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector3, Vector4,
+  InstancedBufferAttribute, Matrix4, Group, Sphere, Vector2, Vector3, Vector4,
 } from 'three'
 import { seVeEntre, esferaSobreRelieve, alturasBajo } from './baldosas.js'
 import { suprimirArbolesDeHitos } from './hitos/suprimir-arboles.js'
@@ -115,7 +116,8 @@ function follaje(r, alto, y, lado = 0, giro = 0) {
 
 /** Una cima y tres brazos escalonados en el presupuesto de la copa original (80 caras). */
 function geometriaArbol() {
-  const tronco = new CylinderGeometry(.066, .125, 1.65, 5, 1, true).translate(0, .525, 0)
+  // (el grueso de los troncos de las fotos de hacia 1904 y 1930: docs/vegetacion.md)
+  const tronco = new CylinderGeometry(.045, .085, 1.65, 5, 1, true).translate(0, .525, 0)
   tronco.deleteAttribute('uv')
   tronco.setAttribute('aParte', new BufferAttribute(new Float32Array(tronco.attributes.position.count).fill(1), 1))
   return mergeGeometries([
@@ -130,6 +132,16 @@ function geometriaArbol() {
 /** La copa sola, sin subdividir (20 triángulos): el árbol de lejos. */
 function geometriaArbolLejos() {
   return follaje(1, .85, 1.75)
+}
+
+/** Lo que tira sombra de un árbol cercano: la copa de lejos y el tronco en una lámina que el vértice pone de frente al sol. */
+function geometriaDeSombra() {
+  const tronco = new BufferGeometry()
+  tronco.setAttribute('position', new BufferAttribute(new Float32Array([-.08, -.3, 0, .08, -.3, 0, -.05, 1.3, 0, .05, 1.3, 0]), 3))
+  tronco.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3))
+  tronco.setAttribute('aParte', new BufferAttribute(new Float32Array(4).fill(1), 1))
+  tronco.setIndex([0, 1, 2, 1, 3, 2])
+  return mergeGeometries([geometriaArbolLejos(), tronco])
 }
 
 /**
@@ -159,24 +171,45 @@ export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, dist
   return distancia < distDetalle ? 'cerca' : 'lejos'
 }
 
+/** Con cuánta cercanía (0…1, cercaDe) empiezan a recogerse las masas: para entonces ya brotaron las hojas (src/graficos/follaje.js). */
+export const SE_RECOGE_DESDE = 0.45
+
 const VERTICE = /* glsl */ `
   uniform float uOla, uAnchoOla, uColor;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
   attribute vec4 aArbol; // nace, muere (0 = no muere), semilla, silvestre
-  attribute float aParte; // 0 follaje, 1 madera, 2 hojas, 3 matas del pie
+  attribute float aParte; // 0 follaje, 1 madera, 2 hojas, 3 matas del pie, 4 hojas recortadas (src/graficos/follaje.js)
+  // el árbol que se tiene al lado lo dibuja src/graficos/follaje.js y este le deja el lugar: 1 a su lado, 0 desde el
+  // alcance (x: hasta dónde está entero, y: desde dónde no hay; 0 = nadie lo reemplaza)
+  uniform vec3 uOjoCerca; uniform vec2 uAlcanceCerca;
+  varying float vCerca;
+  #ifdef RAMAJE
+  attribute vec3 aRama; // el eje de cada pieza (src/graficos/bosque-cerca.js)
+  #endif
+  float cercaDe(vec3 pie) {
+    if (uAlcanceCerca.y <= 0.) return 0.;
+    return smoothstep(.35, 1., uColor) * (1. - smoothstep(uAlcanceCerca.x, uAlcanceCerca.y, distance(pie, uOjoCerca)));
+  }
   #ifdef SOMBRA_CORTA
   uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js
+  uniform vec3 uSol;
+  varying vec3 vDesdeElSol; // el punto visto desde el sol, con el medio de la copa en el origen: xy en metros, z = radio
   #endif
   varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura;
   float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
   void main() {
     vec3 centro = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vec3 pie = vec3(centro.x, sueloEn(centro.xz), centro.z);
+    float cerca = 0.;
     #ifdef SOMBRA_CORTA
     // en el mapa de sombras, el árbol que queda más lejos que el alcance no tira (una baldosa mide 2 km: el
     // grupo puede estar a tiro y este árbol no); en 3D, desde su pie en el suelo, como el descarte por grupo
-    if (distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    if (distance(pie, uSombraCorta.xyz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    #else
+    cerca = cercaDe(pie);
     #endif
+    vCerca = smoothstep(${SE_RECOGE_DESDE}, 1., cerca);
     float radio = length(instanceMatrix[0].xyz);
     float dist = length(centro.xz);
     float s = aArbol.z;
@@ -186,12 +219,23 @@ const VERTICE = /* glsl */ `
     float nacio = vivoEn(aArbol.xy, epocaAqui(dist)) * mix(1.0, uColor, aArbol.w);
     vec3 p = position;
     vec3 n = normal;
+    #ifdef SOMBRA_CORTA
+    if (aParte > .5) p.x = 0.; // el tronco sigue su eje y abajo se abre de frente al sol
+    #endif
     vAltura = p.y;
+    // las masas y los penachos se recogen hasta un punto, detrás de las hojas; las ramas y las matas, hasta su eje
+    #ifdef RAMAJE
+    p = mix(p, aParte == 1. || aParte == 3. ? aRama : vec3(0., 1.7, 0.), vCerca);
+    #else
+    // el tronco queda dentro del de cerca
+    p = aParte < .5 ? mix(p, vec3(0., 1.7, 0.), vCerca) : p - n * .036 * vCerca;
+    #endif
     // Una deformación continua para todas las piezas, también las ramas.
     // En (0,2.6,0) se conserva exactamente altoDeCopa de guacamayas/perchas.js.
-    if (aParte > 2.5) {
-      if (azar(s * 1.8) > .33 + .49 * aArbol.w) p = vec3(0.);
+    if (aParte > 2.5 && aParte < 3.5) {
+      if (azar(s * 1.8) > .12 + .7 * aArbol.w) p = vec3(0.); // pocas en la ciudad, donde las fotos muestran tierra
     } else {
+      p.xz += .07 * vec2(sin(1.7 * s), cos(2.9 * s)) * sin(3.1416 * clamp(p.y / 2.6, 0., 1.)); // ningún tronco es recto
       float cima = .16 * sin(s) * sin(1.7*s) + .1 * sin(7. + 2.3*s);
       float brazo = sin(s + 3.*p.x + 2.*p.z);
       p.y += cima * smoothstep(1.55, 2.6, p.y) + .15 * brazo * length(p.xz);
@@ -203,18 +247,44 @@ const VERTICE = /* glsl */ `
     p.xz = r * p.xz;
     n.xz = r * n.xz;
     vec3 mundo = centro + p * radio * sube * nacio;
-    mundo.y += sueloEn(centro.xz);
+    mundo.y += pie.y;
     vMundo = (modelMatrix * vec4(mundo, 1.0)).xyz;
     vNormal = normalize(mat3(modelMatrix) * n);
     vParte = aParte;
     vSemilla = s;
     vSilvestre = aArbol.w;
+    #ifdef SOMBRA_CORTA
+    vec3 ladoDelSol = normalize(vec3(uSol.z, 0., 1e-5 - uSol.x));
+    if (aParte > .5) vMundo.xz += ladoDelSol.xz * position.x * radio * sube * nacio;
+    vec3 enCopa = mundo - pie - vec3(0., 1.75 * radio * sube * nacio, 0.);
+    vDesdeElSol = vec3(dot(enCopa, ladoDelSol), dot(enCopa, cross(uSol, ladoDelSol)), radio * sube * nacio);
+    #endif
     gl_Position = projectionMatrix * viewMatrix * vec4(vMundo, 1.0);
+  }`
+
+/**
+ * La sombra de la copa: ramilletes con huecos por donde pasa el sol y el borde deshecho, en vez del polígono de su
+ * geometría. El dibujo está fijo en la copa vista desde el sol, así que la atraviesa entera y no se mueve con la cámara.
+ * Con un texel del mapa (uSombra.z, en metros) demasiado grueso para los huecos, la sombra va llena.
+ */
+const FRAGMENTO_DE_SOMBRA = /* glsl */ `
+  uniform vec4 uSombra;
+  flat varying float vParte, vSemilla;
+  varying vec3 vDesdeElSol;
+  void main() {
+    float fino = 1. - smoothstep(.16, .34, uSombra.z);
+    if (vParte < .5 && fino > 0.) {
+      vec2 q = vDesdeElSol.xy * 5.4 + vSemilla * vec2(.37, .71);
+      float hojas = sin(q.x + 1.6 * sin(q.y * .83)) * sin(q.y * 1.13 + 1.8 * sin(q.x * .71)) + .3 * sin(2.3 * q.x - 1.9 * q.y);
+      float borde = smoothstep(.5, 1., length(vDesdeElSol.xy) / max(.01, vDesdeElSol.z));
+      if (hojas > mix(1.4, mix(.52, -.35, borde), fino)) discard;
+    }
+    gl_FragColor = vec4(1.0);
   }`
 
 const FRAGMENTO = /* glsl */ `
   uniform float uColor;
-  varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura;
+  varying vec3 vNormal, vMundo; flat varying float vParte, vSemilla, vSilvestre; varying float vAltura, vCerca;
   ${GLSL_SOMBRA}
   float azar3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
   void main() {
@@ -226,7 +296,7 @@ const FRAGMENTO = /* glsl */ `
     float detalle = 1. - smoothstep(.02, .13, distance(cameraPosition, vMundo) * uVista.y);
     vec3 brote = sin(q + 2.*sin(q.yzx*.61));
     float manchas = detalle * dot(brote, vec3(.37,.26,.33));
-    float luz = (.5 + .5*dot(N, uSol) + .22*manchas) * mix(.62, 1., sol);
+    float luz = (.5 + .5*dot(N, uSol) + (vParte == 1. ? 0. : .22) * manchas) * mix(.62, 1., sol);
     float tono = vParte == 1. ? 0. : step(.5, luz) + step(.78, luz);
     float vuelta = 1. - abs(dot(N, V));
     float borde = step(.62 + .16 * azar3(floor(vMundo * 1.3)), vuelta);
@@ -242,7 +312,10 @@ const FRAGMENTO = /* glsl */ `
     vec3 verde = mix(sombra, medio, smoothstep(.14,.61,claro));
     verde = mix(verde, punta, smoothstep(.54,.96,claro));
     verde *= .85 + .3 * fract(vSemilla * .618);
-    vec3 madera = mix(vec3(.053,.025,.016), vec3(.26,.125,.054), luz);
+    if (vParte < .5) verde *= 1. - .5 * vCerca;
+    vec3 madera = mix(vec3(.05,.037,.029), vec3(.25,.19,.14), luz);
+    // en las fotos de hacia 1900 y 1903 hay troncos oscuros y otros casi blancos
+    madera = mix(madera, mix(vec3(.1,.095,.085), vec3(.46,.43,.375), luz), .7 * smoothstep(.55, 1., fract(vSemilla * .271)));
     vec3 enColor = vParte == 1. ? madera : verde;
     // De lejos el contraste entre caras se pierde antes de que empiece a parpadear.
     float lejos = smoothstep(1200., 4500., distance(cameraPosition, vMundo));
@@ -256,6 +329,9 @@ const FRAGMENTO = /* glsl */ `
     vec3 enTinta = mix(papel, tinta, pluma * 0.9);
 
     gl_FragColor = vec4(mix(enTinta, enColor, uColor), 1.0);
+    // Una pieza que se recoge (vCerca) llega a ser más fina que una muestra, y lo que se interpola tan afuera de su
+    // triángulo puede no ser un número: ese píxel saldría negro.
+    if ((floatBitsToUint(gl_FragColor.g) & 0x7f800000u) == 0x7f800000u) gl_FragColor.rgb = medio;
     #include <colorspace_fragment>
   }`
 
@@ -275,21 +351,22 @@ function geometriaDeGrupo(base, arbol) {
 export function crearArboles({ datos, coords, U }) {
   const instancias = instanciasArboles(datos, coords)
   const { posiciones, radios, nace, muere, semillas, silvestre } = instancias
-  const [entero, simple] = [geometriaArbol(), geometriaArbolLejos()]
+  const [entero, simple, sombra] = [geometriaArbol(), geometriaArbolLejos(), geometriaDeSombra()]
 
   const comunes = ['uColor', 'uOla', 'uAnchoOla', 'uEpocaDe', 'uEpocaA', 'uOlaEpoca',
     ...UNIFORMS_RELIEVE]
   // el sol y el mapa de sombras son los de la ciudad; sin ellos (un U a medias), los de respaldo: el sol de
   // siempre y el mapa apagado (el sampler de sombra necesita su entrada aunque no se lea)
   const luz = Object.fromEntries(UNIFORMS_DE_LUZ.filter((k) => U[k]).map((k) => [k, U[k]]))
-  const uniforms = { ...uniformsDeLuz(), ...Object.fromEntries(comunes.map((k) => [k, U[k]])), ...luz }
+  const cerca = { uOjoCerca: { value: new Vector3() }, uAlcanceCerca: { value: new Vector2() } }
+  const uniforms = { ...cerca, ...uniformsDeLuz(), ...Object.fromEntries(comunes.map((k) => [k, U[k]])), ...luz }
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTICE, fragmentShader: FRAGMENTO })
   // vistos desde el sol (src/acabado.js): el mismo vértice, sin color
   // (con su alcance: uSombraCorta lo pone el acabado en cada cuadro; sin límite, uno que no se alcanza)
   const materialDeSombra = new ShaderMaterial({
     uniforms: { ...uniforms, uSombraCorta: { value: new Vector4(0, 0, 0, SIN_ALCANCE_M) } },
     defines: { SOMBRA_CORTA: '' },
-    vertexShader: VERTICE, fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
+    vertexShader: VERTICE, fragmentShader: FRAGMENTO_DE_SOMBRA,
   })
 
   const grupo = new Group()
@@ -307,9 +384,9 @@ export function crearArboles({ datos, coords, U }) {
     }
     const cerca = crear(entero, 'cerca')
     const lejos = crear(simple, 'lejos')
-    // desde el sol basta la copa simple (src/acabado.js): 20 triángulos de sombra por árbol en vez de 90, y en
-    // modo liviano solo cerca de la cámara (sombraCorta, ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en src/luz.js)
-    cerca.userData.geometriaDeSombra = lejos.geometry
+    // desde el sol basta la copa simple con su tronco (src/acabado.js): 22 triángulos de sombra por árbol en vez de
+    // 90, y en modo liviano solo cerca de la cámara (sombraCorta, ALCANCE_SOMBRA_ARBOLES_LIVIANO_M en src/luz.js)
+    cerca.userData.geometriaDeSombra = geometriaDeGrupo(sombra, arbol)
     cerca.userData.sombraCorta = lejos.userData.sombraCorta = true
     indices.forEach((k, n) => {
       const [x, z, r] = [posiciones[k * 2], posiciones[k * 2 + 1], radios[k]]

@@ -296,12 +296,16 @@ export const GLSL_RELIEVE = /* glsl */ `
 export const GLSL_TERRAZAS_TAPADAS = /* glsl */ `
   uniform vec4 uTerrazaMarco[${MAX_TERRAZAS}]; uniform vec4 uTerrazaMedida[${MAX_TERRAZAS}]; uniform vec2 uTerrazaVida[${MAX_TERRAZAS}];
   uniform float uOla;
+  // ¿ya están en la escena los hitos que nacen en esa época? x: los de antes de 1946; y: los de 1946, que llegan
+  // aparte (src/hitos-pedido.js). Sin ellos no hay plataforma que tape el recorte y se vería la mesa de abajo
+  uniform vec2 uHitosEnEscena;
+  bool hitoEnEscena(float nace) { return (nace < 6.0 ? uHitosEnEscena.x : uHitosEnEscena.y) > 0.5; }
   // solo con el hito en pie y levantado del todo: sube con la ola desde su distancia a la plaza, corrida hasta 60 m
   // por su azar (src/hitos/material.js); acostada la ciudad, el suelo vuelve y no queda un hueco
   bool bajoUnHito(vec2 xz) {
     for (int i = 0; i < ${MAX_TERRAZAS}; i++) {
       vec4 m = uTerrazaMarco[i], d = uTerrazaMedida[i];
-      if (d.w < 0.5) continue;
+      if (d.w < 0.5 || !hitoEnEscena(uTerrazaVida[i].x)) continue;
       vec2 p = xz - m.xy;
       float fuera = max(abs(dot(p, m.zw)) - d.x, abs(dot(p, vec2(-m.w, m.z))) - d.y);
       if (fuera < -${TAPADO_M.toFixed(1)} && vivoEn(uTerrazaVida[i], epocaAqui(length(xz))) > 0.5

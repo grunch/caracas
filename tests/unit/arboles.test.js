@@ -93,13 +93,27 @@ describe('crearArboles', () => {
     expect(cimas.size).toBeGreaterThanOrEqual(4)
   })
 
-  test('desde el sol, las dos tiran sombra con la copa simple y solo dentro del alcance corto (#422 B2)', () => {
+  test('desde el sol, las dos tiran sombra con la copa simple, la de cerca también con su tronco, y solo dentro del alcance corto (#422 B2)', () => {
     for (const g of grupos) {
-      expect(g.cerca.userData.geometriaDeSombra).toBe(g.lejos.geometry)
+      const sombra = g.cerca.userData.geometriaDeSombra
+      const partes = [...sombra.index.array].map((i) => sombra.attributes.aParte.getX(i))
+      expect(partes.filter((p) => p === 0)).toHaveLength(g.lejos.geometry.index.count) // la copa de 20 triángulos
+      expect(partes.filter((p) => p === 1)).toHaveLength(2 * 3) // y una lámina para el tronco
+      expect(sombra.attributes.aArbol).toBe(g.lejos.geometry.attributes.aArbol)
       expect(g.lejos.userData.geometriaDeSombra).toBeUndefined()
       expect(g.cerca.userData.sombraCorta).toBe(true)
       expect(g.lejos.userData.sombraCorta).toBe(true)
     }
+  })
+
+  test('la sombra de la copa deja pasar el sol entre las hojas: solo en la copa, solo si el mapa es fino, y fija al mover la cámara', () => {
+    const { fragmentShader, vertexShader, uniforms } = grupos[0].cerca.customDepthMaterial
+    expect(fragmentShader).toMatch(/if \(vParte < \.5 && fino > 0\.\)[\s\S]*discard/)
+    expect(fragmentShader).toContain('smoothstep(.16, .34, uSombra.z)')
+    expect(uniforms.uSombra).toBe(grupos[0].cerca.material.uniforms.uSombra)
+    expect(fragmentShader).not.toMatch(/cameraPosition|uOjoCerca|uSombraCorta/)
+    // el dibujo sale del punto visto desde el sol, medido desde la copa de su árbol
+    expect(vertexShader).toMatch(/#ifdef SOMBRA_CORTA\s+vec3 ladoDelSol[\s\S]*vDesdeElSol = [\s\S]*?#endif/)
   })
 
   test('cada instancia está en su lugar, escalada por su radio', () => {
