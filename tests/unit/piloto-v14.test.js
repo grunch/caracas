@@ -40,3 +40,14 @@ test('se exige el volumen de luz solo en la comparación que lo activa',async()=
   uConRebote.value=1
   expect(figurasListas(toma)).toBe(true)
 })
+
+test('el mercado espera el montaje de los puestos cuando se piden',async()=>{
+  const {figurasListas}=await import('../../tools/piloto-v14.mjs')
+  const uPuestos={value:0}
+  const lab={scene:{traverseVisible:f=>f({name:'Paseantes 1',count:2})},ciudad:{U:{uPuestos}}}
+  const toma={lab,nombre:'mercado',puestos:true}
+  expect(figurasListas(toma)).toBe(false)
+  expect(figurasListas({...toma,puestos:false})).toBe(true)
+  uPuestos.value=1
+  expect(figurasListas(toma)).toBe(true)
+})
