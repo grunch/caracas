@@ -223,10 +223,11 @@ const VERTICE = /* glsl */ `
     if (aParte > .5) p.x = 0.; // el tronco sigue su eje y abajo se abre de frente al sol
     #endif
     vAltura = p.y;
+    // las masas y los penachos se recogen hasta un punto, detrás de las hojas; las ramas y las matas, hasta su eje
     #ifdef RAMAJE
-    p = aRama + (p - aRama) * (1. - vCerca * vCerca);
+    p = mix(p, aParte == 1. || aParte == 3. ? aRama : vec3(0., 1.7, 0.), vCerca);
     #else
-    // las masas se recogen hasta un punto, detrás de las hojas; el tronco queda dentro del de cerca
+    // el tronco queda dentro del de cerca
     p = aParte < .5 ? mix(p, vec3(0., 1.7, 0.), vCerca) : p - n * .036 * vCerca;
     #endif
     // Una deformación continua para todas las piezas, también las ramas.

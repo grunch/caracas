@@ -54,7 +54,7 @@ function cedeA(d, { vertexShader, uniforms }, color = 1) {
     new Vector3(0, SUELO, -d), color, uniforms.uOjoCerca.value, uniforms.uAlcanceCerca.value, smoothstep, (p, q) => p.distanceTo(q))
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 describe('qué árboles llevan hojas', () => {
   test('los más próximos a la cámara, cada juego en su árbol y con su semilla, y se suben de nuevo al caminar', async () => {
@@ -120,9 +120,10 @@ describe('cuándo se piden y cómo se arman', () => {
     expect(pedidos).not.toHaveBeenCalled()
   })
 
-  test.each([['en liviano', { liviano: true }, ''], ['con ?sinDetalle=follaje', {}, '?sinDetalle=follaje']])(
-    '%s quedan las ramas y las masas no ceden el lugar', async (_, opciones, search) => {
+  test.each([['en liviano', { liviano: true }, ''], ['con ?sinDetalle=follaje', {}, '?sinDetalle=follaje'], ['con ?detalleZona=0', {}, '?detalleZona=0'], ['en la compilación de retirada', {}, '', 'apagado']])(
+    '%s quedan las ramas y las masas no ceden el lugar', async (_, opciones, search, modo) => {
       vi.stubGlobal('location', { search })
+      vi.stubEnv('VITE_DETALLE', modo)
       const b = bosque([8], opciones)
       await llego(b, {}, 'ramaje')
       expect(b.de('follaje')).toBeUndefined()

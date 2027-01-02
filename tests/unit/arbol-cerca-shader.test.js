@@ -26,11 +26,11 @@ crearBosqueCerca({ grupo, original, liviano: false })
 const deLejos = efectivo(grupo.material), ramas = efectivo(grupo.getObjectByName('ramaje').material)
 const hojas = efectivo(materialDeFollaje(original, null)), sombra = efectivo(grupo.customDepthMaterial)
 
-/** A qué distancia del eje queda un punto que estaba a `p` radios, con el árbol a mano (vCerca = 1) o donde se diga. */
-function queda(codigo, p, aParte, vCerca = 1) {
+/** A qué distancia del centro de la copa queda un punto que estaba a `p` radios, con el árbol a mano (vCerca = 1) o donde se diga. */
+function queda(codigo, p, aParte, vCerca = 1, aRama = 0) {
   const linea = codigo.match(/^\s*((?:if \(aParte < \.5\) )?p (?:=|-=) [^\n]*vCerca[^\n]*)$/m)?.[1]
   if (!linea) return p
-  return new Function('p', 'n', 'aRama', 'vCerca', 'aParte', 'mix', 'vec3', `${linea}\nreturn p`)(p, 1, 0, vCerca, aParte, (a, b, t) => a + (b - a) * t, (x) => x)
+  return new Function('p', 'n', 'aRama', 'vCerca', 'aParte', 'mix', 'vec3', `${linea}\nreturn p`)(p, 1, aRama, vCerca, aParte, (a, b, t) => a + (b - a) * t, (x) => x)
 }
 
 describe('el vértice del árbol que se tiene al lado', () => {
@@ -40,6 +40,12 @@ describe('el vértice del árbol que se tiene al lado', () => {
     expect(queda(ramas, 0.036, MADERA)).toBe(0)
     expect(queda(deLejos, 0.72, MASA, 0)).toBe(0.72)
     expect(queda(ramas, 0.33, MASA, 0)).toBe(0.33)
+  })
+
+  test('los penachos se van con las masas al medio de la copa: recogidos cada uno en su lugar colgaban como frutas', () => {
+    const [enSuLugar, PENACHO] = [0.6, 2]
+    for (const vCerca of [0, 0.3, 0.6, 0.9, 1]) for (const parte of [MASA, PENACHO]) expect(queda(ramas, 0.9, parte, vCerca, enSuLugar)).toBeCloseTo(queda(deLejos, 0.9, MASA, vCerca))
+    expect(queda(ramas, 0.64, MADERA, 1, enSuLugar)).toBeCloseTo(enSuLugar)
   })
 
   test('el tronco de lejos queda dentro del de cerca, sin darse vuelta', () => {

@@ -155,12 +155,11 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(b.de('follaje').count).toBe(1)
   })
 
-  test('el ramaje se recoge hasta nada hacia el eje de cada pieza: al quitarlo no hay salto', async () => {
+  test('cada rama se recoge hacia su propio eje: al quitar el ramaje no hay salto', async () => {
     const b = bosque([30], { pedir: async () => bosqueCerca })
     b.mirar()
     await llego(b)
     expect(b.de('ramaje').material.defines).toHaveProperty('RAMAJE')
-    expect(b.de('ramaje').material.vertexShader).toMatch(/#ifdef RAMAJE\s+p = aRama \+ \(p - aRama\) \* \(1\. - vCerca \* vCerca\);/)
     const { position: p, aRama, aParte } = ramaje().attributes
     for (let i = 0; i < p.count; i++) {
       const alEje = Math.hypot(p.getX(i) - aRama.getX(i), p.getY(i) - aRama.getY(i), p.getZ(i) - aRama.getZ(i))

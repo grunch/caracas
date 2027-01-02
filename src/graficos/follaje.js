@@ -19,8 +19,9 @@ export const MASAS = [[0.72, 0.65, 1.95, 0, 0], [0.56, 0.49, 1.44, 0.44, 0], [0.
   .map(([r, alto, y, lado, giro]) => ({ r, alto, centro: new Vector3(lado * Math.cos(giro), y, -lado * Math.sin(giro)) }))
 const MECHONES = [17, 9, 11, 8] // por masa, además de los de las puntas de sus ramas
 const POR_MECHON = 4 // gajos que nacen del mismo nudo: entre mechón y mechón queda el hueco
-const TAMAÑO = 0.19 // medio lado de un gajo, en radios del árbol
+const TAMAÑO = 0.185 // medio lado de un gajo, en radios del árbol
 const TOPE_Y = 2.72
+const NUDO_MAS_LEJOS = 0.74 // del eje: más afuera, los gajos se achican para caber en el radio y cuelgan solos
 // el tronco, de abajo hacia arriba: altura, radio, cuánto salen las raíces y corrimiento del eje
 // (arriba se pierde dentro de la rama del medio, que nace de dentro de él: así no se ve dónde termina)
 const TRONCO = [[-0.34, 0.12, 0.09, 0, 0], [0, 0.077, 0.032, 0, 0], [0.1, 0.073, 0.011, 0.004, 0], [0.45, 0.066, 0.003, 0.014, -0.008], [0.84, 0.054, 0, 0.02, -0.014], [1.06, 0, 0, 0.02, -0.014]]
@@ -80,6 +81,10 @@ export function copaDeHojas() {
   }
 
   const entre = (p, q) => [0, 0.25, 0.5, 0.75].map((t) => p.clone().lerp(q, t))
+  const adentro = (nudo) => {
+    const cabe = Math.min(1, NUDO_MAS_LEJOS / Math.hypot(nudo.x, nudo.z))
+    return nudo.set(nudo.x * cabe, nudo.y, nudo.z * cabe)
+  }
   madera(TRONCO.map(([y, , , x, z]) => V(x, y, z)), TRONCO.map(([, r]) => r), RAICES.length, SURCOS.tronco, TRONCO.map(([, , sale]) => sale))
   // las ramas salen de dentro del tronco a distintas alturas y se pierden dentro de su masa
   const ramas = MASAS.map(({ centro, r, alto }, m) => {
@@ -91,9 +96,7 @@ export function copaDeHojas() {
     const puntas = [fin], apoyos = [...entre(medio, nudo), ...entre(nudo, fin)]
     for (const [k, donde] of [0.25, 0.65, 1].entries()) {
       const t = m + k * 2.094 + 0.5 * (azar() - 0.5), brote = medio.clone().lerp(nudo, donde)
-      const punta = centro.clone().add(V(0.74 * r * Math.cos(t), (0.1 + 0.5 * azar()) * alto, 0.74 * r * Math.sin(t)))
-      const cabe = Math.min(1, 0.9 / Math.hypot(punta.x, punta.z))
-      punta.set(punta.x * cabe, punta.y, punta.z * cabe)
+      const punta = adentro(centro.clone().add(V(0.74 * r * Math.cos(t), (0.1 + 0.5 * azar()) * alto, 0.74 * r * Math.sin(t))))
       const quiebre = brote.clone().lerp(punta, 0.45).add(V(0, 0.08, 0))
       madera([brote, quiebre, punta], [0.016, 0.011], 3, SURCOS.rama)
       puntas.push(punta)
@@ -159,7 +162,7 @@ export function copaDeHojas() {
         nudo = n.clone().multiply(V(masa.r, masa.alto, masa.r)).multiplyScalar(0.58 + 0.28 * Math.sqrt(azar())).add(masa.centro)
         if (MASAS.every((otra) => otra === masa || en(nudo, otra) > 0.5)) break
       }
-      brotar(nudo, n, m)
+      brotar(adentro(nudo), n, m)
     }
   })
   brotar(V(0, 2.38, 0), V(0, 1, 0), 0) // donde se para la guacamaya

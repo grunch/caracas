@@ -23,7 +23,8 @@ export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-
         ojo.z>b.z0-alcance && ojo.z<b.z1+alcance && ojo.y<b.y1+alcance)
       // Sin el módulo queda la copa de siempre. Si fue un corte de red, más tarde se vuelve a pedir.
       if(pedido) pedir().then(({crearBosqueCerca})=>{
-        const quitado=new URLSearchParams(globalThis.location?.search).getAll('sinDetalle').includes('follaje')
+        const q=new URLSearchParams(globalThis.location?.search)
+        const quitado=import.meta.env?.VITE_DETALLE==='apagado' || q.get('detalleZona')==='0' || q.getAll('sinDetalle').includes('follaje')
         cerca=crearBosqueCerca({grupo,original,liviano,alcance,acabado,conFollaje:!liviano && !quitado})
         op.pedirCuadro?.(2) // con la cámara quieta nadie más lo pide
       }).catch(error=>{

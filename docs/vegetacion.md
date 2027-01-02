@@ -42,4 +42,6 @@ El [follaje](../src/graficos/follaje.js) ocupa la misma copa. Primero brotan las
 
 El sol atraviesa las hojas al mirar hacia él. La copa se oscurece según cuánto follaje atraviesa la luz hasta cada hoja, y recibe además la sombra de las casas y de los otros árboles. Para volver a las masas redondas, abrir la visita con `?sinDetalle=follaje`. Con «Bajo» elegido a mano quedan las ramas, sin hojas recortadas. Sin ellas, el ramaje llega hasta el pie del árbol. En mínimo y clásico se omiten los dos pasos. Las palmas y los jardines modelados como parte de los hitos conservan su propio dibujo.
 
+Los árboles que se tienen al lado: [antes](capturas/arbolado/1911-arboles-antes.webp) · [después](capturas/arbolado/1911-arboles-despues.webp). 1911 en color, a pie en x −139,6, z −559 y yaw 0,93.
+
 El ramaje a media distancia: [antes](capturas/copas/1772-patio-antes.webp) · [después](capturas/copas/1772-patio-despues.webp), del #1074 y con los datos anteriores al release del 30 de diciembre de 2026. Patio de 1772 en color, cámara orbital sobre x −24, z 111, distancia 40, yaw 0,12 y pitch 0,58.

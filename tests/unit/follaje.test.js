@@ -64,6 +64,16 @@ describe('el árbol visto de cerca', () => {
     }
   })
 
+  test('ningún mechón cuelga solo fuera de la copa', () => {
+    const nudos = Map.groupBy(laminas(), ({ nace }) => nace.toArray().join()).values().toArray().map((gajos) => ({ nace: gajos[0].nace, largo: Math.max(...gajos.map(({ v }) => v.length())) }))
+    const deAfuera = nudos.filter(({ nace }) => Math.hypot(nace.x, nace.z) > 0.6)
+    expect(deAfuera.length).toBeGreaterThan(8)
+    for (const nudo of deAfuera) {
+      expect(Math.min(...nudos.filter((otro) => otro !== nudo).map((otro) => otro.nace.distanceTo(nudo.nace)))).toBeLessThan(0.4)
+      expect(nudo.largo).toBeGreaterThan(0.13) // achicado para caber en el radio, parece una hoja suelta
+    }
+  })
+
   test('el tronco es del grueso de los de las fotos, se ensancha un poco al pie y entra en la tierra', () => {
     const aLaAlturaDelPecho = metros(grueso(g, 1.3 / RADIO_EN_LAS_FOTOS)), alPie = metros(grueso(g, 0.01))
     expect(aLaAlturaDelPecho).toBeGreaterThan(0.36) // 1904: 0,36–0,40 m
