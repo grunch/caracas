@@ -41,6 +41,14 @@ export function livianoDe(hito, campos = CAMPOS_LIVIANOS) {
   return Object.freeze(Object.fromEntries(campos.filter((c) => c in hito).map((c) => [c, hito[c]])))
 }
 
+const CAMPOS_DEL_TERRENO = Object.freeze(['terraza', 'sueloPropio', 'sueloPropioPorEpoca'])
+
+/**
+ * Si la página lee el hito al abrir. Una pieza que no es un lugar (`enBuscador: []`) y no cambia el terreno no le
+ * dice nada: solo la dibuja el worker. Una marca no puede apuntar a ella.
+ */
+export const seLeeAlAbrir = (hito) => hito.enBuscador?.length !== 0 || CAMPOS_DEL_TERRENO.some((c) => c in hito)
+
 /** El JSON de `hitos.map(livianoDe)` → los hitos livianos, congelados como los de src/hitos/livianos.js. */
 export function hitosLivianosDeJSON(texto) {
   const datos = JSON.parse(texto)
@@ -63,7 +71,7 @@ function comprobarNumeros(valor, id) {
  * src/hitos/huellas.js (`LIVIANOS_CON_HUELLAS`): los livianos de `hitos` ya calculados.
  */
 export function codigoDeHitosLivianos(hitos, { campos, nombre } = LIVIANOS_AL_ABRIR) {
-  const livianos = hitos.map((h) => livianoDe(h, campos))
+  const livianos = (campos === CAMPOS_AL_ABRIR ? hitos.filter(seLeeAlAbrir) : hitos).map((h) => livianoDe(h, campos))
   for (const h of livianos) comprobarNumeros(h, h.id)
   // En la entrada, agrupar campos iguales comprime mejor. Las columnas
   // incompletas usan índices explícitos para distinguir ausente de null.

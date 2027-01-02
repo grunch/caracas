@@ -49,7 +49,7 @@ export const tendidoTranvia = Object.freeze(TRAMOS.map((t) => {
   const marco = { x: t.eje[0][0], y: t.eje[0][1], eje: [1, 0] }
   return Object.freeze({
     id: `tendido-${t.id}`, nombre: 'Postes y catenaria del tranvía eléctrico', ...marco, nace: t.nace, muere: t.muere,
-    planta: [], transitable: true,
+    planta: [], transitable: true, enBuscador: [], // no es un lugar: sin esto, el buscador lo ofrecería
     partes: [{
       tipo: 'tendidoTranvia', puntos: t.eje.map(aMetrosDelMarco(marco)), lado: t.lado, separacion: t.separacion,
       vano: t.vano, rasanteUnica: t.rasanteUnica ?? false,

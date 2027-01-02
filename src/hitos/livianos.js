@@ -5,6 +5,6 @@
  * resultado en JSON, y los datos de los hitos solo viajan a los workers.
  */
 import { HITOS } from './datos/index.js'
-import { livianoDe, CAMPOS_AL_ABRIR } from './livianos-lib.js'
+import { livianoDe, seLeeAlAbrir, CAMPOS_AL_ABRIR } from './livianos-lib.js'
 
-export const HITOS_LIVIANOS = Object.freeze(HITOS.map((h) => livianoDe(h, CAMPOS_AL_ABRIR)))
+export const HITOS_LIVIANOS = Object.freeze(HITOS.filter(seLeeAlAbrir).map((h) => livianoDe(h, CAMPOS_AL_ABRIR)))
