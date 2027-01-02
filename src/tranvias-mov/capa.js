@@ -115,7 +115,8 @@ export function crearCapaTranvias({
       const opacidad = !v.visible ? 0 : aBordo ? 1 : Math.min(v.opacidad, aparece)
       return { ...p, y: suelo(p.x, p.z), opacidad, entero: aBordo ? 1 : Math.min(v.borde, aparece), maniobra: v.maniobra, dibujado: coche.conVia && opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
     })
-    const vistos = coche.conVia ? coche.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO) : []
+    // `entero` y no `opacidad`: al cambiar de punta se desvanece lo que se invierte, y el coche sigue a la vista
+    const vistos = coche.conVia ? coche.mundo.filter((p) => p.entero > 0 && sube(p) >= SUBE_MINIMO) : []
     if (!vistos.length) return null
     const c = vistos.reduce((a, p) => a.set(a.x + p.x / vistos.length, a.y + p.y / vistos.length, a.z + p.z / vistos.length), new Vector3())
     const r = Math.max(...vistos.map((p) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z))) + MARGEN_ESFERA_M

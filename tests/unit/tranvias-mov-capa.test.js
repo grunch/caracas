@@ -66,6 +66,26 @@ describe('capa de tranvías (#735)', () => {
     expect(c.estado().tranvias.map((t) => t.vehiculos[0])).toEqual(antes)
   })
 
+  test('a mitad del cambio de punta se sigue dibujando el coche, aunque el tiro no se vea', () => {
+    for (const epoca of [E1889, E1911]) {
+      const ruta = rutasConTranvia(epoca)[0]
+      const plan = planDeViaje(ruta)
+      const fase = plan.fases.find((f) => f.fase === 'estacion')
+      const puestos = []
+      const detalle = { ...crearDetalle({ cargar: async () => abierto() }), poner: (p) => { puestos.push(p); return 'cerca' } }
+      const { c } = capa({ detalle })
+      c.actualizar({ camara: camara({ alCielo: true }), epoca })
+      c.fijar(ruta.id, fase.t0 + fase.duracion / 2)
+      c.actualizar({ camara: camara({ alCielo: true }), epoca }) // el instante fijado vale desde el cuadro siguiente
+      const { x, z } = c.estado().tranvias.find((t) => t.ruta === ruta.id).vehiculos.at(-1)
+      puestos.length = 0
+      c.actualizar({ camara: camara({ x, z }), epoca })
+      const suyo = puestos.find((p) => p.ruta === ruta.id)
+      expect(suyo, `época ${epoca}`).toBeTruthy()
+      expect([suyo.opacidad, suyo.frente]).toEqual([1, 0])
+    }
+  })
+
   test('con un coche a la vista pide cuadros', () => {
     const ruta = rutasConTranvia(E1911)[0]
     const plan = planDeViaje(ruta)
