@@ -73,12 +73,22 @@ function ramillete(datos, celda, { ramas, pares, largo, ancho, abre, semilla, al
   for (const h of hojas) if (cabe(h)) hoja(datos, celda, h)
 }
 
+/** Corre entero un generador de tareas por trozos y devuelve su resultado. */
+function deUnaVez(pasos) {
+  let paso
+  do paso = pasos.next(); while (!paso.done)
+  return paso.value
+}
+
 /** { ancho, alto, datos } de la lámina entera, con una celda por variedad. */
-export function dibujarHojas() {
+export const dibujarHojas = () => deUnaVez(dibujando())
+
+function* dibujando() {
   const ancho = LADO_HOJAS * VARIEDADES, alto = LADO_HOJAS
   const datos = new Uint8Array(ancho * alto * 4)
   for (let o = 0; o < datos.length; o += 4) datos.set([120, 128, 128, 0], o)
   ramillete(datos, 0, { ramas: 8, pares: 5, largo: 0.35, ancho: 0.072, abre: 0.95, alcance: 0.72, semilla: 1874 })
+  yield
   ramillete(datos, 1, { ramas: 10, pares: 10, largo: 0.18, ancho: 0.04, abre: 1.2, alcance: 0.84, semilla: 1936 })
   return { ancho, alto, datos }
 }
@@ -103,17 +113,20 @@ function mitad({ ancho, alto, datos }) {
 /** Corre la distancia de la celda `v` hasta que cubra `meta`: al promediar, las hojas finas se perderían. */
 function conservar(nivel, v, meta) {
   const { ancho, alto, datos } = nivel, lado = ancho / VARIEDADES
-  const alfas = []
-  for (let y = 0; y < alto; y++) for (let x = v * lado; x < (v + 1) * lado; x++) alfas.push(datos[(y * ancho + x) * 4 + 3])
-  const corte = [...alfas].sort((a, b) => b - a)[Math.min(alfas.length - 1, Math.round(meta * alfas.length))]
+  const cuantos = new Uint32Array(256)
+  for (let y = 0; y < alto; y++) for (let x = v * lado; x < (v + 1) * lado; x++) cuantos[datos[(y * ancho + x) * 4 + 3]]++
+  let corte = 255
+  for (let faltan = meta * lado * alto; corte > 0 && (faltan -= cuantos[corte]) > 0;) corte--
   for (let y = 0; y < alto; y++) for (let x = v * lado; x < (v + 1) * lado; x++) {
     const o = (y * ancho + x) * 4 + 3
-    datos[o] = Math.max(0, Math.min(255, datos[o] + 127 - corte))
+    datos[o] = Math.max(0, Math.min(255, datos[o] + 128 - corte))
   }
 }
 
 /** La lámina y sus reducciones, todas con la misma densidad de hojas. */
-export function nivelesDeHojas(base) {
+export const nivelesDeHojas = (base) => deUnaVez(reduciendo(base))
+
+function* reduciendo(base) {
   const metas = Array.from({ length: VARIEDADES }, (_, v) => cobertura(base, v))
   const niveles = [base]
   for (let crudo = base; crudo.alto > 1;) {
@@ -121,12 +134,22 @@ export function nivelesDeHojas(base) {
     const nivel = { ...crudo, datos: crudo.datos.slice() }
     metas.forEach((meta, v) => conservar(nivel, v, meta))
     niveles.push(nivel)
+    if (nivel.alto > LADO_HOJAS / 8) yield
   }
   return niveles.map(({ ancho, alto, datos }) => ({ width: ancho, height: alto, data: datos }))
 }
 
-export function texturaDeHojas() {
-  const mipmaps = nivelesDeHojas(dibujarHojas())
+/** La textura. Cede el hilo entre trozos: se arma mientras la cámara camina. */
+export async function texturaDeHojas() {
+  function* todo() {
+    const base = yield* dibujando()
+    yield
+    return yield* reduciendo(base)
+  }
+  const pasos = todo()
+  let paso
+  while (!(paso = pasos.next()).done) await new Promise((seguir) => setTimeout(seguir))
+  const mipmaps = paso.value
   const textura = new DataTexture(mipmaps[0].data, mipmaps[0].width, mipmaps[0].height)
   Object.assign(textura, { mipmaps, generateMipmaps: false, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, anisotropy: 4, needsUpdate: true })
   return textura

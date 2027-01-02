@@ -5,7 +5,7 @@
  */
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { epocaAqui } from '../epocas.js'
-import { crearFollaje } from './follaje.js'
+import { crearFollaje, prepararFollaje } from './follaje.js'
 import { alcanceDeRamaje } from './vegetacion.js'
 import {
   Frustum, Matrix4, Sphere, BufferGeometry, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute,
@@ -95,6 +95,8 @@ export function ramaje() {
 }
 
 // El árbol entero con sus hojas (src/graficos/follaje.js): cuántos a la vez y desde qué distancia brotan.
+const COLOR_CON_HOJAS = .35
+const RETARDO_OLA_M = 60 // lo que se atrasa cada árbol en la ola que levanta la ciudad (src/arboles.js)
 export const FOLLAJE = Object.freeze({ limite: 40, entero: 24, alcance: 40 })
 
 /**
@@ -107,14 +109,14 @@ export function alcanceDeFollaje(distancias, { limite, entero, alcance } = FOLLA
 }
 
 function materialDeRamaje({ uniforms, vertexShader, fragmentShader }) {
-  return new ShaderMaterial({ uniforms, side: DoubleSide, vertexShader, fragmentShader })
+  return new ShaderMaterial({ uniforms, defines: { RAMAJE: '' }, side: DoubleSide, vertexShader, fragmentShader })
 }
 
 /**
  * Pone en `grupo` las dos mallas y devuelve `{ actualizar(op) }`, que elige sus árboles después de que el grupo eligió
  * los suyos. `original`: los shaders del bosque antes de los acabados, que se instalan una vez en cada material nuevo.
  */
-export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje = !liviano }) {
+export async function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje = !liviano }) {
   const limite=liviano?32:144, geo=ramaje()
   const vidas=new InstancedBufferAttribute(new Float32Array(limite*4),4)
   geo.setAttribute('aArbol',vidas)
@@ -123,7 +125,12 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
   m.name='ramaje'
   m.visible=m.frustumCulled=false
   grupo.add(m)
-  const follaje=conFollaje?crearFollaje(original,FOLLAJE.limite):null
+  let follaje=null
+  try {
+    if(conFollaje) follaje=crearFollaje(original,FOLLAJE.limite,await prepararFollaje())
+  } catch(error) {
+    console.warn('Sin hojas de cerca',error)
+  }
   if(follaje) {
     acabado?.(follaje.material)
     grupo.add(follaje)
@@ -155,7 +162,8 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
   const vista=new Frustum(), matriz=new Matrix4(), esfera=new Sphere()
   function actualizar(op) {
     m.visible=false
-    if(op.color!==1) return apagarFollaje()
+    // Al pasar a tinta las hojas se recogen con el color (cercaDe, en src/arboles.js). Las ramas salen al empezar.
+    if(!(op.color>COLOR_CON_HOJAS) || (!follaje && op.color!==1)) return apagarFollaje()
     ojo.setFromMatrixPosition(op.camara.matrixWorld)
     vista.setFromProjectionMatrix(matriz.multiplyMatrices(op.camara.projectionMatrix,op.camara.matrixWorldInverse))
     const focal=op.altoPx/(2*Math.tan(op.camara.fov*Math.PI/360))
@@ -189,7 +197,11 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
       }
     }
     cercanos.sort((a,b)=>a.pie-b.pie)
-    const entero=ponerFollaje(cercanos)
+    // Mientras la ciudad se levanta, el suelo del shader (hinchadoEn) no es todavía el del terreno.
+    const levantada=!U.uOla || U.uOla.value>=Math.hypot(ojo.x,ojo.z)+FOLLAJE.alcance+RETARDO_OLA_M+U.uAnchoOla.value
+    const entero=levantada?ponerFollaje(cercanos):0
+    if(!levantada) apagarFollaje()
+    if(op.color!==1) return
     // los que ya tienen todas sus hojas no llevan además el ramaje
     const ramas=candidatos.filter(c=>c.pie>=entero).sort((a,b)=>a.d-b.d)
     m.count=Math.min(limite,ramas.length)

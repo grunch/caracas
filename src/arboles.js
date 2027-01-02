@@ -160,8 +160,13 @@ export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, dist
 }
 
 const VERTICE = /* glsl */ `
+  #ifdef RAMAJE
+  #define ENCOGE_MASA .23
+  #define ENCOGE_TRONCO .018
+  #else
   #define ENCOGE_MASA .56
   #define ENCOGE_TRONCO .06
+  #endif
   uniform float uOla, uAnchoOla, uColor;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
@@ -173,7 +178,7 @@ const VERTICE = /* glsl */ `
   varying float vCerca;
   float cercaDe(vec3 pie) {
     if (uAlcanceCerca.y <= 0.) return 0.;
-    return 1. - smoothstep(uAlcanceCerca.x, uAlcanceCerca.y, distance(vec3(pie.x, sueloEn(pie.xz), pie.z), uOjoCerca));
+    return smoothstep(.35, 1., uColor) * (1. - smoothstep(uAlcanceCerca.x, uAlcanceCerca.y, distance(vec3(pie.x, sueloEn(pie.xz), pie.z), uOjoCerca)));
   }
   #ifdef SOMBRA_CORTA
   uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js

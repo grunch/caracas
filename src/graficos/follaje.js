@@ -161,7 +161,9 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
     }`],
       ['float sol = solEn(vMundo, normalize(N + 1.5 * uSol));', /* glsl */ `if (esHoja) {
       // las dos mitades del limbo miran a lados distintos del nervio
-      vec3 alLado = normalize(dFdx(vMundo) * dFdy(vHoja.y) - dFdy(vMundo) * dFdx(vHoja.y) + 1e-6);
+      float vuelta = sign(dFdx(vHoja.x) * dFdy(vHoja.y) - dFdy(vHoja.x) * dFdx(vHoja.y));
+      vec3 alLado = vuelta * (dFdx(vMundo) * dFdy(vHoja.y) - dFdy(vMundo) * dFdx(vHoja.y));
+      alLado /= max(length(alLado), 1e-12);
       N = normalize(N + alLado * (lamina.b - .5) * .7 + (lamina.g - .5) * vec3(.5, .2, -.5));
     }
     // la copa no se tapa a sí misma con su sombra simple: se mira el mapa al salir de ella
@@ -186,11 +188,16 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
   })
 }
 
-/** La malla instanciada, vacía: src/graficos/vegetacion.js le pone los árboles más cercanos. */
-export function crearFollaje(original, limite) {
-  const geo = copaDeHojas()
+let comun = null // la lámina y la malla, iguales para el bosque de siempre y el de 1946
+/** Arma por trozos lo que comparten los bosques. Hay que esperarla antes de `crearFollaje`. */
+export const prepararFollaje = () => (comun ??= texturaDeHojas().then((lamina) => ({ copa: copaDeHojas(), lamina })))
+
+/** La malla instanciada, vacía, con lo que dio prepararFollaje: src/graficos/vegetacion.js le pone los árboles más cercanos. */
+export function crearFollaje(original, limite, { copa, lamina }) {
+  const geo = new BufferGeometry().setIndex(copa.index)
+  for (const [nombre, atributo] of Object.entries(copa.attributes)) geo.setAttribute(nombre, atributo)
   geo.setAttribute('aArbol', new InstancedBufferAttribute(new Float32Array(limite * 4), 4))
-  const malla = new InstancedMesh(geo, materialDeFollaje(original, texturaDeHojas()), limite)
+  const malla = new InstancedMesh(geo, materialDeFollaje(original, lamina), limite)
   malla.name = 'follaje'
   malla.visible = malla.frustumCulled = false
   malla.count = 0

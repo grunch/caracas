@@ -4,12 +4,13 @@ import { ampliarBosque } from '../../src/graficos/vegetacion.js'
 import * as bosqueCerca from '../../src/graficos/bosque-cerca.js'
 import { crearArboles } from '../../src/arboles.js'
 
+const llego = ({ avisos }) => vi.waitFor(() => expect(avisos).toHaveLength(1), { timeout: 4000 })
 const { alcanceDeFollaje, crearBosqueCerca, FOLLAJE, ramaje } = bosqueCerca
 
 /** Como lo monta ampliarBosque, sin esperar la descarga. */
-function conRamaje(grupo, liviano) {
+async function conRamaje(grupo, liviano) {
   const antes = grupo.actualizar
-  const cerca = crearBosqueCerca({ grupo, original: grupo.material, liviano, conFollaje: false })
+  const cerca = await crearBosqueCerca({ grupo, original: grupo.material, liviano, conFollaje: false })
   grupo.actualizar = (op) => { const cuenta = antes(op); cerca.actualizar(op); return cuenta }
 }
 
@@ -34,7 +35,7 @@ test('el detalle añade copas con volumen, ramas y hojas inclinadas sin otra mal
   expect(ramaje().attributes.position.array).toEqual(position.array)
 })
 
-test('solo se amplían los árboles cercanos y se respeta la vida corregida tras llegar 1946',()=>{
+test('solo se amplían los árboles cercanos y se respeta la vida corregida tras llegar 1946',async()=>{
   const grupo=new Group(), cerca=new InstancedMesh(new BoxGeometry(),new ShaderMaterial(),2)
   const a=new InstancedBufferAttribute(Float32Array.of(1,6,3,0,2,6,8,1),4)
   cerca.geometry.setAttribute('aArbol',a)
@@ -44,7 +45,7 @@ test('solo se amplían los árboles cercanos y se respeta la vida corregida tras
   grupo.userData.grupos=[{cerca,caja:{x0:-1,x1:1,z0:-801,z1:-7}}]
   grupo.actualizar=()=>42
   const camara=new PerspectiveCamera(), opciones={camara,altoPx:800,color:1}
-  conRamaje(grupo,false)
+  await conRamaje(grupo,false)
   expect(grupo.actualizar(opciones)).toBe(42)
   const m=grupo.children.at(-1)
   cerca.setMatrixAt(1,new Matrix4().makeTranslation(0,0,6))
@@ -61,7 +62,7 @@ test('solo se amplían los árboles cercanos y se respeta la vida corregida tras
   expect(m.visible).toBe(false)
 })
 
-test('los árboles retirados liberan el cupo de ramaje al llegar la ola a su pie',()=>{
+test('los árboles retirados liberan el cupo de ramaje al llegar la ola a su pie',async()=>{
   const grupo=new Group(), cerca=new InstancedMesh(new BoxGeometry(),new ShaderMaterial(),41)
   const a=new InstancedBufferAttribute(new Float32Array(41*4),4)
   cerca.geometry.setAttribute('aArbol',a)
@@ -74,7 +75,7 @@ test('los árboles retirados liberan el cupo de ramaje al llegar la ola a su pie
   grupo.material.uniforms={uEpocaDe:{value:5},uEpocaA:{value:6},uAnchoOla:{value:4},uOlaEpoca:ola}
   grupo.userData.grupos=[{cerca,caja:{x0:-1,x1:1,z0:-17,z1:-7}}]
   grupo.actualizar=()=>41
-  conRamaje(grupo,true)
+  await conRamaje(grupo,true)
   const m=grupo.children.at(-1)
   const opciones={camara:new PerspectiveCamera(),altoPx:800,color:1,epocas:[5,6]}
   for(const frente of [7,11,13]) {
@@ -120,7 +121,7 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(pedidos).toBe(0)
     const b = bosque([8, 30, 60], { pedir })
     b.mirar(); b.mirar()
-    await new Promise((r) => setTimeout(r))
+    await llego(b)
     expect(pedidos).toBe(1)
     expect(b.avisos).toHaveLength(1)
     b.mirar()
@@ -128,9 +129,56 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(b.de('follaje').visible).toBe(true)
     expect(b.de('ramaje').count).toBe(2) // el de 8 m ya tiene sus hojas; el de 30 está en el paso
     expect(b.alcance()).toEqual([FOLLAJE.entero, FOLLAJE.alcance])
-    b.mirar({ color: 0.5 })
+    b.mirar({ color: 0.6 }) // al pasar a tinta las hojas se recogen de a poco: siguen mientras queda color
+    expect(b.de('follaje').visible).toBe(true)
+    expect(b.de('ramaje').visible).toBe(false)
+    b.mirar({ color: 0.3 })
     expect(b.de('follaje').visible).toBe(false)
     expect(b.alcance()).toEqual([0, 0])
+  })
+
+  test('mientras la ciudad se levanta no hay hojas: el suelo del shader todavía no es el del terreno', async () => {
+    const b = bosque([8], { pedir: async () => bosqueCerca })
+    b.grupo.material.uniforms.uOla = { value: 50 }
+    b.grupo.material.uniforms.uAnchoOla = { value: 200 }
+    b.mirar()
+    await llego(b)
+    b.mirar()
+    expect(b.alcance()).toEqual([0, 0])
+    b.grupo.material.uniforms.uOla.value = 1e5
+    b.mirar()
+    expect(b.de('follaje').count).toBe(1)
+  })
+
+  test('el ramaje cede su lugar sin darse vuelta: lo que se encoge es menos que lo que mide un penacho', async () => {
+    const b = bosque([30], { pedir: async () => bosqueCerca })
+    b.mirar()
+    await llego(b)
+    expect(b.de('ramaje').material.defines).toHaveProperty('RAMAJE')
+    expect(b.de('follaje').material.defines).toHaveProperty('FOLLAJE')
+    const encoge = [...b.grupo.material.vertexShader.matchAll(/#define ENCOGE_MASA (\S+)/g)].map((m) => Number(m[1]))
+    expect(encoge).toHaveLength(2)
+    expect(encoge[0]).toBeLessThanOrEqual(0.23) // primero el del ramaje: su penacho más chico tiene .23 de medio alto
+  })
+
+  test('los dos bosques comparten la lámina y la malla de las hojas', async () => {
+    const [uno, otro] = [bosque([8], { pedir: async () => bosqueCerca }), bosque([9], { pedir: async () => bosqueCerca })]
+    uno.mirar(); otro.mirar()
+    await llego(uno); await llego(otro)
+    const [a, c] = [uno.de('follaje'), otro.de('follaje')]
+    expect(a.material.uniforms.tHojas.value).toBe(c.material.uniforms.tHojas.value)
+    expect(a.geometry.attributes.position).toBe(c.geometry.attributes.position)
+    expect(a.geometry.attributes.aArbol).not.toBe(c.geometry.attributes.aArbol)
+  })
+
+  test('si las hojas no se pueden armar, quedan las ramas', async () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
+    await crearBosqueCerca({ grupo, original: { uniforms: {}, vertexShader: 'void main() {}', fragmentShader: '' }, liviano: false })
+    expect(grupo.getObjectByName('ramaje')).toBeDefined()
+    expect(grupo.getObjectByName('follaje')).toBeUndefined()
+    expect(aviso).toHaveBeenCalledOnce()
+    aviso.mockRestore()
   })
 
   test('si la descarga falla queda la copa de siempre, sin encoger, y no se insiste', async () => {

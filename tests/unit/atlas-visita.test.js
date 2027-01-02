@@ -70,12 +70,12 @@ test('la tierra envuelve sin junta y evita surcos regulares entre los toldos', a
   atlas.dispose()
 })
 
-test('las hojas reciben el mismo acabado que la copa y el tronco', () => {
+test('las hojas reciben el mismo acabado que la copa y el tronco', async () => {
   const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
   const atlas = atlasDeVisita(true, () => {})
   const { uniforms, vertexShader, fragmentShader } = grupo.material
   ampliarBosque(grupo, true, atlas.bosque)
-  crearBosqueCerca({ grupo, original: { uniforms, vertexShader, fragmentShader }, acabado: atlas.bosque, conFollaje: true })
+  await crearBosqueCerca({ grupo, original: { uniforms, vertexShader, fragmentShader }, acabado: atlas.bosque, conFollaje: true })
   expect(grupo.material.fragmentShader).toContain('enColor = detalleVisita')
   for (const nombre of ['ramaje', 'follaje']) {
     const hojas = grupo.getObjectByName(nombre).material

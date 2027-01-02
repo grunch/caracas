@@ -21,9 +21,9 @@ export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-
       pedido=grupo.userData.grupos.some(({cerca:{visible},caja:b})=>visible && ojo.x>b.x0-alcance && ojo.x<b.x1+alcance &&
         ojo.z>b.z0-alcance && ojo.z<b.z1+alcance && ojo.y<b.y1+alcance)
       // Sin el módulo (una descarga fallida) queda la copa de siempre.
-      if(pedido) pedir().then(({crearBosqueCerca})=>{
+      if(pedido) pedir().then(async({crearBosqueCerca})=>{
         const quitado=new URLSearchParams(globalThis.location?.search).getAll('sinDetalle').includes('follaje')
-        cerca=crearBosqueCerca({grupo,original,liviano,acabado,conFollaje:!liviano && !quitado})
+        cerca=await crearBosqueCerca({grupo,original,liviano,acabado,conFollaje:!liviano && !quitado})
         pedirCuadro?.(2)
       }).catch(error=>console.warn('Sin ramas ni hojas de cerca',error))
     }
