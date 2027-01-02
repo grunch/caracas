@@ -29,6 +29,11 @@ describe('el suelo bajo un hito de terraza', () => {
     expect(fragmentShader).toContain('bool bajoUnHito(vec2 xz)')
     expect(fragmentShader).toContain('if (vInfo.w < 0.5 && bajoUnHito(vMundo.xz)) discard;')
   })
+
+  test('el material arranca sin hitos en la escena: el suelo está entero hasta que lleguen', () => {
+    const { U } = crearMaterialCiudad({ plano: { ancho: 100, alto: 100, plaza: [50, 50] }, metro: 1, mapa: null })
+    expect(U.uHitosEnEscena.value.toArray()).toEqual([0, 0])
+  })
 })
 
 import { SIN_LINEA_DE_TIEMPO } from '../../src/epocas.js'
