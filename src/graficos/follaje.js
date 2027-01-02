@@ -18,8 +18,16 @@ export const BROTE = Object.freeze({ ritmo: 2.4, azar: 0.6 })
 export const MASAS = [[0.72, 0.65, 1.95, 0, 0], [0.56, 0.49, 1.44, 0.44, 0], [0.59, 0.6, 1.67, 0.41, 2.05], [0.52, 0.54, 1.54, 0.48, 4.28]]
   .map(([r, alto, y, lado, giro]) => ({ r, alto, centro: new Vector3(lado * Math.cos(giro), y, -lado * Math.sin(giro)) }))
 const MECHONES = [17, 9, 11, 8] // por masa, además de los de las puntas de sus ramas
-const POR_MECHON = 4 // gajos que nacen del mismo nudo: entre mechón y mechón queda el hueco
-const TAMAÑO = 0.185 // medio lado de un gajo, en radios del árbol
+/**
+ * Las dos copas salen de los mismos nudos y del mismo sorteo. La media lleva la mitad de los gajos, más grandes, y sin las
+ * ramitas ni las matas. gajos: cuántos de los de cada nudo; medio: medio lado de un gajo, en radios del árbol; lo demás,
+ * los lados de la madera (0: sin ella).
+ */
+export const DETALLE_DE_COPA = Object.freeze({
+  cerca: Object.freeze({ gajos: 4, medio: 0.185, tronco: 10, maestra: 5, rama: 3, matas: true }),
+  media: Object.freeze({ gajos: 2, medio: 0.26, tronco: 5, maestra: 3, rama: 0, matas: false }),
+})
+const POR_MECHON = 4 // rumbos que se sortean en cada nudo, los mismos en las dos copas
 const TOPE_Y = 2.72
 const NUDO_MAS_LEJOS = 0.74 // del eje: más afuera, los gajos se achican para caber en el radio y cuelgan solos
 // el tronco, de abajo hacia arriba: altura, radio, cuánto salen las raíces y corrimiento del eje
@@ -34,19 +42,21 @@ const SURCOS = { tronco: 9, maestra: 4, rama: 1 } // de la corteza, a cada media
 const en = (p, { centro, r, alto }) => Math.hypot((p.x - centro.x) / r, (p.y - centro.y) / alto, (p.z - centro.z) / r)
 
 /** La geometría de un árbol, en radios: la comparten todos los que están cerca. */
-export function copaDeHojas() {
+export function copaDeHojas(detalle = DETALLE_DE_COPA.cerca) {
   const azar = sorteo(1843)
-  const pos = [], nor = [], parte = [], rama = [], uvs = [], indices = []
+  const pos = [], nor = [], parte = [], rama = [], enMedia = [], uvs = [], indices = []
   const V = (x, y, z) => new Vector3(x, y, z)
   const suelto = (k) => V(azar() - 0.5, azar() - 0.5, azar() - 0.5).multiplyScalar(k)
-  const vertice = (p, n, tipo, eje, u, v) => {
+  // `media`: cuánto mide esa pieza, en veces lo que aquí, en la copa a media distancia (0: allá no está)
+  const vertice = (p, n, tipo, eje, u, v, media) => {
     const largo = n.length() || 1
     pos.push(p.x, p.y, p.z); nor.push(n.x / largo, n.y / largo, n.z / largo)
-    parte.push(tipo); rama.push(eje.x, eje.y, eje.z); uvs.push(u, v)
+    parte.push(tipo); rama.push(eje.x, eje.y, eje.z); uvs.push(u, v); enMedia.push(media)
   }
 
   /** Madera que pasa por `puntos` con esos `radios` y termina en punta en el último; `raiz`: cuánto salen las raíces en cada anillo. */
-  function madera(puntos, radios, lados, surcos, raiz = []) {
+  function madera(puntos, radios, lados, surcos, { raiz = [], media = 1 } = {}) {
+    if (!lados) return
     const inicio = parte.length, eje = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0)
     const grueso = (k, i) => (radios[k] ?? 0) + (raiz[k] ?? 0) * RAICES[i % RAICES.length], ultimo = puntos.length - 1
     puntos.slice(0, -1).forEach((p, k) => {
@@ -59,10 +69,10 @@ export function copaDeHojas() {
         const t = (i * 2 * Math.PI) / lados
         const n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t))
         const q = p.clone().addScaledVector(n, grueso(k, i))
-        vertice(q, n.addScaledVector(eje, (grueso(antes, i) - grueso(despues, i)) / tramo), PARTE.MADERA, p, i / lados, surcos)
+        vertice(q, n.addScaledVector(eje, (grueso(antes, i) - grueso(despues, i)) / tramo), PARTE.MADERA, p, i / lados, surcos, media)
       }
     })
-    vertice(puntos[ultimo], eje, PARTE.MADERA, puntos[ultimo], 0.5, surcos)
+    vertice(puntos[ultimo], eje, PARTE.MADERA, puntos[ultimo], 0.5, surcos, media)
     for (let k = 0; k < ultimo; k++) for (let i = 0; i < lados; i++) {
       const q = inicio + k * lados, j = (i + 1) % lados
       if (k + 1 === ultimo) indices.push(q + i, q + lados, q + j)
@@ -71,11 +81,11 @@ export function copaDeHojas() {
   }
 
   /** Una lámina de hojas de semiejes `u` y `v`, que brota de su pie. Devuelve sus triángulos. */
-  function lamina(centro, u, v, tipo, normalEn) {
+  function lamina(centro, u, v, tipo, normalEn, media) {
     const inicio = parte.length, pie = centro.clone().addScaledVector(v, PIE_DEL_GAJO)
     for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const p = centro.clone().addScaledVector(u, i * BORDE_HOJAS).addScaledVector(v, j * BORDE_HOJAS)
-      vertice(p, normalEn(p), tipo, pie, (1 + i * BORDE_HOJAS) / 2, (1 + j * BORDE_HOJAS) / 2)
+      vertice(p, normalEn(p), tipo, pie, (1 + i * BORDE_HOJAS) / 2, (1 + j * BORDE_HOJAS) / 2, media)
     }
     return [0, 1, 2, 0, 2, 3].map((k) => inicio + k)
   }
@@ -85,20 +95,20 @@ export function copaDeHojas() {
     const cabe = Math.min(1, NUDO_MAS_LEJOS / Math.hypot(nudo.x, nudo.z))
     return nudo.set(nudo.x * cabe, nudo.y, nudo.z * cabe)
   }
-  madera(TRONCO.map(([y, , , x, z]) => V(x, y, z)), TRONCO.map(([, r]) => r), RAICES.length, SURCOS.tronco, TRONCO.map(([, , sale]) => sale))
+  madera(TRONCO.map(([y, , , x, z]) => V(x, y, z)), TRONCO.map(([, r]) => r), detalle.tronco, SURCOS.tronco, { raiz: TRONCO.map(([, , sale]) => sale) })
   // las ramas salen de dentro del tronco a distintas alturas y se pierden dentro de su masa
   const ramas = MASAS.map(({ centro, r, alto }, m) => {
     const sale = V(0.02, SALIDAS[m], -0.014), codo = sale.clone().addScaledVector(V(centro.x, 0, centro.z).normalize(), 0.13).add(V(0, 0.27, 0))
     const nudo = centro.clone().add(V(0, -0.25 * alto, 0))
     const medio = codo.clone().lerp(nudo, 0.5).add(V(0.045 * Math.sin(3 * m), 0.03, 0.045 * Math.cos(3 * m)))
     const fin = centro.clone().add(V(0.06 * Math.cos(m), 0.55 * alto, 0.06 * Math.sin(m)))
-    madera([sale, codo, medio, nudo, fin], m ? [0.035, 0.031, 0.025, 0.017] : [0.046, 0.04, 0.031, 0.019], 5, SURCOS.maestra)
+    madera([sale, codo, medio, nudo, fin], m ? [0.035, 0.031, 0.025, 0.017] : [0.046, 0.04, 0.031, 0.019], detalle.maestra, SURCOS.maestra)
     const puntas = [fin], apoyos = [...entre(medio, nudo), ...entre(nudo, fin)]
     for (const [k, donde] of [0.25, 0.65, 1].entries()) {
       const t = m + k * 2.094 + 0.5 * (azar() - 0.5), brote = medio.clone().lerp(nudo, donde)
       const punta = adentro(centro.clone().add(V(0.74 * r * Math.cos(t), (0.1 + 0.5 * azar()) * alto, 0.74 * r * Math.sin(t))))
       const quiebre = brote.clone().lerp(punta, 0.45).add(V(0, 0.08, 0))
-      madera([brote, quiebre, punta], [0.016, 0.011], 3, SURCOS.rama)
+      madera([brote, quiebre, punta], [0.016, 0.011], detalle.rama, SURCOS.rama, { media: 0 })
       puntas.push(punta)
       apoyos.push(...entre(brote, quiebre), ...entre(quiebre, punta))
     }
@@ -110,28 +120,30 @@ export function copaDeHojas() {
     const t = ((k + 0.6 * azar()) * 2 * Math.PI) / 7, x = Math.cos(t), z = Math.sin(t), medio = 0.065 * (0.75 + 0.5 * azar()), cae = 0.7 * (0.6 + 0.6 * azar())
     const v = V(x * Math.sin(cae), Math.cos(cae), z * Math.sin(cae)).multiplyScalar(medio), lejos = 0.08 + 0.07 * azar()
     const centro = V(lejos * x, -0.015, lejos * z).addScaledVector(v, -PIE_DEL_GAJO)
-    indices.push(...lamina(centro, V(-z, 0, x).multiplyScalar(medio), v, PARTE.MATAS, () => V(0.5 * x, 0.9, 0.5 * z)))
+    if (detalle.matas) indices.push(...lamina(centro, V(-z, 0, x).multiplyScalar(medio), v, PARTE.MATAS, () => V(0.5 * x, 0.9, 0.5 * z), 0))
   }
 
   const medioDeCopa = V(0, 1.75, 0), copa = []
   const haciaFuera = (p, { centro, r, alto }) => p.clone().sub(centro).divide(V(r, alto, r)).normalize()
-  /** Un gajo que nace en `nudo` con rumbo `v` y mira hacia `mira`. */
-  function gajo(nudo, v, mira, masa) {
-    const medio = TAMAÑO * (0.82 + 0.4 * azar())
-    mira.addScaledVector(v, -mira.dot(v)).normalize()
-    const u = V(0, 0, 0).crossVectors(v, mira).multiplyScalar(medio)
-    v.multiplyScalar(medio)
-    const centro = nudo.clone().addScaledVector(v, -PIE_DEL_GAJO)
-    // que ninguna punta salga del radio del árbol ni pase de su cima: se acorta, sin soltarse de su nudo
+  /** Cuánto puede medir el gajo que nace en `nudo` (ejes `u` y `v`) sin que una punta salga del radio del árbol ni pase de su cima. */
+  function cabe(nudo, u, v, medio) {
     const alcanza = ([i, j]) => {
-      const punta = centro.clone().addScaledVector(u, i).addScaledVector(v, j)
+      const punta = nudo.clone().addScaledVector(u, i * medio).addScaledVector(v, (j - PIE_DEL_GAJO) * medio)
       return Math.hypot(punta.x, punta.z) < 0.995 && punta.y < TOPE_Y
     }
-    while (![[-1, -1], [1, -1], [1, 1], [-1, 1]].every(alcanza)) {
-      for (const w of [u, v]) w.multiplyScalar(0.94)
-      centro.copy(nudo).addScaledVector(v, -PIE_DEL_GAJO)
-    }
-    copa.push({ lejos: centro.distanceTo(medioDeCopa), tris: lamina(centro, u, v, PARTE.HOJAS, (p) => haciaFuera(p, masa).addScaledVector(mira, 0.4)) })
+    while (![[-1, -1], [1, -1], [1, 1], [-1, 1]].every(alcanza)) medio *= 0.94
+    return medio
+  }
+  /** Un gajo que nace en `nudo` con rumbo `v` y mira hacia `mira`; `porte`: si es de los grandes. */
+  function gajo(nudo, v, mira, masa, porte, k) {
+    const sigue = ({ gajos }) => k % (POR_MECHON / gajos) === 0
+    if (!sigue(detalle)) return
+    mira.addScaledVector(v, -mira.dot(v)).normalize()
+    const u = V(0, 0, 0).crossVectors(v, mira), medio = cabe(nudo, u, v, porte * detalle.medio)
+    const media = sigue(DETALLE_DE_COPA.media) ? cabe(nudo, u, v, porte * DETALLE_DE_COPA.media.medio) / medio : 0
+    for (const w of [u, v]) w.multiplyScalar(medio)
+    const centro = nudo.clone().addScaledVector(v, -PIE_DEL_GAJO)
+    copa.push({ lejos: centro.distanceTo(medioDeCopa), tris: lamina(centro, u, v, PARTE.HOJAS, (p) => haciaFuera(p, masa).addScaledVector(mira, 0.4), media) })
   }
   /** Los gajos de un nudo: se abren alrededor de `n` y caen por su peso, como tejas sobre los de abajo. */
   function mechon(nudo, n, masa) {
@@ -142,13 +154,13 @@ export function copaDeHojas() {
     for (let k = 0; k < POR_MECHON; k++) {
       const t = giro + ((k + 0.5 * azar()) * 2 * Math.PI) / POR_MECHON
       const v = n.clone().multiplyScalar(0.45).addScaledVector(cae, 0.45 + 0.6 * Math.cos(t)).addScaledVector(alLado, 0.75 * Math.sin(t)).add(suelto(0.3)).normalize()
-      gajo(nudo, v, n.clone().add(V(0, 0.25, 0)).add(suelto(0.88)), masa)
+      gajo(nudo, v, n.clone().add(V(0, 0.25, 0)).add(suelto(0.88)), masa, 0.82 + 0.4 * azar(), k)
     }
   }
   /** Una ramita hasta `nudo` desde la madera más cercana, y su mechón: ninguno flota. */
   function brotar(nudo, n, m) {
     const apoyo = ramas[m].apoyos.reduce((a, b) => (b.distanceTo(nudo) < a.distanceTo(nudo) ? b : a))
-    madera([apoyo, nudo], [0.009], 3, SURCOS.rama)
+    madera([apoyo, nudo], [0.009], detalle.rama, SURCOS.rama, { media: 0 })
     mechon(nudo, n, MASAS[m])
   }
   MASAS.forEach((masa, m) => {
@@ -174,6 +186,7 @@ export function copaDeHojas() {
   g.setAttribute('normal', new Float32BufferAttribute(nor, 3))
   g.setAttribute('aParte', new Float32BufferAttribute(parte, 1))
   g.setAttribute('aRama', new Float32BufferAttribute(rama, 3))
+  g.setAttribute('aMedia', new Float32BufferAttribute(detalle === DETALLE_DE_COPA.media ? enMedia.map(() => 1) : enMedia, 1))
   g.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
   g.setIndex(indices)
   return g

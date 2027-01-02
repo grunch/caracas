@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { Vector3 } from 'three'
-import { BROTE, copaDeHojas, crearFollaje, MASAS, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
+import { BROTE, copaDeHojas, crearFollaje, DETALLE_DE_COPA, MASAS, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
 import { COLOR_CON_HOJAS } from '../../src/graficos/bosque-cerca.js'
 import { BORDE_HOJAS, dibujarHojas, LADO_HOJAS } from '../../src/graficos/hojas.js'
 import { crearArboles, SE_RECOGE_DESDE } from '../../src/arboles.js'
@@ -12,20 +12,20 @@ const metros = (radios) => radios * RADIO_EN_LAS_FOTOS
 const ARBOL = { n: 1, x: [0], y: [0], radio: [1], nace: [0] }
 const unArbol = () => crearArboles({ datos: ARBOL, coords: { aMundo: () => ({ x: 0, z: 0 }) }, U: {} })
 
-const g = copaDeHojas()
+const g = copaDeHojas(), media = copaDeHojas(DETALLE_DE_COPA.media)
 const { position, normal, aParte, aRama, uv } = g.attributes
 const de = (parte) => [...aParte.array.keys()].filter((i) => aParte.array[i] === parte)
 const en = (atributo, i) => new Vector3().fromBufferAttribute(atributo, i)
 const medio = (puntos) => puntos.reduce((a, p) => a.add(p), new Vector3()).divideScalar(puntos.length)
 
 /** Las láminas de una parte, en el orden en que se dibujan: dónde están, hacia dónde va la punta y de dónde brotan. */
-function laminas(parte = PARTE.HOJAS) {
+function laminas(parte = PARTE.HOJAS, { index, attributes: { position, aParte, aRama, aMedia } } = g) {
   const lista = []
-  for (let k = 0; k < g.index.count; k += 6) {
-    const i = g.index.getX(k)
+  for (let k = 0; k < index.count; k += 6) {
+    const i = index.getX(k)
     if (aParte.getX(i) !== parte) continue
     const [a, b, c, d] = [0, 1, 2, 3].map((q) => en(position, i + q))
-    lista.push({ centro: medio([a, b, c, d]), u: b.clone().sub(a).multiplyScalar(0.5), v: d.clone().sub(a).multiplyScalar(0.5), nace: en(aRama, i) })
+    lista.push({ centro: medio([a, b, c, d]), u: b.clone().sub(a).multiplyScalar(0.5), v: d.clone().sub(a).multiplyScalar(0.5), nace: en(aRama, i), enMedia: aMedia.getX(i) })
   }
   return lista
 }
@@ -39,6 +39,35 @@ function grueso({ index, attributes: { position: p, aParte: tipo } }, y) {
   }
   const centro = medio(corte)
   return (2 * corte.reduce((s, q) => s + q.distanceTo(centro), 0)) / corte.length
+}
+
+const RUMBOS = [0, 1.1, 2.3]
+const dibujo = dibujarHojas()
+/** Qué parte del interior de la copa deja ver el cielo, mirada de lado desde `rumbo`. */
+function cieloEntre(hojas, variedad, rumbo) {
+  const { ancho, datos } = dibujo, LADO = 160, M = 2.4 / LADO
+  const tapado = new Uint8Array(LADO * LADO), [c, s] = [Math.cos(rumbo), Math.sin(rumbo)]
+  const plano = (p) => [p.x * c + p.z * s, p.y]
+  for (const { centro, u, v } of hojas) {
+    const [[x, y], [ux, uy], [vx, vy]] = [centro, u, v].map(plano), det = ux * vy - uy * vx
+    if (Math.abs(det) < 1e-7) continue
+    const [dx, dy] = [Math.abs(ux) + Math.abs(vx), Math.abs(uy) + Math.abs(vy)], celda = (t, desde) => Math.round((t - desde) / M)
+    for (let j = celda(y - dy, 0.6); j <= celda(y + dy, 0.6); j++) for (let i = celda(x - dx, -1.2); i <= celda(x + dx, -1.2); i++) {
+      const [px, py] = [-1.2 + i * M - x, 0.6 + j * M - y], a = (px * vy - py * vx) / det, b = (ux * py - uy * px) / det
+      if (Math.abs(a) > 1 || Math.abs(b) > 1 || i < 0 || j < 0 || i >= LADO || j >= LADO) continue
+      const [q, r] = [a, b].map((t) => Math.min(LADO_HOJAS - 1, Math.floor(((t * BORDE_HOJAS + 1) / 2) * LADO_HOJAS)))
+      if (datos[(r * ancho + variedad * LADO_HOJAS + q) * 4 + 3] >= 128) tapado[j * LADO + i] = 1
+    }
+  }
+  // adentro: a menos de la mitad del ancho de la copa a cada lado, lejos de la orilla
+  let [dentro, cielo] = [0, 0]
+  for (let j = 0; j < LADO; j++) {
+    const fila = tapado.subarray(j * LADO, (j + 1) * LADO), [x0, x1] = [fila.indexOf(1), fila.lastIndexOf(1)]
+    if ((x1 - x0) * M < 1) continue
+    const orilla = Math.round(0.14 / M)
+    for (let i = x0 + orilla; i <= x1 - orilla; i++) { dentro++; cielo += 1 - fila[i] }
+  }
+  return cielo / dentro
 }
 
 describe('el árbol visto de cerca', () => {
@@ -123,31 +152,9 @@ describe('el árbol visto de cerca', () => {
   })
 
   test('entre las hojas se ve el cielo, tanto como en las fotos: entre el 9 y el 41 % del interior de la copa', () => {
-    const { ancho, datos } = dibujarHojas(), LADO = 160, M = 2.4 / LADO
-    for (const variedad of [0, 1]) for (const rumbo of [0, 1.1, 2.3]) {
-      const tapado = new Uint8Array(LADO * LADO), [c, s] = [Math.cos(rumbo), Math.sin(rumbo)]
-      const plano = (p) => [p.x * c + p.z * s, p.y]
-      for (const { centro, u, v } of laminas()) {
-        const [[x, y], [ux, uy], [vx, vy]] = [centro, u, v].map(plano), det = ux * vy - uy * vx
-        if (Math.abs(det) < 1e-7) continue
-        const [dx, dy] = [Math.abs(ux) + Math.abs(vx), Math.abs(uy) + Math.abs(vy)], celda = (t, desde) => Math.round((t - desde) / M)
-        for (let j = celda(y - dy, 0.6); j <= celda(y + dy, 0.6); j++) for (let i = celda(x - dx, -1.2); i <= celda(x + dx, -1.2); i++) {
-          const [px, py] = [-1.2 + i * M - x, 0.6 + j * M - y], a = (px * vy - py * vx) / det, b = (ux * py - uy * px) / det
-          if (Math.abs(a) > 1 || Math.abs(b) > 1 || i < 0 || j < 0 || i >= LADO || j >= LADO) continue
-          const [q, r] = [a, b].map((t) => Math.min(LADO_HOJAS - 1, Math.floor(((t * BORDE_HOJAS + 1) / 2) * LADO_HOJAS)))
-          if (datos[(r * ancho + variedad * LADO_HOJAS + q) * 4 + 3] >= 128) tapado[j * LADO + i] = 1
-        }
-      }
-      // adentro: a menos de la mitad del ancho de la copa a cada lado, lejos de la orilla
-      let [dentro, cielo] = [0, 0]
-      for (let j = 0; j < LADO; j++) {
-        const fila = tapado.subarray(j * LADO, (j + 1) * LADO), [x0, x1] = [fila.indexOf(1), fila.lastIndexOf(1)]
-        if ((x1 - x0) * M < 1) continue
-        const orilla = Math.round(0.14 / M)
-        for (let i = x0 + orilla; i <= x1 - orilla; i++) { dentro++; cielo += 1 - fila[i] }
-      }
-      expect(cielo / dentro, `variedad ${variedad}, rumbo ${rumbo}`).toBeGreaterThan(0.09)
-      expect(cielo / dentro, `variedad ${variedad}, rumbo ${rumbo}`).toBeLessThan(0.41)
+    for (const variedad of [0, 1]) for (const rumbo of RUMBOS) {
+      expect(cieloEntre(laminas(), variedad, rumbo), `variedad ${variedad}, rumbo ${rumbo}`).toBeGreaterThan(0.09)
+      expect(cieloEntre(laminas(), variedad, rumbo), `variedad ${variedad}, rumbo ${rumbo}`).toBeLessThan(0.41)
     }
   })
 
@@ -161,6 +168,43 @@ describe('el árbol visto de cerca', () => {
     const alto = metros(Math.max(...de(PARTE.MATAS).map((i) => position.getY(i))))
     expect(alto).toBeGreaterThan(0.3)
     expect(alto).toBeLessThan(0.7)
+  })
+})
+
+describe('la copa a media distancia', () => {
+  const suyas = laminas(PARTE.HOJAS, media)
+
+  test('cuesta menos de la mitad que la de cerca y ocupa el mismo lugar', () => {
+    expect(media.index.count).toBeLessThan(0.4 * g.index.count)
+    const p = media.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      expect(Math.hypot(p.getX(i), p.getZ(i))).toBeLessThanOrEqual(1)
+      expect(p.getY(i)).toBeLessThanOrEqual(2.75)
+    }
+    expect(Math.abs(metros(grueso(media, 0.35) - grueso(g, 0.35)))).toBeLessThan(0.05)
+  })
+
+  test('donde termina la de cerca, sus gajos ya son los de la media: cambiar una por otra no se ve', () => {
+    const quedan = laminas().filter(({ enMedia }) => enMedia > 0)
+    expect(quedan).toHaveLength(suyas.length)
+    for (const { centro, u, v, nace, enMedia } of quedan) {
+      const crecido = nace.clone().addScaledVector(centro.clone().sub(nace), enMedia)
+      const igual = suyas.find((otra) => otra.nace.distanceTo(nace) < 1e-6 && otra.centro.distanceTo(crecido) < 1e-4)
+      expect(igual, nace.toArray().join()).toBeDefined()
+      expect(igual.u.distanceTo(u.clone().multiplyScalar(enMedia))).toBeLessThan(1e-4)
+      expect(igual.v.distanceTo(v.clone().multiplyScalar(enMedia))).toBeLessThan(1e-4)
+    }
+  })
+
+  test('deja ver el cielo igual que la de cerca', () => {
+    for (const variedad of [0, 1]) {
+      const promedio = (hojas) => RUMBOS.reduce((t, rumbo) => t + cieloEntre(hojas, variedad, rumbo), 0) / RUMBOS.length
+      expect(Math.abs(promedio(suyas) - promedio(laminas()))).toBeLessThan(0.06)
+    }
+  })
+
+  test('la media no cambia con la distancia: es la malla que queda', () => {
+    expect([...new Set(media.attributes.aMedia.array)]).toEqual([1])
   })
 })
 
