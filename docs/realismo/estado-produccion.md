@@ -2,7 +2,7 @@
 
 ## Entrega de las seis épocas
 
-El alcance de [V10](https://github.com/grunch/caracas/issues/1112#issuecomment-8281738398) se limita a Chromium de escritorio en Linux con NVIDIA GeForce RTX 2060 reconocida, al menos 8 GiB declarados y techo natural Alto. En ese perfil, [Gráficos](activacion.md) admite las figuras articuladas en las seis épocas sin opciones de ensayo. Entrar en color y elegir Medio o Alto. En 1772 y 1843 conviene caminar hacia las mesas del mercado. Una persona visible debe alcanzar 100 píxeles de altura para iniciar la carga.
+El alcance de [V10](https://github.com/grunch/caracas/issues/1112#issuecomment-8281738398) se limita a Chromium de escritorio en Linux con NVIDIA GeForce RTX 2060 reconocida, al menos 8 GiB declarados y techo natural Alto. En ese perfil, [Gráficos](activacion.md) admite las figuras articuladas en las seis épocas sin opciones de ensayo. Entrar en color y elegir Medio o Alto. En 1772 y 1843 conviene caminar hacia las mesas del mercado. En el cierre de V11 el umbral de carga era de 100 píxeles. Para la configuración actual consultar [Control del detalle cercano](activacion.md).
 
 En los demás equipos se conserva el inicio de #1206 y el piloto de 1911. La diferencia de vestuario desde 1889 también existe en las figuras sencillas. El [ensayo](https://caracas.city/?detalleZona=1&ensayoEpocas) sigue disponible dentro de los límites del dispositivo. La [matriz](equipos.md) identifica la excepción acordada para teléfonos y GPU integrada. La emulación táctil no certifica esos equipos.
 

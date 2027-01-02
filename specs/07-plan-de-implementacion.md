@@ -819,6 +819,12 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 | T82.V12.6b | Comprobar la cámara del mapa y la carga de baldosas al retirarse | T82.V12.5 | Diez salidas por ajuste en producción tras la carga | ✅ PR #1266. [Medición](../docs/realismo/fluidez.md) |
 | T82.V12.6 | Verificar el sitio publicado y documentar el balance | T82.V12.5 | 144 combinaciones, 24 visitas sostenidas y control visual | ✅ PR #1268. [Medición](../docs/realismo/fluidez.md) |
 
+## V13 · Aspecto del paseo a pie
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V13.1 | Integrar figuras, luz indirecta y superficies del paseo en Alto | T82.V12.6 | La persona de Torre recibe la sombra de la calle, la tierra y la losa se distinguen a pie y se conservan los cupos y las vistas de Bajo | ✅ PR #1269. [Detalle](../docs/realismo/activacion.md) |
+
 ## Riesgos que el plan vigila
 
 - **Derechos**: nada se publica (T73) sin la revisión del responsable; cada fuente conserva su licencia en `ficha.json`.

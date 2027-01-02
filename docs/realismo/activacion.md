@@ -8,7 +8,7 @@ En la barra, abrir **Gráficos** (nombre accesible «Calidad gráfica»). Elegir
 
 ## Dónde ver las personas articuladas
 
-En el [perfil validado](equipos.md) se ven en **1772, 1843, 1889, 1911, 1936 y 1946** sin parámetros de ensayo. Seleccionar color y Medio o Alto, entrar a pie en el mercado de 1772 o 1843 o en la plaza de los años posteriores y acercarse a unos tres metros. Comprobar el nivel activo en Gráficos. La carga comienza cuando una persona visible alcanza 100 píxeles de alto. El valle libera el detalle.
+En el [perfil validado](equipos.md) se ven en **1772, 1843, 1889, 1911, 1936 y 1946** sin parámetros de ensayo. Seleccionar color y Medio o Alto, entrar a pie en el mercado de 1772 o 1843 o en la plaza de los años posteriores y acercarse a unos tres metros. Comprobar el nivel activo en Gráficos. La carga comienza cuando una persona visible alcanza una altura estimada de 60 píxeles CSS en Alto o de 100 en Medio. Al alejarse, la figura se mantiene hasta bajar de 48 u 80 píxeles respectivamente, siempre dentro del cupo. Así se evita alternar los modelos en cada paso junto al umbral. El valle libera el detalle.
 
 En los demás equipos se conserva el piloto de **1911**. Desde **1889** algunos peatones ya llevan traje y sombrero oscuro en la representación sencilla. El [ensayo de las seis épocas](https://caracas.city/?detalleZona=1&ensayoEpocas) permite probar la ampliación dentro del límite del equipo. Las sombras locales siguen siendo optativas.
 
@@ -23,6 +23,14 @@ En una copia, compilar con `VITE_DETALLE=manual npm run build` para que Automát
 Para retirar la zona completa, compilar con `VITE_DETALLE=apagado`. Repetir `node tests/e2e/revertir-detalle.mjs carpeta-manual carpeta-apagado PUERTO` con dos salidas de Vite en carpetas distintas. El ensayo mantiene el origen, vuelve a navegar y verifica la elección guardada. La retirada requiere recibir la página nueva. Un equipo sin red puede seguir mostrando la copia anterior.
 
 Para aislar un problema usar `?detalleZona=0`, o habilitar la zona con la cobertura del equipo mediante `?detalleZona=1` y añadir `&sinDetalle=hojas`, `&sinDetalle=personas` o `&sinDetalle=superficies`. En el escritorio validado se mantienen las seis épocas. En los demás equipos añadir `&ensayoEpocas` para ampliar la cobertura. Usar `&sombrasPaseo` para la proyección experimental. Explorar en color, a pie. Comparar el mismo banco a los 14 s en 1911. Consultar `lab.nivelDetalle`, `lab.ventanasDetalle()` y `lab.detallePlaza()` en la consola. El registro es local. La [revisión de la plaza](revision-plaza.md) recoge la comparación con la base.
+
+## Luz del paseo en Alto
+
+En color, al acercarse en Alto las personas y los animales consultan el mapa de sombras de la ciudad. Al pasar bajo un alero o una copa dejan de recibir sol directo donde lo tapa la geometría. Esta consulta no añade siluetas al mapa de sombras. La proyección del propio cuerpo sigue siendo experimental.
+
+En las fachadas y los hitos se reduce el aporte del cielo a pie, sobre todo en sombra. La corrección se desvanece entre 22 y 70 metros. Con el atlas disponible, el suelo del mercado y las losas de la plaza usan distintas escalas y amplitudes de relieve. Son decisiones de representación. No documentan la composición del suelo ni una hora histórica.
+
+Para comparar, usar color en Alto a 960 × 600, semilla 1101 y movimiento reducido. En Torre en 1843 (65, −47, giro −0,559) el peatón de la acera se estima en 98 píxeles y entra en el modelo articulado. En el mercado en 1772 (−2, 6, giro 0,61) se distinguen las sombras de los toldos y tres figuras articuladas. En la plaza en 1911 (−10,16, 21,11, giro 0,167) comprobar el piso alrededor del banco y el borde de la jardinera. En el valle el detalle se retira.
 
 ## Mantenimiento
 

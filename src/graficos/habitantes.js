@@ -1,6 +1,6 @@
 import { coberturaEpocas } from './despliegue.js'
 import { ocuparPuestos } from './personas/puestos.js'
-import { altoEnPantalla } from './personas/proyeccion.js'
+import { altoEnPantalla, umbralFigura } from './personas/proyeccion.js'
 import { Frustum, Matrix4, Sphere } from 'three'
 import { plazaBolivar } from '../hitos/datos/plaza-bolivar.js'
 import { MARCO_LA_GUAIRA } from '../hitos/datos/estaciones.js'
@@ -129,7 +129,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampli
     if(carga) return
     const solicitud=import('./personas/instancias.js').then(({crearPaseantes})=>{
       if(cerrado || carga!==solicitud) return
-      personas=crearPaseantes(grupo)
+      personas=crearPaseantes(grupo,U)
       refrescar=true
       if(enPantalla) pedirCuadro(2)
     }).catch(e=>{
@@ -308,7 +308,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampli
       visibles.length=n
       if(paseo) paseo.evitarCruces(visibles,(x,z)=>paso.libre(x,z) && (!esperas || esperas.seguro({x,z},e)),tiempo,quieto,soporte)
       const altoPx=globalThis.innerHeight??720
-      if(nivel && !carga && visibles.some(v=>altoEnPantalla(v,camera,altoPx)>=100)) cargarPersonas()
+      if(nivel && !carga && visibles.some(v=>altoEnPantalla(v,camera,altoPx)>=umbralFigura(nivel))) cargarPersonas()
       if(!nivel && carga) {
         personas?.liberar()
         personas=null
@@ -317,7 +317,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampli
       anteriorNivel=nivel
       refrescar=false
       const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos,e)
-      modelo ??= figuras(grupo)
+      modelo ??= figuras(grupo,U)
       modelo.iniciar()
       for(const {a,pose,x,y,z,giro} of visibles)
         if(!reemplazos?.has(a)) modelo.actor(a,e,x,y,z,giro,pose.paso,pose.gesto,pose.fase,pose)
