@@ -833,7 +833,7 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 |---|---|---|---|---|
 | T82.V14.0 | Estudiar Bogotown y definir la comparación | T82.V13.1 | Fuentes, escena piloto, alcance y presupuestos documentados | ✅ PR #1270. |
 | T82.V14.1a | Fijar las tomas de referencia y las vistas de diagnóstico | T82.V14.0 | Se reproduce la caminata con igual cámara, reloj y resolución | ✅ PR #1271. |
-| T82.V14.1b | Unificar cielo, bruma y reflejos | T82.V14.1a | Cal, madera y Ávila conservan detalle bajo el mismo sol | ⏳ |
+| T82.V14.1b | Unificar cielo, bruma y reflejos | T82.V14.1a | Cal, madera y Ávila conservan detalle bajo el mismo sol | ✅ PR #1272. |
 | T82.V14.1c | Hornear luz indirecta en la cuadra piloto | T82.V14.1b | El puesto recibe rebote local y la retirada no deja sombras de otra época | ⏳ |
 | T82.V14.1d | Probar penumbra, cuerpos y contacto | T82.V14.1c | Pies y objetos se apoyan sin halos ni rastros en movimiento | ⏳ |
 | T82.V14.2a | Modelar puesto, mercancía y mula en Blender | T82.V14.1a | Dos puestos completos con niveles de detalle y paso libre | ⏳ |
