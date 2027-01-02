@@ -75,9 +75,9 @@ export const reflejo = /* glsl */ `
   }
   vec3 luzSuperficie(vec3 base, vec3 n, vec3 v, vec3 solDir, float sombra, vec2 limites, float celda, vec2 p, float fuerza) {
     float variacion = .5+.23*sin(vMundo.x*1.21+vMundo.z*.76)+.20*cos(vMundo.y*2.1-vMundo.z*.93);
-    float cavidad = 1.;
+    float oclusion = 1.;
 #ifdef SUPERFICIES_ZONA
-    if (!superficieLocal(base,n,variacion,cavidad))
+    if (!superficieLocal(base,n,variacion,oclusion))
 #endif
     { relieveVisita(base,n,variacion,celda,p,fuerza); }
     float r = mix(limites.x,limites.y,variacion);
@@ -89,6 +89,16 @@ export const reflejo = /* glsl */ `
 #endif
     vec3 directa = uLuzSol * nl * sombra;
     vec3 hemisferio = mix(uTierraColor,uCieloColor,.5+.5*n.y);
+    vec3 cavidad = vec3(oclusion);
+#ifdef SUPERFICIES_ZONA
+    // El cubo de cielo se calculó al aire libre. A pie, quitar parte de
+    // ese relleno donde el mapa de sol ya registra un obstáculo.
+    if (uDetalleZona > 1.5 && uColor == 1.) {
+      float cerca = 1.-smoothstep(22.,70.,distance(vMundo,cameraPosition));
+      vec3 ambienteLocal = mix(vec3(.49,.55,.65),vec3(.78,.80,.82),sombra);
+      cavidad *= mix(vec3(1.),ambienteLocal,cerca);
+    }
+#endif
     vec3 difusa = base*.96*(cieloFiltrado(n,1.)*cavidad+(directa+hemisferio*cavidad)*.31831);
     vec3 rebote = normalize(mix(reflect(-v,n),n,r*r));
     float f = .04+(fresnelVisita(nv)-.04)*(1.-r);

@@ -1,5 +1,6 @@
+import { sombraDelPaseo } from '../figuras.js'
 import { apoyar } from './apoyo.js'
-import { altoEnPantalla, tallaDe } from './proyeccion.js'
+import { altoEnPantalla, tallaDe, umbralFigura } from './proyeccion.js'
 import {
   Color, DataTexture, FloatType, InstancedBufferAttribute, InstancedMesh,
   Matrix4, MeshStandardMaterial, RGBAFormat, Vector3,
@@ -13,7 +14,7 @@ const partes=['piel','pelo','saco','pantalon','camisa','sombrero']
 const columnas=4*HUESOS.length+partes.length
 const maximo=12
 
-function materialDe(matrices) {
+function materialDe(matrices,U) {
   const material=new MeshStandardMaterial({ vertexColors:true, metalness:0 })
   material.onBeforeCompile=shader=>{
     shader.uniforms.posesPaseo={value:matrices}
@@ -50,6 +51,9 @@ function materialDe(matrices) {
         }
       }
     `)
+    // Los dos bloques se insertan tras lights_fragment_end. Insertar la sombra
+    // primero deja el aporte directo de la piel antes de atenuar la luz solar.
+    sombraDelPaseo(shader,U)
     shader.fragmentShader='varying float matePaseo, pielPaseoFrag;\n'+shader.fragmentShader.replace(
       '#include <roughnessmap_fragment>','float roughnessFactor=matePaseo;')
       .replace('#include <lights_fragment_end>',/* glsl */`$&
@@ -58,7 +62,7 @@ function materialDe(matrices) {
         #if NUM_DIR_LIGHTS > 0
           float entrada=dot(normal,directionalLights[0].direction);
           float borde=1.-smoothstep(.0,.83,abs(entrada));
-          reflectedLight.indirectDiffuse+=pielPaseoFrag*diffuseColor.rgb*
+          reflectedLight.directDiffuse+=pielPaseoFrag*diffuseColor.rgb*
             directionalLights[0].color*vec3(.116,.086,.068)*borde;
         #endif
       `)
@@ -66,7 +70,7 @@ function materialDe(matrices) {
   return material
 }
 
-export function crearPaseantes(grupo) {
+export function crearPaseantes(grupo,U) {
   let datos, textura, material
   let calidad, epoca
   const marcha=crearMarcha()
@@ -89,7 +93,7 @@ export function crearPaseantes(grupo) {
     if(!textura){
       datos=new Float32Array(maximo*columnas*4)
       textura=new DataTexture(datos,columnas,maximo,RGBAFormat,FloatType)
-      material=materialDe(textura)
+      material=materialDe(textura,U)
     }
     const {falda,tocado,corta}=ropa
     const id=[Number(falda),tocado,Number(corta),Number(alto)].join('-')
@@ -119,7 +123,7 @@ export function crearPaseantes(grupo) {
         const {a}=actor
         const px=altoEnPantalla(actor,camara,altoPx)
         const cerca=anteriores.has(a)
-        if(px>=(cerca?80:100))lista.push({actor,talla:tallaDe(a),px,orden:px*(cerca?1.1:1)})
+        if(px>=umbralFigura(nivel,cerca))lista.push({actor,talla:tallaDe(a),px,orden:px*(cerca?1.1:1)})
       }
       lista.sort((a,b)=>b.orden-a.orden)
       // Usar tamaño real para el apoyo. El sesgo de permanencia solo ordena el dibujo.

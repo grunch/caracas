@@ -1,3 +1,4 @@
+import { GLSL_SOMBRA, UNIFORMS_DE_LUZ } from '../shader/sombra.js'
 import {
   BoxGeometry, Color, CylinderGeometry, IcosahedronGeometry, InstancedMesh,
   Matrix4, MeshLambertMaterial, Quaternion, Vector3,
@@ -15,9 +16,32 @@ export function atuendo(k,epoca) {
     pantalon:falda?(k%2?0x623f53:0x396357):negro}
 }
 
+// El paseo usa el mapa estático de la ciudad. Three ya aplica el ángulo
+// de cada cara, aquí solo se consulta si llega el sol a ese punto.
+export function sombraDelPaseo(shader,U) {
+  if (!U?.tSombra || !U.uDetalleZona) return
+  for (const nombre of [...UNIFORMS_DE_LUZ,'uColor','uDetalleZona']) shader.uniforms[nombre]=U[nombre]
+  shader.vertexShader='varying vec3 mundoActor;\n'+shader.vertexShader.replace(
+    '#include <project_vertex>', /* glsl */ `$&
+      mundoActor = (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
+    `)
+  shader.fragmentShader=GLSL_SOMBRA+/* glsl */ `
+    varying vec3 mundoActor;
+    uniform float uDetalleZona, uColor;
+  `+shader.fragmentShader.replace('#include <lights_fragment_end>', /* glsl */ `$&
+    if (uDetalleZona > 1.5 && uColor == 1.) {
+      float solActor = solEn(mundoActor,vec3(0.,1.,0.));
+      reflectedLight.directDiffuse *= solActor;
+      reflectedLight.directSpecular *= solActor;
+      reflectedLight.indirectDiffuse *= mix(vec3(.79,.87,.99),vec3(1.),solActor);
+    }
+  `)
+}
+
 // Metros, +Z hacia la marcha. Un lote por forma para toda la población próxima.
-export function figuras(grupo) {
+export function figuras(grupo,U) {
   const material=new MeshLambertMaterial()
+  material.onBeforeCompile=shader=>sombraDelPaseo(shader,U)
   const lotes=[new BoxGeometry(),new IcosahedronGeometry(.5,1),new CylinderGeometry(.5,.5,1,9),
     new CylinderGeometry(.32,.5,1,9)].map((geo,i)=>{
     const m=new InstancedMesh(geo,material,[420,480,500,120][i])

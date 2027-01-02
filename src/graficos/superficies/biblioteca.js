@@ -55,11 +55,22 @@ export const superficiesHito = cal + contacto + /* glsl */ `
     if (uDetalleZona < .5 || uColor != 1.) return false;
     ${sombraVano}
     ${claros}
-    if (es(${MAT.LOSA}.0) && n.y > .9) {
-      losasPlaza(base,r,cavidad);
-      cavidad *= contactoPlaza(vUv,vMundo);
+    bool losa = es(${MAT.LOSA}.0) && n.y > .9;
+    if (losa || es(${MAT.TIERRA_PLAZA}.0)) {
+      if (losa) losasPlaza(base,r,cavidad);
+      if (uDetalleZona > 1.5 && uConAtlas > .5) {
+        // La misma celda de grano irregular a dos escalas. Conservar las
+        // juntas, el borde de la jardinera y la sombra de las suelas.
+        float poro = 1.;
+        vec2 p = vMundo.xz;
+        muestrearPieza(base,n,r,poro,p,0.,1.,3.,losa ? vec2(1.45) : vec2(2.3),
+          losa ? vec3(.003,.56,.13) : vec3(.009,.86,.19));
+        cavidad *= poro;
+      } else if (!losa) return false;
+      if (losa) cavidad *= contactoPlaza(vUv,vMundo);
       return true;
     }
+
     if (es(${MAT.CAL}.0) && abs(n.y) < .18) {
       vec2 p = vec2(dot(vMundo.xz,vec2(n.z,-n.x)),vAlto);
       float sem = dot(vColor,vec3(7.,13.,23.))+n.x*2.+n.z;
