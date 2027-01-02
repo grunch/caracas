@@ -45,3 +45,17 @@ test('el rebote de los puestos llega a la ropa sin volver a iluminar el sol',asy
   expect(s.uniforms.tRebote).toBe(rebote.uniforms.tRebote)
   expect(s.fragmentShader).toContain('reflectedLight.indirectDiffuse *= rebotePlaza(')
 })
+
+test('las dos caras de una lona consultan niveles distintos del volumen',async()=>{
+  const {reboteMercado}=await import('../../src/graficos/rebote-mercado.js')
+  const {MAT}=await import('../../src/hitos/lienzo.js')
+  const datos=await hornear(true,()=>true,()=>{})
+  // Centro de la celda bajo el puesto de columna −3 y fila 0.
+  const muestra=k=>datos.slice(k,k+4)
+  const paso=88*88*4, i=(44*88+24)*4
+  const bajo=muestra(i+paso),encima=muestra(i+2*paso)
+  expect(encima[0]-bajo[0]).toBeGreaterThan(100)
+  expect(bajo[3]-encima[3]).toBeGreaterThan(70)
+  expect(reboteMercado).toContain('if(es('+MAT.TOLDO+'.0))capa=n.y>0.?5./6.:.5;')
+  expect(reboteMercado).toContain('texture(tRebote,vec3(.5+p/88.,capa))')
+})

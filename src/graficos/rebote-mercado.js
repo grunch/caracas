@@ -1,4 +1,5 @@
 import {Data3DTexture,LinearFilter,Vector4} from 'three'
+import {MAT} from '../hitos/lienzo.js'
 import {plazaBolivar} from '../hitos/datos/plaza-bolivar.js'
 
 export const reboteMercado=/* glsl */`
@@ -12,7 +13,13 @@ export const reboteMercado=/* glsl */`
     vec2 p=local*(mundo.xz-uPlazaRebote.xy);
     float borde=1.-smoothstep(39.,43.,max(abs(p.x),abs(p.y)));
     if(borde<=0.)return ambiente;
-    vec4 luz=texture(tRebote,vec3(.5+p/88.,.5+(alto-1.9)/4.35));
+    float capa=.5+(alto-1.9)/4.35;
+    #ifdef DAMERO_PLAZA
+      // En la tela, leer el centro de la capa de cielo o la de debajo
+      // del paño. Interpolar entre ellas dejaría pasar luz a través del techo.
+      if(es(${MAT.TOLDO}.0))capa=n.y>0.?5./6.:.5;
+    #endif
+    vec4 luz=texture(tRebote,vec3(.5+p/88.,capa));
     float abertura=clamp(luz.r+dot(local*n.xz,luz.gb-.5),.08,1.);
     vec3 cielo=ambiente*mix(vec3(.32,.33,.38),vec3(1.),abertura);
     vec3 reflejada=vec3(.13,.072,.033)*luz.a*(1.-.64*n.y);

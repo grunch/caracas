@@ -96,7 +96,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
 
   // si no se puede guardar o leer (la cuota llena, el almacenamiento bloqueado), lo bajado se entrega igual
   // y lo guardado cuenta como que no está
-  const guardado = (nombre, clave) => caches.open(nombre).then((cache) => cache.match(clave)).catch(() => undefined)
+  const guardado = ({ nombre, clave }) => caches.open(nombre).then((cache) => cache.match(clave)).catch(() => undefined)
 
   /** Corre `tarea` cuando hay lugar (si lo hay, ya mismo, sin ceder el turno) y anota su clave mientras dura. */
   const turno = (clave, tarea) => {
@@ -115,14 +115,14 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   }
 
   /**
-   * Guarda `copia`, una respuesta que nadie más va a leer, en `d.nombre` bajo `d.clave`. Un dato (`d.dato`) se
+   * Guarda `copia`, una respuesta que nadie más va a leer, en `d.nombre` bajo `d.clave`. Un dato (con `d.sha`) se
    * guarda bajo el sha del manifiesto solo si sus bytes son esos: durante una publicación a medias (o con la CDN
    * sirviendo todavía el de antes) llega el archivo viejo, que se entrega pero no se guarda, y se vuelve a pedir
    * la próxima vez. Tampoco si mientras se leía cambió el manifiesto y ya no lo nombra con ese sha.
    */
   async function asentar(d, copia) {
     if (!copia.ok) return
-    if (d.dato && ((await huellaDe(copia)) !== d.dato.sha || (await servidor.huellas()).get(d.dato.ruta) !== d.dato.sha)) return
+    if (d.sha !== undefined && ((await huellaDe(copia)) !== d.sha || (await servidor.huellas()).get(d.ruta) !== d.sha)) return
     const escribir = async () => (await caches.open(d.nombre)).put(d.clave, copia)
     if (!d.cambia) return escribir()
     // de lo que cambia queda guardado lo último que llegó: cada escritura espera a la anterior de su clave, y la
@@ -164,22 +164,22 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
   }
 
   const sinCache = { cache: 'no-cache' }
-  const app = (pedido, clave) => ({ nombre: CACHE_APP, clave, pedido })
+  const app = (pedido, cambia = false) => ({ nombre: CACHE_APP, clave: pedido.url ?? pedido, pedido, cambia })
   const dato = (pedido, ruta, sha) => ({
-    nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido, dato: { ruta, sha },
+    nombre: CACHE_DATOS, clave: claveDeDato(ruta, sha, raiz), pedido, ruta, sha,
   })
   async function guardadoPrimero(d, enSegundoPlano) {
-    return (await guardado(d.nombre,d.clave)) ??
-      entregar(await pedir(d.pedido, d.dato ? sinCache : undefined), enSegundoPlano, d)
+    return (await guardado(d)) ??
+      entregar(await pedir(d.pedido, d.sha !== undefined ? sinCache : undefined), enSegundoPlano, d)
   }
 
-  async function redPrimero(pedido, clave, enSegundoPlano, vigente = () => true) {
-    const d = { ...app(pedido, clave), cambia: true }
+  async function redPrimero(pedido, enSegundoPlano, vigente = () => true) {
+    const d = app(pedido, true)
     try {
       const respuesta = await pedir(pedido, sinCache)
       return vigente() ? entregar(respuesta, enSegundoPlano, d) : respuesta
     } catch (e) {
-      const copia = await guardado(CACHE_APP, clave)
+      const copia = await guardado(d)
       if (copia) return copia
       throw e
     }
@@ -192,7 +192,7 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
     const vigente = () => turnoDeLectura === renovacion
     const url = new URL(RUTA_MANIFIESTO, raiz).href
     try {
-      const huellas = huellasDelManifiesto(await (await redPrimero(url, url, enSegundoPlano, vigente)).json())
+      const huellas = huellasDelManifiesto(await (await redPrimero(url, enSegundoPlano, vigente)).json())
       if (!vigente()) return huellasPedidas
       limpiar(huellas, vigente).catch(() => {})
       return huellas
@@ -240,8 +240,8 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       if (metodo !== 'GET') return null
       const ruta = rutaEnElSitio(url, raiz)
       if (ruta === null) return null
-      if (navegacion || ruta === FOTO || ruta === RUTA_MANIFIESTO) return redPrimero(pedido, url, aparte)
-      if (esAsset(ruta)) return guardadoPrimero(app(pedido, url), aparte)
+      if (navegacion || ruta === FOTO || ruta === RUTA_MANIFIESTO) return redPrimero(pedido, aparte)
+      if (esAsset(ruta)) return guardadoPrimero(app(pedido), aparte)
       const huellas = await this.huellas({ enSegundoPlano: aparte })
       return huellas.has(ruta) ? guardadoPrimero(dato(pedido, ruta, huellas.get(ruta)), aparte) : null
     },
@@ -255,17 +255,16 @@ export function crearServidor({ caches, pedir, raiz, huellaDe = sha256Hex, copia
       let guardados = 0
       for (const url of urls) {
         const ruta = rutaEnElSitio(url, raiz)
-        if (ruta === null) continue
         let d
-        if (esAsset(ruta)) d = app(url, url)
+        if (esAsset(ruta)) d = app(url)
         // Compartir la cola de redPrimero. Una copia inicial lenta no debe
         // sobrescribir la página o la foto de la siguiente visita.
-        else if (ruta === '' || ruta === 'index.html' || ruta === FOTO) d = { ...app(url, url), cambia: true }
+        else if (ruta === '' || ruta === 'index.html' || ruta === FOTO) d = app(url, true)
         else if (huellas.has(ruta)) {
           d = dato(url, ruta, huellas.get(ruta))
         } else continue
         try {
-          if (!(await guardado(d.nombre, d.clave)) && !guardando.has(d.clave)) await turno(d.clave, () => bajarYGuardar(d))
+          if (!(await guardado(d)) && !guardando.has(d.clave)) await turno(d.clave, () => bajarYGuardar(d))
           guardados++
         } catch { /* se guardará cuando se vuelva a pedir */ }
       }
