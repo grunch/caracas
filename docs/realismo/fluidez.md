@@ -80,3 +80,11 @@ Las cargas diferidas continuaron tras la primera retirada. En la prueba inicial 
 | Alto | Alto | 6 | 300 530 | 597 | 28 |
 
 Las 40 retiradas dejaron el detalle a cero, sin filas activas ni bytes de paseo. Se mantuvo la cámara a pie en los 80 cambios de año y no se duplicaron filas. Auto permaneció en Bajo en este recorrido sin marcha sostenida. Los contadores cubren los recursos de Three.js y del paseo. No miden la memoria residente del navegador.
+
+### Comprobación de la salida en producción
+
+En [693cd1e9](https://github.com/grunch/caracas/commit/693cd1e90ad7dcf1055a70fb04a2b523ca873d19) se repitió el recorrido con `node tests/e2e/ciclos-paseo.mjs https://caracas.city/`. La prueba anterior guardaba la última posición a pie al regresar al valle. Ahora se comprueba el modo mapa y se leen el centro (0, 0), la distancia de 2500 m, el giro de 0 y la inclinación de 1 radián de la cámara orbital.
+
+En el primer intento, Medio se quedó tres vueltas en 503 geometrías y después llegó a 597. En reposo, el visor sube a la GPU las baldosas aún sin dibujar. Para evitar tomar la referencia a mitad de esa carga se espera en la primera retirada a que las casas, los hitos y las dos mallas de El Silencio terminen de subir sus baldosas. Se siguen exigiendo tres retiradas de preparación estables y diez medidas por ajuste.
+
+En la repetición, cada ajuste necesitó tres vueltas de preparación. Las 40 salidas medidas llegaron al encuadre previsto sin baldosas pendientes y con cero filas y bytes de paseo. Las 597 geometrías y las 27 o 28 texturas según el ajuste coincidieron con el resultado local. En los 80 cambios de año se conservaron la posición y la dirección de la cámara a pie.

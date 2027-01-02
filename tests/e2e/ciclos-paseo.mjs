@@ -25,7 +25,9 @@ async function medir(p, perfil, lejos = false) {
   }
   const dato = await p.evaluate(() => {
     const l = window.lab
-    const { x, z, rumbo, mirada } = l.aPie.estado
+    const aPie = l.aPie.activo
+    const { x, z, rumbo, mirada, dist, yaw, pitch } = aPie ? l.aPie.estado : l.cam.now
+    const posicion = aPie ? [x, z, rumbo, mirada] : [x, z, dist, yaw, pitch]
     const filas = []
     l.scene.traverseVisible(m => {
       if (m.name.startsWith('Paseantes ')) {
@@ -33,8 +35,11 @@ async function medir(p, perfil, lejos = false) {
       }
     })
     const { bytes, nivel } = l.detallePlaza()
+    const capas = [l.casas, l.hitos, l.hitosSilencio, l.hitosSilencioLejos]
+    const pendientes = capas.reduce((n, capa) =>
+      n + (capa ? capa.baldosas.filter(b => !b.subida).length : 1), 0)
     const { geometries: geometrias, textures: texturas } = l.renderer.info.memory
-    return { filas, posicion: [x,z,rumbo,mirada], nivel, bytes, geometrias, texturas,
+    return { filas, aPie, posicion, pendientes, nivel, bytes, geometrias, texturas,
       preferencia: l.nivelDetalle.preferencia, efectivo: l.nivelDetalle.efectivo }
   })
   assert.equal(dato.preferencia, perfil)
@@ -54,6 +59,7 @@ try {
       localStorage.setItem('caracas:detalle', JSON.stringify({ version: 1, preferencia }))
     }, perfil)
     const sitio = await prepararSitio(p, { url, parametros: '?sinintro', interfaz: true })
+    assert(await p.evaluate(() => window.lab.casasListas), 'las casas no terminaron de cargar')
     sitio.planos = []
     await ponerModo(p, 'color')
     await ponerEpocaDeToma(p, { año: 1911 }, sitio)
@@ -69,6 +75,13 @@ try {
       await cambiar(p, 1911, 4)
       const vuelta = await medir(p, perfil)
       await ponerCamara(p, { camara: 'mapa', vista: { x: 0, z: 0, yaw: 0, dist: 2500, pitch: 1 } })
+      // Al quedar quieto el mapa, el visor sube una baldosa por cuadro.
+      // Esperar esa cola sin forzar el dibujado ni modificar los contadores.
+      if (!preparacion.length) await p.waitForFunction(() => {
+        const l = window.lab
+        return [l.casas, l.hitos, l.hitosSilencio, l.hitosSilencioLejos]
+          .every(capa => capa && capa.baldosas.every(b => b.subida))
+      }, null, { timeout: 120000 })
       const valle = await medir(p, perfil, true)
       console.log(JSON.stringify({ perfil, ciclo, inicio, destino, vuelta, valle, errores }))
       assert.deepEqual(errores, [])
