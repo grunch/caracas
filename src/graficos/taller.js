@@ -18,6 +18,22 @@ export function pieza([mm,indices]){
   return g
 }
 
+// En la madera del taller, u mide el ancho y v el largo en metros, antes
+// de girar la pieza en el puesto. Desplazar u en 8 distingue los UV locales
+// de los UV de caja (0 a 1) que ya traen los edificios de los datos publicados.
+export function maderaLocal(molde,x=1,y=1,z=1){
+  const g=pieza(molde).scale(x,y,z)
+  g.computeBoundingBox()
+  const tam=g.boundingBox.getSize(new Vector3())
+  const vertical=tam.y>tam.x
+  const {position:p,uv}=g.attributes
+  for(let i=0;i<p.count;i++){
+    const ancho=vertical?p.getX(i):p.getY(i)
+    uv.setXY(i,8+ancho+p.getZ(i),vertical?p.getY(i):p.getX(i))
+  }
+  return g
+}
+
 function cordon(p,puntos,radio,color,anillo=false){
   const curva=new CatmullRomCurve3(puntos.map(a=>new Vector3(...a)),anillo)
   p.geo(new TubeGeometry(curva,puntos.length-Number(!anillo),radio,4,anillo),{color})
@@ -64,24 +80,24 @@ export function armarPuesto(p,{modelos:m,fino},i){
   for(const s of [-1,1]){
     for(const t of [-1,1]){
       const poste=p.en(2*s,0,1.5*t)
-      poste.geo(pieza(m.poste).scale(1,(altura+.018)/2.7,1),{color:s===t?madera:0x684126,mat:MAT.MADERA})
+      poste.geo(maderaLocal(m.poste,1,(altura+.018)/2.7,1),{color:s===t?madera:0x684126,mat:MAT.MADERA})
       for(const y of [.058,altura-.11,altura-.076,altura-.042])
         cordon(poste,vuelta(y,.068,12),.018,y<1?0x4b3829:hilo,true)
       cordon(poste,[[0,altura-.09,0],[-.012*s,altura-.06,-.24*t],[0,altura+.443,-1.5*t]],.032,madera)
-      p.en(1.452*s,0,.506*t).geo(pieza(m.traviesa).translate(0,.37,0),{color:madera,mat:MAT.MADERA})
-      p.en(.87*s,.726,.52*t).geo(pieza(m.tablón).scale(1,1.55,.29),{color:0x553324,mat:MAT.MADERA})
+      p.en(1.452*s,0,.506*t).geo(maderaLocal(m.traviesa).translate(0,.37,0),{color:madera,mat:MAT.MADERA})
+      p.en(.87*s,.726,.52*t).geo(maderaLocal(m.tablón,1,1.55,.29),{color:0x553324,mat:MAT.MADERA})
     }
     for(let j=0;j<4;j++)
-      p.en(.873*s,.826,(j-1.5)*.326).geo(pieza(m.tablón),{color:[0x99603d,0x855838,0x946444,0x815339][(j+i)%4],mat:MAT.MADERA})
+      p.en(.873*s,.826,(j-1.5)*.326).geo(maderaLocal(m.tablón),{color:[0x99603d,0x855838,0x946444,0x815339][(j+i)%4],mat:MAT.MADERA})
   }
   for(const j of [-1,0,1])canasto(p.en(j*1.05,.865,.11*Math.sin(4*j+i),j*.25),m,fino,(j+4+i)%3)
   const caja=p.en(1.27,0,.98,i?-.13:.026)
   for(const s of [-1,1])for(let k=0;k<4;k++){
     const y=.05+k*.104
-    caja.en(0,y,s*.255).geo(pieza(m.cajón),{color:k%2?madera:0x9e6c42,mat:MAT.MADERA})
-    caja.en(s*.326,y,0,Math.PI/2).geo(pieza(m.cajón).scale(.71,1,1),{color:madera,mat:MAT.MADERA})
+    caja.en(0,y,s*.255).geo(maderaLocal(m.cajón),{color:k%2?madera:0x9e6c42,mat:MAT.MADERA})
+    caja.en(s*.326,y,0,Math.PI/2).geo(maderaLocal(m.cajón,.71,1,1),{color:madera,mat:MAT.MADERA})
     if(k===0)for(const t of [-1,1])
-      caja.en(.28*s,.21,.22*t).geo(pieza(m.traviesa).scale(.52,.59,.52),{color:0x633b22,mat:MAT.MADERA})
+      caja.en(.28*s,.21,.22*t).geo(maderaLocal(m.traviesa,.52,.59,.52),{color:0x633b22,mat:MAT.MADERA})
   }
 }
 

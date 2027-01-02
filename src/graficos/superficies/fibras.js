@@ -45,7 +45,7 @@ const fibras=/* glsl */ `
       r=mix(r,clamp(.54+.27*agua+.14*orilla,0.,1.),peso);
     }else if(es(${MAT.MADERA}.0)){
       float pie=1.-smoothstep(.27,.84,vAlto);
-      vec2 veta=abs(n.y)>.65?p.yx:(abs(vAlto-1.08)<.12 || vAlto<.68 ? vec2(vAlto,p.x+p.y) : vec2(p.x+p.y,vAlto));
+      vec2 veta=vUv.x>4.?vec2(vUv.x-8.,vUv.y):(abs(n.y)>.65?p.yx:vec2(p.x+p.y,vAlto));
       float nudo=ruidoFibra(veta*vec2(6.,1.2));
       float surco=hiloFiltrado(veta.x*32.+nudo*2.7);
       float tono=ruidoFibra(veta*vec2(45.,3.4)+nudo*2.1);
@@ -76,6 +76,6 @@ export function darTextura(fuente){
   const activo='uDetalleZona>1.5 && uColor==1. && uEpocaA==2.'
   return fuente.replace('vec3 luzSuperficie(',fibras+'\nvec3 luzSuperficie(')
     .replace(/float r\s*=\s*mix\(limites/, 'if('+activo+')fibraLocal(base,n,variacion,oclusion);\n$&')
-    .replace(/vec3 directa\s*=\s*uLuzSol[^;]*;/, `$&
-      if(${activo} && es(${MAT.TOLDO}.0))directa+=trasluz(n,solDir,solEn(vMundo,-n));`)
+    .replace(/vec3 difusa\s*=\s*base[^;]*;/, `$&
+      if(${activo} && es(${MAT.TOLDO}.0))difusa+=base*.96*.31831*trasluz(n,solDir,solEn(vMundo,-n));`)
 }
