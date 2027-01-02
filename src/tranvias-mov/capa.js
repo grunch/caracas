@@ -2,8 +2,8 @@
  * La capa de los tranvías en movimiento (#735): para la época, los coches de rutasConTranvia, modelos de
  * src/tranvias-mov/modelos.js, movimiento de movimiento.js. Misma ola de época que las vías (MARCOS_TRANVIAS =
  * plaza). Quieto con ?capture/?vitrina/?quieto; sin capa en calidad mínima ni con «reducir movimiento».
- * Tocar lanza `abrirtranvia`. Llega con import() desde main.js. De cerca, el eléctrico cambia al modelo de Blender
- * (detalle.js), y quien camina puede pararlo y subirse (puerta.js, subirse.js).
+ * Tocar lanza `abrirtranvia`. Llega con import() desde main.js. De cerca cambian a los modelos de
+ * Blender (detalle.js). Quien camina puede parar el eléctrico y subirse (puerta.js, subirse.js).
  */
 import { Group, InstancedMesh, InstancedBufferAttribute, Matrix4, Vector3, Sphere, Frustum } from 'three'
 import { sueloDeLaHoja } from '../trenes/capa.js'
@@ -16,6 +16,7 @@ import { contenidoDeTranvia, ID_FICHA_TRANVIA } from './ficha.js'
 import { crearDetalle, metrosVistos } from './detalle.js'
 import { PARADA, arrimar, avanzarReloj, parada, puntoDeLaRuta } from './parada.js'
 import { ofrecerTranvias } from './puerta.js'
+import { letreroDe, marchaDe, poseDelTiro } from './tiro.js'
 
 export { sueloDeLaHoja }
 
@@ -59,6 +60,7 @@ export function crearCapaTranvias({
   const fijados = new Map()
   const frustum = new Frustum()
   const m = new Matrix4()
+  const mTiro = new Matrix4()
   const [f, s, u, arriba] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(0, 1, 0)]
 
   const distVias = MARCOS_TRANVIAS.map(({ x, y }) => { const p = coords.aMundo(x, y); return Math.hypot(p.x, p.z) })
@@ -113,7 +115,8 @@ export function crearCapaTranvias({
       const opacidad = !v.visible ? 0 : aBordo ? 1 : Math.min(v.opacidad, aparece)
       return { ...p, y: suelo(p.x, p.z), opacidad, entero: aBordo ? 1 : Math.min(v.borde, aparece), maniobra: v.maniobra, dibujado: coche.conVia && opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
     })
-    const vistos = coche.conVia ? coche.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO) : []
+    // `entero` y no `opacidad`: al cambiar de punta se desvanece lo que se invierte, y el coche sigue a la vista
+    const vistos = coche.conVia ? coche.mundo.filter((p) => p.entero > 0 && sube(p) >= SUBE_MINIMO) : []
     if (!vistos.length) return null
     const c = vistos.reduce((a, p) => a.set(a.x + p.x / vistos.length, a.y + p.y / vistos.length, a.z + p.z / vistos.length), new Vector3())
     const r = Math.max(...vistos.map((p) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z))) + MARGEN_ESFERA_M
@@ -130,23 +133,43 @@ export function crearCapaTranvias({
     return (ya + yb) / 2
   }
 
+  const matrizEn = (v, p, largoM, destino) => {
+    const y = ejes(v, p, largoM)
+    return destino.makeBasis(f, u, s).setPosition(p.x, y, p.z)
+  }
+
+  /** Dibuja de cerca el coche y, en 1889, su tiro. Devuelve si lo hizo: si no, queda el sencillo. */
+  function colocarDeCerca(coche) {
+    if (!coche.conVia) return false
+    const { ruta, plan, estado, mundo } = coche
+    const k = plan.vehiculos.findIndex((v) => v.tipo === 'coche')
+    const [v, p] = [estado.vehiculos[k], mundo[k]]
+    const sentido = estado.sentido || 1
+    matrizEn(v, p, plan.vehiculos[k].largoM, m)
+    const deCaballos = plan.traccion === 'animal'
+    let tiro = null
+    if (deCaballos) {
+      const pose = poseDelTiro(p, v.rumbo, mundo[0])
+      tiro = { matriz: matrizEn(pose, pose, plan.vehiculos[0].largoM, mTiro), andado: estado.vehiculos[0].s * sentido, marcha: marchaDe(estado.velocidad) }
+    }
+    return Boolean(detalle.poner({
+      modelo: plan.traccion, ruta: ruta.id, matriz: m, tiro,
+      numero: deCaballos ? letreroDe(ruta.linea) : rutasDe(ruta.epoca).findIndex((r) => r.id === ruta.id),
+      metros: metrosVistos(camaraVista, p), opacidad: p.entero, frente: Math.min(p.entero, p.maniobra),
+      plaza: Math.hypot(p.x, p.z), andado: v.s * sentido,
+    }))
+  }
+
   function colocar(coche) {
+    // desde adentro, el sencillo es una caja cerrada
+    const sencillo = !colocarDeCerca(coche) && coche.ruta.id !== llevado
     for (const { malla, indices, aTren } of coche.mallas) {
-      malla.visible = true
+      malla.visible = sencillo
+      if (!sencillo) continue
       indices.forEach((k, n) => {
-        const v = coche.estado.vehiculos[k]
         const p = coche.mundo[k]
-        const y = ejes(v, p, coche.plan.vehiculos[k].largoM)
-        malla.setMatrixAt(n, m.makeBasis(f, u, s).setPosition(p.x, y, p.z))
-        const plaza = Math.hypot(p.x, p.z)
-        if (coche.plan.traccion === 'electrico' && coche.conVia) {
-          const deCerca = detalle.poner({
-            ruta: coche.ruta.id, numero: rutasDe(coche.ruta.epoca).findIndex((r) => r.id === coche.ruta.id), matriz: m, metros: metrosVistos(camaraVista, { ...p, y }),
-            opacidad: p.entero, frente: Math.min(p.entero, p.maniobra), plaza, andado: v.s * (coche.estado.sentido || 1),
-          })
-          malla.visible = !deCerca && coche.ruta.id !== llevado // desde adentro, el sencillo es una caja cerrada
-        }
-        aTren.setXY(n, coche.conVia ? p.opacidad : 0, plaza)
+        malla.setMatrixAt(n, matrizEn(coche.estado.vehiculos[k], p, coche.plan.vehiculos[k].largoM, m))
+        aTren.setXY(n, coche.conVia ? p.opacidad : 0, Math.hypot(p.x, p.z))
       })
       malla.instanceMatrix.needsUpdate = true
       aTren.needsUpdate = true

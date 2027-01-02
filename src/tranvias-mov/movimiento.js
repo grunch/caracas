@@ -8,29 +8,29 @@
  */
 import { METRO } from '../hitos/datos/marco.js'
 import { traccionDe } from './servicio.js'
+import { ENTRE_CENTROS_M, LARGO_M, LARGO_TIRO_M } from './modelo/datos-1889.js'
 
 const congelar = (v) => (Array.isArray(v) ? Object.freeze(v.map(congelar)) : v && typeof v === 'object'
   ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, congelar(x)]))) : v)
 
 /**
- * Velocidades de crucero (km/h), ilustrativas. Animal: paso de caballo/mula en calle. Eléctrico: más lento que el
+ * Velocidades de crucero (km/h), ilustrativas. Animal: el paso de un caballo, que es como anda el modelo. Eléctrico: más lento que el
  * tren de vapor de vía angosta del sitio (20–30 km/h).
  */
 export const VELOCIDADES = congelar({
   nota: 'Velocidades ilustrativas, sin fuente: plausibles para un coche de tranvía urbano de 1880–1940.',
-  animal: { llanoKmh: 8 },
+  animal: { llanoKmh: 6 },
   electrico: { llanoKmh: 15 },
 })
 
 /**
- * Composición por tracción. El tiro (pareja de animales) va delante del coche en 1889; el eléctrico es un solo
- * coche. Largos ilustrativos.
+ * Composición por tracción. El tiro (dos caballos a la par) va delante del coche en 1889; el eléctrico es un solo
+ * coche. Largos estimados (docs/tranvia-modelo.md). `holguraM`: lo que hay entre un vehículo y el siguiente.
  */
 export const TRANVIAS = congelar({
-  nota: 'Composición y largos ilustrativos. El de 1889 es un coche genérico, sin fuente; el eléctrico sigue la foto de fábrica del n.º 35, con el largo estimado de ella (docs/tranvia-modelo.md).',
-  holguraM: 0.8,
-  animal: { vehiculos: [{ tipo: 'tiro', largoM: 3.2 }, { tipo: 'coche', largoM: 7 }] },
-  electrico: { vehiculos: [{ tipo: 'coche', largoM: 8 }] },
+  nota: 'Composición ilustrativa, con largos estimados de fotos: el de 1889 sigue una postal de un coche Stephenson del Tranvía Bolívar y el eléctrico, la foto de fábrica del n.º 35 (docs/tranvia-modelo.md).',
+  animal: { holguraM: ENTRE_CENTROS_M - (LARGO_TIRO_M + LARGO_M) / 2, vehiculos: [{ tipo: 'tiro', largoM: LARGO_TIRO_M }, { tipo: 'coche', largoM: LARGO_M }] },
+  electrico: { holguraM: 0, vehiculos: [{ tipo: 'coche', largoM: 8 }] },
 })
 
 export const MARCHA = congelar({
@@ -108,10 +108,16 @@ const cabe = (plan, s0, sentido) => {
   return ss.slice(1).every((s, k) => distanciaM(puntoEn(plan, ss[k]), puntoEn(plan, s)) >= plan.enganches[k] - 1e-6)
 }
 
+/**
+ * Por dónde va la cabeza al salir de una punta. El coche se queda donde llegó y el tiro pasa al otro lado, como se hacía
+ * al final de la línea: la cabeza queda un enganche más allá del último vehículo.
+ */
 function salida(plan, punta) {
   const sentido = punta === 0 ? 1 : -1
   const otra = plan.largoM - punta
-  for (let s = cadena(plan, punta, sentido).at(-1); (otra - s) * sentido > 0; s += sentido * 0.01) {
+  const llegada = cadena(plan, punta, sentido)
+  const primera = [...plan.enganches].reverse().reduce((s, d) => enganchar(plan, s, d, sentido), llegada.at(-1))
+  for (let s = primera; (otra - s) * sentido > 0; s += sentido * 0.01) {
     if (cabe(plan, s, -sentido)) return s
   }
   throw new Error(`movimiento: el tranvía no cabe en la ruta ${plan.ruta.id}`)
@@ -137,7 +143,7 @@ export function planDeViaje(ruta) {
   const comp = composicionDe(ruta.año)
   if (!comp) throw new Error(`movimiento: no hay composición para el año ${ruta.año}`)
   const abscisas = abscisasDe(ruta.puntos)
-  const base = { ruta, abscisas, largoM: abscisas.at(-1), enganches: enganches(comp.vehiculos, TRANVIAS.holguraM), traccion: traccionDe(ruta.año) }
+  const base = { ruta, abscisas, largoM: abscisas.at(-1), enganches: enganches(comp.vehiculos, comp.holguraM), traccion: traccionDe(ruta.año) }
   const largoVeh = base.enganches.reduce((a, b) => a + b, 0)
   if (base.largoM < Math.max(largoVeh * 2, 40)) {
     throw new Error(`movimiento: la ruta ${ruta.id} es demasiado corta (${base.largoM} m)`)

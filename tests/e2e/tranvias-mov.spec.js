@@ -45,6 +45,30 @@ test('con ?quieto: coches en 1889 y 1911, ninguno en 1843 ni 1936', async ({ pag
   expect(errores).toEqual([])
 })
 
+test('en 1889, al acercarse, bajan los caballos de Blender y se dibujan sin errores', async ({ page }) => {
+  test.setTimeout(240000)
+  const errores = []
+  page.on('pageerror', (e) => errores.push(e.message))
+  page.on('console', (m) => { if (/THREE\.WebGLProgram|tranvía de cerca/.test(m.text())) errores.push(m.text()) })
+  const bajados = []
+  page.on('response', (r) => { if (r.ok() && /caballos-media[^/]*\.pak/.test(r.url())) bajados.push('media') })
+  await page.goto('/?sinintro&sinsw&sombras=0&contorno=0&grano=0')
+  await page.waitForFunction(() => window.lab?.ready && window.lab?.lineaDeTiempo, null, { timeout: 150000 })
+  await page.evaluate(() => { window.lab.levantar(true); window.lab.ciudad.U.uOla.value = 1e5; window.lab.lineaDeTiempo.elegir(3) })
+  await page.waitForFunction(() => window.lab.tranvias?.epoca === 3 && window.lab.ciudad.U.uOlaEpoca.value >= 9000, null, { timeout: 120000 })
+  await page.evaluate(() => { const { lab } = window; lab.fijarTranvia(lab.tranvias.tranvias[0].ruta, 20); lab.pedirCuadro(5) })
+  await page.waitForFunction(() => { window.lab.pedirCuadro(2); return window.lab.tranvias.tranvias[0].vehiculos[1].dibujado }, null, { timeout: 60000 })
+  await page.evaluate(() => {
+    const v = window.lab.tranvias.tranvias[0].vehiculos[1]
+    window.lab.cam.jump({ x: v.x, z: v.z, dist: 30, yaw: 0, pitch: 0.9 })
+    window.lab.pedirCuadro(5)
+  })
+  await expect.poll(() => bajados, { timeout: 60000 }).toContain('media')
+  await page.evaluate(() => window.lab.pedirCuadro(10))
+  await page.waitForTimeout(1500)
+  expect(errores).toEqual([])
+})
+
 test('«reducir movimiento»: sin tranvías mientras está prendido', async ({ page }) => {
   test.setTimeout(170000)
   await page.emulateMedia({ reducedMotion: 'reduce' })

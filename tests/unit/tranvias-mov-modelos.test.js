@@ -41,6 +41,12 @@ describe('modelos de tranvías (#735)', () => {
 
   test('el tiro de 1889 existe y el eléctrico no lleva tiro', () => {
     expect(TRANVIAS.animal.vehiculos.some((v) => v.tipo === 'tiro')).toBe(true)
+    const g = geometriaVehiculo('animal', 'tiro')
+    g.computeBoundingBox()
+    const { min, max } = g.boundingBox
+    expect(min.y).toBeCloseTo(0, 1) // pisa
+    expect(max.y).toBeGreaterThan(1.6) // la cabeza, por encima del lomo
+    expect(max.z - min.z).toBeGreaterThan(1.1) // dos a la par
     expect(TRANVIAS.electrico.vehiculos.some((v) => v.tipo === 'tiro')).toBe(false)
     expect(() => geometriaVehiculo('electrico', 'tiro')).toThrow(/tiro/)
   })
