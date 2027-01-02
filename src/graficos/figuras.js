@@ -142,15 +142,17 @@ export function figuras(grupo,U) {
     }
   }
   return {
-    iniciar(){for(const m of lotes)m.count=0},
+    iniciar(){U?.recuas?.iniciar();for(const m of lotes)m.count=0},
     actor(a,e,x,y,z,giro,paso,gesto,fase,pose){
       const escala=a.tipo==='mula'?.82:a.tipo==='persona'?.93+.025*(a.k%5):1
       marco.makeRotationY(giro).scale(dir.setScalar(escala)).setPosition(x,y,z)
+      if(a.tipo==='mula' && U?.recuas?.actor(marco,paso,gesto*.083))return
       if(a.tipo==='persona') persona(a.k,e,paso,gesto,fase,pose)
       else if(a.tipo==='mula'||a.tipo==='caballo') animal(a.tipo,paso,gesto*.083)
       else vehiculo(a.tipo)
     },
     terminar(){
+      U?.recuas?.terminar()
       for(const m of lotes){
         m.visible=m.count>0
         if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
