@@ -167,7 +167,8 @@ export function crearCalle({ U, traza, liviano, general, obtenerArboles }) {
       if (activo && suelo && !piso) {
         piso = montar(sueloDeTorre(traza, epoca, general), materialDeCalle(U, epoca), 'La Torre · suelo', false)
       }
-      if (activo && ambiente) {
+      // en la visita general los árboles de estos patios ya llevan sus hojas (src/graficos/follaje.js)
+      if (activo && ambiente && !general) {
         const actuales = obtenerArboles?.()
         if (arboles !== actuales) {
           retirar(hojas)
