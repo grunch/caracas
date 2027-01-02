@@ -361,7 +361,8 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     expect(defines.SOMBRA_CORTA).toBeDefined()
     expect(vertexShader).toMatch(/#ifdef SOMBRA_CORTA[\s\S]*uSombraCorta\.w[\s\S]*gl_Position = vec4\(2\.0, 2\.0, 2\.0, 1\.0\)/)
     // en 3D, desde el árbol apoyado en el suelo: la misma medida que el descarte por grupo (revisión de #578)
-    expect(vertexShader).toContain('distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w')
+    expect(vertexShader).toContain('vec3 pie = vec3(centro.x, sueloEn(centro.xz), centro.z);')
+    expect(vertexShader).toContain('distance(pie, uSombraCorta.xyz) > uSombraCorta.w')
     // el material de la escena no lo hace
     expect(liviano.arboles.material.defines?.SOMBRA_CORTA).toBeUndefined()
   })

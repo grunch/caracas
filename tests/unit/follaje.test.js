@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { copaDeHojas, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
-import { crearArboles } from '../../src/arboles.js'
+import { BROTE, copaDeHojas, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
+import { crearArboles, SE_RECOGE_DESDE } from '../../src/arboles.js'
 import * as glsl from '../../tools/rendimiento/glsl-min.mjs'
 
 describe('el árbol visto de cerca', () => {
@@ -63,6 +63,18 @@ describe('el material de las hojas', () => {
     const despues = materialDeFollaje(material, null).fragmentShader.split('discard').slice(1).join('')
     expect(despues).not.toBe('')
     expect(despues).not.toMatch(/dFdx|dFdy|fwidth/)
+  })
+
+  test('al acercarse, primero brotan las hojas y después se recogen las masas: la copa no se desinfla', () => {
+    const brota = (cerca, demora) => Math.min(1, Math.max(0, cerca * BROTE.ritmo - BROTE.azar * demora))
+    const medio = (cerca) => Array.from({ length: 101 }, (_, i) => brota(cerca, i / 100)).reduce((a, b) => a + b) / 101
+    expect(medio(SE_RECOGE_DESDE)).toBeGreaterThan(0.75)
+    expect(brota(0.7, 1)).toBe(1) // ninguna llega tarde
+    expect(medio(0.02)).toBeLessThan(0.01) // y nada aparece de golpe en el borde del alcance
+    const { vertexShader } = materialDeFollaje(material, null)
+    expect(vertexShader).toContain(`cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} *`)
+    expect(vertexShader).toContain(`vCerca = smoothstep(${SE_RECOGE_DESDE}, 1., cerca);`)
+    expect(vertexShader).not.toContain('p -= n * vCerca')
   })
 
   test('avisa si el shader de los árboles cambió y ya no sabe dónde poner las hojas', () => {

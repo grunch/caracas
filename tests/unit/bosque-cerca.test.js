@@ -150,15 +150,30 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(b.de('follaje').count).toBe(1)
   })
 
-  test('el ramaje cede su lugar sin darse vuelta: lo que se encoge es menos que lo que mide un penacho', async () => {
+  test('el ramaje se recoge hasta nada hacia el eje de cada pieza: al quitarlo no hay salto', async () => {
     const b = bosque([30], { pedir: async () => bosqueCerca })
     b.mirar()
     await llego(b)
     expect(b.de('ramaje').material.defines).toHaveProperty('RAMAJE')
-    expect(b.de('follaje').material.defines).toHaveProperty('FOLLAJE')
-    const encoge = [...b.grupo.material.vertexShader.matchAll(/#define ENCOGE_MASA (\S+)/g)].map((m) => Number(m[1]))
-    expect(encoge).toHaveLength(2)
-    expect(encoge[0]).toBeLessThanOrEqual(0.23) // primero el del ramaje: su penacho más chico tiene .23 de medio alto
+    expect(b.de('ramaje').material.vertexShader).toMatch(/#ifdef RAMAJE\s+p = aRama \+ \(p - aRama\) \* \(1\. - vCerca \* vCerca\);/)
+    const { position: p, aRama, aParte } = ramaje().attributes
+    for (let i = 0; i < p.count; i++) {
+      const alEje = Math.hypot(p.getX(i) - aRama.getX(i), p.getY(i) - aRama.getY(i), p.getZ(i) - aRama.getZ(i))
+      expect(alEje).toBeLessThan(aParte.getX(i) === 1 ? 0.0611 : 0.75)
+    }
+  })
+
+  test('sin árboles a tiro el shader no calcula ninguna cercanía', async () => {
+    const b = bosque([8], { pedir: async () => bosqueCerca })
+    b.mirar()
+    await llego(b)
+    b.mirar()
+    expect(b.alcance()).toEqual([FOLLAJE.entero, FOLLAJE.alcance])
+    const lejos = new PerspectiveCamera()
+    lejos.position.z = 60
+    lejos.updateMatrixWorld()
+    b.mirar({ camara: lejos })
+    expect(b.alcance()).toEqual([0, 0])
   })
 
   test('los dos bosques comparten la lámina y la malla de las hojas', async () => {

@@ -1,14 +1,16 @@
 /**
  * El árbol que se tiene al lado: tronco con raíces y horqueta, ramas que se afinan y ramilletes de hojas recortadas,
  * con huecos. Ocupa el mismo lugar que la copa de src/arboles.js y comparte su giro, su deformación, su suelo y sus
- * épocas; las masas de aquella se encogen a medida que estas hojas crecen (uOjoCerca, uAlcanceCerca), así que no hay
+ * épocas; las masas de aquella se recogen cuando estas hojas ya brotaron (uOjoCerca, uAlcanceCerca), así que no hay
  * salto al acercarse. La forma es interpretativa y no nombra una especie.
- * Llega aparte (src/graficos/vegetacion.js la pide cuando hay un árbol cerca).
+ * Llega aparte, con src/graficos/bosque-cerca.js.
  */
 import { BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedMesh, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from 'three'
 import { sorteo, texturaDeHojas, VARIEDADES } from './hojas.js'
 
 export const PARTE = Object.freeze({ MADERA: 1, MATAS: 3, HOJAS: 4 })
+/** Cuánto crece una pieza con la cercanía (cercaDe, 0…1) y cuánto puede demorarse un ramillete. */
+export const BROTE = Object.freeze({ ritmo: 2.4, azar: 0.6 })
 // las cuatro masas de la copa de src/arboles.js: radio, medio alto, altura, distancia al eje y rumbo
 const MASAS = [[0.72, 0.65, 1.95, 0, 0], [0.56, 0.49, 1.44, 0.44, 0], [0.59, 0.6, 1.67, 0.41, 2.05], [0.52, 0.54, 1.54, 0.48, 4.28]]
   .map(([r, alto, y, lado, giro]) => ({ r, alto, centro: new Vector3(lado * Math.cos(giro), y, -lado * Math.sin(giro)) }))
@@ -144,9 +146,9 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
     vertexShader: cambiar(vertexShader, [
       ['void main() {', /* glsl */ `attribute vec3 aRama; varying vec2 vHoja; varying float vRadio;
   void main() {`],
-      ['vec3 p = position;', /* glsl */ `vec3 p = position;
-    float brota = clamp(cercaDe(centro) * 1.6 - .6 * azar(aRama.x * 7. + aRama.z * 3. + s), 0., 1.);
-    if (aParte > 3.5) p = aRama + (position - aRama) * brota;
+      ['p -= n * vCerca * (aParte < .5 ? .56 : .06);', /* glsl */ `// la madera y las matas crecen parejas desde su eje; las hojas, cada ramillete a su tiempo
+    float brota = clamp(cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} * azar(aRama.x * 7. + aRama.z * 3. + s) : 0.), 0., 1.);
+    p = aRama + (p - aRama) * brota;
     vHoja = vec2((uv.x + floor(azar(s * 2.7) * ${VARIEDADES}.)) / ${VARIEDADES}., uv.y);
     vRadio = radio;`],
     ]),
@@ -183,7 +185,7 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
       float surco = smoothstep(.02, .6, abs(sin(onda + .25 * sin(9. * y + 5. * giro))));
       float veta = sin(3. * onda + 1.4 * sin(5.3 * y - 3. * giro)) * sin(2.3 * y + 4. * giro + vSemilla);
       madera *= 1. + cerca * (.46 * surco - .36 + .13 * veta);
-      madera *= .62 + .38 * smoothstep(-.1, .5, vAltura);
+      madera *= 1. - vCerca * .38 * (1. - smoothstep(-.1, .5, vAltura));
     }
     vec3 enColor = vParte == 1. ? madera : verde;`],
       ['gl_FragColor = vec4(mix(enTinta, enColor, uColor), 1.0);', 'gl_FragColor = vec4(mix(enTinta, enColor, uColor), cubre);'],
@@ -195,7 +197,7 @@ let comun = null // la lámina y la malla, iguales para el bosque de siempre y e
 /** Arma por trozos lo que comparten los bosques. Hay que esperarla antes de `crearFollaje`. */
 export const prepararFollaje = () => (comun ??= texturaDeHojas().then((lamina) => ({ copa: copaDeHojas(), lamina })))
 
-/** La malla instanciada, vacía, con lo que dio prepararFollaje: src/graficos/vegetacion.js le pone los árboles más cercanos. */
+/** La malla instanciada, vacía, con lo que dio prepararFollaje: src/graficos/bosque-cerca.js le pone los árboles más cercanos. */
 export function crearFollaje(original, limite, { copa, lamina }) {
   const geo = new BufferGeometry().setIndex(copa.index)
   for (const [nombre, atributo] of Object.entries(copa.attributes)) geo.setAttribute(nombre, atributo)

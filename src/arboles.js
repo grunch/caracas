@@ -169,14 +169,10 @@ export function detalleDeGrupo({ nace, muere, silvestre }, { epocas, color, dist
   return distancia < distDetalle ? 'cerca' : 'lejos'
 }
 
+/** Con cuánta cercanía (0…1, cercaDe) empiezan a recogerse las masas: para entonces ya brotaron las hojas (src/graficos/follaje.js). */
+export const SE_RECOGE_DESDE = 0.45
+
 const VERTICE = /* glsl */ `
-  #ifdef RAMAJE
-  #define ENCOGE_MASA .23
-  #define ENCOGE_TRONCO .018
-  #else
-  #define ENCOGE_MASA .56
-  #define ENCOGE_TRONCO .06
-  #endif
   uniform float uOla, uAnchoOla, uColor;
   ${GLSL_EPOCAS}
   ${GLSL_RELIEVE}
@@ -186,9 +182,12 @@ const VERTICE = /* glsl */ `
   // alcance (x: hasta dónde está entero, y: desde dónde no hay; 0 = nadie lo reemplaza)
   uniform vec3 uOjoCerca; uniform vec2 uAlcanceCerca;
   varying float vCerca;
+  #ifdef RAMAJE
+  attribute vec3 aRama; // el eje de cada pieza (src/graficos/bosque-cerca.js)
+  #endif
   float cercaDe(vec3 pie) {
     if (uAlcanceCerca.y <= 0.) return 0.;
-    return smoothstep(.35, 1., uColor) * (1. - smoothstep(uAlcanceCerca.x, uAlcanceCerca.y, distance(vec3(pie.x, sueloEn(pie.xz), pie.z), uOjoCerca)));
+    return smoothstep(.35, 1., uColor) * (1. - smoothstep(uAlcanceCerca.x, uAlcanceCerca.y, distance(pie, uOjoCerca)));
   }
   #ifdef SOMBRA_CORTA
   uniform vec4 uSombraCorta; // el ojo de la vista (xyz) y hasta cuántos metros tira sombra un árbol (w): src/acabado.js
@@ -199,11 +198,16 @@ const VERTICE = /* glsl */ `
   float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
   void main() {
     vec3 centro = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vec3 pie = vec3(centro.x, sueloEn(centro.xz), centro.z);
+    float cerca = 0.;
     #ifdef SOMBRA_CORTA
     // en el mapa de sombras, el árbol que queda más lejos que el alcance no tira (una baldosa mide 2 km: el
     // grupo puede estar a tiro y este árbol no); en 3D, desde su pie en el suelo, como el descarte por grupo
-    if (distance(vec3(centro.x, sueloEn(centro.xz), centro.z), uSombraCorta.xyz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    if (distance(pie, uSombraCorta.xyz) > uSombraCorta.w) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+    #else
+    cerca = cercaDe(pie);
     #endif
+    vCerca = smoothstep(${SE_RECOGE_DESDE}, 1., cerca);
     float radio = length(instanceMatrix[0].xyz);
     float dist = length(centro.xz);
     float s = aArbol.z;
@@ -214,12 +218,10 @@ const VERTICE = /* glsl */ `
     vec3 p = position;
     vec3 n = normal;
     vAltura = p.y;
-    vCerca = 0.;
-    #if !defined(SOMBRA_CORTA) && !defined(FOLLAJE)
-    vCerca = cercaDe(centro);
-    // las masas quedan como el fondo oscuro de la copa; el tronco, dentro del de cerca
-    if (aParte < 1.5) p -= n * vCerca * (aParte < .5 ? ENCOGE_MASA : ENCOGE_TRONCO);
-    else p = mix(p, vec3(0., aParte < 2.5 ? 1.7 : 0., 0.), vCerca);
+    #ifdef RAMAJE
+    p = aRama + (p - aRama) * (1. - vCerca * vCerca);
+    #else
+    p -= n * vCerca * (aParte < .5 ? .56 : .06); // las masas se recogen casi del todo; el tronco queda dentro del de cerca
     #endif
     // Una deformación continua para todas las piezas, también las ramas.
     // En (0,2.6,0) se conserva exactamente altoDeCopa de guacamayas/perchas.js.
@@ -237,7 +239,7 @@ const VERTICE = /* glsl */ `
     p.xz = r * p.xz;
     n.xz = r * n.xz;
     vec3 mundo = centro + p * radio * sube * nacio;
-    mundo.y += sueloEn(centro.xz);
+    mundo.y += pie.y;
     vMundo = (modelMatrix * vec4(mundo, 1.0)).xyz;
     vNormal = normalize(mat3(modelMatrix) * n);
     vParte = aParte;
@@ -246,7 +248,7 @@ const VERTICE = /* glsl */ `
     #ifdef SOMBRA_CORTA
     vec3 ladoDelSol = normalize(vec3(uSol.z, 0., 1e-5 - uSol.x));
     if (aParte > .5) vMundo.xz = centro.xz + ladoDelSol.xz * p.x * radio * sube * nacio; // el tronco: una lámina de frente al sol
-    vec3 enCopa = mundo - vec3(centro.x, sueloEn(centro.xz) + 1.75 * radio * sube * nacio, centro.z);
+    vec3 enCopa = mundo - pie - vec3(0., 1.75 * radio * sube * nacio, 0.);
     vDesdeElSol = vec3(dot(enCopa, ladoDelSol), dot(enCopa, cross(uSol, ladoDelSol)), radio * sube * nacio);
     #endif
     gl_Position = projectionMatrix * viewMatrix * vec4(vMundo, 1.0);

@@ -1,7 +1,7 @@
 /**
  * El detalle de los árboles cercanos a la cámara: el ramaje (ramas y penachos, a media distancia) y el follaje
  * (src/graficos/follaje.js, al lado). Dos mallas instanciadas por bosque, con los ejemplares que toca en cada cuadro.
- * Llega aparte: src/graficos/vegetacion.js lo pide cuando hay un árbol a la vista a menos de ALCANCE_RAMAJE_M.
+ * Llega aparte: src/graficos/vegetacion.js lo pide cuando la cámara está a menos de alcanceDeRamaje() de un grupo a la vista.
  */
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { epocaAqui } from '../epocas.js'
@@ -15,13 +15,15 @@ import {
 // Un solo ramaje instanciado para los árboles que se distinguen de cerca.
 // Las piezas comparten el giro y la deformación de la copa de src/arboles.js.
 export function ramaje() {
-  const posiciones = [], normales = [], partes = [], indices = []
+  const posiciones = [], normales = [], partes = [], ejes = [], indices = []
   const base = new IcosahedronGeometry(1)
   base.deleteAttribute('normal')
   base.deleteAttribute('uv')
   const esfera = mergeVertices(base)
-  function punto(x, y, z, nx, ny, nz, parte) {
+  // `eje`: hacia dónde se recoge la pieza cuando brotan las hojas (src/arboles.js)
+  function punto(x, y, z, nx, ny, nz, parte, eje) {
     posiciones.push(x, y, z)
+    ejes.push(...eje)
     const largo = Math.hypot(nx, ny, nz)
     normales.push(nx/largo, ny/largo, nz/largo)
     partes.push(parte)
@@ -34,8 +36,8 @@ export function ramaje() {
     for (let k = 0; k < 4; k++) {
       const u = Math.cos(k * Math.PI / 2), v = Math.sin(k * Math.PI / 2)
       const ny = -(x*u + z*v) * (r1-r0)/(y1-y0)
-      punto(r0*x + grosor*u, y0, r0*z + grosor*v, u, ny, v, 1)
-      punto(r1*x + punta*u, y1, r1*z + punta*v, u, ny, v, 1)
+      punto(r0*x + grosor*u, y0, r0*z + grosor*v, u, ny, v, 1, [r0*x, y0, r0*z])
+      punto(r1*x + punta*u, y1, r1*z + punta*v, u, ny, v, 1, [r1*x, y1, r1*z])
       const j = i + 2*k, l = i + (2*k+2)%8
       indices.push(j, j+1, l, l, j+1, l+1)
     }
@@ -43,14 +45,15 @@ export function ramaje() {
 
   // Hojas romboidales en distintas inclinaciones. El pliegue se sugiere
   // con las normales de los lados. No hay láminas transparentes ni recorte.
-  function hoja(a, r, y, largo, subida, ancho, parte) {
+  function hoja(a, r, y, largo, subida, ancho, parte, eje) {
     const i = partes.length, x = Math.cos(a), z = Math.sin(a)
+    eje ??= [r*x, y, r*z]
     const d = r + .45*largo, h = y + .6*subida
-    punto(r*x, y, r*z, x, -.3, z, parte)
+    punto(r*x, y, r*z, x, -.3, z, parte, eje)
     for (const b of [-1, 1]) {
-      punto(d*x-b*z*ancho, h, d*z+b*x*ancho, x-b*z, .7, z+b*x, parte)
+      punto(d*x-b*z*ancho, h, d*z+b*x*ancho, x-b*z, .7, z+b*x, parte, eje)
     }
-    punto((r+largo)*x, y+subida, (r+largo)*z, x, 1.4, z, parte)
+    punto((r+largo)*x, y+subida, (r+largo)*z, x, 1.4, z, parte, eje)
     indices.push(i, i+1, i+2, i+1, i+3, i+2)
   }
 
@@ -60,12 +63,12 @@ export function ramaje() {
     for (const k of esfera.index.array) indices.push(inicio + k)
     for (let k = 0; k < p.count; k++) {
       const u = p.getX(k), v = p.getY(k), w = p.getZ(k)
-      punto(x+ancho*u, y+alto*v, z+ancho*w, u, v, w, 0)
+      punto(x+ancho*u, y+alto*v, z+ancho*w, u, v, w, 0, [x, y, z])
     }
     for (let k = 0; k < 6; k++) {
       const fase = 5*a + 2.4*k
       hoja(a+.09*(k-2.5), r+.25*ancho, y+.39*alto*Math.cos(fase),
-        ancho*(.70+.12*Math.cos(3*fase)), alto*(.12+.53*Math.sin(fase)), .066, 2)
+        ancho*(.70+.12*Math.cos(3*fase)), alto*(.12+.53*Math.sin(fase)), .066, 2, [x, y, z])
     }
   }
 
@@ -90,6 +93,7 @@ export function ramaje() {
   g.setAttribute('position', new Float32BufferAttribute(posiciones, 3))
   g.setAttribute('normal', new Float32BufferAttribute(normales, 3))
   g.setAttribute('aParte', new Float32BufferAttribute(partes, 1))
+  g.setAttribute('aRama', new Float32BufferAttribute(ejes, 3))
   g.setIndex(indices)
   return g
 }
@@ -140,7 +144,8 @@ export async function crearBosqueCerca({ grupo, original, liviano, acabado, conF
     if(!follaje || !uOjoCerca) return 0
     const {entero,alcance}=alcanceDeFollaje(candidatos.map(c=>c.pie))
     uOjoCerca.value.copy(ojo)
-    uAlcanceCerca.value.set(entero,alcance)
+    // sin árboles a tiro, que nadie calcule cuánto encoger
+    uAlcanceCerca.value.set(candidatos.length?entero:0,candidatos.length?alcance:0)
     const aArbol=follaje.geometry.attributes.aArbol
     let n=0
     for(const {cerca,i,pie} of candidatos) {
