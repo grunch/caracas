@@ -96,7 +96,6 @@ export function ramaje() {
 
 // El árbol entero con sus hojas (src/graficos/follaje.js): cuántos a la vez y desde qué distancia brotan.
 const COLOR_CON_HOJAS = .35
-const RETARDO_OLA_M = 60 // lo que se atrasa cada árbol en la ola que levanta la ciudad (src/arboles.js)
 export const FOLLAJE = Object.freeze({ limite: 40, entero: 24, alcance: 40 })
 
 /**
@@ -198,7 +197,7 @@ export async function crearBosqueCerca({ grupo, original, liviano, acabado, conF
     }
     cercanos.sort((a,b)=>a.pie-b.pie)
     // Mientras la ciudad se levanta, el suelo del shader (hinchadoEn) no es todavía el del terreno.
-    const levantada=!U.uOla || U.uOla.value>=Math.hypot(ojo.x,ojo.z)+FOLLAJE.alcance+RETARDO_OLA_M+U.uAnchoOla.value
+    const levantada=!U.uOla || U.uOla.value>=Math.hypot(ojo.x,ojo.z)+FOLLAJE.alcance+U.uAnchoOla.value
     const entero=levantada?ponerFollaje(cercanos):0
     if(!levantada) apagarFollaje()
     if(op.color!==1) return
