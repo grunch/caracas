@@ -463,7 +463,7 @@ const silencio1946=crearPedidoReintentable((señal)=>{
   const armar=(datos,agrupar=null)=>crearMallaHitos({U:ciudad.U,datos,agrupar,alturaEn:relieve?alturaDelTerreno:null,soltar:soltarGeometriaFija})
   return pedir(null).then(datos=>{
     if(señal.aborted)return
-    hitosSilencio=armar(datos);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);pedirCuadro(3)
+    hitosSilencio=armar(datos);hitosSilencio.name='el-silencio';scene.add(hitosSilencio);ciudad.U.uHitosEnEscena.value.y=1;pedirCuadro(3)
     // el juego reducido para verlo de lejos (src/hitos/detalle.js): llega después y, si falla, queda el entero
     Promise.all([pedir('lejos'),import('./hitos/detalle.js')]).then(([lejos,{crearDetalleDeHitos,prepararLote}])=>{
       hitosSilencioLejos=armar(lejos,prepararLote);hitosSilencioLejos.name='el-silencio-lejos';hitosSilencioLejos.visible=hitosSilencio.visible
@@ -480,6 +480,7 @@ const hitosPedidos = pedirHitos({
   hitos = crearMallaHitos({ U: ciudad.U, datos, alturaEn: relieve ? alturaDelTerreno : null, soltar: soltarGeometriaFija, conservar: ['aVida'] })
   entorno?.hitos(hitos.material)
   scene.add(hitos)
+  ciudad.U.uHitosEnEscena.value.x = 1 // recién ahora el suelo les deja el lugar (src/relieve.js)
   pedirCuadro(3)
 }).catch((e) => console.warn(`hitos: ${e.message}`))
 
