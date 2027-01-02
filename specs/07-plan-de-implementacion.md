@@ -817,7 +817,7 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 | T82.V12.5 | Repetir diez ciclos de cambio y retirada por ajuste | T82.V12.4 | Sin acumulación de recursos, duplicados ni pérdida de cámara | ✅ PR #1262. [Medición](../docs/realismo/fluidez.md) |
 | T82.V12.6a | Mantener el presupuesto de entrada al integrar V12 | T82.V12.5 | Hasta 258 kB sin cambiar los topes ni el visor | ✅ PR #1265. |
 | T82.V12.6b | Comprobar la cámara del mapa y la carga de baldosas al retirarse | T82.V12.5 | Diez salidas por ajuste en producción tras la carga | ✅ PR #1266. [Medición](../docs/realismo/fluidez.md) |
-| T82.V12.6 | Verificar el sitio publicado y documentar el balance | T82.V12.5 | 144 combinaciones, 24 visitas sostenidas y control visual | ⏳ |
+| T82.V12.6 | Verificar el sitio publicado y documentar el balance | T82.V12.5 | 144 combinaciones, 24 visitas sostenidas y control visual | ✅ PR #1268. [Medición](../docs/realismo/fluidez.md) |
 
 ## Riesgos que el plan vigila
 

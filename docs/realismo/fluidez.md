@@ -88,3 +88,80 @@ En [693cd1e9](https://github.com/grunch/caracas/commit/693cd1e90ad7dcf1055a70fb0
 En el primer intento, Medio se quedó tres vueltas en 503 geometrías y después llegó a 597. En reposo, el visor sube a la GPU las baldosas aún sin dibujar. Para evitar tomar la referencia a mitad de esa carga se espera en la primera retirada a que las casas, los hitos y las dos mallas de El Silencio terminen de subir sus baldosas. Se siguen exigiendo tres retiradas de preparación estables y diez medidas por ajuste.
 
 En la repetición, cada ajuste necesitó tres vueltas de preparación. Las 40 salidas medidas llegaron al encuadre previsto sin baldosas pendientes y con cero filas y bytes de paseo. Las 597 geometrías y las 27 o 28 texturas según el ajuste coincidieron con el resultado local. En los 80 cambios de año se conservaron la posición y la dirección de la cámara a pie.
+
+## Balance del sitio publicado
+
+El 2 de enero de 2027 UTC comprobamos [6ffbc8d6](https://github.com/grunch/caracas/commit/6ffbc8d6196567b38de2e579899f922062df74c9) en [caracas.city](https://caracas.city/). [Pages](https://github.com/grunch/caracas/actions/runs/53226598821) sirvió `main-ult6cdTj.js`. El [manifiesto](https://caracas.city/datos/manifiesto.json) coincidió con el del [release completo](https://github.com/grunch/caracas/releases/tag/datos-2026-12-30-de0e94a), SHA-256 `189d07bb2eb26b46487f5f881202172a840206167914ef743a4798901cc42f9a`. La [CI de main](https://github.com/grunch/caracas/actions/runs/53226598812) completó las ocho tandas de navegador, JS y Python. Algunas ejecuciones de los PR se cancelaron al fusionarse.
+
+El botón de cambio de época pasó de 17 pausas largas a cero en las seis visitas de la comparación local. El máximo de heap de 1772 bajó a 190 MB en las seis lecturas de V12.3. El giro quedó dentro del objetivo por 0,05 ms en el agregado de V12.4. Son ensayos distintos de la caminata que sigue.
+
+### Dos horas de recorrido en producción
+
+```sh
+node tests/e2e/uso-sostenido.mjs https://caracas.city/ resultados auto,bajo,medio,alto 3 300 habitual
+```
+
+Chromium 159.0.8154.6 en Linux, RTX 2060 con controlador 580.178.04, ventana de 1280 × 800 en color. Se añadió al registro la URL del módulo principal. Durante la primera vuelta cambió el despliegue y repetimos al final los pares de Automático, Bajo y Medio. Conservamos 24 visitas de 300 segundos con la misma versión y sin errores de página. Cada par abre primero una pestaña en un contexto nuevo y luego otra que comparte la caché. El guion camina, gira, cambia entre 1911 y 1946 y recoloca la cámara.
+
+| Ajuste | p50 mediano (ms) | p90 mediano (ms) | Rango del p90 (ms) | p99 mediano (ms) | Pausas >250 ms |
+|---|---:|---:|---:|---:|---:|
+| Automático | 16,7 | 19,1 | 19,1–19,3 | 21,4 | 0 |
+| Bajo | 16,7 | 19,0 | 18,9–19,4 | 20,75 | 0 |
+| Medio | 16,7 | 19,1 | 19,1–19,7 | 21,35 | 1 |
+| Alto | 16,7 | 19,15 | 19,1–19,6 | 21,7 | 0 |
+
+La única pausa larga duró 279,1 ms. Terminó a los 33,715 s de la tercera visita caliente en Medio, entre la última muestra de 1911 y la primera de 1946. El guion adelanta la ola y mueve la cámara. Ese intervalo no permite separar cuánto tardó cada operación. En Bajo, vuelta 3 en frío, el p90 subió de 18,7 a 20,7 ms entre el primer y el último minuto. La temperatura de la GPU alcanzó 70 °C en la serie. El escritorio no estuvo aislado de la carga de fondo. Con estas medidas no podemos atribuirle una causa a esa variación ni extrapolar a otros equipos.
+
+En las seis visitas de Automático el nivel pasó de Bajo a Medio entre 14,54 y 24,11 s desde el inicio de la medición de cuadros. El primer contacto de una figura se detectó entre 30,21 y 35,16 s desde la navegación. Los relojes tienen orígenes distintos. Bajo mantuvo cero bytes de detalle en todas las muestras.
+
+<details>
+<summary>Las 24 visitas en orden de ejecución</summary>
+
+Tiempos en milisegundos. Figura indica el primer contacto desde la navegación. Inicio y fin son el p90 del primer y último minuto. Las dos columnas siguientes cuentan intervalos sobre cada umbral. Los bytes son el máximo de las muestras del paseo y la temperatura viene de nvidia-smi cada cinco segundos.
+
+| Ajuste | Vuelta | Caché | Figura | Techo | Efectivo | p50 | p90 | p99 | Inicio | Fin | >33,34 | >250 | Bytes | °C |
+|---|---:|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| alto | 1 | fría | 9373 | alto | alto | 16,7 | 19,2 | 21,7 | 19,1 | 19,2 | 27 | 0 | 466784 | 52–56 |
+| alto | 1 | caliente | 6504 | alto | alto | 16,7 | 19,1 | 21,4 | 19,1 | 19,1 | 24 | 0 | 466784 | 52–56 |
+| auto | 2 | fría | 33556 | alto | bajo → medio | 16,7 | 19,1 | 21,2 | 19 | 19,2 | 24 | 0 | 312806 | 52–56 |
+| auto | 2 | caliente | 30207 | alto | bajo → medio | 16,7 | 19,1 | 21,1 | 18,8 | 19,2 | 33 | 0 | 312806 | 52–56 |
+| bajo | 2 | fría | — | alto | bajo | 16,7 | 18,9 | 20,7 | 18,8 | 18,9 | 25 | 0 | 0 | 52–55 |
+| bajo | 2 | caliente | — | alto | bajo | 16,7 | 18,9 | 20,7 | 18,7 | 18,9 | 25 | 0 | 0 | 52–55 |
+| medio | 2 | fría | 9588 | alto | medio | 16,7 | 19,1 | 21,4 | 18,9 | 19,1 | 30 | 0 | 312806 | 52–56 |
+| medio | 2 | caliente | 6340 | alto | medio | 16,7 | 19,1 | 21,3 | 19 | 19,1 | 27 | 0 | 312806 | 52–56 |
+| alto | 2 | fría | 9370 | alto | alto | 16,7 | 19,2 | 21,9 | 19,3 | 19,1 | 26 | 0 | 466784 | 53–59 |
+| alto | 2 | caliente | 6591 | alto | alto | 16,7 | 19,1 | 21,7 | 18,9 | 19,4 | 29 | 0 | 466784 | 55–60 |
+| auto | 3 | fría | 33234 | alto | bajo → medio | 16,7 | 19,3 | 21,9 | 19,2 | 19,5 | 30 | 0 | 312806 | 53–62 |
+| auto | 3 | caliente | 32275 | alto | bajo → medio | 16,7 | 19,1 | 21,6 | 19,2 | 19,1 | 25 | 0 | 312806 | 55–67 |
+| bajo | 3 | fría | — | alto | bajo | 16,7 | 19,4 | 22,8 | 18,7 | 20,7 | 27 | 0 | 0 | 56–66 |
+| bajo | 3 | caliente | — | alto | bajo | 16,7 | 19 | 21,9 | 18,9 | 19,2 | 77 | 0 | 0 | 55–67 |
+| medio | 3 | fría | 8879 | alto | medio | 16,7 | 19,2 | 22,1 | 18,9 | 19,2 | 27 | 0 | 312806 | 56–70 |
+| medio | 3 | caliente | 17748 | alto | medio | 16,7 | 19,7 | 25,3 | 21,3 | 19,5 | 100 | 1 | 312806 | 57–68 |
+| alto | 3 | fría | 10338 | alto | alto | 16,7 | 19,6 | 23,9 | 19 | 19,1 | 32 | 0 | 466784 | 55–69 |
+| alto | 3 | caliente | 6354 | alto | alto | 16,7 | 19,1 | 21,4 | 19 | 19 | 25 | 0 | 466784 | 53–57 |
+| auto | 1 | fría | 33943 | alto | bajo → medio | 16,7 | 19,2 | 21,8 | 18,8 | 19,2 | 30 | 0 | 312806 | 52–61 |
+| auto | 1 | caliente | 35163 | alto | bajo → medio | 16,7 | 19,1 | 21,1 | 19 | 19 | 25 | 0 | 312806 | 53–59 |
+| bajo | 1 | fría | — | alto | bajo | 16,7 | 19 | 20,8 | 18,9 | 18,9 | 28 | 0 | 0 | 52–55 |
+| bajo | 1 | caliente | — | alto | bajo | 16,7 | 19 | 20,7 | 18,9 | 19 | 25 | 0 | 0 | 52–55 |
+| medio | 1 | fría | 9510 | alto | medio | 16,7 | 19,1 | 21,1 | 18,9 | 19,2 | 26 | 0 | 312806 | 52–55 |
+| medio | 1 | caliente | 6589 | alto | medio | 16,7 | 19,1 | 21,1 | 18,9 | 19,1 | 25 | 0 | 312806 | 52–55 |
+
+</details>
+
+### Modos, cámaras y detalle visible
+
+En la [matriz de producción](estado-produccion.md#matriz-de-144-combinaciones-en-producción), a 960 × 600, se probaron seis años, cuatro ajustes, color, tinta y hoy en dos visitas sucesivas. Las 144 combinaciones usaron `main-ult6cdTj.js` sin errores de página. Automático permaneció en Bajo con la cámara quieta. En Bajo, tinta y hoy el nivel de zona fue cero. Al volver con un perfil de Chromium que ya tenía Medio guardado, el selector conservó la preferencia. Alternar Alto, Bajo y Medio mantuvo el encuadre a pie y el año 1911.
+
+En orden de visita (1772, 1843, 1889, 1911, 1936, 1946 y regreso a 1843), a tres metros del ocupante próximo con el reloj en marcha se contaron **3, 3, 1, 1, 2, 1 y 3** personas articuladas en Alto. El enlace de ensayo dio los mismos recuentos. Con la cámara fija del [guion de aceptación](../../tests/e2e/visita-validada.mjs), Medio y Alto dieron **2, 2, 1, 1, 1, 1 y 2** y Bajo dio cero en las siete vistas. Son encuadres concretos del escritorio validado.
+
+Durante las comprobaciones siguientes se publicó [el tranvía de #1267](https://github.com/grunch/caracas/pull/1267). Las once capturas de control y la cámara fija corresponden a esta etapa posterior. Se revisaron las vistas de mercado, Torre, estación, plaza, La Pastora, coche y cinco encuadres de 1946 con semilla 1101 en Alto. Frente al cierre de V11, cuatro tomas coincidieron píxel a píxel y en cinco cambiaron entre 5 y 196 píxeles de 576 000. En mercado y Torre las diferencias fueron mayores, con bordes menos definidos. La resolución de dibujo de esas capturas no quedó registrada. No se puede atribuir la diferencia a un cambio concreto.
+
+En la calle de Torre en 1843 (x 65, z −47, giro −0,559), el nivel era Alto y se veían peatones sencillos, con cero bytes de detalle de personas. En el mercado de 1772 (x −2, z 6, giro 0,61) convivían las dos representaciones. El [umbral de esa versión](https://github.com/grunch/caracas/blob/51dcc38fc4d56b03f615fdc5bb33d9515a892231/src/graficos/habitantes.js#L311) era de 100 píxeles estimados para iniciar la carga. Los recuentos verifican que se activó el detalle en las cámaras de aceptación. La apariencia de las figuras, los materiales uniformes y la iluminación de los puestos requieren una comparación visual propia.
+
+### Presupuesto de apertura
+
+Sobre `693cd1e9`, [#1265](https://github.com/grunch/caracas/pull/1265) agrupó tres archivos de Three.js que ya se descargaban al abrir. El indicador pasó de 258,1 a 256,8 kB y el medidor contó 2063 bytes menos en la apertura completa. Con [#1264](https://github.com/grunch/caracas/pull/1264) ya integrado, al compilar `6ffbc8d6` el presupuesto dio 256,7 kB de 258 al abrir, 314,5 de 316 en trabajadores, 3 de 3 en el servicio y 16,6 de 20 en la mayor parte de fichas. Se conservaron los topes.
+
+### Retirada con el tranvía integrado
+
+Se volvió a ejecutar [ciclos-paseo.mjs](../../tests/e2e/ciclos-paseo.mjs) en producción tras [51dcc38f](https://github.com/grunch/caracas/commit/51dcc38fc4d56b03f615fdc5bb33d9515a892231), incluida la comprobación de que las casas habían terminado de cargar. Cada ajuste completó tres vueltas de preparación y diez medidas. Se mantuvo la cámara a pie en los 80 cambios de año. Las 40 retiradas dieron la misma cámara del valle, 597 geometrías, 27 texturas en Automático y Bajo o 28 en Medio y Alto, cero baldosas pendientes y cero bytes de paseo.
