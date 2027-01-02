@@ -2,6 +2,7 @@
 import { describe, test, expect } from 'vitest'
 import { crearArboles } from '../../src/arboles.js'
 import { crearBosqueCerca } from '../../src/graficos/bosque-cerca.js'
+import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
 import { copaDeHojas, materialDeFollaje } from '../../src/graficos/follaje.js'
 
 const [MASA, MADERA, HOJAS] = [0, 1, 4] // aParte
@@ -83,6 +84,28 @@ describe('el vértice del árbol que se tiene al lado', () => {
     expect(lado(-0.3)).toBeCloseTo(0)
     expect(lado(2.6)).toBeCloseTo(0, 4)
     expect(Math.abs(lado(1.3))).toBeGreaterThan(0.01)
+  })
+
+  // Una pieza que se recoge llega a ser más fina que una muestra de la pantalla. Ahí lo interpolado puede no ser un número:
+  // dos puntos negros en la pared que estaba detrás de un árbol de 1911, a media transición
+  test('un color que no es un número no deja un punto negro, en ninguno de los tres materiales', () => {
+    const { bosque } = atlasDeVisita(false, () => {})
+    for (const material of [grupo.material, grupo.getObjectByName('ramaje').material, materialDeFollaje(original, null)]) {
+      const conAtlas = { uniforms: {}, fragmentShader: material.fragmentShader }
+      bosque(conAtlas)
+      for (const { fragmentShader } of [material, conAtlas]) {
+        const final = fragmentShader.slice(fragmentShader.lastIndexOf('gl_FragColor = vec4('))
+        const [, condicion, color] = final.match(/\n\s*if \((.*)\) gl_FragColor\.rgb = (\w+);/)
+        const roto = (g) => new Function('gl_FragColor', 'floatBitsToUint', `return ${condicion.replaceAll(/(0x\w+)u/g, '$1')}`)({ g }, (x) => new Uint32Array(Float32Array.of(x).buffer)[0])
+        expect([NaN, Infinity, -Infinity].map(roto)).toEqual([true, true, true])
+        expect([0, 0.5, 3.4, 1e5, -1].map(roto)).toEqual([false, false, false, false, false])
+        // lo que pone en su lugar sale de valores planos, que no se interpolan
+        expect(color).toBe('medio')
+        expect(fragmentShader).toMatch(/flat varying float vParte, vSemilla, vSilvestre;/)
+        expect(fragmentShader.match(/vec3 medio = ([^;]*);/)[1].match(/\bv[A-Z]\w*/g)).toBeNull()
+        expect(fragmentShader.match(/float seco = ([^;]*);/)[1].match(/\bv[A-Z]\w*/g)).toEqual(['vSemilla', 'vSilvestre'])
+      }
+    }
   })
 
   test('la sombra del tronco es una lámina de frente al sol, con el ancho que tiene antes de girar con su árbol', () => {

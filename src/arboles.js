@@ -328,6 +328,9 @@ const FRAGMENTO = /* glsl */ `
     vec3 enTinta = mix(papel, tinta, pluma * 0.9);
 
     gl_FragColor = vec4(mix(enTinta, enColor, uColor), 1.0);
+    // Una pieza que se recoge (vCerca) llega a ser más fina que una muestra, y lo que se interpola tan afuera de su
+    // triángulo puede no ser un número: ese píxel saldría negro.
+    if ((floatBitsToUint(gl_FragColor.g) & 0x7f800000u) == 0x7f800000u) gl_FragColor.rgb = medio;
     #include <colorspace_fragment>
   }`
 

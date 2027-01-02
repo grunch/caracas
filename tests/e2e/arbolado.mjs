@@ -8,7 +8,7 @@ import { abrirPagina, argumentosDeChromium, esperarDetalle, ponerCamara, ponerEp
 
 const [url, salida, fijas] = process.argv.slice(2)
 const EPOCAS = [[1, 1772], [2, 1843], [3, 1889], [4, 1911], [5, 1936], [6, 1946]]
-const POR_EPOCA = 3
+const POR_EPOCA = 2
 const SE_LLEGA = [5, 17] // m: a qué distancia del árbol tiene que quedar quien camina hacia él
 await mkdir(salida, { recursive: true })
 const navegador = await chromium.launch({ args: argumentosDeChromium(true) })
