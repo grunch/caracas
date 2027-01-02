@@ -167,7 +167,7 @@ describe('la silueta de los hitos', () => {
     let marcados = 0
     for (let i = 0; i < d.hitos.length; i += 4) {
       const z = d.hitos[i + 2]
-      if (z < ESTATUA_LEJOS) continue
+      if (!(z & ESTATUA_LEJOS)) continue
       marcados++
       expect(z - ESTATUA_LEJOS).toBeLessThan(DETALLE_ZONA)
       expect(d.vidas[i / 2]).toBe(3)
