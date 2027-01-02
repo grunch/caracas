@@ -109,7 +109,13 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params, ampliar = p
       Object.assign(m.uniforms, { uContactos, uCantidadContactos })
     }
     Object.assign(m.uniforms, luz)
-    m.fragmentShader = m.fragmentShader.replace('void main() {', irradiancia(piloto ? superficiesHito : '')+reflejoDeHito+'\nvoid main() {')
+    if(piloto && U.rebote)Object.assign(m.uniforms,U.rebote.uniforms)
+    let fisica=irradiancia(piloto ? superficiesHito : '')
+    if(piloto && U.rebote){
+      fisica=U.rebote.glsl+fisica.replace(/vec3 difusa\s*=/,
+        'if(uColor==1. && uDetalleZona>1.5)cavidad=rebotePlaza(n,cavidad,vMundo,vAlto);\n$&')
+    }
+    m.fragmentShader = m.fragmentShader.replace('void main() {', fisica+reflejoDeHito+'\nvoid main() {')
       .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, `luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),planoVisita(N),${fuerzaDeRelieve('N', 'tono')})`)
   })
   return {

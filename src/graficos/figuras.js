@@ -25,7 +25,8 @@ export function sombraDelPaseo(shader,U) {
     '#include <project_vertex>', /* glsl */ `$&
       mundoActor = (modelMatrix * instanceMatrix * vec4(transformed,1.)).xyz;
     `)
-  shader.fragmentShader=GLSL_SOMBRA+/* glsl */ `
+  if(U.rebote)Object.assign(shader.uniforms,U.rebote.uniforms)
+  shader.fragmentShader=(U.rebote?.glsl??'')+GLSL_SOMBRA+/* glsl */ `
     varying vec3 mundoActor;
     uniform float uDetalleZona, uColor;
   `+shader.fragmentShader.replace('#include <lights_fragment_end>', /* glsl */ `$&
@@ -34,6 +35,7 @@ export function sombraDelPaseo(shader,U) {
       reflectedLight.directDiffuse *= solActor;
       reflectedLight.directSpecular *= solActor;
       reflectedLight.indirectDiffuse *= mix(vec3(.79,.87,.99),vec3(1.),solActor);
+      ${U.rebote?'reflectedLight.indirectDiffuse *= rebotePlaza(inverseTransformDirection(normal,viewMatrix),vec3(1.),mundoActor,1.4);':''}
     }
   `)
 }

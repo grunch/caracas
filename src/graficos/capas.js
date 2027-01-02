@@ -20,7 +20,12 @@ export async function cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, c
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
   const atlas = conAcabados && !conTorre ? atlasDeVisita(liviano || porSoftware, pedirCuadro, luz) : null
-  const valle=luz && ampliar && !porSoftware && params.get('realismo')==='1'
+  const ensayo=luz && ampliar && !porSoftware && params.get('realismo')==='1'
+  if(ensayo && !params.getAll('sinDetalle').includes('rebote')){
+    const m=await import('./rebote-mercado.js').catch(()=>null)
+    if(m)ciudad.U.rebote=m.crearRebote(coords,pedirCuadro,undefined,!params.has('sinToldosRebote'))
+  }
+  const valle=ensayo
     && !params.getAll('sinDetalle').includes('atmosfera')
     ? await import('./cielo-valle.js').catch(()=>null) : null
   if(valle)ciudad.U.uPaseo={value:0}
