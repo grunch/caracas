@@ -7,7 +7,7 @@ import { Vector3 } from 'three'
 /** Hasta cuántos metros llevan ramas los árboles. */
 export const alcanceDeRamaje = liviano => liviano ? 40 : 96
 
-export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-cerca.js'),pedirCuadro}={}) {
+export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-cerca.js')}={}) {
   const {uniforms,vertexShader,fragmentShader}=grupo.material
   const original={uniforms,vertexShader,fragmentShader}
   acabado?.(grupo.material)
@@ -24,7 +24,7 @@ export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-
       if(pedido) pedir().then(async({crearBosqueCerca})=>{
         const quitado=new URLSearchParams(globalThis.location?.search).getAll('sinDetalle').includes('follaje')
         cerca=await crearBosqueCerca({grupo,original,liviano,acabado,conFollaje:!liviano && !quitado})
-        pedirCuadro?.(2)
+        op.pedirCuadro?.(2) // con la cámara quieta nadie más lo pide
       }).catch(error=>console.warn('Sin ramas ni hojas de cerca',error))
     }
     return cuenta

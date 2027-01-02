@@ -108,8 +108,8 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     grupo.actualizar = () => n
     grupo.material.uniforms.uEpocaA = undefined
     const avisos = []
-    ampliarBosque(grupo, false, undefined, { pedirCuadro: () => avisos.push(1), ...opciones })
-    const mirar = (mas) => grupo.actualizar({ camara: new PerspectiveCamera(), altoPx: 800, color: 1, ...mas })
+    ampliarBosque(grupo, false, undefined, opciones)
+    const mirar = (mas) => grupo.actualizar({ camara: new PerspectiveCamera(), altoPx: 800, color: 1, pedirCuadro: () => avisos.push(1), ...mas })
     return { grupo, mirar, avisos, alcance: () => grupo.material.uniforms.uAlcanceCerca.value.toArray(), de: (nombre) => grupo.getObjectByName(nombre) }
   }
 

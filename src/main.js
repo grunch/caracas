@@ -1188,9 +1188,9 @@ if (!alVolver && !gl.isContextLost()) renderer.setAnimationLoop((t) => {
   // vista se mueve, y con él los árboles cambiarían de detalle al empezar y al terminar cada arrastre)
   const { pixelesDeArbol } = detalleDe({ liviano, minimo })
   const altoDeVistaPx = innerHeight * proporcionDePixeles({ dpr: devicePixelRatio, liviano, minimo, captura: params.has('capture') })
-  arboles1946?.actualizar({ camara:camera, epocas:[uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value,uEpocaA.value], color:uColor.value, alturaEn:relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx, pixeles: pixelesDeArbol });
+  arboles1946?.actualizar({ camara:camera, epocas:[uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value,uEpocaA.value], color:uColor.value, alturaEn:relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx, pixeles: pixelesDeArbol, pedirCuadro });
   arboles?.actualizar({
-    camara: camera, color: ciudad.U.uColor.value, alturaEn: relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx, pixeles: pixelesDeArbol,
+    camara: camera, color: ciudad.U.uColor.value, alturaEn: relieve ? alturaDelTerreno : null, altoPx: altoDeVistaPx, pixeles: pixelesDeArbol, pedirCuadro,
     epocas: [uOlaEpoca.value < OLA_EPOCA_MAX_M ? uEpocaDe.value : uEpocaA.value, uEpocaA.value],
   })
   fichas.actualizar() // con la ficha abierta, sigue a la época que llega con la ola
