@@ -57,7 +57,9 @@ try{
     await p.evaluate(t=>window.lab.detalleColonial.fijarTiempo(t),reloj)
     await esperarDetalle(p)
     await p.waitForFunction(()=>window.lab.casasListas && window.lab.acabado.estado.escala===1)
-    await p.waitForFunction(figurasListas,{nombre},{timeout:60000})
+    const opcionesLuz=new URLSearchParams(process.env.PARAMETROS)
+    const rebote=nombre==='mercado' && opcionesLuz.get('realismo')==='1' && !opcionesLuz.getAll('sinDetalle').includes('rebote')
+    await p.waitForFunction(figurasListas,{nombre,rebote},{timeout:60000})
     for(const canal of sondas?canales:['color']){
       const datos=await p.evaluate(async i=>{
         const l=window.lab, r=l.renderer
@@ -77,11 +79,13 @@ try{
             await new Promise(requestAnimationFrame)
           }
           return {posicion:l.camera.position.toArray(),escala:l.acabado.estado.escala,
-            nivel:l.nivelDetalle.efectivo,detalle:l.detallePlaza(),programas:window.piloto?.programas,pases}
+            nivel:l.nivelDetalle.efectivo,detalle:l.detallePlaza(),rebote:l.ciudad.U.rebote?.uniforms.uConRebote.value??0,
+            programas:window.piloto?.programas,pases}
         }finally{r.render=render}
       },canales.indexOf(canal))
       assert.equal(datos.nivel,'alto')
       assert.equal(datos.escala,1)
+      if(rebote)assert.equal(datos.rebote,1,'Falta el rebote de la plaza')
       if(sondas)assert(datos.programas>0,'Falta la sonda de luz física')
       registro.tomas.push({nombre,...escena,reloj,canal,...datos})
       await p.screenshot({path:salida+'/'+nombre+'-'+canal+'.png'})
