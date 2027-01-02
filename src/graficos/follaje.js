@@ -25,7 +25,7 @@ const MECHONES = [17, 9, 11, 8] // por masa, además de los de las puntas de sus
  */
 export const DETALLE_DE_COPA = Object.freeze({
   cerca: Object.freeze({ gajos: 4, medio: 0.176, tronco: 10, maestra: 5, rama: 3, matas: true }),
-  media: Object.freeze({ gajos: 2, medio: 0.247, tronco: 5, maestra: 3, rama: 0, matas: false }),
+  media: Object.freeze({ gajos: 2, medio: 0.23, tronco: 5, maestra: 3, rama: 0, matas: false }),
 })
 const POR_MECHON = 4 // rumbos que se sortean en cada nudo, los mismos en las dos copas: entre mechón y mechón queda el hueco
 const TOPE_Y = 2.72
