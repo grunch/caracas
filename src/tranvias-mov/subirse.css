@@ -1,0 +1,29 @@
+/* El aviso para subirse al tranvía: abajo y al centro, por encima de los botones del mapa. */
+#subirse {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(92vw, 520px);
+  pointer-events: none;
+}
+#subirse[hidden], #subirse [hidden] { display: none }
+#subirse p {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  color: #fff6db;
+  text-shadow: 0 1px 3px #1f180be6, 0 0 10px #1f180bb3;
+}
+#subirse button { position: static; flex: none; width: auto; max-width: none; min-height: 44px; font: inherit; white-space: nowrap; padding: 8px 14px; cursor: pointer; pointer-events: auto }
+#subirse kbd { padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; font: inherit; font-size: .86em }
+/* en una pantalla angosta los botones del mapa van en tres filas */
+@media (max-width: 600px) { #subirse { bottom: calc(190px + env(safe-area-inset-bottom, 0px)) } }
+@media (any-pointer: coarse) and (hover: none) { #subirse kbd { display: none } }

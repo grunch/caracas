@@ -75,9 +75,12 @@ function parrafoDelCoche(traccion, corre) {
       + '(la electrificación es de 1906–1908). Es ilustrativo: un coche estándar de su época, no un vehículo concreto; '
       + 'las medidas, las proporciones y los colores no tienen fuente.'
   }
-  return `${sujeto} un coche de tranvía eléctrico con pértiga. Es ilustrativo: un coche estándar de su época, `
-    + 'no un vehículo concreto; las medidas, las proporciones y los colores no tienen fuente. El hilo solo se dibuja '
-    + 'donde una postal lo muestra; el plano marca la vía, no los postes.'
+  return `${sujeto} un coche eléctrico abierto, de ocho bancos, con pértiga. La forma y el rótulo siguen la foto de `
+    + 'fábrica del n.º 35, pedido a J. G. Brill en 1909 y publicado en Brill Magazine en febrero de 1910, que reproduce '
+    + 'Morrison. Las medidas están estimadas de esa foto. Los colores son ilustrativos: el azul y la madera vienen de una '
+    + 'postal coloreada a mano. La gente es inventada, con ropa como la de las fotos de la línea. El hilo solo se dibuja '
+    + 'donde una postal lo muestra; el plano marca la vía, no los postes. Si caminas por la ciudad, acércate a la vía '
+    + 'para pararlo y subirte.'
 }
 
 function parrafoDelMovimiento() {

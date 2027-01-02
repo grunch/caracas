@@ -2,7 +2,8 @@
  * La capa de los tranvías en movimiento (#735): para la época, los coches de rutasConTranvia, modelos de
  * src/tranvias-mov/modelos.js, movimiento de movimiento.js. Misma ola de época que las vías (MARCOS_TRANVIAS =
  * plaza). Quieto con ?capture/?vitrina/?quieto; sin capa en calidad mínima ni con «reducir movimiento».
- * Tocar lanza `abrirtranvia`. Llega con import() desde main.js.
+ * Tocar lanza `abrirtranvia`. Llega con import() desde main.js. De cerca, el eléctrico cambia al modelo de Blender
+ * (detalle.js), y quien camina puede pararlo y subirse (puerta.js, subirse.js).
  */
 import { Group, InstancedMesh, InstancedBufferAttribute, Matrix4, Vector3, Sphere, Frustum } from 'three'
 import { sueloDeLaHoja } from '../trenes/capa.js'
@@ -12,6 +13,9 @@ import { geometriasDeTranvia, traccionDe } from './modelos.js'
 import { crearMaterialTranvias } from './material.js'
 import { tranviaTocado } from './tocar.js'
 import { contenidoDeTranvia, ID_FICHA_TRANVIA } from './ficha.js'
+import { crearDetalle, metrosVistos } from './detalle.js'
+import { PARADA, arrimar, avanzarReloj, parada, puntoDeLaRuta } from './parada.js'
+import { ofrecerTranvias } from './puerta.js'
 
 export { sueloDeLaHoja }
 
@@ -34,10 +38,11 @@ const suave = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 
 export function crearCapaTranvias({
   coords, suelo = () => 0, U = {}, pedirCuadro = () => {}, quieto = false, minimo = false,
   reducirMovimiento = () => false, pestañaVisible = () => true, reloj = () => performance.now() / 1000,
-  rutasDe = rutasConTranvia, toques = globalThis,
+  rutasDe = rutasConTranvia, toques = globalThis, liviano = false, detalle = crearDetalle({ U, liviano, pedirCuadro }),
 }) {
   const grupo = new Group()
   grupo.name = 'tranvias-mov'
+  grupo.add(detalle.grupo)
   const material = crearMaterialTranvias(U)
   const planes = new Map()
   let epoca = null
@@ -47,6 +52,10 @@ export function crearCapaTranvias({
   let cuadrosPedidos = 0
   let fijadoNuevo = false
   let camaraVista = null
+  let ahora = null // la hora de este cuadro: la misma para quien va a bordo y para dibujar el coche
+  let antesDeAhora = null
+  let llevado = null // la ruta del coche en el que va alguien
+  const propios = new Map() // ruta → el reloj del coche que alguien paró
   const fijados = new Map()
   const frustum = new Frustum()
   const m = new Matrix4()
@@ -99,8 +108,10 @@ export function crearCapaTranvias({
     coche.conVia = centros.every((p) => tieneVia(coche, Math.hypot(p.x, p.z)))
     coche.mundo = coche.estado.vehiculos.map((v, k) => {
       const p = centros[k]
-      const opacidad = v.visible ? v.opacidad : 0
-      return { ...p, y: suelo(p.x, p.z), opacidad, dibujado: coche.conVia && opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
+      const aparece = propios.get(coche.ruta.id)?.aparece ?? 1
+      const aBordo = coche.ruta.id === llevado
+      const opacidad = !v.visible ? 0 : aBordo ? 1 : Math.min(v.opacidad, aparece)
+      return { ...p, y: suelo(p.x, p.z), opacidad, entero: aBordo ? 1 : Math.min(v.borde, aparece), maniobra: v.maniobra, dibujado: coche.conVia && opacidad >= OPACIDAD_MINIMA && sube(p) >= SUBE_MINIMO }
     })
     const vistos = coche.conVia ? coche.mundo.filter((p) => p.opacidad > 0 && sube(p) >= SUBE_MINIMO) : []
     if (!vistos.length) return null
@@ -109,19 +120,33 @@ export function crearCapaTranvias({
     return coche.esfera.set(c, r)
   }
 
+  /** Deja en f, u, s los ejes del vehículo sobre la calle, y devuelve la altura de su centro. */
+  function ejes(v, p, largoM) {
+    const [dx, dz] = [Math.cos(v.rumbo) * largoM / 2, Math.sin(v.rumbo) * largoM / 2]
+    const [ya, yb] = [suelo(p.x + dx, p.z + dz), suelo(p.x - dx, p.z - dz)]
+    f.set(2 * dx, ya - yb, 2 * dz).normalize()
+    s.crossVectors(f, arriba).normalize()
+    u.crossVectors(s, f)
+    return (ya + yb) / 2
+  }
+
   function colocar(coche) {
     for (const { malla, indices, aTren } of coche.mallas) {
+      malla.visible = true
       indices.forEach((k, n) => {
         const v = coche.estado.vehiculos[k]
         const p = coche.mundo[k]
-        const medio = coche.plan.vehiculos[k].largoM / 2
-        const [dx, dz] = [Math.cos(v.rumbo) * medio, Math.sin(v.rumbo) * medio]
-        const [ya, yb] = [suelo(p.x + dx, p.z + dz), suelo(p.x - dx, p.z - dz)]
-        f.set(2 * dx, ya - yb, 2 * dz).normalize()
-        s.crossVectors(f, arriba).normalize()
-        u.crossVectors(s, f)
-        malla.setMatrixAt(n, m.makeBasis(f, u, s).setPosition(p.x, (ya + yb) / 2, p.z))
-        aTren.setXY(n, coche.conVia ? p.opacidad : 0, Math.hypot(p.x, p.z))
+        const y = ejes(v, p, coche.plan.vehiculos[k].largoM)
+        malla.setMatrixAt(n, m.makeBasis(f, u, s).setPosition(p.x, y, p.z))
+        const plaza = Math.hypot(p.x, p.z)
+        if (coche.plan.traccion === 'electrico' && coche.conVia) {
+          const deCerca = detalle.poner({
+            ruta: coche.ruta.id, numero: rutasDe(coche.ruta.epoca).findIndex((r) => r.id === coche.ruta.id), matriz: m, metros: metrosVistos(camaraVista, { ...p, y }),
+            opacidad: p.entero, frente: Math.min(p.entero, p.maniobra), plaza, andado: v.s * (coche.estado.sentido || 1),
+          })
+          malla.visible = !deCerca && coche.ruta.id !== llevado // desde adentro, el sencillo es una caja cerrada
+        }
+        aTren.setXY(n, coche.conVia ? p.opacidad : 0, plaza)
       })
       malla.instanceMatrix.needsUpdate = true
       aTren.needsUpdate = true
@@ -161,6 +186,24 @@ export function crearCapaTranvias({
     return faze ? faze.t0 + faze.duracion / 2 : undefined
   }
 
+  /** La hora de este cuadro; la primera vez que se pide, adelanta los relojes de los coches parados. */
+  function hora() {
+    if (ahora !== null) return ahora
+    ahora = reloj()
+    const dt = antesDeAhora === null ? 0 : ahora - antesDeAhora
+    antesDeAhora = ahora
+    for (const [ruta, r] of propios) propios.set(ruta, avanzarReloj(planes.get(ruta), r, dt))
+    return ahora
+  }
+
+  function estadoDe(coche) {
+    const fijo = segundoFijo(coche)
+    if (fijo !== undefined) return estadoEn(coche.plan, fijo)
+    if (quieto) return coche.enReposo
+    const t = hora()
+    return estadoEn(coche.plan, propios.get(coche.ruta.id)?.tau ?? t)
+  }
+
   function actualizar({ camara, epoca: e }) {
     const ahoraActivo = activo()
     grupo.visible = ahoraActivo
@@ -180,20 +223,23 @@ export function crearCapaTranvias({
     let mover = false
     let salio = false
     let entro = false
-    const t = reloj()
+    detalle.empezar()
+    hora()
     for (const coche of coches) {
       const fijo = segundoFijo(coche)
-      if (fijo !== undefined) coche.estado = estadoEn(coche.plan, fijo)
-      else coche.estado = quieto ? coche.enReposo : estadoEn(coche.plan, t)
+      const esperado = Boolean(propios.get(coche.ruta.id)?.parada) || coche.ruta.id === llevado // alguien cuenta con él, se vea o no
+      coche.estado = estadoDe(coche)
       const esfera = medir(coche)
       const antes = coche.enVista
       coche.enVista = Boolean(esfera) && frustum.intersectsSphere(esfera)
       coche.grupo.visible = coche.enVista
       if (coche.enVista) colocar(coche)
-      if (coche.enVista && !quieto && fijo === undefined) mover = true
+      if ((coche.enVista || esperado) && !quieto && fijo === undefined) mover = true
       if (antes && !coche.enVista) salio = true
       if (!antes && coche.enVista) entro = true
     }
+    detalle.terminar()
+    ahora = null
     const pidio = pestañaVisible() && (mover || salio || entro || fijadoNuevo || ((nueva || reactivada) && coches.some((x) => x.enVista)))
     fijadoNuevo = false
     if (pidio) pedir()
@@ -204,6 +250,63 @@ export function crearCapaTranvias({
     if (t === null || t === undefined) fijados.delete(ruta)
     else fijados.set(ruta, t)
     fijadoNuevo = true
+  }
+
+  // --- para quien camina (subirse.js) ---
+  const electricos = () => (activo() && grupo.visible ? coches.filter((c) => !c.origen && c.conVia && c.plan.traccion === 'electrico') : [])
+
+  /** La pose del coche de esa ruta en este cuadro, o null si ya no está. */
+  function marcoDe(ruta) {
+    const coche = electricos().find((c) => c.ruta.id === ruta)
+    if (!coche) return null
+    const v = estadoDe(coche).vehiculos[0]
+    const p = coords.aMundo(v.x, v.y)
+    const y = ejes(v, p, coche.plan.vehiculos[0].largoM)
+    return { x: p.x, y, z: p.z, rumbo: v.rumbo, f: f.toArray(), u: u.toArray(), s: s.toArray() }
+  }
+
+  /** Los coches que se ven enteros y están a menos de `hasta` metros. */
+  const cochesCerca = ({ x, z }, hasta = 30) => electricos()
+    .filter((c) => c.mundo[0]?.entero > 0.9 && Math.hypot(c.mundo[0].x - x, c.mundo[0].z - z) < hasta)
+    .map((c) => ({ ruta: c.ruta.id, marco: marcoDe(c.ruta.id) }))
+
+  /** La vía más cercana donde el tranvía puede parar: { ruta, dist, x, z, falta }. `falta`: metros para que llegue, si viene. */
+  function viaMasCerca({ x, z }) {
+    if (quieto) return null
+    const [o, uno] = [coords.aMundo(0, 0), coords.aMundo(1, 0)]
+    const q = { x: (x - o.x) / (uno.x - o.x), y: (z - o.z) / (uno.x - o.x) }
+    let mejor = null
+    for (const { plan, ruta } of electricos()) {
+      const v = puntoDeLaRuta(plan, q)
+      if (v.s > plan.largoM - PARADA.borde) continue
+      const r = propios.get(ruta.id)
+      const falta = r?.parada && Math.abs(r.parada.s - v.s) < PARADA.mismaM ? Math.abs(r.parada.s - estadoEn(plan, r.tau).vehiculos[0].s) : null
+      // entre vías que corren juntas, la del coche que ya viene
+      if (!mejor || v.dist + (falta === null ? 2 : 0) < mejor.dist + (mejor.falta === null ? 2 : 0)) mejor = { ...v, ruta: ruta.id, falta }
+    }
+    return mejor && { ruta: mejor.ruta, dist: mejor.dist, s: mejor.s, falta: mejor.falta, ...coords.aMundo(mejor.x, mejor.y) }
+  }
+
+  /** El reloj propio de un coche; si aún no tiene, sale de la hora común en que se lo dibujó por última vez. */
+  const relojDe = (ruta) => propios.get(ruta) ?? { tau: antesDeAhora ?? reloj(), ritmo: 1, aparece: 1, parada: null }
+
+  /** Pide al coche de la vía más cercana que pare donde está quien llama. */
+  function llamar(punto) {
+    const via = viaMasCerca(punto)
+    if (!via) return
+    const plan = planes.get(via.ruta)
+    const r = relojDe(via.ruta)
+    propios.set(via.ruta, parada(plan, arrimar(plan, r, via.s), via.s))
+    fijados.delete(via.ruta)
+    pedir()
+  }
+
+  /** Alguien subió al coche de esa ruta (o bajó, con null): si estaba parado, sale enseguida. */
+  function llevar(ruta) {
+    llevado = ruta
+    if (ruta === null) return
+    const r = relojDe(ruta)
+    propios.set(ruta, { ...r, parada: r.parada?.detenido ? { ...r.parada, espera: PARADA.tomadoS } : null })
   }
 
   const vistaDe = (t) => ({
@@ -259,5 +362,6 @@ export function crearCapaTranvias({
     if (detalle) toques.dispatchEvent(new CustomEvent('abrirtranvia', { detail: detalle }))
   })
 
+  ofrecerTranvias({ coches: cochesCerca, marcoDe, viaCerca: viaMasCerca, llamar, llevar })
   return { grupo, actualizar, estado, fijar, tocar }
 }

@@ -27,7 +27,7 @@ export const VELOCIDADES = congelar({
  * coche. Largos ilustrativos.
  */
 export const TRANVIAS = congelar({
-  nota: 'Composición y largos ilustrativos, sin fuente: un coche genérico de su época, no un vehículo concreto.',
+  nota: 'Composición y largos ilustrativos. El de 1889 es un coche genérico, sin fuente; el eléctrico sigue la foto de fábrica del n.º 35, con el largo estimado de ella (docs/tranvia-modelo.md).',
   holguraM: 0.8,
   animal: { vehiculos: [{ tipo: 'tiro', largoM: 3.2 }, { tipo: 'coche', largoM: 7 }] },
   electrico: { vehiculos: [{ tipo: 'coche', largoM: 8 }] },
@@ -216,6 +216,8 @@ export function estadoEn(plan, t) {
       rumbo: rumbo(plan, s, plan.vehiculos[k].largoM, c.sentido),
       visible: true,
       opacidad,
+      borde,
+      maniobra: c.maniobra,
     })),
   })
 }

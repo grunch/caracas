@@ -921,7 +921,7 @@ function pedirTranviasMov(epoca) {
   if (minimo || sinAnimar.matches || !EPOCAS_CON_TRANVIA.includes(epoca)) return
   tranviasMovPedidos ??= relievePedido.then(() => import('./tranvias-mov/capa.js')).then(({ crearCapaTranvias, sueloDeLaHoja }) => {
     tranviasMov = crearCapaTranvias({
-      coords, U: ciudad.U, pedirCuadro, minimo, suelo: sueloDeLaHoja({ sueloEn, hoja, U: ciudad.U }),
+      coords, U: ciudad.U, pedirCuadro, minimo, liviano, suelo: sueloDeLaHoja({ sueloEn, hoja, U: ciudad.U }),
       quieto: ['capture', 'vitrina', 'quieto'].some((p) => params.has(p)),
       reducirMovimiento: () => sinAnimar.matches, pestañaVisible: () => document.visibilityState === 'visible',
     })
