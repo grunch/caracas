@@ -84,7 +84,7 @@ export const reflejo = /* glsl */ `
     float nl = max(dot(n,solDir),0.);
     float nv = clamp(dot(n,v),.001,1.);
 #ifdef SOMBRAS_PASEO
-    if (es(${MAT.LOSA}.0) && n.y > .9 && uColor == 1.)
+    if ((es(${MAT.LOSA}.0) || es(${MAT.TIERRA_PLAZA}.0)) && n.y > .9 && uColor == 1.)
       sombra = min(sombra,sombraActor(vMundo,solDir,uDetalleZona));
 #endif
     vec3 directa = uLuzSol * nl * sombra;

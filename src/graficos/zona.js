@@ -80,6 +80,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab, despliegue }) {
       }
       centro.y = suelo(centro.x, centro.z)
       cerca = plaza.cuadro({ ...visita, nivel }, posicion, focal)
+      U.rebote?.cuadro(visita,U.uDetalleZona.value>1.5 && Math.hypot(posicion.x,posicion.z)<100)
       return antes !== (U.uDetalleZona.value > 0)
     },
   }
