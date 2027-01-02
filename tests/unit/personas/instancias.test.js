@@ -228,6 +228,11 @@ test('figuras sencillas y articuladas reciben la misma sombra de la calle en Alt
     expect(shader.uniforms.uDetalleZona).toBe(U.uDetalleZona)
     expect(shader.fragmentShader).toContain('uDetalleZona > 1.5 && uColor == 1.')
     expect(shader.fragmentShader).toContain('solEn(mundoActor')
+    if(!simple){
+      const piel=shader.fragmentShader.indexOf('reflectedLight.directDiffuse+=pielPaseoFrag*')
+      expect(piel).toBeGreaterThan(shader.fragmentShader.indexOf('#include <lights_fragment_end>'))
+      expect(piel).toBeLessThan(shader.fragmentShader.indexOf('reflectedLight.directDiffuse *= solActor'))
+    }
     expect(shader.vertexShader).toContain('instanceMatrix * vec4(transformed')
     modelo.liberar()
   }

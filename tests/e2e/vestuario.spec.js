@@ -23,7 +23,7 @@ test('la ola cambia los trajes y el mercado vuelve sin duplicar ocupantes',async
     })
     for(const año of [1772,1843,1889,1911,1936,1946,1889,1843,1772]){
       await ponerEpocaDeToma(p,{año},sitio)
-      // El comprador del primer plano debe superar los 100 px de altura
+      // El comprador del primer plano debe superar los 60 px de altura en Alto
       // también con la rejilla de la muestra y el cupo de SwiftShader.
       const vista=año<1889?{x:-5.5,z:1.5,yaw:.68}:{x:-8.5,z:29,yaw:-.09}
       await ponerCamara(p,{camara:'a-pie',vista})
@@ -32,6 +32,9 @@ test('la ola cambia los trajes y el mercado vuelve sin duplicar ocupantes',async
       const toma=await p.evaluate(()=>{
         const lotes=[]
         window.lab.scene.traverse(m=>{if(m.visible && m.name.startsWith('Paseantes '))lotes.push([m.name,m.count])})
+        // Se crean al ver la primera prenda de cada tipo. Al volver puede
+        // cambiar el orden de creación, pero deben coincidir tipos y cantidades.
+        lotes.sort(([a],[b])=>a.localeCompare(b))
         return {lotes,actores:window.lab.detalleColonial.actores().filter(a=>a.lugar==='plaza').map(a=>[a.id,a.accion??''])}
       })
       vistas.push({año,...toma})
