@@ -825,6 +825,27 @@ Continuación del [cierre de V11](../docs/realismo/estado-produccion.md). Mismo 
 |---|---|---|---|---|
 | T82.V13.1 | Integrar figuras, luz indirecta y superficies del paseo en Alto | T82.V12.6 | La persona de Torre recibe la sombra de la calle, la tierra y la losa se distinguen a pie y se conservan los cupos y las vistas de Bajo | ✅ PR #1269. [Detalle](../docs/realismo/activacion.md) |
 
+## V14 · Calidad gráfica del paseo
+
+[Estudio de Bogotown, cámaras, taller de Blender y criterios de revisión](../docs/realismo/bogotown.md). La primera entrega se juzga caminando en el mercado de 1843 antes de extender el trabajo.
+
+| ID | Tarea | Depende de | Listo cuando | Estado |
+|---|---|---|---|---|
+| T82.V14.0 | Estudiar Bogotown y definir la comparación | T82.V13.1 | Fuentes, escena piloto, alcance y presupuestos documentados | ✅ PR #1270. |
+| T82.V14.1a | Fijar las tomas de referencia y las vistas de diagnóstico | T82.V14.0 | Se reproduce la caminata con igual cámara, reloj y resolución | ⏳ |
+| T82.V14.1b | Unificar cielo, bruma y reflejos | T82.V14.1a | Cal, madera y Ávila conservan detalle bajo el mismo sol | ⏳ |
+| T82.V14.1c | Hornear luz indirecta en la cuadra piloto | T82.V14.1b | El puesto recibe rebote local y la retirada no deja sombras de otra época | ⏳ |
+| T82.V14.1d | Probar penumbra, cuerpos y contacto | T82.V14.1c | Pies y objetos se apoyan sin halos ni rastros en movimiento | ⏳ |
+| T82.V14.2a | Modelar puesto, mercancía y mula en Blender | T82.V14.1a | Dos puestos completos con niveles de detalle y paso libre | ⏳ |
+| T82.V14.2b | Distinguir tierra, lona, mimbre y madera | T82.V14.2a, T82.V14.1d | Escala y rugosidad legibles bajo el toldo y al sol | ⏳ |
+| T82.V14.2c | Integrar dos peatones de época y revisar la escena piloto | T82.V14.2b | Marcha y postura conservadas y revisión visual de la caminata de 20 s | ⏳ |
+| T82.V14.3a | Dar profundidad a los frentes de Torre | T82.V14.2c | Tramo continuo de ambas aceras comprobado en giro lateral | ⏳ |
+| T82.V14.3b | Integrar árboles y mobiliario de la plaza | T82.V14.2c | Contraluz, banco y apoyos revisados sin invadir el mercado | ⏳ |
+| T82.V14.3c | Conservar siluetas al pasar al coche y al valle | T82.V14.3a, T82.V14.3b | Transiciones sin duplicados ni saltos de tono | ⏳ |
+| T82.V14.3d | Extender por zonas en las seis épocas | T82.V14.3c | Referencia y revisión por zona con fuentes y regresiones | ⏳ |
+| T82.V14.4a | Ajustar coste y retirada por familia | T82.V14.3d | Presupuestos, caché, pérdida de contexto y retorno a Bajo comprobados | ⏳ |
+| T82.V14.4b | Validar la publicación gradual | T82.V14.4a | Matriz, serie sostenida, ciclos y comparación visual en producción | ⏳ |
+
 ## Riesgos que el plan vigila
 
 - **Derechos**: nada se publica (T73) sin la revisión del responsable; cada fuente conserva su licencia en `ficha.json`.
