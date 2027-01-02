@@ -29,3 +29,14 @@ test('una descarga pendiente o un lote vacío no certifican la presencia de peat
   visibles[1].count=2
   for(const nombre of ['mercado','torre','banco'])expect(figurasListas({nombre,lab})).toBe(true)
 })
+
+test('se exige el volumen de luz solo en la comparación que lo activa',async()=>{
+  const {figurasListas}=await import('../../tools/piloto-v14.mjs')
+  const uConRebote={value:0}
+  const lab={scene:{traverseVisible:f=>f({name:'Paseantes 1',count:1})},ciudad:{U:{rebote:{uniforms:{uConRebote}}}}}
+  const toma={lab,nombre:'mercado',rebote:true}
+  expect(figurasListas(toma)).toBe(false)
+  expect(figurasListas({...toma,rebote:false})).toBe(true)
+  uConRebote.value=1
+  expect(figurasListas(toma)).toBe(true)
+})
