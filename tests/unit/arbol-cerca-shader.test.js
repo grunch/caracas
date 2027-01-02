@@ -69,6 +69,12 @@ describe('el vértice del árbol que se tiene al lado', () => {
     }
   })
 
+  test('el sorteo que quita piezas es solo de las matas: ningún árbol pierde las hojas', () => {
+    const [, regla] = hojas.match(/if \(([^()]*)\) \{\s*if \(azar\(s \* 1\.8\)/)
+    const seSortea = new Function('aParte', `return ${regla}`)
+    expect([0, 1, 2, 3, 4].filter((parte) => seSortea(parte))).toEqual([3])
+  })
+
   test('los árboles grandes llevan siempre la hoja chica: una hoja no crece con su árbol', () => {
     const [, variedad] = hojas.match(/float variedad = ([^;]*);/)
     const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }

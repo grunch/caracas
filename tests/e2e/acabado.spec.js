@@ -63,14 +63,14 @@ test('el acabado está prendido: la escena pasa por su textura y llega a la pant
   expect(medidas.claro).toBeGreaterThan(150) // la pantalla no queda en negro: el papel del plano llega al canvas
 
   // la luz de la escena y el uniform de los shaders apuntan igual, a 21,7° sobre el horizonte en la visita
-  // física (#1073). La copa y sus ramas reciben el mismo sol que las casas.
+  // física (#1073). La copa recibe el mismo sol que las casas.
   await page.waitForFunction(() => window.lab.arboles)
   const sol = await page.evaluate(() => {
     const { scene, ciudad, arboles } = window.lab
     const luz = scene.children.find((o) => o.isDirectionalLight)
     return {
       luz: luz.position.clone().normalize().toArray(), uniforme: ciudad.U.uSol.value.toArray(),
-      compartido: arboles.material.uniforms.uSol === ciudad.U.uSol, // el de las ramas y las hojas: tests/unit/atlas-visita.test.js
+      compartido: arboles.material.uniforms.uSol === ciudad.U.uSol, // el de las ramas y las hojas: tests/unit/bosque-cerca-eleccion.test.js
     }
   })
   for (let i = 0; i < 3; i++) expect(sol.luz[i]).toBeCloseTo(sol.uniforme[i], 6)

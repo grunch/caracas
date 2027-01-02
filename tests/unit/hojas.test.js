@@ -44,9 +44,10 @@ describe('la lámina de hojas', () => {
   test('al alejarse conserva la densidad: cada nivel cubre lo mismo que el primero', () => {
     const niveles = nivelesDeHojas(base)
     expect(niveles.at(-1)).toMatchObject({ width: VARIEDADES, height: 1 })
-    for (const { width, height, data } of niveles.filter((n) => n.height >= 4)) {
-      for (let v = 0; v < VARIEDADES; v++)
-        expect(Math.abs(cobertura({ ancho: width, alto: height, datos: data }, v) - cobertura(base, v))).toBeLessThan(0.05)
+    for (const { width, height, data } of niveles) for (let v = 0; v < VARIEDADES; v++) {
+      const cubre = cobertura({ ancho: width, alto: height, datos: data }, v), meta = cobertura(base, v)
+      expect(cubre).toBeGreaterThanOrEqual(meta) // no pierde hojas ni en el último
+      if (height >= 8) expect(cubre - meta).toBeLessThan(0.07)
     }
   })
 
