@@ -179,6 +179,7 @@ export function crearMaterialCiudad({
     ...relieve, // tRelieve, uRelieveHoja, uRelieveCelda, uExageracion (ver relieve.js)
     uOla: { value: 0 }, // radio del frente de la ola, en metros
     uAnchoOla: { value: 260 }, // cuánto tarda una casa en subir entera, en metros de frente
+    uHitosEnEscena: { value: new Vector2(0, 0) }, // 1 cuando llegan: (los hitos, los de 1946); los pone src/main.js
     uColor: { value: 0 }, // 0 tinta · 1 color
     uMapa: { value: mapa },
     uSuelo: { value: suelo },
