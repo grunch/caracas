@@ -34,3 +34,14 @@ export function sonda(codigo){
       if(uVistaPiloto==5)return difusa-base*.96*directa*.31831;
       ${fin}`)
 }
+
+// Viaja sola a Playwright. Un lote vacío puede seguir en la escena después
+// de cambiar de año. El valle y vistas auxiliares no exigen un actor cerca.
+export function figurasListas({nombre,lab=window.lab}){
+  if(!['mercado','torre','banco'].includes(nombre))return true
+  let figuras=0
+  lab.scene.traverseVisible(m=>{
+    if(m.name.startsWith('Paseantes '))figuras+=m.count
+  })
+  return figuras>0
+}

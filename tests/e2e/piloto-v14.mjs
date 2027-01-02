@@ -2,7 +2,7 @@
 import {chromium} from 'playwright'
 import {mkdir,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {escenas,ruta,sonda} from '../../tools/piloto-v14.mjs'
+import {escenas,ruta,sonda,figurasListas} from '../../tools/piloto-v14.mjs'
 import {abrirPagina,argumentosDeChromium,prepararSitio,ponerModo,ponerCamara,ponerEpocaDeToma,esperarDetalle} from './capturas-referencia-pagina.mjs'
 
 function instrumentar(sonda){
@@ -57,7 +57,7 @@ try{
     await p.evaluate(t=>window.lab.detalleColonial.fijarTiempo(t),reloj)
     await esperarDetalle(p)
     await p.waitForFunction(()=>window.lab.casasListas && window.lab.acabado.estado.escala===1)
-    await p.waitForTimeout(1200)
+    await p.waitForFunction(figurasListas,{nombre},{timeout:60000})
     for(const canal of sondas?canales:['color']){
       const datos=await p.evaluate(async i=>{
         const l=window.lab, r=l.renderer
