@@ -59,6 +59,7 @@ try {
       localStorage.setItem('caracas:detalle', JSON.stringify({ version: 1, preferencia }))
     }, perfil)
     const sitio = await prepararSitio(p, { url, parametros: '?sinintro', interfaz: true })
+    assert(await p.evaluate(() => window.lab.casasListas), 'las casas no terminaron de cargar')
     sitio.planos = []
     await ponerModo(p, 'color')
     await ponerEpocaDeToma(p, { año: 1911 }, sitio)
