@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { dibujarHojas, nivelesDeHojas, cobertura, LADO_HOJAS, VARIEDADES } from '../../src/graficos/hojas.js'
+import { BORDE_HOJAS, dibujarHojas, nivelesDeHojas, cobertura, LADO_HOJAS, VARIEDADES } from '../../src/graficos/hojas.js'
 
 describe('la lámina de hojas', () => {
   const base = dibujarHojas()
@@ -14,12 +14,13 @@ describe('la lámina de hojas', () => {
     }
   })
 
-  test('el borde de cada celda queda vacío: ninguna hoja se corta ni pasa a la celda vecina', () => {
+  test('fuera de BORDE_HOJAS no hay hoja: recortar ahí la lámina no corta ninguna ni trae la de la celda vecina', () => {
     const { datos, ancho, alto } = base
-    for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) {
-      const u = x % LADO_HOJAS
-      if (y === 0 || y === alto - 1 || u === 0 || u === LADO_HOJAS - 1) expect(datos[(y * ancho + x) * 4 + 3]).toBeLessThan(128)
-    }
+    const afuera = (i) => Math.abs((2 * (i + 0.5)) / LADO_HOJAS - 1) > BORDE_HOJAS
+    let mayor = 0
+    for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) if (afuera(y) || afuera(x % LADO_HOJAS)) mayor = Math.max(mayor, datos[(y * ancho + x) * 4 + 3])
+    expect(mayor).toBeLessThan(128) // 128 es el filo
+    expect(BORDE_HOJAS).toBeLessThan(0.95)
   })
 
   test('al alejarse conserva la densidad: cada nivel cubre lo mismo que el primero', () => {

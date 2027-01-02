@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest'
 import { BROTE, copaDeHojas, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
+import { BORDE_HOJAS } from '../../src/graficos/hojas.js'
 import { crearArboles, SE_RECOGE_DESDE } from '../../src/arboles.js'
 import * as glsl from '../../tools/rendimiento/glsl-min.mjs'
 
@@ -63,6 +64,28 @@ describe('el material de las hojas', () => {
     const despues = materialDeFollaje(material, null).fragmentShader.split('discard').slice(1).join('')
     expect(despues).not.toBe('')
     expect(despues).not.toMatch(/dFdx|dFdy|fwidth/)
+  })
+
+  test('las láminas van recortadas a donde hay hojas y de afuera hacia adentro: las de adelante tapan a las demás', () => {
+    const { index, attributes: { aParte, aRama, uv } } = copaDeHojas()
+    const medio = [0, 1.75, 0], lejanias = []
+    for (let k = 0; k < index.count; k += 6) {
+      const i = index.getX(k)
+      if (aParte.getX(i) !== PARTE.HOJAS) continue
+      lejanias.push(Math.hypot(aRama.getX(i) - medio[0], aRama.getY(i) - medio[1], aRama.getZ(i) - medio[2]))
+    }
+    expect(lejanias.length).toBeGreaterThan(250)
+    expect(lejanias).toEqual([...lejanias].sort((x, y) => y - x))
+    for (let i = 0; i < uv.count; i++) if (aParte.getX(i) === PARTE.HOJAS) for (const t of [uv.getX(i), uv.getY(i)])
+      expect(Math.abs(2 * t - 1)).toBeCloseTo(BORDE_HOJAS, 5)
+  })
+
+  test('el sol de las hojas se lee en cada vértice y no en cada píxel: la copa tiene muchas capas', () => {
+    const { vertexShader, fragmentShader } = materialDeFollaje(material, null)
+    expect(vertexShader).toContain('vSol = aParte > 3.5 ? solEn(vMundo + uSol * radio, uSol) : 1.;')
+    expect(vertexShader).toContain('float solEn(vec3 mundo, vec3 N)')
+    expect(vertexShader).not.toContain('gl_FragCoord')
+    expect(fragmentShader).toContain('if (esHoja) sol = vSol;')
   })
 
   test('al acercarse, primero brotan las hojas y después se recogen las masas: la copa no se desinfla', () => {

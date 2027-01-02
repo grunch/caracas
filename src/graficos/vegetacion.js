@@ -4,7 +4,7 @@
  */
 import { Vector3 } from 'three'
 
-/** Hasta cuántos metros llevan ramas los árboles. */
+/** Hasta cuántos metros llevan ramas los árboles. La caja de un grupo mide 2 km: más alto que esto sobre el suelo no hay uno a tiro. */
 export const alcanceDeRamaje = liviano => liviano ? 40 : 96
 
 export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-cerca.js')}={}) {
@@ -18,12 +18,12 @@ export function ampliarBosque(grupo,liviano,acabado,{pedir=()=>import('./bosque-
     if(cerca) cerca.actualizar(op)
     else if(!pedido && op.color===1) {
       ojo.setFromMatrixPosition(op.camara.matrixWorld)
-      pedido=grupo.userData.grupos.some(({cerca:{visible},caja:b})=>visible && ojo.x>b.x0-alcance && ojo.x<b.x1+alcance &&
+      pedido=ojo.y-(op.alturaEn?.(ojo.x,ojo.z)??0)<1.5*alcance && grupo.userData.grupos.some(({cerca:{visible},caja:b})=>visible && ojo.x>b.x0-alcance && ojo.x<b.x1+alcance &&
         ojo.z>b.z0-alcance && ojo.z<b.z1+alcance && ojo.y<b.y1+alcance)
       // Sin el módulo (una descarga fallida) queda la copa de siempre.
-      if(pedido) pedir().then(async({crearBosqueCerca})=>{
+      if(pedido) pedir().then(({crearBosqueCerca})=>{
         const quitado=new URLSearchParams(globalThis.location?.search).getAll('sinDetalle').includes('follaje')
-        cerca=await crearBosqueCerca({grupo,original,liviano,acabado,conFollaje:!liviano && !quitado})
+        cerca=crearBosqueCerca({grupo,original,liviano,acabado,conFollaje:!liviano && !quitado})
         op.pedirCuadro?.(2) // con la cámara quieta nadie más lo pide
       }).catch(error=>console.warn('Sin ramas ni hojas de cerca',error))
     }

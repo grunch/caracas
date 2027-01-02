@@ -35,7 +35,8 @@ const hitos = /* glsl */ `
   if (es(${MAT.FRONDAS}.)) celdaVisita = 4.;
   if (celdaVisita >= 0.) enColor = mix(enColor, detalleVisita(enColor,celdaVisita,vMundo,N,V,uSol,sol), ${fuerzaDeRelieve('N', 'tono')});
 `
-const bosque = 'enColor = detalleVisita(enColor,vParte == 1. ? 2. : 4.,vMundo,N,V,uSol,clamp(luz,0.,1.));'
+// las hojas recortadas (4) traen su propia lámina, y son muchas capas
+const bosque = 'if (vParte < 3.5) enColor = detalleVisita(enColor,vParte == 1. ? 2. : 4.,vMundo,N,V,uSol,clamp(luz,0.,1.));'
 
 export function atlasDeVisita(liviano, pedirCuadro, luz = null) {
   const fisica = !!luz

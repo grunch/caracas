@@ -3,14 +3,18 @@ import { Group, Matrix4, PerspectiveCamera, InstancedMesh, InstancedBufferAttrib
 import { ampliarBosque } from '../../src/graficos/vegetacion.js'
 import * as bosqueCerca from '../../src/graficos/bosque-cerca.js'
 import { crearArboles } from '../../src/arboles.js'
+import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
 
-const llego = ({ avisos }) => vi.waitFor(() => expect(avisos).toHaveLength(1), { timeout: 4000 })
+/** Espera el módulo y las hojas mirando, como hace el visor: cada aviso pide otro cuadro. */
+const esperarHojas = (b) => vi.waitFor(() => { b.mirar(); expect(b.de('follaje')).toBeDefined() }, { timeout: 4000 })
+/** Lo mismo, y el renderizador ya dibujó un cuadro con ellas. */
+const llego = async (b) => { await esperarHojas(b); b.de('follaje').onBeforeRender() }
 const { alcanceDeFollaje, crearBosqueCerca, FOLLAJE, ramaje } = bosqueCerca
 
 /** Como lo monta ampliarBosque, sin esperar la descarga. */
 async function conRamaje(grupo, liviano) {
   const antes = grupo.actualizar
-  const cerca = await crearBosqueCerca({ grupo, original: grupo.material, liviano, conFollaje: false })
+  const cerca = crearBosqueCerca({ grupo, original: grupo.material, liviano, conFollaje: false })
   grupo.actualizar = (op) => { const cuenta = antes(op); cerca.actualizar(op); return cuenta }
 }
 
@@ -97,7 +101,7 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(entero).toBeLessThan(alcance)
   })
 
-  function bosque(distancias, opciones) {
+  function bosque(distancias, opciones, acabado) {
     const n = distancias.length
     const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
     const cerca = new InstancedMesh(new BoxGeometry(), grupo.material, n)
@@ -108,7 +112,7 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     grupo.actualizar = () => n
     grupo.material.uniforms.uEpocaA = undefined
     const avisos = []
-    ampliarBosque(grupo, false, undefined, opciones)
+    ampliarBosque(grupo, false, acabado, opciones)
     const mirar = (mas) => grupo.actualizar({ camara: new PerspectiveCamera(), altoPx: 800, color: 1, pedirCuadro: () => avisos.push(1), ...mas })
     return { grupo, mirar, avisos, alcance: () => grupo.material.uniforms.uAlcanceCerca.value.toArray(), de: (nombre) => grupo.getObjectByName(nombre) }
   }
@@ -123,7 +127,7 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     b.mirar(); b.mirar()
     await llego(b)
     expect(pedidos).toBe(1)
-    expect(b.avisos).toHaveLength(1)
+    expect(b.avisos).toHaveLength(2) // uno al llegar las ramas y otro con las hojas: con la cámara quieta nadie más pide el cuadro
     b.mirar()
     expect(b.de('follaje').count).toBe(2)
     expect(b.de('follaje').visible).toBe(true)
@@ -186,14 +190,69 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(a.geometry.attributes.aArbol).not.toBe(c.geometry.attributes.aArbol)
   })
 
-  test('si las hojas no se pueden armar, quedan las ramas', async () => {
+  test('si las hojas no se pueden armar, quedan las ramas y no se insiste', async () => {
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
-    await crearBosqueCerca({ grupo, original: { uniforms: {}, vertexShader: 'void main() {}', fragmentShader: '' }, liviano: false })
-    expect(grupo.getObjectByName('ramaje')).toBeDefined()
-    expect(grupo.getObjectByName('follaje')).toBeUndefined()
+    const b = bosque([8], { pedir: async () => ({ crearBosqueCerca: (op) => crearBosqueCerca({ ...op, original: { uniforms: {}, vertexShader: 'void main() {}', fragmentShader: '' } }) }) })
+    await vi.waitFor(() => { b.mirar(); expect(aviso).toHaveBeenCalled() }, { timeout: 4000 })
+    b.mirar(); b.mirar()
+    expect(b.de('ramaje').count).toBe(1)
+    expect(b.de('follaje')).toBeUndefined()
+    expect(b.alcance()).toEqual([0, 0])
     expect(aviso).toHaveBeenCalledOnce()
     aviso.mockRestore()
+  })
+
+  test('las hojas reciben el mismo acabado que la copa y el tronco, sin leer el atlas en cada lámina', async () => {
+    const atlas = atlasDeVisita(true, () => {})
+    const b = bosque([8], { pedir: async () => bosqueCerca }, atlas.bosque)
+    await llego(b)
+    const { material } = b.grupo
+    for (const nombre of ['ramaje', 'follaje']) {
+      const m = b.de(nombre).material
+      expect(m.fragmentShader).toMatch(/vec3 verde\s*=[\s\S]*if \(vParte < 3\.5\) enColor\s*=\s*detalleVisita[\s\S]*gl_FragColor/)
+      expect(m.uniforms.uAtlasVisita).toBe(material.uniforms.uAtlasVisita)
+      expect(m.uniforms.uSol).toBe(material.uniforms.uSol)
+      expect(m.fragmentShader.match(/uniform sampler2D uAtlasVisita/g)).toHaveLength(1)
+    }
+  })
+
+  test('desde lo alto no se pide nada aunque el ojo esté dentro de la caja de la baldosa, que mide 2 km', async () => {
+    let pedidos = 0
+    const b = bosque([8, 30], { pedir: async () => { pedidos++; return bosqueCerca } })
+    b.grupo.userData.grupos[0].caja.y1 = 400
+    const alto = new PerspectiveCamera()
+    alto.position.set(0, 200, 0)
+    alto.updateMatrixWorld()
+    b.mirar({ camara: alto })
+    expect(pedidos).toBe(0)
+    b.mirar({ camara: alto, alturaEn: () => 190 }) // sobre una loma, a 10 m del suelo
+    expect(pedidos).toBe(1)
+  })
+
+  test('con «Bajo» elegido a mano quedan las ramas; las hojas ni se arman hasta que se sube', async () => {
+    const b = bosque([8, 30], { pedir: async () => bosqueCerca })
+    await vi.waitFor(() => { b.mirar({ hojas: false }); expect(b.de('ramaje')).toBeDefined() }, { timeout: 4000 })
+    await new Promise((r) => setTimeout(r, 50))
+    b.mirar({ hojas: false })
+    expect(b.de('follaje')).toBeUndefined()
+    expect(b.de('ramaje').count).toBe(2)
+    await llego(b)
+    b.mirar()
+    expect(b.de('follaje').count).toBe(2)
+    b.mirar({ hojas: false })
+    expect(b.de('follaje').visible).toBe(false)
+    expect(b.alcance()).toEqual([0, 0])
+    expect(b.de('ramaje').count).toBe(2)
+  })
+
+  test('el programa de las hojas se compila al llegar, con un cuadro que no dibuja ninguna, y no al alcanzar un árbol', async () => {
+    const b = bosque([60], { pedir: async () => bosqueCerca })
+    await esperarHojas(b)
+    b.mirar()
+    expect(b.de('follaje')).toMatchObject({ visible: true, count: 0 })
+    b.de('follaje').onBeforeRender()
+    b.mirar()
+    expect(b.de('follaje').visible).toBe(false)
   })
 
   test('si la descarga falla queda la copa de siempre, sin encoger, y no se insiste', async () => {

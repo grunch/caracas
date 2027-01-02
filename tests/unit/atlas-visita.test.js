@@ -70,22 +70,6 @@ test('la tierra envuelve sin junta y evita surcos regulares entre los toldos', a
   atlas.dispose()
 })
 
-test('las hojas reciben el mismo acabado que la copa y el tronco', async () => {
-  const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
-  const atlas = atlasDeVisita(true, () => {})
-  const { uniforms, vertexShader, fragmentShader } = grupo.material
-  ampliarBosque(grupo, true, atlas.bosque)
-  await crearBosqueCerca({ grupo, original: { uniforms, vertexShader, fragmentShader }, acabado: atlas.bosque, conFollaje: true })
-  expect(grupo.material.fragmentShader).toContain('enColor = detalleVisita')
-  for (const nombre of ['ramaje', 'follaje']) {
-    const hojas = grupo.getObjectByName(nombre).material
-    expect(hojas.fragmentShader).toMatch(/vec3 verde\s*=[\s\S]*enColor\s*=\s*detalleVisita[\s\S]*gl_FragColor/)
-    expect(hojas.uniforms.uAtlasVisita).toBe(grupo.material.uniforms.uAtlasVisita)
-    expect(hojas.uniforms.uSol).toBe(grupo.material.uniforms.uSol)
-    expect(hojas.fragmentShader.match(/uniform sampler2D uAtlasVisita/g)).toHaveLength(1)
-  }
-})
-
 test('el perfil físico mide los motivos en pantalla y mantiene una banda de histéresis', async () => {
   const atlas = atlasDeVisita(true, () => {}, true)
   const vista = px => atlas.actualizar(500,true,{ fov: 90, zoom: 1 },100*px)

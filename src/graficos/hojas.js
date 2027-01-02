@@ -7,8 +7,10 @@ import { DataTexture, LinearFilter, LinearMipmapLinearFilter } from 'three'
 
 export const LADO_HOJAS = 256
 export const VARIEDADES = 2
+const HOJAS_POR_TAREA = 24
 const FILO_PX = 5 // cuántos píxeles tarda la distancia en ir del filo a 0 o a 1
-const MARGEN = 0.94 // del semilado: ninguna hoja llega al borde de su celda
+const MARGEN = 0.94 // del semilado: la hoja que no cabe no se dibuja
+export const BORDE_HOJAS = 0.9 // del semilado: más afuera la celda está vacía
 
 export function sorteo(semilla) {
   return () => ((semilla = (Math.imul(semilla, 1664525) + 1013904223) >>> 0) / 4294967296)
@@ -27,8 +29,9 @@ function hoja(datos, celda, { x, y, a, largo, ancho, tono }) {
     const t = (u * c + v * s) / largo, lado = v * c - u * s
     // más ancha cerca del pecíolo y en punta al final
     const dentro = Math.max(0, Math.min(1, t))
-    const media = ancho * Math.sin(Math.PI * dentro ** 0.78) ** 0.85
     const fuera = Math.max(0, -t, t - 1) * largo
+    if (Math.abs(lado) + fuera > ancho + FILO_PX / mitad) continue // ahí no llega ni el borde
+    const media = ancho * Math.sin(Math.PI * dentro ** 0.78) ** 0.85
     const filo = 0.5 + ((media - Math.abs(lado) - fuera) * mitad) / (2 * FILO_PX)
     const o = (j * LADO_HOJAS * VARIEDADES + celda * LADO_HOJAS + i) * 4
     const alfa = Math.round(255 * Math.max(0, Math.min(1, filo)))
@@ -51,8 +54,8 @@ function hoja(datos, celda, { x, y, a, largo, ancho, tono }) {
 const cabe = ({ x, y, a, largo, ancho }) =>
   Math.max(Math.abs(x + largo * Math.cos(a)), Math.abs(y + largo * Math.sin(a)), Math.abs(x), Math.abs(y)) + ancho < MARGEN
 
-/** Ramitas desde el centro con hojas alternas (`ancha`) o enfrentadas y chicas (compuesta). */
-function ramillete(datos, celda, { ramas, pares, largo, ancho, abre, semilla, alcance }) {
+/** Ramitas desde el centro con hojas enfrentadas: pocas y anchas, o muchas y chicas. Cede el hilo cada tantas hojas. */
+function* ramillete(datos, celda, { ramas, pares, largo, ancho, abre, semilla, alcance }) {
   const azar = sorteo(semilla)
   const hojas = []
   for (let r = 0; r < ramas; r++) {
@@ -70,7 +73,10 @@ function ramillete(datos, celda, { ramas, pares, largo, ancho, abre, semilla, al
     }
     hojas.push({ x: fin * Math.cos(rumbo + curva), y: fin * Math.sin(rumbo + curva), a: rumbo + curva, largo: 0.75 * largo, ancho: 0.85 * ancho, tono: azar() })
   }
-  for (const h of hojas) if (cabe(h)) hoja(datos, celda, h)
+  for (const [k, h] of hojas.filter(cabe).entries()) {
+    if (k && k % HOJAS_POR_TAREA === 0) yield
+    hoja(datos, celda, h)
+  }
 }
 
 /** Corre entero un generador de tareas por trozos y devuelve su resultado. */
@@ -86,10 +92,10 @@ export const dibujarHojas = () => deUnaVez(dibujando())
 function* dibujando() {
   const ancho = LADO_HOJAS * VARIEDADES, alto = LADO_HOJAS
   const datos = new Uint8Array(ancho * alto * 4)
-  for (let o = 0; o < datos.length; o += 4) datos.set([120, 128, 128, 0], o)
-  ramillete(datos, 0, { ramas: 8, pares: 5, largo: 0.35, ancho: 0.072, abre: 0.95, alcance: 0.72, semilla: 1874 })
+  new Uint32Array(datos.buffer).fill(0x00808078) // tono 120, hoja y pliegue a medias, sin cubrir
+  yield* ramillete(datos, 0, { ramas: 8, pares: 5, largo: 0.35, ancho: 0.072, abre: 0.95, alcance: 0.72, semilla: 1874 })
   yield
-  ramillete(datos, 1, { ramas: 10, pares: 10, largo: 0.18, ancho: 0.04, abre: 1.2, alcance: 0.84, semilla: 1936 })
+  yield* ramillete(datos, 1, { ramas: 10, pares: 10, largo: 0.18, ancho: 0.04, abre: 1.2, alcance: 0.84, semilla: 1936 })
   return { ancho, alto, datos }
 }
 

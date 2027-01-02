@@ -6,7 +6,8 @@
  * Llega aparte, con src/graficos/bosque-cerca.js.
  */
 import { BufferGeometry, CustomBlending, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute, InstancedMesh, OneFactor, ShaderMaterial, Vector3, ZeroFactor } from 'three'
-import { sorteo, texturaDeHojas, VARIEDADES } from './hojas.js'
+import { GLSL_SOMBRA } from '../shader/sombra.js'
+import { BORDE_HOJAS, sorteo, texturaDeHojas, VARIEDADES } from './hojas.js'
 
 export const PARTE = Object.freeze({ MADERA: 1, MATAS: 3, HOJAS: 4 })
 /** Cuánto crece una pieza con la cercanía (cercaDe, 0…1) y cuánto puede demorarse un ramillete. */
@@ -77,7 +78,7 @@ export function copaDeHojas() {
     for (const q of [0, 2, 4]) indices.push(inicio + q, inicio + q + 1, inicio + q + 2, inicio + q + 1, inicio + q + 3, inicio + q + 2)
   }
 
-  const ejeU = V(0, 0, 0), ejeV = V(0, 0, 0)
+  const ejeU = V(0, 0, 0), ejeV = V(0, 0, 0), medioDeCopa = V(0, 1.75, 0), laminas = []
   function ramillete(centro, radial, masa) {
     const medio = TAMAÑO * (0.8 + 0.4 * azar())
     const llano = V(azar() - 0.5, azar() - 0.5, azar() - 0.5).multiplyScalar(1.5).add(radial).add(V(0, 0.3, 0)).normalize()
@@ -94,12 +95,12 @@ export function copaDeHojas() {
     const cima = centro.y + Math.abs(u.y) + Math.abs(v.y)
     if (cima > TOPE_Y) centro.y -= cima - TOPE_Y
     const inicio = parte.length
-    for (const [i, j] of esquinas) {
+    for (const [i, j] of esquinas.map((e) => e.map((t) => t * BORDE_HOJAS))) {
       const p = centro.clone().addScaledVector(u, i).addScaledVector(v, j)
       const n = p.clone().sub(masa.centro).divide(V(masa.r, masa.alto, masa.r)).normalize().addScaledVector(llano, 0.4)
       vertice(p, n, PARTE.HOJAS, centro, (i + 1) / 2, (j + 1) / 2)
     }
-    indices.push(inicio, inicio + 1, inicio + 2, inicio, inicio + 2, inicio + 3)
+    laminas.push({ lejos: centro.distanceTo(medioDeCopa), tris: [inicio, inicio + 1, inicio + 2, inicio, inicio + 2, inicio + 3] })
   }
   MASAS.forEach((masa, m) => {
     for (let k = 0; k < RAMILLETES[m]; k++) {
@@ -115,6 +116,8 @@ export function copaDeHojas() {
     }
   })
   ramillete(V(0, 2.56, 0), V(0, 1, 0), MASAS[0]) // donde se para la guacamaya
+  // de afuera hacia adentro: las de adelante tapan a las demás antes de que se pinten
+  for (const { tris } of laminas.sort((a, b) => b.lejos - a.lejos)) indices.push(...tris)
 
   const g = new BufferGeometry()
   g.setAttribute('position', new Float32BufferAttribute(pos, 3))
@@ -137,6 +140,10 @@ function cambiar(codigo, pares) {
   }, codigo)
 }
 
+// solEn también en el vértice: la copa tiene una docena de capas, y leer el mapa en cada píxel de cada una costaba más que
+// el árbol entero de antes (el rayado en tinta, que mira el píxel, se queda en el fragmento)
+const SOL_EN_EL_VERTICE = GLSL_SOMBRA.slice(0, GLSL_SOMBRA.indexOf('float rayadoSombra'))
+
 /** El material de los árboles de src/arboles.js, con las hojas recortadas, el contraluz y la corteza. */
 export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tHojas) {
   return new ShaderMaterial({
@@ -144,16 +151,19 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
     // la cobertura reparte las muestras del borde de cada hoja; el alfa del cuadro queda como estaba
     alphaToCoverage: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     vertexShader: cambiar(vertexShader, [
-      ['void main() {', /* glsl */ `attribute vec3 aRama; varying vec2 vHoja; varying float vRadio;
+      ['void main() {', /* glsl */ `attribute vec3 aRama; varying vec2 vHoja; varying float vSol;
+  ${SOL_EN_EL_VERTICE}
   void main() {`],
       ['p -= n * vCerca * (aParte < .5 ? .56 : .06);', /* glsl */ `// la madera y las matas crecen parejas desde su eje; las hojas, cada ramillete a su tiempo
     float brota = clamp(cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} * azar(aRama.x * 7. + aRama.z * 3. + s) : 0.), 0., 1.);
     p = aRama + (p - aRama) * brota;
-    vHoja = vec2((uv.x + floor(azar(s * 2.7) * ${VARIEDADES}.)) / ${VARIEDADES}., uv.y);
-    vRadio = radio;`],
+    vHoja = vec2((uv.x + floor(azar(s * 2.7) * ${VARIEDADES}.)) / ${VARIEDADES}., uv.y);`],
+      ['vParte = aParte;', /* glsl */ `vParte = aParte;
+    // la copa no se tapa a sí misma con su sombra simple: se mira el mapa al salir de ella
+    vSol = aParte > 3.5 ? solEn(vMundo + uSol * radio, uSol) : 1.;`],
     ]),
     fragmentShader: cambiar(fragmentShader, [
-      ['void main() {', /* glsl */ `uniform sampler2D tHojas; varying vec2 vHoja; varying float vRadio;
+      ['void main() {', /* glsl */ `uniform sampler2D tHojas; varying vec2 vHoja; varying float vSol;
   void main() {
     vec4 lamina = texture2D(tHojas, vHoja);
     bool esHoja = vParte > 3.5;
@@ -169,8 +179,9 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
       ['float sol = solEn(vMundo, normalize(N + 1.5 * uSol));', /* glsl */ `if (esHoja) {
       N = normalize(N + alLado / max(length(alLado), 1e-12) * (lamina.b - .5) * .7 + (lamina.g - .5) * vec3(.5, .2, -.5));
     }
-    // la copa no se tapa a sí misma con su sombra simple: se mira el mapa al salir de ella
-    float sol = esHoja ? solEn(vMundo + uSol * vRadio, uSol) : solEn(vMundo, normalize(N + 1.5 * uSol));`],
+    float sol;
+    if (esHoja) sol = vSol;
+    else sol = solEn(vMundo, normalize(N + 1.5 * uSol));`],
       ['vec3 enColor = vParte == 1. ? madera : verde;', /* glsl */ `if (esHoja) {
       verde *= (.62 + .76 * lamina.r) * (.8 + .4 * lamina.g);
       verde = mix(verde, verde * vec3(1.28, 1.08, .62), .6 * smoothstep(.72, 1., lamina.g));
