@@ -41,10 +41,11 @@ export function escaparate(caja,{x,paso,altoPiso,semilla,i}) {
   caja('ribete',x+ancho/2-.1,techo+.45,.3,.1,.052,.62,hierro,true)
 }
 
-function mercado(p,liviano,taller) {
+function mercado(p,liviano,taller,parte) {
   for(const [k,{x,z}] of puestos.entries()) {
-    const i=taller?puestosPiloto.indexOf(puestos[k]):-1
-    if(i>=0){
+    const i=puestosPiloto.indexOf(puestos[k])
+    if(parte==='resto' && i>=0 || parte==='pareja' && i<0)continue
+    if(taller && i>=0){
       armarPuesto(p.en(x,0,z,i===0?Math.PI:0),taller,1-i)
       continue
     }
@@ -124,14 +125,14 @@ export const zonas=[
   {nombre:'La Pastora',x:a[0],y:a[1],eje:[b[0]-a[0],b[1]-a[1]],nace:5},
 ]
 
-export function mobiliario(coords,zona,epoca,liviano=false,taller=null) {
+export function mobiliario(coords,zona,epoca,liviano=false,taller=null,parte='todos') {
   const lienzo=crearLienzo(), antigua=epoca<3
   if(epoca>=zona.nace){
     const plaza=zona===zonas[0]
     const p=lienzo.hito({origen:coords.aMundo(zona.x,zona.y),eje:zona.eje,
       nace:plaza?(antigua?1:3):zona.nace,muere:plaza&&antigua?3:0})
     if(!plaza) tendido(p.sobreTerreno())
-    else (antigua?mercado:jardin)(p.en(0,.25,0).siguiendo(),liviano,taller)
+    else (antigua?mercado:jardin)(p.en(0,.25,0).siguiendo(),liviano,taller,parte)
   }
   return lienzo.datos()
 }
@@ -139,7 +140,7 @@ export function mobiliario(coords,zona,epoca,liviano=false,taller=null) {
 export function crearMobiliario(grupo,{coords,U,liviano,params,pedirCuadro,ampliar}) {
   const taller=ampliar && !liviano && params?.get('realismo')==='1' && !params.getAll('sinDetalle').includes('puestos')
     ? crearTaller(U,pedirCuadro) : null
-  let montaje=null
+  let montaje=null, pareja=null
   const material=crearMaterialHitos({U}), sombra=crearMaterialSombraHitos(material)
   const activos=new Map()
   function quitar(zona) {
@@ -148,6 +149,26 @@ export function crearMobiliario(grupo,{coords,U,liviano,params,pedirCuadro,ampli
     m.geometry.dispose()
     activos.delete(zona)
   }
+  function poner(datos,nombre,epoca){
+    const m=new Mesh(geometriaHitos(datos),material)
+    m.name=nombre
+    m.frustumCulled=false
+    m.castShadow=true
+    m.customDepthMaterial=sombra
+    m.userData.epoca=epoca
+    grupo.add(m)
+    return m
+  }
+  function retirarPareja(){
+    if(!pareja)return
+    grupo.remove(pareja)
+    pareja.geometry.dispose()
+    pareja=null
+    montaje=null
+    U.recuas?.liberar()
+    U.recuas=null
+    U.uPuestos.value=0
+  }
   return {
     actualizar(ojo,epoca) {
       let cambio=false
@@ -155,30 +176,38 @@ export function crearMobiliario(grupo,{coords,U,liviano,params,pedirCuadro,ampli
         const {x,z}=coords.aMundo(zona.x,zona.y)
         const anterior=activos.get(zona)
         const nuevo=zona===zonas[0] && taller ? taller.actualizar(ojo,epoca) : null
-        const sustituir=zona===zonas[0] && nuevo!==montaje
+        const separar=taller && zona===zonas[0] && epoca===2
         const cerca=epoca>=zona.nace && Math.hypot(x-ojo.x,z-ojo.z,Math.max(0,Math.abs(ojo.y)-60)) < (liviano?85:155)+(anterior?10:0)
-        if(anterior && (sustituir || !cerca || anterior.userData.epoca!==epoca)) { quitar(zona); cambio=true }
-        if(sustituir){
-          montaje=nuevo
-          U.recuas?.liberar()
-          U.recuas=nuevo?recuas(grupo,U,nuevo.modelos,nuevo.fino):null
-          U.uPuestos.value=Number(!!nuevo)
+        if(anterior && (!cerca || anterior.userData.epoca!==epoca)){
+          if(zona===zonas[0])retirarPareja()
+          quitar(zona)
+          cambio=true
         }
-        if(!cerca || activos.has(zona)) continue
-        const m=new Mesh(geometriaHitos(mobiliario(coords,zona,epoca,liviano,nuevo)),material)
-        m.name=zona.nombre+' · mobiliario'
-        m.frustumCulled=false
-        m.castShadow=true
-        m.customDepthMaterial=sombra
-        m.userData.epoca=epoca
-        if(nuevo)m.userData.detalleZona={}
-        grupo.add(m)
-        activos.set(zona,m)
-        cambio=true
+        if(!cerca)continue
+        if(!activos.has(zona)){
+          const datos=mobiliario(coords,zona,epoca,liviano,null,separar?'resto':'todos')
+          const m=poner(datos,zona.nombre+' · mobiliario',epoca)
+          activos.set(zona,m)
+          cambio=true
+        }
+        // Los otros 46 puestos conservan su malla al entrar y salir del taller.
+        if(separar && (!pareja || montaje!==nuevo)){
+          retirarPareja()
+          montaje=nuevo
+          pareja=poner(mobiliario(coords,zona,epoca,false,nuevo,'pareja'),'Pareja del mercado',epoca)
+          const fijo=activos.get(zona)
+          if(nuevo){
+            fijo.userData.detalleZona=pareja.userData.detalleZona={}
+            U.recuas=recuas(grupo,U,nuevo.modelos,nuevo.fino)
+            U.uPuestos.value=1
+          }else delete fijo.userData.detalleZona
+          cambio=true
+        }
       }
       return cambio
     },
     liberar(){
+      retirarPareja()
       taller?.liberar()
       for(const zona of activos.keys()) quitar(zona)
       material.dispose()

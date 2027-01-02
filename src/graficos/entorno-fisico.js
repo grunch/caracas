@@ -1,3 +1,4 @@
+import {darTextura} from './superficies/fibras.js'
 import {penumbra,sombrasDeCalle} from './penumbra.js'
 import { coberturaEpocas } from './despliegue.js'
 import { extenderFirme } from './superficies/red.js'
@@ -116,6 +117,10 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params, ampliar = p
     if(piloto && U.rebote){
       fisica=U.rebote.glsl+fisica.replace(/vec3 difusa\s*=/,
         'if(uColor==1. && uDetalleZona>1.5)cavidad=rebotePlaza(n,cavidad,vMundo,vAlto);\n$&')
+    }
+    if(piloto && ampliar && params.get('realismo')==='1' && !params.getAll('sinDetalle').includes('fibras')){
+      m.defines.FIBRAS_MERCADO=1
+      fisica=darTextura(fisica)
     }
     if(sombras)fisica=fisica.replace('vec3 luzSuperficie(',penumbra+'\nvec3 luzSuperficie(')
     m.fragmentShader = m.fragmentShader.replace('void main() {', fisica+reflejoDeHito+'\nvoid main() {')

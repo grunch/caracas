@@ -121,7 +121,7 @@ const pisosPlaza = pisosDeModelos([plazaBolivar])
 const sinPisos = []
 
 export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampliar=coberturaEpocas(params),celdas=new Map()}) {
-  let modelo, personas, carga, cerrado=false, anteriorNivel=0, refrescar=false
+  let modelo, personas, carga, recuaAnterior, cerrado=false, anteriorNivel=0, refrescar=false
   const ensayo=coberturaEpocas(params)
   let mercado=false
   const sinPersonas=params.getAll('sinDetalle').includes('personas')
@@ -304,7 +304,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampli
         }
         if(n&&activo) pedirCuadro(1)
       }
-      if(!cambio && visibles.length===n && !refrescar && !nivel && !anteriorNivel) return
+      if(!cambio && visibles.length===n && !refrescar && !nivel && !anteriorNivel && recuaAnterior===U?.recuas) return
       visibles.length=n
       if(paseo) paseo.evitarCruces(visibles,(x,z)=>paso.libre(x,z) && (!esperas || esperas.seguro({x,z},e)),tiempo,quieto,soporte)
       const altoPx=globalThis.innerHeight??720
@@ -315,6 +315,7 @@ export function crearHabitantes(grupo,{coords,U,pedirCuadro,liviano,params,ampli
         carga=null
       }
       anteriorNivel=nivel
+      recuaAnterior=U?.recuas
       refrescar=false
       const reemplazos=personas?.actualizar(visibles,camera,altoPx,nivel,soporte,U?.contactos,e)
       modelo ??= figuras(grupo,U)
