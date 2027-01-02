@@ -250,7 +250,7 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     return { arboles, acabado, renderer, sombra }
   }
 
-  test('de cerca, los árboles tiran sombra con la copa simple (20 triángulos) y vuelven a su geometría al terminar', () => {
+  test('de cerca, los árboles tiran sombra con la copa simple y su tronco (22 triángulos) y vuelven a su geometría al terminar', () => {
     // Arrange
     const { arboles, acabado, sombra } = armar({ camara: camaraEn(0, 150, 200) })
     const g = arboles.userData.grupos[0]
@@ -260,8 +260,8 @@ describe('el pase de sombras con los árboles (#422 B2)', () => {
     // Assert
     const [pasada] = sombra()
     const deCerca = pasada.dibuja.find((d) => d.o === g.cerca)
-    expect(deCerca.geometria).toBe(g.lejos.geometry)
-    expect(deCerca.geometria.index.count / 3).toBe(20)
+    expect(deCerca.geometria).toBe(g.cerca.userData.geometriaDeSombra)
+    expect(deCerca.geometria.index.count / 3).toBe(22)
     expect(deCerca.material).toBe(arboles.customDepthMaterial)
     expect(g.cerca.geometry.index.count / 3).toBe(90) // de vuelta en la escena
     expect(g.cerca.material).toBe(arboles.material)
