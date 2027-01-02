@@ -28,7 +28,7 @@ El [balance de V12](fluidez.md) registró una pausa larga en 24 visitas. La esce
 | ![Puesto y personas antes](../capturas/luz-paseo/mercado-antes.png) | ![Peatón simple antes](../capturas/luz-paseo/torre-antes.png) |
 | ![Tierra y sombras en V13.1](../capturas/luz-paseo/mercado-despues.png) | ![Peatón en sombra en V13.1](../capturas/luz-paseo/torre-despues.png) |
 
-Estas capturas son la línea de partida de Caracas. La primera comparación de V14 debe mostrar una mejora apreciable respecto a la segunda fila.
+Estas capturas ilustran los cambios de V13.1. Para juzgar el piloto de 1843, grabar en 1a la misma ruta en V13.1 y en cada revisión. Incluir la cámara del mercado de 1843 a pie (x −5,5, z 1,5, giro 0,68 radianes, 960 × 600, semilla 1101 y Alto efectivo). Conservar el encuadre de 1772 como control de otra época.
 
 ## Orden de trabajo
 
