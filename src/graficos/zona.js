@@ -62,6 +62,7 @@ export function crearZona({ U, coords, equipo, pedirCuadro, lab, despliegue }) {
     },
     /** Un cuadro del bucle. `suelo`: la altura del terreno en un punto. Devuelve true si cambió lo que tira sombra. */
     cuadro(visita, suelo, posicion, focal) {
+      if(U.uPaseo)U.uPaseo.value=Number(nivel==='alto' && !visita.hoy)
       const antes = U.uDetalleZona.value > 0
       if (ampliar) {
         centro.x = posicion.x

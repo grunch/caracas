@@ -29,9 +29,13 @@ export function atmosfera(direccion) {
   return cielo
 }
 
-function precalcular(renderer, direccion) {
+function precalcular(renderer, direccion, valle) {
   const escena = new Scene()
   const cielo = atmosfera(direccion)
+  if(valle){
+    const m=cielo.material
+    m.fragmentShader=valle.cieloDelValle+m.fragmentShader.replace('texColor, smoothstep','1.76*cieloValle(direction,vSunDirection), smoothstep')
+  }
   escena.add(cielo)
   const generador = new PMREMGenerator(renderer)
   const anterior = renderer.getRenderTarget()
@@ -109,6 +113,7 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params, ampliar = p
       .replace(/tono\s*\*\s*\(ambiente\s*\+\s*directa\s*\*\s*sol\)\s*\*\s*luzDeColor\(sol\)\s*\*\s*0\.3183/, `luzSuperficie(tono,N,V,uSol,sol,acabadoHito(tono),celdaHito(),planoVisita(N),${fuerzaDeRelieve('N', 'tono')})`)
   })
   return {
+    entorno(textura) { luz.uEntorno.value=textura },
     get reflejosActivos() { return luz.uReflejos.value === 1 },
     reflejos(activos) { luz.uReflejos.value = activos ? 1 : 0 },
     actualizar(opacidadHoy) {
@@ -120,16 +125,28 @@ export function aplicarEntorno({ material, U }, mapa, atlas, params, ampliar = p
   }
 }
 
-export function iluminar(renderer, ciudad, luz, atlas, params, ampliar) {
+export function iluminar(renderer, ciudad, luz, atlas, params, ampliar, valle) {
   if (!renderer.extensions.has('EXT_color_buffer_float')) return
   const destino = precalcular(renderer, ciudad.U.uSol.value)
   const perfil = aplicarEntorno(ciudad, destino.texture, atlas, params, ampliar)
   const anterior = luz.estado
   luz.estado = () => ({ ...anterior(), entorno: .24, reflejos: perfil.reflejosActivos, niveles: destino.texture.mipmaps.length })
-  luz.actualizar = perfil.actualizar
+  let alternativo, fallido=false
+  luz.actualizar = opacidad => {
+    perfil.actualizar(opacidad)
+    if (!ciudad.U.uPaseo) return
+    const activo=ciudad.U.uPaseo.value && !opacidad && ciudad.U.uColor.value>0
+    if(activo && !alternativo && !fallido){
+      try { alternativo=precalcular(renderer,ciudad.U.uSol.value,valle) }
+      catch(e){ fallido=true; console.warn('Se conserva el entorno original',e) }
+    }
+    perfil.entorno(activo && alternativo ? alternativo.texture : destino.texture)
+    if(!activo && alternativo){ alternativo.dispose();alternativo=null }
+  }
   luz.reflejos = perfil.reflejos
   const liberar = e => {
     if (e.persisted) return
+    alternativo?.dispose()
     destino.dispose()
     removeEventListener('pagehide', liberar)
   }

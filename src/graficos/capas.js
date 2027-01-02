@@ -20,7 +20,11 @@ export async function cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, c
   const conAcabados = !minimo && !conLaboratorio && (conTorre || graficos.modo === 'experimental')
   const general = conAcabados && !conTorre && graficos.detalleColonial && !params.has('verbalcones')
   const atlas = conAcabados && !conTorre ? atlasDeVisita(liviano || porSoftware, pedirCuadro, luz) : null
-  if (luz) await import('./entorno-fisico.js').then(m => m.iluminar(renderer, ciudad, luz, atlas, params, ampliar))
+  const valle=luz && ampliar && !porSoftware && params.get('realismo')==='1'
+    && !params.getAll('sinDetalle').includes('atmosfera')
+    ? await import('./cielo-valle.js').catch(()=>null) : null
+  if(valle)ciudad.U.uPaseo={value:0}
+  if (luz) await import('./entorno-fisico.js').then(m => m.iluminar(renderer, ciudad, luz, atlas, params, ampliar, valle))
     .catch(error => console.warn('Sin entorno prefiltrado', error))
   const opciones = { params, ampliar, coords, U: ciudad.U, liviano: liviano || porSoftware, pedirCuadro }
   const [perfil, piloto, torre, arquitectura] = await Promise.all([
@@ -41,7 +45,8 @@ export async function cargarCapas({ equipo, gpu, renderer, sol, minimo, cielo, c
     entorno.atlas = atlas
     entorno.bosque = m => ampliarBosque(m, opciones.liviano, entorno.atlas.bosque)
     instalarLuz(ciudad,cielo)
-    entorno.gradacion = luz ? gradacionFisica : gradacion
+    if(valle && cielo)valle.instalarValle(cielo,ciudad.U)
+    entorno.gradacion = valle ? fuente=>valle.aireDelValle(gradacionFisica(fuente)) : luz ? gradacionFisica : gradacion
     instalarAgua(ciudad,entorno,params,pedirCuadro)
     const aplicar = entorno.hitos
     entorno.hitos = m => { aplicar(m); armonizar(m); entorno.atlas.hitos(m) }
