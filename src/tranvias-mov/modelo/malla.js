@@ -8,7 +8,7 @@ import { NUMEROS } from './datos.js'
 
 export const MALLAS = Object.freeze(['Coche', 'Frente'])
 export const PASO_POS = 1 / 4000 // m por unidad (tools/tranvia/empacar.py)
-const PARTES = { Pos: Int16Array, Nor: Int8Array, Col: Uint8Array, Ind: Uint32Array }
+export const PARTES = { Pos: Int16Array, Nor: Int8Array, Col: Uint8Array, Ind: Uint32Array }
 export const TIPOS = Object.freeze(Object.fromEntries([...MALLAS, ...NUMEROS.map((n) => `N${n}`)]
   .flatMap((m) => Object.entries(PARTES).map(([parte, Tipo]) => [m + parte, Tipo]))))
 

@@ -27,9 +27,10 @@ import medidas as md  # noqa: E402
 from taller import Taller  # noqa: E402
 
 DESTINO = Path(__file__).resolve().parents[2] / 'src' / 'tranvias-mov' / 'modelo'
-TRIANGULOS = {'cerca': {'gente': .42}, 'media': {'gente': .05, 'coche': .22}}   # qué parte de los triángulos queda
+TRIANGULOS = {'cerca': {'gente': .42}, 'media': {'gente': .05, 'coche': .22, 'tiro': .25}}   # qué parte de los triángulos queda
 MINIMO_A_REDUCIR = {'cerca': 60, 'media': 20}   # caras: una tabla no se reduce
-CHICO_MEDIA = {'coche': .16, 'gente': .05}    # m: lo más menudo no se dibuja a media distancia
+CHICO_MEDIA = {'coche': .16, 'gente': .05, 'tiro': .12}    # m: lo más menudo no se dibuja a media distancia
+PELAJE = 'pelaje'       # el atributo de color de las piezas pintadas punto por punto (caballo.py)
 RAYOS, ALCANCE = 40, 2.6
 INICIO = time.time()
 
@@ -73,9 +74,14 @@ def malla_de(ob, grafo):
     pos = co.reshape(-1, 3)[vert] @ giro[:3, :3].T + giro[:3, 3]
     nor = nor.reshape(-1, 3)[loop] @ giro[:3, :3].T
     nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9)
-    lista.to_mesh_clear()
     uno = np.ones((len(pos), 1))
-    return np.hstack([pos, nor, uno * np.array(ob['color'])[None, :], uno * ob['brillo'], uno * ob['parte']])
+    color = uno * np.array(ob['color'])[None, :]
+    if PELAJE in ev.color_attributes:   # un color por punto en lugar de uno por pieza
+        c = np.zeros(len(ev.vertices) * 4)
+        ev.color_attributes[PELAJE].data.foreach_get('color', c)
+        color = c.reshape(-1, 4)[vert][:, :3]
+    lista.to_mesh_clear()
+    return np.hstack([pos, nor, color, uno * ob['brillo'], uno * ob['parte']])
 
 
 def juntar(nivel, grupos):

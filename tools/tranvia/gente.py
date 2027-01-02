@@ -110,6 +110,20 @@ def sombrero(t, m, tipo):
         visera = [[s @ Vector((r * 1.14 * math.cos(q), r * math.sin(q), -.003 - .22 * (r - .088) - e)) for q in (math.radians(a) for a in range(-62, 63, 12))] for r, e in ((.086, 0), (.11, .001), (.134, .006))]
         t.manto(visera, .003, ('0f1013', .7), variar=0, liso=60)
         t.torno([(.001, 0), (.012, .001), (.011, .004), (.001, .005)], ('c79a45', .9), 10, s @ Matrix.Translation((.102, 0, .027)) @ Matrix.Rotation(math.pi / 2, 4, 'Y'), variar=0)
+    elif tipo == 'bombín':
+        fieltro = ('231f1e', .12)
+        t.torno([(.084, -.002), (.104, -.003), (.122, .003), (.129, .012), (.126, .015), (.119, .007), (.103, .002), (.0885, .004), (.088, .035), (.083, .068), (.066, .094), (.036, .108), (.001, .112)],
+                fieltro, 28, s @ oval, liso=70, variar=0)
+        t.torno([(.0885, .005), (.0912, .007), (.0908, .026), (.088, .028)], ('0f0e0f', .3), 28, s @ oval, variar=0)
+    elif tipo == 'mantilla':    # un velo negro sobre el pelo, abierto en la cara, que cae a los hombros
+        filas = []
+        for i in range(9):
+            u = i / 8
+            ancho, alto = .093 - .022 * math.sin(math.pi * min(1, u * 1.05)) ** 2 * (u > .4) + .09 * max(0, u - .72) * 2, .135 - .32 * u ** 1.25
+            abre = math.radians(62 + 12 * math.sin(math.pi * u))
+            filas.append([m @ Vector((-.008 - .012 * u + ancho * (1.16 - .1 * u) * math.cos(q) * (.55 + .45 * min(1, u * 4)), ancho * math.sin(q) * min(1, .25 + u * 3.2) * (1 + .03 * math.cos(9 * q) * u), alto - .004))
+                          for q in (abre + (2 * math.pi - 2 * abre) * j / 22 for j in range(23))])
+        t.manto(filas, .003, ('1d1a1c', .1), liso=180, variar=0)
     elif tipo == 'dama':
         s = s @ Matrix.Translation((-.004, 0, .012))
         color = (AZAR.choice(('e9dfc6', '3b3430', 'cdb78a')), .08)

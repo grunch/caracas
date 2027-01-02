@@ -2,6 +2,7 @@
  * La ficha de cada tranvía (#735): lógica pura. Dice que el coche y el movimiento son ilustrativos (sin horario).
  * En 1889, tracción animal sin pértiga; en 1911, eléctrico con pértiga. Fuentes con enlace.
  */
+import { letreroDe } from './tiro.js'
 import { LINEAS_SERVICIO, AÑOS, servicio } from './servicio.js'
 import { TRANVIAS } from './movimiento.js'
 
@@ -68,12 +69,15 @@ function lineaDe(linea) {
 }
 
 /** El coche es el de la línea, no el del año elegido: la ficha sigue abierta al cambiar de época. */
-function parrafoDelCoche(traccion, corre) {
+function parrafoDelCoche({ linea, traccion }, corre) {
   const sujeto = corre ? 'Lo que ves es' : 'En los años en que corre, lo que ves es'
   if (traccion === 'animal') {
-    return `${sujeto} un coche de tranvía de madera tirado por caballos o mulas, sin pértiga ni catenaria `
-      + '(la electrificación es de 1906–1908). Es ilustrativo: un coche estándar de su época, no un vehículo concreto; '
-      + 'las medidas, las proporciones y los colores no tienen fuente.'
+    const rotulo = letreroDe(linea) ? 'aquí lleva el nombre de la empresa' : 'este va sin rótulo, porque no consta de qué empresa era la línea'
+    return `${sujeto} un coche abierto de cuatro bancos, tirado por dos caballos o mulas, sin pértiga ni catenaria `
+      + '(la electrificación es de 1906–1908). Las dos empresas compraron coches a John Stephenson, de Nueva York. La forma '
+      + 'sigue una foto de uno del Tranvía Bolívar frente a la estación del Ferrocarril Central, que reproduce Morrison; el '
+      + 'tiro y el arnés, otra de la Plaza Bolívar, algo posterior. Las medidas están estimadas de esas fotos. Los colores son '
+      + `ilustrativos, el rótulo del costado no se alcanza a leer en la foto (${rotulo}) y la gente es inventada.`
   }
   return `${sujeto} un coche eléctrico abierto, de ocho bancos, con pértiga. La forma y el rótulo siguen la foto de `
     + 'fábrica del n.º 35, pedido a J. G. Brill en 1909 y publicado en Brill Magazine en febrero de 1910, que reproduce '
@@ -107,7 +111,7 @@ export function contenidoDeTranvia(linea, epoca) {
   const parrafos = [
     ...(fila.corre ? [] : [parrafo(`En ${año}`, fila.motivo)]),
     parrafo('Apertura y cierre', `${fecha('Apertura', l.nace)} ${fecha('Cierre', l.muere)}`),
-    parrafo('El coche', parrafoDelCoche(l.traccion, fila.corre)),
+    parrafo('El coche', parrafoDelCoche(l, fila.corre)),
     parrafo('El movimiento', parrafoDelMovimiento()),
   ]
   void TRANVIAS // documenta la composición en tests de modelos
