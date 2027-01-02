@@ -15,8 +15,8 @@ async function llego(b, vista, hasta = 'follaje') {
   b.mirar(vista)
 }
 
-/** Árboles en fila hacia −z, a esas distancias del origen y en ese orden; cada uno lleva su número en la semilla. */
-function bosque(distancias, { liviano = false, acabado, r = 3, ...opciones } = {}) {
+/** Árboles en fila hacia −z, a esas distancias del origen y en ese orden; cada uno lleva su número en la semilla. `aparte`: los de otro grupo, más lejos. */
+function bosque(distancias, { liviano = false, acabado, r = 3, aparte = [], ...opciones } = {}) {
   const n = distancias.length
   const grupo = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
   const cerca = new InstancedMesh(new BoxGeometry(), grupo.material, n)
@@ -24,6 +24,7 @@ function bosque(distancias, { liviano = false, acabado, r = 3, ...opciones } = {
   cerca.geometry.setAttribute('aArbol', a)
   distancias.forEach((d, i) => { cerca.setMatrixAt(i, new Matrix4().makeScale(r, r, r).setPosition(0, 0, -d)); a.setXYZW(i, 1, 0, i, 0) })
   grupo.userData.grupos = [{ cerca, caja: { x0: -r, x1: r, z0: -Math.max(...distancias), z1: -Math.min(...distancias), y0: SUELO, y1: SUELO + 3 * r } }]
+  if (aparte.length) grupo.userData.grupos.push(deLejos(aparte, grupo.material, n, r))
   grupo.actualizar = () => n
   grupo.material.uniforms.uEpocaA = undefined // sin línea de tiempo
   ampliarBosque(grupo, liviano, acabado, { pedir, ...opciones })
@@ -40,6 +41,17 @@ function bosque(distancias, { liviano = false, acabado, r = 3, ...opciones } = {
     return Array.from({ length: m.visible ? m.count : 0 }, (_, k) => [-m.instanceMatrix.array[16 * k + 14], m.geometry.attributes.aArbol.getZ(k)])
   }
   return { grupo, cerca, mirar, de, lleva, uniforms: grupo.material.uniforms }
+}
+
+/** Un grupo que se dibuja con la malla simple, como los que quedan más allá de distanciaDeDetalle en una ventana baja. */
+function deLejos(distancias, material, desde, r) {
+  const malla = () => new InstancedMesh(new BoxGeometry(), material, distancias.length), [cerca, lejos] = [malla(), malla()]
+  const a = new InstancedBufferAttribute(new Float32Array(distancias.length * 4), 4)
+  for (const m of [cerca, lejos]) m.geometry.setAttribute('aArbol', a)
+  distancias.forEach((d, i) => { cerca.setMatrixAt(i, new Matrix4().makeScale(r, r, r).setPosition(0, 0, -d)); a.setXYZW(i, 1, 0, desde + i, 0) })
+  lejos.instanceMatrix = cerca.instanceMatrix
+  cerca.visible = false
+  return { cerca, lejos, caja: { x0: -r, x1: r, z0: -Math.max(...distancias), z1: -Math.min(...distancias), y0: SUELO, y1: SUELO + 3 * r } }
 }
 
 const { cerca: AL_LADO, media: A_DISTANCIA } = bosqueCerca.FOLLAJE
@@ -77,7 +89,9 @@ describe('qué árboles llevan hojas', () => {
     ['a pie', [39.9, 8, 23.9, 24.2, 31, 41, 95, 97, 120, 129.9, 131], DE_PIE],
     ['desde un balcón', [22, 30, 39, 90, 128], [0, SUELO + 10, 0]],
     ['en un monte tupido', Array.from({ length: 300 }, (_, i) => 5 + ((i * 7) % 300) * 0.3), DE_PIE],
-    ['con todos a la misma distancia', Array.from({ length: 200 }, (_, i) => 30 + i * 0.01), DE_PIE],
+    ['con todos casi a la misma distancia', Array.from({ length: 200 }, (_, i) => 30 + i * 0.01), DE_PIE],
+    ['con más de los que caben, todos a la misma distancia', Array(200).fill(30), DE_PIE],
+    ['desde lo alto, con el pie más lejos que la copa', [84, 87, 87.5, 88, 89, 90, 100, 130], [0, SUELO + 40, 0]],
     ['frente a una arboleda', Array.from({ length: 300 }, (_, i) => 50 + i * 0.1), DE_PIE],
   ])('%s: las masas que ceden en el shader son las de los árboles con hojas, y solo los que ceden del todo van sin ramaje', async (_, distancias, desde) => {
     const b = bosque(distancias)
@@ -88,10 +102,21 @@ describe('qué árboles llevan hojas', () => {
     const conHojas = [...numeros('follaje'), ...numeros('follaje-medio')]
     expect(new Set(conHojas).size).toBe(conHojas.length) // ninguno se dibuja dos veces
     expect(conHojas.sort((p, q) => p - q)).toEqual(conCesion((c) => c > ALGO))
-    const aTiro = conCesion((c) => c < 1).filter((i) => Math.hypot(distancias[i], desde[1] - SUELO - 4.5) < 96)
+    const aTiro = conCesion((c) => c < 1).filter((i) => Math.hypot(distancias[i], desde[1] - SUELO) < 96)
     expect(numeros('ramaje')).toEqual(aTiro.sort((p, q) => distancias[p] - distancias[q]).slice(0, 144).sort((p, q) => p - q))
     expect(numeros('follaje').length).toBeLessThanOrEqual(AL_LADO.limite)
     expect(numeros('follaje-medio').length).toBeLessThanOrEqual(A_DISTANCIA.limite)
+  })
+
+  test('los números que fijan el coste: 40 copas enteras y 120 a media distancia', () => {
+    expect([AL_LADO.limite, A_DISTANCIA.limite]).toEqual([40, 120])
+  })
+
+  test('en una ventana baja, el grupo que ya se dibuja con la malla simple también recibe hojas: sus masas ceden igual', async () => {
+    const b = bosque([20], { aparte: [100] })
+    await llego(b)
+    expect(cedeA(100, b.grupo.material)).toBeGreaterThan(0.9)
+    expect(b.lleva('follaje-medio')).toEqual([[100, 1]])
   })
 
   test('un árbol cambia de copa donde las dos miden lo mismo', async () => {
@@ -105,6 +130,11 @@ describe('qué árboles llevan hojas', () => {
     expect(b.lleva('follaje')).toEqual([])
     expect(b.lleva('follaje-medio')).toEqual([[39, 0], [60, 1]])
     expect(uAlcanceJunto.value.y).toBeGreaterThan(0) // un alcance en cero sería un smoothstep sin definir
+    const tupido = bosque(Array.from({ length: 90 }, (_, i) => 5 + i * 0.3)) // al lado caben 40
+    await llego(tupido)
+    const { x, y } = tupido.de('follaje').material.uniforms.uAlcanceJunto.value
+    const caben = Math.hypot(5 + AL_LADO.limite * 0.3, 1.6)
+    expect([y, x]).toEqual([expect.closeTo(caben), expect.closeTo((caben * AL_LADO.entero) / AL_LADO.alcance)])
   })
 
   test('al acostar la ciudad se apagan las hojas y las masas recuperan su lugar', async () => {

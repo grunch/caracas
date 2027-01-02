@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
-import { Vector3 } from 'three'
-import { BROTE, copaDeHojas, crearFollaje, DETALLE_DE_COPA, MASAS, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
+import { CustomBlending, OneFactor, Vector3, ZeroFactor } from 'three'
+import { BROTE, copaDeHojas, crearFollaje, DETALLE_DE_COPA, MASAS, materialDeFollaje, PARTE, prepararFollaje } from '../../src/graficos/follaje.js'
 import { COLOR_CON_HOJAS } from '../../src/graficos/bosque-cerca.js'
 import { BORDE_HOJAS, dibujarHojas, LADO_HOJAS } from '../../src/graficos/hojas.js'
 import { crearArboles, SE_RECOGE_DESDE } from '../../src/arboles.js'
@@ -59,9 +59,10 @@ function grueso({ index, attributes: { position: p, aParte: tipo } }, y) {
 
 const RUMBOS = [0, 1.1, 2.3]
 const dibujo = dibujarHojas()
-/** Qué parte del interior de la copa deja ver el cielo, mirada de lado desde `rumbo`. */
-function cieloEntre(hojas, variedad, rumbo) {
-  const { ancho, datos } = dibujo, LADO = 160, M = 2.4 / LADO
+const LADO = 160, M = 2.4 / LADO
+/** Qué celdas de una cuadrícula de 2,4 radios tapan las hojas, miradas de lado desde `rumbo`. */
+function silueta(hojas, variedad, rumbo) {
+  const { ancho, datos } = dibujo
   const tapado = new Uint8Array(LADO * LADO), [c, s] = [Math.cos(rumbo), Math.sin(rumbo)]
   const plano = (p) => [p.x * c + p.z * s, p.y]
   for (const { centro, u, v } of hojas) {
@@ -75,6 +76,11 @@ function cieloEntre(hojas, variedad, rumbo) {
       if (datos[(r * ancho + variedad * LADO_HOJAS + q) * 4 + 3] >= 128) tapado[j * LADO + i] = 1
     }
   }
+  return tapado
+}
+/** Qué parte del interior de la copa deja ver el cielo. */
+function cieloEntre(hojas, variedad, rumbo) {
+  const tapado = silueta(hojas, variedad, rumbo)
   // adentro: a menos de la mitad del ancho de la copa a cada lado, lejos de la orilla
   let [dentro, cielo] = [0, 0]
   for (let j = 0; j < LADO; j++) {
@@ -96,7 +102,8 @@ describe('el árbol visto de cerca', () => {
   })
 
   test('no pasa de mil triángulos por ejemplar y siempre es el mismo', () => {
-    expect(g.index.count / 3).toBeLessThanOrEqual(1000)
+    expect(g.index.count / 3).toBe(986)
+    expect(laminas()).toHaveLength(248)
     expect(copaDeHojas().attributes.position.array).toEqual(position.array)
   })
 
@@ -203,13 +210,21 @@ describe('la copa a media distancia', () => {
   const suyas = laminas(PARTE.HOJAS, media)
 
   test('cuesta menos de la mitad que la de cerca y ocupa el mismo lugar', () => {
-    expect(media.index.count).toBeLessThan(0.4 * g.index.count)
+    expect(media.index.count / 3).toBe(478)
+    expect(suyas).toHaveLength(124)
+    expect(laminas(PARTE.MATAS, media)).toEqual([])
     const p = media.attributes.position
     for (let i = 0; i < p.count; i++) {
       expect(Math.hypot(p.getX(i), p.getZ(i))).toBeLessThanOrEqual(1)
       expect(p.getY(i)).toBeLessThanOrEqual(2.75)
     }
-    expect(Math.abs(metros(grueso(media, 0.35) - grueso(g, 0.35)))).toBeLessThan(0.05)
+  })
+
+  test('el tronco y las ramas maestras son los mismos en las dos: al cambiar de copa no saltan', () => {
+    const madera = ({ attributes: { position: p, aParte: tipo, aMedia } }) =>
+      [...tipo.array.keys()].filter((i) => tipo.getX(i) === PARTE.MADERA && aMedia.getX(i) > 0).map((i) => en(p, i).toArray())
+    expect(madera(media).length).toBeGreaterThan(100)
+    expect(madera(media)).toEqual(madera(g))
   })
 
   test('donde termina la de cerca, sus gajos ya son los de la media: cambiar una por otra no se ve', () => {
@@ -231,6 +246,11 @@ describe('la copa a media distancia', () => {
     }
   })
 
+  test('cubre lo mismo que la de cerca: un árbol no se ve más lleno ni más ralo al acercarse', () => {
+    const cubre = (hojas) => [0, 1].flatMap((variedad) => RUMBOS.map((rumbo) => silueta(hojas, variedad, rumbo).reduce((a, b) => a + b))).reduce((a, b) => a + b)
+    expect(Math.abs(cubre(suyas) / cubre(laminas()) - 1)).toBeLessThan(0.02)
+  })
+
   test('la media no cambia con la distancia: es la malla que queda', () => {
     expect([...new Set(media.attributes.aMedia.array)]).toEqual([1])
   })
@@ -238,10 +258,11 @@ describe('la copa a media distancia', () => {
   test('un árbol ralo pierde los mismos mechones en las dos, y de lejos también le queda una sola copa', () => {
     const deCadaNudo = (copa) => porMechon(laminas(PARTE.HOJAS, copa)).map(([{ nace, poda }]) => [nace.toArray().join(), poda]).sort()
     expect(deCadaNudo(media)).toEqual(deCadaNudo(g))
-    const mayores = DETALLE_DE_COPA.media.medio / DETALLE_DE_COPA.cerca.medio // los centros quedan más lejos, pero las hojas también
-    for (const ralo of [0, 0.05, 0.1, 0.2, 0.3]) {
+    // los centros quedan más lejos entre sí que en la de cerca, pero las hojas son más grandes. Cada grado de poda cuenta: con
+    // los enlaces de la otra copa, a uno de cada cuatro árboles le quedaba un ramillete suelto
+    for (const ralo of [...new Set(suyas.map(({ poda }) => poda))]) {
       const quedan = porMechon(laminas(PARTE.HOJAS, media)).filter(([{ poda }]) => poda >= ralo)
-      expect(partes(quedan, 0.27 * mayores), `poda ${ralo}`).toBe(1)
+      expect(partes(quedan, 0.31), `poda ${ralo}`).toBe(1)
     }
   })
 })
@@ -299,6 +320,38 @@ describe('el material de las hojas', () => {
     expect(dibujar(pantalla(true))).toBeLessThan(0.1)
     expect(dibujar(pantalla(false))).toBe(0.5)
     expect(hojas.material.fragmentShader).toContain('if (cubre < uCorte) discard;')
+  })
+
+  test('cada malla lleva su copa: la entera, los de al lado; la liviana, los demás', async () => {
+    const dadas = await prepararFollaje(), hojas = crearFollaje(material, { cerca: 2, media: 3 }, dadas)
+    expect([hojas.cerca.name, hojas.media.name]).toEqual(['follaje', 'follaje-medio'])
+    expect(hojas.cerca.geometry.index.count).toBe(g.index.count)
+    expect(hojas.media.geometry.index.count).toBe(media.index.count)
+    expect([hojas.cerca, hojas.media].map((m) => m.geometry.attributes.aArbol.count)).toEqual([2, 3])
+  })
+
+  test('las hojas no escriben el alfa del cuadro: el contorno de la tinta lee ahí el número de tejado', () => {
+    const { blending, blendSrcAlpha, blendDstAlpha } = materialDeFollaje(material, null)
+    expect([blending, blendSrcAlpha, blendDstAlpha]).toEqual([CustomBlending, ZeroFactor, OneFactor])
+  })
+
+  test('de lejos la lámina se lee hasta un nivel más gruesa: una hoja de un píxel titila al caminar', () => {
+    const [, nivel] = materialDeFollaje(material, null).fragmentShader.match(/texture2D\(tHojas, vHoja, ([^;]*)\);/)
+    const aMetros = (d) => new Function('smoothstep', 'distance', 'cameraPosition', 'vMundo', 'uVista', `return ${nivel}`)(
+      (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, () => d, 0, 0, { y: (2 * Math.tan(Math.PI / 6)) / 1080 })
+    expect(aMetros(10)).toBe(0)
+    expect(aMetros(40)).toBeGreaterThan(0.2)
+    expect(aMetros(70)).toBeCloseTo(1, 1)
+    expect(aMetros(130)).toBe(1) // con más, los árboles chicos pierden superficie
+  })
+
+  test('al mirar hacia el sol, las masas de lejos se aclaran como las hojas: entre una copa y la otra no queda un anillo oscuro', () => {
+    const [, luz] = material.fragmentShader.match(/verde \+= (pow\(max\(0\., dot\(-V, uSol\)\), 1\.5\) \* [^;]*) \* vec3\(\.2, \.27, \.03\);/)
+    const pasa = (haciaElSol, vuelta) => new Function('pow', 'max', 'dot', 'V', 'uSol', 'vuelta', `return ${luz}`)(Math.pow, Math.max, (a, b) => a * b, -haciaElSol, 1, vuelta)
+    expect(pasa(-1, 0.5)).toBe(0) // de espaldas al sol no cambia nada
+    expect(pasa(1, 1)).toBeGreaterThan(4 * pasa(1, 0)) // por la orilla, donde la copa es fina: así la masa conserva su volumen
+    expect(pasa(1, 1 / 3)).toBeCloseTo(0.3) // en promedio sobre una bola, lo que dan las hojas a 90 m
+    expect(materialDeFollaje(material, null).fragmentShader.match(/dot\(-V, uSol\)/g)).toHaveLength(1) // las hojas traen el suyo
   })
 
   test('las hojas se apagan con el mismo color con que el shader termina de recogerlas', () => {

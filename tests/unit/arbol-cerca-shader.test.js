@@ -1,7 +1,7 @@
 // El vértice de los árboles que se tienen al lado (src/arboles.js, src/graficos/follaje.js): sus líneas corren aquí en JS.
 import { describe, test, expect } from 'vitest'
 import { crearArboles } from '../../src/arboles.js'
-import { crearBosqueCerca } from '../../src/graficos/bosque-cerca.js'
+import { crearBosqueCerca, FOLLAJE } from '../../src/graficos/bosque-cerca.js'
 import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
 import { copaDeHojas, materialDeFollaje } from '../../src/graficos/follaje.js'
 
@@ -84,6 +84,17 @@ describe('el vértice del árbol que se tiene al lado', () => {
       expect(punta({ cerca: 1, junto: 1, suerte, aParte, aMedia })).toBeCloseTo(1.2)
       expect(punta({ cerca: 1, junto: 0, suerte, aParte, aMedia })).toBeCloseTo(1 + 0.2 * aMedia)
     }
+  })
+
+  test('la copa entera se mide desde el ojo al pie del árbol: completa al lado, media donde termina su alcance', () => {
+    const [, regla] = hojas.match(/float junto = ([^;]*);/), { entero, alcance } = FOLLAJE.cerca, SUELO = 900
+    const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+    const aMetros = (d) => new Function('smoothstep', 'distance', 'uAlcanceJunto', 'uOjoCerca', 'pie', 'centro', `return ${regla}`)(
+      smoothstep, (p, q) => Math.hypot(...p.map((t, k) => t - q[k])), { x: entero, y: alcance }, [0, SUELO, 0], [d, SUELO, 0], [d, 0, 0])
+    expect([5, entero].map(aMetros)).toEqual([1, 1])
+    expect([alcance, 90].map(aMetros)).toEqual([0, 0])
+    expect(aMetros(28)).toBeGreaterThan(aMetros(36))
+    expect(aMetros(36)).toBeGreaterThan(0)
   })
 
   test('el sorteo que quita piezas es solo de las matas: ningún árbol pierde las hojas', () => {

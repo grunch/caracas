@@ -21,11 +21,11 @@ const MECHONES = [17, 9, 11, 8] // por masa, además de los de las puntas de sus
 /**
  * Las dos copas salen de los mismos nudos y del mismo sorteo. La media lleva la mitad de los gajos, más grandes, y sin las
  * ramitas ni las matas. gajos: cuántos de los de cada nudo; medio: medio lado de un gajo, en radios del árbol; lo demás,
- * los lados de la madera (0: sin ella).
+ * los lados de la madera (0: sin ella). El tronco y las maestras son iguales en las dos: si no, saltan al cambiar de copa.
  */
 export const DETALLE_DE_COPA = Object.freeze({
   cerca: Object.freeze({ gajos: 4, medio: 0.176, tronco: 10, maestra: 5, rama: 3, matas: true }),
-  media: Object.freeze({ gajos: 2, medio: 0.23, tronco: 5, maestra: 3, rama: 0, matas: false }),
+  media: Object.freeze({ gajos: 2, medio: 0.23, tronco: 10, maestra: 5, rama: 0, matas: false }),
 })
 const POR_MECHON = 4 // rumbos que se sortean en cada nudo, los mismos en las dos copas: entre mechón y mechón queda el hueco
 const TOPE_Y = 2.72
@@ -33,7 +33,7 @@ const NUDO_MAS_LEJOS = 0.74 // del eje: más afuera, los gajos se achican para c
 const ENTRE_NUDOS = 0.27 // lo más lejos que nace un mechón de otro, en radios: así la copa es una sola pieza
 const PODA = 0.3 // qué parte de sus mechones le falta al árbol más ralo
 const SIN_PODAR = 2.3 // desde qué altura no se pierde ninguno: ahí se paran las guacamayas
-const SE_TOCAN = 0.26 // entre los centros de dos gajos vecinos, en radios: más lejos, el de afuera cuelga suelto
+const SE_TOCAN = Object.freeze({ cerca: 0.26, media: 0.3 }) // entre los centros de dos gajos vecinos, en radios: más lejos, el de afuera cuelga suelto
 // el tronco, de abajo hacia arriba: altura, radio, cuánto salen las raíces y corrimiento del eje
 // (arriba se pierde dentro de la rama del medio, que nace de dentro de él: así no se ve dónde termina)
 const TRONCO = [[-0.34, 0.12, 0.09, 0, 0], [0, 0.077, 0.032, 0, 0], [0.1, 0.073, 0.011, 0.004, 0], [0.45, 0.066, 0.003, 0.014, -0.008], [0.84, 0.054, 0, 0.02, -0.014], [1.06, 0, 0, 0.02, -0.014]]
@@ -47,14 +47,14 @@ const en = (p, { centro, r, alto }) => Math.hypot((p.x - centro.x) / r, (p.y - c
 const elMasCercano = (p, puntos) => puntos.reduce((a, b) => (b.distanceTo(p) < a.distanceTo(p) ? b : a))
 
 /**
- * En qué orden pierde sus mechones un árbol ralo, para que lo que le queda sea siempre una sola copa. Pone en cada uno
- * `poda`: le falta al árbol que pierde más que esa parte. Se calcula aquí y no en el shader, donde el sorteo sale distinto
- * en cada tarjeta de video y dejaba gajos flotando.
+ * En qué orden pierde sus mechones un árbol ralo, para que lo que le queda sea siempre una sola copa, de cerca y a media
+ * distancia. Pone en cada uno `poda`: le falta al árbol que pierde más que esa parte. Se calcula aquí y no en el shader,
+ * donde el sorteo sale distinto en cada tarjeta de video y dejaba gajos flotando.
  */
 function ordenarPoda(mechones, azar) {
-  const seTocan = (a, b) => a.centros.some((p) => b.centros.some((q) => p.distanceTo(q) < SE_TOCAN))
-  const vecinos = mechones.map((a) => mechones.flatMap((b, j) => (a !== b && seTocan(a, b) ? [j] : [])))
-  const partesSin = (i, faltan) => {
+  const seTocan = (a, b, copa) => a.centros[copa].some((p) => b.centros[copa].some((q) => p.distanceTo(q) < SE_TOCAN[copa]))
+  const redes = Object.keys(SE_TOCAN).map((copa) => mechones.map((a) => mechones.flatMap((b, j) => (a !== b && seTocan(a, b, copa) ? [j] : []))))
+  const partesSin = (vecinos, i, faltan) => {
     const visto = Uint8Array.from(faltan)
     let partes = 0
     visto[i] = 1
@@ -68,7 +68,7 @@ function ordenarPoda(mechones, azar) {
   }
   const faltan = new Uint8Array(mechones.length)
   for (let k = 1; k <= PODA * mechones.length; k++) {
-    const partes = mechones.map(({ nudo }, i) => (faltan[i] || nudo.y > SIN_PODAR ? Infinity : partesSin(i, faltan) + azar()))
+    const partes = mechones.map(({ nudo }, i) => (faltan[i] || nudo.y > SIN_PODAR ? Infinity : redes.reduce((n, red) => n + partesSin(red, i, faltan), azar())))
     const sale = partes.indexOf(Math.min(...partes))
     mechones[sale].poda = k / mechones.length
     faltan[sale] = 1
@@ -174,9 +174,12 @@ export function copaDeHojas(detalle = DETALLE_DE_COPA.cerca) {
     mira.addScaledVector(v, -mira.dot(v)).normalize()
     const u = V(0, 0, 0).crossVectors(v, mira)
     const mide = ({ gajos, medio }) => (k % (POR_MECHON / gajos) === 0 ? cabe(nudo, u, v, porte * medio) : 0) // 0: esa copa no lo lleva
+    // siempre los de las dos copas: así pierden los mismos mechones y en el mismo orden
+    for (const copa of Object.keys(mechon.centros)) {
+      const suyo = mide(DETALLE_DE_COPA[copa])
+      if (suyo) mechon.centros[copa].push(nudo.clone().addScaledVector(v, -PIE_DEL_GAJO * suyo))
+    }
     const medio = mide(detalle)
-    // siempre los de la copa entera: así las dos pierden los mismos mechones y en el mismo orden
-    mechon.centros.push(nudo.clone().addScaledVector(v, -PIE_DEL_GAJO * mide(DETALLE_DE_COPA.cerca)))
     if (!medio) return
     const media = mide(DETALLE_DE_COPA.media) / medio
     for (const w of [u, v]) w.multiplyScalar(medio)
@@ -188,7 +191,7 @@ export function copaDeHojas(detalle = DETALLE_DE_COPA.cerca) {
     const cae = V(0, -1, 0).addScaledVector(n, n.y), giro = 6.2832 * azar()
     if (cae.lengthSq() < 0.08) cae.set(Math.cos(giro), -0.15, Math.sin(giro))
     cae.normalize()
-    const alLado = V(0, 0, 0).crossVectors(n, cae).normalize(), este = { nudo, centros: [], poda: 1 }
+    const alLado = V(0, 0, 0).crossVectors(n, cae).normalize(), este = { nudo, centros: { cerca: [], media: [] }, poda: 1 }
     mechones.push(este)
     for (let k = 0; k < POR_MECHON; k++) {
       const t = giro + ((k + 0.5 * azar()) * 2 * Math.PI) / POR_MECHON
@@ -253,6 +256,9 @@ function cambiar(codigo, pares) {
 // el árbol entero de antes (el rayado en tinta, que mira el píxel, se queda en el fragmento)
 const SOL_EN_EL_VERTICE = GLSL_SOMBRA.slice(0, GLSL_SOMBRA.indexOf('float rayadoSombra'))
 
+// el de las masas de src/arboles.js: las hojas traen el suyo
+const CONTRALUZ_DE_MASA = 'verde += pow(max(0., dot(-V, uSol)), 1.5) * (.1 + .6 * vuelta) * vec3(.2, .27, .03);'
+
 const vec3 = (...v) => `vec3(${v.map((t) => t.toFixed(3)).join(', ')})`
 const ESPESOR = /* glsl */ `
   // cuánto de un elipsoide (centro c, semiejes e, en radios del árbol) recorre el rayo que sale de p hacia d
@@ -312,7 +318,8 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
     return smoothstep(.04, .5, abs(sin(fase))) * (.8 + .2 * sin(8.5 * y + 3. * sin(2. * fase)));
   }
   void main() {
-    vec4 lamina = texture2D(tHojas, vHoja);
+    // de lejos, un nivel más gruesa: una hoja de un píxel titila al caminar
+    vec4 lamina = texture2D(tHojas, vHoja, smoothstep(.02, .065, distance(cameraPosition, vMundo) * uVista.y));
     bool esHoja = vParte > 3.5;
     float cubre = 1.;
     // las derivadas, antes de descartar: después ya no valen en los píxeles vecinos, que son los del borde de la hoja
@@ -340,6 +347,7 @@ export function materialDeFollaje({ uniforms, vertexShader, fragmentShader }, tH
       sol = solEn(vMundo, normalize(N + 1.5 * uSol));
     }`],
       ['* mix(.62, 1., sol);', '* (esHoja ? mix(.34, 1., sol) * mix(.5, 1., vLuz.y) : mix(.62, 1., sol));'],
+      [CONTRALUZ_DE_MASA, ''],
       ['vec3 enColor = vParte == 1. ? madera : verde;', /* glsl */ `if (esHoja) {
       verde *= (.62 + .76 * lamina.r) * (.8 + .4 * lamina.g) * (.85 + .3 * vGajo);
       // unos gajos más fríos y algunas hojas viejas, más secas

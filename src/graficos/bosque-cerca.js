@@ -153,7 +153,7 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
     try {
       const hojas=crearFollaje(original,{ cerca:FOLLAJE.cerca.limite, media:FOLLAJE.media.limite },await prepararFollaje())
       acabado?.(hojas.material)
-      // El cuadro siguiente compila el programa de las dos copas sin dibujar ninguna: que no sea al llegar caminando a un árbol.
+      // El cuadro siguiente compila el programa de las dos copas aunque para entonces no haya ninguna que dibujar.
       hojas.cerca.visible=hojas.cerca.userData.porCompilar=true
       grupo.add(hojas.cerca,hojas.media)
       follaje=hojas
@@ -196,8 +196,9 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
     const candidatos=[], cercanos=[]
     const U=grupo.material.uniforms
     const ola=U.uEpocaA && {de:U.uEpocaDe.value,a:U.uEpocaA.value,ola:U.uOlaEpoca.value,ancho:U.uAnchoOla.value}
-    for(const {cerca,caja:b} of grupo.userData.grupos) {
-      if(!cerca.visible || ojo.x<b.x0-lejos || ojo.x>b.x1+lejos ||
+    for(const {cerca,lejos:simple,caja:b} of grupo.userData.grupos) {
+      // en una ventana baja el grupo puede ir ya con la malla simple, y sus masas ceden igual
+      if(!(cerca.visible || simple?.visible) || ojo.x<b.x0-lejos || ojo.x>b.x1+lejos ||
         ojo.z<b.z0-lejos || ojo.z>b.z1+lejos) continue
       const a=cerca.instanceMatrix.array
       for(let i=0;i<cerca.count;i++) {
@@ -216,10 +217,10 @@ export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, c
           if(e<=vida.getX(i)-.5 || (fin && e>=fin)) continue
         }
         const d=ojo.distanceTo(esfera.center)
-        // al pie, como lo mide el shader que encoge las masas
+        // hasta dónde, al pie, como lo mide el shader que encoge las masas
         const pie=Math.hypot(x-ojo.x,esfera.center.y-1.5*r-ojo.y,z-ojo.z)
         if(pie<FOLLAJE.media.alcance) cercanos.push({cerca,i,pie})
-        if(d<alcance && r*focal>d*(liviano?26:14)) candidatos.push({cerca,i,d,pie})
+        if(pie<alcance && r*focal>d*(liviano?26:14)) candidatos.push({cerca,i,d,pie})
       }
     }
     cercanos.sort((a,b)=>a.pie-b.pie)

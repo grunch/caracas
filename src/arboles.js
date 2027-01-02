@@ -313,6 +313,8 @@ const FRAGMENTO = /* glsl */ `
     verde = mix(verde, punta, smoothstep(.54,.96,claro));
     verde *= .85 + .3 * fract(vSemilla * .618);
     if (vParte < .5) verde *= 1. - .5 * vCerca;
+    // el sol que atraviesa la copa al mirar hacia él, más por la orilla (las hojas de src/graficos/follaje.js tienen el suyo)
+    verde += pow(max(0., dot(-V, uSol)), 1.5) * (.1 + .6 * vuelta) * vec3(.2, .27, .03);
     vec3 madera = mix(vec3(.05,.037,.029), vec3(.25,.19,.14), luz);
     // en las fotos de hacia 1900 y 1903 hay troncos oscuros y otros casi blancos
     madera = mix(madera, mix(vec3(.1,.095,.085), vec3(.46,.43,.375), luz), .7 * smoothstep(.55, 1., fract(vSemilla * .271)));

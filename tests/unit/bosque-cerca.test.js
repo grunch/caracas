@@ -248,13 +248,14 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     expect(b.de('ramaje').count).toBe(2)
   })
 
-  test('el programa de las hojas se compila al llegar, con un cuadro que no dibuja ninguna, y no al alcanzar un árbol', async () => {
+  test('el programa de las hojas se compila en cuanto llegan, aunque para entonces no haya ninguna que dibujar', async () => {
     const b = bosque([60], { pedir: async () => bosqueCerca }), lejos = new PerspectiveCamera()
     await esperarHojas(b)
     lejos.position.z = 75
     lejos.updateMatrixWorld()
     b.mirar({ camara: lejos })
     expect(b.de('follaje')).toMatchObject({ visible: true, count: 0 })
+    expect(b.de('follaje-medio').visible).toBe(false)
     dibujado(b)
     b.mirar({ camara: lejos })
     expect(b.de('follaje').visible).toBe(false)
