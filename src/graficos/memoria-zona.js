@@ -15,7 +15,7 @@ export function memoriaZona(grupo) {
     if(!extra)return
     geometria+=contar(m.geometry.index?.array)
     for(const a of Object.values(m.geometry.attributes))geometria+=contar(a.array)
-    geometria+=contar(m.instanceMatrix.array)+contar(m.instanceColor?.array)
+    geometria+=contar(m.instanceMatrix?.array)+contar(m.instanceColor?.array)
     texturas+=contar(extra.textura?.image.data)
     if(extra.marcha && !vistos.has(extra.marcha)){
       vistos.add(extra.marcha)

@@ -6,6 +6,8 @@ import { geometriaHitos } from '../hitos/geometria.js'
 import { crearMaterialHitos, crearMaterialSombraHitos } from '../hitos/material.js'
 import { PAVIMENTOS } from './pavimentos.js'
 
+import {armarPuesto,crearTaller,puestosPiloto,recuas} from './taller.js'
+
 export { puestos }
 const madera=0x744328, tela=0xe9d7aa, hierro=0x394141
 const tonos=[0xbb4224,0x137967,0x245b95,0xd68b19]
@@ -39,8 +41,13 @@ export function escaparate(caja,{x,paso,altoPiso,semilla,i}) {
   caja('ribete',x+ancho/2-.1,techo+.45,.3,.1,.052,.62,hierro,true)
 }
 
-function mercado(p,liviano) {
+function mercado(p,liviano,taller) {
   for(const [k,{x,z}] of puestos.entries()) {
+    const i=taller?puestosPiloto.indexOf(puestos[k]):-1
+    if(i>=0){
+      armarPuesto(p.en(x,0,z,i===0?Math.PI:0),taller,1-i)
+      continue
+    }
     const mesa=p.en(x,.865,z)
     for(let j=-1;j<=1;j++){
       const cesta=mesa.en(j*1.05,0,0)
@@ -117,19 +124,22 @@ export const zonas=[
   {nombre:'La Pastora',x:a[0],y:a[1],eje:[b[0]-a[0],b[1]-a[1]],nace:5},
 ]
 
-export function mobiliario(coords,zona,epoca,liviano=false) {
+export function mobiliario(coords,zona,epoca,liviano=false,taller=null) {
   const lienzo=crearLienzo(), antigua=epoca<3
   if(epoca>=zona.nace){
     const plaza=zona===zonas[0]
     const p=lienzo.hito({origen:coords.aMundo(zona.x,zona.y),eje:zona.eje,
       nace:plaza?(antigua?1:3):zona.nace,muere:plaza&&antigua?3:0})
     if(!plaza) tendido(p.sobreTerreno())
-    else (antigua?mercado:jardin)(p.en(0,.25,0).siguiendo(),liviano)
+    else (antigua?mercado:jardin)(p.en(0,.25,0).siguiendo(),liviano,taller)
   }
   return lienzo.datos()
 }
 
-export function crearMobiliario(grupo,{coords,U,liviano}) {
+export function crearMobiliario(grupo,{coords,U,liviano,params,pedirCuadro,ampliar}) {
+  const taller=ampliar && !liviano && params?.get('realismo')==='1' && !params.getAll('sinDetalle').includes('puestos')
+    ? crearTaller(U,pedirCuadro) : null
+  let montaje=null
   const material=crearMaterialHitos({U}), sombra=crearMaterialSombraHitos(material)
   const activos=new Map()
   function quitar(zona) {
@@ -144,15 +154,24 @@ export function crearMobiliario(grupo,{coords,U,liviano}) {
       for(const zona of zonas) {
         const {x,z}=coords.aMundo(zona.x,zona.y)
         const anterior=activos.get(zona)
+        const nuevo=zona===zonas[0] && taller ? taller.actualizar(ojo,epoca) : null
+        const sustituir=zona===zonas[0] && nuevo!==montaje
         const cerca=epoca>=zona.nace && Math.hypot(x-ojo.x,z-ojo.z,Math.max(0,Math.abs(ojo.y)-60)) < (liviano?85:155)+(anterior?10:0)
-        if(anterior && (!cerca || anterior.userData.epoca!==epoca)) { quitar(zona); cambio=true }
+        if(anterior && (sustituir || !cerca || anterior.userData.epoca!==epoca)) { quitar(zona); cambio=true }
+        if(sustituir){
+          montaje=nuevo
+          U.recuas?.liberar()
+          U.recuas=nuevo?recuas(grupo,U,nuevo.modelos,nuevo.fino):null
+          U.uPuestos.value=Number(!!nuevo)
+        }
         if(!cerca || activos.has(zona)) continue
-        const m=new Mesh(geometriaHitos(mobiliario(coords,zona,epoca,liviano)),material)
+        const m=new Mesh(geometriaHitos(mobiliario(coords,zona,epoca,liviano,nuevo)),material)
         m.name=zona.nombre+' · mobiliario'
         m.frustumCulled=false
         m.castShadow=true
         m.customDepthMaterial=sombra
         m.userData.epoca=epoca
+        if(nuevo)m.userData.detalleZona={}
         grupo.add(m)
         activos.set(zona,m)
         cambio=true
@@ -160,6 +179,7 @@ export function crearMobiliario(grupo,{coords,U,liviano}) {
       return cambio
     },
     liberar(){
+      taller?.liberar()
       for(const zona of activos.keys()) quitar(zona)
       material.dispose()
       sombra.dispose()
