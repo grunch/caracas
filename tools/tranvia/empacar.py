@@ -6,8 +6,11 @@ import struct
 import numpy as np
 
 import medidas as md
+import medidas_1889 as m89
+import paso
 
 PASO_POS = 1 / 4000   # metros por unidad: hasta ±8,19 m
+UNIDAD_HUESO = 8000   # partes de radián y de metro en la tabla de huesos: hasta ±4,09
 
 
 def al_sitio(p):
@@ -53,7 +56,18 @@ def datos():
     }
 
 
-def modulo_datos():
-    lineas = [f'export const {k} = {json.dumps(v, ensure_ascii=False)}' for k, v in datos().items()]
-    return ('// Generado por tools/tranvia/hornear.py: no se edita a mano (docs/tranvia-modelo.md).\n'
+def datos_1889():
+    """Lo mismo para el tranvía de caballos, y lo que hace falta para mover el tiro."""
+    return {
+        'LETREROS': list(m89.LETREROS), 'LARGO_M': m89.LARGO, 'RADIO_RUEDA_M': m89.RADIO_RUEDA, 'MEDIA_BATALLA_M': m89.BATALLA / 2,
+        'MEDIO_ALERO_M': m89.MEDIO_ALERO, 'ALERO_M': m89.ALERO, 'MEDIO_ANCHO_M': m89.MEDIO_ANCHO, 'PISO_M': m89.PISO,
+        'LARGO_TIRO_M': m89.LARGO_TIRO, 'ENTRE_CENTROS_M': m89.ENTRE_CENTROS, 'GANCHO_M': round(m89.GANCHO, 4),
+        'CABALLO_X_M': m89.CABALLO_X, 'CABALLO_Y_M': m89.CABALLO_Y, 'FASES': list(m89.FASES),
+        'ZANCADA_M': paso.ZANCADA, 'CUADROS': paso.CUADROS, 'HUESOS': len(paso.HUESOS), 'UNIDAD_HUESO': UNIDAD_HUESO,
+    }
+
+
+def modulo_datos(valores=None, guion='hornear.py'):
+    lineas = [f'export const {k} = {json.dumps(v, ensure_ascii=False)}' for k, v in (valores or datos()).items()]
+    return (f'// Generado por tools/tranvia/{guion}: no se edita a mano (docs/tranvia-modelo.md).\n'
             '// Metros, en el marco del coche: x hacia la marcha, y desde el riel y z a la derecha.\n' + '\n'.join(lineas) + '\n')
