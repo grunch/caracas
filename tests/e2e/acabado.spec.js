@@ -256,15 +256,15 @@ test('las hojas de un árbol que se tiene al lado compilan, se ven y dejan el cu
   await page.goto('/prueba-arbol')
   const arbol = await page.evaluate(async () => {
     const { WebGLRenderer, Scene, PerspectiveCamera, Color } = await import('/node_modules/three/build/three.module.js')
-    const [{ crearArboles }, { ampliarBosque }, { crearCoords }, { crearMaterialCiudad }, { crearAcabado }] = await Promise.all([
-      import('/src/arboles.js'), import('/src/graficos/vegetacion.js'), import('/src/coords.js'), import('/src/material.js'), import('/src/acabado.js')])
+    const [{ crearArboles }, { ampliarBosque }, { atlasDeVisita }, { crearCoords }, { crearMaterialCiudad }, { crearAcabado }] = await Promise.all([
+      import('/src/arboles.js'), import('/src/graficos/vegetacion.js'), import('/src/graficos/atlas-visita.js'), import('/src/coords.js'), import('/src/material.js'), import('/src/acabado.js')])
     const [ancho, alto, plaza] = [240, 180, [500, 500]]
     const { U } = crearMaterialCiudad({ plano: { ancho: 1000, alto: 1000, plaza }, metro: 0.5, mapa: null })
     U.uColor.value = 1
     U.uOla.value = 1e5 // en pie
     const datos = { n: 1, x: Uint16Array.of(500), y: Uint16Array.of(500), radio: Float32Array.of(4), nace: new Uint16Array(1), muere: new Uint16Array(1), silvestre: new Uint8Array(1) }
     const arboles = crearArboles({ datos, coords: crearCoords({ ancho: 1000, alto: 1000, metro: 0.5, plaza }), U })
-    ampliarBosque(arboles, false)
+    ampliarBosque(arboles, false, atlasDeVisita(true, () => {}).bosque) // con el acabado de la visita, como en la ciudad
     const scene = new Scene()
     scene.background = new Color(0x4060ff)
     scene.add(arboles)

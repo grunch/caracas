@@ -35,7 +35,8 @@ const hitos = /* glsl */ `
   if (es(${MAT.FRONDAS}.)) celdaVisita = 4.;
   if (celdaVisita >= 0.) enColor = mix(enColor, detalleVisita(enColor,celdaVisita,vMundo,N,V,uSol,sol), ${fuerzaDeRelieve('N', 'tono')});
 `
-// las hojas recortadas (4) traen su propia lámina, y son muchas capas
+// Las hojas recortadas (4) no lo llevan: traen su propia lámina, son muchas capas y descartan píxeles. Después de un
+// discard las derivadas de detalleVisita no valen en los vecinos, y el borde de cada hoja salía negro.
 const bosque = 'if (vParte < 3.5) enColor = detalleVisita(enColor,vParte == 1. ? 2. : 4.,vMundo,N,V,uSol,clamp(luz,0.,1.));'
 
 export function atlasDeVisita(liviano, pedirCuadro, luz = null) {

@@ -1,14 +1,47 @@
 import { describe, test, expect } from 'vitest'
-import { BROTE, copaDeHojas, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
-import { BORDE_HOJAS } from '../../src/graficos/hojas.js'
+import { Vector3 } from 'three'
+import { BROTE, copaDeHojas, crearFollaje, MASAS, materialDeFollaje, PARTE } from '../../src/graficos/follaje.js'
+import { COLOR_CON_HOJAS } from '../../src/graficos/bosque-cerca.js'
+import { BORDE_HOJAS, dibujarHojas, LADO_HOJAS } from '../../src/graficos/hojas.js'
 import { crearArboles, SE_RECOGE_DESDE } from '../../src/arboles.js'
 import * as glsl from '../../tools/rendimiento/glsl-min.mjs'
 
-describe('el árbol visto de cerca', () => {
-  const g = copaDeHojas()
-  const { position, normal, aParte, aRama, uv } = g.attributes
-  const de = (parte) => [...aParte.array.keys()].filter((i) => aParte.array[i] === parte)
+// La copa del árbol de la postal de la Casa Amarilla (h. 1904); la del de la calle comercial (h. 1930) mide 3,8 (docs/vegetacion.md)
+const RADIO_EN_LAS_FOTOS = 3.7 // m
+const metros = (radios) => radios * RADIO_EN_LAS_FOTOS
+const ARBOL = { n: 1, x: [0], y: [0], radio: [1], nace: [0] }
+const unArbol = () => crearArboles({ datos: ARBOL, coords: { aMundo: () => ({ x: 0, z: 0 }) }, U: {} })
 
+const g = copaDeHojas()
+const { position, normal, aParte, aRama, uv } = g.attributes
+const de = (parte) => [...aParte.array.keys()].filter((i) => aParte.array[i] === parte)
+const en = (atributo, i) => new Vector3().fromBufferAttribute(atributo, i)
+const medio = (puntos) => puntos.reduce((a, p) => a.add(p), new Vector3()).divideScalar(puntos.length)
+
+/** Las láminas de una parte, en el orden en que se dibujan: dónde están, hacia dónde va la punta y de dónde brotan. */
+function laminas(parte = PARTE.HOJAS) {
+  const lista = []
+  for (let k = 0; k < g.index.count; k += 6) {
+    const i = g.index.getX(k)
+    if (aParte.getX(i) !== parte) continue
+    const [a, b, c, d] = [0, 1, 2, 3].map((q) => en(position, i + q))
+    lista.push({ centro: medio([a, b, c, d]), u: b.clone().sub(a).multiplyScalar(0.5), v: d.clone().sub(a).multiplyScalar(0.5), nace: en(aRama, i) })
+  }
+  return lista
+}
+
+/** El diámetro medio de la madera que corta el plano `y`, en radios del árbol. */
+function grueso({ index, attributes: { position: p, aParte: tipo } }, y) {
+  const corte = []
+  for (let k = 0; k < index.count; k++) {
+    const [i, j] = [index.getX(k), index.getX(k % 3 === 2 ? k - 2 : k + 1)], [a, b] = [en(p, i), en(p, j)]
+    if (tipo.getX(i) === PARTE.MADERA && (a.y - y) * (b.y - y) < 0) corte.push(a.lerp(b, (y - a.y) / (b.y - a.y)))
+  }
+  const centro = medio(corte)
+  return (2 * corte.reduce((s, q) => s + q.distanceTo(centro), 0)) / corte.length
+}
+
+describe('el árbol visto de cerca', () => {
   test('cabe en el radio del árbol y en la altura que ya ocupa su copa', () => {
     for (let i = 0; i < position.count; i++) {
       expect(Math.hypot(position.getX(i), position.getZ(i))).toBeLessThanOrEqual(1)
@@ -17,37 +50,112 @@ describe('el árbol visto de cerca', () => {
     }
   })
 
-  test('no cuesta más que el ramaje anterior por ejemplar y siempre es el mismo', () => {
+  test('no pasa de mil triángulos por ejemplar y siempre es el mismo', () => {
     expect(g.index.count / 3).toBeLessThanOrEqual(1000)
     expect(copaDeHojas().attributes.position.array).toEqual(position.array)
   })
 
-  test('las normales son unitarias y cada hoja conoce el centro de su ramillete y su lugar en la lámina', () => {
-    for (let i = 0; i < normal.count; i++) expect(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i))).toBeCloseTo(1)
-    for (const i of de(PARTE.HOJAS)) {
-      expect(Math.hypot(position.getX(i) - aRama.getX(i), position.getY(i) - aRama.getY(i), position.getZ(i) - aRama.getZ(i))).toBeLessThan(0.45)
-      expect(uv.getX(i)).toBeGreaterThanOrEqual(0)
-      expect(uv.getX(i)).toBeLessThanOrEqual(1)
+  test('las normales son unitarias y cada lámina sabe de dónde brota', () => {
+    for (let i = 0; i < normal.count; i++) expect(en(normal, i).length()).toBeCloseTo(1)
+    for (const { centro, v, nace } of [...laminas(), ...laminas(PARTE.MATAS)]) {
+      const hasta = centro.clone().sub(nace)
+      expect(hasta.length()).toBeLessThan(0.3)
+      expect(hasta.normalize().dot(v.clone().normalize())).toBeGreaterThan(0.99) // crece hacia su punta
     }
   })
 
-  test('el tronco se ensancha al pie, llega bajo tierra y se abre en ramas que alcanzan la copa', () => {
-    const madera = de(PARTE.MADERA)
-    const radioA = (y0, y1) => Math.max(...madera.filter((i) => position.getY(i) >= y0 && position.getY(i) <= y1).map((i) => Math.hypot(position.getX(i), position.getZ(i))))
-    expect(radioA(-0.35, 0.05)).toBeGreaterThan(1.3 * radioA(0.4, 0.75))
-    expect(radioA(1.4, 2.4)).toBeGreaterThan(0.4)
+  test('el tronco es del grueso de los de las fotos, se ensancha un poco al pie y entra en la tierra', () => {
+    const aLaAlturaDelPecho = metros(grueso(g, 1.3 / RADIO_EN_LAS_FOTOS)), alPie = metros(grueso(g, 0.01))
+    expect(aLaAlturaDelPecho).toBeGreaterThan(0.36) // 1904: 0,36–0,40 m
+    expect(aLaAlturaDelPecho).toBeLessThan(0.54) // h. 1930: 0,50 m
+    expect(alPie / aLaAlturaDelPecho).toBeGreaterThan(1.1)
+    expect(alPie / aLaAlturaDelPecho).toBeLessThan(1.5)
+    expect(Math.min(...de(PARTE.MADERA).map((i) => position.getY(i)))).toBeLessThan(-0.3) // en una cuesta no queda al aire
   })
 
-  test('quedan ramilletes junto a la percha de las guacamayas y en los cuatro costados', () => {
-    const hojas = de(PARTE.HOJAS)
-    expect(hojas.some((i) => Math.hypot(aRama.getX(i), aRama.getZ(i)) < 0.3 && position.getY(i) > 2.35)).toBe(true)
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]])
-      expect(hojas.filter((i) => aRama.getX(i) * sx > 0.2 && aRama.getZ(i) * sz > 0.2).length).toBeGreaterThan(20)
+  test('el tronco del árbol de lejos tiene el mismo grueso: no adelgaza al acercarse', () => {
+    const { geometry } = unArbol().userData.grupos[0].cerca
+    for (const y of [0.1, 0.35, 0.6]) expect(Math.abs(metros(grueso(geometry, y) - grueso(g, y)))).toBeLessThan(0.1)
+  })
+
+  test('sus masas son las de la copa de lejos: las hojas brotan donde estaba cada una y se dan la misma sombra', () => {
+    const { position: p, aParte: tipo } = unArbol().userData.grupos[0].cerca.geometry.attributes
+    const deLejos = [...tipo.array.keys()].filter((i) => tipo.getX(i) === 0).map((i) => en(p, i)), porMasa = deLejos.length / MASAS.length
+    MASAS.forEach(({ r, alto, centro }, m) => {
+      const puntos = deLejos.slice(m * porMasa, (m + 1) * porMasa), eje = medio(puntos)
+      expect(eje.distanceTo(centro)).toBeLessThan(1e-5)
+      expect(Math.max(...puntos.map((q) => q.y)) - eje.y).toBeCloseTo(alto, 5)
+      expect(Math.max(...puntos.map((q) => Math.hypot(q.x - eje.x, q.z - eje.z)))).toBeCloseTo((r * 2) / Math.sqrt(5), 5) // un icosaedro
+    })
+  })
+
+  test('las ramas nacen dentro del tronco y toda rama termina en hojas: ningún mechón flota', () => {
+    const anillos = new Map() // los vértices de cada anillo comparten su eje
+    for (const i of de(PARTE.MADERA)) {
+      const eje = en(aRama, i), clave = eje.toArray().map((t) => t.toFixed(4)).join()
+      const anillo = anillos.get(clave) ?? { eje, radio: 0 }
+      anillos.set(clave, { eje, radio: Math.max(anillo.radio, en(position, i).distanceTo(eje)) })
+    }
+    const puntas = [...anillos.values()].filter(({ eje, radio }) => radio === 0 && eje.y > 1.1).map(({ eje }) => eje)
+    const nudos = laminas().map(({ nace }) => nace), cerca = (p, lista) => Math.min(...lista.map((q) => q.distanceTo(p)))
+    expect(puntas.length).toBeGreaterThan(50)
+    for (const punta of puntas) expect(cerca(punta, nudos)).toBeLessThan(1e-4)
+    for (const nudo of nudos) expect(cerca(nudo, puntas)).toBeLessThan(1e-4)
+    const maestras = [...anillos.values()].filter(({ eje, radio }) => Math.hypot(eje.x, eje.z) < 0.03 && eje.y > 0.5 && eje.y < 0.85 && radio < 0.05)
+    expect(maestras).toHaveLength(4)
+  })
+
+  test('los gajos salen hacia afuera y cuelgan, como las ramillas de las fotos', () => {
+    const todos = laminas().slice(0, -1)
+    expect(todos.filter(({ v }) => v.y < 0).length / todos.length).toBeGreaterThan(0.6)
+    const haciaFuera = ({ centro, v }) => centro.x * v.x + centro.z * v.z > 0
+    expect(todos.filter(haciaFuera).length / todos.length).toBeGreaterThan(0.7)
+  })
+
+  test('entre las hojas se ve el cielo, tanto como en las fotos: entre el 9 y el 41 % del interior de la copa', () => {
+    const { ancho, datos } = dibujarHojas(), LADO = 160, M = 2.4 / LADO
+    for (const variedad of [0, 1]) for (const rumbo of [0, 1.1, 2.3]) {
+      const tapado = new Uint8Array(LADO * LADO), [c, s] = [Math.cos(rumbo), Math.sin(rumbo)]
+      const plano = (p) => [p.x * c + p.z * s, p.y]
+      for (const { centro, u, v } of laminas()) {
+        const [[x, y], [ux, uy], [vx, vy]] = [centro, u, v].map(plano), det = ux * vy - uy * vx
+        if (Math.abs(det) < 1e-7) continue
+        const [dx, dy] = [Math.abs(ux) + Math.abs(vx), Math.abs(uy) + Math.abs(vy)], celda = (t, desde) => Math.round((t - desde) / M)
+        for (let j = celda(y - dy, 0.6); j <= celda(y + dy, 0.6); j++) for (let i = celda(x - dx, -1.2); i <= celda(x + dx, -1.2); i++) {
+          const [px, py] = [-1.2 + i * M - x, 0.6 + j * M - y], a = (px * vy - py * vx) / det, b = (ux * py - uy * px) / det
+          if (Math.abs(a) > 1 || Math.abs(b) > 1 || i < 0 || j < 0 || i >= LADO || j >= LADO) continue
+          const [q, r] = [a, b].map((t) => Math.min(LADO_HOJAS - 1, Math.floor(((t * BORDE_HOJAS + 1) / 2) * LADO_HOJAS)))
+          if (datos[(r * ancho + variedad * LADO_HOJAS + q) * 4 + 3] >= 128) tapado[j * LADO + i] = 1
+        }
+      }
+      // adentro: a menos de la mitad del ancho de la copa a cada lado, lejos de la orilla
+      let [dentro, cielo] = [0, 0]
+      for (let j = 0; j < LADO; j++) {
+        const fila = tapado.subarray(j * LADO, (j + 1) * LADO), [x0, x1] = [fila.indexOf(1), fila.lastIndexOf(1)]
+        if ((x1 - x0) * M < 1) continue
+        const orilla = Math.round(0.14 / M)
+        for (let i = x0 + orilla; i <= x1 - orilla; i++) { dentro++; cielo += 1 - fila[i] }
+      }
+      expect(cielo / dentro, `variedad ${variedad}, rumbo ${rumbo}`).toBeGreaterThan(0.09)
+      expect(cielo / dentro, `variedad ${variedad}, rumbo ${rumbo}`).toBeLessThan(0.41)
+    }
+  })
+
+  test('quedan gajos junto a la percha de las guacamayas y en los cuatro costados', () => {
+    const todos = laminas().map(({ centro }) => centro)
+    expect(todos.some((p) => Math.hypot(p.x, p.z) < 0.3 && p.y > 2.35)).toBe(true)
+    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) expect(todos.filter((p) => p.x * sx > 0.2 && p.z * sz > 0.2).length).toBeGreaterThan(15)
+  })
+
+  test('las matas del pie son bajas: medio metro en un árbol de la calle', () => {
+    const alto = metros(Math.max(...de(PARTE.MATAS).map((i) => position.getY(i))))
+    expect(alto).toBeGreaterThan(0.3)
+    expect(alto).toBeLessThan(0.7)
   })
 })
 
 describe('el material de las hojas', () => {
-  const { material } = crearArboles({ datos: { n: 0, radio: [], nace: [] }, U: {} })
+  const { material } = unArbol()
 
   test('sale del shader de los árboles tal como se escribe y tal como queda al construir, sin espacios', () => {
     const chico = { uniforms: material.uniforms, vertexShader: glsl.minificarGlsl(material.vertexShader), fragmentShader: glsl.minificarGlsl(material.fragmentShader) }
@@ -67,37 +175,42 @@ describe('el material de las hojas', () => {
   })
 
   test('las láminas van recortadas a donde hay hojas y de afuera hacia adentro: las de adelante tapan a las demás', () => {
-    const { index, attributes: { aParte, aRama, uv } } = copaDeHojas()
-    const medio = [0, 1.75, 0], lejanias = []
-    for (let k = 0; k < index.count; k += 6) {
-      const i = index.getX(k)
-      if (aParte.getX(i) !== PARTE.HOJAS) continue
-      lejanias.push(Math.hypot(aRama.getX(i) - medio[0], aRama.getY(i) - medio[1], aRama.getZ(i) - medio[2]))
-    }
-    expect(lejanias.length).toBeGreaterThan(250)
-    expect(lejanias).toEqual([...lejanias].sort((x, y) => y - x))
-    for (let i = 0; i < uv.count; i++) if (aParte.getX(i) === PARTE.HOJAS) for (const t of [uv.getX(i), uv.getY(i)])
-      expect(Math.abs(2 * t - 1)).toBeCloseTo(BORDE_HOJAS, 5)
+    const lejania = laminas().map(({ centro }) => centro.distanceTo(new Vector3(0, 1.75, 0)))
+    expect(lejania.length).toBeGreaterThan(200)
+    for (let k = 1; k < lejania.length; k++) expect(lejania[k]).toBeLessThanOrEqual(lejania[k - 1] + 1e-6)
+    for (const i of de(PARTE.HOJAS)) for (const t of [uv.getX(i), uv.getY(i)]) expect(Math.abs(2 * t - 1)).toBeCloseTo(BORDE_HOJAS, 5)
   })
 
-  test('el sol de las hojas se lee en cada vértice y no en cada píxel: la copa tiene muchas capas', () => {
+  test('el sol y el cielo de las hojas se calculan en cada vértice y no en cada píxel: la copa tiene muchas capas', () => {
     const { vertexShader, fragmentShader } = materialDeFollaje(material, null)
-    expect(vertexShader).toContain('vSol = aParte > 3.5 ? solEn(vMundo + uSol * radio, uSol) : 1.;')
     expect(vertexShader).toContain('float solEn(vec3 mundo, vec3 N)')
     expect(vertexShader).not.toContain('gl_FragCoord')
-    expect(fragmentShader).toContain('if (esHoja) sol = vSol;')
+    expect(fragmentShader.match(/solEn\(/g)).toHaveLength(2) // su definición y la madera
+    expect(fragmentShader).toMatch(/if \(esHoja\) \{[^}]*sol = vLuz\.x;/)
   })
 
   test('al acercarse, primero brotan las hojas y después se recogen las masas: la copa no se desinfla', () => {
     const brota = (cerca, demora) => Math.min(1, Math.max(0, cerca * BROTE.ritmo - BROTE.azar * demora))
-    const medio = (cerca) => Array.from({ length: 101 }, (_, i) => brota(cerca, i / 100)).reduce((a, b) => a + b) / 101
-    expect(medio(SE_RECOGE_DESDE)).toBeGreaterThan(0.75)
+    const promedio = (cerca) => Array.from({ length: 101 }, (_, i) => brota(cerca, i / 100)).reduce((a, b) => a + b) / 101
+    expect(promedio(SE_RECOGE_DESDE)).toBeGreaterThan(0.75)
     expect(brota(0.7, 1)).toBe(1) // ninguna llega tarde
-    expect(medio(0.02)).toBeLessThan(0.01) // y nada aparece de golpe en el borde del alcance
-    const { vertexShader } = materialDeFollaje(material, null)
-    expect(vertexShader).toContain(`cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} *`)
-    expect(vertexShader).toContain(`vCerca = smoothstep(${SE_RECOGE_DESDE}, 1., cerca);`)
-    expect(vertexShader).not.toContain('p -= n * vCerca')
+    expect(promedio(0.02)).toBeLessThan(0.01) // y nada aparece de golpe en el borde del alcance
+    expect(materialDeFollaje(material, null).vertexShader).toContain(`cerca * ${BROTE.ritmo} - (aParte > 3.5 ? ${BROTE.azar} *`)
+  })
+
+  test('el filo de la hoja se corta a la mitad cuando no hay muestras que repartir, para que no engorde', () => {
+    const hojas = crearFollaje(material, 2, { copa: g, lamina: null })
+    const dibujar = (renderer) => { hojas.onBeforeRender(renderer); return hojas.material.uniforms.uCorte.value }
+    const pantalla = (antialias) => ({ getRenderTarget: () => null, getContextAttributes: () => ({ antialias }) })
+    expect(dibujar({ getRenderTarget: () => ({ samples: 4 }) })).toBeLessThan(0.1)
+    expect(dibujar({ getRenderTarget: () => ({ samples: 0 }) })).toBe(0.5)
+    expect(dibujar(pantalla(true))).toBeLessThan(0.1)
+    expect(dibujar(pantalla(false))).toBe(0.5)
+    expect(hojas.material.fragmentShader).toContain('if (cubre < uCorte) discard;')
+  })
+
+  test('las hojas se apagan con el mismo color con que el shader termina de recogerlas', () => {
+    expect(material.vertexShader).toContain(`smoothstep(${String(COLOR_CON_HOJAS).replace(/^0/, '')}, 1., uColor)`)
   })
 
   test('avisa si el shader de los árboles cambió y ya no sabe dónde poner las hojas', () => {

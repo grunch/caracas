@@ -7,14 +7,15 @@ import { atlasDeVisita } from '../../src/graficos/atlas-visita.js'
 
 /** Espera el módulo y las hojas mirando, como hace el visor: cada aviso pide otro cuadro. */
 const esperarHojas = (b) => vi.waitFor(() => { b.mirar(); expect(b.de('follaje')).toBeDefined() }, { timeout: 4000 })
+const dibujado = (b) => b.de('follaje').onBeforeRender({ getRenderTarget: () => ({ samples: 4 }) })
 /** Lo mismo, y el renderizador ya dibujó un cuadro con ellas. */
-const llego = async (b) => { await esperarHojas(b); b.de('follaje').onBeforeRender() }
+const llego = async (b) => { await esperarHojas(b); dibujado(b) }
 const { alcanceDeFollaje, crearBosqueCerca, FOLLAJE, ramaje } = bosqueCerca
 
 /** Como lo monta ampliarBosque, sin esperar la descarga. */
 async function conRamaje(grupo, liviano) {
   const antes = grupo.actualizar
-  const cerca = crearBosqueCerca({ grupo, original: grupo.material, liviano, conFollaje: false })
+  const cerca = crearBosqueCerca({ grupo, original: grupo.material, liviano, alcance: liviano ? 40 : 96, conFollaje: false })
   grupo.actualizar = (op) => { const cuenta = antes(op); cerca.actualizar(op); return cuenta }
 }
 
@@ -163,7 +164,7 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     const { position: p, aRama, aParte } = ramaje().attributes
     for (let i = 0; i < p.count; i++) {
       const alEje = Math.hypot(p.getX(i) - aRama.getX(i), p.getY(i) - aRama.getY(i), p.getZ(i) - aRama.getZ(i))
-      expect(alEje).toBeLessThan(aParte.getX(i) === 1 ? 0.0611 : 0.75)
+      expect(alEje).toBeLessThan(aParte.getX(i) === 1 ? 0.0361 : 0.75)
     }
   })
 
@@ -250,21 +251,32 @@ describe('el follaje de los árboles que se tienen al lado', () => {
     await esperarHojas(b)
     b.mirar()
     expect(b.de('follaje')).toMatchObject({ visible: true, count: 0 })
-    b.de('follaje').onBeforeRender()
+    dibujado(b)
     b.mirar()
     expect(b.de('follaje').visible).toBe(false)
   })
 
-  test('si la descarga falla queda la copa de siempre, sin encoger, y no se insiste', async () => {
+  test('si la descarga falla queda la copa de siempre, sin encoger, y más tarde se vuelve a pedir', async () => {
+    vi.useFakeTimers()
     const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const b = bosque([8], { pedir: () => Promise.reject(new Error('sin red')) })
+    let red = false
+    const pedir = vi.fn(async () => { if (!red) throw new Error('sin red'); return bosqueCerca })
+    const b = bosque([8], { pedir })
     b.mirar()
-    await new Promise((r) => setTimeout(r))
+    await vi.advanceTimersByTimeAsync(5000)
     b.mirar()
     expect(b.de('follaje')).toBeUndefined()
     expect(b.de('ramaje')).toBeUndefined()
     expect(b.alcance()).toEqual([0, 0])
+    expect(pedir).toHaveBeenCalledOnce()
     expect(aviso).toHaveBeenCalledOnce()
+    red = true
+    await vi.advanceTimersByTimeAsync(15000)
+    b.mirar()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(pedir).toHaveBeenCalledTimes(2)
+    expect(b.de('ramaje')).toBeDefined()
     aviso.mockRestore()
+    vi.useRealTimers()
   })
 })

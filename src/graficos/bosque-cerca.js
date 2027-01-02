@@ -1,12 +1,11 @@
 /**
  * El detalle de los árboles cercanos a la cámara: el ramaje (ramas y penachos, a media distancia) y el follaje
  * (src/graficos/follaje.js, al lado). Dos mallas instanciadas por bosque, con los ejemplares que toca en cada cuadro.
- * Llega aparte: src/graficos/vegetacion.js lo pide cuando la cámara está a menos de alcanceDeRamaje() de un grupo a la vista.
+ * Llega aparte: src/graficos/vegetacion.js lo pide cuando la cámara tiene a tiro un grupo a la vista.
  */
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { epocaAqui } from '../epocas.js'
 import { crearFollaje, prepararFollaje } from './follaje.js'
-import { alcanceDeRamaje } from './vegetacion.js'
 import {
   Frustum, Matrix4, Sphere, BufferGeometry, DoubleSide, Float32BufferAttribute, InstancedBufferAttribute,
   InstancedMesh, ShaderMaterial, Vector3, IcosahedronGeometry,
@@ -74,9 +73,9 @@ export function ramaje() {
 
   for (let j = 0; j < 5; j++) {
     const a = 2.4*j, y = .47+.061*j
-    rama(a, 0, y, .061, .26, y+.38, .042)
-    rama(a, .26, y+.38, .042, .68, 1.5, .018)
-    for (let k = 0; k < 3; k++) hoja(a+.29*k, .09, 0, .17+.1*k, .38-.09*k, .092, 3)
+    rama(a, 0, y, .036, .26, y+.38, .026)
+    rama(a, .26, y+.38, .026, .68, 1.5, .012)
+    for (let k = 0; k < 3; k++) hoja(a+.29*k, .1, 0, .06+.04*k, .14-.03*k, .03, 3)
   }
   for (let j = 0; j < 10; j++) {
     const a = j*Math.PI/5
@@ -98,8 +97,9 @@ export function ramaje() {
   return g
 }
 
-// El árbol entero con sus hojas (src/graficos/follaje.js): cuántos a la vez y desde qué distancia brotan.
-const COLOR_CON_HOJAS = .35
+/** Desde cuánto color hay hojas: donde empieza el smoothstep de cercaDe, en src/arboles.js (importarla de allá lo sacaría del JS inicial). */
+export const COLOR_CON_HOJAS = .35
+/** El árbol entero con sus hojas (src/graficos/follaje.js): cuántos a la vez y desde qué distancia brotan. */
 export const FOLLAJE = Object.freeze({ limite: 40, entero: 24, alcance: 40 })
 
 /**
@@ -118,9 +118,10 @@ function materialDeRamaje({ uniforms, vertexShader, fragmentShader }) {
 /**
  * Pone en `grupo` el ramaje y devuelve `{ actualizar(op) }`, que elige sus árboles después de que el grupo eligió los
  * suyos. Las hojas se arman la primera vez que hacen falta (`op.hojas === false`: «Bajo» elegido a mano, sin ellas).
- * `original`: los shaders del bosque antes de los acabados, que se instalan una vez en cada material nuevo.
+ * `original`: los shaders del bosque antes de los acabados, que se instalan una vez en cada material nuevo. `alcance`:
+ * hasta cuántos metros llevan ramas.
  */
-export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje = !liviano }) {
+export function crearBosqueCerca({ grupo, original, liviano, alcance, acabado, conFollaje = !liviano }) {
   const limite=liviano?32:144, geo=ramaje()
   const vidas=new InstancedBufferAttribute(new Float32Array(limite*4),4)
   geo.setAttribute('aArbol',vidas)
@@ -129,7 +130,7 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
   m.name='ramaje'
   m.visible=m.frustumCulled=false
   grupo.add(m)
-  let follaje=null, pedidas=!conFollaje, compilado=false
+  let follaje=null, pedidas=!conFollaje
   async function armarHojas(pedirCuadro) {
     pedidas=true
     try {
@@ -137,7 +138,6 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
       acabado?.(hojas.material)
       // El cuadro siguiente compila su programa sin dibujar ninguna: que no sea al llegar caminando a un árbol.
       hojas.visible=true
-      hojas.onBeforeRender=()=>{ compilado=true }
       grupo.add(hojas)
       follaje=hojas
       pedirCuadro?.(2)
@@ -150,7 +150,7 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
   const apagarFollaje=()=>{
     if(!follaje) return 0
     follaje.count=0
-    follaje.visible=!compilado
+    follaje.visible=!follaje.userData.compilado
     grupo.material.uniforms.uAlcanceCerca?.value.set(0,0)
     return 0
   }
@@ -181,7 +181,7 @@ export function crearBosqueCerca({ grupo, original, liviano, acabado, conFollaje
     ojo.setFromMatrixPosition(op.camara.matrixWorld)
     vista.setFromProjectionMatrix(matriz.multiplyMatrices(op.camara.projectionMatrix,op.camara.matrixWorldInverse))
     const focal=op.altoPx/(2*Math.tan(op.camara.fov*Math.PI/360))
-    const alcance=alcanceDeRamaje(liviano), candidatos=[], cercanos=[]
+    const candidatos=[], cercanos=[]
     const U=grupo.material.uniforms
     const ola=U.uEpocaA && {de:U.uEpocaDe.value,a:U.uEpocaA.value,ola:U.uOlaEpoca.value,ancho:U.uAnchoOla.value}
     for(const {cerca,caja:b} of grupo.userData.grupos) {

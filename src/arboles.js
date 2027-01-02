@@ -115,7 +115,8 @@ function follaje(r, alto, y, lado = 0, giro = 0) {
 
 /** Una cima y tres brazos escalonados en el presupuesto de la copa original (80 caras). */
 function geometriaArbol() {
-  const tronco = new CylinderGeometry(.066, .125, 1.65, 5, 1, true).translate(0, .525, 0)
+  // (el grueso de los troncos de las fotos de hacia 1904 y 1930: docs/vegetacion.md)
+  const tronco = new CylinderGeometry(.045, .085, 1.65, 5, 1, true).translate(0, .525, 0)
   tronco.deleteAttribute('uv')
   tronco.setAttribute('aParte', new BufferAttribute(new Float32Array(tronco.attributes.position.count).fill(1), 1))
   return mergeGeometries([
@@ -135,7 +136,7 @@ function geometriaArbolLejos() {
 /** Lo que tira sombra de un árbol cercano: la copa de lejos y el tronco en una lámina que el vértice pone de frente al sol. */
 function geometriaDeSombra() {
   const tronco = new BufferGeometry()
-  tronco.setAttribute('position', new BufferAttribute(new Float32Array([-.11, -.3, 0, .11, -.3, 0, -.08, 1.3, 0, .08, 1.3, 0]), 3))
+  tronco.setAttribute('position', new BufferAttribute(new Float32Array([-.08, -.3, 0, .08, -.3, 0, -.05, 1.3, 0, .05, 1.3, 0]), 3))
   tronco.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3))
   tronco.setAttribute('aParte', new BufferAttribute(new Float32Array(4).fill(1), 1))
   tronco.setIndex([0, 1, 2, 1, 3, 2])
@@ -217,17 +218,22 @@ const VERTICE = /* glsl */ `
     float nacio = vivoEn(aArbol.xy, epocaAqui(dist)) * mix(1.0, uColor, aArbol.w);
     vec3 p = position;
     vec3 n = normal;
+    #ifdef SOMBRA_CORTA
+    if (aParte > .5) p.x = 0.; // el tronco sigue su eje y abajo se abre de frente al sol
+    #endif
     vAltura = p.y;
     #ifdef RAMAJE
     p = aRama + (p - aRama) * (1. - vCerca * vCerca);
     #else
-    p -= n * vCerca * (aParte < .5 ? .56 : .06); // las masas se recogen casi del todo; el tronco queda dentro del de cerca
+    // las masas se recogen hasta un punto, detrás de las hojas; el tronco queda dentro del de cerca
+    p = aParte < .5 ? mix(p, vec3(0., 1.7, 0.), vCerca) : p - n * .036 * vCerca;
     #endif
     // Una deformación continua para todas las piezas, también las ramas.
     // En (0,2.6,0) se conserva exactamente altoDeCopa de guacamayas/perchas.js.
     if (aParte > 2.5 && aParte < 3.5) {
-      if (azar(s * 1.8) > .33 + .49 * aArbol.w) p = vec3(0.);
+      if (azar(s * 1.8) > .12 + .7 * aArbol.w) p = vec3(0.); // pocas en la ciudad, donde las fotos muestran tierra
     } else {
+      p.xz += .07 * vec2(sin(1.7 * s), cos(2.9 * s)) * sin(3.1416 * clamp(p.y / 2.6, 0., 1.)); // ningún tronco es recto
       float cima = .16 * sin(s) * sin(1.7*s) + .1 * sin(7. + 2.3*s);
       float brazo = sin(s + 3.*p.x + 2.*p.z);
       p.y += cima * smoothstep(1.55, 2.6, p.y) + .15 * brazo * length(p.xz);
@@ -247,7 +253,7 @@ const VERTICE = /* glsl */ `
     vSilvestre = aArbol.w;
     #ifdef SOMBRA_CORTA
     vec3 ladoDelSol = normalize(vec3(uSol.z, 0., 1e-5 - uSol.x));
-    if (aParte > .5) vMundo.xz = centro.xz + ladoDelSol.xz * p.x * radio * sube * nacio; // el tronco: una lámina de frente al sol
+    if (aParte > .5) vMundo.xz += ladoDelSol.xz * position.x * radio * sube * nacio;
     vec3 enCopa = mundo - pie - vec3(0., 1.75 * radio * sube * nacio, 0.);
     vDesdeElSol = vec3(dot(enCopa, ladoDelSol), dot(enCopa, cross(uSol, ladoDelSol)), radio * sube * nacio);
     #endif
@@ -288,7 +294,7 @@ const FRAGMENTO = /* glsl */ `
     float detalle = 1. - smoothstep(.02, .13, distance(cameraPosition, vMundo) * uVista.y);
     vec3 brote = sin(q + 2.*sin(q.yzx*.61));
     float manchas = detalle * dot(brote, vec3(.37,.26,.33));
-    float luz = (.5 + .5*dot(N, uSol) + .22*manchas) * mix(.62, 1., sol);
+    float luz = (.5 + .5*dot(N, uSol) + (vParte == 1. ? 0. : .22) * manchas) * mix(.62, 1., sol);
     float tono = vParte == 1. ? 0. : step(.5, luz) + step(.78, luz);
     float vuelta = 1. - abs(dot(N, V));
     float borde = step(.62 + .16 * azar3(floor(vMundo * 1.3)), vuelta);
@@ -305,7 +311,9 @@ const FRAGMENTO = /* glsl */ `
     verde = mix(verde, punta, smoothstep(.54,.96,claro));
     verde *= .85 + .3 * fract(vSemilla * .618);
     if (vParte < .5) verde *= 1. - .5 * vCerca;
-    vec3 madera = mix(vec3(.052,.036,.027), vec3(.235,.16,.108), luz);
+    vec3 madera = mix(vec3(.05,.037,.029), vec3(.25,.19,.14), luz);
+    // en las fotos de 1880, 1900 y 1903 hay troncos oscuros y otros casi blancos
+    madera = mix(madera, mix(vec3(.1,.095,.085), vec3(.46,.43,.375), luz), .7 * smoothstep(.55, 1., fract(vSemilla * .271)));
     vec3 enColor = vParte == 1. ? madera : verde;
     // De lejos el contraste entre caras se pierde antes de que empiece a parpadear.
     float lejos = smoothstep(1200., 4500., distance(cameraPosition, vMundo));

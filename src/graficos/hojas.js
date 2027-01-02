@@ -1,7 +1,7 @@
 /**
- * La lámina de hojas del arbolado cercano: dos ramilletes dibujados por código (sin fotos), uno de hoja ancha y
- * otro de hoja compuesta. Canales: tono a lo largo del limbo, tono de cada hoja, pliegue a los lados del nervio y
- * distancia al borde (0,5 es el filo). Lógica pura, salvo `texturaDeHojas`.
+ * La lámina de hojas del arbolado cercano: dos gajos dibujados por código (sin fotos), uno de hoja ancha y otro de hoja
+ * compuesta. Canales: tono a lo largo del limbo, tono de cada hoja, pliegue a los lados del nervio y distancia al
+ * borde (0,5 es el filo). Lógica pura, salvo `texturaDeHojas`.
  */
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter } from 'three'
 
@@ -11,13 +11,15 @@ const HOJAS_POR_TAREA = 24
 const FILO_PX = 5 // cuántos píxeles tarda la distancia en ir del filo a 0 o a 1
 const MARGEN = 0.94 // del semilado: la hoja que no cabe no se dibuja
 export const BORDE_HOJAS = 0.9 // del semilado: más afuera la celda está vacía
+export const PIE_DEL_GAJO = -0.88 // por dónde entra su ramita, en unidades de celda (−1…1)
+const LARGO_DEL_EJE = 1.5
 
 export function sorteo(semilla) {
   return () => ((semilla = (Math.imul(semilla, 1664525) + 1013904223) >>> 0) / 4294967296)
 }
 
-/** Una hoja lanceolada que nace en (x, y) con rumbo `a`; en unidades de celda (−1…1). */
-function hoja(datos, celda, { x, y, a, largo, ancho, tono }) {
+/** Una hoja lanceolada, o un tramo de ramita (`palo`), que nace en (x, y) con rumbo `a`; en unidades de celda (−1…1). */
+function hoja(datos, celda, { x, y, a, largo, ancho, tono, palo = false }) {
   const mitad = LADO_HOJAS / 2, c = Math.cos(a), s = Math.sin(a)
   const px = (v) => (v + 1) * mitad
   const puntas = [x, x + largo * c].map(px), alturas = [y, y + largo * s].map(px)
@@ -31,14 +33,14 @@ function hoja(datos, celda, { x, y, a, largo, ancho, tono }) {
     const dentro = Math.max(0, Math.min(1, t))
     const fuera = Math.max(0, -t, t - 1) * largo
     if (Math.abs(lado) + fuera > ancho + FILO_PX / mitad) continue // ahí no llega ni el borde
-    const media = ancho * Math.sin(Math.PI * dentro ** 0.78) ** 0.85
+    const media = palo ? ancho : ancho * Math.sin(Math.PI * dentro ** 0.78) ** 0.85
     const filo = 0.5 + ((media - Math.abs(lado) - fuera) * mitad) / (2 * FILO_PX)
     const o = (j * LADO_HOJAS * VARIEDADES + celda * LADO_HOJAS + i) * 4
     const alfa = Math.round(255 * Math.max(0, Math.min(1, filo)))
     if (alfa >= 128) {
       const nervio = Math.exp(-((lado / (0.09 * ancho)) ** 2))
       const venas = 0.5 + 0.5 * Math.cos(46 * (t + 0.9 * Math.abs(lado) / largo))
-      datos[o] = 255 * (0.42 + 0.17 * dentro + 0.25 * nervio + 0.06 * venas)
+      datos[o] = palo ? 40 : 255 * (0.42 + 0.17 * dentro + 0.25 * nervio + 0.06 * venas)
       datos[o + 1] = 255 * tono
       datos[o + 2] = 255 * (0.5 + 0.5 * Math.max(-1, Math.min(1, lado / Math.max(media, 1e-4))))
       datos[o + 3] = Math.max(alfa, datos[o + 3])
@@ -54,26 +56,35 @@ function hoja(datos, celda, { x, y, a, largo, ancho, tono }) {
 const cabe = ({ x, y, a, largo, ancho }) =>
   Math.max(Math.abs(x + largo * Math.cos(a)), Math.abs(y + largo * Math.sin(a)), Math.abs(x), Math.abs(y)) + ancho < MARGEN
 
-/** Ramitas desde el centro con hojas enfrentadas: pocas y anchas, o muchas y chicas. Cede el hilo cada tantas hojas. */
-function* ramillete(datos, celda, { ramas, pares, largo, ancho, abre, semilla, alcance }) {
-  const azar = sorteo(semilla)
-  const hojas = []
-  for (let r = 0; r < ramas; r++) {
-    const rumbo = ((r + 0.55 * (azar() - 0.5)) * 2 * Math.PI) / ramas
-    const curva = (azar() - 0.5) * 0.8, fin = alcance * (0.78 + 0.22 * azar())
-    for (let k = 0; k < pares; k++) {
-      const t = (k + 0.7) / pares, a = rumbo + curva * t
-      const x = fin * t * Math.cos(a), y = fin * t * Math.sin(a)
-      for (const lado of [-1, 1]) {
+/**
+ * Un gajo: la ramita entra por abajo de la celda y de ella salen otras a los lados, que se curvan hacia la punta, con
+ * hojas alternas o `enfrentadas` a lo largo. `laterales`: [a qué altura del eje, largo, hojas, cuánto se abre].
+ * Cede el hilo cada tantas hojas.
+ */
+function* gajo(datos, celda, { semilla, hojas: enElEje, largo, ancho, abre, enfrentadas = false, laterales }) {
+  const azar = sorteo(semilla), ARRIBA = Math.PI / 2, palos = [], hojas = []
+  function ramita(x, y, a, alcance, curva, cuantas, desde) {
+    const paso = alcance / cuantas
+    for (let k = 0; k < cuantas; k++) {
+      palos.push({ x, y, a, largo: 1.05 * paso, ancho: 0.011 * (1 - (0.6 * k) / cuantas), tono: 0, palo: true })
+      x += paso * Math.cos(a); y += paso * Math.sin(a); a += curva / cuantas
+      const t = (k + 1) / cuantas
+      for (const lado of enfrentadas ? [-1, 1] : [(k + desde) % 2 ? 1 : -1]) {
+        const abierta = a + lado * (abre - 0.45 * t) + 0.35 * (azar() - 0.5)
         hojas.push({
-          x, y, a: a + lado * (abre - 0.35 * t) + 0.3 * (azar() - 0.5),
-          largo: largo * (0.78 + 0.4 * azar()) * (1 - 0.3 * t), ancho: ancho * (0.85 + 0.3 * azar()), tono: azar(),
+          x, y, a: abierta + 0.18 * (ARRIBA - abierta), // se vuelven un poco hacia la punta
+          largo: largo * (0.8 + 0.35 * azar()) * (1 - 0.25 * t), ancho: ancho * (0.85 + 0.3 * azar()), tono: azar(),
         })
       }
     }
-    hojas.push({ x: fin * Math.cos(rumbo + curva), y: fin * Math.sin(rumbo + curva), a: rumbo + curva, largo: 0.75 * largo, ancho: 0.85 * ancho, tono: azar() })
+    hojas.push({ x, y, a: a + 0.3 * (azar() - 0.5), largo: 0.95 * largo, ancho, tono: azar() })
   }
-  for (const [k, h] of hojas.filter(cabe).entries()) {
+  ramita(0, PIE_DEL_GAJO, ARRIBA + 0.12 * (azar() - 0.5), LARGO_DEL_EJE, 0.15, enElEje, 0)
+  laterales.forEach(([t, alcance, cuantas, angulo = 1.05], j) => {
+    const lado = j % 2 ? 1 : -1
+    ramita(0.02 * lado, PIE_DEL_GAJO + LARGO_DEL_EJE * t, ARRIBA - lado * angulo, alcance, 0.85 * lado, cuantas, j)
+  })
+  for (const [k, h] of [...palos, ...hojas.filter(cabe)].entries()) {
     if (k && k % HOJAS_POR_TAREA === 0) yield
     hoja(datos, celda, h)
   }
@@ -93,9 +104,15 @@ function* dibujando() {
   const ancho = LADO_HOJAS * VARIEDADES, alto = LADO_HOJAS
   const datos = new Uint8Array(ancho * alto * 4)
   new Uint32Array(datos.buffer).fill(0x00808078) // tono 120, hoja y pliegue a medias, sin cubrir
-  yield* ramillete(datos, 0, { ramas: 8, pares: 5, largo: 0.35, ancho: 0.072, abre: 0.95, alcance: 0.72, semilla: 1874 })
+  yield* gajo(datos, 0, {
+    semilla: 1874, hojas: 9, largo: 0.38, ancho: 0.092, abre: 1,
+    laterales: [[0.06, 0.95, 6, 1.2], [0.12, 0.95, 6, 1.2], [0.32, 0.85, 5, 1.1], [0.38, 0.85, 5, 1.1], [0.58, 0.55, 4], [0.64, 0.5, 3]],
+  })
   yield
-  yield* ramillete(datos, 1, { ramas: 10, pares: 10, largo: 0.18, ancho: 0.04, abre: 1.2, alcance: 0.84, semilla: 1936 })
+  yield* gajo(datos, 1, {
+    semilla: 1936, hojas: 9, largo: 0.2, ancho: 0.052, abre: 1.25, enfrentadas: true,
+    laterales: [[0.05, 1, 9, 1.3], [0.12, 1, 9, 1.3], [0.32, 0.92, 8, 1.2], [0.4, 0.86, 8, 1.2], [0.6, 0.62, 6, 1.1], [0.68, 0.52, 5, 1.1]],
+  })
   return { ancho, alto, datos }
 }
 

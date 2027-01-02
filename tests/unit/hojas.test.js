@@ -1,16 +1,34 @@
-import { describe, test, expect } from 'vitest'
-import { BORDE_HOJAS, dibujarHojas, nivelesDeHojas, cobertura, LADO_HOJAS, VARIEDADES } from '../../src/graficos/hojas.js'
+import { describe, test, expect, vi } from 'vitest'
+import { LinearMipmapLinearFilter } from 'three'
+import { BORDE_HOJAS, dibujarHojas, nivelesDeHojas, cobertura, LADO_HOJAS, PIE_DEL_GAJO, texturaDeHojas, VARIEDADES } from '../../src/graficos/hojas.js'
 
 describe('la lámina de hojas', () => {
   const base = dibujarHojas()
+  /** Las columnas con hoja en una franja de la celda, entre las alturas `y0` e `y1` (−1…1). */
+  function franja(v, y0, y1) {
+    const { datos, ancho } = base, columnas = [], fila = (y) => Math.round(((y + 1) / 2) * LADO_HOJAS)
+    for (let y = fila(y0); y < fila(y1); y++) for (let x = 0; x < LADO_HOJAS; x++) if (datos[(y * ancho + v * LADO_HOJAS + x) * 4 + 3] >= 128) columnas.push((2 * x) / LADO_HOJAS - 1)
+    return columnas
+  }
 
-  test('dos variedades de ramillete, siempre iguales, con hojas y con huecos', () => {
+  test('dos variedades de gajo, siempre iguales, con hojas y con huecos', () => {
     expect([base.ancho, base.alto]).toEqual([LADO_HOJAS * VARIEDADES, LADO_HOJAS])
     expect(dibujarHojas().datos).toEqual(base.datos)
     for (let v = 0; v < VARIEDADES; v++) {
       const llena = cobertura(base, v)
       expect(llena).toBeGreaterThan(0.25)
-      expect(llena).toBeLessThan(0.7)
+      expect(llena).toBeLessThan(0.45) // más llena, de lejos la copa se empasta
+    }
+  })
+
+  test('cada gajo entra por abajo con una sola ramita y se abre hacia la punta', () => {
+    for (let v = 0; v < VARIEDADES; v++) {
+      const pie = franja(v, PIE_DEL_GAJO, PIE_DEL_GAJO + 0.04), abierto = franja(v, -0.3, 0.3)
+      expect(pie.some((x) => Math.abs(x) < 0.03)).toBe(true)
+      expect(pie.length).toBeLessThan(0.1 * franja(v, -0.02, 0.02).length)
+      expect(Math.min(...abierto)).toBeLessThan(-0.6)
+      expect(Math.max(...abierto)).toBeGreaterThan(0.6)
+      expect(franja(v, 0.6, 0.85).length).toBeGreaterThan(50)
     }
   })
 
@@ -26,9 +44,20 @@ describe('la lámina de hojas', () => {
   test('al alejarse conserva la densidad: cada nivel cubre lo mismo que el primero', () => {
     const niveles = nivelesDeHojas(base)
     expect(niveles.at(-1)).toMatchObject({ width: VARIEDADES, height: 1 })
-    for (const { width, height, data } of niveles.filter((n) => n.height >= 8)) {
+    for (const { width, height, data } of niveles.filter((n) => n.height >= 4)) {
       for (let v = 0; v < VARIEDADES; v++)
-        expect(Math.abs(cobertura({ ancho: width, alto: height, datos: data }, v) - cobertura(base, v))).toBeLessThan(0.07)
+        expect(Math.abs(cobertura({ ancho: width, alto: height, datos: data }, v) - cobertura(base, v))).toBeLessThan(0.05)
     }
+  })
+
+  test('llega a la GPU con sus propios niveles y se arma cediendo el hilo', async () => {
+    const ceder = vi.spyOn(globalThis, 'setTimeout')
+    const lamina = await texturaDeHojas()
+    expect(ceder.mock.calls.length).toBeGreaterThanOrEqual(3)
+    ceder.mockRestore()
+    expect(lamina.version).toBeGreaterThan(0) // needsUpdate: sin él three.js no la sube y no se ve ninguna hoja
+    expect(lamina.image).toMatchObject({ width: LADO_HOJAS * VARIEDADES, height: LADO_HOJAS })
+    expect(lamina.mipmaps.map((n) => n.height)).toEqual([256, 128, 64, 32, 16, 8, 4, 2, 1])
+    expect(lamina.minFilter).toBe(LinearMipmapLinearFilter)
   })
 })
